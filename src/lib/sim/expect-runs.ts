@@ -4,10 +4,15 @@
  * compile (ADR 0016, step 7c).
  */
 import { loadMicroPython } from '@micropython/micropython-webassembly-pyscript';
-import { runProgram, type LoadMicroPython, type SimEnd } from './runner';
+import { runProgram, type LoadMicroPython, type SimEnd, type SimResult } from './runner';
 
 export async function runOnTestMat(code: string, timeLimitMs = 20_000): Promise<SimEnd> {
-  const result = await runProgram(loadMicroPython as unknown as LoadMicroPython, {
+  return (await runResultOnTestMat(code, timeLimitMs)).end;
+}
+
+/** The whole run: what it printed (`events`), how long it took (`timeMs`) and how it ended. */
+export async function runResultOnTestMat(code: string, timeLimitMs = 20_000): Promise<SimResult> {
+  return runProgram(loadMicroPython as unknown as LoadMicroPython, {
     files: [{ name: 'main.py', code }],
     robot: {
       wheelDiameterMm: 56,
@@ -23,5 +28,4 @@ export async function runOnTestMat(code: string, timeLimitMs = 20_000): Promise<
     sensors: [],
     mat: { widthMm: 2362, heightMm: 1143, pixels: null, objects: [] },
   });
-  return result.end;
 }

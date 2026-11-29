@@ -4,7 +4,10 @@ import { NO_HINTS, hintsFromKey } from './fields/hints';
 import { registerBlocks } from './register';
 import {
   conditionsFlyout,
+  controllerFlyout,
   defaultMotorPort,
+  defaultMotorPorts,
+  defaultMotorSet,
   defaultMovementPorts,
   defaultSensorPort,
   motorsFlyout,
@@ -213,5 +216,31 @@ describe('simple flyouts', () => {
   it('skip ports the hub sees a sensor on when choosing a motor port', () => {
     const sensorsOnly = hintsFromKey('A=color:61 B=distance:62 C=- D=- E=- F=-');
     expect(defaultMotorPort({ hints: sensorsOnly, movement: null })).toBe('C');
+  });
+
+  it('offer several motors at once, off the wheels, and the triggers with them', () => {
+    const motors = (items: readonly FlyoutItem[], type: string) =>
+      blocksIn(items)
+        .filter((item) => item.type === type)
+        .map((item) => (item.fields as Record<string, unknown>).MOTORS);
+    const wheels = { hints: NO_HINTS, movement: ['A', 'B'] } as const;
+    const items = motorsFlyout(wheels);
+    expect(motors(items, 'mp_motors_run_for')).toEqual(['C+D+']);
+    expect(motors(items, 'mp_motors_start')).toEqual(['C+D+']);
+    expect(motors(items, 'mp_motors_stop')).toEqual(['C+D+']);
+    // The controller's block too, set to the triggers, for a child who looks in Motors.
+    expect(blocksIn(items).find((item) => item.type === 'mp_ctrl_motor')?.fields).toEqual({
+      SOURCE: 'TRIGGERS',
+      MOTORS: 'C+D+',
+    });
+    // The motors the hub sees come first; a port with a sensor is skipped.
+    const seen = hintsFromKey('A=motor:48 B=motor:48 C=color:61 D=motor:49 E=- F=motor:48');
+    expect(defaultMotorPorts({ hints: seen, movement: ['A', 'B'] }, 2)).toEqual(['D', 'F']);
+    expect(defaultMotorSet({ hints: seen, movement: ['A', 'B'] })).toBe('D+F+');
+    // Only one port fits: one motor.
+    const full = hintsFromKey('A=motor:48 B=motor:48 C=color:61 D=distance:62 E=force:63 F=-');
+    expect(defaultMotorSet({ hints: full, movement: ['A', 'B'] })).toBe('F+');
+    // The Controller category offers the triggers on two motors off the wheels.
+    expect(motors(controllerFlyout(NO_HUB), 'mp_ctrl_motor')).toEqual(['C+', 'C+D+']);
   });
 });

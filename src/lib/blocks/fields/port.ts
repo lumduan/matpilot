@@ -451,11 +451,13 @@ export function formatMotorSet(choices: readonly MotorChoice[]): string {
   return choices.map((choice) => `${choice.port}${choice.reverse ? '-' : '+'}`).join('');
 }
 
-export function describeMotorSet(value: string): string {
+/** `"C ↻  D ↺"`; with `turns` false, only the ports: `"C  D"`. */
+export function describeMotorSet(value: string, turns = true): string {
   const choices = parseMotorSet(value);
-  return choices.length === 0
-    ? 'none'
-    : choices.map((choice) => `${choice.port} ${choice.reverse ? '↺' : '↻'}`).join('  ');
+  if (choices.length === 0) return 'none';
+  return choices
+    .map((choice) => (turns ? `${choice.port} ${choice.reverse ? '↺' : '↻'}` : choice.port))
+    .join('  ');
 }
 
 /**
@@ -463,26 +465,38 @@ export function describeMotorSet(value: string): string {
  * it, again to turn it the other way, a third time to take it off. Two motors that face each
  * other (a robot's wheels, a two-sided lift) need opposite signs to work together. JSON:
  * `{ type: 'field_mp_motor_set', name, value: 'C+' }`.
+ *
+ * With `turns: false` (a block that only stops them) there is no way to turn: a tap adds a motor,
+ * the next tap takes it off, and every motor is stored as ↻ (`"C+D+"`).
  */
 export class FieldMotorSet extends Blockly.FieldTextInput {
-  constructor(value: string = 'C+') {
-    super(value);
+  private readonly turns: boolean;
+
+  constructor(value: string = 'C+', turns = true) {
+    super(Blockly.Field.SKIP_SETUP);
+    this.turns = turns;
+    this.setValue(value);
   }
 
   static override fromJson(
     options: Blockly.FieldTextInputFromJsonConfig & Record<string, unknown>,
   ) {
-    return new FieldMotorSet(typeof options.value === 'string' ? options.value : 'C+');
+    return new FieldMotorSet(
+      typeof options.value === 'string' ? options.value : 'C+',
+      options.turns !== false,
+    );
   }
 
   protected override doClassValidation_(value?: unknown): string | null {
     if (typeof value !== 'string') return null;
-    const choices = parseMotorSet(value);
+    const choices = parseMotorSet(value).map((choice) =>
+      this.turns ? choice : { port: choice.port, reverse: false },
+    );
     return choices.length > 0 ? formatMotorSet(choices) : null;
   }
 
   protected override getText_(): string {
-    return describeMotorSet(this.getValue() ?? '');
+    return describeMotorSet(this.getValue() ?? '', this.turns);
   }
 
   override repositionForWindowResize(): boolean {
@@ -493,7 +507,12 @@ export class FieldMotorSet extends Blockly.FieldTextInput {
     let choices = parseMotorSet(this.getValue() ?? 'C+');
     const hints = getPortHints();
     const root = htmlEl('div', { class: 'mp-picker mp-port-picker' });
-    htmlEl('p', { class: 'mp-picker-title' }, root, 'Tap the motors to run');
+    htmlEl(
+      'p',
+      { class: 'mp-picker-title' },
+      root,
+      this.turns ? 'Tap the motors to run' : 'Tap the motors to stop',
+    );
     const layout: HubLayout = { width: 380, height: 220, hubX: 144 };
     const svg = svgEl('svg', {
       viewBox: `0 0 ${layout.width} ${layout.height}`,
@@ -506,7 +525,9 @@ export class FieldMotorSet extends Blockly.FieldTextInput {
       'p',
       { class: 'mp-picker-note' },
       root,
-      'Tap again to turn it the other way (↺), a third time to take it off. Motors that face each other need opposite arrows.',
+      this.turns
+        ? 'Tap again to turn it the other way (↺), a third time to take it off. Motors that face each other need opposite arrows.'
+        : 'Tap a motor again to take it off.',
     );
     const row = htmlEl('div', { class: 'mp-picker-row' }, root);
     button(row, 'Done', () => closePicker(this));
@@ -517,14 +538,20 @@ export class FieldMotorSet extends Blockly.FieldTextInput {
       want: 'motor',
       label: (port) => {
         const choice = choices.find((each) => each.port === port);
-        const state = choice ? (choice.reverse ? ', runs ↺' : ', runs ↻') : '';
+        const state = !choice
+          ? ''
+          : !this.turns
+            ? ', chosen'
+            : choice.reverse
+              ? ', runs ↺'
+              : ', runs ↻';
         return `${describePort(hints, port)}${state}`;
       },
       isSelected: (port) => choices.some((choice) => choice.port === port),
       onPick: (port) => {
         const choice = choices.find((each) => each.port === port);
         if (!choice) choices = [...choices, { port, reverse: false }];
-        else if (!choice.reverse) {
+        else if (!choice.reverse && this.turns) {
           choices = choices.map((each) => (each.port === port ? { port, reverse: true } : each));
         } else if (choices.length > 1) {
           choices = choices.filter((each) => each.port !== port);
@@ -561,9 +588,9 @@ export class FieldMotorSet extends Blockly.FieldTextInput {
       hub.refresh();
       for (const [port, arrow] of arrows) {
         const choice = choices.find((each) => each.port === port);
-        arrow.textContent = choice ? (choice.reverse ? '↺' : '↻') : '';
+        arrow.textContent = choice && this.turns ? (choice.reverse ? '↺' : '↻') : '';
       }
-      readout.textContent = describeMotorSet(this.getValue() ?? '');
+      readout.textContent = describeMotorSet(this.getValue() ?? '', this.turns);
     };
     update();
     openPicker(this, root);

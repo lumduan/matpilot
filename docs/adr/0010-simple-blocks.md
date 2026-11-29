@@ -133,3 +133,54 @@ under its category's name, as the category would offer it (the hub's ports, the 
 Movement also offers "stop moving" then "wait 1 seconds" as a pair, for a robot that should stop
 for a moment. Check: simple blocks check 12 in
 [compatibility.md](../compatibility.md#simple-blocks-checks-milestone-4).
+
+## Amendment (2026-11-29): several motors at once
+
+The maintainer's child wanted two motors that are not the wheels (an arm, a claw) to turn
+together, and to set their power with the controller's LT and RT. They looked in **Motors** and
+found one motor per block. "motor C run for 1 rotations" waits until motor C is done, so a second
+such block for motor D starts only then: the two turned one after the other. The Controller
+category already had "[control] runs motors [motors]" (ADR 0012 decision 11), which runs several
+motors from the triggers, but nothing pointed to it from Motors, and it opened with one motor.
+The maintainer asked for blocks for this. Decided:
+
+1. **Three "motors" blocks in Motors**, below the one-motor blocks, under "Several motors at the
+   same time":
+   - **"motors [C ↻ D ↻] run for [1] [rotations, degrees or seconds]"**: every chosen motor starts
+     in the same moment, each at its own speed ("set motor speed"), and the next block waits until
+     all are done;
+   - **"motors [C ↻ D ↻] start"**: they start together and keep turning while the next blocks
+     run;
+   - **"motors [C D] stop"**.
+     The motors are picked on the hub as in the Controller block: a tap adds a motor (↻), the next
+     turns it the other way (↺), the next takes it off, and at least one stays. The stop block's
+     picker has no ↻ or ↺: a tap adds or takes off. A new block takes the first two motors the hub
+     sees that are not wheels, else the first two free ports that are not wheels (C and D for a
+     robot on A and B).
+2. **The Python uses Pybricks' own way to move motors together**, cited in
+   `src/lib/blocks/pybricks.ts` (`run_angle()` and `run_time()` with `wait=False` return at once;
+   `Motor.done()` says a motor has finished):
+
+       motor_c.run_angle(motor_c_speed, 360, wait=False)
+       motor_d.run_angle(motor_d_speed, -360, wait=False)
+       wait_for_motors(motor_c, motor_d)
+
+   `wait_for_motors()` is a helper the program defines; it waits for each motor's `done()`. An
+   amount that is not a number (a variable, a random number, a sensor) is worked out once into
+   `motors_amount`, so every motor turns by the same amount. "start" and "stop" write one `run()`
+   or `brake()` line per motor. `wait_for_motors` and `motors_amount` are reserved names.
+
+3. **The Python editor reads these lines back** into the block
+   ([ADR 0014](0014-python-editing-on-blocks-page.md)). The lines of "start" and "stop" are also
+   what two one-motor blocks make, so they become one "motors" block only in a tab that used that
+   block. The single blocks of programs saved before this change come back unchanged.
+4. **Motors also offers the Controller's block**, set to "triggers RT ↻ and LT ↺" on the same two
+   motors, with "RT turns them, LT the other way, faster the harder you press. Put it in “repeat
+   forever”." The Controller category offers the same two-motor example. The block search finds
+   these blocks by "two motors", "both", "together", "trigger", "LT" and "RT".
+
+Not added: a "set motors speed" block. Each motor keeps its own speed, set with "set motor speed"
+as before, because two motors on one part may need different speeds.
+
+Checks: simple blocks check 13 and Controller blocks check 18 in
+[compatibility.md](../compatibility.md#simple-blocks-checks-milestone-4).

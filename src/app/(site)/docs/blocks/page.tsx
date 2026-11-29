@@ -8,7 +8,7 @@ import { PROJECT_NAME } from '@/lib/project';
 export const metadata: Metadata = {
   title: `Blocks – ${PROJECT_NAME}`,
   description:
-    'The Blocks page with pictures: the categories, Run and Stop, the picture fields, if, else and switch, Python, tabs, Undo, Save and Load.',
+    'The Blocks page with pictures: the categories, Run and Stop, the picture fields, several motors at once, if, else and switch, Python, tabs, Undo, Save and Load.',
 };
 
 export default function BlocksDocs() {
@@ -81,6 +81,33 @@ export default function BlocksDocs() {
             caption="Turns: drag the robot on the dial to where it should face."
           />
         </div>
+      </section>
+
+      <section className="doc-section" aria-labelledby="motors-title">
+        <h2 id="motors-title">Several motors at once</h2>
+        <p>
+          A <strong>motor</strong> block runs one motor, and “motor … run for” waits until that
+          motor is done, so two of them turn one motor after the other. To turn two or more motors
+          together, such as the two sides of a claw, use the <strong>motors</strong> blocks lower
+          down in <strong>Motors</strong>.
+        </p>
+        <ul className="doc-notes">
+          <li>
+            Tap the motors on the block to choose them: a tap adds a motor (↻), the next tap turns
+            it the other way (↺), the next takes it off. Motors that face each other need opposite
+            arrows.
+          </li>
+          <li>
+            <strong>motors … run for</strong> starts them in the same moment and waits until every
+            one is done. <strong>motors … start</strong> and <strong>motors … stop</strong> start
+            and stop them together.
+          </li>
+          <li>
+            With the controller: <strong>triggers RT ↻ and LT ↺ runs motors …</strong>, the last
+            block in Motors (and in Controller), turns them with RT and the other way with LT,
+            faster the harder you press. Put it inside <strong>repeat forever</strong>.
+          </li>
+        </ul>
       </section>
 
       <section className="doc-section" aria-labelledby="conditions-title">

@@ -16,13 +16,16 @@ import { cleanPlotLabel } from '../definitions';
 import { formatMotorSet, type MotorChoice } from '../fields/port';
 import { MATRIX_LEVELS, MATRIX_SIZE, matrixFromLevels } from '../fields/matrix-value';
 import { FUNCTION_BLOCKS } from '../functions';
-import { ROBOT, formatNumber } from '../generator-context';
+import { MOTORS, ROBOT, formatNumber, portDeviceName } from '../generator-context';
 import { DEVICES, type DeviceType, type PortName } from '../pybricks';
 import { SHARED_BLOCKS } from '../shared';
 import { NOTE_OPTIONS } from '../simple-definitions';
 import { COLOR_VALUE_BLOCK, MAX_CASES, MIN_CASES, SWITCH_BLOCK, SWITCH_VALUE } from '../switch';
 import { shadowFor, type BlockState } from './shadows';
 import { Source, asCall, parts, statements, unwrap, type PythonProblem } from './syntax';
+
+/** A call statement of a sequence, with its dotted name (`motor_c.run`). */
+type CallLine = NonNullable<ReturnType<typeof asCall>> & { readonly path: string };
 
 export const NO_BLOCK = 'There is no block for this yet.';
 const COLOR_NAMES = 'The colour sensor blocks know Color.RED, YELLOW, GREEN, BLUE, WHITE and NONE.';
@@ -1032,6 +1035,8 @@ export class Reader {
       const path = call ? src.dotted(call.callee) : null;
       return call && path ? { ...call, path: path.join('.') } : null;
     };
+    const motors = this.severalMotors(nodes, i, callAt);
+    if (motors) return motors;
     const first = callAt(i);
     const second = callAt(i + 1);
     const third = callAt(i + 2);
@@ -1130,6 +1135,155 @@ export class Reader {
     return null;
   }
 
+  /**
+   * The "motors …" blocks (ADR 0010, amendment of 2026-11-29):
+   * - "run for": [`motors_amount = …`], one `run_angle(…, wait=False)` or
+   *   `run_time(…, wait=False)` per motor, then `wait_for_motors(…)` with the same motors;
+   * - "start" and "stop": one `run(…)` or `brake()` per motor. The same lines are also single
+   *   "motor … start" blocks, so they are read as one block only when the tab used that block.
+   */
+  private severalMotors(
+    nodes: readonly SyntaxNode[],
+    i: number,
+    callAt: (index: number) => CallLine | null,
+  ): { blocks: BlockState[]; used: number } | null {
+    const src = this.src;
+    const motorCall = (index: number) => {
+      const line = callAt(index);
+      const path = line?.path.split('.');
+      if (!line || line.args.unsupported || path?.length !== 2) return null;
+      const device = this.simpleDevice(path[0]!);
+      return device?.kind === 'Motor' ? { ...line, port: device.port, method: path[1]! } : null;
+    };
+    const inPortOrder = (choices: readonly MotorChoice[]) =>
+      formatMotorSet([...choices].sort((a, b) => a.port.localeCompare(b.port)));
+
+    // motors … run for
+    let start = i;
+    let shared: SyntaxNode | null = null;
+    const assign = nodes[i];
+    if (assign?.name === 'AssignStatement') {
+      const [target, op, value, extra] = parts(assign);
+      if (target && op && value && !extra && src.of(target) === MOTORS.amount) {
+        shared = value;
+        start = i + 1;
+      }
+    }
+    const noWait = (line: NonNullable<ReturnType<typeof motorCall>>) =>
+      (line.method === 'run_angle' || line.method === 'run_time') &&
+      line.args.positional.length === 2 &&
+      line.args.keywords.size === 1 &&
+      src.of(line.args.keywords.get('wait')!) === 'False';
+    const first = motorCall(start);
+    if (shared || (first && noWait(first))) {
+      const method = first?.method;
+      const choices: MotorChoice[] = [];
+      let amount: SyntaxNode | null = shared;
+      let index = start;
+      for (let line = motorCall(index); line; line = motorCall(index)) {
+        if (!noWait(line) || line.method !== method) break;
+        if (choices.some((choice) => choice.port === line.port)) break;
+        const [speedNode, amountNode] = line.args.positional;
+        const speed = this.sign(speedNode!);
+        if (this.speedPort(speed.node) !== line.port) break;
+        // run_time turns the other way with -speed; run_angle with a negative angle.
+        const signed = method === 'run_time' ? null : this.sign(amountNode!);
+        if (speed.negative && signed) break;
+        const value = signed ? signed.node : amountNode!;
+        if (shared) {
+          if (src.of(value) !== MOTORS.amount) break;
+        } else if (!amount) {
+          amount = value;
+        } else if (src.compact(value) !== src.compact(amount)) {
+          break;
+        }
+        choices.push({ port: line.port, reverse: signed ? signed.negative : speed.negative });
+        index += 1;
+      }
+      const end = callAt(index);
+      const named =
+        end?.path === MOTORS.wait && end.args.keywords.size === 0 && !end.args.unsupported
+          ? end.args.positional.map((node) => src.of(node)).sort()
+          : null;
+      const expected = choices.map((choice) => portDeviceName('Motor', choice.port)).sort();
+      if (method && amount && choices.length > 0 && named?.join() === expected.join()) {
+        const block = this.motorsRunFor(method, amount, inPortOrder(choices));
+        return { blocks: block ? [block] : [], used: index + 1 - i };
+      }
+      this.fail(
+        nodes[i]!,
+        `The “motors … run for” block writes one run_angle(…, wait=False) or run_time(…, wait=False) for each motor, with the same amount${shared ? ` (${MOTORS.amount})` : ''}, then ${MOTORS.wait}(…) with the same motors.`,
+      );
+      return { blocks: [], used: 1 };
+    }
+
+    // motors … start, motors … stop
+    for (const [type, method] of [
+      ['mp_motors_start', 'run'],
+      ['mp_motors_stop', 'brake'],
+    ] as const) {
+      if (!this.ctx.signatures.has(type)) continue;
+      const choices: MotorChoice[] = [];
+      for (let line = motorCall(i); line; line = motorCall(i + choices.length)) {
+        if (line.method !== method || line.args.keywords.size > 0) break;
+        if (choices.some((choice) => choice.port === line.port)) break;
+        const args = line.args.positional;
+        if (method === 'brake') {
+          if (args.length !== 0) break;
+          choices.push({ port: line.port, reverse: false });
+          continue;
+        }
+        const speed = args.length === 1 ? this.sign(args[0]!) : null;
+        if (!speed || this.speedPort(speed.node) !== line.port) break;
+        choices.push({ port: line.port, reverse: speed.negative });
+      }
+      // The most lines that make a block this tab has, else all of them when there are two or more.
+      for (let count = choices.length; count >= 1; count -= 1) {
+        const block = { type, fields: { MOTORS: inPortOrder(choices.slice(0, count)) } };
+        if (this.ctx.signatures.has(signatureOf(block))) return { blocks: [block], used: count };
+      }
+      if (choices.length >= 2) {
+        return {
+          blocks: [{ type, fields: { MOTORS: inPortOrder(choices) } }],
+          used: choices.length,
+        };
+      }
+    }
+    return null;
+  }
+
+  /** "motors … run for" from its method and amount, in rotations or degrees as the tab had it. */
+  private motorsRunFor(method: string, amount: SyntaxNode, motors: string): BlockState | null {
+    const type = 'mp_motors_run_for';
+    const make = (unit: string, input: InputState): BlockState => ({
+      type,
+      fields: { MOTORS: motors, UNIT: unit },
+      inputs: { AMOUNT: input },
+    });
+    if (method === 'run_time') {
+      const seconds = this.unscaled(amount, 1000, type, 'AMOUNT');
+      if (seconds === undefined)
+        return this.fail(
+          amount,
+          'Blocks run motors for seconds: write the time in ms as a number, or seconds * 1000.',
+        );
+      return seconds ? make('SECONDS', seconds) : null;
+    }
+    const literal = this.src.number(amount);
+    const rotations = this.unscaled(amount, 360, type, 'AMOUNT');
+    const degrees = this.input(amount, type, 'AMOUNT');
+    if (rotations === null || !degrees) return null;
+    const options: BlockState[] = [];
+    if (
+      (literal === null && rotations) ||
+      (literal !== null && literal !== 0 && literal % 360 === 0)
+    ) {
+      options.push(make('ROTATIONS', rotations!));
+    }
+    options.push(make('DEGREES', degrees));
+    return this.choose(options);
+  }
+
   /** FORWARD or BACKWARD from `robot.drive(robot.settings()[0], 0)` (or `-robot...`). */
   private driveDirection(args: readonly SyntaxNode[]): string | null {
     if (args.length !== 2 || this.src.number(args[1]!) !== 0) return null;
@@ -1213,6 +1367,11 @@ export class Reader {
       this.input(args[index]!, type, name);
 
     switch (dotted) {
+      case MOTORS.wait:
+        return this.fail(
+          expression,
+          `${MOTORS.wait}(…) ends the “motors … run for” block: it comes after one run_angle(…, wait=False) or run_time(…, wait=False) for each of its motors.`,
+        );
       case 'print': {
         if (!noKeywords()) return this.fail(expression);
         if (args.length === 0)

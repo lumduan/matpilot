@@ -145,6 +145,9 @@ Decided:
     - A chosen motor on a wheel port is the usual port problem.
     - A motor block saved before this change opens with motor C ↻: Blockly drops the old `PORT`
       field, with a warning in the browser console.
+    - ➡️ Since 2026-11-29 the Motors category offers this block too, set to the triggers on two
+      motors, beside new blocks that run several motors without a controller
+      ([ADR 0010 amendment of 2026-11-29](0010-simple-blocks.md#amendment-2026-11-29-several-motors-at-once)).
 12. **Buttons, sticks and triggers are picked on the controller.**
     - The button picker: tap a button on the drawing. It names the button and the finger that
       presses it.

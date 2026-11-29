@@ -12,7 +12,7 @@ import {
   matrixRows,
   SMILE_MATRIX,
 } from './matrix-value';
-import { FieldPort, FieldPortPair, splitPair } from './port';
+import { FieldMotorSet, FieldPort, FieldPortPair, describeMotorSet, splitPair } from './port';
 import { FieldThrottle } from './throttle';
 import { describeSteering, describeTurn, FieldSteering, FieldTurnAngle } from './turn';
 
@@ -47,6 +47,19 @@ describe('the picture fields', () => {
     expect(splitPair(pair.getValue() ?? '')).toEqual(['C', 'E']);
     pair.setValue('AA');
     expect(pair.getValue()).toBe('CE');
+  });
+
+  it('keep a set of motors in port order, with or without the way each turns', () => {
+    const run = new FieldMotorSet('D-C+');
+    expect(run.getValue()).toBe('C+D-');
+    expect(run.getText()).toBe('C ↻  D ↺');
+    run.setValue('');
+    expect(run.getValue()).toBe('C+D-');
+    // A block that only stops them keeps no way to turn.
+    const stop = FieldMotorSet.fromJson({ value: 'C+D-', turns: false });
+    expect(stop.getValue()).toBe('C+D+');
+    expect(stop.getText()).toBe('C  D');
+    expect(describeMotorSet('E-', false)).toBe('E');
   });
 
   it('clamp numbers and describe them in words', () => {
