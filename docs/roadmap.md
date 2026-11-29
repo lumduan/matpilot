@@ -227,12 +227,13 @@ program cannot omit them.
   ([ADR 0010 amendment](adr/0010-simple-blocks.md#amendment-2026-11-08-conditions-and-switch-on),
   [check 11](compatibility.md#simple-blocks-checks-milestone-4), not yet run on a hub).
 - **Several motors at once (built 2026-11-29, asked for: a child wanted two motors that are not
-  the wheels to turn together, with LT and RT):** Motors gains "motors … run for", "motors …
-  start" and "motors … stop", which move every chosen motor in the same moment, and offers the
-  Controller's "triggers RT ↻ and LT ↺ runs motors" block on two motors
+  the wheels to turn together, each its own way):** ⊕ on "motor … run for", "motor … start" and
+  "motor … stop" adds a motor with its own port and direction, and they all move in the same
+  moment; the Controller category offers its triggers block on two motors
   ([ADR 0010 amendment](adr/0010-simple-blocks.md#amendment-2026-11-29-several-motors-at-once);
   simple check 13 and controller check 18 in [compatibility.md](compatibility.md), not yet run on
-  a hub).
+  a hub). It replaced, the same day, separate "motors …" blocks; programs saved with them are
+  converted when they open.
 - **Next:** milestone 5 comes first, by the maintainer's choice (2026-11-06). Then Tasks
   (`multitask`), which need an `await`-aware generator, and with them event blocks such as "when
   the colour sensor sees red"; then examples.

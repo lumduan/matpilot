@@ -239,13 +239,13 @@ the earlier checks 4 to 7 are the advanced checks.
     program. Try "turn", "colour", "straight" (a Python name) and a word that matches nothing.
     Escape closes it.
 13. **Several motors at once** (added 2026-11-29): with motors on A and B and no Movement
-    blocks in the program, open **Motors**: under "Several motors at the same time", the
-    "motors" blocks show the first two motors the hub sees (A ↻ B ↻ on the bench). Tap the
-    motors: tap B once more so the block reads "A ↻ B ↺". Build "motors A ↻ B ↺ run for 1
-    rotations", then **Sound** › "beep". Run: A and B start at the same moment, turn opposite
-    ways, and the beep comes only once both have stopped. Then build "motors A ↻ B ↻ start",
-    "wait 2 seconds", "motors A B stop": both turn together for 2 seconds. The Python shows
-    `wait=False` on each motor and `wait_for_motors(motor_a, motor_b)`.
+    blocks in the program, take **Motors** › "motor A run ↻ for 1 rotations" and press its ⊕:
+    the block reads "motor A run ↻ and B ↻", the next motor the hub sees. Set B's arrow to ↺,
+    then add **Sound** › "beep" under it. Run: A and B start at the same moment, turn opposite
+    ways, and the beep comes only once both have stopped. Press ⊖: B goes; **Undo** brings it
+    back as B ↺. Then build "motor A start ↻ and B ↻" (⊕), "wait 2 seconds", "motor A and B
+    stop" (⊕): both turn together for 2 seconds. The Python shows `wait=False` on each motor
+    and `wait_for_motors(motor_a, motor_b)`.
 
 Optional, with a built two-wheel robot whose left wheel is on A and right wheel on B: "move ↑ for 1
 rotations" drives forward about one wheel turn, and "turn right 90°" turns it about a quarter to
@@ -594,12 +594,12 @@ and B stand in for a robot's wheels, C for an arm.
     motor C block with nothing on C, and Run. The program stops at once, and under the blocks:
     "The program stopped at its start: port C has no motor (line … of main.py: motor_c =
     Motor(MOTOR_C_PORT)) …".
-18. **Two motors on the triggers, from Motors** (added 2026-11-29): with motors on C and D (for
-    example the second medium motor instead of the colour sensor), open **Motors** and drag the
-    last block, "triggers RT ↻ and LT ↺ runs motors C ↻ D ↻", into the "repeat forever" of
-    check 1. Run: squeeze RT a little, then fully: C and D turn together, faster the harder you
-    squeeze. LT turns them the other way. Let go: both stop and hold. "Your controls" says
-    "triggers RT ↻ and LT ↺ runs motors C ↻ D ↻".
+18. **Two motors on the triggers** (added 2026-11-29): with motors on C and D (for example
+    the second medium motor instead of the colour sensor), open **Controller** and drag
+    "triggers RT ↻ and LT ↺ runs motors C ↻ D ↻" (under "Two motors together") into the
+    "repeat forever" of check 1. Run: squeeze RT a little, then fully: C and D turn together,
+    faster the harder you squeeze. LT turns them the other way. Let go: both stop and hold.
+    "Your controls" says "triggers RT ↻ and LT ↺ runs motors C ↻ D ↻".
 
 ### Controller blocks results
 

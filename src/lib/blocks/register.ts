@@ -10,9 +10,11 @@ import { BLOCK_DEFINITIONS } from './definitions';
 import { registerFields } from './fields';
 import { registerFunctionBlocks } from './functions';
 import { registerGenerators } from './generator';
+import { registerMoreMotors } from './more-motors';
 import { registerSharedBlocks } from './shared';
 import { SIMPLE_BLOCK_DEFINITIONS } from './simple-definitions';
 import { registerSwitchBlock } from './switch';
+import { upgradeWorkspace } from './upgrade';
 
 let registered = false;
 
@@ -21,6 +23,8 @@ export function registerBlocks(): void {
   registered = true;
   Blockly.setLocale(En as unknown as Record<string, string>);
   registerFields();
+  // The motor blocks name this mutator (⊕ adds a motor), so it must exist before they do.
+  registerMoreMotors();
   const missing = [
     ...BLOCK_DEFINITIONS,
     ...SIMPLE_BLOCK_DEFINITIONS,
@@ -35,7 +39,7 @@ export function registerBlocks(): void {
 
 /** Loads a saved workspace, adding the "when the program starts" block if it is missing. */
 export function loadWorkspace(workspace: Blockly.Workspace, state: object): void {
-  Blockly.serialization.workspaces.load(state, workspace);
+  Blockly.serialization.workspaces.load(upgradeWorkspace(state), workspace);
   ensureRequiredBlocks(workspace);
 }
 

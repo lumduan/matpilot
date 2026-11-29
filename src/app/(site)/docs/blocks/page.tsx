@@ -86,26 +86,23 @@ export default function BlocksDocs() {
       <section className="doc-section" aria-labelledby="motors-title">
         <h2 id="motors-title">Several motors at once</h2>
         <p>
-          A <strong>motor</strong> block runs one motor, and “motor … run for” waits until that
-          motor is done, so two of them turn one motor after the other. To turn two or more motors
-          together, such as the two sides of a claw, use the <strong>motors</strong> blocks lower
-          down in <strong>Motors</strong>.
+          “motor … run for” waits until its motor is done, so two such blocks turn one motor after
+          the other. To turn two or more motors together, such as the two sides of a claw, press{' '}
+          <strong>⊕</strong> on the motor block.
         </p>
         <ul className="doc-notes">
           <li>
-            Tap the motors on the block to choose them: a tap adds a motor (↻), the next tap turns
-            it the other way (↺), the next takes it off. Motors that face each other need opposite
-            arrows.
+            Each ⊕ adds a motor with its own port and its own ↻ or ↺: “motor C run ↻ and D ↺ for 1
+            rotations”. ⊖ takes the last one off. Motors that face each other need opposite arrows.
           </li>
           <li>
-            <strong>motors … run for</strong> starts them in the same moment and waits until every
-            one is done. <strong>motors … start</strong> and <strong>motors … stop</strong> start
-            and stop them together.
+            <strong>run for</strong> starts them in the same moment and waits until every one is
+            done. <strong>start</strong> and <strong>stop</strong> have ⊕ too.
           </li>
           <li>
-            With the controller: <strong>triggers RT ↻ and LT ↺ runs motors …</strong>, the last
-            block in Motors (and in Controller), turns them with RT and the other way with LT,
-            faster the harder you press. Put it inside <strong>repeat forever</strong>.
+            With a controller: in <strong>Controller</strong>, “triggers RT ↻ and LT ↺ runs motors
+            …” turns its motors with RT and the other way with LT, faster the harder you press. Tap
+            the motors on it to choose more than one.
           </li>
         </ul>
       </section>

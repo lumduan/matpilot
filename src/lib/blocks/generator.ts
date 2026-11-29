@@ -959,6 +959,7 @@ export function generateTabs(
       needs.robotUses[0] ?? null,
     );
     problems.push(...ports.problems);
+    problems.push(...needs.blockProblems);
 
     const config: string[] = [];
     const setup: string[] = [];

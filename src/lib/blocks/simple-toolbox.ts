@@ -6,8 +6,9 @@
  * says such a device is plugged in (./fields/hints.ts); without a hub, the maintainer's bench
  * layout (motors A and B, colour D, distance E, touch F); a motor block avoids the robot's wheels.
  */
+import type * as Blockly from 'blockly/core';
 import { portsWith, type PortHints } from './fields/hints';
-import { formatMotorSet } from './fields/port';
+import { formatMotorSet, splitPair } from './fields/port';
 import { SMILE_MATRIX } from './fields/matrix-value';
 import { PORTS, type PortName } from './pybricks';
 import { SHADOW } from './simple-definitions';
@@ -35,6 +36,23 @@ const block = (type: string, extra: Record<string, unknown> = {}): FlyoutItem =>
   type,
   ...extra,
 });
+
+/** Blocks that drive the robot (all "mp_move…" blocks but the two settings, and the controller's). */
+export const isMovementBlock = (type: string) =>
+  (type.startsWith('mp_move') && type !== 'mp_move_motors' && type !== 'mp_move_wheels') ||
+  type === 'mp_ctrl_drive';
+
+/**
+ * The wheel ports of a program, from its blocks in every tab: "set movement motors", else A and
+ * B (the generator's default, DEFAULT_MOVEMENT) when a block drives, else `null`.
+ */
+export function wheelPortsOf(
+  blocks: readonly Blockly.Block[],
+): readonly [PortName, PortName] | null {
+  const motors = blocks.find((block) => block.type === 'mp_move_motors');
+  if (motors) return splitPair(motors.getFieldValue('PORTS') as string);
+  return blocks.some((block) => isMovementBlock(block.type)) ? ['A', 'B'] : null;
+}
 
 /** Left and right wheel ports for a new "set movement motors" block. */
 export function defaultMovementPorts(hints: PortHints): string {
@@ -64,8 +82,8 @@ export function defaultMotorPort(state: SimpleToolboxState): PortName {
 }
 
 /**
- * The motors for a new block that runs several (ADR 0010, amendment of 2026-11-29): the first two
- * of defaultMotorPorts, both ↻; one when only one fits.
+ * The motors for the Controller's two-motor example (ADR 0010, amendment of 2026-11-29): the
+ * first two of defaultMotorPorts, both ↻; one when only one fits.
  */
 export function defaultMotorSet(state: SimpleToolboxState): string {
   const ports = defaultMotorPorts(state, 2);
@@ -106,9 +124,10 @@ export function movementFlyout(state: SimpleToolboxState): FlyoutItem[] {
 
 export function motorsFlyout(state: SimpleToolboxState): FlyoutItem[] {
   const PORT = defaultMotorPort(state);
-  const MOTORS = defaultMotorSet(state);
   return [
-    label('One motor'),
+    // Asked for on 2026-11-29: a child wanted two motors to turn together, and found one motor
+    // per block.
+    label('⊕ on a motor block adds a motor: they turn at the same time'),
     block('mp_motor_run_for', {
       fields: { PORT, DIRECTION: 'CLOCKWISE', UNIT: 'ROTATIONS' },
       inputs: { AMOUNT: num(1) },
@@ -118,19 +137,6 @@ export function motorsFlyout(state: SimpleToolboxState): FlyoutItem[] {
     block('mp_motor_set_speed', { fields: { PORT }, inputs: { SPEED: percent(75) } }),
     block('mp_motor_position', { fields: { PORT } }),
     block('mp_motor_reset_position', { fields: { PORT } }),
-    // Asked for on 2026-11-29: a child looked here to turn two motors at once, and for the
-    // triggers, and found one motor per block.
-    label('Several motors at the same time: tap the motors to choose them, ↻ or ↺'),
-    block('mp_motors_run_for', {
-      fields: { MOTORS, UNIT: 'ROTATIONS' },
-      inputs: { AMOUNT: num(1) },
-    }),
-    block('mp_motors_start', { fields: { MOTORS } }),
-    block('mp_motors_stop', { fields: { MOTORS } }),
-    label(
-      'With the controller: RT turns them, LT the other way, faster the harder you press. Put it in “repeat forever”.',
-    ),
-    block('mp_ctrl_motor', { fields: { SOURCE: 'TRIGGERS', MOTORS } }),
   ];
 }
 

@@ -118,10 +118,10 @@ export const ALIKE: readonly {
     types: ['mp_ctrl_pressed', 'mp_ctrl_clicked'],
   },
   {
-    question: '“motor run for” twice, or “motors run for”?',
+    question: 'Two “motor run for” blocks, or one with ⊕?',
     answer:
-      '“motor C run for 1 rotations” waits until motor C is done, so a second “motor D run for” starts only then: the motors turn one after the other. “motors C D run for 1 rotations” starts them together and waits for both. To keep motors turning together while other blocks run, use “motors start”, then “motors stop”.',
-    types: ['mp_motor_run_for', 'mp_motors_run_for'],
+      '“motor C run for 1 rotations” waits until motor C is done, so a second block for motor D starts only then: the motors turn one after the other. Press ⊕ on the first block instead and choose D: “motor C run ↻ and D ↺ for 1 rotations” starts them together and waits for both. “motor start” and “motor stop” have ⊕ too.',
+    types: ['mp_motor_run_for', 'mp_motor_start'],
   },
   {
     question: 'The simple blocks or the Advanced ones?',
@@ -229,14 +229,14 @@ export const REFERENCE: readonly ReferenceCategory[] = [
     id: 'motors',
     colour: C.output,
     about:
-      'Motors named by their ports: an arm, a lift, a wheel on its own. Tap the port to choose it. The “motors” blocks run several at the same time, and the last block runs them with the controller’s triggers.',
+      'Motors named by their ports: an arm, a lift, a wheel on its own. Tap the port to choose it. ⊕ on “run for”, “start” and “stop” adds a motor, so several turn at the same time.',
     blocks: [
       {
         type: 'mp_motor_run_for',
         words: 'motor A run clockwise for 1 rotations',
         shape: 'step',
-        what: 'Turns one motor by rotations, degrees or seconds, clockwise or anticlockwise. The next block waits until it is done.',
-        when: 'For arms and tools that move a set amount.',
+        what: 'Turns a motor by rotations, degrees or seconds, clockwise or anticlockwise. The next block waits until it is done. ⊕ adds a motor with its own port and direction (⊖ takes the last one off): all of them start at the same time, each at its own speed, and the next block waits for every one.',
+        when: 'For arms and tools that move a set amount; with ⊕, for a part with two motors, such as a lift or a claw driven from both sides (motors that face each other need opposite directions).',
         python: 'motor_a.run_angle(motor_a_speed, 360)',
         alike:
           'Advanced › Output “motor run at … for …” does the same with a speed in °/s and a choice of how it stops.',
@@ -245,7 +245,7 @@ export const REFERENCE: readonly ReferenceCategory[] = [
         type: 'mp_motor_start',
         words: 'motor A start clockwise',
         shape: 'step',
-        what: 'Starts a motor turning and goes on to the next block at once. It keeps turning until “motor stop”.',
+        what: 'Starts a motor turning and goes on to the next block at once. It keeps turning until “motor stop”. ⊕ adds a motor, with its own port and direction, that starts at the same time.',
         when: 'For something that turns while the program does other things, like a spinner.',
         python: 'motor_a.run(motor_a_speed)',
       },
@@ -253,7 +253,7 @@ export const REFERENCE: readonly ReferenceCategory[] = [
         type: 'mp_motor_stop_simple',
         words: 'motor A stop',
         shape: 'step',
-        what: 'Stops the motor.',
+        what: 'Stops the motor. ⊕ adds a motor that stops at the same time.',
         when: 'After “motor start”.',
         python: 'motor_a.brake()',
       },
@@ -281,33 +281,6 @@ export const REFERENCE: readonly ReferenceCategory[] = [
         what: 'Makes the motor count its position from this number.',
         when: 'To start counting from here, for example with an arm held in its lowest place.',
         python: 'motor_a.reset_angle(0)',
-      },
-      {
-        type: 'mp_motors_run_for',
-        words: 'motors A ↻ B ↻ run for 1 rotations',
-        shape: 'step',
-        what: 'Turns several motors at the same time by rotations, degrees or seconds, each at its own speed, then stops them. The next block waits until every one is done. Tap the motors to choose them: a tap adds one (↻), another turns it the other way (↺), another takes it off.',
-        when: 'For a part with two motors, such as a lift or a claw driven from both sides. Motors that face each other need opposite arrows.',
-        python:
-          'motor_a.run_angle(motor_a_speed, 360, wait=False)\nmotor_b.run_angle(motor_b_speed, 360, wait=False)\nwait_for_motors(motor_a, motor_b)',
-        alike:
-          '“motor … run for” turns one motor, and the next block waits for it, so two of them turn one after the other. This block turns them together.',
-      },
-      {
-        type: 'mp_motors_start',
-        words: 'motors A ↻ B ↻ start',
-        shape: 'step',
-        what: 'Starts several motors at the same time and goes on to the next block at once. They keep turning until “motors stop”.',
-        when: 'For parts that turn together while the program does other things.',
-        python: 'motor_a.run(motor_a_speed)\nmotor_b.run(motor_b_speed)',
-      },
-      {
-        type: 'mp_motors_stop',
-        words: 'motors A B stop',
-        shape: 'step',
-        what: 'Stops several motors at the same time.',
-        when: 'After “motors start”.',
-        python: 'motor_a.brake()\nmotor_b.brake()',
       },
     ],
   },
@@ -721,7 +694,6 @@ export const REFERENCE: readonly ReferenceCategory[] = [
         shape: 'step',
         what: 'Turns one or more motors from a control: a pair of buttons, a stick or the triggers. Tap a motor to add it (↻), again to turn it the other way (↺), again to remove it. With a stick or the triggers, the motors turn faster the further you push. Each chosen port needs a motor plugged in: with nothing there, the program stops as soon as it starts.',
         when: 'Inside “repeat forever”, for an arm or a tool. For two motors that work together, choose both: “triggers RT ↻ and LT ↺” then runs them with RT one way and LT the other.',
-        alsoIn: ['Motors'],
         python:
           'run_motor_with_controller(0, motor_c, motor_c_speed, controller_pair(Button.A, Button.B))',
       },

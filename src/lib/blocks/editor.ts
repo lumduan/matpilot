@@ -16,7 +16,6 @@
 import * as Blockly from 'blockly/core';
 import { registerClipboard } from './clipboard';
 import { getPortHints, setPortHints, type PortHints } from './fields/hints';
-import { splitPair } from './fields/port';
 import { addToTab, type AddedBlocks } from './add-to-tab';
 import {
   FUNCTION_BLOCKS,
@@ -24,16 +23,11 @@ import {
   functionsFlyout,
   syncFunctionBlocks,
 } from './functions';
-import {
-  DEFAULT_MOVEMENT,
-  generateTabs,
-  listSetUpDevices,
-  type GeneratedProgram,
-} from './generator';
+import { generateTabs, listSetUpDevices, type GeneratedProgram } from './generator';
 import type { ProgramTabState } from './program-file';
 import { NEW_PROGRAM_META, sameMeta, type ProgramMeta } from './program-meta';
 import { sameRobot } from '../robots/profile';
-import { DEVICE_TYPES, type DeviceType, type PortName } from './pybricks';
+import { DEVICE_TYPES, type DeviceType } from './pybricks';
 import { ensureRequiredBlocks, registerBlocks } from './register';
 import { registerSearchCategory } from './search';
 import {
@@ -48,9 +42,11 @@ import {
   motorsFlyout,
   movementFlyout,
   sensorsFlyout,
+  wheelPortsOf,
   type SimpleToolboxState,
 } from './simple-toolbox';
 import { STARTER_WORKSPACE } from './starter';
+import { upgradeWorkspace } from './upgrade';
 import {
   MAIN_TAB_ID,
   MAIN_TAB_NAME,
@@ -205,23 +201,12 @@ function toolboxState(workspace: Blockly.Workspace): ToolboxState {
   };
 }
 
-/** Blocks that drive the robot (all "mp_move…" blocks but the two settings, and the controller's). */
-const isMovementBlock = (type: string) =>
-  (type.startsWith('mp_move') && type !== 'mp_move_motors' && type !== 'mp_move_wheels') ||
-  type === 'mp_ctrl_drive';
-
 function simpleToolboxState(workspace: Blockly.Workspace): SimpleToolboxState {
   // Movement settings may be in any tab; they apply to the whole program.
   const blocks = programTabsOf(workspace).flatMap((tab) =>
     tab.workspace.getAllBlocks(false).filter((block) => block.isEnabled()),
   );
-  const motors = blocks.find((block) => block.type === 'mp_move_motors');
-  const movement: readonly [PortName, PortName] | null = motors
-    ? splitPair(motors.getFieldValue('PORTS') as string)
-    : blocks.some((block) => isMovementBlock(block.type))
-      ? [DEFAULT_MOVEMENT.left, DEFAULT_MOVEMENT.right]
-      : null;
-  return { hints: getPortHints(), movement };
+  return { hints: getPortHints(), movement: wheelPortsOf(blocks) };
 }
 
 /** In other tabs, devices are set up in main; the Setup category says so. */
@@ -286,7 +271,10 @@ function checkLoads(tabs: readonly ProgramTabState[]): void {
   try {
     for (const tab of scratch) linkTab(tab.workspace, () => scratch);
     for (const [index, tab] of tabs.entries()) {
-      Blockly.serialization.workspaces.load(tab.workspace, scratch[index]!.workspace);
+      Blockly.serialization.workspaces.load(
+        upgradeWorkspace(tab.workspace),
+        scratch[index]!.workspace,
+      );
     }
   } finally {
     if (wasEnabled) Blockly.Events.enable();
@@ -567,7 +555,10 @@ export function createEditor(options: EditorOptions): EditorHandle {
     Blockly.Events.disable();
     try {
       for (const [index, state] of states.entries()) {
-        Blockly.serialization.workspaces.load(state.workspace, tabs[index]!.workspace);
+        Blockly.serialization.workspaces.load(
+          upgradeWorkspace(state.workspace),
+          tabs[index]!.workspace,
+        );
       }
       ensureRequiredBlocks(tabs[0]!.workspace);
     } finally {
