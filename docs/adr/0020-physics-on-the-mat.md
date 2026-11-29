@@ -1,0 +1,216 @@
+# ADR 0020: Physics on the mat: solid objects, moving parts, grabbing and letting go (a plan)
+
+- Status: **Proposed** 2026-11-29. The maintainer asked for this plan to be written now and kept
+  up to date as the work comes nearer, because it will be built ("ยังไงก็ต้องทำอยู่แล้ว", "it has
+  to be done anyway"). That answers D1's "whether"; D1's "when" and D2 to D9 wait for the
+  maintainer.
+- Date: 2026-11-29
+- Builds on: [ADR 0016](0016-robots-and-mats.md) (running a program on a mat: the engine, the
+  sensors, how sure a run is) and [ADR 0017](0017-lego-part-builder.md) (a robot from its LEGO®
+  model: the reader, the size table, the 3D view).
+
+## Context
+
+The maintainer plans physics for runs on a mat: for example, a robot that grabs an object and
+lets it go, where the child designs **both the robot and the object** in BrickLink Studio and
+exports them as LDraw. MatPilot already simulates the motors and the sensors (ADR 0016) and reads
+LDraw models (ADR 0017). The question is what physics needs on top of that, in what order, and
+which choices are the maintainer's.
+
+**Today's run is kinematic, and says so:** the robot moves exactly as told, "slipping, bumping
+into things, the battery, and the small overshoot of real motors" are left out
+(`src/lib/sim/engine.ts`, its header), and a solid object is a rectangle that the distance and
+touch sensors see but "the robot itself does not stop at" (`src/lib/mats/mat.ts`, `AreaKind`).
+
+**three.js only draws.** It does not work out forces or contacts. Physics needs a physics engine
+beside it: the engine decides where everything is, and three.js shows it.
+
+Every Pybricks fact below was read from source on 2026-11-29 and is cited at
+pybricks-micropython v4.1.3, commit `c860b6a00301fb7c6ecd429da11dcb5a6c557c7a` ("FW" =
+`https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/`).
+Library facts were read from the npm packages named, downloaded on 2026-11-29. Nothing was built
+or tried.
+
+## What was found
+
+### 1. What MatPilot has, and what physics would need
+
+| Piece                     | Today                                                                                                                                                                | With physics                                                                                   |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Motors and the drive base | `src/lib/sim/engine.ts`, on a virtual clock, following the firmware (cited there)                                                                                    | Unchanged: it still decides what each motor is asked to do                                     |
+| Sensors                   | Colour from the mat picture; distance and touch against the mat's edges and solid rectangles (`src/lib/sim/sensors.ts`)                                              | Distance and touch against the objects where they are now, which may have been moved           |
+| Solid objects             | Rectangles on the mat; the robot passes through them                                                                                                                 | Bodies with a shape, a weight and a place, that can be pushed, blocked, lifted and dropped     |
+| The robot's shape         | Each part's box from the size table (`third_party/ldraw/boxes.json`, in LDU, in the part's own frame), placed through every submodel (`src/lib/ldraw/model.ts`)      | The robot's collision shape: one box per part, or its footprint box when it has no model       |
+| 3D                        | The model in the Robots dialog (`src/lib/ldraw/view3d.ts`: three.js 0.186.1 and its LDrawLoader)                                                                     | A 3D playback of the run                                                                       |
+| Stalls                    | The simulated `pybricks` ends the run at `run_until_stalled` as not simulated, `stalled()` always answers `False` and `load()` answers 0 (`src/lib/sim/pybricks.ts`) | A motor stalls when something blocks it, by the firmware's rule (section 2)                    |
+| How sure a run is         | Replays the run's path 100 times, each as a slightly different robot (`src/lib/sim/spread.ts`); it does not run the program again                                    | Where an object ends depends on the path, so each pretend run would need the physics run again |
+
+### 2. When a Pybricks motor is stalled
+
+- `Motor.run_until_stalled(speed, then=Stop.COAST, duty_limit=None)` runs the motor at `speed`
+  until it stalls, then does `then` (FW `pybricks/common/pb_type_motor.c#L345-L370`). With
+  `duty_limit` the torque is limited to that share; without it, the limit is the motor's
+  maximum (`#L358-L363`). Stopping on a stall is the move's goal (FW
+  `lib/pbio/src/servo.c#L650-L684`).
+- **Stalled** means the controller "cannot maintain the target speed or position while using
+  maximum allowed torque" (FW `lib/pbio/src/servo.c#L809-L812`). The defaults: slower than
+  20 °/s for 200 ms (FW `lib/pbio/src/servo.c#L269-L270`). The firmware lets both be changed (FW
+  `lib/pbio/src/control_settings.c#L357-L376`).
+- `Motor.stalled()` reports it (FW `pybricks/common/pb_type_motor.c#L436-L444`).
+
+This is how a real claw closes on an object and how a robot squares up against a wall: the motor
+runs until it cannot turn, and stops. A simulator that knows when something blocks a motor can
+follow the same rule, so the same program works on the mat and on the page.
+
+### 3. three.js and physics engines
+
+- three.js r186 ships three small bridges to physics engines
+  (`examples/jsm/physics/`: `AmmoPhysics.js` 366 lines, `JoltPhysics.js` 334, `RapierPhysics.js`
+  461). **Each one loads its engine from a CDN** (cdn.jsdelivr.net or cdn.skypack.dev, the
+  `*_PATH` constant at the top of each file), which MatPilot's CSP and `verify-export.mjs` forbid
+  (hard constraint 3 in `CLAUDE.md`). MatPilot would serve the engine from `/vendor/`, as it
+  serves MicroPython (ADR 0016), and write its own bridge, with these files as a reference.
+- The engine would run in the simulator's Web Worker, beside MicroPython. The CSP already allows
+  WebAssembly and workers from this site (`'wasm-unsafe-eval'`); no new origin is needed.
+
+### 4. What LDraw gives, and what it does not
+
+- **It gives:** every part, its place and its turn, through submodels (`src/lib/ldraw/model.ts`);
+  each part's box (the size table); which parts are SPIKE motors, sensors and wheels, and where
+  their shafts and fronts point (`src/lib/ldraw/parts.ts`).
+- **It does not give:**
+  - weight, or what anything is made of;
+  - how parts connect, or which parts move: an `.ldr` is one pose of the model;
+  - a collision shape better than a box.
+- **A box is wrong for an L-shaped part:** it fills the inside corner. A claw finger made of an
+  L-shaped beam would grab air there.
+- **A submodel has its own origin and axes:** it is placed like a part, by a type 1 line. So a
+  child can put the moving part of a mechanism, such as an arm or a claw, into a submodel in
+  Studio.
+
+### Libraries checked on 2026-11-29
+
+| Engine    | npm package and version                                             | Licence    | Download (gzipped)                            | Same result on every computer?                                                                                                                                                                          | Notes                                                                                                                                                                      |
+| --------- | ------------------------------------------------------------------- | ---------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rapier    | `@dimforge/rapier3d-deterministic` 0.21.0 (published 2026-09-25)    | Apache-2.0 | 3.1 MB WebAssembly (1.17 MB)                  | **Yes:** this build has "a guarantee of a cross-platform deterministic execution"; the plain `@dimforge/rapier3d` is deterministic only "on the same machine" (the package README, "Feature selection") | Maintained; three.js has a bridge for its plain build. The `-compat` packages put the WebAssembly inside a 4.4 MB JavaScript file instead of a separate `.wasm`            |
+| Jolt      | `jolt-physics` 1.1.2 (2026-11-21)                                   | MIT        | 2.0 MB WebAssembly, single-threaded (0.75 MB) | A build option (`-DCROSS_PLATFORM_DETERMINISTIC=ON`, README "Building"); whether the npm builds use it is not stated                                                                                    | Fast; three.js has a bridge for it                                                                                                                                         |
+| MuJoCo    | `@mujoco/mujoco` 4.0.1 (2026-11-11), Google DeepMind's own bindings | Apache-2.0 | 11.2 MB WebAssembly (2.76 MB)                 | Not stated                                                                                                                                                                                              | Made for robotics research, where contacts and grasping are everyday work. Its README: "still a WIP", and "as of November 13th 2025, Windows support remains experimental" |
+| cannon-es | `cannon-es` 0.20.0                                                  | MIT        | 346 KB plain JavaScript (75 KB)               | Not stated                                                                                                                                                                                              | The smallest; no release since 2022                                                                                                                                        |
+
+Ammo.js (a port of Bullet) was not compared: its npm package, `ammo.js` 0.0.10, has no licence
+field and no release since 2022. For scale: three.js's main chunk in MatPilot's build is about
+356 KB (84 KB gzipped, the export of 2026-11-10), and the MicroPython WebAssembly about 199 KB
+before gzip (ADR 0016).
+
+## Proposal
+
+**Milestone 13**, step by step. Each step is useful on its own.
+
+1. **13a · Solid objects.**
+   - A physics engine runs in the simulator's worker.
+   - **Objects** on the mat become bodies:
+     - a plain box, cylinder or ball, with its size and weight; or
+     - a LEGO model (`.ldr`), from its parts' boxes, with its weight;
+     - placed on the Mats page as areas are today.
+   - **The robot** is a body made of its parts' boxes (its footprint box when it has no model).
+     The engine moves it exactly as today (a kinematic body).
+   - **Pushing and blocking:**
+     - the robot pushes light objects;
+     - it stops when a wall or an object marked fixed blocks it. Its wheels stop, and its motors
+       stall by the firmware's rule (section 2).
+     - So `run_until_stalled`, `stalled()` and squaring up on a wall work on the page.
+   - The 2D playback shows objects where they are, and the distance and touch sensors see them
+     there.
+2. **13b · 3D playback.** The run in 3D with three.js: the mat picture as the floor, the robot's
+   model (or its box) and the objects. No new physics.
+3. **13c · Moving parts.**
+   - In the Robots dialog, a submodel of the robot is turned (or slid) by a motor, with its gear
+     ratio: an arm, a lift or a claw.
+   - The engine moves it as the program asks. It stops when blocked, and its motor stalls, as in
+     13a.
+   - A "run until stalled" block comes with its citation, Python reader, vocabulary word and
+     Every block entry.
+4. **13d · Grab and let go ("glue").**
+   - When both sides of a claw touch an object and the claw's motor has stalled closing, the
+     object is fixed to the claw and moves with the robot.
+   - When the claw opens, the object is let go and falls.
+   - An object too heavy for the claw's motor slips out.
+5. **13e · Later:** a grip held by friction (the engine's own contacts), and how sure a run is
+   with objects (each pretend run runs the physics again).
+
+```
+13a Solid objects (engine, stalls) ──┐
+                                     ├──→ 13c Moving parts ──→ 13d Grab and let go ──→ 13e later
+13b 3D playback (no physics) ────────┘
+```
+
+13c needs 13b because a lift or a claw moves up and down, which the 2D view from above cannot
+show. Rough size, against what was built for ADR 0016:
+
+| Step | Size   |
+| ---- | ------ |
+| 13a  | large  |
+| 13b  | medium |
+| 13c  | medium |
+| 13d  | small  |
+| 13e  | large  |
+
+## Decisions for the maintainer
+
+- **D1 · Do it, and when?** **Answered 2026-11-29: it will be built** ("ยังไงก็ต้องทำอยู่แล้ว").
+  When is open. Recommended: after the real-world checks of milestones 7 and 10, the run on the
+  real mat and the model against a ruler. Physics builds on both, so they should match the real
+  robot first.
+- **D2 · The physics engine.** Recommended: **Rapier's deterministic build.**
+  - It gives the same result on every computer, so a teammate's run matches yours.
+  - Its licence fits, it is maintained, and its size is in the middle.
+  - Alternatives:
+    - MuJoCo: the best at contacts and grasping, but about 2.4 times the download, and its own
+      README calls Windows support experimental;
+    - Jolt: smaller and fast, but whether it gives the same result on every computer is unclear.
+  - Check the choice with a small trial at the start of 13a: the load time on a school laptop, a
+    box pushed, a claw closing.
+- **D3 · How a grip works.** Recommended: **glue first (13d), friction later or never (13e).**
+  - In every engine, a grip held by friction shakes, slips or throws the object unless it is
+    tuned for each object.
+  - Glue behaves the same every time, which a child can plan with.
+- **D4 · How moving parts are marked.** Recommended: **a submodel in Studio, with its origin on
+  the axle.**
+  - The page asks which motor moves it, about which axis, and the gear ratio. The ratio can also
+    be measured: turn the motor 360° and read how far the arm turned.
+  - Alternative: tap the moving parts in the 3D view. No Studio work, but parts are picked one by
+    one.
+- **D5 · Collision shapes.** Recommended:
+  - each part's box first, with wheels and round parts as cylinders;
+  - later, convex pieces for L-shaped parts, worked out once per part by
+    `scripts/ldraw-library.mjs` from the shapes subset, and never in the browser.
+- **D6 · Weight.** Recommended: **typed in grams**, for objects and for the robot: weigh it on a
+  kitchen scale. The LDraw library has no weights.
+- **D7 · The robot when it pushes.** Recommended: **a kinematic robot**: it moves exactly as told,
+  as today, and stops at walls and fixed objects.
+  - Later, only if runs on the real mat show the need: a heavy object slowing the robot, and
+    wheels slipping.
+  - Alternative: a fully physical robot, with wheels held by friction. Truer, but it changes
+    every run that works today and needs much tuning.
+- **D8 · How sure a run is, with objects.** Recommended: later (13e). Until then, how sure a run
+  is shows the robot's spread only, and says that objects are not run again.
+- **D9 · Part of the first usable release?** Recommended: no.
+
+## Consequences (if accepted)
+
+- **Roadmap:** milestone 13, after milestones 7 and 10.
+- **The engine:**
+  - served from `/vendor/` (copied by `scripts/vendor-assets.mjs`), with its licence in `NOTICE`;
+  - checked by `verify-export.mjs` as MicroPython is;
+  - no new origin, and the CSP unchanged.
+- **The simulated `pybricks`:**
+  - `run_until_stalled` and `stalled()` follow the firmware's rule (section 2), with tests;
+  - the page's "what it leaves out" text loses "bumping into things".
+- **Files:**
+  - mats gain objects with a shape, a size and a weight (a new mat file version);
+  - robots gain moving parts (a new robot file version);
+  - both are saved on GitHub as today.
+- **Checks:** `docs/compatibility.md` gains checks that compare the real robot with the page:
+  pushing a box, closing a claw, picking an object up.
+- **Blocks:** every new block (run until stalled, a claw) needs its Python reader, vocabulary
+  word, Every block entry and Pybricks citations, as every block does.
