@@ -2,8 +2,9 @@
 
 - Status: **Proposed** 2026-11-29. The maintainer asked for this plan to be written now and kept
   up to date as the work comes nearer, because it will be built ("ยังไงก็ต้องทำอยู่แล้ว", "it has
-  to be done anyway"). That answers D1's "whether"; D1's "when" and D2 to D9 wait for the
-  maintainer.
+  to be done anyway"). That answers D1's "whether". **D6 was answered the same day:** weights
+  are typed in grams, and the heavy SPIKE parts are weighed once into a table. D1's "when", D2
+  to D5 and D7 to D9 wait for the maintainer.
 - Date: 2026-11-29
 - Builds on: [ADR 0016](0016-robots-and-mats.md) (running a program on a mat: the engine, the
   sensors, how sure a run is) and [ADR 0017](0017-lego-part-builder.md) (a robot from its LEGO®
@@ -82,6 +83,18 @@ follow the same rule, so the same program works on the mat and on the page.
   - weight, or what anything is made of;
   - how parts connect, or which parts move: an `.ldr` is one pose of the model;
   - a collision shape better than a box.
+- **Weights in BrickLink Studio stay in Studio:**
+  - Studio takes part weights from BrickLink's catalogue; a custom part gets one only when it is
+    linked to a catalogue entry (a BrickLink moderator,
+    [forum thread 367570](https://www.bricklink.com/messageThread.asp?ID=367570)).
+  - The LDraw file Studio exports carries none: the format has no line for weight
+    ([LDraw file format](https://www.ldraw.org/article/218.html)). None of the 1,622 library
+    files MatPilot serves mentions a mass, a weight or grams.
+  - BrickLink says its catalogue weights "are supplied by BrickLink members and are not
+    guaranteed to be accurate", and are "a general guide and not a scientific absolute"
+    ([Item Weight](https://www.bricklink.com/help.asp?helpID=260), read 2026-11-29).
+  - MatPilot cannot fetch them while it runs (hard constraint 3), and copying them would need
+    BrickLink's terms checked first.
 - **A box is wrong for an L-shaped part:** it fills the inside corner. A claw finger made of an
   L-shaped beam would grab air there.
 - **A submodel has its own origin and axes:** it is placed like a part, by a type 1 line. So a
@@ -184,8 +197,25 @@ show. Rough size, against what was built for ADR 0016:
   - each part's box first, with wheels and round parts as cylinders;
   - later, convex pieces for L-shaped parts, worked out once per part by
     `scripts/ldraw-library.mjs` from the shapes subset, and never in the browser.
-- **D6 · Weight.** Recommended: **typed in grams**, for objects and for the robot: weigh it on a
-  kitchen scale. The LDraw library has no weights.
+- **D6 · Weight.** **Answered 2026-11-29: typed in grams, plus a table of the heavy SPIKE parts**
+  ("เห็นด้วย", "agreed").
+  - **How much:** an object's or the robot's total weight is typed in grams, weighed on a kitchen
+    scale. This is one real measurement of the whole thing, which also counts parts that are not
+    LEGO (a ball, tape, rubber bands).
+  - **Where the weight sits** (the centre of mass, which decides whether a lifted object tips):
+    - MatPilot keeps a table of the heavy SPIKE parts' weights. The maintainer weighs each once on
+      a kitchen scale: the hub with its battery (`45601`), the large motor (`54675`), the medium
+      motor (`54696`), the colour sensor (`37308`), the distance sensor (`37316`) and the force
+      sensor (`37312`).
+    - In a model, these parts carry their own weight where they are. The rest of the typed total
+      is spread over the other parts by the volume of their boxes. If the total is less than the
+      SPIKE parts weigh, the page says so.
+    - Each weight in the table says how it was measured (the scale, how many parts were weighed
+      together, the date), like any claim checked on hardware. Parts nobody has yet, such as the
+      small motor (`68488`) or the Robot Inventor hub (`67718`), are spread by volume until
+      someone weighs one.
+  - **Not used:** BrickLink's catalogue weights (section 4). MatPilot cannot fetch them, copying
+    them needs BrickLink's terms checked, and BrickLink calls them a general guide.
 - **D7 · The robot when it pushes.** Recommended: **a kinematic robot**: it moves exactly as told,
   as today, and stops at walls and fixed objects.
   - Later, only if runs on the real mat show the need: a heavy object slowing the robot, and
@@ -208,7 +238,9 @@ show. Rough size, against what was built for ADR 0016:
   - the page's "what it leaves out" text loses "bumping into things".
 - **Files:**
   - mats gain objects with a shape, a size and a weight (a new mat file version);
-  - robots gain moving parts (a new robot file version);
+  - robots gain moving parts and a weight (a new robot file version);
+  - the heavy SPIKE parts' weights (D6), each with how it was measured, sit beside the parts'
+    other facts (`src/lib/ldraw/parts.ts`);
   - both are saved on GitHub as today.
 - **Checks:** `docs/compatibility.md` gains checks that compare the real robot with the page:
   pushing a box, closing a claw, picking an object up.
