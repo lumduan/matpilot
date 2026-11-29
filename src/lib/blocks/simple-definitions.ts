@@ -83,14 +83,6 @@ const port = (kind: 'motor' | 'color' | 'distance' | 'force', value: string) => 
 
 const number = (name: string) => ({ type: 'input_value', name, check: 'Number' });
 
-/** Several motors at once, picked on the hub; `turns` false for a block that only stops them. */
-const motors = (turns = true) => ({
-  type: FIELD_TYPES.motorSet,
-  name: 'MOTORS',
-  value: 'C+D+',
-  turns,
-});
-
 const statement = (block: BlockJson): BlockJson => ({
   previousStatement: null,
   nextStatement: null,
@@ -109,10 +101,16 @@ const DIRECTION = pictures('DIRECTION', [
   [BACKWARD, 'BACKWARD'],
 ]);
 
-const ROTATION = pictures('DIRECTION', [
+/** ↻ and ↺, as pictures; also the direction of each motor ⊕ adds (./more-motors.ts). */
+export const ROTATION_OPTIONS: readonly (readonly [Picture, string])[] = [
   [CLOCKWISE, 'CLOCKWISE'],
   [COUNTERCLOCKWISE, 'COUNTERCLOCKWISE'],
-]);
+];
+
+const ROTATION = pictures('DIRECTION', ROTATION_OPTIONS);
+
+/** ⊕ and ⊖ on the motor blocks: more motors at the same time (./more-motors.ts). */
+export const MORE_MOTORS_MUTATOR = 'mp_more_motors';
 
 const LIGHT_SWATCHES = pictures(
   'COLOR',
@@ -239,21 +237,26 @@ export const SIMPLE_BLOCK_DEFINITIONS: readonly BlockJson[] = [
       dropdown('UNIT', MOTOR_UNITS),
     ],
     style: SIMPLE_STYLE.motor,
-    tooltip: 'Turns the motor, then stops it. The program waits until it is done.',
+    mutator: MORE_MOTORS_MUTATOR,
+    tooltip:
+      'Turns the motor, then stops it. The program waits until it is done. ⊕ adds a motor, with its own port and direction: they all turn at the same time, and the program waits for every one.',
   }),
   statement({
     type: 'mp_motor_start',
     message0: '%1 motor %2 start %3',
     args0: [icon('motor'), port('motor', 'A'), ROTATION],
     style: SIMPLE_STYLE.motor,
-    tooltip: 'Starts the motor and keeps it turning while the next blocks run.',
+    mutator: MORE_MOTORS_MUTATOR,
+    tooltip:
+      'Starts the motor and keeps it turning while the next blocks run. ⊕ adds a motor, with its own port and direction, that starts at the same time.',
   }),
   statement({
     type: 'mp_motor_stop_simple',
     message0: '%1 motor %2 stop',
     args0: [icon('motor'), port('motor', 'A')],
     style: SIMPLE_STYLE.motor,
-    tooltip: 'Stops the motor.',
+    mutator: MORE_MOTORS_MUTATOR,
+    tooltip: 'Stops the motor. ⊕ adds a motor that stops at the same time.',
   }),
   statement({
     type: 'mp_motor_set_speed',
@@ -262,31 +265,6 @@ export const SIMPLE_BLOCK_DEFINITIONS: readonly BlockJson[] = [
     style: SIMPLE_STYLE.motor,
     tooltip:
       'How fast this motor turns from now on, as a share of its top speed. Until this block runs, it turns at 50 %.',
-  }),
-  // Several motors at once (ADR 0010, amendment of 2026-11-29): every chosen motor starts in the
-  // same moment, each at its own speed ("set motor speed").
-  statement({
-    type: 'mp_motors_run_for',
-    message0: '%1 motors %2 run for %3 %4',
-    args0: [icon('motor'), motors(), number('AMOUNT'), dropdown('UNIT', MOTOR_UNITS)],
-    style: SIMPLE_STYLE.motor,
-    tooltip:
-      'Turns all the chosen motors at the same time, then stops them. The program waits until every one is done. Tap the motors to choose them: ↻ or ↺ is the way each one turns.',
-  }),
-  statement({
-    type: 'mp_motors_start',
-    message0: '%1 motors %2 start',
-    args0: [icon('motor'), motors()],
-    style: SIMPLE_STYLE.motor,
-    tooltip:
-      'Starts all the chosen motors at the same time; they keep turning while the next blocks run. Tap the motors to choose them and the way each one turns.',
-  }),
-  statement({
-    type: 'mp_motors_stop',
-    message0: '%1 motors %2 stop',
-    args0: [icon('motor'), motors(false)],
-    style: SIMPLE_STYLE.motor,
-    tooltip: 'Stops all the chosen motors at the same time.',
   }),
   reporter(
     {

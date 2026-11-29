@@ -133,6 +133,8 @@ export interface Needs {
   qualifySetup: boolean;
   /** The Python name of each shared variable the program uses, by variable id (./shared.ts). */
   readonly sharedNames: Map<string, string>;
+  /** Problems a block found with itself while making its Python. */
+  readonly blockProblems: { readonly blockId: string; readonly message: string }[];
 }
 
 let needs: Needs | null = null;
@@ -153,8 +155,18 @@ export function beginNeeds(): Needs {
     controllerSlots: 0,
     qualifySetup: false,
     sharedNames: new Map(),
+    blockProblems: [],
   };
   return needs;
+}
+
+/** Reports a problem with a block that makes Python (each message once per block). */
+export function blockProblem(block: Blockly.Block, message: string): void {
+  if (!needs) return;
+  const known = needs.blockProblems.some(
+    (each) => each.blockId === block.id && each.message === message,
+  );
+  if (!known) needs.blockProblems.push({ blockId: block.id, message });
 }
 
 export function endNeeds(): void {

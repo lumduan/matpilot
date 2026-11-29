@@ -14,6 +14,7 @@ import { RUMBLES } from '../controller-definitions';
 import { inputCode } from '../controller-generator';
 import { cleanPlotLabel } from '../definitions';
 import { formatMotorSet, type MotorChoice } from '../fields/port';
+import { moreMotorsMark, motorsState as motorsBlock } from '../more-motors';
 import { MATRIX_LEVELS, MATRIX_SIZE, matrixFromLevels } from '../fields/matrix-value';
 import { FUNCTION_BLOCKS } from '../functions';
 import { MOTORS, ROBOT, formatNumber, portDeviceName } from '../generator-context';
@@ -1136,11 +1137,11 @@ export class Reader {
   }
 
   /**
-   * The "motors …" blocks (ADR 0010, amendment of 2026-11-29):
+   * Motor blocks with more motors (⊕, ADR 0010 amendment of 2026-11-29):
    * - "run for": [`motors_amount = …`], one `run_angle(…, wait=False)` or
    *   `run_time(…, wait=False)` per motor, then `wait_for_motors(…)` with the same motors;
-   * - "start" and "stop": one `run(…)` or `brake()` per motor. The same lines are also single
-   *   "motor … start" blocks, so they are read as one block only when the tab used that block.
+   * - "start" and "stop": one `run(…)` or `brake()` per motor. The same lines are also blocks of
+   *   one motor each, so they become one block only when the tab had such a block with ⊕ motors.
    */
   private severalMotors(
     nodes: readonly SyntaxNode[],
@@ -1155,10 +1156,8 @@ export class Reader {
       const device = this.simpleDevice(path[0]!);
       return device?.kind === 'Motor' ? { ...line, port: device.port, method: path[1]! } : null;
     };
-    const inPortOrder = (choices: readonly MotorChoice[]) =>
-      formatMotorSet([...choices].sort((a, b) => a.port.localeCompare(b.port)));
 
-    // motors … run for
+    // motor … run for, with more motors
     let start = i;
     let shared: SyntaxNode | null = null;
     const assign = nodes[i];
@@ -1207,22 +1206,21 @@ export class Reader {
           : null;
       const expected = choices.map((choice) => portDeviceName('Motor', choice.port)).sort();
       if (method && amount && choices.length > 0 && named?.join() === expected.join()) {
-        const block = this.motorsRunFor(method, amount, inPortOrder(choices));
+        const block = this.motorsRunFor(method, amount, choices);
         return { blocks: block ? [block] : [], used: index + 1 - i };
       }
       this.fail(
         nodes[i]!,
-        `The “motors … run for” block writes one run_angle(…, wait=False) or run_time(…, wait=False) for each motor, with the same amount${shared ? ` (${MOTORS.amount})` : ''}, then ${MOTORS.wait}(…) with the same motors.`,
+        `A motor block with more motors (⊕) writes one run_angle(…, wait=False) or run_time(…, wait=False) for each motor, with the same amount${shared ? ` (${MOTORS.amount})` : ''}, then ${MOTORS.wait}(…) with the same motors.`,
       );
       return { blocks: [], used: 1 };
     }
 
-    // motors … start, motors … stop
+    // motor … start, motor … stop, with more motors
     for (const [type, method] of [
-      ['mp_motors_start', 'run'],
-      ['mp_motors_stop', 'brake'],
+      ['mp_motor_start', 'run'],
+      ['mp_motor_stop_simple', 'brake'],
     ] as const) {
-      if (!this.ctx.signatures.has(type)) continue;
       const choices: MotorChoice[] = [];
       for (let line = motorCall(i); line; line = motorCall(i + choices.length)) {
         if (line.method !== method || line.args.keywords.size > 0) break;
@@ -1237,27 +1235,31 @@ export class Reader {
         if (!speed || this.speedPort(speed.node) !== line.port) break;
         choices.push({ port: line.port, reverse: speed.negative });
       }
-      // The most lines that make a block this tab has, else all of them when there are two or more.
-      for (let count = choices.length; count >= 1; count -= 1) {
-        const block = { type, fields: { MOTORS: inPortOrder(choices.slice(0, count)) } };
+      // The most lines that make a block this tab has, else all of them when the tab has such a
+      // block with ⊕ motors.
+      const turns = method === 'run';
+      for (let count = choices.length; count >= 2; count -= 1) {
+        const block = motorsBlock(type, choices.slice(0, count), turns);
         if (this.ctx.signatures.has(signatureOf(block))) return { blocks: [block], used: count };
       }
-      if (choices.length >= 2) {
-        return {
-          blocks: [{ type, fields: { MOTORS: inPortOrder(choices) } }],
-          used: choices.length,
-        };
+      if (choices.length >= 2 && this.ctx.signatures.has(moreMotorsMark(type))) {
+        return { blocks: [motorsBlock(type, choices, turns)], used: choices.length };
       }
     }
     return null;
   }
 
-  /** "motors … run for" from its method and amount, in rotations or degrees as the tab had it. */
-  private motorsRunFor(method: string, amount: SyntaxNode, motors: string): BlockState | null {
-    const type = 'mp_motors_run_for';
+  /** "motor … run for" with more motors, in rotations or degrees as the tab had it. */
+  private motorsRunFor(
+    method: string,
+    amount: SyntaxNode,
+    choices: readonly MotorChoice[],
+  ): BlockState | null {
+    const type = 'mp_motor_run_for';
+    const motors = motorsBlock(type, choices, true);
     const make = (unit: string, input: InputState): BlockState => ({
-      type,
-      fields: { MOTORS: motors, UNIT: unit },
+      ...motors,
+      fields: { ...motors.fields, UNIT: unit },
       inputs: { AMOUNT: input },
     });
     if (method === 'run_time') {
@@ -1370,7 +1372,7 @@ export class Reader {
       case MOTORS.wait:
         return this.fail(
           expression,
-          `${MOTORS.wait}(…) ends the “motors … run for” block: it comes after one run_angle(…, wait=False) or run_time(…, wait=False) for each of its motors.`,
+          `${MOTORS.wait}(…) ends a “motor … run for” block with more motors (⊕): it comes after one run_angle(…, wait=False) or run_time(…, wait=False) for each of its motors.`,
         );
       case 'print': {
         if (!noKeywords()) return this.fail(expression);

@@ -6,12 +6,12 @@
 import type * as Blockly from 'blockly/core';
 import { Order, pythonGenerator } from 'blockly/python';
 import { matrixRows } from './fields/matrix-value';
-import { parseMotorSet } from './fields/port';
 import {
   INDENT,
   MOTORS,
   ROBOT,
   arg,
+  blockProblem,
   helper,
   hubName,
   literal,
@@ -26,6 +26,7 @@ import {
   robotName,
   scaled,
 } from './generator-context';
+import { motorCount, motorsOf } from './more-motors';
 import { SHADOW } from './simple-definitions';
 import { MOVEMENT_SPEED_FUNCTION, movementSpeedHelper } from '../robots/drive-program';
 
@@ -48,8 +49,9 @@ const DRIVE_WITH_STEERING = `def drive_with_steering(steering):
     )`;
 
 /**
- * "motors … run for" starts every motor with wait=False, so they turn together, then waits here
- * for all of them (ADR 0010, amendment of 2026-11-29; Pybricks names cited in ./pybricks.ts).
+ * "motor … run for" with more motors (⊕, ./more-motors.ts) starts every motor with wait=False, so
+ * they turn together, then waits here for all of them (ADR 0010, amendment of 2026-11-29;
+ * Pybricks names cited in ./pybricks.ts).
  */
 const WAIT_FOR_MOTORS = `def ${MOTORS.wait}(*motors):
     # The motors were started together; wait until every one has finished.
@@ -120,42 +122,42 @@ export function registerSimpleGenerators(): void {
   };
 
   // --- Motors ----------------------------------------------------------------
-  forBlock['mp_motor_run_for'] = (block) => {
-    const motor = portDevice(block, 'PORT', 'Motor');
-    const speed = motorSpeed(block, 'PORT');
-    const reverse = block.getFieldValue('DIRECTION') === 'COUNTERCLOCKWISE';
-    const unit = block.getFieldValue('UNIT') as string;
-    if (unit === 'SECONDS') {
-      return `${motor}.run_time(${reverse ? '-' : ''}${speed}, ${milliseconds(block, 'AMOUNT')})\n`;
+  // A block with one motor makes the Python it always made; with more (⊕), one line per motor,
+  // in the block's order, so they start together.
+  const chosen = (block: Blockly.Block, speeds = true) => {
+    const motors = motorsOf(block);
+    const twice = motors.find((motor, index) =>
+      motors.slice(0, index).some((other) => other.port === motor.port),
+    );
+    if (twice) {
+      blockProblem(
+        block,
+        `Motor ${twice.port} is in this block twice. Choose another port for one of them.`,
+      );
     }
-    const amount = arg(block, 'AMOUNT', '0', Order.MULTIPLICATIVE);
-    const degrees = unit === 'ROTATIONS' ? scaled(amount, 360) : amount;
-    // run_angle turns the other way for a negative angle (./pybricks.ts).
-    return `${motor}.run_angle(${speed}, ${reverse ? negated(degrees) : degrees})\n`;
-  };
-  forBlock['mp_motor_start'] = (block) => {
-    const motor = portDevice(block, 'PORT', 'Motor');
-    const speed = motorSpeed(block, 'PORT');
-    const reverse = block.getFieldValue('DIRECTION') === 'COUNTERCLOCKWISE';
-    return `${motor}.run(${reverse ? '-' : ''}${speed})\n`;
-  };
-  forBlock['mp_motor_stop_simple'] = (block) => `${portDevice(block, 'PORT', 'Motor')}.brake()\n`;
-  forBlock['mp_motor_set_speed'] = (block) => {
-    const motor = portDevice(block, 'PORT', 'Motor');
-    const speed = motorSpeed(block, 'PORT');
-    return `${speed} = ${motor}.control.limits()[0] * ${percent(block, 'SPEED')} // 100\n`;
-  };
-  // Several motors at once: one line per motor, in port order, so they start together.
-  const chosen = (block: Blockly.Block) =>
-    parseMotorSet(block.getFieldValue('MOTORS') as string).map((motor) => ({
+    return motors.map((motor) => ({
       ...motor,
       name: portDeviceAt(block, motor.port, 'Motor'),
-      speed: motorSpeedAt(block, motor.port),
+      // "stop" needs no speed, and must not make the program set one up.
+      speed: speeds ? motorSpeedAt(block, motor.port) : '',
     }));
-  forBlock['mp_motors_run_for'] = (block) => {
-    const motors = chosen(block);
+  };
+  forBlock['mp_motor_run_for'] = (block) => {
     const unit = block.getFieldValue('UNIT') as string;
     const seconds = unit === 'SECONDS';
+    if (motorCount(block) === 1) {
+      const motor = portDevice(block, 'PORT', 'Motor');
+      const speed = motorSpeed(block, 'PORT');
+      const reverse = block.getFieldValue('DIRECTION') === 'COUNTERCLOCKWISE';
+      if (seconds) {
+        return `${motor}.run_time(${reverse ? '-' : ''}${speed}, ${milliseconds(block, 'AMOUNT')})\n`;
+      }
+      const amount = arg(block, 'AMOUNT', '0', Order.MULTIPLICATIVE);
+      const degrees = unit === 'ROTATIONS' ? scaled(amount, 360) : amount;
+      // run_angle turns the other way for a negative angle (./pybricks.ts).
+      return `${motor}.run_angle(${speed}, ${reverse ? negated(degrees) : degrees})\n`;
+    }
+    const motors = chosen(block);
     const amount = arg(block, 'AMOUNT', seconds ? '1' : '0', Order.MULTIPLICATIVE);
     const value = seconds
       ? scaled(amount, 1000)
@@ -164,15 +166,14 @@ export function registerSimpleGenerators(): void {
         : amount;
     // A number is written into each line; anything else is worked out once, so a random number or
     // a sensor gives every motor the same amount.
-    const once = literal(value) === null && motors.length > 1;
+    const once = literal(value) === null;
     const each = once ? MOTORS.amount : value;
     const lines = once ? [`${MOTORS.amount} = ${value}`] : [];
     for (const motor of motors) {
       lines.push(
         seconds
           ? `${motor.name}.run_time(${motor.reverse ? '-' : ''}${motor.speed}, ${each}, wait=False)`
-          : // run_angle turns the other way for a negative angle (./pybricks.ts).
-            `${motor.name}.run_angle(${motor.speed}, ${motor.reverse ? (once ? `-${each}` : negated(each)) : each}, wait=False)`,
+          : `${motor.name}.run_angle(${motor.speed}, ${motor.reverse ? (once ? `-${each}` : negated(each)) : each}, wait=False)`,
       );
     }
     need('pybricks.tools', 'wait');
@@ -180,14 +181,19 @@ export function registerSimpleGenerators(): void {
     lines.push(`${wait}(${motors.map((motor) => motor.name).join(', ')})`);
     return `${lines.join('\n')}\n`;
   };
-  forBlock['mp_motors_start'] = (block) =>
+  forBlock['mp_motor_start'] = (block) =>
     chosen(block)
       .map((motor) => `${motor.name}.run(${motor.reverse ? '-' : ''}${motor.speed})\n`)
       .join('');
-  forBlock['mp_motors_stop'] = (block) =>
-    parseMotorSet(block.getFieldValue('MOTORS') as string)
-      .map((motor) => `${portDeviceAt(block, motor.port, 'Motor')}.brake()\n`)
+  forBlock['mp_motor_stop_simple'] = (block) =>
+    chosen(block, false)
+      .map((motor) => `${motor.name}.brake()\n`)
       .join('');
+  forBlock['mp_motor_set_speed'] = (block) => {
+    const motor = portDevice(block, 'PORT', 'Motor');
+    const speed = motorSpeed(block, 'PORT');
+    return `${speed} = ${motor}.control.limits()[0] * ${percent(block, 'SPEED')} // 100\n`;
+  };
   forBlock['mp_motor_position'] = (block) => call(`${portDevice(block, 'PORT', 'Motor')}.angle()`);
   forBlock['mp_motor_reset_position'] = (block) =>
     `${portDevice(block, 'PORT', 'Motor')}.reset_angle(0)\n`;

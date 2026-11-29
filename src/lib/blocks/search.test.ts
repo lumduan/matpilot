@@ -78,15 +78,17 @@ describe('searching the blocks', () => {
     expect(find('xyzzy')).toEqual([]);
   });
 
-  it('finds the blocks for several motors and the triggers (asked for on 2026-11-29)', () => {
+  it('finds the motor blocks by two motors, and the triggers (asked for on 2026-11-29)', () => {
     for (const words of ['two motors', 'both motors', 'together']) {
-      expect(find(words), words).toContainEqual(['Motors', 'mp_motors_run_for']);
+      expect(find(words), words).toContainEqual(['Motors', 'mp_motor_run_for']);
+      expect(find(words), words).toContainEqual(['Motors', 'mp_motor_start']);
       expect(find(words), words).toContainEqual(['Controller', 'mp_ctrl_motor']);
     }
     for (const words of ['trigger', 'RT', 'LT']) {
-      expect(find(words), words).toContainEqual(['Motors', 'mp_ctrl_motor']);
+      expect(find(words), words).toContainEqual(['Controller', 'mp_ctrl_motor']);
+      expect(find(words), words).not.toContainEqual(['Motors', 'mp_ctrl_motor']);
     }
-    expect(find('wait_for_motors')).toContainEqual(['Motors', 'mp_motors_run_for']);
+    expect(find('wait_for_motors')).toContainEqual(['Motors', 'mp_motor_run_for']);
   });
 
   it('finds a block by the Python it makes', () => {

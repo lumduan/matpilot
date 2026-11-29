@@ -20,6 +20,7 @@ import {
   collectFunctions,
 } from '../functions';
 import { generateTabs, rule, type GenerateOptions } from '../generator';
+import { motorCount, moreMotorsMark } from '../more-motors';
 import { isDeviceType, type DeviceType } from '../pybricks';
 import { registerBlocks } from '../register';
 import { SHARED_VARIABLE_TYPE } from '../shared';
@@ -178,6 +179,7 @@ function signatures(workspace: Blockly.Workspace): Set<string> {
         const value: unknown = field.getValue();
         if (
           field.name &&
+          field.isSerializable() &&
           !(field instanceof Blockly.FieldVariable) &&
           (typeof value === 'string' || typeof value === 'number')
         ) {
@@ -185,6 +187,7 @@ function signatures(workspace: Blockly.Workspace): Set<string> {
         }
       }
     }
+    if (motorCount(block) > 1) out.add(moreMotorsMark(block.type));
     out.add(block.type);
     out.add(`${block.type}|${fields.sort().join(',')}`);
   }
