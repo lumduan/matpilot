@@ -599,6 +599,150 @@ describe('Python back to blocks: shapes the generator varies', () => {
   });
 });
 
+describe('Python back to blocks: several motors at once', () => {
+  const runFor = (MOTORS: string, UNIT: string, amount: State) => ({
+    type: 'mp_motors_run_for',
+    fields: { MOTORS, UNIT },
+    inputs: { AMOUNT: amount },
+  });
+  const types = (program: ProgramTab[]) =>
+    program[0]!.workspace.getAllBlocks(true).map((block) => block.type);
+
+  it('reads each “motors …” block back as one block, with its motors, unit and amount', () => {
+    const random = {
+      ...num(1),
+      block: { type: 'math_random_int', inputs: { FROM: num(1), TO: num(3) } },
+    };
+    const sum = {
+      ...num(1),
+      block: {
+        type: 'math_arithmetic',
+        fields: { OP: 'ADD' },
+        inputs: { A: num(2), B: num(1) },
+      },
+    };
+    const program = openProgram([
+      {
+        name: 'main',
+        bare: true,
+        program: [
+          runFor('C+D-', 'ROTATIONS', num(2)),
+          runFor('C+E-', 'SECONDS', num(1.5)),
+          runFor('D+E+', 'DEGREES', num(720)),
+          runFor('C-D+', 'ROTATIONS', random),
+          runFor('F-', 'DEGREES', num(90)),
+          runFor('E-', 'ROTATIONS', sum),
+          { type: 'mp_motors_start', fields: { MOTORS: 'C-D+' } },
+          { type: 'mp_motors_stop', fields: { MOTORS: 'C+D+' } },
+          { type: 'mp_motors_start', fields: { MOTORS: 'E+' } },
+        ],
+      },
+    ]);
+    expectRoundTrip(program);
+    const read = program[0]!.workspace.getBlocksByType('mp_motors_run_for', false);
+    expect(read.map((block) => block.getFieldValue('MOTORS'))).toEqual([
+      'C+D-',
+      'C+E-',
+      'D+E+',
+      'C-D+',
+      'F-',
+      'E-',
+    ]);
+    expect(read.map((block) => block.getFieldValue('UNIT'))).toEqual([
+      'ROTATIONS',
+      'SECONDS',
+      'DEGREES',
+      'ROTATIONS',
+      'DEGREES',
+      'ROTATIONS',
+    ]);
+    expect(files(program)['main.py']).toContain(
+      'motor_e.run_angle(motor_e_speed, -((2 + 1) * 360), wait=False)',
+    );
+    expect(types(program).filter((type) => type.startsWith('mp_motors_'))).toHaveLength(9);
+    expect(types(program)).not.toContain('mp_motor_start');
+    expect(types(program)).not.toContain('mp_motor_stop_simple');
+  });
+
+  it('keeps one-motor blocks as they were: the same lines are also single blocks', () => {
+    const program = openProgram([
+      {
+        name: 'main',
+        bare: true,
+        program: [
+          { type: 'mp_motor_start', fields: { PORT: 'C', DIRECTION: 'CLOCKWISE' } },
+          { type: 'mp_motor_start', fields: { PORT: 'D', DIRECTION: 'COUNTERCLOCKWISE' } },
+          { type: 'mp_motor_stop_simple', fields: { PORT: 'C' } },
+          { type: 'mp_motor_stop_simple', fields: { PORT: 'D' } },
+        ],
+      },
+    ]);
+    expectRoundTrip(program);
+    expect(types(program).filter((type) => type.startsWith('mp_motor'))).toEqual([
+      'mp_motor_start',
+      'mp_motor_start',
+      'mp_motor_stop_simple',
+      'mp_motor_stop_simple',
+    ]);
+  });
+
+  it('reads motors started with wait=False, then waited for, as “motors … run for”', () => {
+    const program = openProgram([
+      { name: 'main', bare: true, program: [{ type: 'mp_light_off' }] },
+    ]);
+    const read = readTabPython(
+      program,
+      MAIN_TAB_ID,
+      withMain(
+        program,
+        [
+          'motor_c.run_angle(motor_c_speed, 180, wait=False)',
+          'motor_d.run_angle(motor_d_speed, -180, wait=False)',
+          'wait_for_motors(motor_d, motor_c)',
+        ].join('\n'),
+      ),
+    );
+    expect(read.problems).toEqual([]);
+    const text = JSON.stringify(read.state);
+    expect(text).toContain('"type":"mp_motors_run_for"');
+    expect(text).toContain('"MOTORS":"C+D-"');
+    expect(text).toContain('"UNIT":"DEGREES"');
+  });
+
+  it('says what is wrong with lines that are not a whole “motors … run for”', () => {
+    const program = openProgram([
+      { name: 'main', bare: true, program: [{ type: 'mp_light_off' }] },
+    ]);
+    const lines = (...body: string[]) =>
+      problemsOf(program, MAIN_TAB_ID, withMain(program, body.join('\n')));
+    const whole =
+      'The “motors … run for” block writes one run_angle(…, wait=False) or run_time(…, wait=False) for each motor, with the same amount, then wait_for_motors(…) with the same motors.';
+    // wait_for_motors names other motors than the lines start
+    expect(
+      lines(
+        'motor_c.run_angle(motor_c_speed, 180, wait=False)',
+        'motor_d.run_angle(motor_d_speed, 180, wait=False)',
+        'wait_for_motors(motor_c)',
+      )[0],
+    ).toBe(`motor_c.run_angle(motor_c_speed, 180, wait=False) | ${whole}`);
+    // different amounts
+    expect(
+      lines(
+        'motor_c.run_angle(motor_c_speed, 180, wait=False)',
+        'motor_d.run_angle(motor_d_speed, 90, wait=False)',
+        'wait_for_motors(motor_c, motor_d)',
+      )[0],
+    ).toBe(`motor_c.run_angle(motor_c_speed, 180, wait=False) | ${whole}`);
+    // no wait at the end
+    expect(lines('motor_c.run_angle(motor_c_speed, 180, wait=False)')[0]).toBe(
+      `motor_c.run_angle(motor_c_speed, 180, wait=False) | ${whole}`,
+    );
+    expect(lines('wait_for_motors(motor_c)')).toEqual([
+      'wait_for_motors(motor_c) | wait_for_motors(…) ends the “motors … run for” block: it comes after one run_angle(…, wait=False) or run_time(…, wait=False) for each of its motors.',
+    ]);
+  });
+});
+
 const colourCase = (value: string) => ({ shadow: { type: 'mp_color', fields: { COLOR: value } } });
 const light = (color: string): State => ({ type: 'mp_light_button', fields: { COLOR: color } });
 

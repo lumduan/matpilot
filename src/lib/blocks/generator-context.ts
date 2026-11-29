@@ -59,6 +59,12 @@ export const CONTROLLER = {
   error: 'controller_error',
 } as const;
 
+/** Names the "motors …" blocks define (./simple-generator.ts, ADR 0010 amendment of 2026-11-29). */
+export const MOTORS = {
+  wait: 'wait_for_motors',
+  amount: 'motors_amount',
+} as const;
+
 /** Every Python name the simple blocks may define, so user variables never take one. */
 export const SIMPLE_RESERVED: readonly string[] = [
   ...Object.values(ROBOT),
@@ -69,6 +75,7 @@ export const SIMPLE_RESERVED: readonly string[] = [
   'DriveBase',
   'set_movement_speed',
   'drive_with_steering',
+  ...Object.values(MOTORS),
   ...Object.values(CONTROLLER),
   'XboxController',
   'drive_with_controller',

@@ -77,6 +77,11 @@
  *   ends at once: servo.c#L769-L774. Motor.brake(), run_time(): pb_type_motor.c#L484 #L495
  * - A motor command or stop also stops the drive base that uses the motor:
  *   servo.c#L548-L552
+ * - Several motors at once ("motors … run for", ADR 0010 amendment of 2026-11-29): with
+ *   wait=False, run_time() and run_angle() start the motor and return at once ("Old way to do
+ *   parallel movement is to start and not wait on anything"): pb_type_motor.c#L336-L339
+ *   #L389-L392; Motor.done() is true when the motor has finished its command: #L446-L451, in the
+ *   method table at #L500
  * - hub.display.icon() takes 5 rows of 5 brightness values, 0 to 100:
  *   FW pybricks/common/pb_type_lightmatrix.c#L95-L149; pixel(row, column, brightness=100):
  *   #L270-L282; the method table: #L347 #L352

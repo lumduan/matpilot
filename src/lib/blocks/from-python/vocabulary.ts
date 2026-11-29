@@ -153,6 +153,16 @@ const TOP: readonly Word[] = [
     'set_movement_speed(${50})',
   ),
   word(
+    'wait_for_motors',
+    'function',
+    '(motor_c, motor_d)',
+    'Waits until every motor named has finished. Start them first with run_angle(…, wait=False) or run_time(…, wait=False), one line each, so they turn at the same time.',
+    'motor_c.run_angle(motor_c_speed, 360, wait=False)\nmotor_d.run_angle(motor_d_speed, 360, wait=False)\nwait_for_motors(motor_c, motor_d)',
+    'motors … run for …',
+    'mp_motors_run_for',
+    'wait_for_motors(${motor_c}, ${motor_d})',
+  ),
+  word(
     'drive_with_controller',
     'function',
     '("one stick" | "tank" | "racing")',

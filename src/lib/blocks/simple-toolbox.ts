@@ -7,6 +7,7 @@
  * layout (motors A and B, colour D, distance E, touch F); a motor block avoids the robot's wheels.
  */
 import { portsWith, type PortHints } from './fields/hints';
+import { formatMotorSet } from './fields/port';
 import { SMILE_MATRIX } from './fields/matrix-value';
 import { PORTS, type PortName } from './pybricks';
 import { SHADOW } from './simple-definitions';
@@ -42,16 +43,34 @@ export function defaultMovementPorts(hints: PortHints): string {
   return left && right ? `${left}${right}` : 'AB';
 }
 
-/** The port for a new motor block: a motor the hub sees that is not a wheel, else a free port. */
-export function defaultMotorPort(state: SimpleToolboxState): PortName {
+/**
+ * Ports for a new motor block, best first: the motors the hub sees that are not wheels, then the
+ * other ports that are not wheels and hold no other device. At most `count`; empty when none fit.
+ */
+export function defaultMotorPorts(state: SimpleToolboxState, count: number): PortName[] {
   const wheels = new Set<PortName>(state.movement ?? []);
-  const seen = portsWith(state.hints, 'motor').find((port) => !wheels.has(port));
-  if (seen) return seen;
+  const seen = portsWith(state.hints, 'motor').filter((port) => !wheels.has(port));
   const busy = (port: PortName) => {
     const hint = state.hints[port];
     return wheels.has(port) || (hint !== undefined && hint !== null && hint.kind !== 'motor');
   };
-  return PORTS.find((port) => !busy(port)) ?? 'A';
+  const free = PORTS.filter((port) => !seen.includes(port) && !busy(port));
+  return [...seen, ...free].slice(0, count);
+}
+
+/** The port for a new motor block: a motor the hub sees that is not a wheel, else a free port. */
+export function defaultMotorPort(state: SimpleToolboxState): PortName {
+  return defaultMotorPorts(state, 1)[0] ?? 'A';
+}
+
+/**
+ * The motors for a new block that runs several (ADR 0010, amendment of 2026-11-29): the first two
+ * of defaultMotorPorts, both ↻; one when only one fits.
+ */
+export function defaultMotorSet(state: SimpleToolboxState): string {
+  const ports = defaultMotorPorts(state, 2);
+  const chosen = ports.length > 0 ? ports : [defaultMotorPort(state)];
+  return formatMotorSet(chosen.map((port) => ({ port, reverse: false })));
 }
 
 export function defaultSensorPort(
@@ -87,7 +106,9 @@ export function movementFlyout(state: SimpleToolboxState): FlyoutItem[] {
 
 export function motorsFlyout(state: SimpleToolboxState): FlyoutItem[] {
   const PORT = defaultMotorPort(state);
+  const MOTORS = defaultMotorSet(state);
   return [
+    label('One motor'),
     block('mp_motor_run_for', {
       fields: { PORT, DIRECTION: 'CLOCKWISE', UNIT: 'ROTATIONS' },
       inputs: { AMOUNT: num(1) },
@@ -97,6 +118,19 @@ export function motorsFlyout(state: SimpleToolboxState): FlyoutItem[] {
     block('mp_motor_set_speed', { fields: { PORT }, inputs: { SPEED: percent(75) } }),
     block('mp_motor_position', { fields: { PORT } }),
     block('mp_motor_reset_position', { fields: { PORT } }),
+    // Asked for on 2026-11-29: a child looked here to turn two motors at once, and for the
+    // triggers, and found one motor per block.
+    label('Several motors at the same time: tap the motors to choose them, ↻ or ↺'),
+    block('mp_motors_run_for', {
+      fields: { MOTORS, UNIT: 'ROTATIONS' },
+      inputs: { AMOUNT: num(1) },
+    }),
+    block('mp_motors_start', { fields: { MOTORS } }),
+    block('mp_motors_stop', { fields: { MOTORS } }),
+    label(
+      'With the controller: RT turns them, LT the other way, faster the harder you press. Put it in “repeat forever”.',
+    ),
+    block('mp_ctrl_motor', { fields: { SOURCE: 'TRIGGERS', MOTORS } }),
   ];
 }
 
@@ -192,10 +226,15 @@ export function conditionsFlyout(state: SimpleToolboxState): FlyoutItem[] {
 /** The Controller category: ready-made driving first, then each block, then ideas. */
 export function controllerFlyout(state: SimpleToolboxState): FlyoutItem[] {
   // The drive block uses the wheels, so a motor block here avoids them even before it is placed.
-  const PORT = defaultMotorPort({ ...state, movement: state.movement ?? ['A', 'B'] });
+  const wheels: SimpleToolboxState = { ...state, movement: state.movement ?? ['A', 'B'] };
+  const PORT = defaultMotorPort(wheels);
   const use = { type: 'mp_ctrl_use', fields: { CONTROLLER: 'XBOX' } };
   const drive = { type: 'mp_ctrl_drive', fields: { STYLE: 'ONE_STICK' } };
   const motor = { type: 'mp_ctrl_motor', fields: { SOURCE: 'A_B', MOTORS: `${PORT}+` } };
+  const triggers = {
+    type: 'mp_ctrl_motor',
+    fields: { SOURCE: 'TRIGGERS', MOTORS: defaultMotorSet(wheels) },
+  };
   // The ready-made group only drives: a motor block in it needs a motor on its port, and a
   // missing one stops the program before it looks for the controller (./hardware.ts; asked for on
   // 2026-11-08 after exactly that happened). The motor block is offered on its own below.
@@ -210,6 +249,8 @@ export function controllerFlyout(state: SimpleToolboxState): FlyoutItem[] {
     block(drive.type, { fields: drive.fields }),
     block(motor.type, { fields: motor.fields }),
     block('mp_ctrl_rumble', { fields: { KIND: 'SHORT' } }),
+    label('Two motors together: RT turns them, LT the other way, faster the harder you press'),
+    block(triggers.type, { fields: triggers.fields }),
     label('Buttons, sticks and triggers: tap one to see it on the controller'),
     block('mp_ctrl_pressed', { fields: { BUTTON: 'A' } }),
     block('mp_ctrl_clicked', { fields: { BUTTON: 'A' } }),

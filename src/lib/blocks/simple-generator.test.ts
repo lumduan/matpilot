@@ -4,7 +4,7 @@ import { compilePython } from '@/lib/pybricks/compiler';
 import { SMILE_MATRIX } from './fields/matrix-value';
 import { formatNumber, literal, negated, scaled } from './generator-context';
 import { generateProgram, type GenerateOptions } from './generator';
-import { runOnTestMat } from '../sim/expect-runs';
+import { runOnTestMat, runResultOnTestMat } from '../sim/expect-runs';
 import { newRobot, type RobotProfile } from '../robots/profile';
 import { loadWorkspace, registerBlocks } from './register';
 
@@ -313,6 +313,151 @@ finally:
     expect(code).toContain('motor_a.run_angle(motor_a_speed, -(turns * 360))');
     expect(code).toContain('robot.straight(-(turns) * math.pi * WHEEL_DIAMETER_MM)');
     expect(code).toContain('wait(turns * 1000)');
+  });
+
+  it('run several motors at the same time, then wait for all of them', async () => {
+    const { code, problems } = generate(
+      program([
+        {
+          type: 'mp_motors_run_for',
+          fields: { MOTORS: 'C+D-', UNIT: 'ROTATIONS' },
+          inputs: { AMOUNT: num(1) },
+        },
+        {
+          type: 'mp_motors_run_for',
+          fields: { MOTORS: 'C+E-', UNIT: 'SECONDS' },
+          inputs: { AMOUNT: num(1.5) },
+        },
+        {
+          type: 'mp_motors_run_for',
+          fields: { MOTORS: 'F-', UNIT: 'DEGREES' },
+          inputs: { AMOUNT: num(90) },
+        },
+        { type: 'mp_motors_start', fields: { MOTORS: 'C-D+' } },
+        { type: 'mp_motors_stop', fields: { MOTORS: 'C+D+' } },
+      ]),
+    );
+    expect(problems).toEqual([]);
+    expect(code).toContain(
+      [
+        '    motor_c.run_angle(motor_c_speed, 360, wait=False)',
+        '    motor_d.run_angle(motor_d_speed, -360, wait=False)',
+        '    wait_for_motors(motor_c, motor_d)',
+        '    motor_c.run_time(motor_c_speed, 1500, wait=False)',
+        '    motor_e.run_time(-motor_e_speed, 1500, wait=False)',
+        '    wait_for_motors(motor_c, motor_e)',
+        '    motor_f.run_angle(motor_f_speed, -90, wait=False)',
+        '    wait_for_motors(motor_f)',
+        '    motor_c.run(-motor_c_speed)',
+        '    motor_d.run(motor_d_speed)',
+        '    motor_c.brake()',
+        '    motor_d.brake()',
+      ].join('\n'),
+    );
+    expect(code).toContain(
+      'def wait_for_motors(*motors):\n    # The motors were started together; wait until every one has finished.\n    for motor in motors:\n        while not motor.done():\n            wait(10)',
+    );
+    expect(code).toMatch(/^from pybricks\.tools import .*\bwait\b/m);
+    await expectCompiles(code);
+    expect(await runOnTestMat(code)).toEqual({ reason: 'finished' });
+  });
+
+  it('work out an amount that is not a number once, so every motor turns the same', async () => {
+    const random = {
+      block: {
+        type: 'math_random_int',
+        inputs: { FROM: num(1), TO: num(3) },
+      },
+    };
+    const turns = { block: { type: 'variables_get', fields: { VAR: { id: 'v' } } } };
+    const { code } = generate(
+      program(
+        [
+          {
+            type: 'mp_motors_run_for',
+            fields: { MOTORS: 'C+D-', UNIT: 'ROTATIONS' },
+            inputs: { AMOUNT: { ...num(1), ...random } },
+          },
+          {
+            type: 'mp_motors_run_for',
+            fields: { MOTORS: 'C+D-', UNIT: 'SECONDS' },
+            inputs: { AMOUNT: { ...num(1), ...turns } },
+          },
+          {
+            type: 'mp_motors_run_for',
+            fields: { MOTORS: 'C-', UNIT: 'ROTATIONS' },
+            inputs: { AMOUNT: { ...num(1), ...turns } },
+          },
+        ],
+        [],
+        [{ name: 'motors_amount', id: 'v', type: '' }],
+      ),
+    );
+    // The user's variable may not take the block's name.
+    expect(code).not.toMatch(/^ {4}motors_amount = motors_amount \* /m);
+    const user = /^ {4}motor_c\.run_angle\(motor_c_speed, -\((\w+) \* 360\), wait=False\)$/m.exec(
+      code,
+    )?.[1];
+    expect(user).toBeDefined();
+    expect(user).not.toBe('motors_amount');
+    expect(code).toContain(
+      [
+        '    motors_amount = random.randint(1, 3) * 360',
+        '    motor_c.run_angle(motor_c_speed, motors_amount, wait=False)',
+        '    motor_d.run_angle(motor_d_speed, -motors_amount, wait=False)',
+        '    wait_for_motors(motor_c, motor_d)',
+        `    motors_amount = ${user} * 1000`,
+        '    motor_c.run_time(motor_c_speed, motors_amount, wait=False)',
+        '    motor_d.run_time(-motor_d_speed, motors_amount, wait=False)',
+        '    wait_for_motors(motor_c, motor_d)',
+        `    motor_c.run_angle(motor_c_speed, -(${user} * 360), wait=False)`,
+        '    wait_for_motors(motor_c)',
+      ].join('\n'),
+    );
+    await expectCompiles(code);
+  });
+
+  it('turn the motors together on the simulated hub: one move’s time, not two', async () => {
+    const position = (port: string) => ({
+      type: 'mp_print',
+      inputs: { VALUE: reporter({ type: 'mp_motor_position', fields: { PORT: port } }) },
+    });
+    const together = generate(
+      program([
+        {
+          type: 'mp_motors_run_for',
+          fields: { MOTORS: 'C+D-', UNIT: 'ROTATIONS' },
+          inputs: { AMOUNT: num(1) },
+        },
+        position('C'),
+        position('D'),
+      ]),
+    );
+    const oneAfterTheOther = generate(
+      program([
+        {
+          type: 'mp_motor_run_for',
+          fields: { PORT: 'C', DIRECTION: 'CLOCKWISE', UNIT: 'ROTATIONS' },
+          inputs: { AMOUNT: num(1) },
+        },
+        {
+          type: 'mp_motor_run_for',
+          fields: { PORT: 'D', DIRECTION: 'COUNTERCLOCKWISE', UNIT: 'ROTATIONS' },
+          inputs: { AMOUNT: num(1) },
+        },
+        position('C'),
+        position('D'),
+      ]),
+    );
+    const a = await runResultOnTestMat(together.code);
+    const b = await runResultOnTestMat(oneAfterTheOther.code);
+    const printed = (run: typeof a) =>
+      run.events.filter((event) => event.kind === 'print').map((event) => event.text);
+    expect(a.end).toEqual({ reason: 'finished' });
+    expect(printed(a)).toEqual(['360', '-360']);
+    expect(printed(b)).toEqual(['360', '-360']);
+    // Both motors turn one rotation at the same speed: together they take one move's time.
+    expect(a.timeMs).toBeLessThan(b.timeMs * 0.6);
   });
 
   it('keep user variables clear of the names they define', () => {
