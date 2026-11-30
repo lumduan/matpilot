@@ -102,6 +102,18 @@
  *   (SENSOR_COLOR_OPTIONS). "follow the line" steers with drive(speed, turn_rate) every 10 ms,
  *   a positive turn rate turning clockwise (both cited above); its steering rule is ordinary
  *   control, not Pybricks behaviour
+ * - "square up on the wall" (ADR 0021, D6; its helper is ../robots/wall-program.ts, whose header
+ *   cites the same lines) pushes both wheel motors with Motor.dc(duty), then brake(), both cited
+ *   above. dc() sets a voltage worked out from the duty percentage, not a speed:
+ *   pb_type_motor.c#L164-L176. dc() and brake() first stop the drive base that uses the motor:
+ *   FW lib/pbio/src/dcmotor.c#L214-L226. The duty's sign follows the motor's positive direction
+ *   (FW lib/pbio/src/dcmotor.c#L188-L191), as the drive base's distance does, the average of its
+ *   two motors (FW lib/pbio/src/drivebase.c#L140-L144), so a positive duty pushes forward and a
+ *   negative one backward. Then DriveBase.reset(distance=0, angle=0): pb_type_drivebase.c#L46-L58,
+ *   in the method table at #L489; it stops the motors and sets the distance and angle it reports
+ *   from now on, and the hub's heading too when the drive base uses the gyro:
+ *   FW lib/pbio/src/drivebase.c#L893-L936. wait() is cited above. That the robot comes to lie
+ *   flat against the wall is mechanics, not Pybricks behaviour
  *
  * The Controller blocks (ADR 0012, ./controller-generator.ts) also use
  * (XB = FW pybricks/iodevices/pb_type_iodevices_xbox_controller.c)

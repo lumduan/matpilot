@@ -62,6 +62,7 @@ import {
 import { registerSimpleGenerators } from './simple-generator';
 import { registerSwitchGenerator } from './switch';
 import { followConfig, lineConfig, lineSetup } from '../robots/line-program';
+import { wallConfig } from '../robots/wall-program';
 
 export interface Problem {
   /** The block to mark, or `null` for a problem with the program as a whole. */
@@ -1031,10 +1032,11 @@ export function generateTabs(
     }
     // The line the colour sensor looks for (ADR 0021): how far a search goes, how fast the robot
     // follows a line and how hard it steers, and the line's threshold until "set the line"
-    // changes it. In a program of several files they live in setup.py with the helpers that use
-    // them.
+    // changes it; and how hard the wheels push against a wall. In a program of several files they
+    // live in setup.py with the helpers that use them.
     if (needs.lineSearch) config.push(lineConfig());
     if (needs.follow) config.push(...followConfig());
+    if (needs.wall) config.push(wallConfig());
     if (needs.line) setup.push(...lineSetup());
     if (needs.timer) setup.push('timer = StopWatch()');
     // The controller last: if it is not found, nothing has moved yet (ADR 0012).

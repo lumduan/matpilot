@@ -11,11 +11,14 @@ import {
   defaultMovementPorts,
   defaultSecondColourPort,
   defaultSensorPort,
+  isMovementBlock,
   motorsFlyout,
   movementFlyout,
   sensorsFlyout,
+  wheelPortsOf,
   type SimpleToolboxState,
 } from './simple-toolbox';
+import { WALL_SECONDS_DEFAULT } from '../robots/wall-program';
 import {
   TOOLBOX,
   inputFlyout,
@@ -197,6 +200,38 @@ describe('simple flyouts', () => {
     const one = hintsFromKey('A=motor:49 B=motor:49 C=motor:48 D=color:61 E=- F=force:63');
     expect(defaultSecondColourPort({ hints: one, movement: null }, 'D')).toBe('E');
     expect(defaultSecondColourPort({ hints: NO_HINTS, movement: ['C', 'E'] }, 'D')).toBe('A');
+  });
+
+  it('offer “square up on the wall” going backward, after the blocks that follow a line', () => {
+    const items = blocksIn(movementFlyout(NO_HUB));
+    const types = items.map((item) => item.type);
+    expect(types.indexOf('mp_square_wall')).toBe(types.indexOf('mp_follow_line_until') + 1);
+    expect(items.find((item) => item.type === 'mp_square_wall')).toMatchObject({
+      fields: { DIRECTION: 'BACKWARD' },
+      inputs: {
+        SECONDS: { shadow: { type: 'math_number', fields: { NUM: WALL_SECONDS_DEFAULT } } },
+      },
+    });
+  });
+
+  it('count the blocks that follow a line or square up on a wall as driving the robot', () => {
+    for (const type of [
+      'mp_move_until',
+      'mp_follow_line',
+      'mp_follow_line_until',
+      'mp_square_wall',
+    ]) {
+      expect(isMovementBlock(type), type).toBe(true);
+    }
+    expect(isMovementBlock('mp_line_set')).toBe(false);
+    // So a program that only squares up keeps new motor blocks off its wheels.
+    const workspace = new Blockly.Workspace();
+    try {
+      workspace.newBlock('mp_square_wall');
+      expect(wheelPortsOf(workspace.getAllBlocks(false))).toEqual(['A', 'B']);
+    } finally {
+      workspace.dispose();
+    }
   });
 
   it('keep motor blocks off the robot’s wheels', () => {

@@ -7,6 +7,7 @@
  */
 import { XBOX_BUTTONS } from '../../controller/xbox';
 import { DEFAULT_LINE, LINE_NAMES as LINE } from '../../robots/line-program';
+import { WALL_NAMES as WALL } from '../../robots/wall-program';
 import {
   BUTTON_OPTIONS,
   ICON_OPTIONS,
@@ -202,6 +203,16 @@ const TOP: readonly Word[] = [
     'follow the line with … on its … edge until … sees the line',
     'mp_follow_line_until',
     `${LINE.followUntil}(\${colour_sensor_c}, \${1}, \${colour_sensor_d})`,
+  ),
+  word(
+    WALL.square,
+    'function',
+    '(direction, ms)',
+    `Both wheels push towards the wall for ms milliseconds, -1 backward or 1 forward, so the robot lies flat against it; then it stops, and the robot counts its distance and turns from here. Drive close to the wall first. How hard the wheels push is ${WALL.push} (in Config).`,
+    `${WALL.square}(-1, 1000)`,
+    'square up on the wall going … for … seconds',
+    'mp_square_wall',
+    `${WALL.square}(\${-1}, \${1000})`,
   ),
   word(
     'wait_for_motors',
