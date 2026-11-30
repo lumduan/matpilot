@@ -748,6 +748,92 @@ def lines_pictures(page, pictures, base, height):
     page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": 900, "deviceScaleFactor": 1, "mobile": False})
 
 
+
+def physics_pictures(page, pictures, base):
+    """Solid objects and physics (ADR 0020, steps 13a and 13b): a box of 120 g on the mat, a run
+    that pushes it, and the run in 3D. Run last of the Mats pictures, and the box removed after,
+    so the other pictures do not show it."""
+    page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+    page.go(f"{base}/mats")
+    # The page opens on the tab used last; the mat's size shows on the Mat tab.
+    page.until(f"!!{by_testid('mats-tab-mat')} || !!{by_testid('mats-empty')}", timeout=60)
+    if page.eval(f"!!{by_testid('mats-empty')}"):
+        page.set_file("mat-add-input", os.path.join(HERE, "practice-mat.pdf"))
+        page.until("!!document.querySelector('[data-testid=add-mat][open]')")
+        page.wait(0.4)
+        page.click("document.querySelector('[data-testid=add-mat-save]')")
+        page.until(f"!!{by_testid('mat-size')} && !document.querySelector('[data-testid=add-mat][open]')", timeout=60)
+    page.click(by_testid("mats-tab-mat"))
+    page.until(f"!!{by_testid('mat-size')}", timeout=60)
+    page.wait(0.8)
+    page.set_value("mat-robot-choice", "r-docs", kind="HTMLSelectElement", event="change")
+    place(page, 300, 250, 0)
+    height = page.eval("+document.querySelector('.mat-edge').getAttribute('height')")
+    page.click(by_testid("mat-fit"))
+    page.click(by_testid("mat-tool-area"))
+    drag(page, mat_point(page, 650, 310, height), mat_point(page, 730, 190, height))
+    page.click(by_testid("mat-tool-move"))
+    last = "[...document.querySelectorAll('[data-testid=mat-areas] li')].at(-1)"
+    page.eval(f"""(() => {{ const li = {last};
+      const name = li.querySelector('input[aria-label="Area name"]');
+      const kind = li.querySelector('select[aria-label="Kind of area"]');
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(name, 'Box');
+      name.dispatchEvent(new Event('input', {{ bubbles: true }}));
+      Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(kind, 'object');
+      kind.dispatchEvent(new Event('change', {{ bubbles: true }})); }})()""")
+    page.wait(0.5)
+    page.set_value("mat-area-height", "60")
+    page.set_value("mat-area-mass", "120")
+    page.eval(f"{by_testid('mat-area-solid')}.scrollIntoView({{ block: 'center' }})")
+    page.wait(0.5)
+    pictures.save("mats-objects", page, clip=[0, 0, WIDTH, 900], marks={
+        "object": centre(page, "[...document.querySelectorAll('[data-testid=mat-area]')].at(-1)", 0.5, 0.5),
+        "kind": left_of(page, f"{last}.querySelector('select[aria-label=\"Kind of area\"]')"),
+        "shape": left_of(page, by_testid("mat-area-shape")),
+        "weight": left_of(page, by_testid("mat-area-mass")),
+        "fixed": left_of(page, by_testid("mat-area-fixed")),
+    })
+
+    # A path that drives 1000 mm into it, run with physics on.
+    page.click(by_testid("mats-tab-path"))
+    page.click(by_testid("path-bar-clear"))
+    page.click(by_testid("path-bar-add-forward"))
+    page.eval("""(() => { const el = document.querySelector('[data-testid=path-straight-mm]');
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, '1000');
+      el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
+      el.dispatchEvent(new FocusEvent('blur')); el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); })()""")
+    page.wait(0.6)
+    page.eval(f"{by_testid('path-run')}.click()")
+    page.until(f"!!{by_testid('run-checks')}", timeout=90)
+    page.wait(1.0)
+    page.set_value("playback-time", "100000")
+    page.wait(0.6)
+    page.eval(f"{by_testid('run-checks')}.scrollIntoView({{ block: 'center' }})")
+    page.wait(0.4)
+    pictures.save("mats-physics", page, clip=[0, 0, WIDTH, 900], marks={
+        "pushed": centre(page, "document.querySelector('[data-testid=mat-pushed] rect')", 0.5, 0.5),
+        "start": centre(page, "[...document.querySelectorAll('[data-testid=mat-area]')].at(-1)", 0.5, 0.5),
+        "happened": left_of(page, "[...document.querySelectorAll('[data-testid=run-checks] li')].find(li => li.textContent.includes('Pushed'))"),
+    })
+
+    # The same run in 3D, half way through.
+    page.click(by_testid("playback-3d"))
+    page.until("['ready', 'error'].includes(document.querySelector('[data-testid=mat-3d]')?.dataset.status)", timeout=90)
+    page.set_value("playback-time", "2400")
+    page.wait(1.5)
+    view = page.rect(by_testid("mat-3d"))
+    pictures.save("mats-3d", page, clip=[0, 0, WIDTH, 900], marks={
+        "button": centre(page, by_testid("playback-3d"), 0.5, 0.0),
+        # The camera starts in front of the robot and follows it: it is a little above the middle.
+        "robot": [view[0] + view[2] * 0.36, view[1] + view[3] * 0.42],
+    })
+
+    # Tidy up: back to the view from above, the box and the path removed.
+    page.click(by_testid("playback-3d"))
+    page.click(by_testid("mats-tab-mat"))
+    page.eval(f"[...{last}.querySelectorAll('button')].find(b => b.textContent.trim() === 'Remove').click()")
+    page.wait(0.4)
+
 def grown_up_pictures(page, pictures, base):
     page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": HEIGHT, "deviceScaleFactor": 1, "mobile": False})
     open_blocks(page, base, python=False)
@@ -813,6 +899,7 @@ def main():
         blocks_pictures(page, pictures, args.base)
         robots_pictures(page, pictures, args.base)
         mats_pictures(page, pictures, args.base)
+        physics_pictures(page, pictures, args.base)
         grown_up_pictures(page, pictures, args.base)
         errors = page.errors()
         if errors:

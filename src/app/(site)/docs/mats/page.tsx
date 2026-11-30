@@ -183,6 +183,91 @@ export default function MatsDocs() {
           <Link href="/docs/lines-and-walls#sure-title">How sure</Link> on Lines and walls.
         </p>
       </section>
+
+      <section className="doc-section" aria-labelledby="physics-title">
+        <h2 id="physics-title">Solid objects and physics</h2>
+        <p>
+          Competition mats have things on them: boxes to push, models to move, pieces of wall. Mark
+          them on the mat, and a run treats them as solid: the robot pushes what it can, and stops
+          at what it cannot move.
+        </p>
+        <ol className="doc-numbered">
+          <li>
+            On the <strong>Mat</strong> tab, choose <strong>Area</strong> and drag a rectangle where
+            the thing stands. In the list of areas, make it a <strong>Solid object</strong>, then
+            give it a shape (box, cylinder or ball), a height and a weight. Weigh it on a kitchen
+            scale.
+          </li>
+          <li>
+            With a weight, the robot pushes it. Leave the weight empty, or tick{' '}
+            <strong>Fixed</strong>, for something the robot cannot move, such as a piece of wall or
+            a model screwed down.
+          </li>
+          <li>
+            On the <strong>Run</strong> tab, <strong>Physics: solid objects and stalls</strong> is
+            on. Run the program as usual. The walls, the fixed objects and anything the robot cannot
+            push stop it, and it squares up against a flat side it pushes into.
+          </li>
+          <li>
+            Where something stops the robot, its wheels stop and its motors stall, as on the hub. So
+            the blocks “motor … run … until it stalls” and “motor … is stalled” work (see{' '}
+            <Link href="/docs/blocks">Blocks</Link>). A move such as “move forward 500 mm” that
+            cannot get there keeps the program waiting, as the hub’s firmware does.
+          </li>
+          <li>
+            The list under the run says what happened, and when: what the robot touched and pushed,
+            what would not move any further, which motors stalled, and which objects ended inside a
+            target.
+          </li>
+          <li>
+            Press <strong>3D</strong> on the play bar to watch the run in 3D. The robot is its LEGO
+            model if it was made from one on the Robots page, and a box if not. Drag to turn it,
+            scroll to zoom; <strong>From above</strong> goes back.
+          </li>
+        </ol>
+        <Shot
+          name="mats-objects"
+          alt="The Mat tab with a box drawn on the mat, made a solid object of 120 g."
+          marks={[
+            { at: 'object', label: 'The box, drawn with the Area tool.' },
+            { at: 'kind', label: 'Make it a solid object.' },
+            { at: 'shape', label: 'Its shape and height.' },
+            { at: 'weight', label: 'Its weight, from a kitchen scale.' },
+            { at: 'fixed', label: 'Fixed: the robot cannot move it.' },
+          ]}
+        />
+        <Shot
+          name="mats-physics"
+          alt="After a run with physics: the box pushed along by the robot, and the list of what happened."
+          marks={[
+            { at: 'start', label: 'Where the box stood.' },
+            { at: 'pushed', label: 'Where the robot pushed it.' },
+            { at: 'happened', label: 'What happened, and when.' },
+          ]}
+        />
+        <Shot
+          name="mats-3d"
+          alt="The same run in 3D: the robot pushing the box along the mat."
+          marks={[
+            { at: 'button', label: '3D, or back to the view from above.' },
+            { at: 'robot', label: 'The robot and the box, half way through the run.' },
+          ]}
+        />
+        <ul className="doc-notes">
+          <li>
+            What it leaves out for now: a heavy object does not slow the robot down, and the wheels
+            never slip. How sure does not run the objects again.
+          </li>
+          <li>
+            On the mat only the wheel motors can stall. Moving parts, such as an arm or a claw, come
+            later.
+          </li>
+          <li>
+            Turn <strong>Physics</strong> off to see a run as before: the robot drives through the
+            objects you mark, and nothing stalls.
+          </li>
+        </ul>
+      </section>
       <DocsNext from="/docs/mats" />
     </>
   );

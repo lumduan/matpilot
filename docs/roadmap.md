@@ -155,7 +155,9 @@ pictures, because children understand pictures fast"):** the home page says what
 gets a hub started in four steps, explains putting Pybricks on the hub with Pybricks' own
 installer (linked, not copied), and credits Pybricks at length. **Docs** (`/docs`, in the top bar
 of every page) explain each page with screenshots whose numbered marks follow the pictures:
-Get started, Blocks, Robots, Mats, For grown-ups and Credits. The Blocks page's introduction moved
+Get started, Blocks, Robots, Mats, Lines and walls (added 2026-11-30, with pictures and drawings
+for finding the robot's place, and the Mats page's "Solid objects and physics"), For grown-ups and
+Credits, with Every block beside them. The Blocks page's introduction moved
 there, so the blocks get the whole window. The pictures are retaken with
 `scripts/docs-pictures/docs_pictures.py` after a change to a page they show.
 

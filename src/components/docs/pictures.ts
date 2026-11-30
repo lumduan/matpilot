@@ -162,6 +162,15 @@ export const PICTURES = {
       problem: [96.5, 74.9],
     },
   },
+  'mats-3d': {
+    file: 'mats-3d.webp',
+    width: 1280,
+    height: 900,
+    marks: {
+      button: [26.2, 94.7],
+      robot: [26.6, 58.1],
+    },
+  },
   'mats-lines': {
     file: 'mats-lines.webp',
     width: 1280,
@@ -173,6 +182,18 @@ export const PICTURES = {
       wall: [63.3, 12.0],
       stop: [22.5, 86.8],
       resets: [78.6, 43.8],
+    },
+  },
+  'mats-objects': {
+    file: 'mats-objects.webp',
+    width: 1280,
+    height: 900,
+    marks: {
+      object: [22.2, 66.3],
+      kind: [85.9, 25.4],
+      shape: [74.7, 42.1],
+      weight: [74.7, 50.5],
+      fixed: [75.0, 61.5],
     },
   },
   'mats-page': {
@@ -198,6 +219,16 @@ export const PICTURES = {
       dial: [27.5, 60.1],
       back: [31.7, 66.8],
       list: [76.7, 44.4],
+    },
+  },
+  'mats-physics': {
+    file: 'mats-physics.webp',
+    width: 1280,
+    height: 900,
+    marks: {
+      pushed: [45.7, 88.9],
+      start: [22.2, 88.9],
+      happened: [73.6, 75.2],
     },
   },
   'mats-run': {
