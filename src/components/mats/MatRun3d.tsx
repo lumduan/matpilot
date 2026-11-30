@@ -1,0 +1,57 @@
+'use client';
+
+import { useLdrawBoxes } from '@/hooks/useLdrawBoxes';
+import { useRunView3d } from '@/hooks/useRunView3d';
+import type { Mat } from '@/lib/mats/mat';
+import type { RobotProfile } from '@/lib/robots/profile';
+import type { SimResult } from '@/lib/sim/runner';
+
+/**
+ * A run on the mat in 3D (ADR 0020, step 13b), in place of the view from above while it is
+ * chosen: the mat, its walls and objects, and the robot as its LEGO model (or a box).
+ */
+export function MatRun3d({
+  result,
+  mat,
+  robot,
+  picture,
+  time,
+}: {
+  result: SimResult;
+  mat: Mat;
+  robot: RobotProfile;
+  picture: ImageBitmap | null;
+  time: number;
+}) {
+  // The parts' sizes are loaded only here, and only for a robot made from a LEGO model.
+  const boxes = useLdrawBoxes();
+  const table = !robot.model
+    ? null
+    : boxes.status === 'ready'
+      ? boxes.table
+      : boxes.status === 'error'
+        ? null
+        : undefined;
+  const { canvasRef, state } = useRunView3d(true, result, mat, robot, picture, table, time);
+  return (
+    <div className="mat-view mat-view-3d" data-testid="mat-3d" data-status={state.status}>
+      <canvas ref={canvasRef} className="mat-3d-canvas" aria-label="The run in 3D" />
+      {(state.status === 'loading' || state.status === 'off') && (
+        <p className="mat-3d-note">Drawing the run in 3D…</p>
+      )}
+      {state.status === 'error' && (
+        <p className="mat-3d-note notice notice-error" role="alert">
+          {state.message}
+        </p>
+      )}
+      {state.status === 'ready' && !state.model && (
+        <p className="mat-3d-note" data-testid="mat-3d-box">
+          {robot.model
+            ? 'The robot’s LEGO model could not be drawn, so it is a box here.'
+            : 'The robot has no LEGO model, so it is a box here: make it from a model on the Robots page.'}
+        </p>
+      )}
+      <span className="mat-3d-hint">Drag to turn, scroll or pinch to zoom.</span>
+    </div>
+  );
+}

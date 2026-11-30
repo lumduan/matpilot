@@ -52,6 +52,7 @@ import { RULES_PROFILES } from '@/lib/robots/rules';
 import { AddMatDialog } from './AddMatDialog';
 import { MatRunPanel, PlaybackBar, RunSummary } from './MatRunPanel';
 import { MatLines } from './MatLines';
+import { MatRun3d } from './MatRun3d';
 import { MatView, type MatTool, type PlanView } from './MatView';
 import { MeasureLineDialog } from './MeasureLineDialog';
 import { PathBar } from './PathBar';
@@ -132,6 +133,9 @@ export function MatsApp() {
   const placement = dragging ?? mat?.placement ?? null;
   const rulesForRun = RULES_PROFILES.find((each) => each.id === mat?.rulesId) ?? null;
   const run = useMatRun(mat, robot, robot ? placement : null, rulesForRun, mats.picture);
+  /** The run shown in 3D (ADR 0020, step 13b), while a run is there to show. */
+  const [view3d, setView3d] = useState(false);
+  const show3d = view3d && run.state.kind === 'done' && robot !== null;
   // While a run is shown, the robot stands where the run has it.
   const shown =
     run.pose && run.state.kind === 'done' ? { robotId: robot?.id ?? null, ...run.pose } : placement;
@@ -438,7 +442,16 @@ export function MatsApp() {
               }}
             />
           )}
-          {mat && (
+          {mat && show3d && robot && run.state.kind === 'done' && (
+            <MatRun3d
+              result={run.state.result}
+              mat={mat}
+              robot={robot}
+              picture={mats.picture}
+              time={run.time}
+            />
+          )}
+          {mat && !show3d && (
             <MatView
               mat={mat}
               picture={mats.picture}
@@ -515,7 +528,7 @@ export function MatsApp() {
               onSelectArea={setSelectedArea}
             />
           )}
-          {mat && <PlaybackBar run={run} />}
+          {mat && <PlaybackBar run={run} view3d={view3d} onView3d={setView3d} />}
         </div>
 
         <aside className="mats-side" aria-label="The mat and the robot">

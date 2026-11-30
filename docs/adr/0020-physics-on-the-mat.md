@@ -382,7 +382,23 @@ maintainer to review.
 - objects made from a LEGO model (`.ldr`): objects are boxes, cylinders and balls for now;
 - the blocks "run until it stalls" and "is stalled?";
 - the Docs;
-- 13b to 13d.
+- 13c and 13d.
+
+## Step 13b, built (2026-11-30)
+
+**A run in 3D:** the playback bar's **3D** button shows the run with three.js, in place of the
+view from above, and **From above** goes back. No new physics: it draws the run's frames
+(`createRunView` in `src/lib/ldraw/view3d.ts`, still the only module that imports three.js).
+
+- **The floor** is the mat's own picture, at most 2,048 pixels across, with the walls round it.
+- **The objects:** the fixed ones stand where they are. The pushed ones move and turn, from
+  each frame's objects (their full rotation, so a ball that rolls shows it).
+- **The robot** is its LEGO model, packed with the shapes this site serves and stood in the
+  ROBOT frame the Robots page worked out. Without a model, it is a box with two wheels from its
+  outline, and the view says how to make it from a model.
+- **The camera** starts in front of the robot's start and follows it, keeping the turn and
+  zoom the viewer chose.
+- three.js, and the parts' sizes for a model, are loaded only when 3D is chosen.
 
 ## Consequences (as accepted)
 
