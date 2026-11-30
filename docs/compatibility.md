@@ -1022,6 +1022,20 @@ on the Robots page.
     the end's circle. If they are not, the resets' own errors (a choice until measured, ADR 0021
     section 4) or the drift are off: note how far.
 
+Checks 16 and 17 are the two-sensor follower (ADR 0021, amendment of 2026-11-30). Mount the two
+colour sensors about 30 to 35 mm apart, centre to centre, about 60 mm ahead of the wheels, and
+set them on the Robots page.
+
+16. On the Path tab, **Follow line** starts as "two sensors, the line between". With the line
+    between the sensors it says "✓ resets on the line's middle"; with the sensors set more than
+    40 mm apart on the Robots page it notes the spacing. Pick the line on the Mat tab first, so
+    the page knows its width.
+17. **Send to Blocks** and Run on the hub: follow the black line for 500 mm with one sensor on
+    an edge, then with two sensors, at the same speed. Watch or film the robot from above: the
+    two-sensor robot should wobble less and ride on the line's middle. Then try "until both see
+    a crossing line" towards a junction: it should stop at the junction. Note the speeds that
+    work.
+
 ### Mats results
 
 | Date       | Browser    | OS         | Mat                                             | Result                                                       |

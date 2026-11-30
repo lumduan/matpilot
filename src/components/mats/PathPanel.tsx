@@ -81,6 +81,7 @@ function MoveIcon({ item }: { item: PathItem }) {
             <rect x="4.5" y="4" width="7" height="8" rx="1" />
           </>
         );
+      case 'followBetween':
       case 'follow':
         return (
           <>
@@ -194,6 +195,57 @@ function MoveRow({
   onChange: (item: PathItem) => void;
 }) {
   switch (item.kind) {
+    case 'followBetween': {
+      const port = (value: PortName, side: 'left' | 'right') => (
+        <select
+          className="field-input path-choice"
+          aria-label={`Move ${number}: the colour sensor on the ${side}`}
+          value={value}
+          onChange={(event) =>
+            onChange({
+              ...item,
+              [side === 'left' ? 'leftPort' : 'rightPort']: event.target.value as PortName,
+            })
+          }
+          data-testid={`path-between-row-${side}`}
+        >
+          {(sensorPorts.includes(value) ? sensorPorts : [value, ...sensorPorts]).map((each) => (
+            <option key={each} value={each}>
+              {each}
+            </option>
+          ))}
+        </select>
+      );
+      return (
+        <span className="path-item-words">
+          follow the line between {port(item.leftPort, 'left')} and {port(item.rightPort, 'right')}{' '}
+          <select
+            className="field-input path-choice"
+            aria-label={`Move ${number}: when it stops`}
+            value={item.until}
+            onChange={(event) => onChange({ ...item, until: event.target.value as 'mm' | 'cross' })}
+            data-testid="path-between-row-until"
+          >
+            <option value="mm">for</option>
+            <option value="cross">until both see a crossing line</option>
+          </select>
+          {item.until === 'mm' && (
+            <>
+              {' '}
+              <MoveNumber
+                value={item.mm}
+                label={`Move ${number}: how far to follow, in millimetres`}
+                {...PATH_LIMITS.followMm}
+                step={10}
+                onCommit={(mm) => onChange({ ...item, mm })}
+                testId="path-between-mm"
+              />{' '}
+              mm
+            </>
+          )}
+        </span>
+      );
+    }
     case 'lineUp': {
       const port = (value: PortName, side: 'left' | 'right') => (
         <select
@@ -626,6 +678,7 @@ export function PathPanel({
                   {(each.item.kind === 'toLine' ||
                     each.item.kind === 'follow' ||
                     each.item.kind === 'lineUp' ||
+                    each.item.kind === 'followBetween' ||
                     each.item.kind === 'wall') &&
                     blocks && <span className="path-item-blocks">{blocks.join(' · ')}</span>}
                   {planned?.resets && !spread?.unreliable.has(index) && (
@@ -644,6 +697,11 @@ export function PathPanel({
                       {spread.moves[index]!.headingDeg.toFixed(1)}°
                     </span>
                   )}
+                  {planned?.notes.map((note) => (
+                    <span key={note} className="path-item-note" data-testid="path-item-note">
+                      {note}
+                    </span>
+                  ))}
                   {planned?.problems.map((problem) => (
                     <span
                       key={problem}

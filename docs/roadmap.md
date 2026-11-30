@@ -533,6 +533,12 @@ the line" and **Line up**, which square the robot to a line with two colour sens
 how sure on the Path tab, from pretend runs that run the moves, so the spread shrinks at each
 reset; a reset that does not reset is flagged.
 
+**Amended the same day:** following with two sensors, the line between them, after a
+simulation on the WRO 2026 Junior mat showed it about twice as steady as one sensor on an edge,
+steady up to 400 mm/s, and never lost from a slanted start. "Follow the line between …", the
+Path tab's choice for it, and a warning when the sensors are too far apart or too close for the
+line's width (measured on the picture).
+
 Their [checks](compatibility.md#finding-the-robots-place-again-milestone-14) on the real mat are the
 maintainer's. The wall rule of 14a is a
 small forerunner of milestone 13's step 13a, which would replace it.

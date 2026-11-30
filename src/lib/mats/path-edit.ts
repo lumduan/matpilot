@@ -107,6 +107,19 @@ export function readItem(value: unknown): PathItem | null {
             backward: each.backward === true,
           })
         : null;
+    case 'followBetween':
+      return isPort(each.leftPort) &&
+        isPort(each.rightPort) &&
+        (each.until === 'mm' || each.until === 'cross') &&
+        isNumber(each.mm)
+        ? cleanItem({
+            kind: 'followBetween',
+            leftPort: each.leftPort,
+            rightPort: each.rightPort,
+            until: each.until,
+            mm: each.mm,
+          })
+        : null;
     case 'lineUp':
       return isPort(each.leftPort) && isPort(each.rightPort)
         ? cleanItem({

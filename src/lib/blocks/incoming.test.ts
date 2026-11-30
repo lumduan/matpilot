@@ -187,6 +187,37 @@ describe('blocks handed over from the Mats page', () => {
     expect(describeSteps(following)).toBe('line following');
   });
 
+  it('take “follow the line between …” (ADR 0021, amendment), as its two blocks', async () => {
+    const between = [
+      { kind: 'line', onLine: 9, onMat: 91 },
+      { kind: 'followBetween', leftPort: 'C', rightPort: 'D', mm: 400 },
+      { kind: 'followBetweenUntil', leftPort: 'C', rightPort: 'D' },
+    ] as const;
+    expect(readIncoming(incomingData('Between', between))?.steps).toEqual(between);
+    expect(
+      readIncoming(
+        JSON.stringify({
+          from: 'mats',
+          steps: [{ kind: 'followBetween', leftPort: 'C', rightPort: 'D', mm: 0 }],
+        }),
+      ),
+    ).toBeNull();
+    const { types, code } = await blocksOf(stepsToBlocks(between)!);
+    expect(types).toEqual([
+      'mp_program',
+      'mp_line_set',
+      'math_number',
+      'math_number',
+      'mp_follow_between',
+      'math_number',
+      'mp_follow_between_until',
+    ]);
+    expect(code).toMatch(
+      /follow_between\(colour_sensor_c, colour_sensor_d, 400\)\n\s*follow_between_until\(colour_sensor_c, colour_sensor_d\)/,
+    );
+    expect(describeSteps(between)).toBe('line following');
+  });
+
   it('take “line up on the line” (ADR 0021, 14c), as its block', async () => {
     const lining = [
       { kind: 'line', onLine: 9, onMat: 91 },

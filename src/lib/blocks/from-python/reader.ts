@@ -213,6 +213,8 @@ const KNOWN_CALLS = [
   LINE_NAMES.setLine,
   LINE_NAMES.follow,
   LINE_NAMES.followUntil,
+  LINE_NAMES.between,
+  LINE_NAMES.betweenUntil,
   LINE_NAMES.lineUp,
   WALL_NAMES.square,
   'hub.light.on',
@@ -1377,6 +1379,31 @@ export class Reader {
   }
 
   /**
+   * "follow the line between …" (ADR 0021, amendment of 2026-11-30):
+   * `follow_between(colour_sensor_c, colour_sensor_d, 300)`, or
+   * `follow_between_until(colour_sensor_c, colour_sensor_d)`; the colour sensor on the left, the
+   * one on the right, then (not for "until") how far in mm.
+   */
+  private followBetween(
+    expression: SyntaxNode,
+    until: boolean,
+    args: readonly SyntaxNode[],
+  ): BlockState | null {
+    const usage = until
+      ? `“follow the line between … until both see a crossing line” writes ${LINE_NAMES.betweenUntil}(colour_sensor_c, colour_sensor_d): the colour sensor on the left of the line, then the one on its right.`
+      : `“follow the line between …” writes ${LINE_NAMES.between}(colour_sensor_c, colour_sensor_d, 300): the colour sensor on the left of the line, the one on its right, then how far in mm.`;
+    if (args.length !== (until ? 2 : 3)) return this.fail(expression, usage);
+    const left = this.simpleDevice(this.src.of(args[0]!));
+    if (left?.kind !== 'ColorSensor') return this.fail(args[0]!, usage);
+    const right = this.simpleDevice(this.src.of(args[1]!));
+    if (right?.kind !== 'ColorSensor') return this.fail(args[1]!, usage);
+    const fields = { LEFT_PORT: left.port, RIGHT_PORT: right.port };
+    if (until) return { type: 'mp_follow_between_until', fields };
+    const mm = this.input(args[2]!, 'mp_follow_between', 'MM');
+    return mm ? { type: 'mp_follow_between', fields, inputs: { MM: mm } } : null;
+  }
+
+  /**
    * "line up on the line" (ADR 0021, 14c): `line_up(colour_sensor_c, colour_sensor_d, 1)`; the
    * colour sensor on the left, the one on the right, then 1 forward or -1 backward.
    */
@@ -1617,6 +1644,11 @@ export class Reader {
       case LINE_NAMES.followUntil:
         return noKeywords()
           ? this.followLine(expression, dotted === LINE_NAMES.followUntil, args)
+          : this.fail(expression);
+      case LINE_NAMES.between:
+      case LINE_NAMES.betweenUntil:
+        return noKeywords()
+          ? this.followBetween(expression, dotted === LINE_NAMES.betweenUntil, args)
           : this.fail(expression);
       case LINE_NAMES.lineUp:
         return noKeywords() ? this.lineUp(expression, args) : this.fail(expression);

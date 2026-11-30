@@ -10,7 +10,7 @@ import { WALL_PUSH_DEFAULT } from '@/lib/robots/wall-program';
 export const metadata: Metadata = {
   title: `Blocks – ${PROJECT_NAME}`,
   description:
-    'The Blocks page with pictures: the categories, Run and Stop, the picture fields, several motors at once, finding the robot’s place on a line, following a line, lining up on a line, squaring up on a wall, if, else and switch, Python, tabs, Undo, Save and Load.',
+    'The Blocks page with pictures: the categories, Run and Stop, the picture fields, several motors at once, finding the robot’s place on a line, following a line with one colour sensor or two, lining up on a line, squaring up on a wall, if, else and switch, Python, tabs, Undo, Save and Load.',
 };
 
 export default function BlocksDocs() {
@@ -145,6 +145,18 @@ export default function BlocksDocs() {
             {LINE_SEARCH_DEFAULT_MM} mm, the robot stops, beeps and says so in the Monitor.
           </li>
           <li>
+            <strong>follow the line between C and D for 300 mm</strong> needs two colour sensors
+            looking down, one on each side of the line, the left port on the robot’s left. The robot
+            steers so both read the same, which keeps the line in the middle, between them, so it
+            drives straighter than following one edge. Start with the line between the sensors.
+          </li>
+          <li>
+            <strong>follow the line between C and D until both see a crossing line</strong> follows
+            the line the same way until both sensors see a line together, such as a line across the
+            way or a junction, then stops. If they find nothing within {LINE_SEARCH_DEFAULT_MM} mm,
+            the robot stops, beeps and says so in the Monitor.
+          </li>
+          <li>
             <strong>line up on the line going forward with C on the left and D on the right</strong>{' '}
             needs two colour sensors looking down, one on each side of the robot. Each wheel creeps
             to the line under the sensor on its own side, and back a little if it goes over, so the
@@ -169,6 +181,13 @@ export default function BlocksDocs() {
           Following works on straight lines and gentle curves. At a sharp corner the sensor loses
           the edge: stop at the corner with “follow the line … until … sees the line”, turn, and
           follow the next line.
+        </p>
+        <p className="doc-tip">
+          For “follow the line between …”, put the two sensors about one and a half times the line’s
+          width apart: about 30 to 35 mm for a 20 mm line, measured centre to centre. More than
+          twice the line’s width apart, the robot weaves. At a junction where the lines split ahead,
+          stop with “… until both see a crossing line” and drive through it with “move … mm” before
+          you follow on, or the robot takes one of the branches.
         </p>
         <p className="doc-tip">
           Lining up is slow on purpose, so drive close to the line first, roughly facing it, with

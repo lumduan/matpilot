@@ -1,7 +1,7 @@
 /**
  * Finding the robot's place on the mat with its colour sensor (ADR 0021): the Python helpers that
- * the simple blocks "set the line", "move … until … sees …", "follow the line" and "line up on the
- * line" call, shared
+ * the simple blocks "set the line", "move … until … sees …", "follow the line", "follow the line
+ * between …" and "line up on the line" call, shared
  * with a path drawn on the Mats page (../mats/path.ts), so both make the same program.
  *
  * Pybricks names they use, at pybricks-micropython v4.1.3
@@ -42,6 +42,10 @@ export const LINE_NAMES = {
   lineUpSpeed: 'LINE_UP_SPEED',
   lineUpGain: 'LINE_UP_GAIN',
   lineError: 'line_error',
+  between: 'follow_between',
+  betweenUntil: 'follow_between_until',
+  steerBetween: 'steer_between',
+  betweenGain: 'BETWEEN_GAIN',
 } as const;
 
 /** How fast each wheel turns while lining up on a line, °/s (slow, so it stops close to the edge). */
@@ -250,3 +254,78 @@ export const lineErrorHelper = () => `def ${N.lineError}(sensor):
     # How far the reading is from halfway between the line and the mat: positive on the mat.
     error = sensor.reflection() - ${N.threshold}
     return error if ${N.dark} else -error`;
+
+/**
+ * Following with two colour sensors, the line between them (ADR 0021, amendment of 2026-11-30):
+ * the robot steers so both sensors read the same, which keeps the line in the middle.
+ *
+ * Chosen on the page's simulation of the WRO 2026 Junior mat (20 mm lines, 40 mm white bands),
+ * with reading noise, uneven light and mismatched sensors (ADR 0021, the amendment's experiment):
+ * - the steering strength, BETWEEN_GAIN = FOLLOW_SPEED_MM_S / 200, held steady at 150 to
+ *   400 mm/s on straights, a curve and an S-bend;
+ * - a "D" term (how fast the reading changes) helped only at 300 mm/s and above, and a little, so
+ *   it is left out;
+ * - the sensors are best about 1.5 times the line's width apart (30 to 35 mm for a 20 mm line):
+ *   more than twice the width, the robot weaves.
+ * These are to be checked on the real mat (docs/compatibility.md).
+ */
+export const betweenConfig = (): string =>
+  `${N.betweenGain} = ${N.followSpeed} / 200  # how hard it steers to keep the line between the sensors`;
+
+/** One step: steer so both sensors read alike, the line between them. */
+export const steerBetweenHelper = (
+  robot: string,
+) => `def ${N.steerBetween}(left_sensor, right_sensor):
+    # One step: steer so both sensors read alike, which keeps the line between them.
+    error = ${N.lineError}(left_sensor) - ${N.lineError}(right_sensor)
+    ${robot}.drive(${N.followSpeed}, ${N.betweenGain} * error)
+    wait(10)`;
+
+export const followBetweenHelper = (
+  robot: string,
+) => `def ${N.between}(left_sensor, right_sensor, mm):
+    # Follows the line between the two sensors for mm millimetres.
+    start = ${robot}.distance()
+    while abs(${robot}.distance() - start) < mm:
+        ${N.steerBetween}(left_sensor, right_sensor)
+    ${robot}.brake()`;
+
+/**
+ * Until both sensors see the line together: a crossing line or a junction, which it was not
+ * already on. (On the page's simulation it stopped at the first junction both ways; a follower
+ * that goes on into a junction where the lines split ahead takes a branch, so stop there and
+ * drive through.)
+ */
+export const followBetweenUntilHelper = (
+  robot: string,
+  hub: string,
+) => `def ${N.betweenUntil}(left_sensor, right_sensor):
+    # Follows the line between the two sensors until both see a line together: a crossing.
+    start = ${robot}.distance()
+    away = not (${N.seesLine}(left_sensor) and ${N.seesLine}(right_sensor))
+    while not (away and ${N.seesLine}(left_sensor) and ${N.seesLine}(right_sensor)):
+        if not (${N.seesLine}(left_sensor) and ${N.seesLine}(right_sensor)):
+            away = True
+        if abs(${robot}.distance() - start) > ${N.searchMm}:
+            ${robot}.brake()
+            print('No crossing line within', ${N.searchMm}, 'mm: stopped.')
+            ${hub}.speaker.beep(300, 300)
+            return False
+        ${N.steerBetween}(left_sensor, right_sensor)
+    ${robot}.brake()
+    return True`;
+
+/** The sensors' spacing against the line's width: the best is about 1.5 times (see above). */
+export function spacingAdvice(spacingMm: number, lineWidthMm: number): string | null {
+  const best = `${Math.round(lineWidthMm * 1.5)} to ${Math.round(lineWidthMm * 1.75)} mm`;
+  if (spacingMm > lineWidthMm * 2) {
+    return `The two sensors are ${Math.round(spacingMm)} mm apart, more than twice the line’s ${Math.round(lineWidthMm)} mm: the robot may weave. About ${best} apart suits this line.`;
+  }
+  if (spacingMm < lineWidthMm) {
+    return `The two sensors are only ${Math.round(spacingMm)} mm apart, less than the line’s ${Math.round(lineWidthMm)} mm: the robot may swing on curves. About ${best} apart suits this line.`;
+  }
+  return null;
+}
+
+/** A line's width when it has not been measured from the mat's picture, mm. */
+export const LINE_WIDTH_DEFAULT_MM = 20;

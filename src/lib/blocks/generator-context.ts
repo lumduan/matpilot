@@ -90,8 +90,8 @@ export const SIMPLE_RESERVED: readonly string[] = [
   'controller_power',
   // The "switch on" block's value (./switch.ts).
   'switch_value',
-  // "set the line", "move … until … sees …", "follow the line" and "line up on the line"
-  // (ADR 0021, ../robots/line-program.ts).
+  // "set the line", "move … until … sees …", "follow the line", "follow the line between …" and
+  // "line up on the line" (ADR 0021, ../robots/line-program.ts).
   ...Object.values(LINE_NAMES),
   // "square up on the wall" (ADR 0021, ../robots/wall-program.ts).
   ...Object.values(WALL_NAMES),
@@ -153,6 +153,12 @@ export interface Needs {
    */
   follow: boolean;
   /**
+   * The robot follows the line between two colour sensors (ADR 0021, amendment of 2026-11-30),
+   * so Config says how hard it steers to keep the line between them (betweenConfig()), after the
+   * follower's speed it is worked out from.
+   */
+  between: boolean;
+  /**
    * The robot lines up on a line with two colour sensors (ADR 0021, 14c), so Config says each
    * wheel's top speed and how hard it heads for the line's edge (lineUpConfig()).
    */
@@ -187,6 +193,7 @@ export function beginNeeds(): Needs {
     line: false,
     lineSearch: false,
     follow: false,
+    between: false,
     lineUp: false,
     wall: false,
     blockProblems: [],
@@ -282,6 +289,16 @@ export function needLine(search: boolean): void {
 export function needFollow(search: boolean): void {
   needLine(search);
   if (needs) needs.follow = true;
+}
+
+/**
+ * The robot follows the line between two colour sensors (ADR 0021, amendment of 2026-11-30):
+ * everything a line follower needs (needFollow), and how hard it steers to keep the line between
+ * the sensors (Config).
+ */
+export function needBetween(search: boolean): void {
+  needFollow(search);
+  if (needs) needs.between = true;
 }
 
 /**

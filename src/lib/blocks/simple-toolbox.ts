@@ -17,7 +17,7 @@ import type { FlyoutItem } from './toolbox';
 import { DEFAULT_LINE } from '../robots/line-program';
 import { WALL_SECONDS_DEFAULT } from '../robots/wall-program';
 
-/** How far a new "follow the line … for … mm" block follows, mm. */
+/** How far a new "follow the line … for … mm" or "… between … for … mm" block follows, mm. */
 const FOLLOW_DEFAULT_MM = 300;
 
 export interface SimpleToolboxState {
@@ -46,13 +46,16 @@ const block = (type: string, extra: Record<string, unknown> = {}): FlyoutItem =>
 const FIND_PLACE_DRIVES: ReadonlySet<string> = new Set([
   'mp_follow_line',
   'mp_follow_line_until',
+  'mp_follow_between',
+  'mp_follow_between_until',
   'mp_line_up',
   'mp_square_wall',
 ]);
 
 /**
  * Blocks that drive the robot (all "mp_move…" blocks but the two settings, the ones that follow a
- * line, line up on it or square up on a wall, and the controller's).
+ * line (on its edge or between two sensors), line up on it or square up on a wall, and the
+ * controller's).
  */
 export const isMovementBlock = (type: string) =>
   (type.startsWith('mp_move') && type !== 'mp_move_motors' && type !== 'mp_move_wheels') ||
@@ -141,8 +144,8 @@ export function movementFlyout(state: SimpleToolboxState): FlyoutItem[] {
   const ports = state.movement ? state.movement.join('') : defaultMovementPorts(state.hints);
   const colour = defaultSensorPort(state.hints, 'color');
   const stopColour = defaultSecondColourPort(state, colour);
-  // "line up on the line" takes the same two colour sensors, in port order: C left and D right
-  // without a hub.
+  // "follow the line between …" and "line up on the line" take the same two colour sensors, in
+  // port order: C left and D right without a hub.
   const [leftColour, rightColour] =
     colour < stopColour ? [colour, stopColour] : [stopColour, colour];
   return [
@@ -168,6 +171,13 @@ export function movementFlyout(state: SimpleToolboxState): FlyoutItem[] {
     }),
     block('mp_follow_line_until', {
       fields: { PORT: colour, EDGE: 'LEFT', STOP_PORT: stopColour },
+    }),
+    block('mp_follow_between', {
+      fields: { LEFT_PORT: leftColour, RIGHT_PORT: rightColour },
+      inputs: { MM: num(FOLLOW_DEFAULT_MM) },
+    }),
+    block('mp_follow_between_until', {
+      fields: { LEFT_PORT: leftColour, RIGHT_PORT: rightColour },
     }),
     block('mp_line_up', {
       fields: { DIRECTION: 'FORWARD', LEFT_PORT: leftColour, RIGHT_PORT: rightColour },

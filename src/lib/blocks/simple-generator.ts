@@ -19,6 +19,7 @@ import {
   motorSpeed,
   motorSpeedAt,
   need,
+  needBetween,
   needFollow,
   needImport,
   needLine,
@@ -37,12 +38,15 @@ import {
   DEFAULT_LINE,
   LINE_NAMES,
   edgeNumber,
+  followBetweenHelper,
+  followBetweenUntilHelper,
   followHelper,
   followUntilHelper,
   lineErrorHelper,
   lineUpHelper,
   seesLineHelper,
   setLineHelper,
+  steerBetweenHelper,
   steerHelper,
   untilColorHelper,
   untilLineHelper,
@@ -190,6 +194,38 @@ export function registerSimpleGenerators(): void {
     // The helper beeps when it gives up.
     const hub = hubName();
     return `${helper(LINE_NAMES.followUntil, followUntilHelper(robot, hub))}(${sensor}, ${followEdge(block)}, ${other})\n`;
+  };
+  // "follow the line between …" (ADR 0021, amendment of 2026-11-30): two colour sensors, one on
+  // each side of the line, steered by steer_between so both read alike (../robots/line-program.ts,
+  // which cites the Pybricks names it uses). "… until both see a crossing line" stops where both
+  // see a line together.
+  const between = (block: Blockly.Block, search: boolean) => {
+    const robot = robotName(block);
+    const left = portDevice(block, 'LEFT_PORT', 'ColorSensor');
+    const right = portDevice(block, 'RIGHT_PORT', 'ColorSensor');
+    if (left === right) {
+      blockProblem(
+        block,
+        'This block needs two colour sensors, one on each side of the line: choose another port for one of them.',
+      );
+    }
+    needBetween(search);
+    need('pybricks.tools', 'wait');
+    helper(LINE_NAMES.lineError, lineErrorHelper());
+    helper(LINE_NAMES.steerBetween, steerBetweenHelper(robot));
+    return { robot, left, right };
+  };
+  forBlock['mp_follow_between'] = (block) => {
+    const { robot, left, right } = between(block, false);
+    const mm = arg(block, 'MM', '0');
+    return `${helper(LINE_NAMES.between, followBetweenHelper(robot))}(${left}, ${right}, ${mm})\n`;
+  };
+  forBlock['mp_follow_between_until'] = (block) => {
+    const { robot, left, right } = between(block, true);
+    helper(LINE_NAMES.seesLine, seesLineHelper());
+    // The helper beeps when it gives up.
+    const hub = hubName();
+    return `${helper(LINE_NAMES.betweenUntil, followBetweenUntilHelper(robot, hub))}(${left}, ${right})\n`;
   };
   // "line up on the line" (ADR 0021, 14c): each wheel motor moves to the line's edge under the
   // colour sensor on its own side, then the drive base counts from here (../robots/line-program.ts,

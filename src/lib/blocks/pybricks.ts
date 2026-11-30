@@ -101,7 +101,8 @@
  *   so the line is found with reflection(), and "sees" offers only color()'s default colours
  *   (SENSOR_COLOR_OPTIONS). "follow the line" steers with drive(speed, turn_rate) every 10 ms,
  *   a positive turn rate turning clockwise (both cited above); its steering rule is ordinary
- *   control, not Pybricks behaviour
+ *   control, not Pybricks behaviour. "follow the line between …" (the amendment of 2026-11-30)
+ *   uses only the same calls; that it steers so both sensors read alike is ordinary control too
  * - "square up on the wall" (ADR 0021, D6; its helper is ../robots/wall-program.ts, whose header
  *   cites the same lines) pushes both wheel motors with Motor.dc(duty), then brake(), both cited
  *   above. dc() sets a voltage worked out from the duty percentage, not a speed:

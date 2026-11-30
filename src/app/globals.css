@@ -3983,6 +3983,18 @@ code {
   color: var(--ok-text);
 }
 
+.path-item-note {
+  display: block;
+  margin-top: 0.2rem;
+  padding: 0.1rem 0.4rem;
+  border-left: 3px solid var(--neutral-border);
+  border-radius: 3px;
+  background: var(--neutral-bg);
+  color: var(--neutral-text);
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
 .path-item-problem {
   border-left-color: var(--warn-border);
   background: var(--warn-bg);

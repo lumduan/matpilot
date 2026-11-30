@@ -51,6 +51,7 @@ export function usePathPlan({
         color: line
           ? colorNameOf({ r: line.lineRgb[0], g: line.lineRgb[1], b: line.lineRgb[2] })
           : null,
+        widthMm: line?.widthMm ?? null,
       },
       sensors: downSensors(robot),
       wheels: { diameterMm: robot.wheels.diameterMm, trackMm: robot.wheels.trackMm },

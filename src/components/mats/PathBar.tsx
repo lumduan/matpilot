@@ -174,6 +174,29 @@ const TURN_PRESETS: readonly { readonly degrees: number; readonly label: string 
 
 const turnWords = (degrees: number) => `${Math.abs(degrees)}° ${degrees < 0 ? 'left' : 'right'}`;
 
+/** "Follow line" on an edge, from the two-sensor kind (and back). */
+const asEdge = (item: PathItem): PathItem =>
+  item.kind === 'followBetween'
+    ? {
+        kind: 'follow',
+        port: item.leftPort,
+        edge: 'LEFT',
+        until: item.until,
+        mm: item.mm,
+        stopPort: item.rightPort,
+      }
+    : item;
+const asBetween = (item: PathItem): PathItem =>
+  item.kind === 'follow'
+    ? {
+        kind: 'followBetween',
+        leftPort: item.port,
+        rightPort: item.stopPort === item.port ? item.port : item.stopPort,
+        until: item.until,
+        mm: item.mm,
+      }
+    : item;
+
 /** What the highlighted move is, and the pictures that change it. */
 function MoveControls({
   current,
@@ -199,6 +222,101 @@ function MoveControls({
     );
   }
   switch (item.kind) {
+    case 'followBetween': {
+      const { min, max } = PATH_LIMITS.followMm;
+      const port = (value: PortName, side: 'left' | 'right') => (
+        <select
+          className="field-input path-choice"
+          aria-label={`Move ${number}: the colour sensor on the ${side}`}
+          value={value}
+          onChange={(event) =>
+            onChange({
+              ...item,
+              [side === 'left' ? 'leftPort' : 'rightPort']: event.target.value as PortName,
+            })
+          }
+          data-testid={`path-between-${side}`}
+        >
+          {(sensorPorts.includes(value) ? sensorPorts : [value, ...sensorPorts]).map((each) => (
+            <option key={each} value={each}>
+              {each}
+            </option>
+          ))}
+        </select>
+      );
+      return (
+        <div className="path-controls" data-testid="path-controls" data-kind="followBetween">
+          <span className="path-controls-what">{number}. Follow the line:</span>
+          <div className="segmented" role="group" aria-label="How it follows">
+            <button
+              type="button"
+              className="segmented-option"
+              aria-pressed={(item as PathItem).kind === 'follow'}
+              onClick={() => onChange(asEdge(item))}
+              data-testid="path-follow-mode-edge"
+            >
+              one sensor, on an edge
+            </button>
+            <button
+              type="button"
+              className="segmented-option"
+              aria-pressed={(item as PathItem).kind === 'followBetween'}
+              disabled={sensorPorts.length < 2}
+              title={
+                sensorPorts.length < 2
+                  ? 'Needs two colour sensors looking down, one on each side of the line'
+                  : undefined
+              }
+              onClick={() => onChange(asBetween(item))}
+              data-testid="path-follow-mode-between"
+            >
+              two sensors, the line between
+            </button>
+          </div>
+          <span className="path-controls-what">between</span>
+          {port(item.leftPort, 'left')}
+          <span className="path-controls-what">and</span>
+          {port(item.rightPort, 'right')}
+          <select
+            className="field-input path-choice"
+            aria-label={`Move ${number}: when it stops`}
+            value={item.until}
+            onChange={(event) => onChange({ ...item, until: event.target.value as 'mm' | 'cross' })}
+            data-testid="path-between-until"
+          >
+            <option value="mm">for a distance</option>
+            <option value="cross">until both see a crossing line</option>
+          </select>
+          {item.until === 'mm' && (
+            <span className="button-row">
+              <button
+                type="button"
+                className="button button-small"
+                onClick={() => onChange({ ...item, mm: Math.max(min, item.mm - 50) })}
+                disabled={item.mm <= min}
+                data-testid="path-between-less"
+              >
+                − 50 mm
+              </button>
+              <strong data-testid="path-between-readout">{item.mm} mm</strong>
+              <button
+                type="button"
+                className="button button-small"
+                onClick={() => onChange({ ...item, mm: Math.min(max, item.mm + 50) })}
+                disabled={item.mm >= max}
+                data-testid="path-between-more"
+              >
+                + 50 mm
+              </button>
+            </span>
+          )}
+          <span className="path-bar-hint">
+            The robot keeps the line in the middle, straighter than on an edge. Stop at a junction
+            and drive through it: following on into lines that split takes a branch.
+          </span>
+        </div>
+      );
+    }
     case 'lineUp': {
       const port = (value: PortName, side: 'left' | 'right') => (
         <select
@@ -304,7 +422,34 @@ function MoveControls({
       const { min, max } = PATH_LIMITS.followMm;
       return (
         <div className="path-controls" data-testid="path-controls" data-kind="follow">
-          <span className="path-controls-what">{number}. Follow the line with</span>
+          <span className="path-controls-what">{number}. Follow the line:</span>
+          <div className="segmented" role="group" aria-label="How it follows">
+            <button
+              type="button"
+              className="segmented-option"
+              aria-pressed={(item as PathItem).kind === 'follow'}
+              onClick={() => onChange(asEdge(item))}
+              data-testid="path-follow-mode-edge"
+            >
+              one sensor, on an edge
+            </button>
+            <button
+              type="button"
+              className="segmented-option"
+              aria-pressed={(item as PathItem).kind === 'followBetween'}
+              disabled={sensorPorts.length < 2}
+              title={
+                sensorPorts.length < 2
+                  ? 'Needs two colour sensors looking down, one on each side of the line'
+                  : undefined
+              }
+              onClick={() => onChange(asBetween(item))}
+              data-testid="path-follow-mode-between"
+            >
+              two sensors, the line between
+            </button>
+          </div>
+          <span className="path-controls-what">with</span>
           <select
             className="field-input path-choice"
             aria-label={`Move ${number}: which colour sensor follows`}

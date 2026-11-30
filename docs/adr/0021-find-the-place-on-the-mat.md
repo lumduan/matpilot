@@ -562,6 +562,85 @@ come from the made-up drift and show the idea, not the real robot.
   line-up; a metre's drive spreads the ends again; with resets the end is closer than without;
   To a line pins the place along the way to within 4 mm (9 in 10).
 
+## Amendment (2026-11-30): following with two sensors, the line between them
+
+After trying the Path tab, the maintainer asked about competition robots that follow with two
+sensors and run straighter: "เหมือนบล็อคเส้นไว้ตรงกลางถูกต้องไหม" ("like keeping the line in
+the middle, right?"). They asked for a simulation first, then accepted every recommendation:
+
+- build it as a new block ("สร้างเลย");
+- warn about the sensors' spacing;
+- run more experiments on junctions and a "D" term.
+
+### The experiment (the page's own engine; nothing on a hub)
+
+- **The mat:** the WRO 2026 Junior mat, from the maintainer's screenshot, scaled to 1 px/mm
+  (1.57 mm per screenshot pixel) with MatPilot's grid removed. Its main line is a 20–22 mm black
+  line (10 % reflection) with a 40 mm white band (100 %) on each side, on green (57 %). **The
+  green reads close to the halfway point (55 %):** a one-sensor robot that slides off the white
+  band may take the green for the line's edge.
+- **The method:**
+  - the engine's motors and drive base, 56 mm wheels, sensors 60 mm ahead of the axle, a 10 ms
+    loop;
+  - three courses on real lines (the end of an S-bend then straight, a straight then a curve,
+    a straight), started along the line;
+  - three conditions: ideal; 2 % reading noise; and "hard" (4 % noise, light dimming by up to
+    20 %, the right sensor reading 5 % low);
+  - 150, 300 and 400 mm/s;
+  - wobble measured as the standard deviation of the robot's distance from the line's middle.
+  - The noise model is a guess: there is no measured SPIKE noise.
+- **Results** (sd in mm; two sensors 32 mm apart with gain = speed / 200, against today's one
+  sensor with speed / 100):
+  - straights: 0.6–0.7 against about 1.4, with the worst swing 2–3 against 9–10 mm;
+  - the curve: 0.7–1.1 against 1.4–1.5;
+  - the S-bend at 300 mm/s: at most 1.9 against 4–7 (swings up to 15 mm). Halving the one-sensor
+    gain fixed the S-bend but spoilt the curve, so one sensor needs tuning per situation; two
+    sensors did not.
+  - Two sensors stayed steady up to 400 mm/s, where one sensor failed on the S-bend.
+  - Two sensors ride on the line's middle (0.5 mm off; 1.7 mm with mismatched sensors); one
+    sensor rides about 11 mm to the side, on its edge.
+- **Slanted starts** (10–20°): two sensors lost the line 0 times in 24 runs; one sensor 6 times,
+  every time turned 20° toward the line.
+- **Spacing** (line 20 mm):
+  - 16 mm: swings on the curve;
+  - 24 mm: unsteady at 300 mm/s;
+  - 32 mm: best everywhere;
+  - 48 mm: weaves;
+  - 64 mm: weaves a lot.
+  - So the best is about 1.5 times the line's width.
+- **A "D" term** (how fast the reading changes) helped only at 300 mm/s and above, by up to 30 %
+  on the S-bend, and made 150 mm/s slightly worse. It is left out.
+- **Junctions:**
+  - Following east through the mat's central junction, where the lines split ahead, every
+    follower took a branch: one sensor followed its edge's branch, and two sensors drifted up a
+    curving branch.
+  - Following west, where the lines join from behind, all came through at 150 mm/s, and at
+    300 mm/s only two sensors did (4 of 4; one sensor 0 of 8).
+  - The two-sensor "both see a line" stop fired at the first junction in both directions.
+  - So: **stop at a junction and drive through it.**
+
+### What was built
+
+- **The Python** (`src/lib/robots/line-program.ts`): `steer_between`, `follow_between` and
+  `follow_between_until`, with `BETWEEN_GAIN = FOLLOW_SPEED_MM_S / 200` in Config.
+- **The blocks:** "follow the line between [C] and [D] for [300] mm" and "… until both see a
+  crossing line".
+- **On the Path tab:**
+  - Follow line has a choice: "one sensor, on an edge" or "two sensors, the line between".
+  - A robot with two colour sensors looking down starts with the two-sensor choice.
+  - The plan runs the same rule over the picture, draws the curve, and plans every later move
+    from where it ends.
+  - It reports a missing sensor, the same port twice, the ports the wrong way round, no line
+    between the sensors for 120 mm, a turn round, the mat's edge, or no crossing.
+  - How sure runs it too.
+- **The spacing warning:**
+  - Pick a line now also measures its width on the picture (`MatLine.widthMm`, optional).
+  - The two-sensor move notes when the sensors are more than twice the line's width apart, or
+    closer than it is wide, and says what suits: 1.5 to 1.75 times the width.
+  - The note does not stop the move or hide "✓ resets".
+- **A test** runs the path's Python in the simulated `pybricks`. It ends within 10 mm and 2° of
+  the plan.
+
 ## Consequences (as accepted)
 
 - **Roadmap:** milestone 14, after the Path tab of milestone 7. It does not wait for milestone

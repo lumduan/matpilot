@@ -17,6 +17,7 @@
 import type { RobotProfile } from '../robots/profile';
 import {
   findLine,
+  followBetween,
   followLine,
   lineUp,
   pushToWall,
@@ -155,6 +156,26 @@ function runStep(
             };
       return followLine(pose, item, sensing).poses.at(-1) ?? pose;
     }
+    case 'followBetween':
+    case 'followBetweenUntil': {
+      const item =
+        step.kind === 'followBetween'
+          ? {
+              kind: 'followBetween' as const,
+              leftPort: step.leftPort,
+              rightPort: step.rightPort,
+              until: 'mm' as const,
+              mm: step.mm * (1 + err.scale),
+            }
+          : {
+              kind: 'followBetween' as const,
+              leftPort: step.leftPort,
+              rightPort: step.rightPort,
+              until: 'cross' as const,
+              mm: 0,
+            };
+      return followBetween(pose, item, sensing).poses.at(-1) ?? pose;
+    }
     case 'lineUp': {
       const end = lineUp(pose, { ...step, kind: 'lineUp' }, sensing).poses.at(-1) ?? pose;
       return { ...end, headingDeg: end.headingDeg + err.draw() * LINE_UP_DEG };
@@ -182,6 +203,8 @@ const RESET_STEPS = new Set<PathStep['kind']>([
   'untilLine',
   'follow',
   'followUntil',
+  'followBetween',
+  'followBetweenUntil',
   'lineUp',
   'wall',
 ]);
