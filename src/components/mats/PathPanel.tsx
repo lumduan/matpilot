@@ -29,6 +29,7 @@ const ADD: readonly { readonly kind: NewItemKind; readonly label: string }[] = [
   { kind: 'speed', label: 'Speed' },
   { kind: 'follow', label: 'Follow line' },
   { kind: 'toLine', label: 'To a line' },
+  { kind: 'wall', label: 'Wall' },
 ];
 
 /** A small picture for each kind of move. */
@@ -62,6 +63,13 @@ function MoveIcon({ item }: { item: PathItem }) {
           <>
             <path d="M2.5 12a5.5 5.5 0 1 1 11 0" />
             <path d="M8 12l3-4.5" />
+          </>
+        );
+      case 'wall':
+        return (
+          <>
+            <path d="M1.5 14.5h13" strokeWidth="2.5" />
+            <rect x="4.5" y="4" width="7" height="8" rx="1" />
           </>
         );
       case 'follow':
@@ -177,6 +185,29 @@ function MoveRow({
   onChange: (item: PathItem) => void;
 }) {
   switch (item.kind) {
+    case 'wall':
+      return (
+        <span className="path-item-words">
+          square up on the wall going{' '}
+          <Direction
+            backward={!item.forward}
+            words={['forward', 'backward']}
+            label={`Move ${number}: backward or forward into the wall`}
+            onChange={(backward) => onChange({ ...item, forward: !backward })}
+            testId="path-wall-direction"
+          />{' '}
+          for{' '}
+          <MoveNumber
+            value={item.seconds}
+            label={`Move ${number}: how long to push, in seconds`}
+            {...PATH_LIMITS.wallSeconds}
+            step={0.5}
+            onCommit={(seconds) => onChange({ ...item, seconds })}
+            testId="path-wall-seconds"
+          />{' '}
+          s
+        </span>
+      );
     case 'follow': {
       const ports = sensorPorts.includes(item.port) ? sensorPorts : [item.port, ...sensorPorts];
       const stopPorts = ports.filter((port) => port !== item.port);
@@ -426,6 +457,7 @@ export function PathPanel({
   onShowMat,
   sensorPorts,
   toLineWhy,
+  wallWhy,
   children,
 }: {
   plan: PathPlan | null;
@@ -433,6 +465,8 @@ export function PathPanel({
   sensorPorts: readonly PortName[];
   /** Why "To a line" cannot be added now, or `null`. */
   toLineWhy: string | null;
+  /** Why "Wall" cannot be added now, or `null`. */
+  wallWhy: string | null;
   draft: PathDraft;
   /** A robot stands on the mat, so the path has a start. */
   ready: boolean;
@@ -535,9 +569,10 @@ export function PathPanel({
                     sensorPorts={sensorPorts}
                     onChange={(item) => onChange(each.id, item)}
                   />
-                  {(each.item.kind === 'toLine' || each.item.kind === 'follow') && blocks && (
-                    <span className="path-item-blocks">{blocks.join(' · ')}</span>
-                  )}
+                  {(each.item.kind === 'toLine' ||
+                    each.item.kind === 'follow' ||
+                    each.item.kind === 'wall') &&
+                    blocks && <span className="path-item-blocks">{blocks.join(' · ')}</span>}
                   {planned?.resets && (
                     <span className="path-item-resets" data-testid="path-item-resets">
                       ✓ resets {planned.resets}
@@ -607,8 +642,18 @@ export function PathPanel({
               key={each.kind}
               type="button"
               className="button button-small"
-              disabled={full || (each.kind === 'toLine' && toLineWhy !== null)}
-              title={each.kind === 'toLine' ? (toLineWhy ?? undefined) : undefined}
+              disabled={
+                full ||
+                ((each.kind === 'toLine' || each.kind === 'follow') && toLineWhy !== null) ||
+                (each.kind === 'wall' && wallWhy !== null)
+              }
+              title={
+                each.kind === 'wall'
+                  ? (wallWhy ?? undefined)
+                  : each.kind === 'toLine' || each.kind === 'follow'
+                    ? (toLineWhy ?? undefined)
+                    : undefined
+              }
               onClick={() => onAdd(each.kind)}
               data-testid={`path-add-${each.kind}`}
             >

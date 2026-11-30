@@ -6,9 +6,9 @@
   recommended order ("เห็นด้วยตามที่แนะนำ", "agreed, as recommended"), keeping "Line up" (14c)
   after 14d. After trying the clickable mockup, they accepted D2 to D8 as recommended ("ทำต่อตามที่
   แนะนำมาได้เลย ลองเล่นแล้วโอเค", "carry on as recommended, I tried it and it's fine"). The
-  mockup's findings are in "Found with the mockup" below. **Built:** steps 14b and 14d on 2026-11-30
-  (lines on the mat, "set the line", "move … until … sees …", "To a line", "Follow line"); 14a,
-  14c and 14e follow, in that order.
+  mockup's findings are in "Found with the mockup" below. **Built:** steps 14b, 14d and 14a on
+  2026-11-30 (lines on the mat, "set the line", "move … until … sees …", "To a line", "Follow
+  line", the walls and "Wall"); 14c and 14e follow.
 - Date: 2026-11-30
 - Builds on: [ADR 0016](0016-robots-and-mats.md) (the Mats page and its Path tab, the colour sensor
   reading the mat, how sure a run is) and [ADR 0010](0010-simple-blocks.md) (the simple blocks a
@@ -468,6 +468,43 @@ come from the made-up drift and show the idea, not the real robot.
     plan.
 - **Fixed on the way:** the Path tab's saved list dropped "To a line" moves on a reload (14b).
   `readItem` now reads both new kinds back.
+
+## Built (2026-11-30): step 14a, the walls and "Wall"
+
+- **The walls stop the robot in a run** (`src/lib/sim/engine.ts`, the wall rule; D2).
+  - The run gets the robot's outline (`footprint` in `src/lib/robots/shape.ts`) and the mat's
+    size.
+  - When the outline would cross a mat edge and the robot pushes into it with its back or front
+    (within 60° of square), it turns about the corner that touches until it lies flat. The far
+    corner closes in at the push speed.
+  - It then stays at the wall while its wheels slip. A wheel never reports a stall here, which
+    the time-based push (D6) does not need.
+  - A glancing touch slides along the wall.
+  - The run says when the robot met each wall. Objects are still driven through, until ADR
+    0020's step 13a.
+  - Tests run real programs: backed into a wall at 20°, the robot ends facing straight away with
+    its back on the wall; driven straight in, it does not turn.
+- **Walls round the mat** (Mat tab, `Mat.walls`) is on by default. It is an optional field, so
+  older mats have walls. Turned off, a run drives off the edge, the distance and touch sensors
+  find no walls, and Wall is greyed out.
+- **The block** "square up on the wall going [backward] for [1] seconds" calls `square_on_wall`
+  (`src/lib/robots/wall-program.ts`, cited). It pushes both wheels with `Motor.dc(WALL_PUSH)`
+  (40 %, in Config) for the time, brakes, and resets the drive base.
+- **"Wall" on the Path tab** works out three things:
+  - which wall the robot's back (or front) meets first;
+  - a drive to 40 mm short of it;
+  - the push, ending flat, turned about the corner that touches as the run does.
+
+  It reports:
+  - a wall met more than 30° off square;
+  - a push too short to reach the wall;
+  - no walls on the mat.
+
+  A test runs the path's Python with the walls. The robot ends flat where the plan says.
+
+- **Every move is checked against the walls** (the mockup's finding 2): a drive or a turn that
+  sweeps the robot's outline through a wall says so, for example "The robot turns into the
+  bottom wall here: drive away from it before turning".
 
 ## Consequences (as accepted)
 

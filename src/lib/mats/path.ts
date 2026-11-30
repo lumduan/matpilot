@@ -46,6 +46,12 @@ import {
 } from '../robots/line-program';
 import type { RobotProfile } from '../robots/profile';
 import {
+  WALL_NAMES,
+  WALL_SECONDS_DEFAULT,
+  squareOnWallHelper,
+  wallConfig,
+} from '../robots/wall-program';
+import {
   MOVEMENT_SPEED_FUNCTION,
   driveBaseProgram,
   movementSpeedHelper,
@@ -75,6 +81,8 @@ export type PathStep =
       readonly port: PortName;
       readonly target: LineTarget;
     }
+  /** "square up on the wall": push against the wall for a time (ADR 0021, 14a). */
+  | { readonly kind: 'wall'; readonly forward: boolean; readonly seconds: number }
   /** "follow the line … for … mm": follow one edge of the line with the sensor on `port`. */
   | {
       readonly kind: 'follow';
@@ -115,7 +123,9 @@ export type PathItem =
       readonly mm: number;
       readonly stopPort: PortName;
     }
-  | Exclude<PathStep, { readonly kind: 'line' | 'untilLine' | 'follow' | 'followUntil' }>;
+  /** "Wall" (ADR 0021): drive close to the wall the robot's back (or front) meets, then push. */
+  | { readonly kind: 'wall'; readonly forward?: boolean; readonly seconds: number }
+  | Exclude<PathStep, { readonly kind: 'line' | 'untilLine' | 'follow' | 'followUntil' | 'wall' }>;
 
 export type PathItemKind = PathItem['kind'];
 
@@ -137,6 +147,7 @@ export const PATH_LIMITS = {
   waitSeconds: { min: 0.1, max: 60 },
   speedPercent: { min: 5, max: 100 },
   followMm: { min: 10, max: 3000 },
+  wallSeconds: { min: 0.2, max: 5 },
 } as const;
 
 /**
@@ -153,6 +164,7 @@ export const NEW_ITEMS = {
   toLine: { kind: 'toLine', port: 'C', target: 'LINE' },
   // The ports are the robot's colour sensors that look down (followItem).
   follow: { kind: 'follow', port: 'C', edge: 'LEFT', until: 'mm', mm: 300, stopPort: 'D' },
+  wall: { kind: 'wall', seconds: WALL_SECONDS_DEFAULT },
 } as const satisfies Record<string, PathItem>;
 
 export type NewItemKind = keyof typeof NEW_ITEMS;
@@ -195,6 +207,15 @@ export function cleanItem(item: PathItem): PathItem {
         target: LINE_TARGETS.includes(item.target) ? item.target : 'LINE',
         ...(item.backward ? { backward: true } : {}),
       };
+    case 'wall': {
+      const { min, max } = PATH_LIMITS.wallSeconds;
+      const seconds = Number.isFinite(item.seconds) ? item.seconds : WALL_SECONDS_DEFAULT;
+      return {
+        kind: 'wall',
+        seconds: Math.round(clamp(seconds, min, max) * 10) / 10,
+        ...(item.forward ? { forward: true } : {}),
+      };
+    }
     case 'follow':
       return {
         kind: 'follow',
@@ -254,6 +275,98 @@ export interface PathSensing {
 /** Words for what "To a line" looks for. */
 export const targetText = (target: LineTarget) =>
   target === 'LINE' ? 'the line' : target.toLowerCase();
+
+/**
+ * The room the robot drives in, for the walls (ADR 0021, 14a): the mat's size, whether walls are
+ * round it, and the robot's outline in the ROBOT frame (../robots/shape.ts, footprint).
+ */
+export interface PathRoom {
+  readonly widthMm: number;
+  readonly heightMm: number;
+  readonly walls: boolean;
+  readonly outline: {
+    readonly minX: number;
+    readonly maxX: number;
+    readonly minY: number;
+    readonly maxY: number;
+  };
+  /** How fast the wheels go when pushing, mm/s (the push's share of the top speed). */
+  readonly pushMmS: number;
+}
+
+type Wall = 'bottom' | 'top' | 'left' | 'right';
+const WALL_NORMALS: readonly { readonly wall: Wall; readonly nx: number; readonly ny: number }[] = [
+  { wall: 'bottom', nx: 0, ny: -1 },
+  { wall: 'top', nx: 0, ny: 1 },
+  { wall: 'left', nx: -1, ny: 0 },
+  { wall: 'right', nx: 1, ny: 0 },
+];
+/** "Wall" drives to this far from the wall, then pushes, mm. */
+export const WALL_APPROACH_MM = 40;
+/** Meeting the wall more than this far off square, the robot may slide along it, degrees. */
+export const WALL_SLIDE_DEG = 30;
+
+function outlineCorners(pose: Pose, room: PathRoom) {
+  const o = room.outline;
+  const a = radians(pose.headingDeg);
+  return [
+    [o.minX, o.minY],
+    [o.minX, o.maxY],
+    [o.maxX, o.minY],
+    [o.maxX, o.maxY],
+  ].map(([x, y]) => ({
+    x: pose.xMm + x! * Math.cos(a) - y! * Math.sin(a),
+    y: pose.yMm + x! * Math.sin(a) + y! * Math.cos(a),
+  }));
+}
+
+const depthIn = (c: { x: number; y: number }, wall: Wall, room: PathRoom) =>
+  wall === 'left'
+    ? -c.x
+    : wall === 'right'
+      ? c.x - room.widthMm
+      : wall === 'bottom'
+        ? -c.y
+        : c.y - room.heightMm;
+
+/** The wall the robot's outline is through at `pose` (more than 1 mm), if any. */
+function wallHit(pose: Pose, room: PathRoom | null): Wall | null {
+  if (!room?.walls) return null;
+  const corners = outlineCorners(pose, room);
+  return (
+    WALL_NORMALS.find(({ wall }) => corners.some((c) => depthIn(c, wall, room) > 1))?.wall ?? null
+  );
+}
+
+/** Which wall the robot's outline meets first going straight (1 forward, -1 back), and after how far. */
+function wallAhead(pose: Pose, direction: 1 | -1, room: PathRoom) {
+  const a = radians(pose.headingDeg);
+  const dx = direction * Math.cos(a);
+  const dy = direction * Math.sin(a);
+  let best: { wall: Wall; nx: number; ny: number; mm: number; offDeg: number } | null = null;
+  for (const each of WALL_NORMALS) {
+    const toward = dx * each.nx + dy * each.ny;
+    if (toward <= 1e-6) continue;
+    const mm = Math.min(
+      ...outlineCorners(pose, room).map((c) => -depthIn(c, each.wall, room) / toward),
+    );
+    if (!best || mm < best.mm) {
+      best = { ...each, mm, offDeg: (Math.acos(Math.min(1, toward)) * 180) / Math.PI };
+    }
+  }
+  return best;
+}
+
+/** Which way the robot faces, in words for the mat as it is shown. */
+function facingWords(headingDeg: number): string {
+  const h = normalHeading(headingDeg);
+  const near = (target: number) => Math.abs(normalHeading(h - target)) < 1;
+  if (near(90)) return 'facing up';
+  if (near(-90)) return 'facing down';
+  if (near(0)) return 'facing right';
+  if (near(180)) return 'facing left';
+  return `facing ${Math.round(h)}°`;
+}
 
 /** Words for the edge a sensor follows. */
 export const edgeText = (edge: LineEdge) => (edge === 'LEFT' ? 'left' : 'right');
@@ -483,10 +596,51 @@ function followLine(
   return { poses, problems };
 }
 
+/**
+ * Where the robot's outline first goes through a wall while these steps run from `from` (turns
+ * every 5°, drives every 20 mm), and whether a turn or a drive did it (mockup finding 2: a turn
+ * beside a wall sweeps the robot into it).
+ */
+function sweepHits(
+  from: Pose,
+  steps: readonly PathStep[],
+  room: PathRoom | null,
+): { wall: Wall; by: 'turn' | 'drive' } | null {
+  if (!room?.walls) return null;
+  let pose = from;
+  for (const step of steps) {
+    if (step.kind === 'turn') {
+      const n = Math.max(1, Math.ceil(Math.abs(step.degrees) / 5));
+      for (let i = 1; i <= n; i += 1) {
+        const at = { ...pose, headingDeg: pose.headingDeg - (step.degrees * i) / n };
+        const wall = wallHit(at, room);
+        if (wall) return { wall, by: 'turn' };
+      }
+      pose = { ...pose, headingDeg: pose.headingDeg - step.degrees };
+    } else if (step.kind === 'straight') {
+      const n = Math.max(1, Math.ceil(Math.abs(step.mm) / 20));
+      const a = radians(pose.headingDeg);
+      for (let i = 1; i <= n; i += 1) {
+        const mm = (step.mm * i) / n;
+        const at = { ...pose, xMm: pose.xMm + mm * Math.cos(a), yMm: pose.yMm + mm * Math.sin(a) };
+        const wall = wallHit(at, room);
+        if (wall) return { wall, by: 'drive' };
+      }
+      pose = {
+        ...pose,
+        xMm: pose.xMm + step.mm * Math.cos(a),
+        yMm: pose.yMm + step.mm * Math.sin(a),
+      };
+    }
+  }
+  return null;
+}
+
 export function planPath(
   start: Pose,
   list: readonly PathItem[],
   sensing: PathSensing | null = null,
+  room: PathRoom | null = null,
 ): PathPlan {
   const steps: PathStep[] = [];
   const items: PlannedItem[] = [];
@@ -509,7 +663,69 @@ export function planPath(
     const made: PathStep[] = [];
     const problems: string[] = [];
     let resets: string | null = null;
-    if (item.kind === 'toLine') {
+    const before = pose;
+    if (item.kind === 'wall') {
+      const direction = item.forward ? 1 : -1;
+      const ahead = room?.walls ? wallAhead(pose, direction, room) : null;
+      if (!room?.walls || !ahead) {
+        problems.push('This mat has no walls round it (Mat tab › Walls round the mat).');
+        made.push({ kind: 'wall', forward: Boolean(item.forward), seconds: item.seconds });
+      } else {
+        const approach = Math.round(ahead.mm - WALL_APPROACH_MM);
+        if (approach >= MIN_SEGMENT_MM) made.push(drive(direction * approach));
+        made.push({ kind: 'wall', forward: Boolean(item.forward), seconds: item.seconds });
+        // The push: up to the push speed for the time, less a quarter second to get going.
+        const reach = room.pushMmS * Math.max(0, item.seconds - 0.25);
+        const left = ahead.mm - Math.max(0, approach);
+        if (reach < left + 5) {
+          problems.push(
+            `A ${item.seconds} s push does not reach the wall, ${Math.round(left)} mm away: push for longer.`,
+          );
+        } else {
+          // It ends flat against the wall: its back (or front) on it, facing straight away.
+          const forwardOut = item.forward
+            ? { x: ahead.nx, y: ahead.ny }
+            : { x: -ahead.nx, y: -ahead.ny };
+          const headingDeg = (Math.atan2(forwardOut.y, forwardOut.x) * 180) / Math.PI;
+          const gap = item.forward ? room.outline.maxX : -room.outline.minX;
+          // Where it first touches, then turned flat about the corner that touches (as the run
+          // on the page does, ../sim/engine.ts), with its back (or front) on the wall.
+          const touch: Pose = {
+            ...pose,
+            xMm: pose.xMm + direction * left * Math.cos(radians(pose.headingDeg)),
+            yMm: pose.yMm + direction * left * Math.sin(radians(pose.headingDeg)),
+          };
+          const corner = outlineCorners(touch, room).reduce((best, c) =>
+            depthIn(c, ahead.wall, room) > depthIn(best, ahead.wall, room) ? c : best,
+          );
+          const turn = normalHeading(headingDeg - touch.headingDeg);
+          const cos = Math.cos(radians(turn));
+          const sin = Math.sin(radians(turn));
+          const rx = touch.xMm - corner.x;
+          const ry = touch.yMm - corner.y;
+          const turned = { x: corner.x + rx * cos - ry * sin, y: corner.y + rx * sin + ry * cos };
+          const flat =
+            ahead.wall === 'bottom'
+              ? { xMm: turned.x, yMm: gap }
+              : ahead.wall === 'top'
+                ? { xMm: turned.x, yMm: room.heightMm - gap }
+                : ahead.wall === 'left'
+                  ? { xMm: gap, yMm: turned.y }
+                  : { xMm: room.widthMm - gap, yMm: turned.y };
+          const end = { ...flat, headingDeg: touch.headingDeg + turn };
+          segments.push({ from: pose, to: end, backward: !item.forward });
+          lengthMm += Math.hypot(end.xMm - pose.xMm, end.yMm - pose.yMm);
+          pose = end;
+          if (ahead.offDeg > WALL_SLIDE_DEG) {
+            problems.push(
+              `It meets the ${ahead.wall} wall ${Math.round(ahead.offDeg)}° off square. It may slide along it: turn to face the wall first.`,
+            );
+          } else {
+            resets = `${facingWords(pose.headingDeg)}, its ${item.forward ? 'front' : 'back'} flat against the ${ahead.wall} wall`;
+          }
+        }
+      }
+    } else if (item.kind === 'toLine') {
       const found = findLine(pose, item, sensing);
       problems.push(...found.problems);
       made.push({
@@ -570,6 +786,19 @@ export function planPath(
     } else {
       made.push(item);
     }
+    if (item.kind !== 'wall') {
+      const hit =
+        sweepHits(before, made, room) ??
+        (wallHit(pose, room) ? { wall: wallHit(pose, room)!, by: 'drive' as const } : null);
+      if (hit) {
+        problems.push(
+          hit.by === 'turn'
+            ? `The robot turns into the ${hit.wall} wall here: drive away from it before turning.`
+            : `The robot drives into the ${hit.wall} wall here: the wall stops it.`,
+        );
+        resets = null;
+      }
+    }
     steps.push(...made);
     items.push({ steps: made, pose, problems, resets });
   }
@@ -599,6 +828,8 @@ export function stepText(step: PathStep): string {
       return `set the line: on the line ${step.onLine} %, on the mat ${step.onMat} %`;
     case 'untilLine':
       return `move ${step.backward ? 'backward' : 'forward'} until ${step.port} sees ${targetText(step.target)}`;
+    case 'wall':
+      return `square up on the wall going ${step.forward ? 'forward' : 'backward'} for ${step.seconds} seconds`;
     case 'follow':
       return `follow the line with ${step.port} on its ${edgeText(step.edge)} edge for ${step.mm} mm`;
     case 'followUntil':
@@ -631,10 +862,11 @@ export function pathProgram(robot: RobotProfile, steps: readonly PathStep[]): st
   const lines = searches.some((step) => step.target === 'LINE') || until;
   const colors = searches.some((step) => step.target !== 'LINE');
   const sensing = searches.length > 0 || follows.length > 0;
+  const walls = steps.some((step) => step.kind === 'wall');
   return driveBaseProgram({
     robot,
     title: 'MatPilot: a path drawn on the mat',
-    waits: steps.some((step) => step.kind === 'wait') || sensing,
+    waits: steps.some((step) => step.kind === 'wait') || sensing || walls,
     hub: sensing,
     parameters: colors ? ['Color'] : [],
     pupdevices: sensing ? ['ColorSensor'] : [],
@@ -642,6 +874,7 @@ export function pathProgram(robot: RobotProfile, steps: readonly PathStep[]): st
       ...ports.map((port) => `${sensorName(port).toUpperCase()}_PORT = Port.${port}`),
       ...(sensing ? [lineConfig()] : []),
       ...(follows.length > 0 ? followConfig() : []),
+      ...(walls ? [wallConfig()] : []),
     ],
     setup: [
       ...(sensing ? ['hub = PrimeHub()'] : []),
@@ -659,6 +892,7 @@ export function pathProgram(robot: RobotProfile, steps: readonly PathStep[]): st
       ...(follows.length > 0 ? [steerHelper('robot')] : []),
       ...(follows.some((step) => step.kind === 'follow') ? [followHelper('robot')] : []),
       ...(until ? [followUntilHelper('robot', 'hub')] : []),
+      ...(walls ? [squareOnWallHelper('left', 'right', 'robot')] : []),
     ],
     main: steps.map((step) => {
       switch (step.kind) {
@@ -680,6 +914,8 @@ export function pathProgram(robot: RobotProfile, steps: readonly PathStep[]): st
         }
         case 'follow':
           return `${LINE_NAMES.follow}(${sensorName(step.port)}, ${edgeNumber(step.edge)}, ${step.mm})`;
+        case 'wall':
+          return `${WALL_NAMES.square}(${step.forward ? 1 : -1}, ${Math.round(step.seconds * 1000)})`;
         case 'followUntil':
           return `${LINE_NAMES.followUntil}(${sensorName(step.port)}, ${edgeNumber(step.edge)}, ${sensorName(step.stopPort)})`;
       }

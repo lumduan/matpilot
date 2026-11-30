@@ -14,6 +14,8 @@ import type { SimResult } from './runner';
 export interface RunReview {
   /** When the robot first went (partly) off the mat, ms; `null` if it never did. */
   readonly leftMatAt: number | null;
+  /** When it first pushed against each of the mat's walls (ADR 0021), ms. */
+  readonly walls: readonly { readonly wall: string; readonly at: number }[];
   /** Keep-out areas touched and solid objects run into, with when it first happened. */
   readonly touched: readonly {
     readonly name: string;
@@ -76,6 +78,7 @@ export function reviewRun(result: SimResult, robot: RobotProfile, mat: Mat): Run
   }
   return {
     leftMatAt,
+    walls: result.wallContacts.map(({ wall, at }) => ({ wall, at })),
     touched: [...touched].map(([name, { at, kind }]) => ({ name, at, kind })),
     endedIn,
     targets: targets.length,

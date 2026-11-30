@@ -12,8 +12,12 @@ import {
   stepText,
   toLineItem,
   type PathItem,
+  type PathRoom,
   type PathSensing,
 } from './path';
+import { normalHeading } from './pose';
+import { MOTOR_TOP_SPEED_DEG_S } from '../robots/motion';
+import { footprint } from '../robots/shape';
 import { spotColor } from '../sim/sensors';
 import { testPicture } from './test-picture';
 
@@ -370,5 +374,95 @@ describe('“Follow line” on a path (ADR 0021, 14d)', () => {
     expect(Math.abs(end.xMm - plan.end.xMm)).toBeLessThan(10);
     expect(Math.abs(end.yMm - plan.end.yMm)).toBeLessThan(5);
     expect(Math.abs(end.headingDeg - plan.end.headingDeg)).toBeLessThan(3);
+  });
+});
+
+describe('“Wall” on a path, and the walls (ADR 0021, 14a)', () => {
+  const robot = newRobot('Squarer');
+  const outline = footprint(robot);
+  const room: PathRoom = {
+    widthMm: 2000,
+    heightMm: 1000,
+    walls: true,
+    outline,
+    // 40 % of a medium motor's top speed with 56 mm wheels, as the Mats page works it out.
+    pushMmS: (0.4 * MOTOR_TOP_SPEED_DEG_S[robot.drive.motor] * Math.PI * 56) / 360,
+  };
+  const wall = (extra: Partial<Extract<PathItem, { kind: 'wall' }>> = {}): PathItem => ({
+    kind: 'wall',
+    seconds: 1,
+    ...extra,
+  });
+  // Facing up, turned 10° left, 400 mm from the bottom wall.
+  const from = { xMm: 600, yMm: 400, headingDeg: 100 };
+
+  it('drives close to the wall, pushes, and plans the next move from flat against it', () => {
+    const plan = planPath(from, [wall(), { kind: 'straight', mm: 120 }], null, room);
+    const square = plan.items[0]!;
+    expect(square.problems).toEqual([]);
+    expect(square.resets).toBe('facing up, its back flat against the bottom wall');
+    // The back is -minX behind the axle.
+    expect(square.pose.yMm).toBeCloseTo(-outline.minX, 5);
+    expect(normalHeading(square.pose.headingDeg)).toBeCloseTo(90, 5);
+    const [approach, push] = square.steps;
+    expect(approach).toMatchObject({ kind: 'straight' });
+    expect((approach as { mm: number }).mm).toBeLessThan(0);
+    expect(push).toEqual({ kind: 'wall', forward: false, seconds: 1 });
+    expect(stepText(push!)).toBe('square up on the wall going backward for 1 seconds');
+    expect(plan.items[1]!.pose.yMm).toBeCloseTo(-outline.minX + 120, 5);
+  });
+
+  it('says when the wall is met too slanted, missing, or the push is too short', () => {
+    const slanted = planPath({ ...from, headingDeg: 140 }, [wall()], null, room).items[0]!;
+    expect(slanted.problems[0]).toContain('50° off square');
+    expect(slanted.resets).toBeNull();
+    const none = planPath(from, [wall()], null, { ...room, walls: false }).items[0]!;
+    expect(none.problems[0]).toContain('no walls');
+    const short = planPath(from, [wall({ seconds: 0.2 })], null, room).items[0]!;
+    expect(short.problems[0]).toContain('does not reach the wall');
+  });
+
+  it('says when a turn beside the wall sweeps the robot into it (the mockup’s finding 2)', () => {
+    const turning = planPath(from, [wall(), { kind: 'turn', degrees: 90 }], null, room);
+    expect(turning.items[1]!.problems[0]).toContain('turns into the bottom wall');
+    const away = planPath(
+      from,
+      [wall(), { kind: 'straight', mm: 120 }, { kind: 'turn', degrees: 90 }],
+      null,
+      room,
+    );
+    expect(away.items[2]!.problems).toEqual([]);
+    const through = planPath(from, [{ kind: 'straight', mm: -500 }], null, room).items[0]!;
+    expect(through.problems[0]).toContain('drives into the bottom wall');
+  });
+
+  it('runs on the mat with its walls and ends flat where the plan says', async () => {
+    const plan = planPath(from, [wall()], null, room);
+    const code = pathProgram(robot, plan.steps);
+    expect(code).toContain('square_on_wall(-1, 1000)');
+    expect(code).toContain('WALL_PUSH = 40');
+    const result = await runProgram(load, {
+      files: [{ name: 'main.py', code }],
+      robot: {
+        wheelDiameterMm: 56,
+        trackMm: 112,
+        left: 'A',
+        right: 'B',
+        mirrored: 'left',
+        motorTopSpeedDegS: MOTOR_TOP_SPEED_DEG_S[robot.drive.motor],
+        outline,
+      },
+      start: from,
+      timeLimitMs: 30_000,
+      driveSpeed: null,
+      sensors: [],
+      mat: { widthMm: 2000, heightMm: 1000, pixels: null, objects: [], walls: true },
+    });
+    expect(result.end).toEqual({ reason: 'finished' });
+    const end = result.frames.at(-1)!.pose;
+    expect(end.yMm).toBeCloseTo(plan.end.yMm, 0);
+    expect(normalHeading(end.headingDeg)).toBeCloseTo(90, 0);
+    expect(Math.abs(end.xMm - plan.end.xMm)).toBeLessThan(15);
+    expect(result.wallContacts[0]?.wall).toBe('bottom');
   });
 });

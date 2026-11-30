@@ -187,7 +187,7 @@ class Motor:
         _sim.motor_run_target(self._port, _sim.limit_speed(self._port), target_angle, False)
 
     def run_until_stalled(self, speed, then=Stop.COAST, duty_limit=None):
-        _sim.unsupported('run until stalled (the robot does not stop at walls or objects)')
+        _sim.unsupported('run until stalled (a motor never stalls here: the walls stop the robot but its wheels slip, and it drives through objects)')
 
     def dc(self, duty):
         _sim.motor_dc(self._port, duty)

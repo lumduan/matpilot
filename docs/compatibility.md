@@ -944,8 +944,9 @@ page, looking down, at the port the program uses.
 ## Finding the robot's place again (milestone 14)
 
 These check ADR 0021 on the real mat ([ADR 0021](adr/0021-find-the-place-on-the-mat.md)). Steps
-14b (lines on the mat and **To a line**) and 14d (**Follow line**) are built. The robot needs a colour sensor looking down,
-set on the Robots page at its real place. Checks 3 to 5 need the hub.
+14b (lines on the mat and **To a line**), 14d (**Follow line**) and 14a (the walls and **Wall**)
+are built. For checks 1 to 8 the robot needs a colour sensor looking down, set on the Robots
+page at its real place. Checks 3 to 5, 7, 8, 11 and 12 need the hub.
 
 1. On **Mats**, Mat tab, under **Lines on this mat**, press **Pick a line** and tap the mat's
    black line near its edge. A row "Black line" appears with two swatches (the line and the mat
@@ -979,6 +980,24 @@ Checks 6 to 8 are step 14d, **Follow line** (built 2026-11-30).
 8. With two colour sensors looking down: **Follow line** until the second sensor sees a crossing
    line. On the hub the robot stops with that sensor on the crossing line; it beeps and prints
    "No crossing line within 1500 mm: stopped." if there is none.
+
+Checks 9 to 12 are step 14a, the walls and **Wall** (built 2026-11-30).
+
+9. On the Path tab, turn the robot about 10° and press **Wall**: the move drives backward to
+   40 mm from the wall its back meets, pushes for 1 s, and says "✓ resets" with the wall's
+   name. Turn it 45°: the move says it may slide along the wall. Add a **Turn** right after it:
+   the move says the robot turns into the wall; put a **Forward** of 120 mm before the turn and
+   the note goes.
+10. **Run it on the mat**: the robot backs to the wall and turns flat against it, and the run
+    says it met the wall. On the Mat tab, turn off **Walls round the mat**: Wall is greyed out,
+    and a run drives through the edge.
+11. **Send to Blocks**, add, and Run on the hub from five starts a few centimetres and up to
+    about 20° apart. After each, measure the distance from the wall to the axle and the robot's
+    angle against the wall: both should be the same each time, within a few millimetres and
+    about a degree. Note how the robot's back meets the wall (a flat back or a bumper squares
+    best).
+12. If the robot does not lie flat, raise `WALL_PUSH` (in the program's Config) or push for
+    longer, and note what works.
 
 ### Mats results
 

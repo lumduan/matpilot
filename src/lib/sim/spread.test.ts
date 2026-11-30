@@ -13,6 +13,7 @@ const MAT: Mat = {
   rulesId: null,
   lines: [],
   lineId: null,
+  walls: true,
   areas: [
     { id: '1', name: 'Garage', kind: 'target', xMm: 1100, yMm: 340, widthMm: 320, heightMm: 320 },
     { id: '2', name: 'Box', kind: 'object', xMm: 1450, yMm: 0, widthMm: 100, heightMm: 1000 },

@@ -25,10 +25,16 @@ function endMessage(end: SimEnd, timeMs: number, limitS: number): string {
 }
 
 function Checks({ review }: { review: RunReview }) {
-  const items: { ok: boolean; text: string }[] = [
+  const items: { ok: boolean | 'note'; text: string }[] = [
     review.leftMatAt === null
       ? { ok: true, text: 'Stayed on the mat' }
       : { ok: false, text: `Left the mat at ${seconds(review.leftMatAt)}` },
+    // The mat's walls stop the robot (ADR 0021): wanted when it squares up, or a sign it drove
+    // too far.
+    ...review.walls.map((each) => ({
+      ok: 'note' as const,
+      text: `Met the ${each.wall} wall at ${seconds(each.at)}: the wall stopped it`,
+    })),
     ...review.touched.map((each) => ({
       ok: false,
       text:
@@ -52,7 +58,7 @@ function Checks({ review }: { review: RunReview }) {
       {items.map((item) => (
         <li key={item.text} data-ok={String(item.ok)}>
           <span className="robot-check-mark" aria-hidden="true">
-            {item.ok ? '✓' : '✗'}
+            {item.ok === 'note' ? '•' : item.ok ? '✓' : '✗'}
           </span>
           <span>{item.text}</span>
         </li>
@@ -110,10 +116,12 @@ export function MatRunPanel({ run }: { run: MatRun }) {
       {fileError && <p className="notice notice-error">{fileError}</p>}
       <p className="field-hint">
         It runs the program’s own Python for at most {run.seconds} s, starting where the robot
-        stands. The robot moves exactly as told: no slipping, and it drives through walls and
-        objects. Its sensors read the mat: the colour sensor sees the picture under it (a guess at
-        what the real one would see, so set numbers on the real mat), the distance sensor sees the
-        mat’s edges and the solid objects you mark, and a touch sensor presses against them.
+        stands. The robot moves exactly as told, with no slipping. The mat’s walls stop it (unless
+        the Mat tab says the mat has none), and it turns flat against a wall it pushes into; it
+        drives through the objects you mark. Its sensors read the mat: the colour sensor sees the
+        picture under it (a guess at what the real one would see, so set numbers on the real mat),
+        the distance sensor sees the mat’s edges and the solid objects you mark, and a touch sensor
+        presses against them.
       </p>
       <div className="button-row">
         <button

@@ -224,6 +224,7 @@ export function useMats(): MatsStore {
             placement: null,
             lines: [],
             lineId: null,
+            walls: true,
           };
           const picture = await canvasToPng(await draft.pdf.draw(choice.page));
           draft.pdf.close();
@@ -252,6 +253,7 @@ export function useMats(): MatsStore {
           placement: null,
           lines: [],
           lineId: null,
+          walls: true,
         };
         await store(mat, draft.file, draft.file);
         return mat;

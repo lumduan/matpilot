@@ -13,6 +13,7 @@ import { reviewRun, type RunReview } from '@/lib/sim/review';
 import { runOnMat } from '@/lib/sim/run';
 import { runSpread } from '@/lib/sim/spread';
 import type { SimFile, SimResult, SimSensor } from '@/lib/sim/runner';
+import { footprint } from '@/lib/robots/shape';
 import type { MatPixels } from '@/lib/sim/sensors';
 
 /**
@@ -155,6 +156,7 @@ export function useMatRun(
             right: robot.drive.right,
             mirrored: robot.drive.mirrored,
             motorTopSpeedDegS: MOTOR_TOP_SPEED_DEG_S[robot.drive.motor],
+            outline: footprint(robot),
           },
           start: { xMm: placement.xMm, yMm: placement.yMm, headingDeg: placement.headingDeg },
           timeLimitMs: seconds * 1000,
@@ -172,6 +174,7 @@ export function useMatRun(
             widthMm: mat.widthMm,
             heightMm: mat.heightMm,
             pixels: pixelsFor(mat, robot),
+            walls: mat.walls,
             objects: mat.areas
               .filter((area) => area.kind === 'object')
               .map(({ xMm, yMm, widthMm, heightMm }) => ({ xMm, yMm, widthMm, heightMm })),
