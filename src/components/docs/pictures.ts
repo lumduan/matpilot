@@ -243,13 +243,23 @@ export const PICTURES = {
   'robots-model': {
     file: 'robots-model.webp',
     width: 864,
-    height: 1776,
+    height: 2016,
     marks: {
-      file: [31.4, 8.1],
-      view3d: [83.5, 15.5],
-      front: [2.2, 54.9],
-      ports: [85.5, 65.8],
-      apply: [28.0, 98.0],
+      file: [31.4, 7.1],
+      view3d: [83.5, 13.6],
+      front: [2.2, 48.4],
+      ports: [85.5, 58.0],
+      apply: [28.0, 98.2],
+    },
+  },
+  'robots-moving': {
+    file: 'robots-moving.webp',
+    width: 864,
+    height: 1521,
+    marks: {
+      view: [61.5, 16.6],
+      list: [93.3, 89.7],
+      try: [93.1, 99.0],
     },
   },
   'robots-page': {

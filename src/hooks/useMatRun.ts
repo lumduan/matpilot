@@ -4,6 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { cleanProgramName, parseProgramFile, programPythonFiles } from '@/lib/blocks/program-file';
 import type { Mat, MatPlacement } from '@/lib/mats/mat';
 import { solidsOfMat } from '@/lib/mats/mat';
+import { readLdraw } from '@/lib/ldraw/model';
+import { movingGeometry, type MovingGeometry, type RobotBox } from '@/lib/ldraw/moving';
+import { robotFromModel } from '@/lib/ldraw/robot-from-model';
+import { loadBoxTable } from './useLdrawBoxes';
 import { matPixels } from '@/lib/mats/picture';
 import { MOTOR_TOP_SPEED_DEG_S } from '@/lib/robots/motion';
 import type { RobotProfile } from '@/lib/robots/profile';
@@ -150,6 +154,20 @@ export function useMatRun(
       setPlaying(false);
       setTime(0);
       try {
+        // Moving parts (ADR 0020, 13c): from the robot's LEGO model, with the parts' sizes.
+        let parts: { moving: MovingGeometry[]; body: RobotBox[] } | null = null;
+        const settings = robot.model?.moving ?? [];
+        if (physics && robot.model && settings.length > 0) {
+          const table = await loadBoxTable();
+          const read = readLdraw(robot.model.text, robot.model.fileName);
+          const found = read.ok
+            ? robotFromModel(read.model, table, { turned: robot.model.turned })
+            : null;
+          if (read.ok && found?.ok) {
+            const geometry = movingGeometry(read.model, found.robot.frame, table, settings);
+            parts = { moving: geometry.parts, body: geometry.body };
+          }
+        }
         const result = await runOnMat({
           files: runFiles,
           robot: {
@@ -183,7 +201,12 @@ export function useMatRun(
               .filter((area) => area.kind === 'object')
               .map(({ xMm, yMm, widthMm, heightMm }) => ({ xMm, yMm, widthMm, heightMm })),
           },
-          physics: physics ? { solids: solidsOfMat(mat) } : null,
+          physics: physics
+            ? {
+                solids: solidsOfMat(mat),
+                ...(parts ? { moving: parts.moving, body: parts.body } : {}),
+              }
+            : null,
         });
         setState({ kind: 'done', result, review: reviewRun(result, robot, mat) });
         setPlaying(true);

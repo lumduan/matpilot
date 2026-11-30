@@ -364,7 +364,7 @@ def robots_pictures(page, pictures, base):
     })
 
     # The LEGO model, in a taller window so the whole dialog fits.
-    page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": 1950, "deviceScaleFactor": 1, "mobile": False})
+    page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": 2400, "deviceScaleFactor": 1, "mobile": False})
     page.click(by_testid("robot-model"))
     page.until("!!document.querySelector('dialog[open]')")
     page.set_file("model-file", os.path.join(HERE, "driving-base.mpd"))
@@ -379,6 +379,25 @@ def robots_pictures(page, pictures, base):
         "front": centre(page, by_testid("model-front"), 0.0, 0.5),
         "ports": centre(page, "document.querySelector('dialog[open] select')", 0.0, 0.5),
         "apply": centre(page, by_testid("model-apply"), 1.0, 0.5),
+    })
+
+    # Parts that move (ADR 0020, 13c): the example claw robot, both fingers on motor E, half closed.
+    page.set_file("model-file", os.path.join(ROOT, "src", "lib", "ldraw", "fixtures", "claw-bot.ldr"))
+    # The table of the model shown before (the driving base has a submodel too) shows first.
+    page.until(f"{by_testid('model-3d')}?.dataset.status === 'ready' && document.querySelector('[data-testid=model-moving-row] code')?.textContent === 'claw-right.ldr'", timeout=120)
+    page.set_value("model-moving-port-0", "E", kind="HTMLSelectElement", event="change")
+    page.set_value("model-moving-port-1", "E", kind="HTMLSelectElement", event="change")
+    page.set_value("model-moving-ratio-1", "-1")
+    page.set_value("model-moving-try", "-20")
+    page.wait(1.2)
+    view = page.rect(by_testid("model-3d"))
+    table = page.rect(by_testid("model-moving"))
+    dialog = page.rect("document.querySelector('dialog[open]')")
+    clip = [dialog[0], view[1], dialog[2], table[1] + table[3] + 70 - view[1]]
+    pictures.save("robots-moving", page, clip=clip, marks={
+        "view": [view[0] + view[2] * 0.62, view[1] + view[3] * 0.62],
+        "list": centre(page, by_testid("model-moving"), 0.97, 0.35),
+        "try": centre(page, by_testid("model-moving-try"), 0.97, 0.5),
     })
     page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": HEIGHT, "deviceScaleFactor": 1, "mobile": False})
 

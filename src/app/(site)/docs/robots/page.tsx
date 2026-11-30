@@ -119,6 +119,58 @@ export default function RobotsDocs() {
           , made by volunteers. See the <Link href="/docs/credits">Credits</Link>.
         </p>
       </section>
+
+      <section className="doc-section" aria-labelledby="moving-title">
+        <h2 id="moving-title">Parts that move</h2>
+        <p>
+          An arm, a lift or a claw is a part that a motor turns. On the Mats page, with physics on,
+          a run turns it too. A part that presses on something stops its motor, which stalls, so
+          “motor … run … until it stalls” closes a claw. A claw that stalls on an object holds it,
+          and lets go when it opens.
+        </p>
+        <ol className="doc-numbered">
+          <li>
+            In Studio, make the moving part a submodel, and put the submodel’s origin on the axle it
+            turns about.
+          </li>
+          <li>
+            Open the model on the Robots page. Under <strong>Moving parts</strong>, choose the motor
+            that turns it, the axis of the submodel it turns about, and the gear ratio: how far it
+            turns for each degree of the motor. For two gears of the same size, one turning the
+            other, the second one’s ratio is −1.
+          </li>
+          <li>
+            <strong>Try it</strong> turns the motors in the 3D view, so you can see each part turn
+            the right way. Nothing is sent to the hub.
+          </li>
+          <li>
+            Press <strong>Use these numbers</strong>.
+          </li>
+        </ol>
+        <Shot
+          name="robots-moving"
+          alt="The LEGO® model window with a claw robot: its two fingers listed as moving parts, turned by motor E, and the claw half closed in 3D."
+          marks={[
+            {
+              at: 'list',
+              label: 'Each submodel: the motor that turns it, its axis, its gear ratio.',
+            },
+            { at: 'try', label: 'Try it: turn the motors and watch the parts in 3D.' },
+            { at: 'view', label: 'The claw’s fingers, turned by the slider.' },
+          ]}
+        />
+        <ul className="doc-notes">
+          <li>
+            Each part counts as a box of its size. An L-shaped beam’s box fills the inside of the L,
+            so a claw made with one would grip air there: make the fingers from straight beams for
+            now.
+          </li>
+          <li>
+            A claw that closes on nothing never stalls on the page: give that move a number of
+            degrees instead.
+          </li>
+        </ul>
+      </section>
       <DocsNext from="/docs/robots" />
     </>
   );

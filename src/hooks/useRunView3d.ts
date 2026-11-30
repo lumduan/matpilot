@@ -26,6 +26,20 @@ export type RunView3dState =
   | { readonly status: 'ready'; readonly model: boolean }
   | { readonly status: 'error'; readonly message: string };
 
+/** The moving parts' angles in the last frame at or before `t`, ms. */
+function partsAt(frames: readonly Frame[], t: number) {
+  let low = 0;
+  let high = frames.length - 1;
+  if (high < 0) return null;
+  if (t >= frames[high]!.t) return frames[high]!.parts ?? null;
+  while (high - low > 1) {
+    const middle = (low + high) >> 1;
+    if (frames[middle]!.t <= t) low = middle;
+    else high = middle;
+  }
+  return frames[low]!.parts ?? null;
+}
+
 /** The objects' poses in the last frame at or before `t`, ms. */
 function objectsAt(frames: readonly Frame[], t: number) {
   let low = 0;
@@ -78,7 +92,15 @@ export function useRunView3d(
             boxes,
             fetchShape,
           );
-          return { packed: packed.text, frame: found.robot.frame };
+          // The moving parts, in the order of the run's angles, each with its axis.
+          const moving = (result.physics?.moving ?? []).map((part) => ({
+            name: part.name,
+            axis:
+              robot.model?.moving?.find(
+                (each) => each.submodel.trim().toLowerCase() === part.name.trim().toLowerCase(),
+              )?.axis ?? ('y' as const),
+          }));
+          return { packed: packed.text, frame: found.robot.frame, moving };
         })().catch(() => null),
       ]);
       if (!live) return;
@@ -126,7 +148,7 @@ export function useRunView3d(
     const view = viewRef.current;
     if (!view || !result) return;
     const pose = poseAt(result.frames, time);
-    if (pose) view.show(pose, objectsAt(result.frames, time));
+    if (pose) view.show(pose, objectsAt(result.frames, time), partsAt(result.frames, time));
   }, [time, result, state]);
 
   return { canvasRef, state };

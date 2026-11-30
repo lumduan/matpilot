@@ -12,6 +12,7 @@ import {
   type ModelChoices,
 } from '@/lib/ldraw/apply-model';
 import { MAX_MODEL_BYTES, modelFileKind, readLdraw } from '@/lib/ldraw/model';
+import { submodelNames, type MovingPart, type PartAxis } from '@/lib/ldraw/moving';
 import { LDRAW, STUDIO } from '@/lib/links';
 import {
   partTag,
@@ -20,6 +21,7 @@ import {
   type ModelRobot,
 } from '@/lib/ldraw/robot-from-model';
 import {
+  MOVING_RATIO_MAX,
   ROBOT_NAME_MAX_LENGTH,
   robotProblems,
   type RobotModel,
@@ -99,17 +101,38 @@ export function ModelDialog({
   const [turned, setTurned] = useState(robot.model?.turned ?? false);
   const [fileError, setFileError] = useState<string | null>(null);
   const [choices, setChoices] = useState<ModelChoices | null>(null);
+  /** The model's moving parts (ADR 0020, 13c), and the angle "try it" turns the motors to. */
+  const [moving, setMoving] = useState<readonly MovingPart[]>(robot.model?.moving ?? []);
+  const [tryAngle, setTryAngle] = useState(0);
 
   const result = useMemo(() => {
     if (!file || boxes.status !== 'ready') return null;
     const model = readLdraw(file.text, file.fileName);
     if (!model.ok) return model;
     const found = robotFromModel(model.model, boxes.table, { turned });
-    return found.ok ? { ...found, submodels: model.model.submodels } : found;
+    return found.ok
+      ? { ...found, submodels: model.model.submodels, names: submodelNames(model.model) }
+      : found;
   }, [file, boxes, turned]);
   const found: ModelRobot | null = result?.ok ? result.robot : null;
   const picked = found ? (choices ?? defaultChoices(found, robot)) : null;
-  const model: RobotModel | null = file ? { ...file, turned } : null;
+  const names = result?.ok ? result.names : [];
+  const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+  const kept = moving.filter((part) => names.some((name) => same(name, part.submodel)));
+  const model: RobotModel | null = file
+    ? { ...file, turned, ...(kept.length > 0 ? { moving: kept } : {}) }
+    : null;
+  // From the list as it is now (two quick changes must not undo each other).
+  const setPart = (name: string, change: Partial<MovingPart> | null) =>
+    setMoving((current) => {
+      const others = current.filter((part) => !same(part.submodel, name));
+      if (change === null) return others;
+      const was = current.find((part) => same(part.submodel, name));
+      return [
+        ...others,
+        { submodel: name, port: 'E', axis: 'y', ratio: 1, ...was, ...change } as MovingPart,
+      ];
+    });
   const next = found && picked && model ? applyModel(robot, found, picked, model) : null;
   const problems = next ? robotProblems(next) : [];
   const changes = next ? modelChanges(robot, next) : [];
@@ -203,7 +226,16 @@ export function ModelDialog({
               {found.hub ? `, with a ${found.hub}` : ''}.
             </p>
             {boxes.status === 'ready' && (
-              <ModelView3d file={file} found={found} boxes={boxes.table} />
+              <ModelView3d
+                file={file}
+                found={found}
+                boxes={boxes.table}
+                turn={kept.map((part) => ({
+                  name: part.submodel,
+                  axis: part.axis,
+                  angle: tryAngle * part.ratio,
+                }))}
+              />
             )}
             <ModelDrawing robot={found} />
             <div className="model-front">
@@ -320,6 +352,118 @@ export function ModelDialog({
                 </ul>
               )}
             </section>
+
+            {names.length > 0 && (
+              <section className="calibrate-step" aria-labelledby="model-moving">
+                <h3 id="model-moving">Moving parts</h3>
+                <p className="field-hint">
+                  Each submodel of the model is listed here. For one that a motor turns, such as an
+                  arm or a claw’s finger, put its origin on the axle in Studio, then choose the
+                  motor, the axis it turns about, and the gear ratio: how far it turns for each
+                  degree of the motor (−1 for a gear of the same size meshed with the motor’s). With
+                  physics on, a run turns it, and a part that presses on something stalls its motor.
+                </p>
+                <table className="model-changes model-moving" data-testid="model-moving">
+                  <thead>
+                    <tr>
+                      <th>Submodel</th>
+                      <th>Moved by</th>
+                      <th>Turns about</th>
+                      <th>Gear ratio</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {names.map((name, index) => {
+                      const setting = kept.find((part) => same(part.submodel, name));
+                      return (
+                        <tr key={name} data-testid="model-moving-row">
+                          <td>
+                            <code>{name}</code>
+                          </td>
+                          <td>
+                            <select
+                              className="field-input"
+                              aria-label={`What turns ${name}`}
+                              value={setting?.port ?? ''}
+                              onChange={(event) =>
+                                setPart(
+                                  name,
+                                  event.target.value === ''
+                                    ? null
+                                    : { port: event.target.value as PortName },
+                                )
+                              }
+                              data-testid={`model-moving-port-${index}`}
+                            >
+                              <option value="">Nothing (it does not move)</option>
+                              {PORTS.map((port) => (
+                                <option key={port} value={port}>
+                                  Motor {port}
+                                </option>
+                              ))}
+                            </select>
+                          </td>
+                          <td>
+                            <select
+                              className="field-input"
+                              aria-label={`The axis ${name} turns about`}
+                              disabled={!setting}
+                              value={setting?.axis ?? 'y'}
+                              onChange={(event) =>
+                                setPart(name, { axis: event.target.value as PartAxis })
+                              }
+                              data-testid={`model-moving-axis-${index}`}
+                            >
+                              <option value="x">its x axis</option>
+                              <option value="y">its y axis (up and down)</option>
+                              <option value="z">its z axis</option>
+                            </select>
+                          </td>
+                          <td>
+                            <input
+                              className="field-input"
+                              type="number"
+                              step={0.1}
+                              aria-label={`The gear ratio of ${name}`}
+                              disabled={!setting}
+                              value={setting?.ratio ?? 1}
+                              onChange={(event) => {
+                                const ratio = Number(event.target.value);
+                                if (Number.isFinite(ratio) && ratio !== 0) {
+                                  setPart(name, {
+                                    ratio: Math.max(
+                                      -MOVING_RATIO_MAX,
+                                      Math.min(MOVING_RATIO_MAX, ratio),
+                                    ),
+                                  });
+                                }
+                              }}
+                              data-testid={`model-moving-ratio-${index}`}
+                            />
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+                {kept.length > 0 && (
+                  <label className="field">
+                    <span className="field-label">
+                      Try it: turn the motors to {tryAngle}° (nothing is sent to the hub)
+                    </span>
+                    <input
+                      type="range"
+                      min={-90}
+                      max={90}
+                      step={1}
+                      value={tryAngle}
+                      onChange={(event) => setTryAngle(Number(event.target.value))}
+                      data-testid="model-moving-try"
+                    />
+                  </label>
+                )}
+              </section>
+            )}
 
             <section className="calibrate-step" aria-labelledby="model-changes">
               <h3 id="model-changes">What changes on “{robot.name}”</h3>

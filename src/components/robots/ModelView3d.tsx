@@ -2,6 +2,7 @@
 
 import { useModelView3d } from '@/hooks/useModelView3d';
 import type { BoxTable } from '@/lib/ldraw/parts';
+import type { TurnedPart } from '@/lib/ldraw/view3d';
 import type { ModelRobot } from '@/lib/ldraw/robot-from-model';
 
 /**
@@ -13,12 +14,14 @@ export function ModelView3d({
   file,
   found,
   boxes,
+  turn = [],
 }: {
   file: { readonly fileName: string; readonly text: string };
   found: ModelRobot;
   boxes: BoxTable;
+  turn?: readonly TurnedPart[];
 }) {
-  const { canvasRef, labelsRef, state } = useModelView3d(file, found, boxes);
+  const { canvasRef, labelsRef, state } = useModelView3d(file, found, boxes, turn);
   return (
     <figure className="model-3d" data-testid="model-3d" data-status={state.status}>
       <div className="model-3d-stage">
