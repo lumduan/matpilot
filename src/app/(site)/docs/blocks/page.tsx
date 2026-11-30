@@ -199,6 +199,11 @@ export default function BlocksDocs() {
           helps. After squaring up, drive away from the wall before you turn, so the robot’s corners
           do not hit it.
         </p>
+        <p>
+          The Mats page’s Path tab plans these moves on your mat, shows where the robot stops, and
+          makes them into these blocks. <Link href="/docs/lines-and-walls">Lines and walls</Link>{' '}
+          shows each one, with pictures.
+        </p>
       </section>
 
       <section className="doc-section" aria-labelledby="conditions-title">

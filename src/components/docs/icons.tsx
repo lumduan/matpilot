@@ -184,6 +184,15 @@ export const MatIcon = () => (
   </Icon>
 );
 
+/** A robot from above, its two sensors on a line across its way. */
+export const LineUpIcon = () => (
+  <Icon>
+    <path d="M2.5 5h19" strokeWidth="2.6" />
+    <rect x="6.5" y="8.5" width="11" height="12" rx="1.5" />
+    <path d="M9 8.5h.01M15 8.5h.01" strokeWidth="2.4" />
+  </Icon>
+);
+
 export const HeartIcon = () => (
   <Icon>
     <path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10C19.5 15.4 12 20 12 20z" />
