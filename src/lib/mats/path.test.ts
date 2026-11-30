@@ -7,6 +7,7 @@ import {
   cleanItem,
   downSensors,
   followItem,
+  lineUpItem,
   planPath,
   pathProgram,
   stepText,
@@ -464,5 +465,80 @@ describe('“Wall” on a path, and the walls (ADR 0021, 14a)', () => {
     expect(normalHeading(end.headingDeg)).toBeCloseTo(90, 0);
     expect(Math.abs(end.xMm - plan.end.xMm)).toBeLessThan(15);
     expect(result.wallContacts[0]?.wall).toBe('bottom');
+  });
+});
+
+describe('“Line up” on a path (ADR 0021, 14c)', () => {
+  const robot = {
+    ...newRobot('Liner2'),
+    sensors: [
+      { type: 'color' as const, port: 'C' as const, xMm: 60, yMm: 40, facing: 'down' as const },
+      { type: 'color' as const, port: 'D' as const, xMm: 60, yMm: -40, facing: 'down' as const },
+    ],
+  };
+  // A black line across the mat at y = 600 to 620.
+  const pixels = testPicture(2000, 1000, [{ x: 0, y: 600, w: 2000, h: 20, rgb: [20, 20, 20] }]);
+  const sensing: PathSensing = {
+    widthMm: 2000,
+    heightMm: 1000,
+    reflectionAt: (x, y) => reflectionOfColor(spotColor(pixels, { x, y })),
+    colorAt: (x, y) => colorNameOf(spotColor(pixels, { x, y })),
+    line: { onLine: 7.8, onMat: 100, color: 'NONE' },
+    sensors: downSensors(robot),
+    wheels: { diameterMm: 56, trackMm: 112 },
+  };
+  // Facing up, turned 15° right.
+  const from = { xMm: 1000, yMm: 400, headingDeg: 75 };
+
+  it('ends square to the line with both sensors on its edge', () => {
+    expect(lineUpItem(robot)).toMatchObject({ kind: 'lineUp', leftPort: 'C', rightPort: 'D' });
+    const plan = planPath(from, [lineUpItem(robot)], sensing);
+    const end = plan.items[0]!;
+    expect(end.problems).toEqual([]);
+    expect(end.resets).toBe('square to the line, both sensors on its edge, facing up');
+    expect(end.pose.headingDeg).toBeCloseTo(90, 0);
+    // The sensors, 60 mm ahead of the axle, on the edge at y = 600.
+    expect(end.pose.yMm).toBeGreaterThan(535);
+    expect(end.pose.yMm).toBeLessThan(545);
+    expect(stepText(plan.steps[1]!)).toBe(
+      'line up on the line going forward with C on the left and D on the right',
+    );
+  });
+
+  it('says when it needs two sensors, or has them the wrong way round', () => {
+    const one = { ...sensing, sensors: new Map([...sensing.sensors].slice(0, 1)) };
+    expect(planPath(from, [lineUpItem(robot)], one).items[0]!.problems[0]).toContain(
+      'two colour sensors',
+    );
+    const swapped = planPath(from, [{ kind: 'lineUp', leftPort: 'D', rightPort: 'C' }], sensing)
+      .items[0]!;
+    expect(swapped.problems[0]).toContain('swap them');
+  });
+
+  it('runs on the mat and ends where the plan says', async () => {
+    const plan = planPath(from, [lineUpItem(robot)], sensing);
+    const code = pathProgram(robot, plan.steps);
+    expect(code).toContain('line_up(colour_sensor_c, colour_sensor_d, 1)');
+    const result = await runProgram(load, {
+      files: [{ name: 'main.py', code }],
+      robot: {
+        wheelDiameterMm: 56,
+        trackMm: 112,
+        left: 'A',
+        right: 'B',
+        mirrored: 'left',
+        motorTopSpeedDegS: 1000,
+      },
+      start: from,
+      timeLimitMs: 30_000,
+      driveSpeed: null,
+      sensors: robot.sensors.map((sensor) => ({ ...sensor })),
+      mat: { widthMm: 2000, heightMm: 1000, pixels, objects: [] },
+    });
+    expect(result.end).toEqual({ reason: 'finished' });
+    const end = result.frames.at(-1)!.pose;
+    expect(Math.abs(end.yMm - plan.end.yMm)).toBeLessThan(3);
+    expect(Math.abs(end.headingDeg - plan.end.headingDeg)).toBeLessThan(1);
+    expect(Math.abs(end.xMm - plan.end.xMm)).toBeLessThan(10);
   });
 });

@@ -70,6 +70,19 @@ function readStep(step: unknown): PathStep | null {
   if (each.kind === 'follow' && port && edge && whole(each.mm, 10_000) && (each.mm as number) > 0) {
     return { kind: 'follow', port, edge, mm: each.mm as number };
   }
+  if (
+    each.kind === 'lineUp' &&
+    typeof each.backward === 'boolean' &&
+    PORTS.includes(each.leftPort as PortName) &&
+    PORTS.includes(each.rightPort as PortName)
+  ) {
+    return {
+      kind: 'lineUp',
+      backward: each.backward,
+      leftPort: each.leftPort as PortName,
+      rightPort: each.rightPort as PortName,
+    };
+  }
   if (each.kind === 'wall' && typeof each.forward === 'boolean' && within(each.seconds, 0.1, 10)) {
     return { kind: 'wall', forward: each.forward, seconds: each.seconds };
   }
@@ -109,6 +122,7 @@ export function describeSteps(steps: readonly PathStep[]): string {
     count('untilLine') > 0 &&
       (count('untilLine') === 1 ? 'a search for the line' : 'searches for the line'),
     count('follow') + count('followUntil') > 0 && 'line following',
+    count('lineUp') > 0 && 'lining up on the line',
     count('wall') > 0 && 'squaring up on a wall',
   ].filter((word): word is string => Boolean(word));
   return words.length <= 1
@@ -172,6 +186,15 @@ function stepBlock(step: PathStep): BlockState {
         type: 'mp_follow_line',
         fields: { PORT: step.port, EDGE: step.edge },
         inputs: { MM: numberShadow(step.mm) },
+      };
+    case 'lineUp':
+      return {
+        type: 'mp_line_up',
+        fields: {
+          DIRECTION: step.backward ? 'BACKWARD' : 'FORWARD',
+          LEFT_PORT: step.leftPort,
+          RIGHT_PORT: step.rightPort,
+        },
       };
     case 'wall':
       return {

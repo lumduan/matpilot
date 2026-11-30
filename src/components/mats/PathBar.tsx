@@ -61,6 +61,14 @@ const ICONS = {
       <path d="M12 17l4.5-6" />
     </Icon>
   ),
+  lineUp: (
+    <Icon>
+      <path d="M3 4.5h18" strokeWidth="3" />
+      <rect x="7" y="9" width="10" height="11" rx="1" />
+      <circle cx="9" cy="7.5" r="1.3" />
+      <circle cx="15" cy="7.5" r="1.3" />
+    </Icon>
+  ),
   wall: (
     <Icon>
       <path d="M3 21h18" strokeWidth="3" />
@@ -191,6 +199,56 @@ function MoveControls({
     );
   }
   switch (item.kind) {
+    case 'lineUp': {
+      const port = (value: PortName, side: 'left' | 'right') => (
+        <select
+          className="field-input path-choice"
+          aria-label={`Move ${number}: the colour sensor on the ${side}`}
+          value={value}
+          onChange={(event) =>
+            onChange({
+              ...item,
+              [side === 'left' ? 'leftPort' : 'rightPort']: event.target.value as PortName,
+            })
+          }
+          data-testid={`path-lineup-${side}`}
+        >
+          {(sensorPorts.includes(value) ? sensorPorts : [value, ...sensorPorts]).map((each) => (
+            <option key={each} value={each}>
+              {each}
+            </option>
+          ))}
+        </select>
+      );
+      return (
+        <div className="path-controls" data-testid="path-controls" data-kind="lineUp">
+          <span className="path-controls-what">{number}. Line up on the line going</span>
+          <div className="segmented">
+            {[false, true].map((backward) => (
+              <button
+                key={String(backward)}
+                type="button"
+                className="segmented-option"
+                aria-pressed={Boolean(item.backward) === backward}
+                onClick={() => onChange({ ...item, backward })}
+                data-testid={backward ? 'path-lineup-backward' : 'path-lineup-forward'}
+              >
+                {backward ? 'backward' : 'forward'}
+              </button>
+            ))}
+          </div>
+          <span className="path-controls-what">with</span>
+          {port(item.leftPort, 'left')}
+          <span className="path-controls-what">on the left and</span>
+          {port(item.rightPort, 'right')}
+          <span className="path-controls-what">on the right</span>
+          <span className="path-bar-hint">
+            Each wheel creeps to the line under its own side’s sensor, so the robot ends square to
+            the line.
+          </span>
+        </div>
+      );
+    }
     case 'wall': {
       const { min, max } = PATH_LIMITS.wallSeconds;
       const set = (seconds: number) =>
@@ -557,6 +615,7 @@ export function PathBar({
   sensorPorts,
   toLineWhy,
   wallWhy,
+  lineUpWhy,
   onClickBackward,
   onAdd,
   onUndo,
@@ -572,6 +631,8 @@ export function PathBar({
   toLineWhy: string | null;
   /** Why "Wall" cannot be added now, or `null`. */
   wallWhy: string | null;
+  /** Why "Line up" cannot be added now, or `null`. */
+  lineUpWhy: string | null;
   clickBackward: boolean;
   canUndo: boolean;
   canClear: boolean;
@@ -657,6 +718,17 @@ export function PathBar({
             testId="path-bar-add-toLine"
           />
           <BarButton
+            icon={ICONS.lineUp}
+            label="Line up"
+            disabled={!ready || full || lineUpWhy !== null}
+            onClick={() => onAdd('lineUp')}
+            title={
+              lineUpWhy ??
+              'Square up on the line with two colour sensors: added after the highlighted move'
+            }
+            testId="path-bar-add-lineUp"
+          />
+          <BarButton
             icon={ICONS.wall}
             label="Wall"
             disabled={!ready || full || wallWhy !== null}
@@ -687,9 +759,9 @@ export function PathBar({
           />
         </div>
       </div>
-      {ready && (toLineWhy || wallWhy) && (
+      {ready && (toLineWhy || wallWhy || lineUpWhy) && (
         <p className="path-bar-hint" data-testid="path-bar-why">
-          {[toLineWhy, wallWhy].filter(Boolean).join(' ')}
+          {[...new Set([toLineWhy, lineUpWhy, wallWhy].filter(Boolean))].join(' ')}
         </p>
       )}
       {ready ? (

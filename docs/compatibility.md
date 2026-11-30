@@ -944,9 +944,10 @@ page, looking down, at the port the program uses.
 ## Finding the robot's place again (milestone 14)
 
 These check ADR 0021 on the real mat ([ADR 0021](adr/0021-find-the-place-on-the-mat.md)). Steps
-14b (lines on the mat and **To a line**), 14d (**Follow line**) and 14a (the walls and **Wall**)
-are built. For checks 1 to 8 the robot needs a colour sensor looking down, set on the Robots
-page at its real place. Checks 3 to 5, 7, 8, 11 and 12 need the hub.
+14b (lines on the mat and **To a line**), 14d (**Follow line**), 14a (the walls and **Wall**)
+and 14c (**Line up**) are built. For checks 1 to 8, 13 and 14 the robot needs colour sensors
+looking down, set on the Robots page at their real places. Checks 3 to 5, 7, 8, 11, 12 and 14
+need the hub.
 
 1. On **Mats**, Mat tab, under **Lines on this mat**, press **Pick a line** and tap the mat's
    black line near its edge. A row "Black line" appears with two swatches (the line and the mat
@@ -998,6 +999,18 @@ Checks 9 to 12 are step 14a, the walls and **Wall** (built 2026-11-30).
     best).
 12. If the robot does not lie flat, raise `WALL_PUSH` (in the program's Config) or push for
     longer, and note what works.
+
+Checks 13 and 14 are step 14c, **Line up** (built 2026-11-30). The robot needs two colour
+sensors looking down, one on each side.
+
+13. On the Path tab, place the robot 10 to 20 cm from the black line, facing it about 15° off
+    square, and press **Line up**: the move ends square to the line ("✓ resets … facing …").
+    Swap the two ports: the move says to swap them. With one sensor on the Robots page, Line up
+    is greyed out with the reason.
+14. **Send to Blocks**, add, and Run on the hub from five slanted starts: the robot ends square
+    to the line each time, both sensors on its edge. Measure its angle against the line. If it
+    rocks back and forth, lower `LINE_UP_GAIN` in Config; if it is slow, raise `LINE_UP_SPEED`;
+    note what works.
 
 ### Mats results
 
