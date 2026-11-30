@@ -89,7 +89,8 @@ export const SIMPLE_RESERVED: readonly string[] = [
   'controller_power',
   // The "switch on" block's value (./switch.ts).
   'switch_value',
-  // "set the line" and "move … until … sees …" (ADR 0021, ../robots/line-program.ts).
+  // "set the line", "move … until … sees …" and "follow the line" (ADR 0021,
+  // ../robots/line-program.ts).
   ...Object.values(LINE_NAMES),
 ];
 
@@ -143,6 +144,11 @@ export interface Needs {
   line: boolean;
   /** A block searches for the line or a colour, so Config says how far (lineConfig()). */
   lineSearch: boolean;
+  /**
+   * The robot follows a line (ADR 0021, D8), so Config says how fast and how hard it steers
+   * (followConfig()).
+   */
+  follow: boolean;
   /** Problems a block found with itself while making its Python. */
   readonly blockProblems: { readonly blockId: string; readonly message: string }[];
 }
@@ -167,6 +173,7 @@ export function beginNeeds(): Needs {
     sharedNames: new Map(),
     line: false,
     lineSearch: false,
+    follow: false,
     blockProblems: [],
   };
   return needs;
@@ -251,6 +258,15 @@ export function needLine(search: boolean): void {
   if (!needs) return;
   needs.line = true;
   if (search) needs.lineSearch = true;
+}
+
+/**
+ * The robot follows a line (ADR 0021, D8): the line's threshold (Setup), the follower's speed and
+ * steering strength (Config), and, with `search`, how far it goes looking for a crossing line.
+ */
+export function needFollow(search: boolean): void {
+  needLine(search);
+  if (needs) needs.follow = true;
 }
 
 /** Marks the block as using the Xbox controller. */

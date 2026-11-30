@@ -92,14 +92,16 @@
  * - min, max and abs are built in: FW bricks/_common/mpconfigport.h#L86,
  *   MP py/modbuiltins.c#L680 #L722-L723; math.pi: MP py/modmath.c#L392, math being on with
  *   floats: FW bricks/_common/mpconfigport.h#L19
- * - Finding the robot's place ("move … until … sees …" and "set the line", ADR 0021; their
- *   helpers are ../robots/line-program.ts, whose header cites the same lines):
+ * - Finding the robot's place ("move … until … sees …", "set the line" and "follow the line",
+ *   ADR 0021; their helpers are ../robots/line-program.ts, whose header cites the same lines):
  *   DriveBase.distance(), the distance driven in mm: pb_type_drivebase.c#L342-L351, in the method
  *   table at #L485, FW lib/pbio/src/drivebase.c#L846-L869. drive(), brake(), settings(),
  *   ColorSensor.reflection() and color(), hub.speaker.beep() and wait() are cited above. Black is
  *   not among the colours color() detects by default (FW lib/pbio/src/color/color_map.c#L50-L57),
  *   so the line is found with reflection(), and "sees" offers only color()'s default colours
- *   (SENSOR_COLOR_OPTIONS)
+ *   (SENSOR_COLOR_OPTIONS). "follow the line" steers with drive(speed, turn_rate) every 10 ms,
+ *   a positive turn rate turning clockwise (both cited above); its steering rule is ordinary
+ *   control, not Pybricks behaviour
  *
  * The Controller blocks (ADR 0012, ./controller-generator.ts) also use
  * (XB = FW pybricks/iodevices/pb_type_iodevices_xbox_controller.c)

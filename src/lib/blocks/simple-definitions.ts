@@ -22,8 +22,10 @@ import { SMILE_MATRIX } from './fields/matrix-value';
 import { LIGHT_COLOR_OPTIONS, SENSOR_COLOR_OPTIONS, type Option } from './pybricks';
 import {
   DEFAULT_LINE,
+  LINE_EDGES,
   LINE_SEARCH_DEFAULT_MM,
   LINE_TARGETS,
+  type LineEdge,
   type LineTarget,
 } from '../robots/line-program';
 
@@ -80,9 +82,9 @@ const dropdown = (name: string, options: readonly Option[]) => ({
   options: options.map(([label, value]) => [label, value]),
 });
 
-const port = (kind: 'motor' | 'color' | 'distance' | 'force', value: string) => ({
+const port = (kind: 'motor' | 'color' | 'distance' | 'force', value: string, name = 'PORT') => ({
   type: FIELD_TYPES.port,
-  name: 'PORT',
+  name,
   value,
   kind,
 });
@@ -145,6 +147,16 @@ const LINE_TARGET_LABELS: Readonly<Record<LineTarget, string>> = {
  */
 export const LINE_TARGET_OPTIONS: readonly Option[] = LINE_TARGETS.map(
   (value) => [LINE_TARGET_LABELS[value], value] as const,
+);
+
+const LINE_EDGE_LABELS: Readonly<Record<LineEdge, string>> = { LEFT: 'left', RIGHT: 'right' };
+
+/**
+ * Which edge of the line "follow the line" follows, seen the way the robot drives (ADR 0021, D8):
+ * on the left edge the line is on the sensor's right.
+ */
+export const LINE_EDGE_OPTIONS: readonly Option[] = LINE_EDGES.map(
+  (value) => [LINE_EDGE_LABELS[value], value] as const,
 );
 
 export const SIMPLE_BLOCK_DEFINITIONS: readonly BlockJson[] = [
@@ -236,6 +248,35 @@ export const SIMPLE_BLOCK_DEFINITIONS: readonly BlockJson[] = [
     args0: [icon('movement'), number('ON_LINE'), number('ON_MAT')],
     style: SIMPLE_STYLE.movement,
     tooltip: `What the colour sensor reads on the line and on the mat beside it, in %: measure both with “reflection”. “move … until … sees the line” stops halfway between the two. Without this block it uses ${DEFAULT_LINE.onLine} % and ${DEFAULT_LINE.onMat} %: a black line on a white mat.`,
+  }),
+  // "follow the line" (ADR 0021, D8): one sensor on one edge of the line.
+  statement({
+    type: 'mp_follow_line',
+    message0: '%1 follow the line with %2 %3 on its %4 edge for %5 mm',
+    args0: [
+      icon('movement'),
+      icon('colour'),
+      port('color', 'D'),
+      dropdown('EDGE', LINE_EDGE_OPTIONS),
+      number('MM'),
+    ],
+    style: SIMPLE_STYLE.movement,
+    tooltip:
+      'Follows one edge of the line with the colour sensor on this port for so many millimetres, then stops. On the left edge the line is on the sensor’s right. For straight and gently curving lines.',
+  }),
+  statement({
+    type: 'mp_follow_line_until',
+    message0: '%1 follow the line with %2 %3 on its %4 edge until %5 %6 sees the line',
+    args0: [
+      icon('movement'),
+      icon('colour'),
+      port('color', 'D'),
+      dropdown('EDGE', LINE_EDGE_OPTIONS),
+      icon('colour'),
+      port('color', 'C', 'STOP_PORT'),
+    ],
+    style: SIMPLE_STYLE.movement,
+    tooltip: `Follows one edge of the line with the first colour sensor until the second one sees a line, such as a line across the way, then stops. It needs two colour sensors. If the second finds no line within ${LINE_SEARCH_DEFAULT_MM} mm, the robot stops and beeps.`,
   }),
   statement({
     type: 'mp_move_start',

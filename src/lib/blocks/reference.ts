@@ -10,7 +10,12 @@
  * The Pybricks behaviour stated here is cited in ./pybricks.ts.
  */
 import { CATEGORY_COLOURS } from './colours';
-import { DEFAULT_LINE, LINE_NAMES, LINE_SEARCH_DEFAULT_MM } from '../robots/line-program';
+import {
+  DEFAULT_LINE,
+  FOLLOW_SPEED_DEFAULT_MM_S,
+  LINE_NAMES,
+  LINE_SEARCH_DEFAULT_MM,
+} from '../robots/line-program';
 
 /** How a block looks, as the Docs draw it. */
 export type BlockShape =
@@ -190,6 +195,24 @@ export const REFERENCE: readonly ReferenceCategory[] = [
         what: `Tells the robot what its colour sensor reads on the line and on the mat beside it, in %. “move … until … sees the line” stops when the reading passes halfway between the two. Without this block: ${DEFAULT_LINE.onLine} % and ${DEFAULT_LINE.onMat} %, a black line on a white mat.`,
         when: 'At the start of the program, when your line or mat is not black on white. Measure both numbers with “colour sensor … reflection” on the real mat.',
         python: 'set_line(10, 90)',
+      },
+      {
+        type: 'mp_follow_line',
+        words: 'follow the line with D on its left edge for 300 mm',
+        shape: 'step',
+        what: `Follows one edge of the line with the colour sensor on that port for so many millimetres, then stops. On the left edge the line is on the sensor’s right, seen the way the robot drives; on the right edge, on its left. The robot steers back towards the edge, harder the further off it the sensor reads, at ${FOLLOW_SPEED_DEFAULT_MM_S} mm/s (${LINE_NAMES.followSpeed} in Config). The next block waits until the robot has stopped.`,
+        when: 'To drive along a line and arrive straight and in the same place every time. It is for straight and gently curving lines: at a sharp corner, stop with “… until … sees the line” and turn.',
+        python: 'follow_line(colour_sensor_d, 1, 300)',
+        alike:
+          '“move … until … sees the line” drives straight to a line; this one drives along it.',
+      },
+      {
+        type: 'mp_follow_line_until',
+        words: 'follow the line with D on its left edge until C sees the line',
+        shape: 'step',
+        what: `Follows one edge of the line with the first colour sensor until the second one sees a line, such as a line across the way, then stops. It needs two colour sensors on different ports. If the second finds no line within ${LINE_SEARCH_DEFAULT_MM} mm (${LINE_NAMES.searchMm} in Config), the robot stops, beeps and says so in the Monitor.`,
+        when: 'To follow a line up to a crossing line or a corner, and stop there. At a sharp corner, turn after this block, then follow the next line.',
+        python: 'follow_line_until(colour_sensor_d, 1, colour_sensor_c)',
       },
       {
         type: 'mp_move_start',
