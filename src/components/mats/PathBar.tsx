@@ -61,6 +61,13 @@ const ICONS = {
       <path d="M12 17l4.5-6" />
     </Icon>
   ),
+  wall: (
+    <Icon>
+      <path d="M3 21h18" strokeWidth="3" />
+      <rect x="7" y="6" width="10" height="11" rx="1" />
+      <path d="M12 2.5v3" />
+    </Icon>
+  ),
   follow: (
     <Icon>
       <path d="M3 19c4 0 4-13 9-13s5 13 9 13" strokeWidth="3.5" opacity="0.35" />
@@ -184,6 +191,55 @@ function MoveControls({
     );
   }
   switch (item.kind) {
+    case 'wall': {
+      const { min, max } = PATH_LIMITS.wallSeconds;
+      const set = (seconds: number) =>
+        onChange({ ...item, seconds: Math.round(Math.min(max, Math.max(min, seconds)) * 10) / 10 });
+      return (
+        <div className="path-controls" data-testid="path-controls" data-kind="wall">
+          <span className="path-controls-what">{number}. Square up on the wall going</span>
+          <div className="segmented">
+            {[false, true].map((forward) => (
+              <button
+                key={String(forward)}
+                type="button"
+                className="segmented-option"
+                aria-pressed={Boolean(item.forward) === forward}
+                onClick={() => onChange({ ...item, forward })}
+                data-testid={forward ? 'path-wall-forward' : 'path-wall-backward'}
+              >
+                {forward ? 'forward' : 'backward'}
+              </button>
+            ))}
+          </div>
+          <span className="button-row">
+            <button
+              type="button"
+              className="button button-small"
+              onClick={() => set(item.seconds - 0.5)}
+              disabled={item.seconds <= min}
+              data-testid="path-wall-less"
+            >
+              − 0.5 s
+            </button>
+            <strong data-testid="path-wall-readout">push {item.seconds} s</strong>
+            <button
+              type="button"
+              className="button button-small"
+              onClick={() => set(item.seconds + 0.5)}
+              disabled={item.seconds >= max}
+              data-testid="path-wall-more"
+            >
+              + 0.5 s
+            </button>
+          </span>
+          <span className="path-bar-hint">
+            It drives to 40 mm from the wall, then pushes. Every move after it starts flat against
+            the wall.
+          </span>
+        </div>
+      );
+    }
     case 'follow': {
       const ports = sensorPorts.includes(item.port) ? sensorPorts : [item.port, ...sensorPorts];
       const stopPorts = ports.filter((port) => port !== item.port);
@@ -500,6 +556,7 @@ export function PathBar({
   number,
   sensorPorts,
   toLineWhy,
+  wallWhy,
   onClickBackward,
   onAdd,
   onUndo,
@@ -513,6 +570,8 @@ export function PathBar({
   sensorPorts: readonly PortName[];
   /** Why "To a line" cannot be added now, or `null`. */
   toLineWhy: string | null;
+  /** Why "Wall" cannot be added now, or `null`. */
+  wallWhy: string | null;
   clickBackward: boolean;
   canUndo: boolean;
   canClear: boolean;
@@ -597,6 +656,17 @@ export function PathBar({
             }
             testId="path-bar-add-toLine"
           />
+          <BarButton
+            icon={ICONS.wall}
+            label="Wall"
+            disabled={!ready || full || wallWhy !== null}
+            onClick={() => onAdd('wall')}
+            title={
+              wallWhy ??
+              'Square up on the wall the robot’s back meets: added after the highlighted move'
+            }
+            testId="path-bar-add-wall"
+          />
         </div>
         <div className="path-bar-group" role="group" aria-label="Change back">
           <BarButton
@@ -617,9 +687,9 @@ export function PathBar({
           />
         </div>
       </div>
-      {ready && toLineWhy && (
+      {ready && (toLineWhy || wallWhy) && (
         <p className="path-bar-hint" data-testid="path-bar-why">
-          {toLineWhy}
+          {[toLineWhy, wallWhy].filter(Boolean).join(' ')}
         </p>
       )}
       {ready ? (

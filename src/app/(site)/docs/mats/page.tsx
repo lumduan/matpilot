@@ -127,8 +127,9 @@ export default function MatsDocs() {
         <p>
           A robot that only drives and turns ends a little off, and more with every metre and every
           turn. Competition robots find their place again on the way: they drive until a colour
-          sensor sees a line, or follow the line, and carry on from there. A path does the same with{' '}
-          <strong>To a line</strong> and <strong>Follow line</strong>.
+          sensor sees a line, follow the line, or back up against the wall, and carry on from there.
+          A path does the same with <strong>To a line</strong>, <strong>Follow line</strong> and{' '}
+          <strong>Wall</strong>.
         </p>
         <ol className="doc-numbered">
           <li>
@@ -163,8 +164,20 @@ export default function MatsDocs() {
             and gentle curves: at a sharp corner, stop at the crossing and turn.
           </li>
           <li>
+            <strong>Wall</strong> squares the robot up on the mat’s wall: it backs (or drives)
+            towards the wall its back meets, stops 40 mm short, then pushes for a second, so it lies
+            flat against the wall. Every move after it starts from there: its heading, and its
+            distance from that wall. Turning right beside the wall would sweep the robot into it, so
+            drive away first; the move list says so if you forget.
+          </li>
+          <li>
+            On the <strong>Mat</strong> tab, <strong>Walls round the mat</strong> says whether the
+            mat lies against walls, as on a competition table. Then a run on the mat stops at them
+            too. Turn it off for a practice mat on the floor.
+          </li>
+          <li>
             <strong>Send to Blocks</strong> makes them the blocks “set the line”, “move … until …
-            sees …” and “follow the line”.
+            sees …”, “follow the line” and “square up on the wall”.
           </li>
         </ol>
         <Shot

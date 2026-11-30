@@ -159,6 +159,15 @@ export const LINE_EDGE_OPTIONS: readonly Option[] = LINE_EDGES.map(
   (value) => [LINE_EDGE_LABELS[value], value] as const,
 );
 
+/**
+ * Which way "square up on the wall" pushes (ADR 0021): backward first, the default, because robots
+ * usually back into the wall.
+ */
+export const WALL_DIRECTION_OPTIONS: readonly Option[] = [
+  ['backward', 'BACKWARD'],
+  ['forward', 'FORWARD'],
+];
+
 export const SIMPLE_BLOCK_DEFINITIONS: readonly BlockJson[] = [
   // --- Shadows with a picture field ------------------------------------------
   reporter(
@@ -277,6 +286,16 @@ export const SIMPLE_BLOCK_DEFINITIONS: readonly BlockJson[] = [
     ],
     style: SIMPLE_STYLE.movement,
     tooltip: `Follows one edge of the line with the first colour sensor until the second one sees a line, such as a line across the way, then stops. It needs two colour sensors. If the second finds no line within ${LINE_SEARCH_DEFAULT_MM} mm, the robot stops and beeps.`,
+  }),
+  // "square up on the wall" (ADR 0021, D6): both wheels push for a time. The Python is
+  // ../robots/wall-program.ts.
+  statement({
+    type: 'mp_square_wall',
+    message0: '%1 square up on the wall going %2 for %3 seconds',
+    args0: [icon('movement'), dropdown('DIRECTION', WALL_DIRECTION_OPTIONS), number('SECONDS')],
+    style: SIMPLE_STYLE.movement,
+    tooltip:
+      'Drive close to the wall first: this block does not drive there. Both wheels push towards the wall for this many seconds, so the robot lies flat against it, then it stops. Afterwards the robot counts its distance and its turns from here.',
   }),
   statement({
     type: 'mp_move_start',

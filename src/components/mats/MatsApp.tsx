@@ -45,9 +45,13 @@ import {
   followItem,
   toLineItem,
   type NewItemKind,
+  type PathRoom,
   type PathSensing,
 } from '@/lib/mats/path';
 import { matPixels } from '@/lib/mats/picture';
+import { MOTOR_TOP_SPEED_DEG_S } from '@/lib/robots/motion';
+import { footprint } from '@/lib/robots/shape';
+import { WALL_PUSH_DEFAULT } from '@/lib/robots/wall-program';
 import { spotColor } from '@/lib/sim/sensors';
 import { insertItem, moveItem, removeItem, updateItem } from '@/lib/mats/path-edit';
 import { areaPolygon, matPolygon, normalHeading, poseInArea, robotInside } from '@/lib/mats/pose';
@@ -186,7 +190,27 @@ export function MatsApp() {
         : null;
   const newItem = (kind: NewItemKind) =>
     kind === 'toLine' ? toLineItem(robot) : kind === 'follow' ? followItem(robot) : NEW_ITEMS[kind];
-  const plan = robot && placement ? planPath(placement, path.items, sensing) : null;
+  // The walls (ADR 0021, 14a): the push goes at WALL_PUSH % of the drive motors' top speed.
+  const room: PathRoom | null =
+    robot && mat
+      ? {
+          widthMm: mat.widthMm,
+          heightMm: mat.heightMm,
+          walls: mat.walls,
+          outline: footprint(robot),
+          pushMmS:
+            ((WALL_PUSH_DEFAULT / 100) *
+              MOTOR_TOP_SPEED_DEG_S[robot.drive.motor] *
+              Math.PI *
+              robot.wheels.diameterMm) /
+            360,
+        }
+      : null;
+  const wallWhy =
+    mat && !mat.walls
+      ? 'Wall: this mat has no walls round it (Mat tab › Walls round the mat).'
+      : null;
+  const plan = robot && placement ? planPath(placement, path.items, sensing, room) : null;
   const editPath = (next: Parameters<typeof path.change>[0]) => {
     path.change(next);
     setPathSent(null);
@@ -213,6 +237,7 @@ export function MatsApp() {
               case 'straight':
               case 'toLine':
               case 'follow':
+              case 'wall':
                 return [{ ...mark, kind: 'end', xMm: pose.xMm, yMm: pose.yMm }];
               case 'turn': {
                 const degrees = each.item.degrees;
@@ -409,6 +434,7 @@ export function MatsApp() {
               number={selectedIndex + 1}
               sensorPorts={sensorPorts}
               toLineWhy={toLineWhy}
+              wallWhy={wallWhy}
               onClickBackward={setClickBackward}
               onAdd={(kind) => editPath((draft) => insertItem(draft, newItem(kind)))}
               onUndo={() => {
@@ -802,6 +828,22 @@ export function MatsApp() {
                     }
                     onMeasure={setMeasuring}
                   />
+                  <section className="mats-section" aria-label="Walls">
+                    <label className="field-check">
+                      <input
+                        type="checkbox"
+                        checked={mat.walls}
+                        onChange={(event) => change({ walls: event.target.checked })}
+                        data-testid="mat-walls"
+                      />{' '}
+                      <strong>Walls round the mat</strong>
+                    </label>
+                    <p className="field-hint">
+                      On a competition table the mat lies against walls: in a run they stop the
+                      robot, the distance sensor sees them, and the Path tab’s <strong>Wall</strong>{' '}
+                      squares up on them. Turn this off for a practice mat on the floor.
+                    </p>
+                  </section>
                 </>
               )}
               {sideTab === 'path' && (
@@ -840,6 +882,7 @@ export function MatsApp() {
                   onShowMat={() => setSideTab('mat')}
                   sensorPorts={sensorPorts}
                   toLineWhy={toLineWhy}
+                  wallWhy={wallWhy}
                 >
                   {pathRun && <RunSummary run={run} />}
                 </PathPanel>

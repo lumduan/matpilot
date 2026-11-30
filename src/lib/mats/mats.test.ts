@@ -27,6 +27,7 @@ const MAT: Mat = {
   rulesId: 'wro-2026-robomission-elementary',
   lines: [],
   lineId: null,
+  walls: true,
   areas: [
     {
       id: 'a-1',

@@ -187,6 +187,39 @@ describe('blocks handed over from the Mats page', () => {
     expect(describeSteps(following)).toBe('line following');
   });
 
+  it('take “square up on the wall” (ADR 0021, 14a), as its block', async () => {
+    const squaring = [
+      { kind: 'straight', mm: -320 },
+      { kind: 'wall', forward: false, seconds: 1 },
+      { kind: 'wall', forward: true, seconds: 1.5 },
+    ] as const;
+    expect(readIncoming(incomingData('Wall', squaring))?.steps).toEqual(squaring);
+    for (const bad of [
+      { kind: 'wall', forward: 'yes', seconds: 1 },
+      { kind: 'wall', forward: false, seconds: 0 },
+      { kind: 'wall', forward: false, seconds: 30 },
+    ]) {
+      expect(
+        readIncoming(JSON.stringify({ from: 'mats', steps: [bad] })),
+        JSON.stringify(bad),
+      ).toBeNull();
+    }
+    const { types, code } = await blocksOf(stepsToBlocks(squaring)!);
+    expect(types).toEqual([
+      'mp_program',
+      'mp_move',
+      'math_number',
+      'mp_square_wall',
+      'math_number',
+      'mp_square_wall',
+      'math_number',
+    ]);
+    expect(code).toMatch(
+      /robot\.straight\(-320\)\n\s*square_on_wall\(-1, 1000\)\n\s*square_on_wall\(1, 1500\)/,
+    );
+    expect(describeSteps(squaring)).toBe('a move and squaring up on a wall');
+  });
+
   it('say what they are on the Blocks page', () => {
     expect(describeSteps(steps)).toBe('moves and a turn');
     expect(

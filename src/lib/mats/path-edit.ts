@@ -107,6 +107,10 @@ export function readItem(value: unknown): PathItem | null {
             backward: each.backward === true,
           })
         : null;
+    case 'wall':
+      return isNumber(each.seconds)
+        ? cleanItem({ kind: 'wall', seconds: each.seconds, forward: each.forward === true })
+        : null;
     case 'follow':
       return isPort(each.port) &&
         isPort(each.stopPort) &&

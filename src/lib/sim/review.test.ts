@@ -14,6 +14,7 @@ const MAT: Mat = {
   rulesId: null,
   lines: [],
   lineId: null,
+  walls: true,
   areas: [
     { id: '1', name: 'Ditch', kind: 'avoid', xMm: 500, yMm: 0, widthMm: 50, heightMm: 100 },
     { id: '2', name: 'Garage', kind: 'target', xMm: 700, yMm: 200, widthMm: 300, heightMm: 300 },
@@ -32,6 +33,7 @@ const run = (
   timeMs: (poses.length - 1) * 1000,
   sensorsMissing: [],
   programDrive,
+  wallContacts: [],
 });
 
 describe('reviewing a run', () => {

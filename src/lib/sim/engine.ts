@@ -26,8 +26,17 @@
  * - Motor.run_angle with a negative speed turns the other way: FW lib/pbio/src/control.c#L622
  *   #L630; with speed 0 it ends at once: FW lib/pbio/src/servo.c#L769-L774.
  *
- * What it leaves out, and says so on the page: slipping, bumping into things, the battery, and
+ * What it leaves out, and says so on the page: slipping, bumping into objects, the battery, and
  * the small overshoot of real motors. Stop, brake and hold all stop at once.
+ *
+ * The mat's walls (ADR 0021, step 14a; a mat lies against a competition table's walls) stop the
+ * robot when the run is given them and the robot's outline: a narrow 2D rule, not physics
+ * (ADR 0020's step 13a would replace it). When the outline would cross a wall and the robot is
+ * pushing into it with its back or front, it turns about the corner that touches until it lies
+ * flat, the far corner closing in at the push speed; then it stays at the wall while its wheels
+ * slip (they keep turning, so a motor never reports a stall here). A glancing touch slides along
+ * the wall instead. That the real robot lies flat is mechanics, checked on the real mat
+ * (docs/compatibility.md).
  */
 import type { PortName } from '../blocks/pybricks';
 
@@ -41,7 +50,27 @@ export interface SimRobot {
   readonly mirrored: 'left' | 'right';
   /** The drive motors' rated top speed, °/s. */
   readonly motorTopSpeedDegS: number;
+  /** Its outline in the ROBOT frame, mm: for the walls (../robots/shape.ts, footprint). */
+  readonly outline?: {
+    readonly minX: number;
+    readonly maxX: number;
+    readonly minY: number;
+    readonly maxY: number;
+  };
 }
+
+/** A wall at one of the mat's edges, and its outward normal. */
+export type WallName = 'bottom' | 'top' | 'left' | 'right';
+const WALLS: readonly { readonly name: WallName; readonly nx: number; readonly ny: number }[] = [
+  { name: 'bottom', nx: 0, ny: -1 },
+  { name: 'top', nx: 0, ny: 1 },
+  { name: 'left', nx: -1, ny: 0 },
+  { name: 'right', nx: 1, ny: 0 },
+];
+/** Pushing at least this straight into a wall (cosine) turns the robot flat against it. */
+const SQUARING_COS = 0.5;
+/** How far inside the wall the robot is kept, mm, so its outline counts as on the mat. */
+const WALL_GAP_MM = 0.01;
 
 export interface Pose {
   readonly xMm: number;
@@ -162,12 +191,16 @@ export class Simulation {
   private readonly motors = new Map<PortName, MotorState>();
   private drive: DriveState | null = null;
   readonly frames: Frame[] = [];
+  /** When the robot first pressed against each wall, ms. */
+  readonly wallContacts: { wall: WallName; at: number }[] = [];
   private nextFrame = 0;
 
   constructor(
     private readonly robot: SimRobot,
     start: Pose,
     private readonly timeLimitMs: number,
+    /** The mat's size, when its walls stop the robot (with the robot's outline). */
+    private readonly walls: { readonly widthMm: number; readonly heightMm: number } | null = null,
   ) {
     this.pose = { x: start.xMm, y: start.yMm, heading: start.headingDeg };
     this.record();
@@ -561,11 +594,89 @@ export class Simulation {
     const forward = (sLeft + sRight) / 2;
     const turn = (sRight - sLeft) / this.robot.trackMm; // radians, counter-clockwise
     const mid = (this.pose.heading * Math.PI) / 180 + turn / 2;
-    this.pose.x += forward * Math.cos(mid);
-    this.pose.y += forward * Math.sin(mid);
-    this.pose.heading += (turn * 180) / Math.PI;
+    const next = {
+      x: this.pose.x + forward * Math.cos(mid),
+      y: this.pose.y + forward * Math.sin(mid),
+      heading: this.pose.heading + (turn * 180) / Math.PI,
+    };
+    this.pose = this.againstWalls(next, forward, t1);
     this.time = t1;
     if (this.time >= this.nextFrame) this.record();
+  }
+
+  /** The robot's outline's corners at `pose`, MAT frame. */
+  private corners(pose: { x: number; y: number; heading: number }) {
+    const o = this.robot.outline!;
+    const a = (pose.heading * Math.PI) / 180;
+    const cos = Math.cos(a);
+    const sin = Math.sin(a);
+    return [
+      [o.minX, o.minY],
+      [o.minX, o.maxY],
+      [o.maxX, o.minY],
+      [o.maxX, o.maxY],
+    ].map(([x, y]) => ({ x: pose.x + x! * cos - y! * sin, y: pose.y + x! * sin + y! * cos }));
+  }
+
+  /** The wall rule (see the file's header): where the robot is once the walls have stopped it. */
+  private againstWalls(
+    next: { x: number; y: number; heading: number },
+    forward: number,
+    t: number,
+  ): { x: number; y: number; heading: number } {
+    const walls = this.walls;
+    const outline = this.robot.outline;
+    if (!walls || !outline) return next;
+    const depthIn = (c: { x: number; y: number }, wall: WallName) =>
+      wall === 'left'
+        ? -c.x
+        : wall === 'right'
+          ? c.x - walls.widthMm
+          : wall === 'bottom'
+            ? -c.y
+            : c.y - walls.heightMm;
+    let pose = { ...next };
+    for (const wall of WALLS) {
+      const deepest = () =>
+        this.corners(pose).reduce((best, c) =>
+          depthIn(c, wall.name) > depthIn(best, wall.name) ? c : best,
+        );
+      const corner = deepest();
+      if (depthIn(corner, wall.name) <= 0) continue;
+      if (!this.wallContacts.some((each) => each.wall === wall.name)) {
+        this.wallContacts.push({ wall: wall.name, at: t });
+      }
+      // Which way it pushes: its front when driving forward, its back when backing up.
+      const a = (pose.heading * Math.PI) / 180;
+      const sign = forward >= 0 ? 1 : -1;
+      const dx = sign * Math.cos(a);
+      const dy = sign * Math.sin(a);
+      if (dx * wall.nx + dy * wall.ny > SQUARING_COS) {
+        // Turn about the touching corner, towards pushing straight into the wall.
+        const error = Math.atan2(dx * wall.ny - dy * wall.nx, dx * wall.nx + dy * wall.ny);
+        const most = Math.abs(forward) / (outline.maxY - outline.minY);
+        const delta = Math.max(-most, Math.min(most, error));
+        const cos = Math.cos(delta);
+        const sin = Math.sin(delta);
+        const rx = pose.x - corner.x;
+        const ry = pose.y - corner.y;
+        pose = {
+          x: corner.x + rx * cos - ry * sin,
+          y: corner.y + rx * sin + ry * cos,
+          heading: pose.heading + (delta * 180) / Math.PI,
+        };
+      }
+      // Then out of the wall, so the touching corner is on it.
+      const depth = depthIn(deepest(), wall.name);
+      if (depth > 0) {
+        pose = {
+          ...pose,
+          x: pose.x - wall.nx * (depth + WALL_GAP_MM),
+          y: pose.y - wall.ny * (depth + WALL_GAP_MM),
+        };
+      }
+    }
+    return pose;
   }
 
   /** The last frame, so playback ends where the robot did. */

@@ -5,11 +5,12 @@ import { DocsNext } from '@/components/docs/DocsNav';
 import { Shot } from '@/components/docs/Shot';
 import { PROJECT_NAME } from '@/lib/project';
 import { DEFAULT_LINE, LINE_SEARCH_DEFAULT_MM } from '@/lib/robots/line-program';
+import { WALL_PUSH_DEFAULT } from '@/lib/robots/wall-program';
 
 export const metadata: Metadata = {
   title: `Blocks – ${PROJECT_NAME}`,
   description:
-    'The Blocks page with pictures: the categories, Run and Stop, the picture fields, several motors at once, finding the robot’s place on a line, following a line, if, else and switch, Python, tabs, Undo, Save and Load.',
+    'The Blocks page with pictures: the categories, Run and Stop, the picture fields, several motors at once, finding the robot’s place on a line, following a line, squaring up on a wall, if, else and switch, Python, tabs, Undo, Save and Load.',
 };
 
 export default function BlocksDocs() {
@@ -111,9 +112,10 @@ export default function BlocksDocs() {
       <section className="doc-section" aria-labelledby="place-title">
         <h2 id="place-title">Finding the robot’s place</h2>
         <p>
-          Every drive and every turn adds a small error, and the errors add up. A line on the mat is
-          always in the same place, so a robot that stops on it knows where it is again. In{' '}
-          <strong>Movement</strong>, under “Find your place: lines and walls”:
+          Every drive and every turn adds a small error, and the errors add up. A line on the mat
+          and the wall round it are always in the same place, so a robot that stops on the line, or
+          squares up on the wall, knows where it is again. In <strong>Movement</strong>, under “Find
+          your place: lines and walls”:
         </p>
         <ul className="doc-notes">
           <li>
@@ -142,6 +144,14 @@ export default function BlocksDocs() {
             two colour sensors on different ports. If the second finds nothing within{' '}
             {LINE_SEARCH_DEFAULT_MM} mm, the robot stops, beeps and says so in the Monitor.
           </li>
+          <li>
+            <strong>square up on the wall going backward for 1 seconds</strong> pushes both wheels
+            towards the wall for that time, at {WALL_PUSH_DEFAULT} % power, so the robot comes to
+            lie flat against it, then stops. From then on the robot counts its distance and its
+            turns from there. It pushes for a time and does not drive the whole way to the wall: put
+            a “move backward … mm” before it that stops the robot close to the wall, or plan the
+            drive on the Mats page’s Path tab, which works out the distance.
+          </li>
         </ul>
         <p className="doc-tip">
           A real robot may stop a little past the edge of the line, and further when it drives
@@ -151,6 +161,11 @@ export default function BlocksDocs() {
           Following works on straight lines and gentle curves. At a sharp corner the sensor loses
           the edge: stop at the corner with “follow the line … until … sees the line”, turn, and
           follow the next line.
+        </p>
+        <p className="doc-tip">
+          How flat the robot lies against the wall depends on the robot: a flat back or a bumper
+          helps. After squaring up, drive away from the wall before you turn, so the robot’s corners
+          do not hit it.
         </p>
       </section>
 

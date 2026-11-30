@@ -79,6 +79,12 @@ export interface Mat {
   readonly lines: readonly MatLine[];
   /** The line the Path tab's moves look for; `null`: the first, or a black line if none. */
   readonly lineId: string | null;
+  /**
+   * The mat lies against walls, as on a competition table (ADR 0021): they stop the robot in a
+   * run, the distance and touch sensors find them, and the robot squares up on them. Off for a
+   * practice mat on the floor. Optional in files: older mats have walls.
+   */
+  readonly walls: boolean;
 }
 
 export const newMatId = () =>
@@ -185,6 +191,7 @@ export function readMat(value: unknown): Mat | null {
           .slice(0, MAX_MAT_LINES)
       : [],
     lineId: typeof value.lineId === 'string' ? value.lineId : null,
+    walls: value.walls !== false,
   };
 }
 
@@ -212,6 +219,7 @@ export function matData(mat: Mat): Record<string, unknown> {
       readings: line.readings.map((reading) => ({ ...reading })),
     })),
     lineId: mat.lineId,
+    walls: mat.walls,
   };
 }
 

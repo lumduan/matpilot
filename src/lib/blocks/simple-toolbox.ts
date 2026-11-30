@@ -15,6 +15,7 @@ import { SHADOW } from './simple-definitions';
 import { COLOR_VALUE_BLOCK, SWITCH_BLOCK } from './switch';
 import type { FlyoutItem } from './toolbox';
 import { DEFAULT_LINE } from '../robots/line-program';
+import { WALL_SECONDS_DEFAULT } from '../robots/wall-program';
 
 /** How far a new "follow the line … for … mm" block follows, mm. */
 const FOLLOW_DEFAULT_MM = 300;
@@ -41,9 +42,20 @@ const block = (type: string, extra: Record<string, unknown> = {}): FlyoutItem =>
   ...extra,
 });
 
-/** Blocks that drive the robot (all "mp_move…" blocks but the two settings, and the controller's). */
+/** Blocks of ADR 0021 that drive the robot but are not named "mp_move…". */
+const FIND_PLACE_DRIVES: ReadonlySet<string> = new Set([
+  'mp_follow_line',
+  'mp_follow_line_until',
+  'mp_square_wall',
+]);
+
+/**
+ * Blocks that drive the robot (all "mp_move…" blocks but the two settings, the ones that follow a
+ * line or square up on a wall, and the controller's).
+ */
 export const isMovementBlock = (type: string) =>
   (type.startsWith('mp_move') && type !== 'mp_move_motors' && type !== 'mp_move_wheels') ||
+  FIND_PLACE_DRIVES.has(type) ||
   type === 'mp_ctrl_drive';
 
 /**
@@ -151,6 +163,11 @@ export function movementFlyout(state: SimpleToolboxState): FlyoutItem[] {
     }),
     block('mp_follow_line_until', {
       fields: { PORT: colour, EDGE: 'LEFT', STOP_PORT: stopColour },
+    }),
+    // Backward first: robots usually back into the wall.
+    block('mp_square_wall', {
+      fields: { DIRECTION: 'BACKWARD' },
+      inputs: { SECONDS: num(WALL_SECONDS_DEFAULT) },
     }),
     label('Stop for a moment, then go on (wait is in Control)'),
     block('mp_move_stop', {

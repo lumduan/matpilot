@@ -24,10 +24,11 @@
  * room's light; set thresholds on the real mat. Ambient light is not simulated.
  *
  * The distance sensor measures along where it looks to the nearest wall or solid object, with
- * walls at the mat's edges (a competition mat lies against the table's walls); beyond 2000 mm it
+ * walls at the mat's edges (a competition mat lies against the table's walls; a mat may say it has
+ * none, ADR 0021); beyond 2000 mm it
  * gives 2000, as the firmware does (FW pybricks/pupdevices/pb_type_pupdevices_ultrasonicsensor.c
  * #L36-L39). The touch sensor is pressed when the point just ahead of it is in a wall or a solid
- * object (an estimate: the robot does not stop at walls).
+ * object (an estimate). The walls stop the robot in a run (./engine.ts, ADR 0021); objects do not.
  */
 import type { Point } from '../geometry/rect';
 
@@ -182,6 +183,8 @@ export function rayDistance(
   degrees: number,
   mat: { readonly widthMm: number; readonly heightMm: number },
   objects: readonly Rect[],
+  /** The mat lies against walls (ADR 0021; off for a practice mat on the floor). */
+  walls = true,
 ): number {
   const a = (degrees * Math.PI) / 180;
   const dx = Math.cos(a);
@@ -193,10 +196,12 @@ export function rayDistance(
   if (objects.some((rect) => inside(from.x, from.y, rect))) return 0;
   // The walls: where the ray leaves the mat.
   let nearest = Number.POSITIVE_INFINITY;
-  if (dx > 1e-12) nearest = Math.min(nearest, (mat.widthMm - from.x) / dx);
-  if (dx < -1e-12) nearest = Math.min(nearest, -from.x / dx);
-  if (dy > 1e-12) nearest = Math.min(nearest, (mat.heightMm - from.y) / dy);
-  if (dy < -1e-12) nearest = Math.min(nearest, -from.y / dy);
+  if (walls) {
+    if (dx > 1e-12) nearest = Math.min(nearest, (mat.widthMm - from.x) / dx);
+    if (dx < -1e-12) nearest = Math.min(nearest, -from.x / dx);
+    if (dy > 1e-12) nearest = Math.min(nearest, (mat.heightMm - from.y) / dy);
+    if (dy < -1e-12) nearest = Math.min(nearest, -from.y / dy);
+  }
   // Objects: where the ray enters them (the slab method).
   for (const rect of objects) {
     let t0 = 0;
@@ -225,11 +230,12 @@ export function touching(
   degrees: number,
   mat: { readonly widthMm: number; readonly heightMm: number },
   objects: readonly Rect[],
+  walls = true,
 ): boolean {
   const a = (degrees * Math.PI) / 180;
   const x = at.x + Math.cos(a) * TOUCH_REACH_MM;
   const y = at.y + Math.sin(a) * TOUCH_REACH_MM;
-  if (x < 0 || y < 0 || x > mat.widthMm || y > mat.heightMm) return true;
+  if (walls && (x < 0 || y < 0 || x > mat.widthMm || y > mat.heightMm)) return true;
   return objects.some(
     (rect) =>
       x >= rect.xMm &&

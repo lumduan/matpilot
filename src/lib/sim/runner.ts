@@ -8,7 +8,14 @@
  * `load` is MicroPython's own loader in both.
  */
 import type { PortName } from '../blocks/pybricks';
-import { Simulation, type DriveSettings, type Frame, type Pose, type SimRobot } from './engine';
+import {
+  Simulation,
+  type DriveSettings,
+  type Frame,
+  type Pose,
+  type SimRobot,
+  type WallName,
+} from './engine';
 import { place } from '../geometry/rect';
 import { PYBRICKS_FILES, simModule } from './pybricks';
 import {
@@ -47,6 +54,11 @@ export interface SimInput {
     readonly heightMm: number;
     readonly pixels: MatPixels | null;
     readonly objects: readonly Rect[];
+    /**
+     * Walls round the mat (ADR 0021): the distance and touch sensors find them (on unless said
+     * otherwise), and they stop the robot when this is true and the robot has an outline.
+     */
+    readonly walls?: boolean;
   };
 }
 
@@ -86,6 +98,8 @@ export interface SimResult {
   readonly timeMs: number;
   /** Sensors the program read that the robot does not have where it reads them. */
   readonly sensorsMissing: readonly string[];
+  /** When the robot first pressed against each of the mat's walls (ADR 0021). */
+  readonly wallContacts: readonly { readonly wall: WallName; readonly at: number }[];
   /** The DriveBase the program made: its idea of the wheels, for comparing with the robot. */
   readonly programDrive: {
     readonly wheelDiameterMm: number;
@@ -139,7 +153,13 @@ export async function runProgram(
   input: SimInput,
   options: { readonly wasmUrl?: string } = {},
 ): Promise<SimResult> {
-  const sim = new Simulation(input.robot, input.start, input.timeLimitMs);
+  const walls = input.mat.walls ?? true;
+  const sim = new Simulation(
+    input.robot,
+    input.start,
+    input.timeLimitMs,
+    input.mat.walls === true ? { widthMm: input.mat.widthMm, heightMm: input.mat.heightMm } : null,
+  );
   const events: SimEvent[] = [];
   const errors: string[] = [];
   const sensors = new Map<string, string>();
@@ -280,8 +300,8 @@ export async function runProgram(
       const on = sensorOn(port, kind);
       if (!on) return kind === 'distance' ? DISTANCE_MAX_MM : 0;
       if (kind === 'distance')
-        return Math.round(rayDistance(on.at, on.heading, input.mat, input.mat.objects));
-      const pressed = touching(on.at, on.heading, input.mat, input.mat.objects);
+        return Math.round(rayDistance(on.at, on.heading, input.mat, input.mat.objects, walls));
+      const pressed = touching(on.at, on.heading, input.mat, input.mat.objects, walls);
       // force() in newtons, distance() in mm: estimates of a firm press.
       return pressed ? (what === 'travel' ? 2 : 5) : 0;
     },
@@ -316,6 +336,7 @@ export async function runProgram(
     end,
     timeMs: sim.time,
     sensorsMissing: [...sensorsMissing],
+    wallContacts: [...sim.wallContacts],
     programDrive,
   };
 }

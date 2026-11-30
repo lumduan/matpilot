@@ -16,6 +16,7 @@ import {
   LINE_NAMES,
   LINE_SEARCH_DEFAULT_MM,
 } from '../robots/line-program';
+import { WALL_NAMES, WALL_PUSH_DEFAULT } from '../robots/wall-program';
 
 /** How a block looks, as the Docs draw it. */
 export type BlockShape =
@@ -213,6 +214,16 @@ export const REFERENCE: readonly ReferenceCategory[] = [
         what: `Follows one edge of the line with the first colour sensor until the second one sees a line, such as a line across the way, then stops. It needs two colour sensors on different ports. If the second finds no line within ${LINE_SEARCH_DEFAULT_MM} mm (${LINE_NAMES.searchMm} in Config), the robot stops, beeps and says so in the Monitor.`,
         when: 'To follow a line up to a crossing line or a corner, and stop there. At a sharp corner, turn after this block, then follow the next line.',
         python: 'follow_line_until(colour_sensor_d, 1, colour_sensor_c)',
+      },
+      {
+        type: 'mp_square_wall',
+        words: 'square up on the wall going backward for 1 seconds',
+        shape: 'step',
+        what: `Both wheels push towards the wall for so many seconds, at ${WALL_PUSH_DEFAULT} % power (${WALL_NAMES.push} in Config), so the robot comes to lie flat against it; then it stops. Afterwards the robot counts its distance and its turns from here. It pushes for a time and does not drive the whole way to the wall, so drive close to it first. The next block waits until the push is over.`,
+        when: 'To start again from a known place when drives and turns have added up their small errors: square to the wall, at a known distance from it. Put a “move backward … mm” before it that stops the robot close to the wall, or plan the drive on the Mats page’s Path tab, which works out the distance. Drive away from the wall before you turn.',
+        python: 'square_on_wall(-1, 1000)',
+        alike:
+          '“move backward for 1 seconds” drives at the movement speed and counts on from where the robot was; this block pushes with a set power, then counts from here.',
       },
       {
         type: 'mp_move_start',

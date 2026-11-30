@@ -70,6 +70,9 @@ function readStep(step: unknown): PathStep | null {
   if (each.kind === 'follow' && port && edge && whole(each.mm, 10_000) && (each.mm as number) > 0) {
     return { kind: 'follow', port, edge, mm: each.mm as number };
   }
+  if (each.kind === 'wall' && typeof each.forward === 'boolean' && within(each.seconds, 0.1, 10)) {
+    return { kind: 'wall', forward: each.forward, seconds: each.seconds };
+  }
   if (each.kind === 'followUntil' && port && edge && PORTS.includes(each.stopPort as PortName)) {
     return { kind: 'followUntil', port, edge, stopPort: each.stopPort as PortName };
   }
@@ -106,6 +109,7 @@ export function describeSteps(steps: readonly PathStep[]): string {
     count('untilLine') > 0 &&
       (count('untilLine') === 1 ? 'a search for the line' : 'searches for the line'),
     count('follow') + count('followUntil') > 0 && 'line following',
+    count('wall') > 0 && 'squaring up on a wall',
   ].filter((word): word is string => Boolean(word));
   return words.length <= 1
     ? (words[0] ?? '')
@@ -168,6 +172,12 @@ function stepBlock(step: PathStep): BlockState {
         type: 'mp_follow_line',
         fields: { PORT: step.port, EDGE: step.edge },
         inputs: { MM: numberShadow(step.mm) },
+      };
+    case 'wall':
+      return {
+        type: 'mp_square_wall',
+        fields: { DIRECTION: step.forward ? 'FORWARD' : 'BACKWARD' },
+        inputs: { SECONDS: numberShadow(step.seconds) },
       };
     case 'followUntil':
       return {
