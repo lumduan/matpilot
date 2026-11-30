@@ -380,9 +380,24 @@ maintainer to review.
 ### Not built yet
 
 - objects made from a LEGO model (`.ldr`): objects are boxes, cylinders and balls for now;
-- the blocks "run until it stalls" and "is stalled?";
 - the Docs;
 - 13c and 13d.
+
+**The blocks came the same night**, with 13a rather than 13c (the plan's section 13c named
+them), because a drive wheel can already stall:
+
+- "motor … run ↻ until it stalls, strength … %" makes
+  `run_until_stalled(speed, then=Stop.HOLD, duty_limit=…)`;
+- "motor … is stalled" makes `stalled()`.
+
+Each has its reader, vocabulary word, Every block entry, search words and Pybricks citations
+(`src/lib/blocks/pybricks.ts`), and a Docs section on the Blocks page. On the Mats page, only a
+drive wheel's motor can stall until moving parts come.
+
+One limit, for the maintainer: the generator refuses a simple motor block on a wheel's port in
+a program that also drives with Movement blocks, as it did before. So "start moving backward,
+then wait until motor A is stalled" is refused, and squaring up that way needs a block for the
+drive base ("the robot is stuck", `DriveBase.stalled()`), which is not built.
 
 ## Step 13b, built (2026-11-30)
 
