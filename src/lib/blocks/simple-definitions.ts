@@ -295,6 +295,37 @@ export const SIMPLE_BLOCK_DEFINITIONS: readonly BlockJson[] = [
     style: SIMPLE_STYLE.movement,
     tooltip: `Follows one edge of the line with the first colour sensor until the second one sees a line, such as a line across the way, then stops. It needs two colour sensors. If the second finds no line within ${LINE_SEARCH_DEFAULT_MM} mm, the robot stops and beeps.`,
   }),
+  // "follow the line between …" (ADR 0021, amendment of 2026-11-30): two colour sensors, one on
+  // each side of the line, which the robot keeps in the middle. The Python is
+  // ../robots/line-program.ts.
+  statement({
+    type: 'mp_follow_between',
+    message0: '%1 follow the line between %2 %3 and %4 %5 for %6 mm',
+    args0: [
+      icon('movement'),
+      icon('colour'),
+      port('color', 'C', 'LEFT_PORT'),
+      icon('colour'),
+      port('color', 'D', 'RIGHT_PORT'),
+      number('MM'),
+    ],
+    style: SIMPLE_STYLE.movement,
+    tooltip:
+      'Follows the line for so many millimetres with two colour sensors, one on each side of it, then stops. The robot keeps the line in the middle, between the sensors, so it drives straighter than following one edge. Put the sensors about one and a half times the line’s width apart, the left one on the robot’s left.',
+  }),
+  statement({
+    type: 'mp_follow_between_until',
+    message0: '%1 follow the line between %2 %3 and %4 %5 until both see a crossing line',
+    args0: [
+      icon('movement'),
+      icon('colour'),
+      port('color', 'C', 'LEFT_PORT'),
+      icon('colour'),
+      port('color', 'D', 'RIGHT_PORT'),
+    ],
+    style: SIMPLE_STYLE.movement,
+    tooltip: `Follows the line with two colour sensors, one on each side of it, keeping the line in the middle, until both see a line together: a crossing or a junction. Then it stops, so drive through it before you follow on: following on into a junction where the lines split ahead takes one of the branches. Put the sensors about one and a half times the line’s width apart. If they find no crossing within ${LINE_SEARCH_DEFAULT_MM} mm, the robot stops and beeps.`,
+  }),
   // "line up on the line" (ADR 0021, 14c): two colour sensors, one on each side; each wheel creeps
   // to the line under its own side's sensor. The Python is ../robots/line-program.ts.
   statement({

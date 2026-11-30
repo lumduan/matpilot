@@ -101,6 +101,12 @@ export const ALIKE: readonly {
     types: ['mp_move_stop', 'mp_stop_program', 'controls_flow_statements'],
   },
   {
+    question: 'Follow the line with one colour sensor, or between two?',
+    answer:
+      '“follow the line with D on its left edge” keeps one sensor on one edge of the line. “follow the line between C and D” needs two colour sensors, one on each side of the line, about one and a half times its width apart; it keeps the line in the middle and drives straighter. Each has an “until” block that stops at a line across the way.',
+    types: ['mp_follow_line', 'mp_follow_between'],
+  },
+  {
     question: '“repeat forever”, “repeat while” or “wait until”?',
     answer:
       '“repeat forever” never ends (use it for a robot that keeps checking its sensors). “repeat while” repeats the blocks inside as long as the question is true. “wait until” does nothing until the question becomes true, then goes on.',
@@ -214,6 +220,26 @@ export const REFERENCE: readonly ReferenceCategory[] = [
         what: `Follows one edge of the line with the first colour sensor until the second one sees a line, such as a line across the way, then stops. It needs two colour sensors on different ports. If the second finds no line within ${LINE_SEARCH_DEFAULT_MM} mm (${LINE_NAMES.searchMm} in Config), the robot stops, beeps and says so in the Monitor.`,
         when: 'To follow a line up to a crossing line or a corner, and stop there. At a sharp corner, turn after this block, then follow the next line.',
         python: 'follow_line_until(colour_sensor_d, 1, colour_sensor_c)',
+      },
+      {
+        type: 'mp_follow_between',
+        words: 'follow the line between C and D for 300 mm',
+        shape: 'step',
+        what: `Follows the line for so many millimetres with two colour sensors, one on each side of it, then stops. The robot steers so that both sensors read the same, which keeps the line in the middle, between them, at ${FOLLOW_SPEED_DEFAULT_MM_S} mm/s (${LINE_NAMES.followSpeed} in Config; how hard it steers is ${LINE_NAMES.betweenGain}). The sensors work best about one and a half times the line’s width apart, measured centre to centre: 30 to 35 mm for a 20 mm line. The left port is the sensor on the robot’s left. The next block waits until the robot has stopped.`,
+        when: 'To drive along a line straighter than with one sensor, when the robot has two colour sensors. Start with the line between the sensors.',
+        python: 'follow_between(colour_sensor_c, colour_sensor_d, 300)',
+        alike:
+          '“follow the line with … on its … edge” follows one edge of the line with one sensor; this block keeps the line between two sensors and drives straighter.',
+      },
+      {
+        type: 'mp_follow_between_until',
+        words: 'follow the line between C and D until both see a crossing line',
+        shape: 'step',
+        what: `Follows the line with two colour sensors, one on each side of it, keeping the line in the middle, until both see a line together, such as a line across the way or a junction, then stops. If they find no crossing within ${LINE_SEARCH_DEFAULT_MM} mm (${LINE_NAMES.searchMm} in Config), the robot stops, beeps and says so in the Monitor.`,
+        when: 'To follow a line up to a crossing line or a junction, and stop there. Then drive through it with “move … mm” before you follow on: following on into a junction where the lines split ahead takes one of the branches.',
+        python: 'follow_between_until(colour_sensor_c, colour_sensor_d)',
+        alike:
+          '“follow the line with … on its … edge until … sees the line” follows one edge and stops when its second sensor sees a line; this block keeps the line between both sensors and stops when both see one.',
       },
       {
         type: 'mp_line_up',
