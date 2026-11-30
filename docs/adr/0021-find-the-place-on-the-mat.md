@@ -2,7 +2,10 @@
 
 - Status: **Proposed** 2026-11-30. The maintainer asked for this design and said to propose
   before building ("ถ้ามีอะไร เสนอก็ เสนอมาก่อนได้เลย", "if you have suggestions, propose them
-  first"). Nothing is built. D1 to D8 wait for the maintainer.
+  first"). Nothing is built. **D1 was answered the same day:** build it as milestone 14, in the
+  recommended order ("เห็นด้วยตามที่แนะนำ", "agreed, as recommended"), and keep "Line up" (14c)
+  as recommended, after 14d. The maintainer asked to see a clickable mockup before D2 to D8; its
+  findings are in "Found with the mockup" below. D2 to D8 wait for the maintainer.
 - Date: 2026-11-30
 - Builds on: [ADR 0016](0016-robots-and-mats.md) (the Mats page and its Path tab, the colour sensor
   reading the mat, how sure a run is) and [ADR 0010](0010-simple-blocks.md) (the simple blocks a
@@ -325,7 +328,8 @@ Walls round the mat  [✓]
 
 ## Decisions for the maintainer
 
-- **D1 · Build it, and in what order?** Recommended: yes, as milestone 14, in this order:
+- **D1 · Build it, and in what order?** **Answered 2026-11-30: yes, as recommended**
+  ("เห็นด้วยตามที่แนะนำ"). Recommended was: yes, as milestone 14, in this order:
   - 14b, then 14d (following a line came first in the request);
   - 14a beside them;
   - then 14c, then 14e.
@@ -360,6 +364,40 @@ Walls round the mat  [✓]
   strength the page works out from the speed. It is the simplest follower that works, and the one
   most children learn first.
   - Later, if asked: the line between two sensors, and a "how sharp" setting.
+
+## Found with the mockup (2026-11-30)
+
+The maintainer asked for a clickable mockup before deciding D2 to D8. It runs this ADR's plan in
+the browser, on a made-up mat and a made-up robot (150 × 190 mm, two colour sensors 110 mm ahead of
+the axle), with a made-up drift of 20 mm per metre and 2° per 90°. It is a sketch, not MatPilot
+code: its colour estimate and its "sees red" are simpler than `src/lib/sim/sensors.ts`. Building it
+turned up four things the plan must handle:
+
+1. **A start area's coloured border looks like a line.** "Line up" from inside the start area
+   stopped on the start area's green border, which reads darker than the halfway point between
+   the black line and the mat. The plan must say what the sensor stopped on when it is not the
+   chosen line, for example "C stops on the start area's border, not on the line: drive out of
+   the start area first".
+2. **A turn beside a wall swings the robot into it.** A turn right after "Wall" sweeps the robot's
+   back corners into the wall. The plan checks the robot's outline during turns, not only during
+   drives, and says "drive away from the wall before turning". (The example drives 120 mm away
+   first.)
+3. **A reset can look right in the plan and still not reset.** Following the line's right edge,
+   starting on its left side, worked in the plan. The pretend runs, which start a few millimetres
+   off, ended up to 880 mm apart. So each reset is judged by its pretend runs, on what it fixes:
+   - the heading, for Line up, Follow line and Wall;
+   - the place along the drive, for To a line.
+
+   When that spreads wider than before the move, the row says the reset is unreliable, and why,
+   instead of "✓ resets".
+
+4. **A wall fixes one direction only.** After "Wall" the heading and the distance from the wall
+   are known, but not the place along the wall: the approach drive's sideways drift stays (27 mm,
+   9 in 10, in the example). A line or a second wall at right angles fixes the other direction.
+
+With these made-up numbers, the example path (three resets, about 3.1 m of driving) ends within
+73 mm, 9 in 10. The same moves driven by distance and angle only end within 256 mm. The numbers
+come from the made-up drift and show the idea, not the real robot.
 
 ## Consequences (if accepted)
 
