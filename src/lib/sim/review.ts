@@ -55,6 +55,10 @@ const contactText = (contact: SimContact): string => {
       return `Pushed “${contact.what}”`;
     case 'stuck':
       return `“${contact.what}” would not move further: something holds it`;
+    case 'grip':
+      return `Gripped “${contact.what}”`;
+    case 'release':
+      return `Let go of “${contact.what}”`;
     case 'stall':
       return contact.what === 'drive base'
         ? 'The drive base stalled: something stopped the robot'

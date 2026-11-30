@@ -415,6 +415,53 @@ view from above, and **From above** goes back. No new physics: it draws the run'
   zoom the viewer chose.
 - three.js, and the parts' sizes for a model, are loaded only when 3D is chosen.
 
+## Steps 13c and 13d in the engine, built (2026-12-01)
+
+The simulation now turns a robot's moving parts and lets a claw grip. The page cannot set the
+parts yet (next: the Robots page's model dialog, and the 3D view turning them).
+
+- **What a moving part is** (D4): a submodel of the robot's LEGO model, its origin on its axle,
+  turned about one of its own axes by a motor through a gear ratio.
+  - The robot keeps them with its model (`RobotModel.moving`); robot files are version 2.
+  - `src/lib/ldraw/moving.ts` works out each part's boxes and axle in the ROBOT frame, and the
+    boxes of everything else, the robot's body.
+- **In the physics engine:**
+  - each moving part is a kinematic body turned by its motor's angle times its ratio;
+  - the robot's body is its parts' boxes (D5), not one outline box, so an object can stand
+    inside an open claw;
+  - a part pushes the objects it meets.
+- **When a part is held:**
+  - **held** means deeper than the tolerance, 1.5 mm, in something (a wall, the floor, a fixed
+    object, or an object it squeezes), and deeper than a step before;
+  - its motor then stops there and stalls by the firmware's rule (section 2), so
+    `run_until_stalled()` closes a claw on an object.
+  - The motor may turn back at once.
+- **Grip (13d, D3):**
+  - when a moving part's motor stalls with an object touching two of the robot's bodies (two
+    fingers, or a finger and the robot), the object is glued to the claw and moves with it;
+  - when the motor turns back, the claw lets go and the object falls.
+  - The run's review says "Gripped" and "Let go of".
+- **Stuck** (an object the robot cannot push) is now tested against the robot's body boxes, not
+  its moving parts. A claw that squeezes an object does not push the robot away from it.
+- **Tested with the example claw robot** (`src/lib/ldraw/fixtures/claw-bot.ldr`): the claw
+  closes on the 32 mm block, the motor stalls near −24° (the block is met near −13° and
+  squeezed until held), and the block is carried through a turn and a drive and let go.
+
+### Found while building
+
+- **D5 in practice, at once:** each finger of the first example claw was one L-shaped beam
+  (32526), whose box fills the L's inside. So the block stood inside both fingers' boxes, and the
+  claw "stalled" at 0°.
+  - The example's fingers are now two straight beams each, stacked and pinned: a 3-hole beam
+    out from the axle and a 5-hole beam forward. Their boxes are right.
+  - A child's claw made with L-shaped beams has the same problem until those parts get their
+    convex pieces (D5's later step).
+- **A claw that closes on nothing never stalls on the page.** The moving parts do not meet each
+  other or the robot's body (an axle passes through the beam that holds it), so nothing stops
+  fingers that meet. Give such a move a number of degrees instead.
+- **A weight is not yet a reason to slip out** ("An object too heavy for the claw's motor slips
+  out", 13d): the motor's strength is not modelled (as `duty_limit` is not).
+
 ## Consequences (as accepted)
 
 - **Roadmap:** milestone 13, after milestones 7 and 10.

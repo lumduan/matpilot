@@ -38,7 +38,7 @@ describe('a robot profile', () => {
       drift: { perMetreMm: 12, per90Deg: null },
     };
     const text = serializeRobotFile(robot);
-    expect(JSON.parse(text)).toMatchObject({ format: 'matpilot-robot', version: 1 });
+    expect(JSON.parse(text)).toMatchObject({ format: 'matpilot-robot', version: 2 });
     expect(parseRobotFile(text)).toEqual({ ok: true, robot });
     expect(sameRobot(robot, readRobot(robotData(robot)))).toBe(true);
   });

@@ -61,6 +61,7 @@
 import type { PortName } from '../blocks/pybricks';
 import { contactWith, type Footprint } from '../physics/footprint';
 import type { ObjectPose } from '../physics/world';
+import type { MovingGeometry, RobotRect } from '../ldraw/moving';
 
 /** The robot as it is on the mat: what turns motor degrees into movement. */
 export interface SimRobot {
@@ -83,30 +84,52 @@ export interface SimRobot {
   readonly heightMm?: number;
 }
 
-/** The objects the robot can push, as ../physics/world.ts runs them. */
+/** The objects the robot can push and its moving parts, as ../physics/world.ts runs them. */
 export interface PushableObjects {
   readonly solids: readonly { readonly name: string }[];
-  setRobot(pose: Pose): void;
+  /** The robot's pose, and its moving parts' angles (degrees, in the order of `moving`). */
+  setRobot(pose: Pose, angles?: readonly number[]): void;
   step(ms: number): void;
   footprints(): Footprint[];
   poses(): ObjectPose[];
   moved(): number[];
+  /** The objects a claw holds now (glued), by index. */
+  gluedIndices(): number[];
+  /** How deep moving part `i` is in something, mm. */
+  depth(i: number): number;
+  /** Glues what these moving parts hold; gives the objects' indices. */
+  grip(parts: readonly number[]): number[];
+  /** Lets go of what these moving parts hold; gives the objects' indices. */
+  release(parts: readonly number[]): number[];
 }
 
-/** Solid objects and stalls (ADR 0020, step 13a). */
+/** Solid objects and stalls (ADR 0020, step 13a), and moving parts (13c). */
 export interface SimPhysics {
   /** What never gives way: the fixed objects, seen from above, MAT frame. */
   readonly fixed: readonly { readonly name: string; readonly footprint: Footprint }[];
-  /** What the robot can push; `null` when there is nothing. */
+  /** What the robot can push, and its moving parts; `null` when there is neither. */
   readonly pushable: PushableObjects | null;
+  /** The moving parts: the motor that turns each, and how far for each of its degrees. */
+  readonly moving?: readonly MovingGeometry[];
+  /**
+   * The robot's parts that do not move, seen from above with their heights (from its LEGO
+   * model); absent: its outline. With moving parts, objects meet the parts themselves, so one can
+   * stand inside an open claw.
+   */
+  readonly bodyRects?: readonly RobotRect[];
+  /** Each object's height, mm, in the order of `pushable.solids`. */
+  readonly heights?: readonly number[];
 }
 
 /** Something that happened to the robot and the objects, for the run's review. */
 export interface SimContact {
   /** Virtual time, ms. */
   readonly t: number;
-  /** touch: it met an object; push: it moved one; stuck: it cannot push one; stall: a motor stalled. */
-  readonly kind: 'touch' | 'push' | 'stuck' | 'stall';
+  /**
+   * touch: it met an object; push: it moved one; stuck: it cannot push one; stall: a motor
+   * stalled; grip and release: a claw took hold of an object and let it go (13d).
+   */
+  readonly kind: 'touch' | 'push' | 'stuck' | 'stall' | 'grip' | 'release';
   /** The object's name, or the motor's port. */
   readonly what: string;
 }
@@ -128,6 +151,10 @@ const STALL_SPEED = 20;
 const STALL_MS = 200;
 /** An object the robot pushes may be this far into it, mm (the engine's contact tolerance); deeper, it cannot be pushed. */
 const STUCK_MM = 1.5;
+/** Deeper than this in something, mm, a moving part is held (the engine's contact tolerance). */
+const HELD_MM = 1.5;
+/** The robot comes out of an object it cannot push by at most this much in one step, mm. */
+const STUCK_STEP_MM = 2;
 /** An object counts as pushed once it has moved this far, mm. */
 const PUSHED_MM = 2;
 const RAD = Math.PI / 180;
@@ -260,6 +287,8 @@ export interface Frame {
   readonly pose: Pose;
   /** Where the objects the robot can push are (solid objects only). */
   readonly objects?: readonly ObjectPose[];
+  /** The moving parts' angles, degrees, in the order of `SimPhysics.moving`. */
+  readonly parts?: readonly number[];
 }
 
 /** One step of the clock, ms: small enough for smooth turns. */
@@ -283,6 +312,15 @@ export class Simulation {
   private readonly touching = new Set<string>();
   private readonly stuck = new Set<string>();
   private readonly pushed = new Set<number>();
+  /**
+   * A moving part's motor that something holds: it may not turn further this way (the sign)
+   * beyond this angle, and a claw that gripped there lets go when it turns back.
+   */
+  private readonly holds = new Map<PortName, { angle: number; sign: number; gripped: boolean }>();
+  /** How deep each moving part was in something after the last step, mm. */
+  private partDepths: number[] = [];
+  /** Motors whose claw let go this step: what it held counts again from the next step. */
+  private readonly released = new Set<PortName>();
 
   constructor(
     private readonly robot: SimRobot,
@@ -307,10 +345,11 @@ export class Simulation {
 
   private record() {
     const pushable = this.physics?.pushable;
+    const parts = this.physics?.moving?.length ? { parts: this.partAngles() } : {};
     this.frames.push(
       pushable
-        ? { t: this.time, pose: this.currentPose, objects: pushable.poses() }
-        : { t: this.time, pose: this.currentPose },
+        ? { t: this.time, pose: this.currentPose, objects: pushable.poses(), ...parts }
+        : { t: this.time, pose: this.currentPose, ...parts },
     );
     this.nextFrame = this.time + FRAME_MS;
   }
@@ -435,9 +474,26 @@ export class Simulation {
     return drive.stallDistanceMs >= STALL_MS || drive.stallHeadingMs >= STALL_MS;
   }
 
-  /** Whether the mat can stop this motor: it turns a drive wheel (moving parts come in step 13c). */
+  /** Whether the mat can stop this motor: it turns a drive wheel, or a moving part (13c). */
   canStall(port: PortName): boolean {
-    return this.physics !== null && (port === this.robot.left || port === this.robot.right);
+    return (
+      this.physics !== null &&
+      (port === this.robot.left ||
+        port === this.robot.right ||
+        (this.physics.moving ?? []).some((part) => part.port === port))
+    );
+  }
+
+  /** The degrees a motor's shaft has turned, whichever way the program counts it. */
+  private shaft(port: PortName): number {
+    const motor = this.motors.get(port);
+    if (!motor) return 0;
+    return motor.counterclockwise ? -motor.angle : motor.angle;
+  }
+
+  /** Each moving part's angle, from its motor and its gear ratio. */
+  private partAngles(): number[] {
+    return (this.physics?.moving ?? []).map((part) => this.shaft(part.port) * part.ratio);
   }
 
   /**
@@ -751,8 +807,10 @@ export class Simulation {
     };
     let pose = this.againstWalls(next, forward, t1);
     if (this.physics) {
+      const held = this.holdParts(before);
       pose = this.againstSolids(pose, forward, t1, ms);
-      this.blockWheels(before, reference, pose, ms, t1);
+      for (const port of this.heldAfterStep()) held.add(port);
+      this.blockWheels(before, reference, pose, ms, t1, held);
     }
     this.pose = pose;
     this.time = t1;
@@ -849,22 +907,85 @@ export class Simulation {
     let pose = this.resolve(next, forward, t, physics.fixed, 0, 'touch');
     const pushable = physics.pushable;
     if (pushable) {
-      pushable.setRobot({ xMm: pose.x, yMm: pose.y, headingDeg: pose.heading });
+      pushable.setRobot({ xMm: pose.x, yMm: pose.y, headingDeg: pose.heading }, this.partAngles());
       pushable.step(ms);
       const footprints = pushable.footprints();
       const named = footprints.map((footprint, i) => ({
         name: pushable.solids[i]!.name,
         footprint,
       }));
-      // Touching one it can push is only news; deeper than the tolerance, it is stuck.
-      this.resolve(pose, forward, t, named, -1, 'touch');
-      pose = this.resolve(pose, forward, t, named, STUCK_MM, 'stuck');
+      // Touching one it can push is only news; deeper than the tolerance, it is stuck. A glued
+      // one moves with the claw.
+      const glued = new Set(pushable.gluedIndices());
+      const free = named.filter((_, i) => !glued.has(i));
+      const rects = this.robotRects();
+      if (rects) {
+        pose = this.resolveRects(pose, t, free, rects, -1, 'touch');
+        pose = this.resolveRects(pose, t, free, rects, STUCK_MM, 'stuck');
+      } else {
+        this.resolve(pose, forward, t, free, -1, 'touch');
+        pose = this.resolve(pose, forward, t, free, STUCK_MM, 'stuck');
+      }
       pushable.moved().forEach((mm, i) => {
         if (mm > PUSHED_MM && !this.pushed.has(i)) {
           this.pushed.add(i);
           this.contacts.push({ t, kind: 'push', what: pushable.solids[i]!.name });
         }
       });
+    }
+    return pose;
+  }
+
+  /**
+   * The robot's body seen from above, without its moving parts; `null`: its outline. The moving
+   * parts meet objects in the physics engine (held, and pushing), so a claw that squeezes an
+   * object does not push the robot away from it.
+   */
+  private robotRects(): readonly RobotRect[] | null {
+    const physics = this.physics;
+    return physics?.bodyRects?.length ? physics.bodyRects : null;
+  }
+
+  /**
+   * As `resolve`, for objects the robot can push, against each of the robot's part rectangles
+   * that is as high as the object: an object only stands in the way of the parts it meets.
+   */
+  private resolveRects(
+    next: { x: number; y: number; heading: number },
+    t: number,
+    obstacles: readonly { readonly name: string; readonly footprint: Footprint }[],
+    rects: readonly RobotRect[],
+    allowance: number,
+    kind: 'touch' | 'stuck',
+  ): { x: number; y: number; heading: number } {
+    const seen = kind === 'touch' ? this.touching : this.stuck;
+    let pose = { ...next };
+    const heights = this.physics?.heights ?? [];
+    const solids = this.physics?.pushable?.solids ?? [];
+    for (const obstacle of obstacles) {
+      const index = solids.findIndex((solid) => solid.name === obstacle.name);
+      const height = heights[index] ?? Number.POSITIVE_INFINITY;
+      let deepest: ReturnType<typeof contactWith> = null;
+      for (const rect of rects) {
+        if (rect.minZ >= height || rect.maxZ <= 0) continue;
+        const contact = contactWith(
+          { x: pose.x, y: pose.y, headingDeg: pose.heading, ...rect },
+          obstacle.footprint,
+        );
+        if (contact && (!deepest || contact.depth > deepest.depth)) deepest = contact;
+      }
+      if (!deepest || deepest.depth <= Math.max(0, allowance)) {
+        if (!deepest) seen.delete(obstacle.name);
+        continue;
+      }
+      if (!seen.has(obstacle.name)) {
+        seen.add(obstacle.name);
+        this.contacts.push({ t, kind, what: obstacle.name });
+      }
+      if (allowance < 0) continue;
+      // At most a little each step: an object put where it overlaps the robot does not throw it.
+      const out = Math.min(STUCK_STEP_MM, deepest.depth - allowance + WALL_GAP_MM);
+      pose = { ...pose, x: pose.x + deepest.normal.x * out, y: pose.y + deepest.normal.y * out };
     }
     return pose;
   }
@@ -927,6 +1048,76 @@ export class Simulation {
   }
 
   /**
+   * A moving part's motor may not turn on into what holds its part (see `holds`): it is put back
+   * to where it was held, and a hold ends when the motor turns the other way. Gives the motors
+   * held this step.
+   */
+  private holdParts(before: ReadonlyMap<PortName, number>): Set<PortName> {
+    const held = new Set<PortName>();
+    const moving = this.physics?.moving ?? [];
+    for (const [port, hold] of [...this.holds]) {
+      const motor = this.motors.get(port);
+      if (!motor) continue;
+      const turned = motor.angle - (before.get(port) ?? motor.angle);
+      const shaftTurned = motor.counterclockwise ? -turned : turned;
+      if (Math.sign(shaftTurned) === -hold.sign && Math.abs(shaftTurned) > 1e-9) {
+        // It turns back: free again, and a claw lets go.
+        this.holds.delete(port);
+        this.released.add(port);
+        if (hold.gripped) {
+          const parts = moving.flatMap((part, i) => (part.port === port ? [i] : []));
+          for (const index of this.physics!.pushable?.release(parts) ?? []) {
+            this.contacts.push({
+              t: this.time,
+              kind: 'release',
+              what: this.physics!.pushable!.solids[index]!.name,
+            });
+          }
+        }
+        continue;
+      }
+      if (Math.sign(this.shaft(port) - hold.angle) === hold.sign) {
+        // Back to where it was held.
+        const back = hold.angle * (motor.counterclockwise ? -1 : 1);
+        motor.angle = back;
+        held.add(port);
+      }
+    }
+    return held;
+  }
+
+  /** The moving parts' motors whose part presses into something after this step. */
+  private heldAfterStep(): Set<PortName> {
+    const held = new Set<PortName>();
+    const world = this.physics?.pushable;
+    const moving = this.physics?.moving ?? [];
+    if (!world) return held;
+    const released = new Set(this.released);
+    this.released.clear();
+    moving.forEach((part, i) => {
+      // Held: deeper than the tolerance, and deeper than a step ago (a part that comes out of
+      // what it squeezed is not held).
+      const depth = world.depth(i);
+      const before = released.has(part.port) ? depth : (this.partDepths[i] ?? 0);
+      this.partDepths[i] = depth;
+      if (held.has(part.port) || depth <= HELD_MM || depth <= before + 1e-3) return;
+      const motor = this.motors.get(part.port);
+      if (!motor) return;
+      held.add(part.port);
+      if (!this.holds.has(part.port)) {
+        // Held: it may go back, not on. The sign is the way its shaft was turning.
+        const speed = motor.counterclockwise ? -motor.speed : motor.speed;
+        this.holds.set(part.port, {
+          angle: this.shaft(part.port),
+          sign: Math.sign(speed) || 1,
+          gripped: false,
+        });
+      }
+    });
+    return held;
+  }
+
+  /**
    * A wheel that something stopped does not turn: its motor gets only what the wheel really did,
    * a motor slower than the stall speed while its reference is not is counting towards a stall,
    * and a drive base move waits while its wheels are held (see the file's header).
@@ -937,6 +1128,8 @@ export class Simulation {
     pose: { x: number; y: number; heading: number },
     ms: number,
     t: number,
+    /** Moving parts' motors that something holds this step: they do not turn. */
+    heldPorts: ReadonlySet<PortName> = new Set(),
   ): void {
     const dt = ms / 1000;
     const prev = this.pose;
@@ -968,6 +1161,13 @@ export class Simulation {
         }
         if (motor.driven) ratios.push(ratio);
       }
+      if (heldPorts.has(port) && done === undefined) {
+        // A moving part's motor that something holds: it stays where it was held.
+        const hold = this.holds.get(port);
+        if (hold) motor.angle = hold.angle * (motor.counterclockwise ? -1 : 1);
+        ratio = 0;
+        if (!motor.driven && motor.command.kind === 'move') motor.command.t0 += ms;
+      }
       motor.measured = (turned * ratio) / dt;
       const wanted = Math.abs(reference.get(port) ?? 0);
       if (wanted >= STALL_SPEED && Math.abs(motor.measured) < STALL_SPEED) {
@@ -975,6 +1175,7 @@ export class Simulation {
         motor.stallMs += ms;
         if (was < STALL_MS && motor.stallMs >= STALL_MS) {
           this.contacts.push({ t, kind: 'stall', what: port });
+          this.gripWith(port, t);
         }
       } else {
         motor.stallMs = 0;
@@ -1011,6 +1212,22 @@ export class Simulation {
     const now = this.counted(drive);
     if (!command.heading) command.startHeading = now.heading;
     if (!command.distance) command.startDistance = now.distance;
+  }
+
+  /** A moving part's motor stalled: what its parts hold between them is glued (13d, D3). */
+  private gripWith(port: PortName, t: number): void {
+    const world = this.physics?.pushable;
+    const moving = this.physics?.moving ?? [];
+    const parts = moving.flatMap((part, i) => (part.port === port ? [i] : []));
+    if (!world || parts.length === 0) return;
+    const gripped = world.grip(parts);
+    if (gripped.length === 0) return;
+    const hold = this.holds.get(port);
+    if (hold) hold.gripped = true;
+    else this.holds.set(port, { angle: this.shaft(port), sign: 1, gripped: true });
+    for (const index of gripped) {
+      this.contacts.push({ t, kind: 'grip', what: world.solids[index]!.name });
+    }
   }
 
   /** The last frame, so playback ends where the robot did. */

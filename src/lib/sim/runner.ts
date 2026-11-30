@@ -20,6 +20,7 @@ import { place } from '../geometry/rect';
 import { PYBRICKS_FILES, simModule } from './pybricks';
 import { MovableObjects, movable, solidFootprint, type Rapier, type Solid } from '../physics/world';
 import type { SimContact, SimPhysics } from './engine';
+import { boxRect, type MovingGeometry, type RobotBox } from '../ldraw/moving';
 import {
   DEFAULT_COLORS,
   DISTANCE_MAX_MM,
@@ -66,7 +67,13 @@ export interface SimInput {
    * Solid objects and stalls (ADR 0020, step 13a): the mat's objects, solid; walls and objects
    * stop the robot, its wheels stop, and its motors stall. Absent or `null`: as before.
    */
-  readonly physics?: { readonly solids: readonly Solid[] } | null;
+  readonly physics?: {
+    readonly solids: readonly Solid[];
+    /** The robot's moving parts (13c), from its LEGO model (../ldraw/moving.ts). */
+    readonly moving?: readonly MovingGeometry[];
+    /** The boxes of its parts that do not move; absent: its outline as one box. */
+    readonly body?: readonly RobotBox[];
+  } | null;
 }
 
 export interface SimSensor {
@@ -114,6 +121,8 @@ export interface SimResult {
   readonly physics: {
     readonly pushable: readonly Solid[];
     readonly contacts: readonly SimContact[];
+    /** The moving parts, in the order of each frame's `parts` angles. */
+    readonly moving?: readonly { readonly name: string; readonly port: PortName }[];
   } | null;
   /** The DriveBase the program made: its idea of the wheels, for comparing with the robot. */
   readonly programDrive: {
@@ -174,8 +183,9 @@ export async function runProgram(
 ): Promise<SimResult> {
   const walls = input.mat.walls ?? true;
   const solids = input.physics?.solids ?? null;
+  const moving = input.physics?.moving ?? [];
   let pushable: MovableObjects | null = null;
-  if (solids?.some(movable)) {
+  if (solids && (solids.some(movable) || moving.length > 0)) {
     if (!options.loadRapier) throw new Error('The physics engine is not loaded.');
     pushable = new MovableObjects(
       await options.loadRapier(),
@@ -184,6 +194,8 @@ export async function runProgram(
       {
         outline: input.robot.outline ?? { minX: -60, maxX: 60, minY: -50, maxY: 50 },
         heightMm: input.robot.heightMm ?? 100,
+        ...(input.physics?.body ? { body: input.physics.body } : {}),
+        moving,
       },
       input.start,
     );
@@ -194,6 +206,11 @@ export async function runProgram(
           .filter((solid) => !movable(solid))
           .map((solid) => ({ name: solid.name, footprint: solidFootprint(solid) })),
         pushable,
+        moving,
+        ...(input.physics?.body ? { bodyRects: input.physics.body.map(boxRect) } : {}),
+        heights: (pushable?.solids ?? []).map((solid) =>
+          solid.shape === 'ball' ? solid.lengthMm : solid.heightMm,
+        ),
       }
     : null;
   /** What the distance and touch sensors can meet now. */
@@ -402,7 +419,13 @@ export async function runProgram(
     sensorsMissing: [...sensorsMissing],
     wallContacts: [...sim.wallContacts],
     physics: physics
-      ? { pushable: pushable ? [...pushable.solids] : [], contacts: [...sim.contacts] }
+      ? {
+          pushable: pushable ? [...pushable.solids] : [],
+          contacts: [...sim.contacts],
+          ...(moving.length > 0
+            ? { moving: moving.map(({ name, port }) => ({ name, port })) }
+            : {}),
+        }
       : null,
     programDrive,
   };
