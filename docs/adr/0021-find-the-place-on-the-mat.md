@@ -1,11 +1,12 @@
 # ADR 0021: Knowing where the robot is: following a line, and squaring up on a line or a wall (a plan)
 
-- Status: **Proposed** 2026-11-30. The maintainer asked for this design and said to propose
-  before building ("ถ้ามีอะไร เสนอก็ เสนอมาก่อนได้เลย", "if you have suggestions, propose them
-  first"). Nothing is built. **D1 was answered the same day:** build it as milestone 14, in the
-  recommended order ("เห็นด้วยตามที่แนะนำ", "agreed, as recommended"), and keep "Line up" (14c)
-  as recommended, after 14d. The maintainer asked to see a clickable mockup before D2 to D8; its
-  findings are in "Found with the mockup" below. D2 to D8 wait for the maintainer.
+- Status: **Accepted** 2026-11-30, every recommended option. The maintainer asked for this
+  design and said to propose before building ("ถ้ามีอะไร เสนอก็ เสนอมาก่อนได้เลย", "if you have
+  suggestions, propose them first"). D1 was answered first: build it as milestone 14, in the
+  recommended order ("เห็นด้วยตามที่แนะนำ", "agreed, as recommended"), keeping "Line up" (14c)
+  after 14d. After trying the clickable mockup, they accepted D2 to D8 as recommended ("ทำต่อตามที่
+  แนะนำมาได้เลย ลองเล่นแล้วโอเค", "carry on as recommended, I tried it and it's fine"). The
+  mockup's findings are in "Found with the mockup" below. Built so far: see "Built" sections.
 - Date: 2026-11-30
 - Builds on: [ADR 0016](0016-robots-and-mats.md) (the Mats page and its Path tab, the colour sensor
   reading the mat, how sure a run is) and [ADR 0010](0010-simple-blocks.md) (the simple blocks a
@@ -326,7 +327,7 @@ Walls round the mat  [✓]
 - 14e works with whichever reset moves exist, so it could follow the first of them. It shows the
   most once there are several.
 
-## Decisions for the maintainer
+## Decisions for the maintainer (all answered 2026-11-30 as recommended)
 
 - **D1 · Build it, and in what order?** **Answered 2026-11-30: yes, as recommended**
   ("เห็นด้วยตามที่แนะนำ"). Recommended was: yes, as milestone 14, in this order:
@@ -399,7 +400,7 @@ With these made-up numbers, the example path (three resets, about 3.1 m of drivi
 73 mm, 9 in 10. The same moves driven by distance and angle only end within 256 mm. The numbers
 come from the made-up drift and show the idea, not the real robot.
 
-## Consequences (if accepted)
+## Consequences (as accepted)
 
 - **Roadmap:** milestone 14, after the Path tab of milestone 7. It does not wait for milestone
   13: section 5's wall rule is a small forerunner of 13a.
