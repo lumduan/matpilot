@@ -1,11 +1,18 @@
 # ADR 0020: Physics on the mat: solid objects, moving parts, grabbing and letting go (a plan)
 
-- Status: **Proposed** 2026-11-29. The maintainer asked for this plan to be written now and kept
-  up to date as the work comes nearer, because it will be built ("ยังไงก็ต้องทำอยู่แล้ว", "it has
-  to be done anyway"). That answers D1's "whether". **D6 was answered the same day:** weights
-  are typed in grams, and the heavy SPIKE parts are weighed once into a table. D1's "when", D2
-  to D5 and D7 to D9 wait for the maintainer.
-- Date: 2026-11-29
+- Status: **Accepted** 2026-11-30. Proposed 2026-11-29: the maintainer asked for this plan to be
+  written then and kept up to date as the work comes nearer, because it will be built
+  ("ยังไงก็ต้องทำอยู่แล้ว", "it has to be done anyway"). D6 was answered on 2026-11-29. **On
+  2026-11-30 the maintainer accepted every other recommendation** (D1: "เริ่มเลย", "start now";
+  D2 to D5 and D7 to D9: "เห็นด้วย", "agreed"). They also settled two things this plan had left
+  open:
+  - **No new page:** physics goes into the Mats, Robots and Blocks pages, with a "try the
+    mechanism" corner ("เห็นด้วยตามที่แนะนำ", "agreed, as recommended"). See "Where it goes in
+    the pages" below.
+  - **A clickable mockup comes first,** as it did for ADR 0021 ("เห็นด้วย"). It is built, with
+    two example LEGO models ("The mockup and the example models", below). Its findings are
+    recorded here once the maintainer has tried it.
+- Date: 2026-11-29; accepted 2026-11-30
 - Builds on: [ADR 0016](0016-robots-and-mats.md) (running a program on a mat: the engine, the
   sensors, how sure a run is) and [ADR 0017](0017-lego-part-builder.md) (a robot from its LEGO®
   model: the reader, the size table, the 3D view).
@@ -171,10 +178,13 @@ show. Rough size, against what was built for ADR 0016:
 ## Decisions for the maintainer
 
 - **D1 · Do it, and when?** **Answered 2026-11-29: it will be built** ("ยังไงก็ต้องทำอยู่แล้ว").
-  When is open. Recommended: after the real-world checks of milestones 7 and 10, the run on the
-  real mat and the model against a ruler. Physics builds on both, so they should match the real
-  robot first.
-- **D2 · The physics engine.** Recommended: **Rapier's deterministic build.**
+  **When: answered 2026-11-30: start now** ("เริ่มเลย"), with the real-world checks of milestones
+  7 and 10 (the run on the real mat, the model against a ruler) done alongside. The building does
+  not wait for them. Comparing a physics run with the real robot does, so they should be done
+  before that comparison is trusted.
+  - This ADR had recommended waiting for those checks. On 2026-11-30 the recommendation offered
+    was to start now with the checks alongside, and the maintainer accepted it.
+- **D2 · The physics engine.** **Accepted 2026-11-30: Rapier's deterministic build.**
   - It gives the same result on every computer, so a teammate's run matches yours.
   - Its licence fits, it is maintained, and its size is in the middle.
   - Alternatives:
@@ -183,17 +193,18 @@ show. Rough size, against what was built for ADR 0016:
     - Jolt: smaller and fast, but whether it gives the same result on every computer is unclear.
   - Check the choice with a small trial at the start of 13a: the load time on a school laptop, a
     box pushed, a claw closing.
-- **D3 · How a grip works.** Recommended: **glue first (13d), friction later or never (13e).**
+- **D3 · How a grip works.** **Accepted 2026-11-30: glue first (13d), friction later or never
+  (13e).**
   - In every engine, a grip held by friction shakes, slips or throws the object unless it is
     tuned for each object.
   - Glue behaves the same every time, which a child can plan with.
-- **D4 · How moving parts are marked.** Recommended: **a submodel in Studio, with its origin on
-  the axle.**
+- **D4 · How moving parts are marked.** **Accepted 2026-11-30: a submodel in Studio, with its
+  origin on the axle.**
   - The page asks which motor moves it, about which axis, and the gear ratio. The ratio can also
     be measured: turn the motor 360° and read how far the arm turned.
   - Alternative: tap the moving parts in the 3D view. No Studio work, but parts are picked one by
     one.
-- **D5 · Collision shapes.** Recommended:
+- **D5 · Collision shapes.** **Accepted 2026-11-30:**
   - each part's box first, with wheels and round parts as cylinders;
   - later, convex pieces for L-shaped parts, worked out once per part by
     `scripts/ldraw-library.mjs` from the shapes subset, and never in the browser.
@@ -216,17 +227,74 @@ show. Rough size, against what was built for ADR 0016:
       someone weighs one.
   - **Not used:** BrickLink's catalogue weights (section 4). MatPilot cannot fetch them, copying
     them needs BrickLink's terms checked, and BrickLink calls them a general guide.
-- **D7 · The robot when it pushes.** Recommended: **a kinematic robot**: it moves exactly as told,
+- **D7 · The robot when it pushes.** **Accepted 2026-11-30: a kinematic robot**: it moves exactly as told,
   as today, and stops at walls and fixed objects.
   - Later, only if runs on the real mat show the need: a heavy object slowing the robot, and
     wheels slipping.
   - Alternative: a fully physical robot, with wheels held by friction. Truer, but it changes
     every run that works today and needs much tuning.
-- **D8 · How sure a run is, with objects.** Recommended: later (13e). Until then, how sure a run
+- **D8 · How sure a run is, with objects.** **Accepted 2026-11-30: later (13e).** Until then, how sure a run
   is shows the robot's spread only, and says that objects are not run again.
-- **D9 · Part of the first usable release?** Recommended: no.
+- **D9 · Part of the first usable release?** **Accepted 2026-11-30: no.**
 
-## Consequences (if accepted)
+## Where it goes in the pages (decided 2026-11-30)
+
+No page of its own: a physics run is still a run on a mat, of the same program, with the same
+robot.
+
+| What                                                                 | Where                                                                   |
+| -------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Objects with a shape, a size, a weight, and "fixed"                  | The Mats page, Mat tab: today's "Solid object" areas become them        |
+| The run with physics, from above or in 3D (13b)                      | The Mats page's run, with a switch between the view from above and 3D   |
+| What happened: touches, pushes, stalls, grips, letting go            | The run's review, as lines with their time                              |
+| Moving parts (D4), with their motor, axis and gear ratio             | The Robots page, in the LEGO model dialog                               |
+| The robot's weight, and the heavy SPIKE parts' table (D6)            | The Robots page, beside the moving parts                                |
+| "Try the mechanism": turn a moving part, or close it until it stalls | The Robots page, in the LEGO model dialog, with nothing sent to the hub |
+| "Run until it stalls" and "is stalled?"                              | The Blocks page, with the motor blocks                                  |
+
+## The mockup and the example models (2026-11-30)
+
+**The mockup** is a private claude.ai artifact the maintainer can open:
+https://claude.ai/artifact/JB6BQW2ZorbWmZd2jiZ6Gy.
+
+- **It runs no physics engine.** Two runs are scripted by this ADR's rules:
+  - **grab and carry:** drive, close the claw until it stalls, glue, turn, drive, open, back up;
+  - **push a box:** the robot pushes it to the wall and is blocked.
+- **Each can be switched to "today":**
+  - grab and carry stops at "until it stalls", which today's simulated `pybricks` does not run;
+  - push a box passes through the box and stops at the wall by milestone 14's wall rule.
+- **It shows the pages above**, drawn as MatPilot's.
+- **Two of its rules are examples, not decisions:**
+  - an object over 200 g slips out of this claw. The real limit comes from the motor's
+    strength, in 13d;
+  - a blocked move ends after its motors have stalled. How a blocked `DriveBase` move ends on
+    the hub has not been read from the firmware yet: 13a must cite it before the engine copies
+    it.
+- **The mockup, unlike MatPilot, loads three.js from jsDelivr,** because a claude.ai artifact
+  cannot serve files of its own. MatPilot keeps serving three.js itself (hard constraint 3).
+
+**Two example LEGO models**, sent to the maintainer, were written for it. They are not in the
+repository yet: 13c can take them as its test models.
+
+- **`claw-bot.ldr`:** a SPIKE Prime driving base with a two-finger claw, 21 parts.
+  - The chassis: an 11 × 15 frame on two large motors, with 56 mm wheels and a ball caster.
+  - Two colour sensors look down, 32 mm apart.
+  - A medium motor turns two meshing 24-tooth gears. Each finger, with its gear and axle, is a
+    submodel with its origin on its axle, as D4 says: `claw-right.ldr` (ratio 1) and
+    `claw-left.ldr` (ratio −1).
+  - **MatPilot's reader** (`readLdraw`, `robotFromModel`, `packModel`) gets:
+    - 56 mm wheels, a 104 mm track, the large motors driving, the left one turned round;
+    - both colour sensors 54 mm ahead of the axle and 16 mm to each side, 8 mm above the floor,
+      looking down;
+    - the medium motor as a motor that drives nothing;
+    - the front from the colour sensors;
+    - no notes, no unknown parts, and every shape found (14 of them).
+  - The parts come from the library MatPilot serves. They were placed by their sizes and hole
+    positions, not checked against a set's parts list, and not built: Studio may show some parts
+    as not connected.
+- **`game-block.ldr`:** 16 Technic bricks 1 × 4, 32 × 32 × 40 mm.
+
+## Consequences (as accepted)
 
 - **Roadmap:** milestone 13, after milestones 7 and 10.
 - **The engine:**
