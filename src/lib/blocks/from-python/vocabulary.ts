@@ -6,6 +6,7 @@
  * list cannot drift from what the converter accepts.
  */
 import { XBOX_BUTTONS } from '../../controller/xbox';
+import { DEFAULT_LINE, LINE_NAMES as LINE } from '../../robots/line-program';
 import {
   BUTTON_OPTIONS,
   ICON_OPTIONS,
@@ -151,6 +152,36 @@ const TOP: readonly Word[] = [
     'set movement speed to …',
     'mp_move_speed',
     'set_movement_speed(${50})',
+  ),
+  word(
+    LINE.untilLine,
+    'function',
+    '(colour_sensor_c, 1)',
+    `Drives straight until the colour sensor is over the line, then stops: 1 forward, -1 backward. If it finds no line within ${LINE.searchMm} mm (in Config), it stops and beeps.`,
+    `${LINE.untilLine}(colour_sensor_c, 1)`,
+    'move … until … sees the line',
+    'mp_move_until',
+    `${LINE.untilLine}(\${colour_sensor_c}, \${1})`,
+  ),
+  word(
+    LINE.untilColor,
+    'function',
+    '(colour_sensor_c, 1, Color.RED)',
+    `Drives straight until the colour sensor sees the colour, then stops: 1 forward, -1 backward. If it finds nothing within ${LINE.searchMm} mm (in Config), it stops and beeps.`,
+    `${LINE.untilColor}(colour_sensor_c, 1, Color.RED)`,
+    'move … until … sees …',
+    'mp_move_until',
+    `${LINE.untilColor}(\${colour_sensor_c}, \${1}, Color.\${RED})`,
+  ),
+  word(
+    LINE.setLine,
+    'function',
+    '(on_line, on_mat)',
+    `What the colour sensor reads on the line and on the mat beside it, in %. ${LINE.untilLine} stops halfway between the two. Until it runs: ${DEFAULT_LINE.onLine} and ${DEFAULT_LINE.onMat}, a black line on a white mat.`,
+    `${LINE.setLine}(${DEFAULT_LINE.onLine}, ${DEFAULT_LINE.onMat})`,
+    'set the line: on the line … %, on the mat … %',
+    'mp_line_set',
+    `${LINE.setLine}(\${${DEFAULT_LINE.onLine}}, \${${DEFAULT_LINE.onMat}})`,
   ),
   word(
     'wait_for_motors',

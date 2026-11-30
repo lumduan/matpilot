@@ -20,6 +20,7 @@ import {
   motorSpeedAt,
   need,
   needImport,
+  needLine,
   negated,
   portDevice,
   portDeviceAt,
@@ -29,6 +30,14 @@ import {
 import { motorCount, motorsOf } from './more-motors';
 import { SHADOW } from './simple-definitions';
 import { MOVEMENT_SPEED_FUNCTION, movementSpeedHelper } from '../robots/drive-program';
+import {
+  DEFAULT_LINE,
+  LINE_NAMES,
+  seesLineHelper,
+  setLineHelper,
+  untilColorHelper,
+  untilLineHelper,
+} from '../robots/line-program';
 
 /** "set movement speed": shared with a path drawn on the mat (../robots/drive-program.ts). */
 const SET_MOVEMENT_SPEED = movementSpeedHelper(ROBOT.robot);
@@ -114,6 +123,30 @@ export function registerSimpleGenerators(): void {
     robotName(block);
     needImport('math');
     return `${helper('drive_with_steering', DRIVE_WITH_STEERING)}(${arg(block, 'STEERING', '0')})\n`;
+  };
+  // "move … until … sees …" and "set the line" (ADR 0021): helpers shared with a path drawn on the
+  // mat (../robots/line-program.ts, which cites the Pybricks names they use).
+  forBlock['mp_move_until'] = (block) => {
+    const robot = robotName(block);
+    const sensor = portDevice(block, 'PORT', 'ColorSensor');
+    const direction = block.getFieldValue('DIRECTION') === 'BACKWARD' ? '-1' : '1';
+    const target = block.getFieldValue('TARGET') as string;
+    needLine(true);
+    need('pybricks.tools', 'wait');
+    // The helper beeps when it gives up.
+    const hub = hubName();
+    if (target === 'LINE') {
+      helper(LINE_NAMES.seesLine, seesLineHelper());
+      return `${helper(LINE_NAMES.untilLine, untilLineHelper(robot, hub))}(${sensor}, ${direction})\n`;
+    }
+    need('pybricks.parameters', 'Color');
+    return `${helper(LINE_NAMES.untilColor, untilColorHelper(robot, hub))}(${sensor}, ${direction}, Color.${target})\n`;
+  };
+  forBlock['mp_line_set'] = (block) => {
+    needLine(false);
+    const onLine = arg(block, 'ON_LINE', String(DEFAULT_LINE.onLine));
+    const onMat = arg(block, 'ON_MAT', String(DEFAULT_LINE.onMat));
+    return `${helper(LINE_NAMES.setLine, setLineHelper())}(${onLine}, ${onMat})\n`;
   };
   forBlock['mp_move_stop'] = (block) => `${robotName(block)}.brake()\n`;
   forBlock['mp_move_speed'] = (block) => {
