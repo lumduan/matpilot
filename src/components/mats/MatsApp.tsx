@@ -42,6 +42,7 @@ import {
   downSensors,
   pathProgram,
   planPath,
+  followItem,
   toLineItem,
   type NewItemKind,
   type PathSensing,
@@ -151,7 +152,8 @@ export function MatsApp() {
   const [pickMessage, setPickMessage] = useState<string | null>(null);
   const [measuring, setMeasuring] = useState<MatLine | null>(null);
   const sensorPorts = robot ? [...downSensors(robot).keys()] : [];
-  const needPixels = picking || path.items.some((item) => item.kind === 'toLine');
+  const needPixels =
+    picking || path.items.some((item) => item.kind === 'toLine' || item.kind === 'follow');
   const widthMm = mat?.widthMm ?? 0;
   const heightMm = mat?.heightMm ?? 0;
   const pixels = useMemo(
@@ -178,11 +180,12 @@ export function MatsApp() {
   const toLineWhy = !robot
     ? null
     : sensorPorts.length === 0
-      ? 'To a line needs a colour sensor looking down: add one on the Robots page.'
+      ? 'To a line and Follow line need a colour sensor looking down: add one on the Robots page.'
       : !mats.picture
         ? 'The mat’s picture is still being drawn.'
         : null;
-  const newItem = (kind: NewItemKind) => (kind === 'toLine' ? toLineItem(robot) : NEW_ITEMS[kind]);
+  const newItem = (kind: NewItemKind) =>
+    kind === 'toLine' ? toLineItem(robot) : kind === 'follow' ? followItem(robot) : NEW_ITEMS[kind];
   const plan = robot && placement ? planPath(placement, path.items, sensing) : null;
   const editPath = (next: Parameters<typeof path.change>[0]) => {
     path.change(next);
@@ -209,6 +212,7 @@ export function MatsApp() {
                 return [{ ...mark, kind: 'point', xMm: each.item.xMm, yMm: each.item.yMm }];
               case 'straight':
               case 'toLine':
+              case 'follow':
                 return [{ ...mark, kind: 'end', xMm: pose.xMm, yMm: pose.yMm }];
               case 'turn': {
                 const degrees = each.item.degrees;

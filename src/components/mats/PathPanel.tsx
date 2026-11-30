@@ -7,13 +7,19 @@ import type { PathDraft } from '@/lib/mats/path-edit';
 import {
   MAX_PATH_ITEMS,
   PATH_LIMITS,
+  edgeText,
   stepText,
   targetText,
   type NewItemKind,
   type PathItem,
   type PathPlan,
 } from '@/lib/mats/path';
-import { LINE_TARGETS, type LineTarget } from '@/lib/robots/line-program';
+import {
+  LINE_EDGES,
+  LINE_TARGETS,
+  type LineEdge,
+  type LineTarget,
+} from '@/lib/robots/line-program';
 
 const ADD: readonly { readonly kind: NewItemKind; readonly label: string }[] = [
   { kind: 'forward', label: 'Forward' },
@@ -21,6 +27,7 @@ const ADD: readonly { readonly kind: NewItemKind; readonly label: string }[] = [
   { kind: 'turn', label: 'Turn' },
   { kind: 'wait', label: 'Wait' },
   { kind: 'speed', label: 'Speed' },
+  { kind: 'follow', label: 'Follow line' },
   { kind: 'toLine', label: 'To a line' },
 ];
 
@@ -55,6 +62,13 @@ function MoveIcon({ item }: { item: PathItem }) {
           <>
             <path d="M2.5 12a5.5 5.5 0 1 1 11 0" />
             <path d="M8 12l3-4.5" />
+          </>
+        );
+      case 'follow':
+        return (
+          <>
+            <path d="M1.5 12c3 0 3-8 6.5-8s3.5 8 6.5 8" strokeWidth="2.5" opacity="0.35" />
+            <path d="M1.5 10c3 0 3-7 6.5-7s3.5 7 6.5 7" />
           </>
         );
       case 'toLine':
@@ -163,6 +177,78 @@ function MoveRow({
   onChange: (item: PathItem) => void;
 }) {
   switch (item.kind) {
+    case 'follow': {
+      const ports = sensorPorts.includes(item.port) ? sensorPorts : [item.port, ...sensorPorts];
+      const stopPorts = ports.filter((port) => port !== item.port);
+      return (
+        <span className="path-item-words">
+          follow the line with{' '}
+          <select
+            className="field-input path-choice"
+            aria-label={`Move ${number}: which colour sensor follows`}
+            value={item.port}
+            onChange={(event) => onChange({ ...item, port: event.target.value as PortName })}
+            data-testid="path-follow-row-port"
+          >
+            {ports.map((port) => (
+              <option key={port} value={port}>
+                {port}
+              </option>
+            ))}
+          </select>{' '}
+          on its{' '}
+          <select
+            className="field-input path-choice"
+            aria-label={`Move ${number}: which edge of the line`}
+            value={item.edge}
+            onChange={(event) => onChange({ ...item, edge: event.target.value as LineEdge })}
+            data-testid="path-follow-row-edge"
+          >
+            {LINE_EDGES.map((edge) => (
+              <option key={edge} value={edge}>
+                {edgeText(edge)}
+              </option>
+            ))}
+          </select>{' '}
+          edge{' '}
+          <select
+            className="field-input path-choice"
+            aria-label={`Move ${number}: when it stops`}
+            value={item.until === 'cross' && stopPorts.length > 0 ? `cross-${item.stopPort}` : 'mm'}
+            onChange={(event) => {
+              const value = event.target.value;
+              onChange(
+                value === 'mm'
+                  ? { ...item, until: 'mm' }
+                  : { ...item, until: 'cross', stopPort: value.slice(6) as PortName },
+              );
+            }}
+            data-testid="path-follow-row-until"
+          >
+            <option value="mm">for</option>
+            {stopPorts.map((port) => (
+              <option key={port} value={`cross-${port}`}>
+                until {port} sees the line
+              </option>
+            ))}
+          </select>
+          {item.until === 'mm' && (
+            <>
+              {' '}
+              <MoveNumber
+                value={item.mm}
+                label={`Move ${number}: how far to follow, in millimetres`}
+                {...PATH_LIMITS.followMm}
+                step={10}
+                onCommit={(mm) => onChange({ ...item, mm })}
+                testId="path-follow-mm"
+              />{' '}
+              mm
+            </>
+          )}
+        </span>
+      );
+    }
     case 'toLine': {
       const ports = sensorPorts.includes(item.port) ? sensorPorts : [item.port, ...sensorPorts];
       return (
@@ -449,7 +535,7 @@ export function PathPanel({
                     sensorPorts={sensorPorts}
                     onChange={(item) => onChange(each.id, item)}
                   />
-                  {each.item.kind === 'toLine' && blocks && (
+                  {(each.item.kind === 'toLine' || each.item.kind === 'follow') && blocks && (
                     <span className="path-item-blocks">{blocks.join(' · ')}</span>
                   )}
                   {planned?.resets && (

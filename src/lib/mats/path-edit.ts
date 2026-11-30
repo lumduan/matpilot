@@ -3,6 +3,8 @@
  * highlighted move (new moves go after it), and how the list is kept in this browser, one list
  * per mat. Not saved in the mat's file.
  */
+import { PORTS, type PortName } from '../blocks/pybricks';
+import { LINE_EDGES, LINE_TARGETS, type LineEdge, type LineTarget } from '../robots/line-program';
 import { MAX_PATH_ITEMS, cleanItem, type PathItem } from './path';
 
 export interface ListedItem {
@@ -72,6 +74,7 @@ export function selectItem(draft: PathDraft, id: string | null): PathDraft {
 
 const isNumber = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value);
+const isPort = (value: unknown): value is PortName => PORTS.includes(value as PortName);
 
 /** A move read back strictly: anything else is dropped. */
 export function readItem(value: unknown): PathItem | null {
@@ -95,6 +98,30 @@ export function readItem(value: unknown): PathItem | null {
       return isNumber(each.seconds) ? cleanItem({ kind: 'wait', seconds: each.seconds }) : null;
     case 'speed':
       return isNumber(each.percent) ? cleanItem({ kind: 'speed', percent: each.percent }) : null;
+    case 'toLine':
+      return isPort(each.port) && (LINE_TARGETS as readonly unknown[]).includes(each.target)
+        ? cleanItem({
+            kind: 'toLine',
+            port: each.port,
+            target: each.target as LineTarget,
+            backward: each.backward === true,
+          })
+        : null;
+    case 'follow':
+      return isPort(each.port) &&
+        isPort(each.stopPort) &&
+        (LINE_EDGES as readonly unknown[]).includes(each.edge) &&
+        (each.until === 'mm' || each.until === 'cross') &&
+        isNumber(each.mm)
+        ? cleanItem({
+            kind: 'follow',
+            port: each.port,
+            stopPort: each.stopPort,
+            edge: each.edge as LineEdge,
+            until: each.until,
+            mm: each.mm,
+          })
+        : null;
     default:
       return null;
   }

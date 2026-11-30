@@ -154,6 +154,39 @@ describe('blocks handed over from the Mats page', () => {
     expect(describeSteps(finding)).toBe('searches for the line');
   });
 
+  it('take “follow the line” (ADR 0021, 14d), as its two blocks', async () => {
+    const following = [
+      { kind: 'line', onLine: 9, onMat: 91 },
+      { kind: 'follow', port: 'C', edge: 'LEFT', mm: 400 },
+      { kind: 'followUntil', port: 'C', edge: 'RIGHT', stopPort: 'D' },
+    ] as const;
+    expect(readIncoming(incomingData('Follow', following))?.steps).toEqual(following);
+    for (const bad of [
+      { kind: 'follow', port: 'C', edge: 'UP', mm: 400 },
+      { kind: 'follow', port: 'C', edge: 'LEFT', mm: 0 },
+      { kind: 'followUntil', port: 'C', edge: 'LEFT', stopPort: 'X' },
+    ]) {
+      expect(
+        readIncoming(JSON.stringify({ from: 'mats', steps: [bad] })),
+        JSON.stringify(bad),
+      ).toBeNull();
+    }
+    const { types, code } = await blocksOf(stepsToBlocks(following)!);
+    expect(types).toEqual([
+      'mp_program',
+      'mp_line_set',
+      'math_number',
+      'math_number',
+      'mp_follow_line',
+      'math_number',
+      'mp_follow_line_until',
+    ]);
+    expect(code).toMatch(
+      /set_line\(9, 91\)\n\s*follow_line\(colour_sensor_c, 1, 400\)\n\s*follow_line_until\(colour_sensor_c, -1, colour_sensor_d\)/,
+    );
+    expect(describeSteps(following)).toBe('line following');
+  });
+
   it('say what they are on the Blocks page', () => {
     expect(describeSteps(steps)).toBe('moves and a turn');
     expect(

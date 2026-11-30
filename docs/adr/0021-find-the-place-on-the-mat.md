@@ -6,9 +6,9 @@
   recommended order ("เห็นด้วยตามที่แนะนำ", "agreed, as recommended"), keeping "Line up" (14c)
   after 14d. After trying the clickable mockup, they accepted D2 to D8 as recommended ("ทำต่อตามที่
   แนะนำมาได้เลย ลองเล่นแล้วโอเค", "carry on as recommended, I tried it and it's fine"). The
-  mockup's findings are in "Found with the mockup" below. **Built:** step 14b on 2026-11-30
-  (lines on the mat, "set the line", "move … until … sees …", "To a line"); 14a, 14d, 14c and
-  14e follow, in that order.
+  mockup's findings are in "Found with the mockup" below. **Built:** steps 14b and 14d on 2026-11-30
+  (lines on the mat, "set the line", "move … until … sees …", "To a line", "Follow line"); 14a,
+  14c and 14e follow, in that order.
 - Date: 2026-11-30
 - Builds on: [ADR 0016](0016-robots-and-mats.md) (the Mats page and its Path tab, the colour sensor
   reading the mat, how sure a run is) and [ADR 0010](0010-simple-blocks.md) (the simple blocks a
@@ -441,6 +441,33 @@ come from the made-up drift and show the idea, not the real robot.
   - A test runs the path's Python in MicroPython with the simulated `pybricks` on a picture
     with a line. It stops within 4 mm of the plan.
 - **Checks:** `docs/compatibility.md`, "Finding the robot's place again", checks 1 to 5.
+
+## Built (2026-11-30): step 14d, "Follow line"
+
+- **The helpers** (`src/lib/robots/line-program.ts`) are one sensor on one edge (D8):
+  - `steer_on_line` is `robot.drive(FOLLOW_SPEED_MM_S, edge * FOLLOW_GAIN * error)` every 10 ms;
+  - `follow_line` runs it for so many mm;
+  - `follow_line_until` runs it until the other sensor meets a line it was not already on, or
+    `LINE_SEARCH_MM`, then beeps and prints.
+- **The steering strength follows the speed:** `FOLLOW_GAIN = FOLLOW_SPEED_MM_S / 100` (150 mm/s
+  by default), in Config.
+  - Chosen on the page's simulation: the sensor held the edge of a straight line exactly, 60 or
+    110 mm ahead of the axle.
+  - Twice as strong wobbled (60 mm) and circled (110 mm).
+  - At 1.5 the tightest turn is about 13 cm across, so a sharp corner loses the line: stop at the
+    crossing and turn. The Docs say so.
+  - It is to be checked on the real mat (`docs/compatibility.md`, check 7).
+- **The blocks:** "follow the line with … on its … edge for … mm" and "… until … sees the line".
+- **On the Path tab, "Follow line"** runs the same rule over the mat's picture and draws the
+  curve.
+  - Every later move is planned from where it ends.
+  - It says when the robot loses the line (only the mat for 120 mm), turns round instead of
+    following (found with the mockup, point 3, for the planned run), reaches the mat's edge,
+    finds no crossing, or has one sensor where two are needed.
+  - A test runs the path's Python in the simulated `pybricks`. It ends within 10 mm and 3° of the
+    plan.
+- **Fixed on the way:** the Path tab's saved list dropped "To a line" moves on a reload (14b).
+  `readItem` now reads both new kinds back.
 
 ## Consequences (as accepted)
 

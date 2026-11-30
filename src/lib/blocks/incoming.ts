@@ -11,7 +11,7 @@
  * Python they make.
  */
 import type { PathStep } from '../mats/path';
-import { LINE_TARGETS, type LineTarget } from '../robots/line-program';
+import { LINE_EDGES, LINE_TARGETS, type LineEdge, type LineTarget } from '../robots/line-program';
 import { PORTS, type PortName } from './pybricks';
 
 export const INCOMING_KEY = 'matpilot.blocks.incoming.v1';
@@ -65,6 +65,14 @@ function readStep(step: unknown): PathStep | null {
       target: each.target as LineTarget,
     };
   }
+  const port = PORTS.includes(each.port as PortName) ? (each.port as PortName) : null;
+  const edge = LINE_EDGES.includes(each.edge as LineEdge) ? (each.edge as LineEdge) : null;
+  if (each.kind === 'follow' && port && edge && whole(each.mm, 10_000) && (each.mm as number) > 0) {
+    return { kind: 'follow', port, edge, mm: each.mm as number };
+  }
+  if (each.kind === 'followUntil' && port && edge && PORTS.includes(each.stopPort as PortName)) {
+    return { kind: 'followUntil', port, edge, stopPort: each.stopPort as PortName };
+  }
   return null;
 }
 
@@ -97,6 +105,7 @@ export function describeSteps(steps: readonly PathStep[]): string {
     count('speed') > 0 && (count('speed') === 1 ? 'a speed' : 'speeds'),
     count('untilLine') > 0 &&
       (count('untilLine') === 1 ? 'a search for the line' : 'searches for the line'),
+    count('follow') + count('followUntil') > 0 && 'line following',
   ].filter((word): word is string => Boolean(word));
   return words.length <= 1
     ? (words[0] ?? '')
@@ -153,6 +162,17 @@ function stepBlock(step: PathStep): BlockState {
           PORT: step.port,
           TARGET: step.target,
         },
+      };
+    case 'follow':
+      return {
+        type: 'mp_follow_line',
+        fields: { PORT: step.port, EDGE: step.edge },
+        inputs: { MM: numberShadow(step.mm) },
+      };
+    case 'followUntil':
+      return {
+        type: 'mp_follow_line_until',
+        fields: { PORT: step.port, EDGE: step.edge, STOP_PORT: step.stopPort },
       };
   }
 }

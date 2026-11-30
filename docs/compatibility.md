@@ -943,8 +943,8 @@ page, looking down, at the port the program uses.
 
 ## Finding the robot's place again (milestone 14)
 
-These check ADR 0021 on the real mat ([ADR 0021](adr/0021-find-the-place-on-the-mat.md)). Step
-14b is built: lines on the mat and **To a line**. The robot needs a colour sensor looking down,
+These check ADR 0021 on the real mat ([ADR 0021](adr/0021-find-the-place-on-the-mat.md)). Steps
+14b (lines on the mat and **To a line**) and 14d (**Follow line**) are built. The robot needs a colour sensor looking down,
 set on the Robots page at its real place. Checks 3 to 5 need the hub.
 
 1. On **Mats**, Mat tab, under **Lines on this mat**, press **Pick a line** and tap the mat's
@@ -966,6 +966,19 @@ set on the Robots page at its real place. Checks 3 to 5 need the hub.
 5. On a floor with no line for 2 m, run the move again: the robot stops after 1.5 m, beeps,
    and prints "Nothing found within 1500 mm: stopped." (Do not lift the robot to try this: a
    sensor in the air reads dark, as if it saw the line.)
+
+Checks 6 to 8 are step 14d, **Follow line** (built 2026-11-30).
+
+6. On the Path tab, put the robot with its colour sensor on the black line's edge, press
+   **Follow line**, choose that edge (left or right, seen the way the robot drives) and a
+   distance: the mat draws the curve along the edge, and the move says "✓ resets". Choose the
+   other edge: the move says the robot loses the line, or turns round.
+7. **Send to Blocks**, add, and Run on the hub: the robot follows the black line's edge for the
+   distance without wobbling off it. Try 500 mm. If it wobbles, lower `FOLLOW_SPEED_MM_S` in the
+   program's Config (the steering follows the speed); note the speed that works.
+8. With two colour sensors looking down: **Follow line** until the second sensor sees a crossing
+   line. On the hub the robot stops with that sensor on the crossing line; it beeps and prints
+   "No crossing line within 1500 mm: stopped." if there is none.
 
 ### Mats results
 

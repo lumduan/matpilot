@@ -6,6 +6,7 @@ import { colorNameOf, reflectionOfColor } from './lines';
 import {
   cleanItem,
   downSensors,
+  followItem,
   planPath,
   pathProgram,
   stepText,
@@ -284,5 +285,90 @@ describe('“To a line” on a path (ADR 0021)', () => {
     const end = result.frames.at(-1)!.pose;
     expect(Math.abs(end.yMm - plan.end.yMm)).toBeLessThan(1);
     expect(Math.abs(end.xMm - first.xMm)).toBeLessThan(4);
+  });
+});
+
+describe('“Follow line” on a path (ADR 0021, 14d)', () => {
+  const robot = {
+    ...newRobot('Follower'),
+    sensors: [
+      { type: 'color' as const, port: 'C' as const, xMm: 60, yMm: 30, facing: 'down' as const },
+      { type: 'color' as const, port: 'D' as const, xMm: 60, yMm: -30, facing: 'down' as const },
+    ],
+  };
+  // A black line along x at y = 500 to 520, and a crossing strip at x = 1200 to 1220.
+  const pixels = testPicture(2000, 1000, [
+    { x: 100, y: 500, w: 1700, h: 20, rgb: [20, 20, 20] },
+    { x: 1200, y: 300, w: 20, h: 400, rgb: [20, 20, 20] },
+  ]);
+  const sensing: PathSensing = {
+    widthMm: 2000,
+    heightMm: 1000,
+    reflectionAt: (x, y) => reflectionOfColor(spotColor(pixels, { x, y })),
+    colorAt: (x, y) => colorNameOf(spotColor(pixels, { x, y })),
+    line: { onLine: 7.8, onMat: 100, color: 'NONE' },
+    sensors: downSensors(robot),
+  };
+  // C (on the robot's left) sits on the line's right edge (y = 500) driving +x.
+  const from = { xMm: 200, yMm: 472, headingDeg: 0 };
+  const follow = (extra: Partial<Extract<PathItem, { kind: 'follow' }>> = {}): PathItem =>
+    ({ ...followItem(robot), edge: 'RIGHT', ...extra }) as PathItem;
+
+  it('follows the line’s edge and stops where the other sensor meets a crossing', () => {
+    expect(followItem(robot)).toMatchObject({ port: 'C', stopPort: 'D', until: 'cross' });
+    const plan = planPath(from, [follow()], sensing);
+    const end = plan.items[0]!;
+    expect(end.problems).toEqual([]);
+    expect(end.resets).toBe('on the line’s right edge, facing along it');
+    // D, 60 mm ahead of the axle, reaches the crossing at x = 1200.
+    expect(end.pose.xMm).toBeGreaterThan(1130);
+    expect(end.pose.xMm).toBeLessThan(1145);
+    expect(Math.abs(end.pose.headingDeg)).toBeLessThan(3);
+    expect(plan.steps[0]).toEqual({ kind: 'line', onLine: 7.8, onMat: 100 });
+    expect(stepText(plan.steps[1]!)).toBe(
+      'follow the line with C on its right edge until D sees the line',
+    );
+    expect(plan.segments.length).toBeGreaterThan(10);
+    // For a distance instead.
+    const far = planPath(from, [follow({ until: 'mm', mm: 400 })], sensing).items[0]!;
+    expect(far.pose.xMm).toBeCloseTo(600, -1);
+  });
+
+  it('says when it loses the line, or lacks a second sensor', () => {
+    // Above the line, following its right edge: it steers away and loses it.
+    const lost = planPath({ ...from, yMm: 540 }, [follow({ until: 'mm', mm: 600 })], sensing)
+      .items[0]!;
+    expect(lost.problems[0]).toContain('loses the line');
+    expect(lost.resets).toBeNull();
+    const same = planPath(from, [follow({ stopPort: 'C' })], sensing).items[0]!;
+    expect(same.problems[0]).toContain('two colour sensors');
+  });
+
+  it('runs on the mat and ends where the plan says', async () => {
+    const plan = planPath(from, [follow()], sensing);
+    const code = pathProgram(robot, plan.steps);
+    expect(code).toContain('follow_line_until(colour_sensor_c, -1, colour_sensor_d)');
+    expect(code).toContain('FOLLOW_GAIN = FOLLOW_SPEED_MM_S / 100');
+    const result = await runProgram(load, {
+      files: [{ name: 'main.py', code }],
+      robot: {
+        wheelDiameterMm: 56,
+        trackMm: 112,
+        left: 'A',
+        right: 'B',
+        mirrored: 'left',
+        motorTopSpeedDegS: 1000,
+      },
+      start: from,
+      timeLimitMs: 60_000,
+      driveSpeed: null,
+      sensors: robot.sensors.map((sensor) => ({ ...sensor })),
+      mat: { widthMm: 2000, heightMm: 1000, pixels, objects: [] },
+    });
+    expect(result.end).toEqual({ reason: 'finished' });
+    const end = result.frames.at(-1)!.pose;
+    expect(Math.abs(end.xMm - plan.end.xMm)).toBeLessThan(10);
+    expect(Math.abs(end.yMm - plan.end.yMm)).toBeLessThan(5);
+    expect(Math.abs(end.headingDeg - plan.end.headingDeg)).toBeLessThan(3);
   });
 });
