@@ -10,7 +10,7 @@ import { WALL_PUSH_DEFAULT } from '@/lib/robots/wall-program';
 export const metadata: Metadata = {
   title: `Blocks – ${PROJECT_NAME}`,
   description:
-    'The Blocks page with pictures: the categories, Run and Stop, the picture fields, several motors at once, finding the robot’s place on a line, following a line, squaring up on a wall, if, else and switch, Python, tabs, Undo, Save and Load.',
+    'The Blocks page with pictures: the categories, Run and Stop, the picture fields, several motors at once, finding the robot’s place on a line, following a line, lining up on a line, squaring up on a wall, if, else and switch, Python, tabs, Undo, Save and Load.',
 };
 
 export default function BlocksDocs() {
@@ -145,6 +145,14 @@ export default function BlocksDocs() {
             {LINE_SEARCH_DEFAULT_MM} mm, the robot stops, beeps and says so in the Monitor.
           </li>
           <li>
+            <strong>line up on the line going forward with C on the left and D on the right</strong>{' '}
+            needs two colour sensors looking down, one on each side of the robot. Each wheel creeps
+            to the line under the sensor on its own side, and back a little if it goes over, so the
+            robot ends square to the line, with both sensors on its edge. From then on the robot
+            counts its distance and its turns from there. If the sensors find no line within{' '}
+            {LINE_SEARCH_DEFAULT_MM} mm, the robot stops, beeps and says so in the Monitor.
+          </li>
+          <li>
             <strong>square up on the wall going backward for 1 seconds</strong> pushes both wheels
             towards the wall for that time, at {WALL_PUSH_DEFAULT} % power, so the robot comes to
             lie flat against it, then stops. From then on the robot counts its distance and its
@@ -161,6 +169,11 @@ export default function BlocksDocs() {
           Following works on straight lines and gentle curves. At a sharp corner the sensor loses
           the edge: stop at the corner with “follow the line … until … sees the line”, turn, and
           follow the next line.
+        </p>
+        <p className="doc-tip">
+          Lining up is slow on purpose, so drive close to the line first, roughly facing it, with
+          “move … mm” or the Mats page’s Path tab. Choose the ports so the sensor on the left is the
+          one on the robot’s left, seen the way it drives forward.
         </p>
         <p className="doc-tip">
           How flat the robot lies against the wall depends on the robot: a flat back or a bumper

@@ -213,6 +213,7 @@ const KNOWN_CALLS = [
   LINE_NAMES.setLine,
   LINE_NAMES.follow,
   LINE_NAMES.followUntil,
+  LINE_NAMES.lineUp,
   WALL_NAMES.square,
   'hub.light.on',
   'hub.light.off',
@@ -1376,6 +1377,31 @@ export class Reader {
   }
 
   /**
+   * "line up on the line" (ADR 0021, 14c): `line_up(colour_sensor_c, colour_sensor_d, 1)`; the
+   * colour sensor on the left, the one on the right, then 1 forward or -1 backward.
+   */
+  private lineUp(expression: SyntaxNode, args: readonly SyntaxNode[]): BlockState | null {
+    const usage = `“line up on the line” writes ${LINE_NAMES.lineUp}(colour_sensor_c, colour_sensor_d, 1): the colour sensor on the left, the one on the right, then 1 forward or -1 backward.`;
+    if (args.length !== 3) return this.fail(expression, usage);
+    const left = this.simpleDevice(this.src.of(args[0]!));
+    if (left?.kind !== 'ColorSensor') return this.fail(args[0]!, usage);
+    const right = this.simpleDevice(this.src.of(args[1]!));
+    if (right?.kind !== 'ColorSensor') return this.fail(args[1]!, usage);
+    const way = this.src.number(args[2]!);
+    if (way !== 1 && way !== -1) {
+      return this.fail(args[2]!, 'The direction is 1 (forward) or -1 (backward).');
+    }
+    return {
+      type: 'mp_line_up',
+      fields: {
+        DIRECTION: way === 1 ? 'FORWARD' : 'BACKWARD',
+        LEFT_PORT: left.port,
+        RIGHT_PORT: right.port,
+      },
+    };
+  }
+
+  /**
    * "square up on the wall" (ADR 0021, D6): `square_on_wall(-1, 1000)`; -1 is backward, 1 forward,
    * then how long it pushes in ms (the block's seconds × 1000).
    */
@@ -1592,6 +1618,8 @@ export class Reader {
         return noKeywords()
           ? this.followLine(expression, dotted === LINE_NAMES.followUntil, args)
           : this.fail(expression);
+      case LINE_NAMES.lineUp:
+        return noKeywords() ? this.lineUp(expression, args) : this.fail(expression);
       case WALL_NAMES.square:
         return noKeywords() ? this.squareOnWall(expression, args) : this.fail(expression);
       case 'hub.light.on': {

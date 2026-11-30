@@ -114,6 +114,20 @@ describe('searching the blocks', () => {
     expect(find('follow_line_until')).toContainEqual(['Movement', 'mp_follow_line_until']);
   });
 
+  it('finds the block that lines up on a line (ADR 0021, 14c)', () => {
+    for (const words of [
+      'line up',
+      'square',
+      'align',
+      'both sensors',
+      'square to the line',
+      'line',
+    ]) {
+      expect(find(words), words).toContainEqual(['Movement', 'mp_line_up']);
+    }
+    expect(find('line_up')).toContainEqual(['Movement', 'mp_line_up']);
+  });
+
   it('finds the block that squares up on a wall (ADR 0021, 14a)', () => {
     for (const words of ['wall', 'square', 'square up', 'align', 'reset', 'bump', 'back up']) {
       expect(find(words), words).toContainEqual(['Movement', 'mp_square_wall']);
