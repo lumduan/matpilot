@@ -114,6 +114,30 @@ describe('searching the blocks', () => {
     expect(find('follow_line_until')).toContainEqual(['Movement', 'mp_follow_line_until']);
   });
 
+  it('finds the blocks that follow the line between two sensors (ADR 0021, amendment)', () => {
+    for (const type of ['mp_follow_between', 'mp_follow_between_until']) {
+      for (const words of [
+        'follow',
+        'line follower',
+        'two sensors',
+        'between',
+        'middle',
+        'centre',
+        'center',
+        'straight',
+        'track',
+        'line',
+      ]) {
+        expect(find(words), `${type}: ${words}`).toContainEqual(['Movement', type]);
+      }
+    }
+    for (const words of ['crossing', 'junction']) {
+      expect(find(words), words).toContainEqual(['Movement', 'mp_follow_between_until']);
+    }
+    expect(find('follow_between')).toContainEqual(['Movement', 'mp_follow_between']);
+    expect(find('follow_between_until')).toContainEqual(['Movement', 'mp_follow_between_until']);
+  });
+
   it('finds the block that lines up on a line (ADR 0021, 14c)', () => {
     for (const words of [
       'line up',

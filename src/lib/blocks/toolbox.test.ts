@@ -202,6 +202,31 @@ describe('simple flyouts', () => {
     expect(defaultSecondColourPort({ hints: NO_HINTS, movement: ['C', 'E'] }, 'D')).toBe('A');
   });
 
+  it('offer “follow the line between …” after the blocks that follow one edge', () => {
+    const items = blocksIn(movementFlyout(NO_HUB));
+    const types = items.map((item) => item.type);
+    expect(types.indexOf('mp_follow_between')).toBe(types.indexOf('mp_follow_line_until') + 1);
+    expect(types.indexOf('mp_follow_between_until')).toBe(types.indexOf('mp_follow_between') + 1);
+    // Without a hub: the same two colour sensors as "line up on the line", C left and D right.
+    expect(items.find((item) => item.type === 'mp_follow_between')).toMatchObject({
+      fields: { LEFT_PORT: 'C', RIGHT_PORT: 'D' },
+      inputs: { MM: { shadow: { type: 'math_number', fields: { NUM: 300 } } } },
+    });
+    expect(items.find((item) => item.type === 'mp_follow_between_until')?.fields).toEqual({
+      LEFT_PORT: 'C',
+      RIGHT_PORT: 'D',
+    });
+    // Two colour sensors the hub sees, in port order.
+    const two = hintsFromKey('A=motor:49 B=motor:49 C=- D=color:61 E=- F=color:61');
+    for (const type of ['mp_follow_between', 'mp_follow_between_until']) {
+      expect(
+        blocksIn(movementFlyout({ hints: two, movement: null })).find((item) => item.type === type)
+          ?.fields,
+        type,
+      ).toEqual({ LEFT_PORT: 'D', RIGHT_PORT: 'F' });
+    }
+  });
+
   it('offer “line up on the line” going forward, after the blocks that follow a line', () => {
     const fields = (state: SimpleToolboxState) =>
       blocksIn(movementFlyout(state)).find((item) => item.type === 'mp_line_up')?.fields as Record<
@@ -209,7 +234,7 @@ describe('simple flyouts', () => {
         unknown
       >;
     const types = blocksIn(movementFlyout(NO_HUB)).map((item) => item.type);
-    expect(types.indexOf('mp_line_up')).toBe(types.indexOf('mp_follow_line_until') + 1);
+    expect(types.indexOf('mp_line_up')).toBe(types.indexOf('mp_follow_between_until') + 1);
     // Without a hub: the follow block's two colour sensors, D and C, in port order.
     expect(fields(NO_HUB)).toEqual({ DIRECTION: 'FORWARD', LEFT_PORT: 'C', RIGHT_PORT: 'D' });
     // Two colour sensors the hub sees.
@@ -244,14 +269,22 @@ describe('simple flyouts', () => {
       'mp_move_until',
       'mp_follow_line',
       'mp_follow_line_until',
+      'mp_follow_between',
+      'mp_follow_between_until',
       'mp_line_up',
       'mp_square_wall',
     ]) {
       expect(isMovementBlock(type), type).toBe(true);
     }
     expect(isMovementBlock('mp_line_set')).toBe(false);
-    // So a program that only squares up, or only lines up, keeps new motor blocks off its wheels.
-    for (const type of ['mp_square_wall', 'mp_line_up']) {
+    // So a program that only squares up, only lines up or only follows between two sensors keeps
+    // new motor blocks off its wheels.
+    for (const type of [
+      'mp_square_wall',
+      'mp_line_up',
+      'mp_follow_between',
+      'mp_follow_between_until',
+    ]) {
       const workspace = new Blockly.Workspace();
       try {
         workspace.newBlock(type);
