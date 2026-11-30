@@ -2,15 +2,18 @@
 
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
+import type { PortName } from '@/lib/blocks/pybricks';
 import type { PathDraft } from '@/lib/mats/path-edit';
 import {
   MAX_PATH_ITEMS,
   PATH_LIMITS,
   stepText,
+  targetText,
   type NewItemKind,
   type PathItem,
   type PathPlan,
 } from '@/lib/mats/path';
+import { LINE_TARGETS, type LineTarget } from '@/lib/robots/line-program';
 
 const ADD: readonly { readonly kind: NewItemKind; readonly label: string }[] = [
   { kind: 'forward', label: 'Forward' },
@@ -18,6 +21,7 @@ const ADD: readonly { readonly kind: NewItemKind; readonly label: string }[] = [
   { kind: 'turn', label: 'Turn' },
   { kind: 'wait', label: 'Wait' },
   { kind: 'speed', label: 'Speed' },
+  { kind: 'toLine', label: 'To a line' },
 ];
 
 /** A small picture for each kind of move. */
@@ -51,6 +55,13 @@ function MoveIcon({ item }: { item: PathItem }) {
           <>
             <path d="M2.5 12a5.5 5.5 0 1 1 11 0" />
             <path d="M8 12l3-4.5" />
+          </>
+        );
+      case 'toLine':
+        return (
+          <>
+            <path d="M1.5 3h13" strokeWidth="2.5" />
+            <path d="M8 14.5V6.5M5 9.5l3-3 3 3" />
           </>
         );
     }
@@ -140,15 +151,61 @@ function MoveRow({
   item,
   number,
   blocks,
+  sensorPorts,
   onChange,
 }: {
   item: PathItem;
   number: number;
   /** A point's blocks, worked out from where the robot is; null while no robot stands there. */
   blocks: readonly string[] | null;
+  /** The robot's colour sensors that look down. */
+  sensorPorts: readonly PortName[];
   onChange: (item: PathItem) => void;
 }) {
   switch (item.kind) {
+    case 'toLine': {
+      const ports = sensorPorts.includes(item.port) ? sensorPorts : [item.port, ...sensorPorts];
+      return (
+        <span className="path-item-words">
+          move{' '}
+          <Direction
+            backward={Boolean(item.backward)}
+            words={['forward', 'backward']}
+            label={`Move ${number}: forward or backward`}
+            onChange={(backward) => onChange({ ...item, backward })}
+            testId="path-toline-direction"
+          />{' '}
+          until{' '}
+          <select
+            className="field-input path-choice"
+            aria-label={`Move ${number}: which colour sensor looks`}
+            value={item.port}
+            onChange={(event) => onChange({ ...item, port: event.target.value as PortName })}
+            data-testid="path-toline-row-port"
+          >
+            {ports.map((port) => (
+              <option key={port} value={port}>
+                {port}
+              </option>
+            ))}
+          </select>{' '}
+          sees{' '}
+          <select
+            className="field-input path-choice"
+            aria-label={`Move ${number}: what it looks for`}
+            value={item.target}
+            onChange={(event) => onChange({ ...item, target: event.target.value as LineTarget })}
+            data-testid="path-toline-row-target"
+          >
+            {LINE_TARGETS.map((target) => (
+              <option key={target} value={target}>
+                {targetText(target)}
+              </option>
+            ))}
+          </select>
+        </span>
+      );
+    }
     case 'point':
       return (
         <>
@@ -281,9 +338,15 @@ export function PathPanel({
   onRun,
   onSend,
   onShowMat,
+  sensorPorts,
+  toLineWhy,
   children,
 }: {
   plan: PathPlan | null;
+  /** The robot's colour sensors that look down. */
+  sensorPorts: readonly PortName[];
+  /** Why "To a line" cannot be added now, or `null`. */
+  toLineWhy: string | null;
   draft: PathDraft;
   /** A robot stands on the mat, so the path has a start. */
   ready: boolean;
@@ -352,7 +415,8 @@ export function PathPanel({
         <ol className="path-items" data-testid="path-items">
           {items.map((each, index) => {
             const selected = each.id === draft.selected;
-            const blocks = plan ? (plan.items[index]?.steps ?? []).map(stepText) : null;
+            const planned = plan?.items[index];
+            const blocks = plan ? (planned?.steps ?? []).map(stepText) : null;
             return (
               <li
                 key={each.id}
@@ -382,8 +446,26 @@ export function PathPanel({
                     item={each.item}
                     number={index + 1}
                     blocks={blocks}
+                    sensorPorts={sensorPorts}
                     onChange={(item) => onChange(each.id, item)}
                   />
+                  {each.item.kind === 'toLine' && blocks && (
+                    <span className="path-item-blocks">{blocks.join(' · ')}</span>
+                  )}
+                  {planned?.resets && (
+                    <span className="path-item-resets" data-testid="path-item-resets">
+                      ✓ resets {planned.resets}
+                    </span>
+                  )}
+                  {planned?.problems.map((problem) => (
+                    <span
+                      key={problem}
+                      className="path-item-problem"
+                      data-testid="path-item-problem"
+                    >
+                      {problem}
+                    </span>
+                  ))}
                 </span>
                 {selected && (
                   <span className="path-item-tools">
@@ -439,7 +521,8 @@ export function PathPanel({
               key={each.kind}
               type="button"
               className="button button-small"
-              disabled={full}
+              disabled={full || (each.kind === 'toLine' && toLineWhy !== null)}
+              title={each.kind === 'toLine' ? (toLineWhy ?? undefined) : undefined}
               onClick={() => onAdd(each.kind)}
               data-testid={`path-add-${each.kind}`}
             >

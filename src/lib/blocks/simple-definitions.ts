@@ -20,6 +20,12 @@ import {
 } from './fields/images';
 import { SMILE_MATRIX } from './fields/matrix-value';
 import { LIGHT_COLOR_OPTIONS, SENSOR_COLOR_OPTIONS, type Option } from './pybricks';
+import {
+  DEFAULT_LINE,
+  LINE_SEARCH_DEFAULT_MM,
+  LINE_TARGETS,
+  type LineTarget,
+} from '../robots/line-program';
 
 /** Block style names; the colours live in ./theme.ts. */
 export const SIMPLE_STYLE = {
@@ -124,6 +130,23 @@ const SENSOR_SWATCHES = pictures(
 
 const COLUMNS: readonly Option[] = ['1', '2', '3', '4', '5'].map((n) => [n, n] as const);
 
+const LINE_TARGET_LABELS: Readonly<Record<LineTarget, string>> = {
+  LINE: 'the line',
+  RED: 'red',
+  YELLOW: 'yellow',
+  GREEN: 'green',
+  BLUE: 'blue',
+  WHITE: 'white',
+};
+
+/**
+ * What "move … until … sees …" looks for (ADR 0021): the line, found by its reflection, or one of
+ * the colours ColorSensor.color() reports by default (SENSOR_COLOR_OPTIONS, cited in ./pybricks.ts).
+ */
+export const LINE_TARGET_OPTIONS: readonly Option[] = LINE_TARGETS.map(
+  (value) => [LINE_TARGET_LABELS[value], value] as const,
+);
+
 export const SIMPLE_BLOCK_DEFINITIONS: readonly BlockJson[] = [
   // --- Shadows with a picture field ------------------------------------------
   reporter(
@@ -192,6 +215,27 @@ export const SIMPLE_BLOCK_DEFINITIONS: readonly BlockJson[] = [
     style: SIMPLE_STYLE.movement,
     tooltip:
       'Turns on the spot by this angle: right is clockwise seen from above. The program waits until the turn is done.',
+  }),
+  // Finding the robot's place on the mat (ADR 0021). The Python is ../robots/line-program.ts.
+  statement({
+    type: 'mp_move_until',
+    message0: '%1 move %2 until %3 %4 sees %5',
+    args0: [
+      icon('movement'),
+      DIRECTION,
+      icon('colour'),
+      port('color', 'D'),
+      dropdown('TARGET', LINE_TARGET_OPTIONS),
+    ],
+    style: SIMPLE_STYLE.movement,
+    tooltip: `Drives straight until the colour sensor on this port is over the line, or over the colour you choose, then stops. The program waits until it has stopped. If the sensor finds nothing within ${LINE_SEARCH_DEFAULT_MM} mm, the robot stops and beeps.`,
+  }),
+  statement({
+    type: 'mp_line_set',
+    message0: '%1 set the line: on the line %2 %%, on the mat %3 %%',
+    args0: [icon('movement'), number('ON_LINE'), number('ON_MAT')],
+    style: SIMPLE_STYLE.movement,
+    tooltip: `What the colour sensor reads on the line and on the mat beside it, in %: measure both with “reflection”. “move … until … sees the line” stops halfway between the two. Without this block it uses ${DEFAULT_LINE.onLine} % and ${DEFAULT_LINE.onMat} %: a black line on a white mat.`,
   }),
   statement({
     type: 'mp_move_start',

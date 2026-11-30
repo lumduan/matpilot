@@ -17,7 +17,8 @@ import type { Frame } from '@/lib/sim/engine';
 import type { PathSegment } from '@/lib/mats/path';
 import type { Spread } from '@/lib/sim/spread';
 
-export type MatTool = 'move' | 'ruler' | 'area' | 'path';
+/** `pick`: the next tap picks a line on the mat's picture (ADR 0021). */
+export type MatTool = 'move' | 'ruler' | 'area' | 'path' | 'pick';
 
 /** A path being made on the Path tab, as the mat shows it. */
 export interface PlanView {
@@ -130,6 +131,7 @@ export function MatView({
   onPlanMark,
   onPlanDrag,
   onPlanEdit,
+  onPick,
 }: {
   mat: Mat;
   picture: ImageBitmap | null;
@@ -159,6 +161,8 @@ export function MatView({
   onPlanDrag?: (id: string, point: Point, done: boolean) => void;
   /** The highlighted move's handle moved: a turn's degrees or a drive's mm. */
   onPlanEdit?: (value: number, done: boolean) => void;
+  /** A tap on the mat with the pick tool. */
+  onPick?: (point: Point) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -361,6 +365,10 @@ export function MatView({
       return;
     }
     const m = toMat(p.x, p.y);
+    if (tool === 'pick') {
+      drag.current = { kind: 'pan', start: p, view, click: m };
+      return;
+    }
     if (tool === 'path') {
       if (dial && Math.hypot(m.x - dial.handle.x, m.y - dial.handle.y) < px(18)) {
         drag.current = { kind: 'dial', turn: dial.turn };
@@ -488,10 +496,11 @@ export function MatView({
         onPlanDrag?.(current.id, at, true);
       } else if (!cancelled) onPlanMark?.(current.id);
     }
-    if (current.kind === 'pan' && current.click && onPathPoint && !cancelled) {
+    const onTap = tool === 'pick' ? onPick : onPathPoint;
+    if (current.kind === 'pan' && current.click && onTap && !cancelled) {
       const p = local(event);
       // A click, not a drag to look around.
-      if (Math.hypot(p.x - current.start.x, p.y - current.start.y) < 5) onPathPoint(current.click);
+      if (Math.hypot(p.x - current.start.x, p.y - current.start.y) < 5) onTap(current.click);
     }
     if ((current.kind === 'robot' || current.kind === 'turn') && placement)
       onPlace(placement, true);

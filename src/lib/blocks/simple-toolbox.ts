@@ -14,6 +14,7 @@ import { PORTS, type PortName } from './pybricks';
 import { SHADOW } from './simple-definitions';
 import { COLOR_VALUE_BLOCK, SWITCH_BLOCK } from './switch';
 import type { FlyoutItem } from './toolbox';
+import { DEFAULT_LINE } from '../robots/line-program';
 
 export interface SimpleToolboxState {
   readonly hints: PortHints;
@@ -101,6 +102,7 @@ export function defaultSensorPort(
 
 export function movementFlyout(state: SimpleToolboxState): FlyoutItem[] {
   const ports = state.movement ? state.movement.join('') : defaultMovementPorts(state.hints);
+  const colour = defaultSensorPort(state.hints, 'color');
   return [
     label('Drive a robot with two wheel motors.'),
     block('mp_move_motors', { fields: { PORTS: ports } }),
@@ -112,6 +114,12 @@ export function movementFlyout(state: SimpleToolboxState): FlyoutItem[] {
     block('mp_move_start', { fields: { DIRECTION: 'FORWARD' } }),
     block('mp_move_start_steering', { inputs: { STEERING: steering(30) } }),
     block('mp_move_stop'),
+    // ADR 0021, D7: after the blocks that drive, under a label of their own.
+    label('Find your place: lines and walls'),
+    block('mp_move_until', { fields: { DIRECTION: 'FORWARD', PORT: colour, TARGET: 'LINE' } }),
+    block('mp_line_set', {
+      inputs: { ON_LINE: num(DEFAULT_LINE.onLine), ON_MAT: num(DEFAULT_LINE.onMat) },
+    }),
     label('Stop for a moment, then go on (wait is in Control)'),
     block('mp_move_stop', {
       next: { block: { type: 'mp_wait_seconds', inputs: { SECONDS: num(1) } } },

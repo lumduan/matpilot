@@ -6,6 +6,7 @@
  */
 import * as Blockly from 'blockly/core';
 import { Order, pythonGenerator } from 'blockly/python';
+import { LINE_NAMES } from '../robots/line-program';
 import { PORTS, type PortName } from './pybricks';
 import { SETUP_MODULE } from './tabs';
 
@@ -88,6 +89,8 @@ export const SIMPLE_RESERVED: readonly string[] = [
   'controller_power',
   // The "switch on" block's value (./switch.ts).
   'switch_value',
+  // "set the line" and "move … until … sees …" (ADR 0021, ../robots/line-program.ts).
+  ...Object.values(LINE_NAMES),
 ];
 
 /** One control of the controller and what the program does with it. */
@@ -133,6 +136,13 @@ export interface Needs {
   qualifySetup: boolean;
   /** The Python name of each shared variable the program uses, by variable id (./shared.ts). */
   readonly sharedNames: Map<string, string>;
+  /**
+   * The colour sensor looks for the line (ADR 0021): Setup gets the line's threshold
+   * (lineSetup() in ../robots/line-program.ts), which "set the line" changes.
+   */
+  line: boolean;
+  /** A block searches for the line or a colour, so Config says how far (lineConfig()). */
+  lineSearch: boolean;
   /** Problems a block found with itself while making its Python. */
   readonly blockProblems: { readonly blockId: string; readonly message: string }[];
 }
@@ -155,6 +165,8 @@ export function beginNeeds(): Needs {
     controllerSlots: 0,
     qualifySetup: false,
     sharedNames: new Map(),
+    line: false,
+    lineSearch: false,
     blockProblems: [],
   };
   return needs;
@@ -229,6 +241,16 @@ export function motorSpeed(block: Blockly.Block, field: string): string {
 export function robotName(block: Blockly.Block): string {
   needs?.robotUses.push(block.id);
   return ROBOT.robot;
+}
+
+/**
+ * The program uses the line's threshold (Setup); with `search`, also how far a search for the
+ * line or a colour goes (Config), so the constant is in the Config block (hub code rule 3).
+ */
+export function needLine(search: boolean): void {
+  if (!needs) return;
+  needs.line = true;
+  if (search) needs.lineSearch = true;
 }
 
 /** Marks the block as using the Xbox controller. */

@@ -3027,7 +3027,8 @@ code {
 }
 
 .mat-view[data-tool='ruler'] .mat-overlay,
-.mat-view[data-tool='area'] .mat-overlay {
+.mat-view[data-tool='area'] .mat-overlay,
+.mat-view[data-tool='pick'] .mat-overlay {
   cursor: crosshair;
 }
 
@@ -3962,6 +3963,122 @@ code {
   color: var(--muted);
   font-size: 0.8rem;
   line-height: 1.35;
+}
+
+/* A move that finds the robot's place again, and what may go wrong with a move (ADR 0021). */
+.path-item-resets,
+.path-item-problem {
+  display: block;
+  margin-top: 0.2rem;
+  padding: 0.1rem 0.4rem;
+  border-left: 3px solid;
+  border-radius: 3px;
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.path-item-resets {
+  border-left-color: var(--ok-border);
+  background: var(--ok-bg);
+  color: var(--ok-text);
+}
+
+.path-item-problem {
+  border-left-color: var(--warn-border);
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+
+.path-bar-find {
+  padding-left: 0.5rem;
+  border-left: 1px solid var(--border);
+}
+
+/* Lines on this mat (ADR 0021). */
+.mat-line-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mat-line {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.mat-line[data-chosen='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.mat-line-choice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.mat-line-swatches {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.mat-line-swatches span {
+  width: 1.2rem;
+  height: 1.2rem;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+
+.mat-line-badge {
+  padding: 0 0.4rem;
+  border: 1px solid;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.mat-line-estimate,
+.mat-line-guess {
+  border-color: var(--warn-border);
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+
+.mat-line-measured {
+  border-color: var(--ok-border);
+  background: var(--ok-bg);
+  color: var(--ok-text);
+}
+
+.mat-line-readings {
+  font-variant-numeric: tabular-nums;
+}
+
+.mat-line-close {
+  font-size: 0.8rem;
+}
+
+.measure-line {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.measure-line-now {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.measure-line-steps {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding-left: 1.25rem;
 }
 
 .path-choice,

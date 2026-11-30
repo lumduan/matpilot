@@ -134,7 +134,9 @@ entry in [NOTICE](NOTICE).
   - `src/lib/robots/`: robot profiles ([ADR 0016](docs/adr/0016-robots-and-mats.md)): the
     profile and its `.matpilot-robot.json` file (`profile.ts`), its speeds by the firmware's
     rules (`motion.ts`, every Pybricks fact cited there), short drive-base programs
-    (`drive-program.ts`, cited), the calibration helper's two programs and corrections
+    (`drive-program.ts`, cited), the Python helpers that find a line, shared by the simple
+    blocks and a path's program (`line-program.ts`, cited; ADR 0021), the calibration helper's
+    two programs and corrections
     (`calibrate.ts`; its dialog runs them through `useHubRunner`), its shape and turning circle
     (`shape.ts`), and competition rules checks with quoted rules (`rules.ts`). Frames: ROBOT
     (origin between the drive wheels, +x forward, +y left) and MAT (origin bottom-left, +x right,
@@ -150,7 +152,9 @@ entry in [NOTICE](NOTICE).
     served from `/vendor/pdfjs/`, copied by `scripts/vendor-assets.mjs`), IndexedDB storage
     (`store.ts`), the robot on a mat (`pose.ts`), and a path made on the mat's Path tab made into
     moves (`path.ts`: points tapped forward or backward, and drives, turns, waits and speeds of
-    its own, each the simple block it becomes; `path-edit.ts`: the list being edited and how it is
+    its own, each the simple block it becomes, and "To a line", planned from the mat's picture
+    (ADR 0021); `lines.ts`: the lines on a mat, picked on its picture and measured on the real
+    mat, one set per robot; `path-edit.ts`: the list being edited and how it is
     kept per mat in this browser; `path-handles.ts`: the turn dial's and drive handle's
     arithmetic; the Blocks page adds them as blocks through `src/lib/blocks/incoming.ts`, and a
     new kind of move needs its block there too).

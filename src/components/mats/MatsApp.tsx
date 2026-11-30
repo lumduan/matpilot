@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { GitHubSettingsDialog } from '@/components/blocks/GitHubSettingsDialog';
 import { FileLoadDialog } from '@/components/files/FileLoadDialog';
 import { FileSaveDialog } from '@/components/files/FileSaveDialog';
@@ -19,6 +19,7 @@ import {
   AREA_KINDS,
   DEFAULT_MAT_NAME,
   MAT_NAME_MAX_LENGTH,
+  chosenLine,
   cleanMatName,
   newAreaId,
   type AreaKind,
@@ -26,7 +27,27 @@ import {
   type MatArea,
   type MatPlacement,
 } from '@/lib/mats/mat';
-import { MAX_PATH_ITEMS, NEW_ITEMS, pathProgram, planPath } from '@/lib/mats/path';
+import {
+  colorNameOf,
+  lineSetting,
+  newLineId,
+  pickLine,
+  reflectionOfColor,
+  withReading,
+  type MatLine,
+} from '@/lib/mats/lines';
+import {
+  MAX_PATH_ITEMS,
+  NEW_ITEMS,
+  downSensors,
+  pathProgram,
+  planPath,
+  toLineItem,
+  type NewItemKind,
+  type PathSensing,
+} from '@/lib/mats/path';
+import { matPixels } from '@/lib/mats/picture';
+import { spotColor } from '@/lib/sim/sensors';
 import { insertItem, moveItem, removeItem, updateItem } from '@/lib/mats/path-edit';
 import { areaPolygon, matPolygon, normalHeading, poseInArea, robotInside } from '@/lib/mats/pose';
 import { PROJECT_NAME, PROJECT_STATUS } from '@/lib/project';
@@ -34,7 +55,9 @@ import { robotProblems } from '@/lib/robots/profile';
 import { RULES_PROFILES } from '@/lib/robots/rules';
 import { AddMatDialog } from './AddMatDialog';
 import { MatRunPanel, PlaybackBar, RunSummary } from './MatRunPanel';
+import { MatLines } from './MatLines';
 import { MatView, type MatTool, type PlanView } from './MatView';
+import { MeasureLineDialog } from './MeasureLineDialog';
 import { PathBar } from './PathBar';
 import { PathPanel } from './PathPanel';
 
@@ -123,7 +146,44 @@ export function MatsApp() {
   const [clickBackward, setClickBackward] = useState(false);
   const [pathSent, setPathSent] = useState<'ok' | 'failed' | null>(null);
   const sendToBlocks = useSendToBlocks();
-  const plan = robot && placement ? planPath(placement, path.items) : null;
+  // Lines on the mat (ADR 0021): picking one, measuring it, and what "To a line" sees.
+  const [picking, setPicking] = useState(false);
+  const [pickMessage, setPickMessage] = useState<string | null>(null);
+  const [measuring, setMeasuring] = useState<MatLine | null>(null);
+  const sensorPorts = robot ? [...downSensors(robot).keys()] : [];
+  const needPixels = picking || path.items.some((item) => item.kind === 'toLine');
+  const widthMm = mat?.widthMm ?? 0;
+  const heightMm = mat?.heightMm ?? 0;
+  const pixels = useMemo(
+    () => (needPixels && mats.picture ? matPixels(mats.picture, widthMm, heightMm) : null),
+    [needPixels, mats.picture, widthMm, heightMm],
+  );
+  const line = mat ? chosenLine(mat) : null;
+  const sensing: PathSensing | null =
+    pixels && robot && mat
+      ? {
+          widthMm: mat.widthMm,
+          heightMm: mat.heightMm,
+          reflectionAt: (x, y) => reflectionOfColor(spotColor(pixels, { x, y })),
+          colorAt: (x, y) => colorNameOf(spotColor(pixels, { x, y })),
+          line: {
+            ...lineSetting(line, robot.id),
+            color: line
+              ? colorNameOf({ r: line.lineRgb[0], g: line.lineRgb[1], b: line.lineRgb[2] })
+              : null,
+          },
+          sensors: downSensors(robot),
+        }
+      : null;
+  const toLineWhy = !robot
+    ? null
+    : sensorPorts.length === 0
+      ? 'To a line needs a colour sensor looking down: add one on the Robots page.'
+      : !mats.picture
+        ? 'The mat’s picture is still being drawn.'
+        : null;
+  const newItem = (kind: NewItemKind) => (kind === 'toLine' ? toLineItem(robot) : NEW_ITEMS[kind]);
+  const plan = robot && placement ? planPath(placement, path.items, sensing) : null;
   const editPath = (next: Parameters<typeof path.change>[0]) => {
     path.change(next);
     setPathSent(null);
@@ -148,6 +208,7 @@ export function MatsApp() {
               case 'point':
                 return [{ ...mark, kind: 'point', xMm: each.item.xMm, yMm: each.item.yMm }];
               case 'straight':
+              case 'toLine':
                 return [{ ...mark, kind: 'end', xMm: pose.xMm, yMm: pose.yMm }];
               case 'turn': {
                 const degrees = each.item.degrees;
@@ -342,8 +403,10 @@ export function MatsApp() {
               full={path.draft.items.length >= MAX_PATH_ITEMS}
               current={current}
               number={selectedIndex + 1}
+              sensorPorts={sensorPorts}
+              toLineWhy={toLineWhy}
               onClickBackward={setClickBackward}
-              onAdd={(kind) => editPath((draft) => insertItem(draft, NEW_ITEMS[kind]))}
+              onAdd={(kind) => editPath((draft) => insertItem(draft, newItem(kind)))}
               onUndo={() => {
                 path.undo();
                 setPathSent(null);
@@ -402,7 +465,19 @@ export function MatsApp() {
                 setPathSent(null);
               }}
               spread={run.showSpread ? run.spread : null}
-              tool={sideTab === 'path' ? 'path' : tool}
+              tool={sideTab === 'path' ? 'path' : picking && sideTab === 'mat' ? 'pick' : tool}
+              onPick={(point) => {
+                if (!mat || !pixels) return;
+                const picked = pickLine(pixels, point);
+                if (!picked.ok) {
+                  setPickMessage(picked.message);
+                  return;
+                }
+                const id = newLineId();
+                change({ lines: [...mat.lines, { id, ...picked.line }], lineId: id });
+                setPicking(false);
+                setPickMessage(null);
+              }}
               selectedArea={selectedArea}
               onPlace={place}
               onArea={addArea}
@@ -704,6 +779,25 @@ export function MatsApp() {
                       </ul>
                     </section>
                   )}
+                  <MatLines
+                    mat={mat}
+                    robot={robot}
+                    picking={picking}
+                    pickMessage={pickMessage}
+                    canPick={Boolean(mats.picture)}
+                    onPick={(next) => {
+                      setPicking(next);
+                      setPickMessage(null);
+                    }}
+                    onChoose={(id) => change({ lineId: id })}
+                    onRemove={(id) =>
+                      change({
+                        lines: mat.lines.filter((each) => each.id !== id),
+                        lineId: mat.lineId === id ? null : mat.lineId,
+                      })
+                    }
+                    onMeasure={setMeasuring}
+                  />
                 </>
               )}
               {sideTab === 'path' && (
@@ -717,7 +811,7 @@ export function MatsApp() {
                   running={run.state.kind === 'running'}
                   onClickBackward={setClickBackward}
                   onSelect={path.select}
-                  onAdd={(kind) => editPath((draft) => insertItem(draft, NEW_ITEMS[kind]))}
+                  onAdd={(kind) => editPath((draft) => insertItem(draft, newItem(kind)))}
                   onChange={(id, item) => editPath((draft) => updateItem(draft, id, item))}
                   onMove={(id, by) => editPath((draft) => moveItem(draft, id, by))}
                   onRemove={(id) => editPath((draft) => removeItem(draft, id))}
@@ -740,6 +834,8 @@ export function MatsApp() {
                     setPathSent(sendToBlocks(`Path on ${mat.name}`, plan.steps) ? 'ok' : 'failed')
                   }
                   onShowMat={() => setSideTab('mat')}
+                  sensorPorts={sensorPorts}
+                  toLineWhy={toLineWhy}
                 >
                   {pathRun && <RunSummary run={run} />}
                 </PathPanel>
@@ -749,6 +845,21 @@ export function MatsApp() {
           )}
         </aside>
       </div>
+      {measuring && mat && robot && (
+        <MeasureLineDialog
+          line={measuring}
+          robot={robot}
+          onSave={(reading) => {
+            change({
+              lines: mat.lines.map((each) =>
+                each.id === measuring.id ? withReading(each, reading) : each,
+              ),
+            });
+            setMeasuring(null);
+          }}
+          onClose={() => setMeasuring(null)}
+        />
+      )}
       {dialog?.name === 'save' && mat && (
         <FileSaveDialog
           title="Save this mat"

@@ -91,6 +91,18 @@ describe('searching the blocks', () => {
     expect(find('wait_for_motors')).toContainEqual(['Motors', 'mp_motor_run_for']);
   });
 
+  it('finds the blocks that find the robot’s place (ADR 0021)', () => {
+    for (const words of ['line', 'black line', 'until', 'find', 'reset']) {
+      expect(find(words), words).toContainEqual(['Movement', 'mp_move_until']);
+    }
+    for (const words of ['line', 'black line', 'calibrate', 'threshold']) {
+      expect(find(words), words).toContainEqual(['Movement', 'mp_line_set']);
+    }
+    expect(find('drive_until_line')).toContainEqual(['Movement', 'mp_move_until']);
+    expect(find('drive_until_color')).toContainEqual(['Movement', 'mp_move_until']);
+    expect(find('set_line')).toContainEqual(['Movement', 'mp_line_set']);
+  });
+
   it('finds a block by the Python it makes', () => {
     expect(find('straight')).toContainEqual(['Movement', 'mp_move']);
     expect(find('run_angle')).toContainEqual(['Motors', 'mp_motor_run_for']);

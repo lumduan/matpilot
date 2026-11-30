@@ -2,7 +2,19 @@ import { loadMicroPython } from '@micropython/micropython-webassembly-pyscript';
 import { describe, expect, it } from 'vitest';
 import { newRobot } from '../robots/profile';
 import { runProgram, type LoadMicroPython } from '../sim/runner';
-import { cleanItem, planPath, pathProgram, stepText, type PathItem } from './path';
+import { colorNameOf, reflectionOfColor } from './lines';
+import {
+  cleanItem,
+  downSensors,
+  planPath,
+  pathProgram,
+  stepText,
+  toLineItem,
+  type PathItem,
+  type PathSensing,
+} from './path';
+import { spotColor } from '../sim/sensors';
+import { testPicture } from './test-picture';
 
 const load = loadMicroPython as unknown as LoadMicroPython;
 const start = { xMm: 200, yMm: 200, headingDeg: 0 };
@@ -169,5 +181,108 @@ describe('a path made on the mat', () => {
     expect(waiting.result.timeMs - plain.result.timeMs).toBeGreaterThanOrEqual(1990);
     expect(waiting.result.timeMs - plain.result.timeMs).toBeLessThan(2100);
     expect(pathProgram(newRobot('Rover'), slower.plan.steps)).toContain('set_movement_speed(20)');
+  });
+});
+
+describe('“To a line” on a path (ADR 0021)', () => {
+  const robot = {
+    ...newRobot('Liner'),
+    sensors: [
+      { type: 'color' as const, port: 'C' as const, xMm: 60, yMm: 0, facing: 'down' as const },
+    ],
+  };
+  // A black line across the mat at x = 800 to 820, and a green band (a start area's border) at 400.
+  const pixels = testPicture(2000, 1000, [
+    { x: 800, y: 0, w: 20, h: 1000, rgb: [20, 20, 20] },
+    { x: 1500, y: 0, w: 10, h: 1000, rgb: [40, 150, 80] },
+  ]);
+  const sensing = (
+    line = { onLine: 7.8, onMat: 100, color: 'NONE' as string | null },
+  ): PathSensing => ({
+    widthMm: 2000,
+    heightMm: 1000,
+    reflectionAt: (x, y) => reflectionOfColor(spotColor(pixels, { x, y })),
+    colorAt: (x, y) => colorNameOf(spotColor(pixels, { x, y })),
+    line,
+    sensors: downSensors(robot),
+  });
+  const from = { xMm: 200, yMm: 500, headingDeg: 0 };
+  const toLine = (extra: Partial<Extract<PathItem, { kind: 'toLine' }>> = {}): PathItem =>
+    ({
+      ...toLineItem(robot),
+      ...extra,
+    }) as PathItem;
+
+  it('stops where the sensor meets the line, and plans the next move from there', () => {
+    const plan = planPath(from, [toLine(), point(1300, 500)], sensing());
+    const stop = plan.items[0]!;
+    // The sensor, 60 mm ahead of the axle, reaches the line's edge at about x = 797.
+    expect(stop.pose.xMm).toBeGreaterThan(733);
+    expect(stop.pose.xMm).toBeLessThan(742);
+    expect(stop.problems).toEqual([]);
+    expect(stop.resets).toContain('C on the line’s edge');
+    expect(plan.steps[0]).toEqual({ kind: 'line', onLine: 7.8, onMat: 100 });
+    expect(stepText(plan.steps[1]!)).toBe('move forward until C sees the line');
+    // The point is planned from where the robot stops, not from where it started.
+    expect(plan.items[1]!.steps).toEqual([
+      { kind: 'straight', mm: Math.round(1300 - stop.pose.xMm) },
+    ]);
+  });
+
+  it('says what goes wrong: no sensor, no line, the mat’s edge, or something else that looks dark', () => {
+    const noSensor = planPath(from, [toLine({ port: 'D' })], sensing()).items[0]!;
+    expect(noSensor.problems[0]).toContain('no colour sensor looking down on port D');
+    const away = planPath({ ...from, headingDeg: 90 }, [toLine()], sensing()).items[0]!;
+    expect(away.problems[0]).toContain('reaches the mat’s edge');
+    // Backing away from the line: nothing within 1500 mm on a 2 m mat, from x = 1900 forward.
+    const none = planPath(
+      { xMm: 1000, yMm: 500, headingDeg: 0 },
+      [toLine({ target: 'RED' })],
+      sensing(),
+    ).items[0]!;
+    expect(none.problems[0]).toMatch(/reaches the mat’s edge|finds no red/);
+    // From x = 1000, the green band at 1500 is darker than halfway: not the chosen black line.
+    const border = planPath({ xMm: 1000, yMm: 500, headingDeg: 0 }, [toLine()], sensing())
+      .items[0]!;
+    expect(border.problems[0]).toContain('not the chosen line');
+    expect(border.resets).toBeNull();
+    // Without the mat's picture the page cannot plan it.
+    expect(planPath(from, [toLine()]).items[0]!.problems[0]).toContain('picture');
+  });
+
+  it('runs on the mat and stops where the plan says', async () => {
+    const plan = planPath(
+      from,
+      [toLine(), { kind: 'turn', degrees: 90 }, toLine({ backward: true })],
+      sensing(),
+    );
+    const code = pathProgram(robot, plan.steps);
+    expect(code).toContain('drive_until_line(colour_sensor_c, 1)');
+    expect(code).toContain('drive_until_line(colour_sensor_c, -1)');
+    expect(code).toContain('set_line(7.8, 100)');
+    const result = await runProgram(load, {
+      files: [{ name: 'main.py', code }],
+      robot: {
+        wheelDiameterMm: 56,
+        trackMm: 112,
+        left: 'A',
+        right: 'B',
+        mirrored: 'left',
+        motorTopSpeedDegS: 1000,
+      },
+      start: from,
+      timeLimitMs: 60_000,
+      driveSpeed: null,
+      sensors: robot.sensors.map((sensor) => ({ ...sensor })),
+      mat: { widthMm: 2000, heightMm: 1000, pixels, objects: [] },
+    });
+    expect(result.end).toEqual({ reason: 'finished' });
+    const first = plan.items[0]!.pose;
+    const passed = result.frames.find((frame) => frame.pose.xMm >= first.xMm - 0.5);
+    expect(passed).toBeDefined();
+    // The run stops a step's drive past the plan's place at most.
+    const end = result.frames.at(-1)!.pose;
+    expect(Math.abs(end.yMm - plan.end.yMm)).toBeLessThan(1);
+    expect(Math.abs(end.xMm - first.xMm)).toBeLessThan(4);
   });
 });

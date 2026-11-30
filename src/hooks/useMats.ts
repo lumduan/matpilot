@@ -222,6 +222,8 @@ export function useMats(): MatsStore {
             rulesId: choice.rulesId,
             areas: [],
             placement: null,
+            lines: [],
+            lineId: null,
           };
           const picture = await canvasToPng(await draft.pdf.draw(choice.page));
           draft.pdf.close();
@@ -248,6 +250,8 @@ export function useMats(): MatsStore {
           rulesId: choice.rulesId,
           areas: [],
           placement: null,
+          lines: [],
+          lineId: null,
         };
         await store(mat, draft.file, draft.file);
         return mat;

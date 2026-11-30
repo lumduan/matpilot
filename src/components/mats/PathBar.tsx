@@ -1,8 +1,10 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import type { PortName } from '@/lib/blocks/pybricks';
 import type { ListedItem } from '@/lib/mats/path-edit';
-import { PATH_LIMITS, type NewItemKind, type PathItem } from '@/lib/mats/path';
+import { PATH_LIMITS, targetText, type NewItemKind, type PathItem } from '@/lib/mats/path';
+import { LINE_TARGETS, type LineTarget } from '@/lib/robots/line-program';
 
 /** 24 × 24 line pictures for the bar. */
 function Icon({ children }: { children: ReactNode }) {
@@ -51,6 +53,12 @@ const ICONS = {
     <Icon>
       <path d="M3.5 17a8.5 8.5 0 1 1 17 0" />
       <path d="M12 17l4.5-6" />
+    </Icon>
+  ),
+  toLine: (
+    <Icon>
+      <path d="M3 4.5h18" strokeWidth="3" />
+      <path d="M12 21V9M7.5 13 12 8.5l4.5 4.5" />
     </Icon>
   ),
   undo: (
@@ -143,11 +151,14 @@ const turnWords = (degrees: number) => `${Math.abs(degrees)}° ${degrees < 0 ? '
 function MoveControls({
   current,
   number,
+  sensorPorts,
   onChange,
   onSlide,
 }: {
   current: ListedItem | null;
   number: number;
+  /** The robot's colour sensors that look down. */
+  sensorPorts: readonly PortName[];
   onChange: (item: PathItem) => void;
   /** A change while the speed lever is dragged; `done` when it is let go. */
   onSlide: (item: PathItem, done: boolean) => void;
@@ -161,6 +172,60 @@ function MoveControls({
     );
   }
   switch (item.kind) {
+    case 'toLine': {
+      const ports = sensorPorts.includes(item.port) ? sensorPorts : [item.port, ...sensorPorts];
+      return (
+        <div className="path-controls" data-testid="path-controls" data-kind="toLine">
+          <span className="path-controls-what">{number}. Drive</span>
+          <div className="segmented">
+            {[false, true].map((backward) => (
+              <button
+                key={String(backward)}
+                type="button"
+                className="segmented-option"
+                aria-pressed={Boolean(item.backward) === backward}
+                onClick={() => onChange({ ...item, backward })}
+                data-testid={backward ? 'path-toline-backward' : 'path-toline-forward'}
+              >
+                {backward ? 'backing up' : 'forward'}
+              </button>
+            ))}
+          </div>
+          <span className="path-controls-what">until</span>
+          <select
+            className="field-input path-choice"
+            aria-label={`Move ${number}: which colour sensor looks`}
+            value={item.port}
+            onChange={(event) => onChange({ ...item, port: event.target.value as PortName })}
+            data-testid="path-toline-port"
+          >
+            {ports.map((port) => (
+              <option key={port} value={port}>
+                {port}
+              </option>
+            ))}
+          </select>
+          <span className="path-controls-what">sees</span>
+          <select
+            className="field-input path-choice"
+            aria-label={`Move ${number}: what it looks for`}
+            value={item.target}
+            onChange={(event) => onChange({ ...item, target: event.target.value as LineTarget })}
+            data-testid="path-toline-target"
+          >
+            {LINE_TARGETS.map((target) => (
+              <option key={target} value={target}>
+                {targetText(target)}
+              </option>
+            ))}
+          </select>
+          <span className="path-bar-hint">
+            The line is the one chosen on the Mat tab. Every move after this one starts from where
+            the robot finds it.
+          </span>
+        </div>
+      );
+    }
     case 'point':
       return (
         <div className="path-controls" data-testid="path-controls" data-kind="point">
@@ -335,6 +400,8 @@ export function PathBar({
   full,
   current,
   number,
+  sensorPorts,
+  toLineWhy,
   onClickBackward,
   onAdd,
   onUndo,
@@ -344,6 +411,10 @@ export function PathBar({
 }: {
   /** A robot stands on the mat. */
   ready: boolean;
+  /** The robot's colour sensors that look down. */
+  sensorPorts: readonly PortName[];
+  /** Why "To a line" cannot be added now, or `null`. */
+  toLineWhy: string | null;
   clickBackward: boolean;
   canUndo: boolean;
   canClear: boolean;
@@ -401,6 +472,23 @@ export function PathBar({
             />
           ))}
         </div>
+        <div
+          className="path-bar-group path-bar-find"
+          role="group"
+          aria-label="Find the robot’s place again"
+        >
+          <BarButton
+            icon={ICONS.toLine}
+            label="To a line"
+            disabled={!ready || full || toLineWhy !== null}
+            onClick={() => onAdd('toLine')}
+            title={
+              toLineWhy ??
+              'Drive until a colour sensor sees the line, or a colour: added after the highlighted move'
+            }
+            testId="path-bar-add-toLine"
+          />
+        </div>
         <div className="path-bar-group" role="group" aria-label="Change back">
           <BarButton
             icon={ICONS.undo}
@@ -420,8 +508,19 @@ export function PathBar({
           />
         </div>
       </div>
+      {ready && toLineWhy && (
+        <p className="path-bar-hint" data-testid="path-bar-why">
+          {toLineWhy}
+        </p>
+      )}
       {ready ? (
-        <MoveControls current={current} number={number} onChange={onChange} onSlide={onSlide} />
+        <MoveControls
+          current={current}
+          number={number}
+          sensorPorts={sensorPorts}
+          onChange={onChange}
+          onSlide={onSlide}
+        />
       ) : (
         <p className="path-bar-hint">Choose a robot and place it on the Mat tab first.</p>
       )}

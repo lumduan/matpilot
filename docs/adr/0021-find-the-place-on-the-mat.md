@@ -1,11 +1,14 @@
 # ADR 0021: Knowing where the robot is: following a line, and squaring up on a line or a wall (a plan)
 
-- Status: **Proposed** 2026-11-30. The maintainer asked for this design and said to propose
-  before building ("ถ้ามีอะไร เสนอก็ เสนอมาก่อนได้เลย", "if you have suggestions, propose them
-  first"). Nothing is built. **D1 was answered the same day:** build it as milestone 14, in the
-  recommended order ("เห็นด้วยตามที่แนะนำ", "agreed, as recommended"), and keep "Line up" (14c)
-  as recommended, after 14d. The maintainer asked to see a clickable mockup before D2 to D8; its
-  findings are in "Found with the mockup" below. D2 to D8 wait for the maintainer.
+- Status: **Accepted** 2026-11-30, every recommended option. The maintainer asked for this
+  design and said to propose before building ("ถ้ามีอะไร เสนอก็ เสนอมาก่อนได้เลย", "if you have
+  suggestions, propose them first"). D1 was answered first: build it as milestone 14, in the
+  recommended order ("เห็นด้วยตามที่แนะนำ", "agreed, as recommended"), keeping "Line up" (14c)
+  after 14d. After trying the clickable mockup, they accepted D2 to D8 as recommended ("ทำต่อตามที่
+  แนะนำมาได้เลย ลองเล่นแล้วโอเค", "carry on as recommended, I tried it and it's fine"). The
+  mockup's findings are in "Found with the mockup" below. **Built:** step 14b on 2026-11-30
+  (lines on the mat, "set the line", "move … until … sees …", "To a line"); 14a, 14d, 14c and
+  14e follow, in that order.
 - Date: 2026-11-30
 - Builds on: [ADR 0016](0016-robots-and-mats.md) (the Mats page and its Path tab, the colour sensor
   reading the mat, how sure a run is) and [ADR 0010](0010-simple-blocks.md) (the simple blocks a
@@ -326,7 +329,7 @@ Walls round the mat  [✓]
 - 14e works with whichever reset moves exist, so it could follow the first of them. It shows the
   most once there are several.
 
-## Decisions for the maintainer
+## Decisions for the maintainer (all answered 2026-11-30 as recommended)
 
 - **D1 · Build it, and in what order?** **Answered 2026-11-30: yes, as recommended**
   ("เห็นด้วยตามที่แนะนำ"). Recommended was: yes, as milestone 14, in this order:
@@ -399,7 +402,47 @@ With these made-up numbers, the example path (three resets, about 3.1 m of drivi
 73 mm, 9 in 10. The same moves driven by distance and angle only end within 256 mm. The numbers
 come from the made-up drift and show the idea, not the real robot.
 
-## Consequences (if accepted)
+## Built (2026-11-30): step 14b, lines on the mat and "To a line"
+
+- **Lines on this mat** (Mat tab; `src/lib/mats/lines.ts`, `src/components/mats/MatLines.tsx`):
+  - **Pick a line**, then tap the line on the mat's picture. The page takes the colour under the
+    sensor's spot and, of the colours 30 mm round the tap, the one most unlike it as the mat's.
+  - The estimate follows the simulated sensor (`src/lib/sim/sensors.ts`). The line is named by
+    the colour `color()` would give there, so black is "Black line".
+  - Readings closer than 20 points are flagged.
+  - A mat keeps up to 8 lines and which one the moves look for (`Mat.lines`, `Mat.lineId`). These
+    are optional fields, so the mat file stays version 1 and older files open with none.
+- **Measure on the real mat** (`src/components/mats/MeasureLineDialog.tsx`) connects the hub on
+  the Mats page and reads the sensor's `reflection()` with the live values reader (ADR 0009,
+  read-only).
+  - It takes one reading over the line and one over the mat.
+  - They are kept with the line for that robot, with the port and the date (D4).
+  - A measured reading wins over the estimate, for that robot only.
+- **The blocks** "move … until … sees …" and "set the line" sit in Movement after the blocks
+  that drive (move, turn, start, stop), under the label "Find your place: lines and walls" (D7).
+  They call the Python helpers in
+  `src/lib/robots/line-program.ts`, shared by the simple blocks and a path's own program.
+  - `drive_until_line` drives with `DriveBase.drive` until `reflection()` passes the halfway
+    point between the two readings (the other way for a line lighter than the mat).
+  - `drive_until_color` waits for `color()` instead.
+  - Both stop after `LINE_SEARCH_MM` (1500, in Config), then beep and print.
+- **"To a line" on the Path tab** (`src/lib/mats/path.ts`, `findLine`):
+  - The sensor moves 1 mm at a time over the picture until the reading passes the halfway point
+    (or `color()` gives the colour). The robot is drawn stopping there, and every later move
+    starts from there.
+  - "set the line" goes first in the path's blocks, with the readings in use.
+  - Problems it reports:
+    - no colour sensor looking down on the chosen port;
+    - nothing found within 1500 mm;
+    - the mat's edge reached first;
+    - the mat's picture not drawn yet;
+    - a stop on something that is not the chosen line, found with the mockup (point 1):
+      `color()` a little further in differs from the line's.
+  - A test runs the path's Python in MicroPython with the simulated `pybricks` on a picture
+    with a line. It stops within 4 mm of the plan.
+- **Checks:** `docs/compatibility.md`, "Finding the robot's place again", checks 1 to 5.
+
+## Consequences (as accepted)
 
 - **Roadmap:** milestone 14, after the Path tab of milestone 7. It does not wait for milestone
   13: section 5's wall rule is a small forerunner of 13a.
