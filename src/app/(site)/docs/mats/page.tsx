@@ -7,7 +7,7 @@ import { PROJECT_NAME } from '@/lib/project';
 export const metadata: Metadata = {
   title: `Mats – ${PROJECT_NAME}`,
   description:
-    'Put a competition mat on the screen, place a robot on it, draw a path, and try a block program on the mat before the real run.',
+    'Put a competition mat on the screen, place a robot on it, draw a path that finds its place on lines and walls, and try a block program on the mat before the real run.',
 };
 
 export default function MatsDocs() {
@@ -59,7 +59,19 @@ export default function MatsDocs() {
           <li>
             <strong>Area</strong>: mark the start area and the targets.
           </li>
+          <li>
+            <strong>Lines on this mat</strong>: the line the colour sensor looks for, picked on the
+            mat and measured on the real one.
+          </li>
+          <li>
+            <strong>Walls round the mat</strong>: whether the mat lies against walls, as on a
+            competition table.
+          </li>
         </ul>
+        <p>
+          Both are for finding the robot’s place again: see{' '}
+          <Link href="/docs/lines-and-walls#lines-title">Lines and walls</Link>.
+        </p>
       </section>
 
       <section className="doc-section" aria-labelledby="path-title">
@@ -127,96 +139,26 @@ export default function MatsDocs() {
         <p>
           A robot that only drives and turns ends a little off, and more with every metre and every
           turn. Competition robots find their place again on the way: they drive until a colour
-          sensor sees a line, follow the line, or back up against the wall, and carry on from there.
-          A path does the same with <strong>To a line</strong>, <strong>Follow line</strong>,{' '}
-          <strong>Line up</strong> and <strong>Wall</strong>.
+          sensor sees a line, follow the line, or square up on the wall, and carry on from there.
+          The last group on the Path tab’s bar does the same, and the mat shows where the robot
+          stops.
         </p>
-        <ol className="doc-numbered">
-          <li>
-            On the <strong>Mat</strong> tab, under <strong>Lines on this mat</strong>, press{' '}
-            <strong>Pick a line</strong> and tap the line on the mat, near its edge. MatPilot works
-            out what the colour sensor would read on the line and on the mat beside it. That is an
-            estimate: a real sensor sees a printed line a little differently.
-          </li>
-          <li>
-            For the real numbers, put the robot on the real mat, connect the hub, and press{' '}
-            <strong>Measure on the real mat</strong>: read once with the sensor over the line, and
-            once over the mat beside it. Nothing moves. The readings are kept for this robot.
-          </li>
-          <li>
-            On the <strong>Path</strong> tab, <strong>To a line</strong> adds a move that drives
-            forward, or backing up, until a colour sensor sees the line, or a colour such as red.
-            The mat shows where it stops, and every move after it starts from there.
-            <ul className="doc-notes">
-              <li>
-                <strong>✓ resets</strong> says what the move found.
-              </li>
-              <li>
-                An orange note says what may go wrong: no line ahead, the mat’s edge, or the sensor
-                stopping on something else that looks dark, such as a start area’s border.
-              </li>
-            </ul>
-          </li>
-          <li>
-            <strong>Follow line</strong> follows one edge of the line with a colour sensor, for a
-            distance, or until a second sensor meets a crossing line. Start it with the sensor on
-            the edge it follows; the mat draws the curve the robot drives. It is for straight lines
-            and gentle curves: at a sharp corner, stop at the crossing and turn.
-            <ul className="doc-notes">
-              <li>
-                With two colour sensors looking down, choose{' '}
-                <strong>two sensors, the line between</strong>: the robot keeps the line in the
-                middle and runs straighter. Put the sensors about one and a half line-widths apart
-                (30 to 35 mm for a 20 mm line); the move says so if they are too far apart or too
-                close.
-              </li>
-              <li>
-                Stop at a junction (“until both see a crossing line”) and drive through it: a robot
-                that follows on into lines that split ahead takes one of them.
-              </li>
-            </ul>
-          </li>
-          <li>
-            <strong>Line up</strong>, for a robot with two colour sensors looking down, one on each
-            side: each wheel creeps to the line under its own side’s sensor, and back if it goes
-            over, so the robot ends square to the line with both sensors on its edge. Drive close to
-            the line first.
-          </li>
-          <li>
-            <strong>Wall</strong> squares the robot up on the mat’s wall: it backs (or drives)
-            towards the wall its back meets, stops 40 mm short, then pushes for a second, so it lies
-            flat against the wall. Every move after it starts from there: its heading, and its
-            distance from that wall. Turning right beside the wall would sweep the robot into it, so
-            drive away first; the move list says so if you forget.
-          </li>
-          <li>
-            On the <strong>Mat</strong> tab, <strong>Walls round the mat</strong> says whether the
-            mat lies against walls, as on a competition table. Then a run on the mat stops at them
-            too. Turn it off for a practice mat on the floor.
-          </li>
-          <li>
-            <strong>How sure</strong>: when the robot has its drift on the Robots page, the Path tab
-            runs the moves 40 times as slightly different robots. Each move says how close 9 in 10
-            of them end (“9 in 10 within 12 mm”), and the mat draws the circle for the move you tap.
-            The circle grows along drives and turns and shrinks where a move finds the robot’s place
-            again. The panel compares the end with and without those moves, and says when a move
-            does not find the place reliably.
-          </li>
-          <li>
-            <strong>Send to Blocks</strong> makes them the blocks “set the line”, “move … until …
-            sees …”, “follow the line”, “line up on the line” and “square up on the wall”.
-          </li>
-        </ol>
         <Shot
           name="mats-lines"
           alt="The Path tab with a move that drives to the line: where it stops on the mat, and the move in the list with what it resets."
           marks={[
+            { at: 'follow', label: 'Follow line: along the line, with one sensor or two.' },
             { at: 'toline', label: 'To a line: drive until a colour sensor sees the line.' },
-            { at: 'follow', label: 'Follow line: follow one edge of the line.' },
+            { at: 'lineup', label: 'Line up: square to the line, with two sensors.' },
+            { at: 'wall', label: 'Wall: square up on the mat’s wall.' },
             { at: 'stop', label: 'Where the robot stops, worked out from the mat’s picture.' },
             { at: 'resets', label: 'What the move resets.' },
           ]}
         />
+        <p>
+          How each one works, with pictures, and how sure the robot is after it:{' '}
+          <Link href="/docs/lines-and-walls">Lines and walls</Link>.
+        </p>
       </section>
 
       <section className="doc-section" aria-labelledby="run-title">
@@ -237,8 +179,94 @@ export default function MatsDocs() {
         <p>
           <strong>How sure is it?</strong> A real robot never drives exactly the same twice. Once
           your robot is measured on the floor, MatPilot shows where it may really end, from many
-          pretend runs.
+          pretend runs. On the Path tab it does so after every move: see{' '}
+          <Link href="/docs/lines-and-walls#sure-title">How sure</Link> on Lines and walls.
         </p>
+      </section>
+
+      <section className="doc-section" aria-labelledby="physics-title">
+        <h2 id="physics-title">Solid objects and physics</h2>
+        <p>
+          Competition mats have things on them: boxes to push, models to move, pieces of wall. Mark
+          them on the mat, and a run treats them as solid: the robot pushes what it can, and stops
+          at what it cannot move.
+        </p>
+        <ol className="doc-numbered">
+          <li>
+            On the <strong>Mat</strong> tab, choose <strong>Area</strong> and drag a rectangle where
+            the thing stands. In the list of areas, make it a <strong>Solid object</strong>, then
+            give it a shape (box, cylinder or ball), a height and a weight. Weigh it on a kitchen
+            scale.
+          </li>
+          <li>
+            With a weight, the robot pushes it. Leave the weight empty, or tick{' '}
+            <strong>Fixed</strong>, for something the robot cannot move, such as a piece of wall or
+            a model screwed down.
+          </li>
+          <li>
+            On the <strong>Run</strong> tab, <strong>Physics: solid objects and stalls</strong> is
+            on. Run the program as usual. The walls, the fixed objects and anything the robot cannot
+            push stop it, and it squares up against a flat side it pushes into.
+          </li>
+          <li>
+            Where something stops the robot, its wheels stop and its motors stall, as on the hub. So
+            the blocks “motor … run … until it stalls” and “motor … is stalled” work (see{' '}
+            <Link href="/docs/blocks">Blocks</Link>). A move such as “move forward 500 mm” that
+            cannot get there keeps the program waiting, as the hub’s firmware does.
+          </li>
+          <li>
+            The list under the run says what happened, and when: what the robot touched and pushed,
+            what would not move any further, which motors stalled, and which objects ended inside a
+            target.
+          </li>
+          <li>
+            Press <strong>3D</strong> on the play bar to watch the run in 3D. The robot is its LEGO
+            model if it was made from one on the Robots page, and a box if not. Drag to turn it,
+            scroll to zoom; <strong>From above</strong> goes back.
+          </li>
+        </ol>
+        <Shot
+          name="mats-objects"
+          alt="The Mat tab with a box drawn on the mat, made a solid object of 120 g."
+          marks={[
+            { at: 'object', label: 'The box, drawn with the Area tool.' },
+            { at: 'kind', label: 'Make it a solid object.' },
+            { at: 'shape', label: 'Its shape and height.' },
+            { at: 'weight', label: 'Its weight, from a kitchen scale.' },
+            { at: 'fixed', label: 'Fixed: the robot cannot move it.' },
+          ]}
+        />
+        <Shot
+          name="mats-physics"
+          alt="After a run with physics: the box pushed along by the robot, and the list of what happened."
+          marks={[
+            { at: 'start', label: 'Where the box stood.' },
+            { at: 'pushed', label: 'Where the robot pushed it.' },
+            { at: 'happened', label: 'What happened, and when.' },
+          ]}
+        />
+        <Shot
+          name="mats-3d"
+          alt="The same run in 3D: the robot pushing the box along the mat."
+          marks={[
+            { at: 'button', label: '3D, or back to the view from above.' },
+            { at: 'robot', label: 'The robot and the box, half way through the run.' },
+          ]}
+        />
+        <ul className="doc-notes">
+          <li>
+            What it leaves out for now: a heavy object does not slow the robot down, and the wheels
+            never slip. How sure does not run the objects again.
+          </li>
+          <li>
+            On the mat only the wheel motors can stall. Moving parts, such as an arm or a claw, come
+            later.
+          </li>
+          <li>
+            Turn <strong>Physics</strong> off to see a run as before: the robot drives through the
+            objects you mark, and nothing stalls.
+          </li>
+        </ul>
       </section>
       <DocsNext from="/docs/mats" />
     </>

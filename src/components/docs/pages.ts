@@ -27,6 +27,11 @@ export const DOC_PAGES = [
     about: 'A competition mat on the screen, and a try-out run.',
   },
   {
+    href: '/docs/lines-and-walls',
+    title: 'Lines and walls',
+    about: 'Find the robot’s place again on the mat: a line, two sensors, the wall, how sure.',
+  },
+  {
     href: '/docs/grown-ups',
     title: 'For grown-ups',
     about: 'Saving on GitHub, the AI helper, and checking a computer.',

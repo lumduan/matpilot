@@ -4789,6 +4789,221 @@ code {
   align-items: start;
 }
 
+/*
+ * Drawings of how a move works, step by step (src/components/docs/PlaceDiagrams.tsx). The mat in
+ * them stays light in both themes, as a real mat is (only a little dimmer in the dark theme), so
+ * what is drawn on it keeps the same colours; the step numbers and words follow the theme.
+ */
+.doc-diagram {
+  --dg-mat: #ffffff;
+  --dg-line: #1b1f24;
+  --dg-ink: #1b1f24;
+  --dg-robot: #1f5fbf;
+  --dg-robot-fill: rgba(31, 95, 191, 0.16);
+  --dg-wheel: #1b1f24;
+  --dg-sensor: #d9480f;
+  --dg-edge: #8a8f96;
+  --dg-go: #2e8b57;
+  --dg-move: #1f5fbf;
+  --dg-wrong: #c05621;
+  --dg-wall: #8a96a3;
+  margin: 1.25rem 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  .doc-diagram {
+    --dg-mat: #dde2e8;
+  }
+}
+
+/* Two or three steps side by side, each at most 15rem wide; two to a row on a phone. */
+.doc-diagram-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.doc-diagram-step {
+  flex: 1 1 9rem;
+  max-width: 15rem;
+  padding: 0.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+
+.doc-diagram-step svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.3rem;
+}
+
+.doc-diagram-step p {
+  margin: 0.45rem 0 0;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.doc-diagram-number {
+  display: inline-grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  margin-right: 0.15rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  vertical-align: 0.05em;
+}
+
+.doc-diagram figcaption {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.doc-diagram .dg-mat {
+  fill: var(--dg-mat);
+}
+
+.doc-diagram .dg-line {
+  fill: var(--dg-line);
+}
+
+/* A line drawn as a path is 20 mm wide, as the straight ones. */
+.doc-diagram .dg-line-path {
+  fill: none;
+  stroke: var(--dg-line);
+  stroke-width: 20;
+}
+
+.doc-diagram .dg-wall {
+  fill: var(--dg-wall);
+}
+
+.doc-diagram .dg-robot {
+  fill: var(--dg-robot-fill);
+  stroke: var(--dg-robot);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.doc-diagram .dg-wheel {
+  fill: var(--dg-wheel);
+}
+
+.doc-diagram .dg-nose {
+  fill: none;
+  stroke: var(--dg-robot);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.doc-diagram .dg-sensor {
+  stroke: var(--dg-sensor);
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.doc-diagram .dg-sees-line {
+  fill: var(--dg-line);
+}
+
+.doc-diagram .dg-sees-mat {
+  fill: var(--dg-mat);
+}
+
+.doc-diagram .dg-sees-edge {
+  fill: var(--dg-edge);
+}
+
+.doc-diagram .dg-label {
+  fill: var(--dg-ink);
+  font: 700 24px var(--font-sans);
+  stroke: var(--dg-mat);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.doc-diagram .dg-arrow path {
+  fill: none;
+  stroke: var(--dg-go);
+  stroke-width: 3;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.doc-diagram .dg-arrow polygon {
+  fill: var(--dg-go);
+  stroke: var(--dg-mat);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  vector-effect: non-scaling-stroke;
+}
+
+.doc-diagram .dg-arrow .dg-casing {
+  stroke: var(--dg-mat);
+  stroke-width: 7;
+  stroke-dasharray: none;
+}
+
+.doc-diagram .dg-arrow-wrong path {
+  stroke: var(--dg-wrong);
+  stroke-dasharray: 6 5;
+}
+
+.doc-diagram .dg-arrow-wrong polygon {
+  fill: var(--dg-wrong);
+}
+
+.doc-diagram .dg-arrow-move path {
+  stroke: var(--dg-move);
+}
+
+.doc-diagram .dg-arrow-move polygon {
+  fill: var(--dg-move);
+}
+
+.doc-diagram .dg-wait rect,
+.doc-diagram .dg-stop {
+  fill: var(--dg-wrong);
+}
+
+.doc-diagram .dg-touch {
+  fill: none;
+  stroke: var(--dg-wrong);
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.doc-diagram .dg-measure path {
+  fill: none;
+  stroke: var(--dg-ink);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The blocks a path becomes, each linked to its entry on Every block. */
+.doc-block-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0.75rem 0;
+  list-style: none;
+}
+
+.doc-block-list a {
+  text-decoration: none;
+}
+
 /* The Docs: their menu beside the page, above it on a phone. */
 .docs {
   display: grid;
