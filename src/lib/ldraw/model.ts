@@ -51,12 +51,31 @@ export interface PlacedPart {
   readonly ownPoints: readonly number[] | null;
 }
 
+/**
+ * A submodel as placed in the whole model (ADR 0020, step 13c: a moving part is a submodel with
+ * its origin on its axle, D4). Its parts are `parts[first]` up to `parts[end - 1]`, the parts of
+ * the submodels inside it included.
+ */
+export interface PlacedSubmodel {
+  /** Its file name as the document writes it. */
+  readonly name: string;
+  /** From the submodel's own frame to the model's, LDU. */
+  readonly m: Mat3;
+  readonly t: Vec3;
+  readonly first: number;
+  readonly end: number;
+  /** 1 for a submodel the model places itself, 2 inside that, … */
+  readonly depth: number;
+}
+
 export interface LdrawModel {
   /** The model's name: the first file's, or the file name for a `.ldr`. */
   readonly name: string;
   readonly parts: readonly PlacedPart[];
   /** How many submodels the document has (not counting the model). */
   readonly submodels: number;
+  /** Every placement of a submodel, in the order they are met. */
+  readonly placed?: readonly PlacedSubmodel[];
 }
 
 export type ReadModelResult =
@@ -219,6 +238,8 @@ export function readLdraw(text: string, fileName: string): ReadModelResult {
   let tooMany = false;
   let tooDeep = false;
   const usedSubmodels = new Set<DocFile>();
+  const placed: { name: string; m: Mat3; t: Vec3; first: number; end: number; depth: number }[] =
+    [];
 
   const walk = (
     file: DocFile,
@@ -244,7 +265,17 @@ export function readLdraw(text: string, fileName: string): ReadModelResult {
           continue;
         }
         usedSubmodels.add(child);
+        const entry = {
+          name: child.name,
+          m: m2,
+          t: t2,
+          first: parts.length,
+          end: 0,
+          depth: depth + 1,
+        };
+        placed.push(entry);
         walk(child, m2, t2, colour2, depth + 1, new Set([...path, child]));
+        entry.end = parts.length;
         continue;
       }
       let ownPoints: number[] | null = null;
@@ -271,7 +302,10 @@ export function readLdraw(text: string, fileName: string): ReadModelResult {
         : 'MatPilot found no LEGO® parts in this file. Is it an LDraw model (.ldr or .mpd)?',
     };
   }
-  return { ok: true, model: { name: main.name, parts, submodels: usedSubmodels.size } };
+  return {
+    ok: true,
+    model: { name: main.name, parts, submodels: usedSubmodels.size, placed },
+  };
 }
 
 /** What a file looks like before it is read: Studio's own files are ZIP files. */

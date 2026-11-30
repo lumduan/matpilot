@@ -10,9 +10,11 @@
  * the robot it uses (./../blocks/program-file.ts).
  */
 import { PORTS, type PortName } from '../blocks/pybricks';
+import type { MovingPart } from '../ldraw/moving';
 
 export const ROBOT_FILE_FORMAT = 'matpilot-robot';
-export const ROBOT_FILE_VERSION = 1;
+/** 2 (2026-12-01, ADR 0020 step 13c): a LEGO model may name its moving parts. */
+export const ROBOT_FILE_VERSION = 2;
 export const ROBOT_FILE_EXTENSION = '.matpilot-robot.json';
 export const ROBOT_NAME_MAX_LENGTH = 40;
 export const DEFAULT_ROBOT_NAME = 'My robot';
@@ -65,6 +67,8 @@ export interface RobotModel {
   readonly text: string;
   /** The front is the other way round from MatPilot's guess. */
   readonly turned: boolean;
+  /** Its submodels that a motor turns (ADR 0020, step 13c, D4); absent: none. */
+  readonly moving?: readonly MovingPart[];
 }
 
 /** A model's text is at most this long (as ../ldraw/model.ts reads it). */
@@ -400,14 +404,36 @@ export function readRobot(value: unknown): RobotProfile | null {
   };
 }
 
+function readMoving(value: unknown): MovingPart | null {
+  if (!isObject(value) || typeof value.submodel !== 'string' || value.submodel === '') return null;
+  if (!PORTS.includes(value.port as PortName)) return null;
+  const ratio = typeof value.ratio === 'number' && Number.isFinite(value.ratio) ? value.ratio : 1;
+  return {
+    submodel: value.submodel.slice(0, 200),
+    port: value.port as PortName,
+    axis: value.axis === 'x' || value.axis === 'z' ? value.axis : 'y',
+    ratio: Math.max(-MOVING_RATIO_MAX, Math.min(MOVING_RATIO_MAX, ratio)) || 1,
+  };
+}
+
+/** A gear ratio further from 0 than this is a typo. */
+export const MOVING_RATIO_MAX = 100;
+
 function readModel(value: unknown): RobotModel | null {
   if (!isObject(value)) return null;
   if (typeof value.text !== 'string' || value.text === '') return null;
   if (value.text.length > ROBOT_MODEL_MAX_LENGTH) return null;
+  const moving = Array.isArray(value.moving)
+    ? (value.moving as unknown[])
+        .map(readMoving)
+        .filter((each): each is MovingPart => each !== null)
+        .slice(0, 20)
+    : [];
   return {
     fileName: typeof value.fileName === 'string' ? value.fileName.slice(0, 200) : 'model.ldr',
     text: value.text,
     turned: value.turned === true,
+    ...(moving.length > 0 ? { moving } : {}),
   };
 }
 
@@ -442,7 +468,17 @@ export function robotData(robot: RobotProfile): Record<string, unknown> {
 
 /** The robot as plain data with its LEGO model: for this browser's storage and robot files. */
 export function robotRecord(robot: RobotProfile): Record<string, unknown> {
-  return robot.model ? { ...robotData(robot), model: { ...robot.model } } : robotData(robot);
+  return robot.model
+    ? {
+        ...robotData(robot),
+        model: {
+          ...robot.model,
+          ...(robot.model.moving
+            ? { moving: robot.model.moving.map((each) => ({ ...each })) }
+            : {}),
+        },
+      }
+    : robotData(robot);
 }
 
 export const sameRobot = (a: RobotProfile | null, b: RobotProfile | null) =>
