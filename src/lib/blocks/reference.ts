@@ -10,6 +10,7 @@
  * The Pybricks behaviour stated here is cited in ./pybricks.ts.
  */
 import { CATEGORY_COLOURS } from './colours';
+import { DEFAULT_LINE, LINE_NAMES, LINE_SEARCH_DEFAULT_MM } from '../robots/line-program';
 
 /** How a block looks, as the Docs draw it. */
 export type BlockShape =
@@ -171,6 +172,24 @@ export const REFERENCE: readonly ReferenceCategory[] = [
         what: 'Turns the robot on the spot by the angle on the dial, then the next block runs.',
         when: 'To face a new direction. Drag the robot on the dial to where it should face.',
         python: 'robot.turn(90)',
+      },
+      {
+        type: 'mp_move_until',
+        words: 'move forward until D sees the line',
+        shape: 'step',
+        what: `Drives straight, forward or backward, until the colour sensor on that port is over the line, then stops. Tap “the line” to stop at red, yellow, green, blue or white instead. The next block waits until the robot has stopped. If the sensor finds nothing within ${LINE_SEARCH_DEFAULT_MM} mm (${LINE_NAMES.searchMm} in Config), the robot stops, beeps and says so in the Monitor.`,
+        when: 'To find your place on the mat. Driving and turning add up small errors; a line is always in the same place, so the robot knows where it is again when it stops on one.',
+        python: 'drive_until_line(colour_sensor_d, 1)',
+        alike:
+          '“start moving”, then “wait until …”, then “stop moving” does the same in three blocks, but never gives up when there is no line.',
+      },
+      {
+        type: 'mp_line_set',
+        words: 'set the line: on the line 10 %, on the mat 90 %',
+        shape: 'step',
+        what: `Tells the robot what its colour sensor reads on the line and on the mat beside it, in %. “move … until … sees the line” stops when the reading passes halfway between the two. Without this block: ${DEFAULT_LINE.onLine} % and ${DEFAULT_LINE.onMat} %, a black line on a white mat.`,
+        when: 'At the start of the program, when your line or mat is not black on white. Measure both numbers with “colour sensor … reflection” on the real mat.',
+        python: 'set_line(10, 90)',
       },
       {
         type: 'mp_move_start',

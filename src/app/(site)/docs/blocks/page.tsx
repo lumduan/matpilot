@@ -4,11 +4,12 @@ import { BlocksBasics } from '@/components/docs/BlocksBasics';
 import { DocsNext } from '@/components/docs/DocsNav';
 import { Shot } from '@/components/docs/Shot';
 import { PROJECT_NAME } from '@/lib/project';
+import { DEFAULT_LINE, LINE_SEARCH_DEFAULT_MM } from '@/lib/robots/line-program';
 
 export const metadata: Metadata = {
   title: `Blocks – ${PROJECT_NAME}`,
   description:
-    'The Blocks page with pictures: the categories, Run and Stop, the picture fields, several motors at once, if, else and switch, Python, tabs, Undo, Save and Load.',
+    'The Blocks page with pictures: the categories, Run and Stop, the picture fields, several motors at once, finding the robot’s place on a line, if, else and switch, Python, tabs, Undo, Save and Load.',
 };
 
 export default function BlocksDocs() {
@@ -105,6 +106,35 @@ export default function BlocksDocs() {
             the motors on it to choose more than one.
           </li>
         </ul>
+      </section>
+
+      <section className="doc-section" aria-labelledby="place-title">
+        <h2 id="place-title">Finding the robot’s place</h2>
+        <p>
+          Every drive and every turn adds a small error, and the errors add up. A line on the mat is
+          always in the same place, so a robot that stops on it knows where it is again. In{' '}
+          <strong>Movement</strong>, under “Find your place: lines and walls”:
+        </p>
+        <ul className="doc-notes">
+          <li>
+            <strong>move forward until D sees the line</strong> drives straight until the colour
+            sensor on that port is over the line, then stops. Tap “the line” to stop at red, yellow,
+            green, blue or white instead, such as a coloured square on the mat. If the sensor finds
+            nothing within {LINE_SEARCH_DEFAULT_MM} mm, the robot stops, beeps and says so in the
+            Monitor.
+          </li>
+          <li>
+            <strong>set the line</strong> says what the sensor reads on the line and on the mat
+            beside it, in %. The robot stops halfway between the two. Without it, the blocks expect
+            a black line on a white mat ({DEFAULT_LINE.onLine} % and {DEFAULT_LINE.onMat} %).
+            Measure both on the real mat with “colour sensor … reflection”, and put this block at
+            the start of the program.
+          </li>
+        </ul>
+        <p className="doc-tip">
+          A real robot may stop a little past the edge of the line, and further when it drives
+          faster. Keep the movement speed the same each time, so it stops in the same place.
+        </p>
       </section>
 
       <section className="doc-section" aria-labelledby="conditions-title">

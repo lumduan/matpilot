@@ -4,7 +4,14 @@
  * compile (ADR 0016, step 7c).
  */
 import { loadMicroPython } from '@micropython/micropython-webassembly-pyscript';
-import { runProgram, type LoadMicroPython, type SimEnd, type SimResult } from './runner';
+import {
+  runProgram,
+  type LoadMicroPython,
+  type SimEnd,
+  type SimFile,
+  type SimInput,
+  type SimResult,
+} from './runner';
 
 export async function runOnTestMat(code: string, timeLimitMs = 20_000): Promise<SimEnd> {
   return (await runResultOnTestMat(code, timeLimitMs)).end;
@@ -12,8 +19,19 @@ export async function runOnTestMat(code: string, timeLimitMs = 20_000): Promise<
 
 /** The whole run: what it printed (`events`), how long it took (`timeMs`) and how it ended. */
 export async function runResultOnTestMat(code: string, timeLimitMs = 20_000): Promise<SimResult> {
+  return runFilesOnTestMat([{ name: 'main.py', code }], { timeLimitMs });
+}
+
+/**
+ * Every file of a program (main.py first, as ../blocks/generator.ts makes them), with the test
+ * robot; the test may give its own mat, sensors, start and time limit.
+ */
+export async function runFilesOnTestMat(
+  files: readonly SimFile[],
+  options: Partial<Pick<SimInput, 'start' | 'sensors' | 'mat' | 'timeLimitMs'>> = {},
+): Promise<SimResult> {
   return runProgram(loadMicroPython as unknown as LoadMicroPython, {
-    files: [{ name: 'main.py', code }],
+    files,
     robot: {
       wheelDiameterMm: 56,
       trackMm: 112,
@@ -22,10 +40,10 @@ export async function runResultOnTestMat(code: string, timeLimitMs = 20_000): Pr
       mirrored: 'left',
       motorTopSpeedDegS: 1000,
     },
-    start: { xMm: 1000, yMm: 500, headingDeg: 0 },
-    timeLimitMs,
+    start: options.start ?? { xMm: 1000, yMm: 500, headingDeg: 0 },
+    timeLimitMs: options.timeLimitMs ?? 20_000,
     driveSpeed: null,
-    sensors: [],
-    mat: { widthMm: 2362, heightMm: 1143, pixels: null, objects: [] },
+    sensors: options.sensors ?? [],
+    mat: options.mat ?? { widthMm: 2362, heightMm: 1143, pixels: null, objects: [] },
   });
 }

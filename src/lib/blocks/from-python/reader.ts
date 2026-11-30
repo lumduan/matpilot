@@ -19,6 +19,7 @@ import { MATRIX_LEVELS, MATRIX_SIZE, matrixFromLevels } from '../fields/matrix-v
 import { FUNCTION_BLOCKS } from '../functions';
 import { MOTORS, ROBOT, formatNumber, portDeviceName } from '../generator-context';
 import { DEVICES, type DeviceType, type PortName } from '../pybricks';
+import { LINE_NAMES, LINE_TARGETS } from '../../robots/line-program';
 import { SHARED_BLOCKS } from '../shared';
 import { NOTE_OPTIONS } from '../simple-definitions';
 import { COLOR_VALUE_BLOCK, MAX_CASES, MIN_CASES, SWITCH_BLOCK, SWITCH_VALUE } from '../switch';
@@ -206,6 +207,9 @@ const KNOWN_CALLS = [
   `${ROBOT.robot}.brake`,
   'drive_with_steering',
   'set_movement_speed',
+  LINE_NAMES.untilLine,
+  LINE_NAMES.untilColor,
+  LINE_NAMES.setLine,
   'hub.light.on',
   'hub.light.off',
   'hub.display.icon',
@@ -1295,6 +1299,43 @@ export class Reader {
     return null;
   }
 
+  /**
+   * "move … until … sees …" (ADR 0021): `drive_until_line(colour_sensor_c, 1)`, or
+   * `drive_until_color(colour_sensor_c, -1, Color.RED)` for a colour; 1 is forward, -1 backward.
+   */
+  private moveUntil(
+    expression: SyntaxNode,
+    color: boolean,
+    args: readonly SyntaxNode[],
+  ): BlockState | null {
+    const colors = LINE_TARGETS.filter((target) => target !== 'LINE');
+    const usage = color
+      ? `“move … until … sees” a colour writes ${LINE_NAMES.untilColor}(colour_sensor_c, 1, Color.RED): a colour sensor by its port, 1 forward or -1 backward, then the colour.`
+      : `“move … until … sees the line” writes ${LINE_NAMES.untilLine}(colour_sensor_c, 1): a colour sensor by its port, then 1 forward or -1 backward.`;
+    if (args.length !== (color ? 3 : 2)) return this.fail(expression, usage);
+    const device = this.simpleDevice(this.src.of(args[0]!));
+    if (device?.kind !== 'ColorSensor') return this.fail(args[0]!, usage);
+    const way = this.src.number(args[1]!);
+    if (way !== 1 && way !== -1) {
+      return this.fail(args[1]!, 'The direction is 1 (forward) or -1 (backward).');
+    }
+    let target = 'LINE';
+    if (color) {
+      const value = this.enumValue(args[2], 'Color', 'mp_move_until', 'TARGET');
+      if (!value || value === 'LINE') {
+        return this.fail(
+          args[2]!,
+          `The block looks for Color.${colors.slice(0, -1).join(', ')} or ${colors.at(-1)}. For black, look for the line: ${LINE_NAMES.untilLine}(…).`,
+        );
+      }
+      target = value;
+    }
+    return {
+      type: 'mp_move_until',
+      fields: { DIRECTION: way === 1 ? 'FORWARD' : 'BACKWARD', PORT: device.port, TARGET: target },
+    };
+  }
+
   /** The 5×5 picture of `hub.display.icon([[...], ...])`, as the picture field's value. */
   private picture(node: SyntaxNode, report = true): string | null {
     const fail = (at: SyntaxNode, message: string) => (report ? this.fail(at, message) : null);
@@ -1461,6 +1502,24 @@ export class Reader {
         if (!count(1)) return this.fail(expression);
         const speed = input(0, 'mp_move_speed', 'SPEED');
         return speed ? { type: 'mp_move_speed', inputs: { SPEED: speed } } : null;
+      }
+      case LINE_NAMES.untilLine:
+      case LINE_NAMES.untilColor:
+        return noKeywords()
+          ? this.moveUntil(expression, dotted === LINE_NAMES.untilColor, args)
+          : this.fail(expression);
+      case LINE_NAMES.setLine: {
+        if (!count(2)) {
+          return this.fail(
+            expression,
+            `“set the line” writes ${LINE_NAMES.setLine}(on the line, on the mat), both in %: for example ${LINE_NAMES.setLine}(10, 90).`,
+          );
+        }
+        const onLine = input(0, 'mp_line_set', 'ON_LINE');
+        const onMat = input(1, 'mp_line_set', 'ON_MAT');
+        return onLine && onMat
+          ? { type: 'mp_line_set', inputs: { ON_LINE: onLine, ON_MAT: onMat } }
+          : null;
       }
       case 'hub.light.on': {
         const color = count(1)
