@@ -196,9 +196,10 @@ export const lineUpConfig = (
  * on the page's simulation: the stopped side's sensor slides off the edge as the robot pivots.)
  * `left` and `right` are the drive base's wheel motors as the program names them.
  * Motor.run(speed) runs until another command and Motor.brake() brakes (FW
- * pybricks/common/pb_type_motor.c#L263-L274, #L186-L192 at the commit above); a motor command
- * first stops the drive base that uses the motor (FW lib/pbio/src/servo.c#L548-L552,
- * lib/pbio/src/dcmotor.c#L214-L226). After it, the drive base counts again from here
+ * pybricks/common/pb_type_motor.c#L263-L274, #L186-L192 at the commit above); Motor.run first
+ * stops the drive base that uses the motor (FW lib/pbio/src/servo.c#L603-L607, in
+ * pbio_servo_run_time_common, which run() uses: #L630-L633), and so does brake()
+ * (FW lib/pbio/src/dcmotor.c#L214-L226). After it, the drive base counts again from here
  * (DriveBase.reset, cited in ./wall-program.ts).
  */
 export const lineUpHelper = (left: string, right: string, robot: string, hub: string) =>
@@ -207,6 +208,7 @@ export const lineUpHelper = (left: string, right: string, robot: string, hub: st
     # own side, slower as it gets near and back if it goes over, until both are on the edge.
     start = ${robot}.distance()
     settled = 0
+    steps = 0
     while settled < 10:
         left_error = ${N.lineError}(left_sensor)
         right_error = ${N.lineError}(right_sensor)
@@ -222,11 +224,26 @@ export const lineUpHelper = (left: string, right: string, robot: string, hub: st
             print('No line for both sensors within', ${N.searchMm}, 'mm: stopped.')
             ${hub}.speaker.beep(300, 300)
             return False
+        steps += 1
+        if steps > ${LINE_UP_MAX_STEPS}:
+            # About 6 s without settling: the sensors rock across the edge.
+            ${left}.brake()
+            ${right}.brake()
+            print('Could not settle on the line edge: stopped.')
+            ${hub}.speaker.beep(300, 300)
+            return False
         wait(5)
     ${left}.brake()
     ${right}.brake()
     ${robot}.reset()
     return True`;
+
+/**
+ * "line up on the line" gives up after this many 5 ms steps (about 6 s) if the sensors never read
+ * the edge together: a sharp printed edge can make them rock across it (found by the blocks'
+ * tests with a dark grey line).
+ */
+export const LINE_UP_MAX_STEPS = 1200;
 
 /** How far a sensor reads from the halfway point, positive on the mat's side. */
 export const lineErrorHelper = () => `def ${N.lineError}(sensor):

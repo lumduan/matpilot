@@ -82,8 +82,9 @@ Read from source on 2026-11-30 at pybricks-micropython v4.1.3, commit
   the drive base that uses the motor, if any: FW `lib/pbio/src/dcmotor.c#L214-L226`. The sign
   follows the motor's positive direction: FW `lib/pbio/src/dcmotor.c#L188-L191`.
 - `Motor.run(speed)` runs until another command: FW `pybricks/common/pb_type_motor.c#L263-L274`.
-  A motor command also stops the drive base that uses the motor (FW
-  `lib/pbio/src/servo.c#L548-L552`, cited in `src/lib/blocks/pybricks.ts`).
+  It first stops the drive base that uses the motor: FW `lib/pbio/src/servo.c#L603-L607`, in
+  `pbio_servo_run_time_common`, which `run()` uses (`#L630-L633`). (This said `#L548-L552`, which
+  is `stop()`'s own; corrected 2026-11-30.)
 - `ColorSensor.reflection()`: FW `pybricks/pupdevices/pb_type_pupdevices_colorsensor.c#L44-L51`.
   `color()`: `#L112-L124`. `hsv()`: `#L98-L110`. `detectable_colors()`: `#L126-L132`. How
   `color()` picks a colour is followed step by step in `src/lib/sim/sensors.ts`, where it is
@@ -516,7 +517,10 @@ come from the made-up drift and show the idea, not the real robot.
     (150 °/s), with `LINE_UP_GAIN` (4 °/s per % off the halfway point);
   - it backs up if the sensor goes over the edge;
   - it stops when both sensors have read within 10 points of the halfway point for 50 ms, then
-    resets the drive base.
+    resets the drive base;
+  - it gives up after about 6 s without settling (it brakes, prints and beeps), because the
+    blocks' tests found a dark grey line whose sharp printed edge left the sensors rocking
+    across it. The plan says the same.
   - From starts up to 30° off, it ends within 0.4° of square in about 2.5 s. Both numbers are in
     Config, to be checked on the real mat (`docs/compatibility.md`, check 14).
 - **The block:** "line up on the line going [forward] with [C] on the left and [D] on the right".
@@ -527,6 +531,10 @@ come from the made-up drift and show the idea, not the real robot.
     mat's edge, or a robot that never settles.
   - A test runs the path's Python in the simulated `pybricks`. It ends within 3 mm and 1° of the
     plan.
+
+- **Not done yet:** the block itself cannot tell when its left and right ports are swapped on the
+  program's robot. Then the robot turns round and drives away from the line until
+  `LINE_SEARCH_MM`. The Path tab says so ("swap them"); a problem on the block is a follow-up.
 
 ## Consequences (as accepted)
 

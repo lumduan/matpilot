@@ -27,6 +27,7 @@ import { PORTS, type PortName } from '../blocks/pybricks';
 import {
   FOLLOW_SPEED_DEFAULT_MM_S,
   LINE_UP_GAIN_DEFAULT,
+  LINE_UP_MAX_STEPS,
   LINE_UP_SPEED_DEFAULT_DEG_S,
   LINE_EDGES,
   LINE_NAMES,
@@ -744,10 +745,12 @@ function lineUp(
         ],
       };
     }
-    if (steps > 20_000) {
+    if (steps > LINE_UP_MAX_STEPS) {
       return {
         poses,
-        problems: ['The robot does not settle on the line’s edge: meet the line less slanted.'],
+        problems: [
+          'The robot does not settle on the line’s edge within 6 s: the sensors rock across it. Meet the line less slanted, or lower LINE_UP_GAIN.',
+        ],
       };
     }
   }

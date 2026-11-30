@@ -241,6 +241,7 @@ def line_up(left_sensor, right_sensor, direction):
     # own side, slower as it gets near and back if it goes over, until both are on the edge.
     start = robot.distance()
     settled = 0
+    steps = 0
     while settled < 10:
         left_error = line_error(left_sensor)
         right_error = line_error(right_sensor)
@@ -254,6 +255,14 @@ def line_up(left_sensor, right_sensor, direction):
             left_wheel.brake()
             right_wheel.brake()
             print('No line for both sensors within', LINE_SEARCH_MM, 'mm: stopped.')
+            hub.speaker.beep(300, 300)
+            return False
+        steps += 1
+        if steps > 1200:
+            # About 6 s without settling: the sensors rock across the edge.
+            left_wheel.brake()
+            right_wheel.brake()
+            print('Could not settle on the line edge: stopped.')
             hub.speaker.beep(300, 300)
             return False
         wait(5)
