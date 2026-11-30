@@ -182,6 +182,14 @@ export default function MatsDocs() {
             too. Turn it off for a practice mat on the floor.
           </li>
           <li>
+            <strong>How sure</strong>: when the robot has its drift on the Robots page, the Path tab
+            runs the moves 40 times as slightly different robots. Each move says how close 9 in 10
+            of them end (“9 in 10 within 12 mm”), and the mat draws the circle for the move you tap.
+            The circle grows along drives and turns and shrinks where a move finds the robot’s place
+            again. The panel compares the end with and without those moves, and says when a move
+            does not find the place reliably.
+          </li>
+          <li>
             <strong>Send to Blocks</strong> makes them the blocks “set the line”, “move … until …
             sees …”, “follow the line”, “line up on the line” and “square up on the wall”.
           </li>

@@ -6,9 +6,10 @@
   recommended order ("เห็นด้วยตามที่แนะนำ", "agreed, as recommended"), keeping "Line up" (14c)
   after 14d. After trying the clickable mockup, they accepted D2 to D8 as recommended ("ทำต่อตามที่
   แนะนำมาได้เลย ลองเล่นแล้วโอเค", "carry on as recommended, I tried it and it's fine"). The
-  mockup's findings are in "Found with the mockup" below. **Built:** steps 14b, 14d, 14a and 14c
-  on 2026-11-30 (lines on the mat, "set the line", "move … until … sees …", "To a line", "Follow
-  line", the walls and "Wall", "Line up"); 14e follows.
+  mockup's findings are in "Found with the mockup" below. **Built in full on 2026-11-30:** 14b,
+  14d, 14a, 14c and 14e (lines on the mat, "set the line", "move … until … sees …", "To a line",
+  "Follow line", the walls and "Wall", "Line up", how sure with resets). The checks on the real
+  mat are the maintainer's (`docs/compatibility.md`).
 - Date: 2026-11-30
 - Builds on: [ADR 0016](0016-robots-and-mats.md) (the Mats page and its Path tab, the colour sensor
   reading the mat, how sure a run is) and [ADR 0010](0010-simple-blocks.md) (the simple blocks a
@@ -535,6 +536,31 @@ come from the made-up drift and show the idea, not the real robot.
 - **Not done yet:** the block itself cannot tell when its left and right ports are swapped on the
   program's robot. Then the robot turns round and drives away from the line until
   `LINE_SEARCH_MM`. The Path tab says so ("swap them"); a problem on the block is a follow-up.
+
+## Built (2026-11-30): step 14e, how sure with resets
+
+- **Pretend runs that run the moves** (`src/lib/mats/path-spread.ts`): 40 per path, each a
+  slightly different robot.
+  - The errors follow ADR 0016's drift model: it drives (1 + a) times as far and creeps sideways,
+    and turns (1 + b) times as far.
+  - Each runs the plan's steps itself, so To a line, Follow line, Line up and Wall react to
+    where that pretend robot is, with the same code as the plan.
+  - A reset's own error is the choice of section 4 until measured: lines found within 2 mm
+    along, walls within 1° and line-ups within 0.5°, 9 in 10.
+  - It needs the robot's drift; without it, the panel says how to measure it.
+- **On the Path tab:**
+  - each move says "9 in 10 within … mm, facing within ±…°";
+  - the mat draws the highlighted move's pretend ends and circle;
+  - **How sure** compares the end with the path's resets against the same moves driven by
+    distance and angle only.
+- **The mockup's finding 3:** a reset is judged by its pretend runs on what it fixes (the
+  heading, or for To a line the place along the way). When that ends wider apart than before the
+  move, the row says the reset is unreliable instead of "✓ resets".
+- **Smooth editing:** the plan and the spread live in `usePathPlan` (`src/hooks/`), and the spread
+  is worked out from a deferred copy of the plan, so dragging a handle stays smooth.
+- **Tests:** without drift there is no spread; a full spin's heading error is taken away by a
+  line-up; a metre's drive spreads the ends again; with resets the end is closer than without;
+  To a line pins the place along the way to within 4 mm (9 in 10).
 
 ## Consequences (as accepted)
 

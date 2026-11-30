@@ -10,6 +10,7 @@ import { StudioNav } from '@/components/StudioNav';
 import { useGitHub } from '@/hooks/useGitHub';
 import { useMatRun } from '@/hooks/useMatRun';
 import { forgetMatPath, useMatPath } from '@/hooks/useMatPath';
+import { usePathPlan } from '@/hooks/usePathPlan';
 import { useMats, type MatDraft } from '@/hooks/useMats';
 import { useSendToBlocks } from '@/hooks/useIncomingBlocks';
 import { useStoredState } from '@/hooks/useStoredState';
@@ -19,7 +20,6 @@ import {
   AREA_KINDS,
   DEFAULT_MAT_NAME,
   MAT_NAME_MAX_LENGTH,
-  chosenLine,
   cleanMatName,
   newAreaId,
   type AreaKind,
@@ -27,33 +27,18 @@ import {
   type MatArea,
   type MatPlacement,
 } from '@/lib/mats/mat';
-import {
-  colorNameOf,
-  lineSetting,
-  newLineId,
-  pickLine,
-  reflectionOfColor,
-  withReading,
-  type MatLine,
-} from '@/lib/mats/lines';
+import { newLineId, pickLine, withReading, type MatLine } from '@/lib/mats/lines';
 import {
   MAX_PATH_ITEMS,
   NEW_ITEMS,
   downSensors,
   pathProgram,
-  planPath,
   followItem,
   lineUpItem,
   toLineItem,
   type NewItemKind,
-  type PathRoom,
-  type PathSensing,
 } from '@/lib/mats/path';
 import { matPixels } from '@/lib/mats/picture';
-import { MOTOR_TOP_SPEED_DEG_S } from '@/lib/robots/motion';
-import { footprint } from '@/lib/robots/shape';
-import { WALL_PUSH_DEFAULT } from '@/lib/robots/wall-program';
-import { spotColor } from '@/lib/sim/sensors';
 import { insertItem, moveItem, removeItem, updateItem } from '@/lib/mats/path-edit';
 import { areaPolygon, matPolygon, normalHeading, poseInArea, robotInside } from '@/lib/mats/pose';
 import { PROJECT_NAME, PROJECT_STATUS } from '@/lib/project';
@@ -168,24 +153,6 @@ export function MatsApp() {
     () => (needPixels && mats.picture ? matPixels(mats.picture, widthMm, heightMm) : null),
     [needPixels, mats.picture, widthMm, heightMm],
   );
-  const line = mat ? chosenLine(mat) : null;
-  const sensing: PathSensing | null =
-    pixels && robot && mat
-      ? {
-          widthMm: mat.widthMm,
-          heightMm: mat.heightMm,
-          reflectionAt: (x, y) => reflectionOfColor(spotColor(pixels, { x, y })),
-          colorAt: (x, y) => colorNameOf(spotColor(pixels, { x, y })),
-          line: {
-            ...lineSetting(line, robot.id),
-            color: line
-              ? colorNameOf({ r: line.lineRgb[0], g: line.lineRgb[1], b: line.lineRgb[2] })
-              : null,
-          },
-          sensors: downSensors(robot),
-          wheels: { diameterMm: robot.wheels.diameterMm, trackMm: robot.wheels.trackMm },
-        }
-      : null;
   const toLineWhy = !robot
     ? null
     : sensorPorts.length === 0
@@ -206,27 +173,18 @@ export function MatsApp() {
         : kind === 'lineUp'
           ? lineUpItem(robot)
           : NEW_ITEMS[kind];
-  // The walls (ADR 0021, 14a): the push goes at WALL_PUSH % of the drive motors' top speed.
-  const room: PathRoom | null =
-    robot && mat
-      ? {
-          widthMm: mat.widthMm,
-          heightMm: mat.heightMm,
-          walls: mat.walls,
-          outline: footprint(robot),
-          pushMmS:
-            ((WALL_PUSH_DEFAULT / 100) *
-              MOTOR_TOP_SPEED_DEG_S[robot.drive.motor] *
-              Math.PI *
-              robot.wheels.diameterMm) /
-            360,
-        }
-      : null;
   const wallWhy =
     mat && !mat.walls
       ? 'Wall: this mat has no walls round it (Mat tab › Walls round the mat).'
       : null;
-  const plan = robot && placement ? planPath(placement, path.items, sensing, room) : null;
+  const { plan, spread, spreadFresh } = usePathPlan({
+    robot,
+    mat,
+    placement,
+    items: path.draft.items,
+    pixels,
+    showSpread: sideTab === 'path',
+  });
   const editPath = (next: Parameters<typeof path.change>[0]) => {
     path.change(next);
     setPathSent(null);
@@ -480,6 +438,18 @@ export function MatsApp() {
               playhead={run.time}
               locked={run.state.kind === 'done' || run.state.kind === 'running'}
               plan={run.state.kind === 'done' ? null : planView}
+              planSpread={
+                run.state.kind !== 'done' && spreadFresh && plan && spread
+                  ? (() => {
+                      const index = selectedIndex === -1 ? plan.items.length - 1 : selectedIndex;
+                      const move = spread.moves[index];
+                      const at = plan.items[index]?.pose;
+                      return move && at
+                        ? { center: at, radiusMm: move.radiusMm, ends: move.ends }
+                        : null;
+                    })()
+                  : null
+              }
               onPathPoint={
                 robot && placement
                   ? (point) =>
@@ -902,6 +872,11 @@ export function MatsApp() {
                   toLineWhy={toLineWhy}
                   wallWhy={wallWhy}
                   lineUpWhy={lineUpWhy}
+                  spread={spreadFresh ? spread : null}
+                  driftKnown={
+                    robot !== null &&
+                    (robot.drift.perMetreMm !== null || robot.drift.per90Deg !== null)
+                  }
                 >
                   {pathRun && <RunSummary run={run} />}
                 </PathPanel>

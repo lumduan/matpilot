@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
 import type { PortName } from '@/lib/blocks/pybricks';
+import type { PathSpread } from '@/lib/mats/path-spread';
 import type { PathDraft } from '@/lib/mats/path-edit';
 import {
   MAX_PATH_ITEMS,
@@ -503,6 +504,8 @@ export function PathPanel({
   toLineWhy,
   wallWhy,
   lineUpWhy,
+  spread,
+  driftKnown,
   children,
 }: {
   plan: PathPlan | null;
@@ -514,6 +517,10 @@ export function PathPanel({
   wallWhy: string | null;
   /** Why "Line up" cannot be added now, or `null`. */
   lineUpWhy: string | null;
+  /** How sure: pretend runs of the moves (ADR 0021, 14e); `null` while worked out or unknown. */
+  spread: PathSpread | null;
+  /** The robot's drift is on the Robots page, so how sure can be worked out. */
+  driftKnown: boolean;
   draft: PathDraft;
   /** A robot stands on the mat, so the path has a start. */
   ready: boolean;
@@ -621,9 +628,20 @@ export function PathPanel({
                     each.item.kind === 'lineUp' ||
                     each.item.kind === 'wall') &&
                     blocks && <span className="path-item-blocks">{blocks.join(' · ')}</span>}
-                  {planned?.resets && (
+                  {planned?.resets && !spread?.unreliable.has(index) && (
                     <span className="path-item-resets" data-testid="path-item-resets">
                       ✓ resets {planned.resets}
+                    </span>
+                  )}
+                  {spread?.unreliable.has(index) && (
+                    <span className="path-item-problem" data-testid="path-item-problem">
+                      {spread.unreliable.get(index)}
+                    </span>
+                  )}
+                  {spread?.moves[index] && (planned?.steps.length ?? 0) > 0 && (
+                    <span className="path-item-sure" data-testid="path-item-sure">
+                      9 in 10 within {Math.round(spread.moves[index]!.radiusMm)} mm, facing within ±
+                      {spread.moves[index]!.headingDeg.toFixed(1)}°
                     </span>
                   )}
                   {planned?.problems.map((problem) => (
@@ -715,6 +733,38 @@ export function PathPanel({
         {full && <p className="field-hint">A path holds at most {MAX_PATH_ITEMS} moves.</p>}
       </div>
 
+      {items.length > 0 && (
+        <div className="path-sure" data-testid="path-sure">
+          <h3 className="field-label">How sure</h3>
+          {!driftKnown ? (
+            <p className="field-hint">
+              Give the robot its drift on the Robots page (<strong>Measure on the floor</strong>{' '}
+              finds the drift per metre) to see how far off the real robot may be after each move.
+            </p>
+          ) : !spread ? (
+            <p className="field-hint">Working out how sure…</p>
+          ) : (
+            <>
+              <p className="field-hint">
+                {spread.runs} pretend runs, each a slightly different robot from its drift, run the
+                moves themselves. At the end, 9 in 10 are within:
+              </p>
+              <dl className="path-sure-compare">
+                <dt>
+                  With {spread.resets} reset{spread.resets === 1 ? '' : 's'}
+                </dt>
+                <dd data-testid="path-sure-with">{Math.round(spread.end.withResets)} mm</dd>
+                <dt>Without them</dt>
+                <dd data-testid="path-sure-without">{Math.round(spread.end.withoutResets)} mm</dd>
+              </dl>
+              <p className="field-hint">
+                “Without them” drives the same path by distance and angle only. Tap a move’s number
+                to see its circle on the mat.
+              </p>
+            </>
+          )}
+        </div>
+      )}
       {items.length > 0 && (
         <p className="field-hint" data-testid="path-length">
           {steps.length} block{steps.length === 1 ? '' : 's'}, {Math.round(plan?.lengthMm ?? 0)} mm

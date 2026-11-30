@@ -459,7 +459,7 @@ const radians = (degrees: number) => (degrees * Math.PI) / 180;
  * Where "To a line" stops: the sensor moves 1 mm at a time over the picture until the reading
  * passes the halfway point between the line and the mat (or color() gives the colour).
  */
-function findLine(
+export function findLine(
   pose: Pose,
   item: Extract<PathItem, { kind: 'toLine' }>,
   sensing: PathSensing | null,
@@ -540,7 +540,7 @@ function sensorAt(pose: Pose, sensor: { xMm: number; yMm: number }) {
  * ends after so many mm, or when the other sensor meets a line it was not already on; it stops
  * early when the sensor reads only the mat (the line is lost) or leaves the mat.
  */
-function followLine(
+export function followLine(
   start: Pose,
   item: Extract<PathItem, { kind: 'follow' }>,
   sensing: PathSensing | null,
@@ -642,6 +642,61 @@ function followLine(
   return { poses, problems };
 }
 
+/**
+ * The push of "Wall" from where the robot is: up to the push speed for the time, less a quarter
+ * second to get going. If it reaches the wall it ends flat against it: turned about the corner
+ * that touches first (as the run on the page does, ../sim/engine.ts), its back (or front) on the
+ * wall. Otherwise it ends `short` of it.
+ */
+export function pushToWall(
+  pose: Pose,
+  forward: boolean,
+  seconds: number,
+  room: PathRoom,
+): { pose: Pose; wall: Wall } | { pose: Pose; short: number } | null {
+  const direction = forward ? 1 : -1;
+  const ahead = room.walls ? wallAhead(pose, direction, room) : null;
+  if (!ahead) return null;
+  const reach = room.pushMmS * Math.max(0, seconds - 0.25);
+  const a = radians(pose.headingDeg);
+  if (reach < ahead.mm + 5) {
+    return {
+      pose: {
+        ...pose,
+        xMm: pose.xMm + direction * reach * Math.cos(a),
+        yMm: pose.yMm + direction * reach * Math.sin(a),
+      },
+      short: ahead.mm,
+    };
+  }
+  const out = forward ? { x: ahead.nx, y: ahead.ny } : { x: -ahead.nx, y: -ahead.ny };
+  const headingDeg = (Math.atan2(out.y, out.x) * 180) / Math.PI;
+  const gap = forward ? room.outline.maxX : -room.outline.minX;
+  const touch: Pose = {
+    ...pose,
+    xMm: pose.xMm + direction * ahead.mm * Math.cos(a),
+    yMm: pose.yMm + direction * ahead.mm * Math.sin(a),
+  };
+  const corner = outlineCorners(touch, room).reduce((best, c) =>
+    depthIn(c, ahead.wall, room) > depthIn(best, ahead.wall, room) ? c : best,
+  );
+  const turn = normalHeading(headingDeg - touch.headingDeg);
+  const cos = Math.cos(radians(turn));
+  const sin = Math.sin(radians(turn));
+  const rx = touch.xMm - corner.x;
+  const ry = touch.yMm - corner.y;
+  const turned = { x: corner.x + rx * cos - ry * sin, y: corner.y + rx * sin + ry * cos };
+  const flat =
+    ahead.wall === 'bottom'
+      ? { xMm: turned.x, yMm: gap }
+      : ahead.wall === 'top'
+        ? { xMm: turned.x, yMm: room.heightMm - gap }
+        : ahead.wall === 'left'
+          ? { xMm: gap, yMm: turned.y }
+          : { xMm: room.widthMm - gap, yMm: turned.y };
+  return { pose: { ...flat, headingDeg: touch.headingDeg + turn }, wall: ahead.wall };
+}
+
 /** The line-up's steps, s (the Python's wait(5)), and its "on the edge" band, % (line-program.ts). */
 const LINE_UP_STEP_S = 0.005;
 const LINE_UP_BAND = 10;
@@ -652,7 +707,7 @@ const LINE_UP_SETTLE_STEPS = 10;
  * the mat's picture: each wheel heads for the line's edge under the sensor on its own side, at
  * up to LINE_UP_SPEED, until both read the edge for 50 ms.
  */
-function lineUp(
+export function lineUp(
   start: Pose,
   item: Extract<PathItem, { kind: 'lineUp' }>,
   sensing: PathSensing | null,
@@ -836,45 +891,14 @@ export function planPath(
         const approach = Math.round(ahead.mm - WALL_APPROACH_MM);
         if (approach >= MIN_SEGMENT_MM) made.push(drive(direction * approach));
         made.push({ kind: 'wall', forward: Boolean(item.forward), seconds: item.seconds });
-        // The push: up to the push speed for the time, less a quarter second to get going.
-        const reach = room.pushMmS * Math.max(0, item.seconds - 0.25);
-        const left = ahead.mm - Math.max(0, approach);
-        if (reach < left + 5) {
+        const pushed = pushToWall(pose, Boolean(item.forward), item.seconds, room);
+        if (!pushed || 'short' in pushed) {
+          const left = pushed && 'short' in pushed ? pushed.short : ahead.mm;
           problems.push(
             `A ${item.seconds} s push does not reach the wall, ${Math.round(left)} mm away: push for longer.`,
           );
         } else {
-          // It ends flat against the wall: its back (or front) on it, facing straight away.
-          const forwardOut = item.forward
-            ? { x: ahead.nx, y: ahead.ny }
-            : { x: -ahead.nx, y: -ahead.ny };
-          const headingDeg = (Math.atan2(forwardOut.y, forwardOut.x) * 180) / Math.PI;
-          const gap = item.forward ? room.outline.maxX : -room.outline.minX;
-          // Where it first touches, then turned flat about the corner that touches (as the run
-          // on the page does, ../sim/engine.ts), with its back (or front) on the wall.
-          const touch: Pose = {
-            ...pose,
-            xMm: pose.xMm + direction * left * Math.cos(radians(pose.headingDeg)),
-            yMm: pose.yMm + direction * left * Math.sin(radians(pose.headingDeg)),
-          };
-          const corner = outlineCorners(touch, room).reduce((best, c) =>
-            depthIn(c, ahead.wall, room) > depthIn(best, ahead.wall, room) ? c : best,
-          );
-          const turn = normalHeading(headingDeg - touch.headingDeg);
-          const cos = Math.cos(radians(turn));
-          const sin = Math.sin(radians(turn));
-          const rx = touch.xMm - corner.x;
-          const ry = touch.yMm - corner.y;
-          const turned = { x: corner.x + rx * cos - ry * sin, y: corner.y + rx * sin + ry * cos };
-          const flat =
-            ahead.wall === 'bottom'
-              ? { xMm: turned.x, yMm: gap }
-              : ahead.wall === 'top'
-                ? { xMm: turned.x, yMm: room.heightMm - gap }
-                : ahead.wall === 'left'
-                  ? { xMm: gap, yMm: turned.y }
-                  : { xMm: room.widthMm - gap, yMm: turned.y };
-          const end = { ...flat, headingDeg: touch.headingDeg + turn };
+          const end = pushed.pose;
           segments.push({ from: pose, to: end, backward: !item.forward });
           lengthMm += Math.hypot(end.xMm - pose.xMm, end.yMm - pose.yMm);
           pose = end;

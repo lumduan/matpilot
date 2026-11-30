@@ -944,9 +944,9 @@ page, looking down, at the port the program uses.
 ## Finding the robot's place again (milestone 14)
 
 These check ADR 0021 on the real mat ([ADR 0021](adr/0021-find-the-place-on-the-mat.md)). Steps
-14b (lines on the mat and **To a line**), 14d (**Follow line**), 14a (the walls and **Wall**)
-and 14c (**Line up**) are built. For checks 1 to 8, 13 and 14 the robot needs colour sensors
-looking down, set on the Robots page at their real places. Checks 3 to 5, 7, 8, 11, 12 and 14
+14b (lines on the mat and **To a line**), 14d (**Follow line**), 14a (the walls and **Wall**),
+14c (**Line up**) and 14e (**How sure**) are built. For checks 1 to 8, 13 and 14 the robot needs colour sensors
+looking down, set on the Robots page at their real places. Checks 3 to 5, 7, 8, 11, 12, 14 and 15
 need the hub.
 
 1. On **Mats**, Mat tab, under **Lines on this mat**, press **Pick a line** and tap the mat's
@@ -1011,6 +1011,16 @@ sensors looking down, one on each side.
     to the line each time, both sensors on its edge. Measure its angle against the line. If it
     rocks back and forth, lower `LINE_UP_GAIN` in Config; if it is slow, raise `LINE_UP_SPEED`;
     note what works.
+
+Check 15 is step 14e, **How sure** on the Path tab (built 2026-11-30). The robot needs its drift
+on the Robots page.
+
+15. Make a path of about 2 m with a turn or two, and note "9 in 10 within … mm" at its end and
+    the With / Without numbers under **How sure**. Add a **To a line**, **Line up** or **Wall**
+    in the middle: the number after it drops, and With is smaller than Without. Run the path on
+    the hub five times from the same start and mark where it ends: most marks should be inside
+    the end's circle. If they are not, the resets' own errors (a choice until measured, ADR 0021
+    section 4) or the drift are off: note how far.
 
 ### Mats results
 
