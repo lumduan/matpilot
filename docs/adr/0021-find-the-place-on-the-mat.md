@@ -418,7 +418,9 @@ come from the made-up drift and show the idea, not the real robot.
   - It takes one reading over the line and one over the mat.
   - They are kept with the line for that robot, with the port and the date (D4).
   - A measured reading wins over the estimate, for that robot only.
-- **The blocks** "set the line" and "move … until … sees …" call the Python helpers in
+- **The blocks** "move … until … sees …" and "set the line" sit in Movement after the blocks
+  that drive (move, turn, start, stop), under the label "Find your place: lines and walls" (D7).
+  They call the Python helpers in
   `src/lib/robots/line-program.ts`, shared by the simple blocks and a path's own program.
   - `drive_until_line` drives with `DriveBase.drive` until `reflection()` passes the halfway
     point between the two readings (the other way for a line lighter than the mat).

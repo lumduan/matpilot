@@ -435,9 +435,15 @@ def mats_pictures(page, pictures, base):
     page.set_value("mat-pose-y", "250")
     page.set_value("mat-pose-heading", "90")
     page.wait(0.4)
-    page.click(by_testid("mat-line-pick"))
+    # A click from script: the button may be below the panel's fold.
+    page.eval(f"{by_testid('mat-line-pick')}.click()")
+    page.wait(0.4)
     mat_click(page, 1000, 566, height)
     page.until(f"!!{by_testid('mat-line')}", timeout=10)
+    # Open the page again: after a run the mat shows the run, not the path being made.
+    page.go(f"{base}/mats")
+    page.until(f"!!{by_testid('mat-size')}", timeout=60)
+    page.wait(0.8)
     page.click(by_testid("mats-tab-path"))
     page.click(by_testid("path-bar-clear"))
     page.click(by_testid("path-bar-add-toLine"))

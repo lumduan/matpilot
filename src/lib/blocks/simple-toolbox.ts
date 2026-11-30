@@ -111,15 +111,15 @@ export function movementFlyout(state: SimpleToolboxState): FlyoutItem[] {
       inputs: { AMOUNT: num(1) },
     }),
     block('mp_move_turn', { inputs: { ANGLE: turn(90) } }),
-    // ADR 0021, D7.
+    block('mp_move_start', { fields: { DIRECTION: 'FORWARD' } }),
+    block('mp_move_start_steering', { inputs: { STEERING: steering(30) } }),
+    block('mp_move_stop'),
+    // ADR 0021, D7: after the blocks that drive, under a label of their own.
     label('Find your place: lines and walls'),
     block('mp_move_until', { fields: { DIRECTION: 'FORWARD', PORT: colour, TARGET: 'LINE' } }),
     block('mp_line_set', {
       inputs: { ON_LINE: num(DEFAULT_LINE.onLine), ON_MAT: num(DEFAULT_LINE.onMat) },
     }),
-    block('mp_move_start', { fields: { DIRECTION: 'FORWARD' } }),
-    block('mp_move_start_steering', { inputs: { STEERING: steering(30) } }),
-    block('mp_move_stop'),
     label('Stop for a moment, then go on (wait is in Control)'),
     block('mp_move_stop', {
       next: { block: { type: 'mp_wait_seconds', inputs: { SECONDS: num(1) } } },

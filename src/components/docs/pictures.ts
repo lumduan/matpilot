@@ -63,6 +63,16 @@ export const PICTURES = {
     height: 643,
     marks: {},
   },
+  'mats-lines': {
+    file: 'mats-lines.webp',
+    width: 1280,
+    height: 900,
+    marks: {
+      toline: [45.5, 12.0],
+      stop: [25.5, 70.7],
+      resets: [81.8, 43.8],
+    },
+  },
   'mats-page': {
     file: 'mats-page.webp',
     width: 1280,
