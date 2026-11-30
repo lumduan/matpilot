@@ -22,6 +22,7 @@ import {
   needFollow,
   needImport,
   needLine,
+  needLineUp,
   needWall,
   negated,
   portDevice,
@@ -38,6 +39,8 @@ import {
   edgeNumber,
   followHelper,
   followUntilHelper,
+  lineErrorHelper,
+  lineUpHelper,
   seesLineHelper,
   setLineHelper,
   steerHelper,
@@ -187,6 +190,28 @@ export function registerSimpleGenerators(): void {
     // The helper beeps when it gives up.
     const hub = hubName();
     return `${helper(LINE_NAMES.followUntil, followUntilHelper(robot, hub))}(${sensor}, ${followEdge(block)}, ${other})\n`;
+  };
+  // "line up on the line" (ADR 0021, 14c): each wheel motor moves to the line's edge under the
+  // colour sensor on its own side, then the drive base counts from here (../robots/line-program.ts,
+  // which cites the Pybricks names it uses).
+  forBlock['mp_line_up'] = (block) => {
+    const robot = robotName(block);
+    const left = portDevice(block, 'LEFT_PORT', 'ColorSensor');
+    const right = portDevice(block, 'RIGHT_PORT', 'ColorSensor');
+    if (left === right) {
+      blockProblem(
+        block,
+        'This block needs two colour sensors, one on each side: choose another port for one of them.',
+      );
+    }
+    needLineUp();
+    need('pybricks.tools', 'wait');
+    // The helper beeps when it gives up.
+    const hub = hubName();
+    const direction = block.getFieldValue('DIRECTION') === 'BACKWARD' ? '-1' : '1';
+    helper(LINE_NAMES.lineError, lineErrorHelper());
+    const lineUp = helper(LINE_NAMES.lineUp, lineUpHelper(ROBOT.left, ROBOT.right, robot, hub));
+    return `${lineUp}(${left}, ${right}, ${direction})\n`;
   };
   // "square up on the wall" (ADR 0021, D6): both wheel motors push for a time, then the drive base
   // counts from here (../robots/wall-program.ts, which cites the Pybricks names it uses).

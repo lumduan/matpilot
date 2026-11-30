@@ -1,6 +1,7 @@
 /**
  * Finding the robot's place on the mat with its colour sensor (ADR 0021): the Python helpers that
- * the simple blocks "set the line", "move … until … sees …" and "follow the line" call, shared
+ * the simple blocks "set the line", "move … until … sees …", "follow the line" and "line up on the
+ * line" call, shared
  * with a path drawn on the Mats page (../mats/path.ts), so both make the same program.
  *
  * Pybricks names they use, at pybricks-micropython v4.1.3
@@ -37,7 +38,14 @@ export const LINE_NAMES = {
   steer: 'steer_on_line',
   followSpeed: 'FOLLOW_SPEED_MM_S',
   followGain: 'FOLLOW_GAIN',
+  lineUp: 'line_up',
+  lineUpSpeed: 'LINE_UP_SPEED',
+  lineUpGain: 'LINE_UP_GAIN',
+  lineError: 'line_error',
 } as const;
+
+/** How fast each wheel turns while lining up on a line, °/s (slow, so it stops close to the edge). */
+export const LINE_UP_SPEED_DEFAULT_DEG_S = 150;
 
 /** How fast the robot follows a line, mm/s (ADR 0021, D8: one sensor on one edge). */
 export const FOLLOW_SPEED_DEFAULT_MM_S = 150;
@@ -167,3 +175,78 @@ export const followUntilHelper = (
         ${N.steer}(sensor, edge)
     ${robot}.brake()
     return True`;
+
+/** How hard each wheel heads for the edge, °/s per % off the halfway point (the page's simulation). */
+export const LINE_UP_GAIN_DEFAULT = 4;
+
+/** The Config lines of "line up on the line": each wheel's top speed, and how hard it heads for the edge. */
+export const lineUpConfig = (
+  speedDegS = LINE_UP_SPEED_DEFAULT_DEG_S,
+  gain = LINE_UP_GAIN_DEFAULT,
+): string[] => [
+  `${N.lineUpSpeed} = ${Math.round(speedDegS)}  # each wheel's top speed while lining up, deg/s`,
+  `${N.lineUpGain} = ${gain}  # how hard each wheel heads for the line's edge`,
+];
+
+/**
+ * "line up on the line" (ADR 0021, 14c): each wheel moves towards the line's edge, slower as the
+ * colour sensor on its own side reads nearer the halfway point, and back if it goes over, until
+ * both sensors have read the edge for 50 ms: the robot ends square to the line. (Stopping each
+ * wheel when its sensor first sees the line left the robot about 4° off square from a 15° start
+ * on the page's simulation: the stopped side's sensor slides off the edge as the robot pivots.)
+ * `left` and `right` are the drive base's wheel motors as the program names them.
+ * Motor.run(speed) runs until another command and Motor.brake() brakes (FW
+ * pybricks/common/pb_type_motor.c#L263-L274, #L186-L192 at the commit above); Motor.run first
+ * stops the drive base that uses the motor (FW lib/pbio/src/servo.c#L603-L607, in
+ * pbio_servo_run_time_common, which run() uses: #L630-L633), and so does brake()
+ * (FW lib/pbio/src/dcmotor.c#L214-L226). After it, the drive base counts again from here
+ * (DriveBase.reset, cited in ./wall-program.ts).
+ */
+export const lineUpHelper = (left: string, right: string, robot: string, hub: string) =>
+  `def ${N.lineUp}(left_sensor, right_sensor, direction):
+    # Each wheel moves (1 forward, -1 backward) towards the line's edge under the sensor on its
+    # own side, slower as it gets near and back if it goes over, until both are on the edge.
+    start = ${robot}.distance()
+    settled = 0
+    steps = 0
+    while settled < 10:
+        left_error = ${N.lineError}(left_sensor)
+        right_error = ${N.lineError}(right_sensor)
+        ${left}.run(direction * max(-${N.lineUpSpeed}, min(${N.lineUpSpeed}, ${N.lineUpGain} * left_error)))
+        ${right}.run(direction * max(-${N.lineUpSpeed}, min(${N.lineUpSpeed}, ${N.lineUpGain} * right_error)))
+        if abs(left_error) < 10 and abs(right_error) < 10:
+            settled += 1
+        else:
+            settled = 0
+        if abs(${robot}.distance() - start) > ${N.searchMm}:
+            ${left}.brake()
+            ${right}.brake()
+            print('No line for both sensors within', ${N.searchMm}, 'mm: stopped.')
+            ${hub}.speaker.beep(300, 300)
+            return False
+        steps += 1
+        if steps > ${LINE_UP_MAX_STEPS}:
+            # About 6 s without settling: the sensors rock across the edge.
+            ${left}.brake()
+            ${right}.brake()
+            print('Could not settle on the line edge: stopped.')
+            ${hub}.speaker.beep(300, 300)
+            return False
+        wait(5)
+    ${left}.brake()
+    ${right}.brake()
+    ${robot}.reset()
+    return True`;
+
+/**
+ * "line up on the line" gives up after this many 5 ms steps (about 6 s) if the sensors never read
+ * the edge together: a sharp printed edge can make them rock across it (found by the blocks'
+ * tests with a dark grey line).
+ */
+export const LINE_UP_MAX_STEPS = 1200;
+
+/** How far a sensor reads from the halfway point, positive on the mat's side. */
+export const lineErrorHelper = () => `def ${N.lineError}(sensor):
+    # How far the reading is from halfway between the line and the mat: positive on the mat.
+    error = sensor.reflection() - ${N.threshold}
+    return error if ${N.dark} else -error`;

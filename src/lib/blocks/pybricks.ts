@@ -114,6 +114,21 @@
  *   from now on, and the hub's heading too when the drive base uses the gyro:
  *   FW lib/pbio/src/drivebase.c#L893-L936. wait() is cited above. That the robot comes to lie
  *   flat against the wall is mechanics, not Pybricks behaviour
+ * - "line up on the line" (ADR 0021, 14c; its helper is ../robots/line-program.ts, whose header
+ *   cites the same lines) runs each wheel motor with Motor.run(speed), cited above:
+ *   pb_type_motor.c#L263-L274. It keeps running until another command (FW
+ *   lib/pbio/src/servo.c#L630-L633), and it first stops the drive base that uses the motor:
+ *   servo.c#L603-L607. A positive speed turns the motor in its positive direction, as the drive
+ *   base sets its wheels up: the servo gives its tacho and its DC motor the direction it was set
+ *   up with (servo.c#L337 #L343), the tacho counts the angle that way (FW
+ *   lib/pbio/src/tacho.c#L38-L41) and the DC motor drives that way (FW
+ *   lib/pbio/src/dcmotor.c#L188-L191), so a positive speed moves a wheel forward and a negative
+ *   one backward. A speed that is a float is cut to a whole number (cited above). While the
+ *   wheels run on their own, DriveBase.distance() is still the average of the two motors (cited
+ *   above), so the search stops after LINE_SEARCH_MM. Then brake() and DriveBase.reset(), both
+ *   cited above; ColorSensor.reflection(), hub.speaker.beep() and wait() are cited above too. How
+ *   each wheel heads for the line's edge (slower as its sensor reads nearer halfway) is ordinary
+ *   control, not Pybricks behaviour
  *
  * The Controller blocks (ADR 0012, ./controller-generator.ts) also use
  * (XB = FW pybricks/iodevices/pb_type_iodevices_xbox_controller.c)

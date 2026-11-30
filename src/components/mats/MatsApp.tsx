@@ -43,6 +43,7 @@ import {
   pathProgram,
   planPath,
   followItem,
+  lineUpItem,
   toLineItem,
   type NewItemKind,
   type PathRoom,
@@ -157,7 +158,10 @@ export function MatsApp() {
   const [measuring, setMeasuring] = useState<MatLine | null>(null);
   const sensorPorts = robot ? [...downSensors(robot).keys()] : [];
   const needPixels =
-    picking || path.items.some((item) => item.kind === 'toLine' || item.kind === 'follow');
+    picking ||
+    path.items.some(
+      (item) => item.kind === 'toLine' || item.kind === 'follow' || item.kind === 'lineUp',
+    );
   const widthMm = mat?.widthMm ?? 0;
   const heightMm = mat?.heightMm ?? 0;
   const pixels = useMemo(
@@ -179,6 +183,7 @@ export function MatsApp() {
               : null,
           },
           sensors: downSensors(robot),
+          wheels: { diameterMm: robot.wheels.diameterMm, trackMm: robot.wheels.trackMm },
         }
       : null;
   const toLineWhy = !robot
@@ -188,8 +193,19 @@ export function MatsApp() {
       : !mats.picture
         ? 'The mat’s picture is still being drawn.'
         : null;
+  const lineUpWhy =
+    toLineWhy ??
+    (robot && sensorPorts.length < 2
+      ? 'Line up needs two colour sensors looking down, one on each side of the robot: add them on the Robots page.'
+      : null);
   const newItem = (kind: NewItemKind) =>
-    kind === 'toLine' ? toLineItem(robot) : kind === 'follow' ? followItem(robot) : NEW_ITEMS[kind];
+    kind === 'toLine'
+      ? toLineItem(robot)
+      : kind === 'follow'
+        ? followItem(robot)
+        : kind === 'lineUp'
+          ? lineUpItem(robot)
+          : NEW_ITEMS[kind];
   // The walls (ADR 0021, 14a): the push goes at WALL_PUSH % of the drive motors' top speed.
   const room: PathRoom | null =
     robot && mat
@@ -238,6 +254,7 @@ export function MatsApp() {
               case 'toLine':
               case 'follow':
               case 'wall':
+              case 'lineUp':
                 return [{ ...mark, kind: 'end', xMm: pose.xMm, yMm: pose.yMm }];
               case 'turn': {
                 const degrees = each.item.degrees;
@@ -435,6 +452,7 @@ export function MatsApp() {
               sensorPorts={sensorPorts}
               toLineWhy={toLineWhy}
               wallWhy={wallWhy}
+              lineUpWhy={lineUpWhy}
               onClickBackward={setClickBackward}
               onAdd={(kind) => editPath((draft) => insertItem(draft, newItem(kind)))}
               onUndo={() => {
@@ -883,6 +901,7 @@ export function MatsApp() {
                   sensorPorts={sensorPorts}
                   toLineWhy={toLineWhy}
                   wallWhy={wallWhy}
+                  lineUpWhy={lineUpWhy}
                 >
                   {pathRun && <RunSummary run={run} />}
                 </PathPanel>

@@ -64,6 +64,7 @@ describe('the Path tab’s list of moves', () => {
       { kind: 'toLine', port: 'D', target: 'RED', backward: true },
       { kind: 'follow', port: 'C', edge: 'RIGHT', until: 'cross', mm: 300, stopPort: 'D' },
       { kind: 'wall', seconds: 1.5 },
+      { kind: 'lineUp', leftPort: 'E', rightPort: 'F', backward: true },
       { kind: 'wall', seconds: 1, forward: true },
     ];
     expect(readPaths(pathsData({ m1: items, empty: [] }))).toEqual({ m1: items });

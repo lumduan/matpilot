@@ -46,12 +46,13 @@ const block = (type: string, extra: Record<string, unknown> = {}): FlyoutItem =>
 const FIND_PLACE_DRIVES: ReadonlySet<string> = new Set([
   'mp_follow_line',
   'mp_follow_line_until',
+  'mp_line_up',
   'mp_square_wall',
 ]);
 
 /**
  * Blocks that drive the robot (all "mp_move…" blocks but the two settings, the ones that follow a
- * line or square up on a wall, and the controller's).
+ * line, line up on it or square up on a wall, and the controller's).
  */
 export const isMovementBlock = (type: string) =>
   (type.startsWith('mp_move') && type !== 'mp_move_motors' && type !== 'mp_move_wheels') ||
@@ -120,8 +121,8 @@ const BENCH_SENSORS: readonly PortName[] = ['E', 'F'];
 
 /**
  * The port for a block's second colour sensor (ADR 0021: "follow the line … until … sees the
- * line"): another colour sensor the hub sees, else a port that is not `first`, not a wheel and
- * holds no other device (without a hub, C on the bench layout).
+ * line" and "line up on the line"): another colour sensor the hub sees, else a port that is not
+ * `first`, not a wheel and holds no other device (without a hub, C on the bench layout).
  */
 export function defaultSecondColourPort(state: SimpleToolboxState, first: PortName): PortName {
   const seen = portsWith(state.hints, 'color').find((port) => port !== first);
@@ -140,6 +141,10 @@ export function movementFlyout(state: SimpleToolboxState): FlyoutItem[] {
   const ports = state.movement ? state.movement.join('') : defaultMovementPorts(state.hints);
   const colour = defaultSensorPort(state.hints, 'color');
   const stopColour = defaultSecondColourPort(state, colour);
+  // "line up on the line" takes the same two colour sensors, in port order: C left and D right
+  // without a hub.
+  const [leftColour, rightColour] =
+    colour < stopColour ? [colour, stopColour] : [stopColour, colour];
   return [
     label('Drive a robot with two wheel motors.'),
     block('mp_move_motors', { fields: { PORTS: ports } }),
@@ -163,6 +168,9 @@ export function movementFlyout(state: SimpleToolboxState): FlyoutItem[] {
     }),
     block('mp_follow_line_until', {
       fields: { PORT: colour, EDGE: 'LEFT', STOP_PORT: stopColour },
+    }),
+    block('mp_line_up', {
+      fields: { DIRECTION: 'FORWARD', LEFT_PORT: leftColour, RIGHT_PORT: rightColour },
     }),
     // Backward first: robots usually back into the wall.
     block('mp_square_wall', {

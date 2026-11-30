@@ -160,6 +160,14 @@ export const LINE_EDGE_OPTIONS: readonly Option[] = LINE_EDGES.map(
 );
 
 /**
+ * Which way "line up on the line" drives to the line (ADR 0021, 14c): forward first, the default.
+ */
+export const LINE_UP_DIRECTION_OPTIONS: readonly Option[] = [
+  ['forward', 'FORWARD'],
+  ['backward', 'BACKWARD'],
+];
+
+/**
  * Which way "square up on the wall" pushes (ADR 0021): backward first, the default, because robots
  * usually back into the wall.
  */
@@ -286,6 +294,22 @@ export const SIMPLE_BLOCK_DEFINITIONS: readonly BlockJson[] = [
     ],
     style: SIMPLE_STYLE.movement,
     tooltip: `Follows one edge of the line with the first colour sensor until the second one sees a line, such as a line across the way, then stops. It needs two colour sensors. If the second finds no line within ${LINE_SEARCH_DEFAULT_MM} mm, the robot stops and beeps.`,
+  }),
+  // "line up on the line" (ADR 0021, 14c): two colour sensors, one on each side; each wheel creeps
+  // to the line under its own side's sensor. The Python is ../robots/line-program.ts.
+  statement({
+    type: 'mp_line_up',
+    message0: '%1 line up on the line going %2 with %3 %4 on the left and %5 %6 on the right',
+    args0: [
+      icon('movement'),
+      dropdown('DIRECTION', LINE_UP_DIRECTION_OPTIONS),
+      icon('colour'),
+      port('color', 'C', 'LEFT_PORT'),
+      icon('colour'),
+      port('color', 'D', 'RIGHT_PORT'),
+    ],
+    style: SIMPLE_STYLE.movement,
+    tooltip: `Drive close to the line first. Each wheel creeps to the line under the colour sensor on its own side, and back if it goes over, so the robot ends square to the line. It needs two colour sensors, the left one on the robot’s left. If they find no line within ${LINE_SEARCH_DEFAULT_MM} mm, the robot stops and beeps.`,
   }),
   // "square up on the wall" (ADR 0021, D6): both wheels push for a time. The Python is
   // ../robots/wall-program.ts.

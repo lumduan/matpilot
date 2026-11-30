@@ -187,6 +187,32 @@ describe('blocks handed over from the Mats page', () => {
     expect(describeSteps(following)).toBe('line following');
   });
 
+  it('take “line up on the line” (ADR 0021, 14c), as its block', async () => {
+    const lining = [
+      { kind: 'line', onLine: 9, onMat: 91 },
+      { kind: 'lineUp', backward: false, leftPort: 'C', rightPort: 'D' },
+    ] as const;
+    expect(readIncoming(incomingData('Line up', lining))?.steps).toEqual(lining);
+    expect(
+      readIncoming(
+        JSON.stringify({
+          from: 'mats',
+          steps: [{ kind: 'lineUp', backward: false, leftPort: 'Q', rightPort: 'D' }],
+        }),
+      ),
+    ).toBeNull();
+    const { types, code } = await blocksOf(stepsToBlocks(lining)!);
+    expect(types).toEqual([
+      'mp_program',
+      'mp_line_set',
+      'math_number',
+      'math_number',
+      'mp_line_up',
+    ]);
+    expect(code).toMatch(/set_line\(9, 91\)\n\s*line_up\(colour_sensor_c, colour_sensor_d, 1\)/);
+    expect(describeSteps(lining)).toBe('lining up on the line');
+  });
+
   it('take “square up on the wall” (ADR 0021, 14a), as its block', async () => {
     const squaring = [
       { kind: 'straight', mm: -320 },

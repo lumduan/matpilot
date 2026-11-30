@@ -29,6 +29,7 @@ const ADD: readonly { readonly kind: NewItemKind; readonly label: string }[] = [
   { kind: 'speed', label: 'Speed' },
   { kind: 'follow', label: 'Follow line' },
   { kind: 'toLine', label: 'To a line' },
+  { kind: 'lineUp', label: 'Line up' },
   { kind: 'wall', label: 'Wall' },
 ];
 
@@ -63,6 +64,13 @@ function MoveIcon({ item }: { item: PathItem }) {
           <>
             <path d="M2.5 12a5.5 5.5 0 1 1 11 0" />
             <path d="M8 12l3-4.5" />
+          </>
+        );
+      case 'lineUp':
+        return (
+          <>
+            <path d="M1.5 2.5h13" strokeWidth="2.5" />
+            <rect x="4.5" y="6" width="7" height="8" rx="1" />
           </>
         );
       case 'wall':
@@ -185,6 +193,42 @@ function MoveRow({
   onChange: (item: PathItem) => void;
 }) {
   switch (item.kind) {
+    case 'lineUp': {
+      const port = (value: PortName, side: 'left' | 'right') => (
+        <select
+          className="field-input path-choice"
+          aria-label={`Move ${number}: the colour sensor on the ${side}`}
+          value={value}
+          onChange={(event) =>
+            onChange({
+              ...item,
+              [side === 'left' ? 'leftPort' : 'rightPort']: event.target.value as PortName,
+            })
+          }
+          data-testid={`path-lineup-row-${side}`}
+        >
+          {(sensorPorts.includes(value) ? sensorPorts : [value, ...sensorPorts]).map((each) => (
+            <option key={each} value={each}>
+              {each}
+            </option>
+          ))}
+        </select>
+      );
+      return (
+        <span className="path-item-words">
+          line up on the line going{' '}
+          <Direction
+            backward={Boolean(item.backward)}
+            words={['forward', 'backward']}
+            label={`Move ${number}: forward or backward`}
+            onChange={(backward) => onChange({ ...item, backward })}
+            testId="path-lineup-direction"
+          />{' '}
+          with {port(item.leftPort, 'left')} on the left and {port(item.rightPort, 'right')} on the
+          right
+        </span>
+      );
+    }
     case 'wall':
       return (
         <span className="path-item-words">
@@ -458,6 +502,7 @@ export function PathPanel({
   sensorPorts,
   toLineWhy,
   wallWhy,
+  lineUpWhy,
   children,
 }: {
   plan: PathPlan | null;
@@ -467,6 +512,8 @@ export function PathPanel({
   toLineWhy: string | null;
   /** Why "Wall" cannot be added now, or `null`. */
   wallWhy: string | null;
+  /** Why "Line up" cannot be added now, or `null`. */
+  lineUpWhy: string | null;
   draft: PathDraft;
   /** A robot stands on the mat, so the path has a start. */
   ready: boolean;
@@ -571,6 +618,7 @@ export function PathPanel({
                   />
                   {(each.item.kind === 'toLine' ||
                     each.item.kind === 'follow' ||
+                    each.item.kind === 'lineUp' ||
                     each.item.kind === 'wall') &&
                     blocks && <span className="path-item-blocks">{blocks.join(' · ')}</span>}
                   {planned?.resets && (
@@ -645,14 +693,17 @@ export function PathPanel({
               disabled={
                 full ||
                 ((each.kind === 'toLine' || each.kind === 'follow') && toLineWhy !== null) ||
-                (each.kind === 'wall' && wallWhy !== null)
+                (each.kind === 'wall' && wallWhy !== null) ||
+                (each.kind === 'lineUp' && lineUpWhy !== null)
               }
               title={
                 each.kind === 'wall'
                   ? (wallWhy ?? undefined)
-                  : each.kind === 'toLine' || each.kind === 'follow'
-                    ? (toLineWhy ?? undefined)
-                    : undefined
+                  : each.kind === 'lineUp'
+                    ? (lineUpWhy ?? undefined)
+                    : each.kind === 'toLine' || each.kind === 'follow'
+                      ? (toLineWhy ?? undefined)
+                      : undefined
               }
               onClick={() => onAdd(each.kind)}
               data-testid={`path-add-${each.kind}`}

@@ -216,6 +216,16 @@ export const REFERENCE: readonly ReferenceCategory[] = [
         python: 'follow_line_until(colour_sensor_d, 1, colour_sensor_c)',
       },
       {
+        type: 'mp_line_up',
+        words: 'line up on the line going forward with C on the left and D on the right',
+        shape: 'step',
+        what: `Drives to the line, forward or backward, with two colour sensors, one on each side of the robot. Each wheel moves towards the line’s edge under the sensor on its own side, slower as it gets near and back if it goes over, until both sensors are on the edge: the robot ends square to the line. Afterwards the robot counts its distance and its turns from here. If the sensors find no line within ${LINE_SEARCH_DEFAULT_MM} mm (${LINE_NAMES.searchMm} in Config), the robot stops, beeps and says so in the Monitor. The next block waits until the robot has lined up.`,
+        when: 'To start again square to a line across the way, when drives and turns have added up their small errors. Drive close to the line first, roughly facing it, with “move … mm” or the Mats page’s Path tab.',
+        python: 'line_up(colour_sensor_c, colour_sensor_d, 1)',
+        alike:
+          '“move … until … sees the line” stops with one sensor on the line, at whatever angle the robot came; this block turns the robot square to the line with two.',
+      },
+      {
         type: 'mp_square_wall',
         words: 'square up on the wall going backward for 1 seconds',
         shape: 'step',

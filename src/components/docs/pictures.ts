@@ -70,7 +70,7 @@ export const PICTURES = {
     marks: {
       toline: [52.6, 12.0],
       follow: [46.1, 12.0],
-      stop: [25.5, 72.8],
+      stop: [25.5, 82.4],
       resets: [81.8, 43.8],
     },
   },
@@ -93,9 +93,9 @@ export const PICTURES = {
     marks: {
       tap: [9.8, 12.0],
       add: [29.0, 12.0],
-      turns: [34.3, 16.7],
-      dial: [27.5, 50.5],
-      back: [31.7, 57.2],
+      turns: [34.3, 26.3],
+      dial: [27.5, 60.1],
+      back: [31.7, 66.8],
       list: [76.7, 44.4],
     },
   },

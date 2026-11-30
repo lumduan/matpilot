@@ -90,8 +90,8 @@ export const SIMPLE_RESERVED: readonly string[] = [
   'controller_power',
   // The "switch on" block's value (./switch.ts).
   'switch_value',
-  // "set the line", "move … until … sees …" and "follow the line" (ADR 0021,
-  // ../robots/line-program.ts).
+  // "set the line", "move … until … sees …", "follow the line" and "line up on the line"
+  // (ADR 0021, ../robots/line-program.ts).
   ...Object.values(LINE_NAMES),
   // "square up on the wall" (ADR 0021, ../robots/wall-program.ts).
   ...Object.values(WALL_NAMES),
@@ -153,6 +153,11 @@ export interface Needs {
    */
   follow: boolean;
   /**
+   * The robot lines up on a line with two colour sensors (ADR 0021, 14c), so Config says each
+   * wheel's top speed and how hard it heads for the line's edge (lineUpConfig()).
+   */
+  lineUp: boolean;
+  /**
    * The robot squares up on a wall (ADR 0021, D6), so Config says how hard the wheels push
    * (wallConfig() in ../robots/wall-program.ts).
    */
@@ -182,6 +187,7 @@ export function beginNeeds(): Needs {
     line: false,
     lineSearch: false,
     follow: false,
+    lineUp: false,
     wall: false,
     blockProblems: [],
   };
@@ -276,6 +282,16 @@ export function needLine(search: boolean): void {
 export function needFollow(search: boolean): void {
   needLine(search);
   if (needs) needs.follow = true;
+}
+
+/**
+ * The robot lines up on a line with two colour sensors (ADR 0021, 14c): the line's threshold
+ * (Setup), how far it goes looking for the line, each wheel's top speed and how hard it heads for
+ * the line's edge (Config).
+ */
+export function needLineUp(): void {
+  needLine(true);
+  if (needs) needs.lineUp = true;
 }
 
 /** The robot squares up on a wall (ADR 0021, D6): Config says how hard the wheels push. */
