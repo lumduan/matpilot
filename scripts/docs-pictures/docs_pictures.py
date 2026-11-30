@@ -448,11 +448,19 @@ def mats_pictures(page, pictures, base):
     page.click(by_testid("path-bar-clear"))
     page.click(by_testid("path-bar-add-toLine"))
     page.until(f"!!{by_testid('path-item-resets')}", timeout=10)
-    page.click(by_testid("path-bar-to-point"))
-    mat_click(page, 1450, 800, height)
+    # Then forward 110 mm (the sensor's distance ahead), a right turn, and follow the line's
+    # right edge (its lower edge, driving right) for 500 mm.
+    page.click(by_testid("path-bar-add-forward"))
+    page.click(by_testid("path-straight-more"))
+    page.click(by_testid("path-bar-add-turn"))
+    page.click(by_testid("path-bar-add-follow"))
+    page.click(by_testid("path-follow-right"))
+    for _ in range(4):
+        page.click(by_testid("path-follow-more"))
     page.wait(0.6)
     pictures.save("mats-lines", page, clip=[0, 0, WIDTH, 900], marks={
         "toline": centre(page, by_testid("path-bar-add-toLine"), 0.5, 1.0),
+        "follow": centre(page, by_testid("path-bar-add-follow"), 0.5, 1.0),
         "stop": centre(page, "document.querySelector('.mat-plan-point[data-kind=end]')", 0.5, 0.5),
         "resets": centre(page, by_testid("path-item-resets"), 0.1, 0.5),
     })

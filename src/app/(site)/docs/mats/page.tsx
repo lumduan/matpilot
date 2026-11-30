@@ -127,8 +127,8 @@ export default function MatsDocs() {
         <p>
           A robot that only drives and turns ends a little off, and more with every metre and every
           turn. Competition robots find their place again on the way: they drive until a colour
-          sensor sees a line, and carry on from there. A path does the same with{' '}
-          <strong>To a line</strong>.
+          sensor sees a line, or follow the line, and carry on from there. A path does the same with{' '}
+          <strong>To a line</strong> and <strong>Follow line</strong>.
         </p>
         <ol className="doc-numbered">
           <li>
@@ -157,8 +157,14 @@ export default function MatsDocs() {
             </ul>
           </li>
           <li>
-            <strong>Send to Blocks</strong> makes it the blocks “set the line” and “move … until …
-            sees …”.
+            <strong>Follow line</strong> follows one edge of the line with a colour sensor, for a
+            distance, or until a second sensor meets a crossing line. Start it with the sensor on
+            the edge it follows; the mat draws the curve the robot drives. It is for straight lines
+            and gentle curves: at a sharp corner, stop at the crossing and turn.
+          </li>
+          <li>
+            <strong>Send to Blocks</strong> makes them the blocks “set the line”, “move … until …
+            sees …” and “follow the line”.
           </li>
         </ol>
         <Shot
@@ -166,6 +172,7 @@ export default function MatsDocs() {
           alt="The Path tab with a move that drives to the line: where it stops on the mat, and the move in the list with what it resets."
           marks={[
             { at: 'toline', label: 'To a line: drive until a colour sensor sees the line.' },
+            { at: 'follow', label: 'Follow line: follow one edge of the line.' },
             { at: 'stop', label: 'Where the robot stops, worked out from the mat’s picture.' },
             { at: 'resets', label: 'What the move resets.' },
           ]}

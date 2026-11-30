@@ -210,6 +210,8 @@ const KNOWN_CALLS = [
   LINE_NAMES.untilLine,
   LINE_NAMES.untilColor,
   LINE_NAMES.setLine,
+  LINE_NAMES.follow,
+  LINE_NAMES.followUntil,
   'hub.light.on',
   'hub.light.off',
   'hub.display.icon',
@@ -1336,6 +1338,41 @@ export class Reader {
     };
   }
 
+  /**
+   * "follow the line" (ADR 0021, D8): `follow_line(colour_sensor_c, 1, 300)`, or
+   * `follow_line_until(colour_sensor_c, 1, colour_sensor_d)`; 1 is the line's left edge, -1 its
+   * right.
+   */
+  private followLine(
+    expression: SyntaxNode,
+    until: boolean,
+    args: readonly SyntaxNode[],
+  ): BlockState | null {
+    const usage = until
+      ? `“follow the line … until … sees the line” writes ${LINE_NAMES.followUntil}(colour_sensor_c, 1, colour_sensor_d): the colour sensor that follows, 1 its left edge or -1 its right, then the colour sensor that looks for the crossing line.`
+      : `“follow the line” writes ${LINE_NAMES.follow}(colour_sensor_c, 1, 300): a colour sensor by its port, 1 the line’s left edge or -1 its right, then how far in mm.`;
+    if (args.length !== 3) return this.fail(expression, usage);
+    const device = this.simpleDevice(this.src.of(args[0]!));
+    if (device?.kind !== 'ColorSensor') return this.fail(args[0]!, usage);
+    const edge = this.src.number(args[1]!);
+    if (edge !== 1 && edge !== -1) {
+      return this.fail(args[1]!, 'The edge is 1 (the line’s left edge) or -1 (its right edge).');
+    }
+    const EDGE = edge === 1 ? 'LEFT' : 'RIGHT';
+    if (until) {
+      const other = this.simpleDevice(this.src.of(args[2]!));
+      if (other?.kind !== 'ColorSensor') return this.fail(args[2]!, usage);
+      return {
+        type: 'mp_follow_line_until',
+        fields: { PORT: device.port, EDGE, STOP_PORT: other.port },
+      };
+    }
+    const mm = this.input(args[2]!, 'mp_follow_line', 'MM');
+    return mm
+      ? { type: 'mp_follow_line', fields: { PORT: device.port, EDGE }, inputs: { MM: mm } }
+      : null;
+  }
+
   /** The 5×5 picture of `hub.display.icon([[...], ...])`, as the picture field's value. */
   private picture(node: SyntaxNode, report = true): string | null {
     const fail = (at: SyntaxNode, message: string) => (report ? this.fail(at, message) : null);
@@ -1521,6 +1558,11 @@ export class Reader {
           ? { type: 'mp_line_set', inputs: { ON_LINE: onLine, ON_MAT: onMat } }
           : null;
       }
+      case LINE_NAMES.follow:
+      case LINE_NAMES.followUntil:
+        return noKeywords()
+          ? this.followLine(expression, dotted === LINE_NAMES.followUntil, args)
+          : this.fail(expression);
       case 'hub.light.on': {
         const color = count(1)
           ? this.enumValue(args[0], 'Color', 'mp_light_button', 'COLOR')

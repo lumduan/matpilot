@@ -3,8 +3,14 @@
 import type { ReactNode } from 'react';
 import type { PortName } from '@/lib/blocks/pybricks';
 import type { ListedItem } from '@/lib/mats/path-edit';
-import { PATH_LIMITS, targetText, type NewItemKind, type PathItem } from '@/lib/mats/path';
-import { LINE_TARGETS, type LineTarget } from '@/lib/robots/line-program';
+import {
+  PATH_LIMITS,
+  edgeText,
+  targetText,
+  type NewItemKind,
+  type PathItem,
+} from '@/lib/mats/path';
+import { LINE_EDGES, LINE_TARGETS, type LineTarget } from '@/lib/robots/line-program';
 
 /** 24 × 24 line pictures for the bar. */
 function Icon({ children }: { children: ReactNode }) {
@@ -53,6 +59,12 @@ const ICONS = {
     <Icon>
       <path d="M3.5 17a8.5 8.5 0 1 1 17 0" />
       <path d="M12 17l4.5-6" />
+    </Icon>
+  ),
+  follow: (
+    <Icon>
+      <path d="M3 19c4 0 4-13 9-13s5 13 9 13" strokeWidth="3.5" opacity="0.35" />
+      <path d="M3 16c4 0 4-11 9-11s5 11 9 11" />
     </Icon>
   ),
   toLine: (
@@ -172,6 +184,92 @@ function MoveControls({
     );
   }
   switch (item.kind) {
+    case 'follow': {
+      const ports = sensorPorts.includes(item.port) ? sensorPorts : [item.port, ...sensorPorts];
+      const stopPorts = ports.filter((port) => port !== item.port);
+      const { min, max } = PATH_LIMITS.followMm;
+      return (
+        <div className="path-controls" data-testid="path-controls" data-kind="follow">
+          <span className="path-controls-what">{number}. Follow the line with</span>
+          <select
+            className="field-input path-choice"
+            aria-label={`Move ${number}: which colour sensor follows`}
+            value={item.port}
+            onChange={(event) => onChange({ ...item, port: event.target.value as PortName })}
+            data-testid="path-follow-port"
+          >
+            {ports.map((port) => (
+              <option key={port} value={port}>
+                {port}
+              </option>
+            ))}
+          </select>
+          <span className="path-controls-what">on its</span>
+          <div className="segmented">
+            {LINE_EDGES.map((edge) => (
+              <button
+                key={edge}
+                type="button"
+                className="segmented-option"
+                aria-pressed={item.edge === edge}
+                onClick={() => onChange({ ...item, edge })}
+                data-testid={`path-follow-${edge.toLowerCase()}`}
+              >
+                {edgeText(edge)}
+              </button>
+            ))}
+          </div>
+          <span className="path-controls-what">edge</span>
+          <select
+            className="field-input path-choice"
+            aria-label={`Move ${number}: when it stops`}
+            value={item.until === 'cross' && stopPorts.length > 0 ? `cross-${item.stopPort}` : 'mm'}
+            onChange={(event) => {
+              const value = event.target.value;
+              onChange(
+                value === 'mm'
+                  ? { ...item, until: 'mm' }
+                  : { ...item, until: 'cross', stopPort: value.slice(6) as PortName },
+              );
+            }}
+            data-testid="path-follow-until"
+          >
+            <option value="mm">for a distance</option>
+            {stopPorts.map((port) => (
+              <option key={port} value={`cross-${port}`}>
+                until {port} sees a crossing line
+              </option>
+            ))}
+          </select>
+          {item.until === 'mm' && (
+            <span className="button-row">
+              <button
+                type="button"
+                className="button button-small"
+                onClick={() => onChange({ ...item, mm: Math.max(min, item.mm - 50) })}
+                disabled={item.mm <= min}
+                data-testid="path-follow-less"
+              >
+                − 50 mm
+              </button>
+              <strong data-testid="path-follow-readout">{item.mm} mm</strong>
+              <button
+                type="button"
+                className="button button-small"
+                onClick={() => onChange({ ...item, mm: Math.min(max, item.mm + 50) })}
+                disabled={item.mm >= max}
+                data-testid="path-follow-more"
+              >
+                + 50 mm
+              </button>
+            </span>
+          )}
+          <span className="path-bar-hint">
+            For straight lines and gentle curves. At a sharp corner, stop at the crossing and turn.
+          </span>
+        </div>
+      );
+    }
     case 'toLine': {
       const ports = sensorPorts.includes(item.port) ? sensorPorts : [item.port, ...sensorPorts];
       return (
@@ -477,6 +575,17 @@ export function PathBar({
           role="group"
           aria-label="Find the robot’s place again"
         >
+          <BarButton
+            icon={ICONS.follow}
+            label="Follow line"
+            disabled={!ready || full || toLineWhy !== null}
+            onClick={() => onAdd('follow')}
+            title={
+              toLineWhy ??
+              'Follow the line’s edge with a colour sensor: added after the highlighted move'
+            }
+            testId="path-bar-add-follow"
+          />
           <BarButton
             icon={ICONS.toLine}
             label="To a line"

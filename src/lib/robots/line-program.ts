@@ -1,7 +1,7 @@
 /**
  * Finding the robot's place on the mat with its colour sensor (ADR 0021): the Python helpers that
- * the simple blocks "set the line" and "move … until … sees …" call, shared with a path drawn on
- * the Mats page (../mats/path.ts), so both make the same program.
+ * the simple blocks "set the line", "move … until … sees …" and "follow the line" call, shared
+ * with a path drawn on the Mats page (../mats/path.ts), so both make the same program.
  *
  * Pybricks names they use, at pybricks-micropython v4.1.3
  * (FW = https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/):
@@ -32,7 +32,20 @@ export const LINE_NAMES = {
   threshold: 'line_threshold',
   dark: 'line_is_dark',
   searchMm: 'LINE_SEARCH_MM',
+  follow: 'follow_line',
+  followUntil: 'follow_line_until',
+  steer: 'steer_on_line',
+  followSpeed: 'FOLLOW_SPEED_MM_S',
+  followGain: 'FOLLOW_GAIN',
 } as const;
+
+/** How fast the robot follows a line, mm/s (ADR 0021, D8: one sensor on one edge). */
+export const FOLLOW_SPEED_DEFAULT_MM_S = 150;
+
+/** Which edge of the line the sensor follows, seen the way the robot drives: 1 left, -1 right. */
+export const LINE_EDGES = ['LEFT', 'RIGHT'] as const;
+export type LineEdge = (typeof LINE_EDGES)[number];
+export const edgeNumber = (edge: LineEdge) => (edge === 'LEFT' ? 1 : -1);
 
 /** A black line on a white mat, until "set the line" says otherwise, in %. */
 export const DEFAULT_LINE = { onLine: 10, onMat: 90 } as const;
@@ -103,3 +116,54 @@ export const untilColorHelper = (robot: string, hub: string) =>
     'sensor.color() == color',
     'the colour',
   );
+
+/**
+ * The Config lines of a line follower: its speed, and its steering strength worked out from the
+ * speed (ADR 0021, D8), so a faster robot steers harder. Degrees per second of turning for each
+ * % the sensor reads off the halfway point; chosen on the page's simulation, to be checked on the
+ * real mat (docs/compatibility.md).
+ */
+export const followConfig = (speedMmS = FOLLOW_SPEED_DEFAULT_MM_S): string[] => [
+  `${N.followSpeed} = ${Math.round(speedMmS)}  # how fast the robot follows a line, mm/s`,
+  `${N.followGain} = ${N.followSpeed} / 100  # how hard it steers back to the line's edge`,
+];
+
+/**
+ * One step of following: steer towards the line's edge, harder the further the reading is from
+ * the halfway point. `edge` 1 follows the line's left edge (the line on the sensor's right, seen
+ * the way the robot drives), -1 its right edge. Pybricks turns clockwise for a positive turn rate
+ * (cited in ../blocks/pybricks.ts), so on the left edge a darker reading turns the robot left.
+ */
+export const steerHelper = (robot: string) => `def ${N.steer}(sensor, edge):
+    # One step: steer back to the line's edge, harder the further off it the sensor reads.
+    error = sensor.reflection() - ${N.threshold}
+    if not ${N.dark}:
+        error = -error
+    ${robot}.drive(${N.followSpeed}, edge * ${N.followGain} * error)
+    wait(10)`;
+
+export const followHelper = (robot: string) => `def ${N.follow}(sensor, edge, mm):
+    # Follows the line's edge (1 its left edge, -1 its right) with the sensor, for mm millimetres.
+    start = ${robot}.distance()
+    while abs(${robot}.distance() - start) < mm:
+        ${N.steer}(sensor, edge)
+    ${robot}.brake()`;
+
+export const followUntilHelper = (
+  robot: string,
+  hub: string,
+) => `def ${N.followUntil}(sensor, edge, other):
+    # Follows the line's edge until the other sensor sees a line it was not already on.
+    start = ${robot}.distance()
+    away = not ${N.seesLine}(other)
+    while not (away and ${N.seesLine}(other)):
+        if not ${N.seesLine}(other):
+            away = True
+        if abs(${robot}.distance() - start) > ${N.searchMm}:
+            ${robot}.brake()
+            print('No crossing line within', ${N.searchMm}, 'mm: stopped.')
+            ${hub}.speaker.beep(300, 300)
+            return False
+        ${N.steer}(sensor, edge)
+    ${robot}.brake()
+    return True`;

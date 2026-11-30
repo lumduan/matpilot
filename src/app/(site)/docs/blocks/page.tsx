@@ -9,7 +9,7 @@ import { DEFAULT_LINE, LINE_SEARCH_DEFAULT_MM } from '@/lib/robots/line-program'
 export const metadata: Metadata = {
   title: `Blocks – ${PROJECT_NAME}`,
   description:
-    'The Blocks page with pictures: the categories, Run and Stop, the picture fields, several motors at once, finding the robot’s place on a line, if, else and switch, Python, tabs, Undo, Save and Load.',
+    'The Blocks page with pictures: the categories, Run and Stop, the picture fields, several motors at once, finding the robot’s place on a line, following a line, if, else and switch, Python, tabs, Undo, Save and Load.',
 };
 
 export default function BlocksDocs() {
@@ -130,10 +130,27 @@ export default function BlocksDocs() {
             Measure both on the real mat with “colour sensor … reflection”, and put this block at
             the start of the program.
           </li>
+          <li>
+            <strong>follow the line with D on its left edge for 300 mm</strong> drives along the
+            line, keeping the colour sensor on one edge of it, then stops. On the left edge the line
+            is on the sensor’s right, seen the way the robot drives. Put the sensor on that edge
+            before it starts.
+          </li>
+          <li>
+            <strong>follow the line with D on its left edge until C sees the line</strong> follows
+            the line until a second colour sensor sees a line across the way, then stops. It needs
+            two colour sensors on different ports. If the second finds nothing within{' '}
+            {LINE_SEARCH_DEFAULT_MM} mm, the robot stops, beeps and says so in the Monitor.
+          </li>
         </ul>
         <p className="doc-tip">
           A real robot may stop a little past the edge of the line, and further when it drives
           faster. Keep the movement speed the same each time, so it stops in the same place.
+        </p>
+        <p className="doc-tip">
+          Following works on straight lines and gentle curves. At a sharp corner the sensor loses
+          the edge: stop at the corner with “follow the line … until … sees the line”, turn, and
+          follow the next line.
         </p>
       </section>
 

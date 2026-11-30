@@ -60,8 +60,21 @@ describe('the Path tab’s list of moves', () => {
       { kind: 'straight', mm: 120 },
       { kind: 'wait', seconds: 0.5 },
       { kind: 'speed', percent: 60 },
+      // ADR 0021: these were dropped on a reload before 2026-11-30's fix.
+      { kind: 'toLine', port: 'D', target: 'RED', backward: true },
+      { kind: 'follow', port: 'C', edge: 'RIGHT', until: 'cross', mm: 300, stopPort: 'D' },
     ];
     expect(readPaths(pathsData({ m1: items, empty: [] }))).toEqual({ m1: items });
+    expect(
+      readPaths(
+        JSON.stringify({
+          m4: [
+            { kind: 'toLine', port: 'Z', target: 'LINE' },
+            { kind: 'follow', port: 'C', edge: 'UP' },
+          ],
+        }),
+      ),
+    ).toEqual({});
     expect(readPaths(null)).toEqual({});
     expect(readPaths('not json')).toEqual({});
     expect(readPaths('[1, 2]')).toEqual({});

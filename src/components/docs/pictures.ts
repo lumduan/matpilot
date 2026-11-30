@@ -68,8 +68,9 @@ export const PICTURES = {
     width: 1280,
     height: 900,
     marks: {
-      toline: [45.5, 12.0],
-      stop: [25.5, 70.7],
+      toline: [52.6, 12.0],
+      follow: [46.1, 12.0],
+      stop: [25.5, 72.8],
       resets: [81.8, 43.8],
     },
   },

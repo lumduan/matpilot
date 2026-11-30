@@ -16,6 +16,9 @@ import { COLOR_VALUE_BLOCK, SWITCH_BLOCK } from './switch';
 import type { FlyoutItem } from './toolbox';
 import { DEFAULT_LINE } from '../robots/line-program';
 
+/** How far a new "follow the line … for … mm" block follows, mm. */
+const FOLLOW_DEFAULT_MM = 300;
+
 export interface SimpleToolboxState {
   readonly hints: PortHints;
   /** The robot's wheel ports, when the program has movement blocks; else `null`. */
@@ -100,9 +103,31 @@ export function defaultSensorPort(
   return portsWith(hints, kind)[0] ?? bench[kind];
 }
 
+/** The bench's distance and touch sensors' ports, taken when the hub says nothing about them. */
+const BENCH_SENSORS: readonly PortName[] = ['E', 'F'];
+
+/**
+ * The port for a block's second colour sensor (ADR 0021: "follow the line … until … sees the
+ * line"): another colour sensor the hub sees, else a port that is not `first`, not a wheel and
+ * holds no other device (without a hub, C on the bench layout).
+ */
+export function defaultSecondColourPort(state: SimpleToolboxState, first: PortName): PortName {
+  const seen = portsWith(state.hints, 'color').find((port) => port !== first);
+  if (seen) return seen;
+  const wheels = new Set<PortName>(state.movement ?? splitPair(defaultMovementPorts(state.hints)));
+  const others = PORTS.filter((port) => port !== first && !wheels.has(port));
+  const free = (port: PortName) => {
+    const hint = state.hints[port];
+    return hint === undefined ? !BENCH_SENSORS.includes(port) : hint === null;
+  };
+  // Six ports less `first` and two wheels leave three, so there is always one.
+  return others.find(free) ?? others[0]!;
+}
+
 export function movementFlyout(state: SimpleToolboxState): FlyoutItem[] {
   const ports = state.movement ? state.movement.join('') : defaultMovementPorts(state.hints);
   const colour = defaultSensorPort(state.hints, 'color');
+  const stopColour = defaultSecondColourPort(state, colour);
   return [
     label('Drive a robot with two wheel motors.'),
     block('mp_move_motors', { fields: { PORTS: ports } }),
@@ -119,6 +144,13 @@ export function movementFlyout(state: SimpleToolboxState): FlyoutItem[] {
     block('mp_move_until', { fields: { DIRECTION: 'FORWARD', PORT: colour, TARGET: 'LINE' } }),
     block('mp_line_set', {
       inputs: { ON_LINE: num(DEFAULT_LINE.onLine), ON_MAT: num(DEFAULT_LINE.onMat) },
+    }),
+    block('mp_follow_line', {
+      fields: { PORT: colour, EDGE: 'LEFT' },
+      inputs: { MM: num(FOLLOW_DEFAULT_MM) },
+    }),
+    block('mp_follow_line_until', {
+      fields: { PORT: colour, EDGE: 'LEFT', STOP_PORT: stopColour },
     }),
     label('Stop for a moment, then go on (wait is in Control)'),
     block('mp_move_stop', {
