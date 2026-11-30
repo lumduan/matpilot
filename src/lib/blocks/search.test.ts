@@ -159,6 +159,16 @@ describe('searching the blocks', () => {
     expect(find('square_on_wall')).toContainEqual(['Movement', 'mp_square_wall']);
   });
 
+  it('finds the motor blocks that turn until something stops them (ADR 0020)', () => {
+    for (const words of ['stall', 'until stuck', 'stuck', 'claw', 'grab', 'push', 'strength']) {
+      expect(find(words), words).toContainEqual(['Motors', 'mp_motor_run_until_stalled']);
+    }
+    for (const words of ['stall', 'stalled', 'stuck', 'blocked']) {
+      expect(find(words), words).toContainEqual(['Motors', 'mp_motor_stalled']);
+    }
+    expect(find('run_until_stalled')).toContainEqual(['Motors', 'mp_motor_run_until_stalled']);
+  });
+
   it('finds a block by the Python it makes', () => {
     expect(find('straight')).toContainEqual(['Movement', 'mp_move']);
     expect(find('run_angle')).toContainEqual(['Motors', 'mp_motor_run_for']);

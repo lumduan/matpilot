@@ -14,6 +14,7 @@ import {
   LIGHT_COLOR_OPTIONS,
   PORTS,
   SENSOR_COLOR_OPTIONS,
+  STALL_STRENGTH_DEFAULT,
   THEN_OPTIONS,
   type DeviceType,
 } from '../pybricks';
@@ -822,6 +823,26 @@ function simpleMotor(name: string): Word[] {
       `motor ${name.slice(-1).toUpperCase()} position (°)`,
       'mp_motor_position',
       'angle()',
+    ),
+    word(
+      'run_until_stalled',
+      'method',
+      `(${speed}, then=Stop.HOLD, duty_limit=${STALL_STRENGTH_DEFAULT})`,
+      'Turns the motor until something stops it, then holds it there. The program waits until then. duty_limit is how hard it may push, from 1 to 100 %. -speed turns the other way.',
+      `${name}.run_until_stalled(${speed}, then=Stop.HOLD, duty_limit=${STALL_STRENGTH_DEFAULT})`,
+      `motor ${name.slice(-1).toUpperCase()} run clockwise until it stalls, strength ${STALL_STRENGTH_DEFAULT} %`,
+      'mp_motor_run_until_stalled',
+      `run_until_stalled(${speed}, then=Stop.HOLD, duty_limit=\${${STALL_STRENGTH_DEFAULT}})`,
+    ),
+    word(
+      'stalled',
+      'method',
+      '()',
+      'True when the motor is told to turn but something stops it.',
+      `print(${name}.stalled())`,
+      `motor ${name.slice(-1).toUpperCase()} is stalled`,
+      'mp_motor_stalled',
+      'stalled()',
     ),
   ];
 }

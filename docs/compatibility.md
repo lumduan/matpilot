@@ -1036,8 +1036,8 @@ set them on the Robots page.
     a crossing line" towards a junction: it should stop at the junction. Note the speeds that
     work.
 
-Checks 18 to 20 are physics on the mat (ADR 0020, step 13a). Weigh the object on a kitchen
-scale first, and type its weight on the Mat tab.
+Checks 18 to 21 are physics on the mat and its blocks (ADR 0020, step 13a). Weigh the object on
+a kitchen scale first, and type its weight on the Mat tab.
 
 18. On the Mats page, draw a box where the robot will meet it, make it a solid object with its
     weight, and Run a path that drives into it. Note how long the page takes from Run to the end
@@ -1049,6 +1049,12 @@ scale first, and type its weight on the Mat tab.
 20. On the hub, a program that drives `straight()` into a wall for more than it can go, then
     prints: the page says the program keeps waiting there (the firmware's rule, not yet seen on
     the hub). Does the hub wait too, or move on?
+21. On the hub, with a claw or an arm on a motor port: “motor … run ↻ until it stalls, strength
+    40 %”, then a “print”. Does the motor stop when the claw closes on an object (or the arm
+    reaches its end), hold there, and the program go on to the print? Try strength 20 and 80:
+    does the grip change? Then “motor … start ↻” and “wait until motor … is stalled”: does the
+    wait end when the claw is closed? These blocks follow the firmware (cited in
+    `src/lib/blocks/pybricks.ts`) and are not yet seen on the hub.
 
 ### Mats results
 

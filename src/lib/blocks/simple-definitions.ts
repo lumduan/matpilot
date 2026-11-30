@@ -19,7 +19,12 @@ import {
   type Picture,
 } from './fields/images';
 import { SMILE_MATRIX } from './fields/matrix-value';
-import { LIGHT_COLOR_OPTIONS, SENSOR_COLOR_OPTIONS, type Option } from './pybricks';
+import {
+  LIGHT_COLOR_OPTIONS,
+  SENSOR_COLOR_OPTIONS,
+  STALL_STRENGTH_DEFAULT,
+  type Option,
+} from './pybricks';
 import {
   DEFAULT_LINE,
   LINE_EDGES,
@@ -442,6 +447,38 @@ export const SIMPLE_BLOCK_DEFINITIONS: readonly BlockJson[] = [
     style: SIMPLE_STYLE.motor,
     tooltip: 'Counts the position from here.',
   }),
+  // Until it stalls (ADR 0020): one motor only, as run_until_stalled() waits. The Python and its
+  // citations: ./simple-generator.ts, ./pybricks.ts.
+  statement({
+    type: 'mp_motor_run_until_stalled',
+    message0: '%1 motor %2 run %3 until it stalls, strength %4 %%',
+    args0: [
+      icon('motor'),
+      port('motor', 'A'),
+      ROTATION,
+      {
+        type: 'field_number',
+        name: 'STRENGTH',
+        value: STALL_STRENGTH_DEFAULT,
+        min: 1,
+        max: 100,
+        precision: 1,
+      },
+    ],
+    style: SIMPLE_STYLE.motor,
+    tooltip:
+      'Turns the motor until something stops it, such as a claw closed on an object or an arm at its end, then holds it there. The program waits until then. Strength is how hard it may push, from 1 to 100 %: less is gentler.',
+  }),
+  reporter(
+    {
+      type: 'mp_motor_stalled',
+      message0: '%1 motor %2 is stalled',
+      args0: [icon('motor'), port('motor', 'A')],
+      style: SIMPLE_STYLE.motor,
+      tooltip: 'True when the motor is told to turn but something stops it.',
+    },
+    'Boolean',
+  ),
 
   // --- Light -------------------------------------------------------------------
   statement({

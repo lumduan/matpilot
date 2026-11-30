@@ -10,6 +10,7 @@
  * The Pybricks behaviour stated here is cited in ./pybricks.ts.
  */
 import { CATEGORY_COLOURS } from './colours';
+import { STALL_STRENGTH_DEFAULT } from './pybricks';
 import {
   DEFAULT_LINE,
   FOLLOW_SPEED_DEFAULT_MM_S,
@@ -370,6 +371,23 @@ export const REFERENCE: readonly ReferenceCategory[] = [
         what: 'Makes the motor count its position from this number.',
         when: 'To start counting from here, for example with an arm held in its lowest place.',
         python: 'motor_a.reset_angle(0)',
+      },
+      {
+        type: 'mp_motor_run_until_stalled',
+        words: `motor A run clockwise until it stalls, strength ${STALL_STRENGTH_DEFAULT} %`,
+        shape: 'step',
+        what: 'Turns a motor until something stops it, then holds it there. A motor stalls when it is told to turn but turns slower than 20 degrees a second for 0.2 seconds. The next block waits until then. Strength is how hard it may push, from 1 to 100 %. One motor at a time.',
+        when: 'For a claw that closes on an object, or an arm or a lift that goes to its end, wherever that is. Less strength grips more gently. On the Mats page only a wheel motor can stall for now, against a wall or a solid object.',
+        python: `motor_a.run_until_stalled(motor_a_speed, then=Stop.HOLD, duty_limit=${STALL_STRENGTH_DEFAULT})`,
+        alike: '“motor run for” turns a set amount; this one turns until something stops it.',
+      },
+      {
+        type: 'mp_motor_stalled',
+        words: 'motor A is stalled',
+        shape: 'question',
+        what: 'True when the motor is told to turn but something stops it, by the same rule as “until it stalls”.',
+        when: 'To find out that something blocks a motor that “motor start” turns, for example in “wait until”, then stop it.',
+        python: 'motor_a.stalled()',
       },
     ],
   },

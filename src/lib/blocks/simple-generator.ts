@@ -32,6 +32,7 @@ import {
   scaled,
 } from './generator-context';
 import { motorCount, motorsOf } from './more-motors';
+import { STALL_STRENGTH_DEFAULT } from './pybricks';
 import { SHADOW } from './simple-definitions';
 import { MOVEMENT_SPEED_FUNCTION, movementSpeedHelper } from '../robots/drive-program';
 import {
@@ -88,6 +89,12 @@ const call = (code: string): [string, Order] => [code, Order.FUNCTION_CALL];
 /** A number for a percentage input, 0 if empty. */
 const percent = (block: Blockly.Block, input: string) =>
   arg(block, input, '0', Order.MULTIPLICATIVE);
+
+/** The strength of "until it stalls": a whole number from 1 to 100, as its field allows. */
+function stallStrength(value: unknown): number {
+  const number = Math.round(Number(value));
+  return Number.isFinite(number) ? Math.min(100, Math.max(1, number)) : STALL_STRENGTH_DEFAULT;
+}
 
 let registered = false;
 
@@ -341,6 +348,17 @@ export function registerSimpleGenerators(): void {
   forBlock['mp_motor_position'] = (block) => call(`${portDevice(block, 'PORT', 'Motor')}.angle()`);
   forBlock['mp_motor_reset_position'] = (block) =>
     `${portDevice(block, 'PORT', 'Motor')}.reset_angle(0)\n`;
+  // "until it stalls" (ADR 0020): run_until_stalled() at the motor's speed, then it holds there;
+  // the angle it gives back is not used (./pybricks.ts).
+  forBlock['mp_motor_run_until_stalled'] = (block) => {
+    const motor = portDevice(block, 'PORT', 'Motor');
+    const speed = motorSpeed(block, 'PORT');
+    const reverse = block.getFieldValue('DIRECTION') === 'COUNTERCLOCKWISE';
+    const strength = stallStrength(block.getFieldValue('STRENGTH'));
+    need('pybricks.parameters', 'Stop');
+    return `${motor}.run_until_stalled(${reverse ? '-' : ''}${speed}, then=Stop.HOLD, duty_limit=${strength})\n`;
+  };
+  forBlock['mp_motor_stalled'] = (block) => call(`${portDevice(block, 'PORT', 'Motor')}.stalled()`);
 
   // --- Light -----------------------------------------------------------------
   const icon = (block: Blockly.Block) => {

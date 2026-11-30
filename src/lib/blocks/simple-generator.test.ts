@@ -243,6 +243,16 @@ finally:
           type: 'mp_print',
           inputs: { VALUE: reporter({ type: 'mp_sensor_force', fields: { PORT: 'F' } }) },
         },
+        {
+          type: 'mp_print',
+          inputs: { VALUE: reporter({ type: 'mp_motor_stalled', fields: { PORT: 'C' } }) },
+        },
+        // Last: without solid objects nothing stops motor C, so a simulated run would end here as
+        // "unsupported" (ADR 0020). ./stall.test.ts runs it on a mat with them.
+        {
+          type: 'mp_motor_run_until_stalled',
+          fields: { PORT: 'C', DIRECTION: 'COUNTERCLOCKWISE', STRENGTH: 60 },
+        },
       ]),
     );
     expect(problems).toEqual([]);
@@ -288,6 +298,8 @@ finally:
       '        print(colour_sensor_d.reflection())',
       '    while not touch_sensor_f.pressed():',
       '    print(touch_sensor_f.force())',
+      '    print(motor_c.stalled())',
+      '    motor_c.run_until_stalled(-motor_c_speed, then=Stop.HOLD, duty_limit=60)',
       'finally:\n    robot.stop()\n    motor_c.stop()\n    left_wheel.stop()\n    right_wheel.stop()',
     ]) {
       expect(code).toContain(line);

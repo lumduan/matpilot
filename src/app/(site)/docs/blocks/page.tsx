@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { BlocksBasics } from '@/components/docs/BlocksBasics';
 import { DocsNext } from '@/components/docs/DocsNav';
 import { Shot } from '@/components/docs/Shot';
+import { STALL_STRENGTH_DEFAULT } from '@/lib/blocks/pybricks';
 import { PROJECT_NAME } from '@/lib/project';
 import { DEFAULT_LINE, LINE_SEARCH_DEFAULT_MM } from '@/lib/robots/line-program';
 import { WALL_PUSH_DEFAULT } from '@/lib/robots/wall-program';
@@ -10,7 +11,7 @@ import { WALL_PUSH_DEFAULT } from '@/lib/robots/wall-program';
 export const metadata: Metadata = {
   title: `Blocks – ${PROJECT_NAME}`,
   description:
-    'The Blocks page with pictures: the categories, Run and Stop, the picture fields, several motors at once, finding the robot’s place on a line, following a line with one colour sensor or two, lining up on a line, squaring up on a wall, if, else and switch, Python, tabs, Undo, Save and Load.',
+    'The Blocks page with pictures: the categories, Run and Stop, the picture fields, several motors at once, a motor that turns until something stops it, finding the robot’s place on a line, following a line with one colour sensor or two, lining up on a line, squaring up on a wall, if, else and switch, Python, tabs, Undo, Save and Load.',
 };
 
 export default function BlocksDocs() {
@@ -107,6 +108,36 @@ export default function BlocksDocs() {
             the motors on it to choose more than one.
           </li>
         </ul>
+      </section>
+
+      <section className="doc-section" aria-labelledby="stall-title">
+        <h2 id="stall-title">Until something stops it</h2>
+        {/* What a stall is: Pybricks v4.1.3, cited in src/lib/blocks/pybricks.ts
+            (https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/src/servo.c#L269-L270
+            and https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/src/servo.c#L809-L812). */}
+        <p>
+          A motor <strong>stalls</strong> when it is told to turn but something stops it: it turns
+          slower than 20 degrees a second for 0.2 seconds. In <strong>Motors</strong>, under “Until
+          something stops it”:
+        </p>
+        <ul className="doc-notes">
+          <li>
+            <strong>motor A run ↻ until it stalls, strength {STALL_STRENGTH_DEFAULT} %</strong>{' '}
+            turns the motor until it stalls, then holds it there. The next block waits until then.
+            Use it for a claw that closes on an object, or an arm that goes to its end. Strength is
+            how hard it may push, from 1 to 100 %: less grips more gently. It turns one motor at a
+            time.
+          </li>
+          <li>
+            <strong>motor A is stalled</strong> is true while the motor is stalled, for example in
+            “wait until”.
+          </li>
+        </ul>
+        <p className="doc-tip">
+          On the Mats page only a wheel motor can stall for now, when the robot is against a wall or
+          a solid object. A claw or an arm cannot stall there until moving parts come: “until it
+          stalls” on its motor stops the run and says so.
+        </p>
       </section>
 
       <section className="doc-section" aria-labelledby="place-title">

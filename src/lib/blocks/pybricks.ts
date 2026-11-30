@@ -130,6 +130,27 @@
  *   cited above; ColorSensor.reflection(), hub.speaker.beep() and wait() are cited above too. How
  *   each wheel heads for the line's edge (slower as its sensor reads nearer halfway) is ordinary
  *   control, not Pybricks behaviour
+ * - "motor … run … until it stalls" (ADR 0020) makes Motor.run_until_stalled(speed,
+ *   then=Stop.COAST, duty_limit=None): pb_type_motor.c#L345-L371, in the method table at #L496.
+ *   It starts the same endless run as Motor.run(speed) (FW lib/pbio/src/servo.c#L665-L666; run():
+ *   pb_type_motor.c#L264-L273, servo.c#L630-L633), so ↺ gives it -speed as "motor … start" does
+ *   (a negative speed turns the motor the other way, cited above for "line up on the line"). It
+ *   adds stalling as the run's goal (servo.c#L658-L682): it is done when the motor stalls (FW
+ *   lib/pbio/src/control.c#L101-L104), then does `then` (servo.c#L671-L673). The block gives
+ *   Stop.HOLD (FW pybricks/parameters/pb_type_stop.c#L38-L42, "actively hold the motor in place":
+ *   FW lib/pbio/include/pbio/control.h#L39-L40), which after a run like this one holds the motor
+ *   where it is (control.c#L369-L377). The program waits (pb_type_motor.c#L369, #L307-L317), and
+ *   the call gives the angle where the motor stopped (#L297-L305), which the block leaves unused.
+ *   duty_limit is a percentage, cut to 0 to 100 (FW pybricks/util_mp/pb_obj_helper.c#L61-L77), of
+ *   the battery's voltage (FW lib/pbio/src/battery.c#L71-L74), turned into the most torque the
+ *   motor may use for this run (pb_type_motor.c#L356-L363, servo.c#L678-L679); without it, the
+ *   motor's full torque (pb_type_motor.c#L361-L363)
+ * - "motor … is stalled" makes Motor.stalled(): pb_type_motor.c#L436-L444, in the method table at
+ *   #L499. A motor under control is stalled when "the controller cannot maintain the target speed
+ *   or position while using maximum allowed torque" (servo.c#L809-L812 #L828-L833): it turns
+ *   slower than 20 °/s while it is told to turn, for 200 ms (servo.c#L269-L270, FW
+ *   lib/pbio/src/integrator.c#L110-L134 #L278-L309). That a claw, an arm or a wheel is stopped by
+ *   something is mechanics, not Pybricks behaviour
  *
  * The Controller blocks (ADR 0012, ./controller-generator.ts) also use
  * (XB = FW pybricks/iodevices/pb_type_iodevices_xbox_controller.c)
@@ -211,6 +232,12 @@ export const THEN_OPTIONS: readonly Option[] = [
   ['brake', 'BRAKE'],
   ['coast', 'COAST'],
 ];
+
+/**
+ * How hard a new "motor … run … until it stalls" block may push, in %: the duty_limit it gives
+ * Motor.run_until_stalled() (cited in the header). MatPilot's choice, a gentle push for a claw.
+ */
+export const STALL_STRENGTH_DEFAULT = 40;
 
 /** Colour names for the hub light. Color members: FW pybricks/parameters/pb_type_color.c#L143-L160 */
 export const LIGHT_COLOR_OPTIONS: readonly Option[] = [
