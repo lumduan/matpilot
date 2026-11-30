@@ -236,7 +236,16 @@ export function RunSummary({ run }: { run: MatRun }) {
 }
 
 /** Play, pause, the time, and the speed, over the mat while a run is shown. */
-export function PlaybackBar({ run }: { run: MatRun }) {
+export function PlaybackBar({
+  run,
+  view3d,
+  onView3d,
+}: {
+  run: MatRun;
+  /** The run is shown in 3D (ADR 0020, step 13b). */
+  view3d: boolean;
+  onView3d: (on: boolean) => void;
+}) {
   if (run.state.kind !== 'done') return null;
   return (
     <div
@@ -252,6 +261,16 @@ export function PlaybackBar({ run }: { run: MatRun }) {
         data-testid="playback-play"
       >
         {run.playing ? '⏸ Pause' : '▶ Play'}
+      </button>
+      <button
+        type="button"
+        className="button button-small"
+        aria-pressed={view3d}
+        onClick={() => onView3d(!view3d)}
+        title={view3d ? 'Back to the view from above' : 'Watch the run in 3D'}
+        data-testid="playback-3d"
+      >
+        {view3d ? 'From above' : '3D'}
       </button>
       <input
         type="range"

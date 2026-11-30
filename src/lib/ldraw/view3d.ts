@@ -7,6 +7,7 @@
  * Frames: the model is drawn in millimetres with three.js's +Y up; the ROBOT frame (x forward, y
  * left, z up) goes to three.js as (x, z, −y), a rotation, so nothing is mirrored.
  */
+import type { ObjectPose, Solid } from '../physics/world';
 import type { Vec3 } from './model';
 import type { ModelRobot } from './robot-from-model';
 
@@ -210,6 +211,302 @@ export async function createModelView(
       disposeGroup(scene);
       renderer.dispose();
       labels.replaceChildren();
+    },
+  };
+}
+
+/**
+ * The 16 numbers of the matrix that stands a model in its ROBOT frame, in three.js's axes, mm:
+ * LDraw (LDU) → ROBOT frame → three.js, rows forward, up, −left, scaled (as `place` above).
+ */
+function robotFrameMatrix(frame: ModelRobot['frame']): number[] {
+  const k = 0.4;
+  const o = frame.origin;
+  const dotO = (v: Vec3) => v[0] * o[0] + v[1] * o[1] + v[2] * o[2];
+  const { forward: f, up: u, left: l } = frame;
+  return [
+    k * f[0],
+    k * f[1],
+    k * f[2],
+    -k * dotO(f),
+    k * u[0],
+    k * u[1],
+    k * u[2],
+    k * (frame.floor - dotO(u)),
+    -k * l[0],
+    -k * l[1],
+    -k * l[2],
+    k * dotO(l),
+    0,
+    0,
+    0,
+    1,
+  ];
+}
+
+/** What a run on a mat is drawn with in 3D (ADR 0020, step 13b). */
+export interface RunViewSetup {
+  readonly mat: {
+    readonly widthMm: number;
+    readonly heightMm: number;
+    readonly walls: boolean;
+    /** The mat's picture, drawn as the floor; `null`: a plain floor. */
+    readonly picture: ImageBitmap | null;
+  };
+  readonly robot: {
+    /** Its LEGO model, packed (./pack.ts), and the ROBOT frame it was worked out in; or `null`. */
+    readonly model: { readonly packed: string; readonly frame: ModelRobot['frame'] } | null;
+    /** Its outline in the ROBOT frame and its height, mm: drawn as a box when it has no model. */
+    readonly outline: {
+      readonly minX: number;
+      readonly maxX: number;
+      readonly minY: number;
+      readonly maxY: number;
+    };
+    readonly heightMm: number;
+    readonly wheels: {
+      readonly diameterMm: number;
+      readonly widthMm: number;
+      readonly trackMm: number;
+    };
+  };
+  /** The mat's solid objects as they stand at the start (../physics/world.ts). */
+  readonly solids: readonly Solid[];
+  /** The ones the run moves, in the order of each frame's `objects`. */
+  readonly pushable: readonly Solid[];
+  readonly ldconfigUrl: string;
+  /** Where to look first: the robot's start, MAT frame, mm. */
+  readonly focus: { readonly xMm: number; readonly yMm: number };
+}
+
+export interface RunView {
+  /** Draws the robot at `pose` (MAT frame) and the moved objects where `objects` says. */
+  readonly show: (
+    pose: { readonly xMm: number; readonly yMm: number; readonly headingDeg: number },
+    objects: readonly ObjectPose[] | null,
+  ) => void;
+  readonly dispose: () => void;
+}
+
+/**
+ * A run on the mat in 3D (ADR 0020, step 13b): the mat's picture as the floor, its walls, its
+ * solid objects (the pushed ones where the run moved them), and the robot, as its LEGO model or a
+ * box. No new physics: it draws the run's frames. MAT frame (x right, y up the mat, z up) goes to
+ * three.js as (x, z, −y), a rotation. Throws when the browser cannot draw 3D.
+ */
+export async function createRunView(
+  canvas: HTMLCanvasElement,
+  setup: RunViewSetup,
+): Promise<RunView> {
+  const THREE = await import('three');
+  const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
+  let renderer: InstanceType<typeof THREE.WebGLRenderer>;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  } catch {
+    throw new Error('This browser cannot draw in 3D (WebGL is off or not supported).');
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const scene = new THREE.Scene();
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 2.2));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.4);
+  sun.position.set(setup.mat.widthMm * 0.3, 2500, setup.mat.heightMm * 0.6);
+  scene.add(sun);
+  const { widthMm: W, heightMm: H } = setup.mat;
+
+  // The floor: the mat's picture, at most 2048 pixels across.
+  const floorMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 });
+  if (setup.mat.picture) {
+    const scale = Math.min(1, 2048 / Math.max(setup.mat.picture.width, setup.mat.picture.height));
+    const canvas2d = document.createElement('canvas');
+    canvas2d.width = Math.max(1, Math.round(setup.mat.picture.width * scale));
+    canvas2d.height = Math.max(1, Math.round(setup.mat.picture.height * scale));
+    canvas2d.getContext('2d')?.drawImage(setup.mat.picture, 0, 0, canvas2d.width, canvas2d.height);
+    const texture = new THREE.CanvasTexture(canvas2d);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 4;
+    floorMaterial.map = texture;
+  } else {
+    floorMaterial.color.set(0xf4f5f2);
+  }
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, H), floorMaterial);
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.set(W / 2, 0, -H / 2);
+  scene.add(floor);
+  if (setup.mat.walls) {
+    const wallMaterial = new THREE.MeshStandardMaterial({ color: 0x3d4652, roughness: 0.8 });
+    const wall = (x: number, z: number, w: number, d: number) => {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, 50, d), wallMaterial);
+      mesh.position.set(x, 25, z);
+      scene.add(mesh);
+    };
+    wall(W / 2, 10, W + 40, 20);
+    wall(W / 2, -H - 10, W + 40, 20);
+    wall(-10, -H / 2, 20, H);
+    wall(W + 10, -H / 2, 20, H);
+  }
+
+  // The solid objects: the fixed ones where they stand, the moved ones placed by `show`.
+  const solidMesh = (solid: Solid, colour: number) => {
+    const material = new THREE.MeshStandardMaterial({ color: colour, roughness: 0.6 });
+    const mesh =
+      solid.shape === 'ball'
+        ? new THREE.Mesh(new THREE.SphereGeometry(solid.lengthMm / 2, 32, 16), material)
+        : solid.shape === 'cylinder'
+          ? new THREE.Mesh(
+              new THREE.CylinderGeometry(
+                solid.lengthMm / 2,
+                solid.lengthMm / 2,
+                solid.heightMm,
+                32,
+              ),
+              material,
+            )
+          : new THREE.Mesh(
+              new THREE.BoxGeometry(solid.lengthMm, solid.heightMm, solid.widthMm),
+              material,
+            );
+    const group = new THREE.Group();
+    group.add(mesh);
+    const edges = new THREE.LineSegments(
+      new THREE.EdgesGeometry(mesh.geometry, 30),
+      new THREE.LineBasicMaterial({ color: 0x1b1f24 }),
+    );
+    group.add(edges);
+    return group;
+  };
+  const moving = new Set(setup.pushable.map((solid) => solid.id));
+  for (const solid of setup.solids.filter((each) => !moving.has(each.id))) {
+    const group = solidMesh(solid, 0x8c6a4f);
+    const lift = solid.shape === 'ball' ? solid.lengthMm / 2 : solid.heightMm / 2;
+    group.position.set(solid.xMm, lift, -solid.yMm);
+    group.rotation.y = (solid.turnDeg * Math.PI) / 180;
+    scene.add(group);
+  }
+  const pushed = setup.pushable.map((solid) => {
+    const group = solidMesh(solid, 0x2563eb);
+    scene.add(group);
+    return group;
+  });
+
+  // The robot: its LEGO model in its ROBOT frame, or its outline as a box with two wheels.
+  const robot = new THREE.Group();
+  scene.add(robot);
+  let drawnModel = false;
+  if (setup.robot.model) {
+    try {
+      const { LDrawLoader } = await import('three/addons/loaders/LDrawLoader.js');
+      const { LDrawConditionalLineMaterial } =
+        await import('three/addons/materials/LDrawConditionalLineMaterial.js');
+      const loader = new LDrawLoader();
+      loader.setConditionalLineMaterial(LDrawConditionalLineMaterial);
+      loader.smoothNormals = false;
+      await loader.preloadMaterials(setup.ldconfigUrl);
+      const model = await new Promise<InstanceType<typeof THREE.Group>>((resolve, reject) =>
+        loader.parse(setup.robot.model!.packed, resolve, reject),
+      );
+      const holder = new THREE.Group();
+      holder.matrixAutoUpdate = false;
+      holder.matrix.set(
+        ...(robotFrameMatrix(setup.robot.model.frame) as [
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+          number,
+        ]),
+      );
+      holder.add(model);
+      robot.add(holder);
+      drawnModel = true;
+    } catch {
+      // Drawn as a box below.
+    }
+  }
+  if (!drawnModel) {
+    const o = setup.robot.outline;
+    const body = new THREE.Mesh(
+      new THREE.BoxGeometry(o.maxX - o.minX, setup.robot.heightMm * 0.8, o.maxY - o.minY),
+      new THREE.MeshStandardMaterial({ color: 0xb3c7ea, roughness: 0.7 }),
+    );
+    const r = setup.robot.wheels.diameterMm / 2;
+    body.position.set(
+      (o.minX + o.maxX) / 2,
+      r + setup.robot.heightMm * 0.4 - r / 2,
+      -(o.minY + o.maxY) / 2,
+    );
+    robot.add(body);
+    for (const side of [1, -1]) {
+      const wheel = new THREE.Mesh(
+        new THREE.CylinderGeometry(r, r, setup.robot.wheels.widthMm, 32),
+        new THREE.MeshStandardMaterial({ color: 0x2a6f97, roughness: 0.8 }),
+      );
+      wheel.rotation.x = Math.PI / 2;
+      wheel.position.set(0, r, (-side * setup.robot.wheels.trackMm) / 2);
+      robot.add(wheel);
+    }
+  }
+
+  const camera = new THREE.PerspectiveCamera(40, 1, 5, 40000);
+  const controls = new OrbitControls(camera, canvas);
+  controls.enableDamping = false;
+  controls.maxPolarAngle = Math.PI * 0.49;
+  // From in front of the robot's start, low over the mat's near edge; zoom out to see it all.
+  controls.target.set(setup.focus.xMm, 0, -setup.focus.yMm);
+  camera.position.set(setup.focus.xMm - 250, 650, -setup.focus.yMm + 900);
+  controls.update();
+  const render = () => renderer.render(scene, camera);
+  controls.addEventListener('change', render);
+  const resize = () => {
+    const width = Math.max(1, canvas.clientWidth);
+    const height = Math.max(1, canvas.clientHeight);
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    render();
+  };
+  const observer = new ResizeObserver(resize);
+  observer.observe(canvas);
+  resize();
+
+  return {
+    show: (pose, objects) => {
+      // The camera follows the robot, keeping the turn and zoom the viewer chose.
+      const shift = new THREE.Vector3(pose.xMm, 0, -pose.yMm).sub(controls.target);
+      controls.target.add(shift);
+      camera.position.add(shift);
+      controls.update();
+      robot.position.set(pose.xMm, 0, -pose.yMm);
+      robot.rotation.y = (pose.headingDeg * Math.PI) / 180;
+      objects?.forEach((at, i) => {
+        const group = pushed[i];
+        if (!group) return;
+        group.position.set(at.xMm, at.zMm, -at.yMm);
+        // MAT (x, y, z) → three.js (x, z, −y): the same turn about the mapped axis.
+        group.quaternion.set(at.q[0], at.q[2], -at.q[1], at.q[3]);
+      });
+      render();
+    },
+    dispose: () => {
+      observer.disconnect();
+      controls.dispose();
+      scene.traverse((object) => {
+        const mesh = object as Partial<InstanceType<typeof THREE.Mesh>>;
+        mesh.geometry?.dispose();
+      });
+      floorMaterial.map?.dispose();
+      renderer.dispose();
     },
   };
 }

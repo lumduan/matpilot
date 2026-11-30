@@ -1,0 +1,133 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { readLdraw } from '@/lib/ldraw/model';
+import { LDCONFIG_URL, packModel } from '@/lib/ldraw/pack';
+import type { BoxTable } from '@/lib/ldraw/parts';
+import { robotFromModel } from '@/lib/ldraw/robot-from-model';
+import type { RunView } from '@/lib/ldraw/view3d';
+import { solidsOfMat, type Mat } from '@/lib/mats/mat';
+import type { RobotProfile } from '@/lib/robots/profile';
+import { footprint } from '@/lib/robots/shape';
+import type { Frame } from '@/lib/sim/engine';
+import type { SimResult } from '@/lib/sim/runner';
+import { fetchShape, loadShapes } from './useModelView3d';
+import { poseAt } from './useMatRun';
+
+/**
+ * A run on the mat in 3D (ADR 0020, step 13b): three.js is loaded when 3D is chosen, the robot's
+ * LEGO model (when it has one) is packed with the shapes this site serves, and the view follows
+ * the playhead.
+ */
+
+export type RunView3dState =
+  | { readonly status: 'off' }
+  | { readonly status: 'loading' }
+  | { readonly status: 'ready'; readonly model: boolean }
+  | { readonly status: 'error'; readonly message: string };
+
+/** The objects' poses in the last frame at or before `t`, ms. */
+function objectsAt(frames: readonly Frame[], t: number) {
+  let low = 0;
+  let high = frames.length - 1;
+  if (high < 0) return null;
+  if (t >= frames[high]!.t) return frames[high]!.objects ?? null;
+  while (high - low > 1) {
+    const middle = (low + high) >> 1;
+    if (frames[middle]!.t <= t) low = middle;
+    else high = middle;
+  }
+  return frames[low]!.objects ?? null;
+}
+
+export function useRunView3d(
+  on: boolean,
+  result: SimResult | null,
+  mat: Mat | null,
+  robot: RobotProfile | null,
+  picture: ImageBitmap | null,
+  /** The parts' sizes for its LEGO model; `undefined` while they load, `null`: none. */
+  boxes: BoxTable | null | undefined,
+  time: number,
+) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const viewRef = useRef<RunView | null>(null);
+  const [state, setState] = useState<RunView3dState>({ status: 'off' });
+  const waitsForBoxes = Boolean(robot?.model) && boxes === undefined;
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!on || !result || !mat || !robot || !canvas || waitsForBoxes) return;
+    let live = true;
+    let view: RunView | null = null;
+    setState({ status: 'loading' });
+    (async () => {
+      const [{ createRunView }, model] = await Promise.all([
+        import('@/lib/ldraw/view3d'),
+        (async () => {
+          if (!robot.model || !boxes) return null;
+          const read = readLdraw(robot.model.text, robot.model.fileName);
+          if (!read.ok) return null;
+          const found = robotFromModel(read.model, boxes, { turned: robot.model.turned });
+          if (!found.ok) return null;
+          const shapes = await loadShapes();
+          const packed = await packModel(
+            robot.model.text,
+            robot.model.fileName,
+            shapes,
+            boxes,
+            fetchShape,
+          );
+          return { packed: packed.text, frame: found.robot.frame };
+        })().catch(() => null),
+      ]);
+      if (!live) return;
+      view = await createRunView(canvas, {
+        mat: { widthMm: mat.widthMm, heightMm: mat.heightMm, walls: mat.walls, picture },
+        robot: {
+          model,
+          outline: footprint(robot),
+          heightMm: robot.body.heightMm,
+          wheels: {
+            diameterMm: robot.wheels.diameterMm,
+            widthMm: robot.wheels.widthMm,
+            trackMm: robot.wheels.trackMm,
+          },
+        },
+        solids: solidsOfMat(mat),
+        pushable: result.physics?.pushable ?? [],
+        ldconfigUrl: LDCONFIG_URL,
+        focus: result.frames[0]?.pose ?? { xMm: mat.widthMm / 2, yMm: mat.heightMm / 2 },
+      });
+      if (!live) {
+        view.dispose();
+        return;
+      }
+      viewRef.current = view;
+      // The effect below draws the playhead once the view is ready.
+      setState({ status: 'ready', model: model !== null });
+    })().catch((error: unknown) => {
+      if (live) {
+        setState({
+          status: 'error',
+          message: error instanceof Error ? error.message : 'The run could not be drawn in 3D.',
+        });
+      }
+    });
+    return () => {
+      live = false;
+      view?.dispose();
+      viewRef.current = null;
+      setState({ status: 'off' });
+    };
+  }, [on, result, mat, robot, picture, boxes, waitsForBoxes]);
+
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view || !result) return;
+    const pose = poseAt(result.frames, time);
+    if (pose) view.show(pose, objectsAt(result.frames, time));
+  }, [time, result, state]);
+
+  return { canvasRef, state };
+}

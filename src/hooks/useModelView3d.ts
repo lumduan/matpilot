@@ -21,7 +21,8 @@ import type { ModelView, Outline } from '@/lib/ldraw/view3d';
  */
 
 let shapesLoaded: Promise<ShapeLibrary> | null = null;
-function loadShapes(): Promise<ShapeLibrary> {
+/** The LDraw shapes' list this site serves, fetched once per visit (also for a run in 3D). */
+export function loadShapes(): Promise<ShapeLibrary> {
   shapesLoaded ??= fetch(SHAPES_URL)
     .then((response) => {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -40,7 +41,8 @@ function loadShapes(): Promise<ShapeLibrary> {
 }
 
 const files = new Map<string, Promise<string>>();
-function fetchShape(path: string): Promise<string> {
+/** One LDraw shape file, fetched once per visit. */
+export function fetchShape(path: string): Promise<string> {
   let text = files.get(path);
   if (!text) {
     text = fetch(`${SHAPES_FOLDER_URL}${path}`).then((response) => {
