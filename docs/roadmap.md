@@ -23,7 +23,7 @@ flowchart TD
     M11["11 · Connect with a USB cable<br/>ADR 0018 accepted 2026-11-08<br/>DONE — works on the hub (Pybricks v4.1.3)"]
     M12["12 · LEGO MINDSTORMS EV3<br/>ADR 0019 accepted 2026-11-08<br/>ACTIVE — Docs install steps; 12a next"]
     M13["13 · Physics on the mat<br/>solid objects, moving parts, grab and let go<br/>DECISION — ADR 0020 proposed 2026-11-29,<br/>will be built, when and how are the maintainer's"]
-    M14["14 · Knowing where the robot is<br/>follow a line, square up on a line or a wall<br/>DECISION — ADR 0021 proposed 2026-11-30,<br/>D1 answered: build it; D2–D8 after a mockup"]
+    M14["14 · Knowing where the robot is<br/>follow a line, square up on a line or a wall<br/>ACTIVE — ADR 0021 accepted 2026-11-30,<br/>14b built: lines on the mat, To a line"]
     GOAL["First usable release<br/>for classrooms and competitions<br/>GOAL"]
 
     M0 --> M1
@@ -69,7 +69,7 @@ flowchart TD
     class M11 done
     class M12 active
     class M13 decision
-    class M14 decision
+    class M14 active
 ```
 
 | Milestone                           | Status      | What it is                                                                                                                                                                                                                                                                                                                                                                                                                               | Blocker                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
@@ -88,7 +88,7 @@ flowchart TD
 | **11 · USB cable**                  | ✅ DONE     | Connect with a USB cable as well as Bluetooth: the same commands and events over Web Serial ([ADR 0018](adr/0018-usb-connection.md), [protocol](protocol/pybricks-usb.md))                                                                                                                                                                                                                                                               | — Built and tried on the hub 2026-11-08 after updating it to v4.1.3: works ([results](compatibility.md#usb-results), not itemised). The baseline moved to v4.1.3 the same day; the maintainer reports the main Bluetooth features work on it too                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | **12 · LEGO MINDSTORMS EV3**        | 🟡 ACTIVE   | A second hub type: EV3 bricks on Pybricks v4.1.1+, over USB (the same link as 11) and later Bluetooth Classic; EV3 blocks (screen, gyro, ports A–D and S1–S4) ([ADR 0019](adr/0019-ev3-support.md), accepted 2026-11-08: D1 go, D3 the hub type is remembered)                                                                                                                                                                           | Pybricks v4 on the maintainer's EV3 (it runs ev3dev now; the Docs' steps were written 2026-11-08, [check](compatibility.md#ev3-checks-milestone-12)); 12a to build; decisions D4–D6 still open                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | **13 · Physics on the mat**         | 🟥 DECISION | Objects on the mat that are really solid (pushed, or blocking the robot so its motors stall as on the hub), moving parts of the robot (an arm, a lift, a claw) turned by a motor, and grabbing and letting go of an object, with the robot and the object designed in Studio ([ADR 0020](adr/0020-physics-on-the-mat.md), proposed 2026-11-29)                                                                                           | The maintainer said on 2026-11-29 that it will be built; when (D1) and the choices D2–D5 and D7–D9 (the physics engine, glue or friction for a grip, how moving parts are marked) are theirs; D6 answered the same day: weights typed in grams, with the heavy SPIKE parts weighed once into a table. Needs 7 and 10                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| **14 · Knowing where the robot is** | 🟥 DECISION | Four new moves on the Mats page's Path tab, each a new simple block: follow a line, drive to a line or a colour, line up on a line with two sensors, and square up on the wall; a line colour the child picks on the mat picture and measures on the real mat; the mat's walls stopping the robot in the run; and how sure the robot is shrinking at each reset ([ADR 0021](adr/0021-find-the-place-on-the-mat.md), proposed 2026-11-30) | Asked for on 2026-11-30, proposed before building at the maintainer's request. D1 answered the same day: build it, in the recommended order (14b, 14d, with 14a beside them, then 14c and 14e). D2–D8 (walls stopping the robot before milestone 13, how the line colour is set and kept, coloured lines, how the wall push works, where the blocks go, how the line is followed) are theirs, after a clickable mockup. Needs 7 (the Path tab)                                                                                                                                                                                                                                                                                                                                 |
+| **14 · Knowing where the robot is** | 🟡 ACTIVE   | Four new moves on the Mats page's Path tab, each a new simple block: follow a line, drive to a line or a colour, line up on a line with two sensors, and square up on the wall; a line colour the child picks on the mat picture and measures on the real mat; the mat's walls stopping the robot in the run; and how sure the robot is shrinking at each reset ([ADR 0021](adr/0021-find-the-place-on-the-mat.md), proposed 2026-11-30) | ADR 0021 accepted 2026-11-30 with every recommended option (after a clickable mockup). 14b built the same day: lines picked on the mat and measured on the real mat, "set the line", "move … until … sees …", and To a line on the Path tab. Next, in order: 14a (walls stop the robot, square up on the wall), 14d (follow the line), 14c (line up), 14e (how sure with resets). Its real-mat checks are the maintainer's. Needs 7 (the Path tab)                                                                                                                                                                                                                                                                                                                             |
 | **Goal: first usable release**      | 🟪 GOAL     | Students program a robot with blocks, run it on a hub, drive it with a controller, and use the app offline                                                                                                                                                                                                                                                                                                                               | Needs 4, 5, 6 and 7                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 **The real bottleneck is hardware access.** Hardware verification (a real SPIKE Prime hub on each
@@ -122,9 +122,9 @@ and letting go. It will be built; when, and its choices, are the maintainer's. I
 **Milestone 14, knowing where the robot is, was asked for on 2026-11-30**
 ([ADR 0021](adr/0021-find-the-place-on-the-mat.md), proposed): following a line, and squaring up on
 a line or on the mat's wall, as moves on the Path tab, so a robot can reset its place between
-missions as WRO robots do. The maintainer asked for the design first, and answered D1 the same
-day: build it, in the recommended order. D2 to D8 are theirs, after a clickable mockup. It needs
-only milestone 7's Path tab.
+missions as WRO robots do. The maintainer asked for the design first and accepted it the same
+day, after a clickable mockup. Step 14b (lines on the mat, To a line) is built; 14a, 14d, 14c
+and 14e follow. It needs only milestone 7's Path tab.
 
 **Milestone 7 is built in full (ADR 0016) and waits on real-world checks:** the robot measured or
 calibrated on the floor, and runs on the real mat compared with the page. **Milestone 10 is being
@@ -493,7 +493,7 @@ that places the centre of mass. When (D1), the engine (D2: Rapier's deterministi
 recommended), D3 to D5 and D7 to D9 are the maintainer's; it is not part of the first usable
 release unless they say so (D9).
 
-### 14 · Knowing where the robot is (ADR 0021 proposed 2026-11-30)
+### 14 · Knowing where the robot is (ADR 0021 accepted 2026-11-30; 14b built)
 
 Asked for on 2026-11-30: the Path tab should have what competition robots use to find their place
 again: follow a line (usually black, in a colour the child sets), read the floor's colour to know
@@ -512,7 +512,19 @@ before. [ADR 0021](adr/0021-find-the-place-on-the-mat.md) proposes five steps:
 14c and 14d need 14b; 14a needs nothing else. The maintainer asked for the design before any
 building ("ถ้ามีอะไร เสนอก็ เสนอมาก่อนได้เลย"). D1 was answered the same day ("เห็นด้วยตามที่แนะนำ"):
 build it, in the order 14b, 14d, with 14a beside them, then 14c and 14e. A clickable mockup came
-next, at their request; what it found is in the ADR. D2 to D8 are theirs. The wall rule of 14a is a
+next, at their request; what it found is in the ADR. After trying it they accepted D2 to D8 as
+recommended ("ทำต่อตามที่แนะนำมาได้เลย ลองเล่นแล้วโอเค").
+
+**14b was built on 2026-11-30:**
+
+- lines picked on the mat's picture (an estimate) and measured on the real mat with the hub's live
+  values (kept per robot);
+- the blocks "set the line" and "move … until … sees …";
+- **To a line** on the Path tab, which plans where the robot stops from the mat's picture and
+  says what may go wrong.
+
+Its [checks](compatibility.md#finding-the-robots-place-again-milestone-14) on the real mat are the
+maintainer's. Next: 14a, then 14d, 14c and 14e. The wall rule of 14a is a
 small forerunner of milestone 13's step 13a, which would replace it.
 
 ## Keeping this roadmap current

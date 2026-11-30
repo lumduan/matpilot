@@ -25,6 +25,8 @@ const MAT: Mat = {
   heightMm: 1143,
   source: { kind: 'pdf', fileName: 'mat.pdf', page: 1, pageCount: 1, sizeFrom: 'trim' },
   rulesId: 'wro-2026-robomission-elementary',
+  lines: [],
+  lineId: null,
   areas: [
     {
       id: 'a-1',

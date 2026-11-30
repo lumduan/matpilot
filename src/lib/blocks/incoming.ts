@@ -1,9 +1,9 @@
 /**
  * Blocks handed to the Blocks page from another page (ADR 0016): a path made on the Mats page,
  * as the simple blocks "move forward/backward … mm", "turn", "wait … seconds" and "set movement
- * speed" (more moves added 2026-11-10). Kept in this browser until the Blocks
- * page adds them to the open tab (./add-to-tab.ts) or they are dismissed: nothing changes in a
- * program unless the child presses Add there.
+ * speed" (more moves added 2026-11-10), and "set the line" and "move … until … sees …" (ADR 0021).
+ * Kept in this browser until the Blocks page adds them to the open tab (./add-to-tab.ts) or they
+ * are dismissed: nothing changes in a program unless the child presses Add there.
  *
  * No Blockly here: the Mats page writes the steps, and the Blocks page makes them into blocks
  * with `stepsToBlocks`. The block types and their inputs are the simple blocks' own
@@ -11,6 +11,8 @@
  * Python they make.
  */
 import type { PathStep } from '../mats/path';
+import { LINE_TARGETS, type LineTarget } from '../robots/line-program';
+import { PORTS, type PortName } from './pybricks';
 
 export const INCOMING_KEY = 'matpilot.blocks.incoming.v1';
 /** At most this many steps are accepted. */
@@ -47,6 +49,22 @@ function readStep(step: unknown): PathStep | null {
   if (each.kind === 'speed' && Number.isInteger(each.percent) && within(each.percent, 0, 100)) {
     return { kind: 'speed', percent: each.percent };
   }
+  if (each.kind === 'line' && within(each.onLine, 0, 100) && within(each.onMat, 0, 100)) {
+    return { kind: 'line', onLine: each.onLine, onMat: each.onMat };
+  }
+  if (
+    each.kind === 'untilLine' &&
+    typeof each.backward === 'boolean' &&
+    PORTS.includes(each.port as PortName) &&
+    LINE_TARGETS.includes(each.target as LineTarget)
+  ) {
+    return {
+      kind: 'untilLine',
+      backward: each.backward,
+      port: each.port as PortName,
+      target: each.target as LineTarget,
+    };
+  }
   return null;
 }
 
@@ -77,6 +95,8 @@ export function describeSteps(steps: readonly PathStep[]): string {
     count('turn') > 0 && (count('turn') === 1 ? 'a turn' : 'turns'),
     count('wait') > 0 && (count('wait') === 1 ? 'a wait' : 'waits'),
     count('speed') > 0 && (count('speed') === 1 ? 'a speed' : 'speeds'),
+    count('untilLine') > 0 &&
+      (count('untilLine') === 1 ? 'a search for the line' : 'searches for the line'),
   ].filter((word): word is string => Boolean(word));
   return words.length <= 1
     ? (words[0] ?? '')
@@ -119,6 +139,20 @@ function stepBlock(step: PathStep): BlockState {
       return {
         type: 'mp_move_speed',
         inputs: { SPEED: { shadow: { type: PERCENT_SHADOW, fields: { PERCENT: step.percent } } } },
+      };
+    case 'line':
+      return {
+        type: 'mp_line_set',
+        inputs: { ON_LINE: numberShadow(step.onLine), ON_MAT: numberShadow(step.onMat) },
+      };
+    case 'untilLine':
+      return {
+        type: 'mp_move_until',
+        fields: {
+          DIRECTION: step.backward ? 'BACKWARD' : 'FORWARD',
+          PORT: step.port,
+          TARGET: step.target,
+        },
       };
   }
 }

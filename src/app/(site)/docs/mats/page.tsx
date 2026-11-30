@@ -122,6 +122,56 @@ export default function MatsDocs() {
         </p>
       </section>
 
+      <section className="doc-section" aria-labelledby="find-title">
+        <h2 id="find-title">Find the robot’s place again</h2>
+        <p>
+          A robot that only drives and turns ends a little off, and more with every metre and every
+          turn. Competition robots find their place again on the way: they drive until a colour
+          sensor sees a line, and carry on from there. A path does the same with{' '}
+          <strong>To a line</strong>.
+        </p>
+        <ol className="doc-numbered">
+          <li>
+            On the <strong>Mat</strong> tab, under <strong>Lines on this mat</strong>, press{' '}
+            <strong>Pick a line</strong> and tap the line on the mat, near its edge. MatPilot works
+            out what the colour sensor would read on the line and on the mat beside it. That is an
+            estimate: a real sensor sees a printed line a little differently.
+          </li>
+          <li>
+            For the real numbers, put the robot on the real mat, connect the hub, and press{' '}
+            <strong>Measure on the real mat</strong>: read once with the sensor over the line, and
+            once over the mat beside it. Nothing moves. The readings are kept for this robot.
+          </li>
+          <li>
+            On the <strong>Path</strong> tab, <strong>To a line</strong> adds a move that drives
+            forward, or backing up, until a colour sensor sees the line, or a colour such as red.
+            The mat shows where it stops, and every move after it starts from there.
+            <ul className="doc-notes">
+              <li>
+                <strong>✓ resets</strong> says what the move found.
+              </li>
+              <li>
+                An orange note says what may go wrong: no line ahead, the mat’s edge, or the sensor
+                stopping on something else that looks dark, such as a start area’s border.
+              </li>
+            </ul>
+          </li>
+          <li>
+            <strong>Send to Blocks</strong> makes it the blocks “set the line” and “move … until …
+            sees …”.
+          </li>
+        </ol>
+        <Shot
+          name="mats-lines"
+          alt="The Path tab with a move that drives to the line: where it stops on the mat, and the move in the list with what it resets."
+          marks={[
+            { at: 'toline', label: 'To a line: drive until a colour sensor sees the line.' },
+            { at: 'stop', label: 'Where the robot stops, worked out from the mat’s picture.' },
+            { at: 'resets', label: 'What the move resets.' },
+          ]}
+        />
+      </section>
+
       <section className="doc-section" aria-labelledby="run-title">
         <h2 id="run-title">Try a program on the mat</h2>
         <p>

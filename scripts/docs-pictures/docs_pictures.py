@@ -427,6 +427,30 @@ def mats_pictures(page, pictures, base):
         "playback": centre(page, by_testid("playback"), 0.1, 0.5),
     })
 
+    # Finding the robot's place again (ADR 0021): the practice mat's black line runs from
+    # x = 400 to 1900 mm at y = 560 to 580 mm (practice-mat.pdf). Pick it on the Mat tab, then
+    # drive to it on the Path tab, facing up, and tap a point after it.
+    page.click(by_testid("mats-tab-mat"))
+    page.set_value("mat-pose-x", "800")
+    page.set_value("mat-pose-y", "250")
+    page.set_value("mat-pose-heading", "90")
+    page.wait(0.4)
+    page.click(by_testid("mat-line-pick"))
+    mat_click(page, 1000, 566, height)
+    page.until(f"!!{by_testid('mat-line')}", timeout=10)
+    page.click(by_testid("mats-tab-path"))
+    page.click(by_testid("path-bar-clear"))
+    page.click(by_testid("path-bar-add-toLine"))
+    page.until(f"!!{by_testid('path-item-resets')}", timeout=10)
+    page.click(by_testid("path-bar-to-point"))
+    mat_click(page, 1450, 800, height)
+    page.wait(0.6)
+    pictures.save("mats-lines", page, clip=[0, 0, WIDTH, 900], marks={
+        "toline": centre(page, by_testid("path-bar-add-toLine"), 0.5, 1.0),
+        "stop": centre(page, "document.querySelector('.mat-plan-point[data-kind=end]')", 0.5, 0.5),
+        "resets": centre(page, by_testid("path-item-resets"), 0.1, 0.5),
+    })
+
 
 def grown_up_pictures(page, pictures, base):
     page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": HEIGHT, "deviceScaleFactor": 1, "mobile": False})

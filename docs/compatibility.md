@@ -941,6 +941,32 @@ page, looking down, at the port the program uses.
     on the real robot from the same start and compare where it ends; reload the Mats page: the
     path is still there.
 
+## Finding the robot's place again (milestone 14)
+
+These check ADR 0021 on the real mat ([ADR 0021](adr/0021-find-the-place-on-the-mat.md)). Step
+14b is built: lines on the mat and **To a line**. The robot needs a colour sensor looking down,
+set on the Robots page at its real place. Checks 3 to 5 need the hub.
+
+1. On **Mats**, Mat tab, under **Lines on this mat**, press **Pick a line** and tap the mat's
+   black line near its edge. A row "Black line" appears with two swatches (the line and the mat
+   beside it), "estimate", and two readings, about 10 % and 90 % or more. Tap a yellow or light
+   line, if the mat has one: the row warns that the sensor may not tell it from the mat.
+2. On the **Path** tab, place the robot facing the line, press **To a line**: the mat shows where
+   it stops, with the sensor on the line's edge, and the move says "✓ resets". Tap a point after
+   it: its turn and drive start from the stop. Turn the robot away from the line: the move says
+   the sensor reaches the mat's edge. Start inside a start area with a coloured border: the move
+   says the sensor stops on something that is not the chosen line.
+3. Put the real robot on the real mat and press **Measure on the real mat**. Connect the hub,
+   read with the sensor over the line, then over the mat, and press **Use these readings**. The
+   row says "measured", with the robot, the port and the date. Note the estimate and the
+   measured readings.
+4. **Send to Blocks**, add it, and Run on the hub from the same start, five times: the robot
+   stops with its sensor on the line's edge each time. Mark where the axle stops; the marks
+   should be within a few millimetres of each other, even from starts a few centimetres apart.
+5. On a floor with no line for 2 m, run the move again: the robot stops after 1.5 m, beeps,
+   and prints "Nothing found within 1500 mm: stopped." (Do not lift the robot to try this: a
+   sensor in the air reads dark, as if it saw the line.)
+
 ### Mats results
 
 | Date       | Browser    | OS         | Mat                                             | Result                                                       |

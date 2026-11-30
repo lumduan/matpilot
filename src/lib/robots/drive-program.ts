@@ -61,6 +61,13 @@ export function driveBaseProgram(options: {
   readonly waits?: boolean;
   /** Functions the main part calls, after the setup. */
   readonly helpers?: readonly string[];
+  /** More setup lines, after the drive base. */
+  readonly setup?: readonly string[];
+  /** The program makes `hub = PrimeHub()` in `setup`. */
+  readonly hub?: boolean;
+  /** More names from pybricks.parameters and pybricks.pupdevices. */
+  readonly parameters?: readonly string[];
+  readonly pupdevices?: readonly string[];
 }): string {
   const { robot } = options;
   const mirrored = (side: 'left' | 'right') =>
@@ -76,10 +83,12 @@ export function driveBaseProgram(options: {
   ];
   const main = [...(delay > 0 ? ['wait(START_DELAY_MS)'] : []), ...options.main];
   const helpers = options.helpers ?? [];
+  const names = (always: readonly string[], more: readonly string[] = []) =>
+    [...new Set([...always, ...more])].sort().join(', ');
   return `# ${options.title.replace(/[\r\n]+/g, ' ')}
 # Robot: ${robot.name.replace(/[\r\n]+/g, ' ')}
-from pybricks.parameters import Direction, Port
-from pybricks.pupdevices import Motor
+${options.hub ? 'from pybricks.hubs import PrimeHub\n' : ''}from pybricks.parameters import ${names(['Direction', 'Port'], options.parameters)}
+from pybricks.pupdevices import ${names(['Motor'], options.pupdevices)}
 from pybricks.robotics import DriveBase
 ${delay > 0 || options.waits ? 'from pybricks.tools import wait\n' : ''}
 # --- Config ---------------------------------------------------------------
@@ -89,7 +98,7 @@ ${config.join('\n')}
 left = Motor(LEFT_MOTOR_PORT${mirrored('left')})
 right = Motor(RIGHT_MOTOR_PORT${mirrored('right')})
 robot = DriveBase(left, right, WHEEL_DIAMETER_MM, AXLE_TRACK_MM)
-${helpers.length > 0 ? `\n# --- Helpers --------------------------------------------------------------\n${helpers.join('\n\n\n')}\n` : ''}
+${(options.setup ?? []).map((line) => `${line}\n`).join('')}${helpers.length > 0 ? `\n# --- Helpers --------------------------------------------------------------\n${helpers.join('\n\n\n')}\n` : ''}
 # --- Main -----------------------------------------------------------------
 try:
 ${(main.length > 0 ? main : ['pass']).map((line) => `    ${line}`).join('\n')}

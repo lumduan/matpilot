@@ -121,6 +121,39 @@ describe('blocks handed over from the Mats page', () => {
     );
   });
 
+  it('take “set the line” and “move … until … sees …” (ADR 0021), as those blocks', async () => {
+    const finding = [
+      { kind: 'line', onLine: 8.5, onMat: 92 },
+      { kind: 'untilLine', backward: false, port: 'C', target: 'LINE' },
+      { kind: 'untilLine', backward: true, port: 'D', target: 'RED' },
+    ] as const;
+    expect(readIncoming(incomingData('Find', finding))?.steps).toEqual(finding);
+    for (const bad of [
+      { kind: 'line', onLine: 120, onMat: 90 },
+      { kind: 'untilLine', backward: false, port: 'G', target: 'LINE' },
+      { kind: 'untilLine', backward: false, port: 'C', target: 'PURPLE' },
+      { kind: 'untilLine', port: 'C', target: 'LINE' },
+    ]) {
+      expect(
+        readIncoming(JSON.stringify({ from: 'mats', steps: [bad] })),
+        JSON.stringify(bad),
+      ).toBeNull();
+    }
+    const { types, code } = await blocksOf(stepsToBlocks(finding)!);
+    expect(types).toEqual([
+      'mp_program',
+      'mp_line_set',
+      'math_number',
+      'math_number',
+      'mp_move_until',
+      'mp_move_until',
+    ]);
+    expect(code).toMatch(
+      /set_line\(8\.5, 92\)\n\s*drive_until_line\(colour_sensor_c, 1\)\n\s*drive_until_color\(colour_sensor_d, -1, Color\.RED\)/,
+    );
+    expect(describeSteps(finding)).toBe('searches for the line');
+  });
+
   it('say what they are on the Blocks page', () => {
     expect(describeSteps(steps)).toBe('moves and a turn');
     expect(

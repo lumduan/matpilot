@@ -7,6 +7,7 @@
  * MAT frame (ADR 0016, section 2, from lumduan/wro-2026): the origin at the mat's bottom-left
  * corner, +x right, +y up, headings in degrees from +x, counter-clockwise positive.
  */
+import { MAX_MAT_LINES, readLine, type MatLine } from './lines';
 
 export const MAT_FILE_FORMAT = 'matpilot-mat';
 export const MAT_FILE_VERSION = 1;
@@ -71,6 +72,13 @@ export interface Mat {
   readonly rulesId: string | null;
   readonly areas: readonly MatArea[];
   readonly placement: MatPlacement | null;
+  /**
+   * Lines the robot's colour sensor looks for (ADR 0021, ./lines.ts). Optional in files: older
+   * mats have none.
+   */
+  readonly lines: readonly MatLine[];
+  /** The line the Path tab's moves look for; `null`: the first, or a black line if none. */
+  readonly lineId: string | null;
 }
 
 export const newMatId = () =>
@@ -170,7 +178,19 @@ export function readMat(value: unknown): Mat | null {
           .slice(0, 50)
       : [],
     placement,
+    lines: Array.isArray(value.lines)
+      ? (value.lines as unknown[])
+          .map(readLine)
+          .filter((line): line is MatLine => line !== null)
+          .slice(0, MAX_MAT_LINES)
+      : [],
+    lineId: typeof value.lineId === 'string' ? value.lineId : null,
   };
+}
+
+/** The line the Path tab's moves look for (the chosen one, or the first); `null` if none. */
+export function chosenLine(mat: Mat): MatLine | null {
+  return mat.lines.find((line) => line.id === mat.lineId) ?? mat.lines[0] ?? null;
 }
 
 /** The mat as plain data, for storage and files. */
@@ -184,6 +204,14 @@ export function matData(mat: Mat): Record<string, unknown> {
     rulesId: mat.rulesId,
     areas: mat.areas.map((area) => ({ ...area })),
     placement: mat.placement ? { ...mat.placement } : null,
+    lines: mat.lines.map((line) => ({
+      ...line,
+      lineRgb: [...line.lineRgb],
+      matRgb: [...line.matRgb],
+      estimate: { ...line.estimate },
+      readings: line.readings.map((reading) => ({ ...reading })),
+    })),
+    lineId: mat.lineId,
   };
 }
 
