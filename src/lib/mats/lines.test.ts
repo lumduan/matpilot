@@ -19,6 +19,9 @@ describe('picking a line on the mat’s picture', () => {
     expect(picked.line.estimate.onLine).toBeCloseTo(7.8, 1);
     expect(picked.line.estimate.onMat).toBe(100);
     expect(tooClose(picked.line.estimate)).toBe(false);
+    // The line is 20 mm wide, measured across it on the picture.
+    expect(picked.line.widthMm).toBeGreaterThanOrEqual(19);
+    expect(picked.line.widthMm).toBeLessThanOrEqual(21);
   });
 
   it('names a light line by its colour, and says when the sensor may not tell it from the mat', () => {
@@ -41,6 +44,7 @@ describe('a line’s readings', () => {
     matRgb: [255, 255, 255],
     estimate: { onLine: 7.8, onMat: 100 },
     readings: [],
+    widthMm: 20,
   };
   const reading = {
     robotId: 'r-1',

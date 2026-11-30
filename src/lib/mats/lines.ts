@@ -45,6 +45,8 @@ export interface MatLine {
   /** What the sensor would read, worked out from the picture. */
   readonly estimate: { readonly onLine: number; readonly onMat: number };
   readonly readings: readonly LineReading[];
+  /** How wide the line is where it was picked, mm, measured on the picture; `null` if unknown. */
+  readonly widthMm: number | null;
 }
 
 /** At most this many lines on a mat. */
@@ -141,8 +143,39 @@ export function pickLine(pixels: MatPixels, at: Point): PickedLine {
       matRgb: toRgb(beside),
       estimate: { onLine: reflectionOfColor(line), onMat: reflectionOfColor(beside) },
       readings: [],
+      widthMm: lineWidth(pixels, at, line, beside),
     },
   };
+}
+
+/**
+ * How wide the line is at `at`: across it in 18 directions, how far its colour goes either way
+ * (a pixel counts as the line while it is nearer the line's colour than the mat's); the
+ * narrowest is across the line. `null` if it runs on past 200 mm every way.
+ */
+export function lineWidth(
+  pixels: MatPixels,
+  at: Point,
+  line: { r: number; g: number; b: number },
+  mat: { r: number; g: number; b: number },
+): number | null {
+  const isLine = (x: number, y: number) => {
+    const c = spotColor(pixels, { x, y }, 0.5);
+    return distance(c, line) < distance(c, mat);
+  };
+  let narrowest = Number.POSITIVE_INFINITY;
+  for (let i = 0; i < 18; i += 1) {
+    const a = (i / 18) * Math.PI;
+    const run = (sign: number) => {
+      let mm = 0;
+      while (mm < 200 && isLine(at.x + sign * mm * Math.cos(a), at.y + sign * mm * Math.sin(a))) {
+        mm += 0.5;
+      }
+      return mm;
+    };
+    narrowest = Math.min(narrowest, run(1) + run(-1));
+  }
+  return Number.isFinite(narrowest) && narrowest < 200 ? Math.round(narrowest) : null;
 }
 
 /** A line with this robot's readings replaced (or added). */
@@ -207,5 +240,9 @@ export function readLine(value: unknown): MatLine | null {
           .filter((each): each is LineReading => each !== null)
           .slice(0, 20)
       : [],
+    widthMm:
+      typeof value.widthMm === 'number' && value.widthMm >= 2 && value.widthMm <= 200
+        ? Math.round(value.widthMm)
+        : null,
   };
 }

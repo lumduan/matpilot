@@ -6,6 +6,7 @@ import { colorNameOf, reflectionOfColor } from './lines';
 import {
   cleanItem,
   downSensors,
+  followEdgeItem,
   followItem,
   lineUpItem,
   planPath,
@@ -317,10 +318,16 @@ describe('“Follow line” on a path (ADR 0021, 14d)', () => {
   // C (on the robot's left) sits on the line's right edge (y = 500) driving +x.
   const from = { xMm: 200, yMm: 472, headingDeg: 0 };
   const follow = (extra: Partial<Extract<PathItem, { kind: 'follow' }>> = {}): PathItem =>
-    ({ ...followItem(robot), edge: 'RIGHT', ...extra }) as PathItem;
+    ({ ...followEdgeItem(robot), edge: 'RIGHT', ...extra }) as PathItem;
 
   it('follows the line’s edge and stops where the other sensor meets a crossing', () => {
-    expect(followItem(robot)).toMatchObject({ port: 'C', stopPort: 'D', until: 'cross' });
+    // With two sensors the default is the line between them; on an edge is asked for by name.
+    expect(followItem(robot)).toMatchObject({
+      kind: 'followBetween',
+      leftPort: 'C',
+      rightPort: 'D',
+    });
+    expect(followEdgeItem(robot)).toMatchObject({ port: 'C', stopPort: 'D', until: 'cross' });
     const plan = planPath(from, [follow()], sensing);
     const end = plan.items[0]!;
     expect(end.problems).toEqual([]);
@@ -540,5 +547,98 @@ describe('“Line up” on a path (ADR 0021, 14c)', () => {
     expect(Math.abs(end.yMm - plan.end.yMm)).toBeLessThan(3);
     expect(Math.abs(end.headingDeg - plan.end.headingDeg)).toBeLessThan(1);
     expect(Math.abs(end.xMm - plan.end.xMm)).toBeLessThan(10);
+  });
+});
+
+describe('“Follow line” with two sensors, the line between them (ADR 0021, amendment)', () => {
+  const robotAt = (half: number) => ({
+    ...newRobot('Between'),
+    sensors: [
+      { type: 'color' as const, port: 'C' as const, xMm: 60, yMm: half, facing: 'down' as const },
+      { type: 'color' as const, port: 'D' as const, xMm: 60, yMm: -half, facing: 'down' as const },
+    ],
+  });
+  // A 20 mm line along x at y = 500 to 520, and a crossing strip at x = 1000 to 1020.
+  const pixels = testPicture(2000, 1000, [
+    { x: 100, y: 500, w: 1700, h: 20, rgb: [20, 20, 20] },
+    { x: 1000, y: 300, w: 20, h: 400, rgb: [20, 20, 20] },
+  ]);
+  const sensingFor = (
+    robot: ReturnType<typeof robotAt>,
+    widthMm: number | null = 20,
+  ): PathSensing => ({
+    widthMm: 2000,
+    heightMm: 1000,
+    reflectionAt: (x, y) => reflectionOfColor(spotColor(pixels, { x, y })),
+    colorAt: (x, y) => colorNameOf(spotColor(pixels, { x, y })),
+    line: { onLine: 7.8, onMat: 100, color: 'NONE', widthMm },
+    sensors: downSensors(robot),
+  });
+  const from = { xMm: 300, yMm: 516, headingDeg: 3 };
+
+  it('keeps the line in the middle and stops where both sensors meet a crossing', () => {
+    const robot = robotAt(16);
+    const item = { ...followItem(robot), until: 'cross' } as PathItem;
+    const plan = planPath(from, [item], sensingFor(robot));
+    const end = plan.items[0]!;
+    expect(end.problems).toEqual([]);
+    expect(end.notes).toEqual([]);
+    expect(end.resets).toBe('on the line’s middle, facing along it');
+    expect(end.pose.yMm).toBeCloseTo(510, 0);
+    expect(end.pose.xMm).toBeGreaterThan(930);
+    expect(end.pose.xMm).toBeLessThan(945);
+    expect(stepText(plan.steps[1]!)).toBe(
+      'follow the line between C and D until both see a crossing line',
+    );
+  });
+
+  it('says when the sensors are too far apart or too close for the line', () => {
+    const wide = robotAt(32);
+    const far = planPath(from, [followItem(wide)], sensingFor(wide)).items[0]!;
+    expect(far.notes[0]).toContain('64 mm apart, more than twice the line’s 20 mm');
+    expect(far.notes[0]).toContain('30 to 35 mm');
+    const near = robotAt(6);
+    expect(planPath(from, [followItem(near)], sensingFor(near)).items[0]!.notes[0]).toContain(
+      'only 12 mm apart',
+    );
+    const swapped = planPath(
+      from,
+      [{ kind: 'followBetween', leftPort: 'D', rightPort: 'C', until: 'mm', mm: 300 }],
+      sensingFor(wide),
+    ).items[0]!;
+    expect(swapped.problems[0]).toContain('swap them');
+  });
+
+  it('runs on the mat and ends where the plan says', async () => {
+    const robot = robotAt(16);
+    const plan = planPath(
+      from,
+      [{ ...followItem(robot), until: 'cross' } as PathItem],
+      sensingFor(robot),
+    );
+    const code = pathProgram(robot, plan.steps);
+    expect(code).toContain('follow_between_until(colour_sensor_c, colour_sensor_d)');
+    expect(code).toContain('BETWEEN_GAIN = FOLLOW_SPEED_MM_S / 200');
+    const result = await runProgram(load, {
+      files: [{ name: 'main.py', code }],
+      robot: {
+        wheelDiameterMm: 56,
+        trackMm: 112,
+        left: 'A',
+        right: 'B',
+        mirrored: 'left',
+        motorTopSpeedDegS: 1000,
+      },
+      start: from,
+      timeLimitMs: 30_000,
+      driveSpeed: null,
+      sensors: robot.sensors.map((sensor) => ({ ...sensor })),
+      mat: { widthMm: 2000, heightMm: 1000, pixels, objects: [] },
+    });
+    expect(result.end).toEqual({ reason: 'finished' });
+    const end = result.frames.at(-1)!.pose;
+    expect(Math.abs(end.xMm - plan.end.xMm)).toBeLessThan(10);
+    expect(Math.abs(end.yMm - plan.end.yMm)).toBeLessThan(2);
+    expect(Math.abs(end.headingDeg - plan.end.headingDeg)).toBeLessThan(2);
   });
 });

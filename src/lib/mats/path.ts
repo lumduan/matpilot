@@ -26,6 +26,12 @@
 import { PORTS, type PortName } from '../blocks/pybricks';
 import {
   FOLLOW_SPEED_DEFAULT_MM_S,
+  LINE_WIDTH_DEFAULT_MM,
+  betweenConfig,
+  followBetweenHelper,
+  followBetweenUntilHelper,
+  spacingAdvice,
+  steerBetweenHelper,
   LINE_UP_GAIN_DEFAULT,
   LINE_UP_MAX_STEPS,
   LINE_UP_SPEED_DEFAULT_DEG_S,
@@ -96,6 +102,19 @@ export type PathStep =
     }
   /** "square up on the wall": push against the wall for a time (ADR 0021, 14a). */
   | { readonly kind: 'wall'; readonly forward: boolean; readonly seconds: number }
+  /** "follow the line between … and … for … mm": two sensors, the line between them. */
+  | {
+      readonly kind: 'followBetween';
+      readonly leftPort: PortName;
+      readonly rightPort: PortName;
+      readonly mm: number;
+    }
+  /** "follow the line between … and … until both see a crossing line". */
+  | {
+      readonly kind: 'followBetweenUntil';
+      readonly leftPort: PortName;
+      readonly rightPort: PortName;
+    }
   /** "follow the line … for … mm": follow one edge of the line with the sensor on `port`. */
   | {
       readonly kind: 'follow';
@@ -136,6 +155,14 @@ export type PathItem =
       readonly mm: number;
       readonly stopPort: PortName;
     }
+  /** "Follow line" with two sensors, the line between them (ADR 0021, amendment). */
+  | {
+      readonly kind: 'followBetween';
+      readonly leftPort: PortName;
+      readonly rightPort: PortName;
+      readonly until: 'mm' | 'cross';
+      readonly mm: number;
+    }
   /** "Line up" (ADR 0021): square up on the line with two colour sensors, one on each side. */
   | {
       readonly kind: 'lineUp';
@@ -147,7 +174,17 @@ export type PathItem =
   | { readonly kind: 'wall'; readonly forward?: boolean; readonly seconds: number }
   | Exclude<
       PathStep,
-      { readonly kind: 'line' | 'untilLine' | 'follow' | 'followUntil' | 'wall' | 'lineUp' }
+      {
+        readonly kind:
+          | 'line'
+          | 'untilLine'
+          | 'follow'
+          | 'followUntil'
+          | 'wall'
+          | 'lineUp'
+          | 'followBetween'
+          | 'followBetweenUntil';
+      }
     >;
 
 export type PathItemKind = PathItem['kind'];
@@ -190,6 +227,7 @@ export const NEW_ITEMS = {
   wall: { kind: 'wall', seconds: WALL_SECONDS_DEFAULT },
   // The ports are the robot's two colour sensors that look down (lineUpItem).
   lineUp: { kind: 'lineUp', leftPort: 'C', rightPort: 'D' },
+  followBetween: { kind: 'followBetween', leftPort: 'C', rightPort: 'D', until: 'mm', mm: 300 },
 } as const satisfies Record<string, PathItem>;
 
 export type NewItemKind = keyof typeof NEW_ITEMS;
@@ -232,6 +270,14 @@ export function cleanItem(item: PathItem): PathItem {
         target: LINE_TARGETS.includes(item.target) ? item.target : 'LINE',
         ...(item.backward ? { backward: true } : {}),
       };
+    case 'followBetween':
+      return {
+        kind: 'followBetween',
+        leftPort: PORTS.includes(item.leftPort) ? item.leftPort : 'C',
+        rightPort: PORTS.includes(item.rightPort) ? item.rightPort : 'D',
+        until: item.until === 'cross' ? 'cross' : 'mm',
+        mm: signedWhole(Math.abs(item.mm), PATH_LIMITS.followMm),
+      };
     case 'lineUp':
       return {
         kind: 'lineUp',
@@ -270,10 +316,21 @@ export function downSensors(robot: RobotProfile): Map<PortName, { xMm: number; y
 }
 
 /**
- * "Follow line" with the robot's first colour sensor that looks down, to a crossing seen by its
- * second one when it has two, otherwise for 300 mm.
+ * "Follow line": with two colour sensors looking down, the line between them (straighter, the
+ * amendment's experiment), the leftmost on the left; with one, on the line's edge.
  */
 export function followItem(robot: RobotProfile | null): PathItem {
+  const sensors = robot
+    ? [...downSensors(robot)].sort(([, a], [, b]) => b.yMm - a.yMm).map(([port]) => port)
+    : [];
+  if (sensors.length >= 2) {
+    return { ...NEW_ITEMS.followBetween, leftPort: sensors[0]!, rightPort: sensors.at(-1)! };
+  }
+  return followEdgeItem(robot);
+}
+
+/** "Follow line" on the line's edge, with the robot's first colour sensor that looks down. */
+export function followEdgeItem(robot: RobotProfile | null): PathItem {
   const ports = robot ? [...downSensors(robot).keys()] : [];
   const port = ports[0] ?? NEW_ITEMS.follow.port;
   const stopPort = ports.find((each) => each !== port) ?? NEW_ITEMS.follow.stopPort;
@@ -309,8 +366,16 @@ export interface PathSensing {
   readonly reflectionAt: (x: number, y: number) => number;
   /** What color() would give there (RED, NONE, ...). */
   readonly colorAt: (x: number, y: number) => string;
-  /** The line's readings; `color`: what color() gives on the line, when it was picked. */
-  readonly line: { readonly onLine: number; readonly onMat: number; readonly color: string | null };
+  /**
+   * The line's readings; `color`: what color() gives on the line, when it was picked; `widthMm`:
+   * its width measured on the picture, when it was picked.
+   */
+  readonly line: {
+    readonly onLine: number;
+    readonly onMat: number;
+    readonly color: string | null;
+    readonly widthMm?: number | null;
+  };
   /** The robot's colour sensors that look down, by port (ROBOT frame). */
   readonly sensors: ReadonlyMap<PortName, { readonly xMm: number; readonly yMm: number }>;
   readonly searchMm?: number;
@@ -436,6 +501,8 @@ export interface PlannedItem {
   readonly pose: Pose;
   /** What may go wrong with it, in words for the child. */
   readonly problems: readonly string[];
+  /** Advice that does not stop it working, such as the sensors' spacing. */
+  readonly notes: readonly string[];
   /** For a move that finds the robot's place again: what it resets, in words. */
   readonly resets: string | null;
 }
@@ -814,6 +881,127 @@ export function lineUp(
 }
 
 /**
+ * "Follow line" with two sensors: the same rule as the Python (steer_between in
+ * ../robots/line-program.ts), every 10 ms over the mat's picture: steer so both read alike. It
+ * ends after so many mm, or when both see a line together that they were not already on.
+ */
+export function followBetween(
+  start: Pose,
+  item: Extract<PathItem, { kind: 'followBetween' }>,
+  sensing: PathSensing | null,
+): { poses: Pose[]; problems: string[] } {
+  if (!sensing) {
+    return {
+      poses: [],
+      problems: ['The mat’s picture is not drawn yet, so the page cannot see the line.'],
+    };
+  }
+  const left = sensing.sensors.get(item.leftPort);
+  const right = sensing.sensors.get(item.rightPort);
+  if (sensing.sensors.size < 2) {
+    return {
+      poses: [],
+      problems: [
+        'Following between two sensors needs two colour sensors looking down: add them on the Robots page.',
+      ],
+    };
+  }
+  if (!left || !right) {
+    const missing = !left ? item.leftPort : item.rightPort;
+    return {
+      poses: [],
+      problems: [
+        `The robot has no colour sensor looking down on port ${missing}. Choose another port.`,
+      ],
+    };
+  }
+  if (item.leftPort === item.rightPort) {
+    return {
+      poses: [],
+      problems: [
+        'This move needs two colour sensors, one on each side of the line: choose another port for one of them.',
+      ],
+    };
+  }
+  if (left.yMm <= right.yMm) {
+    return {
+      poses: [],
+      problems: [`${item.leftPort} is not on the robot’s left of ${item.rightPort}: swap them.`],
+    };
+  }
+  const { onLine, onMat } = sensing.line;
+  const threshold = (onLine + onMat) / 2;
+  const dark = onLine < onMat;
+  const error = (p: { x: number; y: number }) =>
+    (sensing.reflectionAt(p.x, p.y) - threshold) * (dark ? 1 : -1);
+  const sees = (p: { x: number; y: number }) => error(p) < 0;
+  const speed = FOLLOW_SPEED_DEFAULT_MM_S;
+  const gain = speed / 200;
+  const limit = item.until === 'mm' ? item.mm : (sensing.searchMm ?? LINE_SEARCH_DEFAULT_MM);
+  const poses: Pose[] = [start];
+  const problems: string[] = [];
+  let pose = start;
+  let gone = 0;
+  let lost = 0;
+  let away = !(sees(sensorAt(pose, left)) && sees(sensorAt(pose, right)));
+  let crossed = false;
+  while (gone < limit) {
+    const l = sensorAt(pose, left);
+    const r = sensorAt(pose, right);
+    if (item.until === 'cross') {
+      const both = sees(l) && sees(r);
+      if (away && both) {
+        crossed = true;
+        break;
+      }
+      if (!both) away = true;
+    }
+    if ([l, r].some((p) => p.x < 0 || p.y < 0 || p.x > sensing.widthMm || p.y > sensing.heightMm)) {
+      problems.push('A sensor reaches the mat’s edge while following the line.');
+      break;
+    }
+    const el = error(l);
+    const er = error(r);
+    // Pybricks turns clockwise for a positive turn rate; the MAT frame counts the other way.
+    const turn = -gain * (el - er) * FOLLOW_STEP_S;
+    const step = speed * FOLLOW_STEP_S;
+    const h = radians(pose.headingDeg + turn / 2);
+    pose = {
+      xMm: pose.xMm + step * Math.cos(h),
+      yMm: pose.yMm + step * Math.sin(h),
+      headingDeg: pose.headingDeg + turn,
+    };
+    gone += step;
+    poses.push(pose);
+    // Lost: no line under or between the two sensors (both reading the mat is normal when the
+    // sensors are wider apart than the line).
+    const between = Array.from({ length: 9 }, (_, k) => ({
+      x: l.x + ((r.x - l.x) * k) / 8,
+      y: l.y + ((r.y - l.y) * k) / 8,
+    }));
+    lost = between.some(sees) ? 0 : lost + step;
+    if (lost > LOST_MM) {
+      problems.push(
+        `The robot loses the line ${Math.round(gone - lost)} mm on: both sensors read only the mat. Start with the line between them.`,
+      );
+      break;
+    }
+  }
+  if (problems.length === 0 && item.until === 'cross' && !crossed) {
+    problems.push(
+      `The sensors see no crossing line together within ${Math.round(limit)} mm: the robot stops there.`,
+    );
+  }
+  const straight = Math.hypot(pose.xMm - start.xMm, pose.yMm - start.yMm);
+  if (problems.length === 0 && gone > 100 && straight < 0.8 * gone) {
+    problems.push(
+      'It turns round instead of following: start with the line between the two sensors.',
+    );
+  }
+  return { poses, problems };
+}
+
+/**
  * Where the robot's outline first goes through a wall while these steps run from `from` (turns
  * every 5°, drives every 20 mm), and whether a turn or a drive did it (mockup finding 2: a turn
  * beside a wall sweeps the robot into it).
@@ -879,6 +1067,7 @@ export function planPath(
   for (const item of list.slice(0, MAX_PATH_ITEMS)) {
     const made: PathStep[] = [];
     const problems: string[] = [];
+    const notes: string[] = [];
     let resets: string | null = null;
     const before = pose;
     if (item.kind === 'wall') {
@@ -925,6 +1114,41 @@ export function planPath(
       if (problems.length === 0) {
         resets = `its place along the way it drives: ${item.port} on ${item.target === 'LINE' ? 'the line’s edge' : targetText(item.target)}`;
       }
+    } else if (item.kind === 'followBetween') {
+      looksForLine = true;
+      const followed = followBetween(pose, item, sensing);
+      problems.push(...followed.problems);
+      made.push(
+        item.until === 'cross'
+          ? { kind: 'followBetweenUntil', leftPort: item.leftPort, rightPort: item.rightPort }
+          : {
+              kind: 'followBetween',
+              leftPort: item.leftPort,
+              rightPort: item.rightPort,
+              mm: item.mm,
+            },
+      );
+      let from = followed.poses[0];
+      for (const [index, each] of followed.poses.entries()) {
+        if (!from || (index % 7 !== 0 && index !== followed.poses.length - 1)) continue;
+        if (each !== from) {
+          segments.push({ from, to: each, backward: false });
+          lengthMm += Math.hypot(each.xMm - from.xMm, each.yMm - from.yMm);
+        }
+        from = each;
+      }
+      pose = followed.poses.at(-1) ?? pose;
+      // The sensors' spacing against the line's width (the amendment's experiment).
+      const l = sensing?.sensors.get(item.leftPort);
+      const r = sensing?.sensors.get(item.rightPort);
+      if (l && r) {
+        const advice = spacingAdvice(
+          Math.hypot(l.xMm - r.xMm, l.yMm - r.yMm),
+          sensing?.line.widthMm ?? LINE_WIDTH_DEFAULT_MM,
+        );
+        if (advice) notes.push(advice);
+      }
+      if (problems.length === 0) resets = 'on the line’s middle, facing along it';
     } else if (item.kind === 'lineUp') {
       looksForLine = true;
       const lined = lineUp(pose, item, sensing);
@@ -1009,7 +1233,7 @@ export function planPath(
       }
     }
     steps.push(...made);
-    items.push({ steps: made, pose, problems, resets });
+    items.push({ steps: made, pose, problems, notes, resets });
   }
   if (looksForLine) {
     const line = sensing?.line;
@@ -1041,6 +1265,10 @@ export function stepText(step: PathStep): string {
       return `line up on the line going ${step.backward ? 'backward' : 'forward'} with ${step.leftPort} on the left and ${step.rightPort} on the right`;
     case 'wall':
       return `square up on the wall going ${step.forward ? 'forward' : 'backward'} for ${step.seconds} seconds`;
+    case 'followBetween':
+      return `follow the line between ${step.leftPort} and ${step.rightPort} for ${step.mm} mm`;
+    case 'followBetweenUntil':
+      return `follow the line between ${step.leftPort} and ${step.rightPort} until both see a crossing line`;
     case 'follow':
       return `follow the line with ${step.port} on its ${edgeText(step.edge)} edge for ${step.mm} mm`;
     case 'followUntil':
@@ -1064,19 +1292,26 @@ export function pathProgram(robot: RobotProfile, steps: readonly PathStep[]): st
   const lineUps = steps.filter(
     (step): step is Extract<PathStep, { kind: 'lineUp' }> => step.kind === 'lineUp',
   );
+  const betweens = steps.filter(
+    (step): step is Extract<PathStep, { kind: 'followBetween' | 'followBetweenUntil' }> =>
+      step.kind === 'followBetween' || step.kind === 'followBetweenUntil',
+  );
   const ports = [
     ...new Set([
       ...searches.map((step) => step.port),
       ...lineUps.flatMap((step) => [step.leftPort, step.rightPort]),
+      ...betweens.flatMap((step) => [step.leftPort, step.rightPort]),
       ...follows.flatMap((step) =>
         step.kind === 'followUntil' ? [step.port, step.stopPort] : [step.port],
       ),
     ]),
   ].sort();
   const until = follows.some((step) => step.kind === 'followUntil');
-  const lines = searches.some((step) => step.target === 'LINE') || until;
+  const betweenUntil = betweens.some((step) => step.kind === 'followBetweenUntil');
+  const lines = searches.some((step) => step.target === 'LINE') || until || betweenUntil;
   const colors = searches.some((step) => step.target !== 'LINE');
-  const sensing = searches.length > 0 || follows.length > 0 || lineUps.length > 0;
+  const sensing =
+    searches.length > 0 || follows.length > 0 || lineUps.length > 0 || betweens.length > 0;
   const walls = steps.some((step) => step.kind === 'wall');
   return driveBaseProgram({
     robot,
@@ -1088,7 +1323,8 @@ export function pathProgram(robot: RobotProfile, steps: readonly PathStep[]): st
     config: [
       ...ports.map((port) => `${sensorName(port).toUpperCase()}_PORT = Port.${port}`),
       ...(sensing ? [lineConfig()] : []),
-      ...(follows.length > 0 ? followConfig() : []),
+      ...(follows.length > 0 || betweens.length > 0 ? followConfig() : []),
+      ...(betweens.length > 0 ? [betweenConfig()] : []),
       ...(walls ? [wallConfig()] : []),
       ...(lineUps.length > 0 ? lineUpConfig() : []),
     ],
@@ -1109,9 +1345,13 @@ export function pathProgram(robot: RobotProfile, steps: readonly PathStep[]): st
       ...(follows.some((step) => step.kind === 'follow') ? [followHelper('robot')] : []),
       ...(until ? [followUntilHelper('robot', 'hub')] : []),
       ...(walls ? [squareOnWallHelper('left', 'right', 'robot')] : []),
-      ...(lineUps.length > 0
-        ? [lineErrorHelper(), lineUpHelper('left', 'right', 'robot', 'hub')]
+      ...(lineUps.length > 0 || betweens.length > 0 ? [lineErrorHelper()] : []),
+      ...(lineUps.length > 0 ? [lineUpHelper('left', 'right', 'robot', 'hub')] : []),
+      ...(betweens.length > 0 ? [steerBetweenHelper('robot')] : []),
+      ...(betweens.some((step) => step.kind === 'followBetween')
+        ? [followBetweenHelper('robot')]
         : []),
+      ...(betweenUntil ? [followBetweenUntilHelper('robot', 'hub')] : []),
     ],
     main: steps.map((step) => {
       switch (step.kind) {
@@ -1133,6 +1373,10 @@ export function pathProgram(robot: RobotProfile, steps: readonly PathStep[]): st
         }
         case 'follow':
           return `${LINE_NAMES.follow}(${sensorName(step.port)}, ${edgeNumber(step.edge)}, ${step.mm})`;
+        case 'followBetween':
+          return `${LINE_NAMES.between}(${sensorName(step.leftPort)}, ${sensorName(step.rightPort)}, ${step.mm})`;
+        case 'followBetweenUntil':
+          return `${LINE_NAMES.betweenUntil}(${sensorName(step.leftPort)}, ${sensorName(step.rightPort)})`;
         case 'lineUp':
           return `${LINE_NAMES.lineUp}(${sensorName(step.leftPort)}, ${sensorName(step.rightPort)}, ${step.backward ? -1 : 1})`;
         case 'wall':

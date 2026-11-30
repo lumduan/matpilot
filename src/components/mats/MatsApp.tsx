@@ -213,6 +213,7 @@ export function MatsApp() {
               case 'follow':
               case 'wall':
               case 'lineUp':
+              case 'followBetween':
                 return [{ ...mark, kind: 'end', xMm: pose.xMm, yMm: pose.yMm }];
               case 'turn': {
                 const degrees = each.item.degrees;

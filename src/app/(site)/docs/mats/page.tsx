@@ -162,6 +162,19 @@ export default function MatsDocs() {
             distance, or until a second sensor meets a crossing line. Start it with the sensor on
             the edge it follows; the mat draws the curve the robot drives. It is for straight lines
             and gentle curves: at a sharp corner, stop at the crossing and turn.
+            <ul className="doc-notes">
+              <li>
+                With two colour sensors looking down, choose{' '}
+                <strong>two sensors, the line between</strong>: the robot keeps the line in the
+                middle and runs straighter. Put the sensors about one and a half line-widths apart
+                (30 to 35 mm for a 20 mm line); the move says so if they are too far apart or too
+                close.
+              </li>
+              <li>
+                Stop at a junction (“until both see a crossing line”) and drive through it: a robot
+                that follows on into lines that split ahead takes one of them.
+              </li>
+            </ul>
           </li>
           <li>
             <strong>Line up</strong>, for a robot with two colour sensors looking down, one on each
