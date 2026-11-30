@@ -7,10 +7,12 @@
  * MAT frame (ADR 0016, section 2, from lumduan/wro-2026): the origin at the mat's bottom-left
  * corner, +x right, +y up, headings in degrees from +x, counter-clockwise positive.
  */
+import type { Solid, SolidShape } from '../physics/world';
 import { MAX_MAT_LINES, readLine, type MatLine } from './lines';
 
 export const MAT_FILE_FORMAT = 'matpilot-mat';
-export const MAT_FILE_VERSION = 1;
+/** 2 (2026-11-30, ADR 0020 step 13a): a solid object has a shape, a height and a weight. */
+export const MAT_FILE_VERSION = 2;
 export const MAT_FILE_EXTENSION = '.matpilot-mat.json';
 export const MAT_NAME_MAX_LENGTH = 60;
 export const DEFAULT_MAT_NAME = 'My mat';
@@ -21,7 +23,9 @@ export const MAT_MAX_MM = 10_000;
 
 /**
  * `object`: something solid standing on the mat (a box, a wall): the distance sensor sees it and
- * a touch sensor presses against it (../sim/sensors.ts). The robot itself does not stop at it.
+ * a touch sensor presses against it (../sim/sensors.ts). With physics (ADR 0020, step 13a) it is
+ * solid for the robot too: a fixed one, or one with no weight, stops it; a weighed one it pushes.
+ * Without physics, the robot drives through it.
  */
 export type AreaKind = 'start' | 'target' | 'avoid' | 'object' | 'other';
 
@@ -42,6 +46,57 @@ export interface MatArea {
   readonly yMm: number;
   readonly widthMm: number;
   readonly heightMm: number;
+  /** A solid object's shape, height and weight (ADR 0020, step 13a); absent: `DEFAULT_SOLID`. */
+  readonly solid?: AreaSolid;
+}
+
+/** What a solid object is: the rectangle is what it covers on the mat. */
+export interface AreaSolid {
+  /** A cylinder or a ball fills the rectangle's shorter side. */
+  readonly shape: SolidShape;
+  readonly heightMm: number;
+  /** From a kitchen scale (D6); `null`: not weighed, and the robot cannot move it. */
+  readonly massG: number | null;
+  /** The robot cannot move it, whatever it weighs (a wall piece, a model screwed down). */
+  readonly fixed: boolean;
+}
+
+export const SOLID_SHAPES: readonly { readonly value: SolidShape; readonly label: string }[] = [
+  { value: 'box', label: 'Box' },
+  { value: 'cylinder', label: 'Cylinder' },
+  { value: 'ball', label: 'Ball' },
+];
+/**
+ * A new object, or one marked before step 13a: a box 50 mm high, not weighed, so the robot cannot
+ * move it (as solid as it was for the sensors). Typing a weight lets the robot push it.
+ */
+export const DEFAULT_SOLID: AreaSolid = { shape: 'box', heightMm: 50, massG: null, fixed: false };
+export const SOLID_HEIGHT_MM = { min: 1, max: 1000 } as const;
+export const SOLID_MASS_G = { min: 1, max: 100_000 } as const;
+
+export const areaSolid = (area: MatArea): AreaSolid => area.solid ?? DEFAULT_SOLID;
+
+/** The mat's solid objects, for a run with physics (../physics/world.ts). */
+export function solidsOfMat(mat: Mat): Solid[] {
+  return mat.areas
+    .filter((area) => area.kind === 'object')
+    .map((area) => {
+      const solid = areaSolid(area);
+      const round = solid.shape !== 'box';
+      return {
+        id: area.id,
+        name: area.name || 'Object',
+        shape: solid.shape,
+        xMm: area.xMm + area.widthMm / 2,
+        yMm: area.yMm + area.heightMm / 2,
+        turnDeg: 0,
+        lengthMm: round ? Math.min(area.widthMm, area.heightMm) : area.widthMm,
+        widthMm: round ? Math.min(area.widthMm, area.heightMm) : area.heightMm,
+        heightMm: solid.shape === 'ball' ? Math.min(area.widthMm, area.heightMm) : solid.heightMm,
+        massG: solid.massG,
+        fixed: solid.fixed,
+      };
+    });
 }
 
 /** Where the robot stands: the point between its drive wheels, and where its front points. */
@@ -129,12 +184,28 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 const num = (value: unknown, fallback: number) =>
   typeof value === 'number' && Number.isFinite(value) ? value : fallback;
 
+function readSolid(value: unknown): AreaSolid | undefined {
+  if (!isObject(value)) return undefined;
+  const height = num(value.heightMm, DEFAULT_SOLID.heightMm);
+  const mass = typeof value.massG === 'number' && Number.isFinite(value.massG) ? value.massG : null;
+  return {
+    shape: SOLID_SHAPES.some((each) => each.value === value.shape)
+      ? (value.shape as SolidShape)
+      : 'box',
+    heightMm: Math.min(SOLID_HEIGHT_MM.max, Math.max(SOLID_HEIGHT_MM.min, height)),
+    massG: mass === null ? null : Math.min(SOLID_MASS_G.max, Math.max(SOLID_MASS_G.min, mass)),
+    fixed: value.fixed === true,
+  };
+}
+
 function readArea(value: unknown): MatArea | null {
   if (!isObject(value)) return null;
   const width = num(value.widthMm, 0);
   const height = num(value.heightMm, 0);
   if (width <= 0 || height <= 0) return null;
+  const solid = value.kind === 'object' ? readSolid(value.solid) : undefined;
   return {
+    ...(solid ? { solid } : {}),
     id: typeof value.id === 'string' && value.id !== '' ? value.id.slice(0, 64) : newAreaId(),
     name: typeof value.name === 'string' ? value.name.slice(0, 40) : '',
     kind: AREA_KINDS.some((each) => each.value === value.kind) ? (value.kind as AreaKind) : 'other',
@@ -209,7 +280,10 @@ export function matData(mat: Mat): Record<string, unknown> {
     heightMm: mat.heightMm,
     source: { ...mat.source },
     rulesId: mat.rulesId,
-    areas: mat.areas.map((area) => ({ ...area })),
+    areas: mat.areas.map((area) => ({
+      ...area,
+      ...(area.solid ? { solid: { ...area.solid } } : {}),
+    })),
     placement: mat.placement ? { ...mat.placement } : null,
     lines: mat.lines.map((line) => ({
       ...line,

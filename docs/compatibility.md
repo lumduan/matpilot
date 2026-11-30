@@ -1036,6 +1036,20 @@ set them on the Robots page.
     a crossing line" towards a junction: it should stop at the junction. Note the speeds that
     work.
 
+Checks 18 to 20 are physics on the mat (ADR 0020, step 13a). Weigh the object on a kitchen
+scale first, and type its weight on the Mat tab.
+
+18. On the Mats page, draw a box where the robot will meet it, make it a solid object with its
+    weight, and Run a path that drives into it. Note how long the page takes from Run to the end
+    the first time (it downloads the physics engine) and the second time, and the computer. Then
+    run the same path on the real mat with the real box: compare where the box ends and whether
+    it turns.
+19. Back the robot into the wall with `drive()` until `stalled()` (a short program), on the page
+    and on the hub: note the time until it stalls and the heading it ends at.
+20. On the hub, a program that drives `straight()` into a wall for more than it can go, then
+    prints: the page says the program keeps waiting there (the firmware's rule, not yet seen on
+    the hub). Does the hub wait too, or move on?
+
 ### Mats results
 
 | Date       | Browser    | OS         | Mat                                             | Result                                                       |

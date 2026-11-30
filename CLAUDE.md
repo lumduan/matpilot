@@ -183,6 +183,13 @@ entry in [NOTICE](NOTICE).
     MicroPython (`runner.ts`, also run by the tests in Node), the Web Worker and its watchdog,
     the Blocks page's hand-over of its Python, and the review of a run. MicroPython is served from
     `/vendor/micropython/`, never bundled.
+  - `src/lib/physics/`: solid objects on the mat ([ADR 0020](docs/adr/0020-physics-on-the-mat.md),
+    13a): what an object covers seen from above and how the robot's outline meets it
+    (`footprint.ts`, used by the simulation for walls-like stops and by the sensors), and the
+    objects the robot can push, run by Rapier's deterministic build (`world.ts`: handed the
+    engine, never importing it; the page serves it from `/vendor/rapier/`, the tests import the
+    package). With physics, `src/lib/sim/engine.ts` stops the robot's wheels and stalls its
+    motors by the firmware's rule (cited in its header); without, a run is as before.
   - `src/lib/ai/`: the AI helper ([ADR 0015](docs/adr/0015-ai-helper.md)): the providers
     (`providers.ts`, also the CSP's list), the settings and keys' format, the daily limit and the
     prompt journal (`usage.ts`), the request (`prompt.ts`: fixed instructions first, with the

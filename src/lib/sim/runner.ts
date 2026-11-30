@@ -18,6 +18,8 @@ import {
 } from './engine';
 import { place } from '../geometry/rect';
 import { PYBRICKS_FILES, simModule } from './pybricks';
+import { MovableObjects, movable, solidFootprint, type Rapier, type Solid } from '../physics/world';
+import type { SimContact, SimPhysics } from './engine';
 import {
   DEFAULT_COLORS,
   DISTANCE_MAX_MM,
@@ -60,6 +62,11 @@ export interface SimInput {
      */
     readonly walls?: boolean;
   };
+  /**
+   * Solid objects and stalls (ADR 0020, step 13a): the mat's objects, solid; walls and objects
+   * stop the robot, its wheels stop, and its motors stall. Absent or `null`: as before.
+   */
+  readonly physics?: { readonly solids: readonly Solid[] } | null;
 }
 
 export interface SimSensor {
@@ -100,6 +107,14 @@ export interface SimResult {
   readonly sensorsMissing: readonly string[];
   /** When the robot first pressed against each of the mat's walls (ADR 0021). */
   readonly wallContacts: readonly { readonly wall: WallName; readonly at: number }[];
+  /**
+   * With solid objects (ADR 0020): the objects the robot can push, in the order of each frame's
+   * `objects`, and what happened to them and to the motors.
+   */
+  readonly physics: {
+    readonly pushable: readonly Solid[];
+    readonly contacts: readonly SimContact[];
+  } | null;
   /** The DriveBase the program made: its idea of the wheels, for comparing with the robot. */
   readonly programDrive: {
     readonly wheelDiameterMm: number;
@@ -151,14 +166,47 @@ const asBool = (value: unknown) => value === true || value === 1;
 export async function runProgram(
   load: LoadMicroPython,
   input: SimInput,
-  options: { readonly wasmUrl?: string } = {},
+  options: {
+    readonly wasmUrl?: string;
+    /** The physics engine, loaded and initialised, for objects the robot can push (ADR 0020). */
+    readonly loadRapier?: () => Promise<Rapier>;
+  } = {},
 ): Promise<SimResult> {
   const walls = input.mat.walls ?? true;
+  const solids = input.physics?.solids ?? null;
+  let pushable: MovableObjects | null = null;
+  if (solids?.some(movable)) {
+    if (!options.loadRapier) throw new Error('The physics engine is not loaded.');
+    pushable = new MovableObjects(
+      await options.loadRapier(),
+      solids,
+      { widthMm: input.mat.widthMm, heightMm: input.mat.heightMm, walls },
+      {
+        outline: input.robot.outline ?? { minX: -60, maxX: 60, minY: -50, maxY: 50 },
+        heightMm: input.robot.heightMm ?? 100,
+      },
+      input.start,
+    );
+  }
+  const physics: SimPhysics | null = solids
+    ? {
+        fixed: solids
+          .filter((solid) => !movable(solid))
+          .map((solid) => ({ name: solid.name, footprint: solidFootprint(solid) })),
+        pushable,
+      }
+    : null;
+  /** What the distance and touch sensors can meet now. */
+  const objectsNow = () =>
+    physics
+      ? [...physics.fixed.map((each) => each.footprint), ...(pushable?.footprints() ?? [])]
+      : input.mat.objects;
   const sim = new Simulation(
     input.robot,
     input.start,
     input.timeLimitMs,
     input.mat.walls === true ? { widthMm: input.mat.widthMm, heightMm: input.mat.heightMm } : null,
+    physics,
   );
   const events: SimEvent[] = [];
   const errors: string[] = [];
@@ -235,6 +283,21 @@ export async function runProgram(
     motor_dc: (port: unknown, duty: unknown) => sim.dc(asPort(port), Number(duty)),
     motor_stop: (port: unknown) => sim.stopMotor(asPort(port)),
     motor_done: (port: unknown) => sim.motorDone(asPort(port)),
+    motor_run_until_stalled: (port: unknown, speed: unknown) => {
+      const at = asPort(port);
+      if (!physics) {
+        unsupported =
+          'run until stalled, with physics off (it needs the walls and objects to stop the robot)';
+        return 0;
+      }
+      if (!sim.canStall(at)) {
+        unsupported = `run until stalled on port ${at}: nothing on the mat stops this motor, as it does not turn a drive wheel (moving parts come later)`;
+        return 0;
+      }
+      return sim.runUntilStalled(at, Number(speed));
+    },
+    motor_stalled: (port: unknown) => sim.motorStalled(asPort(port)),
+    drive_stalled: () => sim.driveStalled(),
     limit_speed: (port: unknown) => sim.limits(asPort(port))[0],
     limit_acceleration: (port: unknown) => sim.limits(asPort(port))[1],
     drive_new: (left: unknown, right: unknown, wheel: unknown, track: unknown) => {
@@ -300,8 +363,8 @@ export async function runProgram(
       const on = sensorOn(port, kind);
       if (!on) return kind === 'distance' ? DISTANCE_MAX_MM : 0;
       if (kind === 'distance')
-        return Math.round(rayDistance(on.at, on.heading, input.mat, input.mat.objects, walls));
-      const pressed = touching(on.at, on.heading, input.mat, input.mat.objects, walls);
+        return Math.round(rayDistance(on.at, on.heading, input.mat, objectsNow(), walls));
+      const pressed = touching(on.at, on.heading, input.mat, objectsNow(), walls);
       // force() in newtons, distance() in mm: estimates of a firm press.
       return pressed ? (what === 'travel' ? 2 : 5) : 0;
     },
@@ -330,6 +393,7 @@ export async function runProgram(
   if (unsupported !== null) end = { reason: 'unsupported', what: unsupported };
   else if (sim.over && end.reason !== 'error') end = { reason: 'time' };
   sim.finish();
+  pushable?.free();
   return {
     frames: sim.frames,
     events,
@@ -337,6 +401,9 @@ export async function runProgram(
     timeMs: sim.time,
     sensorsMissing: [...sensorsMissing],
     wallContacts: [...sim.wallContacts],
+    physics: physics
+      ? { pushable: pushable ? [...pushable.solids] : [], contacts: [...sim.contacts] }
+      : null,
     programDrive,
   };
 }

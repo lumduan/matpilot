@@ -35,6 +35,22 @@ function Checks({ review }: { review: RunReview }) {
       ok: 'note' as const,
       text: `Met the ${each.wall} wall at ${seconds(each.at)}: the wall stopped it`,
     })),
+    ...review.happened.map((each) => ({
+      ok: 'note' as const,
+      text: `${each.text} at ${seconds(each.at)}`,
+    })),
+    ...review.objectsIn.map((each) => ({
+      ok: true,
+      text: `“${each.object}” ended inside “${each.target}”`,
+    })),
+    ...(review.heldAtEnd
+      ? [
+          {
+            ok: false,
+            text: 'The time ran out while something held the robot: its move waits until it can reach its distance, as on the hub',
+          },
+        ]
+      : []),
     ...review.touched.map((each) => ({
       ok: false,
       text:
@@ -114,14 +130,34 @@ export function MatRunPanel({ run }: { run: MatRun }) {
         Load a program file…
       </button>
       {fileError && <p className="notice notice-error">{fileError}</p>}
-      <p className="field-hint">
+      <label className="field-check" data-testid="run-physics-field">
+        <input
+          type="checkbox"
+          checked={run.physics}
+          onChange={(event) => run.setPhysics(event.target.checked)}
+          data-testid="run-physics"
+        />
+        <span>
+          <strong>Physics</strong>: solid objects and stalls
+        </span>
+      </label>
+      <p className="field-hint" data-testid="run-hint">
         It runs the program’s own Python for at most {run.seconds} s, starting where the robot
         stands. The robot moves exactly as told, with no slipping. The mat’s walls stop it (unless
-        the Mat tab says the mat has none), and it turns flat against a wall it pushes into; it
-        drives through the objects you mark. Its sensors read the mat: the colour sensor sees the
-        picture under it (a guess at what the real one would see, so set numbers on the real mat),
-        the distance sensor sees the mat’s edges and the solid objects you mark, and a touch sensor
-        presses against them.
+        the Mat tab says the mat has none), and it turns flat against a wall it pushes into.{' '}
+        {run.physics ? (
+          <>
+            The solid objects you mark are solid too: it pushes the ones with a weight and stops at
+            the fixed ones. Where something stops it, its wheels stop and its motors stall, as on
+            the hub, so “run until it stalls” works, and a move that cannot reach its distance keeps
+            the program waiting.
+          </>
+        ) : (
+          <>It drives through the objects you mark, and nothing stalls.</>
+        )}{' '}
+        Its sensors read the mat: the colour sensor sees the picture under it (a guess at what the
+        real one would see, so set numbers on the real mat), the distance sensor sees the mat’s
+        edges and the solid objects you mark, and a touch sensor presses against them.
       </p>
       <div className="button-row">
         <button

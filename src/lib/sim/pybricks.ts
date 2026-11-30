@@ -187,7 +187,8 @@ class Motor:
         _sim.motor_run_target(self._port, _sim.limit_speed(self._port), target_angle, False)
 
     def run_until_stalled(self, speed, then=Stop.COAST, duty_limit=None):
-        _sim.unsupported('run until stalled (a motor never stalls here: the walls stop the robot but its wheels slip, and it drives through objects)')
+        # Gives the angle where it stopped (ADR 0020, step 13a; ./engine.ts cites the firmware).
+        return round(_sim.motor_run_until_stalled(self._port, speed))
 
     def dc(self, duty):
         _sim.motor_dc(self._port, duty)
@@ -206,7 +207,8 @@ class Motor:
         return bool(_sim.motor_done(self._port))
 
     def stalled(self):
-        return False
+        _sim.tick()
+        return bool(_sim.motor_stalled(self._port))
 
     def load(self):
         return 0
@@ -356,7 +358,8 @@ class DriveBase:
         return bool(_sim.drive_done())
 
     def stalled(self):
-        return False
+        _sim.tick()
+        return bool(_sim.drive_stalled())
 
     def use_gyro(self, use_gyro):
         pass

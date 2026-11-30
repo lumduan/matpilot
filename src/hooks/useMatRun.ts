@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { cleanProgramName, parseProgramFile, programPythonFiles } from '@/lib/blocks/program-file';
 import type { Mat, MatPlacement } from '@/lib/mats/mat';
+import { solidsOfMat } from '@/lib/mats/mat';
 import { matPixels } from '@/lib/mats/picture';
 import { MOTOR_TOP_SPEED_DEG_S } from '@/lib/robots/motion';
 import type { RobotProfile } from '@/lib/robots/profile';
@@ -101,6 +102,8 @@ export function useMatRun(
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [showSpread, setShowSpread] = useState(true);
+  /** Solid objects and stalls (ADR 0020, step 13a): on unless turned off for this page. */
+  const [physics, setPhysics] = useState(true);
   const frame = useRef(0);
   // The playhead, also kept here so the animation reads it without waiting for a render.
   const timeRef = useRef(0);
@@ -157,6 +160,7 @@ export function useMatRun(
             mirrored: robot.drive.mirrored,
             motorTopSpeedDegS: MOTOR_TOP_SPEED_DEG_S[robot.drive.motor],
             outline: footprint(robot),
+            heightMm: robot.body.heightMm,
           },
           start: { xMm: placement.xMm, yMm: placement.yMm, headingDeg: placement.headingDeg },
           timeLimitMs: seconds * 1000,
@@ -179,6 +183,7 @@ export function useMatRun(
               .filter((area) => area.kind === 'object')
               .map(({ xMm, yMm, widthMm, heightMm }) => ({ xMm, yMm, widthMm, heightMm })),
           },
+          physics: physics ? { solids: solidsOfMat(mat) } : null,
         });
         setState({ kind: 'done', result, review: reviewRun(result, robot, mat) });
         setPlaying(true);
@@ -189,7 +194,7 @@ export function useMatRun(
         });
       }
     },
-    [blocked, mat, robot, placement, files, seconds, setTime, pixelsFor],
+    [blocked, mat, robot, placement, files, seconds, setTime, pixelsFor, physics],
   );
 
   const end = state.kind === 'done' ? state.result.timeMs : 0;
@@ -242,6 +247,8 @@ export function useMatRun(
     programName,
     blocked,
     seconds,
+    physics,
+    setPhysics,
     state,
     run,
     reset,

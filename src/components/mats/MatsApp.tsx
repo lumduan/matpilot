@@ -20,9 +20,14 @@ import {
   AREA_KINDS,
   DEFAULT_MAT_NAME,
   MAT_NAME_MAX_LENGTH,
+  SOLID_HEIGHT_MM,
+  SOLID_MASS_G,
+  SOLID_SHAPES,
+  areaSolid,
   cleanMatName,
   newAreaId,
   type AreaKind,
+  type AreaSolid,
   type Mat,
   type MatArea,
   type MatPlacement,
@@ -441,6 +446,9 @@ export function MatsApp() {
               placement={robot ? shown : null}
               path={run.state.kind === 'done' ? run.state.result.frames : null}
               playhead={run.time}
+              pushable={
+                run.state.kind === 'done' ? (run.state.result.physics?.pushable ?? null) : null
+              }
               locked={run.state.kind === 'done' || run.state.kind === 'running'}
               plan={run.state.kind === 'done' ? null : planView}
               planSpread={
@@ -797,6 +805,14 @@ export function MatsApp() {
                             >
                               Remove
                             </button>
+                            {area.kind === 'object' && (
+                              <SolidFields
+                                solid={areaSolid(area)}
+                                onChange={(next) =>
+                                  setArea(area.id, { solid: { ...areaSolid(area), ...next } })
+                                }
+                              />
+                            )}
                           </li>
                         ))}
                       </ul>
@@ -966,5 +982,76 @@ export function MatsApp() {
         />
       )}
     </main>
+  );
+}
+
+/**
+ * What a solid object is, for a run with physics (ADR 0020, step 13a): its shape, its height, its
+ * weight from a kitchen scale (D6), and whether it is fixed.
+ */
+function SolidFields({
+  solid,
+  onChange,
+}: {
+  solid: AreaSolid;
+  onChange: (next: Partial<AreaSolid>) => void;
+}) {
+  const clamp = (value: number, range: { readonly min: number; readonly max: number }) =>
+    Math.min(range.max, Math.max(range.min, value));
+  return (
+    <div className="mats-area-solid" data-testid="mat-area-solid">
+      <label className="field">
+        <span className="field-label">Shape</span>
+        <select
+          className="field-input"
+          value={solid.shape}
+          onChange={(event) => onChange({ shape: event.target.value as AreaSolid['shape'] })}
+          data-testid="mat-area-shape"
+        >
+          {SOLID_SHAPES.map((each) => (
+            <option key={each.value} value={each.value}>
+              {each.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      {solid.shape !== 'ball' && (
+        <NumberField
+          label="Height"
+          unit="mm"
+          value={solid.heightMm}
+          onChange={(value) =>
+            value !== null && onChange({ heightMm: clamp(value, SOLID_HEIGHT_MM) })
+          }
+          testId="mat-area-height"
+        />
+      )}
+      <NumberField
+        label="Weight"
+        unit="g"
+        optional
+        value={solid.massG}
+        onChange={(value) =>
+          onChange({ massG: value === null ? null : clamp(Math.round(value), SOLID_MASS_G) })
+        }
+        hint="From a kitchen scale. Empty: not weighed."
+        testId="mat-area-mass"
+      />
+      <label className="field-check">
+        <input
+          type="checkbox"
+          checked={solid.fixed}
+          onChange={(event) => onChange({ fixed: event.target.checked })}
+          data-testid="mat-area-fixed"
+        />
+        <span>Fixed: the robot cannot move it</span>
+      </label>
+      <p className="field-hint" data-testid="mat-area-solid-note">
+        {solid.fixed || solid.massG === null
+          ? 'With physics on, it stops the robot like a wall.'
+          : `With physics on, the robot pushes it (${solid.massG} g).`}
+        {solid.shape !== 'box' && ' A cylinder or a ball fills the shorter side of the rectangle.'}
+      </p>
+    </div>
   );
 }
