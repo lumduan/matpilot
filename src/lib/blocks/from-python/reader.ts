@@ -18,7 +18,7 @@ import { moreMotorsMark, motorsState as motorsBlock } from '../more-motors';
 import { MATRIX_LEVELS, MATRIX_SIZE, matrixFromLevels } from '../fields/matrix-value';
 import { FUNCTION_BLOCKS } from '../functions';
 import { MOTORS, ROBOT, formatNumber, portDeviceName } from '../generator-context';
-import { DEVICES, type DeviceType, type PortName } from '../pybricks';
+import { DEVICES, STALL_STRENGTH_DEFAULT, type DeviceType, type PortName } from '../pybricks';
 import { LINE_NAMES, LINE_TARGETS } from '../../robots/line-program';
 import { WALL_NAMES } from '../../robots/wall-program';
 import { SHARED_BLOCKS } from '../shared';
@@ -629,6 +629,7 @@ export class Reader {
         const type = (
           {
             'Motor.angle': 'mp_motor_position',
+            'Motor.stalled': 'mp_motor_stalled',
             'ColorSensor.color': 'mp_sensor_color',
             'ColorSensor.reflection': 'mp_sensor_reflection',
             'UltrasonicSensor.distance': 'mp_sensor_distance',
@@ -1836,6 +1837,9 @@ export class Reader {
   ): BlockState | null | undefined {
     const simple = this.simpleDevice(device);
     if (simple) {
+      if (simple.kind === 'Motor' && method === 'run_until_stalled') {
+        return this.untilStalled(expression, simple.port, args, keywords);
+      }
       if (simple.kind !== 'Motor' || keywords.size > 0) return this.fail(expression);
       const port = simple.port;
       const speedOf = (node: SyntaxNode | undefined) => {
@@ -1972,6 +1976,43 @@ export class Reader {
           withGuess(`A motor has no block for .${method}().`, method, MOTOR_METHODS),
         );
     }
+  }
+
+  /**
+   * "motor … run … until it stalls" (ADR 0020):
+   * `motor_c.run_until_stalled(motor_c_speed, then=Stop.HOLD, duty_limit=40)`, with
+   * -motor_c_speed the other way.
+   */
+  private untilStalled(
+    expression: SyntaxNode,
+    port: PortName,
+    args: readonly SyntaxNode[],
+    keywords: ReadonlyMap<string, SyntaxNode>,
+  ): BlockState | null {
+    const device = portDeviceName('Motor', port);
+    const shape = `The “until it stalls” block writes ${device}.run_until_stalled(${device}_speed, then=Stop.HOLD, duty_limit=${STALL_STRENGTH_DEFAULT}), with -${device}_speed to turn the other way.`;
+    const speed = args.length === 1 ? this.sign(args[0]!) : null;
+    if (!speed || this.speedPort(speed.node) !== port) return this.fail(expression, shape);
+    const then = keywords.get('then');
+    const strength = keywords.get('duty_limit');
+    const other = [...keywords.keys()].find((key) => key !== 'then' && key !== 'duty_limit');
+    if (other) return this.fail(keywords.get(other)!, shape);
+    if (!then || this.src.dotted(then)?.join('.') !== 'Stop.HOLD') {
+      return this.fail(then ?? expression, shape);
+    }
+    if (!strength) return this.fail(expression, shape);
+    const value = this.src.number(strength);
+    if (value === null || !Number.isInteger(value) || value < 1 || value > 100) {
+      return this.fail(strength, 'The strength, duty_limit=, is a whole number from 1 to 100.');
+    }
+    return {
+      type: 'mp_motor_run_until_stalled',
+      fields: {
+        PORT: port,
+        DIRECTION: speed.negative ? 'COUNTERCLOCKWISE' : 'CLOCKWISE',
+        STRENGTH: value,
+      },
+    };
   }
 
   private functionCall(

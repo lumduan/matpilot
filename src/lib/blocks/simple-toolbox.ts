@@ -10,7 +10,7 @@ import type * as Blockly from 'blockly/core';
 import { portsWith, type PortHints } from './fields/hints';
 import { formatMotorSet, splitPair } from './fields/port';
 import { SMILE_MATRIX } from './fields/matrix-value';
-import { PORTS, type PortName } from './pybricks';
+import { PORTS, STALL_STRENGTH_DEFAULT, type PortName } from './pybricks';
 import { SHADOW } from './simple-definitions';
 import { COLOR_VALUE_BLOCK, SWITCH_BLOCK } from './switch';
 import type { FlyoutItem } from './toolbox';
@@ -212,6 +212,12 @@ export function motorsFlyout(state: SimpleToolboxState): FlyoutItem[] {
     block('mp_motor_set_speed', { fields: { PORT }, inputs: { SPEED: percent(75) } }),
     block('mp_motor_position', { fields: { PORT } }),
     block('mp_motor_reset_position', { fields: { PORT } }),
+    // ADR 0020: a claw or an arm that turns until something stops it. One motor at a time.
+    label('Until something stops it: a claw closing, an arm at its end'),
+    block('mp_motor_run_until_stalled', {
+      fields: { PORT, DIRECTION: 'CLOCKWISE', STRENGTH: STALL_STRENGTH_DEFAULT },
+    }),
+    block('mp_motor_stalled', { fields: { PORT } }),
   ];
 }
 
