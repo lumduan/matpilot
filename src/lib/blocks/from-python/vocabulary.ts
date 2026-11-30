@@ -205,6 +205,16 @@ const TOP: readonly Word[] = [
     `${LINE.followUntil}(\${colour_sensor_c}, \${1}, \${colour_sensor_d})`,
   ),
   word(
+    LINE.lineUp,
+    'function',
+    '(colour_sensor_c, colour_sensor_d, direction)',
+    `Lines the robot up square to the line with two colour sensors, the left one first: each wheel moves to the line under the sensor on its own side, 1 forward or -1 backward, and back if it goes over; then the robot counts its distance and turns from here. Drive close to the line first. If they find no line within ${LINE.searchMm} mm (in Config), it stops and beeps.`,
+    `${LINE.lineUp}(colour_sensor_c, colour_sensor_d, 1)`,
+    'line up on the line going … with … on the left and … on the right',
+    'mp_line_up',
+    `${LINE.lineUp}(\${colour_sensor_c}, \${colour_sensor_d}, \${1})`,
+  ),
+  word(
     WALL.square,
     'function',
     '(direction, ms)',

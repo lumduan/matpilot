@@ -202,10 +202,35 @@ describe('simple flyouts', () => {
     expect(defaultSecondColourPort({ hints: NO_HINTS, movement: ['C', 'E'] }, 'D')).toBe('A');
   });
 
-  it('offer “square up on the wall” going backward, after the blocks that follow a line', () => {
+  it('offer “line up on the line” going forward, after the blocks that follow a line', () => {
+    const fields = (state: SimpleToolboxState) =>
+      blocksIn(movementFlyout(state)).find((item) => item.type === 'mp_line_up')?.fields as Record<
+        string,
+        unknown
+      >;
+    const types = blocksIn(movementFlyout(NO_HUB)).map((item) => item.type);
+    expect(types.indexOf('mp_line_up')).toBe(types.indexOf('mp_follow_line_until') + 1);
+    // Without a hub: the follow block's two colour sensors, D and C, in port order.
+    expect(fields(NO_HUB)).toEqual({ DIRECTION: 'FORWARD', LEFT_PORT: 'C', RIGHT_PORT: 'D' });
+    // Two colour sensors the hub sees.
+    const two = hintsFromKey('A=motor:49 B=motor:49 C=- D=color:61 E=- F=color:61');
+    expect(fields({ hints: two, movement: null })).toEqual({
+      DIRECTION: 'FORWARD',
+      LEFT_PORT: 'D',
+      RIGHT_PORT: 'F',
+    });
+    // One colour sensor on the bench: it and another port off the wheels, never the same twice.
+    expect(fields({ hints: BENCH, movement: null })).toEqual({
+      DIRECTION: 'FORWARD',
+      LEFT_PORT: 'C',
+      RIGHT_PORT: 'D',
+    });
+  });
+
+  it('offer “square up on the wall” going backward, after lining up on the line', () => {
     const items = blocksIn(movementFlyout(NO_HUB));
     const types = items.map((item) => item.type);
-    expect(types.indexOf('mp_square_wall')).toBe(types.indexOf('mp_follow_line_until') + 1);
+    expect(types.indexOf('mp_square_wall')).toBe(types.indexOf('mp_line_up') + 1);
     expect(items.find((item) => item.type === 'mp_square_wall')).toMatchObject({
       fields: { DIRECTION: 'BACKWARD' },
       inputs: {
@@ -214,23 +239,26 @@ describe('simple flyouts', () => {
     });
   });
 
-  it('count the blocks that follow a line or square up on a wall as driving the robot', () => {
+  it('count the blocks that follow a line, line up on it or square up on a wall as driving the robot', () => {
     for (const type of [
       'mp_move_until',
       'mp_follow_line',
       'mp_follow_line_until',
+      'mp_line_up',
       'mp_square_wall',
     ]) {
       expect(isMovementBlock(type), type).toBe(true);
     }
     expect(isMovementBlock('mp_line_set')).toBe(false);
-    // So a program that only squares up keeps new motor blocks off its wheels.
-    const workspace = new Blockly.Workspace();
-    try {
-      workspace.newBlock('mp_square_wall');
-      expect(wheelPortsOf(workspace.getAllBlocks(false))).toEqual(['A', 'B']);
-    } finally {
-      workspace.dispose();
+    // So a program that only squares up, or only lines up, keeps new motor blocks off its wheels.
+    for (const type of ['mp_square_wall', 'mp_line_up']) {
+      const workspace = new Blockly.Workspace();
+      try {
+        workspace.newBlock(type);
+        expect(wheelPortsOf(workspace.getAllBlocks(false)), type).toEqual(['A', 'B']);
+      } finally {
+        workspace.dispose();
+      }
     }
   });
 
