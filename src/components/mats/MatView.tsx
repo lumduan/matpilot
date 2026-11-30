@@ -14,6 +14,7 @@ import { driveFromHandle, turnOnDial } from '@/lib/mats/path-handles';
 import { normalHeading, robotOnMat, sensorOnMat } from '@/lib/mats/pose';
 import type { RobotProfile } from '@/lib/robots/profile';
 import type { Frame } from '@/lib/sim/engine';
+import { solidFootprint, type Solid } from '@/lib/physics/world';
 import type { PathSegment } from '@/lib/mats/path';
 import type { Spread } from '@/lib/sim/spread';
 
@@ -124,6 +125,7 @@ export function MatView({
   onSelectArea,
   path = null,
   playhead = 0,
+  pushable = null,
   locked = false,
   spread = null,
   plan = null,
@@ -148,6 +150,8 @@ export function MatView({
   /** A run's frames: its path is drawn, the part up to `playhead` (ms) darker. */
   path?: readonly Frame[] | null;
   playhead?: number;
+  /** With physics: the objects the robot could push, drawn where they are at `playhead`. */
+  pushable?: readonly Solid[] | null;
   /** The robot cannot be dragged (a run is shown). */
   locked?: boolean;
   /** Where the real robot may end: pretend runs' paths and ends, and the 9-in-10 circle. */
@@ -821,6 +825,35 @@ export function MatView({
             })()}
           </g>
         )}
+        {pushable && path && pushable.length > 0 && (
+          <g className="mat-pushed" data-testid="mat-pushed">
+            {(() => {
+              const objects = objectsAt(path, playhead);
+              return pushable.map((solid, i) => {
+                const pose = objects?.[i];
+                if (!pose) return null;
+                const f = solidFootprint({
+                  ...solid,
+                  xMm: pose.xMm,
+                  yMm: pose.yMm,
+                  turnDeg: pose.turnDeg,
+                });
+                return f.round ? (
+                  <circle key={solid.id} cx={f.cx} cy={H - f.cy} r={f.halfL} />
+                ) : (
+                  <rect
+                    key={solid.id}
+                    x={f.cx - f.halfL}
+                    y={H - f.cy - f.halfW}
+                    width={f.halfL * 2}
+                    height={f.halfW * 2}
+                    transform={`rotate(${-f.turnDeg} ${f.cx} ${H - f.cy})`}
+                  />
+                );
+              });
+            })()}
+          </g>
+        )}
         {pathShape && (
           <g className="mat-path" data-testid="mat-path">
             <polyline className="mat-path-all" points={pathShape.all} />
@@ -935,6 +968,20 @@ export function MatView({
       </p>
     </div>
   );
+}
+
+/** The objects' poses in the last frame at or before `t`, ms (frames are 20 ms apart). */
+function objectsAt(frames: readonly Frame[], t: number) {
+  let low = 0;
+  let high = frames.length - 1;
+  if (high < 0) return null;
+  if (t >= frames[high]!.t) return frames[high]!.objects ?? null;
+  while (high - low > 1) {
+    const middle = (low + high) >> 1;
+    if (frames[middle]!.t <= t) low = middle;
+    else high = middle;
+  }
+  return frames[low]!.objects ?? null;
 }
 
 /**

@@ -82,4 +82,13 @@ describe('the distance and touch sensors', () => {
     expect(touching({ x: 597, y: 250 }, 0, mat, [box])).toBe(true);
     expect(touching({ x: 500, y: 250 }, 0, mat, [box])).toBe(false);
   });
+
+  it('sees a turned box and a disc where they are (ADR 0020, step 13a)', () => {
+    const turned = { cx: 500, cy: 250, halfL: 50, halfW: 10, turnDeg: 90, round: false };
+    expect(rayDistance({ x: 100, y: 250 }, 0, mat, [turned])).toBeCloseTo(390, 9);
+    const can = { cx: 500, cy: 250, halfL: 33, halfW: 33, turnDeg: 0, round: true };
+    expect(rayDistance({ x: 100, y: 250 }, 0, mat, [can])).toBeCloseTo(367, 9);
+    expect(touching({ x: 464, y: 250 }, 0, mat, [can])).toBe(true);
+    expect(touching({ x: 440, y: 250 }, 0, mat, [can])).toBe(false);
+  });
 });

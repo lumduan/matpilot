@@ -31,6 +31,7 @@
  * object (an estimate). The walls stop the robot in a run (./engine.ts, ADR 0021); objects do not.
  */
 import type { Point } from '../geometry/rect';
+import { footprintOfRect, insideFootprint, rayEntry, type Footprint } from '../physics/footprint';
 
 /** The sensor's spot on the mat, mm (an estimate). */
 export const SPOT_RADIUS_MM = 4;
@@ -46,6 +47,11 @@ export interface MatPixels {
   /** RGBA, as canvas ImageData gives it. */
   readonly data: Uint8ClampedArray;
 }
+
+/** A solid's outline seen from above: a mat's rectangle, or (with physics) a turned box or a disc. */
+export type Solid2D = Rect | Footprint;
+const asFootprint = (object: Solid2D): Footprint =>
+  'cx' in object ? object : footprintOfRect(object);
 
 export interface Rect {
   readonly xMm: number;
@@ -182,18 +188,16 @@ export function rayDistance(
   from: Point,
   degrees: number,
   mat: { readonly widthMm: number; readonly heightMm: number },
-  objects: readonly Rect[],
+  objects: readonly Solid2D[],
   /** The mat lies against walls (ADR 0021; off for a practice mat on the floor). */
   walls = true,
 ): number {
   const a = (degrees * Math.PI) / 180;
   const dx = Math.cos(a);
   const dy = Math.sin(a);
-  const inside = (x: number, y: number, rect: Rect) =>
-    x >= rect.xMm && x <= rect.xMm + rect.widthMm && y >= rect.yMm && y <= rect.yMm + rect.heightMm;
-  if (!inside(from.x, from.y, { xMm: 0, yMm: 0, widthMm: mat.widthMm, heightMm: mat.heightMm }))
-    return 0;
-  if (objects.some((rect) => inside(from.x, from.y, rect))) return 0;
+  if (from.x < 0 || from.x > mat.widthMm || from.y < 0 || from.y > mat.heightMm) return 0;
+  const footprints = objects.map(asFootprint);
+  if (footprints.some((f) => insideFootprint(f, from))) return 0;
   // The walls: where the ray leaves the mat.
   let nearest = Number.POSITIVE_INFINITY;
   if (walls) {
@@ -202,24 +206,10 @@ export function rayDistance(
     if (dy > 1e-12) nearest = Math.min(nearest, (mat.heightMm - from.y) / dy);
     if (dy < -1e-12) nearest = Math.min(nearest, -from.y / dy);
   }
-  // Objects: where the ray enters them (the slab method).
-  for (const rect of objects) {
-    let t0 = 0;
-    let t1 = Number.POSITIVE_INFINITY;
-    for (const [o, d, lo, hi] of [
-      [from.x, dx, rect.xMm, rect.xMm + rect.widthMm],
-      [from.y, dy, rect.yMm, rect.yMm + rect.heightMm],
-    ] as const) {
-      if (Math.abs(d) < 1e-12) {
-        if (o < lo || o > hi) t0 = Number.POSITIVE_INFINITY;
-      } else {
-        const ta = (lo - o) / d;
-        const tb = (hi - o) / d;
-        t0 = Math.max(t0, Math.min(ta, tb));
-        t1 = Math.min(t1, Math.max(ta, tb));
-      }
-    }
-    if (t0 <= t1 && t0 < nearest) nearest = t0;
+  // Objects: where the ray enters them (the slab method, in each one's own frame).
+  for (const footprint of footprints) {
+    const t = rayEntry(footprint, from, dx, dy);
+    if (t !== null && t < nearest) nearest = t;
   }
   return Math.min(DISTANCE_MAX_MM, nearest);
 }
@@ -229,20 +219,14 @@ export function touching(
   at: Point,
   degrees: number,
   mat: { readonly widthMm: number; readonly heightMm: number },
-  objects: readonly Rect[],
+  objects: readonly Solid2D[],
   walls = true,
 ): boolean {
   const a = (degrees * Math.PI) / 180;
   const x = at.x + Math.cos(a) * TOUCH_REACH_MM;
   const y = at.y + Math.sin(a) * TOUCH_REACH_MM;
   if (walls && (x < 0 || y < 0 || x > mat.widthMm || y > mat.heightMm)) return true;
-  return objects.some(
-    (rect) =>
-      x >= rect.xMm &&
-      x <= rect.xMm + rect.widthMm &&
-      y >= rect.yMm &&
-      y <= rect.yMm + rect.heightMm,
-  );
+  return objects.some((object) => insideFootprint(asFootprint(object), { x, y }));
 }
 
 /** Which way a sensor looks, in the ROBOT frame, degrees counter-clockwise from forward; `null`: down or up. */

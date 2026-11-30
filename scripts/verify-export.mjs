@@ -7,8 +7,9 @@
 //      (MatPilot must make zero runtime requests to third-party origins), or
 //   3. the self-hosted compiler binary (out/vendor/mpy-cross-v6.wasm, ADR 0006), Blockly's
 //      self-hosted media (out/vendor/blockly-media/, ADR 0008), pdf.js's worker
-//      (out/vendor/pdfjs/, ADR 0016), MicroPython (out/vendor/micropython/, ADR 0016) or the LDraw
-//      parts' sizes and shapes with their licence (out/vendor/ldraw/, ADR 0017) is missing,
+//      (out/vendor/pdfjs/, ADR 0016), MicroPython (out/vendor/micropython/, ADR 0016), Rapier
+//      (out/vendor/rapier/, ADR 0020) or the LDraw parts' sizes and shapes with their licence
+//      (out/vendor/ldraw/, ADR 0017) is missing,
 //      or
 //   4. an exported page lacks the Content-Security-Policy meta tag, or its policy allows any
 //      origin but the page's own. The exceptions are in connect-src: https://api.github.com, for
@@ -28,6 +29,8 @@ const COMPILER_WASM = join(OUT_DIR, 'vendor', 'mpy-cross-v6.wasm');
 const BLOCKLY_SPRITES = join(OUT_DIR, 'vendor', 'blockly-media', 'sprites.svg');
 const PDFJS_WORKER = join(OUT_DIR, 'vendor', 'pdfjs', 'pdf.worker.min.js');
 const MICROPYTHON = join(OUT_DIR, 'vendor', 'micropython', 'micropython.wasm');
+const RAPIER = join(OUT_DIR, 'vendor', 'rapier', 'rapier.js');
+const RAPIER_LICENCE = join(OUT_DIR, 'vendor', 'rapier', 'LICENSE');
 const LDRAW_BOXES = join(OUT_DIR, 'vendor', 'ldraw', 'boxes.json');
 const LDRAW_LICENCE = join(OUT_DIR, 'vendor', 'ldraw', 'CAreadme.txt');
 const LDRAW_SHAPES = join(OUT_DIR, 'vendor', 'ldraw', 'shapes.json');
@@ -154,6 +157,12 @@ if (!existsSync(PDFJS_WORKER)) {
 if (!existsSync(MICROPYTHON)) {
   problems.push(
     `${MICROPYTHON} is missing. MicroPython must be self-hosted (ADR 0016); did scripts/vendor-assets.mjs run?`,
+  );
+}
+
+if (![RAPIER, RAPIER_LICENCE].every((file) => existsSync(file))) {
+  problems.push(
+    `${RAPIER} or its LICENSE is missing. The physics engine must be self-hosted with its licence (ADR 0020); did scripts/vendor-assets.mjs run?`,
   );
 }
 

@@ -34,6 +34,7 @@ const run = (
   sensorsMissing: [],
   programDrive,
   wallContacts: [],
+  physics: null,
 });
 
 describe('reviewing a run', () => {

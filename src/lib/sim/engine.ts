@@ -29,6 +29,26 @@
  * What it leaves out, and says so on the page: slipping, bumping into objects, the battery, and
  * the small overshoot of real motors. Stop, brake and hold all stop at once.
  *
+ * With solid objects and stalls (ADR 0020, step 13a; `physics` in the constructor):
+ * - the robot is stopped by the walls (the rule below), by fixed objects (the same rule, against
+ *   each face: ../physics/footprint.ts) and by an object it cannot push; it pushes the others,
+ *   which the physics engine moves (../physics/world.ts). It moves exactly as its wheels take it
+ *   until something stops it (D7);
+ * - a wheel that something stops does not turn (it does not slip), so its motor falls behind what
+ *   it is told. A motor is stalled, as the firmware says, when "the controller cannot maintain the
+ *   target speed or position while using maximum allowed torque" (FW lib/pbio/src/servo.c#L809-L812):
+ *   slower than 20 °/s (FW lib/pbio/src/servo.c#L269-L270) while its reference is not, for 200 ms
+ *   (FW lib/pbio/src/integrator.c#L110-L133 #L278-L309). Here a motor stopped by the mat is taken to
+ *   be at its maximum torque, so the duty limit of run_until_stalled() is not modelled;
+ * - while stalled, the trajectory waits ("This compensates for any time we may have spent pausing
+ *   when the motor was stalled": FW lib/pbio/src/control.c#L248-L250), and a move that has not
+ *   reached its target is not done (FW lib/pbio/src/control.c#L93-L145): straight() and turn()
+ *   keep the program waiting until the robot is free. Nothing in the firmware sets "stop on
+ *   stall" for them (PBIO_CONTROL_TYPE_FLAG_STOP_ON_STALL, FW lib/pbio/include/pbio/control.h#L110,
+ *   is only tested, at control.c#L107);
+ * - the drive base does not fight a turn the wall gives it while it is blocked (it takes the new
+ *   heading as its own): a simplification, so the robot lies flat as the wall rule says.
+ *
  * The mat's walls (ADR 0021, step 14a; a mat lies against a competition table's walls) stop the
  * robot when the run is given them and the robot's outline: a narrow 2D rule, not physics
  * (ADR 0020's step 13a would replace it). When the outline would cross a wall and the robot is
@@ -39,6 +59,8 @@
  * (docs/compatibility.md).
  */
 import type { PortName } from '../blocks/pybricks';
+import { contactWith, type Footprint } from '../physics/footprint';
+import type { ObjectPose } from '../physics/world';
 
 /** The robot as it is on the mat: what turns motor degrees into movement. */
 export interface SimRobot {
@@ -57,6 +79,36 @@ export interface SimRobot {
     readonly minY: number;
     readonly maxY: number;
   };
+  /** How tall it is, mm (for pushing objects: ../physics/world.ts). */
+  readonly heightMm?: number;
+}
+
+/** The objects the robot can push, as ../physics/world.ts runs them. */
+export interface PushableObjects {
+  readonly solids: readonly { readonly name: string }[];
+  setRobot(pose: Pose): void;
+  step(ms: number): void;
+  footprints(): Footprint[];
+  poses(): ObjectPose[];
+  moved(): number[];
+}
+
+/** Solid objects and stalls (ADR 0020, step 13a). */
+export interface SimPhysics {
+  /** What never gives way: the fixed objects, seen from above, MAT frame. */
+  readonly fixed: readonly { readonly name: string; readonly footprint: Footprint }[];
+  /** What the robot can push; `null` when there is nothing. */
+  readonly pushable: PushableObjects | null;
+}
+
+/** Something that happened to the robot and the objects, for the run's review. */
+export interface SimContact {
+  /** Virtual time, ms. */
+  readonly t: number;
+  /** touch: it met an object; push: it moved one; stuck: it cannot push one; stall: a motor stalled. */
+  readonly kind: 'touch' | 'push' | 'stuck' | 'stall';
+  /** The object's name, or the motor's port. */
+  readonly what: string;
 }
 
 /** A wall at one of the mat's edges, and its outward normal. */
@@ -71,6 +123,14 @@ const WALLS: readonly { readonly name: WallName; readonly nx: number; readonly n
 const SQUARING_COS = 0.5;
 /** How far inside the wall the robot is kept, mm, so its outline counts as on the mat. */
 const WALL_GAP_MM = 0.01;
+/** The firmware's stall speed and time (FW lib/pbio/src/servo.c#L269-L270): °/s and ms. */
+const STALL_SPEED = 20;
+const STALL_MS = 200;
+/** An object the robot pushes may be this far into it, mm (the engine's contact tolerance); deeper, it cannot be pushed. */
+const STUCK_MM = 1.5;
+/** An object counts as pushed once it has moved this far, mm. */
+const PUSHED_MM = 2;
+const RAD = Math.PI / 180;
 
 export interface Pose {
   readonly xMm: number;
@@ -119,6 +179,18 @@ function rampAt(ramp: Ramp, t: number): number {
   return sign * s;
 }
 
+/** The speed along a ramp after `t` seconds (signed like the distance). */
+function rampSpeedAt(ramp: Ramp, t: number): number {
+  const d = Math.abs(ramp.distance);
+  const total = rampSeconds(ramp);
+  if (t <= 0 || t >= total || d === 0) return 0;
+  const a = ramp.acceleration;
+  const peak = Math.min(ramp.speed, Math.sqrt(d * a));
+  const rise = peak / a;
+  const v = t < rise ? a * t : t > total - rise ? a * (total - t) : peak;
+  return Math.sign(ramp.distance) * v;
+}
+
 /** A motor in the program's units: degrees, positive the way the program's Motor counts. */
 interface MotorState {
   /** The program made it with positive_direction=COUNTERCLOCKWISE. */
@@ -130,10 +202,16 @@ interface MotorState {
   command:
     | { readonly kind: 'idle' }
     | { readonly kind: 'run'; readonly target: number }
-    | { readonly kind: 'move'; readonly start: number; readonly t0: number; readonly ramp: Ramp }
+    /** run_until_stalled(): runs at `target` until it stalls (FW lib/pbio/src/servo.c#L650-L684). */
+    | { readonly kind: 'stall'; readonly target: number }
+    | { readonly kind: 'move'; readonly start: number; t0: number; readonly ramp: Ramp }
     | { readonly kind: 'timed'; readonly target: number; readonly until: number };
   /** A drive base drives it. */
   driven: boolean;
+  /** How long it has been stopped by the mat while told to turn, ms (solid objects only). */
+  stallMs: number;
+  /** Its speed as it really turned this step (solid objects only), °/s. */
+  measured: number;
 }
 
 export interface DriveSettings {
@@ -157,9 +235,9 @@ interface DriveState {
     | { readonly kind: 'idle' }
     | {
         readonly kind: 'move';
-        readonly t0: number;
-        readonly startDistance: number;
-        readonly startHeading: number;
+        t0: number;
+        startDistance: number;
+        startHeading: number;
         readonly distance: Ramp | null;
         readonly heading: Ramp | null;
       }
@@ -172,11 +250,16 @@ interface DriveState {
   /** For `drive`: the speeds reached so far. */
   speedNow: number;
   turnNow: number;
+  /** How long its distance and heading controls have been held, ms (solid objects only). */
+  stallDistanceMs: number;
+  stallHeadingMs: number;
 }
 
 export interface Frame {
   readonly t: number;
   readonly pose: Pose;
+  /** Where the objects the robot can push are (solid objects only). */
+  readonly objects?: readonly ObjectPose[];
 }
 
 /** One step of the clock, ms: small enough for smooth turns. */
@@ -193,7 +276,13 @@ export class Simulation {
   readonly frames: Frame[] = [];
   /** When the robot first pressed against each wall, ms. */
   readonly wallContacts: { wall: WallName; at: number }[] = [];
+  /** What happened to the robot and the objects (solid objects only). */
+  readonly contacts: SimContact[] = [];
   private nextFrame = 0;
+  /** The objects the robot is touching now, by name. */
+  private readonly touching = new Set<string>();
+  private readonly stuck = new Set<string>();
+  private readonly pushed = new Set<number>();
 
   constructor(
     private readonly robot: SimRobot,
@@ -201,6 +290,8 @@ export class Simulation {
     private readonly timeLimitMs: number,
     /** The mat's size, when its walls stop the robot (with the robot's outline). */
     private readonly walls: { readonly widthMm: number; readonly heightMm: number } | null = null,
+    /** Solid objects and stalls (ADR 0020, step 13a); `null`: as before, nothing stalls. */
+    private readonly physics: SimPhysics | null = null,
   ) {
     this.pose = { x: start.xMm, y: start.yMm, heading: start.headingDeg };
     this.record();
@@ -215,7 +306,12 @@ export class Simulation {
   }
 
   private record() {
-    this.frames.push({ t: this.time, pose: this.currentPose });
+    const pushable = this.physics?.pushable;
+    this.frames.push(
+      pushable
+        ? { t: this.time, pose: this.currentPose, objects: pushable.poses() }
+        : { t: this.time, pose: this.currentPose },
+    );
     this.nextFrame = this.time + FRAME_MS;
   }
 
@@ -229,6 +325,8 @@ export class Simulation {
       speed: 0,
       command: { kind: 'idle' },
       driven: false,
+      stallMs: 0,
+      measured: 0,
     });
   }
 
@@ -317,7 +415,45 @@ export class Simulation {
   }
 
   motorSpeed(port: PortName): number {
-    return this.motor(port).speed;
+    const motor = this.motor(port);
+    return this.physics ? motor.measured : motor.speed;
+  }
+
+  /** Motor.stalled() (FW pybricks/common/pb_type_motor.c#L436-L444): only with solid objects. */
+  motorStalled(port: PortName): boolean {
+    return this.motor(port).stallMs >= STALL_MS;
+  }
+
+  /**
+   * DriveBase.stalled(): when its distance or its heading control is (FW
+   * lib/pbio/src/drivebase.c#L1049-L1072), each taking its motors' stall speed and time (FW
+   * lib/pbio/src/drivebase.c#L57-L76), in degrees of the motors: the mean of the two wheels, and
+   * half their difference.
+   */
+  driveStalled(): boolean {
+    const drive = this.driveBase();
+    return drive.stallDistanceMs >= STALL_MS || drive.stallHeadingMs >= STALL_MS;
+  }
+
+  /** Whether the mat can stop this motor: it turns a drive wheel (moving parts come in step 13c). */
+  canStall(port: PortName): boolean {
+    return this.physics !== null && (port === this.robot.left || port === this.robot.right);
+  }
+
+  /**
+   * run_until_stalled(speed): runs the motor until it stalls, then stops it there, and gives the
+   * angle it stopped at (FW pybricks/common/pb_type_motor.c#L345-L370 #L308-L316; stall is the
+   * move's objective: FW lib/pbio/src/servo.c#L650-L684, FW lib/pbio/src/control.c#L101-L104).
+   */
+  runUntilStalled(port: PortName, speed: number): number {
+    const motor = this.claim(port);
+    motor.stallMs = 0;
+    motor.command = { kind: 'stall', target: this.clampSpeed(port, speed) };
+    this.advanceUntil(() => motor.stallMs >= STALL_MS);
+    motor.command = { kind: 'idle' };
+    motor.speed = 0;
+    motor.measured = 0;
+    return motor.angle;
   }
 
   resetAngle(port: PortName, angle: number): void {
@@ -370,6 +506,8 @@ export class Simulation {
       command: { kind: 'idle' },
       speedNow: 0,
       turnNow: 0,
+      stallDistanceMs: 0,
+      stallHeadingMs: 0,
     };
     this.takeMotors(this.drive);
   }
@@ -513,19 +651,23 @@ export class Simulation {
     const dt = ms / 1000;
     const t1 = this.time + ms;
     const before = new Map([...this.motors].map(([port, motor]) => [port, motor.angle]));
+    /** What each motor's reference asks this step, °/s: for telling a stall. */
+    const reference = new Map<PortName, number>();
 
-    for (const motor of this.motors.values()) {
+    for (const [port, motor] of this.motors) {
       if (motor.driven) continue;
       const command = motor.command;
-      if (command.kind === 'run' || command.kind === 'timed') {
+      if (command.kind === 'run' || command.kind === 'timed' || command.kind === 'stall') {
         const target = command.kind === 'timed' && t1 >= command.until ? 0 : command.target;
         const change = MOTOR_ACCELERATION * dt;
         motor.speed += Math.max(-change, Math.min(change, target - motor.speed));
         motor.angle += motor.speed * dt;
+        reference.set(port, motor.speed);
         if (command.kind === 'timed' && t1 >= command.until && motor.speed === 0)
           motor.command = { kind: 'idle' };
       } else if (command.kind === 'move') {
         const elapsed = (t1 - command.t0) / 1000;
+        reference.set(port, rampSpeedAt(command.ramp, elapsed));
         const angle = command.start + rampAt(command.ramp, elapsed);
         motor.speed = (angle - motor.angle) / dt;
         motor.angle = angle;
@@ -546,10 +688,14 @@ export class Simulation {
       let distance = now.distance;
       let heading = now.heading;
       const command = drive.command;
+      let speedRef = 0;
+      let turnRef = 0;
       if (command.kind === 'move') {
         const elapsed = (t1 - command.t0) / 1000;
         if (command.distance) distance = command.startDistance + rampAt(command.distance, elapsed);
         if (command.heading) heading = command.startHeading + rampAt(command.heading, elapsed);
+        speedRef = command.distance ? rampSpeedAt(command.distance, elapsed) : 0;
+        turnRef = command.heading ? rampSpeedAt(command.heading, elapsed) : 0;
         const total = Math.max(
           command.distance ? rampSeconds(command.distance) : 0,
           command.heading ? rampSeconds(command.heading) : 0,
@@ -563,7 +709,11 @@ export class Simulation {
         drive.turnNow += Math.max(-dh, Math.min(dh, command.turnRate - drive.turnNow));
         distance += drive.speedNow * dt;
         heading += drive.turnNow * dt;
+        speedRef = drive.speedNow;
+        turnRef = drive.turnNow;
       }
+      reference.set(drive.left, speedRef * perMm + turnRef * perTurn);
+      reference.set(drive.right, speedRef * perMm - turnRef * perTurn);
       const left = this.motor(drive.left);
       const right = this.motor(drive.right);
       const newLeft = distance * perMm + heading * perTurn;
@@ -599,7 +749,12 @@ export class Simulation {
       y: this.pose.y + forward * Math.sin(mid),
       heading: this.pose.heading + (turn * 180) / Math.PI,
     };
-    this.pose = this.againstWalls(next, forward, t1);
+    let pose = this.againstWalls(next, forward, t1);
+    if (this.physics) {
+      pose = this.againstSolids(pose, forward, t1, ms);
+      this.blockWheels(before, reference, pose, ms, t1);
+    }
+    this.pose = pose;
     this.time = t1;
     if (this.time >= this.nextFrame) this.record();
   }
@@ -677,6 +832,185 @@ export class Simulation {
       }
     }
     return pose;
+  }
+
+  /**
+   * The fixed objects and the objects it cannot push stop the robot, as the walls do: against a
+   * flat face it turns about the corner that touches until it lies flat, then stays (see the
+   * file's header). The objects it can push are moved here, by the physics engine.
+   */
+  private againstSolids(
+    next: { x: number; y: number; heading: number },
+    forward: number,
+    t: number,
+    ms: number,
+  ): { x: number; y: number; heading: number } {
+    const physics = this.physics!;
+    let pose = this.resolve(next, forward, t, physics.fixed, 0, 'touch');
+    const pushable = physics.pushable;
+    if (pushable) {
+      pushable.setRobot({ xMm: pose.x, yMm: pose.y, headingDeg: pose.heading });
+      pushable.step(ms);
+      const footprints = pushable.footprints();
+      const named = footprints.map((footprint, i) => ({
+        name: pushable.solids[i]!.name,
+        footprint,
+      }));
+      // Touching one it can push is only news; deeper than the tolerance, it is stuck.
+      this.resolve(pose, forward, t, named, -1, 'touch');
+      pose = this.resolve(pose, forward, t, named, STUCK_MM, 'stuck');
+      pushable.moved().forEach((mm, i) => {
+        if (mm > PUSHED_MM && !this.pushed.has(i)) {
+          this.pushed.add(i);
+          this.contacts.push({ t, kind: 'push', what: pushable.solids[i]!.name });
+        }
+      });
+    }
+    return pose;
+  }
+
+  /**
+   * Moves the robot out of each footprint it is more than `allowance` mm into (`allowance` < 0:
+   * only notes the touch), turning it flat against a face it pushes into.
+   */
+  private resolve(
+    next: { x: number; y: number; heading: number },
+    forward: number,
+    t: number,
+    obstacles: readonly { readonly name: string; readonly footprint: Footprint }[],
+    allowance: number,
+    kind: 'touch' | 'stuck',
+  ): { x: number; y: number; heading: number } {
+    const outline = this.robot.outline;
+    if (!outline) return next;
+    const seen = kind === 'touch' ? this.touching : this.stuck;
+    let pose = { ...next };
+    const placed = () => ({ x: pose.x, y: pose.y, headingDeg: pose.heading, ...outline });
+    for (const obstacle of obstacles) {
+      let contact = contactWith(placed(), obstacle.footprint);
+      if (!contact || contact.depth <= Math.max(0, allowance)) {
+        if (!contact) seen.delete(obstacle.name);
+        continue;
+      }
+      if (!seen.has(obstacle.name)) {
+        seen.add(obstacle.name);
+        this.contacts.push({ t, kind, what: obstacle.name });
+      }
+      if (allowance < 0) continue;
+      const a = pose.heading * RAD;
+      const sign = forward >= 0 ? 1 : -1;
+      const dx = sign * Math.cos(a);
+      const dy = sign * Math.sin(a);
+      const nx = -contact.normal.x;
+      const ny = -contact.normal.y;
+      if (contact.face && dx * nx + dy * ny > SQUARING_COS) {
+        const error = Math.atan2(dx * ny - dy * nx, dx * nx + dy * ny);
+        const most = Math.abs(forward) / (outline.maxY - outline.minY);
+        const delta = Math.max(-most, Math.min(most, error));
+        const cos = Math.cos(delta);
+        const sin = Math.sin(delta);
+        const rx = pose.x - contact.point.x;
+        const ry = pose.y - contact.point.y;
+        pose = {
+          x: contact.point.x + rx * cos - ry * sin,
+          y: contact.point.y + rx * sin + ry * cos,
+          heading: pose.heading + delta / RAD,
+        };
+        contact = contactWith(placed(), obstacle.footprint);
+      }
+      if (contact && contact.depth > allowance) {
+        const out = contact.depth - allowance + WALL_GAP_MM;
+        pose = { ...pose, x: pose.x + contact.normal.x * out, y: pose.y + contact.normal.y * out };
+      }
+    }
+    return pose;
+  }
+
+  /**
+   * A wheel that something stopped does not turn: its motor gets only what the wheel really did,
+   * a motor slower than the stall speed while its reference is not is counting towards a stall,
+   * and a drive base move waits while its wheels are held (see the file's header).
+   */
+  private blockWheels(
+    before: ReadonlyMap<PortName, number>,
+    reference: ReadonlyMap<PortName, number>,
+    pose: { x: number; y: number; heading: number },
+    ms: number,
+    t: number,
+  ): void {
+    const dt = ms / 1000;
+    const prev = this.pose;
+    const turn = (pose.heading - prev.heading) * RAD;
+    const mid = prev.heading * RAD + turn / 2;
+    const forward = (pose.x - prev.x) * Math.cos(mid) + (pose.y - prev.y) * Math.sin(mid);
+    const half = this.robot.trackMm / 2;
+    const achieved = new Map<PortName, number>([
+      [this.robot.left, forward - turn * half],
+      [this.robot.right, forward + turn * half],
+    ]);
+    const mmPerDegree = (Math.PI * this.robot.wheelDiameterMm) / 360;
+    const ratios: number[] = [];
+    for (const [port, motor] of this.motors) {
+      const turned = motor.angle - (before.get(port) ?? motor.angle);
+      const done = achieved.get(port);
+      let ratio = 1;
+      if (done !== undefined && Math.abs(turned) > 1e-9) {
+        // The program's degrees to the wheel's forward travel, as in step().
+        const shaft = motor.counterclockwise ? -turned : turned;
+        const mirrored = (port === this.robot.left ? 'left' : 'right') === this.robot.mirrored;
+        const told = (mirrored ? -shaft : shaft) * mmPerDegree;
+        ratio = Math.max(0, Math.min(1, done / told));
+        if (ratio > 1 - 1e-9) ratio = 1;
+        if (ratio < 1) {
+          motor.angle = (before.get(port) ?? motor.angle) + turned * ratio;
+          // A motor's own move waits too, as the drive base's does below.
+          if (!motor.driven && motor.command.kind === 'move') motor.command.t0 += (1 - ratio) * ms;
+        }
+        if (motor.driven) ratios.push(ratio);
+      }
+      motor.measured = (turned * ratio) / dt;
+      const wanted = Math.abs(reference.get(port) ?? 0);
+      if (wanted >= STALL_SPEED && Math.abs(motor.measured) < STALL_SPEED) {
+        const was = motor.stallMs;
+        motor.stallMs += ms;
+        if (was < STALL_MS && motor.stallMs >= STALL_MS) {
+          this.contacts.push({ t, kind: 'stall', what: port });
+        }
+      } else {
+        motor.stallMs = 0;
+      }
+    }
+    const drive = this.drive;
+    if (!drive) return;
+    if (drive.command.kind === 'idle') {
+      drive.stallDistanceMs = 0;
+      drive.stallHeadingMs = 0;
+    } else {
+      const l = this.motor(drive.left);
+      const r = this.motor(drive.right);
+      const refL = reference.get(drive.left) ?? 0;
+      const refR = reference.get(drive.right) ?? 0;
+      const held = (ref: number, got: number) =>
+        Math.abs(ref) >= STALL_SPEED && Math.abs(got) < STALL_SPEED;
+      const was = this.driveStalled();
+      drive.stallDistanceMs = held((refL + refR) / 2, (l.measured + r.measured) / 2)
+        ? drive.stallDistanceMs + ms
+        : 0;
+      drive.stallHeadingMs = held((refL - refR) / 2, (l.measured - r.measured) / 2)
+        ? drive.stallHeadingMs + ms
+        : 0;
+      if (!was && this.driveStalled()) this.contacts.push({ t, kind: 'stall', what: 'drive base' });
+    }
+    if (drive.command.kind !== 'move' || ratios.length === 0) return;
+    const held = ratios.reduce((sum, r) => sum + r, 0) / ratios.length;
+    if (held >= 1 - 1e-9) return;
+    // The trajectory waits while the wheels are held, and takes what the wall did to the other
+    // control as its own (see the file's header).
+    const command = drive.command;
+    command.t0 += (1 - held) * ms;
+    const now = this.counted(drive);
+    if (!command.heading) command.startHeading = now.heading;
+    if (!command.distance) command.startDistance = now.distance;
   }
 
   /** The last frame, so playback ends where the robot did. */

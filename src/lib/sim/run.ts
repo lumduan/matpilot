@@ -18,6 +18,7 @@ export async function runOnMat(input: SimInput, timeoutMs = 30_000): Promise<Sim
           sensorsMissing: [],
           programDrive: null,
           wallContacts: [],
+          physics: null,
         });
       }, timeoutMs);
       worker.addEventListener(

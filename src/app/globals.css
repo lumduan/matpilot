@@ -2999,6 +2999,22 @@ code {
   justify-self: start;
 }
 
+.mats-area-solid {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: 0.35rem 0.6rem;
+  align-items: end;
+  padding: 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+}
+
+.mats-area-solid .field-hint,
+.mats-area-solid .field-check {
+  grid-column: 1 / -1;
+}
+
 .mat-view {
   position: relative;
   flex: 1;
@@ -3243,6 +3259,14 @@ code {
   stroke-width: 3;
   stroke-dasharray: 6 5;
   stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.mat-pushed rect,
+.mat-pushed circle {
+  fill: rgb(37 99 235 / 45%);
+  stroke: #1d4ed8;
+  stroke-width: 2;
   vector-effect: non-scaling-stroke;
 }
 

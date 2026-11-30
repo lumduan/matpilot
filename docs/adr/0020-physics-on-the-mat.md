@@ -294,6 +294,96 @@ repository yet: 13c can take them as its test models.
     as not connected.
 - **`game-block.ldr`:** 16 Technic bricks 1 × 4, 32 × 32 × 40 mm.
 
+## Step 13a, built (2026-11-30)
+
+The maintainer asked for the physics to be built overnight, in the parts that can be built and
+checked in the simulator without them ("พัฒนาระบบฟิสิกเองยาวๆ ข้ามคืน ... ในส่วนที่คุณทำเองแล้ว
+sim ทดสอบเองได้"). 13a is built; the choices made while building it are below, for the
+maintainer to review.
+
+### What a run does with physics
+
+- **The robot is stopped by:**
+  - the mat's walls (milestone 14's rule, unchanged);
+  - the fixed objects, by the same rule against each flat face, so it squares up on a box as on a
+    wall;
+  - an object it cannot push, for example one pinned against a wall.
+- **Its wheels stop where it is stopped:** they do not slip. So its motors fall behind and stall
+  by the firmware's rule (section 2, and `src/lib/sim/engine.ts`'s header):
+  - **a motor:** slower than 20 °/s while its reference is not, for 200 ms;
+  - **the drive base:** when its distance control or its heading control is held. Each takes its
+    motors' stall speed and time (FW `lib/pbio/src/drivebase.c#L57-L76`, `#L1049-L1072`).
+- **While stalled, a move waits** ("This compensates for any time we may have spent pausing when
+  the motor was stalled": FW `lib/pbio/src/control.c#L248-L250`). A move is done only on its
+  target (`control.c#L93-L145`), and nothing in v4.1.3 sets "stop on stall" for the drive base.
+  So `straight()` into a wall keeps the program waiting, as the firmware says it does on the hub.
+  The run's review then says the time ran out while the robot was held. This is read from the
+  firmware, not yet seen on the hub: compatibility check 20.
+- **What a program can now ask:**
+  - `run_until_stalled()` runs a drive wheel's motor until it stalls, stops it, and gives the
+    angle (FW `pybricks/common/pb_type_motor.c#L345-L370`, `#L308-L316`);
+  - `Motor.stalled()` and `DriveBase.stalled()` answer.
+  - On a motor that turns nothing the mat can stop (a claw, before moving parts in 13c), the run
+    says so and stops.
+- **Pushing:** the robot pushes the objects that have a weight. Rapier's deterministic build
+  moves them, each a dynamic body on the floor, with the walls and the fixed objects round it.
+- **Sensors:** the distance and touch sensors see the objects where they are now: turned boxes,
+  and discs for cylinders and balls.
+- **Two runs of the same program give the same result** to the last digit (a test).
+- **With physics off** (a switch on the Run tab), a run is as before: the wheels slip at the
+  wall, the robot drives through objects, and nothing stalls.
+
+### On the page
+
+- **Mat tab:** a "Solid object" area has a shape (box, cylinder or ball), a height, a weight in
+  grams from a kitchen scale, and **Fixed**. Mat files are version 2. An object marked before
+  has no weight, so it stops the robot.
+- **Run tab:** **Physics: solid objects and stalls**, on by default.
+- **The run:**
+  - the playback draws each pushed object where it is;
+  - the review lists, with times, what was touched and pushed, what would not move further, and
+    which motors and the drive base stalled;
+  - it names the objects that ended inside a target.
+
+### Choices made while building, for the maintainer
+
+1. **The engine's package:** `@dimforge/rapier3d-deterministic-compat` 0.21.0. It is the same
+   deterministic build as ADR's section 3, packed as one ES module with its WebAssembly inside:
+   4.37 MB, 1.66 MB gzipped.
+   - The plain package's modules import each other without file extensions and import the
+     `.wasm` as a module, which a browser cannot load without a bundler step.
+   - The cost: about 0.5 MB more to download than the separate `.wasm` (1.17 MB gzipped).
+   - It is served from `/vendor/rapier/`, checked by `verify-export.mjs`, with its licence in
+     NOTICE, and the worker loads it only when the mat has an object the robot can push.
+2. **Rapier moves the objects; the robot's own stops are two-dimensional**, as the walls' were.
+   So squaring up on a wall or a fixed face still ends as the Path tab's Wall move plans it, and
+   a mat with only walls and fixed objects never downloads the engine.
+3. **Not weighed means it does not move.** Typing a weight lets the robot push it, unless
+   **Fixed** is ticked.
+4. **While held, the drive base takes the turn the wall gave it as its own heading.** A
+   simplification: the real one may fight the wall a little.
+5. **A held motor is taken to be at its maximum torque**, so `duty_limit` is not modelled:
+   blocking is all or nothing.
+6. **Physics is on by default.** It changes a run only where something stops the robot.
+
+### Found while building
+
+- **A body at rest sleeps,** and the robot coming at it did not wake it in time: the robot sank
+  44 mm into a box before the box moved, against 0.1 mm with the box awake. The world now wakes
+  every object the robot comes near.
+- **The engine trial, in Node on the build server:**
+  - Rapier initialised in 161 ms;
+  - pushing a box for 10 s of run (2,000 steps of 5 ms) took 0.43 s;
+  - two runs gave the same numbers.
+  - The browser's load time on a school laptop is still to be measured: compatibility check 18.
+
+### Not built yet
+
+- objects made from a LEGO model (`.ldr`): objects are boxes, cylinders and balls for now;
+- the blocks "run until it stalls" and "is stalled?";
+- the Docs;
+- 13b to 13d.
+
 ## Consequences (as accepted)
 
 - **Roadmap:** milestone 13, after milestones 7 and 10.

@@ -11,6 +11,9 @@
 //   need.
 // - ADR 0016: MicroPython's WebAssembly port, which runs a program on a mat. Its loader is copied
 //   as .js for the same reason as pdf.js's worker.
+// - ADR 0020: the physics engine, Rapier's deterministic build (Apache-2.0), as one ES module with
+//   its WebAssembly inside (the "-compat" package), with its licence; loaded by the run's worker
+//   only when a mat has an object the robot can push. Copied as .js, like MicroPython's loader.
 // - ADR 0017: the LDraw parts' sizes and the shapes the 3D view draws, with the colours
 //   (LDConfig.ldr) and the library's licence files (made from the LDraw parts library by
 //   scripts/ldraw-library.mjs and committed in third_party/ldraw/), for making a robot from a LEGO
@@ -69,6 +72,15 @@ mkdirSync(micropythonOut, { recursive: true });
 copyFileSync(join(micropythonDir, 'micropython.mjs'), join(micropythonOut, 'micropython.js'));
 copyFileSync(join(micropythonDir, 'micropython.wasm'), join(micropythonOut, 'micropython.wasm'));
 console.log('Vendored MicroPython (loader and WebAssembly) to public/vendor/micropython/.');
+
+// Rapier (ADR 0020, step 13a). Its "exports" hide package.json; dist/rapier.cjs is its main entry.
+const rapierDist = dirname(require.resolve('@dimforge/rapier3d-deterministic-compat'));
+const rapierOut = join(vendorDir, 'rapier');
+rmSync(rapierOut, { recursive: true, force: true });
+mkdirSync(rapierOut, { recursive: true });
+copyFileSync(join(rapierDist, 'rapier.mjs'), join(rapierOut, 'rapier.js'));
+copyFileSync(join(rapierDist, '..', 'LICENSE'), join(rapierOut, 'LICENSE'));
+console.log('Vendored Rapier (deterministic, WebAssembly inside) to public/vendor/rapier/.');
 
 // LDraw (ADR 0017): committed in the repository, copied as is.
 const ldrawDir = join(root, 'third_party', 'ldraw');
