@@ -12,7 +12,7 @@ import {
 } from '@/lib/ldraw/pack';
 import type { BoxTable } from '@/lib/ldraw/parts';
 import { partTag, type ModelRobot } from '@/lib/ldraw/robot-from-model';
-import type { ModelView, Outline } from '@/lib/ldraw/view3d';
+import type { ModelView, Outline, TurnedPart } from '@/lib/ldraw/view3d';
 
 /**
  * The 3D view of a LEGO model in the model dialog (ADR 0017, step 10a-2): packs the model with
@@ -64,6 +64,8 @@ export function useModelView3d(
   file: { readonly fileName: string; readonly text: string } | null,
   found: ModelRobot | null,
   boxes: BoxTable | null,
+  /** Moving parts turned for "try it" (ADR 0020, 13c). */
+  turn: readonly TurnedPart[] = [],
 ) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const labelsRef = useRef<HTMLDivElement>(null);
@@ -128,6 +130,11 @@ export function useModelView3d(
   useEffect(() => {
     if (state.status === 'ready' && found) viewRef.current?.place(found.frame, outlines);
   }, [state, found, outlines]);
+
+  const turnKey = JSON.stringify(turn);
+  useEffect(() => {
+    if (state.status === 'ready') viewRef.current?.turn(JSON.parse(turnKey) as TurnedPart[]);
+  }, [state, turnKey]);
 
   return { canvasRef, labelsRef, state };
 }

@@ -21,7 +21,46 @@ export interface Outline {
 export interface ModelView {
   /** Stands the model in another ROBOT frame (the front turned round) with its outlines. */
   readonly place: (frame: ModelRobot['frame'], outlines: readonly Outline[]) => void;
+  /** Turns moving parts (submodels) about their own axes, degrees (ADR 0020, 13c). */
+  readonly turn: (parts: readonly TurnedPart[]) => void;
   readonly dispose: () => void;
+}
+
+/** A submodel turned about one of its own axes by an angle, degrees, right-handed. */
+export interface TurnedPart {
+  readonly name: string;
+  readonly axis: 'x' | 'y' | 'z';
+  readonly angle: number;
+}
+
+/**
+ * Turns each named submodel's group about its own axis, from where the model placed it. The
+ * loader names a submodel's group by its file name.
+ */
+function turnSubmodels(
+  THREE: typeof import('three'),
+  root: InstanceType<typeof THREE.Object3D>,
+  parts: readonly TurnedPart[],
+) {
+  const named = parts.map((part) => ({ ...part, key: part.name.trim().toLowerCase() }));
+  root.traverse((object) => {
+    const name = object.name.trim().toLowerCase();
+    if (!name) return;
+    const part = named.find((each) => name === each.key || name.endsWith(`/${each.key}`));
+    if (!part) return;
+    const base =
+      (object.userData.baseQuaternion as InstanceType<typeof THREE.Quaternion> | undefined) ??
+      object.quaternion.clone();
+    object.userData.baseQuaternion = base;
+    const axis = new THREE.Vector3(
+      part.axis === 'x' ? 1 : 0,
+      part.axis === 'y' ? 1 : 0,
+      part.axis === 'z' ? 1 : 0,
+    );
+    object.quaternion
+      .copy(base)
+      .multiply(new THREE.Quaternion().setFromAxisAngle(axis, (part.angle * Math.PI) / 180));
+  });
 }
 
 /** ROBOT frame (mm) to three.js. */
@@ -205,6 +244,10 @@ export async function createModelView(
 
   return {
     place,
+    turn: (parts) => {
+      turnSubmodels(THREE, model, parts);
+      render();
+    },
     dispose: () => {
       observer.disconnect();
       controls.dispose();
@@ -254,8 +297,15 @@ export interface RunViewSetup {
     readonly picture: ImageBitmap | null;
   };
   readonly robot: {
-    /** Its LEGO model, packed (./pack.ts), and the ROBOT frame it was worked out in; or `null`. */
-    readonly model: { readonly packed: string; readonly frame: ModelRobot['frame'] } | null;
+    /**
+     * Its LEGO model, packed (./pack.ts), the ROBOT frame it was worked out in, and its moving
+     * parts in the order of each frame's `parts` angles; or `null`.
+     */
+    readonly model: {
+      readonly packed: string;
+      readonly frame: ModelRobot['frame'];
+      readonly moving?: readonly { readonly name: string; readonly axis: 'x' | 'y' | 'z' }[];
+    } | null;
     /** Its outline in the ROBOT frame and its height, mm: drawn as a box when it has no model. */
     readonly outline: {
       readonly minX: number;
@@ -284,6 +334,8 @@ export interface RunView {
   readonly show: (
     pose: { readonly xMm: number; readonly yMm: number; readonly headingDeg: number },
     objects: readonly ObjectPose[] | null,
+    /** The moving parts' angles, degrees (13c). */
+    parts?: readonly number[] | null,
   ) => void;
   readonly dispose: () => void;
 }
@@ -393,6 +445,7 @@ export async function createRunView(
   const robot = new THREE.Group();
   scene.add(robot);
   let drawnModel = false;
+  let modelGroup: InstanceType<typeof THREE.Group> | null = null;
   if (setup.robot.model) {
     try {
       const { LDrawLoader } = await import('three/addons/loaders/LDrawLoader.js');
@@ -429,6 +482,7 @@ export async function createRunView(
       );
       holder.add(model);
       robot.add(holder);
+      modelGroup = model;
       drawnModel = true;
     } catch {
       // Drawn as a box below.
@@ -481,7 +535,15 @@ export async function createRunView(
   resize();
 
   return {
-    show: (pose, objects) => {
+    show: (pose, objects, parts) => {
+      const moving = setup.robot.model?.moving ?? [];
+      if (modelGroup && parts && moving.length > 0) {
+        turnSubmodels(
+          THREE,
+          modelGroup,
+          moving.map((part, i) => ({ ...part, angle: parts[i] ?? 0 })),
+        );
+      }
       // The camera follows the robot, keeping the turn and zoom the viewer chose.
       const shift = new THREE.Vector3(pose.xMm, 0, -pose.yMm).sub(controls.target);
       controls.target.add(shift);

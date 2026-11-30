@@ -417,8 +417,16 @@ view from above, and **From above** goes back. No new physics: it draws the run'
 
 ## Steps 13c and 13d in the engine, built (2026-12-01)
 
-The simulation now turns a robot's moving parts and lets a claw grip. The page cannot set the
-parts yet (next: the Robots page's model dialog, and the 3D view turning them).
+The simulation now turns a robot's moving parts and lets a claw grip.
+
+**On the page (built the same night):**
+
+- the Robots page's model dialog lists every submodel under **Moving parts**, each with the
+  motor that turns it, the axis and the gear ratio;
+- **Try it** turns the motors in the 3D view;
+- a run with physics takes the moving parts from the robot's model;
+- the run in 3D turns them;
+- the Robots Docs have "Parts that move", and compatibility check 22 compares a real claw.
 
 - **What a moving part is** (D4): a submodel of the robot's LEGO model, its origin on its axle,
   turned about one of its own axes by a motor through a gear ratio.

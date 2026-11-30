@@ -1056,6 +1056,14 @@ a kitchen scale first, and type its weight on the Mat tab.
     wait end when the claw is closed? These blocks follow the firmware (cited in
     `src/lib/blocks/pybricks.ts`) and are not yet seen on the hub.
 
+Check 22 is moving parts and a claw (ADR 0020, steps 13c and 13d).
+
+22. Build a claw in Studio with each finger a submodel whose origin is on its axle (straight
+    beams, not L-shaped ones), set its moving parts on the Robots page, and put a block of known
+    weight between the fingers on a mat. With "motor … run … until it stalls", note the angle
+    where the motor stops, on the page and on the hub, and whether the real claw holds the block
+    while the robot turns and drives.
+
 ### Mats results
 
 | Date       | Browser    | OS         | Mat                                             | Result                                                       |

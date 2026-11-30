@@ -15,7 +15,8 @@ export type BoxTableState =
 
 let loaded: Promise<BoxTable> | null = null;
 
-function load(): Promise<BoxTable> {
+/** The parts' sizes, fetched once per visit (also for a run with moving parts, ADR 0020 13c). */
+export function loadBoxTable(): Promise<BoxTable> {
   loaded ??= fetch(BOX_TABLE_URL)
     .then((response) => {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -37,7 +38,7 @@ export function useLdrawBoxes(): BoxTableState {
   const [state, setState] = useState<BoxTableState>({ status: 'loading' });
   useEffect(() => {
     let live = true;
-    load().then(
+    loadBoxTable().then(
       (table) => live && setState({ status: 'ready', table }),
       (error: unknown) =>
         live &&
