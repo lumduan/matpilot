@@ -132,6 +132,7 @@ export function MatView({
   onPlanDrag,
   onPlanEdit,
   onPick,
+  planSpread = null,
 }: {
   mat: Mat;
   picture: ImageBitmap | null;
@@ -163,6 +164,12 @@ export function MatView({
   onPlanEdit?: (value: number, done: boolean) => void;
   /** A tap on the mat with the pick tool. */
   onPick?: (point: Point) => void;
+  /** How sure, for the highlighted move of a path (ADR 0021, 14e): where 9 in 10 pretend runs end. */
+  planSpread?: {
+    readonly center: { readonly xMm: number; readonly yMm: number };
+    readonly radiusMm: number;
+    readonly ends: readonly { readonly xMm: number; readonly yMm: number }[];
+  } | null;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -866,6 +873,19 @@ export function MatView({
               r={Math.max(spread.radiusMm, 1)}
             />
             {spread.ends.map((end, index) => (
+              <circle key={index} className="mat-spread-end" cx={end.xMm} cy={H - end.yMm} r={4} />
+            ))}
+          </g>
+        )}
+        {planSpread && (
+          <g className="mat-spread-ends" data-testid="mat-plan-spread">
+            <circle
+              className="mat-spread-ring"
+              cx={planSpread.center.xMm}
+              cy={H - planSpread.center.yMm}
+              r={Math.max(planSpread.radiusMm, 1)}
+            />
+            {planSpread.ends.map((end, index) => (
               <circle key={index} className="mat-spread-end" cx={end.xMm} cy={H - end.yMm} r={4} />
             ))}
           </g>
