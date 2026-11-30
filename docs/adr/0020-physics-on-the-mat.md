@@ -149,7 +149,7 @@ before gzip (ADR 0016).
    - The engine moves it as the program asks. It stops when blocked, and its motor stalls, as in
      13a.
    - A "run until stalled" block comes with its citation, Python reader, vocabulary word and
-     Every block entry.
+     Every block entry. ➡️ Built earlier, with 13a, as two blocks: see "Step 13a, built".
 4. **13d · Grab and let go ("glue").**
    - When both sides of a claw touch an object and the claw's motor has stalled closing, the
      object is fixed to the claw and moves with the robot.
