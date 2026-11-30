@@ -22,6 +22,7 @@ import {
   needFollow,
   needImport,
   needLine,
+  needWall,
   negated,
   portDevice,
   portDeviceAt,
@@ -44,6 +45,7 @@ import {
   untilLineHelper,
   type LineEdge,
 } from '../robots/line-program';
+import { WALL_NAMES, WALL_SECONDS_DEFAULT, squareOnWallHelper } from '../robots/wall-program';
 
 /** "set movement speed": shared with a path drawn on the mat (../robots/drive-program.ts). */
 const SET_MOVEMENT_SPEED = movementSpeedHelper(ROBOT.robot);
@@ -185,6 +187,16 @@ export function registerSimpleGenerators(): void {
     // The helper beeps when it gives up.
     const hub = hubName();
     return `${helper(LINE_NAMES.followUntil, followUntilHelper(robot, hub))}(${sensor}, ${followEdge(block)}, ${other})\n`;
+  };
+  // "square up on the wall" (ADR 0021, D6): both wheel motors push for a time, then the drive base
+  // counts from here (../robots/wall-program.ts, which cites the Pybricks names it uses).
+  forBlock['mp_square_wall'] = (block) => {
+    const robot = robotName(block);
+    needWall();
+    need('pybricks.tools', 'wait');
+    const direction = block.getFieldValue('DIRECTION') === 'FORWARD' ? '1' : '-1';
+    const ms = milliseconds(block, 'SECONDS', String(WALL_SECONDS_DEFAULT));
+    return `${helper(WALL_NAMES.square, squareOnWallHelper(ROBOT.left, ROBOT.right, robot))}(${direction}, ${ms})\n`;
   };
   forBlock['mp_move_stop'] = (block) => `${robotName(block)}.brake()\n`;
   forBlock['mp_move_speed'] = (block) => {

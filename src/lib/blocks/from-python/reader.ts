@@ -20,6 +20,7 @@ import { FUNCTION_BLOCKS } from '../functions';
 import { MOTORS, ROBOT, formatNumber, portDeviceName } from '../generator-context';
 import { DEVICES, type DeviceType, type PortName } from '../pybricks';
 import { LINE_NAMES, LINE_TARGETS } from '../../robots/line-program';
+import { WALL_NAMES } from '../../robots/wall-program';
 import { SHARED_BLOCKS } from '../shared';
 import { NOTE_OPTIONS } from '../simple-definitions';
 import { COLOR_VALUE_BLOCK, MAX_CASES, MIN_CASES, SWITCH_BLOCK, SWITCH_VALUE } from '../switch';
@@ -212,6 +213,7 @@ const KNOWN_CALLS = [
   LINE_NAMES.setLine,
   LINE_NAMES.follow,
   LINE_NAMES.followUntil,
+  WALL_NAMES.square,
   'hub.light.on',
   'hub.light.off',
   'hub.display.icon',
@@ -1373,6 +1375,33 @@ export class Reader {
       : null;
   }
 
+  /**
+   * "square up on the wall" (ADR 0021, D6): `square_on_wall(-1, 1000)`; -1 is backward, 1 forward,
+   * then how long it pushes in ms (the block's seconds × 1000).
+   */
+  private squareOnWall(expression: SyntaxNode, args: readonly SyntaxNode[]): BlockState | null {
+    const usage = `“square up on the wall” writes ${WALL_NAMES.square}(-1, 1000): -1 backward or 1 forward, then how long it pushes in ms.`;
+    if (args.length !== 2) return this.fail(expression, usage);
+    const way = this.src.number(args[0]!);
+    if (way !== 1 && way !== -1) {
+      return this.fail(args[0]!, 'The direction is -1 (backward) or 1 (forward).');
+    }
+    const seconds = this.unscaled(args[1]!, 1000, 'mp_square_wall', 'SECONDS');
+    if (seconds === undefined) {
+      return this.fail(
+        args[1]!,
+        'The block pushes for seconds: write the time in ms as a number, or seconds * 1000.',
+      );
+    }
+    return seconds
+      ? {
+          type: 'mp_square_wall',
+          fields: { DIRECTION: way === 1 ? 'FORWARD' : 'BACKWARD' },
+          inputs: { SECONDS: seconds },
+        }
+      : null;
+  }
+
   /** The 5×5 picture of `hub.display.icon([[...], ...])`, as the picture field's value. */
   private picture(node: SyntaxNode, report = true): string | null {
     const fail = (at: SyntaxNode, message: string) => (report ? this.fail(at, message) : null);
@@ -1563,6 +1592,8 @@ export class Reader {
         return noKeywords()
           ? this.followLine(expression, dotted === LINE_NAMES.followUntil, args)
           : this.fail(expression);
+      case WALL_NAMES.square:
+        return noKeywords() ? this.squareOnWall(expression, args) : this.fail(expression);
       case 'hub.light.on': {
         const color = count(1)
           ? this.enumValue(args[0], 'Color', 'mp_light_button', 'COLOR')

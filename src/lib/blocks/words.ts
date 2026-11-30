@@ -45,6 +45,7 @@ export const BLOCK_SYNONYMS: Readonly<Record<string, readonly string[]>> = {
     'junction',
     'until',
   ],
+  mp_square_wall: ['wall', 'square', 'square up', 'align', 'reset', 'bump', 'back up'],
   mp_move_start: ['drive', 'go', 'forward', 'start'],
   mp_move_start_steering: ['drive', 'steer', 'curve', 'arc'],
   mp_move_stop: ['halt', 'brake', 'stop'],

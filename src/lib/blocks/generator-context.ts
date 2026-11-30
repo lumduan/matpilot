@@ -7,6 +7,7 @@
 import * as Blockly from 'blockly/core';
 import { Order, pythonGenerator } from 'blockly/python';
 import { LINE_NAMES } from '../robots/line-program';
+import { WALL_NAMES } from '../robots/wall-program';
 import { PORTS, type PortName } from './pybricks';
 import { SETUP_MODULE } from './tabs';
 
@@ -92,6 +93,8 @@ export const SIMPLE_RESERVED: readonly string[] = [
   // "set the line", "move … until … sees …" and "follow the line" (ADR 0021,
   // ../robots/line-program.ts).
   ...Object.values(LINE_NAMES),
+  // "square up on the wall" (ADR 0021, ../robots/wall-program.ts).
+  ...Object.values(WALL_NAMES),
 ];
 
 /** One control of the controller and what the program does with it. */
@@ -149,6 +152,11 @@ export interface Needs {
    * (followConfig()).
    */
   follow: boolean;
+  /**
+   * The robot squares up on a wall (ADR 0021, D6), so Config says how hard the wheels push
+   * (wallConfig() in ../robots/wall-program.ts).
+   */
+  wall: boolean;
   /** Problems a block found with itself while making its Python. */
   readonly blockProblems: { readonly blockId: string; readonly message: string }[];
 }
@@ -174,6 +182,7 @@ export function beginNeeds(): Needs {
     line: false,
     lineSearch: false,
     follow: false,
+    wall: false,
     blockProblems: [],
   };
   return needs;
@@ -267,6 +276,11 @@ export function needLine(search: boolean): void {
 export function needFollow(search: boolean): void {
   needLine(search);
   if (needs) needs.follow = true;
+}
+
+/** The robot squares up on a wall (ADR 0021, D6): Config says how hard the wheels push. */
+export function needWall(): void {
+  if (needs) needs.wall = true;
 }
 
 /** Marks the block as using the Xbox controller. */
