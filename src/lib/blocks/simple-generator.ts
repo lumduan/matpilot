@@ -19,6 +19,7 @@ import {
   motorSpeed,
   motorSpeedAt,
   need,
+  needFollow,
   needImport,
   needLine,
   negated,
@@ -33,10 +34,15 @@ import { MOVEMENT_SPEED_FUNCTION, movementSpeedHelper } from '../robots/drive-pr
 import {
   DEFAULT_LINE,
   LINE_NAMES,
+  edgeNumber,
+  followHelper,
+  followUntilHelper,
   seesLineHelper,
   setLineHelper,
+  steerHelper,
   untilColorHelper,
   untilLineHelper,
+  type LineEdge,
 } from '../robots/line-program';
 
 /** "set movement speed": shared with a path drawn on the mat (../robots/drive-program.ts). */
@@ -147,6 +153,38 @@ export function registerSimpleGenerators(): void {
     const onLine = arg(block, 'ON_LINE', String(DEFAULT_LINE.onLine));
     const onMat = arg(block, 'ON_MAT', String(DEFAULT_LINE.onMat));
     return `${helper(LINE_NAMES.setLine, setLineHelper())}(${onLine}, ${onMat})\n`;
+  };
+  // "follow the line" (ADR 0021, D8): one sensor on one edge, steered by steer_on_line. The second
+  // sensor of "… until … sees the line" looks for a line across the way.
+  const followEdge = (block: Blockly.Block) => edgeNumber(block.getFieldValue('EDGE') as LineEdge);
+  const steer = (robot: string) => {
+    need('pybricks.tools', 'wait');
+    helper(LINE_NAMES.steer, steerHelper(robot));
+  };
+  forBlock['mp_follow_line'] = (block) => {
+    const robot = robotName(block);
+    const sensor = portDevice(block, 'PORT', 'ColorSensor');
+    needFollow(false);
+    steer(robot);
+    const mm = arg(block, 'MM', '0');
+    return `${helper(LINE_NAMES.follow, followHelper(robot))}(${sensor}, ${followEdge(block)}, ${mm})\n`;
+  };
+  forBlock['mp_follow_line_until'] = (block) => {
+    const robot = robotName(block);
+    const sensor = portDevice(block, 'PORT', 'ColorSensor');
+    const other = portDevice(block, 'STOP_PORT', 'ColorSensor');
+    if (other === sensor) {
+      blockProblem(
+        block,
+        'This block needs two colour sensors: choose another port for the one that looks for the crossing line.',
+      );
+    }
+    needFollow(true);
+    helper(LINE_NAMES.seesLine, seesLineHelper());
+    steer(robot);
+    // The helper beeps when it gives up.
+    const hub = hubName();
+    return `${helper(LINE_NAMES.followUntil, followUntilHelper(robot, hub))}(${sensor}, ${followEdge(block)}, ${other})\n`;
   };
   forBlock['mp_move_stop'] = (block) => `${robotName(block)}.brake()\n`;
   forBlock['mp_move_speed'] = (block) => {

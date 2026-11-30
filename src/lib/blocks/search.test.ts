@@ -103,6 +103,17 @@ describe('searching the blocks', () => {
     expect(find('set_line')).toContainEqual(['Movement', 'mp_line_set']);
   });
 
+  it('finds the blocks that follow a line (ADR 0021, 14d)', () => {
+    for (const type of ['mp_follow_line', 'mp_follow_line_until']) {
+      for (const words of ['follow', 'line follower', 'track', 'edge', 'black line', 'line']) {
+        expect(find(words), `${type}: ${words}`).toContainEqual(['Movement', type]);
+      }
+    }
+    expect(find('crossing')).toContainEqual(['Movement', 'mp_follow_line_until']);
+    expect(find('follow_line')).toContainEqual(['Movement', 'mp_follow_line']);
+    expect(find('follow_line_until')).toContainEqual(['Movement', 'mp_follow_line_until']);
+  });
+
   it('finds a block by the Python it makes', () => {
     expect(find('straight')).toContainEqual(['Movement', 'mp_move']);
     expect(find('run_angle')).toContainEqual(['Motors', 'mp_motor_run_for']);

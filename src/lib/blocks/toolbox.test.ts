@@ -9,6 +9,7 @@ import {
   defaultMotorPorts,
   defaultMotorSet,
   defaultMovementPorts,
+  defaultSecondColourPort,
   defaultSensorPort,
   motorsFlyout,
   movementFlyout,
@@ -176,6 +177,26 @@ describe('simple flyouts', () => {
     expect(defaultSensorPort(NO_HINTS, 'color')).toBe('D');
     expect(defaultSensorPort(NO_HINTS, 'distance')).toBe('E');
     expect(defaultSensorPort(NO_HINTS, 'force')).toBe('F');
+  });
+
+  it('give “follow the line … until … sees the line” two different colour sensors', () => {
+    const fields = (state: SimpleToolboxState) =>
+      blocksIn(movementFlyout(state)).find((item) => item.type === 'mp_follow_line_until')
+        ?.fields as Record<string, unknown>;
+    // Without a hub: D, as every colour block, and C, the bench's free port.
+    expect(fields(NO_HUB)).toEqual({ PORT: 'D', EDGE: 'LEFT', STOP_PORT: 'C' });
+    // Two colour sensors the hub sees.
+    const two = hintsFromKey('A=motor:49 B=motor:49 C=color:61 D=- E=color:61 F=-');
+    expect(fields({ hints: two, movement: null })).toEqual({
+      PORT: 'C',
+      EDGE: 'LEFT',
+      STOP_PORT: 'E',
+    });
+    // One colour sensor: a port that holds nothing, off the wheels.
+    expect(defaultSecondColourPort({ hints: BENCH, movement: null }, 'D')).toBe('C');
+    const one = hintsFromKey('A=motor:49 B=motor:49 C=motor:48 D=color:61 E=- F=force:63');
+    expect(defaultSecondColourPort({ hints: one, movement: null }, 'D')).toBe('E');
+    expect(defaultSecondColourPort({ hints: NO_HINTS, movement: ['C', 'E'] }, 'D')).toBe('A');
   });
 
   it('keep motor blocks off the robot’s wheels', () => {
