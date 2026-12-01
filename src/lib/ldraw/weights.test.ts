@@ -1,0 +1,66 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { readLdraw } from './model';
+import { partBox } from './parts';
+import { robotFromModel } from './robot-from-model';
+import { realBoxTable } from './test-models';
+import { PART_WEIGHTS, PLASTIC_G_PER_MM3, modelWeight, partWeight } from './weights';
+
+const table = realBoxTable();
+const volumeMm3 = (name: string) => {
+  const box = partBox(name, table)!;
+  return [0, 1, 2].reduce((v, i) => v * (box.max[i]! - box.min[i]!) * 0.4, 1);
+};
+
+describe('the parts’ published weights (ADR 0020, D6 as amended on 2026-12-01)', () => {
+  it('give each figure with its page', () => {
+    for (const [name, figure] of PART_WEIGHTS) {
+      expect(figure.grams, name).toBeGreaterThan(0);
+      expect(figure.sources.length, name).toBeGreaterThan(0);
+      for (const url of figure.sources) expect(url, name).toMatch(/^https:\/\//);
+    }
+    // The hub counts its battery: 63 g (LEGO Education) and 86.7 g (BrickLink).
+    expect(PART_WEIGHTS.get('45601')!.grams).toBeCloseTo(149.7, 6);
+  });
+
+  it('find a part by its plain number, as the size table does', () => {
+    expect(partWeight('54696p01')).toBe(PART_WEIGHTS.get('54696'));
+    expect(partWeight('37308c01')).toBe(PART_WEIGHTS.get('37308'));
+    expect(partWeight('39367p01')).toBe(PART_WEIGHTS.get('39367'));
+    expect(partWeight('3001')).toBeNull();
+  });
+
+  it('count a part with no figure by its size, near the plastic parts’ middle', () => {
+    // The plastic parts' grams per mm³ of their box: the constant is their median, rounded.
+    const ratios = ['32523', '32316', '32524', '40490', '32525', '41239', '32278', '18654']
+      .concat(['32449', '39790', '64179', '6558', '3673', '43093', '3706', '3705', '32073'])
+      .concat(['3648', '60483', '39369'])
+      .map((name) => PART_WEIGHTS.get(name)!.grams / volumeMm3(name))
+      .sort((a, b) => a - b);
+    const median = ratios[Math.floor(ratios.length / 2)]!;
+    expect(Math.abs(median - PLASTIC_G_PER_MM3)).toBeLessThan(0.00002);
+  });
+
+  it('add up the example claw robot', () => {
+    const text = readFileSync(join(process.cwd(), 'src/lib/ldraw/fixtures/claw-bot.ldr'), 'utf8');
+    const read = readLdraw(text, 'claw-bot.ldr');
+    if (!read.ok) throw new Error(read.message);
+    const weight = modelWeight(read.model, table);
+    // Hub and battery 149.7, two large motors 141.96, a medium one 49.53, two colour sensors
+    // 25.7, two wheels 28.6, the frame 12.96, the ball caster 9.04, and beams, axles and gears
+    // 12.14 g.
+    expect(weight).toEqual({
+      grams: weight.listedGrams,
+      listed: 23,
+      listedGrams: expect.closeTo(429.63, 2) as number,
+      bySize: 0,
+      bySizeGrams: 0,
+      unknown: 0,
+    });
+    // Its box would have said about twice the caster's weight: an H-shaped beam is mostly air.
+    expect(volumeMm3('39370c01') * PLASTIC_G_PER_MM3).toBeGreaterThan(18);
+    const found = robotFromModel(read.model, table);
+    expect(found.ok && found.robot.weight).toEqual(weight);
+  });
+});

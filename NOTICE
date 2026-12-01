@@ -474,3 +474,18 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+
+==============================================================================
+LEGO part weights (src/lib/ldraw/weights.ts)
+==============================================================================
+
+MatPilot adds up a robot's weight from its LEGO model (docs/adr/0020-physics-on-
+the-mat.md, D6 as amended on 2026-12-01). The figures were looked up on
+2026-12-01, each with the page that gives it:
+- the SPIKE Prime hub without its battery, 63 g: LEGO Education's Technic Large
+  Hub tech spec sheet;
+- every other figure: the BrickLink catalogue (https://www.bricklink.com/),
+  which calls its weights a general guide.
+They are facts copied with a link to their page, not data files. MatPilot
+fetches nothing from these sites. LEGO is a trademark of the LEGO Group, which
+does not sponsor, authorise or endorse MatPilot.

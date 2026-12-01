@@ -1068,6 +1068,13 @@ Check 22 is moving parts and a claw (ADR 0020, steps 13c and 13d).
     where the motor stops, on the page and on the hub, and whether the real claw holds the block
     while the robot turns and drives.
 
+Check 23 is a robot's weight from its parts (ADR 0020, D6 as amended on 2026-12-01).
+
+23. Weigh the robot on a kitchen scale, then open its LEGO model on the Robots page: compare the
+    weight under "What MatPilot found" with the scale's. Weigh the hub with its battery, a large
+    motor, a medium motor and a colour sensor on their own too, and note each next to the
+    figure in `src/lib/ldraw/weights.ts`.
+
 ### Mats results
 
 | Date       | Browser    | OS         | Mat                                             | Result                                                       |

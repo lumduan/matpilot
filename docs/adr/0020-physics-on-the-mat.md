@@ -227,6 +227,8 @@ show. Rough size, against what was built for ADR 0016:
       someone weighs one.
   - **Not used:** BrickLink's catalogue weights (section 4). MatPilot cannot fetch them, copying
     them needs BrickLink's terms checked, and BrickLink calls them a general guide.
+    ➡️ **Superseded on 2026-12-01 by the maintainer, until the parts are weighed:** see "D6
+    amended" below.
 - **D7 · The robot when it pushes.** **Accepted 2026-11-30: a kinematic robot**: it moves exactly as told,
   as today, and stops at walls and fixed objects.
   - Later, only if runs on the real mat show the need: a heavy object slowing the robot, and
@@ -492,6 +494,39 @@ After the overnight report, the maintainer asked for the drive-base block it pro
 - **Also fixed:** three texts still said that moving parts "come later" (the Mats and Blocks
   Docs, the Every block entry of "until it stalls", and the message of a run that stalls a motor
   nothing on the mat stops).
+
+## D6 amended: the parts' published weights, until they are weighed (2026-12-01)
+
+The maintainer will weigh the SPIKE parts later. Until then they asked for the parts' figures
+from the internet, added up ("ใช้ข้อมูลจาก internet ของแต่ละชิ้นบวกกันไปก่อน", "for now, use
+the internet figures for each part and add them up").
+
+- **The figures** (`src/lib/ldraw/weights.ts`, each with its page, looked up on 2026-12-01):
+  - the hub without its battery, 63 g, is LEGO Education's own figure (the Technic Large Hub
+    tech spec sheet);
+  - the rest come from BrickLink's catalogue, a general guide. That covers the battery
+    (86.7 g, counted with the hub), the motors (the angular motors with their cables), the
+    sensors, the two wheels with moulded tyres, the ball caster, the big panel plate and 20
+    common beams, pins, axles and a gear;
+  - LEGO's motor, sensor and battery sheets give no weight, and no page by someone who weighed
+    the parts was found.
+  - NOTICE names the sources. MatPilot fetches nothing.
+- **A part with no figure** counts by the size of its box, at 0.55 g per cm³: the middle of the
+  plastic parts with figures (0.15 for the open frames, up to 0.8 for the axles). A part the size
+  table does not know counts nothing, and the model dialog says how many there were.
+- **Where it shows:** the Robots page's model dialog, under "What MatPilot found":
+  - the total;
+  - how much comes from published figures;
+  - how much is estimated by size.
+- **What it sets:** "Use these numbers" sets it as the robot's weight only when the robot has
+  none. A weight typed on the Robots page, a kitchen scale's, stays.
+- **The example claw robot:**
+  - all 23 parts have figures, adding to 429.6 g;
+  - the ball caster (9.04 g) was looked up after its box gave about 19 g: an H-shaped beam is
+    mostly air, so a guess by size can be twice too much for such parts.
+- **Still as decided:** the heavy SPIKE parts' own weights, measured on a kitchen scale, replace
+  these figures when the maintainer has them, each with how it was weighed. Where the weight
+  sits (the centre of mass) is not used yet. Compatibility check 23 compares a real robot.
 
 ## Consequences (as accepted)
 

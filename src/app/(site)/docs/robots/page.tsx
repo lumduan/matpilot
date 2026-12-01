@@ -100,6 +100,13 @@ export default function RobotsDocs() {
             again later.
           </li>
         </ol>
+        <p>
+          MatPilot also adds up the robot’s weight from its parts: LEGO Education’s figure for the
+          hub, BrickLink’s catalogue for the motors, the sensors, the wheels and the common beams (a
+          general guide), and a guess by size for the rest. A robot with no weight yet takes it. A
+          kitchen scale is better: weigh the robot and type its weight under <strong>More</strong>{' '}
+          on the Robots page, and it stays.
+        </p>
         <Shot
           name="robots-model"
           alt="The LEGO® model window: the model in 3D, drawings from above and the side, and the ports."

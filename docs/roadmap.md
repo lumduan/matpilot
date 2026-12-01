@@ -522,6 +522,9 @@ closing).
 - the same day, two blocks in Motors: “motor … run … until it stalls, strength … %” (one motor at
   a time; it then holds the motor there) and “motor … is stalled”. On the mat only a wheel motor
   could stall then; moving parts came the next night (13c, below).
+- 2026-12-01, the maintainer's interim choice for D6: a robot made from a LEGO model gets its
+  parts' published weights added up (LEGO's figure for the hub, BrickLink's catalogue for the
+  rest, a guess by size for parts without one), until the SPIKE parts are weighed; check 23.
 - 2026-12-01, asked for by the maintainer: “the robot is stuck” in Movement
   (`DriveBase.stalled()`), with “start moving backward” and “stop moving” in the toolbox, to back up
   until the wall stops the robot.

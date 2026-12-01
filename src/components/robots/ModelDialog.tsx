@@ -265,6 +265,21 @@ export function ModelDialog({
                   long, {found.body.heightMm} mm high; the wheels’ axle is{' '}
                   {found.body.axleFromBackMm} mm from the back.
                 </li>
+                <li data-testid="model-weight">
+                  <strong>Weight:</strong> about {Math.round(found.weight.grams)} g, adding up the
+                  published weights of {found.weight.listed} parts (
+                  {Math.round(found.weight.listedGrams)} g)
+                  {found.weight.bySize > 0
+                    ? ` and ${Math.round(found.weight.bySizeGrams)} g for ${found.weight.bySize} more, by their size`
+                    : ''}
+                  {found.weight.unknown > 0
+                    ? `; ${found.weight.unknown} parts MatPilot does not know count nothing`
+                    : ''}
+                  .{' '}
+                  {robot.massG === null
+                    ? 'The robot takes it as its weight until you weigh it on a kitchen scale and type the real one on the Robots page.'
+                    : `The robot keeps its weight, ${robot.massG} g, as typed on the Robots page.`}
+                </li>
               </ul>
               <h4>Ports</h4>
               <ul className="model-ports">

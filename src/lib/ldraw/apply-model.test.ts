@@ -105,7 +105,15 @@ describe('a robot made from a model', () => {
       { label: 'Height', now: '120 mm', next: '76 mm' },
       { label: 'Axle from the back', now: '70 mm', next: '60 mm' },
       { label: 'Sensors', now: '0', next: '2' },
+      { label: 'Weight', now: 'not set', next: `about ${Math.round(base.weight.grams)} g` },
     ]);
+  });
+
+  it('takes its parts’ weight when the robot is not weighed yet (ADR 0020, D6)', () => {
+    const base = found(DRIVING_BASE);
+    const next = applyModel(newRobot(), base, defaultChoices(base, newRobot()), MODEL);
+    expect(base.weight.grams).toBeGreaterThan(0);
+    expect(next.massG).toBe(Math.round(base.weight.grams));
   });
 });
 
