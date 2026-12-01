@@ -1010,7 +1010,9 @@ sensors looking down, one on each side.
 14. **Send to Blocks**, add, and Run on the hub from five slanted starts: the robot ends square
     to the line each time, both sensors on its edge. Measure its angle against the line. If it
     rocks back and forth, lower `LINE_UP_GAIN` in Config; if it is slow, raise `LINE_UP_SPEED`;
-    note what works.
+    note what works. Note the sensors' spacing too: with them 32 mm apart the page's simulation
+    ends within about 2.5° (ADR 0021, "The sensors' spacing, chosen"); is the real robot
+    squarer?
 
 Check 15 is step 14e, **How sure** on the Path tab (built 2026-11-30). The robot needs its drift
 on the Robots page.
