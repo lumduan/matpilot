@@ -624,7 +624,8 @@ the thin liftarm locks both axles.
 - Nobody has built the claw. Studio checked only that its parts exist: it does not say whether
   they connect. The check above reads holes only, and parts were kept apart by their boxes.
 - The colours are common ones for each part. They are not checked against Studio's Color
-  Validator; compatibility check 24 covers it.
+  Validator; compatibility check 24 covers it. ➡️ Checked the same evening: the maintainer
+  opened the file in Studio, with no "?" and no "!" on any part.
 - The parts are not checked against the SPIKE Prime set's parts list: BrickLink's and
   Rebrickable's inventories did not load.
 - The chassis is not pinned (above).

@@ -344,14 +344,17 @@ LDraw parts whose numbers BrickLink uses too.
 **Not confirmed:**
 
 - Studio itself: nothing here runs it. Opening the example in Studio is
-  [check 24](../compatibility.md#robots-checks-milestone-7).
+  [check 24](../compatibility.md#robots-checks-milestone-7). ➡️ 2026-12-01 evening, the
+  maintainer: the example, rebuilt with its claw working (ADR 0020), opens in Studio with no "?"
+  and no "!". A new Studio export opened on the Robots page is still to try.
 - Studio's names for other parts: these two exports used no other names the library lacks.
   `49295pb01` comes from LDraw's keywords alone; no export with the 88 mm wheel was seen.
 - Studio's yellow "!" on the claw robot's frame and two large motors. The frame lies exactly on
   both motors, and nothing pins them together: the example was placed by its parts' sizes, not
   built in Studio. Studio's collision check is the likely reason; Studio was not asked.
   ➡️ Superseded by the second try (above): the "!" followed the colours, not the touching parts.
-  Whether Studio's colours clear them all is check 24.
+  Whether Studio's colours clear them all is check 24. ➡️ They do: no "!" on the fourth try
+  (2026-12-01 evening).
 
 ## Consequences
 

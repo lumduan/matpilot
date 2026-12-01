@@ -1091,7 +1091,8 @@ Check 24 is the example robot in BrickLink Studio (ADR 0017, Studio's names, 202
     sensor from Studio's own parts; export it as LDraw and open it on the Robots page: no note
     says a part is unknown, every part is drawn in 3D, and each sensor is where Studio shows it.
     Third try, 2026-12-01: the example opened. Its claw was then rebuilt to work as built (check
-    25), so open the new file once more.
+    25), so open the new file once more. ➡️ Fourth try, the same evening: no "?" and no "!"
+    (Robots results below).
 
 Check 25 is the example's claw as a build (ADR 0020, the example claw rebuilt, 2026-12-01).
 
@@ -1113,8 +1114,13 @@ check 8 is new.
 
 ### Robots results
 
-| Date | Browser | OS  | Hub | Firmware | Result |
-| ---- | ------- | --- | --- | -------- | ------ |
+| Date       | Browser                               | OS         | Hub  | Firmware | Result                                                                                         |
+| ---------- | ------------------------------------- | ---------- | ---- | -------- | ---------------------------------------------------------------------------------------------- |
+| 2026-12-01 | BrickLink Studio (version not stated) | not stated | none | none     | Check 24, first half: the example claw robot as rebuilt in PR #83 opens with no "?" and no "!" |
+
+Notes (2026-12-01 evening; the maintainer, a screenshot): the main model lists 23 entries, its 21
+parts and the two finger submodels. They will try building it next. The second half of check 24
+(a new Studio export opened on the Robots page) and check 25 (the claw, built) are not tried yet.
 
 ## USB connection checks (milestone 11)
 
