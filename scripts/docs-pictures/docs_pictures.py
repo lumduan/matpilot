@@ -389,14 +389,17 @@ def robots_pictures(page, pictures, base):
     page.set_value("model-moving-port-1", "E", kind="HTMLSelectElement", event="change")
     page.set_value("model-moving-ratio-1", "-1")
     page.set_value("model-moving-try", "-20")
+    # The axle check's note (ADR 0020, 2026-12-01) under the table.
+    page.until(f"{by_testid('model-moving-check')}?.dataset.result === 'ok'", timeout=60)
     page.wait(1.2)
     view = page.rect(by_testid("model-3d"))
-    table = page.rect(by_testid("model-moving"))
+    slider = page.rect(by_testid("model-moving-try"))
     dialog = page.rect("document.querySelector('dialog[open]')")
-    clip = [dialog[0], view[1], dialog[2], table[1] + table[3] + 70 - view[1]]
+    clip = [dialog[0], view[1], dialog[2], slider[1] + slider[3] + 24 - view[1]]
     pictures.save("robots-moving", page, clip=clip, marks={
         "view": [view[0] + view[2] * 0.62, view[1] + view[3] * 0.62],
         "list": centre(page, by_testid("model-moving"), 0.97, 0.35),
+        "check": centre(page, by_testid("model-moving-check"), 0.97, 0.5),
         "try": centre(page, by_testid("model-moving-try"), 0.97, 0.5),
     })
     page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": HEIGHT, "deviceScaleFactor": 1, "mobile": False})

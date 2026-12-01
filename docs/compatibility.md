@@ -1103,6 +1103,13 @@ Check 25 is the example's claw as a build (ADR 0020, the example claw rebuilt, 2
     file has build steps: build all of it from Studio's Instruction Maker, and note any part that
     does not fit where the steps put it.
 
+Check 26 is the Robots page's axle check (ADR 0020, built 2026-12-01).
+
+26. In Studio, swap one finger's thin 4-hole liftarm of the example for a 3-hole beam, export the
+    model as LDraw, and open it on the Robots page with both fingers on motor E. Under Moving
+    parts, the note should name the beam ("sits on its axle by a round hole"). The example as it
+    is should say "Checked by the holes in its parts".
+
 ### Mats results
 
 | Date       | Browser    | OS         | Mat                                             | Result                                                       |

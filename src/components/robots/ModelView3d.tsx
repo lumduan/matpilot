@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import { useModelView3d } from '@/hooks/useModelView3d';
 import type { BoxTable } from '@/lib/ldraw/parts';
 import type { TurnedPart } from '@/lib/ldraw/view3d';
@@ -15,13 +16,20 @@ export function ModelView3d({
   found,
   boxes,
   turn = [],
+  onPacked,
 }: {
   file: { readonly fileName: string; readonly text: string };
   found: ModelRobot;
   boxes: BoxTable;
   turn?: readonly TurnedPart[];
+  /** The model packed with its LDraw files (./../../lib/ldraw/pack.ts), once it is drawn. */
+  onPacked?: (text: string) => void;
 }) {
   const { canvasRef, labelsRef, state } = useModelView3d(file, found, boxes, turn);
+  const packed = state.status === 'ready' ? state.packed.text : null;
+  useEffect(() => {
+    if (packed !== null) onPacked?.(packed);
+  }, [packed, onPacked]);
   return (
     <figure className="model-3d" data-testid="model-3d" data-status={state.status}>
       <div className="model-3d-stage">

@@ -640,7 +640,8 @@ The Robots page could check a moving submodel the same way and say which part of
 with its axle, for example "the finger's axle turns in a round hole". That would be a new note on
 the page, so it needs the maintainer's decision. Until then, the Robots Docs ("Parts that move")
 say to lock a finger to its axle with an axle hole.
-➡️ The maintainer wants it (2026-12-01, "อยาก", "I want it"). It is the next step.
+➡️ The maintainer wants it (2026-12-01, "อยาก", "I want it"). Built the same night: see
+[The Robots page's axle check](#the-robots-pages-axle-check-built-2026-12-01).
 
 ## The whole example robot, pinned, with build steps (2026-12-01)
 
@@ -724,6 +725,73 @@ the first check lists 13 parts, the hub and the frame among them.
   shape: the wheels' tyres around the motors' turning hubs, and the caster's socket beside the
   upright beams.
 - Whether the parts are all in the SPIKE Prime set (as above).
+
+## The Robots page's axle check, built (2026-12-01)
+
+The maintainer asked for it ("อยาก", "I want it"). Under **Moving parts**, the model dialog checks
+each moving part by the holes in its parts, and says what would stop it turning as built. That
+check had been only in the example's tests; it is now `src/lib/ldraw/connections.ts`, and the
+tests' `test-connections.ts` reads the library's files from the repository through it.
+
+### What it reads
+
+- **The parts' files:** the ones the 3D view has already packed, every library file the model
+  uses. Nothing more is fetched.
+- **A part MatPilot has no file for** (drawn as a box): not checked, and the note says how many
+  were not.
+- **Holes:** as in "How it is checked" above. A hole inside an angular motor's turning hub
+  (`u9363…`, `u9534…`) turns with the motor.
+- **What a motor turns:** an axle locked in a motor, and then any axle locked in a spur gear that
+  meshes with a gear on such an axle.
+
+### What it says
+
+- **A part that would not turn:** a part of the submodel that is not held to its axle, neither
+  locked on it nor joined by two shafts to parts that turn. It names the part:
+  - on the axle by a round hole: "… sits on its axle by a round hole, so the axle turns inside it.
+    Use an axle hole (+).";
+  - otherwise: "… is not held to the parts that turn. Join it with two pins, or with an axle
+    through axle holes."
+  - Up to four such parts are named.
+- **An axle held still:** the axle is locked in a part outside the submodel that does not turn:
+  - "Its axle is locked in …, which is held still, so the axle cannot turn."
+  - If that part is held by nothing else: "… is locked on its axle but is not in …: put it in
+    the submodel, so it turns too."
+- **An axle that nothing turns:** "Nothing turns its axle: it is not in a motor's turning hub, and
+  it has no gear on it" (or "its gears do not reach one that is").
+- **No axle at all:** the submodel has no axle on the line it turns about, and is not pinned to a
+  motor's turning hub.
+- When nothing is wrong: "Checked by the holes in its parts: each moving part turns with its axle,
+  and a motor turns it."
+
+### Where it keeps quiet
+
+It says nothing it cannot tell:
+
+- the "nothing turns it" note waits when a gear on the axle is a double bevel gear, which can
+  mesh at a right angle, or when within 200 LDU of the axle there is a part with no file or a
+  gear-like part it does not follow (a worm, a rack, a turntable, a differential, a chain or a
+  pulley, by its name);
+- the "no axle" note waits when a pin or an axle joins the submodel to a motor.
+
+So an axle turned by a worm, a rack or a bevel gear at a right angle gets no note at all, right
+or wrong.
+
+### Tested
+
+`src/lib/ldraw/connections.test.ts`, on the example and on three copies with one line changed:
+
+| Copy                                           | What it says                                                                    |
+| ---------------------------------------------- | ------------------------------------------------------------------------------- |
+| The example                                    | nothing wrong, for both fingers                                                 |
+| The example, from the packed text the page has | the same                                                                        |
+| A finger's liftarm swapped for a 3-hole beam   | the beam sits on its axle by a round hole, and the liftarm in front is not held |
+| A thin 3-hole liftarm across both axles        | both axles are locked in it, which is held still                                |
+| The right axle a stud shorter                  | nothing turns either axle                                                       |
+| Without the motor's and gears' files           | one part of each finger not checked, and nothing claimed                        |
+
+A headless Chromium run of the built site showed the same two notes in the dialog: the example
+and the jammed copy.
 
 ## Consequences (as accepted)
 
