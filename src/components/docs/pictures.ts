@@ -258,8 +258,8 @@ export const PICTURES = {
     height: 1578,
     marks: {
       view: [61.5, 16.0],
-      list: [93.3, 90.0],
-      try: [93.1, 99.0],
+      list: [93.3, 90.1],
+      try: [93.1, 99.1],
     },
   },
   'robots-page': {

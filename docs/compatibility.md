@@ -1099,7 +1099,9 @@ Check 25 is the example's claw as a build (ADR 0020, the example claw rebuilt, 2
 25. Build the claw of `src/lib/ldraw/fixtures/claw-bot.ldr` on a medium motor, from Studio's
     steps or from the parts in ADR 0020. Turn the motor's hub by hand: both fingers turn
     together, in opposite directions, and close on a 32 mm block; nothing slides along its axle.
-    Note any part your set does not have.
+    Note any part your set does not have. ➡️ Since 2026-12-01 the whole robot is pinned and the
+    file has build steps: build all of it from Studio's Instruction Maker, and note any part that
+    does not fit where the steps put it.
 
 ### Mats results
 

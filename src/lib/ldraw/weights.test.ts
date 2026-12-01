@@ -55,11 +55,11 @@ describe('the parts’ published weights (ADR 0020, D6 as amended on 2026-12-01)
     const weight = modelWeight(read.model, table);
     // Hub and battery 149.7, two large motors 141.96, a medium one 49.53, two colour sensors
     // 25.7, two wheels 28.6, the frame 12.96, the ball caster's beam 4.11 and ball 4.99, and
-    // beams, axles, pins, bushes, blocks and gears 13.47 g.
+    // beams, axles, pins, bushes, blocks and gears 37.66 g.
     expect(weight).toEqual({
       grams: weight.listedGrams,
-      listed: 35,
-      listedGrams: expect.closeTo(431.02, 2) as number,
+      listed: 74,
+      listedGrams: expect.closeTo(455.21, 2) as number,
       bySize: 0,
       bySizeGrams: 0,
       unknown: 0,
