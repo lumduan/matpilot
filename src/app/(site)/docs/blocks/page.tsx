@@ -134,9 +134,11 @@ export default function BlocksDocs() {
           </li>
         </ul>
         <p className="doc-tip">
-          On the Mats page only a wheel motor can stall for now, when the robot is against a wall or
-          a solid object. A claw or an arm cannot stall there until moving parts come: “until it
-          stalls” on its motor stops the run and says so.
+          On the Mats page, with Physics on, a wheel motor stalls when the robot is against a wall
+          or a solid object, and a claw’s or an arm’s motor stalls when the part presses on
+          something, once its moving parts are set on the Robots page (see{' '}
+          <Link href="/docs/robots#moving-title">Parts that move</Link>). On any other motor, “until
+          it stalls” stops the run and says so.
         </p>
       </section>
 
@@ -202,6 +204,14 @@ export default function BlocksDocs() {
             turns from there. It pushes for a time and does not drive the whole way to the wall: put
             a “move backward … mm” before it that stops the robot close to the wall, or plan the
             drive on the Mats page’s Path tab, which works out the distance.
+          </li>
+          <li>
+            <strong>the robot is stuck</strong> is true when the robot is told to drive but
+            something stops it, such as the wall: it moves slower than 20 degrees of its wheels a
+            second for 0.2 seconds. Under “Back up until the wall stops the robot”, the toolbox has
+            it with “start moving backward” and “stop moving”, so the robot finds the wall however
+            far away it is. To be sure it lies flat, add “square up on the wall going backward for
+            0.5 seconds” after it. On the Mats page it needs Physics on the Run tab.
           </li>
         </ul>
         <p className="doc-tip">

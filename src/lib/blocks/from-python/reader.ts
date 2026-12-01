@@ -601,6 +601,8 @@ export class Reader {
       }
       case 'timer.time':
         return args.length === 0 ? { type: 'mp_timer' } : this.fail(node);
+      case `${ROBOT.robot}.stalled`:
+        return args.length === 0 ? { type: 'mp_move_stalled' } : this.fail(node);
       case 'controller_pressed':
       case 'controller_just_pressed': {
         const button = args[args.length - 1];

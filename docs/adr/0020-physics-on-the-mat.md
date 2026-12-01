@@ -470,6 +470,29 @@ The simulation now turns a robot's moving parts and lets a claw grip.
 - **A weight is not yet a reason to slip out** ("An object too heavy for the claw's motor slips
   out", 13d): the motor's strength is not modelled (as `duty_limit` is not).
 
+## "The robot is stuck", built (2026-12-01)
+
+After the overnight report, the maintainer asked for the drive-base block it proposed ("อยาก",
+"I want it"): backing into the wall until it stops the robot, to square up.
+
+- **The block:** "the robot is stuck", a question in Movement, makes `robot.stalled()`
+  (`DriveBase.stalled()`, cited in `src/lib/blocks/pybricks.ts`). It counts as a movement block,
+  so the program sets up the drive base.
+- **The toolbox:** under "Back up until the wall stops the robot", after "square up on the wall":
+  "start moving backward", "wait until the robot is stuck" and "stop moving" together, and the
+  block alone.
+- **Why a drive-base block:** a program that drives with Movement blocks may not also use a
+  wheel's motor on its own (the generator refuses it), so "motor A is stalled" cannot be used
+  for this.
+- **On the page and on the hub:** the page lets the wall turn a robot that meets it turned until
+  it lies flat (Step 13a, choice d). On the hub, the drive base's heading control holds the
+  heading while it drives, so a robot that meets the wall turned may count as stuck before it
+  lies flat. The Docs suggest "square up on the wall … 0.5 seconds" after it, which pushes each
+  wheel on its own. Compatibility check 19 compares the two.
+- **Also fixed:** three texts still said that moving parts "come later" (the Mats and Blocks
+  Docs, the Every block entry of "until it stalls", and the message of a run that stalls a motor
+  nothing on the mat stops).
+
 ## Consequences (as accepted)
 
 - **Roadmap:** milestone 13, after milestones 7 and 10.

@@ -535,6 +535,16 @@ const ROBOT: readonly Word[] = [
     'mp_move_stop',
     'brake()',
   ),
+  word(
+    'stalled',
+    'method',
+    '()',
+    'True when the robot is told to drive but something stops it, such as a wall.',
+    'print(robot.stalled())',
+    'the robot is stuck',
+    'mp_move_stalled',
+    'stalled()',
+  ),
 ];
 
 const HUB: readonly Word[] = [

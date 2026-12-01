@@ -521,7 +521,10 @@ closing).
 - a Physics switch on the Run tab, and the run's review says what was touched, pushed and stalled;
 - the same day, two blocks in Motors: “motor … run … until it stalls, strength … %” (one motor at
   a time; it then holds the motor there) and “motor … is stalled”. On the mat only a wheel motor
-  can stall until moving parts come (13c).
+  could stall then; moving parts came the next night (13c, below).
+- 2026-12-01, asked for by the maintainer: “the robot is stuck” in Movement
+  (`DriveBase.stalled()`), with “start moving backward” and “stop moving” in the toolbox, to back up
+  until the wall stops the robot.
 
 The choices made while building it are in ADR 0020, "Step 13a, built"; checks 18–21 in
 [compatibility.md](compatibility.md) are the maintainer's.

@@ -452,6 +452,11 @@ export default function LinesAndWallsDocs() {
             It becomes two blocks: a “move backward … mm” that stops {WALL_APPROACH_MM} mm short,
             then “square up on the wall going backward for {WALL_SECONDS_DEFAULT} seconds”.
           </li>
+          <li>
+            Not sure how far the wall is? In blocks, “start moving backward”, “wait until the robot
+            is stuck” and “stop moving” back up until the wall stops the robot (see{' '}
+            <Link href="/docs/blocks#place-title">Blocks</Link>).
+          </li>
         </ul>
         <Shot
           name="lines-wall"

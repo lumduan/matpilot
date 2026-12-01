@@ -1,7 +1,8 @@
 /**
- * "motor … run … until it stalls, strength … %" and "motor … is stalled" (ADR 0020): their Python,
- * in one file and in a program of several files, read back into blocks, and run on a simulated mat
- * with solid objects and stalls, where only a drive wheel's motor can stall (step 13a).
+ * "motor … run … until it stalls, strength … %", "motor … is stalled" and "the robot is stuck"
+ * (ADR 0020): their Python, in one file and in a program of several files, read back into blocks,
+ * and run on a simulated mat with solid objects and stalls (here a drive wheel's motor; moving
+ * parts are ../sim/claw.test.ts's).
  */
 import * as Blockly from 'blockly/core';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -12,7 +13,7 @@ import { pythonForEditing, readTabPython } from './from-python/tab';
 import { STALL_STRENGTH_DEFAULT } from './pybricks';
 import { loadWorkspace, registerBlocks } from './register';
 import { MORE_MOTORS_MUTATOR, SIMPLE_BLOCK_DEFINITIONS } from './simple-definitions';
-import { motorsFlyout } from './simple-toolbox';
+import { motorsFlyout, movementFlyout } from './simple-toolbox';
 import { NO_HINTS } from './fields/hints';
 import { MAIN_TAB_ID, linkTab, type ProgramTab } from './tabs';
 import type { Solid } from '../physics/world';
@@ -413,5 +414,61 @@ describe('until it stalls, on a simulated mat with solid objects and stalls', ()
     const off = await run(generateMain([untilStalled('B', 'COUNTERCLOCKWISE')]), NEAR_WALL, null);
     expect(off.end).toMatchObject({ reason: 'unsupported' });
     expect((off.end as { what: string }).what).toContain('physics off');
+  });
+});
+
+describe('“the robot is stuck”', () => {
+  const startBack: State = { type: 'mp_move_start', fields: { DIRECTION: 'BACKWARD' } };
+  const stuck: State = { type: 'mp_move_stalled' };
+  const waitStuck: State = { type: 'mp_wait_until', inputs: { CONDITION: { block: stuck } } };
+  const stopMoving: State = { type: 'mp_move_stop' };
+
+  it('makes robot.stalled(), compiles, and reads back', async () => {
+    const program = generateMain([startBack, waitStuck, stopMoving, print(stuck)]);
+    expect(program.problems).toEqual([]);
+    expect(program.code).toContain('\n    while not robot.stalled():\n        wait(10)\n');
+    expect(program.code).toContain('print(robot.stalled())');
+    await expectFilesCompile(program);
+    expectRoundTrip(openProgram([{ name: 'main', program: [startBack, waitStuck, stopMoving] }]));
+  });
+
+  it('comes in Movement after “square up on the wall”, with start moving backward and stop', () => {
+    const items = movementFlyout({ hints: NO_HINTS, movement: null });
+    const types = items.flatMap((item) => ('type' in item ? [item.type] : []));
+    const wall = types.indexOf('mp_square_wall');
+    expect(types.indexOf('mp_move_stalled')).toBeGreaterThan(wall);
+    const stack = items.find(
+      (item) =>
+        'type' in item &&
+        item.type === 'mp_move_start' &&
+        JSON.stringify(item).includes('mp_move_stalled'),
+    );
+    expect(JSON.stringify(stack)).toContain('mp_move_stop');
+  });
+
+  it.each([90, 80])(
+    'backs up until the wall stops the robot, from a start facing %i°',
+    async (headingDeg) => {
+      // Its back 110 mm from the bottom wall: further than “square up on the wall” would push.
+      const program = generateMain([startBack, waitStuck, stopMoving, say('at the wall')]);
+      const result = await run(program, { xMm: 600, yMm: 180, headingDeg });
+      expect(result.end).toEqual({ reason: 'finished' });
+      expect(printed(result)).toEqual(['at the wall']);
+      const end = result.frames.at(-1)!.pose;
+      // The back (70 mm behind the wheels) on the wall, the wall having turned the robot flat.
+      expect(end.yMm).toBeCloseTo(70, 0);
+      expect(end.headingDeg).toBeCloseTo(90, 0);
+      // Stuck 0.2 s after the wall stops the wheels, not much later.
+      const stalls = result.physics!.contacts.filter((c) => c.kind === 'stall');
+      expect(stalls.map((c) => c.what)).toEqual(expect.arrayContaining(['A', 'B']));
+      expect(result.timeMs - Math.max(...stalls.map((c) => c.t))).toBeLessThan(800);
+    },
+  );
+
+  it('is never true with physics off: the robot drives on to the time limit', async () => {
+    const program = generateMain([startBack, waitStuck, stopMoving, say('never')]);
+    const result = await run(program, { xMm: 600, yMm: 180, headingDeg: 90 }, null);
+    expect(printed(result)).toEqual([]);
+    expect(result.end).not.toEqual({ reason: 'finished' });
   });
 });

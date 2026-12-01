@@ -187,6 +187,19 @@ export function movementFlyout(state: SimpleToolboxState): FlyoutItem[] {
       fields: { DIRECTION: 'BACKWARD' },
       inputs: { SECONDS: num(WALL_SECONDS_DEFAULT) },
     }),
+    // ADR 0020, asked for on 2026-12-01: back up until the wall stops the robot, however far it is.
+    label('Back up until the wall stops the robot'),
+    block('mp_move_start', {
+      fields: { DIRECTION: 'BACKWARD' },
+      next: {
+        block: {
+          type: 'mp_wait_until',
+          inputs: { CONDITION: { block: { type: 'mp_move_stalled' } } },
+          next: { block: { type: 'mp_move_stop' } },
+        },
+      },
+    }),
+    block('mp_move_stalled'),
     label('Stop for a moment, then go on (wait is in Control)'),
     block('mp_move_stop', {
       next: { block: { type: 'mp_wait_seconds', inputs: { SECONDS: num(1) } } },

@@ -379,6 +379,18 @@ export const SIMPLE_BLOCK_DEFINITIONS: readonly BlockJson[] = [
     style: SIMPLE_STYLE.movement,
     tooltip: 'Stops the robot.',
   }),
+  // ADR 0020: DriveBase.stalled() (cited in ./pybricks.ts).
+  reporter(
+    {
+      type: 'mp_move_stalled',
+      message0: '%1 the robot is stuck',
+      args0: [icon('movement')],
+      style: SIMPLE_STYLE.movement,
+      tooltip:
+        'True when the robot is told to drive but something stops it, such as a wall: it moves slower than 20 degrees of its wheels a second for 0.2 seconds.',
+    },
+    'Boolean',
+  ),
   // The drive base's own default is 40 % of its top speed (cited in ./pybricks.ts).
   statement({
     type: 'mp_move_speed',

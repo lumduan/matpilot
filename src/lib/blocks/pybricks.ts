@@ -151,6 +151,13 @@
  *   slower than 20 °/s while it is told to turn, for 200 ms (servo.c#L269-L270, FW
  *   lib/pbio/src/integrator.c#L110-L134 #L278-L309). That a claw, an arm or a wheel is stopped by
  *   something is mechanics, not Pybricks behaviour
+ * - "the robot is stuck" (ADR 0020) makes DriveBase.stalled(): FW
+ *   pybricks/robotics/pb_type_drivebase.c#L393-L401, in the method table at #L491. While the drive
+ *   base drives (as after "start moving"), it is stalled when its distance control or its heading
+ *   control is (FW lib/pbio/src/drivebase.c#L1060-L1071), each by the same rule as a motor (FW
+ *   lib/pbio/src/control.c#L851-L864, the integrator cited above); otherwise when either wheel's
+ *   motor is (drivebase.c#L1073-L1089). That a wall or a heavy object stops the robot is
+ *   mechanics, not Pybricks behaviour
  *
  * The Controller blocks (ADR 0012, ./controller-generator.ts) also use
  * (XB = FW pybricks/iodevices/pb_type_iodevices_xbox_controller.c)

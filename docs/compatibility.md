@@ -1044,8 +1044,12 @@ a kitchen scale first, and type its weight on the Mat tab.
     the first time (it downloads the physics engine) and the second time, and the computer. Then
     run the same path on the real mat with the real box: compare where the box ends and whether
     it turns.
-19. Back the robot into the wall with `drive()` until `stalled()` (a short program), on the page
-    and on the hub: note the time until it stalls and the heading it ends at.
+19. Back the robot into the wall with `drive()` until `stalled()`, on the page and on the hub:
+    the toolbox's “start moving backward”, “wait until the robot is stuck”, “stop moving” make it.
+    Start once square to the wall and once turned about 10°. Note the time until it stalls and
+    the heading it ends at. The page lets the wall turn the robot flat; on the hub the drive
+    base's heading control holds the heading, so a robot that comes turned may stop before it
+    lies flat (then “square up on the wall” after it helps).
 20. On the hub, a program that drives `straight()` into a wall for more than it can go, then
     prints: the page says the program keeps waiting there (the firmware's rule, not yet seen on
     the hub). Does the hub wait too, or move on?

@@ -267,6 +267,7 @@ export function registerSimpleGenerators(): void {
     return `${helper(WALL_NAMES.square, squareOnWallHelper(ROBOT.left, ROBOT.right, robot))}(${direction}, ${ms})\n`;
   };
   forBlock['mp_move_stop'] = (block) => `${robotName(block)}.brake()\n`;
+  forBlock['mp_move_stalled'] = (block) => call(`${robotName(block)}.stalled()`);
   forBlock['mp_move_speed'] = (block) => {
     robotName(block);
     return `${helper(MOVEMENT_SPEED_FUNCTION, SET_MOVEMENT_SPEED)}(${arg(block, 'SPEED', '50')})\n`;
