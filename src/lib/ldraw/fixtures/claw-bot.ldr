@@ -2,8 +2,8 @@
 0 Claw bot: a SPIKE Prime driving base with a two-finger claw (MatPilot ADR 0020 example)
 0 Name: claw-bot.ldr
 0 Author: MatPilot
-0 NumOfBricks:  24
-0 Front is -Z, up is -Y, so the robot's left is +X. The fingers are submodels with their origin on their axle (ADR 0020, D4).
+0 NumOfBricks:  35
+0 Front is -Z, up is -Y, so the robot's left is +X. The fingers are submodels with their origin on their axle (ADR 0020, D4). Each finger is locked to its axle, so the claw works as built: the motor's turning hub turns the right axle, two 16-tooth gears turn the left one (src/lib/ldraw/claw-build.test.ts checks it by the library's holes).
 0 Written in the form BrickLink Studio exports, so Studio finds every part and MatPilot reads it as a Studio export (src/lib/ldraw/studio.ts): Studio's NumOfBricks lines, its names (the hub bb1142c01, the wheels 39367pb01, the medium motor 54696, the colour sensors 37308c01, the ball caster as its beam 39370 and its ball 52629) and its colours (the hub yellow; the motors, the frame and the caster's beam medium azure; the sensors black).
 1 14 0 -140 50 1 0 0 0 1 0 0 0 1 bb1142c01.dat
 1 322 0 -130 20 1 0 0 0 1 0 0 0 1 39790.dat
@@ -19,30 +19,41 @@
 1 0 -40 -90 -135 1 0 0 0 1 0 0 0 1 18654.dat
 1 0 40 -69 -135 1 0 0 0 0 -1 0 1 0 37308c01.dat
 1 0 -40 -69 -135 1 0 0 0 0 -1 0 1 0 37308c01.dat
-1 322 -30 -195 -215 -1 0 0 0 -1 0 0 0 1 54696.dat
-1 72 0 -140 -215 0 0 1 0 1 0 -1 0 0 32449.dat
-1 16 -30 -45 -215 1 0 0 0 1 0 0 0 1 claw-right.ldr
-1 16 30 -45 -215 1 0 0 0 1 0 0 0 1 claw-left.ldr
+1 322 -20 -195 -215 -1 0 0 0 -1 0 0 0 1 54696.dat
+1 71 20 -215 -215 1 0 0 0 0 -1 0 1 0 32184.dat
+1 71 20 -175 -215 1 0 0 0 0 -1 0 1 0 32184.dat
+1 1 10 -215 -235 -1 0 0 0 -1 0 0 0 1 43093.dat
+1 1 10 -215 -195 -1 0 0 0 -1 0 0 0 1 43093.dat
+1 1 10 -175 -235 -1 0 0 0 -1 0 0 0 1 43093.dat
+1 1 10 -175 -195 -1 0 0 0 -1 0 0 0 1 43093.dat
+1 16 -20 -45 -215 1 0 0 0 1 0 0 0 1 claw-right.ldr
+1 16 20 -45 -215 1 0 0 0 1 0 0 0 1 claw-left.ldr
 0 NOFILE
 0 FILE claw-right.ldr
-0 Claw finger, robot right: driven by the claw motor (ratio 1)
+0 Claw finger, robot right: on the claw motor's own axle (ratio 1)
 0 Name: claw-right.ldr
 0 Author: MatPilot
-0 NumOfBricks:  4
-0 Origin on the axle; it turns about the axle (LDraw Y).
-1 25 -20 0 0 0 0 1 0 1 0 -1 0 0 32523.dat
-1 25 -40 20 -40 1 0 0 0 1 0 0 0 1 32316.dat
-1 71 0 -80 0 1 0 0 0 0 1 0 -1 0 3648.dat
-1 0 0 -40 0 0 1 0 1 0 0 0 0 -1 3706.dat
+0 NumOfBricks:  6
+0 Origin on the axle; it turns about the axle (LDraw Y). The 7-stud axle goes 1 stud up into the motor's turning hub; a bush keeps the gear off the hub; the finger is a thin 4-hole liftarm locked on the axle by its axle hole, and a thin 5-hole liftarm locked to it by a 2-stud axle through both their end axle holes.
+1 71 0 -50 0 0 1 0 1 0 0 0 0 -1 44294.dat
+1 71 0 -90 0 1 0 0 0 0 1 0 -1 0 3713.dat
+1 71 0 -70 0 1 0 0 0 0 1 0 -1 0 94925.dat
+1 72 -30 10 0 0 0 1 0 1 0 -1 0 0 32449.dat
+1 0 -60 20 -40 1 0 0 0 1 0 0 0 1 11478.dat
+1 4 -60 5 0 0 1 0 1 0 0 0 0 -1 32062.dat
 0 NOFILE
 0 FILE claw-left.ldr
 0 Claw finger, robot left: geared to the right finger (ratio -1)
 0 Name: claw-left.ldr
 0 Author: MatPilot
-0 NumOfBricks:  4
-0 Origin on the axle; it turns about the axle (LDraw Y).
-1 25 20 0 0 0 0 1 0 1 0 -1 0 0 32523.dat
-1 25 40 20 -40 1 0 0 0 1 0 0 0 1 32316.dat
-1 71 0 -80 0 0.991445 -0.130526 0 0 0 1 -0.130526 -0.991445 0 3648.dat
-1 0 0 -40 0 0 1 0 1 0 0 0 0 -1 3706.dat
+0 NumOfBricks:  8
+0 Origin on the axle; it turns about the axle (LDraw Y). The 10-stud axle turns in the round middle holes of two cross blocks held to the motor's side by axle pins; bushes between and under them keep it from sliding. Its gear is turned half a tooth so the teeth mesh. The finger is built as the right one.
+1 0 0 -80 0 0 1 0 1 0 0 0 0 -1 3737.dat
+1 71 0 -150 0 1 0 0 0 0 1 0 -1 0 3713.dat
+1 71 0 -110 0 1 0 0 0 0 1 0 -1 0 3713.dat
+1 71 0 -90 0 1 0 0 0 0 1 0 -1 0 3713.dat
+1 71 0 -70 0 0.980785 -0.19509 0 0 0 1 -0.19509 -0.980785 0 94925.dat
+1 72 30 10 0 0 0 1 0 1 0 -1 0 0 32449.dat
+1 0 60 20 -40 1 0 0 0 1 0 0 0 1 11478.dat
+1 4 60 5 0 0 1 0 1 0 0 0 0 -1 32062.dat
 0 NOFILE

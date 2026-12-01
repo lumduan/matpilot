@@ -163,7 +163,7 @@ entry in [NOTICE](NOTICE).
     table and the SPIKE parts' facts (`parts.ts`: the motors' shafts, the sensors' fronts, the
     wheels, each read from the part's LDraw file and checked against the table by a test), the
     robot profile worked out in the ROBOT frame (`robot-from-model.ts`; LDraw is right-handed with
-    −Y up, so left = up × forward), the profile with the child's ports (`apply-model.ts`), its moving parts' boxes and axles and its body's boxes for the physics (`moving.ts`, ADR 0020 13c; the example claw robot and game block are `fixtures/`), its weight from its parts' published weights, each with its page, and their size for the rest (`weights.ts`, ADR 0020 D6 as amended 2026-12-01; replace a figure when the part is weighed), the
+    −Y up, so left = up × forward), the profile with the child's ports (`apply-model.ts`), its moving parts' boxes and axles and its body's boxes for the physics (`moving.ts`, ADR 0020 13c; the example claw robot and game block are `fixtures/`, and `claw-build.test.ts` checks that the claw works as built, by the library's holes, through the tests' `test-connections.ts`), its weight from its parts' published weights, each with its page, and their size for the rest (`weights.ts`, ADR 0020 D6 as amended 2026-12-01; replace a figure when the part is weighed), the
     model packed with every LDraw file it needs (`pack.ts`: three.js's LDrawLoader fails a whole
     model on one missing file, so nothing is left to fetch), and the 3D views (`view3d.ts`, the
     only module that imports three.js, loaded on demand: the model in the Robots dialog, and a run
