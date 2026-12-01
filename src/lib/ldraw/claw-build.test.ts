@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { readLdraw, type LdrawModel, type Vec3 } from './model';
 import { knownPart } from './parts';
-import { gearSpacing, partHoles, shaftConnections } from './test-connections';
+import { gearSpacing, partHoles, shaftConnections, type Through } from './test-connections';
 
 /**
  * The example claw robot (src/lib/ldraw/fixtures/claw-bot.ldr) as a build (ADR 0020): its claw
@@ -52,7 +52,7 @@ describe('the example claw robot, as a build', () => {
     expect(motor).toHaveLength(1);
     const right = fingers.find((each) => each.name === 'claw-right.ldr')!;
     const axle = shafts.find(
-      (s) => s.kind === 'axle' && inFinger(right, s.part) && s.name === '44294',
+      (s) => s.kind === 'axle' && inFinger(right, s.part) && s.name === '3707',
     );
     expect(axle?.through.find((t) => t.part === motor[0])).toMatchObject({
       how: 'locked',
@@ -96,13 +96,59 @@ describe('the example claw robot, as a build', () => {
       ).toEqual([]);
     }
     const left = fingers.find((each) => each.name === 'claw-left.ldr')!;
-    const axle = shafts.find((s) => s.name === '3737' && inFinger(left, s.part))!;
+    const axle = shafts.find((s) => s.name === '3708' && inFinger(left, s.part))!;
     const held = axle.through.filter((t) => !inFinger(left, t.part));
     // Two cross blocks hold it, 2 studs apart.
     expect(held.map((t) => [t.name, t.how])).toEqual([
       ['32184', 'turns'],
       ['32184', 'turns'],
     ]);
+  });
+
+  it('pins the whole robot together: every part held at two places, or locked on an axle', () => {
+    // Shafts are axles and pins; the ball sits in the caster's socket, which holds it.
+    const isShaft = new Set(shafts.map((s) => s.part));
+    const BALL = '52629';
+    // Each shaft (an axle pin's two halves together) and the parts it passes through.
+    const through = new Map<number, Through[]>();
+    for (const s of shafts) through.set(s.part, [...(through.get(s.part) ?? []), ...s.through]);
+    const links = new Map<number, Set<number>>();
+    const locked = new Set<number>();
+    for (const [shaft, list] of through) {
+      // A shaft holds a part only when it joins it to another part.
+      if (new Set(list.map((t) => t.part)).size < 2) continue;
+      for (const t of list) {
+        if (!links.has(t.part)) links.set(t.part, new Set());
+        links.get(t.part)!.add(shaft);
+        if (t.how === 'locked') locked.add(t.part);
+      }
+    }
+    const loose = model.parts.flatMap((part, i) => {
+      if (isShaft.has(i) || part.name === BALL) return [];
+      const holding = links.get(i)?.size ?? 0;
+      return holding >= 2 || locked.has(i) ? [] : [`${part.name}#${i} (${holding})`];
+    });
+    expect(loose).toEqual([]);
+    // And every part, shafts too, is joined to the hub through them.
+    const hub = named('45601')[0]!;
+    const reached = new Set<number>([hub]);
+    for (let grew = true; grew;) {
+      grew = false;
+      for (const s of shafts) {
+        const on = [s.part, ...s.through.map((t) => t.part)];
+        if (!on.some((i) => reached.has(i))) continue;
+        for (const i of on) {
+          if (!reached.has(i)) {
+            reached.add(i);
+            grew = true;
+          }
+        }
+      }
+    }
+    const apart = model.parts.flatMap((part, i) =>
+      reached.has(i) || part.name === BALL ? [] : [`${part.name}#${i}`],
+    );
+    expect(apart).toEqual([]);
   });
 
   it('holds the cross blocks on the motor’s side with axle pins, and meshes the gears', () => {

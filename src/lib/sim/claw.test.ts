@@ -37,8 +37,8 @@ const block = (extra: Partial<Solid> = {}): Solid => ({
   id: 'g',
   name: 'Block',
   shape: 'box',
-  // Between the open fingers: its back just ahead of their short arms (86 + 3.6 mm), 32 mm square.
-  xMm: 300 + 86 + 3.6 + 0.5 + 16,
+  // Between the open fingers: its back just ahead of their short arms (88 + 3.6 mm), 32 mm square.
+  xMm: 300 + 88 + 3.6 + 0.5 + 16,
   yMm: 450,
   turnDeg: 0,
   lengthMm: 32,
@@ -54,14 +54,14 @@ from pybricks.robotics import DriveBase
 
 left = Motor(Port.B, positive_direction=Direction.COUNTERCLOCKWISE)
 right = Motor(Port.A)
-robot = DriveBase(left, right, 56, 104)
+robot = DriveBase(left, right, 56, 112)
 claw = Motor(Port.E)
 `;
 const input = (code: string, solids: readonly Solid[]): SimInput => ({
   files: [{ name: 'main.py', code: `${HEADER}${code}` }],
   robot: {
     wheelDiameterMm: 56,
-    trackMm: 104,
+    trackMm: 112,
     left: 'B',
     right: 'A',
     mirrored: 'left',
@@ -86,17 +86,17 @@ describe('moving parts and a claw (ADR 0020, steps 13c and 13d)', () => {
       ['claw-right.ldr', 'E', 1],
       ['claw-left.ldr', 'E', -1],
     ]);
-    // The axles: 86 mm ahead, 8 mm right and left (two 16-tooth gears mesh 16 mm apart); the
+    // The axles: 88 mm ahead, 8 mm right and left (two 16-tooth gears mesh 16 mm apart); the
     // axis points down (LDraw's +Y).
-    expect(parts[0]!.point[0]).toBeCloseTo(86, 6);
+    expect(parts[0]!.point[0]).toBeCloseTo(88, 6);
     expect(parts[0]!.point[1]).toBeCloseTo(-8, 6);
     expect(parts[1]!.point[1]).toBeCloseTo(8, 6);
     expect(parts[0]!.direction).toEqual([0, 0, -1]);
     // Each finger: its axle, gear, bushes, two thin liftarms and the short axle joining them.
     expect(parts.map((part) => part.boxes.length)).toEqual([6, 8]);
-    // The body's 21 parts: the ball caster is its beam and its ball, as Studio places it, and the
-    // left axle's two cross blocks are held to the claw motor by four axle pins.
-    expect(body).toHaveLength(21);
+    // The body's 60 parts, every pin among them: the robot is pinned together as it would be
+    // built (../ldraw/claw-build.test.ts).
+    expect(body).toHaveLength(60);
   });
 
   it('closes on the block until the motor stalls, carries it, and lets it go', async () => {
@@ -125,8 +125,8 @@ print("done")
     const kinds = result.physics!.contacts.map((c) => `${c.kind} ${c.what}`);
     expect(kinds).toEqual(expect.arrayContaining(['stall E', 'grip Block', 'release Block']));
     expect(kinds.indexOf('grip Block')).toBeLessThan(kinds.indexOf('release Block'));
-    // Turned right a quarter and driven 200 mm with the block in the claw: the block is 104 mm
-    // ahead of the axle, below the robot; it stays there when the robot backs away.
+    // Turned right a quarter and driven 200 mm with the block in the claw: the block is about
+    // 110 mm ahead of the axle, below the robot; it stays there when the robot backs away.
     const end = result.frames.at(-1)!;
     const object = end.objects![0]!;
     expect(Math.abs(object.xMm - 300)).toBeLessThan(12);

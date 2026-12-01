@@ -569,6 +569,8 @@ Checked against the holes that the LDraw library draws for each part:
 The rest of the robot has no pins either. Its frame, hub, motors, wheels and sensors are placed
 where they belong, but nothing pins them together. That is unchanged: making the whole robot
 buildable is a decision for the maintainer.
+➡️ Decided the same night ("ใส่ pin เลย", "put the pins in"): the whole robot is now pinned, with
+build steps. See [The whole example robot, pinned](#the-whole-example-robot-pinned-with-build-steps-2026-12-01).
 
 ### The new claw
 
@@ -597,6 +599,8 @@ buildable is a decision for the maintainer.
   - 56 mm wheels and a 104 mm track;
   - the colour sensors 54 mm ahead and 16 mm to each side;
   - no notes, and the body 88 × 189.6 mm.
+  - ➡️ Changed when the whole robot was pinned (below): a 112 mm track, the sensors 56 mm ahead,
+    and 74 parts.
 - **The grip test** (`src/lib/sim/claw.test.ts`):
   - The fingers' short arms touch the block's back near 4° and push it a little.
   - Their long arms meet its sides near 21°. They open wider than before: 57 mm between them, where
@@ -628,7 +632,7 @@ the thin liftarm locks both axles.
   opened the file in Studio, with no "?" and no "!" on any part.
 - The parts are not checked against the SPIKE Prime set's parts list: BrickLink's and
   Rebrickable's inventories did not load.
-- The chassis is not pinned (above).
+- The chassis is not pinned (above). ➡️ Pinned the same night (below).
 
 ### Proposed, not built
 
@@ -636,6 +640,90 @@ The Robots page could check a moving submodel the same way and say which part of
 with its axle, for example "the finger's axle turns in a round hole". That would be a new note on
 the page, so it needs the maintainer's decision. Until then, the Robots Docs ("Parts that move")
 say to lock a finger to its axle with an axle hole.
+➡️ The maintainer wants it (2026-12-01, "อยาก", "I want it"). It is the next step.
+
+## The whole example robot, pinned, with build steps (2026-12-01)
+
+The maintainer will build the example robot from Studio's instructions, and decided that its
+chassis should be pinned too ("ใส่ pin เลย", "put the pins in"). Every part of
+`src/lib/ldraw/fixtures/claw-bot.ldr` is now held by pins or axles, by the holes the LDraw
+library draws. The file is written in build steps.
+
+### How it is held together
+
+- **Drive motors to the frame:**
+  - The two large motors move 8 mm out, so the holes on their tops come under the frame's side
+    rims.
+  - Two pins on each motor go up into the frame. The frame lies 8 mm further forward, so the holes
+    line up.
+- **Wheels:** each wheel sits on its motor's turning hub by two pins, through the hub's pin holes
+  and the wheel's.
+- **Hub:** it stands on four pins in the frame's back rim, through the holes in its bottom.
+- **Ball caster** (now behind the motors):
+  - Two 9-hole beams cross the motors' backs, pinned into the holes there.
+  - Two upright 5-hole beams are pinned to both.
+  - The caster's H-beam is pinned to the upright beams by four pins.
+- **Colour sensors:**
+  - Two 11-hole beams hang under the frame's front rim on long pins.
+  - Each sensor hangs from them by two long pins into the holes in its back.
+- **Claw motor:**
+  - A 13-hole beam is pinned to the hub's right side.
+  - A 9-hole beam is pinned to the claw motor's right side.
+  - The two beams are joined by a long pin through both and into the motor, and by a pin
+    between them.
+  - The motor moves 6 mm up and 2 mm forward to meet the hub's hole rows.
+- **Left finger's axle:** a 12-stud axle, with a bush on top above the cross blocks. Nothing sits
+  between the blocks, so it can be pushed in from below. The right finger's axle is 8 studs.
+
+### What changes in what MatPilot reads
+
+|                | Before               | Now                                                                                              |
+| -------------- | -------------------- | ------------------------------------------------------------------------------------------------ |
+| Parts          | 35                   | 74 (35 pins and 4 axle pins among them)                                                          |
+| Shapes in 3D   | 20                   | 23                                                                                               |
+| Weight         | 431.0 g              | 455.2 g (every part with its BrickLink figure; the 8- and 12-stud axles looked up on 2026-12-01) |
+| Track          | 104 mm               | 112 mm                                                                                           |
+| Colour sensors | 54 mm ahead, 8 mm up | 56 mm ahead, 8.4 mm up (still 16 mm to each side)                                                |
+| Claw axles     | 86 mm ahead          | 88 mm ahead (still 8 mm to each side)                                                            |
+| Body           | 88 × 189.6 mm        | 120 × 214.8 × 104 mm                                                                             |
+
+The grip test still stops the claw motor near −24°. The block ends about 110 mm ahead of the axle
+after the turn and the drive.
+
+### The build steps
+
+- The main model has 16 steps; each has a `0 //` comment saying what it adds:
+  - 1-3: the drive motors with their pins, then the frame;
+  - 4-6: the caster's beams, then the caster;
+  - 7: the wheels;
+  - 8-9: the front beams, then the sensors;
+  - 10-11: the hub, then the beam on its side;
+  - 12-14: the claw motor with its cross blocks and side beam, then onto the robot;
+  - 15-16: the fingers.
+- The right finger has 2 steps and the left finger 3. The bush on the left finger's top comes
+  last.
+- The steps are LDraw `0 STEP` lines, which Studio writes in its own exports (spike_transporter,
+  above, has them between its groups).
+
+### How it is checked
+
+`claw-build.test.ts` adds two checks:
+
+- Every part other than a pin or an axle is held at two places, or locked on an axle. A pin or
+  axle counts only when it joins the part to another part.
+- Every part is joined to the hub through pins and axles.
+
+The ball is the only exception: the caster's socket holds it. Run on the file as it was before,
+the first check lists 13 parts, the hub and the frame among them.
+
+### Not confirmed
+
+- That Studio's Instruction Maker starts from these steps. Studio's own exports have them, but
+  nothing here runs Studio.
+- The parts' fit beyond their holes. Where boxes overlap, it is a box being too big for the
+  shape: the wheels' tyres around the motors' turning hubs, and the caster's socket beside the
+  upright beams.
+- Whether the parts are all in the SPIKE Prime set (as above).
 
 ## Consequences (as accepted)
 
