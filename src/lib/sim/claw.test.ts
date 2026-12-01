@@ -91,7 +91,8 @@ describe('moving parts and a claw (ADR 0020, steps 13c and 13d)', () => {
     expect(parts[1]!.point[1]).toBeCloseTo(12, 6);
     expect(parts[0]!.direction).toEqual([0, 0, -1]);
     expect(parts.every((part) => part.boxes.length === 4)).toBe(true);
-    expect(body).toHaveLength(15);
+    // The body's 16 parts: the ball caster is its beam and its ball, as Studio places it.
+    expect(body).toHaveLength(16);
   });
 
   it('closes on the block until the motor stalls, carries it, and lets it go', async () => {

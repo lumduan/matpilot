@@ -294,6 +294,11 @@ repository yet: 13c can take them as its test models.
   - The parts come from the library MatPilot serves. They were placed by their sizes and hole
     positions, not checked against a set's parts list, and not built: Studio may show some parts
     as not connected.
+  - ➡️ **Renamed on 2026-12-01:** Studio drew five of its parts as "?", because they had LDraw's
+    names. The file now uses Studio's (ADR 0017,
+    [Studio's names for parts](0017-lego-part-builder.md#studios-names-for-parts-read-2026-12-01)),
+    and the ball caster is its beam and its ball. That makes 24 parts and 15 shapes; MatPilot reads
+    the same robot as above.
 - **`game-block.ldr`:** 16 Technic bricks 1 × 4, 32 × 32 × 40 mm.
 
 ## Step 13a, built (2026-11-30)

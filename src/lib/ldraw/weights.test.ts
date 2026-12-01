@@ -16,12 +16,18 @@ const volumeMm3 = (name: string) => {
 describe('the parts’ published weights (ADR 0020, D6 as amended on 2026-12-01)', () => {
   it('give each figure with its page', () => {
     for (const [name, figure] of PART_WEIGHTS) {
-      expect(figure.grams, name).toBeGreaterThan(0);
+      // The battery on its own counts nothing: the hub counts it.
+      if (name !== '45610') expect(figure.grams, name).toBeGreaterThan(0);
       expect(figure.sources.length, name).toBeGreaterThan(0);
       for (const url of figure.sources) expect(url, name).toMatch(/^https:\/\//);
     }
     // The hub counts its battery: 63 g (LEGO Education) and 86.7 g (BrickLink).
     expect(PART_WEIGHTS.get('45601')!.grams).toBeCloseTo(149.7, 6);
+    expect(PART_WEIGHTS.get('45610')!.grams).toBe(0);
+    // The ball caster's two parts, as BrickLink Studio places them, weigh about the pair's 9.04 g.
+    const caster = PART_WEIGHTS.get('39370')!.grams + PART_WEIGHTS.get('52629')!.grams;
+    expect(caster).toBeCloseTo(9.1, 6);
+    expect(PART_WEIGHTS.get('39370c01')!.grams).toBe(9.04);
   });
 
   it('find a part by its plain number, as the size table does', () => {
@@ -48,12 +54,12 @@ describe('the parts’ published weights (ADR 0020, D6 as amended on 2026-12-01)
     if (!read.ok) throw new Error(read.message);
     const weight = modelWeight(read.model, table);
     // Hub and battery 149.7, two large motors 141.96, a medium one 49.53, two colour sensors
-    // 25.7, two wheels 28.6, the frame 12.96, the ball caster 9.04, and beams, axles and gears
-    // 12.14 g.
+    // 25.7, two wheels 28.6, the frame 12.96, the ball caster's beam 4.11 and ball 4.99, and
+    // beams, axles and gears 12.14 g.
     expect(weight).toEqual({
       grams: weight.listedGrams,
-      listed: 23,
-      listedGrams: expect.closeTo(429.63, 2) as number,
+      listed: 24,
+      listedGrams: expect.closeTo(429.69, 2) as number,
       bySize: 0,
       bySizeGrams: 0,
       unknown: 0,

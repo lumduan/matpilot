@@ -3,20 +3,22 @@
 0 Name: claw-bot.ldr
 0 Author: MatPilot
 0 Front is -Z, up is -Y, so the robot's left is +X. The fingers are submodels with their origin on their axle (ADR 0020, D4).
-1 16 0 -140 50 1 0 0 0 1 0 0 0 1 45601.dat
+0 Parts are named as BrickLink Studio names them, so Studio finds them all (src/lib/ldraw/studio.ts): the hub bb1142c01 (LDraw 45601), the wheels 39367pb01 (LDraw 39367p01), the medium motor 54696 (LDraw 54696p01), and the ball caster as its beam 39370 and its ball 52629 (LDraw 39370c01).
+1 16 0 -140 50 1 0 0 0 1 0 0 0 1 bb1142c01.dat
 1 15 0 -130 20 1 0 0 0 1 0 0 0 1 39790.dat
 1 16 -60 -70 0 0 1 0 -1 0 0 0 0 1 54675.dat
 1 16 60 -70 0 0 -1 0 1 0 0 0 0 1 54675.dat
-1 0 -130 -70 0 0 0 1 0 1 0 -1 0 0 39367p01.dat
-1 0 130 -70 0 0 0 -1 0 1 0 1 0 0 39367p01.dat
-1 16 0 -70 120 1 0 0 0 1 0 0 0 1 39370c01.dat
+1 0 -130 -70 0 0 0 1 0 1 0 -1 0 0 39367pb01.dat
+1 0 130 -70 0 0 0 -1 0 1 0 1 0 0 39367pb01.dat
+1 16 0 -70 120 1 0 0 0 1 0 0 0 1 39370.dat
+1 15 0 -24 120 1 0 0 0 1 0 0 0 1 52629.dat
 1 72 0 -110 120 1 0 0 0 1 0 0 0 1 32523.dat
 1 322 0 -110 -135 0 0 1 0 1 0 -1 0 0 40490.dat
 1 0 40 -90 -135 1 0 0 0 1 0 0 0 1 18654.dat
 1 0 -40 -90 -135 1 0 0 0 1 0 0 0 1 18654.dat
 1 16 40 -69 -135 1 0 0 0 0 -1 0 1 0 37308.dat
 1 16 -40 -69 -135 1 0 0 0 0 -1 0 1 0 37308.dat
-1 16 -30 -195 -215 -1 0 0 0 -1 0 0 0 1 54696p01.dat
+1 16 -30 -195 -215 -1 0 0 0 -1 0 0 0 1 54696.dat
 1 72 0 -140 -215 0 0 1 0 1 0 -1 0 0 32449.dat
 1 16 -30 -45 -215 1 0 0 0 1 0 0 0 1 claw-right.ldr
 1 16 30 -45 -215 1 0 0 0 1 0 0 0 1 claw-left.ldr

@@ -13,8 +13,10 @@
  *   own files (a submodel, or a part the program that saved it did not find in the library).
  *
  * A placed file that is not in the document is a part from the LDraw library: the model only
- * names it. What a part is and how big it is comes from ./parts.ts.
+ * names it, by the library's name or, in a file BrickLink Studio exported, by Studio's
+ * (./studio.ts). What a part is and how big it is comes from ./parts.ts.
  */
+import { isStudioExport, libraryName } from './studio';
 
 export type Vec3 = readonly [number, number, number];
 /** Row-major 3 × 3 matrix: a b c / d e f / g h i. */
@@ -230,6 +232,7 @@ export function readLdraw(text: string, fileName: string): ReadModelResult {
     return { ok: false, message: 'This model file is too big (over 1 MB) for MatPilot.' };
   }
   const files = splitFiles(text, fileName);
+  const fromStudio = isStudioExport(text);
   const byName = new Map<string, DocFile>();
   for (const file of files) if (!byName.has(docKey(file.name))) byName.set(docKey(file.name), file);
   const main = files[0]!;
@@ -283,7 +286,14 @@ export function readLdraw(text: string, fileName: string): ReadModelResult {
         ownPoints = pointsCache.get(child) ?? carriedPoints(child, byName, 0);
         pointsCache.set(child, ownPoints);
       }
-      parts.push({ name: partKey(ref.name), colour: colour2, m: m2, t: t2, ownPoints });
+      const key = partKey(ref.name);
+      parts.push({
+        name: child ? key : libraryName(key, fromStudio),
+        colour: colour2,
+        m: m2,
+        t: t2,
+        ownPoints,
+      });
     }
   };
   walk(main, IDENTITY, ZERO, 16, 0, new Set([main]));

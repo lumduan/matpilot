@@ -11,9 +11,12 @@
  *   case. A placed file it cannot find makes the whole model fail, so nothing is left to find.
  * - LDrawLoader reads the first file as the model only if its `0 FILE` line is the text's first
  *   line, so the packed text starts with it.
+ * - A part the model places by BrickLink Studio's name is drawn from the library's file for it
+ *   (./studio.ts), under the name the model uses.
  */
 import { partKey } from './model';
 import type { BoxTable, PartBox } from './parts';
+import { isStudioExport, libraryName } from './studio';
 
 export const SHAPES_URL = '/vendor/ldraw/shapes.json';
 /** Where the shapes' files are: `${SHAPES_FOLDER_URL}${path}`. */
@@ -137,6 +140,7 @@ export async function packModel(
   fetchText: (path: string) => Promise<string>,
 ): Promise<PackedModel> {
   const own = splitRaw(text, fileName);
+  const fromStudio = isStudioExport(text);
   const out: string[] = [];
   const have = new Set<string>();
   const add = (name: string, lines: readonly string[]) => {
@@ -164,19 +168,20 @@ export async function packModel(
     const fetched = await Promise.all(
       [...level.values()].map(async (name) => {
         const key = partKey(name);
-        const path = shapes.files.get(key);
+        const library = direct.has(key) ? libraryName(key, fromStudio) : key;
+        const path = shapes.files.get(library);
         if (path) {
           try {
-            return { name, key, lines: splitRaw(await fetchText(path), name)[0]!.lines };
+            return { name, key, library, lines: splitRaw(await fetchText(path), name)[0]!.lines };
           } catch {
             // Drawn as a box below, as if the subset did not have it.
           }
         }
-        return { name, key, lines: null };
+        return { name, key, library, lines: null };
       }),
     );
     wanted = [];
-    for (const { name, key, lines } of fetched) {
+    for (const { name, key, library, lines } of fetched) {
       const loader = loaderName(name);
       if (lines) {
         add(loader, lines);
@@ -184,7 +189,7 @@ export async function packModel(
         wanted.push(...placed(lines));
         continue;
       }
-      const box = boxes.parts.get(key);
+      const box = boxes.parts.get(library);
       if (box) asBoxes.push(key);
       else missing.push(key);
       add(loader, [
