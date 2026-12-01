@@ -9,6 +9,8 @@
  *   small motor and the sensors the page does not say.
  * A part with no figure here counts by the size of its box (./parts.ts), at PLASTIC_G_PER_MM3.
  * A part the size table does not know counts nothing, and the result says how many there were.
+ * A hub counts with its battery, because a robot carries one whether its model shows it or not;
+ * a battery placed on its own (BrickLink Studio places it so) counts nothing.
  */
 import type { LdrawModel } from './model';
 import { partBox, type BoxTable } from './parts';
@@ -59,7 +61,18 @@ export const PART_WEIGHTS: ReadonlyMap<string, PartWeight> = new Map<string, Par
   ['37312', catalogue(18.81, '37312c01', 'the force sensor')],
   ['39367', catalogue(14.3, '39367pb01', 'the 56 mm wheel with its moulded tyre')],
   ['49295', catalogue(27.2, '49295pb01', 'the 88 mm wheel with its moulded tyre')],
-  ['39370', catalogue(9.04, '39370c01', 'the ball caster with its 19 mm ball')],
+  ['39370c01', catalogue(9.04, '39370c01', 'the ball caster with its 19 mm ball')],
+  // BrickLink Studio places the ball caster as its two parts.
+  ['39370', catalogue(4.11, '39370', 'the ball caster’s H-shaped beam, without its ball')],
+  ['52629', catalogue(4.99, '52629', 'the ball caster’s 19 mm ball')],
+  [
+    '45610',
+    {
+      grams: 0,
+      what: `the hub’s battery on its own: counted with the hub, which always counts its ${BATTERY_G} g battery`,
+      sources: [`${BRICKLINK}55422c01`],
+    },
+  ],
   ['39369', catalogue(55.91, '39369', 'the panel plate 11 × 19')],
   ['39790', catalogue(12.96, '39790', 'the frame 11 × 15')],
   ['64179', catalogue(5.3, '64179', 'the frame 5 × 7')],

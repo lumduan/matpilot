@@ -61,4 +61,30 @@ export const DRIVING_BASE_MPD = [
   '0 NOFILE',
 ].join('\r\n');
 
+/** Studio's names for the driving base's parts (./studio.ts). */
+const STUDIO_NAMES: Record<string, string> = {
+  '45601.dat': 'bb1142c01.dat',
+  '39367p01.dat': '39367pb01.dat',
+  '54696p01.dat': '54696.dat',
+  '37308.dat': '37308c01.dat',
+  '37316.dat': '37316c01.dat',
+};
+const asStudio = (line: string) => line.replace(/\S+\.dat$/, (name) => STUDIO_NAMES[name] ?? name);
+
+/**
+ * The driving base as BrickLink Studio exports it: Studio's lines after the name and author
+ * (as in the exports ./studio.ts cites), and Studio's names for the hub, the wheels, the medium
+ * motors and the sensors.
+ */
+export const STUDIO_BASE = [
+  '0 FILE base.io',
+  '0 Untitled Model',
+  '0 Name:  base',
+  '0 Author:  ',
+  '0 CustomBrick',
+  '0 NumOfBricks:  7',
+  ...[HUB_LINE, ...DRIVE_LINES, ...SENSOR_LINES].map(asStudio),
+  '0 NOFILE',
+].join('\r\n');
+
 export { IDENTITY, LOOK_DOWN, SHAFT_MINUS_X, SHAFT_PLUS_X, WHEEL };

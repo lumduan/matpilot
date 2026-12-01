@@ -846,6 +846,9 @@ built in BrickLink Studio, and a ruler.
     sensor its real port, **Use these numbers**, then run check 7 or 9: it should drive and turn
     as the program says. Note the numbers MatPilot gave and what the ruler said, and anything in
     the yellow notes. Also try the Studio `.io` file itself: it should say how to export it.
+    Since 2026-12-01 MatPilot reads Studio's names for the hub, the wheels, the battery and the
+    sensors ([ADR 0017](adr/0017-lego-part-builder.md#studios-names-for-parts-read-2026-12-01)):
+    no note should say a SPIKE part is unknown, and check each sensor's place with the ruler.
 11. How to measure (added 2026-11-08, needs no hub): press the **i** beside **Body**: pictures
     from above and from the side, and the steps. Press the **i** beside **Wheels**: the caliper
     on the wheel, the axle track as (A + B) ÷ 2, and how to read a vernier (56 + 0.4 = 56.4 mm).
@@ -1076,6 +1079,15 @@ Check 23 is a robot's weight from its parts (ADR 0020, D6 as amended on 2026-12-
     weight under "What MatPilot found" with the scale's. Weigh the hub with its battery, a large
     motor, a medium motor and a colour sensor on their own too, and note each next to the
     figure in `src/lib/ldraw/weights.ts`.
+
+Check 24 is the example robot in BrickLink Studio (ADR 0017, Studio's names, 2026-12-01).
+
+24. Open `src/lib/ldraw/fixtures/claw-bot.ldr` in Studio: every part is drawn, with no red "?"
+    boxes (Studio's sign for a part it cannot find). Note which parts Studio marks with a yellow
+    "!" and what it says about them. Then, in a new Studio model, place a SPIKE hub with its
+    battery, a 56 mm and an 88 mm wheel, a medium motor, and a colour, a distance and a force
+    sensor from Studio's own parts; export it as LDraw and open it on the Robots page: no note
+    says a part is unknown, every part is drawn in 3D, and each sensor is where Studio shows it.
 
 ### Mats results
 

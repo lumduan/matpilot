@@ -4,7 +4,8 @@
   because it is a very good feature"), so route A with the recommended D1, D3 and D4; D2 as
   amended in [Decisions](#decisions-2026-11-08); D5 (asking LDraw.org) is still the maintainer's
   choice. Built: [step 10a-1](#built-step-10a-1-2026-11-08), reading a model and making the
-  robot profile from it, and [step 10a-2](#built-step-10a-2-2026-11-08), the model in 3D
+  robot profile from it, and [step 10a-2](#built-step-10a-2-2026-11-08), the model in 3D;
+  [Studio's names for parts](#studios-names-for-parts-read-2026-12-01) read on 2026-12-01
 - Date: 2026-11-08
 - Builds on: [ADR 0016](0016-robots-and-mats.md) section 7 (this is that "own ADR"), whose robot
   profile is the contract a part builder writes; [ADR 0002](0002-static-export-no-server-features.md)
@@ -265,6 +266,60 @@ Chromium with software WebGL: the driving base drawn with its SPIKE shapes (240 
 none failed, 7.3 s with software rendering), tags moving when the front is turned round and when
 the view is dragged, a brick shown as a box with "One kind of part is drawn as plain boxes".
 
+## Studio's names for parts, read (2026-12-01)
+
+The maintainer opened the example claw robot (`src/lib/ldraw/fixtures/claw-bot.ldr`) in BrickLink
+Studio. Studio drew five of its parts as red "?" boxes (its NullBrick, a part it cannot find):
+the hub `45601`, both wheels `39367p01`, the ball caster `39370c01` and the medium motor
+`54696p01`. They are LDraw's names, and Studio does not use them.
+
+**What Studio writes.** Two public LDraw exports of SPIKE Prime robots made in Studio show its
+names: kuboaki/spike_transporter, MIT
+([file](https://github.com/kuboaki/spike_transporter/blob/509b5c9bff0d8bfca931dccd2085c38d8b2aa052/images/spike_transporter.ldr)),
+and GalaxyCrew2/PATI
+([file](https://github.com/GalaxyCrew2/PATI/blob/a57e9c03a8e6c5c52efd40f758a1f5882b3f73cd/3D%20Model/LDraw.ldr)).
+Both start each file with `0 CustomBrick` and `0 NumOfBricks: <n>` after the name and author.
+
+| Studio's name                      | LDraw's name                        | Why it is that part                                                                                                                                                                                                                                                                                                                                                                                    |
+| ---------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `bb1142c01`                        | `45601` (hub)                       | The SPIKE Prime hub's BrickLink number in [Pybricks' table](https://github.com/pybricks/technical-info/blob/e845482cd0e6204ee31dd1186191a82fddf79ca4/assigned-numbers.md#L19); BrickLink now calls it 53444c01. Placed as 45601: in PATI the battery sits at the hub's origin, turned the same way, as LDraw's 45601c01 places it; in spike_transporter the pins under it are where 45601's bottom is. |
+| `55422c01`                         | `45610` (battery)                   | LDraw's keywords for 45610: "BrickLink 55422c01".                                                                                                                                                                                                                                                                                                                                                      |
+| `39367pb01`, `49295pb01`           | `39367p01`, `49295p01` (wheels)     | LDraw's keywords for each.                                                                                                                                                                                                                                                                                                                                                                             |
+| `37308c01`, `37316c01`, `37312c01` | `37308`, `37316`, `37312` (sensors) | LDraw's keywords for each. LDraw has these names too, for the sensors with a coiled cable drawn, the colour and distance sensors moved 49 and 60 LDU forward. Studio's are the sensors alone: in spike_transporter the pins are at the plain sensors' holes. So they are read as Studio's only in a Studio export.                                                                                     |
+| `54696`, `39370` + `52629`         | the same                            | LDraw has them: `54696` is the medium motor's old name, kept as "~Moved to 54696p01"; Studio places the ball caster as its beam and its ball.                                                                                                                                                                                                                                                          |
+
+**What MatPilot made of them before.** Read with MatPilot's reader, both exports gave "MatPilot
+found no hub in this model". The hub, the wheels and (PATI) the battery were left out of the 3D
+view, and the hub's weight was not counted. In spike_transporter, the colour sensor was read as
+LDraw's cable variant: 19.6 mm lower, into the floor ("Some parts reach 26.4 mm below the bottom
+of the wheels"). The distance sensor, read the same way, would be 24 mm too far ahead.
+
+**Built** (`src/lib/ldraw/studio.ts`):
+
+- The names above, each with its evidence, and `isStudioExport`, which looks for Studio's two
+  lines. The reader (`model.ts`) gives each part the library's name; the 3D view's packing
+  (`pack.ts`) draws it from the library's file, under the name the model uses. The sensors'
+  clashing names change only in a Studio export.
+- Weights (`weights.ts`): the ball caster's beam (4.11 g) and ball (4.99 g) from BrickLink, and a
+  battery placed on its own counts nothing, because the hub counts its battery.
+- The example claw robot uses Studio's names (`bb1142c01`, `39367pb01`, `54696`, `39370` and
+  `52629`), so Studio finds every part. It is not a Studio export, so its `37308` sensors stay
+  LDraw's.
+
+**After**, the same two exports: the hub found, every part known, nothing missing in 3D. In
+spike_transporter the body is 178.9 × 214.8 mm (it was 199.2 × 235.2), the note about the floor
+is gone, and the weight is about 493 g (it was 348 g).
+
+**Not confirmed:**
+
+- Studio itself: nothing here runs it. Opening the example in Studio is
+  [check 24](../compatibility.md#robots-checks-milestone-7).
+- Studio's names for other parts: these two exports used no other names the library lacks.
+  `49295pb01` comes from LDraw's keywords alone; no export with the 88 mm wheel was seen.
+- Studio's yellow "!" on the claw robot's frame and two large motors. The frame lies exactly on
+  both motors, and nothing pins them together: the example was placed by its parts' sizes, not
+  built in Studio. Studio's collision check is the likely reason; Studio was not asked.
+
 ## Consequences
 
 - No new site is contacted: the part shapes are served from MatPilot's own site under
@@ -285,6 +340,7 @@ the view is dragged, a brick shown as a box with "One kind of part is drawn as p
 - Whether the SPIKE electronics get connection points from the shapes they are made of (needed
   only for B).
 - Whether Studio's current `.io` files are encrypted; whether parts that exist only in Studio
-  appear in its LDraw export.
+  appear in its LDraw export. ➡️ Partly answered on 2026-12-01: Studio's export names some parts
+  as BrickLink does; see [Studio's names for parts](#studios-names-for-parts-read-2026-12-01).
 - The wheels' diameters as LDraw draws them (to be measured from the shapes).
 - A source for the SPIKE Prime sets' part lists, and its terms.
