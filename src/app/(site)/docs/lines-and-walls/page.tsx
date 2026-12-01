@@ -401,8 +401,10 @@ export default function LinesAndWallsDocs() {
             after it starts from there.
           </li>
           <li>
-            The further apart the two sensors are, the squarer the robot ends: the same small
-            difference at the sensors turns it less.
+            How square it ends depends on how far apart the two sensors are. Each finds the edge to
+            within about a millimetre, and the closer together they are, the more that millimetre
+            turns the robot. On the page’s simulation, starting up to 15° off, it ends within about
+            2.5° of square with the sensors 32 mm apart, 1° at 48 mm and 0.6° at 80 mm.
           </li>
           <li>
             An orange note says when the sensors find no line within {LINE_SEARCH_DEFAULT_MM} mm,
@@ -420,6 +422,31 @@ export default function LinesAndWallsDocs() {
             { at: 'resets', label: 'What it resets.' },
           ]}
         />
+      </section>
+
+      <section className="doc-section" aria-labelledby="spacing-title">
+        <h2 id="spacing-title">How far apart to put two colour sensors</h2>
+        <p>
+          Following the line between two sensors wants them close; Line up wants them far apart. We
+          suggest close: about one and a half times the line’s width, centre to centre, which is 32
+          mm, four holes, for a {LINE_WIDTH_DEFAULT_MM} mm line. A robot follows lines for much
+          longer than it lines up, and following between two sensors keeps it far steadier than
+          following one edge.
+        </p>
+        <ul className="doc-notes">
+          <li>
+            32 mm apart: following is at its best, and Line up ends within about 2.5° of square.
+          </li>
+          <li>48 mm apart: Line up ends within about 1°, but following weaves.</li>
+          <li>
+            80 mm apart: Line up ends within about 0.6°, but the line no longer fits between the
+            sensors: follow one edge instead.
+          </li>
+        </ul>
+        <p className="doc-tip">
+          2.5° turns into about 22 mm to the side after a 500 mm drive. After a Line up with the
+          sensors close, follow the line on, or square up on a wall, before a long straight drive.
+        </p>
       </section>
 
       <section className="doc-section" aria-labelledby="wall-title">

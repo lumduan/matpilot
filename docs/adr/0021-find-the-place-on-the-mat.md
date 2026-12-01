@@ -641,6 +641,59 @@ the middle, right?"). They asked for a simulation first, then accepted every rec
 - **A test** runs the path's Python in the simulated `pybricks`. It ends within 10 mm and 2° of
   the plan.
 
+## The sensors' spacing, chosen (2026-12-01)
+
+Building the Docs, an agent found that Line up ends about 2.7° off square with the sensors 32 mm
+apart, the spacing the amendment above recommends for following between them, and under 0.5° at
+80 mm. Asked how far apart to put them, the maintainer left it to the recommendation
+("เอาตามที่คุณแนะนำได้เลย", "go with what you recommend").
+
+### The experiment (the page's engine; nothing on a hub)
+
+- **The setup:**
+  - `line_up` as the blocks make it, run on the engine every 5 ms: gain 4, at most 150 °/s, done
+    when both readings are within 10 of halfway for 50 ms;
+  - a 20 mm black line on white, at 1 px/mm;
+  - the sensors 60 mm ahead of the axle, starting 40 mm before the line, turned −15° to 15° in
+    steps of 5°, 6 seeds each;
+  - the amendment's conditions: ideal, 2 % noise, a right sensor reading 5 % low, and "hard"
+    (4 % noise, light dimming by up to 20 %, the right sensor 5 % low).
+- **How far off square it ends,** mean and worst, in degrees:
+
+  | Sensors apart | 24 mm     | 32 mm     | 40 mm     | 48 mm     | 64 mm     | 80 mm     | 100 mm    |
+  | ------------- | --------- | --------- | --------- | --------- | --------- | --------- | --------- |
+  | Ideal         | 2.8 / 3.7 | 1.9 / 2.3 | 1.3 / 1.6 | 0.9 / 1.0 | 0.6 / 0.8 | 0.2 / 0.3 | 0.1 / 0.1 |
+  | Hard          | 1.5 / 4.1 | 1.0 / 2.7 | 0.7 / 1.8 | 0.6 / 1.1 | 0.4 / 0.8 | 0.2 / 0.6 | 0.1 / 0.3 |
+
+- **Why:**
+  - the error keeps the sign of the start's slant and grows as the sensors come closer;
+  - each sensor finds the edge to about 1 mm, because the 1 px/mm picture changes a reading in
+    steps of about 14 points per millimetre and the loop stops within 10 points of halfway;
+  - 1 mm over 32 mm is about 1.8°. A real sensor reads the edge smoothly, so on the real mat it
+    may end squarer; nothing here was measured on a hub.
+- **A tighter "done" band does not help on the page:** within 5 points, a reading at a step
+  never settles. With 2 % noise, up to 16 of the 42 runs at each spacing never settled within the
+  limit, rocking across a step while already square. That is the picture's steps, not
+  something a hub shows. So `line_up` is unchanged.
+
+### The choice
+
+- **Close: 1.5 times the line's width, 32 mm (four holes) for a 20 mm line,** as the amendment
+  above found best for following between two sensors.
+  - A robot follows lines for much longer than it lines up.
+  - Two sensors followed far steadier than one: S-bend wobble 1.9 against 4–7 mm, and no lost
+    lines from slanted starts against 6 of 24.
+  - At 48 mm the follower already weaves.
+- **The cost:** Line up ends within about 2.5° of square, which is about 22 mm to the side after
+  a 500 mm drive. The Docs say to follow the line on, or square up on a wall, before a long
+  straight drive.
+- **Built:**
+  - the Lines and walls Docs say how square Line up ends at each spacing, in the new section
+    "How far apart to put two colour sensors";
+  - Line up's Every block entry gives the figure.
+- **To check on the real mat** (compatibility check 14): how square it ends with the sensors
+  32 mm apart.
+
 ## Consequences (as accepted)
 
 - **Roadmap:** milestone 14, after the Path tab of milestone 7. It does not wait for milestone
