@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { readLdraw } from './model';
 import { packModel, readShapeLibrary } from './pack';
 import { robotFromModel } from './robot-from-model';
-import { STUDIO_NAMES, isStudioExport, libraryName } from './studio';
+import { STUDIO_NAMES, drawnColour, isStudioExport, libraryName } from './studio';
 import { DRIVING_BASE, STUDIO_BASE, realBoxTable } from './test-models';
 import { modelWeight } from './weights';
 
@@ -27,8 +27,8 @@ describe('BrickLink Studio’s names for LDraw parts', () => {
   it('tells a Studio export by the lines Studio writes after the name and author', () => {
     expect(isStudioExport(STUDIO_BASE)).toBe(true);
     expect(isStudioExport(DRIVING_BASE)).toBe(false);
-    // The example robot uses Studio's names but is not a Studio export.
-    expect(isStudioExport(claw)).toBe(false);
+    // The example robot is written in the form Studio exports.
+    expect(isStudioExport(claw)).toBe(true);
     expect(
       isStudioExport('0 Model\n0 NumOfBricks:  3\n1 16 0 0 0 1 0 0 0 1 0 0 0 1 3001.dat'),
     ).toBe(true);
@@ -107,13 +107,40 @@ describe('BrickLink Studio’s names for LDraw parts', () => {
     const read = readLdraw(claw, 'claw-bot.ldr');
     if (!read.ok) throw new Error(read.message);
     const names = new Set(read.model.parts.map((part) => part.name));
-    // The library names it reads them as.
-    for (const name of ['45601', '39367p01', '54696', '39370', '52629']) {
+    // The library names it reads them as: the colour sensors are the sensors alone.
+    for (const name of ['45601', '39367p01', '54696', '39370', '52629', '37308']) {
       expect(names.has(name), name).toBe(true);
     }
-    // The names Studio did not find in it on 2026-12-01 are gone from the file.
-    for (const name of ['45601.dat', '39367p01.dat', '39370c01.dat', '54696p01.dat']) {
-      expect(claw.includes(` ${name}`), name).toBe(false);
+    // The names Studio did not find on 2026-12-01: "?" for the first four in the first try, and
+    // the colour sensor drawn as "?" boxes inside in the second.
+    for (const name of ['45601', '39367p01', '39370c01', '54696p01', '37308']) {
+      expect(claw.includes(` ${name}.dat`), name).toBe(false);
     }
+    // No part is left in colour 16 or in white where Studio marked it with "!".
+    const placed = claw.split('\n').filter((line) => /^1 /.test(line) && /\.dat$/.test(line));
+    const colourOf = (name: string) =>
+      placed.filter((line) => line.endsWith(` ${name}.dat`)).map((line) => line.split(' ')[1]);
+    expect(colourOf('bb1142c01')).toEqual(['14']);
+    for (const name of ['39790', '54675', '54696', '39370']) {
+      expect(new Set(colourOf(name)), name).toEqual(new Set(['322']));
+    }
+    expect(placed.some((line) => line.startsWith('1 16 '))).toBe(false);
+  });
+
+  it('draws the hub and motors white in Studio’s colours, as Studio draws them', async () => {
+    expect(drawnColour('bb1142c01', 14, true)).toBe(15);
+    expect(drawnColour('54675', 322, true)).toBe(15);
+    expect(drawnColour('54696', 322, true)).toBe(15);
+    // Only in a Studio export, only those colours, only the hub and motors.
+    expect(drawnColour('54675', 322, false)).toBe(322);
+    expect(drawnColour('54675', 4, true)).toBe(4);
+    expect(drawnColour('39370', 322, true)).toBe(322);
+    const packed = await packModel(claw, 'claw-bot.ldr', shapes, table, (path) =>
+      Promise.resolve(readFileSync(join(LDRAW, 'library', path), 'latin1')),
+    );
+    const first = packed.text.split('\n0 FILE ')[0]!;
+    expect(first).toContain('\n1 15 0 -140 50 1 0 0 0 1 0 0 0 1 bb1142c01.dat');
+    expect(first).toContain('\n1 15 -60 -70 0 0 1 0 -1 0 0 0 0 1 54675.dat');
+    expect(first).toContain('\n1 322 0 -130 20 1 0 0 0 1 0 0 0 1 39790.dat');
   });
 });

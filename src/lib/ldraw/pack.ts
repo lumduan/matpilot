@@ -12,11 +12,12 @@
  * - LDrawLoader reads the first file as the model only if its `0 FILE` line is the text's first
  *   line, so the packed text starts with it.
  * - A part the model places by BrickLink Studio's name is drawn from the library's file for it
- *   (./studio.ts), under the name the model uses.
+ *   (./studio.ts), under the name the model uses; in a Studio export, the hub and motors in
+ *   Studio's colours are drawn white, as Studio draws them (`drawnColour`).
  */
 import { partKey } from './model';
 import type { BoxTable, PartBox } from './parts';
-import { isStudioExport, libraryName } from './studio';
+import { drawnColour, isStudioExport, libraryName } from './studio';
 
 export const SHAPES_URL = '/vendor/ldraw/shapes.json';
 /** Where the shapes' files are: `${SHAPES_FOLDER_URL}${path}`. */
@@ -147,7 +148,16 @@ export async function packModel(
     have.add(name.toLowerCase());
     out.push(`0 FILE ${name}`, ...lines);
   };
-  own.forEach((file, index) => add(index === 0 ? file.name : loaderName(file.name), file.lines));
+  const recolour = (line: string) => {
+    const t = line.split(/\s+/);
+    if (t[0] !== '1' || t.length < 15) return line;
+    const colour = Number(t[1]);
+    const drawn = drawnColour(partKey(t.slice(14).join(' ')), colour, fromStudio);
+    return drawn === colour ? line : ['1', String(drawn), ...t.slice(2)].join(' ');
+  };
+  own.forEach((file, index) =>
+    add(index === 0 ? file.name : loaderName(file.name), file.lines.map(recolour)),
+  );
 
   const drawn = new Set<string>();
   const asBoxes: string[] = [];

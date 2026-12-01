@@ -1082,9 +1082,10 @@ Check 23 is a robot's weight from its parts (ADR 0020, D6 as amended on 2026-12-
 
 Check 24 is the example robot in BrickLink Studio (ADR 0017, Studio's names, 2026-12-01).
 
-24. Open `src/lib/ldraw/fixtures/claw-bot.ldr` in Studio: every part is drawn, with no red "?"
-    boxes (Studio's sign for a part it cannot find). Note which parts Studio marks with a yellow
-    "!" and what it says about them. Then, in a new Studio model, place a SPIKE hub with its
+24. Open `src/lib/ldraw/fixtures/claw-bot.ldr` in Studio: every part is drawn, the colour
+    sensors too, with no red "?" boxes (Studio's sign for a part it cannot find), and no part has
+    a yellow "!" (most likely Studio's Color Validator; 2026-12-01 second try: on every part in
+    colour 16 or white). If one still has it, note the part and what the Color Validator tab says. Then, in a new Studio model, place a SPIKE hub with its
     battery, a 56 mm and an 88 mm wheel, a medium motor, and a colour, a distance and a force
     sensor from Studio's own parts; export it as LDraw and open it on the Robots page: no note
     says a part is unknown, every part is drawn in 3D, and each sensor is where Studio shows it.
