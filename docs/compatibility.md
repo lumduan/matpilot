@@ -1068,7 +1068,8 @@ a kitchen scale first, and type its weight on the Mat tab.
 Check 22 is moving parts and a claw (ADR 0020, steps 13c and 13d).
 
 22. Build a claw in Studio with each finger a submodel whose origin is on its axle (straight
-    beams, not L-shaped ones), set its moving parts on the Robots page, and put a block of known
+    beams, not L-shaped ones, each finger held to its axle by an axle hole: an axle turns inside a
+    round hole), set its moving parts on the Robots page, and put a block of known
     weight between the fingers on a mat. With "motor … run … until it stalls", note the angle
     where the motor stops, on the page and on the hub, and whether the real claw holds the block
     while the robot turns and drives.
@@ -1089,6 +1090,15 @@ Check 24 is the example robot in BrickLink Studio (ADR 0017, Studio's names, 202
     battery, a 56 mm and an 88 mm wheel, a medium motor, and a colour, a distance and a force
     sensor from Studio's own parts; export it as LDraw and open it on the Robots page: no note
     says a part is unknown, every part is drawn in 3D, and each sensor is where Studio shows it.
+    Third try, 2026-12-01: the example opened. Its claw was then rebuilt to work as built (check
+    25), so open the new file once more.
+
+Check 25 is the example's claw as a build (ADR 0020, the example claw rebuilt, 2026-12-01).
+
+25. Build the claw of `src/lib/ldraw/fixtures/claw-bot.ldr` on a medium motor, from Studio's
+    steps or from the parts in ADR 0020. Turn the motor's hub by hand: both fingers turn
+    together, in opposite directions, and close on a 32 mm block; nothing slides along its axle.
+    Note any part your set does not have.
 
 ### Mats results
 

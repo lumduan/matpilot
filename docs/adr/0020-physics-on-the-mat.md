@@ -299,6 +299,11 @@ repository yet: 13c can take them as its test models.
     [Studio's names for parts](0017-lego-part-builder.md#studios-names-for-parts-read-2026-12-01)),
     and the ball caster is its beam and its ball. That makes 24 parts and 15 shapes; MatPilot reads
     the same robot as above.
+  - ➡️ **Rebuilt on 2026-12-01, the same day:** as built, its claw could not have turned (the
+    fingers' beams had round holes, a thin liftarm locked both axles together, and the motor's
+    axle did not reach its turning hub). The claw now works as built, with 16-tooth gears; that
+    makes 35 parts and 20 shapes. See
+    [The example claw, rebuilt to work as built](#the-example-claw-rebuilt-to-work-as-built-2026-12-01).
 - **`game-block.ldr`:** 16 Technic bricks 1 × 4, 32 × 32 × 40 mm.
 
 ## Step 13a, built (2026-11-30)
@@ -461,6 +466,8 @@ The simulation now turns a robot's moving parts and lets a claw grip.
 - **Tested with the example claw robot** (`src/lib/ldraw/fixtures/claw-bot.ldr`): the claw
   closes on the 32 mm block, the motor stalls near −24° (the block is met near −13° and
   squeezed until held), and the block is carried through a turn and a drive and let go.
+  - ➡️ **With the claw rebuilt on 2026-12-01** (below), the motor still stalls near −24°; the
+    wider fingers meet the block's sides near −21° instead.
 
 ### Found while building
 
@@ -469,6 +476,9 @@ The simulation now turns a robot's moving parts and lets a claw grip.
   claw "stalled" at 0°.
   - The example's fingers are now two straight beams each, stacked and pinned: a 3-hole beam
     out from the axle and a 5-hole beam forward. Their boxes are right.
+  - ➡️ **Not so, found on 2026-12-01:** no pin joined those beams, and their holes were round, so
+    the axle turned inside them. The fingers are now two straight thin liftarms locked to the
+    axle and to each other by axle holes (below). Straight parts still keep the boxes right.
   - A child's claw made with L-shaped beams has the same problem until those parts get their
     convex pieces (D5's later step).
 - **A claw that closes on nothing never stalls on the page.** The moving parts do not meet each
@@ -527,11 +537,104 @@ the internet figures for each part and add them up").
   none. A weight typed on the Robots page, a kitchen scale's, stays.
 - **The example claw robot:**
   - all 23 parts have figures, adding to 429.6 g;
+    - ➡️ with the claw rebuilt (below): all 35 parts, 431.0 g;
   - the ball caster (9.04 g) was looked up after its box gave about 19 g: an H-shaped beam is
     mostly air, so a guess by size can be twice too much for such parts.
 - **Still as decided:** the heavy SPIKE parts' own weights, measured on a kitchen scale, replace
   these figures when the maintainer has them, each with how it was weighed. Where the weight
   sits (the centre of mass) is not used yet. Compatibility check 23 compares a real robot.
+
+## The example claw, rebuilt to work as built (2026-12-01)
+
+The maintainer opened the example claw robot in Studio a third time, and it opened ("ได้แล้ว",
+"it works now"). Then they asked how the motor would move the fingers, since the axle did not seem
+locked to them ("ถ้ามอเตอร์หมุนจริงมันจะขยับแขนคีบได้ยังไง ... เพราะ pole มันไม่ได้ล็อคกับแขนหรือเปล่า",
+"if the motor really turned, how would it move the claw's arms? ... isn't it because the pole is
+not locked to the arm?"). They were right: as built, the claw could not turn. MatPilot turned the
+fingers anyway, because a submodel turns as one piece (D4). Nothing checked that its parts were
+held to the axle.
+
+### What was wrong
+
+Checked against the holes that the LDraw library draws for each part:
+
+| Part                                                      | What it does as built                                                           | What follows                                                                                                      |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Each finger's 3-hole beam (32523) and 5-hole beam (32316) | Only round holes: the axle turns inside the 3-hole beam                         | The gears turn; the fingers do not                                                                                |
+| The same two beams                                        | No pin joins them                                                               | Each finger falls apart                                                                                           |
+| The thin 4-hole liftarm (32449) above the gears           | Its axle holes, one at each end, are on both axles                              | It locks the two axles together. The gears turn them opposite ways, so nothing turns and the motor stalls at once |
+| The right finger's 6-stud axle                            | Ends at the face of the motor's turning hub; the hub's axle hole is 1 stud deep | The motor turns nothing                                                                                           |
+| The left finger's axle                                    | Held only by that thin liftarm                                                  | Nothing holds it                                                                                                  |
+
+The rest of the robot has no pins either. Its frame, hub, motors, wheels and sensors are placed
+where they belong, but nothing pins them together. That is unchanged: making the whole robot
+buildable is a decision for the maintainer.
+
+### The new claw
+
+- **The gears:**
+  - The claw motor moves 4 mm to the robot's left, so the fingers' axles are 8 mm to each side
+    (they were 12 mm), 16 mm apart.
+  - Two 16-tooth gears (94925) mesh at that spacing, so the ratios are still 1 and −1.
+- **Right finger (`claw-right.ldr`):**
+  - A 7-stud axle (44294) goes 1 stud up into the motor's turning hub, by its axle hole.
+  - A bush (3713) keeps the gear off the hub. Then come the gear and the finger.
+- **Left finger (`claw-left.ldr`):**
+  - A 10-stud axle (3737) turns in the round middle holes of two cross blocks (32184).
+  - Four axle pins (43093) in the pin holes of the motor's left side hold the blocks.
+  - Bushes between and under the blocks keep the axle from sliding.
+  - Its gear is turned half a tooth (11.25°), so the teeth mesh.
+- **Each finger:**
+  - A thin 4-hole liftarm (32449) sits on the axle by its axle hole and reaches 3 studs out.
+  - A thin 5-hole liftarm (11478) reaches 4 studs forward.
+  - A 2-stud axle (32062) through both their end axle holes joins them.
+  - Straight parts keep the boxes right (D5).
+- **Counts:**
+  - 35 parts (there were 24) and 20 shapes.
+  - 431.0 g, every part with its BrickLink figure. The seven new parts' figures were looked up on
+    2026-12-01.
+- **What MatPilot reads is the same robot:**
+  - 56 mm wheels and a 104 mm track;
+  - the colour sensors 54 mm ahead and 16 mm to each side;
+  - no notes, and the body 88 × 189.6 mm.
+- **The grip test** (`src/lib/sim/claw.test.ts`):
+  - The fingers' short arms touch the block's back near 4° and push it a little.
+  - Their long arms meet its sides near 21°. They open wider than before: 57 mm between them, where
+    it was 49 mm.
+  - The motor still stops near −24°.
+
+### How it is checked
+
+`src/lib/ldraw/claw-build.test.ts` uses a connection check that only the tests use
+(`src/lib/ldraw/test-connections.ts`). The check reads each part's hole primitives from the
+library, and knows axles, pins and gears by their numbers. The test confirms that:
+
+- the right axle is locked 20 LDU into the motor's turning hub;
+- every part of each finger turns with its axle, locked on it or on a shaft locked to it;
+- outside its own finger, an axle is locked only in the motor's hub, and the left axle turns in
+  the cross blocks' two round holes;
+- each axle pin has its axle in a cross block and its pin in the motor;
+- the gears' centres are 40 LDU apart, where 16 and 16 teeth mesh.
+
+Run on the file as it was before this change, the same test fails: the motor turns nothing, and
+the thin liftarm locks both axles.
+
+### Not confirmed
+
+- Nobody has built the claw. Studio checked only that its parts exist: it does not say whether
+  they connect. The check above reads holes only, and parts were kept apart by their boxes.
+- The colours are common ones for each part. They are not checked against Studio's Color
+  Validator; compatibility check 24 covers it.
+- The parts are not checked against the SPIKE Prime set's parts list: BrickLink's and
+  Rebrickable's inventories did not load.
+- The chassis is not pinned (above).
+
+### Proposed, not built
+
+The Robots page could check a moving submodel the same way and say which part of it does not turn
+with its axle, for example "the finger's axle turns in a round hole". That would be a new note on
+the page, so it needs the maintainer's decision. Until then, the Robots Docs ("Parts that move")
+say to lock a finger to its axle with an axle hole.
 
 ## Consequences (as accepted)
 

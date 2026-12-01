@@ -86,6 +86,8 @@ export const PART_WEIGHTS: ReadonlyMap<string, PartWeight> = new Map<string, Par
   ['41239', catalogue(3.3, '41239', 'the beam 13')],
   ['32278', catalogue(4, '32278', 'the beam 15')],
   ['32449', catalogue(0.55, '32449', 'the thin beam 4 with axle holes')],
+  ['11478', catalogue(0.7, '11478', 'the thin beam 5 with axle holes')],
+  ['32184', catalogue(0.64, '32184', 'the cross block 3 with a middle pin hole')],
   ['2780', catalogue(0.2, '2780', 'the pin with friction')],
   ['6558', catalogue(0.37, '6558', 'the long pin with friction')],
   ['3673', catalogue(0.16, '3673', 'the pin')],
@@ -93,7 +95,12 @@ export const PART_WEIGHTS: ReadonlyMap<string, PartWeight> = new Map<string, Par
   ['3705', catalogue(0.59, '3705', 'the axle 4')],
   ['32073', catalogue(0.66, '32073', 'the axle 5')],
   ['3706', catalogue(0.86, '3706', 'the axle 6')],
+  ['44294', catalogue(1.05, '44294', 'the axle 7')],
+  ['3737', catalogue(1.49, '3737', 'the axle 10')],
+  ['32062', catalogue(0.26, '32062', 'the axle 2 notched')],
+  ['3713', catalogue(0.14, '3713', 'the bush')],
   ['3648', catalogue(1.17, '3648', 'the gear with 24 teeth')],
+  ['94925', catalogue(0.7, '94925', 'the gear with 16 teeth')],
 ]);
 
 /**

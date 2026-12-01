@@ -13,7 +13,8 @@ import { runProgram, type LoadMicroPython, type SimInput } from './runner';
 /**
  * Moving parts and a claw's grip (ADR 0020, steps 13c and 13d) with the example claw robot
  * (src/lib/ldraw/fixtures/claw-bot.ldr): two fingers, each a submodel with its origin on its
- * axle, turned by motor E through two meshing gears (ratios 1 and −1).
+ * axle, turned by motor E through two meshing 16-tooth gears (ratios 1 and −1). That it would
+ * work as built is ../ldraw/claw-build.test.ts.
  */
 const text = readFileSync(join(process.cwd(), 'src/lib/ldraw/fixtures/claw-bot.ldr'), 'utf8');
 const read = readLdraw(text, 'claw-bot.ldr');
@@ -85,14 +86,17 @@ describe('moving parts and a claw (ADR 0020, steps 13c and 13d)', () => {
       ['claw-right.ldr', 'E', 1],
       ['claw-left.ldr', 'E', -1],
     ]);
-    // The axles: 86 mm ahead, 12 mm right and left; the axis points down (LDraw's +Y).
+    // The axles: 86 mm ahead, 8 mm right and left (two 16-tooth gears mesh 16 mm apart); the
+    // axis points down (LDraw's +Y).
     expect(parts[0]!.point[0]).toBeCloseTo(86, 6);
-    expect(parts[0]!.point[1]).toBeCloseTo(-12, 6);
-    expect(parts[1]!.point[1]).toBeCloseTo(12, 6);
+    expect(parts[0]!.point[1]).toBeCloseTo(-8, 6);
+    expect(parts[1]!.point[1]).toBeCloseTo(8, 6);
     expect(parts[0]!.direction).toEqual([0, 0, -1]);
-    expect(parts.every((part) => part.boxes.length === 4)).toBe(true);
-    // The body's 16 parts: the ball caster is its beam and its ball, as Studio places it.
-    expect(body).toHaveLength(16);
+    // Each finger: its axle, gear, bushes, two thin liftarms and the short axle joining them.
+    expect(parts.map((part) => part.boxes.length)).toEqual([6, 8]);
+    // The body's 21 parts: the ball caster is its beam and its ball, as Studio places it, and the
+    // left axle's two cross blocks are held to the claw motor by four axle pins.
+    expect(body).toHaveLength(21);
   });
 
   it('closes on the block until the motor stalls, carries it, and lets it go', async () => {
@@ -112,8 +116,9 @@ print("done")
     expect(result.end).toEqual({ reason: 'finished' });
     const said = result.events.filter((e) => e.kind === 'print').map((e) => e.text);
     expect(said[1]).toBe('done');
-    // The fingers meet the 32 mm block after about 13 degrees, then squeeze it until they are
-    // held (1.5 mm in): the motor stops near −24 degrees.
+    // The fingers' short arms touch the 32 mm block's back after about 4 degrees and push it a
+    // little; their long arms meet its sides after about 21 degrees and squeeze it until they
+    // are held (1.5 mm in): the motor stops near −24 degrees.
     const angle = Number(said[0]!.split(' ')[1]);
     expect(angle).toBeLessThan(-12);
     expect(angle).toBeGreaterThan(-32);

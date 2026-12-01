@@ -168,6 +168,13 @@ export default function RobotsDocs() {
         />
         <ul className="doc-notes">
           <li>
+            MatPilot turns the whole submodel, but a real one turns only if its parts are held to
+            the axle. Put the axle through an <strong>axle hole</strong> (the + shape) of the part
+            on it: in a round hole the axle turns and the part stays still. Join the parts of a
+            finger to each other with two pins, or with an axle through axle holes, or they swing
+            apart.
+          </li>
+          <li>
             Each part counts as a box of its size. An L-shaped beam’s box fills the inside of the L,
             so a claw made with one would grip air there: make the fingers from straight beams for
             now.

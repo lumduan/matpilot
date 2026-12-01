@@ -334,6 +334,13 @@ Changed:
   Studio export, MatPilot's 3D view draws a yellow hub and medium-azure motors white
   (`drawnColour`), as Studio shows them.
 
+**Third try** (the maintainer, 2026-12-01, two screenshots of the claw): the example opened in
+Studio ("ได้แล้ว", "it works now"). Looking at the claw, the maintainer then saw that its axles were
+not locked to its fingers, and as built the claw could not have turned. It was rebuilt the same
+day: [ADR 0020, The example claw, rebuilt to work as built](0020-physics-on-the-mat.md#the-example-claw-rebuilt-to-work-as-built-2026-12-01).
+Its new parts (axle pins, cross blocks, bushes, 16-tooth gears, thin liftarms and axles) are
+LDraw parts whose numbers BrickLink uses too.
+
 **Not confirmed:**
 
 - Studio itself: nothing here runs it. Opening the example in Studio is
