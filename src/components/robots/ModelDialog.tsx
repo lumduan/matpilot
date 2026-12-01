@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Dialog } from '@/components/Dialog';
 import { useLdrawBoxes } from '@/hooks/useLdrawBoxes';
 import { PORTS, type PortName } from '@/lib/blocks/pybricks';
@@ -11,6 +11,7 @@ import {
   modelChanges,
   type ModelChoices,
 } from '@/lib/ldraw/apply-model';
+import { checkMoving, filesFromPacked, type MovingCheck } from '@/lib/ldraw/connections';
 import { MAX_MODEL_BYTES, modelFileKind, readLdraw } from '@/lib/ldraw/model';
 import { submodelNames, type MovingPart, type PartAxis } from '@/lib/ldraw/moving';
 import { LDRAW, STUDIO } from '@/lib/links';
@@ -48,6 +49,44 @@ function whereWords(xMm: number, yMm: number): string {
       ? 'in the middle'
       : `${Math.abs(yMm)} mm to the ${yMm > 0 ? 'left' : 'right'}`;
   return `${along}, ${side}`;
+}
+
+/**
+ * What the axle check found (ADR 0020, 2026-12-01): what would stop a moving part turning as
+ * built, or that nothing would.
+ */
+const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+function MovingCheckNotes({ checks }: { checks: readonly MovingCheck[] }) {
+  const unchecked = checks.reduce((sum, check) => sum + check.unchecked, 0);
+  const notChecked =
+    unchecked > 0
+      ? ` ${unchecked === 1 ? 'One of their parts was' : `${unchecked} of their parts were`} not checked: MatPilot has the holes of the SPIKE Prime and Technic parts only.`
+      : '';
+  const problems = checks.flatMap((check) =>
+    check.problems.map((problem) => ({ submodel: check.submodel, problem })),
+  );
+  if (problems.length === 0) {
+    return (
+      <p className="field-hint" data-testid="model-moving-check" data-result="ok">
+        Checked by the holes in its parts: each moving part turns with its axle, and a motor turns
+        it.{notChecked}
+      </p>
+    );
+  }
+  return (
+    <div className="notice notice-warn" data-testid="model-moving-check" data-result="problems">
+      <p>As built, this would not turn as the page shows it:</p>
+      <ul>
+        {problems.map(({ submodel, problem }) => (
+          <li key={`${submodel} ${problem}`}>
+            <code>{submodel}</code>: {problem}
+          </li>
+        ))}
+      </ul>
+      {notChecked && <p>{notChecked.trim()}</p>}
+    </div>
+  );
 }
 
 function Port({
@@ -111,14 +150,21 @@ export function ModelDialog({
     if (!model.ok) return model;
     const found = robotFromModel(model.model, boxes.table, { turned });
     return found.ok
-      ? { ...found, submodels: model.model.submodels, names: submodelNames(model.model) }
+      ? {
+          ...found,
+          model: model.model,
+          submodels: model.model.submodels,
+          names: submodelNames(model.model),
+        }
       : found;
   }, [file, boxes, turned]);
   const found: ModelRobot | null = result?.ok ? result.robot : null;
   const picked = found ? (choices ?? defaultChoices(found, robot)) : null;
-  const names = result?.ok ? result.names : [];
-  const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
-  const kept = moving.filter((part) => names.some((name) => same(name, part.submodel)));
+  const names = useMemo(() => (result?.ok ? result.names : []), [result]);
+  const kept = useMemo(
+    () => moving.filter((part) => names.some((name) => same(name, part.submodel))),
+    [moving, names],
+  );
   const model: RobotModel | null = file
     ? { ...file, turned, ...(kept.length > 0 ? { moving: kept } : {}) }
     : null;
@@ -133,6 +179,20 @@ export function ModelDialog({
         { submodel: name, port: 'E', axis: 'y', ratio: 1, ...was, ...change } as MovingPart,
       ];
     });
+  /** The model packed for the 3D view, with every LDraw file it uses: for the axle check. */
+  const [packed, setPacked] = useState<{
+    readonly file: typeof file;
+    readonly text: string;
+  } | null>(null);
+  const onPacked = useCallback((text: string) => setPacked({ file, text }), [file]);
+  const files = useMemo(
+    () => (packed && packed.file === file ? filesFromPacked(packed.text) : null),
+    [packed, file],
+  );
+  const checks = useMemo(
+    () => (result?.ok && files && kept.length > 0 ? checkMoving(result.model, kept, files) : null),
+    [result, files, kept],
+  );
   const next = found && picked && model ? applyModel(robot, found, picked, model) : null;
   const problems = next ? robotProblems(next) : [];
   const changes = next ? modelChanges(robot, next) : [];
@@ -235,6 +295,7 @@ export function ModelDialog({
                   axis: part.axis,
                   angle: tryAngle * part.ratio,
                 }))}
+                onPacked={onPacked}
               />
             )}
             <ModelDrawing robot={found} />
@@ -461,6 +522,7 @@ export function ModelDialog({
                     })}
                   </tbody>
                 </table>
+                {checks && <MovingCheckNotes checks={checks} />}
                 {kept.length > 0 && (
                   <label className="field">
                     <span className="field-label">

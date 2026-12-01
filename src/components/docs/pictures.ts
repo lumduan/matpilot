@@ -255,11 +255,12 @@ export const PICTURES = {
   'robots-moving': {
     file: 'robots-moving.webp',
     width: 864,
-    height: 1578,
+    height: 1625,
     marks: {
-      view: [61.5, 16.0],
-      list: [93.3, 90.1],
-      try: [93.1, 99.1],
+      view: [61.5, 15.6],
+      list: [93.3, 87.5],
+      check: [93.3, 94.0],
+      try: [93.1, 98.1],
     },
   },
   'robots-page': {

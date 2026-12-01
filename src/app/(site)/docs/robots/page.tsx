@@ -162,6 +162,10 @@ export default function RobotsDocs() {
               at: 'list',
               label: 'Each submodel: the motor that turns it, its axis, its gear ratio.',
             },
+            {
+              at: 'check',
+              label: 'The axle check: what would stop a part turning as built, or nothing.',
+            },
             { at: 'try', label: 'Try it: turn the motors and watch the parts in 3D.' },
             { at: 'view', label: 'The claw’s fingers, turned by the slider.' },
           ]}
@@ -172,7 +176,9 @@ export default function RobotsDocs() {
             the axle. Put the axle through an <strong>axle hole</strong> (the + shape) of the part
             on it: in a round hole the axle turns and the part stays still. Join the parts of a
             finger to each other with two pins, or with an axle through axle holes, or they swing
-            apart.
+            apart. Under <strong>Moving parts</strong> the page checks this by the holes in the
+            parts, and names what would stop a part turning: a part on its axle by a round hole, an
+            axle locked in a part that does not turn, or an axle no motor turns.
           </li>
           <li>
             Each part counts as a box of its size. An L-shaped beam’s box fills the inside of the L,
