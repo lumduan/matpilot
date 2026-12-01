@@ -159,7 +159,7 @@ entry in [NOTICE](NOTICE).
     arithmetic; the Blocks page adds them as blocks through `src/lib/blocks/incoming.ts`, and a
     new kind of move needs its block there too).
   - `src/lib/ldraw/`: a robot from its LEGO model ([ADR 0017](docs/adr/0017-lego-part-builder.md)):
-    reading an LDraw `.ldr`/`.mpd` with its submodels (`model.ts`), BrickLink Studio's names for parts the LDraw library calls otherwise, each with its evidence, and how to tell a Studio export (`studio.ts`: a name that means another part in LDraw changes only in a Studio export), every part's size from the size
+    reading an LDraw `.ldr`/`.mpd` with its submodels (`model.ts`), BrickLink Studio's names for parts the LDraw library calls otherwise, each with its evidence, how to tell a Studio export, and the colours Studio gives the hub and motors (`studio.ts`: a name that means another part in LDraw changes only in a Studio export), every part's size from the size
     table and the SPIKE parts' facts (`parts.ts`: the motors' shafts, the sensors' fronts, the
     wheels, each read from the part's LDraw file and checked against the table by a test), the
     robot profile worked out in the ROBOT frame (`robot-from-model.ts`; LDraw is right-handed with

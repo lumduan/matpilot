@@ -15,6 +15,7 @@
  * LDraw part's own `!KEYWORDS BrickLink …` line (LDraw Parts Update 2026-10, the library MatPilot
  * serves; studio.test.ts reads it there).
  */
+import { knownPart } from './parts';
 
 export interface StudioName {
   /** The LDraw library's name for the same part, placed the same way. */
@@ -117,4 +118,27 @@ export function libraryName(name: string, fromStudio: boolean): string {
   const studio = STUDIO_NAMES.get(name);
   if (!studio || (studio.clash && !fromStudio)) return name;
   return studio.ldraw;
+}
+
+/** LDraw's colour codes used below (LDConfig.ldr). */
+const WHITE = 15;
+const YELLOW = 14;
+const MEDIUM_AZURE = 322;
+
+/**
+ * The colour to draw a placed part in. Studio colours the SPIKE Prime hub and motors as BrickLink
+ * does: the hub yellow, its bottom's colour, and the motors medium azure, their back's (both
+ * exports above place them so; a white hub or motor gets Studio's "!" for a colour that does not
+ * exist). Studio draws their case white (the maintainer's screenshot of Studio 2.26.10,
+ * 2026-12-01; BrickLink names the medium motor "with White Top Housing", 54696c01). LDraw's parts
+ * draw the placed colour on the case and keep their bottom and back their own colour (45601's
+ * u9402 and u9474 are yellow, the motors' backs medium azure), so in a Studio export they are drawn
+ * white.
+ */
+export function drawnColour(name: string, colour: number, fromStudio: boolean): number {
+  if (!fromStudio) return colour;
+  const known = knownPart(libraryName(name, true))?.part;
+  if (known?.kind === 'hub' && known.label === 'SPIKE Prime hub' && colour === YELLOW) return WHITE;
+  if (known?.kind === 'motor' && colour === MEDIUM_AZURE) return WHITE;
+  return colour;
 }

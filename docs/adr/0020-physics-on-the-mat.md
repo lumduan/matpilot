@@ -295,7 +295,7 @@ repository yet: 13c can take them as its test models.
     positions, not checked against a set's parts list, and not built: Studio may show some parts
     as not connected.
   - ➡️ **Renamed on 2026-12-01:** Studio drew five of its parts as "?", because they had LDraw's
-    names. The file now uses Studio's (ADR 0017,
+    names. The file is now written as Studio exports, with Studio's names and colours (ADR 0017,
     [Studio's names for parts](0017-lego-part-builder.md#studios-names-for-parts-read-2026-12-01)),
     and the ball caster is its beam and its ball. That makes 24 parts and 15 shapes; MatPilot reads
     the same robot as above.

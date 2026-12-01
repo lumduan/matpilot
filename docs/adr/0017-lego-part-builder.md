@@ -304,11 +304,35 @@ of the wheels"). The distance sensor, read the same way, would be 24 mm too far 
   battery placed on its own counts nothing, because the hub counts its battery.
 - The example claw robot uses Studio's names (`bb1142c01`, `39367pb01`, `54696`, `39370` and
   `52629`), so Studio finds every part. It is not a Studio export, so its `37308` sensors stay
-  LDraw's.
+  LDraw's. ➡️ Changed the same day after the second try (below): it is now written as a Studio
+  export, with `37308c01` sensors and Studio's colours.
 
 **After**, the same two exports: the hub found, every part known, nothing missing in 3D. In
 spike_transporter the body is 178.9 × 214.8 mm (it was 199.2 × 235.2), the note about the floor
 is gone, and the weight is about 493 g (it was 348 g).
+
+**Second try** (the maintainer, Studio 2.26.10, 2026-12-01 15:01, a screenshot): every part was
+found, 18 in the main model. Two things were left:
+
+- The colour sensors (`37308`) were drawn as "?" boxes inside: Studio knows the name `37308` but
+  not the parts LDraw's 37308 is made of. Studio's own name for the sensor is `37308c01` (both
+  exports).
+- The yellow "!" had moved to the hub, the frame, all three motors and the caster's beam. Each was
+  placed in colour 16 (LDraw's "main colour", not a LEGO colour) or, the frame, in white. No part
+  in a colour the exports use had one: the wheels in black, the ball in white, the beams in dark
+  bluish grey, medium azure and black. So the "!" most likely marks a colour that Studio's Color
+  Validator does not list for that part, not a collision.
+
+Changed:
+
+- The example is written in the form Studio exports: its `NumOfBricks` lines, the sensors as
+  `37308c01` in black, and the colours the exports use for each part: the hub yellow (14); the
+  motors, the frame and the caster's beam medium azure (322). MatPilot reads it as a Studio export,
+  and reads the same robot as before.
+- Studio colours the hub and motors as BrickLink does, by the hub's yellow bottom and the motors'
+  azure back, and draws their case white. LDraw's parts put the placed colour on the case. So in a
+  Studio export, MatPilot's 3D view draws a yellow hub and medium-azure motors white
+  (`drawnColour`), as Studio shows them.
 
 **Not confirmed:**
 
@@ -319,6 +343,8 @@ is gone, and the weight is about 493 g (it was 348 g).
 - Studio's yellow "!" on the claw robot's frame and two large motors. The frame lies exactly on
   both motors, and nothing pins them together: the example was placed by its parts' sizes, not
   built in Studio. Studio's collision check is the likely reason; Studio was not asked.
+  ➡️ Superseded by the second try (above): the "!" followed the colours, not the touching parts.
+  Whether Studio's colours clear them all is check 24.
 
 ## Consequences
 
