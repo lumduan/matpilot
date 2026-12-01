@@ -259,8 +259,9 @@ export default function MatsDocs() {
             never slip. How sure does not run the objects again.
           </li>
           <li>
-            On the mat only the wheel motors can stall. Moving parts, such as an arm or a claw, come
-            later.
+            An arm or a claw turns and stalls too, once its moving parts are set on the Robots page
+            (see <Link href="/docs/robots#moving-title">Parts that move</Link>). A claw that stalls
+            on an object holds it, and the list says “Gripped” and “Let go of”.
           </li>
           <li>
             Turn <strong>Physics</strong> off to see a run as before: the robot drives through the

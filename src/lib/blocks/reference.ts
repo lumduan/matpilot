@@ -263,6 +263,16 @@ export const REFERENCE: readonly ReferenceCategory[] = [
           '“move backward for 1 seconds” drives at the movement speed and counts on from where the robot was; this block pushes with a set power, then counts from here.',
       },
       {
+        type: 'mp_move_stalled',
+        words: 'the robot is stuck',
+        shape: 'question',
+        what: 'True when the robot is told to drive but something stops it, such as the wall or a heavy object: it moves slower than 20 degrees of its wheels a second for 0.2 seconds, by the same rule as “motor … is stalled”.',
+        when: 'To back up until the wall stops the robot, however far away it is: “start moving backward”, “wait until the robot is stuck”, “stop moving”. The toolbox offers the three together. On the Mats page it needs Physics on the Run tab.',
+        python: 'robot.stalled()',
+        alike:
+          '“square up on the wall” pushes each wheel for a set time, so the robot lies flat even when it meets the wall turned; this block finds the wall, however far it is. Use both: back up until the robot is stuck, then square up for half a second.',
+      },
+      {
         type: 'mp_move_start',
         words: 'start moving forward',
         shape: 'step',
@@ -377,7 +387,7 @@ export const REFERENCE: readonly ReferenceCategory[] = [
         words: `motor A run clockwise until it stalls, strength ${STALL_STRENGTH_DEFAULT} %`,
         shape: 'step',
         what: 'Turns a motor until something stops it, then holds it there. A motor stalls when it is told to turn but turns slower than 20 degrees a second for 0.2 seconds. The next block waits until then. Strength is how hard it may push, from 1 to 100 %. One motor at a time.',
-        when: 'For a claw that closes on an object, or an arm or a lift that goes to its end, wherever that is. Less strength grips more gently. On the Mats page only a wheel motor can stall for now, against a wall or a solid object.',
+        when: 'For a claw that closes on an object, or an arm or a lift that goes to its end, wherever that is. Less strength grips more gently. On the Mats page, with Physics on, a wheel motor stalls against a wall or a solid object, and the motor of a moving part set on the Robots page stalls when the part presses on something.',
         python: `motor_a.run_until_stalled(motor_a_speed, then=Stop.HOLD, duty_limit=${STALL_STRENGTH_DEFAULT})`,
         alike: '“motor run for” turns a set amount; this one turns until something stops it.',
       },

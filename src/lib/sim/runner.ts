@@ -308,7 +308,7 @@ export async function runProgram(
         return 0;
       }
       if (!sim.canStall(at)) {
-        unsupported = `run until stalled on port ${at}: nothing on the mat stops this motor, as it does not turn a drive wheel (moving parts come later)`;
+        unsupported = `run until stalled on port ${at}: nothing on the mat stops this motor: it turns neither a drive wheel nor a moving part set on the Robots page`;
         return 0;
       }
       return sim.runUntilStalled(at, Number(speed));

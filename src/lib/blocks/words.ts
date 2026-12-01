@@ -77,6 +77,7 @@ export const BLOCK_SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   mp_move_start: ['drive', 'go', 'forward', 'start'],
   mp_move_start_steering: ['drive', 'steer', 'curve', 'arc'],
   mp_move_stop: ['halt', 'brake', 'stop'],
+  mp_move_stalled: ['stuck', 'stall', 'stalled', 'blocked', 'wall', 'bump', 'back up', 'condition'],
   mp_move_speed: ['fast', 'slow', 'speed'],
   mp_move_motors: ['wheels', 'drive base', 'robot'],
   mp_move_wheels: ['wheel size', 'diameter', 'track', 'robot'],
