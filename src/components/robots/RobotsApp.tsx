@@ -741,7 +741,10 @@ function RobotForm({
         )}
       </Section>
 
-      <Section title="More (optional)" hint="Leave empty what you have not measured.">
+      <Section
+        title="More (optional)"
+        hint="Leave empty what you have not measured. A robot made from a LEGO model starts with its parts’ weights added up: weigh it and type the real one."
+      >
         <NumberField
           label="Mass"
           unit="g"

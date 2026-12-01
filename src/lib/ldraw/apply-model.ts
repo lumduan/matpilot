@@ -93,6 +93,10 @@ export function applyModel(
       yMm: sensor.yMm,
       facing: sensor.facing,
     })),
+    // ADR 0020, D6 as amended on 2026-12-01: a robot not yet weighed takes its parts' published
+    // weights added up; a weight typed on the Robots page (a kitchen scale's) stays.
+    massG:
+      robot.massG === null && found.weight.grams > 0 ? Math.round(found.weight.grams) : robot.massG,
     model,
   };
 }
@@ -122,6 +126,11 @@ export function modelChanges(
     },
     { label: 'Other motors', now: String(robot.motors.length), next: String(next.motors.length) },
     { label: 'Sensors', now: String(robot.sensors.length), next: String(next.sensors.length) },
+    {
+      label: 'Weight',
+      now: robot.massG === null ? 'not set' : `${robot.massG} g`,
+      next: next.massG === null ? 'not set' : `about ${next.massG} g`,
+    },
   ];
   return rows.filter((row) => row.now !== row.next);
 }

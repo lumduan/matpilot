@@ -23,6 +23,7 @@
  *   (https://github.com/pybricks/pybricks-api/blob/e610a0a9a3ca4dcdd79342bfe11becbdfefe0c8f/examples/pup/robotics/drivebase_basics.py#L5-L8).
  */
 import { LDU_MM, mulVec, place, type LdrawModel, type Vec3 } from './model';
+import { modelWeight, type ModelWeight } from './weights';
 import {
   boxCorners,
   knownPart,
@@ -99,6 +100,8 @@ export interface ModelRobot {
     readonly reason: string;
   };
   readonly parts: readonly DrawnPart[];
+  /** Its weight from its parts' published weights and sizes (./weights.ts, ADR 0020 D6). */
+  readonly weight: ModelWeight;
   /**
    * The ROBOT frame in the model's own (LDraw) frame, LDU: a point p of the model is
    * x = (p − origin) · forward, y = (p − origin) · left, z = (p − origin) · up + floor, times 0.4 mm.
@@ -568,6 +571,7 @@ export function robotFromModel(
         reason: options.turned ? 'You turned it round.' : reason,
       },
       parts,
+      weight: modelWeight(model, table),
       frame: { origin, forward, left: cross(UP, forward), up: UP, floor: radius },
       partCount: model.parts.length,
       unknown,
