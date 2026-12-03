@@ -76,7 +76,10 @@ They also asked for an emphasis on code through problem solving, "เช่น �
     measure with, so he can measure and type the right value instead of trial and error"):
     📏 Measure, then a tap on the mat for each end. An end near the robot's middle, a zone's
     middle or a parcel snaps to it; any other to 5 mm. It says, for example, "450 mm from the
-    robot's middle to the middle of the Green house".
+    robot's middle to the middle of the Green house". The maintainer then asked for the angle too,
+    as the Mats page's ruler shows it: the line's direction on the mat ("at 52° on the mat"), and
+    from the robot's middle the turn to face it in the blocks' words ("the robot turns left
+    52°").
 
 ## How a level works
 

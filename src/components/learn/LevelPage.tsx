@@ -30,7 +30,14 @@ function measureWords(measured: Measured | null): string {
   if (!measured.to || measured.mm === null) {
     return `From ${place(measured.from)}: now tap where to measure to.`;
   }
-  return `${measured.mm} mm from ${place(measured.from)} to ${place(measured.to)}.`;
+  const line = `${measured.mm} mm from ${place(measured.from)} to ${place(measured.to)}, at ${measured.angleDeg}° on the mat.`;
+  if (measured.turnDeg === null) return line;
+  const turn = measured.turnDeg;
+  const face =
+    Math.abs(turn) < 1
+      ? 'It is straight ahead of the robot.'
+      : `To face it, the robot turns ${turn > 0 ? 'left' : 'right'} ${Math.abs(turn)}°.`;
+  return `${line} ${face}`;
 }
 
 const CAMERAS: readonly (readonly [CameraView, string])[] = [
