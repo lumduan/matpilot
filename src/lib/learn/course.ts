@@ -7,6 +7,7 @@ import { CLAW_UNIT } from './units/claw';
 import { FUNCTIONS } from './units/functions';
 import { LINES } from './units/lines';
 import { LOOPS } from './units/loops';
+import { MISSION } from './units/mission';
 import { MOVES } from './units/moves';
 import { SENSORS } from './units/sensors';
 import { VARIABLES } from './units/variables';
@@ -35,7 +36,7 @@ export const UNITS: readonly Unit[] = [
   CLAW_UNIT,
   coming('controller', 8, 'The controller', 'Drive with the Xbox controller.'),
   coming('sure', 9, 'Make it sure', 'Make a run work every time, as on competition day.'),
-  coming('mission', 10, 'The mission', 'A whole WRO-style mission: deliver every parcel.'),
+  MISSION,
 ];
 
 /** Every level, in the course's order. */

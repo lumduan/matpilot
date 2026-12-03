@@ -153,6 +153,11 @@ with the claw, carry it home and let it go; a program that lets go too soon; sor
 the card it stands on). A level can start with variables, and a new goal, carried, checks that
 the claw took hold of a parcel and let it go.
 
+Then unit 10's first mission, "Parcel day": two parcels on cards along a street, each sent by
+its card's colour (which changes from run to run) to the house above or below it, then home to
+the start area, within WRO's two minutes. Its solution uses a block of your own, "deliver"
+(grab, read, carry, let go, come back), twice: 20 blocks.
+
 Found while building unit 7: in the simulation, a parcel the claw's back touches while the robot
 drives slides on about 4 cm, out of the fingers' reach, and then the claw turns without ever
 stalling. So the claw levels place the parcel where a 250 mm drive stops 4 mm short of it, and a
