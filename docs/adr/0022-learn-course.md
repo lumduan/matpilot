@@ -399,7 +399,10 @@ which the goals check but the mat does not draw, are left out.
   (paper and light), 4-8 A road for real (tape and floors), 7-6 A real parcel (a stack of bricks,
   about 80 mm ahead of the wheels) and 8-7 The real controller (paired with the hub). 71 levels.
   Then 10-7 The mission for real: Busy day printed or laid out, real parcels, timed, with every
-  version of the cards. Units 2, 5, 6 and 9 have none yet.
+  version of the cards; 2-9 A square for real (four small errors add up: does the square close?)
+  and 9-7 Sure for real (a fixed drive against one that lines up, the robot put down turned on
+  purpose). 76 levels. Units 5 and 6, which are about the program rather than the robot, have
+  none.
 
 ## Consequences
 

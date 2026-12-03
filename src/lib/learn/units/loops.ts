@@ -256,6 +256,49 @@ const levels: Level[] = [
     ],
     solution: [repeat(5, [move(300), turn(-144)])],
   },
+  {
+    id: 'loops-9',
+    unit: 'loops',
+    title: 'A square for real',
+    kind: 'guide',
+    story:
+      'On the screen, four sides and four turns bring the robot back exactly where it started. On a real floor the wheels slip a little and each turn is a little off, and the four little errors add up. See how much.',
+    goal: 'Drive 2-1’s square on the real robot, and see where it ends.',
+    scene: scene([
+      depot(300, 250),
+      flag('flag-1', 'flag 1', 650, 250),
+      flag('flag-2', 'flag 2', 650, 600),
+      flag('flag-3', 'flag 3', 300, 600),
+    ]),
+    start: { xMm: 300, yMm: 250, headingDeg: 0 },
+    blocks: [],
+    program: [],
+    goals: [],
+    best: 0,
+    hints: [
+      'Tick each step when you have done it.',
+      'Ask a grown-up for help with the computer steps.',
+    ],
+    solution: [],
+    steps: [
+      {
+        text: 'Pass level 2-1, Round the block, on the screen.',
+        link: { href: '/learn/loops-1', label: '2-1' },
+      },
+      {
+        text: 'Mark where the robot starts on the floor: a piece of tape at the front of each wheel.',
+      },
+      {
+        text: 'Press 🤖 On the real robot, then Open it on the Blocks page, connect the hub, and press Run.',
+      },
+      {
+        text: 'Where does it end? Measure how far the wheels are from the tape, and how much it is turned.',
+      },
+      {
+        text: 'Change the loop to repeat 8 times (twice round) and run it again: is it further off? Then try another floor, such as a carpet.',
+      },
+    ],
+  },
 ];
 
 export const LOOPS: Unit = {
