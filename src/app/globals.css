@@ -5597,6 +5597,13 @@ code {
   margin: 0;
 }
 
+.learn-progress-file {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+
 .learn-unit-progress {
   margin-left: 0.5rem;
   padding: 0.05rem 0.5rem;

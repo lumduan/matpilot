@@ -118,7 +118,10 @@ export default function LearnDocs() {
           </li>
           <li>
             Your progress and your programs stay in this browser. Nothing is sent anywhere, and no
-            account is needed. <strong>Start over</strong> puts a level’s own program back.
+            account is needed. <strong>Start over</strong> puts a level’s own program back.{' '}
+            <strong>Save progress to a file</strong>, on the Learn page, keeps it safe;{' '}
+            <strong>Load progress from a file</strong> brings it to another computer or browser.
+            Loading keeps, for each level, the better of the two: nothing is lost.
           </li>
         </ul>
       </section>
