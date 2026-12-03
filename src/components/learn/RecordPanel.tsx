@@ -8,9 +8,9 @@ import type { DriveStyle, PreviewPose } from '@/lib/controller/preview';
 import type { ControllerTape } from '@/lib/controller/tape';
 
 const STYLE_WORDS: Record<DriveStyle, string> = {
-  ONE_STICK: 'one stick',
-  TANK: 'two sticks (tank)',
-  RACING: 'racing',
+  ONE_STICK: 'with one stick',
+  TANK: 'with two sticks (tank)',
+  RACING: 'racing style (RT go, LT back)',
 };
 
 /**
@@ -78,14 +78,14 @@ export function RecordPanel({
   const busy = state.kind === 'waiting' || state.kind === 'countdown' || state.kind === 'recording';
   const status =
     state.kind === 'waiting'
-      ? 'Plug the Xbox controller into this computer (or pair it with it), then press any button on it.'
+      ? 'Plug the Xbox controller into this computer with a cable (or connect it by Bluetooth), then press any button on it.'
       : state.kind === 'countdown'
         ? `Get ready… ${state.seconds}`
         : state.kind === 'recording'
-          ? `Recording, ${(state.ms / 1000).toFixed(1)} s. Drive! Press Menu (☰) or Stop to finish.`
+          ? `Recording, ${(state.ms / 1000).toFixed(1)} s (2 minutes at most). Drive! Press Menu (☰) or Stop to finish.`
           : state.kind === 'done'
             ? 'Recorded. Press Run: your program follows your own drive.'
-            : `Drive it yourself: the preview drives ${STYLE_WORDS[style]}, as your program does.`;
+            : `Drive it yourself with the Xbox controller. Your program drives ${STYLE_WORDS[style]}, so the preview does too.`;
 
   return (
     <section className="learn-record" aria-label="Record your own drive" data-testid="learn-record">

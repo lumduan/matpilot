@@ -225,6 +225,8 @@ presses first"), before a live controller.
   simulation: about 195 mm/s straight and 167°/s turning.
 - Still to come: a live controller (the browser's Gamepad API, and a run worked out as it
   goes rather than first and then played back), and making a recording of your own.
+  ➡️ A recording of your own was built on 2026-12-04 (night): see 🎮 Record my own drive below.
+  A live controller is still to come.
 
 A third batch the same night (52 levels): two more missions and a counting level.
 
@@ -335,7 +337,8 @@ certificate.
 
 **Your first real run** (1-9, a guide, 2026-12-04 night): after passing 1-1, set its mat up for
 real, take the program to the Blocks page with 🤖 On the real robot, run it on the hub, and compare;
-run it three times to see how sure it is (unit 9's question). 65 levels.
+run it three times to see how sure it is (unit 9's question). 65 levels (before the two levels
+above, which brought it to 67).
 
 **🎮 Record my own drive** (2026-12-04, night), in every controller level, the step after the
 drivers' recordings. Plug an Xbox controller into the computer (or pair it with the computer),
@@ -356,7 +359,8 @@ press a button on it, and after a count of three drive; Menu (☰) or Stop ends 
   recording is not kept: it lasts until the page is left.
 - Not yet: driving live, with the robot in 3D following at once (a run worked out as it goes).
 
-**🧰 Set it up for real** (2026-12-04, night), under each level's goal: the mat in words, to lay
+**🧰 Set it up for real** (2026-12-04, night), under each level's goal (not on the guides, unit 0
+and 1-9): the mat in words, to lay
 it out on the floor for the real robot (`src/lib/learn/mat-sheet.ts`). It lists every coloured
 area, line, parcel and block with its size and place in millimetres from the mat's bottom-left
 corner, and where and which way to put the robot down, for the version of the mat shown. **Download
@@ -372,6 +376,8 @@ which the goals check but the mat does not draw, are left out.
   - the browser's Gamepad API, so a controller plugged into the computer drives the robot on
     screen;
   - a real-time mode, because today a run is worked out first and then played back.
+    ➡️ The page reads the controller through the Gamepad API since 2026-12-04 (night), for recording
+    only (🎮 Record my own drive). The real-time run is still not built.
 - **Progress in a file**, to keep it safe or move it to another computer. ➡️ Built on
   2026-12-04 (night): **Save progress to a file** and **Load progress from a file** on the map
   (`progress.ts`: `matpilot-learn-progress` version 1). Loading merges, losing nothing: for each
@@ -379,7 +385,11 @@ which the goals check but the mat does not draw, are left out.
   this browser's program, or the file's where this browser has none.
 - **"Make it sure" levels**: passing nine runs in ten with the robot's drift (`src/lib/sim/spread.ts`).
 - **The real robot**: a step at the end of each unit, with a checklist, comparing the hub's run
-  with the simulation's.
+  with the simulation's. ➡️ Started 2026-12-04 (night): 1-9 Your first real run, for unit 1, then
+  guides for the units where the real world differs most from the screen: 3-8 Colours for real
+  (paper and light), 4-8 A road for real (tape and floors), 7-6 A real parcel (a stack of bricks,
+  about 80 mm ahead of the wheels) and 8-7 The real controller (paired with the hub). 71 levels.
+  Units 2, 5, 6, 9 and 10 have none yet.
 
 ## Consequences
 

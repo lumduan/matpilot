@@ -37,7 +37,7 @@ export function Certificate({
       <div className="learn-certificate">
         <p className="learn-certificate-brand">{PROJECT_NAME} · Learn</p>
         <h2 id="certificate-title">🏅 Certificate</h2>
-        <p>This is to say that</p>
+        <p>This certificate says that</p>
         <label className="learn-certificate-name">
           <span className="visually-hidden">Your name</span>
           <input

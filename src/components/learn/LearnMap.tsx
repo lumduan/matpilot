@@ -45,7 +45,7 @@ export function LearnMap() {
       result.ok
         ? {
             ok: true,
-            text: `Loaded “${file.name}”: ${passedCount(result.progress)} levels passed in it. For each level, the better of this browser’s and the file’s is kept.`,
+            text: `Loaded “${file.name}”: ${passedCount(result.progress) === 1 ? 'one level' : `${passedCount(result.progress)} levels`} passed in it. For each level, the better of this browser’s and the file’s is kept.`,
           }
         : { ok: false, text: result.message },
     );

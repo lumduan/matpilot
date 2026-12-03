@@ -290,6 +290,44 @@ const levels: Level[] = [
     ],
     blind: [moveUntil('BLUE'), turn(-90), move(60), moveUntil('RED')],
   },
+  {
+    id: 'sensors-8',
+    unit: 'sensors',
+    title: 'Colours for real',
+    kind: 'guide',
+    story:
+      'On the screen the colour sensor always sees the same red. A real sensor sees paper, light and shadow. Try level 3-1 on the floor, with a real red line.',
+    goal: 'Run 3-1’s program on the real robot, on a red line made of paper or tape.',
+    scene: scene([depot(200, 450), ...redLine(600)]),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: [],
+    program: [],
+    goals: [],
+    best: 0,
+    hints: [
+      'Tick each step when you have done it.',
+      'Ask a grown-up for help with the computer steps.',
+    ],
+    solution: [],
+    steps: [
+      {
+        text: 'Pass level 3-1, Stop at the red line, on the screen.',
+        link: { href: '/learn/sensors-1', label: '3-1' },
+      },
+      {
+        text: 'On its page, open 🧰 Set it up for real. Make the red line from red paper or red tape, 30 mm wide, where it says.',
+      },
+      {
+        text: 'Press 🤖 On the real robot, then Open it on the Blocks page, connect the hub, and press Run.',
+      },
+      {
+        text: 'Does the robot stop just before the line? Move the line further away and run it again: the same program finds it.',
+      },
+      {
+        text: 'Try a darker room, or the line in a shadow. Does it still stop? If not, the sensor sees the colour differently there.',
+      },
+    ],
+  },
 ];
 
 export const SENSORS: Unit = {

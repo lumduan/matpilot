@@ -182,7 +182,7 @@ const levels: Level[] = [
     title: 'A block that uses a block',
     kind: 'challenge',
     story:
-      'Two staircases lead up to the Green house, with a landing between them. A step is a block of your own, and so is a whole staircase: “stairs” uses “step” three times. Then the program is short: stairs, across the landing, stairs.',
+      'Two staircases lead up to the Green house, with a landing between them. Each step is 120 mm along and 80 mm up. A step is a block of your own, and so is a whole staircase: “stairs” uses “step” three times. Then the program is short: stairs, across the landing, stairs.',
     goal: 'Climb both staircases into the Green house, with “stairs” using “step”.',
     scene: scene([
       depot(150, 150),

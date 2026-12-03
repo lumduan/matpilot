@@ -436,7 +436,7 @@ const levels: Level[] = [
     title: 'The bug in the mission',
     kind: 'fix',
     story:
-      'This is a finished program for Three ways (10-2), and it is nearly right: on two of the three cards it delivers the parcel. On competition day the card is the one you did not try. Run it on every version of the mat, find which card goes wrong, and fix that one place.',
+      'This is a finished program for Three ways (10-2), and it is nearly right: on two of the three cards it delivers the parcel. On competition day the card is the one you did not try. Press Run: it runs on every version of the mat at once. Find which card goes wrong, and fix that one place.',
     goal: 'Fix the program so the parcel goes to the house of its card’s colour, for every card.',
     label: 'Blue card',
     scene: threeWays('blue'),
@@ -466,7 +466,7 @@ const levels: Level[] = [
     ],
     best: 14,
     hints: [
-      'Run it, then look at the three buttons above the robot: which card has ✗?',
+      'Run it, then look at the buttons above the robot in 3D: Blue card, Green card, Red card. Which one has ✗?',
       'With the green card the parcel goes up, but the Green house is below the street. Find the blocks that run when C sees green.',
       'In “if C sees green”, change “turn left 90°” to “turn right 90°”.',
     ],

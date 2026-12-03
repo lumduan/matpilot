@@ -96,11 +96,11 @@ const same = (a: Hands, b: Hands) =>
   a.triggers[1] === b.triggers[1] &&
   a.buttons.join() === b.buttons.join();
 
-/** What the hands do, in short words: "left stick 0, 100 · A". */
+/** What the hands do, in short words: "left stick 0 across, 100 up · A". */
 export function handsWords(hands: Hands): string {
   const parts: string[] = [];
   const stick = (name: string, [x, y]: readonly [number, number]) => {
-    if (x !== 0 || y !== 0) parts.push(`${name} stick ${x}, ${y}`);
+    if (x !== 0 || y !== 0) parts.push(`${name} stick ${x} across, ${y} up`);
   };
   stick('left', hands.left);
   stick('right', hands.right);

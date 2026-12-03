@@ -44,7 +44,7 @@ describe('a recording from the samples', () => {
     ]);
     expect(tape).toEqual([
       { atMs: 0, words: 'The controller connects: two beeps' },
-      { atMs: 600, left: [0, 100], words: 'left stick 0, 100' },
+      { atMs: 600, left: [0, 100], words: 'left stick 0 across, 100 up' },
       { atMs: 2100, words: 'nothing pressed' },
       { atMs: 2500, buttons: ['A'], words: 'A' },
       { atMs: 2900, words: 'nothing pressed' },

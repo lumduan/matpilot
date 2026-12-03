@@ -238,7 +238,7 @@ const twoReferences = {
   goals: [{ kind: 'robot-inside', zone: 'garage' }],
   best: 6,
   hints: [
-    'Square up on the wall first: then the robot is straight, and a known way up the mat.',
+    'Square up on the wall first: then the robot is straight, and a known distance up the mat.',
     'Drive up a little, turn right, and drive until C sees the line: now it knows how far along it is too.',
     'square up on the wall going backward, move forward 100 mm, turn right 90°, move forward until C sees the line, turn left 90°, move forward 400 mm.',
   ],

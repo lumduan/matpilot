@@ -66,11 +66,11 @@ export const PICTURES = {
   'learn-controller': {
     file: 'learn-controller.webp',
     width: 1280,
-    height: 717,
+    height: 831,
     marks: {
-      drawing: [9.1, 63.1],
-      now: [26.9, 93.4],
-      view: [82.3, 15.0],
+      drawing: [9.1, 68.0],
+      now: [26.9, 95.9],
+      view: [82.3, 15.2],
     },
   },
   'learn-level': {
@@ -87,10 +87,10 @@ export const PICTURES = {
   'learn-map': {
     file: 'learn-map.webp',
     width: 952,
-    height: 942,
+    height: 1111,
     marks: {
-      continue: [10.1, 18.1],
-      bubble: [14.3, 62.7],
+      continue: [10.1, 15.4],
+      bubble: [14.3, 53.2],
     },
   },
   'lines-follow-between': {

@@ -18,15 +18,15 @@ describe('a level’s mat in words', () => {
     expect(sheet.items).toContainEqual({
       what: 'black line',
       looks: '20 mm wide',
-      place: 'from (640, 700) to (760, 700)',
+      place: 'from 640 across, 700 up to 760 across, 700 up',
     });
     expect(sheet.items).toContainEqual({
       what: 'parcel',
       looks: 'yellow, a box 32 × 32 mm and 40 mm tall, about 40 g',
-      place: 'its middle at (700, 750)',
+      place: 'its middle at 700 across, 750 up',
     });
     expect(sheet.robot).toBe(
-      'the middle between its wheels at (300, 300), facing right, along the mat',
+      'the middle between its wheels at 300 across, 300 up, facing right (along the mat)',
     );
   });
 
@@ -45,7 +45,7 @@ describe('a level’s mat in words', () => {
   });
 
   it('says which way the robot faces', () => {
-    expect(facingWords(0)).toBe('facing right, along the mat');
+    expect(facingWords(0)).toBe('facing right (along the mat)');
     expect(facingWords(90)).toBe('facing up the mat');
     expect(facingWords(-90)).toBe('facing down the mat');
     expect(facingWords(96)).toBe('facing up the mat, turned 6° to the left');
