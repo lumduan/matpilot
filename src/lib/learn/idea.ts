@@ -10,6 +10,7 @@ import type { BlockState } from './program';
  * look for in the picture.
  */
 const IDEAS: readonly (readonly [readonly string[], string])[] = [
+  [['mp_ctrl_drive', 'mp_ctrl_motor'], 'controller'],
   [['mp_motor_run_until_stalled'], 'claw'],
   [['variables_set', 'math_change'], 'variable'],
   [['mp_func_define', 'mp_func_call'], 'my block'],

@@ -68,7 +68,10 @@ They also asked for an emphasis on code through problem solving, "เช่น �
     Parcel Town gets little models for the look only, which nothing meets
     (`src/lib/learn/town-props.ts`, added 2026-12-03): a house beside each house zone, never on
     it, where the robot stops; flowers in a flower bed; trees in a park; a building on a city
-    block.
+    block. Found while building unit 8: a house stood above its zone, so a robot driving down
+    into a house below the street drove through it in 3D. Since then the house stands on the
+    side of its zone away from the robot's start, and `levels.test.ts` checks that no solution
+    drives through a house.
   - Three cameras, from the mockup: the whole mat, from above, and following the robot from
     behind (`CameraView`, added 2026-12-03).
   - A ruler, asked for by the maintainer on 2026-12-03 ("ควรจะมีเครื่องมือ เช่นไม้บรรทัดช่วยวัด

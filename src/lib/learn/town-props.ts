@@ -13,7 +13,16 @@ export const hexColour = (rgb: readonly [number, number, number]) =>
 const HOUSE = 40;
 const EDGE = 10;
 
-function besideZone(scene: Scene, zone: Zone): { xMm: number; yMm: number } | null {
+/**
+ * Where a house stands beside its zone: on the mat, and on the side facing away from where the
+ * robot starts, so a robot driving into the zone does not drive through the house first (a house
+ * above a zone the robot reaches from above stood in its way).
+ */
+function besideZone(
+  scene: Scene,
+  zone: Zone,
+  start: { readonly xMm: number; readonly yMm: number } | null,
+): { xMm: number; yMm: number } | null {
   const cx = zone.xMm + zone.widthMm / 2;
   const cy = zone.yMm + zone.heightMm / 2;
   const spots = [
@@ -21,21 +30,30 @@ function besideZone(scene: Scene, zone: Zone): { xMm: number; yMm: number } | nu
     { xMm: zone.xMm + zone.widthMm + HOUSE + 5, yMm: cy },
     { xMm: zone.xMm - HOUSE - 5, yMm: cy },
     { xMm: cx, yMm: zone.yMm - HOUSE - 5 },
-  ];
-  return (
-    spots.find(
-      (at) =>
-        at.xMm - HOUSE >= EDGE &&
-        at.xMm + HOUSE <= scene.widthMm - EDGE &&
-        at.yMm - HOUSE >= EDGE &&
-        at.yMm + HOUSE <= scene.heightMm - EDGE,
-    ) ?? null
+  ].filter(
+    (at) =>
+      at.xMm - HOUSE >= EDGE &&
+      at.xMm + HOUSE <= scene.widthMm - EDGE &&
+      at.yMm - HOUSE >= EDGE &&
+      at.yMm + HOUSE <= scene.heightMm - EDGE,
+  );
+  if (!start) return spots[0] ?? null;
+  // The way from the start to the zone, carried on past it: the spot most along it.
+  const away = (at: { xMm: number; yMm: number }) =>
+    (at.xMm - cx) * (cx - start.xMm) + (at.yMm - cy) * (cy - start.yMm);
+  return spots.reduce<{ xMm: number; yMm: number } | null>(
+    (best, at) => (!best || away(at) > away(best) ? at : best),
+    null,
   );
 }
 
 const FLOWERS = [SCENE_RGB.red, SCENE_RGB.yellow, SCENE_RGB.purple, SCENE_RGB.orange];
 
-export function townProps(scene: Scene): Prop[] {
+/** The props of a level's mat; `start`, where the robot starts, puts each house out of its way. */
+export function townProps(
+  scene: Scene,
+  start: { readonly xMm: number; readonly yMm: number } | null = null,
+): Prop[] {
   const props: Prop[] = [];
   for (const zone of scene.zones.filter((each) => !each.hidden)) {
     const label = zone.label.toLowerCase();
@@ -44,7 +62,7 @@ export function townProps(scene: Scene): Prop[] {
       const at =
         zone.kind === 'plain'
           ? { xMm: zone.xMm + zone.widthMm / 2, yMm: zone.yMm + zone.heightMm / 2 }
-          : besideZone(scene, zone);
+          : besideZone(scene, zone, start);
       if (at) props.push({ kind: 'house', ...at, colour });
     } else if (zone.kind === 'keep-out' && label.includes('flower')) {
       let n = 0;
