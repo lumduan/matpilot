@@ -13,8 +13,9 @@ import { linkSummary, programSummary } from '@/components/hub/status';
 import { useBlocksEditor } from '@/hooks/useBlocksEditor';
 import { useGitHub } from '@/hooks/useGitHub';
 import { useHubRunner } from '@/hooks/useHubRunner';
-import { useIncomingBlocks } from '@/hooks/useIncomingBlocks';
+import { useFromLearn, useIncomingBlocks } from '@/hooks/useIncomingBlocks';
 import { describeSteps, stepsToBlocks } from '@/lib/blocks/incoming';
+import { fromLearnFileName } from '@/lib/learn/to-blocks';
 import { useMounted } from '@/hooks/useMounted';
 import { usePythonEditing } from '@/hooks/usePythonEditing';
 import { saveProgramForEditor } from '@/hooks/useProgramRunner';
@@ -67,6 +68,7 @@ export function BlocksApp() {
   const [notice, setNotice] = useState<string | null>(null);
   const editor = useBlocksEditor(host, portHints, setNotice);
   const incoming = useIncomingBlocks();
+  const fromLearn = useFromLearn();
   // Editing a tab's Python and turning it back into blocks (ADR 0014).
   const pythonEditing = usePythonEditing(editor);
   const editing = pythonEditing.active;
@@ -471,8 +473,43 @@ export function BlocksApp() {
         editor.restoredStarter ||
         notice ||
         (incoming.incoming && editor.status === 'ready') ||
+        (fromLearn.handed && editor.status === 'ready') ||
         copied === 'failed') && (
         <div className="studio-notices">
+          {fromLearn.handed && editor.status === 'ready' && (
+            <p className="notice notice-ok notice-actions" role="status" data-testid="from-learn">
+              <span>
+                From Learn: “{fromLearn.handed.name}”. Open it here to run it on the real robot;
+                Undo brings back the program open now.
+              </span>
+              <button
+                type="button"
+                className="button button-small"
+                onClick={() => {
+                  const handed = fromLearn.handed;
+                  if (!handed) return;
+                  const result = editor.openFile(handed.text, fromLearnFileName(handed), null);
+                  fromLearn.clear();
+                  setNotice(
+                    result.ok
+                      ? `Opened “${result.file.name}” from Learn. Connect the hub, then press Run.`
+                      : result.message,
+                  );
+                }}
+                data-testid="from-learn-open"
+              >
+                Open it
+              </button>
+              <button
+                type="button"
+                className="button button-small"
+                onClick={fromLearn.clear}
+                data-testid="from-learn-dismiss"
+              >
+                Dismiss
+              </button>
+            </p>
+          )}
           {incoming.incoming && editor.status === 'ready' && (
             <p
               className="notice notice-ok notice-actions"

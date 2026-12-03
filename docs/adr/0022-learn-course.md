@@ -226,11 +226,42 @@ presses first"), before a live controller.
 - Still to come: a live controller (the browser's Gamepad API, and a run worked out as it
   goes rather than first and then played back), and making a recording of your own.
 
+A third batch the same night (52 levels): two more missions and a counting level.
+
+- **Three ways** (unit 10): one parcel on a card of three colours, and a house for each, so the
+  program asks twice ("if … else …" inside the "else" of another). A program that asks only
+  "blue or not" fails the red card.
+- **Fetch it from the farm** (unit 10): follow a road that bends in a different place from run
+  to run out to a line, grab the parcel just past it, turn round and follow the road back to a
+  line behind the start. Found while building it: the open claw leaves only about 4 mm on each
+  side of a 32 mm parcel, and a robot following a road arrives 3 to 4 mm to one side, so a
+  finger sometimes knocked the parcel away (one road in four). Opening the claw wide before
+  setting off made every road work, so the level teaches it: the story warns, and the solution
+  opens the claw first (6 blocks).
+- **The third line** (unit 6): count black lines across the street with a variable in "repeat
+  until lines = 3", driving a little on after each so the next look does not count the same
+  line; the lines move from run to run, so measuring fails.
+
 Found while building unit 7: in the simulation, a parcel the claw's back touches while the robot
 drives slides on about 4 cm, out of the fingers' reach, and then the claw turns without ever
 stalling. So the claw levels place the parcel where a 250 mm drive stops 4 mm short of it, and a
 hint says to stop before the claw touches it. Whether a real parcel slides as far is not known. The others follow, easy to
 hard. The map shows a unit with no levels yet as coming.
+
+## The level page: its Python, and the real robot (2026-12-03, night)
+
+Added while the maintainer was away ("เรื่องไหนที่คิดว่าปรับปรุงแล้วดีขึ้น ทำได้เลย", "do whatever you
+think makes it better"), for review:
+
+- **🐍 Python** shows the Python the blocks make, beside the blocks (under them on a phone), as
+  they change: the step from blocks to text, as code.org's "show code" does. It is the same
+  Python the Blocks page makes, read-only here.
+- **🤖 On the real robot** hands the program to the Blocks page, which connects to the hub (D1 says
+  a level's program is an ordinary MatPilot program; until now there was no way to take it
+  there). The hand-over is an ordinary program file with the course robot
+  (`src/lib/learn/to-blocks.ts`), kept in this browser. The Blocks page offers it ("From Learn:
+  …", Open it or Dismiss); opening it replaces the program open there, and its Undo brings that
+  back.
 
 ## Not yet decided, or not built
 

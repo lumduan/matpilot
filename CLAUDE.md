@@ -181,7 +181,8 @@ entry in [NOTICE](NOTICE).
     course robot, the example claw robot with fixed ports (`course-robot.ts`; the site serves
     `fixtures/claw-bot.ldr` at `/vendor/learn/`), the run's input (`run-input.ts`), the goals
     checked from the run and the program's blocks (`check.ts`, `program.ts`), and progress in
-    this browser (`progress.ts`). The map shows each level as its 3D view (`public/learn-thumbs/`,
+    this browser (`progress.ts`), and a level's program handed to the Blocks page to run on the
+    real robot (`to-blocks.ts`). The map shows each level as its 3D view (`public/learn-thumbs/`,
     taken by `scripts/docs-pictures/docs_pictures.py --thumbs-only`; `idea.ts` gives the words on
     it): retake a level's picture when its mat or the course robot changes. **Every level needs a solution:** `levels.test.ts` runs it
     through the generator and the simulation and fails if it does not pass in the level's best

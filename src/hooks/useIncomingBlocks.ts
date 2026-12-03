@@ -7,6 +7,7 @@ import {
   readIncoming,
   type IncomingBlocks,
 } from '@/lib/blocks/incoming';
+import { FROM_LEARN_KEY, readFromLearn, type FromLearn } from '@/lib/learn/to-blocks';
 
 /**
  * Blocks another page handed to the Blocks page (src/lib/blocks/incoming.ts): a path drawn on
@@ -52,6 +53,44 @@ export function useSendToBlocks(): (name: string, steps: IncomingBlocks['steps']
   return useCallback((name, steps) => {
     try {
       window.localStorage.setItem(INCOMING_KEY, incomingData(name, steps));
+      return true;
+    } catch {
+      return false;
+    }
+  }, []);
+}
+
+const readFromLearnRaw = () => {
+  try {
+    return window.localStorage.getItem(FROM_LEARN_KEY);
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * A Learn level's program handed to the Blocks page (src/lib/learn/to-blocks.ts), to run on the
+ * real robot. It shows up when the page opens or comes back into view.
+ */
+export function useFromLearn(): { readonly handed: FromLearn | null; readonly clear: () => void } {
+  const raw = useSyncExternalStore(subscribe, readFromLearnRaw, () => null);
+  const handed = useMemo(() => readFromLearn(raw), [raw]);
+  const clear = useCallback(() => {
+    try {
+      window.localStorage.removeItem(FROM_LEARN_KEY);
+    } catch {
+      // Storage is blocked: nothing was kept, so there is nothing to clear.
+    }
+    window.dispatchEvent(new StorageEvent('storage', { key: FROM_LEARN_KEY }));
+  }, []);
+  return { handed, clear };
+}
+
+/** Hands a Learn level's program to the Blocks page: it offers it when it opens. */
+export function useSendFromLearn(): (data: string) => boolean {
+  return useCallback((data) => {
+    try {
+      window.localStorage.setItem(FROM_LEARN_KEY, data);
       return true;
     } catch {
       return false;
