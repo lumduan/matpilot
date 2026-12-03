@@ -194,6 +194,12 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
   const [shownTrial, setShownTrial] = useState(0);
   const [time, setTimeState] = useState(0);
   const [playing, setPlaying] = useState(false);
+  /** How fast the run plays back: ½, 1 or 2 times as fast as the robot drove. */
+  const [speed, setSpeed] = useState(1);
+  const speedRef = useRef(1);
+  useEffect(() => {
+    speedRef.current = speed;
+  }, [speed]);
   const [pictures, setPictures] = useState<readonly (ImageBitmap | null)[]>([]);
   const timeRef = useRef(0);
   const frame = useRef(0);
@@ -275,7 +281,7 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
     if (!playing || !shownRun) return;
     let last = performance.now();
     const tick = (now: number) => {
-      const next = Math.min(end, timeRef.current + (now - last));
+      const next = Math.min(end, timeRef.current + (now - last) * speedRef.current);
       last = now;
       setTime(next);
       if (next >= end) setPlaying(false);
@@ -321,6 +327,8 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
       setTime(0);
       setPlaying(true);
     },
+    speed,
+    setSpeed,
     skip: () => {
       setPlaying(false);
       setTime(end);

@@ -6175,6 +6175,12 @@ code {
   display: none;
 }
 
+.learn-speed {
+  display: inline-flex;
+  gap: 0.2rem;
+  align-items: center;
+}
+
 .learn-cameras {
   display: flex;
   flex-wrap: wrap;
