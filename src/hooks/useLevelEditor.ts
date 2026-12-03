@@ -1,0 +1,96 @@
+'use client';
+
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import type { EditorHandle } from '@/lib/blocks/editor';
+import type { GeneratedProgram } from '@/lib/blocks/generator';
+import { MAIN_TAB_NAME } from '@/lib/blocks/program-file';
+import type { Level } from '@/lib/learn/level';
+import { programWorkspace, type WorkspaceState } from '@/lib/learn/program';
+import type { RobotProfile } from '@/lib/robots/profile';
+
+/**
+ * A Learn level's block editor (ADR 0022): the Blocks page's editor with only the level's blocks,
+ * always open beside the program, and the course robot's drive base. It starts from the program
+ * the child left in the level, or the level's own.
+ */
+export function useLevelEditor(
+  host: RefObject<HTMLDivElement | null>,
+  level: Level,
+  robot: RobotProfile | null,
+  saved: WorkspaceState | null,
+  onSave: (program: WorkspaceState) => void,
+) {
+  const editor = useRef<EditorHandle | null>(null);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
+  const [program, setProgram] = useState<GeneratedProgram | null>(null);
+  const [state, setState] = useState<WorkspaceState | null>(null);
+  const latestSave = useRef(onSave);
+  // Read once when the editor is made for this level; later changes come from the editor.
+  const startFrom = useRef(saved);
+  useEffect(() => {
+    latestSave.current = onSave;
+    startFrom.current = saved;
+  }, [onSave, saved]);
+
+  useEffect(() => {
+    const element = host.current;
+    if (!element || !robot) return;
+    let disposed = false;
+    const scheme = window.matchMedia('(prefers-color-scheme: dark)');
+    const narrow = window.matchMedia('(max-width: 599px)');
+    const onScheme = () => editor.current?.setDark(scheme.matches);
+    import('@/lib/blocks/editor').then(
+      ({ createEditor }) => {
+        if (disposed) return;
+        const workspace = startFrom.current ?? programWorkspace(level.program);
+        const handle = createEditor({
+          host: element,
+          dark: scheme.matches,
+          saved: { tabs: [{ name: MAIN_TAB_NAME, workspace: workspace as object }] },
+          meta: { name: level.title, github: null, robot },
+          toolbox: level.blocks,
+          // On a phone, the blocks to choose from go along the top, a little smaller.
+          ...(narrow.matches ? { toolboxOnTop: true, startScale: 0.75 } : { startScale: 0.9 }),
+          onChange: (next, saved) => {
+            const main = (saved.tabs[0]?.workspace ?? null) as WorkspaceState | null;
+            setProgram(next);
+            setState(main);
+            if (main) latestSave.current(main);
+          },
+          onMeta: () => undefined,
+          onHistory: () => undefined,
+          onTabs: () => undefined,
+          onProgramChange: () => undefined,
+        });
+        editor.current = handle;
+        setStatus('ready');
+        scheme.addEventListener('change', onScheme);
+      },
+      (error: unknown) => {
+        if (disposed) return;
+        console.error('The block editor failed to load.', error);
+        setStatus('failed');
+      },
+    );
+    return () => {
+      disposed = true;
+      scheme.removeEventListener('change', onScheme);
+      editor.current?.dispose();
+      editor.current = null;
+      setStatus('loading');
+    };
+  }, [host, level, robot]);
+
+  /** Puts the level's own program back. */
+  const startOver = useCallback(() => {
+    const handle = editor.current;
+    if (!handle || !robot) return;
+    handle.open([{ name: MAIN_TAB_NAME, workspace: programWorkspace(level.program) as object }], {
+      name: level.title,
+      github: null,
+      robot,
+    });
+  }, [level, robot]);
+
+  return { status, program, state, startOver };
+}

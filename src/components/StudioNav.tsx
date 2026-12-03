@@ -8,6 +8,7 @@ export const PAGES = [
   { id: 'blocks', href: '/blocks', label: 'Blocks' },
   { id: 'robots', href: '/robots', label: 'Robots' },
   { id: 'mats', href: '/mats', label: 'Mats' },
+  { id: 'learn', href: '/learn', label: 'Learn' },
   { id: 'docs', href: '/docs', label: 'Docs' },
 ] as const;
 

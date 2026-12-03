@@ -1,0 +1,145 @@
+# ADR 0022: Learn, a course of levels from code.org's basics to a WRO mission
+
+- Status: **Accepted** 2026-12-03. The maintainer's child learns block coding on code.org.
+  The maintainer asked for a plan to carry that on in MatPilot, step by step and level by level
+  as code.org teaches. The aim: be ready for WRO RoboMission next year. They chose every
+  recommended option (D1–D6 below) and said to start building at once, from easy levels to hard,
+  telling them as each level is ready so they can review as it grows.
+- Date: 2026-12-03
+- Builds on:
+  - [ADR 0010](0010-simple-blocks.md), the simple blocks a level gives;
+  - [ADR 0016](0016-robots-and-mats.md), running a program on a mat;
+  - [ADR 0020](0020-physics-on-the-mat.md), parcels that are pushed, the claw, the run in 3D;
+  - [ADR 0017](0017-lego-part-builder.md), the robot from its LEGO model.
+
+## Context
+
+In the maintainer's words: "ทุกอย่างทำเป็น step by step แบบที่ code.org สอนเป็น level เมื่อเค้า
+ทำจบทุก step หุ่นก็จะสามารถทำงานได้ใน mat นั้นอย่างใดอย่างนึงเช่น เดินไปจับของไปวาง" ("everything
+step by step, in levels as code.org teaches; when they finish every step, the robot can do a job
+on the mat, such as going to grab something and put it down"). The simulation shows the run in
+three.js, and the same program can be uploaded to the real hub later.
+
+Their first idea was to clone MatPilot into a second project. The proposal of 2026-12-03 compared
+three options:
+
+- A: a clone;
+- B: a Learn part of MatPilot;
+- C: the same repository, published as a second site.
+
+On B they answered "เห็นด้วยตามที่แนะนำ" ("agreed, as recommended") and "ทำใน repo เดียวกัน"
+("do it in the same repo").
+
+They also asked for an emphasis on code through problem solving, "เช่น มีกล่องต้องไปส่งยังพื้น
+ต่างๆ" ("for example boxes that must be delivered to different areas"), and on the 3D view:
+"เด็กๆ ชอบดูหุ่นเป็น 3d แบบ treejs render มาด้วย เค้าบอกสวยดี" ("kids like watching the robot in
+3D, rendered with three.js; they say it is beautiful").
+
+## Decisions
+
+- **D1. A Learn part of MatPilot, in the same repository** (option B).
+  - Every fix to the simulation, the physics, the blocks and the hub connection reaches the course
+    at once.
+  - A program made in a level is an ordinary MatPilot program: the same blocks, the same Python,
+    the same Run on the hub.
+  - The pages are `/learn` (the map) and `/learn/<level>` (one level). They are full-window pages
+    like Blocks, Robots and Mats, and the top bar has Learn between Mats and Docs.
+- **D2. English.** "ใช้ภาษาอังกฤษได้ เพราะ code.org ก็เป็นอังกฤษเหมือนกันอยู่แล้ว" ("English is
+  fine, because code.org is in English too"). The levels' words follow MatPilot's English rule.
+- **D3. WRO RoboMission Elementary** is the category the course leads to ("Elementary"). The
+  last unit's mission will be in its style. The 2026 Elementary rules check (`src/lib/robots/rules.ts`)
+  will be used there, and 2027's when they are published.
+- **D4. A clickable mockup** ("ทำมาก็ดี", "good to have"), built beside the real pages for the
+  maintainer to review on a phone. It is not a gate: the build goes ahead at the same time.
+- **D5. The course robot is the example claw robot** (`src/lib/ldraw/fixtures/claw-bot.ldr`): "ทำ
+  เป็นตัวอย่าง" ("make it the example").
+  - It has the ports the levels' blocks name: left wheel B, right wheel A, claw E, colour sensors
+    C (left) and D (right).
+  - It is balanced, pinned, and has build steps, so a child who builds it from Studio has the
+    levels' robot.
+  - The site serves the same file at `/vendor/learn/claw-bot.ldr` (copied by
+    `scripts/vendor-assets.mjs`). The course and the tests read one file.
+- **D6. Problem solving, deliveries, and the 3D view.**
+  - Levels are small problems in Parcel Town: reach a house, back into the garage, push a parcel
+    home, go round a flower bed, fix a wrong turn, say where a program will stop.
+  - The run shows in 3D by default (the Mats page's 3D view, ADR 0020 13b), with the robot drawn
+    from its LEGO model.
+
+## How a level works
+
+- **Data, not code.** A level (`src/lib/learn/level.ts`) is:
+  - a story, a goal and a mat (`scene.ts`): coloured zones, black roads, parcels and fixed blocks,
+    drawn from shapes;
+  - where the robot starts;
+  - the blocks it offers, which the editor shows always open at the side;
+  - the program it starts with (for a "fix" or "predict" level);
+  - its goals, its best number of blocks, hints shown one at a time, and a solution.
+- **Its kinds.** build, fix (the program has a mistake), predict (choose where the robot will
+  stop, then run it), and challenge.
+- **The mat.** The same shapes make the picture the colour sensor reads, at 1 pixel per mm, and
+  the 3D view's picture, at 2 pixels per mm with the zones' names. So what the child sees is what
+  the robot finds.
+- **Checked by the simulation** (`check.ts`). The run is made with physics on, and the result is
+  read for the goals:
+  - robot-in: the robot's middle ends in a zone;
+  - robot-inside: the whole robot ends inside a zone;
+  - avoid: no part of the robot ever crosses a zone;
+  - parcel-in: a parcel ends in a zone;
+  - no-bump: the robot touches no block and no wall;
+  - uses: the program uses a kind of block;
+  - facing: the robot ends facing a given way.
+
+  Each goal says in words what happened: "The robot stopped 12 cm from the Green house."
+
+- **Stars**, as code.org gives them. Three stars at the level's best number of blocks or fewer,
+  two up to two more, and one otherwise. Only the blocks that run count: those under "when the
+  program starts".
+- **Progress stays in this browser** (`progress.ts`, `localStorage`). It holds the best stars and
+  each level's last program. There is no account, nothing is sent anywhere, and nothing is locked:
+  the map marks the next level to do.
+- **Every level is shown to work.** `src/lib/learn/levels.test.ts` makes each level's solution
+  into Python with the Blocks page's generator, and runs it with the course robot on the level's
+  mat (MicroPython in Node, physics on). It checks that the solution passes in its best number of
+  blocks or fewer, using only the level's blocks.
+  - A fix level's starting program must not pass.
+  - A predict level's answer must be where the robot really stops.
+
+## The units
+
+| #   | Unit                  | What it teaches                                                                     |
+| --- | --------------------- | ----------------------------------------------------------------------------------- |
+| 0   | Build your robot      | Build the claw robot from its steps; ports                                          |
+| 1   | First moves           | Millimetres and degrees, pushing a parcel, a fix, a prediction                      |
+| 2   | Loops                 | Repeat: squares, zigzags, rounds                                                    |
+| 3   | Sensors and decisions | Colours and walls; if and else; wait until                                          |
+| 4   | Lines                 | Follow a road; find your place on a line                                            |
+| 5   | Your own blocks       | Functions and tabs                                                                  |
+| 6   | Variables             | Count, remember, choose from what was seen (WRO's random colours)                   |
+| 7   | The claw              | Grab, carry, put down                                                               |
+| 8   | The controller        | Drive with the Xbox controller (fun and testing; RoboMission is not driven by hand) |
+| 9   | Make it sure          | Starting areas, time, resets, nine runs in ten                                      |
+| 10  | The mission           | A WRO RoboMission Elementary style mission                                          |
+
+Unit 1 was built first (7 levels). The others follow, easy to hard. The map shows a unit with no
+levels yet as coming.
+
+## Not yet decided, or not built
+
+- **The controller in the simulation** (unit 8). Today a run that uses the Xbox controller stops
+  as not supported. It needs:
+  - the browser's Gamepad API, so a controller plugged into the computer drives the robot on
+    screen;
+  - a real-time mode, because today a run is worked out first and then played back.
+- **Progress in a file**, to keep it safe or move it to another computer.
+- **"Make it sure" levels**: passing nine runs in ten with the robot's drift (`src/lib/sim/spread.ts`).
+- **The real robot**: a step at the end of each unit, with a checklist, comparing the hub's run
+  with the simulation's.
+
+## Consequences
+
+- New: `src/lib/learn/` (framework-agnostic), `src/hooks/useLearn.ts` and `useLevelEditor.ts`,
+  `src/components/learn/`, and the pages under `src/app/(studio)/learn/`.
+- The block editor (`src/lib/blocks/editor.ts`) takes a level's blocks as a toolbox always open
+  at the side (`toolbox`), and how big the blocks start (`startScale`). The Blocks page is
+  unchanged.
+- No new origin, no server, no tracking. The course robot's file is served from this site.

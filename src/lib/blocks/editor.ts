@@ -111,6 +111,15 @@ export interface EditorOptions {
   readonly onTabs: (tabs: readonly EditorTab[], activeId: string) => void;
   /** Called after a change the user may want to take back with `undoProgramChange()`. */
   readonly onProgramChange: (message: string) => void;
+  /**
+   * Only these blocks, always open at the side, instead of the categories: a Learn level's
+   * blocks (ADR 0022).
+   */
+  readonly toolbox?: readonly FlyoutItem[];
+  /** How big the blocks start: 0.75 when not given. */
+  readonly startScale?: number;
+  /** The toolbox along the top instead of the side (a narrow screen). */
+  readonly toolboxOnTop?: boolean;
 }
 
 export interface EditorHistory {
@@ -475,13 +484,22 @@ export function createEditor(options: EditorOptions): EditorHandle {
     element.dataset.tab = id;
     options.host.append(element);
     const workspace = Blockly.inject(element, {
-      toolbox: TOOLBOX as unknown as Blockly.utils.toolbox.ToolboxDefinition,
+      toolbox: (options.toolbox
+        ? { kind: 'flyoutToolbox', contents: options.toolbox }
+        : TOOLBOX) as unknown as Blockly.utils.toolbox.ToolboxDefinition,
       theme: dark ? themes.dark : themes.light,
+      ...(options.toolboxOnTop ? { horizontalLayout: true, toolboxPosition: 'start' } : {}),
       renderer: 'zelos',
       media: BLOCKLY_MEDIA_PATH,
       sounds: false,
       trashcan: true,
-      zoom: { controls: true, wheel: false, startScale: 0.75, maxScale: 2, minScale: 0.4 },
+      zoom: {
+        controls: true,
+        wheel: false,
+        startScale: options.startScale ?? 0.75,
+        maxScale: 2,
+        minScale: 0.4,
+      },
       move: { scrollbars: true, drag: true, wheel: true },
       grid: { spacing: 24, length: 2, colour: 'rgba(128, 128, 128, 0.25)', snap: false },
     });

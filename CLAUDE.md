@@ -174,6 +174,16 @@ entry in [NOTICE](NOTICE).
     edit them by hand, and keep NOTICE's LDraw section when moving to another release. A robot
     keeps its model (`RobotProfile.model`): `robotRecord` writes it to storage and robot files,
     `robotData` (a program's copy, and how robots are compared) leaves it out.
+  - `src/lib/learn/`: the Learn course ([ADR 0022](docs/adr/0022-learn-course.md)): levels as
+    data (`level.ts`, the units in `units/`, their order in `course.ts`), each level's mat drawn
+    from shapes for both the colour sensor and the 3D view (`scene.ts`, `scene-picture.ts`), the
+    course robot, the example claw robot with fixed ports (`course-robot.ts`; the site serves
+    `fixtures/claw-bot.ldr` at `/vendor/learn/`), the run's input (`run-input.ts`), the goals
+    checked from the run and the program's blocks (`check.ts`, `program.ts`), and progress in
+    this browser (`progress.ts`). **Every level needs a solution:** `levels.test.ts` runs it
+    through the generator and the simulation and fails if it does not pass in the level's best
+    number of blocks, or uses a block the level does not offer. The pages are `/learn` and
+    `/learn/<level>` (`src/components/learn/`, `useLearn`, `useLevelEditor`).
   - `src/lib/sim/`: running a program on a mat ([ADR 0016](docs/adr/0016-robots-and-mats.md), 7c
     and 7d): the engine on a virtual clock (`engine.ts`, citing the firmware), the sensors on the
     mat (`sensors.ts`: the colour sensor's firmware steps, each cited, from the picture at
@@ -213,7 +223,7 @@ entry in [NOTICE](NOTICE).
   Mats page in `useIncomingBlocks`, the LDraw parts' sizes in `useLdrawBoxes`, editing a tab's Python in
   `usePythonEditing`, GitHub in `useGitHub`, the AI helper in `useAiHelper`, the robots in
   `useRobots`, the mats in `useMats`, a run on a mat in `useMatRun`, the Path tab's moves in
-  `useMatPath`).
+  `useMatPath`, a Learn level in `useLearn` and `useLevelEditor`).
   Components may import types and pure helpers.
 - `src/components/docs/`, `src/app/(site)/docs/`: the Docs, with screenshots in `public/docs/`.
   **Every block** (`/docs/every-block`) comes from `src/lib/blocks/reference.ts`: when you add a

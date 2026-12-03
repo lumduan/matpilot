@@ -1,0 +1,252 @@
+/**
+ * A Learn level's mat (ADR 0022): MatPilot's own practice mats, drawn from a few shapes instead of
+ * a PDF. Coloured zones (a house to deliver to, a place to keep out of), black roads the colour
+ * sensor can follow, parcels the robot pushes or carries, and fixed blocks in the way. In the MAT
+ * frame (ADR 0016 section 2): the origin at the bottom-left corner, +x right, +y up, millimetres.
+ *
+ * The same shapes make the picture the robot's colour sensor reads (`scenePixels`, 1 pixel per
+ * mm, as ../sim/sensors.ts reads a mat) and the mat the simulation and the 3D view take
+ * (`sceneMat`), so what a child sees is what the robot finds.
+ */
+import type { Mat, MatArea, MatPlacement } from '../mats/mat';
+import type { MatPixels } from '../sim/sensors';
+
+export type SceneColour = 'green' | 'red' | 'blue' | 'yellow' | 'grey' | 'orange' | 'purple';
+
+/**
+ * The zones' colours on the picture, as RGB. Bright, plain colours, far apart from each other and
+ * from the white mat and the black roads.
+ */
+export const SCENE_RGB: Readonly<Record<SceneColour, readonly [number, number, number]>> = {
+  green: [46, 164, 79],
+  red: [214, 48, 49],
+  blue: [41, 98, 216],
+  yellow: [247, 201, 40],
+  grey: [170, 176, 184],
+  orange: [240, 128, 34],
+  purple: [133, 77, 186],
+};
+
+/** The mat's own colour, the roads', and the grid's. */
+export const MAT_RGB: readonly [number, number, number] = [250, 250, 247];
+export const ROAD_RGB: readonly [number, number, number] = [24, 24, 27];
+export const GRID_RGB: readonly [number, number, number] = [222, 225, 221];
+export const GRID_MM = 100;
+
+/**
+ * `goal`: a place to reach or to deliver to. `keep-out`: the robot must not drive over it.
+ * `start`: where the robot starts. `plain`: only a colour on the mat.
+ */
+export type ZoneKind = 'goal' | 'keep-out' | 'start' | 'plain';
+
+/** A coloured rectangle on the mat, square to its edges: (x, y) is its bottom-left corner. */
+export interface Zone {
+  readonly id: string;
+  /** Its name in the level's words, drawn on the mat: "Green house". */
+  readonly label: string;
+  readonly kind: ZoneKind;
+  readonly colour: SceneColour;
+  readonly xMm: number;
+  readonly yMm: number;
+  readonly widthMm: number;
+  readonly heightMm: number;
+}
+
+/** A black line, `widthMm` wide, through `points` (round at its ends and corners). */
+export interface Road {
+  readonly points: readonly (readonly [number, number])[];
+  readonly widthMm: number;
+}
+
+/** A box on the mat the robot can push or carry: (x, y) is its middle. */
+export interface Parcel {
+  readonly id: string;
+  readonly label: string;
+  readonly colour: SceneColour;
+  readonly xMm: number;
+  readonly yMm: number;
+  /** Its side, seen from above. */
+  readonly sizeMm: number;
+  readonly heightMm: number;
+  readonly massG: number;
+}
+
+/** A block that does not move (a wall piece, a building): (x, y) is its middle. */
+export interface Obstacle {
+  readonly id: string;
+  readonly label: string;
+  readonly xMm: number;
+  readonly yMm: number;
+  readonly lengthMm: number;
+  readonly widthMm: number;
+  readonly heightMm: number;
+}
+
+export interface Scene {
+  readonly widthMm: number;
+  readonly heightMm: number;
+  /** The mat lies against walls, as on a competition table. */
+  readonly walls: boolean;
+  /** Faint lines every 100 mm, to count distances by (for the first units). */
+  readonly grid?: boolean;
+  readonly zones: readonly Zone[];
+  readonly roads: readonly Road[];
+  readonly parcels: readonly Parcel[];
+  readonly obstacles: readonly Obstacle[];
+}
+
+const AREA_KIND: Readonly<Record<ZoneKind, MatArea['kind']>> = {
+  goal: 'target',
+  'keep-out': 'avoid',
+  start: 'start',
+  plain: 'other',
+};
+
+/** The mat the simulation and the 3D view take, with the robot standing at `start`. */
+export function sceneMat(id: string, name: string, scene: Scene, start: MatPlacement): Mat {
+  const zones: MatArea[] = scene.zones.map((zone) => ({
+    id: zone.id,
+    name: zone.label,
+    kind: AREA_KIND[zone.kind],
+    xMm: zone.xMm,
+    yMm: zone.yMm,
+    widthMm: zone.widthMm,
+    heightMm: zone.heightMm,
+  }));
+  const parcels: MatArea[] = scene.parcels.map((parcel) => ({
+    id: parcel.id,
+    name: parcel.label,
+    kind: 'object',
+    xMm: parcel.xMm - parcel.sizeMm / 2,
+    yMm: parcel.yMm - parcel.sizeMm / 2,
+    widthMm: parcel.sizeMm,
+    heightMm: parcel.sizeMm,
+    solid: { shape: 'box', heightMm: parcel.heightMm, massG: parcel.massG, fixed: false },
+  }));
+  const obstacles: MatArea[] = scene.obstacles.map((block) => ({
+    id: block.id,
+    name: block.label,
+    kind: 'object',
+    xMm: block.xMm - block.lengthMm / 2,
+    yMm: block.yMm - block.widthMm / 2,
+    widthMm: block.lengthMm,
+    heightMm: block.widthMm,
+    solid: { shape: 'box', heightMm: block.heightMm, massG: null, fixed: true },
+  }));
+  return {
+    id,
+    name,
+    widthMm: scene.widthMm,
+    heightMm: scene.heightMm,
+    source: { kind: 'image', fileName: `${id}.png`, page: 1, pageCount: 1, sizeFrom: 'typed' },
+    rulesId: null,
+    areas: [...zones, ...parcels, ...obstacles],
+    placement: start,
+    lines: [],
+    lineId: null,
+    walls: scene.walls,
+  };
+}
+
+/** The distance from (px, py) to the segment a-b. */
+function segmentDistance(
+  px: number,
+  py: number,
+  a: readonly [number, number],
+  b: readonly [number, number],
+): number {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const length2 = dx * dx + dy * dy;
+  const t =
+    length2 === 0 ? 0 : Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / length2));
+  return Math.hypot(px - (a[0] + t * dx), py - (a[1] + t * dy));
+}
+
+/**
+ * The mat's picture, `perMm` pixels per millimetre, row 0 at the mat's top: white, then the
+ * zones, then the roads over them. Each pixel takes the colour at its middle. Parcels and blocks
+ * are not drawn: they stand on the mat.
+ */
+export function scenePixels(scene: Scene, perMm = 1): MatPixels {
+  const width = Math.max(1, Math.round(scene.widthMm * perMm));
+  const height = Math.max(1, Math.round(scene.heightMm * perMm));
+  const data = new Uint8ClampedArray(width * height * 4);
+  const paint = (col: number, row: number, rgb: readonly [number, number, number]) => {
+    const i = (row * width + col) * 4;
+    data[i] = rgb[0];
+    data[i + 1] = rgb[1];
+    data[i + 2] = rgb[2];
+    data[i + 3] = 255;
+  };
+  for (let row = 0; row < height; row += 1) {
+    for (let col = 0; col < width; col += 1) paint(col, row, MAT_RGB);
+  }
+  /** The pixels whose middles fall in x0..x1, y0..y1 (mm), as columns and rows. */
+  const span = (x0: number, x1: number, y0: number, y1: number) => ({
+    c0: Math.max(0, Math.ceil(x0 * perMm - 0.5)),
+    c1: Math.min(width - 1, Math.floor(x1 * perMm - 0.5)),
+    r0: Math.max(0, Math.ceil((scene.heightMm - y1) * perMm - 0.5)),
+    r1: Math.min(height - 1, Math.floor((scene.heightMm - y0) * perMm - 0.5)),
+  });
+  if (scene.grid) {
+    for (let mm = GRID_MM; mm < Math.max(scene.widthMm, scene.heightMm); mm += GRID_MM) {
+      const across = span(mm - 0.5, mm + 0.5, 0, scene.heightMm);
+      for (let row = across.r0; row <= across.r1; row += 1) {
+        for (let col = across.c0; col <= across.c1; col += 1) paint(col, row, GRID_RGB);
+      }
+      const along = span(0, scene.widthMm, mm - 0.5, mm + 0.5);
+      for (let row = along.r0; row <= along.r1; row += 1) {
+        for (let col = along.c0; col <= along.c1; col += 1) paint(col, row, GRID_RGB);
+      }
+    }
+  }
+  for (const zone of scene.zones) {
+    const { c0, c1, r0, r1 } = span(
+      zone.xMm,
+      zone.xMm + zone.widthMm,
+      zone.yMm,
+      zone.yMm + zone.heightMm,
+    );
+    for (let row = r0; row <= r1; row += 1) {
+      for (let col = c0; col <= c1; col += 1) paint(col, row, SCENE_RGB[zone.colour]);
+    }
+  }
+  for (const road of scene.roads) {
+    const half = road.widthMm / 2;
+    // Each piece from one point to the next (a road of one point is a dot).
+    const pieces = road.points.map((a, k) => [a, road.points[k + 1] ?? a] as const);
+    for (const [a, b] of road.points.length > 1 ? pieces.slice(0, -1) : pieces) {
+      const { c0, c1, r0, r1 } = span(
+        Math.min(a[0], b[0]) - half,
+        Math.max(a[0], b[0]) + half,
+        Math.min(a[1], b[1]) - half,
+        Math.max(a[1], b[1]) + half,
+      );
+      for (let row = r0; row <= r1; row += 1) {
+        const y = scene.heightMm - (row + 0.5) / perMm;
+        for (let col = c0; col <= c1; col += 1) {
+          const x = (col + 0.5) / perMm;
+          if (segmentDistance(x, y, a, b) <= half) paint(col, row, ROAD_RGB);
+        }
+      }
+    }
+  }
+  return { width, height, data };
+}
+
+/** What is at a point of the mat: the top zone there, or `null`. */
+export function zoneAt(scene: Scene, xMm: number, yMm: number): Zone | null {
+  for (let k = scene.zones.length - 1; k >= 0; k -= 1) {
+    const zone = scene.zones[k]!;
+    if (
+      xMm >= zone.xMm &&
+      xMm <= zone.xMm + zone.widthMm &&
+      yMm >= zone.yMm &&
+      yMm <= zone.yMm + zone.heightMm
+    ) {
+      return zone;
+    }
+  }
+  return null;
+}

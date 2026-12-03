@@ -327,6 +327,13 @@ export interface RunViewSetup {
   readonly ldconfigUrl: string;
   /** Where to look first: the robot's start, MAT frame, mm. */
   readonly focus: { readonly xMm: number; readonly yMm: number };
+  /** Colours for some solids, by id (a Learn level's parcels, ADR 0022). */
+  readonly colours?: Readonly<Record<string, number>>;
+  /**
+   * Look at the whole mat and stay there, instead of following the robot (a Learn level's small
+   * mat, ADR 0022).
+   */
+  readonly whole?: boolean;
 }
 
 export interface RunView {
@@ -429,14 +436,21 @@ export async function createRunView(
   };
   const moving = new Set(setup.pushable.map((solid) => solid.id));
   for (const solid of setup.solids.filter((each) => !moving.has(each.id))) {
-    const group = solidMesh(solid, 0x8c6a4f);
+    const group = solidMesh(solid, setup.colours?.[solid.id] ?? 0x8c6a4f);
     const lift = solid.shape === 'ball' ? solid.lengthMm / 2 : solid.heightMm / 2;
     group.position.set(solid.xMm, lift, -solid.yMm);
     group.rotation.y = (solid.turnDeg * Math.PI) / 180;
     scene.add(group);
   }
   const pushed = setup.pushable.map((solid) => {
-    const group = solidMesh(solid, 0x2563eb);
+    const group = solidMesh(solid, setup.colours?.[solid.id] ?? 0x2563eb);
+    // Where it stands until a frame moves it.
+    group.position.set(
+      solid.xMm,
+      solid.shape === 'ball' ? solid.lengthMm / 2 : solid.heightMm / 2,
+      -solid.yMm,
+    );
+    group.rotation.y = (solid.turnDeg * Math.PI) / 180;
     scene.add(group);
     return group;
   });
@@ -516,9 +530,41 @@ export async function createRunView(
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = false;
   controls.maxPolarAngle = Math.PI * 0.49;
-  // From in front of the robot's start, low over the mat's near edge; zoom out to see it all.
-  controls.target.set(setup.focus.xMm, 0, -setup.focus.yMm);
-  camera.position.set(setup.focus.xMm - 250, 650, -setup.focus.yMm + 900);
+  if (setup.whole) {
+    // The whole mat, from above its near edge, a little to the left.
+    const size = Math.max(W, H);
+    controls.target.set(W / 2, 0, -H * 0.5);
+    camera.position.set(W * 0.42, size * 0.62, -H * 0.5 + size * 0.72);
+    // Soft shadows under the robot and the parcels.
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.bias = -0.0005;
+    sun.position.set(W * 0.25, size * 1.6, -H * 0.1);
+    sun.target.position.set(W / 2, 0, -H / 2);
+    scene.add(sun.target);
+    const reach = size * 0.8;
+    Object.assign(sun.shadow.camera, {
+      left: -reach,
+      right: reach,
+      top: reach,
+      bottom: -reach,
+      near: 10,
+      far: size * 4,
+    });
+    sun.shadow.camera.updateProjectionMatrix();
+    floor.receiveShadow = true;
+    scene.traverse((object) => {
+      if ((object as Partial<InstanceType<typeof THREE.Mesh>>).isMesh && object !== floor) {
+        object.castShadow = true;
+      }
+    });
+  } else {
+    // From in front of the robot's start, low over the mat's near edge; zoom out to see it all.
+    controls.target.set(setup.focus.xMm, 0, -setup.focus.yMm);
+    camera.position.set(setup.focus.xMm - 250, 650, -setup.focus.yMm + 900);
+  }
   controls.update();
   const render = () => renderer.render(scene, camera);
   controls.addEventListener('change', render);
@@ -544,11 +590,13 @@ export async function createRunView(
           moving.map((part, i) => ({ ...part, angle: parts[i] ?? 0 })),
         );
       }
-      // The camera follows the robot, keeping the turn and zoom the viewer chose.
-      const shift = new THREE.Vector3(pose.xMm, 0, -pose.yMm).sub(controls.target);
-      controls.target.add(shift);
-      camera.position.add(shift);
-      controls.update();
+      if (!setup.whole) {
+        // The camera follows the robot, keeping the turn and zoom the viewer chose.
+        const shift = new THREE.Vector3(pose.xMm, 0, -pose.yMm).sub(controls.target);
+        controls.target.add(shift);
+        camera.position.add(shift);
+        controls.update();
+      }
       robot.position.set(pose.xMm, 0, -pose.yMm);
       robot.rotation.y = (pose.headingDeg * Math.PI) / 180;
       objects?.forEach((at, i) => {

@@ -1,0 +1,268 @@
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
+import { MatRun3d } from '@/components/mats/MatRun3d';
+import { StudioNav } from '@/components/StudioNav';
+import { useCourseRobot, useLearnProgress, useLevelRun } from '@/hooks/useLearn';
+import { useLevelEditor } from '@/hooks/useLevelEditor';
+import { levelById, levelNumber, nextLevel, unitOf } from '@/lib/learn/course';
+import type { Level } from '@/lib/learn/level';
+import { levelProgress, withPass, withProgram } from '@/lib/learn/progress';
+import { PROJECT_NAME } from '@/lib/project';
+import { Stars } from './Stars';
+
+const KIND_WORDS: Record<Level['kind'], string> = {
+  build: 'Build it',
+  fix: 'Fix the bug',
+  predict: 'Predict',
+  challenge: 'Challenge',
+};
+
+/** A Learn level (ADR 0022): what to do, the blocks, the robot on its mat in 3D, and the result. */
+export function LevelPage({ id }: { id: string }) {
+  const level = levelById(id)!;
+  const unit = unitOf(level);
+  const next = nextLevel(level);
+  const course = useCourseRobot();
+  const robot = course.status === 'ready' ? course.robot : null;
+  const { progress, loaded, update } = useLearnProgress();
+  const mine = levelProgress(progress, level.id);
+  const host = useRef<HTMLDivElement>(null);
+  const editor = useLevelEditor(host, level, loaded ? robot : null, mine.program, (program) =>
+    update((was) => withProgram(was, level.id, program)),
+  );
+  const run = useLevelRun(level, course);
+  const [hints, setHints] = useState(0);
+  const [choice, setChoice] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  const start = async () => {
+    setProblem(null);
+    const program = editor.program;
+    if (!program || !editor.state) return;
+    if (level.prediction && !choice) {
+      setProblem('Choose where the robot will stop first.');
+      return;
+    }
+    if (program.problems.length > 0) {
+      setProblem(program.problems.map((each) => each.message).join(' '));
+      return;
+    }
+    const state = editor.state;
+    await run.run(program.files, state);
+  };
+
+  const done = run.state.kind === 'done' ? run.state : null;
+  const verdict = done?.verdict ?? null;
+  const predicted = level.prediction ? choice === level.prediction.answer : true;
+  const passed = Boolean(verdict?.passed && predicted);
+  // Record a pass when the run has played.
+  useEffect(() => {
+    if (run.finished && verdict && passed) {
+      update((was) => withPass(was, level.id, verdict.stars, verdict.blocks));
+    }
+  }, [run.finished, verdict, passed, update, level.id]);
+  const zoneLabel = (zone: string) =>
+    level.scene.zones.find((each) => each.id === zone)?.label ?? zone;
+
+  return (
+    <main className="learn-level" data-testid="learn-level" data-level={level.id}>
+      <header className="studio-bar">
+        <div className="studio-brand">
+          <Link href="/" className="studio-home" title={`Back to ${PROJECT_NAME}`}>
+            {PROJECT_NAME}
+          </Link>
+          <StudioNav current="learn" />
+        </div>
+        <div className="studio-actions">
+          <Link href="/learn" className="button button-small" data-testid="learn-map-link">
+            All levels
+          </Link>
+        </div>
+      </header>
+
+      <div className="learn-body">
+        <section className="learn-brief" aria-labelledby="learn-title">
+          <p className="learn-unit">
+            Unit {unit.number} · {unit.title} ·{' '}
+            <span className="learn-kind">{KIND_WORDS[level.kind]}</span>
+          </p>
+          <h2 id="learn-title">
+            <span className="learn-number">{levelNumber(level)}</span> {level.title}
+            {mine.passed && <Stars count={mine.stars} label="your best" />}
+          </h2>
+          <p className="learn-story">{level.story}</p>
+          <p className="learn-goal" data-testid="learn-goal">
+            <strong>Goal:</strong> {level.goal}
+          </p>
+
+          {level.prediction && (
+            <fieldset className="learn-predict" data-testid="learn-predict">
+              <legend>{level.prediction.question}</legend>
+              {level.prediction.choices.map((zone) => (
+                <button
+                  key={zone}
+                  type="button"
+                  className="button learn-choice"
+                  aria-pressed={choice === zone}
+                  onClick={() => setChoice(zone)}
+                  data-testid={`learn-choice-${zone}`}
+                >
+                  {zoneLabel(zone)}
+                </button>
+              ))}
+            </fieldset>
+          )}
+
+          <div className="learn-hints">
+            {level.hints.slice(0, hints).map((hint, index) => (
+              <p key={hint} className="learn-hint" data-testid="learn-hint">
+                <strong>Hint {index + 1}:</strong> {hint}
+              </p>
+            ))}
+            {hints < level.hints.length && (
+              <button
+                type="button"
+                className="button button-small"
+                onClick={() => setHints((count) => count + 1)}
+                data-testid="learn-hint-button"
+              >
+                {hints === 0 ? 'Hint' : 'Another hint'} ({hints + 1} of {level.hints.length})
+              </button>
+            )}
+          </div>
+
+          {problem && (
+            <p className="notice notice-warn" role="alert">
+              {problem}
+            </p>
+          )}
+          {run.state.kind === 'error' && (
+            <p className="notice notice-error" role="alert">
+              {run.state.message}
+            </p>
+          )}
+          {verdict && run.finished && (
+            <div
+              className={`learn-result ${passed ? 'learn-result-pass' : 'learn-result-fail'}`}
+              data-testid="learn-result"
+              data-result={passed ? 'pass' : 'fail'}
+              role="status"
+            >
+              {passed ? (
+                <>
+                  <p className="learn-result-title">
+                    Passed! <Stars count={verdict.stars} label="this run" />
+                  </p>
+                  <p>
+                    {verdict.blocks === 1 ? 'One block' : `${verdict.blocks} blocks`}
+                    {verdict.stars === 3
+                      ? ': as few as it can take.'
+                      : `. It can be done in ${level.best}: can you find how?`}
+                  </p>
+                  {next ? (
+                    <Link
+                      href={`/learn/${next.id}`}
+                      className="button button-primary"
+                      data-testid="learn-next"
+                    >
+                      Next: {levelNumber(next)} {next.title}
+                    </Link>
+                  ) : (
+                    <Link href="/learn" className="button button-primary">
+                      Back to all levels
+                    </Link>
+                  )}
+                </>
+              ) : (
+                <>
+                  <p className="learn-result-title">Not yet.</p>
+                  <ul>
+                    {level.prediction && choice && choice !== level.prediction.answer && (
+                      <li>
+                        You chose {zoneLabel(choice)}: the robot stopped in{' '}
+                        {zoneLabel(level.prediction.answer)}.
+                      </li>
+                    )}
+                    {verdict.ended && <li>{verdict.ended}</li>}
+                    {verdict.goals
+                      .filter((goal) => !goal.ok)
+                      .map((goal) => (
+                        <li key={goal.message}>{goal.message}</li>
+                      ))}
+                    {verdict.notes.map((note) => (
+                      <li key={note}>{note}</li>
+                    ))}
+                  </ul>
+                  <p className="field-hint">Change the blocks and press Run again.</p>
+                </>
+              )}
+            </div>
+          )}
+        </section>
+
+        <section className="learn-stage" aria-label="The robot on the mat">
+          {course.status === 'error' ? (
+            <p className="notice notice-error" role="alert">
+              {course.message}
+            </p>
+          ) : robot && run.shown ? (
+            <MatRun3d
+              result={run.shown}
+              mat={run.mat}
+              learn={run.view3d}
+              robot={robot}
+              picture={run.picture}
+              time={run.time}
+            />
+          ) : (
+            <p className="learn-loading">Getting the robot ready…</p>
+          )}
+          <div className="learn-controls">
+            <button
+              type="button"
+              className="button button-primary learn-run"
+              disabled={!robot || !editor.program || run.state.kind === 'running'}
+              onClick={() => void start()}
+              data-testid="learn-run"
+            >
+              {run.state.kind === 'running' ? 'Running…' : '▶ Run'}
+            </button>
+            {run.playing && (
+              <button type="button" className="button" onClick={run.skip}>
+                Skip to the end
+              </button>
+            )}
+            {run.state.kind === 'done' && !run.playing && (
+              <button type="button" className="button" onClick={run.replay}>
+                Watch again
+              </button>
+            )}
+            <button
+              type="button"
+              className="button"
+              onClick={() => {
+                editor.startOver();
+                run.reset();
+              }}
+              data-testid="learn-start-over"
+            >
+              Start over
+            </button>
+          </div>
+        </section>
+
+        <section className="learn-blocks" aria-label="Your program">
+          <div ref={host} className="learn-workspace" data-testid="learn-workspace" />
+          {editor.status === 'loading' && <p className="learn-loading">Loading the blocks…</p>}
+          {editor.status === 'failed' && (
+            <p className="notice notice-error" role="alert">
+              The blocks could not be loaded. Reload the page to try again.
+            </p>
+          )}
+        </section>
+      </div>
+    </main>
+  );
+}

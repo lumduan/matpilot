@@ -1,0 +1,81 @@
+/**
+ * A Learn level (ADR 0022): one small problem on one of MatPilot's own mats, a code.org-style
+ * level made for a robot. It says what to do, gives a few blocks, and passes when the simulated
+ * run does every goal. Fewer blocks give more stars. Each level carries a solution, which a test
+ * runs through the simulation, so every level is shown to be solvable with its own blocks.
+ */
+import type { FlyoutItem } from '../blocks/toolbox';
+import type { BlockState } from './program';
+import type { Scene } from './scene';
+
+/**
+ * - build: make a program from the blocks given.
+ * - fix: the program is there, with a mistake to find.
+ * - predict: say where the robot will end before running the program.
+ * - challenge: a harder problem, with several ways to solve it.
+ */
+export type LevelKind = 'build' | 'fix' | 'predict' | 'challenge';
+
+export type Goal =
+  /** The robot ends with its middle (the point between its wheels) in the zone. */
+  | { readonly kind: 'robot-in'; readonly zone: string }
+  /** The whole robot ends inside the zone. */
+  | { readonly kind: 'robot-inside'; readonly zone: string }
+  /** No part of the robot is ever over the zone. */
+  | { readonly kind: 'avoid'; readonly zone: string }
+  /** The parcel's middle ends in the zone. */
+  | { readonly kind: 'parcel-in'; readonly parcel: string; readonly zone: string }
+  /** The robot never touches a block or a wall. */
+  | { readonly kind: 'no-bump' }
+  /** The program uses this kind of block; `name` is how the level calls it. */
+  | { readonly kind: 'uses'; readonly block: string; readonly name: string }
+  /** The robot ends facing this way (degrees, the MAT frame), within `withinDeg`. */
+  | { readonly kind: 'facing'; readonly headingDeg: number; readonly withinDeg: number };
+
+/** A "predict" level's question: where the robot will end, from the zones named. */
+export interface Prediction {
+  readonly question: string;
+  /** Zone ids to choose from, and the right one. */
+  readonly choices: readonly string[];
+  readonly answer: string;
+}
+
+export interface Level {
+  /** Unique, and part of the page's address: "moves-1". */
+  readonly id: string;
+  readonly unit: string;
+  readonly title: string;
+  readonly kind: LevelKind;
+  /** A sentence or two that sets the problem. */
+  readonly story: string;
+  /** What to do, in one sentence. */
+  readonly goal: string;
+  readonly scene: Scene;
+  /** Where the robot starts: the point between its wheels, and its heading (MAT frame). */
+  readonly start: { readonly xMm: number; readonly yMm: number; readonly headingDeg: number };
+  /** The blocks the child may use, as the toolbox shows them. */
+  readonly blocks: readonly FlyoutItem[];
+  /** Blocks already under "when the program starts" (a fix or predict level's program). */
+  readonly program: readonly BlockState[];
+  readonly goals: readonly Goal[];
+  /** The fewest blocks it takes: that many or fewer earns three stars. */
+  readonly best: number;
+  /** Shown one at a time; the last one nearly gives the answer. */
+  readonly hints: readonly string[];
+  /** A program that passes, for the tests (never shown). */
+  readonly solution: readonly BlockState[];
+  readonly prediction?: Prediction;
+  /** A run stops after this long; 30 s when not given. */
+  readonly seconds?: number;
+}
+
+export interface Unit {
+  readonly id: string;
+  readonly number: number;
+  readonly title: string;
+  /** What the unit teaches, in a sentence. */
+  readonly about: string;
+  readonly levels: readonly Level[];
+}
+
+export const DEFAULT_LEVEL_SECONDS = 30;

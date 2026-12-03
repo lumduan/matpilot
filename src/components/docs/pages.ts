@@ -7,6 +7,11 @@ export const DOC_PAGES = [
     about: 'What you need, Pybricks on the hub, your first program, and an EV3.',
   },
   {
+    href: '/docs/learn',
+    title: 'Learn',
+    about: 'A course of short levels for a robot, from first moves to a WRO-style mission.',
+  },
+  {
     href: '/docs/blocks',
     title: 'Blocks',
     about: 'The Blocks page: blocks, pictures, if and switch, Python, tabs.',

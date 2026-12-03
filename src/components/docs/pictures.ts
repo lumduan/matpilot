@@ -27,7 +27,7 @@ export const PICTURES = {
       tabs: [11.2, 20.6],
       robot: [50.8, 21.0],
       panes: [80.9, 93.5],
-      help: [44.7, 2.9],
+      help: [50.4, 2.9],
     },
   },
   'blocks-port': {
@@ -62,6 +62,26 @@ export const PICTURES = {
     width: 544,
     height: 643,
     marks: {},
+  },
+  'learn-level': {
+    file: 'learn-level.webp',
+    width: 1280,
+    height: 800,
+    marks: {
+      goal: [30.6, 30.7],
+      view: [82.3, 20.5],
+      blocks: [68.8, 70.9],
+      result: [30.6, 46.0],
+    },
+  },
+  'learn-map': {
+    file: 'learn-map.webp',
+    width: 952,
+    height: 649,
+    marks: {
+      continue: [10.1, 26.3],
+      bubble: [10.5, 64.4],
+    },
   },
   'lines-follow-between': {
     file: 'lines-follow-between.webp',

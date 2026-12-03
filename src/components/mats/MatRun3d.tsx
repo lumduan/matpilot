@@ -16,12 +16,15 @@ export function MatRun3d({
   robot,
   picture,
   time,
+  learn,
 }: {
   result: SimResult;
   mat: Mat;
   robot: RobotProfile;
   picture: ImageBitmap | null;
   time: number;
+  /** A Learn level's view (ADR 0022): the whole mat, and its parcels' colours. */
+  learn?: { readonly colours: Readonly<Record<string, number>> };
 }) {
   // The parts' sizes are loaded only here, and only for a robot made from a LEGO model.
   const boxes = useLdrawBoxes();
@@ -32,7 +35,7 @@ export function MatRun3d({
       : boxes.status === 'error'
         ? null
         : undefined;
-  const { canvasRef, state } = useRunView3d(true, result, mat, robot, picture, table, time);
+  const { canvasRef, state } = useRunView3d(true, result, mat, robot, picture, table, time, learn);
   return (
     <div className="mat-view mat-view-3d" data-testid="mat-3d" data-status={state.status}>
       <canvas ref={canvasRef} className="mat-3d-canvas" aria-label="The run in 3D" />
