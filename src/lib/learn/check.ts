@@ -35,6 +35,18 @@ export interface Verdict {
   readonly stars: number;
   /** Something to know, such as blocks that are not joined and so do not run. */
   readonly notes: readonly string[];
+  /** How long the run took, ms: the slowest version of the mat's. */
+  readonly timeMs: number;
+}
+
+/**
+ * How long a passed run took, for a level with its own time limit (the missions' two minutes, as
+ * at WRO): "The run took 41 s of the 120 s allowed." `null` for the other levels.
+ */
+export function timeWords(level: Level, verdict: Verdict): string | null {
+  if (!level.seconds || !verdict.passed) return null;
+  const seconds = Math.max(1, Math.round(verdict.timeMs / 1000));
+  return `The run took ${seconds} s of the ${level.seconds} s allowed.`;
 }
 
 const zonePolygon = (zone: Zone): Polygon =>
@@ -245,6 +257,7 @@ export function checkRun(
     blocks,
     stars: passed ? starsFor(blocks, level.best) : 0,
     notes,
+    timeMs: result.timeMs,
   };
 }
 
@@ -277,5 +290,6 @@ export function combineRuns(level: Level, runs: readonly TrialRun[]): Verdict {
     blocks,
     stars: passed ? starsFor(blocks, level.best) : 0,
     notes: runs[0]?.verdict.notes ?? [],
+    timeMs: Math.max(...runs.map((run) => run.verdict.timeMs)),
   };
 }
