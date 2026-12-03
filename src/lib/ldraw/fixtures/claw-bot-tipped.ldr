@@ -2,7 +2,7 @@
 0 Claw bot: a SPIKE Prime driving base with a two-finger claw (MatPilot ADR 0020 example)
 0 Name: claw-bot.ldr
 0 Author: MatPilot
-0 The example robot as it was from 2026-12-02 (PR #85) to 2026-12-03 (PR #87). The maintainer built it, and it tipped forward onto its colour sensors: its weight is only 2.4 mm behind the wheels' axle. Kept for src/lib/ldraw/balance.test.ts; the robot to build is claw-bot.ldr.
+0 The example robot as it was from 2026-12-02 (PR #85) to 2026-12-03 (PR #87). The maintainer built it, and it tipped forward onto its colour sensors: its weight is only 2.4 mm behind the wheels' axle. Kept for src/lib/ldraw/balance.test.ts, and for claw-build.test.ts: its hub and claw are mounted as they were until the sturdier build of 2026-12-03. The robot to build is claw-bot.ldr.
 0 NumOfBricks:  74
 0 Front is -Z, up is -Y, so the robot's left is +X. The fingers are submodels with their origin on their axle (ADR 0020, D4).
 0 Every part is pinned, and each finger is locked to its axle, so the robot works as built; src/lib/ldraw/claw-build.test.ts checks it by the LDraw library's holes. The steps are a build order: Studio's Instruction Maker starts from them.

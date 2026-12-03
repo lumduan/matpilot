@@ -85,6 +85,7 @@ export const PART_WEIGHTS: ReadonlyMap<string, PartWeight> = new Map<string, Par
   ['32525', catalogue(2.8, '32525', 'the beam 11')],
   ['41239', catalogue(3.3, '41239', 'the beam 13')],
   ['32278', catalogue(4, '32278', 'the beam 15')],
+  ['32526', catalogue(1.77, '32526', 'the L-shaped beam 3 × 5')],
   ['32449', catalogue(0.55, '32449', 'the thin beam 4 with axle holes')],
   ['11478', catalogue(0.7, '11478', 'the thin beam 5 with axle holes')],
   ['32184', catalogue(0.64, '32184', 'the cross block 3 with a middle pin hole')],

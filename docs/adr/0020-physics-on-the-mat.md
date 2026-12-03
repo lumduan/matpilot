@@ -586,6 +586,8 @@ build steps. See [The whole example robot, pinned](#the-whole-example-robot-pinn
   - Four axle pins (43093) in the pin holes of the motor's left side hold the blocks.
   - Bushes between and under the blocks keep the axle from sliding.
   - Its gear is turned half a tooth (11.25°), so the teeth mesh.
+  - ➡️ The cross blocks went on 2026-12-03: both axles now turn in beams fixed to the robot. See
+    [The example robot, made sturdy](#the-example-robot-made-sturdy-2026-12-03).
 - **Each finger:**
   - A thin 4-hole liftarm (32449) sits on the axle by its axle hole and reaches 3 studs out.
   - A thin 5-hole liftarm (11478) reaches 4 studs forward.
@@ -660,6 +662,8 @@ library draws. The file is written in build steps.
 - **Wheels:** each wheel sits on its motor's turning hub by two pins, through the hub's pin holes
   and the wheel's.
 - **Hub:** it stands on four pins in the frame's back rim, through the holes in its bottom.
+  ➡️ That is one row, so the hub could rock. Since 2026-12-03 it is pinned on two rows: see
+  [The example robot, made sturdy](#the-example-robot-made-sturdy-2026-12-03).
 - **Ball caster** (now behind the motors):
   - Two 9-hole beams cross the motors' backs, pinned into the holes there.
   - Two upright 5-hole beams are pinned to both.
@@ -675,6 +679,8 @@ library draws. The file is written in build steps.
   - The motor moves 6 mm up and 2 mm forward to meet the hub's hole rows.
 - **Left finger's axle:** a 12-stud axle, with a bush on top above the cross blocks. Nothing sits
   between the blocks, so it can be pushed in from below. The right finger's axle is 8 studs.
+- ➡️ The claw motor and both axles are held differently since 2026-12-03 (the motor in three
+  directions, each axle in two places): see [The example robot, made sturdy](#the-example-robot-made-sturdy-2026-12-03).
 
 ### What changes in what MatPilot reads
 
@@ -704,6 +710,8 @@ balanced: see [The example robot, balanced](#the-example-robot-balanced-2026-12-
   - 10-11: the hub, then the beam on its side;
   - 12-14: the claw motor with its cross blocks and side beam, then onto the robot;
   - 15-16: the fingers.
+  - ➡️ 20 steps since 2026-12-03, with the hub's beams and the beams under the gears: see
+    [The example robot, made sturdy](#the-example-robot-made-sturdy-2026-12-03).
 - The right finger has 2 steps and the left finger 3. The bush on the left finger's top comes
   last.
 - The steps are LDraw `0 STEP` lines, which Studio writes in its own exports (spike_transporter,
@@ -872,6 +880,8 @@ Considered, and not done:
 
 - The sensors now look 24 mm ahead of the axle. The line programs (ADR 0021) take that distance
   from the robot's profile, so nothing else changes for them.
+- ➡️ The parts, the weight and its height changed again when the robot was made sturdy
+  (80 parts, 467.1 g, 21.3 mm behind the axle and 52.4 mm up): see [The example robot, made sturdy](#the-example-robot-made-sturdy-2026-12-03).
 - The grip test still stops the claw motor near −24°. After the turn and the drive, the block ends
   about 78 mm ahead of the axle, where it was 110 mm.
 
@@ -942,6 +952,11 @@ The words for the example robot (`claw-bot.ldr`):
 > wheels and the ball caster. Only stopping (or starting backward) faster than 4148 mm/s² tips it
 > forward onto claw-right.ldr and claw-left.ldr: 5.6 times its drive base's 733 mm/s².
 
+➡️ Those were the words until the robot was made sturdy on 2026-12-03. Now they are: "Its weight
+is 21 mm behind the wheels' axle, 1.4 mm to the right and 52 mm up: it stands on its wheels and the
+ball caster. Only stopping (or starting backward) faster than 3982 mm/s² tips it forward onto
+claw-right.ldr and claw-left.ldr: 5.4 times its drive base's 733 mm/s²." See [The example robot, made sturdy](#the-example-robot-made-sturdy-2026-12-03).
+
 And for the robot as the maintainer first built it (`fixtures/claw-bot-tipped.ldr`, kept for the
 tests):
 
@@ -995,6 +1010,114 @@ leaning onto a sensor, with the angle worked out by hand; falling over backward,
 to one side; standing on casters both ways; the warning when the drive base's rate is more than
 half of what tips it, both ways; and the names. `claw-build.test.ts` reads the example's balance
 the same way the page does.
+
+## The example robot, made sturdy (2026-12-03)
+
+Looking at the balanced robot before building it, the maintainer wrote: "hub มันไม่ลอยก็จริง
+แต่มันยึด pin แค่ สองจุดตามรูปแบบนี้รันจริงจะไม่มั่นคง … m-motor ก็ควรยึดให้มันคงกว่านี้
+แกนที่ต่อลงมันจากมอเตอร์ เมื่อรถวิ่งไปเรื่อย มันก็จะขยับลงมาเรื่อยๆ ทำให้เกียร์ไม่ขบกัน
+หรืออาจจะหลุดออกไปได้" ("the hub doesn't float, true, but it is pinned in only one place like
+this, so on a real run it won't be steady … the M-motor should be held more firmly; the axle
+going down from the motor will creep down as the robot runs, until the gears no longer mesh, or
+it may come out"). A red arrow in their picture pointed at the right finger's axle.
+
+### What was wrong
+
+- **The hub:** its four pins all stood in one row, across the frame's back rim. Its front sat
+  over the frame's open middle, with nothing under it. So it could rock about that row, like a
+  hinge.
+- **The claw motor:** two pins in a 9-hole beam on its right side held it, and that beam hung
+  from the hub's side beam. Both pins were on one line along the motor, so a push on the claw
+  would twist the motor about that line.
+- **The right finger's axle:** it went 1 stud into the motor's turning hub, and nothing was
+  under its gear. Its bush stopped it going up; nothing stopped it going down.
+- The left finger's axle was fine: two cross blocks held it, with a bush on top.
+
+### The change
+
+- **The hub goes up one beam (8 mm), onto three beams:**
+  - two 13-hole beams lying along the robot, 1 stud either side of its middle (the "front
+    beams"), each pinned into the frame's front rim and reaching 2 to 4 studs in front of it;
+  - an 11-hole beam across the frame's back rim.
+  - Two pins go from the hub's front bottom holes into the front beams. Four long pins go through
+    its back bottom holes, the back beam and the frame's back rim. That is two rows, 80 mm apart.
+- **The claw motor**, still upside down in front of the hub, is now held in three directions:
+  - by its right side, as before;
+  - by its back: a pin into the hub's front. With the hub one beam higher, the hub's front
+    holes meet the motor's back holes;
+  - by its top: an L-shaped 3 × 5 beam (32526) over the hub's front corner, pinned into the
+    hub's top and the motor's top;
+  - and it rests on the right front beam.
+- **The fingers' axles:**
+  - Each turns in two places:
+    - the right one in the motor's turning hub and in a 3-hole beam under the gears;
+    - the left one (now a 7-stud axle) in the left front beam's first hole and in its own 3-hole
+      beam under the gears.
+  - The two 3-hole beams hang under the front beams, each on a long pin.
+  - Each gear sits on its beam under the gears, so its axle cannot slide down. Going up, the
+    right one's bush meets the motor's hub, and the left gear meets the left front beam.
+  - The axles are held 16 mm apart at two heights, so the gears stay in mesh.
+  - The right front beam stops short of the claw motor's turning hub, so nothing fixed rubs on
+    it.
+  - Gone: the cross blocks, their four axle pins, and the left finger's three bushes.
+- **The build order at the front:** the beams under the gears go on before the fingers. Each
+  finger's axle goes in with its gear (and, on the right, its bush) held in the gap. The finger
+  goes onto the axle's end last. The file says so in its steps: 20 in the main model, and in each
+  finger the axle and gear come before the finger.
+
+The colour sensors, the wheels, the drive motors, the ball caster and the claw's fingers are
+where they were, so the Learn course's levels and the grip test are unchanged.
+
+### Looked at, and not done
+
+- **The hub turned across the robot.** Its end holes would come down on the frame's side rims:
+  eight pins in two rows, without raising it. But the drive motors' pins take one of those rim
+  holes, and the claw motor's mount would have been rebuilt from nothing.
+- **Long pins through the open frame into the drive motors' tops.** The hub's front holes are
+  right above holes in the motors' tops, but with an empty stud between them.
+
+### What changes in what MatPilot reads
+
+|                                     | Before                                  | Now                                                             |
+| ----------------------------------- | --------------------------------------- | --------------------------------------------------------------- |
+| Parts                               | 74                                      | 80                                                              |
+| Weight                              | 455.2 g                                 | 467.1 g (the L-shaped beam's 1.77 g from BrickLink, 2026-12-03) |
+| Where the weight is                 | 21.0 mm behind the axle, 49.6 mm up     | 21.3 mm behind the axle, 52.4 mm up                             |
+| It tips forward when slowing faster | 4148 mm/s² (5.6 times the drive base's) | 3982 mm/s² (5.4 times)                                          |
+| The fingers' parts                  | 6 and 8 (the body 60 parts)             | 6 and 5 (the body 69 parts)                                     |
+| Body, track, sensors, claw axles    | 120 × 183.6 × 104 mm, 112 mm, as above  | the same                                                        |
+
+### How it is checked
+
+`claw-build.test.ts` adds two checks:
+
+- **No hinge:** the hub and each motor are held by pins along more than one line. For each, the
+  test finds the pins and axles that join it to a part still joined to the frame when it is
+  taken away (a hole in a motor's turning hub holds nothing), and checks that where they pass
+  through it is not one straight line. It also checks that the hub's rows are at its back and
+  front, and that the claw motor has four such pins.
+- **Axles that stay in:** each finger's axle is held by two parts outside the finger, and on each
+  side of one of them a part locked on the axle meets it face to face, so the axle cannot slide
+  either way along itself.
+
+Both fail on the robot as it was (`fixtures/claw-bot-tipped.ldr` has the same hub and claw): the
+hub's and the claw motor's pins are each on one line; the right axle is held by the motor's hub
+alone, and nothing stops it going down.
+
+The boxes of the new parts overlap no other part's (a check by script, not in the tests; the only
+overlaps are the ones listed for the pinned robot, and the two gears' teeth).
+
+### Not confirmed
+
+- Nobody has built this version, and Studio has not opened it (check 25 in
+  `docs/compatibility.md`).
+- How freely the claw turns: each gear turns against a fixed beam's face, and the right finger's
+  bush against the motor's hub.
+- Whether each beam under the gears, held by one long pin and the axle, is stiff enough when the
+  claw squeezes. The long pin crosses an empty stud: the gears' layer.
+- The beams under the gears are 40 mm above the floor, as tall as the course's parcels: a parcel
+  pulled right back between the fingers would touch them. The Learn levels and the grip test still
+  pass.
 
 ## Consequences (as accepted)
 
