@@ -317,6 +317,11 @@ think makes it better"), for review:
   …", Open it or Dismiss); opening it replaces the program open there, and its Undo brings that
   back.
 
+**Three more levels** (2026-12-04, night; 79 levels): 8-8 Outside the loop (fix: the claw's block
+before "repeat forever" reads the buttons once), 6-7 The first card (two cards on the street:
+remember the first, whatever the second says) and 4-9 Follow, then read (follow to the road's end,
+drive onto a card past the line, and let its colour decide).
+
 **A third review of the guides** (2026-12-04, night), by a separate read-only agent:
 
 - A guide's page has no 🧰 Set it up for real and no 🤖 On the real robot (they are on the

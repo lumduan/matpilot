@@ -337,6 +337,32 @@ const levels: Level[] = [
       },
     ],
   },
+  {
+    id: 'controller-8',
+    unit: 'controller',
+    title: 'Outside the loop',
+    kind: 'fix',
+    story:
+      'The same driver as 8-4: A closes the claw, B opens it. This program drives fine, but the claw never moves. Look where the claw’s block is: a block outside “repeat forever” runs once, at the start, and never again.',
+    goal: 'Fix the program so the claw follows A and B all the way, and the recording delivers the parcel.',
+    scene: scene(
+      [depot(200, 450), zone('blue', 'Blue house', 'goal', 'blue', 350, 650, 200, 200)],
+      { parcels: [parcel('yellow', 'parcel')] },
+    ),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: CLAW_BLOCKS,
+    blockScale: 0.7,
+    program: [controllerMotor('A_B', 'E-'), forever([controllerDrive()])],
+    controller: delivery('A', 'B', 'up'),
+    goals: delivered('blue'),
+    best: 3,
+    hints: [
+      'When does the claw’s block read the buttons? Only once, before the loop starts, when nobody has pressed A yet.',
+      'Every block that reads the controller must be inside “repeat forever”, to read it again and again.',
+      'Move “A ↻ and B ↺ runs motors E” into “repeat forever”, under the drive block.',
+    ],
+    solution: [forever([controllerDrive(), controllerMotor('A_B', 'E-')])],
+  },
 ];
 
 export const CONTROLLER_UNIT: Unit = {

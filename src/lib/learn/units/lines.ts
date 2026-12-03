@@ -5,7 +5,17 @@
  * line to drive straight into a narrow garage, fix a follower with its sensors swapped, and take
  * a road through a junction.
  */
-import { followBetweenUntil, followLine, lineUp, move, offer, repeat, turn } from '../blocks';
+import {
+  colourIs,
+  followBetweenUntil,
+  followLine,
+  ifElse,
+  lineUp,
+  move,
+  offer,
+  repeat,
+  turn,
+} from '../blocks';
 import type { Level, Unit } from '../level';
 import type { Road } from '../scene';
 import { depot, town as scene, zone } from './town';
@@ -107,6 +117,33 @@ const twoCrossings = (firstX: number, secondX: number, stopY: number) =>
           [secondX, stopY + 40],
         ]),
         stopLine(secondX, stopY),
+      ],
+    },
+  );
+
+/**
+ * A road east to a line across its end at x 700, and a card just past it, blue or green: the Blue
+ * house above the road's end, the Green house below.
+ */
+const readAtTheEnd = (card: 'blue' | 'green') =>
+  scene(
+    [
+      depot(200, 450),
+      zone('card', `${card === 'blue' ? 'Blue' : 'Green'} card`, 'plain', card, 715, 410, 90, 80),
+      zone('blue', 'Blue house', 'goal', 'blue', 640, 620, 180, 180),
+      zone('green', 'Green house', 'goal', 'green', 640, 100, 180, 180),
+    ],
+    {
+      grid: false,
+      roads: [
+        road([
+          [80, 450],
+          [690, 450],
+        ]),
+        road([
+          [690, 390],
+          [690, 510],
+        ]),
       ],
     },
   );
@@ -395,6 +432,47 @@ const levels: Level[] = [
         text: 'If it loses the road, look at the floor: shiny, dark or patterned floors make it hard. A sheet of white paper or card under the road helps.',
       },
     ],
+  },
+  {
+    id: 'lines-9',
+    unit: 'lines',
+    title: 'Follow, then read',
+    kind: 'challenge',
+    story:
+      'At the end of the road, past the line across it, lies a card. Blue sends the robot up to the Blue house, green down to the Green house, and it changes from run to run. Follow the road, drive on onto the card, and let the colour decide.',
+    goal: 'Follow the road to its end, read the card, and go to the house of its colour.',
+    label: 'Blue card',
+    scene: readAtTheEnd('blue'),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: [
+      offer(followBetweenUntil()),
+      offer(move(60)),
+      offer(turn(90)),
+      offer(ifElse()),
+      offer(colourIs('BLUE')),
+    ],
+    blockScale: 0.7,
+    program: [],
+    goals: [{ kind: 'robot-in', zone: 'blue' }],
+    trials: [
+      {
+        label: 'Green card',
+        scene: readAtTheEnd('green'),
+        goals: [{ kind: 'robot-in', zone: 'green' }],
+      },
+    ],
+    best: 8,
+    hints: [
+      'The follower stops at the line across the road’s end. The card is just past it: drive 60 mm on.',
+      'Then “if C sees blue”: up to the Blue house; else: down to the Green house.',
+      'follow the line between C and D until both see a crossing line, move forward 60 mm, then if C sees blue: turn left 90°, move forward 250 mm; else: turn right 90°, move forward 250 mm.',
+    ],
+    solution: [
+      followBetweenUntil(),
+      move(60),
+      ifElse(colourIs('BLUE'), [turn(-90), move(250)], [turn(90), move(250)]),
+    ],
+    blind: [followBetweenUntil(), move(60), turn(-90), move(250)],
   },
 ];
 
