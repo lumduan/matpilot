@@ -173,6 +173,11 @@ Then unit 9, Make it sure (4 levels), and unit 0, Build your robot (3 guides), t
   ticked off one by one beside the robot in 3D. They have no blocks, and pass when every step is
   ticked.
 
+A second batch the same day brought the course to 44 levels: a hexagon (repeat 6 times, turn
+60°), the second red line (drive off the first before looking again), counting blue cards on the
+way to decide where to go (three versions of the mat: one, two or three blue cards), how far a
+growing "side" goes (predict), and a parcel carried round a flower bed.
+
 Found while building unit 7: in the simulation, a parcel the claw's back touches while the robot
 drives slides on about 4 cm, out of the fingers' reach, and then the claw turns without ever
 stalling. So the claw levels place the parcel where a 250 mm drive stops 4 mm short of it, and a

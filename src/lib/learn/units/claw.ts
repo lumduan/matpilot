@@ -125,6 +125,45 @@ const levels: Level[] = [
     ],
     blind: [move(250), closeClaw(), turn(-90), move(300), openClaw()],
   },
+  {
+    id: 'claw-4',
+    unit: 'claw',
+    title: 'Round the flowers, parcel in hand',
+    kind: 'build',
+    story:
+      'The Blue house is on the other side of the flower bed. Grab the parcel, carry it round the flowers without driving over them, and let it go in the house.',
+    goal: 'Carry the parcel round the flower bed into the Blue house, and let it go there.',
+    scene: scene(
+      [
+        depot(200, 450),
+        zone('flowers', 'flower bed', 'keep-out', 'red', 600, 330, 160, 240),
+        zone('blue', 'Blue house', 'goal', 'blue', 800, 270, 200, 200),
+      ],
+      { parcels: [parcel('blue', 'blue parcel')] },
+    ),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: CLAW,
+    blockScale: 0.7,
+    program: [],
+    goals: [...delivered('blue'), { kind: 'avoid', zone: 'flowers' }],
+    best: 9,
+    hints: [
+      'Grab first: move 250 mm and close the claw. Then plan the way round on the grid.',
+      'Up, across past the flowers, then down to the house: three turns.',
+      'move 250 mm, close the claw, turn left 90°, move 250 mm, turn right 90°, move 450 mm, turn right 90°, move 250 mm, open the claw.',
+    ],
+    solution: [
+      move(250),
+      closeClaw(),
+      turn(-90),
+      move(250),
+      turn(90),
+      move(450),
+      turn(90),
+      move(250),
+      openClaw(),
+    ],
+  },
 ];
 
 export const CLAW_UNIT: Unit = {

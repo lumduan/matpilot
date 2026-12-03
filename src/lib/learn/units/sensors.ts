@@ -21,6 +21,13 @@ const redLine = (x: number): Zone[] => [
   { ...zone('at-line', 'red line', 'goal', 'grey', x - 70, 0, 110, 900), hidden: true },
 ];
 
+/** Two red lines across the robot's way, and the place just before the second to stop in. */
+const twoRedLines = (first: number, second: number): Zone[] => [
+  zone('red-line-1', 'first red line', 'plain', 'red', first, 250, 30, 400),
+  zone('red-line-2', 'second red line', 'plain', 'red', second, 250, 30, 400),
+  { ...zone('at-line', 'second red line', 'goal', 'grey', second - 70, 0, 110, 900), hidden: true },
+];
+
 /** A yellow line across the robot's way at `x`, and the place just before it to stop in. */
 const yellowLine = (x: number): Zone[] => [
   zone('yellow-line', 'yellow line', 'plain', 'yellow', x, 250, 30, 400),
@@ -197,6 +204,37 @@ const levels: Level[] = [
     ],
     solution: [move(250), ifElse(colourIs('BLUE'), [turn(-90), move(300)], [turn(90), move(300)])],
     prediction: { question: 'Where will the robot stop?', choices: ['a', 'b', 'c'], answer: 'b' },
+  },
+  {
+    id: 'sensors-6',
+    unit: 'sensors',
+    title: 'The second red line',
+    kind: 'challenge',
+    story:
+      'Two red lines cross the street, and the shop is at the second. Careful: when the robot stops at the first line, its sensor still sees red, so a second “until red” stops at once.',
+    goal: 'Stop just before the second red line, wherever the lines are.',
+    label: 'Lines here',
+    scene: scene([depot(200, 450), ...twoRedLines(450, 750)]),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: [offer(moveUntil('RED')), offer(move(40))],
+    blockScale: 0.75,
+    program: [],
+    goals: [{ kind: 'robot-in', zone: 'at-line' }],
+    trials: [
+      {
+        label: 'Lines elsewhere',
+        scene: scene([depot(200, 450), ...twoRedLines(400, 850)]),
+        goals: [{ kind: 'robot-in', zone: 'at-line' }],
+      },
+    ],
+    best: 3,
+    hints: [
+      'Find the first line with “move until C sees red”.',
+      'Then drive a little on, off the line, before you look for the second one.',
+      'move until C sees red, move forward 40 mm, move until C sees red.',
+    ],
+    solution: [moveUntil('RED'), move(40), moveUntil('RED')],
+    blind: [move(526)],
   },
 ];
 

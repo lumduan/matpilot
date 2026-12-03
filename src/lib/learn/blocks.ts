@@ -207,3 +207,9 @@ export const squareWall = (
   fields: { DIRECTION: direction },
   inputs: { SECONDS: num(seconds) },
 });
+
+/** A number, as a block of its own (to compare with). */
+export const number = (value: number): BlockState => ({
+  type: 'math_number',
+  fields: { NUM: value },
+});
