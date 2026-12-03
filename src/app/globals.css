@@ -6005,6 +6005,7 @@ code {
 /* The controller as the program reads it now, and what the driver is doing. */
 .learn-tape-now {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.6rem;
 }
@@ -6015,6 +6016,7 @@ code {
 }
 
 .learn-tape-now p {
+  flex: 1 1 12rem;
   margin: 0;
   font-size: 0.9rem;
   font-weight: 600;

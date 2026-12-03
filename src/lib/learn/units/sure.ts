@@ -295,6 +295,44 @@ const levels: Level[] = [
       ['Put down near the corner, turned', turned(along(twoReferences.start, -60), 6)],
     ]),
   },
+  {
+    id: 'sure-7',
+    unit: 'sure',
+    title: 'Sure for real',
+    kind: 'guide',
+    story:
+      'On competition day nobody puts the robot down exactly straight. Try it: put it down turned on purpose, and see what lining up on a line does for a real robot.',
+    goal: 'Compare a fixed drive with one that lines up first, on the real robot.',
+    scene: crookedGarage.scene,
+    start: crookedGarage.start,
+    blocks: [],
+    program: [],
+    goals: [],
+    best: 0,
+    hints: [
+      'Tick each step when you have done it.',
+      'Ask a grown-up for help with the computer steps.',
+    ],
+    solution: [],
+    steps: [
+      {
+        text: 'Pass level 9-1, Put down crooked, on the screen.',
+        link: { href: '/learn/sure-1', label: '9-1' },
+      },
+      {
+        text: 'Open 🧰 Set it up for real: make the black line with black tape, and mark the garage with paper or tape.',
+      },
+      {
+        text: 'On 9-1’s page, build a program of fixed moves, “move forward 470 mm”, take it to the robot with 🤖 On the real robot, and run it three times, the robot put down a little turned each time. Where does it end?',
+      },
+      {
+        text: 'Now take the program that lines up on the line first, and run it three times put down the same ways. Does it end in the garage every time?',
+      },
+      {
+        text: 'Which program would you take to a competition, and why?',
+      },
+    ],
+  },
 ];
 
 export const SURE: Unit = {
