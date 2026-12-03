@@ -277,6 +277,23 @@ A fifth batch the same night (60 levels):
   then home within two minutes: 28 blocks.
 - The map says how many levels of each unit are passed ("3 of 7", ✓ when all are).
 
+A sixth batch the same night (64 levels), with more levels to fix and to predict:
+
+- **Knock on every door** (unit 5): a block of your own up to a door and back, in a loop.
+- **Counted wrong** (unit 6, fix): the line counter starts at 1, so the robot stops one line early.
+- **Where does the follower stop?** (unit 4, predict): at the first crossing, not at the line at
+  the end. Its choices are grey places on the road: the follower takes a line to be darker than
+  half-way, and grey reflects about two thirds, so grey is safe under a road.
+- **The bug in the mission** (unit 10, fix): Three ways with one wrong turn, which shows only on
+  the green card.
+
+A read-only review of every level's words against its own data the same night (by a separate
+agent) found ten things, all fixed: a hint that said to drive further where the parcel needs less
+(1-4), "five flags" where the star has four (2-7), hints naming blocks by words they do not show
+(the move block's arrow, "open the claw"), places named that the mat does not draw (a bakery, a
+shop), "until both see a line" for "… a crossing line", and 5 cm where 8° over 400 mm is about
+6 cm. Every last hint matched its solution, and every prediction's answer was right.
+
 Found while building unit 7: in the simulation, a parcel the claw's back touches while the robot
 drives slides on about 4 cm, out of the fingers' reach, and then the claw turns without ever
 stalling. So the claw levels place the parcel where a 250 mm drive stops 4 mm short of it, and a

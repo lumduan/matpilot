@@ -143,6 +143,39 @@ const levels: Level[] = [
     solution: [call('zig'), call('zig')],
     prediction: { question: 'Where will the robot stop?', choices: ['a', 'b', 'c'], answer: 'a' },
   },
+  {
+    id: 'functions-5',
+    unit: 'functions',
+    title: 'Knock on every door',
+    kind: 'challenge',
+    story:
+      'Three doors open onto the street, 200 mm apart. At each one the robot drives up to the door, knocks, and backs down to the street again. Knocking is the same job three times: a block of your own, in a loop.',
+    goal: 'Drive up to all three doors and back, with “knock” inside a repeat block.',
+    scene: scene([
+      depot(200, 450),
+      flag('door-1', 'door 1', 400, 660),
+      flag('door-2', 'door 2', 600, 660),
+      flag('door-3', 'door 3', 800, 660),
+    ]),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: [offer(move(100)), offer(turn(90)), offer(repeat(3)), offer(call('knock'))],
+    program: [],
+    defines: [define('knock')],
+    goals: [
+      { kind: 'visit', zone: 'door-1' },
+      { kind: 'visit', zone: 'door-2' },
+      { kind: 'visit', zone: 'door-3' },
+      { kind: 'uses', block: 'mp_func_call', name: 'knock' },
+    ],
+    best: 8,
+    hints: [
+      'Each door is 200 mm further along the street, and 200 mm up from it.',
+      'knock: turn left, move up 200 mm, move back down 200 mm, turn right: the robot faces along the street again.',
+      'knock: turn left 90°, move forward 200 mm, move backward 200 mm, turn right 90°. Program: repeat 3 times: move forward 200 mm, knock.',
+    ],
+    solution: [repeat(3, [move(200), call('knock')])],
+    solutionDefines: [define('knock', [turn(-90), move(200), move(200, 'BACKWARD'), turn(90)])],
+  },
 ];
 
 export const FUNCTIONS: Unit = {

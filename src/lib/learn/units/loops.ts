@@ -73,7 +73,7 @@ const levels: Level[] = [
     best: 5,
     hints: [
       'Build one step first: move along, turn left, move up, turn right. Run it and check.',
-      'Then put the step inside a repeat block. How many steps are there to the house?',
+      'Then put the step inside a repeat block. Count them: step 1, step 2, and one more step up into the house.',
       'repeat 3 times: move 200 mm, turn left 90°, move 150 mm, turn right 90°.',
     ],
     solution: [repeat(3, [move(200), turn(-90), move(150), turn(90)])],
@@ -196,7 +196,7 @@ const levels: Level[] = [
     title: 'Draw a star',
     kind: 'challenge',
     story:
-      'Five flags make a star on the mat. A star is five straight lines and five sharp turns, all the same: a loop. Going round a star, the robot turns twice all the way round, 720° in all.',
+      'Four flags and the start make a star on the mat. A star is five straight lines and five sharp turns, all the same: a loop. Going round a star, the robot turns twice all the way round, 720° in all.',
     goal: 'Drive the star: past all four flags, and back to the start.',
     scene: scene([
       zone('start', 'start', 'start', 'grey', 390, 240, 120, 120),
