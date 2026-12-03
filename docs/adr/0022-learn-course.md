@@ -213,8 +213,9 @@ presses first"), before a live controller.
   `src/lib/blocks/pybricks.ts`). Every recording starts with the controller connecting, then a
   pause: the program's two beeps take 200 ms, and a move during them would be cut short. Each
   ends with Menu, which ends the program (ADR 0012).
-- The level page shows the recording beside the story, and marks the moment the program is
-  reading while the run plays back.
+- The level page shows the recording beside the story. While the run plays back, it marks the
+  moment the program is reading, and draws the controller as the program reads it then (the
+  Blocks page's controller drawing, ADR 0012), its sticks pushed and its buttons lit.
 - The levels: drive with one stick, and see that a controller block reads the controller only
   when it runs, so it goes in "repeat forever"; a tank driver's recording with a one-stick
   program to fix; a racing-style program to predict (steering with no trigger turns on the

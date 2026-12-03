@@ -1,13 +1,19 @@
-import { CONTROLLER_LINE_PREFIX } from '@/lib/controller/xbox';
-import { momentAt, type ControllerTape } from '@/lib/controller/tape';
+'use client';
+
+import { useEffect, useRef } from 'react';
+import { ControllerDrawing } from '@/components/blocks/ControllerPanel';
+import { controllerProfile } from '@/lib/controller/layout';
+import { momentAt, stateAt, type ControllerTape } from '@/lib/controller/tape';
+import { CONTROLLER_LINE_PREFIX, type ControllerValues } from '@/lib/controller/xbox';
 import type { SimResult } from '@/lib/sim/runner';
 
 const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
 
 /**
  * A unit 8 level's recorded controller (ADR 0022): what the driver does and when, counted from
- * when the program connects the controller. While a run plays back, the moment the program is
- * reading is marked.
+ * when the program connects the controller. While a run plays back, the controller is drawn as
+ * the program reads it at that moment, and the moment is marked in the list (which scrolls to
+ * keep it in view).
  */
 export function TapeView({
   tape,
@@ -21,15 +27,52 @@ export function TapeView({
   const connected = result?.events.find(
     (event) => event.kind === 'print' && event.text === `${CONTROLLER_LINE_PREFIX} connected`,
   );
-  const now = connected && result && result.timeMs > 0 ? momentAt(tape, time - connected.t) : null;
+  const ms = connected && result && result.timeMs > 0 ? time - connected.t : null;
+  const now = ms === null ? null : momentAt(tape, ms);
+  const state = ms === null ? null : stateAt(tape, ms);
+  const values: ControllerValues | null = state && {
+    leftX: state.values[0],
+    leftY: state.values[1],
+    rightX: state.values[2],
+    rightY: state.values[3],
+    leftTrigger: state.values[4],
+    rightTrigger: state.values[5],
+    pressed: state.buttons,
+  };
+
+  const list = useRef<HTMLOListElement>(null);
+  const index = now ? tape.indexOf(now) : -1;
+  useEffect(() => {
+    const box = list.current;
+    const row = index >= 0 ? (box?.children[index] as HTMLElement | undefined) : undefined;
+    if (!box || !row) return;
+    // Keep the moment in view inside the list, without scrolling the page.
+    if (row.offsetTop < box.scrollTop) box.scrollTop = row.offsetTop;
+    else if (row.offsetTop + row.offsetHeight > box.scrollTop + box.clientHeight) {
+      box.scrollTop = row.offsetTop + row.offsetHeight - box.clientHeight;
+    }
+  }, [index]);
+
   return (
     <section className="learn-tape" aria-labelledby="learn-tape-title" data-testid="learn-tape">
       <h3 id="learn-tape-title">🎮 The driver’s recording</h3>
-      <ol>
+      <div className="learn-tape-now">
+        <ControllerDrawing profile={controllerProfile(null)} values={values} />
+        <p role="status" data-testid="learn-tape-now">
+          {now ? (
+            <>
+              <span className="learn-tape-time">{seconds(now.atMs)}</span> {now.words}
+            </>
+          ) : (
+            'Press Run: the recording plays back to your program, and the controller moves here.'
+          )}
+        </p>
+      </div>
+      <ol ref={list} className="learn-tape-list">
         {tape.map((moment) => (
           <li
             key={moment.atMs}
-            className={moment === now ? 'learn-tape-now' : undefined}
+            className={moment === now ? 'learn-tape-current' : undefined}
             aria-current={moment === now ? 'step' : undefined}
           >
             <span className="learn-tape-time">{seconds(moment.atMs)}</span> {moment.words}

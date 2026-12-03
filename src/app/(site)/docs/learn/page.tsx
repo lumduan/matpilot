@@ -101,9 +101,10 @@ export default function LearnDocs() {
             <strong>🎮 The driver’s recording:</strong> in the controller levels, a driver’s drive
             with the Xbox controller was recorded, and it plays back to your program on the mat: the
             sticks, the triggers and the buttons, moment by moment. The recording is listed beside
-            the story, and while the run plays, the moment your program is reading is marked. Your
-            job is the program that turns the driver’s hands into the robot’s moves; on the real
-            robot, the same program follows the real controller.
+            the story. While the run plays, the controller is drawn as your program reads it, its
+            sticks pushed and its buttons lit, and the moment is marked in the list. Your job is the
+            program that turns the driver’s hands into the robot’s moves; on the real robot, the
+            same program follows the real controller.
           </li>
           <li>
             Your progress and your programs stay in this browser. Nothing is sent anywhere, and no

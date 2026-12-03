@@ -134,7 +134,8 @@ function ControllerNumbers({ values }: { readonly values: ControllerValues | nul
 }
 
 /** The controller from its layout (src/lib/controller/layout.ts); lit parts follow the values. */
-function ControllerDrawing({
+/** The controller drawn with its sticks, triggers and buttons as `values` has them (at rest: null). */
+export function ControllerDrawing({
   profile,
   values,
 }: {
