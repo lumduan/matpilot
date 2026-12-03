@@ -1,0 +1,41 @@
+/**
+ * The idea each Learn level teaches (ADR 0022), for the words on its picture on the map, worked
+ * out from its solution's blocks rather than written by hand, so a new level gets its words too.
+ */
+import type { Level } from './level';
+import type { BlockState } from './program';
+
+/**
+ * The idea a level teaches, from the most telling block in its solution: what a child would
+ * look for in the picture.
+ */
+const IDEAS: readonly (readonly [readonly string[], string])[] = [
+  [['mp_motor_run_until_stalled'], 'claw'],
+  [['variables_set', 'math_change'], 'variable'],
+  [['mp_func_define', 'mp_func_call'], 'my block'],
+  [['mp_follow_between_until', 'mp_follow_line'], 'follow the line'],
+  [['mp_line_up'], 'line up'],
+  [['mp_square_wall'], 'wall'],
+  [['controls_whileUntil'], 'repeat until'],
+  [['controls_if'], 'if / else'],
+  [['mp_move_until', 'mp_sensor_color_is'], 'colour sensor'],
+  [['controls_repeat_ext'], 'repeat'],
+];
+
+function blockTypes(blocks: readonly BlockState[]): Set<string> {
+  const types = new Set<string>();
+  const walk = (block: BlockState | undefined) => {
+    for (let at = block; at; at = at.next?.block) {
+      types.add(at.type);
+      for (const input of Object.values(at.inputs ?? {})) walk(input.block);
+    }
+  };
+  blocks.forEach(walk);
+  return types;
+}
+
+/** The idea a level teaches, in two or three words, for its picture on the map. */
+export function levelIdea(level: Level): string {
+  const types = blockTypes([...level.solution, ...(level.solutionDefines ?? level.defines ?? [])]);
+  return IDEAS.find(([names]) => names.some((name) => types.has(name)))?.[1] ?? 'move and turn';
+}

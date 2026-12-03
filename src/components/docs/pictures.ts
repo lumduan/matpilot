@@ -77,10 +77,10 @@ export const PICTURES = {
   'learn-map': {
     file: 'learn-map.webp',
     width: 952,
-    height: 721,
+    height: 900,
     marks: {
-      continue: [10.1, 23.7],
-      bubble: [10.5, 68.0],
+      continue: [10.1, 19.0],
+      bubble: [14.3, 61.0],
     },
   },
   'lines-follow-between': {
