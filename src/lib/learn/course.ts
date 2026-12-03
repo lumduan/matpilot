@@ -5,6 +5,7 @@
 import type { Level, Unit } from './level';
 import { LOOPS } from './units/loops';
 import { MOVES } from './units/moves';
+import { SENSORS } from './units/sensors';
 
 const coming = (id: string, number: number, title: string, about: string): Unit => ({
   id,
@@ -23,7 +24,7 @@ export const UNITS: readonly Unit[] = [
   ),
   MOVES,
   LOOPS,
-  coming('sensors', 3, 'Sensors and decisions', 'See colours and walls, and choose what to do.'),
+  SENSORS,
   coming('lines', 4, 'Lines', 'Follow a road, and find your place on a line.'),
   coming(
     'functions',

@@ -1,0 +1,209 @@
+/**
+ * Unit 3, Sensors and decisions (ADR 0022): the course robot's colour sensors (C on the left, D
+ * on the right, 24 mm ahead of the wheels, looking down). Drive until a colour, choose with
+ * "if … else …", repeat until something is seen, fix a question that asks the wrong colour, and
+ * read a decision before it runs.
+ *
+ * Each level but the last has two versions of its mat, as a WRO mat changes from run to run: the
+ * line elsewhere, the card another colour. A program that guesses passes one and fails the other;
+ * one that looks passes both.
+ */
+import { colourIs, ifElse, move, moveUntil, offer, repeatUntil, turn } from '../blocks';
+import type { Goal, Level, Unit } from '../level';
+import type { Zone } from '../scene';
+import { depot, town as scene, zone } from './town';
+
+const uses = (block: string, name: string): Goal => ({ kind: 'uses', block, name });
+
+/** A red line across the robot's way at `x`, and the place just before it to stop in. */
+const redLine = (x: number): Zone[] => [
+  zone('red-line', 'red line', 'plain', 'red', x, 250, 30, 400),
+  { ...zone('at-line', 'red line', 'goal', 'grey', x - 70, 0, 110, 900), hidden: true },
+];
+
+/** A yellow line across the robot's way at `x`, and the place just before it to stop in. */
+const yellowLine = (x: number): Zone[] => [
+  zone('yellow-line', 'yellow line', 'plain', 'yellow', x, 250, 30, 400),
+  { ...zone('at-line', 'yellow line', 'goal', 'grey', x - 70, 0, 110, 900), hidden: true },
+];
+
+/** The crossroads of the card levels: a card to read, the Blue house up and the Green one down. */
+const crossroads = (card: 'blue' | 'green' | 'yellow') =>
+  scene([
+    depot(200, 450),
+    zone(
+      'card',
+      `${card[0]!.toUpperCase()}${card.slice(1)} card`,
+      'plain',
+      card,
+      400,
+      400,
+      100,
+      100,
+    ),
+    zone('blue', 'Blue house', 'goal', 'blue', 350, 650, 200, 200),
+    zone('green', 'Green house', 'goal', 'green', 350, 50, 200, 200),
+  ]);
+
+const CARD_BLOCKS = [offer(move(100)), offer(turn(90)), offer(ifElse()), offer(colourIs('BLUE'))];
+
+const levels: Level[] = [
+  {
+    id: 'sensors-1',
+    unit: 'sensors',
+    title: 'Stop at the red line',
+    kind: 'build',
+    story:
+      'The bakery is behind a red line, and the line is not always in the same place. Do not guess how far: the colour sensor can find it.',
+    goal: 'Stop just before the red line, wherever it is.',
+    label: 'Red line here',
+    scene: scene([depot(200, 450), ...redLine(600)]),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: [offer(moveUntil('RED')), offer(move(100))],
+    program: [],
+    goals: [{ kind: 'robot-in', zone: 'at-line' }],
+    trials: [
+      {
+        label: 'Red line further',
+        scene: scene([depot(200, 450), ...redLine(850)]),
+        goals: [{ kind: 'robot-in', zone: 'at-line' }],
+      },
+    ],
+    best: 1,
+    hints: [
+      'Press Run, then look at both versions of the mat: the line moves.',
+      'The “move … until … sees …” block drives until a sensor sees a colour.',
+      'Use “move forward until C sees red”.',
+    ],
+    solution: [moveUntil('RED')],
+    blind: [move(380)],
+  },
+  {
+    id: 'sensors-2',
+    unit: 'sensors',
+    title: 'Blue or green?',
+    kind: 'build',
+    story:
+      'At the crossroads lies a card. A blue card means the parcel goes to the Blue house, up the road. Any other card: the Green house, down the road.',
+    goal: 'Drive onto the card, then go to the house of its colour.',
+    label: 'Blue card',
+    scene: crossroads('blue'),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: CARD_BLOCKS,
+    program: [],
+    goals: [{ kind: 'robot-in', zone: 'blue' }],
+    trials: [
+      {
+        label: 'Green card',
+        scene: crossroads('green'),
+        goals: [{ kind: 'robot-in', zone: 'green' }],
+      },
+    ],
+    best: 7,
+    hints: [
+      'First drive 250 mm, so the colour sensor is over the card.',
+      'Put “C sees blue?” into the “if” block. Under “do”: the way to the Blue house. Under “else”: the way to the Green house.',
+      'move 250 mm, then if C sees blue: turn left 90°, move 300 mm; else: turn right 90°, move 300 mm.',
+    ],
+    solution: [move(250), ifElse(colourIs('BLUE'), [turn(-90), move(300)], [turn(90), move(300)])],
+    blind: [move(250), turn(-90), move(300)],
+  },
+  {
+    id: 'sensors-3',
+    unit: 'sensors',
+    title: 'Little steps',
+    kind: 'build',
+    story:
+      'The robot creeps up to a yellow line in small steps, looking each time. A “repeat until” loop goes round until its question is true.',
+    goal: 'Step forward 20 mm at a time until the colour sensor sees yellow.',
+    label: 'Line near',
+    scene: scene([depot(200, 450), ...yellowLine(550)]),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: [offer(repeatUntil()), offer(colourIs('YELLOW')), offer(move(20))],
+    program: [],
+    goals: [{ kind: 'robot-in', zone: 'at-line' }, uses('controls_whileUntil', 'repeat until')],
+    trials: [
+      {
+        label: 'Line far',
+        scene: scene([depot(200, 450), ...yellowLine(900)]),
+        goals: [{ kind: 'robot-in', zone: 'at-line' }, uses('controls_whileUntil', 'repeat until')],
+      },
+    ],
+    best: 3,
+    hints: [
+      'The loop asks its question first, then does the blocks inside, again and again.',
+      'Inside the loop: one small step. The question: does C see yellow?',
+      'repeat until C sees yellow: move forward 20 mm.',
+    ],
+    solution: [repeatUntil(colourIs('YELLOW'), [move(20)])],
+    // Drives the near line's distance, then a loop that only looks: on the far line it turns
+    // on the spot until the run stops.
+    blind: [move(330), repeatUntil(colourIs('YELLOW'), [turn(5)])],
+  },
+  {
+    id: 'sensors-4',
+    unit: 'sensors',
+    title: 'The wrong question',
+    kind: 'fix',
+    story:
+      'This program should send blue parcels up to the Blue house and the rest down to the Green house. It always goes down. What does it ask?',
+    goal: 'Fix the question so each card sends the robot to the right house.',
+    label: 'Blue card',
+    scene: crossroads('blue'),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: CARD_BLOCKS,
+    program: [move(250), ifElse(colourIs('RED'), [turn(-90), move(300)], [turn(90), move(300)])],
+    goals: [{ kind: 'robot-in', zone: 'blue' }],
+    trials: [
+      {
+        label: 'Green card',
+        scene: crossroads('green'),
+        goals: [{ kind: 'robot-in', zone: 'green' }],
+      },
+    ],
+    best: 7,
+    hints: [
+      'Run it on both versions: with the green card it is right, with the blue card it is wrong.',
+      'Read the question in the “if” block. Which colour does it ask about?',
+      'Change “C sees red?” to “C sees blue?”.',
+    ],
+    solution: [move(250), ifElse(colourIs('BLUE'), [turn(-90), move(300)], [turn(90), move(300)])],
+    blind: [move(250), turn(-90), move(300)],
+  },
+  {
+    id: 'sensors-5',
+    unit: 'sensors',
+    title: 'Which way at the card?',
+    kind: 'predict',
+    story:
+      'Today the card is yellow. Read the program: what does the robot do when the card is not blue?',
+    goal: 'Choose where the robot will stop, then run the program to see.',
+    scene: scene([
+      depot(200, 450),
+      zone('card', 'Yellow card', 'plain', 'yellow', 400, 400, 100, 100),
+      zone('a', 'A', 'plain', 'blue', 350, 650, 200, 200),
+      zone('b', 'B', 'plain', 'green', 350, 50, 200, 200),
+      zone('c', 'C', 'plain', 'red', 750, 350, 200, 200),
+    ]),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: CARD_BLOCKS,
+    program: [move(250), ifElse(colourIs('BLUE'), [turn(-90), move(300)], [turn(90), move(300)])],
+    goals: [{ kind: 'robot-in', zone: 'b' }],
+    best: 7,
+    hints: [
+      'The robot stops with its sensor over the yellow card.',
+      'Is the card blue? If not, the robot does the blocks under “else”.',
+      'Under “else” it turns right and drives 300 mm: down the mat.',
+    ],
+    solution: [move(250), ifElse(colourIs('BLUE'), [turn(-90), move(300)], [turn(90), move(300)])],
+    prediction: { question: 'Where will the robot stop?', choices: ['a', 'b', 'c'], answer: 'b' },
+  },
+];
+
+export const SENSORS: Unit = {
+  id: 'sensors',
+  number: 3,
+  title: 'Sensors and decisions',
+  about: 'Look at the mat with the colour sensor, and choose what to do with “if … else …”.',
+  levels,
+};

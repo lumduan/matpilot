@@ -50,6 +50,11 @@ export interface Zone {
   readonly yMm: number;
   readonly widthMm: number;
   readonly heightMm: number;
+  /**
+   * Not drawn: a place a goal checks, such as "just before the red line", that is not a colour on
+   * the mat.
+   */
+  readonly hidden?: boolean;
 }
 
 /** A black line, `widthMm` wide, through `points` (round at its ends and corners). */
@@ -201,7 +206,7 @@ export function scenePixels(scene: Scene, perMm = 1): MatPixels {
       }
     }
   }
-  for (const zone of scene.zones) {
+  for (const zone of scene.zones.filter((each) => !each.hidden)) {
     const { c0, c1, r0, r1 } = span(
       zone.xMm,
       zone.xMm + zone.widthMm,

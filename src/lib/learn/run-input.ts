@@ -11,12 +11,15 @@ import type { RobotProfile } from '../robots/profile';
 import { footprint } from '../robots/shape';
 import type { SimFile, SimInput } from '../sim/runner';
 import type { MatPixels } from '../sim/sensors';
-import { DEFAULT_LEVEL_SECONDS, type Level } from './level';
+import { DEFAULT_LEVEL_SECONDS, levelTrials, type Level, type Trial } from './level';
 import { sceneMat } from './scene';
 
 /** The level's mat, with the course robot standing at its start. */
-export const levelMat = (level: Level, robotId: string | null): Mat =>
-  sceneMat(`learn-${level.id}`, level.title, level.scene, { robotId, ...level.start });
+export const levelMat = (
+  level: Level,
+  robotId: string | null,
+  trial: Trial = levelTrials(level)[0]!,
+): Mat => sceneMat(`learn-${level.id}`, level.title, trial.scene, { robotId, ...level.start });
 
 export function levelSimInput(
   level: Level,
@@ -24,8 +27,9 @@ export function levelSimInput(
   files: readonly SimFile[],
   pixels: MatPixels | null,
   parts: { readonly moving: readonly MovingGeometry[]; readonly body: readonly RobotBox[] } | null,
+  trial: Trial = levelTrials(level)[0]!,
 ): SimInput {
-  const mat = levelMat(level, robot.id);
+  const mat = levelMat(level, robot.id, trial);
   return {
     files,
     robot: {

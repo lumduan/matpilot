@@ -203,6 +203,26 @@ export function LevelPage({ id }: { id: string }) {
         </section>
 
         <section className="learn-stage" aria-label="The robot on the mat">
+          {run.trials.length > 1 && (
+            <div className="learn-trials" role="group" aria-label="Versions of the mat">
+              {run.trials.map((trial, index) => {
+                const verdict = run.state.kind === 'done' ? run.state.runs[index]?.verdict : null;
+                return (
+                  <button
+                    key={trial.label}
+                    type="button"
+                    className="button button-small"
+                    aria-pressed={run.shownTrial === index}
+                    onClick={() => run.showTrial(index)}
+                    data-testid={`learn-trial-${index}`}
+                  >
+                    {trial.label}
+                    {verdict ? (verdict.passed ? ' ✓' : ' ✗') : ''}
+                  </button>
+                );
+              })}
+            </div>
+          )}
           {course.status === 'error' ? (
             <p className="notice notice-error" role="alert">
               {course.message}

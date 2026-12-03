@@ -19,7 +19,7 @@ export async function scenePicture(scene: Scene): Promise<ImageBitmap> {
     0,
   );
   // The zones' names, white on their colour, in the zone's top-left corner.
-  for (const zone of scene.zones) {
+  for (const zone of scene.zones.filter((each) => !each.hidden)) {
     const size = Math.max(18, Math.min(zone.widthMm, zone.heightMm) * PER_MM * 0.16);
     context.font = `700 ${size}px system-ui, sans-serif`;
     context.textBaseline = 'top';

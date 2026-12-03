@@ -182,7 +182,9 @@ entry in [NOTICE](NOTICE).
     checked from the run and the program's blocks (`check.ts`, `program.ts`), and progress in
     this browser (`progress.ts`). **Every level needs a solution:** `levels.test.ts` runs it
     through the generator and the simulation and fails if it does not pass in the level's best
-    number of blocks, or uses a block the level does not offer. The pages are `/learn` and
+    number of blocks, or uses a block the level does not offer. A level with other versions of its
+    mat (`trials`) also needs a `blind` program, which passes the first version without looking
+    and must fail another. The pages are `/learn` and
     `/learn/<level>` (`src/components/learn/`, `useLearn`, `useLevelEditor`).
   - `src/lib/sim/`: running a program on a mat ([ADR 0016](docs/adr/0016-robots-and-mats.md), 7c
     and 7d): the engine on a virtual clock (`engine.ts`, citing the firmware), the sensors on the

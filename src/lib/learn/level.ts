@@ -42,6 +42,17 @@ export interface Prediction {
   readonly answer: string;
 }
 
+/**
+ * Another version of a level's mat, which the same program must pass too: a card of another
+ * colour, a line somewhere else. As a WRO mat changes from run to run, a program must look, not
+ * guess.
+ */
+export interface Trial {
+  readonly label: string;
+  readonly scene: Scene;
+  readonly goals: readonly Goal[];
+}
+
 export interface Level {
   /** Unique, and part of the page's address: "moves-1". */
   readonly id: string;
@@ -69,7 +80,22 @@ export interface Level {
   readonly prediction?: Prediction;
   /** A run stops after this long; 30 s when not given. */
   readonly seconds?: number;
+  /** The main mat's name, when there are other versions of it ("Blue card"). */
+  readonly label?: string;
+  /** Other versions of the mat the program must pass too. */
+  readonly trials?: readonly Trial[];
+  /**
+   * With trials: a program that passes the first version without looking (a fixed distance, a
+   * guessed colour), for the tests to show the other versions catch it.
+   */
+  readonly blind?: readonly BlockState[];
 }
+
+/** Every version of a level's mat, its own first. */
+export const levelTrials = (level: Level): Trial[] => [
+  { label: level.label ?? 'The mat', scene: level.scene, goals: level.goals },
+  ...(level.trials ?? []),
+];
 
 export interface Unit {
   readonly id: string;
