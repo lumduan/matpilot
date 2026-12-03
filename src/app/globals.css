@@ -5628,6 +5628,20 @@ code {
   list-style: none;
 }
 
+@media (max-width: 480px) {
+  /* Two pictures a row on a phone, so the map is not one long column. */
+  .learn-bubbles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+
+  .learn-thumb-kind,
+  .learn-thumb-idea,
+  .learn-thumb-mats {
+    font-size: 0.62rem;
+  }
+}
+
 .learn-bubble {
   display: flex;
   flex-direction: column;
@@ -5781,14 +5795,41 @@ code {
   font-size: 0.95rem;
 }
 
-.learn-tape ol {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 0.88rem;
+/* The controller as the program reads it now, and what the driver is doing. */
+.learn-tape-now {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
 }
 
-.learn-tape li {
+.learn-tape-now .controller-drawing {
+  flex: 0 0 11.5rem;
+  width: 11.5rem;
+}
+
+.learn-tape-now p {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.learn-tape-list {
+  position: relative;
+  max-height: 11.5rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 700px) {
+  .learn-tape-list {
+    max-height: 6.2rem;
+  }
+}
+
+.learn-tape-list li {
   padding: 0.1rem 0.3rem;
   border-radius: 0.3rem;
 }
@@ -5800,7 +5841,7 @@ code {
   color: var(--muted);
 }
 
-.learn-tape-now {
+.learn-tape-current {
   background: color-mix(in srgb, var(--accent) 22%, transparent);
   font-weight: 600;
 }
