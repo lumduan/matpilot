@@ -300,6 +300,36 @@ const levels: Level[] = [
     blind: [moveUntil('BLUE'), turn(-90), move(60), moveUntil('RED')],
   },
   {
+    id: 'sensors-9',
+    unit: 'sensors',
+    title: 'The right-hand sensor',
+    kind: 'build',
+    story:
+      'The robot has two colour sensors: C on its left and D on its right. A small red card lies on the street, on the robot’s right, so only D drives over it. Stop at the card, wherever it is.',
+    goal: 'Stop at the red card, with the sensor that drives over it.',
+    label: 'Card near',
+    scene: scene([depot(200, 450), ...rightCard(550)]),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: [offer(moveUntil('RED')), offer(move(100))],
+    program: [],
+    goals: [{ kind: 'robot-in', zone: 'at-card' }],
+    trials: [
+      {
+        label: 'Card far',
+        scene: scene([depot(200, 450), ...rightCard(820)]),
+        goals: [{ kind: 'robot-in', zone: 'at-card' }],
+      },
+    ],
+    best: 1,
+    hints: [
+      '“move forward until C sees red” never stops here: C is on the robot’s left, and the card is on its right, so C never passes over it.',
+      'The move-until block lets you choose the sensor: tap C and choose D.',
+      'Use “move forward until D sees red”.',
+    ],
+    solution: [moveUntil('RED', 'D')],
+    blind: [move(326)],
+  },
+  {
     id: 'sensors-8',
     unit: 'sensors',
     title: 'Colours for real',
@@ -336,36 +366,6 @@ const levels: Level[] = [
         text: 'Try a darker room, or the line in a shadow. Does it still stop? If not, the sensor sees the colour differently there.',
       },
     ],
-  },
-  {
-    id: 'sensors-9',
-    unit: 'sensors',
-    title: 'The right-hand sensor',
-    kind: 'build',
-    story:
-      'The robot has two colour sensors: C on its left and D on its right. A small red card lies on the street, on the robot’s right, so only D drives over it. Stop at the card, wherever it is.',
-    goal: 'Stop at the red card, with the sensor that drives over it.',
-    label: 'Card near',
-    scene: scene([depot(200, 450), ...rightCard(550)]),
-    start: { xMm: 200, yMm: 450, headingDeg: 0 },
-    blocks: [offer(moveUntil('RED')), offer(move(100))],
-    program: [],
-    goals: [{ kind: 'robot-in', zone: 'at-card' }],
-    trials: [
-      {
-        label: 'Card far',
-        scene: scene([depot(200, 450), ...rightCard(820)]),
-        goals: [{ kind: 'robot-in', zone: 'at-card' }],
-      },
-    ],
-    best: 1,
-    hints: [
-      '“move forward until C sees red” never stops here: C is on the robot’s left, and the card is on its right, so C never passes over it.',
-      'The move-until block lets you choose the sensor: tap C and choose D.',
-      'Use “move forward until D sees red”.',
-    ],
-    solution: [moveUntil('RED', 'D')],
-    blind: [move(326)],
   },
 ];
 
