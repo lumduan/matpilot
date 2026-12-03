@@ -1130,10 +1130,12 @@ Check 27 is the Robots page's balance note (ADR 0020, built 2026-12-03).
 
 Check 28 is the Learn course (ADR 0022, unit 1 built 2026-12-03).
 
-28. Open `/learn` on a phone and on a computer, and play levels 1-1 to 1-7, 2-1 to 2-5, 3-1 to 3-5, 4-1 to 4-5
-    and 5-1 to 5-4 (or have the child play them). For each: is the story clear, are the blocks enough, does the result say what
+28. Open `/learn` on a phone and on a computer, and play levels 1-1 to 1-7, 2-1 to 2-5, 3-1 to 3-5, 4-1 to 4-5,
+    5-1 to 5-4, 6-1 and 6-2, and 7-1 to 7-3 (or have the child play them). For each: is the story clear, are the blocks enough, does the result say what
     went wrong in a way a child can act on, and does the 3D view show the run well? Note any level
-    that is too easy, too hard, or confusing, and anything that does not work on the phone.
+    that is too easy, too hard, or confusing, and anything that does not work on the phone. With
+    the real claw robot: does a parcel the claw's back touches slide away as far as on the page
+    (about 4 cm)?
 
 ### Mats results
 

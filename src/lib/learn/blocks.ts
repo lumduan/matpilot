@@ -5,7 +5,7 @@
  */
 import { SHADOW } from '../blocks/simple-definitions';
 import type { FlyoutItem } from '../blocks/toolbox';
-import { chain, type BlockState } from './program';
+import { chain, variableId, type BlockState } from './program';
 
 const num = (value: number) => ({ shadow: { type: 'math_number', fields: { NUM: value } } });
 
@@ -133,4 +133,67 @@ export const call = (name: string): BlockState => ({
   type: 'mp_func_call',
   fields: { FUNC: `define-${name}` },
   extraState: { name, inputs: [] },
+});
+
+/** "set … to …". */
+export const setVariable = (name: string, value?: BlockState): BlockState => ({
+  type: 'variables_set',
+  fields: { VAR: { id: variableId(name) } },
+  ...(value ? { inputs: { VALUE: { block: value } } } : {}),
+});
+
+/** A variable's value. */
+export const variable = (name: string): BlockState => ({
+  type: 'variables_get',
+  fields: { VAR: { id: variableId(name) } },
+});
+
+/** "change … by …". */
+export const changeVariable = (name: string, by: number): BlockState => ({
+  type: 'math_change',
+  fields: { VAR: { id: variableId(name) } },
+  inputs: { DELTA: num(by) },
+});
+
+/** "colour sensor … colour": the colour it sees now. */
+export const colourSeen = (port = 'C'): BlockState => ({
+  type: 'mp_sensor_color',
+  fields: { PORT: port },
+});
+
+/** A colour, to compare with. */
+export const colour = (name: string): BlockState => ({ type: 'mp_color', fields: { COLOR: name } });
+
+/** "… = …" and the other comparisons. */
+export const compare = (a?: BlockState, b?: BlockState, op = 'EQ'): BlockState => ({
+  type: 'logic_compare',
+  fields: { OP: op },
+  inputs: { ...(a ? { A: { block: a } } : {}), ...(b ? { B: { block: b } } : {}) },
+});
+
+/** "move forward for (a value) mm", the distance from another block (a variable). */
+export const moveBy = (amount: BlockState): BlockState => ({
+  type: 'mp_move',
+  fields: { DIRECTION: 'FORWARD', UNIT: 'MM' },
+  inputs: { AMOUNT: { ...num(100), block: amount } },
+});
+
+/** The claw (motor E): close it until it stops on what it holds. */
+export const closeClaw = (port = 'E'): BlockState => ({
+  type: 'mp_motor_run_until_stalled',
+  fields: { PORT: port, DIRECTION: 'COUNTERCLOCKWISE', STRENGTH: 40 },
+});
+
+/** The claw (motor E): open it by turning it `degrees` back. */
+export const openClaw = (degrees = 40, port = 'E'): BlockState => ({
+  type: 'mp_motor_run_for',
+  fields: { PORT: port, DIRECTION: 'CLOCKWISE', UNIT: 'DEGREES' },
+  inputs: { AMOUNT: num(degrees) },
+});
+
+/** "set … to (a number)". */
+export const setNumber = (name: string, value: number): BlockState => ({
+  type: 'variables_set',
+  fields: { VAR: { id: variableId(name) } },
+  inputs: { VALUE: num(value) },
 });

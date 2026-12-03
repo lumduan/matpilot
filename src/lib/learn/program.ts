@@ -27,6 +27,9 @@ export interface WorkspaceState {
 
 export const PROGRAM_BLOCK = 'mp_program';
 
+/** A level's variable's id, so its blocks can name it before the child makes any. */
+export const variableId = (name: string) => `var-${name}`;
+
 /** Blocks chained one under the other: the first, with each next one under it. */
 export function chain(blocks: readonly BlockState[]): BlockState | undefined {
   return blocks.reduceRight<BlockState | undefined>(
@@ -42,6 +45,7 @@ export function chain(blocks: readonly BlockState[]): BlockState | undefined {
 export function programWorkspace(
   blocks: readonly BlockState[],
   defines: readonly BlockState[] = [],
+  variables: readonly string[] = [],
 ): WorkspaceState {
   const body = chain(blocks);
   // Under the program, where a narrow screen still shows them: about 48 px a block.
@@ -59,6 +63,9 @@ export function programWorkspace(
         ...placed,
       ],
     },
+    ...(variables.length > 0
+      ? { variables: variables.map((name) => ({ name, id: variableId(name) })) }
+      : {}),
   };
 }
 
