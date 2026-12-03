@@ -4315,6 +4315,63 @@ code {
   vector-effect: non-scaling-stroke;
 }
 
+/* The robot's weight and what it stands on (src/lib/ldraw/balance.ts). */
+.model-weight circle {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.model-weight path {
+  fill: var(--text);
+}
+
+.model-weight-warn circle {
+  stroke: var(--warn-border);
+}
+
+.model-weight-warn path {
+  fill: var(--warn-border);
+}
+
+.model-plumb {
+  stroke: var(--text);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.model-plumb-warn {
+  stroke: var(--warn-border);
+}
+
+.model-touch {
+  fill: var(--ok-border);
+}
+
+.model-tip {
+  fill: none;
+  stroke: var(--warn-border);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.model-key-mark {
+  width: 0.9rem;
+  height: 0.9rem;
+  vertical-align: -0.15rem;
+  overflow: visible;
+}
+
+.model-balance-warn {
+  padding: 0.35rem 0.6rem;
+  border-left: 4px solid var(--warn-border);
+  border-radius: 0.3rem;
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+
 .model-tag circle {
   fill: var(--surface);
   stroke: var(--text);

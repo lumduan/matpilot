@@ -107,13 +107,40 @@ export default function RobotsDocs() {
           kitchen scale is better: weigh the robot and type its weight under <strong>More</strong>{' '}
           on the Robots page, and it stays.
         </p>
+        <p>
+          It also shows where that weight is, and whether the robot will stand, before you build it.
+          A robot on two wheels stands on them and on something else that touches the floor, such as
+          a ball caster, and only while its weight is between them. <strong>Balance</strong> says
+          what it stands on, and warns when it would lean onto a part that is not meant to touch the
+          floor (a colour sensor, say), or fall over. It also warns when the robot’s own starts and
+          stops would tip it: stopping pushes the weight forward, as braking does in a bus. In the
+          drawing from the side, ◐ is the weight, a triangle is where it stands, and a ring is what
+          it would lean or tip onto.
+        </p>
+        <ul className="doc-notes">
+          <li>
+            A robot stands best with its heavy parts, the hub and the motors, close above its
+            wheels, and a ball caster on the side where its weight is.
+          </li>
+          <li>
+            MatPilot works it out from the parts’ boxes and published weights, without the cables,
+            and does not check sharp turns or sudden stops. Put the real robot on the floor and
+            drive it to be sure.
+          </li>
+        </ul>
         <Shot
           name="robots-model"
-          alt="The LEGO® model window: the model in 3D, drawings from above and the side, and the ports."
+          alt="The LEGO® model window: the model in 3D, drawings from above and the side, the balance note, and the ports."
           marks={[
             { at: 'file', label: 'Choose the LDraw file you exported from Studio.' },
             { at: 'view3d', label: 'The model in 3D: drag to turn it, scroll to zoom.' },
+            { at: 'weight', label: 'Its weight (◐), and the part it would lean onto (the ring).' },
             { at: 'front', label: 'Where MatPilot thinks the front is, and why.' },
+            {
+              at: 'balance',
+              label:
+                'Balance: this robot has nothing ahead of its wheels on the floor, so it would lean onto its colour sensor.',
+            },
             { at: 'ports', label: 'The ports: one for each motor and sensor it found.' },
             { at: 'apply', label: 'Use these numbers for your robot.' },
           ]}

@@ -135,6 +135,19 @@ export const KNOWN_PARTS: ReadonlyMap<string, KnownPart> = new Map<string, Known
 ]);
 
 /**
+ * Ball casters by their LDraw names, so the Robots page can say that a robot stands on its ball
+ * caster (./balance.ts). `ball`: the ball alone, which touches the floor at one point, under its
+ * middle. The library's titles: 52629 "Technic Ball 19mm for Ball Castor", 99948 "Technic Steel
+ * Ball 18mm for Ball Castor", 39370c01 "Technic Beam 5 x 3 H-shaped with Ball Socket with White
+ * 19mm Ball".
+ */
+export const BALL_CASTERS: ReadonlyMap<string, { readonly ball: boolean }> = new Map([
+  ['52629', { ball: true }],
+  ['99948', { ball: true }],
+  ['39370c01', { ball: false }],
+]);
+
+/**
  * A part MatPilot knows by name, or by the number it starts with: another program may name a
  * print or a variant differently. A part known only by its number is `guessed`: its shaft or
  * front may be elsewhere.

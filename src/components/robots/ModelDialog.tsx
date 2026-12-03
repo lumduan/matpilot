@@ -11,6 +11,7 @@ import {
   modelChanges,
   type ModelChoices,
 } from '@/lib/ldraw/apply-model';
+import { balanceWords } from '@/lib/ldraw/balance';
 import { checkMoving, filesFromPacked, type MovingCheck } from '@/lib/ldraw/connections';
 import { MAX_MODEL_BYTES, modelFileKind, readLdraw } from '@/lib/ldraw/model';
 import { submodelNames, type MovingPart, type PartAxis } from '@/lib/ldraw/moving';
@@ -28,6 +29,7 @@ import {
   type RobotModel,
   type RobotProfile,
 } from '@/lib/robots/profile';
+import { robotMotion } from '@/lib/robots/motion';
 import { ModelDrawing } from './ModelDrawing';
 import { ModelView3d } from './ModelView3d';
 
@@ -194,6 +196,12 @@ export function ModelDialog({
     [result, files, kept],
   );
   const next = found && picked && model ? applyModel(robot, found, picked, model) : null;
+  // Where its weight is and whether it stands, against how fast the robot (as it will be) speeds
+  // up and slows down.
+  const balance =
+    found?.balance && next
+      ? balanceWords(found.balance, robotMotion(next).straightAccelerationMmS2)
+      : null;
   const problems = next ? robotProblems(next) : [];
   const changes = next ? modelChanges(robot, next) : [];
 
@@ -298,7 +306,7 @@ export function ModelDialog({
                 onPacked={onPacked}
               />
             )}
-            <ModelDrawing robot={found} />
+            <ModelDrawing robot={found} warn={balance?.warn ?? false} />
             <div className="model-front">
               <span data-testid="model-front">
                 The front is up in the picture from above. {found.front.reason}
@@ -341,6 +349,16 @@ export function ModelDialog({
                     ? 'The robot takes it as its weight until you weigh it on a kitchen scale and type the real one on the Robots page.'
                     : `The robot keeps its weight, ${robot.massG} g, as typed on the Robots page.`}
                 </li>
+                {balance && (
+                  <li
+                    className={balance.warn ? 'model-balance-warn' : undefined}
+                    data-testid="model-balance"
+                    data-result={balance.warn ? 'warn' : 'ok'}
+                  >
+                    <strong>{balance.warn ? 'Balance: check it.' : 'Balance:'}</strong>{' '}
+                    {balance.text}
+                  </li>
+                )}
               </ul>
               <h4>Ports</h4>
               <ul className="model-ports">

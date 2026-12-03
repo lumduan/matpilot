@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import type { FloorTouch, ModelBalance } from '@/lib/ldraw/balance';
 import type { Vec3 } from '@/lib/ldraw/model';
 import {
   partTag,
@@ -42,6 +43,40 @@ function placeTags<T extends { x: number; y: number }>(tags: readonly T[], gap: 
     placed.push({ ...tag, x });
   }
   return placed;
+}
+
+/** The usual sign for where a weight is: a circle with two opposite quarters filled. */
+function WeightMark({ at, size, warn }: { at: Point; size: number; warn: boolean }) {
+  return (
+    <g
+      className={`model-weight${warn ? ' model-weight-warn' : ''}`}
+      transform={`translate(${at.x} ${at.y})`}
+      data-testid="model-weight-mark"
+    >
+      <circle r={size} />
+      <path
+        d={`M 0 0 L ${size} 0 A ${size} ${size} 0 0 1 0 ${size} Z M 0 0 L ${-size} 0 A ${size} ${size} 0 0 1 0 ${-size} Z`}
+      />
+    </g>
+  );
+}
+
+/** A small triangle pointing up at a point on the floor (the side view): something touches it. */
+function TouchMark({ x, size }: { x: number; size: number }) {
+  return <path className="model-touch" d={`M ${x} 0 l ${-size * 0.6} ${size} h ${size * 1.2} z`} />;
+}
+
+/** The point a robot tips or leans onto, in the side view: a ring where it would touch. */
+function TipMark({ touch, size }: { touch: FloorTouch; size: number }) {
+  return (
+    <circle
+      className="model-tip"
+      cx={touch.xMm}
+      cy={-touch.zMm}
+      r={size}
+      data-testid="model-tip-mark"
+    />
+  );
 }
 
 const ORDER: Record<DrawnKind, number> = { part: 0, hub: 1, 'drive-wheel': 2, motor: 3, sensor: 4 };
@@ -122,8 +157,23 @@ function View({
  * robot drawing) and from the right side (front to the right), coloured by what it is, with the
  * motors and sensors tagged as in the dialog's list.
  */
-export function ModelDrawing({ robot }: { robot: ModelRobot }) {
+export function ModelDrawing({
+  robot,
+  warn = false,
+}: {
+  robot: ModelRobot;
+  /** Its balance needs a look (./ModelDialog.tsx): the weight's mark is drawn in the warning colour. */
+  warn?: boolean;
+}) {
   const halfTrack = robot.wheels.trackMm / 2;
+  const balance: ModelBalance | null = robot.balance;
+  const weight = balance?.weight ?? null;
+  const tipsOnto =
+    balance?.state === 'leans'
+      ? balance.onto
+      : balance?.state === 'stands' && warn
+        ? (balance.tips?.onto ?? null)
+        : null;
   return (
     <div className="model-drawing" data-testid="model-drawing">
       <View
@@ -140,6 +190,9 @@ export function ModelDrawing({ robot }: { robot: ModelRobot }) {
               className="robot-front"
               d={`M 0 ${-robot.body.lengthMm + robot.body.axleFromBackMm - font * 2.2} l ${-font * 0.7} ${font} h ${font * 1.4} z`}
             />
+            {weight && (
+              <WeightMark at={{ x: -weight.yMm, y: -weight.xMm }} size={font * 0.6} warn={warn} />
+            )}
           </>
         )}
       />
@@ -149,14 +202,36 @@ export function ModelDrawing({ robot }: { robot: ModelRobot }) {
         project={(p) => ({ x: p[0], y: -p[2] })}
         depth={(part) => -Math.min(...part.corners.map((c) => c[1]))}
         tags={false}
-        extras={() => (
-          <line
-            className="model-floor"
-            x1={-robot.body.axleFromBackMm - 20}
-            y1={0}
-            x2={robot.body.lengthMm - robot.body.axleFromBackMm + 20}
-            y2={0}
-          />
+        extras={(font) => (
+          <>
+            <line
+              className="model-floor"
+              x1={-robot.body.axleFromBackMm - 20}
+              y1={0}
+              x2={robot.body.lengthMm - robot.body.axleFromBackMm + 20}
+              y2={0}
+            />
+            {balance?.state === 'stands' && (
+              <>
+                <TouchMark x={0} size={font * 0.7} />
+                <TouchMark x={balance.on.xMm} size={font * 0.7} />
+                {balance.also && <TouchMark x={balance.also.xMm} size={font * 0.7} />}
+              </>
+            )}
+            {tipsOnto && <TipMark touch={tipsOnto} size={font * 0.45} />}
+            {weight && (
+              <>
+                <line
+                  className={`model-plumb${warn ? ' model-plumb-warn' : ''}`}
+                  x1={weight.xMm}
+                  y1={-weight.zMm}
+                  x2={weight.xMm}
+                  y2={0}
+                />
+                <WeightMark at={{ x: weight.xMm, y: -weight.zMm }} size={font * 0.6} warn={warn} />
+              </>
+            )}
+          </>
         )}
       />
       <ul className="model-key" aria-label="Colours">
@@ -175,6 +250,30 @@ export function ModelDrawing({ robot }: { robot: ModelRobot }) {
         <li>
           <span className="model-swatch model-part-part" /> Other parts
         </li>
+        {weight && (
+          <li>
+            <svg className="model-key-mark" viewBox="-7 -7 14 14" aria-hidden="true">
+              <WeightMark at={{ x: 0, y: 0 }} size={5} warn={warn} />
+            </svg>{' '}
+            Its weight
+          </li>
+        )}
+        {balance?.state === 'stands' && (
+          <li>
+            <svg className="model-key-mark" viewBox="-7 -7 14 14" aria-hidden="true">
+              <path className="model-touch" d="M 0 -5 l -5 9 h 10 z" />
+            </svg>{' '}
+            Stands on
+          </li>
+        )}
+        {tipsOnto && (
+          <li>
+            <svg className="model-key-mark" viewBox="-7 -7 14 14" aria-hidden="true">
+              <circle className="model-tip" r={4.5} />
+            </svg>{' '}
+            {balance?.state === 'leans' ? 'Leans onto' : 'Tips onto'}
+          </li>
+        )}
       </ul>
     </div>
   );

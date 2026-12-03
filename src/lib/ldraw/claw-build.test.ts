@@ -8,7 +8,6 @@ import { knownPart } from './parts';
 import { robotFromModel } from './robot-from-model';
 import { gearSpacing, partHoles, shaftConnections, type Through } from './test-connections';
 import { realBoxTable } from './test-models';
-import { centreOfMass } from './weights';
 
 /**
  * The example claw robot (src/lib/ldraw/fixtures/claw-bot.ldr) as a build (ADR 0020): its claw
@@ -176,24 +175,20 @@ describe('the example claw robot, as a build', () => {
   });
 
   it('balances: its weight well behind the wheels, ahead of the ball caster, so it never tips forward', () => {
-    const table = realBoxTable();
-    const found = robotFromModel(model, table);
+    // How the Robots page sees it (./balance.ts; balance.test.ts has the words it shows).
+    const found = robotFromModel(model, realBoxTable());
     if (!found.ok) throw new Error(found.message);
-    const { frame } = found.robot;
-    const toRobot = (p: Vec3) => {
-      const v: Vec3 = [p[0] - frame.origin[0], p[1] - frame.origin[1], p[2] - frame.origin[2]];
-      const along = (d: Vec3) => v[0] * d[0] + v[1] * d[1] + v[2] * d[2];
-      return { ahead: along(frame.forward) * 0.4, up: (along(frame.up) + frame.floor) * 0.4 };
-    };
-    const centre = centreOfMass(model, table)!;
-    expect(centre.grams).toBeCloseTo(found.robot.weight.grams, 6);
-    const weight = toRobot(centre.point);
-    const ball = toRobot(model.parts[named('52629')[0]!]!.t);
-    // It stands on its wheels and the caster's ball, whose middle is its radius (9.6 mm) up.
-    expect(ball.up).toBeCloseTo(24 * 0.4, 6);
+    const balance = found.robot.balance;
+    if (balance?.state !== 'stands') throw new Error(`it ${balance?.state ?? 'has no weight'}`);
+    const { weight, on, tips } = balance;
+    expect(weight.grams).toBeCloseTo(found.robot.weight.grams, 6);
+    // It stands on its wheels and the caster's ball, which touches the floor 80 mm behind them.
+    expect(on.what).toBe('the ball caster');
+    expect(on.xMm).toBeCloseTo(-80, 6);
+    expect(named('52629')).toHaveLength(1);
     // Its weight is 21 mm behind the axle and 59 mm ahead of the ball (it was 2.4 mm behind).
-    expect(weight.ahead).toBeCloseTo(-21.0, 1);
-    expect(weight.ahead - ball.ahead).toBeGreaterThan(50);
+    expect(weight.xMm).toBeCloseTo(-21.0, 1);
+    expect(weight.xMm - on.xMm).toBeGreaterThan(50);
     // Stopping tips it forward only when slowing down faster than g × 21 ÷ its height (49.6 mm):
     // about 4.1 m/s², over five times the drive base's own 733 mm/s² (../robots/motion.ts). At
     // 2.4 mm behind, every stop at that rate tipped it onto its colour sensors (481 mm/s² did).
@@ -204,8 +199,8 @@ describe('the example claw robot, as a build', () => {
       drive: { ...robot.drive, motor: 'spike-large' },
     });
     expect(speed.straightAccelerationMmS2).toBeCloseTo(733, 0);
-    expect(weight.up).toBeCloseTo(49.6, 1);
-    const tipsAt = (9810 * -weight.ahead) / weight.up;
-    expect(tipsAt / speed.straightAccelerationMmS2).toBeGreaterThan(5);
+    expect(weight.zMm).toBeCloseTo(49.6, 1);
+    expect(tips!.way).toBe('forward');
+    expect(tips!.atMmS2 / speed.straightAccelerationMmS2).toBeGreaterThan(5);
   });
 });

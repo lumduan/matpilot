@@ -887,12 +887,21 @@ Considered, and not done:
 
 - Nobody has built the new layout yet. Nobody has measured how much further forward the real
   robot's weight sat than the file's.
+- What the old robot leant onto. The photos show the colour sensors on the floor and the claw's
+  fingers in the air. In the file, the fingers' boxes reach 8.0 mm from the floor, 124 mm ahead
+  of the axle, so a lean forward would meet them first (at 3.7°; the sensors need 8.9°), and the
+  balance note (below) names them. So the real fingers sit higher than the file's, by roughly a
+  centimetre judged from a photo; not measured.
 - The fit at the front: the drive motors' front ends now come within 0.4 mm of the colour
   sensors' backs (their boxes, from the LDraw library's shapes).
 - The weights are BrickLink's figures, placed at each part's box middle, without cables.
 - How the sensors 24 mm ahead follow a line on a real mat.
 
 ### Proposed, not built
+
+➡️ **Built the same day, on the maintainer's decision: see
+[The balance note on the Robots page](#the-balance-note-on-the-robots-page-2026-12-03) below.**
+As proposed:
 
 The Robots page could say this for any model:
 
@@ -901,6 +910,91 @@ The Robots page could say this for any model:
   what else it stands on.
 
 That would be a new note on the page, so it needs the maintainer's decision.
+
+## The balance note on the Robots page (2026-12-03)
+
+The maintainer's answer to the proposal above: "ต้องการ ช่วยทำให้ด้วย" ("I want it; please build
+it"). The point is to see it while the robot is still a Studio model, before building it.
+
+### What it shows
+
+In the LEGO model dialog, under **What MatPilot found**, a **Balance** line says:
+
+- where the robot's weight is: ahead of or behind the wheels' axle, to which side, and how high;
+- what the robot stands on besides its wheels (the ball caster);
+- what would happen:
+  - it stands, and only a change of speed well past its drive base's own tips it: a plain line;
+  - it stands, but its drive base's own starts or stops tip it, or nearly do (the drive base's
+    rate is more than half of what tips it): marked **Balance: check it.**, in the warning
+    colour;
+  - it cannot stand level and leans onto a part (with the angle), or it falls over: marked the
+    same way.
+- each warning ends with what to change: heavy parts back or the wheels forward (or the other
+  way), or a ball caster where the weight is.
+
+The drawing from the side marks the weight (◐) with a line down to the floor, a triangle under
+each place it stands on, and a ring where it would lean or tip onto. The drawing from above marks
+the weight too. The key under the drawings names them.
+
+The words for the example robot (`claw-bot.ldr`):
+
+> Its weight is 21 mm behind the wheels' axle, 1.3 mm to the right and 50 mm up: it stands on its
+> wheels and the ball caster. Only stopping (or starting backward) faster than 4148 mm/s² tips it
+> forward onto claw-right.ldr and claw-left.ldr: 5.6 times its drive base's 733 mm/s².
+
+And for the robot as the maintainer first built it (`fixtures/claw-bot-tipped.ldr`, kept for the
+tests):
+
+> Balance: check it. Its weight is 2.4 mm behind the wheels' axle, 1.3 mm to the right and 50 mm
+> up: it stands on its wheels and the ball caster, but stopping (or starting backward) tips it
+> forward onto claw-right.ldr and claw-left.ldr every time: 480 mm/s² tips it, and its drive base
+> speeds up and slows down at 733 mm/s². Move heavy parts back, or the wheels forward.
+
+### How it works out the balance (`src/lib/ldraw/balance.ts`)
+
+- **The weight:** `centreOfMass` (each part's published weight at its box's middle), in the ROBOT
+  frame.
+- **What it stands on:** the drive wheels, and every part whose bottom is within 2 mm of the floor
+  while the robot stands level. A ball caster's ball (LDraw 52629 or 99948) touches at one point,
+  under its middle; any other part by its box.
+- **Standing:** if the weight is over the ground between them, seen from above, it stands. If the
+  weight is ahead of the axle and nothing ahead touches the floor (or behind, and nothing behind),
+  it leans about the axle until a part's box corner touches: the part that needs the least lean.
+  A weight further out than what it stands on, or beside it, falls over.
+- **Starts and stops:** about where the wheels touch the floor, a change of speed a turns the
+  robot by a × (the weight's height) and the weight holds it by g × (its distance from the axle).
+  So a robot standing on something behind its wheels tips forward when it slows down faster than
+  g × (how far behind) ÷ (how high); one standing on something ahead tips backward when it speeds
+  up as fast. That is compared with the robot's straight acceleration on the Robots page: the
+  firmware's default (`src/lib/robots/motion.ts`, cited there) or the speeds typed in.
+- **Why "more than half" warns:** the robot the maintainer built had its weight at least 2.4 mm
+  further forward than its file says (it leant at rest; the file says it stands), so the file's
+  figure can be millimetres out. At the example's height (50 mm), twice the drive base's rate
+  means the weight is at least 7.5 mm behind the axle: three times that 2.4 mm. How far out the
+  file really was is not measured.
+- **Names:** a part MatPilot knows by its label (colour sensor, large motor, SPIKE Prime hub), a
+  ball caster as "ball caster", a part in a submodel by the smallest submodel it is in (a claw's
+  finger: `claw-right.ldr`) unless that submodel is most of the robot, and any other part by its
+  LDraw number.
+
+### What it leaves out
+
+- Each part is its box: a box's corner can touch the floor a little sooner than the real part's
+  round end would.
+- The weights are published figures at each box's middle, and a model has no cables.
+- Turning: a sharp turn pushes the weight sideways, and that is not checked.
+- A sudden stop: a program that brakes at once slows the robot faster than its drive base's rate.
+- Slopes, bumps, and pushing or carrying something.
+
+The robot on the floor is the test: check 27 in `docs/compatibility.md`.
+
+### How it is checked
+
+`src/lib/ldraw/balance.test.ts`: the example robot and the robot as first built, word for word;
+leaning onto a sensor, with the angle worked out by hand; falling over backward, past a caster and
+to one side; standing on casters both ways; the warning when the drive base's rate is more than
+half of what tips it, both ways; and the names. `claw-build.test.ts` reads the example's balance
+the same way the page does.
 
 ## Consequences (as accepted)
 

@@ -1117,6 +1117,17 @@ Check 26 is the Robots page's axle check (ADR 0020, built 2026-12-01).
     parts, the note should name the beam ("sits on its axle by a round hole"). The example as it
     is should say "Checked by the holes in its parts".
 
+Check 27 is the Robots page's balance note (ADR 0020, built 2026-12-03).
+
+27. Open `src/lib/ldraw/fixtures/claw-bot.ldr` on the Robots page. Under What MatPilot found,
+    **Balance** should say that its weight is 21 mm behind the wheels' axle, that it stands on
+    its wheels and the ball caster, and that only stopping faster than 4148 mm/s² tips it
+    forward. Then open `claw-bot-tipped.ldr` (the robot as first built): it should say
+    **Balance: check it.**, and that every stop tips it forward. With the robot rebuilt as in
+    check 25, compare: does it stand, and does it stay on its ball caster when a straight move
+    stops? And on the robot as first built (if it is still to hand), how high are the fingers'
+    bottoms above the floor while it stands level? The file says 8 mm; the photos suggest more.
+
 ### Mats results
 
 | Date       | Browser    | OS         | Mat                                             | Result                                                       |
