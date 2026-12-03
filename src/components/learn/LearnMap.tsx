@@ -1,10 +1,16 @@
 'use client';
 
 import Link from 'next/link';
+import { useRef, useState } from 'react';
 import { StudioNav } from '@/components/StudioNav';
 import { useLearnProgress } from '@/hooks/useLearn';
 import { LEVELS, UNITS, levelNumber } from '@/lib/learn/course';
-import { levelProgress, nextToDo } from '@/lib/learn/progress';
+import {
+  MAX_PROGRESS_FILE_BYTES,
+  levelProgress,
+  nextToDo,
+  passedCount,
+} from '@/lib/learn/progress';
 import { PROJECT_NAME } from '@/lib/project';
 import { LevelThumb } from './LevelThumb';
 import { Stars } from './Stars';
@@ -14,7 +20,32 @@ import { Stars } from './Stars';
  * the next level to do marked. Every level can be opened; nothing is locked.
  */
 export function LearnMap() {
-  const { progress, loaded } = useLearnProgress();
+  const { progress, loaded, saveFile, loadFile } = useLearnProgress();
+  const [fileNote, setFileNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const picker = useRef<HTMLInputElement>(null);
+  const openFile = async (file: File | undefined) => {
+    if (!file) return;
+    if (file.size > MAX_PROGRESS_FILE_BYTES) {
+      setFileNote({ ok: false, text: 'This file is too large to be a Learn progress file.' });
+      return;
+    }
+    let text: string;
+    try {
+      text = await file.text();
+    } catch {
+      setFileNote({ ok: false, text: 'This file could not be read.' });
+      return;
+    }
+    const result = loadFile(text);
+    setFileNote(
+      result.ok
+        ? {
+            ok: true,
+            text: `Loaded “${file.name}”: ${passedCount(result.progress)} levels passed in it. For each level, the better of this browser’s and the file’s is kept.`,
+          }
+        : { ok: false, text: result.message },
+    );
+  };
   const current = loaded
     ? nextToDo(
         progress,
@@ -41,7 +72,8 @@ export function LearnMap() {
             program runs on the real robot. The course builds up to a WRO RoboMission style mission.
           </p>
           <p className="field-hint" data-testid="learn-count">
-            {passed} of {LEVELS.length} levels passed. Your progress stays in this browser.
+            {passed} of {LEVELS.length} levels passed. Your progress stays in this browser: save it
+            to a file to keep it safe, or to carry on at another computer.
           </p>
           {current && (
             <Link
@@ -51,6 +83,46 @@ export function LearnMap() {
             >
               {passed === 0 ? 'Start' : 'Carry on'}
             </Link>
+          )}
+          <div className="learn-progress-file">
+            <button
+              type="button"
+              className="button button-small"
+              onClick={saveFile}
+              disabled={!loaded}
+              data-testid="learn-save-progress"
+            >
+              Save progress to a file
+            </button>
+            <button
+              type="button"
+              className="button button-small"
+              onClick={() => picker.current?.click()}
+              disabled={!loaded}
+              data-testid="learn-load-progress"
+            >
+              Load progress from a file
+            </button>
+            <input
+              ref={picker}
+              type="file"
+              accept=".json,application/json"
+              hidden
+              onChange={(event) => {
+                void openFile(event.target.files?.[0]);
+                event.target.value = '';
+              }}
+              data-testid="learn-progress-input"
+            />
+          </div>
+          {fileNote && (
+            <p
+              className={`notice ${fileNote.ok ? 'notice-ok' : 'notice-error'}`}
+              role="status"
+              data-testid="learn-progress-note"
+            >
+              {fileNote.text}
+            </p>
           )}
         </section>
         {UNITS.map((unit) => (

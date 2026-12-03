@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest';
+import {
+  mergeProgress,
+  parseProgressFile,
+  passedCount,
+  progressFileText,
+  type Progress,
+} from './progress';
+
+/** A program, told apart by its one block's type. */
+const prog = (name: string) => ({ blocks: { languageVersion: 0, blocks: [{ type: name }] } });
+
+describe('a progress file', () => {
+  const mine: Progress = {
+    levels: {
+      'moves-1': { passed: true, stars: 2, blocks: 5, program: prog('mine-1') },
+      'moves-2': { passed: false, stars: 0, blocks: null, program: prog('mine-2') },
+      'loops-1': { passed: true, stars: 3, blocks: 3, program: null },
+    },
+  };
+  const theirs: Progress = {
+    levels: {
+      'moves-1': { passed: true, stars: 3, blocks: 4, program: prog('theirs-1') },
+      'moves-2': { passed: true, stars: 1, blocks: 9, program: prog('theirs-2') },
+      'loops-1': { passed: true, stars: 3, blocks: 2, program: prog('theirs-3') },
+      'sensors-1': { passed: true, stars: 3, blocks: 1, program: null },
+    },
+  };
+
+  it('reads back what it saved', () => {
+    const text = progressFileText(mine, '2026-12-04T00:00:00Z');
+    expect(parseProgressFile(text)).toEqual({ ok: true, progress: mine });
+  });
+
+  it('refuses other files', () => {
+    expect(parseProgressFile('nope').ok).toBe(false);
+    expect(parseProgressFile('{"format":"matpilot-blocks","version":3}').ok).toBe(false);
+    expect(
+      parseProgressFile('{"format":"matpilot-learn-progress","version":2,"levels":{}}'),
+    ).toEqual({
+      ok: false,
+      message:
+        'This file was saved by a newer MatPilot. Reload the page to update, then try again.',
+    });
+  });
+
+  it('merges without losing anything: the best stars, the fewer blocks, this browser’s program', () => {
+    const merged = mergeProgress(mine, theirs);
+    expect(merged.levels['moves-1']).toEqual({
+      passed: true,
+      stars: 3,
+      blocks: 4,
+      program: prog('mine-1'),
+    });
+    expect(merged.levels['moves-2']).toEqual({
+      passed: true,
+      stars: 1,
+      blocks: 9,
+      program: prog('mine-2'),
+    });
+    expect(merged.levels['loops-1']).toEqual({
+      passed: true,
+      stars: 3,
+      blocks: 2,
+      program: prog('theirs-3'),
+    });
+    expect(merged.levels['sensors-1']).toEqual(theirs.levels['sensors-1']);
+    expect(passedCount(merged)).toBe(4);
+    // Merging is the same either way round for the stars.
+    expect(mergeProgress(theirs, mine).levels['moves-1']!.stars).toBe(3);
+  });
+});

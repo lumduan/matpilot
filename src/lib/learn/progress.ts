@@ -76,3 +76,73 @@ export function withPass(progress: Progress, id: string, stars: number, blocks: 
 export function nextToDo(progress: Progress, ids: readonly string[]): string | null {
   return ids.find((id) => !levelProgress(progress, id).passed) ?? null;
 }
+
+/** A progress file, to keep it safe or carry it to another computer (ADR 0022). */
+export const PROGRESS_FILE_FORMAT = 'matpilot-learn-progress';
+export const PROGRESS_FILE_NAME = 'matpilot-learn-progress.json';
+/** Larger than any real progress file (a program per level). */
+export const MAX_PROGRESS_FILE_BYTES = 5_000_000;
+
+export function progressFileText(progress: Progress, savedAt: string): string {
+  return `${JSON.stringify(
+    { format: PROGRESS_FILE_FORMAT, version: 1, savedAt, levels: progress.levels },
+    null,
+    2,
+  )}\n`;
+}
+
+export type ParsedProgressFile =
+  | { readonly ok: true; readonly progress: Progress }
+  | { readonly ok: false; readonly message: string };
+
+export function parseProgressFile(text: string): ParsedProgressFile {
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return { ok: false, message: 'This file is not a Learn progress file (it is not JSON).' };
+  }
+  if (!isObject(data) || data.format !== PROGRESS_FILE_FORMAT) {
+    return { ok: false, message: 'This file is not a Learn progress file.' };
+  }
+  if (typeof data.version !== 'number' || data.version > 1) {
+    return {
+      ok: false,
+      message:
+        'This file was saved by a newer MatPilot. Reload the page to update, then try again.',
+    };
+  }
+  return { ok: true, progress: readProgress(data) };
+}
+
+/**
+ * This browser's progress and a file's together, losing nothing: for each level the best stars
+ * (with the fewer blocks when the stars are the same), passed if either passed, and the program
+ * left in this browser, or the file's when this browser has none.
+ */
+export function mergeProgress(mine: Progress, theirs: Progress): Progress {
+  const levels: Record<string, LevelProgress> = { ...mine.levels };
+  for (const [id, other] of Object.entries(theirs.levels)) {
+    const own = mine.levels[id];
+    if (!own) {
+      levels[id] = other;
+      continue;
+    }
+    const stars = Math.max(own.stars, other.stars);
+    const candidates = [own, other].filter((each) => each.stars === stars && each.blocks !== null);
+    const blocks = candidates.length
+      ? Math.min(...candidates.map((each) => each.blocks!))
+      : (own.blocks ?? other.blocks);
+    levels[id] = {
+      passed: own.passed || other.passed,
+      stars,
+      blocks,
+      program: own.program ?? other.program,
+    };
+  }
+  return { levels };
+}
+
+/** How many levels are passed. */
+export const passedCount = (progress: Progress): number =>
+  Object.values(progress.levels).filter((each) => each.passed).length;

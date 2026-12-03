@@ -14,7 +14,17 @@ import {
 } from '@/lib/learn/course-robot';
 import { levelTrials, type Level, type Trial } from '@/lib/learn/level';
 import { programShape, type WorkspaceState } from '@/lib/learn/program';
-import { NO_PROGRESS, PROGRESS_KEY, readProgress, type Progress } from '@/lib/learn/progress';
+import {
+  NO_PROGRESS,
+  PROGRESS_FILE_NAME,
+  PROGRESS_KEY,
+  mergeProgress,
+  parseProgressFile,
+  progressFileText,
+  readProgress,
+  type ParsedProgressFile,
+  type Progress,
+} from '@/lib/learn/progress';
 import { levelMat, levelSimInput } from '@/lib/learn/run-input';
 import { SCENE_RGB, scenePixels } from '@/lib/learn/scene';
 import { scenePicture } from '@/lib/learn/scene-picture';
@@ -24,6 +34,7 @@ import type { RobotProfile } from '@/lib/robots/profile';
 import { footprint } from '@/lib/robots/shape';
 import { runOnMat } from '@/lib/sim/run';
 import type { SimFile, SimResult } from '@/lib/sim/runner';
+import { downloadTextFile } from './downloadFile';
 import { loadBoxTable } from './useLdrawBoxes';
 
 /**
@@ -62,7 +73,20 @@ export function useLearnProgress() {
       return next;
     });
   }, []);
-  return { progress, loaded, update };
+  /** Saves the progress as a file, through the browser's download. */
+  const saveFile = useCallback(() => {
+    downloadTextFile(PROGRESS_FILE_NAME, progressFileText(progress, new Date().toISOString()));
+  }, [progress]);
+  /** Adds a progress file's levels to this browser's, keeping the best of both. */
+  const loadFile = useCallback(
+    (text: string): ParsedProgressFile => {
+      const parsed = parseProgressFile(text);
+      if (parsed.ok) update((was) => mergeProgress(was, parsed.progress));
+      return parsed;
+    },
+    [update],
+  );
+  return { progress, loaded, update, saveFile, loadFile };
 }
 
 export type CourseRobotState =

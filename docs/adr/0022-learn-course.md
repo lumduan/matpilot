@@ -306,7 +306,11 @@ think makes it better"), for review:
   - the browser's Gamepad API, so a controller plugged into the computer drives the robot on
     screen;
   - a real-time mode, because today a run is worked out first and then played back.
-- **Progress in a file**, to keep it safe or move it to another computer.
+- **Progress in a file**, to keep it safe or move it to another computer. ➡️ Built on
+  2026-12-04 (night): **Save progress to a file** and **Load progress from a file** on the map
+  (`progress.ts`: `matpilot-learn-progress` version 1). Loading merges, losing nothing: for each
+  level the best stars (with the fewer blocks at the same stars), passed if either passed, and
+  this browser's program, or the file's where this browser has none.
 - **"Make it sure" levels**: passing nine runs in ten with the robot's drift (`src/lib/sim/spread.ts`).
 - **The real robot**: a step at the end of each unit, with a checklist, comparing the hub's run
   with the simulation's.
