@@ -15,6 +15,7 @@ import { levelTrials, type Level, type Trial } from '@/lib/learn/level';
 import { levelProgress, withPass, withProgram } from '@/lib/learn/progress';
 import { driveStyleOf } from '@/lib/controller/preview';
 import type { ControllerTape } from '@/lib/controller/tape';
+import { timeWords } from '@/lib/learn/check';
 import { matSheet } from '@/lib/learn/mat-sheet';
 import { fromLearnData } from '@/lib/learn/to-blocks';
 import { PROJECT_NAME } from '@/lib/project';
@@ -328,6 +329,9 @@ export function LevelPage({ id }: { id: string }) {
                       ? ': as few as it can take.'
                       : `. It can be done in ${level.best}: can you find how?`}
                   </p>
+                  {timeWords(level, verdict) && (
+                    <p data-testid="learn-time">{timeWords(level, verdict)}</p>
+                  )}
                   {next ? (
                     <Link
                       href={`/learn/${next.id}`}

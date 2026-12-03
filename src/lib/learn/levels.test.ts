@@ -21,7 +21,7 @@ import { realBoxTable } from '../ldraw/test-models';
 import { footprint } from '../robots/shape';
 import { loadRapier } from '../sim/expect-runs';
 import { runProgram, type LoadMicroPython, type SimResult } from '../sim/runner';
-import { checkRun, combineRuns, type TrialRun } from './check';
+import { checkRun, combineRuns, timeWords, type TrialRun } from './check';
 import { COURSE_MOVING, COURSE_ROBOT_FILE, courseRobot } from './course-robot';
 import { LEVELS, UNITS } from './course';
 import { levelTrials, solutionWorkspace, startWorkspace, type Level, type Trial } from './level';
@@ -155,6 +155,13 @@ describe.each(
       expect(verdict.passed).toBe(true);
       expect(verdict.blocks).toBeLessThanOrEqual(level.best);
       expect(verdict.stars).toBe(3);
+      // A level with its own time limit says how long the run took, within it.
+      if (level.seconds) {
+        expect(timeWords(level, verdict)).toMatch(
+          new RegExp(`^The run took \\d+ s of the ${level.seconds} s allowed\\.$`),
+        );
+        expect(verdict.timeMs).toBeLessThanOrEqual(level.seconds * 1000);
+      }
       // The solution uses only the level's blocks, and the ones it starts with.
       const offered = new Set([
         ...level.blocks.map((item) => item.type),

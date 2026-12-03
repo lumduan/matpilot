@@ -317,6 +317,10 @@ think makes it better"), for review:
   …", Open it or Dismiss); opening it replaces the program open there, and its Undo brings that
   back.
 
+**The run's time** (2026-12-04, night): a passed level with its own time limit (the missions'
+two minutes, as at WRO) says how long the run took: "The run took 41 s of the 120 s allowed",
+for the slowest version of the mat (`check.ts` `timeWords`).
+
 **Replay speed** (2026-12-04, night): after a run, ½×, 1× or 2× sets how fast it plays back, to
 watch a turn or a grab closely.
 

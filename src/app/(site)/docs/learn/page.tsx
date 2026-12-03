@@ -123,6 +123,10 @@ export default function LearnDocs() {
             real size at 100 %.
           </li>
           <li>
+            <strong>Time:</strong> the missions have WRO’s two minutes. When you pass one, it says
+            how long the run took, for example “The run took 41 s of the 120 s allowed”.
+          </li>
+          <li>
             <strong>½× 1× 2×</strong>, after a run, choose how fast it plays: slowly to see a turn
             or a grab closely, quickly to get to the end. Then <strong>Watch again</strong>.
           </li>
