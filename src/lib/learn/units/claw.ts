@@ -250,6 +250,49 @@ const levels: Level[] = [
     solution: [clawZero(), move(250), repeat(3, [call('deliver'), move(200)])],
     solutionDefines: [define('deliver', DELIVER_UP)],
   },
+  {
+    id: 'claw-6',
+    unit: 'claw',
+    title: 'A real parcel',
+    kind: 'guide',
+    story:
+      'On the screen the parcel is a perfect box. A real one can be any light box about 32 mm wide: a stack of LEGO bricks works. Try level 7-1 with the real claw.',
+    goal: 'Grab, carry and let go of a real parcel with 7-1’s program.',
+    scene: scene(
+      [depot(200, 450), zone('blue', 'Blue house', 'goal', 'blue', 350, 650, 200, 200)],
+      {
+        parcels: [parcel('blue', 'blue parcel')],
+      },
+    ),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: [],
+    program: [],
+    goals: [],
+    best: 0,
+    hints: [
+      'Tick each step when you have done it.',
+      'Ask a grown-up for help with the computer steps.',
+    ],
+    solution: [],
+    steps: [
+      {
+        text: 'Pass level 7-1, Grab it, take it home, on the screen.',
+        link: { href: '/learn/claw-1', label: '7-1' },
+      },
+      {
+        text: 'Make a parcel about 32 mm wide and 40 mm tall: a stack of 2 × 2 LEGO bricks works.',
+      },
+      {
+        text: 'Open 🧰 Set it up for real: put the parcel and the Blue house where it says, and the robot down where it says.',
+      },
+      {
+        text: 'Press 🤖 On the real robot, then Open it on the Blocks page, connect the hub, and press Run.',
+      },
+      {
+        text: 'Does the claw close on the parcel and carry it? If it pushes it away, the parcel is too far or the robot came at it at a slant: put it down straighter, about 80 mm ahead of the wheels.',
+      },
+    ],
+  },
 ];
 
 export const CLAW_UNIT: Unit = {

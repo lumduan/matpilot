@@ -92,7 +92,7 @@ function missedGrip(
   const end = index >= 0 ? result.frames.at(-1)?.objects?.[index] : undefined;
   const moved = end ? Math.hypot(end.xMm - parcel.xMm, end.yMm - parcel.yMm) : 0;
   if (moved > 15) {
-    return `The claw never took hold of the ${parcel.label}: the robot pushed it away first. Come at it straight, and stop with it between the open fingers, about 80 mm ahead of the wheels.`;
+    return `The claw did not grab the ${parcel.label}: the robot pushed it away first. Come at it straight, and stop with it between the open fingers, about 80 mm ahead of the wheels.`;
   }
   const nearest = Math.min(
     ...result.frames.map((frame) =>
@@ -100,9 +100,9 @@ function missedGrip(
     ),
   );
   if (nearest > 95) {
-    return `The claw never took hold of the ${parcel.label}: the robot did not come close enough (its wheels came ${howFar(nearest)} from it). Stop with it about 80 mm ahead of the wheels.`;
+    return `The claw did not grab the ${parcel.label}: the robot did not come close enough. At its closest, the middle of its wheels was ${Math.round(nearest)} mm from it. Stop with it about 80 mm ahead of the wheels.`;
   }
-  return `The claw never took hold of the ${parcel.label}. It grips a parcel between its open fingers, about 80 mm ahead of the wheels.`;
+  return `The claw did not grab the ${parcel.label}. It grips a parcel between its open fingers, about 80 mm ahead of the wheels.`;
 }
 
 /** The stars for a passed level: three at `best` blocks or fewer, two up to two more. */

@@ -358,6 +358,44 @@ const levels: Level[] = [
     solution: [followBetweenUntil()],
     prediction: { question: 'Where will the robot stop?', choices: ['a', 'b', 'c'], answer: 'a' },
   },
+  {
+    id: 'lines-8',
+    unit: 'lines',
+    title: 'A road for real',
+    kind: 'guide',
+    story:
+      'Following a road on the screen is easy: the road is perfectly black and the floor perfectly white. Make a real road with black tape, and try the follower from level 4-1.',
+    goal: 'Run 4-1’s program on the real robot, on a road of black tape.',
+    scene: bendScene(700, 700),
+    start: { xMm: 200, yMm: 300, headingDeg: 0 },
+    blocks: [],
+    program: [],
+    goals: [],
+    best: 0,
+    hints: [
+      'Tick each step when you have done it.',
+      'Ask a grown-up for help with the computer steps.',
+    ],
+    solution: [],
+    steps: [
+      {
+        text: 'Pass level 4-1, Follow the road, on the screen.',
+        link: { href: '/learn/lines-1', label: '4-1' },
+      },
+      {
+        text: 'On its page, open 🧰 Set it up for real, or press Download the mat picture and have it printed. Or make the road with black tape, 20 mm wide, with the bend and the line across it where the list says.',
+      },
+      {
+        text: 'Press 🤖 On the real robot, then Open it on the Blocks page, connect the hub, and press Run.',
+      },
+      {
+        text: 'Does the robot follow the bend and stop at the line across the road?',
+      },
+      {
+        text: 'If it loses the road, look at the floor: shiny, dark or patterned floors make it hard. A sheet of white paper or card under the road helps.',
+      },
+    ],
+  },
 ];
 
 export const LINES: Unit = {

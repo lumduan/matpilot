@@ -294,6 +294,49 @@ const levels: Level[] = [
     ],
     solution: [forever([controllerDrive('RACING'), controllerMotor('RB_LB', 'E-')])],
   },
+  {
+    id: 'controller-7',
+    unit: 'controller',
+    title: 'The real controller',
+    kind: 'guide',
+    story:
+      'On the screen the controller is a recording. On the real robot, the hub reads a real Xbox controller, by Bluetooth. Take a controller level’s program to the robot, and drive.',
+    goal: 'Drive the real robot with a real Xbox controller, using 8-4’s program.',
+    scene: scene(
+      [depot(200, 450), zone('blue', 'Blue house', 'goal', 'blue', 350, 650, 200, 200)],
+      {
+        parcels: [parcel('yellow', 'parcel')],
+      },
+    ),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: [],
+    program: [],
+    goals: [],
+    best: 0,
+    hints: [
+      'Tick each step when you have done it.',
+      'Ask a grown-up for help with the computer steps.',
+    ],
+    solution: [],
+    steps: [
+      {
+        text: 'Pass level 8-4, A and B work the claw, on the screen.',
+        link: { href: '/learn/controller-4', label: '8-4' },
+      },
+      {
+        text: 'Press 🤖 On the real robot, then Open it on the Blocks page and connect the hub.',
+      },
+      {
+        text: 'Press Run. The hub looks for the controller: its light blinks blue. The first time, hold the controller’s pair button until its Xbox button flashes fast. After that, turn it on with its Xbox button.',
+      },
+      {
+        text: 'When the light turns green and the hub beeps, drive: the left stick drives, A closes the claw, B opens it. The Controller pane on the Blocks page shows what you press.',
+      },
+      {
+        text: 'Press Menu (☰) to stop the program.',
+      },
+    ],
+  },
 ];
 
 export const CONTROLLER_UNIT: Unit = {

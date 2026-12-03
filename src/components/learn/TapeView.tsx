@@ -67,7 +67,7 @@ export function TapeView({
               <span className="learn-tape-time">{seconds(now.atMs)}</span> {now.words}
             </>
           ) : (
-            'Press Run: the recording plays back to your program, and the controller moves here.'
+            'Press Run: your program reads the recording as if someone were holding the controller, and the drawing here shows what is pressed.'
           )}
         </p>
       </div>

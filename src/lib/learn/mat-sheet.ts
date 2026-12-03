@@ -24,13 +24,13 @@ export interface MatSheet {
 }
 
 const mm = (value: number) => `${Math.round(value)}`;
-const point = ([x, y]: readonly [number, number]) => `(${mm(x)}, ${mm(y)})`;
+const point = ([x, y]: readonly [number, number]) => `${mm(x)} across, ${mm(y)} up`;
 
 /** Which way the robot faces, in words, counter-clockwise from facing right (+x). */
 export function facingWords(headingDeg: number): string {
   const heading = ((Math.round(headingDeg) % 360) + 360) % 360;
   const named: Record<number, string> = {
-    0: 'facing right, along the mat',
+    0: 'facing right (along the mat)',
     90: 'facing up the mat',
     180: 'facing left',
     270: 'facing down the mat',
@@ -75,7 +75,7 @@ export function matSheet(
   for (const block of scene.obstacles) {
     items.push({
       what: block.label,
-      looks: `a solid block ${mm(block.lengthMm)} × ${mm(block.widthMm)} mm and ${mm(block.heightMm)} mm tall`,
+      looks: `a solid block ${mm(block.lengthMm)} mm across × ${mm(block.widthMm)} mm up, ${mm(block.heightMm)} mm tall`,
       place: `its middle at ${point([block.xMm, block.yMm])}`,
     });
   }
