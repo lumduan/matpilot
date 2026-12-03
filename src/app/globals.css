@@ -5828,6 +5828,43 @@ code {
   margin: 0.35rem 0;
 }
 
+.learn-record {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.learn-record-status {
+  margin: 0;
+  font-size: 0.88rem;
+}
+
+.learn-record-live {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.learn-record-preview {
+  width: 100%;
+  max-width: 22rem;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+}
+
+.learn-record-live .controller-drawing {
+  flex: 0 0 9rem;
+  width: 9rem;
+}
+
+.learn-record-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
 .learn-tape {
   margin: 0.6rem 0;
   padding: 0.5rem 0.7rem;

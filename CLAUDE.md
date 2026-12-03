@@ -131,7 +131,9 @@ entry in [NOTICE](NOTICE).
     ([ADR 0012](docs/adr/0012-controller-blocks.md)): the `@xbx` lines, their button order (the
     generator writes the same list), and the state the Controller pane shows. The hub reads the
     controller; the page only displays it. `tape.ts` is a driver's recording of the controller,
-    which the simulation's `XboxController` plays back in a Learn level (ADR 0022, unit 8).
+    which the simulation's `XboxController` plays back in a Learn level (ADR 0022, unit 8);
+    `recorder.ts` makes one from a controller plugged into the computer (the Gamepad API, read in
+    `useGamepad`), and `preview.ts` moves the robot roughly while it is recorded.
   - `src/lib/robots/`: robot profiles ([ADR 0016](docs/adr/0016-robots-and-mats.md)): the
     profile and its `.matpilot-robot.json` file (`profile.ts`), its speeds by the firmware's
     rules (`motion.ts`, every Pybricks fact cited there), short drive-base programs
@@ -229,7 +231,8 @@ entry in [NOTICE](NOTICE).
   Mats page in `useIncomingBlocks`, the LDraw parts' sizes in `useLdrawBoxes`, editing a tab's Python in
   `usePythonEditing`, GitHub in `useGitHub`, the AI helper in `useAiHelper`, the robots in
   `useRobots`, the mats in `useMats`, a run on a mat in `useMatRun`, the Path tab's moves in
-  `useMatPath`, a Learn level in `useLearn` and `useLevelEditor`).
+  `useMatPath`, a Learn level in `useLearn` and `useLevelEditor`, recording a drive with a controller plugged into
+  the computer in `useGamepad`).
   Components may import types and pure helpers.
 - `src/components/docs/`, `src/app/(site)/docs/`: the Docs, with screenshots in `public/docs/`.
   **Every block** (`/docs/every-block`) comes from `src/lib/blocks/reference.ts`: when you add a

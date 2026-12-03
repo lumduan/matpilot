@@ -4,6 +4,7 @@
  * the claw grips). The page runs it in the simulation's worker; the tests run the same input with
  * MicroPython in Node.
  */
+import type { ControllerTape } from '../controller/tape';
 import type { MovingGeometry, RobotBox } from '../ldraw/moving';
 import { solidsOfMat, type Mat } from '../mats/mat';
 import { MOTOR_TOP_SPEED_DEG_S } from '../robots/motion';
@@ -32,6 +33,8 @@ export function levelSimInput(
   pixels: MatPixels | null,
   parts: { readonly moving: readonly MovingGeometry[]; readonly body: readonly RobotBox[] } | null,
   trial: Trial = levelTrials(level)[0]!,
+  /** A recording of the child's own drive, in place of the level's (unit 8). */
+  controller: ControllerTape | null = null,
 ): SimInput {
   const mat = levelMat(level, robot.id, trial);
   return {
@@ -69,6 +72,6 @@ export function levelSimInput(
       solids: solidsOfMat(mat),
       ...(parts ? { moving: parts.moving, body: parts.body } : {}),
     },
-    controller: level.controller ?? null,
+    controller: controller ?? level.controller ?? null,
   };
 }

@@ -1153,6 +1153,12 @@ Check 28 is the Learn course (ADR 0022, unit 1 built 2026-12-03).
     on something between the fingers, then “motor E go to position 0 °” (added 2026-12-03). Does
     the claw open back to where it was at the start, every time, however hard it closed? Then
     play Learn level 7-5 (three parcels) on the real mat with **🤖 On the real robot**.
+30. On a computer, with the Xbox controller plugged in by USB (or paired with the computer, not
+    the hub): open level 8-1 and press **🎮 Record my own drive**, then a button on the
+    controller. Does the count start, does the preview's triangle follow the left stick (up
+    goes forward, left turns left), and does Menu (☰) finish? Then Run: does the robot drive as
+    you did? Which browser and OS? A page sees a controller only after one of its buttons is
+    pressed (the Gamepad API's rule: https://www.w3.org/TR/gamepad/#dfn-gamepad-user-gesture).
 
 ### Mats results
 

@@ -315,6 +315,25 @@ think makes it better"), for review:
   …", Open it or Dismiss); opening it replaces the program open there, and its Undo brings that
   back.
 
+**🎮 Record my own drive** (2026-12-04, night), in every controller level, the step after the
+drivers' recordings. Plug an Xbox controller into the computer (or pair it with the computer),
+press a button on it, and after a count of three drive; Menu (☰) or Stop ends the recording.
+
+- The page reads the controller every frame through the browser's Gamepad API
+  (`src/hooks/useGamepad.ts`), in its standard layout. `src/lib/controller/recorder.ts` turns
+  the readings into a recording (`tape.ts`): the sticks' y turned over and scaled to −100…100 as
+  Pybricks gives them, small values taken as 0 as the hub's dead zone of 10 does, steps of 5, a
+  moment only when the hands change. Before the first move it waits as the drivers' recordings
+  do, and it ends with Menu, at two minutes at most.
+- While recording, a quick preview moves a triangle on the level's mat, driven the way the
+  child's program drives (one stick, two sticks or racing: `preview.ts`), at the measured speeds.
+  It does not speed up, slow down or meet anything; it is there so the child can see where they
+  are going.
+- Run then plays the child's own recording to the program instead of the driver's, and the
+  recording card says "Your own recording". "Use the driver's recording" goes back. The
+  recording is not kept: it lasts until the page is left.
+- Not yet: driving live, with the robot in 3D following at once (a run worked out as it goes).
+
 **🧰 Set it up for real** (2026-12-04, night), under each level's goal: the mat in words, to lay
 it out on the floor for the real robot (`src/lib/learn/mat-sheet.ts`). It lists every coloured
 area, line, parcel and block with its size and place in millimetres from the mat's bottom-left
