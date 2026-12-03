@@ -7,6 +7,8 @@
  */
 import {
   call,
+  clawTo,
+  clawZero,
   closeClaw,
   colourIs,
   define,
@@ -154,6 +156,59 @@ function farmRoad(bendX: number, stopY: number): Scene {
 const FARM_GOALS: Goal[] = [
   { kind: 'parcel-in', parcel: 'parcel', zone: 'home' },
   { kind: 'carried', parcel: 'parcel' },
+];
+
+type Busy = 'blue' | 'yellow' | 'green';
+const BUSY_NAME: Record<Busy, string> = { blue: 'Blue', yellow: 'Yellow', green: 'Green' };
+
+/**
+ * Busy day: two parcels on cards along the street, each card blue, yellow or green. For each
+ * parcel: the Blue house far up, the Yellow house near up, the Green house down.
+ */
+function busyStreet(first: Busy, second: Busy): Scene {
+  const houses = (n: number, x: number) => [
+    zone(`blue-${n}`, `Blue house ${n}`, 'goal', 'blue', x, 740, 200, 150),
+    zone(`yellow-${n}`, `Yellow house ${n}`, 'goal', 'yellow', x, 560, 200, 160),
+    zone(`green-${n}`, `Green house ${n}`, 'goal', 'green', x, 40, 200, 200),
+  ];
+  return town(
+    [
+      zone('home', 'start area', 'goal', 'grey', 80, 330, 240, 240),
+      zone('card-1', `${BUSY_NAME[first]} card`, 'plain', first, 440, 410, 120, 80),
+      zone('card-2', `${BUSY_NAME[second]} card`, 'plain', second, 840, 410, 120, 80),
+      ...houses(1, 350),
+      ...houses(2, 750),
+    ],
+    {
+      grid: false,
+      // 82 mm ahead of the wheels where the robot stops, the middle of what the claw grips.
+      parcels: [parcel('parcel-1', 'first parcel', 532), parcel('parcel-2', 'second parcel', 932)],
+    },
+  );
+}
+
+const busyGoals = (first: Busy, second: Busy): Goal[] => [
+  { kind: 'parcel-in', parcel: 'parcel-1', zone: `${first}-1` },
+  { kind: 'carried', parcel: 'parcel-1' },
+  { kind: 'parcel-in', parcel: 'parcel-2', zone: `${second}-2` },
+  { kind: 'carried', parcel: 'parcel-2' },
+  { kind: 'robot-in', zone: 'home' },
+];
+
+/** Up `mm`, let go by opening the claw to 0, and back down to the street facing along it. */
+const upAndBack = (mm: number, way: 'up' | 'down') => [
+  turn(way === 'up' ? -90 : 90),
+  move(mm),
+  clawTo(0),
+  move(mm, 'BACKWARD'),
+  turn(way === 'up' ? 90 : -90),
+];
+
+const BUSY_DELIVER = [
+  closeClaw(),
+  ifElse(colourIs('BLUE'), upAndBack(330, 'up'), [
+    ifElse(colourIs('YELLOW'), upAndBack(140, 'up'), upAndBack(300, 'down')),
+  ]),
 ];
 
 const levels: Level[] = [
@@ -307,6 +362,72 @@ const levels: Level[] = [
       turn(90),
       move(416),
       openClaw(),
+    ],
+  },
+  {
+    id: 'mission-4',
+    unit: 'mission',
+    title: 'Busy day',
+    kind: 'challenge',
+    story:
+      'The busiest day in Parcel Town. Two parcels stand on cards along the street, and each card may be blue, yellow or green: blue sends its parcel to the Blue house far up the mat, yellow to the Yellow house just above the street, green to the Green house below. Deliver both, then come home, within two minutes. One block of your own, with the decision inside it, does each delivery.',
+    goal: 'Deliver both parcels to the houses their cards say, whatever the cards are, then end in the start area.',
+    label: 'Blue, then yellow',
+    scene: busyStreet('blue', 'yellow'),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: [
+      offer(move(100)),
+      offer(turn(90)),
+      offer(closeClaw()),
+      offer(clawTo(0)),
+      offer(clawZero()),
+      offer(ifElse()),
+      offer(colourIs('BLUE')),
+      offer(call('deliver')),
+    ],
+    blockScale: 0.6,
+    program: [],
+    defines: [define('deliver')],
+    goals: busyGoals('blue', 'yellow'),
+    trials: [
+      {
+        label: 'Yellow, then green',
+        scene: busyStreet('yellow', 'green'),
+        goals: busyGoals('yellow', 'green'),
+      },
+      {
+        label: 'Green, then blue',
+        scene: busyStreet('green', 'blue'),
+        goals: busyGoals('green', 'blue'),
+      },
+    ],
+    best: 28,
+    seconds: 120,
+    hints: [
+      'Plan it like Parcel day (10-1), with three answers instead of two: deliver asks “blue?”, and if not, “yellow?”. Open the claw with “motor E go to position 0”, so it is just as open for the second parcel.',
+      'The Blue house is 330 mm up, the Yellow house 140 mm up, the Green house 300 mm down. After letting go, drive back the same way and turn to face along the street again.',
+      'Program: set motor E position to 0, move 250 mm, deliver, move 400 mm, deliver, turn 180°, move 650 mm. deliver: close the claw; if C sees blue: up 330 mm and back; else if C sees yellow: up 140 mm and back; else: down 300 mm and back. Each “up and back”: turn left 90°, move, motor E go to position 0, move backward, turn right 90° (down: right first, then left).',
+    ],
+    solution: [
+      clawZero(),
+      move(250),
+      call('deliver'),
+      move(400),
+      call('deliver'),
+      turn(180),
+      move(650),
+    ],
+    solutionDefines: [define('deliver', BUSY_DELIVER)],
+    blind: [
+      clawZero(),
+      move(250),
+      closeClaw(),
+      ...upAndBack(330, 'up'),
+      move(400),
+      closeClaw(),
+      ...upAndBack(140, 'up'),
+      turn(180),
+      move(650),
     ],
   },
 ];

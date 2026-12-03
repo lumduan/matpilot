@@ -26,8 +26,8 @@ export default function LearnDocs() {
           Open <Link href="/learn">Learn</Link>. Each unit teaches one idea, and its levels go from
           easy to hard. Each level is a picture of its mat in 3D, with the robot where it starts;
           the words on the picture say what the level teaches. The next level to do has a blue
-          frame, and every level you pass has a green one and shows its stars. Nothing is locked:
-          open any level you like.
+          frame, and every level you pass has a green one and shows its stars. Each unit says how
+          many of its levels you have passed. Nothing is locked: open any level you like.
         </p>
         <Shot
           name="learn-map"

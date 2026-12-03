@@ -57,6 +57,14 @@ export function LearnMap() {
           <section key={unit.id} className="learn-unit-row" aria-labelledby={`unit-${unit.id}`}>
             <h3 id={`unit-${unit.id}`}>
               <span className="learn-unit-number">{unit.number}</span> {unit.title}
+              {unit.levels.length > 0 && (
+                <UnitProgress
+                  done={
+                    unit.levels.filter((level) => levelProgress(progress, level.id).passed).length
+                  }
+                  of={unit.levels.length}
+                />
+              )}
             </h3>
             <p className="learn-unit-about">{unit.about}</p>
             {unit.levels.length === 0 ? (
@@ -93,5 +101,19 @@ export function LearnMap() {
         ))}
       </div>
     </main>
+  );
+}
+
+/** How many of a unit's levels are passed: "3 of 7", and a tick when all are. */
+function UnitProgress({ done, of }: { done: number; of: number }) {
+  return (
+    <span
+      className="learn-unit-progress"
+      data-done={done === of}
+      aria-label={`${done} of ${of} levels passed`}
+    >
+      {done === of ? '✓ ' : ''}
+      {done} of {of}
+    </span>
   );
 }

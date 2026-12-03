@@ -197,6 +197,30 @@ const levels: Level[] = [
       answer: 'a',
     },
   },
+  {
+    id: 'moves-8',
+    unit: 'moves',
+    title: 'Straight there',
+    kind: 'build',
+    story:
+      'The Yellow house is not straight ahead, and not straight up either: the shortest way is a slant. How far is it, and how much must the robot turn? Do not guess: measure. 📏 Measure is a ruler on the mat.',
+    goal: 'Turn to face the Yellow house, then drive straight into it.',
+    scene: scene([
+      depot(200, 450),
+      zone('house', 'Yellow house', 'goal', 'yellow', 590, 690, 120, 120),
+    ]),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: [offer(turn(90)), offer(move(100))],
+    program: [],
+    goals: [{ kind: 'robot-in', zone: 'house' }],
+    best: 2,
+    hints: [
+      'Press 📏 Measure, tap the middle of the robot, then the middle of the Yellow house.',
+      'The ruler says how far it is, and how much the robot must turn to face it, and which way.',
+      'turn left 34°, then move forward 541 mm.',
+    ],
+    solution: [turn(-34), move(541)],
+  },
 ];
 
 export const MOVES: Unit = {

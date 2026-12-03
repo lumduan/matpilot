@@ -262,6 +262,21 @@ A fourth batch the same night (55 levels):
 - Zones side by side named "house" put a house model on the next zone, where the robot drives:
   the warehouse's zones are "bays", without models.
 
+A fifth batch the same night (60 levels):
+
+- **Straight there** (unit 1): the house is on a slant; 📏 Measure gives the distance and the turn
+  (541 mm, left 34°). The level is there to use the ruler.
+- **Draw a star** (unit 2): "repeat 5 times: move 300 mm, turn left 144°", past the star's four
+  flags and back; the hint works out 720 ÷ 5.
+- **Let the road straighten you** (unit 9): the robot put down turned 8° left or right; following
+  the road brings it straight into a narrow garage, a fixed drive does not.
+- **The racing driver** (unit 8): a recording driven with the triggers and the claw on the
+  bumpers; the child reads it and sets both blocks.
+- **Busy day** (unit 10): two parcels on cards of three colours (three versions of the mat), a
+  block of your own with "if … else if … else" inside, the claw opened with "go to position 0",
+  then home within two minutes: 28 blocks.
+- The map says how many levels of each unit are passed ("3 of 7", ✓ when all are).
+
 Found while building unit 7: in the simulation, a parcel the claw's back touches while the robot
 drives slides on about 4 cm, out of the fingers' reach, and then the claw turns without ever
 stalling. So the claw levels place the parcel where a 250 mm drive stops 4 mm short of it, and a
