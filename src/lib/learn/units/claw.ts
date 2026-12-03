@@ -251,49 +251,6 @@ const levels: Level[] = [
     solutionDefines: [define('deliver', DELIVER_UP)],
   },
   {
-    id: 'claw-6',
-    unit: 'claw',
-    title: 'A real parcel',
-    kind: 'guide',
-    story:
-      'On the screen the parcel is a perfect box. A real one can be any light box about 32 mm wide: LEGO bricks work. Try level 7-1 with the real claw.',
-    goal: 'Grab, carry and let go of a real parcel with 7-1’s program.',
-    scene: scene(
-      [depot(200, 450), zone('blue', 'Blue house', 'goal', 'blue', 350, 650, 200, 200)],
-      {
-        parcels: [parcel('blue', 'blue parcel')],
-      },
-    ),
-    start: { xMm: 200, yMm: 450, headingDeg: 0 },
-    blocks: [],
-    program: [],
-    goals: [],
-    best: 0,
-    hints: [
-      'Tick each step when you have done it.',
-      'Ask a grown-up for help with the computer steps.',
-    ],
-    solution: [],
-    steps: [
-      {
-        text: 'Pass level 7-1, Grab it, take it home, on the screen.',
-        link: { href: '/learn/claw-1', label: '7-1' },
-      },
-      {
-        text: 'Make a parcel about 32 mm wide and 40 mm tall: two 2 × 4 LEGO bricks side by side, four layers high, work.',
-      },
-      {
-        text: 'On 7-1’s page, open 🧰 Set it up for real: put the parcel and the Blue house where it says, and the robot down where it says.',
-      },
-      {
-        text: 'Open the claw wide by hand: a closed claw cannot take the parcel. Then, on 7-1’s page, press 🤖 On the real robot. On the Blocks page, press Open it, connect the hub, and press Run.',
-      },
-      {
-        text: 'Does the claw close on the parcel and carry it? If it pushes the parcel away, check that the parcel is where the list says (its middle 530 mm across, 450 mm up), and put the robot down facing straight along the mat.',
-      },
-    ],
-  },
-  {
     id: 'claw-7',
     unit: 'claw',
     title: 'Forgot to let go',
@@ -342,6 +299,49 @@ const levels: Level[] = [
       'move 250 mm, close the claw, move 228 mm, open the claw, move backward 150 mm.',
     ],
     solution: [move(250), closeClaw(), move(228), openClaw(), move(150, 'BACKWARD')],
+  },
+  {
+    id: 'claw-6',
+    unit: 'claw',
+    title: 'A real parcel',
+    kind: 'guide',
+    story:
+      'On the screen the parcel is a perfect box. A real one can be any light box about 32 mm wide: LEGO bricks work. Try level 7-1 with the real claw.',
+    goal: 'Grab, carry and let go of a real parcel with 7-1’s program.',
+    scene: scene(
+      [depot(200, 450), zone('blue', 'Blue house', 'goal', 'blue', 350, 650, 200, 200)],
+      {
+        parcels: [parcel('blue', 'blue parcel')],
+      },
+    ),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: [],
+    program: [],
+    goals: [],
+    best: 0,
+    hints: [
+      'Tick each step when you have done it.',
+      'Ask a grown-up for help with the computer steps.',
+    ],
+    solution: [],
+    steps: [
+      {
+        text: 'Pass level 7-1, Grab it, take it home, on the screen.',
+        link: { href: '/learn/claw-1', label: '7-1' },
+      },
+      {
+        text: 'Make a parcel about 32 mm wide and 40 mm tall: two 2 × 4 LEGO bricks side by side, four layers high, work.',
+      },
+      {
+        text: 'On 7-1’s page, open 🧰 Set it up for real: put the parcel and the Blue house where it says, and the robot down where it says.',
+      },
+      {
+        text: 'Open the claw wide by hand: a closed claw cannot take the parcel. Then, on 7-1’s page, press 🤖 On the real robot. On the Blocks page, press Open it, connect the hub, and press Run.',
+      },
+      {
+        text: 'Does the claw close on the parcel and carry it? If it pushes the parcel away, check that the parcel is where the list says (its middle 530 mm across, 450 mm up), and put the robot down facing straight along the mat.',
+      },
+    ],
   },
 ];
 

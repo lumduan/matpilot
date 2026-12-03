@@ -396,44 +396,6 @@ const levels: Level[] = [
     prediction: { question: 'Where will the robot stop?', choices: ['a', 'b', 'c'], answer: 'a' },
   },
   {
-    id: 'lines-8',
-    unit: 'lines',
-    title: 'A road for real',
-    kind: 'guide',
-    story:
-      'Following a road on the screen is easy: the road is perfectly black and the floor perfectly white. Make a real road with black tape, and try the follower from level 4-1.',
-    goal: 'Run 4-1’s program on the real robot, on a road of black tape.',
-    scene: bendScene(700, 700),
-    start: { xMm: 200, yMm: 300, headingDeg: 0 },
-    blocks: [],
-    program: [],
-    goals: [],
-    best: 0,
-    hints: [
-      'Tick each step when you have done it.',
-      'Ask a grown-up for help with the computer steps.',
-    ],
-    solution: [],
-    steps: [
-      {
-        text: 'Pass level 4-1, Follow the road, on the screen.',
-        link: { href: '/learn/lines-1', label: '4-1' },
-      },
-      {
-        text: 'On 4-1’s page, open 🧰 Set it up for real. Press Download the mat picture and have it printed at its real size, or make the road on the floor with black tape, 20 mm wide, with the bend and the line across it where the list says.',
-      },
-      {
-        text: 'On 4-1’s page, press 🤖 On the real robot. On the Blocks page, press Open it, connect the hub, and press Run.',
-      },
-      {
-        text: 'Does the robot follow the bend and stop at the line across the road?',
-      },
-      {
-        text: 'If it loses the road, look at the floor: shiny, dark or patterned floors make it hard. A sheet of white paper or card under the road helps.',
-      },
-    ],
-  },
-  {
     id: 'lines-9',
     unit: 'lines',
     title: 'Follow, then read',
@@ -473,6 +435,44 @@ const levels: Level[] = [
       ifElse(colourIs('BLUE'), [turn(-90), move(250)], [turn(90), move(250)]),
     ],
     blind: [followBetweenUntil(), move(60), turn(-90), move(250)],
+  },
+  {
+    id: 'lines-8',
+    unit: 'lines',
+    title: 'A road for real',
+    kind: 'guide',
+    story:
+      'Following a road on the screen is easy: the road is perfectly black and the floor perfectly white. Make a real road with black tape, and try the follower from level 4-1.',
+    goal: 'Run 4-1’s program on the real robot, on a road of black tape.',
+    scene: bendScene(700, 700),
+    start: { xMm: 200, yMm: 300, headingDeg: 0 },
+    blocks: [],
+    program: [],
+    goals: [],
+    best: 0,
+    hints: [
+      'Tick each step when you have done it.',
+      'Ask a grown-up for help with the computer steps.',
+    ],
+    solution: [],
+    steps: [
+      {
+        text: 'Pass level 4-1, Follow the road, on the screen.',
+        link: { href: '/learn/lines-1', label: '4-1' },
+      },
+      {
+        text: 'On 4-1’s page, open 🧰 Set it up for real. Press Download the mat picture and have it printed at its real size, or make the road on the floor with black tape, 20 mm wide, with the bend and the line across it where the list says.',
+      },
+      {
+        text: 'On 4-1’s page, press 🤖 On the real robot. On the Blocks page, press Open it, connect the hub, and press Run.',
+      },
+      {
+        text: 'Does the robot follow the bend and stop at the line across the road?',
+      },
+      {
+        text: 'If it loses the road, look at the floor: shiny, dark or patterned floors make it hard. A sheet of white paper or card under the road helps.',
+      },
+    ],
   },
 ];
 

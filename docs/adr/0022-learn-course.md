@@ -317,18 +317,23 @@ think makes it better"), for review:
   …", Open it or Dismiss); opening it replaces the program open there, and its Undo brings that
   back.
 
-**Right on the spot** (7-8, 2026-12-04 night; 83 levels): the parcel goes on a 60 mm X, at a
+**The real-robot guides at the end of their units** (2026-12-04, night): levels added after the
+guides had put them in the middle of units 3, 4, 7 and 8; each guide is now its unit's last level
+(3-9, 4-9, 7-8, 8-8), so the numbers below are the new ones. Progress is kept by each level's id,
+so nothing a child has passed is lost.
+
+**Right on the spot** (7-7, 2026-12-04 night; 83 levels): the parcel goes on a 60 mm X, at a
 distance that is not round; 📏 Measure from the parcel to the X gives it (228 mm). WRO pieces often
 go on a small mark, not just into a big area.
 
-**And three more** (2026-12-04, night; 82 levels): 3-9 The right-hand sensor (a card only D
+**And three more** (2026-12-04, night; 82 levels): 3-8 The right-hand sensor (a card only D
 drives over: choose the sensor in the block; a fourth review moved the card to be centred under
 D, 16 mm inside each edge, where at first D ran along its edge with no margin), 5-7 Predict the corners (a block of your own used
-three times) and 7-7 Forgot to let go (fix: the claw never opens, so the parcel comes back).
+three times) and 7-6 Forgot to let go (fix: the claw never opens, so the parcel comes back).
 
-**Three more levels** (2026-12-04, night; 79 levels): 8-8 Outside the loop (fix: the claw's block
+**Three more levels** (2026-12-04, night; 79 levels): 8-7 Outside the loop (fix: the claw's block
 before "repeat forever" reads the buttons once), 6-7 The first card (two cards on the street:
-remember the first, whatever the second says) and 4-9 Follow, then read (follow to the road's end,
+remember the first, whatever the second says) and 4-8 Follow, then read (follow to the road's end,
 drive onto a card past the line, and let its colour decide).
 
 **A third review of the guides** (2026-12-04, night), by a separate read-only agent:
@@ -424,9 +429,9 @@ which the goals check but the mat does not draw, are left out.
 - **"Make it sure" levels**: passing nine runs in ten with the robot's drift (`src/lib/sim/spread.ts`).
 - **The real robot**: a step at the end of each unit, with a checklist, comparing the hub's run
   with the simulation's. ➡️ Started 2026-12-04 (night): 1-9 Your first real run, for unit 1, then
-  guides for the units where the real world differs most from the screen: 3-8 Colours for real
-  (paper and light), 4-8 A road for real (tape and floors), 7-6 A real parcel (two 2 × 4 bricks
-  side by side, four layers high; the claw opened by hand first) and 8-7 The real controller
+  guides for the units where the real world differs most from the screen: 3-9 Colours for real
+  (paper and light), 4-9 A road for real (tape and floors), 7-8 A real parcel (two 2 × 4 bricks
+  side by side, four layers high; the claw opened by hand first) and 8-8 The real controller
   (paired with the hub). 71 levels.
   Then 10-7 The mission for real: Busy day printed or laid out, real parcels, timed, with every
   version of the cards; 2-9 A square for real (four small errors add up: does the square close?)
