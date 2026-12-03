@@ -1104,8 +1104,11 @@ Check 25 is the example's claw as a build (ADR 0020, the example claw rebuilt, 2
     does not fit where the steps put it. ➡️ Built 2026-12-03 (Robots results below): it went
     together, but stood on its colour sensors with its ball caster in the air. Since then the
     drive motors and wheels sit 4 studs further forward (ADR 0020, the example robot balanced):
-    move them, then check that it stands on its wheels and ball caster with both colour sensors
-    clear of the floor, and stays so when it stops after driving forward or backward.
+    move them (each motor's two pins into the 2nd and 6th holes on top of the frame's side rim,
+    counting from the front; they were in the 4th and the 8th, the last). The motors' front ends
+    then nearly touch the colour sensors' backs: note it if they push the sensors. Then check that
+    it stands on its wheels and ball caster with both colour sensors clear of the floor, and stays
+    so when it stops after driving forward or backward.
 
 Check 26 is the Robots page's axle check (ADR 0020, built 2026-12-01).
 
