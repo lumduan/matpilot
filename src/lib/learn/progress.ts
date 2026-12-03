@@ -146,3 +146,29 @@ export function mergeProgress(mine: Progress, theirs: Progress): Progress {
 /** How many levels are passed. */
 export const passedCount = (progress: Progress): number =>
   Object.values(progress.levels).filter((each) => each.passed).length;
+
+/** A unit's results, for its certificate (ADR 0022): done when every level is passed. */
+export interface UnitResult {
+  readonly passed: number;
+  readonly levels: number;
+  readonly stars: number;
+  /** Three for every level. */
+  readonly most: number;
+  readonly done: boolean;
+}
+
+export function unitResult(progress: Progress, ids: readonly string[]): UnitResult {
+  const mine = ids.map((id) => levelProgress(progress, id));
+  const passed = mine.filter((each) => each.passed).length;
+  return {
+    passed,
+    levels: ids.length,
+    stars: mine.reduce((sum, each) => sum + (each.passed ? each.stars : 0), 0),
+    most: ids.length * 3,
+    done: ids.length > 0 && passed === ids.length,
+  };
+}
+
+/** Where the name on the certificates is kept, in this browser only. */
+export const NAME_KEY = 'matpilot.learn.name.v1';
+export const MAX_NAME_LENGTH = 40;

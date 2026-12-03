@@ -5597,6 +5597,126 @@ code {
   margin: 0;
 }
 
+.learn-certificate-open {
+  margin-left: 0.5rem;
+  vertical-align: middle;
+}
+
+.learn-certificate-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  overflow-y: auto;
+  background: rgb(0 0 0 / 45%);
+}
+
+.learn-certificate {
+  width: min(44rem, 100%);
+  padding: 1.6rem 1.8rem;
+  border: 6px double #c79a1a;
+  border-radius: 0.8rem;
+  background: #fffdf6;
+  color: #1f2328;
+  text-align: center;
+}
+
+.learn-certificate h2 {
+  margin: 0.2rem 0 0.6rem;
+  font-size: 2rem;
+}
+
+.learn-certificate p {
+  margin: 0.35rem 0;
+}
+
+.learn-certificate-brand {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #8a6d12;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+}
+
+.learn-certificate-name input {
+  width: min(22rem, 100%);
+  padding: 0.2rem 0.4rem;
+  border: 0;
+  border-bottom: 2px solid #c79a1a;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1.6rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.learn-certificate-about {
+  color: #59636e;
+}
+
+.learn-certificate-stars {
+  font-size: 1.1rem;
+  color: #8a6d12;
+}
+
+.learn-certificate-levels {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: 0.5rem;
+  margin: 0.8rem 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.72rem;
+  text-align: left;
+}
+
+.learn-certificate-levels .learn-thumb {
+  border-width: 2px;
+}
+
+.learn-certificate-date {
+  font-style: italic;
+}
+
+.learn-certificate-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+/* Printing a certificate prints only the certificate. */
+@media print {
+  body:has(.learn-certificate-overlay) * {
+    visibility: hidden;
+  }
+
+  /* As specific as the rule above, so it wins: (0,2,1) against (0,1,1). */
+  body:has(.learn-certificate-overlay) .learn-certificate-overlay,
+  body:has(.learn-certificate-overlay) .learn-certificate-overlay * {
+    visibility: visible;
+  }
+
+  body:has(.learn-certificate-overlay) .learn-certificate-overlay {
+    position: absolute;
+    inset: 0;
+    display: block;
+    padding: 0;
+    background: none;
+  }
+
+  body:has(.learn-certificate-overlay) .learn-certificate {
+    margin: 0 auto;
+  }
+
+  body:has(.learn-certificate-overlay) .learn-certificate-actions {
+    display: none;
+  }
+}
+
 .learn-progress-file {
   display: flex;
   flex-wrap: wrap;

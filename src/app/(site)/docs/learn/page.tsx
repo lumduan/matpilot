@@ -27,7 +27,9 @@ export default function LearnDocs() {
           easy to hard. Each level is a picture of its mat in 3D, with the robot where it starts;
           the words on the picture say what the level teaches. The next level to do has a blue
           frame, and every level you pass has a green one and shows its stars. Each unit says how
-          many of its levels you have passed. Nothing is locked: open any level you like.
+          many of its levels you have passed, and when you have passed them all, it has a{' '}
+          <strong>🏅 Certificate</strong> to print, with your name on it (the name stays in this
+          browser). Nothing is locked: open any level you like.
         </p>
         <Shot
           name="learn-map"
