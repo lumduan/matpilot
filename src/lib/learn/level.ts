@@ -23,6 +23,8 @@ export type Goal =
   | { readonly kind: 'robot-inside'; readonly zone: string }
   /** No part of the robot is ever over the zone. */
   | { readonly kind: 'avoid'; readonly zone: string }
+  /** The robot's middle passes over the zone at some time (a flag on its way). */
+  | { readonly kind: 'visit'; readonly zone: string }
   /** The parcel's middle ends in the zone. */
   | { readonly kind: 'parcel-in'; readonly parcel: string; readonly zone: string }
   /** The robot never touches a block or a wall. */

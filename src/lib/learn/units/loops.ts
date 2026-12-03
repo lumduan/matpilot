@@ -1,0 +1,171 @@
+/**
+ * Unit 2, Loops (ADR 0022): "repeat … times", as code.org teaches it, for a robot. The night
+ * guard drives round the block past three flags; the robot climbs a staircase of steps; a loop
+ * that stops one side short is fixed; a loop is read before it runs; and a loop inside a loop
+ * goes round two blocks.
+ *
+ * Flags on the way must be passed, so a loop has to drive the whole path, and a level that
+ * teaches the loop asks for one.
+ */
+import { move, offer, repeat, turn } from '../blocks';
+import type { Goal, Level, Unit } from '../level';
+import { depot, flag, town as scene, zone } from './town';
+
+const LOOP = { kind: 'uses', block: 'controls_repeat_ext', name: 'repeat' } as const satisfies Goal;
+const BLOCKS = [offer(move(100)), offer(turn(90)), offer(repeat(4))];
+
+const levels: Level[] = [
+  {
+    id: 'loops-1',
+    unit: 'loops',
+    title: 'Round the block',
+    kind: 'build',
+    story:
+      'The night guard drives round the block, past the three flags, and back to the depot. All four sides are the same: a loop can do them.',
+    goal: 'Pass the three flags and come back to the depot, with a repeat block.',
+    scene: scene([
+      depot(300, 250),
+      flag('flag-1', 'flag 1', 650, 250),
+      flag('flag-2', 'flag 2', 650, 600),
+      flag('flag-3', 'flag 3', 300, 600),
+    ]),
+    start: { xMm: 300, yMm: 250, headingDeg: 0 },
+    blocks: BLOCKS,
+    program: [],
+    goals: [
+      { kind: 'visit', zone: 'flag-1' },
+      { kind: 'visit', zone: 'flag-2' },
+      { kind: 'visit', zone: 'flag-3' },
+      { kind: 'robot-in', zone: 'depot' },
+      LOOP,
+    ],
+    best: 3,
+    hints: [
+      'One side is: drive to the next flag, then turn left.',
+      'Put the move and turn blocks inside the repeat block. The robot does them four times.',
+      'repeat 4 times: move forward 350 mm, turn left 90°.',
+    ],
+    solution: [repeat(4, [move(350), turn(-90)])],
+  },
+  {
+    id: 'loops-2',
+    unit: 'loops',
+    title: 'Up the stairs',
+    kind: 'build',
+    story:
+      'The Green house is at the top of a staircase. Each step is the same: along, up, and face along again.',
+    goal: 'Climb the steps past both flags into the Green house, with a repeat block.',
+    scene: scene([
+      depot(200, 150),
+      flag('step-1', 'step 1', 400, 300),
+      flag('step-2', 'step 2', 600, 450),
+      zone('green', 'Green house', 'goal', 'green', 700, 500, 200, 200),
+    ]),
+    start: { xMm: 200, yMm: 150, headingDeg: 0 },
+    blocks: BLOCKS,
+    program: [],
+    goals: [
+      { kind: 'visit', zone: 'step-1' },
+      { kind: 'visit', zone: 'step-2' },
+      { kind: 'robot-in', zone: 'green' },
+      LOOP,
+    ],
+    best: 5,
+    hints: [
+      'Build one step first: move along, turn left, move up, turn right. Run it and check.',
+      'Then put the step inside a repeat block. How many steps are there to the house?',
+      'repeat 3 times: move 200 mm, turn left 90°, move 150 mm, turn right 90°.',
+    ],
+    solution: [repeat(3, [move(200), turn(-90), move(150), turn(90)])],
+  },
+  {
+    id: 'loops-3',
+    unit: 'loops',
+    title: 'Round the park',
+    kind: 'fix',
+    story:
+      'This loop should take the robot round the park and back to the depot, but it stops on the far side. Find the mistake.',
+    goal: 'Fix the loop so the robot comes back to the depot, without driving over the park.',
+    scene: scene([depot(300, 200), zone('park', 'park', 'keep-out', 'green', 450, 350, 250, 250)]),
+    start: { xMm: 300, yMm: 200, headingDeg: 0 },
+    blocks: BLOCKS,
+    program: [repeat(3, [move(550), turn(-90)])],
+    goals: [{ kind: 'robot-in', zone: 'depot' }, { kind: 'avoid', zone: 'park' }, LOOP],
+    best: 3,
+    hints: [
+      'Run it and count the sides the robot drives.',
+      'Going all the way round takes as many sides as the park has.',
+      'Change “repeat 3 times” to “repeat 4 times”.',
+    ],
+    solution: [repeat(4, [move(550), turn(-90)])],
+  },
+  {
+    id: 'loops-4',
+    unit: 'loops',
+    title: 'Where does the loop end?',
+    kind: 'predict',
+    story: 'Follow the loop in your head, one time round after another. Where does the robot stop?',
+    goal: 'Choose where the robot will stop, then run the program to see.',
+    scene: scene([
+      depot(300, 600),
+      zone('a', 'A', 'plain', 'yellow', 220, 320, 160, 160),
+      zone('b', 'B', 'plain', 'blue', 420, 320, 160, 160),
+      zone('c', 'C', 'plain', 'green', 440, 520, 160, 160),
+    ]),
+    start: { xMm: 300, yMm: 600, headingDeg: 0 },
+    blocks: BLOCKS,
+    program: [repeat(3, [move(200), turn(90)])],
+    goals: [{ kind: 'robot-in', zone: 'a' }],
+    best: 3,
+    hints: [
+      'Each time round, the robot drives 200 mm and then turns right.',
+      'Time 1 ends facing down, time 2 facing left. Where is it after time 3?',
+      'Three sides of a square: right, down, left.',
+    ],
+    solution: [repeat(3, [move(200), turn(90)])],
+    prediction: { question: 'Where will the robot stop?', choices: ['a', 'b', 'c'], answer: 'a' },
+  },
+  {
+    id: 'loops-5',
+    unit: 'loops',
+    title: 'Two blocks, one plan',
+    kind: 'challenge',
+    story:
+      'Tonight the guard goes round the Red block, then round the Blue block, then parks in the garage. Going round a block and moving on is the same job twice.',
+    goal: 'Go round both blocks past their flags and park in the garage, with as few blocks as you can.',
+    scene: scene([
+      depot(200, 200),
+      zone('red-block', 'Red block', 'keep-out', 'red', 290, 290, 120, 120),
+      zone('blue-block', 'Blue block', 'keep-out', 'blue', 690, 290, 120, 120),
+      flag('flag-1', 'flag 1', 500, 500),
+      flag('flag-2', 'flag 2', 900, 500),
+      zone('garage', 'garage', 'goal', 'grey', 950, 120, 200, 160),
+    ]),
+    start: { xMm: 200, yMm: 200, headingDeg: 0 },
+    blocks: BLOCKS,
+    program: [],
+    goals: [
+      { kind: 'visit', zone: 'flag-1' },
+      { kind: 'visit', zone: 'flag-2' },
+      { kind: 'avoid', zone: 'red-block' },
+      { kind: 'avoid', zone: 'blue-block' },
+      { kind: 'robot-in', zone: 'garage' },
+      LOOP,
+    ],
+    best: 5,
+    hints: [
+      'Going round one block is a loop: repeat 4 times, move 300 mm and turn left.',
+      'Round a block, then move on 400 mm: you do that twice. A repeat block can go inside another one.',
+      'repeat 2 times: (repeat 4 times: move 300 mm, turn left 90°), then move 400 mm.',
+    ],
+    solution: [repeat(2, [repeat(4, [move(300), turn(-90)]), move(400)])],
+  },
+];
+
+export const LOOPS: Unit = {
+  id: 'loops',
+  number: 2,
+  title: 'Loops',
+  about: 'Repeat moves instead of building them again: rounds, steps, and a loop in a loop.',
+  levels,
+};
