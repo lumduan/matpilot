@@ -317,6 +317,17 @@ think makes it better"), for review:
   …", Open it or Dismiss); opening it replaces the program open there, and its Undo brings that
   back.
 
+**A third review of the guides** (2026-12-04, night), by a separate read-only agent:
+
+- A guide's page has no 🧰 Set it up for real and no 🤖 On the real robot (they are on the
+  levels' pages), so every guide's step now names the level whose page to use ("On 4-1's page,
+  …").
+- A 2 × 2 LEGO brick is 16 mm wide, not the parcel's 32 mm: the guides now say two 2 × 4 bricks
+  side by side, four layers high.
+- On the real robot the claw must be opened by hand before a run: "run until it stalls" closes
+  it from wherever it is, and Busy day sets the claw's position to 0 where it starts, so a claw
+  left closed would never open.
+
 **The run's time** (2026-12-04, night): a passed level with its own time limit (the missions'
 two minutes, as at WRO) says how long the run took: "The run took 41 s of the 120 s allowed",
 for the slowest version of the mat (`check.ts` `timeWords`).
@@ -400,8 +411,9 @@ which the goals check but the mat does not draw, are left out.
 - **The real robot**: a step at the end of each unit, with a checklist, comparing the hub's run
   with the simulation's. ➡️ Started 2026-12-04 (night): 1-9 Your first real run, for unit 1, then
   guides for the units where the real world differs most from the screen: 3-8 Colours for real
-  (paper and light), 4-8 A road for real (tape and floors), 7-6 A real parcel (a stack of bricks,
-  about 80 mm ahead of the wheels) and 8-7 The real controller (paired with the hub). 71 levels.
+  (paper and light), 4-8 A road for real (tape and floors), 7-6 A real parcel (two 2 × 4 bricks
+  side by side, four layers high; the claw opened by hand first) and 8-7 The real controller
+  (paired with the hub). 71 levels.
   Then 10-7 The mission for real: Busy day printed or laid out, real parcels, timed, with every
   version of the cards; 2-9 A square for real (four small errors add up: does the square close?)
   and 9-7 Sure for real (a fixed drive against one that lines up, the robot put down turned on

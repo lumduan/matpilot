@@ -229,7 +229,7 @@ const levels: Level[] = [
     title: 'Fix the star',
     kind: 'fix',
     story:
-      'This loop should drive the star of 2-7, but the robot draws a five-sided shape instead and misses the flags. Five turns of 72° make 360°: once round. What does a star need?',
+      'This loop should drive the star of 2-7, but the robot drives a five-sided shape instead and misses three of the four flags. Five turns of 72° make 360°: once round. What does a star need?',
     goal: 'Fix the turn so the robot drives the star: past all four flags, and back to the start.',
     scene: scene([
       zone('start', 'start', 'start', 'grey', 390, 240, 120, 120),
@@ -286,16 +286,16 @@ const levels: Level[] = [
         link: { href: '/learn/loops-1', label: '2-1' },
       },
       {
-        text: 'Mark where the robot starts on the floor: a piece of tape at the front of each wheel.',
+        text: 'Find a clear, flat floor. The robot drives a square 350 mm on each side, turning left, so leave room on its left. Mark where it starts: a piece of tape at the front of each wheel.',
       },
       {
-        text: 'Press 🤖 On the real robot, then Open it on the Blocks page, connect the hub, and press Run.',
+        text: 'On 2-1’s page, press 🤖 On the real robot. On the Blocks page, press Open it, connect the hub, and press Run.',
       },
       {
-        text: 'Where does it end? Measure how far the wheels are from the tape, and how much it is turned.',
+        text: 'Where does it end? Measure how far the wheels are from the tape, and look: does it point the same way as at the start?',
       },
       {
-        text: 'Change the loop to repeat 8 times (twice round) and run it again: is it further off? Then try another floor, such as a carpet.',
+        text: 'On 2-1’s page, change the loop to repeat 8 times (twice round), press 🤖 On the real robot again, and run it. Is it further off? Then try another floor, such as a carpet.',
       },
     ],
   },

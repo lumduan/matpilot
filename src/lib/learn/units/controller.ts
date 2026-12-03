@@ -324,10 +324,10 @@ const levels: Level[] = [
         link: { href: '/learn/controller-4', label: '8-4' },
       },
       {
-        text: 'Press 🤖 On the real robot, then Open it on the Blocks page and connect the hub.',
+        text: 'On 8-4’s page, press 🤖 On the real robot. On the Blocks page, press Open it and connect the hub.',
       },
       {
-        text: 'Press Run. The hub looks for the controller: its light blinks blue. The first time, hold the controller’s pair button until its Xbox button flashes fast. After that, turn it on with its Xbox button.',
+        text: 'Press Run. The hub looks for the controller: its light blinks blue. The first time, hold the controller’s small pair button (on its top edge) until its Xbox button flashes fast. After that, just turn it on with its Xbox button.',
       },
       {
         text: 'When the light turns green and the hub beeps, drive: the left stick drives, A closes the claw, B opens it. The Controller pane on the Blocks page shows what you press.',

@@ -383,10 +383,10 @@ const levels: Level[] = [
         link: { href: '/learn/lines-1', label: '4-1' },
       },
       {
-        text: 'On its page, open 🧰 Set it up for real, or press Download the mat picture and have it printed. Or make the road with black tape, 20 mm wide, with the bend and the line across it where the list says.',
+        text: 'On 4-1’s page, open 🧰 Set it up for real. Press Download the mat picture and have it printed at its real size, or make the road on the floor with black tape, 20 mm wide, with the bend and the line across it where the list says.',
       },
       {
-        text: 'Press 🤖 On the real robot, then Open it on the Blocks page, connect the hub, and press Run.',
+        text: 'On 4-1’s page, press 🤖 On the real robot. On the Blocks page, press Open it, connect the hub, and press Run.',
       },
       {
         text: 'Does the robot follow the bend and stop at the line across the road?',

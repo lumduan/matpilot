@@ -320,13 +320,13 @@ const levels: Level[] = [
         link: { href: '/learn/sure-1', label: '9-1' },
       },
       {
-        text: 'Open 🧰 Set it up for real: make the black line with black tape, and mark the garage with paper or tape.',
+        text: 'On 9-1’s page, open 🧰 Set it up for real: make the black line with black tape, 20 mm wide, and mark the garage with paper or tape.',
       },
       {
-        text: 'On 9-1’s page, build a program of fixed moves, “move forward 470 mm”, take it to the robot with 🤖 On the real robot, and run it three times, the robot put down a little turned each time. Where does it end?',
+        text: 'On 9-1’s page, change the program to one fixed move: “move forward 470 mm”. Take it to the robot with 🤖 On the real robot. Run it three times: once put down straight, once turned a little left, once turned a little right. Where does it end each time?',
       },
       {
-        text: 'Now take the program that lines up on the line first, and run it three times put down the same ways. Does it end in the garage every time?',
+        text: 'Back on 9-1’s page, build the program that lines up first again: “line up on the line going forward”, then “move forward 250 mm”. Take it to the robot and run it three times, put down the same three ways. Does it end in the garage every time?',
       },
       {
         text: 'Which program would you take to a competition, and why?',
