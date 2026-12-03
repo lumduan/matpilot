@@ -49,6 +49,13 @@ function measureWords(measured: Measured | null): string {
   return `${line} ${face}`;
 }
 
+/** Replay speeds: slow to see a turn or a grab closely, fast to get to the end. */
+const SPEEDS: readonly (readonly [number, string])[] = [
+  [0.5, '½×'],
+  [1, '1×'],
+  [2, '2×'],
+];
+
 const CAMERAS: readonly (readonly [CameraView, string])[] = [
   ['whole', 'Whole mat'],
   ['above', 'From above'],
@@ -453,6 +460,22 @@ export function LevelPage({ id }: { id: string }) {
               <button type="button" className="button" onClick={run.replay}>
                 Watch again
               </button>
+            )}
+            {run.state.kind === 'done' && (
+              <div className="learn-speed" role="group" aria-label="How fast the run plays">
+                {SPEEDS.map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className="button button-small"
+                    aria-pressed={run.speed === value}
+                    onClick={() => run.setSpeed(value)}
+                    data-testid={`learn-speed-${value}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
             )}
             <button
               type="button"

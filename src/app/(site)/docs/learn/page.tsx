@@ -123,6 +123,10 @@ export default function LearnDocs() {
             real size at 100 %.
           </li>
           <li>
+            <strong>½× 1× 2×</strong>, after a run, choose how fast it plays: slowly to see a turn
+            or a grab closely, quickly to get to the end. Then <strong>Watch again</strong>.
+          </li>
+          <li>
             <strong>🐍 Python</strong> shows the Python your blocks make, beside them, as you change
             them. The real robot runs exactly this.
           </li>

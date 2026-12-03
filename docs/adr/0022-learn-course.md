@@ -317,6 +317,9 @@ think makes it better"), for review:
   …", Open it or Dismiss); opening it replaces the program open there, and its Undo brings that
   back.
 
+**Replay speed** (2026-12-04, night): after a run, ½×, 1× or 2× sets how fast it plays back, to
+watch a turn or a grab closely.
+
 **The first solid blocks, and a star to fix** (2026-12-04, night; 74 levels): 10-6 Road works is the
 first level with a solid object (a barrier the robot must go round, the `no-bump` goal): the claw
 robot is wide and its parcel swings when it turns, so the way round needs room. 2-8 Fix the star:
