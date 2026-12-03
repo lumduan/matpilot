@@ -142,7 +142,16 @@ under a road looks like a line to the sensors (a green house stopped the first f
 Then unit 5 (4 levels: fill in a block of your own used twice, fix one mistake that is in every
 use, a block of your own inside a loop, predict a program that uses one). A level can start with
 blocks of your own ("define" blocks); their blocks count towards the stars, as part of the
-program. The others follow, easy to
+program. Then unit 6 (2 levels: remember a card's colour in a variable after driving away from
+it, and a spiral whose sides grow by "change side by 100") and unit 7 (3 levels: grab a parcel
+with the claw, carry it home and let it go; a program that lets go too soon; sort a parcel by
+the card it stands on). A level can start with variables, and a new goal, carried, checks that
+the claw took hold of a parcel and let it go.
+
+Found while building unit 7: in the simulation, a parcel the claw's back touches while the robot
+drives slides on about 4 cm, out of the fingers' reach, and then the claw turns without ever
+stalling. So the claw levels place the parcel where a 250 mm drive stops 4 mm short of it, and a
+hint says to stop before the claw touches it. Whether a real parcel slides as far is not known. The others follow, easy to
 hard. The map shows a unit with no levels yet as coming.
 
 ## Not yet decided, or not built

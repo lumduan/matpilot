@@ -167,7 +167,10 @@ describe.each(LEVELS.map((level) => [level.id, level] as const))('level %s', (_,
         const { runs } = await runAll(level, solutionWorkspace(level));
         expect(runs.length).toBeGreaterThan(1);
         expect(level.blind, `${level.id} needs a blind program to show this`).toBeDefined();
-        const blind = await runAll(level, programWorkspace(level.blind!, level.defines ?? []));
+        const blind = await runAll(
+          level,
+          programWorkspace(level.blind!, level.defines ?? [], level.variables ?? []),
+        );
         expect(blind.verdict.passed).toBe(false);
         expect(blind.runs.some((each) => each.verdict.passed)).toBe(true);
       },

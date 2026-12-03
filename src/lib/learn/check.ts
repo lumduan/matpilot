@@ -146,6 +146,24 @@ export function checkRun(
               message: `The ${parcel.label} is ${howFar(far)} from the ${target.label}.`,
             };
       }
+      case 'carried': {
+        const parcel = scene.parcels.find((each) => each.id === goal.parcel)!;
+        const held = (result.physics?.contacts ?? []).filter(
+          (contact) =>
+            (contact.kind === 'grip' || contact.kind === 'release') &&
+            contact.what === parcel.label,
+        );
+        if (!held.some((contact) => contact.kind === 'grip')) {
+          return { goal, ok: false, message: `The claw never took hold of the ${parcel.label}.` };
+        }
+        return held.at(-1)?.kind === 'release'
+          ? { goal, ok: true, message: `The claw carried the ${parcel.label} and let it go.` }
+          : {
+              goal,
+              ok: false,
+              message: `The claw still holds the ${parcel.label}: open it at the end.`,
+            };
+      }
       case 'no-bump': {
         const names = new Set(scene.obstacles.map((each) => each.label));
         const hit = result.physics?.contacts.find(

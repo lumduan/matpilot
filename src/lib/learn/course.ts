@@ -3,11 +3,13 @@
  * Elementary style mission. A unit with no levels yet shows on the map as coming.
  */
 import type { Level, Unit } from './level';
+import { CLAW_UNIT } from './units/claw';
 import { FUNCTIONS } from './units/functions';
 import { LINES } from './units/lines';
 import { LOOPS } from './units/loops';
 import { MOVES } from './units/moves';
 import { SENSORS } from './units/sensors';
+import { VARIABLES } from './units/variables';
 
 const coming = (id: string, number: number, title: string, about: string): Unit => ({
   id,
@@ -29,8 +31,8 @@ export const UNITS: readonly Unit[] = [
   SENSORS,
   LINES,
   FUNCTIONS,
-  coming('variables', 6, 'Variables', 'Count, remember, and decide from what the robot saw.'),
-  coming('claw', 7, 'The claw', 'Grab a parcel, carry it, and put it down where it belongs.'),
+  VARIABLES,
+  CLAW_UNIT,
   coming('controller', 8, 'The controller', 'Drive with the Xbox controller.'),
   coming('sure', 9, 'Make it sure', 'Make a run work every time, as on competition day.'),
   coming('mission', 10, 'The mission', 'A whole WRO-style mission: deliver every parcel.'),
