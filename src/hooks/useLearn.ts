@@ -129,7 +129,7 @@ function standingStill(level: Level, robot: RobotProfile, trial: Trial): SimResu
     frames: [
       {
         t: 0,
-        pose: level.start,
+        pose: trial.start ?? level.start,
         parts: COURSE_MOVING.map(() => 0),
         objects: pushable.map((solid) => ({
           xMm: solid.xMm,

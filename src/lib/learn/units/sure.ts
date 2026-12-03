@@ -1,0 +1,209 @@
+/**
+ * Unit 9, Make it sure (ADR 0022): on competition day the robot is put down by hand, never quite
+ * the same way twice. Each level has three versions of its start: put down straight, a little
+ * turned, a little further back. A program of fixed moves passes one and misses the others; one
+ * that first finds its place (lines up on a line, squares up on the wall, drives until it sees a
+ * line) passes them all.
+ *
+ * (The run's "how sure" spread, ../../sim/spread.ts, replays a path without running the program
+ * again, so it cannot show a program correcting itself: these levels place the robot instead.)
+ */
+import { lineUp, move, moveUntil, offer, squareWall, turn } from '../blocks';
+import type { Level, Trial, Unit } from '../level';
+import type { Road } from '../scene';
+import { depot, town, zone } from './town';
+
+const road = (points: (readonly [number, number])[]): Road => ({ points, widthMm: 20 });
+
+type Start = Level['start'];
+/** The same level's other versions: only where the robot is put down changes. */
+const placed = (level: Omit<Level, 'trials'>, others: readonly [string, Start][]): Trial[] =>
+  others.map(([label, start]) => ({ label, scene: level.scene, goals: level.goals, start }));
+
+const crookedGarage = {
+  id: 'sure-1',
+  unit: 'sure',
+  title: 'Put down crooked',
+  kind: 'build',
+  story:
+    'Nobody puts a robot down perfectly straight. Here it may point a little left or right of the garage, which is just wide enough. Line up on the black line first, and the robot points straight up the mat, however it was put down.',
+  goal: 'Park the whole robot in the garage, however it is put down.',
+  label: 'Put down straight',
+  scene: town([depot(400, 200), zone('garage', 'garage', 'goal', 'grey', 300, 560, 200, 260)], {
+    grid: false,
+    roads: [
+      road([
+        [100, 450],
+        [800, 450],
+      ]),
+    ],
+  }),
+  start: { xMm: 400, yMm: 200, headingDeg: 90 },
+  blocks: [offer(lineUp()), offer(move(100))],
+  blockScale: 0.7,
+  program: [],
+  goals: [{ kind: 'robot-inside', zone: 'garage' }],
+  best: 2,
+  hints: [
+    'Run it and look at all three versions: a fixed drive only fits the straight one.',
+    '“line up on the line” turns the robot square to the line, whichever way it pointed.',
+    'line up on the line going forward, then move forward 250 mm.',
+  ],
+  solution: [lineUp(), move(250)],
+  blind: [move(470)],
+} as const satisfies Omit<Level, 'trials'>;
+
+const wallGarage = {
+  id: 'sure-2',
+  unit: 'sure',
+  title: 'Back to the wall',
+  kind: 'build',
+  story:
+    'On a competition table the mat lies against walls. The robot can push its back against the wall: then it stands straight, and knows exactly where it is.',
+  goal: 'Square up on the wall behind the robot, then drive into the garage.',
+  label: 'Put down straight',
+  scene: town(
+    [
+      zone('start', 'start', 'start', 'grey', 300, 40, 200, 220),
+      zone('garage', 'garage', 'goal', 'grey', 300, 600, 200, 260),
+    ],
+    { grid: false, walls: true },
+  ),
+  start: { xMm: 400, yMm: 150, headingDeg: 90 },
+  blocks: [offer(squareWall(1)), offer(move(100))],
+  blockScale: 0.7,
+  program: [],
+  goals: [{ kind: 'robot-inside', zone: 'garage' }],
+  best: 2,
+  hints: [
+    'The wall is behind the robot: square up going backward.',
+    'After squaring up, the robot’s back touches the wall. From there the garage is about 620 mm ahead.',
+    'square up on the wall going backward for 1 second, then move forward 620 mm.',
+  ],
+  solution: [squareWall(1), move(620)],
+  blind: [move(560)],
+} as const satisfies Omit<Level, 'trials'>;
+
+const findTheLine = {
+  id: 'sure-3',
+  unit: 'sure',
+  title: 'Find your place first',
+  kind: 'build',
+  story:
+    'This time the robot may be put down a little further forward or back. The black line does not move: drive until the colour sensor finds it, and measure from there.',
+  goal: 'Park the whole robot in the narrow garage, wherever along the street it starts.',
+  label: 'Put down here',
+  scene: town(
+    [
+      zone('start', 'start', 'start', 'grey', 100, 220, 200, 160),
+      zone('garage', 'garage', 'goal', 'grey', 391, 560, 150, 240),
+    ],
+    {
+      grid: false,
+      roads: [
+        road([
+          [500, 150],
+          [500, 450],
+        ]),
+      ],
+    },
+  ),
+  start: { xMm: 200, yMm: 300, headingDeg: 0 },
+  blocks: [offer(moveUntil('LINE')), offer(move(100)), offer(turn(90))],
+  blockScale: 0.7,
+  program: [],
+  goals: [{ kind: 'robot-inside', zone: 'garage' }],
+  best: 3,
+  hints: [
+    'A fixed drive along the street ends in a different place each time the start moves.',
+    '“move forward until C sees the line” always stops at the line. Turn and drive from there.',
+    'move forward until C sees the line, turn left 90°, move forward 360 mm.',
+  ],
+  solution: [moveUntil('LINE'), turn(-90), move(360)],
+  blind: [move(266), turn(-90), move(360)],
+} as const satisfies Omit<Level, 'trials'>;
+
+const competitionDay = {
+  id: 'sure-4',
+  unit: 'sure',
+  title: 'Competition day',
+  kind: 'challenge',
+  story:
+    'Everything at once: the robot is put down a little turned, near the wall. Square up on the wall, find the line, turn, and park in the garage along it.',
+  goal: 'Park the whole robot in the garage, however it is put down.',
+  label: 'Put down straight',
+  scene: town(
+    [
+      zone('start', 'start', 'start', 'grey', 200, 40, 200, 220),
+      zone('garage', 'garage', 'goal', 'grey', 580, 341, 240, 150),
+    ],
+    {
+      grid: false,
+      walls: true,
+      roads: [
+        road([
+          [100, 450],
+          [1100, 450],
+        ]),
+      ],
+    },
+  ),
+  start: { xMm: 300, yMm: 150, headingDeg: 90 },
+  blocks: [offer(squareWall(1)), offer(moveUntil('LINE')), offer(move(100)), offer(turn(90))],
+  blockScale: 0.7,
+  program: [],
+  goals: [{ kind: 'robot-inside', zone: 'garage' }],
+  best: 4,
+  hints: [
+    'First stand straight against the wall, then find how far the line is.',
+    'At the line, turn right: the garage is along the line.',
+    'square up on the wall going backward, move forward until C sees the line, turn right 90°, move forward 400 mm.',
+  ],
+  solution: [squareWall(1), moveUntil('LINE'), turn(90), move(400)],
+  blind: [move(266), turn(90), move(400)],
+} as const satisfies Omit<Level, 'trials'>;
+
+const turned = (start: Start, by: number): Start => ({
+  ...start,
+  headingDeg: start.headingDeg + by,
+});
+const along = (start: Start, by: number): Start => ({ ...start, xMm: start.xMm + by });
+
+const levels: Level[] = [
+  {
+    ...crookedGarage,
+    trials: placed(crookedGarage, [
+      ['Turned a little right', turned(crookedGarage.start, -6)],
+      ['Turned a little left', turned(crookedGarage.start, 6)],
+    ]),
+  },
+  {
+    ...wallGarage,
+    trials: placed(wallGarage, [
+      ['Turned a little right', turned(wallGarage.start, -6)],
+      ['Turned a little left', turned(wallGarage.start, 6)],
+    ]),
+  },
+  {
+    ...findTheLine,
+    trials: placed(findTheLine, [
+      ['Put down 3 cm back', along(findTheLine.start, -30)],
+      ['Put down 4 cm on', along(findTheLine.start, 40)],
+    ]),
+  },
+  {
+    ...competitionDay,
+    trials: placed(competitionDay, [
+      ['Turned a little right', turned(competitionDay.start, -6)],
+      ['Turned a little left', turned(competitionDay.start, 6)],
+    ]),
+  },
+];
+
+export const SURE: Unit = {
+  id: 'sure',
+  number: 9,
+  title: 'Make it sure',
+  about: 'Make a run work however the robot is put down, as on competition day.',
+  levels,
+};

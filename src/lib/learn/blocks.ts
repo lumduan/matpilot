@@ -197,3 +197,13 @@ export const setNumber = (name: string, value: number): BlockState => ({
   fields: { VAR: { id: variableId(name) } },
   inputs: { VALUE: num(value) },
 });
+
+/** "square up on the wall going … for … seconds" (ADR 0021): push against a wall to straighten. */
+export const squareWall = (
+  seconds = 1,
+  direction: 'FORWARD' | 'BACKWARD' = 'BACKWARD',
+): BlockState => ({
+  type: 'mp_square_wall',
+  fields: { DIRECTION: direction },
+  inputs: { SECONDS: num(seconds) },
+});

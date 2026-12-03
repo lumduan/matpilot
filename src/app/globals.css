@@ -5826,6 +5826,37 @@ code {
   border-radius: 0.6rem;
 }
 
+.learn-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding-left: 1.4rem;
+}
+
+.learn-steps label {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+.learn-steps input {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.15rem;
+  flex: none;
+}
+
+.learn-step-link {
+  margin-left: 1.65rem;
+  font-size: 0.9rem;
+}
+
+.learn-blocks[hidden],
+.learn-controls[hidden] {
+  display: none;
+}
+
 .learn-trials {
   display: flex;
   flex-wrap: wrap;
@@ -5907,5 +5938,12 @@ code {
     grid-area: blocks;
     height: auto;
     min-height: 0;
+  }
+
+  /* A guide level has no blocks: the robot takes the whole right side. */
+  .learn-body-guide {
+    grid-template-areas:
+      'brief stage'
+      'brief stage';
   }
 }

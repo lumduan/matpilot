@@ -123,7 +123,19 @@ describe('the course', () => {
 /** A level's runs are whole simulations (some of a loop that runs until the time is up). */
 const RUNS_MS = 30_000;
 
-describe.each(LEVELS.map((level) => [level.id, level] as const))('level %s', (_, level) => {
+describe.each(
+  LEVELS.filter((level) => level.kind === 'guide').map((level) => [level.id, level] as const),
+)('guide %s', (_, level) => {
+  it('has steps to do with the real robot, and no blocks', () => {
+    expect(level.steps?.length).toBeGreaterThanOrEqual(3);
+    expect(level.blocks).toEqual([]);
+    expect(level.goals).toEqual([]);
+  });
+});
+
+describe.each(
+  LEVELS.filter((level) => level.kind !== 'guide').map((level) => [level.id, level] as const),
+)('level %s', (_, level) => {
   it(
     'passes with its solution on every version of its mat, in its best number of blocks or fewer',
     async () => {
