@@ -206,6 +206,46 @@ const roadGarage = {
   blind: [move(486)],
 } as const satisfies Omit<Level, 'trials'>;
 
+const twoReferences = {
+  id: 'sure-6',
+  unit: 'sure',
+  title: 'The wall and the line',
+  kind: 'challenge',
+  story:
+    'This time the robot may be put down anywhere along the wall at the bottom of the mat. Squaring up on the wall says how far up the mat it is, but not how far along. A line across its way says that. Two things to measure from: then it knows exactly where it is.',
+  goal: 'Park the whole robot in the garage, wherever along the wall it is put down.',
+  label: 'Put down here',
+  scene: town(
+    [
+      zone('start', 'start', 'start', 'grey', 120, 40, 360, 220),
+      zone('garage', 'garage', 'goal', 'grey', 500, 480, 160, 300),
+    ],
+    {
+      grid: false,
+      walls: true,
+      roads: [
+        road([
+          [600, 140],
+          [600, 380],
+        ]),
+      ],
+    },
+  ),
+  start: { xMm: 250, yMm: 150, headingDeg: 90 },
+  blocks: [offer(squareWall(1)), offer(moveUntil('LINE')), offer(move(100)), offer(turn(90))],
+  blockScale: 0.7,
+  program: [],
+  goals: [{ kind: 'robot-inside', zone: 'garage' }],
+  best: 6,
+  hints: [
+    'Square up on the wall first: then the robot is straight, and a known way up the mat.',
+    'Drive up a little, turn right, and drive until C sees the line: now it knows how far along it is too.',
+    'square up on the wall going backward, move forward 100 mm, turn right 90°, move forward until C sees the line, turn left 90°, move forward 400 mm.',
+  ],
+  solution: [squareWall(1), move(100), turn(90), moveUntil('LINE'), turn(-90), move(400)],
+  blind: [squareWall(1), move(100), turn(90), move(326), turn(-90), move(400)],
+} as const satisfies Omit<Level, 'trials'>;
+
 const turned = (start: Start, by: number): Start => ({
   ...start,
   headingDeg: start.headingDeg + by,
@@ -246,6 +286,13 @@ const levels: Level[] = [
     trials: placed(roadGarage, [
       ['Turned 8° right', turned(roadGarage.start, -8)],
       ['Turned 8° left', turned(roadGarage.start, 8)],
+    ]),
+  },
+  {
+    ...twoReferences,
+    trials: placed(twoReferences, [
+      ['Put down further along', along(twoReferences.start, 100)],
+      ['Put down near the corner, turned', turned(along(twoReferences.start, -60), 6)],
     ]),
   },
 ];

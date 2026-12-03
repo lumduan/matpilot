@@ -315,6 +315,19 @@ think makes it better"), for review:
   …", Open it or Dismiss); opening it replaces the program open there, and its Undo brings that
   back.
 
+**Two more levels and the claw's words** (2026-12-04, night; 67 levels):
+
+- **A block that uses a block** (5-6): "stairs" is "repeat 3 times: step", and the program is
+  stairs, across the landing, stairs.
+- **The wall and the line** (9-6): put down anywhere along the bottom wall (and turned), squaring
+  up gives the robot its place up the mat and a line across its way its place along it.
+- When the claw misses a parcel, the result now says why, in words a child can act on
+  (`check.ts`): the robot did not come close enough (and how far its wheels came), or it pushed
+  the parcel away first (come at it straight), with where the parcel must be: between the open
+  fingers, about 80 mm ahead of the wheels. Found while checking it: driving straight into a
+  parcel pushes it against the claw's back, where the claw still grips it; a robot coming in at a
+  slant knocks it aside with a finger.
+
 **Your first real run** (1-9, a guide, 2026-12-04 night): after passing 1-1, set its mat up for
 real, take the program to the Blocks page with 🤖 On the real robot, run it on the hub, and compare;
 run it three times to see how sure it is (unit 9's question). 65 levels.
