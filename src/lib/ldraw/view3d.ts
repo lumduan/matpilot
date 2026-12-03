@@ -356,6 +356,13 @@ export interface Measured {
   readonly to: { readonly xMm: number; readonly yMm: number; readonly label: string | null } | null;
   /** The straight distance between them, mm; `null` until the second end is placed. */
   readonly mm: number | null;
+  /** The line's direction on the mat, degrees from +x, counter-clockwise (as the Mats ruler). */
+  readonly angleDeg: number | null;
+  /**
+   * From the robot's middle: how far the robot turns to face the second end, degrees,
+   * counter-clockwise (left) positive, −180 to 180; `null` otherwise.
+   */
+  readonly turnDeg: number | null;
 }
 
 /** A small model on the mat, MAT frame, mm: a house, a tree, a flower, a building. */
@@ -754,10 +761,17 @@ export async function createRunView(
     drawRuler();
     render();
     const [a, b] = ends;
+    const angle = b ? (Math.atan2(b.yMm - a!.yMm, b.xMm - a!.xMm) * 180) / Math.PI : null;
+    const fromRobot = a!.xMm === last.xMm && a!.yMm === last.yMm;
     measuring({
       from: a!,
       to: b ?? null,
       mm: b ? Math.round(Math.hypot(b.xMm - a!.xMm, b.yMm - a!.yMm)) : null,
+      angleDeg: angle === null ? null : Math.round(angle),
+      turnDeg:
+        angle === null || !fromRobot
+          ? null
+          : Math.round(((((angle - last.headingDeg) % 360) + 540) % 360) - 180),
     });
   };
   canvas.addEventListener('pointerdown', onDown);

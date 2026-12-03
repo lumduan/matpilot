@@ -73,9 +73,10 @@ export default function LearnDocs() {
           </li>
           <li>
             <strong>📏 Measure</strong> is a ruler: tap one place on the mat, then another, and it
-            says how far apart they are, for example “450 mm from the robot’s middle to the middle
-            of the Green house”. A tap near the robot’s middle, a zone’s middle or a parcel snaps to
-            it. Measure first, then type the number: no guessing.
+            says how far apart they are and at what angle, for example “570 mm from the robot’s
+            middle to the middle of the Yellow house, at 52° on the mat. To face it, the robot turns
+            left 52°.” A tap near the robot’s middle, a zone’s middle or a parcel snaps to it.
+            Measure first, then type the number: no guessing.
           </li>
           <li>
             <strong>Hints</strong> come one at a time. The last one nearly gives the answer.
