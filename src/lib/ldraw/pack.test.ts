@@ -94,54 +94,62 @@ describe('a model packed for the 3D view', () => {
     expect(partKey('3001.dat')).toBe('3001');
   });
 
-  it('is read by three.js’s LDrawLoader without fetching anything', async () => {
-    const colours = readFileSync(join(LDRAW, 'LDConfig.ldr'), 'latin1');
-    const fetches: string[] = [];
-    // three.js's FileLoader reports progress with the browser's ProgressEvent, which Node lacks.
-    vi.stubGlobal(
-      'ProgressEvent',
-      class extends Event {
-        constructor(type: string, init: Record<string, unknown> = {}) {
-          super(type);
-          Object.assign(this, init);
-        }
-      },
-    );
-    vi.stubGlobal('fetch', (input: RequestInfo | URL) => {
-      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-      fetches.push(url);
-      return Promise.resolve(
-        new Response(url.endsWith('LDConfig.ldr') ? colours : '', {
-          status: url.endsWith('LDConfig.ldr') ? 200 : 404,
-        }),
+  // three.js's loader parses every part of the model: 3 to 5 s alone, longer when the Learn
+  // levels' simulations run beside it (the preview image's build timed out at 5 s twice on
+  // 2026-12-03).
+  it(
+    'is read by three.js’s LDrawLoader without fetching anything',
+    { timeout: 30_000 },
+    async () => {
+      const colours = readFileSync(join(LDRAW, 'LDConfig.ldr'), 'latin1');
+      const fetches: string[] = [];
+      // three.js's FileLoader reports progress with the browser's ProgressEvent, which Node lacks.
+      vi.stubGlobal(
+        'ProgressEvent',
+        class extends Event {
+          constructor(type: string, init: Record<string, unknown> = {}) {
+            super(type);
+            Object.assign(this, init);
+          }
+        },
       );
-    });
-    const packed = await packModel(DRIVING_BASE_MPD, 'base.mpd', shapes, table, fromDisk);
-    const loader = new LDrawLoader();
-    loader.setConditionalLineMaterial(LDrawConditionalLineMaterial);
-    await loader.preloadMaterials('http://site/vendor/ldraw/LDConfig.ldr');
-    const group = await new Promise<Group>((resolve, reject) =>
-      loader.parse(packed.text, resolve, reject),
-    );
-    expect(fetches).toEqual(['http://site/vendor/ldraw/LDConfig.ldr']);
-    const names: string[] = [];
-    group.traverse((object: Object3D) => {
-      if (object.name) names.push(object.name.toLowerCase());
-    });
-    for (const part of [
-      '45601.dat',
-      '39367p01.dat',
-      '54696p01.dat',
-      '37308.dat',
-      '37316.dat',
-      'drive.ldr',
-    ]) {
-      expect(names, part).toContain(part);
-    }
-    let meshes = 0;
-    group.traverse((object: Object3D) => {
-      if ((object as { isMesh?: boolean }).isMesh) meshes += 1;
-    });
-    expect(meshes).toBeGreaterThan(5);
-  });
+      vi.stubGlobal('fetch', (input: RequestInfo | URL) => {
+        const url =
+          typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+        fetches.push(url);
+        return Promise.resolve(
+          new Response(url.endsWith('LDConfig.ldr') ? colours : '', {
+            status: url.endsWith('LDConfig.ldr') ? 200 : 404,
+          }),
+        );
+      });
+      const packed = await packModel(DRIVING_BASE_MPD, 'base.mpd', shapes, table, fromDisk);
+      const loader = new LDrawLoader();
+      loader.setConditionalLineMaterial(LDrawConditionalLineMaterial);
+      await loader.preloadMaterials('http://site/vendor/ldraw/LDConfig.ldr');
+      const group = await new Promise<Group>((resolve, reject) =>
+        loader.parse(packed.text, resolve, reject),
+      );
+      expect(fetches).toEqual(['http://site/vendor/ldraw/LDConfig.ldr']);
+      const names: string[] = [];
+      group.traverse((object: Object3D) => {
+        if (object.name) names.push(object.name.toLowerCase());
+      });
+      for (const part of [
+        '45601.dat',
+        '39367p01.dat',
+        '54696p01.dat',
+        '37308.dat',
+        '37316.dat',
+        'drive.ldr',
+      ]) {
+        expect(names, part).toContain(part);
+      }
+      let meshes = 0;
+      group.traverse((object: Object3D) => {
+        if ((object as { isMesh?: boolean }).isMesh) meshes += 1;
+      });
+      expect(meshes).toBeGreaterThan(5);
+    },
+  );
 });
