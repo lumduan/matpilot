@@ -1,0 +1,187 @@
+/**
+ * Whether a run passes a Learn level (ADR 0022), from what the simulation reports: where the
+ * robot ended and how it was turned, where every parcel ended, what it touched, and the program's
+ * blocks. Each goal says, in a child's words, what happened, so a failed run says what to fix.
+ */
+import { contains, overlaps, rectCorners, type Polygon } from '../geometry/rect';
+import type { SimResult } from '../sim/runner';
+import type { Goal, Level } from './level';
+import type { ProgramShape } from './program';
+import type { Zone } from './scene';
+
+/** The robot's outline in the ROBOT frame (../robots/shape.ts footprint), mm. */
+export interface Outline {
+  readonly minX: number;
+  readonly maxX: number;
+  readonly minY: number;
+  readonly maxY: number;
+}
+
+export interface GoalResult {
+  readonly goal: Goal;
+  readonly ok: boolean;
+  /** What happened, in words. */
+  readonly message: string;
+}
+
+export interface Verdict {
+  readonly passed: boolean;
+  readonly goals: readonly GoalResult[];
+  /** Why the run did not finish, when it did not; `null` when it did. */
+  readonly ended: string | null;
+  /** The blocks that ran. */
+  readonly blocks: number;
+  /** 1 to 3 when passed, else 0. */
+  readonly stars: number;
+  /** Something to know, such as blocks that are not joined and so do not run. */
+  readonly notes: readonly string[];
+}
+
+const zonePolygon = (zone: Zone): Polygon =>
+  rectCorners({
+    minX: zone.xMm,
+    maxX: zone.xMm + zone.widthMm,
+    minY: zone.yMm,
+    maxY: zone.yMm + zone.heightMm,
+  });
+
+/** How far a point is from a zone, mm (0 inside). */
+function distanceToZone(zone: Zone, x: number, y: number): number {
+  const dx = Math.max(zone.xMm - x, 0, x - (zone.xMm + zone.widthMm));
+  const dy = Math.max(zone.yMm - y, 0, y - (zone.yMm + zone.heightMm));
+  return Math.hypot(dx, dy);
+}
+
+/** A distance in words: whole millimetres, or centimetres from 100 mm. */
+const howFar = (mm: number) =>
+  mm < 100 ? `${Math.max(1, Math.round(mm))} mm` : `${Math.round(mm / 10)} cm`;
+
+/** The difference between two headings, degrees, 0 to 180. */
+const turnBetween = (a: number, b: number) => {
+  const d = ((((a - b) % 360) + 540) % 360) - 180;
+  return Math.abs(d);
+};
+
+/** How the run ended, in words, when it did not finish. */
+function endWords(result: SimResult, seconds: number): string | null {
+  const end = result.end;
+  if (end.reason === 'finished') return null;
+  if (end.reason === 'time') return `The run was stopped after ${seconds} seconds.`;
+  if (end.reason === 'unsupported') return `The simulation cannot run ${end.what} yet.`;
+  if (end.reason === 'error') return `The program stopped with an error: ${end.message}`;
+  return 'The simulation was busy. Press Run again.';
+}
+
+/** The stars for a passed level: three at `best` blocks or fewer, two up to two more. */
+export function starsFor(blocks: number, best: number): number {
+  if (blocks <= best) return 3;
+  if (blocks <= best + 2) return 2;
+  return 1;
+}
+
+export function checkRun(
+  level: Level,
+  result: SimResult,
+  shape: ProgramShape,
+  outline: Outline,
+): Verdict {
+  const zone = (id: string) => level.scene.zones.find((each) => each.id === id);
+  const last = result.frames.at(-1);
+  const robotAt = (frame: NonNullable<typeof last>) =>
+    rectCorners(outline, frame.pose.headingDeg, { x: frame.pose.xMm, y: frame.pose.yMm });
+  const pushable = result.physics?.pushable ?? [];
+
+  const goals = level.goals.map((goal): GoalResult => {
+    switch (goal.kind) {
+      case 'robot-in': {
+        const target = zone(goal.zone)!;
+        const far = last ? distanceToZone(target, last.pose.xMm, last.pose.yMm) : Infinity;
+        return far === 0
+          ? { goal, ok: true, message: `The robot stopped in the ${target.label}.` }
+          : {
+              goal,
+              ok: false,
+              message: `The robot stopped ${howFar(far)} from the ${target.label}.`,
+            };
+      }
+      case 'robot-inside': {
+        const target = zone(goal.zone)!;
+        const ok = last ? contains(zonePolygon(target), robotAt(last)) : false;
+        return ok
+          ? { goal, ok, message: `The whole robot is inside the ${target.label}.` }
+          : { goal, ok, message: `Part of the robot is outside the ${target.label}.` };
+      }
+      case 'avoid': {
+        const target = zone(goal.zone)!;
+        const area = zonePolygon(target);
+        const over = result.frames.some((frame) => overlaps(area, robotAt(frame)));
+        return over
+          ? { goal, ok: false, message: `The robot drove over the ${target.label}.` }
+          : { goal, ok: true, message: `The robot kept off the ${target.label}.` };
+      }
+      case 'parcel-in': {
+        const target = zone(goal.zone)!;
+        const parcel = level.scene.parcels.find((each) => each.id === goal.parcel)!;
+        const index = pushable.findIndex((each) => each.id === goal.parcel);
+        const at = index >= 0 ? last?.objects?.[index] : undefined;
+        const x = at?.xMm ?? parcel.xMm;
+        const y = at?.yMm ?? parcel.yMm;
+        const far = distanceToZone(target, x, y);
+        return far === 0
+          ? { goal, ok: true, message: `The ${parcel.label} is in the ${target.label}.` }
+          : {
+              goal,
+              ok: false,
+              message: `The ${parcel.label} is ${howFar(far)} from the ${target.label}.`,
+            };
+      }
+      case 'no-bump': {
+        const names = new Set(level.scene.obstacles.map((each) => each.label));
+        const hit = result.physics?.contacts.find(
+          (contact) =>
+            (contact.kind === 'touch' || contact.kind === 'stuck') && names.has(contact.what),
+        );
+        if (hit) return { goal, ok: false, message: `The robot bumped into the ${hit.what}.` };
+        if (result.wallContacts.length > 0) {
+          return { goal, ok: false, message: 'The robot bumped into the wall.' };
+        }
+        return { goal, ok: true, message: 'The robot did not bump into anything.' };
+      }
+      case 'uses': {
+        const ok = shape.blocks.some((block) => block.type === goal.block);
+        return ok
+          ? { goal, ok, message: `The program uses “${goal.name}”.` }
+          : { goal, ok, message: `Use a “${goal.name}” block.` };
+      }
+      case 'facing': {
+        const off = last ? turnBetween(last.pose.headingDeg, goal.headingDeg) : 180;
+        return off <= goal.withinDeg
+          ? { goal, ok: true, message: 'The robot ends facing the right way.' }
+          : { goal, ok: false, message: `The robot ends ${Math.round(off)}° from the right way.` };
+      }
+    }
+  });
+
+  const ended = endWords(result, level.seconds ?? 30);
+  const notes: string[] = [];
+  if (!shape.hasStart) notes.push('Put the blocks under “when the program starts”.');
+  if (shape.loose > 0) {
+    notes.push(
+      shape.loose === 1
+        ? 'One block is not joined to the program, so it does not run.'
+        : `${shape.loose} blocks are not joined to the program, so they do not run.`,
+    );
+  }
+  const passed =
+    (result.end.reason === 'finished' || result.end.reason === 'time') &&
+    goals.every((each) => each.ok);
+  const blocks = shape.blocks.length;
+  return {
+    passed,
+    goals,
+    ended,
+    blocks,
+    stars: passed ? starsFor(blocks, level.best) : 0,
+    notes,
+  };
+}

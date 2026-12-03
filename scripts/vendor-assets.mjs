@@ -18,6 +18,8 @@
 //   (LDConfig.ldr) and the library's licence files (made from the LDraw parts library by
 //   scripts/ldraw-library.mjs and committed in third_party/ldraw/), for making a robot from a LEGO
 //   model.
+// - ADR 0022: MatPilot's own example claw robot (src/lib/ldraw/fixtures/claw-bot.ldr), the Learn
+//   course's robot, served beside the parts it uses so the course and the tests read one file.
 import { copyFileSync, cpSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -100,3 +102,11 @@ cpSync(join(ldrawDir, 'library'), join(ldrawOut, 'library'), { recursive: true }
 console.log(
   "Vendored the LDraw parts' sizes and shapes, the colours and the library's licence files to public/vendor/ldraw/.",
 );
+
+const learnDir = join(vendorDir, 'learn');
+mkdirSync(learnDir, { recursive: true });
+copyFileSync(
+  join(root, 'src', 'lib', 'ldraw', 'fixtures', 'claw-bot.ldr'),
+  join(learnDir, 'claw-bot.ldr'),
+);
+console.log('Copied public/vendor/learn/claw-bot.ldr, the Learn course robot (ADR 0022).');

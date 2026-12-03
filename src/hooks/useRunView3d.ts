@@ -63,6 +63,8 @@ export function useRunView3d(
   /** The parts' sizes for its LEGO model; `undefined` while they load, `null`: none. */
   boxes: BoxTable | null | undefined,
   time: number,
+  /** A Learn level's view (ADR 0022): the whole mat, and its parcels' colours. */
+  learn?: { readonly colours: Readonly<Record<string, number>> },
 ) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const viewRef = useRef<RunView | null>(null);
@@ -120,6 +122,7 @@ export function useRunView3d(
         pushable: result.physics?.pushable ?? [],
         ldconfigUrl: LDCONFIG_URL,
         focus: result.frames[0]?.pose ?? { xMm: mat.widthMm / 2, yMm: mat.heightMm / 2 },
+        ...(learn ? { colours: learn.colours, whole: true } : {}),
       });
       if (!live) {
         view.dispose();
@@ -142,7 +145,7 @@ export function useRunView3d(
       viewRef.current = null;
       setState({ status: 'off' });
     };
-  }, [on, result, mat, robot, picture, boxes, waitsForBoxes]);
+  }, [on, result, mat, robot, picture, boxes, waitsForBoxes, learn]);
 
   useEffect(() => {
     const view = viewRef.current;

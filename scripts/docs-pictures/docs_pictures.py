@@ -408,6 +408,41 @@ def robots_pictures(page, pictures, base):
     page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": HEIGHT, "deviceScaleFactor": 1, "mobile": False})
 
 
+def learn_pictures(page, pictures, base):
+    """The Learn course (ADR 0022): the map, and level 1-4 passed after a run."""
+    page.go(f"{base}/learn")
+    page.eval("localStorage.clear()")
+    page.go(f"{base}/learn")
+    page.until(f"!!{by_testid('learn-continue')}")
+    page.wait(0.6)
+    unit = page.rect("document.querySelector('[aria-labelledby=unit-moves]')")
+    intro = page.rect("document.querySelector('.learn-intro')")
+    pictures.save("learn-map", page, clip=union(intro, unit, pad=12), marks={
+        "continue": beside(page, by_testid("learn-continue"), "right"),
+        "bubble": centre(page, by_testid("learn-bubble-moves-1"), 0.5, 0.0),
+    })
+    # Level 1-4 with its program in it (as a child left it), run to the end.
+    move = {"type": "mp_move", "fields": {"DIRECTION": "FORWARD", "UNIT": "MM"},
+            "inputs": {"AMOUNT": {"shadow": {"type": "math_number", "fields": {"NUM": 530}}}}}
+    program = {"blocks": {"languageVersion": 0, "blocks": [
+        {"type": "mp_program", "x": 40, "y": 40, "next": {"block": move}}]}}
+    store = {"levels": {"moves-4": {"passed": False, "stars": 0, "blocks": None, "program": program}}}
+    page.eval(f"localStorage.setItem('matpilot.learn.progress.v1', {json.dumps(json.dumps(store))})")
+    page.go(f"{base}/learn/moves-4")
+    page.until(f"{by_testid('mat-3d')}?.dataset.status === 'ready' && !{by_testid('learn-run')}.disabled", timeout=120)
+    page.wait(1.0)
+    page.click(by_testid("learn-run"))
+    page.until(f"!!{by_testid('learn-result')}", timeout=120)
+    page.wait(1.2)
+    pictures.save("learn-level", page, clip=[0, 0, WIDTH, HEIGHT], marks={
+        "goal": centre(page, by_testid("learn-goal"), 1.0, 0.5),
+        "view": centre(page, by_testid("mat-3d"), 0.75, 0.3),
+        "blocks": centre(page, by_testid("learn-workspace"), 0.55, 0.3),
+        "result": centre(page, by_testid("learn-result"), 1.0, 0.3),
+    })
+    page.eval("localStorage.clear()")
+
+
 def mat_point(page, x, y, height):
     """Where (x, y) mm in the MAT frame (y up) is in the window."""
     return page.eval(f"""(() => {{ const svg = document.querySelector('[data-testid=mat-overlay]');
@@ -923,6 +958,7 @@ def main():
         page = Page(json.loads(urllib.request.urlopen(request, timeout=10).read())["webSocketDebuggerUrl"])
         blocks_pictures(page, pictures, args.base)
         robots_pictures(page, pictures, args.base)
+        learn_pictures(page, pictures, args.base)
         mats_pictures(page, pictures, args.base)
         physics_pictures(page, pictures, args.base)
         grown_up_pictures(page, pictures, args.base)

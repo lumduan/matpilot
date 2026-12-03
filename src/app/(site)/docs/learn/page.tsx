@@ -1,0 +1,102 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { DocsNext } from '@/components/docs/DocsNav';
+import { Shot } from '@/components/docs/Shot';
+import { PROJECT_NAME } from '@/lib/project';
+
+export const metadata: Metadata = {
+  title: `Learn – ${PROJECT_NAME}`,
+  description:
+    'Learn to program a robot one level at a time: small problems for the claw robot on a mat, solved with blocks and watched in 3D, up to a WRO RoboMission style mission.',
+};
+
+export default function LearnDocs() {
+  return (
+    <>
+      <h1>Learn</h1>
+      <p className="home-lead">
+        A course of short levels, like code.org’s, for a robot. Each level is a small problem on a
+        mat: reach a house, push a parcel home, go round a flower bed, fix a program that goes the
+        wrong way. You solve it with blocks, press Run, and watch the robot do it in 3D.
+      </p>
+
+      <section className="doc-section" aria-labelledby="map-title">
+        <h2 id="map-title">The levels</h2>
+        <p>
+          Open <Link href="/learn">Learn</Link>. Each unit teaches one idea, and its levels go from
+          easy to hard. The next level to do is marked, and every level you pass shows its stars.
+          Nothing is locked: open any level you like.
+        </p>
+        <Shot
+          name="learn-map"
+          alt="The Learn page: the units in order, and the First moves unit's levels as bubbles, the first one marked as the next to do."
+          marks={[
+            { at: 'continue', label: 'Start, or carry on from the next level to do.' },
+            { at: 'bubble', label: 'A level: its number and name, and its stars once passed.' },
+          ]}
+        />
+      </section>
+
+      <section className="doc-section" aria-labelledby="level-title">
+        <h2 id="level-title">A level</h2>
+        <ol className="doc-numbered">
+          <li>Read the story and the goal.</li>
+          <li>
+            Drag blocks from the side (the top on a phone) under{' '}
+            <strong>when the program starts</strong>, and change their numbers. A level gives only
+            the blocks it needs.
+          </li>
+          <li>
+            Press <strong>Run</strong>. The robot does your program on the mat in 3D: drag to turn
+            the view, pinch or scroll to zoom.
+          </li>
+          <li>
+            The result says what happened, for example “The robot stopped 12 cm from the Green
+            house”. Change the blocks and run again.
+          </li>
+        </ol>
+        <Shot
+          name="learn-level"
+          alt="A Learn level: the story and goal on the left, the claw robot on the mat in 3D, the blocks below, and the result with three stars."
+          marks={[
+            { at: 'goal', label: 'What to do.' },
+            { at: 'view', label: 'The robot on the mat, in 3D.' },
+            { at: 'blocks', label: 'The blocks to use, and your program.' },
+            { at: 'result', label: 'Passed, and the stars: three for the fewest blocks.' },
+          ]}
+        />
+        <ul className="doc-notes">
+          <li>
+            <strong>Stars:</strong> three when your program uses no more blocks than it takes, two
+            for a couple more, one otherwise. Only blocks joined to{' '}
+            <strong>when the program starts</strong> count, because only they run.
+          </li>
+          <li>
+            <strong>Hints</strong> come one at a time. The last one nearly gives the answer.
+          </li>
+          <li>
+            <strong>Kinds of level:</strong> build a program; fix the bug in one; and predict, where
+            you choose where the robot will stop before you run it.
+          </li>
+          <li>
+            Your progress and your programs stay in this browser. Nothing is sent anywhere, and no
+            account is needed. <strong>Start over</strong> puts a level’s own program back.
+          </li>
+        </ul>
+      </section>
+
+      <section className="doc-section" aria-labelledby="robot-title">
+        <h2 id="robot-title">The robot</h2>
+        <p>
+          The levels use MatPilot’s example claw robot: two large motors on 56 mm wheels (left wheel
+          on port B, right wheel on A), a medium motor for the claw on E, and two colour sensors
+          looking down on C (left) and D (right). You can build it from its LEGO® model: open{' '}
+          <code>claw-bot.ldr</code> in BrickLink Studio and use its building steps (see{' '}
+          <Link href="/docs/robots">Robots</Link>). A program from a level is an ordinary MatPilot
+          program, so the same blocks run on the real robot from the Blocks page.
+        </p>
+      </section>
+      <DocsNext from="/docs/learn" />
+    </>
+  );
+}

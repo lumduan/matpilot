@@ -1,0 +1,65 @@
+/**
+ * A Learn level's run, as the simulation takes it (ADR 0022): the course robot at the level's
+ * start, on the level's mat, with physics always on (parcels are pushed, blocks stop the robot,
+ * the claw grips). The page runs it in the simulation's worker; the tests run the same input with
+ * MicroPython in Node.
+ */
+import type { MovingGeometry, RobotBox } from '../ldraw/moving';
+import { solidsOfMat, type Mat } from '../mats/mat';
+import { MOTOR_TOP_SPEED_DEG_S } from '../robots/motion';
+import type { RobotProfile } from '../robots/profile';
+import { footprint } from '../robots/shape';
+import type { SimFile, SimInput } from '../sim/runner';
+import type { MatPixels } from '../sim/sensors';
+import { DEFAULT_LEVEL_SECONDS, type Level } from './level';
+import { sceneMat } from './scene';
+
+/** The level's mat, with the course robot standing at its start. */
+export const levelMat = (level: Level, robotId: string | null): Mat =>
+  sceneMat(`learn-${level.id}`, level.title, level.scene, { robotId, ...level.start });
+
+export function levelSimInput(
+  level: Level,
+  robot: RobotProfile,
+  files: readonly SimFile[],
+  pixels: MatPixels | null,
+  parts: { readonly moving: readonly MovingGeometry[]; readonly body: readonly RobotBox[] } | null,
+): SimInput {
+  const mat = levelMat(level, robot.id);
+  return {
+    files,
+    robot: {
+      wheelDiameterMm: robot.wheels.diameterMm,
+      trackMm: robot.wheels.trackMm,
+      left: robot.drive.left,
+      right: robot.drive.right,
+      mirrored: robot.drive.mirrored,
+      motorTopSpeedDegS: MOTOR_TOP_SPEED_DEG_S[robot.drive.motor],
+      outline: footprint(robot),
+      heightMm: robot.body.heightMm,
+    },
+    start: level.start,
+    timeLimitMs: (level.seconds ?? DEFAULT_LEVEL_SECONDS) * 1000,
+    driveSpeed: null,
+    sensors: robot.sensors.map((sensor) => ({
+      type: sensor.type,
+      port: sensor.port,
+      xMm: sensor.xMm,
+      yMm: sensor.yMm,
+      facing: sensor.facing,
+    })),
+    mat: {
+      widthMm: mat.widthMm,
+      heightMm: mat.heightMm,
+      pixels,
+      walls: mat.walls,
+      objects: mat.areas
+        .filter((area) => area.kind === 'object')
+        .map(({ xMm, yMm, widthMm, heightMm }) => ({ xMm, yMm, widthMm, heightMm })),
+    },
+    physics: {
+      solids: solidsOfMat(mat),
+      ...(parts ? { moving: parts.moving, body: parts.body } : {}),
+    },
+  };
+}
