@@ -336,6 +336,26 @@ export interface RunViewSetup {
    * mat, ADR 0022).
    */
   readonly whole?: boolean;
+  /**
+   * Places a ruler's ends snap to (a Learn level's zones and parcels, MAT frame, mm), each with
+   * its name. The robot's middle is always one.
+   */
+  readonly snaps?: readonly RulerSnap[];
+}
+
+/** A place a ruler's end snaps to, with its name ("the Green house"). */
+export interface RulerSnap {
+  readonly xMm: number;
+  readonly yMm: number;
+  readonly label: string;
+}
+
+/** What the ruler measures: from one place to another, mm, and what each end snapped to. */
+export interface Measured {
+  readonly from: { readonly xMm: number; readonly yMm: number; readonly label: string | null };
+  readonly to: { readonly xMm: number; readonly yMm: number; readonly label: string | null } | null;
+  /** The straight distance between them, mm; `null` until the second end is placed. */
+  readonly mm: number | null;
 }
 
 /** A small model on the mat, MAT frame, mm: a house, a tree, a flower, a building. */
@@ -365,6 +385,11 @@ export interface RunView {
     /** The moving parts' angles, degrees (13c). */
     parts?: readonly number[] | null,
   ) => void;
+  /**
+   * Turns the ruler on (taps on the mat place its two ends, and `onMeasure` hears what they
+   * measure) or off (`null`).
+   */
+  readonly ruler: (onMeasure: ((measured: Measured | null) => void) | null) => void;
   /** Moves the camera of a whole-mat view; does nothing otherwise. */
   readonly look: (view: CameraView) => void;
   readonly dispose: () => void;
@@ -662,6 +687,82 @@ export async function createRunView(
   observer.observe(canvas);
   resize();
 
+  // The ruler (a Learn level, ADR 0022): a tap on the mat places an end, a third tap starts again.
+  // An end near the robot's middle, a zone's or a parcel's snaps to it; others to 5 mm.
+  let measuring: ((measured: Measured | null) => void) | null = null;
+  const ends: { xMm: number; yMm: number; label: string | null }[] = [];
+  const rulerGroup = new THREE.Group();
+  scene.add(rulerGroup);
+  const rulerMaterial = new THREE.MeshBasicMaterial({ color: 0xe0245e });
+  const drawRuler = () => {
+    for (const child of [...rulerGroup.children]) {
+      rulerGroup.remove(child);
+      (child as Partial<InstanceType<typeof THREE.Mesh>>).geometry?.dispose();
+    }
+    for (const end of ends) {
+      const dot = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 4, 24), rulerMaterial);
+      dot.position.set(end.xMm, 3, -end.yMm);
+      rulerGroup.add(dot);
+    }
+    if (ends.length === 2) {
+      const [a, b] = ends as [(typeof ends)[number], (typeof ends)[number]];
+      const length = Math.hypot(b.xMm - a.xMm, b.yMm - a.yMm);
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(length, 3, 5), rulerMaterial);
+      bar.position.set((a.xMm + b.xMm) / 2, 3, -(a.yMm + b.yMm) / 2);
+      bar.rotation.y = Math.atan2(b.yMm - a.yMm, b.xMm - a.xMm);
+      rulerGroup.add(bar);
+    }
+  };
+  const snapped = (xMm: number, yMm: number) => {
+    const places: RulerSnap[] = [
+      { xMm: last.xMm, yMm: last.yMm, label: 'the robot’s middle' },
+      ...(setup.snaps ?? []),
+    ];
+    const near = places
+      .map((place) => ({ place, far: Math.hypot(place.xMm - xMm, place.yMm - yMm) }))
+      .filter((each) => each.far <= 45)
+      .sort((p, q) => p.far - q.far)[0];
+    if (near) return { xMm: near.place.xMm, yMm: near.place.yMm, label: near.place.label };
+    const five = (value: number) => Math.round(value / 5) * 5;
+    return { xMm: five(xMm), yMm: five(yMm), label: null };
+  };
+  let pressed: { x: number; y: number } | null = null;
+  const onDown = (event: PointerEvent) => {
+    pressed = { x: event.clientX, y: event.clientY };
+  };
+  const onUp = (event: PointerEvent) => {
+    const from = pressed;
+    pressed = null;
+    // A tap, not a drag that turns the view.
+    if (!measuring || !from || Math.hypot(event.clientX - from.x, event.clientY - from.y) > 6) {
+      return;
+    }
+    const box = canvas.getBoundingClientRect();
+    const ndc = new THREE.Vector2(
+      ((event.clientX - box.left) / box.width) * 2 - 1,
+      -((event.clientY - box.top) / box.height) * 2 + 1,
+    );
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(ndc, camera);
+    const hit = new THREE.Vector3();
+    if (!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit)) return;
+    const xMm = hit.x;
+    const yMm = -hit.z;
+    if (xMm < 0 || xMm > W || yMm < 0 || yMm > H) return;
+    if (ends.length === 2) ends.length = 0;
+    ends.push(snapped(xMm, yMm));
+    drawRuler();
+    render();
+    const [a, b] = ends;
+    measuring({
+      from: a!,
+      to: b ?? null,
+      mm: b ? Math.round(Math.hypot(b.xMm - a!.xMm, b.yMm - a!.yMm)) : null,
+    });
+  };
+  canvas.addEventListener('pointerdown', onDown);
+  canvas.addEventListener('pointerup', onUp);
+
   return {
     show: (pose, objects, parts) => {
       const moving = setup.robot.model?.moving ?? [];
@@ -693,6 +794,12 @@ export async function createRunView(
       });
       render();
     },
+    ruler: (onMeasure) => {
+      measuring = onMeasure;
+      ends.length = 0;
+      drawRuler();
+      render();
+    },
     look: (next) => {
       if (!setup.whole) return;
       view = next;
@@ -700,6 +807,8 @@ export async function createRunView(
       render();
     },
     dispose: () => {
+      canvas.removeEventListener('pointerdown', onDown);
+      canvas.removeEventListener('pointerup', onUp);
       observer.disconnect();
       controls.dispose();
       scene.traverse((object) => {

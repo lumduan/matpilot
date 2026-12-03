@@ -72,6 +72,12 @@ export default function LearnDocs() {
             <strong>when the program starts</strong> count, because only they run.
           </li>
           <li>
+            <strong>📏 Measure</strong> is a ruler: tap one place on the mat, then another, and it
+            says how far apart they are, for example “450 mm from the robot’s middle to the middle
+            of the Green house”. A tap near the robot’s middle, a zone’s middle or a parcel snaps to
+            it. Measure first, then type the number: no guessing.
+          </li>
+          <li>
             <strong>Hints</strong> come one at a time. The last one nearly gives the answer.
           </li>
           <li>
