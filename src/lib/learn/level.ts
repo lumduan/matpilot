@@ -13,8 +13,15 @@ import type { Scene } from './scene';
  * - fix: the program is there, with a mistake to find.
  * - predict: say where the robot will end before running the program.
  * - challenge: a harder problem, with several ways to solve it.
+ * - guide: steps to do with the real robot (unit 0), ticked off one by one; no blocks.
  */
-export type LevelKind = 'build' | 'fix' | 'predict' | 'challenge';
+export type LevelKind = 'build' | 'fix' | 'predict' | 'challenge' | 'guide';
+
+/** A step of a guide level: something to do with the real robot, ticked off when done. */
+export interface GuideStep {
+  readonly text: string;
+  readonly link?: { readonly href: string; readonly label: string };
+}
 
 export type Goal =
   /** The robot ends with its middle (the point between its wheels) in the zone. */
@@ -53,6 +60,11 @@ export interface Trial {
   readonly label: string;
   readonly scene: Scene;
   readonly goals: readonly Goal[];
+  /**
+   * Where the robot starts on this version, when it is placed differently: a little turned, a
+   * little further back, as a robot is put down by hand on competition day (unit 9).
+   */
+  readonly start?: Level['start'];
 }
 
 export interface Level {
@@ -88,6 +100,8 @@ export interface Level {
   readonly defines?: readonly BlockState[];
   /** The solution's blocks of your own, when they differ from the ones it starts with. */
   readonly solutionDefines?: readonly BlockState[];
+  /** A guide level's steps. */
+  readonly steps?: readonly GuideStep[];
   /** How big the blocks start on a computer, when its blocks are long: 0.9 when not given. */
   readonly blockScale?: number;
   /** The main mat's name, when there are other versions of it ("Blue card"). */

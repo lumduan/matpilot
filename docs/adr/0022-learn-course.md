@@ -158,6 +158,19 @@ its card's colour (which changes from run to run) to the house above or below it
 the start area, within WRO's two minutes. Its solution uses a block of your own, "deliver"
 (grab, read, carry, let go, come back), twice: 20 blocks.
 
+Then unit 9, Make it sure (4 levels), and unit 0, Build your robot (3 guides), the same day.
+
+- Unit 9's versions of the mat change only where the robot is put down: straight, turned 6°
+  left or right, 3 cm back or 4 cm on, as a robot is put down by hand on competition day. A
+  program of fixed moves passes one; one that lines up on a line, squares up on the wall or
+  drives until it sees the line passes them all. The run's "how sure" spread (ADR 0016) could
+  not be used: it replays a path without running the program again, so it cannot show a program
+  correcting itself.
+- Unit 0's levels are guides: steps to do with the real set (find the parts, build it from
+  Studio's steps with `claw-bot.ldr`, plug each cable into its port, put Pybricks on the hub),
+  ticked off one by one beside the robot in 3D. They have no blocks, and pass when every step is
+  ticked.
+
 Found while building unit 7: in the simulation, a parcel the claw's back touches while the robot
 drives slides on about 4 cm, out of the fingers' reach, and then the claw turns without ever
 stalling. So the claw levels place the parcel where a 250 mm drive stops 4 mm short of it, and a

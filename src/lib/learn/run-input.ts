@@ -19,7 +19,11 @@ export const levelMat = (
   level: Level,
   robotId: string | null,
   trial: Trial = levelTrials(level)[0]!,
-): Mat => sceneMat(`learn-${level.id}`, level.title, trial.scene, { robotId, ...level.start });
+): Mat =>
+  sceneMat(`learn-${level.id}`, level.title, trial.scene, {
+    robotId,
+    ...(trial.start ?? level.start),
+  });
 
 export function levelSimInput(
   level: Level,
@@ -42,7 +46,7 @@ export function levelSimInput(
       outline: footprint(robot),
       heightMm: robot.body.heightMm,
     },
-    start: level.start,
+    start: trial.start ?? level.start,
     timeLimitMs: (level.seconds ?? DEFAULT_LEVEL_SECONDS) * 1000,
     driveSpeed: null,
     sensors: robot.sensors.map((sensor) => ({

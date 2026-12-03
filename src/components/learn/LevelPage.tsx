@@ -17,6 +17,7 @@ const KIND_WORDS: Record<Level['kind'], string> = {
   fix: 'Fix the bug',
   predict: 'Predict',
   challenge: 'Challenge',
+  guide: 'With the real robot',
 };
 
 /** A Learn level (ADR 0022): what to do, the blocks, the robot on its mat in 3D, and the result. */
@@ -29,13 +30,22 @@ export function LevelPage({ id }: { id: string }) {
   const { progress, loaded, update } = useLearnProgress();
   const mine = levelProgress(progress, level.id);
   const host = useRef<HTMLDivElement>(null);
-  const editor = useLevelEditor(host, level, loaded ? robot : null, mine.program, (program) =>
-    update((was) => withProgram(was, level.id, program)),
+  // A guide level has no blocks, so no editor.
+  const editor = useLevelEditor(
+    host,
+    level,
+    loaded && level.kind !== 'guide' ? robot : null,
+    mine.program,
+    (program) => update((was) => withProgram(was, level.id, program)),
   );
   const run = useLevelRun(level, course);
   const [hints, setHints] = useState(0);
   const [choice, setChoice] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  /** A guide level's steps ticked off (unit 0). */
+  const [ticked, setTicked] = useState<ReadonlySet<number>>(new Set());
+  const guide = level.kind === 'guide' ? (level.steps ?? []) : null;
+  const guideDone = guide !== null && guide.length > 0 && ticked.size === guide.length;
 
   const start = async () => {
     setProblem(null);
@@ -57,6 +67,10 @@ export function LevelPage({ id }: { id: string }) {
   const verdict = done?.verdict ?? null;
   const predicted = level.prediction ? choice === level.prediction.answer : true;
   const passed = Boolean(verdict?.passed && predicted);
+  // A guide passes when every step is ticked.
+  useEffect(() => {
+    if (guideDone) update((was) => withPass(was, level.id, 3, 0));
+  }, [guideDone, update, level.id]);
   // Record a pass when the run has played.
   useEffect(() => {
     if (run.finished && verdict && passed) {
@@ -82,7 +96,7 @@ export function LevelPage({ id }: { id: string }) {
         </div>
       </header>
 
-      <div className="learn-body">
+      <div className={`learn-body${guide ? ' learn-body-guide' : ''}`}>
         <section className="learn-brief" aria-labelledby="learn-title">
           <p className="learn-unit">
             Unit {unit.number} · {unit.title} ·{' '}
@@ -113,6 +127,63 @@ export function LevelPage({ id }: { id: string }) {
                 </button>
               ))}
             </fieldset>
+          )}
+
+          {guide && (
+            <ol className="learn-steps" data-testid="learn-steps">
+              {guide.map((step, index) => (
+                <li key={step.text}>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={ticked.has(index)}
+                      onChange={(event) =>
+                        setTicked((was) => {
+                          const next = new Set(was);
+                          if (event.target.checked) next.add(index);
+                          else next.delete(index);
+                          return next;
+                        })
+                      }
+                      data-testid={`learn-step-${index}`}
+                    />
+                    <span>{step.text}</span>
+                  </label>
+                  {step.link && (
+                    <a
+                      href={step.link.href}
+                      className="learn-step-link"
+                      {...(step.link.href.startsWith('http')
+                        ? { target: '_blank', rel: 'noopener' }
+                        : {})}
+                    >
+                      {step.link.label}
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ol>
+          )}
+          {guideDone && (
+            <div
+              className="learn-result learn-result-pass"
+              data-testid="learn-result"
+              data-result="pass"
+              role="status"
+            >
+              <p className="learn-result-title">
+                All done! <Stars count={3} label="this guide" />
+              </p>
+              {next && (
+                <Link
+                  href={`/learn/${next.id}`}
+                  className="button button-primary"
+                  data-testid="learn-next"
+                >
+                  Next: {levelNumber(next)} {next.title}
+                </Link>
+              )}
+            </div>
           )}
 
           <div className="learn-hints">
@@ -239,7 +310,7 @@ export function LevelPage({ id }: { id: string }) {
           ) : (
             <p className="learn-loading">Getting the robot ready…</p>
           )}
-          <div className="learn-controls">
+          <div className="learn-controls" hidden={guide !== null}>
             <button
               type="button"
               className="button button-primary learn-run"
@@ -273,7 +344,7 @@ export function LevelPage({ id }: { id: string }) {
           </div>
         </section>
 
-        <section className="learn-blocks" aria-label="Your program">
+        <section className="learn-blocks" aria-label="Your program" hidden={guide !== null}>
           <div ref={host} className="learn-workspace" data-testid="learn-workspace" />
           {editor.status === 'loading' && <p className="learn-loading">Loading the blocks…</p>}
           {editor.status === 'failed' && (

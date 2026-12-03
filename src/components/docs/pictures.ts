@@ -77,10 +77,10 @@ export const PICTURES = {
   'learn-map': {
     file: 'learn-map.webp',
     width: 952,
-    height: 649,
+    height: 721,
     marks: {
-      continue: [10.1, 26.3],
-      bubble: [10.5, 64.4],
+      continue: [10.1, 23.7],
+      bubble: [10.5, 68.0],
     },
   },
   'lines-follow-between': {
@@ -209,7 +209,7 @@ export const PICTURES = {
     width: 1280,
     height: 900,
     marks: {
-      object: [22.2, 66.0],
+      object: [22.2, 66.3],
       kind: [85.9, 25.4],
       shape: [74.7, 42.1],
       weight: [74.7, 50.5],
@@ -246,8 +246,8 @@ export const PICTURES = {
     width: 1280,
     height: 900,
     marks: {
-      pushed: [45.5, 88.6],
-      start: [22.2, 88.6],
+      pushed: [45.7, 88.9],
+      start: [22.2, 88.9],
       happened: [73.6, 75.2],
     },
   },
