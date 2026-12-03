@@ -315,6 +315,10 @@ think makes it better"), for review:
   …", Open it or Dismiss); opening it replaces the program open there, and its Undo brings that
   back.
 
+**Your first real run** (1-9, a guide, 2026-12-04 night): after passing 1-1, set its mat up for
+real, take the program to the Blocks page with 🤖 On the real robot, run it on the hub, and compare;
+run it three times to see how sure it is (unit 9's question). 65 levels.
+
 **🎮 Record my own drive** (2026-12-04, night), in every controller level, the step after the
 drivers' recordings. Plug an Xbox controller into the computer (or pair it with the computer),
 press a button on it, and after a count of three drive; Menu (☰) or Stop ends the recording.
