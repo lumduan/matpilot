@@ -18,6 +18,7 @@ import { NO_PROGRESS, PROGRESS_KEY, readProgress, type Progress } from '@/lib/le
 import { levelMat, levelSimInput } from '@/lib/learn/run-input';
 import { SCENE_RGB, scenePixels } from '@/lib/learn/scene';
 import { scenePicture } from '@/lib/learn/scene-picture';
+import { hexColour, townProps } from '@/lib/learn/town-props';
 import { solidsOfMat } from '@/lib/mats/mat';
 import type { RobotProfile } from '@/lib/robots/profile';
 import { footprint } from '@/lib/robots/shape';
@@ -120,8 +121,6 @@ export type LevelRunState =
     }
   | { readonly kind: 'error'; readonly message: string };
 
-const hex = (rgb: readonly [number, number, number]) => (rgb[0] << 16) | (rgb[1] << 8) | rgb[2];
-
 /** What the 3D view shows before a run: the robot at its start, the parcels where they lie. */
 function standingStill(level: Level, robot: RobotProfile, trial: Trial): SimResult {
   const mat = levelMat(level, robot.id, trial);
@@ -179,9 +178,11 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
   // The 3D view: the whole small mat, each parcel in its own colour, each block in grey.
   const view3d = useMemo(() => {
     const colours: Record<string, number> = {};
-    for (const parcel of trial.scene.parcels) colours[parcel.id] = hex(SCENE_RGB[parcel.colour]);
+    for (const parcel of trial.scene.parcels) {
+      colours[parcel.id] = hexColour(SCENE_RGB[parcel.colour]);
+    }
     for (const block of trial.scene.obstacles) colours[block.id] = 0x8a8f99;
-    return { colours };
+    return { colours, props: townProps(trial.scene) };
   }, [trial]);
   // The 3D view's pictures, one for each version of the mat (the page is made anew per level).
   useEffect(() => {
