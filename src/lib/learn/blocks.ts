@@ -116,3 +116,21 @@ export const lineUp = (direction: 'FORWARD' | 'BACKWARD' = 'FORWARD'): BlockStat
   type: 'mp_line_up',
   fields: { DIRECTION: direction, LEFT_PORT: 'C', RIGHT_PORT: 'D' },
 });
+
+/** A block of your own, "define … ", with blocks inside: its id lets calls find it. */
+export const define = (name: string, body: readonly BlockState[] = []): BlockState => {
+  const inside = chain(body);
+  return {
+    type: 'mp_func_define',
+    id: `define-${name}`,
+    fields: { NAME: name },
+    ...(inside ? { inputs: { DO: { block: inside } } } : {}),
+  };
+};
+
+/** A call of a block of your own, made with `define`. */
+export const call = (name: string): BlockState => ({
+  type: 'mp_func_call',
+  fields: { FUNC: `define-${name}` },
+  extraState: { name, inputs: [] },
+});

@@ -4,8 +4,8 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import type { EditorHandle } from '@/lib/blocks/editor';
 import type { GeneratedProgram } from '@/lib/blocks/generator';
 import { MAIN_TAB_NAME } from '@/lib/blocks/program-file';
-import type { Level } from '@/lib/learn/level';
-import { programWorkspace, type WorkspaceState } from '@/lib/learn/program';
+import { startWorkspace, type Level } from '@/lib/learn/level';
+import type { WorkspaceState } from '@/lib/learn/program';
 import type { RobotProfile } from '@/lib/robots/profile';
 
 /**
@@ -42,7 +42,7 @@ export function useLevelEditor(
     import('@/lib/blocks/editor').then(
       ({ createEditor }) => {
         if (disposed) return;
-        const workspace = startFrom.current ?? programWorkspace(level.program);
+        const workspace = startFrom.current ?? startWorkspace(level);
         const handle = createEditor({
           host: element,
           dark: scheme.matches,
@@ -87,7 +87,7 @@ export function useLevelEditor(
   const startOver = useCallback(() => {
     const handle = editor.current;
     if (!handle || !robot) return;
-    handle.open([{ name: MAIN_TAB_NAME, workspace: programWorkspace(level.program) as object }], {
+    handle.open([{ name: MAIN_TAB_NAME, workspace: startWorkspace(level) as object }], {
       name: level.title,
       github: null,
       robot,

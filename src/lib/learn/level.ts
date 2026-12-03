@@ -5,7 +5,7 @@
  * runs through the simulation, so every level is shown to be solvable with its own blocks.
  */
 import type { FlyoutItem } from '../blocks/toolbox';
-import type { BlockState } from './program';
+import { programWorkspace, type BlockState, type WorkspaceState } from './program';
 import type { Scene } from './scene';
 
 /**
@@ -80,6 +80,10 @@ export interface Level {
   readonly prediction?: Prediction;
   /** A run stops after this long; 30 s when not given. */
   readonly seconds?: number;
+  /** Blocks of your own the level starts with, each a "define" block (unit 5). */
+  readonly defines?: readonly BlockState[];
+  /** The solution's blocks of your own, when they differ from the ones it starts with. */
+  readonly solutionDefines?: readonly BlockState[];
   /** How big the blocks start on a computer, when its blocks are long: 0.9 when not given. */
   readonly blockScale?: number;
   /** The main mat's name, when there are other versions of it ("Blue card"). */
@@ -109,3 +113,11 @@ export interface Unit {
 }
 
 export const DEFAULT_LEVEL_SECONDS = 30;
+
+/** The program a level starts with, as the editor holds it. */
+export const startWorkspace = (level: Level): WorkspaceState =>
+  programWorkspace(level.program, level.defines ?? []);
+
+/** The level's solution, as the editor would hold it. */
+export const solutionWorkspace = (level: Level): WorkspaceState =>
+  programWorkspace(level.solution, level.solutionDefines ?? level.defines ?? []);
