@@ -23,8 +23,10 @@
  *   (https://github.com/pybricks/pybricks-api/blob/e610a0a9a3ca4dcdd79342bfe11becbdfefe0c8f/examples/pup/robotics/drivebase_basics.py#L5-L8).
  */
 import { LDU_MM, mulVec, place, type LdrawModel, type Vec3 } from './model';
-import { modelWeight, type ModelWeight } from './weights';
+import { modelBalance, type ModelBalance, type PartName } from './balance';
+import { centreOfMass, modelWeight, type ModelWeight } from './weights';
 import {
+  BALL_CASTERS,
   boxCorners,
   knownPart,
   partBox,
@@ -102,6 +104,11 @@ export interface ModelRobot {
   readonly parts: readonly DrawnPart[];
   /** Its weight from its parts' published weights and sizes (./weights.ts, ADR 0020 D6). */
   readonly weight: ModelWeight;
+  /**
+   * Where that weight sits, what the robot stands on, and whether a start or a stop tips it
+   * (./balance.ts); `null` when MatPilot knows no part's weight.
+   */
+  readonly balance: ModelBalance | null;
   /**
    * The ROBOT frame in the model's own (LDraw) frame, LDU: a point p of the model is
    * x = (p − origin) · forward, y = (p − origin) · left, z = (p − origin) · up + floor, times 0.4 mm.
@@ -544,6 +551,44 @@ export function robotFromModel(
     return { kind: 'part', corners: c };
   });
 
+  // What it stands on, and where its weight is (./balance.ts).
+  const centre = centreOfMass(model, table);
+  // A part in words: what MatPilot knows it as, else the smallest submodel it is in (a claw's
+  // finger) unless that is most of the robot, else its number.
+  const pieces = (model.placed ?? []).filter(
+    (each) => each.end - each.first <= model.parts.length / 2,
+  );
+  const partWords = (index: number): PartName => {
+    const k = known[index]?.part;
+    if (k) return { kind: 'label', name: k.kind === 'hub' ? k.label : k.label.toLowerCase() };
+    const name = model.parts[index]!.name;
+    if (BALL_CASTERS.has(name)) return { kind: 'label', name: 'ball caster' };
+    const inside = pieces
+      .filter((each) => each.first <= index && index < each.end)
+      .sort((p, q) => p.end - p.first - (q.end - q.first))[0];
+    return inside ? { kind: 'submodel', name: inside.name } : { kind: 'number', name };
+  };
+  /** A ball touches the floor at one point, under its middle; any other part, by its box. */
+  const touching = (index: number): Vec3[] => {
+    const c = corners[index]!;
+    if (!BALL_CASTERS.get(model.parts[index]!.name)?.ball) return c;
+    const at = middleOf(c);
+    return [[at[0], at[1], minOf(c, 2)]];
+  };
+  const balance = centre
+    ? modelBalance({
+        parts: corners.flatMap((_, index) =>
+          driveIndices.has(index) ? [] : [{ corners: touching(index), what: partWords(index) }],
+        ),
+        weight: { point: frame.robot(centre.point), grams: centre.grams },
+        wheels: {
+          diameterMm: radius * 2 * LDU_MM,
+          widthMm: Math.max(leftWheel.width, rightWheel.width) * LDU_MM,
+          trackMm,
+        },
+      })
+    : null;
+
   const halfWidth = Math.max(leftMm, rightMm);
   return {
     ok: true,
@@ -572,6 +617,7 @@ export function robotFromModel(
       },
       parts,
       weight: modelWeight(model, table),
+      balance,
       frame: { origin, forward, left: cross(UP, forward), up: UP, floor: radius },
       partCount: model.parts.length,
       unknown,

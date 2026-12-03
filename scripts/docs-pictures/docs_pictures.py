@@ -376,7 +376,10 @@ def robots_pictures(page, pictures, base):
     pictures.save("robots-model", page, clip=clip, marks={
         "file": centre(page, "document.querySelector('label.model-file')", 1.0, 0.5),
         "view3d": centre(page, by_testid("model-3d"), 0.85, 0.15),
+        # The weight's mark in the drawing from the side (the second drawing), and the note.
+        "weight": centre(page, "document.querySelectorAll('[data-testid=model-weight-mark]')[1]", 0.5, 0.5),
         "front": centre(page, by_testid("model-front"), 0.0, 0.5),
+        "balance": centre(page, by_testid("model-balance"), 0.0, 0.5),
         "ports": centre(page, "document.querySelector('dialog[open] select')", 0.0, 0.5),
         "apply": centre(page, by_testid("model-apply"), 1.0, 0.5),
     })
