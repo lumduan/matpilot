@@ -1137,7 +1137,7 @@ Check 27 is the Robots page's balance note (ADR 0020, built 2026-12-03).
 
 Check 28 is the Learn course (ADR 0022, unit 1 built 2026-12-03).
 
-28. Open `/learn` on a phone and on a computer, and play every level (71 on 2026-12-04: units 1 to 10,
+28. Open `/learn` on a phone and on a computer, and play every level (74 on 2026-12-04: units 1 to 10,
     and the guides 0-1 to 0-3 with the real set), or have the child play them. For each: is the story clear, are the blocks enough, does the result say what
     went wrong in a way a child can act on, and does the 3D view show the run well? Note any level
     that is too easy, too hard, or confusing, and anything that does not work on the phone. With

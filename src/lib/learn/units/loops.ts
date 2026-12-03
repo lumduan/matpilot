@@ -223,6 +223,39 @@ const levels: Level[] = [
     ],
     solution: [repeat(5, [move(300), turn(-144)])],
   },
+  {
+    id: 'loops-8',
+    unit: 'loops',
+    title: 'Fix the star',
+    kind: 'fix',
+    story:
+      'This loop should drive the star of 2-7, but the robot draws a five-sided shape instead and misses the flags. Five turns of 72° make 360°: once round. What does a star need?',
+    goal: 'Fix the turn so the robot drives the star: past all four flags, and back to the start.',
+    scene: scene([
+      zone('start', 'start', 'start', 'grey', 390, 240, 120, 120),
+      flag('flag-1', 'flag 1', 750, 300),
+      flag('flag-2', 'flag 2', 507, 476),
+      flag('flag-3', 'flag 3', 600, 191),
+      flag('flag-4', 'flag 4', 693, 476),
+    ]),
+    start: { xMm: 450, yMm: 300, headingDeg: 0 },
+    blocks: [offer(repeat(5)), offer(move(100)), offer(turn(90))],
+    program: [repeat(5, [move(300), turn(-72)])],
+    goals: [
+      { kind: 'visit', zone: 'flag-1' },
+      { kind: 'visit', zone: 'flag-2' },
+      { kind: 'visit', zone: 'flag-3' },
+      { kind: 'visit', zone: 'flag-4' },
+      { kind: 'robot-in', zone: 'start' },
+    ],
+    best: 3,
+    hints: [
+      'Run it and watch: after five turns of 72°, the robot has turned all the way round once.',
+      'Going round a star the robot turns all the way round twice: 720°. Five turns share it.',
+      'Change “turn left 72°” to “turn left 144°”.',
+    ],
+    solution: [repeat(5, [move(300), turn(-144)])],
+  },
 ];
 
 export const LOOPS: Unit = {

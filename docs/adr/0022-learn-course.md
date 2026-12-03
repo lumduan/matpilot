@@ -317,6 +317,12 @@ think makes it better"), for review:
   …", Open it or Dismiss); opening it replaces the program open there, and its Undo brings that
   back.
 
+**The first solid blocks, and a star to fix** (2026-12-04, night; 74 levels): 10-6 Road works is the
+first level with a solid object (a barrier the robot must go round, the `no-bump` goal): the claw
+robot is wide and its parcel swings when it turns, so the way round needs room. 2-8 Fix the star:
+five turns of 72° are once round (a pentagon), a star needs 144°. And 10-7, the mission for real
+(see the real robot below).
+
 **🏅 Certificates** (2026-12-04, night): when every level of a unit is passed, the map offers its
 certificate: the child's name (typed on it, kept in this browser only, `matpilot.learn.name.v1`),
 the unit, its stars, the date and the unit's levels, with Print. Printing prints only the
@@ -389,7 +395,8 @@ which the goals check but the mat does not draw, are left out.
   guides for the units where the real world differs most from the screen: 3-8 Colours for real
   (paper and light), 4-8 A road for real (tape and floors), 7-6 A real parcel (a stack of bricks,
   about 80 mm ahead of the wheels) and 8-7 The real controller (paired with the hub). 71 levels.
-  Units 2, 5, 6, 9 and 10 have none yet.
+  Then 10-7 The mission for real: Busy day printed or laid out, real parcels, timed, with every
+  version of the cards. Units 2, 5, 6 and 9 have none yet.
 
 ## Consequences
 
