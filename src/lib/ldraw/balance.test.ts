@@ -70,9 +70,9 @@ describe('where a robot made from a LEGO model stands, and what tips it', () => 
     const balance = stands(found.balance!);
     // Its weight: the parts' published weights at the middle of each box (./weights.ts).
     expect(balance.weight.grams).toBeCloseTo(found.weight.grams, 6);
-    expect(balance.weight.xMm).toBeCloseTo(-21.0, 1);
-    expect(balance.weight.yMm).toBeCloseTo(-1.3, 1);
-    expect(balance.weight.zMm).toBeCloseTo(49.6, 1);
+    expect(balance.weight.xMm).toBeCloseTo(-21.3, 1);
+    expect(balance.weight.yMm).toBeCloseTo(-1.4, 1);
+    expect(balance.weight.zMm).toBeCloseTo(52.4, 1);
     // The ball caster's ball touches the floor 80 mm behind the axle.
     expect(balance.on).toMatchObject({ what: 'the ball caster', leanDeg: 0, zMm: 0 });
     expect(balance.on.xMm).toBeCloseTo(-80, 6);
@@ -88,7 +88,7 @@ describe('where a robot made from a LEGO model stands, and what tips it', () => 
     const words = balanceWords(balance, DRIVE_BASE);
     expect(words.warn).toBe(false);
     expect(words.text).toBe(
-      'Its weight is 21 mm behind the wheels’ axle, 1.3 mm to the right and 50 mm up: it stands on its wheels and the ball caster. Only stopping (or starting backward) faster than 4148 mm/s² tips it forward onto claw-right.ldr and claw-left.ldr: 5.6 times its drive base’s 733 mm/s².',
+      'Its weight is 21 mm behind the wheels’ axle, 1.4 mm to the right and 52 mm up: it stands on its wheels and the ball caster. Only stopping (or starting backward) faster than 3982 mm/s² tips it forward onto claw-right.ldr and claw-left.ldr: 5.4 times its drive base’s 733 mm/s².',
     );
   });
 

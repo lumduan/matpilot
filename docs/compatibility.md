@@ -1108,7 +1108,14 @@ Check 25 is the example's claw as a build (ADR 0020, the example claw rebuilt, 2
     counting from the front; they were in the 4th and the 8th, the last). The motors' front ends
     then nearly touch the colour sensors' backs: note it if they push the sensors. Then check that
     it stands on its wheels and ball caster with both colour sensors clear of the floor, and stays
-    so when it stops after driving forward or backward.
+    so when it stops after driving forward or backward. ➡️ Since the same day (later) the file is
+    the sturdier 80-part robot (ADR 0020, the example robot made sturdy): the hub sits one beam
+    higher, on two 13-hole beams along the frame's front and an 11-hole beam across its back, and
+    is pinned in two rows; the claw motor is also pinned from its back into the hub and from its
+    top through an L-shaped beam; each finger's axle turns in two places, with its gear between
+    two fixed faces. Rebuild the front and the hub from the steps, then check: press on the hub's
+    front and on the claw: nothing rocks; drive it back and forth for a minute, then look at the
+    finger axles: neither has crept down, and the gears still mesh.
 
 Check 26 is the Robots page's axle check (ADR 0020, built 2026-12-01).
 
@@ -1121,8 +1128,8 @@ Check 27 is the Robots page's balance note (ADR 0020, built 2026-12-03).
 
 27. Open `src/lib/ldraw/fixtures/claw-bot.ldr` on the Robots page. Under What MatPilot found,
     **Balance** should say that its weight is 21 mm behind the wheels' axle, that it stands on
-    its wheels and the ball caster, and that only stopping faster than 4148 mm/s² tips it
-    forward. Then open `claw-bot-tipped.ldr` (the robot as first built): it should say
+    its wheels and the ball caster, and that only stopping faster than 3982 mm/s² tips it
+    forward (4148 mm/s² until the robot was made sturdy on 2026-12-03). Then open `claw-bot-tipped.ldr` (the robot as first built): it should say
     **Balance: check it.**, and that every stop tips it forward. With the robot rebuilt as in
     check 25, compare: does it stand, and does it stay on its ball caster when a straight move
     stops? And on the robot as first built (if it is still to hand), how high are the fingers'
@@ -1150,10 +1157,11 @@ check 8 is new.
 
 ### Robots results
 
-| Date       | Browser                               | OS         | Hub             | Firmware   | Result                                                                                         |
-| ---------- | ------------------------------------- | ---------- | --------------- | ---------- | ---------------------------------------------------------------------------------------------- |
-| 2026-12-01 | BrickLink Studio (version not stated) | not stated | none            | none       | Check 24, first half: the example claw robot as rebuilt in PR #83 opens with no "?" and no "!" |
-| 2026-12-03 | none (a build)                        | none       | SPIKE Prime hub | not stated | Check 25: the 74-part robot (PR #85) goes together, but tips forward onto its colour sensors   |
+| Date       | Browser                               | OS         | Hub             | Firmware   | Result                                                                                             |
+| ---------- | ------------------------------------- | ---------- | --------------- | ---------- | -------------------------------------------------------------------------------------------------- |
+| 2026-12-01 | BrickLink Studio (version not stated) | not stated | none            | none       | Check 24, first half: the example claw robot as rebuilt in PR #83 opens with no "?" and no "!"     |
+| 2026-12-03 | none (a build)                        | none       | SPIKE Prime hub | not stated | Check 25: the 74-part robot (PR #85) goes together, but tips forward onto its colour sensors       |
+| 2026-12-03 | none (a build, and pictures of it)    | none       | SPIKE Prime hub | not stated | Check 25, balanced robot (PR #87): the hub pinned in one row, the claw motor loose, an axle creeps |
 
 Notes (2026-12-01 evening; the maintainer, a screenshot): the main model lists 23 entries, its 21
 parts and the two finger submodels. They will try building it next. The second half of check 24
@@ -1166,6 +1174,13 @@ weight was 2.4 mm behind the wheels' axle. The file now has the drive motors and
 further forward, which puts it 21 mm behind (ADR 0020, the example robot balanced); not built
 yet. The claw turned by hand (the rest of check 25) is not reported yet. The second half of check
 24 is still not tried.
+
+Notes (2026-12-03, later; the maintainer, in conversation, with pictures marked in red): "hub
+มันไม่ลอยก็จริง แต่มันยึด pin แค่ สองจุดตามรูปแบบนี้รันจริงจะไม่มั่นคง" ("the hub doesn't float,
+true, but pinned only like this it won't be steady on a real run"), the medium motor "ควรยึดให้มันคง
+กว่านี้" ("should be held more firmly"), and the axle down from the motor "ขยับลงมาเรื่อยๆ
+ทำให้เกียร์ไม่ขบกัน หรืออาจจะหลุดออกไปได้" ("creeps down until the gears no longer mesh, or may come
+out"). The file is now the 80-part robot (ADR 0020, the example robot made sturdy); not built yet.
 
 ## USB connection checks (milestone 11)
 

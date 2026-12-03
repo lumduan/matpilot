@@ -139,7 +139,7 @@ describe('BrickLink Studio’s names for LDraw parts', () => {
       Promise.resolve(readFileSync(join(LDRAW, 'library', path), 'latin1')),
     );
     const first = packed.text.split('\n0 FILE ')[0]!;
-    expect(first).toContain('\n1 15 0 -140 40 1 0 0 0 1 0 0 0 1 bb1142c01.dat');
+    expect(first).toContain('\n1 15 0 -160 40 1 0 0 0 1 0 0 0 1 bb1142c01.dat');
     expect(first).toContain('\n1 15 -80 -70 -80 0 1 0 -1 0 0 0 0 1 54675.dat');
     expect(first).toContain('\n1 322 0 -130 0 1 0 0 0 1 0 0 0 1 39790.dat');
   });

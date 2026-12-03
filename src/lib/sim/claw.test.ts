@@ -92,11 +92,12 @@ describe('moving parts and a claw (ADR 0020, steps 13c and 13d)', () => {
     expect(parts[0]!.point[1]).toBeCloseTo(-8, 6);
     expect(parts[1]!.point[1]).toBeCloseTo(8, 6);
     expect(parts[0]!.direction).toEqual([0, 0, -1]);
-    // Each finger: its axle, gear, bushes, two thin liftarms and the short axle joining them.
-    expect(parts.map((part) => part.boxes.length)).toEqual([6, 8]);
-    // The body's 60 parts, every pin among them: the robot is pinned together as it would be
+    // Each finger: its axle, gear, two thin liftarms and the short axle joining them, and the
+    // right one's bush under the motor.
+    expect(parts.map((part) => part.boxes.length)).toEqual([6, 5]);
+    // The body's 69 parts, every pin among them: the robot is pinned together as it would be
     // built (../ldraw/claw-build.test.ts).
-    expect(body).toHaveLength(60);
+    expect(body).toHaveLength(69);
   });
 
   it('closes on the block until the motor stalls, carries it, and lets it go', async () => {
