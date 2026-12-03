@@ -176,6 +176,47 @@ const levels: Level[] = [
     solution: [repeat(3, [move(200), call('knock')])],
     solutionDefines: [define('knock', [turn(-90), move(200), move(200, 'BACKWARD'), turn(90)])],
   },
+  {
+    id: 'functions-6',
+    unit: 'functions',
+    title: 'A block that uses a block',
+    kind: 'challenge',
+    story:
+      'Two staircases lead up to the Green house, with a landing between them. A step is a block of your own, and so is a whole staircase: “stairs” uses “step” three times. Then the program is short: stairs, across the landing, stairs.',
+    goal: 'Climb both staircases into the Green house, with “stairs” using “step”.',
+    scene: scene([
+      depot(150, 150),
+      flag('landing', 'landing', 585, 390),
+      zone('house', 'Green house', 'goal', 'green', 950, 560, 160, 160),
+    ]),
+    start: { xMm: 150, yMm: 150, headingDeg: 0 },
+    blocks: [
+      offer(move(100)),
+      offer(turn(90)),
+      offer(repeat(3)),
+      offer(call('step')),
+      offer(call('stairs')),
+    ],
+    blockScale: 0.75,
+    program: [],
+    defines: [define('step'), define('stairs')],
+    goals: [
+      { kind: 'visit', zone: 'landing' },
+      { kind: 'robot-in', zone: 'house' },
+      { kind: 'uses', block: 'mp_func_call', name: 'stairs' },
+    ],
+    best: 11,
+    hints: [
+      'One step: 120 mm along, a left turn, 80 mm up, a right turn.',
+      '“stairs” is “repeat 3 times: step”. A block of your own can use another one.',
+      'step: move 120 mm, turn left 90°, move 80 mm, turn right 90°. stairs: repeat 3 times: step. Program: stairs, move 150 mm, stairs.',
+    ],
+    solution: [call('stairs'), move(150), call('stairs')],
+    solutionDefines: [
+      define('step', [move(120), turn(-90), move(80), turn(90)]),
+      define('stairs', [repeat(3, [call('step')])]),
+    ],
+  },
 ];
 
 export const FUNCTIONS: Unit = {

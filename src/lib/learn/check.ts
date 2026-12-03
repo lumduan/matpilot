@@ -72,6 +72,39 @@ function endWords(result: SimResult, seconds: number): string | null {
   return 'The simulation was busy. Press Run again.';
 }
 
+/**
+ * Why the claw never took hold of a parcel, in words a child can act on. The claw grips a parcel
+ * that is between its open fingers, about 80 mm ahead of the wheels (76 to 86 mm, measured in the
+ * simulation: ./units/claw.ts): a robot that drives into the parcel pushes it out of reach, and
+ * one that stops short closes the claw on nothing.
+ */
+function missedGrip(
+  parcel: {
+    readonly id: string;
+    readonly label: string;
+    readonly xMm: number;
+    readonly yMm: number;
+  },
+  result: SimResult,
+  pushable: readonly { readonly id: string }[],
+): string {
+  const index = pushable.findIndex((each) => each.id === parcel.id);
+  const end = index >= 0 ? result.frames.at(-1)?.objects?.[index] : undefined;
+  const moved = end ? Math.hypot(end.xMm - parcel.xMm, end.yMm - parcel.yMm) : 0;
+  if (moved > 15) {
+    return `The claw never took hold of the ${parcel.label}: the robot pushed it away first. Come at it straight, and stop with it between the open fingers, about 80 mm ahead of the wheels.`;
+  }
+  const nearest = Math.min(
+    ...result.frames.map((frame) =>
+      Math.hypot(frame.pose.xMm - parcel.xMm, frame.pose.yMm - parcel.yMm),
+    ),
+  );
+  if (nearest > 95) {
+    return `The claw never took hold of the ${parcel.label}: the robot did not come close enough (its wheels came ${howFar(nearest)} from it). Stop with it about 80 mm ahead of the wheels.`;
+  }
+  return `The claw never took hold of the ${parcel.label}. It grips a parcel between its open fingers, about 80 mm ahead of the wheels.`;
+}
+
 /** The stars for a passed level: three at `best` blocks or fewer, two up to two more. */
 export function starsFor(blocks: number, best: number): number {
   if (blocks <= best) return 3;
@@ -154,7 +187,7 @@ export function checkRun(
             contact.what === parcel.label,
         );
         if (!held.some((contact) => contact.kind === 'grip')) {
-          return { goal, ok: false, message: `The claw never took hold of the ${parcel.label}.` };
+          return { goal, ok: false, message: missedGrip(parcel, result, pushable) };
         }
         return held.at(-1)?.kind === 'release'
           ? { goal, ok: true, message: `The claw carried the ${parcel.label} and let it go.` }

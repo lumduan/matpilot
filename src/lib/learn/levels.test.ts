@@ -25,8 +25,9 @@ import { checkRun, combineRuns, type TrialRun } from './check';
 import { COURSE_MOVING, COURSE_ROBOT_FILE, courseRobot } from './course-robot';
 import { LEVELS, UNITS } from './course';
 import { levelTrials, solutionWorkspace, startWorkspace, type Level, type Trial } from './level';
-import { programShape, programWorkspace, type WorkspaceState } from './program';
+import { programShape, programWorkspace, type BlockState, type WorkspaceState } from './program';
 import { levelSimInput } from './run-input';
+import { closeClaw, move, openClaw, turn } from './blocks';
 import { scenePixels, zoneAt } from './scene';
 import { townProps } from './town-props';
 
@@ -214,4 +215,28 @@ describe.each(
       RUNS_MS,
     );
   }
+});
+
+describe('when the claw misses', () => {
+  const level = LEVELS.find((each) => each.id === 'claw-1')!;
+  const tryIt = async (before: BlockState[]) => {
+    const state = programWorkspace([...before, closeClaw(), turn(-90), move(300), openClaw()]);
+    const { verdict } = await runAll(level, state);
+    return verdict.goals.find((goal) => goal.goal.kind === 'carried')!;
+  };
+
+  it(
+    'says the robot stopped short, or pushed the parcel away',
+    async () => {
+      const short = await tryIt([move(200)]);
+      expect(short.ok).toBe(false);
+      expect(short.message).toContain('did not come close enough');
+      // Driving straight into it pushes it against the claw's back, where the claw still grips
+      // it; coming in at a slant knocks it aside with a finger.
+      const slant = await tryIt([turn(6), move(250)]);
+      expect(slant.ok).toBe(false);
+      expect(slant.message).toContain('pushed it away first');
+    },
+    RUNS_MS,
+  );
 });
