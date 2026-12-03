@@ -23,8 +23,8 @@ import { runProgram, type LoadMicroPython, type SimResult } from '../sim/runner'
 import { checkRun, combineRuns, type TrialRun } from './check';
 import { COURSE_MOVING, COURSE_ROBOT_FILE, courseRobot } from './course-robot';
 import { LEVELS, UNITS } from './course';
-import { levelTrials, type Level, type Trial } from './level';
-import { programShape, programWorkspace, type BlockState } from './program';
+import { levelTrials, solutionWorkspace, startWorkspace, type Level, type Trial } from './level';
+import { programShape, programWorkspace, type WorkspaceState } from './program';
 import { levelSimInput } from './run-input';
 import { scenePixels, zoneAt } from './scene';
 
@@ -44,22 +44,22 @@ afterEach(() => {
   for (const workspace of opened.splice(0)) workspace.dispose();
 });
 
-/** The blocks as the page's editor would hold them, made into Python for the course robot. */
-function python(blocks: readonly BlockState[]) {
+/** A program as the page's editor would hold it, made into Python for the course robot. */
+function python(state: WorkspaceState) {
   const workspace = new Blockly.Workspace();
   opened.push(workspace);
   const program: ProgramTab[] = [{ id: MAIN_TAB_ID, name: 'main', workspace }];
   linkTab(workspace, () => program, null);
-  loadWorkspace(workspace, programWorkspace(blocks));
+  loadWorkspace(workspace, state);
   return generateTabs(program, { robot });
 }
 
 async function run(
   level: Level,
-  blocks: readonly BlockState[],
+  state: WorkspaceState,
   trial: Trial = levelTrials(level)[0]!,
 ): Promise<SimResult> {
-  const generated = python(blocks);
+  const generated = python(state);
   expect(generated.problems).toEqual([]);
   const pixels = scenePixels(trial.scene);
   return runProgram(
@@ -70,11 +70,11 @@ async function run(
 }
 
 /** The program run on every version of the level's mat, and the verdict over them all. */
-async function runAll(level: Level, blocks: readonly BlockState[]) {
-  const shape = programShape(programWorkspace(blocks));
+async function runAll(level: Level, state: WorkspaceState) {
+  const shape = programShape(state);
   const runs: TrialRun[] = [];
   for (const trial of levelTrials(level)) {
-    const result = await run(level, blocks, trial);
+    const result = await run(level, state, trial);
     runs.push({ trial, result, verdict: checkRun(level, result, shape, footprint(robot), trial) });
   }
   return { runs, verdict: combineRuns(level, runs), shape };
@@ -127,13 +127,16 @@ describe.each(LEVELS.map((level) => [level.id, level] as const))('level %s', (_,
   it(
     'passes with its solution on every version of its mat, in its best number of blocks or fewer',
     async () => {
-      const { runs, verdict, shape } = await runAll(level, level.solution);
+      const { runs, verdict, shape } = await runAll(level, solutionWorkspace(level));
       expect(verdict.goals.filter((goal) => !goal.ok).map((goal) => goal.message)).toEqual([]);
       expect(verdict.passed).toBe(true);
       expect(verdict.blocks).toBeLessThanOrEqual(level.best);
       expect(verdict.stars).toBe(3);
-      // The solution uses only the level's blocks.
-      const offered = new Set(level.blocks.map((item) => item.type));
+      // The solution uses only the level's blocks, and the ones it starts with.
+      const offered = new Set([
+        ...level.blocks.map((item) => item.type),
+        ...programShape(startWorkspace(level)).blocks.map((block) => block.type),
+      ]);
       for (const block of shape.blocks.filter((each) => !each.type.startsWith('math_'))) {
         expect(offered, `${level.id}: ${block.type}`).toContain(block.type);
       }
@@ -149,7 +152,7 @@ describe.each(LEVELS.map((level) => [level.id, level] as const))('level %s', (_,
     it(
       'does not pass with the program it starts with',
       async () => {
-        const { verdict } = await runAll(level, level.program);
+        const { verdict } = await runAll(level, startWorkspace(level));
         expect(verdict.passed).toBe(false);
       },
       RUNS_MS,
@@ -161,10 +164,10 @@ describe.each(LEVELS.map((level) => [level.id, level] as const))('level %s', (_,
       'cannot be passed by a program that only fits its first mat',
       async () => {
         // Each version needs the program to look: the solution of one alone fails another.
-        const { runs } = await runAll(level, level.solution);
+        const { runs } = await runAll(level, solutionWorkspace(level));
         expect(runs.length).toBeGreaterThan(1);
         expect(level.blind, `${level.id} needs a blind program to show this`).toBeDefined();
-        const blind = await runAll(level, level.blind!);
+        const blind = await runAll(level, programWorkspace(level.blind!, level.defines ?? []));
         expect(blind.verdict.passed).toBe(false);
         expect(blind.runs.some((each) => each.verdict.passed)).toBe(true);
       },

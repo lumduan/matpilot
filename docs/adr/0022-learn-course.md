@@ -138,7 +138,11 @@ about colours. Then unit 4 (5 levels: follow a bending road between the two sens
 across it, follow one edge for a distance, line up on a line to drive straight into a narrow
 garage, a follower with its sensors swapped to fix, and a side road taken at a crossing). On line
 levels the houses stand beside the roads and the place to stop is a hidden zone: a coloured zone
-under a road looks like a line to the sensors (a green house stopped the first follower early). The others follow, easy to
+under a road looks like a line to the sensors (a green house stopped the first follower early).
+Then unit 5 (4 levels: fill in a block of your own used twice, fix one mistake that is in every
+use, a block of your own inside a loop, predict a program that uses one). A level can start with
+blocks of your own ("define" blocks); their blocks count towards the stars, as part of the
+program. The others follow, easy to
 hard. The map shows a unit with no levels yet as coming.
 
 ## Not yet decided, or not built

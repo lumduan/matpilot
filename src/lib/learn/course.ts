@@ -3,6 +3,7 @@
  * Elementary style mission. A unit with no levels yet shows on the map as coming.
  */
 import type { Level, Unit } from './level';
+import { FUNCTIONS } from './units/functions';
 import { LINES } from './units/lines';
 import { LOOPS } from './units/loops';
 import { MOVES } from './units/moves';
@@ -27,12 +28,7 @@ export const UNITS: readonly Unit[] = [
   LOOPS,
   SENSORS,
   LINES,
-  coming(
-    'functions',
-    5,
-    'Your own blocks',
-    'Make blocks of your own for the jobs you do again and again.',
-  ),
+  FUNCTIONS,
   coming('variables', 6, 'Variables', 'Count, remember, and decide from what the robot saw.'),
   coming('claw', 7, 'The claw', 'Grab a parcel, carry it, and put it down where it belongs.'),
   coming('controller', 8, 'The controller', 'Drive with the Xbox controller.'),

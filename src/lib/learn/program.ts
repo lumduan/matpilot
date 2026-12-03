@@ -35,13 +35,29 @@ export function chain(blocks: readonly BlockState[]): BlockState | undefined {
   );
 }
 
-/** A workspace with "when the program starts" and `blocks` under it. */
-export function programWorkspace(blocks: readonly BlockState[]): WorkspaceState {
+/**
+ * A workspace with "when the program starts" and `blocks` under it, and blocks of your own (each
+ * a "define" block) beside it.
+ */
+export function programWorkspace(
+  blocks: readonly BlockState[],
+  defines: readonly BlockState[] = [],
+): WorkspaceState {
   const body = chain(blocks);
+  // Under the program, where a narrow screen still shows them: about 48 px a block.
+  let y = 40 + 60 + 48 * blocksIn(body).length;
+  const placed = defines.map((block) => {
+    const at = { ...block, x: 40, y };
+    y += 80 + 48 * blocksIn(block).length;
+    return at;
+  });
   return {
     blocks: {
       languageVersion: 0,
-      blocks: [{ type: PROGRAM_BLOCK, x: 40, y: 40, ...(body ? { next: { block: body } } : {}) }],
+      blocks: [
+        { type: PROGRAM_BLOCK, x: 40, y: 40, ...(body ? { next: { block: body } } : {}) },
+        ...placed,
+      ],
     },
   };
 }
@@ -67,13 +83,21 @@ export interface ProgramShape {
   readonly hasStart: boolean;
 }
 
+/** A block of your own (../blocks/functions.ts): its blocks run when a call runs them. */
+export const DEFINE_BLOCK = 'mp_func_define';
+
 /** What a saved workspace holds. */
 export function programShape(state: WorkspaceState | null | undefined): ProgramShape {
   const tops = state?.blocks?.blocks ?? [];
   const start = tops.find((block) => block.type === PROGRAM_BLOCK);
-  const running = start ? blocksIn(start).slice(1) : [];
+  const defines = tops.filter((block) => block.type === DEFINE_BLOCK);
+  const running = [
+    ...(start ? blocksIn(start).slice(1) : []),
+    // A "define" block and the blocks inside it count: they are part of the program.
+    ...defines.flatMap((block) => blocksIn(block)),
+  ];
   const loose = tops
-    .filter((block) => block !== start)
+    .filter((block) => block !== start && !defines.includes(block))
     .reduce((sum, block) => sum + blocksIn(block).length, 0);
   return {
     blocks: running.filter((block) => block.enabled !== false),
