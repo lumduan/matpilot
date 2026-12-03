@@ -313,9 +313,35 @@ const levels: Level[] = [
     hints: [
       'Run it: where is the parcel at the end?',
       'Between driving up and driving back, the claw must open.',
-      'Put “open the claw” (motor E run for 40 degrees) after “move forward 300 mm” and before “move backward 300 mm”.',
+      'Put the block that opens the claw (“motor E run … for 40 degrees”) after “move forward for 300 mm” and before “move backward for 300 mm”.',
     ],
     solution: [move(250), closeClaw(), turn(-90), move(300), openClaw(), move(300, 'BACKWARD')],
+  },
+  {
+    id: 'claw-8',
+    unit: 'claw',
+    title: 'Right on the spot',
+    kind: 'challenge',
+    story:
+      'At WRO a piece often has to go exactly on a small mark, not just somewhere in a big area. The parcel goes on the yellow X, along the street. It is not at a round distance: measure it.',
+    goal: 'Put the parcel down on the X, and leave it there.',
+    scene: scene([depot(200, 450), zone('x', 'X', 'goal', 'yellow', 730, 420, 60, 60)], {
+      parcels: [{ ...parcel('blue', 'blue parcel'), xMm: 532 }],
+    }),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: CLAW,
+    program: [],
+    goals: [
+      { kind: 'parcel-in', parcel: 'parcel', zone: 'x' },
+      { kind: 'carried', parcel: 'parcel' },
+    ],
+    best: 5,
+    hints: [
+      'Grab the parcel first: 250 mm brings it between the fingers.',
+      'Press 📏 Measure, tap the parcel, then the X: that is how far to carry it.',
+      'move 250 mm, close the claw, move 228 mm, open the claw, move backward 150 mm.',
+    ],
+    solution: [move(250), closeClaw(), move(228), openClaw(), move(150, 'BACKWARD')],
   },
 ];
 

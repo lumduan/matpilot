@@ -237,8 +237,8 @@ const levels: Level[] = [
     best: 3,
     hints: [
       'Both controller blocks go inside the same “repeat forever”: each time round, the robot reads the stick and the buttons.',
-      '“A ↻ and B ↺ runs motors E” runs the claw motor one way while A is held, the other way while B is held.',
-      'repeat forever: drive with the controller: one stick, then A ↻ and B ↺ runs motors E.',
+      '“A ↻ and B ↺ runs motors E ↺” runs the claw motor one way while A is held, the other way while B is held.',
+      'repeat forever: drive with the controller: one stick, then A ↻ and B ↺ runs motors E ↺.',
     ],
     solution: [forever([controllerDrive(), controllerMotor('A_B', 'E-')])],
   },
@@ -290,7 +290,7 @@ const levels: Level[] = [
     hints: [
       'RT and LT drive, the left stick steers: that is “racing” in the drive block.',
       'The claw closes on RB and opens on LB: choose “RB ↻ and LB ↺” in the motor block.',
-      'repeat forever: drive with the controller: racing, then RB ↻ and LB ↺ runs motors E.',
+      'repeat forever: drive with the controller: racing, then RB ↻ and LB ↺ runs motors E ↺.',
     ],
     solution: [forever([controllerDrive('RACING'), controllerMotor('RB_LB', 'E-')])],
   },
@@ -344,7 +344,7 @@ const levels: Level[] = [
     kind: 'fix',
     story:
       'The same driver as 8-4: A closes the claw, B opens it. This program drives fine, but the claw never moves. Look where the claw’s block is: a block outside “repeat forever” runs once, at the start, and never again.',
-    goal: 'Fix the program so the claw follows A and B all the way, and the recording delivers the parcel.',
+    goal: 'Fix the program so the claw follows A and B the whole time, and the recording delivers the parcel.',
     scene: scene(
       [depot(200, 450), zone('blue', 'Blue house', 'goal', 'blue', 350, 650, 200, 200)],
       { parcels: [parcel('yellow', 'parcel')] },
@@ -359,7 +359,7 @@ const levels: Level[] = [
     hints: [
       'When does the claw’s block read the buttons? Only once, before the loop starts, when nobody has pressed A yet.',
       'Every block that reads the controller must be inside “repeat forever”, to read it again and again.',
-      'Move “A ↻ and B ↺ runs motors E” into “repeat forever”, under the drive block.',
+      'Move “A ↻ and B ↺ runs motors E ↺” into “repeat forever”, under the drive block.',
     ],
     solution: [forever([controllerDrive(), controllerMotor('A_B', 'E-')])],
   },

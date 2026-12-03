@@ -317,8 +317,13 @@ think makes it better"), for review:
   …", Open it or Dismiss); opening it replaces the program open there, and its Undo brings that
   back.
 
+**Right on the spot** (7-8, 2026-12-04 night; 83 levels): the parcel goes on a 60 mm X, at a
+distance that is not round; 📏 Measure from the parcel to the X gives it (228 mm). WRO pieces often
+go on a small mark, not just into a big area.
+
 **And three more** (2026-12-04, night; 82 levels): 3-9 The right-hand sensor (a card only D
-drives over: choose the sensor in the block), 5-7 Predict the corners (a block of your own used
+drives over: choose the sensor in the block; a fourth review moved the card to be centred under
+D, 16 mm inside each edge, where at first D ran along its edge with no margin), 5-7 Predict the corners (a block of your own used
 three times) and 7-7 Forgot to let go (fix: the claw never opens, so the parcel comes back).
 
 **Three more levels** (2026-12-04, night; 79 levels): 8-8 Outside the loop (fix: the claw's block

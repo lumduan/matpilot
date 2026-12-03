@@ -69,9 +69,12 @@ const signs = (two: boolean) =>
         ]),
   ]);
 
-/** A red card on the right of the robot's way at `x`: only sensor D (on the right) passes over it. */
+/**
+ * A red card on the right of the robot's way at `x`, centred under sensor D (y 434): only D
+ * passes over it, 16 mm inside each of its edges; C (y 466) passes 16 mm above it.
+ */
 const rightCard = (x: number): Zone[] => [
-  zone('card', 'red card', 'plain', 'red', x, 404, 60, 30),
+  zone('card', 'red card', 'plain', 'red', x, 418, 60, 32),
   { ...zone('at-card', 'red card', 'goal', 'grey', x - 70, 0, 110, 900), hidden: true },
 ];
 
@@ -357,7 +360,7 @@ const levels: Level[] = [
     ],
     best: 1,
     hints: [
-      '“move forward until C sees red” never stops here: C drives past the card, on the other side.',
+      '“move forward until C sees red” never stops here: C is on the robot’s left, and the card is on its right, so C never passes over it.',
       'The move-until block lets you choose the sensor: tap C and choose D.',
       'Use “move forward until D sees red”.',
     ],
