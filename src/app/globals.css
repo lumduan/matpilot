@@ -5688,8 +5688,13 @@ code {
   margin-top: 0.6rem;
 }
 
-/* Printing a certificate prints only the certificate. */
+/* Printing a certificate prints only the certificate, on one page: the rest of the map is taken
+   out of the page, not only hidden, or it would still fill pages after it. */
 @media print {
+  body:has(.learn-certificate-overlay) .learn-map > :not(.learn-certificate-overlay) {
+    display: none;
+  }
+
   body:has(.learn-certificate-overlay) * {
     visibility: hidden;
   }
@@ -5701,8 +5706,7 @@ code {
   }
 
   body:has(.learn-certificate-overlay) .learn-certificate-overlay {
-    position: absolute;
-    inset: 0;
+    position: static;
     display: block;
     padding: 0;
     background: none;
