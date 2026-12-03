@@ -11,6 +11,7 @@ import * as Blockly from 'blockly/core';
 import { loadMicroPython } from '@micropython/micropython-webassembly-pyscript';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { generateTabs } from '../blocks/generator';
+import { tapeProblems } from '../controller/tape';
 import { loadWorkspace, registerBlocks } from '../blocks/register';
 import { MAIN_TAB_ID, linkTab, type ProgramTab } from '../blocks/tabs';
 import { readLdraw } from '../ldraw/model';
@@ -27,6 +28,7 @@ import { levelTrials, solutionWorkspace, startWorkspace, type Level, type Trial 
 import { programShape, programWorkspace, type WorkspaceState } from './program';
 import { levelSimInput } from './run-input';
 import { scenePixels, zoneAt } from './scene';
+import { townProps } from './town-props';
 
 const text = readFileSync(join(process.cwd(), 'src/lib/ldraw/fixtures', COURSE_ROBOT_FILE), 'utf8');
 const table = realBoxTable();
@@ -111,6 +113,11 @@ describe('the course', () => {
         if ('parcel' in goal) expect(parcels, `${level.id}: ${goal.parcel}`).toContain(goal.parcel);
       }
       expect(level.hints.length, level.id).toBeGreaterThanOrEqual(2);
+      if (level.controller) {
+        // A recording is well made, and ends with Menu, which ends a controller program.
+        expect(tapeProblems(level.controller), level.id).toEqual([]);
+        expect(level.controller.at(-1)?.buttons, level.id).toEqual(['MENU']);
+      }
       // The robot starts on the mat.
       expect(level.start.xMm).toBeGreaterThan(0);
       expect(level.start.xMm).toBeLessThan(level.scene.widthMm);
@@ -119,6 +126,9 @@ describe('the course', () => {
     }
   });
 });
+
+/** A house model's half size (town-props.ts) and half the robot's width, mm. */
+const HOUSE_CLEAR_MM = 40 + 60;
 
 /** A level's runs are whole simulations (some of a loop that runs until the time is up). */
 const RUNS_MS = 30_000;
@@ -155,6 +165,21 @@ describe.each(
       if (level.prediction) {
         const end = runs[0]!.result.frames.at(-1)!.pose;
         expect(zoneAt(level.scene, end.xMm, end.yMm)?.id).toBe(level.prediction.answer);
+      }
+      // In 3D, the robot never drives through a house: the middle of the robot stays clear of
+      // each house model by more than half the robot's width.
+      for (const { trial, result } of runs) {
+        const houses = townProps(trial.scene, trial.start ?? level.start).filter(
+          (prop) => prop.kind === 'house',
+        );
+        for (const house of houses) {
+          const through = result.frames.find(
+            (frame) =>
+              Math.abs(frame.pose.xMm - house.xMm) < HOUSE_CLEAR_MM &&
+              Math.abs(frame.pose.yMm - house.yMm) < HOUSE_CLEAR_MM,
+          );
+          expect(through && `${trial.label}: a house at ${house.xMm}, ${house.yMm}`).toBeFalsy();
+        }
       }
     },
     RUNS_MS,

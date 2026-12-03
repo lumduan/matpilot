@@ -5768,6 +5768,43 @@ code {
 }
 
 .learn-story,
+.learn-tape {
+  margin: 0.6rem 0;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+
+.learn-tape h3 {
+  margin: 0 0 0.3rem;
+  font-size: 0.95rem;
+}
+
+.learn-tape ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.88rem;
+}
+
+.learn-tape li {
+  padding: 0.1rem 0.3rem;
+  border-radius: 0.3rem;
+}
+
+.learn-tape-time {
+  display: inline-block;
+  min-width: 3.2rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.learn-tape-now {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  font-weight: 600;
+}
+
 .learn-goal {
   margin: 0;
 }

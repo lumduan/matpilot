@@ -68,10 +68,10 @@ export const PICTURES = {
     width: 1280,
     height: 800,
     marks: {
-      goal: [30.6, 30.7],
+      goal: [30.6, 35.3],
       view: [82.3, 19.0],
       blocks: [68.8, 70.9],
-      result: [30.6, 46.0],
+      result: [30.6, 50.7],
     },
   },
   'learn-map': {

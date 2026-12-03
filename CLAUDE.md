@@ -130,7 +130,8 @@ entry in [NOTICE](NOTICE).
   - `src/lib/controller/`: the Xbox controller as block programs report it
     ([ADR 0012](docs/adr/0012-controller-blocks.md)): the `@xbx` lines, their button order (the
     generator writes the same list), and the state the Controller pane shows. The hub reads the
-    controller; the page only displays it.
+    controller; the page only displays it. `tape.ts` is a driver's recording of the controller,
+    which the simulation's `XboxController` plays back in a Learn level (ADR 0022, unit 8).
   - `src/lib/robots/`: robot profiles ([ADR 0016](docs/adr/0016-robots-and-mats.md)): the
     profile and its `.matpilot-robot.json` file (`profile.ts`), its speeds by the firmware's
     rules (`motion.ts`, every Pybricks fact cited there), short drive-base programs

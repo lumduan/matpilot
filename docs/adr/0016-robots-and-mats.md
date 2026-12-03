@@ -387,6 +387,8 @@ words: build the fields as recommended first; using them will show what to add o
     sensors a program read. ➡️ SUPERSEDED THE SAME DAY by 7d: sensors read the mat (see "Built:
     step 7d" below); the page now lists only sensors the robot does not have.
   - **The Xbox controller** ends the run with a message: the mat cannot drive it yet.
+    ➡️ Since 2026-12-03 a run can carry a driver's recording (ADR 0022, unit 8), and then the
+    program's controller plays it back; the Mats page's runs have none, so this still holds there.
   - Stop, brake and hold all stop at once; nothing slips or bumps.
 - **The result** (`src/lib/sim/review.ts`): how the run ended (finished, time limit, an error
   with its file and line, something not supported), whether the robot stayed on the mat, touched

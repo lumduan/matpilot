@@ -182,8 +182,12 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
       colours[parcel.id] = hexColour(SCENE_RGB[parcel.colour]);
     }
     for (const block of trial.scene.obstacles) colours[block.id] = 0x8a8f99;
-    return { colours, props: townProps(trial.scene), snaps: rulerSnaps(trial.scene) };
-  }, [trial]);
+    return {
+      colours,
+      props: townProps(trial.scene, trial.start ?? level.start),
+      snaps: rulerSnaps(trial.scene),
+    };
+  }, [trial, level]);
   // The 3D view's pictures, one for each version of the mat (the page is made anew per level).
   useEffect(() => {
     let live = true;

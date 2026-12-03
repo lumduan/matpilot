@@ -213,3 +213,23 @@ export const number = (value: number): BlockState => ({
   type: 'math_number',
   fields: { NUM: value },
 });
+
+/** "repeat forever": the blocks inside, again and again, until the program is stopped. */
+export const forever = (body: readonly BlockState[] = []): BlockState => {
+  const inside = chain(body);
+  return { type: 'mp_forever', ...(inside ? { inputs: { DO: { block: inside } } } : {}) };
+};
+
+/** "drive with the controller: …" (ADR 0012): one stick, two sticks (tank), or racing. */
+export const controllerDrive = (
+  style: 'ONE_STICK' | 'TANK' | 'RACING' = 'ONE_STICK',
+): BlockState => ({
+  type: 'mp_ctrl_drive',
+  fields: { STYLE: style },
+});
+
+/** "… runs motors …" (ADR 0012): a button pair, stick or trigger runs the motors, e.g. `E-`. */
+export const controllerMotor = (source = 'A_B', motors = 'E-'): BlockState => ({
+  type: 'mp_ctrl_motor',
+  fields: { SOURCE: source, MOTORS: motors },
+});

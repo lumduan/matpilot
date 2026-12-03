@@ -5,6 +5,7 @@
  * runs through the simulation, so every level is shown to be solvable with its own blocks.
  */
 import type { FlyoutItem } from '../blocks/toolbox';
+import type { ControllerTape } from '../controller/tape';
 import { programWorkspace, type BlockState, type WorkspaceState } from './program';
 import type { Scene } from './scene';
 
@@ -94,6 +95,12 @@ export interface Level {
   readonly prediction?: Prediction;
   /** A run stops after this long; 30 s when not given. */
   readonly seconds?: number;
+  /**
+   * A driver's recording of the Xbox controller (unit 8, ../controller/tape.ts), played back to
+   * the program from the moment it connects the controller. Without one, a program that uses the
+   * controller cannot run on the level's mat.
+   */
+  readonly controller?: ControllerTape;
   /** Variables the level starts with, so its blocks can use them (unit 6). */
   readonly variables?: readonly string[];
   /** Blocks of your own the level starts with, each a "define" block (unit 5). */

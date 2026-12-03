@@ -98,6 +98,14 @@ export default function LearnDocs() {
             guesses passes one version; a program that looks with the colour sensor passes them all.
           </li>
           <li>
+            <strong>🎮 The driver’s recording:</strong> in the controller levels, a driver’s drive
+            with the Xbox controller was recorded, and it plays back to your program on the mat: the
+            sticks, the triggers and the buttons, moment by moment. The recording is listed beside
+            the story, and while the run plays, the moment your program is reading is marked. Your
+            job is the program that turns the driver’s hands into the robot’s moves; on the real
+            robot, the same program follows the real controller.
+          </li>
+          <li>
             Your progress and your programs stay in this browser. Nothing is sent anywhere, and no
             account is needed. <strong>Start over</strong> puts a level’s own program back.
           </li>

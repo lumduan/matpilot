@@ -19,6 +19,7 @@ describe('levelIdea', () => {
     expect(levelIdea(byId('sure-1'))).toBe('line up');
     expect(levelIdea(byId('sure-2'))).toBe('wall');
     expect(levelIdea(byId('mission-1'))).toBe('claw');
+    expect(levelIdea(byId('controller-4'))).toBe('controller');
   });
 });
 

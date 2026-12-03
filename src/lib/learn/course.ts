@@ -5,6 +5,7 @@
 import type { Level, Unit } from './level';
 import { BUILD } from './units/build';
 import { CLAW_UNIT } from './units/claw';
+import { CONTROLLER_UNIT } from './units/controller';
 import { FUNCTIONS } from './units/functions';
 import { LINES } from './units/lines';
 import { LOOPS } from './units/loops';
@@ -13,14 +14,6 @@ import { MOVES } from './units/moves';
 import { SENSORS } from './units/sensors';
 import { SURE } from './units/sure';
 import { VARIABLES } from './units/variables';
-
-const coming = (id: string, number: number, title: string, about: string): Unit => ({
-  id,
-  number,
-  title,
-  about,
-  levels: [],
-});
 
 export const UNITS: readonly Unit[] = [
   BUILD,
@@ -31,7 +24,7 @@ export const UNITS: readonly Unit[] = [
   FUNCTIONS,
   VARIABLES,
   CLAW_UNIT,
-  coming('controller', 8, 'The controller', 'Drive with the Xbox controller.'),
+  CONTROLLER_UNIT,
   SURE,
   MISSION,
 ];

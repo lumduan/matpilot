@@ -18,6 +18,12 @@
  * `finally` runs and stops its motors (FW bricks/_common/micropython.c#L44-L56, cited in
  * ../blocks/pybricks.ts). A JavaScript exception cannot do this: MicroPython's WebAssembly port
  * ends the whole run on one, without running `finally`.
+ *
+ * The Xbox controller is a recording (../controller/tape.ts, ADR 0022 unit 8) when the run has
+ * one: connecting succeeds at once, and the sticks, triggers and buttons read as the recording
+ * says at that moment, in the ranges Pybricks gives them (cited in ../blocks/pybricks.ts). Its
+ * dead zone is not applied: a recording's values are whole pushes, never a stick's drift. Rumble
+ * does nothing. Without a recording, the program cannot run on the mat.
  */
 import { XBOX_BUTTONS } from '../controller/xbox';
 import {
@@ -486,11 +492,37 @@ class PrimeHub:
 `;
 
 const IODEVICES = `import _sim
+from pybricks.parameters import Button
+
+
+class _XboxButtons:
+    def pressed(self):
+        _sim.tick()
+        names = _sim.xbox_buttons()
+        return set(getattr(Button, name) for name in names.split(',') if name)
 
 
 class XboxController:
-    def __init__(self, *args, **kwargs):
-        _sim.unsupported('the Xbox controller')
+    # A run with a recorded controller (../controller/tape.ts) plays it back from the moment the
+    # program connects; without one, the simulation cannot run the program.
+    def __init__(self, joystick_deadzone=10, name=None, timeout=10000, connect=True):
+        _sim.xbox_connect()
+        self.buttons = _XboxButtons()
+
+    def joystick_left(self):
+        _sim.tick()
+        return (_sim.xbox_value(0), _sim.xbox_value(1))
+
+    def joystick_right(self):
+        _sim.tick()
+        return (_sim.xbox_value(2), _sim.xbox_value(3))
+
+    def triggers(self):
+        _sim.tick()
+        return (_sim.xbox_value(4), _sim.xbox_value(5))
+
+    def rumble(self, power=100, duration=200, count=1, delay=100):
+        _sim.tick()
 `;
 
 /** Calls that may run after the halt, while the program's `finally` stops its motors. */

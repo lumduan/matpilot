@@ -68,7 +68,10 @@ They also asked for an emphasis on code through problem solving, "เช่น �
     Parcel Town gets little models for the look only, which nothing meets
     (`src/lib/learn/town-props.ts`, added 2026-12-03): a house beside each house zone, never on
     it, where the robot stops; flowers in a flower bed; trees in a park; a building on a city
-    block.
+    block. Found while building unit 8: a house stood above its zone, so a robot driving down
+    into a house below the street drove through it in 3D. Since then the house stands on the
+    side of its zone away from the robot's start, and `levels.test.ts` checks that no solution
+    drives through a house.
   - Three cameras, from the mockup: the whole mat, from above, and following the robot from
     behind (`CameraView`, added 2026-12-03).
   - A ruler, asked for by the maintainer on 2026-12-03 ("ควรจะมีเครื่องมือ เช่นไม้บรรทัดช่วยวัด
@@ -199,6 +202,29 @@ A second batch the same day brought the course to 44 levels: a hexagon (repeat 6
 way to decide where to go (three versions of the mat: one, two or three blue cards), how far a
 growing "side" goes (predict), and a parcel carried round a flower bed.
 
+Then unit 8, The controller (5 levels, 2026-12-03), with the controller as a **driver's
+recording**: the operator chose "ทำแบบเล่นปุ่มที่บันทึกไว้ในด่านก่อน" ("do it with recorded button
+presses first"), before a live controller.
+
+- A level can carry a recording (`controller`, `src/lib/controller/tape.ts`): what the driver
+  does with the sticks, triggers and buttons, moment by moment, each moment held until the next,
+  counted from when the program connects the controller. The simulation's `XboxController` plays
+  it back, in the ranges Pybricks gives (`src/lib/sim/pybricks.ts`; the citations are in
+  `src/lib/blocks/pybricks.ts`). Every recording starts with the controller connecting, then a
+  pause: the program's two beeps take 200 ms, and a move during them would be cut short. Each
+  ends with Menu, which ends the program (ADR 0012).
+- The level page shows the recording beside the story, and marks the moment the program is
+  reading while the run plays back.
+- The levels: drive with one stick, and see that a controller block reads the controller only
+  when it runs, so it goes in "repeat forever"; a tank driver's recording with a one-stick
+  program to fix; a racing-style program to predict (steering with no trigger turns on the
+  spot); the claw on A and B, with both blocks in one loop; and a driver who uses the bumpers,
+  so the claw's buttons must change.
+- The recordings' times come from the course robot's speeds at full stick, measured in the
+  simulation: about 195 mm/s straight and 167°/s turning.
+- Still to come: a live controller (the browser's Gamepad API, and a run worked out as it
+  goes rather than first and then played back), and making a recording of your own.
+
 Found while building unit 7: in the simulation, a parcel the claw's back touches while the robot
 drives slides on about 4 cm, out of the fingers' reach, and then the claw turns without ever
 stalling. So the claw levels place the parcel where a 250 mm drive stops 4 mm short of it, and a
@@ -207,8 +233,9 @@ hard. The map shows a unit with no levels yet as coming.
 
 ## Not yet decided, or not built
 
-- **The controller in the simulation** (unit 8). Today a run that uses the Xbox controller stops
-  as not supported. It needs:
+- **A live controller in the simulation.** ➡️ Unit 8 is built with recorded controllers (see
+  "The units" above); outside its levels, a run that uses the Xbox controller still stops as not
+  supported. Driving live needs:
   - the browser's Gamepad API, so a controller plugged into the computer drives the robot on
     screen;
   - a real-time mode, because today a run is worked out first and then played back.

@@ -20,6 +20,7 @@ import { place } from '../geometry/rect';
 import { PYBRICKS_FILES, simModule } from './pybricks';
 import { MovableObjects, movable, solidFootprint, type Rapier, type Solid } from '../physics/world';
 import type { SimContact, SimPhysics } from './engine';
+import { stateAt, type ControllerTape } from '../controller/tape';
 import { boxRect, type MovingGeometry, type RobotBox } from '../ldraw/moving';
 import {
   DEFAULT_COLORS,
@@ -74,6 +75,11 @@ export interface SimInput {
     /** The boxes of its parts that do not move; absent: its outline as one box. */
     readonly body?: readonly RobotBox[];
   } | null;
+  /**
+   * A recorded controller (ADR 0022, unit 8): the program's XboxController plays it back from
+   * the moment it connects. Absent or `null`: the program cannot use a controller on the mat.
+   */
+  readonly controller?: ControllerTape | null;
 }
 
 export interface SimSensor {
@@ -265,6 +271,10 @@ export async function runProgram(
     return rawFromColor(spotColor(input.mat.pixels, on.at));
   };
   let unsupported: string | null = null;
+  // When the program connected its recorded controller, on the virtual clock.
+  let connectedAt: number | null = null;
+  const controllerNow = () =>
+    stateAt(input.controller ?? [], connectedAt === null ? 0 : sim.time - connectedAt);
   let programDrive: SimResult['programDrive'] = null;
 
   const mp = await load({
@@ -387,6 +397,12 @@ export async function runProgram(
     },
     hub_event: (kind: unknown, text: unknown) =>
       hubEvent(String(kind) as SimEvent['kind'], String(text)),
+    xbox_connect: () => {
+      if (!input.controller) unsupported = 'the Xbox controller';
+      else connectedAt = sim.time;
+    },
+    xbox_value: (index: unknown) => controllerNow().values[Number(index)] ?? 0,
+    xbox_buttons: () => controllerNow().buttons.join(','),
   };
   mp.registerJsModule('_simjs', bridge);
   mp.FS.writeFile('/_sim.py', simModule(Object.keys(bridge)));
