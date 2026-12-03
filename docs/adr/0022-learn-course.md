@@ -134,7 +134,11 @@ Unit 1 was built first (7 levels), then unit 2 the same day (5 levels: round the
 stairs, a loop to fix, a loop to predict, and a loop inside a loop), then unit 3 (5 levels: drive
 until red, blue or green at a card, little steps until yellow, a question to fix, a decision to
 predict). The course robot has two colour sensors and no distance or touch sensor, so unit 3 is
-about colours. The others follow, easy to
+about colours. Then unit 4 (5 levels: follow a bending road between the two sensors to a line
+across it, follow one edge for a distance, line up on a line to drive straight into a narrow
+garage, a follower with its sensors swapped to fix, and a side road taken at a crossing). On line
+levels the houses stand beside the roads and the place to stop is a hidden zone: a coloured zone
+under a road looks like a line to the sensors (a green house stopped the first follower early). The others follow, easy to
 hard. The map shows a unit with no levels yet as coming.
 
 ## Not yet decided, or not built

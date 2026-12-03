@@ -50,7 +50,9 @@ export function useLevelEditor(
           meta: { name: level.title, github: null, robot },
           toolbox: level.blocks,
           // On a phone, the blocks to choose from go along the top, a little smaller.
-          ...(narrow.matches ? { toolboxOnTop: true, startScale: 0.75 } : { startScale: 0.9 }),
+          ...(narrow.matches
+            ? { toolboxOnTop: true, startScale: 0.75 }
+            : { startScale: level.blockScale ?? 0.9 }),
           onChange: (next, saved) => {
             const main = (saved.tabs[0]?.workspace ?? null) as WorkspaceState | null;
             setProgram(next);

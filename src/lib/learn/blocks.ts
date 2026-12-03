@@ -93,3 +93,26 @@ export const repeatUntil = (
     },
   };
 };
+
+/** "follow the line between … and … until both see a crossing line" (ADR 0021). */
+export const followBetweenUntil = (left = 'C', right = 'D'): BlockState => ({
+  type: 'mp_follow_between_until',
+  fields: { LEFT_PORT: left, RIGHT_PORT: right },
+});
+
+/** "follow the line with … on its … edge for … mm" (ADR 0021). */
+export const followLine = (
+  mm: number,
+  port = 'D',
+  edge: 'LEFT' | 'RIGHT' = 'LEFT',
+): BlockState => ({
+  type: 'mp_follow_line',
+  fields: { PORT: port, EDGE: edge },
+  inputs: { MM: num(mm) },
+});
+
+/** "line up on the line going … with … on the left and … on the right" (ADR 0021). */
+export const lineUp = (direction: 'FORWARD' | 'BACKWARD' = 'FORWARD'): BlockState => ({
+  type: 'mp_line_up',
+  fields: { DIRECTION: direction, LEFT_PORT: 'C', RIGHT_PORT: 'D' },
+});

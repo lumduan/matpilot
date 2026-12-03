@@ -1,0 +1,259 @@
+/**
+ * Unit 4, Lines (ADR 0022): Parcel Town's black roads, 20 mm wide, and the course robot's two
+ * colour sensors, 32 mm apart: one on each side of a road (ADR 0021's spacing for a 20 mm line).
+ * Follow a road to a crossing line wherever it bends, follow one edge for a distance, line up on a
+ * line to drive straight into a narrow garage, fix a follower with its sensors swapped, and take
+ * a road through a junction.
+ */
+import { followBetweenUntil, followLine, lineUp, move, offer, turn } from '../blocks';
+import type { Level, Unit } from '../level';
+import type { Road } from '../scene';
+import { depot, town as scene, zone } from './town';
+
+/** A quarter circle of road from `from`, turning left (counter-clockwise) about `centre`. */
+function arc(centre: readonly [number, number], radius: number, fromDeg: number, toDeg: number) {
+  const points: [number, number][] = [];
+  const step = fromDeg < toDeg ? 5 : -5;
+  for (let deg = fromDeg; step > 0 ? deg <= toDeg : deg >= toDeg; deg += step) {
+    const a = (deg * Math.PI) / 180;
+    points.push([
+      Math.round((centre[0] + radius * Math.cos(a)) * 10) / 10,
+      Math.round((centre[1] + radius * Math.sin(a)) * 10) / 10,
+    ]);
+  }
+  return points;
+}
+
+const ROAD = 20;
+const road = (points: (readonly [number, number])[]): Road => ({ points, widthMm: ROAD });
+/** A line across a road going up the mat at `x`, at height `y`. */
+const stopLine = (x: number, y: number): Road =>
+  road([
+    [x - 60, y],
+    [x + 60, y],
+  ]);
+
+/** The road east from the depot, bending north at `bendX`, to a stop line at `stopY`. */
+function bendRoad(bendX: number, stopY: number) {
+  const radius = 150;
+  return [
+    road([
+      [80, 300],
+      [bendX - radius, 300],
+      ...arc([bendX - radius, 300 + radius], radius, -90, 0),
+      [bendX, stopY + 40],
+    ]),
+    stopLine(bendX, stopY),
+  ];
+}
+
+/**
+ * Where a road ends at a house: the house beside the road, beyond its stop line, and the place
+ * before the line to stop in. A colour under the road would look like a line to the sensors.
+ */
+const houseAt = (x: number, y: number, label: string, colour: 'green' | 'blue' | 'yellow') => [
+  zone('house-picture', label, 'plain', colour, x + 25, y + 15, 170, 150),
+  { ...zone('house', label, 'goal', 'grey', x - 60, y - 90, 120, 110), hidden: true },
+];
+
+const bendScene = (bendX: number, stopY: number) =>
+  scene([depot(200, 300), ...houseAt(bendX, stopY, 'Green house', 'green')], {
+    grid: false,
+    roads: bendRoad(bendX, stopY),
+  });
+
+/** A road east through a crossing at `crossX`, and a road across it north to a stop line at `stopY`. */
+const junctionScene = (crossX: number, stopY: number) =>
+  scene([depot(200, 300), ...houseAt(crossX, stopY, 'Yellow house', 'yellow')], {
+    grid: false,
+    roads: [
+      road([
+        [80, 300],
+        [1120, 300],
+      ]),
+      // Across the road too, so both sensors find it: a crossing, not a T.
+      road([
+        [crossX, 200],
+        [crossX, stopY + 40],
+      ]),
+      stopLine(crossX, stopY),
+    ],
+  });
+
+const FOLLOW = [offer(followBetweenUntil())];
+
+const levels: Level[] = [
+  {
+    id: 'lines-1',
+    unit: 'lines',
+    title: 'Follow the road',
+    kind: 'build',
+    story:
+      'The road to the Green house bends, and not always in the same place. A black line across the road marks the house. The robot keeps the road between its two colour sensors.',
+    goal: 'Follow the road to the line across it at the Green house.',
+    label: 'Short road',
+    scene: bendScene(700, 700),
+    start: { xMm: 200, yMm: 300, headingDeg: 0 },
+    blocks: FOLLOW,
+    blockScale: 0.7,
+    program: [],
+    goals: [{ kind: 'robot-in', zone: 'house' }],
+    trials: [
+      {
+        label: 'Long road',
+        scene: bendScene(950, 620),
+        goals: [{ kind: 'robot-in', zone: 'house' }],
+      },
+    ],
+    best: 1,
+    hints: [
+      'One block can do it all: it follows the road and stops at the line across it.',
+      'Sensor C is on the robot’s left, D on its right: the road goes between them.',
+      'Use “follow the line between C and D until both see a crossing line”.',
+    ],
+    solution: [followBetweenUntil()],
+    blind: [move(500), turn(-90), move(380)],
+  },
+  {
+    id: 'lines-2',
+    unit: 'lines',
+    title: 'One edge of the road',
+    kind: 'build',
+    story:
+      'One sensor can follow a road too: it keeps to one edge of it, black on one side and white on the other. Follow the winding road to the Blue house.',
+    goal: 'Follow the road with one sensor and stop in the Blue house.',
+    scene: scene(
+      [
+        depot(200, 300),
+        zone('house-picture', 'Blue house', 'plain', 'blue', 800, 680, 200, 170),
+        { ...zone('house', 'Blue house', 'goal', 'grey', 800, 570, 200, 160), hidden: true },
+      ],
+      {
+        grid: false,
+        roads: [
+          road([
+            [80, 300],
+            [450, 300],
+            ...arc([450, 450], 150, -90, 0),
+            [600, 500],
+            ...arc([750, 500], 150, 180, 90).map(([x, y]) => [x, y] as [number, number]),
+            [1100, 650],
+          ]),
+        ],
+      },
+    ),
+    // Sensor D (16 mm right of the middle) starts on the road's lower edge.
+    start: { xMm: 200, yMm: 306, headingDeg: 0 },
+    blocks: [offer(followLine(300, 'D', 'RIGHT'))],
+    blockScale: 0.7,
+    program: [],
+    goals: [{ kind: 'robot-in', zone: 'house' }],
+    best: 1,
+    hints: [
+      'Sensor D, on the robot’s right, starts on the road’s right edge: the road is on its left.',
+      'The road from the depot to the Blue house is about 900 mm long.',
+      'Use “follow the line with D on its right edge for 900 mm”.',
+    ],
+    solution: [followLine(900, 'D', 'RIGHT')],
+  },
+  {
+    id: 'lines-3',
+    unit: 'lines',
+    title: 'Straight into the garage',
+    kind: 'build',
+    story:
+      'The robot starts a little crooked, and the garage is narrow. Line up on the black line first: then the robot points straight up the mat.',
+    goal: 'Park the whole robot inside the narrow garage.',
+    scene: scene([depot(400, 200), zone('garage', 'garage', 'goal', 'grey', 390, 560, 200, 260)], {
+      grid: false,
+      roads: [
+        road([
+          [100, 450],
+          [900, 450],
+        ]),
+      ],
+    }),
+    start: { xMm: 400, yMm: 200, headingDeg: 70 },
+    blocks: [offer(lineUp()), offer(move(100))],
+    blockScale: 0.7,
+    program: [],
+    goals: [{ kind: 'robot-inside', zone: 'garage' }],
+    best: 2,
+    hints: [
+      'Drive straight from the start and the robot ends crooked, half out of the garage.',
+      '“line up on the line” drives to the line and turns the robot until both sensors are on it.',
+      'line up on the line going forward, then move forward 250 mm.',
+    ],
+    solution: [lineUp(), move(250)],
+  },
+  {
+    id: 'lines-4',
+    unit: 'lines',
+    title: 'Crossed sensors',
+    kind: 'fix',
+    story:
+      'This follower should take the robot to the Green house, but it drives off the road. Look at which sensor is on which side.',
+    goal: 'Fix the follower so the robot reaches the Green house on both roads.',
+    label: 'Short road',
+    scene: bendScene(700, 700),
+    start: { xMm: 200, yMm: 300, headingDeg: 0 },
+    blocks: FOLLOW,
+    blockScale: 0.7,
+    program: [followBetweenUntil('D', 'C')],
+    goals: [{ kind: 'robot-in', zone: 'house' }],
+    trials: [
+      {
+        label: 'Long road',
+        scene: bendScene(950, 620),
+        goals: [{ kind: 'robot-in', zone: 'house' }],
+      },
+    ],
+    best: 1,
+    hints: [
+      'C is the sensor on the robot’s left, D the one on its right.',
+      'The block must name the left sensor first, then the right one.',
+      'Make it “follow the line between C and D …”.',
+    ],
+    solution: [followBetweenUntil()],
+    blind: [move(500), turn(-90), move(380)],
+  },
+  {
+    id: 'lines-5',
+    unit: 'lines',
+    title: 'Left at the crossing',
+    kind: 'challenge',
+    story:
+      'The Yellow house is up the road that turns off at the crossing, and the crossing is not always in the same place. Follow the road to the crossing, turn onto the side road, and follow it to the house.',
+    goal: 'Take the side road at the crossing to the Yellow house.',
+    label: 'Near crossing',
+    scene: junctionScene(700, 700),
+    start: { xMm: 200, yMm: 300, headingDeg: 0 },
+    blocks: [offer(followBetweenUntil()), offer(move(100)), offer(turn(90))],
+    blockScale: 0.7,
+    program: [],
+    goals: [{ kind: 'robot-in', zone: 'house' }],
+    trials: [
+      {
+        label: 'Far crossing',
+        scene: junctionScene(950, 620),
+        goals: [{ kind: 'robot-in', zone: 'house' }],
+      },
+    ],
+    best: 4,
+    hints: [
+      'The follower stops when both sensors see the side road: the crossing.',
+      'The sensors are 24 mm ahead of the wheels. Drive a little on, so the robot turns on the crossing, then turn left.',
+      'follow the line until both see a crossing line, move forward 30 mm, turn left 90°, follow the line until both see a crossing line.',
+    ],
+    solution: [followBetweenUntil(), move(30), turn(-90), followBetweenUntil()],
+    blind: [move(500), turn(-90), move(370)],
+  },
+];
+
+export const LINES: Unit = {
+  id: 'lines',
+  number: 4,
+  title: 'Lines',
+  about: 'Follow a road with the colour sensors, and line up on a line to know where you are.',
+  levels,
+};
