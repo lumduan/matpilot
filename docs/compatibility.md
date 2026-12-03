@@ -1101,7 +1101,11 @@ Check 25 is the example's claw as a build (ADR 0020, the example claw rebuilt, 2
     together, in opposite directions, and close on a 32 mm block; nothing slides along its axle.
     Note any part your set does not have. ➡️ Since 2026-12-01 the whole robot is pinned and the
     file has build steps: build all of it from Studio's Instruction Maker, and note any part that
-    does not fit where the steps put it.
+    does not fit where the steps put it. ➡️ Built 2026-12-03 (Robots results below): it went
+    together, but stood on its colour sensors with its ball caster in the air. Since then the
+    drive motors and wheels sit 4 studs further forward (ADR 0020, the example robot balanced):
+    move them, then check that it stands on its wheels and ball caster with both colour sensors
+    clear of the floor, and stays so when it stops after driving forward or backward.
 
 Check 26 is the Robots page's axle check (ADR 0020, built 2026-12-01).
 
@@ -1123,13 +1127,22 @@ check 8 is new.
 
 ### Robots results
 
-| Date       | Browser                               | OS         | Hub  | Firmware | Result                                                                                         |
-| ---------- | ------------------------------------- | ---------- | ---- | -------- | ---------------------------------------------------------------------------------------------- |
-| 2026-12-01 | BrickLink Studio (version not stated) | not stated | none | none     | Check 24, first half: the example claw robot as rebuilt in PR #83 opens with no "?" and no "!" |
+| Date       | Browser                               | OS         | Hub             | Firmware   | Result                                                                                         |
+| ---------- | ------------------------------------- | ---------- | --------------- | ---------- | ---------------------------------------------------------------------------------------------- |
+| 2026-12-01 | BrickLink Studio (version not stated) | not stated | none            | none       | Check 24, first half: the example claw robot as rebuilt in PR #83 opens with no "?" and no "!" |
+| 2026-12-03 | none (a build)                        | none       | SPIKE Prime hub | not stated | Check 25: the 74-part robot (PR #85) goes together, but tips forward onto its colour sensors   |
 
 Notes (2026-12-01 evening; the maintainer, a screenshot): the main model lists 23 entries, its 21
 parts and the two finger submodels. They will try building it next. The second half of check 24
 (a new Studio export opened on the Robots page) and check 25 (the claw, built) are not tried yet.
+
+Notes (2026-12-03; the maintainer, three photos): "แบบที่คุณทำมาต่อได้จริง" ("the design you made
+really does go together"), "รถล้มไปข้างหน้า ข้างหลังยก ทำให้ color sensor ติดกับพื้น" ("the car tips
+forward, its back lifts, so the colour sensors touch the floor"). Worked out from its parts, its
+weight was 2.4 mm behind the wheels' axle. The file now has the drive motors and wheels 4 studs
+further forward, which puts it 21 mm behind (ADR 0020, the example robot balanced); not built
+yet. The claw turned by hand (the rest of check 25) is not reported yet. The second half of check
+24 is still not tried.
 
 ## USB connection checks (milestone 11)
 

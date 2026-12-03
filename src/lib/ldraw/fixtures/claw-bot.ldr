@@ -5,51 +5,52 @@
 0 NumOfBricks:  74
 0 Front is -Z, up is -Y, so the robot's left is +X. The fingers are submodels with their origin on their axle (ADR 0020, D4).
 0 Every part is pinned, and each finger is locked to its axle, so the robot works as built; src/lib/ldraw/claw-build.test.ts checks it by the LDraw library's holes. The steps are a build order: Studio's Instruction Maker starts from them.
+0 The drive motors and wheels sit 4 studs forward of the frame's middle, so the robot's weight is about 21 mm behind the wheels' axle, between it and the ball caster; claw-build.test.ts checks that too, by the parts' weights.
 0 Written in the form BrickLink Studio exports, so Studio finds every part and MatPilot reads it as a Studio export (src/lib/ldraw/studio.ts): Studio's NumOfBricks lines, its names (the hub bb1142c01, the wheels 39367pb01, the medium motor 54696, the colour sensors 37308c01, the ball caster as its beam 39370 and its ball 52629) and its colours (the hub yellow; the motors and the frame medium azure; the sensors black).
 0 // The right drive motor, with two pins on its top
-1 322 -80 -70 0 0 1 0 -1 0 0 0 0 1 54675.dat
-1 0 -100 -120 -20 0 1 0 1 0 0 0 0 -1 2780.dat
-1 0 -100 -120 140 0 1 0 1 0 0 0 0 -1 2780.dat
+1 322 -80 -70 -80 0 1 0 -1 0 0 0 0 1 54675.dat
+1 0 -100 -120 -100 0 1 0 1 0 0 0 0 -1 2780.dat
+1 0 -100 -120 60 0 1 0 1 0 0 0 0 -1 2780.dat
 0 STEP
 0 // The left drive motor, with two pins on its top
-1 322 80 -70 0 0 -1 0 1 0 0 0 0 1 54675.dat
-1 0 100 -120 -20 0 1 0 1 0 0 0 0 -1 2780.dat
-1 0 100 -120 140 0 1 0 1 0 0 0 0 -1 2780.dat
+1 322 80 -70 -80 0 -1 0 1 0 0 0 0 1 54675.dat
+1 0 100 -120 -100 0 1 0 1 0 0 0 0 -1 2780.dat
+1 0 100 -120 60 0 1 0 1 0 0 0 0 -1 2780.dat
 0 STEP
 0 // The frame on both motors' pins
 1 322 0 -130 0 1 0 0 0 1 0 0 0 1 39790.dat
 0 STEP
 0 // Two beams across the motors' backs
-1 0 -80 -110 150 0 1 0 0 0 1 1 0 0 2780.dat
-1 0 80 -110 150 0 1 0 0 0 1 1 0 0 2780.dat
-1 0 -80 -30 150 0 1 0 0 0 1 1 0 0 2780.dat
-1 0 80 -30 150 0 1 0 0 0 1 1 0 0 2780.dat
-1 322 0 -110 160 0 0 1 1 0 0 0 1 0 40490.dat
-1 322 0 -30 160 0 0 1 1 0 0 0 1 0 40490.dat
+1 0 -80 -110 70 0 1 0 0 0 1 1 0 0 2780.dat
+1 0 80 -110 70 0 1 0 0 0 1 1 0 0 2780.dat
+1 0 -80 -30 70 0 1 0 0 0 1 1 0 0 2780.dat
+1 0 80 -30 70 0 1 0 0 0 1 1 0 0 2780.dat
+1 322 0 -110 80 0 0 1 1 0 0 0 1 0 40490.dat
+1 322 0 -30 80 0 0 1 1 0 0 0 1 0 40490.dat
 0 STEP
 0 // Two upright beams behind them
-1 0 -40 -110 170 0 1 0 0 0 1 1 0 0 2780.dat
-1 0 40 -110 170 0 1 0 0 0 1 1 0 0 2780.dat
-1 0 -40 -30 170 0 1 0 0 0 1 1 0 0 2780.dat
-1 0 40 -30 170 0 1 0 0 0 1 1 0 0 2780.dat
-1 71 -40 -70 180 -1 0 0 0 0 1 0 1 0 32316.dat
-1 71 40 -70 180 -1 0 0 0 0 1 0 1 0 32316.dat
+1 0 -40 -110 90 0 1 0 0 0 1 1 0 0 2780.dat
+1 0 40 -110 90 0 1 0 0 0 1 1 0 0 2780.dat
+1 0 -40 -30 90 0 1 0 0 0 1 1 0 0 2780.dat
+1 0 40 -30 90 0 1 0 0 0 1 1 0 0 2780.dat
+1 71 -40 -70 100 -1 0 0 0 0 1 0 1 0 32316.dat
+1 71 40 -70 100 -1 0 0 0 0 1 0 1 0 32316.dat
 0 STEP
 0 // The ball caster and its ball
-1 0 -40 -90 190 0 1 0 0 0 1 1 0 0 2780.dat
-1 0 40 -90 190 0 1 0 0 0 1 1 0 0 2780.dat
-1 0 -40 -50 190 0 1 0 0 0 1 1 0 0 2780.dat
-1 0 40 -50 190 0 1 0 0 0 1 1 0 0 2780.dat
-1 322 0 -70 200 0 0 1 0 1 0 -1 0 0 39370.dat
-1 15 0 -24 200 1 0 0 0 1 0 0 0 1 52629.dat
+1 0 -40 -90 110 0 1 0 0 0 1 1 0 0 2780.dat
+1 0 40 -90 110 0 1 0 0 0 1 1 0 0 2780.dat
+1 0 -40 -50 110 0 1 0 0 0 1 1 0 0 2780.dat
+1 0 40 -50 110 0 1 0 0 0 1 1 0 0 2780.dat
+1 322 0 -70 120 0 0 1 0 1 0 -1 0 0 39370.dat
+1 15 0 -24 120 1 0 0 0 1 0 0 0 1 52629.dat
 0 STEP
 0 // The wheels, two pins each into the motors' turning hubs
-1 0 -130 -90 0 1 0 0 0 1 0 0 0 1 2780.dat
-1 0 -130 -50 0 1 0 0 0 1 0 0 0 1 2780.dat
-1 0 130 -90 0 1 0 0 0 1 0 0 0 1 2780.dat
-1 0 130 -50 0 1 0 0 0 1 0 0 0 1 2780.dat
-1 0 -140 -70 0 0 0 1 0 1 0 -1 0 0 39367pb01.dat
-1 0 140 -70 0 0 0 -1 0 1 0 1 0 0 39367pb01.dat
+1 0 -130 -90 -80 1 0 0 0 1 0 0 0 1 2780.dat
+1 0 -130 -50 -80 1 0 0 0 1 0 0 0 1 2780.dat
+1 0 130 -90 -80 1 0 0 0 1 0 0 0 1 2780.dat
+1 0 130 -50 -80 1 0 0 0 1 0 0 0 1 2780.dat
+1 0 -140 -70 -80 0 0 1 0 1 0 -1 0 0 39367pb01.dat
+1 0 140 -70 -80 0 0 -1 0 1 0 1 0 0 39367pb01.dat
 0 STEP
 0 // Two 11-hole beams under the frame's front, held by long pins
 1 71 0 -110 -140 0 0 1 0 1 0 -1 0 0 32525.dat

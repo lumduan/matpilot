@@ -37,8 +37,8 @@ const block = (extra: Partial<Solid> = {}): Solid => ({
   id: 'g',
   name: 'Block',
   shape: 'box',
-  // Between the open fingers: its back just ahead of their short arms (88 + 3.6 mm), 32 mm square.
-  xMm: 300 + 88 + 3.6 + 0.5 + 16,
+  // Between the open fingers: its back just ahead of their short arms (56 + 3.6 mm), 32 mm square.
+  xMm: 300 + 56 + 3.6 + 0.5 + 16,
   yMm: 450,
   turnDeg: 0,
   lengthMm: 32,
@@ -86,9 +86,9 @@ describe('moving parts and a claw (ADR 0020, steps 13c and 13d)', () => {
       ['claw-right.ldr', 'E', 1],
       ['claw-left.ldr', 'E', -1],
     ]);
-    // The axles: 88 mm ahead, 8 mm right and left (two 16-tooth gears mesh 16 mm apart); the
+    // The axles: 56 mm ahead, 8 mm right and left (two 16-tooth gears mesh 16 mm apart); the
     // axis points down (LDraw's +Y).
-    expect(parts[0]!.point[0]).toBeCloseTo(88, 6);
+    expect(parts[0]!.point[0]).toBeCloseTo(56, 6);
     expect(parts[0]!.point[1]).toBeCloseTo(-8, 6);
     expect(parts[1]!.point[1]).toBeCloseTo(8, 6);
     expect(parts[0]!.direction).toEqual([0, 0, -1]);
@@ -126,12 +126,12 @@ print("done")
     expect(kinds).toEqual(expect.arrayContaining(['stall E', 'grip Block', 'release Block']));
     expect(kinds.indexOf('grip Block')).toBeLessThan(kinds.indexOf('release Block'));
     // Turned right a quarter and driven 200 mm with the block in the claw: the block is about
-    // 110 mm ahead of the axle, below the robot; it stays there when the robot backs away.
+    // 78 mm ahead of the axle, below the robot; it stays there when the robot backs away.
     const end = result.frames.at(-1)!;
     const object = end.objects![0]!;
     expect(Math.abs(object.xMm - 300)).toBeLessThan(12);
-    expect(object.yMm).toBeGreaterThan(130);
-    expect(object.yMm).toBeLessThan(165);
+    expect(object.yMm).toBeGreaterThan(162);
+    expect(object.yMm).toBeLessThan(197);
     expect(end.pose.yMm).toBeGreaterThan(380);
     expect(end.parts).toHaveLength(2);
   });
