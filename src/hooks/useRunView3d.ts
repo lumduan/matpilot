@@ -5,7 +5,7 @@ import { readLdraw } from '@/lib/ldraw/model';
 import { LDCONFIG_URL, packModel } from '@/lib/ldraw/pack';
 import type { BoxTable } from '@/lib/ldraw/parts';
 import { robotFromModel } from '@/lib/ldraw/robot-from-model';
-import type { CameraView, Prop, RunView } from '@/lib/ldraw/view3d';
+import type { CameraView, Measured, Prop, RulerSnap, RunView } from '@/lib/ldraw/view3d';
 import { solidsOfMat, type Mat } from '@/lib/mats/mat';
 import type { RobotProfile } from '@/lib/robots/profile';
 import { footprint } from '@/lib/robots/shape';
@@ -67,9 +67,12 @@ export function useRunView3d(
   learn?: {
     readonly colours: Readonly<Record<string, number>>;
     readonly props: readonly Prop[];
+    readonly snaps: readonly RulerSnap[];
   },
   /** Where a Learn level's view looks from. */
   cameraView: CameraView = 'whole',
+  /** The ruler (a Learn level): told what it measures, or `null` when it is off. */
+  onMeasure: ((measured: Measured | null) => void) | null = null,
 ) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const viewRef = useRef<RunView | null>(null);
@@ -127,7 +130,9 @@ export function useRunView3d(
         pushable: result.physics?.pushable ?? [],
         ldconfigUrl: LDCONFIG_URL,
         focus: result.frames[0]?.pose ?? { xMm: mat.widthMm / 2, yMm: mat.heightMm / 2 },
-        ...(learn ? { colours: learn.colours, props: learn.props, whole: true } : {}),
+        ...(learn
+          ? { colours: learn.colours, props: learn.props, snaps: learn.snaps, whole: true }
+          : {}),
       });
       if (!live) {
         view.dispose();
@@ -156,6 +161,17 @@ export function useRunView3d(
   useEffect(() => {
     if (state.status === 'ready') viewRef.current?.look(cameraView);
   }, [cameraView, state]);
+
+  // The ruler: on while `onMeasure` is given, on each new view too.
+  const measure = useRef(onMeasure);
+  useEffect(() => {
+    measure.current = onMeasure;
+  }, [onMeasure]);
+  const measuring = onMeasure !== null;
+  useEffect(() => {
+    if (state.status !== 'ready') return;
+    viewRef.current?.ruler(measuring ? (measured) => measure.current?.(measured) : null);
+  }, [measuring, state]);
 
   useEffect(() => {
     const view = viewRef.current;

@@ -2,7 +2,7 @@
 
 import { useLdrawBoxes } from '@/hooks/useLdrawBoxes';
 import { useRunView3d } from '@/hooks/useRunView3d';
-import type { CameraView, Prop } from '@/lib/ldraw/view3d';
+import type { CameraView, Measured, Prop, RulerSnap } from '@/lib/ldraw/view3d';
 import type { Mat } from '@/lib/mats/mat';
 import type { RobotProfile } from '@/lib/robots/profile';
 import type { SimResult } from '@/lib/sim/runner';
@@ -19,6 +19,7 @@ export function MatRun3d({
   time,
   learn,
   cameraView,
+  onMeasure,
 }: {
   result: SimResult;
   mat: Mat;
@@ -29,9 +30,12 @@ export function MatRun3d({
   learn?: {
     readonly colours: Readonly<Record<string, number>>;
     readonly props: readonly Prop[];
+    readonly snaps: readonly RulerSnap[];
   };
   /** Where a Learn level's view looks from. */
   cameraView?: CameraView;
+  /** The ruler: told what it measures; absent or `null` when it is off. */
+  onMeasure?: ((measured: Measured | null) => void) | null;
 }) {
   // The parts' sizes are loaded only here, and only for a robot made from a LEGO model.
   const boxes = useLdrawBoxes();
@@ -52,6 +56,7 @@ export function MatRun3d({
     time,
     learn,
     cameraView,
+    onMeasure ?? null,
   );
   return (
     <div className="mat-view mat-view-3d" data-testid="mat-3d" data-status={state.status}>

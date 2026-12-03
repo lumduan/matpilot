@@ -71,6 +71,12 @@ They also asked for an emphasis on code through problem solving, "เช่น �
     block.
   - Three cameras, from the mockup: the whole mat, from above, and following the robot from
     behind (`CameraView`, added 2026-12-03).
+  - A ruler, asked for by the maintainer on 2026-12-03 ("ควรจะมีเครื่องมือ เช่นไม้บรรทัดช่วยวัด
+    … จะได้ลองวัดแล้วใส่ค่าถูก ไม่ต้องลองผิดถูก", "there should be a tool such as a ruler to
+    measure with, so he can measure and type the right value instead of trial and error"):
+    📏 Measure, then a tap on the mat for each end. An end near the robot's middle, a zone's
+    middle or a parcel snaps to it; any other to 5 mm. It says, for example, "450 mm from the
+    robot's middle to the middle of the Green house".
 
 ## How a level works
 
@@ -172,6 +178,11 @@ Then unit 9, Make it sure (4 levels), and unit 0, Build your robot (3 guides), t
   Studio's steps with `claw-bot.ldr`, plug each cable into its port, put Pybricks on the hub),
   ticked off one by one beside the robot in 3D. They have no blocks, and pass when every step is
   ticked.
+
+A second batch the same day brought the course to 44 levels: a hexagon (repeat 6 times, turn
+60°), the second red line (drive off the first before looking again), counting blue cards on the
+way to decide where to go (three versions of the mat: one, two or three blue cards), how far a
+growing "side" goes (predict), and a parcel carried round a flower bed.
 
 Found while building unit 7: in the simulation, a parcel the claw's back touches while the robot
 drives slides on about 4 cm, out of the fingers' reach, and then the claw turns without ever

@@ -160,6 +160,36 @@ const levels: Level[] = [
     ],
     solution: [repeat(2, [repeat(4, [move(300), turn(-90)]), move(400)])],
   },
+  {
+    id: 'loops-6',
+    unit: 'loops',
+    title: 'Round the hexagon',
+    kind: 'challenge',
+    story:
+      'The new park is a hexagon: six sides the same, six turns the same. Drive round it past both flags and back to the start. How far must each turn be, if all six turns make one whole turn, 360°?',
+    goal: 'Drive the six sides past both flags and back to the start, with a repeat block.',
+    scene: scene([
+      zone('start', 'start', 'start', 'grey', 430, 190, 140, 120),
+      flag('flag-1', 'flag 1', 800, 423),
+      flag('flag-2', 'flag 2', 500, 596),
+    ]),
+    start: { xMm: 500, yMm: 250, headingDeg: 0 },
+    blocks: BLOCKS,
+    program: [],
+    goals: [
+      { kind: 'visit', zone: 'flag-1' },
+      { kind: 'visit', zone: 'flag-2' },
+      { kind: 'robot-in', zone: 'start' },
+      LOOP,
+    ],
+    best: 3,
+    hints: [
+      'Each side is 200 mm long, with a left turn after it.',
+      'Six turns make one whole turn of 360°: each turn is 360 ÷ 6.',
+      'repeat 6 times: move forward 200 mm, turn left 60°.',
+    ],
+    solution: [repeat(6, [move(200), turn(-60)])],
+  },
 ];
 
 export const LOOPS: Unit = {

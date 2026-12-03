@@ -3,7 +3,7 @@
  * stands beside each house zone (not on it, where the robot stops), flowers grow in a flower bed,
  * trees in a park, and a building fills a city block the robot drives round.
  */
-import type { Prop } from '../ldraw/view3d';
+import type { Prop, RulerSnap } from '../ldraw/view3d';
 import { SCENE_RGB, type Scene, type Zone } from './scene';
 
 export const hexColour = (rgb: readonly [number, number, number]) =>
@@ -77,4 +77,25 @@ export function townProps(scene: Scene): Prop[] {
     }
   }
   return props;
+}
+
+/**
+ * Where the ruler's ends snap to (ADR 0022): the middle of each zone that is drawn and of each
+ * parcel. (The robot's middle is always one too: the 3D view adds it.)
+ */
+export function rulerSnaps(scene: Scene): RulerSnap[] {
+  return [
+    ...scene.zones
+      .filter((zone) => !zone.hidden)
+      .map((zone) => ({
+        xMm: zone.xMm + zone.widthMm / 2,
+        yMm: zone.yMm + zone.heightMm / 2,
+        label: `the middle of the ${zone.label}`,
+      })),
+    ...scene.parcels.map((parcel) => ({
+      xMm: parcel.xMm,
+      yMm: parcel.yMm,
+      label: `the ${parcel.label}`,
+    })),
+  ];
 }

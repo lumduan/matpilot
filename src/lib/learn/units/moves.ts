@@ -33,7 +33,7 @@ const levels: Level[] = [
     best: 1,
     hints: [
       'Each square of the grid on the mat is 100 mm (10 cm) across.',
-      'Count the squares from the middle of the robot to the middle of the Green house.',
+      'Press 📏 Measure, then tap the robot’s middle and the Green house’s middle: the ruler says how far it is.',
       'Change the move block to “move forward for 450 mm”.',
     ],
     solution: [move(450)],

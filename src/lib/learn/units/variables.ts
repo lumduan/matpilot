@@ -6,11 +6,13 @@
 import {
   changeVariable,
   colour,
+  colourIs,
   colourSeen,
   compare,
   ifElse,
   move,
   moveBy,
+  number,
   offer,
   repeat,
   setNumber,
@@ -20,6 +22,19 @@ import {
 } from '../blocks';
 import type { Level, Unit } from '../level';
 import { flag, town as scene, zone } from './town';
+
+/** Three places along the street, each with a blue card or nothing, and the two houses. */
+const countStreet = (cards: readonly [boolean, boolean, boolean]) =>
+  scene([
+    zone('start', 'start', 'start', 'grey', 60, 380, 180, 140),
+    ...cards.flatMap((blue, index) =>
+      blue
+        ? [zone(`card-${index + 1}`, 'Blue card', 'plain', 'blue', 284 + 150 * index, 410, 80, 80)]
+        : [],
+    ),
+    zone('blue', 'Blue house', 'goal', 'blue', 500, 650, 200, 200),
+    zone('green', 'Green house', 'goal', 'green', 500, 50, 200, 200),
+  ]);
 
 /** The card the robot starts on, a long street, and the two houses at its far end. */
 const remember = (card: 'blue' | 'green') =>
@@ -124,12 +139,107 @@ const levels: Level[] = [
       repeat(5, [moveBy(variable('side')), turn(-90), changeVariable('side', 100)]),
     ],
   },
+  {
+    id: 'variables-3',
+    unit: 'variables',
+    title: 'Count the blue cards',
+    kind: 'challenge',
+    story:
+      'Three places on the street may have a blue card, or nothing. Count the blue cards on the way. Two or more: the parcel goes up to the Blue house. Fewer: down to the Green house. WRO mats hide things like this, and a robot that counts wins.',
+    goal: 'Count the blue cards, then go up if there are two or more, down if not.',
+    label: 'Two blue cards',
+    scene: countStreet([true, false, true]),
+    start: { xMm: 150, yMm: 450, headingDeg: 0 },
+    variables: ['count'],
+    blockScale: 0.75,
+    blocks: [
+      offer(setNumber('count', 0)),
+      offer(repeat(3)),
+      offer(move(150)),
+      offer(ifElse()),
+      offer(colourIs('BLUE')),
+      offer(changeVariable('count', 1)),
+      offer(compare(undefined, undefined, 'GT')),
+      offer(variable('count')),
+      offer(number(1)),
+      offer(turn(90)),
+    ],
+    program: [],
+    goals: [{ kind: 'robot-in', zone: 'blue' }],
+    trials: [
+      {
+        label: 'One blue card',
+        scene: countStreet([false, true, false]),
+        goals: [{ kind: 'robot-in', zone: 'green' }],
+      },
+      {
+        label: 'Three blue cards',
+        scene: countStreet([true, true, true]),
+        goals: [{ kind: 'robot-in', zone: 'blue' }],
+      },
+    ],
+    best: 14,
+    hints: [
+      'Start with count = 0. Three times: drive 150 mm to the next place, and if C sees blue, add 1 to count.',
+      'After the loop, ask “count > 1”: that is two or more.',
+      'set count to 0; repeat 3 times: move 150 mm, if C sees blue: change count by 1. Then if count > 1: turn left 90°, move 300 mm; else: turn right 90°, move 300 mm.',
+    ],
+    solution: [
+      setNumber('count', 0),
+      repeat(3, [move(150), ifElse(colourIs('BLUE'), [changeVariable('count', 1)])]),
+      ifElse(
+        compare(variable('count'), number(1), 'GT'),
+        [turn(-90), move(300)],
+        [turn(90), move(300)],
+      ),
+    ],
+    blind: [move(450), turn(-90), move(300)],
+  },
+  {
+    id: 'variables-4',
+    unit: 'variables',
+    title: 'How far does it go?',
+    kind: 'predict',
+    story:
+      'Read it carefully: “side” starts at 100, and the loop makes it 100 longer each time round. The robot drives straight on.',
+    goal: 'Choose where the robot will stop, then run the program to see.',
+    scene: scene([
+      zone('start', 'start', 'start', 'grey', 120, 380, 160, 140),
+      zone('a', 'A', 'plain', 'yellow', 420, 370, 160, 160),
+      zone('b', 'B', 'plain', 'blue', 720, 370, 160, 160),
+      zone('c', 'C', 'plain', 'green', 970, 370, 160, 160),
+    ]),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    variables: ['side'],
+    blocks: [
+      offer(setNumber('side', 100)),
+      offer(repeat(3)),
+      offer(moveBy(variable('side'))),
+      offer(changeVariable('side', 100)),
+    ],
+    program: [
+      setNumber('side', 100),
+      repeat(3, [moveBy(variable('side')), changeVariable('side', 100)]),
+    ],
+    goals: [{ kind: 'robot-in', zone: 'b' }],
+    best: 5,
+    hints: [
+      'Time 1 the robot drives 100 mm, then side becomes 200.',
+      'Time 2: 200 mm. Time 3: 300 mm. Add them up.',
+      '100 + 200 + 300 = 600 mm from the start.',
+    ],
+    solution: [
+      setNumber('side', 100),
+      repeat(3, [moveBy(variable('side')), changeVariable('side', 100)]),
+    ],
+    prediction: { question: 'Where will the robot stop?', choices: ['a', 'b', 'c'], answer: 'b' },
+  },
 ];
 
 export const VARIABLES: Unit = {
   id: 'variables',
   number: 6,
   title: 'Variables',
-  about: 'Give a value a name: remember what the robot saw, and let a number grow.',
+  about: 'Give a value a name: remember what the robot saw, count, and let a number grow.',
   levels,
 };

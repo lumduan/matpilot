@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { MatRun3d } from '@/components/mats/MatRun3d';
-import type { CameraView } from '@/lib/ldraw/view3d';
+import type { CameraView, Measured } from '@/lib/ldraw/view3d';
 import { StudioNav } from '@/components/StudioNav';
 import { useCourseRobot, useLearnProgress, useLevelRun } from '@/hooks/useLearn';
 import { useLevelEditor } from '@/hooks/useLevelEditor';
@@ -20,6 +20,18 @@ const KIND_WORDS: Record<Level['kind'], string> = {
   challenge: 'Challenge',
   guide: 'With the real robot',
 };
+
+/** What the ruler says. */
+function measureWords(measured: Measured | null): string {
+  const place = (end: Measured['from']) => end.label ?? 'there';
+  if (!measured) {
+    return 'Tap a place on the mat, then another: the ruler measures between them. A tap near the robot’s middle or a zone’s middle snaps to it.';
+  }
+  if (!measured.to || measured.mm === null) {
+    return `From ${place(measured.from)}: now tap where to measure to.`;
+  }
+  return `${measured.mm} mm from ${place(measured.from)} to ${place(measured.to)}.`;
+}
 
 const CAMERAS: readonly (readonly [CameraView, string])[] = [
   ['whole', 'Whole mat'],
@@ -51,6 +63,9 @@ export function LevelPage({ id }: { id: string }) {
   const [problem, setProblem] = useState<string | null>(null);
   /** Where the 3D view looks from. */
   const [camera, setCamera] = useState<CameraView>('whole');
+  /** The ruler: on or off, and what it measured. */
+  const [ruler, setRuler] = useState(false);
+  const [measured, setMeasured] = useState<Measured | null>(null);
   /** A guide level's steps ticked off (unit 0). */
   const [ticked, setTicked] = useState<ReadonlySet<number>>(new Set());
   const guide = level.kind === 'guide' ? (level.steps ?? []) : null;
@@ -313,6 +328,7 @@ export function LevelPage({ id }: { id: string }) {
               mat={run.mat}
               learn={run.view3d}
               cameraView={camera}
+              onMeasure={ruler ? setMeasured : null}
               robot={robot}
               picture={run.picture}
               time={run.time}
@@ -333,7 +349,26 @@ export function LevelPage({ id }: { id: string }) {
                 {label}
               </button>
             ))}
+            <button
+              type="button"
+              className="button button-small learn-ruler-button"
+              aria-pressed={ruler}
+              onClick={() => {
+                setRuler((on) => !on);
+                setMeasured(null);
+                // Measuring is easiest from above.
+                if (!ruler) setCamera('above');
+              }}
+              data-testid="learn-ruler"
+            >
+              📏 Measure
+            </button>
           </div>
+          {ruler && (
+            <p className="learn-measure" data-testid="learn-measure" aria-live="polite">
+              {measureWords(measured)}
+            </p>
+          )}
           <div className="learn-controls" hidden={guide !== null}>
             <button
               type="button"

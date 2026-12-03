@@ -18,7 +18,7 @@ import { NO_PROGRESS, PROGRESS_KEY, readProgress, type Progress } from '@/lib/le
 import { levelMat, levelSimInput } from '@/lib/learn/run-input';
 import { SCENE_RGB, scenePixels } from '@/lib/learn/scene';
 import { scenePicture } from '@/lib/learn/scene-picture';
-import { hexColour, townProps } from '@/lib/learn/town-props';
+import { hexColour, rulerSnaps, townProps } from '@/lib/learn/town-props';
 import { solidsOfMat } from '@/lib/mats/mat';
 import type { RobotProfile } from '@/lib/robots/profile';
 import { footprint } from '@/lib/robots/shape';
@@ -182,7 +182,7 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
       colours[parcel.id] = hexColour(SCENE_RGB[parcel.colour]);
     }
     for (const block of trial.scene.obstacles) colours[block.id] = 0x8a8f99;
-    return { colours, props: townProps(trial.scene) };
+    return { colours, props: townProps(trial.scene), snaps: rulerSnaps(trial.scene) };
   }, [trial]);
   // The 3D view's pictures, one for each version of the mat (the page is made anew per level).
   useEffect(() => {

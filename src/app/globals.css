@@ -5868,6 +5868,20 @@ code {
   font-weight: 700;
 }
 
+.learn-ruler-button[aria-pressed='true'] {
+  border-color: #e0245e;
+  color: #e0245e;
+}
+
+.learn-measure {
+  margin: 0;
+  padding: 0.4rem 0.6rem;
+  border-left: 4px solid #e0245e;
+  border-radius: 0.4rem;
+  background: var(--surface);
+  font-weight: 600;
+}
+
 .learn-trials {
   display: flex;
   flex-wrap: wrap;
