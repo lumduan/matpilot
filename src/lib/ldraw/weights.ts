@@ -12,7 +12,7 @@
  * A hub counts with its battery, because a robot carries one whether its model shows it or not;
  * a battery placed on its own (BrickLink Studio places it so) counts nothing.
  */
-import type { LdrawModel } from './model';
+import { place, type LdrawModel, type Vec3 } from './model';
 import { partBox, type BoxTable } from './parts';
 
 export interface PartWeight {
@@ -140,6 +140,16 @@ export interface ModelWeight {
   readonly unknown: number;
 }
 
+/** One part's grams: its figure, or its box's volume times PLASTIC_G_PER_MM3; `null` when unknown. */
+function gramsOf(name: string, table: BoxTable): { grams: number; listed: boolean } | null {
+  const figure = partWeight(name);
+  if (figure) return { grams: figure.grams, listed: true };
+  const box = partBox(name, table);
+  if (!box) return null;
+  const volume = [0, 1, 2].reduce((v, i) => v * (box.max[i]! - box.min[i]!) * LDU_MM, 1);
+  return { grams: volume * PLASTIC_G_PER_MM3, listed: false };
+}
+
 /** The model's weight: every part's figure, or its box's volume times PLASTIC_G_PER_MM3. */
 export function modelWeight(model: LdrawModel, table: BoxTable): ModelWeight {
   let listed = 0;
@@ -148,20 +158,15 @@ export function modelWeight(model: LdrawModel, table: BoxTable): ModelWeight {
   let bySizeGrams = 0;
   let unknown = 0;
   for (const part of model.parts) {
-    const figure = partWeight(part.name);
-    if (figure) {
+    const found = gramsOf(part.name, table);
+    if (!found) unknown += 1;
+    else if (found.listed) {
       listed += 1;
-      listedGrams += figure.grams;
-      continue;
+      listedGrams += found.grams;
+    } else {
+      bySize += 1;
+      bySizeGrams += found.grams;
     }
-    const box = partBox(part.name, table);
-    if (!box) {
-      unknown += 1;
-      continue;
-    }
-    const volume = [0, 1, 2].reduce((v, i) => v * (box.max[i]! - box.min[i]!) * LDU_MM, 1);
-    bySize += 1;
-    bySizeGrams += volume * PLASTIC_G_PER_MM3;
   }
   return {
     grams: listedGrams + bySizeGrams,
@@ -171,4 +176,36 @@ export function modelWeight(model: LdrawModel, table: BoxTable): ModelWeight {
     bySizeGrams,
     unknown,
   };
+}
+
+export interface CentreOfMass {
+  /** In the model's own (LDraw) frame, LDU. */
+  readonly point: Vec3;
+  /** The grams it places: parts with no size are left out. */
+  readonly grams: number;
+}
+
+/**
+ * Where the model's weight is (ADR 0020, D6): each part's grams, as modelWeight counts them, at the
+ * middle of its box. A part's weight is not spread as its box is (a motor's or the hub's battery
+ * may sit nearer one end), so the point is good to a few millimetres; `null` for no parts.
+ */
+export function centreOfMass(model: LdrawModel, table: BoxTable): CentreOfMass | null {
+  let grams = 0;
+  const sum = [0, 0, 0];
+  for (const part of model.parts) {
+    const found = gramsOf(part.name, table);
+    const box = partBox(part.name, table);
+    if (!found || !box || found.grams === 0) continue;
+    const middle: Vec3 = [
+      (box.min[0] + box.max[0]) / 2,
+      (box.min[1] + box.max[1]) / 2,
+      (box.min[2] + box.max[2]) / 2,
+    ];
+    const at = place(part.m, part.t, middle);
+    for (let axis = 0; axis < 3; axis += 1) sum[axis] = sum[axis]! + found.grams * at[axis]!;
+    grams += found.grams;
+  }
+  if (grams === 0) return null;
+  return { point: [sum[0]! / grams, sum[1]! / grams, sum[2]! / grams], grams };
 }

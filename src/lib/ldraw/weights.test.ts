@@ -5,7 +5,7 @@ import { readLdraw } from './model';
 import { partBox } from './parts';
 import { robotFromModel } from './robot-from-model';
 import { realBoxTable } from './test-models';
-import { PART_WEIGHTS, PLASTIC_G_PER_MM3, modelWeight, partWeight } from './weights';
+import { PART_WEIGHTS, PLASTIC_G_PER_MM3, centreOfMass, modelWeight, partWeight } from './weights';
 
 const table = realBoxTable();
 const volumeMm3 = (name: string) => {
@@ -68,5 +68,27 @@ describe('the parts’ published weights (ADR 0020, D6 as amended on 2026-12-01)
     expect(volumeMm3('39370c01') * PLASTIC_G_PER_MM3).toBeGreaterThan(18);
     const found = robotFromModel(read.model, table);
     expect(found.ok && found.robot.weight).toEqual(weight);
+  });
+
+  it('place each part’s weight at the middle of its box, for where the weight sits', () => {
+    // A hub (149.7 g) at the origin and a large motor (70.98 g) placed 300 LDU behind it, whose
+    // box's middle is 60 LDU behind its origin (z −30 to 150); an unknown part counts nothing.
+    const read = readLdraw(
+      [
+        '1 16 0 0 0 1 0 0 0 1 0 0 0 1 45601.dat',
+        '1 16 0 0 300 1 0 0 0 1 0 0 0 1 54675.dat',
+        '1 16 0 0 -900 1 0 0 0 1 0 0 0 1 no-such-part.dat',
+      ].join('\n'),
+      'two.ldr',
+    );
+    if (!read.ok) throw new Error(read.message);
+    const centre = centreOfMass(read.model, table)!;
+    expect(centre.grams).toBeCloseTo(149.7 + 70.98, 6);
+    const hub = partBox('45601', table)!;
+    const motor = partBox('54675', table)!;
+    const middle = (box: typeof hub, axis: number) => (box.min[axis]! + box.max[axis]!) / 2;
+    const z = (149.7 * middle(hub, 2) + 70.98 * (300 + middle(motor, 2))) / (149.7 + 70.98);
+    expect(centre.point[2]).toBeCloseTo(z, 6);
+    expect(centreOfMass({ ...read.model, parts: [] }, table)).toBeNull();
   });
 });

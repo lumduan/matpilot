@@ -600,7 +600,7 @@ build steps. See [The whole example robot, pinned](#the-whole-example-robot-pinn
   - the colour sensors 54 mm ahead and 16 mm to each side;
   - no notes, and the body 88 × 189.6 mm.
   - ➡️ Changed when the whole robot was pinned (below): a 112 mm track, the sensors 56 mm ahead,
-    and 74 parts.
+    and 74 parts. ➡️ And when it was balanced (2026-12-03, below): the sensors 24 mm ahead.
 - **The grip test** (`src/lib/sim/claw.test.ts`):
   - The fingers' short arms touch the block's back near 4° and push it a little.
   - Their long arms meet its sides near 21°. They open wider than before: 57 mm between them, where
@@ -690,6 +690,9 @@ library draws. The file is written in build steps.
 
 The grip test still stops the claw motor near −24°. The block ends about 110 mm ahead of the axle
 after the turn and the drive.
+
+➡️ The sensors, the claw axles, the body and the block's place changed again when the robot was
+balanced: see [The example robot, balanced](#the-example-robot-balanced-2026-12-03).
 
 ### The build steps
 
@@ -792,6 +795,110 @@ or wrong.
 
 A headless Chromium run of the built site showed the same two notes in the dialog: the example
 and the jammed copy.
+
+## The example robot, balanced (2026-12-03)
+
+The maintainer built the example robot from the 74-part file ("แบบที่คุณทำมาต่อได้จริง", "the
+design you made really does go together"). Their three photos show it standing on its wheels and
+its colour sensors, with the ball caster in the air: "รถล้มไปข้างหน้า ข้างหลังยก ทำให้ color sensor
+ติดกับพื้น" ("the car tips forward, its back lifts, so the colour sensors touch the floor"), so it
+might not work on a real mat.
+
+### Why it tipped
+
+- A robot on two wheels and a ball caster stands only while its weight is between the wheels'
+  axle and the caster. The farther behind the axle, the harder it is to tip forward.
+- Worked out from its parts (`centreOfMass`, below), the weight was 2.4 mm behind the axle and
+  49.6 mm up. The claw motor (49.5 g, its box's middle 64 mm ahead) and the colour sensors
+  (56 mm ahead) nearly balanced the hub (16 mm behind) and the drive motors.
+- Slowing down tips a robot forward when it slows faster than g × (how far behind) ÷ (how high):
+  481 mm/s² here. A drive base on these wheels slows down at 733 mm/s² (`src/lib/robots/motion.ts`,
+  which cites the firmware), so the robot in the file tipped at every stop.
+- The real one tipped standing still, so its weight sits a little further forward than the file
+  says: the cables are not in the model, and a motor's weight need not be at its box's middle.
+
+### What was looked at first
+
+The maintainer suggested starting from designs others have proved. They are linked here, not
+copied (ADR 0017):
+
+- **LEGO Education's Advanced Driving Base:** its five building-instruction books, from the
+  lesson
+  [Assembling an Advanced Driving Base](https://education.lego.com/en-us/lessons/prime-competition-ready/assembling-an-advanced-driving-base/).
+  - Two large motors drive, two medium motors are for tools, and there are two colour sensors:
+    the same motors and sensors as the maintainer's set.
+  - The hub sits right over the drive wheels.
+  - Two ball casters sit at one end, one beside each colour sensor, so the casters hold the
+    sensors' height.
+- **Pybricks' [StarterBot for SPIKE Prime](https://pybricks.com/learn/building-a-robot/spike-prime/):**
+  each motor drives a wheel, and "a ball caster in the back is used for support".
+- **The Advanced Driving Base puts its heaviest part, the hub, over the drive wheels.** The
+  example had the hub behind the wheels and the claw motor, its second heaviest part after the
+  drive motors, far in front.
+
+### The change
+
+The drive module moves 4 studs (32 mm) forward under the frame:
+
+- both drive motors, with their wheels;
+- the ball caster with its beams, which are pinned to the motors' backs, so it stays 80 mm
+  behind the axle.
+
+The motors' pins go into the frame's side rims 4 studs further forward. Nothing else moves, and
+the build steps are the same. It is the smallest change that brings the wheels under the weight:
+the hub, the claw and the sensors stay where they were.
+
+Considered, and not done:
+
+- **The Advanced Driving Base's way:** casters beside the colour sensors at the front, and the
+  wheels further back. It holds the sensors' height whatever the weight does. But the frame has
+  no holes for the motors further back, so it means a new chassis.
+- **2 studs forward:** the weight would be 11.7 mm behind the axle. The real robot already sat
+  at least 2.4 mm further forward than the file, so that margin is thin.
+- **The hub further back:** 2 studs back moves the weight only 5 mm. The hub's side beam carries
+  the claw motor, so the claw's mounting would be rebuilt too.
+
+### What changes in what MatPilot reads
+
+|                                     | Before                                               | Now                                                          |
+| ----------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------ |
+| Where the weight is                 | 2.4 mm behind the axle, 49.6 mm up                   | 21.0 mm behind the axle, 49.6 mm up; 59 mm ahead of the ball |
+| It tips forward when slowing faster | 481 mm/s² (a drive base slows at 733 mm/s²)          | about 4,150 mm/s², over five times that                      |
+| Colour sensors                      | 56 mm ahead, 8.4 mm up                               | 24 mm ahead, 8.4 mm up (still 16 mm to each side)            |
+| Claw axles                          | 88 mm ahead                                          | 56 mm ahead (still 8 mm to each side)                        |
+| Ball caster                         | 80 mm behind the axle                                | the same                                                     |
+| Body                                | 120 × 214.8 × 104 mm, the axle 91.2 mm from the back | 120 × 183.6 × 104 mm, the axle 92 mm from the back           |
+| Parts, weight, track                | 74 parts, 455.2 g, 112 mm                            | the same                                                     |
+
+- The sensors now look 24 mm ahead of the axle. The line programs (ADR 0021) take that distance
+  from the robot's profile, so nothing else changes for them.
+- The grip test still stops the claw motor near −24°. After the turn and the drive, the block ends
+  about 78 mm ahead of the axle, where it was 110 mm.
+
+### How it is checked
+
+- `centreOfMass` in `src/lib/ldraw/weights.ts`: each part's grams, counted as the robot's weight
+  counts them, placed at the middle of its box. D6 planned this ("where the weight sits").
+- `claw-build.test.ts` checks that the weight is 21 mm behind the axle and more than 50 mm ahead
+  of the ball. It also checks that tipping forward needs more than five times the drive base's
+  own slowing down. Run on the file as it was before, it fails: the weight is 2.4 mm behind.
+
+### Not confirmed
+
+- Nobody has built the new layout yet. Nobody has measured how much further forward the real
+  robot's weight sat than the file's.
+- The weights are BrickLink's figures, placed at each part's box middle, without cables.
+- How the sensors 24 mm ahead follow a line on a real mat.
+
+### Proposed, not built
+
+The Robots page could say this for any model:
+
+- where its weight is;
+- "it would tip forward onto its colour sensors" when the weight is not between the wheels and
+  what else it stands on.
+
+That would be a new note on the page, so it needs the maintainer's decision.
 
 ## Consequences (as accepted)
 
