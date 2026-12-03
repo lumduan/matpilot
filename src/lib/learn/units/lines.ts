@@ -439,7 +439,7 @@ const levels: Level[] = [
     title: 'Follow, then read',
     kind: 'challenge',
     story:
-      'At the end of the road, past the line across it, lies a card. Blue sends the robot up to the Blue house, green down to the Green house, and it changes from run to run. Follow the road, drive on onto the card, and let the colour decide.',
+      'At the end of the road, past the line across it, lies a card. Blue sends the robot up to the Blue house, green sends it down to the Green house. The card’s colour changes from run to run. Follow the road, drive on until the sensors are over the card, and let the colour decide.',
     goal: 'Follow the road to its end, read the card, and go to the house of its colour.',
     label: 'Blue card',
     scene: readAtTheEnd('blue'),

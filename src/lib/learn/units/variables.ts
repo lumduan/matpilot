@@ -414,7 +414,7 @@ const levels: Level[] = [
     ],
     best: 12,
     hints: [
-      'Drive 150 mm: the colour sensor is over the first card. Remember its colour there, before driving on.',
+      'Drive 150 mm: colour sensor C is over the first card. Remember its colour there, before driving on.',
       'The robot drives over the second card too, but “first” does not change unless a block sets it again.',
       'move 150 mm, set first to C’s colour, move 600 mm, then if first = blue: turn left 90°, move 300 mm; else: turn right 90°, move 300 mm.',
     ],

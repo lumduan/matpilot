@@ -239,7 +239,7 @@ const levels: Level[] = [
     best: 5,
     hints: [
       'One “corner”: 350 mm along, then a quarter turn to the left.',
-      'Three corners: right, then up, then left.',
+      'Three corners: across the mat to the right, then up, then back to the left. The robot turns left at every corner.',
       'It ends 350 mm above the start: at A.',
     ],
     solution: [repeat(3, [call('corner')])],

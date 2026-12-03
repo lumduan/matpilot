@@ -318,7 +318,8 @@ think makes it better"), for review:
   back.
 
 **And three more** (2026-12-04, night; 82 levels): 3-9 The right-hand sensor (a card only D
-drives over: choose the sensor in the block), 5-7 Predict the corners (a block of your own used
+drives over: choose the sensor in the block; a fourth review moved the card to be centred under
+D, 16 mm inside each edge, where at first D ran along its edge with no margin), 5-7 Predict the corners (a block of your own used
 three times) and 7-7 Forgot to let go (fix: the claw never opens, so the parcel comes back).
 
 **Three more levels** (2026-12-04, night; 79 levels): 8-8 Outside the loop (fix: the claw's block

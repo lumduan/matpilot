@@ -313,7 +313,7 @@ const levels: Level[] = [
     hints: [
       'Run it: where is the parcel at the end?',
       'Between driving up and driving back, the claw must open.',
-      'Put “open the claw” (motor E run for 40 degrees) after “move forward 300 mm” and before “move backward 300 mm”.',
+      'Put the block that opens the claw (“motor E run … for 40 degrees”) after “move forward for 300 mm” and before “move backward for 300 mm”.',
     ],
     solution: [move(250), closeClaw(), turn(-90), move(300), openClaw(), move(300, 'BACKWARD')],
   },
