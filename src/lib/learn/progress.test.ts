@@ -4,6 +4,7 @@ import {
   parseProgressFile,
   passedCount,
   progressFileText,
+  unitResult,
   type Progress,
 } from './progress';
 
@@ -68,5 +69,26 @@ describe('a progress file', () => {
     expect(passedCount(merged)).toBe(4);
     // Merging is the same either way round for the stars.
     expect(mergeProgress(theirs, mine).levels['moves-1']!.stars).toBe(3);
+  });
+});
+
+describe('a unit’s results', () => {
+  it('counts the passed levels and their stars, and is done when every level is passed', () => {
+    const progress: Progress = {
+      levels: {
+        a: { passed: true, stars: 3, blocks: 1, program: null },
+        b: { passed: true, stars: 2, blocks: 4, program: null },
+        c: { passed: false, stars: 0, blocks: null, program: null },
+      },
+    };
+    expect(unitResult(progress, ['a', 'b', 'c'])).toEqual({
+      passed: 2,
+      levels: 3,
+      stars: 5,
+      most: 9,
+      done: false,
+    });
+    expect(unitResult(progress, ['a', 'b']).done).toBe(true);
+    expect(unitResult(progress, []).done).toBe(false);
   });
 });

@@ -10,8 +10,10 @@ import {
   levelProgress,
   nextToDo,
   passedCount,
+  unitResult,
 } from '@/lib/learn/progress';
 import { PROJECT_NAME } from '@/lib/project';
+import { Certificate } from './Certificate';
 import { LevelThumb } from './LevelThumb';
 import { Stars } from './Stars';
 
@@ -22,6 +24,8 @@ import { Stars } from './Stars';
 export function LearnMap() {
   const { progress, loaded, saveFile, loadFile } = useLearnProgress();
   const [fileNote, setFileNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const [certificate, setCertificate] = useState<string | null>(null);
+  const shownUnit = UNITS.find((unit) => unit.id === certificate) ?? null;
   const picker = useRef<HTMLInputElement>(null);
   const openFile = async (file: File | undefined) => {
     if (!file) return;
@@ -132,10 +136,26 @@ export function LearnMap() {
               {unit.levels.length > 0 && (
                 <UnitProgress
                   done={
-                    unit.levels.filter((level) => levelProgress(progress, level.id).passed).length
+                    unitResult(
+                      progress,
+                      unit.levels.map((level) => level.id),
+                    ).passed
                   }
                   of={unit.levels.length}
                 />
+              )}
+              {unitResult(
+                progress,
+                unit.levels.map((level) => level.id),
+              ).done && (
+                <button
+                  type="button"
+                  className="button button-small learn-certificate-open"
+                  onClick={() => setCertificate(unit.id)}
+                  data-testid={`learn-certificate-${unit.id}`}
+                >
+                  🏅 Certificate
+                </button>
               )}
             </h3>
             <p className="learn-unit-about">{unit.about}</p>
@@ -172,6 +192,16 @@ export function LearnMap() {
           </section>
         ))}
       </div>
+      {shownUnit && (
+        <Certificate
+          unit={shownUnit}
+          result={unitResult(
+            progress,
+            shownUnit.levels.map((level) => level.id),
+          )}
+          onClose={() => setCertificate(null)}
+        />
+      )}
     </main>
   );
 }

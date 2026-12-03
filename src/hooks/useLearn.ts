@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { ControllerTape } from '@/lib/controller/tape';
 import { readLdraw } from '@/lib/ldraw/model';
 import { movingGeometry, type MovingGeometry, type RobotBox } from '@/lib/ldraw/moving';
@@ -16,6 +16,8 @@ import {
 import { levelTrials, type Level, type Trial } from '@/lib/learn/level';
 import { programShape, type WorkspaceState } from '@/lib/learn/program';
 import {
+  MAX_NAME_LENGTH,
+  NAME_KEY,
   NO_PROGRESS,
   PROGRESS_FILE_NAME,
   PROGRESS_KEY,
@@ -347,3 +349,30 @@ export function useMatDownload(): (scene: Scene, fileName: string) => Promise<bo
     }
   }, []);
 }
+
+/** The name on the certificates, kept in this browser only (and never sent anywhere). */
+export function useLearnerName(): [string, (name: string) => void] {
+  const name = useSyncExternalStore(subscribeName, readName, () => '');
+  const setName = useCallback((next: string) => {
+    try {
+      window.localStorage.setItem(NAME_KEY, next.slice(0, MAX_NAME_LENGTH));
+    } catch {
+      // Not remembered in this browser.
+    }
+    window.dispatchEvent(new StorageEvent('storage', { key: NAME_KEY }));
+  }, []);
+  return [name, setName];
+}
+
+function subscribeName(listener: () => void): () => void {
+  window.addEventListener('storage', listener);
+  return () => window.removeEventListener('storage', listener);
+}
+
+const readName = () => {
+  try {
+    return window.localStorage.getItem(NAME_KEY) ?? '';
+  } catch {
+    return '';
+  }
+};

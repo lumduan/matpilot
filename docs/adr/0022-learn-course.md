@@ -315,6 +315,11 @@ think makes it better"), for review:
   …", Open it or Dismiss); opening it replaces the program open there, and its Undo brings that
   back.
 
+**🏅 Certificates** (2026-12-04, night): when every level of a unit is passed, the map offers its
+certificate: the child's name (typed on it, kept in this browser only, `matpilot.learn.name.v1`),
+the unit, its stars, the date and the unit's levels, with Print. Printing prints only the
+certificate.
+
 **Two more levels and the claw's words** (2026-12-04, night; 67 levels):
 
 - **A block that uses a block** (5-6): "stairs" is "repeat 3 times: step", and the program is
