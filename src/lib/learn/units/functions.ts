@@ -217,6 +217,34 @@ const levels: Level[] = [
       define('stairs', [repeat(3, [call('step')])]),
     ],
   },
+  {
+    id: 'functions-7',
+    unit: 'functions',
+    title: 'Predict the corners',
+    kind: 'predict',
+    story:
+      'Read “corner” first: it drives along and turns left. Then the program: it uses “corner” three times. Where does the robot end?',
+    goal: 'Choose where the robot will stop, then run the program to see.',
+    scene: scene([
+      depot(300, 250),
+      zone('a', 'A', 'plain', 'yellow', 220, 520, 160, 160),
+      zone('b', 'B', 'plain', 'blue', 570, 520, 160, 160),
+      zone('c', 'C', 'plain', 'green', 570, 170, 160, 160),
+    ]),
+    start: { xMm: 300, yMm: 250, headingDeg: 0 },
+    blocks: [offer(move(100)), offer(turn(90)), offer(repeat(3)), offer(call('corner'))],
+    program: [repeat(3, [call('corner')])],
+    defines: [define('corner', [move(350), turn(-90)])],
+    goals: [{ kind: 'robot-in', zone: 'a' }],
+    best: 5,
+    hints: [
+      'One “corner”: 350 mm along, then a quarter turn to the left.',
+      'Three corners: right, then up, then left.',
+      'It ends 350 mm above the start: at A.',
+    ],
+    solution: [repeat(3, [call('corner')])],
+    prediction: { question: 'Where will the robot stop?', choices: ['a', 'b', 'c'], answer: 'a' },
+  },
 ];
 
 export const FUNCTIONS: Unit = {

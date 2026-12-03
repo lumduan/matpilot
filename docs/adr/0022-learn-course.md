@@ -317,6 +317,10 @@ think makes it better"), for review:
   …", Open it or Dismiss); opening it replaces the program open there, and its Undo brings that
   back.
 
+**And three more** (2026-12-04, night; 82 levels): 3-9 The right-hand sensor (a card only D
+drives over: choose the sensor in the block), 5-7 Predict the corners (a block of your own used
+three times) and 7-7 Forgot to let go (fix: the claw never opens, so the parcel comes back).
+
 **Three more levels** (2026-12-04, night; 79 levels): 8-8 Outside the loop (fix: the claw's block
 before "repeat forever" reads the buttons once), 6-7 The first card (two cards on the street:
 remember the first, whatever the second says) and 4-9 Follow, then read (follow to the road's end,

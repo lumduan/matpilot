@@ -293,6 +293,30 @@ const levels: Level[] = [
       },
     ],
   },
+  {
+    id: 'claw-7',
+    unit: 'claw',
+    title: 'Forgot to let go',
+    kind: 'fix',
+    story:
+      'The robot carries the blue parcel to the Blue house, and then it comes back with it. Someone forgot a block. A parcel is delivered only when the claw lets go of it in the house.',
+    goal: 'Fix the program so the parcel stays in the Blue house.',
+    scene: scene(
+      [depot(200, 450), zone('blue', 'Blue house', 'goal', 'blue', 350, 650, 200, 200)],
+      { parcels: [parcel('blue', 'blue parcel')] },
+    ),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: CLAW,
+    program: [move(250), closeClaw(), turn(-90), move(300), move(300, 'BACKWARD')],
+    goals: delivered('blue'),
+    best: 6,
+    hints: [
+      'Run it: where is the parcel at the end?',
+      'Between driving up and driving back, the claw must open.',
+      'Put “open the claw” (motor E run for 40 degrees) after “move forward 300 mm” and before “move backward 300 mm”.',
+    ],
+    solution: [move(250), closeClaw(), turn(-90), move(300), openClaw(), move(300, 'BACKWARD')],
+  },
 ];
 
 export const CLAW_UNIT: Unit = {
