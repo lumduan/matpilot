@@ -887,6 +887,8 @@ Considered, and not done:
 
 - Nobody has built the new layout yet. Nobody has measured how much further forward the real
   robot's weight sat than the file's.
+- The fit at the front: the drive motors' front ends now come within 0.4 mm of the colour
+  sensors' backs (their boxes, from the LDraw library's shapes).
 - The weights are BrickLink's figures, placed at each part's box middle, without cables.
 - How the sensors 24 mm ahead follow a line on a real mat.
 
