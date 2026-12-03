@@ -3,6 +3,7 @@
  * Elementary style mission. A unit with no levels yet shows on the map as coming.
  */
 import type { Level, Unit } from './level';
+import { LINES } from './units/lines';
 import { LOOPS } from './units/loops';
 import { MOVES } from './units/moves';
 import { SENSORS } from './units/sensors';
@@ -25,7 +26,7 @@ export const UNITS: readonly Unit[] = [
   MOVES,
   LOOPS,
   SENSORS,
-  coming('lines', 4, 'Lines', 'Follow a road, and find your place on a line.'),
+  LINES,
   coming(
     'functions',
     5,

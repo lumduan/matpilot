@@ -80,6 +80,8 @@ export interface Level {
   readonly prediction?: Prediction;
   /** A run stops after this long; 30 s when not given. */
   readonly seconds?: number;
+  /** How big the blocks start on a computer, when its blocks are long: 0.9 when not given. */
+  readonly blockScale?: number;
   /** The main mat's name, when there are other versions of it ("Blue card"). */
   readonly label?: string;
   /** Other versions of the mat the program must pass too. */
