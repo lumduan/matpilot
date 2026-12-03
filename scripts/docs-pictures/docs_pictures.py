@@ -419,7 +419,8 @@ def robots_pictures(page, pictures, base):
 
 
 def learn_pictures(page, pictures, base):
-    """The Learn course (ADR 0022): the map, and level 1-4 passed after a run."""
+    """The Learn course (ADR 0022): the map, level 1-4 passed after a run, and level 8-4's
+    recording as its run plays back."""
     page.go(f"{base}/learn")
     page.eval("localStorage.clear()")
     page.go(f"{base}/learn")
@@ -449,6 +450,30 @@ def learn_pictures(page, pictures, base):
         "view": centre(page, by_testid("mat-3d"), 0.75, 0.3),
         "blocks": centre(page, by_testid("learn-workspace"), 0.55, 0.3),
         "result": centre(page, by_testid("learn-result"), 1.0, 0.3),
+    })
+    # Level 8-4 (a driver's recording, unit 8) with its program, part way through the replay: the
+    # controller drawn as the program reads it, and the moment marked in the list.
+    program = {"blocks": {"languageVersion": 0, "blocks": [{
+        "type": "mp_program", "x": 40, "y": 40, "next": {"block": {
+            "type": "mp_forever", "inputs": {"DO": {"block": {
+                "type": "mp_ctrl_drive", "fields": {"STYLE": "ONE_STICK"}, "next": {"block": {
+                    "type": "mp_ctrl_motor", "fields": {"SOURCE": "A_B", "MOTORS": "E-"}}}}}}}}}]}}
+    store = {"levels": {"controller-4": {"passed": False, "stars": 0, "blocks": None, "program": program}}}
+    page.eval(f"localStorage.setItem('matpilot.learn.progress.v1', {json.dumps(json.dumps(store))})")
+    page.go(f"{base}/learn/controller-4")
+    page.until(f"{by_testid('mat-3d')}?.dataset.status === 'ready' && !{by_testid('learn-run')}.disabled", timeout=120)
+    page.wait(1.0)
+    page.click(by_testid("learn-run"))
+    # The replay is on its way once the run is worked out: take it as the driver drives up to the
+    # parcel. (With the software 3D renderer a frame takes long, so the replay jumps: a short moment
+    # can be skipped, and this one is the longest at the start.)
+    page.until(f"{by_testid('learn-tape-now')}?.textContent.includes('up to the parcel')", timeout=120)
+    tape = page.rect(by_testid("learn-tape"))
+    view = page.rect(by_testid("mat-3d"))
+    pictures.save("learn-controller", page, clip=union(tape, view, pad=12), marks={
+        "drawing": centre(page, "document.querySelector('[data-testid=learn-tape] .controller-drawing')", 0.5, 0.5),
+        "now": centre(page, "document.querySelector('.learn-tape-current')", 0.9, 0.5),
+        "view": centre(page, by_testid("mat-3d"), 0.75, 0.3),
     })
     page.eval("localStorage.clear()")
 

@@ -26,15 +26,16 @@ import {
   type Progress,
 } from '@/lib/learn/progress';
 import { levelMat, levelSimInput } from '@/lib/learn/run-input';
-import { SCENE_RGB, scenePixels } from '@/lib/learn/scene';
-import { scenePicture } from '@/lib/learn/scene-picture';
+import { SCENE_RGB, scenePixels, type Scene } from '@/lib/learn/scene';
+import { sceneCanvas, scenePicture } from '@/lib/learn/scene-picture';
+import { withDensity } from '@/lib/learn/png-density';
 import { hexColour, rulerSnaps, townProps } from '@/lib/learn/town-props';
 import { solidsOfMat } from '@/lib/mats/mat';
 import type { RobotProfile } from '@/lib/robots/profile';
 import { footprint } from '@/lib/robots/shape';
 import { runOnMat } from '@/lib/sim/run';
 import type { SimFile, SimResult } from '@/lib/sim/runner';
-import { downloadTextFile } from './downloadFile';
+import { downloadBlob, downloadTextFile } from './downloadFile';
 import { loadBoxTable } from './useLdrawBoxes';
 
 /**
@@ -310,4 +311,26 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
       setTime(end);
     },
   };
+}
+
+/** Pixels to a millimetre in the mat picture for printing: 4, about 100 dots an inch. */
+const PRINT_PER_MM = 4;
+
+/**
+ * Downloads a level's mat as a picture that prints at its real size (src/lib/learn/png-density.ts):
+ * the shapes and names at 4 pixels per mm. Gives false if the browser could not make it.
+ */
+export function useMatDownload(): (scene: Scene, fileName: string) => Promise<boolean> {
+  return useCallback(async (scene, fileName) => {
+    try {
+      const canvas = sceneCanvas(scene, PRINT_PER_MM);
+      const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/png'));
+      if (!blob) return false;
+      const png = withDensity(new Uint8Array(await blob.arrayBuffer()), PRINT_PER_MM);
+      downloadBlob(fileName, new Blob([png], { type: 'image/png' }));
+      return true;
+    } catch {
+      return false;
+    }
+  }, []);
 }

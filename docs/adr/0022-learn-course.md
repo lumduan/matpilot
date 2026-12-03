@@ -315,6 +315,14 @@ think makes it better"), for review:
   …", Open it or Dismiss); opening it replaces the program open there, and its Undo brings that
   back.
 
+**🧰 Set it up for real** (2026-12-04, night), under each level's goal: the mat in words, to lay
+it out on the floor for the real robot (`src/lib/learn/mat-sheet.ts`). It lists every coloured
+area, line, parcel and block with its size and place in millimetres from the mat's bottom-left
+corner, and where and which way to put the robot down, for the version of the mat shown. **Download
+the mat picture** gives the mat at 4 pixels per mm, with its real size written into the PNG
+(`png-density.ts`, a pHYs chunk), so printed at 100 % it comes out at the mat's size. Hidden zones,
+which the goals check but the mat does not draw, are left out.
+
 ## Not yet decided, or not built
 
 - **A live controller in the simulation.** ➡️ Unit 8 is built with recorded controllers (see

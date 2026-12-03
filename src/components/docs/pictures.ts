@@ -63,24 +63,34 @@ export const PICTURES = {
     height: 643,
     marks: {},
   },
+  'learn-controller': {
+    file: 'learn-controller.webp',
+    width: 1280,
+    height: 717,
+    marks: {
+      drawing: [9.1, 63.1],
+      now: [26.9, 93.4],
+      view: [82.3, 15.0],
+    },
+  },
   'learn-level': {
     file: 'learn-level.webp',
     width: 1280,
     height: 800,
     marks: {
-      goal: [30.6, 35.3],
+      goal: [30.6, 33.0],
       view: [82.3, 19.0],
       blocks: [68.8, 70.9],
-      result: [30.6, 50.7],
+      result: [30.6, 54.1],
     },
   },
   'learn-map': {
     file: 'learn-map.webp',
     width: 952,
-    height: 900,
+    height: 942,
     marks: {
-      continue: [10.1, 19.0],
-      bubble: [14.3, 61.0],
+      continue: [10.1, 18.1],
+      bubble: [14.3, 62.7],
     },
   },
   'lines-follow-between': {

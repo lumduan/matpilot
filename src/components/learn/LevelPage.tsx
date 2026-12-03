@@ -7,12 +7,13 @@ import { CodeView } from '@/components/blocks/CodeView';
 import { MatRun3d } from '@/components/mats/MatRun3d';
 import type { CameraView, Measured } from '@/lib/ldraw/view3d';
 import { StudioNav } from '@/components/StudioNav';
-import { useCourseRobot, useLearnProgress, useLevelRun } from '@/hooks/useLearn';
 import { useSendFromLearn } from '@/hooks/useIncomingBlocks';
+import { useCourseRobot, useLearnProgress, useLevelRun, useMatDownload } from '@/hooks/useLearn';
 import { useLevelEditor } from '@/hooks/useLevelEditor';
 import { levelById, levelNumber, nextLevel, unitOf } from '@/lib/learn/course';
-import type { Level } from '@/lib/learn/level';
+import { levelTrials, type Level, type Trial } from '@/lib/learn/level';
 import { levelProgress, withPass, withProgram } from '@/lib/learn/progress';
+import { matSheet } from '@/lib/learn/mat-sheet';
 import { fromLearnData } from '@/lib/learn/to-blocks';
 import { PROJECT_NAME } from '@/lib/project';
 import { Stars } from './Stars';
@@ -160,6 +161,7 @@ export function LevelPage({ id }: { id: string }) {
           <p className="learn-goal" data-testid="learn-goal">
             <strong>Goal:</strong> {level.goal}
           </p>
+          {!guide && <RealMat level={level} trial={run.trials[run.shownTrial] ?? null} />}
           {level.controller && (
             <TapeView
               tape={level.controller}
@@ -489,3 +491,68 @@ export function LevelPage({ id }: { id: string }) {
     </main>
   );
 }
+
+/**
+ * The level's mat for the real robot (ADR 0022): what to lay out and where, in millimetres from
+ * the mat's bottom-left corner, and its picture to print at its real size. For the version of the
+ * mat shown.
+ */
+function RealMat({ level, trial }: { level: Level; trial: Trial | null }) {
+  const download = useMatDownload();
+  const [failed, setFailed] = useState(false);
+  const scene = trial?.scene ?? level.scene;
+  const start = trial?.start ?? level.start;
+  const sheet = matSheet(scene, start);
+  const version = trial && levelTrials(level).length > 1 ? ` (${trial.label})` : '';
+  return (
+    <details className="learn-real-mat" data-testid="learn-real-mat">
+      <summary>🧰 Set it up for real{version}</summary>
+      <p className="field-hint">
+        In millimetres from the mat’s bottom-left corner: across to the right, then up.
+      </p>
+      <p>
+        <strong>The mat:</strong> {sheet.mat}.
+      </p>
+      <ul>
+        {sheet.items.map((item, index) => (
+          <li key={index}>
+            <strong>{item.what}:</strong> {item.looks}, {item.place}.
+          </li>
+        ))}
+      </ul>
+      <p>
+        <strong>The robot:</strong> {sheet.robot}.
+      </p>
+      <button
+        type="button"
+        className="button button-small"
+        onClick={async () =>
+          setFailed(
+            !(await download(
+              scene,
+              `matpilot-${level.id}${trial ? `-${trialSlug(trial)}` : ''}.png`,
+            )),
+          )
+        }
+        data-testid="learn-mat-download"
+      >
+        Download the mat picture
+      </button>
+      <p className="field-hint">
+        It prints at its real size ({sheet.mat.split(',')[0]}) when printed at 100 %: a print shop
+        can print it on one sheet, or print it in parts and tape them together.
+      </p>
+      {failed && (
+        <p className="notice notice-error" role="alert">
+          This browser could not make the picture.
+        </p>
+      )}
+    </details>
+  );
+}
+
+const trialSlug = (trial: Trial) =>
+  trial.label
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
