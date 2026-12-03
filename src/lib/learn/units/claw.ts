@@ -4,7 +4,20 @@
  * a parcel by the card it stands on; and fix a program that lets go too soon. WRO RoboMission is
  * made of jobs like these.
  */
-import { closeClaw, colourIs, ifElse, move, offer, openClaw, turn } from '../blocks';
+import {
+  call,
+  clawTo,
+  clawZero,
+  closeClaw,
+  colourIs,
+  define,
+  ifElse,
+  move,
+  offer,
+  openClaw,
+  repeat,
+  turn,
+} from '../blocks';
 import type { Goal, Level, Unit } from '../level';
 import type { Parcel } from '../scene';
 import { depot, town as scene, zone } from './town';
@@ -43,6 +56,47 @@ const yard = (card: 'blue' | 'green') =>
   );
 
 const CLAW = [offer(move(100)), offer(turn(90)), offer(closeClaw()), offer(openClaw())];
+
+/**
+ * A parcel for the claw on the street at `x`, 82 mm ahead of the wheels when the robot stops 82 mm
+ * short of it: the claw grips a parcel 76 to 86 mm ahead (measured in the simulation), and at 80 mm
+ * the claw's back just touches it, which pushed the second and third parcels out of reach.
+ */
+const streetParcel = (index: number, x: number): Parcel => ({
+  id: `parcel-${index}`,
+  label: `parcel ${index}`,
+  colour: 'yellow',
+  xMm: x,
+  yMm: 450,
+  sizeMm: 32,
+  heightMm: 40,
+  massG: 40,
+});
+
+/** Three parcels 200 mm apart along the street, and the warehouse's three bays above them. */
+const threeParcels = () =>
+  scene(
+    [
+      depot(200, 450),
+      ...[1, 2, 3].map((index) =>
+        zone(`bay-${index}`, `bay ${index}`, 'goal', 'blue', 160 + 200 * index, 640, 180, 240),
+      ),
+    ],
+    { grid: false, parcels: [1, 2, 3].map((index) => streetParcel(index, 332 + 200 * index)) },
+  );
+
+const THREE_GOALS: Goal[] = [1, 2, 3].flatMap((index) => [
+  { kind: 'parcel-in', parcel: `parcel-${index}`, zone: `bay-${index}` } as const,
+  { kind: 'carried', parcel: `parcel-${index}` } as const,
+]);
+
+/**
+ * Take the parcel between the fingers up to the bay above, let it go, and come back. The claw
+ * opens by going back to position 0, where it was at the start: it closes until it holds, which is
+ * a little different each time, so opening it by a fixed amount (“run for 40°”) left the fingers
+ * too close together by the third parcel, and they knocked it away.
+ */
+const DELIVER_UP = [closeClaw(), turn(-90), move(250), clawTo(0), move(250, 'BACKWARD'), turn(90)];
 
 const levels: Level[] = [
   {
@@ -163,6 +217,38 @@ const levels: Level[] = [
       move(250),
       openClaw(),
     ],
+  },
+  {
+    id: 'claw-5',
+    unit: 'claw',
+    title: 'Three parcels, one job',
+    kind: 'challenge',
+    story:
+      'Three parcels stand along the street, 200 mm apart, and each goes up into the warehouse bay above it. Taking one up is the same job each time: build it once in “define deliver”, and let a loop do it three times. The job must leave the claw just as open as it found it, ready for the next parcel.',
+    goal: 'Carry each parcel up into the bay above it, with “deliver” inside a repeat block.',
+    scene: threeParcels(),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: [
+      offer(move(100)),
+      offer(turn(90)),
+      offer(closeClaw()),
+      offer(clawTo(0)),
+      offer(clawZero()),
+      offer(repeat(3)),
+      offer(call('deliver')),
+    ],
+    blockScale: 0.7,
+    program: [],
+    defines: [define('deliver')],
+    goals: [...THREE_GOALS, { kind: 'uses', block: 'mp_func_call', name: 'deliver' } as const],
+    best: 12,
+    hints: [
+      'From the start, 250 mm brings the first parcel between the fingers; each next parcel is 200 mm further on.',
+      'The claw closes until it holds, a little differently each time. To open it just as wide every time, send it back to a place: first “set motor E position to 0” at the start, then “motor E go to position 0” to let go.',
+      'Program: set motor E position to 0, move 250 mm, then repeat 3 times: deliver, move 200 mm. deliver: close the claw, turn left 90°, move 250 mm, motor E go to position 0, move backward 250 mm, turn right 90°.',
+    ],
+    solution: [clawZero(), move(250), repeat(3, [call('deliver'), move(200)])],
+    solutionDefines: [define('deliver', DELIVER_UP)],
   },
 ];
 

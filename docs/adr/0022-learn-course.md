@@ -249,7 +249,7 @@ A fourth batch the same night (55 levels):
   "until blue, turn, until red" passes only one.
 - **The second side road** (unit 4): count crossings with "repeat 2 times: follow until a
   crossing, drive 30 mm on", then turn onto the side road. The side roads move between versions.
-- **Three parcels, one job** (unit 5): three parcels along the street, each up into a warehouse
+- **Three parcels, one job** (unit 7, after the claw and blocks of your own): three parcels along the street, each up into a warehouse
   bay, with "deliver" inside "repeat 3 times". Found while building it:
   - opening the claw by a fixed amount ("run for 40 °") leaves it in a different place on each
     trip, because it closes until it holds, a little differently each time; by the third parcel

@@ -1150,7 +1150,7 @@ Check 28 is the Learn course (ADR 0022, unit 1 built 2026-12-03).
 29. On the hub, with the claw robot: “set motor E position to 0”, “motor E run until it stalls”
     on something between the fingers, then “motor E go to position 0 °” (added 2026-12-03). Does
     the claw open back to where it was at the start, every time, however hard it closed? Then
-    play Learn level 5-5 (three parcels) on the real mat with **🤖 On the real robot**.
+    play Learn level 7-5 (three parcels) on the real mat with **🤖 On the real robot**.
 
 ### Mats results
 

@@ -200,7 +200,7 @@ Checks: simple blocks check 13 and Controller blocks check 18 in
 ## Amendment (2026-12-03, night): "motor … go to position … °"
 
 Added while the maintainer was away, for review. Found while building a Learn level that
-delivers three parcels with the claw (ADR 0022, level 5-5): the claw closes until it holds, which
+delivers three parcels with the claw (ADR 0022, level 7-5): the claw closes until it holds, which
 stops at a slightly different angle each time, so opening it by a fixed amount ("motor E run
 clockwise for 40 °") left the fingers in a different place on each trip, and by the third parcel
 they knocked it away.
