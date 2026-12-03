@@ -351,6 +351,12 @@ export type Prop =
       readonly colour: number;
     };
 
+/**
+ * Where a whole-mat view (a Learn level, ADR 0022) looks from: the whole mat at an angle, from
+ * straight above, or from behind the robot, following it.
+ */
+export type CameraView = 'whole' | 'above' | 'follow';
+
 export interface RunView {
   /** Draws the robot at `pose` (MAT frame) and the moved objects where `objects` says. */
   readonly show: (
@@ -359,6 +365,8 @@ export interface RunView {
     /** The moving parts' angles, degrees (13c). */
     parts?: readonly number[] | null,
   ) => void;
+  /** Moves the camera of a whole-mat view; does nothing otherwise. */
+  readonly look: (view: CameraView) => void;
   readonly dispose: () => void;
 }
 
@@ -584,11 +592,31 @@ export async function createRunView(
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = false;
   controls.maxPolarAngle = Math.PI * 0.49;
-  if (setup.whole) {
-    // The whole mat, from above its near edge, a little to the left.
+  let view: CameraView = 'whole';
+  let last = { xMm: setup.focus.xMm, yMm: setup.focus.yMm, headingDeg: 0 };
+  /** Places the camera of a whole-mat view for `view`, the robot at `last`. */
+  const placeCamera = () => {
     const size = Math.max(W, H);
-    controls.target.set(W / 2, 0, -H * 0.5);
-    camera.position.set(W * 0.42, size * 0.62, -H * 0.5 + size * 0.72);
+    if (view === 'above') {
+      controls.target.set(W / 2, 0, -H / 2);
+      camera.position.set(W / 2, size * 1.15, -H / 2 + 1);
+    } else if (view === 'follow') {
+      // Behind the robot and above it, looking past it the way it faces.
+      const a = (last.headingDeg * Math.PI) / 180;
+      const ahead = new THREE.Vector3(Math.cos(a), 0, -Math.sin(a));
+      const at = new THREE.Vector3(last.xMm, 0, -last.yMm);
+      controls.target.copy(at.clone().addScaledVector(ahead, 160));
+      camera.position.copy(at.clone().addScaledVector(ahead, -420).setY(300));
+    } else {
+      // The whole mat, from above its near edge, a little to the left.
+      controls.target.set(W / 2, 0, -H * 0.5);
+      camera.position.set(W * 0.42, size * 0.62, -H * 0.5 + size * 0.72);
+    }
+    controls.update();
+  };
+  if (setup.whole) {
+    placeCamera();
+    const size = Math.max(W, H);
     // Soft shadows under the robot and the parcels.
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -644,12 +672,15 @@ export async function createRunView(
           moving.map((part, i) => ({ ...part, angle: parts[i] ?? 0 })),
         );
       }
+      last = pose;
       if (!setup.whole) {
         // The camera follows the robot, keeping the turn and zoom the viewer chose.
         const shift = new THREE.Vector3(pose.xMm, 0, -pose.yMm).sub(controls.target);
         controls.target.add(shift);
         camera.position.add(shift);
         controls.update();
+      } else if (view === 'follow') {
+        placeCamera();
       }
       robot.position.set(pose.xMm, 0, -pose.yMm);
       robot.rotation.y = (pose.headingDeg * Math.PI) / 180;
@@ -660,6 +691,12 @@ export async function createRunView(
         // MAT (x, y, z) → three.js (x, z, −y): the same turn about the mapped axis.
         group.quaternion.set(at.q[0], at.q[2], -at.q[1], at.q[3]);
       });
+      render();
+    },
+    look: (next) => {
+      if (!setup.whole) return;
+      view = next;
+      placeCamera();
       render();
     },
     dispose: () => {

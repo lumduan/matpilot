@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { MatRun3d } from '@/components/mats/MatRun3d';
+import type { CameraView } from '@/lib/ldraw/view3d';
 import { StudioNav } from '@/components/StudioNav';
 import { useCourseRobot, useLearnProgress, useLevelRun } from '@/hooks/useLearn';
 import { useLevelEditor } from '@/hooks/useLevelEditor';
@@ -19,6 +20,12 @@ const KIND_WORDS: Record<Level['kind'], string> = {
   challenge: 'Challenge',
   guide: 'With the real robot',
 };
+
+const CAMERAS: readonly (readonly [CameraView, string])[] = [
+  ['whole', 'Whole mat'],
+  ['above', 'From above'],
+  ['follow', 'Follow the robot'],
+];
 
 /** A Learn level (ADR 0022): what to do, the blocks, the robot on its mat in 3D, and the result. */
 export function LevelPage({ id }: { id: string }) {
@@ -42,6 +49,8 @@ export function LevelPage({ id }: { id: string }) {
   const [hints, setHints] = useState(0);
   const [choice, setChoice] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  /** Where the 3D view looks from. */
+  const [camera, setCamera] = useState<CameraView>('whole');
   /** A guide level's steps ticked off (unit 0). */
   const [ticked, setTicked] = useState<ReadonlySet<number>>(new Set());
   const guide = level.kind === 'guide' ? (level.steps ?? []) : null;
@@ -303,6 +312,7 @@ export function LevelPage({ id }: { id: string }) {
               result={run.shown}
               mat={run.mat}
               learn={run.view3d}
+              cameraView={camera}
               robot={robot}
               picture={run.picture}
               time={run.time}
@@ -310,6 +320,20 @@ export function LevelPage({ id }: { id: string }) {
           ) : (
             <p className="learn-loading">Getting the robot ready…</p>
           )}
+          <div className="learn-cameras" role="group" aria-label="Where the 3D view looks from">
+            {CAMERAS.map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                className="button button-small"
+                aria-pressed={camera === value}
+                onClick={() => setCamera(value)}
+                data-testid={`learn-camera-${value}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
           <div className="learn-controls" hidden={guide !== null}>
             <button
               type="button"

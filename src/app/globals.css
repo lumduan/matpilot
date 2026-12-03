@@ -5857,6 +5857,17 @@ code {
   display: none;
 }
 
+.learn-cameras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.learn-cameras .button[aria-pressed='true'] {
+  border-color: var(--text);
+  font-weight: 700;
+}
+
 .learn-trials {
   display: flex;
   flex-wrap: wrap;
