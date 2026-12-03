@@ -12,6 +12,7 @@ import type { Level } from '@/lib/learn/level';
 import { levelProgress, withPass, withProgram } from '@/lib/learn/progress';
 import { PROJECT_NAME } from '@/lib/project';
 import { Stars } from './Stars';
+import { TapeView } from './TapeView';
 
 const KIND_WORDS: Record<Level['kind'], string> = {
   build: 'Build it',
@@ -141,6 +142,13 @@ export function LevelPage({ id }: { id: string }) {
           <p className="learn-goal" data-testid="learn-goal">
             <strong>Goal:</strong> {level.goal}
           </p>
+          {level.controller && (
+            <TapeView
+              tape={level.controller}
+              result={run.state.kind === 'done' ? run.shown : null}
+              time={run.time}
+            />
+          )}
 
           {level.prediction && (
             <fieldset className="learn-predict" data-testid="learn-predict">

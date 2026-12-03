@@ -11,6 +11,7 @@ import * as Blockly from 'blockly/core';
 import { loadMicroPython } from '@micropython/micropython-webassembly-pyscript';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { generateTabs } from '../blocks/generator';
+import { tapeProblems } from '../controller/tape';
 import { loadWorkspace, registerBlocks } from '../blocks/register';
 import { MAIN_TAB_ID, linkTab, type ProgramTab } from '../blocks/tabs';
 import { readLdraw } from '../ldraw/model';
@@ -111,6 +112,11 @@ describe('the course', () => {
         if ('parcel' in goal) expect(parcels, `${level.id}: ${goal.parcel}`).toContain(goal.parcel);
       }
       expect(level.hints.length, level.id).toBeGreaterThanOrEqual(2);
+      if (level.controller) {
+        // A recording is well made, and ends with Menu, which ends a controller program.
+        expect(tapeProblems(level.controller), level.id).toEqual([]);
+        expect(level.controller.at(-1)?.buttons, level.id).toEqual(['MENU']);
+      }
       // The robot starts on the mat.
       expect(level.start.xMm).toBeGreaterThan(0);
       expect(level.start.xMm).toBeLessThan(level.scene.widthMm);

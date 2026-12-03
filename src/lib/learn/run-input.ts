@@ -69,5 +69,6 @@ export function levelSimInput(
       solids: solidsOfMat(mat),
       ...(parts ? { moving: parts.moving, body: parts.body } : {}),
     },
+    controller: level.controller ?? null,
   };
 }
