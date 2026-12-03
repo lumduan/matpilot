@@ -1146,7 +1146,9 @@ Check 28 is the Learn course (ADR 0022, unit 1 built 2026-12-03).
     passed level, then **Open it** on the Blocks page, connect the hub and press Run, and drive
     it with the real Xbox controller the way the recording does. Does the robot
     move as it did on the page (about 195 mm/s at full stick, a quarter turn in about half a
-    second), and do A and B (or RB and LB) close and open the claw?
+    second), and do A and B (or RB and LB) close and open the claw? For a level with colours or
+    lines, open **🧰 Set it up for real**: is the list enough to lay the mat out, and does the
+    downloaded picture print at its real size (measure a 200 mm house)?
 29. On the hub, with the claw robot: “set motor E position to 0”, “motor E run until it stalls”
     on something between the fingers, then “motor E go to position 0 °” (added 2026-12-03). Does
     the claw open back to where it was at the start, every time, however hard it closed? Then

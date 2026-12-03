@@ -107,6 +107,13 @@ export default function LearnDocs() {
             same program follows the real controller.
           </li>
           <li>
+            <strong>🧰 Set it up for real</strong>, under the goal, says how to lay the level’s mat
+            out on the floor for the real robot: each coloured area, line and parcel with its size
+            and place in millimetres from the mat’s bottom-left corner, and where to put the robot
+            down. <strong>Download the mat picture</strong> gives a picture that prints at the mat’s
+            real size at 100 %.
+          </li>
+          <li>
             <strong>🐍 Python</strong> shows the Python your blocks make, beside them, as you change
             them. The real robot runs exactly this.
           </li>
@@ -124,6 +131,16 @@ export default function LearnDocs() {
             Loading keeps, for each level, the better of the two: nothing is lost.
           </li>
         </ul>
+        <h3>A controller level</h3>
+        <Shot
+          name="learn-controller"
+          alt="Level 8-4 as its run plays back: the driver's recording beside the story with the moment it is at marked, the Xbox controller drawn as the program reads it then, and the robot in 3D."
+          marks={[
+            { at: 'drawing', label: 'The controller as your program reads it at this moment.' },
+            { at: 'now', label: 'What the driver is doing now, marked in the recording.' },
+            { at: 'view', label: 'The robot doing it on the mat.' },
+          ]}
+        />
       </section>
 
       <section className="doc-section" aria-labelledby="robot-title">
