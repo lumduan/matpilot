@@ -24,15 +24,21 @@ export default function LearnDocs() {
         <h2 id="map-title">The levels</h2>
         <p>
           Open <Link href="/learn">Learn</Link>. Each unit teaches one idea, and its levels go from
-          easy to hard. The next level to do is marked, and every level you pass shows its stars.
-          Nothing is locked: open any level you like.
+          easy to hard. Each level is a picture of its mat in 3D, with the robot where it starts;
+          the words on the picture say what the level teaches. The next level to do has a blue
+          frame, and every level you pass has a green one and shows its stars. Nothing is locked:
+          open any level you like.
         </p>
         <Shot
           name="learn-map"
-          alt="The Learn page: the units in order, and the First moves unit's levels as bubbles, the first one marked as the next to do."
+          alt="The Learn page: the units in order, and the First moves unit's levels as pictures of their mats in 3D, the first one marked as the next to do."
           marks={[
             { at: 'continue', label: 'Start, or carry on from the next level to do.' },
-            { at: 'bubble', label: 'A level: its number and name, and its stars once passed.' },
+            {
+              at: 'bubble',
+              label:
+                'A level: its mat in 3D and what it teaches, its number and name, and its stars once passed.',
+            },
           ]}
         />
       </section>

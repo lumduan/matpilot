@@ -123,6 +123,18 @@ They also asked for an emphasis on code through problem solving, "เช่น �
 - **Progress stays in this browser** (`progress.ts`, `localStorage`). It holds the best stars and
   each level's last program. There is no account, nothing is sent anywhere, and nothing is locked:
   the map marks the next level to do.
+- **The map shows each level as a picture** (operator, 2026-12-03: "อยากให้มี รูป thumbnail เล็กๆ
+  ในกรอบสี่เหลี่ยม … รูปควรสื่อให้รู้ถึงเนื้อหาในบทเรียน … เอาเป็นรูปหุ่นจริงเลย render ออกมาจาก 3d
+  เลย"; "small thumbnails in a square frame … the picture should say what the level is about …
+  the real robot, rendered from the 3D view"). The picture is the level's own 3D view as it opens:
+  the claw robot on the level's mat, with its houses, parcels, lines and walls. The number, name
+  and stars are under the frame, and the frame's colour says passed, next or to do. On the picture
+  are the idea the level teaches, from its solution's blocks (`idea.ts`: "repeat", "if / else",
+  "claw" …), the kind of level when it is not a plain build (fix the bug, predict, challenge, real
+  robot), and how many versions its mat has. The pictures are files in `public/learn-thumbs/`,
+  taken by `scripts/docs-pictures/docs_pictures.py --thumbs-only`; `idea.test.ts` fails when a
+  level has none, so a new level, or a change to a level's mat or the course robot, means
+  retaking them.
 - **Every level is shown to work.** `src/lib/learn/levels.test.ts` makes each level's solution
   into Python with the Blocks page's generator, and runs it with the course robot on the level's
   mat (MicroPython in Node, physics on). It checks that the solution passes in its best number of

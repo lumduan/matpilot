@@ -6,6 +6,7 @@ import { useLearnProgress } from '@/hooks/useLearn';
 import { LEVELS, UNITS, levelNumber } from '@/lib/learn/course';
 import { levelProgress, nextToDo } from '@/lib/learn/progress';
 import { PROJECT_NAME } from '@/lib/project';
+import { LevelThumb } from './LevelThumb';
 import { Stars } from './Stars';
 
 /**
@@ -74,8 +75,13 @@ export function LearnMap() {
                         data-state={state}
                         aria-current={state === 'current' ? 'step' : undefined}
                       >
-                        <span className="learn-bubble-number">{levelNumber(level)}</span>
-                        <span className="learn-bubble-title">{level.title}</span>
+                        <span className="learn-thumb">
+                          <LevelThumb level={level} />
+                        </span>
+                        <span className="learn-bubble-title">
+                          <span className="learn-bubble-number">{levelNumber(level)}</span>{' '}
+                          {level.title}
+                        </span>
                         {mine.passed && <Stars count={mine.stars} label="your best" />}
                       </Link>
                     </li>

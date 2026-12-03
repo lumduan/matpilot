@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Takes the Docs' screenshots (public/docs/*.webp) and writes where their parts are
-(src/components/docs/pictures.ts), so the numbered marks in the Docs follow the pictures.
+(src/components/docs/pictures.ts), so the numbered marks in the Docs follow the pictures. It also
+takes each Learn level's picture for the map (public/learn-thumbs/<level>.webp): the level's 3D
+view as it opens.
 
 A maintainer's tool, run on a computer with a browser; the site never runs it. Retake the
 pictures after a change to a page the Docs show:
@@ -9,6 +11,12 @@ pictures after a change to a page the Docs show:
     python3 scripts/docs-pictures/serve.py out 3399 &   # serve it like a static host
     python3 scripts/docs-pictures/docs_pictures.py http://127.0.0.1:3399
     docker compose run --rm dev pnpm format          # tidy pictures.ts
+
+Only the Learn levels' pictures, all or some (after a change to a level, the course robot or the
+3D view), then build again so out/ has them:
+
+    python3 scripts/docs-pictures/docs_pictures.py http://127.0.0.1:3399 --thumbs-only
+    python3 scripts/docs-pictures/docs_pictures.py http://127.0.0.1:3399 --thumbs-only moves-1 loops-2
 
 Needs Python 3.10+, the `websocket-client` and `Pillow` packages, and Chromium or Chrome
 (`--chrome`, or the CHROME environment variable). It starts its own headless browser with a
@@ -35,7 +43,7 @@ import time
 import urllib.request
 
 import websocket
-from PIL import Image
+from PIL import Image, ImageChops
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -441,6 +449,61 @@ def learn_pictures(page, pictures, base):
         "result": centre(page, by_testid("learn-result"), 1.0, 0.3),
     })
     page.eval("localStorage.clear()")
+
+
+THUMBS_DIR = os.path.join(ROOT, "public", "learn-thumbs")
+THUMB_SIZE = (400, 250)
+
+
+def frame_the_mat(view):
+    """The part of a 3D view that shows the level, at the map's 16:10: the robot, the areas, the
+    lines and whatever stands on the mat (everything darker or more colourful than the white mat
+    and the light background), with room round it, and never less than half the view's width so
+    a small level still shows its mat."""
+    ratio = THUMB_SIZE[0] / THUMB_SIZE[1]
+    grey = view.convert("L")
+    spread = ImageChops.subtract(
+        view.convert("HSV").split()[1], Image.new("L", view.size, 0))  # saturation
+    content = ImageChops.lighter(grey.point(lambda value: 255 if value < 200 else 0),
+                                 spread.point(lambda value: 255 if value > 60 else 0))
+    left, top, right, bottom = content.getbbox() or (0, 0, view.width, view.height)
+    room = 0.12 * max(right - left, bottom - top)
+    left, top, right, bottom = left - room, top - room, right + room, bottom + room
+    width = max(right - left, (bottom - top) * ratio, view.width * 0.5)
+    height = width / ratio
+    if width > view.width:
+        width, height = view.width, view.width / ratio
+    if height > view.height:
+        width, height = view.height * ratio, view.height
+    cx, cy = (left + right) / 2, (top + bottom) / 2
+    x = min(max(cx - width / 2, 0), view.width - width)
+    y = min(max(cy - height / 2, 0), view.height - height)
+    return view.crop((round(x), round(y), round(x + width), round(y + height)))
+
+
+def learn_thumbs(page, base, only=None):
+    """Each Learn level's picture for the map (ADR 0022): its 3D view as the level opens, the
+    claw robot on the level's own mat, saved at 400 x 250 to public/learn-thumbs/<level>.webp.
+    `only`: the level ids to retake (all when not given)."""
+    os.makedirs(THUMBS_DIR, exist_ok=True)
+    page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": HEIGHT, "deviceScaleFactor": 1, "mobile": False})
+    page.go(f"{base}/learn")
+    page.eval("localStorage.clear()")
+    page.go(f"{base}/learn")
+    page.until(f"!!{by_testid('learn-map')}")
+    ids = page.eval("[...document.querySelectorAll('[data-testid^=learn-bubble-]')].map((a) => a.dataset.testid.slice('learn-bubble-'.length))")
+    for level in ids:
+        if only and level not in only:
+            continue
+        page.go(f"{base}/learn/{level}")
+        page.until(f"{by_testid('mat-3d')}?.dataset.status === 'ready'", timeout=120)
+        page.eval("document.querySelectorAll('.mat-3d-hint, .mat-3d-note').forEach((el) => { el.style.display = 'none'; })")
+        page.wait(1.2)
+        box = page.rect(by_testid("mat-3d"))
+        view = page.shot(box).convert("RGB")
+        image = frame_the_mat(view).resize(THUMB_SIZE, Image.LANCZOS)
+        image.save(os.path.join(THUMBS_DIR, f"{level}.webp"), "WEBP", quality=80, method=6)
+        print(f"learn thumb {level}", flush=True)
 
 
 def mat_point(page, x, y, height):
@@ -936,6 +999,9 @@ def main():
     parser.add_argument("--chrome", default=os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome"))
     parser.add_argument("--port", type=int, default=PORT,
                         help=f"the browser's DevTools port (default {PORT}); choose another when that one is in use")
+    parser.add_argument("--thumbs-only", nargs="*", metavar="LEVEL",
+                        help="take only the Learn levels' pictures (public/learn-thumbs/), not the Docs'; "
+                             "name levels to retake only those")
     args = parser.parse_args()
     if not args.chrome:
         sys.exit("Chromium or Chrome is needed: pass --chrome or set CHROME.")
@@ -956,12 +1022,16 @@ def main():
                 time.sleep(0.1)
         request = urllib.request.Request(f"http://127.0.0.1:{port}/json/new?about:blank", method="PUT")
         page = Page(json.loads(urllib.request.urlopen(request, timeout=10).read())["webSocketDebuggerUrl"])
-        blocks_pictures(page, pictures, args.base)
-        robots_pictures(page, pictures, args.base)
-        learn_pictures(page, pictures, args.base)
-        mats_pictures(page, pictures, args.base)
-        physics_pictures(page, pictures, args.base)
-        grown_up_pictures(page, pictures, args.base)
+        if args.thumbs_only is not None:
+            learn_thumbs(page, args.base, args.thumbs_only)
+        else:
+            blocks_pictures(page, pictures, args.base)
+            robots_pictures(page, pictures, args.base)
+            learn_pictures(page, pictures, args.base)
+            learn_thumbs(page, args.base)
+            mats_pictures(page, pictures, args.base)
+            physics_pictures(page, pictures, args.base)
+            grown_up_pictures(page, pictures, args.base)
         errors = page.errors()
         if errors:
             print("Errors on the pages:", *errors, sep="\n  ", file=sys.stderr)
@@ -969,8 +1039,11 @@ def main():
         browser.terminate()
         browser.wait(timeout=10)
         shutil.rmtree(profile, ignore_errors=True)
-    write_index(pictures.index)
-    print(f"{len(pictures.index)} pictures in {OUT_DIR}; their index in {INDEX}")
+    if args.thumbs_only is None:
+        write_index(pictures.index)
+        print(f"{len(pictures.index)} pictures in {OUT_DIR}; their index in {INDEX}")
+    else:
+        print(f"the Learn levels' pictures in {THUMBS_DIR}")
 
 
 if __name__ == "__main__":

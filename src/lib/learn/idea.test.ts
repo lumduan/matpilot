@@ -1,0 +1,32 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { UNITS } from './course';
+import { levelIdea } from './idea';
+import type { Level } from './level';
+
+const levels: Level[] = UNITS.flatMap((unit) => unit.levels);
+const byId = (id: string) => levels.find((level) => level.id === id)!;
+
+describe('levelIdea', () => {
+  it('names the idea a level teaches from its solution', () => {
+    expect(levelIdea(byId('moves-1'))).toBe('move and turn');
+    expect(levelIdea(byId('loops-1'))).toBe('repeat');
+    expect(levelIdea(byId('sensors-1'))).toBe('colour sensor');
+    expect(levelIdea(byId('sensors-2'))).toBe('if / else');
+    expect(levelIdea(byId('sensors-3'))).toBe('repeat until');
+    expect(levelIdea(byId('functions-3'))).toBe('my block');
+    expect(levelIdea(byId('sure-1'))).toBe('line up');
+    expect(levelIdea(byId('sure-2'))).toBe('wall');
+    expect(levelIdea(byId('mission-1'))).toBe('claw');
+  });
+});
+
+describe('the map’s pictures', () => {
+  it('has a picture for every level (scripts/docs-pictures/docs_pictures.py --thumbs-only)', () => {
+    const missing = levels
+      .map((level) => level.id)
+      .filter((id) => !existsSync(join(process.cwd(), 'public', 'learn-thumbs', `${id}.webp`)));
+    expect(missing).toEqual([]);
+  });
+});

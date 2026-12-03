@@ -5621,8 +5621,8 @@ code {
 
 .learn-bubbles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
-  gap: 0.6rem;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.8rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -5631,52 +5631,85 @@ code {
 .learn-bubble {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 0.2rem;
-  min-height: 100%;
-  padding: 0.6rem 0.4rem;
-  border: 2px solid var(--border);
-  border-radius: 0.8rem;
+  align-items: stretch;
+  gap: 0.3rem;
   color: var(--text);
-  text-align: center;
   text-decoration: none;
-  background: var(--bg);
 }
 
-.learn-bubble:hover {
+/* The level's picture, in its frame; the frame's colour says passed, next, or still to do. */
+.learn-thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  border: 3px solid var(--border);
+  border-radius: 0.7rem;
+  overflow: hidden;
+  background: #f4f5f2;
+}
+
+.learn-thumb-picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.learn-thumb-kind,
+.learn-thumb-idea,
+.learn-thumb-mats {
+  position: absolute;
+  padding: 0.05rem 0.4rem;
+  border-radius: 0.6rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #ffffff;
+  background: rgb(31 41 55 / 82%);
+}
+
+.learn-thumb-kind {
+  top: 0.3rem;
+  right: 0.3rem;
+  background: rgb(194 65 12 / 90%);
+}
+
+.learn-thumb-idea {
+  bottom: 0.3rem;
+  left: 0.3rem;
+}
+
+.learn-thumb-mats {
+  bottom: 0.3rem;
+  right: 0.3rem;
+  background: rgb(109 40 217 / 88%);
+}
+
+.learn-bubble:hover .learn-thumb {
   border-color: var(--accent);
 }
 
-.learn-bubble-number {
-  display: inline-grid;
-  place-items: center;
-  width: 2.4rem;
-  height: 2.4rem;
-  border-radius: 50%;
-  border: 2px solid var(--border);
-  font-weight: 700;
+.learn-bubble-passed .learn-thumb {
+  border-color: var(--ok-border);
+}
+
+.learn-bubble-current .learn-thumb {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
 .learn-bubble-title {
-  font-size: 0.85rem;
-  line-height: 1.2;
+  font-size: 0.88rem;
+  line-height: 1.25;
+}
+
+.learn-bubble-number {
+  font-weight: 700;
+  color: var(--accent);
 }
 
 .learn-bubble-passed .learn-bubble-number {
-  border-color: var(--ok-border);
-  background: var(--ok-bg);
   color: var(--ok-text);
-}
-
-.learn-bubble-current {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
-}
-
-.learn-bubble-current .learn-bubble-number {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--surface);
 }
 
 .learn-stars {
