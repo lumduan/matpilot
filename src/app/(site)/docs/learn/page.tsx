@@ -107,6 +107,13 @@ export default function LearnDocs() {
             same program follows the real controller.
           </li>
           <li>
+            <strong>🎮 Record my own drive</strong>, in the controller levels: plug an Xbox
+            controller into the computer (or pair it with the computer), press a button on it, and
+            after a count of three, drive. A quick preview shows where the robot is going. Press
+            Menu (☰) or Stop to finish. Then Run plays your own drive to your program, instead of
+            the driver’s. <strong>Use the driver’s recording</strong> goes back.
+          </li>
+          <li>
             <strong>🧰 Set it up for real</strong>, under the goal, says how to lay the level’s mat
             out on the floor for the real robot: each coloured area, line and parcel with its size
             and place in millimetres from the mat’s bottom-left corner, and where to put the robot

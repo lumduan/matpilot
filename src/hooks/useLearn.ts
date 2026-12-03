@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { ControllerTape } from '@/lib/controller/tape';
 import { readLdraw } from '@/lib/ldraw/model';
 import { movingGeometry, type MovingGeometry, type RobotBox } from '@/lib/ldraw/moving';
 import type { BoxTable } from '@/lib/ldraw/parts';
@@ -226,7 +227,11 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
   }, [trials]);
 
   const run = useCallback(
-    async (files: readonly SimFile[], program: WorkspaceState) => {
+    async (
+      files: readonly SimFile[],
+      program: WorkspaceState,
+      controller: ControllerTape | null = null,
+    ) => {
       if (!robot) return;
       setState({ kind: 'running' });
       setPlaying(false);
@@ -235,7 +240,15 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
         const runs: TrialRun[] = [];
         for (const each of trials) {
           // The sensors read each version's picture at 1 px/mm.
-          const input = levelSimInput(level, robot, files, scenePixels(each.scene), parts, each);
+          const input = levelSimInput(
+            level,
+            robot,
+            files,
+            scenePixels(each.scene),
+            parts,
+            each,
+            controller,
+          );
           const result = await runOnMat(input);
           const verdict = checkRun(level, result, programShape(program), footprint(robot), each);
           runs.push({ trial: each, result, verdict });

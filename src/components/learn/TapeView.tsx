@@ -17,10 +17,13 @@ const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
  */
 export function TapeView({
   tape,
+  own = false,
   result,
   time,
 }: {
   tape: ControllerTape;
+  /** The child's own recording, not the driver's. */
+  own?: boolean;
   result: SimResult | null;
   time: number;
 }) {
@@ -55,7 +58,7 @@ export function TapeView({
 
   return (
     <section className="learn-tape" aria-labelledby="learn-tape-title" data-testid="learn-tape">
-      <h3 id="learn-tape-title">🎮 The driver’s recording</h3>
+      <h3 id="learn-tape-title">🎮 {own ? 'Your own recording' : 'The driver’s recording'}</h3>
       <div className="learn-tape-now">
         <ControllerDrawing profile={controllerProfile(null)} values={values} />
         <p role="status" data-testid="learn-tape-now">

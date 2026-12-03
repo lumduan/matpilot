@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { CodeView } from '@/components/blocks/CodeView';
 import { MatRun3d } from '@/components/mats/MatRun3d';
 import type { CameraView, Measured } from '@/lib/ldraw/view3d';
@@ -13,10 +13,13 @@ import { useLevelEditor } from '@/hooks/useLevelEditor';
 import { levelById, levelNumber, nextLevel, unitOf } from '@/lib/learn/course';
 import { levelTrials, type Level, type Trial } from '@/lib/learn/level';
 import { levelProgress, withPass, withProgram } from '@/lib/learn/progress';
+import { driveStyleOf } from '@/lib/controller/preview';
+import type { ControllerTape } from '@/lib/controller/tape';
 import { matSheet } from '@/lib/learn/mat-sheet';
 import { fromLearnData } from '@/lib/learn/to-blocks';
 import { PROJECT_NAME } from '@/lib/project';
 import { Stars } from './Stars';
+import { RecordPanel } from './RecordPanel';
 import { TapeView } from './TapeView';
 
 const KIND_WORDS: Record<Level['kind'], string> = {
@@ -77,6 +80,20 @@ export function LevelPage({ id }: { id: string }) {
   /** Where the 3D view looks from. */
   const [camera, setCamera] = useState<CameraView>('whole');
   const [showPython, setShowPython] = useState(false);
+  /** A recording of the child's own drive (unit 8), in place of the driver's. */
+  const [ownTape, setOwnTape] = useState<ControllerTape | null>(null);
+  const resetRun = run.reset;
+  const recorded = useCallback(
+    (tape: ControllerTape) => {
+      setOwnTape(tape);
+      resetRun();
+    },
+    [resetRun],
+  );
+  const forget = useCallback(() => {
+    setOwnTape(null);
+    resetRun();
+  }, [resetRun]);
   const router = useRouter();
   const sendToBlocks = useSendFromLearn();
   const [handOver, setHandOver] = useState<string | null>(null);
@@ -111,7 +128,7 @@ export function LevelPage({ id }: { id: string }) {
       return;
     }
     const state = editor.state;
-    await run.run(program.files, state);
+    await run.run(program.files, state, ownTape);
   };
 
   const done = run.state.kind === 'done' ? run.state : null;
@@ -163,8 +180,21 @@ export function LevelPage({ id }: { id: string }) {
           </p>
           {!guide && <RealMat level={level} trial={run.trials[run.shownTrial] ?? null} />}
           {level.controller && (
+            <RecordPanel
+              picture={run.picture}
+              widthMm={(run.trials[run.shownTrial] ?? run.trials[0]!).scene.widthMm}
+              heightMm={(run.trials[run.shownTrial] ?? run.trials[0]!).scene.heightMm}
+              start={level.start}
+              style={driveStyleOf(editor.state)}
+              own={ownTape !== null}
+              onRecorded={recorded}
+              onForget={forget}
+            />
+          )}
+          {level.controller && (
             <TapeView
-              tape={level.controller}
+              tape={ownTape ?? level.controller}
+              own={ownTape !== null}
               result={run.state.kind === 'done' ? run.shown : null}
               time={run.time}
             />
