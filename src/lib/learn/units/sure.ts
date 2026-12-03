@@ -169,7 +169,7 @@ const roadGarage = {
   title: 'Let the road straighten you',
   kind: 'build',
   story:
-    'The robot is put down on the road to the garage, but turned a little, left or right. Over 400 mm a turn of 8° takes it 5 cm to the side: off the road, past the narrow garage. A robot that follows the road straightens itself as it goes.',
+    'The robot is put down on the road to the garage, but turned a little, left or right. Over 400 mm a turn of 8° takes it about 6 cm to the side: off the road, past the narrow garage. A robot that follows the road straightens itself as it goes.',
   goal: 'Park the whole robot in the narrow garage at the end of the road, however it is put down.',
   label: 'Put down straight',
   scene: town(
@@ -200,7 +200,7 @@ const roadGarage = {
   hints: [
     'Run it and look at all three versions: a fixed drive only fits the straight one.',
     'The follower keeps the road between the two sensors, so it turns back onto the road by itself.',
-    'follow the line between C and D until both see a line.',
+    'follow the line between C and D until both see a crossing line.',
   ],
   solution: [followBetweenUntil()],
   blind: [move(486)],

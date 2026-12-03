@@ -78,7 +78,7 @@ const levels: Level[] = [
     title: 'Stop at the red line',
     kind: 'build',
     story:
-      'The bakery is behind a red line, and the line is not always in the same place. Do not guess how far: the colour sensor can find it.',
+      'A red line crosses the street, and it is not always in the same place. Do not guess how far: the colour sensor can find it.',
     goal: 'Stop just before the red line, wherever it is.',
     label: 'Red line here',
     scene: scene([depot(200, 450), ...redLine(600)]),
@@ -228,7 +228,7 @@ const levels: Level[] = [
     title: 'The second red line',
     kind: 'challenge',
     story:
-      'Two red lines cross the street, and the shop is at the second. Careful: when the robot stops at the first line, its sensor still sees red, so a second “until red” stops at once.',
+      'Two red lines cross the street, and the robot must stop at the second. Careful: when the robot stops at the first line, its sensor still sees red, so a second “until red” stops at once.',
     goal: 'Stop just before the second red line, wherever the lines are.',
     label: 'Lines here',
     scene: scene([depot(200, 450), ...twoRedLines(450, 750)]),

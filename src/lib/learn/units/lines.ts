@@ -310,6 +310,54 @@ const levels: Level[] = [
     solution: [repeat(2, [followBetweenUntil(), move(30)]), turn(-90), followBetweenUntil()],
     blind: [move(600), turn(-90), move(320)],
   },
+  {
+    id: 'lines-7',
+    unit: 'lines',
+    title: 'Where does the follower stop?',
+    kind: 'predict',
+    story:
+      'The road goes past a side road to a line across it at the end. The program is one block: follow the line until both sensors see a crossing line. Read it carefully: what do the sensors meet first?',
+    goal: 'Choose where the robot will stop, then run the program to see.',
+    // Grey places on the road: the follower takes a line to be darker than half-way, and grey
+    // reflects about two thirds of the light, so the sensors do not take these for lines.
+    scene: scene(
+      [
+        depot(200, 300),
+        zone('a', 'A', 'plain', 'grey', 460, 240, 140, 120),
+        zone('b', 'B', 'plain', 'grey', 830, 240, 100, 120),
+        zone('c', 'C', 'plain', 'grey', 500, 470, 100, 100),
+      ],
+      {
+        grid: false,
+        roads: [
+          road([
+            [80, 300],
+            [940, 300],
+          ]),
+          road([
+            [550, 200],
+            [550, 600],
+          ]),
+          road([
+            [940, 240],
+            [940, 360],
+          ]),
+        ],
+      },
+    ),
+    start: { xMm: 200, yMm: 300, headingDeg: 0 },
+    blocks: [offer(followBetweenUntil())],
+    program: [followBetweenUntil()],
+    goals: [{ kind: 'robot-in', zone: 'a' }],
+    best: 1,
+    hints: [
+      'The block stops when both sensors see a line across the road: any line.',
+      'Which line across the road comes first: the side road, or the line at the end?',
+      'The side road crosses the road first: the robot stops there, at A.',
+    ],
+    solution: [followBetweenUntil()],
+    prediction: { question: 'Where will the robot stop?', choices: ['a', 'b', 'c'], answer: 'a' },
+  },
 ];
 
 export const LINES: Unit = {

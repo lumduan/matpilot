@@ -344,7 +344,7 @@ const levels: Level[] = [
     hints: [
       'The follow block stops at the line across the road: there the parcel is between the fingers. If a finger knocks it away, open the claw wide before you set off.',
       'After grabbing it, turn round on the spot and follow the road again: it stops at the line behind the start.',
-      'open the claw, follow between C and D until both see a line, close the claw, turn 180°, follow between C and D until both see a line, open the claw.',
+      'open the claw, follow the line between C and D until both see a crossing line, close the claw, turn 180°, follow the line between C and D until both see a crossing line, open the claw.',
     ],
     solution: [
       openClaw(),
@@ -428,6 +428,66 @@ const levels: Level[] = [
       ...upAndBack(140, 'up'),
       turn(180),
       move(650),
+    ],
+  },
+  {
+    id: 'mission-5',
+    unit: 'mission',
+    title: 'The bug in the mission',
+    kind: 'fix',
+    story:
+      'This is a finished program for Three ways (10-2), and it is nearly right: on two of the three cards it delivers the parcel. On competition day the card is the one you did not try. Run it on every version of the mat, find which card goes wrong, and fix that one place.',
+    goal: 'Fix the program so the parcel goes to the house of its card’s colour, for every card.',
+    label: 'Blue card',
+    scene: threeWays('blue'),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: [
+      offer(move(100)),
+      offer(turn(90)),
+      offer(closeClaw()),
+      offer(openClaw()),
+      offer(ifElse()),
+      offer(colourIs('BLUE')),
+    ],
+    blockScale: 0.6,
+    program: [
+      move(250),
+      closeClaw(),
+      ifElse(
+        colourIs('BLUE'),
+        [turn(-90), move(300), openClaw()],
+        [ifElse(colourIs('GREEN'), [turn(-90), move(300), openClaw()], [move(300), openClaw()])],
+      ),
+    ],
+    goals: sorted('blue'),
+    trials: [
+      { label: 'Green card', scene: threeWays('green'), goals: sorted('green') },
+      { label: 'Red card', scene: threeWays('red'), goals: sorted('red') },
+    ],
+    best: 14,
+    hints: [
+      'Run it, then look at the three buttons above the robot: which card has ✗?',
+      'With the green card the parcel goes up, but the Green house is below the street. Find the blocks that run when C sees green.',
+      'In “if C sees green”, change “turn left 90°” to “turn right 90°”.',
+    ],
+    solution: [
+      move(250),
+      closeClaw(),
+      ifElse(
+        colourIs('BLUE'),
+        [turn(-90), move(300), openClaw()],
+        [ifElse(colourIs('GREEN'), [turn(90), move(300), openClaw()], [move(300), openClaw()])],
+      ),
+    ],
+    // The program it starts with passes the blue card and fails the green one.
+    blind: [
+      move(250),
+      closeClaw(),
+      ifElse(
+        colourIs('BLUE'),
+        [turn(-90), move(300), openClaw()],
+        [ifElse(colourIs('GREEN'), [turn(-90), move(300), openClaw()], [move(300), openClaw()])],
+      ),
     ],
   },
 ];

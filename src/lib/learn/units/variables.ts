@@ -307,6 +307,60 @@ const levels: Level[] = [
     ],
     blind: [move(530)],
   },
+  {
+    id: 'variables-6',
+    unit: 'variables',
+    title: 'Counted wrong',
+    kind: 'fix',
+    story:
+      'This program should stop just past the third line, like “The third line”. It stops past the second. Every line is counted: so where does the counting start?',
+    goal: 'Fix the program so the robot stops just past the third line, wherever the lines are.',
+    label: 'Lines close together',
+    scene: lineStreet([400, 520, 640, 900]),
+    start: { xMm: 150, yMm: 450, headingDeg: 0 },
+    variables: ['lines'],
+    blockScale: 0.7,
+    blocks: [
+      offer(setNumber('lines', 0)),
+      offer(repeatUntil()),
+      offer(compare(variable('lines'), number(3))),
+      offer(variable('lines')),
+      offer(moveUntil('LINE')),
+      offer(changeVariable('lines', 1)),
+      offer(move(40)),
+    ],
+    program: [
+      setNumber('lines', 1),
+      repeatUntil(compare(variable('lines'), number(3)), [
+        moveUntil('LINE'),
+        changeVariable('lines', 1),
+        move(40),
+      ]),
+    ],
+    goals: [{ kind: 'robot-in', zone: 'bakery' }],
+    trials: [
+      {
+        label: 'Lines far apart',
+        scene: lineStreet([450, 680, 900, 1050]),
+        goals: [{ kind: 'robot-in', zone: 'bakery' }],
+      },
+    ],
+    best: 8,
+    hints: [
+      'Before the robot has seen any line, how many lines has it counted?',
+      'The loop ends when “lines” is 3. Starting at 1, it needs only two more lines.',
+      'Change “set lines to 1” to “set lines to 0”.',
+    ],
+    solution: [
+      setNumber('lines', 0),
+      repeatUntil(compare(variable('lines'), number(3)), [
+        moveUntil('LINE'),
+        changeVariable('lines', 1),
+        move(40),
+      ]),
+    ],
+    blind: [move(530)],
+  },
 ];
 
 export const VARIABLES: Unit = {

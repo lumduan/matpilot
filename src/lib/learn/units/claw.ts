@@ -145,7 +145,7 @@ const levels: Level[] = [
     hints: [
       'The claw opens right after it closes, before the robot drives anywhere.',
       'Open the claw only when the parcel is in the house: at the end of the program.',
-      'Move “open the claw” from the middle to the end.',
+      'Move the block that opens the claw (“motor E run … for 40 degrees”) from the middle to the end.',
     ],
     solution: [move(250), closeClaw(), turn(-90), move(300), openClaw()],
   },

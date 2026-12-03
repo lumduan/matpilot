@@ -53,7 +53,7 @@ const levels: Level[] = [
     best: 1,
     hints: [
       'The garage is behind the robot, so the robot drives backward.',
-      'The move block can drive backward: change “forward” in its first menu.',
+      'The move block can drive backward: tap its arrow and choose the arrow that points down.',
       'Try “move backward for 425 mm”.',
     ],
     solution: [move(425, 'BACKWARD')],
@@ -113,7 +113,7 @@ const levels: Level[] = [
     best: 1,
     hints: [
       'The robot pushes the parcel in front of it.',
-      'The parcel is ahead of the robot, so the robot stops before the parcel does. Drive a little further than to the house’s middle.',
+      'The parcel is in front of the robot, so it ends up further on than the robot does. Measure from the robot’s middle to the house’s middle, then drive about 120 mm less.',
       'Try “move forward for 530 mm”.',
     ],
     solution: [move(530)],
