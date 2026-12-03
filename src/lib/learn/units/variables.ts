@@ -70,6 +70,25 @@ function lineStreet(xs: readonly [number, number, number, number]) {
   );
 }
 
+/** Two cards along the street, the first for this robot, and the two houses at the end. */
+const twoCards = (first: 'blue' | 'green', second: 'blue' | 'green') =>
+  scene([
+    zone('start', 'start', 'start', 'grey', 40, 380, 180, 140),
+    zone('card-1', `${first === 'blue' ? 'Blue' : 'Green'} card`, 'plain', first, 280, 410, 80, 80),
+    zone(
+      'card-2',
+      `${second === 'blue' ? 'Blue' : 'Green'} card`,
+      'plain',
+      second,
+      580,
+      410,
+      80,
+      80,
+    ),
+    zone('blue', 'Blue house', 'goal', 'blue', 800, 650, 200, 200),
+    zone('green', 'Green house', 'goal', 'green', 800, 50, 200, 200),
+  ]);
+
 const levels: Level[] = [
   {
     id: 'variables-1',
@@ -360,6 +379,56 @@ const levels: Level[] = [
       ]),
     ],
     blind: [move(530)],
+  },
+  {
+    id: 'variables-7',
+    unit: 'variables',
+    title: 'The first card',
+    kind: 'challenge',
+    story:
+      'Two cards lie on the street. The FIRST one says which house the parcel goes to; the second is for another robot. By the end of the street the robot has seen both, so it has to remember the first one, and only the first.',
+    goal: 'Go to the house of the first card’s colour, whatever the second card says.',
+    label: 'Blue, then green',
+    scene: twoCards('blue', 'green'),
+    start: { xMm: 150, yMm: 450, headingDeg: 0 },
+    variables: ['first'],
+    blockScale: 0.7,
+    blocks: [
+      offer(setVariable('first')),
+      offer(colourSeen()),
+      offer(move(100)),
+      offer(turn(90)),
+      offer(ifElse()),
+      offer(compare()),
+      offer(variable('first')),
+      offer(colour('BLUE')),
+    ],
+    program: [],
+    goals: [{ kind: 'robot-in', zone: 'blue' }],
+    trials: [
+      {
+        label: 'Green, then blue',
+        scene: twoCards('green', 'blue'),
+        goals: [{ kind: 'robot-in', zone: 'green' }],
+      },
+    ],
+    best: 12,
+    hints: [
+      'Drive 150 mm: the colour sensor is over the first card. Remember its colour there, before driving on.',
+      'The robot drives over the second card too, but “first” does not change unless a block sets it again.',
+      'move 150 mm, set first to C’s colour, move 600 mm, then if first = blue: turn left 90°, move 300 mm; else: turn right 90°, move 300 mm.',
+    ],
+    solution: [
+      move(150),
+      setVariable('first', colourSeen()),
+      move(600),
+      ifElse(
+        compare(variable('first'), colour('BLUE')),
+        [turn(-90), move(300)],
+        [turn(90), move(300)],
+      ),
+    ],
+    blind: [move(750), turn(-90), move(300)],
   },
 ];
 
