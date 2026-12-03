@@ -84,6 +84,8 @@ They also asked for an emphasis on code through problem solving, "เช่น �
   - robot-in: the robot's middle ends in a zone;
   - robot-inside: the whole robot ends inside a zone;
   - avoid: no part of the robot ever crosses a zone;
+  - visit: the robot's middle passes over a zone on its way (a flag), so a loop has to drive the
+    whole path (added with unit 2);
   - parcel-in: a parcel ends in a zone;
   - no-bump: the robot touches no block and no wall;
   - uses: the program uses a kind of block;
@@ -120,8 +122,9 @@ They also asked for an emphasis on code through problem solving, "เช่น �
 | 9   | Make it sure          | Starting areas, time, resets, nine runs in ten                                      |
 | 10  | The mission           | A WRO RoboMission Elementary style mission                                          |
 
-Unit 1 was built first (7 levels). The others follow, easy to hard. The map shows a unit with no
-levels yet as coming.
+Unit 1 was built first (7 levels), then unit 2 the same day (5 levels: round the block, up the
+stairs, a loop to fix, a loop to predict, and a loop inside a loop). The others follow, easy to
+hard. The map shows a unit with no levels yet as coming.
 
 ## Not yet decided, or not built
 

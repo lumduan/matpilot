@@ -3,6 +3,7 @@
  * Elementary style mission. A unit with no levels yet shows on the map as coming.
  */
 import type { Level, Unit } from './level';
+import { LOOPS } from './units/loops';
 import { MOVES } from './units/moves';
 
 const coming = (id: string, number: number, title: string, about: string): Unit => ({
@@ -21,12 +22,7 @@ export const UNITS: readonly Unit[] = [
     'Build the claw robot from its steps, and plug in its motors and sensors.',
   ),
   MOVES,
-  coming(
-    'loops',
-    2,
-    'Loops',
-    'Repeat moves instead of writing them again: squares, zigzags, rounds.',
-  ),
+  LOOPS,
   coming('sensors', 3, 'Sensors and decisions', 'See colours and walls, and choose what to do.'),
   coming('lines', 4, 'Lines', 'Follow a road, and find your place on a line.'),
   coming(

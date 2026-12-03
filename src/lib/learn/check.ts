@@ -119,6 +119,15 @@ export function checkRun(
           ? { goal, ok: false, message: `The robot drove over the ${target.label}.` }
           : { goal, ok: true, message: `The robot kept off the ${target.label}.` };
       }
+      case 'visit': {
+        const target = zone(goal.zone)!;
+        const passed = result.frames.some(
+          (frame) => distanceToZone(target, frame.pose.xMm, frame.pose.yMm) === 0,
+        );
+        return passed
+          ? { goal, ok: true, message: `The robot passed ${target.label}.` }
+          : { goal, ok: false, message: `The robot did not pass ${target.label}.` };
+      }
       case 'parcel-in': {
         const target = zone(goal.zone)!;
         const parcel = level.scene.parcels.find((each) => each.id === goal.parcel)!;

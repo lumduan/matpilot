@@ -4,41 +4,11 @@
  * house, backs into its garage, turns a corner, pushes a parcel home, goes around a flower bed,
  * fixes a wrong turn, and says where a program will stop before running it.
  *
- * Every mat is 1200 × 900 mm with a faint line every 100 mm, so distances can be counted.
+ * Every mat is Parcel Town's (./town.ts).
  */
 import { move, offer, turn } from '../blocks';
 import type { Level, Unit } from '../level';
-import type { Scene, Zone } from '../scene';
-
-const W = 1200;
-const H = 900;
-
-const zone = (
-  id: string,
-  label: string,
-  kind: Zone['kind'],
-  colour: Zone['colour'],
-  xMm: number,
-  yMm: number,
-  widthMm: number,
-  heightMm: number,
-): Zone => ({ id, label, kind, colour, xMm, yMm, widthMm, heightMm });
-
-/** The depot, under the robot at the start: 240 × 160 mm around (x, y). */
-const depot = (x: number, y: number) =>
-  zone('depot', 'Depot', 'start', 'grey', x - 120, y - 80, 240, 160);
-
-const scene = (zones: Zone[], extra: Partial<Scene> = {}): Scene => ({
-  widthMm: W,
-  heightMm: H,
-  walls: false,
-  grid: true,
-  zones,
-  roads: [],
-  parcels: [],
-  obstacles: [],
-  ...extra,
-});
+import { depot, town as scene, zone } from './town';
 
 const MOVE = [offer(move(100))];
 const MOVE_TURN = [offer(move(100)), offer(turn(90))];
