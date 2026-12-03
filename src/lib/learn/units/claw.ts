@@ -256,7 +256,7 @@ const levels: Level[] = [
     title: 'A real parcel',
     kind: 'guide',
     story:
-      'On the screen the parcel is a perfect box. A real one can be any light box about 32 mm wide: a stack of LEGO bricks works. Try level 7-1 with the real claw.',
+      'On the screen the parcel is a perfect box. A real one can be any light box about 32 mm wide: LEGO bricks work. Try level 7-1 with the real claw.',
     goal: 'Grab, carry and let go of a real parcel with 7-1’s program.',
     scene: scene(
       [depot(200, 450), zone('blue', 'Blue house', 'goal', 'blue', 350, 650, 200, 200)],
@@ -280,16 +280,16 @@ const levels: Level[] = [
         link: { href: '/learn/claw-1', label: '7-1' },
       },
       {
-        text: 'Make a parcel about 32 mm wide and 40 mm tall: a stack of 2 × 2 LEGO bricks works.',
+        text: 'Make a parcel about 32 mm wide and 40 mm tall: two 2 × 4 LEGO bricks side by side, four layers high, work.',
       },
       {
-        text: 'Open 🧰 Set it up for real: put the parcel and the Blue house where it says, and the robot down where it says.',
+        text: 'On 7-1’s page, open 🧰 Set it up for real: put the parcel and the Blue house where it says, and the robot down where it says.',
       },
       {
-        text: 'Press 🤖 On the real robot, then Open it on the Blocks page, connect the hub, and press Run.',
+        text: 'Open the claw wide by hand: a closed claw cannot take the parcel. Then, on 7-1’s page, press 🤖 On the real robot. On the Blocks page, press Open it, connect the hub, and press Run.',
       },
       {
-        text: 'Does the claw close on the parcel and carry it? If it pushes it away, the parcel is too far or the robot came at it at a slant: put it down straighter, about 80 mm ahead of the wheels.',
+        text: 'Does the claw close on the parcel and carry it? If it pushes the parcel away, check that the parcel is where the list says (its middle 530 mm across, 450 mm up), and put the robot down facing straight along the mat.',
       },
     ],
   },

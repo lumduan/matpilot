@@ -249,10 +249,10 @@ const levels: Level[] = [
         link: { href: '/learn/moves-1', label: '1-1' },
       },
       {
-        text: 'On its page, open 🧰 Set it up for real: put a 200 × 200 mm piece of green paper on the floor where it says for the Green house, and the robot down where it says. The grey Depot only marks the start: it can be left out.',
+        text: 'On 1-1’s page, open 🧰 Set it up for real: put a 200 × 200 mm piece of green paper on the floor where it says for the Green house, and the robot down where it says. The grey Depot only marks the start: it can be left out.',
       },
       {
-        text: 'Press 🤖 On the real robot. On the Blocks page, press Open it, connect the hub, and press Run.',
+        text: 'On 1-1’s page, press 🤖 On the real robot. On the Blocks page, press Open it, connect the hub, and press Run.',
       },
       {
         text: 'Watch: does the robot stop in the green square? On the floor it may stop a little short or a little long.',

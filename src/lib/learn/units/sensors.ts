@@ -315,10 +315,10 @@ const levels: Level[] = [
         link: { href: '/learn/sensors-1', label: '3-1' },
       },
       {
-        text: 'On its page, open 🧰 Set it up for real. Make the red line from red paper or red tape, 30 mm wide, where it says.',
+        text: 'On 3-1’s page, open 🧰 Set it up for real. Make the red line from red paper or red tape, 30 mm wide and 400 mm long, where it says.',
       },
       {
-        text: 'Press 🤖 On the real robot, then Open it on the Blocks page, connect the hub, and press Run.',
+        text: 'On 3-1’s page, press 🤖 On the real robot. On the Blocks page, press Open it, connect the hub, and press Run.',
       },
       {
         text: 'Does the robot stop just before the line? Move the line further away and run it again: the same program finds it.',

@@ -66,11 +66,11 @@ export const PICTURES = {
   'learn-controller': {
     file: 'learn-controller.webp',
     width: 1280,
-    height: 831,
+    height: 862,
     marks: {
-      drawing: [9.1, 68.0],
-      now: [26.9, 95.9],
-      view: [82.3, 15.2],
+      drawing: [9.1, 65.6],
+      now: [26.9, 96.2],
+      view: [82.3, 13.6],
     },
   },
   'learn-level': {
@@ -79,7 +79,7 @@ export const PICTURES = {
     height: 800,
     marks: {
       goal: [30.6, 33.0],
-      view: [82.3, 19.0],
+      view: [82.3, 17.2],
       blocks: [68.8, 70.9],
       result: [30.6, 54.1],
     },

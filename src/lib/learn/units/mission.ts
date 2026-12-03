@@ -566,16 +566,16 @@ const levels: Level[] = [
         link: { href: '/learn/mission-4', label: '10-4' },
       },
       {
-        text: 'On its page, open 🧰 Set it up for real and press Download the mat picture. Have it printed at its real size (1200 × 900 mm), or lay the houses and cards out with paper as the list says.',
+        text: 'On 10-4’s page, open 🧰 Set it up for real and press Download the mat picture. Have it printed at its real size (1200 × 900 mm), or lay the houses out with paper as the list says. Make three cards from paper, 120 × 80 mm each: one blue, one yellow, one green.',
       },
       {
-        text: 'Make two parcels about 32 mm wide and 40 mm tall (stacks of 2 × 2 bricks), and put them on the cards where the list says.',
+        text: 'Make two parcels about 32 mm wide and 40 mm tall (two 2 × 4 LEGO bricks side by side, four layers high), and put them on the cards where the list says.',
       },
       {
-        text: 'Press 🤖 On the real robot, then Open it on the Blocks page, connect the hub, and press Run. Time it: is it done within two minutes?',
+        text: 'Open the claw wide by hand: the program counts that as open (it sets the claw’s position to 0 at the start). Then, on 10-4’s page, press 🤖 On the real robot. On the Blocks page, press Open it, connect the hub, and press Run. Time it: is it done within two minutes?',
       },
       {
-        text: 'Change the cards to another version (the buttons above the robot on the level page show the three) and run it again. Does it work every time? If not, which step goes wrong, and why?',
+        text: 'On 10-4’s page, press the buttons above the robot to see the other two versions, and put the cards down in those colours. Open the claw by hand and run it again: the same program reads the cards. Does it work every time? If not, which step goes wrong, and why?',
       },
     ],
   },
