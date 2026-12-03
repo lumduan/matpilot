@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Takes the Docs' screenshots (public/docs/*.webp) and writes where their parts are
-(src/components/docs/pictures.ts), so the numbered marks in the Docs follow the pictures. It also
-takes each Learn level's picture for the map (public/learn-thumbs/<level>.webp): the level's 3D
-view as it opens.
+(src/components/docs/pictures.ts), so the numbered marks in the Docs follow the pictures. With
+--thumbs-only it takes each Learn level's picture for the map instead (public/learn-thumbs/
+<level>.webp): the level's 3D view as it opens.
 
 A maintainer's tool, run on a computer with a browser; the site never runs it. Retake the
 pictures after a change to a page the Docs show:
@@ -12,11 +12,13 @@ pictures after a change to a page the Docs show:
     python3 scripts/docs-pictures/docs_pictures.py http://127.0.0.1:3399
     docker compose run --rm dev pnpm format          # tidy pictures.ts
 
-Only the Learn levels' pictures, all or some (after a change to a level, the course robot or the
-3D view), then build again so out/ has them:
+The Learn levels' pictures are taken on their own, all or some (after a change to a level, the
+course robot or the 3D view). Take them first, then build again, so the site, and the Docs'
+picture of the Learn map, have them:
 
     python3 scripts/docs-pictures/docs_pictures.py http://127.0.0.1:3399 --thumbs-only
     python3 scripts/docs-pictures/docs_pictures.py http://127.0.0.1:3399 --thumbs-only moves-1 loops-2
+    docker compose run --rm dev pnpm build
 
 Needs Python 3.10+, the `websocket-client` and `Pillow` packages, and Chromium or Chrome
 (`--chrome`, or the CHROME environment variable). It starts its own headless browser with a
@@ -1028,7 +1030,6 @@ def main():
             blocks_pictures(page, pictures, args.base)
             robots_pictures(page, pictures, args.base)
             learn_pictures(page, pictures, args.base)
-            learn_thumbs(page, args.base)
             mats_pictures(page, pictures, args.base)
             physics_pictures(page, pictures, args.base)
             grown_up_pictures(page, pictures, args.base)
