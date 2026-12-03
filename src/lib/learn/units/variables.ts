@@ -12,15 +12,18 @@ import {
   ifElse,
   move,
   moveBy,
+  moveUntil,
   number,
   offer,
   repeat,
+  repeatUntil,
   setNumber,
   setVariable,
   turn,
   variable,
 } from '../blocks';
 import type { Level, Unit } from '../level';
+import type { Road } from '../scene';
 import { flag, town as scene, zone } from './town';
 
 /** Three places along the street, each with a blue card or nothing, and the two houses. */
@@ -43,6 +46,29 @@ const remember = (card: 'blue' | 'green') =>
     zone('blue', 'Blue house', 'goal', 'blue', 600, 650, 200, 200),
     zone('green', 'Green house', 'goal', 'green', 600, 50, 200, 200),
   ]);
+
+/** Black lines across the street at `xs`, and the bakery just past the third. */
+function lineStreet(xs: readonly [number, number, number, number]) {
+  const across = (x: number): Road => ({
+    points: [
+      [x, 300],
+      [x, 600],
+    ],
+    widthMm: 20,
+  });
+  const third = xs[2];
+  return scene(
+    [
+      zone('start', 'start', 'start', 'grey', 60, 380, 180, 140),
+      zone('bakery-picture', 'Bakery', 'plain', 'yellow', third + 40, 620, 160, 140),
+      {
+        ...zone('bakery', 'just past the third line', 'goal', 'grey', third, 0, 100, 900),
+        hidden: true,
+      },
+    ],
+    { grid: false, roads: xs.map(across) },
+  );
+}
 
 const levels: Level[] = [
   {
@@ -233,6 +259,53 @@ const levels: Level[] = [
       repeat(3, [moveBy(variable('side')), changeVariable('side', 100)]),
     ],
     prediction: { question: 'Where will the robot stop?', choices: ['a', 'b', 'c'], answer: 'b' },
+  },
+  {
+    id: 'variables-5',
+    unit: 'variables',
+    title: 'The third line',
+    kind: 'build',
+    story:
+      'The bakery is just past the third black line across the street, and the lines are not always in the same places. Measuring does not work here: count the lines instead. A variable, “lines”, counts them.',
+    goal: 'Stop just past the third line, wherever the lines are.',
+    label: 'Lines close together',
+    scene: lineStreet([400, 520, 640, 900]),
+    start: { xMm: 150, yMm: 450, headingDeg: 0 },
+    variables: ['lines'],
+    blockScale: 0.7,
+    blocks: [
+      offer(setNumber('lines', 0)),
+      offer(repeatUntil()),
+      offer(compare(variable('lines'), number(3))),
+      offer(variable('lines')),
+      offer(moveUntil('LINE')),
+      offer(changeVariable('lines', 1)),
+      offer(move(40)),
+    ],
+    program: [],
+    goals: [{ kind: 'robot-in', zone: 'bakery' }],
+    trials: [
+      {
+        label: 'Lines far apart',
+        scene: lineStreet([450, 680, 900, 1050]),
+        goals: [{ kind: 'robot-in', zone: 'bakery' }],
+      },
+    ],
+    best: 8,
+    hints: [
+      'Each time round: drive until the sensor sees a line, count it, and drive a little on, off the line, so the next look does not see the same line again.',
+      'Start with lines = 0. The loop stops when lines = 3.',
+      'set lines to 0, then repeat until lines = 3: move forward until C sees the line, change lines by 1, move forward 40 mm.',
+    ],
+    solution: [
+      setNumber('lines', 0),
+      repeatUntil(compare(variable('lines'), number(3)), [
+        moveUntil('LINE'),
+        changeVariable('lines', 1),
+        move(40),
+      ]),
+    ],
+    blind: [move(530)],
   },
 ];
 

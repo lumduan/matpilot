@@ -1,15 +1,19 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { CodeView } from '@/components/blocks/CodeView';
 import { MatRun3d } from '@/components/mats/MatRun3d';
 import type { CameraView, Measured } from '@/lib/ldraw/view3d';
 import { StudioNav } from '@/components/StudioNav';
 import { useCourseRobot, useLearnProgress, useLevelRun } from '@/hooks/useLearn';
+import { useSendFromLearn } from '@/hooks/useIncomingBlocks';
 import { useLevelEditor } from '@/hooks/useLevelEditor';
 import { levelById, levelNumber, nextLevel, unitOf } from '@/lib/learn/course';
 import type { Level } from '@/lib/learn/level';
 import { levelProgress, withPass, withProgram } from '@/lib/learn/progress';
+import { fromLearnData } from '@/lib/learn/to-blocks';
 import { PROJECT_NAME } from '@/lib/project';
 import { Stars } from './Stars';
 import { TapeView } from './TapeView';
@@ -71,6 +75,20 @@ export function LevelPage({ id }: { id: string }) {
   const [problem, setProblem] = useState<string | null>(null);
   /** Where the 3D view looks from. */
   const [camera, setCamera] = useState<CameraView>('whole');
+  const [showPython, setShowPython] = useState(false);
+  const router = useRouter();
+  const sendToBlocks = useSendFromLearn();
+  const [handOver, setHandOver] = useState<string | null>(null);
+  /** The program as it is now, to the Blocks page, which connects to the real robot. */
+  const toRealRobot = () => {
+    const program = editor.program;
+    if (!robot || !program || !editor.state) return;
+    const python = program.files.map(({ name, code }) => ({ name, code }));
+    const data = fromLearnData(level, editor.state, robot, python, new Date().toISOString());
+    if (sendToBlocks(data)) router.push('/blocks');
+    else
+      setHandOver('This browser does not let the page keep it. Allow site data, then try again.');
+  };
   /** The ruler: on or off, and what it measured. */
   const [ruler, setRuler] = useState(false);
   const [measured, setMeasured] = useState<Measured | null>(null);
@@ -415,11 +433,51 @@ export function LevelPage({ id }: { id: string }) {
             >
               Start over
             </button>
+            <button
+              type="button"
+              className="button"
+              aria-pressed={showPython}
+              onClick={() => setShowPython((was) => !was)}
+              data-testid="learn-python"
+            >
+              🐍 Python
+            </button>
+            <button
+              type="button"
+              className="button"
+              disabled={!robot || !editor.program}
+              onClick={toRealRobot}
+              title="Open your program on the Blocks page, which connects to the hub"
+              data-testid="learn-real-robot"
+            >
+              🤖 On the real robot
+            </button>
           </div>
+          {handOver && (
+            <p className="notice notice-error" role="alert">
+              {handOver}
+            </p>
+          )}
         </section>
 
-        <section className="learn-blocks" aria-label="Your program" hidden={guide !== null}>
+        <section
+          className={`learn-blocks${showPython ? ' learn-blocks-python' : ''}`}
+          aria-label="Your program"
+          hidden={guide !== null}
+        >
           <div ref={host} className="learn-workspace" data-testid="learn-workspace" />
+          {showPython && (
+            <div className="learn-python" data-testid="learn-python-view">
+              <p className="field-hint">
+                The Python your blocks make. The real robot runs this, just as it is.
+              </p>
+              <CodeView
+                code={editor.program?.code ?? ''}
+                errorLine={null}
+                label="The Python your blocks make"
+              />
+            </div>
+          )}
           {editor.status === 'loading' && <p className="learn-loading">Loading the blocks…</p>}
           {editor.status === 'failed' && (
             <p className="notice notice-error" role="alert">

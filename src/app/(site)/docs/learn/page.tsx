@@ -107,6 +107,16 @@ export default function LearnDocs() {
             same program follows the real controller.
           </li>
           <li>
+            <strong>🐍 Python</strong> shows the Python your blocks make, beside them, as you change
+            them. The real robot runs exactly this.
+          </li>
+          <li>
+            <strong>🤖 On the real robot</strong> takes your program to the{' '}
+            <Link href="/blocks">Blocks</Link> page: press <strong>Open it</strong> there, connect
+            the hub, and press Run. <strong>Undo</strong> on the Blocks page brings back the program
+            that was open there before.
+          </li>
+          <li>
             Your progress and your programs stay in this browser. Nothing is sent anywhere, and no
             account is needed. <strong>Start over</strong> puts a level’s own program back.
           </li>
