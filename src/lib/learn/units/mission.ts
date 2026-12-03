@@ -21,7 +21,7 @@ import {
 } from '../blocks';
 import type { Goal, Level, Unit } from '../level';
 import type { Parcel, Road, Scene } from '../scene';
-import { town, zone } from './town';
+import { depot, town, zone } from './town';
 
 type Card = 'blue' | 'green';
 
@@ -488,6 +488,95 @@ const levels: Level[] = [
         [turn(-90), move(300), openClaw()],
         [ifElse(colourIs('GREEN'), [turn(-90), move(300), openClaw()], [move(300), openClaw()])],
       ),
+    ],
+  },
+  {
+    id: 'mission-6',
+    unit: 'mission',
+    title: 'Road works',
+    kind: 'challenge',
+    story:
+      'Road works block the street to the Blue house: a solid barrier across it, and the robot must not touch it. Grab the parcel, take it round the road works, and deliver it. Plan the way first, and measure it with 📏 Measure.',
+    goal: 'Deliver the parcel to the Blue house without bumping into the road works.',
+    scene: town([depot(200, 450), zone('blue', 'Blue house', 'goal', 'blue', 980, 350, 200, 200)], {
+      grid: true,
+      parcels: [parcel('parcel', 'parcel', 532)],
+      obstacles: [
+        {
+          id: 'works',
+          label: 'road works',
+          xMm: 750,
+          yMm: 450,
+          lengthMm: 60,
+          widthMm: 240,
+          heightMm: 80,
+        },
+      ],
+    }),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: [offer(move(100)), offer(turn(90)), offer(closeClaw()), offer(openClaw())],
+    blockScale: 0.7,
+    program: [],
+    goals: [
+      { kind: 'parcel-in', parcel: 'parcel', zone: 'blue' },
+      { kind: 'carried', parcel: 'parcel' },
+      { kind: 'no-bump' },
+    ],
+    best: 10,
+    hints: [
+      'Grab the parcel first: 250 mm brings it between the fingers.',
+      'Go round the road works: up 250 mm, along 500 mm, down 250 mm. Leave room: the robot is wide, and the parcel is in front of it, so it swings round when the robot turns.',
+      'move 250 mm, close the claw, turn left 90°, move 250 mm, turn right 90°, move 500 mm, turn right 90°, move 250 mm, turn left 90°, open the claw.',
+    ],
+    solution: [
+      move(250),
+      closeClaw(),
+      turn(-90),
+      move(250),
+      turn(90),
+      move(500),
+      turn(90),
+      move(250),
+      turn(-90),
+      openClaw(),
+    ],
+  },
+  {
+    id: 'mission-7',
+    unit: 'mission',
+    title: 'The mission for real',
+    kind: 'guide',
+    story:
+      'The last step: the whole of Busy day (10-4) on the real robot, on a real mat, with real parcels and cards, within two minutes, as at WRO.',
+    goal: 'Run Busy day on the real robot, with each version of the cards.',
+    scene: busyStreet('blue', 'yellow'),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: [],
+    program: [],
+    goals: [],
+    best: 0,
+    hints: [
+      'Tick each step when you have done it.',
+      'Ask a grown-up for help with the computer steps.',
+    ],
+    solution: [],
+    steps: [
+      {
+        text: 'Pass level 10-4, Busy day, on the screen.',
+        link: { href: '/learn/mission-4', label: '10-4' },
+      },
+      {
+        text: 'On its page, open 🧰 Set it up for real and press Download the mat picture. Have it printed at its real size (1200 × 900 mm), or lay the houses and cards out with paper as the list says.',
+      },
+      {
+        text: 'Make two parcels about 32 mm wide and 40 mm tall (stacks of 2 × 2 bricks), and put them on the cards where the list says.',
+      },
+      {
+        text: 'Press 🤖 On the real robot, then Open it on the Blocks page, connect the hub, and press Run. Time it: is it done within two minutes?',
+      },
+      {
+        text: 'Change the cards to another version (the buttons above the robot on the level page show the three) and run it again. Does it work every time? If not, which step goes wrong, and why?',
+      },
     ],
   },
 ];
