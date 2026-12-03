@@ -233,3 +233,16 @@ export const controllerMotor = (source = 'A_B', motors = 'E-'): BlockState => ({
   type: 'mp_ctrl_motor',
   fields: { SOURCE: source, MOTORS: motors },
 });
+
+/** "motor … go to position … °": the claw back to a place, the same every time. */
+export const clawTo = (angle = 0, port = 'E'): BlockState => ({
+  type: 'mp_motor_run_to',
+  fields: { PORT: port },
+  inputs: { ANGLE: num(angle) },
+});
+
+/** "set motor … position to 0": where the claw is now counts as 0. */
+export const clawZero = (port = 'E'): BlockState => ({
+  type: 'mp_motor_reset_position',
+  fields: { PORT: port },
+});

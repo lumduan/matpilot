@@ -52,6 +52,23 @@ const crossroads = (card: 'blue' | 'green' | 'yellow') =>
     zone('green', 'Green house', 'goal', 'green', 350, 50, 200, 200),
   ]);
 
+/** The signs street: blue cards say "turn left here", a red line says "stop". */
+const signs = (two: boolean) =>
+  scene([
+    depot(200, 200),
+    zone('sign-1', 'blue sign', 'plain', 'blue', 560, 160, 80, 80),
+    ...(two
+      ? [
+          zone('sign-2', 'blue sign', 'plain', 'blue', 480, 500, 80, 80),
+          zone('stop', 'red line', 'plain', 'red', 240, 350, 30, 250),
+          { ...zone('at-stop', 'red line', 'goal', 'grey', 200, 400, 140, 160), hidden: true },
+        ]
+      : [
+          zone('stop', 'red line', 'plain', 'red', 400, 700, 300, 30),
+          { ...zone('at-stop', 'red line', 'goal', 'grey', 460, 620, 160, 140), hidden: true },
+        ]),
+  ]);
+
 const CARD_BLOCKS = [offer(move(100)), offer(turn(90)), offer(ifElse()), offer(colourIs('BLUE'))];
 
 const levels: Level[] = [
@@ -235,6 +252,43 @@ const levels: Level[] = [
     ],
     solution: [moveUntil('RED'), move(40), moveUntil('RED')],
     blind: [move(526)],
+  },
+  {
+    id: 'sensors-7',
+    unit: 'sensors',
+    title: 'Follow the signs',
+    kind: 'challenge',
+    story:
+      'On this street a blue sign on the ground means “turn left here”, and a red line means “stop”. Some days there is one sign, some days two. A program of fixed moves fits only one of them: the robot has to look at every step, and decide.',
+    goal: 'Turn left at every blue sign, and stop at the red line, however many signs there are.',
+    label: 'One sign',
+    scene: signs(false),
+    start: { xMm: 200, yMm: 200, headingDeg: 0 },
+    blocks: [
+      offer(repeatUntil()),
+      offer(colourIs('RED')),
+      offer(ifElse()),
+      offer(colourIs('BLUE')),
+      offer(turn(90)),
+      offer(move(20)),
+      offer(moveUntil('BLUE')),
+    ],
+    blockScale: 0.7,
+    program: [],
+    goals: [{ kind: 'robot-in', zone: 'at-stop' }],
+    trials: [
+      { label: 'Two signs', scene: signs(true), goals: [{ kind: 'robot-in', zone: 'at-stop' }] },
+    ],
+    best: 7,
+    hints: [
+      'One small step at a time, and look before each step: “repeat until C sees red”.',
+      'Inside the loop: if C sees blue, turn left and drive a little on, off the sign; else take a small step.',
+      'repeat until C sees red: if C sees blue: turn left 90°, move forward 60 mm; else: move forward 20 mm.',
+    ],
+    solution: [
+      repeatUntil(colourIs('RED'), [ifElse(colourIs('BLUE'), [turn(-90), move(60)], [move(20)])]),
+    ],
+    blind: [moveUntil('BLUE'), turn(-90), move(60), moveUntil('RED')],
   },
 ];
 

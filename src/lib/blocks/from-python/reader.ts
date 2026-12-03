@@ -1907,6 +1907,13 @@ export class Reader {
             return { type: 'mp_motor_reset_position', fields: { PORT: port } };
           }
           break;
+        case 'run_target': {
+          if (args.length !== 2 || speedOf(args[0]) !== false) break;
+          const angle = this.input(args[1]!, 'mp_motor_run_to', 'ANGLE');
+          return angle
+            ? { type: 'mp_motor_run_to', fields: { PORT: port }, inputs: { ANGLE: angle } }
+            : null;
+        }
         default:
           break;
       }

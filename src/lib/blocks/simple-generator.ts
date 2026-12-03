@@ -349,6 +349,10 @@ export function registerSimpleGenerators(): void {
   forBlock['mp_motor_position'] = (block) => call(`${portDevice(block, 'PORT', 'Motor')}.angle()`);
   forBlock['mp_motor_reset_position'] = (block) =>
     `${portDevice(block, 'PORT', 'Motor')}.reset_angle(0)\n`;
+  // "go to position": run_target() at the motor's speed; it turns whichever way reaches the angle,
+  // as its speed's sign is ignored, and holds there (./pybricks.ts).
+  forBlock['mp_motor_run_to'] = (block) =>
+    `${portDevice(block, 'PORT', 'Motor')}.run_target(${motorSpeed(block, 'PORT')}, ${arg(block, 'ANGLE', '0', Order.NONE)})\n`;
   // "until it stalls" (ADR 0020): run_until_stalled() at the motor's speed, then it holds there;
   // the angle it gives back is not used (./pybricks.ts).
   forBlock['mp_motor_run_until_stalled'] = (block) => {

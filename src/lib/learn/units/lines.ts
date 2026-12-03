@@ -5,7 +5,7 @@
  * line to drive straight into a narrow garage, fix a follower with its sensors swapped, and take
  * a road through a junction.
  */
-import { followBetweenUntil, followLine, lineUp, move, offer, turn } from '../blocks';
+import { followBetweenUntil, followLine, lineUp, move, offer, repeat, turn } from '../blocks';
 import type { Level, Unit } from '../level';
 import type { Road } from '../scene';
 import { depot, town as scene, zone } from './town';
@@ -79,6 +79,37 @@ const junctionScene = (crossX: number, stopY: number) =>
       stopLine(crossX, stopY),
     ],
   });
+
+/**
+ * A road east with two side roads crossing it, at `firstX` and `secondX`; the Blue house is up
+ * the second, at a line across it at `stopY`, and the Green house up the first.
+ */
+const twoCrossings = (firstX: number, secondX: number, stopY: number) =>
+  scene(
+    [
+      depot(200, 300),
+      zone('decoy', 'Green house', 'plain', 'green', firstX + 25, 520, 150, 130),
+      ...houseAt(secondX, stopY, 'Blue house', 'blue'),
+    ],
+    {
+      grid: false,
+      roads: [
+        road([
+          [80, 300],
+          [1120, 300],
+        ]),
+        road([
+          [firstX, 200],
+          [firstX, 600],
+        ]),
+        road([
+          [secondX, 200],
+          [secondX, stopY + 40],
+        ]),
+        stopLine(secondX, stopY),
+      ],
+    },
+  );
 
 const FOLLOW = [offer(followBetweenUntil())];
 
@@ -247,6 +278,37 @@ const levels: Level[] = [
     ],
     solution: [followBetweenUntil(), move(30), turn(-90), followBetweenUntil()],
     blind: [move(500), turn(-90), move(370)],
+  },
+  {
+    id: 'lines-6',
+    unit: 'lines',
+    title: 'The second side road',
+    kind: 'build',
+    story:
+      'The Blue house is up the second side road, not the first, and the side roads are not always in the same places. At each crossing the follower stops; the robot must count crossings, not millimetres. The same few blocks twice: that is a loop.',
+    goal: 'Go past the first side road, take the second, and follow it to the Blue house.',
+    label: 'Side roads close',
+    scene: twoCrossings(500, 800, 650),
+    start: { xMm: 200, yMm: 300, headingDeg: 0 },
+    blocks: [offer(followBetweenUntil()), offer(move(30)), offer(turn(90)), offer(repeat(2))],
+    blockScale: 0.7,
+    program: [],
+    goals: [{ kind: 'robot-in', zone: 'house' }],
+    trials: [
+      {
+        label: 'Side roads far apart',
+        scene: twoCrossings(450, 950, 600),
+        goals: [{ kind: 'robot-in', zone: 'house' }],
+      },
+    ],
+    best: 5,
+    hints: [
+      'Follow to a crossing, then drive 30 mm on, off it, so the next follow does not stop at once.',
+      'Do that twice with “repeat 2 times”, then turn left onto the side road and follow it.',
+      'repeat 2 times: follow the line until both see a crossing line, move forward 30 mm. Then turn left 90°, follow the line until both see a crossing line.',
+    ],
+    solution: [repeat(2, [followBetweenUntil(), move(30)]), turn(-90), followBetweenUntil()],
+    blind: [move(600), turn(-90), move(320)],
   },
 ];
 

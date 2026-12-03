@@ -77,6 +77,9 @@
  *   ends at once: servo.c#L769-L774. Motor.brake(), run_time(): pb_type_motor.c#L484 #L495
  * - A motor command or stop also stops the drive base that uses the motor:
  *   servo.c#L548-L552
+ * - Motor.run_target(speed, target_angle) ("motor … go to position", added 2026-12-03): "The speed
+ *   sign is ignored. It always goes in the direction needed to read the target angle", and with
+ *   then=Stop.HOLD it holds there: FW lib/pbio/src/servo.c#L684-L696
  * - Several motors at once (⊕ on "motor … run for", ADR 0010 amendment of 2026-11-29): with
  *   wait=False, run_time() and run_angle() start the motor and return at once ("Old way to do
  *   parallel movement is to start and not wait on anything"): pb_type_motor.c#L336-L339

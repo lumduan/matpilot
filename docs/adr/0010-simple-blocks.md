@@ -196,3 +196,31 @@ speeds.
 
 Checks: simple blocks check 13 and Controller blocks check 18 in
 [compatibility.md](../compatibility.md#simple-blocks-checks-milestone-4).
+
+## Amendment (2026-12-03, night): "motor … go to position … °"
+
+Added while the maintainer was away, for review. Found while building a Learn level that
+delivers three parcels with the claw (ADR 0022, level 5-5): the claw closes until it holds, which
+stops at a slightly different angle each time, so opening it by a fixed amount ("motor E run
+clockwise for 40 °") left the fingers in a different place on each trip, and by the third parcel
+they knocked it away.
+
+1. **A new Motors block, "motor A go to position 0 °"**, turns the motor to a position, in degrees
+   from where its position was set to 0, whichever way it has to turn, then holds it there. The
+   program waits until it is there. With "set motor A position to 0" at the start, an arm or a
+   claw comes back to the same place every time.
+2. **Its Python is `motor_a.run_target(motor_a_speed, 0)`**, at the motor's own speed. Pybricks
+   ignores the speed's sign and turns whichever way reaches the angle, then holds
+   (`src/lib/blocks/pybricks.ts`, citing `lib/pbio/src/servo.c` at v4.1.3). The Python editor
+   reads the line back into the block, the block search finds it by "arm", "claw", "back" and
+   "place", and Every block lists it.
+3. **One motor per block**, like "until it stalls": no ⊕, because two motors going to positions
+   would need two positions.
+4. **On the real robot**, a SPIKE motor's position starts at its absolute position (its own 0
+   mark), not at where it was when the program started: `Motor()` has `reset_angle=True` by
+   default
+   ([pb_type_motor.c#L84](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/common/pb_type_motor.c#L84)),
+   which "reset[s] the current angle to the current absolute position if supported or 0"
+   ([servo.c#L326](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/src/servo.c#L326)).
+   So "set motor … position to 0" first says where 0 is; the Learn level teaches it. The
+   simulation starts every motor at 0, so there it makes no difference.

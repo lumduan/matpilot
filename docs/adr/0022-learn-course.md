@@ -242,6 +242,26 @@ A third batch the same night (52 levels): two more missions and a counting level
   until lines = 3", driving a little on after each so the next look does not count the same
   line; the lines move from run to run, so measuring fails.
 
+A fourth batch the same night (55 levels):
+
+- **Follow the signs** (unit 3): blue signs on the ground mean "turn left", a red line "stop", and
+  there are one or two signs. A loop that looks before every small step passes both; the fixed
+  "until blue, turn, until red" passes only one.
+- **The second side road** (unit 4): count crossings with "repeat 2 times: follow until a
+  crossing, drive 30 mm on", then turn onto the side road. The side roads move between versions.
+- **Three parcels, one job** (unit 5): three parcels along the street, each up into a warehouse
+  bay, with "deliver" inside "repeat 3 times". Found while building it:
+  - opening the claw by a fixed amount ("run for 40 °") leaves it in a different place on each
+    trip, because it closes until it holds, a little differently each time; by the third parcel
+    the fingers knocked it away. So MatPilot has a new block, "motor … go to position … °"
+    (ADR 0010, amendment of 2026-12-03), and the level opens the claw by going back to 0;
+  - the claw grips a parcel 76 to 86 mm ahead of the wheels (measured in the simulation, driving
+    straight). At 80 mm, where the claw levels put it, the claw's back just touches the parcel.
+    A parcel already woken by an earlier grab was pushed about 5 mm, so this level stands its
+    parcels 82 mm ahead. The other claw levels keep 80 mm and pass.
+- Zones side by side named "house" put a house model on the next zone, where the robot drives:
+  the warehouse's zones are "bays", without models.
+
 Found while building unit 7: in the simulation, a parcel the claw's back touches while the robot
 drives slides on about 4 cm, out of the fingers' reach, and then the claw turns without ever
 stalling. So the claw levels place the parcel where a 250 mm drive stops 4 mm short of it, and a
