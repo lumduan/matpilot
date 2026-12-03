@@ -190,6 +190,39 @@ const levels: Level[] = [
     ],
     solution: [repeat(6, [move(200), turn(-60)])],
   },
+  {
+    id: 'loops-7',
+    unit: 'loops',
+    title: 'Draw a star',
+    kind: 'challenge',
+    story:
+      'Five flags make a star on the mat. A star is five straight lines and five sharp turns, all the same: a loop. Going round a star, the robot turns twice all the way round, 720° in all.',
+    goal: 'Drive the star: past all four flags, and back to the start.',
+    scene: scene([
+      zone('start', 'start', 'start', 'grey', 390, 240, 120, 120),
+      flag('flag-1', 'flag 1', 750, 300),
+      flag('flag-2', 'flag 2', 507, 476),
+      flag('flag-3', 'flag 3', 600, 191),
+      flag('flag-4', 'flag 4', 693, 476),
+    ]),
+    start: { xMm: 450, yMm: 300, headingDeg: 0 },
+    blocks: [offer(repeat(5)), offer(move(100)), offer(turn(90))],
+    program: [],
+    goals: [
+      { kind: 'visit', zone: 'flag-1' },
+      { kind: 'visit', zone: 'flag-2' },
+      { kind: 'visit', zone: 'flag-3' },
+      { kind: 'visit', zone: 'flag-4' },
+      { kind: 'robot-in', zone: 'start' },
+    ],
+    best: 3,
+    hints: [
+      'Each side of the star is 300 mm long. Use 📏 Measure from one flag to the next to check.',
+      'Five turns make 720°, so each turn is 720 ÷ 5 = 144°, to the left.',
+      'repeat 5 times: move forward 300 mm, turn left 144°.',
+    ],
+    solution: [repeat(5, [move(300), turn(-144)])],
+  },
 ];
 
 export const LOOPS: Unit = {

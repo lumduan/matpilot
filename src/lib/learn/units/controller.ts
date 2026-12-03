@@ -88,6 +88,28 @@ function delivery(close: 'A' | 'RB', open: 'B' | 'LB', way: 'up' | 'down'): Cont
   ];
 }
 
+/**
+ * The same delivery driven racing style: the right trigger goes, the left trigger backs up, and
+ * the left stick turns the robot on the spot while no trigger is pressed. The claw is on the
+ * bumpers.
+ */
+const RACING_DELIVERY: ControllerTape = [
+  CONNECTED,
+  { atMs: 500, triggers: [0, 100], words: 'RT, all the way: forward, up to the parcel' },
+  letGo(1780),
+  { atMs: 2200, buttons: ['RB'], words: 'RB: the claw closes on the parcel' },
+  { atMs: 2800, words: 'Lets go of RB' },
+  { atMs: 3100, left: LEFT, words: 'Left stick left, no trigger: turn on the spot' },
+  letGo(3640),
+  { atMs: 4000, triggers: [0, 100], words: 'RT, all the way: forward, to the house' },
+  letGo(5400),
+  { atMs: 5800, buttons: ['LB'], words: 'LB, a short press: the claw opens' },
+  { atMs: 6100, words: 'Lets go of LB' },
+  { atMs: 6400, triggers: [100, 0], words: 'LT, all the way: back away' },
+  letGo(7800),
+  menu(8400),
+];
+
 /** A parcel for the claw, 80 mm ahead of the wheels after a 250 mm drive (as in unit 7). */
 const parcel = (colour: Parcel['colour'], label: string): Parcel => ({
   id: 'parcel',
@@ -245,6 +267,32 @@ const levels: Level[] = [
       'Choose “RB ↻ and LB ↺”.',
     ],
     solution: [forever([controllerDrive(), controllerMotor('RB_LB', 'E-')])],
+  },
+  {
+    id: 'controller-6',
+    unit: 'controller',
+    title: 'The racing driver',
+    kind: 'challenge',
+    story:
+      'The last driver drives racing style, with the triggers, and works the claw with the bumpers. Read the recording: which way of driving, and which buttons for the claw?',
+    goal: 'Make the program drive and work the claw the way this driver does, so the recording delivers the parcel.',
+    scene: scene(
+      [depot(200, 450), zone('blue', 'Blue house', 'goal', 'blue', 350, 650, 200, 200)],
+      { parcels: [parcel('yellow', 'parcel')] },
+    ),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: CLAW_BLOCKS,
+    blockScale: 0.7,
+    program: [],
+    controller: RACING_DELIVERY,
+    goals: delivered('blue'),
+    best: 3,
+    hints: [
+      'RT and LT drive, the left stick steers: that is “racing” in the drive block.',
+      'The claw closes on RB and opens on LB: choose “RB ↻ and LB ↺” in the motor block.',
+      'repeat forever: drive with the controller: racing, then RB ↻ and LB ↺ runs motors E.',
+    ],
+    solution: [forever([controllerDrive('RACING'), controllerMotor('RB_LB', 'E-')])],
   },
 ];
 

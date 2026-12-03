@@ -8,7 +8,7 @@
  * (The run's "how sure" spread, ../../sim/spread.ts, replays a path without running the program
  * again, so it cannot show a program correcting itself: these levels place the robot instead.)
  */
-import { lineUp, move, moveUntil, offer, squareWall, turn } from '../blocks';
+import { followBetweenUntil, lineUp, move, moveUntil, offer, squareWall, turn } from '../blocks';
 import type { Level, Trial, Unit } from '../level';
 import type { Road } from '../scene';
 import { depot, town, zone } from './town';
@@ -163,6 +163,49 @@ const competitionDay = {
   blind: [move(266), turn(90), move(400)],
 } as const satisfies Omit<Level, 'trials'>;
 
+const roadGarage = {
+  id: 'sure-5',
+  unit: 'sure',
+  title: 'Let the road straighten you',
+  kind: 'build',
+  story:
+    'The robot is put down on the road to the garage, but turned a little, left or right. Over 400 mm a turn of 8° takes it 5 cm to the side: off the road, past the narrow garage. A robot that follows the road straightens itself as it goes.',
+  goal: 'Park the whole robot in the narrow garage at the end of the road, however it is put down.',
+  label: 'Put down straight',
+  scene: town(
+    [
+      zone('start', 'start', 'start', 'grey', 330, 120, 140, 160),
+      zone('garage', 'garage', 'goal', 'grey', 330, 555, 140, 290),
+    ],
+    {
+      grid: false,
+      roads: [
+        road([
+          [400, 160],
+          [400, 710],
+        ]),
+        road([
+          [340, 710],
+          [460, 710],
+        ]),
+      ],
+    },
+  ),
+  start: { xMm: 400, yMm: 200, headingDeg: 90 },
+  blocks: [offer(followBetweenUntil()), offer(move(100)), offer(turn(90))],
+  blockScale: 0.7,
+  program: [],
+  goals: [{ kind: 'robot-inside', zone: 'garage' }],
+  best: 1,
+  hints: [
+    'Run it and look at all three versions: a fixed drive only fits the straight one.',
+    'The follower keeps the road between the two sensors, so it turns back onto the road by itself.',
+    'follow the line between C and D until both see a line.',
+  ],
+  solution: [followBetweenUntil()],
+  blind: [move(486)],
+} as const satisfies Omit<Level, 'trials'>;
+
 const turned = (start: Start, by: number): Start => ({
   ...start,
   headingDeg: start.headingDeg + by,
@@ -196,6 +239,13 @@ const levels: Level[] = [
     trials: placed(competitionDay, [
       ['Turned a little right', turned(competitionDay.start, -6)],
       ['Turned a little left', turned(competitionDay.start, 6)],
+    ]),
+  },
+  {
+    ...roadGarage,
+    trials: placed(roadGarage, [
+      ['Turned 8° right', turned(roadGarage.start, -8)],
+      ['Turned 8° left', turned(roadGarage.start, 8)],
     ]),
   },
 ];

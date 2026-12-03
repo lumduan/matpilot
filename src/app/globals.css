@@ -5597,6 +5597,23 @@ code {
   margin: 0;
 }
 
+.learn-unit-progress {
+  margin-left: 0.5rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+.learn-unit-progress[data-done='true'] {
+  color: var(--ok-text);
+  border-color: var(--ok-border);
+}
+
 .learn-unit-number {
   display: inline-grid;
   place-items: center;
