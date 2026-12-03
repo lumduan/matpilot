@@ -97,6 +97,7 @@ export const BLOCK_SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   mp_motor_set_speed: ['fast', 'slow'],
   mp_motor_position: ['angle', 'degrees', 'encoder'],
   mp_motor_reset_position: ['angle', 'zero', 'encoder'],
+  mp_motor_run_to: ['angle', 'target', 'place', 'arm', 'claw', 'back', 'return'],
   mp_motor_run_until_stalled: [
     'stall',
     'until stuck',

@@ -1137,7 +1137,7 @@ Check 27 is the Robots page's balance note (ADR 0020, built 2026-12-03).
 
 Check 28 is the Learn course (ADR 0022, unit 1 built 2026-12-03).
 
-28. Open `/learn` on a phone and on a computer, and play every level (52 on 2026-12-03: units 1 to 10,
+28. Open `/learn` on a phone and on a computer, and play every level (55 on 2026-12-03: units 1 to 10,
     and the guides 0-1 to 0-3 with the real set), or have the child play them. For each: is the story clear, are the blocks enough, does the result say what
     went wrong in a way a child can act on, and does the 3D view show the run well? Note any level
     that is too easy, too hard, or confusing, and anything that does not work on the phone. With
@@ -1147,6 +1147,10 @@ Check 28 is the Learn course (ADR 0022, unit 1 built 2026-12-03).
     it with the real Xbox controller the way the recording does. Does the robot
     move as it did on the page (about 195 mm/s at full stick, a quarter turn in about half a
     second), and do A and B (or RB and LB) close and open the claw?
+29. On the hub, with the claw robot: “set motor E position to 0”, “motor E run until it stalls”
+    on something between the fingers, then “motor E go to position 0 °” (added 2026-12-03). Does
+    the claw open back to where it was at the start, every time, however hard it closed? Then
+    play Learn level 7-5 (three parcels) on the real mat with **🤖 On the real robot**.
 
 ### Mats results
 

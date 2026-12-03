@@ -825,6 +825,17 @@ function simpleMotor(name: string): Word[] {
       'reset_angle(0)',
     ),
     word(
+      'run_target',
+      'method',
+      `(${speed}, degrees)`,
+      'Turns the motor to a position, in degrees from where it was set to 0, whichever way it has to turn.',
+      `${name}.run_target(${speed}, 0)`,
+      `motor ${name.slice(-1).toUpperCase()} go to position … °`,
+      'mp_motor_run_to',
+      `run_target(${speed}, \${0})`,
+      2,
+    ),
+    word(
       'angle',
       'method',
       '()',

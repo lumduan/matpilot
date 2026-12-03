@@ -459,6 +459,17 @@ export const SIMPLE_BLOCK_DEFINITIONS: readonly BlockJson[] = [
     style: SIMPLE_STYLE.motor,
     tooltip: 'Counts the position from here.',
   }),
+  // To a position (added 2026-12-03): the same number is always the same place, whichever way
+  // the motor has to turn, so an arm or a claw comes back to where it was. The Python and its
+  // citation: ./simple-generator.ts, ./pybricks.ts.
+  statement({
+    type: 'mp_motor_run_to',
+    message0: '%1 motor %2 go to position %3 °',
+    args0: [icon('motor'), port('motor', 'A'), number('ANGLE')],
+    style: SIMPLE_STYLE.motor,
+    tooltip:
+      'Turns the motor to this position, in degrees from where its position was set to 0, whichever way it has to turn, then holds it there. The program waits until it is there. The same number always means the same place: good for an arm or a claw.',
+  }),
   // Until it stalls (ADR 0020): one motor only, as run_until_stalled() waits. The Python and its
   // citations: ./simple-generator.ts, ./pybricks.ts.
   statement({

@@ -225,6 +225,7 @@ export function motorsFlyout(state: SimpleToolboxState): FlyoutItem[] {
     block('mp_motor_set_speed', { fields: { PORT }, inputs: { SPEED: percent(75) } }),
     block('mp_motor_position', { fields: { PORT } }),
     block('mp_motor_reset_position', { fields: { PORT } }),
+    block('mp_motor_run_to', { fields: { PORT }, inputs: { ANGLE: num(0) } }),
     // ADR 0020: a claw or an arm that turns until something stops it. One motor at a time.
     label('Until something stops it: a claw closing, an arm at its end'),
     block('mp_motor_run_until_stalled', {

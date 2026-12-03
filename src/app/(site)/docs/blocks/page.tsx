@@ -129,6 +129,13 @@ export default function BlocksDocs() {
             time.
           </li>
           <li>
+            <strong>motor A go to position 0 °</strong> turns the motor to that position, whichever
+            way it has to turn, and holds it there. Positions count from where{' '}
+            <strong>set motor A position to 0</strong> last set 0. The same number is always the
+            same place: open a claw to 0 after letting go, and it is just as open for the next
+            parcel.
+          </li>
+          <li>
             <strong>motor A is stalled</strong> is true while the motor is stalled, for example in
             “wait until”.
           </li>

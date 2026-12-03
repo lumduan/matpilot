@@ -383,6 +383,16 @@ export const REFERENCE: readonly ReferenceCategory[] = [
         python: 'motor_a.reset_angle(0)',
       },
       {
+        type: 'mp_motor_run_to',
+        words: 'motor A go to position 0 °',
+        shape: 'step',
+        what: 'Turns the motor to this position, in degrees from where its position was set to 0, whichever way it has to turn, then holds it there. The next block waits until it is there.',
+        when: 'To bring an arm or a claw back to the same place every time: open the claw to 0 after letting go, and it is just as open for the next parcel. Set the position to 0 first, where you want 0 to be.',
+        python: 'motor_a.run_target(motor_a_speed, 0)',
+        alike:
+          '“motor run for” turns by an amount from wherever the motor is; this one goes to a place.',
+      },
+      {
         type: 'mp_motor_run_until_stalled',
         words: `motor A run clockwise until it stalls, strength ${STALL_STRENGTH_DEFAULT} %`,
         shape: 'step',
