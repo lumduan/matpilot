@@ -329,12 +329,27 @@ export interface RunViewSetup {
   readonly focus: { readonly xMm: number; readonly yMm: number };
   /** Colours for some solids, by id (a Learn level's parcels, ADR 0022). */
   readonly colours?: Readonly<Record<string, number>>;
+  /** Things drawn for the look only, which nothing meets: a Learn level's town (ADR 0022). */
+  readonly props?: readonly Prop[];
   /**
    * Look at the whole mat and stay there, instead of following the robot (a Learn level's small
    * mat, ADR 0022).
    */
   readonly whole?: boolean;
 }
+
+/** A small model on the mat, MAT frame, mm: a house, a tree, a flower, a building. */
+export type Prop =
+  | { readonly kind: 'house'; readonly xMm: number; readonly yMm: number; readonly colour: number }
+  | { readonly kind: 'tree'; readonly xMm: number; readonly yMm: number }
+  | { readonly kind: 'flower'; readonly xMm: number; readonly yMm: number; readonly colour: number }
+  | {
+      readonly kind: 'building';
+      readonly xMm: number;
+      readonly yMm: number;
+      readonly sizeMm: number;
+      readonly colour: number;
+    };
 
 export interface RunView {
   /** Draws the robot at `pose` (MAT frame) and the moved objects where `objects` says. */
@@ -442,6 +457,45 @@ export async function createRunView(
     group.rotation.y = (solid.turnDeg * Math.PI) / 180;
     scene.add(group);
   }
+  // The props: simple shapes, lit like the rest.
+  const standard = (color: number, roughness = 0.7) =>
+    new THREE.MeshStandardMaterial({ color, roughness });
+  for (const prop of setup.props ?? []) {
+    const group = new THREE.Group();
+    if (prop.kind === 'house') {
+      const walls = new THREE.Mesh(new THREE.BoxGeometry(70, 50, 60), standard(0xf4efe6));
+      walls.position.y = 25;
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(55, 38, 4), standard(prop.colour, 0.6));
+      roof.position.y = 50 + 19;
+      roof.rotation.y = Math.PI / 4;
+      const door = new THREE.Mesh(new THREE.BoxGeometry(14, 26, 2), standard(0x6b4f3a));
+      door.position.set(0, 13, 31);
+      group.add(walls, roof, door);
+    } else if (prop.kind === 'tree') {
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(5, 7, 40, 8), standard(0x7a5534));
+      trunk.position.y = 20;
+      const crown = new THREE.Mesh(new THREE.SphereGeometry(30, 16, 12), standard(0x3f9b4a, 0.8));
+      crown.position.y = 62;
+      group.add(trunk, crown);
+    } else if (prop.kind === 'flower') {
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 18, 6), standard(0x3f9b4a));
+      stem.position.y = 9;
+      const bloom = new THREE.Mesh(new THREE.SphereGeometry(8, 12, 8), standard(prop.colour, 0.5));
+      bloom.position.y = 20;
+      group.add(stem, bloom);
+    } else {
+      const height = prop.sizeMm * 0.9;
+      const block = new THREE.Mesh(
+        new THREE.BoxGeometry(prop.sizeMm, height, prop.sizeMm),
+        standard(prop.colour, 0.75),
+      );
+      block.position.y = height / 2;
+      group.add(block);
+    }
+    group.position.set(prop.xMm, 0, -prop.yMm);
+    scene.add(group);
+  }
+
   const pushed = setup.pushable.map((solid) => {
     const group = solidMesh(solid, setup.colours?.[solid.id] ?? 0x2563eb);
     // Where it stands until a frame moves it.

@@ -5,7 +5,7 @@ import { readLdraw } from '@/lib/ldraw/model';
 import { LDCONFIG_URL, packModel } from '@/lib/ldraw/pack';
 import type { BoxTable } from '@/lib/ldraw/parts';
 import { robotFromModel } from '@/lib/ldraw/robot-from-model';
-import type { RunView } from '@/lib/ldraw/view3d';
+import type { Prop, RunView } from '@/lib/ldraw/view3d';
 import { solidsOfMat, type Mat } from '@/lib/mats/mat';
 import type { RobotProfile } from '@/lib/robots/profile';
 import { footprint } from '@/lib/robots/shape';
@@ -63,8 +63,11 @@ export function useRunView3d(
   /** The parts' sizes for its LEGO model; `undefined` while they load, `null`: none. */
   boxes: BoxTable | null | undefined,
   time: number,
-  /** A Learn level's view (ADR 0022): the whole mat, and its parcels' colours. */
-  learn?: { readonly colours: Readonly<Record<string, number>> },
+  /** A Learn level's view (ADR 0022): the whole mat, its parcels' colours and its town. */
+  learn?: {
+    readonly colours: Readonly<Record<string, number>>;
+    readonly props: readonly Prop[];
+  },
 ) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const viewRef = useRef<RunView | null>(null);
@@ -122,7 +125,7 @@ export function useRunView3d(
         pushable: result.physics?.pushable ?? [],
         ldconfigUrl: LDCONFIG_URL,
         focus: result.frames[0]?.pose ?? { xMm: mat.widthMm / 2, yMm: mat.heightMm / 2 },
-        ...(learn ? { colours: learn.colours, whole: true } : {}),
+        ...(learn ? { colours: learn.colours, props: learn.props, whole: true } : {}),
       });
       if (!live) {
         view.dispose();

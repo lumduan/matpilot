@@ -1,0 +1,80 @@
+/**
+ * Parcel Town in 3D (ADR 0022): little models for the look only, which nothing meets. A house
+ * stands beside each house zone (not on it, where the robot stops), flowers grow in a flower bed,
+ * trees in a park, and a building fills a city block the robot drives round.
+ */
+import type { Prop } from '../ldraw/view3d';
+import { SCENE_RGB, type Scene, type Zone } from './scene';
+
+export const hexColour = (rgb: readonly [number, number, number]) =>
+  (rgb[0] << 16) | (rgb[1] << 8) | rgb[2];
+
+/** Half a house's size, and the room kept from the mat's edge, mm. */
+const HOUSE = 40;
+const EDGE = 10;
+
+function besideZone(scene: Scene, zone: Zone): { xMm: number; yMm: number } | null {
+  const cx = zone.xMm + zone.widthMm / 2;
+  const cy = zone.yMm + zone.heightMm / 2;
+  const spots = [
+    { xMm: cx, yMm: zone.yMm + zone.heightMm + HOUSE + 5 },
+    { xMm: zone.xMm + zone.widthMm + HOUSE + 5, yMm: cy },
+    { xMm: zone.xMm - HOUSE - 5, yMm: cy },
+    { xMm: cx, yMm: zone.yMm - HOUSE - 5 },
+  ];
+  return (
+    spots.find(
+      (at) =>
+        at.xMm - HOUSE >= EDGE &&
+        at.xMm + HOUSE <= scene.widthMm - EDGE &&
+        at.yMm - HOUSE >= EDGE &&
+        at.yMm + HOUSE <= scene.heightMm - EDGE,
+    ) ?? null
+  );
+}
+
+const FLOWERS = [SCENE_RGB.red, SCENE_RGB.yellow, SCENE_RGB.purple, SCENE_RGB.orange];
+
+export function townProps(scene: Scene): Prop[] {
+  const props: Prop[] = [];
+  for (const zone of scene.zones.filter((each) => !each.hidden)) {
+    const label = zone.label.toLowerCase();
+    const colour = hexColour(SCENE_RGB[zone.colour]);
+    if (label.includes('house')) {
+      const at =
+        zone.kind === 'plain'
+          ? { xMm: zone.xMm + zone.widthMm / 2, yMm: zone.yMm + zone.heightMm / 2 }
+          : besideZone(scene, zone);
+      if (at) props.push({ kind: 'house', ...at, colour });
+    } else if (zone.kind === 'keep-out' && label.includes('flower')) {
+      let n = 0;
+      for (let y = zone.yMm + 35; y < zone.yMm + zone.heightMm - 20; y += 60) {
+        for (let x = zone.xMm + 35; x < zone.xMm + zone.widthMm - 20; x += 60) {
+          props.push({ kind: 'flower', xMm: x, yMm: y, colour: hexColour(FLOWERS[n % 4]!) });
+          n += 1;
+        }
+      }
+    } else if (zone.kind === 'keep-out' && label.includes('park')) {
+      for (const [fx, fy] of [
+        [0.28, 0.3],
+        [0.72, 0.35],
+        [0.45, 0.72],
+      ] as const) {
+        props.push({
+          kind: 'tree',
+          xMm: zone.xMm + zone.widthMm * fx,
+          yMm: zone.yMm + zone.heightMm * fy,
+        });
+      }
+    } else if (zone.kind === 'keep-out' && label.includes('block')) {
+      props.push({
+        kind: 'building',
+        xMm: zone.xMm + zone.widthMm / 2,
+        yMm: zone.yMm + zone.heightMm / 2,
+        sizeMm: Math.min(zone.widthMm, zone.heightMm) * 0.75,
+        colour,
+      });
+    }
+  }
+  return props;
+}

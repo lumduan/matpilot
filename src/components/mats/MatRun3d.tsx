@@ -2,6 +2,7 @@
 
 import { useLdrawBoxes } from '@/hooks/useLdrawBoxes';
 import { useRunView3d } from '@/hooks/useRunView3d';
+import type { Prop } from '@/lib/ldraw/view3d';
 import type { Mat } from '@/lib/mats/mat';
 import type { RobotProfile } from '@/lib/robots/profile';
 import type { SimResult } from '@/lib/sim/runner';
@@ -23,8 +24,11 @@ export function MatRun3d({
   robot: RobotProfile;
   picture: ImageBitmap | null;
   time: number;
-  /** A Learn level's view (ADR 0022): the whole mat, and its parcels' colours. */
-  learn?: { readonly colours: Readonly<Record<string, number>> };
+  /** A Learn level's view (ADR 0022): the whole mat, its parcels' colours and its town. */
+  learn?: {
+    readonly colours: Readonly<Record<string, number>>;
+    readonly props: readonly Prop[];
+  };
 }) {
   // The parts' sizes are loaded only here, and only for a robot made from a LEGO model.
   const boxes = useLdrawBoxes();

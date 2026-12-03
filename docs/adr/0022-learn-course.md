@@ -64,6 +64,11 @@ They also asked for an emphasis on code through problem solving, "เช่น �
     home, go round a flower bed, fix a wrong turn, say where a program will stop.
   - The run shows in 3D by default (the Mats page's 3D view, ADR 0020 13b), with the robot drawn
     from its LEGO model.
+  - In a level the view shows the whole mat, with soft shadows and each parcel in its colour.
+    Parcel Town gets little models for the look only, which nothing meets
+    (`src/lib/learn/town-props.ts`, added 2026-12-03): a house beside each house zone, never on
+    it, where the robot stops; flowers in a flower bed; trees in a park; a building on a city
+    block.
 
 ## How a level works
 
