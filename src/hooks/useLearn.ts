@@ -5,14 +5,14 @@ import { readLdraw } from '@/lib/ldraw/model';
 import { movingGeometry, type MovingGeometry, type RobotBox } from '@/lib/ldraw/moving';
 import type { BoxTable } from '@/lib/ldraw/parts';
 import { robotFromModel } from '@/lib/ldraw/robot-from-model';
-import { checkRun, type Verdict } from '@/lib/learn/check';
+import { checkRun, combineRuns, type TrialRun, type Verdict } from '@/lib/learn/check';
 import {
   COURSE_MOVING,
   COURSE_ROBOT_FILE,
   COURSE_ROBOT_URL,
   courseRobot,
 } from '@/lib/learn/course-robot';
-import type { Level } from '@/lib/learn/level';
+import { levelTrials, type Level, type Trial } from '@/lib/learn/level';
 import { programShape, type WorkspaceState } from '@/lib/learn/program';
 import { NO_PROGRESS, PROGRESS_KEY, readProgress, type Progress } from '@/lib/learn/progress';
 import { levelMat, levelSimInput } from '@/lib/learn/run-input';
@@ -112,14 +112,19 @@ export function useCourseRobot(): CourseRobotState {
 export type LevelRunState =
   | { readonly kind: 'idle' }
   | { readonly kind: 'running' }
-  | { readonly kind: 'done'; readonly result: SimResult; readonly verdict: Verdict }
+  | {
+      readonly kind: 'done';
+      /** One run on each version of the mat (./learn/level.ts levelTrials). */
+      readonly runs: readonly TrialRun[];
+      readonly verdict: Verdict;
+    }
   | { readonly kind: 'error'; readonly message: string };
 
 const hex = (rgb: readonly [number, number, number]) => (rgb[0] << 16) | (rgb[1] << 8) | rgb[2];
 
 /** What the 3D view shows before a run: the robot at its start, the parcels where they lie. */
-function standingStill(level: Level, robot: RobotProfile): SimResult {
-  const mat = levelMat(level, robot.id);
+function standingStill(level: Level, robot: RobotProfile, trial: Trial): SimResult {
+  const mat = levelMat(level, robot.id, trial);
   const pushable = solidsOfMat(mat).filter((solid) => !solid.fixed && solid.massG !== null);
   return {
     frames: [
@@ -150,41 +155,45 @@ function standingStill(level: Level, robot: RobotProfile): SimResult {
   };
 }
 
-/** Running a level's program, and playing the run back. */
+/**
+ * Running a level's program on every version of its mat, and playing one run back: the first
+ * that failed, or the one the child picks.
+ */
 export function useLevelRun(level: Level, course: CourseRobotState) {
   const robot = course.status === 'ready' ? course.robot : null;
   const parts = course.status === 'ready' ? course.parts : null;
+  const trials = useMemo(() => levelTrials(level), [level]);
   const [state, setState] = useState<LevelRunState>({ kind: 'idle' });
+  const [shownTrial, setShownTrial] = useState(0);
   const [time, setTimeState] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [picture, setPicture] = useState<ImageBitmap | null>(null);
+  const [pictures, setPictures] = useState<readonly (ImageBitmap | null)[]>([]);
   const timeRef = useRef(0);
   const frame = useRef(0);
   const setTime = useCallback((t: number) => {
     timeRef.current = t;
     setTimeState(t);
   }, []);
-  // The sensors' picture at 1 px/mm, and the 3D view's, once per level (the page is made anew
-  // for each level).
-  const pixels = useMemo(() => scenePixels(level.scene), [level]);
-  const mat = useMemo(() => levelMat(level, robot?.id ?? null), [level, robot]);
+  const trial = trials[shownTrial] ?? trials[0]!;
+  const mat = useMemo(() => levelMat(level, robot?.id ?? null, trial), [level, robot, trial]);
   // The 3D view: the whole small mat, each parcel in its own colour, each block in grey.
   const view3d = useMemo(() => {
     const colours: Record<string, number> = {};
-    for (const parcel of level.scene.parcels) colours[parcel.id] = hex(SCENE_RGB[parcel.colour]);
-    for (const block of level.scene.obstacles) colours[block.id] = 0x8a8f99;
+    for (const parcel of trial.scene.parcels) colours[parcel.id] = hex(SCENE_RGB[parcel.colour]);
+    for (const block of trial.scene.obstacles) colours[block.id] = 0x8a8f99;
     return { colours };
-  }, [level]);
+  }, [trial]);
+  // The 3D view's pictures, one for each version of the mat (the page is made anew per level).
   useEffect(() => {
     let live = true;
-    scenePicture(level.scene).then(
-      (made) => live && setPicture(made),
+    Promise.all(trials.map((each) => scenePicture(each.scene).catch(() => null))).then(
+      (made) => live && setPictures(made),
       () => undefined,
     );
     return () => {
       live = false;
     };
-  }, [level]);
+  }, [trials]);
 
   const run = useCallback(
     async (files: readonly SimFile[], program: WorkspaceState) => {
@@ -193,9 +202,17 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
       setPlaying(false);
       setTime(0);
       try {
-        const result = await runOnMat(levelSimInput(level, robot, files, pixels, parts));
-        const verdict = checkRun(level, result, programShape(program), footprint(robot));
-        setState({ kind: 'done', result, verdict });
+        const runs: TrialRun[] = [];
+        for (const each of trials) {
+          // The sensors read each version's picture at 1 px/mm.
+          const input = levelSimInput(level, robot, files, scenePixels(each.scene), parts, each);
+          const result = await runOnMat(input);
+          const verdict = checkRun(level, result, programShape(program), footprint(robot), each);
+          runs.push({ trial: each, result, verdict });
+        }
+        const failed = runs.findIndex((each) => !each.verdict.passed);
+        setShownTrial(failed >= 0 ? failed : 0);
+        setState({ kind: 'done', runs, verdict: combineRuns(level, runs) });
         setPlaying(true);
       } catch (error) {
         setState({
@@ -204,12 +221,13 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
         });
       }
     },
-    [level, robot, parts, pixels, setTime],
+    [level, robot, parts, trials, setTime],
   );
 
-  const end = state.kind === 'done' ? state.result.timeMs : 0;
+  const shownRun = state.kind === 'done' ? (state.runs[shownTrial] ?? null) : null;
+  const end = shownRun?.result.timeMs ?? 0;
   useEffect(() => {
-    if (!playing || state.kind !== 'done') return;
+    if (!playing || !shownRun) return;
     let last = performance.now();
     const tick = (now: number) => {
       const next = Math.min(end, timeRef.current + (now - last));
@@ -220,9 +238,12 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
     };
     frame.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame.current);
-  }, [playing, state.kind, end, setTime]);
+  }, [playing, shownRun, end, setTime]);
 
-  const still = useMemo(() => (robot ? standingStill(level, robot) : null), [level, robot]);
+  const still = useMemo(
+    () => (robot ? standingStill(level, robot, trial) : null),
+    [level, robot, trial],
+  );
   const reset = useCallback(() => {
     setState({ kind: 'idle' });
     setPlaying(false);
@@ -233,11 +254,19 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
     state,
     run,
     reset,
+    trials,
+    shownTrial,
+    /** Shows another version of the mat, and plays its run from the start. */
+    showTrial: (index: number) => {
+      setShownTrial(index);
+      setTime(0);
+      setPlaying(state.kind === 'done');
+    },
     mat,
     view3d,
-    /** The run to show: the last one, or the robot standing at its start. */
-    shown: state.kind === 'done' ? state.result : still,
-    picture,
+    /** The run to show: the last one on the version shown, or the robot standing at its start. */
+    shown: shownRun?.result ?? still,
+    picture: pictures[shownTrial] ?? null,
     time,
     end,
     playing,

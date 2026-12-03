@@ -42,3 +42,54 @@ export const offer = (block: BlockState): FlyoutItem => ({ kind: 'block', ...blo
 
 /** A line of words in the toolbox, above the blocks it is about. */
 export const note = (text: string): FlyoutItem => ({ kind: 'label', text });
+
+/** "move forward until the colour sensor on … sees …" (ADR 0021): a colour, or the line. */
+export const moveUntil = (
+  target: 'LINE' | 'RED' | 'YELLOW' | 'GREEN' | 'BLUE' | 'WHITE',
+  port = 'C',
+  direction: 'FORWARD' | 'BACKWARD' = 'FORWARD',
+): BlockState => ({
+  type: 'mp_move_until',
+  fields: { DIRECTION: direction, PORT: port, TARGET: target },
+});
+
+/** "colour sensor … sees …?": true or false. */
+export const colourIs = (colour: string, port = 'C'): BlockState => ({
+  type: 'mp_sensor_color_is',
+  fields: { PORT: port, COLOR: colour },
+});
+
+/** "if … do … else …", with blocks inside (none to start from in a toolbox). */
+export const ifElse = (
+  condition?: BlockState,
+  then: readonly BlockState[] = [],
+  otherwise: readonly BlockState[] = [],
+): BlockState => {
+  const yes = chain(then);
+  const no = chain(otherwise);
+  return {
+    type: 'controls_if',
+    extraState: { hasElse: true },
+    inputs: {
+      ...(condition ? { IF0: { block: condition } } : {}),
+      ...(yes ? { DO0: { block: yes } } : {}),
+      ...(no ? { ELSE: { block: no } } : {}),
+    },
+  };
+};
+
+/** "repeat until …", with blocks inside. */
+export const repeatUntil = (
+  condition?: BlockState,
+  body: readonly BlockState[] = [],
+): BlockState => {
+  const inside = chain(body);
+  return {
+    type: 'controls_whileUntil',
+    fields: { MODE: 'UNTIL' },
+    inputs: {
+      ...(condition ? { BOOL: { block: condition } } : {}),
+      ...(inside ? { DO: { block: inside } } : {}),
+    },
+  };
+};

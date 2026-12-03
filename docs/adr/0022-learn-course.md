@@ -76,6 +76,14 @@ They also asked for an emphasis on code through problem solving, "เช่น �
   - its goals, its best number of blocks, hints shown one at a time, and a solution.
 - **Its kinds.** build, fix (the program has a mistake), predict (choose where the robot will
   stop, then run it), and challenge.
+- **Versions of the mat (added with unit 3).** A level may have more than one version of its
+  mat, each with its own goals: the red line nearer or further, the card blue or green. The
+  program runs on every version and passes only when it passes them all, as a WRO mat changes
+  from run to run. The page shows a button for each version, marked ✓ or ✗ after a run.
+  - A program that guesses (a fixed distance, a fixed turn) passes one and fails another. Each
+    such level carries a "blind" program that shows this, and the tests check it.
+  - A zone can be hidden: a place a goal checks, such as "just before the red line", that is not a
+    colour on the mat.
 - **The mat.** The same shapes make the picture the colour sensor reads, at 1 pixel per mm, and
   the 3D view's picture, at 2 pixels per mm with the zones' names. So what the child sees is what
   the robot finds.
@@ -123,7 +131,10 @@ They also asked for an emphasis on code through problem solving, "เช่น �
 | 10  | The mission           | A WRO RoboMission Elementary style mission                                          |
 
 Unit 1 was built first (7 levels), then unit 2 the same day (5 levels: round the block, up the
-stairs, a loop to fix, a loop to predict, and a loop inside a loop). The others follow, easy to
+stairs, a loop to fix, a loop to predict, and a loop inside a loop), then unit 3 (5 levels: drive
+until red, blue or green at a card, little steps until yellow, a question to fix, a decision to
+predict). The course robot has two colour sensors and no distance or touch sensor, so unit 3 is
+about colours. The others follow, easy to
 hard. The map shows a unit with no levels yet as coming.
 
 ## Not yet decided, or not built

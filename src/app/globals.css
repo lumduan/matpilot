@@ -5826,6 +5826,18 @@ code {
   border-radius: 0.6rem;
 }
 
+.learn-trials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.learn-trials .button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--surface);
+}
+
 .learn-controls {
   display: flex;
   flex-wrap: wrap;

@@ -79,6 +79,12 @@ export default function LearnDocs() {
             you choose where the robot will stop before you run it.
           </li>
           <li>
+            <strong>Two versions of the mat:</strong> in some levels the red line moves, or the card
+            changes colour, as a competition mat changes from run to run. Run tries your program on
+            each version, and the buttons above the robot show ✓ or ✗ for each one. A program that
+            guesses passes one version; a program that looks with the colour sensor passes them all.
+          </li>
+          <li>
             Your progress and your programs stay in this browser. Nothing is sent anywhere, and no
             account is needed. <strong>Start over</strong> puts a level’s own program back.
           </li>

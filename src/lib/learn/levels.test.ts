@@ -20,10 +20,10 @@ import { realBoxTable } from '../ldraw/test-models';
 import { footprint } from '../robots/shape';
 import { loadRapier } from '../sim/expect-runs';
 import { runProgram, type LoadMicroPython, type SimResult } from '../sim/runner';
-import { checkRun } from './check';
+import { checkRun, combineRuns, type TrialRun } from './check';
 import { COURSE_MOVING, COURSE_ROBOT_FILE, courseRobot } from './course-robot';
 import { LEVELS, UNITS } from './course';
-import type { Level } from './level';
+import { levelTrials, type Level, type Trial } from './level';
 import { programShape, programWorkspace, type BlockState } from './program';
 import { levelSimInput } from './run-input';
 import { scenePixels, zoneAt } from './scene';
@@ -54,15 +54,30 @@ function python(blocks: readonly BlockState[]) {
   return generateTabs(program, { robot });
 }
 
-async function run(level: Level, blocks: readonly BlockState[]): Promise<SimResult> {
+async function run(
+  level: Level,
+  blocks: readonly BlockState[],
+  trial: Trial = levelTrials(level)[0]!,
+): Promise<SimResult> {
   const generated = python(blocks);
   expect(generated.problems).toEqual([]);
-  const pixels = scenePixels(level.scene);
+  const pixels = scenePixels(trial.scene);
   return runProgram(
     loadMicroPython as unknown as LoadMicroPython,
-    levelSimInput(level, robot, generated.files, pixels, parts),
+    levelSimInput(level, robot, generated.files, pixels, parts, trial),
     { loadRapier },
   );
+}
+
+/** The program run on every version of the level's mat, and the verdict over them all. */
+async function runAll(level: Level, blocks: readonly BlockState[]) {
+  const shape = programShape(programWorkspace(blocks));
+  const runs: TrialRun[] = [];
+  for (const trial of levelTrials(level)) {
+    const result = await run(level, blocks, trial);
+    runs.push({ trial, result, verdict: checkRun(level, result, shape, footprint(robot), trial) });
+  }
+  return { runs, verdict: combineRuns(level, runs), shape };
 }
 
 describe('the course robot', () => {
@@ -105,36 +120,55 @@ describe('the course', () => {
   });
 });
 
+/** A level's runs are whole simulations (some of a loop that runs until the time is up). */
+const RUNS_MS = 30_000;
+
 describe.each(LEVELS.map((level) => [level.id, level] as const))('level %s', (_, level) => {
-  it('passes with its solution, in its best number of blocks or fewer', async () => {
-    const result = await run(level, level.solution);
-    const shape = programShape(programWorkspace(level.solution));
-    const verdict = checkRun(level, result, shape, footprint(robot));
-    expect(verdict.goals.filter((goal) => !goal.ok).map((goal) => goal.message)).toEqual([]);
-    expect(verdict.passed).toBe(true);
-    expect(verdict.blocks).toBeLessThanOrEqual(level.best);
-    expect(verdict.stars).toBe(3);
-    // The solution uses only the level's blocks.
-    const offered = new Set(level.blocks.map((item) => item.type));
-    for (const block of shape.blocks.filter((each) => !each.type.startsWith('math_'))) {
-      expect(offered, `${level.id}: ${block.type}`).toContain(block.type);
-    }
-    if (level.prediction) {
-      const end = result.frames.at(-1)!.pose;
-      expect(zoneAt(level.scene, end.xMm, end.yMm)?.id).toBe(level.prediction.answer);
-    }
-  });
+  it(
+    'passes with its solution on every version of its mat, in its best number of blocks or fewer',
+    async () => {
+      const { runs, verdict, shape } = await runAll(level, level.solution);
+      expect(verdict.goals.filter((goal) => !goal.ok).map((goal) => goal.message)).toEqual([]);
+      expect(verdict.passed).toBe(true);
+      expect(verdict.blocks).toBeLessThanOrEqual(level.best);
+      expect(verdict.stars).toBe(3);
+      // The solution uses only the level's blocks.
+      const offered = new Set(level.blocks.map((item) => item.type));
+      for (const block of shape.blocks.filter((each) => !each.type.startsWith('math_'))) {
+        expect(offered, `${level.id}: ${block.type}`).toContain(block.type);
+      }
+      if (level.prediction) {
+        const end = runs[0]!.result.frames.at(-1)!.pose;
+        expect(zoneAt(level.scene, end.xMm, end.yMm)?.id).toBe(level.prediction.answer);
+      }
+    },
+    RUNS_MS,
+  );
 
   if (level.kind === 'fix') {
-    it('does not pass with the program it starts with', async () => {
-      const result = await run(level, level.program);
-      const verdict = checkRun(
-        level,
-        result,
-        programShape(programWorkspace(level.program)),
-        footprint(robot),
-      );
-      expect(verdict.passed).toBe(false);
-    });
+    it(
+      'does not pass with the program it starts with',
+      async () => {
+        const { verdict } = await runAll(level, level.program);
+        expect(verdict.passed).toBe(false);
+      },
+      RUNS_MS,
+    );
+  }
+
+  if ((level.trials ?? []).length > 0) {
+    it(
+      'cannot be passed by a program that only fits its first mat',
+      async () => {
+        // Each version needs the program to look: the solution of one alone fails another.
+        const { runs } = await runAll(level, level.solution);
+        expect(runs.length).toBeGreaterThan(1);
+        expect(level.blind, `${level.id} needs a blind program to show this`).toBeDefined();
+        const blind = await runAll(level, level.blind!);
+        expect(blind.verdict.passed).toBe(false);
+        expect(blind.runs.some((each) => each.verdict.passed)).toBe(true);
+      },
+      RUNS_MS,
+    );
   }
 });

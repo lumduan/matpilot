@@ -5,7 +5,7 @@
  */
 import { contains, overlaps, rectCorners, type Polygon } from '../geometry/rect';
 import type { SimResult } from '../sim/runner';
-import type { Goal, Level } from './level';
+import { levelTrials, type Goal, type Level, type Trial } from './level';
 import type { ProgramShape } from './program';
 import type { Zone } from './scene';
 
@@ -84,14 +84,16 @@ export function checkRun(
   result: SimResult,
   shape: ProgramShape,
   outline: Outline,
+  trial: Trial = levelTrials(level)[0]!,
 ): Verdict {
-  const zone = (id: string) => level.scene.zones.find((each) => each.id === id);
+  const { scene } = trial;
+  const zone = (id: string) => scene.zones.find((each) => each.id === id);
   const last = result.frames.at(-1);
   const robotAt = (frame: NonNullable<typeof last>) =>
     rectCorners(outline, frame.pose.headingDeg, { x: frame.pose.xMm, y: frame.pose.yMm });
   const pushable = result.physics?.pushable ?? [];
 
-  const goals = level.goals.map((goal): GoalResult => {
+  const goals = trial.goals.map((goal): GoalResult => {
     switch (goal.kind) {
       case 'robot-in': {
         const target = zone(goal.zone)!;
@@ -130,7 +132,7 @@ export function checkRun(
       }
       case 'parcel-in': {
         const target = zone(goal.zone)!;
-        const parcel = level.scene.parcels.find((each) => each.id === goal.parcel)!;
+        const parcel = scene.parcels.find((each) => each.id === goal.parcel)!;
         const index = pushable.findIndex((each) => each.id === goal.parcel);
         const at = index >= 0 ? last?.objects?.[index] : undefined;
         const x = at?.xMm ?? parcel.xMm;
@@ -145,7 +147,7 @@ export function checkRun(
             };
       }
       case 'no-bump': {
-        const names = new Set(level.scene.obstacles.map((each) => each.label));
+        const names = new Set(scene.obstacles.map((each) => each.label));
         const hit = result.physics?.contacts.find(
           (contact) =>
             (contact.kind === 'touch' || contact.kind === 'stuck') && names.has(contact.what),
@@ -192,5 +194,37 @@ export function checkRun(
     blocks,
     stars: passed ? starsFor(blocks, level.best) : 0,
     notes,
+  };
+}
+
+/** One run of a level's program on one version of its mat. */
+export interface TrialRun {
+  readonly trial: Trial;
+  readonly result: SimResult;
+  readonly verdict: Verdict;
+}
+
+/**
+ * The verdict over every version of the mat: passed when each run passed. With more than one
+ * version, each failed goal says which version it was on.
+ */
+export function combineRuns(level: Level, runs: readonly TrialRun[]): Verdict {
+  if (runs.length === 1) return runs[0]!.verdict;
+  const named = (run: TrialRun, text: string) => `${run.trial.label}: ${text}`;
+  const passed = runs.every((run) => run.verdict.passed);
+  const blocks = runs[0]?.verdict.blocks ?? 0;
+  return {
+    passed,
+    goals: runs.flatMap((run) =>
+      run.verdict.goals.map((goal) => ({ ...goal, message: named(run, goal.message) })),
+    ),
+    ended:
+      runs
+        .filter((run) => run.verdict.ended)
+        .map((run) => named(run, run.verdict.ended!))
+        .join(' ') || null,
+    blocks,
+    stars: passed ? starsFor(blocks, level.best) : 0,
+    notes: runs[0]?.verdict.notes ?? [],
   };
 }
