@@ -69,6 +69,8 @@ They also asked for an emphasis on code through problem solving, "เช่น �
     (`src/lib/learn/town-props.ts`, added 2026-12-03): a house beside each house zone, never on
     it, where the robot stops; flowers in a flower bed; trees in a park; a building on a city
     block.
+  - Three cameras, from the mockup: the whole mat, from above, and following the robot from
+    behind (`CameraView`, added 2026-12-03).
 
 ## How a level works
 

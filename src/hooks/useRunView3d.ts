@@ -5,7 +5,7 @@ import { readLdraw } from '@/lib/ldraw/model';
 import { LDCONFIG_URL, packModel } from '@/lib/ldraw/pack';
 import type { BoxTable } from '@/lib/ldraw/parts';
 import { robotFromModel } from '@/lib/ldraw/robot-from-model';
-import type { Prop, RunView } from '@/lib/ldraw/view3d';
+import type { CameraView, Prop, RunView } from '@/lib/ldraw/view3d';
 import { solidsOfMat, type Mat } from '@/lib/mats/mat';
 import type { RobotProfile } from '@/lib/robots/profile';
 import { footprint } from '@/lib/robots/shape';
@@ -68,6 +68,8 @@ export function useRunView3d(
     readonly colours: Readonly<Record<string, number>>;
     readonly props: readonly Prop[];
   },
+  /** Where a Learn level's view looks from. */
+  cameraView: CameraView = 'whole',
 ) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const viewRef = useRef<RunView | null>(null);
@@ -149,6 +151,11 @@ export function useRunView3d(
       setState({ status: 'off' });
     };
   }, [on, result, mat, robot, picture, boxes, waitsForBoxes, learn]);
+
+  // The camera of a Learn level's view, once the view is ready and when the child picks another.
+  useEffect(() => {
+    if (state.status === 'ready') viewRef.current?.look(cameraView);
+  }, [cameraView, state]);
 
   useEffect(() => {
     const view = viewRef.current;
