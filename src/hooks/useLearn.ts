@@ -2,16 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { ControllerTape } from '@/lib/controller/tape';
-import { readLdraw } from '@/lib/ldraw/model';
 import { movingGeometry, type MovingGeometry, type RobotBox } from '@/lib/ldraw/moving';
 import type { BoxTable } from '@/lib/ldraw/parts';
-import { robotFromModel } from '@/lib/ldraw/robot-from-model';
 import { checkRun, combineRuns, type TrialRun, type Verdict } from '@/lib/learn/check';
 import {
   COURSE_MOVING,
-  COURSE_ROBOT_FILE,
-  COURSE_ROBOT_URL,
-  courseRobot,
+  COURSE_ROBOTS,
+  readCourseRobot,
+  type CourseRobotKind,
 } from '@/lib/learn/course-robot';
 import { levelTrials, type Level, type Trial } from '@/lib/learn/level';
 import { isProved, withoutProof, type OwnLevel } from '@/lib/learn/own-level';
@@ -106,51 +104,64 @@ export type CourseRobotState =
 
 type ReadyRobot = Extract<CourseRobotState, { status: 'ready' }>;
 
-/** The course robot, loading or loaded; forgotten when it failed, so a later page tries again. */
-let robotLoad: Promise<ReadyRobot> | null = null;
+/** The course robots, loading or loaded; one forgotten when it failed, so a later page tries again. */
+const robotLoads = new Map<CourseRobotKind, Promise<ReadyRobot>>();
 
-/** The course robot, from its model and the LEGO parts' sizes, loaded once for every page. */
-export function loadCourseRobot(): Promise<ReadyRobot> {
-  robotLoad ??= (async (): Promise<ReadyRobot> => {
+/**
+ * A course robot (the claw robot, or unit 12's with the parking sensor), from its model and the
+ * LEGO parts' sizes, loaded once for every page.
+ */
+export function loadCourseRobot(kind: CourseRobotKind = 'claw'): Promise<ReadyRobot> {
+  const known = robotLoads.get(kind);
+  if (known) return known;
+  const load = (async (): Promise<ReadyRobot> => {
     const [table, text] = await Promise.all([
       loadBoxTable(),
-      fetch(COURSE_ROBOT_URL).then((response) => {
+      fetch(COURSE_ROBOTS[kind].url).then((response) => {
         if (!response.ok) throw new Error(`The robot's model did not load (${response.status}).`);
         return response.text();
       }),
     ]);
-    const robot = courseRobot(text, table);
-    const read = readLdraw(text, COURSE_ROBOT_FILE);
-    const found = read.ok ? robotFromModel(read.model, table) : null;
-    if (!robot || !read.ok || !found?.ok) throw new Error('The robot’s model could not be read.');
-    const geometry = movingGeometry(read.model, found.robot.frame, table, COURSE_MOVING);
+    const read = readCourseRobot(text, table, kind);
+    if (!read) throw new Error('The robot’s model could not be read.');
+    const geometry = movingGeometry(read.model, read.found.frame, table, COURSE_MOVING);
     return {
       status: 'ready',
-      robot,
+      robot: read.robot,
       table,
       parts: { moving: geometry.parts, body: geometry.body },
     };
   })();
-  robotLoad.catch(() => {
-    robotLoad = null;
+  robotLoads.set(kind, load);
+  load.catch(() => {
+    robotLoads.delete(kind);
   });
-  return robotLoad;
+  return load;
 }
 
-/** The course robot, from its model and the LEGO parts' sizes, loaded once. */
-export function useCourseRobot(): CourseRobotState {
-  const [state, setState] = useState<CourseRobotState>({ status: 'loading' });
+/**
+ * A course robot, from its model and the LEGO parts' sizes, loaded once. While another kind is
+ * loading (the next level uses the other robot), it says loading, never the last one.
+ */
+export function useCourseRobot(kind: CourseRobotKind = 'claw'): CourseRobotState {
+  const [loaded, setLoaded] = useState<{
+    readonly kind: CourseRobotKind;
+    readonly state: CourseRobotState;
+  } | null>(null);
   useEffect(() => {
     let live = true;
-    loadCourseRobot().then(
+    loadCourseRobot(kind).then(
       (ready) => {
-        if (live) setState(ready);
+        if (live) setLoaded({ kind, state: ready });
       },
       (error: unknown) => {
         if (live) {
-          setState({
-            status: 'error',
-            message: error instanceof Error ? error.message : 'The robot could not be loaded.',
+          setLoaded({
+            kind,
+            state: {
+              status: 'error',
+              message: error instanceof Error ? error.message : 'The robot could not be loaded.',
+            },
           });
         }
       },
@@ -158,8 +169,8 @@ export function useCourseRobot(): CourseRobotState {
     return () => {
       live = false;
     };
-  }, []);
-  return state;
+  }, [kind]);
+  return loaded?.kind === kind ? loaded.state : { status: 'loading' };
 }
 
 /** A loaded level's proof, checked: the level as it is kept, and what the check showed. */

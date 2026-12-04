@@ -118,7 +118,8 @@ export function LevelPlayer({
   /** At the end of what to do: a course level's "make your own version". */
   footer?: ReactNode;
 }) {
-  const course = useCourseRobot();
+  // Most levels use the claw robot; unit 12's has the parking sensor too.
+  const course = useCourseRobot(level.robot ?? 'claw');
   const robot = course.status === 'ready' ? course.robot : null;
   const { progress, loaded, update } = useLearnProgress();
   const mine = levelProgress(progress, level.id);

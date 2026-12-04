@@ -51,9 +51,9 @@ describe('making your own version of a course level', () => {
     expect(loop.prediction).toMatchObject({ choices: ['a', 'b', 'c'], answer: 'a' });
   });
 
-  it('is not offered for a level whose blocks of your own have inputs (unit 11; D15 has none)', () => {
+  it('is not offered for blocks with inputs (unit 11; D15 has none), nor another robot (unit 12)', () => {
     const units = LEVELS.filter((level) => !canRemix(level)).map((level) => level.unit);
-    expect(new Set(units)).toEqual(new Set(['inputs']));
+    expect(new Set(units)).toEqual(new Set(['inputs', 'parking']));
     expect(LEVELS.filter((level) => level.unit === 'inputs').every((l) => !canRemix(l))).toBe(true);
     expect(canRemix(levelById('functions-9')!)).toBe(true);
   });

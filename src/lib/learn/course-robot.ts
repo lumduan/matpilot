@@ -1,24 +1,61 @@
 /**
- * The Learn course's robot (ADR 0022, D5): the example claw robot
+ * The Learn course's robots (ADR 0022, D5): the example claw robot
  * (../ldraw/fixtures/claw-bot.ldr: two large motors on 56 mm wheels, two colour sensors looking
- * down, a medium motor turning a two-finger claw). The site serves the same file at
- * COURSE_ROBOT_URL (scripts/vendor-assets.mjs copies it), so a child who builds it from Studio's
- * steps has the robot of the levels.
+ * down, a medium motor turning a two-finger claw), and, for unit 12, the same robot with a
+ * distance sensor at its back, looking back like a car's parking sensor
+ * (../ldraw/fixtures/claw-bot-parking.ldr: one more build step, a 9-hole beam and the sensor on
+ * four pins). The site serves both files (scripts/vendor-assets.mjs copies them), so a child who
+ * builds one from Studio's steps has the robot of the levels.
  *
- * Its ports are fixed, as the levels' blocks name them: the left wheel B, the right wheel A, the
- * claw E, the left colour sensor C and the right one D.
+ * Their ports are fixed, as the levels' blocks name them: the left wheel B, the right wheel A, the
+ * claw E, the left colour sensor C, the right one D, and the parking sensor F.
  */
 import { applyModel } from '../ldraw/apply-model';
-import { readLdraw } from '../ldraw/model';
+import { readLdraw, type LdrawModel } from '../ldraw/model';
 import type { MovingPart } from '../ldraw/moving';
 import type { BoxTable } from '../ldraw/parts';
-import { robotFromModel } from '../ldraw/robot-from-model';
+import { robotFromModel, type ModelRobot } from '../ldraw/robot-from-model';
 import { newRobot, type RobotProfile } from '../robots/profile';
 import type { PortName } from '../blocks/pybricks';
 
-export const COURSE_ROBOT_URL = '/vendor/learn/claw-bot.ldr';
-export const COURSE_ROBOT_FILE = 'claw-bot.ldr';
-export const COURSE_ROBOT_ID = 'learn-claw-bot';
+/** Which of the course's robots a level uses; most use `claw`. */
+export type CourseRobotKind = 'claw' | 'parking';
+
+interface CourseRobotSpec {
+  /** Its file in ../ldraw/fixtures/, and its name on the site. */
+  readonly file: string;
+  readonly url: string;
+  readonly id: string;
+  readonly name: string;
+  /**
+   * The front is the other way round from MatPilot's guess (../ldraw/robot-from-model.ts): a
+   * distance sensor tells it the front, and the parking sensor looks back.
+   */
+  readonly turned: boolean;
+}
+
+export const COURSE_ROBOTS: Readonly<Record<CourseRobotKind, CourseRobotSpec>> = {
+  claw: {
+    file: 'claw-bot.ldr',
+    url: '/vendor/learn/claw-bot.ldr',
+    id: 'learn-claw-bot',
+    name: 'Claw bot',
+    turned: false,
+  },
+  parking: {
+    file: 'claw-bot-parking.ldr',
+    url: '/vendor/learn/claw-bot-parking.ldr',
+    id: 'learn-claw-bot-parking',
+    name: 'Claw bot with a parking sensor',
+    turned: true,
+  },
+};
+
+export const COURSE_ROBOT_URL = COURSE_ROBOTS.claw.url;
+export const COURSE_ROBOT_FILE = COURSE_ROBOTS.claw.file;
+export const COURSE_ROBOT_ID = COURSE_ROBOTS.claw.id;
+export const PARKING_ROBOT_URL = COURSE_ROBOTS.parking.url;
+export const PARKING_ROBOT_FILE = COURSE_ROBOTS.parking.file;
 
 export const COURSE_PORTS = {
   left: 'B',
@@ -26,6 +63,7 @@ export const COURSE_PORTS = {
   claw: 'E',
   leftColour: 'C',
   rightColour: 'D',
+  distance: 'F',
 } as const satisfies Record<string, PortName>;
 
 /** The claw's fingers: both on motor E, the left one through a second gear (ratio −1). */
@@ -34,23 +72,46 @@ export const COURSE_MOVING: readonly MovingPart[] = [
   { submodel: 'claw-left.ldr', port: COURSE_PORTS.claw, axis: 'y', ratio: -1 },
 ];
 
-/** The course robot from its model's text and the parts' sizes; `null` if it cannot be read. */
-export function courseRobot(text: string, table: BoxTable): RobotProfile | null {
-  const read = readLdraw(text, COURSE_ROBOT_FILE);
+/** A course robot read from its model: the profile, the model, and what the model says. */
+export interface CourseRobotRead {
+  readonly robot: RobotProfile;
+  readonly model: LdrawModel;
+  readonly found: ModelRobot;
+}
+
+/** A course robot from its model's text and the parts' sizes; `null` if it cannot be read. */
+export function readCourseRobot(
+  text: string,
+  table: BoxTable,
+  kind: CourseRobotKind = 'claw',
+): CourseRobotRead | null {
+  const spec = COURSE_ROBOTS[kind];
+  const read = readLdraw(text, spec.file);
   if (!read.ok) return null;
-  const found = robotFromModel(read.model, table);
+  const found = robotFromModel(read.model, table, { turned: spec.turned });
   if (!found.ok) return null;
-  const sensors = found.robot.sensors.map((sensor): PortName =>
-    sensor.yMm > 0 ? COURSE_PORTS.leftColour : COURSE_PORTS.rightColour,
-  );
+  const sensors = found.robot.sensors.map((sensor): PortName => {
+    if (sensor.sensor === 'distance') return COURSE_PORTS.distance;
+    return sensor.yMm > 0 ? COURSE_PORTS.leftColour : COURSE_PORTS.rightColour;
+  });
   const motors = found.robot.motors
     .filter((motor) => motor.drives === null)
     .map(() => ({ port: COURSE_PORTS.claw as PortName, name: 'claw' }));
-  const base = { ...newRobot('Claw bot'), id: COURSE_ROBOT_ID };
-  return applyModel(
+  const base = { ...newRobot(spec.name), id: spec.id };
+  const robot = applyModel(
     base,
     found.robot,
     { left: COURSE_PORTS.left, right: COURSE_PORTS.right, motors, sensors },
-    { fileName: COURSE_ROBOT_FILE, text, turned: false, moving: COURSE_MOVING },
+    { fileName: spec.file, text, turned: spec.turned, moving: COURSE_MOVING },
   );
+  return { robot, model: read.model, found: found.robot };
+}
+
+/** The course robot from its model's text and the parts' sizes; `null` if it cannot be read. */
+export function courseRobot(
+  text: string,
+  table: BoxTable,
+  kind: CourseRobotKind = 'claw',
+): RobotProfile | null {
+  return readCourseRobot(text, table, kind)?.robot ?? null;
 }

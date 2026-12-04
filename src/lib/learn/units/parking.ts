@@ -1,0 +1,243 @@
+/**
+ * Unit 12, The parking sensor (ADR 0022): the claw robot with a distance sensor at its back,
+ * looking back, as a car's parking sensor does (../course-robot.ts, `parking`). Back up until the
+ * wall is close, in one go or in little steps, fix a robot that drives the wrong way, say where
+ * it stops, and park wherever it was put down. The guide puts the sensor on the real robot.
+ */
+import {
+  closerThan,
+  move,
+  offer,
+  repeatUntil,
+  startMoving,
+  stopMoving,
+  turn,
+  waitUntil,
+} from '../blocks';
+import { COURSE_PORTS, PARKING_ROBOT_URL } from '../course-robot';
+import type { Goal, Level, Trial, Unit } from '../level';
+import type { Scene } from '../scene';
+import { zone, town } from './town';
+
+/** The mat with walls round it; the robot backs up towards the left one. */
+const walled = (zones: Parameters<typeof town>[0]) => town(zones, { grid: false, walls: true });
+
+/** Other versions of a level: the robot put down nearer or further on, facing away from the wall. */
+const putDown = (
+  scene: Scene,
+  goals: readonly Goal[],
+  places: readonly (readonly [string, number, number?])[],
+): Trial[] =>
+  places.map(([label, xMm, yMm = 450]) => ({
+    label,
+    scene,
+    goals,
+    start: { xMm, yMm, headingDeg: 0 },
+  }));
+
+/** A parking space this far from the wall (its left edge), and the goals of parking in it. */
+const spaceScene = (fromWall: number) =>
+  walled([
+    zone('start', 'start area', 'start', 'grey', 600, 370, 200, 160),
+    zone('space', 'parking space', 'goal', 'blue', fromWall, 370, 110, 160),
+  ]);
+const PARK_GOALS: readonly Goal[] = [{ kind: 'robot-in', zone: 'space' }, { kind: 'no-bump' }];
+
+/** Back up until the wall is closer than `mm`, in one go. */
+const backUpTo = (mm: number) => [startMoving('BACKWARD'), waitUntil(closerThan(mm)), stopMoving()];
+
+/** 12-5's garage, up beside the wall. */
+const GARAGE_SCENE = walled([
+  zone('start', 'start area', 'start', 'grey', 600, 170, 200, 160),
+  zone('garage', 'garage', 'goal', 'red', 140, 560, 180, 200),
+]);
+const GARAGE_GOALS: readonly Goal[] = [{ kind: 'robot-in', zone: 'garage' }, { kind: 'no-bump' }];
+
+const BACK_UP_BLOCKS = [
+  offer(startMoving('BACKWARD')),
+  offer(waitUntil()),
+  offer(closerThan(100)),
+  offer(stopMoving()),
+];
+
+const levels: Level[] = [
+  {
+    id: 'parking-1',
+    unit: 'parking',
+    title: 'Back up to the wall',
+    kind: 'build',
+    robot: 'parking',
+    story:
+      'The robot has a new sensor at its back, looking back, like a car’s parking sensor: a distance sensor, in port F. It tells how far away the wall behind is. Back up, and stop when the wall is close.',
+    goal: 'Back up until the wall is closer than 100 mm, then stop in the parking space.',
+    label: 'Put down here',
+    scene: spaceScene(170),
+    start: { xMm: 700, yMm: 450, headingDeg: 0 },
+    trials: putDown(spaceScene(170), PARK_GOALS, [
+      ['Put down further on', 950],
+      ['Put down nearer', 450],
+    ]),
+    blocks: BACK_UP_BLOCKS,
+    program: [],
+    goals: PARK_GOALS,
+    best: 4,
+    hints: [
+      '“start moving backward”, then wait, then stop.',
+      'Put “distance sensor F is closer than 100 mm” into “wait until”.',
+      'start moving backward, wait until distance sensor F is closer than 100 mm, stop moving.',
+    ],
+    solution: backUpTo(100),
+    blind: [move(476, 'BACKWARD')],
+  },
+  {
+    id: 'parking-2',
+    unit: 'parking',
+    title: 'Little steps back',
+    kind: 'build',
+    robot: 'parking',
+    story:
+      'Another way to park: little steps back, looking after each one. This parking space is a little further from the wall: stop when the wall is closer than 200 mm.',
+    goal: 'Back up in 20 mm steps until the wall is closer than 200 mm, and stop in the parking space.',
+    label: 'Put down here',
+    scene: spaceScene(270),
+    start: { xMm: 700, yMm: 450, headingDeg: 0 },
+    trials: putDown(spaceScene(270), PARK_GOALS, [
+      ['Put down further on', 950],
+      ['Put down nearer', 500],
+    ]),
+    blocks: [offer(repeatUntil()), offer(closerThan(200)), offer(move(20, 'BACKWARD'))],
+    program: [],
+    goals: PARK_GOALS,
+    best: 3,
+    hints: [
+      'A “repeat until” block looks before each time round.',
+      'Inside it: “move backward 20 mm”. Its question: “distance sensor F is closer than 200 mm”.',
+      'repeat until distance sensor F is closer than 200 mm: move backward 20 mm.',
+    ],
+    solution: [repeatUntil(closerThan(200), [move(20, 'BACKWARD')])],
+    blind: [move(376, 'BACKWARD')],
+  },
+  {
+    id: 'parking-3',
+    unit: 'parking',
+    title: 'The wrong way',
+    kind: 'fix',
+    robot: 'parking',
+    story:
+      'This program should park the robot, but the robot drives away from the wall until it hits the other one. The parking sensor looks back, so the robot must go back too.',
+    goal: 'Fix the program so the robot backs up and stops in the parking space.',
+    scene: spaceScene(170),
+    start: { xMm: 700, yMm: 450, headingDeg: 0 },
+    blocks: BACK_UP_BLOCKS,
+    program: [startMoving('FORWARD'), waitUntil(closerThan(100)), stopMoving()],
+    goals: PARK_GOALS,
+    best: 4,
+    hints: [
+      'Which way does the parking sensor look? Which way does the robot drive?',
+      'Change “start moving forward” to backward.',
+      'start moving backward, wait until distance sensor F is closer than 100 mm, stop moving.',
+    ],
+    solution: backUpTo(100),
+  },
+  {
+    id: 'parking-4',
+    unit: 'parking',
+    title: 'Where will it park?',
+    kind: 'predict',
+    robot: 'parking',
+    story:
+      'This program backs up until the wall is closer than 400 mm. The sensor is at the very back of the robot, and the robot’s middle is about 120 mm in front of it.',
+    goal: 'Choose where the robot will stop, then run the program to see.',
+    scene: walled([
+      zone('a', 'A', 'plain', 'yellow', 160, 370, 140, 160),
+      zone('b', 'B', 'plain', 'blue', 450, 370, 140, 160),
+      zone('c', 'C', 'plain', 'green', 740, 370, 140, 160),
+    ]),
+    start: { xMm: 1020, yMm: 450, headingDeg: 0 },
+    blocks: BACK_UP_BLOCKS,
+    program: backUpTo(400),
+    goals: [{ kind: 'robot-in', zone: 'b' }],
+    best: 4,
+    hints: [
+      'The sensor stops the robot when the wall is a little closer than 400 mm.',
+      'Then the robot’s middle is about 400 + 120 mm from the wall.',
+      'About 520 mm from the wall: at B.',
+    ],
+    solution: backUpTo(400),
+    prediction: { question: 'Where will the robot stop?', choices: ['a', 'b', 'c'], answer: 'b' },
+  },
+  {
+    id: 'parking-5',
+    unit: 'parking',
+    title: 'Park, then turn in',
+    kind: 'challenge',
+    robot: 'parking',
+    story:
+      'The garage is up beside the wall. Wherever the robot is put down, the parking sensor finds the same place by the wall: from there, the garage is always the same drive away.',
+    goal: 'Back up until the wall is closer than 100 mm, then drive up into the garage.',
+    label: 'Put down here',
+    scene: GARAGE_SCENE,
+    start: { xMm: 700, yMm: 250, headingDeg: 0 },
+    trials: putDown(GARAGE_SCENE, GARAGE_GOALS, [
+      ['Put down further on', 950, 250],
+      ['Put down nearer', 480, 250],
+    ]),
+    blocks: [...BACK_UP_BLOCKS, offer(move(100)), offer(turn(90))],
+    program: [],
+    goals: GARAGE_GOALS,
+    best: 6,
+    hints: [
+      'First park as in 12-1. Then the robot is about 220 mm from the wall, facing away from it.',
+      'The garage is up: turn left 90°, then drive up 400 mm.',
+      'start moving backward, wait until distance sensor F is closer than 100 mm, stop moving, turn left 90°, move forward 400 mm.',
+    ],
+    solution: [...backUpTo(100), turn(-90), move(400)],
+    blind: [move(476, 'BACKWARD'), turn(-90), move(400)],
+  },
+  {
+    id: 'parking-6',
+    unit: 'parking',
+    title: 'A parking sensor for real',
+    kind: 'guide',
+    robot: 'parking',
+    story:
+      'Put the distance sensor on your real robot, at its back, looking back, and see whether it parks the same way wherever you put it down.',
+    goal: 'Build the parking sensor onto the real robot, then try it against a real wall.',
+    scene: spaceScene(170),
+    start: { xMm: 700, yMm: 450, headingDeg: 0 },
+    blocks: [],
+    program: [],
+    goals: [],
+    best: 0,
+    hints: [
+      'Tick each step when you have done it.',
+      'Ask a grown-up for help with the computer steps.',
+    ],
+    solution: [],
+    steps: [
+      {
+        text: 'Find a 9-hole beam, four black pins and the distance sensor.',
+        link: { href: PARKING_ROBOT_URL, label: 'claw-bot-parking.ldr' },
+      },
+      {
+        text: 'Push two pins into the two outer holes at the back of the ball caster’s beam, pointing back.',
+      },
+      { text: 'Put the 9-hole beam on those two pins, across the back of the robot.' },
+      { text: 'Push two pins into the beam’s second hole from each end, pointing back.' },
+      { text: 'Put the distance sensor on those two pins, its eyes looking back.' },
+      { text: `Plug its cable into port ${COURSE_PORTS.distance}.` },
+      {
+        text: 'On 12-1’s page, take the program to the robot with 🤖 On the real robot. Put the robot down in front of a wall, facing away from it, and run it three times from different places. Does it stop the same distance from the wall each time?',
+        link: { href: '/learn/parking-1', label: '12-1' },
+      },
+    ],
+  },
+];
+
+export const PARKING: Unit = {
+  id: 'parking',
+  number: 12,
+  title: 'The parking sensor',
+  about: 'A distance sensor at the back, as cars have: back up until the wall is close.',
+  levels,
+};

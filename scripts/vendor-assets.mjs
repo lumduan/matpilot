@@ -105,8 +105,11 @@ console.log(
 
 const learnDir = join(vendorDir, 'learn');
 mkdirSync(learnDir, { recursive: true });
-copyFileSync(
-  join(root, 'src', 'lib', 'ldraw', 'fixtures', 'claw-bot.ldr'),
-  join(learnDir, 'claw-bot.ldr'),
+// The course's robots (src/lib/learn/course-robot.ts): the claw robot, and unit 12's with the
+// parking sensor.
+for (const name of ['claw-bot.ldr', 'claw-bot-parking.ldr']) {
+  copyFileSync(join(root, 'src', 'lib', 'ldraw', 'fixtures', name), join(learnDir, name));
+}
+console.log(
+  'Copied public/vendor/learn/claw-bot.ldr and claw-bot-parking.ldr, the Learn course robots (ADR 0022).',
 );
-console.log('Copied public/vendor/learn/claw-bot.ldr, the Learn course robot (ADR 0022).');
