@@ -59,7 +59,7 @@ export function OwnLevelPage() {
           </div>
           <div className="button-row">
             <Link href={makerHref(own.id)} className="button button-primary">
-              ✏️ Finish it in the maker
+              <span aria-hidden="true">✏️</span> Finish it in the maker
             </Link>
             <Link href="/learn#your-levels" className="button">
               Back to all levels

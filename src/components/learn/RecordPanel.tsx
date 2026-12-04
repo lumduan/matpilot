@@ -143,7 +143,7 @@ export function RecordPanel({
             onClick={recorder.begin}
             data-testid="learn-record-start"
           >
-            🎮 {own ? 'Record again' : 'Record my own drive'}
+            <span aria-hidden="true">🎮</span> {own ? 'Record again' : 'Record my own drive'}
           </button>
         )}
         {own && !busy && (

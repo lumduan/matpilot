@@ -208,6 +208,7 @@ function UnitProgress({ done, of }: { done: number; of: number }) {
     <span
       className="learn-unit-progress"
       data-done={done === of}
+      role="img"
       aria-label={`${done} of ${of} levels passed`}
     >
       {done === of ? '✓ ' : ''}

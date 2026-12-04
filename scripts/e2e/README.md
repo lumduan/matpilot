@@ -1,0 +1,34 @@
+# End-to-end checks
+
+Maintainer's checks of the built site in headless Chromium, as a child would use it. They are
+not part of `pnpm test` or CI: they need a browser and a served build. Each prints `PASS` or
+`FAIL` per check, then a count, and exits 1 when anything failed.
+
+| Script                  | What it checks                                                                                                                                                                                                                                      |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `learn_own_level.py`    | Make your own level ([ADR 0023](../../docs/adr/0023-make-your-own-level.md) D1-D10): the maker, ▶ Try it, saving to and loading from GitHub (a fake one inside the browser: nothing leaves the machine), the file on this computer, a phone's width |
+| `learn_own_versions.py` | ADR 0023 D11-D13: a loaded proof run again, versions of the mat, predict levels                                                                                                                                                                     |
+| `learn_own_more.py`     | ADR 0023 D14-D16: a level driven by a recording of the controller (a fake gamepad), blocks of your own, guides                                                                                                                                      |
+| `learn_parking.py`      | Learn unit 12 ([ADR 0022](../../docs/adr/0022-learn-course.md)): its levels load their own robot, with the parking sensor, and pass in the simulation's worker; other levels keep the claw robot                                                    |
+
+They need Python 3.10+, `websocket-client` and Pillow (as `scripts/docs-pictures/` does, whose
+`Page` they use), and Chromium or Chrome:
+
+```sh
+docker compose run --rm dev pnpm build
+python3 scripts/docs-pictures/serve.py out 3399 &
+export CHROME=/path/to/chrome
+python3 scripts/e2e/learn_own_level.py http://127.0.0.1:3399
+python3 scripts/e2e/learn_own_versions.py http://127.0.0.1:3399
+python3 scripts/e2e/learn_own_more.py http://127.0.0.1:3399
+python3 scripts/e2e/learn_parking.py http://127.0.0.1:3399
+```
+
+Each starts its own browser with a fresh profile, so it never touches anyone's programs. The
+DevTools port is `E2E_PORT` (9361 and 9363 by default); screenshots go to `E2E_SHOTS`, or a new
+temporary folder, never into the repository.
+
+To check the preview image's security headers too, serve the image instead of `out/`
+(`docker run --rm -p 127.0.0.1:3398:8080 matpilot-preview:local`) and run the scripts against
+`http://127.0.0.1:3398`: they then run under the header CSP, Web Workers included
+([security review](../../docs/security-review-2026-12.md)).

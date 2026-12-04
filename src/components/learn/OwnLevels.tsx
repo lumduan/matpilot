@@ -143,7 +143,7 @@ export function OwnLevels({ progress }: { progress: Progress }) {
                   className="link-button learn-own-edit"
                   data-testid={`learn-own-edit-${level.id}`}
                 >
-                  ✏️ Change it
+                  <span aria-hidden="true">✏️</span> Change it
                 </Link>
               </li>
             );
