@@ -1,7 +1,13 @@
 import { loadMicroPython } from '@micropython/micropython-webassembly-pyscript';
 import { describe, expect, it } from 'vitest';
 import type { SimRobot } from './engine';
-import { readTraceback, runProgram, type LoadMicroPython, type SimInput } from './runner';
+import {
+  MAX_PRINTED,
+  readTraceback,
+  runProgram,
+  type LoadMicroPython,
+  type SimInput,
+} from './runner';
 
 const ROBOT: SimRobot = {
   wheelDiameterMm: 56,
@@ -241,4 +247,17 @@ finally:
       ),
     ).toEqual({ message: "NameError: name 'x' isn't defined", file: 'shapes.py', line: 3 });
   });
+});
+
+describe('a program that prints a great deal', () => {
+  it('keeps the first lines a run allows, and one line saying the rest were left out', async () => {
+    const result = await runProgram(
+      load,
+      input(`for i in range(${MAX_PRINTED + 50}):\n    print(i)\n`),
+    );
+    const printed = result.events.filter((event) => event.kind === 'print');
+    expect(printed).toHaveLength(MAX_PRINTED + 1);
+    expect(printed[MAX_PRINTED - 1]?.text).toBe(String(MAX_PRINTED - 1));
+    expect(printed.at(-1)?.text).toMatch(/more printed lines are left out/);
+  }, 60_000);
 });

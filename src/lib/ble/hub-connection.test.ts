@@ -190,6 +190,45 @@ describe('HubConnection', () => {
     expect(await connection.run(new Uint8Array(4))).toEqual({ ok: false, error: { kind: 'busy' } });
   });
 
+  it('sends nothing more, and never starts the program, when Stop is pressed while it is sent', async () => {
+    const { device, connection } = setup();
+    await connection.connect();
+    const program = new Uint8Array(60);
+    const fakeHub = device.control.onWrite;
+    let pressed = false;
+    device.control.onWrite = (bytes) => {
+      fakeHub(bytes);
+      // Stop, pressed as the first part of the program reaches the hub.
+      if (bytes[0] === 0x04 && !pressed) {
+        pressed = true;
+        void connection.stop();
+      }
+    };
+    expect(await connection.run(program)).toEqual({ ok: false, error: { kind: 'stopped' } });
+    await flush();
+    const commands = device.control.writes.map((write) => write[0]);
+    expect(commands).not.toContain(0x01);
+    expect(commands).toContain(0x00);
+    // At most the part in flight when Stop was pressed: not the whole program.
+    expect(commands.filter((command) => command === 0x04).length).toBe(1);
+    expect(connection.getSnapshot().program.phase).toBe('idle');
+    // The next Run works as usual.
+    device.control.onWrite = fakeHub;
+    expect(await connection.run(new Uint8Array(4))).toEqual({ ok: true });
+  });
+
+  it('sends STOP when closed while a program is starting, before the hub says it runs', async () => {
+    const { device, connection } = setup();
+    await connection.connect();
+    // This hub accepts START but has not reported the program running yet.
+    device.control.onWrite = () => undefined;
+    expect(await connection.run(new Uint8Array(4))).toEqual({ ok: true });
+    expect(connection.getSnapshot().program.phase).toBe('starting');
+    connection.dispose();
+    await flush();
+    expect(device.control.writes.at(-1)).toEqual([0x00]);
+  });
+
   it('reports a failed write and returns to idle', async () => {
     const { device, connection } = setup();
     await connection.connect();

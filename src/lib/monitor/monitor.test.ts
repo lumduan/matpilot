@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LineSplitter } from './lines';
+import { LineSplitter, MAX_LINE_CHARS } from './lines';
 import { formatClock, formatLog, MonitorLog } from './log';
 import { parsePlotLine, PlotBuffer } from './plot';
 
@@ -185,5 +185,14 @@ describe('plot scale', () => {
     expect(formatTick(2500)).toBe('2500');
     expect(formatTick(12500)).toBe('12.5K');
     expect(formatTick(0.1 + 0.2)).toBe('0.3');
+  });
+});
+
+describe('a line that never ends', () => {
+  it('is broken into pieces, so it cannot grow without end', () => {
+    const splitter = new LineSplitter();
+    const lines = splitter.push(new TextEncoder().encode('x'.repeat(MAX_LINE_CHARS * 2 + 10)));
+    expect(lines.map((line) => line.length)).toEqual([MAX_LINE_CHARS, MAX_LINE_CHARS]);
+    expect(splitter.partial).toBe('x'.repeat(10));
   });
 });
