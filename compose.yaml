@@ -29,6 +29,13 @@ services:
       - '${MATPILOT_BIND:-127.0.0.1}:${MATPILOT_DEV_PORT:-3300}:3000'
     volumes:
       - .:/app
+      # Read-only inside the container: what the host runs without a diff to see. Code a
+      # dependency runs during lint, test or build (install scripts are already blocked) must not
+      # be able to plant a git hook or a core.fsmonitor command, which the host would run on its
+      # next `git status`, or a Claude Code hook (a security review, 2026-12-04). Docker creates an
+      # empty .claude/ on the host if there is none, as it does for node_modules/.
+      - ./.git:/app/.git:ro
+      - ./.claude:/app/.claude:ro
       # pnpm keeps its package store inside this volume (node_modules/.pnpm-store), on the same
       # filesystem as node_modules, so packages are hard-linked rather than copied.
       - node_modules:/app/node_modules

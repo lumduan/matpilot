@@ -24,8 +24,9 @@ import {
 
 /**
  * Saving and loading block programs in a GitHub repository (ADR 0011). The settings are kept in
- * this browser. The token is kept in this browser only when the user ticks "Remember"; otherwise
- * it lives in this page's memory until the page is closed or reloaded.
+ * this browser. The token is kept in this browser (localStorage) while "Remember" is ticked,
+ * which it is by default (ADR 0011, decision 8); unticked, it lives in this page's memory until
+ * the page is closed or reloaded.
  */
 
 const SETTINGS_KEY = 'matpilot.github.v1';

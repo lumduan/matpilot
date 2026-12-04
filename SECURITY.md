@@ -16,6 +16,11 @@ coordinated disclosure, and credit you in the advisory unless you prefer otherwi
 
 MatPilot is a volunteer project, so reports are handled on a best-effort basis.
 
+## Reviews
+
+- [December 2026](docs/security-review-2026-12.md): four areas (files from others, secrets and
+  headers, the hub and the sandboxes, the supply chain); what was found, fixed and left open.
+
 ## Supported versions
 
 MatPilot is pre-alpha. Only the latest commit on the default branch receives security fixes.
