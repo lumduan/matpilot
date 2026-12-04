@@ -418,6 +418,29 @@ def robots_pictures(page, pictures, base):
     page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": HEIGHT, "deviceScaleFactor": 1, "mobile": False})
 
 
+# The page's clock, stepped, for a picture taken while a run plays back: each frame the page
+# draws moves its time on by STEP_MS, however long the software renderer takes to draw it, so the
+# replay cannot jump past a moment; and `window.__mpHold = true` stops it still while the picture
+# is taken. (In real time, a slow frame let the replay skip the moment, and the shot timed out.)
+# Between frames the clock creeps on at a hundredth of real time, so code that waits on it ends.
+STEP_MS = 40
+STEPPED_CLOCK = """(() => {
+  const realFrame = window.requestAnimationFrame.bind(window);
+  const realNow = performance.now.bind(performance);
+  let clock = realNow();
+  let drawnAt = realNow();
+  window.__mpHold = false;
+  performance.now = () => clock + (realNow() - drawnAt) / 100;
+  window.requestAnimationFrame = (callback) => realFrame(() => {
+    if (!window.__mpHold) {
+      clock = Math.max(clock + STEP, performance.now());
+      drawnAt = realNow();
+    }
+    callback(clock);
+  });
+})();""".replace("STEP", str(STEP_MS))
+
+
 # A made level for the maker's picture (ADR 0023): round a block to the Green house, past a
 # flower bed, with a parcel and a line on the mat; a second version has the block further up.
 OWN_LEVEL = {
@@ -483,14 +506,16 @@ def learn_pictures(page, pictures, base):
                     "type": "mp_ctrl_motor", "fields": {"SOURCE": "A_B", "MOTORS": "E-"}}}}}}}}}]}}
     store = {"levels": {"controller-4": {"passed": False, "stars": 0, "blocks": None, "program": program}}}
     page.eval(f"localStorage.setItem('matpilot.learn.progress.v1', {json.dumps(json.dumps(store))})")
+    stepped = page.send("Page.addScriptToEvaluateOnNewDocument", {"source": STEPPED_CLOCK})["identifier"]
     page.go(f"{base}/learn/controller-4")
     page.until(f"{by_testid('mat-3d')}?.dataset.status === 'ready' && !{by_testid('learn-run')}.disabled", timeout=120)
     page.wait(1.0)
     page.click(by_testid("learn-run"))
     # The replay is on its way once the run is worked out: take it as the driver drives up to the
-    # parcel. (With the software 3D renderer a frame takes long, so the replay jumps: a short moment
-    # can be skipped, and this one is the longest at the start.)
-    page.until(f"{by_testid('learn-tape-now')}?.textContent.includes('up to the parcel')", timeout=120)
+    # parcel, held still (STEPPED_CLOCK: frame by frame, it cannot jump past the moment).
+    page.until(f"{by_testid('learn-tape-now')}?.textContent.includes('up to the parcel')", timeout=180)
+    page.eval("window.__mpHold = true")
+    page.wait(1.0)
     tape = page.rect(by_testid("learn-tape"))
     view = page.rect(by_testid("mat-3d"))
     pictures.save("learn-controller", page, clip=union(tape, view, pad=12), marks={
@@ -498,6 +523,7 @@ def learn_pictures(page, pictures, base):
         "now": centre(page, "document.querySelector('.learn-tape-current')", 0.9, 0.5),
         "view": centre(page, by_testid("mat-3d"), 0.75, 0.3),
     })
+    page.send("Page.removeScriptToEvaluateOnNewDocument", {"identifier": stepped})
     # A level being made (ADR 0023): its mat with a zone chosen, and the zone's numbers.
     page.go(f"{base}/learn")
     page.eval("localStorage.clear()")
