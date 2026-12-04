@@ -1177,6 +1177,12 @@ level (ADR 0023).
     own drive, then Use this recording for the level); a level with a block of your own; and a
     guide (With the real robot) with a link. Does the recording play back to a player's program
     on another computer, and does the guide's link open the page?
+32. Stop while a program is sent (ADR 0007, added 2026-12-04 after a safety review). On the
+    Blocks page, with the hub connected (Bluetooth, then USB), make a long program (a program
+    with many blocks takes longer to send), press **Run**, and press **Stop** while it says
+    "Sending to the hub…". The program must not start: nothing moves, and the log says "Stopped
+    before the program started." Then press Run again: does it run as usual? Which hub firmware,
+    browser and OS?
 
 ### Mats results
 

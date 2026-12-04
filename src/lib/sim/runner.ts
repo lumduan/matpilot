@@ -175,6 +175,9 @@ export function readTraceback(text: string): {
   return { message, file, line };
 }
 
+/** The most printed lines a run keeps (the page shows the last few hundred of them). */
+export const MAX_PRINTED = 20_000;
+
 const asPort = (value: unknown) => String(value) as PortName;
 const asBool = (value: unknown) => value === true || value === 1;
 
@@ -276,12 +279,25 @@ export async function runProgram(
   const controllerNow = () =>
     stateAt(input.controller ?? [], connectedAt === null ? 0 : sim.time - connectedAt);
   let programDrive: SimResult['programDrive'] = null;
+  let printed = 0;
 
   const mp = await load({
     ...(options.wasmUrl ? { url: options.wasmUrl } : {}),
     heapsize: 8 * 1024 * 1024,
     linebuffer: true,
-    stdout: (line) => events.push({ t: sim.time, kind: 'print', text: line }),
+    stdout: (line) => {
+      // A run keeps at most MAX_PRINTED lines: a loop that prints fast would otherwise fill
+      // memory (and the message to the page) before the watchdog stops it.
+      printed += 1;
+      if (printed <= MAX_PRINTED) events.push({ t: sim.time, kind: 'print', text: line });
+      else if (printed === MAX_PRINTED + 1) {
+        events.push({
+          t: sim.time,
+          kind: 'print',
+          text: `… more printed lines are left out (a run keeps ${MAX_PRINTED}).`,
+        });
+      }
+    },
     stderr: (line) => errors.push(line),
   });
 

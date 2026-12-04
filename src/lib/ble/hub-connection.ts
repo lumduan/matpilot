@@ -180,7 +180,9 @@ export type RunError =
   | { readonly kind: 'not-connected' }
   | { readonly kind: 'busy' }
   | { readonly kind: 'too-big'; readonly size: number; readonly max: number }
-  | { readonly kind: 'write-failed'; readonly detail: string };
+  | { readonly kind: 'write-failed'; readonly detail: string }
+  /** Stop was pressed while the program was sent: it was not started. */
+  | { readonly kind: 'stopped' };
 
 export type RunResult = { readonly ok: true } | { readonly ok: false; readonly error: RunError };
 
@@ -289,6 +291,8 @@ export class HubConnection {
   #usb: SerialLink | null = null;
   #usbName: string | null = null;
   #attempt = 0;
+  /** Stop was pressed while run() was sending a program: run() sends nothing more. */
+  #stopRequested = false;
   /** Serialises writes to the hub. */
   #queue: Promise<unknown> = Promise.resolve();
   /** Re-checked after every notification and on disconnect (see #waitFor). */
@@ -578,17 +582,27 @@ export class HubConnection {
     if (program.length > maxProgramSize) {
       return { ok: false, error: { kind: 'too-big', size: program.length, max: maxProgramSize } };
     }
-    const writes = encodeProgramUpload(program, maxWriteSize);
     const attempt = this.#attempt;
+    this.#stopRequested = false;
+    // Stop pressed while the program is sent (stop() sets the flag): nothing more is sent, and
+    // the program is never started. STOP itself goes out in stop(), behind the write in flight.
+    const stopped = (): RunResult => {
+      this.#setProgram({ phase: 'idle' });
+      return { ok: false, error: { kind: 'stopped' } };
+    };
     try {
+      const writes = encodeProgramUpload(program, maxWriteSize);
       let sent = 0;
       this.#setProgram({ phase: 'uploading', sent, total: program.length });
       for (const write of writes) {
+        if (this.#stopRequested) return stopped();
         await this.#write(write);
         if (attempt !== this.#attempt) return { ok: false, error: { kind: 'not-connected' } };
         if (write[0] === 0x04) sent += write.length - 5;
+        if (this.#stopRequested) return stopped();
         this.#setProgram({ phase: 'uploading', sent, total: program.length });
       }
+      if (this.#stopRequested) return stopped();
       this.#setProgram({ phase: 'starting' });
       await this.#write(encodeStartUserProgram());
       if (attempt !== this.#attempt) return { ok: false, error: { kind: 'not-connected' } };
@@ -603,10 +617,15 @@ export class HubConnection {
     }
   }
 
-  /** Asks the hub to stop the running program. Never rejects. */
+  /**
+   * Asks the hub to stop the running program. Pressed while run() is still sending the program,
+   * it also tells run() to send nothing more and not start it. Never rejects.
+   */
   async stop(): Promise<boolean> {
     if (this.#snapshot.link.status !== 'ready' || !this.#connected()) return false;
-    if (this.#snapshot.program.phase !== 'idle') this.#setProgram({ phase: 'stopping' });
+    const { phase } = this.#snapshot.program;
+    if (phase === 'uploading' || phase === 'starting') this.#stopRequested = true;
+    if (phase !== 'idle') this.#setProgram({ phase: 'stopping' });
     try {
       await this.#write(encodeStopUserProgram());
       return true;
@@ -700,7 +719,11 @@ export class HubConnection {
       if (!pasting) return this.#replFailed(attempt, { kind: 'timeout', stage: 'paste-mode' });
 
       const bytes = new TextEncoder().encode(source);
-      const chunkSize = Math.min(REPL_CHUNK_BYTES, link.hub.capabilities.maxWriteSize - 1);
+      // At least one byte a write, whatever the hub reports, so the paste always moves on.
+      const chunkSize = Math.max(
+        1,
+        Math.min(REPL_CHUNK_BYTES, link.hub.capabilities.maxWriteSize - 1),
+      );
       let sent = 0;
       while (sent < bytes.length) {
         const chunk = bytes.subarray(sent, sent + chunkSize);
@@ -774,13 +797,16 @@ export class HubConnection {
   dispose(): void {
     const device = this.#device;
     const usb = this.#usb;
-    if (this.#control && this.#snapshot.flags.programRunning) {
+    // A program the hub has started but not yet reported running counts too.
+    const running = this.#snapshot.flags.programRunning || this.#snapshot.program.phase !== 'idle';
+    this.#stopRequested = true;
+    if (this.#control && running) {
       void this.#control
         .writeValueWithResponse(asBufferSource(encodeStopUserProgram()))
         .catch(() => undefined);
     }
     // Over USB, STOP goes ahead of the unsubscribe and the close in the link's own queue.
-    if (usb && this.#snapshot.flags.programRunning) {
+    if (usb && running) {
       void usb.command(encodeStopUserProgram()).catch(() => undefined);
     }
     this.#attempt++;

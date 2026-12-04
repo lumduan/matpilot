@@ -34,6 +34,8 @@ function describeRunError(error: RunError): string {
       return `The program is ${error.size} bytes; this hub accepts at most ${error.max}.`;
     case 'write-failed':
       return `Sending the program failed: ${error.detail}`;
+    case 'stopped':
+      return 'Stopped before the program started.';
   }
 }
 
@@ -157,7 +159,13 @@ export function useHubRunner(options: { liveDevices?: boolean } = {}): HubRunner
         }
         setCompiling(false);
         const result = await hub.run(packMultiMpy(modules));
-        if (!result.ok) store.note('error', describeRunError(result.error));
+        if (!result.ok) {
+          // Stop pressed while the program was sent is no error: the program was not started.
+          store.note(
+            result.error.kind === 'stopped' ? 'info' : 'error',
+            describeRunError(result.error),
+          );
+        }
       })();
     },
     [hub, store],

@@ -40,7 +40,12 @@ Two firmware facts shape the safety rules. Both are cited at Pybricks v4.0.1, co
 5. **Stopping is part of every exit path:**
    - the Stop button sends STOP;
    - `disconnect()` sends STOP first, waits at most 1.5 s, then disconnects;
-   - leaving the page (`pagehide`, unmount) sends STOP without waiting, then disconnects.
+   - leaving the page (`pagehide`, unmount) sends STOP without waiting, then disconnects; it
+     sends STOP too while a program is starting, before the hub has said it runs (added
+     2026-12-04, after a safety review found it was skipped then);
+   - Stop pressed while the program is still being sent sends STOP, and tells the upload to
+     send nothing more and never send START, so the program does not start (added 2026-12-04,
+     after a safety review: until then the upload went on and started the program after Stop).
 6. **A lost link is reported, never hidden.** When the link drops while a program runs, the page
    says that the program keeps running on the hub and that the centre button normally stops it.
 7. **Stdout is decoded as a stream.** A streaming UTF-8 decoder handles characters split across
