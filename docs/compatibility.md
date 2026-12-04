@@ -1168,6 +1168,10 @@ level (ADR 0023).
     there. Then **Save…** it to the computer, and **Load a level…** that file on a phone. Is the
     maker usable on a phone, and on a tablet with a finger (dragging pieces and the robot's blue
     dot)? Which browsers and OS?
+    Added the same day (ADR 0023 D11–D13): give a level **+ Another version of the mat** with a
+    card or a block moved, and a **Predict** level with a question. Do both prove in ▶ Try it, and
+    play on another computer? When a proved level is loaded, does the notice say its maker's
+    solution was run here and passed, and how long did loading take?
 
 ### Mats results
 

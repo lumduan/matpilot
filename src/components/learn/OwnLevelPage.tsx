@@ -32,7 +32,8 @@ export function OwnLevelPage() {
   const store = useOwnLevels();
   const own = store.loaded ? store.get(id) : null;
   // A level a goal of which still has no zone (or that is otherwise half-made) cannot be played.
-  const unfinished = own ? levelProblems(own) : [];
+  // Its maker can try a Fix the bug or Predict level without its starting program, to make it.
+  const unfinished = own ? levelProblems(own, null, trying) : [];
   if (own && unfinished.length === 0) {
     return <OwnLevelPlay key={`${own.id}-${trying}`} own={own} trying={trying} store={store} />;
   }
@@ -97,22 +98,38 @@ function OwnLevelPlay({
   const [unproved] = useState(() => !isProved(own));
   const [saved, setSaved] = useState<string | null>(null);
   const live = store.levels.find((each) => each.id === own.id) ?? own;
-  const liveProved = isProved(live) && fingerprint(live) === fingerprint(played);
+  /**
+   * Whether `latest` is the level as it is played here. A starting program kept here since (Use
+   * these blocks) is not a change to what is played, though a predict level's fingerprint has it.
+   */
+  const asPlayed = (latest: OwnLevel) =>
+    fingerprint({ ...latest, program: played.program }) === fingerprint(played);
+  const liveProved = isProved(live) && asPlayed(live);
   const best = liveProved ? provedBest(live) : null;
 
   /** Blocks in a program that the level does not offer (left in the editor from before). */
   const extra = (program: WorkspaceState) =>
     notOffered(program, allowedTypes(played.blocks, played.variables));
 
-  const onPassed = (program: WorkspaceState) => {
+  const onPassed = async (program: WorkspaceState) => {
     const latest = store.get(own.id);
     // Only for the level as tried: not when it was changed since, in another tab.
-    if (!latest || fingerprint(latest) !== fingerprint(played)) return;
+    if (!latest || !asPlayed(latest)) return;
     if (extra(program).length > 0) {
       setSaved(
         'This program has a block the level does not offer, left from before, so it cannot prove the level. Take it out and pass again.',
       );
       return;
+    }
+    // A predict level is proved by its own starting program, run as it is (D13).
+    if (latest.kind === 'predict') {
+      const { sameProgram } = await import('@/lib/learn/own-proof');
+      if (!latest.program || !sameProgram(program, latest.program)) {
+        setSaved(
+          'A Predict level is proved by its starting program, run as it is. Press “Use these blocks as the starting program” first, or Start over, then choose and run it.',
+        );
+        return;
+      }
     }
     const proved = withProof(latest, program, new Date().toISOString());
     if (proved !== latest && !store.save(proved)) {
@@ -162,6 +179,8 @@ function OwnLevelPlay({
             <p>
               <strong>Trying your level.</strong> Pass it to show it can be done: the program you
               pass with sets its three stars, and the fewer blocks the better.
+              {level.trials && ' It must pass every version of the mat.'}
+              {level.prediction && ' Choose the answer as a player would.'}
             </p>
             <p data-testid="learn-try-proof">
               {best !== null
@@ -176,7 +195,7 @@ function OwnLevelPlay({
           </p>
         ) : null
       }
-      onPassed={trying ? onPassed : undefined}
+      onPassed={trying ? (program) => void onPassed(program) : undefined}
       actions={
         trying
           ? (program) => (

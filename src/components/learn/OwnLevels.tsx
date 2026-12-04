@@ -16,7 +16,12 @@ import { SceneDrawing } from './SceneDrawing';
 import { Stars } from './Stars';
 
 /** As the course's pictures say them (./LevelThumb.tsx); a Build it level has none. */
-const KIND_WORDS = { build: null, fix: 'fix the bug', challenge: 'challenge' } as const;
+const KIND_WORDS = {
+  build: null,
+  fix: 'fix the bug',
+  challenge: 'challenge',
+  predict: 'predict',
+} as const;
 
 /**
  * Your levels, on the map (ADR 0023): make a level, load one someone made (a file, or the team's
@@ -121,6 +126,9 @@ export function OwnLevels({ progress }: { progress: Progress }) {
                   </span>
                   <span className="learn-bubble-title">
                     {level.title}
+                    {level.trials.length > 0 && (
+                      <span className="learn-own-by"> · {level.trials.length + 1} mats</span>
+                    )}
                     {level.madeBy.trim() && (
                       <span className="learn-own-by"> · by {level.madeBy.trim()}</span>
                     )}
@@ -145,18 +153,20 @@ export function OwnLevels({ progress }: { progress: Progress }) {
           kind={LEVEL_FILES}
           github={github}
           maxBytes={MAX_LEVEL_FILE_BYTES}
+          openingLabel="Opening and checking…"
           open={async (text) => {
-            const placed = store.importText(text);
+            const placed = await store.importText(text);
             if (!placed.ok) return placed;
+            const opened =
+              placed.was === 'same'
+                ? `“${placed.level.title}” is already here.`
+                : placed.was === 'kept-both'
+                  ? `Opened “${placed.level.title}”. It differs from the level of the same name here, so both are kept.`
+                  : `Opened “${placed.level.title}”.`;
             setNotice({
               ok: true,
               id: placed.level.id,
-              text:
-                placed.was === 'same'
-                  ? `“${placed.level.title}” is already here.`
-                  : placed.was === 'kept-both'
-                    ? `Opened “${placed.level.title}”. It differs from the level of the same name here, so both are kept.`
-                    : `Opened “${placed.level.title}”.`,
+              text: placed.proof ? `${opened} ${placed.proof}` : opened,
             });
             return { ok: true, id: placed.level.id, name: placed.level.title };
           }}

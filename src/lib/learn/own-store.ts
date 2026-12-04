@@ -57,6 +57,10 @@ export function sameLevel(a: OwnLevel, b: OwnLevel): boolean {
       level.hints,
       level.madeBy,
       level.program,
+      // The versions' names and the question's words (their pieces and answer are in the
+      // fingerprint).
+      [level.label, ...level.trials.map((version) => version.label)],
+      level.prediction?.question ?? null,
     ]);
   return fingerprint(a) === fingerprint(b) && words(a) === words(b);
 }

@@ -6401,10 +6401,18 @@ code {
   color: var(--ok-text);
 }
 
-.maker-add {
+.maker-add,
+.maker-versions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
+}
+
+/* The version of the mat shown (ADR 0023 D12), as the level page marks its version. */
+.maker-versions .button[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--surface);
 }
 
 .maker-mat {

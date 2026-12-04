@@ -4,17 +4,23 @@ import { useState, type ReactNode } from 'react';
 import { OWN_BLOCKS, OWN_BLOCK_GROUPS } from '@/lib/learn/own-blocks';
 import { removePiece, type Piece } from '@/lib/learn/own-edit';
 import {
+  DEFAULT_QUESTION,
   GOAL_KIND_WORDS,
   OWN_LIMITS,
   PARCEL_SIZES,
   SCENE_COLOURS,
   VARIABLE_NAME,
+  choosableZones,
   fitScene,
   goalOfKind,
   goalSentence,
   headingWords,
+  newPrediction,
+  versionName,
+  versionsOf,
   type OwnKind,
   type OwnLevel,
+  type OwnPrediction,
 } from '@/lib/learn/own-level';
 import { programShape } from '@/lib/learn/program';
 import type { Goal } from '@/lib/learn/level';
@@ -43,6 +49,11 @@ const KIND_CHOICES: readonly (readonly [OwnKind, string, string])[] = [
   ['build', 'Build it', 'The program starts empty.'],
   ['fix', 'Fix the bug', 'The program starts with a mistake to find.'],
   ['challenge', 'Challenge', 'A harder problem, with several ways to solve it.'],
+  [
+    'predict',
+    'Predict',
+    'Players are given a program, say where the robot will stop, then run it to see.',
+  ],
 ];
 
 /**
@@ -172,7 +183,13 @@ export function WordsPanel({ level, onChange }: { level: OwnLevel; onChange: Cha
               type="radio"
               name="maker-kind"
               checked={level.kind === kind}
-              onChange={() => set({ kind })}
+              onChange={() =>
+                set(
+                  kind === 'predict' && !level.prediction
+                    ? { kind, prediction: newPrediction(level) }
+                    : { kind },
+                )
+              }
               data-testid={`maker-kind-${kind}`}
             />
             <span>
@@ -192,6 +209,8 @@ export function WordsPanel({ level, onChange }: { level: OwnLevel; onChange: Cha
         <p className="field-hint">
           To give it a program to start with, make the program in ▶ Try it and press “Use these
           blocks as the starting program”.
+          {level.kind === 'predict' &&
+            ' A Predict level’s players predict where that program stops.'}
         </p>
       )}
       <TextField
@@ -793,7 +812,11 @@ export function GoalsPanel({ level, onChange }: { level: OwnLevel; onChange: Cha
   const usable = OWN_BLOCKS.filter((block) => block.uses && level.blocks.includes(block.id));
   return (
     <div className="maker-panel" data-testid="maker-goals">
-      <p className="field-hint">A run passes when it does every goal.</p>
+      {level.kind === 'predict' && <QuestionFields level={level} onChange={onChange} />}
+      <p className="field-hint">
+        A run passes when it does every goal
+        {level.kind === 'predict' ? ', and the player chose the right answer.' : '.'}
+      </p>
       <ol className="maker-goals">
         {level.goals.map((goal, index) => (
           <li key={index} className="maker-goal" data-testid={`maker-goal-${index}`}>
@@ -911,6 +934,126 @@ export function GoalsPanel({ level, onChange }: { level: OwnLevel; onChange: Cha
         </button>
       )}
     </div>
+  );
+}
+
+/**
+ * A predict level's question (ADR 0023 D13): its words, the zones to choose from, and the right
+ * answer, which is a goal too.
+ */
+function QuestionFields({ level, onChange }: { level: OwnLevel; onChange: Change }) {
+  const asked = level.prediction ?? newPrediction(level);
+  const set = (change: Partial<OwnPrediction>) =>
+    onChange({ ...level, prediction: { ...asked, ...change } });
+  const zones = choosableZones(level.scene);
+  const label = (id: string) => level.scene.zones.find((zone) => zone.id === id)?.label ?? id;
+  return (
+    <section className="maker-fields maker-question" data-testid="maker-question">
+      <h3 className="maker-heading">The question</h3>
+      <TextField
+        label="Question"
+        value={asked.question}
+        max={OWN_LIMITS.question}
+        placeholder={DEFAULT_QUESTION}
+        onChange={(question) => set({ question })}
+        testId="maker-question-text"
+      />
+      {zones.length === 0 ? (
+        <p className="field-hint">Add zones to the mat first: players choose among them.</p>
+      ) : (
+        <fieldset className="maker-choices">
+          <legend className="field-label">
+            Zones to choose from ({OWN_LIMITS.choicesMin} to {OWN_LIMITS.choicesMax})
+          </legend>
+          {zones.map((zone) => {
+            const ticked = asked.choices.includes(zone.id);
+            return (
+              <label key={zone.id} className="field-check">
+                <input
+                  type="checkbox"
+                  checked={ticked}
+                  disabled={!ticked && asked.choices.length >= OWN_LIMITS.choicesMax}
+                  onChange={(event) => {
+                    const choices = event.target.checked
+                      ? zones
+                          .map((each) => each.id)
+                          .filter((id) => id === zone.id || asked.choices.includes(id))
+                      : asked.choices.filter((id) => id !== zone.id);
+                    set({
+                      choices,
+                      answer: choices.includes(asked.answer) ? asked.answer : '',
+                    });
+                  }}
+                  data-testid={`maker-choice-${zone.id}`}
+                />
+                <span>{zone.label}</span>
+              </label>
+            );
+          })}
+        </fieldset>
+      )}
+      {asked.choices.length > 0 && (
+        <fieldset className="maker-choices">
+          <legend className="field-label">The right answer</legend>
+          {asked.choices.map((id) => (
+            <label key={id} className="field-check">
+              <input
+                type="radio"
+                name="maker-answer"
+                checked={asked.answer === id}
+                onChange={() => set({ answer: id })}
+                data-testid={`maker-answer-${id}`}
+              />
+              <span>{label(id)}</span>
+            </label>
+          ))}
+        </fieldset>
+      )}
+      <p className="field-hint">
+        The answer is a goal too: the robot must stop in it. Players choose before they run the
+        program; in ▶ Try it, choose as a player would.
+      </p>
+    </section>
+  );
+}
+
+/**
+ * The version of the mat shown (ADR 0023 D12), when there are others: its name, and deleting it.
+ */
+export function VersionFields({
+  level,
+  index,
+  onRename,
+  onDelete,
+}: {
+  level: OwnLevel;
+  index: number;
+  onRename: (label: string) => void;
+  onDelete: () => void;
+}) {
+  const versions = versionsOf(level);
+  if (versions.length < 2) return null;
+  return (
+    <section className="maker-fields" data-testid="maker-version-fields">
+      <h3 className="maker-heading">This version of the mat</h3>
+      <TextField
+        label="Its name"
+        value={versions[index]?.label ?? ''}
+        max={OWN_LIMITS.label}
+        placeholder={versionName(level, index)}
+        hint="Players see it on the version’s button, and with what went wrong on it."
+        onChange={onRename}
+        testId="maker-version-name"
+      />
+      <button
+        type="button"
+        className="link-button"
+        onClick={onDelete}
+        data-testid="maker-version-delete"
+      >
+        Delete this version
+      </button>
+    </section>
   );
 }
 

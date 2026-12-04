@@ -2,7 +2,7 @@
 
 import { useCallback, useSyncExternalStore } from 'react';
 import { levelFileName, levelFileText, parseLevelFile } from '@/lib/learn/own-file';
-import { newOwnId, type OwnLevel } from '@/lib/learn/own-level';
+import { isProved, newOwnId, type OwnLevel } from '@/lib/learn/own-level';
 import {
   MAX_OWN_LEVELS,
   OWN_LEVELS_KEY,
@@ -14,12 +14,19 @@ import {
   type Placed,
 } from '@/lib/learn/own-store';
 import { downloadTextFile } from './downloadFile';
+import { checkLoadedProof } from './useLearn';
 
 /**
  * The levels made on the Learn pages (ADR 0023), kept in this browser's local storage: the list,
  * keeping a level as it changes, and its file in and out (this computer, and the text GitHub
  * saves). Other tabs see a change through the storage event; this tab through its own listeners.
+ * A loaded level's proof is run again before it is kept (D11).
  */
+
+/** A file opened: the level here it is, and what running its maker's solution here showed. */
+export type Imported =
+  | (Extract<Placed, { ok: true }> & { readonly proof: string | null })
+  | Extract<Placed, { ok: false }>;
 
 interface Snapshot {
   /** False until the page has read this browser's storage (and on the server). */
@@ -83,8 +90,8 @@ export interface OwnLevelsStore {
   /** Downloads the level's file; gives its name. */
   readonly exportFile: (level: OwnLevel) => string;
   readonly fileText: (level: OwnLevel) => string;
-  /** Opens a file's text: the level here it is, or why not. */
-  readonly importText: (text: string) => Placed;
+  /** Opens a file's text, its proof checked: the level here it is, or why not. */
+  readonly importText: (text: string) => Promise<Imported>;
 }
 
 export function useOwnLevels(): OwnLevelsStore {
@@ -119,11 +126,13 @@ export function useOwnLevels(): OwnLevelsStore {
     [fileText],
   );
   const importText = useCallback(
-    (text: string): Placed => {
+    async (text: string): Promise<Imported> => {
       const read = parseLevelFile(text);
       if (!read.ok) return read;
+      const checked = await checkLoadedProof(read.level);
+      // Read after the check: the list may have changed while it ran.
       const before = getSnapshot().levels;
-      const placed = placeLoaded(before, read.level, newId);
+      const placed = placeLoaded(before, checked.level, newId);
       const changedHere =
         placed.ok &&
         (placed.levels.length !== before.length ||
@@ -134,7 +143,15 @@ export function useOwnLevels(): OwnLevelsStore {
           message: 'This browser would not keep the level. Allow site data, then try again.',
         };
       }
-      return placed;
+      if (!placed.ok) return placed;
+      // The same level here, solved by its maker here, keeps its own proof.
+      const keptOwn = checked.dropped && placed.was === 'same' && isProved(placed.level);
+      return {
+        ...placed,
+        proof: keptOwn
+          ? 'The file’s solution did not pass here, but the same level here is already solved by its maker.'
+          : checked.note,
+      };
     },
     [newId],
   );

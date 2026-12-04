@@ -7,18 +7,37 @@
  * A level is proved when its maker has passed it (▶ Try it): the passing program is its solution
  * and sets its best. The proof holds for the level as it was tried: `fingerprint` covers everything
  * that decides whether a program passes, and a change to any of it undoes the proof.
+ *
+ * A level can have other versions of its mat (D12), each with its own pieces, robot start and
+ * goals, and a program must pass them all. A predict level (D13) asks where its program will stop.
  */
 import { DEFAULT_LEVEL_SECONDS, type Goal, type Level } from './level';
 import { DEFAULT_OWN_BLOCKS, OWN_BLOCKS, allowedTypes, ownToolbox, notOffered } from './own-blocks';
 import { PROGRAM_BLOCK, programShape, type BlockState, type WorkspaceState } from './program';
 import type { Obstacle, Parcel, Road, Scene, SceneColour, Zone } from './scene';
 
-export type OwnKind = 'build' | 'fix' | 'challenge';
+export type OwnKind = 'build' | 'fix' | 'challenge' | 'predict';
 
 export interface OwnStart {
   readonly xMm: number;
   readonly yMm: number;
   readonly headingDeg: number;
+}
+
+/** Another version of the mat (D12): its name, its pieces, the robot's start and the goals. */
+export interface OwnVersion {
+  readonly label: string;
+  readonly scene: Scene;
+  readonly start: OwnStart;
+  readonly goals: readonly Goal[];
+}
+
+/** A predict level's question (D13): the zones to choose from, by id, and the right one. */
+export interface OwnPrediction {
+  readonly question: string;
+  readonly choices: readonly string[];
+  /** A zone id among the choices; '' before it is chosen. */
+  readonly answer: string;
 }
 
 export interface OwnLevel {
@@ -49,6 +68,15 @@ export interface OwnLevel {
   readonly provedFor: string | null;
   /** When it was last changed (ISO). */
   readonly updatedAt: string;
+  /** The first version's name, when there are others ("Blue card"); '' for "The mat". */
+  readonly label: string;
+  /** The other versions of the mat (D12), after the first (the level's own scene and goals). */
+  readonly trials: readonly OwnVersion[];
+  /**
+   * A predict level's question (D13). Kept when the kind changes, so it is there if it changes
+   * back, and used only by a predict level.
+   */
+  readonly prediction: OwnPrediction | null;
 }
 
 /** The limits of a made level (D6): what the maker allows, and a file must keep to. */
@@ -77,7 +105,18 @@ export const OWN_LIMITS = {
   obstacleMaxHeightMm: 200,
   secondsMin: 5,
   secondsMax: 180,
+  /** Versions of the mat, the first included (D12). */
+  versions: 4,
+  question: 100,
+  choicesMin: 2,
+  choicesMax: 4,
 } as const;
+
+/** The first version's name when it has none, as the course says it. */
+export const FIRST_VERSION_NAME = 'The mat';
+
+/** A predict level's question when the maker writes none. */
+export const DEFAULT_QUESTION = 'Where will the robot stop?';
 
 /** The address of a made level's maker, and of playing it (`try`: its maker is trying it). */
 export const makerHref = (id: string) => `/learn/make?level=${id}`;
@@ -146,8 +185,112 @@ export function newOwnLevel(id: string, now: string): OwnLevel {
     solution: null,
     provedFor: null,
     updatedAt: now,
+    label: '',
+    trials: [],
+    prediction: null,
   };
 }
+
+/** Every version of the level's mat, its own first (D12). */
+export const versionsOf = (level: OwnLevel): OwnVersion[] => [
+  { label: level.label, scene: level.scene, start: level.start, goals: level.goals },
+  ...level.trials,
+];
+
+/** A version's name: its own, or "The mat" and "Version 2" when it has none. */
+export function versionName(level: OwnLevel, index: number): string {
+  const label = versionsOf(level)[index]?.label.trim() ?? '';
+  if (label) return label;
+  return index === 0 ? FIRST_VERSION_NAME : `Version ${index + 1}`;
+}
+
+/**
+ * The level as the maker edits version `index`: that version's mat, start and goals in the
+ * level's own places, so the maker's tools work on any version alike.
+ */
+export function versionView(level: OwnLevel, index: number): OwnLevel {
+  const version = level.trials[index - 1];
+  if (index === 0 || !version) return level;
+  return { ...level, scene: version.scene, start: version.start, goals: version.goals };
+}
+
+/**
+ * The level after version `index` was edited as `view` (`versionView`): the view's mat, start
+ * and goals back in that version, and its other changes (words, blocks) in the level. The mat's
+ * size, grid and walls are the same on every version, so the view's go to all.
+ */
+export function fromVersionView(level: OwnLevel, index: number, view: OwnLevel): OwnLevel {
+  const { widthMm, heightMm, walls, grid } = view.scene;
+  const versions = versionsOf(level).map((version, k) => {
+    const edited =
+      k === index
+        ? { ...version, scene: view.scene, start: view.start, goals: view.goals }
+        : version;
+    return { ...edited, scene: { ...edited.scene, widthMm, heightMm, walls, grid } };
+  });
+  const [first, ...trials] = versions;
+  return {
+    ...view,
+    label: level.label,
+    scene: first!.scene,
+    start: first!.start,
+    goals: first!.goals,
+    trials,
+  };
+}
+
+/** Another version of the mat, a copy of version `from`, at the end (D12). */
+export function addVersion(level: OwnLevel, from: number): { level: OwnLevel; index: number } {
+  const versions = versionsOf(level);
+  const copied = versions[from] ?? versions[0]!;
+  const names = versions.map((_, k) => versionName(level, k));
+  let n = versions.length + 1;
+  while (names.includes(`Version ${n}`)) n += 1;
+  const version: OwnVersion = { ...copied, label: `Version ${n}` };
+  return { level: { ...level, trials: [...level.trials, version] }, index: versions.length };
+}
+
+/** The level without version `index`; when it is the first, the next becomes the first. */
+export function removeVersion(level: OwnLevel, index: number): OwnLevel {
+  const versions = versionsOf(level).filter((_, k) => k !== index);
+  if (versions.length === 0 || versions.length === level.trials.length + 1) return level;
+  const [first, ...trials] = versions;
+  return {
+    ...level,
+    label: first!.label,
+    scene: first!.scene,
+    start: first!.start,
+    goals: first!.goals,
+    trials,
+  };
+}
+
+/** The level with version `index` named `label`. */
+export function renameVersion(level: OwnLevel, index: number, label: string): OwnLevel {
+  if (index === 0) return { ...level, label };
+  return {
+    ...level,
+    trials: level.trials.map((version, k) => (k === index - 1 ? { ...version, label } : version)),
+  };
+}
+
+/** The zones a predict level's question can offer: those drawn on the mat. */
+export const choosableZones = (scene: Scene): Zone[] => scene.zones.filter((zone) => !zone.hidden);
+
+/** The question as the maker starts it: the first drawn zones, up to three, no answer yet. */
+export function newPrediction(level: OwnLevel): OwnPrediction {
+  return {
+    question: DEFAULT_QUESTION,
+    choices: choosableZones(level.scene)
+      .slice(0, 3)
+      .map((zone) => zone.id),
+    answer: '',
+  };
+}
+
+/** The question that a predict level asks, or `null`: the prediction only counts for that kind. */
+const askedPrediction = (level: OwnLevel): OwnPrediction | null =>
+  level.kind === 'predict' ? level.prediction : null;
 
 /** The first free id `prefix-N`. */
 function freeId(prefix: string, taken: readonly string[]): string {
@@ -255,8 +398,22 @@ export function provedBest(level: OwnLevel): number | null {
   return isProved(level) ? programShape(level.solution).blocks.length : null;
 }
 
+/**
+ * The goals a run must do: the level's, and a predict level's answer (D13), which the robot must
+ * stop in. The answer is added here, not kept among the goals, so the two cannot disagree.
+ */
+export function playedGoals(level: OwnLevel): readonly Goal[] {
+  const asked = askedPrediction(level);
+  if (!asked?.answer) return level.goals;
+  const answered = level.goals.some(
+    (goal) => goal.kind === 'robot-in' && goal.zone === asked.answer,
+  );
+  return answered ? level.goals : [{ kind: 'robot-in', zone: asked.answer }, ...level.goals];
+}
+
 /** The made level as a course level, for the level page (ADR 0023 D2). */
 export function ownToLevel(level: OwnLevel): Level {
+  const asked = askedPrediction(level);
   return {
     id: level.id,
     unit: OWN_UNIT,
@@ -268,13 +425,33 @@ export function ownToLevel(level: OwnLevel): Level {
     start: level.start,
     blocks: ownToolbox(level.blocks, level.variables),
     program: startBlocks(level.program),
-    goals: level.goals,
+    goals: playedGoals(level),
     best: provedBest(level) ?? UNPROVED_BEST,
     hints: level.hints.filter((hint) => hint.trim() !== ''),
     solution: [],
     // A time limit of its own is said after a pass, as the missions' is.
     ...(level.seconds !== DEFAULT_LEVEL_SECONDS ? { seconds: level.seconds } : {}),
     ...(level.variables.length > 0 ? { variables: level.variables } : {}),
+    ...(level.trials.length > 0
+      ? {
+          label: versionName(level, 0),
+          trials: level.trials.map((version, k) => ({
+            label: versionName(level, k + 1),
+            scene: version.scene,
+            start: version.start,
+            goals: version.goals,
+          })),
+        }
+      : {}),
+    ...(asked
+      ? {
+          prediction: {
+            question: asked.question.trim() || DEFAULT_QUESTION,
+            choices: asked.choices,
+            answer: asked.answer,
+          },
+        }
+      : {}),
   };
 }
 
@@ -319,6 +496,8 @@ export function headingWords(headingDeg: number): string {
 
 /** The goal sentence when the maker wrote none: the goals, joined. */
 export function goalSentence(level: OwnLevel): string {
+  if (level.kind === 'predict')
+    return 'Choose where the robot will stop, then run the program to see.';
   if (level.goals.length === 0) return 'Make the robot do the job.';
   const words = level.goals.map((goal, index) => {
     const said = goalWords(goal, level.scene);
@@ -341,6 +520,24 @@ function canonical(value: unknown): string {
   return JSON.stringify(value);
 }
 
+/**
+ * A program's blocks under "when the program starts", without the blocks' ids and places: what
+ * it does, as it is kept.
+ */
+function programBody(state: WorkspaceState | null): unknown {
+  const strip = (value: unknown): unknown => {
+    if (Array.isArray(value)) return value.map(strip);
+    if (!value || typeof value !== 'object') return value;
+    const isBlock = typeof (value as { type?: unknown }).type === 'string';
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .filter(([key]) => !isBlock || (key !== 'id' && key !== 'x' && key !== 'y'))
+        .map(([key, each]) => [key, strip(each)]),
+    );
+  };
+  return strip(startBlocks(state)[0] ?? null);
+}
+
 /** FNV-1a, 32 bits, as eight hex digits. */
 function fnv1a(text: string): string {
   let hash = 0x811c9dc5;
@@ -353,9 +550,13 @@ function fnv1a(text: string): string {
 
 /**
  * What decides whether a program passes (D4): the mat, the start, the goals, the blocks offered,
- * the variables and the time limit. Words, hints and the starting program are not in it.
+ * the variables and the time limit; every other version of the mat (D12); and a predict level's
+ * choices, answer and starting program, which is the program its players predict (D13). Words,
+ * hints, names and another kind's starting program are not in it. A level without versions or a
+ * question reads as it did before they were added, so its proof holds.
  */
 export function fingerprint(level: OwnLevel): string {
+  const asked = askedPrediction(level);
   const decides = canonical({
     scene: level.scene,
     start: level.start,
@@ -363,6 +564,13 @@ export function fingerprint(level: OwnLevel): string {
     blocks: [...level.blocks].sort(),
     variables: level.variables,
     seconds: level.seconds,
+    trials:
+      level.trials.length > 0
+        ? level.trials.map(({ scene, start, goals }) => ({ scene, start, goals }))
+        : undefined,
+    prediction: asked
+      ? { choices: asked.choices, answer: asked.answer, program: programBody(level.program) }
+      : undefined,
   });
   return `${fnv1a(decides)}-${decides.length.toString(16)}`;
 }
@@ -419,77 +627,140 @@ function polygonMeetsBox(
 
 /**
  * What stops the level being played, in words, for the maker (and a file's check): an empty
- * level, a goal without its zone, the robot off the mat or on a block. With the robot's outline,
- * the robot's corners are checked too.
+ * level, a goal without its zone, the robot off the mat or on a block, versions of the mat with
+ * one name, a predict level without its question. With the robot's outline, the robot's corners
+ * are checked too. With other versions of the mat, each version's problems start with its name.
+ *
+ * `trying`: for its maker's ▶ Try it, where a Fix the bug or Predict level's starting program is
+ * made, so its lack does not stop it.
  */
-export function levelProblems(level: OwnLevel, outline: Outline | null = null): string[] {
+export function levelProblems(
+  level: OwnLevel,
+  outline: Outline | null = null,
+  trying = false,
+): string[] {
   const problems: string[] = [];
-  const { scene, start } = level;
-  const zones = new Set(scene.zones.map((zone) => zone.id));
-  const parcels = new Set(scene.parcels.map((parcel) => parcel.id));
+  const asked = askedPrediction(level);
+  const versions = versionsOf(level);
+  const many = versions.length > 1;
   if (level.title.trim() === '') problems.push('Give the level a title.');
   if (level.blocks.length === 0) problems.push('Choose at least one block for the level.');
-  if (level.goals.length === 0) problems.push('Add at least one goal.');
-  level.goals.forEach((goal, index) => {
-    if ('zone' in goal && !zones.has(goal.zone)) {
-      problems.push(`Goal ${index + 1}: choose a zone.`);
-    }
-    if ('parcel' in goal && !parcels.has(goal.parcel)) {
-      problems.push(`Goal ${index + 1}: choose a parcel.`);
-    }
-    if (goal.kind === 'carried' && !level.blocks.includes('claw-close')) {
-      problems.push(`Goal ${index + 1}: carrying needs the “close the claw” block.`);
-    }
-    if (goal.kind === 'uses' && !allowedTypes(level.blocks, level.variables).has(goal.block)) {
-      problems.push(`Goal ${index + 1}: the level does not offer a “${goal.name}” block.`);
-    }
+  if (level.goals.length === 0 && !asked?.answer) problems.push('Add at least one goal.');
+  const allowed = allowedTypes(level.blocks, level.variables);
+  versions.forEach((version, v) => {
+    const say = (text: string) => problems.push(many ? `(${versionName(level, v)}) ${text}` : text);
+    const { scene, start } = version;
+    const zones = new Set(scene.zones.map((zone) => zone.id));
+    const parcels = new Set(scene.parcels.map((parcel) => parcel.id));
+    if (many && v > 0 && version.goals.length === 0) say('Add at least one goal.');
+    version.goals.forEach((goal, index) => {
+      if ('zone' in goal && !zones.has(goal.zone)) say(`Goal ${index + 1}: choose a zone.`);
+      if ('parcel' in goal && !parcels.has(goal.parcel)) say(`Goal ${index + 1}: choose a parcel.`);
+      if (goal.kind === 'carried' && !level.blocks.includes('claw-close')) {
+        say(`Goal ${index + 1}: carrying needs the “close the claw” block.`);
+      }
+      if (goal.kind === 'uses' && !allowed.has(goal.block)) {
+        say(`Goal ${index + 1}: the level does not offer a “${goal.name}” block.`);
+      }
+    });
+    for (const problem of startProblems(scene, start, outline)) say(problem);
   });
+  const names = versions.map((_, k) => versionName(level, k).toLowerCase());
+  if (new Set(names).size < names.length) {
+    problems.push('Two versions of the mat have the same name: give each its own.');
+  }
   const usesVariables = level.blocks.includes('variables');
   if (usesVariables && level.variables.length === 0) {
     problems.push('Name a variable for the variable blocks.');
   }
-  const inside = (x: number, y: number) =>
-    x > 0 && x < scene.widthMm && y > 0 && y < scene.heightMm;
-  if (!inside(start.xMm, start.yMm)) {
-    problems.push('The robot must start on the mat.');
-  } else if (outline) {
-    const corners = robotCorners(start, outline);
-    if (corners.some(([x, y]) => !inside(x, y))) {
-      problems.push('Part of the robot is off the mat at the start: move it in.');
-    }
-    const solids = [
-      ...scene.obstacles.map((block) => ({
-        label: block.label,
-        minX: block.xMm - block.lengthMm / 2,
-        maxX: block.xMm + block.lengthMm / 2,
-        minY: block.yMm - block.widthMm / 2,
-        maxY: block.yMm + block.widthMm / 2,
-      })),
-      ...scene.parcels.map((parcel) => ({
-        label: parcel.label,
-        minX: parcel.xMm - parcel.sizeMm / 2,
-        maxX: parcel.xMm + parcel.sizeMm / 2,
-        minY: parcel.yMm - parcel.sizeMm / 2,
-        maxY: parcel.yMm + parcel.sizeMm / 2,
-      })),
-    ];
-    for (const solid of solids) {
-      if (polygonMeetsBox(corners, solid)) {
-        problems.push(`The robot starts on top of the ${solid.label}: move one of them.`);
-      }
-    }
-  }
-  const allowed = allowedTypes(level.blocks, level.variables);
   if (level.program && notOffered(level.program, allowed).length > 0) {
     problems.push(
       'The starting program has a block the level no longer offers: offer it again, or make the starting program again in ▶ Try it.',
     );
   }
-  if (level.kind === 'fix' && startBlocks(level.program).length === 0) {
+  if (level.kind === 'fix' && !trying && startBlocks(level.program).length === 0) {
     problems.push(
       'A Fix the bug level starts with a program: make one in ▶ Try it and press “Use these blocks as the starting program”.',
     );
   }
+  if (level.kind === 'predict') problems.push(...predictProblems(level, trying));
+  return problems;
+}
+
+/** The robot off the mat, or on a block or parcel, at its start on this version of the mat. */
+function startProblems(scene: Scene, start: OwnStart, outline: Outline | null): string[] {
+  const problems: string[] = [];
+  const inside = (x: number, y: number) =>
+    x > 0 && x < scene.widthMm && y > 0 && y < scene.heightMm;
+  if (!inside(start.xMm, start.yMm)) return ['The robot must start on the mat.'];
+  if (!outline) return problems;
+  const corners = robotCorners(start, outline);
+  if (corners.some(([x, y]) => !inside(x, y))) {
+    problems.push('Part of the robot is off the mat at the start: move it in.');
+  }
+  const solids = [
+    ...scene.obstacles.map((block) => ({
+      label: block.label,
+      minX: block.xMm - block.lengthMm / 2,
+      maxX: block.xMm + block.lengthMm / 2,
+      minY: block.yMm - block.widthMm / 2,
+      maxY: block.yMm + block.widthMm / 2,
+    })),
+    ...scene.parcels.map((parcel) => ({
+      label: parcel.label,
+      minX: parcel.xMm - parcel.sizeMm / 2,
+      maxX: parcel.xMm + parcel.sizeMm / 2,
+      minY: parcel.yMm - parcel.sizeMm / 2,
+      maxY: parcel.yMm + parcel.sizeMm / 2,
+    })),
+  ];
+  for (const solid of solids) {
+    if (polygonMeetsBox(corners, solid)) {
+      problems.push(`The robot starts on top of the ${solid.label}: move one of them.`);
+    }
+  }
+  return problems;
+}
+
+/** What a predict level still needs (D13): one mat, its program, the choices and the answer. */
+function predictProblems(level: OwnLevel, trying: boolean): string[] {
+  const problems: string[] = [];
+  if (level.trials.length > 0) {
+    problems.push(
+      'A Predict level has one version of the mat: delete the others, or choose another kind.',
+    );
+  }
+  if (!trying && startBlocks(level.program).length === 0) {
+    problems.push(
+      'A Predict level starts with a program: make one in ▶ Try it and press “Use these blocks as the starting program”.',
+    );
+  }
+  const asked = level.prediction;
+  const drawn = new Set(choosableZones(level.scene).map((zone) => zone.id));
+  if (!asked || asked.choices.length < OWN_LIMITS.choicesMin) {
+    problems.push(
+      `The question needs ${OWN_LIMITS.choicesMin} to ${OWN_LIMITS.choicesMax} zones to choose from: tick them in the Goals tab.`,
+    );
+    return problems;
+  }
+  if (asked.choices.some((zone) => !drawn.has(zone))) {
+    problems.push(
+      'The question offers a zone that is not drawn on the mat: tick its choices again in the Goals tab.',
+    );
+  }
+  if (!asked.choices.includes(asked.answer)) {
+    problems.push('Choose the question’s right answer in the Goals tab.');
+    return problems;
+  }
+  const label = (id: string) => level.scene.zones.find((zone) => zone.id === id)?.label ?? id;
+  level.goals.forEach((goal, index) => {
+    const stops = goal.kind === 'robot-in' || goal.kind === 'robot-inside';
+    if (stops && asked.choices.includes(goal.zone) && goal.zone !== asked.answer) {
+      problems.push(
+        `Goal ${index + 1} asks the robot to stop in the ${label(goal.zone)}, but the answer is the ${label(asked.answer)}: remove the goal (the answer is a goal already).`,
+      );
+    }
+  });
   return problems;
 }
 
@@ -509,9 +780,9 @@ export function copyOf(level: OwnLevel, id: string, now: string): OwnLevel {
 const clamp = (value: number, min: number, max: number) =>
   Math.min(Math.max(value, min), Math.max(min, max));
 
-/** Every piece and the robot moved onto the mat, after the mat was made smaller. */
-export function fitScene(level: OwnLevel): OwnLevel {
-  const { scene } = level;
+/** Every piece of one version and its robot moved onto its mat. */
+function fitVersion<V extends { readonly scene: Scene; readonly start: OwnStart }>(version: V): V {
+  const { scene } = version;
   const W = scene.widthMm;
   const H = scene.heightMm;
   const zones = scene.zones.map((zone) => {
@@ -546,14 +817,19 @@ export function fitScene(level: OwnLevel): OwnLevel {
     };
   });
   return {
-    ...level,
+    ...version,
     scene: { ...scene, zones, roads, parcels, obstacles },
     start: {
-      ...level.start,
-      xMm: clamp(level.start.xMm, 1, W - 1),
-      yMm: clamp(level.start.yMm, 1, H - 1),
+      ...version.start,
+      xMm: clamp(version.start.xMm, 1, W - 1),
+      yMm: clamp(version.start.yMm, 1, H - 1),
     },
   };
+}
+
+/** Every piece and the robot moved onto the mat on every version, after the mat was made smaller. */
+export function fitScene(level: OwnLevel): OwnLevel {
+  return { ...fitVersion(level), trials: level.trials.map(fitVersion) };
 }
 
 /**
@@ -568,6 +844,13 @@ export function withProof(level: OwnLevel, program: WorkspaceState, now: string)
   if (best !== null && best <= blocks) return level;
   return { ...level, solution: program, provedFor: fingerprint(level), updatedAt: now };
 }
+
+/** The level without its proof: not solved by its maker yet (a loaded proof that failed, D11). */
+export const withoutProof = (level: OwnLevel): OwnLevel => ({
+  ...level,
+  solution: null,
+  provedFor: null,
+});
 
 /** The goals' kinds as the maker's list names them. */
 export const GOAL_KIND_WORDS: readonly (readonly [Goal['kind'], string])[] = [
