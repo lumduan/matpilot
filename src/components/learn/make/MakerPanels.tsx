@@ -1,7 +1,9 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { OWN_BLOCKS, OWN_BLOCK_GROUPS } from '@/lib/learn/own-blocks';
+import { CONTROLLER_BLOCKS, OWN_BLOCKS, OWN_BLOCK_GROUPS } from '@/lib/learn/own-blocks';
+import { GUIDE_PAGES } from '@/lib/learn/own-guide';
+import { FUNCTION_NAME, functionNameProblem } from '@/lib/learn/own-names';
 import { removePiece, type Piece } from '@/lib/learn/own-edit';
 import {
   DEFAULT_QUESTION,
@@ -53,6 +55,11 @@ const KIND_CHOICES: readonly (readonly [OwnKind, string, string])[] = [
     'predict',
     'Predict',
     'Players are given a program, say where the robot will stop, then run it to see.',
+  ],
+  [
+    'guide',
+    'With the real robot',
+    'Steps to do with the real robot, ticked off one by one: no mat, goals or blocks.',
   ],
 ];
 
@@ -1147,6 +1154,172 @@ export function BlocksPanel({ level, onChange }: { level: OwnLevel; onChange: Ch
             </form>
           )}
         </section>
+      )}
+      {level.blocks.includes('functions') && <FunctionNames level={level} onChange={onChange} />}
+      {level.blocks.some((id) => CONTROLLER_BLOCKS.includes(id)) && (
+        <p className="field-hint" data-testid="maker-controller-note">
+          A level with the controller blocks is driven by a recording, as unit 8’s: in ▶ Try it,
+          plug an Xbox controller into the computer, press “🎮 Record my own drive”, then “Use this
+          recording for the level”.
+        </p>
+      )}
+    </div>
+  );
+}
+
+/**
+ * The names of the level's blocks of your own (ADR 0023 D15): each gives the toolbox a call, and
+ * the editor an empty “define” block to fill.
+ */
+function FunctionNames({ level, onChange }: { level: OwnLevel; onChange: Change }) {
+  const [name, setName] = useState('');
+  const problem =
+    name === '' ? null : functionNameProblem(name, [...level.variables, ...level.functions]);
+  return (
+    <section className="maker-fields" data-testid="maker-functions">
+      <h3 className="maker-heading">Blocks of your own</h3>
+      {level.functions.length > 0 ? (
+        <ul className="maker-pieces">
+          {level.functions.map((each) => (
+            <li key={each}>
+              <code>{each}</code>{' '}
+              <button
+                type="button"
+                className="link-button"
+                onClick={() =>
+                  onChange({ ...level, functions: level.functions.filter((one) => one !== each) })
+                }
+              >
+                Remove
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="field-hint">Give each block of your own a name, such as go_round.</p>
+      )}
+      <p className="field-hint">
+        Fill a block’s “define” in ▶ Try it, or leave it for the players to fill, and keep it with
+        “Use these blocks as the starting program”.
+      </p>
+      {level.functions.length < OWN_LIMITS.functions && (
+        <form
+          className="maker-row"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (name === '' || problem) return;
+            onChange({ ...level, functions: [...level.functions, name] });
+            setName('');
+          }}
+        >
+          <label className="field">
+            <span className="field-label">A new block of your own</span>
+            <input
+              className="field-input"
+              value={name}
+              maxLength={20}
+              placeholder="go_round"
+              onChange={(event) =>
+                setName(event.target.value.toLowerCase().replace(/[\s-]+/g, '_'))
+              }
+              data-testid="maker-function-name"
+            />
+            <span className="field-hint">
+              {problem ?? 'Small letters, digits and _, starting with a letter.'}
+            </span>
+          </label>
+          <button
+            type="submit"
+            className="button button-small"
+            disabled={name === '' || problem !== null || !FUNCTION_NAME.test(name)}
+            data-testid="maker-function-add"
+          >
+            Add
+          </button>
+        </form>
+      )}
+    </section>
+  );
+}
+
+/** A guide's steps (ADR 0023 D16): what to do, and a link to one of MatPilot's pages. */
+export function StepsPanel({ level, onChange }: { level: OwnLevel; onChange: Change }) {
+  const steps = level.steps;
+  const set = (next: OwnLevel['steps']) => onChange({ ...level, steps: next });
+  return (
+    <div className="maker-panel maker-steps" data-testid="maker-steps">
+      <p className="field-hint">
+        Each step is something to do with the real robot. Players tick it off when it is done, and
+        the guide passes when every step is ticked.
+      </p>
+      <ol className="maker-step-list">
+        {steps.map((step, index) => (
+          <li key={index} className="maker-step" data-testid={`maker-step-${index}`}>
+            <TextField
+              label={`Step ${index + 1}`}
+              value={step.text}
+              max={OWN_LIMITS.step}
+              long
+              onChange={(text) =>
+                set(steps.map((each, k) => (k === index ? { ...each, text } : each)))
+              }
+              testId={`maker-step-text-${index}`}
+            />
+            <label className="field">
+              <span className="field-label">A link with it (optional)</span>
+              <select
+                className="field-input"
+                value={step.link ?? ''}
+                onChange={(event) =>
+                  set(
+                    steps.map((each, k) =>
+                      k === index ? { ...each, link: event.target.value || null } : each,
+                    ),
+                  )
+                }
+                data-testid={`maker-step-link-${index}`}
+              >
+                <option value="">No link</option>
+                {GUIDE_PAGES.map((page) => (
+                  <option key={page.href} value={page.href}>
+                    {page.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <div className="button-row">
+              <button
+                type="button"
+                className="link-button"
+                disabled={index === 0}
+                onClick={() => {
+                  const next = [...steps];
+                  [next[index - 1], next[index]] = [next[index]!, next[index - 1]!];
+                  set(next);
+                }}
+              >
+                Move up
+              </button>
+              <button
+                type="button"
+                className="link-button"
+                onClick={() => set(steps.filter((_, k) => k !== index))}
+              >
+                Remove
+              </button>
+            </div>
+          </li>
+        ))}
+      </ol>
+      {steps.length < OWN_LIMITS.steps && (
+        <button
+          type="button"
+          className="button button-small"
+          onClick={() => set([...steps, { text: '', link: null }])}
+          data-testid="maker-add-step"
+        >
+          Add a step
+        </button>
       )}
     </div>
   );

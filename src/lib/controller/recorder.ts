@@ -56,6 +56,21 @@ const STEP = 5;
 export const MAX_RECORDING_MS = 120_000;
 /** Before the first move: the program's two beeps (./tape.ts's recordings wait the same). */
 export const LEAD_IN_MS = 500;
+/**
+ * The most moments a recording keeps, and the most letters in a moment's words: a made level's
+ * file keeps no more (ADR 0023 D14), so a recording always fits in one.
+ */
+export const MAX_TAPE_MOMENTS = 2000;
+export const MAX_MOMENT_WORDS = 80;
+/**
+ * Changes closer than this to the moment before join it: a moment holds at least this long, so
+ * two minutes of steering keep at most about 1200 moments, however fast the screen draws.
+ */
+export const MIN_MOMENT_MS = 100;
+
+/** Words cut to fit a moment. */
+const fit = (words: string) =>
+  words.length <= MAX_MOMENT_WORDS ? words : `${words.slice(0, MAX_MOMENT_WORDS - 1)}…`;
 
 const percent = (value: number | undefined, flip = false) => {
   const raw = Math.max(-1, Math.min(1, value ?? 0)) * (flip ? -100 : 100);
@@ -126,20 +141,26 @@ export function tapeFromSamples(samples: readonly GamepadSample[]): ControllerTa
     // MENU would end the program at once: it is the recording's own end.
     const kept = { ...hands, buttons: hands.buttons.filter((name) => name !== 'MENU') };
     if (last && same(kept, last)) continue;
-    const atMs = Math.round(LEAD_IN_MS + sample.t);
+    let atMs = Math.round(LEAD_IN_MS + sample.t);
     if (atMs <= moments.at(-1)!.atMs) moments.pop();
     if (!last && handsWords(kept) === 'nothing pressed') {
       last = kept;
       continue;
     }
     last = kept;
+    // A change soon after the one before takes its place, at its time.
+    if (moments.length > 1 && atMs - moments.at(-1)!.atMs < MIN_MOMENT_MS) {
+      atMs = moments.pop()!.atMs;
+    }
+    // Room is kept for Menu at the end.
+    if (moments.length >= MAX_TAPE_MOMENTS - 1) break;
     moments.push({
       atMs,
       ...(kept.left[0] || kept.left[1] ? { left: kept.left } : {}),
       ...(kept.right[0] || kept.right[1] ? { right: kept.right } : {}),
       ...(kept.triggers[0] || kept.triggers[1] ? { triggers: kept.triggers } : {}),
       ...(kept.buttons.length ? { buttons: kept.buttons } : {}),
-      words: handsWords(kept),
+      words: fit(handsWords(kept)),
     });
   }
   const stopAt = Math.max(moments.at(-1)!.atMs + 100, Math.round(LEAD_IN_MS + end + 100));

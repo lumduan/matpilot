@@ -9,7 +9,7 @@ import { useGitHub } from '@/hooks/useGitHub';
 import { useOwnLevels } from '@/hooks/useOwnLevels';
 import { LEVEL_FILES } from '@/lib/github/files';
 import { MAX_LEVEL_FILE_BYTES } from '@/lib/learn/own-file';
-import { isProved, makerHref, newOwnLevel, playHref } from '@/lib/learn/own-level';
+import { isProved, makerHref, needsProof, newOwnLevel, playHref } from '@/lib/learn/own-level';
 import { MAX_OWN_LEVELS } from '@/lib/learn/own-store';
 import { levelProgress, type Progress } from '@/lib/learn/progress';
 import { SceneDrawing } from './SceneDrawing';
@@ -21,6 +21,7 @@ const KIND_WORDS = {
   fix: 'fix the bug',
   challenge: 'challenge',
   predict: 'predict',
+  guide: 'with the real robot',
 } as const;
 
 /**
@@ -122,7 +123,9 @@ export function OwnLevels({ progress }: { progress: Progress }) {
                     {KIND_WORDS[level.kind] && (
                       <span className="learn-thumb-kind">{KIND_WORDS[level.kind]}</span>
                     )}
-                    {!isProved(level) && <span className="learn-thumb-idea">not solved yet</span>}
+                    {needsProof(level) && !isProved(level) && (
+                      <span className="learn-thumb-idea">not solved yet</span>
+                    )}
                   </span>
                   <span className="learn-bubble-title">
                     {level.title}

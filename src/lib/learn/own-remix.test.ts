@@ -34,11 +34,6 @@ describe('making your own version of a course level', () => {
     }
     for (const course of predicting) {
       const level = remixOf(course, 'own-remix001', NOW);
-      // A program made of blocks of your own cannot come along: the copy is a Build it level.
-      if (course.defines) {
-        expect(level.kind, course.id).toBe('build');
-        continue;
-      }
       expect(level.kind, course.id).toBe('predict');
       expect(ownToLevel(level).prediction, course.id).toEqual(course.prediction);
       // The answer is played as a goal, and not kept among the goals as well.
@@ -72,9 +67,7 @@ describe('making your own version of a course level', () => {
     expect(level.hints).toEqual(course.hints);
   });
 
-  it('leaves out guides and controller levels, and keeps a hidden zone hidden', () => {
-    expect(canRemix(levelById('build-1')!)).toBe(false);
-    expect(canRemix(levelById('controller-1')!)).toBe(false);
+  it('keeps a hidden zone hidden', () => {
     const withHidden = LEVELS.find(
       (each) => canRemix(each) && each.scene.zones.some((zone) => zone.hidden),
     )!;
@@ -83,5 +76,29 @@ describe('making your own version of a course level', () => {
       withHidden.scene.zones.filter((zone) => zone.hidden).map((zone) => zone.id),
     );
     expect(level.goals).toEqual(withHidden.goals);
+  });
+});
+
+describe('making your own version of a level with a recording, blocks of your own or steps', () => {
+  it('keeps the driver’s recording, the blocks of your own, and a guide’s steps', () => {
+    const drive = levelById('controller-4')!;
+    const driven = remixOf(drive, 'own-remix001', NOW);
+    expect(driven.controller).toBe(drive.controller);
+    expect(driven.blocks).toEqual(expect.arrayContaining(['forever', 'controller-drive']));
+    const own = remixOf(levelById('functions-1')!, 'own-remix001', NOW);
+    expect(own.functions).toEqual(['go_round']);
+    expect(own.kind).toBe('build');
+    expect(own.program).not.toBeNull();
+    const course = levelById('build-1')!;
+    const guide = remixOf(course, 'own-remix001', NOW);
+    expect(guide.kind).toBe('guide');
+    expect(guide.steps.map((step) => step.text)).toEqual(course.steps!.map((step) => step.text));
+    // A link to another site or a file is left out; MatPilot's own pages stay.
+    for (const [k, step] of guide.steps.entries()) {
+      const href = course.steps![k]!.link?.href ?? null;
+      expect(step.link, step.text).toBe(
+        href?.startsWith('/') && !href.startsWith('/vendor') ? href : null,
+      );
+    }
   });
 });

@@ -26,8 +26,13 @@ import {
   colour,
   colourIs,
   colourSeen,
+  call,
   compare,
+  controllerDrive,
+  controllerMotor,
+  define,
   followBetweenUntil,
+  forever,
   followLine,
   ifElse,
   lineUp,
@@ -255,13 +260,17 @@ describe('the blocks a made level may offer', () => {
         ifElse(compare(variable('count'), number(1)), [move(10)]),
         setVariable('seen', colourSeen()),
         ifElse(compare(variable('seen'), colour('BLUE')), [move(10)]),
+        call('zig'),
+        // A controller program (D14): read the controller again and again.
+        forever([controllerDrive(), controllerMotor('A_B', 'E-')]),
       ],
-      [],
+      [define('zig', [move(10)])],
       variables,
     );
     const allowed = allowedTypes(
       OWN_BLOCKS.map((block) => block.id),
       variables,
+      ['zig'],
     );
     // setVariable with a value block is "set … to"; the list's "set" is the same block type.
     expect(notOffered(program, allowed)).toEqual([]);
@@ -277,6 +286,7 @@ describe('the blocks a made level may offer', () => {
         ...allowedTypes(
           OWN_BLOCKS.map((block) => block.id),
           ['x'],
+          ['y'],
         ),
       ].sort(),
     ).toEqual(Object.keys(BLOCK_INPUTS).sort());
@@ -371,4 +381,44 @@ describe('a predict level’s program, compared', () => {
     expect(sameProgram(saved, start)).toBe(true);
     expect(sameProgram(programWorkspace([move(200)]), start)).toBe(false);
   });
+});
+
+describe('a made level driven by a recording, or with blocks of your own (ADR 0023 D14, D15)', () => {
+  const provedWith = (level: OwnLevel, solution: WorkspaceState): OwnLevel => ({
+    ...level,
+    solution,
+    provedFor: fingerprint(level),
+  });
+
+  it(
+    'plays the driver’s recording to its maker’s program, and passes with it',
+    async () => {
+      const course = levelById('controller-4')!;
+      const level = remixOf(course, 'own-drive001', NOW);
+      expect(levelProblems(level)).toEqual([]);
+      const read = parseLevelFile(levelFileText(provedWith(level, solutionWorkspace(course)), NOW));
+      if (!read.ok) throw new Error(read.message);
+      expect(await checkProof(read.level, runner)).toMatchObject({ kind: 'held' });
+      // Without the claw's buttons, the recording cannot carry the parcel.
+      const noClaw = programWorkspace([forever([controllerDrive()])]);
+      expect((await checkProof(provedWith(level, noClaw), runner)).kind).toBe('failed');
+    },
+    RUNS_MS,
+  );
+
+  it(
+    'runs a block of your own filled in its “define”, and not an empty one',
+    async () => {
+      const course = levelById('functions-1')!;
+      const level = remixOf(course, 'own-func0001', NOW);
+      expect(levelProblems(level)).toEqual([]);
+      expect(await checkProof(provedWith(level, solutionWorkspace(course)), runner)).toMatchObject({
+        kind: 'held',
+      });
+      expect((await checkProof(provedWith(level, startWorkspace(course)), runner)).kind).toBe(
+        'failed',
+      );
+    },
+    RUNS_MS,
+  );
 });

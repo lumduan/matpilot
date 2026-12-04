@@ -61,6 +61,8 @@ export function sameLevel(a: OwnLevel, b: OwnLevel): boolean {
       // fingerprint).
       [level.label, ...level.trials.map((version) => version.label)],
       level.prediction?.question ?? null,
+      // A guide's steps are its words (D16); a recording and blocks of your own decide a pass.
+      level.steps,
     ]);
   return fingerprint(a) === fingerprint(b) && words(a) === words(b);
 }

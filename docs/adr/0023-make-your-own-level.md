@@ -10,6 +10,8 @@
   - **Amended the same day** with D11–D13 (the section at the end), the maintainer's answers to
     two open questions: re-run a loaded level's proof ("อยาก", yes), and give made levels versions
     of the mat and predict levels ("อยาก", yes).
+  - **Amended again later the same day** with D14–D16: controller recordings, blocks of your own
+    and guides in made levels ("อยาก", yes; all three, when asked which).
 - Date: 2026-12-04
 - Builds on:
   - [ADR 0022](0022-learn-course.md), the Learn course: a made level is a level like the course's,
@@ -54,9 +56,9 @@ and mats: a file on this computer, and the team's GitHub folder (ADR 0011).
   - **Not in the first version:**
     - versions of the mat (trials); ➡️ added by D12, the same day;
     - predict levels; ➡️ added by D13, the same day;
-    - controller recordings;
-    - blocks of your own;
-    - guides.
+    - controller recordings; ➡️ added by D14, the same day;
+    - blocks of your own; ➡️ added by D15, the same day;
+    - guides. ➡️ added by D16, the same day.
 
     The file has room for them later (D6).
 - **D3. The blocks a level offers are chosen from a fixed list** (`own-blocks.ts`): the course's
@@ -150,7 +152,9 @@ and mats: a file on this computer, and the team's GitHub folder (ADR 0011).
     it in the maker.
   - Left out: the other versions of the mat, blocks of your own and a controller recording. Guides
     and controller levels have no button. ➡️ **Since D12 and D13 (the same day)** the other
-    versions of the mat come along, and a predict level stays a predict level.
+    versions of the mat come along, and a predict level stays a predict level. ➡️ **Since D14-D16
+    (later the same day)** controller levels, levels with blocks of your own, and guides can be
+    made your own too.
   - The copy is not proved: its maker passes it with ▶ Try it.
   - A test makes a copy of every course level with blocks, and checks that the file check accepts
     it and that it can be tried at once.
@@ -235,6 +239,66 @@ The maintainer's answers to the first report's open questions, built on the same
 - **Remix (D10):** a course level's other versions of the mat now come along, and a predict level
   stays a predict level, with its question, choices and program.
 
+## Amendment 2026-12-04 (later): recordings, blocks of your own, guides
+
+The maintainer's answer to the second report's question: made levels may have "บันทึกจอย",
+"บล็อกของตัวเอง" and "ด่านแนะนำ" too. Asked which, they chose all three.
+
+- **D14. A made level can be driven with the controller, from a recording made by its maker.**
+  - The Blocks tab has a group **The controller**: "repeat forever", "drive with the
+    controller" (its style is chosen on the block), and "… runs motors" (the claw by A and B).
+  - The recording is made in ▶ Try it, with an Xbox controller plugged into the computer, by
+    **🎮 Record my own drive** (unit 8's panel). **Use this recording for the level** keeps it as
+    the level's recording, played back to every player's program, as the course's driver's
+    recordings are.
+  - A level that offers the controller blocks and has no recording can be tried, so that one
+    can be made, but not played: "Before others can play it" says so.
+  - The proof (D4) is a pass with the level's own recording. A pass with another recording
+    proves nothing, and the page says so. If the run that passed used the recording that is
+    then kept, the level is proved there and then. The recording is in the fingerprint.
+  - A player may still record a drive of their own and pass with it, as in the course.
+  - The file keeps the recording. Each moment is checked as it is read: its time (in order, up
+    to 2 minutes), the sticks (−100 to 100), the triggers (0 to 100), known buttons, and its
+    words (up to 80 letters), up to 2000 moments.
+  - The recorder keeps within those limits, so a recording always fits (added the same day after
+    a review: a busy drive on a 120 Hz screen made more moments, and the level was lost):
+    - a moment holds at least 100 ms, so two minutes keep at most about 1200;
+    - a moment's words are cut to 80 letters.
+
+    A recording is kept for the level only when the level then passes the file's check. A level
+    in this browser whose recording fails the check keeps everything else.
+
+  - Make your own version now works for the course's controller levels too: their recording
+    comes along.
+- **D15. A made level can have blocks of your own** (unit 5's "define" blocks, without inputs).
+  - The Blocks tab has a group **Blocks of your own**. Ticked, it asks for their names (up to
+    three; a small letter, then small letters, digits or _, not a word Python keeps). Each name
+    gives the toolbox a "call" block, and the editor starts with an empty "define" block for it.
+  - What is in a "define" block is part of the starting program: the maker fills it, or leaves it
+    for the players to fill, in ▶ Try it, and keeps it with **Use these blocks as the starting
+    program**, as any starting program.
+  - A program's blocks inside "define" count for its stars, as in the course.
+  - The file's programs may hold "define" (without inputs) and "call" blocks for the level's own
+    names only, each defined once: a file otherwise is refused, and a solution otherwise proves
+    nothing. In this browser such a program is kept and listed as a problem (a name removed
+    after its program was kept), and the editor starts with each of the level's names once.
+  - The names are in the fingerprint.
+  - Make your own version now keeps a unit 5 level's blocks of your own and its program.
+- **D16. A made level can be a guide**: steps to do with the real robot, ticked off one by one,
+  as unit 0's.
+  - The kind **With the real robot**. Its maker writes up to 12 steps, each up to 200 letters,
+    and each may link to one of MatPilot's own pages (a Docs page, Blocks, Robots, Mats, Learn,
+    or a course level), chosen from a list. A file's link to anything else is refused: words
+    from a file are never links to other sites (D6). In this browser, a link to a page MatPilot
+    no longer has (a level renamed later) is left out, and the step kept.
+  - A guide has no mat, goals or blocks. The maker shows its steps in place of the mat.
+  - A guide needs no proof: it passes when every step is ticked, with three stars.
+  - Make your own version now works for the course's guides too. A link to another site or a
+    file (BrickLink Studio's download, the robot's model) is left out, with its step's words.
+- **The file (D6)** is version 3 when the level uses any of these, or offers their blocks, so a
+  page from before it refuses the file, saying it is from a newer MatPilot, instead of dropping
+  what it does not know; otherwise version 1 or 2, as before.
+
 ## How it fits together
 
     src/lib/learn/own-level.ts   OwnLevel, limits, new pieces, ownToLevel, fingerprint, problems
@@ -243,6 +307,8 @@ The maintainer's answers to the first report's open questions, built on the same
     src/lib/learn/own-edit.ts    the maker's mat: choosing, dragging, adding and removing pieces
     src/lib/learn/own-remix.ts   a course level copied into a made level (D10)
     src/lib/learn/own-proof.ts   a loaded level's proof run again in the simulation (D11)
+    src/lib/learn/own-names.ts   names for blocks of your own: the words Python keeps (D15)
+    src/lib/learn/own-guide.ts   a guide's steps, and the pages they may link to (D16)
     src/lib/learn/own-store.ts   the levels kept in this browser (pure helpers)
     src/hooks/useOwnLevels.ts    the store on the page, and files in and out
     src/components/learn/LevelPlayer.tsx     the level page's body, for the course and made levels

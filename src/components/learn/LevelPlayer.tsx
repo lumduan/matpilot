@@ -96,15 +96,25 @@ export function LevelPlayer({
   onPassed,
   actions,
   footer,
+  recordable = false,
 }: {
   level: Level;
   place: LevelPlace;
   /** Shown above the story: Try it's note for a made level's maker. */
   note?: ReactNode;
   /** A run passed, with this program, in this many blocks. */
-  onPassed?: (program: WorkspaceState, blocks: number) => void;
-  /** More buttons beside Run, given the program as it is now. */
-  actions?: (program: WorkspaceState | null) => ReactNode;
+  /** A run passed, with this program, in this many blocks, driven by this recording (or none). */
+  onPassed?: (program: WorkspaceState, blocks: number, tape: ControllerTape | null) => void;
+  /**
+   * More buttons beside Run, given the program as it is now, and the drive recorded here (🎮
+   * Record my own drive), if any.
+   */
+  actions?: (program: WorkspaceState | null, ownTape: ControllerTape | null) => ReactNode;
+  /**
+   * A drive can be recorded here though the level has no recording yet: its maker trying a made
+   * level that reads the controller (ADR 0023 D14).
+   */
+  recordable?: boolean;
   /** At the end of what to do: a course level's "make your own version". */
   footer?: ReactNode;
 }) {
@@ -163,6 +173,8 @@ export function LevelPlayer({
   const guide = level.kind === 'guide' ? (level.steps ?? []) : null;
   const guideDone = guide !== null && guide.length > 0 && ticked.size === guide.length;
 
+  /** The recording the last run was driven by, for `onPassed`. */
+  const ranTape = useRef<ControllerTape | null>(null);
   /** The program the last run ran, for `onPassed`. */
   const ranWith = useRef<WorkspaceState | null>(null);
   const passedWith = useRef(onPassed);
@@ -184,6 +196,7 @@ export function LevelPlayer({
     }
     const state = editor.state;
     ranWith.current = state;
+    ranTape.current = ownTape ?? level.controller ?? null;
     await run.run(program.files, state, ownTape);
   };
 
@@ -199,7 +212,9 @@ export function LevelPlayer({
   useEffect(() => {
     if (run.finished && verdict && passed) {
       update((was) => withPass(was, level.id, verdict.stars, verdict.blocks));
-      if (ranWith.current) passedWith.current?.(ranWith.current, verdict.blocks);
+      if (ranWith.current) {
+        passedWith.current?.(ranWith.current, verdict.blocks, ranTape.current);
+      }
     }
   }, [run.finished, verdict, passed, update, level.id]);
   const zoneLabel = (zone: string) =>
@@ -238,7 +253,7 @@ export function LevelPlayer({
             <strong>Goal:</strong> {level.goal}
           </p>
           {!guide && <RealMat level={level} trial={run.trials[run.shownTrial] ?? null} />}
-          {level.controller && (
+          {(level.controller || recordable) && (
             <RecordPanel
               picture={run.picture}
               widthMm={(run.trials[run.shownTrial] ?? run.trials[0]!).scene.widthMm}
@@ -250,9 +265,9 @@ export function LevelPlayer({
               onForget={forget}
             />
           )}
-          {level.controller && (
+          {(ownTape ?? level.controller) && (
             <TapeView
-              tape={ownTape ?? level.controller}
+              tape={(ownTape ?? level.controller)!}
               own={ownTape !== null}
               result={run.state.kind === 'done' ? run.shown : null}
               time={run.time}
@@ -559,7 +574,7 @@ export function LevelPlayer({
             >
               🤖 On the real robot
             </button>
-            {actions?.(editor.state)}
+            {actions?.(editor.state, ownTape)}
           </div>
           {handOver && (
             <p className="notice notice-error" role="alert">
