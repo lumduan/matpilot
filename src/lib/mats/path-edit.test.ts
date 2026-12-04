@@ -5,6 +5,7 @@ import {
   insertItem,
   moveItem,
   pathsData,
+  pathsFor,
   readPaths,
   removeItem,
   selectItem,
@@ -96,5 +97,17 @@ describe('the Path tab’s list of moves', () => {
         }),
       ),
     ).toEqual({ m2: [{ kind: 'speed', percent: 100 }] });
+  });
+});
+
+describe('moves kept for a mat whose id is what every object has', () => {
+  it("are read as that mat's own, and other mats have none", () => {
+    const items = [point(1)];
+    for (const id of ['constructor', 'toString', '__proto__', 'hasOwnProperty']) {
+      expect(pathsFor(readPaths(null), id)).toEqual([]);
+      const paths = readPaths(pathsData({ [id]: items }));
+      expect(pathsFor(paths, id)).toEqual(items);
+      expect(pathsFor(paths, 'other')).toEqual([]);
+    }
   });
 });

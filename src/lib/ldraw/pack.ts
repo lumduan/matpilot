@@ -15,7 +15,7 @@
  *   (./studio.ts), under the name the model uses; in a Studio export, the hub and motors in
  *   Studio's colours are drawn white, as Studio draws them (`drawnColour`).
  */
-import { partKey } from './model';
+import { fileLineName, ldrawLines, partKey } from './model';
 import type { BoxTable, PartBox } from './parts';
 import { drawnColour, isStudioExport, libraryName } from './studio';
 
@@ -65,12 +65,12 @@ function splitRaw(text: string, fileName: string): RawFile[] {
   const files: { name: string; lines: string[] }[] = [];
   let current: { name: string; lines: string[] } | null = null;
   const loose: string[] = [];
-  for (const raw of text.split(/\r?\n|\r/)) {
+  for (const raw of ldrawLines(text)) {
     const line = raw.trim();
     if (line === '') continue;
-    const file = /^0\s+FILE\s+(.+)$/i.exec(line);
-    if (file) {
-      current = { name: file[1]!.trim(), lines: [] };
+    const fileName = fileLineName(line);
+    if (fileName !== null) {
+      current = { name: fileName, lines: [] };
       files.push(current);
       continue;
     }

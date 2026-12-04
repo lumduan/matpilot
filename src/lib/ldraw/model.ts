@@ -40,6 +40,23 @@ export const MAX_MODEL_BYTES = 1_000_000;
 export const MAX_PLACED_PARTS = 5000;
 /** Submodels inside submodels. */
 const MAX_DEPTH = 16;
+/**
+ * The most points the parts a model carries may come to, all placements counted. A robot's
+ * carried parts come to a few tens of thousands; a file of a few lines whose parts place each
+ * other many times over came to millions and ran the page out of memory (a security review,
+ * 2026-12-04).
+ */
+export const MAX_CARRIED_POINTS = 1_000_000;
+
+/** An LDraw file's lines: ended by `\r\n`, `\n` or a lone `\r`. */
+export const ldrawLines = (text: string): string[] => text.split(/\r\n?|\n/);
+
+/**
+ * The file name of a `0 FILE` line (already trimmed), or `null`. `\S` after the spaces keeps
+ * the match linear: `\s+(.+)` backtracked over a long run of spaces (the same review).
+ */
+export const fileLineName = (line: string): string | null =>
+  /^0\s+FILE\s+(\S.*)$/i.exec(line)?.[1]?.trim() ?? null;
 
 /** A part as placed in the whole model. */
 export interface PlacedPart {
@@ -140,11 +157,11 @@ function splitFiles(text: string, fallbackName: string): DocFile[] {
   const files: { name: string; lines: string[] }[] = [];
   let current: { name: string; lines: string[] } | null = null;
   const loose: string[] = [];
-  for (const raw of text.split(/\r?\n/)) {
+  for (const raw of ldrawLines(text)) {
     const line = raw.trim();
-    const file = /^0\s+FILE\s+(.+)$/i.exec(line);
-    if (file) {
-      current = { name: file[1]!.trim(), lines: [] };
+    const fileName = fileLineName(line);
+    if (fileName !== null) {
+      current = { name: fileName, lines: [] };
       files.push(current);
       continue;
     }
@@ -204,18 +221,33 @@ function splitFiles(text: string, fallbackName: string): DocFile[] {
   });
 }
 
-/** Every point of a part the document carries, with the parts it carries placed inside it. */
+/** Points left to make, for all of a model's carried parts (MAX_CARRIED_POINTS). */
+interface PointBudget {
+  left: number;
+}
+
+/**
+ * Every point of a part the document carries, with the parts it carries placed inside it. A part
+ * placed inside itself is left out; `null` when the points come to more than the budget.
+ */
 function carriedPoints(
   file: DocFile,
   byName: ReadonlyMap<string, DocFile>,
   depth: number,
-): number[] {
+  budget: PointBudget,
+  path: ReadonlySet<DocFile> = new Set([file]),
+): number[] | null {
+  budget.left -= file.points.length / 3;
+  if (budget.left < 0) return null;
   const out = [...file.points];
   if (depth > MAX_DEPTH) return out;
   for (const ref of file.refs) {
     const child = byName.get(docKey(ref.name));
-    if (!child) continue;
-    const points = carriedPoints(child, byName, depth + 1);
+    if (!child || path.has(child)) continue;
+    const points = carriedPoints(child, byName, depth + 1, budget, new Set([...path, child]));
+    if (points === null) return null;
+    budget.left -= points.length / 3;
+    if (budget.left < 0) return null;
     for (let k = 0; k + 2 < points.length; k += 3) {
       out.push(...place(ref.m, ref.t, [points[k]!, points[k + 1]!, points[k + 2]!]));
     }
@@ -240,6 +272,8 @@ export function readLdraw(text: string, fileName: string): ReadModelResult {
   const pointsCache = new Map<DocFile, number[]>();
   let tooMany = false;
   let tooDeep = false;
+  let tooDetailed = false;
+  const budget: PointBudget = { left: MAX_CARRIED_POINTS };
   const usedSubmodels = new Set<DocFile>();
   const placed: { name: string; m: Mat3; t: Vec3; first: number; end: number; depth: number }[] =
     [];
@@ -283,7 +317,11 @@ export function readLdraw(text: string, fileName: string): ReadModelResult {
       }
       let ownPoints: number[] | null = null;
       if (child) {
-        ownPoints = pointsCache.get(child) ?? carriedPoints(child, byName, 0);
+        ownPoints = pointsCache.get(child) ?? carriedPoints(child, byName, 0, budget);
+        if (ownPoints === null) {
+          tooDetailed = true;
+          return;
+        }
         pointsCache.set(child, ownPoints);
       }
       const key = partKey(ref.name);
@@ -298,6 +336,13 @@ export function readLdraw(text: string, fileName: string): ReadModelResult {
   };
   walk(main, IDENTITY, ZERO, 16, 0, new Set([main]));
 
+  if (tooDetailed) {
+    return {
+      ok: false,
+      message:
+        'The parts this model carries place each other too many times over to be read. Is it the right file?',
+    };
+  }
   if (tooMany) {
     return {
       ok: false,

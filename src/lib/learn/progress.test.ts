@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
+  levelProgress,
   mergeProgress,
   parseProgressFile,
   passedCount,
   progressFileText,
+  readProgress,
   unitResult,
   type Progress,
 } from './progress';
@@ -90,5 +92,21 @@ describe('a unit’s results', () => {
     });
     expect(unitResult(progress, ['a', 'b']).done).toBe(true);
     expect(unitResult(progress, []).done).toBe(false);
+  });
+});
+
+describe('progress for a level called what every object has', () => {
+  it('is never read from the object itself, and a file cannot add it', () => {
+    const read = readProgress({
+      levels: {
+        constructor: { passed: true, stars: 3, blocks: 1, program: null },
+        ['__proto__']: { passed: true, stars: 3, blocks: 1, program: null },
+        'moves-1': { passed: true, stars: 3, blocks: 4, program: null },
+      },
+    });
+    expect(Object.keys(read.levels)).toEqual(['moves-1']);
+    expect(Object.getPrototypeOf(read.levels)).toBe(Object.prototype);
+    expect(levelProgress(read, 'constructor').passed).toBe(false);
+    expect(levelProgress(mergeProgress(read, read), 'toString').stars).toBe(0);
   });
 });

@@ -32,7 +32,9 @@ export function readProgress(value: unknown): Progress {
   if (!isObject(value) || !isObject(value.levels)) return NO_PROGRESS;
   const levels: Record<string, LevelProgress> = {};
   for (const [id, each] of Object.entries(value.levels)) {
-    if (!isObject(each)) continue;
+    // No level is called what every object has ("constructor", "__proto__"): a file's would
+    // read as a level's progress, or change the object's prototype.
+    if (!isObject(each) || id in Object.prototype) continue;
     const stars =
       typeof each.stars === 'number' ? Math.max(0, Math.min(3, Math.round(each.stars))) : 0;
     levels[id] = {
@@ -45,8 +47,9 @@ export function readProgress(value: unknown): Progress {
   return { levels };
 }
 
+/** A level's progress, by the level's own key only: never something every object has. */
 export const levelProgress = (progress: Progress, id: string): LevelProgress =>
-  progress.levels[id] ?? NEW_LEVEL;
+  Object.hasOwn(progress.levels, id) ? progress.levels[id]! : NEW_LEVEL;
 
 /** The program left in a level. */
 export function withProgram(progress: Progress, id: string, program: WorkspaceState): Progress {
@@ -123,7 +126,7 @@ export function parseProgressFile(text: string): ParsedProgressFile {
 export function mergeProgress(mine: Progress, theirs: Progress): Progress {
   const levels: Record<string, LevelProgress> = { ...mine.levels };
   for (const [id, other] of Object.entries(theirs.levels)) {
-    const own = mine.levels[id];
+    const own = Object.hasOwn(mine.levels, id) ? mine.levels[id] : undefined;
     if (!own) {
       levels[id] = other;
       continue;
