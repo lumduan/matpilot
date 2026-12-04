@@ -18,7 +18,7 @@
  * Only holes are read: studs, and whether two parts merely touch, are not. A part whose file is
  * not at hand (MatPilot serves the SPIKE Prime and Technic parts' files) is not checked.
  */
-import type { LdrawModel, Mat3, Vec3 } from './model';
+import { fileLineName, ldrawLines, type LdrawModel, type Mat3, type Vec3 } from './model';
 import type { MovingPart } from './moving';
 import { loaderName } from './pack';
 import { knownPart } from './parts';
@@ -31,12 +31,12 @@ export type FileSource = (name: string) => readonly string[] | null;
 export function filesFromPacked(text: string): FileSource {
   const files = new Map<string, string[]>();
   let current: string[] | null = null;
-  for (const raw of text.split(/\r?\n/)) {
+  for (const raw of ldrawLines(text)) {
     const line = raw.trim();
-    const file = /^0\s+FILE\s+(.+)$/i.exec(line);
-    if (file) {
+    const fileName = fileLineName(line);
+    if (fileName !== null) {
       current = [];
-      files.set(file[1]!.trim().toLowerCase(), current);
+      files.set(fileName.toLowerCase(), current);
       continue;
     }
     current?.push(line);
@@ -167,6 +167,13 @@ function along(p: Vec3, s: Segment): boolean {
 }
 const world = (m: Mat3, t: Vec3, v: Vec3) => add(apply(m, v), t);
 
+/**
+ * The most lines read for one part's holes, its subfiles' included. A library part reads at most
+ * a few thousand; a file whose subfiles place each other many times over would read without end
+ * (a security review, 2026-12-04). Past this, the part's holes are unknown.
+ */
+export const MAX_HOLE_LINES = 200_000;
+
 /** Reads parts' holes from `source`, each part once. */
 export function connectionReader(source: FileSource) {
   const cache = new Map<string, readonly Hole[] | null>();
@@ -194,9 +201,19 @@ export function connectionReader(source: FileSource) {
     }
     const found: Hole[] = [];
     const faces: { at: Vec3; into: Vec3; hub: boolean }[] = [];
-    const walk = (lines: readonly string[], m: Mat3, t: Vec3, hub: boolean, depth: number) => {
+    let read = 0;
+    const walk = (
+      lines: readonly string[],
+      m: Mat3,
+      t: Vec3,
+      hub: boolean,
+      depth: number,
+      path: ReadonlySet<readonly string[]>,
+    ) => {
       if (depth > 10) return;
       for (const line of lines) {
+        read += 1;
+        if (read > MAX_HOLE_LINES) return;
         const k = line.trim().split(/\s+/);
         if (k[0] !== '1' || k.length < 15) continue;
         const placed = k.slice(14).join(' ');
@@ -211,11 +228,25 @@ export function connectionReader(source: FileSource) {
         else if (base === 'peghole.dat') faces.push({ at, into: unit(sub(onAxis(1), at)), hub });
         else if (!SURFACE.test(base) && !/^48[\\/]/.test(placed)) {
           const file = source(placed);
-          if (file) walk(file, turn, at, hub || TURNING_HUB.test(base), depth + 1);
+          // A file placed inside itself is left out.
+          if (file && !path.has(file)) {
+            walk(
+              file,
+              turn,
+              at,
+              hub || TURNING_HUB.test(base),
+              depth + 1,
+              new Set([...path, file]),
+            );
+          }
         }
       }
     };
-    walk(top, IDENTITY, [0, 0, 0], false, 0);
+    walk(top, IDENTITY, [0, 0, 0], false, 0, new Set([top]));
+    if (read > MAX_HOLE_LINES) {
+      cache.set(part, null);
+      return null;
+    }
     // A peg hole's two end faces make one round hole, at most a stud deep.
     const used = new Set<number>();
     faces.forEach((face, i) => {

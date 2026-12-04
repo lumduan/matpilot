@@ -159,7 +159,9 @@ export function readPaths(raw: string | null): Record<string, readonly PathItem[
   try {
     const data = JSON.parse(raw) as unknown;
     if (typeof data !== 'object' || data === null || Array.isArray(data)) return {};
-    const paths: Record<string, readonly PathItem[]> = {};
+    // A mat's id comes from its file, so it may be "constructor" or "__proto__": no prototype,
+    // and pathsFor() reads own keys only (a security review, 2026-12-04).
+    const paths = Object.create(null) as Record<string, readonly PathItem[]>;
     for (const [matId, list] of Object.entries(data as Record<string, unknown>)) {
       if (!Array.isArray(list)) continue;
       const items = list
@@ -175,6 +177,12 @@ export function readPaths(raw: string | null): Record<string, readonly PathItem[
 }
 
 /** The lists to store: a mat without moves is left out. */
+/** A mat's moves in what readPaths() read, by its own key only; none when it has none. */
+export const pathsFor = (
+  paths: Readonly<Record<string, readonly PathItem[]>>,
+  matId: string,
+): readonly PathItem[] => (Object.hasOwn(paths, matId) ? paths[matId]! : []);
+
 export function pathsData(paths: Record<string, readonly PathItem[]>): string {
   return JSON.stringify(
     Object.fromEntries(Object.entries(paths).filter(([, items]) => items.length > 0)),

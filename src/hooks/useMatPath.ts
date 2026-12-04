@@ -6,6 +6,7 @@ import {
   PATHS_KEY,
   newItemId,
   pathsData,
+  pathsFor,
   readPaths,
   selectItem,
   type PathDraft,
@@ -75,7 +76,9 @@ export function useMatPath(matId: string | null): MatPath {
   // Another mat: its own moves, and nothing to undo.
   if (matId !== loadedFor) {
     setLoadedFor(matId);
-    setDraft(matId && typeof window !== 'undefined' ? listed(stored()[matId] ?? []) : EMPTY_DRAFT);
+    setDraft(
+      matId && typeof window !== 'undefined' ? listed(pathsFor(stored(), matId)) : EMPTY_DRAFT,
+    );
     setHistory([]);
   }
 
