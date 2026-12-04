@@ -38,10 +38,12 @@ const hasInputs = (level: Level): boolean =>
 /**
  * Whether a course level can be made your own: every one, since made levels can have recordings,
  * blocks of your own and guides' steps (D14-D16), except those whose blocks of your own have
- * inputs. A made level's blocks of your own have none (D15), so such a level would lose its
- * program and its point (2026-12-04).
+ * inputs, and those for another robot than the claw robot (unit 12's parking sensor). A made
+ * level's blocks of your own have no inputs (D15) and its robot is the claw robot, so such a
+ * level would lose its program and its point (2026-12-04).
  */
-export const canRemix = (level: Level): boolean => !hasInputs(level);
+export const canRemix = (level: Level): boolean =>
+  !hasInputs(level) && (level.robot ?? 'claw') === 'claw';
 
 /** The block types in a toolbox, and the ids of the made level's blocks that offer them. */
 function blocksOf(level: Level): string[] {

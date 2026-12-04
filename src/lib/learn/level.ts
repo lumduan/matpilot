@@ -8,6 +8,7 @@ import type { FlyoutItem } from '../blocks/toolbox';
 import type { ControllerTape } from '../controller/tape';
 import { programWorkspace, type BlockState, type WorkspaceState } from './program';
 import type { Scene } from './scene';
+import type { CourseRobotKind } from './course-robot';
 
 /**
  * - build: make a program from the blocks given.
@@ -79,6 +80,11 @@ export interface Level {
   /** What to do, in one sentence. */
   readonly goal: string;
   readonly scene: Scene;
+  /**
+   * The course robot it uses (./course-robot.ts): the claw robot when not given; unit 12's
+   * `parking` robot has a distance sensor at its back too.
+   */
+  readonly robot?: CourseRobotKind;
   /** Where the robot starts: the point between its wheels, and its heading (MAT frame). */
   readonly start: { readonly xMm: number; readonly yMm: number; readonly headingDeg: number };
   /** The blocks the child may use, as the toolbox shows them. */

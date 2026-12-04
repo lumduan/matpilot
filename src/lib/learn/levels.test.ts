@@ -14,15 +14,18 @@ import { generateTabs } from '../blocks/generator';
 import { tapeProblems } from '../controller/tape';
 import { loadWorkspace, registerBlocks } from '../blocks/register';
 import { MAIN_TAB_ID, linkTab, type ProgramTab } from '../blocks/tabs';
-import { readLdraw } from '../ldraw/model';
 import { movingGeometry } from '../ldraw/moving';
-import { robotFromModel } from '../ldraw/robot-from-model';
 import { realBoxTable } from '../ldraw/test-models';
 import { footprint } from '../robots/shape';
 import { loadRapier } from '../sim/expect-runs';
 import { runProgram, type LoadMicroPython, type SimResult } from '../sim/runner';
 import { checkRun, combineRuns, timeWords, type TrialRun } from './check';
-import { COURSE_MOVING, COURSE_ROBOT_FILE, courseRobot } from './course-robot';
+import {
+  COURSE_MOVING,
+  COURSE_ROBOTS,
+  readCourseRobot,
+  type CourseRobotKind,
+} from './course-robot';
 import { LEVELS, UNITS } from './course';
 import { levelTrials, solutionWorkspace, startWorkspace, type Level, type Trial } from './level';
 import { programShape, programWorkspace, type BlockState, type WorkspaceState } from './program';
@@ -31,15 +34,20 @@ import { closeClaw, move, openClaw, turn } from './blocks';
 import { scenePixels, zoneAt } from './scene';
 import { townProps } from './town-props';
 
-const text = readFileSync(join(process.cwd(), 'src/lib/ldraw/fixtures', COURSE_ROBOT_FILE), 'utf8');
 const table = realBoxTable();
-const robot = courseRobot(text, table)!;
-const read = readLdraw(text, COURSE_ROBOT_FILE);
-if (!read.ok) throw new Error(read.message);
-const found = robotFromModel(read.model, table);
-if (!found.ok) throw new Error(found.message);
-const geometry = movingGeometry(read.model, found.robot.frame, table, COURSE_MOVING);
-const parts = { moving: geometry.parts, body: geometry.body };
+
+/** A course robot from its fixture, with its moving parts' geometry, as the page loads it. */
+function loadRobot(kind: CourseRobotKind) {
+  const file = COURSE_ROBOTS[kind].file;
+  const text = readFileSync(join(process.cwd(), 'src/lib/ldraw/fixtures', file), 'utf8');
+  const read = readCourseRobot(text, table, kind);
+  if (!read) throw new Error(`${file} could not be read.`);
+  const geometry = movingGeometry(read.model, read.found.frame, table, COURSE_MOVING);
+  return { robot: read.robot, parts: { moving: geometry.parts, body: geometry.body } };
+}
+const ROBOTS = { claw: loadRobot('claw'), parking: loadRobot('parking') };
+const robot = ROBOTS.claw.robot;
+const robotOf = (level: Level) => ROBOTS[level.robot ?? 'claw'];
 
 const opened: Blockly.Workspace[] = [];
 beforeAll(() => registerBlocks());
@@ -47,14 +55,14 @@ afterEach(() => {
   for (const workspace of opened.splice(0)) workspace.dispose();
 });
 
-/** A program as the page's editor would hold it, made into Python for the course robot. */
-function python(state: WorkspaceState) {
+/** A program as the page's editor would hold it, made into Python for the level's robot. */
+function python(state: WorkspaceState, level: Level) {
   const workspace = new Blockly.Workspace();
   opened.push(workspace);
   const program: ProgramTab[] = [{ id: MAIN_TAB_ID, name: 'main', workspace }];
   linkTab(workspace, () => program, null);
   loadWorkspace(workspace, state);
-  return generateTabs(program, { robot });
+  return generateTabs(program, { robot: robotOf(level).robot });
 }
 
 async function run(
@@ -62,12 +70,13 @@ async function run(
   state: WorkspaceState,
   trial: Trial = levelTrials(level)[0]!,
 ): Promise<SimResult> {
-  const generated = python(state);
+  const generated = python(state, level);
   expect(generated.problems).toEqual([]);
   const pixels = scenePixels(trial.scene);
+  const { robot: levelRobot, parts } = robotOf(level);
   return runProgram(
     loadMicroPython as unknown as LoadMicroPython,
-    levelSimInput(level, robot, generated.files, pixels, parts, trial),
+    levelSimInput(level, levelRobot, generated.files, pixels, parts, trial),
     { loadRapier },
   );
 }
@@ -78,7 +87,8 @@ async function runAll(level: Level, state: WorkspaceState) {
   const runs: TrialRun[] = [];
   for (const trial of levelTrials(level)) {
     const result = await run(level, state, trial);
-    runs.push({ trial, result, verdict: checkRun(level, result, shape, footprint(robot), trial) });
+    const shapeOf = footprint(robotOf(level).robot);
+    runs.push({ trial, result, verdict: checkRun(level, result, shape, shapeOf, trial) });
   }
   return { runs, verdict: combineRuns(level, runs), shape };
 }
@@ -97,6 +107,24 @@ describe('the course robot', () => {
       ]),
     );
     expect(robot.model?.moving).toEqual(COURSE_MOVING);
+  });
+
+  it('has, for unit 12, the same robot with the parking sensor on F, looking back', () => {
+    const parking = ROBOTS.parking.robot;
+    expect(parking.drive).toEqual(robot.drive);
+    expect(parking.motors).toEqual(robot.motors);
+    expect(
+      parking.sensors.map((sensor) => [sensor.port, sensor.facing, Math.sign(sensor.yMm)]),
+    ).toEqual(
+      expect.arrayContaining([
+        ['C', 'down', 1],
+        ['D', 'down', -1],
+        ['F', 'backward', 0],
+      ]),
+    );
+    // Longer at the back only: the sensor sticks out behind the robot.
+    expect(footprint(parking).minX).toBeLessThan(footprint(robot).minX - 20);
+    expect(footprint(parking).maxX).toBeCloseTo(footprint(robot).maxX, 0);
   });
 });
 

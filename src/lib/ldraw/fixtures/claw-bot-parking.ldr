@@ -1,0 +1,164 @@
+0 FILE claw-bot-parking.ldr
+0 Claw bot with a parking sensor: claw-bot.ldr with a distance sensor at its back, looking back (MatPilot Learn unit 12, ADR 0022)
+0 Name: claw-bot-parking.ldr
+0 Author: MatPilot
+0 NumOfBricks:  86
+0 Everything up to the last step is claw-bot.ldr, line for line (src/lib/ldraw/claw-build.test.ts checks it); the last step adds the parking sensor.
+0 Front is -Z, up is -Y, so the robot's left is +X. The fingers are submodels with their origin on their axle (ADR 0020, D4).
+0 Every part is pinned, and each finger is locked to its axle, so the robot works as built; src/lib/ldraw/claw-build.test.ts checks it by the LDraw library's holes. The steps are a build order: Studio's Instruction Maker starts from them.
+0 Sturdy as built (maintainer's build, 2026-12-03): the hub is pinned on two lines, at its back into the frame and at its front into two beams pinned to the frame's front; the claw motor is held by pins in three directions (its right side, its back into the hub, its top through an L-shaped beam into the hub); each finger's axle turns in two places and its gear sits between two fixed faces, so the axle cannot slide out and the gears stay in mesh.
+0 The drive motors and wheels sit 4 studs forward of the frame's middle, so the robot's weight is about 21 mm behind the wheels' axle, between it and the ball caster; claw-build.test.ts checks that too, by the parts' weights.
+0 Written in the form BrickLink Studio exports, so Studio finds every part and MatPilot reads it as a Studio export (src/lib/ldraw/studio.ts): Studio's NumOfBricks lines, its names (the hub bb1142c01, the wheels 39367pb01, the medium motor 54696, the colour sensors 37308c01, the ball caster as its beam 39370 and its ball 52629) and its colours (the hub yellow; the motors and the frame medium azure; the sensors black).
+0 // The right drive motor, with two pins on its top
+1 322 -80 -70 -80 0 1 0 -1 0 0 0 0 1 54675.dat
+1 0 -100 -120 -100 0 1 0 1 0 0 0 0 -1 2780.dat
+1 0 -100 -120 60 0 1 0 1 0 0 0 0 -1 2780.dat
+0 STEP
+0 // The left drive motor, with two pins on its top
+1 322 80 -70 -80 0 -1 0 1 0 0 0 0 1 54675.dat
+1 0 100 -120 -100 0 1 0 1 0 0 0 0 -1 2780.dat
+1 0 100 -120 60 0 1 0 1 0 0 0 0 -1 2780.dat
+0 STEP
+0 // The frame on both motors' pins
+1 322 0 -130 0 1 0 0 0 1 0 0 0 1 39790.dat
+0 STEP
+0 // Two beams across the motors' backs
+1 0 -80 -110 70 0 1 0 0 0 1 1 0 0 2780.dat
+1 0 80 -110 70 0 1 0 0 0 1 1 0 0 2780.dat
+1 0 -80 -30 70 0 1 0 0 0 1 1 0 0 2780.dat
+1 0 80 -30 70 0 1 0 0 0 1 1 0 0 2780.dat
+1 322 0 -110 80 0 0 1 1 0 0 0 1 0 40490.dat
+1 322 0 -30 80 0 0 1 1 0 0 0 1 0 40490.dat
+0 STEP
+0 // Two upright beams behind them
+1 0 -40 -110 90 0 1 0 0 0 1 1 0 0 2780.dat
+1 0 40 -110 90 0 1 0 0 0 1 1 0 0 2780.dat
+1 0 -40 -30 90 0 1 0 0 0 1 1 0 0 2780.dat
+1 0 40 -30 90 0 1 0 0 0 1 1 0 0 2780.dat
+1 71 -40 -70 100 -1 0 0 0 0 1 0 1 0 32316.dat
+1 71 40 -70 100 -1 0 0 0 0 1 0 1 0 32316.dat
+0 STEP
+0 // The ball caster and its ball
+1 0 -40 -90 110 0 1 0 0 0 1 1 0 0 2780.dat
+1 0 40 -90 110 0 1 0 0 0 1 1 0 0 2780.dat
+1 0 -40 -50 110 0 1 0 0 0 1 1 0 0 2780.dat
+1 0 40 -50 110 0 1 0 0 0 1 1 0 0 2780.dat
+1 322 0 -70 120 0 0 1 0 1 0 -1 0 0 39370.dat
+1 15 0 -24 120 1 0 0 0 1 0 0 0 1 52629.dat
+0 STEP
+0 // The wheels, two pins each into the motors' turning hubs
+1 0 -130 -90 -80 1 0 0 0 1 0 0 0 1 2780.dat
+1 0 -130 -50 -80 1 0 0 0 1 0 0 0 1 2780.dat
+1 0 130 -90 -80 1 0 0 0 1 0 0 0 1 2780.dat
+1 0 130 -50 -80 1 0 0 0 1 0 0 0 1 2780.dat
+1 0 -140 -70 -80 0 0 1 0 1 0 -1 0 0 39367pb01.dat
+1 0 140 -70 -80 0 0 -1 0 1 0 1 0 0 39367pb01.dat
+0 STEP
+0 // Two 11-hole beams under the frame's front, held by long pins
+1 71 0 -110 -140 0 0 1 0 1 0 -1 0 0 32525.dat
+1 71 0 -90 -140 0 0 1 0 1 0 -1 0 0 32525.dat
+1 1 -100 -110 -140 0 1 0 1 0 0 0 0 -1 6558.dat
+1 1 100 -110 -140 0 1 0 1 0 0 0 0 -1 6558.dat
+0 STEP
+0 // The colour sensors under them, looking down
+1 1 -60 -90 -140 0 1 0 1 0 0 0 0 -1 6558.dat
+1 1 -20 -90 -140 0 1 0 1 0 0 0 0 -1 6558.dat
+1 1 20 -90 -140 0 1 0 1 0 0 0 0 -1 6558.dat
+1 1 60 -90 -140 0 1 0 1 0 0 0 0 -1 6558.dat
+1 0 40 -70 -140 1 0 0 0 0 -1 0 1 0 37308c01.dat
+1 0 -40 -70 -140 1 0 0 0 0 -1 0 1 0 37308c01.dat
+0 STEP
+0 // Two 13-hole beams on the frame's front for the hub and the claw, a pin each
+1 0 -20 -140 -140 0 1 0 1 0 0 0 0 -1 2780.dat
+1 0 20 -140 -140 0 1 0 1 0 0 0 0 -1 2780.dat
+1 71 -20 -150 -60 1 0 0 0 1 0 0 0 1 41239.dat
+1 71 20 -150 -100 1 0 0 0 1 0 0 0 1 41239.dat
+0 STEP
+0 // An 11-hole beam across the frame's back, for the hub
+1 71 0 -150 140 0 0 1 0 1 0 -1 0 0 32525.dat
+0 STEP
+0 // The hub on both: two pins in the front beams, four long pins through the back beam into the frame
+1 0 -20 -160 -60 0 1 0 1 0 0 0 0 -1 2780.dat
+1 0 20 -160 -60 0 1 0 1 0 0 0 0 -1 2780.dat
+1 1 -60 -150 140 0 1 0 1 0 0 0 0 -1 6558.dat
+1 1 -20 -150 140 0 1 0 1 0 0 0 0 -1 6558.dat
+1 1 20 -150 140 0 1 0 1 0 0 0 0 -1 6558.dat
+1 1 60 -150 140 0 1 0 1 0 0 0 0 -1 6558.dat
+1 14 0 -160 40 1 0 0 0 1 0 0 0 1 bb1142c01.dat
+0 STEP
+0 // A 13-hole beam on the hub's right side
+1 0 -70 -190 -40 1 0 0 0 1 0 0 0 1 2780.dat
+1 0 -70 -190 120 1 0 0 0 1 0 0 0 1 2780.dat
+1 71 -80 -190 0 0 1 0 -1 0 0 0 0 1 41239.dat
+0 STEP
+0 // The claw motor upside down in front of the hub, on the right front beam: a pin from its back into the hub's front
+1 0 -40 -210 -70 0 1 0 0 0 1 1 0 0 2780.dat
+1 322 -20 -210 -220 -1 0 0 0 -1 0 0 0 1 54696.dat
+0 STEP
+0 // A 9-hole beam on the claw motor's right side
+1 0 -50 -190 -200 1 0 0 0 1 0 0 0 1 2780.dat
+1 322 -60 -190 -160 0 1 0 -1 0 0 0 0 1 40490.dat
+0 STEP
+0 // The claw motor onto the hub's beam: a long pin into the motor, a pin between the beams
+1 1 -60 -190 -80 1 0 0 0 1 0 0 0 1 6558.dat
+1 0 -70 -190 -120 1 0 0 0 1 0 0 0 1 2780.dat
+0 STEP
+0 // An L-shaped beam over the hub's front corner and the claw motor's back: a pin into each
+1 0 -60 -240 -60 0 1 0 1 0 0 0 0 -1 2780.dat
+1 0 -20 -240 -80 0 1 0 1 0 0 0 0 -1 2780.dat
+1 71 -20 -250 -140 -1 0 0 0 -1 0 0 0 1 32526.dat
+0 STEP
+0 // A 3-hole beam under each front beam, below the gears, on a long pin
+1 1 -20 -130 -180 0 1 0 1 0 0 0 0 -1 6558.dat
+1 1 20 -130 -180 0 1 0 1 0 0 0 0 -1 6558.dat
+1 71 -20 -110 -200 1 0 0 0 1 0 0 0 1 32523.dat
+1 71 20 -110 -200 1 0 0 0 1 0 0 0 1 32523.dat
+0 STEP
+0 // The right finger: its axle up through the beam under the gears, its gear and bush, into the claw motor's turning hub; the finger goes on last
+1 16 -20 -45 -220 1 0 0 0 1 0 0 0 1 claw-right.ldr
+0 STEP
+0 // The left finger: its axle down through the left front beam, its gear and the beam under the gears; the finger goes on last
+1 16 20 -45 -220 1 0 0 0 1 0 0 0 1 claw-left.ldr
+0 STEP
+0 // The parking sensor: two pins in the ball caster's outer holes, a 9-hole beam across the back on them, two pins in its second hole from each end, and the distance sensor on those, looking back; its cable in port F
+1 0 -40 -70 130 0 1 0 0 0 1 1 0 0 2780.dat
+1 0 40 -70 130 0 1 0 0 0 1 1 0 0 2780.dat
+1 322 0 -70 140 0 0 1 1 0 0 0 1 0 40490.dat
+1 0 -60 -70 150 0 1 0 0 0 1 1 0 0 2780.dat
+1 0 60 -70 150 0 1 0 0 0 1 1 0 0 2780.dat
+1 0 0 -70 160 -1 0 0 0 1 0 0 0 -1 37316c01.dat
+0 STEP
+0 NOFILE
+0 FILE claw-right.ldr
+0 Claw finger, robot right: on the claw motor's own axle (ratio 1)
+0 Name: claw-right.ldr
+0 Author: MatPilot
+0 NumOfBricks:  6
+0 Origin on the axle; it turns about the axle (LDraw Y). The 8-stud axle goes 1 stud up into the motor's turning hub and turns in the beam under the gears; the bush under the motor and the gear on that beam keep it from sliding either way. The finger is a thin 4-hole liftarm locked on the axle by its axle hole, and a thin 5-hole liftarm locked to it by a 2-stud axle through both their end axle holes.
+0 // Its axle, gear and bush: the gear rests on the beam under the gears, the bush under the motor
+1 0 0 -55 0 0 1 0 1 0 0 0 0 -1 3707.dat
+1 71 0 -85 0 1 0 0 0 0 1 0 -1 0 94925.dat
+1 71 0 -105 0 1 0 0 0 0 1 0 -1 0 3713.dat
+0 STEP
+0 // The finger, on the axle's end: a thin 4-hole liftarm out, a thin 5-hole liftarm forward, joined by a 2-stud axle
+1 72 -30 10 0 0 0 1 0 1 0 -1 0 0 32449.dat
+1 0 -60 20 -40 1 0 0 0 1 0 0 0 1 11478.dat
+1 4 -60 5 0 0 1 0 1 0 0 0 0 -1 32062.dat
+0 STEP
+0 NOFILE
+0 FILE claw-left.ldr
+0 Claw finger, robot left: geared to the right finger (ratio -1)
+0 Name: claw-left.ldr
+0 Author: MatPilot
+0 NumOfBricks:  5
+0 Origin on the axle; it turns about the axle (LDraw Y). The 7-stud axle turns in the left front beam's first hole and in the beam under the gears; its gear sits between the two beams, which keeps it from sliding either way. Its gear is turned half a tooth so the teeth mesh. The finger is built as the right one.
+0 // Its axle and gear (turned half a tooth): the gear sits between the front beam and the beam under the gears
+1 0 0 -45 0 0 1 0 1 0 0 0 0 -1 44294.dat
+1 71 0 -85 0 0.980785 -0.19509 0 0 0 1 -0.19509 -0.980785 0 94925.dat
+0 STEP
+0 // The finger, on the axle's end: a thin 4-hole liftarm out, a thin 5-hole liftarm forward, joined by a 2-stud axle
+1 72 30 10 0 0 0 1 0 1 0 -1 0 0 32449.dat
+1 0 60 20 -40 1 0 0 0 1 0 0 0 1 11478.dat
+1 4 60 5 0 0 1 0 1 0 0 0 0 -1 32062.dat
+0 STEP
+0 NOFILE

@@ -184,7 +184,9 @@ entry in [NOTICE](NOTICE).
     data (`level.ts`, the units in `units/`, their order in `course.ts`), each level's mat drawn
     from shapes for both the colour sensor and the 3D view (`scene.ts`, `scene-picture.ts`), the
     course robot, the example claw robot with fixed ports (`course-robot.ts`; the site serves
-    `fixtures/claw-bot.ldr` at `/vendor/learn/`), the run's input (`run-input.ts`), the goals
+    `fixtures/claw-bot.ldr` at `/vendor/learn/`; unit 12's levels say `robot: 'parking'`, the
+    same robot with a distance sensor at its back on F, `fixtures/claw-bot-parking.ldr`, which
+    `parking-build.test.ts` keeps equal to claw-bot.ldr plus its last step), the run's input (`run-input.ts`), the goals
     checked from the run and the program's blocks (`check.ts`, `program.ts`), and progress in
     this browser (`progress.ts`), and a level's program handed to the Blocks page to run on the
     real robot (`to-blocks.ts`). Levels made on the page ([ADR 0023](docs/adr/0023-make-your-own-level.md)):

@@ -280,7 +280,8 @@ The maintainer's answer to the second report's question: made levels may have "�
   - A program's blocks inside "define" count for its stars, as in the course.
   - ➡️ Since 2026-12-04 (second night), the course's unit 11, Blocks with inputs, has blocks of
     your own with inputs, which a made level cannot have: its levels offer no "Make your own
-    version" (`canRemix`), since a copy would lose its program and its point.
+    version" (`canRemix`), since a copy would lose its program and its point. Nor do unit 12's
+    (2026-12-05), whose robot has a parking sensor: a made level's robot is the claw robot.
   - The file's programs may hold "define" (without inputs) and "call" blocks for the level's own
     names only, each defined once: a file otherwise is refused, and a solution otherwise proves
     nothing. In this browser such a program is kept and listed as a problem (a name removed

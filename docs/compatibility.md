@@ -1183,6 +1183,13 @@ level (ADR 0023).
     "Sending to the hub…". The program must not start: nothing moves, and the log says "Stopped
     before the program started." Then press Run again: does it run as usual? Which hub firmware,
     browser and OS?
+33. The parking sensor (Learn unit 12, ADR 0022, added 2026-12-05). Build the last step of
+    `claw-bot-parking.ldr` onto the claw robot (12-6 lists it: a 9-hole beam on two pins in the
+    ball caster's outer holes, the distance sensor on two pins in the beam's second holes,
+    looking back, its cable in F). Does it hold firmly, and does the robot still stand on its
+    wheels and ball? On 12-1's page, take the program to the robot (🤖 On the real robot), put the
+    robot in front of a wall facing away from it, and run it from three places: how far from the
+    wall does the sensor stop each time (the screen says about 100 mm)?
 
 ### Mats results
 

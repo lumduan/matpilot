@@ -186,6 +186,28 @@ export const turnBy = (amount: BlockState): BlockState => ({
   inputs: { ANGLE: { shadow: { type: SHADOW.turn, fields: { ANGLE: 90 } }, block: amount } },
 });
 
+/** "start moving forward" (or backward): drives on while the next blocks run. */
+export const startMoving = (direction: 'FORWARD' | 'BACKWARD' = 'FORWARD'): BlockState => ({
+  type: 'mp_move_start',
+  fields: { DIRECTION: direction },
+});
+
+/** "stop moving". */
+export const stopMoving = (): BlockState => ({ type: 'mp_move_stop' });
+
+/** "wait until …": nothing until the question is true. */
+export const waitUntil = (condition?: BlockState): BlockState => ({
+  type: 'mp_wait_until',
+  ...(condition ? { inputs: { CONDITION: { block: condition } } } : {}),
+});
+
+/** "distance sensor … is closer than … mm" (unit 12's parking sensor is on port F). */
+export const closerThan = (mm: number, port = 'F'): BlockState => ({
+  type: 'mp_sensor_closer',
+  fields: { PORT: port },
+  inputs: { DISTANCE: num(mm) },
+});
+
 /** "set … to …". */
 export const setVariable = (name: string, value?: BlockState): BlockState => ({
   type: 'variables_set',

@@ -147,20 +147,21 @@ They also asked for an emphasis on code through problem solving, "เช่น �
 
 ## The units
 
-| #   | Unit                  | What it teaches                                                                             |
-| --- | --------------------- | ------------------------------------------------------------------------------------------- |
-| 0   | Build your robot      | Build the claw robot from its steps; ports                                                  |
-| 1   | First moves           | Millimetres and degrees, pushing a parcel, a fix, a prediction                              |
-| 2   | Loops                 | Repeat: squares, zigzags, rounds                                                            |
-| 3   | Sensors and decisions | Colours and walls; if and else; wait until                                                  |
-| 4   | Lines                 | Follow a road; find your place on a line                                                    |
-| 5   | Your own blocks       | Functions and tabs                                                                          |
-| 6   | Variables             | Count, remember, choose from what was seen (WRO's random colours)                           |
-| 7   | The claw              | Grab, carry, put down                                                                       |
-| 8   | The controller        | Drive with the Xbox controller (fun and testing; RoboMission is not driven by hand)         |
-| 9   | Make it sure          | Starting areas, time, resets, nine runs in ten                                              |
-| 10  | The mission           | A WRO RoboMission Elementary style mission                                                  |
-| 11  | Blocks with inputs    | A block of your own that takes a number: one block for a job of any size (added 2026-12-04) |
+| #   | Unit                  | What it teaches                                                                                 |
+| --- | --------------------- | ----------------------------------------------------------------------------------------------- |
+| 0   | Build your robot      | Build the claw robot from its steps; ports                                                      |
+| 1   | First moves           | Millimetres and degrees, pushing a parcel, a fix, a prediction                                  |
+| 2   | Loops                 | Repeat: squares, zigzags, rounds                                                                |
+| 3   | Sensors and decisions | Colours and walls; if and else; wait until                                                      |
+| 4   | Lines                 | Follow a road; find your place on a line                                                        |
+| 5   | Your own blocks       | Functions and tabs                                                                              |
+| 6   | Variables             | Count, remember, choose from what was seen (WRO's random colours)                               |
+| 7   | The claw              | Grab, carry, put down                                                                           |
+| 8   | The controller        | Drive with the Xbox controller (fun and testing; RoboMission is not driven by hand)             |
+| 9   | Make it sure          | Starting areas, time, resets, nine runs in ten                                                  |
+| 10  | The mission           | A WRO RoboMission Elementary style mission                                                      |
+| 11  | Blocks with inputs    | A block of your own that takes a number: one block for a job of any size (added 2026-12-04)     |
+| 12  | The parking sensor    | A distance sensor at the back, as cars have: back up until the wall is close (added 2026-12-05) |
 
 Unit 1 was built first (7 levels), then unit 2 the same day (5 levels: round the block, up the
 stairs, a loop to fix, a loop to predict, and a loop inside a loop), then unit 3 (5 levels: drive
@@ -434,6 +435,31 @@ twice the time.
   prediction with inputs 100 and 300) and 11-5 Two inputs ("drive (distance, angle)"). It comes
   after the mission, so no unit's number changed.
 - The guides 9-7 and 10-7 are now 9-9 and 10-10.
+
+**Unit 12, The parking sensor** (2026-12-05; 103 levels in 13 units). The operator asked for
+levels with the distance or the touch sensor (they have one of each). The claw robot has no free
+place for a sensor in front, so this unit's robot has a distance sensor at its back, looking
+back, like a car's parking sensor, on port F (the one free port):
+
+- **Its own robot, not the course's** (`Level.robot: 'parking'`; `course-robot.ts` has both).
+  The sensor sticks out 31.6 mm behind the claw robot. On the course robot that would move every
+  wall level's numbers (after squaring up, the middle is 92 mm from the wall), so the other units
+  keep the claw robot, and only this unit's levels use the other.
+- **Built as the claw robot plus one step** (`fixtures/claw-bot-parking.ldr`): two pins in the
+  ball caster's outer holes, a 9-hole beam across the back on them, two pins in its second hole
+  from each end, and the distance sensor on those. `parking-build.test.ts` checks, by the LDraw
+  library's holes, that the beam and the sensor are each held on two pins, that the file is
+  claw-bot.ldr line for line plus that step, and that the robot still stands on its wheels and
+  ball (its weight stays ahead of the ball). A distance sensor tells MatPilot which way is the
+  front, so this robot is read turned (the Robots page's "turned round").
+- 12-1 Back up to the wall (start moving backward, wait until closer than 100 mm, stop), 12-2
+  Little steps back (repeat until closer than 200 mm), 12-3 The wrong way (a fix: it drives
+  forward, away from where the sensor looks), 12-4 Where will it park? (a prediction: the middle
+  stops about 120 mm in front of the sensor), 12-5 Park, then turn in, and 12-6 A parking sensor
+  for real (the guide: build the step, then check 33 in compatibility.md). Levels 12-1, 12-2 and
+  12-5 put the robot down in three places, so a fixed drive cannot pass.
+- Like unit 11's, these levels offer no "Make your own version": a made level's robot is the
+  claw robot.
 
 ## Not yet decided, or not built
 

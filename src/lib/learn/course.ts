@@ -12,6 +12,7 @@ import { LINES } from './units/lines';
 import { LOOPS } from './units/loops';
 import { MISSION } from './units/mission';
 import { MOVES } from './units/moves';
+import { PARKING } from './units/parking';
 import { SENSORS } from './units/sensors';
 import { SURE } from './units/sure';
 import { VARIABLES } from './units/variables';
@@ -29,6 +30,7 @@ export const UNITS: readonly Unit[] = [
   SURE,
   MISSION,
   INPUTS,
+  PARKING,
 ];
 
 /** Every level, in the course's order. */
