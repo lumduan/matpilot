@@ -6,7 +6,14 @@ import { realBoxTable } from '../ldraw/test-models';
 import { levelById } from './course';
 import { COURSE_ROBOT_FILE, courseRobot } from './course-robot';
 import { solutionWorkspace } from './level';
-import { FROM_LEARN_KEY, fromLearnData, fromLearnFileName, readFromLearn } from './to-blocks';
+import { newOwnLevel, ownToLevel } from './own-level';
+import {
+  FROM_LEARN_KEY,
+  fromLearnData,
+  fromLearnFileName,
+  learnProgramName,
+  readFromLearn,
+} from './to-blocks';
 
 const robot = courseRobot(
   readFileSync(join(process.cwd(), 'src/lib/ldraw/fixtures', COURSE_ROBOT_FILE), 'utf8'),
@@ -30,6 +37,16 @@ describe('a level’s program for the Blocks page', () => {
     expect(file.ok && file.robot?.id).toBe(robot.id);
     expect(file.ok && file.robot?.drive).toEqual(robot.drive);
     expect(programPythonFiles(handed!.text)).toEqual(PYTHON);
+  });
+
+  it('names a made level’s program without a number (ADR 0023)', () => {
+    const made = ownToLevel({
+      ...newOwnLevel('own-abcd1234', '2026-12-04T00:00:00Z'),
+      title: 'Go green',
+    });
+    expect(learnProgramName(made)).toBe('Learn Go green');
+    const handed = readFromLearn(fromLearnData(made, state, robot, PYTHON, '2026-12-04T00:00:00Z'));
+    expect(handed?.name).toBe('Learn Go green');
   });
 
   it('refuses anything else', () => {

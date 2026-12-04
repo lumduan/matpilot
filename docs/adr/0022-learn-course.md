@@ -439,6 +439,10 @@ which the goals check but the mat does not draw, are left out.
   purpose). 76 levels. Units 5 and 6, which are about the program rather than the robot, have
   none.
 
+- **Levels made by a child, a parent or a coach**, and shared. ➡️ Built 2026-12-04 as
+  [ADR 0023](0023-make-your-own-level.md): a level maker at `/learn/make`, a made level played by
+  the same page (`LevelPlayer`), saved and loaded as a file or on GitHub.
+
 ## Consequences
 
 - New: `src/lib/learn/` (framework-agnostic), `src/hooks/useLearn.ts` and `useLevelEditor.ts`,

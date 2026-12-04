@@ -184,7 +184,14 @@ entry in [NOTICE](NOTICE).
     `fixtures/claw-bot.ldr` at `/vendor/learn/`), the run's input (`run-input.ts`), the goals
     checked from the run and the program's blocks (`check.ts`, `program.ts`), and progress in
     this browser (`progress.ts`), and a level's program handed to the Blocks page to run on the
-    real robot (`to-blocks.ts`). The map shows each level as its 3D view (`public/learn-thumbs/`,
+    real robot (`to-blocks.ts`). Levels made on the page ([ADR 0023](docs/adr/0023-make-your-own-level.md)):
+    the level, its goals' words and its proof (`own-level.ts`: a level is proved when its maker passed it,
+    and a fingerprint of what decides a pass undoes the proof when that changes), the blocks one may
+    offer, by id (`own-blocks.ts`: a file never carries a toolbox, and its programs may hold only
+    these blocks' types), its `.matpilot-level.json` file, checked as it is opened (`own-file.ts`),
+    editing its mat (`own-edit.ts`), and the levels kept in this browser (`own-store.ts`, through
+    `useOwnLevels`); the pages are `/learn/make` and `/learn/play`, and the course's level page body
+    is `LevelPlayer`, which plays both. The map shows each level as its 3D view (`public/learn-thumbs/`,
     taken by `scripts/docs-pictures/docs_pictures.py --thumbs-only`; `idea.ts` gives the words on
     it): retake a level's picture when its mat or the course robot changes. **Every level needs a solution:** `levels.test.ts` runs it
     through the generator and the simulation and fails if it does not pass in the level's best
@@ -217,9 +224,9 @@ entry in [NOTICE](NOTICE).
     (`@anthropic-ai/sdk`, `openai`), loaded only when used. The key goes only to its provider:
     never into program files, GitHub saves, the journal or logs. Tests answer with a fake
     provider (`client.test.ts`); never use a real key in tests.
-  - `src/lib/github/`: saving and loading block programs, robots and mats in a GitHub repository
+  - `src/lib/github/`: saving and loading block programs, robots, mats and made Learn levels in a GitHub repository
     ([ADR 0011](docs/adr/0011-save-load-github.md), extended by
-    [ADR 0016](docs/adr/0016-robots-and-mats.md)): the REST client (with `src/lib/ai/client.ts`,
+    [ADR 0016](docs/adr/0016-robots-and-mats.md) and [ADR 0023](docs/adr/0023-make-your-own-level.md)): the REST client (with `src/lib/ai/client.ts`,
     the only code that talks to another origin; it reads files of 1 to 100 MB raw), repository
     and folder names, the kinds of file in the one folder (`files.ts`), and the save rule that
     never silently replaces a teammate's newer file. The program file format is
@@ -232,7 +239,7 @@ entry in [NOTICE](NOTICE).
   `usePythonEditing`, GitHub in `useGitHub`, the AI helper in `useAiHelper`, the robots in
   `useRobots`, the mats in `useMats`, a run on a mat in `useMatRun`, the Path tab's moves in
   `useMatPath`, a Learn level in `useLearn` and `useLevelEditor`, recording a drive with a controller plugged into
-  the computer in `useGamepad`).
+  the computer in `useGamepad`, the levels made on the Learn pages in `useOwnLevels`).
   Components may import types and pure helpers.
 - `src/components/docs/`, `src/app/(site)/docs/`: the Docs, with screenshots in `public/docs/`.
   **Every block** (`/docs/every-block`) comes from `src/lib/blocks/reference.ts`: when you add a

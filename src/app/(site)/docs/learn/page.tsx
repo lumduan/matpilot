@@ -160,6 +160,82 @@ export default function LearnDocs() {
         />
       </section>
 
+      <section className="doc-section" aria-labelledby="own-title">
+        <h2 id="own-title">Make your own level</h2>
+        <p>
+          Make a problem for a friend to solve, and share it. At the end of the Learn page, under{' '}
+          <strong>Your levels</strong>, press <strong>➕ Make a level</strong>. Or start from a
+          level of the course: open it and press{' '}
+          <strong>✏️ Make your own version of this level</strong>, which copies its mat, goals,
+          blocks and words for you to change.
+        </p>
+        <Shot
+          name="learn-maker"
+          alt="The level maker: a mat with the robot, a block, a black line, a parcel, a flower bed and the Green house, which is chosen, with its name, colour and numbers beside it."
+          marks={[
+            { at: 'add', label: 'Add a coloured zone, a black line, a parcel or a block.' },
+            {
+              at: 'piece',
+              label:
+                'Press a piece to choose it and drag it. Drag a zone’s corner to size it, a line’s points to bend it, and the robot’s blue dot to turn it.',
+            },
+            {
+              at: 'tabs',
+              label: 'The mat’s pieces, the goals, the blocks the level gives, and its words.',
+            },
+            { at: 'fields', label: 'The chosen piece’s numbers, in millimetres.' },
+            { at: 'try', label: 'Play the level yourself, to show it can be done.' },
+          ]}
+        />
+
+        <ol className="doc-numbered">
+          <li>
+            <strong>Mat:</strong> add zones, lines, parcels and blocks, and put the robot where it
+            starts. Pieces move in steps of 10 mm; the arrow keys move the chosen one too. Every
+            number can be typed, in millimetres from the mat’s bottom-left corner, and the mat can
+            be any size from 300 mm to a WRO table. A small parcel (32 mm) is one the claw can
+            carry; a big one (60 mm) is for pushing. Name a zone “… house”, “flower bed”, “park” or
+            “city block” and the 3D view puts a little house, flowers, trees or a building there. A
+            zone can be <strong>not drawn on the mat</strong>: a place a goal checks, such as just
+            before a line, shown dashed.
+          </li>
+          <li>
+            <strong>Goals:</strong> what a run must do to pass: stop in a zone, keep off one, pass
+            over one, get a parcel into one, carry a parcel with the claw, never bump into anything,
+            end facing a way, or use a kind of block.
+          </li>
+          <li>
+            <strong>Blocks:</strong> the blocks the level gives. Fewer blocks make it harder.
+          </li>
+          <li>
+            <strong>Words:</strong> its title and kind (Build it, Fix the bug or Challenge), the
+            story, the goal in a sentence, up to three hints, the time limit, and, if you like, who
+            made it.
+          </li>
+          <li>
+            <strong>▶ Try it</strong> plays the level. Pass it to show it can be done: the number of
+            blocks you pass with becomes its three stars, and a pass with fewer blocks lowers it.
+            Change the mat, the goals, the blocks or the time, and it must be tried again. For a Fix
+            the bug level, make the program with its mistake here and press{' '}
+            <strong>Use these blocks as the starting program</strong>.
+          </li>
+          <li>
+            <strong>Save…</strong> keeps the level as a file on this computer (
+            <code>.matpilot-level.json</code>), or in your team’s GitHub folder, beside your
+            programs (see <Link href="/docs/grown-ups#github-title">For grown-ups</Link> for setting
+            GitHub up). On the Learn page, <strong>Load a level…</strong> opens one from a file or
+            from GitHub, to play or to change. A level someone else made can be changed:{' '}
+            <strong>Make a copy</strong> first, to keep theirs as it is.
+          </li>
+        </ol>
+        <p>
+          Levels you make stay in this browser, up to 50, as you make them. A file you load is
+          checked first: a level that is not whole, or that offers a block MatPilot does not know,
+          is not opened. A name in <strong>Made by</strong> goes with the file, so leave it empty to
+          keep a name private.
+        </p>
+      </section>
+
       <section className="doc-section" aria-labelledby="robot-title">
         <h2 id="robot-title">The robot</h2>
         <p>

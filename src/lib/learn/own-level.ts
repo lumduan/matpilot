@@ -1,0 +1,614 @@
+/**
+ * A level made on the Learn pages (ADR 0023): the course's pieces (a mat drawn from shapes, the
+ * robot's start, goals, blocks to offer, words), kept in this browser and shared as a file. It
+ * becomes an ordinary `Level` (`ownToLevel`), so it is played by the course's page with the same
+ * robot, simulation and stars.
+ *
+ * A level is proved when its maker has passed it (▶ Try it): the passing program is its solution
+ * and sets its best. The proof holds for the level as it was tried: `fingerprint` covers everything
+ * that decides whether a program passes, and a change to any of it undoes the proof.
+ */
+import { DEFAULT_LEVEL_SECONDS, type Goal, type Level } from './level';
+import { DEFAULT_OWN_BLOCKS, OWN_BLOCKS, allowedTypes, ownToolbox, notOffered } from './own-blocks';
+import { PROGRAM_BLOCK, programShape, type BlockState, type WorkspaceState } from './program';
+import type { Obstacle, Parcel, Road, Scene, SceneColour, Zone } from './scene';
+
+export type OwnKind = 'build' | 'fix' | 'challenge';
+
+export interface OwnStart {
+  readonly xMm: number;
+  readonly yMm: number;
+  readonly headingDeg: number;
+}
+
+export interface OwnLevel {
+  /** `own-` and eight letters or digits; the page's address and the progress's key. */
+  readonly id: string;
+  readonly title: string;
+  readonly kind: OwnKind;
+  readonly story: string;
+  /** What to do, in one sentence. */
+  readonly goal: string;
+  readonly hints: readonly string[];
+  /** Optional, and travels in the file (D9). */
+  readonly madeBy: string;
+  readonly scene: Scene;
+  readonly start: OwnStart;
+  /** The blocks offered, by their ids in ./own-blocks.ts. */
+  readonly blocks: readonly string[];
+  /** The level's variables, for the variable blocks. */
+  readonly variables: readonly string[];
+  readonly goals: readonly Goal[];
+  /** A run stops after this long. */
+  readonly seconds: number;
+  /** The program the level starts with (a Fix the bug level's mistake); `null` for none. */
+  readonly program: WorkspaceState | null;
+  /** The maker's passing program, from ▶ Try it; `null` before. */
+  readonly solution: WorkspaceState | null;
+  /** The fingerprint of the level the solution passed; the proof holds while it is the same. */
+  readonly provedFor: string | null;
+  /** When it was last changed (ISO). */
+  readonly updatedAt: string;
+}
+
+/** The limits of a made level (D6): what the maker allows, and a file must keep to. */
+export const OWN_LIMITS = {
+  title: 60,
+  story: 500,
+  goal: 200,
+  hint: 200,
+  hints: 3,
+  madeBy: 40,
+  label: 30,
+  zones: 24,
+  roads: 16,
+  // The course's curved roads have up to 42 points (units/lines.ts arcs).
+  roadPoints: 64,
+  parcels: 8,
+  obstacles: 12,
+  goals: 10,
+  variables: 3,
+  matMinMm: 300,
+  matMaxWidthMm: 2400,
+  matMaxHeightMm: 1800,
+  roadMinWidthMm: 10,
+  roadMaxWidthMm: 50,
+  pieceMinMm: 20,
+  obstacleMaxHeightMm: 200,
+  secondsMin: 5,
+  secondsMax: 180,
+} as const;
+
+/** The address of a made level's maker, and of playing it (`try`: its maker is trying it). */
+export const makerHref = (id: string) => `/learn/make?level=${id}`;
+export const playHref = (id: string, trying = false) =>
+  `/learn/play?level=${id}${trying ? '&try=1' : ''}`;
+
+/** The unit a made level is in, for the level page (it is not one of the course's units). */
+export const OWN_UNIT = 'own';
+
+/** Stars for an unproved level: any pass earns three (no best is known). */
+export const UNPROVED_BEST = 1000;
+
+/** A variable's name: a small letter, then small letters, digits or _. */
+export const VARIABLE_NAME = /^[a-z][a-z0-9_]{0,15}$/;
+
+export const SCENE_COLOURS: readonly SceneColour[] = [
+  'green',
+  'red',
+  'blue',
+  'yellow',
+  'grey',
+  'orange',
+  'purple',
+];
+
+const LETTERS = 'abcdefghijklmnopqrstuvwxyz0123456789';
+
+/** A new level's id: `own-` and eight letters or digits. */
+export function newOwnId(random: () => number = Math.random): string {
+  let id = 'own-';
+  for (let k = 0; k < 8; k += 1) id += LETTERS[Math.floor(random() * LETTERS.length)];
+  return id;
+}
+
+export const OWN_ID = /^own-[a-z0-9]{8}$/;
+
+/** Parcel Town's size, as the course's first units (1200 × 900 mm with a grid). */
+export const NEW_MAT = { widthMm: 1200, heightMm: 900 } as const;
+
+/** A new level: the robot on an empty town mat, with move and turn. */
+export function newOwnLevel(id: string, now: string): OwnLevel {
+  return {
+    id,
+    title: 'My level',
+    kind: 'build',
+    story: '',
+    goal: '',
+    hints: [],
+    madeBy: '',
+    scene: {
+      widthMm: NEW_MAT.widthMm,
+      heightMm: NEW_MAT.heightMm,
+      walls: false,
+      grid: true,
+      zones: [],
+      roads: [],
+      parcels: [],
+      obstacles: [],
+    },
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: DEFAULT_OWN_BLOCKS,
+    variables: [],
+    goals: [],
+    seconds: DEFAULT_LEVEL_SECONDS,
+    program: null,
+    solution: null,
+    provedFor: null,
+    updatedAt: now,
+  };
+}
+
+/** The first free id `prefix-N`. */
+function freeId(prefix: string, taken: readonly string[]): string {
+  for (let n = 1; ; n += 1) {
+    const id = `${prefix}-${n}`;
+    if (!taken.includes(id)) return id;
+  }
+}
+
+const capital = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
+
+/** A place near the mat's middle, moved along for each piece already there. */
+function nearMiddle(scene: Scene, count: number, size: number) {
+  const step = (count % 5) * 60;
+  return {
+    x: Math.round((scene.widthMm / 2 - size / 2 + step) / 10) * 10,
+    y: Math.round((scene.heightMm / 2 - size / 2 - step) / 10) * 10,
+  };
+}
+
+/** A new coloured zone, 200 × 200 mm, near the middle. */
+export function newZone(scene: Scene, colour: SceneColour = 'green'): Zone {
+  const at = nearMiddle(scene, scene.zones.length, 200);
+  return {
+    id: freeId(
+      'zone',
+      scene.zones.map((zone) => zone.id),
+    ),
+    label: `${capital(colour)} area`,
+    kind: 'goal',
+    colour,
+    xMm: at.x,
+    yMm: at.y,
+    widthMm: 200,
+    heightMm: 200,
+  };
+}
+
+/** A new black line, 20 mm wide as on a WRO mat, across the middle. */
+export function newRoad(scene: Scene): Road {
+  const y = Math.round(scene.heightMm / 2 / 10) * 10 - (scene.roads.length % 4) * 100;
+  return {
+    points: [
+      [100, Math.max(50, y)],
+      [scene.widthMm - 100, Math.max(50, y)],
+    ],
+    widthMm: 20,
+  };
+}
+
+/**
+ * A parcel's two sizes: small, which the claw carries (two 2 × 4 bricks side by side, four
+ * layers high, as in unit 7), and big, which the robot pushes (as in level 1-4).
+ */
+export const PARCEL_SIZES = {
+  small: { sizeMm: 32, heightMm: 40, massG: 40 },
+  big: { sizeMm: 60, heightMm: 60, massG: 50 },
+} as const;
+
+export function newParcel(scene: Scene, colour: SceneColour = 'blue'): Parcel {
+  const at = nearMiddle(scene, scene.parcels.length, 0);
+  return {
+    id: freeId(
+      'parcel',
+      scene.parcels.map((parcel) => parcel.id),
+    ),
+    label: `${colour} parcel`,
+    colour,
+    xMm: at.x + 100,
+    yMm: at.y,
+    ...PARCEL_SIZES.small,
+  };
+}
+
+/** A block that does not move: 60 × 200 mm, 80 mm high, as level 10-6's barrier. */
+export function newObstacle(scene: Scene): Obstacle {
+  const at = nearMiddle(scene, scene.obstacles.length, 0);
+  return {
+    id: freeId(
+      'block',
+      scene.obstacles.map((block) => block.id),
+    ),
+    label: 'block',
+    xMm: at.x - 100,
+    yMm: at.y,
+    lengthMm: 60,
+    widthMm: 200,
+    heightMm: 80,
+  };
+}
+
+/** The blocks under "when the program starts", as a level's starting program holds them. */
+function startBlocks(state: WorkspaceState | null): BlockState[] {
+  const start = state?.blocks?.blocks?.find((block) => block.type === PROGRAM_BLOCK);
+  const first = start?.next?.block;
+  return first ? [first] : [];
+}
+
+/** Whether the level is proved: its maker passed it as it is now. */
+export const isProved = (level: OwnLevel): boolean =>
+  level.solution !== null && level.provedFor === fingerprint(level);
+
+/** The blocks of the maker's passing program: three stars at that many or fewer. */
+export function provedBest(level: OwnLevel): number | null {
+  return isProved(level) ? programShape(level.solution).blocks.length : null;
+}
+
+/** The made level as a course level, for the level page (ADR 0023 D2). */
+export function ownToLevel(level: OwnLevel): Level {
+  return {
+    id: level.id,
+    unit: OWN_UNIT,
+    title: level.title.trim() || 'My level',
+    kind: level.kind,
+    story: level.story,
+    goal: level.goal.trim() || goalSentence(level),
+    scene: level.scene,
+    start: level.start,
+    blocks: ownToolbox(level.blocks, level.variables),
+    program: startBlocks(level.program),
+    goals: level.goals,
+    best: provedBest(level) ?? UNPROVED_BEST,
+    hints: level.hints.filter((hint) => hint.trim() !== ''),
+    solution: [],
+    // A time limit of its own is said after a pass, as the missions' is.
+    ...(level.seconds !== DEFAULT_LEVEL_SECONDS ? { seconds: level.seconds } : {}),
+    ...(level.variables.length > 0 ? { variables: level.variables } : {}),
+  };
+}
+
+/** A goal in words, as the maker's list and the level's goal sentence say it. */
+export function goalWords(goal: Goal, scene: Scene): string {
+  const zone = (id: string) => scene.zones.find((each) => each.id === id)?.label ?? '(no zone)';
+  const parcel = (id: string) =>
+    scene.parcels.find((each) => each.id === id)?.label ?? '(no parcel)';
+  switch (goal.kind) {
+    case 'robot-in':
+      return `Stop in the ${zone(goal.zone)}`;
+    case 'robot-inside':
+      return `Stop with the whole robot inside the ${zone(goal.zone)}`;
+    case 'avoid':
+      return `Keep off the ${zone(goal.zone)}`;
+    case 'visit':
+      return `Pass over the ${zone(goal.zone)}`;
+    case 'parcel-in':
+      return `Get the ${parcel(goal.parcel)} into the ${zone(goal.zone)}`;
+    case 'carried':
+      return `Carry the ${parcel(goal.parcel)} with the claw, and let it go`;
+    case 'no-bump':
+      return 'Never bump into a block or the wall';
+    case 'facing':
+      return `End facing ${headingWords(goal.headingDeg)}`;
+    case 'uses':
+      return `Use a “${goal.name}” block`;
+  }
+}
+
+/** A heading in words: right, up, left or down the mat, or degrees. */
+export function headingWords(headingDeg: number): string {
+  const d = (((Math.round(headingDeg) % 360) + 360) % 360) as number;
+  const named: Record<number, string> = {
+    0: 'right (→)',
+    90: 'up the mat (↑)',
+    180: 'left (←)',
+    270: 'down the mat (↓)',
+  };
+  return named[d] ?? `${d}° on the mat`;
+}
+
+/** The goal sentence when the maker wrote none: the goals, joined. */
+export function goalSentence(level: OwnLevel): string {
+  if (level.goals.length === 0) return 'Make the robot do the job.';
+  const words = level.goals.map((goal, index) => {
+    const said = goalWords(goal, level.scene);
+    return index === 0 ? said : said.charAt(0).toLowerCase() + said.slice(1);
+  });
+  const joined =
+    words.length === 1 ? words[0]! : `${words.slice(0, -1).join(', ')} and ${words.at(-1)!}`;
+  return `${joined}.`;
+}
+
+/** JSON with every object's keys in order, so the same level always reads the same. */
+function canonical(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
+  if (value && typeof value === 'object') {
+    const entries = Object.entries(value as Record<string, unknown>)
+      .filter(([, each]) => each !== undefined)
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+    return `{${entries.map(([key, each]) => `${JSON.stringify(key)}:${canonical(each)}`).join(',')}}`;
+  }
+  return JSON.stringify(value);
+}
+
+/** FNV-1a, 32 bits, as eight hex digits. */
+function fnv1a(text: string): string {
+  let hash = 0x811c9dc5;
+  for (let k = 0; k < text.length; k += 1) {
+    hash ^= text.charCodeAt(k);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(16).padStart(8, '0');
+}
+
+/**
+ * What decides whether a program passes (D4): the mat, the start, the goals, the blocks offered,
+ * the variables and the time limit. Words, hints and the starting program are not in it.
+ */
+export function fingerprint(level: OwnLevel): string {
+  const decides = canonical({
+    scene: level.scene,
+    start: level.start,
+    goals: level.goals,
+    blocks: [...level.blocks].sort(),
+    variables: level.variables,
+    seconds: level.seconds,
+  });
+  return `${fnv1a(decides)}-${decides.length.toString(16)}`;
+}
+
+/** The robot's outline (../robots/shape.ts footprint), ROBOT frame, mm. */
+export interface Outline {
+  readonly minX: number;
+  readonly maxX: number;
+  readonly minY: number;
+  readonly maxY: number;
+}
+
+/** The robot's corners at its start, MAT frame. */
+function robotCorners(start: OwnStart, outline: Outline): (readonly [number, number])[] {
+  const a = (start.headingDeg * Math.PI) / 180;
+  const cos = Math.cos(a);
+  const sin = Math.sin(a);
+  return [
+    [outline.minX, outline.minY],
+    [outline.maxX, outline.minY],
+    [outline.maxX, outline.maxY],
+    [outline.minX, outline.maxY],
+  ].map(([x, y]) => [start.xMm + x! * cos - y! * sin, start.yMm + x! * sin + y! * cos] as const);
+}
+
+/** Whether a convex polygon and an axis-square box overlap (separating axes). */
+function polygonMeetsBox(
+  corners: readonly (readonly [number, number])[],
+  box: { minX: number; maxX: number; minY: number; maxY: number },
+): boolean {
+  const xs = corners.map(([x]) => x);
+  const ys = corners.map(([, y]) => y);
+  if (Math.max(...xs) <= box.minX || Math.min(...xs) >= box.maxX) return false;
+  if (Math.max(...ys) <= box.minY || Math.min(...ys) >= box.maxY) return false;
+  const boxCorners: (readonly [number, number])[] = [
+    [box.minX, box.minY],
+    [box.maxX, box.minY],
+    [box.maxX, box.maxY],
+    [box.minX, box.maxY],
+  ];
+  for (let k = 0; k < corners.length; k += 1) {
+    const [ax, ay] = corners[k]!;
+    const [bx, by] = corners[(k + 1) % corners.length]!;
+    const nx = -(by - ay);
+    const ny = bx - ax;
+    const project = (points: readonly (readonly [number, number])[]) =>
+      points.map(([x, y]) => x * nx + y * ny);
+    const p = project(corners);
+    const q = project(boxCorners);
+    if (Math.max(...p) <= Math.min(...q) || Math.max(...q) <= Math.min(...p)) return false;
+  }
+  return true;
+}
+
+/**
+ * What stops the level being played, in words, for the maker (and a file's check): an empty
+ * level, a goal without its zone, the robot off the mat or on a block. With the robot's outline,
+ * the robot's corners are checked too.
+ */
+export function levelProblems(level: OwnLevel, outline: Outline | null = null): string[] {
+  const problems: string[] = [];
+  const { scene, start } = level;
+  const zones = new Set(scene.zones.map((zone) => zone.id));
+  const parcels = new Set(scene.parcels.map((parcel) => parcel.id));
+  if (level.title.trim() === '') problems.push('Give the level a title.');
+  if (level.blocks.length === 0) problems.push('Choose at least one block for the level.');
+  if (level.goals.length === 0) problems.push('Add at least one goal.');
+  level.goals.forEach((goal, index) => {
+    if ('zone' in goal && !zones.has(goal.zone)) {
+      problems.push(`Goal ${index + 1}: choose a zone.`);
+    }
+    if ('parcel' in goal && !parcels.has(goal.parcel)) {
+      problems.push(`Goal ${index + 1}: choose a parcel.`);
+    }
+    if (goal.kind === 'carried' && !level.blocks.includes('claw-close')) {
+      problems.push(`Goal ${index + 1}: carrying needs the “close the claw” block.`);
+    }
+    if (goal.kind === 'uses' && !allowedTypes(level.blocks, level.variables).has(goal.block)) {
+      problems.push(`Goal ${index + 1}: the level does not offer a “${goal.name}” block.`);
+    }
+  });
+  const usesVariables = level.blocks.includes('variables');
+  if (usesVariables && level.variables.length === 0) {
+    problems.push('Name a variable for the variable blocks.');
+  }
+  const inside = (x: number, y: number) =>
+    x > 0 && x < scene.widthMm && y > 0 && y < scene.heightMm;
+  if (!inside(start.xMm, start.yMm)) {
+    problems.push('The robot must start on the mat.');
+  } else if (outline) {
+    const corners = robotCorners(start, outline);
+    if (corners.some(([x, y]) => !inside(x, y))) {
+      problems.push('Part of the robot is off the mat at the start: move it in.');
+    }
+    const solids = [
+      ...scene.obstacles.map((block) => ({
+        label: block.label,
+        minX: block.xMm - block.lengthMm / 2,
+        maxX: block.xMm + block.lengthMm / 2,
+        minY: block.yMm - block.widthMm / 2,
+        maxY: block.yMm + block.widthMm / 2,
+      })),
+      ...scene.parcels.map((parcel) => ({
+        label: parcel.label,
+        minX: parcel.xMm - parcel.sizeMm / 2,
+        maxX: parcel.xMm + parcel.sizeMm / 2,
+        minY: parcel.yMm - parcel.sizeMm / 2,
+        maxY: parcel.yMm + parcel.sizeMm / 2,
+      })),
+    ];
+    for (const solid of solids) {
+      if (polygonMeetsBox(corners, solid)) {
+        problems.push(`The robot starts on top of the ${solid.label}: move one of them.`);
+      }
+    }
+  }
+  const allowed = allowedTypes(level.blocks, level.variables);
+  if (level.program && notOffered(level.program, allowed).length > 0) {
+    problems.push(
+      'The starting program has a block the level no longer offers: offer it again, or make the starting program again in ▶ Try it.',
+    );
+  }
+  if (level.kind === 'fix' && startBlocks(level.program).length === 0) {
+    problems.push(
+      'A Fix the bug level starts with a program: make one in ▶ Try it and press “Use these blocks as the starting program”.',
+    );
+  }
+  return problems;
+}
+
+/** The level with `change` made, and the time it was made. */
+export const changed = (level: OwnLevel, change: Partial<OwnLevel>, now: string): OwnLevel => ({
+  ...level,
+  ...change,
+  updatedAt: now,
+});
+
+/** A copy to change (D10): a new id, "(copy)" on its title, and the same proof. */
+export function copyOf(level: OwnLevel, id: string, now: string): OwnLevel {
+  const title = `${level.title} (copy)`.slice(0, OWN_LIMITS.title);
+  return { ...level, id, title, updatedAt: now };
+}
+
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(Math.max(value, min), Math.max(min, max));
+
+/** Every piece and the robot moved onto the mat, after the mat was made smaller. */
+export function fitScene(level: OwnLevel): OwnLevel {
+  const { scene } = level;
+  const W = scene.widthMm;
+  const H = scene.heightMm;
+  const zones = scene.zones.map((zone) => {
+    const widthMm = Math.min(zone.widthMm, W);
+    const heightMm = Math.min(zone.heightMm, H);
+    return {
+      ...zone,
+      widthMm,
+      heightMm,
+      xMm: clamp(zone.xMm, 0, W - widthMm),
+      yMm: clamp(zone.yMm, 0, H - heightMm),
+    };
+  });
+  const roads = scene.roads.map((road) => ({
+    ...road,
+    points: road.points.map(([x, y]) => [clamp(x, 0, W), clamp(y, 0, H)] as const),
+  }));
+  const parcels = scene.parcels.map((parcel) => ({
+    ...parcel,
+    xMm: clamp(parcel.xMm, parcel.sizeMm / 2, W - parcel.sizeMm / 2),
+    yMm: clamp(parcel.yMm, parcel.sizeMm / 2, H - parcel.sizeMm / 2),
+  }));
+  const obstacles = scene.obstacles.map((block) => {
+    const lengthMm = Math.min(block.lengthMm, W);
+    const widthMm = Math.min(block.widthMm, H);
+    return {
+      ...block,
+      lengthMm,
+      widthMm,
+      xMm: clamp(block.xMm, lengthMm / 2, W - lengthMm / 2),
+      yMm: clamp(block.yMm, widthMm / 2, H - widthMm / 2),
+    };
+  });
+  return {
+    ...level,
+    scene: { ...scene, zones, roads, parcels, obstacles },
+    start: {
+      ...level.start,
+      xMm: clamp(level.start.xMm, 1, W - 1),
+      yMm: clamp(level.start.yMm, 1, H - 1),
+    },
+  };
+}
+
+/**
+ * The level proved by a passing program (D4): kept as its solution, unless the level is already
+ * proved, as it is, by one with fewer blocks, or the program uses a block the level does not offer.
+ */
+export function withProof(level: OwnLevel, program: WorkspaceState, now: string): OwnLevel {
+  // A program with a block the level does not offer (left from before) proves nothing.
+  if (notOffered(program, allowedTypes(level.blocks, level.variables)).length > 0) return level;
+  const blocks = programShape(program).blocks.length;
+  const best = provedBest(level);
+  if (best !== null && best <= blocks) return level;
+  return { ...level, solution: program, provedFor: fingerprint(level), updatedAt: now };
+}
+
+/** The goals' kinds as the maker's list names them. */
+export const GOAL_KIND_WORDS: readonly (readonly [Goal['kind'], string])[] = [
+  ['robot-in', 'The robot stops in a zone'],
+  ['robot-inside', 'The whole robot stops inside a zone'],
+  ['avoid', 'The robot keeps off a zone'],
+  ['visit', 'The robot passes over a zone'],
+  ['parcel-in', 'A parcel ends in a zone'],
+  ['carried', 'The claw carries a parcel and lets it go'],
+  ['no-bump', 'The robot never bumps into anything'],
+  ['facing', 'The robot ends facing a way'],
+  ['uses', 'The program uses a kind of block'],
+];
+
+/** A goal of this kind, naming the mat's first zone and parcel, and the level's first block. */
+export function goalOfKind(kind: Goal['kind'], level: OwnLevel, was?: Goal): Goal {
+  const zone =
+    (was && 'zone' in was ? was.zone : undefined) ??
+    level.scene.zones.find((each) => each.kind === 'goal')?.id ??
+    level.scene.zones[0]?.id ??
+    '';
+  const parcel =
+    (was && 'parcel' in was ? was.parcel : undefined) ?? level.scene.parcels[0]?.id ?? '';
+  switch (kind) {
+    case 'robot-in':
+    case 'robot-inside':
+    case 'avoid':
+    case 'visit':
+      return { kind, zone };
+    case 'parcel-in':
+      return { kind, parcel, zone };
+    case 'carried':
+      return { kind, parcel };
+    case 'no-bump':
+      return { kind };
+    case 'facing':
+      return { kind, headingDeg: 90, withinDeg: 20 };
+    case 'uses': {
+      const offered = OWN_BLOCKS.find((block) => block.uses && level.blocks.includes(block.id));
+      const uses = offered?.uses ?? { type: 'controls_repeat_ext', name: 'repeat' };
+      return { kind, block: uses.type, name: uses.name };
+    }
+  }
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GitHubClient } from './client';
-import { MAT_FILES, ROBOT_FILES, hasEnding, listFiles } from './files';
+import { LEVEL_FILES, MAT_FILES, ROBOT_FILES, hasEnding, listFiles } from './files';
 
 describe('MatPilot files on GitHub', () => {
   it('tells programs, robots and mats apart by their endings', () => {
@@ -8,6 +8,8 @@ describe('MatPilot files on GitHub', () => {
     expect(hasEnding('Rover.matpilot.json', ROBOT_FILES)).toBe(false);
     expect(hasEnding('WRO.matpilot-mat.json', MAT_FILES)).toBe(true);
     expect(hasEnding('.matpilot-mat.json', MAT_FILES)).toBe(false);
+    expect(hasEnding('Busy day.matpilot-level.json', LEVEL_FILES)).toBe(true);
+    expect(hasEnding('Busy day.matpilot-level.json', MAT_FILES)).toBe(false);
   });
 
   it('lists only the files of one kind, by name', async () => {

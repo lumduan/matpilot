@@ -1,0 +1,383 @@
+/**
+ * A made level's file, `<name>.matpilot-level.json` (ADR 0023 D6): the level's data and when it
+ * was saved. A shared file is someone else's data, so everything in it is checked as it is read:
+ * the lengths of its words, the number of its pieces, the mat's size, every piece on the mat,
+ * every goal's zone and parcel, and its programs' blocks. A file that fails is refused, with the
+ * reason in words. The same check, more forgiving, reads the levels kept in this browser.
+ */
+import { LEVEL_FILES } from '../github/files';
+import type { Goal } from './level';
+import { OWN_BLOCKS, allowedTypes, cleanProgram, notOffered, ownBlock } from './own-blocks';
+import {
+  OWN_ID,
+  OWN_LIMITS,
+  SCENE_COLOURS,
+  VARIABLE_NAME,
+  fitScene,
+  type OwnKind,
+  type OwnLevel,
+} from './own-level';
+import type { WorkspaceState } from './program';
+import type { Obstacle, Parcel, Road, Scene, SceneColour, Zone, ZoneKind } from './scene';
+
+export const LEVEL_FILE_FORMAT = 'matpilot-level';
+export const LEVEL_FILE_VERSION = 1;
+export const LEVEL_FILE_EXTENSION = LEVEL_FILES.extension;
+/** Larger than any made level (two programs of the most blocks, and the words). */
+export const MAX_LEVEL_FILE_BYTES = 1_000_000;
+
+export type ReadLevel =
+  | { readonly ok: true; readonly level: OwnLevel }
+  | { readonly ok: false; readonly message: string };
+
+/** The file's text: the format, its version, when it was saved, and the level. */
+export function levelFileText(level: OwnLevel, savedAt: string): string {
+  return `${JSON.stringify(
+    { format: LEVEL_FILE_FORMAT, version: LEVEL_FILE_VERSION, savedAt, level },
+    null,
+    2,
+  )}\n`;
+}
+
+/** A level's name made safe for a file name, like a mat's. */
+export function cleanLevelName(name: string): string {
+  return Array.from(
+    name
+      .replace(/[\u0000-\u001f\u007f/\\:*?"<>|]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .replace(/^\.+/, '')
+      .trim(),
+  )
+    .slice(0, OWN_LIMITS.title)
+    .join('')
+    .trim();
+}
+
+export const levelFileName = (name: string) =>
+  `${cleanLevelName(name) || 'My level'}${LEVEL_FILE_EXTENSION}`;
+
+export function parseLevelFile(text: string): ReadLevel {
+  if (text.length > MAX_LEVEL_FILE_BYTES) {
+    return { ok: false, message: 'This file is too large to be a MatPilot level.' };
+  }
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return { ok: false, message: 'This file is not a MatPilot level (it is not JSON).' };
+  }
+  if (!isObject(data) || data.format !== LEVEL_FILE_FORMAT) {
+    return { ok: false, message: 'This file is not a MatPilot level.' };
+  }
+  if (typeof data.version !== 'number' || data.version > LEVEL_FILE_VERSION) {
+    return {
+      ok: false,
+      message:
+        'This level was saved by a newer MatPilot. Reload the page to update, then try again.',
+    };
+  }
+  return readOwnLevel(data.level);
+}
+
+class Bad extends Error {}
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+function text(value: unknown, max: number, what: string, required = false): string {
+  if (value === undefined && !required) return '';
+  if (typeof value !== 'string') throw new Bad(`${what} is missing.`);
+  if (value.length > max) throw new Bad(`${what} is longer than ${max} letters.`);
+  return value;
+}
+
+function count(value: unknown, min: number, max: number, what: string): number {
+  if (typeof value !== 'number' || !Number.isFinite(value))
+    throw new Bad(`${what} is not a number.`);
+  if (value < min || value > max) throw new Bad(`${what} must be from ${min} to ${max}.`);
+  return value;
+}
+
+function list(value: unknown, max: number, what: string): unknown[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) throw new Bad(`${what} is not a list.`);
+  if (value.length > max) throw new Bad(`The level has more ${what} than ${max}.`);
+  return value;
+}
+
+function oneOf<T extends string>(value: unknown, options: readonly T[], what: string): T {
+  if (typeof value !== 'string' || !options.includes(value as T)) {
+    throw new Bad(`${what} is not one MatPilot knows.`);
+  }
+  return value as T;
+}
+
+const PIECE_ID = /^[a-z][a-z0-9-]{0,23}$/;
+
+function pieceId(value: unknown, taken: Set<string>, what: string): string {
+  if (typeof value !== 'string' || !PIECE_ID.test(value))
+    throw new Bad(`${what} has no proper id.`);
+  if (taken.has(value)) throw new Bad(`Two pieces of the mat are both called “${value}”.`);
+  taken.add(value);
+  return value;
+}
+
+const ZONE_KINDS: readonly ZoneKind[] = ['goal', 'keep-out', 'start', 'plain'];
+
+function readScene(value: unknown): Scene {
+  if (!isObject(value)) throw new Bad('The level has no mat.');
+  const widthMm = count(
+    value.widthMm,
+    OWN_LIMITS.matMinMm,
+    OWN_LIMITS.matMaxWidthMm,
+    'The mat’s width',
+  );
+  const heightMm = count(
+    value.heightMm,
+    OWN_LIMITS.matMinMm,
+    OWN_LIMITS.matMaxHeightMm,
+    'The mat’s height',
+  );
+  const across = (x: unknown, what: string) => count(x, 0, widthMm, what);
+  const up = (y: unknown, what: string) => count(y, 0, heightMm, what);
+  const ids = new Set<string>();
+  const zones = list(value.zones, OWN_LIMITS.zones, 'zones').map((each, index): Zone => {
+    const what = `Zone ${index + 1}`;
+    if (!isObject(each)) throw new Bad(`${what} is not a zone.`);
+    const xMm = across(each.xMm, `${what}’s place`);
+    const yMm = up(each.yMm, `${what}’s place`);
+    const widthMm = count(
+      each.widthMm,
+      OWN_LIMITS.pieceMinMm,
+      OWN_LIMITS.matMaxWidthMm,
+      `${what}’s width`,
+    );
+    const heightMm = count(
+      each.heightMm,
+      OWN_LIMITS.pieceMinMm,
+      OWN_LIMITS.matMaxHeightMm,
+      `${what}’s height`,
+    );
+    across(xMm + widthMm, `${what}’s right edge`);
+    up(yMm + heightMm, `${what}’s top edge`);
+    return {
+      id: pieceId(each.id, ids, what),
+      label: text(each.label, OWN_LIMITS.label, `${what}’s name`, true),
+      kind: oneOf(each.kind, ZONE_KINDS, `${what}’s kind`),
+      colour: oneOf<SceneColour>(each.colour, SCENE_COLOURS, `${what}’s colour`),
+      xMm,
+      yMm,
+      widthMm,
+      heightMm,
+      ...(each.hidden === true ? { hidden: true } : {}),
+    };
+  });
+  const roads = list(value.roads, OWN_LIMITS.roads, 'lines').map((each, index): Road => {
+    const what = `Line ${index + 1}`;
+    if (!isObject(each)) throw new Bad(`${what} is not a line.`);
+    const points = list(each.points, OWN_LIMITS.roadPoints, `points in ${what.toLowerCase()}`);
+    if (points.length < 2) throw new Bad(`${what} needs two points or more.`);
+    return {
+      widthMm: count(
+        each.widthMm,
+        OWN_LIMITS.roadMinWidthMm,
+        OWN_LIMITS.roadMaxWidthMm,
+        `${what}’s width`,
+      ),
+      points: points.map((point) => {
+        if (!Array.isArray(point) || point.length !== 2) throw new Bad(`${what} has a bad point.`);
+        return [across(point[0], `${what}’s point`), up(point[1], `${what}’s point`)] as const;
+      }),
+    };
+  });
+  const parcels = list(value.parcels, OWN_LIMITS.parcels, 'parcels').map((each, index): Parcel => {
+    const what = `Parcel ${index + 1}`;
+    if (!isObject(each)) throw new Bad(`${what} is not a parcel.`);
+    return {
+      id: pieceId(each.id, ids, what),
+      label: text(each.label, OWN_LIMITS.label, `${what}’s name`, true),
+      colour: oneOf<SceneColour>(each.colour, SCENE_COLOURS, `${what}’s colour`),
+      xMm: across(each.xMm, `${what}’s place`),
+      yMm: up(each.yMm, `${what}’s place`),
+      sizeMm: count(each.sizeMm, OWN_LIMITS.pieceMinMm, 200, `${what}’s size`),
+      heightMm: count(each.heightMm, 10, 200, `${what}’s height`),
+      massG: count(each.massG, 5, 1000, `${what}’s weight`),
+    };
+  });
+  const obstacles = list(value.obstacles, OWN_LIMITS.obstacles, 'blocks').map(
+    (each, index): Obstacle => {
+      const what = `Block ${index + 1}`;
+      if (!isObject(each)) throw new Bad(`${what} is not a block.`);
+      return {
+        id: pieceId(each.id, ids, what),
+        label: text(each.label, OWN_LIMITS.label, `${what}’s name`, true),
+        xMm: across(each.xMm, `${what}’s place`),
+        yMm: up(each.yMm, `${what}’s place`),
+        lengthMm: count(each.lengthMm, OWN_LIMITS.pieceMinMm, widthMm, `${what}’s length`),
+        widthMm: count(each.widthMm, OWN_LIMITS.pieceMinMm, heightMm, `${what}’s width`),
+        heightMm: count(each.heightMm, 10, OWN_LIMITS.obstacleMaxHeightMm, `${what}’s height`),
+      };
+    },
+  );
+  return {
+    widthMm,
+    heightMm,
+    walls: value.walls === true,
+    grid: value.grid === true,
+    zones,
+    roads,
+    parcels,
+    obstacles,
+  };
+}
+
+/** The goals' kinds, all of the course's (ADR 0023 D2). */
+const GOAL_KINDS: readonly Goal['kind'][] = [
+  'robot-in',
+  'robot-inside',
+  'avoid',
+  'visit',
+  'parcel-in',
+  'carried',
+  'no-bump',
+  'facing',
+  'uses',
+];
+
+/**
+ * A goal. The zone or parcel it names must be a proper id, but need not be on the mat: a level
+ * whose goal names a missing one is not finished, and is played only when mended in the maker
+ * (`levelProblems`), as the maker shows it while a goal's zone is still to choose.
+ */
+function readGoal(value: unknown, index: number): Goal {
+  const what = `Goal ${index + 1}`;
+  if (!isObject(value)) throw new Bad(`${what} is not a goal.`);
+  const kind = oneOf(value.kind, GOAL_KINDS, `${what}’s kind`);
+  const piece = (id: unknown, noun: string) => {
+    if (id === '' || (typeof id === 'string' && PIECE_ID.test(id))) return id;
+    throw new Bad(`${what} does not name a ${noun} properly.`);
+  };
+  switch (kind) {
+    case 'robot-in':
+    case 'robot-inside':
+    case 'avoid':
+    case 'visit':
+      return { kind, zone: piece(value.zone, 'zone') };
+    case 'parcel-in':
+      return { kind, parcel: piece(value.parcel, 'parcel'), zone: piece(value.zone, 'zone') };
+    case 'carried':
+      return { kind, parcel: piece(value.parcel, 'parcel') };
+    case 'no-bump':
+      return { kind };
+    case 'facing':
+      return {
+        kind,
+        headingDeg: count(value.headingDeg, -360, 360, `${what}’s way`),
+        withinDeg: count(value.withinDeg, 1, 90, `${what}’s margin`),
+      };
+    case 'uses': {
+      const block = OWN_BLOCKS.find((each) => each.uses?.type === value.block)?.uses;
+      if (!block) throw new Bad(`${what} asks for a block MatPilot does not know.`);
+      return { kind, block: block.type, name: block.name };
+    }
+  }
+}
+
+/** Where a level is read from: a file is someone else's data; this browser's are the maker's own. */
+export type ReadFrom = 'file' | 'browser';
+
+/**
+ * A program, rebuilt by `cleanProgram`. From a file, a program MatPilot cannot read is refused;
+ * in this browser it is left out, so the level stays.
+ */
+function readProgram(value: unknown, from: ReadFrom, what: string): WorkspaceState | null {
+  if (value === null || value === undefined) return null;
+  const cleaned = cleanProgram(value);
+  if (!cleaned.ok || cleaned.unknown.length > 0) {
+    if (from === 'browser') return null;
+    if (!cleaned.ok) {
+      throw new Bad(
+        cleaned.reason === 'too-big' ? `${what} is too big.` : `${what} is not a program.`,
+      );
+    }
+    throw new Bad(`${what} has a block MatPilot does not know (${cleaned.unknown[0]}).`);
+  }
+  return cleaned.state;
+}
+
+const KINDS: readonly OwnKind[] = ['build', 'fix', 'challenge'];
+
+/**
+ * A made level from a file or from this browser, checked (D6). What could break the page or the
+ * simulation is refused (or, in this browser, a program left out); what the maker itself can
+ * leave half-done, such as a goal whose zone is still to choose, is kept, and stops the level
+ * being played until it is mended. A piece hanging off the mat is moved on.
+ */
+export function readOwnLevel(value: unknown, from: ReadFrom = 'file'): ReadLevel {
+  try {
+    if (!isObject(value)) throw new Bad('The file has no level in it.');
+    if (typeof value.id !== 'string' || !OWN_ID.test(value.id)) {
+      throw new Bad('The level has no proper id.');
+    }
+    const scene = readScene(value.scene);
+    const start = value.start;
+    if (!isObject(start)) throw new Bad('The level does not say where the robot starts.');
+    const blocks = list(value.blocks, OWN_BLOCKS.length, 'blocks offered').map((id) => {
+      if (typeof id !== 'string' || !ownBlock(id)) {
+        throw new Bad('The level offers a block MatPilot does not know.');
+      }
+      return id;
+    });
+    const variables = list(value.variables, OWN_LIMITS.variables, 'variables').map((name) => {
+      if (typeof name !== 'string' || !VARIABLE_NAME.test(name)) {
+        throw new Bad('A variable’s name is not one MatPilot can use.');
+      }
+      return name;
+    });
+    const allowed = allowedTypes(blocks, variables);
+    const hints = list(value.hints, OWN_LIMITS.hints, 'hints').map((hint, index) =>
+      text(hint, OWN_LIMITS.hint, `Hint ${index + 1}`, true),
+    );
+    const kept = readProgram(value.solution, from, 'The maker’s solution');
+    const solution = kept && notOffered(kept, allowed).length === 0 ? kept : null;
+    const level: OwnLevel = {
+      id: value.id,
+      title: text(value.title, OWN_LIMITS.title, 'The title', true),
+      kind: oneOf(value.kind, KINDS, 'The level’s kind'),
+      story: text(value.story, OWN_LIMITS.story, 'The story'),
+      goal: text(value.goal, OWN_LIMITS.goal, 'The goal'),
+      hints,
+      madeBy: text(value.madeBy, OWN_LIMITS.madeBy, 'Made by'),
+      scene,
+      start: {
+        xMm: count(start.xMm, 0, scene.widthMm, 'The robot’s start'),
+        yMm: count(start.yMm, 0, scene.heightMm, 'The robot’s start'),
+        headingDeg: count(start.headingDeg, -360, 360, 'The robot’s heading'),
+      },
+      blocks: [...new Set(blocks)],
+      variables: [...new Set(variables)],
+      goals: list(value.goals, OWN_LIMITS.goals, 'goals').map((goal, index) =>
+        readGoal(goal, index),
+      ),
+      seconds: count(value.seconds, OWN_LIMITS.secondsMin, OWN_LIMITS.secondsMax, 'The time limit'),
+      program: readProgram(value.program, from, 'The starting program'),
+      solution,
+      // A proof holds only with a solution made of the level's own blocks (D4).
+      provedFor:
+        solution && typeof value.provedFor === 'string' && value.provedFor.length <= 40
+          ? value.provedFor
+          : null,
+      updatedAt:
+        typeof value.updatedAt === 'string' && value.updatedAt.length <= 40
+          ? value.updatedAt
+          : new Date(0).toISOString(),
+    };
+    return { ok: true, level: fitScene(level) };
+  } catch (error) {
+    return {
+      ok: false,
+      message: `This level cannot be opened: ${error instanceof Bad ? error.message : 'it is damaged.'}`,
+    };
+  }
+}

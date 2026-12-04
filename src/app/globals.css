@@ -6332,3 +6332,317 @@ code {
       'brief stage';
   }
 }
+
+/*
+ * Your levels and the level maker (ADR 0023): the mat drawn from its shapes on the left, the
+ * level's words, mat, goals and blocks in tabs on the right. On a phone they come one under the
+ * other.
+ */
+.learn-own-actions {
+  margin: 0.5rem 0 0.8rem;
+}
+
+.learn-own-level {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.learn-own-edit {
+  align-self: flex-start;
+  font-size: 0.85rem;
+}
+
+.learn-own-by {
+  color: var(--muted);
+}
+
+.learn-try-note p {
+  margin: 0 0 0.3rem;
+}
+
+.learn-try-note p:last-child {
+  margin-bottom: 0;
+}
+
+.learn-maker {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--bg);
+}
+
+.maker-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem;
+}
+
+.maker-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.maker-title-row h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.maker-proof {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.maker-proof-ok {
+  color: var(--ok-text);
+}
+
+.maker-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.maker-mat {
+  border-radius: 0.5rem;
+  outline: none;
+}
+
+.maker-mat:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.maker-mat-drawing {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  user-select: none;
+}
+
+.scene-piece {
+  cursor: grab;
+  touch-action: none;
+}
+
+.scene-piece[data-selected] {
+  filter: drop-shadow(0 0 3px #1f5fbf) drop-shadow(0 0 2px #1f5fbf);
+}
+
+.scene-handle {
+  fill: #ffffff;
+  stroke: #1f5fbf;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.maker-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.maker-tabs {
+  display: flex;
+  gap: 0.2rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.maker-tab {
+  padding: 0.45rem 0.7rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.maker-tab[aria-selected='true'] {
+  border-bottom-color: var(--accent);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.maker-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.maker-heading {
+  margin: 0.3rem 0 0;
+  font-size: 0.95rem;
+}
+
+.maker-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.maker-number {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.maker-number-input {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.maker-number .field-input {
+  width: 6.5rem;
+}
+
+.maker-unit {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.maker-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--surface);
+}
+
+.maker-fields .field-hint,
+.maker-panel > .field-hint {
+  margin: 0;
+}
+
+.maker-pieces {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.maker-pieces button[aria-pressed='true'] {
+  font-weight: 700;
+}
+
+.maker-kinds,
+.maker-block-group,
+.maker-colours {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.maker-colours {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.maker-colours legend {
+  width: 100%;
+  margin-bottom: 0.2rem;
+}
+
+.maker-colour {
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.maker-colour[aria-pressed='true'] {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+
+.maker-colour-green {
+  background: rgb(46 164 79);
+}
+
+.maker-colour-red {
+  background: rgb(214 48 49);
+}
+
+.maker-colour-blue {
+  background: rgb(41 98 216);
+}
+
+.maker-colour-yellow {
+  background: rgb(247 201 40);
+}
+
+.maker-colour-grey {
+  background: rgb(170 176 184);
+}
+
+.maker-colour-orange {
+  background: rgb(240 128 34);
+}
+
+.maker-colour-purple {
+  background: rgb(133 77 186);
+}
+
+.maker-goals,
+.maker-points {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.maker-goal {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
+.maker-more {
+  margin-top: 0.2rem;
+}
+
+@media (min-width: 900px) {
+  .learn-maker {
+    height: 100dvh;
+  }
+
+  .maker-body {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(20rem, 26rem);
+  }
+
+  .maker-stage,
+  .maker-side {
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+
+/* A made level's picture is its mat drawn flat: around it, the mat's own colour. */
+.learn-own-thumb {
+  background: rgb(250 250 247);
+}
+
+.learn-remix {
+  margin-top: 0.2rem;
+  font-size: 0.9rem;
+}

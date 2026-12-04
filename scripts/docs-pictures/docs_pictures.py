@@ -418,9 +418,26 @@ def robots_pictures(page, pictures, base):
     page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": HEIGHT, "deviceScaleFactor": 1, "mobile": False})
 
 
+# A made level for the maker's picture (ADR 0023): round a block to the Green house, past a
+# flower bed, with a parcel and a line on the mat.
+OWN_LEVEL = {
+    "id": "own-docs0001", "title": "Round the block", "kind": "challenge", "story": "The Green house is behind a block.",
+    "goal": "", "hints": [], "madeBy": "", "seconds": 30, "program": None, "solution": None, "provedFor": None,
+    "updatedAt": "2026-12-04T00:00:00.000Z", "blocks": ["move", "turn", "repeat"], "variables": [],
+    "scene": {"widthMm": 1200, "heightMm": 900, "walls": True, "grid": True,
+              "zones": [{"id": "zone-1", "label": "Green house", "kind": "goal", "colour": "green", "xMm": 900, "yMm": 350, "widthMm": 200, "heightMm": 200},
+                        {"id": "zone-2", "label": "flower bed", "kind": "keep-out", "colour": "red", "xMm": 420, "yMm": 80, "widthMm": 200, "heightMm": 160}],
+              "roads": [{"points": [[100, 750], [600, 750], [600, 620]], "widthMm": 20}],
+              "parcels": [{"id": "parcel-1", "label": "blue parcel", "colour": "blue", "xMm": 530, "yMm": 450, "sizeMm": 32, "heightMm": 40, "massG": 40}],
+              "obstacles": [{"id": "block-1", "label": "block", "xMm": 700, "yMm": 450, "lengthMm": 60, "widthMm": 200, "heightMm": 80}]},
+    "start": {"xMm": 200, "yMm": 450, "headingDeg": 0},
+    "goals": [{"kind": "robot-in", "zone": "zone-1"}, {"kind": "avoid", "zone": "zone-2"}, {"kind": "no-bump"}],
+}
+
+
 def learn_pictures(page, pictures, base):
-    """The Learn course (ADR 0022): the map, level 1-4 passed after a run, and level 8-4's
-    recording as its run plays back."""
+    """The Learn course (ADR 0022): the map, level 1-4 passed after a run, level 8-4's
+    recording as its run plays back, and a level being made (ADR 0023)."""
     page.go(f"{base}/learn")
     page.eval("localStorage.clear()")
     page.go(f"{base}/learn")
@@ -474,6 +491,22 @@ def learn_pictures(page, pictures, base):
         "drawing": centre(page, "document.querySelector('[data-testid=learn-tape] .controller-drawing')", 0.5, 0.5),
         "now": centre(page, "document.querySelector('.learn-tape-current')", 0.9, 0.5),
         "view": centre(page, by_testid("mat-3d"), 0.75, 0.3),
+    })
+    # A level being made (ADR 0023): its mat with a zone chosen, and the zone's numbers.
+    page.go(f"{base}/learn")
+    page.eval("localStorage.clear()")
+    page.eval(f"localStorage.setItem('matpilot.learn.own.v1', {json.dumps(json.dumps({'levels': [OWN_LEVEL]}))})")
+    page.go(f"{base}/learn/make?level={OWN_LEVEL['id']}")
+    page.until(f"!!{by_testid('maker-mat')}")
+    page.wait(1.5)
+    page.click(by_testid("piece-zone-1"))
+    page.wait(0.6)
+    pictures.save("learn-maker", page, clip=[0, 0, WIDTH, HEIGHT], marks={
+        "add": beside(page, by_testid("maker-add-block"), "right"),
+        "piece": centre(page, by_testid("piece-zone-1"), 0.5, 0.65),
+        "tabs": centre(page, by_testid("maker-tab-blocks"), 0.5, 0.9),
+        "fields": centre(page, by_testid("maker-fields"), 0.97, 0.06),
+        "try": beside(page, by_testid("maker-try"), "below"),
     })
     page.eval("localStorage.clear()")
 
