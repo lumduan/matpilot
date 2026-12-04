@@ -1,0 +1,65 @@
+# Phone and accessibility review, December 2026
+
+Done on 2026-12-05 on the built site (main after PR #139), by a read-only review in headless
+Chromium, and fixed in PR #141. MatPilot is used by children of about 8 to 10 with a parent, on
+computers, tablets and phones; Web Bluetooth needs Chrome on a computer, but Learn, the Docs and
+the editors should work on a phone.
+
+## How it was checked
+
+- 21 pages (the editors, Learn, a level, the maker, the hardware test and the ten Docs pages) at
+  375 × 667 and 390 × 844 (phones, touch), 768 × 1024 (tablet), 1280 × 800, 320 × 640 (WCAG
+  1.4.10's width) and 640 × 400 at twice the pixels (about 200 % zoom), in the light and dark
+  schemes.
+- Per page: sideways scroll, tap targets, names (Chrome's accessibility tree), text contrast
+  against the background actually behind it, headings and landmarks, 40 Tab presses with and
+  without focus, running animations under reduced motion, and screenshots looked at by eye. The
+  dialogs and panes were opened at phone width; nothing that talks to a hub or to GitHub was
+  pressed.
+
+## Found and fixed (PR #141)
+
+| Finding                                                                                                                                                          | Fix                                                                                                                                       |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| Phone: on `/blocks`, a category's blocks opened 691 px wide from the side toolbox, covering the whole workspace, cut off at the screen's edge                    | Under 600 px the categories go along the top, in one row that scrolls sideways, and a category's blocks open below them across the screen |
+| Phone: the Blocks page's status line ("Connect a hub to run the program.") was cut to "C…"                                                                       | It wraps onto its own row above the panel buttons                                                                                         |
+| WCAG 1.4.10: `/program` scrolled 67 px sideways at 320 px (the example picker was as wide as its longest option)                                                 | A card header's row and a select are never wider than the card                                                                            |
+| WCAG 1.4.3: the Docs' numbered marks, white on #d9480f, 4.3:1 (129 of them)                                                                                      | #c2410c, 5.2:1                                                                                                                            |
+| WCAG 1.4.3: the Learn map's level-kind badges, 90 % over the picture, 4.48:1 (60 of them); a phone rule for their size never applied                             | Opaque #c2410c; the dead rule removed                                                                                                     |
+| WCAG 1.4.3: placeholders in the dark scheme, Chrome's grey, 3.6:1                                                                                                | The muted text colour, 7.4:1 (5.7:1 light)                                                                                                |
+| WCAG 2.4.7: the pressed option of every two-way switch (Blocks/Python and others) showed no focus ring: an accent ring on an accent button                       | The pressed option's ring is the accent's text colour                                                                                     |
+| WCAG 1.4.11: Blockly's zoom, re-centre and bin at 40 % (1.5:1), its focus ring yellow on the light workspace (1.1:1), the "Advanced" arrow black on dark (1.3:1) | 75 %; the text colour in light (yellow kept in dark); the arrow inverted in dark                                                          |
+| Small targets: Blockly's category rows 22 px tall at a finger; "Set it up for real" tappable on its words only (22 px)                                           | 36 px rows on a touch screen; the whole row opens it                                                                                      |
+| Screen readers: emoji read aloud in names ("toolbox Set it up for real", "snake Python"); stars and unit progress labelled on a plain span                       | The emoji are hidden from them; the stars and progress are images with their labels                                                       |
+| iOS zooms into a text field under 16 px when it is tapped                                                                                                        | Text fields are 16 px on a phone                                                                                                          |
+| Reduced motion: the Python view's scroll to a line was always smooth                                                                                             | Instant when less motion is asked for                                                                                                     |
+
+The Docs pictures were retaken where these changed what they show.
+
+## Left open
+
+- **The Blocks page on a phone is still cramped**: about 270 px of bars above the workspace, and a
+  pane (Python, Monitor, Plotter, AI) takes 45 % of the height, so blocks cannot be edited while
+  one is open. Showing panes as a sheet over the workspace, or a more compact top bar, is a
+  design choice for the maintainer.
+- **Keyboard: Blockly's categories cannot be reached with Tab on `/blocks`**: Tab goes from the
+  search box into the workspace. Typing in Search opens the blocks, which Tab then reaches. Not
+  fixed: it is Blockly's keyboard navigation, and needs a look at how the search box takes the
+  toolbox's place.
+- **Levels' headings**: on a level page the page's `h1` is a hidden "Learn" and the level's title
+  is an `h2`.
+- **Smaller items**: undo and redo drawn over the top of the program on a narrow screen; the
+  device bar's line cut off on a phone; the Docs' menu takes four rows above each page on a
+  phone; the same page titles for an editor and its Docs page; number fields in blocks open a
+  letter keyboard on a phone (Blockly's field editor); dialogs open with the focus on Close.
+- **Passed, though small**: links and buttons between 24 and 44 px pass WCAG 2.5.8 (24 px or
+  spacing) but are small for children's fingers.
+
+## Checked and fine
+
+No other page scrolls sideways at any of the widths. Every page has `lang`, one `h1`, no skipped
+heading levels, `main` and `nav` landmarks, a title, and a viewport that allows zoom. Chrome's
+accessibility tree found no unnamed button, link, field or image. All other text passes contrast
+in both schemes. No Tab stop was invisible and there were no keyboard traps. Under reduced
+motion nothing animates. At 200 % the Learn pages, the maker and the Docs reflow cleanly. No page
+logged a console error.

@@ -58,7 +58,9 @@ export function TapeView({
 
   return (
     <section className="learn-tape" aria-labelledby="learn-tape-title" data-testid="learn-tape">
-      <h3 id="learn-tape-title">🎮 {own ? 'Your own recording' : 'The driver’s recording'}</h3>
+      <h3 id="learn-tape-title">
+        <span aria-hidden="true">🎮</span> {own ? 'Your own recording' : 'The driver’s recording'}
+      </h3>
       <div className="learn-tape-now">
         <ControllerDrawing profile={controllerProfile(null)} values={values} />
         <p role="status" data-testid="learn-tape-now">

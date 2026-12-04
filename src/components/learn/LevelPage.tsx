@@ -58,7 +58,7 @@ function MakeYourOwn({ level }: { level: Level }) {
         }}
         data-testid="learn-remix"
       >
-        ✏️ Make your own version of this level
+        <span aria-hidden="true">✏️</span> Make your own version of this level
       </button>
       {problem && (
         <p className="notice notice-error" role="alert">

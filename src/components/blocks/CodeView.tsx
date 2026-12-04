@@ -24,7 +24,11 @@ export function CodeView({
 }) {
   const markRef = useRef<HTMLSpanElement>(null);
   useEffect(() => {
-    if (mark) markRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    if (mark) {
+      // Smooth, unless the reader asked for less motion.
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      markRef.current?.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
+    }
   }, [mark]);
   const [coloured, setColoured] = useState<{
     readonly code: string;

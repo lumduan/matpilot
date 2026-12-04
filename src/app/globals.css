@@ -237,6 +237,13 @@ code {
   margin-bottom: 0.5rem;
 }
 
+/* A row in a card's header never wider than the card: a select as wide as its longest option
+   made the Program page scroll sideways on a phone. */
+.card-header > .button-row {
+  min-width: 0;
+  max-width: 100%;
+}
+
 /* Buttons */
 
 .button {
@@ -419,6 +426,7 @@ code {
 .select,
 .text-input {
   font: inherit;
+  max-width: 100%;
   padding: 0.4rem 0.6rem;
   border-radius: 0.4rem;
   border: 1px solid var(--border);
@@ -687,6 +695,12 @@ code {
 .segmented-option:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: -3px;
+}
+
+/* On the pressed option, whose background is the accent, the ring is the accent's text colour. */
+.segmented-option[aria-pressed='true']:focus-visible {
+  outline-color: var(--accent-text);
+  outline-offset: -5px;
 }
 
 .button-small {
@@ -1883,10 +1897,17 @@ code {
     overflow-y: auto;
   }
 
-  /* Four panel buttons fit beside the status on a phone. */
+  /* Four panel buttons fit beside the status on a phone; the status's words get a row of their
+     own above them, so they are read whole (cut to one line, a phone showed "C…"). */
   .studio-status {
-    gap: 0.5rem;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
     padding: 0.35rem 0.6rem;
+  }
+
+  .studio-status-text {
+    flex-basis: 100%;
+    white-space: normal;
   }
 
   .studio-toggles {
@@ -4764,7 +4785,7 @@ code {
   width: 1.35rem;
   height: 1.35rem;
   border-radius: 50%;
-  background: #d9480f;
+  background: #c2410c;
   color: #ffffff;
   font-size: 0.75rem;
   font-weight: 700;
@@ -4805,7 +4826,7 @@ code {
   width: 1.3rem;
   height: 1.3rem;
   border-radius: 50%;
-  background: #d9480f;
+  background: #c2410c;
   color: #ffffff;
   font-size: 0.75rem;
   font-weight: 700;
@@ -5745,12 +5766,6 @@ code {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.6rem;
   }
-
-  .learn-thumb-kind,
-  .learn-thumb-idea,
-  .learn-thumb-mats {
-    font-size: 0.62rem;
-  }
 }
 
 .learn-bubble {
@@ -5796,7 +5811,7 @@ code {
 .learn-thumb-kind {
   top: 0.3rem;
   right: 0.3rem;
-  background: rgb(194 65 12 / 90%);
+  background: #c2410c;
 }
 
 .learn-thumb-idea {
@@ -5894,16 +5909,22 @@ code {
 
 .learn-story,
 .learn-real-mat {
-  padding: 0.4rem 0.7rem;
+  padding: 0 0.7rem;
   border: 1px solid var(--border);
   border-radius: 0.5rem;
   background: var(--surface);
   font-size: 0.88rem;
 }
 
+/* The whole row is the summary, so a tap anywhere in it opens it (it was its words only). */
 .learn-real-mat summary {
+  padding: 0.55rem 0;
   cursor: pointer;
   font-weight: 700;
+}
+
+.learn-real-mat[open] {
+  padding-bottom: 0.4rem;
 }
 
 .learn-real-mat ul {
@@ -6645,4 +6666,68 @@ code {
 .learn-remix {
   margin-top: 0.2rem;
   font-size: 0.9rem;
+}
+
+/* --- Accessibility (a phone and accessibility audit, 2026-12-05) ----------------------------- */
+
+/* Placeholders readable in both schemes: Chrome's own grey was 3.6:1 on the dark fields. */
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+/* Blockly's zoom, re-centre and bin, clear enough to see: its 40 % was 1.5:1 on the workspace.
+   `div.injectionDiv` outweighs Blockly's own rules, which it adds after this file. */
+div.injectionDiv .blocklyZoom > image,
+div.injectionDiv .blocklyZoom > svg > image,
+div.injectionDiv .blocklyTrash > image,
+div.injectionDiv .blocklyTrashLid {
+  opacity: 0.75;
+}
+
+/* Blockly's keyboard focus ring: its yellow was 1.1:1 on the light workspace. */
+div.injectionDiv {
+  --blockly-active-node-color: var(--text);
+}
+
+@media (prefers-color-scheme: dark) {
+  div.injectionDiv {
+    --blockly-active-node-color: #fff200;
+  }
+
+  /* The "Advanced" category's arrow is black in Blockly's sprite: white on the dark toolbox. */
+  .blocklyToolboxCategoryIcon {
+    filter: invert(1);
+  }
+}
+
+/* On a touch screen, block categories a finger can hit: Blockly's rows are 22 px tall. */
+@media (pointer: coarse) {
+  div.injectionDiv .blocklyToolboxCategory {
+    height: 36px;
+    line-height: 36px;
+  }
+}
+
+/* On a phone the Blocks page's categories go along the top (useBlocksEditor): one row that
+   scrolls sideways, so the workspace keeps its height (wrapped, they took four rows). */
+@media (max-width: 599px) {
+  .blocks-workspace .blocklyToolboxCategoryGroup {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .blocks-workspace .blocklyToolboxCategoryContainer {
+    flex: none;
+  }
+}
+
+/* On a phone, text fields at 16 px: iOS zooms into a field written smaller when it is tapped. */
+@media (max-width: 599px) {
+  .text-input,
+  .select,
+  .mp-toolbox-search {
+    font-size: 16px;
+  }
 }

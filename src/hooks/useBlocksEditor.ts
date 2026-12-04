@@ -193,6 +193,9 @@ export function useBlocksEditor(
         const handle = createEditor({
           host: element,
           dark: scheme.matches,
+          // On a phone, the categories go along the top, as a Learn level's blocks do: at the
+          // side, a category's blocks opened wider than the screen and covered the workspace.
+          ...(window.matchMedia('(max-width: 599px)').matches ? { toolboxOnTop: true } : {}),
           saved: readSavedProgram(),
           meta: savedMeta,
           onChange: (next, state) => {

@@ -501,7 +501,7 @@ export function LevelPlayer({
               }}
               data-testid="learn-ruler"
             >
-              📏 Measure
+              <span aria-hidden="true">📏</span> Measure
             </button>
           </div>
           {ruler && (
@@ -563,7 +563,7 @@ export function LevelPlayer({
               onClick={() => setShowPython((was) => !was)}
               data-testid="learn-python"
             >
-              🐍 Python
+              <span aria-hidden="true">🐍</span> Python
             </button>
             <button
               type="button"
@@ -573,7 +573,7 @@ export function LevelPlayer({
               title="Open your program on the Blocks page, which connects to the hub"
               data-testid="learn-real-robot"
             >
-              🤖 On the real robot
+              <span aria-hidden="true">🤖</span> On the real robot
             </button>
             {actions?.(editor.state, ownTape)}
           </div>
@@ -628,7 +628,9 @@ function RealMat({ level, trial }: { level: Level; trial: Trial | null }) {
   const version = trial && levelTrials(level).length > 1 ? ` (${trial.label})` : '';
   return (
     <details className="learn-real-mat" data-testid="learn-real-mat">
-      <summary>🧰 Set it up for real{version}</summary>
+      <summary>
+        <span aria-hidden="true">🧰</span> Set it up for real{version}
+      </summary>
       <p className="field-hint">
         In millimetres from the mat’s bottom-left corner: across to the right, then up.
       </p>

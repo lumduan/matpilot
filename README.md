@@ -138,6 +138,10 @@ then `pnpm dev` (port 3000) or `pnpm build`. See [CONTRIBUTING.md](CONTRIBUTING.
   uses, cited to upstream source; [pybricks-usb.md](docs/protocol/pybricks-usb.md): the same over
   a USB cable
 - [docs/roadmap.md](docs/roadmap.md): planned milestones
+- [docs/security-review-2026-12.md](docs/security-review-2026-12.md) and
+  [docs/accessibility-review-2026-12.md](docs/accessibility-review-2026-12.md): the December 2026
+  reviews, what they fixed and what is left
+- [scripts/e2e/](scripts/e2e/README.md): end-to-end checks of the built site in a browser
 - [docs/adr/](docs/adr/): architecture decision records
 - [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [CLAUDE.md](CLAUDE.md) (for AI
   coding agents)
