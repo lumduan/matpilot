@@ -15,6 +15,7 @@ import {
 import { PROJECT_NAME } from '@/lib/project';
 import { Certificate } from './Certificate';
 import { LevelThumb } from './LevelThumb';
+import { OwnLevels } from './OwnLevels';
 import { Stars } from './Stars';
 
 /**
@@ -191,6 +192,7 @@ export function LearnMap() {
             )}
           </section>
         ))}
+        <OwnLevels progress={progress} />
       </div>
       {shownUnit && (
         <Certificate

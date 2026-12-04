@@ -69,7 +69,7 @@ export const PICTURES = {
     height: 862,
     marks: {
       drawing: [9.1, 65.6],
-      now: [26.9, 96.2],
+      now: [26.9, 96.1],
       view: [82.3, 13.6],
     },
   },
@@ -82,6 +82,18 @@ export const PICTURES = {
       view: [82.3, 17.2],
       blocks: [68.8, 70.9],
       result: [30.6, 54.1],
+    },
+  },
+  'learn-maker': {
+    file: 'learn-maker.webp',
+    width: 1280,
+    height: 800,
+    marks: {
+      add: [28.8, 16.5],
+      piece: [49.5, 56.9],
+      tabs: [81.8, 12.1],
+      fields: [98.1, 18.2],
+      try: [95.9, 6.5],
     },
   },
   'learn-map': {

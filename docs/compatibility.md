@@ -1135,7 +1135,8 @@ Check 27 is the Robots page's balance note (ADR 0020, built 2026-12-03).
     stops? And on the robot as first built (if it is still to hand), how high are the fingers'
     bottoms above the floor while it stands level? The file says 8 mm; the photos suggest more.
 
-Check 28 is the Learn course (ADR 0022, unit 1 built 2026-12-03).
+Check 28 is the Learn course (ADR 0022, unit 1 built 2026-12-03); check 31 is making your own
+level (ADR 0023).
 
 28. Open `/learn` on a phone and on a computer, and play every level (83 on 2026-12-04: units 1 to 10,
     and the guides 0-1 to 0-3 with the real set), or have the child play them. For each: is the story clear, are the blocks enough, does the result say what
@@ -1159,6 +1160,14 @@ Check 28 is the Learn course (ADR 0022, unit 1 built 2026-12-03).
     goes forward, left turns left), and does Menu (☰) finish? Then Run: does the robot drive as
     you did? Which browser and OS? A page sees a controller only after one of its buttons is
     pressed (the Gamepad API's rule: https://www.w3.org/TR/gamepad/#dfn-gamepad-user-gesture).
+31. Make your own level (ADR 0023, added 2026-12-04). On a computer, under **Your levels** on
+    `/learn`, press **➕ Make a level**, put a zone and a block on the mat, add a goal, and press
+    **▶ Try it**: pass it. Then **Save…** to the team's real GitHub repository. On another
+    computer or browser (or after deleting it here), **Load a level…** from GitHub: does it open
+    with the same mat, goals and blocks, and does it say it was solved by its maker? Play it
+    there. Then **Save…** it to the computer, and **Load a level…** that file on a phone. Is the
+    maker usable on a phone, and on a tablet with a finger (dragging pieces and the robot's blue
+    dot)? Which browsers and OS?
 
 ### Mats results
 

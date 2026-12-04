@@ -14,7 +14,7 @@ import {
   type ProgramPythonFile,
 } from '../blocks/program-file';
 import type { RobotProfile } from '../robots/profile';
-import { levelNumber } from './course';
+import { levelById, levelNumber } from './course';
 import type { Level } from './level';
 import type { WorkspaceState } from './program';
 
@@ -33,8 +33,11 @@ export interface FromLearn {
   readonly text: string;
 }
 
+/** "Learn 8-4 A and B work the claw"; a made level (ADR 0023) has no number: "Learn Go green". */
 export const learnProgramName = (level: Level): string =>
-  cleanProgramName(`Learn ${levelNumber(level)} ${level.title}`);
+  cleanProgramName(
+    levelById(level.id) ? `Learn ${levelNumber(level)} ${level.title}` : `Learn ${level.title}`,
+  );
 
 /** The file name the Blocks page opens it as. */
 export const fromLearnFileName = (handed: FromLearn): string =>

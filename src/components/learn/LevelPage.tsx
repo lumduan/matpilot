@@ -1,615 +1,70 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { CodeView } from '@/components/blocks/CodeView';
-import { MatRun3d } from '@/components/mats/MatRun3d';
-import type { CameraView, Measured } from '@/lib/ldraw/view3d';
-import { StudioNav } from '@/components/StudioNav';
-import { useSendFromLearn } from '@/hooks/useIncomingBlocks';
-import { useCourseRobot, useLearnProgress, useLevelRun, useMatDownload } from '@/hooks/useLearn';
-import { useLevelEditor } from '@/hooks/useLevelEditor';
+import { useState } from 'react';
+import { useOwnLevels } from '@/hooks/useOwnLevels';
 import { levelById, levelNumber, nextLevel, unitOf } from '@/lib/learn/course';
-import { levelTrials, type Level, type Trial } from '@/lib/learn/level';
-import { levelProgress, withPass, withProgram } from '@/lib/learn/progress';
-import { driveStyleOf } from '@/lib/controller/preview';
-import type { ControllerTape } from '@/lib/controller/tape';
-import { timeWords } from '@/lib/learn/check';
-import { matSheet } from '@/lib/learn/mat-sheet';
-import { fromLearnData } from '@/lib/learn/to-blocks';
-import { PROJECT_NAME } from '@/lib/project';
-import { Stars } from './Stars';
-import { RecordPanel } from './RecordPanel';
-import { TapeView } from './TapeView';
+import type { Level } from '@/lib/learn/level';
+import { makerHref } from '@/lib/learn/own-level';
+import { canRemix, remixOf } from '@/lib/learn/own-remix';
+import { MAX_OWN_LEVELS } from '@/lib/learn/own-store';
+import { LevelPlayer } from './LevelPlayer';
 
-const KIND_WORDS: Record<Level['kind'], string> = {
-  build: 'Build it',
-  fix: 'Fix the bug',
-  predict: 'Predict',
-  challenge: 'Challenge',
-  guide: 'With the real robot',
-};
-
-/** What the ruler says. */
-function measureWords(measured: Measured | null): string {
-  const place = (end: Measured['from']) => end.label ?? 'there';
-  if (!measured) {
-    return 'Tap a place on the mat, then another: the ruler measures between them. A tap near the robot’s middle or a zone’s middle snaps to it.';
-  }
-  if (!measured.to || measured.mm === null) {
-    return `From ${place(measured.from)}: now tap where to measure to.`;
-  }
-  const line = `${measured.mm} mm from ${place(measured.from)} to ${place(measured.to)}, at ${measured.angleDeg}° on the mat.`;
-  if (measured.turnDeg === null) return line;
-  const turn = measured.turnDeg;
-  const face =
-    Math.abs(turn) < 1
-      ? 'It is straight ahead of the robot.'
-      : `To face it, the robot turns ${turn > 0 ? 'left' : 'right'} ${Math.abs(turn)}°.`;
-  return `${line} ${face}`;
-}
-
-/** Replay speeds: slow to see a turn or a grab closely, fast to get to the end. */
-const SPEEDS: readonly (readonly [number, string])[] = [
-  [0.5, '½×'],
-  [1, '1×'],
-  [2, '2×'],
-];
-
-const CAMERAS: readonly (readonly [CameraView, string])[] = [
-  ['whole', 'Whole mat'],
-  ['above', 'From above'],
-  ['follow', 'Follow the robot'],
-];
-
-/** A Learn level (ADR 0022): what to do, the blocks, the robot on its mat in 3D, and the result. */
+/** A level of the course (ADR 0022): its unit, its number, and the next level after a pass. */
 export function LevelPage({ id }: { id: string }) {
   const level = levelById(id)!;
   const unit = unitOf(level);
   const next = nextLevel(level);
-  const course = useCourseRobot();
-  const robot = course.status === 'ready' ? course.robot : null;
-  const { progress, loaded, update } = useLearnProgress();
-  const mine = levelProgress(progress, level.id);
-  const host = useRef<HTMLDivElement>(null);
-  // A guide level has no blocks, so no editor.
-  const editor = useLevelEditor(
-    host,
-    level,
-    loaded && level.kind !== 'guide' ? robot : null,
-    mine.program,
-    (program) => update((was) => withProgram(was, level.id, program)),
-  );
-  const run = useLevelRun(level, course);
-  const [hints, setHints] = useState(0);
-  const [choice, setChoice] = useState<string | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
-  /** Where the 3D view looks from. */
-  const [camera, setCamera] = useState<CameraView>('whole');
-  const [showPython, setShowPython] = useState(false);
-  /** A recording of the child's own drive (unit 8), in place of the driver's. */
-  const [ownTape, setOwnTape] = useState<ControllerTape | null>(null);
-  const resetRun = run.reset;
-  const recorded = useCallback(
-    (tape: ControllerTape) => {
-      setOwnTape(tape);
-      resetRun();
-    },
-    [resetRun],
-  );
-  const forget = useCallback(() => {
-    setOwnTape(null);
-    resetRun();
-  }, [resetRun]);
-  const router = useRouter();
-  const sendToBlocks = useSendFromLearn();
-  const [handOver, setHandOver] = useState<string | null>(null);
-  /** The program as it is now, to the Blocks page, which connects to the real robot. */
-  const toRealRobot = () => {
-    const program = editor.program;
-    if (!robot || !program || !editor.state) return;
-    const python = program.files.map(({ name, code }) => ({ name, code }));
-    const data = fromLearnData(level, editor.state, robot, python, new Date().toISOString());
-    if (sendToBlocks(data)) router.push('/blocks');
-    else
-      setHandOver('This browser does not let the page keep it. Allow site data, then try again.');
-  };
-  /** The ruler: on or off, and what it measured. */
-  const [ruler, setRuler] = useState(false);
-  const [measured, setMeasured] = useState<Measured | null>(null);
-  /** A guide level's steps ticked off (unit 0). */
-  const [ticked, setTicked] = useState<ReadonlySet<number>>(new Set());
-  const guide = level.kind === 'guide' ? (level.steps ?? []) : null;
-  const guideDone = guide !== null && guide.length > 0 && ticked.size === guide.length;
-
-  const start = async () => {
-    setProblem(null);
-    const program = editor.program;
-    if (!program || !editor.state) return;
-    if (level.prediction && !choice) {
-      setProblem('Choose where the robot will stop first.');
-      return;
-    }
-    if (program.problems.length > 0) {
-      setProblem(program.problems.map((each) => each.message).join(' '));
-      return;
-    }
-    const state = editor.state;
-    await run.run(program.files, state, ownTape);
-  };
-
-  const done = run.state.kind === 'done' ? run.state : null;
-  const verdict = done?.verdict ?? null;
-  const predicted = level.prediction ? choice === level.prediction.answer : true;
-  const passed = Boolean(verdict?.passed && predicted);
-  // A guide passes when every step is ticked.
-  useEffect(() => {
-    if (guideDone) update((was) => withPass(was, level.id, 3, 0));
-  }, [guideDone, update, level.id]);
-  // Record a pass when the run has played.
-  useEffect(() => {
-    if (run.finished && verdict && passed) {
-      update((was) => withPass(was, level.id, verdict.stars, verdict.blocks));
-    }
-  }, [run.finished, verdict, passed, update, level.id]);
-  const zoneLabel = (zone: string) =>
-    level.scene.zones.find((each) => each.id === zone)?.label ?? zone;
-
   return (
-    <main className="learn-level" data-testid="learn-level" data-level={level.id}>
-      <header className="studio-bar">
-        <div className="studio-brand">
-          <Link href="/" className="studio-home" title={`Back to ${PROJECT_NAME}`}>
-            {PROJECT_NAME}
-          </Link>
-          <StudioNav current="learn" />
-        </div>
-        <div className="studio-actions">
-          <Link href="/learn" className="button button-small" data-testid="learn-map-link">
-            All levels
-          </Link>
-        </div>
-      </header>
-
-      <div className={`learn-body${guide ? ' learn-body-guide' : ''}`}>
-        <section className="learn-brief" aria-labelledby="learn-title">
-          <p className="learn-unit">
-            Unit {unit.number} · {unit.title} ·{' '}
-            <span className="learn-kind">{KIND_WORDS[level.kind]}</span>
-          </p>
-          <h2 id="learn-title">
-            <span className="learn-number">{levelNumber(level)}</span> {level.title}
-            {mine.passed && <Stars count={mine.stars} label="your best" />}
-          </h2>
-          <p className="learn-story">{level.story}</p>
-          <p className="learn-goal" data-testid="learn-goal">
-            <strong>Goal:</strong> {level.goal}
-          </p>
-          {!guide && <RealMat level={level} trial={run.trials[run.shownTrial] ?? null} />}
-          {level.controller && (
-            <RecordPanel
-              picture={run.picture}
-              widthMm={(run.trials[run.shownTrial] ?? run.trials[0]!).scene.widthMm}
-              heightMm={(run.trials[run.shownTrial] ?? run.trials[0]!).scene.heightMm}
-              start={level.start}
-              style={driveStyleOf(editor.state)}
-              own={ownTape !== null}
-              onRecorded={recorded}
-              onForget={forget}
-            />
-          )}
-          {level.controller && (
-            <TapeView
-              tape={ownTape ?? level.controller}
-              own={ownTape !== null}
-              result={run.state.kind === 'done' ? run.shown : null}
-              time={run.time}
-            />
-          )}
-
-          {level.prediction && (
-            <fieldset className="learn-predict" data-testid="learn-predict">
-              <legend>{level.prediction.question}</legend>
-              {level.prediction.choices.map((zone) => (
-                <button
-                  key={zone}
-                  type="button"
-                  className="button learn-choice"
-                  aria-pressed={choice === zone}
-                  onClick={() => setChoice(zone)}
-                  data-testid={`learn-choice-${zone}`}
-                >
-                  {zoneLabel(zone)}
-                </button>
-              ))}
-            </fieldset>
-          )}
-
-          {guide && (
-            <ol className="learn-steps" data-testid="learn-steps">
-              {guide.map((step, index) => (
-                <li key={step.text}>
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={ticked.has(index)}
-                      onChange={(event) =>
-                        setTicked((was) => {
-                          const next = new Set(was);
-                          if (event.target.checked) next.add(index);
-                          else next.delete(index);
-                          return next;
-                        })
-                      }
-                      data-testid={`learn-step-${index}`}
-                    />
-                    <span>{step.text}</span>
-                  </label>
-                  {step.link && (
-                    <a
-                      href={step.link.href}
-                      className="learn-step-link"
-                      {...(step.link.href.startsWith('http')
-                        ? { target: '_blank', rel: 'noopener' }
-                        : {})}
-                    >
-                      {step.link.label}
-                    </a>
-                  )}
-                </li>
-              ))}
-            </ol>
-          )}
-          {guideDone && (
-            <div
-              className="learn-result learn-result-pass"
-              data-testid="learn-result"
-              data-result="pass"
-              role="status"
-            >
-              <p className="learn-result-title">
-                All done! <Stars count={3} label="this guide" />
-              </p>
-              {next && (
-                <Link
-                  href={`/learn/${next.id}`}
-                  className="button button-primary"
-                  data-testid="learn-next"
-                >
-                  Next: {levelNumber(next)} {next.title}
-                </Link>
-              )}
-            </div>
-          )}
-
-          <div className="learn-hints">
-            {level.hints.slice(0, hints).map((hint, index) => (
-              <p key={hint} className="learn-hint" data-testid="learn-hint">
-                <strong>Hint {index + 1}:</strong> {hint}
-              </p>
-            ))}
-            {hints < level.hints.length && (
-              <button
-                type="button"
-                className="button button-small"
-                onClick={() => setHints((count) => count + 1)}
-                data-testid="learn-hint-button"
-              >
-                {hints === 0 ? 'Hint' : 'Another hint'} ({hints + 1} of {level.hints.length})
-              </button>
-            )}
-          </div>
-
-          {problem && (
-            <p className="notice notice-warn" role="alert">
-              {problem}
-            </p>
-          )}
-          {run.state.kind === 'error' && (
-            <p className="notice notice-error" role="alert">
-              {run.state.message}
-            </p>
-          )}
-          {verdict && run.finished && (
-            <div
-              className={`learn-result ${passed ? 'learn-result-pass' : 'learn-result-fail'}`}
-              data-testid="learn-result"
-              data-result={passed ? 'pass' : 'fail'}
-              role="status"
-            >
-              {passed ? (
-                <>
-                  <p className="learn-result-title">
-                    Passed! <Stars count={verdict.stars} label="this run" />
-                  </p>
-                  <p>
-                    {verdict.blocks === 1 ? 'One block' : `${verdict.blocks} blocks`}
-                    {verdict.stars === 3
-                      ? ': as few as it can take.'
-                      : `. It can be done in ${level.best}: can you find how?`}
-                  </p>
-                  {timeWords(level, verdict) && (
-                    <p data-testid="learn-time">{timeWords(level, verdict)}</p>
-                  )}
-                  {next ? (
-                    <Link
-                      href={`/learn/${next.id}`}
-                      className="button button-primary"
-                      data-testid="learn-next"
-                    >
-                      Next: {levelNumber(next)} {next.title}
-                    </Link>
-                  ) : (
-                    <Link href="/learn" className="button button-primary">
-                      Back to all levels
-                    </Link>
-                  )}
-                </>
-              ) : (
-                <>
-                  <p className="learn-result-title">Not yet.</p>
-                  <ul>
-                    {level.prediction && choice && choice !== level.prediction.answer && (
-                      <li>
-                        You chose {zoneLabel(choice)}: the robot stopped in{' '}
-                        {zoneLabel(level.prediction.answer)}.
-                      </li>
-                    )}
-                    {verdict.ended && <li>{verdict.ended}</li>}
-                    {verdict.goals
-                      .filter((goal) => !goal.ok)
-                      .map((goal) => (
-                        <li key={goal.message}>{goal.message}</li>
-                      ))}
-                    {verdict.notes.map((note) => (
-                      <li key={note}>{note}</li>
-                    ))}
-                  </ul>
-                  <p className="field-hint">Change the blocks and press Run again.</p>
-                </>
-              )}
-            </div>
-          )}
-        </section>
-
-        <section className="learn-stage" aria-label="The robot on the mat">
-          {run.trials.length > 1 && (
-            <div className="learn-trials" role="group" aria-label="Versions of the mat">
-              {run.trials.map((trial, index) => {
-                const verdict = run.state.kind === 'done' ? run.state.runs[index]?.verdict : null;
-                return (
-                  <button
-                    key={trial.label}
-                    type="button"
-                    className="button button-small"
-                    aria-pressed={run.shownTrial === index}
-                    onClick={() => run.showTrial(index)}
-                    data-testid={`learn-trial-${index}`}
-                  >
-                    {trial.label}
-                    {verdict ? (verdict.passed ? ' ✓' : ' ✗') : ''}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-          {course.status === 'error' ? (
-            <p className="notice notice-error" role="alert">
-              {course.message}
-            </p>
-          ) : robot && run.shown ? (
-            <MatRun3d
-              result={run.shown}
-              mat={run.mat}
-              learn={run.view3d}
-              cameraView={camera}
-              onMeasure={ruler ? setMeasured : null}
-              robot={robot}
-              picture={run.picture}
-              time={run.time}
-            />
-          ) : (
-            <p className="learn-loading">Getting the robot ready…</p>
-          )}
-          <div className="learn-cameras" role="group" aria-label="Where the 3D view looks from">
-            {CAMERAS.map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                className="button button-small"
-                aria-pressed={camera === value}
-                onClick={() => setCamera(value)}
-                data-testid={`learn-camera-${value}`}
-              >
-                {label}
-              </button>
-            ))}
-            <button
-              type="button"
-              className="button button-small learn-ruler-button"
-              aria-pressed={ruler}
-              onClick={() => {
-                setRuler((on) => !on);
-                setMeasured(null);
-                // Measuring is easiest from above.
-                if (!ruler) setCamera('above');
-              }}
-              data-testid="learn-ruler"
-            >
-              📏 Measure
-            </button>
-          </div>
-          {ruler && (
-            <p className="learn-measure" data-testid="learn-measure" aria-live="polite">
-              {measureWords(measured)}
-            </p>
-          )}
-          <div className="learn-controls" hidden={guide !== null}>
-            <button
-              type="button"
-              className="button button-primary learn-run"
-              disabled={!robot || !editor.program || run.state.kind === 'running'}
-              onClick={() => void start()}
-              data-testid="learn-run"
-            >
-              {run.state.kind === 'running' ? 'Running…' : '▶ Run'}
-            </button>
-            {run.playing && (
-              <button type="button" className="button" onClick={run.skip}>
-                Skip to the end
-              </button>
-            )}
-            {run.state.kind === 'done' && !run.playing && (
-              <button type="button" className="button" onClick={run.replay}>
-                Watch again
-              </button>
-            )}
-            {run.state.kind === 'done' && (
-              <div className="learn-speed" role="group" aria-label="How fast the run plays">
-                {SPEEDS.map(([value, label]) => (
-                  <button
-                    key={value}
-                    type="button"
-                    className="button button-small"
-                    aria-pressed={run.speed === value}
-                    onClick={() => run.setSpeed(value)}
-                    data-testid={`learn-speed-${value}`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            )}
-            <button
-              type="button"
-              className="button"
-              onClick={() => {
-                editor.startOver();
-                run.reset();
-              }}
-              data-testid="learn-start-over"
-            >
-              Start over
-            </button>
-            <button
-              type="button"
-              className="button"
-              aria-pressed={showPython}
-              onClick={() => setShowPython((was) => !was)}
-              data-testid="learn-python"
-            >
-              🐍 Python
-            </button>
-            <button
-              type="button"
-              className="button"
-              disabled={!robot || !editor.program}
-              onClick={toRealRobot}
-              title="Open your program on the Blocks page, which connects to the hub"
-              data-testid="learn-real-robot"
-            >
-              🤖 On the real robot
-            </button>
-          </div>
-          {handOver && (
-            <p className="notice notice-error" role="alert">
-              {handOver}
-            </p>
-          )}
-        </section>
-
-        <section
-          className={`learn-blocks${showPython ? ' learn-blocks-python' : ''}`}
-          aria-label="Your program"
-          hidden={guide !== null}
-        >
-          <div ref={host} className="learn-workspace" data-testid="learn-workspace" />
-          {showPython && (
-            <div className="learn-python" data-testid="learn-python-view">
-              <p className="field-hint">
-                The Python your blocks make. The real robot runs this, just as it is.
-              </p>
-              <CodeView
-                code={editor.program?.code ?? ''}
-                errorLine={null}
-                label="The Python your blocks make"
-              />
-            </div>
-          )}
-          {editor.status === 'loading' && <p className="learn-loading">Loading the blocks…</p>}
-          {editor.status === 'failed' && (
-            <p className="notice notice-error" role="alert">
-              The blocks could not be loaded. Reload the page to try again.
-            </p>
-          )}
-        </section>
-      </div>
-    </main>
+    <LevelPlayer
+      level={level}
+      place={{
+        line: `Unit ${unit.number} · ${unit.title}`,
+        number: levelNumber(level),
+        next: next
+          ? { href: `/learn/${next.id}`, label: `Next: ${levelNumber(next)} ${next.title}` }
+          : { href: '/learn', label: 'Back to all levels' },
+        back: { href: '/learn', label: 'All levels' },
+      }}
+      footer={canRemix(level) ? <MakeYourOwn level={level} /> : null}
+    />
   );
 }
 
 /**
- * The level's mat for the real robot (ADR 0022): what to lay out and where, in millimetres from
- * the mat's bottom-left corner, and its picture to print at its real size. For the version of the
- * mat shown.
+ * ✏️ Make your own version (ADR 0023 D10): the level copied into a made level, opened in the
+ * maker to change into a new challenge.
  */
-function RealMat({ level, trial }: { level: Level; trial: Trial | null }) {
-  const download = useMatDownload();
-  const [failed, setFailed] = useState(false);
-  const scene = trial?.scene ?? level.scene;
-  const start = trial?.start ?? level.start;
-  const sheet = matSheet(scene, start);
-  const version = trial && levelTrials(level).length > 1 ? ` (${trial.label})` : '';
+function MakeYourOwn({ level }: { level: Level }) {
+  const router = useRouter();
+  const store = useOwnLevels();
+  const [problem, setProblem] = useState<string | null>(null);
   return (
-    <details className="learn-real-mat" data-testid="learn-real-mat">
-      <summary>🧰 Set it up for real{version}</summary>
-      <p className="field-hint">
-        In millimetres from the mat’s bottom-left corner: across to the right, then up.
-      </p>
-      <p>
-        <strong>The mat:</strong> {sheet.mat}.
-      </p>
-      <ul>
-        {sheet.items.map((item, index) => (
-          <li key={index}>
-            <strong>{item.what}:</strong> {item.looks}, {item.place}.
-          </li>
-        ))}
-      </ul>
-      <p>
-        <strong>The robot:</strong> {sheet.robot}.
-      </p>
+    <div className="learn-remix">
       <button
         type="button"
-        className="button button-small"
-        onClick={async () =>
-          setFailed(
-            !(await download(
-              scene,
-              `matpilot-${level.id}${trial ? `-${trialSlug(trial)}` : ''}.png`,
-            )),
-          )
-        }
-        data-testid="learn-mat-download"
+        className="link-button"
+        disabled={!store.loaded}
+        onClick={() => {
+          if (store.full) {
+            setProblem(
+              `This browser keeps up to ${MAX_OWN_LEVELS} made levels: delete one on the map first.`,
+            );
+            return;
+          }
+          const copy = remixOf(level, store.newId(), new Date().toISOString());
+          if (store.save(copy)) router.push(makerHref(copy.id));
+          else setProblem('This browser would not keep it. Allow site data, then try again.');
+        }}
+        data-testid="learn-remix"
       >
-        Download the mat picture
+        ✏️ Make your own version of this level
       </button>
-      <p className="field-hint">
-        It prints at its real size ({sheet.mat.split(',')[0]}) when printed at 100 %: a print shop
-        can print it on one sheet, or print it in parts and tape them together.
-      </p>
-      {failed && (
+      {problem && (
         <p className="notice notice-error" role="alert">
-          This browser could not make the picture.
+          {problem}
         </p>
       )}
-    </details>
+    </div>
   );
 }
-
-const trialSlug = (trial: Trial) =>
-  trial.label
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');

@@ -1,0 +1,153 @@
+'use client';
+
+import { useCallback, useSyncExternalStore } from 'react';
+import { levelFileName, levelFileText, parseLevelFile } from '@/lib/learn/own-file';
+import { newOwnId, type OwnLevel } from '@/lib/learn/own-level';
+import {
+  MAX_OWN_LEVELS,
+  OWN_LEVELS_KEY,
+  ownLevelsText,
+  placeLoaded,
+  readOwnLevels,
+  withOwnLevel,
+  withoutOwnLevel,
+  type Placed,
+} from '@/lib/learn/own-store';
+import { downloadTextFile } from './downloadFile';
+
+/**
+ * The levels made on the Learn pages (ADR 0023), kept in this browser's local storage: the list,
+ * keeping a level as it changes, and its file in and out (this computer, and the text GitHub
+ * saves). Other tabs see a change through the storage event; this tab through its own listeners.
+ */
+
+interface Snapshot {
+  /** False until the page has read this browser's storage (and on the server). */
+  readonly loaded: boolean;
+  readonly levels: readonly OwnLevel[];
+}
+
+const SERVER: Snapshot = { loaded: false, levels: [] };
+const listeners = new Set<() => void>();
+let cache: { raw: string | null; snapshot: Snapshot } | null = null;
+
+function readRaw(): string | null {
+  try {
+    return window.localStorage.getItem(OWN_LEVELS_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function getSnapshot(): Snapshot {
+  const raw = readRaw();
+  if (!cache || cache.raw !== raw) {
+    cache = { raw, snapshot: { loaded: true, levels: readOwnLevels(raw) } };
+  }
+  return cache.snapshot;
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === OWN_LEVELS_KEY || event.key === null) listener();
+  };
+  window.addEventListener('storage', onStorage);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener('storage', onStorage);
+  };
+}
+
+/** Keeps the list; false when this browser would not keep it (storage full or turned off). */
+function write(levels: readonly OwnLevel[]): boolean {
+  try {
+    window.localStorage.setItem(OWN_LEVELS_KEY, ownLevelsText(levels));
+  } catch {
+    return false;
+  }
+  for (const listener of listeners) listener();
+  return true;
+}
+
+export interface OwnLevelsStore {
+  readonly loaded: boolean;
+  readonly levels: readonly OwnLevel[];
+  readonly get: (id: string) => OwnLevel | null;
+  /** Keeps a new or changed level; false when this browser would not keep it. */
+  readonly save: (level: OwnLevel) => boolean;
+  readonly remove: (id: string) => void;
+  /** A new level's id, not taken here. */
+  readonly newId: () => string;
+  readonly full: boolean;
+  /** Downloads the level's file; gives its name. */
+  readonly exportFile: (level: OwnLevel) => string;
+  readonly fileText: (level: OwnLevel) => string;
+  /** Opens a file's text: the level here it is, or why not. */
+  readonly importText: (text: string) => Placed;
+}
+
+export function useOwnLevels(): OwnLevelsStore {
+  const { loaded, levels } = useSyncExternalStore(subscribe, getSnapshot, () => SERVER);
+  const get = useCallback(
+    (id: string) => getSnapshot().levels.find((level) => level.id === id) ?? null,
+    [],
+  );
+  const save = useCallback(
+    (level: OwnLevel) => write(withOwnLevel(getSnapshot().levels, level)),
+    [],
+  );
+  const remove = useCallback((id: string) => {
+    write(withoutOwnLevel(getSnapshot().levels, id));
+  }, []);
+  const newId = useCallback(() => {
+    const taken = getSnapshot().levels.map((level) => level.id);
+    let id = newOwnId();
+    while (taken.includes(id)) id = newOwnId();
+    return id;
+  }, []);
+  const fileText = useCallback(
+    (level: OwnLevel) => levelFileText(level, new Date().toISOString()),
+    [],
+  );
+  const exportFile = useCallback(
+    (level: OwnLevel) => {
+      const name = levelFileName(level.title);
+      downloadTextFile(name, fileText(level));
+      return name;
+    },
+    [fileText],
+  );
+  const importText = useCallback(
+    (text: string): Placed => {
+      const read = parseLevelFile(text);
+      if (!read.ok) return read;
+      const before = getSnapshot().levels;
+      const placed = placeLoaded(before, read.level, newId);
+      const changedHere =
+        placed.ok &&
+        (placed.levels.length !== before.length ||
+          placed.levels.some((level, k) => level !== before[k]));
+      if (placed.ok && changedHere && !write(placed.levels)) {
+        return {
+          ok: false,
+          message: 'This browser would not keep the level. Allow site data, then try again.',
+        };
+      }
+      return placed;
+    },
+    [newId],
+  );
+  return {
+    loaded,
+    levels,
+    get,
+    save,
+    remove,
+    newId,
+    full: levels.length >= MAX_OWN_LEVELS,
+    exportFile,
+    fileText,
+    importText,
+  };
+}

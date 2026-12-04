@@ -5,7 +5,7 @@ import type { EditorHandle } from '@/lib/blocks/editor';
 import type { GeneratedProgram } from '@/lib/blocks/generator';
 import { MAIN_TAB_NAME } from '@/lib/blocks/program-file';
 import { startWorkspace, type Level } from '@/lib/learn/level';
-import type { WorkspaceState } from '@/lib/learn/program';
+import { programWorkspace, type WorkspaceState } from '@/lib/learn/program';
 import type { RobotProfile } from '@/lib/robots/profile';
 
 /**
@@ -65,6 +65,19 @@ export function useLevelEditor(
           onProgramChange: () => undefined,
         });
         editor.current = handle;
+        // A saved program Blockly could not load leaves the Blocks page's starter in the editor:
+        // put the level's own program there instead (or nothing, if that cannot load either).
+        if (handle.restoredStarter) {
+          const meta = { name: level.title, github: null, robot };
+          try {
+            handle.open(
+              [{ name: MAIN_TAB_NAME, workspace: startWorkspace(level) as object }],
+              meta,
+            );
+          } catch {
+            handle.open([{ name: MAIN_TAB_NAME, workspace: programWorkspace([]) as object }], meta);
+          }
+        }
         setStatus('ready');
         scheme.addEventListener('change', onScheme);
       },
