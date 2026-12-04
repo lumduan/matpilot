@@ -122,7 +122,7 @@ export function MatRunPanel({ run }: { run: MatRun }) {
           const file = event.target.files?.[0];
           event.target.value = '';
           if (!file) return;
-          setFileError(run.loadFile(await file.text(), file.name));
+          setFileError(await run.loadFile(await file.text(), file.name));
         }}
         data-testid="run-file-input"
       />

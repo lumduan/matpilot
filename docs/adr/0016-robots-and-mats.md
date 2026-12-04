@@ -364,6 +364,10 @@ words: build the fields as recommended first; using them will show what to add o
   Blocks page last made (it hands its Python files over in this browser, `src/lib/sim/handoff.ts`),
   or a program file loaded there (`.matpilot.json` files carry their Python). A program whose
   blocks still have problems is not run, as on the hub.
+  ➡️ **Changed 2026-12-04, after a security review:** a loaded file's Python is made again from its
+  blocks (`src/lib/blocks/headless.ts`), as the Blocks page makes it, and the Python the file
+  carries is never run, since a file can carry any Python beside its blocks. A file whose blocks
+  have a problem says which, as before.
 - **How (D6):** the program's own Python runs in MicroPython's WebAssembly port
   (`@micropython/micropython-webassembly-pyscript` 1.29.0-6, MIT, served from
   `/vendor/micropython/`) in a Web Worker (`src/lib/sim/sim.worker.ts`). A simulated `pybricks`
