@@ -21,9 +21,20 @@ import {
   newRoad,
   newZone,
   ownToLevel,
+  addVersion,
+  fromVersionView,
+  newPrediction,
+  playedGoals,
+  removeVersion,
+  renameVersion,
+  versionName,
+  versionView,
+  versionsOf,
   withProof,
+  withoutProof,
   type OwnLevel,
 } from './own-level';
+import { levelTrials } from './level';
 import { programShape, programWorkspace } from './program';
 
 const NOW = '2026-12-04T10:00:00.000Z';
@@ -269,5 +280,186 @@ describe('changing a made level', () => {
       kind: 'avoid',
       zone: 'zone-7',
     });
+  });
+});
+
+describe('versions of the mat (ADR 0023 D12)', () => {
+  /** Reach the green zone, with a second version where the zone is further up. */
+  function twoMats(): OwnLevel {
+    const level = reach();
+    const added = addVersion(level, 0);
+    expect(added.index).toBe(1);
+    const view = versionView(added.level, 1);
+    const moved = {
+      ...view,
+      scene: { ...view.scene, zones: view.scene.zones.map((zone) => ({ ...zone, yMm: 600 })) },
+    };
+    return fromVersionView(added.level, 1, moved);
+  }
+
+  it('reads as before without them, so a proof made before them still holds', () => {
+    // Recorded on main at b291150, before versions and questions were added.
+    expect(fingerprint(newOwnLevel('own-aaaaaaaa', NOW))).toBe('f9ffa765-e2');
+    const empty = newOwnLevel('own-aaaaaaaa', NOW);
+    const zone = newZone(empty.scene);
+    const withGoal: OwnLevel = {
+      ...empty,
+      scene: { ...empty.scene, zones: [zone] },
+      goals: [{ kind: 'robot-in', zone: zone.id }],
+    };
+    expect(fingerprint(withGoal)).toBe('e2d28485-179');
+  });
+
+  it('are copied from the version shown, edited one at a time, and put back in their place', () => {
+    const level = twoMats();
+    expect(versionsOf(level).map((_, k) => versionName(level, k))).toEqual([
+      'The mat',
+      'Version 2',
+    ]);
+    expect(level.scene.zones[0]!.yMm).toBe(350);
+    expect(level.trials[0]!.scene.zones[0]!.yMm).toBe(600);
+    expect(level.trials[0]!.goals).toEqual(level.goals);
+    // The first version's view is the level itself.
+    expect(versionView(level, 0)).toBe(level);
+    const named = renameVersion(renameVersion(level, 0, 'Low'), 1, 'High');
+    expect(versionsOf(named).map((_, k) => versionName(named, k))).toEqual(['Low', 'High']);
+  });
+
+  it('share the mat’s size, grid and walls', () => {
+    const level = twoMats();
+    const view = versionView(level, 1);
+    const walled = fromVersionView(level, 1, {
+      ...view,
+      scene: { ...view.scene, walls: true, widthMm: 1000 },
+    });
+    expect(walled.scene.walls).toBe(true);
+    expect(walled.scene.widthMm).toBe(1000);
+    expect(walled.trials[0]!.scene).toMatchObject({ walls: true, widthMm: 1000 });
+    // A smaller mat moves every version's pieces on.
+    const small = fitScene(
+      fromVersionView(level, 0, { ...level, scene: { ...level.scene, widthMm: 700 } }),
+    );
+    for (const version of versionsOf(small)) {
+      const zone = version.scene.zones[0]!;
+      expect(zone.xMm + zone.widthMm).toBeLessThanOrEqual(700);
+    }
+  });
+
+  it('are played as the course’s versions, and each is in the proof', () => {
+    const level = renameVersion(twoMats(), 1, 'Zone up');
+    const course = ownToLevel(level);
+    expect(levelTrials(course).map((trial) => trial.label)).toEqual(['The mat', 'Zone up']);
+    expect(course.trials![0]!.scene.zones[0]!.yMm).toBe(600);
+    const proved = withProof(level, programWorkspace([move(700)]), NOW);
+    expect(isProved(proved)).toBe(true);
+    // Moving a piece on the second version undoes the proof; renaming it does not.
+    expect(isProved(renameVersion(proved, 1, 'Higher'))).toBe(true);
+    const view = versionView(proved, 1);
+    const moved = fromVersionView(proved, 1, { ...view, start: { ...view.start, xMm: 250 } });
+    expect(isProved(moved)).toBe(false);
+    expect(isProved(withoutProof(proved))).toBe(false);
+  });
+
+  it('name each problem’s version, and must have names of their own', () => {
+    const level = twoMats();
+    const view = versionView(level, 1);
+    const broken = fromVersionView(level, 1, {
+      ...view,
+      goals: [{ kind: 'robot-in', zone: 'zone-9' }],
+    });
+    expect(levelProblems(broken)).toEqual(['(Version 2) Goal 1: choose a zone.']);
+    expect(levelProblems(renameVersion(level, 1, 'the MAT'))).toEqual([
+      'Two versions of the mat have the same name: give each its own.',
+    ]);
+  });
+
+  it('can be deleted, the next becoming the first', () => {
+    const level = renameVersion(twoMats(), 1, 'Zone up');
+    const second = removeVersion(level, 0);
+    expect(second.trials).toEqual([]);
+    expect(second.label).toBe('Zone up');
+    expect(second.scene.zones[0]!.yMm).toBe(600);
+    expect(removeVersion(second, 0)).toBe(second);
+    expect(removeVersion(level, 1).trials).toEqual([]);
+  });
+});
+
+describe('a predict level (ADR 0023 D13)', () => {
+  /** Three zones in a row; the program drives into the middle one. */
+  function quiz(): OwnLevel {
+    const empty = newOwnLevel('own-quiz0001', NOW);
+    const zones = ['a', 'b', 'c'].map((name, k) => ({
+      ...newZone(empty.scene),
+      id: `zone-${name}`,
+      label: name.toUpperCase(),
+      xMm: 400 + k * 250,
+      yMm: 350,
+    }));
+    const level: OwnLevel = {
+      ...empty,
+      kind: 'predict',
+      scene: { ...empty.scene, zones },
+      program: programWorkspace([move(500)]),
+    };
+    return { ...level, prediction: { ...newPrediction(level), answer: 'zone-b' } };
+  }
+
+  it('offers the drawn zones, and makes its answer a goal', () => {
+    const level = quiz();
+    expect(newPrediction(level).choices).toEqual(['zone-a', 'zone-b', 'zone-c']);
+    expect(levelProblems(level)).toEqual([]);
+    expect(playedGoals(level)).toEqual([{ kind: 'robot-in', zone: 'zone-b' }]);
+    const course = ownToLevel(level);
+    expect(course.kind).toBe('predict');
+    expect(course.prediction).toEqual({
+      question: 'Where will the robot stop?',
+      choices: ['zone-a', 'zone-b', 'zone-c'],
+      answer: 'zone-b',
+    });
+    expect(course.goal).toBe('Choose where the robot will stop, then run the program to see.');
+    // The answer's goal is not added twice, and a level of another kind asks nothing.
+    const said = { ...level, goals: [{ kind: 'robot-in' as const, zone: 'zone-b' }] };
+    expect(playedGoals(said)).toEqual(said.goals);
+    expect(ownToLevel({ ...level, kind: 'build' }).prediction).toBeUndefined();
+  });
+
+  it('is proved for its answer: changing the answer undoes the proof, its words do not', () => {
+    const proved = withProof(quiz(), programWorkspace([move(500)]), NOW);
+    expect(isProved(proved)).toBe(true);
+    const reworded = { ...proved, prediction: { ...proved.prediction!, question: 'Where?' } };
+    expect(isProved(reworded)).toBe(true);
+    const otherAnswer = { ...proved, prediction: { ...proved.prediction!, answer: 'zone-c' } };
+    expect(isProved(otherAnswer)).toBe(false);
+  });
+
+  it('needs its program, two to four drawn zones, an answer, and one version of the mat', () => {
+    const level = quiz();
+    expect(levelProblems({ ...level, program: null })).toEqual([
+      'A Predict level starts with a program: make one in ▶ Try it and press “Use these blocks as the starting program”.',
+    ]);
+    const one = { ...level, prediction: { ...level.prediction!, choices: ['zone-b'] } };
+    expect(levelProblems(one)).toContain(
+      'The question needs 2 to 4 zones to choose from: tick them in the Goals tab.',
+    );
+    const unanswered = { ...level, prediction: { ...level.prediction!, answer: '' } };
+    expect(levelProblems(unanswered)).toEqual([
+      'Add at least one goal.',
+      'Choose the question’s right answer in the Goals tab.',
+    ]);
+    const hidden = {
+      ...level,
+      scene: {
+        ...level.scene,
+        zones: level.scene.zones.map((zone) =>
+          zone.id === 'zone-a' ? { ...zone, hidden: true } : zone,
+        ),
+      },
+    };
+    expect(levelProblems(hidden)).toEqual([
+      'The question offers a zone that is not drawn on the mat: tick its choices again in the Goals tab.',
+    ]);
+    expect(levelProblems(addVersion(level, 0).level)).toContain(
+      'A Predict level has one version of the mat: delete the others, or choose another kind.',
+    );
   });
 });

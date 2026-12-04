@@ -26,6 +26,7 @@ export function FileLoadDialog({
   github,
   maxBytes,
   open,
+  openingLabel = 'Opening…',
   onOpened,
   onClose,
   onSetUpGitHub,
@@ -37,6 +38,8 @@ export function FileLoadDialog({
   maxBytes: number;
   /** Opens a file's text; the robot or mat it became. */
   open: (text: string) => Promise<OpenResult>;
+  /** What a file's button says while it is opened. */
+  openingLabel?: string;
   onOpened: (message: string) => void;
   onClose: () => void;
   onSetUpGitHub: () => void;
@@ -137,7 +140,7 @@ export function FileLoadDialog({
           onClick={() => fileInput.current?.click()}
           disabled={opening !== null}
         >
-          {opening === 'computer' ? 'Opening…' : 'Choose a file…'}
+          {opening === 'computer' ? openingLabel : 'Choose a file…'}
         </button>
       </section>
 
@@ -187,7 +190,7 @@ export function FileLoadDialog({
                       >
                         <span className="program-list-name">{entry.name}</span>
                         <span className="program-list-meta">
-                          {opening === entry.path ? 'Opening…' : describeSize(entry.size)}
+                          {opening === entry.path ? openingLabel : describeSize(entry.size)}
                         </span>
                       </button>
                     </li>

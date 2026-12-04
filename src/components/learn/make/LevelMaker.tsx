@@ -14,20 +14,27 @@ import { cleanLevelName } from '@/lib/learn/own-file';
 import { addPiece, type Piece } from '@/lib/learn/own-edit';
 import {
   OWN_LIMITS,
+  addVersion,
   copyOf,
   fitScene,
+  fromVersionView,
   isProved,
   levelProblems,
   makerHref,
   playHref,
   provedBest,
+  removeVersion,
+  renameVersion,
+  versionName,
+  versionView,
+  versionsOf,
   type OwnLevel,
 } from '@/lib/learn/own-level';
 import { PROJECT_NAME } from '@/lib/project';
 import { footprint } from '@/lib/robots/shape';
 import { ROUGH_OUTLINE } from '../SceneDrawing';
 import { MatEditor } from './MatEditor';
-import { BlocksPanel, GoalsPanel, MatPanel, WordsPanel } from './MakerPanels';
+import { BlocksPanel, GoalsPanel, MatPanel, VersionFields, WordsPanel } from './MakerPanels';
 
 /**
  * The level maker (ADR 0023): the level named in the address, from this browser. A level that is
@@ -102,6 +109,11 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
   const course = useCourseRobot();
   const outline = course.status === 'ready' ? footprint(course.robot) : ROUGH_OUTLINE;
   const [level, setLevel] = useState(initial);
+  /** The version of the mat shown (D12): the mat, the robot and the goals are this version's. */
+  const [shownVersion, setShownVersion] = useState(0);
+  const versions = versionsOf(level);
+  const version = Math.min(shownVersion, versions.length - 1);
+  const view = versionView(level, version);
   const [selected, setSelected] = useState<Piece | null>(null);
   const [tab, setTab] = useState<Tab>('mat');
   const [dialog, setDialog] = useState<'save' | 'github' | 'delete' | null>(null);
@@ -136,6 +148,12 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
     // Every piece stays on the mat, whatever was changed (a parcel made bigger near an edge).
     setLevel(fitScene({ ...next, updatedAt: new Date().toISOString() }));
   };
+  /** A change made to the version shown (as `view`), put back into its version. */
+  const changeView = (next: OwnLevel) => change(fromVersionView(level, version, next));
+  const showVersion = (index: number) => {
+    setShownVersion(index);
+    setSelected(null);
+  };
   /** Kept now, before going to another page. */
   const keepNow = () => {
     pending.current = null;
@@ -143,18 +161,19 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
   };
 
   const add = (kind: 'zone' | 'road' | 'parcel' | 'obstacle') => {
-    const added = addPiece(level, kind);
-    change(added.level);
+    const added = addPiece(view, kind);
+    changeView(added.level);
     setSelected(added.piece);
     setTab('mat');
   };
 
   const full = {
-    zone: level.scene.zones.length >= OWN_LIMITS.zones,
-    road: level.scene.roads.length >= OWN_LIMITS.roads,
-    parcel: level.scene.parcels.length >= OWN_LIMITS.parcels,
-    obstacle: level.scene.obstacles.length >= OWN_LIMITS.obstacles,
+    zone: view.scene.zones.length >= OWN_LIMITS.zones,
+    road: view.scene.roads.length >= OWN_LIMITS.roads,
+    parcel: view.scene.parcels.length >= OWN_LIMITS.parcels,
+    obstacle: view.scene.obstacles.length >= OWN_LIMITS.obstacles,
   };
+  const canAddVersion = versions.length < OWN_LIMITS.versions && level.kind !== 'predict';
 
   return (
     <>
@@ -196,6 +215,47 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
                 : 'Not solved by its maker yet: press ▶ Try it and pass it, to show it can be done.'}
             </p>
           </div>
+          <div className="maker-versions" role="group" aria-label="Versions of the mat">
+            {versions.length > 1 &&
+              versions.map((_, index) => (
+                <button
+                  key={index}
+                  type="button"
+                  className="button button-small"
+                  aria-pressed={index === version}
+                  onClick={() => showVersion(index)}
+                  data-testid={`maker-version-${index}`}
+                >
+                  {versionName(level, index)}
+                </button>
+              ))}
+            <button
+              type="button"
+              className="button button-small"
+              disabled={!canAddVersion}
+              title={
+                level.kind === 'predict'
+                  ? 'A Predict level has one version of the mat.'
+                  : versions.length >= OWN_LIMITS.versions
+                    ? `A level has up to ${OWN_LIMITS.versions} versions of the mat.`
+                    : undefined
+              }
+              onClick={() => {
+                const added = addVersion(level, version);
+                change(added.level);
+                showVersion(added.index);
+              }}
+              data-testid="maker-add-version"
+            >
+              {versions.length > 1 ? '+ Another version' : '+ Another version of the mat'}
+            </button>
+          </div>
+          {versions.length > 1 && (
+            <p className="field-hint" data-testid="maker-versions-hint">
+              A program must pass every version. Move a card or a line on one, so a program has to
+              look, not guess. The mat’s size, grid and walls are the same on all.
+            </p>
+          )}
           <div className="maker-add" role="group" aria-label="Add to the mat">
             <button
               type="button"
@@ -235,14 +295,14 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
             </button>
           </div>
           <MatEditor
-            level={level}
+            level={view}
             outline={outline}
             selected={selected}
             onSelect={(piece) => {
               setSelected(piece);
               if (piece) setTab('mat');
             }}
-            onChange={change}
+            onChange={changeView}
           />
           <p className="field-hint">
             Press a piece to choose it, then drag it. The robot’s blue dot turns it. Every number
@@ -262,22 +322,33 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
                 data-testid={`maker-tab-${value}`}
               >
                 {words}
-                {value === 'goals' && ` (${level.goals.length})`}
+                {value === 'goals' && ` (${view.goals.length})`}
               </button>
             ))}
           </div>
           <div className="maker-tab-body" role="tabpanel">
-            {tab === 'words' && <WordsPanel level={level} onChange={change} />}
+            {tab === 'words' && <WordsPanel level={view} onChange={changeView} />}
             {tab === 'mat' && (
-              <MatPanel
-                level={level}
-                selected={selected}
-                onSelect={setSelected}
-                onChange={change}
-              />
+              <>
+                <VersionFields
+                  level={level}
+                  index={version}
+                  onRename={(label) => change(renameVersion(level, version, label))}
+                  onDelete={() => {
+                    change(removeVersion(level, version));
+                    showVersion(Math.max(0, version - 1));
+                  }}
+                />
+                <MatPanel
+                  level={view}
+                  selected={selected}
+                  onSelect={setSelected}
+                  onChange={changeView}
+                />
+              </>
             )}
-            {tab === 'goals' && <GoalsPanel level={level} onChange={change} />}
-            {tab === 'blocks' && <BlocksPanel level={level} onChange={change} />}
+            {tab === 'goals' && <GoalsPanel level={view} onChange={changeView} />}
+            {tab === 'blocks' && <BlocksPanel level={view} onChange={changeView} />}
           </div>
           {problems.length > 0 && (
             <div className="notice notice-warn" data-testid="maker-problems">

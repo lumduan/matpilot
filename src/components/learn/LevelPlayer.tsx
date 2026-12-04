@@ -17,6 +17,7 @@ import { driveStyleOf } from '@/lib/controller/preview';
 import type { ControllerTape } from '@/lib/controller/tape';
 import { timeWords } from '@/lib/learn/check';
 import { matSheet } from '@/lib/learn/mat-sheet';
+import { zoneAt } from '@/lib/learn/scene';
 import { fromLearnData } from '@/lib/learn/to-blocks';
 import { PROJECT_NAME } from '@/lib/project';
 import { Stars } from './Stars';
@@ -196,6 +197,13 @@ export function LevelPlayer({
   }, [run.finished, verdict, passed, update, level.id]);
   const zoneLabel = (zone: string) =>
     level.scene.zones.find((each) => each.id === zone)?.label ?? zone;
+  /** Where the robot really stopped, of a predict level's choices: from the run, not the answer. */
+  const stoppedIn = (() => {
+    const end = done?.runs[0]?.result.frames.at(-1)?.pose;
+    if (!level.prediction || !end) return null;
+    const choices = level.scene.zones.filter((zone) => level.prediction!.choices.includes(zone.id));
+    return zoneAt({ ...level.scene, zones: choices }, end.xMm, end.yMm);
+  })();
 
   return (
     <main className="learn-level" data-testid="learn-level" data-level={level.id}>
@@ -223,7 +231,7 @@ export function LevelPlayer({
             {mine.passed && <Stars count={mine.stars} label="your best" />}
           </h2>
           {note}
-          <p className="learn-story">{level.story}</p>
+          {level.story.trim() && <p className="learn-story">{level.story}</p>}
           <p className="learn-goal" data-testid="learn-goal">
             <strong>Goal:</strong> {level.goal}
           </p>
@@ -386,9 +394,11 @@ export function LevelPlayer({
                   <p className="learn-result-title">Not yet.</p>
                   <ul>
                     {level.prediction && choice && choice !== level.prediction.answer && (
-                      <li>
-                        You chose {zoneLabel(choice)}: the robot stopped in{' '}
-                        {zoneLabel(level.prediction.answer)}.
+                      <li data-testid="learn-predict-wrong">
+                        You chose {zoneLabel(choice)}:{' '}
+                        {stoppedIn
+                          ? `the robot stopped in ${stoppedIn.label}.`
+                          : 'the robot stopped in none of the choices.'}
                       </li>
                     )}
                     {verdict.ended && <li>{verdict.ended}</li>}

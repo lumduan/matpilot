@@ -4,8 +4,12 @@
   สร้างบทเรียนเอง และสามารถ เซฟ และ โหลด ได้ ทั้งจาก local และ github เผื่อ จะมีโจทย์ ท้าทายใหม่ๆ
   มาแชร์กัน" ("I would like a feature to make your own lessons, and to save and load them, both
   locally and on GitHub, so that new challenges can be shared"). They were away when they asked.
-  The agent chose D1–D10 below, following the course's own rules (ADR 0022). Each choice is open
-  to the maintainer's review.
+  The agent chose D1–D10 below, following the course's own rules (ADR 0022).
+  - **D1–D10 confirmed by the maintainer on 2026-12-04:** "ใช้ตามที่ทำมาได้เลย" ("use them as
+    built").
+  - **Amended the same day** with D11–D13 (the section at the end), the maintainer's answers to
+    two open questions: re-run a loaded level's proof ("อยาก", yes), and give made levels versions
+    of the mat and predict levels ("อยาก", yes).
 - Date: 2026-12-04
 - Builds on:
   - [ADR 0022](0022-learn-course.md), the Learn course: a made level is a level like the course's,
@@ -48,8 +52,8 @@ and mats: a file on this computer, and the team's GitHub folder (ADR 0011).
     pass over one, a parcel in a zone, carry a parcel and let it go, never bump into anything, end
     facing a way, and use a kind of block.
   - **Not in the first version:**
-    - versions of the mat (trials);
-    - predict levels;
+    - versions of the mat (trials); ➡️ added by D12, the same day;
+    - predict levels; ➡️ added by D13, the same day;
     - controller recordings;
     - blocks of your own;
     - guides.
@@ -113,7 +117,8 @@ and mats: a file on this computer, and the team's GitHub folder (ADR 0011).
   - **A proof in a file** is kept only when its solution uses only the level's blocks. It is not
     run again when the file is opened, so a file edited by hand could claim a proof it does not
     have; the cost is stars, not safety. Re-running a loaded level's solution in the simulation
-    is possible later.
+    is possible later. ➡️ **Superseded by D11 the same day:** a loaded proof is now run again
+    before it is kept.
   - A file from a newer MatPilot (a higher version) is refused, with a note to reload the page.
 - **D7. Save and load: on this computer and on GitHub**, with the dialogs the Robots and Mats
   pages use (`src/components/files/`).
@@ -142,10 +147,75 @@ and mats: a file on this computer, and the team's GitHub folder (ADR 0011).
     level can offer, its words, and a Fix the bug level's program into a new made level, and opens
     it in the maker.
   - Left out: the other versions of the mat, blocks of your own and a controller recording. Guides
-    and controller levels have no button.
+    and controller levels have no button. ➡️ **Since D12 and D13 (the same day)** the other
+    versions of the mat come along, and a predict level stays a predict level.
   - The copy is not proved: its maker passes it with ▶ Try it.
   - A test makes a copy of every course level with blocks, and checks that the file check accepts
     it and that it can be tried at once.
+
+## Amendment 2026-12-04: proofs checked, versions of the mat, predict levels
+
+The maintainer's answers to the first report's open questions, built on the same day.
+
+- **D11. A loaded level's proof is run again before it is kept** (`own-proof.ts`). This supersedes
+  D6's "not run again".
+  - When a level file is opened (from this computer or GitHub) and claims a proof, its solution is
+    run as the level page runs a program:
+    - the Blocks page's generator makes its Python, without an editor on the page;
+    - the simulation runs it on every version of the mat with the course robot;
+    - the course's checks decide.
+  - The proof is kept only when that run passes. Otherwise it is dropped, the level opens
+    unproved, and the Load dialog says why: the run failed, or it could not be run here (the robot
+    or the simulation did not load).
+  - A level that is the same as one here (D8) takes the loaded proof only after this check.
+  - Levels proved in this browser are not run again; their maker passed them here.
+  - Its cost is a second or two per version of the mat when a proved level is loaded. The robot
+    and the simulation load only then.
+  - A future change to the simulation could make an old, honest proof fail. The level is then
+    unproved and still playable, and a pass in ▶ Try it proves it again.
+- **D12. Versions of the mat (trials)**, as the course's sensor levels have.
+  - A made level has up to 4 versions of its mat. Each has:
+    - its own name ("Blue card");
+    - its own pieces;
+    - its own robot start;
+    - its own goals.
+  - The mat's size, grid and walls are the same on every version. Changing them on one changes
+    them on all.
+  - The blocks, words and time limit are the level's own.
+  - In the maker, a row of versions sits above the mat:
+    - pick one to show and change it;
+    - **+ Another version** copies the version shown;
+    - the Mat tab names or deletes it.
+  - The level page runs a program on every version and passes it only when every version passes,
+    as for the course (✓ and ✗ on each version's button). The proof (D4) is a pass of every
+    version, and the fingerprint covers every version.
+  - The course's levels with versions also carry a "blind" program, which its tests use to show
+    the versions catch a program that does not look. A made level does not: its maker decides how
+    different the versions are.
+  - **Not finished:** a level whose versions share a name, or a version whose goal names a missing
+    zone, is listed in the maker and not played.
+- **D13. Predict levels**, as the course's.
+  - The kind **Predict**: players are given a program, choose where the robot will stop, and then
+    run it to see.
+  - The maker sets:
+    - the starting program, made in ▶ Try it ("Use these blocks as the starting program");
+    - a question (up to 100 letters; "Where will the robot stop?" to start with);
+    - 2 to 4 choices from the mat's zones that are drawn;
+    - the answer.
+  - The answer is also a goal: the robot must stop in it. It is added when the level is played,
+    not kept among the goals, so the two cannot disagree.
+  - The proof is a pass, as for any level. The maker chooses the answer as a player would, so a
+    wrong answer cannot be proved.
+  - A predict level has one version of the mat.
+  - When the choice was wrong, the page says where the robot really stopped, from the run, not
+    from the answer. This holds for the course's predict levels too.
+- **The file (D6)** is version 2 when the level has versions of the mat or a question, and
+  version 1 otherwise, so a level without them still opens in a page loaded before this change.
+  An older page refuses a version 2 file with "saved by a newer MatPilot", instead of dropping its
+  versions. Every version is checked as the first is. A version's mat that is not the first's size
+  is refused.
+- **Remix (D10):** a course level's other versions of the mat now come along, and a predict level
+  stays a predict level, with its question, choices and program.
 
 ## How it fits together
 
@@ -154,6 +224,7 @@ and mats: a file on this computer, and the team's GitHub folder (ADR 0011).
     src/lib/learn/own-file.ts    the .matpilot-level.json file: text, parse and check
     src/lib/learn/own-edit.ts    the maker's mat: choosing, dragging, adding and removing pieces
     src/lib/learn/own-remix.ts   a course level copied into a made level (D10)
+    src/lib/learn/own-proof.ts   a loaded level's proof run again in the simulation (D11)
     src/lib/learn/own-store.ts   the levels kept in this browser (pure helpers)
     src/hooks/useOwnLevels.ts    the store on the page, and files in and out
     src/components/learn/LevelPlayer.tsx     the level page's body, for the course and made levels

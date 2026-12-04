@@ -166,13 +166,17 @@ export default function LearnDocs() {
           Make a problem for a friend to solve, and share it. At the end of the Learn page, under{' '}
           <strong>Your levels</strong>, press <strong>➕ Make a level</strong>. Or start from a
           level of the course: open it and press{' '}
-          <strong>✏️ Make your own version of this level</strong>, which copies its mat, goals,
-          blocks and words for you to change.
+          <strong>✏️ Make your own version of this level</strong>, which copies its mat (every
+          version of it), goals, blocks and words for you to change.
         </p>
         <Shot
           name="learn-maker"
-          alt="The level maker: a mat with the robot, a block, a black line, a parcel, a flower bed and the Green house, which is chosen, with its name, colour and numbers beside it."
+          alt="The level maker: two versions of the mat above it; a mat with the robot, a block, a black line, a parcel, a flower bed and the Green house, which is chosen, with its name, colour and numbers beside it."
           marks={[
+            {
+              at: 'versions',
+              label: 'The versions of the mat. A program must pass every one.',
+            },
             { at: 'add', label: 'Add a coloured zone, a black line, a parcel or a block.' },
             {
               at: 'piece',
@@ -200,6 +204,13 @@ export default function LearnDocs() {
             before a line, shown dashed.
           </li>
           <li>
+            <strong>+ Another version of the mat</strong> copies the mat you see, for you to change:
+            move a card, a line or a block. A program must pass every version, so it has to look,
+            not guess. A level can have up to 4 versions. Each has its own name, robot start and
+            goals, chosen in the row above the mat. The mat’s size, grid and walls are the same on
+            all of them.
+          </li>
+          <li>
             <strong>Goals:</strong> what a run must do to pass: stop in a zone, keep off one, pass
             over one, get a parcel into one, carry a parcel with the claw, never bump into anything,
             end facing a way, or use a kind of block.
@@ -208,9 +219,16 @@ export default function LearnDocs() {
             <strong>Blocks:</strong> the blocks the level gives. Fewer blocks make it harder.
           </li>
           <li>
-            <strong>Words:</strong> its title and kind (Build it, Fix the bug or Challenge), the
-            story, the goal in a sentence, up to three hints, the time limit, and, if you like, who
-            made it.
+            <strong>Words:</strong> its title and kind (Build it, Fix the bug, Challenge or
+            Predict), the story, the goal in a sentence, up to three hints, the time limit, and, if
+            you like, who made it.
+          </li>
+          <li>
+            <strong>Predict:</strong> players are given a program and say where the robot will stop
+            before they run it. Make the program in ▶ Try it and press{' '}
+            <strong>Use these blocks as the starting program</strong>. Then, in the Goals tab, write
+            the question, tick 2 to 4 zones to choose from, and choose the right answer. The answer
+            is a goal too: the robot must stop in it.
           </li>
           <li>
             <strong>▶ Try it</strong> plays the level. Pass it to show it can be done: the number of
@@ -231,8 +249,10 @@ export default function LearnDocs() {
         <p>
           Levels you make stay in this browser, up to 50, as you make them. A file you load is
           checked first: a level that is not whole, or that offers a block MatPilot does not know,
-          is not opened. A name in <strong>Made by</strong> goes with the file, so leave it empty to
-          keep a name private.
+          is not opened. When it says its maker solved it, MatPilot runs its maker’s program on
+          every version of the mat before it believes it; if the program does not pass, the level
+          opens as not solved yet. A name in <strong>Made by</strong> goes with the file, so leave
+          it empty to keep a name private.
         </p>
       </section>
 

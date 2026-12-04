@@ -419,7 +419,7 @@ def robots_pictures(page, pictures, base):
 
 
 # A made level for the maker's picture (ADR 0023): round a block to the Green house, past a
-# flower bed, with a parcel and a line on the mat.
+# flower bed, with a parcel and a line on the mat; a second version has the block further up.
 OWN_LEVEL = {
     "id": "own-docs0001", "title": "Round the block", "kind": "challenge", "story": "The Green house is behind a block.",
     "goal": "", "hints": [], "madeBy": "", "seconds": 30, "program": None, "solution": None, "provedFor": None,
@@ -432,7 +432,13 @@ OWN_LEVEL = {
               "obstacles": [{"id": "block-1", "label": "block", "xMm": 700, "yMm": 450, "lengthMm": 60, "widthMm": 200, "heightMm": 80}]},
     "start": {"xMm": 200, "yMm": 450, "headingDeg": 0},
     "goals": [{"kind": "robot-in", "zone": "zone-1"}, {"kind": "avoid", "zone": "zone-2"}, {"kind": "no-bump"}],
+    "label": "Block in the middle", "prediction": None,
 }
+OWN_LEVEL["trials"] = [{
+    "label": "Block further up",
+    "scene": {**OWN_LEVEL["scene"], "obstacles": [{**OWN_LEVEL["scene"]["obstacles"][0], "yMm": 560}]},
+    "start": OWN_LEVEL["start"], "goals": OWN_LEVEL["goals"],
+}]
 
 
 def learn_pictures(page, pictures, base):
@@ -502,6 +508,7 @@ def learn_pictures(page, pictures, base):
     page.click(by_testid("piece-zone-1"))
     page.wait(0.6)
     pictures.save("learn-maker", page, clip=[0, 0, WIDTH, HEIGHT], marks={
+        "versions": beside(page, by_testid("maker-add-version"), "right"),
         "add": beside(page, by_testid("maker-add-block"), "right"),
         "piece": centre(page, by_testid("piece-zone-1"), 0.5, 0.65),
         "tabs": centre(page, by_testid("maker-tab-blocks"), 0.5, 0.9),

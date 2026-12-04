@@ -162,6 +162,8 @@ function OwnLevelPlay({
             <p>
               <strong>Trying your level.</strong> Pass it to show it can be done: the program you
               pass with sets its three stars, and the fewer blocks the better.
+              {level.trials && ' It must pass every version of the mat.'}
+              {level.prediction && ' Choose the answer as a player would.'}
             </p>
             <p data-testid="learn-try-proof">
               {best !== null

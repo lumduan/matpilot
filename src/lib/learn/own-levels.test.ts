@@ -45,7 +45,11 @@ import {
   wait,
 } from './blocks';
 import { checkRun } from './check';
+import { levelById } from './course';
 import { COURSE_MOVING, COURSE_ROBOT_FILE, courseRobot } from './course-robot';
+import { solutionWorkspace, startWorkspace } from './level';
+import { checkProof, type ProofRunner } from './own-proof';
+import { canRemix, remixOf } from './own-remix';
 import { levelFileText, parseLevelFile } from './own-file';
 import { BLOCK_INPUTS, OWN_BLOCKS, allowedTypes, cleanProgram, notOffered } from './own-blocks';
 import {
@@ -285,4 +289,63 @@ describe('the blocks a made level may offer', () => {
       expect(has, type).toEqual(type === 'controls_if' ? ['IF0', 'DO0'] : inputs);
     }
   });
+});
+
+/** The simulation as the page runs it, with MicroPython in Node. */
+const runner: ProofRunner = {
+  robot,
+  parts,
+  run: (input) => runProgram(loadMicroPython as unknown as LoadMicroPython, input, { loadRapier }),
+};
+
+describe('a loaded level’s proof, run again (ADR 0023 D11)', () => {
+  it(
+    'holds for a solution that passes every version of the mat, and fails for one that guesses',
+    async () => {
+      // “Blue or green?”, made your own: a card of either colour at the crossroads.
+      const course = levelById('sensors-2')!;
+      expect(canRemix(course)).toBe(true);
+      const level = remixOf(course, 'own-cards001', NOW);
+      expect(level.trials).toHaveLength(1);
+      const proved = (solution: WorkspaceState): OwnLevel => ({
+        ...level,
+        solution,
+        provedFor: fingerprint(level),
+      });
+      // Through its file, as a loaded level is.
+      const read = parseLevelFile(levelFileText(proved(solutionWorkspace(course)), NOW));
+      if (!read.ok) throw new Error(read.message);
+      expect(await checkProof(read.level, runner)).toEqual({
+        kind: 'held',
+        blocks: course.best,
+      });
+      // A file that claims the blind program passes: it passes the blue card only.
+      const guess = await checkProof(proved(programWorkspace(course.blind!)), runner);
+      expect(guess.kind).toBe('failed');
+      expect(guess.kind === 'failed' && guess.why).toMatch(/^Green card: /);
+      // No proof claimed, nothing run.
+      expect(await checkProof(level, runner)).toEqual({ kind: 'none' });
+    },
+    RUNS_MS,
+  );
+
+  it(
+    'holds for a predict level’s answer, and fails for a wrong one',
+    async () => {
+      const course = levelById('loops-4')!;
+      const level = remixOf(course, 'own-quiz0001', NOW);
+      expect(level.kind).toBe('predict');
+      expect(levelProblems(level)).toEqual([]);
+      const proved = (asked: OwnLevel): OwnLevel => ({
+        ...asked,
+        solution: startWorkspace(course),
+        provedFor: fingerprint(asked),
+      });
+      expect(await checkProof(proved(level), runner)).toMatchObject({ kind: 'held' });
+      const wrong = { ...level, prediction: { ...level.prediction!, answer: 'b' } };
+      const failed = await checkProof(proved(wrong), runner);
+      expect(failed.kind).toBe('failed');
+    },
+    RUNS_MS,
+  );
 });

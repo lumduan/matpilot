@@ -1,20 +1,28 @@
 /**
- * A course level as a made level (ADR 0023 D10): "make your own version" copies a level's first
- * mat, its robot's start, the goals and blocks a made level can have, its words and its starting
- * program, to change into a new challenge. What a made level cannot have yet is left out: the
- * other versions of the mat, blocks of your own, and a controller recording. The copy is not
- * proved: its maker passes it with ▶ Try it.
+ * A course level as a made level (ADR 0023 D10): "make your own version" copies a level's mats
+ * (every version, D12), its robot's start, the goals and blocks a made level can have, its words,
+ * its starting program and a predict level's question (D13), to change into a new challenge. What
+ * a made level cannot have yet is left out: blocks of your own and a controller recording. The
+ * copy is not proved: its maker passes it with ▶ Try it.
  */
 import { DEFAULT_LEVEL_SECONDS, startWorkspace, type Goal, type Level } from './level';
 import { OWN_BLOCKS, allowedTypes, notOffered } from './own-blocks';
-import { OWN_LIMITS, VARIABLE_NAME, fitScene, type OwnKind, type OwnLevel } from './own-level';
+import {
+  OWN_LIMITS,
+  VARIABLE_NAME,
+  fitScene,
+  type OwnKind,
+  type OwnLevel,
+  type OwnVersion,
+} from './own-level';
 import { programShape } from './program';
+import type { Scene } from './scene';
 
 const KIND: Partial<Record<Level['kind'], OwnKind>> = {
   build: 'build',
   fix: 'fix',
   challenge: 'challenge',
-  predict: 'build',
+  predict: 'predict',
 };
 
 /** Whether a course level can be made your own: every level with blocks. */
@@ -28,8 +36,9 @@ function blocksOf(level: Level): string[] {
   ).map((block) => block.id);
 }
 
-export function remixOf(course: Level, id: string, now: string): OwnLevel {
-  const zones = course.scene.zones.map(
+/** A course mat as a made level's: its pieces, within a made level's limits. */
+function sceneOf(scene: Scene): Scene {
+  const zones = scene.zones.map(
     ({ id: zoneId, label, kind, colour, xMm, yMm, widthMm, heightMm, hidden }) => ({
       id: zoneId,
       label: label.slice(0, OWN_LIMITS.label),
@@ -42,52 +51,87 @@ export function remixOf(course: Level, id: string, now: string): OwnLevel {
       ...(hidden ? { hidden: true } : {}),
     }),
   );
-  const zoneIds = new Set(zones.map((zone) => zone.id));
-  const parcelIds = new Set(course.scene.parcels.map((parcel) => parcel.id));
+  return {
+    widthMm: scene.widthMm,
+    heightMm: scene.heightMm,
+    walls: scene.walls,
+    grid: Boolean(scene.grid),
+    zones: zones.slice(0, OWN_LIMITS.zones),
+    roads: scene.roads.slice(0, OWN_LIMITS.roads),
+    parcels: scene.parcels.slice(0, OWN_LIMITS.parcels),
+    obstacles: scene.obstacles.slice(0, OWN_LIMITS.obstacles),
+  };
+}
+
+/** The goals a made level can have on this mat: those whose zone and parcel it has. */
+function goalsOn(scene: Scene, goals: readonly Goal[]): Goal[] {
+  const zoneIds = new Set(scene.zones.map((zone) => zone.id));
+  const parcelIds = new Set(scene.parcels.map((parcel) => parcel.id));
+  return goals
+    .filter((goal: Goal) => {
+      if ('zone' in goal && !zoneIds.has(goal.zone)) return false;
+      if ('parcel' in goal && !parcelIds.has(goal.parcel)) return false;
+      if (goal.kind === 'uses') return OWN_BLOCKS.some((block) => block.uses?.type === goal.block);
+      return true;
+    })
+    .slice(0, OWN_LIMITS.goals);
+}
+
+export function remixOf(course: Level, id: string, now: string): OwnLevel {
+  const scene = sceneOf(course.scene);
   const variables = (course.variables ?? []).filter((name) => VARIABLE_NAME.test(name));
   const blocks = blocksOf(course).filter((block) => block !== 'variables' || variables.length > 0);
   const allowed = allowedTypes(blocks, variables);
-  const goals = course.goals.filter((goal: Goal) => {
-    if ('zone' in goal && !zoneIds.has(goal.zone)) return false;
-    if ('parcel' in goal && !parcelIds.has(goal.parcel)) return false;
-    if (goal.kind === 'uses') return OWN_BLOCKS.some((block) => block.uses?.type === goal.block);
-    return true;
-  });
   const start = startWorkspace(course);
+  const startsWithProgram = course.kind === 'fix' || course.kind === 'predict';
   const program =
-    course.kind === 'fix' &&
+    startsWithProgram &&
     programShape(start).blocks.length > 0 &&
     notOffered(start, allowed).length === 0
       ? start
       : null;
+  // A Fix the bug or Predict level whose program cannot come along is a Build it level.
+  const kind: OwnKind = startsWithProgram && !program ? 'build' : (KIND[course.kind] ?? 'build');
+  const trials = (course.trials ?? [])
+    .slice(0, OWN_LIMITS.versions - 1)
+    .map((trial): OwnVersion => {
+      const trialScene = sceneOf(trial.scene);
+      return {
+        label: trial.label.slice(0, OWN_LIMITS.label),
+        scene: trialScene,
+        start: trial.start ?? course.start,
+        goals: goalsOn(trialScene, trial.goals),
+      };
+    });
+  const asked = course.prediction;
   const level: OwnLevel = {
     id,
     title: `${course.title} (my version)`.slice(0, OWN_LIMITS.title),
-    // A Fix the bug level whose program cannot come along is a Build it level.
-    kind: program ? 'fix' : course.kind === 'fix' ? 'build' : (KIND[course.kind] ?? 'build'),
+    kind,
     story: course.story.slice(0, OWN_LIMITS.story),
     goal: course.goal.slice(0, OWN_LIMITS.goal),
     hints: course.hints.slice(0, OWN_LIMITS.hints).map((hint) => hint.slice(0, OWN_LIMITS.hint)),
     madeBy: '',
-    scene: {
-      widthMm: course.scene.widthMm,
-      heightMm: course.scene.heightMm,
-      walls: course.scene.walls,
-      grid: Boolean(course.scene.grid),
-      zones: zones.slice(0, OWN_LIMITS.zones),
-      roads: course.scene.roads.slice(0, OWN_LIMITS.roads),
-      parcels: course.scene.parcels.slice(0, OWN_LIMITS.parcels),
-      obstacles: course.scene.obstacles.slice(0, OWN_LIMITS.obstacles),
-    },
+    scene,
     start: course.start,
     blocks,
     variables: variables.slice(0, OWN_LIMITS.variables),
-    goals: goals.slice(0, OWN_LIMITS.goals),
+    goals: goalsOn(scene, course.goals),
     seconds: course.seconds ?? DEFAULT_LEVEL_SECONDS,
     program,
     solution: null,
     provedFor: null,
     updatedAt: now,
+    label: trials.length > 0 ? (course.label ?? '').slice(0, OWN_LIMITS.label) : '',
+    trials,
+    prediction:
+      kind === 'predict' && asked
+        ? {
+            question: asked.question.slice(0, OWN_LIMITS.question),
+            choices: asked.choices.slice(0, OWN_LIMITS.choicesMax),
+            answer: asked.answer,
+          }
+        : null,
   };
   return fitScene(level);
 }

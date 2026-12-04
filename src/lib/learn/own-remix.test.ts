@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LEVELS, levelById } from './course';
 import { levelFileText, parseLevelFile } from './own-file';
-import { levelProblems } from './own-level';
+import { levelProblems, ownToLevel, versionName } from './own-level';
 import { canRemix, remixOf } from './own-remix';
 
 const NOW = '2026-12-04T10:00:00.000Z';
@@ -20,6 +20,34 @@ describe('making your own version of a course level', () => {
     }
     // Every copy can be tried at once.
     expect(problems).toEqual({});
+  });
+
+  it('keeps every version of the mat, and a predict level’s question (D12, D13)', () => {
+    const remixable = LEVELS.filter(canRemix);
+    const withVersions = remixable.filter((course) => (course.trials ?? []).length > 0);
+    const predicting = remixable.filter((course) => course.kind === 'predict');
+    expect(withVersions.length).toBeGreaterThan(5);
+    expect(predicting.length).toBeGreaterThan(3);
+    for (const course of withVersions) {
+      const level = remixOf(course, 'own-remix001', NOW);
+      expect(level.trials.length, course.id).toBe(course.trials!.length);
+    }
+    for (const course of predicting) {
+      const level = remixOf(course, 'own-remix001', NOW);
+      // A program made of blocks of your own cannot come along: the copy is a Build it level.
+      if (course.defines) {
+        expect(level.kind, course.id).toBe('build');
+        continue;
+      }
+      expect(level.kind, course.id).toBe('predict');
+      expect(ownToLevel(level).prediction, course.id).toEqual(course.prediction);
+    }
+    const cards = remixOf(levelById('sensors-2')!, 'own-remix001', NOW);
+    expect([0, 1].map((k) => versionName(cards, k))).toEqual(['Blue card', 'Green card']);
+    expect(cards.trials[0]!.goals).toEqual([{ kind: 'robot-in', zone: 'green' }]);
+    const loop = remixOf(levelById('loops-4')!, 'own-remix001', NOW);
+    expect(loop.program).not.toBeNull();
+    expect(loop.prediction).toMatchObject({ choices: ['a', 'b', 'c'], answer: 'a' });
   });
 
   it('copies the mat, the start, the goals, the blocks, the words and a Fix the bug program', () => {

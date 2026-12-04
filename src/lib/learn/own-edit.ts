@@ -201,16 +201,23 @@ export function addPiece(
   }
 }
 
-/** The level without a piece, and without the goals that name it. */
+/** The level without a piece, and without the goals (and a question's choice) that name it. */
 export function removePiece(level: OwnLevel, piece: Piece): OwnLevel {
   const { scene } = level;
   switch (piece.kind) {
-    case 'zone':
+    case 'zone': {
+      const asked = level.prediction;
       return {
         ...level,
         scene: { ...scene, zones: scene.zones.filter((zone) => zone.id !== piece.id) },
         goals: level.goals.filter((goal) => !('zone' in goal) || goal.zone !== piece.id),
+        prediction: asked && {
+          ...asked,
+          choices: asked.choices.filter((zone) => zone !== piece.id),
+          answer: asked.answer === piece.id ? '' : asked.answer,
+        },
       };
+    }
     case 'road':
       return {
         ...level,

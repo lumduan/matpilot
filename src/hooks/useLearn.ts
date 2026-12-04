@@ -14,6 +14,7 @@ import {
   courseRobot,
 } from '@/lib/learn/course-robot';
 import { levelTrials, type Level, type Trial } from '@/lib/learn/level';
+import { isProved, withoutProof, type OwnLevel } from '@/lib/learn/own-level';
 import { programShape, type WorkspaceState } from '@/lib/learn/program';
 import {
   MAX_NAME_LENGTH,
@@ -103,39 +104,98 @@ export type CourseRobotState =
     }
   | { readonly status: 'error'; readonly message: string };
 
+type ReadyRobot = Extract<CourseRobotState, { status: 'ready' }>;
+
+/** The course robot, loading or loaded; forgotten when it failed, so a later page tries again. */
+let robotLoad: Promise<ReadyRobot> | null = null;
+
+/** The course robot, from its model and the LEGO parts' sizes, loaded once for every page. */
+export function loadCourseRobot(): Promise<ReadyRobot> {
+  robotLoad ??= (async (): Promise<ReadyRobot> => {
+    const [table, text] = await Promise.all([
+      loadBoxTable(),
+      fetch(COURSE_ROBOT_URL).then((response) => {
+        if (!response.ok) throw new Error(`The robot's model did not load (${response.status}).`);
+        return response.text();
+      }),
+    ]);
+    const robot = courseRobot(text, table);
+    const read = readLdraw(text, COURSE_ROBOT_FILE);
+    const found = read.ok ? robotFromModel(read.model, table) : null;
+    if (!robot || !read.ok || !found?.ok) throw new Error('The robot’s model could not be read.');
+    const geometry = movingGeometry(read.model, found.robot.frame, table, COURSE_MOVING);
+    return {
+      status: 'ready',
+      robot,
+      table,
+      parts: { moving: geometry.parts, body: geometry.body },
+    };
+  })();
+  robotLoad.catch(() => {
+    robotLoad = null;
+  });
+  return robotLoad;
+}
+
 /** The course robot, from its model and the LEGO parts' sizes, loaded once. */
 export function useCourseRobot(): CourseRobotState {
   const [state, setState] = useState<CourseRobotState>({ status: 'loading' });
   useEffect(() => {
     let live = true;
-    (async () => {
-      const [table, text] = await Promise.all([
-        loadBoxTable(),
-        fetch(COURSE_ROBOT_URL).then((response) => {
-          if (!response.ok) throw new Error(`The robot's model did not load (${response.status}).`);
-          return response.text();
-        }),
-      ]);
-      const robot = courseRobot(text, table);
-      const read = readLdraw(text, COURSE_ROBOT_FILE);
-      const found = read.ok ? robotFromModel(read.model, table) : null;
-      if (!robot || !read.ok || !found?.ok) throw new Error('The robot’s model could not be read.');
-      const geometry = movingGeometry(read.model, found.robot.frame, table, COURSE_MOVING);
-      const parts = { moving: geometry.parts, body: geometry.body };
-      if (live) setState({ status: 'ready', robot, table, parts });
-    })().catch((error: unknown) => {
-      if (live) {
-        setState({
-          status: 'error',
-          message: error instanceof Error ? error.message : 'The robot could not be loaded.',
-        });
-      }
-    });
+    loadCourseRobot().then(
+      (ready) => {
+        if (live) setState(ready);
+      },
+      (error: unknown) => {
+        if (live) {
+          setState({
+            status: 'error',
+            message: error instanceof Error ? error.message : 'The robot could not be loaded.',
+          });
+        }
+      },
+    );
     return () => {
       live = false;
     };
   }, []);
   return state;
+}
+
+/**
+ * A loaded level's proof, checked (ADR 0023 D11): its maker's solution run here on every version
+ * of its mat. The level comes back as it was when the solution passed, and without its proof when
+ * it did not or could not be run, with words for the Load dialog's notice.
+ */
+export async function checkLoadedProof(
+  level: OwnLevel,
+): Promise<{ readonly level: OwnLevel; readonly note: string | null }> {
+  if (!isProved(level)) return { level, note: null };
+  try {
+    const [{ robot, parts }, { checkProof }] = await Promise.all([
+      loadCourseRobot(),
+      import('@/lib/learn/own-proof'),
+    ]);
+    const check = await checkProof(level, { robot, parts, run: (input) => runOnMat(input) });
+    if (check.kind === 'failed') {
+      return {
+        level: withoutProof(level),
+        note: `Its maker’s solution was run here and did not pass (${check.why}), so it opens as not solved yet.`,
+      };
+    }
+    return {
+      level,
+      note:
+        check.kind === 'held'
+          ? `Its maker’s solution was run here and passed, in ${check.blocks === 1 ? 'one block' : `${check.blocks} blocks`}.`
+          : null,
+    };
+  } catch {
+    return {
+      level: withoutProof(level),
+      note: 'Its maker’s solution could not be run here, so it opens as not solved yet. Load it again to try once more.',
+    };
+  }
 }
 
 export type LevelRunState =

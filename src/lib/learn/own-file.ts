@@ -16,12 +16,20 @@ import {
   fitScene,
   type OwnKind,
   type OwnLevel,
+  type OwnPrediction,
+  type OwnStart,
+  type OwnVersion,
 } from './own-level';
 import type { WorkspaceState } from './program';
 import type { Obstacle, Parcel, Road, Scene, SceneColour, Zone, ZoneKind } from './scene';
 
 export const LEVEL_FILE_FORMAT = 'matpilot-level';
-export const LEVEL_FILE_VERSION = 1;
+/**
+ * The newest version this page reads and writes. Version 2 (ADR 0023, amended) adds versions of
+ * the mat and predict levels; a level without them is still written as version 1, so a page
+ * loaded before them opens it.
+ */
+export const LEVEL_FILE_VERSION = 2;
 export const LEVEL_FILE_EXTENSION = LEVEL_FILES.extension;
 /** Larger than any made level (two programs of the most blocks, and the words). */
 export const MAX_LEVEL_FILE_BYTES = 1_000_000;
@@ -30,10 +38,14 @@ export type ReadLevel =
   | { readonly ok: true; readonly level: OwnLevel }
   | { readonly ok: false; readonly message: string };
 
+/** The version a level's file needs: 2 with versions of the mat or a question, else 1. */
+export const levelFileVersion = (level: OwnLevel): 1 | 2 =>
+  level.trials.length > 0 || level.kind === 'predict' || level.prediction !== null ? 2 : 1;
+
 /** The file's text: the format, its version, when it was saved, and the level. */
 export function levelFileText(level: OwnLevel, savedAt: string): string {
   return `${JSON.stringify(
-    { format: LEVEL_FILE_FORMAT, version: LEVEL_FILE_VERSION, savedAt, level },
+    { format: LEVEL_FILE_FORMAT, version: levelFileVersion(level), savedAt, level },
     null,
     2,
   )}\n`;
@@ -306,7 +318,66 @@ function readProgram(value: unknown, from: ReadFrom, what: string): WorkspaceSta
   return cleaned.state;
 }
 
-const KINDS: readonly OwnKind[] = ['build', 'fix', 'challenge'];
+const KINDS: readonly OwnKind[] = ['build', 'fix', 'challenge', 'predict'];
+
+function readStart(value: unknown, scene: Scene, what: string): OwnStart {
+  if (!isObject(value)) throw new Bad(`${what} does not say where the robot starts.`);
+  return {
+    xMm: count(value.xMm, 0, scene.widthMm, 'The robot’s start'),
+    yMm: count(value.yMm, 0, scene.heightMm, 'The robot’s start'),
+    headingDeg: count(value.headingDeg, -360, 360, 'The robot’s heading'),
+  };
+}
+
+const readGoals = (value: unknown): Goal[] =>
+  list(value, OWN_LIMITS.goals, 'goals').map((goal, index) => readGoal(goal, index));
+
+/**
+ * Another version of the mat (D12), checked as the first is. Its mat is the first's size, and has
+ * the first's grid and walls.
+ */
+function readVersion(value: unknown, number: number, first: Scene): OwnVersion {
+  const what = `Version ${number} of the mat`;
+  if (!isObject(value)) throw new Bad(`${what} is not a version of the mat.`);
+  try {
+    const mat = value.scene;
+    if (isObject(mat) && (mat.widthMm !== first.widthMm || mat.heightMm !== first.heightMm)) {
+      throw new Bad('its mat is not the same size as the first.');
+    }
+    const scene = readScene(mat);
+    return {
+      label: text(value.label, OWN_LIMITS.label, 'Its name'),
+      scene: { ...scene, walls: first.walls, grid: first.grid },
+      start: readStart(value.start, scene, 'It'),
+      goals: readGoals(value.goals),
+    };
+  } catch (error) {
+    if (error instanceof Bad) {
+      const message = error.message.charAt(0).toLowerCase() + error.message.slice(1);
+      throw new Bad(`${what}: ${message}`);
+    }
+    throw error;
+  }
+}
+
+/**
+ * A predict level's question (D13). Its zones need not be on the mat: a level whose question
+ * offers a missing zone is not finished (`levelProblems`), as a goal's is.
+ */
+function readPrediction(value: unknown): OwnPrediction | null {
+  if (value === null || value === undefined) return null;
+  if (!isObject(value)) throw new Bad('The question is not a question.');
+  const zone = (id: unknown) => {
+    if (id === '' || (typeof id === 'string' && PIECE_ID.test(id))) return id;
+    throw new Bad('The question does not name a zone properly.');
+  };
+  const choices = list(value.choices, OWN_LIMITS.choicesMax, 'choices in the question').map(zone);
+  return {
+    question: text(value.question, OWN_LIMITS.question, 'The question'),
+    choices: [...new Set(choices.filter((id) => id !== ''))],
+    answer: zone(value.answer ?? ''),
+  };
+}
 
 /**
  * A made level from a file or from this browser, checked (D6). What could break the page or the
@@ -321,8 +392,6 @@ export function readOwnLevel(value: unknown, from: ReadFrom = 'file'): ReadLevel
       throw new Bad('The level has no proper id.');
     }
     const scene = readScene(value.scene);
-    const start = value.start;
-    if (!isObject(start)) throw new Bad('The level does not say where the robot starts.');
     const blocks = list(value.blocks, OWN_BLOCKS.length, 'blocks offered').map((id) => {
       if (typeof id !== 'string' || !ownBlock(id)) {
         throw new Bad('The level offers a block MatPilot does not know.');
@@ -350,16 +419,10 @@ export function readOwnLevel(value: unknown, from: ReadFrom = 'file'): ReadLevel
       hints,
       madeBy: text(value.madeBy, OWN_LIMITS.madeBy, 'Made by'),
       scene,
-      start: {
-        xMm: count(start.xMm, 0, scene.widthMm, 'The robot’s start'),
-        yMm: count(start.yMm, 0, scene.heightMm, 'The robot’s start'),
-        headingDeg: count(start.headingDeg, -360, 360, 'The robot’s heading'),
-      },
+      start: readStart(value.start, scene, 'The level'),
       blocks: [...new Set(blocks)],
       variables: [...new Set(variables)],
-      goals: list(value.goals, OWN_LIMITS.goals, 'goals').map((goal, index) =>
-        readGoal(goal, index),
-      ),
+      goals: readGoals(value.goals),
       seconds: count(value.seconds, OWN_LIMITS.secondsMin, OWN_LIMITS.secondsMax, 'The time limit'),
       program: readProgram(value.program, from, 'The starting program'),
       solution,
@@ -372,6 +435,11 @@ export function readOwnLevel(value: unknown, from: ReadFrom = 'file'): ReadLevel
         typeof value.updatedAt === 'string' && value.updatedAt.length <= 40
           ? value.updatedAt
           : new Date(0).toISOString(),
+      label: text(value.label, OWN_LIMITS.label, 'The mat’s name'),
+      trials: list(value.trials, OWN_LIMITS.versions - 1, 'other versions of the mat').map(
+        (version, index) => readVersion(version, index + 2, scene),
+      ),
+      prediction: readPrediction(value.prediction),
     };
     return { ok: true, level: fitScene(level) };
   } catch (error) {

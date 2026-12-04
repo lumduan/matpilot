@@ -8,6 +8,12 @@ import {
   parseLevelFile,
 } from './own-file';
 import {
+  addVersion,
+  fromVersionView,
+  isProved,
+  newPrediction,
+  renameVersion,
+  versionView,
   fingerprint,
   levelProblems,
   newOwnLevel,
@@ -77,7 +83,7 @@ describe('a made level’s file', () => {
   it('refuses what is not a level, or is from a newer MatPilot, or is too large', () => {
     expect(refused('{')).toBe('This file is not a MatPilot level (it is not JSON).');
     expect(refused('{"format":"matpilot-mat"}')).toBe('This file is not a MatPilot level.');
-    expect(refused('{"format":"matpilot-level","version":2}')).toMatch(/newer MatPilot/);
+    expect(refused('{"format":"matpilot-level","version":3}')).toMatch(/newer MatPilot/);
     expect(refused(' '.repeat(MAX_LEVEL_FILE_BYTES + 1))).toMatch(/too large/);
   });
 
@@ -235,5 +241,123 @@ describe('a made level’s file', () => {
     expect(cleanLevelName(' Busy/day: 2? ')).toBe('Busy day 2');
     expect(levelFileName('')).toBe('My level.matpilot-level.json');
     expect(levelFileName('Round the block')).toBe('Round the block.matpilot-level.json');
+  });
+});
+
+describe('a level file with versions of the mat or a question (ADR 0023 D12, D13)', () => {
+  /** `full()` with a second version, where the zone is further up. */
+  function twoMats(): OwnLevel {
+    const added = addVersion({ ...full(), solution: null, provedFor: null }, 0).level;
+    const view = versionView(added, 1);
+    const level = fromVersionView(added, 1, {
+      ...view,
+      scene: { ...view.scene, zones: view.scene.zones.map((zone) => ({ ...zone, yMm: 600 })) },
+    });
+    const named = renameVersion(renameVersion(level, 0, 'Low'), 1, 'High');
+    return { ...named, solution: full().solution, provedFor: fingerprint(named) };
+  }
+
+  it('is version 1 without them, so a page from before them opens it', () => {
+    expect(JSON.parse(levelFileText(full(), NOW)).version).toBe(1);
+    expect(JSON.parse(levelFileText(twoMats(), NOW)).version).toBe(2);
+    const asking = { ...full(), kind: 'predict' as const, prediction: newPrediction(full()) };
+    expect(JSON.parse(levelFileText(asking, NOW)).version).toBe(2);
+  });
+
+  it('opens a file saved before them, with none', () => {
+    const before = JSON.parse(levelFileText(full(), NOW)) as { level: Record<string, unknown> };
+    delete before.level.label;
+    delete before.level.trials;
+    delete before.level.prediction;
+    const read = parseLevelFile(JSON.stringify(before));
+    if (!read.ok) throw new Error(read.message);
+    expect(read.level).toMatchObject({ label: '', trials: [], prediction: null });
+    expect(isProved(read.level)).toBe(true);
+  });
+
+  it('opens as the level it was saved from, its proof included', () => {
+    const level = twoMats();
+    expect(isProved(level)).toBe(true);
+    expect(parseLevelFile(levelFileText(level, NOW))).toEqual({ ok: true, level });
+    const asking: OwnLevel = {
+      ...full(),
+      kind: 'predict',
+      prediction: { question: 'Which?', choices: ['zone-1'], answer: 'zone-1' },
+    };
+    expect(parseLevelFile(levelFileText(asking, NOW))).toEqual({ ok: true, level: asking });
+  });
+
+  it('checks every version as the first, and refuses one of another size', () => {
+    const file = (change: (trial: Record<string, unknown>) => void) => {
+      const data = JSON.parse(levelFileText(twoMats(), NOW)) as {
+        level: { trials: Record<string, unknown>[] };
+      };
+      change(data.level.trials[0]!);
+      return JSON.stringify(data);
+    };
+    expect(
+      refused(
+        file((trial) => {
+          (trial.scene as { widthMm: number }).widthMm = 1000;
+        }),
+      ),
+    ).toBe(
+      'This level cannot be opened: Version 2 of the mat: its mat is not the same size as the first.',
+    );
+    expect(
+      refused(
+        file((trial) => {
+          (trial.scene as { zones: { xMm: number }[] }).zones[0]!.xMm = 1100;
+        }),
+      ),
+    ).toBe(
+      'This level cannot be opened: Version 2 of the mat: zone 1’s right edge must be from 0 to 1200.',
+    );
+    expect(
+      refused(
+        file((trial) => {
+          trial.start = 'here';
+        }),
+      ),
+    ).toBe(
+      'This level cannot be opened: Version 2 of the mat: it does not say where the robot starts.',
+    );
+    // Its walls and grid are the first's.
+    const walls = parseLevelFile(
+      file((trial) => {
+        (trial.scene as { walls: boolean }).walls = false;
+      }),
+    );
+    if (!walls.ok) throw new Error(walls.message);
+    expect(walls.level.trials[0]!.scene.walls).toBe(true);
+    const data = JSON.parse(levelFileText(twoMats(), NOW)) as { level: { trials: unknown[] } };
+    data.level.trials = [1, 2, 3, 4].map(() => data.level.trials[0]);
+    expect(refused(JSON.stringify(data))).toBe(
+      'This level cannot be opened: The level has more other versions of the mat than 3.',
+    );
+  });
+
+  it('opens a question whose zone is gone as not finished, and refuses a bad one', () => {
+    const asking: OwnLevel = {
+      ...full(),
+      kind: 'predict',
+      prediction: { question: 'Which?', choices: ['zone-1', 'zone-7'], answer: 'zone-7' },
+    };
+    const read = parseLevelFile(levelFileText(asking, NOW));
+    if (!read.ok) throw new Error(read.message);
+    expect(levelProblems(read.level)).toContain(
+      'The question offers a zone that is not drawn on the mat: tick its choices again in the Goals tab.',
+    );
+    const data = JSON.parse(levelFileText(asking, NOW)) as {
+      level: { prediction: Record<string, unknown> };
+    };
+    data.level.prediction.answer = '<b>';
+    expect(refused(JSON.stringify(data))).toBe(
+      'This level cannot be opened: The question does not name a zone properly.',
+    );
+    data.level.prediction = { question: 'x'.repeat(101), choices: [], answer: '' };
+    expect(refused(JSON.stringify(data))).toBe(
+      'This level cannot be opened: The question is longer than 100 letters.',
+    );
   });
 });

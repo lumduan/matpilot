@@ -189,8 +189,10 @@ entry in [NOTICE](NOTICE).
     and a fingerprint of what decides a pass undoes the proof when that changes), the blocks one may
     offer, by id (`own-blocks.ts`: a file never carries a toolbox, and its programs may hold only
     these blocks' types), its `.matpilot-level.json` file, checked as it is opened (`own-file.ts`),
-    editing its mat (`own-edit.ts`), and the levels kept in this browser (`own-store.ts`, through
-    `useOwnLevels`); the pages are `/learn/make` and `/learn/play`, and the course's level page body
+    editing its mat (`own-edit.ts`), the levels kept in this browser (`own-store.ts`, through
+    `useOwnLevels`), and a loaded level's proof run again in the simulation before it is kept
+    (`own-proof.ts`, which imports Blockly: the page loads it only then); a made level can have
+    versions of its mat and be a predict level (ADR 0023 D12, D13); the pages are `/learn/make` and `/learn/play`, and the course's level page body
     is `LevelPlayer`, which plays both. The map shows each level as its 3D view (`public/learn-thumbs/`,
     taken by `scripts/docs-pictures/docs_pictures.py --thumbs-only`; `idea.ts` gives the words on
     it): retake a level's picture when its mat or the course robot changes. **Every level needs a solution:** `levels.test.ts` runs it

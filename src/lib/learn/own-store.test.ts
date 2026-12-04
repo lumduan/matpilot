@@ -67,6 +67,24 @@ describe('a loaded level', () => {
     expect(placed.levels.map((level) => level.id)).toEqual(['own-cccccccc', a.id]);
   });
 
+  it('is another level when a version of its mat or its question’s words differ', () => {
+    const versioned = {
+      ...a,
+      trials: [{ label: 'Two', scene: a.scene, start: a.start, goals: [] }],
+    };
+    expect(placeLoaded([a], versioned, newId)).toMatchObject({ was: 'kept-both' });
+    const renamed = { ...versioned, trials: [{ ...versioned.trials[0]!, label: 'Other' }] };
+    expect(placeLoaded([versioned], renamed, newId)).toMatchObject({ was: 'kept-both' });
+    const asking = {
+      ...a,
+      kind: 'predict' as const,
+      prediction: { question: 'Where?', choices: [], answer: '' },
+    };
+    const reworded = { ...asking, prediction: { ...asking.prediction, question: 'Which?' } };
+    expect(placeLoaded([asking], reworded, newId)).toMatchObject({ was: 'kept-both' });
+    expect(placeLoaded([asking], asking, newId)).toMatchObject({ was: 'same' });
+  });
+
   it('opens the same level here under another id, instead of adding it again', () => {
     const copy = { ...a, id: 'own-dddddddd' };
     const placed = placeLoaded([copy, b], a, newId);
