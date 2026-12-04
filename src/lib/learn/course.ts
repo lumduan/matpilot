@@ -7,6 +7,7 @@ import { BUILD } from './units/build';
 import { CLAW_UNIT } from './units/claw';
 import { CONTROLLER_UNIT } from './units/controller';
 import { FUNCTIONS } from './units/functions';
+import { INPUTS } from './units/inputs';
 import { LINES } from './units/lines';
 import { LOOPS } from './units/loops';
 import { MISSION } from './units/mission';
@@ -27,6 +28,7 @@ export const UNITS: readonly Unit[] = [
   CONTROLLER_UNIT,
   SURE,
   MISSION,
+  INPUTS,
 ];
 
 /** Every level, in the course's order. */

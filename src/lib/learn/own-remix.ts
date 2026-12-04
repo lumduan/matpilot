@@ -28,11 +28,20 @@ const KIND: Partial<Record<Level['kind'], OwnKind>> = {
   guide: 'guide',
 };
 
+/** Whether a level's blocks of your own have inputs (unit 11, Blocks with inputs). */
+const hasInputs = (level: Level): boolean =>
+  [...(level.defines ?? []), ...(level.solutionDefines ?? [])].some((block) => {
+    const inputs = (block as BlockState).extraState as { inputs?: unknown } | undefined;
+    return Array.isArray(inputs?.inputs) && inputs.inputs.length > 0;
+  });
+
 /**
  * Whether a course level can be made your own: every one, since made levels can have recordings,
- * blocks of your own and guides' steps (D14-D16).
+ * blocks of your own and guides' steps (D14-D16), except those whose blocks of your own have
+ * inputs. A made level's blocks of your own have none (D15), so such a level would lose its
+ * program and its point (2026-12-04).
  */
-export const canRemix = (level: Level): boolean => Boolean(level);
+export const canRemix = (level: Level): boolean => !hasInputs(level);
 
 /** The block types in a toolbox, and the ids of the made level's blocks that offer them. */
 function blocksOf(level: Level): string[] {

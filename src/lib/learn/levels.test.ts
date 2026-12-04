@@ -219,7 +219,8 @@ describe.each(
         expect(blind.verdict.passed).toBe(false);
         expect(blind.runs.some((each) => each.verdict.passed)).toBe(true);
       },
-      RUNS_MS,
+      // Twice the runs of the test above: the solution's and the blind program's, on every version.
+      RUNS_MS * 2,
     );
   }
 });

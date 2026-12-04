@@ -70,7 +70,7 @@ export const PICTURES = {
     marks: {
       drawing: [9.1, 63.9],
       now: [26.9, 82.1],
-      view: [82.3, 13.6],
+      view: [82.3, 14.3],
     },
   },
   'learn-level': {
@@ -90,8 +90,8 @@ export const PICTURES = {
     height: 800,
     marks: {
       versions: [41.5, 16.5],
-      add: [28.8, 29.2],
-      piece: [49.5, 69.6],
+      add: [28.8, 27.2],
+      piece: [49.5, 66.6],
       tabs: [81.8, 12.1],
       fields: [98.1, 44.1],
       try: [95.9, 6.5],

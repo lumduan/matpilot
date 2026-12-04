@@ -14,6 +14,7 @@ import {
   define,
   followBetweenUntil,
   ifElse,
+  lineUp,
   move,
   offer,
   openClaw,
@@ -209,6 +210,78 @@ const BUSY_DELIVER = [
   ifElse(colourIs('BLUE'), upAndBack(330, 'up'), [
     ifElse(colourIs('YELLOW'), upAndBack(140, 'up'), upAndBack(300, 'down')),
   ]),
+];
+
+/**
+ * The long street (1600 mm): the start area, three parcels on cards, and a Blue house above and a
+ * Green house below each card.
+ */
+function longStreet(cards: readonly [Card, Card, Card]): Scene {
+  const xs = [440, 840, 1240] as const;
+  return town(
+    [
+      zone('home', 'start area', 'goal', 'grey', 80, 330, 240, 240),
+      ...cards.flatMap((card, k) => [
+        zone(`card-${k + 1}`, `${cardName(card)} card`, 'plain', card, xs[k]!, 410, 120, 80),
+        zone(`blue-${k + 1}`, `Blue house ${k + 1}`, 'goal', 'blue', xs[k]! - 90, 650, 200, 200),
+        zone(`green-${k + 1}`, `Green house ${k + 1}`, 'goal', 'green', xs[k]! - 90, 40, 200, 200),
+      ]),
+    ],
+    {
+      widthMm: 1600,
+      grid: false,
+      parcels: [
+        parcel('parcel-1', 'first parcel', 532),
+        parcel('parcel-2', 'second parcel', 932),
+        // 90 mm ahead, not 82: at 82 the claw's back pushed it on before closing, on one
+        // version, as measured in the simulation (2026-12-04).
+        parcel('parcel-3', 'third parcel', 1340),
+      ],
+    },
+  );
+}
+
+const longGoals = (cards: readonly [Card, Card, Card]): Goal[] => [
+  ...cards.flatMap((card, k): Goal[] => [
+    { kind: 'parcel-in', parcel: `parcel-${k + 1}`, zone: `${card}-${k + 1}` },
+    { kind: 'carried', parcel: `parcel-${k + 1}` },
+  ]),
+  { kind: 'robot-in', zone: 'home' },
+];
+
+/** Grab, read the card, up or down 300 mm, let go at position 0, and back to the street. */
+const LONG_DELIVER = [
+  closeClaw(),
+  ifElse(colourIs('BLUE'), upAndBack(280, 'up'), upAndBack(300, 'down')),
+];
+
+/** The street of Parcel day, with a black line across it before the first card. */
+const linedStreet = (first: Card, second: Card): Scene => {
+  const base = street(first, second);
+  return {
+    ...base,
+    // A robot put down turned is lined up a little off the street's middle: the Blue houses
+    // reach a little higher, to the mat's top.
+    zones: base.zones.map((each) =>
+      each.id.startsWith('blue-') ? { ...each, heightMm: 230 } : each,
+    ),
+    roads: [
+      road([
+        [374, 380],
+        [374, 520],
+      ]),
+    ],
+  };
+};
+
+/** Parcel day's deliver, opening the claw by `degrees` to let go. */
+const deliverOpening = (degrees: number) => [
+  closeClaw(),
+  ifElse(
+    colourIs('BLUE'),
+    [turn(-90), move(300), openClaw(degrees), move(300, 'BACKWARD'), turn(90)],
+    [turn(90), move(300), openClaw(degrees), move(300, 'BACKWARD'), turn(-90)],
+  ),
 ];
 
 const levels: Level[] = [
@@ -539,6 +612,192 @@ const levels: Level[] = [
       move(250),
       turn(-90),
       openClaw(),
+    ],
+  },
+  {
+    id: 'mission-8',
+    unit: 'mission',
+    title: 'Three parcels',
+    kind: 'challenge',
+    story:
+      'This street is longer, with three parcels, each on a card: blue sends it to the Blue house above, green to the Green house below. The cards change from run to run. One block of your own does every delivery. Let go with “motor E go to position 0”: then the claw opens just as wide every time.',
+    goal: 'Deliver all three parcels to the houses their cards say, then end in the start area.',
+    label: 'Blue, green, blue',
+    scene: longStreet(['blue', 'green', 'blue']),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: [
+      offer(move(100)),
+      offer(turn(90)),
+      offer(closeClaw()),
+      offer(clawTo(0)),
+      offer(clawZero()),
+      offer(ifElse()),
+      offer(colourIs('BLUE')),
+      offer(call('deliver')),
+    ],
+    blockScale: 0.6,
+    program: [],
+    defines: [define('deliver')],
+    goals: longGoals(['blue', 'green', 'blue']),
+    trials: [
+      {
+        label: 'Green, blue, green',
+        scene: longStreet(['green', 'blue', 'green']),
+        goals: longGoals(['green', 'blue', 'green']),
+      },
+      {
+        label: 'Green, green, blue',
+        scene: longStreet(['green', 'green', 'blue']),
+        goals: longGoals(['green', 'green', 'blue']),
+      },
+    ],
+    best: 23,
+    seconds: 120,
+    hints: [
+      'It is Parcel day (10-1) with one more parcel: the parcels are 400 mm apart, and the start area is 1050 mm back from where the robot takes the third.',
+      'Set motor E’s position to 0 first. In deliver, let go with “motor E go to position 0” instead of opening by some degrees: then the claw is just as open for every parcel.',
+      'Program: set motor E position to 0, move 250 mm, deliver, move 400 mm, deliver, move 400 mm, deliver, turn 180°, move 1050 mm. deliver: close the claw; if C sees blue: turn left 90°, move 280 mm, motor E go to position 0, move backward 280 mm, turn right 90°; else: turn right 90°, move 300 mm, motor E go to position 0, move backward 300 mm, turn left 90°. Up is 280 mm here, not 300: with 300, the second parcel lands just past its house.',
+    ],
+    solution: [
+      clawZero(),
+      move(250),
+      call('deliver'),
+      move(400),
+      call('deliver'),
+      move(400),
+      call('deliver'),
+      turn(180),
+      move(1050),
+    ],
+    solutionDefines: [define('deliver', LONG_DELIVER)],
+    blind: [
+      clawZero(),
+      move(250),
+      closeClaw(),
+      ...upAndBack(280, 'up'),
+      move(400),
+      closeClaw(),
+      ...upAndBack(300, 'down'),
+      move(400),
+      closeClaw(),
+      ...upAndBack(280, 'up'),
+      turn(180),
+      move(1050),
+    ],
+  },
+  {
+    id: 'mission-9',
+    unit: 'mission',
+    title: 'Put down by hand',
+    kind: 'challenge',
+    story:
+      'At a real competition you put the robot down yourself, and never quite straight. Parcel day again, with a black line across the street before the first card: line up on it first, and the rest of the mission starts from the same place every time.',
+    goal: 'Line up, deliver both parcels to the houses their cards say, then end in the start area.',
+    label: 'Blue, then green, put down straight',
+    scene: linedStreet('blue', 'green'),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: [
+      offer(lineUp()),
+      offer(move(100)),
+      offer(turn(90)),
+      offer(closeClaw()),
+      offer(openClaw()),
+      offer(ifElse()),
+      offer(colourIs('BLUE')),
+      offer(call('deliver')),
+    ],
+    blockScale: 0.6,
+    program: [],
+    defines: [define('deliver')],
+    goals: goals('blue', 'green'),
+    trials: [
+      {
+        label: 'Green, then blue, turned left',
+        scene: linedStreet('green', 'blue'),
+        goals: goals('green', 'blue'),
+        start: { xMm: 200, yMm: 450, headingDeg: 4 },
+      },
+      {
+        label: 'Blue, then blue, turned right',
+        scene: linedStreet('blue', 'blue'),
+        goals: goals('blue', 'blue'),
+        start: { xMm: 200, yMm: 450, headingDeg: -4 },
+      },
+    ],
+    best: 21,
+    seconds: 120,
+    hints: [
+      'Parcel day’s program (10-1) is not enough here: put down turned, the robot drives past the parcels at a slant.',
+      '“line up on the line” first. It stops square to the line, 100 mm before where it takes the first parcel.',
+      'Program: line up on the line going forward, move 100 mm, deliver, move 400 mm, deliver, turn 180°, move 650 mm. deliver, as in Parcel day: close the claw; if C sees blue: turn left 90°, move 300 mm, open the claw, move backward 300 mm, turn right 90°; else the same with the turns the other way.',
+    ],
+    solution: [
+      lineUp(),
+      move(100),
+      call('deliver'),
+      move(400),
+      call('deliver'),
+      turn(180),
+      move(650),
+    ],
+    solutionDefines: [define('deliver', DELIVER)],
+    // Parcel day's program without lining up, for the straight version's cards.
+    blind: [move(250), ...DELIVER, move(400), ...DELIVER, turn(180), move(650)],
+  },
+  {
+    id: 'mission-10',
+    unit: 'mission',
+    title: 'Let it go',
+    kind: 'fix',
+    story:
+      'This program for Parcel day (10-1) takes each parcel to the right house, and brings it all the way back again. The claw does open at the house, just not far enough.',
+    goal: 'Fix the program so both parcels stay in their houses.',
+    label: 'Blue, then green',
+    scene: street('blue', 'green'),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: [
+      offer(move(100)),
+      offer(turn(90)),
+      offer(closeClaw()),
+      offer(openClaw()),
+      offer(ifElse()),
+      offer(colourIs('BLUE')),
+      offer(call('deliver')),
+    ],
+    blockScale: 0.6,
+    program: [move(250), call('deliver'), move(400), call('deliver'), turn(180), move(650)],
+    defines: [define('deliver', deliverOpening(10))],
+    goals: goals('blue', 'green'),
+    trials: [
+      { label: 'Green, then blue', scene: street('green', 'blue'), goals: goals('green', 'blue') },
+    ],
+    best: 20,
+    seconds: 120,
+    hints: [
+      'Watch the claw at the first house, slowly (½×). Does the parcel stay when the robot backs away?',
+      'The mistake is in “deliver”, for blue and for green: the claw opens by only 10°, and still holds the parcel.',
+      'In “define deliver”, change “motor E run … for 10 degrees” to 40 degrees, in both places: for blue and for green.',
+    ],
+    solution: [move(250), call('deliver'), move(400), call('deliver'), turn(180), move(650)],
+    solutionDefines: [define('deliver', deliverOpening(40))],
+    // Opens wide enough, but turns the same way for both parcels: fits Blue, then green only.
+    blind: [
+      move(250),
+      closeClaw(),
+      turn(-90),
+      move(300),
+      openClaw(40),
+      move(300, 'BACKWARD'),
+      turn(90),
+      move(400),
+      closeClaw(),
+      turn(90),
+      move(300),
+      openClaw(40),
+      move(300, 'BACKWARD'),
+      turn(-90),
+      turn(180),
+      move(650),
     ],
   },
   {

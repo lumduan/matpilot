@@ -23,6 +23,7 @@ import {
   variable,
 } from '../blocks';
 import type { Level, Unit } from '../level';
+import { chain, type BlockState } from '../program';
 import type { Road } from '../scene';
 import { flag, town as scene, zone } from './town';
 
@@ -47,6 +48,29 @@ const remember = (card: 'blue' | 'green') =>
     zone('green', 'Green house', 'goal', 'green', 600, 50, 200, 200),
   ]);
 
+/**
+ * The start, and a red line across the street at `x` (a stripe 30 mm wide), with the place just
+ * before it, which the robot's middle reaches when its colour sensor sees the line.
+ */
+const stepStreet = (x: number) =>
+  scene([
+    zone('start', 'start area', 'start', 'grey', 120, 370, 200, 160),
+    zone('line', 'red line', 'plain', 'red', x, 300, 30, 300),
+    {
+      ...zone('at-line', 'the spot just before the red line', 'plain', 'red', x - 90, 380, 90, 140),
+      hidden: true,
+    },
+  ]);
+
+/** "repeat (a value) times", with blocks inside: a variable in the number's place. */
+const repeatFor = (times: BlockState, body: readonly BlockState[]): BlockState => {
+  const inside = chain(body);
+  return {
+    type: 'controls_repeat_ext',
+    inputs: { TIMES: { block: times }, ...(inside ? { DO: { block: inside } } : {}) },
+  };
+};
+
 /** Black lines across the street at `xs`, and the bakery just past the third. */
 function lineStreet(xs: readonly [number, number, number, number]) {
   const across = (x: number): Road => ({
@@ -62,7 +86,7 @@ function lineStreet(xs: readonly [number, number, number, number]) {
       zone('start', 'start', 'start', 'grey', 60, 380, 180, 140),
       zone('bakery-picture', 'Bakery', 'plain', 'yellow', third + 40, 620, 160, 140),
       {
-        ...zone('bakery', 'just past the third line', 'goal', 'grey', third, 0, 100, 900),
+        ...zone('bakery', 'spot just past the third line', 'goal', 'grey', third, 0, 100, 900),
         hidden: true,
       },
     ],
@@ -429,6 +453,118 @@ const levels: Level[] = [
       ),
     ],
     blind: [move(750), turn(-90), move(300)],
+  },
+  {
+    id: 'variables-8',
+    unit: 'variables',
+    title: 'The spiral inward',
+    kind: 'build',
+    story:
+      'Like “The spiral”, but inward: each side is 100 mm shorter than the one before, and it ends in the nest at its middle. Let “side” shrink each time round.',
+    goal: 'Drive the spiral past the three flags into the nest, with “change side by −100”.',
+    scene: scene([
+      zone('start', 'start', 'start', 'grey', 180, 90, 140, 120),
+      flag('flag-1', 'flag 1', 750, 150),
+      flag('flag-2', 'flag 2', 750, 550),
+      flag('flag-3', 'flag 3', 450, 550),
+      zone('nest', 'nest', 'goal', 'green', 370, 270, 160, 160),
+    ]),
+    start: { xMm: 250, yMm: 150, headingDeg: 0 },
+    variables: ['side'],
+    blockScale: 0.8,
+    blocks: [
+      offer(setNumber('side', 500)),
+      offer(repeat(4)),
+      offer(moveBy(variable('side'))),
+      offer(turn(90)),
+      offer(changeVariable('side', -100)),
+      offer(variable('side')),
+    ],
+    program: [],
+    goals: [
+      { kind: 'visit', zone: 'flag-1' },
+      { kind: 'visit', zone: 'flag-2' },
+      { kind: 'visit', zone: 'flag-3' },
+      { kind: 'robot-in', zone: 'nest' },
+      { kind: 'uses', block: 'math_change', name: 'change side by' },
+    ],
+    best: 6,
+    hints: [
+      'The sides are 500, 400, 300 and 200 mm long, with a left turn after each.',
+      'Start with side = 500. Each time round: move “side” mm, turn left, then make side 100 shorter.',
+      'set side to 500, then repeat 4 times: move forward for (side) mm, turn left 90°, change side by −100.',
+    ],
+    solution: [
+      setNumber('side', 500),
+      repeat(4, [moveBy(variable('side')), turn(-90), changeVariable('side', -100)]),
+    ],
+  },
+  {
+    id: 'variables-9',
+    unit: 'variables',
+    title: 'Back where you started',
+    kind: 'build',
+    story:
+      'The robot creeps up to the red line in small steps, then comes back to the start. The line is somewhere else each time. Count the steps on the way there with a variable, “steps”, then take that many steps back.',
+    goal: 'Step up to the red line, then step back the same number of steps into the start area.',
+    label: 'Line near',
+    scene: stepStreet(600),
+    start: { xMm: 220, yMm: 450, headingDeg: 0 },
+    variables: ['steps'],
+    seconds: 60,
+    blockScale: 0.75,
+    blocks: [
+      offer(setNumber('steps', 0)),
+      offer(repeatUntil()),
+      offer(colourIs('RED')),
+      offer(move(20)),
+      offer(changeVariable('steps', 1)),
+      offer(repeat(2)),
+      offer(variable('steps')),
+    ],
+    program: [],
+    goals: [
+      { kind: 'visit', zone: 'at-line' },
+      { kind: 'robot-in', zone: 'start' },
+      { kind: 'uses', block: 'math_change', name: 'change steps by' },
+    ],
+    trials: [
+      {
+        label: 'Line in the middle',
+        scene: stepStreet(800),
+        goals: [
+          { kind: 'visit', zone: 'at-line' },
+          { kind: 'robot-in', zone: 'start' },
+          { kind: 'uses', block: 'math_change', name: 'change steps by' },
+        ],
+      },
+      {
+        label: 'Line far',
+        scene: stepStreet(1000),
+        goals: [
+          { kind: 'visit', zone: 'at-line' },
+          { kind: 'robot-in', zone: 'start' },
+          { kind: 'uses', block: 'math_change', name: 'change steps by' },
+        ],
+      },
+    ],
+    best: 8,
+    hints: [
+      'On the way: repeat until C sees red, take one 20 mm step and add 1 to “steps”.',
+      'On the way back, a repeat block can take “steps” in its number’s place: it then goes round that many times.',
+      'set steps to 0; repeat until C sees red: move forward 20 mm, change steps by 1; then repeat (steps) times: move backward 20 mm.',
+    ],
+    solution: [
+      setNumber('steps', 0),
+      repeatUntil(colourIs('RED'), [move(20), changeVariable('steps', 1)]),
+      repeatFor(variable('steps'), [move(20, 'BACKWARD')]),
+    ],
+    // Counts the way there, then guesses the way back: the near line's distance.
+    blind: [
+      setNumber('steps', 0),
+      repeatUntil(colourIs('RED'), [move(20), changeVariable('steps', 1)]),
+      move(360, 'BACKWARD'),
+    ],
   },
 ];
 

@@ -147,19 +147,20 @@ They also asked for an emphasis on code through problem solving, "เช่น �
 
 ## The units
 
-| #   | Unit                  | What it teaches                                                                     |
-| --- | --------------------- | ----------------------------------------------------------------------------------- |
-| 0   | Build your robot      | Build the claw robot from its steps; ports                                          |
-| 1   | First moves           | Millimetres and degrees, pushing a parcel, a fix, a prediction                      |
-| 2   | Loops                 | Repeat: squares, zigzags, rounds                                                    |
-| 3   | Sensors and decisions | Colours and walls; if and else; wait until                                          |
-| 4   | Lines                 | Follow a road; find your place on a line                                            |
-| 5   | Your own blocks       | Functions and tabs                                                                  |
-| 6   | Variables             | Count, remember, choose from what was seen (WRO's random colours)                   |
-| 7   | The claw              | Grab, carry, put down                                                               |
-| 8   | The controller        | Drive with the Xbox controller (fun and testing; RoboMission is not driven by hand) |
-| 9   | Make it sure          | Starting areas, time, resets, nine runs in ten                                      |
-| 10  | The mission           | A WRO RoboMission Elementary style mission                                          |
+| #   | Unit                  | What it teaches                                                                             |
+| --- | --------------------- | ------------------------------------------------------------------------------------------- |
+| 0   | Build your robot      | Build the claw robot from its steps; ports                                                  |
+| 1   | First moves           | Millimetres and degrees, pushing a parcel, a fix, a prediction                              |
+| 2   | Loops                 | Repeat: squares, zigzags, rounds                                                            |
+| 3   | Sensors and decisions | Colours and walls; if and else; wait until                                                  |
+| 4   | Lines                 | Follow a road; find your place on a line                                                    |
+| 5   | Your own blocks       | Functions and tabs                                                                          |
+| 6   | Variables             | Count, remember, choose from what was seen (WRO's random colours)                           |
+| 7   | The claw              | Grab, carry, put down                                                                       |
+| 8   | The controller        | Drive with the Xbox controller (fun and testing; RoboMission is not driven by hand)         |
+| 9   | Make it sure          | Starting areas, time, resets, nine runs in ten                                              |
+| 10  | The mission           | A WRO RoboMission Elementary style mission                                                  |
+| 11  | Blocks with inputs    | A block of your own that takes a number: one block for a job of any size (added 2026-12-04) |
 
 Unit 1 was built first (7 levels), then unit 2 the same day (5 levels: round the block, up the
 stairs, a loop to fix, a loop to predict, and a loop inside a loop), then unit 3 (5 levels: drive
@@ -358,7 +359,8 @@ watch a turn or a grab closely.
 first level with a solid object (a barrier the robot must go round, the `no-bump` goal): the claw
 robot is wide and its parcel swings when it turns, so the way round needs room. 2-8 Fix the star:
 five turns of 72° are once round (a pentagon), a star needs 144°. And 10-7, the mission for real
-(see the real robot below).
+(see the real robot below). ➡️ It is 10-10 since 2026-12-04 (second night), when three levels
+came before it, so the guide stays its unit's last.)
 
 **🏅 Certificates** (2026-12-04, night): when every level of a unit is passed, the map offers its
 certificate: the child's name (typed on it, kept in this browser only, `matpilot.learn.name.v1`),
@@ -411,6 +413,28 @@ the mat picture** gives the mat at 4 pixels per mm, with its real size written i
 (`png-density.ts`, a pHYs chunk), so printed at 100 % it comes out at the mat's size. Hidden zones,
 which the goals check but the mat does not draw, are left out.
 
+**Fourteen more levels, and unit 11** (2026-12-04, the second night; 97 levels in 12 units).
+Each new level's solution, its starting program (fix levels) and its blind program (levels with
+versions of the mat) run in `levels.test.ts`; the blind check, which runs twice as many runs, has
+twice the time.
+
+- Unit 5: 5-8 One step too many (a fix: the stairs block used four times, three are needed, with a
+  fountain past the top) and 5-9 Two squares, one block (fill in "square", use it twice).
+- Unit 6: 6-8 The spiral inward (a side that shrinks by 100 mm each time) and 6-9 Back where you
+  started (count 20 mm steps to a red line at 600, 800 or 1000 mm, then take as many back; a fixed
+  drive back fails the other versions).
+- Unit 9, before its guide: 9-7 Into the corner (square up on two walls, then drive in; the robot
+  put down turned) and 9-8 Line up, wherever you are (line up first, from three starting places).
+- Unit 10, before its guide: 10-7 Three parcels (a 1600 mm street, three random cards), 10-8 Put
+  down by hand (line up first, put down turned ±4°), and 10-9 Let it go (a fix: the claw opens 10°,
+  not 40°, so it never lets go).
+- Unit 11, Blocks with inputs: 11-1 One block, many heights (fill in "step (height)" for stairs of
+  100, 200 and 150 mm), 11-2 Give it the numbers (use "square (side)" with 400 and 200), 11-3 The
+  input nobody uses (a fix: "square" moves 200 whatever its input), 11-4 Where does zig go? (a
+  prediction with inputs 100 and 300) and 11-5 Two inputs ("drive (distance, angle)"). It comes
+  after the mission, so no unit's number changed.
+- The guides 9-7 and 10-7 are now 9-9 and 10-10.
+
 ## Not yet decided, or not built
 
 - **A live controller in the simulation.** ➡️ Unit 8 is built with recorded controllers (see
@@ -436,7 +460,8 @@ which the goals check but the mat does not draw, are left out.
   Then 10-7 The mission for real: Busy day printed or laid out, real parcels, timed, with every
   version of the cards; 2-9 A square for real (four small errors add up: does the square close?)
   and 9-7 Sure for real (a fixed drive against one that lines up, the robot put down turned on
-  purpose). 76 levels. Units 5 and 6, which are about the program rather than the robot, have
+  purpose). 76 levels. ➡️ Since 2026-12-04 (second night) these two are 10-10 and 9-9: new levels
+  went before them, as guides stay last. Units 5 and 6, which are about the program rather than the robot, have
   none.
 
 - **Levels made by a child, a parent or a coach**, and shared. ➡️ Built 2026-12-04 as
