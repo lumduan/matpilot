@@ -247,8 +247,10 @@ describe.each(
         expect(blind.verdict.passed).toBe(false);
         expect(blind.runs.some((each) => each.verdict.passed)).toBe(true);
       },
-      // Twice the runs of the test above: the solution's and the blind program's, on every version.
-      RUNS_MS * 2,
+      // Twice the runs of the test above (the solution's and the blind program's, on every
+      // version), and the slowest levels' claw and parcels: mission-9's took 41-43 s of 60 in two
+      // full runs on the dev host (2026-12-05), so three times leaves room for a busier machine.
+      RUNS_MS * 3,
     );
   }
 });
