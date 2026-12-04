@@ -179,11 +179,53 @@ function moveOptions(block: Blockly.Block): string {
 let registered = false;
 
 /** Registers the Python for MatPilot's blocks, and MicroPython fixes for built-in ones. */
+/**
+ * A block's comment as a Python comment can hold: its line breaks are `\n` only, and no other
+ * control character is left. MicroPython also ends a line at a lone `\r`, and Blockly splits a
+ * comment into `# ` lines at `\n` only, so a comment with `\r` in it (from a crafted file; the
+ * comment box cannot type one) would put code of its own after the `#` (found by a security
+ * review, 2026-12-04).
+ */
+export function cleanComment(text: string): string {
+  return text
+    .replace(/\r\n?/g, '\n')
+    .replace(/[\u0000-\u0008\u000b-\u001f\u007f\u0085\u2028\u2029]/g, ' ');
+}
+
+/**
+ * Blockly's own scrub_ (blockly 13.4, PythonGenerator.scrub_), with every comment through
+ * cleanComment first: a block's comment, and those of the blocks in its inputs.
+ */
+function scrub(
+  this: typeof pythonGenerator,
+  block: Blockly.Block,
+  code: string,
+  thisOnly = false,
+): string {
+  let comments = '';
+  if (!block.outputConnection?.targetConnection) {
+    const comment = block.getCommentText();
+    if (comment) {
+      const wrapped = Blockly.utils.string.wrap(cleanComment(comment), this.COMMENT_WRAP - 3);
+      comments += this.prefixLines(`${wrapped}\n`, '# ');
+    }
+    for (const input of block.inputList) {
+      if (input.type !== Blockly.inputs.inputTypes.VALUE) continue;
+      const child = input.connection?.targetBlock();
+      const nested = child ? this.allNestedComments(child) : '';
+      if (nested) comments += this.prefixLines(cleanComment(nested), '# ');
+    }
+  }
+  const next = thisOnly ? null : (block.nextConnection?.targetBlock() ?? null);
+  return comments + code + (next ? this.blockToCode(next) : '');
+}
+
 export function registerGenerators(): void {
   if (registered) return;
   registered = true;
   const g = pythonGenerator;
   g.INDENT = INDENT;
+  g.scrub_ = scrub;
   g.addReservedWords(RESERVED.join(','));
   const forBlock = g.forBlock;
   registerSimpleGenerators();

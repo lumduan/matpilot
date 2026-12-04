@@ -156,9 +156,10 @@ export function parseProgramFile(text: string, fallbackName: string): ParsedProg
 }
 
 /**
- * The Python files a saved program carries (version 2 and 3; version 1 has one, main.py), so the
- * Mats page can run a program file without a block editor (ADR 0016, step 7c). Empty when the file
- * is not a program or has none.
+ * The Python files a saved program carries (version 2 and 3; version 1 has one, main.py). Empty
+ * when the file is not a program or has none. Nothing runs these: since 2026-12-04 the Mats page
+ * makes a file's Python again from its blocks (./headless.ts), because a file can carry any
+ * Python beside its blocks. Kept to read what a file says, in tests.
  */
 export function programPythonFiles(text: string): ProgramPythonFile[] {
   let data: unknown;

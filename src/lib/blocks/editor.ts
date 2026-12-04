@@ -52,6 +52,7 @@ import {
   MAIN_TAB_NAME,
   MAX_TABS,
   checkTabName,
+  cleanTabNames,
   linkTab,
   newTabName,
   programTabsOf,
@@ -289,20 +290,6 @@ function checkLoads(tabs: readonly ProgramTabState[]): void {
     if (wasEnabled) Blockly.Events.enable();
     for (const tab of scratch) tab.workspace.dispose();
   }
-}
-
-/** Tab names a saved program may use; damaged ones get a fresh name. */
-function cleanTabNames(tabs: readonly ProgramTabState[]): ProgramTabState[] {
-  const names: string[] = [];
-  return tabs.map((tab, index) => {
-    let name = MAIN_TAB_NAME;
-    if (index > 0) {
-      const check = checkTabName(tab.name, names);
-      name = check.ok && check.name === tab.name ? check.name : newTabName(names);
-    }
-    names.push(name);
-    return { name, workspace: tab.workspace };
-  });
 }
 
 export function createEditor(options: EditorOptions): EditorHandle {

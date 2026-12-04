@@ -20,6 +20,7 @@ import { ICONS } from './fields/images';
 import { INDENT } from './generator-context';
 import {
   MAIN_TAB_ID,
+  PYTHON_NAME,
   cleanPythonName,
   isReservedName,
   programTabsOf,
@@ -93,6 +94,30 @@ const isInputList = (value: unknown): value is FunctionInput[] =>
       typeof (item as FunctionInput).id === 'string' &&
       typeof (item as FunctionInput).name === 'string',
   );
+
+/**
+ * Inputs as a saved file gives them, made as typing them would make them: each name a Python name,
+ * not one Python or the program keeps, and the define block's own once. A file's names go into
+ * the generated `def`, so a name such as `x): …` must never get there (found by a security
+ * review, 2026-12-04: Blockly does not run a field's validator when the field is made).
+ */
+export function cleanInputs(inputs: readonly FunctionInput[]): FunctionInput[] {
+  const names: string[] = [];
+  return inputs.slice(0, MAX_FUNCTION_INPUTS).map((input, index) => {
+    let name = cleanPythonName(input.name, INPUT_NAME_MAX_LENGTH);
+    if (name === '' || isReservedName(name)) name = NEW_INPUT_NAMES[index] ?? `x${index + 1}`;
+    let unique = name;
+    for (let n = 2; names.includes(unique) || isReservedName(unique); n += 1) {
+      unique = `${name.slice(0, INPUT_NAME_MAX_LENGTH - String(n).length)}${n}`;
+    }
+    names.push(unique);
+    return { id: String(input.id).slice(0, 64), name: unique };
+  });
+}
+
+/** Whether a name can go into the generated Python as an input's name. */
+export const safeInputName = (name: string) =>
+  PYTHON_NAME.test(name) && name.length <= INPUT_NAME_MAX_LENGTH && !isReservedName(name);
 
 const sameInputs = (a: readonly FunctionInput[], b: readonly FunctionInput[]) =>
   a.length === b.length && a.every((item, i) => item.id === b[i]?.id && item.name === b[i]?.name);
@@ -210,7 +235,7 @@ const DEFINE_BLOCK = {
   },
   loadExtraState(this: DefineBlock, state: unknown) {
     const inputs = (state as { inputs?: unknown } | null)?.inputs;
-    this.inputs_ = isInputList(inputs) ? inputs.map((input) => ({ ...input })) : [];
+    this.inputs_ = isInputList(inputs) ? cleanInputs(inputs) : [];
     this.updateShape_();
   },
   updateShape_(this: DefineBlock) {
@@ -372,7 +397,7 @@ const CALL_BLOCK = {
     const saved = (state ?? {}) as { name?: unknown; inputs?: unknown };
     this.func_ = {
       name: typeof saved.name === 'string' ? saved.name : NEW_FUNCTION_NAME,
-      inputs: isInputList(saved.inputs) ? saved.inputs.map((input) => ({ ...input })) : [],
+      inputs: isInputList(saved.inputs) ? cleanInputs(saved.inputs) : [],
     };
     // While loading, the saved inputs bring their own blocks.
     this.updateShape_(false);
@@ -421,9 +446,11 @@ const INPUT_BLOCK = {
   },
   loadExtraState(this: InputBlock, state: unknown) {
     const saved = (state ?? {}) as { input?: unknown; name?: unknown };
+    const name =
+      typeof saved.name === 'string' ? cleanPythonName(saved.name, INPUT_NAME_MAX_LENGTH) : '';
     this.input_ = {
-      id: typeof saved.input === 'string' ? saved.input : '',
-      name: typeof saved.name === 'string' ? saved.name : 'x',
+      id: typeof saved.input === 'string' ? saved.input.slice(0, 64) : '',
+      name: name === '' || isReservedName(name) ? 'x' : name,
     };
     this.setFieldValue(this.input_.name, 'NAME');
   },
@@ -536,7 +563,11 @@ export function registerFunctionGenerators(): void {
   g.forBlock[FUNCTION_BLOCKS.call] = (block) => {
     const call = block as CallBlock;
     const info = generation?.functions.get(call.getFieldValue('FUNC') as string);
-    if (!info) return `pass  # ${call.func_.name} is missing\n`;
+    if (!info) {
+      // A file's name, so only its Python-name characters (the call is a problem anyway).
+      const missing = cleanPythonName(call.func_.name, FUNCTION_NAME_MAX_LENGTH) || 'a function';
+      return `pass  # ${missing} is missing\n`;
+    }
     const args = info.inputs.map(
       (input) => g.valueToCode(call, `ARG_${input.id}`, Order.NONE) || '0',
     );
@@ -565,6 +596,15 @@ export function functionProblems(
   const byName = new Map<string, FunctionInfo>();
   for (const info of functions.values()) {
     if (!info.enabled) continue;
+    // Never reached by a program made on the page; a check before an input's name is written.
+    const unsafe = info.inputs.find((input) => !safeInputName(input.name));
+    if (unsafe) {
+      problems.push({
+        tabId: info.tab.id,
+        blockId: info.id,
+        message: `“${info.name}” has an input whose name Python cannot use. Rename the input.`,
+      });
+    }
     const twin = byName.get(info.name);
     if (twin) {
       problems.push({

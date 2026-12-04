@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { cleanProgramName, parseProgramFile, programPythonFiles } from '@/lib/blocks/program-file';
+import { cleanProgramName, parseProgramFile } from '@/lib/blocks/program-file';
 import type { Mat, MatPlacement } from '@/lib/mats/mat';
 import { solidsOfMat } from '@/lib/mats/mat';
 import { readLdraw } from '@/lib/ldraw/model';
@@ -237,14 +237,27 @@ export function useMatRun(
     return () => cancelAnimationFrame(frame.current);
   }, [playing, speed, state.kind, end, setTime]);
 
-  const loadFile = useCallback((text: string, fileName: string) => {
+  /**
+   * Opens a program file to run on the mat. Its Python is made again from its blocks, as the
+   * Blocks page makes it: never the Python the file carries, which could do what the blocks do
+   * not show.
+   */
+  const loadFile = useCallback(async (text: string, fileName: string): Promise<string | null> => {
     const parsed = parseProgramFile(text, fileName);
     if (!parsed.ok) return parsed.message;
-    const python = programPythonFiles(text);
-    if (!python.some((file) => file.name === 'main.py')) {
-      return 'This program file has no Python in it. Open it on the Blocks page and save it again.';
+    let generated;
+    try {
+      const { generateSaved } = await import('@/lib/blocks/headless');
+      generated = generateSaved(parsed.tabs, parsed.robot);
+    } catch {
+      return 'This program file could not be opened. Open it on the Blocks page to see why.';
     }
-    setSource({ kind: 'file', name: cleanProgramName(parsed.name), files: python });
+    const problem = generated.problems[0];
+    if (problem) {
+      return `This program has something to fix first: ${problem.message} Open it on the Blocks page to fix it.`;
+    }
+    const files = generated.files.map((file) => ({ name: file.name, code: file.code }));
+    setSource({ kind: 'file', name: cleanProgramName(parsed.name), files });
     setState({ kind: 'idle' });
     return null;
   }, []);
