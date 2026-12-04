@@ -116,7 +116,12 @@ export function remixOf(course: Level, id: string, now: string): OwnLevel {
     start: course.start,
     blocks,
     variables: variables.slice(0, OWN_LIMITS.variables),
-    goals: goalsOn(scene, course.goals),
+    // A predict level's answer is a goal when it is played (`playedGoals`), so it is not kept
+    // among the goals: changed in the maker, the two would disagree.
+    goals: goalsOn(scene, course.goals).filter(
+      (goal) =>
+        !(kind === 'predict' && asked && goal.kind === 'robot-in' && goal.zone === asked.answer),
+    ),
     seconds: course.seconds ?? DEFAULT_LEVEL_SECONDS,
     program,
     solution: null,

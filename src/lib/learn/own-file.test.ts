@@ -279,12 +279,26 @@ describe('a level file with versions of the mat or a question (ADR 0023 D12, D13
     const level = twoMats();
     expect(isProved(level)).toBe(true);
     expect(parseLevelFile(levelFileText(level, NOW))).toEqual({ ok: true, level });
-    const asking: OwnLevel = {
+    const unproved: OwnLevel = {
       ...full(),
       kind: 'predict',
       prediction: { question: 'Which?', choices: ['zone-1'], answer: 'zone-1' },
     };
+    const asking = { ...unproved, provedFor: fingerprint(unproved) };
     expect(parseLevelFile(levelFileText(asking, NOW))).toEqual({ ok: true, level: asking });
+  });
+
+  it('drops a proof that is not for the level in it', () => {
+    // Proved as a Challenge, saved as a Predict level: changed back, it would be proved, never run.
+    const level: OwnLevel = {
+      ...full(),
+      kind: 'predict',
+      prediction: { question: 'Which?', choices: ['zone-1'], answer: 'zone-1' },
+    };
+    const read = parseLevelFile(levelFileText(level, NOW));
+    if (!read.ok) throw new Error(read.message);
+    expect(read.level.solution).toBeNull();
+    expect(read.level.provedFor).toBeNull();
   });
 
   it('checks every version as the first, and refuses one of another size', () => {

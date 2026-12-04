@@ -520,6 +520,24 @@ function canonical(value: unknown): string {
   return JSON.stringify(value);
 }
 
+/**
+ * A program's blocks under "when the program starts", without the blocks' ids and places: what
+ * it does, as it is kept.
+ */
+function programBody(state: WorkspaceState | null): unknown {
+  const strip = (value: unknown): unknown => {
+    if (Array.isArray(value)) return value.map(strip);
+    if (!value || typeof value !== 'object') return value;
+    const isBlock = typeof (value as { type?: unknown }).type === 'string';
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .filter(([key]) => !isBlock || (key !== 'id' && key !== 'x' && key !== 'y'))
+        .map(([key, each]) => [key, strip(each)]),
+    );
+  };
+  return strip(startBlocks(state)[0] ?? null);
+}
+
 /** FNV-1a, 32 bits, as eight hex digits. */
 function fnv1a(text: string): string {
   let hash = 0x811c9dc5;
@@ -533,8 +551,9 @@ function fnv1a(text: string): string {
 /**
  * What decides whether a program passes (D4): the mat, the start, the goals, the blocks offered,
  * the variables and the time limit; every other version of the mat (D12); and a predict level's
- * choices and answer (D13). Words, hints, names and the starting program are not in it. A level
- * without versions or a question reads as it did before they were added, so its proof holds.
+ * choices, answer and starting program, which is the program its players predict (D13). Words,
+ * hints, names and another kind's starting program are not in it. A level without versions or a
+ * question reads as it did before they were added, so its proof holds.
  */
 export function fingerprint(level: OwnLevel): string {
   const asked = askedPrediction(level);
@@ -549,7 +568,9 @@ export function fingerprint(level: OwnLevel): string {
       level.trials.length > 0
         ? level.trials.map(({ scene, start, goals }) => ({ scene, start, goals }))
         : undefined,
-    prediction: asked ? { choices: asked.choices, answer: asked.answer } : undefined,
+    prediction: asked
+      ? { choices: asked.choices, answer: asked.answer, program: programBody(level.program) }
+      : undefined,
   });
   return `${fnv1a(decides)}-${decides.length.toString(16)}`;
 }
@@ -609,8 +630,15 @@ function polygonMeetsBox(
  * level, a goal without its zone, the robot off the mat or on a block, versions of the mat with
  * one name, a predict level without its question. With the robot's outline, the robot's corners
  * are checked too. With other versions of the mat, each version's problems start with its name.
+ *
+ * `trying`: for its maker's ▶ Try it, where a Fix the bug or Predict level's starting program is
+ * made, so its lack does not stop it.
  */
-export function levelProblems(level: OwnLevel, outline: Outline | null = null): string[] {
+export function levelProblems(
+  level: OwnLevel,
+  outline: Outline | null = null,
+  trying = false,
+): string[] {
   const problems: string[] = [];
   const asked = askedPrediction(level);
   const versions = versionsOf(level);
@@ -650,12 +678,12 @@ export function levelProblems(level: OwnLevel, outline: Outline | null = null): 
       'The starting program has a block the level no longer offers: offer it again, or make the starting program again in ▶ Try it.',
     );
   }
-  if (level.kind === 'fix' && startBlocks(level.program).length === 0) {
+  if (level.kind === 'fix' && !trying && startBlocks(level.program).length === 0) {
     problems.push(
       'A Fix the bug level starts with a program: make one in ▶ Try it and press “Use these blocks as the starting program”.',
     );
   }
-  if (level.kind === 'predict') problems.push(...predictProblems(level));
+  if (level.kind === 'predict') problems.push(...predictProblems(level, trying));
   return problems;
 }
 
@@ -695,14 +723,14 @@ function startProblems(scene: Scene, start: OwnStart, outline: Outline | null): 
 }
 
 /** What a predict level still needs (D13): one mat, its program, the choices and the answer. */
-function predictProblems(level: OwnLevel): string[] {
+function predictProblems(level: OwnLevel, trying: boolean): string[] {
   const problems: string[] = [];
   if (level.trials.length > 0) {
     problems.push(
       'A Predict level has one version of the mat: delete the others, or choose another kind.',
     );
   }
-  if (startBlocks(level.program).length === 0) {
+  if (!trying && startBlocks(level.program).length === 0) {
     problems.push(
       'A Predict level starts with a program: make one in ▶ Try it and press “Use these blocks as the starting program”.',
     );
@@ -722,7 +750,17 @@ function predictProblems(level: OwnLevel): string[] {
   }
   if (!asked.choices.includes(asked.answer)) {
     problems.push('Choose the question’s right answer in the Goals tab.');
+    return problems;
   }
+  const label = (id: string) => level.scene.zones.find((zone) => zone.id === id)?.label ?? id;
+  level.goals.forEach((goal, index) => {
+    const stops = goal.kind === 'robot-in' || goal.kind === 'robot-inside';
+    if (stops && asked.choices.includes(goal.zone) && goal.zone !== asked.answer) {
+      problems.push(
+        `Goal ${index + 1} asks the robot to stop in the ${label(goal.zone)}, but the answer is the ${label(asked.answer)}: remove the goal (the answer is a goal already).`,
+      );
+    }
+  });
   return problems;
 }
 

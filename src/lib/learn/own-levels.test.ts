@@ -48,7 +48,7 @@ import { checkRun } from './check';
 import { levelById } from './course';
 import { COURSE_MOVING, COURSE_ROBOT_FILE, courseRobot } from './course-robot';
 import { solutionWorkspace, startWorkspace } from './level';
-import { checkProof, type ProofRunner } from './own-proof';
+import { checkProof, sameProgram, type ProofRunner } from './own-proof';
 import { canRemix, remixOf } from './own-remix';
 import { levelFileText, parseLevelFile } from './own-file';
 import { BLOCK_INPUTS, OWN_BLOCKS, allowedTypes, cleanProgram, notOffered } from './own-blocks';
@@ -345,7 +345,30 @@ describe('a loaded level’s proof, run again (ADR 0023 D11)', () => {
       const wrong = { ...level, prediction: { ...level.prediction!, answer: 'b' } };
       const failed = await checkProof(proved(wrong), runner);
       expect(failed.kind).toBe('failed');
+      // Passed with another program that stops in the answer: not a proof of this question.
+      const other = {
+        ...level,
+        solution: programWorkspace([turn(-90), move(200)]),
+        provedFor: fingerprint(level),
+      };
+      expect(await checkProof(other, runner)).toEqual({
+        kind: 'failed',
+        why: 'its solution is not its starting program',
+      });
     },
     RUNS_MS,
   );
+});
+
+describe('a predict level’s program, compared', () => {
+  it('is the same program as Blockly saves it, and another program is not', () => {
+    const start = startWorkspace(levelById('loops-4')!);
+    const workspace = new Blockly.Workspace();
+    opened.push(workspace);
+    loadWorkspace(workspace, start);
+    const saved = Blockly.serialization.workspaces.save(workspace) as WorkspaceState;
+    expect(saved).not.toEqual(start);
+    expect(sameProgram(saved, start)).toBe(true);
+    expect(sameProgram(programWorkspace([move(200)]), start)).toBe(false);
+  });
 });

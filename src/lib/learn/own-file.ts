@@ -13,7 +13,9 @@ import {
   OWN_LIMITS,
   SCENE_COLOURS,
   VARIABLE_NAME,
+  fingerprint,
   fitScene,
+  withoutProof,
   type OwnKind,
   type OwnLevel,
   type OwnPrediction,
@@ -441,7 +443,13 @@ export function readOwnLevel(value: unknown, from: ReadFrom = 'file'): ReadLevel
       ),
       prediction: readPrediction(value.prediction),
     };
-    return { ok: true, level: fitScene(level) };
+    const fitted = fitScene(level);
+    // A file's proof is for the level in it, or none: a proof for another state of the level
+    // would come back, never run (D11), if the level were changed to that state.
+    if (from === 'file' && fitted.provedFor !== null && fitted.provedFor !== fingerprint(fitted)) {
+      return { ok: true, level: withoutProof(fitted) };
+    }
+    return { ok: true, level: fitted };
   } catch (error) {
     return {
       ok: false,

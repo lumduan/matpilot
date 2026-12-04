@@ -430,6 +430,28 @@ describe('a predict level (ADR 0023 D13)', () => {
     expect(isProved(reworded)).toBe(true);
     const otherAnswer = { ...proved, prediction: { ...proved.prediction!, answer: 'zone-c' } };
     expect(isProved(otherAnswer)).toBe(false);
+    // Its starting program is what players predict: another one undoes the proof.
+    expect(isProved({ ...proved, program: programWorkspace([move(750)]) })).toBe(false);
+    // Another kind's starting program is not in its proof (D4).
+    const fix = withProof({ ...quiz(), kind: 'fix' }, programWorkspace([move(500)]), NOW);
+    expect(isProved({ ...fix, program: programWorkspace([move(750)]) })).toBe(true);
+  });
+
+  it('can be tried before it has its program, to make it there', () => {
+    const level = { ...quiz(), program: null };
+    expect(levelProblems(level, null, true)).toEqual([]);
+    const fix: OwnLevel = { ...level, kind: 'fix', goals: [{ kind: 'robot-in', zone: 'zone-b' }] };
+    expect(levelProblems(fix, null, true)).toEqual([]);
+    expect(levelProblems(fix)).toEqual([
+      'A Fix the bug level starts with a program: make one in ▶ Try it and press “Use these blocks as the starting program”.',
+    ]);
+  });
+
+  it('cannot also ask the robot to stop in another choice', () => {
+    const level = { ...quiz(), goals: [{ kind: 'robot-in' as const, zone: 'zone-a' }] };
+    expect(levelProblems(level)).toEqual([
+      'Goal 1 asks the robot to stop in the A, but the answer is the B: remove the goal (the answer is a goal already).',
+    ]);
   });
 
   it('needs its program, two to four drawn zones, an answer, and one version of the mat', () => {

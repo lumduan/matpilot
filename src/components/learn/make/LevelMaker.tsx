@@ -120,7 +120,10 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
   const [notice, setNotice] = useState<string | null>(null);
   /** This browser would not keep the last change (storage full or turned off). */
   const [keptFailed, setKeptFailed] = useState(false);
-  const problems = levelProblems(level, course.status === 'ready' ? outline : null);
+  const known = course.status === 'ready' ? outline : null;
+  /** What stops it being tried; then what else stops others playing it (its starting program). */
+  const problems = levelProblems(level, known, true);
+  const toPlay = levelProblems(level, known).filter((problem) => !problems.includes(problem));
   const proved = isProved(level);
 
   // Kept in this browser a moment after each change, and at once on leaving the page.
@@ -355,6 +358,16 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
               <p>Before it can be tried:</p>
               <ul>
                 {problems.map((problem) => (
+                  <li key={problem}>{problem}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {toPlay.length > 0 && (
+            <div className="notice notice-warn" data-testid="maker-to-play">
+              <p>Before others can play it:</p>
+              <ul>
+                {toPlay.map((problem) => (
                   <li key={problem}>{problem}</li>
                 ))}
               </ul>

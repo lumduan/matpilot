@@ -162,39 +162,51 @@ export function useCourseRobot(): CourseRobotState {
   return state;
 }
 
+/** A loaded level's proof, checked: the level as it is kept, and what the check showed. */
+export interface CheckedProof {
+  readonly level: OwnLevel;
+  /** Words for the Load dialog's notice, or `null` when the file claimed no proof. */
+  readonly note: string | null;
+  /** The file's proof was dropped: it did not pass, or could not be run here. */
+  readonly dropped: boolean;
+}
+
+const UNRUN =
+  'Its maker’s solution could not be run here, so it opens as not solved yet. Load it again to try once more.';
+
 /**
  * A loaded level's proof, checked (ADR 0023 D11): its maker's solution run here on every version
  * of its mat. The level comes back as it was when the solution passed, and without its proof when
  * it did not or could not be run, with words for the Load dialog's notice.
  */
-export async function checkLoadedProof(
-  level: OwnLevel,
-): Promise<{ readonly level: OwnLevel; readonly note: string | null }> {
-  if (!isProved(level)) return { level, note: null };
+export async function checkLoadedProof(level: OwnLevel): Promise<CheckedProof> {
+  if (!isProved(level)) return { level, note: null, dropped: false };
   try {
     const [{ robot, parts }, { checkProof }] = await Promise.all([
       loadCourseRobot(),
       import('@/lib/learn/own-proof'),
     ]);
     const check = await checkProof(level, { robot, parts, run: (input) => runOnMat(input) });
-    if (check.kind === 'failed') {
-      return {
-        level: withoutProof(level),
-        note: `Its maker’s solution was run here and did not pass (${check.why}), so it opens as not solved yet.`,
-      };
+    switch (check.kind) {
+      case 'held':
+        return {
+          level,
+          note: `Its maker’s solution was run here and passed, in ${check.blocks === 1 ? 'one block' : `${check.blocks} blocks`}.`,
+          dropped: false,
+        };
+      case 'failed':
+        return {
+          level: withoutProof(level),
+          note: `Its maker’s solution was run here and did not pass (${check.why}), so it opens as not solved yet.`,
+          dropped: true,
+        };
+      case 'unrun':
+        return { level: withoutProof(level), note: UNRUN, dropped: true };
+      case 'none':
+        return { level, note: null, dropped: false };
     }
-    return {
-      level,
-      note:
-        check.kind === 'held'
-          ? `Its maker’s solution was run here and passed, in ${check.blocks === 1 ? 'one block' : `${check.blocks} blocks`}.`
-          : null,
-    };
   } catch {
-    return {
-      level: withoutProof(level),
-      note: 'Its maker’s solution could not be run here, so it opens as not solved yet. Load it again to try once more.',
-    };
+    return { level: withoutProof(level), note: UNRUN, dropped: true };
   }
 }
 

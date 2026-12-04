@@ -2,7 +2,7 @@
 
 import { useCallback, useSyncExternalStore } from 'react';
 import { levelFileName, levelFileText, parseLevelFile } from '@/lib/learn/own-file';
-import { newOwnId, type OwnLevel } from '@/lib/learn/own-level';
+import { isProved, newOwnId, type OwnLevel } from '@/lib/learn/own-level';
 import {
   MAX_OWN_LEVELS,
   OWN_LEVELS_KEY,
@@ -143,7 +143,15 @@ export function useOwnLevels(): OwnLevelsStore {
           message: 'This browser would not keep the level. Allow site data, then try again.',
         };
       }
-      return placed.ok ? { ...placed, proof: checked.note } : placed;
+      if (!placed.ok) return placed;
+      // The same level here, solved by its maker here, keeps its own proof.
+      const keptOwn = checked.dropped && placed.was === 'same' && isProved(placed.level);
+      return {
+        ...placed,
+        proof: keptOwn
+          ? 'The file’s solution did not pass here, but the same level here is already solved by its maker.'
+          : checked.note,
+      };
     },
     [newId],
   );

@@ -85,7 +85,9 @@ and mats: a file on this computer, and the team's GitHub folder (ADR 0011).
   - An unproved level can still be saved, shared and played. It says "Not solved by its maker
     yet", and every pass of it earns three stars.
   - In Try it, a Fix the bug level's starting program is made in the same editor: **Use these
-    blocks as the starting program**.
+    blocks as the starting program**. So a Fix the bug (or Predict) level can be tried before it
+    has one; only its players need it. (Added 2026-12-04 after a review: until then, such a level
+    without its program could not be tried, so its program could not be made.)
   - A program with a block the level does not offer (left in the editor from an earlier try)
     neither proves the level nor becomes its starting program; the page says why.
 - **D5. Kept in this browser as it is made.**
@@ -165,12 +167,18 @@ The maintainer's answers to the first report's open questions, built on the same
     - the simulation runs it on every version of the mat with the course robot;
     - the course's checks decide.
   - The proof is kept only when that run passes. Otherwise it is dropped, the level opens
-    unproved, and the Load dialog says why: the run failed, or it could not be run here (the robot
-    or the simulation did not load).
-  - A level that is the same as one here (D8) takes the loaded proof only after this check.
+    unproved, and the Load dialog says why:
+    - the run failed;
+    - or it could not be run here: the robot or the simulation did not load, or the simulation
+      gave up on this device after 30 s.
+  - A proof that is not for the level in the file (its fingerprint is another state of the level)
+    is dropped as the file is read. Otherwise it would come back, never run, if the level were
+    changed to that state.
+  - A level that is the same as one here (D8) takes the loaded proof only after this check. When
+    the check fails and the level here is proved, the notice says that one keeps its own proof.
   - Levels proved in this browser are not run again; their maker passed them here.
-  - Its cost is a second or two per version of the mat when a proved level is loaded. The robot
-    and the simulation load only then.
+  - Its cost is a second or two per version of the mat when a proved level is loaded, and at most
+    30 s per version on a slow device. The robot and the simulation load only then.
   - A future change to the simulation could make an old, honest proof fail. The level is then
     unproved and still playable, and a pass in ▶ Try it proves it again.
 - **D12. Versions of the mat (trials)**, as the course's sensor levels have.
@@ -203,9 +211,19 @@ The maintainer's answers to the first report's open questions, built on the same
     - 2 to 4 choices from the mat's zones that are drawn;
     - the answer.
   - The answer is also a goal: the robot must stop in it. It is added when the level is played,
-    not kept among the goals, so the two cannot disagree.
-  - The proof is a pass, as for any level. The maker chooses the answer as a player would, so a
-    wrong answer cannot be proved.
+    not kept among the goals, so the two cannot disagree:
+    - a goal to stop in another of the choices is listed as a problem;
+    - a copy of a course predict level leaves the answer out of its goals.
+  - The proof is a pass with the level's own starting program, run as it is, with the right
+    choice. The maker chooses as a player would.
+    - A pass with another program does not prove it; the page says so.
+    - The starting program is in a predict level's fingerprint, so keeping another one undoes the
+      proof.
+    - A loaded predict level's solution must be its starting program (D11).
+
+    So a wrong answer cannot be proved. (Tightened 2026-12-04 after a review: a pass with another
+    program, or a starting program kept after the pass, could prove a wrong answer.)
+
   - A predict level has one version of the mat.
   - When the choice was wrong, the page says where the robot really stopped, from the run, not
     from the answer. This holds for the course's predict levels too.

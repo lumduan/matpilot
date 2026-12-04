@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LEVELS, levelById } from './course';
 import { levelFileText, parseLevelFile } from './own-file';
-import { levelProblems, ownToLevel, versionName } from './own-level';
+import { levelProblems, ownToLevel, playedGoals, versionName } from './own-level';
 import { canRemix, remixOf } from './own-remix';
 
 const NOW = '2026-12-04T10:00:00.000Z';
@@ -41,6 +41,12 @@ describe('making your own version of a course level', () => {
       }
       expect(level.kind, course.id).toBe('predict');
       expect(ownToLevel(level).prediction, course.id).toEqual(course.prediction);
+      // The answer is played as a goal, and not kept among the goals as well.
+      expect(level.goals, course.id).not.toContainEqual({
+        kind: 'robot-in',
+        zone: course.prediction!.answer,
+      });
+      expect(playedGoals(level), course.id).toEqual(course.goals);
     }
     const cards = remixOf(levelById('sensors-2')!, 'own-remix001', NOW);
     expect([0, 1].map((k) => versionName(cards, k))).toEqual(['Blue card', 'Green card']);

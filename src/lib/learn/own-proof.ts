@@ -18,7 +18,7 @@ import type { SimInput, SimResult } from '../sim/runner';
 import { checkRun, combineRuns, type TrialRun } from './check';
 import { levelTrials } from './level';
 import { isProved, ownToLevel, type OwnLevel } from './own-level';
-import { programShape, type WorkspaceState } from './program';
+import { PROGRAM_BLOCK, programShape, type WorkspaceState } from './program';
 import { levelSimInput } from './run-input';
 import { scenePixels } from './scene';
 
@@ -34,6 +34,32 @@ export function programPython(state: WorkspaceState, robot: RobotProfile): Gener
   } finally {
     workspace.dispose();
   }
+}
+
+/**
+ * The blocks under "when the program starts" as Blockly keeps them, without ids and places: two
+ * programs written differently (a level's by hand, the editor's by Blockly) read the same when
+ * they are the same blocks.
+ */
+function normalBody(state: WorkspaceState): string {
+  registerBlocks();
+  const workspace = new Blockly.Workspace();
+  try {
+    loadWorkspace(workspace, state);
+    const top = workspace.getBlocksByType(PROGRAM_BLOCK, false)[0];
+    const first = top?.getNextBlock();
+    const saved = first
+      ? Blockly.serialization.blocks.save(first, { addCoordinates: false })
+      : null;
+    return JSON.stringify(saved, (key, value: unknown) => (key === 'id' ? undefined : value));
+  } finally {
+    workspace.dispose();
+  }
+}
+
+/** Whether two programs are the same blocks (a predict level's proof is its own program, D13). */
+export function sameProgram(a: WorkspaceState, b: WorkspaceState): boolean {
+  return normalBody(a) === normalBody(b);
 }
 
 /** What runs the program on a mat: the simulation's worker on the page, MicroPython in tests. */
@@ -52,11 +78,17 @@ export type ProofCheck =
   /** Its maker's solution passed here, in this many blocks. */
   | { readonly kind: 'held'; readonly blocks: number }
   /** It did not pass, and why, in words. */
-  | { readonly kind: 'failed'; readonly why: string };
+  | { readonly kind: 'failed'; readonly why: string }
+  /** It could not be run to its end here (the simulation took too long on this device). */
+  | { readonly kind: 'unrun' };
 
 /** Runs a proved level's solution on every version of its mat, and says whether it passes. */
 export async function checkProof(level: OwnLevel, runner: ProofRunner): Promise<ProofCheck> {
   if (!isProved(level) || !level.solution) return { kind: 'none' };
+  // A predict level is proved by its own starting program, run as it is: its players predict it.
+  if (level.kind === 'predict' && (!level.program || !sameProgram(level.solution, level.program))) {
+    return { kind: 'failed', why: 'its solution is not its starting program' };
+  }
   const played = ownToLevel(level);
   const generated = programPython(level.solution, runner.robot);
   if (generated.problems.length > 0) {
@@ -74,6 +106,8 @@ export async function checkProof(level: OwnLevel, runner: ProofRunner): Promise<
       trial,
     );
     const result = await runner.run(input);
+    // The page's worker gives up after a while; that is this device, not the program.
+    if (result.end.reason === 'busy') return { kind: 'unrun' };
     runs.push({
       trial,
       result,
