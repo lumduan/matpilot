@@ -1,11 +1,16 @@
 import { loadMicroPython } from '@micropython/micropython-webassembly-pyscript';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Solid } from '../physics/world';
 import type { SimRobot } from './engine';
 import { runProgram, type LoadMicroPython, type SimInput } from './runner';
 
 /** Solid objects and stalls (ADR 0020, step 13a), run in Node with the real engine. */
 const load = loadMicroPython as unknown as LoadMicroPython;
+
+// Each test runs a whole simulation, with physics. Alone one takes under a second, but under the
+// full suite's load "pushes a light box to the wall" once passed the default 5 s (2026-12-04), so
+// they get as long as the Learn levels' runs (../learn/levels.test.ts).
+vi.setConfig({ testTimeout: 30_000 });
 const loadRapier = async () => {
   const rapier = await import('@dimforge/rapier3d-deterministic-compat');
   await rapier.init();
