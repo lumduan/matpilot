@@ -101,7 +101,7 @@ export function SaveDialog({
   const saveCopy = async (target: RepositoryName, saveName: string) => {
     setState({ kind: 'busy' });
     try {
-      const taken = (await github.list()).map((program) => program.name);
+      const taken = (await github.list()).entries.map((program) => program.name);
       await saveToGitHub(target, nextFreeName(saveName, taken), false);
     } catch (error) {
       setState({ kind: 'error', message: describeGitHubError(error) });

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { GitHubClient, GitHubError } from './client';
+import { FOLDER_LIST_LIMIT, GitHubClient, GitHubError } from './client';
 
 const REPO = { owner: 'robot-team', repo: 'programs' };
 
@@ -91,18 +91,47 @@ describe('listing and reading', () => {
       ],
     });
     const client = new GitHubClient({ repository: REPO, token: null, fetch });
-    await expect(client.listFolder('team 1')).resolves.toEqual([
-      { name: 'a.matpilot.json', path: 'team 1/a.matpilot.json', sha: 's1', size: 10 },
-    ]);
+    await expect(client.listFolder('team 1')).resolves.toEqual({
+      entries: [{ name: 'a.matpilot.json', path: 'team 1/a.matpilot.json', sha: 's1', size: 10 }],
+      cut: false,
+    });
     expect(calls[0]?.url).toBe(
       'https://api.github.com/repos/robot-team/programs/contents/team%201',
     );
   });
 
+  it('says when GitHub listed as many entries as it lists, so some may be missing', async () => {
+    const entry = (k: number, type = 'file') => ({
+      type,
+      name: `p${k}.matpilot.json`,
+      path: `m/p${k}.matpilot.json`,
+      sha: `s${k}`,
+      size: 1,
+    });
+    // The limit counts folders too: 999 files and a folder are 1,000 entries.
+    const full = [
+      ...Array.from({ length: FOLDER_LIST_LIMIT - 1 }, (_, k) => entry(k)),
+      entry(-1, 'dir'),
+    ];
+    const listed = await new GitHubClient({
+      repository: REPO,
+      token: null,
+      fetch: fakeFetch({ status: 200, body: full }).fetch,
+    }).listFolder('m');
+    expect(listed.entries).toHaveLength(FOLDER_LIST_LIMIT - 1);
+    expect(listed.cut).toBe(true);
+    const fewer = await new GitHubClient({
+      repository: REPO,
+      token: null,
+      fetch: fakeFetch({ status: 200, body: full.slice(1) }).fetch,
+    }).listFolder('m');
+    expect(fewer.cut).toBe(false);
+  });
+
   it('treats a missing folder as empty when the repository exists', async () => {
     const { fetch } = fakeFetch({ status: 404 }, { status: 200, body: { full_name: 'a/b' } });
     const client = new GitHubClient({ repository: REPO, token: null, fetch });
-    await expect(client.listFolder('matpilot')).resolves.toEqual([]);
+    await expect(client.listFolder('matpilot')).resolves.toEqual({ entries: [], cut: false });
   });
 
   it('says when the repository cannot be opened', async () => {

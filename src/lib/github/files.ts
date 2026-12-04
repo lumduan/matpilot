@@ -4,7 +4,7 @@
  * programs, told apart by their endings. Listing and saving work the same for each; saving never
  * silently replaces a teammate's newer version (./programs.ts, saveProgram).
  */
-import type { GitHubClient } from './client';
+import type { GitHubClient, Listed } from './client';
 
 export interface FileKind {
   /** `.matpilot-robot.json`. */
@@ -29,14 +29,14 @@ export interface RemoteEntry {
 export const hasEnding = (fileName: string, kind: FileKind) =>
   fileName.toLowerCase().endsWith(kind.extension) && fileName.length > kind.extension.length;
 
-/** The files of this kind in `folder`, by name. */
+/** The files of this kind in `folder`, by name, and whether GitHub may have left some out. */
 export async function listFiles(
   client: GitHubClient,
   folder: string,
   kind: FileKind,
-): Promise<RemoteEntry[]> {
-  const entries = await client.listFolder(folder);
-  return entries
+): Promise<Listed<RemoteEntry>> {
+  const { entries, cut } = await client.listFolder(folder);
+  const files = entries
     .filter((entry) => hasEnding(entry.name, kind))
     .map((entry) => ({
       name: entry.name.slice(0, -kind.extension.length),
@@ -47,4 +47,5 @@ export async function listFiles(
     .sort((a, b) =>
       a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }),
     );
+  return { entries: files, cut };
 }
