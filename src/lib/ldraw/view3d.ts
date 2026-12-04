@@ -688,8 +688,10 @@ export async function createRunView(
   layer.className = 'mat-3d-ruler';
   layer.setAttribute('aria-hidden', 'true');
   canvas.parentElement?.append(layer);
-  let rulerLabels: { readonly element: HTMLElement; readonly at: InstanceType<typeof THREE.Vector3> }[] =
-    [];
+  let rulerLabels: {
+    readonly element: HTMLElement;
+    readonly at: InstanceType<typeof THREE.Vector3>;
+  }[] = [];
   const placeLabels = () => {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
