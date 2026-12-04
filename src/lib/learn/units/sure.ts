@@ -246,6 +246,76 @@ const twoReferences = {
   blind: [squareWall(1), move(100), turn(90), move(326), turn(-90), move(400)],
 } as const satisfies Omit<Level, 'trials'>;
 
+const cornerGarage = {
+  id: 'sure-8',
+  unit: 'sure',
+  title: 'Into the corner',
+  kind: 'build',
+  story:
+    'A wall tells the robot one thing: how far it is from that wall. Two walls tell it exactly where it is. Square up on the wall behind, then on the wall to its left, and the garage is a fixed drive away, wherever the robot was put down.',
+  goal: 'Square up on both walls, then park the whole robot in the narrow garage.',
+  label: 'Put down straight',
+  scene: town(
+    [
+      zone('start', 'start', 'start', 'grey', 150, 40, 200, 220),
+      zone('garage', 'garage', 'goal', 'grey', 520, 510, 160, 230),
+    ],
+    { grid: false, walls: true },
+  ),
+  start: { xMm: 250, yMm: 150, headingDeg: 90 },
+  blocks: [offer(squareWall(2)), offer(move(100)), offer(turn(90))],
+  blockScale: 0.7,
+  program: [],
+  goals: [{ kind: 'robot-inside', zone: 'garage' }],
+  best: 7,
+  hints: [
+    'Square up going backward on the wall behind: now the robot knows how far up it is. Drive out a little, turn so its back faces the wall on the left, and square up on that one too.',
+    'After both, the robot’s middle is about 90 mm from the left wall and about 220 mm up from the bottom one, and it faces right. The garage’s middle is 510 mm on and 400 mm up.',
+    'square up on the wall going backward for 2 seconds, move forward 130 mm, turn right 90°, square up on the wall going backward for 2 seconds, move forward 510 mm, turn left 90°, move forward 400 mm.',
+  ],
+  solution: [squareWall(2), move(130), turn(90), squareWall(2), move(510), turn(-90), move(400)],
+  blind: [move(60), turn(90), move(350), turn(-90), move(400)],
+} as const satisfies Omit<Level, 'trials'>;
+
+const lineUpAnywhere = {
+  id: 'sure-9',
+  unit: 'sure',
+  title: 'Line up, wherever you are',
+  kind: 'build',
+  story:
+    'This time the robot is put down turned, and further back or further on. “Line up on the line” fixes both at once: it stops on the line, square to it, the same distance from it every time.',
+  goal: 'Line up on the black line, then park the whole robot in the garage.',
+  label: 'Put down straight',
+  scene: town(
+    [
+      zone('start', 'start', 'start', 'grey', 130, 370, 240, 160),
+      zone('garage', 'garage', 'goal', 'grey', 490, 600, 180, 280),
+    ],
+    {
+      grid: false,
+      roads: [
+        road([
+          [600, 250],
+          [600, 650],
+        ]),
+      ],
+    },
+  ),
+  start: { xMm: 250, yMm: 450, headingDeg: 0 },
+  blocks: [offer(lineUp()), offer(move(100)), offer(turn(90))],
+  blockScale: 0.7,
+  program: [],
+  goals: [{ kind: 'robot-inside', zone: 'garage' }],
+  best: 3,
+  hints: [
+    'Run it and look at all three versions: a fixed drive to the line ends in a different place each time.',
+    '“line up on the line” stops with both sensors on the line, the robot square to it. From there, turn towards the garage.',
+    'line up on the line going forward, turn left 90°, move forward 270 mm.',
+  ],
+  solution: [lineUp(), turn(-90), move(270)],
+  blind: [move(326), turn(-90), move(270)],
+} as const satisfies Omit<Level, 'trials'>;
+
 const turned = (start: Start, by: number): Start => ({
   ...start,
   headingDeg: start.headingDeg + by,
@@ -293,6 +363,20 @@ const levels: Level[] = [
     trials: placed(twoReferences, [
       ['Put down further along', along(twoReferences.start, 100)],
       ['Put down near the corner, turned', turned(along(twoReferences.start, -60), 6)],
+    ]),
+  },
+  {
+    ...cornerGarage,
+    trials: placed(cornerGarage, [
+      ['Further right, turned', { xMm: 330, yMm: 140, headingDeg: 95 }],
+      ['Nearer the corner, turned', { xMm: 200, yMm: 170, headingDeg: 84 }],
+    ]),
+  },
+  {
+    ...lineUpAnywhere,
+    trials: placed(lineUpAnywhere, [
+      ['Turned left, further back', { xMm: 190, yMm: 450, headingDeg: 5 }],
+      ['Turned right, further on', { xMm: 310, yMm: 450, headingDeg: -5 }],
     ]),
   },
   {

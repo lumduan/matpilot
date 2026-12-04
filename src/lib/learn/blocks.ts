@@ -135,6 +135,57 @@ export const call = (name: string): BlockState => ({
   extraState: { name, inputs: [] },
 });
 
+/**
+ * A block of your own with inputs, "define … (a, b)", with blocks inside. Each input's id is its
+ * name, so its value block (`inputValue`) and the calls (`callWith`) find it.
+ */
+export const defineWith = (
+  name: string,
+  inputs: readonly string[],
+  body: readonly BlockState[] = [],
+): BlockState => {
+  const inside = chain(body);
+  return {
+    type: 'mp_func_define',
+    id: `define-${name}`,
+    fields: {
+      NAME: name,
+      ...Object.fromEntries(inputs.map((input) => [`INPUT_${input}`, input])),
+    },
+    extraState: { inputs: inputs.map((input) => ({ id: input, name: input })) },
+    ...(inside ? { inputs: { DO: { block: inside } } } : {}),
+  };
+};
+
+/** A use of a block of your own with inputs: a number (or a block) for each, in their order. */
+export const callWith = (
+  name: string,
+  inputs: readonly string[],
+  values: readonly (number | BlockState)[] = [],
+): BlockState => ({
+  type: 'mp_func_call',
+  fields: { FUNC: `define-${name}` },
+  extraState: { name, inputs: inputs.map((input) => ({ id: input, name: input })) },
+  inputs: Object.fromEntries(
+    inputs.map((input, index) => {
+      const value = values[index] ?? 0;
+      return [`ARG_${input}`, typeof value === 'number' ? num(value) : { ...num(0), block: value }];
+    }),
+  ),
+});
+
+/** An input's value, used inside its own "define" block. */
+export const inputValue = (name: string): BlockState => ({
+  type: 'mp_func_input',
+  extraState: { input: name, name },
+});
+
+/** "turn (a value)": the angle from another block (an input, a variable). */
+export const turnBy = (amount: BlockState): BlockState => ({
+  type: 'mp_move_turn',
+  inputs: { ANGLE: { shadow: { type: SHADOW.turn, fields: { ANGLE: 90 } }, block: amount } },
+});
+
 /** "set … to …". */
 export const setVariable = (name: string, value?: BlockState): BlockState => ({
   type: 'variables_set',

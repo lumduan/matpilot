@@ -13,6 +13,7 @@ const IDEAS: readonly (readonly [readonly string[], string])[] = [
   [['mp_ctrl_drive', 'mp_ctrl_motor'], 'controller'],
   [['mp_motor_run_until_stalled'], 'claw'],
   [['variables_set', 'math_change'], 'variable'],
+  [['mp_func_input'], 'block input'],
   [['mp_func_define', 'mp_func_call'], 'my block'],
   [['mp_follow_between_until', 'mp_follow_line'], 'follow the line'],
   [['mp_line_up'], 'line up'],

@@ -278,6 +278,9 @@ The maintainer's answer to the second report's question: made levels may have "�
     for the players to fill, in ▶ Try it, and keeps it with **Use these blocks as the starting
     program**, as any starting program.
   - A program's blocks inside "define" count for its stars, as in the course.
+  - ➡️ Since 2026-12-04 (second night), the course's unit 11, Blocks with inputs, has blocks of
+    your own with inputs, which a made level cannot have: its levels offer no "Make your own
+    version" (`canRemix`), since a copy would lose its program and its point.
   - The file's programs may hold "define" (without inputs) and "call" blocks for the level's own
     names only, each defined once: a file otherwise is refused, and a solution otherwise proves
     nothing. In this browser such a program is kept and listed as a problem (a name removed
