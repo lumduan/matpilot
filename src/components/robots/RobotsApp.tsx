@@ -1,16 +1,14 @@
 'use client';
 
-import Link from 'next/link';
 import { useId, useState, type ReactNode } from 'react';
 import { GitHubSettingsDialog } from '@/components/blocks/GitHubSettingsDialog';
 import { FileLoadDialog } from '@/components/files/FileLoadDialog';
 import { FileSaveDialog } from '@/components/files/FileSaveDialog';
-import { StudioNav } from '@/components/StudioNav';
+import { StudioBrand } from '@/components/StudioNav';
 import { useGitHub } from '@/hooks/useGitHub';
 import { useRobots } from '@/hooks/useRobots';
 import { ROBOT_FILES } from '@/lib/github/files';
 import { PORTS, type PortName } from '@/lib/blocks/pybricks';
-import { PROJECT_NAME, PROJECT_STATUS } from '@/lib/project';
 import { autoSpeed, robotMotion } from '@/lib/robots/motion';
 import {
   DEFAULT_ROBOT_NAME,
@@ -75,13 +73,7 @@ export function RobotsApp() {
   return (
     <main className="robots-page">
       <header className="studio-bar">
-        <div className="studio-brand">
-          <Link href="/" className="studio-home" title={`Back to ${PROJECT_NAME}`}>
-            {PROJECT_NAME}
-          </Link>
-          <span className="status-pill">{PROJECT_STATUS}</span>
-          <StudioNav current="robots" />
-        </div>
+        <StudioBrand current="robots" />
         <div className="studio-actions">
           <button
             type="button"

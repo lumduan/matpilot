@@ -6,7 +6,7 @@ import { GitHubSettingsDialog } from '@/components/blocks/GitHubSettingsDialog';
 import { FileLoadDialog } from '@/components/files/FileLoadDialog';
 import { FileSaveDialog } from '@/components/files/FileSaveDialog';
 import { NumberField } from '@/components/robots/NumberField';
-import { StudioNav } from '@/components/StudioNav';
+import { StudioBrand } from '@/components/StudioNav';
 import { useGitHub } from '@/hooks/useGitHub';
 import { useMatRun } from '@/hooks/useMatRun';
 import { forgetMatPath, useMatPath } from '@/hooks/useMatPath';
@@ -46,7 +46,6 @@ import {
 import { matPixels } from '@/lib/mats/picture';
 import { insertItem, moveItem, removeItem, updateItem } from '@/lib/mats/path-edit';
 import { areaPolygon, matPolygon, normalHeading, poseInArea, robotInside } from '@/lib/mats/pose';
-import { PROJECT_NAME, PROJECT_STATUS } from '@/lib/project';
 import { robotProblems } from '@/lib/robots/profile';
 import { RULES_PROFILES } from '@/lib/robots/rules';
 import { AddMatDialog } from './AddMatDialog';
@@ -323,13 +322,7 @@ export function MatsApp() {
   return (
     <main className="mats-page">
       <header className="studio-bar">
-        <div className="studio-brand">
-          <Link href="/" className="studio-home" title={`Back to ${PROJECT_NAME}`}>
-            {PROJECT_NAME}
-          </Link>
-          <span className="status-pill">{PROJECT_STATUS}</span>
-          <StudioNav current="mats" />
-        </div>
+        <StudioBrand current="mats" />
         <div className="studio-actions">
           <button
             type="button"

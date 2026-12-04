@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import { StudioNav } from '@/components/StudioNav';
+import { StudioBrand } from '@/components/StudioNav';
 import { useOwnLevels, type OwnLevelsStore } from '@/hooks/useOwnLevels';
 import {
   fingerprint,
@@ -17,7 +17,6 @@ import {
 } from '@/lib/learn/own-level';
 import { allowedTypes, notOffered } from '@/lib/learn/own-blocks';
 import { programShape, type WorkspaceState } from '@/lib/learn/program';
-import { PROJECT_NAME } from '@/lib/project';
 import { LevelPlayer } from './LevelPlayer';
 
 /**
@@ -40,12 +39,7 @@ export function OwnLevelPage() {
   return (
     <main className="learn-level" data-testid="learn-level-missing">
       <header className="studio-bar">
-        <div className="studio-brand">
-          <Link href="/" className="studio-home" title={`Back to ${PROJECT_NAME}`}>
-            {PROJECT_NAME}
-          </Link>
-          <StudioNav current="learn" />
-        </div>
+        <StudioBrand current="learn" />
       </header>
       {own && (
         <div className="learn-map-body" data-testid="learn-level-unfinished">

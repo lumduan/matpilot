@@ -186,26 +186,7 @@ code {
   color: var(--muted);
 }
 
-/* Header and footer */
-
-.site-header {
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-}
-
-.site-header-inner {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding-top: 0.75rem;
-  padding-bottom: 0.75rem;
-}
-
-.wordmark {
-  font-weight: 700;
-  font-size: 1.15rem;
-  letter-spacing: 0.01em;
-}
+/* The project's status, in every page's top bar; the footer */
 
 .status-pill {
   font-size: 0.75rem;
@@ -579,6 +560,9 @@ code {
   gap: 0.5rem;
   flex: 1 1 auto;
   min-width: 0;
+  /* At the top of its row, as every page's bar is: a taller control beside it (the Blocks page's
+     view switch) does not move the pages' links down. */
+  align-self: flex-start;
 }
 
 .studio-home {
@@ -4555,18 +4539,6 @@ code {
 
 /* --- Home page and Docs ---------------------------------------------------------------------- */
 
-.site-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.15rem;
-  margin-left: auto;
-}
-
-.wordmark {
-  color: var(--text);
-  text-decoration: none;
-}
-
 .home-hero {
   padding: 2rem 0 0.5rem;
 }
@@ -5129,15 +5101,6 @@ code {
     display: flex;
     flex-wrap: wrap;
     gap: 0.25rem;
-  }
-
-  .site-header-inner {
-    flex-wrap: wrap;
-  }
-
-  .site-nav {
-    margin-left: 0;
-    width: 100%;
   }
 }
 

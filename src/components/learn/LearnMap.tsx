@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRef, useState } from 'react';
-import { StudioNav } from '@/components/StudioNav';
+import { StudioBrand } from '@/components/StudioNav';
 import { useLearnProgress } from '@/hooks/useLearn';
 import { LEVELS, UNITS, levelNumber } from '@/lib/learn/course';
 import {
@@ -12,7 +12,6 @@ import {
   passedCount,
   unitResult,
 } from '@/lib/learn/progress';
-import { PROJECT_NAME } from '@/lib/project';
 import { Certificate } from './Certificate';
 import { LevelThumb } from './LevelThumb';
 import { OwnLevels } from './OwnLevels';
@@ -61,12 +60,7 @@ export function LearnMap() {
   return (
     <main className="learn-map" data-testid="learn-map">
       <header className="studio-bar">
-        <div className="studio-brand">
-          <Link href="/" className="studio-home" title={`Back to ${PROJECT_NAME}`}>
-            {PROJECT_NAME}
-          </Link>
-          <StudioNav current="learn" />
-        </div>
+        <StudioBrand current="learn" />
       </header>
       <div className="learn-map-body">
         <section className="learn-intro">
