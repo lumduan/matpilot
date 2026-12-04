@@ -259,7 +259,15 @@ The maintainer's answer to the second report's question: made levels may have "à
   - A player may still record a drive of their own and pass with it, as in the course.
   - The file keeps the recording. Each moment is checked as it is read: its time (in order, up
     to 2 minutes), the sticks (âˆ’100 to 100), the triggers (0 to 100), known buttons, and its
-    words (up to 80 letters).
+    words (up to 80 letters), up to 2000 moments.
+  - The recorder keeps within those limits, so a recording always fits (added the same day after
+    a review: a busy drive on a 120 Hz screen made more moments, and the level was lost):
+    - a moment holds at least 100 ms, so two minutes keep at most about 1200;
+    - a moment's words are cut to 80 letters.
+
+    A recording is kept for the level only when the level then passes the file's check. A level
+    in this browser whose recording fails the check keeps everything else.
+
   - Make your own version now works for the course's controller levels too: their recording
     comes along.
 - **D15. A made level can have blocks of your own** (unit 5's "define" blocks, without inputs).
@@ -271,7 +279,9 @@ The maintainer's answer to the second report's question: made levels may have "à
     program**, as any starting program.
   - A program's blocks inside "define" count for its stars, as in the course.
   - The file's programs may hold "define" (without inputs) and "call" blocks for the level's own
-    names only.
+    names only, each defined once: a file otherwise is refused, and a solution otherwise proves
+    nothing. In this browser such a program is kept and listed as a problem (a name removed
+    after its program was kept), and the editor starts with each of the level's names once.
   - The names are in the fingerprint.
   - Make your own version now keeps a unit 5 level's blocks of your own and its program.
 - **D16. A made level can be a guide**: steps to do with the real robot, ticked off one by one,
@@ -279,14 +289,15 @@ The maintainer's answer to the second report's question: made levels may have "à
   - The kind **With the real robot**. Its maker writes up to 12 steps, each up to 200 letters,
     and each may link to one of MatPilot's own pages (a Docs page, Blocks, Robots, Mats, Learn,
     or a course level), chosen from a list. A file's link to anything else is refused: words
-    from a file are never links to other sites (D6).
+    from a file are never links to other sites (D6). In this browser, a link to a page MatPilot
+    no longer has (a level renamed later) is left out, and the step kept.
   - A guide has no mat, goals or blocks. The maker shows its steps in place of the mat.
   - A guide needs no proof: it passes when every step is ticked, with three stars.
   - Make your own version now works for the course's guides too. A link to another site or a
     file (BrickLink Studio's download, the robot's model) is left out, with its step's words.
-- **The file (D6)** is version 3 when the level uses any of these, so a page from before it
-  refuses the file instead of dropping what it does not know; otherwise version 1 or 2, as
-  before.
+- **The file (D6)** is version 3 when the level uses any of these, or offers their blocks, so a
+  page from before it refuses the file, saying it is from a newer MatPilot, instead of dropping
+  what it does not know; otherwise version 1 or 2, as before.
 
 ## How it fits together
 

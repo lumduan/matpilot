@@ -21,6 +21,7 @@ import {
   type OwnLevel,
 } from '@/lib/learn/own-level';
 import { notOffered } from '@/lib/learn/own-blocks';
+import { readOwnLevel } from '@/lib/learn/own-file';
 import { programShape, type WorkspaceState } from '@/lib/learn/program';
 import { LevelPlayer } from './LevelPlayer';
 
@@ -179,6 +180,12 @@ function OwnLevelPlay({
     const latest = store.get(own.id);
     if (!latest) return;
     let next: OwnLevel = { ...latest, controller: tape, updatedAt: new Date().toISOString() };
+    // Kept only as the file's check would read it, so the level can be kept and shared.
+    const read = readOwnLevel(JSON.parse(JSON.stringify(next)));
+    if (!read.ok) {
+      setSaved(`This recording cannot be kept: ${read.message}`);
+      return;
+    }
     let proved = false;
     const pass = lastPass.current;
     if (pass && pass.tape === tape && asPlayed(latest)) {

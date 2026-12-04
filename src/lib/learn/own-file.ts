@@ -18,6 +18,7 @@ import {
   OWN_LIMITS,
   SCENE_COLOURS,
   VARIABLE_NAME,
+  definedNames,
   fingerprint,
   fitScene,
   withoutProof,
@@ -45,14 +46,23 @@ export type ReadLevel =
   | { readonly ok: true; readonly level: OwnLevel }
   | { readonly ok: false; readonly message: string };
 
+/** The blocks a version 3 file brings (D14, D15): a page from before does not know them. */
+const VERSION_3_BLOCKS: readonly string[] = [
+  'functions',
+  'forever',
+  'controller-drive',
+  'controller-motor',
+];
+
 /**
- * The version a level's file needs: 3 with a recording, blocks of your own or a guide's steps; 2
- * with versions of the mat or a question; else 1.
+ * The version a level's file needs: 3 with a recording, blocks of your own, their blocks or the
+ * controller's, or a guide's steps; 2 with versions of the mat or a question; else 1.
  */
 export function levelFileVersion(level: OwnLevel): 1 | 2 | 3 {
   if (
     level.controller !== null ||
     level.functions.length > 0 ||
+    level.blocks.some((id) => VERSION_3_BLOCKS.includes(id)) ||
     level.kind === 'guide' ||
     level.steps.length > 0
   ) {
@@ -378,6 +388,19 @@ function readTape(value: unknown): ControllerTape | null {
   return tape;
 }
 
+/**
+ * A recording from a file is checked whole; in this browser, one that fails the check (made by a
+ * recorder before its limits) is left out, and the level kept, as an unreadable program is.
+ */
+function readTapeFrom(value: unknown, from: ReadFrom): ControllerTape | null {
+  if (from === 'file') return readTape(value);
+  try {
+    return readTape(value);
+  } catch {
+    return null;
+  }
+}
+
 /** The names of the level's blocks of your own (D15). */
 function readFunctions(value: unknown): string[] {
   const names = list(value, OWN_LIMITS.functions, 'blocks of your own').map((name) => {
@@ -389,18 +412,32 @@ function readFunctions(value: unknown): string[] {
   return [...new Set(names)];
 }
 
-/** A guide's steps (D16): its words, and a link only to one of MatPilot's own pages. */
-function readSteps(value: unknown): OwnStep[] {
+/**
+ * A guide's steps (D16): its words, and a link only to one of MatPilot's own pages. In this
+ * browser, a link to a page MatPilot no longer has (a level renamed since) is left out, and the
+ * step kept.
+ */
+function readSteps(value: unknown, from: ReadFrom): OwnStep[] {
   return list(value, OWN_LIMITS.steps, 'steps').map((each, index) => {
     const what = `Step ${index + 1}`;
     if (!isObject(each)) throw new Bad(`${what} is not a step.`);
     const link = each.link ?? null;
-    if (link !== null && (typeof link !== 'string' || !guidePage(link))) {
+    const known = typeof link === 'string' && guidePage(link) !== null;
+    if (link !== null && !known && from === 'file') {
       throw new Bad(`${what} links to a page that is not one of MatPilot’s.`);
     }
-    return { text: text(each.text, OWN_LIMITS.step, `${what}’s words`, true), link };
+    return {
+      text: text(each.text, OWN_LIMITS.step, `${what}’s words`, true),
+      link: known ? (link as string) : null,
+    };
   });
 }
+
+/** Whether a program's "define" blocks are each one of the level's names, once. */
+const ownDefines = (state: WorkspaceState | null, functions: readonly string[]) => {
+  const names = definedNames(state);
+  return names.every((name) => functions.includes(name)) && new Set(names).size === names.length;
+};
 
 function readStart(value: unknown, scene: Scene, what: string): OwnStart {
   if (!isObject(value)) throw new Bad(`${what} does not say where the robot starts.`);
@@ -492,7 +529,15 @@ export function readOwnLevel(value: unknown, from: ReadFrom = 'file'): ReadLevel
       text(hint, OWN_LIMITS.hint, `Hint ${index + 1}`, true),
     );
     const kept = readProgram(value.solution, from, 'The maker’s solution');
-    const solution = kept && notOffered(kept, allowed).length === 0 ? kept : null;
+    // A proof holds only with the level's own blocks, and its own blocks of your own (D4, D15).
+    const solution =
+      kept && notOffered(kept, allowed).length === 0 && ownDefines(kept, functions) ? kept : null;
+    const program = readProgram(value.program, from, 'The starting program');
+    if (from === 'file' && !ownDefines(program, functions)) {
+      throw new Bad(
+        'The starting program has a block of your own that the level does not name, or two of one name.',
+      );
+    }
     const level: OwnLevel = {
       id: value.id,
       title: text(value.title, OWN_LIMITS.title, 'The title', true),
@@ -507,7 +552,7 @@ export function readOwnLevel(value: unknown, from: ReadFrom = 'file'): ReadLevel
       variables: [...new Set(variables)],
       goals: readGoals(value.goals),
       seconds: count(value.seconds, OWN_LIMITS.secondsMin, OWN_LIMITS.secondsMax, 'The time limit'),
-      program: readProgram(value.program, from, 'The starting program'),
+      program,
       solution,
       // A proof holds only with a solution made of the level's own blocks (D4).
       provedFor:
@@ -524,8 +569,8 @@ export function readOwnLevel(value: unknown, from: ReadFrom = 'file'): ReadLevel
       ),
       prediction: readPrediction(value.prediction),
       functions,
-      controller: readTape(value.controller),
-      steps: readSteps(value.steps),
+      controller: readTapeFrom(value.controller, from),
+      steps: readSteps(value.steps, from),
     };
     const fitted = fitScene(level);
     // A file's proof is for the level in it, or none: a proof for another state of the level

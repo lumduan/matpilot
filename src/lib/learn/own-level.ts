@@ -11,6 +11,7 @@
  * A level can have other versions of its mat (D12), each with its own pieces, robot start and
  * goals, and a program must pass them all. A predict level (D13) asks where its program will stop.
  */
+import { MAX_MOMENT_WORDS, MAX_TAPE_MOMENTS } from '../controller/recorder';
 import type { ControllerTape } from '../controller/tape';
 import { define } from './blocks';
 import { DEFAULT_LEVEL_SECONDS, type Goal, type Level } from './level';
@@ -136,9 +137,9 @@ export const OWN_LIMITS = {
   functions: 3,
   steps: 12,
   step: 200,
-  /** A recording's moments, and the words of each (D14). */
-  moments: 2000,
-  momentWords: 80,
+  /** A recording's moments, and the words of each (D14): what the recorder keeps. */
+  moments: MAX_TAPE_MOMENTS,
+  momentWords: MAX_MOMENT_WORDS,
 } as const;
 
 /** The first version's name when it has none, as the course says it. */
@@ -446,14 +447,28 @@ const withoutPlace = (block: BlockState): BlockState =>
     Object.entries(block).filter(([key]) => key !== 'x' && key !== 'y'),
   ) as unknown as BlockState;
 
+/** The names of the "define" blocks at the top of a program (blocks of your own, D15). */
+export function definedNames(state: WorkspaceState | null): string[] {
+  return (state?.blocks?.blocks ?? [])
+    .filter((block) => block.type === DEFINE_BLOCK)
+    .map((block) => String(block.fields?.NAME ?? ''));
+}
+
 /**
  * Its blocks of your own, as the editor starts with them (D15): each "define" block in its
  * starting program, and an empty one for each name that has none there.
  */
 export function definesOf(level: OwnLevel): BlockState[] {
   if (!level.blocks.includes('functions')) return [];
-  const kept = (level.program?.blocks?.blocks ?? []).filter((block) => block.type === DEFINE_BLOCK);
-  const named = new Set(kept.map((block) => block.fields?.NAME));
+  // Only the level's own names, each once (a name removed since leaves its define out).
+  const named = new Set<unknown>();
+  const kept = (level.program?.blocks?.blocks ?? []).filter((block) => {
+    const name = block.fields?.NAME;
+    const ours = block.type === DEFINE_BLOCK && level.functions.includes(String(name));
+    if (!ours || named.has(name)) return false;
+    named.add(name);
+    return true;
+  });
   return [
     ...kept.map(withoutPlace),
     ...level.functions.filter((name) => !named.has(name)).map((name) => define(name)),
@@ -785,6 +800,13 @@ export function levelProblems(
       const problem = functionNameProblem(name, taken);
       if (problem) problems.push(`Block of your own ${index + 1}: ${problem}`);
     });
+  }
+  const defined = definedNames(level.program);
+  const stray = defined.filter((name) => !level.functions.includes(name));
+  if (stray.length > 0 || new Set(defined).size < defined.length) {
+    problems.push(
+      `The starting program has a “define” block the level does not name${stray.length > 0 ? ` (${stray.join(', ')})` : ''}, or two of one name: name it in the Blocks tab, or make the starting program again in ▶ Try it.`,
+    );
   }
   if (readsController(level) && !level.controller && !trying) {
     problems.push(

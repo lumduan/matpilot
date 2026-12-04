@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { handsOf, tapeFromSamples, type GamepadSample } from './recorder';
+import {
+  MAX_MOMENT_WORDS,
+  MAX_RECORDING_MS,
+  MAX_TAPE_MOMENTS,
+  MIN_MOMENT_MS,
+  handsOf,
+  tapeFromSamples,
+  type GamepadSample,
+} from './recorder';
 import { tapeProblems } from './tape';
 
 const buttons = (pressed: Record<number, number> = {}) =>
@@ -63,5 +71,32 @@ describe('a recording from the samples', () => {
       'Menu: the program ends',
     ]);
     expect(tapeProblems(tape)).toEqual([]);
+  });
+});
+
+describe('a long, busy recording', () => {
+  it('keeps a moment at least 100 ms, and fits a made level’s file however fast the screen draws', () => {
+    // Two minutes of steering both sticks at 144 frames a second, a little different each frame.
+    const samples: GamepadSample[] = [];
+    for (let t = 0; t < MAX_RECORDING_MS; t += 1000 / 144) {
+      const wobble = Math.sin(t / 37) * 0.6;
+      samples.push(sample(t, [wobble, -0.8, -wobble, 0.7]));
+    }
+    const tape = tapeFromSamples(samples);
+    expect(tape.length).toBeLessThanOrEqual(MAX_TAPE_MOMENTS);
+    expect(tape.length).toBeGreaterThan(500);
+    for (let k = 2; k < tape.length - 1; k += 1) {
+      expect(tape[k]!.atMs - tape[k - 1]!.atMs).toBeGreaterThanOrEqual(MIN_MOMENT_MS);
+    }
+    expect(tape.at(-1)!.buttons).toEqual(['MENU']);
+    expect(tapeProblems(tape)).toEqual([]);
+  });
+
+  it('cuts a moment’s words to fit', () => {
+    const every = Object.fromEntries(Array.from({ length: 16 }, (_, k) => [k, 1]));
+    const tape = tapeFromSamples([sample(0, [1, 1, -1, -1], every), sample(500, [0, 0, 0, 0])]);
+    const words = tape[1]!.words;
+    expect(words.length).toBe(MAX_MOMENT_WORDS);
+    expect(words.endsWith('…')).toBe(true);
   });
 });

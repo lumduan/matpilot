@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { closeClaw, move, repeat, turn } from './blocks';
+import { closeClaw, define, move, repeat, turn } from './blocks';
 import {
   MAX_LEVEL_FILE_BYTES,
   cleanLevelName,
@@ -16,6 +16,7 @@ import {
   versionView,
   fingerprint,
   levelProblems,
+  ownToLevel,
   newOwnLevel,
   newParcel,
   newRoad,
@@ -23,6 +24,7 @@ import {
   type OwnLevel,
 } from './own-level';
 import { programWorkspace } from './program';
+import { readOwnLevels } from './own-store';
 
 const NOW = '2026-12-04T10:00:00.000Z';
 
@@ -457,35 +459,90 @@ describe('a level file with a recording, blocks of your own or a guide (ADR 0023
 
   it('keeps a block of your own’s name only if Python can have it', () => {
     const own: OwnLevel = { ...full(), blocks: ['move', 'functions'], functions: ['zig'] };
-    const read = parseLevelFile(
-      fileOf(own, (level) => {
-        level.program = {
-          blocks: {
-            blocks: [
-              {
-                type: 'mp_program',
-                next: {
-                  block: {
-                    type: 'mp_func_call',
-                    extraState: { name: 'zig():\n  import os', inputs: [1] },
-                  },
+    const injected = (level: Record<string, unknown>) => {
+      level.program = {
+        blocks: {
+          blocks: [
+            {
+              type: 'mp_program',
+              next: {
+                block: {
+                  type: 'mp_func_call',
+                  extraState: { name: 'zig():\n  import os', inputs: [1] },
                 },
               },
-              {
-                type: 'mp_func_define',
-                fields: { NAME: 'x; import os' },
-                extraState: { inputs: [{ id: 'a', name: 'b' }] },
-              },
-            ],
-          },
-        };
-        level.solution = null;
-      }),
+            },
+            {
+              type: 'mp_func_define',
+              fields: { NAME: 'x; import os' },
+              extraState: { inputs: [{ id: 'a', name: 'b' }] },
+            },
+          ],
+        },
+      };
+      level.solution = null;
+    };
+    // The define's name is not one Python can have, so not one of the level's: refused.
+    expect(refused(fileOf(own, injected))).toMatch(
+      /a block of your own that the level does not name/,
     );
-    if (!read.ok) throw new Error(read.message);
-    expect(read.level.program!.blocks!.blocks).toEqual([
+    // In this browser it is kept, its define without a name, and the call without its name.
+    const data = JSON.parse(fileOf(own, injected)) as { level: unknown };
+    const kept = readOwnLevels(JSON.stringify({ levels: [data.level] }))[0]!;
+    expect(kept.program!.blocks!.blocks).toEqual([
       { type: 'mp_program', next: { block: { type: 'mp_func_call' } } },
       { type: 'mp_func_define' },
     ]);
+  });
+});
+
+describe('a made level kept in this browser, and its file (review of D14-D16)', () => {
+  it('keeps the level when its recording fails the check, and leaves the recording out', () => {
+    const tape = Array.from({ length: 2100 }, (_, k) => ({ atMs: k * 10, words: 'Forward' }));
+    const level = { ...full(), blocks: ['move', 'forever', 'controller-drive'], controller: tape };
+    const raw = JSON.stringify({ levels: [level] });
+    const kept = readOwnLevels(raw);
+    expect(kept.map((each) => each.id)).toEqual([level.id]);
+    expect(kept[0]!.controller).toBeNull();
+    expect(refused(levelFileText(level, NOW))).toBe(
+      'This level cannot be opened: The level has more moments in the recording than 2000.',
+    );
+  });
+
+  it('keeps a guide whose link MatPilot no longer has, without the link', () => {
+    const guide: OwnLevel = {
+      ...full(),
+      kind: 'guide',
+      steps: [{ text: 'Try level 99-1.', link: '/learn/no-such-level' }],
+    };
+    const kept = readOwnLevels(JSON.stringify({ levels: [guide] }));
+    expect(kept[0]!.steps).toEqual([{ text: 'Try level 99-1.', link: null }]);
+  });
+
+  it('holds only the level’s own blocks of your own, once each', () => {
+    const own: OwnLevel = { ...full(), blocks: ['move', 'functions'], functions: ['zig'] };
+    const stray = programWorkspace([move(10)], [define('robot'), define('zig'), define('zig')]);
+    expect(
+      refused(levelFileText({ ...own, program: stray, solution: null, provedFor: null }, NOW)),
+    ).toBe(
+      'This level cannot be opened: The starting program has a block of your own that the level does not name, or two of one name.',
+    );
+    // In this browser the level stays, and says what to mend; its editor gets "zig" once.
+    const kept = readOwnLevels(JSON.stringify({ levels: [{ ...own, program: stray }] }))[0]!;
+    expect(levelProblems(kept)).toContain(
+      'The starting program has a “define” block the level does not name (robot), or two of one name: name it in the Blocks tab, or make the starting program again in ▶ Try it.',
+    );
+    expect(ownToLevel(kept).defines!.map((block) => block.fields?.NAME)).toEqual(['zig']);
+    // A solution with a stray one proves nothing.
+    const proved = { ...own, solution: stray, provedFor: fingerprint(own) };
+    const read = parseLevelFile(levelFileText(proved, NOW));
+    if (!read.ok) throw new Error(read.message);
+    expect(read.level.solution).toBeNull();
+  });
+
+  it('is version 3 when it offers the new blocks, though nothing is named or recorded yet', () => {
+    expect(JSON.parse(levelFileText({ ...full(), blocks: ['move', 'forever'] }, NOW)).version).toBe(
+      3,
+    );
   });
 });
