@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { GitHubSettingsDialog } from '@/components/blocks/GitHubSettingsDialog';
 import { FileSaveDialog } from '@/components/files/FileSaveDialog';
-import { StudioNav } from '@/components/StudioNav';
+import { StudioBrand } from '@/components/StudioNav';
 import { useGitHub } from '@/hooks/useGitHub';
 import { useCourseRobot } from '@/hooks/useLearn';
 import { useOwnLevels, type OwnLevelsStore } from '@/hooks/useOwnLevels';
@@ -30,7 +30,6 @@ import {
   versionsOf,
   type OwnLevel,
 } from '@/lib/learn/own-level';
-import { PROJECT_NAME } from '@/lib/project';
 import { footprint } from '@/lib/robots/shape';
 import { ROUGH_OUTLINE } from '../SceneDrawing';
 import { MatEditor } from './MatEditor';
@@ -71,12 +70,7 @@ export function LevelMaker() {
 function MakerBar({ children }: { children?: ReactNode }) {
   return (
     <header className="studio-bar">
-      <div className="studio-brand">
-        <Link href="/" className="studio-home" title={`Back to ${PROJECT_NAME}`}>
-          {PROJECT_NAME}
-        </Link>
-        <StudioNav current="learn" />
-      </div>
+      <StudioBrand current="learn" />
       <div className="studio-actions">
         <Link
           href="/learn#your-levels"

@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { PROJECT_NAME, PROJECT_STATUS } from '@/lib/project';
 
 /** The full-window pages (ADR 0016, D1), and the Docs, which explain them. */
 export const PAGES = [
@@ -15,12 +16,44 @@ export const PAGES = [
 export type StudioPage = (typeof PAGES)[number]['id'];
 
 /**
- * The pages in the top bar: links side by side on a wide screen, a small menu on a phone. The
- * page's own name is its heading for screen readers.
+ * The left of every page's top bar, the same on every page so the pages' links never move: the
+ * name (back home), the pages, the project's status, then anything of the page's own.
  */
-export function StudioNav({ current }: { current: StudioPage }) {
+export function StudioBrand({
+  current,
+  heading = true,
+  children,
+}: {
+  current: StudioPage | null;
+  /** Whether the page's name is its heading (a document page has a heading of its own). */
+  heading?: boolean;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="studio-brand">
+      <Link href="/" className="studio-home" title={`Back to ${PROJECT_NAME}`}>
+        {PROJECT_NAME}
+      </Link>
+      <StudioNav current={current} heading={heading} />
+      <span className="status-pill">{PROJECT_STATUS}</span>
+      {children}
+    </div>
+  );
+}
+
+/**
+ * The pages in the top bar: links side by side on a wide screen, a small menu on a phone. The
+ * page's own name is its heading for screen readers, unless the page has one of its own.
+ */
+export function StudioNav({
+  current,
+  heading = true,
+}: {
+  current: StudioPage | null;
+  heading?: boolean;
+}) {
   const menu = useRef<HTMLDetailsElement>(null);
-  const label = PAGES.find((page) => page.id === current)?.label ?? '';
+  const label = PAGES.find((page) => page.id === current)?.label ?? 'Pages';
   // Close the phone menu when a click lands outside it.
   useEffect(() => {
     const close = (event: PointerEvent) => {
@@ -43,7 +76,7 @@ export function StudioNav({ current }: { current: StudioPage }) {
   ));
   return (
     <>
-      <h1 className="visually-hidden">{label}</h1>
+      {heading && <h1 className="visually-hidden">{label}</h1>}
       <nav className="studio-nav" aria-label="Pages">
         {links}
       </nav>

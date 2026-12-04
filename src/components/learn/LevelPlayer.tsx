@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { CodeView } from '@/components/blocks/CodeView';
 import { MatRun3d } from '@/components/mats/MatRun3d';
 import type { CameraView, Measured } from '@/lib/ldraw/view3d';
-import { StudioNav } from '@/components/StudioNav';
+import { StudioBrand } from '@/components/StudioNav';
 import { useSendFromLearn } from '@/hooks/useIncomingBlocks';
 import { useCourseRobot, useLearnProgress, useLevelRun, useMatDownload } from '@/hooks/useLearn';
 import { useLevelEditor } from '@/hooks/useLevelEditor';
@@ -19,7 +19,6 @@ import { timeWords } from '@/lib/learn/check';
 import { matSheet } from '@/lib/learn/mat-sheet';
 import { zoneAt } from '@/lib/learn/scene';
 import { fromLearnData } from '@/lib/learn/to-blocks';
-import { PROJECT_NAME } from '@/lib/project';
 import { Stars } from './Stars';
 import { RecordPanel } from './RecordPanel';
 import { TapeView } from './TapeView';
@@ -208,12 +207,7 @@ export function LevelPlayer({
   return (
     <main className="learn-level" data-testid="learn-level" data-level={level.id}>
       <header className="studio-bar">
-        <div className="studio-brand">
-          <Link href="/" className="studio-home" title={`Back to ${PROJECT_NAME}`}>
-            {PROJECT_NAME}
-          </Link>
-          <StudioNav current="learn" />
-        </div>
+        <StudioBrand current="learn" />
         <div className="studio-actions">
           <Link href={place.back.href} className="button button-small" data-testid="learn-map-link">
             {place.back.label}

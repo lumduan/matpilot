@@ -27,7 +27,7 @@ export const PICTURES = {
       tabs: [11.2, 20.6],
       robot: [50.8, 21.0],
       panes: [80.9, 93.5],
-      help: [50.4, 2.9],
+      help: [50.4, 2.8],
     },
   },
   'blocks-port': {

@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ConnectButton } from '@/components/hub/ConnectButton';
 import { DeviceBar } from '@/components/hub/DeviceBar';
-import { StudioNav } from '@/components/StudioNav';
+import { StudioBrand } from '@/components/StudioNav';
 import { MonitorPanel } from '@/components/hub/MonitorPanel';
 import { PlotterCard } from '@/components/hub/PlotterCard';
 import { linkSummary, programSummary } from '@/components/hub/status';
@@ -22,7 +22,6 @@ import { saveProgramForEditor } from '@/hooks/useProgramRunner';
 import { useStoredState } from '@/hooks/useStoredState';
 import { hintsFromKey, hintsKey } from '@/lib/blocks/fields/hints';
 import { hardwareWarnings, missingDevice } from '@/lib/blocks/hardware';
-import { PROJECT_NAME, PROJECT_STATUS } from '@/lib/project';
 import { CodeView } from './CodeView';
 import { ControllerPanel } from './ControllerPanel';
 import { GitHubSettingsDialog } from './GitHubSettingsDialog';
@@ -349,12 +348,7 @@ export function BlocksApp() {
   return (
     <main className="studio" data-view={view}>
       <header className="studio-bar">
-        <div className="studio-brand">
-          <Link href="/" className="studio-home" title={`Back to ${PROJECT_NAME}`}>
-            {PROJECT_NAME}
-          </Link>
-          <span className="status-pill">{PROJECT_STATUS}</span>
-          <StudioNav current="blocks" />
+        <StudioBrand current="blocks">
           <Link
             href="/docs/blocks"
             target="_blank"
@@ -365,7 +359,7 @@ export function BlocksApp() {
             <HelpIcon />
             <span className="visually-hidden">Help: how the Blocks page works</span>
           </Link>
-        </div>
+        </StudioBrand>
 
         <div className="segmented" role="group" aria-label="View">
           {VIEWS.map((option) => (
