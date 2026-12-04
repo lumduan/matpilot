@@ -45,6 +45,19 @@ export interface FolderEntry {
   readonly size: number;
 }
 
+/**
+ * The most entries GitHub's contents API lists for one folder: "This API has an upper limit of
+ * 1,000 files for a directory" (https://docs.github.com/en/rest/repos/contents#get-repository-content).
+ * A bigger folder lists only part of its files, and the reply does not say so (ADR 0011).
+ */
+export const FOLDER_LIST_LIMIT = 1000;
+
+/** A folder's files, and whether GitHub may have left some out (it listed its limit). */
+export interface Listed<T> {
+  readonly entries: readonly T[];
+  readonly cut: boolean;
+}
+
 export interface RemoteFile {
   readonly path: string;
   readonly sha: string;
@@ -209,9 +222,10 @@ export class GitHubClient {
 
   /**
    * The files in a folder (`''` for the top folder), or an empty list when the folder does not
-   * exist yet. Throws 'not-found' when the repository itself cannot be opened.
+   * exist yet. `cut` says GitHub listed as many entries as it lists (`FOLDER_LIST_LIMIT`), so
+   * some may be missing. Throws 'not-found' when the repository itself cannot be opened.
    */
-  async listFolder(folder: string): Promise<FolderEntry[]> {
+  async listFolder(folder: string): Promise<Listed<FolderEntry>> {
     const url =
       folder === '' ? `${this.base}/contents` : `${this.base}/contents/${encodePath(folder)}`;
     let data: unknown;
@@ -221,14 +235,14 @@ export class GitHubClient {
       if (error instanceof GitHubError && error.kind === 'not-found') {
         // The folder is missing, or the repository is empty or cannot be opened: tell them apart.
         await this.getRepository();
-        return [];
+        return { entries: [], cut: false };
       }
       throw error;
     }
     if (!Array.isArray(data)) {
       throw new GitHubError('invalid', `“${folder}” on GitHub is a file, not a folder.`);
     }
-    return data
+    const entries = data
       .filter(isObject)
       .filter((entry) => entry.type === 'file')
       .map((entry) => ({
@@ -237,6 +251,8 @@ export class GitHubClient {
         sha: String(entry.sha),
         size: typeof entry.size === 'number' ? entry.size : 0,
       }));
+    // The limit counts every entry, folders too.
+    return { entries, cut: data.length >= FOLDER_LIST_LIMIT };
   }
 
   /** A text file, or `null` when there is none at `path`. */

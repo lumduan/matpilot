@@ -6,6 +6,7 @@ import type { BlocksEditor } from '@/hooks/useBlocksEditor';
 import type { GitHubStore } from '@/hooks/useGitHub';
 import { PROGRAM_FILE_EXTENSION } from '@/lib/blocks/program-file';
 import type { RemoteProgram } from '@/lib/github/programs';
+import { FOLDER_LIST_LIMIT } from '@/lib/github/client';
 import { folderUrl, repositoryLabel } from '@/lib/github/repository';
 import { describeGitHubError, describeSaved, describeSize } from './describe';
 
@@ -14,7 +15,7 @@ const MAX_FILE_BYTES = 2_000_000;
 
 type RemoteState =
   | { readonly kind: 'loading' }
-  | { readonly kind: 'ready'; readonly programs: readonly RemoteProgram[] }
+  | { readonly kind: 'ready'; readonly programs: readonly RemoteProgram[]; readonly cut: boolean }
   | { readonly kind: 'error'; readonly message: string };
 
 /** Load: open a program file from this computer or from the team's GitHub folder (ADR 0011). */
@@ -45,7 +46,7 @@ export function LoadDialog({
     if (!repository) return;
     let current = true;
     list().then(
-      (programs) => current && setRemote({ kind: 'ready', programs }),
+      ({ entries, cut }) => current && setRemote({ kind: 'ready', programs: entries, cut }),
       (failure: unknown) =>
         current && setRemote({ kind: 'error', message: describeGitHubError(failure) }),
     );
@@ -159,6 +160,14 @@ export function LoadDialog({
             {remote.kind === 'error' && (
               <p className="notice notice-error" role="alert">
                 {remote.message}
+              </p>
+            )}
+            {remote.kind === 'ready' && remote.cut && (
+              <p className="notice notice-warn" role="status" data-testid="github-folder-cut">
+                GitHub lists only the first {FOLDER_LIST_LIMIT.toLocaleString('en')} files of a
+                folder, and this one has that many, so some files may not be shown here. Use a new
+                folder for new files (in the GitHub settings), or move old files out of this one on
+                GitHub.
               </p>
             )}
             {remote.kind === 'ready' &&

@@ -139,7 +139,7 @@ export function FileSaveDialog({
   const saveCopy = async (target: RepositoryName, as: string) => {
     setState({ kind: 'busy' });
     try {
-      const taken = (await github.listKind(kind)).map((entry) => entry.name);
+      const taken = (await github.listKind(kind)).entries.map((entry) => entry.name);
       await toGitHub(target, nextFreeName(as, taken).slice(0, maxLength), false);
     } catch (error) {
       setState({ kind: 'error', message: describeGitHubError(error) });

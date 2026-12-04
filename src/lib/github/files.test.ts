@@ -50,9 +50,12 @@ describe('MatPilot files on GitHub', () => {
         ),
       )) as unknown as typeof globalThis.fetch;
     const client = new GitHubClient({ repository: { owner: 'o', repo: 'r' }, token: null, fetch });
-    expect(await listFiles(client, 'm', ROBOT_FILES)).toEqual([
-      { name: 'Ant', path: 'm/Ant.matpilot-robot.json', sha: '3', size: 800 },
-      { name: 'Zed', path: 'm/Zed.matpilot-robot.json', sha: '1', size: 900 },
-    ]);
+    expect(await listFiles(client, 'm', ROBOT_FILES)).toEqual({
+      entries: [
+        { name: 'Ant', path: 'm/Ant.matpilot-robot.json', sha: '3', size: 800 },
+        { name: 'Zed', path: 'm/Zed.matpilot-robot.json', sha: '1', size: 900 },
+      ],
+      cut: false,
+    });
   });
 });

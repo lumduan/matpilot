@@ -7,7 +7,7 @@ import {
   programNameFromFileName,
   PROGRAM_NAME_MAX_LENGTH,
 } from '../blocks/program-file';
-import { GitHubError, type GitHubClient } from './client';
+import { GitHubError, type GitHubClient, type Listed } from './client';
 
 export interface RemoteProgram {
   readonly name: string;
@@ -16,10 +16,13 @@ export interface RemoteProgram {
   readonly size: number;
 }
 
-/** The programs in `folder`, by name. */
-export async function listPrograms(client: GitHubClient, folder: string): Promise<RemoteProgram[]> {
-  const entries = await client.listFolder(folder);
-  return entries
+/** The programs in `folder`, by name, and whether GitHub may have left some out. */
+export async function listPrograms(
+  client: GitHubClient,
+  folder: string,
+): Promise<Listed<RemoteProgram>> {
+  const { entries, cut } = await client.listFolder(folder);
+  const programs = entries
     .filter((entry) => isProgramFileName(entry.name))
     .map((entry) => ({
       name: programNameFromFileName(entry.name),
@@ -30,6 +33,7 @@ export async function listPrograms(client: GitHubClient, folder: string): Promis
     .sort((a, b) =>
       a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }),
     );
+  return { entries: programs, cut };
 }
 
 export type SaveOutcome =

@@ -16,18 +16,20 @@ const message = (created: boolean) => (created ? 'Add' : 'Update');
 describe('listPrograms', () => {
   it('keeps program files, named and sorted like people sort', async () => {
     const client = clientWith({
-      listFolder: vi.fn().mockResolvedValue([
-        { name: 'robot 10.matpilot.json', path: 'm/robot 10.matpilot.json', sha: 'a', size: 3 },
-        { name: 'README.md', path: 'm/README.md', sha: 'b', size: 1 },
-        { name: 'Robot 9.matpilot.json', path: 'm/Robot 9.matpilot.json', sha: 'c', size: 2 },
-        { name: 'arm.matpilot.json', path: 'm/arm.matpilot.json', sha: 'd', size: 1 },
-      ]),
+      listFolder: vi.fn().mockResolvedValue({
+        entries: [
+          { name: 'robot 10.matpilot.json', path: 'm/robot 10.matpilot.json', sha: 'a', size: 3 },
+          { name: 'README.md', path: 'm/README.md', sha: 'b', size: 1 },
+          { name: 'Robot 9.matpilot.json', path: 'm/Robot 9.matpilot.json', sha: 'c', size: 2 },
+          { name: 'arm.matpilot.json', path: 'm/arm.matpilot.json', sha: 'd', size: 1 },
+        ],
+        cut: true,
+      }),
     });
-    expect((await listPrograms(client, 'm')).map((p) => p.name)).toEqual([
-      'arm',
-      'Robot 9',
-      'robot 10',
-    ]);
+    const listed = await listPrograms(client, 'm');
+    expect(listed.entries.map((p) => p.name)).toEqual(['arm', 'Robot 9', 'robot 10']);
+    // Whether GitHub may have left files out comes along.
+    expect(listed.cut).toBe(true);
   });
 });
 

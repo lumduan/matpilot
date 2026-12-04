@@ -2,7 +2,12 @@
 
 import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import type { GitHubLink } from '@/lib/blocks/program-meta';
-import { GitHubClient, type RemoteFile, type RepositoryInfo } from '@/lib/github/client';
+import {
+  GitHubClient,
+  type Listed,
+  type RemoteFile,
+  type RepositoryInfo,
+} from '@/lib/github/client';
 import { listFiles, type FileKind, type RemoteEntry } from '@/lib/github/files';
 import {
   listPrograms,
@@ -187,9 +192,10 @@ export interface GitHubStore {
   readonly forgetToken: () => void;
   /** Checks a repository and token before they are saved. */
   readonly check: (repository: RepositoryName, token: string | null) => Promise<RepositoryInfo>;
-  readonly list: () => Promise<RemoteProgram[]>;
-  /** Robots or mats in the folder (ADR 0016). */
-  readonly listKind: (kind: FileKind) => Promise<RemoteEntry[]>;
+  /** The programs in the folder, and whether GitHub may have left some out (ADR 0011). */
+  readonly list: () => Promise<Listed<RemoteProgram>>;
+  /** Robots, mats or made levels in the folder (ADR 0016, ADR 0023). */
+  readonly listKind: (kind: FileKind) => Promise<Listed<RemoteEntry>>;
   readonly read: (path: string) => Promise<RemoteFile | null>;
   readonly write: (args: Parameters<typeof saveProgram>[1]) => Promise<SaveOutcome>;
   /** The GitHub file a robot or mat (by id) was loaded from or saved to. */

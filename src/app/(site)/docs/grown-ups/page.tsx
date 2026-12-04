@@ -53,6 +53,11 @@ export default function GrownUpsDocs() {
             when the page closes.
           </li>
           <li>MatPilot never silently replaces a teammate’s newer file: it asks first.</li>
+          <li>
+            GitHub lists at most 1,000 files of a folder. When a team’s folder has that many, Load
+            says some files may not be shown: start a new folder in the settings, or move old files
+            out on GitHub. Nothing is lost; the files stay on GitHub.
+          </li>
         </ul>
         <Shot
           name="grown-ups-github"

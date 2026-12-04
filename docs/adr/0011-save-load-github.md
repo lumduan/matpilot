@@ -144,5 +144,18 @@ Facts checked on 2026-11-06:
 - **GitHub limits requests, most tightly without a token.** MatPilot treats 429, and 403 with
   `x-ratelimit-remaining: 0`, as that limit, and says when GitHub allows requests again (from
   `x-ratelimit-reset`).
+- **A folder lists at most 1,000 files** (added 2026-12-04). Load lists a folder with GitHub's
+  contents API, which "has an upper limit of 1,000 files for a directory"
+  (https://docs.github.com/en/rest/repos/contents#get-repository-content). Programs, robots, mats
+  and made Learn levels all go in the one folder, so a busy team's folder could pass it, and Load
+  would then show only part of it, with nothing said: the files are still on GitHub, only not
+  listed.
+  - The maintainer chose (2026-12-04) to say so rather than list the folder another way:
+    when GitHub lists 1,000 entries (files and folders together), both Load dialogs show that
+    some files may not be shown, and suggest a new folder for new files, or moving old files
+    out on GitHub (`FOLDER_LIST_LIMIT` and `Listed.cut` in `src/lib/github/client.ts`).
+  - Not built: listing a bigger folder whole, for example with the Git Trees API. It is worth
+    building when a team's folder nears 1,000 files. Saving is not affected: it reads the file
+    it writes by its own path, not from the list.
 - **Not built:** saving Python from `/program`, choosing a branch, seeing history or diffs in
   MatPilot, deleting or renaming files on GitHub, and signing in with GitHub (needs a server).
