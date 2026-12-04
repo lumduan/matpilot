@@ -1172,6 +1172,11 @@ level (ADR 0023).
     card or a block moved, and a **Predict** level with a question. Do both prove in ▶ Try it, and
     play on another computer? When a proved level is loaded, does the notice say its maker's
     solution was run here and passed, and how long did loading take?
+    Added later the same day (ADR 0023 D14–D16): a level with the controller blocks, its
+    recording made in ▶ Try it with an Xbox controller plugged into the computer (🎮 Record my
+    own drive, then Use this recording for the level); a level with a block of your own; and a
+    guide (With the real robot) with a link. Does the recording play back to a player's program
+    on another computer, and does the guide's link open the page?
 
 ### Mats results
 

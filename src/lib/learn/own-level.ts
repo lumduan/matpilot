@@ -11,12 +11,29 @@
  * A level can have other versions of its mat (D12), each with its own pieces, robot start and
  * goals, and a program must pass them all. A predict level (D13) asks where its program will stop.
  */
+import type { ControllerTape } from '../controller/tape';
+import { define } from './blocks';
 import { DEFAULT_LEVEL_SECONDS, type Goal, type Level } from './level';
-import { DEFAULT_OWN_BLOCKS, OWN_BLOCKS, allowedTypes, ownToolbox, notOffered } from './own-blocks';
-import { PROGRAM_BLOCK, programShape, type BlockState, type WorkspaceState } from './program';
+import {
+  CONTROLLER_BLOCKS,
+  DEFAULT_OWN_BLOCKS,
+  OWN_BLOCKS,
+  allowedTypes,
+  ownToolbox,
+  notOffered,
+} from './own-blocks';
+import { guidePage, type OwnStep } from './own-guide';
+import { functionNameProblem } from './own-names';
+import {
+  DEFINE_BLOCK,
+  PROGRAM_BLOCK,
+  programShape,
+  type BlockState,
+  type WorkspaceState,
+} from './program';
 import type { Obstacle, Parcel, Road, Scene, SceneColour, Zone } from './scene';
 
-export type OwnKind = 'build' | 'fix' | 'challenge' | 'predict';
+export type OwnKind = 'build' | 'fix' | 'challenge' | 'predict' | 'guide';
 
 export interface OwnStart {
   readonly xMm: number;
@@ -77,6 +94,12 @@ export interface OwnLevel {
    * back, and used only by a predict level.
    */
   readonly prediction: OwnPrediction | null;
+  /** The names of its blocks of your own (D15), each filled in a "define" block. */
+  readonly functions: readonly string[];
+  /** The recording of the controller its programs drive with (D14); `null` for none. */
+  readonly controller: ControllerTape | null;
+  /** A guide's steps (D16), to do with the real robot. */
+  readonly steps: readonly OwnStep[];
 }
 
 /** The limits of a made level (D6): what the maker allows, and a file must keep to. */
@@ -110,6 +133,12 @@ export const OWN_LIMITS = {
   question: 100,
   choicesMin: 2,
   choicesMax: 4,
+  functions: 3,
+  steps: 12,
+  step: 200,
+  /** A recording's moments, and the words of each (D14). */
+  moments: 2000,
+  momentWords: 80,
 } as const;
 
 /** The first version's name when it has none, as the course says it. */
@@ -188,6 +217,9 @@ export function newOwnLevel(id: string, now: string): OwnLevel {
     label: '',
     trials: [],
     prediction: null,
+    functions: [],
+    controller: null,
+    steps: [],
   };
 }
 
@@ -393,6 +425,41 @@ function startBlocks(state: WorkspaceState | null): BlockState[] {
 export const isProved = (level: OwnLevel): boolean =>
   level.solution !== null && level.provedFor === fingerprint(level);
 
+/** Whether the level needs its maker to pass it: a guide (D16) is passed by ticking its steps. */
+export const needsProof = (level: OwnLevel): boolean => level.kind !== 'guide';
+
+/** The block types the level's programs may hold (./own-blocks.ts `allowedTypes`). */
+export const levelTypes = (level: OwnLevel): Set<string> =>
+  allowedTypes(level.blocks, level.variables, level.functions);
+
+/** Whether two recordings are the same drive, moment by moment (D14). */
+export const sameTape = (a: ControllerTape | null, b: ControllerTape | null): boolean =>
+  a === b || (a !== null && b !== null && canonical(a) === canonical(b));
+
+/** Whether the level offers a block that reads the controller, so needs a recording (D14). */
+export const readsController = (level: OwnLevel): boolean =>
+  level.blocks.some((id) => CONTROLLER_BLOCKS.includes(id));
+
+/** A block without its place: the level page lays its blocks of your own out itself. */
+const withoutPlace = (block: BlockState): BlockState =>
+  Object.fromEntries(
+    Object.entries(block).filter(([key]) => key !== 'x' && key !== 'y'),
+  ) as unknown as BlockState;
+
+/**
+ * Its blocks of your own, as the editor starts with them (D15): each "define" block in its
+ * starting program, and an empty one for each name that has none there.
+ */
+export function definesOf(level: OwnLevel): BlockState[] {
+  if (!level.blocks.includes('functions')) return [];
+  const kept = (level.program?.blocks?.blocks ?? []).filter((block) => block.type === DEFINE_BLOCK);
+  const named = new Set(kept.map((block) => block.fields?.NAME));
+  return [
+    ...kept.map(withoutPlace),
+    ...level.functions.filter((name) => !named.has(name)).map((name) => define(name)),
+  ];
+}
+
 /** The blocks of the maker's passing program: three stars at that many or fewer. */
 export function provedBest(level: OwnLevel): number | null {
   return isProved(level) ? programShape(level.solution).blocks.length : null;
@@ -413,7 +480,9 @@ export function playedGoals(level: OwnLevel): readonly Goal[] {
 
 /** The made level as a course level, for the level page (ADR 0023 D2). */
 export function ownToLevel(level: OwnLevel): Level {
+  if (level.kind === 'guide') return guideToLevel(level);
   const asked = askedPrediction(level);
+  const defines = definesOf(level);
   return {
     id: level.id,
     unit: OWN_UNIT,
@@ -423,7 +492,7 @@ export function ownToLevel(level: OwnLevel): Level {
     goal: level.goal.trim() || goalSentence(level),
     scene: level.scene,
     start: level.start,
-    blocks: ownToolbox(level.blocks, level.variables),
+    blocks: ownToolbox(level.blocks, level.variables, level.functions),
     program: startBlocks(level.program),
     goals: playedGoals(level),
     best: provedBest(level) ?? UNPROVED_BEST,
@@ -432,6 +501,8 @@ export function ownToLevel(level: OwnLevel): Level {
     // A time limit of its own is said after a pass, as the missions' is.
     ...(level.seconds !== DEFAULT_LEVEL_SECONDS ? { seconds: level.seconds } : {}),
     ...(level.variables.length > 0 ? { variables: level.variables } : {}),
+    ...(defines.length > 0 ? { defines } : {}),
+    ...(level.controller ? { controller: level.controller } : {}),
     ...(level.trials.length > 0
       ? {
           label: versionName(level, 0),
@@ -452,6 +523,32 @@ export function ownToLevel(level: OwnLevel): Level {
           },
         }
       : {}),
+  };
+}
+
+/** A guide as a course level (D16): its steps, with links to MatPilot's own pages; no blocks. */
+function guideToLevel(level: OwnLevel): Level {
+  return {
+    id: level.id,
+    unit: OWN_UNIT,
+    title: level.title.trim() || 'My guide',
+    kind: 'guide',
+    story: level.story,
+    goal: level.goal.trim() || 'Do each step with the real robot, and tick it off.',
+    scene: level.scene,
+    start: level.start,
+    blocks: [],
+    program: [],
+    goals: [],
+    best: 0,
+    hints: level.hints.filter((hint) => hint.trim() !== ''),
+    solution: [],
+    steps: level.steps
+      .filter((step) => step.text.trim() !== '')
+      .map((step) => {
+        const page = guidePage(step.link);
+        return { text: step.text, ...(page ? { link: page } : {}) };
+      }),
   };
 }
 
@@ -571,6 +668,8 @@ export function fingerprint(level: OwnLevel): string {
     prediction: asked
       ? { choices: asked.choices, answer: asked.answer, program: programBody(level.program) }
       : undefined,
+    functions: level.functions.length > 0 ? level.functions : undefined,
+    controller: level.controller ?? undefined,
   });
   return `${fnv1a(decides)}-${decides.length.toString(16)}`;
 }
@@ -639,6 +738,7 @@ export function levelProblems(
   outline: Outline | null = null,
   trying = false,
 ): string[] {
+  if (level.kind === 'guide') return guideProblems(level);
   const problems: string[] = [];
   const asked = askedPrediction(level);
   const versions = versionsOf(level);
@@ -646,7 +746,7 @@ export function levelProblems(
   if (level.title.trim() === '') problems.push('Give the level a title.');
   if (level.blocks.length === 0) problems.push('Choose at least one block for the level.');
   if (level.goals.length === 0 && !asked?.answer) problems.push('Add at least one goal.');
-  const allowed = allowedTypes(level.blocks, level.variables);
+  const allowed = levelTypes(level);
   versions.forEach((version, v) => {
     const say = (text: string) => problems.push(many ? `(${versionName(level, v)}) ${text}` : text);
     const { scene, start } = version;
@@ -656,7 +756,10 @@ export function levelProblems(
     version.goals.forEach((goal, index) => {
       if ('zone' in goal && !zones.has(goal.zone)) say(`Goal ${index + 1}: choose a zone.`);
       if ('parcel' in goal && !parcels.has(goal.parcel)) say(`Goal ${index + 1}: choose a parcel.`);
-      if (goal.kind === 'carried' && !level.blocks.includes('claw-close')) {
+      // The claw closes on its own block, or on the controller's buttons (D14).
+      const grips =
+        level.blocks.includes('claw-close') || level.blocks.includes('controller-motor');
+      if (goal.kind === 'carried' && !grips) {
         say(`Goal ${index + 1}: carrying needs the “close the claw” block.`);
       }
       if (goal.kind === 'uses' && !allowed.has(goal.block)) {
@@ -673,6 +776,21 @@ export function levelProblems(
   if (usesVariables && level.variables.length === 0) {
     problems.push('Name a variable for the variable blocks.');
   }
+  if (level.blocks.includes('functions')) {
+    if (level.functions.length === 0) {
+      problems.push('Name a block of your own in the Blocks tab, for the “blocks of your own”.');
+    }
+    level.functions.forEach((name, index) => {
+      const taken = [...level.variables, ...level.functions.filter((_, k) => k !== index)];
+      const problem = functionNameProblem(name, taken);
+      if (problem) problems.push(`Block of your own ${index + 1}: ${problem}`);
+    });
+  }
+  if (readsController(level) && !level.controller && !trying) {
+    problems.push(
+      'A level with the controller blocks needs a recording: in ▶ Try it, press “🎮 Record my own drive” with a controller plugged in, then “Use this recording for the level”.',
+    );
+  }
   if (level.program && notOffered(level.program, allowed).length > 0) {
     problems.push(
       'The starting program has a block the level no longer offers: offer it again, or make the starting program again in ▶ Try it.',
@@ -684,6 +802,20 @@ export function levelProblems(
     );
   }
   if (level.kind === 'predict') problems.push(...predictProblems(level, trying));
+  return problems;
+}
+
+/** What a guide still needs (D16): a title, and its steps, each with words. */
+function guideProblems(level: OwnLevel): string[] {
+  const problems: string[] = [];
+  if (level.title.trim() === '') problems.push('Give the guide a title.');
+  if (level.steps.length === 0) problems.push('Add at least one step.');
+  level.steps.forEach((step, index) => {
+    if (step.text.trim() === '') problems.push(`Step ${index + 1}: write what to do.`);
+    if (step.link !== null && !guidePage(step.link)) {
+      problems.push(`Step ${index + 1}: its link is not one of MatPilot’s pages.`);
+    }
+  });
   return problems;
 }
 
@@ -838,7 +970,7 @@ export function fitScene(level: OwnLevel): OwnLevel {
  */
 export function withProof(level: OwnLevel, program: WorkspaceState, now: string): OwnLevel {
   // A program with a block the level does not offer (left from before) proves nothing.
-  if (notOffered(program, allowedTypes(level.blocks, level.variables)).length > 0) return level;
+  if (notOffered(program, levelTypes(level)).length > 0) return level;
   const blocks = programShape(program).blocks.length;
   const best = provedBest(level);
   if (best !== null && best <= blocks) return level;

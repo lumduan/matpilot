@@ -30,6 +30,7 @@ import {
   versionName,
   versionView,
   versionsOf,
+  needsProof,
   withProof,
   withoutProof,
   type OwnLevel,
@@ -483,5 +484,109 @@ describe('a predict level (ADR 0023 D13)', () => {
     expect(levelProblems(addVersion(level, 0).level)).toContain(
       'A Predict level has one version of the mat: delete the others, or choose another kind.',
     );
+  });
+});
+
+describe('blocks of your own, recordings and guides (ADR 0023 D14-D16)', () => {
+  const tape = [
+    { atMs: 0, words: 'The controller connects: two beeps' },
+    { atMs: 500, left: [0, 100] as const, words: 'Left stick up: forward' },
+    { atMs: 2000, buttons: ['MENU' as const], words: 'Menu: the program ends' },
+  ];
+
+  it('start the editor with an empty “define” for each name, and offer its call', () => {
+    const level: OwnLevel = { ...reach(), blocks: ['move', 'functions'], functions: ['go_round'] };
+    expect(levelProblems(level)).toEqual([]);
+    const course = ownToLevel(level);
+    expect(course.defines).toEqual([
+      { type: 'mp_func_define', id: 'define-go_round', fields: { NAME: 'go_round' } },
+    ]);
+    expect(course.blocks.map((item) => item.type)).toEqual(['mp_move', 'mp_func_call']);
+    // A filled one in its starting program comes instead.
+    const filled = {
+      type: 'mp_func_define',
+      id: 'define-go_round',
+      x: 40,
+      y: 200,
+      fields: { NAME: 'go_round' },
+      inputs: { DO: { block: move(100) } },
+    };
+    const program = programWorkspace([move(50)]);
+    const withIt = {
+      ...level,
+      program: { ...program, blocks: { blocks: [...program.blocks!.blocks!, filled] } },
+    };
+    expect(ownToLevel(withIt).defines).toEqual([
+      {
+        type: 'mp_func_define',
+        id: 'define-go_round',
+        fields: { NAME: 'go_round' },
+        inputs: filled.inputs,
+      },
+    ]);
+    // The names decide a pass: another undoes the proof.
+    const proved = withProof(level, programWorkspace([move(700)]), NOW);
+    expect(isProved({ ...proved, functions: ['go_back'] })).toBe(false);
+  });
+
+  it('need names Python can use, and a recording for the controller blocks', () => {
+    const level: OwnLevel = { ...reach(), blocks: ['move', 'functions'], functions: [] };
+    expect(levelProblems(level)).toEqual([
+      'Name a block of your own in the Blocks tab, for the “blocks of your own”.',
+    ]);
+    expect(levelProblems({ ...level, functions: ['line_up'] })).toEqual([
+      'Block of your own 1: “line_up” is a name Python or the robot’s program already uses.',
+    ]);
+    const driven: OwnLevel = { ...reach(), blocks: ['forever', 'controller-drive'] };
+    expect(levelProblems(driven)).toEqual([
+      'A level with the controller blocks needs a recording: in ▶ Try it, press “🎮 Record my own drive” with a controller plugged in, then “Use this recording for the level”.',
+    ]);
+    expect(levelProblems(driven, null, true)).toEqual([]);
+    expect(levelProblems({ ...driven, controller: tape })).toEqual([]);
+    const course = ownToLevel({ ...driven, controller: tape });
+    expect(course.controller).toBe(tape);
+    // The recording decides a pass, moment by moment.
+    const proved = withProof({ ...driven, controller: tape }, programWorkspace([]), NOW);
+    expect(isProved({ ...proved, controller: tape.map((moment) => ({ ...moment })) })).toBe(true);
+    expect(isProved({ ...proved, controller: tape.slice(0, 2) })).toBe(false);
+  });
+
+  it('carry with the claw by the controller’s buttons, as unit 8 does', () => {
+    const parcel = newParcel(reach().scene);
+    const level: OwnLevel = {
+      ...reach(),
+      scene: { ...reach().scene, parcels: [parcel] },
+      blocks: ['forever', 'controller-drive', 'controller-motor'],
+      goals: [{ kind: 'carried', parcel: parcel.id }],
+      controller: tape,
+    };
+    expect(levelProblems(level)).toEqual([]);
+    expect(levelProblems({ ...level, blocks: ['forever', 'controller-drive'] })).toEqual([
+      'Goal 1: carrying needs the “close the claw” block.',
+    ]);
+  });
+
+  it('make a guide: steps with links to MatPilot’s pages, and no proof to need', () => {
+    const level: OwnLevel = {
+      ...reach(),
+      kind: 'guide',
+      title: 'Build the robot',
+      steps: [
+        { text: 'Build it.', link: '/docs/robots' },
+        { text: 'Plug it in.', link: null },
+      ],
+    };
+    expect(levelProblems(level)).toEqual([]);
+    expect(needsProof(level)).toBe(false);
+    const course = ownToLevel(level);
+    expect(course).toMatchObject({ kind: 'guide', blocks: [], goals: [] });
+    expect(course.steps).toEqual([
+      { text: 'Build it.', link: { href: '/docs/robots', label: 'Docs: Robots' } },
+      { text: 'Plug it in.' },
+    ]);
+    expect(
+      levelProblems({ ...level, steps: [{ text: ' ', link: 'https://example.com' }] }),
+    ).toEqual(['Step 1: write what to do.', 'Step 1: its link is not one of MatPilot’s pages.']);
+    expect(levelProblems({ ...level, steps: [] })).toEqual(['Add at least one step.']);
   });
 });

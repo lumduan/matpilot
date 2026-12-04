@@ -33,7 +33,14 @@ import {
 import { footprint } from '@/lib/robots/shape';
 import { ROUGH_OUTLINE } from '../SceneDrawing';
 import { MatEditor } from './MatEditor';
-import { BlocksPanel, GoalsPanel, MatPanel, VersionFields, WordsPanel } from './MakerPanels';
+import {
+  BlocksPanel,
+  GoalsPanel,
+  MatPanel,
+  StepsPanel,
+  VersionFields,
+  WordsPanel,
+} from './MakerPanels';
 
 /**
  * The level maker (ADR 0023): the level named in the address, from this browser. A level that is
@@ -119,6 +126,9 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
   const problems = levelProblems(level, known, true);
   const toPlay = levelProblems(level, known).filter((problem) => !problems.includes(problem));
   const proved = isProved(level);
+  /** A guide (D16) has steps in place of a mat, goals and blocks. */
+  const guide = level.kind === 'guide';
+  const shownTab: Tab = guide ? 'words' : tab;
 
   // Kept in this browser a moment after each change, and at once on leaving the page.
   const pending = useRef<OwnLevel | null>(null);
@@ -204,117 +214,122 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
               <span className="learn-unit">Make a level ·</span> {level.title || 'My level'}
             </h2>
             <p
-              className={`maker-proof ${proved ? 'maker-proof-ok' : ''}`}
+              className={`maker-proof ${proved || guide ? 'maker-proof-ok' : ''}`}
               data-testid="maker-proof"
             >
-              {proved
-                ? `✓ Solved by its maker in ${provedBest(level) === 1 ? 'one block' : `${provedBest(level)} blocks`}: three stars at that many or fewer.`
-                : 'Not solved by its maker yet: press ▶ Try it and pass it, to show it can be done.'}
+              {guide
+                ? 'A guide needs no proof: players pass it by ticking every step.'
+                : proved
+                  ? `✓ Solved by its maker in ${provedBest(level) === 1 ? 'one block' : `${provedBest(level)} blocks`}: three stars at that many or fewer.`
+                  : 'Not solved by its maker yet: press ▶ Try it and pass it, to show it can be done.'}
             </p>
           </div>
-          <div className="maker-versions" role="group" aria-label="Versions of the mat">
-            {versions.length > 1 &&
-              versions.map((_, index) => (
-                <button
-                  key={index}
-                  type="button"
-                  className="button button-small"
-                  aria-pressed={index === version}
-                  onClick={() => showVersion(index)}
-                  data-testid={`maker-version-${index}`}
-                >
-                  {versionName(level, index)}
-                </button>
-              ))}
-            <button
-              type="button"
-              className="button button-small"
-              disabled={!canAddVersion}
-              title={
-                level.kind === 'predict'
-                  ? 'A Predict level has one version of the mat.'
-                  : versions.length >= OWN_LIMITS.versions
-                    ? `A level has up to ${OWN_LIMITS.versions} versions of the mat.`
-                    : undefined
-              }
-              onClick={() => {
-                const added = addVersion(level, version);
-                change(added.level);
-                showVersion(added.index);
+          {guide && <StepsPanel level={level} onChange={change} />}
+          <div className="maker-mat-tools" hidden={guide}>
+            <div className="maker-versions" role="group" aria-label="Versions of the mat">
+              {versions.length > 1 &&
+                versions.map((_, index) => (
+                  <button
+                    key={index}
+                    type="button"
+                    className="button button-small"
+                    aria-pressed={index === version}
+                    onClick={() => showVersion(index)}
+                    data-testid={`maker-version-${index}`}
+                  >
+                    {versionName(level, index)}
+                  </button>
+                ))}
+              <button
+                type="button"
+                className="button button-small"
+                disabled={!canAddVersion}
+                title={
+                  level.kind === 'predict'
+                    ? 'A Predict level has one version of the mat.'
+                    : versions.length >= OWN_LIMITS.versions
+                      ? `A level has up to ${OWN_LIMITS.versions} versions of the mat.`
+                      : undefined
+                }
+                onClick={() => {
+                  const added = addVersion(level, version);
+                  change(added.level);
+                  showVersion(added.index);
+                }}
+                data-testid="maker-add-version"
+              >
+                {versions.length > 1 ? '+ Another version' : '+ Another version of the mat'}
+              </button>
+            </div>
+            {versions.length > 1 && (
+              <p className="field-hint" data-testid="maker-versions-hint">
+                A program must pass every version. Move a card or a line on one, so a program has to
+                look, not guess. The mat’s size, grid and walls are the same on all.
+              </p>
+            )}
+            <div className="maker-add" role="group" aria-label="Add to the mat">
+              <button
+                type="button"
+                className="button button-small"
+                disabled={full.zone}
+                onClick={() => add('zone')}
+                data-testid="maker-add-zone"
+              >
+                + Zone
+              </button>
+              <button
+                type="button"
+                className="button button-small"
+                disabled={full.road}
+                onClick={() => add('road')}
+                data-testid="maker-add-road"
+              >
+                + Line
+              </button>
+              <button
+                type="button"
+                className="button button-small"
+                disabled={full.parcel}
+                onClick={() => add('parcel')}
+                data-testid="maker-add-parcel"
+              >
+                + Parcel
+              </button>
+              <button
+                type="button"
+                className="button button-small"
+                disabled={full.obstacle}
+                onClick={() => add('obstacle')}
+                data-testid="maker-add-block"
+              >
+                + Block
+              </button>
+            </div>
+            <MatEditor
+              level={view}
+              outline={outline}
+              selected={selected}
+              onSelect={(piece) => {
+                setSelected(piece);
+                if (piece) setTab('mat');
               }}
-              data-testid="maker-add-version"
-            >
-              {versions.length > 1 ? '+ Another version' : '+ Another version of the mat'}
-            </button>
-          </div>
-          {versions.length > 1 && (
-            <p className="field-hint" data-testid="maker-versions-hint">
-              A program must pass every version. Move a card or a line on one, so a program has to
-              look, not guess. The mat’s size, grid and walls are the same on all.
+              onChange={changeView}
+            />
+            <p className="field-hint">
+              Press a piece to choose it, then drag it. The robot’s blue dot turns it. Every number
+              can be typed in the Mat tab, in millimetres from the mat’s bottom-left corner.
             </p>
-          )}
-          <div className="maker-add" role="group" aria-label="Add to the mat">
-            <button
-              type="button"
-              className="button button-small"
-              disabled={full.zone}
-              onClick={() => add('zone')}
-              data-testid="maker-add-zone"
-            >
-              + Zone
-            </button>
-            <button
-              type="button"
-              className="button button-small"
-              disabled={full.road}
-              onClick={() => add('road')}
-              data-testid="maker-add-road"
-            >
-              + Line
-            </button>
-            <button
-              type="button"
-              className="button button-small"
-              disabled={full.parcel}
-              onClick={() => add('parcel')}
-              data-testid="maker-add-parcel"
-            >
-              + Parcel
-            </button>
-            <button
-              type="button"
-              className="button button-small"
-              disabled={full.obstacle}
-              onClick={() => add('obstacle')}
-              data-testid="maker-add-block"
-            >
-              + Block
-            </button>
           </div>
-          <MatEditor
-            level={view}
-            outline={outline}
-            selected={selected}
-            onSelect={(piece) => {
-              setSelected(piece);
-              if (piece) setTab('mat');
-            }}
-            onChange={changeView}
-          />
-          <p className="field-hint">
-            Press a piece to choose it, then drag it. The robot’s blue dot turns it. Every number
-            can be typed in the Mat tab, in millimetres from the mat’s bottom-left corner.
-          </p>
         </section>
         <aside className="maker-side" aria-label="The level">
           <div className="maker-tabs" role="tablist">
-            {TABS.map(([value, words]) => (
+            {TABS.filter(([value]) => !guide || value === 'words').map(([value, words]) => (
               <button
                 key={value}
                 type="button"
                 role="tab"
                 className="maker-tab"
-                aria-selected={tab === value}
+                aria-selected={shownTab === value}
                 onClick={() => setTab(value)}
                 data-testid={`maker-tab-${value}`}
               >
@@ -324,8 +339,8 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
             ))}
           </div>
           <div className="maker-tab-body" role="tabpanel">
-            {tab === 'words' && <WordsPanel level={view} onChange={changeView} />}
-            {tab === 'mat' && (
+            {shownTab === 'words' && <WordsPanel level={view} onChange={changeView} />}
+            {shownTab === 'mat' && (
               <>
                 <VersionFields
                   level={level}
@@ -344,8 +359,8 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
                 />
               </>
             )}
-            {tab === 'goals' && <GoalsPanel level={view} onChange={changeView} />}
-            {tab === 'blocks' && <BlocksPanel level={view} onChange={changeView} />}
+            {shownTab === 'goals' && <GoalsPanel level={view} onChange={changeView} />}
+            {shownTab === 'blocks' && <BlocksPanel level={view} onChange={changeView} />}
           </div>
           {problems.length > 0 && (
             <div className="notice notice-warn" data-testid="maker-problems">

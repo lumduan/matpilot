@@ -5,9 +5,14 @@
  * every goal's zone and parcel, and its programs' blocks. A file that fails is refused, with the
  * reason in words. The same check, more forgiving, reads the levels kept in this browser.
  */
+import { tapeProblems, type ControllerMoment, type ControllerTape } from '../controller/tape';
+import { MAX_RECORDING_MS } from '../controller/recorder';
+import { XBOX_BUTTONS, type XboxButtonName } from '../controller/xbox';
 import { LEVEL_FILES } from '../github/files';
 import type { Goal } from './level';
 import { OWN_BLOCKS, allowedTypes, cleanProgram, notOffered, ownBlock } from './own-blocks';
+import { guidePage, type OwnStep } from './own-guide';
+import { FUNCTION_NAME } from './own-names';
 import {
   OWN_ID,
   OWN_LIMITS,
@@ -28,10 +33,10 @@ import type { Obstacle, Parcel, Road, Scene, SceneColour, Zone, ZoneKind } from 
 export const LEVEL_FILE_FORMAT = 'matpilot-level';
 /**
  * The newest version this page reads and writes. Version 2 (ADR 0023, amended) adds versions of
- * the mat and predict levels; a level without them is still written as version 1, so a page
- * loaded before them opens it.
+ * the mat and predict levels; version 3, recordings, blocks of your own and guides (D14-D16). A
+ * level is written in the lowest version that holds it, so a page loaded before opens it.
  */
-export const LEVEL_FILE_VERSION = 2;
+export const LEVEL_FILE_VERSION = 3;
 export const LEVEL_FILE_EXTENSION = LEVEL_FILES.extension;
 /** Larger than any made level (two programs of the most blocks, and the words). */
 export const MAX_LEVEL_FILE_BYTES = 1_000_000;
@@ -40,9 +45,21 @@ export type ReadLevel =
   | { readonly ok: true; readonly level: OwnLevel }
   | { readonly ok: false; readonly message: string };
 
-/** The version a level's file needs: 2 with versions of the mat or a question, else 1. */
-export const levelFileVersion = (level: OwnLevel): 1 | 2 =>
-  level.trials.length > 0 || level.kind === 'predict' || level.prediction !== null ? 2 : 1;
+/**
+ * The version a level's file needs: 3 with a recording, blocks of your own or a guide's steps; 2
+ * with versions of the mat or a question; else 1.
+ */
+export function levelFileVersion(level: OwnLevel): 1 | 2 | 3 {
+  if (
+    level.controller !== null ||
+    level.functions.length > 0 ||
+    level.kind === 'guide' ||
+    level.steps.length > 0
+  ) {
+    return 3;
+  }
+  return level.trials.length > 0 || level.kind === 'predict' || level.prediction !== null ? 2 : 1;
+}
 
 /** The file's text: the format, its version, when it was saved, and the level. */
 export function levelFileText(level: OwnLevel, savedAt: string): string {
@@ -320,7 +337,70 @@ function readProgram(value: unknown, from: ReadFrom, what: string): WorkspaceSta
   return cleaned.state;
 }
 
-const KINDS: readonly OwnKind[] = ['build', 'fix', 'challenge', 'predict'];
+const KINDS: readonly OwnKind[] = ['build', 'fix', 'challenge', 'predict', 'guide'];
+
+const BUTTONS: readonly XboxButtonName[] = XBOX_BUTTONS.map((button) => button.python);
+
+/** A stick's or the triggers' two values, each from `min` to 100. */
+function pair(value: unknown, min: number, what: string): readonly [number, number] | undefined {
+  if (value === undefined) return undefined;
+  if (!Array.isArray(value) || value.length !== 2) throw new Bad(`${what} is not two numbers.`);
+  return [count(value[0], min, 100, what), count(value[1], min, 100, what)] as const;
+}
+
+/**
+ * A recording of the controller (D14): each moment's time, sticks, triggers, buttons and words,
+ * and the moments in order from 0, within the recorder's two minutes.
+ */
+function readTape(value: unknown): ControllerTape | null {
+  if (value === null || value === undefined) return null;
+  const moments = list(value, OWN_LIMITS.moments, 'moments in the recording');
+  if (moments.length === 0) throw new Bad('The recording has no moments.');
+  const tape = moments.map((each, index): ControllerMoment => {
+    const what = `The recording’s moment ${index + 1}`;
+    if (!isObject(each)) throw new Bad(`${what} is not a moment.`);
+    const left = pair(each.left, -100, `${what}’s left stick`);
+    const right = pair(each.right, -100, `${what}’s right stick`);
+    const triggers = pair(each.triggers, 0, `${what}’s triggers`);
+    const buttons = list(each.buttons, BUTTONS.length, `buttons in ${what.toLowerCase()}`).map(
+      (button) => oneOf(button, BUTTONS, `A button in ${what.toLowerCase()}`),
+    );
+    return {
+      atMs: count(each.atMs, 0, MAX_RECORDING_MS + 1000, `${what}’s time`),
+      ...(left ? { left } : {}),
+      ...(right ? { right } : {}),
+      ...(triggers ? { triggers } : {}),
+      ...(buttons.length > 0 ? { buttons: [...new Set(buttons)] } : {}),
+      words: text(each.words, OWN_LIMITS.momentWords, `${what}’s words`, true),
+    };
+  });
+  if (tapeProblems(tape).length > 0) throw new Bad('The recording’s moments are not in order.');
+  return tape;
+}
+
+/** The names of the level's blocks of your own (D15). */
+function readFunctions(value: unknown): string[] {
+  const names = list(value, OWN_LIMITS.functions, 'blocks of your own').map((name) => {
+    if (typeof name !== 'string' || !FUNCTION_NAME.test(name)) {
+      throw new Bad('A block of your own’s name is not one MatPilot can use.');
+    }
+    return name;
+  });
+  return [...new Set(names)];
+}
+
+/** A guide's steps (D16): its words, and a link only to one of MatPilot's own pages. */
+function readSteps(value: unknown): OwnStep[] {
+  return list(value, OWN_LIMITS.steps, 'steps').map((each, index) => {
+    const what = `Step ${index + 1}`;
+    if (!isObject(each)) throw new Bad(`${what} is not a step.`);
+    const link = each.link ?? null;
+    if (link !== null && (typeof link !== 'string' || !guidePage(link))) {
+      throw new Bad(`${what} links to a page that is not one of MatPilot’s.`);
+    }
+    return { text: text(each.text, OWN_LIMITS.step, `${what}’s words`, true), link };
+  });
+}
 
 function readStart(value: unknown, scene: Scene, what: string): OwnStart {
   if (!isObject(value)) throw new Bad(`${what} does not say where the robot starts.`);
@@ -406,7 +486,8 @@ export function readOwnLevel(value: unknown, from: ReadFrom = 'file'): ReadLevel
       }
       return name;
     });
-    const allowed = allowedTypes(blocks, variables);
+    const functions = readFunctions(value.functions);
+    const allowed = allowedTypes(blocks, variables, functions);
     const hints = list(value.hints, OWN_LIMITS.hints, 'hints').map((hint, index) =>
       text(hint, OWN_LIMITS.hint, `Hint ${index + 1}`, true),
     );
@@ -442,6 +523,9 @@ export function readOwnLevel(value: unknown, from: ReadFrom = 'file'): ReadLevel
         (version, index) => readVersion(version, index + 2, scene),
       ),
       prediction: readPrediction(value.prediction),
+      functions,
+      controller: readTape(value.controller),
+      steps: readSteps(value.steps),
     };
     const fitted = fitScene(level);
     // A file's proof is for the level in it, or none: a proof for another state of the level

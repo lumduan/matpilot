@@ -2,20 +2,25 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { StudioBrand } from '@/components/StudioNav';
 import { useOwnLevels, type OwnLevelsStore } from '@/hooks/useOwnLevels';
+import type { ControllerTape } from '@/lib/controller/tape';
 import {
   fingerprint,
   isProved,
   levelProblems,
+  levelTypes,
   makerHref,
+  needsProof,
   ownToLevel,
   provedBest,
+  readsController,
+  sameTape,
   withProof,
   type OwnLevel,
 } from '@/lib/learn/own-level';
-import { allowedTypes, notOffered } from '@/lib/learn/own-blocks';
+import { notOffered } from '@/lib/learn/own-blocks';
 import { programShape, type WorkspaceState } from '@/lib/learn/program';
 import { LevelPlayer } from './LevelPlayer';
 
@@ -85,48 +90,63 @@ function OwnLevelPlay({
   trying: boolean;
   store: OwnLevelsStore;
 }) {
-  // The level as it was when the page opened: proving it, or giving it a starting program, changes
-  // the kept level but not the one being played.
+  // The level as it was when the page opened: proving it, or giving it a starting program or a
+  // recording, changes the kept level but not the one being played.
   const [level] = useState(() => ownToLevel(own));
   const [played] = useState(() => own);
-  const [unproved] = useState(() => !isProved(own));
+  const [unproved] = useState(() => needsProof(own) && !isProved(own));
   const [saved, setSaved] = useState<string | null>(null);
+  /** The last pass here: its program and the recording it was driven by (D14). */
+  const lastPass = useRef<{ program: WorkspaceState; tape: ControllerTape | null } | null>(null);
   const live = store.levels.find((each) => each.id === own.id) ?? own;
   /**
-   * Whether `latest` is the level as it is played here. A starting program kept here since (Use
-   * these blocks) is not a change to what is played, though a predict level's fingerprint has it.
+   * Whether `latest` is the level as it is played here. A starting program or a recording kept
+   * here since (Use these blocks, Use this recording) is not a change to what is played, though
+   * the fingerprint has a predict level's program and a level's recording.
    */
   const asPlayed = (latest: OwnLevel) =>
-    fingerprint({ ...latest, program: played.program }) === fingerprint(played);
+    fingerprint({ ...latest, program: played.program, controller: played.controller }) ===
+    fingerprint(played);
   const liveProved = isProved(live) && asPlayed(live);
   const best = liveProved ? provedBest(live) : null;
 
   /** Blocks in a program that the level does not offer (left in the editor from before). */
-  const extra = (program: WorkspaceState) =>
-    notOffered(program, allowedTypes(played.blocks, played.variables));
+  const extra = (program: WorkspaceState) => notOffered(program, levelTypes(played));
 
-  const onPassed = async (program: WorkspaceState) => {
-    const latest = store.get(own.id);
-    // Only for the level as tried: not when it was changed since, in another tab.
-    if (!latest || !asPlayed(latest)) return;
+  /**
+   * The level proved by a pass, if the pass can prove it: its own blocks, a predict level's own
+   * starting program (D13), and the level's own recording (D14). Words for the note otherwise.
+   */
+  const proofOf = async (
+    latest: OwnLevel,
+    program: WorkspaceState,
+    tape: ControllerTape | null,
+  ): Promise<OwnLevel | string> => {
     if (extra(program).length > 0) {
-      setSaved(
-        'This program has a block the level does not offer, left from before, so it cannot prove the level. Take it out and pass again.',
-      );
-      return;
+      return 'This program has a block the level does not offer, left from before, so it cannot prove the level. Take it out and pass again.';
     }
-    // A predict level is proved by its own starting program, run as it is (D13).
     if (latest.kind === 'predict') {
       const { sameProgram } = await import('@/lib/learn/own-proof');
       if (!latest.program || !sameProgram(program, latest.program)) {
-        setSaved(
-          'A Predict level is proved by its starting program, run as it is. Press “Use these blocks as the starting program” first, or Start over, then choose and run it.',
-        );
-        return;
+        return 'A Predict level is proved by its starting program, run as it is. Press “Use these blocks as the starting program” first, or Start over, then choose and run it.';
       }
     }
-    const proved = withProof(latest, program, new Date().toISOString());
-    if (proved !== latest && !store.save(proved)) {
+    if (readsController(latest) && !sameTape(tape, latest.controller)) {
+      return latest.controller
+        ? 'This run was driven by your own recording, so it proves nothing: to make it the level’s, press “Use this recording for the level”.'
+        : 'The level has no recording yet: press “Use this recording for the level”, and this pass proves it.';
+    }
+    return withProof(latest, program, new Date().toISOString());
+  };
+
+  const onPassed = async (program: WorkspaceState, tape: ControllerTape | null) => {
+    lastPass.current = { program, tape };
+    const latest = store.get(own.id);
+    // Only for the level as tried: not when it was changed since, in another tab.
+    if (!latest || !asPlayed(latest)) return;
+    const proved = await proofOf(latest, program, tape);
+    if (typeof proved === 'string') setSaved(proved);
+    else if (proved !== latest && !store.save(proved)) {
       setSaved('This browser would not keep the proof. Allow site data, then try again.');
     }
   };
@@ -141,7 +161,9 @@ function OwnLevelPlay({
       return;
     }
     const blocks = programShape(program).blocks.length;
-    const kind = latest.kind === 'build' ? 'fix' : latest.kind;
+    // A Build it level with a program is a Fix the bug level, unless its program is there to
+    // fill in: blocks of your own, as unit 5's (D15).
+    const kind = latest.kind === 'build' && latest.functions.length === 0 ? 'fix' : latest.kind;
     const ok = store.save({ ...latest, program, kind, updatedAt: new Date().toISOString() });
     setSaved(
       !ok
@@ -149,6 +171,30 @@ function OwnLevelPlay({
         : `Kept as the level’s starting program (${blocks === 1 ? 'one block' : `${blocks} blocks`}).${
             kind !== latest.kind ? ' The level is now a Fix the bug level.' : ''
           } Players start with it. Here, your own last program stays: Start over shows the starting program.`,
+    );
+  };
+
+  /** The drive recorded here, kept as the level's recording; a pass with it proves the level. */
+  const keepRecording = async (tape: ControllerTape) => {
+    const latest = store.get(own.id);
+    if (!latest) return;
+    let next: OwnLevel = { ...latest, controller: tape, updatedAt: new Date().toISOString() };
+    let proved = false;
+    const pass = lastPass.current;
+    if (pass && pass.tape === tape && asPlayed(latest)) {
+      const withIt = await proofOf(next, pass.program, tape);
+      if (typeof withIt !== 'string') {
+        proved = isProved(withIt);
+        next = withIt;
+      }
+    }
+    const moments = tape.length;
+    setSaved(
+      !store.save(next)
+        ? 'This browser would not keep it. Allow site data, then try again.'
+        : `Kept as the level’s recording (${moments} moments): every player’s program is driven by it.${
+            proved ? ' Your pass with it proves the level.' : ' Pass the level with it to prove it.'
+          }`,
     );
   };
 
@@ -167,14 +213,26 @@ function OwnLevelPlay({
           : { href: '/learn#your-levels', label: 'All levels' },
         unproved,
       }}
+      recordable={trying && readsController(own)}
       note={
-        trying ? (
+        trying && own.kind === 'guide' ? (
+          <div className="notice notice-ok learn-try-note" data-testid="learn-try-note">
+            <p>
+              <strong>Trying your guide.</strong> Tick its steps as players will. A guide needs no
+              proof: it passes when every step is ticked.
+            </p>
+          </div>
+        ) : trying ? (
           <div className="notice notice-ok learn-try-note" data-testid="learn-try-note">
             <p>
               <strong>Trying your level.</strong> Pass it to show it can be done: the program you
               pass with sets its three stars, and the fewer blocks the better.
               {level.trials && ' It must pass every version of the mat.'}
               {level.prediction && ' Choose the answer as a player would.'}
+              {readsController(own) &&
+                (own.controller
+                  ? ' Its programs are driven by its recording.'
+                  : ' Record a drive with a controller plugged into the computer (🎮 Record my own drive), and keep it for the level.')}
             </p>
             <p data-testid="learn-try-proof">
               {best !== null
@@ -189,19 +247,31 @@ function OwnLevelPlay({
           </p>
         ) : null
       }
-      onPassed={trying ? (program) => void onPassed(program) : undefined}
+      onPassed={trying ? (program, _blocks, tape) => void onPassed(program, tape) : undefined}
       actions={
-        trying
-          ? (program) => (
-              <button
-                type="button"
-                className="button"
-                disabled={!program || programShape(program).blocks.length === 0}
-                onClick={() => keepAsStart(program)}
-                data-testid="learn-use-as-start"
-              >
-                Use these blocks as the starting program
-              </button>
+        trying && own.kind !== 'guide'
+          ? (program, ownTape) => (
+              <>
+                <button
+                  type="button"
+                  className="button"
+                  disabled={!program || programShape(program).blocks.length === 0}
+                  onClick={() => keepAsStart(program)}
+                  data-testid="learn-use-as-start"
+                >
+                  Use these blocks as the starting program
+                </button>
+                {ownTape && readsController(own) && (
+                  <button
+                    type="button"
+                    className="button"
+                    onClick={() => void keepRecording(ownTape)}
+                    data-testid="learn-use-recording"
+                  >
+                    Use this recording for the level
+                  </button>
+                )}
+              </>
             )
           : undefined
       }

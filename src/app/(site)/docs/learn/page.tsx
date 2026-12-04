@@ -221,9 +221,27 @@ export default function LearnDocs() {
             <strong>Blocks:</strong> the blocks the level gives. Fewer blocks make it harder.
           </li>
           <li>
-            <strong>Words:</strong> its title and kind (Build it, Fix the bug, Challenge or
-            Predict), the story, the goal in a sentence, up to three hints, the time limit, and, if
-            you like, who made it.
+            <strong>Words:</strong> its title and kind (Build it, Fix the bug, Challenge, Predict or
+            With the real robot), the story, the goal in a sentence, up to three hints, the time
+            limit, and, if you like, who made it.
+          </li>
+          <li>
+            <strong>Blocks of your own:</strong> tick them in the Blocks tab and name them
+            (go_round, say). Each name gives the level a block that runs it, and an empty “define”
+            block. Fill it in ▶ Try it, or leave it for the players to fill, and keep it with{' '}
+            <strong>Use these blocks as the starting program</strong>.
+          </li>
+          <li>
+            <strong>The controller:</strong> tick its blocks in the Blocks tab, and the level is
+            driven by a recording, as unit 8’s levels are. In ▶ Try it, plug an Xbox controller into
+            the computer, press <strong>🎮 Record my own drive</strong>, drive, and press{' '}
+            <strong>Use this recording for the level</strong>. Every player’s program is then driven
+            by your drive.
+          </li>
+          <li>
+            <strong>With the real robot:</strong> a guide, as unit 0’s. Write up to 12 steps, each
+            with a link to one of MatPilot’s pages if you like. It has no mat, goals or blocks:
+            players pass it by ticking every step.
           </li>
           <li>
             <strong>Predict:</strong> players are given a program and say where the robot will stop

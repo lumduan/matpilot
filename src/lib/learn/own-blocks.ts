@@ -5,6 +5,7 @@
  */
 import type { FlyoutItem } from '../blocks/toolbox';
 import {
+  call,
   changeVariable,
   clawTo,
   clawZero,
@@ -13,7 +14,10 @@ import {
   colourIs,
   colourSeen,
   compare,
+  controllerDrive,
+  controllerMotor,
   followBetweenUntil,
+  forever,
   followLine,
   ifElse,
   lineUp,
@@ -30,9 +34,11 @@ import {
   variable,
   wait,
 } from './blocks';
-import { PROGRAM_BLOCK, type BlockState, type WorkspaceState } from './program';
+import { FUNCTION_NAME } from './own-names';
+import { DEFINE_BLOCK, PROGRAM_BLOCK, type BlockState, type WorkspaceState } from './program';
 
-export type OwnBlockGroup = 'drive' | 'repeat' | 'sensors' | 'lines' | 'walls' | 'claw' | 'data';
+export type OwnBlockGroup =
+  'drive' | 'repeat' | 'sensors' | 'lines' | 'walls' | 'claw' | 'data' | 'functions' | 'controller';
 
 export const OWN_BLOCK_GROUPS: readonly (readonly [OwnBlockGroup, string])[] = [
   ['drive', 'Drive'],
@@ -42,6 +48,8 @@ export const OWN_BLOCK_GROUPS: readonly (readonly [OwnBlockGroup, string])[] = [
   ['walls', 'Walls'],
   ['claw', 'Claw'],
   ['data', 'Variables and numbers'],
+  ['functions', 'Blocks of your own'],
+  ['controller', 'The controller'],
 ];
 
 export interface OwnBlock {
@@ -49,8 +57,14 @@ export interface OwnBlock {
   readonly group: OwnBlockGroup;
   /** How the maker's list names it. */
   readonly label: string;
-  /** The toolbox's blocks for it; the variable blocks need the level's variables. */
-  readonly items: (variables: readonly string[]) => readonly FlyoutItem[];
+  /**
+   * The toolbox's blocks for it: the variable blocks need the level's variables, and the calls of
+   * blocks of your own their names (D15).
+   */
+  readonly items: (
+    variables: readonly string[],
+    functions: readonly string[],
+  ) => readonly FlyoutItem[];
   /** For a "use a … block" goal: its type, and its name in a child's words. */
   readonly uses?: { readonly type: string; readonly name: string };
 }
@@ -194,7 +208,38 @@ export const OWN_BLOCKS: readonly OwnBlock[] = [
     items: () => [offer(compare()), offer(number(0))],
     uses: { type: 'logic_compare', name: 'compare' },
   },
+  {
+    id: 'functions',
+    group: 'functions',
+    label: 'use the level’s blocks of your own (each is filled in its “define” block)',
+    items: (_, functions) => functions.map((name) => offer(call(name))),
+    uses: { type: 'mp_func_call', name: 'a block of your own' },
+  },
+  {
+    id: 'forever',
+    group: 'controller',
+    label: 'repeat forever (a controller program reads it again and again)',
+    items: one(forever()),
+    uses: { type: 'mp_forever', name: 'repeat forever' },
+  },
+  {
+    id: 'controller-drive',
+    group: 'controller',
+    label: 'drive with the controller (one stick, two sticks or racing)',
+    items: one(controllerDrive()),
+    uses: { type: 'mp_ctrl_drive', name: 'drive with the controller' },
+  },
+  {
+    id: 'controller-motor',
+    group: 'controller',
+    label: 'A and B run the claw motor',
+    items: one(controllerMotor('A_B', 'E-')),
+    uses: { type: 'mp_ctrl_motor', name: 'runs motors' },
+  },
 ];
+
+/** The blocks that read the controller: a level that offers one needs a recording (D14). */
+export const CONTROLLER_BLOCKS: readonly string[] = ['controller-drive', 'controller-motor'];
 
 export const ownBlock = (id: string): OwnBlock | null =>
   OWN_BLOCKS.find((block) => block.id === id) ?? null;
@@ -203,9 +248,13 @@ export const ownBlock = (id: string): OwnBlock | null =>
 export const DEFAULT_OWN_BLOCKS: readonly string[] = ['move', 'turn'];
 
 /** A made level's toolbox, in the list's order. */
-export function ownToolbox(blocks: readonly string[], variables: readonly string[]): FlyoutItem[] {
+export function ownToolbox(
+  blocks: readonly string[],
+  variables: readonly string[],
+  functions: readonly string[] = [],
+): FlyoutItem[] {
   return OWN_BLOCKS.filter((block) => blocks.includes(block.id)).flatMap((block) => [
-    ...block.items(variables),
+    ...block.items(variables, functions),
   ]);
 }
 
@@ -256,6 +305,11 @@ export const BLOCK_INPUTS: Readonly<Record<string, readonly string[]>> = {
   math_change: ['DELTA'],
   logic_compare: ['A', 'B'],
   math_number: [],
+  [DEFINE_BLOCK]: ['DO'],
+  mp_func_call: [],
+  mp_forever: ['DO'],
+  mp_ctrl_drive: [],
+  mp_ctrl_motor: [],
 };
 
 /** The most "else if" parts an "if" from a file may have. */
@@ -283,9 +337,17 @@ function cleanField(value: unknown): unknown {
   return undefined;
 }
 
-/** The extra state the offered blocks keep: an "if"'s parts, and the motors ⊕ added. */
+/**
+ * The extra state the offered blocks keep: an "if"'s parts, the motors ⊕ added, and the name a
+ * call of a block of your own runs (without inputs: a made level's have none, D15).
+ */
 function cleanExtraState(type: string, value: unknown): unknown {
   if (!isObject(value)) return undefined;
+  if (type === 'mp_func_call') {
+    return typeof value.name === 'string' && FUNCTION_NAME.test(value.name)
+      ? { name: value.name, inputs: [] }
+      : undefined;
+  }
   if (type === 'controls_if') {
     const count = value.elseIfCount;
     return {
@@ -356,6 +418,13 @@ export function cleanProgram(value: unknown): CleanProgram {
         if (kept !== undefined) fields[name] = kept;
       }
     }
+    // A block of your own's name becomes a Python function's: only a name that can be one.
+    if (
+      type === DEFINE_BLOCK &&
+      !(typeof fields.NAME === 'string' && FUNCTION_NAME.test(fields.NAME))
+    ) {
+      delete fields.NAME;
+    }
     const inputs: Record<string, { block?: BlockState; shadow?: BlockState }> = {};
     if (isObject(block.inputs)) {
       for (const [name, input] of Object.entries(block.inputs)) {
@@ -418,11 +487,19 @@ export function notOffered(state: WorkspaceState, allowed: ReadonlySet<string>):
   return [...found].filter((type) => !allowed.has(type));
 }
 
-/** The block types a made level's programs may hold: its blocks', and "when the program starts". */
-export function allowedTypes(blocks: readonly string[], variables: readonly string[]): Set<string> {
+/**
+ * The block types a made level's programs may hold: its blocks', "when the program starts", and
+ * the "define" blocks of its blocks of your own.
+ */
+export function allowedTypes(
+  blocks: readonly string[],
+  variables: readonly string[],
+  functions: readonly string[] = [],
+): Set<string> {
   const types = new Set<string>([PROGRAM_BLOCK]);
-  for (const item of ownToolbox(blocks, variables)) {
+  for (const item of ownToolbox(blocks, variables, functions)) {
     if (item.kind === 'block') typesIn(item as unknown as BlockState, types);
   }
+  if (blocks.includes('functions') && functions.length > 0) types.add(DEFINE_BLOCK);
   return types;
 }

@@ -15,7 +15,9 @@ import {
   type OwnLevel,
   type OwnVersion,
 } from './own-level';
-import { programShape } from './program';
+import { guidePage } from './own-guide';
+import { functionNameProblem } from './own-names';
+import { DEFINE_BLOCK, programShape, type BlockState } from './program';
 import type { Scene } from './scene';
 
 const KIND: Partial<Record<Level['kind'], OwnKind>> = {
@@ -23,17 +25,32 @@ const KIND: Partial<Record<Level['kind'], OwnKind>> = {
   fix: 'fix',
   challenge: 'challenge',
   predict: 'predict',
+  guide: 'guide',
 };
 
-/** Whether a course level can be made your own: every level with blocks. */
-export const canRemix = (level: Level): boolean => level.kind !== 'guide' && !level.controller;
+/**
+ * Whether a course level can be made your own: every one, since made levels can have recordings,
+ * blocks of your own and guides' steps (D14-D16).
+ */
+export const canRemix = (level: Level): boolean => Boolean(level);
 
 /** The block types in a toolbox, and the ids of the made level's blocks that offer them. */
 function blocksOf(level: Level): string[] {
   const offered = new Set(level.blocks.map((item) => String(item.type)));
   return OWN_BLOCKS.filter((block) =>
-    block.items(['x']).some((item) => offered.has(String(item.type))),
+    block.items(['x'], ['x']).some((item) => offered.has(String(item.type))),
   ).map((block) => block.id);
+}
+
+/** The names of a course level's blocks of your own that a made level can have (D15). */
+function functionsOf(course: Level, variables: readonly string[]): string[] {
+  const names: string[] = [];
+  for (const block of [...(course.defines ?? []), ...(course.solutionDefines ?? [])]) {
+    const name = (block as BlockState).fields?.NAME;
+    if (block.type !== DEFINE_BLOCK || typeof name !== 'string' || names.includes(name)) continue;
+    if (functionNameProblem(name, [...variables, ...names]) === null) names.push(name);
+  }
+  return names.slice(0, OWN_LIMITS.functions);
 }
 
 /** A course mat as a made level's: its pieces, within a made level's limits. */
@@ -80,16 +97,23 @@ function goalsOn(scene: Scene, goals: readonly Goal[]): Goal[] {
 export function remixOf(course: Level, id: string, now: string): OwnLevel {
   const scene = sceneOf(course.scene);
   const variables = (course.variables ?? []).filter((name) => VARIABLE_NAME.test(name));
-  const blocks = blocksOf(course).filter((block) => block !== 'variables' || variables.length > 0);
-  const allowed = allowedTypes(blocks, variables);
+  const functions = functionsOf(course, variables);
+  // A level with blocks of your own offers them, though its calls may be in its program only
+  // (unit 5's first levels give no call block to add).
+  const offered = new Set([...blocksOf(course), ...(functions.length > 0 ? ['functions'] : [])]);
+  const blocks = OWN_BLOCKS.map((block) => block.id).filter(
+    (block) =>
+      offered.has(block) &&
+      (block !== 'variables' || variables.length > 0) &&
+      (block !== 'functions' || functions.length > 0),
+  );
+  const allowed = allowedTypes(blocks, variables, functions);
   const start = startWorkspace(course);
   const startsWithProgram = course.kind === 'fix' || course.kind === 'predict';
+  // A level's starting program comes along, of any kind (unit 5's Build it levels start with
+  // calls of an empty block of your own), when the made level offers all its blocks.
   const program =
-    startsWithProgram &&
-    programShape(start).blocks.length > 0 &&
-    notOffered(start, allowed).length === 0
-      ? start
-      : null;
+    programShape(start).blocks.length > 0 && notOffered(start, allowed).length === 0 ? start : null;
   // A Fix the bug or Predict level whose program cannot come along is a Build it level.
   const kind: OwnKind = startsWithProgram && !program ? 'build' : (KIND[course.kind] ?? 'build');
   const trials = (course.trials ?? [])
@@ -137,6 +161,13 @@ export function remixOf(course: Level, id: string, now: string): OwnLevel {
             answer: asked.answer,
           }
         : null,
+    functions,
+    controller: course.controller ?? null,
+    // A link to another site or a file (Studio's download, the robot's model) is left out.
+    steps: (course.steps ?? []).slice(0, OWN_LIMITS.steps).map((step) => ({
+      text: step.text.slice(0, OWN_LIMITS.step),
+      link: guidePage(step.link?.href ?? null)?.href ?? null,
+    })),
   };
   return fitScene(level);
 }
