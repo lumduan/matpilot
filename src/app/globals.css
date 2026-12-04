@@ -6162,6 +6162,35 @@ code {
   color: #e0245e;
 }
 
+/* The ruler's words on the 3D mat (src/lib/ldraw/ruler-marks.ts), as a map's measuring tool. */
+.mat-3d-ruler {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.mat-3d-ruler-label {
+  position: absolute;
+  transform: translate(-50%, 0.7rem);
+  padding: 0.05rem 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 0.35rem;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mat-3d-ruler-end {
+  border-color: #e0245e;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
 .learn-measure {
   margin: 0;
   padding: 0.4rem 0.6rem;

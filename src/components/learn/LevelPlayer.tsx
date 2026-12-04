@@ -31,16 +31,24 @@ const KIND_WORDS: Record<Level['kind'], string> = {
   guide: 'With the real robot',
 };
 
-/** What the ruler says. */
+/**
+ * What the ruler says under the mat. Its length and way are written on the mat, at the line's end;
+ * here they are in words, with the names of the places its ends snapped to.
+ */
 function measureWords(measured: Measured | null): string {
-  const place = (end: Measured['from']) => end.label ?? 'there';
   if (!measured) {
     return 'Tap a place on the mat, then another: the ruler measures between them. A tap near the robot’s middle or a zone’s middle snaps to it.';
   }
   if (!measured.to || measured.mm === null) {
-    return `From ${place(measured.from)}: now tap where to measure to.`;
+    return measured.from.label
+      ? `From ${measured.from.label}: now tap where to measure to.`
+      : 'Now tap where to measure to.';
   }
-  const line = `${measured.mm} mm from ${place(measured.from)} to ${place(measured.to)}, at ${measured.angleDeg}° on the mat.`;
+  const names = [
+    measured.from.label && `from ${measured.from.label}`,
+    measured.to.label && `to ${measured.to.label}`,
+  ].filter(Boolean);
+  const line = `${measured.mm} mm${names.length > 0 ? ` ${names.join(' ')}` : ''}, at ${measured.angleDeg}° on the mat.`;
   if (measured.turnDeg === null) return line;
   const turn = measured.turnDeg;
   const face =

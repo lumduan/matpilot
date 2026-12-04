@@ -10,6 +10,7 @@
 import type { ObjectPose, Solid } from '../physics/world';
 import type { Vec3 } from './model';
 import type { ModelRobot } from './robot-from-model';
+import { rulerMarks } from './ruler-marks';
 
 export interface Outline {
   readonly tag: string;
@@ -680,7 +681,29 @@ export async function createRunView(
     camera.position.set(setup.focus.xMm - 250, 650, -setup.focus.yMm + 900);
   }
   controls.update();
-  const render = () => renderer.render(scene, camera);
+  // The ruler's words, as a map's measuring tool writes them (./ruler-marks.ts): boxes over the
+  // 3D view at their places on the mat, the same size however near the camera is. The page says
+  // the measure in words too, so they are hidden from screen readers.
+  const layer = document.createElement('div');
+  layer.className = 'mat-3d-ruler';
+  layer.setAttribute('aria-hidden', 'true');
+  canvas.parentElement?.append(layer);
+  let rulerLabels: { readonly element: HTMLElement; readonly at: InstanceType<typeof THREE.Vector3> }[] =
+    [];
+  const placeLabels = () => {
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    for (const { element, at } of rulerLabels) {
+      const p = at.clone().project(camera);
+      element.hidden = p.z > 1 || Math.abs(p.x) > 1.02 || Math.abs(p.y) > 1.02;
+      element.style.left = `${((p.x + 1) / 2) * width}px`;
+      element.style.top = `${((1 - p.y) / 2) * height}px`;
+    }
+  };
+  const render = () => {
+    renderer.render(scene, camera);
+    placeLabels();
+  };
   controls.addEventListener('change', render);
   const resize = () => {
     const width = Math.max(1, canvas.clientWidth);
@@ -701,23 +724,61 @@ export async function createRunView(
   const rulerGroup = new THREE.Group();
   scene.add(rulerGroup);
   const rulerMaterial = new THREE.MeshBasicMaterial({ color: 0xe0245e });
+  /** What the ruler measures now: its ends, and the line's way and the robot's turn to it. */
+  const measure = (): Measured | null => {
+    const [a, b] = ends;
+    if (!a) return null;
+    const angle = b ? (Math.atan2(b.yMm - a.yMm, b.xMm - a.xMm) * 180) / Math.PI : null;
+    const fromRobot = a.xMm === last.xMm && a.yMm === last.yMm;
+    return {
+      from: a,
+      to: b ?? null,
+      mm: b ? Math.round(Math.hypot(b.xMm - a.xMm, b.yMm - a.yMm)) : null,
+      angleDeg: angle === null ? null : Math.round(angle),
+      turnDeg:
+        angle === null || !fromRobot
+          ? null
+          : Math.round(((((angle - last.headingDeg) % 360) + 540) % 360) - 180),
+    };
+  };
   const drawRuler = () => {
     for (const child of [...rulerGroup.children]) {
       rulerGroup.remove(child);
       (child as Partial<InstanceType<typeof THREE.Mesh>>).geometry?.dispose();
     }
+    layer.replaceChildren();
+    rulerLabels = [];
     for (const end of ends) {
       const dot = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 4, 24), rulerMaterial);
       dot.position.set(end.xMm, 3, -end.yMm);
       rulerGroup.add(dot);
     }
-    if (ends.length === 2) {
+    const measured = measure();
+    if (ends.length === 2 && measured?.to && measured.angleDeg !== null) {
       const [a, b] = ends as [(typeof ends)[number], (typeof ends)[number]];
       const length = Math.hypot(b.xMm - a.xMm, b.yMm - a.yMm);
+      const turn = Math.atan2(b.yMm - a.yMm, b.xMm - a.xMm);
       const bar = new THREE.Mesh(new THREE.BoxGeometry(length, 3, 5), rulerMaterial);
       bar.position.set((a.xMm + b.xMm) / 2, 3, -(a.yMm + b.yMm) / 2);
-      bar.rotation.y = Math.atan2(b.yMm - a.yMm, b.xMm - a.xMm);
+      bar.rotation.y = turn;
       rulerGroup.add(bar);
+      const marks = rulerMarks(a, b, measured.angleDeg, measured.turnDeg);
+      for (const tick of marks.ticks) {
+        const across = new THREE.Mesh(
+          new THREE.BoxGeometry(4, 3, tick.major ? 30 : 16),
+          rulerMaterial,
+        );
+        across.position.set(tick.xMm, 3, -tick.yMm);
+        across.rotation.y = turn;
+        rulerGroup.add(across);
+      }
+      for (const label of marks.labels) {
+        const element = document.createElement('span');
+        element.className = `mat-3d-ruler-label mat-3d-ruler-${label.kind}`;
+        element.textContent = label.text;
+        layer.append(element);
+        rulerLabels.push({ element, at: new THREE.Vector3(label.xMm, 3, -label.yMm) });
+      }
     }
   };
   const snapped = (xMm: number, yMm: number) => {
@@ -760,19 +821,7 @@ export async function createRunView(
     ends.push(snapped(xMm, yMm));
     drawRuler();
     render();
-    const [a, b] = ends;
-    const angle = b ? (Math.atan2(b.yMm - a!.yMm, b.xMm - a!.xMm) * 180) / Math.PI : null;
-    const fromRobot = a!.xMm === last.xMm && a!.yMm === last.yMm;
-    measuring({
-      from: a!,
-      to: b ?? null,
-      mm: b ? Math.round(Math.hypot(b.xMm - a!.xMm, b.yMm - a!.yMm)) : null,
-      angleDeg: angle === null ? null : Math.round(angle),
-      turnDeg:
-        angle === null || !fromRobot
-          ? null
-          : Math.round(((((angle - last.headingDeg) % 360) + 540) % 360) - 180),
-    });
+    measuring(measure());
   };
   canvas.addEventListener('pointerdown', onDown);
   canvas.addEventListener('pointerup', onUp);
@@ -823,6 +872,7 @@ export async function createRunView(
     dispose: () => {
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointerup', onUp);
+      layer.remove();
       observer.disconnect();
       controls.dispose();
       scene.traverse((object) => {
