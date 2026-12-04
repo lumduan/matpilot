@@ -27,7 +27,8 @@ import {
 /**
  * The AI helper (ADR 0015): its settings, the keys, today's usage and the prompt journal, all in
  * this browser, and asking the provider. The keys are kept apart from everything else: in this
- * browser tab only (sessionStorage) unless an adult ticks "Remember", and never in program files,
+ * browser tab only (sessionStorage, which a browser restoring closed tabs can bring back, so the
+ * dialog says to press Forget on a shared computer) unless an adult ticks "Remember", and never in program files,
  * GitHub saves, the journal or the page's logs.
  */
 

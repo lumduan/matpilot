@@ -43,7 +43,10 @@ CI checks this.
    `true`).
 3. **No runtime requests to third-party origins.** No CDN scripts, remote fonts, analytics, or
    telemetry. Self-host every asset. `scripts/verify-export.mjs` and the production CSP meta tag
-   enforce this; do not weaken either. **Two exceptions, both in `connect-src`:**
+   enforce this; do not weaken either. The policy is written once, in `src/lib/csp.ts`; the
+   preview image also sends it as an HTTP header (`docker/security-headers.conf`, kept equal by
+   `src/lib/csp.test.ts`), which is what holds the Web Workers to it. **Two exceptions, both in
+   `connect-src`:**
    - `https://api.github.com` ([ADR 0011](docs/adr/0011-save-load-github.md)), which the page
      calls only when the user saves or loads a block program on GitHub (the GitHub client in
      `src/lib/github/`);

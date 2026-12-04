@@ -78,6 +78,11 @@ export default function GrownUpsDocs() {
             key is never put in program files or GitHub saves.
           </li>
           <li>Make a key just for MatPilot, so you can delete it on its own.</li>
+          <li>
+            On a shared computer, leave <strong>Remember the keys</strong> unticked, and press{' '}
+            <strong>Forget the keys</strong> when you are done: a browser that reopens closed tabs
+            can bring the keys back.
+          </li>
           <li>Set a daily limit of questions; the helper counts them in this browser.</li>
           <li>Nothing is sent until a child presses Ask.</li>
         </ul>

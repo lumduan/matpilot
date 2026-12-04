@@ -79,6 +79,20 @@ jobs:
             echo "::error file=Dockerfile::PNPM_VERSION does not match packageManager (${pnpm_version})"
             status=1
           fi
+          # The Dockerfile installs pnpm only when the registry reports these hashes.
+          lock_integrity() {
+            awk -v key="  $1:" '$0 == key { getline; sub(/.*integrity: /, ""); sub(/\}.*/, ""); print; exit }' pnpm-lock.yaml
+          }
+          check_integrity() {
+            want="$(lock_integrity "$1")"
+            if [ -z "$want" ] || ! grep -qxF "ARG $2=${want}" Dockerfile; then
+              echo "::error file=Dockerfile::$2 does not match pnpm-lock.yaml's $1 (${want:-not found})"
+              status=1
+            fi
+          }
+          check_integrity "pnpm@${pnpm_version}" PNPM_INTEGRITY
+          check_integrity "'@pnpm/exe.linux-x64@${pnpm_version}'" PNPM_EXE_LINUX_X64_INTEGRITY
+          check_integrity "'@pnpm/exe.linux-arm64@${pnpm_version}'" PNPM_EXE_LINUX_ARM64_INTEGRITY
           exit "$status"
 
       - name: Validate compose.yaml

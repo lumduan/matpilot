@@ -4,3 +4,18 @@
 # guard. No package is excluded from it. If a fresh release is genuinely needed, list it here under
 # minimumReleaseAgeExclude with its exact version (never without one), together with the date after
 # which the entry can be removed (CONTRIBUTING.md, "Dependencies").
+#
+# Set explicitly (a security review, 2026-12-04). pnpm 12.16.1's CHANGELOG: "minimumReleaseAgeStrict
+# now defaults to true when minimumReleaseAge is explicitly configured ... The built-in 1440-minute
+# default stays non-strict", and non-strict silently adds a too-new version to
+# minimumReleaseAgeExclude on `pnpm add` or `pnpm update`. Explicit, a too-new version is refused.
+minimumReleaseAge: 1440
+# A release published with less trust than an earlier version of the same package (for example,
+# without the provenance its earlier releases had) is refused (`ERR_PNPM_TRUST_DOWNGRADE`).
+trustPolicy: no-downgrade
+trustPolicyExclude:
+  # Checked 2026-12-04 on registry.npmjs.org: 3.10.1 (2025-04-21, eslint-config-next's 3.x line)
+  # was published by the same account (jounqin) as the 4.3.x releases around it, which carry
+  # provenance and 3.10.1 does not: a maintainer's backport, not a sign of takeover. Exact
+  # version only; remove when eslint-config-next moves off the 3.x line.
+  - eslint-import-resolver-typescript@3.10.1

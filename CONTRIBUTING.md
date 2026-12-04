@@ -145,6 +145,13 @@ together with the date after which the entry can be removed. A warm local pnpm s
 check, so test with an empty store (`pnpm install --frozen-lockfile --store-dir <empty dir>`)
 before pushing.
 
+Both rules are set explicitly in `pnpm-workspace.yaml` (since 2026-12-04), so they are strict:
+`pnpm add` or `pnpm update` of a too-new release fails instead of quietly adding it to the
+exclusions. `trustPolicy: no-downgrade` also refuses a release published with less trust than an
+earlier version of the same package (`ERR_PNPM_TRUST_DOWNGRADE`, a possible takeover). Look at the
+package's history on the registry before excluding one, and exclude only its exact version, with
+what you checked written beside it under `trustPolicyExclude`.
+
 ## License
 
 By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE).

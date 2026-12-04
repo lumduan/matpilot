@@ -262,8 +262,9 @@ export function AiSettingsDialog({ ai, onClose }: { ai: AiHelper; onClose: () =>
             data-testid="ai-remember"
           />
           <span>
-            Remember the keys on this computer. Otherwise they are forgotten when this browser tab
-            closes.
+            Remember the keys on this computer. Otherwise they are kept only while this browser tab
+            is open, though a browser that reopens closed tabs can bring them back: on a shared
+            computer, press Forget the keys when you are done.
           </span>
         </label>
 

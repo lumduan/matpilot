@@ -16,7 +16,15 @@
 //      Save and Load on GitHub (docs/adr/0011-save-load-github.md), and the AI helper's providers
 //      (docs/adr/0015-ai-helper.md; the same list as src/lib/ai/providers.ts, which a unit test
 //      checks), or
-//   5. a page's connect-src lacks one of those origins, so the feature would fail in the browser.
+//   5. a page's connect-src lacks one of those origins, so the feature would fail in the browser,
+//      or
+//   6. a page's CSP lacks object-src 'none', base-uri 'self' or form-action 'none' (base-uri and
+//      form-action do not fall back to default-src), or a page has a <meta http-equiv="refresh">
+//      (a security review, 2026-12-04).
+//
+// The CSP is also sent as an HTTP header by the preview image (docker/security-headers.conf;
+// src/lib/csp.test.ts keeps it equal to src/lib/csp.ts). This script cannot see the Web Workers'
+// requests; the header is what holds them to the policy on that host.
 //
 // Plain links (<a href="https://...">) are allowed: they are not loaded unless the user clicks.
 
@@ -37,12 +45,22 @@ const LDRAW_SHAPES = join(OUT_DIR, 'vendor', 'ldraw', 'shapes.json');
 const LDRAW_COLOURS = join(OUT_DIR, 'vendor', 'ldraw', 'LDConfig.ldr');
 const LDRAW_HUB = join(OUT_DIR, 'vendor', 'ldraw', 'library', 'parts', '45601.dat');
 
-/** Matches an absolute URL with a scheme, or a protocol-relative URL (`//host/...`). */
-const EXTERNAL_URL = /^(?:[a-z][a-z0-9+.-]*:)?\/\//i;
+/**
+ * Whether a URL in an attribute loads from another origin: a protocol-relative URL (`//host`), or
+ * any scheme but data: and blob:. Browsers strip surrounding spaces and read `\` as `/`, so this
+ * does too (`\\host` is `//host`).
+ */
+const isExternal = (raw) => {
+  const url = raw.trim().replace(/\\/g, '/');
+  if (url.startsWith('//')) return true;
+  const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(url)?.[1]?.toLowerCase();
+  return scheme !== undefined && scheme !== 'data' && scheme !== 'blob';
+};
 
 /** Elements whose src/href/srcset/poster/data attributes make the browser fetch something. */
 const FETCHING_TAG =
-  /<(script|link|img|iframe|source|video|audio|embed|object|track|image|use)\b[^>]*>/gi;
+  /<(script|link|img|iframe|source|video|audio|embed|object|track|image|use|base)\b[^>]*>/gi;
+const META_REFRESH = /<meta\b[^>]*\bhttp-equiv\s*=\s*["']?refresh\b/i;
 const FETCHING_ATTR =
   /\b(src|href|srcset|poster|data|xlink:href)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
 const CSS_URL = /url\(\s*(['"]?)([^'")]+)\1\s*\)/gi;
@@ -60,6 +78,8 @@ const CSP_EXTRA_SOURCES = {
   ],
 };
 const CSP_KEYWORDS = new Set(["'self'", "'none'", "'unsafe-inline'", "'wasm-unsafe-eval'"]);
+/** Directives every page's CSP must have, exactly so. */
+const CSP_REQUIRED = { 'object-src': "'none'", 'base-uri': "'self'", 'form-action': "'none'" };
 const CSP_META = /<meta\b[^>]*\bhttp-equiv\s*=\s*["']Content-Security-Policy["'][^>]*>/gi;
 const CSP_CONTENT = /\bcontent\s*=\s*"([^"]*)"/i;
 
@@ -84,6 +104,11 @@ function cspProblems(html) {
   }
   if (directives.get('default-src')?.join(' ') !== "'self'") {
     problems.push("Content-Security-Policy default-src is not exactly 'self'");
+  }
+  for (const [name, value] of Object.entries(CSP_REQUIRED)) {
+    if (directives.get(name)?.join(' ') !== value) {
+      problems.push(`Content-Security-Policy ${name} is not exactly ${value}`);
+    }
   }
   for (const [name, sources] of directives) {
     for (const source of sources) {
@@ -120,7 +145,7 @@ function externalUrlsInHtml(html) {
         match[1].toLowerCase() === 'srcset'
           ? value.split(',').map((s) => s.trim().split(/\s+/)[0] ?? '')
           : [value];
-      for (const url of urls) if (EXTERNAL_URL.test(url)) found.push(url);
+      for (const url of urls) if (isExternal(url)) found.push(url);
     }
   }
   return found.concat(externalUrlsInCss(html));
@@ -128,9 +153,8 @@ function externalUrlsInHtml(html) {
 
 function externalUrlsInCss(css) {
   const found = [];
-  for (const match of css.matchAll(CSS_URL)) if (EXTERNAL_URL.test(match[2])) found.push(match[2]);
-  for (const match of css.matchAll(CSS_IMPORT))
-    if (EXTERNAL_URL.test(match[2])) found.push(match[2]);
+  for (const match of css.matchAll(CSS_URL)) if (isExternal(match[2])) found.push(match[2]);
+  for (const match of css.matchAll(CSS_IMPORT)) if (isExternal(match[2])) found.push(match[2]);
   return found;
 }
 
@@ -187,6 +211,7 @@ if (!existsSync(INDEX)) {
         problems.push(`${name} loads a third-party resource: ${url}`);
       }
       for (const problem of cspProblems(html)) problems.push(`${name} ${problem}`);
+      if (META_REFRESH.test(html)) problems.push(`${name} has a <meta http-equiv="refresh">`);
     } else if (file.endsWith('.css')) {
       for (const url of externalUrlsInCss(readFileSync(file, 'utf8'))) {
         problems.push(`${name} loads a third-party resource: ${url}`);
