@@ -193,7 +193,7 @@ export function cleanComment(text: string): string {
 }
 
 /**
- * Blockly's own scrub_ (blockly 13.4, PythonGenerator.scrub_), with every comment through
+ * Blockly's own scrub_ (PythonGenerator.scrub_, the same in blockly 13.4 and 13.5), with every comment through
  * cleanComment first: a block's comment, and those of the blocks in its inputs.
  */
 function scrub(
