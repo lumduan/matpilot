@@ -235,7 +235,7 @@ function longStreet(cards: readonly [Card, Card, Card]): Scene {
         parcel('parcel-2', 'second parcel', 932),
         // 90 mm ahead, not 82: at 82 the claw's back pushed it on before closing, on one
         // version, as measured in the simulation (2026-12-04).
-        parcel('parcel-3', 'third parcel', 1340),
+        parcel('parcel-3', 'third parcel', 1332),
       ],
     },
   );
@@ -267,8 +267,8 @@ const linedStreet = (first: Card, second: Card): Scene => {
     ),
     roads: [
       road([
-        [374, 380],
-        [374, 520],
+        [384, 380],
+        [384, 520],
       ]),
     ],
   };

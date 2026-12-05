@@ -532,6 +532,10 @@ mat, pieces or words.
   the parcel 80 mm ahead of the wheels, the claw gripped it at some places on the table and not at
   others: at x = 640 and 660 mm, but not at 630, 650 or 670, wherever the robot started from.
   - The same happened 82 to 88 mm ahead.
+  - ➡️ **Fixed 2026-12-06** (ADR 0020, "Contacts kept in advance, and what holds a part"): the
+    prediction distance is 2 mm, a part is held by a free object only when the object cannot get
+    out of the way, and 10-7's and 10-8's parcels stand within the claw's reach. What follows is
+    how it was found.
   - ➡️ Looked at again the same night: the first explanation, a finger touching the parcel by
     half a millimetre and shoving it, was wrong. At a place where the grip fails, the parcel
     starts sliding forward at the robot's speed while it is still 91 mm ahead of the wheels, and
@@ -544,7 +548,7 @@ mat, pieces or words.
       (`integrationParameters.normalizedPredictionDistance`). In Rapier 0.21 it is 0.02 m, read
       from a world: 20 mm, most of a parcel. At 2 mm (and at 1 and 5 mm) the claw gripped at
       every one of 16 places on 10-1's street and 10 on 13-1's table.
-    - **Not fixed:** at 2 mm the claw's own rules (ADR 0020 13c and 13d: a part is held when it
+    - **Not fixed (➡️ fixed 2026-12-06, above):** at 2 mm the claw's own rules (ADR 0020 13c and 13d: a part is held when it
       presses into something, and an object squeezed between two parts is glued to the claw),
       tuned with the 20 mm contacts, went wrong in three levels.
       - In 10-7 Three parcels the claw stalled on the third parcel without taking hold of it.
@@ -557,7 +561,7 @@ mat, pieces or words.
   - A claw closing on nothing then turns for ever, so the run ends at its time limit.
   - The course's levels are not affected: each level's parcels stand where its test shows the
     claw grips, and a child's program stops the robot at the same place.
-  - A level maker can place a parcel where the claw fails. Not fixed: it needs a change in the
+  - A level maker can place a parcel where the claw fails. Not fixed (➡️ fixed 2026-12-06, above): it needs a change in the
     physics, with every claw level run again.
 
 ## Not yet decided, or not built

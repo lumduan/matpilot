@@ -100,6 +100,16 @@ const FRICTION_OBJECT = 0.5;
 const NEAR_MM = 60;
 /** Nearer than this, mm, an object touches the claw that grips it. */
 const TOUCH_MM = 1;
+/**
+ * How far apart, m (the world is in metres), two bodies get contacts kept in advance. Rapier
+ * 0.21's default is 0.02 m (`integrationParameters.normalizedPredictionDistance`, read from a
+ * world: 0.019999999552965164, with `lengthUnit` 1). With 20 mm, most of a parcel, a parcel
+ * between the open claw's fingers slid forward with the robot while no part of the robot touched
+ * it, out of the claw's reach at some places on the table and not at others (2026-12-05, ADR 0022
+ * unit 13). At 2 mm the claw gripped at every place tried; the robot moves at most about 5 mm in
+ * a 5 ms step, less than any object is thick.
+ */
+const PREDICTION_M = 0.002;
 
 type Quat = { x: number; y: number; z: number; w: number };
 const yawOf = (q: Quat) =>
@@ -168,6 +178,7 @@ export class PhysicsWorld {
   private readonly colliders: readonly Collider[];
   private readonly robotBody: RigidBody;
   private readonly robotColliders: Collider[] = [];
+  private readonly floor: Collider;
   private readonly partBodies: RigidBody[] = [];
   private readonly partColliders: Collider[][] = [];
   /** The robot was teleported while far from everything; it moves by the engine again when near. */
@@ -191,11 +202,12 @@ export class PhysicsWorld {
     start: { readonly xMm: number; readonly yMm: number; readonly headingDeg: number },
   ) {
     const world = new R.World({ x: 0, y: 0, z: -GRAVITY });
+    world.integrationParameters.normalizedPredictionDistance = PREDICTION_M;
     this.world = world;
     const w = mat.widthMm * M;
     const h = mat.heightMm * M;
     // The floor, wider than the mat: an object pushed off a mat with no walls slides on.
-    world.createCollider(
+    this.floor = world.createCollider(
       R.ColliderDesc.cuboid(w / 2 + 2, h / 2 + 2, 0.05)
         .setTranslation(w / 2, h / 2, -0.05)
         .setFriction(FRICTION_FLOOR),
@@ -431,7 +443,13 @@ export class PhysicsWorld {
     return [...this.glued.keys()];
   }
 
-  /** How deep moving part `i` is in anything but the robot and what it holds, mm. */
+  /**
+   * How deep moving part `i` is in anything but the robot and what it holds, mm. An object the
+   * robot can push counts only when it cannot get out of the way: squeezed against another of the
+   * robot's bodies (the claw's other finger), or pressed against something else (a wall, a fixed
+   * object, another object). A free object a part sinks into is pushed, not holding it: an opening
+   * finger moves a parcel just let go aside (2026-12-05).
+   */
   depth(i: number): number {
     let deepest = 0;
     for (const own of this.partColliders[i] ?? []) {
@@ -440,10 +458,22 @@ export class PhysicsWorld {
         if (this.partColliders.some((list) => list.includes(other))) return;
         const index = this.colliders.indexOf(other);
         if (index >= 0 && this.glued.has(index)) return;
+        if (index >= 0 && !this.blocked(other, i)) return;
         deepest = Math.max(deepest, this.contact(own, other).depth);
       });
     }
     return deepest;
+  }
+
+  /** Whether `object` touches anything but the floor and moving part `part`. */
+  private blocked(object: Collider, part: number): boolean {
+    const own = this.partColliders[part] ?? [];
+    let found = false;
+    this.world.contactPairsWith(object, (other) => {
+      if (found || other === this.floor || own.includes(other)) return;
+      if (this.contact(object, other).depth > -TOUCH_MM) found = true;
+    });
+    return found;
   }
 
   /**
