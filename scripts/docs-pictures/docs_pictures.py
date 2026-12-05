@@ -465,8 +465,9 @@ OWN_LEVEL["trials"] = [{
 
 
 def learn_pictures(page, pictures, base):
-    """The Learn course (ADR 0022): the map, level 1-4 passed after a run, level 8-4's
-    recording as its run plays back, and a level being made (ADR 0023)."""
+    """The Learn course (ADR 0022): the map, level 1-4 passed after a run, level 13-1's score
+    sheet after a run, level 8-4's recording as its run plays back, and a level being made
+    (ADR 0023)."""
     page.go(f"{base}/learn")
     page.eval("localStorage.clear()")
     page.go(f"{base}/learn")
@@ -496,6 +497,35 @@ def learn_pictures(page, pictures, base):
         "view": centre(page, by_testid("mat-3d"), 0.75, 0.3),
         "blocks": centre(page, by_testid("learn-workspace"), 0.55, 0.3),
         "result": centre(page, by_testid("learn-result"), 1.0, 0.3),
+    })
+    # Level 13-1 (a competition table, unit 13): the blue box delivered, but the robot not back in
+    # the start area, so the score sheet says 70 of 100 points and which job was left undone.
+    def amount(mm):
+        return {"AMOUNT": {"shadow": {"type": "math_number", "fields": {"NUM": mm}}}}
+    claw = {"PORT": "E", "DIRECTION": "COUNTERCLOCKWISE", "STRENGTH": 40}
+    steps = [
+        {"type": "mp_move", "fields": {"DIRECTION": "FORWARD", "UNIT": "MM"}, "inputs": amount(250)},
+        {"type": "mp_motor_run_until_stalled", "fields": claw},
+        {"type": "mp_move", "fields": {"DIRECTION": "FORWARD", "UNIT": "MM"}, "inputs": amount(680)},
+        {"type": "mp_motor_run_for", "fields": {"PORT": "E", "DIRECTION": "CLOCKWISE", "UNIT": "DEGREES"},
+         "inputs": amount(40)},
+    ]
+    chained = None
+    for step in reversed(steps):
+        chained = {**step, **({"next": {"block": chained}} if chained else {})}
+    program = {"blocks": {"languageVersion": 0, "blocks": [
+        {"type": "mp_program", "x": 40, "y": 40, "next": {"block": chained}}]}}
+    store = {"levels": {"tables-1": {"passed": False, "stars": 0, "blocks": None, "program": program}}}
+    page.eval(f"localStorage.setItem('matpilot.learn.progress.v1', {json.dumps(json.dumps(store))})")
+    page.go(f"{base}/learn/tables-1")
+    page.until(f"{by_testid('mat-3d')}?.dataset.status === 'ready' && !{by_testid('learn-run')}.disabled", timeout=120)
+    page.wait(1.0)
+    page.click(by_testid("learn-run"))
+    page.until(f"!!{by_testid('learn-score')}", timeout=180)
+    page.wait(1.2)
+    pictures.save("learn-tables", page, clip=[0, 0, WIDTH, HEIGHT], marks={
+        "score": centre(page, by_testid("learn-score"), 1.0, 0.5),
+        "table": centre(page, by_testid("mat-3d"), 0.5, 0.3),
     })
     # Level 8-4 (a driver's recording, unit 8) with its program, part way through the replay: the
     # controller drawn as the program reads it, and the moment marked in the list.
