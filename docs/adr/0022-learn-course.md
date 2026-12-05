@@ -532,8 +532,28 @@ mat, pieces or words.
   the parcel 80 mm ahead of the wheels, the claw gripped it at some places on the table and not at
   others: at x = 640 and 660 mm, but not at 630, 650 or 670, wherever the robot started from.
   - The same happened 82 to 88 mm ahead.
-  - A claw finger touched the parcel by about half a millimetre and, at some places, shoved it
-    out of reach (physics, ADR 0020).
+  - ➡️ Looked at again the same night: the first explanation, a finger touching the parcel by
+    half a millimetre and shoving it, was wrong. At a place where the grip fails, the parcel
+    starts sliding forward at the robot's speed while it is still 91 mm ahead of the wheels, and
+    no part of the robot touches it. The physics engine (Rapier 0.21, ADR 0020) reports only
+    contacts kept in advance with the fingers' tips, 17 mm away.
+    - Fingers 0.5 mm thinner (their boxes are the parts' bounding boxes) halved the places where
+      it fails on 10-1's street, but did not end them.
+    - Fingers without friction changed nothing.
+    - **The cause:** how far apart the engine keeps contacts in advance, its prediction distance
+      (`integrationParameters.normalizedPredictionDistance`). In Rapier 0.21 it is 0.02 m, read
+      from a world: 20 mm, most of a parcel. At 2 mm (and at 1 and 5 mm) the claw gripped at
+      every one of 16 places on 10-1's street and 10 on 13-1's table.
+    - **Not fixed:** at 2 mm the claw's own rules (ADR 0020 13c and 13d: a part is held when it
+      presses into something, and an object squeezed between two parts is glued to the claw),
+      tuned with the 20 mm contacts, went wrong in three levels.
+      - In 10-7 Three parcels the claw stalled on the third parcel without taking hold of it.
+      - In 10-8 Put down by hand parcels were pushed away.
+      - In 13-8 Full marks a parcel just let go turned and held the opening finger, so "open
+        the claw" never finished.
+      - The next step is to change the prediction distance and those two rules together, then run
+        every claw level and the physics tests again: a change to the physics, for its own
+        review.
   - A claw closing on nothing then turns for ever, so the run ends at its time limit.
   - The course's levels are not affected: each level's parcels stand where its test shows the
     claw grips, and a child's program stops the robot at the same place.
