@@ -434,7 +434,8 @@ twice the time.
   input nobody uses (a fix: "square" moves 200 whatever its input), 11-4 Where does zig go? (a
   prediction with inputs 100 and 300) and 11-5 Two inputs ("drive (distance, angle)"). It comes
   after the mission, so no unit's number changed.
-- The guides 9-7 and 10-7 are now 9-9 and 10-10.
+- The guides 9-7 and 10-7 are now 9-9 and 10-10. ➡️ 9-9 became 9-11 on 2026-12-05 (two speed
+  levels went before it).
 
 **Unit 12, The parking sensor** (2026-12-05; 103 levels in 13 units). The operator asked for
 levels with the distance or the touch sensor (they have one of each). The claw robot has no free
@@ -481,6 +482,10 @@ asked for more levels, nicer scenes and a 3D view that does more with the GPU.
 - Unit 7, before its guide: 7-8 Where will it go? (a prediction: the card says blue, the program
   turns right) and 7-9 Fetch! (bring the parcel back home, driving backward). The guide is now
   7-10. 110 levels.
+- Unit 9, before its guide (now 9-11): 9-9 Against the clock (5 seconds for 1250 mm: at the
+  default 40 % the robot needs over 6, so "set movement speed to 100 %" first) and 9-10 Too
+  careful (a fix: round the block at 15 % runs out of its 10 seconds). Unit 9's "time" (the units
+  table) has its first levels. 112 levels.
 
 ## Not yet decided, or not built
 
@@ -508,7 +513,7 @@ asked for more levels, nicer scenes and a 3D view that does more with the GPU.
   version of the cards; 2-9 A square for real (four small errors add up: does the square close?)
   and 9-7 Sure for real (a fixed drive against one that lines up, the robot put down turned on
   purpose). 76 levels. ➡️ Since 2026-12-04 (second night) these two are 10-10 and 9-9: new levels
-  went before them, as guides stay last. Units 5 and 6, which are about the program rather than the robot, have
+  went before them, as guides stay last (9-9 is 9-11 since 2026-12-05). Units 5 and 6, which are about the program rather than the robot, have
   none.
 
 - **Levels made by a child, a parent or a coach**, and shared. ➡️ Built 2026-12-04 as

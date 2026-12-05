@@ -192,6 +192,12 @@ export const startMoving = (direction: 'FORWARD' | 'BACKWARD' = 'FORWARD'): Bloc
   fields: { DIRECTION: direction },
 });
 
+/** "set movement speed to … %": a share of the robot's top speed (40 % until it runs). */
+export const setSpeed = (percent: number): BlockState => ({
+  type: 'mp_move_speed',
+  inputs: { SPEED: num(percent) },
+});
+
 /** "stop moving". */
 export const stopMoving = (): BlockState => ({ type: 'mp_move_stop' });
 
