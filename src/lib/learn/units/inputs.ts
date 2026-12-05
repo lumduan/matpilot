@@ -6,14 +6,17 @@
  */
 import {
   callWith,
+  changeVariable,
   defineWith,
   inputValue,
   move,
   moveBy,
   offer,
   repeat,
+  setNumber,
   turn,
   turnBy,
+  variable,
 } from '../blocks';
 import type { Level, Unit } from '../level';
 import { depot, flag, town as scene, zone } from './town';
@@ -231,6 +234,132 @@ const levels: Level[] = [
       'drive distance 500 angle −90, drive distance 400 angle −90, drive distance 300 angle 0.',
     ],
     solution: [drive(500, -90), drive(400, -90), drive(300, 0)],
+  },
+  {
+    id: 'inputs-6',
+    unit: 'inputs',
+    title: 'Squares that grow',
+    kind: 'build',
+    story:
+      'Three squares from the same corner, each 100 mm bigger than the one before: 100, 200 and 300 mm. A block’s input can take a variable too: give “square” the variable “size”, and let “size” grow each time round.',
+    goal: 'Use “square” three times in a repeat, with “size” as its input, to touch all three flags and end back at the start.',
+    scene: scene([
+      zone('home', 'start area', 'start', 'grey', 120, 80, 160, 140),
+      flag('corner-1', 'corner 1', 300, 250),
+      flag('corner-2', 'corner 2', 400, 350),
+      flag('corner-3', 'corner 3', 500, 450),
+    ]),
+    start: { xMm: 200, yMm: 150, headingDeg: 0 },
+    variables: ['size'],
+    blocks: [
+      offer(setNumber('size', 100)),
+      offer(repeat(3)),
+      offer(square(100)),
+      offer(variable('size')),
+      offer(changeVariable('size', 100)),
+    ],
+    program: [],
+    defines: [defineWith('square', ['side'], SQUARE)],
+    goals: [
+      { kind: 'visit', zone: 'corner-1' },
+      { kind: 'visit', zone: 'corner-2' },
+      { kind: 'visit', zone: 'corner-3' },
+      { kind: 'robot-in', zone: 'home' },
+    ],
+    best: 10,
+    seconds: 45,
+    hints: [
+      'Set “size” to 100 first. Inside a repeat 3 times: “square” with “size” as its side, then make “size” 100 bigger.',
+      'Drag the “size” block onto the number in the “square” block.',
+      'set size to 100; repeat 3 times: square side (size), change size by 100.',
+    ],
+    solution: [
+      setNumber('size', 100),
+      repeat(3, [callWith('square', ['side'], [variable('size')]), changeVariable('size', 100)]),
+    ],
+  },
+  {
+    id: 'inputs-7',
+    unit: 'inputs',
+    title: 'The numbers swapped',
+    kind: 'fix',
+    story:
+      'This program goes round the pond with “drive”, three times. But in one of them the two numbers are the wrong way round: the distance is in the angle’s place, and the angle in the distance’s.',
+    goal: 'Find the use of “drive” whose numbers are swapped, and put them right.',
+    scene: scene([
+      depot(150, 150),
+      zone('pond', 'pond', 'keep-out', 'blue', 280, 220, 180, 100),
+      flag('corner-1', 'corner 1', 550, 150),
+      flag('corner-2', 'corner 2', 550, 450),
+      zone('house', 'Red house', 'goal', 'red', 250, 380, 200, 160),
+    ]),
+    start: { xMm: 150, yMm: 150, headingDeg: 0 },
+    blocks: [offer(drive(100, 90))],
+    program: [drive(400, -90), drive(-90, 300), drive(200, 0)],
+    defines: [defineWith('drive', ['distance', 'angle'], DRIVE)],
+    goals: [
+      { kind: 'visit', zone: 'corner-1' },
+      { kind: 'visit', zone: 'corner-2' },
+      { kind: 'avoid', zone: 'pond' },
+      { kind: 'robot-in', zone: 'house' },
+    ],
+    best: 8,
+    hints: [
+      '“drive” takes the distance first, then the angle.',
+      'The second “drive” says distance −90 and angle 300: it should go 300 mm and turn left.',
+      'drive distance 400 angle −90, drive distance 300 angle −90, drive distance 200 angle 0.',
+    ],
+    solution: [drive(400, -90), drive(300, -90), drive(200, 0)],
+  },
+  {
+    id: 'inputs-8',
+    unit: 'inputs',
+    title: 'Stairs of any size',
+    kind: 'build',
+    story:
+      'These stairs are all different: one is 100 mm high and 200 mm long, the next 150 by 150, the last 200 high and 100 long. One block with two inputs climbs them all: “up” and “along”.',
+    goal: 'Fill in “define step with up along”, then climb all three stairs, touching the flag on each.',
+    scene: scene([
+      depot(150, 150),
+      flag('stair-1', 'step 1', 250, 250),
+      flag('stair-2', 'step 2', 425, 400),
+      flag('stair-3', 'step 3', 550, 600),
+      zone('house', 'Green house', 'goal', 'green', 520, 520, 200, 200),
+    ]),
+    start: { xMm: 150, yMm: 150, headingDeg: 0 },
+    blocks: [
+      offer(turn(90)),
+      offer(moveBy(inputValue('up'))),
+      offer(inputValue('up')),
+      offer(inputValue('along')),
+      offer(callWith('step', ['up', 'along'], [100, 100])),
+    ],
+    program: [],
+    defines: [defineWith('step', ['up', 'along'])],
+    solutionDefines: [
+      defineWith(
+        'step',
+        ['up', 'along'],
+        [turn(-90), moveBy(inputValue('up')), turn(90), moveBy(inputValue('along'))],
+      ),
+    ],
+    goals: [
+      { kind: 'visit', zone: 'stair-1' },
+      { kind: 'visit', zone: 'stair-2' },
+      { kind: 'visit', zone: 'stair-3' },
+      { kind: 'robot-in', zone: 'house' },
+    ],
+    best: 10,
+    hints: [
+      'Inside “define step”: turn left, go up by “up”, turn right, go along by “along”.',
+      'Then the program uses “step” three times, with each stair’s two numbers.',
+      'step up 100 along 200, step up 150 along 150, step up 200 along 100.',
+    ],
+    solution: [
+      callWith('step', ['up', 'along'], [100, 200]),
+      callWith('step', ['up', 'along'], [150, 150]),
+      callWith('step', ['up', 'along'], [200, 100]),
+    ],
   },
 ];
 

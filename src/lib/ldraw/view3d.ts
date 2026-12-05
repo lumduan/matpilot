@@ -564,6 +564,32 @@ export async function createRunView(
   floor.rotation.x = -Math.PI / 2;
   floor.position.set(W / 2, 0, -H / 2);
   scene.add(floor);
+  if (setup.whole) {
+    // A Learn level's town (ADR 0022): a sky behind it, and the mat on a light wooden table.
+    // The sun stays white, so the mat stays the white of paper, as the colour sensor sees it.
+    const sky = document.createElement('canvas');
+    sky.width = 2;
+    sky.height = 256;
+    const paint = sky.getContext('2d');
+    if (paint) {
+      const fade = paint.createLinearGradient(0, 0, 0, 256);
+      fade.addColorStop(0, '#9fcbef');
+      fade.addColorStop(0.65, '#dcecf8');
+      fade.addColorStop(1, '#f5f8fb');
+      paint.fillStyle = fade;
+      paint.fillRect(0, 0, 2, 256);
+      const background = new THREE.CanvasTexture(sky);
+      background.colorSpace = THREE.SRGBColorSpace;
+      scene.background = background;
+    }
+    const table = new THREE.Mesh(
+      new THREE.BoxGeometry(W + 700, 40, H + 700),
+      new THREE.MeshStandardMaterial({ color: 0xe2d2b6, roughness: 0.85 }),
+    );
+    table.position.set(W / 2, -20.5, -H / 2);
+    table.receiveShadow = true;
+    scene.add(table);
+  }
   if (setup.mat.walls) {
     const wallMaterial = new THREE.MeshStandardMaterial({ color: 0x3d4652, roughness: 0.8 });
     const wall = (x: number, z: number, w: number, d: number) => {
@@ -622,18 +648,46 @@ export async function createRunView(
     if (prop.kind === 'house') {
       const walls = new THREE.Mesh(new THREE.BoxGeometry(70, 50, 60), standard(0xf4efe6));
       walls.position.y = 25;
-      const roof = new THREE.Mesh(new THREE.ConeGeometry(55, 38, 4), standard(prop.colour, 0.6));
-      roof.position.y = 50 + 19;
-      roof.rotation.y = Math.PI / 4;
+      // A gabled roof, a little wider than the walls, its ridge across the front.
+      const gable = new THREE.Shape();
+      gable.moveTo(-42, 0);
+      gable.lineTo(42, 0);
+      gable.lineTo(0, 34);
+      gable.closePath();
+      const roof = new THREE.Mesh(
+        new THREE.ExtrudeGeometry(gable, { depth: 70, bevelEnabled: false }),
+        standard(prop.colour, 0.6),
+      );
+      roof.position.set(0, 50, -35);
+      const chimney = new THREE.Mesh(new THREE.BoxGeometry(10, 22, 10), standard(0x9a5b46));
+      chimney.position.set(20, 68, -12);
       const door = new THREE.Mesh(new THREE.BoxGeometry(14, 26, 2), standard(0x6b4f3a));
       door.position.set(0, 13, 31);
-      group.add(walls, roof, door);
+      group.add(walls, roof, chimney, door);
+      for (const x of [-22, 22]) {
+        const pane = new THREE.Mesh(new THREE.BoxGeometry(12, 12, 2), standard(0x9cc9e8, 0.3));
+        pane.position.set(x, 32, 31);
+        group.add(pane);
+      }
     } else if (prop.kind === 'tree') {
+      // Each tree a little different, the same every time: its size from where it stands.
+      const grow = 0.85 + (((prop.xMm * 7 + prop.yMm * 13) % 100) / 100) * 0.35;
       const trunk = new THREE.Mesh(new THREE.CylinderGeometry(5, 7, 40, 8), standard(0x7a5534));
       trunk.position.y = 20;
-      const crown = new THREE.Mesh(new THREE.SphereGeometry(30, 16, 12), standard(0x3f9b4a, 0.8));
-      crown.position.y = 62;
-      group.add(trunk, crown);
+      group.add(trunk);
+      const leaves = standard(0x3f9b4a, 0.8);
+      const darker = standard(0x2f7d3b, 0.8);
+      for (const [x, y, z, r, material] of [
+        [0, 62, 0, 28, leaves],
+        [-14, 54, 8, 20, darker],
+        [13, 56, -6, 21, leaves],
+        [2, 78, -2, 18, darker],
+      ] as const) {
+        const crown = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), material);
+        crown.position.set(x, y, z);
+        group.add(crown);
+      }
+      group.scale.setScalar(grow);
     } else if (prop.kind === 'flower') {
       const stem = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 18, 6), standard(0x3f9b4a));
       stem.position.y = 9;
