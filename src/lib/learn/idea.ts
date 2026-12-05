@@ -18,6 +18,7 @@ const IDEAS: readonly (readonly [readonly string[], string])[] = [
   [['mp_func_define', 'mp_func_call'], 'my block'],
   [['mp_follow_between_until', 'mp_follow_line'], 'follow the line'],
   [['mp_line_up'], 'line up'],
+  [['mp_move_speed'], 'speed'],
   [['mp_square_wall'], 'wall'],
   [['controls_whileUntil'], 'repeat until'],
   [['controls_if'], 'if / else'],

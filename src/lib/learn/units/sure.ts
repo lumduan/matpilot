@@ -8,7 +8,16 @@
  * (The run's "how sure" spread, ../../sim/spread.ts, replays a path without running the program
  * again, so it cannot show a program correcting itself: these levels place the robot instead.)
  */
-import { followBetweenUntil, lineUp, move, moveUntil, offer, squareWall, turn } from '../blocks';
+import {
+  followBetweenUntil,
+  lineUp,
+  move,
+  moveUntil,
+  offer,
+  setSpeed,
+  squareWall,
+  turn,
+} from '../blocks';
 import type { Level, Trial, Unit } from '../level';
 import type { Road } from '../scene';
 import { depot, town, zone } from './town';
@@ -19,6 +28,19 @@ type Start = Level['start'];
 /** The same level's other versions: only where the robot is put down changes. */
 const placed = (level: Omit<Level, 'trials'>, others: readonly [string, Start][]): Trial[] =>
   others.map(([label, start]) => ({ label, scene: level.scene, goals: level.goals, start }));
+
+/** A long street to the bakery, for a run against the clock. */
+const CLOCK_STREET = town(
+  [depot(150, 450), zone('bakery', 'bakery', 'goal', 'red', 1320, 370, 160, 160)],
+  { widthMm: 1600 },
+);
+
+/** Round the block to the bakery: along, up, along. */
+const CLOCK_ROUND = town([
+  depot(150, 250),
+  zone('block', 'the block', 'keep-out', 'green', 300, 380, 250, 200),
+  zone('bakery', 'bakery', 'goal', 'red', 970, 570, 160, 160),
+]);
 
 const crookedGarage = {
   id: 'sure-1',
@@ -378,6 +400,53 @@ const levels: Level[] = [
       ['Turned left, further back', { xMm: 190, yMm: 450, headingDeg: 5 }],
       ['Turned right, further on', { xMm: 310, yMm: 450, headingDeg: -5 }],
     ]),
+  },
+  {
+    id: 'sure-10',
+    unit: 'sure',
+    title: 'Against the clock',
+    kind: 'build',
+    story:
+      'A competition run has a time limit, and this one is short: the bakery closes in 5 seconds. Until you say otherwise the robot drives at 40 % of its top speed, which is too slow to get there in time.',
+    goal: 'Reach the bakery within 5 seconds.',
+    scene: CLOCK_STREET,
+    start: { xMm: 150, yMm: 450, headingDeg: 0 },
+    seconds: 5,
+    blocks: [offer(setSpeed(100)), offer(move(100))],
+    program: [],
+    goals: [{ kind: 'robot-in', zone: 'bakery' }],
+    best: 2,
+    hints: [
+      'Drive 1250 mm to the bakery. At 40 % that takes over 6 seconds.',
+      '“set movement speed to … %” before the move makes it faster: 100 % is the robot’s top speed.',
+      'set movement speed to 100 %, move forward 1250 mm.',
+    ],
+    solution: [setSpeed(100), move(1250)],
+  },
+  {
+    id: 'sure-11',
+    unit: 'sure',
+    title: 'Too careful',
+    kind: 'fix',
+    story:
+      'This program goes round the block to the bakery, carefully: at 15 % of its top speed, turns and all. It has 10 seconds, and it runs out of time halfway.',
+    goal: 'Make the robot fast enough to reach the bakery within 10 seconds.',
+    scene: CLOCK_ROUND,
+    start: { xMm: 150, yMm: 250, headingDeg: 0 },
+    seconds: 10,
+    blocks: [offer(setSpeed(100)), offer(move(100)), offer(turn(90))],
+    program: [setSpeed(15), move(500), turn(-90), move(400), turn(90), move(400)],
+    goals: [
+      { kind: 'robot-in', zone: 'bakery' },
+      { kind: 'avoid', zone: 'block' },
+    ],
+    best: 6,
+    hints: [
+      '“set movement speed” works on the turns too.',
+      'Make the number in “set movement speed” much bigger.',
+      'set movement speed to 100 %, then the same moves and turns.',
+    ],
+    solution: [setSpeed(100), move(500), turn(-90), move(400), turn(90), move(400)],
   },
   {
     id: 'sure-7',
