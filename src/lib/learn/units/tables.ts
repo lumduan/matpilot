@@ -28,11 +28,13 @@ import {
   openClaw,
   repeat,
   repeatUntil,
+  setNumber,
   setVariable,
   turn,
   variable,
 } from '../blocks';
 import type { Goal, Level, Unit } from '../level';
+import { chain, type BlockState } from '../program';
 import type { Parcel, Scene, Zone } from '../scene';
 import { flag, zone } from './town';
 
@@ -371,6 +373,55 @@ const finalGoals = (code: Card): Goal[] => [
 
 const isCard = (each: Card) => compare(variable('code'), colour(each.toUpperCase()));
 
+// --- 13-9 Bring the right tool --------------------------------------------------------------
+
+type CardNumber = 1 | 2 | 3;
+const NUMBER_CARD: Record<CardNumber, Code> = { 1: 'blue', 2: 'green', 3: 'red' };
+/** The garages' doors on the road: 300, 600 and 900 mm from the start. */
+const GARAGE_X = [510, 810, 1110] as const;
+
+/** A card in the start area whose colour is a number, and a tool in each of three garages. */
+function toolScene(n: CardNumber): Scene {
+  return table(
+    [
+      startArea('start', 'start area', 'grey', 210, 570),
+      card('card', `${CODE_WORD[NUMBER_CARD[n]]} card`, NUMBER_CARD[n], 210, 570),
+      ...GARAGE_X.map((x, i) =>
+        zone(`garage-${i + 1}`, `garage ${i + 1}`, 'plain', 'purple', x - 120, 760, 240, 240),
+      ),
+    ],
+    {
+      parcels: GARAGE_X.map((x, i) => piece(`tool-${i + 1}`, `tool ${i + 1}`, 'yellow', x, 870)),
+    },
+  );
+}
+
+const toolGoals = (n: CardNumber): Goal[] => [
+  { kind: 'parcel-inside', parcel: `tool-${n}`, zone: 'start', points: 60 },
+  { kind: 'carried', parcel: `tool-${n}` },
+  ...([1, 2, 3] as const)
+    .filter((each) => each !== n)
+    .map((each): Goal => ({
+      kind: 'parcel-still',
+      parcel: `tool-${each}`,
+      points: 10,
+      bonus: true,
+    })),
+  { kind: 'robot-inside', zone: 'start', points: 20, afterAJob: true },
+];
+
+/** "repeat (a value) times", with blocks inside: a variable in the number's place. */
+const repeatFor = (times: BlockState, body: readonly BlockState[] = []): BlockState => {
+  const inside = chain(body);
+  return {
+    type: 'controls_repeat_ext',
+    inputs: { TIMES: { block: times }, ...(inside ? { DO: { block: inside } } : {}) },
+  };
+};
+
+/** Fetch the tool from the garage beside the robot, and face back along the road. */
+const FETCH = [turn(-90), move(220), closeClaw(), move(220, 'BACKWARD'), turn(-90)];
+
 const levels: Level[] = [
   {
     id: 'tables-1',
@@ -707,6 +758,57 @@ const levels: Level[] = [
       turn(180),
       move(1100),
     ],
+  },
+  {
+    id: 'tables-10',
+    unit: 'tables',
+    title: 'Bring the right tool',
+    kind: 'challenge',
+    story:
+      'On this table a card’s colour is a number, as in WRO 2015, where each colour of cube meant how many balls to drop: blue is 1, green is 2, red is 3. The card in the start area says which garage the robot fetches its tool from. Turn the colour into a number in the variable “n”: then “n” can say how far to go there, and how far to come back.',
+    goal: 'Bring the tool from the garage the card’s number says completely into the start area, and leave the other tools where they are.',
+    label: 'Blue card: 1',
+    scene: toolScene(1),
+    start: { xMm: 210, yMm: 570, headingDeg: 0 },
+    variables: ['n'],
+    blocks: [
+      offer(setNumber('n', 1)),
+      offer(variable('n')),
+      offer(ifElse()),
+      offer(colourIs('BLUE')),
+      offer(repeat(3)),
+      offer(move(100)),
+      offer(turn(90)),
+      offer(closeClaw()),
+      offer(openClaw()),
+    ],
+    blockScale: 0.65,
+    program: [],
+    goals: toolGoals(1),
+    trials: [
+      { label: 'Green card: 2', scene: toolScene(2), goals: toolGoals(2) },
+      { label: 'Red card: 3', scene: toolScene(3), goals: toolGoals(3) },
+    ],
+    best: 19,
+    seconds: 120,
+    hints: [
+      'First turn the card into a number: if C sees blue, set n to 1; else if C sees green, set n to 2; else set n to 3.',
+      'The garages’ doors are 300 mm apart, the first 300 mm ahead: “repeat n times: move 300 mm” takes the robot to the right one, and the same again brings it back. Put the variable “n” into the repeat’s number.',
+      'After the ifs: repeat n times: move 300 mm; turn left 90°, move 220 mm, close the claw, move back 220 mm, turn left 90°; repeat n times: move 300 mm; open the claw.',
+    ],
+    solution: [
+      ifElse(
+        colourIs('BLUE'),
+        [setNumber('n', 1)],
+        [ifElse(colourIs('GREEN'), [setNumber('n', 2)], [setNumber('n', 3)])],
+      ),
+      repeatFor(variable('n'), [move(300)]),
+      ...FETCH,
+      repeatFor(variable('n'), [move(300)]),
+      openClaw(),
+    ],
+    // Fetches from garage 1 whatever the card says.
+    blind: [move(300), ...FETCH, move(300), openClaw()],
   },
   {
     id: 'tables-9',
