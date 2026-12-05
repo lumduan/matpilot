@@ -64,6 +64,110 @@ function turnSubmodels(
   });
 }
 
+/**
+ * The model's still parts merged into one mesh, one line set and one set of conditional lines
+ * per material: a few dozen draw calls instead of over a thousand a frame (measured 2026-12-05,
+ * level 1-1: 1174 draw calls and 0.95 million triangles a frame, the shadows' pass included).
+ * Submodels named in `keep` (the moving parts) stay as they are, so they can still turn. When
+ * anything cannot be merged, the model is left as the loader made it.
+ */
+export function mergeStill(
+  THREE: typeof import('three'),
+  mergeGeometries: typeof import('three/addons/utils/BufferGeometryUtils.js').mergeGeometries,
+  root: InstanceType<typeof THREE.Object3D>,
+  keep: readonly string[],
+): void {
+  type Kind = 'mesh' | 'lines' | 'conditional';
+  type Material = InstanceType<typeof THREE.Material>;
+  type Geometry = InstanceType<typeof THREE.BufferGeometry>;
+  const keys = keep.map((name) => name.trim().toLowerCase());
+  const kept = (object: InstanceType<typeof THREE.Object3D>) => {
+    for (let at: typeof object | null = object; at && at !== root; at = at.parent) {
+      const name = at.name.trim().toLowerCase();
+      if (name && keys.some((key) => name === key || name.endsWith(`/${key}`))) return true;
+      if (!at.visible) return true;
+    }
+    return false;
+  };
+  root.updateMatrixWorld(true);
+  const toRoot = root.matrixWorld.clone().invert();
+  const buckets = new Map<string, { kind: Kind; material: Material; parts: Geometry[] }>();
+  const merged: InstanceType<typeof THREE.Object3D>[] = [];
+  let mergeable = true;
+  root.traverse((object) => {
+    const drawn = object as Partial<InstanceType<typeof THREE.LineSegments>> & {
+      isMesh?: boolean;
+      isConditionalLine?: boolean;
+    };
+    const kind: Kind | null = drawn.isMesh
+      ? 'mesh'
+      : drawn.isLineSegments
+        ? drawn.isConditionalLine
+          ? 'conditional'
+          : 'lines'
+        : null;
+    if (!kind || !drawn.geometry || kept(object)) return;
+    const materials = Array.isArray(drawn.material) ? drawn.material : [drawn.material];
+    // A colour code the loader has not turned into a material yet: leave the model alone.
+    if (materials.some((material) => typeof material !== 'object' || material === null)) {
+      mergeable = false;
+      return;
+    }
+    const geometry = drawn.geometry;
+    if (geometry.index) {
+      mergeable = false;
+      return;
+    }
+    const matrix = toRoot.clone().multiply(object.matrixWorld);
+    const turnOnly = new THREE.Matrix3().setFromMatrix4(matrix);
+    const normalMatrix = new THREE.Matrix3().getNormalMatrix(matrix);
+    const count = geometry.getAttribute('position').count;
+    const groups =
+      geometry.groups.length > 0 ? geometry.groups : [{ start: 0, count, materialIndex: 0 }];
+    for (const group of groups) {
+      const material = materials[group.materialIndex ?? 0] as Material | undefined;
+      if (!material) continue;
+      const part = new THREE.BufferGeometry();
+      for (const [name, attribute] of Object.entries(geometry.attributes)) {
+        const { array, itemSize, normalized } = attribute as InstanceType<
+          typeof THREE.BufferAttribute
+        >;
+        const end = Math.min(count, group.start + group.count);
+        const slice = array.slice(group.start * itemSize, end * itemSize);
+        part.setAttribute(name, new THREE.BufferAttribute(slice, itemSize, normalized));
+      }
+      // Points move with the part; directions turn with it; normals as normals do.
+      for (const name of ['position', 'control0', 'control1']) {
+        part.getAttribute(name)?.applyMatrix4(matrix);
+      }
+      part.getAttribute('normal')?.applyNormalMatrix(normalMatrix);
+      (
+        part.getAttribute('direction') as InstanceType<typeof THREE.BufferAttribute> | undefined
+      )?.applyMatrix3(turnOnly);
+      const key = `${kind}:${material.uuid}`;
+      const bucket = buckets.get(key) ?? { kind, material, parts: [] };
+      bucket.parts.push(part);
+      buckets.set(key, bucket);
+    }
+    merged.push(object);
+  });
+  if (!mergeable || buckets.size === 0) return;
+  const made: InstanceType<typeof THREE.Object3D>[] = [];
+  for (const { kind, material, parts } of buckets.values()) {
+    const geometry = mergeGeometries(parts as Parameters<typeof mergeGeometries>[0], false);
+    if (!geometry) return;
+    const object =
+      kind === 'mesh'
+        ? new THREE.Mesh(geometry, material)
+        : Object.assign(new THREE.LineSegments(geometry, material), {
+            isConditionalLine: kind === 'conditional',
+          });
+    made.push(object);
+  }
+  for (const object of merged) object.parent?.remove(object);
+  root.add(...made);
+}
+
 /** ROBOT frame (mm) to three.js. */
 const toThree = (p: Vec3): [number, number, number] => [p[0], p[2], -p[1]];
 
@@ -85,7 +189,13 @@ export async function createModelView(
 
   let renderer: InstanceType<typeof THREE.WebGLRenderer>;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    // A computer with two GPUs draws this with the faster one.
+    renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance',
+    });
   } catch {
     throw new Error('This browser cannot draw in 3D (WebGL is off or not supported).');
   }
@@ -417,7 +527,13 @@ export async function createRunView(
   const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
   let renderer: InstanceType<typeof THREE.WebGLRenderer>;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    // A computer with two GPUs draws this with the faster one.
+    renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance',
+    });
   } catch {
     throw new Error('This browser cannot draw in 3D (WebGL is off or not supported).');
   }
@@ -589,6 +705,13 @@ export async function createRunView(
           number,
         ]),
       );
+      const { mergeGeometries } = await import('three/addons/utils/BufferGeometryUtils.js');
+      mergeStill(
+        THREE,
+        mergeGeometries,
+        model,
+        (setup.robot.model.moving ?? []).map((part) => part.name),
+      );
       holder.add(model);
       robot.add(holder);
       modelGroup = model;
@@ -652,8 +775,14 @@ export async function createRunView(
     const size = Math.max(W, H);
     // Soft shadows under the robot and the parcels.
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    // PCFSoftShadowMap is gone from three.js (0.187 falls back with a warning): PCF, softened.
+    renderer.shadowMap.type = THREE.PCFShadowMap;
+    // The shadows are drawn again only when something on the mat moves (`show`), not each time
+    // the camera turns: that halves the work of dragging the view round.
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
     sun.castShadow = true;
+    sun.shadow.radius = 3;
     sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.bias = -0.0005;
     sun.position.set(W * 0.25, size * 1.6, -H * 0.1);
@@ -850,6 +979,7 @@ export async function createRunView(
       }
       robot.position.set(pose.xMm, 0, -pose.yMm);
       robot.rotation.y = (pose.headingDeg * Math.PI) / 180;
+      renderer.shadowMap.needsUpdate = true;
       objects?.forEach((at, i) => {
         const group = pushed[i];
         if (!group) return;
