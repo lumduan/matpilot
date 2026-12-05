@@ -486,6 +486,9 @@ asked for more levels, nicer scenes and a 3D view that does more with the GPU.
   default 40 % the robot needs over 6, so "set movement speed to 100 %" first) and 9-10 Too
   careful (a fix: round the block at 15 % runs out of its 10 seconds). Unit 9's "time" (the units
   table) has its first levels. 112 levels.
+- Unit 8, before its guide (now 8-9): 8-8 The wrong style (a prediction: the racing driver's
+  recording read by a one-stick program; the triggers do nothing, so the robot only turns on the
+  spot and stays in the depot). 113 levels.
 
 ## Not yet decided, or not built
 
@@ -508,7 +511,7 @@ asked for more levels, nicer scenes and a 3D view that does more with the GPU.
   guides for the units where the real world differs most from the screen: 3-9 Colours for real
   (paper and light), 4-9 A road for real (tape and floors), 7-8 A real parcel (two 2 × 4 bricks
   side by side, four layers high; the claw opened by hand first) and 8-8 The real controller
-  (paired with the hub). 71 levels. ➡️ 7-8 A real parcel is 7-10 since 2026-12-05 (two levels went before it).
+  (paired with the hub). 71 levels. ➡️ 7-8 A real parcel is 7-10 since 2026-12-05 (two levels went before it), and 8-8 The real controller is 8-9 (one went before it).
   Then 10-7 The mission for real: Busy day printed or laid out, real parcels, timed, with every
   version of the cards; 2-9 A square for real (four small errors add up: does the square close?)
   and 9-7 Sure for real (a fixed drive against one that lines up, the robot put down turned on

@@ -321,6 +321,38 @@ const levels: Level[] = [
     solution: [forever([controllerDrive(), controllerMotor('A_B', 'E-')])],
   },
   {
+    id: 'controller-9',
+    unit: 'controller',
+    title: 'The wrong style',
+    kind: 'predict',
+    story:
+      'This is the racing driver’s recording from 8-3: the right trigger RT to go, the left stick to steer. But this program drives with one stick, and with one stick the triggers do nothing. Read the recording, then the program.',
+    goal: 'Choose where the robot will stop, then run the program to see.',
+    scene: scene([
+      depot(200, 450),
+      zone('a', 'A', 'plain', 'blue', 451, 557, 200, 200),
+      zone('b', 'B', 'plain', 'yellow', 751, 350, 200, 200),
+    ]),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: [offer(forever()), offer(controllerDrive('ONE_STICK'))],
+    blockScale: 0.8,
+    program: [forever([controllerDrive('ONE_STICK')])],
+    controller: RACING_DRIVE,
+    goals: [{ kind: 'robot-in', zone: 'depot' }],
+    best: 2,
+    hints: [
+      'With one stick, the left stick does everything. Which parts of the recording use the left stick?',
+      'Only “left stick left” reaches the robot: with no stick up, it turns on the spot.',
+      'A quarter turn to the left on the spot, and nothing else: it stays in the depot.',
+    ],
+    solution: [forever([controllerDrive('ONE_STICK')])],
+    prediction: {
+      question: 'Where will the robot stop?',
+      choices: ['a', 'b', 'depot'],
+      answer: 'depot',
+    },
+  },
+  {
     id: 'controller-7',
     unit: 'controller',
     title: 'The real controller',
