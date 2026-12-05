@@ -65,107 +65,125 @@ function turnSubmodels(
 }
 
 /**
- * The model's still parts merged into one mesh, one line set and one set of conditional lines
- * per material: a few dozen draw calls instead of over a thousand a frame (measured 2026-12-05,
+ * A model's parts merged into one mesh, one line set and one set of conditional lines per
+ * material: a few dozen draw calls instead of over a thousand a frame (measured 2026-12-05,
  * level 1-1: 1174 draw calls and 0.95 million triangles a frame, the shadows' pass included).
- * Submodels named in `keep` (the moving parts) stay as they are, so they can still turn. When
- * anything cannot be merged, the model is left as the loader made it.
+ *
+ * Each submodel, and each group named in `keep`, merges its own parts in its own frame and stays
+ * a group of its own, so it can still turn (ADR 0020, D4: a moving part is a submodel); the
+ * model's own parts merge into the model. A group that cannot be merged (a colour the loader has
+ * not made a material yet, an indexed shape) is left as the loader made it.
  */
 export function mergeStill(
   THREE: typeof import('three'),
   mergeGeometries: typeof import('three/addons/utils/BufferGeometryUtils.js').mergeGeometries,
   root: InstanceType<typeof THREE.Object3D>,
-  keep: readonly string[],
+  keep: readonly string[] = [],
 ): void {
+  type Object3D = InstanceType<typeof THREE.Object3D>;
   type Kind = 'mesh' | 'lines' | 'conditional';
   type Material = InstanceType<typeof THREE.Material>;
   type Geometry = InstanceType<typeof THREE.BufferGeometry>;
   const keys = keep.map((name) => name.trim().toLowerCase());
-  const kept = (object: InstanceType<typeof THREE.Object3D>) => {
-    for (let at: typeof object | null = object; at && at !== root; at = at.parent) {
-      const name = at.name.trim().toLowerCase();
-      if (name && keys.some((key) => name === key || name.endsWith(`/${key}`))) return true;
-      if (!at.visible) return true;
+  const isScope = (object: Object3D) => {
+    if (object === root) return true;
+    const name = object.name.trim().toLowerCase();
+    if (name && keys.some((key) => name === key || name.endsWith(`/${key}`))) return true;
+    return /model/i.test(String(object.userData.type ?? ''));
+  };
+  /** The scope a drawn object merges into, or `null` when a hidden group holds it. */
+  const scopeOf = (object: Object3D): Object3D | null => {
+    for (let at = object.parent; at; at = at.parent) {
+      if (!at.visible) return null;
+      if (isScope(at)) return at;
     }
-    return false;
+    return null;
   };
   root.updateMatrixWorld(true);
-  const toRoot = root.matrixWorld.clone().invert();
-  const buckets = new Map<string, { kind: Kind; material: Material; parts: Geometry[] }>();
-  const merged: InstanceType<typeof THREE.Object3D>[] = [];
-  let mergeable = true;
+  const scopes: Object3D[] = [];
   root.traverse((object) => {
-    const drawn = object as Partial<InstanceType<typeof THREE.LineSegments>> & {
-      isMesh?: boolean;
-      isConditionalLine?: boolean;
-    };
-    const kind: Kind | null = drawn.isMesh
-      ? 'mesh'
-      : drawn.isLineSegments
-        ? drawn.isConditionalLine
-          ? 'conditional'
-          : 'lines'
-        : null;
-    if (!kind || !drawn.geometry || kept(object)) return;
-    const materials = Array.isArray(drawn.material) ? drawn.material : [drawn.material];
-    // A colour code the loader has not turned into a material yet: leave the model alone.
-    if (materials.some((material) => typeof material !== 'object' || material === null)) {
-      mergeable = false;
-      return;
-    }
-    const geometry = drawn.geometry;
-    if (geometry.index) {
-      mergeable = false;
-      return;
-    }
-    const matrix = toRoot.clone().multiply(object.matrixWorld);
-    const turnOnly = new THREE.Matrix3().setFromMatrix4(matrix);
-    const normalMatrix = new THREE.Matrix3().getNormalMatrix(matrix);
-    const count = geometry.getAttribute('position').count;
-    const groups =
-      geometry.groups.length > 0 ? geometry.groups : [{ start: 0, count, materialIndex: 0 }];
-    for (const group of groups) {
-      const material = materials[group.materialIndex ?? 0] as Material | undefined;
-      if (!material) continue;
-      const part = new THREE.BufferGeometry();
-      for (const [name, attribute] of Object.entries(geometry.attributes)) {
-        const { array, itemSize, normalized } = attribute as InstanceType<
-          typeof THREE.BufferAttribute
-        >;
-        const end = Math.min(count, group.start + group.count);
-        const slice = array.slice(group.start * itemSize, end * itemSize);
-        part.setAttribute(name, new THREE.BufferAttribute(slice, itemSize, normalized));
-      }
-      // Points move with the part; directions turn with it; normals as normals do.
-      for (const name of ['position', 'control0', 'control1']) {
-        part.getAttribute(name)?.applyMatrix4(matrix);
-      }
-      part.getAttribute('normal')?.applyNormalMatrix(normalMatrix);
-      (
-        part.getAttribute('direction') as InstanceType<typeof THREE.BufferAttribute> | undefined
-      )?.applyMatrix3(turnOnly);
-      const key = `${kind}:${material.uuid}`;
-      const bucket = buckets.get(key) ?? { kind, material, parts: [] };
-      bucket.parts.push(part);
-      buckets.set(key, bucket);
-    }
-    merged.push(object);
+    if (isScope(object)) scopes.push(object);
   });
-  if (!mergeable || buckets.size === 0) return;
-  const made: InstanceType<typeof THREE.Object3D>[] = [];
-  for (const { kind, material, parts } of buckets.values()) {
-    const geometry = mergeGeometries(parts as Parameters<typeof mergeGeometries>[0], false);
-    if (!geometry) return;
-    const object =
-      kind === 'mesh'
-        ? new THREE.Mesh(geometry, material)
-        : Object.assign(new THREE.LineSegments(geometry, material), {
-            isConditionalLine: kind === 'conditional',
-          });
-    made.push(object);
+  for (const scope of scopes) {
+    const toScope = scope.matrixWorld.clone().invert();
+    const buckets = new Map<string, { kind: Kind; material: Material; parts: Geometry[] }>();
+    const merged: Object3D[] = [];
+    let mergeable = true;
+    scope.traverse((object) => {
+      const drawn = object as Partial<InstanceType<typeof THREE.LineSegments>> & {
+        isMesh?: boolean;
+        isConditionalLine?: boolean;
+      };
+      const kind: Kind | null = drawn.isMesh
+        ? 'mesh'
+        : drawn.isLineSegments
+          ? drawn.isConditionalLine
+            ? 'conditional'
+            : 'lines'
+          : null;
+      if (!kind || !drawn.geometry || !object.visible || scopeOf(object) !== scope) return;
+      const materials = Array.isArray(drawn.material) ? drawn.material : [drawn.material];
+      const geometry = drawn.geometry;
+      if (
+        geometry.index ||
+        materials.some((material) => typeof material !== 'object' || material === null)
+      ) {
+        mergeable = false;
+        return;
+      }
+      const matrix = toScope.clone().multiply(object.matrixWorld);
+      const turnOnly = new THREE.Matrix3().setFromMatrix4(matrix);
+      const normalMatrix = new THREE.Matrix3().getNormalMatrix(matrix);
+      const count = geometry.getAttribute('position').count;
+      const groups =
+        geometry.groups.length > 0 ? geometry.groups : [{ start: 0, count, materialIndex: 0 }];
+      for (const group of groups) {
+        const material = materials[group.materialIndex ?? 0] as Material | undefined;
+        if (!material) continue;
+        const part = new THREE.BufferGeometry();
+        for (const [name, attribute] of Object.entries(geometry.attributes)) {
+          const { array, itemSize, normalized } = attribute as InstanceType<
+            typeof THREE.BufferAttribute
+          >;
+          const end = Math.min(count, group.start + group.count);
+          const slice = array.slice(group.start * itemSize, end * itemSize);
+          part.setAttribute(name, new THREE.BufferAttribute(slice, itemSize, normalized));
+        }
+        // Points move with the part; directions turn with it; normals as normals do.
+        for (const name of ['position', 'control0', 'control1']) {
+          part.getAttribute(name)?.applyMatrix4(matrix);
+        }
+        part.getAttribute('normal')?.applyNormalMatrix(normalMatrix);
+        (
+          part.getAttribute('direction') as InstanceType<typeof THREE.BufferAttribute> | undefined
+        )?.applyMatrix3(turnOnly);
+        const key = `${kind}:${material.uuid}`;
+        const bucket = buckets.get(key) ?? { kind, material, parts: [] };
+        bucket.parts.push(part);
+        buckets.set(key, bucket);
+      }
+      merged.push(object);
+    });
+    if (!mergeable || buckets.size === 0) continue;
+    const made: Object3D[] = [];
+    for (const { kind, material, parts } of buckets.values()) {
+      const geometry = mergeGeometries(parts as Parameters<typeof mergeGeometries>[0], false);
+      if (!geometry) {
+        made.length = 0;
+        break;
+      }
+      made.push(
+        kind === 'mesh'
+          ? new THREE.Mesh(geometry, material)
+          : Object.assign(new THREE.LineSegments(geometry, material), {
+              isConditionalLine: kind === 'conditional',
+            }),
+      );
+    }
+    if (made.length === 0) continue;
+    for (const object of merged) object.parent?.remove(object);
+    scope.add(...made);
   }
-  for (const object of merged) object.parent?.remove(object);
-  root.add(...made);
 }
 
 /** ROBOT frame (mm) to three.js. */
@@ -212,6 +230,10 @@ export async function createModelView(
   const model = await new Promise<InstanceType<typeof THREE.Group>>((resolve, reject) =>
     loader.parse(packed, resolve, reject),
   );
+  // Fewer draw calls (a robot of its own can have hundreds of parts); each submodel stays a group,
+  // so the moving parts' Try it still turns them.
+  const { mergeGeometries } = await import('three/addons/utils/BufferGeometryUtils.js');
+  mergeStill(THREE, mergeGeometries, model);
 
   const scene = new THREE.Scene();
   scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 2.2));
