@@ -908,7 +908,7 @@ export function GoalsPanel({ level, onChange }: { level: OwnLevel; onChange: Cha
                   const block = usable.find(
                     (each) => each.uses!.type === event.target.value,
                   )!.uses!;
-                  setGoal(index, { kind: 'uses', block: block.type, name: block.name });
+                  setGoal(index, { ...goal, kind: 'uses', block: block.type, name: block.name });
                 }}
               >
                 {!usable.some((each) => each.uses!.type === goal.block) && (
@@ -972,7 +972,9 @@ function GoalPoints({
         unit=""
         testId={`maker-goal-points-${index}`}
         onChange={(points) =>
-          onChange(points > 0 ? { ...goal, points: Math.round(points) } : unscored(goal))
+          onChange(
+            Math.round(points) > 0 ? { ...goal, points: Math.round(points) } : unscored(goal),
+          )
         }
       />
       {goal.points !== undefined && (

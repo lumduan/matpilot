@@ -320,8 +320,13 @@ can be a competition table too. **To be reviewed by the maintainer.**
     - **Only after a job (parking)**: when it is done and a job has scored too, as WRO's rules
       give parking.
   - A level with points shows its score after every run, as unit 13's do: "Score: 60 of 100
-    points", the lowest over its versions of the mat. It still passes only when every goal is
-    done.
+    points". It still passes only when every goal is done.
+  - With versions of the mat, the score is the version with the lowest share of its own points,
+    as a made level's versions may have score sheets of different sizes. ➡️ Since a review on
+    2026-12-06; before, it was the version with the fewest points, which could say "Full marks!"
+    wrongly.
+  - A goal of 0 points is no score sheet: a level whose goals are all 0 shows no score. Points
+    are whole numbers: 0.4 typed in the maker is 0.
   - Points are not in the proof's fingerprint (D11): they change what a run scores, not whether
     it passes, so changing them leaves the level proved.
   - Make your own version of a unit 13 level keeps its points.
