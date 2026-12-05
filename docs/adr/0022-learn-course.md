@@ -468,7 +468,8 @@ asked for more levels, nicer scenes and a 3D view that does more with the GPU.
 - The 3D view draws the robot's still parts as one mesh per material, keeps the claw's fingers
   apart, and draws the shadows again only when something moves: one frame of 1-1 went from 1174
   draw calls and 0.95 million triangles to 140 and 0.47 million (PR #145). A computer with two
-  GPUs draws it with the faster one.
+  GPUs draws it with the faster one. ➡️ 0.36 million triangles since PR #152 (the same evening):
+  LDraw's low-detail primitives, 8 segments to a circle (third_party/ldraw/README.md).
 - The town (Learn levels only; the Mats page's runs are as before): a sky behind it, the mat on a
   light wooden table, houses with a gabled roof, windows and a chimney, and fuller trees of
   different sizes. The sun stays white, so the mat stays the white of paper. Every map picture is
