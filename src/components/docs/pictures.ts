@@ -106,6 +106,15 @@ export const PICTURES = {
       bubble: [14.3, 53.2],
     },
   },
+  'learn-tables': {
+    file: 'learn-tables.webp',
+    width: 1280,
+    height: 800,
+    marks: {
+      score: [29.4, 76.6],
+      table: [65.5, 17.2],
+    },
+  },
   'lines-follow-between': {
     file: 'lines-follow-between.webp',
     width: 1280,

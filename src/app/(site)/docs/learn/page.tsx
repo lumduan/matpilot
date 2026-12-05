@@ -102,16 +102,6 @@ export default function LearnDocs() {
             guesses passes one version; a program that looks with the colour sensor passes them all.
           </li>
           <li>
-            <strong>🏆 Competition tables:</strong> the last unit is special: jobs like those of
-            past WRO RoboMission seasons, on a table as big as WRO’s (2362 × 1143 mm) with walls
-            round it, two minutes a run, and a score sheet. Each job has points, such as 30 for a
-            parcel in its area and 20 more when it is completely in, or 10 for a barrier left where
-            it is, and the result shows the score even when the run does not pass: “Score: 60 of 100
-            points”. As at WRO, points for things left where they are always count, but parking
-            counts only when a job has scored too. With several versions of the mat, the score is
-            the lowest of them. The level passes when every job is done.
-          </li>
-          <li>
             <strong>🎮 The driver’s recording:</strong> in the controller levels, a driver’s drive
             with the Xbox controller was recorded, and it plays back to your program on the mat: the
             sticks, the triggers and the buttons, moment by moment. The recording is listed beside
@@ -170,6 +160,41 @@ export default function LearnDocs() {
             { at: 'view', label: 'The robot doing it on the mat.' },
           ]}
         />
+      </section>
+
+      <section className="doc-section" aria-labelledby="tables-title">
+        <h2 id="tables-title">🏆 Competition tables</h2>
+        <p>
+          The last unit is special: jobs like those of past WRO RoboMission seasons, on a table as
+          big as WRO’s (2362 × 1143 mm) with walls round it, two minutes a run, and a score sheet.
+        </p>
+        <Shot
+          name="learn-tables"
+          alt="Level 13-1 after a run that delivered the blue box but did not park: the result says Not yet, with the score, 70 of 100 points, and the job left undone with its 30 points."
+          marks={[
+            { at: 'score', label: 'The score, even when the run does not pass.' },
+            { at: 'table', label: 'A table as big as WRO’s, with walls round it.' },
+          ]}
+        />
+        <ul className="doc-notes">
+          <li>
+            <strong>Points:</strong> each job has some, such as 30 for a parcel in its area and 20
+            more when it is completely in, or 10 for a barrier left where it is. A job not done says
+            how many points it would have given.
+          </li>
+          <li>
+            <strong>As at WRO:</strong> points for things left where they are always count, but
+            parking counts only when a job has scored too. A robot that never leaves the start area
+            scores nothing for parking.
+          </li>
+          <li>
+            <strong>Random pieces:</strong> with several versions of the mat, the score is the
+            lowest of them. The level passes when every job is done.
+          </li>
+          <li>
+            <strong>Your own:</strong> a level you make can have points too (below).
+          </li>
+        </ul>
       </section>
 
       <section className="doc-section" aria-labelledby="own-title">
