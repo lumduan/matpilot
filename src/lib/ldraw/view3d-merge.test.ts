@@ -36,8 +36,11 @@ describe('the robot model, merged for the 3D view', () => {
     const meshes = root.children.filter((child) => (child as THREE.Mesh).isMesh) as THREE.Mesh[];
     expect(meshes.map((mesh) => mesh.material)).toEqual([red, blue]);
     expect(body.children).toHaveLength(0);
-    // The finger is still its own group with its own part, so it can turn.
-    expect(root.getObjectByName('claw-right.ldr')?.children).toHaveLength(1);
+    // The finger is still its own group, its part merged inside it by colour, so it can turn.
+    const own = root.getObjectByName('claw-right.ldr')!;
+    expect(own.children.map((child) => (child as THREE.Mesh).material)).toEqual([red, blue]);
+    const fingerReds = (own.children[0] as THREE.Mesh).geometry.getAttribute('position');
+    expect(Array.from({ length: fingerReds.count }, (_, i) => fingerReds.getY(i))).toContain(5);
     // Each merged mesh holds both parts' triangles of its colour, moved to where they stood.
     const reds = meshes[0]!.geometry.getAttribute('position');
     expect(reds.count).toBe(6);
@@ -53,5 +56,22 @@ describe('the robot model, merged for the 3D view', () => {
     root.add(mesh);
     mergeStill(THREE, mergeGeometries, root, []);
     expect(root.children).toEqual([mesh]);
+  });
+
+  it('keeps every submodel a group of its own, even one no part turns yet', () => {
+    const root = new THREE.Group();
+    const arm = new THREE.Group();
+    arm.name = 'arm.ldr';
+    arm.userData.type = 'Model';
+    arm.add(part([red, blue], [0, 0, 0]), part([red, blue], [0, 0, 10]));
+    const brick = new THREE.Group();
+    brick.name = '3001.dat';
+    brick.userData.type = 'Part';
+    brick.add(part([red, blue], [50, 0, 0]));
+    root.add(arm, brick);
+    mergeStill(THREE, mergeGeometries, root);
+    // The part's group is merged away into the model; the submodel keeps its place and its parts.
+    expect(root.getObjectByName('3001.dat')?.children ?? []).toHaveLength(0);
+    expect(root.getObjectByName('arm.ldr')?.children).toHaveLength(2);
   });
 });
