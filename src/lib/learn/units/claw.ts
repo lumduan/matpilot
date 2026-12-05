@@ -306,7 +306,7 @@ const levels: Level[] = [
     title: 'Where will it go?',
     kind: 'predict',
     story:
-      'The parcel stands on a blue card, and blue parcels go up to the Blue house. But a robot does what its program says, not what the card says. Read the program: which way does it turn with the parcel?',
+      'The parcel stands on a blue card, and a blue card means the Blue house, up the yard. But a robot does what its program says, not what the card says. Read the program: which way does it turn with the parcel?',
     goal: 'Choose where the robot will stop with the parcel, then run the program to see.',
     scene: yard('blue'),
     start: { xMm: 200, yMm: 450, headingDeg: 0 },
@@ -316,8 +316,8 @@ const levels: Level[] = [
     goals: [{ kind: 'robot-in', zone: 'green' }],
     best: 5,
     hints: [
-      'A turn to the right takes the robot down the mat; to the left, up.',
-      'This program turns right, 90°, with the parcel in the claw.',
+      'The robot faces along the street, to the right. From there, a right turn points it down the mat, a left turn up.',
+      'After it closes the claw, the program says “turn right 90°”.',
       'Down, into the Green house: the card does not change what the program does.',
     ],
     solution: [move(250), closeClaw(), turn(90), move(300), openClaw()],
@@ -333,7 +333,7 @@ const levels: Level[] = [
     title: 'Fetch!',
     kind: 'build',
     story:
-      'Like a dog fetching a stick: drive out to the parcel, take it in the claw, and bring it all the way back home to the depot, driving backward, before you let it go.',
+      'Like a dog fetching a stick! Drive out to the parcel and take it in the claw. Then drive backward all the way home to the depot, and let the parcel go there.',
     goal: 'Bring the parcel back into the depot with the claw, and let it go there.',
     scene: scene([depot(200, 450)], { parcels: [parcel('yellow', 'parcel')] }),
     start: { xMm: 200, yMm: 450, headingDeg: 0 },
@@ -347,7 +347,7 @@ const levels: Level[] = [
     best: 4,
     hints: [
       'Out: 250 mm takes the parcel between the claw’s fingers. Close the claw.',
-      'Back: “move backward” the same 250 mm, with the parcel in the claw, then open it.',
+      'Back: set a move block to backward, and drive the same 250 mm with the parcel in the claw. Then open the claw.',
       'move 250 mm, close the claw, move backward 250 mm, open the claw.',
     ],
     solution: [move(250), closeClaw(), move(250, 'BACKWARD'), openClaw()],

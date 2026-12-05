@@ -2,7 +2,8 @@
  * Unit 12, The parking sensor (ADR 0022): the claw robot with a distance sensor at its back,
  * looking back, as a car's parking sensor does (../course-robot.ts, `parking`). Back up until the
  * wall is close, in one go or in little steps, fix a robot that drives the wrong way, say where
- * it stops, and park wherever it was put down. The guide puts the sensor on the real robot.
+ * it stops, park wherever it was put down, choose by how near the wall is, and fix steps too big
+ * to stop in time. The guide puts the sensor on the real robot.
  */
 import {
   closerThan,
@@ -208,8 +209,8 @@ const levels: Level[] = [
     kind: 'build',
     robot: 'parking',
     story:
-      'Sometimes the robot is put down close to the wall, sometimes far from it. Close to the wall, it should drive away into the garden; far from it, it should back up and park. The parking sensor can tell which.',
-    goal: 'If the wall is closer than 300 mm, drive forward 300 mm into the garden; if not, back up and park.',
+      'Sometimes the robot is put down near the wall, sometimes far from it. Near the wall, it should drive away into the garden; far from it, it should back up and park. The parking sensor can tell which.',
+    goal: 'If the wall is closer than 300 mm, drive forward 300 mm into the garden; if not, back up and park in the parking space.',
     label: 'Put down far from the wall',
     scene: NEAR_FAR,
     start: { xMm: 800, yMm: 450, headingDeg: 0 },
@@ -251,7 +252,7 @@ const levels: Level[] = [
     best: 3,
     hints: [
       'The robot only looks between two steps. How far can it go in one step?',
-      'With 20 mm steps, it never goes more than 20 mm past where it should stop.',
+      'Change the 200 to 20: with 20 mm steps, it never goes more than 20 mm past where it should stop.',
       'repeat until distance sensor F is closer than 100 mm: move backward 20 mm.',
     ],
     solution: [repeatUntil(closerThan(100), [move(20, 'BACKWARD')])],

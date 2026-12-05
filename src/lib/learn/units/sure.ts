@@ -1,9 +1,10 @@
 /**
  * Unit 9, Make it sure (ADR 0022): on competition day the robot is put down by hand, never quite
- * the same way twice. Each level has three versions of its start: put down straight, a little
+ * the same way twice. Most levels have three versions of their start: put down straight, a little
  * turned, a little further back. A program of fixed moves passes one and misses the others; one
  * that first finds its place (lines up on a line, squares up on the wall, drives until it sees a
- * line) passes them all.
+ * line) passes them all. Two levels are about time instead: a run has a time limit, and "set
+ * movement speed" decides whether the robot makes it.
  *
  * (The run's "how sure" spread, ../../sim/spread.ts, replays a path without running the program
  * again, so it cannot show a program correcting itself: these levels place the robot instead.)
@@ -38,7 +39,7 @@ const CLOCK_STREET = town(
 /** Round the block to the bakery: along, up, along. */
 const CLOCK_ROUND = town([
   depot(150, 250),
-  zone('block', 'the block', 'keep-out', 'green', 300, 380, 250, 200),
+  zone('block', 'block', 'keep-out', 'green', 300, 380, 250, 200),
   zone('bakery', 'bakery', 'goal', 'red', 970, 570, 160, 160),
 ]);
 
@@ -407,8 +408,8 @@ const levels: Level[] = [
     title: 'Against the clock',
     kind: 'build',
     story:
-      'A competition run has a time limit, and this one is short: the bakery closes in 5 seconds. Until you say otherwise the robot drives at 40 % of its top speed, which is too slow to get there in time.',
-    goal: 'Reach the bakery within 5 seconds.',
+      'A competition run has a time limit, and this one is short: the bakery closes in 5 seconds. The robot drives at 40 % of its top speed unless a block makes it faster. That is too slow to get there in time.',
+    goal: 'Get to the bakery in 5 seconds or less.',
     scene: CLOCK_STREET,
     start: { xMm: 150, yMm: 450, headingDeg: 0 },
     seconds: 5,
@@ -429,7 +430,7 @@ const levels: Level[] = [
     title: 'Too careful',
     kind: 'fix',
     story:
-      'This program goes round the block to the bakery, carefully: at 15 % of its top speed, turns and all. It has 10 seconds, and it runs out of time halfway.',
+      'This program goes round the block to the bakery very carefully: it drives and turns at only 15 % of its top speed. It has 10 seconds, and it runs out of time halfway.',
     goal: 'Make the robot fast enough to reach the bakery within 10 seconds.',
     scene: CLOCK_ROUND,
     start: { xMm: 150, yMm: 250, headingDeg: 0 },
@@ -442,9 +443,9 @@ const levels: Level[] = [
     ],
     best: 6,
     hints: [
-      '“set movement speed” works on the turns too.',
-      'Make the number in “set movement speed” much bigger.',
-      'set movement speed to 100 %, then the same moves and turns.',
+      'Which block makes the robot so slow? Look at the first one.',
+      'Make the number in “set movement speed” much bigger. It makes the turns faster too.',
+      'Change “set movement speed to 15 %” to “set movement speed to 100 %”. Keep the same moves and turns.',
     ],
     solution: [setSpeed(100), move(500), turn(-90), move(400), turn(90), move(400)],
   },
@@ -492,6 +493,6 @@ export const SURE: Unit = {
   id: 'sure',
   number: 9,
   title: 'Make it sure',
-  about: 'Make a run work however the robot is put down, as on competition day.',
+  about: 'Make a run work however the robot is put down, and in time, as on competition day.',
   levels,
 };
