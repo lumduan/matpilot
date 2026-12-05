@@ -453,7 +453,9 @@ The simulation now turns a robot's moving parts and lets a claw grip.
   - a part pushes the objects it meets.
 - **When a part is held:**
   - **held** means deeper than the tolerance, 1.5 mm, in something (a wall, the floor, a fixed
-    object, or an object it squeezes), and deeper than a step before;
+    object, or an object it squeezes), and deeper than a step before; ➡️ since 2026-12-06 an
+    object the robot can push counts only when it cannot get out of the way (see "Contacts kept
+    in advance, and what holds a part" below);
   - its motor then stops there and stalls by the firmware's rule (section 2), so
     `run_until_stalled()` closes a claw on an object.
   - The motor may turn back at once.
@@ -1119,6 +1121,32 @@ overlaps are the ones listed for the pinned robot, and the two gears' teeth).
 - The beams under the gears are 40 mm above the floor, as tall as the course's parcels: a parcel
   pulled right back between the fingers would touch them. The Learn levels and the grip test still
   pass.
+
+## Contacts kept in advance, and what holds a part (2026-12-06)
+
+Found while building the Learn course's competition tables (ADR 0022, unit 13): the claw
+gripped a parcel 80 mm ahead of the wheels at some places on the table and not at others, as
+the robot approached it in the same way.
+
+- **The cause:** Rapier keeps contacts between two bodies before they touch, out to its
+  prediction distance. In Rapier 0.21 that is 0.02 m (`normalizedPredictionDistance`, read from a
+  world, with `lengthUnit` 1): 20 mm, most of a parcel. A parcel between the open fingers slid
+  forward with the robot while still 91 mm ahead of the wheels and touched by nothing, and at
+  some places it slid out of the claw's reach.
+- **The change** (`src/lib/physics/world.ts`):
+  - the prediction distance is 2 mm (`PREDICTION_M`). The robot moves at most about 5 mm in a
+    5 ms step, less than any object is thick. The claw then gripped at every place tried: 16 on
+    10-1's street and 10 on 13-1's table, where it had failed at 9 and 6 of them;
+  - a part is held by an object the robot can push only when the object cannot get out of the
+    way: when it is squeezed against another of the robot's bodies (the claw's other finger), or
+    pressed against something else (a wall, a fixed object, another object). With 2 mm contacts
+    an opening finger sank into a parcel just let go, was held by it, and "open the claw" never
+    finished (13-8). A free object a part sinks into is pushed, as before.
+- **Two levels had been laid out on the old contacts:** their parcels stood 90 mm ahead of where
+  the robot stops, outside the claw's reach (76 to 86 mm), and were pulled into it. 10-7's third
+  parcel stands at x = 1332, 82 mm ahead as its first two (it was 1340), and 10-8's line is at
+  x = 384, so the robot stops where 10-1's does (it was 374). Their hints stay true.
+- Every course level, the made-level tests and the example claw's build tests pass with it.
 
 ## Consequences (as accepted)
 
