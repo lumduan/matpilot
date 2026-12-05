@@ -1,8 +1,8 @@
 /**
  * Unit 11, Blocks with inputs (ADR 0022): a block of your own that takes a number. The number is
  * given where the block is used, and its input stands for it inside "define", so one block does a
- * job of any size. Fill one in, give it numbers, fix one that ignores its input, read one, and
- * make one with two inputs.
+ * job of any size. Fill one in, give it numbers, fix one that ignores its input, read one, make
+ * one with two inputs, give one a variable, fix swapped numbers, and climb stairs of any size.
  */
 import {
   callWith,
@@ -241,8 +241,8 @@ const levels: Level[] = [
     title: 'Squares that grow',
     kind: 'build',
     story:
-      'Three squares from the same corner, each 100 mm bigger than the one before: 100, 200 and 300 mm. A block’s input can take a variable too: give “square” the variable “size”, and let “size” grow each time round.',
-    goal: 'Use “square” three times in a repeat, with “size” as its input, to touch all three flags and end back at the start.',
+      'Three squares, all starting where the robot stands, each 100 mm bigger than the one before: 100, 200 and 300 mm. You can put a variable into a block’s input too: give “square” the variable “size”, and let “size” grow each time round.',
+    goal: 'Put one “square” inside “repeat 3 times”, with the variable “size” in its “side”, to touch all three flags and end back in the start area.',
     scene: scene([
       zone('home', 'start area', 'start', 'grey', 120, 80, 160, 140),
       flag('corner-1', 'corner 1', 300, 250),
@@ -269,9 +269,9 @@ const levels: Level[] = [
     best: 10,
     seconds: 45,
     hints: [
-      'Set “size” to 100 first. Inside a repeat 3 times: “square” with “size” as its side, then make “size” 100 bigger.',
-      'Drag the “size” block onto the number in the “square” block.',
-      'set size to 100; repeat 3 times: square side (size), change size by 100.',
+      'Each square is 100 mm bigger than the last: the same block three times, with a number that grows. A variable can hold that number.',
+      'Set “size” to 100 first. Inside “repeat 3 times”: “square”, with the “size” block dragged onto its number, then “change size by 100”.',
+      'set size to 100, then repeat 3 times: square side (size), change size by 100.',
     ],
     solution: [
       setNumber('size', 100),
@@ -284,8 +284,8 @@ const levels: Level[] = [
     title: 'The numbers swapped',
     kind: 'fix',
     story:
-      'This program goes round the pond with “drive”, three times. But in one of them the two numbers are the wrong way round: the distance is in the angle’s place, and the angle in the distance’s.',
-    goal: 'Find the use of “drive” whose numbers are swapped, and put them right.',
+      'This program uses “drive” three times to go round the pond to the Red house. But one “drive” has its two numbers the wrong way round: the angle is where the distance should be, and the distance is where the angle should be.',
+    goal: 'Find the “drive” block with its two numbers swapped, and swap them back.',
     scene: scene([
       depot(150, 150),
       zone('pond', 'pond', 'keep-out', 'blue', 280, 220, 180, 100),
@@ -305,7 +305,7 @@ const levels: Level[] = [
     ],
     best: 8,
     hints: [
-      '“drive” takes the distance first, then the angle.',
+      '“drive” takes the distance first, then the angle: “drive distance 400 angle −90” goes 400 mm, then turns left.',
       'The second “drive” says distance −90 and angle 300: it should go 300 mm and turn left.',
       'drive distance 400 angle −90, drive distance 300 angle −90, drive distance 200 angle 0.',
     ],
@@ -317,8 +317,8 @@ const levels: Level[] = [
     title: 'Stairs of any size',
     kind: 'build',
     story:
-      'These stairs are all different: one is 100 mm high and 200 mm long, the next 150 by 150, the last 200 high and 100 long. One block with two inputs climbs them all: “up” and “along”.',
-    goal: 'Fill in “define step with up along”, then climb all three stairs, touching the flag on each.',
+      'These three steps are all different. The first is 100 mm high and 200 mm long, the second 150 mm high and 150 mm long, the last 200 mm high and 100 mm long. One block, “step”, climbs them all. It has two inputs: “up” and “along”.',
+    goal: 'Fill in “define step with up along”, then climb all three steps, touching the flag on each, into the Green house.',
     scene: scene([
       depot(150, 150),
       flag('stair-1', 'step 1', 250, 250),
@@ -351,9 +351,9 @@ const levels: Level[] = [
     ],
     best: 10,
     hints: [
-      'Inside “define step”: turn left, go up by “up”, turn right, go along by “along”.',
-      'Then the program uses “step” three times, with each stair’s two numbers.',
-      'step up 100 along 200, step up 150 along 150, step up 200 along 100.',
+      'Inside “define step”: turn left, go up as far as “up”, turn right, go along as far as “along”.',
+      'For the second move, take another “move forward (up) mm” and drop “along” onto its number. Then the program uses “step” three times, with each step’s two numbers.',
+      'Inside define step: turn left 90°, move forward (up) mm, turn right 90°, move forward (along) mm. Then: step up 100 along 200, step up 150 along 150, step up 200 along 100.',
     ],
     solution: [
       callWith('step', ['up', 'along'], [100, 200]),

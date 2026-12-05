@@ -195,7 +195,8 @@ export const startMoving = (direction: 'FORWARD' | 'BACKWARD' = 'FORWARD'): Bloc
 /** "set movement speed to … %": a share of the robot's top speed (40 % until it runs). */
 export const setSpeed = (percent: number): BlockState => ({
   type: 'mp_move_speed',
-  inputs: { SPEED: num(percent) },
+  // The percentage lever, as the Blocks page's toolbox gives it: it reads "100 %".
+  inputs: { SPEED: { shadow: { type: SHADOW.percent, fields: { PERCENT: percent } } } },
 });
 
 /** "stop moving". */
