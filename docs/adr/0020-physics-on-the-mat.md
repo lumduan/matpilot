@@ -1142,11 +1142,23 @@ the robot approached it in the same way.
     pressed against something else (a wall, a fixed object, another object). With 2 mm contacts
     an opening finger sank into a parcel just let go, was held by it, and "open the claw" never
     finished (13-8). A free object a part sinks into is pushed, as before.
+  - **Open, found by a review the same night:** an object a part presses **down onto the floor**
+    does not hold it, as the floor does not count: an arm lowered onto a parcel (a robot made on
+    the Robots page) would stop on the floor under it, not on the parcel. The course's claw closes
+    sideways and is not affected. Tried: counting a contact whose direction is near straight down.
+    It does not work: a claw finger is a thin box (4 mm tall), and where one sinks into a
+    parcel's side the engine often gives the contact a vertical direction, so the claw stalled
+    too early and the unit 13 levels' runs ran to their time limits.
 - **Two levels had been laid out on the old contacts:** their parcels stood 90 mm ahead of where
   the robot stops, outside the claw's reach (76 to 86 mm), and were pulled into it. 10-7's third
   parcel stands at x = 1332, 82 mm ahead as its first two (it was 1340), and 10-8's line is at
   x = 384, so the robot stops where 10-1's does (it was 374). Their hints stay true.
 - Every course level, the made-level tests and the example claw's build tests pass with it.
+- **Made levels kept in a browser** that were proved before this change keep their proof: the
+  proof's fingerprint covers the level, not the simulation (ADR 0023 D11). A made level whose
+  solution relied on the old contacts (as 10-7 and 10-8 did) may still say it was solved, and not
+  pass. A level loaded from a file or GitHub is run again before it is kept, so it is not
+  affected. Not changed: undoing every kept proof would make every maker prove every level again.
 
 ## Consequences (as accepted)
 

@@ -56,13 +56,16 @@ export interface Verdict {
 export function scoreOf(goals: readonly GoalResult[]): Score | null {
   const scored = goals.filter((each) => each.goal.points !== undefined);
   if (scored.length === 0) return null;
+  const most = scored.reduce((sum, each) => sum + each.goal.points!, 0);
+  // Goals of 0 points each are no score sheet.
+  if (most === 0) return null;
   const jobDone = scored.some(
     (each) => each.ok && each.goal.points! > 0 && !each.goal.bonus && !each.goal.afterAJob,
   );
   const counts = (each: GoalResult) => each.ok && (jobDone || !each.goal.afterAJob);
   return {
     points: scored.reduce((sum, each) => sum + (counts(each) ? each.goal.points! : 0), 0),
-    most: scored.reduce((sum, each) => sum + each.goal.points!, 0),
+    most,
     waiting: scored.reduce(
       (sum, each) => sum + (each.ok && !counts(each) ? each.goal.points! : 0),
       0,
@@ -352,11 +355,16 @@ export function checkRun(
   };
 }
 
-/** The lowest of several versions' scores; `null` when they have none. */
+/**
+ * The lowest of several versions' scores, as a share of each one's most (a made level's
+ * versions may have score sheets of different sizes); `null` when they have none. Full marks are
+ * then full marks on every version.
+ */
 function lowestScore(scores: readonly (Score | null)[]): Score | null {
   const known = scores.filter((each): each is Score => each !== null);
   if (known.length === 0) return null;
-  return known.reduce((low, each) => (each.points < low.points ? each : low));
+  const share = (score: Score) => score.points / score.most;
+  return known.reduce((low, each) => (share(each) < share(low) ? each : low));
 }
 
 /** One run of a level's program on one version of its mat. */

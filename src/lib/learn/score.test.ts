@@ -76,6 +76,39 @@ describe('a competition table level’s score', () => {
     });
   });
 
+  it('takes the lowest share over versions whose score sheets differ, and full marks only when all are', () => {
+    const level = LEVELS[0]!;
+    const run = (points: number, most: number) =>
+      ({
+        trial: { label: `${points}/${most}`, scene: level.scene, goals: [] },
+        verdict: {
+          passed: false,
+          goals: [],
+          ended: null,
+          blocks: 3,
+          stars: 0,
+          notes: [],
+          timeMs: 1000,
+          score: { points, most, waiting: 0 },
+        },
+      }) as unknown as TrialRun;
+    // 60 of 100 is worse than 40 of 40: the first version is the lowest.
+    expect(combineRuns(level, [run(60, 100), run(40, 40)]).score).toEqual({
+      points: 60,
+      most: 100,
+      waiting: 0,
+    });
+    expect(combineRuns(level, [run(100, 100), run(40, 40)]).score).toEqual({
+      points: 100,
+      most: 100,
+      waiting: 0,
+    });
+  });
+
+  it('is no score sheet when every goal is worth 0 points', () => {
+    expect(scoreOf([result({ kind: 'no-bump', points: 0 }, true)])).toBeNull();
+  });
+
   it('is given only by the competition tables', () => {
     // Points belong to unit 13's score sheets; the other units pass or not, with stars.
     for (const level of LEVELS) {

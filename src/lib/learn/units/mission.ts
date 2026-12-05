@@ -233,8 +233,10 @@ function longStreet(cards: readonly [Card, Card, Card]): Scene {
       parcels: [
         parcel('parcel-1', 'first parcel', 532),
         parcel('parcel-2', 'second parcel', 932),
-        // 90 mm ahead, not 82: at 82 the claw's back pushed it on before closing, on one
-        // version, as measured in the simulation (2026-12-04).
+        // 82 mm ahead, as the first two. It stood 90 mm ahead from 2026-12-04 to 2026-12-06:
+        // at 82 the claw's back pushed it on before closing then, and the physics' 20 mm
+        // contacts pulled it back into reach from 90. With 2 mm contacts (ADR 0020, "Contacts kept
+        // in advance") 82 works and 90 does not.
         parcel('parcel-3', 'third parcel', 1332),
       ],
     },
