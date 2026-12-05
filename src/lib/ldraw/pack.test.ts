@@ -31,8 +31,8 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe('a model packed for the 3D view', () => {
   it('lists the shapes this site serves', () => {
-    expect(shapes.release).toBe('ldraw.org Parts Update 2026-10');
-    expect(shapes.files.size).toBe(1622);
+    expect(shapes.release).toBe('ldraw.org Parts Update 2026-11');
+    expect(shapes.files.size).toBe(1650);
     expect(shapes.files.get('45601')).toBe('parts/45601.dat');
     expect(shapes.files.get('s/39367s01')).toBe('parts/s/39367s01.dat');
     expect(shapes.files.get('48/4-4cyli')).toBe('p/48/4-4cyli.dat');

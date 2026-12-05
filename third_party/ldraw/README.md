@@ -7,17 +7,23 @@ only when a LEGO model is opened (only the shape files a model uses are fetched)
 | File             | What it is                                                                                              |
 | ---------------- | ------------------------------------------------------------------------------------------------------- |
 | `boxes.json`     | Every part's and primitive's size: the smallest box around its shape in its own frame, in LDraw units   |
-| `library/`       | The shapes the 3D view draws: 1,622 files of the release, unchanged (the SPIKE Prime and Technic parts)  |
+| `library/`       | The shapes the 3D view draws: 1,650 files of the release, unchanged (the SPIKE Prime and Technic parts, and the low-detail p/8 version of each primitive they use that has one) |
 | `shapes.json`    | Each name a model places, to its file in `library/`                                                     |
 | `LDConfig.ldr`   | The LDraw colours, unchanged                                                                            |
 | `CAreadme.txt`   | The library's licence summary (CC BY 2.0 and CC BY 4.0), unchanged                                      |
 | `CAlicense.txt`  | The CC BY 2.0 licence text, unchanged                                                                   |
 | `CAlicense4.txt` | The CC BY 4.0 licence text, unchanged                                                                   |
 
-Release: **ldraw.org Parts Update 2026-10**, from
-`https://library.ldraw.org/library/updates/complete.zip` (dated 2026-10-26, 146,853,687 bytes,
-SHA-256 `023083918da2d3697c794fb4267975509584f3611b993095874206a803fa610f`), downloaded
-2026-11-08.
+Release: **ldraw.org Parts Update 2026-11**, from
+`https://library.ldraw.org/library/updates/complete.zip` (dated 2026-11-29, 137,100,624 bytes,
+SHA-256 `5aa29ab0e89f8956922eb3ccee8bdc98b99c1b51f2766ca3419315b9ad210241`), downloaded
+2026-12-05. (Before that, Parts Update 2026-10: of the 1,622 files the subset then held, 1,610
+are the same in 2026-11, 11 changed only in their header, and one, `parts/s/60483s01.dat`, in
+its shape; none is a SPIKE part.)
+
+The 3D view draws each primitive that has a low-detail version (LDraw's `p/8`: 8 segments to a
+circle, not 16) as that version, for about half the triangles (`src/lib/ldraw/pack.ts`); the
+script takes those versions along with the primitives the parts use.
 
 Licence: the LDraw Parts Library is licensed under CC BY 4.0 (parts edited before 2023-03-05 also
 under CC BY 2.0); see `CAreadme.txt` and the LDraw section of [NOTICE](../../NOTICE). Each file in

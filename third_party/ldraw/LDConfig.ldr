@@ -1,9 +1,9 @@
 0 LDraw.org Configuration File
 0 Name: LDConfig.ldr
 0 Author: LDraw.org
-0 !LDRAW_ORG Configuration UPDATE 2026-05-29
+0 !LDRAW_ORG Configuration UPDATE 2026-11-09
 
-0 // Last update: Changed Opal_Trans_Green to Opal_Trans_Bright_Green
+0 // Last update: Added AVATAR statements for new minifig categories
 
 0 // * LDraw and BrickLink mostly share naming conventions for their colours.
 0 // * Where possible LEGO colour numbers were used.

@@ -231,6 +231,12 @@ for (const name of allParts) {
 }
 /** Every file the chosen parts need, by the name a model or a part places it with. */
 const shapes = new Map();
+/** A library file's path below the library, lower case, with `/`. */
+const keyRel = (path) =>
+  path
+    .slice(library.length + 1)
+    .replaceAll('\\', '/')
+    .toLowerCase();
 const keyOf = (path) => {
   const rel = path.slice(library.length + 1).replaceAll('\\', '/');
   const lower = rel.toLowerCase();
@@ -246,6 +252,12 @@ const need = (path) => {
   for (const ref of parse(path).refs) {
     const child = index.get(refKey(ref.name));
     if (child) need(child);
+  }
+  // A primitive's low-detail version (p/8: 8 segments to a circle, not 16), which the 3D view
+  // draws instead, for half the triangles (src/lib/ldraw/pack.ts, 2026-12-05).
+  if (/^p\/(?!8\/|48\/)[^/]+$/.test(keyRel(path))) {
+    const low = index.get(`8/${keyRel(path).slice(2)}`);
+    if (low) need(low);
   }
 };
 for (const name of [...chosen].sort()) need(index.get(name));
