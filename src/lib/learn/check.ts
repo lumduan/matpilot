@@ -24,6 +24,14 @@ export interface GoalResult {
   readonly message: string;
 }
 
+/** A competition table level's score (unit 13): the points of the goals done, of all of them. */
+export interface Score {
+  readonly points: number;
+  readonly most: number;
+  /** Points of goals done that wait for a job done (`Goal.afterAJob`): not in `points`. */
+  readonly waiting: number;
+}
+
 export interface Verdict {
   readonly passed: boolean;
   readonly goals: readonly GoalResult[];
@@ -37,6 +45,40 @@ export interface Verdict {
   readonly notes: readonly string[];
   /** How long the run took, ms: the slowest version of the mat's. */
   readonly timeMs: number;
+  /**
+   * The score, for a level whose goals carry points; `null` for the others. Over several versions
+   * of the mat: the lowest, so a full score means every version scored in full.
+   */
+  readonly score: Score | null;
+}
+
+/** The score of these goals' results, or `null` when none of the goals carries points. */
+export function scoreOf(goals: readonly GoalResult[]): Score | null {
+  const scored = goals.filter((each) => each.goal.points !== undefined);
+  if (scored.length === 0) return null;
+  const jobDone = scored.some(
+    (each) => each.ok && each.goal.points! > 0 && !each.goal.bonus && !each.goal.afterAJob,
+  );
+  const counts = (each: GoalResult) => each.ok && (jobDone || !each.goal.afterAJob);
+  return {
+    points: scored.reduce((sum, each) => sum + (counts(each) ? each.goal.points! : 0), 0),
+    most: scored.reduce((sum, each) => sum + each.goal.points!, 0),
+    waiting: scored.reduce(
+      (sum, each) => sum + (each.ok && !counts(each) ? each.goal.points! : 0),
+      0,
+    ),
+  };
+}
+
+/** The score in words: "Score: 60 of 100 points." */
+export function scoreWords(score: Score, versions = 1): string {
+  const lowest = versions > 1 ? `, the lowest of the ${versions} versions of the mat` : '';
+  const full = score.points === score.most ? ' Full marks!' : '';
+  const waiting =
+    score.waiting > 0
+      ? ` The ${score.waiting} points for parking count only when a job has scored too, as WRO’s rules say.`
+      : '';
+  return `Score: ${score.points} of ${score.most} points${lowest}.${full}${waiting}`;
 }
 
 /**
@@ -56,6 +98,9 @@ const zonePolygon = (zone: Zone): Polygon =>
     minY: zone.yMm,
     maxY: zone.yMm + zone.heightMm,
   });
+
+/** A parcel may move this far, mm, and still count as where it started (WRO's "not moved"). */
+export const STILL_MM = 15;
 
 /** How far a point is from a zone, mm (0 inside). */
 function distanceToZone(zone: Zone, x: number, y: number): number {
@@ -191,6 +236,51 @@ export function checkRun(
               message: `The ${parcel.label} is ${howFar(far)} from the ${target.label}.`,
             };
       }
+      case 'parcel-inside':
+      case 'parcel-off': {
+        const target = zone(goal.zone)!;
+        const parcel = scene.parcels.find((each) => each.id === goal.parcel)!;
+        const index = pushable.findIndex((each) => each.id === goal.parcel);
+        const at = index >= 0 ? last?.objects?.[index] : undefined;
+        const half = parcel.sizeMm / 2;
+        const box = rectCorners(
+          { minX: -half, maxX: half, minY: -half, maxY: half },
+          at?.turnDeg ?? 0,
+          {
+            x: at?.xMm ?? parcel.xMm,
+            y: at?.yMm ?? parcel.yMm,
+          },
+        );
+        if (goal.kind === 'parcel-inside') {
+          return contains(zonePolygon(target), box)
+            ? {
+                goal,
+                ok: true,
+                message: `The whole ${parcel.label} is inside the ${target.label}.`,
+              }
+            : {
+                goal,
+                ok: false,
+                message: `Part of the ${parcel.label} is outside the ${target.label}.`,
+              };
+        }
+        return overlaps(zonePolygon(target), box)
+          ? { goal, ok: false, message: `The ${parcel.label} is still on the ${target.label}.` }
+          : { goal, ok: true, message: `The ${parcel.label} is off the ${target.label}.` };
+      }
+      case 'parcel-still': {
+        const parcel = scene.parcels.find((each) => each.id === goal.parcel)!;
+        const index = pushable.findIndex((each) => each.id === goal.parcel);
+        const at = index >= 0 ? last?.objects?.[index] : undefined;
+        const moved = at ? Math.hypot(at.xMm - parcel.xMm, at.yMm - parcel.yMm) : 0;
+        return moved <= STILL_MM
+          ? { goal, ok: true, message: `The ${parcel.label} stayed where it was.` }
+          : {
+              goal,
+              ok: false,
+              message: `The robot moved the ${parcel.label} ${howFar(moved)}: leave it where it is.`,
+            };
+      }
       case 'carried': {
         const parcel = scene.parcels.find((each) => each.id === goal.parcel)!;
         const held = (result.physics?.contacts ?? []).filter(
@@ -258,7 +348,15 @@ export function checkRun(
     stars: passed ? starsFor(blocks, level.best) : 0,
     notes,
     timeMs: result.timeMs,
+    score: scoreOf(goals),
   };
+}
+
+/** The lowest of several versions' scores; `null` when they have none. */
+function lowestScore(scores: readonly (Score | null)[]): Score | null {
+  const known = scores.filter((each): each is Score => each !== null);
+  if (known.length === 0) return null;
+  return known.reduce((low, each) => (each.points < low.points ? each : low));
 }
 
 /** One run of a level's program on one version of its mat. */
@@ -291,5 +389,6 @@ export function combineRuns(level: Level, runs: readonly TrialRun[]): Verdict {
     stars: passed ? starsFor(blocks, level.best) : 0,
     notes: runs[0]?.verdict.notes ?? [],
     timeMs: Math.max(...runs.map((run) => run.verdict.timeMs)),
+    score: lowestScore(runs.map((run) => run.verdict.score)),
   };
 }

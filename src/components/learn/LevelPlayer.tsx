@@ -15,7 +15,7 @@ import { levelProgress, withPass, withProgram } from '@/lib/learn/progress';
 import type { WorkspaceState } from '@/lib/learn/program';
 import { driveStyleOf } from '@/lib/controller/preview';
 import type { ControllerTape } from '@/lib/controller/tape';
-import { timeWords } from '@/lib/learn/check';
+import { scoreWords, timeWords } from '@/lib/learn/check';
 import { matSheet } from '@/lib/learn/mat-sheet';
 import { zoneAt } from '@/lib/learn/scene';
 import { fromLearnData } from '@/lib/learn/to-blocks';
@@ -396,6 +396,9 @@ export function LevelPlayer({
                         ? ': as few as it can take.'
                         : `. It can be done in ${level.best}: can you find how?`}
                   </p>
+                  {verdict.score && (
+                    <p data-testid="learn-score">{scoreWords(verdict.score, run.trials.length)}</p>
+                  )}
                   {timeWords(level, verdict) && (
                     <p data-testid="learn-time">{timeWords(level, verdict)}</p>
                   )}
@@ -410,6 +413,9 @@ export function LevelPlayer({
               ) : (
                 <>
                   <p className="learn-result-title">Not yet.</p>
+                  {verdict.score && (
+                    <p data-testid="learn-score">{scoreWords(verdict.score, run.trials.length)}</p>
+                  )}
                   <ul>
                     {level.prediction && choice && choice !== level.prediction.answer && (
                       <li data-testid="learn-predict-wrong">
@@ -423,7 +429,11 @@ export function LevelPlayer({
                     {verdict.goals
                       .filter((goal) => !goal.ok)
                       .map((goal) => (
-                        <li key={goal.message}>{goal.message}</li>
+                        <li key={goal.message}>
+                          {goal.message}
+                          {goal.goal.points !== undefined &&
+                            ` (${goal.goal.points} ${goal.goal.points === 1 ? 'point' : 'points'})`}
+                        </li>
                       ))}
                     {verdict.notes.map((note) => (
                       <li key={note}>{note}</li>

@@ -10,6 +10,7 @@ not part of `pnpm test` or CI: they need a browser and a served build. Each prin
 | `learn_own_versions.py` | ADR 0023 D11-D13: a loaded proof run again, versions of the mat, predict levels                                                                                                                                                                     |
 | `learn_own_more.py`     | ADR 0023 D14-D16: a level driven by a recording of the controller (a fake gamepad), blocks of your own, guides                                                                                                                                      |
 | `learn_parking.py`      | Learn unit 12 ([ADR 0022](../../docs/adr/0022-learn-course.md)): its levels load their own robot, with the parking sensor, and pass in the simulation's worker; other levels keep the claw robot                                                    |
+| `learn_tables.py`       | Learn unit 13, Competition tables (ADR 0022): the map lists it, a level's title is the page's heading, and the score sheet shows a run's points, failed and passed, the lowest over the versions of the mat, with parking counted only after a job  |
 
 They need Python 3.10+, `websocket-client` and Pillow (as `scripts/docs-pictures/` does, whose
 `Page` they use), and Chromium or Chrome:
@@ -22,6 +23,7 @@ python3 scripts/e2e/learn_own_level.py http://127.0.0.1:3399
 python3 scripts/e2e/learn_own_versions.py http://127.0.0.1:3399
 python3 scripts/e2e/learn_own_more.py http://127.0.0.1:3399
 python3 scripts/e2e/learn_parking.py http://127.0.0.1:3399
+python3 scripts/e2e/learn_tables.py http://127.0.0.1:3399
 ```
 
 Each starts its own browser with a fresh profile, so it never touches anyone's programs. The
