@@ -478,6 +478,9 @@ asked for more levels, nicer scenes and a 3D view that does more with the GPU.
 - Unit 12, before its guide: 12-6 Near or far? (if the wall is closer than 300 mm drive away into
   the garden, else park; two versions of the mat, each with its own goal) and 12-7 Steps too big
   (a fix: 200 mm steps reach the wall before the robot looks again). The guide is now 12-8.
+- Unit 7, before its guide: 7-8 Where will it go? (a prediction: the card says blue, the program
+  turns right) and 7-9 Fetch! (bring the parcel back home, driving backward). The guide is now
+  7-10. 110 levels.
 
 ## Not yet decided, or not built
 
@@ -500,7 +503,7 @@ asked for more levels, nicer scenes and a 3D view that does more with the GPU.
   guides for the units where the real world differs most from the screen: 3-9 Colours for real
   (paper and light), 4-9 A road for real (tape and floors), 7-8 A real parcel (two 2 × 4 bricks
   side by side, four layers high; the claw opened by hand first) and 8-8 The real controller
-  (paired with the hub). 71 levels.
+  (paired with the hub). 71 levels. ➡️ 7-8 A real parcel is 7-10 since 2026-12-05 (two levels went before it).
   Then 10-7 The mission for real: Busy day printed or laid out, real parcels, timed, with every
   version of the cards; 2-9 A square for real (four small errors add up: does the square close?)
   and 9-7 Sure for real (a fixed drive against one that lines up, the robot put down turned on
