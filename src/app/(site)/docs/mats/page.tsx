@@ -5,7 +5,7 @@ import { Shot } from '@/components/docs/Shot';
 import { PROJECT_NAME } from '@/lib/project';
 
 export const metadata: Metadata = {
-  title: `Mats – ${PROJECT_NAME}`,
+  title: `Mats – Docs – ${PROJECT_NAME}`,
   description:
     'Put a competition mat on the screen, place a robot on it, draw a path that finds its place on lines and walls, and try a block program on the mat before the real run.',
 };

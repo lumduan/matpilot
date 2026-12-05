@@ -5,7 +5,7 @@ import { Shot } from '@/components/docs/Shot';
 import { PROJECT_NAME } from '@/lib/project';
 
 export const metadata: Metadata = {
-  title: `For grown-ups – ${PROJECT_NAME}`,
+  title: `For grown-ups – Docs – ${PROJECT_NAME}`,
   description:
     'For the adults helping: what MatPilot sends where, saving a team’s work on GitHub, the AI helper and its key, and checking a computer.',
 };

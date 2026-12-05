@@ -231,7 +231,7 @@ export function LevelPlayer({
   return (
     <main className="learn-level" data-testid="learn-level" data-level={level.id}>
       <header className="studio-bar">
-        <StudioBrand current="learn" />
+        <StudioBrand current="learn" heading={false} />
         <div className="studio-actions">
           <Link href={place.back.href} className="button button-small" data-testid="learn-map-link">
             {place.back.label}
@@ -244,10 +244,10 @@ export function LevelPlayer({
           <p className="learn-unit">
             {place.line} · <span className="learn-kind">{KIND_WORDS[level.kind]}</span>
           </p>
-          <h2 id="learn-title">
+          <h1 id="learn-title">
             {place.number && <span className="learn-number">{place.number}</span>} {level.title}
             {mine.passed && <Stars count={mine.stars} label="your best" />}
-          </h2>
+          </h1>
           {note}
           {level.story.trim() && <p className="learn-story">{level.story}</p>}
           <p className="learn-goal" data-testid="learn-goal">

@@ -9,7 +9,7 @@ import { DEFAULT_LINE, LINE_SEARCH_DEFAULT_MM } from '@/lib/robots/line-program'
 import { WALL_PUSH_DEFAULT } from '@/lib/robots/wall-program';
 
 export const metadata: Metadata = {
-  title: `Blocks – ${PROJECT_NAME}`,
+  title: `Blocks – Docs – ${PROJECT_NAME}`,
   description:
     'The Blocks page with pictures: the categories, Run and Stop, the picture fields, several motors at once, a motor that turns until something stops it, finding the robot’s place on a line, following a line with one colour sensor or two, lining up on a line, squaring up on a wall, if, else and switch, Python, tabs, Undo, Save and Load.',
 };

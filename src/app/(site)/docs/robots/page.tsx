@@ -7,7 +7,7 @@ import { MeasureHelp } from '@/components/robots/MeasureHelp';
 import { PROJECT_NAME } from '@/lib/project';
 
 export const metadata: Metadata = {
-  title: `Robots – ${PROJECT_NAME}`,
+  title: `Robots – Docs – ${PROJECT_NAME}`,
   description:
     'Describe your robot to MatPilot: its size, wheels, motors and sensors, measured with a ruler, on the floor, or from a LEGO® model built in BrickLink Studio.',
 };
