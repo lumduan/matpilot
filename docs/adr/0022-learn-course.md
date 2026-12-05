@@ -461,6 +461,24 @@ back, like a car's parking sensor, on port F (the one free port):
 - Like unit 11's, these levels offer no "Make your own version": a made level's robot is the
   claw robot.
 
+**The town's look, and five more levels** (2026-12-05, afternoon; 108 levels). The operator
+asked for more levels, nicer scenes and a 3D view that does more with the GPU.
+
+- The 3D view draws the robot's still parts as one mesh per material, keeps the claw's fingers
+  apart, and draws the shadows again only when something moves: one frame of 1-1 went from 1174
+  draw calls and 0.95 million triangles to 140 and 0.47 million (PR #145). A computer with two
+  GPUs draws it with the faster one.
+- The town (Learn levels only; the Mats page's runs are as before): a sky behind it, the mat on a
+  light wooden table, houses with a gabled roof, windows and a chimney, and fuller trees of
+  different sizes. The sun stays white, so the mat stays the white of paper. Every map picture is
+  retaken.
+- Unit 11: 11-6 Squares that grow (a variable as a block's input), 11-7 The numbers swapped (a
+  fix: a use of "drive" with its two numbers the wrong way round) and 11-8 Stairs of any size
+  ("step with up along").
+- Unit 12, before its guide: 12-6 Near or far? (if the wall is closer than 300 mm drive away into
+  the garden, else park; two versions of the mat, each with its own goal) and 12-7 Steps too big
+  (a fix: 200 mm steps reach the wall before the robot looks again). The guide is now 12-8.
+
 ## Not yet decided, or not built
 
 - **A live controller in the simulation.** ➡️ Unit 8 is built with recorded controllers (see

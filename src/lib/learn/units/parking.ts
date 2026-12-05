@@ -6,6 +6,7 @@
  */
 import {
   closerThan,
+  ifElse,
   move,
   offer,
   repeatUntil,
@@ -45,6 +46,12 @@ const PARK_GOALS: readonly Goal[] = [{ kind: 'robot-in', zone: 'space' }, { kind
 
 /** Back up until the wall is closer than `mm`, in one go. */
 const backUpTo = (mm: number) => [startMoving('BACKWARD'), waitUntil(closerThan(mm)), stopMoving()];
+
+/** 12-6's mat: the parking space by the wall, and the garden further out. */
+const NEAR_FAR = walled([
+  zone('garden', 'garden', 'goal', 'green', 560, 380, 140, 140),
+  zone('space', 'parking space', 'goal', 'blue', 170, 370, 110, 160),
+]);
 
 /** 12-5's garage, up beside the wall. */
 const GARAGE_SCENE = walled([
@@ -193,6 +200,61 @@ const levels: Level[] = [
     ],
     solution: [...backUpTo(100), turn(-90), move(400)],
     blind: [move(476, 'BACKWARD'), turn(-90), move(400)],
+  },
+  {
+    id: 'parking-7',
+    unit: 'parking',
+    title: 'Near or far?',
+    kind: 'build',
+    robot: 'parking',
+    story:
+      'Sometimes the robot is put down close to the wall, sometimes far from it. Close to the wall, it should drive away into the garden; far from it, it should back up and park. The parking sensor can tell which.',
+    goal: 'If the wall is closer than 300 mm, drive forward 300 mm into the garden; if not, back up and park.',
+    label: 'Put down far from the wall',
+    scene: NEAR_FAR,
+    start: { xMm: 800, yMm: 450, headingDeg: 0 },
+    trials: [
+      {
+        label: 'Put down near the wall',
+        scene: NEAR_FAR,
+        goals: [{ kind: 'robot-in', zone: 'garden' }, { kind: 'no-bump' }],
+        start: { xMm: 330, yMm: 450, headingDeg: 0 },
+      },
+    ],
+    blocks: [...BACK_UP_BLOCKS, offer(ifElse()), offer(closerThan(300)), offer(move(100))],
+    program: [],
+    goals: PARK_GOALS,
+    best: 7,
+    hints: [
+      'An “if … else” block: its question is “distance sensor F is closer than 300 mm”.',
+      'If yes: move forward 300 mm. Else: back up until the wall is closer than 100 mm, as in 12-1.',
+      'if distance sensor F is closer than 300 mm: move forward 300 mm; else: start moving backward, wait until distance sensor F is closer than 100 mm, stop moving.',
+    ],
+    solution: [ifElse(closerThan(300), [move(300)], backUpTo(100))],
+    // Always parks: right when put down far, wrong when put down near.
+    blind: backUpTo(100),
+  },
+  {
+    id: 'parking-8',
+    unit: 'parking',
+    title: 'Steps too big',
+    kind: 'fix',
+    robot: 'parking',
+    story:
+      'This robot backs up in steps and looks after each one, as in 12-2. But its steps are 200 mm long: between two looks it drives right into the wall.',
+    goal: 'Make the steps small enough that the robot stops in the parking space without touching the wall.',
+    scene: spaceScene(170),
+    start: { xMm: 700, yMm: 450, headingDeg: 0 },
+    blocks: [offer(repeatUntil()), offer(closerThan(100)), offer(move(20, 'BACKWARD'))],
+    program: [repeatUntil(closerThan(100), [move(200, 'BACKWARD')])],
+    goals: PARK_GOALS,
+    best: 3,
+    hints: [
+      'The robot only looks between two steps. How far can it go in one step?',
+      'With 20 mm steps, it never goes more than 20 mm past where it should stop.',
+      'repeat until distance sensor F is closer than 100 mm: move backward 20 mm.',
+    ],
+    solution: [repeatUntil(closerThan(100), [move(20, 'BACKWARD')])],
   },
   {
     id: 'parking-6',
