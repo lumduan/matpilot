@@ -129,6 +129,8 @@ export const OWN_LIMITS = {
   obstacleMaxHeightMm: 200,
   secondsMin: 5,
   secondsMax: 180,
+  /** A goal's points, on a competition table's score sheet (D17). */
+  pointsMax: 500,
   /** Versions of the mat, the first included (D12). */
   versions: 4,
   question: 100,
@@ -678,13 +680,17 @@ export function fingerprint(level: OwnLevel): string {
   const decides = canonical({
     scene: level.scene,
     start: level.start,
-    goals: level.goals,
+    goals: level.goals.map(unscored),
     blocks: [...level.blocks].sort(),
     variables: level.variables,
     seconds: level.seconds,
     trials:
       level.trials.length > 0
-        ? level.trials.map(({ scene, start, goals }) => ({ scene, start, goals }))
+        ? level.trials.map(({ scene, start, goals }) => ({
+            scene,
+            start,
+            goals: goals.map(unscored),
+          }))
         : undefined,
     prediction: asked
       ? { choices: asked.choices, answer: asked.answer, program: programBody(level.program) }
@@ -1012,6 +1018,28 @@ export const withoutProof = (level: OwnLevel): OwnLevel => ({
   provedFor: null,
 });
 
+/**
+ * A goal without its points (D17): points say what a run scored, not whether it passed, so
+ * changing them leaves a level's proof standing.
+ */
+export function unscored(goal: Goal): Goal {
+  const { points, bonus, afterAJob, ...rest } = goal;
+  void points;
+  void bonus;
+  void afterAJob;
+  return rest as Goal;
+}
+
+/** A goal's points, and how they count (D17), as `was` had them. */
+const scoring = (was: Goal | undefined): Partial<Goal> =>
+  was?.points === undefined
+    ? {}
+    : {
+        points: was.points,
+        ...(was.bonus ? { bonus: true as const } : {}),
+        ...(was.afterAJob ? { afterAJob: true as const } : {}),
+      };
+
 /** The goals' kinds as the maker's list names them. */
 export const GOAL_KIND_WORDS: readonly (readonly [Goal['kind'], string])[] = [
   ['robot-in', 'The robot stops in a zone'],
@@ -1030,6 +1058,10 @@ export const GOAL_KIND_WORDS: readonly (readonly [Goal['kind'], string])[] = [
 
 /** A goal of this kind, naming the mat's first zone and parcel, and the level's first block. */
 export function goalOfKind(kind: Goal['kind'], level: OwnLevel, was?: Goal): Goal {
+  return { ...goalOfKindOnly(kind, level, was), ...scoring(was) } as Goal;
+}
+
+function goalOfKindOnly(kind: Goal['kind'], level: OwnLevel, was?: Goal): Goal {
   const zone =
     (was && 'zone' in was ? was.zone : undefined) ??
     level.scene.zones.find((each) => each.kind === 'goal')?.id ??

@@ -226,7 +226,9 @@ export default function LearnDocs() {
             <strong>Goals:</strong> what a run must do to pass: stop in a zone, keep off one, pass
             over one, get a parcel into one (or the whole parcel inside it, or off it), leave a
             parcel where it is, carry a parcel with the claw, never bump into anything, end facing a
-            way, or use a kind of block.
+            way, or use a kind of block. A goal can have <strong>Points</strong> too, for a score
+            sheet as the competition tables have: a job’s, a bonus’s (they always count), or
+            parking’s (only after a job has scored). The result then shows the score.
           </li>
           <li>
             <strong>Blocks:</strong> the blocks the level gives. Fewer blocks make it harder.

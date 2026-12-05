@@ -18,6 +18,7 @@ import {
   goalSentence,
   headingWords,
   newPrediction,
+  unscored,
   versionName,
   versionsOf,
   type OwnKind,
@@ -920,6 +921,7 @@ export function GoalsPanel({ level, onChange }: { level: OwnLevel; onChange: Cha
                 ))}
               </select>
             )}
+            <GoalPoints goal={goal} index={index} onChange={(next) => setGoal(index, next)} />
             <button
               type="button"
               className="link-button"
@@ -939,6 +941,57 @@ export function GoalsPanel({ level, onChange }: { level: OwnLevel; onChange: Cha
         >
           Add a goal
         </button>
+      )}
+    </div>
+  );
+}
+
+/**
+ * A goal's points on a score sheet, as the competition tables have (ADR 0023 D17): none, or
+ * some, counted when done, as a bonus (always), or only after a job (parking, as WRO's rules
+ * have it). Points change what a run scores, not whether it passes.
+ */
+function GoalPoints({
+  goal,
+  index,
+  onChange,
+}: {
+  goal: Goal;
+  index: number;
+  onChange: (goal: Goal) => void;
+}) {
+  const counts = goal.bonus ? 'bonus' : goal.afterAJob ? 'after' : 'job';
+  return (
+    <div className="maker-row">
+      <NumberField
+        label="Points"
+        value={goal.points ?? 0}
+        min={0}
+        max={OWN_LIMITS.pointsMax}
+        step={5}
+        unit=""
+        testId={`maker-goal-points-${index}`}
+        onChange={(points) =>
+          onChange(points > 0 ? { ...goal, points: Math.round(points) } : unscored(goal))
+        }
+      />
+      {goal.points !== undefined && (
+        <select
+          className="field-input"
+          value={counts}
+          aria-label="How the points count"
+          data-testid={`maker-goal-counts-${index}`}
+          onChange={(event) => {
+            const base = { ...unscored(goal), points: goal.points } as Goal;
+            if (event.target.value === 'bonus') onChange({ ...base, bonus: true });
+            else if (event.target.value === 'after') onChange({ ...base, afterAJob: true });
+            else onChange(base);
+          }}
+        >
+          <option value="job">A job</option>
+          <option value="bonus">A bonus: always counts</option>
+          <option value="after">Only after a job (parking)</option>
+        </select>
       )}
     </div>
   );

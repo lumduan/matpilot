@@ -15,12 +15,14 @@ import {
   renameVersion,
   versionView,
   fingerprint,
+  goalOfKind,
   levelProblems,
   ownToLevel,
   newOwnLevel,
   newParcel,
   newRoad,
   newZone,
+  unscored,
   type OwnLevel,
 } from './own-level';
 import { programWorkspace } from './program';
@@ -85,7 +87,7 @@ describe('a made level’s file', () => {
   it('refuses what is not a level, or is from a newer MatPilot, or is too large', () => {
     expect(refused('{')).toBe('This file is not a MatPilot level (it is not JSON).');
     expect(refused('{"format":"matpilot-mat"}')).toBe('This file is not a MatPilot level.');
-    expect(refused('{"format":"matpilot-level","version":4}')).toMatch(/newer MatPilot/);
+    expect(refused('{"format":"matpilot-level","version":5}')).toMatch(/newer MatPilot/);
     expect(refused(' '.repeat(MAX_LEVEL_FILE_BYTES + 1))).toMatch(/too large/);
   });
 
@@ -544,5 +546,79 @@ describe('a made level kept in this browser, and its file (review of D14-D16)', 
     expect(JSON.parse(levelFileText({ ...full(), blocks: ['move', 'forever'] }, NOW)).version).toBe(
       3,
     );
+  });
+});
+
+describe('a level file with a competition table’s goals and points (ADR 0023 D17)', () => {
+  const scored = (): OwnLevel => {
+    const level = full();
+    const zone = level.scene.zones[0]!.id;
+    const parcel = level.scene.parcels[0]!.id;
+    const made: OwnLevel = {
+      ...level,
+      goals: [
+        { kind: 'parcel-inside', parcel, zone, points: 40 },
+        { kind: 'parcel-still', parcel, points: 10, bonus: true },
+        { kind: 'robot-in', zone, points: 20, afterAJob: true },
+        { kind: 'parcel-off', parcel, zone },
+      ],
+    };
+    return { ...made, provedFor: fingerprint(made) };
+  };
+
+  it('is version 4, and opens as the level it was saved from', () => {
+    const level = scored();
+    expect(JSON.parse(levelFileText(level, NOW)).version).toBe(4);
+    expect(parseLevelFile(levelFileText(level, NOW))).toEqual({ ok: true, level });
+    // The new goals alone need version 4 too: a page from before does not know them.
+    const kinds: OwnLevel = { ...level, goals: level.goals.map(unscored) };
+    expect(JSON.parse(levelFileText(kinds, NOW)).version).toBe(4);
+    expect(JSON.parse(levelFileText(full(), NOW)).version).toBe(1);
+  });
+
+  it('refuses points it cannot have, and drops a bonus that also waits for a job', () => {
+    const file = (points: unknown, extra: Record<string, unknown> = {}) => {
+      const data = JSON.parse(levelFileText(scored(), NOW)) as {
+        level: { goals: Record<string, unknown>[] };
+      };
+      data.level.goals[0] = { ...data.level.goals[0], points, ...extra };
+      return JSON.stringify(data);
+    };
+    expect(refused(file(-5))).toContain('Goal 1’s points');
+    expect(refused(file(100_000))).toContain('Goal 1’s points');
+    expect(refused(file('ten'))).toContain('Goal 1’s points');
+    const read = parseLevelFile(file(30, { bonus: true, afterAJob: true }));
+    if (!read.ok) throw new Error(read.message);
+    expect(read.level.goals[0]).toEqual({
+      kind: 'parcel-inside',
+      parcel: scored().scene.parcels[0]!.id,
+      zone: scored().scene.zones[0]!.id,
+      points: 30,
+      bonus: true,
+    });
+  });
+
+  it('keeps a proof when only the points change: they say what a run scored, not if it passed', () => {
+    const level = scored();
+    const morePoints: OwnLevel = {
+      ...level,
+      goals: level.goals.map((goal) => (goal.points ? { ...goal, points: goal.points * 2 } : goal)),
+    };
+    expect(fingerprint(morePoints)).toBe(fingerprint(level));
+    expect(fingerprint({ ...level, goals: level.goals.map(unscored) })).toBe(fingerprint(level));
+    // Another goal is another level.
+    expect(fingerprint({ ...level, goals: level.goals.slice(1) })).not.toBe(fingerprint(level));
+  });
+
+  it('keeps a goal’s points when its kind changes in the maker', () => {
+    const level = scored();
+    const was = level.goals[2]!;
+    expect(goalOfKind('visit', level, was)).toEqual({
+      kind: 'visit',
+      zone: level.scene.zones[0]!.id,
+      points: 20,
+      afterAJob: true,
+    });
+    expect(goalOfKind('no-bump', level)).toEqual({ kind: 'no-bump' });
   });
 });

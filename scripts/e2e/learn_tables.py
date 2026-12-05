@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """End-to-end check of Learn unit 13 (Competition tables, ADR 0022) on the built site, in headless
 Chromium: the map lists the unit, a level's title is the page's heading, and the score sheet shows
-the points of a run, when it fails and when it passes, over every version of the mat.
+the points of a run, when it fails and when it passes, over every version of the mat; made levels
+keep a level's points, show them in the maker, and score their runs (ADR 0023 D17).
 
 Usage: learn_tables.py http://127.0.0.1:3399   (CHROME names the browser)
 """
@@ -132,6 +133,31 @@ def run(page):
     check("13-6: a program that guesses room 2 does not pass", result == "fail", words)
     check("... and scores the lowest version's 10 points",
           score == "Score: 10 of 100 points, the lowest of the 3 versions of the mat.", score)
+
+    # Make your own version of 13-1 (ADR 0023 D17): its goals keep their points.
+    page.eval("localStorage.clear()")
+    page.go(f"{BASE}/learn/tables-1")
+    page.until(f"!!{T('learn-remix')} && !{T('learn-remix')}.disabled", timeout=60)
+    page.click(T("learn-remix"))
+    page.until("location.pathname.startsWith('/learn/make')")
+    page.until(f"!!{T('maker-mat')}")
+    page.wait(1.0)
+    made_id = page.eval("new URLSearchParams(location.search).get('level')")
+    made = next(level for level in page.eval(
+        "JSON.parse(localStorage.getItem('matpilot.learn.own.v1') || '{\"levels\":[]}').levels") if level["id"] == made_id)
+    points = [goal.get("points") for goal in made["goals"]]
+    check("your own version of 13-1 keeps its points", points == [30, 20, None, 10, 10, 30], json.dumps(made["goals"]))
+    check("... and parking still waits for a job", made["goals"][5].get("afterAJob") is True, json.dumps(made["goals"][5]))
+    page.click(T("maker-tab-goals"))
+    page.wait(0.5)
+    check("the Goals tab shows a goal's points", page.eval(f"{T('maker-goal-points-0')}.value") == "30")
+    check("... and how they count", page.eval(f"{T('maker-goal-counts-5')}.value") == "after")
+    page.click(T("maker-try"))
+    page.until("location.pathname.startsWith('/learn/play')")
+    page.until(f"{T('mat-3d')}?.dataset.status === 'ready' && !{T('learn-run')}.disabled", timeout=120)
+    page.wait(1.0)
+    result, words, score = run_level(page)
+    check("Try it scores the made level's run too", score.startswith("Score: 20 of 100 points."), score or words)
 
 
 def main():
