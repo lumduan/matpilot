@@ -34,10 +34,11 @@ import type { Obstacle, Parcel, Road, Scene, SceneColour, Zone, ZoneKind } from 
 export const LEVEL_FILE_FORMAT = 'matpilot-level';
 /**
  * The newest version this page reads and writes. Version 2 (ADR 0023, amended) adds versions of
- * the mat and predict levels; version 3, recordings, blocks of your own and guides (D14-D16). A
- * level is written in the lowest version that holds it, so a page loaded before opens it.
+ * the mat and predict levels; version 3, recordings, blocks of your own and guides (D14-D16);
+ * version 4, the competition tables' goals and points (D17). A level is written in the lowest
+ * version that holds it, so a page loaded before opens it.
  */
-export const LEVEL_FILE_VERSION = 3;
+export const LEVEL_FILE_VERSION = 4;
 export const LEVEL_FILE_EXTENSION = LEVEL_FILES.extension;
 /** Larger than any made level (two programs of the most blocks, and the words). */
 export const MAX_LEVEL_FILE_BYTES = 1_000_000;
@@ -54,11 +55,19 @@ const VERSION_3_BLOCKS: readonly string[] = [
   'controller-motor',
 ];
 
+/** The goals a version 4 file brings (D17): a page from before does not know them. */
+const VERSION_4_GOALS: readonly Goal['kind'][] = ['parcel-inside', 'parcel-off', 'parcel-still'];
+
 /**
- * The version a level's file needs: 3 with a recording, blocks of your own, their blocks or the
- * controller's, or a guide's steps; 2 with versions of the mat or a question; else 1.
+ * The version a level's file needs: 4 with a competition table's goals or points; 3 with a
+ * recording, blocks of your own, their blocks or the controller's, or a guide's steps; 2 with
+ * versions of the mat or a question; else 1.
  */
-export function levelFileVersion(level: OwnLevel): 1 | 2 | 3 {
+export function levelFileVersion(level: OwnLevel): 1 | 2 | 3 | 4 {
+  const goals = [...level.goals, ...level.trials.flatMap((trial) => trial.goals)];
+  if (goals.some((goal) => VERSION_4_GOALS.includes(goal.kind) || goal.points !== undefined)) {
+    return 4;
+  }
   if (
     level.controller !== null ||
     level.functions.length > 0 ||
@@ -295,6 +304,21 @@ const GOAL_KINDS: readonly Goal['kind'][] = [
  * (`levelProblems`), as the maker shows it while a goal's zone is still to choose.
  */
 function readGoal(value: unknown, index: number): Goal {
+  const goal = readGoalKind(value, index);
+  const what = `Goal ${index + 1}`;
+  const v = value as Record<string, unknown>;
+  if (v.points === undefined) return goal;
+  const points = count(v.points, 0, OWN_LIMITS.pointsMax, `${what}’s points`);
+  return {
+    ...goal,
+    points: Math.round(points),
+    ...(v.bonus === true ? { bonus: true as const } : {}),
+    ...(v.afterAJob === true && v.bonus !== true ? { afterAJob: true as const } : {}),
+  };
+}
+
+/** A goal's kind and what it names. */
+function readGoalKind(value: unknown, index: number): Goal {
   const what = `Goal ${index + 1}`;
   if (!isObject(value)) throw new Bad(`${what} is not a goal.`);
   const kind = oneOf(value.kind, GOAL_KINDS, `${what}’s kind`);

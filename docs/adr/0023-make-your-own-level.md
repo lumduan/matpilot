@@ -303,11 +303,38 @@ The maintainer's answer to the second report's question: made levels may have "à
   page from before it refuses the file, saying it is from a newer MatPilot, instead of dropping
   what it does not know; otherwise version 1 or 2, as before.
 
+## Amendment 2026-12-05 (night): a competition table's goals and points
+
+The Learn course gained unit 13, Competition tables (ADR 0022): WRO-style jobs on a full-size
+table, with a score sheet. The maintainer asked for that unit, not for this amendment; it follows
+D2 ("every goal the course has") and D10 (a course level can be remixed), so that a made level
+can be a competition table too. **To be reviewed by the maintainer.**
+
+- **D17. A made level's goals can carry points, and has the three goals unit 13 added.**
+  - The goals: the whole parcel inside a zone, a parcel off a zone, and a parcel left where it
+    is (within 15 mm).
+  - Each goal has **Points** in the Goals tab, 0 to 500. With 0 the goal has none, as before. A
+    goal with points says how they count:
+    - **A job**: when it is done;
+    - **A bonus**: always, when it is done, but it is not a job;
+    - **Only after a job (parking)**: when it is done and a job has scored too, as WRO's rules
+      give parking.
+  - A level with points shows its score after every run, as unit 13's do: "Score: 60 of 100
+    points", the lowest over its versions of the mat. It still passes only when every goal is
+    done.
+  - Points are not in the proof's fingerprint (D11): they change what a run scores, not whether
+    it passes, so changing them leaves the level proved.
+  - Make your own version of a unit 13 level keeps its points.
+  - **The file (D6)** is version 4 when a goal has points or is one of the three new goals.
+    `levelFileVersion` was not raised when PR #156 added the goals, so for one night a file with
+    one of them said version 1: a page from before then refuses such a file because it does not
+    know the goal, not because the file is newer.
+
 ## How it fits together
 
     src/lib/learn/own-level.ts   OwnLevel, limits, new pieces, ownToLevel, fingerprint, problems
     src/lib/learn/own-blocks.ts  the blocks a made level may offer, and the block types they allow
-    src/lib/learn/own-file.ts    the .matpilot-level.json file: text, parse and check
+    src/lib/learn/own-file.ts    the .matpilot-level.json file: text, parse and check (version 4)
     src/lib/learn/own-edit.ts    the maker's mat: choosing, dragging, adding and removing pieces
     src/lib/learn/own-remix.ts   a course level copied into a made level (D10)
     src/lib/learn/own-proof.ts   a loaded level's proof run again in the simulation (D11)
