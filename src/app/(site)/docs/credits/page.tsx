@@ -4,7 +4,7 @@ import { LDRAW, MATPILOT_SOURCE, OTHER_CREDITS, STUDIO } from '@/lib/links';
 import { PROJECT_NAME, TRADEMARK_DISCLAIMER } from '@/lib/project';
 
 export const metadata: Metadata = {
-  title: `Credits – ${PROJECT_NAME}`,
+  title: `Credits – Docs – ${PROJECT_NAME}`,
   description:
     'The work MatPilot is built on: Pybricks, the LDraw Parts Library, BrickLink Studio, Blockly, MicroPython, three.js, PDF.js and more.',
 };

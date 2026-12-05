@@ -23,7 +23,7 @@ import {
 import { WALL_PUSH_DEFAULT, WALL_SECONDS_DEFAULT } from '@/lib/robots/wall-program';
 
 export const metadata: Metadata = {
-  title: `Lines and walls – ${PROJECT_NAME}`,
+  title: `Lines and walls – Docs – ${PROJECT_NAME}`,
   description:
     'Find the robot’s place again on the Mats page: pick the line and measure it on the real mat, drive to a line, follow it with one colour sensor or two, line up on it, square up on the wall, see how sure the robot is, and make the moves blocks.',
 };

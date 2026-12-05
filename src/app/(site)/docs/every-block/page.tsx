@@ -13,7 +13,7 @@ import { BLOCK_SYNONYMS } from '@/lib/blocks/words';
 import { PROJECT_NAME } from '@/lib/project';
 
 export const metadata: Metadata = {
-  title: `Every block – ${PROJECT_NAME}`,
+  title: `Every block – Docs – ${PROJECT_NAME}`,
   description:
     'Every MatPilot block: what it does, when to use it, the Python it makes, and which blocks look alike, such as print and write.',
 };
