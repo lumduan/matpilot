@@ -2,16 +2,27 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useRef } from 'react';
 import { DocsSearch } from './DocsSearch';
 import { DOC_PAGES } from './pages';
 
-/** The Docs' own menu, with their search: beside the page on a wide screen, above it on a phone. */
+/**
+ * The Docs' own menu, with their search: beside the page on a wide screen, above it on a phone,
+ * where it is one row that scrolls sideways, with this page's link brought into view.
+ */
 export function DocsNav() {
   const path = (usePathname() ?? '/docs').replace(/\/$/, '') || '/docs';
+  const list = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    const row = list.current;
+    const here = row?.querySelector<HTMLElement>('a[aria-current="page"]');
+    if (!row || !here || row.scrollWidth <= row.clientWidth) return;
+    row.scrollLeft = here.offsetLeft - (row.clientWidth - here.offsetWidth) / 2;
+  }, [path]);
   return (
     <nav className="docs-nav" aria-label="Docs">
       <DocsSearch />
-      <ol>
+      <ol ref={list}>
         {DOC_PAGES.map((page) => (
           <li key={page.href}>
             <Link

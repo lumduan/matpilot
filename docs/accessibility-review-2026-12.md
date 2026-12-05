@@ -50,7 +50,7 @@ The Docs pictures were retaken where these changed what they show.
   was a hidden "Learn" and the level's title an `h2`; the level's title is now the `h1`.
 - **Smaller items**: undo and redo drawn over the top of the program on a narrow screen; the
   device bar's line cut off on a phone; the Docs' menu takes four rows above each page on a
-  phone; the same page titles for an editor and its Docs page (➡️ fixed 2026-12-05 night: a Docs page's
+  phone (➡️ fixed 2026-12-06: one row that scrolls sideways, this page's link brought into view); the same page titles for an editor and its Docs page (➡️ fixed 2026-12-05 night: a Docs page's
   title is "Robots – Docs – MatPilot"); number fields in blocks open a
   letter keyboard on a phone (Blockly's field editor; left: iOS's number keyboards have no minus
   sign, and most of the blocks' numbers may be negative); dialogs open with the focus on Close.
