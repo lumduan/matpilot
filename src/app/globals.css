@@ -5118,10 +5118,27 @@ code {
     position: static;
   }
 
+  /* One row that scrolls sideways, not four rows above every page (accessibility review). */
   .docs-nav ol {
+    position: relative;
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     gap: 0.25rem;
+    overflow-x: auto;
+    padding-bottom: 0.3rem;
+    scrollbar-width: thin;
+  }
+
+  .docs-nav li {
+    flex: none;
+  }
+
+  .docs-nav ol a {
+    white-space: nowrap;
+  }
+
+  .docs-nav ol a[aria-current='page'] {
+    box-shadow: inset 0 -3px 0 var(--accent);
   }
 }
 
