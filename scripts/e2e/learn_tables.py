@@ -95,8 +95,8 @@ def run(page):
     page.until("document.body.textContent.includes('Competition tables')", timeout=30)
     check("the map lists unit 13, Competition tables",
           page.eval("document.body.textContent.includes('Competition tables')"))
-    check("the map links all nine of its levels",
-          page.eval("[1,2,3,4,5,6,7,8,9].every(n => document.querySelector(`a[href$='/learn/tables-${n}']`))"))
+    check("the map links all ten of its levels",
+          page.eval("[1,2,3,4,5,6,7,8,9,10].every(n => document.querySelector(`a[href$='/learn/tables-${n}']`))"))
 
     # 13-1 with nothing under "when the program starts": not passed, but the barriers score.
     open_level(page, "tables-1")

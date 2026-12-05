@@ -491,7 +491,8 @@ asked for more levels, nicer scenes and a 3D view that does more with the GPU.
   recording read by a one-stick program; the triggers do nothing, so the robot only turns on the
   spot and stays in the depot). 113 levels.
 
-**Unit 13, Competition tables: the special unit** (2026-12-05, night; 122 levels in 14 units).
+**Unit 13, Competition tables: the special unit** (2026-12-05, night; 122 levels in 14 units;
+➡️ 123 since 2026-12-06).
 The operator asked for levels made like old WRO problems, "as the last levels or a special". A
 read of WRO's own game rules for every season since 2014 (wro-association.org, previous
 challenges: the Elementary and Junior rules of 2014-2026) gave the kinds of job that come back
@@ -526,7 +527,11 @@ mat, pieces or words.
   | 13-6 Water where the fire is | a piece carried from the start, to the room a card marks      | 2016, 2021, 2022     |
   | 13-7 The surprise rule       | a fix: a rule given out on the day                            | every season         |
   | 13-8 Full marks              | all of it on one table                                        |                      |
-  | 13-9 A table for real        | a guide: a table at home, a judge, a bag of cards, three runs |                      |
+  | 13-9 Bring the right tool    | a colour is a number (a variable): how far to go, and back    | 2015                 |
+  | 13-10 A table for real       | a guide: a table at home, a judge, a bag of cards, three runs |                      |
+
+  ➡️ 13-9 Bring the right tool was added on 2026-12-06 (123 levels). The guide was 13-9 before
+  it and is 13-10 now.
 
 - **Found while building it: where a parcel stands decides whether the claw grips it.** With
   the parcel 80 mm ahead of the wheels, the claw gripped it at some places on the table and not at
