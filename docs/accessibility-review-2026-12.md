@@ -46,14 +46,18 @@ The Docs pictures were retaken where these changed what they show.
   search box into the workspace. Typing in Search opens the blocks, which Tab then reaches. Not
   fixed: it is Blockly's keyboard navigation, and needs a look at how the search box takes the
   toolbox's place.
-- ➡️ **Fixed 2026-12-05 night** (PR below): **levels' headings**: on a level page the page's `h1`
+- ➡️ **Fixed 2026-12-05 night** (PR #155): **levels' headings**: on a level page the page's `h1`
   was a hidden "Learn" and the level's title an `h2`; the level's title is now the `h1`.
-- **Smaller items**: undo and redo drawn over the top of the program on a narrow screen; the
-  device bar's line cut off on a phone; the Docs' menu takes four rows above each page on a
-  phone (➡️ fixed 2026-12-06: one row that scrolls sideways, this page's link brought into view); the same page titles for an editor and its Docs page (➡️ fixed 2026-12-05 night: a Docs page's
-  title is "Robots – Docs – MatPilot"); number fields in blocks open a
-  letter keyboard on a phone (Blockly's field editor; left: iOS's number keyboards have no minus
-  sign, and most of the blocks' numbers may be negative); dialogs open with the focus on Close.
+- **Smaller items:**
+  - undo and redo drawn over the top of the program on a narrow screen (open);
+  - the device bar's line cut off on a phone (➡️ fixed 2026-12-06: it wraps);
+  - the Docs' menu took four rows above each page on a phone (➡️ fixed 2026-12-06: one row that
+    scrolls sideways, with this page's link brought into view);
+  - the same page titles for an editor and its Docs page (➡️ fixed 2026-12-05 night: a Docs
+    page's title is "Robots – Docs – MatPilot");
+  - number fields in blocks open a letter keyboard on a phone (Blockly's field editor; left open:
+    iOS's number keyboards have no minus sign, and most of the blocks' numbers may be negative);
+  - dialogs open with the focus on Close (open).
 - **Passed, though small**: links and buttons between 24 and 44 px pass WCAG 2.5.8 (24 px or
   spacing) but are small for children's fingers.
 

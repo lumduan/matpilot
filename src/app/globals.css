@@ -969,6 +969,15 @@ code {
   white-space: nowrap;
 }
 
+/* On a phone the bar's line wraps instead of running off the side (accessibility review). */
+@media (max-width: 36rem) {
+  .device-bar-message {
+    flex: 1 1 12rem;
+    min-width: 0;
+    white-space: normal;
+  }
+}
+
 /* The block area and the Python. */
 .studio-body {
   position: relative;
