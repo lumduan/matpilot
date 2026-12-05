@@ -14,6 +14,10 @@
  * - A part the model places by BrickLink Studio's name is drawn from the library's file for it
  *   (./studio.ts), under the name the model uses; in a Studio export, the hub and motors in
  *   Studio's colours are drawn white, as Studio draws them (`drawnColour`).
+ * - The library's parts place each primitive that has a low-detail version (LDraw's p/8: 8
+ *   segments to a circle, not 16) as that version, which the subset carries
+ *   (scripts/ldraw-library.mjs): about half the triangles to draw (2026-12-05). Its holes keep
+ *   their names, so the axle check (./connections.ts) reads them as before.
  */
 import { fileLineName, ldrawLines, partKey } from './model';
 import type { BoxTable, PartBox } from './parts';
@@ -158,6 +162,20 @@ export async function packModel(
   own.forEach((file, index) =>
     add(index === 0 ? file.name : loaderName(file.name), file.lines.map(recolour)),
   );
+  /** A library file's lines, each primitive with a low-detail version placed as that version. */
+  const lowDetail = (lines: readonly string[]) =>
+    lines.map((line) => {
+      const t = line.trim().split(/\s+/);
+      if (t[0] !== '1' || t.length < 15) return line;
+      const name = t.slice(14).join(' ');
+      const key = partKey(name);
+      if (/^(8|48|s)\//.test(key)) return line;
+      const path = shapes.files.get(key);
+      if (!path?.startsWith('p/') || path.startsWith('p/48/') || !shapes.files.has(`8/${key}`)) {
+        return line;
+      }
+      return [...t.slice(0, 14), `8\\${name}`].join(' ');
+    });
 
   const drawn = new Set<string>();
   const asBoxes: string[] = [];
@@ -194,9 +212,10 @@ export async function packModel(
     for (const { name, key, library, lines } of fetched) {
       const loader = loaderName(name);
       if (lines) {
-        add(loader, lines);
+        const low = lowDetail(lines);
+        add(loader, low);
         drawn.add(key);
-        wanted.push(...placed(lines));
+        wanted.push(...placed(low));
         continue;
       }
       const box = boxes.parts.get(library);

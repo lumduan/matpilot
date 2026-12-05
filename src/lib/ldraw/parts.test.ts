@@ -6,8 +6,8 @@ const table = realBoxTable();
 
 describe('the size table', () => {
   it('holds every part and primitive of the pinned LDraw release', () => {
-    expect(table.release).toBe('ldraw.org Parts Update 2026-10');
-    expect(table.parts.size).toBe(27807);
+    expect(table.release).toBe('ldraw.org Parts Update 2026-11');
+    expect(table.parts.size).toBe(28078);
     // A model may place a primitive itself: the unit cube.
     expect(table.parts.get('box')).toEqual({ min: [-1, -1, -1], max: [1, 1, 1], wheel: false });
     // A 2 × 4 brick: 80 × 40 LDU, 24 LDU high plus its studs (4 LDU) above.

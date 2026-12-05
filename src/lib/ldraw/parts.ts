@@ -4,8 +4,9 @@
  * for the SPIKE Prime parts what they are: the hub, the motors and where their shaft comes out,
  * the sensors and which way they look, and the wheels.
  *
- * The SPIKE facts were read from the parts' LDraw files (LDraw Parts Update 2026-10, CC BY 4.0,
- * by Philippe Hurbain), in each part's own frame, in LDU:
+ * The SPIKE facts were read from the parts' LDraw files (LDraw Parts Update 2026-10, the same in
+ * 2026-11, which MatPilot serves since 2026-12-05; CC BY 4.0, by Philippe Hurbain), in each part's
+ * own frame, in LDU:
  * - the angular motors (54675 large, 54696p01 medium, 68488 small, and their variants) place their
  *   turning hub (u9363, u9363p01, u9534p01c01) at (0, −50, 0): the shaft comes out on the −Y side;
  * - the sensors look along −Z: the colour sensor's front (u9407) ends at z = −49, the distance

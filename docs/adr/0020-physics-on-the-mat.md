@@ -96,7 +96,8 @@ follow the same rule, so the same program works on the mat and on the page.
     [forum thread 367570](https://www.bricklink.com/messageThread.asp?ID=367570)).
   - The LDraw file Studio exports carries none: the format has no line for weight
     ([LDraw file format](https://www.ldraw.org/article/218.html)). None of the 1,622 library
-    files MatPilot serves mentions a mass, a weight or grams.
+    files MatPilot serves mentions a mass, a weight or grams (➡️ nor do the 1,650 it serves since
+    2026-12-05).
   - BrickLink says its catalogue weights "are supplied by BrickLink members and are not
     guaranteed to be accurate", and are "a general guide and not a scientific absolute"
     ([Item Weight](https://www.bricklink.com/help.asp?helpID=260), read 2026-11-29).

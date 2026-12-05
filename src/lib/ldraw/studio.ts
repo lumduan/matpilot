@@ -12,8 +12,8 @@
  *   https://github.com/GalaxyCrew2/PATI/blob/a57e9c03a8e6c5c52efd40f758a1f5882b3f73cd/3D%20Model/LDraw.ldr
  *
  * Each name below says why it is the LDraw part it is mapped to. "LDraw's keywords" means the
- * LDraw part's own `!KEYWORDS BrickLink …` line (LDraw Parts Update 2026-10, the library MatPilot
- * serves; studio.test.ts reads it there).
+ * LDraw part's own `!KEYWORDS BrickLink …` line (LDraw Parts Update 2026-10, the same in 2026-11,
+ * the library MatPilot serves since 2026-12-05; studio.test.ts reads it there).
  */
 import { knownPart } from './parts';
 
