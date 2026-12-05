@@ -583,6 +583,12 @@ export function goalWords(goal: Goal, scene: Scene): string {
       return `Pass over the ${zone(goal.zone)}`;
     case 'parcel-in':
       return `Get the ${parcel(goal.parcel)} into the ${zone(goal.zone)}`;
+    case 'parcel-inside':
+      return `Get the whole ${parcel(goal.parcel)} inside the ${zone(goal.zone)}`;
+    case 'parcel-off':
+      return `Get the ${parcel(goal.parcel)} off the ${zone(goal.zone)}`;
+    case 'parcel-still':
+      return `Leave the ${parcel(goal.parcel)} where it is`;
     case 'carried':
       return `Carry the ${parcel(goal.parcel)} with the claw, and let it go`;
     case 'no-bump':
@@ -1013,6 +1019,9 @@ export const GOAL_KIND_WORDS: readonly (readonly [Goal['kind'], string])[] = [
   ['avoid', 'The robot keeps off a zone'],
   ['visit', 'The robot passes over a zone'],
   ['parcel-in', 'A parcel ends in a zone'],
+  ['parcel-inside', 'A whole parcel ends inside a zone'],
+  ['parcel-off', 'A parcel ends off a zone'],
+  ['parcel-still', 'A parcel is left where it is'],
   ['carried', 'The claw carries a parcel and lets it go'],
   ['no-bump', 'The robot never bumps into anything'],
   ['facing', 'The robot ends facing a way'],
@@ -1035,8 +1044,11 @@ export function goalOfKind(kind: Goal['kind'], level: OwnLevel, was?: Goal): Goa
     case 'visit':
       return { kind, zone };
     case 'parcel-in':
+    case 'parcel-inside':
+    case 'parcel-off':
       return { kind, parcel, zone };
     case 'carried':
+    case 'parcel-still':
       return { kind, parcel };
     case 'no-bump':
       return { kind };

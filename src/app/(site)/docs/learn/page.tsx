@@ -102,6 +102,16 @@ export default function LearnDocs() {
             guesses passes one version; a program that looks with the colour sensor passes them all.
           </li>
           <li>
+            <strong>🏆 Competition tables:</strong> the last unit is special: jobs like those of
+            past WRO RoboMission seasons, on a table as big as WRO’s (2362 × 1143 mm) with walls
+            round it, two minutes a run, and a score sheet. Each job has points, such as 30 for a
+            parcel in its area and 20 more when it is completely in, or 10 for a barrier left where
+            it is, and the result shows the score even when the run does not pass: “Score: 60 of 100
+            points”. As at WRO, points for things left where they are always count, but parking
+            counts only when a job has scored too. With several versions of the mat, the score is
+            the lowest of them. The level passes when every job is done.
+          </li>
+          <li>
             <strong>🎮 The driver’s recording:</strong> in the controller levels, a driver’s drive
             with the Xbox controller was recorded, and it plays back to your program on the mat: the
             sticks, the triggers and the buttons, moment by moment. The recording is listed beside
@@ -214,8 +224,9 @@ export default function LearnDocs() {
           </li>
           <li>
             <strong>Goals:</strong> what a run must do to pass: stop in a zone, keep off one, pass
-            over one, get a parcel into one, carry a parcel with the claw, never bump into anything,
-            end facing a way, or use a kind of block.
+            over one, get a parcel into one (or the whole parcel inside it, or off it), leave a
+            parcel where it is, carry a parcel with the claw, never bump into anything, end facing a
+            way, or use a kind of block.
           </li>
           <li>
             <strong>Blocks:</strong> the blocks the level gives. Fewer blocks make it harder.

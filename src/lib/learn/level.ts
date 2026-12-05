@@ -25,7 +25,26 @@ export interface GuideStep {
   readonly link?: { readonly href: string; readonly label: string };
 }
 
-export type Goal =
+/**
+ * What a level asks of a run. In a competition table level (unit 13) a goal may carry points, as
+ * a line of a WRO RoboMission score sheet does: the run's score is the points of the goals it
+ * did, shown even when it did not pass. A level still passes only when every goal is done.
+ */
+export type Goal = GoalKind & {
+  readonly points?: number;
+  /**
+   * A bonus, as WRO's score sheets call the points for things left where they are: they always
+   * count, but they are not a job done (see `afterAJob`).
+   */
+  readonly bonus?: true;
+  /**
+   * The points count only when a job's points (not a bonus's) were scored too, as WRO's rules give
+   * parking: "only if other points, not bonus, are assigned" (2019, 2021, 2023 game rules).
+   */
+  readonly afterAJob?: true;
+};
+
+type GoalKind =
   /** The robot ends with its middle (the point between its wheels) in the zone. */
   | { readonly kind: 'robot-in'; readonly zone: string }
   /** The whole robot ends inside the zone. */
@@ -36,6 +55,12 @@ export type Goal =
   | { readonly kind: 'visit'; readonly zone: string }
   /** The parcel's middle ends in the zone. */
   | { readonly kind: 'parcel-in'; readonly parcel: string; readonly zone: string }
+  /** The whole parcel ends inside the zone ("completely in", as WRO's score sheets say). */
+  | { readonly kind: 'parcel-inside'; readonly parcel: string; readonly zone: string }
+  /** No part of the parcel ends over the zone: pushed off a road, cleared from a square. */
+  | { readonly kind: 'parcel-off'; readonly parcel: string; readonly zone: string }
+  /** The parcel ends where it started, not pushed away (a WRO table's "not moved" objects). */
+  | { readonly kind: 'parcel-still'; readonly parcel: string }
   /** The robot never touches a block or a wall. */
   | { readonly kind: 'no-bump' }
   /** The program uses this kind of block; `name` is how the level calls it. */

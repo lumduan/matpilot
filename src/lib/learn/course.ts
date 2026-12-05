@@ -1,6 +1,7 @@
 /**
  * The Learn course (ADR 0022): its units in order, from code.org's basics to a WRO RoboMission
- * Elementary style mission. A unit with no levels yet shows on the map as coming.
+ * Elementary style mission, and the special unit of competition tables last. A unit with no levels
+ * yet shows on the map as coming.
  */
 import type { Level, Unit } from './level';
 import { BUILD } from './units/build';
@@ -15,6 +16,7 @@ import { MOVES } from './units/moves';
 import { PARKING } from './units/parking';
 import { SENSORS } from './units/sensors';
 import { SURE } from './units/sure';
+import { TABLES } from './units/tables';
 import { VARIABLES } from './units/variables';
 
 export const UNITS: readonly Unit[] = [
@@ -31,6 +33,7 @@ export const UNITS: readonly Unit[] = [
   MISSION,
   INPUTS,
   PARKING,
+  TABLES,
 ];
 
 /** Every level, in the course's order. */

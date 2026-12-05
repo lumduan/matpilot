@@ -491,6 +491,55 @@ asked for more levels, nicer scenes and a 3D view that does more with the GPU.
   recording read by a one-stick program; the triggers do nothing, so the robot only turns on the
   spot and stays in the depot). 113 levels.
 
+**Unit 13, Competition tables: the special unit** (2026-12-05, night; 122 levels in 14 units).
+The operator asked for levels made like old WRO problems, "as the last levels or a special". A
+read of WRO's own game rules for every season since 2014 (wro-association.org, previous
+challenges: the Elementary and Junior rules of 2014-2026) gave the kinds of job that come back
+year after year. Unit 13 sets those kinds of job on MatPilot's own tables; it copies no season's
+mat, pieces or words.
+
+- **The table.** As big as WRO's mat (2362 × 1143 mm) with walls round it, two minutes a run,
+  and a start area 300 mm square.
+- **A score sheet.** A goal may carry points (`Goal.points`), as a line of a WRO score sheet
+  does. The result shows the score even when the run does not pass ("Score: 60 of 100 points");
+  over several versions of the mat it is the lowest. A level still passes only when every goal is
+  done, and its stars are as everywhere. Every level in the unit adds up to 100. Only unit 13's
+  goals carry points (`score.test.ts`).
+  - As in WRO's rules, points for things left where they are are a bonus and always count
+    (`Goal.bonus`; "you will always get bonus points", 2024 and 2025 game rules).
+  - Parking counts only when a job has scored too (`Goal.afterAJob`; "only if other points, not
+    bonus, are assigned", 2019, 2021 and 2023 game rules). A robot that never leaves the start
+    area does not earn the parking points.
+- **Three goals more**, which the maker offers too (ADR 0023 D2: every goal the course has):
+  - the whole parcel inside a zone (WRO's "completely in");
+  - the parcel off a zone (cleared off a road);
+  - the parcel left where it is (WRO's "not moved": within 15 mm of where it started).
+- **The levels**, one kind of job each, then all together:
+
+  | Level                        | Kind of job                                                   | WRO seasons with it  |
+  | ---------------------------- | ------------------------------------------------------------- | -------------------- |
+  | 13-1 The score sheet         | a piece to its area, things to leave, parking completely in   | every season to 2023 |
+  | 13-2 Red ones out            | pieces drawn at random; take the red ones, leave the rest     | 2016, 2021           |
+  | 13-3 Read the code first     | a code card read first, acted on later (a variable)           | 2017, 2020, 2023     |
+  | 13-4 Park in the other one   | the start area drawn; park in the other one                   | 2020, 2022           |
+  | 13-5 Clear the road          | push pieces off a road, not into the fences                   | 2020, 2022, 2024     |
+  | 13-6 Water where the fire is | a piece carried from the start, to the room a card marks      | 2016, 2021, 2022     |
+  | 13-7 The surprise rule       | a fix: a rule given out on the day                            | every season         |
+  | 13-8 Full marks              | all of it on one table                                        |                      |
+  | 13-9 A table for real        | a guide: a table at home, a judge, a bag of cards, three runs |                      |
+
+- **Found while building it: where a parcel stands decides whether the claw grips it.** With
+  the parcel 80 mm ahead of the wheels, the claw gripped it at some places on the table and not at
+  others: at x = 640 and 660 mm, but not at 630, 650 or 670, wherever the robot started from.
+  - The same happened 82 to 88 mm ahead.
+  - A claw finger touched the parcel by about half a millimetre and, at some places, shoved it
+    out of reach (physics, ADR 0020).
+  - A claw closing on nothing then turns for ever, so the run ends at its time limit.
+  - The course's levels are not affected: each level's parcels stand where its test shows the
+    claw grips, and a child's program stops the robot at the same place.
+  - A level maker can place a parcel where the claw fails. Not fixed: it needs a change in the
+    physics, with every claw level run again.
+
 ## Not yet decided, or not built
 
 - **A live controller in the simulation.** ➡️ Unit 8 is built with recorded controllers (see

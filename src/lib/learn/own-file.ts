@@ -280,6 +280,9 @@ const GOAL_KINDS: readonly Goal['kind'][] = [
   'avoid',
   'visit',
   'parcel-in',
+  'parcel-inside',
+  'parcel-off',
+  'parcel-still',
   'carried',
   'no-bump',
   'facing',
@@ -306,8 +309,11 @@ function readGoal(value: unknown, index: number): Goal {
     case 'visit':
       return { kind, zone: piece(value.zone, 'zone') };
     case 'parcel-in':
+    case 'parcel-inside':
+    case 'parcel-off':
       return { kind, parcel: piece(value.parcel, 'parcel'), zone: piece(value.zone, 'zone') };
     case 'carried':
+    case 'parcel-still':
       return { kind, parcel: piece(value.parcel, 'parcel') };
     case 'no-bump':
       return { kind };
