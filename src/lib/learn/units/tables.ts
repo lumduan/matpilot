@@ -29,6 +29,7 @@ import {
   repeat,
   repeatUntil,
   setNumber,
+  setSpeed,
   setVariable,
   turn,
   variable,
@@ -327,6 +328,51 @@ const SURPRISE_MAIN = [
   call('deliver'),
   turn(180),
   move(650),
+];
+
+// --- Bonus: three stops --------------------------------------------------------------------
+
+type Three = readonly [Card, Card, Card];
+const STOPS_3 = [460, 860, 1260] as const;
+
+/** 13-7's road with a third stop: a card under each stop, a Blue area above, a Green one below. */
+function threeStops(cards: Three): Scene {
+  return table(
+    [
+      startArea('start', 'start area', 'grey', 210, 570),
+      ...cards.map((each, i) =>
+        card(`card-${i + 1}`, `${CARD_WORD[each]} card ${i + 1}`, each, STOPS_3[i]!, 570),
+      ),
+      ...STOPS_3.flatMap((x, i) => [
+        zone(`blue-${i + 1}`, `Blue area ${i + 1}`, 'goal', 'blue', x - 120, 830, 240, 240),
+        zone(`green-${i + 1}`, `Green area ${i + 1}`, 'goal', 'green', x - 120, 70, 240, 240),
+      ]),
+    ],
+    {
+      parcels: STOPS_3.map((x, i) =>
+        piece(`parcel-${i + 1}`, `parcel ${i + 1}`, 'yellow', x + 80, 570),
+      ),
+    },
+  );
+}
+
+/** The usual rule: a blue card's parcel goes up to the Blue area, a green card's down. */
+const threeGoals = (cards: Three, ownDeliver = true): Goal[] => [
+  ...cards.flatMap((each, i): Goal[] => [
+    { kind: 'parcel-in', parcel: `parcel-${i + 1}`, zone: `${each}-${i + 1}`, points: 25 },
+    { kind: 'carried', parcel: `parcel-${i + 1}` },
+  ]),
+  { kind: 'robot-inside', zone: 'start', points: 25, afterAJob: true },
+  ...(ownDeliver ? [{ kind: 'uses', block: 'mp_func_call', name: 'deliver' } as const] : []),
+];
+
+/** Three stops' program: deliver at each stop, then park. */
+const THREE_MAIN = [
+  move(250),
+  call('deliver'),
+  repeat(2, [move(400), call('deliver')]),
+  turn(180),
+  move(1050),
 ];
 
 // --- 13-8 Full marks ----------------------------------------------------------------------
@@ -847,6 +893,132 @@ const levels: Level[] = [
         text: 'Do three runs and keep your best, as WRO ranks teams by their best run, and by time when scores are equal. Then let the judge write a surprise rule on a card, and change the program for it within a few minutes (13-7).',
         link: { href: '/learn/tables-7', label: '13-7' },
       },
+    ],
+  },
+  {
+    id: 'tables-11',
+    unit: 'tables',
+    title: 'Bonus: Three stops',
+    kind: 'challenge',
+    story:
+      'A harder table for when the unit felt easy. Three parcels wait on the road, each on a card, and the cards are drawn before every run. A blue card’s parcel goes up to the Blue area above it, a green card’s down to the Green area below. Nothing is written for you this time: build the job once, inside “define deliver”, and let a loop take it to every stop. Then park.',
+    goal: 'Take each parcel to the area of its card’s colour, using your own “deliver” block, and finish completely inside the start area.',
+    label: 'Blue, green, blue',
+    scene: threeStops(['blue', 'green', 'blue']),
+    start: { xMm: 210, yMm: 570, headingDeg: 0 },
+    blocks: [
+      offer(move(100)),
+      offer(turn(90)),
+      offer(closeClaw()),
+      offer(openClaw()),
+      offer(ifElse()),
+      offer(colourIs('BLUE')),
+      offer(repeat(2)),
+      offer(call('deliver')),
+    ],
+    blockScale: 0.6,
+    program: [],
+    defines: [define('deliver')],
+    goals: threeGoals(['blue', 'green', 'blue']),
+    trials: [
+      {
+        label: 'Green, blue, green',
+        scene: threeStops(['green', 'blue', 'green']),
+        goals: threeGoals(['green', 'blue', 'green']),
+      },
+      {
+        label: 'Green, green, blue',
+        scene: threeStops(['green', 'green', 'blue']),
+        goals: threeGoals(['green', 'green', 'blue']),
+      },
+    ],
+    best: 21,
+    seconds: 120,
+    hints: [
+      'The stops are where 13-7’s were, with one more: the first 250 mm from the start, then every 400 mm. Each card is under the robot when its parcel is in the claw.',
+      '“deliver” is 13-7’s, under the usual rule: close the claw, then if C sees blue: up and back, else: down and back. Up is turn left 90°, move 300 mm, open the claw, move back 300 mm, turn right 90°.',
+      'Program: move 250 mm, deliver, then repeat 2 times: move 400 mm, deliver. Then turn 180° and move 1050 mm to park.',
+    ],
+    solution: THREE_MAIN,
+    solutionDefines: [define('deliver', USUAL_DELIVER)],
+    // The first version's ups and downs, without looking at the cards ("deliver", left empty,
+    // is called only to count as used).
+    blind: [
+      call('deliver'),
+      move(250),
+      closeClaw(),
+      ...upAndBack('up'),
+      move(400),
+      closeClaw(),
+      ...upAndBack('down'),
+      move(400),
+      closeClaw(),
+      ...upAndBack('up'),
+      turn(180),
+      move(1050),
+    ],
+  },
+  {
+    id: 'tables-12',
+    unit: 'tables',
+    title: 'Bonus: Against the clock',
+    kind: 'fix',
+    story:
+      'WRO ranks teams with the same score by their time, so the fastest right run wins. This is Three stops, solved: it scores 100, but it takes about 30 seconds. Tonight’s judge allows 23. Make the robot quicker without losing a point.',
+    goal: 'Score 100 on Three stops in 23 seconds or less.',
+    label: 'Blue, green, blue',
+    scene: threeStops(['blue', 'green', 'blue']),
+    start: { xMm: 210, yMm: 570, headingDeg: 0 },
+    blocks: [
+      offer(setSpeed(50)),
+      offer(move(100)),
+      offer(turn(90)),
+      offer(closeClaw()),
+      offer(openClaw()),
+      offer(ifElse()),
+      offer(colourIs('BLUE')),
+      offer(repeat(2)),
+      offer(call('deliver')),
+    ],
+    blockScale: 0.6,
+    program: THREE_MAIN,
+    defines: [define('deliver', USUAL_DELIVER)],
+    goals: threeGoals(['blue', 'green', 'blue'], false),
+    trials: [
+      {
+        label: 'Green, blue, green',
+        scene: threeStops(['green', 'blue', 'green']),
+        goals: threeGoals(['green', 'blue', 'green'], false),
+      },
+      {
+        label: 'Green, green, blue',
+        scene: threeStops(['green', 'green', 'blue']),
+        goals: threeGoals(['green', 'green', 'blue'], false),
+      },
+    ],
+    best: 22,
+    seconds: 23,
+    hints: [
+      'The program is right: only its speed is the problem. Which block in Movement makes every move faster?',
+      '“set movement speed to 50 %” at the very start changes every move after it. Try a bigger number, and watch the time on the score sheet.',
+      'Put “set movement speed to 100 %” first. 70 % is not quite enough.',
+    ],
+    solution: [setSpeed(100), ...THREE_MAIN],
+    solutionDefines: [define('deliver', USUAL_DELIVER)],
+    // Fast, but the first version's ups and downs without looking at the cards.
+    blind: [
+      setSpeed(100),
+      move(250),
+      closeClaw(),
+      ...upAndBack('up'),
+      move(400),
+      closeClaw(),
+      ...upAndBack('down'),
+      move(400),
+      closeClaw(),
+      ...upAndBack('up'),
+      turn(180),
+      move(1050),
     ],
   },
 ];

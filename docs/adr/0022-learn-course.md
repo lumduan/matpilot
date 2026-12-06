@@ -517,21 +517,32 @@ mat, pieces or words.
   - the parcel left where it is (WRO's "not moved": within 15 mm of where it started).
 - **The levels**, one kind of job each, then all together:
 
-  | Level                        | Kind of job                                                   | WRO seasons with it  |
-  | ---------------------------- | ------------------------------------------------------------- | -------------------- |
-  | 13-1 The score sheet         | a piece to its area, things to leave, parking completely in   | every season to 2023 |
-  | 13-2 Red ones out            | pieces drawn at random; take the red ones, leave the rest     | 2016, 2021           |
-  | 13-3 Read the code first     | a code card read first, acted on later (a variable)           | 2017, 2020, 2023     |
-  | 13-4 Park in the other one   | the start area drawn; park in the other one                   | 2020, 2022           |
-  | 13-5 Clear the road          | push pieces off a road, not into the fences                   | 2020, 2022, 2024     |
-  | 13-6 Water where the fire is | a piece carried from the start, to the room a card marks      | 2016, 2021, 2022     |
-  | 13-7 The surprise rule       | a fix: a rule given out on the day                            | every season         |
-  | 13-8 Full marks              | all of it on one table                                        |                      |
-  | 13-9 Bring the right tool    | a colour is a number (a variable): how far to go, and back    | 2015                 |
-  | 13-10 A table for real       | a guide: a table at home, a judge, a bag of cards, three runs |                      |
+  | Level                          | Kind of job                                                   | WRO seasons with it  |
+  | ------------------------------ | ------------------------------------------------------------- | -------------------- |
+  | 13-1 The score sheet           | a piece to its area, things to leave, parking completely in   | every season to 2023 |
+  | 13-2 Red ones out              | pieces drawn at random; take the red ones, leave the rest     | 2016, 2021           |
+  | 13-3 Read the code first       | a code card read first, acted on later (a variable)           | 2017, 2020, 2023     |
+  | 13-4 Park in the other one     | the start area drawn; park in the other one                   | 2020, 2022           |
+  | 13-5 Clear the road            | push pieces off a road, not into the fences                   | 2020, 2022, 2024     |
+  | 13-6 Water where the fire is   | a piece carried from the start, to the room a card marks      | 2016, 2021, 2022     |
+  | 13-7 The surprise rule         | a fix: a rule given out on the day                            | every season         |
+  | 13-8 Full marks                | all of it on one table                                        |                      |
+  | 13-9 Bring the right tool      | a colour is a number (a variable): how far to go, and back    | 2015                 |
+  | 13-10 A table for real         | a guide: a table at home, a judge, a bag of cards, three runs |                      |
+  | 13-11 Bonus: Three stops       | three cards drawn; your own "deliver" in a loop               | 2016, 2021           |
+  | 13-12 Bonus: Against the clock | a fix: the same, in 23 seconds (set movement speed)           | every season (ties)  |
 
   ➡️ 13-9 Bring the right tool was added on 2026-12-06 (123 levels). The guide was 13-9 before
   it and is 13-10 now.
+  ➡️ **13-11 and 13-12 added 2026-12-06 (night), 125 levels**, because the maintainer found the
+  unit "ไม่ยากมาก" ("not very hard") and chose "harder bonus tables" for the night's work. They
+  come after the guide, so no level's number changed.
+  - 13-11 is 13-7's road with a third stop. The cards are drawn for each of three versions of the
+    mat, and nothing is written for the child: they build "deliver" themselves and call it from a
+    loop (21 blocks).
+  - 13-12 starts from 13-11 solved: it scores 100 in 30.6 s, and the judge allows 23. The child
+    must make the robot faster. 70 % takes 23.3 s, just too slow; 100 % takes 21.8 s. WRO ranks
+    equal scores by time.
 
 - **Played by the maintainer on 2026-12-06:** "ไม่ยากมาก" ("not very hard"). Nothing was
   changed for it.
