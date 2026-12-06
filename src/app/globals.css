@@ -1572,6 +1572,16 @@ code {
   gap: 0.4rem;
 }
 
+/* On a narrower screen, beside Blockly's zoom buttons at the bottom right: under 600 px the
+   categories' row along the top hid them, and above it wide blocks at the top ran under them. */
+@media (max-width: 899px) {
+  .history-buttons {
+    top: auto;
+    right: 6.5rem;
+    bottom: 1.75rem;
+  }
+}
+
 .history-button {
   display: inline-grid;
   place-items: center;

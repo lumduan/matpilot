@@ -49,7 +49,11 @@ The Docs pictures were retaken where these changed what they show.
 - ➡️ **Fixed 2026-12-05 night** (PR #155): **levels' headings**: on a level page the page's `h1`
   was a hidden "Learn" and the level's title an `h2`; the level's title is now the `h1`.
 - **Smaller items:**
-  - undo and redo drawn over the top of the program on a narrow screen (open);
+  - undo and redo drawn over the top of the program on a narrow screen (➡️ fixed 2026-12-06,
+    asked for by the maintainer: under 900 px wide they sit at the bottom right, beside the
+    bin. Looked at again first: under 600 px they were not over the program but under the
+    categories' row along the top, so a phone showed no undo or redo at all; from 600 to
+    899 px wide blocks at the top ran under them. Wider screens keep them at the top right);
   - the device bar's line cut off on a phone (➡️ fixed 2026-12-06: it wraps);
   - the Docs' menu took four rows above each page on a phone (➡️ fixed 2026-12-06: one row that
     scrolls sideways, with this page's link brought into view);
