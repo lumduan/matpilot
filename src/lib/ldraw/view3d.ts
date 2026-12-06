@@ -541,6 +541,52 @@ export interface RunView {
  * box. No new physics: it draws the run's frames. MAT frame (x right, y up the mat, z up) goes to
  * three.js as (x, z, −y), a rotation. Throws when the browser cannot draw 3D.
  */
+/**
+ * The robot models a run view has read in this page, finished (their still parts merged), by
+ * their packed file, their moving parts and the colours' file. Reading one takes about a second
+ * on a fast computer and several on a slow one, and every Learn level shows the same robot: each
+ * view gets a copy, which shares the parts' geometry and materials but turns its own moving
+ * parts. A view's dispose frees only what the GPU holds; the copy stays usable. A few at most.
+ */
+const runModels = new Map<string, Promise<InstanceType<typeof import('three').Group>>>();
+const RUN_MODELS_KEPT = 4;
+
+function readRunModel(
+  THREE: typeof import('three'),
+  setup: RunViewSetup,
+): Promise<InstanceType<typeof import('three').Group>> {
+  const model = setup.robot.model!;
+  const moving = (model.moving ?? []).map((part) => part.name);
+  const key = JSON.stringify([setup.ldconfigUrl, moving, model.packed]);
+  const kept = runModels.get(key);
+  if (kept) {
+    // The most recently used last, so the oldest is the one let go.
+    runModels.delete(key);
+    runModels.set(key, kept);
+    return kept;
+  }
+  const reading = (async () => {
+    const { LDrawLoader } = await import('three/addons/loaders/LDrawLoader.js');
+    const { LDrawConditionalLineMaterial } =
+      await import('three/addons/materials/LDrawConditionalLineMaterial.js');
+    const loader = new LDrawLoader();
+    loader.setConditionalLineMaterial(LDrawConditionalLineMaterial);
+    loader.smoothNormals = false;
+    await loader.preloadMaterials(setup.ldconfigUrl);
+    const read = await new Promise<InstanceType<typeof THREE.Group>>((resolve, reject) =>
+      loader.parse(model.packed, resolve, reject),
+    );
+    const { mergeGeometries } = await import('three/addons/utils/BufferGeometryUtils.js');
+    mergeStill(THREE, mergeGeometries, read, moving);
+    return read;
+  })();
+  runModels.set(key, reading);
+  // A model that failed is read again next time.
+  reading.catch(() => runModels.delete(key));
+  while (runModels.size > RUN_MODELS_KEPT) runModels.delete(runModels.keys().next().value!);
+  return reading;
+}
+
 export async function createRunView(
   canvas: HTMLCanvasElement,
   setup: RunViewSetup,
@@ -749,16 +795,7 @@ export async function createRunView(
   let modelGroup: InstanceType<typeof THREE.Group> | null = null;
   if (setup.robot.model) {
     try {
-      const { LDrawLoader } = await import('three/addons/loaders/LDrawLoader.js');
-      const { LDrawConditionalLineMaterial } =
-        await import('three/addons/materials/LDrawConditionalLineMaterial.js');
-      const loader = new LDrawLoader();
-      loader.setConditionalLineMaterial(LDrawConditionalLineMaterial);
-      loader.smoothNormals = false;
-      await loader.preloadMaterials(setup.ldconfigUrl);
-      const model = await new Promise<InstanceType<typeof THREE.Group>>((resolve, reject) =>
-        loader.parse(setup.robot.model!.packed, resolve, reject),
-      );
+      const model = (await readRunModel(THREE, setup)).clone(true);
       const holder = new THREE.Group();
       holder.matrixAutoUpdate = false;
       holder.matrix.set(
@@ -780,13 +817,6 @@ export async function createRunView(
           number,
           number,
         ]),
-      );
-      const { mergeGeometries } = await import('three/addons/utils/BufferGeometryUtils.js');
-      mergeStill(
-        THREE,
-        mergeGeometries,
-        model,
-        (setup.robot.model.moving ?? []).map((part) => part.name),
       );
       holder.add(model);
       robot.add(holder);
