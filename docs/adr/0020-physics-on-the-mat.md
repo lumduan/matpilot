@@ -1124,6 +1124,9 @@ overlaps are the ones listed for the pinned robot, and the two gears' teeth).
 
 ## Contacts kept in advance, and what holds a part (2026-12-06)
 
+**Accepted 2026-12-06 by the maintainer** ("ok"), after PR #160 had made the change. The open
+item below stays open.
+
 Found while building the Learn course's competition tables (ADR 0022, unit 13): the claw
 gripped a parcel 80 mm ahead of the wheels at some places on the table and not at others, as
 the robot approached it in the same way.
