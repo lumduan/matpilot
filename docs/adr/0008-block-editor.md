@@ -74,6 +74,8 @@ variables and other, and to add MatPilot's own parts (such as a controller choic
      ([`pb_type_async.c#L113-L151`](https://github.com/pybricks/pybricks-micropython/blob/4104553405decb0384bcfb030fbfcb4b5a9854cc/pybricks/tools/pb_type_async.c#L113-L151),
      [`pb_type_device.c#L86-L130`](https://github.com/pybricks/pybricks-micropython/blob/4104553405decb0384bcfb030fbfcb4b5a9854cc/pybricks/common/pb_type_device.c#L86-L130)),
      so tasks need their own generator mode.
+     ➡️ Proposed 2026-12-06 in [ADR 0025](0025-tasks.md), with that mode only for programs that
+     use the new blocks; waiting for the maintainer.
    - Controller blocks (milestone 5), functions, and lists.
 
 ## Consequences

@@ -1316,6 +1316,47 @@ tried on a real device.** Use `https://matpilot.org`: an `http://` address canno
 
 No run yet.
 
+## Pybricks v4.2.0 (beta), read from its source
+
+Pybricks published v4.2.0b1 on 2026-11-26 and v4.2.0b2 on 2026-11-27, both pre-releases
+([releases](https://github.com/pybricks/pybricks-micropython/releases)). On 2026-12-06 their source
+was compared with the baseline, v4.1.3 (`c860b6a00301fb7c6ecd429da11dcb5a6c557c7a`), at v4.2.0b2
+(`078e60baf82070ac0db3c90e260b85ad753f9041`). **Not tried on a hub.** The baseline stays v4.1.3
+until a stable 4.2.0 is out and the checks below pass on the hub.
+
+- **Nothing MatPilot uses changed:**
+  - The Bluetooth and USB protocol is still 1.7.0:
+    [`protocol.h` at v4.2.0b2](https://github.com/pybricks/pybricks-micropython/blob/078e60baf82070ac0db3c90e260b85ad753f9041/lib/pbio/include/pbio/protocol.h#L23-L30).
+    No file the two protocol pages cite changed.
+  - MicroPython is the same commit at both tags
+    ([v4.1.3](https://github.com/pybricks/pybricks-micropython/tree/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/micropython),
+    [v4.2.0b2](https://github.com/pybricks/pybricks-micropython/tree/078e60baf82070ac0db3c90e260b85ad753f9041/micropython)),
+    so the `.mpy` format MatPilot's compiler writes is unchanged.
+  - The code behind every Pybricks name MatPilot generates or simulates is unchanged: motors, the
+    drive base, sensors, the hub and the Xbox controller.
+- **The version:** a 4.2 hub reports `4.2.0b2`
+  ([`version.h`](https://github.com/pybricks/pybricks-micropython/blob/078e60baf82070ac0db3c90e260b85ad753f9041/lib/pbio/include/pbio/version.h#L17-L29)).
+  MatPilot reads it and says it is newer than the tested baseline.
+- **New names:**
+  - `pybricks.tools.maybe_async`
+    ([`pb_module_tools.c#L209-L242`](https://github.com/pybricks/pybricks-micropython/blob/078e60baf82070ac0db3c90e260b85ad753f9041/pybricks/tools/pb_module_tools.c#L209-L242));
+  - `run_task` now returns the coroutine's result
+    ([`#L186-L189`](https://github.com/pybricks/pybricks-micropython/blob/078e60baf82070ac0db3c90e260b85ad753f9041/pybricks/tools/pb_module_tools.c#L186-L189)).
+  - [ADR 0025](adr/0025-tasks.md) (Tasks, proposed) does not need either.
+- **One change runs on every SPIKE Prime port:**
+  - I2C is enabled on all six ports, with a software I2C driver: commit
+    [`e94594578b47`](https://github.com/pybricks/pybricks-micropython/commit/e94594578b47af41d8807870c55df32afcca7fee)
+    ("Use Qwiic devices directly without an active adapter"). It is not in the CHANGELOG.
+  - The port's device detection now calls
+    [`pbdrv_i2c_release_port()`](https://github.com/pybricks/pybricks-micropython/blob/078e60baf82070ac0db3c90e260b85ad753f9041/lib/pbio/src/port.c#L168-L176)
+    each time round.
+  - **Before moving the baseline:** run the hub checks with a motor and a sensor on each port, A
+    to F.
+- **Re-citing:** some files MatPilot cites gained lines above the cited ones.
+  - For example, `primehub_f4/mpconfigport.h#L42` is `#L43` at v4.2.0b2, and
+    `pb_module_tools.c#L422` (AppData) is `#L469`.
+  - The permalinks pinned to v4.1.3 stay valid. They are re-cited only when the baseline moves.
+
 ## Keeping this file current
 
 The supported and unsupported lists also live in `README.md` (copied matrix) and

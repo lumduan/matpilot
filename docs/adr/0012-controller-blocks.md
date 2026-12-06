@@ -96,7 +96,8 @@ The firmware facts this design relies on are cited in `src/lib/blocks/pybricks.t
    - The bit order is fixed in `src/lib/controller/xbox.ts`; the generator writes the same list.
 9. **Not in this step:**
    - "when button A is pressed" hat blocks. They need Tasks (`multitask`), and the controller
-     must then be created before tasks start;
+     must then be created before tasks start (➡️ event blocks are D1 C in
+     [ADR 0025](0025-tasks.md), proposed 2026-12-06);
    - reconnecting after the controller is lost;
    - other controllers (PS4 would need its own ADR, roadmap milestone 5).
 
