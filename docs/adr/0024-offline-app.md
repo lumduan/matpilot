@@ -6,8 +6,13 @@
   หรือครูได้ก็จะดีมาก" ("very good, especially working without the internet, because it is really
   needed at competitions; and a button that installs the app on a child's or a teacher's device
   would be very good"), then "ผมอนุมัติให้เริ่มทำ" ("I approve starting it").
-  - The agent chose D1 to D9 below and built them. **They are for the maintainer to review.**
-    Each says what the alternative was.
+  - The agent chose D1 to D9 below and built them. ~~They are for the maintainer to review.~~
+    ➡️ **Confirmed by the maintainer on 2026-12-06** ("ok"), after installing MatPilot on their
+    computer.
+  - **Amended the same evening with D10**, at the maintainer's request: "ต้องการให้มี check update
+    เมื่อต่อ internet และแจ้งเตือนผู้ใช้ว่ามีอัพเดทใหม่ด้วย หรือให้ผู้ใช้ตั้ง auto update ได้" (check for
+    updates when the internet is there, tell the user a new version is ready, or let them set
+    automatic updates). Asked how automatic it should be, they chose "when MatPilot opens".
 - Date: 2026-12-06
 - Builds on:
   - [ADR 0002](0002-static-export-no-server-features.md), item 5: "No service worker yet.
@@ -109,10 +114,36 @@
     cache (`updateViaCache: 'none'`) on each visit and every 30 minutes while a page is open, so
     it reaches every device the next time it is online.
 
+- **D10. A notice, a check, and updating by itself when MatPilot opens** (2026-12-06 evening).
+  - MatPilot asks for a new version when it opens, when the internet comes back, when the page
+    is brought to the front again (at most every 5 minutes), and every 30 minutes while it is
+    open.
+  - When a new version is saved, a notice appears at the bottom of every page: "A new version of
+    MatPilot is ready", with **Reload now** and **Later**. Later hides it until a newer version
+    comes; the top bar's button still says Update.
+  - The dialog's **New versions**:
+    - **Check for a new version**, which answers newest, found, no internet, or failed;
+    - the device's choice, kept in this browser: **Ask me first** (the default), or **Update by
+      itself the next time MatPilot opens**.
+  - With the second choice, a version saved while MatPilot is open still waits. It is switched
+    to as MatPilot next opens, before anything is used, with "Updating MatPilot to the new
+    version…". So it never reloads in the middle of a match, or while a program is being sent
+    (D4).
+  - Found while testing it: when the page asked the new version to take over while the page was
+    still loading through the old one, Chrome never finished the hand-over, and later requests did
+    not free it either. So the page asks 1 s after its load event. If the switch has not happened
+    10 s later, the notice asks instead.
+  - Also found: the notice was drawn under Blockly's categories on a phone. It now sits above
+    them, in the page's body.
+  - Alternative offered and not chosen: also updating right away whenever no hub is connected. A
+    page could then reload while a child is editing.
+  - A device without the copy gets new versions at once, as before, so neither the notice nor
+    the choice applies to it.
+
 ## Measured, 2026-12-06
 
 `scripts/e2e/offline.py` on the build of this change, headless Chromium, the site served on this
-machine: **17 of 17 checks passed.**
+machine: **17 of 17 checks passed** (24 of 24 with D10's checks, the same evening).
 
 - The manifest reads without errors, and Chrome reports the site installable.
 - **Keep on this device** saved all 2,679 files in 18 s from a server on the same machine. Over

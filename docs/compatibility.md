@@ -1304,17 +1304,21 @@ tried on a real device.** Use `https://matpilot.org`: an `http://` address canno
    a program on it.
 5. Still without the internet, run a Learn level in the simulation, and open a robot's 3D view on
    the Robots page.
-6. Turn the Wi-Fi on again. When MatPilot is next changed, the button says **Update** within
-   30 minutes or on the next start. Press **Reload now**: it opens the new version.
-7. Optional: on an iPhone or iPad, Safari, Share, **Add to Home Screen**, then **Keep on this
+6. Turn the Wi-Fi on again. When MatPilot is next changed, a notice says **A new version of
+   MatPilot is ready** (and the button says **Update**) within 30 minutes, when MatPilot is
+   brought to the front, or on the next start. **Later** hides the notice; **Reload now** opens the
+   new version. **Check for a new version** in the dialog says whether this is the newest.
+7. In the dialog, choose **Update by itself the next time MatPilot opens**. After the next change,
+   close MatPilot and open it again: it says "Updating MatPilot to the new version…" and opens
+   the new one.
+8. Optional: on an iPhone or iPad, Safari, Share, **Add to Home Screen**, then **Keep on this
    device** in the dialog; with the Wi-Fi off, a Learn level runs.
 
 ### Offline results
 
-| Date | Device, OS and browser | Checks passed | Notes |
-| ---- | ---------------------- | ------------- | ----- |
-
-No run yet.
+| Date       | Device, OS and browser | Checks passed                  | Notes                                                                                                                                            |
+| ---------- | ---------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 2026-12-06 | not stated             | 1 ("install ได้แล้ว", installed) | The maintainer installed MatPilot and asked for a notice of new versions and an automatic choice (ADR 0024, D10). Checks 2 to 8 not reported yet |
 
 ## Pybricks v4.2.0 (beta), read from its source
 

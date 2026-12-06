@@ -1,7 +1,8 @@
 /**
  * The page's side of MatPilot without the internet and as an installed app (ADR 0024): it
  * registers the service worker (sw.ts), follows what the workers report, asks for the offline
- * copy, switches to a new build only when asked, and offers the browser's own install prompt.
+ * copy, switches to a new build only when asked (or when MatPilot opens, if the device is set
+ * to update by itself: ADR 0024, D10), and offers the browser's own install prompt.
  * Framework-agnostic; `useOffline` (src/hooks/) is its only user, through {@link offlineClient}.
  */
 import { WORKER_PATH } from './files';
@@ -9,6 +10,15 @@ import { isWorkerStatus, type ToWorker, type WorkerStatus } from './protocol';
 
 /** 'insecure': an http:// address, where browsers allow no service worker. */
 export type OfflineSupport = 'yes' | 'insecure' | 'no';
+
+/**
+ * What this device does with a new version once it is saved (ADR 0024, D10): ask (a notice with
+ * Reload now), or switch to it when MatPilot is next opened, before anything is used.
+ */
+export type UpdateMode = 'ask' | 'on-open';
+
+/** The answer to "Check for a new version". */
+export type CheckResult = 'newer' | 'newest' | 'offline' | 'failed';
 
 export interface OfflineView {
   readonly support: OfflineSupport;
@@ -20,6 +30,11 @@ export interface OfflineView {
   readonly updateReady: boolean;
   /** Another tab switched to a newer build; this page stays the older one until reloaded. */
   readonly updatedElsewhere: boolean;
+  /** "Later" was pressed for the waiting build: the notice stays away until another one. */
+  readonly updateDismissed: boolean;
+  /** Switching to the new build by itself, as MatPilot opens (the page reloads). */
+  readonly updatingByItself: boolean;
+  readonly updateMode: UpdateMode;
   /** The browser offers to install MatPilot as an app (Chrome and Edge do). */
   readonly canInstall: boolean;
   /** MatPilot is running as an installed app. */
@@ -46,10 +61,22 @@ export interface OfflineEnvironment {
   readonly storage: Pick<StorageManager, 'persist' | 'persisted'> | undefined;
   readonly reload: () => void;
   readonly every: (ms: number, run: () => void) => void;
+  /** Calls `run` each time the page is brought to the front (an app's window, a tab). */
+  readonly whenShown: (run: () => void) => void;
+  /** Calls `run` once the page has loaded and its first requests are done. */
+  readonly afterLoad: (run: () => void) => void;
+  readonly after: (ms: number, run: () => void) => void;
+  readonly now: () => number;
+  /** This device's update mode, kept in the browser; reading may fail (then 'ask'). */
+  readonly updateMode: { get(): UpdateMode; set(mode: UpdateMode): void };
 }
 
 /** How often an open page asks the server for a new build. */
 export const UPDATE_CHECK_MS = 30 * 60_000;
+/** A page brought to the front asks again if it last asked longer ago than this. */
+export const SHOWN_CHECK_MS = 5 * 60_000;
+/** Updating by itself gives up after this, and the notice asks instead. */
+export const SWITCH_TIMEOUT_MS = 10_000;
 
 export class OfflineClient {
   private view: OfflineView;
@@ -62,6 +89,11 @@ export class OfflineClient {
   /** This page asked for the copy because it runs as an installed app (once per page). */
   private askedAsApp = false;
   private hadController = false;
+  private lastCheck = Number.NEGATIVE_INFINITY;
+  /** The waiting worker "Later" was pressed for. */
+  private dismissed: ServiceWorker | null = null;
+  /** "Later" was pressed for "updated in another tab". */
+  private dismissedElsewhere = false;
 
   constructor(private readonly env: OfflineEnvironment) {
     this.view = {
@@ -70,6 +102,9 @@ export class OfflineClient {
       next: null,
       updateReady: false,
       updatedElsewhere: false,
+      updateDismissed: false,
+      updatingByItself: false,
+      updateMode: env.updateMode.get(),
       canInstall: false,
       installed: env.standalone(),
       online: env.online(),
@@ -112,7 +147,10 @@ export class OfflineClient {
       this.set({ online: true });
       const state = this.view.copy?.state;
       if (state === 'paused' || state === 'stopped') void this.keep();
-      void this.registration?.update().catch(() => undefined);
+      this.checkInBackground();
+    });
+    env.whenShown(() => {
+      if (env.now() - this.lastCheck >= SHOWN_CHECK_MS) this.checkInBackground();
     });
     env.window.addEventListener('offline', () => this.set({ online: false }));
     void env.storage
@@ -142,9 +180,22 @@ export class OfflineClient {
         this.follow(registration.waiting);
         this.ask(registration.active, { type: 'status' });
         this.set({ updateReady: this.waitingBuild() });
-        env.every(UPDATE_CHECK_MS, () => {
-          if (this.view.online) void registration.update().catch(() => undefined);
-        });
+        // A new version saved since MatPilot was last open: switch now, before anything is used.
+        // Only once the page has loaded: asked while the old worker is still answering the page's
+        // first requests, Chrome never finished the hand-over (found 2026-12-06,
+        // scripts/e2e/offline.py). If it does not happen in time, the notice asks instead.
+        if (this.view.updateMode === 'on-open' && this.waitingBuild()) {
+          this.set({ updatingByItself: true });
+          env.afterLoad(() => {
+            this.applyUpdate();
+            env.after(SWITCH_TIMEOUT_MS, () => {
+              if (this.view.updatingByItself) this.set({ updatingByItself: false });
+            });
+          });
+          return;
+        }
+        this.checkInBackground();
+        env.every(UPDATE_CHECK_MS, () => this.checkInBackground());
       })
       .catch(() => this.set({ support: 'no' }));
   }
@@ -154,10 +205,36 @@ export class OfflineClient {
     return this.registration?.waiting != null && this.registration.active != null;
   }
 
+  /** The waiting build's state for the notice: ready, and whether "Later" was pressed for it. */
+  private waitingState(): Pick<OfflineView, 'updateReady' | 'updateDismissed'> {
+    const ready = this.waitingBuild();
+    const laterForThis = ready && this.registration?.waiting === this.dismissed;
+    const laterElsewhere = this.view.updatedElsewhere && this.dismissedElsewhere;
+    return { updateReady: ready, updateDismissed: laterForThis || laterElsewhere };
+  }
+
+  private checkInBackground(): void {
+    void this.checkNow().catch(() => undefined);
+  }
+
+  /** Ask the server for a new build now; a newer one is then saved by its worker. */
+  async checkNow(): Promise<CheckResult> {
+    const registration = this.registration;
+    if (registration === null) return 'failed';
+    if (!this.view.online) return 'offline';
+    this.lastCheck = this.env.now();
+    try {
+      await registration.update();
+    } catch {
+      return 'failed';
+    }
+    return registration.installing !== null || registration.waiting !== null ? 'newer' : 'newest';
+  }
+
   private follow(worker: ServiceWorker | null): void {
     worker?.addEventListener('statechange', () => {
       if (worker.state === 'redundant') this.set({ next: null });
-      this.set({ updateReady: this.waitingBuild() });
+      this.set(this.waitingState());
     });
   }
 
@@ -174,7 +251,7 @@ export class OfflineClient {
       event.source !== registration.active &&
       (event.source === registration.waiting || event.source === registration.installing);
     if (fromNewer) {
-      this.set({ next: status, updateReady: this.waitingBuild() });
+      this.set({ next: status, ...this.waitingState() });
       return;
     }
     this.set({ copy: status });
@@ -216,6 +293,19 @@ export class OfflineClient {
     this.ask(this.registration?.waiting ?? null, { type: 'status' });
   }
 
+  /** "Later": hide the notice until another build is waiting (the button still says Update). */
+  dismissUpdate(): void {
+    this.dismissed = this.registration?.waiting ?? null;
+    this.dismissedElsewhere = this.view.updatedElsewhere;
+    this.set(this.waitingState());
+  }
+
+  /** How this device takes new versions from now on. */
+  setUpdateMode(mode: UpdateMode): void {
+    this.env.updateMode.set(mode);
+    this.set({ updateMode: mode });
+  }
+
   /** Switch to the waiting build: it takes over, and this page reloads. */
   applyUpdate(): void {
     const waiting = this.registration?.waiting;
@@ -235,6 +325,12 @@ export class OfflineClient {
   }
 }
 
+/** How long after the page's load event it asks the new version to take over. */
+const AFTER_LOAD_MS = 1_000;
+
+/** Where this device's update mode is kept. */
+export const UPDATE_MODE_KEY = 'matpilot.offline.updateMode';
+
 let shared: OfflineClient | null = null;
 
 /** The page's one client. In development there is no service worker: Next.js serves the pages. */
@@ -253,6 +349,33 @@ export function offlineClient(): OfflineClient {
     storage: navigator.storage,
     reload: () => window.location.reload(),
     every: (ms, run) => void window.setInterval(run, ms),
+    whenShown: (run) =>
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') run();
+      }),
+    afterLoad: (run) => {
+      const soon = () => window.setTimeout(run, AFTER_LOAD_MS);
+      if (document.readyState === 'complete') soon();
+      else window.addEventListener('load', soon, { once: true });
+    },
+    after: (ms, run) => void window.setTimeout(run, ms),
+    now: () => Date.now(),
+    updateMode: {
+      get: () => {
+        try {
+          return window.localStorage.getItem(UPDATE_MODE_KEY) === 'on-open' ? 'on-open' : 'ask';
+        } catch {
+          return 'ask';
+        }
+      },
+      set: (mode) => {
+        try {
+          window.localStorage.setItem(UPDATE_MODE_KEY, mode);
+        } catch {
+          // Kept for this page only: the browser keeps no storage here.
+        }
+      },
+    },
   });
   return shared;
 }

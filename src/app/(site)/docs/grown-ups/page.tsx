@@ -123,9 +123,11 @@ export default function GrownUpsDocs() {
           </li>
           <li>
             When MatPilot changes, the copy saves the new version by itself the next time it is
-            online, and the button says <strong>Update</strong>. The copy you have keeps working
-            until you press <strong>Reload now</strong>, so choose a quiet moment, not the middle of
-            a match.
+            online, and a notice says <strong>A new version of MatPilot is ready</strong>. The copy
+            you have keeps working until you press <strong>Reload now</strong>, so choose a quiet
+            moment, not the middle of a match. To have it update by itself instead, choose{' '}
+            <strong>Update by itself the next time MatPilot opens</strong> under New versions in the
+            button&apos;s dialog.
           </li>
           <li>
             Programs, robots, mats and Learn progress stay in the browser as before. Removing the
