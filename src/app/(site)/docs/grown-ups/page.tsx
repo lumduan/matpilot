@@ -7,7 +7,7 @@ import { PROJECT_NAME } from '@/lib/project';
 export const metadata: Metadata = {
   title: `For grown-ups – Docs – ${PROJECT_NAME}`,
   description:
-    'For the adults helping: what MatPilot sends where, saving a team’s work on GitHub, the AI helper and its key, and checking a computer.',
+    'For the adults helping: what MatPilot sends where, saving a team’s work on GitHub, the AI helper and its key, using MatPilot without the internet, and checking a computer.',
 };
 
 export default function GrownUpsDocs() {
@@ -91,6 +91,51 @@ export default function GrownUpsDocs() {
           alt="The AI helper settings: the company, the model, the key and the daily limit."
           caption="Turning the AI helper on: for an adult, with their own key."
         />
+      </section>
+
+      <section className="doc-section" aria-labelledby="offline-title">
+        <h2 id="offline-title">Without the internet</h2>
+        <p>
+          MatPilot can keep a copy of itself on a computer, a Chromebook or a tablet, so it works
+          where the internet is poor: at a competition, or in a classroom. The copy is all of it:
+          every page, the compiler, the simulation, the Learn course and the LEGO® parts. The button
+          at the top of every page shows its size before you start.
+        </p>
+        <ol className="doc-numbered">
+          <li>
+            With the internet, open MatPilot in Chrome or Edge and press <strong>Install</strong> at
+            the top of the page, then <strong>Install MatPilot</strong>. It opens in its own window,
+            like an app, and saves its copy. To keep the copy without installing, press{' '}
+            <strong>Keep on this device</strong> instead.
+          </li>
+          <li>
+            Wait until the button says <strong>Offline ready</strong>.
+          </li>
+          <li>
+            Before you leave, try it: turn the Wi-Fi off, open MatPilot from its icon, open the
+            pages you will use, and connect the hub.
+          </li>
+        </ol>
+        <ul className="doc-notes">
+          <li>
+            Without the internet everything works except saving or loading on GitHub and the AI
+            helper. Bluetooth and the USB cable need no internet.
+          </li>
+          <li>
+            When MatPilot changes, the copy saves the new version by itself the next time it is
+            online, and the button says <strong>Update</strong>. The copy you have keeps working
+            until you press <strong>Reload now</strong>, so choose a quiet moment, not the middle of
+            a match.
+          </li>
+          <li>
+            Programs, robots, mats and Learn progress stay in the browser as before. Removing the
+            copy does not remove them.
+          </li>
+          <li>
+            The address must start with <code>https://</code>: browsers keep no copy for an{' '}
+            <code>http://</code> address.
+          </li>
+        </ul>
       </section>
 
       <section className="doc-section" aria-labelledby="check-title">

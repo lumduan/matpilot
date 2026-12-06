@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { PROJECT_NAME, PROJECT_STATUS } from '@/lib/project';
+import { OfflineButton } from './offline/OfflineButton';
 
 /** The full-window pages (ADR 0016, D1), and the Docs, which explain them. */
 export const PAGES = [
@@ -17,7 +18,8 @@ export type StudioPage = (typeof PAGES)[number]['id'];
 
 /**
  * The left of every page's top bar, the same on every page so the pages' links never move: the
- * name (back home), the pages, the project's status, then anything of the page's own.
+ * name (back home), the pages, the project's status, MatPilot on this device (install it, keep
+ * it for use without the internet, a new version: ADR 0024), then anything of the page's own.
  */
 export function StudioBrand({
   current,
@@ -36,6 +38,7 @@ export function StudioBrand({
       </Link>
       <StudioNav current={current} heading={heading} />
       <span className="status-pill">{PROJECT_STATUS}</span>
+      <OfflineButton />
       {children}
     </div>
   );

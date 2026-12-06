@@ -20,7 +20,12 @@
 //      or
 //   6. a page's CSP lacks object-src 'none', base-uri 'self' or form-action 'none' (base-uri and
 //      form-action do not fall back to default-src), or a page has a <meta http-equiv="refresh">
-//      (a security review, 2026-12-04).
+//      (a security review, 2026-12-04), or
+//   7. the offline copy is wrong (docs/adr/0024-offline-app.md): out/offline-files.json must list
+//      every file of out/ but itself and the service worker, each with its size and hash, under
+//      the version that is the hash of that list; out/sw.js must be built for that version and
+//      name no other origin; the web app manifest must open the site's root, standalone, with
+//      icons that exist at the sizes it gives.
 //
 // The CSP is also sent as an HTTP header by the preview image (docker/security-headers.conf;
 // src/lib/csp.test.ts keeps it equal to src/lib/csp.ts). This script cannot see the Web Workers'
@@ -28,8 +33,17 @@
 //
 // Plain links (<a href="https://...">) are allowed: they are not loaded unless the user clicks.
 
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, sep } from 'node:path';
+import {
+  HASH_DIGITS,
+  isOfflineList,
+  keepsOffline,
+  LIST_PATH,
+  listText,
+  WORKER_PATH,
+} from '../src/lib/offline/files.ts';
 
 const OUT_DIR = 'out';
 const INDEX = join(OUT_DIR, 'index.html');
@@ -220,6 +234,72 @@ if (!existsSync(INDEX)) {
   }
 }
 
+problems.push(...offlineProblems());
+
+/** Check 7: the offline copy's list, the service worker and the manifest (ADR 0024). */
+function offlineProblems() {
+  const found = [];
+  const listFile = join(OUT_DIR, LIST_PATH);
+  const workerFile = join(OUT_DIR, WORKER_PATH);
+  if (!existsSync(listFile) || !existsSync(workerFile)) {
+    return [`${listFile} or ${workerFile} is missing. Did scripts/offline-files.mjs run?`];
+  }
+  const list = JSON.parse(readFileSync(listFile, 'utf8'));
+  if (!isOfflineList(list)) return [`${listFile} is not a list of files`];
+  const version = createHash('sha256').update(listText(list.files)).digest('hex').slice(0, 16);
+  if (list.version !== version) found.push(`${listFile}'s version is not the hash of its files`);
+  const listed = new Map(list.files.map(([path, hash, size]) => [path, { hash, size }]));
+  const bytes = list.files.reduce((sum, [, , size]) => sum + size, 0);
+  if (list.bytes !== bytes)
+    found.push(`${listFile} gives ${list.bytes} bytes; its files have ${bytes}`);
+  const onDisk = new Set();
+  for (const file of walk(OUT_DIR)) {
+    const path = `/${relative(OUT_DIR, file).split(sep).join('/')}`;
+    if (!keepsOffline(path)) continue;
+    onDisk.add(path);
+    const entry = listed.get(path);
+    if (!entry) {
+      found.push(`${path} is not in ${listFile}: it would be missing without the internet`);
+      continue;
+    }
+    const content = readFileSync(file);
+    const hash = createHash('sha256').update(content).digest('hex').slice(0, HASH_DIGITS);
+    if (entry.hash !== hash || entry.size !== content.length) {
+      found.push(`${path} differs from its entry in ${listFile}`);
+    }
+  }
+  for (const path of listed.keys()) {
+    if (!onDisk.has(path)) found.push(`${listFile} lists ${path}, which is not in ${OUT_DIR}`);
+  }
+  const worker = readFileSync(workerFile, 'utf8');
+  if (!worker.includes(`"${list.version}"`)) {
+    found.push(`${workerFile} is not built for version ${list.version}`);
+  }
+  if (/https?:\/\//i.test(worker)) found.push(`${workerFile} names another origin`);
+  const manifestFile = join(OUT_DIR, 'manifest.webmanifest');
+  if (!existsSync(manifestFile)) return [...found, `${manifestFile} is missing`];
+  const manifest = JSON.parse(readFileSync(manifestFile, 'utf8'));
+  if (manifest.start_url !== '/' || manifest.scope !== '/' || manifest.display !== 'standalone') {
+    found.push(`${manifestFile} must open / in its own window (start_url, scope, display)`);
+  }
+  for (const icon of manifest.icons ?? []) {
+    const file = join(OUT_DIR, icon.src);
+    if (!existsSync(file)) {
+      found.push(`${manifestFile}'s icon ${icon.src} is missing`);
+      continue;
+    }
+    // A PNG's width and height are the two big-endian numbers at bytes 16 to 24.
+    const png = readFileSync(file);
+    const size = `${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`;
+    if (size !== icon.sizes)
+      found.push(`${manifestFile}'s icon ${icon.src} is ${size}, not ${icon.sizes}`);
+  }
+  if (!(manifest.icons ?? []).some((icon) => icon.purpose === 'maskable')) {
+    found.push(`${manifestFile} has no maskable icon`);
+  }
+  return found;
+}
+
 if (problems.length > 0) {
   console.error('Static export verification failed:');
   for (const problem of problems) console.error(`  - ${problem}`);
@@ -227,5 +307,5 @@ if (problems.length > 0) {
 }
 
 console.log(
-  `Static export verified: ${INDEX} exists, no exported HTML/CSS loads a third-party origin, and every page's CSP allows only its own origin (plus, in connect-src, GitHub's API and the AI helper's providers).`,
+  `Static export verified: ${INDEX} exists, no exported HTML/CSS loads a third-party origin, every page's CSP allows only its own origin (plus, in connect-src, GitHub's API and the AI helper's providers), and the offline copy lists every file with its hash.`,
 );

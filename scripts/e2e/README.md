@@ -4,14 +4,15 @@ Maintainer's checks of the built site in headless Chromium, as a child would use
 not part of `pnpm test` or CI: they need a browser and a served build. Each prints `PASS` or
 `FAIL` per check, then a count, and exits 1 when anything failed.
 
-| Script                  | What it checks                                                                                                                                                                                                                                         |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `blocks_history.py`     | The Blocks page's Undo and Redo at six widths from 360 to 1280 px: nothing covers them, they cover none of Blockly's buttons and not the categories, and Undo takes back a change ([accessibility review](../../docs/accessibility-review-2026-12.md)) |
-| `learn_own_level.py`    | Make your own level ([ADR 0023](../../docs/adr/0023-make-your-own-level.md) D1-D10): the maker, ▶ Try it, saving to and loading from GitHub (a fake one inside the browser: nothing leaves the machine), the file on this computer, a phone's width    |
-| `learn_own_versions.py` | ADR 0023 D11-D13: a loaded proof run again, versions of the mat, predict levels                                                                                                                                                                        |
-| `learn_own_more.py`     | ADR 0023 D14-D16: a level driven by a recording of the controller (a fake gamepad), blocks of your own, guides                                                                                                                                         |
-| `learn_parking.py`      | Learn unit 12 ([ADR 0022](../../docs/adr/0022-learn-course.md)): its levels load their own robot, with the parking sensor, and pass in the simulation's worker; other levels keep the claw robot                                                       |
-| `learn_tables.py`       | Learn unit 13, Competition tables (ADR 0022): the map lists it, a level's title is the page's heading, and the score sheet shows a run's points, failed and passed, the lowest over the versions of the mat, with parking counted only after a job     |
+| Script                  | What it checks                                                                                                                                                                                                                                                                                                                                                           |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `blocks_history.py`     | The Blocks page's Undo and Redo at six widths from 360 to 1280 px: nothing covers them, they cover none of Blockly's buttons and not the categories, and Undo takes back a change ([accessibility review](../../docs/accessibility-review-2026-12.md))                                                                                                                   |
+| `offline.py`            | MatPilot without the internet ([ADR 0024](../../docs/adr/0024-offline-app.md)): installable, Keep on this device saves every file, with the server switched off every page opens and a Learn level passes, No internet, a new build waits for Reload now, Remove the copy. It serves its own copy of `out/` (port `E2E_SITE_PORT`, 3397) so it can switch the server off |
+| `learn_own_level.py`    | Make your own level ([ADR 0023](../../docs/adr/0023-make-your-own-level.md) D1-D10): the maker, ▶ Try it, saving to and loading from GitHub (a fake one inside the browser: nothing leaves the machine), the file on this computer, a phone's width                                                                                                                      |
+| `learn_own_versions.py` | ADR 0023 D11-D13: a loaded proof run again, versions of the mat, predict levels                                                                                                                                                                                                                                                                                          |
+| `learn_own_more.py`     | ADR 0023 D14-D16: a level driven by a recording of the controller (a fake gamepad), blocks of your own, guides                                                                                                                                                                                                                                                           |
+| `learn_parking.py`      | Learn unit 12 ([ADR 0022](../../docs/adr/0022-learn-course.md)): its levels load their own robot, with the parking sensor, and pass in the simulation's worker; other levels keep the claw robot                                                                                                                                                                         |
+| `learn_tables.py`       | Learn unit 13, Competition tables (ADR 0022): the map lists it, a level's title is the page's heading, and the score sheet shows a run's points, failed and passed, the lowest over the versions of the mat, with parking counted only after a job                                                                                                                       |
 
 They need Python 3.10+, `websocket-client` and Pillow (as `scripts/docs-pictures/` does, whose
 `Page` they use), and Chromium or Chrome:
@@ -26,10 +27,11 @@ python3 scripts/e2e/learn_own_versions.py http://127.0.0.1:3399
 python3 scripts/e2e/learn_own_more.py http://127.0.0.1:3399
 python3 scripts/e2e/learn_parking.py http://127.0.0.1:3399
 python3 scripts/e2e/learn_tables.py http://127.0.0.1:3399
+python3 scripts/e2e/offline.py out   # serves its own copy, see above
 ```
 
 Each starts its own browser with a fresh profile, so it never touches anyone's programs. The
-DevTools port is `E2E_PORT` (9361, 9363 and 9364 by default); screenshots go to `E2E_SHOTS`, or a new
+DevTools port is `E2E_PORT` (9361, 9363, 9364 and 9365 by default); screenshots go to `E2E_SHOTS`, or a new
 temporary folder, never into the repository.
 
 To check the preview image's security headers too, serve the image instead of `out/`

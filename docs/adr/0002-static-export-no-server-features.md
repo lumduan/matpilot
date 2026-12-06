@@ -27,6 +27,8 @@ used by accident.
    origin. Static export cannot use per-request nonces, so scripts need `'unsafe-inline'` for the
    inlined Next.js bootstrap.
 5. No service worker yet. Offline support is a later milestone with its own decision.
+   ➡️ **Superseded 2026-12-06 by [ADR 0024](0024-offline-app.md):** one service worker, which keeps
+   this site's own files on a device that asks for them, and nothing else.
 
 ## Consequences
 

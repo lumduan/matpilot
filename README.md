@@ -71,8 +71,11 @@ What works today:
 - **Hardware test page** (`/hardware-test`): walks a tester through the hardware checks with a real
   hub, records the results in the browser, and produces a report for the
   [compatibility table](docs/compatibility.md).
+- **Without the internet, and as an app:** the button at the top of every page installs MatPilot
+  (Chrome, Edge) and keeps a copy on the device, so it works at a competition with no internet
+  ([ADR 0024](docs/adr/0024-offline-app.md)).
 
-More blocks (tasks that run at the same time) and offline use are planned. See the [roadmap](docs/roadmap.md).
+More blocks (tasks that run at the same time) are planned. See the [roadmap](docs/roadmap.md).
 
 Tested firmware baseline: **Pybricks v4.1.3** on LEGO® SPIKE Prime (moved from v4.0.1 on
 2026-11-08; the hardware checks so far ran on v4.0.1). This is the version MatPilot is

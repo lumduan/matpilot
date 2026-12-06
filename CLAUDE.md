@@ -58,7 +58,11 @@ CI checks this.
    `verify-export.mjs` pins the CSP's sources to exactly these, and a unit test keeps its list
    equal to `providers.ts`. Add no other origin without a new ADR.
 
-4. **No service worker** until the offline PWA milestone.
+4. **One service worker, `src/lib/offline/sw.ts`** ([ADR 0024](docs/adr/0024-offline-app.md)):
+   it keeps this site's own files, listed with their hashes in `out/offline-files.json`
+   (`scripts/offline-files.mjs`), only on a device that asks for the copy, and answers only this
+   site's own `GET` requests. Never cache or answer a request to another origin; no push, no
+   background sync. `verify-export.mjs` check 7 and `scripts/e2e/offline.py` hold it to this.
 5. **English only** for all code, comments, identifiers, documentation, and commit messages.
 6. **Conventional Commits** for commit messages (`feat(ble): ...`, `fix(compat): ...`, `docs: ...`).
 7. **Millimetres** for every spatial unit ([ADR 0004](docs/adr/0004-millimetre-units.md)).
@@ -242,6 +246,13 @@ entry in [NOTICE](NOTICE).
     never silently replaces a teammate's newer file. The program file format is
     `src/lib/blocks/program-file.ts`. Robots and Mats share the Save and Load dialogs in
     `src/components/files/`.
+  - `src/lib/offline/`: MatPilot without the internet and installed as an app
+    ([ADR 0024](docs/adr/0024-offline-app.md)): the list of the build's files and how the server
+    finds a page (`files.ts`), saving a build's files checked against their hashes (`save.ts`),
+    the service worker (`sw.ts`, bundled into `out/sw.js` after `next build`), what the page and
+    the worker say to each other (`protocol.ts`), the page's side (`client.ts`) and the top bar
+    button's words (`words.ts`). `files.ts` and `protocol.ts` import nothing: the build script
+    and the worker's bundle use them too.
 - `src/hooks/`: the only React code that creates or calls `src/lib/` objects with side effects
   (the hub probe, the compatibility check, the hub connection in `useHubRunner`, live device
   values in `useLiveDevices`, the block editor in `useBlocksEditor`, blocks handed over from the
@@ -249,7 +260,8 @@ entry in [NOTICE](NOTICE).
   `usePythonEditing`, GitHub in `useGitHub`, the AI helper in `useAiHelper`, the robots in
   `useRobots`, the mats in `useMats`, a run on a mat in `useMatRun`, the Path tab's moves in
   `useMatPath`, a Learn level in `useLearn` and `useLevelEditor`, recording a drive with a controller plugged into
-  the computer in `useGamepad`, the levels made on the Learn pages in `useOwnLevels`).
+  the computer in `useGamepad`, the levels made on the Learn pages in `useOwnLevels`, MatPilot on this device (installing, the
+  offline copy, a new version) in `useOffline`).
   Components may import types and pure helpers.
 - `src/components/docs/`, `src/app/(site)/docs/`: the Docs, with screenshots in `public/docs/`.
   **Every block** (`/docs/every-block`) comes from `src/lib/blocks/reference.ts`: when you add a
