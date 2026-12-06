@@ -6,6 +6,11 @@
   - The maintainer chose this from the agent's suggestions for work that needs no robot: "ให้หุ่น
     ทำ 2 อย่างพร้อมกัน (Tasks) เรื่องนี้ก็ดีมากเช่นกัน" ("making the robot do two things at once
     is very good too"), and approved starting it.
+  - ➡️ **Step 15a's groundwork built 2026-12-06 (night)**, at the maintainer's choice of
+    "Tasks groundwork" for that night's work, before D1 to D6: the simulation runs `run_task` and
+    `multitask` by the facts below (`src/lib/sim/pybricks.ts`, `_tasks.py`; tests in
+    `src/lib/sim/tasks.test.ts`, several ported from the firmware's own). Nothing a child sees
+    changed, and no block uses it yet. It is needed whichever of D1's designs is chosen.
 - Date: 2026-12-06
 - Builds on:
   - [ADR 0008](0008-block-editor.md), which listed Tasks (`multitask`) as needing an
@@ -81,12 +86,12 @@ the build adds a real one).
 
 ## Steps, if accepted
 
-| Step | What                                                                                                                                  | Size   |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| 15a  | The simulation's `run_task`, `multitask` and awaitable moves, with tests that copy the firmware's own (`motor_cancel.py`, `basic.py`) | large  |
-| 15b  | The generator's async mode (D2), the "at the same time" block (D1 A), its Python reader, Every block, the Docs                        | large  |
-| 15c  | Event blocks (D1 C): sensor, hub button, controller button                                                                            | medium |
-| 15d  | Learn levels that need it (a unit-13 table with a time limit)                                                                         | medium |
+| Step | What                                                                                                                                                                       | Size   |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 15a  | The simulation's `run_task`, `multitask` and awaitable moves, with tests that copy the firmware's own (`motor_cancel.py`, `basic.py`). ➡️ Built 2026-12-06, see the status | large  |
+| 15b  | The generator's async mode (D2), the "at the same time" block (D1 A), its Python reader, Every block, the Docs                                                             | large  |
+| 15c  | Event blocks (D1 C): sensor, hub button, controller button                                                                                                                 | medium |
+| 15d  | Learn levels that need it (a unit-13 table with a time limit)                                                                                                              | medium |
 
 ## Consequences
 

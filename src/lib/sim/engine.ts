@@ -502,10 +502,27 @@ export class Simulation {
    * move's objective: FW lib/pbio/src/servo.c#L650-L684, FW lib/pbio/src/control.c#L101-L104).
    */
   runUntilStalled(port: PortName, speed: number): number {
+    this.startUntilStalled(port, speed);
+    this.advanceUntil(() => this.stallReached(port));
+    return this.endStall(port);
+  }
+
+  /** The same, in parts, for a task that awaits it (ADR 0025): start it, ask, then stop there. */
+  startUntilStalled(port: PortName, speed: number): void {
     const motor = this.claim(port);
     motor.stallMs = 0;
     motor.command = { kind: 'stall', target: this.clampSpeed(port, speed) };
-    this.advanceUntil(() => motor.stallMs >= STALL_MS);
+  }
+
+  /** Whether the motor started by startUntilStalled has stalled. */
+  stallReached(port: PortName): boolean {
+    const motor = this.motor(port);
+    return motor.command.kind !== 'stall' || motor.stallMs >= STALL_MS;
+  }
+
+  /** Stops a motor that ran until it stalled, and gives the angle it stopped at. */
+  endStall(port: PortName): number {
+    const motor = this.motor(port);
     motor.command = { kind: 'idle' };
     motor.speed = 0;
     motor.measured = 0;
