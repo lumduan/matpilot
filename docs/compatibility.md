@@ -1288,6 +1288,34 @@ an EV3 yet; step 12a (the hub type and USB) comes next and adds its own checks h
 
 No run yet.
 
+## Offline checks (milestone 6)
+
+MatPilot without the internet, and installed as an app ([ADR 0024](adr/0024-offline-app.md)).
+Built 2026-12-06 and checked in headless Chromium (`scripts/e2e/offline.py`, 17 of 17); **not yet
+tried on a real device.** Use `https://matpilot.org`: an `http://` address cannot keep a copy.
+
+1. In Chrome or Edge on the computer you take to competitions, open MatPilot. The top bar shows
+   **Install**. Press it, then **Install MatPilot**: MatPilot opens in its own window.
+2. The button says **Saving …%**, then **Offline ready**. Note how long it took, and the size the
+   dialog gave.
+3. Turn the Wi-Fi off (and unplug any network cable). Close MatPilot and open it again from its
+   icon. The button says **No internet**; Blocks, Robots, Mats, Learn and the Docs open.
+4. Still without the internet, connect the hub over Bluetooth, then over the USB cable, and run
+   a program on it.
+5. Still without the internet, run a Learn level in the simulation, and open a robot's 3D view on
+   the Robots page.
+6. Turn the Wi-Fi on again. When MatPilot is next changed, the button says **Update** within
+   30 minutes or on the next start. Press **Reload now**: it opens the new version.
+7. Optional: on an iPhone or iPad, Safari, Share, **Add to Home Screen**, then **Keep on this
+   device** in the dialog; with the Wi-Fi off, a Learn level runs.
+
+### Offline results
+
+| Date | Device, OS and browser | Checks passed | Notes |
+| ---- | ---------------------- | ------------- | ----- |
+
+No run yet.
+
 ## Keeping this file current
 
 The supported and unsupported lists also live in `README.md` (copied matrix) and

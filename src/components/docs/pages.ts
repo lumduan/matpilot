@@ -39,7 +39,8 @@ export const DOC_PAGES = [
   {
     href: '/docs/grown-ups',
     title: 'For grown-ups',
-    about: 'Saving on GitHub, the AI helper, and checking a computer.',
+    about:
+      'Saving on GitHub, the AI helper, using it without the internet, and checking a computer.',
   },
   {
     href: '/docs/credits',

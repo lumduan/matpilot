@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest';
+import {
+  fileFor,
+  isOfflineList,
+  keepsOffline,
+  LIST_PATH,
+  listText,
+  sizeText,
+  WORKER_PATH,
+  type OfflineFile,
+} from './files';
+
+const PATHS = new Set([
+  '/index.html',
+  '/blocks.html',
+  '/learn/first-moves-1.html',
+  '/robots/__next.robots.txt',
+  '/docs/index.html',
+  '/404.html',
+  '/vendor/ldraw/library/parts/45601.dat',
+  '/a b.png',
+]);
+
+describe('fileFor (the server: try_files $uri $uri.html $uri/)', () => {
+  it('finds a page by its address, as the server does', () => {
+    expect(fileFor('/', PATHS)).toBe('/index.html');
+    expect(fileFor('/blocks', PATHS)).toBe('/blocks.html');
+    expect(fileFor('/learn/first-moves-1', PATHS)).toBe('/learn/first-moves-1.html');
+    expect(fileFor('/docs', PATHS)).toBe('/docs/index.html');
+    expect(fileFor('/docs/', PATHS)).toBe('/docs/index.html');
+  });
+
+  it('finds a file by its path, its name percent-encoded or not', () => {
+    expect(fileFor('/vendor/ldraw/library/parts/45601.dat', PATHS)).toBe(
+      '/vendor/ldraw/library/parts/45601.dat',
+    );
+    expect(fileFor('/robots/__next.robots.txt', PATHS)).toBe('/robots/__next.robots.txt');
+    expect(fileFor('/a%20b.png', PATHS)).toBe('/a b.png');
+  });
+
+  it('finds nothing for an address the site does not have, or a broken one', () => {
+    expect(fileFor('/nowhere', PATHS)).toBeNull();
+    expect(fileFor('/%E0%A4%A', PATHS)).toBeNull();
+    expect(fileFor('/docs/../blocks', PATHS)).toBeNull();
+  });
+});
+
+describe('the list', () => {
+  it('keeps every file but the list, the worker, source maps and hidden files', () => {
+    expect(keepsOffline('/index.html')).toBe(true);
+    expect(keepsOffline('/__next.!KHNpdGUp.__PAGE__.txt')).toBe(true);
+    expect(keepsOffline(LIST_PATH)).toBe(false);
+    expect(keepsOffline(WORKER_PATH)).toBe(false);
+    expect(keepsOffline('/_next/static/chunks/a.js.map')).toBe(false);
+    expect(keepsOffline('/vendor/.DS_Store')).toBe(false);
+  });
+
+  it('hashes the same text whatever order the files come in', () => {
+    const a: OfflineFile = ['/b.html', 'bb', 2];
+    const b: OfflineFile = ['/a.html', 'aa', 1];
+    expect(listText([a, b])).toBe('/a.html aa 1\n/b.html bb 2\n');
+    expect(listText([b, a])).toBe(listText([a, b]));
+  });
+
+  it('reads a list and refuses anything else', () => {
+    const list = {
+      version: 'v1',
+      built: '2026-12-06T12:00:00Z',
+      bytes: 1,
+      files: [['/a', 'h', 1]],
+    };
+    expect(isOfflineList(list)).toBe(true);
+    expect(isOfflineList({ ...list, files: [['a', 'h', 1]] })).toBe(false);
+    expect(isOfflineList({ ...list, files: [['/a', 'h']] })).toBe(false);
+    expect(isOfflineList({ ...list, version: 1 })).toBe(false);
+    expect(isOfflineList(null)).toBe(false);
+  });
+
+  it('says a size as a person reads it', () => {
+    expect(sizeText(31_971_302)).toBe('32.0 MB');
+    expect(sizeText(215_948)).toBe('216 KB');
+    expect(sizeText(12)).toBe('12 bytes');
+  });
+});

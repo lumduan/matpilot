@@ -1812,6 +1812,123 @@ code {
   margin-top: 0.3rem;
 }
 
+/* MatPilot on this device (ADR 0024): the top bar's button and its dialog. */
+
+.offline-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex: 0 0 auto;
+  min-height: 1.75rem;
+  padding: 0.1rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.offline-button:hover {
+  border-color: var(--accent);
+}
+
+.offline-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.offline-button[data-kind='ready'] {
+  border-color: var(--ok-border);
+  color: var(--ok-text);
+  background: var(--ok-bg);
+}
+
+.offline-button[data-kind='update'] {
+  border-color: var(--accent);
+  color: var(--accent-text);
+  background: var(--accent);
+}
+
+.offline-button[data-kind='no-internet'] {
+  border-color: var(--warn-border);
+  color: var(--warn-text);
+  background: var(--warn-bg);
+}
+
+.offline-dialog {
+  display: grid;
+  gap: 1rem;
+  max-width: 32rem;
+  margin-top: 0.75rem;
+}
+
+.offline-section {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+
+.offline-section h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.offline-section p {
+  margin: 0;
+}
+
+.offline-update {
+  padding: 0.75rem;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+}
+
+.offline-how {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.offline-progress {
+  display: grid;
+  gap: 0.25rem;
+  width: 100%;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.offline-progress progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.offline-ready {
+  color: var(--ok-text);
+  font-weight: 600;
+}
+
+.offline-warn {
+  color: var(--warn-text);
+}
+
+.offline-note {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* A phone keeps the button's word: its picture alone could be read as another button's. */
+@media (max-width: 48rem) {
+  .offline-button {
+    padding: 0.1rem 0.45rem;
+  }
+}
+
 /* Phones and narrow windows: the Python panel becomes a sheet over the blocks, panes stack. */
 @media (max-width: 48rem) {
   /* Two rows: home and hub; then the view switch, Start over and Run. */

@@ -11,7 +11,7 @@
   },
   "scripts": {
     "dev": "node scripts/vendor-assets.mjs && next dev",
-    "build": "node scripts/vendor-assets.mjs && next build && node scripts/verify-export.mjs",
+    "build": "node scripts/vendor-assets.mjs && next build && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/offline-files.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verify-export.mjs",
     "lint": "eslint . --max-warnings 0 && prettier --check .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",

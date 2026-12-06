@@ -1,0 +1,274 @@
+#!/usr/bin/env python3
+"""End-to-end check of MatPilot without the internet (ADR 0024) in headless Chromium, on a copy of
+the built site that this script serves itself, so it can switch the server off:
+
+1. the manifest makes the site installable, and the top bar's button says Install;
+2. "Keep on this device" saves every file of offline-files.json, and the button says so;
+3. with the server switched off, every page opens, a Learn level runs in the simulation and
+   passes, a link between pages works, and an unknown address shows the site's own 404 page;
+4. with the browser told it is offline, the button says No internet;
+5. a new build (one page changed) is saved beside the old copy, downloading only that page, and
+   waits: the page stays the old build until Reload now is pressed, then it is the new one, and
+   the old copy is gone;
+6. Remove the copy takes it all away.
+
+Usage: offline.py out   (the built site's folder; CHROME names the browser)
+"""
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "docs-pictures"))
+import docs_pictures as dp  # noqa: E402
+
+OUT = sys.argv[1] if len(sys.argv) > 1 else "out"
+PORT = int(os.environ.get("E2E_SITE_PORT", "3397"))
+BASE = f"http://127.0.0.1:{PORT}"
+SERVE = os.path.join(HERE, "..", "docs-pictures", "serve.py")
+T = dp.by_testid
+results = []
+
+PAGES = ["/", "/blocks", "/robots", "/mats", "/learn", "/learn/parking-1", "/learn/make", "/learn/play",
+         "/docs", "/docs/grown-ups", "/docs/every-block", "/program", "/hardware-test"]
+
+
+def check(name, ok, detail=""):
+    results.append((name, bool(ok), detail))
+    print(("PASS " if ok else "FAIL ") + name + (f" — {detail}" if detail and not ok else ""))
+
+
+class Site:
+    """The copy of the site, and its server, which the checks switch on and off."""
+
+    def __init__(self, source):
+        self.root = tempfile.mkdtemp(prefix="offline-site-")
+        shutil.copytree(source, self.root, dirs_exist_ok=True)
+        self.server = None
+
+    def start(self):
+        self.server = subprocess.Popen([sys.executable, SERVE, self.root, str(PORT)],
+                                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        for _ in range(100):
+            try:
+                urllib.request.urlopen(f"{BASE}/offline-files.json", timeout=2)
+                return
+            except OSError:
+                time.sleep(0.1)
+        raise RuntimeError("the site's server did not start")
+
+    def stop(self):
+        if self.server:
+            self.server.terminate()
+            self.server.wait(timeout=10)
+            self.server = None
+
+    def list(self):
+        with open(os.path.join(self.root, "offline-files.json")) as file:
+            return json.load(file)
+
+    def change_page(self, path, marker):
+        """A new build with one page changed, as scripts/offline-files.mjs would list it."""
+        full = os.path.join(self.root, path.lstrip("/"))
+        with open(full, encoding="utf-8") as file:
+            html = file.read()
+        with open(full, "w", encoding="utf-8") as file:
+            file.write(html.replace("</body>", f"<!--{marker}--></body>", 1))
+        with open(full, "rb") as file:
+            content = file.read()
+        listing = self.list()
+        old_version = listing["version"]
+        for entry in listing["files"]:
+            if entry[0] == path:
+                entry[1] = hashlib.sha256(content).hexdigest()[:32]
+                entry[2] = len(content)
+        listing["bytes"] = sum(entry[2] for entry in listing["files"])
+        text = "".join(f"{p} {h} {s}\n" for p, h, s in sorted(listing["files"], key=lambda e: e[0]))
+        listing["version"] = hashlib.sha256(text.encode()).hexdigest()[:16]
+        with open(os.path.join(self.root, "offline-files.json"), "w") as file:
+            json.dump(listing, file)
+        worker = os.path.join(self.root, "sw.js")
+        with open(worker, encoding="utf-8") as file:
+            code = file.read()
+        with open(worker, "w", encoding="utf-8") as file:
+            file.write(code.replace(f'"{old_version}"', f'"{listing["version"]}"'))
+        return old_version, listing["version"]
+
+    def remove(self):
+        shutil.rmtree(self.root, ignore_errors=True)
+
+
+def badge(page):
+    return page.eval(f"{T('offline-button')}?.dataset.kind ?? null")
+
+
+def open_dialog(page):
+    if not page.eval(f"!!{T('offline-dialog')}"):
+        page.click(T("offline-button"))
+    page.until(f"!!{T('offline-dialog')}")
+
+
+def close_dialog(page):
+    page.eval(f"{T('offline-dialog')}?.close()")
+    page.wait(0.3)
+
+
+def caches(page):
+    return page.eval("caches.keys()")
+
+
+def opened(page, path):
+    """Whether the page opened from the site (not the browser's own error page)."""
+    page.send("Page.navigate", {"url": BASE + path})
+    deadline = time.time() + 30
+    while time.time() < deadline:
+        state = page.eval("[location.href, document.readyState]")
+        if state[0].startswith("chrome-error:"):
+            return False
+        if state[0].startswith(BASE) and state[1] == "complete":
+            page.wait(0.5)
+            return page.eval("!!document.querySelector('.studio-bar, .site-bar, header, main')")
+        page.wait(0.2)
+    return False
+
+
+def run(page, site):
+    page.go(BASE + "/")
+    page.until(f"!!{T('offline-button')}", timeout=30)
+    manifest = page.send("Page.getAppManifest")
+    check("the web app manifest reads without errors", not manifest.get("errors"), json.dumps(manifest.get("errors")))
+    installable = page.send("Page.getInstallabilityErrors").get("installabilityErrors", [])
+    check("Chrome can install the site as an app", not installable, json.dumps(installable))
+    check("the top bar's button says Install", badge(page) == "install", badge(page))
+
+    # 2. Keep on this device.
+    listing = site.list()
+    open_dialog(page)
+    page.until(f"!!{T('offline-keep')}", timeout=30)
+    started = time.time()
+    page.click(T("offline-keep"))
+    page.until(f"!!{T('offline-ready')}", timeout=300)
+    seconds = time.time() - started
+    check(f"Keep on this device saves the copy ({len(listing['files'])} files, {seconds:.0f} s)", True)
+    close_dialog(page)
+    check("the button says Offline ready", badge(page) == "ready", badge(page))
+    names = caches(page)
+    check("one cache holds this build's files", f"matpilot-files-{listing['version']}" in names, json.dumps(names))
+    count = page.eval(f"caches.open('matpilot-files-{listing['version']}').then(c => c.keys()).then(k => k.length)")
+    # Every file, the saved list, and the mark that it is finished.
+    check("every file of the list is saved", count == len(listing["files"]) + 2, f"{count} entries")
+
+    # 3. The server switched off: the pages come from the copy.
+    site.stop()
+    failed = [path for path in PAGES if not opened(page, path)]
+    check(f"with the server off, all {len(PAGES)} pages open", not failed, ", ".join(failed))
+
+    page.eval("localStorage.removeItem('matpilot.learn.progress.v1')")
+    page.go(f"{BASE}/learn/parking-1")
+    page.eval("localStorage.setItem('matpilot.learn.progress.v1', " + json.dumps(json.dumps({"levels": {"parking-1": {
+        "passed": False, "stars": 0, "blocks": None, "program": {"blocks": {"languageVersion": 0, "blocks": [{
+            "type": "mp_program", "x": 40, "y": 40, "next": {"block": {
+                "type": "mp_move_start", "fields": {"DIRECTION": "BACKWARD"}, "next": {"block": {
+                    "type": "mp_wait_until", "inputs": {"CONDITION": {"block": {
+                        "type": "mp_sensor_closer", "fields": {"PORT": "F"},
+                        "inputs": {"DISTANCE": {"shadow": {"type": "math_number", "fields": {"NUM": 100}}}}}}},
+                    "next": {"block": {"type": "mp_move_stop"}}}}}}}]}}}}})) + ")")
+    page.go(f"{BASE}/learn/parking-1")
+    try:
+        page.until(f"{T('mat-3d')}?.dataset.status === 'ready' && !{T('learn-run')}.disabled", timeout=120)
+        page.click(T("learn-run"))
+        page.until(f"!!{T('learn-result')}", timeout=180)
+        result = page.eval(f"{T('learn-result')}.dataset.result")
+    except TimeoutError as error:
+        result = f"timed out: {error}"
+    check("with the server off, a Learn level runs in the simulation (3D view, MicroPython) and passes",
+          result == "pass", str(result))
+
+    page.go(BASE + "/blocks")
+    page.click(T("nav-robots"))
+    page.until("location.pathname === '/robots'", timeout=15)
+    check("with the server off, a link from Blocks to Robots works",
+          page.eval("location.pathname === '/robots' && !!document.querySelector('.studio-bar')"))
+    page.send("Page.navigate", {"url": BASE + "/no-such-page"})
+    page.wait(1.5)
+    check("an unknown address shows the site's own 404 page",
+          page.eval("location.href.startsWith('http') && !!document.querySelector('.next-error-h1')"),
+          page.eval("location.href"))
+
+    # 4. The browser told it is offline.
+    page.go(BASE + "/blocks")
+    page.send("Network.emulateNetworkConditions", {"offline": True, "latency": 0, "downloadThroughput": -1, "uploadThroughput": -1})
+    page.wait(0.5)
+    check("with the browser offline, the button says No internet", badge(page) == "no-internet", badge(page))
+    page.send("Network.emulateNetworkConditions", {"offline": False, "latency": 0, "downloadThroughput": -1, "uploadThroughput": -1})
+
+    # 5. A new build: one page changed.
+    old_version, new_version = site.change_page("/index.html", "build-2")
+    site.start()
+    page.go(BASE + "/")
+    page.eval("navigator.serviceWorker.getRegistration().then(r => r.update())")
+    page.until(f"{T('offline-button')}?.dataset.kind === 'update'", timeout=120)
+    check("a new build is saved beside the old copy, and the button says Update", True)
+    page.go(BASE + "/")
+    check("the page stays the old build until Reload now is pressed",
+          "build-2" not in page.eval("document.documentElement.outerHTML"))
+    open_dialog(page)
+    page.click(T("offline-reload"))
+    page.until("document.readyState === 'complete' && document.documentElement.outerHTML.includes('build-2')", timeout=30)
+    check("Reload now opens the new build", True)
+    page.wait(1.0)
+    names = caches(page)
+    check("the old copy is gone, the new one kept",
+          f"matpilot-files-{new_version}" in names and f"matpilot-files-{old_version}" not in names, json.dumps(names))
+
+    # 6. Remove the copy.
+    page.until(f"{T('offline-button')}?.dataset.kind === 'ready'", timeout=30)
+    open_dialog(page)
+    page.click(T("offline-remove"))
+    page.until(f"{T('offline-button')}?.dataset.kind === 'install'", timeout=30)
+    names = caches(page)
+    check("Remove the copy takes every saved file away", not any(n.startswith("matpilot-files-") for n in names),
+          json.dumps(names))
+
+
+def main():
+    chrome = os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome")
+    port = int(os.environ.get("E2E_PORT", "9365"))
+    profile = tempfile.mkdtemp(prefix="offline-e2e-")
+    site = Site(OUT)
+    site.start()
+    browser = subprocess.Popen([chrome, "--headless=new", f"--remote-debugging-port={port}", f"--user-data-dir={profile}",
+                                "--no-first-run", "--no-sandbox", "--hide-scrollbars", "--use-angle=swiftshader",
+                                "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "about:blank"],
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        for _ in range(100):
+            try:
+                urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version", timeout=2)
+                break
+            except OSError:
+                time.sleep(0.1)
+        request = urllib.request.Request(f"http://127.0.0.1:{port}/json/new?about:blank", method="PUT")
+        page = dp.Page(json.loads(urllib.request.urlopen(request, timeout=10).read())["webSocketDebuggerUrl"])
+        run(page, site)
+    finally:
+        browser.terminate()
+        browser.wait(timeout=10)
+        site.stop()
+        site.remove()
+        shutil.rmtree(profile, ignore_errors=True)
+    failed = [r for r in results if not r[1]]
+    print(f"\n{len(results) - len(failed)} of {len(results)} passed")
+    for name, _, detail in failed:
+        print("  FAILED:", name, detail)
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()

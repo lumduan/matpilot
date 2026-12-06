@@ -1,0 +1,98 @@
+/**
+ * The offline copy's list of files (ADR 0024): every file of the static export with its hash and
+ * size. scripts/offline-files.mjs writes it after `next build` as out/offline-files.json, and the
+ * service worker (sw.ts) keeps exactly these files. This module imports nothing, so the build
+ * script (plain Node.js, which strips the types) and the service worker's bundle both use it.
+ */
+
+/** Where the list is served. It is not in the list itself, and neither is the service worker. */
+export const LIST_PATH = '/offline-files.json';
+/** The service worker. Its scope is the whole site. */
+export const WORKER_PATH = '/sw.js';
+
+/** How many hex digits of a file's SHA-256 the list keeps (128 bits). */
+export const HASH_DIGITS = 32;
+
+/** One file: its path from the site's root (leading slash), its hash, and its size in bytes. */
+export type OfflineFile = readonly [path: string, hash: string, size: number];
+
+export interface OfflineList {
+  /**
+   * The build: changes whenever any file does. The first 16 hex digits of the SHA-256 of
+   * {@link listText}. The service worker carries the same value, so a new build is a new worker.
+   */
+  readonly version: string;
+  /** When the build was made, as an ISO time. */
+  readonly built: string;
+  /** All the files' bytes. */
+  readonly bytes: number;
+  readonly files: readonly OfflineFile[];
+}
+
+/**
+ * Whether a file of the export belongs in the offline copy: all of them, except the list, the
+ * service worker, source maps and hidden files.
+ */
+export function keepsOffline(path: string): boolean {
+  if (path === LIST_PATH || path === WORKER_PATH || path.endsWith('.map')) return false;
+  return !path.split('/').some((part) => part.startsWith('.'));
+}
+
+/** The text a list's version is the hash of: one line per file, in path order. */
+export function listText(files: readonly OfflineFile[]): string {
+  return [...files]
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([path, hash, size]) => `${path} ${hash} ${size}\n`)
+    .join('');
+}
+
+/**
+ * The file that answers a request for this path, as the site's server finds it
+ * (docker/nginx.conf: `try_files $uri $uri.html $uri/`, with index.html in a folder), or `null`.
+ * The path is a URL's pathname: still percent-encoded, without its query.
+ */
+export function fileFor(pathname: string, paths: ReadonlySet<string>): string | null {
+  let path: string;
+  try {
+    path = decodeURIComponent(pathname);
+  } catch {
+    return null;
+  }
+  if (!path.startsWith('/') || path.split('/').includes('..')) return null;
+  const folder = path.endsWith('/') ? path : `${path}/`;
+  for (const candidate of [path, `${path}.html`, `${folder}index.html`]) {
+    if (paths.has(candidate)) return candidate;
+  }
+  return null;
+}
+
+/** The page a browser shows for an address the site does not have. */
+export const NOT_FOUND_PAGE = '/404.html';
+
+/** Bytes as a person reads them: "37.5 MB", "640 KB". */
+export function sizeText(bytes: number): string {
+  if (bytes >= 1_000_000) return `${(bytes / 1_000_000).toFixed(1)} MB`;
+  if (bytes >= 1_000) return `${Math.round(bytes / 1_000)} KB`;
+  return `${bytes} bytes`;
+}
+
+/** Whether a value read from the network is a list this module can use. */
+export function isOfflineList(value: unknown): value is OfflineList {
+  if (typeof value !== 'object' || value === null) return false;
+  const list = value as Partial<OfflineList>;
+  return (
+    typeof list.version === 'string' &&
+    typeof list.built === 'string' &&
+    typeof list.bytes === 'number' &&
+    Array.isArray(list.files) &&
+    list.files.every(
+      (file: unknown) =>
+        Array.isArray(file) &&
+        file.length === 3 &&
+        typeof file[0] === 'string' &&
+        file[0].startsWith('/') &&
+        typeof file[1] === 'string' &&
+        typeof file[2] === 'number',
+    )
+  );
+}

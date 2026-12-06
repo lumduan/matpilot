@@ -1,0 +1,146 @@
+# ADR 0024: MatPilot without the internet, and installed as an app
+
+- Status: **Accepted** 2026-12-06, and built the same day (milestone 6). The maintainer chose it
+  from the agent's suggestions for work that needs no robot: "ที่เสนอมาตามนี้ดีมากนะ โดยเฉพาะ
+  ใช้งานได้แม้ไม่มีเน็ต (milestone 6) เพราะมันจำเป็นมากตอนไปแข่ง และถ้าทำปุ่มให้ PWA บนเครื่องเด็ก
+  หรือครูได้ก็จะดีมาก" ("very good, especially working without the internet, because it is really
+  needed at competitions; and a button that installs the app on a child's or a teacher's device
+  would be very good"), then "ผมอนุมัติให้เริ่มทำ" ("I approve starting it").
+  - The agent chose D1 to D9 below and built them. **They are for the maintainer to review.**
+    Each says what the alternative was.
+- Date: 2026-12-06
+- Builds on:
+  - [ADR 0002](0002-static-export-no-server-features.md), item 5: "No service worker yet.
+    Offline support is a later milestone with its own decision." This is that decision;
+  - the hard constraint "No service worker until the offline PWA milestone" in `CLAUDE.md`, which
+    this ADR replaces with the rules in D8.
+
+## Context
+
+- At a competition or in a classroom, the internet is often slow or missing. MatPilot needs it
+  only to load: it has no server, and it talks to the hub over Bluetooth or a USB cable. Before
+  this ADR, a page that was not already open could not be opened without the internet.
+- The site is one static export. On 2026-12-06 it was **2,679 files, 32.5 MB** (the LEGO parts'
+  library is the biggest part, then pdf.js, Rapier and the pages). That is small enough to keep
+  whole on any laptop, Chromebook or tablet.
+- A service worker is the only way a web page keeps working without the internet. It needs an
+  `https://` address (or `localhost`).
+- Found while building it: Cloudflare in front of matpilot.org tells browsers to keep `.js` and
+  `.svg` files for 4 hours (`cache-control: max-age=14400`), although the server sends
+  `no-cache`. Its own cache asks the server again each time (`cf-cache-status: REVALIDATED`), so
+  only the browser's copy can be old. The offline copy does not depend on either: it checks
+  every file against its hash (D3).
+
+## Decisions
+
+- **D1. The whole site is kept, not only the pages someone has visited.**
+  - Every file of the build is listed with its SHA-256 in `out/offline-files.json`
+    (`scripts/offline-files.mjs`, after `next build`).
+  - A page visited once is not enough at a competition: the Learn levels, the 3D view's parts,
+    the compiler and the simulation each load files of their own.
+  - Alternative: keep only what was visited. Smaller, but it fails in ways nobody can predict
+    beforehand.
+- **D2. Only on this device, and only when asked.**
+  - Nothing extra is downloaded until someone presses **Keep on this device**, or opens
+    MatPilot as an installed app, which asks for the copy by itself.
+  - Until then the service worker answers nothing: every request goes to the network as before.
+    A child on a phone's data plan downloads nothing they did not ask for.
+  - Alternative: keep the copy for every visitor. That is 32.5 MB for everyone, asked or not.
+- **D3. Every file is checked; a copy is never a mix of two builds.**
+  - Each file is downloaded fresh (the browser asks the server again) and checked against its
+    hash before it is kept.
+  - A file that does not match means the site changed meanwhile. Saving stops and starts again
+    for the new build.
+  - A new build copies the files it shares with the old one, by hash, and downloads only the
+    others.
+  - Saving goes on where it stopped: after lost internet, a closed tab, or the browser ending a
+    long task (each run saves for at most 4 minutes; the page asks it to go on).
+- **D4. A new version waits until someone chooses.**
+  - When MatPilot changes, a device with the copy saves the new build beside the old one. The
+    top bar's button then says **Update**, and the dialog offers **Reload now**.
+  - The page never reloads by itself, which could happen in the middle of a match or while a
+    program is being sent to the hub. Closing every MatPilot window also switches to the new
+    version.
+  - Another open tab says that MatPilot was updated, but only on a device whose pages come from
+    the copy.
+  - A device without the copy gets each new build at once, as before.
+- **D5. An Install button.**
+  - Where the browser offers to install (Chrome and Edge on computers, Chromebooks and Android),
+    the dialog's **Install MatPilot** opens the browser's own question. Our button replaces
+    Chrome's small bar on Android.
+  - Elsewhere the dialog gives the steps: Safari on an iPhone or iPad (Share, Add to Home
+    Screen; a hub needs Chrome or Edge), and Safari on a Mac (File, Add to Dock).
+  - Installed, MatPilot opens in its own window. The web app manifest (`public/manifest.webmanifest`)
+    gives the name, the start page and the icons. The icons are drawn by `scripts/app-icons.py`
+    from `src/app/icon.svg`'s shape.
+- **D6. One button in the top bar of every page** (`src/components/offline/OfflineButton.tsx`,
+  in `StudioBrand`).
+  - It says **Install**, **Saving 45%**, **Offline ready**, **No internet** or **Update**, in that
+    spirit; on a phone it shows the picture only, except while saving.
+  - Its dialog, **MatPilot on this device**, has the new version first (when there is one), then
+    installing, then the copy (its size before saving, progress while saving, and Remove).
+  - Alternative: a separate page. It would be harder to find, and the update has to be seen
+    where people are working.
+- **D7. What still needs the internet.**
+  - Saving or loading on GitHub, and the AI helper. The dialog and the Docs say so.
+  - The service worker never answers or keeps a request to another origin: those go to the
+    network untouched, so a key never reaches the copy.
+  - Programs, robots, mats and Learn progress stay where they were (the browser's storage), and
+    removing the copy does not touch them.
+- **D8. The rules that replace "no service worker", and how they are checked.**
+  - The service worker is one file, `src/lib/offline/sw.ts`. It is bundled with Vite (already a
+    dependency, through Vitest) into `out/sw.js` with the build's version, so every build whose
+    files differ is a new worker.
+  - It keeps only this site's own files and answers only this site's own `GET` requests. There
+    is no push, no background sync and no analytics.
+  - `scripts/verify-export.mjs` check 7: the list holds every file of `out/` with its size and
+    hash; the version is the hash of the list; `sw.js` is built for that version and names no
+    other origin; the manifest opens `/` in its own window, with icons that exist at their sizes.
+  - Unit tests: `src/lib/offline/*.test.ts` (the server's way of finding a page, saving with its
+    checks, pausing and copying between builds, the page's client with fake workers, the
+    button's words).
+  - A browser test: `scripts/e2e/offline.py` serves a copy of the build itself so it can switch
+    the server off (below).
+- **D9. How to take it back.**
+  - On one device: **Remove the copy** in the dialog.
+  - For everyone, if a build of the service worker were ever wrong: publish an `sw.ts` that, on
+    `install`, calls `skipWaiting()`, and on `activate` deletes every cache whose name starts
+    with `matpilot-` and calls `registration.unregister()`. Browsers fetch `sw.js` past their
+    cache (`updateViaCache: 'none'`) on each visit and every 30 minutes while a page is open, so
+    it reaches every device the next time it is online.
+
+## Measured, 2026-12-06
+
+`scripts/e2e/offline.py` on the build of this change, headless Chromium, the site served on this
+machine: **17 of 17 checks passed.**
+
+- The manifest reads without errors, and Chrome reports the site installable.
+- **Keep on this device** saved all 2,679 files in 18 s from a server on the same machine. Over
+  the internet it depends on the connection: 32.5 MB takes about 26 s at 10 Mbit/s and about
+  2 min at 2 Mbit/s.
+- With the server switched off:
+  - all 13 pages tried opened: home, Blocks, Robots, Mats, Learn, a level, make and play, three
+    Docs pages, Program and the hardware test;
+  - Learn level 12-1 ran in the simulation, with its 3D view and MicroPython, and passed;
+  - a link from Blocks to Robots worked;
+  - an unknown address showed the site's 404 page.
+- With the browser told it was offline, the button said No internet.
+- A new build with one page changed:
+  - it was saved beside the old copy, and the button said Update;
+  - the page stayed the old build until Reload now, then it was the new one;
+  - the old copy was gone afterwards.
+- Remove the copy left no saved files.
+
+Not measured here: installing on a real device, and a hub connected from the installed app. Those
+are the maintainer's checks in [compatibility.md](../compatibility.md#offline-checks-milestone-6).
+
+## Consequences
+
+- MatPilot can be taken to a competition on a laptop with no internet, and installed like an app.
+- The site has a service worker. A mistake in it could keep old pages on devices with the copy;
+  D3, D4, the checks in D8 and the way back in D9 are there for that.
+- `http://matpilot.org` cannot keep a copy or be installed. The dialog there links to the
+  `https://` address. Cloudflare's **Always Use HTTPS** (the HSTS guide, 2026-12-06) would send
+  everyone to it.
+- Every later change to the site reaches devices with the copy only when they choose Reload now.
+  A fix that must reach them sooner has no way to force it; that is the price of D4.

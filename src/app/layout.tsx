@@ -9,12 +9,20 @@ export const metadata: Metadata = {
   description:
     'Browser-only block-based programming and control for LEGO® SPIKE Prime hubs running Pybricks firmware.',
   applicationName: PROJECT_NAME,
+  // Installing MatPilot as an app (ADR 0024). The icons are drawn by scripts/app-icons.py.
+  manifest: '/manifest.webmanifest',
+  appleWebApp: { capable: true, title: PROJECT_NAME, statusBarStyle: 'default' },
 };
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   colorScheme: 'light dark',
+  // The installed app's title bar: the top bar's colour (globals.css, --surface).
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#1a1f25' },
+  ],
 };
 
 /**
