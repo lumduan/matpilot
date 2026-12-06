@@ -131,6 +131,13 @@ machine: **17 of 17 checks passed.**
   - the old copy was gone afterwards.
 - Remove the copy left no saved files.
 
+Live on matpilot.org after the deploy (image `1134a0d80e5c`), with a fresh headless Chromium:
+**6 of 6.** The site was installable and the button said Install. **Keep on this device** saved all
+2,679 files (32.5 MB) through Cloudflare in 46 s from the maintainer's server. A page then came from
+the copy, and **Remove the copy** removed it. The manifest went out as
+`application/octet-stream`, because nginx has no type for `.webmanifest`. Chrome installed it all
+the same, and `docker/nginx.conf` now gives it `application/manifest+json`.
+
 Not measured here: installing on a real device, and a hub connected from the installed app. Those
 are the maintainer's checks in [compatibility.md](../compatibility.md#offline-checks-milestone-6).
 
