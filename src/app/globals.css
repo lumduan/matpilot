@@ -1922,6 +1922,52 @@ code {
   color: var(--muted);
 }
 
+.offline-choice {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.offline-choice legend {
+  padding: 0 0.25rem;
+  font-weight: 600;
+}
+
+/* A new version is ready: a notice over the page, at the bottom, on every page. */
+.update-notice {
+  position: fixed;
+  /* Above Blockly's categories (z-index 70), below its menus and the dialogs' top layer. */
+  z-index: 200;
+  left: 50%;
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  width: min(34rem, calc(100% - 2rem));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+}
+
+.update-notice-text {
+  flex: 1 1 16rem;
+  margin: 0;
+  min-width: 0;
+}
+
+.update-notice-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
 /* A phone keeps the button's word: its picture alone could be read as another button's. */
 @media (max-width: 48rem) {
   .offline-button {

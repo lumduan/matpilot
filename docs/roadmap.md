@@ -15,7 +15,7 @@ flowchart TD
     M3["3 · BLE transport and Program and Monitor page<br/>upload, start, stop, stdout, plotter<br/>DONE"]
     M4["4 · Blockly code generation<br/>with enforced safety rules<br/>ACTIVE — hub checks passed 2026-11-06,<br/>tabs and functions ran on the hub 2026-11-07,<br/>Tasks proposed 2026-12-06 (ADR 0025)"]
     M5["5 · Xbox controller blocks<br/>with a live controller view<br/>ACTIVE — built, Xbox check passed 2026-11-07,<br/>did not connect on v4.1.3 2026-11-08"]
-    M6["6 · Offline PWA<br/>ACTIVE — ADR 0024 accepted 2026-12-06,<br/>built the same day; checks on a<br/>real device are the maintainer's"]
+    M6["6 · Offline PWA<br/>ACTIVE — ADR 0024 accepted 2026-12-06,<br/>built the same day, installed by the<br/>maintainer; update notice added (D10)"]
     M7["7 · Robots and Mats<br/>robot profiles, real-size mats, run a program on a mat<br/>ACTIVE — Robots, Mats, runs on a mat and sensors built 2026-11-07,<br/>calibration, how sure, path → blocks built"]
     M10["10 · A robot from its LEGO model<br/>ADR 0017 accepted 2026-11-08<br/>ACTIVE — robot profile from a Studio model<br/>and its 3D view built"]
     M8["8 · Edit the Python on the Blocks page<br/>back to blocks, errors marked<br/>ACTIVE — built and tried 2026-11-07,<br/>suggestions and comments added"]
@@ -366,8 +366,11 @@ and Edge, the steps elsewhere), Keep on this device (the whole site, each file c
 hash), Offline ready, No internet, and Update when a new version has been saved (it waits for
 Reload now and never reloads by itself). Programs, robots and mats stay in the browser as before;
 GitHub and the AI helper still need the internet. `scripts/e2e/offline.py` switches the server off
-and opens every page, runs a Learn level and takes a new build: 17 of 17 on the day. Next: the
-maintainer's [checks on a real device](compatibility.md#offline-checks-milestone-6).
+and opens every page, runs a Learn level and takes a new build: 17 of 17 on the day. The
+maintainer installed it the same evening and confirmed D1 to D9 ("ok"), and asked for a clear
+notice of new versions and an automatic choice: D10, a notice with Reload now and Later, a check
+by hand, and "update by itself the next time MatPilot opens". Next: the rest of the maintainer's
+[checks on a real device](compatibility.md#offline-checks-milestone-6).
 
 ### 7 · Robots and Mats (accepted 2026-11-07; 7a to 7d built)
 

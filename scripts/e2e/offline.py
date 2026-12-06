@@ -7,9 +7,11 @@ the built site that this script serves itself, so it can switch the server off:
 3. with the server switched off, every page opens, a Learn level runs in the simulation and
    passes, a link between pages works, and an unknown address shows the site's own 404 page;
 4. with the browser told it is offline, the button says No internet;
-5. a new build (one page changed) is saved beside the old copy, downloading only that page, and
-   waits: the page stays the old build until Reload now is pressed, then it is the new one, and
-   the old copy is gone;
+5. a new build (one page changed) is found as MatPilot opens and saved beside the old copy; a
+   notice says so, and Later hides it; the page stays the old build until Reload now, then it is
+   the new one, and the old copy is gone; Check for a new version says it is the newest; set to
+   update by itself, the next build waits while MatPilot is open and is switched to the next time
+   it opens;
 6. Remove the copy takes it all away.
 
 Usage: offline.py out   (the built site's folder; CHROME names the browser)
@@ -208,24 +210,55 @@ def run(page, site):
     check("with the browser offline, the button says No internet", badge(page) == "no-internet", badge(page))
     page.send("Network.emulateNetworkConditions", {"offline": False, "latency": 0, "downloadThroughput": -1, "uploadThroughput": -1})
 
-    # 5. A new build: one page changed.
+    # 5. A new build: one page changed. MatPilot finds it and a notice says so (ADR 0024, D10).
     old_version, new_version = site.change_page("/index.html", "build-2")
     site.start()
     page.go(BASE + "/")
-    page.eval("navigator.serviceWorker.getRegistration().then(r => r.update())")
     page.until(f"{T('offline-button')}?.dataset.kind === 'update'", timeout=120)
-    check("a new build is saved beside the old copy, and the button says Update", True)
+    check("a new build is found as MatPilot opens, saved beside the old copy, and the button says Update", True)
+    page.until(f"!!{T('update-notice')}", timeout=10)
+    check("a notice says a new version is ready",
+          "new version of MatPilot is ready" in page.eval(f"{T('update-notice')}.textContent"))
+    page.click(T("update-notice-later"))
+    check("Later hides the notice, and the button still says Update",
+          not page.eval(f"!!{T('update-notice')}") and page.eval(f"{T('offline-button')}.dataset.kind") == "update")
     page.go(BASE + "/")
     check("the page stays the old build until Reload now is pressed",
           "build-2" not in page.eval("document.documentElement.outerHTML"))
-    open_dialog(page)
-    page.click(T("offline-reload"))
+    page.until(f"!!{T('update-notice')}", timeout=10)
+    page.click(T("update-notice-reload"))
     page.until("document.readyState === 'complete' && document.documentElement.outerHTML.includes('build-2')", timeout=30)
     check("Reload now opens the new build", True)
     page.wait(1.0)
     names = caches(page)
     check("the old copy is gone, the new one kept",
           f"matpilot-files-{new_version}" in names and f"matpilot-files-{old_version}" not in names, json.dumps(names))
+
+    # 5b. Set to update by itself: the next build is switched to as MatPilot opens.
+    page.until(f"{T('offline-button')}?.dataset.kind === 'ready'", timeout=30)
+    open_dialog(page)
+    page.click(T("update-check"))
+    page.until(f"{T('update-check-result')}?.textContent.includes('newest')", timeout=30)
+    check("Check for a new version says this is the newest", True)
+    page.click(T("update-mode-on-open"))
+    close_dialog(page)
+    check("the mode is kept on this device",
+          page.eval("localStorage.getItem('matpilot.offline.updateMode')") == "on-open")
+    _, third_version = site.change_page("/index.html", "build-3")
+    page.eval("navigator.serviceWorker.getRegistration().then(r => r.update())")
+    page.until(f"{T('offline-button')}?.dataset.kind === 'update'", timeout=120)
+    check("while MatPilot is open, the new build waits (no reload in the middle)",
+          "build-3" not in page.eval("document.documentElement.outerHTML"))
+    page.send("Page.navigate", {"url": BASE + "/"})
+    deadline = time.time() + 30
+    while time.time() < deadline and "build-3" not in (page.eval("document.documentElement?.outerHTML ?? ''") or ""):
+        page.wait(0.3)
+    check("the next time MatPilot opens, it switches to the new build by itself",
+          "build-3" in page.eval("document.documentElement.outerHTML"))
+    page.wait(1.0)
+    names = caches(page)
+    check("then only the newest copy is kept",
+          [n for n in names if n.startswith("matpilot-files-")] == [f"matpilot-files-{third_version}"], json.dumps(names))
 
     # 6. Remove the copy.
     page.until(f"{T('offline-button')}?.dataset.kind === 'ready'", timeout=30)

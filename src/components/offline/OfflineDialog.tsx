@@ -1,8 +1,9 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import { Dialog } from '@/components/Dialog';
-import type { OfflineClient, OfflineView } from '@/lib/offline/client';
+import type { CheckResult, OfflineClient, OfflineView } from '@/lib/offline/client';
 import { sizeText } from '@/lib/offline/files';
 import type { WorkerStatus } from '@/lib/offline/protocol';
 import { percentSaved } from '@/lib/offline/words';
@@ -26,6 +27,7 @@ export function OfflineDialog({
         <UpdateSection view={view} client={client} />
         <InstallSection view={view} client={client} />
         <CopySection view={view} client={client} />
+        <VersionsSection view={view} client={client} />
         <p className="offline-note">
           Going to a competition? Read{' '}
           <Link href="/docs/grown-ups#offline-title" onClick={onClose}>
@@ -227,6 +229,71 @@ function CopySection({ view, client }: { view: OfflineView; client: OfflineClien
     <section className="offline-section">
       <h3>Use without the internet</h3>
       {body}
+    </section>
+  );
+}
+
+const CHECKED: Record<CheckResult, string> = {
+  newer: 'A new version was found. It is being saved; the notice says when it is ready.',
+  newest: 'This is the newest version.',
+  offline: 'No internet: MatPilot looks again when the internet is back.',
+  failed: 'The check did not work. Try again in a moment.',
+};
+
+/** How this device takes new versions (ADR 0024, D10), and a check by hand. */
+function VersionsSection({ view, client }: { view: OfflineView; client: OfflineClient }) {
+  const [checked, setChecked] = useState<CheckResult | 'checking' | null>(null);
+  // Without the copy every new version arrives at once, as on any website.
+  if (view.support !== 'yes' || view.copy === null || view.copy.state === 'off') return null;
+  return (
+    <section className="offline-section">
+      <h3>New versions</h3>
+      <p>
+        MatPilot looks for a new version when it opens, when you come back to it, when the internet
+        comes back, and every half hour. It saves it beside the one you are using.
+      </p>
+      <fieldset className="offline-choice">
+        <legend>When a new version is ready</legend>
+        <label>
+          <input
+            type="radio"
+            name="update-mode"
+            value="ask"
+            data-testid="update-mode-ask"
+            checked={view.updateMode === 'ask'}
+            onChange={() => client.setUpdateMode('ask')}
+          />{' '}
+          Ask me first: a notice with Reload now
+        </label>
+        <label>
+          <input
+            type="radio"
+            name="update-mode"
+            value="on-open"
+            data-testid="update-mode-on-open"
+            checked={view.updateMode === 'on-open'}
+            onChange={() => client.setUpdateMode('on-open')}
+          />{' '}
+          Update by itself the next time MatPilot opens (never in the middle of using it)
+        </label>
+      </fieldset>
+      <button
+        type="button"
+        className="button"
+        data-testid="update-check"
+        disabled={checked === 'checking'}
+        onClick={() => {
+          setChecked('checking');
+          void client.checkNow().then(setChecked);
+        }}
+      >
+        Check for a new version
+      </button>
+      {checked !== null && (
+        <p role="status" data-testid="update-check-result">
+          {checked === 'checking' ? 'Checking…' : CHECKED[checked]}
+        </p>
+      )}
     </section>
   );
 }

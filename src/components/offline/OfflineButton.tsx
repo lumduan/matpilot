@@ -4,10 +4,12 @@ import { useState } from 'react';
 import { useOffline } from '@/hooks/useOffline';
 import { offlineBadge, type OfflineBadgeKind } from '@/lib/offline/words';
 import { OfflineDialog } from './OfflineDialog';
+import { UpdateNotice } from './UpdateNotice';
 
 /**
  * The top bar's button for MatPilot on this device (ADR 0024): Install, Saving 40%, Offline
- * ready, No internet or Update, and the dialog behind it. Not shown where the browser has no
+ * ready, No internet or Update, the dialog behind it, and the notice of a new version (ADR 0024,
+ * D10). Not shown where the browser has no
  * service worker, nor in development.
  */
 export function OfflineButton() {
@@ -33,6 +35,7 @@ export function OfflineButton() {
         <span className="offline-button-label">{badge.label}</span>
       </button>
       {open && <OfflineDialog view={view} client={client} onClose={() => setOpen(false)} />}
+      {!open && <UpdateNotice view={view} client={client} />}
     </>
   );
 }
