@@ -88,4 +88,8 @@ Checked afterwards:
 - The mat's picture is 2 pixels per mm (4.3 million pixels for a 1.2 × 0.9 m table). 1 pixel per
   mm would be 4 times less to draw and upload, with the zones' names less sharp. A choice about
   looks, not made here.
-- Blocks at 6× slower: 5.2 s. Profile it before changing anything.
+- Blocks at 6× slower: 5.2 s. ➡️ Profiled the same night, at normal speed: usable in 1.3 s, and
+  no single slow function. Blockly's setup takes 0.26 s and React 0.33 s; most of the rest is the
+  browser parsing the page's 2.5 MB of JavaScript and laying the page out. The next step would be
+  loading less JavaScript before the blocks appear, which needs its own look at what the page
+  loads first.
