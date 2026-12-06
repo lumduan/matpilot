@@ -303,6 +303,19 @@ export async function runProgram(
 
   const hubEvent = (kind: SimEvent['kind'], text: string) =>
     events.push({ t: sim.time, kind, text });
+  /** Whether the mat can stall this motor; if not, the run stops and says why. */
+  const canStall = (at: PortName): boolean => {
+    if (!physics) {
+      unsupported =
+        'run until stalled, with physics off (it needs the walls and objects to stop the robot)';
+      return false;
+    }
+    if (!sim.canStall(at)) {
+      unsupported = `run until stalled on port ${at}: nothing on the mat stops this motor: it turns neither a drive wheel nor a moving part set on the Robots page`;
+      return false;
+    }
+    return true;
+  };
   const bridge = {
     now: () => sim.time,
     halted: () => sim.over || unsupported !== null,
@@ -328,17 +341,15 @@ export async function runProgram(
     motor_done: (port: unknown) => sim.motorDone(asPort(port)),
     motor_run_until_stalled: (port: unknown, speed: unknown) => {
       const at = asPort(port);
-      if (!physics) {
-        unsupported =
-          'run until stalled, with physics off (it needs the walls and objects to stop the robot)';
-        return 0;
-      }
-      if (!sim.canStall(at)) {
-        unsupported = `run until stalled on port ${at}: nothing on the mat stops this motor: it turns neither a drive wheel nor a moving part set on the Robots page`;
-        return 0;
-      }
-      return sim.runUntilStalled(at, Number(speed));
+      return canStall(at) ? sim.runUntilStalled(at, Number(speed)) : 0;
     },
+    // The same in parts, for a task that awaits it (ADR 0025; ./pybricks.ts, _tasks).
+    motor_start_until_stalled: (port: unknown, speed: unknown) => {
+      const at = asPort(port);
+      if (canStall(at)) sim.startUntilStalled(at, Number(speed));
+    },
+    motor_stall_reached: (port: unknown) => sim.stallReached(asPort(port)),
+    motor_end_stall: (port: unknown) => sim.endStall(asPort(port)),
     motor_stalled: (port: unknown) => sim.motorStalled(asPort(port)),
     drive_stalled: () => sim.driveStalled(),
     limit_speed: (port: unknown) => sim.limits(asPort(port))[0],

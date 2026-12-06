@@ -219,7 +219,8 @@ entry in [NOTICE](NOTICE).
     1 px/mm; distance and touch against the mat's edges and solid objects), how sure a run is
     (`spread.ts`: seeded pretend runs from the robot's drift), the simulated `pybricks`
     package in Python (`pybricks.ts`: when a block generates a new Pybricks name, add it here
-    too; the generator tests run every block's Python through it), the runner that loads
+    too; the generator tests run every block's Python through it; `run_task` and `multitask` run
+    there by Pybricks' rules, ADR 0025 step 15a, tested in `tasks.test.ts`), the runner that loads
     MicroPython (`runner.ts`, also run by the tests in Node), the Web Worker and its watchdog,
     the Blocks page's hand-over of its Python, and the review of a run. MicroPython is served from
     `/vendor/micropython/`, never bundled.
