@@ -45,7 +45,12 @@ The Docs pictures were retaken where these changed what they show.
 - **Keyboard: Blockly's categories cannot be reached with Tab on `/blocks`**: Tab goes from the
   search box into the workspace. Typing in Search opens the blocks, which Tab then reaches. Not
   fixed: it is Blockly's keyboard navigation, and needs a look at how the search box takes the
-  toolbox's place.
+  toolbox's place. ➡️ **Fixed 2026-12-06** (night, the maintainer's choice):
+  - The search box is the categories' first row, and it kept every key, Down included. Down now
+    goes to Movement (`src/lib/blocks/search.ts`).
+  - Blockly's own Up and Down go on from there, and Up from Movement comes back to the box.
+  - Tab still goes from the box to the blocks it found, then into the workspace.
+  - Checked by `scripts/e2e/keyboard.py`.
 - ➡️ **Fixed 2026-12-05 night** (PR #155): **levels' headings**: on a level page the page's `h1`
   was a hidden "Learn" and the level's title an `h2`; the level's title is now the `h1`.
 - **Smaller items:**
@@ -61,7 +66,9 @@ The Docs pictures were retaken where these changed what they show.
     page's title is "Robots – Docs – MatPilot");
   - number fields in blocks open a letter keyboard on a phone (Blockly's field editor; left open:
     iOS's number keyboards have no minus sign, and most of the blocks' numbers may be negative);
-  - dialogs open with the focus on Close (open).
+  - dialogs open with the focus on Close (➡️ fixed 2026-12-06, night: a dialog opens on its first
+    field to type in or choose from, or with none, on its title, which a screen reader reads
+    first; `src/components/Dialog.tsx`, checked by `scripts/e2e/keyboard.py`).
 - **Passed, though small**: links and buttons between 24 and 44 px pass WCAG 2.5.8 (24 px or
   spacing) but are small for children's fingers.
 

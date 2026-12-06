@@ -224,6 +224,11 @@ class SearchCategory extends Blockly.ToolboxCategory {
         input.value = '';
         this.parentToolbox_.clearSelection();
       }
+      // Down goes on to the categories, as in the rest of the toolbox: the box keeps its other keys,
+      // so without this a keyboard never reached them (accessibility review 2026-12).
+      if (event.key === 'ArrowDown' && !event.altKey && this.#toCategoryBelow()) {
+        event.preventDefault();
+      }
     });
     // A click in the box while the results are open must not close them.
     input.addEventListener('click', (event) => {
@@ -234,6 +239,17 @@ class SearchCategory extends Blockly.ToolboxCategory {
     this.rowDiv_?.classList.add('mp-toolbox-search-row');
     this.#input = input;
     return dom;
+  }
+
+  /** Selects and focuses the first category below the box; false when there is none. */
+  #toCategoryBelow(): boolean {
+    const toolbox = this.parentToolbox_ as unknown as Blockly.Toolbox;
+    const items = toolbox.getToolboxItems().filter((item) => item.isSelectable());
+    const next = items[items.indexOf(this) + 1];
+    if (!next) return false;
+    toolbox.setSelectedItem(next);
+    Blockly.getFocusManager().focusNode(next as unknown as Blockly.IFocusableNode);
+    return true;
   }
 
   /** No colour strip: the box is not a category of blocks. */

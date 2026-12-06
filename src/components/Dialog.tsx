@@ -2,6 +2,14 @@
 
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 
+/** Controls a dialog's focus goes to first: something to type in or choose from. */
+const FIELDS = [
+  '[autofocus]',
+  'input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]):not([disabled])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+].join(', ');
+
 /**
  * A modal dialog (the browser's own `<dialog>`): it opens when rendered, keeps keyboard focus
  * inside, and closes with ×, Escape, or a click outside it. Render it only while it is open.
@@ -21,8 +29,16 @@ export function Dialog({
   const titleId = useId();
   useEffect(() => {
     const dialog = ref.current;
-    if (dialog && !dialog.open) dialog.showModal();
-  }, []);
+    if (!dialog) return;
+    if (!dialog.open) dialog.showModal();
+    // The browser puts the focus on the first control, which is Close. It goes instead to the
+    // dialog's first field to type in or choose from, or else to its title, so a screen reader
+    // reads it first and Tab goes on from there (accessibility review 2026-12).
+    const field = [...dialog.querySelectorAll<HTMLElement>(FIELDS)].find(
+      (element) => !element.closest('.dialog-header'),
+    );
+    (field ?? dialog.querySelector<HTMLElement>(`#${CSS.escape(titleId)}`))?.focus();
+  }, [titleId]);
   return (
     <dialog
       ref={ref}
@@ -37,7 +53,9 @@ export function Dialog({
     >
       <div className="dialog-inner">
         <div className="dialog-header">
-          <h2 id={titleId}>{title}</h2>
+          <h2 id={titleId} tabIndex={-1}>
+            {title}
+          </h2>
           <button
             type="button"
             className="icon-button"
