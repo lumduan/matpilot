@@ -510,6 +510,8 @@ proposes five steps:
 - 13c: moving parts;
 - 13d: grabbing and letting go by "glue";
 - 13e, later: a grip held by friction, and how sure a run is with objects.
+- 13e researched 2026-12-06 (night): Rapier can hold a parcel by friction with a claw whose
+  squeeze is limited; what building it would take is in ADR 0020. Not decided; glue stays.
 - 13f, proposed 2026-12-06, not decided: "strong enough?", whether a motor can hold what an arm
   carries, from LEGO Education's published motor figures (ADR 0020).
 
