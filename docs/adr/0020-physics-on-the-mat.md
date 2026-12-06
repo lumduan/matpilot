@@ -1163,6 +1163,77 @@ the robot approached it in the same way.
   pass. A level loaded from a file or GitHub is run again before it is kept, so it is not
   affected. Not changed: undoing every kept proof would make every maker prove every level again.
 
+## The motors' official figures, and what the simulation leaves out (2026-12-06)
+
+The maintainer asked, away from the robot, how far the simulation's gripping, building and weight
+can be trusted, and whether there is official data to try things with first ("มีข้อมูล official
+มาลองก่อนไหม").
+
+### What a run uses, and what it leaves out
+
+| What                                 | How a run does it                                                                        | So it cannot say                                            |
+| ------------------------------------ | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Where parts and objects are, touches | Boxes and cylinders in Rapier (D5), contacts 2 mm ahead                                  | Shapes finer than a part's box                              |
+| When a motor stalls                  | The firmware's rule: under 20 °/s for 200 ms (section 2)                                 |                                                             |
+| A grip                               | Glue (D3): an object squeezed between two moving parts moves with them until they open   | Whether a heavy or slippery object slips out of a real claw |
+| How strong a motor is                | A held motor is at its maximum torque; blocking is all or nothing (13a, choice 5)        | Whether an arm is strong enough to lift what it carries     |
+| The robot driving                    | Kinematic (D7): it moves exactly as told                                                 | A heavy object slowing it, wheels slipping                  |
+| Weight                               | The hub's from LEGO Education, the other parts' from BrickLink (D6 amended), for balance | How the weight loads a motor or the wheels                  |
+| Whether a moving part turns          | The library's holes and axles (the Robots page's axle check)                             | How tight a joint is, or how much a long beam bends         |
+
+### Official figures
+
+LEGO Education's technical specification sheets for SPIKE Prime, read 2026-12-06 from
+`https://education.lego.com/en-us/product-resources/spike-prime/downloads/technical-specifications`.
+"All performance data is based on a 7.2V power supply", each ±15 %:
+
+| Motor (LDraw)                                 | No load | Best efficiency     | Stall   |
+| --------------------------------------------- | ------- | ------------------- | ------- |
+| Technic Large Angular Motor, 45602 (`54675`)  | 175 RPM | 8 N·cm at 135 RPM   | 25 N·cm |
+| Technic Medium Angular Motor, 45603 (`54696`) | 185 RPM | 3.5 N·cm at 135 RPM | 18 N·cm |
+
+- Large: `https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltb9abb42596a7f1b3/5f8801b5f4c5ce0e93db1587/le_spike-prime_tech-fact-sheet_45602_1hy19.pdf`
+- Medium: `https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt692436dd1e8fa71c/5f8801d5c8a27c1d9614c27e/techspecs_technicmediumangularmotor.pdf`
+- Both sheets also give the rotation sensor: 360 counts a turn, accurate to ±3° (the sensor and
+  the gearbox's slack together), read 100 times a second. Neither gives a weight; the hub's sheet
+  gives the hub's, 63 g without its battery, which `src/lib/ldraw/weights.ts` already uses.
+- The firmware keeps its own measured model of each motor (`model_technic_m_angular` and
+  `model_technic_l_angular`, FW `lib/pbio/src/motor/servo_settings.c#L40-L78`). It is in the
+  firmware's internal units and is not used here.
+
+### What the figures say, worked by hand
+
+An arm held level, turned straight by the motor (no gears), carries at its end
+**weight = torque ÷ (g × length)**. The arm's own weight counts too, at its middle.
+
+| Motor  | Torque used                     | Arm 5 cm | Arm 10 cm |
+| ------ | ------------------------------- | -------- | --------- |
+| Large  | best efficiency, 8 N·cm         | 163 g    | 82 g      |
+| Large  | stall, 25 N·cm (holds, no lift) | 510 g    | 255 g     |
+| Medium | best efficiency, 3.5 N·cm       | 71 g     | 36 g      |
+| Medium | stall, 18 N·cm (holds, no lift) | 367 g    | 183 g     |
+
+A gear train of 1 : 3 (a small gear on the motor turning one three times its size) triples each
+figure and turns the arm three times slower. A claw that closes sideways, like the course's, holds by squeezing:
+what it can carry depends on the friction between its fingers and the object, which no sheet
+gives, so only the real claw can tell. `run_until_stalled` with a strength (`duty_limit`)
+gives that share of the motor's maximum torque (section 2).
+
+### Proposed, not built: "strong enough?" (13f)
+
+Use the figures above where the simulation now takes every motor to be strong enough:
+
+- the Robots page works out what each moving part's motor must hold (the part's own weight from
+  `weights.ts`, and what it carries, at their distance from its axle, through its gear ratio) and
+  says when that is more than the motor's best-efficiency torque, and when it is more than its
+  stall torque;
+- in a run, a motor whose load is more than its stall torque (times the strength it was given)
+  stalls instead of lifting.
+
+This changes runs where an arm lifts something heavy, and the figures are ±15 % at 7.2 V, so it is
+the maintainer's to decide. Weighing the parts (D6) and the hardware checks would tell how close
+the figures are to the maintainer's own motors.
+
 ## Consequences (as accepted)
 
 - **Roadmap:** milestone 13, after milestones 7 and 10.
