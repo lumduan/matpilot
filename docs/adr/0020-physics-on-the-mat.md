@@ -197,7 +197,10 @@ show. Rough size, against what was built for ADR 0016:
 - **D3 · How a grip works.** **Accepted 2026-11-30: glue first (13d), friction later or never
   (13e).**
   - In every engine, a grip held by friction shakes, slips or throws the object unless it is
-    tuned for each object.
+    tuned for each object. ➡️ Not so for Rapier in a simple case, researched 2026-12-06: a claw
+    whose squeeze is limited held a parcel by friction, smoothly, with a threshold as worked by
+    hand ("A grip held by friction, researched", below). Glue stays until the maintainer decides
+    13e.
   - Glue behaves the same every time, which a child can plan with.
 - **D4 · How moving parts are marked.** **Accepted 2026-11-30: a submodel in Studio, with its
   origin on the axle.**
@@ -1233,6 +1236,89 @@ Use the figures above where the simulation now takes every motor to be strong en
 This changes runs where an arm lifts something heavy, and the figures are ±15 % at 7.2 V, so it is
 the maintainer's to decide. Weighing the parts (D6) and the hardware checks would tell how close
 the figures are to the maintainer's own motors.
+
+## A grip held by friction, researched (13e, 2026-12-06)
+
+The maintainer chose "claw friction research" for the night of 2026-12-06: can the simulation hold
+a parcel between the claw's fingers by friction, as a real claw does, and how close would that be
+to the real claw? It was research only. **The site keeps the glue grip (D3); nothing changed.**
+
+D3 said that in every engine a friction grip "shakes, slips or throws the object unless it is
+tuned for each object". This tested that claim with Rapier itself.
+
+### The experiment
+
+`src/lib/physics/friction-grip.experiment.test.ts`, on the branch `research/claw-friction`
+(commit `b19e9f1`), not merged:
+
+- It uses Rapier's deterministic build alone, with no MatPilot code. It is skipped unless
+  `FRICTION_EXPERIMENT=1`.
+- A 40 mm parcel stands on the floor (friction 0.4). A claw sits 100 mm in front of a kinematic
+  robot, as on the course's robot.
+- The claw closes. The robot then drives 300 mm (up to 200 mm/s, at 1 m/s²), stops hard
+  (2 m/s²), and makes a quarter turn in 0.6 s.
+- What is measured:
+  - where the parcel ended from the claw's middle ("slip"; over 15 mm counts as lost);
+  - how high it rose;
+  - how fast it moved up or down while held.
+
+Two kinds of finger:
+
+- **E1:** kinematic fingers, closing 1 mm into each side of the parcel, as the simulation's claw
+  closes until it is that deep.
+- **E2:** each finger a light body (10 g) on a prismatic joint to the robot, pushed closed by
+  Rapier's force-based position motor. This is a spring, so the squeeze has a limit: the force is
+  the stiffness × how far past the parcel's side the target is.
+
+### What it found
+
+| Fingers      | Squeeze per finger | Friction | 40 g parcel                          | 60 g parcel     |
+| ------------ | ------------------ | -------- | ------------------------------------ | --------------- |
+| E1 kinematic | no limit           | 0.3–0.5  | held, 2 mm slip                      | held, 2 mm slip |
+| E1 kinematic | no limit           | 0.8      | held, 6 mm slip, shaking (2.5 mm up) | the same        |
+| E2 motor     | 0.1 N              | 0.3–0.5  | lost                                 | lost            |
+| E2 motor     | 0.3 N              | 0.5      | held, 1 mm                           | lost            |
+| E2 motor     | 1 N or 3 N         | 0.3–0.5  | held, 1 mm                           | held, 1 mm      |
+
+- **E2 grips as a real claw does.**
+  - A weak squeeze loses the parcel. A strong enough one holds it.
+  - Between the two, the heavier parcel goes first.
+  - The parcel did not shake (0 to 3 mm/s up or down) or jump.
+  - Run twice, the result was identical, so Rapier's deterministic build keeps the "same run, same
+    end" rule (D2).
+- **The threshold is plain physics, as worked by hand.**
+  - The parcel is dragged along the floor, so the claw must pull it against its floor friction
+    (0.45 between them, Rapier's average of 0.4 and 0.5) and its own inertia as it speeds up.
+    For 60 g that is about 0.27 + 0.06 = 0.33 N.
+  - Two fingers at 0.3 N with friction 0.5 give 0.3 N: too little. At 1 N they give 1 N.
+  - For 40 g the need is about 0.18 + 0.04 = 0.22 N, so 0.3 N holds.
+- **E1 is what glue does, less cleanly.** Kinematic fingers have no force limit, so they hold
+  anything, and they shook the parcel at high friction. Glue gives the same "always holds"
+  without the shaking, so D3's glue stays the better of the two.
+
+So D3's claim does not hold for Rapier in this case: a force-limited claw grips by friction,
+smoothly and the same every time. The case is simple (flat fingers, a box, gentle moves). A
+parcel gripped by a corner, a ball, or a robot that bumps into things were not tried.
+
+### What 13e would take
+
+- **Fingers that push with a force, not a position.**
+  - Today a moving part is a kinematic body turned by its motor (13c).
+  - For a friction grip, the claw's parts would be dynamic bodies on revolute joints (their
+    axles), driven by motors whose torque is limited.
+  - The limit would be the motor's, from LEGO Education's figures (the section above), times the
+    strength the program gives (`run_until_stalled`'s `duty_limit`), through the claw's gears.
+  - That joins 13e to 13f: "strong enough?" and "does it hold?" are the same model.
+- **The stall from the physics.** A claw closed on a parcel stalls because the parcel pushes back,
+  not because it is deeper than a tolerance. The firmware's rule (under 20 °/s for 200 ms) would
+  stay.
+- **The fingers' real friction.**
+  - Rapier needs a number for LEGO plastic on a parcel. 0.3 to 0.5 are guesses.
+  - Checklist M3 (the lowest strength that still holds the heaviest parcel, on the real claw)
+    gives the number to set it from, together with the claw's gear ratio.
+- **Worth it?** It would make a weak grip drop a heavy parcel, as on the real robot. It is the
+  biggest change to the physics since 13c, and it changes runs that pass today. It is the
+  maintainer's decision, best after M3 and M4 on the real robot.
 
 ## Consequences (as accepted)
 

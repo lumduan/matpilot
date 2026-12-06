@@ -41,7 +41,14 @@ The Docs pictures were retaken where these changed what they show.
 - **The Blocks page on a phone is still cramped**: about 270 px of bars above the workspace, and a
   pane (Python, Monitor, Plotter, AI) takes 45 % of the height, so blocks cannot be edited while
   one is open. Showing panes as a sheet over the workspace, or a more compact top bar, is a
-  design choice for the maintainer.
+  design choice for the maintainer. ➡️ **A clickable mockup was made 2026-12-06 (night)**, at
+  the maintainer's choice; it is an Artifact page sent to them, not in the repository.
+  - It shows today's screenshots against A (one compact top bar), B (panes as a sheet over the
+    blocks) and both.
+  - Room for blocks at 390 × 844 px, pane closed / Python open: today 469 / 149 px; A 610 / 290;
+    B 469 / 405 with the sheet low; A + B 610 / 546. A and B are worked out from today's
+    measured sizes, not built.
+  - Waiting for the maintainer's P1 to P3.
 - **Keyboard: Blockly's categories cannot be reached with Tab on `/blocks`**: Tab goes from the
   search box into the workspace. Typing in Search opens the blocks, which Tab then reaches. Not
   fixed: it is Blockly's keyboard navigation, and needs a look at how the search box takes the
