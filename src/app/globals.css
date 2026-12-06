@@ -1655,6 +1655,12 @@ code {
   font-size: 1.15rem;
 }
 
+/* The title takes the focus when a dialog opens with nothing to type in (Dialog.tsx): it is not a
+   control, so it shows no ring. */
+.dialog-header h2:focus {
+  outline: none;
+}
+
 .dialog-section {
   margin-top: 1rem;
   padding-top: 0.8rem;
