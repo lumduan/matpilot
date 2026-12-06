@@ -19,8 +19,9 @@ export function sceneCanvas(scene: Scene, perMm: number): HTMLCanvasElement {
   canvas.height = pixels.height;
   const context = canvas.getContext('2d');
   if (!context) throw new Error('This browser cannot draw the mat.');
+  // The pixels as they are, not a copy: at 2 px/mm a mat's are some 17 MB.
   context.putImageData(
-    new ImageData(new Uint8ClampedArray(pixels.data), pixels.width, pixels.height),
+    new ImageData(pixels.data as Uint8ClampedArray<ArrayBuffer>, pixels.width, pixels.height),
     0,
     0,
   );

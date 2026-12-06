@@ -305,13 +305,21 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
       snaps: rulerSnaps(trial.scene),
     };
   }, [trial, level]);
-  // The 3D view's pictures, one for each version of the mat (the page is made anew per level).
+  // The 3D view's pictures, one for each version of the mat (the page is made anew per level):
+  // the first version's first, which the view shows as it opens, then the others one at a time,
+  // each in a task of its own, so a slow computer shows the level sooner.
   useEffect(() => {
     let live = true;
-    Promise.all(trials.map((each) => scenePicture(each.scene).catch(() => null))).then(
-      (made) => live && setPictures(made),
-      () => undefined,
-    );
+    const made: (ImageBitmap | null)[] = trials.map(() => null);
+    const next = async (index: number) => {
+      const trial = trials[index];
+      if (!live || !trial) return;
+      made[index] = await scenePicture(trial.scene).catch(() => null);
+      if (!live) return;
+      setPictures([...made]);
+      window.setTimeout(() => void next(index + 1), 0);
+    };
+    void next(0);
     return () => {
       live = false;
     };
