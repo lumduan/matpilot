@@ -308,7 +308,8 @@ The maintainer's answer to the second report's question: made levels may have "�
 The Learn course gained unit 13, Competition tables (ADR 0022): WRO-style jobs on a full-size
 table, with a score sheet. The maintainer asked for that unit, not for this amendment; it follows
 D2 ("every goal the course has") and D10 (a course level can be remixed), so that a made level
-can be a competition table too. **To be reviewed by the maintainer.**
+can be a competition table too. ~~To be reviewed by the maintainer.~~ ➡️ **Accepted 2026-12-06
+by the maintainer** ("ok").
 
 - **D17. A made level's goals can carry points, and has the three goals unit 13 added.**
   - The goals: the whole parcel inside a zone, a parcel off a zone, and a parcel left where it

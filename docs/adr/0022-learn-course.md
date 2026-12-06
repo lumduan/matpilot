@@ -533,6 +533,9 @@ mat, pieces or words.
   ➡️ 13-9 Bring the right tool was added on 2026-12-06 (123 levels). The guide was 13-9 before
   it and is 13-10 now.
 
+- **Played by the maintainer on 2026-12-06:** "ไม่ยากมาก" ("not very hard"). Nothing was
+  changed for it.
+
 - **Found while building it: where a parcel stands decides whether the claw grips it.** With
   the parcel 80 mm ahead of the wheels, the claw gripped it at some places on the table and not at
   others: at x = 640 and 660 mm, but not at 630, 650 or 670, wherever the robot started from.
