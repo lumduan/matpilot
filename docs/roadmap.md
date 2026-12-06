@@ -493,6 +493,8 @@ proposes five steps:
 - 13c: moving parts;
 - 13d: grabbing and letting go by "glue";
 - 13e, later: a grip held by friction, and how sure a run is with objects.
+- 13f, proposed 2026-12-06, not decided: "strong enough?", whether a motor can hold what an arm
+  carries, from LEGO Education's published motor figures (ADR 0020).
 
 **The maintainer said on 2026-11-29 that it will be built** ("ยังไงก็ต้องทำอยู่แล้ว"). D6 was
 answered the same day: weights are typed in grams, and the heavy SPIKE parts (the hub, the motors
