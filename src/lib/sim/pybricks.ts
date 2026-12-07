@@ -194,6 +194,31 @@ def wait_until(end):
     yield
     while _sim.now() < end:
         yield
+
+
+class TeamHandover(BaseException):
+    # In a team of robots (research, ADR 0026): run_task hands its task to the team's runner,
+    # which runs every robot's task a round at a time on one clock (../sim/team.ts).
+    pass
+
+
+_main = [None]
+
+
+def handover(task):
+    _main[0] = task
+    _loop[0] = True
+    raise TeamHandover()
+
+
+def step():
+    # One round of the task handed over; True when it has ended.
+    try:
+        _main[0].send(None)
+    except StopIteration:
+        _loop[0] = False
+        return True
+    return False
 `;
 
 const TOOLS = `import _sim
@@ -211,6 +236,8 @@ def run_task(task=None):
         return _tasks.active()
     if _tasks.active():
         raise RuntimeError('Run loop already active.')
+    if _sim.team():
+        _tasks.handover(task)
     _tasks._loop[0] = True
     try:
         while True:
@@ -753,6 +780,143 @@ class XboxController:
             return _tasks.now_value(None)
 `;
 
+/**
+ * BLERadio, hubs sending each other a little data without a connection (research for ADR 0026,
+ * two robots). Ported from FW pybricks/messaging/pb_type_ble_radio.c at v4.1.3:
+ * - the encoding, byte for byte: a type in 3 bits and a size in 5 for each value, a first byte
+ *   that marks one value instead of a tuple, at most 26 bytes
+ *   ([#L40-L41, #L62-L83](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/messaging/pb_type_ble_radio.c#L40-L83),
+ *   [#L165-L250](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/messaging/pb_type_ble_radio.c#L165-L250),
+ *   [#L274-L321](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/messaging/pb_type_ble_radio.c#L274-L321),
+ *   [#L333-L400](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/messaging/pb_type_ble_radio.c#L333-L400));
+ * - observe() returns the last data, or None when nothing came for 1 s
+ *   ([#L413-L480](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/messaging/pb_type_ble_radio.c#L413-L480));
+ * - channels 0 to 255, and observing must start before multitasking
+ *   ([#L533-L581](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/messaging/pb_type_ble_radio.c#L533-L581));
+ * - `pybricks.messaging.BLERadio`
+ *   ([pb_module_messaging.c#L38-L49](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/messaging/pb_module_messaging.c#L38-L49)).
+ * The radio between the hubs, its delay and its timeout, is the team's (../sim/team.ts).
+ */
+const MESSAGING = `import _sim
+import binascii
+import struct
+from pybricks import _tasks
+
+_MAX = 26
+_SINGLE = 0
+_TRUE = 1
+_FALSE = 2
+_INT = 3
+_FLOAT = 4
+_STR = 5
+_BYTES = 6
+
+
+def _append(out, kind, raw):
+    if len(out) + len(raw) + 1 > _MAX:
+        raise ValueError('payload limited to 26 bytes')
+    out.append(kind << 5 | len(raw))
+    out.extend(raw)
+
+
+def _encode(out, value):
+    if value is True:
+        _append(out, _TRUE, b'')
+    elif value is False:
+        _append(out, _FALSE, b'')
+    elif isinstance(value, int):
+        if -128 <= value <= 127:
+            _append(out, _INT, struct.pack('<b', value))
+        elif -32768 <= value <= 32767:
+            _append(out, _INT, struct.pack('<h', value))
+        elif -2147483648 <= value <= 2147483647:
+            _append(out, _INT, struct.pack('<i', value))
+        else:
+            raise OverflowError('integers are limited to 32 bits')
+    elif isinstance(value, float):
+        _append(out, _FLOAT, struct.pack('<f', value))
+    elif isinstance(value, str):
+        _append(out, _STR, value.encode())
+    elif isinstance(value, (bytes, bytearray)):
+        _append(out, _BYTES, bytes(value))
+    else:
+        raise TypeError('must be True, False, int, float, str or bytes')
+
+
+def _decode(data, i):
+    kind = data[i] >> 5
+    size = data[i] & 0x1F
+    i += 1
+    raw = data[i:i + size]
+    if kind == _TRUE:
+        return True, i
+    if kind == _FALSE:
+        return False, i
+    if kind == _INT and size == 1:
+        return struct.unpack('<b', raw)[0], i + size
+    if kind == _INT and size == 2:
+        return struct.unpack('<h', raw)[0], i + size
+    if kind == _INT and size == 4:
+        return struct.unpack('<i', raw)[0], i + size
+    if kind == _FLOAT:
+        return struct.unpack('<f', raw)[0], i + size
+    if kind == _STR:
+        return raw.decode(), i + size
+    if kind == _BYTES:
+        return bytes(raw), i + size
+    raise RuntimeError('received bad data')
+
+
+class BLERadio:
+    def __init__(self, broadcast_channel=None, observe_channels=[]):
+        if broadcast_channel is not None and not 0 <= broadcast_channel <= 255:
+            raise ValueError('Broadcast channel must be 0 to 255 or None')
+        for channel in observe_channels:
+            if not 0 <= channel <= 255:
+                raise ValueError('observe channel must be 0 to 255')
+        if len(observe_channels) > 0:
+            _tasks.blocking_only()
+        self._broadcast_channel = broadcast_channel
+        self._observe_channels = list(observe_channels)
+
+    def broadcast(self, data):
+        if self._broadcast_channel is None:
+            raise RuntimeError('no broadcast channel selected')
+        if data is None:
+            encoded = ''
+        else:
+            out = bytearray()
+            if isinstance(data, (tuple, list)):
+                for value in data:
+                    _encode(out, value)
+            else:
+                out.append(_SINGLE << 5)
+                _encode(out, data)
+            encoded = binascii.hexlify(out).decode()
+        _sim.radio_broadcast(self._broadcast_channel, encoded)
+        if _tasks.active():
+            return _tasks.after_one(None)
+
+    def observe(self, channel):
+        if channel not in self._observe_channels:
+            raise ValueError('channel not configured')
+        encoded = _sim.radio_observe(channel)
+        if not encoded:
+            return None
+        data = binascii.unhexlify(encoded)
+        if data[0] >> 5 == _SINGLE:
+            return _decode(data, 1)[0]
+        values = []
+        i = 0
+        while i < len(data):
+            value, i = _decode(data, i)
+            values.append(value)
+        return tuple(values)
+
+    def version(self):
+        return 'MatPilot mat'
+`;
+
 /** Calls that may run after the halt, while the program's `finally` stops its motors. */
 const SAFE_AFTER_HALT = new Set([
   'now',
@@ -787,4 +951,5 @@ export const PYBRICKS_FILES: Readonly<Record<string, string>> = {
   'pybricks/robotics.py': ROBOTICS,
   'pybricks/hubs.py': HUBS,
   'pybricks/iodevices.py': IODEVICES,
+  'pybricks/messaging.py': MESSAGING,
 };
