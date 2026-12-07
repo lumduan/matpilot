@@ -16,7 +16,7 @@ Chrome through --chrome or CHROME), and DejaVu Sans for the Learn mosaic's words
 emoji (🐍 Python, 🤖 On the real robot): give the browser a colour emoji font if the computer has
 none, for example Noto Color Emoji through a fontconfig file named in FONTCONFIG_FILE. The Learn
 pictures use the levels' own pictures in public/learn-thumbs/, which ./docs_pictures.py
---thumbs-only takes. --only takes some of them (mat, blocks, robots, mats, learn, infographic);
+--thumbs-only takes. --only takes some of them (mat, blocks, robots, mats, learn, infographic, og);
 the Mats pictures make the Robots picture's robot first.
 
 The infographic (./readme-infographic/infographic.html) is taken last, as it shows four of the
@@ -107,11 +107,11 @@ def robots_pictures(page, base):
     above and from the side. The robot is then saved, so the Mats pictures drive it."""
     # In the dark theme: the 3D model stands out on it.
     theme(page, "dark")
-    page.go(f"{base}/robots")
+    page.go(f"{base}/robot")
     robot = {**dp.ROBOT, "id": "r-claw", "name": "Claw robot"}
     page.eval(f"localStorage.clear(); localStorage.setItem('matpilot.robots.v1', {dp.robots_store(robot, open_id='r-claw')})")
     page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": 2400, "deviceScaleFactor": 1, "mobile": False})
-    page.go(f"{base}/robots")
+    page.go(f"{base}/robot")
     page.until(f"!!{by_testid('robot-model')}")
     page.wait(0.6)
     page.click(by_testid("robot-model"))
@@ -416,12 +416,9 @@ def cached_fonts(url):
         return cached.read()
 
 
-def infographic(page, base):
-    """MatPilot's highlights as a poster (./readme-infographic/infographic.html), with the numbers
-    of levels and units the built site's Learn page shows, and those numbers beside it in
-    infographic.json for src/lib/learn/readme-numbers.test.ts."""
-    units = learn_units(page, base)
-    counts = {"levels": sum(len(unit["levels"]) for unit in units), "units": len(units)}
+def poster_html(counts, extra_css=""):
+    """The infographic's page, its numbers filled in and its fonts from the cache, in a folder of
+    its own: (the page's path, the folder to remove after)."""
     with open(INFOGRAPHIC_HTML, encoding="utf-8") as template:
         html = template.read()
     fonts = FONTS_LINK.search(html)
@@ -435,10 +432,22 @@ def infographic(page, base):
     left = sorted(set(re.findall(r"\{\{\w+\}\}", html)))
     if left:
         raise RuntimeError(f"the infographic has numbers nothing fills in: {', '.join(left)}")
+    if extra_css:
+        html = html.replace("</head>", f"<style>{extra_css}</style></head>", 1)
     folder = tempfile.mkdtemp(prefix="matpilot-infographic-")
     path = os.path.join(folder, "infographic.html")
     with open(path, "w", encoding="utf-8") as out:
         out.write(html)
+    return path, folder
+
+
+def infographic(page, base):
+    """MatPilot's highlights as a poster (./readme-infographic/infographic.html), with the numbers
+    of levels and units the built site's Learn page shows, and those numbers beside it in
+    infographic.json for src/lib/learn/readme-numbers.test.ts."""
+    units = learn_units(page, base)
+    counts = {"levels": sum(len(unit["levels"]) for unit in units), "units": len(units)}
+    path, folder = poster_html(counts)
     try:
         page.send("Emulation.setDeviceMetricsOverride", {"width": POSTER_WIDTH, "height": 4000, "deviceScaleFactor": POSTER_SCALE, "mobile": False})
         # Its rounded corners see through, onto the README's light or dark page.
@@ -479,11 +488,11 @@ def main():
     parser.add_argument("base", help="where the built site is served, e.g. http://127.0.0.1:3398")
     parser.add_argument("--chrome", default=os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome"))
     parser.add_argument("--port", type=int, default=9340, help="the browser's DevTools port (default 9340)")
-    parser.add_argument("--only", nargs="*", default=None, help="mat, robots, blocks, mats, learn, infographic: take only these")
+    parser.add_argument("--only", nargs="*", default=None, help="mat, robots, blocks, mats, learn, infographic, og: take only these")
     args = parser.parse_args()
     if not args.chrome:
         sys.exit("Chromium or Chrome is needed: pass --chrome or set CHROME.")
-    only = set(args.only) if args.only else {"mat", "robots", "blocks", "mats", "learn", "infographic"}
+    only = set(args.only) if args.only else {"mat", "robots", "blocks", "mats", "learn", "infographic", "og"}
     os.makedirs(OUT_DIR, exist_ok=True)
     profile = tempfile.mkdtemp(prefix="matpilot-readme-")
     browser = subprocess.Popen([args.chrome, "--headless=new", f"--remote-debugging-port={args.port}", f"--user-data-dir={profile}",
@@ -513,6 +522,8 @@ def main():
         if "infographic" in only:
             # Last: it shows the Blocks, Robots, Mats and Learn pictures.
             infographic(page, args.base)
+        if "og" in only:
+            og_image(page)
         errors = page.errors()
         if errors:
             print("Errors on the pages:", *errors, sep="\n  ", file=sys.stderr)
@@ -520,6 +531,40 @@ def main():
         browser.terminate()
         browser.wait(timeout=10)
         shutil.rmtree(profile, ignore_errors=True)
+
+
+OG_IMAGE = os.path.join(os.path.dirname(os.path.dirname(HERE)), "public", "og-image.png")
+OG_SIZE = (1200, 630)
+
+
+def og_image(page):
+    """The picture a shared link shows (LINE, Facebook, a chat): the infographic's top, its name,
+    words and the run in 3D, on its blueprint, at 1200 × 630 (public/og-image.png, named by
+    src/app/layout.tsx). The two tiles that count levels and units are left out, so the picture
+    never needs taking again when a level is added."""
+    path, folder = poster_html({"levels": "", "units": ""}, ".stats .stat:nth-child(-n+2) { display: none; }")
+    try:
+        page.send("Emulation.setDeviceMetricsOverride", {"width": POSTER_WIDTH, "height": 2000, "deviceScaleFactor": 2, "mobile": False})
+        page.go(f"file://{path}")
+        page.eval("document.fonts.ready.then(() => true)")
+        page.until("[...document.images].every((image) => image.complete)")
+        hero = page.rect("document.querySelector('.hero')")
+        poster = page.rect("document.querySelector('.poster')")
+        # Inside the poster's rounded corners, which would show the page behind them.
+        inset = 28
+        image = page.shot([poster[0] + inset, poster[1] + inset, poster[2] - 2 * inset,
+                           hero[1] + hero[3] - poster[1] + 24 - inset]).convert("RGB")
+    finally:
+        page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": HEIGHT, "deviceScaleFactor": 1, "mobile": False})
+        shutil.rmtree(folder, ignore_errors=True)
+    # On the blueprint's own colour, scaled to fit with a margin.
+    ground = image.getpixel((image.width // 2, 6))
+    card = Image.new("RGB", OG_SIZE, ground)
+    scale = min((OG_SIZE[0] - 40) / image.width, (OG_SIZE[1] - 30) / image.height)
+    fitted = image.resize((round(image.width * scale), round(image.height * scale)), Image.LANCZOS)
+    card.paste(fitted, ((OG_SIZE[0] - fitted.width) // 2, (OG_SIZE[1] - fitted.height) // 2))
+    card.save(OG_IMAGE, "PNG", optimize=True)
+    print(f"og-image: {card.width}×{card.height}, {os.path.getsize(OG_IMAGE) // 1024} KB", flush=True)
 
 
 if __name__ == "__main__":

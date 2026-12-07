@@ -1,14 +1,42 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { CONTENT_SECURITY_POLICY } from '@/lib/csp';
-import { PROJECT_NAME } from '@/lib/project';
+import { PROJECT_NAME, SITE_URL } from '@/lib/project';
 import './globals.css';
+
+/** What a shared link says (LINE, Facebook, a chat), beside public/og-image.png. */
+const SHARE_DESCRIPTION =
+  'Code your LEGO® SPIKE Prime robot with blocks, test it on a mat in 3D, and learn one level at a time. Free, in your browser, with Pybricks on the hub.';
 
 export const metadata: Metadata = {
   title: PROJECT_NAME,
   description:
     'Browser-only block-based programming and control for LEGO® SPIKE Prime hubs running Pybricks firmware.',
   applicationName: PROJECT_NAME,
+  // Link previews need full addresses; the picture is taken by
+  // scripts/docs-pictures/readme_pictures.py --only og.
+  metadataBase: new URL(SITE_URL),
+  openGraph: {
+    type: 'website',
+    siteName: PROJECT_NAME,
+    title: `${PROJECT_NAME}: code your robot, test it in 3D`,
+    description: SHARE_DESCRIPTION,
+    url: '/',
+    images: [
+      {
+        url: '/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'MatPilot: code your robot, test it on a mat in 3D, and learn one level at a time.',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `${PROJECT_NAME}: code your robot, test it in 3D`,
+    description: SHARE_DESCRIPTION,
+    images: ['/og-image.png'],
+  },
   // Installing MatPilot as an app (ADR 0024). The icons are drawn by scripts/app-icons.py.
   manifest: '/manifest.webmanifest',
   appleWebApp: { capable: true, title: PROJECT_NAME, statusBarStyle: 'default' },
