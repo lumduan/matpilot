@@ -1249,7 +1249,8 @@ tuned for each object". This tested that claim with Rapier itself.
 ### The experiment
 
 `src/lib/physics/friction-grip.experiment.test.ts`, on the branch `research/claw-friction`
-(commit `b19e9f1`), not merged:
+(commit `b19e9f1`), not merged. ➡️ The branch was deleted on 2026-12-07 at the maintainer's
+request; this section is the record of what it did and found:
 
 - It uses Rapier's deterministic build alone, with no MatPilot code. It is skipped unless
   `FRICTION_EXPERIMENT=1`.
