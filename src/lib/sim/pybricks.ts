@@ -275,9 +275,24 @@ def multitask(*coroutines, **race):
     return _multitask(list(coroutines), len(race) == 1 and bool(list(race.values())[0]))
 
 
+# Each multitask's number, for the run's timeline (the page draws each part's span).
+_groups = [0]
+
+
+def _task_name(task):
+    # MicroPython prints a coroutine as <generator object 'part_1' at 0x...>.
+    text = repr(task)
+    start = text.find("'")
+    end = text.find("'", start + 1)
+    return text[start + 1:end] if start >= 0 and end > start else '?'
+
+
 def _multitask(tasks, race):
     results = [None] * len(tasks)
     done = [False] * len(tasks)
+    _groups[0] += 1
+    group = _groups[0]
+    _sim.task_event('start', group, ','.join([_task_name(task) for task in tasks]), race)
     try:
         while True:
             won = False
@@ -289,6 +304,7 @@ def _multitask(tasks, race):
                     tasks[i].send(None)
                 except StopIteration as stop:
                     done[i] = True
+                    _sim.task_event('end', group, i, 'done')
                     results[i] = stop.args[0] if stop.args else None
                     if race:
                         won = True
@@ -305,11 +321,13 @@ def _multitask(tasks, race):
         for i in range(len(tasks)):
             if not done[i]:
                 tasks[i].close()
+                _sim.task_event('end', group, i, 'cut')
         raise
     if race:
         for i in range(len(tasks)):
             if not done[i]:
                 tasks[i].close()
+                _sim.task_event('end', group, i, 'cut')
     return tuple(results)
 
 
@@ -954,6 +972,8 @@ const SAFE_AFTER_HALT = new Set([
   'motor_stop',
   'drive_stop',
   'hub_event',
+  // A part's end is noted as the run stops it.
+  'task_event',
   'motor_new',
   'drive_new',
   'sensor_new',

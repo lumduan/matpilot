@@ -168,7 +168,8 @@ the levels in the simulation:
   light (ADR 0023 D18).
 - **Each time limit is tested**: a level's `naive` program, what a child might try first (the jobs
   one after another, or "wait for all" round a part that never ends), must fail.
-- Not built: the run's review showing each place as a bar on a timeline. The goals and the time
+- ~~Not built: the run's review showing each place as a bar on a timeline.~~ ➡️ Built the same
+  day: see "The run's timeline" below. The goals and the time
   on the result say whether the parts overlapped; the bars are left for later.
 
 ## Step 15b, as built (2026-12-07)
@@ -208,6 +209,22 @@ the levels in the simulation:
   the other, and "until the first one finishes" ends an endless place when the drive ends.
 - Not yet: ~~event blocks (15c)~~ ➡️ built the same day, [below](#step-15c-as-built-2026-12-07);
   the hardware checks of D6 on the maintainer's hub.
+
+## The run's timeline, as built (2026-12-07)
+
+The plan above said the run's review shows each part as a bar on a timeline under the mat. The
+maintainer chose it from the agent's suggestions for work without the robot ("ทำตามแนะนำ").
+
+- The simulation notes each `multitask` the program runs: when it began, and when each part
+  finished or was stopped (`src/lib/sim/pybricks.ts`, `TaskGroup` in `src/lib/sim/runner.ts`, the
+  first 12 of a run). Nothing changes in the program's Python, on the mat or on the hub.
+- The level page shows them under the 3D view (`src/components/learn/RunTimeline.tsx`, the words
+  from `src/lib/sim/timeline.ts`): "at the same time" as "place 1", "place 2"…, a program with
+  "when" blocks as "the program" and "“when” block 1"…; a stopped part is striped and says when it
+  stopped, and a line follows the replay. The first three groups show, then "and N more".
+- Checked: on the mat, "wait for all" with 1 s and 2 s places gives bars of 1 s and 2 s;
+  "until the first one finishes" stops the forever place when the other ends; a "when" block is
+  stopped when the program ends.
 
 ## Step 15c, as built (2026-12-07)
 

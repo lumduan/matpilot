@@ -107,6 +107,27 @@ export interface SimEvent {
   readonly text: string;
 }
 
+/**
+ * One part run by a `multitask` (ADR 0025), by its function's name (`part_1`, `main`, `when_1`):
+ * when it ended, in virtual ms, and whether it finished or was stopped ("until the first one
+ * finishes", or the end of the program). `end` is null when the run ended before it did.
+ */
+export interface TaskSpan {
+  readonly name: string;
+  readonly end: number | null;
+  readonly cut: boolean;
+}
+
+/** One `multitask` in a run, for the run's timeline: when it began, and its parts. */
+export interface TaskGroup {
+  readonly race: boolean;
+  readonly start: number;
+  readonly tasks: readonly TaskSpan[];
+}
+
+/** The most `multitask`s a run keeps for its timeline (one in a loop starts one each time). */
+export const MAX_TASK_GROUPS = 12;
+
 export type SimEnd =
   | { readonly reason: 'finished' }
   | { readonly reason: 'time' }
@@ -125,6 +146,8 @@ export interface SimResult {
   readonly end: SimEnd;
   /** Virtual time when it ended, ms. */
   readonly timeMs: number;
+  /** Each `multitask` the program ran, its first MAX_TASK_GROUPS (ADR 0025): the timeline. */
+  readonly tasks?: readonly TaskGroup[];
   /** Sensors the program read that the robot does not have where it reads them. */
   readonly sensorsMissing: readonly string[];
   /** When the robot first pressed against each of the mat's walls (ADR 0021). */
@@ -211,6 +234,8 @@ export interface TeamLink {
  */
 const READ_ONLY_CALLS = new Set([
   'now',
+  // Only notes a part's start or end for the timeline.
+  'task_event',
   'halted',
   'tick',
   'team',
@@ -431,6 +456,8 @@ export async function startProgram(
 
   const hubEvent = (kind: SimEvent['kind'], text: string) =>
     events.push({ t: sim.time, kind, text });
+  /** The run's `multitask`s, by the number the simulated pybricks gives each. */
+  const taskGroups = new Map<number, { race: boolean; start: number; tasks: TaskSpan[] }>();
   /** Whether the mat can stall this motor; if not, the run stops and says why. */
   const canStall = (at: PortName): boolean => {
     if (!physics) {
@@ -584,6 +611,25 @@ export async function startProgram(
     },
     hub_event: (kind: unknown, text: unknown) =>
       hubEvent(String(kind) as SimEvent['kind'], String(text)),
+    // A part of a `multitask` began ('start', the group, its parts' names, race) or ended
+    // ('end', the group, the part's place, 'done' or 'cut').
+    task_event: (what: unknown, group: unknown, a: unknown, b: unknown) => {
+      const id = Number(group);
+      if (what === 'start') {
+        if (taskGroups.size >= MAX_TASK_GROUPS) return;
+        const names = String(a).split(',').filter(Boolean);
+        taskGroups.set(id, {
+          race: b === true || b === 'True' || b === 1,
+          start: sim.time,
+          tasks: names.map((name) => ({ name, end: null, cut: false })),
+        });
+        return;
+      }
+      const task = taskGroups.get(id)?.tasks[Number(a)];
+      if (task && task.end === null) {
+        taskGroups.get(id)!.tasks[Number(a)] = { ...task, end: sim.time, cut: b === 'cut' };
+      }
+    },
     xbox_connect: () => {
       if (!input.controller) unsupported = 'the Xbox controller';
       else connectedAt = sim.time;
@@ -686,6 +732,7 @@ export async function startProgram(
       return {
         frames: sim.frames,
         events,
+        ...(taskGroups.size > 0 ? { tasks: [...taskGroups.values()] } : {}),
         end,
         timeMs: sim.time,
         sensorsMissing: [...sensorsMissing],

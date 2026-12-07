@@ -139,6 +139,10 @@ export default function BlocksDocs() {
             together. A program with this block runs with <code>run_task</code>, so its moves and
             waits have <code>await</code> in front. A program without it stays as it was.
           </li>
+          <li>
+            On a Learn level, the run shows each place as a bar under the mat, from when it began to
+            when it ended: the whole takes as long as the longest bar.
+          </li>
         </ul>
         <Shot
           name="blocks-tasks"

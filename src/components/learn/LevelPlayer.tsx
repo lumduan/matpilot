@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { CodeView } from '@/components/blocks/CodeView';
 import { MatRun3d } from '@/components/mats/MatRun3d';
+import { RunTimeline } from './RunTimeline';
 import type { CameraView, Measured } from '@/lib/ldraw/view3d';
 import { StudioBrand } from '@/components/StudioNav';
 import { useSendFromLearn } from '@/hooks/useIncomingBlocks';
@@ -554,6 +555,8 @@ export function LevelPlayer({
           ) : (
             <p className="learn-loading">Getting the robot ready…</p>
           )}
+          {/* Each part of "at the same time", and the program with its "when" blocks (ADR 0025). */}
+          {run.shown && <RunTimeline result={run.shown} time={run.time} />}
           <div className="learn-cameras" role="group" aria-label="Where the 3D view looks from">
             {CAMERAS.map(([value, label]) => (
               <button
