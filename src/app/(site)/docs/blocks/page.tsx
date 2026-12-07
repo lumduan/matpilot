@@ -110,6 +110,49 @@ export default function BlocksDocs() {
         </ul>
       </section>
 
+      <section className="doc-section" aria-labelledby="together-title">
+        <h2 id="together-title">Two things at once</h2>
+        {/* run_task and multitask: Pybricks v4.1.3, cited in src/lib/blocks/tasks.ts and
+            src/lib/blocks/async-python.ts (ADR 0025). */}
+        <p>
+          Blocks run one after the other: the robot drives, then its claw opens. To do both at the
+          same time, put them in <strong>at the same time</strong>, in{' '}
+          <strong>Control</strong>: a list of blocks in each place. It saves time on every
+          mission.
+        </p>
+        <ul className="doc-notes">
+          <li>
+            <strong>wait for all</strong>: the program goes on below when every place is done, so
+            the whole takes as long as its longest place.
+          </li>
+          <li>
+            <strong>until the first one finishes</strong>: when one place is done, the others
+            stop, with their motors. A light that blinks for ever stops when the drive ends, and
+            “wait 2 seconds” in one place is a time limit for the other.
+          </li>
+          <li>⊕ adds a place, up to four; ⊖ removes the last one.</li>
+          <li>
+            The same motor in two places works, but the later command takes over and the other
+            place goes on with its next block. The page says so under “Good to know”.
+          </li>
+          <li>
+            In Python each place is an <code>async def</code>, and <code>multitask</code> runs
+            them together. A program with this block runs with <code>run_task</code>, so its moves
+            and waits have <code>await</code> in front. A program without it stays as it was.
+          </li>
+        </ul>
+        <Shot
+          name="blocks-tasks"
+          alt="“at the same time, wait for all” with “move forward 300 mm” in one place and “motor C run for 90 degrees” in the other, and its Python: two async def parts and await multitask."
+          caption="Drive and turn motor C at the same time, then turn: the Python runs both parts with multitask."
+          marks={[
+            { at: 'mode', label: 'Wait for all, or until the first one finishes.' },
+            { at: 'plus', label: '⊕ adds a place; ⊖ removes the last one.' },
+            { at: 'python', label: 'multitask runs the parts at the same time.' },
+          ]}
+        />
+      </section>
+
       <section className="doc-section" aria-labelledby="stall-title">
         <h2 id="stall-title">Until something stops it</h2>
         {/* What a stall is: Pybricks v4.1.3, cited in src/lib/blocks/pybricks.ts

@@ -548,17 +548,51 @@ export function usesName(code: string, name: string): boolean {
   return new RegExp(`(?<![\\w.])${name}\\b`).test(code);
 }
 
+/**
+ * The `global` line for a body that uses module-level names of the file being made (`x = 0` in
+ * Setup or Variables): a function's, or a place's in "at the same time" (./tasks.ts). Names in
+ * `exclude` (the function's own inputs) are left out.
+ */
+export function moduleGlobalLine(
+  body: string,
+  exclude: readonly string[] = [],
+  assignedOnly = false,
+): string {
+  const globals = (generation?.moduleNames ?? []).filter(
+    (moduleName) =>
+      !exclude.includes(moduleName) &&
+      (assignedOnly ? assignsName(body, moduleName) : usesName(body, moduleName)),
+  );
+  return globals.length > 0 ? `${INDENT}global ${globals.join(', ')}\n` : '';
+}
+
+/**
+ * Whether `code` sets `name` (`name = …`, `name += …`, `for name in …`): a function nested in
+ * another, or `main()`, needs `global` only for those; it reads the others as they are.
+ */
+export function assignsName(code: string, name: string): boolean {
+  return new RegExp(`^\\s*(?:${name}\\s*(?:[-+*/%]|//)?=(?!=)|for\\s+${name}\\s+in\\b)`, 'm').test(
+    code,
+  );
+}
+
+/** The names of the inputs of the function a block is in, if it is in one. */
+export function enclosingInputs(block: Blockly.Block): string[] {
+  for (let parent = block.getSurroundParent(); parent; parent = parent.getSurroundParent()) {
+    if (parent.type === FUNCTION_BLOCKS.define) {
+      return (parent as DefineBlock).inputs_.map((input) => input.name);
+    }
+  }
+  return [];
+}
+
 export function registerFunctionGenerators(): void {
   const g = pythonGenerator;
   g.forBlock[FUNCTION_BLOCKS.define] = (block) => {
     const name = block.getFieldValue('NAME') as string;
     const inputs = (block as DefineBlock).inputs_.map((input) => input.name);
     const body = g.statementToCode(block, 'DO') || g.PASS;
-    const globals = (generation?.moduleNames ?? []).filter(
-      (moduleName) => !inputs.includes(moduleName) && usesName(body, moduleName),
-    );
-    const globalLine = globals.length > 0 ? `${INDENT}global ${globals.join(', ')}\n` : '';
-    return `def ${name}(${inputs.join(', ')}):\n${globalLine}${body}`;
+    return `def ${name}(${inputs.join(', ')}):\n${moduleGlobalLine(body, inputs)}${body}`;
   };
   g.forBlock[FUNCTION_BLOCKS.call] = (block) => {
     const call = block as CallBlock;

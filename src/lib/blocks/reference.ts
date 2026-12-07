@@ -108,6 +108,12 @@ export const ALIKE: readonly {
     types: ['mp_follow_line', 'mp_follow_between'],
   },
   {
+    question: '“at the same time”: “wait for all” or “until the first one finishes”?',
+    answer:
+      '“wait for all” waits until every place is done, so the whole takes as long as its longest place: drive and open the claw, then go on. “until the first one finishes” goes on as soon as one place is done and stops the others: a light that blinks for ever while the robot drives stops when the drive ends, and “wait 2 seconds” in one place is a time limit for the other.',
+    types: ['mp_at_once'],
+  },
+  {
     question: '“repeat forever”, “repeat while” or “wait until”?',
     answer:
       '“repeat forever” never ends (use it for a robot that keeps checking its sensors). “repeat while” repeats the blocks inside as long as the question is true. “wait until” does nothing until the question becomes true, then goes on.',
@@ -515,7 +521,7 @@ export const REFERENCE: readonly ReferenceCategory[] = [
     name: 'Control',
     id: 'control',
     colour: C.flow,
-    about: 'Waiting and repeating.',
+    about: 'Waiting, repeating, and doing things at the same time.',
     blocks: [
       {
         type: 'mp_wait_seconds',
@@ -580,6 +586,18 @@ export const REFERENCE: readonly ReferenceCategory[] = [
         what: 'Does the blocks inside again and again, as long as the question is true.',
         when: 'To keep doing something until a sensor says to stop.',
         python: 'while …:\n    …',
+        alsoIn: ['Advanced › Flow'],
+      },
+      {
+        type: 'mp_at_once',
+        words: 'at the same time, wait for all: do … and …',
+        shape: 'wrap',
+        what: 'Does the blocks in each place at the same time. “wait for all”: the program goes on below when every place is done. “until the first one finishes”: when one place is done, the others stop, with their motors. ⊕ adds a place (up to 4), ⊖ removes the last one.',
+        when: 'To save time, such as opening the claw while the robot drives, or to give something a time limit. The same motor in two places works, but the later command takes over: the block says so.',
+        python:
+          'async def part_1():\n    …\n\nasync def part_2():\n    …\n\nawait multitask(part_1(), part_2())',
+        alike:
+          'One “motor … run for” with ⊕ turns several motors together; “at the same time” runs whole lists of blocks together. A program that uses it runs with run_task, so its Python awaits each move.',
         alsoIn: ['Advanced › Flow'],
       },
       {

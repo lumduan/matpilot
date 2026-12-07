@@ -7,7 +7,7 @@ import * as Blockly from 'blockly/core';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { compilePython } from '@/lib/pybricks/compiler';
 import { FUNCTION_BLOCKS } from './functions';
-import { generateTabs, type GeneratedProgram } from './generator';
+import { generateTabs, type GenerateOptions, type GeneratedProgram } from './generator';
 import { pythonForEditing, readTabPython } from './from-python/tab';
 import { loadWorkspace, registerBlocks } from './register';
 import { LINE_EDGE_OPTIONS } from './simple-definitions';
@@ -84,8 +84,8 @@ function openProgram(tabs: TabState[]): ProgramTab[] {
   return program;
 }
 
-const generateMain = (blocks: State[]) =>
-  generateTabs(openProgram([{ name: 'main', program: blocks }]));
+const generateMain = (blocks: State[], options: GenerateOptions = {}) =>
+  generateTabs(openProgram([{ name: 'main', program: blocks }]), options);
 
 const file = (program: GeneratedProgram, name: string) =>
   program.files.find((each) => each.name === name)?.code ?? '';
@@ -444,22 +444,24 @@ describe('following a line on a mat', () => {
     expect(Math.abs(offX(end.headingDeg))).toBeLessThanOrEqual(3);
   });
 
-  it('stops when the second sensor reaches a line across the way', async () => {
-    const { result, printed } = await runAlong(
-      generateMain([followUntil('C', 'RIGHT', 'D')]),
-      [LINE, CROSSING],
-      515,
-    );
-    expect(result.end).toEqual({ reason: 'finished' });
-    expect(printed).toEqual([]);
-    expect(result.events.some((event) => event.kind === 'sound')).toBe(false);
-    const end = result.frames.at(-1)!.pose;
-    const d = sensorAt(end, AHEAD_MM, -D_RIGHT_MM);
-    expect(d.x).toBeGreaterThanOrEqual(CROSSING_X);
-    expect(d.x).toBeLessThanOrEqual(CROSSING_X + 20);
-    // Still on the line's edge when it stops.
-    expect(Math.abs(sensorAt(end, AHEAD_MM).y - LINE_BOTTOM)).toBeLessThanOrEqual(5);
-  });
+  it.each([false, true])(
+    'stops when the second sensor reaches a line across the way (with run_task: %s)',
+    async (runTask) => {
+      // With run_task (ADR 0025), the helpers await their sensor reads and waits.
+      const program = generateMain([followUntil('C', 'RIGHT', 'D')], { runTask });
+      expect(program.files[0]!.code.includes('async def follow_line_until')).toBe(runTask);
+      const { result, printed } = await runAlong(program, [LINE, CROSSING], 515);
+      expect(result.end).toEqual({ reason: 'finished' });
+      expect(printed).toEqual([]);
+      expect(result.events.some((event) => event.kind === 'sound')).toBe(false);
+      const end = result.frames.at(-1)!.pose;
+      const d = sensorAt(end, AHEAD_MM, -D_RIGHT_MM);
+      expect(d.x).toBeGreaterThanOrEqual(CROSSING_X);
+      expect(d.x).toBeLessThanOrEqual(CROSSING_X + 20);
+      // Still on the line's edge when it stops.
+      expect(Math.abs(sensorAt(end, AHEAD_MM).y - LINE_BOTTOM)).toBeLessThanOrEqual(5);
+    },
+  );
 
   it('with no crossing line, stops after LINE_SEARCH_MM, says so and beeps', async () => {
     const { result, printed } = await runAlong(

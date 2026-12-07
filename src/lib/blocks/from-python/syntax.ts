@@ -50,15 +50,25 @@ export function statements(node: SyntaxNode): SyntaxNode[] {
   return parts(node).filter((child) => !child.type.isError);
 }
 
-/** A node that only wraps another: `(x)`. */
+/**
+ * A node that only wraps another: `(x)`, or `await x` in a program that runs with `run_task`
+ * (ADR 0025): the blocks write `await` themselves where it is needed, so it is read as the call.
+ */
 export function unwrap(node: SyntaxNode): SyntaxNode {
   let current = node;
-  while (current.name === 'ParenthesizedExpression') {
-    const inner = parts(current)[0];
-    if (!inner) break;
+  while (current.name === 'ParenthesizedExpression' || current.name === 'AwaitExpression') {
+    const children = parts(current);
+    const inner = current.name === 'AwaitExpression' ? children[children.length - 1] : children[0];
+    // `await` alone, with nothing after it, is a syntax error the parser has already marked.
+    if (!inner || inner.name === 'await') break;
     current = inner;
   }
   return current;
+}
+
+/** Whether a `def` is `async def`. */
+export function isAsyncDef(node: SyntaxNode): boolean {
+  return node.name === 'FunctionDefinition' && node.firstChild?.name === 'async';
 }
 
 export class Source {

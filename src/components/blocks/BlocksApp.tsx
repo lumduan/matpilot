@@ -129,6 +129,8 @@ export function BlocksApp() {
   const files = editor.program?.files ?? [];
   const problems = editor.program?.problems ?? [];
   const loose = editor.program?.loose ?? [];
+  // Things to know that do not stop the program, such as one motor in two places at once.
+  const warnings = editor.program?.warnings ?? [];
   // A path from the Mats page goes into the tab the child has open (asked for on 2026-11-08).
   const activeTabName = editor.tabs.find((tab) => tab.id === editor.activeTab)?.name ?? 'main';
   const portWarnings = useMemo(
@@ -774,6 +776,7 @@ export function BlocksApp() {
       {(problems.length > 0 ||
         runner.compileError ||
         loose.length > 0 ||
+        warnings.length > 0 ||
         portWarnings.length > 0 ||
         stoppedOnPort) && (
         <div className="studio-problems">
@@ -835,6 +838,26 @@ export function BlocksApp() {
             <p className="notice notice-error" role="alert" data-testid="stopped-on-port">
               {stoppedOnPort.message}
             </p>
+          )}
+          {warnings.length > 0 && (
+            <div className="notice" data-testid="block-warnings">
+              <strong>Good to know:</strong>
+              <ul>
+                {warnings.map((note, index) => (
+                  <li key={`${note.blockId ?? 'program'}-${index}`}>
+                    <button
+                      type="button"
+                      className="problem-link"
+                      onClick={() => note.blockId && editor.showBlock(note.tabId, note.blockId)}
+                      title="Show the block"
+                    >
+                      {editor.tabs.length > 1 ? `${tabName(note.tabId)}: ` : ''}
+                      {note.message}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
           {loose.length > 0 && (
             <div className="notice" data-testid="loose-blocks">

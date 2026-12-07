@@ -352,7 +352,8 @@ export function createEditor(options: EditorOptions): EditorHandle {
     syncFunctionBlocks(programTabs);
     const program = generateTabs(programTabs, { robot: meta.robot });
     const byBlock = new Map<string, { tab: Tab; messages: string[] }>();
-    for (const problem of program.problems) {
+    // Problems stop the program running; warnings only say something (ADR 0025, D3).
+    for (const problem of [...program.problems, ...program.warnings]) {
       const tab = tabs.find((each) => each.id === problem.tabId);
       if (!problem.blockId || !tab) continue;
       const entry = byBlock.get(problem.blockId) ?? { tab, messages: [] };

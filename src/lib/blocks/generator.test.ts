@@ -4,7 +4,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { compilePython } from '@/lib/pybricks/compiler';
 import { MATPILOT_BLOCK_TYPES, cleanPlotLabel } from './definitions';
 import { SIMPLE_BLOCK_TYPES } from './simple-definitions';
-import { generateProgram, listSetUpDevices } from './generator';
+import { generateProgram, listSetUpDevices, type GenerateOptions } from './generator';
 import { loadWorkspace, registerBlocks } from './register';
 import { STARTER_WORKSPACE } from './starter';
 import { runOnTestMat } from '../sim/expect-runs';
@@ -71,11 +71,11 @@ function workspaceState(devices: State[], program: State[], variables: State[] =
   };
 }
 
-function generate(state: State) {
+function generate(state: State, options: GenerateOptions = {}) {
   const workspace = new Blockly.Workspace();
   try {
     loadWorkspace(workspace, state);
-    return generateProgram(workspace);
+    return generateProgram(workspace, options);
   } finally {
     workspace.dispose();
   }
@@ -287,9 +287,8 @@ finally:
         },
       },
     ];
-    const { code, problems } = generate(
-      workspaceState(ALL_DEVICES, program, [{ name: 'count', id: 'v1' }]),
-    );
+    const state = workspaceState(ALL_DEVICES, program, [{ name: 'count', id: 'v1' }]);
+    const { code, problems } = generate(state);
     expect(problems).toEqual([]);
 
     for (const line of [
@@ -334,6 +333,13 @@ finally:
     await expectCompiles(code);
     // And it runs on a simulated mat, through the simulated pybricks (ADR 0016, 7c).
     expect(await runOnTestMat(code)).not.toMatchObject({ reason: 'error' });
+    // The same blocks in a program that runs with run_task (ADR 0025, D2): awaited where the
+    // firmware gives something to await, compiling, and running on the mat.
+    const tasks = generate(state, { runTask: true });
+    expect(tasks.problems).toEqual([]);
+    expect(tasks.code).toContain('run_task(main())');
+    await expectCompiles(tasks.code);
+    expect(await runOnTestMat(tasks.code)).not.toMatchObject({ reason: 'error' });
   });
 
   it('leaves out try/finally when no motor is set up', async () => {

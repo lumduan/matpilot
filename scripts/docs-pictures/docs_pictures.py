@@ -116,6 +116,16 @@ def program(*blocks):
 
 
 SWITCH_PROGRAM = program({"type": "mp_forever", "inputs": {"DO": {"block": SWITCH}}})
+# "at the same time" (ADR 0025): drive to the parcel while the claw's motor opens.
+TASKS_PROGRAM = program({
+    "type": "mp_at_once", "id": "docs-tasks", "fields": {"MODE": "ALL"}, "extraState": {"parts": 2},
+    "inputs": {
+        "DO0": statements({"type": "mp_move", "fields": {"DIRECTION": "FORWARD", "UNIT": "MM"},
+                           "inputs": {"AMOUNT": {"shadow": {"type": "math_number", "fields": {"NUM": 300}}}}}),
+        "DO1": statements({"type": "mp_motor_run_for", "fields": {"PORT": "C", "DIRECTION": "CLOCKWISE", "UNIT": "DEGREES"},
+                           "inputs": {"AMOUNT": {"shadow": {"type": "math_number", "fields": {"NUM": 90}}}}}),
+    },
+}, {"type": "mp_move_turn", "inputs": {"ANGLE": {"shadow": {"type": "mp_turn_angle", "fields": {"ANGLE": 90}}}}})
 PATH_PROGRAM = program(
     {"type": "mp_move", "fields": {"DIRECTION": "FORWARD", "UNIT": "MM"}, "inputs": {"AMOUNT": {"shadow": {"type": "math_number", "fields": {"NUM": 400}}}}},
     {"type": "mp_move_turn", "inputs": {"ANGLE": {"shadow": {"type": "mp_turn_angle", "fields": {"ANGLE": -90}}}}},
@@ -337,6 +347,22 @@ def blocks_pictures(page, pictures, base):
     line = centre(page, line_js, 0.35, 0.5)
     clip = union(program, [python[0], program[1], python[2], program[3]], pad=12)
     pictures.save("blocks-switch", page, clip=clip, marks={"plus": plus, "python": line})
+
+    # "at the same time": two places, its ⊕, and the Python, from the line that runs both.
+    open_blocks(page, base, TASKS_PROGRAM)
+    line_js = f"[...{by_testid('python-code')}.querySelectorAll('*')].filter(e => e.children.length === 0 && e.textContent.includes('async def main'))[0]?.parentElement"
+    page.eval(f"{line_js}.scrollIntoView({{ block: 'start' }})")
+    page.wait(0.4)
+    program = page.rect(by_text("svg.blocklySvg .blocklyBlockCanvas text", "when the program starts") + ".closest('g.blocklyDraggable')")
+    python = page.rect(by_testid("python-code"))
+    plus = centre(page, "[...document.querySelectorAll('g[data-id=\"docs-tasks\"] image')].find(i => (i.getAttribute('xlink:href') || i.getAttribute('href') || '').includes('M12%208v8'))")
+    run_js = f"[...{by_testid('python-code')}.querySelectorAll('*')].filter(e => e.children.length === 0 && e.textContent.includes('multitask'))[0]?.parentElement"
+    clip = union(program, [python[0], program[1], python[2], max(program[3], 330)], pad=12)
+    pictures.save("blocks-tasks", page, clip=clip, marks={
+        "plus": plus,
+        "mode": centre(page, by_text("svg.blocklySvg .blocklyBlockCanvas text", "wait for all"), 0.5, 0.5),
+        "python": centre(page, run_js, 0.35, 0.5),
+    })
 
     # The port picker, on the colour sensor's port.
     page.click(by_text("svg.blocklySvg .blocklyBlockCanvas text", "D"))

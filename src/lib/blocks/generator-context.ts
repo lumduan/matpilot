@@ -170,6 +170,16 @@ export interface Needs {
   wall: boolean;
   /** Problems a block found with itself while making its Python. */
   readonly blockProblems: { readonly blockId: string; readonly message: string }[];
+  /**
+   * Things a block should say that do not stop the program running, such as the same motor in two
+   * parts of "at the same time" (ADR 0025, D3).
+   */
+  readonly blockWarnings: { readonly blockId: string; readonly message: string }[];
+  /**
+   * The program does things at the same time ("at the same time", ./tasks.ts), so its Python runs
+   * with `run_task` (ADR 0025, D2; ./async-python.ts).
+   */
+  tasks: boolean;
 }
 
 let needs: Needs | null = null;
@@ -197,6 +207,8 @@ export function beginNeeds(): Needs {
     lineUp: false,
     wall: false,
     blockProblems: [],
+    blockWarnings: [],
+    tasks: false,
   };
   return needs;
 }
@@ -208,6 +220,42 @@ export function blockProblem(block: Blockly.Block, message: string): void {
     (each) => each.blockId === block.id && each.message === message,
   );
   if (!known) needs.blockProblems.push({ blockId: block.id, message });
+}
+
+/** Reports something a block should say without stopping the program (each message once). */
+export function blockWarning(block: Blockly.Block, message: string): void {
+  if (!needs) return;
+  const known = needs.blockWarnings.some(
+    (each) => each.blockId === block.id && each.message === message,
+  );
+  if (!known) needs.blockWarnings.push({ blockId: block.id, message });
+}
+
+/** Marks the program as doing things at the same time, so it runs with `run_task`. */
+export function needTasks(): void {
+  if (needs) needs.tasks = true;
+}
+
+/** Where the lists of what blocks use stand now, to see what the blocks made after it use. */
+export function usageMark(): { readonly ports: number; readonly robot: number } {
+  return { ports: needs?.portUses.length ?? 0, robot: needs?.robotUses.length ?? 0 };
+}
+
+/** The motors (by port) and whether the drive base were used by the blocks made since `mark`. */
+export function usedSince(mark: { readonly ports: number; readonly robot: number }): {
+  readonly motorPorts: readonly PortName[];
+  readonly robot: boolean;
+} {
+  if (!needs) return { motorPorts: [], robot: false };
+  const motorPorts = [
+    ...new Set(
+      needs.portUses
+        .slice(mark.ports)
+        .filter((use) => use.kind === 'Motor')
+        .map((use) => use.port),
+    ),
+  ];
+  return { motorPorts, robot: needs.robotUses.length > mark.robot };
 }
 
 export function endNeeds(): void {

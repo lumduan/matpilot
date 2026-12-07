@@ -14,6 +14,7 @@ import { registerMoreMotors } from './more-motors';
 import { registerSharedBlocks } from './shared';
 import { SIMPLE_BLOCK_DEFINITIONS } from './simple-definitions';
 import { registerSwitchBlock } from './switch';
+import { registerTasksBlock } from './tasks';
 import { upgradeWorkspace } from './upgrade';
 
 let registered = false;
@@ -34,6 +35,7 @@ export function registerBlocks(): void {
   registerFunctionBlocks();
   registerSharedBlocks();
   registerSwitchBlock();
+  registerTasksBlock();
   registerGenerators();
 }
 

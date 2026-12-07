@@ -45,6 +45,7 @@ import {
   collectFunctions,
   endFunctionGeneration,
   functionProblems,
+  assignsName,
   registerFunctionGenerators,
   type FunctionInfo,
 } from './functions';
@@ -61,6 +62,8 @@ import {
 } from './controller-generator';
 import { registerSimpleGenerators } from './simple-generator';
 import { registerSwitchGenerator } from './switch';
+import { beginPartNames, registerTasksGenerator } from './tasks';
+import { awaitCalls, loopTurns, planAsync, yieldingFunctions } from './async-python';
 import {
   betweenConfig,
   followConfig,
@@ -100,6 +103,16 @@ export interface GeneratedProgram {
   /** Anything that must be fixed before the program can run. */
   readonly problems: readonly Problem[];
   /**
+   * Things to know that do not stop the program running, such as the same motor in two places of
+   * "at the same time" (ADR 0025, D3). The editor shows them on their blocks.
+   */
+  readonly warnings: readonly Problem[];
+  /**
+   * The program runs with `run_task` (ADR 0025, D2): it uses "at the same time", or the options
+   * asked for it (a robot in a team, ADR 0026, D4). Its Python awaits (./async-python.ts).
+   */
+  readonly runsTasks: boolean;
+  /**
    * Blocks that do not run because they are not attached: not under "when the program starts" in
    * main, not inside a "define" block in another tab. Blockly draws them faded (disabled; striped in the dark theme); this
    * says so in words. The program still runs.
@@ -123,6 +136,11 @@ export type DriveSource = 'default' | 'robot' | 'blocks';
 export interface GenerateOptions {
   /** The robot the program is for (ADR 0016, D4); its blocks may still set the drive base. */
   readonly robot?: RobotProfile | null;
+  /**
+   * Run the program with `run_task` even if it does not use "at the same time": every program of
+   * a robot in a team does (ADR 0026, D4).
+   */
+  readonly runTask?: boolean;
 }
 
 export interface SetUpDevice {
@@ -233,6 +251,7 @@ export function registerGenerators(): void {
   registerFunctionGenerators();
   registerSharedGenerators();
   registerSwitchGenerator();
+  registerTasksGenerator();
 
   // Set-up blocks become the Config and Setup sections (generateProgram), not statements.
   for (const type of [
@@ -742,6 +761,7 @@ function generateTab(
 ): TabCode {
   const g = pythonGenerator;
   g.init(tab.workspace);
+  beginPartNames();
   const variableIds = Blockly.Variables.allUsedVarModels(tab.workspace)
     .filter((variable) => variable.getType() === '')
     .map((variable) => variable.getId());
@@ -1118,14 +1138,64 @@ export function generateTabs(
       }
     }
 
+    // A program that does things at the same time runs with run_task (ADR 0025, D2): its
+    // helpers, functions and main program await, and main becomes `async def main()`.
+    const runsTasks = needs.tasks || options.runTask === true;
+    let helpers = [...needs.helpers.values()];
+    let mainTab = mainCode;
+    let otherTabs = tabCodes;
+    if (runsTasks) {
+      // Main's program is always async; its places (`async def part_1`) are not functions.
+      const plan = planAsync(
+        [...helpers, ...mainCode.functions, ...tabCodes.flatMap((code) => code.functions)],
+        moduleTabs.map((tab) => tab.name),
+      );
+      const awaited = (code: string) => awaitCalls(code, plan);
+      helpers = helpers.map(awaited);
+      mainTab = { ...mainCode, functions: mainCode.functions.map(awaited) };
+      otherTabs = tabCodes.map((code) => ({ ...code, functions: code.functions.map(awaited) }));
+      body = awaited(body);
+      const yielding = yieldingFunctions(
+        [...helpers, ...mainTab.functions, ...otherTabs.flatMap((code) => code.functions)],
+        plan,
+      );
+      let turns = false;
+      const turned = (code: string) => {
+        const result = loopTurns(code, yielding, plan);
+        turns ||= result.added;
+        return result.code;
+      };
+      helpers = helpers.map(turned);
+      mainTab = { ...mainTab, functions: mainTab.functions.map(turned) };
+      otherTabs = otherTabs.map((code) => ({ ...code, functions: code.functions.map(turned) }));
+      body = turned(body);
+      if (turns || /(?<![\w.])wait\(/.test(body)) need('pybricks.tools', 'wait');
+      need('pybricks.tools', 'run_task');
+    }
+
     const main_ = body.trimEnd() === '' ? 'pass' : body.trimEnd();
     const stops = [
       ...(robot ? [`${INDENT}${ROBOT.robot}.stop()`] : []),
       ...motors.map((motor) => `${INDENT}${motor}.stop()`),
     ];
-    const mainLines =
-      motors.length > 0 ? ['try:', g.prefixLines(main_, INDENT), 'finally:', ...stops] : [main_];
-    const helpers = [...needs.helpers.values()];
+    // In a program that runs with run_task, `main()` changes module-level names with `global`.
+    const mainGlobals = [...mainTab.variableNames, ...globals].filter((each) =>
+      assignsName(main_, each),
+    );
+    const program_ = runsTasks
+      ? [
+          'async def main():',
+          ...(mainGlobals.length > 0 ? [`${INDENT}global ${mainGlobals.join(', ')}`] : []),
+          g.prefixLines(main_, INDENT),
+          '',
+          '',
+        ]
+      : [];
+    const run = runsTasks ? 'run_task(main())' : main_;
+    const mainLines = [
+      ...program_,
+      ...(motors.length > 0 ? ['try:', g.prefixLines(run, INDENT), 'finally:', ...stops] : [run]),
+    ];
     const configSection = config.length > 0 ? [rule('Config'), ...config] : [];
     const helperSection = helpers.length > 0 ? [rule('Helpers'), helpers.join('\n\n\n')] : [];
     const functionSection = (code: TabCode) =>
@@ -1133,19 +1203,22 @@ export function generateTabs(
 
     const files: PythonFile[] = [];
     const moduleNames = moduleTabs.map((tab) => tab.name);
+    // The places of "at the same time" have a blank line between them; inside a block that line
+    // gets the block's indent, which a program that runs with run_task drops.
+    const tidy = (code: string) => (runsTasks ? code.replace(/^[ \t]+$/gm, '') : code);
     if (!multi) {
       // One file, as before tabs: Config, Setup (with the variables), Helpers, Functions, Main.
-      setup.push(...mainCode.variables, ...sharedLines);
+      setup.push(...mainTab.variables, ...sharedLines);
       const code = joinSections([
-        ['# Generated by MatPilot from blocks.', ...importLines(needs, mainCode.blocklyImports)],
+        ['# Generated by MatPilot from blocks.', ...importLines(needs, mainTab.blocklyImports)],
         configSection,
         setup.length > 0 ? [rule('Setup'), ...setup] : [],
         helperSection,
-        functionSection(mainCode),
+        functionSection(mainTab),
         [rule('Main'), ...mainLines],
       ]);
-      files.push({ name: 'main.py', module: '__main__', tabId: main.id, code });
-      problems.push(...nameClashes(mainCode, []));
+      files.push({ name: 'main.py', module: '__main__', tabId: main.id, code: tidy(code) });
+      problems.push(...nameClashes(mainTab, []));
     } else {
       // setup.py: what every tab uses.
       const setupBody = joinSections([
@@ -1193,20 +1266,20 @@ export function generateTabs(
         name: 'main.py',
         module: '__main__',
         tabId: main.id,
-        code: tabFile(mainCode, true),
+        code: tidy(tabFile(mainTab, true)),
       });
-      problems.push(...nameClashes(mainCode, moduleNames));
-      for (const code of tabCodes) {
+      problems.push(...nameClashes(mainTab, moduleNames));
+      for (const code of otherTabs) {
         files.push({
           name: `${code.tab.name}.py`,
           module: code.tab.name,
           tabId: code.tab.id,
-          code: tabFile(code, false),
+          code: tidy(tabFile(code, false)),
         });
         problems.push(...nameClashes(code, moduleNames));
       }
       // A program with no ports, devices, helpers or shared variables needs no setup.py.
-      if (setupBody.trim() !== '') files.push(setupFile);
+      if (setupBody.trim() !== '') files.push({ ...setupFile, code: tidy(setupFile.code) });
     }
 
     const controls = usesController
@@ -1219,6 +1292,8 @@ export function generateTabs(
       code: files[0]!.code,
       files,
       problems: placeProblems(problems, tabs),
+      warnings: placeProblems(needs.blockWarnings, tabs),
+      runsTasks,
       loose: looseBlocks(tabs),
       hardware: hardwareUses(
         tabs,

@@ -19,6 +19,7 @@ import {
   sensorsFlyout,
 } from '../simple-toolbox';
 import { MAIN_TAB_ID, linkTab, type ProgramTab } from '../tabs';
+import { TASKS_BLOCK } from '../tasks';
 import {
   inputFlyout,
   outputFlyout,
@@ -235,6 +236,46 @@ describe('Python back to blocks', () => {
     for (const group of groups) {
       const program = openProgram([{ name: 'main', program: asStatements(group) }]);
       expectRoundTrip(program);
+    }
+  });
+
+  it('reads every toolbox block back in a program that runs with run_task (ADR 0025)', () => {
+    const NO_HUB = { hints: NO_HINTS, movement: null };
+    const groups: FlyoutItem[][] = [
+      outputFlyout(TOOLBOX_STATE),
+      inputFlyout(TOOLBOX_STATE),
+      movementFlyout(NO_HUB),
+      motorsFlyout(NO_HUB),
+      sensorsFlyout(NO_HUB),
+      conditionsFlyout(NO_HUB),
+      controllerFlyout(NO_HUB),
+      [...LIGHT_CONTENTS],
+      [...SOUND_CONTENTS],
+      [...CONTROL_CONTENTS],
+      [...OPERATOR_CONTENTS],
+      staticToolboxBlocks(),
+    ];
+    for (const group of groups) {
+      for (const mode of ['ALL', 'RACE']) {
+        const program = openProgram([
+          {
+            name: 'main',
+            program: [
+              {
+                type: TASKS_BLOCK,
+                fields: { MODE: mode },
+                extraState: { parts: 2 },
+                inputs: {
+                  DO0: { block: chain(asStatements(group)) },
+                  DO1: { block: { type: 'mp_wait_seconds', inputs: { SECONDS: num(1) } } },
+                },
+              },
+            ],
+          },
+        ]);
+        expect(generateTabs(program).runsTasks).toBe(true);
+        expectRoundTrip(program);
+      }
     }
   });
 });
