@@ -20,7 +20,10 @@ the AI helper with their own key, the program and the child's question go to the
 chose (Anthropic, OpenAI or DeepSeek) when the child presses Ask
 ([ADR 0015](docs/adr/0015-ai-helper.md)).
 
-<!-- The project's highlights, as an infographic, go here once the maintainer has reviewed it. -->
+<p align="center">
+  <img src="docs/images/readme/infographic.webp" width="880"
+       alt="MatPilot's highlights, drawn as a blueprint. Make it: blocks and Python, your LEGO model in 3D, tap a path. Try it: on a mat in 3D, on the real robot, drive with a controller. Learn and share: the Learn course's levels, from the first move to two robots working as a team, with stars and a certificate for each unit; make your own levels; save on GitHub; an AI helper. Anywhere: works without the internet, no account and no tracking, docs with pictures. Free and open source.">
+</p>
 
 ## A tour
 
