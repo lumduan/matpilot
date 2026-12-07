@@ -116,9 +116,8 @@ export default function BlocksDocs() {
             src/lib/blocks/async-python.ts (ADR 0025). */}
         <p>
           Blocks run one after the other: the robot drives, then its claw opens. To do both at the
-          same time, put them in <strong>at the same time</strong>, in{' '}
-          <strong>Control</strong>: a list of blocks in each place. It saves time on every
-          mission.
+          same time, put them in <strong>at the same time</strong>, in <strong>Control</strong>: a
+          list of blocks in each place. It saves time on every mission.
         </p>
         <ul className="doc-notes">
           <li>
@@ -126,19 +125,19 @@ export default function BlocksDocs() {
             the whole takes as long as its longest place.
           </li>
           <li>
-            <strong>until the first one finishes</strong>: when one place is done, the others
-            stop, with their motors. A light that blinks for ever stops when the drive ends, and
-            “wait 2 seconds” in one place is a time limit for the other.
+            <strong>until the first one finishes</strong>: when one place is done, the others stop,
+            with their motors. A light that blinks for ever stops when the drive ends, and “wait 2
+            seconds” in one place is a time limit for the other.
           </li>
           <li>⊕ adds a place, up to four; ⊖ removes the last one.</li>
           <li>
-            The same motor in two places works, but the later command takes over and the other
-            place goes on with its next block. The page says so under “Good to know”.
+            The same motor in two places works, but the later command takes over and the other place
+            goes on with its next block. The page says so under “Good to know”.
           </li>
           <li>
-            In Python each place is an <code>async def</code>, and <code>multitask</code> runs
-            them together. A program with this block runs with <code>run_task</code>, so its moves
-            and waits have <code>await</code> in front. A program without it stays as it was.
+            In Python each place is an <code>async def</code>, and <code>multitask</code> runs them
+            together. A program with this block runs with <code>run_task</code>, so its moves and
+            waits have <code>await</code> in front. A program without it stays as it was.
           </li>
         </ul>
         <Shot

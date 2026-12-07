@@ -237,7 +237,7 @@ maintainer's own words: lessons first, in the simulation, before real robots.
 
 ```mermaid
 flowchart TD
-    T["ADR 0025 D1-D6<br/>the Tasks decisions<br/>ACCEPTED 2026-12-07"] --> B15["15b async generator<br/>and the at-the-same-time block"]
+    T["ADR 0025 D1-D6<br/>the Tasks decisions<br/>ACCEPTED 2026-12-07"] --> B15["15b async generator<br/>and the at-the-same-time block<br/>BUILT 2026-12-07"]
     D["ADR 0026 D1-D8<br/>this ADR's decisions<br/>ACCEPTED 2026-12-07"] --> A["16a team runner<br/>from the research<br/>BUILT 2026-12-07"]
     B15 --> U14["Unit 14 levels<br/>Two things at once"]
     A --> C["16c message blocks"]
@@ -257,10 +257,10 @@ flowchart TD
     classDef decision fill:#fde0e0,stroke:#d05555,color:#8f2e2e
     classDef blocked  fill:#f0f0f0,stroke:#888,color:#555
     classDef goal     fill:#ede0fb,stroke:#8a5cd8,color:#4d2e8f
-    class T,D,A done
+    class T,D,A,B15 done
     class H decision
-    class B15,W ready
-    class C,P,R blocked
+    class C,P,W ready
+    class R blocked
     class U14,U15a,U15b goal
 ```
 

@@ -302,7 +302,7 @@ describe('places: ⊕ and ⊖', () => {
   it('adds places up to the most, and removes one keeping its blocks loose', () => {
     workspace = new Blockly.Workspace();
     const block = Blockly.serialization.blocks.append(
-      together([[], [{ type: 'mp_light_off' }]]) as Blockly.serialization.blocks.State,
+      together([[], [{ type: 'mp_light_off' }]]) as unknown as Blockly.serialization.blocks.State,
       workspace,
     );
     for (let i = 0; i < MAX_PARTS + 2; i += 1) addPart(block);
