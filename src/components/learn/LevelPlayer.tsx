@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { CodeView } from '@/components/blocks/CodeView';
 import { MatRun3d } from '@/components/mats/MatRun3d';
 import type { CameraView, Measured } from '@/lib/ldraw/view3d';
@@ -10,9 +10,17 @@ import { StudioBrand } from '@/components/StudioNav';
 import { useSendFromLearn } from '@/hooks/useIncomingBlocks';
 import { useCourseRobot, useLearnProgress, useLevelRun, useMatDownload } from '@/hooks/useLearn';
 import { useLevelEditor } from '@/hooks/useLevelEditor';
-import { levelTrials, type Level, type Trial } from '@/lib/learn/level';
+import {
+  levelTrials,
+  partnerProgressId,
+  startWorkspace,
+  type Level,
+  type Trial,
+} from '@/lib/learn/level';
 import { levelProgress, withPass, withProgram } from '@/lib/learn/progress';
-import type { WorkspaceState } from '@/lib/learn/program';
+import { programWorkspace, type WorkspaceState } from '@/lib/learn/program';
+import { teamGenerate, type TeamRobot } from '@/lib/learn/team';
+import { MAIN_TAB_NAME } from '@/lib/blocks/program-file';
 import { driveStyleOf } from '@/lib/controller/preview';
 import type { ControllerTape } from '@/lib/controller/tape';
 import { scoreWords, timeWords } from '@/lib/learn/check';
@@ -124,14 +132,45 @@ export function LevelPlayer({
   const { progress, loaded, update } = useLearnProgress();
   const mine = levelProgress(progress, level.id);
   const host = useRef<HTMLDivElement>(null);
+  // A level with two robots (ADR 0026): whose program the editor shows, robot A's or robot B's.
+  // Each robot's program is kept in the progress, robot B's under its own id.
+  const [which, setWhich] = useState<TeamRobot>('A');
+  const whichRef = useRef<TeamRobot>('A');
+  const partner = level.partner ?? null;
+  const partnerStart = useMemo(
+    () =>
+      partner
+        ? programWorkspace(partner.program, level.defines ?? [], level.variables ?? [])
+        : null,
+    [partner, level.defines, level.variables],
+  );
+  const programOf = (who: TeamRobot): WorkspaceState =>
+    who === 'A'
+      ? (levelProgress(progress, level.id).program ?? startWorkspace(level))
+      : (levelProgress(progress, partnerProgressId(level.id)).program ?? partnerStart!);
+  const generate = useMemo(() => (partner ? teamGenerate(which) : undefined), [partner, which]);
   // A guide level has no blocks, so no editor.
   const editor = useLevelEditor(
     host,
     level,
     loaded && level.kind !== 'guide' ? robot : null,
     mine.program,
-    (program) => update((was) => withProgram(was, level.id, program)),
+    (program) =>
+      update((was) =>
+        withProgram(
+          was,
+          whichRef.current === 'B' ? partnerProgressId(level.id) : level.id,
+          program,
+        ),
+      ),
+    generate,
   );
+  const switchTo = (who: TeamRobot) => {
+    if (who === whichRef.current || !partner) return;
+    whichRef.current = who;
+    setWhich(who);
+    editor.show(programOf(who));
+  };
   const run = useLevelRun(level, course);
   const [hints, setHints] = useState(0);
   const [choice, setChoice] = useState<string | null>(null);
@@ -196,6 +235,34 @@ export function LevelPlayer({
       return;
     }
     const state = editor.state;
+    if (partner && robot) {
+      // Both robots' programs, as each robot's hub would run them (ADR 0026).
+      const { generateSaved } = await import('@/lib/blocks/headless');
+      const states = {
+        A: which === 'A' ? state : programOf('A'),
+        B: which === 'B' ? state : programOf('B'),
+      };
+      const made = (who: TeamRobot) =>
+        generateSaved(
+          [{ name: MAIN_TAB_NAME, workspace: states[who] as object }],
+          robot,
+          teamGenerate(who),
+        );
+      const a = made('A');
+      const b = made('B');
+      const problems = [
+        ...a.problems.map((each) => `Robot A: ${each.message}`),
+        ...b.problems.map((each) => `Robot B: ${each.message}`),
+      ];
+      if (problems.length > 0) {
+        setProblem(problems.join(' '));
+        return;
+      }
+      ranWith.current = states.A;
+      ranTape.current = null;
+      await run.run(a.files, states.A, null, { files: b.files, program: states.B });
+      return;
+    }
     ranWith.current = state;
     ranTape.current = ownTape ?? level.controller ?? null;
     await run.run(program.files, state, ownTape);
@@ -479,6 +546,7 @@ export function LevelPlayer({
               learn={run.view3d}
               cameraView={camera}
               onMeasure={ruler ? setMeasured : null}
+              {...(partner ? { partners: run.partners } : {})}
               robot={robot}
               picture={run.picture}
               time={run.time}
@@ -559,7 +627,8 @@ export function LevelPlayer({
               type="button"
               className="button"
               onClick={() => {
-                editor.startOver();
+                if (partner && which === 'B') editor.show(partnerStart!);
+                else editor.startOver();
                 run.reset();
               }}
               data-testid="learn-start-over"
@@ -595,15 +664,36 @@ export function LevelPlayer({
         </section>
 
         <section
-          className={`learn-blocks${showPython ? ' learn-blocks-python' : ''}`}
+          className={`learn-blocks${showPython ? ' learn-blocks-python' : ''}${partner ? ' learn-blocks-team' : ''}`}
           aria-label="Your program"
           hidden={guide !== null}
         >
+          {partner && (
+            <div className="learn-team-switch" role="group" aria-label="Whose program">
+              {(['A', 'B'] as const).map((who) => (
+                <button
+                  key={who}
+                  type="button"
+                  className={`button button-small learn-team-${who.toLowerCase()}`}
+                  aria-pressed={which === who}
+                  onClick={() => switchTo(who)}
+                  data-testid={`learn-robot-${who}`}
+                >
+                  Robot {who}
+                </button>
+              ))}
+              <span className="learn-team-note">
+                Each robot has its own program: A the blue ring on the mat, B the orange.
+              </span>
+            </div>
+          )}
           <div ref={host} className="learn-workspace" data-testid="learn-workspace" />
           {showPython && (
             <div className="learn-python" data-testid="learn-python-view">
               <p className="field-hint">
-                The Python your blocks make. The real robot runs this, just as it is.
+                {partner
+                  ? `The Python robot ${which}’s blocks make. Its hub runs this, just as it is.`
+                  : 'The Python your blocks make. The real robot runs this, just as it is.'}
               </p>
               <CodeView
                 code={editor.program?.code ?? ''}

@@ -31,6 +31,12 @@ export interface GuideStep {
  * did, shown even when it did not pass. A level still passes only when every goal is done.
  */
 export type Goal = GoalKind & {
+  /**
+   * In a level with two robots (ADR 0026), the robot the goal is about: B, or A when not given.
+   * A goal about a parcel is about the parcels robot A pushes until one physics world holds both
+   * robots (step 16b).
+   */
+  readonly robot?: 'B';
   readonly points?: number;
   /**
    * A bonus, as WRO's score sheets call the points for things left where they are: they always
@@ -75,7 +81,9 @@ type GoalKind =
    */
   | { readonly kind: 'ends' }
   /** The hub's button light changes (on, off or another colour) at least `times` times. */
-  | { readonly kind: 'light-blinks'; readonly times: number };
+  | { readonly kind: 'light-blinks'; readonly times: number }
+  /** In a level with two robots (ADR 0026, D6): they never touch each other. */
+  | { readonly kind: 'never-touch' };
 
 /** A "predict" level's question: where the robot will end, from the zones named. */
 export interface Prediction {
@@ -165,7 +173,27 @@ export interface Level {
    */
   readonly naive?: readonly BlockState[];
   readonly naiveDefines?: readonly BlockState[];
+  /**
+   * A second robot on the mat, robot B (ADR 0026): its own start, program, solution and test
+   * programs. The level's own are robot A's. Each robot runs its program on its own hub, with
+   * run_task, on one clock, and they talk by messages (robot A sends on channel 1, B on 2).
+   */
+  readonly partner?: Partner;
 }
+
+/** Robot B of a level with two robots (ADR 0026). */
+export interface Partner {
+  readonly start: Level['start'];
+  readonly program: readonly BlockState[];
+  readonly solution: readonly BlockState[];
+  /** With trials: robot B's blind program (robot A's is the level's `blind`). */
+  readonly blind?: readonly BlockState[];
+  /** Robot B's naive program (robot A's is the level's `naive`). */
+  readonly naive?: readonly BlockState[];
+}
+
+/** The progress id robot B's program is kept under (./progress.ts): the level's, then `:b`. */
+export const partnerProgressId = (id: string) => `${id}:b`;
 
 /** Every version of a level's mat, its own first. */
 export const levelTrials = (level: Level): Trial[] => [

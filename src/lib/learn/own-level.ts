@@ -598,6 +598,8 @@ export function goalWords(goal: Goal, scene: Scene): string {
       return 'Never bump into a block or the wall';
     case 'ends':
       return 'The program ends by itself, before the time is up';
+    case 'never-touch':
+      return 'The robots never touch';
     case 'light-blinks':
       return `The light changes at least ${goal.times} times`;
     case 'facing':
@@ -1091,6 +1093,7 @@ function goalOfKindOnly(kind: Goal['kind'], level: OwnLevel, was?: Goal): Goal {
       return { kind, parcel };
     case 'no-bump':
     case 'ends':
+    case 'never-touch':
       return { kind };
     case 'light-blinks':
       return { kind, times: was?.kind === 'light-blinks' ? was.times : 4 };

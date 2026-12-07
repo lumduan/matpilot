@@ -19,7 +19,7 @@ import { realBoxTable } from '../ldraw/test-models';
 import { footprint } from '../robots/shape';
 import { loadRapier } from '../sim/expect-runs';
 import { runProgram, type LoadMicroPython, type SimResult } from '../sim/runner';
-import { checkRun, combineRuns, timeWords, type TrialRun } from './check';
+import { checkRun, checkTeamRun, combineRuns, timeWords, type TrialRun } from './check';
 import {
   COURSE_MOVING,
   COURSE_ROBOTS,
@@ -29,7 +29,9 @@ import {
 import { LEVELS, UNITS } from './course';
 import { levelTrials, solutionWorkspace, startWorkspace, type Level, type Trial } from './level';
 import { programShape, programWorkspace, type BlockState, type WorkspaceState } from './program';
-import { levelSimInput } from './run-input';
+import { levelSimInput, teamSimInputs } from './run-input';
+import { runTeam } from '../sim/team';
+import { teamGenerate, type TeamRobot } from './team';
 import { closeClaw, move, openClaw, turn } from './blocks';
 import { scenePixels, zoneAt } from './scene';
 import { townProps } from './town-props';
@@ -55,14 +57,17 @@ afterEach(() => {
   for (const workspace of opened.splice(0)) workspace.dispose();
 });
 
-/** A program as the page's editor would hold it, made into Python for the level's robot. */
-function python(state: WorkspaceState, level: Level) {
+/**
+ * A program as the page's editor would hold it, made into Python for the level's robot; for a
+ * robot of a level with two robots (ADR 0026), as that robot's hub runs it.
+ */
+function python(state: WorkspaceState, level: Level, who?: TeamRobot) {
   const workspace = new Blockly.Workspace();
   opened.push(workspace);
   const program: ProgramTab[] = [{ id: MAIN_TAB_ID, name: 'main', workspace }];
   linkTab(workspace, () => program, null);
   loadWorkspace(workspace, state);
-  return generateTabs(program, { robot: robotOf(level).robot });
+  return generateTabs(program, { robot: robotOf(level).robot, ...(who ? teamGenerate(who) : {}) });
 }
 
 async function run(
@@ -81,8 +86,41 @@ async function run(
   );
 }
 
+/** Robot B's program of a level with two robots: its solution unless another is given. */
+const partnerWorkspace = (level: Level, program?: readonly BlockState[]) =>
+  programWorkspace(program ?? level.partner!.solution, level.defines ?? [], level.variables ?? []);
+
+/** Both robots' programs run together on every version of the mat (ADR 0026). */
+async function runTeamAll(level: Level, state: WorkspaceState, partner: WorkspaceState) {
+  const shapes = { a: programShape(state), b: programShape(partner) };
+  const runs: TrialRun[] = [];
+  for (const trial of levelTrials(level)) {
+    const a = python(state, level, 'A');
+    const b = python(partner, level, 'B');
+    expect(a.problems).toEqual([]);
+    expect(b.problems).toEqual([]);
+    const { robot: levelRobot, parts } = robotOf(level);
+    const team = await runTeam(
+      loadMicroPython as unknown as LoadMicroPython,
+      teamSimInputs(
+        level,
+        levelRobot,
+        { a: a.files, b: b.files },
+        scenePixels(trial.scene),
+        parts,
+        trial,
+      ),
+      { loadRapier },
+    );
+    const verdict = checkTeamRun(level, team, shapes, footprint(levelRobot), trial);
+    runs.push({ trial, result: team.robots[0]!.result, verdict, team });
+  }
+  return { runs, verdict: combineRuns(level, runs), shape: shapes.a };
+}
+
 /** The program run on every version of the level's mat, and the verdict over them all. */
-async function runAll(level: Level, state: WorkspaceState) {
+async function runAll(level: Level, state: WorkspaceState, partner?: WorkspaceState) {
+  if (level.partner) return runTeamAll(level, state, partner ?? partnerWorkspace(level));
   const shape = programShape(state);
   const runs: TrialRun[] = [];
   for (const trial of levelTrials(level)) {
@@ -225,7 +263,11 @@ describe.each(
     it(
       'does not pass with the program it starts with',
       async () => {
-        const { verdict } = await runAll(level, startWorkspace(level));
+        const { verdict } = await runAll(
+          level,
+          startWorkspace(level),
+          level.partner ? partnerWorkspace(level, level.partner.program) : undefined,
+        );
         expect(verdict.passed).toBe(false);
       },
       RUNS_MS,
@@ -243,6 +285,7 @@ describe.each(
             level.naiveDefines ?? level.defines ?? [],
             level.variables ?? [],
           ),
+          level.partner ? partnerWorkspace(level, level.partner.naive) : undefined,
         );
         expect(verdict.passed).toBe(false);
       },
@@ -261,6 +304,7 @@ describe.each(
         const blind = await runAll(
           level,
           programWorkspace(level.blind!, level.defines ?? [], level.variables ?? []),
+          level.partner ? partnerWorkspace(level, level.partner.blind) : undefined,
         );
         expect(blind.verdict.passed).toBe(false);
         expect(blind.runs.some((each) => each.verdict.passed)).toBe(true);
@@ -271,6 +315,47 @@ describe.each(
       RUNS_MS * 3,
     );
   }
+});
+
+describe('two robots (ADR 0026)', () => {
+  it(
+    'say which robot waited for a message the whole run (15-3 as it starts)',
+    async () => {
+      const level = LEVELS.find((each) => each.id === 'team-3')!;
+      const { verdict, runs } = await runAll(
+        level,
+        startWorkspace(level),
+        partnerWorkspace(level, level.partner!.program),
+      );
+      expect(verdict.passed).toBe(false);
+      expect(runs[0]!.team!.robots.map((robot) => robot.waitingSince)).toEqual([0, 0]);
+      expect(verdict.notes).toEqual([
+        'Robot A waited for a message the whole run.',
+        'Robot B waited for a message the whole run.',
+      ]);
+      expect(verdict.goals.map((goal) => goal.message)).toEqual([
+        expect.stringMatching(/^Robot A stopped .* from the Green house\.$/),
+        expect.stringMatching(/^Robot B stopped .* from the Blue house\.$/),
+      ]);
+    },
+    RUNS_MS,
+  );
+
+  it(
+    'say when the robots touched (15-4, both going at once)',
+    async () => {
+      const level = LEVELS.find((each) => each.id === 'team-4')!;
+      const { verdict } = await runAll(
+        level,
+        programWorkspace(level.naive!, [], []),
+        partnerWorkspace(level, level.partner!.naive),
+      );
+      expect(verdict.goals.find((goal) => goal.goal.kind === 'never-touch')?.message).toMatch(
+        /^The robots touched at \d+\.\d s\. Take turns: one waits for the other’s message\.$/,
+      );
+    },
+    RUNS_MS,
+  );
 });
 
 describe('when the claw misses', () => {

@@ -356,6 +356,9 @@ function readGoalKind(value: unknown, index: number): Goal {
     case 'no-bump':
     case 'ends':
       return { kind };
+    case 'never-touch':
+      // Not in GOAL_KINDS: a made level has one robot (two robots are the course's, ADR 0026).
+      throw new Bad(`${what} is about two robots, which a made level does not have.`);
     case 'light-blinks':
       return { kind, times: Math.round(count(value.times, 1, 100, `${what}’s number of times`)) };
     case 'facing':

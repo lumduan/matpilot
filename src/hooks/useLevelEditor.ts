@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import type { EditorHandle } from '@/lib/blocks/editor';
-import type { GeneratedProgram } from '@/lib/blocks/generator';
+import type { GenerateOptions, GeneratedProgram } from '@/lib/blocks/generator';
 import { MAIN_TAB_NAME } from '@/lib/blocks/program-file';
 import { startWorkspace, type Level } from '@/lib/learn/level';
 import { programWorkspace, type WorkspaceState } from '@/lib/learn/program';
@@ -19,6 +19,11 @@ export function useLevelEditor(
   robot: RobotProfile | null,
   saved: WorkspaceState | null,
   onSave: (program: WorkspaceState) => void,
+  /**
+   * How the Python is made: a robot of a level with two robots runs with run_task on its own
+   * radio channels (ADR 0026). Changing it makes the Python again.
+   */
+  generate?: Omit<GenerateOptions, 'robot'>,
 ) {
   const editor = useRef<EditorHandle | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
@@ -27,10 +32,15 @@ export function useLevelEditor(
   const latestSave = useRef(onSave);
   // Read once when the editor is made for this level; later changes come from the editor.
   const startFrom = useRef(saved);
+  const generateWith = useRef(generate);
   useEffect(() => {
     latestSave.current = onSave;
     startFrom.current = saved;
   }, [onSave, saved]);
+  useEffect(() => {
+    generateWith.current = generate;
+    editor.current?.setGenerate(generate ?? {});
+  }, [generate]);
 
   useEffect(() => {
     const element = host.current;
@@ -49,6 +59,7 @@ export function useLevelEditor(
           saved: { tabs: [{ name: MAIN_TAB_NAME, workspace: workspace as object }] },
           meta: { name: level.title, github: null, robot },
           toolbox: level.blocks,
+          ...(generateWith.current ? { generate: generateWith.current } : {}),
           // On a phone, the blocks to choose from go along the top, a little smaller.
           ...(narrow.matches
             ? { toolboxOnTop: true, startScale: 0.75 }
@@ -96,16 +107,22 @@ export function useLevelEditor(
     };
   }, [host, level, robot]);
 
-  /** Puts the level's own program back. */
-  const startOver = useCallback(() => {
-    const handle = editor.current;
-    if (!handle || !robot) return;
-    handle.open([{ name: MAIN_TAB_NAME, workspace: startWorkspace(level) as object }], {
-      name: level.title,
-      github: null,
-      robot,
-    });
-  }, [level, robot]);
+  /** Puts a program in the editor: the level's own (`startOver`), or robot B's (ADR 0026). */
+  const show = useCallback(
+    (workspace: WorkspaceState) => {
+      const handle = editor.current;
+      if (!handle || !robot) return;
+      handle.open([{ name: MAIN_TAB_NAME, workspace: workspace as object }], {
+        name: level.title,
+        github: null,
+        robot,
+      });
+    },
+    [level, robot],
+  );
 
-  return { status, program, state, startOver };
+  /** Puts the level's own program back. */
+  const startOver = useCallback(() => show(startWorkspace(level)), [level, show]);
+
+  return { status, program, state, startOver, show };
 }

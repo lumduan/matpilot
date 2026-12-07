@@ -23,7 +23,12 @@ import {
   functionsFlyout,
   syncFunctionBlocks,
 } from './functions';
-import { generateTabs, listSetUpDevices, type GeneratedProgram } from './generator';
+import {
+  generateTabs,
+  listSetUpDevices,
+  type GenerateOptions,
+  type GeneratedProgram,
+} from './generator';
 import type { ProgramTabState } from './program-file';
 import { NEW_PROGRAM_META, sameMeta, type ProgramMeta } from './program-meta';
 import { sameRobot } from '../robots/profile';
@@ -121,6 +126,11 @@ export interface EditorOptions {
   readonly startScale?: number;
   /** The toolbox along the top instead of the side (a narrow screen). */
   readonly toolboxOnTop?: boolean;
+  /**
+   * How the Python is made, beside the program's robot: a robot in a team of a Learn level
+   * (ADR 0026) runs with run_task, on its own radio channels.
+   */
+  readonly generate?: Omit<GenerateOptions, 'robot'>;
 }
 
 export interface EditorHistory {
@@ -135,6 +145,8 @@ export interface EditorHandle {
   /** `true` when the saved program could not be loaded and the starter was used instead. */
   readonly restoredStarter: boolean;
   setDark(dark: boolean): void;
+  /** Changes how the Python is made (`EditorOptions.generate`), and makes it again. */
+  setGenerate(generate: Omit<GenerateOptions, 'robot'>): void;
   /** What the hub says is plugged into each port, for the port pickers and new blocks. */
   setPortHints(hints: PortHints): void;
   /** Undo and Redo in the open tab. */
@@ -346,11 +358,12 @@ export function createEditor(options: EditorOptions): EditorHandle {
     active: active?.name ?? MAIN_TAB_NAME,
   });
 
+  let generateOptions: Omit<GenerateOptions, 'robot'> = options.generate ?? {};
   const update = () => {
     syncDeviceVariables(tabs);
     syncSharedVariables(programTabs);
     syncFunctionBlocks(programTabs);
-    const program = generateTabs(programTabs, { robot: meta.robot });
+    const program = generateTabs(programTabs, { ...generateOptions, robot: meta.robot });
     const byBlock = new Map<string, { tab: Tab; messages: string[] }>();
     // Problems stop the program running; warnings only say something (ADR 0025, D3).
     for (const problem of [...program.problems, ...program.warnings]) {
@@ -609,6 +622,10 @@ export function createEditor(options: EditorOptions): EditorHandle {
     setDark(next) {
       dark = next;
       for (const tab of tabs) tab.workspace.setTheme(next ? themes.dark : themes.light);
+    },
+    setGenerate(next) {
+      generateOptions = next;
+      update();
     },
     setPortHints(hints) {
       setPortHints(hints);

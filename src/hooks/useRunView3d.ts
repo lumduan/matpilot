@@ -20,6 +20,9 @@ import { poseAt } from './useMatRun';
  * the playhead.
  */
 
+/** No other robots: one robot on the mat. */
+const NO_PARTNERS: readonly SimResult[] = [];
+
 export type RunView3dState =
   | { readonly status: 'off' }
   | { readonly status: 'loading' }
@@ -73,6 +76,8 @@ export function useRunView3d(
   cameraView: CameraView = 'whole',
   /** The ruler (a Learn level): told what it measures, or `null` when it is off. */
   onMeasure: ((measured: Measured | null) => void) | null = null,
+  /** A team's other robots' runs (ADR 0026), drawn beside the robot; none for one robot. */
+  partners: readonly SimResult[] = NO_PARTNERS,
 ) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const viewRef = useRef<RunView | null>(null);
@@ -133,6 +138,7 @@ export function useRunView3d(
         ...(learn
           ? { colours: learn.colours, props: learn.props, snaps: learn.snaps, whole: true }
           : {}),
+        ...(partners.length > 0 ? { partners: partners.length } : {}),
       });
       if (!live) {
         view.dispose();
@@ -155,7 +161,7 @@ export function useRunView3d(
       viewRef.current = null;
       setState({ status: 'off' });
     };
-  }, [on, result, mat, robot, picture, boxes, waitsForBoxes, learn]);
+  }, [on, result, mat, robot, picture, boxes, waitsForBoxes, learn, partners]);
 
   // The camera of a Learn level's view, once the view is ready and when the child picks another.
   useEffect(() => {
@@ -177,8 +183,14 @@ export function useRunView3d(
     const view = viewRef.current;
     if (!view || !result) return;
     const pose = poseAt(result.frames, time);
-    if (pose) view.show(pose, objectsAt(result.frames, time), partsAt(result.frames, time));
-  }, [time, result, state]);
+    const others = partners.flatMap((partner) => {
+      const at = poseAt(partner.frames, time);
+      return at ? [{ pose: at, parts: partsAt(partner.frames, time) }] : [];
+    });
+    if (pose) {
+      view.show(pose, objectsAt(result.frames, time), partsAt(result.frames, time), others);
+    }
+  }, [time, result, state, partners]);
 
   return { canvasRef, state };
 }

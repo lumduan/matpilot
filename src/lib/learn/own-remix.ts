@@ -40,10 +40,14 @@ const hasInputs = (level: Level): boolean =>
  * blocks of your own and guides' steps (D14-D16), except those whose blocks of your own have
  * inputs, and those for another robot than the claw robot (unit 12's parking sensor). A made
  * level's blocks of your own have no inputs (D15) and its robot is the claw robot, so such a
- * level would lose its program and its point (2026-12-04).
+ * level would lose its program and its point (2026-12-04). Nor those with two robots (unit 15,
+ * ADR 0026): a made level has one.
  */
 export const canRemix = (level: Level): boolean =>
-  !hasInputs(level) && (level.robot ?? 'claw') === 'claw';
+  !hasInputs(level) &&
+  (level.robot ?? 'claw') === 'claw' &&
+  // A made level has one robot; two robots are the course's (ADR 0026).
+  !level.partner;
 
 /** The block types in a toolbox, and the ids of the made level's blocks that offer them. */
 function blocksOf(level: Level): string[] {

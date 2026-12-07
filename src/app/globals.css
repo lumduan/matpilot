@@ -6462,6 +6462,44 @@ code {
   inset: 0;
 }
 
+/* A level with two robots (ADR 0026): the switch above the blocks, robot A or robot B. */
+.learn-team-switch {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 2.6rem;
+  padding: 0 0.5rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.learn-blocks-team .learn-workspace {
+  top: 2.6rem;
+}
+
+.learn-team-switch .learn-team-a[aria-pressed='true'] {
+  border-color: #1f6feb;
+  background: #1f6feb;
+  color: #fff;
+}
+
+.learn-team-switch .learn-team-b[aria-pressed='true'] {
+  border-color: #c2410c;
+  background: #c2410c;
+  color: #fff;
+}
+
+.learn-team-note {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 /* The Python beside the blocks (under them on a phone), as the blocks change. */
 .learn-blocks-python .learn-workspace {
   bottom: 45%;
