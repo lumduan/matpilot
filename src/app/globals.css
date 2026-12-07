@@ -712,6 +712,15 @@ code {
   flex: none;
 }
 
+/* The pictures of src/components/Icon.tsx: a little bigger than the words beside them, and
+   centred on their capital letters. */
+.icon {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.2em;
+}
+
 .button-run,
 .button-connect {
   display: inline-flex;
@@ -5815,6 +5824,11 @@ code {
 .learn-certificate h2 {
   margin: 0.2rem 0 0.6rem;
   font-size: 2rem;
+}
+
+/* The medal in the frame's gold. */
+.learn-certificate h2 .icon {
+  color: #c79a1a;
 }
 
 .learn-certificate p {

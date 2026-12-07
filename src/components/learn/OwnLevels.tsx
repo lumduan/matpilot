@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { GitHubSettingsDialog } from '@/components/blocks/GitHubSettingsDialog';
 import { FileLoadDialog } from '@/components/files/FileLoadDialog';
+import { Icon } from '@/components/Icon';
 import { useGitHub } from '@/hooks/useGitHub';
 import { useOwnLevels } from '@/hooks/useOwnLevels';
 import { LEVEL_FILES } from '@/lib/github/files';
@@ -58,7 +59,7 @@ export function OwnLevels({ progress }: { progress: Progress }) {
       <p className="learn-unit-about">
         Make a level for a friend to solve, or load one someone made: from a file, or from your
         team’s GitHub. Save yours the same ways to share it. To start from a level above, open it
-        and press ✏️ Make your own version.
+        and press <Icon name="pencil" /> Make your own version.
       </p>
       <div className="button-row learn-own-actions">
         <button
@@ -68,7 +69,7 @@ export function OwnLevels({ progress }: { progress: Progress }) {
           disabled={!store.loaded || store.full}
           data-testid="learn-own-make"
         >
-          ➕ Make a level
+          <Icon name="plus" /> Make a level
         </button>
         <button
           type="button"
@@ -94,7 +95,7 @@ export function OwnLevels({ progress }: { progress: Progress }) {
           {notice.text}{' '}
           {notice.id && (
             <Link href={playHref(notice.id)} className="link-button">
-              ▶ Play it
+              <Icon name="play" /> Play it
             </Link>
           )}
         </p>
@@ -143,7 +144,7 @@ export function OwnLevels({ progress }: { progress: Progress }) {
                   className="link-button learn-own-edit"
                   data-testid={`learn-own-edit-${level.id}`}
                 >
-                  <span aria-hidden="true">✏️</span> Change it
+                  <Icon name="pencil" /> Change it
                 </Link>
               </li>
             );

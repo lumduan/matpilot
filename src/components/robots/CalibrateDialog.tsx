@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Dialog } from '@/components/Dialog';
+import { Icon } from '@/components/Icon';
 import { ConnectButton } from '@/components/hub/ConnectButton';
 import { linkSummary, programSummary } from '@/components/hub/status';
 import { useHubRunner } from '@/hooks/useHubRunner';
@@ -65,11 +66,11 @@ export function CalibrateDialog({
         }}
         data-testid={`calibrate-run-${kind}`}
       >
-        ▶ Run on the robot
+        <Icon name="play" /> Run on the robot
       </button>
       {running && (
         <button type="button" className="button button-stop" onClick={runner.stop}>
-          ■ Stop
+          <Icon name="stop" /> Stop
         </button>
       )}
     </div>

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { DocsNext } from '@/components/docs/DocsNav';
 import { Shot } from '@/components/docs/Shot';
+import { Icon } from '@/components/Icon';
 import { PROJECT_NAME } from '@/lib/project';
 
 export const metadata: Metadata = {
@@ -28,8 +29,11 @@ export default function LearnDocs() {
           the words on the picture say what the level teaches. The next level to do has a blue
           frame, and every level you pass has a green one and shows its stars. Each unit says how
           many of its levels you have passed, and when you have passed them all, it has a{' '}
-          <strong>🏅 Certificate</strong> to print, with your name on it (the name stays in this
-          browser). Nothing is locked: open any level you like.
+          <strong>
+            <Icon name="medal" /> Certificate
+          </strong>{' '}
+          to print, with your name on it (the name stays in this browser). Nothing is locked: open
+          any level you like.
         </p>
         <Shot
           name="learn-map"
@@ -80,13 +84,16 @@ export default function LearnDocs() {
             <strong>when the program starts</strong> count, because only they run.
           </li>
           <li>
-            <strong>📏 Measure</strong> is a ruler, like a map’s: tap one place on the mat, then
-            another. The line on the mat has a tick every 100 mm, and its end says how long it is
-            and its angle, or, from the robot’s middle, how far the robot turns to face it: “570 mm
-            · turn left 52°”. Under the mat it is said in words too, with the places its ends
-            snapped to: “570 mm from the robot’s middle to the middle of the Yellow house, at 52° on
-            the mat. To face it, the robot turns left 52°.” A tap near the robot’s middle, a zone’s
-            middle or a parcel snaps to it. Measure first, then type the number: no guessing.
+            <strong>
+              <Icon name="ruler" /> Measure
+            </strong>{' '}
+            is a ruler, like a map’s: tap one place on the mat, then another. The line on the mat
+            has a tick every 100 mm, and its end says how long it is and its angle, or, from the
+            robot’s middle, how far the robot turns to face it: “570 mm · turn left 52°”. Under the
+            mat it is said in words too, with the places its ends snapped to: “570 mm from the
+            robot’s middle to the middle of the Yellow house, at 52° on the mat. To face it, the
+            robot turns left 52°.” A tap near the robot’s middle, a zone’s middle or a parcel snaps
+            to it. Measure first, then type the number: no guessing.
           </li>
           <li>
             <strong>Hints</strong> come one at a time. The last one nearly gives the answer.
@@ -102,27 +109,35 @@ export default function LearnDocs() {
             guesses passes one version; a program that looks with the colour sensor passes them all.
           </li>
           <li>
-            <strong>🎮 The driver’s recording:</strong> in the controller levels, a driver’s drive
-            with the Xbox controller was recorded, and it plays back to your program on the mat: the
-            sticks, the triggers and the buttons, moment by moment. The recording is listed beside
-            the story. While the run plays, the controller is drawn as your program reads it, its
-            sticks pushed and its buttons lit, and the moment is marked in the list. Your job is the
-            program that turns the driver’s hands into the robot’s moves; on the real robot, the
-            same program follows the real controller.
+            <strong>
+              <Icon name="controller" /> The driver’s recording:
+            </strong>{' '}
+            in the controller levels, a driver’s drive with the Xbox controller was recorded, and it
+            plays back to your program on the mat: the sticks, the triggers and the buttons, moment
+            by moment. The recording is listed beside the story. While the run plays, the controller
+            is drawn as your program reads it, its sticks pushed and its buttons lit, and the moment
+            is marked in the list. Your job is the program that turns the driver’s hands into the
+            robot’s moves; on the real robot, the same program follows the real controller.
           </li>
           <li>
-            <strong>🎮 Record my own drive</strong>, in the controller levels: plug an Xbox
-            controller into the computer (or pair it with the computer), press a button on it, and
-            after a count of three, drive. A quick preview shows where the robot is going. Press
-            Menu (☰) or Stop to finish. Then Run plays your own drive to your program, instead of
-            the driver’s. <strong>Use the driver’s recording</strong> goes back.
+            <strong>
+              <Icon name="controller" /> Record my own drive
+            </strong>
+            , in the controller levels: plug an Xbox controller into the computer (or pair it with
+            the computer), press a button on it, and after a count of three, drive. A quick preview
+            shows where the robot is going. Press Menu (☰) or Stop to finish. Then Run plays your
+            own drive to your program, instead of the driver’s.{' '}
+            <strong>Use the driver’s recording</strong> goes back.
           </li>
           <li>
-            <strong>🧰 Set it up for real</strong>, under the goal, says how to lay the level’s mat
-            out on the floor for the real robot: each coloured area, line and parcel with its size
-            and place in millimetres from the mat’s bottom-left corner, and where to put the robot
-            down. <strong>Download the mat picture</strong> gives a picture that prints at the mat’s
-            real size at 100 %.
+            <strong>
+              <Icon name="toolbox" /> Set it up for real
+            </strong>
+            , under the goal, says how to lay the level’s mat out on the floor for the real robot:
+            each coloured area, line and parcel with its size and place in millimetres from the
+            mat’s bottom-left corner, and where to put the robot down.{' '}
+            <strong>Download the mat picture</strong> gives a picture that prints at the mat’s real
+            size at 100 %.
           </li>
           <li>
             <strong>Time:</strong> the missions have WRO’s two minutes. When you pass one, it says
@@ -133,14 +148,19 @@ export default function LearnDocs() {
             or a grab closely, quickly to get to the end. Then <strong>Watch again</strong>.
           </li>
           <li>
-            <strong>🐍 Python</strong> shows the Python your blocks make, beside them, as you change
-            them. The real robot runs exactly this.
+            <strong>
+              <Icon name="python" /> Python
+            </strong>{' '}
+            shows the Python your blocks make, beside them, as you change them. The real robot runs
+            exactly this.
           </li>
           <li>
-            <strong>🤖 On the real robot</strong> takes your program to the{' '}
-            <Link href="/blocks">Blocks</Link> page: press <strong>Open it</strong> there, connect
-            the hub, and press Run. <strong>Undo</strong> on the Blocks page brings back the program
-            that was open there before.
+            <strong>
+              <Icon name="robot" /> On the real robot
+            </strong>{' '}
+            takes your program to the <Link href="/blocks">Blocks</Link> page: press{' '}
+            <strong>Open it</strong> there, connect the hub, and press Run. <strong>Undo</strong> on
+            the Blocks page brings back the program that was open there before.
           </li>
           <li>
             Your progress and your programs stay in this browser. Nothing is sent anywhere, and no
@@ -163,7 +183,9 @@ export default function LearnDocs() {
       </section>
 
       <section className="doc-section" aria-labelledby="tables-title">
-        <h2 id="tables-title">🏆 Competition tables</h2>
+        <h2 id="tables-title">
+          <Icon name="trophy" /> Competition tables
+        </h2>
         <p>
           The last unit is special: jobs like those of past WRO RoboMission seasons, on a table as
           big as WRO’s (2362 × 1143 mm) with walls round it, two minutes a run, and a score sheet.
@@ -201,10 +223,15 @@ export default function LearnDocs() {
         <h2 id="own-title">Make your own level</h2>
         <p>
           Make a problem for a friend to solve, and share it. At the end of the Learn page, under{' '}
-          <strong>Your levels</strong>, press <strong>➕ Make a level</strong>. Or start from a
-          level of the course: open it and press{' '}
-          <strong>✏️ Make your own version of this level</strong>, which copies its mat (every
-          version of it), goals, blocks and words for you to change.
+          <strong>Your levels</strong>, press{' '}
+          <strong>
+            <Icon name="plus" /> Make a level
+          </strong>
+          . Or start from a level of the course: open it and press{' '}
+          <strong>
+            <Icon name="pencil" /> Make your own version of this level
+          </strong>
+          , which copies its mat (every version of it), goals, blocks and words for you to change.
         </p>
         <Shot
           name="learn-maker"
@@ -272,9 +299,12 @@ export default function LearnDocs() {
           <li>
             <strong>The controller:</strong> tick its blocks in the Blocks tab, and the level is
             driven by a recording, as unit 8’s levels are. In ▶ Try it, plug an Xbox controller into
-            the computer, press <strong>🎮 Record my own drive</strong>, drive, and press{' '}
-            <strong>Use this recording for the level</strong>. Every player’s program is then driven
-            by your drive.
+            the computer, press{' '}
+            <strong>
+              <Icon name="controller" /> Record my own drive
+            </strong>
+            , drive, and press <strong>Use this recording for the level</strong>. Every player’s
+            program is then driven by your drive.
           </li>
           <li>
             <strong>With the real robot:</strong> a guide, as unit 0’s. Write up to 12 steps, each

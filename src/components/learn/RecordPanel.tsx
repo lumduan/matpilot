@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { ControllerDrawing } from '@/components/blocks/ControllerPanel';
+import { Icon } from '@/components/Icon';
 import { useGamepadRecorder } from '@/hooks/useGamepad';
 import { controllerProfile } from '@/lib/controller/layout';
 import type { DriveStyle, PreviewPose } from '@/lib/controller/preview';
@@ -143,7 +144,7 @@ export function RecordPanel({
             onClick={recorder.begin}
             data-testid="learn-record-start"
           >
-            <span aria-hidden="true">🎮</span> {own ? 'Record again' : 'Record my own drive'}
+            <Icon name="controller" /> {own ? 'Record again' : 'Record my own drive'}
           </button>
         )}
         {own && !busy && (

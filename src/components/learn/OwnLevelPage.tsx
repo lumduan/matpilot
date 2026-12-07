@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useRef, useState } from 'react';
+import { Icon } from '@/components/Icon';
 import { StudioBrand } from '@/components/StudioNav';
 import { useOwnLevels, type OwnLevelsStore } from '@/hooks/useOwnLevels';
 import type { ControllerTape } from '@/lib/controller/tape';
@@ -59,7 +60,7 @@ export function OwnLevelPage() {
           </div>
           <div className="button-row">
             <Link href={makerHref(own.id)} className="button button-primary">
-              <span aria-hidden="true">✏️</span> Finish it in the maker
+              <Icon name="pencil" /> Finish it in the maker
             </Link>
             <Link href="/learn#your-levels" className="button">
               Back to all levels
@@ -213,10 +214,10 @@ function OwnLevelPlay({
         line: madeBy ? `Your levels · Made by ${madeBy}` : 'Your levels',
         number: null,
         next: trying
-          ? { href: makerHref(own.id), label: '✏️ Back to the maker' }
+          ? { href: makerHref(own.id), label: 'Back to the maker', icon: 'pencil' }
           : { href: '/learn#your-levels', label: 'Back to all levels' },
         back: trying
-          ? { href: makerHref(own.id), label: '✏️ Back to the maker' }
+          ? { href: makerHref(own.id), label: 'Back to the maker', icon: 'pencil' }
           : { href: '/learn#your-levels', label: 'All levels' },
         unproved,
       }}
@@ -237,9 +238,15 @@ function OwnLevelPlay({
               {level.trials && ' It must pass every version of the mat.'}
               {level.prediction && ' Choose the answer as a player would.'}
               {readsController(own) &&
-                (own.controller
-                  ? ' Its programs are driven by its recording.'
-                  : ' Record a drive with a controller plugged into the computer (🎮 Record my own drive), and keep it for the level.')}
+                (own.controller ? (
+                  ' Its programs are driven by its recording.'
+                ) : (
+                  <>
+                    {' '}
+                    Record a drive with a controller plugged into the computer (
+                    <Icon name="controller" /> Record my own drive), and keep it for the level.
+                  </>
+                ))}
             </p>
             <p data-testid="learn-try-proof">
               {best !== null

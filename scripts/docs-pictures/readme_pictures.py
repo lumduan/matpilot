@@ -14,9 +14,8 @@ pictures after a change to a page they show:
     python3 scripts/docs-pictures/readme_pictures.py http://127.0.0.1:3398 --port 9340
 
 Needs what ./docs_pictures.py needs (Python 3.10+, websocket-client, Pillow, and Chromium or
-Chrome through --chrome or CHROME), and DejaVu Sans for the Learn mosaic's words. The pages show
-emoji (🐍 Python, 🤖 On the real robot): give the browser a colour emoji font if the computer has
-none, for example Noto Color Emoji through a fontconfig file named in FONTCONFIG_FILE. The Learn
+Chrome through --chrome or CHROME), and DejaVu Sans for the Learn mosaic's words. No emoji font
+is needed: the pictures on the pages' buttons are drawn as SVG (src/components/Icon.tsx). The Learn
 pictures use the levels' own pictures in public/learn-thumbs/, which ./docs_pictures.py
 --thumbs-only takes. --only takes some of them (mat, blocks, robots, mats, learn, infographic, og);
 the Mats pictures make the Robots picture's robot first.

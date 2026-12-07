@@ -88,8 +88,8 @@ export const PICTURES = {
     width: 1280,
     height: 877,
     marks: {
-      drawing: [9.1, 63.5],
-      now: [26.9, 81.9],
+      drawing: [9.1, 63.6],
+      now: [26.9, 82.0],
       view: [82.3, 14.3],
     },
   },
@@ -114,7 +114,7 @@ export const PICTURES = {
       piece: [49.5, 66.6],
       tabs: [81.8, 12.1],
       fields: [98.1, 44.1],
-      try: [95.9, 6.5],
+      try: [95.7, 7.6],
     },
   },
   'learn-map': {
@@ -239,7 +239,7 @@ export const PICTURES = {
     width: 1280,
     height: 900,
     marks: {
-      button: [26.2, 94.7],
+      button: [26.6, 94.7],
       robot: [26.6, 58.1],
     },
   },
@@ -298,8 +298,8 @@ export const PICTURES = {
     width: 1280,
     height: 900,
     marks: {
-      pushed: [45.7, 88.9],
-      start: [22.2, 88.9],
+      pushed: [45.5, 88.6],
+      start: [22.2, 88.6],
       happened: [73.6, 75.2],
     },
   },

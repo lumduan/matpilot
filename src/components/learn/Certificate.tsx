@@ -1,5 +1,6 @@
 'use client';
 
+import { Icon } from '@/components/Icon';
 import { useLearnerName } from '@/hooks/useLearn';
 import { levelNumber } from '@/lib/learn/course';
 import type { Unit } from '@/lib/learn/level';
@@ -36,7 +37,9 @@ export function Certificate({
     >
       <div className="learn-certificate">
         <p className="learn-certificate-brand">{PROJECT_NAME} · Learn</p>
-        <h2 id="certificate-title">🏅 Certificate</h2>
+        <h2 id="certificate-title">
+          <Icon name="medal" /> Certificate
+        </h2>
         <p>This certificate says that</p>
         <label className="learn-certificate-name">
           <span className="visually-hidden">Your name</span>

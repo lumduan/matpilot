@@ -1,6 +1,7 @@
 'use client';
 
 import { memo, useRef, useState } from 'react';
+import { Icon } from '@/components/Icon';
 import type { MatRun, RunState } from '@/hooks/useMatRun';
 import type { RunReview } from '@/lib/sim/review';
 import type { Spread } from '@/lib/sim/spread';
@@ -167,7 +168,13 @@ export function MatRunPanel({ run }: { run: MatRun }) {
           onClick={() => void run.run()}
           data-testid="run-start"
         >
-          {state.kind === 'running' ? 'Running…' : '▶ Run on the mat'}
+          {state.kind === 'running' ? (
+            'Running…'
+          ) : (
+            <>
+              <Icon name="play" /> Run on the mat
+            </>
+          )}
         </button>
         {state.kind === 'done' && (
           <button type="button" className="button" onClick={run.reset} data-testid="run-reset">
@@ -260,7 +267,15 @@ export function PlaybackBar({
         onClick={run.playing ? run.pause : run.play}
         data-testid="playback-play"
       >
-        {run.playing ? '⏸ Pause' : '▶ Play'}
+        {run.playing ? (
+          <>
+            <Icon name="pause" /> Pause
+          </>
+        ) : (
+          <>
+            <Icon name="play" /> Play
+          </>
+        )}
       </button>
       <button
         type="button"
