@@ -33,9 +33,14 @@ import {
   repeatUntil,
   setNumber,
   squareWall,
+  startMoving,
+  stopMoving,
+  stopProgram,
   turn,
   variable,
   wait,
+  waitUntil,
+  when,
 } from './blocks';
 import { FUNCTION_NAME } from './own-names';
 import { DEFINE_BLOCK, PROGRAM_BLOCK, type BlockState, type WorkspaceState } from './program';
@@ -50,6 +55,7 @@ export type OwnBlockGroup =
   | 'data'
   | 'functions'
   | 'together'
+  | 'events'
   | 'controller';
 
 export const OWN_BLOCK_GROUPS: readonly (readonly [OwnBlockGroup, string])[] = [
@@ -62,6 +68,7 @@ export const OWN_BLOCK_GROUPS: readonly (readonly [OwnBlockGroup, string])[] = [
   ['data', 'Variables and numbers'],
   ['functions', 'Blocks of your own'],
   ['together', 'Two things at once'],
+  ['events', 'When something happens'],
   ['controller', 'The controller'],
 ];
 
@@ -242,6 +249,32 @@ export const OWN_BLOCKS: readonly OwnBlock[] = [
     items: () => [offer(lightOn('GREEN')), offer(lightOff())],
   },
   {
+    id: 'start-stop',
+    group: 'events',
+    label: 'start moving, and stop moving',
+    items: () => [offer(startMoving()), offer(stopMoving())],
+  },
+  {
+    id: 'wait-until',
+    group: 'events',
+    label: 'wait until … (nothing until the question is true)',
+    items: one(waitUntil()),
+    uses: { type: 'mp_wait_until', name: 'wait until' },
+  },
+  {
+    id: 'when',
+    group: 'events',
+    label: 'when … (a stack of its own: its blocks run each time the question becomes true)',
+    items: one(when()),
+    uses: { type: 'mp_when', name: 'when' },
+  },
+  {
+    id: 'stop-program',
+    group: 'events',
+    label: 'stop the program',
+    items: one(stopProgram()),
+  },
+  {
     id: 'forever',
     group: 'controller',
     label: 'repeat forever (a controller program reads it again and again)',
@@ -339,6 +372,11 @@ export const BLOCK_INPUTS: Readonly<Record<string, readonly string[]>> = {
   mp_light_button_off: [],
   mp_ctrl_drive: [],
   mp_ctrl_motor: [],
+  mp_move_start: [],
+  mp_move_stop: [],
+  mp_wait_until: ['CONDITION'],
+  mp_when: ['CONDITION'],
+  mp_stop_program: [],
 };
 
 /** The most "else if" parts an "if" from a file may have. */

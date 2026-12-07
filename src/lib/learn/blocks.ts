@@ -6,6 +6,7 @@
 import { SHADOW } from '../blocks/simple-definitions';
 import { MESSAGE_BLOCKS } from '../blocks/messages';
 import { TASKS_BLOCK } from '../blocks/tasks';
+import { WHEN_BLOCK } from '../blocks/events';
 import type { FlyoutItem } from '../blocks/toolbox';
 import { chain, variableId, type BlockState } from './program';
 
@@ -400,3 +401,24 @@ export const lastMessage = (): BlockState => ({ type: MESSAGE_BLOCKS.last });
 
 /** A word, as a block of its own (to compare with). */
 export const word = (text: string): BlockState => ({ type: 'text', fields: { TEXT: text } });
+
+/**
+ * "when …" (ADR 0025, D1 C): a stack of its own beside the program. Each time the question
+ * becomes true, the blocks under it run. A level gives it among its `defines`.
+ */
+export const when = (
+  condition?: BlockState,
+  blocks: readonly BlockState[] = [],
+  at?: { readonly x: number; readonly y: number },
+): BlockState => {
+  const next = chain(blocks);
+  return {
+    type: WHEN_BLOCK,
+    ...(at ?? {}),
+    ...(condition ? { inputs: { CONDITION: { block: condition } } } : {}),
+    ...(next ? { next: { block: next } } : {}),
+  };
+};
+
+/** "stop the program": everything ends, and every motor stops. */
+export const stopProgram = (): BlockState => ({ type: 'mp_stop_program' });

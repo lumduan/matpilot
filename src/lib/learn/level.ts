@@ -149,9 +149,12 @@ export interface Level {
   readonly controller?: ControllerTape;
   /** Variables the level starts with, so its blocks can use them (unit 6). */
   readonly variables?: readonly string[];
-  /** Blocks of your own the level starts with, each a "define" block (unit 5). */
+  /**
+   * Stacks beside the program that the level starts with: blocks of your own, each a "define"
+   * block (unit 5), and "when" blocks (unit 16, ADR 0025 D1 C).
+   */
   readonly defines?: readonly BlockState[];
-  /** The solution's blocks of your own, when they differ from the ones it starts with. */
+  /** The solution's stacks beside its program, when they differ from the ones it starts with. */
   readonly solutionDefines?: readonly BlockState[];
   /** A guide level's steps. */
   readonly steps?: readonly GuideStep[];

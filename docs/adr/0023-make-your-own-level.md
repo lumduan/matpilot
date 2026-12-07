@@ -352,6 +352,19 @@ The maintainer asked for unit 14 ("All as recommended"), not for this amendment.
   - **The file (D6)** is version 5 when the level offers one of these blocks or has one of these
     goals; a page from before refuses it as from a newer MatPilot.
 
+## Amendment 2026-12-07: unit 16's blocks (D19)
+
+Learn unit 16, "When something happens" ([ADR 0025](0025-tasks.md), step 15c), uses the "when"
+block and blocks no made level had. By D2 and D10, made levels have them too. The maintainer asked
+for the "when" block ("อยากได้ ทำต่อได้เลย"), not for this amendment.
+
+- **D19. "When something happens".** The blocks a level may offer gain a group of that name:
+  "when …" (a stack of its own, beside "when the program starts"), "stop the program", "start
+  moving" and "stop moving", and "wait until …". A made level's program may then hold "when"
+  stacks beside its program.
+  - **The file (D6)** is version 6 when the level offers one of these blocks; a page from before
+    refuses it as from a newer MatPilot.
+
 ## How it fits together
 
     src/lib/learn/own-level.ts   OwnLevel, limits, new pieces, ownToLevel, fingerprint, problems
