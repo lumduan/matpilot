@@ -87,7 +87,7 @@ describe('a made level’s file', () => {
   it('refuses what is not a level, or is from a newer MatPilot, or is too large', () => {
     expect(refused('{')).toBe('This file is not a MatPilot level (it is not JSON).');
     expect(refused('{"format":"matpilot-mat"}')).toBe('This file is not a MatPilot level.');
-    expect(refused('{"format":"matpilot-level","version":5}')).toMatch(/newer MatPilot/);
+    expect(refused('{"format":"matpilot-level","version":6}')).toMatch(/newer MatPilot/);
     expect(refused(' '.repeat(MAX_LEVEL_FILE_BYTES + 1))).toMatch(/too large/);
   });
 
@@ -574,6 +574,26 @@ describe('a level file with a competition table’s goals and points (ADR 0023 D
     const kinds: OwnLevel = { ...level, goals: level.goals.map(unscored) };
     expect(JSON.parse(levelFileText(kinds, NOW)).version).toBe(4);
     expect(JSON.parse(levelFileText(full(), NOW)).version).toBe(1);
+  });
+
+  it('is version 5 with unit 14’s blocks or goals, and opens as it was saved (D18)', () => {
+    const base = full();
+    const changed: OwnLevel = {
+      ...base,
+      goals: [...base.goals, { kind: 'ends' }, { kind: 'light-blinks', times: 4 }],
+    };
+    // Proved again: new goals change what a pass is (D11).
+    const goals: OwnLevel = { ...changed, provedFor: fingerprint(changed) };
+    expect(JSON.parse(levelFileText(goals, NOW)).version).toBe(5);
+    expect(parseLevelFile(levelFileText(goals, NOW))).toEqual({ ok: true, level: goals });
+    const blocks: OwnLevel = { ...base, blocks: [...base.blocks, 'at-once', 'light'] };
+    expect(JSON.parse(levelFileText(blocks, NOW)).version).toBe(5);
+    // A light goal's number of times is a whole number from 1 to 100.
+    const data = JSON.parse(levelFileText(goals, NOW)) as {
+      level: { goals: Record<string, unknown>[] };
+    };
+    data.level.goals[data.level.goals.length - 1] = { kind: 'light-blinks', times: 0 };
+    expect(refused(JSON.stringify(data))).toContain('number of times');
   });
 
   it('refuses points it cannot have, and drops a bonus that also waits for a job', () => {

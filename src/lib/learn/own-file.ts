@@ -35,10 +35,11 @@ export const LEVEL_FILE_FORMAT = 'matpilot-level';
 /**
  * The newest version this page reads and writes. Version 2 (ADR 0023, amended) adds versions of
  * the mat and predict levels; version 3, recordings, blocks of your own and guides (D14-D16);
- * version 4, the competition tables' goals and points (D17). A level is written in the lowest
- * version that holds it, so a page loaded before opens it.
+ * version 4, the competition tables' goals and points (D17); version 5, unit 14's: "at the same
+ * time", the hub's light, and the goals "ends by itself" and "the light changes" (D18). A level is
+ * written in the lowest version that holds it, so a page loaded before opens it.
  */
-export const LEVEL_FILE_VERSION = 4;
+export const LEVEL_FILE_VERSION = 5;
 export const LEVEL_FILE_EXTENSION = LEVEL_FILES.extension;
 /** Larger than any made level (two programs of the most blocks, and the words). */
 export const MAX_LEVEL_FILE_BYTES = 1_000_000;
@@ -58,13 +59,24 @@ const VERSION_3_BLOCKS: readonly string[] = [
 /** The goals a version 4 file brings (D17): a page from before does not know them. */
 const VERSION_4_GOALS: readonly Goal['kind'][] = ['parcel-inside', 'parcel-off', 'parcel-still'];
 
+/** The blocks and goals a version 5 file brings (D18): a page from before does not know them. */
+const VERSION_5_BLOCKS: readonly string[] = ['at-once', 'light'];
+const VERSION_5_GOALS: readonly Goal['kind'][] = ['ends', 'light-blinks'];
+
 /**
- * The version a level's file needs: 4 with a competition table's goals or points; 3 with a
+ * The version a level's file needs: 5 with unit 14's blocks or goals; 4 with a competition
+ * table's goals or points; 3 with a
  * recording, blocks of your own, their blocks or the controller's, or a guide's steps; 2 with
  * versions of the mat or a question; else 1.
  */
-export function levelFileVersion(level: OwnLevel): 1 | 2 | 3 | 4 {
+export function levelFileVersion(level: OwnLevel): 1 | 2 | 3 | 4 | 5 {
   const goals = [...level.goals, ...level.trials.flatMap((trial) => trial.goals)];
+  if (
+    goals.some((goal) => VERSION_5_GOALS.includes(goal.kind)) ||
+    level.blocks.some((id) => VERSION_5_BLOCKS.includes(id))
+  ) {
+    return 5;
+  }
   if (goals.some((goal) => VERSION_4_GOALS.includes(goal.kind) || goal.points !== undefined)) {
     return 4;
   }

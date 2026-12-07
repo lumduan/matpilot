@@ -9,6 +9,8 @@
     how to go on; the maintainer chose "All as recommended": every open choice here and in
     [ADR 0026](0026-two-robots.md) as recommended, built in steps, each still open to change after
     the mockups are tried.
+  - ➡️ **Step 15d built 2026-12-07**: Learn unit 14, "Two things at once", seven levels
+    ([below](#unit-14-as-built-2026-12-07)).
   - ➡️ **Step 15b built 2026-12-07**: the "at the same time" block, programs that run with
     `run_task`, the Python reader, Every block and the Docs ([below](#step-15b-as-built)).
   - The maintainer chose this from the agent's suggestions for work that needs no robot: "ให้หุ่น
@@ -99,12 +101,12 @@ the build adds a real one).
 
 ## Steps
 
-| Step | What                                                                                                                                                                       | Size   |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| 15a  | The simulation's `run_task`, `multitask` and awaitable moves, with tests that copy the firmware's own (`motor_cancel.py`, `basic.py`). ➡️ Built 2026-12-06, see the status | large  |
-| 15b  | The generator's async mode (D2), the "at the same time" block (D1 A), its Python reader, Every block, the Docs. ➡️ Built 2026-12-07, [below](#step-15b-as-built)           | large  |
-| 15c  | Event blocks (D1 C): sensor, hub button, controller button                                                                                                                 | medium |
-| 15d  | Learn unit 14, "Two things at once": the seven levels [below](#lessons-unit-14-two-things-at-once-planned-2026-12-07), planned 2026-12-07                                  | medium |
+| Step | What                                                                                                                                                                                                  | Size   |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 15a  | The simulation's `run_task`, `multitask` and awaitable moves, with tests that copy the firmware's own (`motor_cancel.py`, `basic.py`). ➡️ Built 2026-12-06, see the status                            | large  |
+| 15b  | The generator's async mode (D2), the "at the same time" block (D1 A), its Python reader, Every block, the Docs. ➡️ Built 2026-12-07, [below](#step-15b-as-built)                                      | large  |
+| 15c  | Event blocks (D1 C): sensor, hub button, controller button                                                                                                                                            | medium |
+| 15d  | Learn unit 14, "Two things at once": the seven levels [below](#lessons-unit-14-two-things-at-once-planned-2026-12-07), planned 2026-12-07. ➡️ Built 2026-12-07, [below](#unit-14-as-built-2026-12-07) | medium |
 
 ## Lessons: unit 14, "Two things at once" (planned 2026-12-07)
 
@@ -133,6 +135,38 @@ D3 (the same motor in two places is allowed, with a warning on the block).
   (the red line near and far), with a blind program.
 - The simulation side is built (15a); ~~the levels wait for D1 to D6 and step 15b~~ ➡️ D1 to D6
   were accepted on 2026-12-07, and step 15b was built the same day: the levels are next (15d).
+
+## Unit 14, as built (2026-12-07)
+
+`src/lib/learn/units/together.ts`. The plan above held, with these changes, each found by running
+the levels in the simulation:
+
+- **14-1 Drive and open** starts with the claw shut by position ("motor E go to position -70°")
+  and turning slowly (10 %): closing a claw on nothing ("until it stalls") never ends, since
+  the fingers press on nothing. Opening while driving takes 5.7 s, opening then driving 6.4 s:
+  the limit is 6 s.
+- **14-2 Which is faster?** asks where the robot is when the run stops at 3 s: after 1 s of
+  driving (A, as if the places ran one after the other), the program's answer (B: 1 s, a stop
+  until the 2-second place is done, then 1 s more), or 3 s of driving (C, as if the block ended
+  with its first place). Each wrong idea lands in its own zone.
+- **14-3 Blink while you drive** and **14-4 Red, or two seconds** as planned; 14-4's line is near
+  on one version and too far to reach in 2 s on the other.
+- **14-5 Two hands on one motor**: the second place opens the claw 0.2 s after the first starts
+  closing it, so the claw never holds the parcel; the block shows its "Good to know" warning.
+- **14-6 became "Ready, then go"**: driving fast with a shut claw did not knock the parcel away in
+  the simulation, so "creep, then fast" taught nothing checkable. Now one place opens the claw,
+  sets `ready` to 1 and sings a 2-second song; the other waits until `ready` is 1 and delivers.
+  The song and the delivery overlap only with the signal: 6.4 s, against 8.4 s one after the
+  other; the limit is 7 s, and the goals ask for "wait until".
+- **14-7 Bonus: Beat the clock again**: Three stops (13-12) with the claw opened while the robot
+  backs away: 21.0 s, against 21.8 s; the limit is 21.4 s. It keeps 13-12's score sheet.
+- **Two goals** were added: the program ends by itself (14-3), and the hub's light changes at least
+  a number of times (14-3). Made levels may use them, and may offer "at the same time" and the
+  light (ADR 0023 D18).
+- **Each time limit is tested**: a level's `naive` program, what a child might try first (the jobs
+  one after another, or "wait for all" round a part that never ends), must fail.
+- Not built: the run's review showing each place as a bar on a timeline. The goals and the time
+  on the result say whether the parts overlapped; the bars are left for later.
 
 ## Step 15b, as built (2026-12-07)
 

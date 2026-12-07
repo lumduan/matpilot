@@ -315,3 +315,41 @@ describe('places: ⊕ and ⊖', () => {
     expect(block.getField('REMOVE')).toBeNull();
   });
 });
+
+describe('names a program that runs with run_task needs', () => {
+  it('keeps a variable called main, multitask or run_task from replacing them', async () => {
+    const { code, problems } = generate(
+      program(
+        [
+          together([
+            [
+              {
+                type: 'variables_set',
+                fields: { VAR: { id: 'v-main' } },
+                inputs: { VALUE: num(1) },
+              },
+            ],
+            [
+              {
+                type: 'variables_set',
+                fields: { VAR: { id: 'v-multitask' } },
+                inputs: { VALUE: num(2) },
+              },
+            ],
+          ]),
+        ],
+        [
+          { name: 'main', id: 'v-main' },
+          { name: 'multitask', id: 'v-multitask' },
+        ],
+      ),
+    );
+    expect(problems).toEqual([]);
+    expect(code).toContain('async def main():');
+    expect(code).toContain('await multitask(part_1(), part_2())');
+    // The variables are renamed, so `main` and `multitask` stay Pybricks' and the program's.
+    expect(code).not.toMatch(/^main = 0$/m);
+    expect(code).not.toMatch(/^multitask = 0$/m);
+    await expectCompiles(code);
+  });
+});
