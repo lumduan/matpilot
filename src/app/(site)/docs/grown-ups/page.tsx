@@ -37,7 +37,8 @@ export default function GrownUpsDocs() {
           name on certificates, the AI helper’s earlier questions and answers, and, if you choose,
           the GitHub token and AI keys. {PROJECT_NAME}’s makers never receive any of it. To remove
           it, press <strong>Forget the keys</strong> and <strong>Clear the list</strong> in the AI
-          helper, or clear this site’s data in the browser’s settings.
+          helper, or clear this site’s data in the browser’s settings. When you turn the AI helper
+          off, it asks whether to keep the key in this browser or forget it.
         </p>
         <p>
           Names can travel with files. The name you give for GitHub saves goes with each save (see

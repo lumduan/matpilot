@@ -37,6 +37,8 @@ export function AiSettingsDialog({ ai, onClose }: { ai: AiHelper; onClose: () =>
   const [dailyLimit, setDailyLimit] = useState(String(stored.dailyLimit));
   const [remember, setRemember] = useState(stored.rememberKeys);
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
+  // Turning the helper off with a key kept: the adult chooses to keep or forget it (ADR 0015).
+  const [askKeys, setAskKeys] = useState(false);
 
   const info = providerById(provider);
   const typedKey = keys[provider] ?? '';
@@ -64,6 +66,10 @@ export function AiSettingsDialog({ ai, onClose }: { ai: AiHelper; onClose: () =>
     }
   };
 
+  const keysStored =
+    PROVIDERS.some((each) => ai.keyFor[each.id]) ||
+    Object.values(keys).some((key) => (key ?? '').trim() !== '');
+
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const id = modelId.trim();
@@ -75,6 +81,18 @@ export function AiSettingsDialog({ ai, onClose }: { ai: AiHelper; onClose: () =>
       setStatus({ kind: 'error', message: 'Choose a model to turn the helper on.' });
       return;
     }
+    // Being turned off now, with a key in this browser: ask first.
+    if (!enabled && stored.enabled && keysStored) {
+      setAskKeys(true);
+      return;
+    }
+    saveSettings(false);
+  };
+
+  /** Saves what the form says; `forget` also forgets every key in this browser. */
+  const saveSettings = (forget: boolean) => {
+    setAskKeys(false);
+    const id = modelId.trim();
     const nextModels = { ...stored.models };
     for (const each of PROVIDERS) {
       const typed = (chosen[each.id] ?? '').trim();
@@ -101,12 +119,17 @@ export function AiSettingsDialog({ ai, onClose }: { ai: AiHelper; onClose: () =>
       },
       keys,
     );
+    if (forget) ai.forgetKeys();
     setKeys({});
     setStatus({
       kind: 'ok',
       message: enabled
         ? `Saved. The AI helper uses ${info.name}, ${id}.`
-        : 'Saved. The AI helper is off.',
+        : forget
+          ? 'Saved. The AI helper is off, and the keys are forgotten in this browser.'
+          : keysStored
+            ? 'Saved. The AI helper is off; the key stays in this browser.'
+            : 'Saved. The AI helper is off.',
     });
   };
 
@@ -134,8 +157,8 @@ export function AiSettingsDialog({ ai, onClose }: { ai: AiHelper; onClose: () =>
           <span>Turn the AI helper on</span>
         </label>
         <p className="field-hint" data-testid="ai-off-note">
-          Turning it off keeps the key in this browser, so anyone using this browser can turn the
-          helper back on. To stop that, press <strong>Forget the keys</strong> below.
+          When you turn it off and save, you choose whether this browser keeps the key. A key kept
+          here lets anyone using this browser turn the helper back on.
         </p>
 
         <fieldset className="field ai-providers">
@@ -277,24 +300,66 @@ export function AiSettingsDialog({ ai, onClose }: { ai: AiHelper; onClose: () =>
           </span>
         </label>
 
-        <div className="button-row">
-          <button type="submit" className="button button-primary" data-testid="ai-save">
-            Save
-          </button>
-          {(ai.keyFor.anthropic || ai.keyFor.openai || ai.keyFor.deepseek) && (
-            <button
-              type="button"
-              className="button"
-              onClick={() => {
-                ai.forgetKeys();
-                setStatus({ kind: 'ok', message: 'The keys are forgotten in this browser.' });
-              }}
-              data-testid="ai-forget"
-            >
-              Forget the keys
+        {askKeys && (
+          <div
+            className="notice notice-warn ai-keep-keys"
+            role="alertdialog"
+            aria-labelledby="ai-keep-keys-title"
+            aria-describedby="ai-keep-keys-words"
+            data-testid="ai-keep-keys"
+          >
+            <p id="ai-keep-keys-title">
+              <strong>
+                The AI helper will be off. Keep the key in this browser, or forget it?
+              </strong>
+            </p>
+            <p id="ai-keep-keys-words">
+              Kept, anyone using this browser can turn the helper back on. Forgotten, you paste the
+              key again to turn it on.
+            </p>
+            <div className="button-row">
+              <button
+                type="button"
+                className="button button-primary"
+                onClick={() => saveSettings(true)}
+                data-testid="ai-keys-forget"
+              >
+                Forget the key
+              </button>
+              <button
+                type="button"
+                className="button"
+                onClick={() => saveSettings(false)}
+                data-testid="ai-keys-keep"
+              >
+                Keep the key
+              </button>
+              <button type="button" className="button" onClick={() => setAskKeys(false)}>
+                Back
+              </button>
+            </div>
+          </div>
+        )}
+        {!askKeys && (
+          <div className="button-row">
+            <button type="submit" className="button button-primary" data-testid="ai-save">
+              Save
             </button>
-          )}
-        </div>
+            {(ai.keyFor.anthropic || ai.keyFor.openai || ai.keyFor.deepseek) && (
+              <button
+                type="button"
+                className="button"
+                onClick={() => {
+                  ai.forgetKeys();
+                  setStatus({ kind: 'ok', message: 'The keys are forgotten in this browser.' });
+                }}
+                data-testid="ai-forget"
+              >
+                Forget the keys
+              </button>
+            )}
+          </div>
+        )}
         {status.kind === 'ok' && (
           <p className="notice notice-ok" role="status" data-testid="ai-settings-result">
             {status.message}
