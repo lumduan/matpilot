@@ -75,8 +75,8 @@ Branch `research/two-robots`, commit `22ed602`:
 - **`src/lib/sim/pybricks.ts`: `pybricks.messaging.BLERadio`.** The encoding is ported from the
   firmware byte for byte, with its 26-byte limit and its error messages.
 - **`src/lib/sim/runner.ts`: a run in parts** (start, step, result), which a team needs.
-  `runProgram` runs the parts in a row, so a run of one robot is as before: all 67 simulation
-  tests and the full suite pass unchanged.
+  `runProgram` runs the parts in a row, so a run of one robot is as before: every existing test
+  still passes (the full suite: 127 files, 1,219 tests with the 9 new ones).
 
 What it showed, in `src/lib/sim/team.test.ts` (9 tests, all pass):
 
