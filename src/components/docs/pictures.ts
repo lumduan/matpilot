@@ -5,7 +5,7 @@
 export const PICTURES = {
   'blocks-conditions': {
     file: 'blocks-conditions.webp',
-    width: 658,
+    width: 660,
     height: 613,
     marks: {},
   },

@@ -291,7 +291,8 @@ entry in [NOTICE](NOTICE).
   **When a change alters a page the Docs show, retake the pictures** with
   `scripts/docs-pictures/docs_pictures.py` (its docstring says how) and check the Docs' words; a
   test fails when a picture or a mark a page asks for is missing.
-- `src/components/`, `src/app/`: UI only. They must not touch `navigator.bluetooth` (ESLint
+- `src/components/`, `src/app/`: UI only. A button's picture comes from `src/components/Icon.tsx` (SVG
+  in `currentColor`), never an emoji: a system without an emoji font shows a box instead. They must not touch `navigator.bluetooth` (ESLint
   enforces this).
 - Pure logic goes behind functions with Vitest unit tests next to the source (`*.test.ts`). Mock
   `navigator` and GATT objects; never use real devices in unit tests.
