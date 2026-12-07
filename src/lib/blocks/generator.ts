@@ -188,6 +188,11 @@ const RESERVED = [
   'random',
   // The module every tab imports in a program of several files (ADR 0013).
   SETUP_MODULE,
+  // A program that runs with run_task (ADR 0025): `async def main()`, run_task(main()) and
+  // multitask(...); a variable or block of your own with one of these names would replace them.
+  'main',
+  'multitask',
+  'run_task',
   ...SIMPLE_RESERVED,
 ];
 

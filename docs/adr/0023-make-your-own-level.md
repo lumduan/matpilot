@@ -336,6 +336,22 @@ by the maintainer** ("ok").
     one of them said version 1: a page from before then refuses such a file because it does not
     know the goal, not because the file is newer.
 
+## Amendment 2026-12-07: unit 14's blocks and goals (D18)
+
+Learn unit 14, "Two things at once" ([ADR 0025](0025-tasks.md)), added a block and two goals. By D2
+("every goal the course has") and D10 (a course level can be remixed), made levels have them too.
+The maintainer asked for unit 14 ("All as recommended"), not for this amendment.
+
+- **D18. "at the same time", the hub's light, and two goals.**
+  - The blocks a level may offer gain a group, "Two things at once": "at the same time" (up to
+    four places, as on the Blocks page) and the hub's button light (on, off).
+  - The goals: **the program ends by itself** (before the time is up), and **the light changes**
+    at least a number of times (1 to 100).
+  - A level's time limit may be 3 to 180 s (it was 5 to 180), so a made version of 14-2, whose run
+    stops at 3 s, keeps its limit.
+  - **The file (D6)** is version 5 when the level offers one of these blocks or has one of these
+    goals; a page from before refuses it as from a newer MatPilot.
+
 ## How it fits together
 
     src/lib/learn/own-level.ts   OwnLevel, limits, new pieces, ownToLevel, fingerprint, problems

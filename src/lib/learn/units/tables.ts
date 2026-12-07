@@ -271,7 +271,7 @@ const fireGoals = (fire: 1 | 2 | 3): Goal[] => [
 
 // --- 13-7 The surprise rule -----------------------------------------------------------------
 
-type Card = 'blue' | 'green';
+export type Card = 'blue' | 'green';
 const CARD_WORD: Record<Card, string> = { blue: 'Blue', green: 'Green' };
 const STOP_X = [460, 860] as const;
 
@@ -310,13 +310,16 @@ const surpriseGoals = (cards: readonly [Card, Card]): Goal[] => [
   { kind: 'robot-inside', zone: 'start', points: 30, afterAJob: true },
 ];
 
-const upAndBack = (way: 'up' | 'down') =>
+export const upAndBack = (way: 'up' | 'down') =>
   way === 'up'
     ? [turn(-90), move(300), openClaw(), move(300, 'BACKWARD'), turn(90)]
     : [turn(90), move(300), openClaw(), move(300, 'BACKWARD'), turn(-90)];
 
 /** The usual rule: blue up to the Blue area, green down to the Green area. */
-const USUAL_DELIVER = [closeClaw(), ifElse(colourIs('BLUE'), upAndBack('up'), upAndBack('down'))];
+export const USUAL_DELIVER = [
+  closeClaw(),
+  ifElse(colourIs('BLUE'), upAndBack('up'), upAndBack('down')),
+];
 const SURPRISE_DELIVER = [
   closeClaw(),
   ifElse(colourIs('GREEN'), upAndBack('up'), upAndBack('down')),
@@ -332,11 +335,11 @@ const SURPRISE_MAIN = [
 
 // --- Bonus: three stops --------------------------------------------------------------------
 
-type Three = readonly [Card, Card, Card];
+export type Three = readonly [Card, Card, Card];
 const STOPS_3 = [460, 860, 1260] as const;
 
 /** 13-7's road with a third stop: a card under each stop, a Blue area above, a Green one below. */
-function threeStops(cards: Three): Scene {
+export function threeStops(cards: Three): Scene {
   return table(
     [
       startArea('start', 'start area', 'grey', 210, 570),
@@ -357,7 +360,7 @@ function threeStops(cards: Three): Scene {
 }
 
 /** The usual rule: a blue card's parcel goes up to the Blue area, a green card's down. */
-const threeGoals = (cards: Three, ownDeliver = true): Goal[] => [
+export const threeGoals = (cards: Three, ownDeliver = true): Goal[] => [
   ...cards.flatMap((each, i): Goal[] => [
     { kind: 'parcel-in', parcel: `parcel-${i + 1}`, zone: `${each}-${i + 1}`, points: 25 },
     { kind: 'carried', parcel: `parcel-${i + 1}` },
@@ -367,7 +370,7 @@ const threeGoals = (cards: Three, ownDeliver = true): Goal[] => [
 ];
 
 /** Three stops' program: deliver at each stop, then park. */
-const THREE_MAIN = [
+export const THREE_MAIN = [
   move(250),
   call('deliver'),
   repeat(2, [move(400), call('deliver')]),

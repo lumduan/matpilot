@@ -163,7 +163,7 @@ They also asked for an emphasis on code through problem solving, "เช่น �
 | 11  | Blocks with inputs    | A block of your own that takes a number: one block for a job of any size (added 2026-12-04)                                         |
 | 12  | The parking sensor    | A distance sensor at the back, as cars have: back up until the wall is close (added 2026-12-05)                                     |
 | 13  | Competition tables    | WRO-style tables with a score sheet and a time limit (described below; added 2026-12-05)                                            |
-| 14  | Two things at once    | Accepted 2026-12-07, being built: one robot doing two things at once ([ADR 0025](0025-tasks.md), step 15d)                          |
+| 14  | Two things at once    | Built 2026-12-07, 7 levels: one robot doing two things at once ([ADR 0025](0025-tasks.md), step 15d); 132 levels in 15 units        |
 | 15  | Two robots, one team  | Accepted 2026-12-07, being built: two robots, each with its own program, and messages between them ([ADR 0026](0026-two-robots.md)) |
 
 Unit 1 was built first (7 levels), then unit 2 the same day (5 levels: round the block, up the

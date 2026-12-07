@@ -110,12 +110,15 @@ describe('a competition table level’s score', () => {
   });
 
   it('is given only by the competition tables', () => {
-    // Points belong to unit 13's score sheets; the other units pass or not, with stars.
+    // Points belong to unit 13's score sheets, and to 14-7, which is 13-12's table again; the
+    // other units pass or not, with stars.
     for (const level of LEVELS) {
       const scored = [level.goals, ...(level.trials ?? []).map((trial) => trial.goals)]
         .flat()
         .some((goal) => goal.points !== undefined);
-      expect(scored, level.id).toBe(level.unit === 'tables' && level.kind !== 'guide');
+      expect(scored, level.id).toBe(
+        (level.unit === 'tables' && level.kind !== 'guide') || level.id === 'together-7',
+      );
     }
   });
 });

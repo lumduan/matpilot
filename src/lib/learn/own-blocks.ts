@@ -5,6 +5,7 @@
  */
 import type { FlyoutItem } from '../blocks/toolbox';
 import {
+  atOnce,
   call,
   changeVariable,
   clawTo,
@@ -20,6 +21,8 @@ import {
   forever,
   followLine,
   ifElse,
+  lightOff,
+  lightOn,
   lineUp,
   move,
   moveUntil,
@@ -38,7 +41,16 @@ import { FUNCTION_NAME } from './own-names';
 import { DEFINE_BLOCK, PROGRAM_BLOCK, type BlockState, type WorkspaceState } from './program';
 
 export type OwnBlockGroup =
-  'drive' | 'repeat' | 'sensors' | 'lines' | 'walls' | 'claw' | 'data' | 'functions' | 'controller';
+  | 'drive'
+  | 'repeat'
+  | 'sensors'
+  | 'lines'
+  | 'walls'
+  | 'claw'
+  | 'data'
+  | 'functions'
+  | 'together'
+  | 'controller';
 
 export const OWN_BLOCK_GROUPS: readonly (readonly [OwnBlockGroup, string])[] = [
   ['drive', 'Drive'],
@@ -49,6 +61,7 @@ export const OWN_BLOCK_GROUPS: readonly (readonly [OwnBlockGroup, string])[] = [
   ['claw', 'Claw'],
   ['data', 'Variables and numbers'],
   ['functions', 'Blocks of your own'],
+  ['together', 'Two things at once'],
   ['controller', 'The controller'],
 ];
 
@@ -216,6 +229,19 @@ export const OWN_BLOCKS: readonly OwnBlock[] = [
     uses: { type: 'mp_func_call', name: 'a block of your own' },
   },
   {
+    id: 'at-once',
+    group: 'together',
+    label: 'at the same time (wait for all, or until the first one finishes)',
+    items: one(atOnce()),
+    uses: { type: 'mp_at_once', name: 'at the same time' },
+  },
+  {
+    id: 'light',
+    group: 'together',
+    label: 'set button light to green, and turn it off',
+    items: () => [offer(lightOn('GREEN')), offer(lightOff())],
+  },
+  {
     id: 'forever',
     group: 'controller',
     label: 'repeat forever (a controller program reads it again and again)',
@@ -308,6 +334,9 @@ export const BLOCK_INPUTS: Readonly<Record<string, readonly string[]>> = {
   [DEFINE_BLOCK]: ['DO'],
   mp_func_call: [],
   mp_forever: ['DO'],
+  mp_at_once: ['DO0', 'DO1'],
+  mp_light_button: [],
+  mp_light_button_off: [],
   mp_ctrl_drive: [],
   mp_ctrl_motor: [],
 };
@@ -324,7 +353,10 @@ const ID = /^[^\u0000-\u001f]{1,64}$/;
 const inputAllowed = (type: string, name: string) =>
   type === 'controls_if'
     ? /^(IF|DO)(1?[0-9]|20)$/.test(name) || name === 'ELSE'
-    : (BLOCK_INPUTS[type] ?? []).includes(name);
+    : // "at the same time" has DO0 and DO1, and DO2 and DO3 with ⊕ (../blocks/tasks.ts).
+      type === 'mp_at_once'
+      ? /^DO[0-3]$/.test(name)
+      : (BLOCK_INPUTS[type] ?? []).includes(name);
 
 /** A field's value as a saved block may hold it: a short text, a number, or a variable's id. */
 function cleanField(value: unknown): unknown {
@@ -356,6 +388,10 @@ function cleanExtraState(type: string, value: unknown): unknown {
         : {}),
       ...(value.hasElse === true ? { hasElse: true } : {}),
     };
+  }
+  if (type === 'mp_at_once') {
+    const parts = Number(value.parts);
+    return { parts: Number.isInteger(parts) ? Math.min(4, Math.max(2, parts)) : 2 };
   }
   if (type === 'mp_motor_run_for' && Array.isArray(value.more)) {
     return {

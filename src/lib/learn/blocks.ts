@@ -4,6 +4,7 @@
  * one the Blocks page has; a program made in a level opens there unchanged.
  */
 import { SHADOW } from '../blocks/simple-definitions';
+import { TASKS_BLOCK } from '../blocks/tasks';
 import type { FlyoutItem } from '../blocks/toolbox';
 import { chain, variableId, type BlockState } from './program';
 
@@ -325,4 +326,58 @@ export const clawTo = (angle = 0, port = 'E'): BlockState => ({
 export const clawZero = (port = 'E'): BlockState => ({
   type: 'mp_motor_reset_position',
   fields: { PORT: port },
+});
+
+/** "move forward for … seconds" (or backward): drives for a time, at the movement speed. */
+export const moveFor = (
+  seconds: number,
+  direction: 'FORWARD' | 'BACKWARD' = 'FORWARD',
+): BlockState => ({
+  type: 'mp_move',
+  fields: { DIRECTION: direction, UNIT: 'SECONDS' },
+  inputs: { AMOUNT: num(seconds) },
+});
+
+/**
+ * "at the same time, …" (ADR 0025): each place's blocks run at the same time; "wait for all"
+ * goes on when every place is done, "until the first one finishes" when one is (the others stop).
+ */
+export const atOnce = (
+  places: readonly (readonly BlockState[])[] = [[], []],
+  mode: 'ALL' | 'RACE' = 'ALL',
+): BlockState => {
+  const inputs: Record<string, { block: BlockState }> = {};
+  for (const [index, blocks] of places.entries()) {
+    const inside = chain(blocks);
+    if (inside) inputs[`DO${index}`] = { block: inside };
+  }
+  return {
+    type: TASKS_BLOCK,
+    fields: { MODE: mode },
+    extraState: { parts: places.length },
+    ...(Object.keys(inputs).length > 0 ? { inputs } : {}),
+  };
+};
+
+/** "set button light to …": the hub's centre button lights in this colour. */
+export const lightOn = (colour = 'GREEN'): BlockState => ({
+  type: 'mp_light_button',
+  fields: { COLOR: colour },
+});
+
+/** "turn off button light". */
+export const lightOff = (): BlockState => ({ type: 'mp_light_button_off' });
+
+/** "set motor … speed to … %": how fast that motor turns from now on. */
+export const motorSpeed = (percent: number, port = 'E'): BlockState => ({
+  type: 'mp_motor_set_speed',
+  fields: { PORT: port },
+  inputs: { SPEED: { shadow: { type: SHADOW.percent, fields: { PERCENT: percent } } } },
+});
+
+/** "play note … for … seconds": the hub plays a note (middle C unless given). */
+export const playNote = (seconds: number, hz = '262'): BlockState => ({
+  type: 'mp_sound_note',
+  fields: { NOTE: hz },
+  inputs: { SECONDS: num(seconds) },
 });

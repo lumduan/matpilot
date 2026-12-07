@@ -127,7 +127,8 @@ export const OWN_LIMITS = {
   roadMaxWidthMm: 50,
   pieceMinMm: 20,
   obstacleMaxHeightMm: 200,
-  secondsMin: 5,
+  // 3 s: unit 14's Which is faster? stops its run then, and a made version of it must keep that.
+  secondsMin: 3,
   secondsMax: 180,
   /** A goal's points, on a competition table's score sheet (D17). */
   pointsMax: 500,
@@ -595,6 +596,10 @@ export function goalWords(goal: Goal, scene: Scene): string {
       return `Carry the ${parcel(goal.parcel)} with the claw, and let it go`;
     case 'no-bump':
       return 'Never bump into a block or the wall';
+    case 'ends':
+      return 'The program ends by itself, before the time is up';
+    case 'light-blinks':
+      return `The light changes at least ${goal.times} times`;
     case 'facing':
       return `End facing ${headingWords(goal.headingDeg)}`;
     case 'uses':
@@ -1054,6 +1059,8 @@ export const GOAL_KIND_WORDS: readonly (readonly [Goal['kind'], string])[] = [
   ['no-bump', 'The robot never bumps into anything'],
   ['facing', 'The robot ends facing a way'],
   ['uses', 'The program uses a kind of block'],
+  ['ends', 'The program ends by itself'],
+  ['light-blinks', 'The light changes a number of times'],
 ];
 
 /** A goal of this kind, naming the mat's first zone and parcel, and the level's first block. */
@@ -1083,7 +1090,10 @@ function goalOfKindOnly(kind: Goal['kind'], level: OwnLevel, was?: Goal): Goal {
     case 'parcel-still':
       return { kind, parcel };
     case 'no-bump':
+    case 'ends':
       return { kind };
+    case 'light-blinks':
+      return { kind, times: was?.kind === 'light-blinks' ? was.times : 4 };
     case 'facing':
       return { kind, headingDeg: 90, withinDeg: 20 };
     case 'uses': {

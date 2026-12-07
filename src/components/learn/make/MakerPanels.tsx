@@ -899,6 +899,17 @@ export function GoalsPanel({ level, onChange }: { level: OwnLevel; onChange: Cha
                 />
               </div>
             )}
+            {goal.kind === 'light-blinks' && (
+              <NumberField
+                label="At least"
+                value={goal.times}
+                min={1}
+                max={100}
+                step={1}
+                unit="times"
+                onChange={(times) => setGoal(index, { ...goal, times: Math.round(times) })}
+              />
+            )}
             {goal.kind === 'uses' && (
               <select
                 className="field-input"
