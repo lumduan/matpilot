@@ -230,7 +230,9 @@ entry in [NOTICE](NOTICE).
     (`team.ts`, ADR 0026 step 16a: each robot's program in its own MicroPython, all on one clock a
     5 ms round at a time, the other robots solid, a shared radio, and the run's touches and
     messages; a waiting robot skips the rounds where what it waits for cannot have happened, and
-    `team.scenarios.test.ts` checks that this changes nothing), the runner that loads
+    `team.scenarios.test.ts` checks that this changes nothing; step 16b: one physics world for the
+    team, each round each robot's `Simulation.beginStep`, the world's one step, then each robot's
+    second half, tested in `team-physics.test.ts`), the runner that loads
     MicroPython (`runner.ts`, also run by the tests in Node), the Web Worker and its watchdog,
     the Blocks page's hand-over of its Python, and the review of a run. MicroPython is served from
     `/vendor/micropython/`, never bundled.
@@ -239,7 +241,8 @@ entry in [NOTICE](NOTICE).
     (`footprint.ts`, used by the simulation for walls-like stops and by the sensors), and the
     objects the robot can push, run by Rapier's deterministic build (`world.ts`: handed the
     engine, never importing it; the page serves it from `/vendor/rapier/`, the tests import the
-    package). With physics, `src/lib/sim/engine.ts` stops the robot's wheels and stalls its
+    package; one world can hold a team's robots, ADR 0026 step 16b, each robot's simulation on its
+    `view(k)` and the team's runner stepping it with `stepAll`). With physics, `src/lib/sim/engine.ts` stops the robot's wheels and stalls its
     motors by the firmware's rule (cited in its header); without, a run is as before.
   - `src/lib/ai/`: the AI helper ([ADR 0015](docs/adr/0015-ai-helper.md)): the providers
     (`providers.ts`, also the CSP's list), the settings and keys' format, the daily limit and the
