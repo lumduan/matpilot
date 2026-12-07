@@ -1,5 +1,13 @@
 # MatPilot
 
+**Program a LEGO® SPIKE Prime robot with blocks or Python, try it on a mat in 3D, and learn step
+by step.**
+
+<p align="center">
+  <img src="docs/images/readme/mats-3d.webp" width="880"
+       alt="The Mats page: a LEGO claw robot drives on a colourful example mat in 3D, beside the list of moves of its path.">
+</p>
+
 MatPilot is a block-based programming and control web app for LEGO® SPIKE Prime hubs running
 [Pybricks](https://pybricks.com) firmware. It is built for education and for robotics competitions
 (WRO and other open or school-run events), with or without a gamepad.
@@ -11,6 +19,70 @@ with a token you give it ([ADR 0011](docs/adr/0011-save-load-github.md)); and if
 the AI helper with their own key, the program and the child's question go to the AI company they
 chose (Anthropic, OpenAI or DeepSeek) when the child presses Ask
 ([ADR 0015](docs/adr/0015-ai-helper.md)).
+
+<!-- The project's highlights, as an infographic, go here once the maintainer has reviewed it. -->
+
+## A tour
+
+### Blocks and Python, side by side
+
+<p align="center">
+  <img src="docs/images/readme/blocks.webp" width="880"
+       alt="The Blocks page: picture blocks (a smile on the hub, move 300 mm, turn right 90°, if the colour sensor sees red then run motor C) and the Python they make, beside them.">
+</p>
+
+Snap picture blocks together (a dial for turns, a 5×5 grid for the hub's lights), and the Python
+they make appears beside them, line by line. Edit the Python and **Update blocks** turns it back
+into blocks. Press **Run** to send it to the hub over Bluetooth or a USB cable.
+
+### Robots: from a LEGO model, in 3D
+
+<p align="center">
+  <img src="docs/images/readme/robots-3d.webp" width="640"
+       alt="The Robots page's Make it from a LEGO model dialog: the example claw robot in 3D, with its hub, motors and sensors marked, and drawings of it from above and from the side.">
+</p>
+
+Build a robot in BrickLink Studio, export it as LDraw, and MatPilot shows it in 3D and works out
+its size, wheels, motors and sensors, where its weight is, and whether it stands on its wheels.
+You only pick the ports. This is the course's example claw robot.
+
+### Mats: plan a path, then watch it run
+
+<p align="center">
+  <img src="docs/images/readme/mats-path.webp" width="880"
+       alt="The Mats page's Path tab on the Harbour Town mat: the robot in its garage, and a numbered path to the warehouse, back out, and on to the red house, with the list of moves beside it.">
+</p>
+
+Add a mat's printing PDF and MatPilot reads its real size. Tap points on the mat and the robot's
+path appears, numbered, with every move listed: drive to a point, back up, turn, follow a line,
+square up on a wall. **Send to Blocks** makes them blocks; **Run it on the mat** plays the run back
+from above or in 3D (the picture at the top). The mat here, _Harbour Town_, was drawn for MatPilot
+([its source](scripts/docs-pictures/readme-mat/)): deliver each coloured parcel from the
+warehouse to the house of the same colour, following the black line along the white roads.
+
+### Learn: 125 levels, one step at a time
+
+<p align="center">
+  <img src="docs/images/readme/learn-all.webp" width="880"
+       alt="Every level of the Learn course, by unit: 14 units from Build your robot to Competition tables, each level shown by its own 3D picture.">
+</p>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/readme/learn-level.webp"
+        alt="Level 1-4, Push the parcel: the claw robot has pushed the blue parcel into the Blue house in 3D, and the level says Passed, with three stars."></td>
+    <td width="50%"><img src="docs/images/readme/learn-mission.webp"
+        alt="Level 10-4, Busy day: a town with blue, yellow and green houses, two parcels on cards, and the claw robot in its start area, in 3D."></td>
+  </tr>
+  <tr>
+    <td>Push the parcel: passed, with three stars.</td>
+    <td>Busy day: two parcels, three versions of the cards.</td>
+  </tr>
+</table>
+
+Each level is a small problem for the claw robot on a mat, from the first move to a whole
+competition table with a score sheet. Press Run and watch it in 3D; the same program runs on the
+real robot. Make levels of your own and share them as a file or on GitHub.
 
 ## Project status
 
@@ -60,6 +132,12 @@ What works today:
   the real robot may end, from its measured drift. **Path**: click points on the mat and they
   become "turn" and "move" blocks on the Blocks page. Robots and mats are saved on this
   computer, or on GitHub with the same setup as programs.
+- **Learn** (`/learn`): a course of 125 levels in 14 units, from building the claw robot to
+  competition tables with a score sheet. Each level is a small problem on a mat, with its goal,
+  hints and stars; the program runs in the browser and is shown in 3D, and the same program runs
+  on the real robot. Progress stays in the browser and can be saved to a file. **Make your own
+  level** (`/learn/make`) and share it as a file or on GitHub
+  ([ADR 0022](docs/adr/0022-learn-course.md), [ADR 0023](docs/adr/0023-make-your-own-level.md)).
 - **AI helper** (on `/blocks`, off until an adult sets it up): explains the open tab's program, or
   reviews it with hints rather than answers, using Anthropic, OpenAI or DeepSeek with the adult's
   own key. Children learn to prompt: a checklist ticks the habits of a good prompt as they type,
@@ -75,7 +153,9 @@ What works today:
   (Chrome, Edge) and keeps a copy on the device, so it works at a competition with no internet
   ([ADR 0024](docs/adr/0024-offline-app.md)).
 
-More blocks (tasks that run at the same time) are planned. See the [roadmap](docs/roadmap.md).
+Blocks that do things at the same time ([ADR 0025](docs/adr/0025-tasks.md)) and two robots on one
+mat ([ADR 0026](docs/adr/0026-two-robots.md)) are accepted and being built. See the
+[roadmap](docs/roadmap.md).
 
 Tested firmware baseline: **Pybricks v4.1.3** on LEGO® SPIKE Prime (moved from v4.0.1 on
 2026-11-08; the hardware checks so far ran on v4.0.1). This is the version MatPilot is
@@ -145,6 +225,9 @@ then `pnpm dev` (port 3000) or `pnpm build`. See [CONTRIBUTING.md](CONTRIBUTING.
   [docs/accessibility-review-2026-12.md](docs/accessibility-review-2026-12.md): the December 2026
   reviews, what they fixed and what is left
 - [scripts/e2e/](scripts/e2e/README.md): end-to-end checks of the built site in a browser
+- [scripts/docs-pictures/](scripts/docs-pictures/): how the Docs' pictures and this README's are
+  taken from the built site (`docs_pictures.py`, `readme_pictures.py`), and the Harbour Town
+  example mat (`readme-mat/`)
 - [docs/adr/](docs/adr/): architecture decision records
 - [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [CLAUDE.md](CLAUDE.md) (for AI
   coding agents)
