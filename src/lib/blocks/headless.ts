@@ -8,7 +8,7 @@
  */
 import * as Blockly from 'blockly/core';
 import type { RobotProfile } from '../robots/profile';
-import { generateTabs, type GeneratedProgram } from './generator';
+import { generateTabs, type GenerateOptions, type GeneratedProgram } from './generator';
 import type { ProgramTabState } from './program-file';
 import { loadWorkspace, registerBlocks } from './register';
 import { MAIN_TAB_ID, cleanTabNames, linkTab, type ProgramTab } from './tabs';
@@ -17,6 +17,8 @@ import { MAIN_TAB_ID, cleanTabNames, linkTab, type ProgramTab } from './tabs';
 export function generateSaved(
   tabs: readonly ProgramTabState[],
   robot: RobotProfile | null,
+  /** How the Python is made beside the robot: a robot in a team (ADR 0026) runs with run_task. */
+  options: Omit<GenerateOptions, 'robot'> = {},
 ): GeneratedProgram {
   registerBlocks();
   const named = cleanTabNames(tabs);
@@ -32,7 +34,7 @@ export function generateSaved(
     for (const [index, tab] of named.entries()) {
       loadWorkspace(program[index]!.workspace, tab.workspace);
     }
-    return generateTabs(program, robot ? { robot } : {});
+    return generateTabs(program, robot ? { ...options, robot } : options);
   } finally {
     if (wasEnabled) Blockly.Events.enable();
     for (const tab of program) tab.workspace.dispose();

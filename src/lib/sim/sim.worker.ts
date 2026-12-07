@@ -6,16 +6,19 @@
  */
 import type { Rapier } from '../physics/world';
 import { runProgram, type LoadMicroPython, type SimInput } from './runner';
+import { runTeam, type TeamMember } from './team';
 
 interface Request {
-  readonly input: SimInput;
+  /** One robot's run, or, with `team`, two or more robots on one mat (ADR 0026). */
+  readonly input?: SimInput;
+  readonly team?: readonly TeamMember[];
   /** The site's address, ending in /. */
   readonly base: string;
 }
 
 addEventListener('message', (event: MessageEvent<Request>) => {
   void (async () => {
-    const { input, base } = event.data;
+    const { input, team, base } = event.data;
     try {
       const url = `${base}vendor/micropython/micropython.js`;
       const micropython = (await import(
@@ -30,10 +33,14 @@ addEventListener('message', (event: MessageEvent<Request>) => {
         await rapier.init();
         return rapier;
       };
-      const result = await runProgram(micropython.loadMicroPython, input, {
-        wasmUrl: `${base}vendor/micropython/micropython.wasm`,
-        loadRapier,
-      });
+      const options = { wasmUrl: `${base}vendor/micropython/micropython.wasm`, loadRapier };
+      if (team) {
+        const result = await runTeam(micropython.loadMicroPython, team, options);
+        postMessage({ ok: true, result });
+        return;
+      }
+      if (!input) throw new Error('Nothing to run.');
+      const result = await runProgram(micropython.loadMicroPython, input, options);
       postMessage({ ok: true, result });
     } catch (error) {
       postMessage({ ok: false, message: error instanceof Error ? error.message : String(error) });

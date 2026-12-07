@@ -12,6 +12,7 @@ import type { RobotProfile } from '../robots/profile';
 import { footprint } from '../robots/shape';
 import type { SimFile, SimInput } from '../sim/runner';
 import type { MatPixels } from '../sim/sensors';
+import type { TeamMember } from '../sim/team';
 import { DEFAULT_LEVEL_SECONDS, levelTrials, type Level, type Trial } from './level';
 import { sceneMat } from './scene';
 
@@ -74,4 +75,29 @@ export function levelSimInput(
     },
     controller: controller ?? level.controller ?? null,
   };
+}
+
+/**
+ * A level with two robots (ADR 0026): robot A at the level's start with its program, robot B at
+ * its own with its own, on the same version of the mat. They run together (../sim/team.ts).
+ */
+export function teamSimInputs(
+  level: Level,
+  robot: RobotProfile,
+  files: { readonly a: readonly SimFile[]; readonly b: readonly SimFile[] },
+  pixels: MatPixels | null,
+  parts: { readonly moving: readonly MovingGeometry[]; readonly body: readonly RobotBox[] } | null,
+  trial: Trial = levelTrials(level)[0]!,
+): TeamMember[] {
+  if (!level.partner) throw new Error(`${level.id} has one robot.`);
+  return [
+    { name: 'A', input: levelSimInput(level, robot, files.a, pixels, parts, trial) },
+    {
+      name: 'B',
+      input: {
+        ...levelSimInput(level, robot, files.b, pixels, parts, trial),
+        start: level.partner.start,
+      },
+    },
+  ];
 }

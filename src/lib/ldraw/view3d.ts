@@ -474,6 +474,21 @@ export interface RunViewSetup {
    * its name. The robot's middle is always one.
    */
   readonly snaps?: readonly RulerSnap[];
+  /**
+   * More robots of the same build on the mat (a level with two robots, ADR 0026), drawn as the
+   * robot is; `show` places them. A coloured ring under each robot tells them apart: robot A's
+   * blue, robot B's orange (TEAM_COLOURS).
+   */
+  readonly partners?: number;
+}
+
+/** The rings under the robots of a team, in order: robot A, robot B (ADR 0026). */
+export const TEAM_COLOURS: readonly number[] = [0x1f6feb, 0xe8590c, 0x2f9e44, 0x9c36b5];
+
+/** A robot of a team as `show` places it: where it is, and its moving parts' angles. */
+export interface PartnerPose {
+  readonly pose: { readonly xMm: number; readonly yMm: number; readonly headingDeg: number };
+  readonly parts?: readonly number[] | null;
 }
 
 /** A place a ruler's end snaps to, with its name ("the Green house"). */
@@ -524,6 +539,8 @@ export interface RunView {
     objects: readonly ObjectPose[] | null,
     /** The moving parts' angles, degrees (13c). */
     parts?: readonly number[] | null,
+    /** The other robots of a team (`RunViewSetup.partners`), in order. */
+    partners?: readonly PartnerPose[],
   ) => void;
   /**
    * Turns the ruler on (taps on the mat place its two ends, and `onMeasure` hears what they
@@ -788,66 +805,87 @@ export async function createRunView(
     return group;
   });
 
-  // The robot: its LEGO model in its ROBOT frame, or its outline as a box with two wheels.
-  const robot = new THREE.Group();
-  scene.add(robot);
-  let drawnModel = false;
-  let modelGroup: InstanceType<typeof THREE.Group> | null = null;
-  if (setup.robot.model) {
-    try {
-      const model = (await readRunModel(THREE, setup)).clone(true);
-      const holder = new THREE.Group();
-      holder.matrixAutoUpdate = false;
-      holder.matrix.set(
-        ...(robotFrameMatrix(setup.robot.model.frame) as [
-          number,
-          number,
-          number,
-          number,
-          number,
-          number,
-          number,
-          number,
-          number,
-          number,
-          number,
-          number,
-          number,
-          number,
-          number,
-          number,
-        ]),
-      );
-      holder.add(model);
-      robot.add(holder);
-      modelGroup = model;
-      drawnModel = true;
-    } catch {
-      // Drawn as a box below.
+  // The robot: its LEGO model in its ROBOT frame, or its outline as a box with two wheels. A team's
+  // other robots are made the same way.
+  const makeRobot = async () => {
+    const group = new THREE.Group();
+    scene.add(group);
+    let model: InstanceType<typeof THREE.Group> | null = null;
+    if (setup.robot.model) {
+      try {
+        const copy = (await readRunModel(THREE, setup)).clone(true);
+        const holder = new THREE.Group();
+        holder.matrixAutoUpdate = false;
+        holder.matrix.set(
+          ...(robotFrameMatrix(setup.robot.model.frame) as [
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+            number,
+          ]),
+        );
+        holder.add(copy);
+        group.add(holder);
+        model = copy;
+      } catch {
+        // Drawn as a box below.
+      }
     }
-  }
-  if (!drawnModel) {
+    if (!model) {
+      const o = setup.robot.outline;
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(o.maxX - o.minX, setup.robot.heightMm * 0.8, o.maxY - o.minY),
+        new THREE.MeshStandardMaterial({ color: 0xb3c7ea, roughness: 0.7 }),
+      );
+      const r = setup.robot.wheels.diameterMm / 2;
+      body.position.set(
+        (o.minX + o.maxX) / 2,
+        r + setup.robot.heightMm * 0.4 - r / 2,
+        -(o.minY + o.maxY) / 2,
+      );
+      group.add(body);
+      for (const side of [1, -1]) {
+        const wheel = new THREE.Mesh(
+          new THREE.CylinderGeometry(r, r, setup.robot.wheels.widthMm, 32),
+          new THREE.MeshStandardMaterial({ color: 0x2a6f97, roughness: 0.8 }),
+        );
+        wheel.rotation.x = Math.PI / 2;
+        wheel.position.set(0, r, (-side * setup.robot.wheels.trackMm) / 2);
+        group.add(wheel);
+      }
+    }
+    return { group, model };
+  };
+  const main = await makeRobot();
+  const robot = main.group;
+  const modelGroup = main.model;
+  const team = [main];
+  for (let i = 0; i < (setup.partners ?? 0); i += 1) team.push(await makeRobot());
+  if (team.length > 1) {
+    // A ring on the floor round each robot's middle, in its team colour.
     const o = setup.robot.outline;
-    const body = new THREE.Mesh(
-      new THREE.BoxGeometry(o.maxX - o.minX, setup.robot.heightMm * 0.8, o.maxY - o.minY),
-      new THREE.MeshStandardMaterial({ color: 0xb3c7ea, roughness: 0.7 }),
-    );
-    const r = setup.robot.wheels.diameterMm / 2;
-    body.position.set(
-      (o.minX + o.maxX) / 2,
-      r + setup.robot.heightMm * 0.4 - r / 2,
-      -(o.minY + o.maxY) / 2,
-    );
-    robot.add(body);
-    for (const side of [1, -1]) {
-      const wheel = new THREE.Mesh(
-        new THREE.CylinderGeometry(r, r, setup.robot.wheels.widthMm, 32),
-        new THREE.MeshStandardMaterial({ color: 0x2a6f97, roughness: 0.8 }),
+    const radius = Math.max(o.maxX - o.minX, o.maxY - o.minY) / 2 + 12;
+    team.forEach(({ group }, i) => {
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(radius - 10, radius, 48),
+        new THREE.MeshBasicMaterial({ color: TEAM_COLOURS[i % TEAM_COLOURS.length]! }),
       );
-      wheel.rotation.x = Math.PI / 2;
-      wheel.position.set(0, r, (-side * setup.robot.wheels.trackMm) / 2);
-      robot.add(wheel);
-    }
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set((o.minX + o.maxX) / 2, 1.5, -(o.minY + o.maxY) / 2);
+      group.add(ring);
+    });
   }
 
   const camera = new THREE.PerspectiveCamera(40, 1, 5, 40000);
@@ -1064,7 +1102,7 @@ export async function createRunView(
   canvas.addEventListener('pointerup', onUp);
 
   return {
-    show: (pose, objects, parts) => {
+    show: (pose, objects, parts, partners) => {
       const moving = setup.robot.model?.moving ?? [];
       if (modelGroup && parts && moving.length > 0) {
         turnSubmodels(
@@ -1073,6 +1111,19 @@ export async function createRunView(
           moving.map((part, i) => ({ ...part, angle: parts[i] ?? 0 })),
         );
       }
+      partners?.forEach((partner, i) => {
+        const other = team[i + 1];
+        if (!other) return;
+        if (other.model && partner.parts && moving.length > 0) {
+          turnSubmodels(
+            THREE,
+            other.model,
+            moving.map((part, k) => ({ ...part, angle: partner.parts?.[k] ?? 0 })),
+          );
+        }
+        other.group.position.set(partner.pose.xMm, 0, -partner.pose.yMm);
+        other.group.rotation.y = (partner.pose.headingDeg * Math.PI) / 180;
+      });
       last = pose;
       if (!setup.whole) {
         // The camera follows the robot, keeping the turn and zoom the viewer chose.

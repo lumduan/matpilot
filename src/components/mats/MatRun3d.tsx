@@ -20,6 +20,7 @@ export function MatRun3d({
   learn,
   cameraView,
   onMeasure,
+  partners,
 }: {
   result: SimResult;
   mat: Mat;
@@ -36,6 +37,8 @@ export function MatRun3d({
   cameraView?: CameraView;
   /** The ruler: told what it measures; absent or `null` when it is off. */
   onMeasure?: ((measured: Measured | null) => void) | null;
+  /** A team's other robots' runs (ADR 0026): robot B beside robot A, each with its ring. */
+  partners?: readonly SimResult[];
 }) {
   // The parts' sizes are loaded only here, and only for a robot made from a LEGO model.
   const boxes = useLdrawBoxes();
@@ -57,6 +60,7 @@ export function MatRun3d({
     learn,
     cameraView,
     onMeasure ?? null,
+    partners,
   );
   return (
     <div className="mat-view mat-view-3d" data-testid="mat-3d" data-status={state.status}>

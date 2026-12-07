@@ -4,7 +4,13 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import type { ControllerTape } from '@/lib/controller/tape';
 import { movingGeometry, type MovingGeometry, type RobotBox } from '@/lib/ldraw/moving';
 import type { BoxTable } from '@/lib/ldraw/parts';
-import { checkRun, combineRuns, type TrialRun, type Verdict } from '@/lib/learn/check';
+import {
+  checkRun,
+  checkTeamRun,
+  combineRuns,
+  type TrialRun,
+  type Verdict,
+} from '@/lib/learn/check';
 import {
   COURSE_MOVING,
   COURSE_ROBOTS,
@@ -27,7 +33,7 @@ import {
   type ParsedProgressFile,
   type Progress,
 } from '@/lib/learn/progress';
-import { levelMat, levelSimInput } from '@/lib/learn/run-input';
+import { levelMat, levelSimInput, teamSimInputs } from '@/lib/learn/run-input';
 import { SCENE_RGB, scenePixels, type Scene } from '@/lib/learn/scene';
 import { sceneCanvas, scenePicture } from '@/lib/learn/scene-picture';
 import { withDensity } from '@/lib/learn/png-density';
@@ -35,7 +41,7 @@ import { hexColour, rulerSnaps, townProps } from '@/lib/learn/town-props';
 import { solidsOfMat } from '@/lib/mats/mat';
 import type { RobotProfile } from '@/lib/robots/profile';
 import { footprint } from '@/lib/robots/shape';
-import { runOnMat } from '@/lib/sim/run';
+import { runOnMat, runTeamOnMat } from '@/lib/sim/run';
 import type { SimFile, SimResult } from '@/lib/sim/runner';
 import { downloadBlob, downloadTextFile } from './downloadFile';
 import { loadBoxTable } from './useLdrawBoxes';
@@ -233,14 +239,20 @@ export type LevelRunState =
   | { readonly kind: 'error'; readonly message: string };
 
 /** What the 3D view shows before a run: the robot at its start, the parcels where they lie. */
-function standingStill(level: Level, robot: RobotProfile, trial: Trial): SimResult {
+function standingStill(
+  level: Level,
+  robot: RobotProfile,
+  trial: Trial,
+  /** Where it stands, when not at the level's start: robot B's (ADR 0026). */
+  at?: Level['start'],
+): SimResult {
   const mat = levelMat(level, robot.id, trial);
   const pushable = solidsOfMat(mat).filter((solid) => !solid.fixed && solid.massG !== null);
   return {
     frames: [
       {
         t: 0,
-        pose: trial.start ?? level.start,
+        pose: at ?? trial.start ?? level.start,
         parts: COURSE_MOVING.map(() => 0),
         objects: pushable.map((solid) => ({
           xMm: solid.xMm,
@@ -330,6 +342,11 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
       files: readonly SimFile[],
       program: WorkspaceState,
       controller: ControllerTape | null = null,
+      /** Robot B's program, in a level with two robots (ADR 0026). */
+      partner: {
+        readonly files: readonly SimFile[];
+        readonly program: WorkspaceState;
+      } | null = null,
     ) => {
       if (!robot) return;
       setState({ kind: 'running' });
@@ -338,6 +355,28 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
       try {
         const runs: TrialRun[] = [];
         for (const each of trials) {
+          if (partner && level.partner) {
+            // Both robots on one clock, in one worker (ADR 0026).
+            const team = await runTeamOnMat(
+              teamSimInputs(
+                level,
+                robot,
+                { a: files, b: partner.files },
+                scenePixels(each.scene),
+                parts,
+                each,
+              ),
+            );
+            const verdict = checkTeamRun(
+              level,
+              team,
+              { a: programShape(program), b: programShape(partner.program) },
+              footprint(robot),
+              each,
+            );
+            runs.push({ trial: each, result: team.robots[0]!.result, verdict, team });
+            continue;
+          }
           // The sensors read each version's picture at 1 px/mm.
           const input = levelSimInput(
             level,
@@ -367,7 +406,7 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
   );
 
   const shownRun = state.kind === 'done' ? (state.runs[shownTrial] ?? null) : null;
-  const end = shownRun?.result.timeMs ?? 0;
+  const end = shownRun?.team?.timeMs ?? shownRun?.result.timeMs ?? 0;
   useEffect(() => {
     if (!playing || !shownRun) return;
     let last = performance.now();
@@ -385,6 +424,15 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
   const still = useMemo(
     () => (robot ? standingStill(level, robot, trial) : null),
     [level, robot, trial],
+  );
+  // Robot B: standing at its start, or its run (ADR 0026).
+  const partnerStill = useMemo(
+    () => (robot && level.partner ? [standingStill(level, robot, trial, level.partner.start)] : []),
+    [level, robot, trial],
+  );
+  const partners = useMemo(
+    () => shownRun?.team?.robots.slice(1).map((each) => each.result) ?? partnerStill,
+    [shownRun, partnerStill],
   );
   const reset = useCallback(() => {
     setState({ kind: 'idle' });
@@ -408,6 +456,8 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
     view3d,
     /** The run to show: the last one on the version shown, or the robot standing at its start. */
     shown: shownRun?.result ?? still,
+    /** In a level with two robots: robot B's run, or robot B standing at its start. */
+    partners,
     picture: pictures[shownTrial] ?? null,
     time,
     end,

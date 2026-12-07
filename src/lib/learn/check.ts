@@ -5,6 +5,7 @@
  */
 import { contains, overlaps, rectCorners, type Polygon } from '../geometry/rect';
 import type { SimResult } from '../sim/runner';
+import type { TeamResult } from '../sim/team';
 import { levelTrials, type Goal, type Level, type Trial } from './level';
 import type { ProgramShape } from './program';
 import type { Zone } from './scene';
@@ -342,6 +343,9 @@ export function checkRun(
                   : `The light changed only ${changes === 1 ? 'once' : `${changes} times`}: at least ${goal.times} times.`,
             };
       }
+      case 'never-touch':
+        // A level with two robots checks this from the team's run (checkTeamRun).
+        return { goal, ok: true, message: 'There is no other robot to touch.' };
       case 'facing': {
         const off = last ? turnBetween(last.pose.headingDeg, goal.headingDeg) : 180;
         return off <= goal.withinDeg
@@ -377,6 +381,88 @@ export function checkRun(
   };
 }
 
+/** A robot's name at the start of a sentence: "The robot stopped …" → "Robot B stopped …". */
+const named = (who: 'A' | 'B', message: string) => message.replace(/^The robot\b/, `Robot ${who}`);
+
+/** Seconds, with one decimal: 2.8 s. */
+const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
+
+/**
+ * A run of a level with two robots (ADR 0026): each robot's goals on its own run (robot A's
+ * those that name no robot, robot B's those that name it), the team's ("the robots never
+ * touch"), and why a robot stood still: it waited for a message. Its blocks are both programs'.
+ */
+export function checkTeamRun(
+  level: Level,
+  team: TeamResult,
+  shapes: { readonly a: ProgramShape; readonly b: ProgramShape },
+  outline: Outline,
+  trial: Trial = levelTrials(level)[0]!,
+): Verdict {
+  const [a, b] = team.robots;
+  if (!a || !b) throw new Error('A level with two robots runs two.');
+  const goalsOf = (who: 'A' | 'B') =>
+    trial.goals.filter((goal) => goal.kind !== 'never-touch' && (goal.robot ?? 'A') === who);
+  const forA = checkRun(level, a.result, shapes.a, outline, { ...trial, goals: goalsOf('A') });
+  const forB = checkRun(level, b.result, shapes.b, outline, {
+    ...trial,
+    goals: goalsOf('B'),
+    start: level.partner?.start ?? trial.start,
+  });
+  // As ../sim/team.ts neverTouch says, read here so the page does not load the team runner.
+  const firstTouch = team.touches[0] ?? null;
+  let nextA = 0;
+  let nextB = 0;
+  const goals = trial.goals.map((goal): GoalResult => {
+    if (goal.kind === 'never-touch') {
+      return firstTouch === null
+        ? { goal, ok: true, message: 'The robots never touched.' }
+        : {
+            goal,
+            ok: false,
+            message: `The robots touched at ${seconds(firstTouch.at)}. Take turns: one waits for the other’s message.`,
+          };
+    }
+    const who = goal.robot ?? 'A';
+    const result = who === 'A' ? forA.goals[nextA++]! : forB.goals[nextB++]!;
+    return { ...result, message: named(who, result.message) };
+  });
+  const ended =
+    forA.ended && forA.ended === forB.ended
+      ? forA.ended
+      : [forA.ended && `Robot A: ${forA.ended}`, forB.ended && `Robot B: ${forB.ended}`]
+          .filter(Boolean)
+          .join(' ') || null;
+  const waited = team.robots
+    .filter((robot) => robot.waitingSince !== null)
+    .map((robot) =>
+      robot.waitingSince === 0
+        ? `Robot ${robot.name} waited for a message the whole run.`
+        : `Robot ${robot.name} waited for a message from ${seconds(robot.waitingSince!)} to the end.`,
+    );
+  const notes = [
+    ...new Set([
+      ...forA.notes.map((note) => `Robot A: ${note}`),
+      ...forB.notes.map((note) => `Robot B: ${note}`),
+    ]),
+    ...waited,
+  ];
+  const ok = (result: SimResult) =>
+    result.end.reason === 'finished' || result.end.reason === 'time';
+  const passed = ok(a.result) && ok(b.result) && goals.every((each) => each.ok);
+  const blocks = forA.blocks + forB.blocks;
+  return {
+    passed,
+    goals,
+    ended,
+    blocks,
+    stars: passed ? starsFor(blocks, level.best) : 0,
+    notes,
+    timeMs: team.timeMs,
+    score: scoreOf(goals),
+  };
+}
+
 /**
  * The lowest of several versions' scores, as a share of each one's most (a made level's
  * versions may have score sheets of different sizes); `null` when they have none. Full marks are
@@ -392,8 +478,11 @@ function lowestScore(scores: readonly (Score | null)[]): Score | null {
 /** One run of a level's program on one version of its mat. */
 export interface TrialRun {
   readonly trial: Trial;
+  /** The run, or robot A's in a level with two robots. */
   readonly result: SimResult;
   readonly verdict: Verdict;
+  /** In a level with two robots (ADR 0026): the team's run, robot A's first. */
+  readonly team?: TeamResult;
 }
 
 /**

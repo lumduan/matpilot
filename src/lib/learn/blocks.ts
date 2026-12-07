@@ -4,6 +4,7 @@
  * one the Blocks page has; a program made in a level opens there unchanged.
  */
 import { SHADOW } from '../blocks/simple-definitions';
+import { MESSAGE_BLOCKS } from '../blocks/messages';
 import { TASKS_BLOCK } from '../blocks/tasks';
 import type { FlyoutItem } from '../blocks/toolbox';
 import { chain, variableId, type BlockState } from './program';
@@ -380,4 +381,16 @@ export const playNote = (seconds: number, hz = '262'): BlockState => ({
   type: 'mp_sound_note',
   fields: { NOTE: hz },
   inputs: { SECONDS: num(seconds) },
+});
+
+/** "send message …" (ADR 0026): a word to the other robot, sent until the next one. */
+export const sendMessage = (word = 'go'): BlockState => ({
+  type: MESSAGE_BLOCKS.send,
+  inputs: { MESSAGE: { shadow: { type: 'text', fields: { TEXT: word } } } },
+});
+
+/** "wait until message …" (ADR 0026): waits until the other robot sends this word. */
+export const waitMessage = (word = 'go'): BlockState => ({
+  type: MESSAGE_BLOCKS.wait,
+  inputs: { MESSAGE: { shadow: { type: 'text', fields: { TEXT: word } } } },
 });

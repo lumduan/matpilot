@@ -17,6 +17,7 @@ import { PARKING } from './units/parking';
 import { SENSORS } from './units/sensors';
 import { SURE } from './units/sure';
 import { TABLES } from './units/tables';
+import { TEAM } from './units/team';
 import { TOGETHER } from './units/together';
 import { VARIABLES } from './units/variables';
 
@@ -36,6 +37,7 @@ export const UNITS: readonly Unit[] = [
   PARKING,
   TABLES,
   TOGETHER,
+  TEAM,
 ];
 
 /** Every level, in the course's order. */
