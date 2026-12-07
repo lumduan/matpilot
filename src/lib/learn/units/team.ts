@@ -3,15 +3,30 @@
  * program on its own hub, on one clock. They agree only by messages: robot A sends on its channel
  * and hears robot B's, and B the other way round (../team.ts). Each level is one idea of parallel
  * programming with an everyday example: two programs at once, passing a message, a deadlock, taking
- * turns for something shared, and timing in parallel. Levels 6 and 7, where both robots handle
- * parcels, wait for one physics world for both robots (step 16b).
+ * turns for something shared, timing in parallel, dividing the work, and sending data. In levels 6
+ * and 7 the robots carry parcels with their claws, in one physics world (step 16b).
  *
  * The page shows "Robot A | Robot B" above the blocks (D2); robot A has the blue ring on the mat,
  * robot B the orange.
  */
-import { move, moveFor, offer, sendMessage, turn, wait, waitMessage } from '../blocks';
+import {
+  closeClaw,
+  colourIs,
+  compare,
+  ifElse,
+  lastMessage,
+  move,
+  moveFor,
+  offer,
+  openClaw,
+  sendMessage,
+  turn,
+  wait,
+  waitMessage,
+  word,
+} from '../blocks';
 import type { Goal, Level, Unit } from '../level';
-import type { Obstacle } from '../scene';
+import type { Obstacle, Parcel, Scene } from '../scene';
 import { town as scene, zone } from './town';
 
 const NEVER_TOUCH: Goal = { kind: 'never-touch' };
@@ -42,6 +57,51 @@ const laneWall = (id: string, y: number): Obstacle => ({
 
 /** Where robot A is when the run stops at 3 s, measured: after 1, 2 and 3 s of driving. */
 const AFTER_X = [370, 539, 734] as const;
+
+// --- 15-6 Split the work and 15-7 Tell me the colour ------------------------------------------
+
+/** Unit 7's small parcel for the claw, at (x, y). */
+const parcel = (id: string, label: string, colour: Parcel['colour'], x: number, y: number) => ({
+  id,
+  label,
+  colour,
+  xMm: x,
+  yMm: y,
+  sizeMm: 32,
+  heightMm: 40,
+  massG: 40,
+});
+
+/** Carry the parcel 250 mm ahead, turn (-90 left, 90 right), carry it on and let it go. */
+const deliver = (way: number, mm = 300) => [
+  move(250),
+  closeClaw(),
+  turn(way),
+  move(mm),
+  openClaw(),
+];
+
+/** 15-7's yard: robot A on the card, robot B with a parcel, the Blue house up, the Green down. */
+const colourYard = (card: 'blue' | 'green'): Scene =>
+  scene(
+    [
+      zone('card', `${card === 'blue' ? 'Blue' : 'Green'} card`, 'plain', card, 830, 620, 240, 160),
+      startBox('B', 200, 500),
+      zone('blue', 'Blue house', 'goal', 'blue', 350, 700, 200, 180),
+      zone('green', 'Green house', 'goal', 'green', 350, 80, 200, 180),
+    ],
+    { parcels: [parcel('parcel', 'parcel', 'yellow', 530, 500)] },
+  );
+
+const colourGoals = (house: 'blue' | 'green'): Goal[] => [
+  { kind: 'parcel-in', parcel: 'parcel', zone: house, robot: 'B' },
+  { kind: 'carried', parcel: 'parcel', robot: 'B' },
+  { kind: 'uses', block: 'mp_message_last', name: 'last message', robot: 'B' },
+  { ...SEND },
+];
+
+/** Robot A's scouting: the card's colour as a word, sent for long enough to be heard. */
+const SCOUT = [ifElse(colourIs('BLUE'), [sendMessage('blue')], [sendMessage('green')]), wait(3)];
 
 const levels: Level[] = [
   {
@@ -237,6 +297,114 @@ const levels: Level[] = [
       solution: [moveFor(1), sendMessage('go'), wait(2)],
     },
   },
+  {
+    id: 'team-6',
+    unit: 'team',
+    title: 'Split the work',
+    kind: 'challenge',
+    story:
+      'Two people clearing a table finish in half the time. Two parcels wait on the street: robot A’s goes up to the Blue house, robot B’s down to the Green house. One robot alone cannot do both in 8 seconds: give each robot its own parcel.',
+    goal: 'Each robot carries its own parcel to its house, at the same time, within 8 seconds, never touching the other.',
+    scene: scene(
+      [
+        startBox('A', 200, 450),
+        startBox('B', 1000, 450),
+        zone('blue', 'Blue house', 'goal', 'blue', 350, 650, 200, 200),
+        zone('green', 'Green house', 'goal', 'green', 650, 20, 200, 200),
+      ],
+      {
+        parcels: [
+          parcel('parcel-a', 'robot A’s parcel', 'blue', 530, 450),
+          parcel('parcel-b', 'robot B’s parcel', 'green', 670, 450),
+        ],
+      },
+    ),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: [offer(move(100)), offer(turn(90)), offer(closeClaw()), offer(openClaw())],
+    blockScale: 0.7,
+    program: [],
+    goals: [
+      { kind: 'parcel-in', parcel: 'parcel-a', zone: 'blue' },
+      { kind: 'carried', parcel: 'parcel-a' },
+      { kind: 'parcel-in', parcel: 'parcel-b', zone: 'green', robot: 'B' },
+      { kind: 'carried', parcel: 'parcel-b', robot: 'B' },
+      NEVER_TOUCH,
+    ],
+    best: 10,
+    seconds: 8,
+    hints: [
+      'Each robot does the same job, facing the other way: drive to its parcel, close the claw, turn, carry it, let go.',
+      'Robot B faces left, so its left turn takes it down to the Green house.',
+      'Both robots: move 250 mm, close the claw, turn left 90°, move 300 mm, open the claw.',
+    ],
+    solution: deliver(-90),
+    partner: {
+      start: { xMm: 1000, yMm: 450, headingDeg: 180 },
+      program: [],
+      solution: deliver(-90),
+    },
+  },
+  {
+    id: 'team-7',
+    unit: 'team',
+    title: 'Bonus: Tell me the colour',
+    kind: 'challenge',
+    story:
+      'Calling ahead with an order: the shop knows what to bring before you arrive. Robot A stands on a card it cannot carry. Robot B has the parcel but cannot see the card. Robot A sends the card’s colour as a word, “blue” or “green”; robot B reads “last message” and takes the parcel to the house of that colour. Robot A keeps sending for a while, or robot B might miss it.',
+    goal: 'Robot B carries the parcel to the house of the card’s colour, told by robot A’s message.',
+    label: 'Blue card',
+    scene: colourYard('blue'),
+    trials: [{ label: 'Green card', scene: colourYard('green'), goals: colourGoals('green') }],
+    start: { xMm: 950, yMm: 700, headingDeg: 180 },
+    variables: [],
+    blocks: [
+      offer(ifElse()),
+      offer(colourIs('BLUE')),
+      offer(sendMessage('blue')),
+      offer(compare(lastMessage(), word('blue'))),
+      offer(lastMessage()),
+      offer(word('blue')),
+      offer(wait(3)),
+      offer(move(100)),
+      offer(turn(90)),
+      offer(closeClaw()),
+      offer(openClaw()),
+    ],
+    blockScale: 0.6,
+    program: [],
+    goals: colourGoals('blue'),
+    best: 22,
+    hints: [
+      'Robot A: if colour sensor C sees blue, send message blue, else send message green. Then wait 3 seconds, so the message keeps going.',
+      'Robot B: drive to the parcel and close the claw. By then robot A’s message has come: if last message = blue, turn left and carry it up; else turn right and carry it down.',
+      'Robot B: move 250 mm, close the claw, if last message = “blue”: turn left 90°, move 250 mm, open the claw; else turn right 90°, move 250 mm, open the claw.',
+    ],
+    solution: SCOUT,
+    // Looks at the card and says so, but robot B goes up whatever it hears.
+    blind: SCOUT,
+    partner: {
+      start: { xMm: 200, yMm: 500, headingDeg: 0 },
+      program: [],
+      solution: [
+        move(250),
+        closeClaw(),
+        ifElse(
+          compare(lastMessage(), word('blue')),
+          [turn(-90), move(250), openClaw()],
+          [turn(90), move(250), openClaw()],
+        ),
+      ],
+      blind: [
+        move(250),
+        closeClaw(),
+        ifElse(
+          compare(lastMessage(), word('blue')),
+          [turn(-90), move(250), openClaw()],
+          [turn(-90), move(250), openClaw()],
+        ),
+      ],
+    },
+  },
 ];
 
 export const TEAM: Unit = {
@@ -244,6 +412,6 @@ export const TEAM: Unit = {
   number: 15,
   title: 'Two robots, one team',
   about:
-    'Special: two robots on one mat, each with its own program, that agree only by messages: two jobs at once, passing a message, both waiting for ever, taking turns in one lane, and timing in parallel.',
+    'Special: two robots on one mat, each with its own program, that agree only by messages: two jobs at once, passing a message, both waiting for ever, taking turns in one lane, timing in parallel, splitting the work, and sending what a robot saw.',
   levels,
 };

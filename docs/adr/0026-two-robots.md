@@ -25,7 +25,8 @@
   - ➡️ **Step 16d and unit 15's levels 1 to 5 built 2026-12-07**: a Learn level with two robots
     ("Robot A | Robot B" above the blocks, both robots in the 3D view, goals for each robot and
     "the robots never touch", and which robot waited for a message), and five levels
-    ([the section on 16d](#step-16d-and-unit-15s-levels-1-to-5-built-2026-12-07)).
+    ([the section on 16d](#step-16d-and-unit-15s-levels-1-to-5-built-2026-12-07)). ➡️ Levels 6 and
+    7 the same day, once 16b was in: unit 15 has all seven.
   - The maintainer asked for this plan on 2026-12-07: "หุ่นทำงานสองอย่างพร้อมกัน เรื่องนี้เรา
     สามารถสร้างเป็นบทเรียนได้ด้วย เพราะมันเป็นแนวคิดเชิงพาราเรีบลโปรแกรมมิ่ง หรือแม้แต่ในสนาม
     มีหุ่นสองตัวช่วยทำงาน เรื่องนี้ถ้าทำได้ลองทำดู เพราะในโลกความจริงเค้าอาจต้องเจอสถานการณ์นี้ด้วย"
@@ -322,6 +323,18 @@ D3 as built (`src/lib/blocks/messages.ts`; the Pybricks facts cited in
   starting programs show both robots waiting the whole run, and 15-4's naive programs show the
   robots touching.
 
+**Levels 6 and 7** (the same day, after 16b), each robot with the claw, the parcels in one
+physics world:
+
+- **15-6 Split the work**: two parcels on the street, robot A's for the Blue house above and robot
+  B's for the Green house below. Each robot carries its own at the same time, about 5 s, within 8
+  s; robot B's parcel's goals name robot B, so one robot doing both does not pass.
+- **15-7 Bonus: Tell me the colour**, with a blue and a green card: robot A stands on the card and
+  sends its colour as a word, then keeps sending for 3 s (a message sent as a program ends can be
+  missed, D5). Robot B drives to its parcel and grips it, by when the message has come, and
+  reads "last message" to choose the house. The blind program reads the message but always goes
+  up.
+
 ## Decisions
 
 ➡️ All eight accepted as recommended on 2026-12-07 (the status above). D1 and D8 are the
@@ -373,7 +386,7 @@ flowchart TD
     C --> U15a["Unit 15 levels 1-5<br/>robots and messages<br/>BUILT 2026-12-07"]
     P --> U15a
     D --> W["16b one physics world<br/>for all the robots<br/>BUILT 2026-12-07"]
-    W --> U15b["Unit 15 levels 6-7<br/>shared parcels"]
+    W --> U15b["Unit 15 levels 6-7<br/>shared parcels<br/>BUILT 2026-12-07"]
     U15a --> U15b
     H["A second Pybricks hub<br/>the maintainer's"] --> R["16f checks on two real hubs"]
     C --> R
@@ -383,9 +396,8 @@ flowchart TD
     classDef decision fill:#fde0e0,stroke:#d05555,color:#8f2e2e
     classDef blocked  fill:#f0f0f0,stroke:#888,color:#555
     classDef goal     fill:#ede0fb,stroke:#8a5cd8,color:#4d2e8f
-    class T,D,A,B15,C,W,P,U14,U15a done
+    class T,D,A,B15,C,W,P,U14,U15a,U15b done
     class H decision
-    class U15b ready
     class R blocked
 ```
 
@@ -395,7 +407,7 @@ flowchart TD
 | 16b  | One physics world for every robot (`MovableObjects` takes several robots), so they can hand a parcel over or push each other. ➡️ Built 2026-12-07, [above](#step-16b-one-physics-world-built-2026-12-07); robots still stop each other as walls do (D6)                                  | D7                                                                     | large  |
 | 16c  | The message blocks (D3), their Python readers, Every block, the Docs; `BLERadio` cited in `src/lib/blocks/pybricks.ts`. ➡️ Built 2026-12-07, [above](#step-16c-the-messages-blocks-built-2026-12-07)                                                                                     | 16a, ADR 0025 15b                                                      | medium |
 | 16d  | A Learn level with two robots: the switch (D2), both in the 3D view, goals for each robot, "the robots never touch", and the reason a run stopped ("both robots waited for a message the whole run") ➡️ Built 2026-12-07, [above](#step-16d-and-unit-15s-levels-1-to-5-built-2026-12-07) | 16a, ADR 0025 15b                                                      | medium |
-| 16e  | Unit 15's levels (below), with solutions and blind programs, tested as every level is ➡️ Levels 1 to 5 built 2026-12-07; 6 and 7 next, now that 16b is built                                                                                                                             | 16c, 16d (16b for levels 6-7)                                          | medium |
+| 16e  | Unit 15's levels (below), with solutions and blind programs, tested as every level is ➡️ All seven built 2026-12-07 (1 to 5, then 6 and 7 after 16b)                                                                                                                                     | 16c, 16d (16b for levels 6-7)                                          | medium |
 | 16f  | Checks on two real hubs (D8), recorded in compatibility.md                                                                                                                                                                                                                               | a second hub, 16c                                                      | small  |
 
 ## The lessons: unit 15, "Two robots, one team"
@@ -417,7 +429,7 @@ already knows. Unit 14, "Two things at once" (one robot, Tasks), comes first: AD
   ran them.
 - 15-3 needs the reason on the page, because nothing happening is hard to read: "Robot A waited
   for a message the whole run. So did robot B."
-- 15-6 and 15-7 need 16b (parcels both robots can reach). ➡️ 16b built 2026-12-07: they are next.
+- 15-6 and 15-7 need 16b (parcels both robots can reach). ➡️ 16b built 2026-12-07, and both levels the same day.
 - A real-robot guide level (two hubs) only once 16f has passed.
 
 ## Consequences
