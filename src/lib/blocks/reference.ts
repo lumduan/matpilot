@@ -126,6 +126,12 @@ export const ALIKE: readonly {
     types: ['mp_forever', 'controls_whileUntil', 'mp_wait_until'],
   },
   {
+    question: '“wait until” or “when”?',
+    answer:
+      '“wait until red” waits once, and the program waits with it: the next block runs when the sensor sees red. A “when red” block keeps asking while the program does other things, and runs its blocks each time the sensor comes to red, until the program ends.',
+    types: ['mp_wait_until', 'mp_when'],
+  },
+  {
     question: '“if … else if” or “switch on”?',
     answer:
       'Both pick one of several cases. “switch on” reads one thing once, such as the colour the sensor sees, and does the case that matches; it is shorter when all the questions ask the same sensor. Use “if … else if” when each case asks something different.',
@@ -162,7 +168,8 @@ export const REFERENCE: readonly ReferenceCategory[] = [
     name: 'Start',
     id: 'start',
     colour: C.flow,
-    about: 'Every program has one start block. It is already on the page when you open Blocks.',
+    about:
+      'Every program has one start block. It is already on the page when you open Blocks. A “when” block starts a stack of its own, which runs beside the program.',
     blocks: [
       {
         type: 'mp_program',
@@ -171,6 +178,18 @@ export const REFERENCE: readonly ReferenceCategory[] = [
         what: 'The program runs the blocks under it from top to bottom. When they are done, or you press Stop, every motor stops. Blocks that are not attached under it do not run: they look faded (striped in the dark theme), and the page lists them under “Not running”.',
         when: 'Always: put your blocks under it, in order, until they snap in. Only the main tab has one.',
         python: 'try:\n    …\nfinally:\n    …stop()',
+      },
+      {
+        type: 'mp_when',
+        words: 'when …',
+        shape: 'hat',
+        what: 'Each time its question becomes true, the blocks under it run, while the program goes on. Then it waits until the question is false again, so a robot that crosses one red line runs them once. It stops when the program ends.',
+        when: 'For something that can happen at any moment: a red line, a wall coming close, a button pressed. Keep the program going (with “repeat forever”, or blocks that take a while), or it ends before anything happens. Only the main tab has them.',
+        python:
+          'async def when_1():\n    while True:\n        while not …:\n            await wait(10)\n        …\n        while …:\n            await wait(10)\n…run_task(multitask(main(), when_1(), race=True))',
+        alike:
+          '“wait until” waits once, and the program waits with it; “when” keeps asking beside the program and runs its blocks each time. A program that uses it runs with run_task, so its Python awaits each move.',
+        alsoIn: ['Control', 'Conditions', 'Controller', 'Advanced › Flow'],
       },
     ],
   },

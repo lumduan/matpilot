@@ -1212,6 +1212,20 @@ SPIKE Prime hub. Checks with two real robots wait for a second Pybricks hub (ADR
     robot**, and run it on the real mat: does the claw open while the robot drives, and does it
     carry the parcel into the Blue house in about the time the page says (5.7 s)?
 
+Checks 38 and 39 are the "when" block on the hub (ADR 0025 D1 C, step 15c, built 2026-12-07);
+they need one SPIKE Prime hub.
+
+38. When a button is pressed. On the Blocks page: “when the program starts: repeat forever”
+    (empty), and beside it, from Control, “when hub button left is pressed: play beep”. Run it and
+    press the left button five times: one beep each time? Hold it down: still one beep? Press
+    **Python**: does it show `async def when_1():` and
+    `run_task(multitask(main(), when_1(), race=True))`? Does **Stop** (or the hub's centre
+    button) end it?
+39. When the colour sensor sees red. The same, with “when colour sensor D sees red: play beep”
+    from Conditions (the port of the robot's colour sensor). Slide a red brick or red paper under
+    the sensor and away again, three times: one beep each time, even when it stays under the
+    sensor for a while?
+
 ### Mats results
 
 | Date       | Browser    | OS         | Mat                                             | Result                                                       |

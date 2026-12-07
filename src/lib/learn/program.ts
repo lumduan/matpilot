@@ -93,18 +93,24 @@ export interface ProgramShape {
 /** A block of your own (../blocks/functions.ts): its blocks run when a call runs them. */
 export const DEFINE_BLOCK = 'mp_func_define';
 
+/** "when …" (../blocks/events.ts, ADR 0025 D1 C): its blocks run beside the program. */
+export const WHEN_BLOCK = 'mp_when';
+
 /** What a saved workspace holds. */
 export function programShape(state: WorkspaceState | null | undefined): ProgramShape {
   const tops = state?.blocks?.blocks ?? [];
   const start = tops.find((block) => block.type === PROGRAM_BLOCK);
   const defines = tops.filter((block) => block.type === DEFINE_BLOCK);
+  // A "when" block runs while the program does, if it is turned on.
+  const whens = tops.filter((block) => block.type === WHEN_BLOCK && block.enabled !== false);
   const running = [
     ...(start ? blocksIn(start).slice(1) : []),
-    // A "define" block and the blocks inside it count: they are part of the program.
+    // A "define" or "when" block and the blocks in it count: they are part of the program.
     ...defines.flatMap((block) => blocksIn(block)),
+    ...whens.flatMap((block) => blocksIn(block)),
   ];
   const loose = tops
-    .filter((block) => block !== start && !defines.includes(block))
+    .filter((block) => block !== start && !defines.includes(block) && !whens.includes(block))
     .reduce((sum, block) => sum + blocksIn(block).length, 0);
   return {
     blocks: running.filter((block) => block.enabled !== false),

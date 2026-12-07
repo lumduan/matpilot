@@ -126,6 +126,16 @@ TASKS_PROGRAM = program({
                            "inputs": {"AMOUNT": {"shadow": {"type": "math_number", "fields": {"NUM": 90}}}}}),
     },
 }, {"type": "mp_move_turn", "inputs": {"ANGLE": {"shadow": {"type": "mp_turn_angle", "fields": {"ANGLE": 90}}}}})
+# "when …" (ADR 0025, D1 C): drive for 3 seconds, and beep at each red line on the way.
+WHEN_PROGRAM = {"tabs": [{"id": "main", "name": "main", "workspace": {"blocks": {"languageVersion": 0, "blocks": [
+    {"type": "mp_program", "x": 40, "y": 40, "next": statements(
+        {"type": "mp_move_start", "fields": {"DIRECTION": "FORWARD"}},
+        {"type": "mp_wait_seconds", "inputs": {"SECONDS": {"shadow": {"type": "math_number", "fields": {"NUM": 3}}}}},
+        {"type": "mp_move_stop"})},
+    {"type": "mp_when", "id": "docs-when", "x": 40, "y": 230,
+     "inputs": {"CONDITION": {"block": {"type": "mp_sensor_color_is", "fields": {"PORT": "D", "COLOR": "RED"}}}},
+     "next": statements({"type": "mp_sound_beep"})},
+]}}}], "active": "main"}
 PATH_PROGRAM = program(
     {"type": "mp_move", "fields": {"DIRECTION": "FORWARD", "UNIT": "MM"}, "inputs": {"AMOUNT": {"shadow": {"type": "math_number", "fields": {"NUM": 400}}}}},
     {"type": "mp_move_turn", "inputs": {"ANGLE": {"shadow": {"type": "mp_turn_angle", "fields": {"ANGLE": -90}}}}},
@@ -366,6 +376,7 @@ def blocks_pictures(page, pictures, base):
     page.wait(0.3)
 
     tasks_picture(page, pictures, base)
+    when_picture(page, pictures, base)
 
 def python_line(words):
     """A Range over the line of the Python panel that holds `words`, to the end of that line. The
@@ -409,6 +420,33 @@ def tasks_picture(page, pictures, base):
         "plus": plus,
         "mode": centre(page, by_text("svg.blocklySvg .blocklyBlockCanvas text", "wait for all"), 0.5, 0.5),
         "python": centre(page, python_line("await multitask"), 0.3, 0.5),
+    })
+
+
+def when_picture(page, pictures, base):
+    """"when …": its stack beside the program's, and the Python from `async def main()` to the line
+    that runs both."""
+    open_blocks(page, base, WHEN_PROGRAM)
+    scrolled = page.eval(
+        f"(() => {{ const line = {python_line('async def main')}; let box = line.startContainer.parentElement;"
+        " while (box && !(box.scrollHeight > box.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(box).overflowY)))"
+        " box = box.parentElement;"
+        " if (!box) return false;"
+        " box.scrollTop += line.getBoundingClientRect().top - box.getBoundingClientRect().top - 8; return true; })()")
+    if not scrolled:
+        raise RuntimeError("blocks-when: the Python panel did not scroll")
+    page.wait(0.4)
+    program = page.rect(by_text("svg.blocklySvg .blocklyBlockCanvas text", "when the program starts") + ".closest('g.blocklyDraggable')")
+    when = page.rect("document.querySelector('g[data-id=\"docs-when\"]')")
+    python = page.rect(by_testid("python-code"))
+    run = page.rect(python_line("run_task(multitask"))
+    blocks = union(program, when)
+    bottom = min(python[1] + python[3], max(blocks[1] + blocks[3], run[1] + run[3] + 8))
+    clip = union(blocks, [python[0], blocks[1], python[2], bottom - blocks[1]], pad=12)
+    pictures.save("blocks-when", page, clip=clip, marks={
+        "when": beside(page, "document.querySelector('g[data-id=\"docs-when\"]')", "right"),
+        "python": centre(page, python_line("async def when_1"), 0.6, 0.5),
+        "run": centre(page, python_line("run_task(multitask"), 0.6, 0.5),
     })
 
 

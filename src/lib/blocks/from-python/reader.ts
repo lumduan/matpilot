@@ -36,6 +36,7 @@ import {
   type PythonProblem,
 } from './syntax';
 import { MAX_PARTS, MIN_PARTS, PART_PREFIX, TASKS_BLOCK } from '../tasks';
+import { WHEN_BLOCK, WHEN_POLL_MS, WHEN_PREFIX } from '../events';
 
 /** A call statement of a sequence, with its dotted name (`motor_c.run`). */
 type CallLine = NonNullable<ReturnType<typeof asCall>> & { readonly path: string };
@@ -2525,6 +2526,83 @@ export class Reader {
     };
     addComment(block, orphans);
     return { blocks: [block], used };
+  }
+
+  /**
+   * A "when" block (../events.ts): `async def when_1():` holding `while True:`, and in it
+   * `while not question: await wait(10)`, its blocks, then `while question: await wait(10)`.
+   * Its `global` lines come from the blocks.
+   */
+  whenBlock(def: SyntaxNode): BlockState | null {
+    const src = this.src;
+    const shape = `A “when” block is async def ${WHEN_PREFIX}1(): with while True: in it, then while not (question): await wait(${WHEN_POLL_MS}), its blocks, and while (question): await wait(${WHEN_POLL_MS}).`;
+    const body = def.getChild('Body');
+    let inside = body ? statements(body).filter((each) => each.name !== 'PassStatement') : [];
+    while (inside[0]?.name === 'ScopeStatement' && src.of(inside[0]).startsWith('global')) {
+      inside = inside.slice(1);
+    }
+    const loop = inside[0];
+    const [, forever, loopBody, extra] = loop ? parts(loop) : [];
+    if (
+      inside.length !== 1 ||
+      loop?.name !== 'WhileStatement' ||
+      !forever ||
+      src.of(forever) !== 'True' ||
+      loopBody?.name !== 'Body' ||
+      extra
+    ) {
+      return this.fail(def, shape);
+    }
+    let steps = statements(loopBody).filter((each) => each.name !== 'PassStatement');
+    if (steps[0] && src.compact(steps[0]) === 'awaitwait(0)') steps = steps.slice(1);
+    // `while question: await wait(10)` gives its question, or null.
+    const waitsWhile = (node: SyntaxNode | undefined): SyntaxNode | null => {
+      if (node?.name !== 'WhileStatement') return null;
+      const [, condition, waitBody, more] = parts(node);
+      if (!condition || waitBody?.name !== 'Body' || more) return null;
+      const waits = statements(waitBody).map((each) => src.compact(each));
+      return waits.length === 1 &&
+        [`wait(${WHEN_POLL_MS})`, `awaitwait(${WHEN_POLL_MS})`].includes(waits[0]!)
+        ? condition
+        : null;
+    };
+    const until = waitsWhile(steps[0]);
+    const release = steps.length >= 2 ? waitsWhile(steps[steps.length - 1]) : null;
+    const negated = until ? unwrap(until) : null;
+    const [notWord, question, more] = negated ? parts(negated) : [];
+    if (
+      !release ||
+      negated?.name !== 'UnaryExpression' ||
+      !notWord ||
+      src.of(notWord) !== 'not' ||
+      !question ||
+      more
+    ) {
+      return this.fail(def, shape);
+    }
+    if (src.compact(unwrap(question)) !== src.compact(unwrap(release))) {
+      return this.fail(
+        release,
+        `The last loop of a “when” block waits while its question is still true: while ${src.of(unwrap(question))}:`,
+      );
+    }
+    const condition = this.input(question, WHEN_BLOCK, 'CONDITION');
+    if (!condition) return null;
+    // Its blocks are not in a loop, though their Python is: "break" has nothing to leave.
+    const savedLoops = this.loops;
+    this.loops = 0;
+    const blocks = this.body(steps.slice(1, -1), { from: loopBody.from, to: loopBody.to });
+    this.loops = savedLoops;
+    const orphans = this.orphans;
+    this.orphans = [];
+    const next = chain(blocks);
+    const block: BlockState = {
+      type: WHEN_BLOCK,
+      inputs: { CONDITION: condition },
+      ...(next ? { next: { block: next } } : {}),
+    };
+    addComment(block, orphans);
+    return block;
   }
 
   /** The statements of `try: … except GeneratorExit: ….stop(); raise`, or null. */

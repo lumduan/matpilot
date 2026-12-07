@@ -23,6 +23,7 @@ export const BLOCK_SYNONYMS: Readonly<Record<string, readonly string[]>> = {
     'race',
     'timeout',
   ],
+  mp_when: ['event', 'whenever', 'each time', 'every time', 'happens', 'hat', 'trigger', 'listen'],
   mp_message_send: ['radio', 'broadcast', 'tell', 'signal', 'other robot', 'team'],
   mp_message_wait: ['radio', 'receive', 'listen', 'hear', 'signal', 'other robot', 'team'],
   mp_message_last: ['radio', 'observe', 'receive', 'hear', 'received', 'other robot', 'team'],

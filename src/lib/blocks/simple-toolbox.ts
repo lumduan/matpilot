@@ -14,6 +14,7 @@ import { PORTS, STALL_STRENGTH_DEFAULT, type PortName } from './pybricks';
 import { SHADOW } from './simple-definitions';
 import { COLOR_VALUE_BLOCK, SWITCH_BLOCK } from './switch';
 import { TASKS_BLOCK } from './tasks';
+import { WHEN_BLOCK } from './events';
 import { MESSAGE_BLOCKS } from './messages';
 import type { FlyoutItem } from './toolbox';
 import { DEFAULT_LINE } from '../robots/line-program';
@@ -305,6 +306,26 @@ export function conditionsFlyout(state: SimpleToolboxState): FlyoutItem[] {
     block('logic_operation'),
     block('logic_negate'),
     block('logic_boolean'),
+    // ADR 0025, D1 C: the same questions, asked all the time beside the program.
+    label('When it happens: the blocks under “when” run while the program goes on'),
+    block(WHEN_BLOCK, {
+      inputs: {
+        CONDITION: {
+          block: { type: 'mp_sensor_color_is', fields: { PORT: colour, COLOR: 'RED' } },
+        },
+      },
+    }),
+    block(WHEN_BLOCK, {
+      inputs: {
+        CONDITION: {
+          block: {
+            type: 'mp_sensor_closer',
+            fields: { PORT: distance },
+            inputs: { DISTANCE: num(100) },
+          },
+        },
+      },
+    }),
     label('Colours, for “switch on” and for comparing'),
     block('mp_sensor_color', { fields: { PORT: colour } }),
     block(COLOR_VALUE_BLOCK, { fields: { COLOR: 'RED' } }),
@@ -368,6 +389,11 @@ export function controllerFlyout(state: SimpleToolboxState): FlyoutItem[] {
         DO0: { block: { type: 'mp_ctrl_rumble', fields: { KIND: 'TWICE' } } },
       },
     }),
+    // ADR 0025, D1 C: a button that works whatever the program is doing.
+    block(WHEN_BLOCK, {
+      inputs: { CONDITION: { block: { type: 'mp_ctrl_pressed', fields: { BUTTON: 'Y' } } } },
+      next: { block: { type: 'mp_ctrl_rumble', fields: { KIND: 'SHORT' } } },
+    }),
     block('mp_plot', {
       fields: { LABEL: 'left_stick' },
       inputs: {
@@ -413,6 +439,11 @@ export const CONTROL_CONTENTS: readonly FlyoutItem[] = [
   block('controls_whileUntil'),
   block(TASKS_BLOCK, { extraState: { parts: 2 } }),
   block('mp_stop_program'),
+  // ADR 0025, D1 C: a stack of its own beside the program; more ready-made ones in Conditions.
+  label('When something happens: the blocks under it run while the program goes on'),
+  block(WHEN_BLOCK, {
+    inputs: { CONDITION: { block: { type: 'mp_hub_button', fields: { BUTTON: 'LEFT' } } } },
+  }),
 ];
 
 export const OPERATOR_CONTENTS: readonly FlyoutItem[] = [
