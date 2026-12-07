@@ -8,6 +8,12 @@ export const PROJECT_NAME = 'MatPilot';
 export const PROJECT_STATUS = 'Pre-alpha';
 
 /**
+ * Where the site is published, for the few things that must name it in full: the sitemap, its
+ * line in robots.txt, and the link previews' address. Any other host serves the same files.
+ */
+export const SITE_URL = 'https://matpilot.org';
+
+/**
  * Its first sentence is the one the LEGO Group's Fair Play policy asks fan sites to use:
  * https://www.lego.com/en-us/legal/notices-and-policies/fair-play
  */

@@ -451,11 +451,11 @@ def when_picture(page, pictures, base):
 
 
 def robots_pictures(page, pictures, base):
-    page.go(f"{base}/robots")
+    page.go(f"{base}/robot")
     page.eval(f"localStorage.clear(); localStorage.setItem('matpilot.robots.v1', {json.dumps(json.dumps({'robots': [ROBOT], 'openId': 'r-docs'}))})")
     # A taller window, so the robot's sections fit without scrolling.
     page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": 1150, "deviceScaleFactor": 1, "mobile": False})
-    page.go(f"{base}/robots")
+    page.go(f"{base}/robot")
     page.until(f"!!{by_testid('robot-model')}")
     page.wait(0.8)
     pictures.save("robots-page", page, clip=[0, 0, WIDTH, 1150], marks={

@@ -117,7 +117,7 @@ What works today:
   (the Xbox controller for now); buttons and sticks are picked on a picture of the controller, and
   a Controller panel shows them live while the program runs. Built with
   Blockly.
-- **Robots** (`/robots`): describe your robot: its size, wheels, motors and sensors. MatPilot
+- **Robots** (`/robot`): describe your robot: its size, wheels, motors and sensors. MatPilot
   draws it to scale, works out how fast it drives (by the hub's own rules) and how much room it
   needs to turn, and checks it against the WRO 2026 RoboMission rules. **Measure on the floor**
   runs two short programs on the robot (drive 1 metre, turn ten times) and corrects the wheel size

@@ -25,7 +25,11 @@ export default function HomePage() {
           competitions.
         </p>
         <p className="doc-actions">
-          <Link className="button button-primary" href="/blocks" data-testid="home-start">
+          {/* Most visitors have no hub at hand: Learn runs the robot on a mat in 3D, no robot needed. */}
+          <Link className="button button-primary" href="/learn" data-testid="home-try">
+            Try it in 3D, no robot needed
+          </Link>
+          <Link className="button" href="/blocks" data-testid="home-start">
             Start with blocks
           </Link>
           <Link className="button" href="/docs">
@@ -89,7 +93,7 @@ export default function HomePage() {
           <li>
             <RobotIcon />
             <h3>
-              <Link href="/robots">Robots</Link>
+              <Link href="/robot">Robots</Link>
             </h3>
             <p>
               Tell MatPilot about your robot: its wheels, its motors and sensors. Measure it, or

@@ -14,7 +14,7 @@ const PATHS = new Set([
   '/index.html',
   '/blocks.html',
   '/learn/first-moves-1.html',
-  '/robots/__next.robots.txt',
+  '/robot/__next.robot.txt',
   '/docs/index.html',
   '/404.html',
   '/vendor/ldraw/library/parts/45601.dat',
@@ -34,7 +34,7 @@ describe('fileFor (the server: try_files $uri $uri.html $uri/)', () => {
     expect(fileFor('/vendor/ldraw/library/parts/45601.dat', PATHS)).toBe(
       '/vendor/ldraw/library/parts/45601.dat',
     );
-    expect(fileFor('/robots/__next.robots.txt', PATHS)).toBe('/robots/__next.robots.txt');
+    expect(fileFor('/robot/__next.robot.txt', PATHS)).toBe('/robot/__next.robot.txt');
     expect(fileFor('/a%20b.png', PATHS)).toBe('/a b.png');
   });
 

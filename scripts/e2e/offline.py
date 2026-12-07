@@ -37,7 +37,7 @@ SERVE = os.path.join(HERE, "..", "docs-pictures", "serve.py")
 T = dp.by_testid
 results = []
 
-PAGES = ["/", "/blocks", "/robots", "/mats", "/learn", "/learn/parking-1", "/learn/make", "/learn/play",
+PAGES = ["/", "/blocks", "/robot", "/mats", "/learn", "/learn/parking-1", "/learn/make", "/learn/play",
          "/docs", "/docs/grown-ups", "/docs/every-block", "/program", "/hardware-test"]
 
 
@@ -194,9 +194,9 @@ def run(page, site):
 
     page.go(BASE + "/blocks")
     page.click(T("nav-robots"))
-    page.until("location.pathname === '/robots'", timeout=15)
+    page.until("location.pathname === '/robot'", timeout=15)
     check("with the server off, a link from Blocks to Robots works",
-          page.eval("location.pathname === '/robots' && !!document.querySelector('.studio-bar')"))
+          page.eval("location.pathname === '/robot' && !!document.querySelector('.studio-bar')"))
     page.send("Page.navigate", {"url": BASE + "/no-such-page"})
     page.wait(1.5)
     check("an unknown address shows the site's own 404 page",
