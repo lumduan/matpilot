@@ -17,7 +17,8 @@ import { formatMotorSet, type MotorChoice } from '../fields/port';
 import { moreMotorsMark, motorsState as motorsBlock } from '../more-motors';
 import { MATRIX_LEVELS, MATRIX_SIZE, matrixFromLevels } from '../fields/matrix-value';
 import { FUNCTION_BLOCKS } from '../functions';
-import { MOTORS, ROBOT, formatNumber, portDeviceName } from '../generator-context';
+import { MOTORS, RADIO, ROBOT, formatNumber, portDeviceName } from '../generator-context';
+import { MESSAGE_BLOCKS } from '../messages';
 import { DEVICES, STALL_STRENGTH_DEFAULT, type DeviceType, type PortName } from '../pybricks';
 import { LINE_NAMES, LINE_TARGETS } from '../../robots/line-program';
 import { WALL_NAMES } from '../../robots/wall-program';
@@ -610,6 +611,14 @@ export class Reader {
         const to = this.input(args[1]!, 'math_random_int', 'TO');
         return from && to ? { type: 'math_random_int', inputs: { FROM: from, TO: to } } : null;
       }
+      case `${RADIO.radio}.observe`:
+        // "last message" (ADR 0026, D3): the other robot, on the channel this robot hears.
+        return args.length === 1 && src.of(args[0]!) === RADIO.hear
+          ? { type: MESSAGE_BLOCKS.last }
+          : this.fail(
+              node,
+              `The message blocks hear the other robot: radio.observe(${RADIO.hear}).`,
+            );
       case 'timer.time':
         return args.length === 0 ? { type: 'mp_timer' } : this.fail(node);
       case `${ROBOT.robot}.stalled`:
@@ -1766,6 +1775,12 @@ export class Reader {
       }
       case 'timer.reset':
         return count(0) ? { type: 'mp_timer_reset' } : this.fail(expression);
+      case `${RADIO.radio}.broadcast`: {
+        // "send message" (ADR 0026, D3).
+        if (!count(1)) return this.fail(expression, 'radio.broadcast(…) sends one word or number.');
+        const message = input(0, MESSAGE_BLOCKS.send, 'MESSAGE');
+        return message ? { type: MESSAGE_BLOCKS.send, inputs: { MESSAGE: message } } : null;
+      }
       case 'drive_with_controller': {
         const style = count(1) ? src.string(args[0]!) : null;
         const value = style === null ? undefined : DRIVE_STYLES[style];
@@ -2400,7 +2415,11 @@ export class Reader {
     if (inner.name === 'UnaryExpression' && notWord && negated && this.src.of(notWord) === 'not') {
       // wait until: while not condition: wait(10), awaited in a program that runs with run_task
       const waits = statements(body).map((each) => this.src.compact(each));
-      if (waits.length === 1 && ['wait(10)', 'awaitwait(10)'].includes(waits[0]!)) {
+      const waitsOnly = waits.length === 1 && ['wait(10)', 'awaitwait(10)'].includes(waits[0]!);
+      // "wait until message …" (ADR 0026, D3): while not radio.observe(…) == message: wait(10)
+      const message = waitsOnly ? this.messageWait(negated) : null;
+      if (message) candidates.push(message);
+      if (waitsOnly) {
         const value = this.input(negated, 'mp_wait_until', 'CONDITION');
         if (value) candidates.push({ type: 'mp_wait_until', inputs: { CONDITION: value } });
       }
@@ -2529,6 +2548,17 @@ export class Reader {
     return handled[handled.length - 1] === 'raise' && stops
       ? statements(body).filter((each) => each.name !== 'PassStatement')
       : null;
+  }
+
+  /** `radio.observe(RADIO_HEAR_CHANNEL) == message`: "wait until message", or null. */
+  private messageWait(condition: SyntaxNode): BlockState | null {
+    const inner = unwrap(condition);
+    if (inner.name !== 'BinaryExpression') return null;
+    const [left, op, right, extra] = parts(inner);
+    if (!left || !op || !right || extra || this.src.of(op) !== '==') return null;
+    if (this.src.compact(left) !== `${RADIO.radio}.observe(${RADIO.hear})`) return null;
+    const value = this.input(right, MESSAGE_BLOCKS.wait, 'MESSAGE');
+    return value ? { type: MESSAGE_BLOCKS.wait, inputs: { MESSAGE: value } } : null;
   }
 
   /** A `def`: the define block, with its inputs and body. */

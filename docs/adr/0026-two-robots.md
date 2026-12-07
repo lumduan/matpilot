@@ -15,6 +15,9 @@
     what the page needs from a team's run: each robot's run, the touches, and the messages with
     who heard each and when. Nothing a child sees changed yet; 16c and 16d use it.
     [The section on 16a](#step-16a-the-team-runner-built-2026-12-07) says what changed.
+  - ➡️ **Step 16c built 2026-12-07**: the Messages blocks, "send message", "wait until message"
+    and "last message", on the Blocks page and in Learn levels, with their channels set by the
+    level ([the section on 16c](#step-16c-the-messages-blocks-built-2026-12-07)).
   - The maintainer asked for this plan on 2026-12-07: "หุ่นทำงานสองอย่างพร้อมกัน เรื่องนี้เรา
     สามารถสร้างเป็นบทเรียนได้ด้วย เพราะมันเป็นแนวคิดเชิงพาราเรีบลโปรแกรมมิ่ง หรือแม้แต่ในสนาม
     มีหุ่นสองตัวช่วยทำงาน เรื่องนี้ถ้าทำได้ลองทำดู เพราะในโลกความจริงเค้าอาจต้องเจอสถานการณ์นี้ด้วย"
@@ -198,6 +201,42 @@ pass`) would never let the round end, because time moves only between rounds. Af
 - Not yet: parcels both robots can push (16b), the 3D view and the review with two robots
   (16d), "how sure" for a team, and real hubs (16f).
 
+## Step 16c: the Messages blocks (built 2026-12-07)
+
+D3 as built (`src/lib/blocks/messages.ts`; the Pybricks facts cited in
+`src/lib/blocks/pybricks.ts`):
+
+- **A Messages category**, after Controller, with three blocks:
+  - "send message [go]", a word or a number: `radio.broadcast('go')`. The hub keeps sending it
+    until the next message, so the other robot can look for it later.
+  - "wait until message [go]": `while not radio.observe(RADIO_HEAR_CHANNEL) == 'go':` then
+    `wait(10)`, the shape of "wait until" (the reader takes it back as either; the block the tab
+    had wins, as for any two blocks that make the same Python).
+  - "last message", a round value: `radio.observe(RADIO_HEAR_CHANNEL)`. Before anything comes,
+    and a second after the other robot stops sending, it is `None`, as in Pybricks: it equals no
+    word and no number, and prints as None. Comparing it with `<` before a message comes would be
+    an error on the hub, so Every block says to compare it with `=`.
+  - A word longer than 24 bytes is a problem to fix before the program runs: the radio carries at
+    most 26 bytes, two of them for one value's marks.
+- **Channels: robot A sends on 1 and hears 2; robot B the other way round.** They are Config
+  constants (`RADIO_SEND_CHANNEL`, `RADIO_HEAR_CHANNEL`), and the radio is made in Setup, before
+  `run_task`, as the firmware requires. A level with two robots passes each robot's channels to the
+  generator (`GenerateOptions.radio`, `ROBOT_A_CHANNELS` and `ROBOT_B_CHANNELS`); every other
+  program is robot A.
+  - **Open:** on the Blocks page every program is robot A, so two real hubs running Blocks-page
+    programs would both send on 1 and hear on 2, and not hear each other. A "this robot is B"
+    choice for a program (in its meta, beside its robot) belongs with the checks on two real hubs
+    (16f), when there is a second hub to try it on.
+- **In a program that runs with `run_task`** (every robot's in a team, D4), `broadcast` is
+  awaited (`src/lib/blocks/async-python.ts`); `observe` returns at once and is not.
+- **On the mat alone** (the Blocks and Mats pages, or a one-robot level) a message goes to nobody
+  and "last message" is None, so "wait until message" waits until the run's time is up.
+- **Checked** (`src/lib/blocks/messages.test.ts`): the Python of each block, with and without
+  `run_task`, compiles with the real compiler; robot B's channels; the word limit; a run alone;
+  and two robots generated from blocks with `runTask` and their channels swapped, through the team
+  runner: A drives and sends "go", B waits for it and then drives, starting only after it heard
+  it. Every block reads back from Python in both modes (the every-block tests).
+
 ## Decisions
 
 ➡️ All eight accepted as recommended on 2026-12-07 (the status above). D1 and D8 are the
@@ -240,7 +279,7 @@ flowchart TD
     T["ADR 0025 D1-D6<br/>the Tasks decisions<br/>ACCEPTED 2026-12-07"] --> B15["15b async generator<br/>and the at-the-same-time block<br/>BUILT 2026-12-07"]
     D["ADR 0026 D1-D8<br/>this ADR's decisions<br/>ACCEPTED 2026-12-07"] --> A["16a team runner<br/>from the research<br/>BUILT 2026-12-07"]
     B15 --> U14["Unit 14 levels<br/>Two things at once"]
-    A --> C["16c message blocks"]
+    A --> C["16c message blocks<br/>BUILT 2026-12-07"]
     A --> P["16d level page<br/>with two robots"]
     B15 --> C
     B15 --> P
@@ -257,9 +296,9 @@ flowchart TD
     classDef decision fill:#fde0e0,stroke:#d05555,color:#8f2e2e
     classDef blocked  fill:#f0f0f0,stroke:#888,color:#555
     classDef goal     fill:#ede0fb,stroke:#8a5cd8,color:#4d2e8f
-    class T,D,A,B15 done
+    class T,D,A,B15,C done
     class H decision
-    class C,P,W ready
+    class P,W ready
     class R blocked
     class U14,U15a,U15b goal
 ```
@@ -268,7 +307,7 @@ flowchart TD
 | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------ |
 | 16a  | The team runner, from the research: faster, two robots' frames for the 3D view and the run's review, a team's goals checked. ➡️ Built 2026-12-07 (PR #180, [above](#step-16a-the-team-runner-built-2026-12-07)) | D4 (the research had it after 15b; the runner itself does not need it) | large  |
 | 16b  | One physics world for every robot (`MovableObjects` takes several robots), so they can hand a parcel over or push each other                                                                                    | D7                                                                     | large  |
-| 16c  | The message blocks (D3), their Python readers, Every block, the Docs; `BLERadio` cited in `src/lib/blocks/pybricks.ts`                                                                                          | 16a, ADR 0025 15b                                                      | medium |
+| 16c  | The message blocks (D3), their Python readers, Every block, the Docs; `BLERadio` cited in `src/lib/blocks/pybricks.ts`. ➡️ Built 2026-12-07, [above](#step-16c-the-messages-blocks-built-2026-12-07)            | 16a, ADR 0025 15b                                                      | medium |
 | 16d  | A Learn level with two robots: the switch (D2), both in the 3D view, goals for each robot, "the robots never touch", and the reason a run stopped ("both robots waited for a message the whole run")            | 16a, ADR 0025 15b                                                      | medium |
 | 16e  | Unit 15's levels (below), with solutions and blind programs, tested as every level is                                                                                                                           | 16c, 16d (16b for levels 6-7)                                          | medium |
 | 16f  | Checks on two real hubs (D8), recorded in compatibility.md                                                                                                                                                      | a second hub, 16c                                                      | small  |

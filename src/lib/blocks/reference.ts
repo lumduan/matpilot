@@ -114,6 +114,12 @@ export const ALIKE: readonly {
     types: ['mp_at_once'],
   },
   {
+    question: '“wait until message” or “last message”?',
+    answer:
+      '“wait until message go” stops the program until the other robot sends “go”. “last message” gives what the other robot is sending now, at once, without waiting: use it with “if” or to read a number it sends. A message stays on until the robot sends another one.',
+    types: ['mp_message_wait', 'mp_message_last'],
+  },
+  {
     question: '“repeat forever”, “repeat while” or “wait until”?',
     answer:
       '“repeat forever” never ends (use it for a robot that keeps checking its sensors). “repeat while” repeats the blocks inside as long as the question is true. “wait until” does nothing until the question becomes true, then goes on.',
@@ -874,6 +880,40 @@ export const REFERENCE: readonly ReferenceCategory[] = [
         what: 'A stick from -100 to 100, or a trigger from 0 to 100.',
         when: 'To use a stick or a trigger for anything you like, or to plot it.',
         python: 'controller_value(1)',
+      },
+    ],
+  },
+  {
+    name: 'Messages',
+    id: 'messages',
+    colour: C.messages,
+    about:
+      'Robots that tell each other things, over the hub’s radio. Each robot sends on its own channel and hears the other’s; in a Learn level with two robots, MatPilot gives each robot its channels.',
+    blocks: [
+      {
+        type: 'mp_message_send',
+        words: 'send message “go”',
+        shape: 'step',
+        what: 'Sends a word or a number to the other robot. The robot keeps sending it until it sends another message, so the other robot can look for it later. A word is at most 24 letters.',
+        when: 'To tell the other robot it is its turn, that a path is clear, or what colour a card is.',
+        python: "radio.broadcast('go')",
+      },
+      {
+        type: 'mp_message_wait',
+        words: 'wait until message “go”',
+        shape: 'step',
+        what: 'Waits until the other robot is sending this message, then the next block runs.',
+        when: 'To wait for your turn. Two robots that each wait for the other to speak first wait for ever: one has to send first.',
+        python: "while not radio.observe(RADIO_HEAR_CHANNEL) == 'go':\n    wait(10)",
+        alike: '“wait until” waits for any question; this one waits for a message.',
+      },
+      {
+        type: 'mp_message_last',
+        words: 'last message',
+        shape: 'value',
+        what: 'What the other robot is sending now: a word or a number. Before anything comes, or a second after the other robot stops sending, it is None, which equals no word and no number.',
+        when: 'To use a number the other robot sends, such as the colour it saw. Compare it with =.',
+        python: 'radio.observe(RADIO_HEAR_CHANNEL)',
       },
     ],
   },

@@ -152,6 +152,40 @@ export default function BlocksDocs() {
         />
       </section>
 
+      <section className="doc-section" aria-labelledby="messages-title">
+        <h2 id="messages-title">Messages between robots</h2>
+        {/* BLERadio: Pybricks v4.1.3, cited in src/lib/blocks/pybricks.ts (ADR 0026). */}
+        <p>
+          Two robots can tell each other things over the hub’s radio, with the blocks in{' '}
+          <strong>Messages</strong>. A team of robots takes turns, passes on a job, or says what it
+          found.
+        </p>
+        <ul className="doc-notes">
+          <li>
+            <strong>send message “go”</strong> sends a word or a number. The robot keeps sending it
+            until it sends another, so the other robot can look for it later. A word is at most 24
+            letters.
+          </li>
+          <li>
+            <strong>wait until message “go”</strong> waits until the other robot sends it.
+          </li>
+          <li>
+            <strong>last message</strong> is what the other robot is sending now, or None before
+            anything comes. Compare it with <strong>=</strong>, for example to choose a house by the
+            colour the other robot saw.
+          </li>
+          <li>
+            Each robot sends on a channel of its own and hears the other’s; a Learn level with two
+            robots gives each its channels. On the mat with one robot, nothing comes back, so “wait
+            until message” waits until the time is up.
+          </li>
+          <li>
+            Two robots that each wait for the other to speak first wait for ever. One has to send
+            first.
+          </li>
+        </ul>
+      </section>
+
       <section className="doc-section" aria-labelledby="stall-title">
         <h2 id="stall-title">Until something stops it</h2>
         {/* What a stall is: Pybricks v4.1.3, cited in src/lib/blocks/pybricks.ts

@@ -14,6 +14,7 @@ import { PORTS, STALL_STRENGTH_DEFAULT, type PortName } from './pybricks';
 import { SHADOW } from './simple-definitions';
 import { COLOR_VALUE_BLOCK, SWITCH_BLOCK } from './switch';
 import { TASKS_BLOCK } from './tasks';
+import { MESSAGE_BLOCKS } from './messages';
 import type { FlyoutItem } from './toolbox';
 import { DEFAULT_LINE } from '../robots/line-program';
 import { WALL_SECONDS_DEFAULT } from '../robots/wall-program';
@@ -393,6 +394,13 @@ export const SOUND_CONTENTS: readonly FlyoutItem[] = [
   block('mp_sound_note', { fields: { NOTE: '262' }, inputs: { SECONDS: num(0.5) } }),
   block('mp_sound_beep'),
   block('mp_sound_volume', { inputs: { VOLUME: percent(100) } }),
+];
+
+/** The Messages blocks (ADR 0026, D3), for robots that tell each other things. */
+export const MESSAGES_CONTENTS: readonly FlyoutItem[] = [
+  block(MESSAGE_BLOCKS.send, { inputs: { MESSAGE: text('go') } }),
+  block(MESSAGE_BLOCKS.wait, { inputs: { MESSAGE: text('go') } }),
+  block(MESSAGE_BLOCKS.last),
 ];
 
 export const CONTROL_CONTENTS: readonly FlyoutItem[] = [

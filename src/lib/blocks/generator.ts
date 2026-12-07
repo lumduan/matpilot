@@ -63,6 +63,13 @@ import {
 import { registerSimpleGenerators } from './simple-generator';
 import { registerSwitchGenerator } from './switch';
 import { beginPartNames, registerTasksGenerator } from './tasks';
+import {
+  ROBOT_A_CHANNELS,
+  radioConfig,
+  radioSetup,
+  registerMessageGenerators,
+  type RadioChannels,
+} from './messages';
 import { awaitCalls, loopTurns, planAsync, yieldingFunctions } from './async-python';
 import {
   betweenConfig,
@@ -112,6 +119,8 @@ export interface GeneratedProgram {
    * asked for it (a robot in a team, ADR 0026, D4). Its Python awaits (./async-python.ts).
    */
   readonly runsTasks: boolean;
+  /** The program sends or hears messages (the Messages blocks, ADR 0026 D3). */
+  readonly usesMessages: boolean;
   /**
    * Blocks that do not run because they are not attached: not under "when the program starts" in
    * main, not inside a "define" block in another tab. Blockly draws them faded (disabled; striped in the dark theme); this
@@ -141,6 +150,11 @@ export interface GenerateOptions {
    * a robot in a team does (ADR 0026, D4).
    */
   readonly runTask?: boolean;
+  /**
+   * The channels the message blocks send and hear on (ADR 0026, D3): a Learn level with two robots
+   * gives each robot its own. Every other program is robot A (`ROBOT_A_CHANNELS`).
+   */
+  readonly radio?: RadioChannels;
 }
 
 export interface SetUpDevice {
@@ -252,6 +266,7 @@ export function registerGenerators(): void {
   registerSharedGenerators();
   registerSwitchGenerator();
   registerTasksGenerator();
+  registerMessageGenerators();
 
   // Set-up blocks become the Config and Setup sections (generateProgram), not statements.
   for (const type of [
@@ -1111,6 +1126,11 @@ export function generateTabs(
     if (needs.wall) config.push(wallConfig());
     if (needs.line) setup.push(...lineSetup());
     if (needs.timer) setup.push('timer = StopWatch()');
+    // The radio (the Messages blocks): its channels in Config, made in Setup, before run_task.
+    if (needs.radio) {
+      config.push(...radioConfig(options.radio ?? ROBOT_A_CHANNELS));
+      setup.push(radioSetup());
+    }
     // The controller last: if it is not found, nothing has moved yet (ADR 0012).
     const usesController = needs.controllerUses.length > 0;
     const chosen = needs.controllerChoices[0]?.id ?? DEFAULT_CONTROLLER;
@@ -1294,6 +1314,7 @@ export function generateTabs(
       problems: placeProblems(problems, tabs),
       warnings: placeProblems(needs.blockWarnings, tabs),
       runsTasks,
+      usesMessages: needs.radio,
       loose: looseBlocks(tabs),
       hardware: hardwareUses(
         tabs,

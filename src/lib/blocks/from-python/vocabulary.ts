@@ -135,6 +135,10 @@ const TOP: readonly Word[] = [
   ),
   namespace('hub', 'The hub: its button light, its 5×5 lights, speaker, buttons and tilt.', 3),
   namespace('timer', 'A stopwatch in milliseconds, from the start of the program.'),
+  namespace(
+    'radio',
+    'The hub’s radio: messages to and from the other robot (the Messages blocks).',
+  ),
   word(
     'drive_with_steering',
     'function',
@@ -743,6 +747,29 @@ const TIMER: readonly Word[] = [
   ),
 ];
 
+const RADIO_WORDS: readonly Word[] = [
+  word(
+    'broadcast',
+    'method',
+    '(message)',
+    'Sends a word or a number to the other robot, which hears it with observe. The robot keeps sending it until it sends another.',
+    "radio.broadcast('go')",
+    'send message …',
+    'mp_message_send',
+    "broadcast(${'go'})",
+  ),
+  word(
+    'observe',
+    'method',
+    '(RADIO_HEAR_CHANNEL)',
+    'What the other robot is sending now, or None when nothing has come for a second. while not radio.observe(RADIO_HEAR_CHANNEL) == "go": wait(10) is “wait until message go”.',
+    'print(radio.observe(RADIO_HEAR_CHANNEL))',
+    'last message',
+    'mp_message_last',
+    'observe(RADIO_HEAR_CHANNEL)',
+  ),
+];
+
 const RANDOM: readonly Word[] = [
   word(
     'randint',
@@ -1257,6 +1284,8 @@ export function wordsAfter(path: string, names: ProgramNames = NO_NAMES): readon
       return HUB_BUTTONS;
     case 'timer':
       return TIMER;
+    case 'radio':
+      return RADIO_WORDS;
     case 'random':
       return RANDOM;
     case 'math':
