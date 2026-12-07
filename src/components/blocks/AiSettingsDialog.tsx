@@ -114,10 +114,15 @@ export function AiSettingsDialog({ ai, onClose }: { ai: AiHelper; onClose: () =>
     <Dialog title="AI helper settings (for adults)" onClose={onClose} testId="ai-settings">
       <form className="dialog-form" onSubmit={submit}>
         <p className="field-hint ai-privacy" data-testid="ai-privacy">
-          When a child presses <strong>Ask</strong>, the program’s Python and the question go to the
-          provider chosen here, with your key. Nothing is sent before that, and nothing else. The
-          provider’s own terms apply, including who may use it: check them before turning this on
-          for a child.
+          When a child presses <strong>Ask</strong>, this program’s Python (every tab, with the
+          names and words typed into its blocks, such as the robot’s name) and the child’s question
+          go from this computer to the provider chosen here, with your key. Nothing is sent before
+          that. MatPilot keeps no copy anywhere else: earlier questions and answers stay in this
+          browser until you clear them. The provider keeps and uses what it receives under its own{' '}
+          <a href={info.privacy} target="_blank" rel="noreferrer">
+            privacy policy
+          </a>{' '}
+          and terms, including who may use it: read them before turning this on for a child.
         </p>
         <label className="field-check">
           <input
@@ -128,6 +133,10 @@ export function AiSettingsDialog({ ai, onClose }: { ai: AiHelper; onClose: () =>
           />
           <span>Turn the AI helper on</span>
         </label>
+        <p className="field-hint" data-testid="ai-off-note">
+          Turning it off keeps the key in this browser, so anyone using this browser can turn the
+          helper back on. To stop that, press <strong>Forget the keys</strong> below.
+        </p>
 
         <fieldset className="field ai-providers">
           <legend className="field-label">Provider</legend>

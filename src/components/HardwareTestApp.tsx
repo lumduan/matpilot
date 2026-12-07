@@ -167,6 +167,10 @@ export function HardwareTestApp() {
             This browser would not copy automatically. Select the text below and copy it by hand.
           </p>
         )}
+        <p className="field-hint" data-testid="hwtest-name-note">
+          The report includes your hub’s name. If it is a person’s name, change it in the report
+          before you post it.
+        </p>
         <textarea
           className="report-text"
           readOnly

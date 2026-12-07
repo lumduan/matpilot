@@ -134,7 +134,9 @@ export function GitHubSettingsDialog({
             data-testid="github-author"
           />
           <span className="field-hint">
-            Shown on GitHub with each save, so the team can see who saved what.
+            Written into each saved program and into GitHub’s history with each save, so the team
+            can see who saved what. In a public repository anyone can read it, and it stays in the
+            history: use a first name, a nickname or initials.
           </span>
         </label>
         <label className="field">

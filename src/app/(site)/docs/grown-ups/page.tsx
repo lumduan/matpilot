@@ -32,6 +32,24 @@ export default function GrownUpsDocs() {
             after you have turned it on with your own key.
           </li>
         </ul>
+        <p>
+          What stays on this computer: programs, robots, mats, levels you made, Learn progress, the
+          name on certificates, the AI helper’s earlier questions and answers, and, if you choose,
+          the GitHub token and AI keys. {PROJECT_NAME}’s makers never receive any of it. To remove
+          it, press <strong>Forget the keys</strong> and <strong>Clear the list</strong> in the AI
+          helper, or clear this site’s data in the browser’s settings.
+        </p>
+        <p>
+          Names can travel with files. The name you give for GitHub saves goes with each save (see
+          below). A robot made from a LEGO® model keeps the model file, and a model saved by
+          BrickLink Studio may name its builder in its “Author” line: the robot’s file and GitHub
+          saves carry it.
+        </p>
+        <p>
+          On matpilot.org the site’s files come through Cloudflare, which, like any web host, sees a
+          device’s internet address when pages are downloaded. {PROJECT_NAME} adds no analytics or
+          tracking.
+        </p>
       </section>
 
       <section className="doc-section" aria-labelledby="github-title">
@@ -42,6 +60,16 @@ export default function GrownUpsDocs() {
           set the repository once: its name, a folder, your name for each save, and a token.
         </p>
         <ul className="doc-notes">
+          <li>
+            The token comes from a GitHub account, and GitHub accounts are for people 13 and older:
+            use a parent’s, teacher’s or coach’s account, and give the token access to the team’s
+            repository only.
+          </li>
+          <li>
+            The name you give is written into each saved program and into GitHub’s history. In a
+            public repository anyone can read it, and it stays: use a first name, a nickname or
+            initials.
+          </li>
           <li>
             The token is needed to save, and to load from a private repository. Under{' '}
             <strong>How to get a token</strong>, the settings open GitHub’s new token page with

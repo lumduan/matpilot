@@ -160,6 +160,10 @@ export function AiPanel({
                 placeholder={PLACEHOLDER[mode]}
                 data-testid="ai-prompt"
               />
+              <span className="field-hint" data-testid="ai-prompt-note">
+                Your prompt and your program go to {provider.name}, an AI company. Do not write your
+                name, your school or anything private.
+              </span>
             </label>
 
             <div className="ai-checklist" data-testid="ai-checklist">
