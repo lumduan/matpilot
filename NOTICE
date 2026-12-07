@@ -584,8 +584,24 @@ the-mat.md, D6 as amended on 2026-12-01). The figures were looked up on
 - every other figure: the BrickLink catalogue (https://www.bricklink.com/),
   which calls its weights a general guide.
 They are facts copied with a link to their page, not data files. MatPilot
-fetches nothing from these sites. LEGO is a trademark of the LEGO Group, which
-does not sponsor, authorise or endorse MatPilot.
+fetches nothing from these sites. On LEGO and the other names: see Trademarks
+below.
+
+==============================================================================
+Trademarks
+==============================================================================
+
+LEGO® is a trademark of the LEGO Group of companies which does not sponsor,
+authorize or endorse this site. SPIKE, MINDSTORMS, Technic and BrickLink are
+trademarks of the LEGO Group. Xbox is a trademark of Microsoft Corporation.
+WRO is a trademark of the World Robot Olympiad Association. Other names, such
+as GitHub, Claude, OpenAI, DeepSeek, Chrome and Edge, belong to their owners
+and are used only to say what MatPilot works with. MatPilot is an independent
+project and is not affiliated with, sponsored by, or endorsed by any of these
+organisations or by the Pybricks project.
+
+The same words are on the site (src/lib/project.ts, TRADEMARK_DISCLAIMER) and in
+README.md.
 
 ==============================================================================
 Apache License, Version 2.0 (full text)

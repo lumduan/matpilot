@@ -1,4 +1,7 @@
-/** Project-wide text shown in the app. README.md carries the same disclaimer; keep them in sync. */
+/**
+ * Project-wide text shown in the app. README.md and NOTICE carry the same trademark statement,
+ * word for word (./project.test.ts checks).
+ */
 
 export const PROJECT_NAME = 'MatPilot';
 
@@ -9,4 +12,4 @@ export const PROJECT_STATUS = 'Pre-alpha';
  * https://www.lego.com/en-us/legal/notices-and-policies/fair-play
  */
 export const TRADEMARK_DISCLAIMER =
-  'LEGO® is a trademark of the LEGO Group of companies which does not sponsor, authorize or endorse this site. SPIKE and BrickLink are trademarks of the LEGO Group. Xbox is a trademark of Microsoft Corporation. WRO is a trademark of the World Robot Olympiad Association. MatPilot is an independent project and is not affiliated with, sponsored by, or endorsed by any of these organisations or by the Pybricks project.';
+  'LEGO® is a trademark of the LEGO Group of companies which does not sponsor, authorize or endorse this site. SPIKE, MINDSTORMS, Technic and BrickLink are trademarks of the LEGO Group. Xbox is a trademark of Microsoft Corporation. WRO is a trademark of the World Robot Olympiad Association. Other names, such as GitHub, Claude, OpenAI, DeepSeek, Chrome and Edge, belong to their owners and are used only to say what MatPilot works with. MatPilot is an independent project and is not affiliated with, sponsored by, or endorsed by any of these organisations or by the Pybricks project.';

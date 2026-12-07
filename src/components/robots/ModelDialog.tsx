@@ -16,6 +16,7 @@ import { checkMoving, filesFromPacked, type MovingCheck } from '@/lib/ldraw/conn
 import { MAX_MODEL_BYTES, modelFileKind, readLdraw } from '@/lib/ldraw/model';
 import { submodelNames, type MovingPart, type PartAxis } from '@/lib/ldraw/moving';
 import { LDRAW, STUDIO } from '@/lib/links';
+import { TRADEMARK_DISCLAIMER } from '@/lib/project';
 import {
   partTag,
   robotFromModel,
@@ -623,6 +624,7 @@ export function ModelDialog({
               2.0: see NOTICE and the <Link href="/docs/credits">Credits</Link>. BrickLink Studio is
               the LEGO Group’s free building program; MatPilot is not made by BrickLink.
             </p>
+            <p className="field-hint model-credit">{TRADEMARK_DISCLAIMER}</p>
           </>
         )}
       </div>
