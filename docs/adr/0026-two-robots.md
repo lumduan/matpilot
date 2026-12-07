@@ -1,0 +1,221 @@
+# ADR 0026: Two robots on one mat
+
+- Status: **Proposed** 2026-12-07. For the maintainer to decide D1 to D8, after trying a clickable
+  mockup (an Artifact page sent to the maintainer; it plays back runs made by the experiment
+  below). Nothing is built on `main`.
+  - The maintainer asked for this plan on 2026-12-07: "หุ่นทำงานสองอย่างพร้อมกัน เรื่องนี้เรา
+    สามารถสร้างเป็นบทเรียนได้ด้วย เพราะมันเป็นแนวคิดเชิงพาราเรีบลโปรแกรมมิ่ง หรือแม้แต่ในสนาม
+    มีหุ่นสองตัวช่วยทำงาน เรื่องนี้ถ้าทำได้ลองทำดู เพราะในโลกความจริงเค้าอาจต้องเจอสถานการณ์นี้ด้วย"
+    ("A robot doing two things at once: we can make lessons of it too, because it is a
+    parallel-programming idea. Or even two robots working together on the mat: if it can be done,
+    try it, because in the real world they may meet this situation too.")
+  - The first half, the lessons for one robot doing two things at once, is planned in
+    [ADR 0025](0025-tasks.md) (step 15d, "Lessons"). This ADR is the second half.
+  - "Try it": a research prototype runs two robots in the simulation, on the branch
+    `research/two-robots` (commit `22ed602`), not merged. What it found is below.
+- Date: 2026-12-07
+- Builds on:
+  - [ADR 0025](0025-tasks.md) (Tasks): a robot in a team runs its program with `run_task`;
+  - [ADR 0016](0016-robots-and-mats.md) and [ADR 0020](0020-physics-on-the-mat.md): a run on the
+    mat must do what the hubs do;
+  - [ADR 0022](0022-learn-course.md) and [ADR 0023](0023-make-your-own-level.md): the Learn
+    course, its levels and their goals.
+
+## Context
+
+Robots that work in teams are common outside the classroom: warehouse robots share aisles,
+and in robot competitions a team can field more than one robot. Two examples, from their
+published rules (not checked for the 2026 season):
+
+- WRO RoboSports Double Tennis: teams compete with two robots
+  ([WRO 2024 RoboSports general rules](https://wro-association.org/wp-content/uploads/WRO-2024-RoboSports-Double-Tennis-General-Rules.pdf)).
+- RoboCup Junior Soccer: two robots a team
+  ([2026 soccer rules](https://robocup-junior.github.io/soccer-rules/master/rules.pdf)).
+
+Two robots also teach the ideas of parallel programming that one robot cannot: each robot runs on
+its own, they can only agree by sending messages, a message can be late, and two robots that each
+wait for the other first wait forever.
+
+The maintainer has one SPIKE Prime hub, so the simulation is where two robots can happen first. Two real robots need a second hub that has
+Pybricks' radio (below).
+
+### How two Pybricks hubs talk
+
+Pybricks hubs send each other small messages over Bluetooth without connecting: one hub
+broadcasts on a channel, others observe it. Read from the firmware at the baseline, v4.1.3
+(commit `c860b6a00301fb7c6ecd429da11dcb5a6c557c7a`), with its API docs at `pybricks-api` v4.1.1
+(`cbc6643`):
+
+| Fact                                                                                                                                                                                                                               | Source                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| It is `from pybricks.messaging import BLERadio`, then `BLERadio(broadcast_channel=None, observe_channels=[])`. Channels are 0 to 255.                                                                                              | [`pb_module_messaging.c#L38-L49`](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/messaging/pb_module_messaging.c#L38-L49), [`pb_type_ble_radio.c#L533-L581`](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/messaging/pb_type_ble_radio.c#L533-L581)                                                                                                                                           |
+| The SPIKE Prime hub has it, as do the Essential, Technic, City and Move hubs; the EV3 does not.                                                                                                                                    | [`primehub_f4/mpconfigport.h#L46`](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/bricks/primehub_f4/mpconfigport.h#L46), [`ev3/mpconfigport.h#L47`](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/bricks/ev3/mpconfigport.h#L47)                                                                                                                                                                               |
+| The older `PrimeHub(broadcast_channel=..., observe_channels=...)` still works, and prints that it has moved to `BLERadio`.                                                                                                         | [`pb_type_ble_radio.c#L583-L591`](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/messaging/pb_type_ble_radio.c#L583-L591), [`pb_type_primehub.c#L69-L77`](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/hubs/pb_type_primehub.c#L69-L77)                                                                                                                                                      |
+| `broadcast(data)` sends one value, or a tuple or list of them: `True`, `False`, `int`, `float`, `str`, `bytes`. Encoded, at most 26 bytes; `None` stops broadcasting. Without a broadcast channel it raises `RuntimeError`.        | [`pb_type_ble_radio.c#L40-L41`](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/messaging/pb_type_ble_radio.c#L40-L41), [`#L165-L250`](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/messaging/pb_type_ble_radio.c#L165-L250), [`#L274-L321`](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/messaging/pb_type_ble_radio.c#L274-L321) |
+| Inside `run_task`, `broadcast` is something to `await`.                                                                                                                                                                            | [`pb_type_ble_radio.c#L252-L259`](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/messaging/pb_type_ble_radio.c#L252-L259)                                                                                                                                                                                                                                                                                                                               |
+| `observe(channel)` returns the last data heard on the channel, in the form it was sent, or `None` when nothing came for 1 s. It returns at once (nothing to await). A channel not given to `observe_channels` raises `ValueError`. | [`pb_type_ble_radio.c#L40`](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/messaging/pb_type_ble_radio.c#L40), [`#L413-L481`](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/messaging/pb_type_ble_radio.c#L413-L481)                                                                                                                                                                          |
+| A `BLERadio` with channels to observe starts observing as it is made, which must be before `run_task`.                                                                                                                             | [`pb_type_ble_radio.c#L566-L571`](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/messaging/pb_type_ble_radio.c#L566-L571)                                                                                                                                                                                                                                                                                                                               |
+| A broadcasting hub sends its data every 30 ms; an observing hub listens 35 ms of every 70 ms. So a message takes about 30 ms or more to arrive, and can be missed.                                                                 | [`bluetooth_btstack.c#L1240-L1241`](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/drv/bluetooth/bluetooth_btstack.c#L1240-L1241), [`#L1260-L1263`](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/drv/bluetooth/bluetooth_btstack.c#L1260-L1263)                                                                                                                                              |
+| The docs: receiving is more reliable when the hub is not connected to a computer at the same time; when multitasking, only one task can broadcast at a time.                                                                       | [`messaging.py#L76-L79`](https://github.com/pybricks/pybricks-api/blob/cbc6643c4a3dfa4bdd13eaa07bfaf66632634859/src/pybricks/messaging.py#L76-L79), [`#L106-L107`](https://github.com/pybricks/pybricks-api/blob/cbc6643c4a3dfa4bdd13eaa07bfaf66632634859/src/pybricks/messaging.py#L106-L107)                                                                                                                                                                                                                   |
+
+## The experiment (research, not merged)
+
+Branch `research/two-robots`, commit `22ed602`:
+
+- **`src/lib/sim/team.ts`: the team runner.**
+  - Each robot's program runs in its own MicroPython, as each robot has its own hub.
+  - A program in a team must hand its work to `run_task`. There, `run_task` hands the task to
+    the runner instead of running it.
+  - The runner runs every robot's task one round (5 ms) at a time, then moves every robot's clock
+    on by the same round. So the robots share one clock, and the run is the same every time.
+  - The other robots are solid: they stop a robot as the mat's fixed objects do, and its distance
+    sensor sees them.
+  - The robots share a radio: a broadcast arrives one advertising interval (30 ms) later, and a
+    channel with nothing for 1 s reads `None`.
+- **`src/lib/sim/pybricks.ts`: `pybricks.messaging.BLERadio`.** The encoding is ported from the
+  firmware byte for byte, with its 26-byte limit and its error messages.
+- **`src/lib/sim/runner.ts`: a run in parts** (start, step, result), which a team needs.
+  `runProgram` runs the parts in a row, so a run of one robot is as before: every existing test
+  still passes (the full suite: 127 files, 1,219 tests with the 9 new ones).
+
+What it showed, in `src/lib/sim/team.test.ts` (9 tests, all pass):
+
+| Test                                                             | Result                                                                                                                                                                                                 |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Both drive at once, 300 mm and 600 mm                            | The run takes the longer one's time. The two robots' frames carry the same times.                                                                                                                      |
+| A drives, then broadcasts `'ready'`; B waits for it, then drives | B heard it at least 30 ms and under 50 ms after A sent it (35 ms in the mockup's run: 30 ms on the air, and B looks every 10 ms), and had not moved before.                                            |
+| Each waits for the other's message first                         | Neither ever moves: a deadlock, until the time limit. With one robot speaking first, both finish.                                                                                                      |
+| Head on, each with a distance sensor, stop at 100 mm             | Each sees the other and stops, the same distance from the middle; they never touch.                                                                                                                    |
+| Head on, blind                                                   | They meet as solids: "touched robot B", never more than a step's overlap.                                                                                                                              |
+| Data                                                             | `(True, False, 5, 300, 70000, 1.5, 'go', b'\x01')` arrives as sent; 25 characters raise "payload limited to 26 bytes" as on the hub; after `broadcast(None)` the last data stays for 1 s, then `None`. |
+| A program that does not use `run_task`                           | Stopped with a clear reason: it would move its robot's clock alone.                                                                                                                                    |
+| Run twice                                                        | Identical frames.                                                                                                                                                                                      |
+
+How long 60 s on the mat takes to run (this server, two runs each):
+
+| Run                                       | Time          |
+| ----------------------------------------- | ------------- |
+| One robot, a program without `run_task`   | 57 to 72 ms   |
+| One robot, the same moves with `run_task` | 219 to 221 ms |
+| One robot through the team runner         | 479 to 505 ms |
+| Two robots through the team runner        | 1.7 to 2.1 s  |
+
+Found on the way:
+
+- **MicroPython's WebAssembly port keeps some of its state on `globalThis`**: the interpreter
+  its JavaScript side talks to, and its table of JavaScript objects. Each new interpreter replaces
+  them, which broke the first robot ("NULL object"). The prototype puts each robot's back while
+  it runs (`team.ts`). This depends on the package's own names (`micropython.mjs` 1.29.0-6), so an
+  update could break it; the team tests would show it at once. Other ways: both robots in one
+  interpreter (each robot's modules kept apart), or a change upstream.
+- **Every program in a team needs `run_task`.** A program that waits outside it (a plain
+  `robot.straight(300)`) cannot be paused part way, so it cannot share a clock with another. So
+  team programs need the generator's async mode (ADR 0025 step 15b) even when the child used no
+  Tasks block.
+- **The program's `try`/`finally` runs as it hands over.** `run_task` hands the task over by
+  ending the program's first part, so the `finally` around it runs then, at time 0, and the runner
+  stops the robot's motors when its task ends. For MatPilot's programs, whose `finally` only
+  stops motors, this is the same; other code in a hand-typed `finally` would run early.
+- **Speed:** two robots run at about 30 s on the mat per second here. Enough for a level's run;
+  too slow for "how sure" (`spread.ts`, many runs), which needs work in 16a.
+
+Not tried: parcels that both robots can push (each robot has its own physics world in the
+prototype, so each pushes its own copy), the 3D view and the run's review with two robots,
+"how sure", and real hubs.
+
+## Decisions for the maintainer
+
+- **D1. Where two robots appear first.** _Recommended: Learn levels, a new unit (below)._ Then
+  levels made on the page (ADR 0023), and later the Mats page.
+- **D2. How the child sees two programs.** _Recommended: A._ The mockup shows both.
+  - **A. A switch above the blocks, "Robot A | Robot B"**, each robot its own blocks, as tabs are
+    today. Works on a phone.
+  - B. Side by side. Shows both at once on a wide screen; too narrow on a laptop with the mat
+    open, and on a phone.
+- **D3. How robots talk, in blocks.** _Recommended: three blocks, in a new "Messages" group._
+  - "send message [go]": a word or a number.
+  - "wait until message [go]".
+  - "last message" (round), for a level that sends a number, such as a colour seen.
+  - Each robot broadcasts on its own channel and listens to the others'; the level sets the
+    channels, and the child never sees them.
+  - Alternative: Pybricks' channels and tuples as they are. Closer to the Python, harder at first.
+- **D4. Every team program uses `run_task`.** _Recommended: yes._ It is the only way the
+  simulation can run them together (above), and the same Python runs on the real hubs. The
+  Python view shows `async` and `await` for these programs.
+- **D5. How late a message is on the mat.** _Recommended: 30 ms, the same every run; "how sure"
+  makes it later and drops one now and then._ A program that sends once and stops broadcasting
+  at once can be missed on the real hubs, so the pretend runs should show it.
+- **D6. Robots that meet.** _Recommended: as built: they stop each other as walls do, and a goal
+  "the robots never touch"._ Robots pushing each other would need 16b.
+- **D7. Parcels both robots can touch.** _Recommended: one physics world for all the robots
+  (16b), before the levels where both robots handle parcels._ Until then, levels keep each
+  parcel for one robot.
+- **D8. Real robots.** _Recommended: the simulation first; the real-robot checks when a second
+  Pybricks hub is at hand._ Then the Blocks page sends each robot's program to its own hub, and
+  the checks are: how late a message is, at what distance it is lost, and whether it still
+  arrives while the computer is connected (the docs warn it is less reliable then).
+
+## Steps, if accepted
+
+```mermaid
+flowchart TD
+    T["ADR 0025 D1-D6<br/>the maintainer's Tasks decisions<br/>DECISION"] --> B15["15b async generator<br/>and the at-the-same-time block"]
+    D["ADR 0026 D1-D8<br/>this ADR's decisions<br/>DECISION"] --> A["16a team runner<br/>from the research"]
+    B15 --> A
+    B15 --> U14["Unit 14 levels<br/>Two things at once"]
+    A --> C["16c message blocks"]
+    A --> P["16d level page<br/>with two robots"]
+    C --> U15a["Unit 15 levels 1-5<br/>robots and messages"]
+    P --> U15a
+    D --> W["16b one physics world<br/>for all the robots"]
+    W --> U15b["Unit 15 levels 6-7<br/>shared parcels"]
+    U15a --> U15b
+    H["A second Pybricks hub<br/>the maintainer's"] --> R["16f checks on two real hubs"]
+    C --> R
+
+    classDef decision fill:#fde0e0,stroke:#d05555,color:#8f2e2e
+    classDef blocked  fill:#f0f0f0,stroke:#888,color:#555
+    classDef goal     fill:#ede0fb,stroke:#8a5cd8,color:#4d2e8f
+    class T,D,H decision
+    class B15,A,C,P,W,R blocked
+    class U14,U15a,U15b goal
+```
+
+| Step | What                                                                                                                                                                                                 | Needs                         | Size   |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | ------ |
+| 16a  | The team runner, from the research: faster, two robots' frames for the 3D view and the run's review, a team's goals checked                                                                          | ADR 0025 15b, D4              | large  |
+| 16b  | One physics world for every robot (`MovableObjects` takes several robots), so they can hand a parcel over or push each other                                                                         | D7                            | large  |
+| 16c  | The message blocks (D3), their Python readers, Every block, the Docs; `BLERadio` cited in `src/lib/blocks/pybricks.ts`                                                                               | 16a                           | medium |
+| 16d  | A Learn level with two robots: the switch (D2), both in the 3D view, goals for each robot, "the robots never touch", and the reason a run stopped ("both robots waited for a message the whole run") | 16a                           | medium |
+| 16e  | Unit 15's levels (below), with solutions and blind programs, tested as every level is                                                                                                                | 16c, 16d (16b for levels 6-7) | medium |
+| 16f  | Checks on two real hubs (D8), recorded in compatibility.md                                                                                                                                           | a second hub, 16c             | small  |
+
+## The lessons: unit 15, "Two robots, one team"
+
+Each level teaches one idea of parallel programming, and each has an everyday example the child
+already knows. Unit 14, "Two things at once" (one robot, Tasks), comes first: ADR 0025.
+
+| Level                          | Kind                     | What the robots do                                                                                         | The idea                                                  | Like                                          |
+| ------------------------------ | ------------------------ | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------- |
+| 15-1 Two jobs                  | build                    | Each robot drives to its own house; the run ends when both are home.                                       | Two programs run at the same time, each on its own robot. | Two cooks in one kitchen                      |
+| 15-2 Pass it on                | build                    | A drives to the middle and sends "go"; B waits for "go", then drives to the end.                           | Send a message; wait for it.                              | A relay race's baton                          |
+| 15-3 Both waiting              | fix                      | Each robot waits for the other's "go" first: nothing moves. Make one speak first.                          | Deadlock.                                                 | Two people at a door, each saying "after you" |
+| 15-4 One lane                  | build                    | One narrow lane between walls. A crosses and sends "clear"; B waits, then crosses. Goal: they never touch. | Take turns for something shared (mutual exclusion).       | A one-lane bridge                             |
+| 15-5 Who is home first?        | predict                  | Both start; A stops to send "go" halfway. Which robot reaches its house first?                             | Time in parallel: the longest path decides.               | Two queues at a shop                          |
+| 15-6 Split the work            | challenge                | Four parcels, two robots, a time limit one robot alone cannot meet.                                        | Divide the work.                                          | Two people clearing a table                   |
+| 15-7 Bonus: tell me the colour | challenge, with versions | A reads a random card and sends its colour as a number; B delivers to that house.                          | Send data, not only a signal.                             | Calling ahead with an order                   |
+
+- The mockup plays 15-1, 15-2, 15-3 and 15-4 (with and without the message) as the experiment
+  ran them.
+- 15-3 needs the reason on the page, because nothing happening is hard to read: "Robot A waited
+  for a message the whole run. So did robot B."
+- 15-6 and 15-7 need 16b (parcels both robots can reach).
+- A real-robot guide level (two hubs) only once 16f has passed.
+
+## Consequences
+
+- A level can have two robots, each with its own program, on one clock, the same every run.
+- The simulation gains a second way to run: a team, whose programs all use `run_task`.
+- The Blocks page gains a Messages group, which also works with one robot and another hub.
+- The team runner relies on MicroPython's WebAssembly port's own global names until a better way
+  is found (the experiment above).
