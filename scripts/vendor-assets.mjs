@@ -20,6 +20,10 @@
 //   model.
 // - ADR 0022: MatPilot's own example claw robot (src/lib/ldraw/fixtures/claw-bot.ldr), the Learn
 //   course's robot, served beside the parts it uses so the course and the tests read one file.
+// - The licences of what the site serves: NOTICE as /NOTICE.txt (gitignored), and each vendored
+//   package's licence file beside it (MicroPython's from third_party/micropython/, since its npm
+//   package ships none). The bundled JavaScript loses its licence comments when it is minified;
+//   NOTICE carries them.
 import { copyFileSync, cpSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -31,9 +35,16 @@ const vendorDir = join(root, 'public', 'vendor');
 
 mkdirSync(vendorDir, { recursive: true });
 
+// Every third-party licence MatPilot redistributes, served with the site (NOTICE, at the root).
+copyFileSync(join(root, 'NOTICE'), join(root, 'public', 'NOTICE.txt'));
+console.log('Copied NOTICE to public/NOTICE.txt.');
+
 const mpyCrossDir = dirname(require.resolve('@pybricks/mpy-cross-v6/package.json'));
 copyFileSync(join(mpyCrossDir, 'build', 'mpy-cross-v6.wasm'), join(vendorDir, 'mpy-cross-v6.wasm'));
-console.log('Vendored public/vendor/mpy-cross-v6.wasm from @pybricks/mpy-cross-v6.');
+copyFileSync(join(mpyCrossDir, 'LICENSE'), join(vendorDir, 'mpy-cross-v6.LICENSE.txt'));
+console.log(
+  'Vendored public/vendor/mpy-cross-v6.wasm and its LICENSE from @pybricks/mpy-cross-v6.',
+);
 
 // Blockly's "exports" hide package.json; its main entry (index.js) sits in the package root.
 const blocklyMedia = join(dirname(require.resolve('blockly')), 'media');
@@ -42,7 +53,11 @@ rmSync(mediaDir, { recursive: true, force: true });
 mkdirSync(mediaDir, { recursive: true });
 const media = readdirSync(blocklyMedia).filter((name) => !name.endsWith('.mp3'));
 for (const name of media) copyFileSync(join(blocklyMedia, name), join(mediaDir, name));
-console.log(`Vendored ${media.length} Blockly media files to public/vendor/blockly-media/.`);
+// Apache-2.0, section 4(a): its licence goes with the files.
+copyFileSync(join(dirname(require.resolve('blockly')), 'LICENSE'), join(mediaDir, 'LICENSE'));
+console.log(
+  `Vendored ${media.length} Blockly media files and Blockly's LICENSE to public/vendor/blockly-media/.`,
+);
 
 // pdf.js (ADR 0016). Its "exports" hide package.json; build/pdf.mjs sits under the package root.
 const pdfjsDir = join(dirname(require.resolve('pdfjs-dist')), '..');
@@ -73,7 +88,13 @@ rmSync(micropythonOut, { recursive: true, force: true });
 mkdirSync(micropythonOut, { recursive: true });
 copyFileSync(join(micropythonDir, 'micropython.mjs'), join(micropythonOut, 'micropython.js'));
 copyFileSync(join(micropythonDir, 'micropython.wasm'), join(micropythonOut, 'micropython.wasm'));
-console.log('Vendored MicroPython (loader and WebAssembly) to public/vendor/micropython/.');
+// The package ships no licence file: MicroPython's own, kept in third_party/micropython/.
+for (const name of ['LICENSE', 'THIRD-PARTY.txt']) {
+  copyFileSync(join(root, 'third_party', 'micropython', name), join(micropythonOut, name));
+}
+console.log(
+  'Vendored MicroPython (loader and WebAssembly) and its licences to public/vendor/micropython/.',
+);
 
 // Rapier (ADR 0020, step 13a). Its "exports" hide package.json; dist/rapier.cjs is its main entry.
 const rapierDist = dirname(require.resolve('@dimforge/rapier3d-deterministic-compat'));

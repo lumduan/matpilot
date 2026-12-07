@@ -53,6 +53,14 @@ const PDFJS_WORKER = join(OUT_DIR, 'vendor', 'pdfjs', 'pdf.worker.min.js');
 const MICROPYTHON = join(OUT_DIR, 'vendor', 'micropython', 'micropython.wasm');
 const RAPIER = join(OUT_DIR, 'vendor', 'rapier', 'rapier.js');
 const RAPIER_LICENCE = join(OUT_DIR, 'vendor', 'rapier', 'LICENSE');
+/** The licences of what the site serves: NOTICE, and the vendored packages' own files. */
+const LICENCES = [
+  join(OUT_DIR, 'NOTICE.txt'),
+  join(OUT_DIR, 'vendor', 'mpy-cross-v6.LICENSE.txt'),
+  join(OUT_DIR, 'vendor', 'blockly-media', 'LICENSE'),
+  join(OUT_DIR, 'vendor', 'micropython', 'LICENSE'),
+  join(OUT_DIR, 'vendor', 'micropython', 'THIRD-PARTY.txt'),
+];
 const LDRAW_BOXES = join(OUT_DIR, 'vendor', 'ldraw', 'boxes.json');
 const LDRAW_LICENCE = join(OUT_DIR, 'vendor', 'ldraw', 'CAreadme.txt');
 const LDRAW_SHAPES = join(OUT_DIR, 'vendor', 'ldraw', 'shapes.json');
@@ -195,6 +203,12 @@ if (!existsSync(PDFJS_WORKER)) {
 if (!existsSync(MICROPYTHON)) {
   problems.push(
     `${MICROPYTHON} is missing. MicroPython must be self-hosted (ADR 0016); did scripts/vendor-assets.mjs run?`,
+  );
+}
+
+for (const file of LICENCES.filter((each) => !existsSync(each))) {
+  problems.push(
+    `${file} is missing. The site serves its third-party code with its licences; did scripts/vendor-assets.mjs run?`,
   );
 }
 

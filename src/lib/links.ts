@@ -31,7 +31,14 @@ export const STUDIO = {
 /** The LDraw Parts Library: the shapes and sizes of LEGO parts (ADR 0017). */
 export const LDRAW = {
   site: 'https://www.ldraw.org',
+  /** Its licence summary, served beside the parts (scripts/vendor-assets.mjs). */
+  readme: '/vendor/ldraw/CAreadme.txt',
+  ccBy4: 'https://creativecommons.org/licenses/by/4.0/',
+  ccBy2: 'https://creativecommons.org/licenses/by/2.0/',
 } as const;
+
+/** Every third-party licence the site redistributes, served with it (scripts/vendor-assets.mjs). */
+export const NOTICE_FILE = '/NOTICE.txt';
 
 /** Other open-source work MatPilot is built with (NOTICE has each licence). */
 export const OTHER_CREDITS = [
@@ -52,6 +59,7 @@ export const OTHER_CREDITS = [
   },
   { name: 'three.js', what: 'a LEGO® model in 3D', url: 'https://threejs.org' },
   { name: 'PDF.js', what: 'drawing a mat from its PDF', url: 'https://mozilla.github.io/pdf.js/' },
+  { name: 'Rapier', what: 'objects the robot can push on a mat', url: 'https://rapier.rs' },
   {
     name: 'The Anthropic and OpenAI SDKs',
     what: 'the AI helper’s requests',
