@@ -1108,7 +1108,7 @@ describe('the editor’s suggestions and help', () => {
     const contexts = [
       ...['', 'robot', 'hub', 'hub.light', 'hub.display', 'hub.speaker', 'hub.imu', 'hub.buttons'],
       ...['timer', 'random', 'math', 'motor_c', 'colour_sensor_d', 'distance_sensor_e'],
-      ...['touch_sensor_f', 'arm', 'eye', 'sonar', 'button'],
+      ...['touch_sensor_f', 'arm', 'eye', 'sonar', 'button', 'radio'],
     ];
     let checked = 0;
     for (const context of contexts) {

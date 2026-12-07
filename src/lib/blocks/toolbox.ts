@@ -14,6 +14,7 @@ import {
   LIGHT_CONTENTS,
   OPERATOR_CONTENTS,
   SOUND_CONTENTS,
+  MESSAGES_CONTENTS,
 } from './simple-toolbox';
 import { SWITCH_BLOCK } from './switch';
 import { TASKS_BLOCK } from './tasks';
@@ -213,6 +214,12 @@ export const TOOLBOX = {
       name: 'Controller',
       categorystyle: 'mp_controller_category',
       custom: 'MP_CONTROLLER',
+    },
+    {
+      kind: 'category',
+      name: 'Messages',
+      categorystyle: 'mp_message_category',
+      contents: MESSAGES_CONTENTS,
     },
     {
       kind: 'category',

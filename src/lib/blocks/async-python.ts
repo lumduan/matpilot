@@ -25,7 +25,10 @@
  *   FW pybricks/common/pb_type_lightmatrix.c#L321-L342; XboxController.rumble():
  *   FW pybricks/iodevices/pb_type_iodevices_xbox_controller.c#L568-L633; wait():
  *   FW pybricks/tools/pb_module_tools.c#L69-L105; multitask(): #L433, FW
- *   pybricks/tools/pb_type_task.c#L68-L130.
+ *   pybricks/tools/pb_type_task.c#L68-L130; BLERadio.broadcast() (the Messages blocks, ADR 0026):
+ *   FW pybricks/messaging/pb_type_ble_radio.c#L274-L321, which waits through #L252-L259.
+ * - BLERadio.observe() returns the last data heard at once, with nothing to await:
+ *   FW pybricks/messaging/pb_type_ble_radio.c#L413-L481.
  * - With `wait=False` a move only starts and gives back None, which cannot be awaited:
  *   FW pybricks/common/pb_type_motor.c#L335-L338, FW pybricks/robotics/pb_type_drivebase.c#L143-L146.
  * - Values that are read at once and give nothing to await: Motor.angle(), speed(), done(),
@@ -176,6 +179,7 @@ export function isAwaitable(path: readonly string[], noWait: boolean, plan: Asyn
     case 'force':
     case 'touched':
     case 'rumble':
+    case 'broadcast':
       return true;
     case 'distance':
       return !(path.length === 2 && DRIVE_BASES.has(path[0]!));

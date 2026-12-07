@@ -184,6 +184,8 @@ export const RESERVED_NAMES: ReadonlySet<string> = new Set([
   'controller_pressed',
   'controller_rumble',
   'controller_power',
+  // The Messages blocks' radio (../blocks/messages.ts, ADR 0026).
+  'radio',
   'switch_value',
   'set_line',
   'sees_line',

@@ -202,6 +202,24 @@
  *   is dropped: FW bricks/_common/mphalport.c#L61-L83, FW lib/pbio/sys/host.c#L345-L373
  * - Motor.hold(): pb_type_motor.c#L490; dict.get(key, default): MP py/objdict.c#L339 #L600
  *
+ * The Messages blocks (ADR 0026 D3, ./messages.ts) use the hub's radio
+ * (BR = FW pybricks/messaging/pb_type_ble_radio.c):
+ * - pybricks.messaging.BLERadio: FW pybricks/messaging/pb_module_messaging.c#L38-L49, on for
+ *   SPIKE Prime: FW bricks/primehub_f4/mpconfigport.h#L46; not on the EV3:
+ *   FW bricks/ev3/mpconfigport.h#L47
+ * - BLERadio(broadcast_channel=None, observe_channels=[]): BR#L576-L581; channels 0 to 255:
+ *   BR#L533-L556; with channels to observe it starts observing as it is made, which may not
+ *   happen once tasks run: BR#L566-L571, FW pybricks/tools/pb_module_tools.c#L47-L51. So the
+ *   radio is made in Setup, before run_task
+ * - broadcast(data): one value (True, False, int, float, str or bytes) or a tuple of them,
+ *   encoded to at most 26 bytes; one value takes a byte that says so and a byte for its type and
+ *   size: BR#L40-L41 #L165-L250 #L274-L321. So a word of at most 24 bytes fits. The hub keeps
+ *   sending the data until the next broadcast: FW lib/pbio/drv/bluetooth/bluetooth_btstack.c
+ *   #L1240-L1241 (every 30 ms). Inside run_task it gives something to await: BR#L252-L259
+ * - observe(channel): the last data heard on the channel, in the form it was sent, or None when
+ *   nothing came for 1 s; it returns at once: BR#L40 #L413-L481. A channel not given to
+ *   observe_channels raises ValueError: BR#L413-L420
+ *
  * A program in tabs (ADR 0013, ./generator.ts, ./functions.ts) is several modules in one upload:
  * - The upload is a list of (size, name, .mpy); the hub runs the first as __main__ and imports
  *   the others by name: FW bricks/_common/micropython.c#L141-L180 #L241-L245 (and

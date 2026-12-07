@@ -17,4 +17,6 @@ export const CATEGORY_COLOURS = {
   sound: '#9f1239',
   controller: '#3f6212',
   functions: '#4338ca',
+  /** The Messages blocks (ADR 0026): a dark sky blue, 9.5:1 with white, OKLab 8.1 from Setup. */
+  messages: '#0c4a6e',
 } as const;
