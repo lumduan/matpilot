@@ -212,7 +212,11 @@ entry in [NOTICE](NOTICE).
     there), and be a guide (`own-guide.ts`: its links only to MatPilot's own pages) (D14-D16); the pages are `/learn/make` and `/learn/play`, and the course's level page body
     is `LevelPlayer`, which plays both. The map shows each level as its 3D view (`public/learn-thumbs/`,
     taken by `scripts/docs-pictures/docs_pictures.py --thumbs-only`; `idea.ts` gives the words on
-    it): retake a level's picture when its mat or the course robot changes. **Every level needs a solution:** `levels.test.ts` runs it
+    it): retake a level's picture when its mat or the course robot changes. Adding or removing a
+    level also means retaking the README's infographic (`readme_pictures.py --only infographic`,
+    which counts the levels on the built site) and changing the README's counts:
+    `readme-numbers.test.ts` fails, naming which number moved, until both agree with the course.
+    **Every level needs a solution:** `levels.test.ts` runs it
     through the generator and the simulation and fails if it does not pass in the level's best
     number of blocks, or uses a block the level does not offer. A level with other versions of its
     mat (`trials`) also needs a `blind` program, which passes the first version without looking

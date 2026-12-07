@@ -16,19 +16,33 @@ Chrome through --chrome or CHROME), and DejaVu Sans for the Learn mosaic's words
 emoji (🐍 Python, 🤖 On the real robot): give the browser a colour emoji font if the computer has
 none, for example Noto Color Emoji through a fontconfig file named in FONTCONFIG_FILE. The Learn
 pictures use the levels' own pictures in public/learn-thumbs/, which ./docs_pictures.py
---thumbs-only takes. --only takes some of them (mat, blocks, robots, mats, learn); the Mats
-pictures make the Robots picture's robot first.
+--thumbs-only takes. --only takes some of them (mat, blocks, robots, mats, learn, infographic);
+the Mats pictures make the Robots picture's robot first.
+
+The infographic (./readme-infographic/infographic.html) is taken last, as it shows four of the
+other pictures. Its numbers of levels and units are counted on the built site's Learn page and
+written beside it, in docs/images/readme/infographic.json; src/lib/learn/readme-numbers.test.ts
+fails when the course no longer has as many, so after adding a level, take it again:
+
+    python3 scripts/docs-pictures/readme_pictures.py http://127.0.0.1:3398 --only infographic
+
+Its fonts (Barlow Condensed, IBM Plex Mono and Nunito, from Google Fonts, under the SIL Open Font
+License) are downloaded the first time into ~/.cache/matpilot/readme-fonts/ (or under
+XDG_CACHE_HOME), and taken from there afterwards, without the internet.
 """
 
 import argparse
 import base64
+import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import time
+import urllib.parse
 import urllib.request
 
 from PIL import Image, ImageDraw
@@ -246,19 +260,25 @@ def run_level(page, base, level, blocks, done_testid):
     page.wait(1.5)
 
 
-def learn_pictures(page, base):
-    """Every level of the Learn course as a mosaic of their pictures, and two levels after a run:
-    a parcel pushed home (passed), and a competition table's score sheet."""
-    page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": HEIGHT, "deviceScaleFactor": 1.5, "mobile": False})
+def learn_units(page, base):
+    """The Learn map's units that have levels, in order: each one's number, title and levels' ids,
+    as a child with no progress sees them."""
     page.go(f"{base}/learn")
     page.eval("localStorage.clear()")
     page.go(f"{base}/learn")
     page.until(f"!!{by_testid('learn-map')}")
-    units = page.eval("""[...document.querySelectorAll('section.learn-unit-row[aria-labelledby^="unit-"]')].map((section) => ({
+    return page.eval("""[...document.querySelectorAll('section.learn-unit-row[aria-labelledby^="unit-"]')].map((section) => ({
       number: section.querySelector('.learn-unit-number')?.textContent.trim(),
       title: [...section.querySelector('h3').childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim(),
       levels: [...section.querySelectorAll('[data-testid^=learn-bubble-]')].map((a) => a.dataset.testid.slice('learn-bubble-'.length)),
     })).filter((unit) => unit.levels.length > 0)""")
+
+
+def learn_pictures(page, base):
+    """Every level of the Learn course as a mosaic of their pictures, and two levels after a run:
+    a parcel pushed home (passed), and a competition table's score sheet."""
+    page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": HEIGHT, "deviceScaleFactor": 1.5, "mobile": False})
+    units = learn_units(page, base)
     write(mosaic(units), "learn-all", width=1600)
     print(f"learn-all: {len(units)} units, {sum(len(unit['levels']) for unit in units)} levels", flush=True)
 
@@ -349,17 +369,121 @@ def mats_pictures(page, base, view_width=1600, view_height=960):
 # When in the delivery's run the 3D picture is taken, ms.
 MATS_3D_AT_MS = 9000
 
+INFOGRAPHIC_DIR = os.path.join(HERE, "readme-infographic")
+INFOGRAPHIC_HTML = os.path.join(INFOGRAPHIC_DIR, "infographic.html")
+INFOGRAPHIC_JSON = os.path.join(OUT_DIR, "infographic.json")
+# The poster's width in the browser (CSS pixels), how many pixels each of them gets, and the
+# picture's width: twice the README's 880, so it stays sharp on a phone.
+POSTER_WIDTH, POSTER_SCALE, INFOGRAPHIC_WIDTH = 1000, 2, 1760
+FONT_CACHE = os.path.join(os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "matpilot", "readme-fonts")
+# Google Fonts sends WOFF2 files to a browser that says it reads them.
+FONTS_USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+FONTS_LINK = re.compile(r'<link\s+id="fonts"[^>]*?href="([^"]+)"[^>]*>', re.S)
+FONT_FAMILIES = ["Barlow Condensed", "IBM Plex Mono", "Nunito"]
+
+
+def download(url, path, headers=None):
+    request = urllib.request.Request(url, headers=headers or {})
+    with urllib.request.urlopen(request, timeout=60) as response, open(path + ".part", "wb") as out:
+        out.write(response.read())
+    os.replace(path + ".part", path)
+
+
+def cached_fonts(url):
+    """The fonts' stylesheet at `url`, with each font file it names kept in FONT_CACHE (downloaded
+    the first time) and named by a file:// URL."""
+    folder = os.path.join(FONT_CACHE, hashlib.sha256(url.encode()).hexdigest()[:16])
+    css_path = os.path.join(folder, "fonts.css")
+    if not os.path.exists(css_path):
+        os.makedirs(folder, exist_ok=True)
+        download(url, os.path.join(folder, "remote.css"), {"User-Agent": FONTS_USER_AGENT})
+        with open(os.path.join(folder, "remote.css"), encoding="utf-8") as remote:
+            css = remote.read()
+
+        def local(match):
+            remote_url = match.group(1)
+            suffix = os.path.splitext(urllib.parse.urlparse(remote_url).path)[1]
+            path = os.path.join(folder, hashlib.sha256(remote_url.encode()).hexdigest()[:16] + suffix)
+            if not os.path.exists(path):
+                download(remote_url, path)
+            return f"url(file://{path})"
+
+        css = re.sub(r"url\((https://[^)]+)\)", local, css)
+        with open(css_path + ".part", "w", encoding="utf-8") as out:
+            out.write(css)
+        os.replace(css_path + ".part", css_path)
+    with open(css_path, encoding="utf-8") as cached:
+        return cached.read()
+
+
+def infographic(page, base):
+    """MatPilot's highlights as a poster (./readme-infographic/infographic.html), with the numbers
+    of levels and units the built site's Learn page shows, and those numbers beside it in
+    infographic.json for src/lib/learn/readme-numbers.test.ts."""
+    units = learn_units(page, base)
+    counts = {"levels": sum(len(unit["levels"]) for unit in units), "units": len(units)}
+    with open(INFOGRAPHIC_HTML, encoding="utf-8") as template:
+        html = template.read()
+    fonts = FONTS_LINK.search(html)
+    if not fonts:
+        raise RuntimeError('the infographic\'s fonts link (id="fonts") is not in its template')
+    html = html.replace(fonts.group(0), f"<style>{cached_fonts(fonts.group(1).replace('&amp;', '&'))}</style>")
+    # Its pictures' paths are from the template's own folder.
+    html = html.replace("<head>", f'<head>\n    <base href="file://{INFOGRAPHIC_DIR}/" />', 1)
+    for name, value in counts.items():
+        html = html.replace("{{" + name + "}}", str(value))
+    left = sorted(set(re.findall(r"\{\{\w+\}\}", html)))
+    if left:
+        raise RuntimeError(f"the infographic has numbers nothing fills in: {', '.join(left)}")
+    folder = tempfile.mkdtemp(prefix="matpilot-infographic-")
+    path = os.path.join(folder, "infographic.html")
+    with open(path, "w", encoding="utf-8") as out:
+        out.write(html)
+    try:
+        page.send("Emulation.setDeviceMetricsOverride", {"width": POSTER_WIDTH, "height": 4000, "deviceScaleFactor": POSTER_SCALE, "mobile": False})
+        # Its rounded corners see through, onto the README's light or dark page.
+        page.send("Emulation.setDefaultBackgroundColorOverride", {"color": {"r": 0, "g": 0, "b": 0, "a": 0}})
+        page.go(f"file://{path}")
+        page.eval("document.fonts.ready.then(() => true)")
+        page.until("[...document.images].every((image) => image.complete)")
+        broken = page.eval("[...document.images].filter((image) => !image.naturalWidth).map((image) => image.getAttribute('src'))")
+        if broken:
+            raise RuntimeError(f"the infographic's pictures did not load: {', '.join(broken)}")
+        missing = page.eval(f"""{json.dumps(FONT_FAMILIES)}.filter((family) =>
+          ![...document.fonts].some((face) => face.family.replace(/["']/g, '') === family && face.status === 'loaded'))""")
+        if missing:
+            raise RuntimeError(f"the infographic's fonts did not load: {', '.join(missing)}")
+        crowded = page.eval("""[...document.querySelectorAll('.poster, .hero > div, .stat, .group, .tile, .tile > div, .strip figure')]
+          .filter((box) => box.scrollWidth > box.clientWidth + 1).map((box) => box.className || box.tagName)""")
+        if crowded:
+            raise RuntimeError(f"words or pictures stick out of the infographic: {', '.join(crowded)}")
+        poster = page.rect("document.querySelector('.poster')")
+        if poster[3] > 4000:
+            raise RuntimeError(f"the infographic is {poster[3]} px tall, taller than the window")
+        image = page.shot([0, 0, POSTER_WIDTH, poster[3]]).convert("RGBA")
+    finally:
+        page.send("Emulation.setDefaultBackgroundColorOverride", {})
+        page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": HEIGHT, "deviceScaleFactor": 1, "mobile": False})
+        shutil.rmtree(folder, ignore_errors=True)
+    image = image.resize((INFOGRAPHIC_WIDTH, round(image.height * INFOGRAPHIC_WIDTH / image.width)), Image.LANCZOS)
+    out_path = os.path.join(OUT_DIR, "infographic.webp")
+    image.save(out_path, "WEBP", quality=84, method=6)
+    with open(INFOGRAPHIC_JSON, "w", encoding="utf-8") as out:
+        out.write(json.dumps(counts, indent=2) + "\n")
+    print(f"infographic: {image.width}×{image.height}, {os.path.getsize(out_path) // 1024} KB, "
+          f"{counts['levels']} levels in {counts['units']} units", flush=True)
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("base", help="where the built site is served, e.g. http://127.0.0.1:3398")
     parser.add_argument("--chrome", default=os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome"))
     parser.add_argument("--port", type=int, default=9340, help="the browser's DevTools port (default 9340)")
-    parser.add_argument("--only", nargs="*", default=None, help="mat, robots, blocks, mats, learn: take only these")
+    parser.add_argument("--only", nargs="*", default=None, help="mat, robots, blocks, mats, learn, infographic: take only these")
     args = parser.parse_args()
     if not args.chrome:
         sys.exit("Chromium or Chrome is needed: pass --chrome or set CHROME.")
-    only = set(args.only) if args.only else {"mat", "robots", "blocks", "mats", "learn"}
+    only = set(args.only) if args.only else {"mat", "robots", "blocks", "mats", "learn", "infographic"}
     os.makedirs(OUT_DIR, exist_ok=True)
     profile = tempfile.mkdtemp(prefix="matpilot-readme-")
     browser = subprocess.Popen([args.chrome, "--headless=new", f"--remote-debugging-port={args.port}", f"--user-data-dir={profile}",
@@ -386,6 +510,9 @@ def main():
             mats_pictures(page, args.base)
         if "learn" in only:
             learn_pictures(page, args.base)
+        if "infographic" in only:
+            # Last: it shows the Blocks, Robots, Mats and Learn pictures.
+            infographic(page, args.base)
         errors = page.errors()
         if errors:
             print("Errors on the pages:", *errors, sep="\n  ", file=sys.stderr)
