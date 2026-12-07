@@ -10,6 +10,11 @@
     with the other choices, they chose "All as recommended", for this ADR and
     [ADR 0025](0025-tasks.md), built in steps, each still open to change after the mockups are
     tried.
+  - ➡️ **Step 16a built 2026-12-07** (PR #180): the research's team runner, on `main`, about six
+    times faster (two robots for 60 s on the mat: 1.3 s before, 0.22 s after, on this server), with
+    what the page needs from a team's run: each robot's run, the touches, and the messages with
+    who heard each and when. Nothing a child sees changed yet; 16c and 16d use it.
+    [The section on 16a](#step-16a-the-team-runner-built-2026-12-07) says what changed.
   - The maintainer asked for this plan on 2026-12-07: "หุ่นทำงานสองอย่างพร้อมกัน เรื่องนี้เรา
     สามารถสร้างเป็นบทเรียนได้ด้วย เพราะมันเป็นแนวคิดเชิงพาราเรีบลโปรแกรมมิ่ง หรือแม้แต่ในสนาม
     มีหุ่นสองตัวช่วยทำงาน เรื่องนี้ถ้าทำได้ลองทำดู เพราะในโลกความจริงเค้าอาจต้องเจอสถานการณ์นี้ด้วย"
@@ -20,8 +25,8 @@
     [ADR 0025](0025-tasks.md) (step 15d, "Lessons"). This ADR is the second half.
   - "Try it": a research prototype runs two robots in the simulation, on the branch
     `research/two-robots` (commit `22ed602`), not merged. What it found is below. ➡️ The
-    maintainer asked on 2026-12-07 for the branch to be deleted; its code is carried into step
-    16a, and the branch is deleted once that step's branch holds it.
+    maintainer asked on 2026-12-07 for the branch to be deleted; its two commits were carried
+    into step 16a's branch (PR #180), and the branch was then deleted the same day.
 - Date: 2026-12-07
 - Builds on:
   - [ADR 0025](0025-tasks.md) (Tasks): a robot in a team runs its program with `run_task`;
@@ -69,7 +74,12 @@ broadcasts on a channel, others observe it. Read from the firmware at the baseli
 
 ## The experiment (research, not merged)
 
-Branch `research/two-robots`, commit `22ed602`:
+➡️ This section is the record of the research as it was. Its code reached `main` in step 16a
+([below](#step-16a-the-team-runner-built-2026-12-07)), which changed how fast it runs and what
+it gives.
+
+Branch `research/two-robots`, commit `22ed602` (➡️ deleted 2026-12-07 at the maintainer's
+request; the same commits are in PR #180):
 
 - **`src/lib/sim/team.ts`: the team runner.**
   - Each robot's program runs in its own MicroPython, as each robot has its own hub.
@@ -126,11 +136,67 @@ Found on the way:
   stops the robot's motors when its task ends. For MatPilot's programs, whose `finally` only
   stops motors, this is the same; other code in a hand-typed `finally` would run early.
 - **Speed:** two robots run at about 30 s on the mat per second here. Enough for a level's run;
-  too slow for "how sure" (`spread.ts`, many runs), which needs work in 16a.
+  too slow for "how sure" (`spread.ts`, many runs), which needs work in 16a. ➡️ Done in 16a:
+  about 270 s on the mat per second.
 
 Not tried: parcels that both robots can push (each robot has its own physics world in the
 prototype, so each pushes its own copy), the 3D view and the run's review with two robots,
 "how sure", and real hubs.
+
+## Step 16a: the team runner (built 2026-12-07)
+
+PR #180. The research's code (`src/lib/sim/team.ts`, the `BLERadio` port in
+`src/lib/sim/pybricks.ts`, the run in parts in `src/lib/sim/runner.ts`) is on `main`, with these
+changes:
+
+- **Faster, the same run.** How long 60 s on the mat takes, on this server (the speed test in
+  `team.test.ts`; times vary by a few tens of ms between runs):
+
+  | Run                                     | The research | 16a    |
+  | --------------------------------------- | ------------ | ------ |
+  | Two robots through the team runner      | 1311 ms      | 224 ms |
+  | One robot through the team runner       | 423 ms       | 91 ms  |
+  | One robot, a program with `run_task`    | 182 ms       | 222 ms |
+  | One robot, a program without `run_task` | 39 ms        | 49 ms  |
+
+  The single-robot rows are as before, within this server's spread (a CPU profile showed no new
+  cost there). What made the team runs faster:
+  - A robot whose task waits for a time, a move or a stall takes its turn only in a round where
+    that may have happened. Each time a task gives the others a turn, it tells the runner what it
+    waits for (`_tasks.wake_on` in `pybricks.ts`); a turn that did more than read (a move, a stop,
+    a light, a message) means the robot takes its turn the next round too, because a newer
+    command on a motor ends another task's await of it. Any other turn would only find the task
+    still waiting. A test runs every situation of unit 15's first levels both ways, and one with
+    two tasks on one drive base, and finds the runs identical.
+  - The runner switches MicroPython's global tables only when the next robot is another, and
+    keeps only the one that changes (the next free index); the robots take their turns A, B,
+    then B, A, which halves the switches. Within a round no robot can see what another did until
+    the next round, so the order changes nothing.
+  - The JavaScript functions the simulated `pybricks` calls are looked up once, not on every
+    call; the task's step function is fetched once, not each round.
+  - Seeing whether the robot meets an object (and, here, the other robot) first checks whether
+    the circles round the two meet (`contactWith` in `src/lib/physics/footprint.ts`); the answer
+    is the same.
+
+- **What the page needs** (`runTeam` gives a `TeamResult`):
+  - each robot's run as `runProgram` gives one robot's (frames, events, how it ended), for the 3D
+    view and the run's review, and when its program ended;
+  - `touches`: when two robots began to touch. Pressed together they touch and part every few
+    steps, so a touch is a new one only after the frames show them more than 5 mm apart;
+  - `messages`: each message broadcast (the same data again is the same message), as Python
+    shows it (`'go'`, `('red', 3)`), when, and who first heard it and when: "robot A sent 'go'
+    at 2.83 s; robot B heard it 35 ms later";
+  - `waitingSince` for each robot still running at the end, listening to the radio in the last
+    second, and standing still: from when (0: the whole run), for "robot A waited for a message
+    the whole run";
+  - `neverTouch(result)`: the goal "the robots never touch" (D6), passed or the first touch.
+- **A loop that never waits** inside a team robot's task (`while radio.observe(1) != 'go':
+pass`) would never let the round end, because time moves only between rounds. After 1000 reads
+  in one round the robot stops, with the reason "a loop that never waits, in a team of robots";
+  the others run on. (On a real hub such a loop runs, but its other tasks never get a turn.)
+  `observe()` now counts as a read, as every other read does (1 ms on the mat alone).
+- Not yet: parcels both robots can push (16b), the 3D view and the review with two robots
+  (16d), "how sure" for a team, and real hubs (16f).
 
 ## Decisions
 
@@ -172,11 +238,12 @@ maintainer's own words: lessons first, in the simulation, before real robots.
 ```mermaid
 flowchart TD
     T["ADR 0025 D1-D6<br/>the Tasks decisions<br/>ACCEPTED 2026-12-07"] --> B15["15b async generator<br/>and the at-the-same-time block"]
-    D["ADR 0026 D1-D8<br/>this ADR's decisions<br/>ACCEPTED 2026-12-07"] --> A["16a team runner<br/>from the research"]
-    B15 --> A
+    D["ADR 0026 D1-D8<br/>this ADR's decisions<br/>ACCEPTED 2026-12-07"] --> A["16a team runner<br/>from the research<br/>BUILT 2026-12-07"]
     B15 --> U14["Unit 14 levels<br/>Two things at once"]
     A --> C["16c message blocks"]
     A --> P["16d level page<br/>with two robots"]
+    B15 --> C
+    B15 --> P
     C --> U15a["Unit 15 levels 1-5<br/>robots and messages"]
     P --> U15a
     D --> W["16b one physics world<br/>for all the robots"]
@@ -190,21 +257,21 @@ flowchart TD
     classDef decision fill:#fde0e0,stroke:#d05555,color:#8f2e2e
     classDef blocked  fill:#f0f0f0,stroke:#888,color:#555
     classDef goal     fill:#ede0fb,stroke:#8a5cd8,color:#4d2e8f
-    class T,D done
+    class T,D,A done
     class H decision
     class B15,W ready
-    class A,C,P,R blocked
+    class C,P,R blocked
     class U14,U15a,U15b goal
 ```
 
-| Step | What                                                                                                                                                                                                 | Needs                         | Size   |
-| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- | ------ |
-| 16a  | The team runner, from the research: faster, two robots' frames for the 3D view and the run's review, a team's goals checked                                                                          | ADR 0025 15b, D4              | large  |
-| 16b  | One physics world for every robot (`MovableObjects` takes several robots), so they can hand a parcel over or push each other                                                                         | D7                            | large  |
-| 16c  | The message blocks (D3), their Python readers, Every block, the Docs; `BLERadio` cited in `src/lib/blocks/pybricks.ts`                                                                               | 16a                           | medium |
-| 16d  | A Learn level with two robots: the switch (D2), both in the 3D view, goals for each robot, "the robots never touch", and the reason a run stopped ("both robots waited for a message the whole run") | 16a                           | medium |
-| 16e  | Unit 15's levels (below), with solutions and blind programs, tested as every level is                                                                                                                | 16c, 16d (16b for levels 6-7) | medium |
-| 16f  | Checks on two real hubs (D8), recorded in compatibility.md                                                                                                                                           | a second hub, 16c             | small  |
+| Step | What                                                                                                                                                                                                            | Needs                                                                  | Size   |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------ |
+| 16a  | The team runner, from the research: faster, two robots' frames for the 3D view and the run's review, a team's goals checked. ➡️ Built 2026-12-07 (PR #180, [above](#step-16a-the-team-runner-built-2026-12-07)) | D4 (the research had it after 15b; the runner itself does not need it) | large  |
+| 16b  | One physics world for every robot (`MovableObjects` takes several robots), so they can hand a parcel over or push each other                                                                                    | D7                                                                     | large  |
+| 16c  | The message blocks (D3), their Python readers, Every block, the Docs; `BLERadio` cited in `src/lib/blocks/pybricks.ts`                                                                                          | 16a, ADR 0025 15b                                                      | medium |
+| 16d  | A Learn level with two robots: the switch (D2), both in the 3D view, goals for each robot, "the robots never touch", and the reason a run stopped ("both robots waited for a message the whole run")            | 16a, ADR 0025 15b                                                      | medium |
+| 16e  | Unit 15's levels (below), with solutions and blind programs, tested as every level is                                                                                                                           | 16c, 16d (16b for levels 6-7)                                          | medium |
+| 16f  | Checks on two real hubs (D8), recorded in compatibility.md                                                                                                                                                      | a second hub, 16c                                                      | small  |
 
 ## The lessons: unit 15, "Two robots, one team"
 

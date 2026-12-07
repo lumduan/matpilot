@@ -141,6 +141,18 @@ const TASKS = `import _sim
 _loop = [False]
 # The virtual time each round of run_task takes, ms (the engine's step).
 ROUND_MS = 5
+# In a team of robots (ADR 0026), each time a task gives the others a turn it tells the team's
+# runner what it waits for: a time, a move to end, a stall, or just the next round. The runner
+# then runs this robot's task again only when that may have happened (../sim/team.ts).
+_TEAM = _sim.team()
+# How many times a task has said what it waits for: a yield that said nothing waits a round.
+_wakes = [0]
+
+
+def wake_on(kind, arg=0):
+    _wakes[0] += 1
+    if _TEAM:
+        _sim.wake_on(kind, arg)
 
 
 def active():
@@ -158,9 +170,10 @@ class Owner:
         self.op = None
 
 
-def until(done, close=None, owner=None, result=None):
+def until(done, close=None, owner=None, result=None, kind='round', arg=0):
     # Yields a round at a time until done(); ended early, without stopping, by a newer command
-    # on the same owner; closed (its task cancelled), it calls close().
+    # on the same owner; closed (its task cancelled), it calls close(). kind and arg say what
+    # done() waits for, for a team's runner (wake_on).
     token = object()
     if owner is not None:
         owner.op = token
@@ -170,6 +183,7 @@ def until(done, close=None, owner=None, result=None):
                 return None
             if done():
                 break
+            wake_on(kind, arg)
             yield
     except GeneratorExit:
         if close is not None and (owner is None or owner.op is token):
@@ -185,15 +199,46 @@ def now_value(value):
 
 
 def after_one(value):
+    wake_on('round')
     yield
     return value
 
 
 def wait_until(end):
     # wait(0) gives the other tasks exactly one turn.
+    wake_on('time', end)
     yield
     while _sim.now() < end:
+        wake_on('time', end)
         yield
+
+
+class TeamHandover(BaseException):
+    # In a team of robots (research, ADR 0026): run_task hands its task to the team's runner,
+    # which runs every robot's task a round at a time on one clock (../sim/team.ts).
+    pass
+
+
+_main = [None]
+
+
+def handover(task):
+    _main[0] = task
+    _loop[0] = True
+    raise TeamHandover()
+
+
+def step():
+    # One round of the task handed over; True when it has ended.
+    before = _wakes[0]
+    try:
+        _main[0].send(None)
+    except StopIteration:
+        _loop[0] = False
+        return True
+    if _wakes[0] == before:
+        wake_on('round')
+    return False
 `;
 
 const TOOLS = `import _sim
@@ -211,6 +256,8 @@ def run_task(task=None):
         return _tasks.active()
     if _tasks.active():
         raise RuntimeError('Run loop already active.')
+    if _sim.team():
+        _tasks.handover(task)
     _tasks._loop[0] = True
     try:
         while True:
@@ -237,6 +284,7 @@ def _multitask(tasks, race):
             for i in range(len(tasks)):
                 if done[i]:
                     continue
+                before = _tasks._wakes[0]
                 try:
                     tasks[i].send(None)
                 except StopIteration as stop:
@@ -245,6 +293,10 @@ def _multitask(tasks, race):
                     if race:
                         won = True
                         break
+                    continue
+                # A task that gave a turn without saying what it waits for waits a round.
+                if _tasks._wakes[0] == before:
+                    _tasks.wake_on('round')
             # With race, only a winner ends it (so no coroutines at all never ends, as on the hub).
             if won if race else all(done):
                 break
@@ -323,7 +375,7 @@ class Motor:
 
     def _await(self, wait):
         # Inside run_task: the move has started; its await lasts until it is done.
-        return _tasks.until(self._done, self._coast, self._owner) if wait else None
+        return _tasks.until(self._done, self._coast, self._owner, None, 'motor', self._port) if wait else None
 
     def angle(self):
         _sim.tick()
@@ -370,7 +422,7 @@ class Motor:
             port = self._port
             return _tasks.until(
                 lambda: _sim.motor_stall_reached(port), self._coast, self._owner,
-                lambda: round(_sim.motor_end_stall(port)))
+                lambda: round(_sim.motor_end_stall(port)), 'stall', port)
         return round(_sim.motor_run_until_stalled(self._port, speed))
 
     def dc(self, duty):
@@ -514,7 +566,7 @@ class DriveBase:
 
     def _await(self, wait):
         # Inside run_task: the move has started; its await lasts until the drive base is done.
-        return _tasks.until(_sim.drive_done, _sim.drive_stop, self._owner) if wait else None
+        return _tasks.until(_sim.drive_done, _sim.drive_stop, self._owner, None, 'drive') if wait else None
 
     def straight(self, distance, then=Stop.HOLD, wait=True):
         if _tasks.active():
@@ -608,7 +660,7 @@ class _Display:
         _sim.hub_event('display', str(text))
         if _tasks.active():
             end = _sim.now() + len(str(text)) * (on + off)
-            return _tasks.until(lambda: _sim.now() >= end, None, self._owner)
+            return _tasks.until(lambda: _sim.now() >= end, None, self._owner, None, 'time', end)
         _sim.wait(len(str(text)) * (on + off))
 
     def number(self, number):
@@ -637,7 +689,7 @@ class _Speaker:
             if duration < 0:
                 return None
             end = _sim.now() + duration
-            return _tasks.until(lambda: _sim.now() >= end, None, self._owner)
+            return _tasks.until(lambda: _sim.now() >= end, None, self._owner, None, 'time', end)
         if duration > 0:
             _sim.wait(duration)
 
@@ -753,10 +805,152 @@ class XboxController:
             return _tasks.now_value(None)
 `;
 
+/**
+ * BLERadio, hubs sending each other a little data without a connection (research for ADR 0026,
+ * two robots). Ported from FW pybricks/messaging/pb_type_ble_radio.c at v4.1.3:
+ * - the encoding, byte for byte: a type in 3 bits and a size in 5 for each value, a first byte
+ *   that marks one value instead of a tuple, at most 26 bytes
+ *   ([#L40-L41, #L62-L83](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/messaging/pb_type_ble_radio.c#L40-L83),
+ *   [#L165-L250](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/messaging/pb_type_ble_radio.c#L165-L250),
+ *   [#L274-L321](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/messaging/pb_type_ble_radio.c#L274-L321),
+ *   [#L333-L400](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/messaging/pb_type_ble_radio.c#L333-L400));
+ * - observe() returns the last data, or None when nothing came for 1 s
+ *   ([#L413-L480](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/messaging/pb_type_ble_radio.c#L413-L480));
+ * - channels 0 to 255, and observing must start before multitasking
+ *   ([#L533-L581](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/messaging/pb_type_ble_radio.c#L533-L581));
+ * - `pybricks.messaging.BLERadio`
+ *   ([pb_module_messaging.c#L38-L49](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/messaging/pb_module_messaging.c#L38-L49)).
+ * The radio between the hubs, its delay and its timeout, is the team's (../sim/team.ts).
+ */
+const MESSAGING = `import _sim
+import binascii
+import struct
+from pybricks import _tasks
+
+_MAX = 26
+_SINGLE = 0
+_TRUE = 1
+_FALSE = 2
+_INT = 3
+_FLOAT = 4
+_STR = 5
+_BYTES = 6
+
+
+def _append(out, kind, raw):
+    if len(out) + len(raw) + 1 > _MAX:
+        raise ValueError('payload limited to 26 bytes')
+    out.append(kind << 5 | len(raw))
+    out.extend(raw)
+
+
+def _encode(out, value):
+    if value is True:
+        _append(out, _TRUE, b'')
+    elif value is False:
+        _append(out, _FALSE, b'')
+    elif isinstance(value, int):
+        if -128 <= value <= 127:
+            _append(out, _INT, struct.pack('<b', value))
+        elif -32768 <= value <= 32767:
+            _append(out, _INT, struct.pack('<h', value))
+        elif -2147483648 <= value <= 2147483647:
+            _append(out, _INT, struct.pack('<i', value))
+        else:
+            raise OverflowError('integers are limited to 32 bits')
+    elif isinstance(value, float):
+        _append(out, _FLOAT, struct.pack('<f', value))
+    elif isinstance(value, str):
+        _append(out, _STR, value.encode())
+    elif isinstance(value, (bytes, bytearray)):
+        _append(out, _BYTES, bytes(value))
+    else:
+        raise TypeError('must be True, False, int, float, str or bytes')
+
+
+def _decode(data, i):
+    kind = data[i] >> 5
+    size = data[i] & 0x1F
+    i += 1
+    raw = data[i:i + size]
+    if kind == _TRUE:
+        return True, i
+    if kind == _FALSE:
+        return False, i
+    if kind == _INT and size == 1:
+        return struct.unpack('<b', raw)[0], i + size
+    if kind == _INT and size == 2:
+        return struct.unpack('<h', raw)[0], i + size
+    if kind == _INT and size == 4:
+        return struct.unpack('<i', raw)[0], i + size
+    if kind == _FLOAT:
+        return struct.unpack('<f', raw)[0], i + size
+    if kind == _STR:
+        return raw.decode(), i + size
+    if kind == _BYTES:
+        return bytes(raw), i + size
+    raise RuntimeError('received bad data')
+
+
+class BLERadio:
+    def __init__(self, broadcast_channel=None, observe_channels=[]):
+        if broadcast_channel is not None and not 0 <= broadcast_channel <= 255:
+            raise ValueError('Broadcast channel must be 0 to 255 or None')
+        for channel in observe_channels:
+            if not 0 <= channel <= 255:
+                raise ValueError('observe channel must be 0 to 255')
+        if len(observe_channels) > 0:
+            _tasks.blocking_only()
+        self._broadcast_channel = broadcast_channel
+        self._observe_channels = list(observe_channels)
+
+    def broadcast(self, data):
+        if self._broadcast_channel is None:
+            raise RuntimeError('no broadcast channel selected')
+        if data is None:
+            encoded = ''
+        else:
+            out = bytearray()
+            if isinstance(data, (tuple, list)):
+                for value in data:
+                    _encode(out, value)
+            else:
+                out.append(_SINGLE << 5)
+                _encode(out, data)
+            encoded = binascii.hexlify(out).decode()
+        _sim.radio_broadcast(self._broadcast_channel, encoded)
+        if _tasks.active():
+            return _tasks.after_one(None)
+
+    def observe(self, channel):
+        if channel not in self._observe_channels:
+            raise ValueError('channel not configured')
+        # A read: on the mat alone it costs 1 ms, as other reads do; in a team it counts towards
+        # the reads a robot may make in one round (../sim/runner.ts, TEAM_READS_PER_ROUND).
+        _sim.tick()
+        encoded = _sim.radio_observe(channel)
+        if not encoded:
+            return None
+        data = binascii.unhexlify(encoded)
+        if data[0] >> 5 == _SINGLE:
+            return _decode(data, 1)[0]
+        values = []
+        i = 0
+        while i < len(data):
+            value, i = _decode(data, i)
+            values.append(value)
+        return tuple(values)
+
+    def version(self):
+        return 'MatPilot mat'
+`;
+
 /** Calls that may run after the halt, while the program's `finally` stops its motors. */
 const SAFE_AFTER_HALT = new Set([
   'now',
   'halted',
+  // Only notes what a task waits for; whatever halted the run raised as it did.
+  'wake_on',
   'motor_stop',
   'drive_stop',
   'hub_event',
@@ -765,13 +959,17 @@ const SAFE_AFTER_HALT = new Set([
   'sensor_new',
 ]);
 
-/** `_sim.py`: each JavaScript call, then SystemExit once the simulation has halted. */
+/**
+ * `_sim.py`: each JavaScript call, then SystemExit once the simulation has halted. Each JavaScript
+ * function is looked up once, when the module is imported: looking it up on every call costs a
+ * trip into JavaScript of its own, and a run makes these calls tens of thousands of times.
+ */
 export function simModule(names: readonly string[]): string {
-  const lines = ['import _simjs', ''];
+  const lines = ['import _simjs', '', '_halted = _simjs.halted', ''];
   for (const name of names) {
-    lines.push(`def ${name}(*args):`, `    result = _simjs.${name}(*args)`);
-    if (!SAFE_AFTER_HALT.has(name))
-      lines.push('    if _simjs.halted():', '        raise SystemExit');
+    lines.push(`_js_${name} = _simjs.${name}`, '', '');
+    lines.push(`def ${name}(*args):`, `    result = _js_${name}(*args)`);
+    if (!SAFE_AFTER_HALT.has(name)) lines.push('    if _halted():', '        raise SystemExit');
     lines.push('    return result', '', '');
   }
   return lines.join('\n');
@@ -787,4 +985,5 @@ export const PYBRICKS_FILES: Readonly<Record<string, string>> = {
   'pybricks/robotics.py': ROBOTICS,
   'pybricks/hubs.py': HUBS,
   'pybricks/iodevices.py': IODEVICES,
+  'pybricks/messaging.py': MESSAGING,
 };

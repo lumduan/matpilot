@@ -87,6 +87,16 @@ What MatPilot ports, and from where:
       lib/pbio/include/pbio/color.h
         (SPDX-License-Identifier: MIT; Copyright (c) 2020,2022 The Pybricks Authors)
 
+  src/lib/sim/pybricks.ts (pybricks.messaging), src/lib/sim/team.ts
+    BLERadio's encoding of the data a hub broadcasts (a type and a size in
+    one byte for each value, the marker for a single value, the 26-byte
+    limit), its error messages and its 1 s timeout, ported to Python and
+    TypeScript (ADR 0026); and the 30 ms between broadcasts, from:
+      pybricks/messaging/pb_type_ble_radio.c
+        (SPDX-License-Identifier: MIT; Copyright (c) 2023 The Pybricks Authors)
+      lib/pbio/drv/bluetooth/bluetooth_btstack.c
+        (SPDX-License-Identifier: MIT; Copyright (c) 2020-2026 The Pybricks Authors)
+
   The USB link (docs/adr/0018-usb-connection.md, docs/protocol/pybricks-usb.md):
 
   src/lib/usb/cobs.ts, src/lib/usb/cobs.test.ts
