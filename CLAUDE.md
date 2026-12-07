@@ -220,7 +220,12 @@ entry in [NOTICE](NOTICE).
     (`spread.ts`: seeded pretend runs from the robot's drift), the simulated `pybricks`
     package in Python (`pybricks.ts`: when a block generates a new Pybricks name, add it here
     too; the generator tests run every block's Python through it; `run_task` and `multitask` run
-    there by Pybricks' rules, ADR 0025 step 15a, tested in `tasks.test.ts`), the runner that loads
+    there by Pybricks' rules, ADR 0025 step 15a, tested in `tasks.test.ts`; `pybricks.messaging`'s
+    `BLERadio` too, its encoding ported from the firmware, ADR 0026), two or more robots on one mat
+    (`team.ts`, ADR 0026 step 16a: each robot's program in its own MicroPython, all on one clock a
+    5 ms round at a time, the other robots solid, a shared radio, and the run's touches and
+    messages; a waiting robot skips the rounds where what it waits for cannot have happened, and
+    `team.scenarios.test.ts` checks that this changes nothing), the runner that loads
     MicroPython (`runner.ts`, also run by the tests in Node), the Web Worker and its watchdog,
     the Blocks page's hand-over of its Python, and the review of a run. MicroPython is served from
     `/vendor/micropython/`, never bundled.
