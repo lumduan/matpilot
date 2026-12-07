@@ -1,8 +1,15 @@
 # ADR 0026: Two robots on one mat
 
-- Status: **Proposed** 2026-12-07. For the maintainer to decide D1 to D8, after trying a clickable
-  mockup (an Artifact page sent to the maintainer; it plays back runs made by the experiment
-  below). Nothing is built on `main`.
+- Status: **Accepted** 2026-12-07, D1 to D8 as recommended. ~~Proposed the same day, for the
+  maintainer to decide D1 to D8 after trying a clickable mockup (an Artifact page sent to the
+  maintainer; it plays back runs made by the experiment below).~~
+  - ➡️ **Accepted 2026-12-07.** To "two real robots need a second Pybricks hub", the maintainer
+    answered "ทำให้ sim ก่อนได้ ยังไม่ต้องใช้หุ่นจริง และทำเป็น lesson ก่อนได้ เพราะตอนนี้ผมมีแค่ brick
+    ของ spikeprime แค่อันเดียว" ("do it in the simulation first, no real robots yet, and make it
+    lessons first, because I have only one SPIKE Prime hub now"): D1 and D8. Asked how to go on
+    with the other choices, they chose "All as recommended", for this ADR and
+    [ADR 0025](0025-tasks.md), built in steps, each still open to change after the mockups are
+    tried.
   - The maintainer asked for this plan on 2026-12-07: "หุ่นทำงานสองอย่างพร้อมกัน เรื่องนี้เรา
     สามารถสร้างเป็นบทเรียนได้ด้วย เพราะมันเป็นแนวคิดเชิงพาราเรีบลโปรแกรมมิ่ง หรือแม้แต่ในสนาม
     มีหุ่นสองตัวช่วยทำงาน เรื่องนี้ถ้าทำได้ลองทำดู เพราะในโลกความจริงเค้าอาจต้องเจอสถานการณ์นี้ด้วย"
@@ -12,7 +19,9 @@
   - The first half, the lessons for one robot doing two things at once, is planned in
     [ADR 0025](0025-tasks.md) (step 15d, "Lessons"). This ADR is the second half.
   - "Try it": a research prototype runs two robots in the simulation, on the branch
-    `research/two-robots` (commit `22ed602`), not merged. What it found is below.
+    `research/two-robots` (commit `22ed602`), not merged. What it found is below. ➡️ The
+    maintainer asked on 2026-12-07 for the branch to be deleted; its code is carried into step
+    16a, and the branch is deleted once that step's branch holds it.
 - Date: 2026-12-07
 - Builds on:
   - [ADR 0025](0025-tasks.md) (Tasks): a robot in a team runs its program with `run_task`;
@@ -123,7 +132,10 @@ Not tried: parcels that both robots can push (each robot has its own physics wor
 prototype, so each pushes its own copy), the 3D view and the run's review with two robots,
 "how sure", and real hubs.
 
-## Decisions for the maintainer
+## Decisions
+
+➡️ All eight accepted as recommended on 2026-12-07 (the status above). D1 and D8 are the
+maintainer's own words: lessons first, in the simulation, before real robots.
 
 - **D1. Where two robots appear first.** _Recommended: Learn levels, a new unit (below)._ Then
   levels made on the page (ADR 0023), and later the Mats page.
@@ -155,12 +167,12 @@ prototype, so each pushes its own copy), the 3D view and the run's review with t
   the checks are: how late a message is, at what distance it is lost, and whether it still
   arrives while the computer is connected (the docs warn it is less reliable then).
 
-## Steps, if accepted
+## Steps
 
 ```mermaid
 flowchart TD
-    T["ADR 0025 D1-D6<br/>the maintainer's Tasks decisions<br/>DECISION"] --> B15["15b async generator<br/>and the at-the-same-time block"]
-    D["ADR 0026 D1-D8<br/>this ADR's decisions<br/>DECISION"] --> A["16a team runner<br/>from the research"]
+    T["ADR 0025 D1-D6<br/>the Tasks decisions<br/>ACCEPTED 2026-12-07"] --> B15["15b async generator<br/>and the at-the-same-time block"]
+    D["ADR 0026 D1-D8<br/>this ADR's decisions<br/>ACCEPTED 2026-12-07"] --> A["16a team runner<br/>from the research"]
     B15 --> A
     B15 --> U14["Unit 14 levels<br/>Two things at once"]
     A --> C["16c message blocks"]
@@ -173,11 +185,15 @@ flowchart TD
     H["A second Pybricks hub<br/>the maintainer's"] --> R["16f checks on two real hubs"]
     C --> R
 
+    classDef done     fill:#d4f4dd,stroke:#2d8a4e,color:#1a5c33
+    classDef ready    fill:#d6e9ff,stroke:#3b7dd8,color:#1e4d8f
     classDef decision fill:#fde0e0,stroke:#d05555,color:#8f2e2e
     classDef blocked  fill:#f0f0f0,stroke:#888,color:#555
     classDef goal     fill:#ede0fb,stroke:#8a5cd8,color:#4d2e8f
-    class T,D,H decision
-    class B15,A,C,P,W,R blocked
+    class T,D done
+    class H decision
+    class B15,W ready
+    class A,C,P,R blocked
     class U14,U15a,U15b goal
 ```
 

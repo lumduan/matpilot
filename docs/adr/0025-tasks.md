@@ -1,8 +1,14 @@
 # ADR 0025: Do two things at once (Tasks)
 
-- Status: **Proposed** 2026-12-06. For the maintainer to decide D1 to D6, after trying a
-  clickable mockup (an Artifact page sent to the maintainer; it runs the timelines and the
-  Python below). Nothing is built.
+- Status: **Accepted** 2026-12-07, D1 to D6 as recommended. ~~Proposed 2026-12-06, for the
+  maintainer to decide D1 to D6 after trying a clickable mockup (an Artifact page sent to the
+  maintainer; it runs the timelines and the Python below).~~
+  - ➡️ **Accepted 2026-12-07.** Asked about two robots, the maintainer said "ทำให้ sim ก่อนได้
+    ยังไม่ต้องใช้หุ่นจริง และทำเป็น lesson ก่อนได้" ("do it in the simulation first, no real robots
+    yet, and make it lessons first"). The lessons need this ADR's choices too, so the agent asked
+    how to go on; the maintainer chose "All as recommended": every open choice here and in
+    [ADR 0026](0026-two-robots.md) as recommended, built in steps, each still open to change after
+    the mockups are tried.
   - The maintainer chose this from the agent's suggestions for work that needs no robot: "ให้หุ่น
     ทำ 2 อย่างพร้อมกัน (Tasks) เรื่องนี้ก็ดีมากเช่นกัน" ("making the robot do two things at once
     is very good too"), and approved starting it.
@@ -50,7 +56,9 @@ Checked in this repository on 2026-12-06: MatPilot's compiler (`@pybricks/mpy-cr
 a program with `async def`, `await`, `multitask(..., race=True)` and `run_task` (a throwaway test;
 the build adds a real one).
 
-## Decisions for the maintainer
+## Decisions
+
+➡️ All six accepted as recommended on 2026-12-07 (the status above).
 
 - **D1. What the child sees.** _Recommended: A first, then C._
   - **A. An "at the same time" block** with two places for blocks, ⊕ for a third, and a choice
@@ -87,7 +95,7 @@ the build adds a real one).
   - Hardware checks for the maintainer: the drive-and-claw example, "until the first one
     finishes", the same motor in both places, and Stop in the middle.
 
-## Steps, if accepted
+## Steps
 
 | Step | What                                                                                                                                                                       | Size   |
 | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
@@ -121,7 +129,8 @@ D3 (the same motor in two places is allowed, with a warning on the block).
   does, so "the longest part" can be seen.
 - Every level has a solution, checked by `levels.test.ts` as today; 14-4 has versions of its mat
   (the red line near and far), with a blind program.
-- The simulation side is built (15a); the levels wait for D1 to D6 and step 15b.
+- The simulation side is built (15a); ~~the levels wait for D1 to D6 and step 15b~~ ➡️ D1 to D6
+  were accepted on 2026-12-07, so the levels wait only for step 15b.
 
 ## Consequences
 
