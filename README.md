@@ -60,7 +60,7 @@ from above or in 3D (the picture at the top). The mat here, _Harbour Town_, was 
 ([its source](scripts/docs-pictures/readme-mat/)): deliver each coloured parcel from the
 warehouse to the house of the same colour, following the black line along the white roads.
 
-### Learn: 137 levels, one step at a time
+### Learn: 139 levels, one step at a time
 
 <p align="center">
   <img src="docs/images/readme/learn-all.webp" width="880"
@@ -132,7 +132,7 @@ What works today:
   the real robot may end, from its measured drift. **Path**: click points on the mat and they
   become "turn" and "move" blocks on the Blocks page. Robots and mats are saved on this
   computer, or on GitHub with the same setup as programs.
-- **Learn** (`/learn`): a course of 137 levels in 16 units, from building the claw robot to
+- **Learn** (`/learn`): a course of 139 levels in 16 units, from building the claw robot to
   competition tables with a score sheet. Each level is a small problem on a mat, with its goal,
   hints and stars; the program runs in the browser and is shown in 3D, and the same program runs
   on the real robot. Progress stays in the browser and can be saved to a file. **Make your own

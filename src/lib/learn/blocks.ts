@@ -394,3 +394,9 @@ export const waitMessage = (word = 'go'): BlockState => ({
   type: MESSAGE_BLOCKS.wait,
   inputs: { MESSAGE: { shadow: { type: 'text', fields: { TEXT: word } } } },
 });
+
+/** "last message" (ADR 0026): what the other robot is sending now, or None. */
+export const lastMessage = (): BlockState => ({ type: MESSAGE_BLOCKS.last });
+
+/** A word, as a block of its own (to compare with). */
+export const word = (text: string): BlockState => ({ type: 'text', fields: { TEXT: text } });
