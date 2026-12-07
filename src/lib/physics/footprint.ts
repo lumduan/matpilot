@@ -149,8 +149,21 @@ const dot = (p: Point, n: Point) => p.x * n.x + p.y * n.y;
  * nearest point on the outline); `null` when they do not overlap.
  */
 export function contactWith(robot: PlacedBox, f: Footprint): Contact | null {
-  const corners = boxCorners(robot);
   const ra = robot.headingDeg * RAD;
+  // Far apart: the circles round the two cannot meet, so neither can they. The full test runs
+  // every step against every object (and, with two robots, the other robot), so this saves most of
+  // it; the answer is the same.
+  {
+    const hx = (robot.maxX - robot.minX) / 2;
+    const hy = (robot.maxY - robot.minY) / 2;
+    const mx = (robot.minX + robot.maxX) / 2;
+    const my = (robot.minY + robot.maxY) / 2;
+    const bx = robot.x + mx * Math.cos(ra) - my * Math.sin(ra);
+    const by = robot.y + mx * Math.sin(ra) + my * Math.cos(ra);
+    const reach = Math.hypot(hx, hy) + (f.round ? f.halfL : Math.hypot(f.halfL, f.halfW));
+    if (Math.hypot(bx - f.cx, by - f.cy) > reach + 1e-9) return null;
+  }
+  const corners = boxCorners(robot);
   const robotAxes = [
     { x: Math.cos(ra), y: Math.sin(ra) },
     { x: -Math.sin(ra), y: Math.cos(ra) },

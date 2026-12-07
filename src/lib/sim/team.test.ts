@@ -1,12 +1,21 @@
 /**
- * Two robots on one mat (research for ADR 0026): each runs its own program in its own
- * MicroPython, handed to run_task (ADR 0025), on one shared clock (./team.ts).
+ * Two robots on one mat (ADR 0026, step 16a): each runs its own program in its own MicroPython,
+ * handed to run_task (ADR 0025), on one shared clock (./team.ts).
  */
 import { loadMicroPython } from '@micropython/micropython-webassembly-pyscript';
 import { describe, expect, it } from 'vitest';
 import type { Pose, SimRobot } from './engine';
 import { runProgram, type LoadMicroPython, type SimInput, type SimResult } from './runner';
-import { RADIO_DELAY_MS, RADIO_TIMEOUT_MS, runTeam, type TeamMember } from './team';
+import {
+  RADIO_DELAY_MS,
+  RADIO_TIMEOUT_MS,
+  describeRadioData,
+  neverTouch,
+  runTeam,
+  type TeamMember,
+  type TeamResult,
+} from './team';
+import { TEAM_READS_PER_ROUND } from './runner';
 
 const ROBOT: SimRobot = {
   wheelDiameterMm: 56,
@@ -48,7 +57,13 @@ const input = (program: string, start: Pose, timeLimitMs = 20_000): SimInput => 
   },
 });
 
-const team = (a: string, b: string, timeLimitMs?: number, starts?: [Pose, Pose]) => {
+const team = (
+  a: string,
+  b: string,
+  timeLimitMs?: number,
+  starts?: [Pose, Pose],
+  everyRound = false,
+) => {
   const [startA, startB] = starts ?? [
     { xMm: 300, yMm: 250, headingDeg: 0 },
     { xMm: 300, yMm: 750, headingDeg: 0 },
@@ -57,7 +72,7 @@ const team = (a: string, b: string, timeLimitMs?: number, starts?: [Pose, Pose])
     { name: 'robot A', input: input(a, startA, timeLimitMs) },
     { name: 'robot B', input: input(b, startB, timeLimitMs) },
   ];
-  return runTeam(load, members);
+  return runTeam(load, members, { everyRound });
 };
 
 const printed = (result: SimResult) =>
@@ -178,6 +193,7 @@ run_task(main())`;
     expect(gap).toBeLessThan(100);
     // Symmetric: each stopped as far from the middle (700) as the other.
     expect(700 - last(a!.result).xMm).toBeCloseTo(last(b!.result).xMm - 700, 0);
+    expect(neverTouch(run)).toEqual({ passed: true, first: null });
   });
 
   it('meets the other robot as a solid: it cannot drive through it', async () => {
@@ -189,6 +205,9 @@ run_task(main())`;
     const [a, b] = run.robots;
     const touched = a!.result.physics!.contacts.find((c) => c.what === 'robot B');
     expect(touched).toBeDefined();
+    // Once in the team's touches, though each robot noted it.
+    expect(run.touches).toEqual([{ at: touched!.t, robots: ['robot A', 'robot B'] }]);
+    expect(neverTouch(run)).toEqual({ passed: false, first: run.touches[0] });
     // Never more than a step's overlap.
     for (let i = 0; i < a!.result.frames.length; i++) {
       const gap = b!.result.frames[i]!.pose.xMm - 60 - (a!.result.frames[i]!.pose.xMm + 60);
@@ -237,6 +256,116 @@ run_task(main())`,
     const lastSeen = Number(lines[3]!.split(' ')[0]);
     expect(lastSeen - stopped).toBeGreaterThan(RADIO_TIMEOUT_MS);
     expect(lastSeen - stopped).toBeLessThan(RADIO_TIMEOUT_MS + RADIO_DELAY_MS + 20);
+  });
+
+  it('stops a loop that never waits, which would never let the round end', async () => {
+    const run = await team(
+      `radio = BLERadio(observe_channels=[1])
+async def main():
+    while radio.observe(1) != 'go':
+        pass
+run_task(main())`,
+      `async def main():\n    await robot.straight(200)\nrun_task(main())`,
+    );
+    const [a, b] = run.robots;
+    expect(a!.result.end).toEqual({
+      reason: 'unsupported',
+      what: 'a loop that never waits, in a team of robots',
+    });
+    expect(a!.endedAt).toBe(0);
+    expect(ends(b!.result)).toBe('finished');
+    expect(last(b!.result).xMm).toBeCloseTo(500, 0);
+    // Reading on is fine for a while: a loop of reads that ends.
+    const reads = await team(
+      `async def main():
+    for i in range(${TEAM_READS_PER_ROUND - 10}):
+        robot.distance()
+    print('read')
+run_task(main())`,
+      `async def main():\n    await wait(10)\nrun_task(main())`,
+    );
+    expect(printed(reads.robots[0]!.result)).toEqual(['read']);
+  });
+
+  it('logs each message once, with who heard it and when', async () => {
+    const run = await team(
+      `radio = BLERadio(broadcast_channel=1)
+async def main():
+    for i in range(20):
+        await radio.broadcast('go')
+    await wait(200)
+    await radio.broadcast(('red', 3))
+    await wait(300)
+run_task(main())`,
+      `radio = BLERadio(observe_channels=[1])
+async def main():
+    while radio.observe(1) != ('red', 3):
+        await wait(10)
+run_task(main())`,
+    );
+    // Broadcasting the same data again is the same message.
+    expect(run.messages.map(({ from, channel, text }) => ({ from, channel, text }))).toEqual([
+      { from: 'robot A', channel: 1, text: "'go'" },
+      { from: 'robot A', channel: 1, text: "('red', 3)" },
+    ]);
+    for (const message of run.messages) {
+      expect(message.heard).toHaveLength(1);
+      expect(message.heard[0]!.by).toBe('robot B');
+      expect(message.heard[0]!.at - message.at).toBeGreaterThanOrEqual(RADIO_DELAY_MS);
+    }
+    expect(run.robots[1]!.endedAt).toBe(run.messages[1]!.heard[0]!.at);
+    expect(run.robots.map((robot) => robot.waitingSince)).toEqual([null, null]);
+  });
+
+  it('runs the same when a waiting robot skips its turns as when every robot takes every turn', async () => {
+    // A newer command on the drive base, from the other part, ends the first part's move at
+    // once: the robot must take its turn the round after a command, waiting or not.
+    const parts = `async def drive():
+    await robot.straight(500)
+    print('first move ended', watch.time())
+
+async def takeover():
+    await wait(400)
+    await robot.straight(-100)
+    print('second move ended', watch.time())
+
+async def main():
+    await multitask(drive(), takeover())
+    await hub.speaker.beep(500, 250)
+    await hub.display.text('ok', 100, 20)
+    print('done', watch.time())
+run_task(main())`;
+    const withHub = `from pybricks.hubs import PrimeHub\nhub = PrimeHub()\n${parts}`;
+    const listener = `radio = BLERadio(broadcast_channel=2, observe_channels=[1])
+async def main():
+    seen = 0
+    while watch.time() < 3000:
+        if await eye.distance() < 300:
+            seen += 1
+        await wait(30)
+    await radio.broadcast(seen)
+    print('seen', seen)
+run_task(main())`;
+    const pair = (everyRound: boolean) => team(withHub, listener, 6000, undefined, everyRound);
+    const [fast, slow] = [await pair(false), await pair(true)];
+    const whole = (result: TeamResult) => JSON.stringify(result);
+    expect(whole(fast)).toBe(whole(slow));
+    const lines = printed(fast.robots[0]!.result);
+    expect(lines[0]).toMatch(/^first move ended 4\d\d$/);
+    expect(lines.at(-1)).toMatch(/^done \d+$/);
+  });
+
+  it('shows data as Python would', () => {
+    // From the firmware's encoding (./pybricks.ts, MESSAGING): one value, or a tuple.
+    expect(describeRadioData('00a2676f')).toBe("'go'");
+    expect(describeRadioData('006103')).toBe('3');
+    expect(describeRadioData('0020')).toBe('True');
+    expect(describeRadioData('2040')).toBe('(True, False)');
+    expect(describeRadioData('62ff7f')).toBe('(32767,)');
+    expect(describeRadioData('64feffffff')).toBe('(-2,)');
+    expect(describeRadioData('840000c03f')).toBe('(1.5,)');
+    expect(describeRadioData('840000803f')).toBe('(1.0,)');
+    expect(describeRadioData('c2017f')).toBe("(b'\\x01\\x7f',)");
   });
 
   it('says a program that does not use run_task cannot run in a team', async () => {

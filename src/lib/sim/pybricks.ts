@@ -141,6 +141,18 @@ const TASKS = `import _sim
 _loop = [False]
 # The virtual time each round of run_task takes, ms (the engine's step).
 ROUND_MS = 5
+# In a team of robots (ADR 0026), each time a task gives the others a turn it tells the team's
+# runner what it waits for: a time, a move to end, a stall, or just the next round. The runner
+# then runs this robot's task again only when that may have happened (../sim/team.ts).
+_TEAM = _sim.team()
+# How many times a task has said what it waits for: a yield that said nothing waits a round.
+_wakes = [0]
+
+
+def wake_on(kind, arg=0):
+    _wakes[0] += 1
+    if _TEAM:
+        _sim.wake_on(kind, arg)
 
 
 def active():
@@ -158,9 +170,10 @@ class Owner:
         self.op = None
 
 
-def until(done, close=None, owner=None, result=None):
+def until(done, close=None, owner=None, result=None, kind='round', arg=0):
     # Yields a round at a time until done(); ended early, without stopping, by a newer command
-    # on the same owner; closed (its task cancelled), it calls close().
+    # on the same owner; closed (its task cancelled), it calls close(). kind and arg say what
+    # done() waits for, for a team's runner (wake_on).
     token = object()
     if owner is not None:
         owner.op = token
@@ -170,6 +183,7 @@ def until(done, close=None, owner=None, result=None):
                 return None
             if done():
                 break
+            wake_on(kind, arg)
             yield
     except GeneratorExit:
         if close is not None and (owner is None or owner.op is token):
@@ -185,14 +199,17 @@ def now_value(value):
 
 
 def after_one(value):
+    wake_on('round')
     yield
     return value
 
 
 def wait_until(end):
     # wait(0) gives the other tasks exactly one turn.
+    wake_on('time', end)
     yield
     while _sim.now() < end:
+        wake_on('time', end)
         yield
 
 
@@ -213,11 +230,14 @@ def handover(task):
 
 def step():
     # One round of the task handed over; True when it has ended.
+    before = _wakes[0]
     try:
         _main[0].send(None)
     except StopIteration:
         _loop[0] = False
         return True
+    if _wakes[0] == before:
+        wake_on('round')
     return False
 `;
 
@@ -264,6 +284,7 @@ def _multitask(tasks, race):
             for i in range(len(tasks)):
                 if done[i]:
                     continue
+                before = _tasks._wakes[0]
                 try:
                     tasks[i].send(None)
                 except StopIteration as stop:
@@ -272,6 +293,10 @@ def _multitask(tasks, race):
                     if race:
                         won = True
                         break
+                    continue
+                # A task that gave a turn without saying what it waits for waits a round.
+                if _tasks._wakes[0] == before:
+                    _tasks.wake_on('round')
             # With race, only a winner ends it (so no coroutines at all never ends, as on the hub).
             if won if race else all(done):
                 break
@@ -350,7 +375,7 @@ class Motor:
 
     def _await(self, wait):
         # Inside run_task: the move has started; its await lasts until it is done.
-        return _tasks.until(self._done, self._coast, self._owner) if wait else None
+        return _tasks.until(self._done, self._coast, self._owner, None, 'motor', self._port) if wait else None
 
     def angle(self):
         _sim.tick()
@@ -397,7 +422,7 @@ class Motor:
             port = self._port
             return _tasks.until(
                 lambda: _sim.motor_stall_reached(port), self._coast, self._owner,
-                lambda: round(_sim.motor_end_stall(port)))
+                lambda: round(_sim.motor_end_stall(port)), 'stall', port)
         return round(_sim.motor_run_until_stalled(self._port, speed))
 
     def dc(self, duty):
@@ -541,7 +566,7 @@ class DriveBase:
 
     def _await(self, wait):
         # Inside run_task: the move has started; its await lasts until the drive base is done.
-        return _tasks.until(_sim.drive_done, _sim.drive_stop, self._owner) if wait else None
+        return _tasks.until(_sim.drive_done, _sim.drive_stop, self._owner, None, 'drive') if wait else None
 
     def straight(self, distance, then=Stop.HOLD, wait=True):
         if _tasks.active():
@@ -635,7 +660,7 @@ class _Display:
         _sim.hub_event('display', str(text))
         if _tasks.active():
             end = _sim.now() + len(str(text)) * (on + off)
-            return _tasks.until(lambda: _sim.now() >= end, None, self._owner)
+            return _tasks.until(lambda: _sim.now() >= end, None, self._owner, None, 'time', end)
         _sim.wait(len(str(text)) * (on + off))
 
     def number(self, number):
@@ -664,7 +689,7 @@ class _Speaker:
             if duration < 0:
                 return None
             end = _sim.now() + duration
-            return _tasks.until(lambda: _sim.now() >= end, None, self._owner)
+            return _tasks.until(lambda: _sim.now() >= end, None, self._owner, None, 'time', end)
         if duration > 0:
             _sim.wait(duration)
 
@@ -900,6 +925,9 @@ class BLERadio:
     def observe(self, channel):
         if channel not in self._observe_channels:
             raise ValueError('channel not configured')
+        # A read: on the mat alone it costs 1 ms, as other reads do; in a team it counts towards
+        # the reads a robot may make in one round (../sim/runner.ts, TEAM_READS_PER_ROUND).
+        _sim.tick()
         encoded = _sim.radio_observe(channel)
         if not encoded:
             return None
@@ -921,6 +949,8 @@ class BLERadio:
 const SAFE_AFTER_HALT = new Set([
   'now',
   'halted',
+  // Only notes what a task waits for; whatever halted the run raised as it did.
+  'wake_on',
   'motor_stop',
   'drive_stop',
   'hub_event',
@@ -929,13 +959,17 @@ const SAFE_AFTER_HALT = new Set([
   'sensor_new',
 ]);
 
-/** `_sim.py`: each JavaScript call, then SystemExit once the simulation has halted. */
+/**
+ * `_sim.py`: each JavaScript call, then SystemExit once the simulation has halted. Each JavaScript
+ * function is looked up once, when the module is imported: looking it up on every call costs a
+ * trip into JavaScript of its own, and a run makes these calls tens of thousands of times.
+ */
 export function simModule(names: readonly string[]): string {
-  const lines = ['import _simjs', ''];
+  const lines = ['import _simjs', '', '_halted = _simjs.halted', ''];
   for (const name of names) {
-    lines.push(`def ${name}(*args):`, `    result = _simjs.${name}(*args)`);
-    if (!SAFE_AFTER_HALT.has(name))
-      lines.push('    if _simjs.halted():', '        raise SystemExit');
+    lines.push(`_js_${name} = _simjs.${name}`, '', '');
+    lines.push(`def ${name}(*args):`, `    result = _js_${name}(*args)`);
+    if (!SAFE_AFTER_HALT.has(name)) lines.push('    if _halted():', '        raise SystemExit');
     lines.push('    return result', '', '');
   }
   return lines.join('\n');

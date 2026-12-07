@@ -1,16 +1,16 @@
 /**
- * The runs played back in ADR 0026's mockup, made by the team runner (research). Skipped unless
- * TEAM_SCENARIOS is a file to write them to.
+ * The situations of unit 15's first levels (ADR 0026), as ADR 0026's mockup played them: two jobs,
+ * passing a message on, both waiting, and one lane with and without a message. Each runs the fast
+ * way, where a waiting robot skips its turn (./team.ts), and with every robot taking every turn:
+ * the two runs must be the same. Then what each situation shows.
  */
-import { writeFileSync } from 'node:fs';
 import { loadMicroPython } from '@micropython/micropython-webassembly-pyscript';
 import { describe, expect, it } from 'vitest';
 import type { Pose, SimRobot } from './engine';
 import type { LoadMicroPython, SimInput } from './runner';
-import { runTeam } from './team';
+import { ROUND_MS, neverTouch, runTeam, type TeamResult } from './team';
 import type { Solid } from '../physics/world';
 
-const OUT = process.env.TEAM_SCENARIOS;
 const ROBOT: SimRobot = {
   wheelDiameterMm: 56,
   trackMm: 112,
@@ -180,53 +180,78 @@ const input = (scenario: Scenario, robot: Robot): SimInput => ({
   physics: { solids: [...scenario.walls] },
 });
 
-describe.skipIf(!OUT)('the mockup’s runs', () => {
-  it('writes them', async () => {
-    const all = [];
-    for (const scenario of SCENARIOS) {
-      const run = await runTeam(
-        load,
-        scenario.robots.map((robot, i) => ({
-          name: i === 0 ? 'robot A' : 'robot B',
-          input: input(scenario, robot),
-        })),
-      );
-      all.push({
-        id: scenario.id,
-        limitMs: scenario.limitMs,
-        timeMs: run.timeMs,
-        walls: scenario.walls.map(({ name, xMm, yMm, lengthMm, widthMm }) => ({
-          name,
-          xMm,
-          yMm,
-          lengthMm,
-          widthMm,
-        })),
-        robots: run.robots.map((robot, i) => ({
-          name: robot.name,
-          python: input(scenario, scenario.robots[i]!).files[0]!.code,
-          end: robot.result.end.reason,
-          endedAt: robot.endedAt,
-          printed: robot.result.events
-            .filter((event) => event.kind === 'print')
-            .map(({ t, text }) => ({ t, text })),
-          touched: (robot.result.physics?.contacts ?? []).map(({ t, kind, what }) => ({
-            t,
-            kind,
-            what,
-          })),
-          frames: robot.result.frames
-            .filter((frame, j) => j % 2 === 0 || j === robot.result.frames.length - 1)
-            .map((frame) => [
-              frame.t,
-              Math.round(frame.pose.xMm * 10) / 10,
-              Math.round(frame.pose.yMm * 10) / 10,
-              Math.round(frame.pose.headingDeg * 10) / 10,
-            ]),
-        })),
-      });
+const run = (scenario: Scenario, everyRound = false) =>
+  runTeam(
+    load,
+    scenario.robots.map((robot, i) => ({
+      name: i === 0 ? 'robot A' : 'robot B',
+      input: input(scenario, robot),
+    })),
+    { everyRound },
+  );
+
+/** Everything a run gives, to compare two runs. */
+const whole = (result: TeamResult) => JSON.stringify(result);
+
+const runs = new Map<string, Promise<TeamResult>>();
+const fast = (id: string) => {
+  const scenario = SCENARIOS.find((each) => each.id === id)!;
+  if (!runs.has(id)) runs.set(id, run(scenario));
+  return runs.get(id)!;
+};
+const printed = (result: TeamResult, robot: number) =>
+  result.robots[robot]!.result.events.filter((event) => event.kind === 'print');
+
+describe('unit 15’s situations', () => {
+  it.each(SCENARIOS.map((scenario) => scenario.id))(
+    '%s: the same run when every robot takes every turn',
+    async (id) => {
+      const scenario = SCENARIOS.find((each) => each.id === id)!;
+      expect(whole(await fast(id))).toBe(whole(await run(scenario, true)));
+    },
+  );
+
+  it('two jobs: both finish, and the run takes the longer one’s time', async () => {
+    const result = await fast('two-jobs');
+    expect(result.robots.map((robot) => robot.result.end.reason)).toEqual(['finished', 'finished']);
+    const last = Math.max(...result.robots.map((robot) => robot.endedAt!));
+    // The round the last one ended in still moves every clock on.
+    expect(result.timeMs - last).toBeLessThanOrEqual(ROUND_MS);
+    expect(neverTouch(result).passed).toBe(true);
+  });
+
+  it('pass it on: the review can say who sent "go", and when the other heard it', async () => {
+    const result = await fast('pass-it-on');
+    expect(result.messages).toHaveLength(1);
+    const [go] = result.messages;
+    expect(go).toMatchObject({ from: 'robot A', channel: 1, text: "'go'" });
+    expect(go!.heard).toHaveLength(1);
+    expect(go!.heard[0]!.by).toBe('robot B');
+    expect(go!.heard[0]!.at - go!.at).toBeGreaterThanOrEqual(30);
+    expect(go!.heard[0]!.at - go!.at).toBeLessThan(50);
+    expect(printed(result, 1)[0]!.t).toBe(go!.heard[0]!.at);
+  });
+
+  it('both waiting: neither ever moves, and each waited for a message the whole run', async () => {
+    const result = await fast('both-waiting');
+    for (const robot of result.robots) {
+      expect(robot.endedAt).toBeNull();
+      expect(robot.result.end.reason).toBe('time');
+      expect(robot.waitingSince).toBe(0);
     }
-    writeFileSync(OUT!, JSON.stringify(all));
-    expect(all).toHaveLength(SCENARIOS.length);
+    expect(result.messages).toEqual([]);
+  });
+
+  it('one lane: taking turns, they never touch; without the message, they meet', async () => {
+    const turns = await fast('one-lane');
+    expect(neverTouch(turns)).toEqual({ passed: true, first: null });
+    expect(turns.robots.every((robot) => robot.result.end.reason === 'finished')).toBe(true);
+    const crash = await fast('one-lane-no-message');
+    const touch = neverTouch(crash);
+    expect(touch.passed).toBe(false);
+    expect(touch.first!.robots).toEqual(['robot A', 'robot B']);
+    expect(touch.first!.at).toBeGreaterThan(1000);
+    // Neither robot is waiting for a message: they are stuck against each other.
+    expect(crash.robots.map((robot) => robot.waitingSince)).toEqual([null, null]);
   });
 });

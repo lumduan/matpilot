@@ -183,8 +183,8 @@ export const MAX_PRINTED = 20_000;
 
 /**
  * A robot that shares the mat with other robots, each running its own program on its own hub
- * (research for ADR 0026, two robots; ./team.ts runs them). Its program must hand its work to
- * `run_task`: the team's runner then runs every robot's task a round at a time on one clock.
+ * (ADR 0026, two robots; ./team.ts runs them). Its program must hand its work to `run_task`: the
+ * team's runner then runs every robot's task a round at a time on one clock.
  */
 export interface TeamLink {
   /** The other robots, where they are now: they stop this robot, and its sensors see them. */
@@ -196,6 +196,52 @@ export interface TeamLink {
   };
 }
 
+/**
+ * Calls to the simulation that only read. Any other call during a team robot's turn (a move, a
+ * stop, a light, a message) may end an await of another of its tasks (a newer command on the same
+ * motor ends the older one's await), so that robot takes its turn again next round.
+ */
+const READ_ONLY_CALLS = new Set([
+  'now',
+  'halted',
+  'tick',
+  'team',
+  'wake_on',
+  'radio_observe',
+  'motor_angle',
+  'motor_speed',
+  'motor_done',
+  'motor_stall_reached',
+  'motor_stalled',
+  'drive_stalled',
+  'limit_speed',
+  'limit_acceleration',
+  'drive_setting',
+  'drive_limit',
+  'drive_distance',
+  'drive_angle',
+  'drive_done',
+  'sensor_color',
+  'sensor_hsv',
+  'sensor_value',
+  'xbox_value',
+  'xbox_buttons',
+]);
+
+/** What a team robot's task waits for, as it said when it gave a turn (./pybricks.ts, wake_on). */
+type Wake =
+  | { readonly kind: 'round' }
+  | { readonly kind: 'time'; readonly at: number }
+  | { readonly kind: 'drive' }
+  | { readonly kind: 'motor' | 'stall'; readonly port: PortName };
+
+/**
+ * In a team, the most reads (sensors, angles, the clock) one robot may make in one round. Time moves
+ * only between rounds, so a loop that reads without ever waiting would never let a round end; on
+ * the mat alone, each read costs 1 ms, so this many is a whole second of reading.
+ */
+export const TEAM_READS_PER_ROUND = 1000;
+
 /** One program's run, started; `runProgram` runs it to its end, a team a round at a time. */
 export interface ProgramRun {
   readonly sim: Simulation;
@@ -203,6 +249,11 @@ export interface ProgramRun {
   start(): 'ended' | 'handed-over';
   /** In a team: one round of the task handed over; true when the program has ended. */
   step(): boolean;
+  /**
+   * In a team: whether what the task waits for may have happened, so it must take its turn this
+   * round. A task that is not ready would only find it is still waiting (./team.ts).
+   */
+  ready(): boolean;
   /** In a team: where the other robots are now. */
   refresh(): void;
   /** Stops every motor the program made, as the firmware does when a program ends. */
@@ -330,6 +381,13 @@ export async function startProgram(
   let programDrive: SimResult['programDrive'] = null;
   let printed = 0;
   const ports = new Set<PortName>();
+  // In a team: the reads in this round so far (TEAM_READS_PER_ROUND).
+  let roundReads = 0;
+  // In a team: what the task waits for, said during its last turn; and whether that turn did
+  // anything but read. `null`: take a turn every round (before the first, or after a command).
+  let wakes: Wake[] = [];
+  let commanded = false;
+  let waitingFor: Wake[] | null = null;
 
   const mp = await load({
     ...(options.wasmUrl ? { url: options.wasmUrl } : {}),
@@ -376,11 +434,27 @@ export async function startProgram(
     now: () => sim.time,
     halted: () => sim.over || unsupported !== null,
     // In a team, time moves only between rounds, for every robot at once (./team.ts).
-    tick: () => (team ? undefined : sim.tick()),
+    tick: () => {
+      if (!team) sim.tick();
+      else if (++roundReads > TEAM_READS_PER_ROUND && unsupported === null)
+        unsupported = 'a loop that never waits, in a team of robots';
+    },
     wait: (ms: unknown) => {
       if (!blocks(true)) sim.wait(Number(ms));
     },
     team: () => team !== undefined,
+    wake_on: (kind: unknown, arg: unknown) => {
+      const what = String(kind);
+      wakes.push(
+        what === 'time'
+          ? { kind: 'time', at: Number(arg) }
+          : what === 'drive'
+            ? { kind: 'drive' }
+            : what === 'motor' || what === 'stall'
+              ? { kind: what, port: asPort(arg) }
+              : { kind: 'round' },
+      );
+    },
     radio_broadcast: (channel: unknown, data: unknown) =>
       team?.radio.broadcast(Number(channel), data ? String(data) : null, sim.time),
     radio_observe: (channel: unknown) => team?.radio.observe(Number(channel), sim.time) ?? '',
@@ -497,7 +571,18 @@ export async function startProgram(
     xbox_value: (index: unknown) => controllerNow().values[Number(index)] ?? 0,
     xbox_buttons: () => controllerNow().buttons.join(','),
   };
-  mp.registerJsModule('_simjs', bridge);
+  // In a team, a call that does more than read means the robot takes its turn next round.
+  const calls: Record<string, (...args: never[]) => unknown> = { ...bridge };
+  if (team) {
+    for (const [name, call] of Object.entries(bridge)) {
+      if (READ_ONLY_CALLS.has(name)) continue;
+      calls[name] = (...args: never[]) => {
+        commanded = true;
+        return (call as (...a: never[]) => unknown)(...args);
+      };
+    }
+  }
+  mp.registerJsModule('_simjs', calls);
   mp.FS.writeFile('/_sim.py', simModule(Object.keys(bridge)));
 
   mp.FS.mkdir('/pybricks');
@@ -523,9 +608,11 @@ export async function startProgram(
       } catch (error) {
         const text = error instanceof Error ? error.message : String(error);
         if (team && /TeamHandover/.test(text)) {
-          // pyimport gives the package, as `import pybricks._tasks` binds it.
+          // pyimport gives the package, as `import pybricks._tasks` binds it. The function is
+          // fetched once: each fetch makes a new JavaScript proxy of it, every round.
           const { _tasks: tasks } = mp.pyimport('pybricks') as { _tasks: { step: () => boolean } };
-          step = () => tasks.step();
+          const stepTask = tasks.step;
+          step = () => stepTask();
           return 'handed-over';
         }
         failed(error);
@@ -534,13 +621,34 @@ export async function startProgram(
     },
     step: () => {
       if (!step) return true;
+      roundReads = 0;
+      wakes = [];
+      commanded = false;
       try {
         return step() === true;
       } catch (error) {
         failed(error);
         return true;
+      } finally {
+        waitingFor = commanded || wakes.length === 0 ? null : wakes;
       }
     },
+    ready: () =>
+      waitingFor === null ||
+      waitingFor.some((wake) => {
+        switch (wake.kind) {
+          case 'round':
+            return true;
+          case 'time':
+            return sim.time >= wake.at;
+          case 'drive':
+            return sim.driveDone();
+          case 'motor':
+            return sim.motorDone(wake.port);
+          case 'stall':
+            return sim.stallReached(wake.port);
+        }
+      }),
     refresh: () => {
       if (!team) return;
       fixed.length = fixedSolids.length;
