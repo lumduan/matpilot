@@ -10,7 +10,7 @@
     with the other choices, they chose "All as recommended", for this ADR and
     [ADR 0025](0025-tasks.md), built in steps, each still open to change after the mockups are
     tried.
-  - ➡️ **Step 16a built 2026-12-07** (PR #PRNUM): the research's team runner, on `main`, about six
+  - ➡️ **Step 16a built 2026-12-07** (PR #180): the research's team runner, on `main`, about six
     times faster (two robots for 60 s on the mat: 1.3 s before, 0.22 s after, on this server), with
     what the page needs from a team's run: each robot's run, the touches, and the messages with
     who heard each and when. Nothing a child sees changed yet; 16c and 16d use it.
@@ -26,7 +26,7 @@
   - "Try it": a research prototype runs two robots in the simulation, on the branch
     `research/two-robots` (commit `22ed602`), not merged. What it found is below. ➡️ The
     maintainer asked on 2026-12-07 for the branch to be deleted; its two commits were carried
-    into step 16a's branch (PR #PRNUM), and the branch was then deleted the same day.
+    into step 16a's branch (PR #180), and the branch was then deleted the same day.
 - Date: 2026-12-07
 - Builds on:
   - [ADR 0025](0025-tasks.md) (Tasks): a robot in a team runs its program with `run_task`;
@@ -79,7 +79,7 @@ broadcasts on a channel, others observe it. Read from the firmware at the baseli
 it gives.
 
 Branch `research/two-robots`, commit `22ed602` (➡️ deleted 2026-12-07 at the maintainer's
-request; the same commits are in PR #PRNUM):
+request; the same commits are in PR #180):
 
 - **`src/lib/sim/team.ts`: the team runner.**
   - Each robot's program runs in its own MicroPython, as each robot has its own hub.
@@ -145,7 +145,7 @@ prototype, so each pushes its own copy), the 3D view and the run's review with t
 
 ## Step 16a: the team runner (built 2026-12-07)
 
-PR #PRNUM. The research's code (`src/lib/sim/team.ts`, the `BLERadio` port in
+PR #180. The research's code (`src/lib/sim/team.ts`, the `BLERadio` port in
 `src/lib/sim/pybricks.ts`, the run in parts in `src/lib/sim/runner.ts`) is on `main`, with these
 changes:
 
@@ -264,14 +264,14 @@ flowchart TD
     class U14,U15a,U15b goal
 ```
 
-| Step | What                                                                                                                                                                                                              | Needs                                                                  | Size   |
-| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------ |
-| 16a  | The team runner, from the research: faster, two robots' frames for the 3D view and the run's review, a team's goals checked. ➡️ Built 2026-12-07 (PR #PRNUM, [above](#step-16a-the-team-runner-built-2026-12-07)) | D4 (the research had it after 15b; the runner itself does not need it) | large  |
-| 16b  | One physics world for every robot (`MovableObjects` takes several robots), so they can hand a parcel over or push each other                                                                                      | D7                                                                     | large  |
-| 16c  | The message blocks (D3), their Python readers, Every block, the Docs; `BLERadio` cited in `src/lib/blocks/pybricks.ts`                                                                                            | 16a, ADR 0025 15b                                                      | medium |
-| 16d  | A Learn level with two robots: the switch (D2), both in the 3D view, goals for each robot, "the robots never touch", and the reason a run stopped ("both robots waited for a message the whole run")              | 16a, ADR 0025 15b                                                      | medium |
-| 16e  | Unit 15's levels (below), with solutions and blind programs, tested as every level is                                                                                                                             | 16c, 16d (16b for levels 6-7)                                          | medium |
-| 16f  | Checks on two real hubs (D8), recorded in compatibility.md                                                                                                                                                        | a second hub, 16c                                                      | small  |
+| Step | What                                                                                                                                                                                                            | Needs                                                                  | Size   |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------ |
+| 16a  | The team runner, from the research: faster, two robots' frames for the 3D view and the run's review, a team's goals checked. ➡️ Built 2026-12-07 (PR #180, [above](#step-16a-the-team-runner-built-2026-12-07)) | D4 (the research had it after 15b; the runner itself does not need it) | large  |
+| 16b  | One physics world for every robot (`MovableObjects` takes several robots), so they can hand a parcel over or push each other                                                                                    | D7                                                                     | large  |
+| 16c  | The message blocks (D3), their Python readers, Every block, the Docs; `BLERadio` cited in `src/lib/blocks/pybricks.ts`                                                                                          | 16a, ADR 0025 15b                                                      | medium |
+| 16d  | A Learn level with two robots: the switch (D2), both in the 3D view, goals for each robot, "the robots never touch", and the reason a run stopped ("both robots waited for a message the whole run")            | 16a, ADR 0025 15b                                                      | medium |
+| 16e  | Unit 15's levels (below), with solutions and blind programs, tested as every level is                                                                                                                           | 16c, 16d (16b for levels 6-7)                                          | medium |
+| 16f  | Checks on two real hubs (D8), recorded in compatibility.md                                                                                                                                                      | a second hub, 16c                                                      | small  |
 
 ## The lessons: unit 15, "Two robots, one team"
 
