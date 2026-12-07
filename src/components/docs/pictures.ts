@@ -101,7 +101,7 @@ export const PICTURES = {
       goal: [30.6, 31.4],
       view: [82.3, 17.2],
       blocks: [68.8, 70.9],
-      result: [30.6, 53.1],
+      result: [30.6, 53.7],
     },
   },
   'learn-maker': {
@@ -120,10 +120,10 @@ export const PICTURES = {
   'learn-map': {
     file: 'learn-map.webp',
     width: 952,
-    height: 1111,
+    height: 1127,
     marks: {
-      continue: [10.1, 15.4],
-      bubble: [14.3, 53.2],
+      continue: [10.1, 15.9],
+      bubble: [14.3, 53.9],
     },
   },
   'learn-tables': {
