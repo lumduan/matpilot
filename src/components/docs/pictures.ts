@@ -55,6 +55,16 @@ export const PICTURES = {
       python: [80.4, 92.5],
     },
   },
+  'blocks-when': {
+    file: 'blocks-when.webp',
+    width: 1155,
+    height: 500,
+    marks: {
+      when: [32.9, 54.2],
+      python: [78.6, 56.1],
+      run: [92.9, 94.5],
+    },
+  },
   'blocks-turn': {
     file: 'blocks-turn.webp',
     width: 351,

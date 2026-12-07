@@ -248,7 +248,13 @@ describe('every block, explained', () => {
       const item = toolboxBlockFor(block, items)!;
       // The drive base's settings show only in a program that drives.
       const drive = CONFIG_ONLY.has(block.type) ? [{ type: 'mp_move' }] : [];
-      const code = mainFile(block.type.startsWith('mp_setup') ? [] : [asStatement(item), ...drive]);
+      // A block that starts a stack of its own ("when …") goes beside the program.
+      const { kind: _kind, ...state } = item;
+      void _kind;
+      const code =
+        block.shape === 'hat'
+          ? mainFile([], [{ ...state, x: 0, y: 400 }])
+          : mainFile(block.type.startsWith('mp_setup') ? [] : [asStatement(item), ...drive]);
       expect(code, `${block.type}: ${block.python}`).toMatch(pythonPattern(block.python));
     }
   });

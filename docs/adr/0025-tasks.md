@@ -9,6 +9,9 @@
     how to go on; the maintainer chose "All as recommended": every open choice here and in
     [ADR 0026](0026-two-robots.md) as recommended, built in steps, each still open to change after
     the mockups are tried.
+  - ➡️ **Step 15c built 2026-12-07**: the "when ⟨question⟩" block (D1 C), asked for by the
+    maintainer that afternoon: "อยากได้ ทำต่อได้เลย" ("I want it, go ahead")
+    ([below](#step-15c-as-built-2026-12-07)).
   - ➡️ **Step 15d built 2026-12-07**: Learn unit 14, "Two things at once", seven levels
     ([below](#unit-14-as-built-2026-12-07)).
   - ➡️ **Step 15b built 2026-12-07**: the "at the same time" block, programs that run with
@@ -105,7 +108,7 @@ the build adds a real one).
 | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
 | 15a  | The simulation's `run_task`, `multitask` and awaitable moves, with tests that copy the firmware's own (`motor_cancel.py`, `basic.py`). ➡️ Built 2026-12-06, see the status                            | large  |
 | 15b  | The generator's async mode (D2), the "at the same time" block (D1 A), its Python reader, Every block, the Docs. ➡️ Built 2026-12-07, [below](#step-15b-as-built)                                      | large  |
-| 15c  | Event blocks (D1 C): sensor, hub button, controller button                                                                                                                                            | medium |
+| 15c  | Event blocks (D1 C): sensor, hub button, controller button. ➡️ Built 2026-12-07, [below](#step-15c-as-built-2026-12-07)                                                                               | medium |
 | 15d  | Learn unit 14, "Two things at once": the seven levels [below](#lessons-unit-14-two-things-at-once-planned-2026-12-07), planned 2026-12-07. ➡️ Built 2026-12-07, [below](#unit-14-as-built-2026-12-07) | medium |
 
 ## Lessons: unit 14, "Two things at once" (planned 2026-12-07)
@@ -203,7 +206,51 @@ the levels in the simulation:
   following a line with two sensors stops at the crossing line with `run_task` as without; on the
   mat, driving 300 mm while motor C turns two rotations takes under 80 % of doing them one after
   the other, and "until the first one finishes" ends an endless place when the drive ends.
-- Not yet: event blocks (15c), and the hardware checks of D6 on the maintainer's hub.
+- Not yet: ~~event blocks (15c)~~ ➡️ built the same day, [below](#step-15c-as-built-2026-12-07);
+  the hardware checks of D6 on the maintainer's hub.
+
+## Step 15c, as built (2026-12-07)
+
+D1 said "A first, then C"; the maintainer asked for C after trying A's lessons were planned: "อยาก
+ได้ ทำต่อได้เลย" ("I want it, go ahead"). The choices below were the agent's, following D1 to D6;
+each can change after the maintainer tries it.
+
+- **One block, any question** (`src/lib/blocks/events.ts`): "when ⟨…⟩", a hat like "when the
+  program starts", with a place for any true-or-false block. One block covers the sensor, the hub
+  button and the controller button, and a child uses the questions already learnt (unit 4). The
+  toolbox offers it ready-made: in Control with "hub button left is pressed", in Conditions with
+  "colour sensor sees red" and "distance closer than 100 mm", and in Controller (with a rumble
+  under "Y is pressed"); in Advanced › Flow for the detailed blocks.
+- **When it runs**: each time the question becomes true, the blocks under it run while the
+  program goes on; then it waits until the question is false again. So it counts a red line once,
+  however long the sensor sees red (Scratch's "when … >" hat does the same). If the question
+  becomes true again while its blocks still run, that time is missed: the blocks finish first.
+- **Until the program ends** (D1 C): the program and its "when" blocks run with
+  `run_task(multitask(main(), when_1(), …, race=True))`. `main()` is the first task, so when it
+  ends, the "when" blocks are cancelled and the `finally` stops every motor, as in every program.
+  A "when" block never ends by itself, so it cannot end the program early. The firmware facts
+  (`run_task` runs any iterable; `multitask` gives one; race cancels the others) are cited in the
+  module's header at v4.1.3.
+- **The Python**: each block is `async def when_1():` after `main()`, with
+  `while True:`, `while not question: await wait(10)`, its blocks, and
+  `while question: await wait(10)`. Its waiting loops always give the program a turn, so the
+  `await wait(0)` of D2 is never needed there. A "when" block makes the program run with
+  `run_task` (D2), like "at the same time"; a program without either keeps its Python.
+- **What the page says**: a problem when the block has no question, or is in another tab than
+  main; under "Good to know", when nothing is under it, or when the program has no blocks (it
+  would end before the "when" blocks get a turn).
+- **The reader** reads each `async def` after `main()` of that shape back into a "when" block, in
+  its old place on the workspace; a new function becomes a new block, and a deleted one removes
+  its block. The line that runs them is made from the blocks, so it is not read.
+- **Learn** counts a "when" block and the blocks under it as part of the program
+  (`src/lib/learn/program.ts`).
+- **Checked**: every toolbox block under a "when" block compiles, runs and reads back to the same
+  Python, and so do the toolbox's ready-made ones; on the mat, a robot driving over three red
+  stripes runs a "when red" block three times, a "when" block that adds 1 to a variable stops the
+  program's drive after the second stripe, and a "when" block that never ends stops with the
+  program.
+- Hardware checks for the maintainer: [compatibility.md](../compatibility.md) checks 38 and 39.
+- Not yet: lessons for it.
 
 ## Consequences
 

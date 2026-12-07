@@ -20,6 +20,7 @@ import {
 } from '../simple-toolbox';
 import { MAIN_TAB_ID, linkTab, type ProgramTab } from '../tabs';
 import { TASKS_BLOCK } from '../tasks';
+import { WHEN_BLOCK } from '../events';
 import {
   inputFlyout,
   outputFlyout,
@@ -185,8 +186,11 @@ function asStatements(items: readonly FlyoutItem[]): State[] {
     const { kind: _kind, ...state } = item;
     void _kind;
     const type = String(state.type);
+    // A "when" block starts a stack of its own: the test below puts every block under one.
     if (
-      ['mp_setup', 'mp_program', FUNCTION_BLOCKS.define, FUNCTION_BLOCKS.call].includes(type) ||
+      ['mp_setup', 'mp_program', WHEN_BLOCK, FUNCTION_BLOCKS.define, FUNCTION_BLOCKS.call].includes(
+        type,
+      ) ||
       type.startsWith('mp_setup_')
     ) {
       continue;
@@ -215,6 +219,19 @@ beforeAll(() => registerBlocks());
 afterEach(() => {
   for (const workspace of opened.splice(0)) workspace.dispose();
 });
+
+/** A "when" block with this question and these blocks under it, at (0, y). */
+const whenHat = (condition: State | null, blocks: State[], y = 600): State => {
+  const next = chain(blocks);
+  return {
+    type: WHEN_BLOCK,
+    x: 0,
+    y,
+    ...(condition ? { inputs: { CONDITION: { block: condition } } } : {}),
+    ...(next ? { next: { block: next } } : {}),
+  };
+};
+const HUB_LEFT: State = { type: 'mp_hub_button', fields: { BUTTON: 'LEFT' } };
 
 describe('Python back to blocks', () => {
   it('reads every toolbox block back to the same Python', () => {
@@ -277,6 +294,163 @@ describe('Python back to blocks', () => {
         expectRoundTrip(program);
       }
     }
+  });
+
+  it('reads every toolbox block back under a “when” block (ADR 0025, D1 C)', () => {
+    const NO_HUB = { hints: NO_HINTS, movement: null };
+    const groups: FlyoutItem[][] = [
+      outputFlyout(TOOLBOX_STATE),
+      inputFlyout(TOOLBOX_STATE),
+      movementFlyout(NO_HUB),
+      motorsFlyout(NO_HUB),
+      sensorsFlyout(NO_HUB),
+      conditionsFlyout(NO_HUB),
+      controllerFlyout(NO_HUB),
+      [...LIGHT_CONTENTS],
+      [...SOUND_CONTENTS],
+      [...CONTROL_CONTENTS],
+      [...OPERATOR_CONTENTS],
+      staticToolboxBlocks(),
+    ];
+    for (const group of groups) {
+      const program = openProgram([
+        {
+          name: 'main',
+          program: [{ type: 'mp_forever' }],
+          blocks: [whenHat(HUB_LEFT, asStatements(group))],
+        },
+      ]);
+      expect(generateTabs(program).runsTasks).toBe(true);
+      expectRoundTrip(program);
+    }
+  });
+
+  it('reads the toolbox’s ready-made “when” blocks back, each with its question', () => {
+    const NO_HUB = { hints: NO_HINTS, movement: null };
+    const hats = [
+      ...conditionsFlyout(NO_HUB),
+      ...controllerFlyout(NO_HUB),
+      ...CONTROL_CONTENTS,
+      ...staticToolboxBlocks(),
+    ].filter((item) => item.kind === 'block' && item.type === WHEN_BLOCK);
+    expect(hats.length).toBeGreaterThanOrEqual(5);
+    const program = openProgram([
+      {
+        name: 'main',
+        program: [{ type: 'mp_forever' }],
+        blocks: hats.map((item, index) => {
+          const { kind: _kind, ...state } = item;
+          void _kind;
+          return { ...state, x: 0, y: 600 + index * 200 };
+        }),
+      },
+    ]);
+    expectRoundTrip(program);
+  });
+});
+
+describe('Python back to “when” blocks (ADR 0025, D1 C)', () => {
+  const BEEP: State = { type: 'mp_sound_beep' };
+
+  function whenProgram(): ProgramTab[] {
+    return openProgram([
+      {
+        name: 'main',
+        program: [{ type: 'mp_wait_seconds', inputs: { SECONDS: num(5) } }],
+        blocks: [whenHat(HUB_LEFT, [BEEP], 700)],
+      },
+    ]);
+  }
+
+  function readBack(program: ProgramTab[], text: string) {
+    const read = readTabPython(program, MAIN_TAB_ID, text);
+    expect(read.problems).toEqual([]);
+    Blockly.Events.disable();
+    try {
+      Blockly.serialization.workspaces.load(read.state!, program[0]!.workspace);
+    } finally {
+      Blockly.Events.enable();
+    }
+    return read;
+  }
+
+  it('lets the “when” functions be edited, and reads a changed question and blocks', () => {
+    const program = whenProgram();
+    const edit = pythonForEditing(program, MAIN_TAB_ID);
+    const range = edit.editable[edit.editable.length - 1]!;
+    expect(edit.text.slice(range.from, range.to)).toContain('async def when_1():');
+    const text = edit.text
+      .replaceAll('Button.LEFT in hub.buttons.pressed()', 'Button.RIGHT in hub.buttons.pressed()')
+      .replace('        await hub.speaker.beep()\n', '        print("right")\n');
+    const read = readBack(program, text);
+    expect(read.unplaced).toEqual([]);
+    const hat = program[0]!.workspace.getBlocksByType(WHEN_BLOCK, false)[0]!;
+    // Where it was.
+    expect(hat.getRelativeToSurfaceXY().y).toBe(700);
+    const code = generateTabs(program).code;
+    expect(code).toContain(`async def when_1():
+    while True:
+        while not Button.RIGHT in hub.buttons.pressed():
+            await wait(10)
+        print('right')
+        while Button.RIGHT in hub.buttons.pressed():
+            await wait(10)
+`);
+  });
+
+  it('makes a “when” block from a new function, and removes one whose function is gone', () => {
+    const program = whenProgram();
+    const edit = pythonForEditing(program, MAIN_TAB_ID);
+    const added = edit.text.replace(
+      '\n\ntry:\n',
+      `
+
+async def when_2():
+    while True:
+        while not Button.RIGHT in hub.buttons.pressed():
+            await wait(10)
+        print("right")
+        while Button.RIGHT in hub.buttons.pressed():
+            await wait(10)
+
+
+try:
+`,
+    );
+    const read = readBack(program, added);
+    expect(read.unplaced).toHaveLength(1);
+    expect(program[0]!.workspace.getBlocksByType(WHEN_BLOCK, false)).toHaveLength(2);
+    expect(generateTabs(program).code).toContain(
+      'run_task(multitask(main(), when_1(), when_2(), race=True))',
+    );
+
+    // The new block has no place yet, so it is first: when_1. Delete the other one's function.
+    const again = pythonForEditing(program, MAIN_TAB_ID).text;
+    const start = again.indexOf('async def when_2():');
+    const end = again.indexOf('\n\n\ntry:') + 3;
+    expect(again.slice(start, end)).toContain('Button.LEFT');
+    readBack(program, again.slice(0, start) + again.slice(end));
+    expect(program[0]!.workspace.getBlocksByType(WHEN_BLOCK, false)).toHaveLength(1);
+    expect(generateTabs(program).code).toContain('Button.RIGHT in hub.buttons.pressed()');
+  });
+
+  it('says what is wrong with a “when” function of another shape', () => {
+    const program = whenProgram();
+    const edit = pythonForEditing(program, MAIN_TAB_ID);
+    const broken = edit.text.replace(
+      '        while Button.LEFT in hub.buttons.pressed():\n            await wait(10)\n',
+      '',
+    );
+    expect(problemsOf(program, MAIN_TAB_ID, broken).join('\n')).toContain(
+      'A “when” block is async def when_1(): with while True: in it',
+    );
+    const other = edit.text.replace(
+      '        while Button.LEFT in hub.buttons.pressed():\n',
+      '        while Button.RIGHT in hub.buttons.pressed():\n',
+    );
+    expect(problemsOf(program, MAIN_TAB_ID, other)).toEqual([
+      'Button.RIGHT in hub.buttons.pressed() | The last loop of a “when” block waits while its question is still true: while Button.LEFT in hub.buttons.pressed():',
+    ]);
   });
 });
 

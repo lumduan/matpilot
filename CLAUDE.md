@@ -108,7 +108,9 @@ entry in [NOTICE](NOTICE).
     Blockly block definitions (the detailed blocks in `definitions.ts`, the simple blocks in
     `simple-definitions.ts`, the Controller blocks in `controller-definitions.ts`, the function
     blocks in `functions.ts`, the shared-variable blocks in `shared.ts`, "switch on" in
-    `switch.ts`, "at the same time" in `tasks.ts` (ADR 0025: a program that uses it, or a robot's
+    `switch.ts`, "when ⟨question⟩" in `events.ts` (ADR 0025 D1 C: a stack of its own, each an
+    `async def when_1()` run beside `main()` by `run_task(multitask(…, race=True))`), "at the same
+    time" in `tasks.ts` (ADR 0025: a program that uses it, or a robot's
     in a team, runs with `run_task`, its Python made async by `async-python.ts`, whose list of the
     calls that give something to await is cited there: a new block that calls another Pybricks
     method that waits must be checked against it), the Messages blocks in `messages.ts` (ADR 0026

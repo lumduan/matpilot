@@ -19,6 +19,7 @@ import {
   MAX_FUNCTION_INPUTS,
   collectFunctions,
 } from '../functions';
+import { WHEN_BLOCK } from '../events';
 import { generateTabs, rule, type GenerateOptions } from '../generator';
 import { motorCount, moreMotorsMark } from '../more-motors';
 import { isDeviceType, type DeviceType } from '../pybricks';
@@ -61,8 +62,12 @@ const FUNCTIONS = 'Functions';
 const MAIN = 'Main';
 /** How main's program starts in a program that runs with run_task (../generator.ts). */
 const ASYNC_MAIN = 'async def main():\n';
-/** `run_task(main())`, on its own or in the try … finally that stops the motors. */
-const RUN_MAIN = 'run_task(main())';
+/**
+ * `run_task(main())`, or with the "when" blocks `run_task(multitask(main(), when_1(), …,
+ * race=True))` (../events.ts), on its own or in the try … finally that stops the motors. The
+ * blocks write it, so its list of "when" functions is not read.
+ */
+const RUN_MAIN = /^run_task\((?:main\(\)|multitask\(main\(\),.*\))\)$/;
 const RULE = /^# --- ([A-Za-z ]+?) -+$/;
 
 /** Where each section heading is: its title, and where its line starts and ends. */
@@ -278,6 +283,8 @@ export function readTabPython(
   const spans = new Map<string, { from: number; to: number }>();
   let mainBody: { from: number; to: number } | null = null;
   let asyncMain = false;
+  // "when" blocks (../events.ts): an async def after main(), each.
+  const whenDefs: SyntaxNode[] = [];
   for (let node = tree.topNode.firstChild; node; node = node.nextSibling) {
     if (node.name === 'Comment') {
       const match = RULE.exec(source.of(node));
@@ -301,12 +308,14 @@ export function readTabPython(
       const finallyWord =
         node.name === 'TryStatement' ? parts(node).find((part) => part.name === 'finally') : null;
       const runsMain =
-        source.compact(node) === RUN_MAIN ||
+        RUN_MAIN.test(source.compact(node)) ||
         (node.name === 'TryStatement' &&
           finallyWord !== undefined &&
-          statements(node.getChild('Body')!)
-            .map((each) => source.compact(each))
-            .join(';') === RUN_MAIN);
+          RUN_MAIN.test(
+            statements(node.getChild('Body')!)
+              .map((each) => source.compact(each))
+              .join(';'),
+          ));
       if (
         isAsyncDef(node) &&
         source.of(node.getChild('VariableName') ?? node) === 'main' &&
@@ -324,6 +333,8 @@ export function readTabPython(
         ) {
           program = program.slice(1);
         }
+      } else if (asyncMain && isAsyncDef(node)) {
+        whenDefs.push(node);
       } else if (asyncMain && runsMain) {
         // run_task(main()) runs it; the blocks write it.
       } else if (node.name === 'TryStatement' && finallyWord && program.length === 0) {
@@ -477,6 +488,7 @@ export function readTabPython(
     comments: editableComments(tree, source, [
       spans.get(FUNCTIONS),
       isMain ? (mainBody ?? spans.get(MAIN)) : undefined,
+      ...whenDefs.map((def) => ({ from: def.from, to: def.to })),
     ]),
   };
   const reader = new Reader(context);
@@ -487,6 +499,10 @@ export function readTabPython(
   const functionOrphans = reader.orphans;
   const mainBlocks = isMain ? reader.body(program, mainBody ?? spans.get(MAIN) ?? null) : [];
   const programComments = isMain ? [...functionOrphans, ...reader.orphans] : [];
+  reader.orphans = [];
+  const whens = whenDefs
+    .map((def) => reader.whenBlock(def))
+    .filter((block): block is BlockState => block !== null);
   problems.push(...reader.problems);
   if (problems.length > 0) return failed(problems.sort((a, b) => a.from - b.from));
 
@@ -495,8 +511,13 @@ export function readTabPython(
     blocks?: { languageVersion: number; blocks: BlockState[] };
     variables?: VariableState[];
   };
+  // The "when" blocks that ran (made Python) are replaced by what was read; others stay.
+  const oldWhens = isMain
+    ? tab.workspace.getBlocksByType(WHEN_BLOCK, true).filter((block) => block.isEnabled())
+    : [];
   const roots = [
     ...(isMain ? tab.workspace.getBlocksByType('mp_program', true).slice(0, 1) : []),
+    ...oldWhens,
     ...tab.workspace.getBlocksByType(FUNCTION_BLOCKS.define, false),
   ];
   const silent: BlockState[] = [];
@@ -522,7 +543,10 @@ export function readTabPython(
       ]),
   );
   const programId = roots[0]?.type === 'mp_program' ? roots[0].id : null;
-  const kept = (old.blocks?.blocks ?? []).filter((state) => state.type !== FUNCTION_BLOCKS.define);
+  const replacedWhens = new Set(oldWhens.map((block) => block.id));
+  const kept = (old.blocks?.blocks ?? []).filter(
+    (state) => state.type !== FUNCTION_BLOCKS.define && !replacedWhens.has(state.id ?? ''),
+  );
   const tops: BlockState[] = [];
   let silentPlaced = !silent.length;
   for (const state of kept) {
@@ -546,6 +570,18 @@ export function readTabPython(
     silentPlaced = true;
   }
   const unplaced: string[] = [];
+  // Each "when" block where the one before it in that place was; a new one has no place yet.
+  for (const [index, when] of whens.entries()) {
+    const before = oldWhens[index];
+    if (before) {
+      const at = before.getRelativeToSurfaceXY();
+      tops.push({ ...when, id: before.id, x: at.x, y: at.y });
+    } else {
+      const id = newId();
+      tops.push({ ...when, id, x: 24, y: 24 });
+      unplaced.push(id);
+    }
+  }
   for (const define of defines) {
     const name = String((define.fields as Record<string, unknown>).NAME);
     const before = oldDefines.get(name);

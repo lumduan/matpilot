@@ -16,6 +16,7 @@ import { SIMPLE_BLOCK_DEFINITIONS } from './simple-definitions';
 import { registerSwitchBlock } from './switch';
 import { registerTasksBlock } from './tasks';
 import { MESSAGE_BLOCK_DEFINITIONS } from './messages';
+import { WHEN_BLOCK_DEFINITIONS } from './events';
 import { upgradeWorkspace } from './upgrade';
 
 let registered = false;
@@ -32,6 +33,7 @@ export function registerBlocks(): void {
     ...SIMPLE_BLOCK_DEFINITIONS,
     ...CONTROLLER_BLOCK_DEFINITIONS,
     ...MESSAGE_BLOCK_DEFINITIONS,
+    ...WHEN_BLOCK_DEFINITIONS,
   ].filter((definition) => !Blockly.Blocks[definition.type]);
   Blockly.common.defineBlocksWithJsonArray(missing);
   registerFunctionBlocks();

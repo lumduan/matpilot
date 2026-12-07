@@ -18,6 +18,7 @@ import {
 } from './simple-toolbox';
 import { SWITCH_BLOCK } from './switch';
 import { TASKS_BLOCK } from './tasks';
+import { WHEN_BLOCK } from './events';
 
 export type FlyoutItem = Record<string, unknown> & {
   readonly kind: 'block' | 'label' | 'sep' | 'button';
@@ -272,6 +273,11 @@ export const TOOLBOX = {
               inputs: { CASE0: num(1), CASE1: num(2) },
             }),
             block(TASKS_BLOCK, { extraState: { parts: 2 } }),
+            block(WHEN_BLOCK, {
+              inputs: {
+                CONDITION: { block: { type: 'mp_hub_button', fields: { BUTTON: 'LEFT' } } },
+              },
+            }),
             block('controls_flow_statements'),
             block('mp_stop_program'),
             label('Conditions'),

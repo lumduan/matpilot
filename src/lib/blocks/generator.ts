@@ -63,6 +63,7 @@ import {
 import { registerSimpleGenerators } from './simple-generator';
 import { registerSwitchGenerator } from './switch';
 import { beginPartNames, registerTasksGenerator } from './tasks';
+import { WHEN_BLOCK, generateWhens, runLine, whenFunction, type WhenCode } from './events';
 import {
   ROBOT_A_CHANNELS,
   radioConfig,
@@ -115,8 +116,9 @@ export interface GeneratedProgram {
    */
   readonly warnings: readonly Problem[];
   /**
-   * The program runs with `run_task` (ADR 0025, D2): it uses "at the same time", or the options
-   * asked for it (a robot in a team, ADR 0026, D4). Its Python awaits (./async-python.ts).
+   * The program runs with `run_task` (ADR 0025, D2): it uses "at the same time" or a "when"
+   * block (./events.ts), or the options asked for it (a robot in a team, ADR 0026, D4). Its
+   * Python awaits (./async-python.ts).
    */
   readonly runsTasks: boolean;
   /** The program sends or hears messages (the Messages blocks, ADR 0026 D3). */
@@ -274,9 +276,11 @@ export function registerGenerators(): void {
   registerMessageGenerators();
 
   // Set-up blocks become the Config and Setup sections (generateProgram), not statements.
+  // "when …" blocks become functions of their own (./events.ts), made in generateTabs.
   for (const type of [
     'mp_setup',
     'mp_program',
+    WHEN_BLOCK,
     ...Object.values(DEVICES).map((device) => device.setupBlock),
   ]) {
     forBlock[type] = () => '';
@@ -839,7 +843,7 @@ function nameClashes(code: TabCode, modules: readonly string[]): DraftProblem[] 
 
 /** Puts each problem in the tab its block is in. */
 /** Blocks that start a stack and run: the program, "set up", and "define". */
-const STACK_STARTS = new Set(['mp_program', 'mp_setup', FUNCTION_BLOCKS.define]);
+const STACK_STARTS = new Set(['mp_program', 'mp_setup', WHEN_BLOCK, FUNCTION_BLOCKS.define]);
 
 /** The words a block shows, shortened, to name it in a message. */
 function blockLabel(block: Blockly.Block): string {
@@ -990,6 +994,13 @@ export function generateTabs(
           message: '“when the program starts” belongs in the main tab. Delete this one.',
         });
       }
+      for (const block of tab.workspace.getBlocksByType(WHEN_BLOCK, false)) {
+        problems.push({
+          tabId: tab.id,
+          blockId: block.id,
+          message: '“when …” blocks belong in the main tab, beside “when the program starts”.',
+        });
+      }
       for (const block of tab.workspace.getBlocksByType('mp_setup', false)) {
         problems.push({
           tabId: tab.id,
@@ -1022,17 +1033,31 @@ export function generateTabs(
       (device, index) => devices.findIndex((d) => d.variableId === device.variableId) === index,
     );
     const program = programs[0];
+    // "when …" blocks (ADR 0025, D1 C) run beside the program, in the main tab.
+    const whenHats = main.workspace
+      .getBlocksByType(WHEN_BLOCK, true)
+      .filter((block) => block.isEnabled());
     // The program and every function, in every tab: what the program may run.
     const roots = [
       ...(program ? [program] : []),
+      ...whenHats,
       ...tabs.flatMap((tab) => enabledDefinitions(tab)),
     ];
     problems.push(...usageProblems(roots, devices));
     const movement = movementSettings(roots, problems, robotMovement(options.robot));
     let body = '';
+    let whens: WhenCode[] = [];
     const deviceNames = new Map<string, string>();
     const mainCode = generateTab(main, functions, globals, () => {
       if (program) body = g.blockToCode(program) as string;
+      whens = generateWhens(whenHats);
+      if (program && whens.length > 0 && body.trim() === '') {
+        needs.blockWarnings.push({
+          blockId: program.id,
+          message:
+            'The program ends as soon as it starts, so the “when” blocks never get a turn. Put the blocks that run, or a “repeat forever”, under “when the program starts”.',
+        });
+      }
       for (const device of unique) {
         deviceNames.set(device.variableId, g.getVariableName(device.variableId));
       }
@@ -1194,6 +1219,12 @@ export function generateTabs(
       mainTab = { ...mainTab, functions: mainTab.functions.map(turned) };
       otherTabs = otherTabs.map((code) => ({ ...code, functions: code.functions.map(turned) }));
       body = turned(body);
+      // A "when" block's question and blocks await too; its own waiting loops always give a turn.
+      whens = whens.map((when) => ({
+        ...when,
+        condition: awaited(when.condition),
+        body: turned(awaited(when.body)),
+      }));
       if (turns || /(?<![\w.])wait\(/.test(body)) need('pybricks.tools', 'wait');
       need('pybricks.tools', 'run_task');
     }
@@ -1207,6 +1238,15 @@ export function generateTabs(
     const mainGlobals = [...mainTab.variableNames, ...globals].filter((each) =>
       assignsName(main_, each),
     );
+    // Each "when" block is a function of its own, after main(), with `global` the same way.
+    const whenLines = whens.flatMap((when) => [
+      whenFunction(
+        when,
+        [...mainTab.variableNames, ...globals].filter((each) => assignsName(when.body, each)),
+      ),
+      '',
+      '',
+    ]);
     const program_ = runsTasks
       ? [
           'async def main():',
@@ -1214,9 +1254,10 @@ export function generateTabs(
           g.prefixLines(main_, INDENT),
           '',
           '',
+          ...whenLines,
         ]
       : [];
-    const run = runsTasks ? 'run_task(main())' : main_;
+    const run = runsTasks ? runLine(whens) : main_;
     const mainLines = [
       ...program_,
       ...(motors.length > 0 ? ['try:', g.prefixLines(run, INDENT), 'finally:', ...stops] : [run]),

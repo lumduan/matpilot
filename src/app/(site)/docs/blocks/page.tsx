@@ -152,6 +152,49 @@ export default function BlocksDocs() {
         />
       </section>
 
+      <section className="doc-section" aria-labelledby="when-title">
+        <h2 id="when-title">When something happens</h2>
+        {/* run_task and multitask: Pybricks v4.1.3, cited in src/lib/blocks/events.ts (ADR 0025,
+            D1 C). */}
+        <p>
+          A <strong>when</strong> block starts a stack of its own, beside{' '}
+          <strong>when the program starts</strong>. It keeps asking its question while the program
+          goes on, and each time the answer becomes true, the blocks under it run. It is in{' '}
+          <strong>Control</strong>, and ready-made with a sensor in <strong>Conditions</strong> and
+          with a button in <strong>Controller</strong>.
+        </p>
+        <ul className="doc-notes">
+          <li>
+            After its blocks it waits until the question is false again, so a robot that drives over
+            one red line runs them once, however long the sensor sees red.
+          </li>
+          <li>
+            It stops when the program ends. Keep the program going, with{' '}
+            <strong>repeat forever</strong> or blocks that take a while: a program that ends at once
+            gives the “when” blocks no time, and the page says so under “Good to know”.
+          </li>
+          <li>
+            A “when” block can change a variable that the program waits for: count the red lines,
+            and stop after the third.
+          </li>
+          <li>
+            In Python each one is an <code>async def</code> after <code>main()</code>, and the last
+            line runs them all with <code>multitask</code> until <code>main()</code> ends. Like{' '}
+            <strong>at the same time</strong>, it makes the program run with <code>run_task</code>.
+          </li>
+        </ul>
+        <Shot
+          name="blocks-when"
+          alt="The program drives for 3 seconds; beside it, “when colour sensor D sees red” plays a beep. Its Python: async def main, async def when_1 with its two waiting loops, and run_task(multitask(main(), when_1(), race=True))."
+          caption="The robot drives for 3 seconds and beeps at each red line it crosses."
+          marks={[
+            { at: 'when', label: 'Each time the sensor comes to red, the beep plays.' },
+            { at: 'python', label: 'The “when” block is a function of its own.' },
+            { at: 'run', label: 'It runs beside main() until main() ends.' },
+          ]}
+        />
+      </section>
+
       <section className="doc-section" aria-labelledby="messages-title">
         <h2 id="messages-title">Messages between robots</h2>
         {/* BLERadio: Pybricks v4.1.3, cited in src/lib/blocks/pybricks.ts (ADR 0026). */}
