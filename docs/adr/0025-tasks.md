@@ -250,7 +250,30 @@ each can change after the maintainer tries it.
   program's drive after the second stripe, and a "when" block that never ends stops with the
   program.
 - Hardware checks for the maintainer: [compatibility.md](../compatibility.md) checks 38 and 39.
-- Not yet: lessons for it.
+- ~~Not yet: lessons for it.~~ ➡️ Unit 16, built the same day, [below](#unit-16-as-built-2026-12-07).
+
+## Unit 16, as built (2026-12-07)
+
+Learn unit 16, "When something happens" (`src/lib/learn/units/events.ts`), four levels, each one
+idea about events with an everyday example. Not asked for separately: the maintainer asked for the
+block, and lessons followed units 14 and 15's way.
+
+| Level                    | Kind    | What the robot does                                                                                  | The idea                                                         |
+| ------------------------ | ------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| 16-1 Stop at the tape    | build   | Drives its usual route; "when the sensor sees red: stop the program" stops it at a road crew's tape. | React at any moment, whatever the program is doing (a doorbell). |
+| 16-2 It drove on!        | fix     | "stop moving" in the "when" block stops the wheels, and the program turns and drives on.             | "stop moving" against "stop the program".                        |
+| 16-3 Count the crossings | build   | A "when" block adds 1 to "crossings" at each red crossing; the program drives until it is 3.         | Count what happens, with a variable the program waits for.       |
+| 16-4 Wide or thin?       | predict | Counts a wide red mat and a thin line, and stops at 2: where?                                        | Once each time it becomes true, not all the time it is true.     |
+
+- 16-1 and 16-3 have a second version of the mat (the tape round the corner; crossings far apart),
+  each with a blind program that the second version catches. Their goals need no "use a when
+  block": with the blocks they offer, only a "when" block can look.
+- A level gives its "when" stacks in `defines` and `solutionDefines`, beside its blocks of your
+  own: both are stacks beside the program.
+- A goal zone is painted on the mat, so it ends where the red begins: painted over a stripe, it
+  hid it from the sensor (found while building 16-3).
+- Made levels can offer the blocks too ([ADR 0023](0023-make-your-own-level.md) D19, file version
+  6), so "Make your own version" keeps 16-4's program.
 
 ## Consequences
 

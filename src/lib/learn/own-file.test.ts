@@ -87,7 +87,7 @@ describe('a made level’s file', () => {
   it('refuses what is not a level, or is from a newer MatPilot, or is too large', () => {
     expect(refused('{')).toBe('This file is not a MatPilot level (it is not JSON).');
     expect(refused('{"format":"matpilot-mat"}')).toBe('This file is not a MatPilot level.');
-    expect(refused('{"format":"matpilot-level","version":6}')).toMatch(/newer MatPilot/);
+    expect(refused('{"format":"matpilot-level","version":7}')).toMatch(/newer MatPilot/);
     expect(refused(' '.repeat(MAX_LEVEL_FILE_BYTES + 1))).toMatch(/too large/);
   });
 
@@ -594,6 +594,17 @@ describe('a level file with a competition table’s goals and points (ADR 0023 D
     };
     data.level.goals[data.level.goals.length - 1] = { kind: 'light-blinks', times: 0 };
     expect(refused(JSON.stringify(data))).toContain('number of times');
+  });
+
+  it('is version 6 with unit 16’s blocks, and opens as it was saved (D19)', () => {
+    const base = full();
+    for (const id of ['start-stop', 'wait-until', 'when', 'stop-program']) {
+      const changed: OwnLevel = { ...base, blocks: [...base.blocks, id] };
+      // Proved again: the blocks offered are part of what a pass is (D11).
+      const level: OwnLevel = { ...changed, provedFor: fingerprint(changed) };
+      expect(JSON.parse(levelFileText(level, NOW)).version, id).toBe(6);
+      expect(parseLevelFile(levelFileText(level, NOW)), id).toEqual({ ok: true, level });
+    }
   });
 
   it('refuses points it cannot have, and drops a bonus that also waits for a job', () => {

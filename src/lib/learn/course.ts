@@ -7,6 +7,7 @@ import type { Level, Unit } from './level';
 import { BUILD } from './units/build';
 import { CLAW_UNIT } from './units/claw';
 import { CONTROLLER_UNIT } from './units/controller';
+import { EVENTS } from './units/events';
 import { FUNCTIONS } from './units/functions';
 import { INPUTS } from './units/inputs';
 import { LINES } from './units/lines';
@@ -38,6 +39,7 @@ export const UNITS: readonly Unit[] = [
   TABLES,
   TOGETHER,
   TEAM,
+  EVENTS,
 ];
 
 /** Every level, in the course's order. */

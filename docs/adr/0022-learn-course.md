@@ -147,24 +147,25 @@ They also asked for an emphasis on code through problem solving, "เช่น �
 
 ## The units
 
-| #   | Unit                  | What it teaches                                                                                                                                       |
-| --- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0   | Build your robot      | Build the claw robot from its steps; ports                                                                                                            |
-| 1   | First moves           | Millimetres and degrees, pushing a parcel, a fix, a prediction                                                                                        |
-| 2   | Loops                 | Repeat: squares, zigzags, rounds                                                                                                                      |
-| 3   | Sensors and decisions | Colours and walls; if and else; wait until                                                                                                            |
-| 4   | Lines                 | Follow a road; find your place on a line                                                                                                              |
-| 5   | Your own blocks       | Functions and tabs                                                                                                                                    |
-| 6   | Variables             | Count, remember, choose from what was seen (WRO's random colours)                                                                                     |
-| 7   | The claw              | Grab, carry, put down                                                                                                                                 |
-| 8   | The controller        | Drive with the Xbox controller (fun and testing; RoboMission is not driven by hand)                                                                   |
-| 9   | Make it sure          | Starting areas, time, resets, nine runs in ten                                                                                                        |
-| 10  | The mission           | A WRO RoboMission Elementary style mission                                                                                                            |
-| 11  | Blocks with inputs    | A block of your own that takes a number: one block for a job of any size (added 2026-12-04)                                                           |
-| 12  | The parking sensor    | A distance sensor at the back, as cars have: back up until the wall is close (added 2026-12-05)                                                       |
-| 13  | Competition tables    | WRO-style tables with a score sheet and a time limit (described below; added 2026-12-05)                                                              |
-| 14  | Two things at once    | Built 2026-12-07, 7 levels: one robot doing two things at once ([ADR 0025](0025-tasks.md), step 15d); 132 levels in 15 units                          |
-| 15  | Two robots, one team  | Built 2026-12-07, 7 levels: two robots, each with its own program, and messages between them ([ADR 0026](0026-two-robots.md)); 139 levels in 16 units |
+| #   | Unit                   | What it teaches                                                                                                                                         |
+| --- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0   | Build your robot       | Build the claw robot from its steps; ports                                                                                                              |
+| 1   | First moves            | Millimetres and degrees, pushing a parcel, a fix, a prediction                                                                                          |
+| 2   | Loops                  | Repeat: squares, zigzags, rounds                                                                                                                        |
+| 3   | Sensors and decisions  | Colours and walls; if and else; wait until                                                                                                              |
+| 4   | Lines                  | Follow a road; find your place on a line                                                                                                                |
+| 5   | Your own blocks        | Functions and tabs                                                                                                                                      |
+| 6   | Variables              | Count, remember, choose from what was seen (WRO's random colours)                                                                                       |
+| 7   | The claw               | Grab, carry, put down                                                                                                                                   |
+| 8   | The controller         | Drive with the Xbox controller (fun and testing; RoboMission is not driven by hand)                                                                     |
+| 9   | Make it sure           | Starting areas, time, resets, nine runs in ten                                                                                                          |
+| 10  | The mission            | A WRO RoboMission Elementary style mission                                                                                                              |
+| 11  | Blocks with inputs     | A block of your own that takes a number: one block for a job of any size (added 2026-12-04)                                                             |
+| 12  | The parking sensor     | A distance sensor at the back, as cars have: back up until the wall is close (added 2026-12-05)                                                         |
+| 13  | Competition tables     | WRO-style tables with a score sheet and a time limit (described below; added 2026-12-05)                                                                |
+| 14  | Two things at once     | Built 2026-12-07, 7 levels: one robot doing two things at once ([ADR 0025](0025-tasks.md), step 15d); 132 levels in 15 units                            |
+| 15  | Two robots, one team   | Built 2026-12-07, 7 levels: two robots, each with its own program, and messages between them ([ADR 0026](0026-two-robots.md)); 139 levels in 16 units   |
+| 16  | When something happens | Built 2026-12-07, 4 levels: the "when" block, which reacts while the program does its job ([ADR 0025](0025-tasks.md), step 15c); 143 levels in 17 units |
 
 Unit 1 was built first (7 levels), then unit 2 the same day (5 levels: round the block, up the
 stairs, a loop to fix, a loop to predict, and a loop inside a loop), then unit 3 (5 levels: drive

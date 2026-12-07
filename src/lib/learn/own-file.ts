@@ -36,10 +36,11 @@ export const LEVEL_FILE_FORMAT = 'matpilot-level';
  * The newest version this page reads and writes. Version 2 (ADR 0023, amended) adds versions of
  * the mat and predict levels; version 3, recordings, blocks of your own and guides (D14-D16);
  * version 4, the competition tables' goals and points (D17); version 5, unit 14's: "at the same
- * time", the hub's light, and the goals "ends by itself" and "the light changes" (D18). A level is
- * written in the lowest version that holds it, so a page loaded before opens it.
+ * time", the hub's light, and the goals "ends by itself" and "the light changes" (D18); version 6,
+ * unit 16's blocks: "when …", "stop the program", start and stop moving, "wait until" (D19). A
+ * level is written in the lowest version that holds it, so a page loaded before opens it.
  */
-export const LEVEL_FILE_VERSION = 5;
+export const LEVEL_FILE_VERSION = 6;
 export const LEVEL_FILE_EXTENSION = LEVEL_FILES.extension;
 /** Larger than any made level (two programs of the most blocks, and the words). */
 export const MAX_LEVEL_FILE_BYTES = 1_000_000;
@@ -63,14 +64,19 @@ const VERSION_4_GOALS: readonly Goal['kind'][] = ['parcel-inside', 'parcel-off',
 const VERSION_5_BLOCKS: readonly string[] = ['at-once', 'light'];
 const VERSION_5_GOALS: readonly Goal['kind'][] = ['ends', 'light-blinks'];
 
+/** The blocks a version 6 file brings (D19): a page from before does not know them. */
+const VERSION_6_BLOCKS: readonly string[] = ['start-stop', 'wait-until', 'when', 'stop-program'];
+
 /**
- * The version a level's file needs: 5 with unit 14's blocks or goals; 4 with a competition
+ * The version a level's file needs: 6 with unit 16's blocks; 5 with unit 14's blocks or goals; 4
+ * with a competition
  * table's goals or points; 3 with a
  * recording, blocks of your own, their blocks or the controller's, or a guide's steps; 2 with
  * versions of the mat or a question; else 1.
  */
-export function levelFileVersion(level: OwnLevel): 1 | 2 | 3 | 4 | 5 {
+export function levelFileVersion(level: OwnLevel): 1 | 2 | 3 | 4 | 5 | 6 {
   const goals = [...level.goals, ...level.trials.flatMap((trial) => trial.goals)];
+  if (level.blocks.some((id) => VERSION_6_BLOCKS.includes(id))) return 6;
   if (
     goals.some((goal) => VERSION_5_GOALS.includes(goal.kind)) ||
     level.blocks.some((id) => VERSION_5_BLOCKS.includes(id))
