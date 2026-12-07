@@ -175,6 +175,12 @@ export function SaveDialog({
                     data-testid="save-note"
                   />
                 </label>
+                {author && (
+                  <p className="field-hint" data-testid="save-author-note">
+                    Your name, “{author}”, goes with it: in the program’s file and in GitHub’s
+                    history. In a public repository anyone can read it there, and it stays.
+                  </p>
+                )}
                 <button
                   type="button"
                   className="button button-primary"

@@ -29,6 +29,11 @@ export interface Provider {
   readonly keyPlaceholder: string;
   /** The provider's console, where an adult makes a key and sets a spending limit. */
   readonly console: string;
+  /**
+   * The provider's privacy policy, for the adult to read before turning the helper on: a link
+   * only, never fetched (checked to be the policy's page on 2026-12-07).
+   */
+  readonly privacy: string;
 }
 
 export const PROVIDERS: readonly Provider[] = [
@@ -41,6 +46,7 @@ export const PROVIDERS: readonly Provider[] = [
     tokenLimit: 'max_tokens',
     keyPlaceholder: 'sk-ant-…',
     console: 'https://platform.claude.com/',
+    privacy: 'https://www.anthropic.com/legal/privacy',
   },
   {
     id: 'openai',
@@ -52,6 +58,7 @@ export const PROVIDERS: readonly Provider[] = [
     tokenLimit: 'max_completion_tokens',
     keyPlaceholder: 'sk-…',
     console: 'https://platform.openai.com/',
+    privacy: 'https://openai.com/policies/privacy-policy/',
   },
   {
     id: 'deepseek',
@@ -62,6 +69,7 @@ export const PROVIDERS: readonly Provider[] = [
     tokenLimit: 'max_tokens',
     keyPlaceholder: 'sk-…',
     console: 'https://platform.deepseek.com/',
+    privacy: 'https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html',
   },
 ];
 

@@ -212,6 +212,12 @@ export function FileSaveDialog({
                     data-testid="file-note"
                   />
                 </label>
+                {author && (
+                  <p className="field-hint" data-testid="file-author-note">
+                    Your name, “{author}”, goes into GitHub’s history with it. In a public
+                    repository anyone can read it there, and it stays.
+                  </p>
+                )}
                 {checking && (
                   <p className="muted" data-testid="file-public-checking">
                     Checking whether this repository is private…
