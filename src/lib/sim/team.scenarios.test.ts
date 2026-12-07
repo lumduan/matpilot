@@ -94,7 +94,9 @@ const SCENARIOS: Scenario[] = [
     robots: [
       {
         radio: 'broadcast_channel=1',
-        main: body("await robot.straight(500)\nprint('send go')\nawait radio.broadcast('go')\nawait wait(3000)"),
+        main: body(
+          "await robot.straight(500)\nprint('send go')\nawait radio.broadcast('go')\nawait wait(3000)",
+        ),
         start: { xMm: 200, yMm: 450, headingDeg: 0 },
       },
       {
