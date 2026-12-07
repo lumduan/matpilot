@@ -9,6 +9,10 @@ pictures, fonts or text.
 - `make_mat.py` draws it, from plain shapes, as `harbour-town.svg`, in millimetres.
 - `../readme_pictures.py` prints the SVG to `harbour-town.pdf` at its real size. Add that PDF on
   the Mats page like any mat's printing PDF: MatPilot reads its size from the file.
+- The site serves that PDF too (`scripts/vendor-assets.mjs` copies it to `/vendor/examples/`):
+  an empty Mats page's **Try an example** adds it, with the places below marked
+  (`src/lib/mats/example.ts`; its test reads them in `harbour-town.svg`, so move them there too
+  when the drawing changes).
 
 What a robot can do on it:
 

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Takes the README's pictures (docs/images/readme/*.webp) from the built site, with the same
 headless browser and helpers as ./docs_pictures.py, and prints MatPilot's own example mat,
-"Harbour Town" (./readme-mat/make_mat.py draws its SVG), to a PDF at its real size.
+"Harbour Town" (./readme-mat/make_mat.py draws its SVG), to a PDF at its real size. The site
+serves that PDF as the Mats page's example (src/lib/mats/example.ts): build again after printing
+it.
 
 A maintainer's tool, run on a computer with a browser; the site never runs it. Retake the
 pictures after a change to a page they show:

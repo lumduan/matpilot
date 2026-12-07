@@ -9,7 +9,9 @@
 //      self-hosted media (out/vendor/blockly-media/, ADR 0008), pdf.js's worker
 //      (out/vendor/pdfjs/, ADR 0016), MicroPython (out/vendor/micropython/, ADR 0016), Rapier
 //      (out/vendor/rapier/, ADR 0020) or the LDraw parts' sizes and shapes with their licence
-//      (out/vendor/ldraw/, ADR 0017) is missing,
+//      (out/vendor/ldraw/, ADR 0017) is missing, or one of the examples that the Robots and Mats
+//      pages' "Try an example" adds (out/vendor/learn/claw-bot.ldr, out/vendor/examples/
+//      harbour-town.pdf) is missing,
 //      or
 //   4. an exported page lacks the Content-Security-Policy meta tag, or its policy allows any
 //      origin but the page's own. The exceptions are in connect-src: https://api.github.com, for
@@ -66,6 +68,11 @@ const LDRAW_LICENCE = join(OUT_DIR, 'vendor', 'ldraw', 'CAreadme.txt');
 const LDRAW_SHAPES = join(OUT_DIR, 'vendor', 'ldraw', 'shapes.json');
 const LDRAW_COLOURS = join(OUT_DIR, 'vendor', 'ldraw', 'LDConfig.ldr');
 const LDRAW_HUB = join(OUT_DIR, 'vendor', 'ldraw', 'library', 'parts', '45601.dat');
+/** What "Try an example" adds on an empty page: src/lib/robots/example.ts, src/lib/mats/example.ts. */
+const EXAMPLES = [
+  join(OUT_DIR, 'vendor', 'learn', 'claw-bot.ldr'),
+  join(OUT_DIR, 'vendor', 'examples', 'harbour-town.pdf'),
+];
 
 /**
  * Whether a URL in an attribute loads from another origin: a protocol-relative URL (`//host`), or
@@ -225,6 +232,12 @@ if (
 ) {
   problems.push(
     `out/vendor/ldraw/ is incomplete. The LEGO parts' sizes and shapes must be self-hosted with their colours and licence (ADR 0017); did scripts/vendor-assets.mjs run?`,
+  );
+}
+
+for (const file of EXAMPLES.filter((each) => !existsSync(each))) {
+  problems.push(
+    `${file} is missing. The Robots and Mats pages' "Try an example" fetches it; did scripts/vendor-assets.mjs run?`,
   );
 }
 
