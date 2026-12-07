@@ -315,7 +315,7 @@ D3 as built (`src/lib/blocks/messages.ts`; the Pybricks facts cited in
 - **15-4 One lane**: each robot is 184 mm long and 126 mm wide, and the lane between its two walls
   is 260 mm wide, too narrow to pass. Robot A stops at x 850 so its nose stays 40 mm from robot
   B's, then turns off the road before it sends "clear". Both going at once, they meet in the lane.
-- **15-5 Who is home first?** asks where robot A is when the run stops at 3 s (a zone, as every
+- **15-5 Who is home first?** (➡️ renamed **Where will robot A be?** the same day, after a wording review: no robot goes home; its choices are "spot 1" to "spot 3", not A to C, beside robots A and B) asks where robot A is when the run stops at 3 s (a zone, as every
   predict level asks): robot A waits for robot B's "go", sent after 1 s, then drives, so it has
   driven about 2 s. Robot B keeps sending for 2 s after "go": a message sent as a program ends can
   be missed (D5).

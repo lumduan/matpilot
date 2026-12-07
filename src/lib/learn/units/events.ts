@@ -40,8 +40,10 @@ const tapeUp = (y: number) => zone('tape', 'red tape', 'plain', 'red', 580, y, 2
  * the sensors are a little ahead of the wheels. A zone is painted on the mat, so it ends where the
  * tape begins: painted over the tape, it would hide it from the sensor.
  */
-const stopBefore = (x: number) => zone('stop', 'stop here', 'goal', 'grey', x - 120, 370, 120, 160);
-const stopBelow = (y: number) => zone('stop', 'stop here', 'goal', 'grey', 620, y - 120, 160, 120);
+const stopBefore = (x: number) =>
+  zone('stop', 'spot before the tape', 'goal', 'grey', x - 120, 370, 120, 160);
+const stopBelow = (y: number) =>
+  zone('stop', 'spot before the tape', 'goal', 'grey', 620, y - 120, 160, 120);
 
 const WATCH_TAPE = when(colourIs('RED'), [stopProgram()]);
 
@@ -71,8 +73,8 @@ const levels: Level[] = [
     title: 'Stop at the tape',
     kind: 'build',
     story:
-      'A road crew put red tape across the road: no robot may drive past it. Nobody knows where the tape is today, so the robot drives its usual way, and a “when” block keeps watching while it drives. The moment the sensor sees red, the robot stops, whatever it is doing, like a doorbell that rings whatever you are doing.',
-    goal: 'Drive the usual way, and stop the program the moment the sensor sees the red tape.',
+      'Road workers put red tape across the road: no robot may drive past it. Nobody knows where the tape is today, so the robot drives its usual way, and a “when” block keeps watching while it drives. As soon as the sensor sees red, the robot stops, whatever it is doing, as you go to the door when the doorbell rings.',
+    goal: 'Drive the usual way, and stop the program as soon as the sensor sees the red tape.',
     label: 'Tape on the street',
     scene: scene([depot(200, 450), tapeAcross(560), stopBefore(560)]),
     trials: [
@@ -113,7 +115,7 @@ const levels: Level[] = [
     title: 'It drove on!',
     kind: 'fix',
     story:
-      'This robot stops at the tape, and then drives on! “stop moving” stops the wheels, but the program goes on with its next block: it turns and drives up the side street. To stop everything, the program itself must end.',
+      'This robot stops at the tape, and then drives on! “stop moving” stops the wheels, but the program goes on with its next block: the robot turns left and drives on. To stop everything, the program itself must end.',
     goal: 'Fix the program so the robot stays at the tape.',
     scene: scene([depot(200, 450), tapeAcross(560), stopBefore(560)]),
     start: { xMm: 200, yMm: 450, headingDeg: 0 },
@@ -144,25 +146,25 @@ const levels: Level[] = [
     title: 'Count the crossings',
     kind: 'build',
     story:
-      'The robot must stop at the third zebra crossing, and the crossings are not always the same distance apart. A “when” block can count them: each time the sensor comes to red, it adds 1 to “crossings”. The program drives until “crossings” is 3.',
+      'The robot must stop at the third zebra crossing, and the crossings are not always the same distance apart. A “when” block can count them: each time the sensor comes onto red, it adds 1 to “crossings”. The program drives until “crossings” is 3.',
     goal: 'Stop at the third red crossing, wherever the crossings are.',
-    label: 'Even crossings',
+    label: 'Same gaps',
     scene: scene([
       depot(150, 450),
       stripe(1, 400),
       stripe(2, 600),
       stripe(3, 800),
-      zone('stop', 'at the third', 'goal', 'grey', 680, 370, 120, 160),
+      zone('stop', 'spot at the third crossing', 'goal', 'grey', 680, 370, 120, 160),
     ]),
     trials: [
       {
-        label: 'Crossings far apart',
+        label: 'Different gaps',
         scene: scene([
           depot(150, 450),
           stripe(1, 350),
           stripe(2, 500),
           stripe(3, 950),
-          zone('stop', 'at the third', 'goal', 'grey', 830, 370, 120, 160),
+          zone('stop', 'spot at the third crossing', 'goal', 'grey', 830, 370, 120, 160),
         ]),
         goals: [{ kind: 'robot-in', zone: 'stop' }],
       },
@@ -202,7 +204,7 @@ const levels: Level[] = [
     title: 'Wide or thin?',
     kind: 'predict',
     story:
-      'First a wide red mat, then a thin red line. The program counts each time the sensor comes to red, and stops when “crossings” is 2. While the sensor is on red, the “when” block waits for red to be gone before it can count again.',
+      'First a wide red mat, then a thin red line. The program adds 1 to “crossings” each time the sensor comes onto red, and stops when “crossings” is 2. The sensor sees red on the wide mat for a long time: how many times does the “when” block count it?',
     goal: 'Choose where the robot will stop, then run the program to see.',
     scene: scene([
       depot(150, 450),
@@ -249,6 +251,6 @@ export const EVENTS: Unit = {
   number: 16,
   title: 'When something happens',
   about:
-    'A “when” block keeps watching while the program does its job: stop at the tape the moment it is there, and count the crossings as they come.',
+    'Special: a “when” block keeps watching while the program does its job: stop as soon as the robot reaches the tape, and count the crossings as the robot passes them.',
   levels,
 };

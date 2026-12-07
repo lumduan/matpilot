@@ -53,7 +53,7 @@ const laneWall = (id: string, y: number): Obstacle => ({
   heightMm: 80,
 });
 
-// --- 15-5 Who is home first? ----------------------------------------------------------------
+// --- 15-5 Where will robot A be? --------------------------------------------------------------
 
 /** Where robot A is when the run stops at 3 s, measured: after 1, 2 and 3 s of driving. */
 const AFTER_X = [370, 539, 734] as const;
@@ -110,7 +110,7 @@ const levels: Level[] = [
     title: 'Two jobs',
     kind: 'build',
     story:
-      'Two cooks in one kitchen: each has a job of their own, and they work at the same time. Robot A takes the parcel route to the Green house, robot B goes round to the Blue house. Press Robot A or Robot B above the blocks to build each robot’s program; Run runs both at once.',
+      'Two cooks in one kitchen: each has a job of their own, and they work at the same time. Robot A drives straight to the Green house; robot B goes round to the Blue house. Press Robot A or Robot B above the blocks to build each robot’s program; Run runs both at once.',
     goal: 'Robot A to the Green house, robot B to the Blue house, without the robots touching.',
     scene: scene([
       startBox('A', 200, 250),
@@ -199,7 +199,7 @@ const levels: Level[] = [
     best: 5,
     hints: [
       'Run it: the page says what each robot was doing the whole run.',
-      'Robot A need not wait: take its “wait until message” away, so it sends “go” at once.',
+      'Robot A does not have to wait: take its “wait until message” away, so it sends “go” at once.',
       'Robot A: send message go, move 400 mm. Robot B stays as it is.',
     ],
     solution: [sendMessage('go'), move(400)],
@@ -215,7 +215,7 @@ const levels: Level[] = [
     title: 'One lane',
     kind: 'build',
     story:
-      'A one-lane bridge: one car crosses while the other waits. The robots come from opposite ends of a lane only one robot wide. Robot A crosses first, turns off the road, and sends “clear”; robot B waits for “clear”, then crosses. They must never touch.',
+      'A one-lane bridge: one car crosses while the other waits. The robots come from opposite ends of a lane only one robot wide. Robot A crosses first, drives out of the lane to its house, and sends “clear”; robot B waits for “clear”, then crosses. They must never touch.',
     goal: 'Both robots through the lane to their houses, one after the other, never touching.',
     scene: scene(
       [
@@ -244,8 +244,8 @@ const levels: Level[] = [
     ],
     best: 8,
     hints: [
-      'Robot A: drive through the lane to x 850, turn left, drive up to the Green house, then send “clear”.',
-      'Robot B: wait until message clear, then drive through the lane the other way, turn left and down to the Blue house.',
+      'Robot A: drive through the lane and out of the far end, turn left, drive up to the Green house, then send “clear”.',
+      'Robot B: wait until message clear, then drive back through the lane. Robot B faces left, so its left turn takes it down to the Blue house.',
       'Robot A: move 700 mm, turn left 90°, move 200 mm, send message clear. Robot B: wait until message clear, move 725 mm, turn left 90°, move 200 mm.',
     ],
     solution: [move(700), turn(-90), move(200), sendMessage('clear')],
@@ -261,7 +261,7 @@ const levels: Level[] = [
   {
     id: 'team-5',
     unit: 'team',
-    title: 'Who is home first?',
+    title: 'Where will robot A be?',
     kind: 'predict',
     story:
       'Robot B drives for 1 second, then sends “go”. Robot A waits for “go”, then drives for 3 seconds. Both start together, and the run stops after 3 seconds.',
@@ -269,9 +269,9 @@ const levels: Level[] = [
     scene: scene([
       startBox('A', 200, 250),
       startBox('B', 200, 650),
-      zone('a1', 'A', 'plain', 'yellow', AFTER_X[0] - 50, 200, 100, 100),
-      zone('a2', 'B', 'plain', 'blue', AFTER_X[1] - 50, 200, 100, 100),
-      zone('a3', 'C', 'plain', 'green', AFTER_X[2] - 50, 200, 100, 100),
+      zone('a1', 'spot 1', 'plain', 'yellow', AFTER_X[0] - 50, 200, 100, 100),
+      zone('a2', 'spot 2', 'plain', 'blue', AFTER_X[1] - 50, 200, 100, 100),
+      zone('a3', 'spot 3', 'plain', 'green', AFTER_X[2] - 50, 200, 100, 100),
     ]),
     start: { xMm: 200, yMm: 250, headingDeg: 0 },
     blocks: [offer(moveFor(1)), offer(wait(1)), ...MESSAGES],
@@ -314,8 +314,8 @@ const levels: Level[] = [
       ],
       {
         parcels: [
-          parcel('parcel-a', 'robot A’s parcel', 'blue', 530, 450),
-          parcel('parcel-b', 'robot B’s parcel', 'green', 670, 450),
+          parcel('parcel-a', 'blue parcel', 'blue', 530, 450),
+          parcel('parcel-b', 'green parcel', 'green', 670, 450),
         ],
       },
     ),
@@ -350,7 +350,7 @@ const levels: Level[] = [
     title: 'Bonus: Tell me the colour',
     kind: 'challenge',
     story:
-      'Calling ahead with an order: the shop knows what to bring before you arrive. Robot A stands on a card it cannot carry. Robot B has the parcel but cannot see the card. Robot A sends the card’s colour as a word, “blue” or “green”; robot B reads “last message” and takes the parcel to the house of that colour. Robot A keeps sending for a while, or robot B might miss it.',
+      'You phone the shop with your order, so it knows what to bring before you arrive. Robot A stands on a card it cannot carry. Robot B can reach the parcel but cannot see the card. Robot A sends the card’s colour as a word, “blue” or “green”; robot B reads “last message” and takes the parcel to the house of that colour. Robot A keeps sending for a while, or robot B might miss it.',
     goal: 'Robot B carries the parcel to the house of the card’s colour, told by robot A’s message.',
     label: 'Blue card',
     scene: colourYard('blue'),
@@ -412,6 +412,6 @@ export const TEAM: Unit = {
   number: 15,
   title: 'Two robots, one team',
   about:
-    'Special: two robots on one mat, each with its own program, that agree only by messages: two jobs at once, passing a message, both waiting for ever, taking turns in one lane, timing in parallel, splitting the work, and sending what a robot saw.',
+    'Special: two robots on one mat, each with its own program, that work together only by sending messages: two jobs at once, passing a message, both waiting for ever, taking turns in one lane, timing in parallel, splitting the work, and sending what a robot saw.',
   levels,
 };
