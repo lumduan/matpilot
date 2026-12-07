@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { Icon as NamedIcon } from '@/components/Icon';
 import type { PortName } from '@/lib/blocks/pybricks';
 import type { ListedItem } from '@/lib/mats/path-edit';
 import {
@@ -713,7 +714,7 @@ function MoveControls({
           </span>
           <label className="path-speed">
             <span aria-hidden="true" title="slow">
-              🐢
+              <NamedIcon name="turtle" />
             </span>
             <input
               type="range"
@@ -732,7 +733,7 @@ function MoveControls({
               data-testid="path-speed-lever"
             />
             <span aria-hidden="true" title="fast">
-              🐇
+              <NamedIcon name="rabbit" />
             </span>
           </label>
           <span className="path-bar-hint">The moves after it go at this speed.</span>

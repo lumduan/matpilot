@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { Icon } from '@/components/Icon';
 import { useOwnLevels } from '@/hooks/useOwnLevels';
 import { levelById, levelNumber, nextLevel, unitOf } from '@/lib/learn/course';
 import type { Level } from '@/lib/learn/level';
@@ -32,7 +33,7 @@ export function LevelPage({ id }: { id: string }) {
 }
 
 /**
- * ✏️ Make your own version (ADR 0023 D10): the level copied into a made level, opened in the
+ * Make your own version (ADR 0023 D10): the level copied into a made level, opened in the
  * maker to change into a new challenge.
  */
 function MakeYourOwn({ level }: { level: Level }) {
@@ -58,7 +59,7 @@ function MakeYourOwn({ level }: { level: Level }) {
         }}
         data-testid="learn-remix"
       >
-        <span aria-hidden="true">✏️</span> Make your own version of this level
+        <Icon name="pencil" /> Make your own version of this level
       </button>
       {problem && (
         <p className="notice notice-error" role="alert">

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { ControllerDrawing } from '@/components/blocks/ControllerPanel';
+import { Icon } from '@/components/Icon';
 import { controllerProfile } from '@/lib/controller/layout';
 import { momentAt, stateAt, type ControllerTape } from '@/lib/controller/tape';
 import { CONTROLLER_LINE_PREFIX, type ControllerValues } from '@/lib/controller/xbox';
@@ -59,7 +60,7 @@ export function TapeView({
   return (
     <section className="learn-tape" aria-labelledby="learn-tape-title" data-testid="learn-tape">
       <h3 id="learn-tape-title">
-        <span aria-hidden="true">🎮</span> {own ? 'Your own recording' : 'The driver’s recording'}
+        <Icon name="controller" /> {own ? 'Your own recording' : 'The driver’s recording'}
       </h3>
       <div className="learn-tape-now">
         <ControllerDrawing profile={controllerProfile(null)} values={values} />

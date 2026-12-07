@@ -7,6 +7,7 @@ import { CodeView } from '@/components/blocks/CodeView';
 import { MatRun3d } from '@/components/mats/MatRun3d';
 import { RunTimeline } from './RunTimeline';
 import type { CameraView, Measured } from '@/lib/ldraw/view3d';
+import { Icon, type IconName } from '@/components/Icon';
 import { StudioBrand } from '@/components/StudioNav';
 import { useSendFromLearn } from '@/hooks/useIncomingBlocks';
 import { useCourseRobot, useLearnProgress, useLevelRun, useMatDownload } from '@/hooks/useLearn';
@@ -80,6 +81,24 @@ const CAMERAS: readonly (readonly [CameraView, string])[] = [
   ['follow', 'Follow the robot'],
 ];
 
+/** A link of a level's page: where it goes, its words, and a picture before them if any. */
+export interface PlaceLink {
+  readonly href: string;
+  readonly label: string;
+  readonly icon?: IconName;
+}
+
+/** A place link's words, after its picture. */
+function PlaceLabel({ link }: { link: PlaceLink }) {
+  return link.icon ? (
+    <>
+      <Icon name={link.icon} /> {link.label}
+    </>
+  ) : (
+    link.label
+  );
+}
+
 /** Where a level sits: the course's unit and number, or a made level's maker (ADR 0023). */
 export interface LevelPlace {
   /** The line above the title: "Unit 1 · First moves", or "Your level · Made by …". */
@@ -87,9 +106,9 @@ export interface LevelPlace {
   /** The level's number in the course, "1-4"; `null` for a made level. */
   readonly number: string | null;
   /** Where to go after a pass. */
-  readonly next: { readonly href: string; readonly label: string };
+  readonly next: PlaceLink;
   /** The top bar's link back. */
-  readonly back: { readonly href: string; readonly label: string };
+  readonly back: PlaceLink;
   /** A made level its maker has not solved yet: every pass earns three stars. */
   readonly unproved?: boolean;
 }
@@ -115,8 +134,8 @@ export function LevelPlayer({
   /** A run passed, with this program, in this many blocks, driven by this recording (or none). */
   onPassed?: (program: WorkspaceState, blocks: number, tape: ControllerTape | null) => void;
   /**
-   * More buttons beside Run, given the program as it is now, and the drive recorded here (🎮
-   * Record my own drive), if any.
+   * More buttons beside Run, given the program as it is now, and the drive recorded here (Record
+   * my own drive), if any.
    */
   actions?: (program: WorkspaceState | null, ownTape: ControllerTape | null) => ReactNode;
   /**
@@ -302,7 +321,7 @@ export function LevelPlayer({
         <StudioBrand current="learn" heading={false} />
         <div className="studio-actions">
           <Link href={place.back.href} className="button button-small" data-testid="learn-map-link">
-            {place.back.label}
+            <PlaceLabel link={place.back} />
           </Link>
         </div>
       </header>
@@ -411,7 +430,7 @@ export function LevelPlayer({
                 className="button button-primary"
                 data-testid="learn-next"
               >
-                {place.next.label}
+                <PlaceLabel link={place.next} />
               </Link>
             </div>
           )}
@@ -475,7 +494,7 @@ export function LevelPlayer({
                     className="button button-primary"
                     data-testid="learn-next"
                   >
-                    {place.next.label}
+                    <PlaceLabel link={place.next} />
                   </Link>
                 </>
               ) : (
@@ -582,7 +601,7 @@ export function LevelPlayer({
               }}
               data-testid="learn-ruler"
             >
-              <span aria-hidden="true">📏</span> Measure
+              <Icon name="ruler" /> Measure
             </button>
           </div>
           {ruler && (
@@ -598,7 +617,13 @@ export function LevelPlayer({
               onClick={() => void start()}
               data-testid="learn-run"
             >
-              {run.state.kind === 'running' ? 'Running…' : '▶ Run'}
+              {run.state.kind === 'running' ? (
+                'Running…'
+              ) : (
+                <>
+                  <Icon name="play" /> Run
+                </>
+              )}
             </button>
             {run.playing && (
               <button type="button" className="button" onClick={run.skip}>
@@ -645,7 +670,7 @@ export function LevelPlayer({
               onClick={() => setShowPython((was) => !was)}
               data-testid="learn-python"
             >
-              <span aria-hidden="true">🐍</span> Python
+              <Icon name="python" /> Python
             </button>
             <button
               type="button"
@@ -655,7 +680,7 @@ export function LevelPlayer({
               title="Open your program on the Blocks page, which connects to the hub"
               data-testid="learn-real-robot"
             >
-              <span aria-hidden="true">🤖</span> On the real robot
+              <Icon name="robot" /> On the real robot
             </button>
             {actions?.(editor.state, ownTape)}
           </div>
@@ -732,7 +757,7 @@ function RealMat({ level, trial }: { level: Level; trial: Trial | null }) {
   return (
     <details className="learn-real-mat" data-testid="learn-real-mat">
       <summary>
-        <span aria-hidden="true">🧰</span> Set it up for real{version}
+        <Icon name="toolbox" /> Set it up for real{version}
       </summary>
       <p className="field-hint">
         In millimetres from the mat’s bottom-left corner: across to the right, then up.

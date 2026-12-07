@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { GitHubSettingsDialog } from '@/components/blocks/GitHubSettingsDialog';
 import { FileSaveDialog } from '@/components/files/FileSaveDialog';
+import { Icon } from '@/components/Icon';
 import { StudioBrand } from '@/components/StudioNav';
 import { useGitHub } from '@/hooks/useGitHub';
 import { useCourseRobot } from '@/hooks/useLearn';
@@ -204,7 +205,7 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
           }}
           data-testid="maker-try"
         >
-          ▶ Try it
+          <Icon name="play" /> Try it
         </button>
       </MakerBar>
       <div className="maker-body">

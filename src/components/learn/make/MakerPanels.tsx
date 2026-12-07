@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
+import { Icon } from '@/components/Icon';
 import { CONTROLLER_BLOCKS, OWN_BLOCKS, OWN_BLOCK_GROUPS } from '@/lib/learn/own-blocks';
 import { GUIDE_PAGES } from '@/lib/learn/own-guide';
 import { FUNCTION_NAME, functionNameProblem } from '@/lib/learn/own-names';
@@ -1225,8 +1226,8 @@ export function BlocksPanel({ level, onChange }: { level: OwnLevel; onChange: Ch
       {level.blocks.some((id) => CONTROLLER_BLOCKS.includes(id)) && (
         <p className="field-hint" data-testid="maker-controller-note">
           A level with the controller blocks is driven by a recording, as unit 8’s: in ▶ Try it,
-          plug an Xbox controller into the computer, press “🎮 Record my own drive”, then “Use this
-          recording for the level”.
+          plug an Xbox controller into the computer, press “<Icon name="controller" /> Record my own
+          drive”, then “Use this recording for the level”.
         </p>
       )}
     </div>

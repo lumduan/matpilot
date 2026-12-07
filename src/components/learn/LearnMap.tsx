@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useRef, useState } from 'react';
+import { Icon } from '@/components/Icon';
 import { StudioBrand } from '@/components/StudioNav';
 import { useLearnProgress } from '@/hooks/useLearn';
 import { LEVELS, UNITS, levelNumber } from '@/lib/learn/course';
@@ -150,7 +151,7 @@ export function LearnMap() {
                   onClick={() => setCertificate(unit.id)}
                   data-testid={`learn-certificate-${unit.id}`}
                 >
-                  🏅 Certificate
+                  <Icon name="medal" /> Certificate
                 </button>
               )}
             </h3>
