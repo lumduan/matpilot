@@ -165,41 +165,87 @@ function fromAxes(axes: readonly [Vec3, Vec3, Vec3]): Quat {
   return { x: q.x / n, y: q.y / n, z: q.z / n, w: q.w / n };
 }
 
+/** Where a robot starts or is: MAT frame, mm and degrees. */
+type RobotPose = { readonly xMm: number; readonly yMm: number; readonly headingDeg: number };
+
+/** One robot in the world: its bodies, and where it was last put. */
+interface RobotState {
+  readonly robot: PhysicsRobot;
+  readonly body: RigidBody;
+  readonly colliders: Collider[];
+  readonly partBodies: RigidBody[];
+  readonly partColliders: Collider[][];
+  /** It was teleported while far from everything; it moves by the engine again when near. */
+  near: boolean;
+  pose: { xMm: number; yMm: number; headingDeg: number };
+  angles: number[];
+}
+
+/**
+ * What one robot's simulation asks of the world (../sim/engine.ts, `PushableObjects`), with the
+ * objects as solids (../sim/runner.ts reads their sizes) and `free`.
+ */
+export interface RobotPhysics {
+  readonly solids: readonly Solid[];
+  setRobot(pose: RobotPose, angles?: readonly number[]): void;
+  step(ms: number): void;
+  footprints(): Footprint[];
+  poses(): ObjectPose[];
+  moved(): number[];
+  gluedIndices(): number[];
+  depth(i: number): number;
+  grip(parts: readonly number[]): number[];
+  release(parts: readonly number[]): number[];
+  free(): void;
+}
+
+/**
+ * Moved more than this, mm, an object is put down to the robot nearest it then, in a world shared
+ * by several robots: that robot's run says it pushed it (../sim/engine.ts, PUSHED_MM is 2).
+ */
+const PUSHED_BY_MM = 2;
+
 /**
  * The physics of a run (ADR 0020): the objects the robot can push, and the robot's moving parts
  * (13c), each a kinematic body turned about its axle by its motor. A moving part is held when it
  * is deeper than the tolerance in something (a wall, the floor, a fixed object, or an object it
  * squeezes), and its motor then stalls. When a claw's motor stalls with an object between its
  * parts, the object is glued to the claw and moves with it (13d, D3), until the claw opens.
+ *
+ * Several robots can share one world (ADR 0026, step 16b: `PhysicsWorld.shared`): each robot's
+ * simulation gets a `view` of it, every object is there once, so one robot can push or carry what
+ * the other let go of, and the team's runner steps the world once a round for all of them
+ * (`stepAll`), after each robot has said where it is. Robots are kinematic bodies, which Rapier
+ * does not make push each other: robots that meet stop each other as walls do, in two dimensions
+ * (../sim/team.ts, D6). A robot alone is the world's robot 0, and works as before.
  */
-export class PhysicsWorld {
+export class PhysicsWorld implements RobotPhysics {
   private readonly world: World;
   private readonly bodies: readonly RigidBody[];
   private readonly colliders: readonly Collider[];
-  private readonly robotBody: RigidBody;
-  private readonly robotColliders: Collider[] = [];
   private readonly floor: Collider;
-  private readonly partBodies: RigidBody[] = [];
-  private readonly partColliders: Collider[][] = [];
-  /** The robot was teleported while far from everything; it moves by the engine again when near. */
-  private robotNear = false;
+  private readonly robots: RobotState[] = [];
   /** Where each object stood at the start, for "how far it was pushed". */
   private readonly starts: readonly { x: number; y: number }[];
-  /** The objects glued to a moving part: the part, and where the object is on it. */
+  /** The objects glued to a moving part: the robot, the part, and where the object is on it. */
   private readonly glued = new Map<
     number,
-    { part: number; at: Quat & { tx: number; ty: number; tz: number } }
+    { robot: number; part: number; at: Quat & { tx: number; ty: number; tz: number } }
   >();
-  private pose = { xMm: 0, yMm: 0, headingDeg: 0 };
-  private angles: number[] = [];
+  /** In a shared world: the robot each object was nearest to when it first moved. */
+  private readonly pushedBy: (number | null)[];
 
   constructor(
     private readonly R: Rapier,
     /** Every solid on the mat: the fixed ones only stand in the way of the others. */
     solids: readonly Solid[],
     mat: { readonly widthMm: number; readonly heightMm: number; readonly walls: boolean },
-    private readonly robot: PhysicsRobot,
-    start: { readonly xMm: number; readonly yMm: number; readonly headingDeg: number },
+    robot: PhysicsRobot,
+    start: RobotPose,
+    /** The other robots of a team, sharing the world (`PhysicsWorld.shared`). */
+    others: readonly { readonly robot: PhysicsRobot; readonly start: RobotPose }[] = [],
+    /** Shared by a team: robots' views do not step it; `stepAll` does, once a round. */
+    private readonly isShared = false,
   ) {
     const world = new R.World({ x: 0, y: 0, z: -GRAVITY });
     world.integrationParameters.normalizedPredictionDistance = PREDICTION_M;
@@ -271,10 +317,30 @@ export class PhysicsWorld {
     });
     this.colliders = colliders;
     this.starts = this.solids.map((solid) => ({ x: solid.xMm, y: solid.yMm }));
+    this.pushedBy = this.solids.map(() => null);
+    for (const each of [{ robot, start }, ...others]) this.addRobot(each.robot, each.start);
+  }
 
-    // The robot: its parts' boxes when it has them, or its outline; at the floor, turned by its
-    // heading.
-    this.robotBody = world.createRigidBody(
+  /**
+   * One world for a team's robots (ADR 0026, step 16b), each at its start: robot `k` is
+   * `robots[k]`, and its simulation runs on `view(k)`.
+   */
+  static shared(
+    R: Rapier,
+    solids: readonly Solid[],
+    mat: { readonly widthMm: number; readonly heightMm: number; readonly walls: boolean },
+    robots: readonly { readonly robot: PhysicsRobot; readonly start: RobotPose }[],
+  ): PhysicsWorld {
+    const [first, ...others] = robots;
+    if (!first) throw new Error('A shared world needs at least one robot.');
+    return new PhysicsWorld(R, solids, mat, first.robot, first.start, others, true);
+  }
+
+  /** The robot: its parts' boxes when it has them, or its outline; at the floor, turned. */
+  private addRobot(robot: PhysicsRobot, start: RobotPose) {
+    const R = this.R;
+    const world = this.world;
+    const body = world.createRigidBody(
       R.RigidBodyDesc.kinematicPositionBased()
         .setTranslation(start.xMm * M, start.yMm * M, 0)
         .setRotation(aboutZ(start.headingDeg)),
@@ -288,14 +354,13 @@ export class PhysicsWorld {
         )
         .setRotation(fromAxes(box.axes))
         .setFriction(FRICTION_OBJECT);
+    const colliders: Collider[] = [];
     if (robot.body && robot.body.length > 0) {
-      for (const box of robot.body) {
-        this.robotColliders.push(world.createCollider(boxDesc(box), this.robotBody));
-      }
+      for (const box of robot.body) colliders.push(world.createCollider(boxDesc(box), body));
     } else {
       const o = robot.outline;
       const hz = ((robot.heightMm - CLEARANCE_MM) * M) / 2;
-      this.robotColliders.push(
+      colliders.push(
         world.createCollider(
           R.ColliderDesc.cuboid(((o.maxX - o.minX) * M) / 2, ((o.maxY - o.minY) * M) / 2, hz)
             .setTranslation(
@@ -304,43 +369,49 @@ export class PhysicsWorld {
               CLEARANCE_MM * M + hz,
             )
             .setFriction(FRICTION_OBJECT),
-          this.robotBody,
+          body,
         ),
       );
     }
     // Moving parts: kinematic bodies on their axles, which also meet the walls, the floor and the
     // fixed objects, so a part that presses on them is held.
     const meetsFixed = R.ActiveCollisionTypes.DEFAULT | R.ActiveCollisionTypes.KINEMATIC_FIXED;
+    const partBodies: RigidBody[] = [];
+    const partColliders: Collider[][] = [];
     for (const part of robot.moving ?? []) {
-      const body = world.createRigidBody(R.RigidBodyDesc.kinematicPositionBased());
-      this.partBodies.push(body);
-      this.partColliders.push(
+      const partBody = world.createRigidBody(R.RigidBodyDesc.kinematicPositionBased());
+      partBodies.push(partBody);
+      partColliders.push(
         part.boxes.map((box) =>
-          world.createCollider(boxDesc(box, part.point).setActiveCollisionTypes(meetsFixed), body),
+          world.createCollider(
+            boxDesc(box, part.point).setActiveCollisionTypes(meetsFixed),
+            partBody,
+          ),
         ),
       );
     }
-    this.angles = (robot.moving ?? []).map(() => 0);
-    this.pose = { ...start };
-    this.placeParts(start, this.angles, false);
+    const state: RobotState = {
+      robot,
+      body,
+      colliders,
+      partBodies,
+      partColliders,
+      near: false,
+      pose: { ...start },
+      angles: (robot.moving ?? []).map(() => 0),
+    };
+    this.robots.push(state);
+    this.placeParts(state, start, state.angles, false);
   }
 
   /** The objects the robot can push, in the order their poses come. */
   readonly solids: readonly Solid[];
 
-  private robotQuat(pose: { readonly headingDeg: number }) {
-    return aboutZ(pose.headingDeg);
-  }
-
-  /** Where each moving part is, for `pose` and the parts' angles; `next`: by the engine. */
-  private placeParts(
-    pose: { readonly xMm: number; readonly yMm: number; readonly headingDeg: number },
-    angles: readonly number[],
-    next: boolean,
-  ) {
-    const yaw = this.robotQuat(pose);
-    (this.robot.moving ?? []).forEach((part, i) => {
-      const body = this.partBodies[i]!;
+  /** Where each moving part of a robot is, for `pose` and the parts' angles; `next`: by the engine. */
+  private placeParts(state: RobotState, pose: RobotPose, angles: readonly number[], next: boolean) {
+    const yaw = aboutZ(pose.headingDeg);
+    (state.robot.moving ?? []).forEach((part, i) => {
+      const body = state.partBodies[i]!;
       const p = rotate(yaw, { x: part.point[0] * M, y: part.point[1] * M, z: part.point[2] * M });
       const at = { x: pose.xMm * M + p.x, y: pose.yMm * M + p.y, z: p.z };
       const turn = times(yaw, aboutAxis(part.direction, angles[i] ?? 0));
@@ -358,13 +429,15 @@ export class PhysicsWorld {
    * Where the robot is to be after the next step, and its moving parts' angles (degrees, one for
    * each of `robot.moving`).
    */
-  setRobot(
-    pose: { readonly xMm: number; readonly yMm: number; readonly headingDeg: number },
-    angles: readonly number[] = [],
-  ) {
-    const o = this.robot.outline;
+  setRobot(pose: RobotPose, angles: readonly number[] = []) {
+    this.setRobotOf(0, pose, angles);
+  }
+
+  private setRobotOf(k: number, pose: RobotPose, angles: readonly number[] = []) {
+    const state = this.robots[k]!;
+    const o = state.robot.outline;
     const reach = Math.max(Math.abs(o.minX), Math.abs(o.maxX), Math.abs(o.minY), Math.abs(o.maxY));
-    let near = this.partBodies.length > 0;
+    let near = state.partBodies.length > 0;
     this.solids.forEach((solid, i) => {
       const body = this.bodies[i]!;
       const p = body.translation();
@@ -377,30 +450,31 @@ export class PhysicsWorld {
       }
     });
     const at = { x: pose.xMm * M, y: pose.yMm * M, z: 0 };
-    const turn = this.robotQuat(pose);
-    const moveNext = near && this.robotNear;
+    const turn = aboutZ(pose.headingDeg);
+    const moveNext = near && state.near;
     if (moveNext) {
-      this.robotBody.setNextKinematicTranslation(at);
-      this.robotBody.setNextKinematicRotation(turn);
+      state.body.setNextKinematicTranslation(at);
+      state.body.setNextKinematicRotation(turn);
     } else {
       // Far from everything (or just come near): placed, so it does not sweep into an object.
-      this.robotBody.setTranslation(at, true);
-      this.robotBody.setRotation(turn, true);
+      state.body.setTranslation(at, true);
+      state.body.setRotation(turn, true);
     }
-    this.placeParts(pose, angles, moveNext);
-    this.robotNear = near;
-    this.pose = { ...pose };
-    this.angles = [...angles];
+    this.placeParts(state, pose, angles, moveNext);
+    state.near = near;
+    state.pose = { ...pose };
+    state.angles = [...angles];
     // A glued object goes where its part goes.
-    for (const [index, { part, at: rel }] of this.glued) {
-      const partBody = this.partBodies[part]!;
-      const yaw = this.robotQuat(pose);
-      const point = (this.robot.moving ?? [])[part]!.point;
-      const p = rotate(yaw, { x: point[0] * M, y: point[1] * M, z: point[2] * M });
-      const partTurn = times(
-        yaw,
-        aboutAxis((this.robot.moving ?? [])[part]!.direction, angles[part] ?? 0),
-      );
+    for (const [index, { robot, part, at: rel }] of this.glued) {
+      if (robot !== k) continue;
+      const moving = (state.robot.moving ?? [])[part]!;
+      const yaw = aboutZ(pose.headingDeg);
+      const p = rotate(yaw, {
+        x: moving.point[0] * M,
+        y: moving.point[1] * M,
+        z: moving.point[2] * M,
+      });
+      const partTurn = times(yaw, aboutAxis(moving.direction, angles[part] ?? 0));
       const offset = rotate(partTurn, { x: rel.tx, y: rel.ty, z: rel.tz });
       const body = this.bodies[index]!;
       body.setNextKinematicTranslation({
@@ -409,14 +483,46 @@ export class PhysicsWorld {
         z: p.z + offset.z,
       });
       body.setNextKinematicRotation(times(partTurn, { x: rel.x, y: rel.y, z: rel.z, w: rel.w }));
-      void partBody;
     }
   }
 
-  /** Moves everything on by `ms`; skipped while the robot is far and every object is at rest. */
+  /**
+   * Moves everything on by `ms`; skipped while every robot is far and every object is at rest. In
+   * a shared world, only `stepAll` steps it: a robot's own call does nothing.
+   */
   step(ms: number) {
+    if (this.isShared) return;
+    this.stepWorld(ms);
+  }
+
+  /**
+   * A team's round (ADR 0026, 16b): once every robot has said where it is (`view(k).setRobot`),
+   * moves the shared world on by `ms`, for all of them at once.
+   */
+  stepAll(ms: number) {
+    this.stepWorld(ms);
+    if (this.robots.length < 2) return;
+    // Who pushed what: the robot nearest an object when it first moved.
+    this.moved().forEach((mm, i) => {
+      if (mm <= PUSHED_BY_MM || this.pushedBy[i] !== null) return;
+      const p = this.bodies[i]!.translation();
+      let nearest = 0;
+      let best = Number.POSITIVE_INFINITY;
+      this.robots.forEach((state, k) => {
+        const d = Math.hypot(p.x / M - state.pose.xMm, p.y / M - state.pose.yMm);
+        if (d < best) {
+          best = d;
+          nearest = k;
+        }
+      });
+      this.pushedBy[i] = nearest;
+    });
+  }
+
+  private stepWorld(ms: number) {
     if (ms <= 0) return;
-    if (!this.robotNear && this.bodies.every((body) => body.isSleeping())) return;
+    const asleep = this.bodies.every((body) => body.isSleeping());
+    if (asleep && this.robots.every((state) => !state.near)) return;
     this.world.timestep = ms / 1000;
     this.world.step();
   }
@@ -440,7 +546,11 @@ export class PhysicsWorld {
 
   /** The objects a claw holds now (glued), by index. */
   gluedIndices(): number[] {
-    return [...this.glued.keys()];
+    return this.gluedIndicesOf(0);
+  }
+
+  private gluedIndicesOf(k: number): number[] {
+    return [...this.glued].filter(([, each]) => each.robot === k).map(([index]) => index);
   }
 
   /**
@@ -448,26 +558,33 @@ export class PhysicsWorld {
    * robot can push counts only when it cannot get out of the way: squeezed against another of the
    * robot's bodies (the claw's other finger), or pressed against something else (a wall, a fixed
    * object, another object). A free object a part sinks into is pushed, not holding it: an opening
-   * finger moves a parcel just let go aside (2026-12-05).
+   * finger moves a parcel just let go aside (2026-12-05). An object another robot holds cannot get
+   * out of the way either.
    */
   depth(i: number): number {
+    return this.depthOf(0, i);
+  }
+
+  private depthOf(k: number, i: number): number {
+    const state = this.robots[k]!;
     let deepest = 0;
-    for (const own of this.partColliders[i] ?? []) {
+    for (const own of state.partColliders[i] ?? []) {
       this.world.contactPairsWith(own, (other) => {
-        if (this.robotColliders.includes(other)) return;
-        if (this.partColliders.some((list) => list.includes(other))) return;
+        if (state.colliders.includes(other)) return;
+        if (state.partColliders.some((list) => list.includes(other))) return;
         const index = this.colliders.indexOf(other);
-        if (index >= 0 && this.glued.has(index)) return;
-        if (index >= 0 && !this.blocked(other, i)) return;
+        const holder = index >= 0 ? this.glued.get(index)?.robot : undefined;
+        if (holder === k) return;
+        if (index >= 0 && holder === undefined && !this.blocked(state, other, i)) return;
         deepest = Math.max(deepest, this.contact(own, other).depth);
       });
     }
     return deepest;
   }
 
-  /** Whether `object` touches anything but the floor and moving part `part`. */
-  private blocked(object: Collider, part: number): boolean {
-    const own = this.partColliders[part] ?? [];
+  /** Whether `object` touches anything but the floor and the robot's moving part `part`. */
+  private blocked(state: RobotState, object: Collider, part: number): boolean {
+    const own = state.partColliders[part] ?? [];
     let found = false;
     this.world.contactPairsWith(object, (other) => {
       if (found || other === this.floor || own.includes(other)) return;
@@ -478,20 +595,26 @@ export class PhysicsWorld {
 
   /**
    * Glues to moving part `parts[0]` each object that touches two of the robot's bodies (two parts
-   * of a claw, or a part and the robot itself) among `parts` (13d, D3); gives their indices.
+   * of a claw, or a part and the robot itself) among `parts` (13d, D3); gives their indices. An
+   * object another robot holds is not taken from it.
    */
   grip(parts: readonly number[]): number[] {
+    return this.gripOf(0, parts);
+  }
+
+  private gripOf(k: number, parts: readonly number[]): number[] {
+    const state = this.robots[k]!;
     const gripped: number[] = [];
     this.colliders.forEach((object, index) => {
       if (this.glued.has(index) || parts.length === 0) return;
       const touching = (list: readonly Collider[]) =>
         list.some((own) => this.contact(own, object).depth > -TOUCH_MM);
       const sides =
-        parts.filter((i) => touching(this.partColliders[i] ?? [])).length +
-        (touching(this.robotColliders) ? 1 : 0);
+        parts.filter((i) => touching(state.partColliders[i] ?? [])).length +
+        (touching(state.colliders) ? 1 : 0);
       if (sides < 2) return;
       const part = parts[0]!;
-      const partBody = this.partBodies[part]!;
+      const partBody = state.partBodies[part]!;
       const pt = partBody.translation();
       const pq = partBody.rotation();
       const body = this.bodies[index]!;
@@ -500,7 +623,11 @@ export class PhysicsWorld {
       const inv = inverse(pq);
       const offset = rotate(inv, { x: ot.x - pt.x, y: ot.y - pt.y, z: ot.z - pt.z });
       const rel = times(inv, oq);
-      this.glued.set(index, { part, at: { ...rel, tx: offset.x, ty: offset.y, tz: offset.z } });
+      this.glued.set(index, {
+        robot: k,
+        part,
+        at: { ...rel, tx: offset.x, ty: offset.y, tz: offset.z },
+      });
       body.setBodyType(this.R.RigidBodyType.KinematicPositionBased, true);
       gripped.push(index);
     });
@@ -509,9 +636,13 @@ export class PhysicsWorld {
 
   /** Lets go of what moving parts `parts` hold: it falls; gives their indices. */
   release(parts: readonly number[]): number[] {
+    return this.releaseOf(0, parts);
+  }
+
+  private releaseOf(k: number, parts: readonly number[]): number[] {
     const let_go: number[] = [];
-    for (const [index, { part }] of this.glued) {
-      if (!parts.includes(part)) continue;
+    for (const [index, { robot, part }] of this.glued) {
+      if (robot !== k || !parts.includes(part)) continue;
       this.glued.delete(index);
       const body = this.bodies[index]!;
       body.setBodyType(this.R.RigidBodyType.Dynamic, true);
@@ -549,6 +680,29 @@ export class PhysicsWorld {
     return this.poses().map((pose, i) =>
       Math.hypot(pose.xMm - this.starts[i]!.x, pose.yMm - this.starts[i]!.y),
     );
+  }
+
+  /**
+   * Robot `k`'s part of a shared world, for its simulation: every object is the same one the other
+   * robots see; it moves, grips and lets go with its own bodies; how far an object was pushed
+   * counts for it only if it was the nearest robot when the object first moved. Stepping and
+   * freeing belong to the team's runner (`stepAll`, `free`).
+   */
+  view(k: number): RobotPhysics {
+    if (!this.robots[k]) throw new Error(`No robot ${k} in this world.`);
+    return {
+      solids: this.solids,
+      setRobot: (pose, angles) => this.setRobotOf(k, pose, angles),
+      step: () => undefined,
+      footprints: () => this.footprints(),
+      poses: () => this.poses(),
+      moved: () => this.moved().map((mm, i) => (this.pushedBy[i] === k ? mm : 0)),
+      gluedIndices: () => this.gluedIndicesOf(k),
+      depth: (i) => this.depthOf(k, i),
+      grip: (parts) => this.gripOf(k, parts),
+      release: (parts) => this.releaseOf(k, parts),
+      free: () => undefined,
+    };
   }
 
   free() {

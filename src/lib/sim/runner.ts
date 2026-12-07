@@ -18,7 +18,15 @@ import {
 } from './engine';
 import { place } from '../geometry/rect';
 import { PYBRICKS_FILES, simModule } from './pybricks';
-import { MovableObjects, movable, solidFootprint, type Rapier, type Solid } from '../physics/world';
+import {
+  MovableObjects,
+  movable,
+  solidFootprint,
+  type PhysicsRobot,
+  type Rapier,
+  type RobotPhysics,
+  type Solid,
+} from '../physics/world';
 import type { SimContact, SimPhysics } from './engine';
 import type { Footprint } from '../physics/footprint';
 import { stateAt, type ControllerTape } from '../controller/tape';
@@ -280,29 +288,41 @@ export async function runProgram(
   return run.result();
 }
 
+/** The robot as the physics engine takes it (../physics/world.ts): its outline, height and parts. */
+export function physicsRobotOf(input: SimInput): PhysicsRobot {
+  return {
+    outline: input.robot.outline ?? { minX: -60, maxX: 60, minY: -50, maxY: 50 },
+    heightMm: input.robot.heightMm ?? 100,
+    ...(input.physics?.body ? { body: input.physics.body } : {}),
+    moving: input.physics?.moving ?? [],
+  };
+}
+
 export async function startProgram(
   load: LoadMicroPython,
   input: SimInput,
-  options: RunOptions & { readonly team?: TeamLink } = {},
+  options: RunOptions & {
+    readonly team?: TeamLink;
+    /**
+     * In a team whose robots share one physics world (ADR 0026, 16b; ./team.ts): this robot's view
+     * of it, which the team's runner steps once a round. Absent: the run makes its own world.
+     */
+    readonly sharedPhysics?: RobotPhysics | null;
+  } = {},
 ): Promise<ProgramRun> {
   const team = options.team;
   const walls = input.mat.walls ?? true;
   // In a team the other robots are solid, so a run has physics even with no objects.
   const solids = input.physics?.solids ?? (team ? [] : null);
   const moving = input.physics?.moving ?? [];
-  let pushable: MovableObjects | null = null;
-  if (solids && (solids.some(movable) || moving.length > 0)) {
+  let pushable: RobotPhysics | null = options.sharedPhysics ?? null;
+  if (!pushable && solids && (solids.some(movable) || moving.length > 0)) {
     if (!options.loadRapier) throw new Error('The physics engine is not loaded.');
     pushable = new MovableObjects(
       await options.loadRapier(),
       solids,
       { widthMm: input.mat.widthMm, heightMm: input.mat.heightMm, walls },
-      {
-        outline: input.robot.outline ?? { minX: -60, maxX: 60, minY: -50, maxY: 50 },
-        heightMm: input.robot.heightMm ?? 100,
-        ...(input.physics?.body ? { body: input.physics.body } : {}),
-        moving,
-      },
+      physicsRobotOf(input),
       input.start,
     );
   }
