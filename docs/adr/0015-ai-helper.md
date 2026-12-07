@@ -220,6 +220,19 @@ What was built, and what was decided while building it. The write mode is not bu
 - **Not built:** the write mode, streaming answers, Google's OpenAI-style route, and a model on
   this computer.
 
+## Amendment 2026-12-07: turning the helper off asks about the key
+
+A review of children's data (2026-12-07) found that "for adults" was only a label: turning the
+helper off kept the stored key, so anyone using the browser could turn it back on. Asked whether
+turning it off should forget the key, the maintainer answered "ให้ ที่ popup ถามผู้ใช้งานว่าต้องการ
+เก็บไว้ หรือให้ลบ" ("ask the user in the popup whether to keep it or delete it").
+
+- When the settings are saved with the helper turned off (it was on) and a key is in this browser,
+  the dialog asks: keep the key, or forget it. **Forget the key** is the first button; **Back**
+  returns to the form. Saving again while it stays off asks nothing.
+- **Forget the keys** stays, for any time.
+- Nothing else changes: off by default, a key only from an adult, sent only to its provider.
+
 ## Consequences
 
 - Hard constraint 3 now reads "GitHub, plus the listed AI providers once an adult turns the
