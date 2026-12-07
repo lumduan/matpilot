@@ -1191,6 +1191,27 @@ level (ADR 0023).
     robot in front of a wall facing away from it, and run it from three places: how far from the
     wall does the sensor stop each time (the screen says about 100 mm)?
 
+Checks 34 to 37 are "at the same time" on the hub (ADR 0025 D6, built 2026-12-07); they need one
+SPIKE Prime hub. Checks with two real robots wait for a second Pybricks hub (ADR 0026, step 16f).
+
+34. Two things at once. On the Blocks page, with the claw robot: “at the same time, wait for
+    all: do move forward 300 mm, and motor E run for 90 degrees”, then “turn right 90°”. Do the
+    drive and the claw move together, and does the turn start only when both are done? Press
+    **Python**: does it show `async def main()`, `await multitask(part_1(), part_2())` and
+    `run_task(main())`? Run it again and press **Stop** in the middle: does everything stop?
+35. Until the first one finishes. “at the same time, until the first one finishes: do move forward
+    500 mm, and repeat forever: set button light to green, wait 0.2 seconds, turn off the button
+    light, wait 0.2 seconds”, then “print done”. Does the light blink while the robot drives,
+    stop when the drive ends, and does the Monitor say “done”?
+36. One motor in two places. “at the same time, wait for all: do motor E run until it stalls,
+    and wait 0.2 seconds, motor E run for 40 degrees” (the claw, with nothing between the
+    fingers). Does the page show the block's note under **Good to know** (“Motor E is in two
+    places at the same time …”)? On the hub, does the claw stop closing and open, as on the mat
+    (the later command takes over)?
+37. Learn unit 14 on the real robot. Play 14-1 Drive and open on the page, press **🤖 On the real
+    robot**, and run it on the real mat: does the claw open while the robot drives, and does it
+    carry the parcel into the Blue house in about the time the page says (5.7 s)?
+
 ### Mats results
 
 | Date       | Browser    | OS         | Mat                                             | Result                                                       |
