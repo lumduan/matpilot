@@ -132,7 +132,7 @@ WHEN_PROGRAM = {"tabs": [{"id": "main", "name": "main", "workspace": {"blocks": 
         {"type": "mp_move_start", "fields": {"DIRECTION": "FORWARD"}},
         {"type": "mp_wait_seconds", "inputs": {"SECONDS": {"shadow": {"type": "math_number", "fields": {"NUM": 3}}}}},
         {"type": "mp_move_stop"})},
-    {"type": "mp_when", "id": "docs-when", "x": 40, "y": 230,
+    {"type": "mp_when", "id": "docs-when", "x": 40, "y": 300,
      "inputs": {"CONDITION": {"block": {"type": "mp_sensor_color_is", "fields": {"PORT": "D", "COLOR": "RED"}}}},
      "next": statements({"type": "mp_sound_beep"})},
 ]}}}], "active": "main"}

@@ -57,12 +57,12 @@ export const PICTURES = {
   },
   'blocks-when': {
     file: 'blocks-when.webp',
-    width: 1139,
-    height: 368,
+    width: 1155,
+    height: 500,
     marks: {
-      when: [10, 50],
-      python: [80, 50],
-      run: [80, 90],
+      when: [32.9, 54.2],
+      python: [78.6, 56.1],
+      run: [92.9, 94.5],
     },
   },
   'blocks-turn': {
