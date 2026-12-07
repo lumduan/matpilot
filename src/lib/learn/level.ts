@@ -68,7 +68,14 @@ type GoalKind =
   /** The claw took hold of the parcel at some time, and let it go before the end. */
   | { readonly kind: 'carried'; readonly parcel: string }
   /** The robot ends facing this way (degrees, the MAT frame), within `withinDeg`. */
-  | { readonly kind: 'facing'; readonly headingDeg: number; readonly withinDeg: number };
+  | { readonly kind: 'facing'; readonly headingDeg: number; readonly withinDeg: number }
+  /**
+   * The program ends by itself before the time is up (unit 14, ADR 0025): a place that runs for
+   * ever must be ended by "until the first one finishes".
+   */
+  | { readonly kind: 'ends' }
+  /** The hub's button light changes (on, off or another colour) at least `times` times. */
+  | { readonly kind: 'light-blinks'; readonly times: number };
 
 /** A "predict" level's question: where the robot will end, from the zones named. */
 export interface Prediction {
@@ -151,6 +158,13 @@ export interface Level {
    * guessed colour), for the tests to show the other versions catch it.
    */
   readonly blind?: readonly BlockState[];
+  /**
+   * A program a child might try first that must fail, for the tests (never shown): the same jobs
+   * one after another, against a level's time limit, or a part that never ends (unit 14). With
+   * `naiveDefines` when the level has blocks of your own.
+   */
+  readonly naive?: readonly BlockState[];
+  readonly naiveDefines?: readonly BlockState[];
 }
 
 /** Every version of a level's mat, its own first. */

@@ -320,6 +320,28 @@ export function checkRun(
           ? { goal, ok, message: `The program uses “${goal.name}”.` }
           : { goal, ok, message: `Use a “${goal.name}” block.` };
       }
+      case 'ends':
+        return result.end.reason === 'finished'
+          ? { goal, ok: true, message: 'The program ended by itself.' }
+          : {
+              goal,
+              ok: false,
+              message:
+                'The program never ended: something in it ran until the time was up. “until the first one finishes” ends the other places when one is done.',
+            };
+      case 'light-blinks': {
+        const changes = result.events.filter((event) => event.kind === 'light').length;
+        return changes >= goal.times
+          ? { goal, ok: true, message: `The light changed ${changes} times.` }
+          : {
+              goal,
+              ok: false,
+              message:
+                changes === 0
+                  ? `The light never changed. It should change at least ${goal.times} times.`
+                  : `The light changed only ${changes === 1 ? 'once' : `${changes} times`}: at least ${goal.times} times.`,
+            };
+      }
       case 'facing': {
         const off = last ? turnBetween(last.pose.headingDeg, goal.headingDeg) : 180;
         return off <= goal.withinDeg

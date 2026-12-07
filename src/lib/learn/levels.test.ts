@@ -232,6 +232,24 @@ describe.each(
     );
   }
 
+  if (level.naive) {
+    it(
+      'does not pass with the program a child might try first',
+      async () => {
+        const { verdict } = await runAll(
+          level,
+          programWorkspace(
+            level.naive!,
+            level.naiveDefines ?? level.defines ?? [],
+            level.variables ?? [],
+          ),
+        );
+        expect(verdict.passed).toBe(false);
+      },
+      RUNS_MS * 2,
+    );
+  }
+
   if ((level.trials ?? []).length > 0) {
     it(
       'cannot be passed by a program that only fits its first mat',

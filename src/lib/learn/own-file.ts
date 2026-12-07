@@ -296,6 +296,8 @@ const GOAL_KINDS: readonly Goal['kind'][] = [
   'no-bump',
   'facing',
   'uses',
+  'ends',
+  'light-blinks',
 ];
 
 /**
@@ -340,7 +342,10 @@ function readGoalKind(value: unknown, index: number): Goal {
     case 'parcel-still':
       return { kind, parcel: piece(value.parcel, 'parcel') };
     case 'no-bump':
+    case 'ends':
       return { kind };
+    case 'light-blinks':
+      return { kind, times: Math.round(count(value.times, 1, 100, `${what}’s number of times`)) };
     case 'facing':
       return {
         kind,
