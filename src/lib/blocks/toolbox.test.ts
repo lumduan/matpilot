@@ -155,6 +155,7 @@ describe('the toolbox', () => {
       'Conditions',
       'Sensors',
       'Controller',
+      'Messages',
       'Operators',
       'Variables',
       'Functions',

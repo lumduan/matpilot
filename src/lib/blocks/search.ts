@@ -39,6 +39,7 @@ const PYTHON_CONTEXTS = [
   'hub.imu',
   'hub.buttons',
   'timer',
+  'radio',
   'random',
   'math',
   'motor_a',

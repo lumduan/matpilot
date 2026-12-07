@@ -111,7 +111,9 @@ entry in [NOTICE](NOTICE).
     `switch.ts`, "at the same time" in `tasks.ts` (ADR 0025: a program that uses it, or a robot's
     in a team, runs with `run_task`, its Python made async by `async-python.ts`, whose list of the
     calls that give something to await is cited there: a new block that calls another Pybricks
-    method that waits must be checked against it), ⊕ on the motor blocks (more motors at once) in `more-motors.ts`, the search box
+    method that waits must be checked against it), the Messages blocks in `messages.ts` (ADR 0026
+    D3: Pybricks' `BLERadio`, robot A's or B's channels from `GenerateOptions.radio`), ⊕ on the
+    motor blocks (more motors at once) in `more-motors.ts`, the search box
     in `search.ts`: give a new block other words there if a child would look for it by another
     name), saved programs brought up to date as they open (`upgrade.ts`: when a block type is
     removed or renamed, convert it there so programs that used it still open), their picture fields

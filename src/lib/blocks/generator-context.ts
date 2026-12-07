@@ -61,6 +61,16 @@ export const CONTROLLER = {
   error: 'controller_error',
 } as const;
 
+/**
+ * Names the message blocks define (./messages.ts, ADR 0026 D3): the hub's radio, and the
+ * channels this robot sends and hears on, in Config (hub code rule 3).
+ */
+export const RADIO = {
+  radio: 'radio',
+  send: 'RADIO_SEND_CHANNEL',
+  hear: 'RADIO_HEAR_CHANNEL',
+} as const;
+
 /** Names the "motors …" blocks define (./simple-generator.ts, ADR 0010 amendment of 2026-11-29). */
 export const MOTORS = {
   wait: 'wait_for_motors',
@@ -79,6 +89,8 @@ export const SIMPLE_RESERVED: readonly string[] = [
   'drive_with_steering',
   ...Object.values(MOTORS),
   ...Object.values(CONTROLLER),
+  ...Object.values(RADIO),
+  'BLERadio',
   'XboxController',
   'drive_with_controller',
   'run_motor_with_controller',
@@ -168,6 +180,8 @@ export interface Needs {
    * (wallConfig() in ../robots/wall-program.ts).
    */
   wall: boolean;
+  /** The message blocks use the hub's radio (./messages.ts): Config and Setup make it. */
+  radio: boolean;
   /** Problems a block found with itself while making its Python. */
   readonly blockProblems: { readonly blockId: string; readonly message: string }[];
   /**
@@ -206,6 +220,7 @@ export function beginNeeds(): Needs {
     between: false,
     lineUp: false,
     wall: false,
+    radio: false,
     blockProblems: [],
     blockWarnings: [],
     tasks: false,
@@ -277,6 +292,13 @@ export function hubName(): string {
   need('pybricks.hubs', 'PrimeHub');
   if (needs) needs.hub = true;
   return 'hub';
+}
+
+/** The hub's radio, which the message blocks use; returns its Python name. */
+export function radioName(): string {
+  need('pybricks.messaging', 'BLERadio');
+  if (needs) needs.radio = true;
+  return RADIO.radio;
 }
 
 export function timerName(): string {
