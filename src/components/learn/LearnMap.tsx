@@ -5,6 +5,7 @@ import { useRef, useState } from 'react';
 import { StudioBrand } from '@/components/StudioNav';
 import { useLearnProgress } from '@/hooks/useLearn';
 import { LEVELS, UNITS, levelNumber } from '@/lib/learn/course';
+import { TRADEMARK_DISCLAIMER } from '@/lib/project';
 import {
   MAX_PROGRESS_FILE_BYTES,
   levelProgress,
@@ -187,6 +188,8 @@ export function LearnMap() {
           </section>
         ))}
         <OwnLevels progress={progress} />
+        {/* The map shows LEGO® robots, WRO-style tables and the Xbox controller: whose marks. */}
+        <p className="muted">{TRADEMARK_DISCLAIMER}</p>
       </div>
       {shownUnit && (
         <Certificate

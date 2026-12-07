@@ -244,7 +244,8 @@ Third-party attributions are in [NOTICE](NOTICE).
 ---
 
 LEGO® is a trademark of the LEGO Group of companies which does not sponsor, authorize or endorse
-this site. SPIKE and BrickLink are trademarks of the LEGO Group. Xbox is a trademark of Microsoft
-Corporation. WRO is a trademark of the World Robot Olympiad Association. MatPilot is an independent
-project and is not affiliated with, sponsored by, or endorsed by any of these organisations or by the
-Pybricks project.
+this site. SPIKE, MINDSTORMS, Technic and BrickLink are trademarks of the LEGO Group. Xbox is a
+trademark of Microsoft Corporation. WRO is a trademark of the World Robot Olympiad Association.
+Other names, such as GitHub, Claude, OpenAI, DeepSeek, Chrome and Edge, belong to their owners and
+are used only to say what MatPilot works with. MatPilot is an independent project and is not
+affiliated with, sponsored by, or endorsed by any of these organisations or by the Pybricks project.
