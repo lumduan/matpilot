@@ -6986,3 +6986,111 @@ div.injectionDiv {
     font-size: 16px;
   }
 }
+
+/*
+ * The run's timeline (ADR 0025): a row for each part, its bar from when it began to when it
+ * ended, and a line where the replay is now. Stopped parts are striped.
+ */
+.run-timeline {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+}
+
+.run-timeline-caption,
+.run-timeline-title,
+.run-timeline-more {
+  margin: 0;
+  color: var(--muted);
+}
+
+.run-timeline-title {
+  font-weight: 600;
+}
+
+.run-timeline-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.run-timeline-row {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr 7.5rem;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.run-timeline-label,
+.run-timeline-time {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.run-timeline-time {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.run-timeline-track {
+  position: relative;
+  height: 0.8rem;
+  border-radius: 0.4rem;
+  background: var(--neutral-bg);
+  border: 1px solid var(--neutral-border);
+}
+
+.run-timeline-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 2px;
+  border-radius: 0.4rem;
+  background: var(--accent);
+}
+
+.run-timeline-row[data-ending='stopped'] .run-timeline-bar {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--accent) 0 5px,
+    color-mix(in srgb, var(--accent) 45%, transparent) 5px 10px
+  );
+}
+
+.run-timeline-now {
+  position: absolute;
+  top: -0.15rem;
+  bottom: -0.15rem;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--text);
+}
+
+/* On a phone, each part's name and time above its bar, which takes the whole width. */
+@media (max-width: 599px) {
+  .run-timeline-row {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'label time'
+      'track track';
+    row-gap: 0.1rem;
+  }
+
+  .run-timeline-label {
+    grid-area: label;
+  }
+
+  .run-timeline-time {
+    grid-area: time;
+  }
+
+  .run-timeline-track {
+    grid-area: track;
+  }
+}
