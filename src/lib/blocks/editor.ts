@@ -583,6 +583,16 @@ export function createEditor(options: EditorOptions): EditorHandle {
     } finally {
       Blockly.Events.enable();
     }
+    // A fixed toolbox (a Learn level's) was drawn before the program's variables were loaded, so
+    // its variable blocks would name a variable Blockly made up ("set i to"): draw it again now.
+    if (options.toolbox) {
+      for (const tab of tabs) {
+        tab.workspace.updateToolbox({
+          kind: 'flyoutToolbox',
+          contents: options.toolbox,
+        } as unknown as Blockly.utils.toolbox.ToolboxDefinition);
+      }
+    }
     syncDeviceVariables(tabs);
     syncSharedVariables(programTabs);
     syncFunctionBlocks(programTabs);
