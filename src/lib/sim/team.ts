@@ -9,6 +9,12 @@
  *
  * - The other robots are solid: they stop a robot as the mat's fixed objects do, and its distance
  *   and touch sensors see them (their outlines, where they are at the round's start).
+ * - The robots share one physics world (step 16b, ../physics/world.ts `PhysicsWorld.shared`) when
+ *   the mat has objects to push or a robot has moving parts: every parcel is there once, so one
+ *   robot can push or carry what another let go of. Each robot's simulation says where it is, and
+ *   the world moves on once a round for all of them, so each sees the objects as the last round
+ *   left them. Every robot's frames carry every object's pose: the same objects, in the same
+ *   order.
  * - The robots share a radio, as Pybricks' BLERadio: a hub broadcasting sends its data every
  *   30 ms (FW lib/pbio/drv/bluetooth/bluetooth_btstack.c at v4.1.3,
  *   [#L1240-L1241](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/drv/bluetooth/bluetooth_btstack.c#L1240-L1241)),
@@ -31,8 +37,10 @@
  *   that shows it changes nothing.
  */
 import { contactWith, type Footprint } from '../physics/footprint';
+import { PhysicsWorld, movable } from '../physics/world';
 import type { SimRobot } from './engine';
 import {
+  physicsRobotOf,
   startProgram,
   type LoadMicroPython,
   type ProgramRun,
@@ -328,6 +336,36 @@ function stillSince(result: SimResult): number {
   return 0;
 }
 
+/**
+ * One physics world for every robot of a team (16b), when the mat has objects the robots can push
+ * or a robot has moving parts; `null` when there is nothing for it to do. The robots share one mat,
+ * so they must be given the same objects.
+ */
+async function sharedWorld(
+  members: readonly TeamMember[],
+  options: RunOptions,
+): Promise<PhysicsWorld | null> {
+  const first = members[0]?.input;
+  if (!first) return null;
+  const ids = (input: SimInput) =>
+    (input.physics?.solids ?? []).map((solid) => solid.id).join('\n');
+  if (members.some((member) => ids(member.input) !== ids(first))) {
+    throw new Error('The robots of a team share one mat: give every robot the same objects.');
+  }
+  const solids = first.physics?.solids ?? [];
+  const needed =
+    solids.some(movable) ||
+    members.some((member) => (member.input.physics?.moving ?? []).length > 0);
+  if (!needed) return null;
+  if (!options.loadRapier) throw new Error('The physics engine is not loaded.');
+  return PhysicsWorld.shared(
+    await options.loadRapier(),
+    solids,
+    { widthMm: first.mat.widthMm, heightMm: first.mat.heightMm, walls: first.mat.walls ?? true },
+    members.map((member) => ({ robot: physicsRobotOf(member.input), start: member.input.start })),
+  );
+}
+
 export interface TeamOptions extends RunOptions {
   /** Every robot takes its turn every round, waiting or not (for the tests). */
   readonly everyRound?: boolean;
@@ -337,6 +375,20 @@ export async function runTeam(
   load: LoadMicroPython,
   members: readonly TeamMember[],
   options: TeamOptions = {},
+): Promise<TeamResult> {
+  const world = await sharedWorld(members, options);
+  try {
+    return await runWith(load, members, options, world);
+  } finally {
+    world?.free();
+  }
+}
+
+async function runWith(
+  load: LoadMicroPython,
+  members: readonly TeamMember[],
+  options: TeamOptions,
+  world: PhysicsWorld | null,
 ): Promise<TeamResult> {
   const radio = new TeamRadio();
   const runs: ProgramRun[] = [];
@@ -379,6 +431,7 @@ export async function runTeam(
           },
           others: () => outlines.filter((_, j) => j !== i),
         },
+        sharedPhysics: world?.view(i) ?? null,
       }),
     );
     // Loading an interpreter makes its tables the global ones.
@@ -410,9 +463,21 @@ export async function runTeam(
     round += 1;
     // Every robot moves on, the ended ones too (their motors run down; they stay solid).
     updateOutlines();
-    for (const run of runs) {
-      run.refresh();
-      run.sim.wait(ROUND_MS);
+    if (world) {
+      // One shared world (16b): every robot moves and says where it is, the world moves on once
+      // for all of them, then each sees what it pushed and what its claw holds, as a robot alone
+      // does in one step (../sim/engine.ts, `beginStep`).
+      const halves = runs.map((run) => {
+        run.refresh();
+        return run.sim.beginStep(ROUND_MS);
+      });
+      world.stepAll(ROUND_MS);
+      for (const half of halves) half?.();
+    } else {
+      for (const run of runs) {
+        run.refresh();
+        run.sim.wait(ROUND_MS);
+      }
     }
   }
   const timeMs = Math.max(...runs.map((run) => run.sim.time));

@@ -720,7 +720,28 @@ export class Simulation {
     }
   }
 
+  /**
+   * In a team whose robots share one physics world (ADR 0026, 16b): the first half of a step of
+   * `ms` (or less, at the time limit), up to putting the robot in the world. The team's runner then
+   * steps the world once for every robot, and runs the half this gives. `null` at the time limit.
+   */
+  beginStep(ms: number): (() => void) | null {
+    if (this.over) return null;
+    return this.stepBegin(Math.min(ms, this.timeLimitMs - this.time));
+  }
+
   private step(ms: number): void {
+    const second = this.stepBegin(ms);
+    this.physics?.pushable?.step(ms);
+    second();
+  }
+
+  /**
+   * The first half of a step: the motors and the drive base move, the walls and fixed objects stop
+   * the robot, and it is put in the physics world. Gives the second half, for once the world has
+   * stepped: what the robot can push, its moving parts' grips, its wheels, and the time.
+   */
+  private stepBegin(ms: number): () => void {
     const dt = ms / 1000;
     const t1 = this.time + ms;
     const before = new Map([...this.motors].map(([port, motor]) => [port, motor.angle]));
@@ -823,15 +844,20 @@ export class Simulation {
       heading: this.pose.heading + (turn * 180) / Math.PI,
     };
     let pose = this.againstWalls(next, forward, t1);
-    if (this.physics) {
-      const held = this.holdParts(before);
-      pose = this.againstSolids(pose, forward, t1, ms);
+    const finish = () => {
+      this.pose = pose;
+      this.time = t1;
+      if (this.time >= this.nextFrame) this.record();
+    };
+    if (!this.physics) return finish;
+    const held = this.holdParts(before);
+    pose = this.beforePush(pose, forward, t1);
+    return () => {
+      pose = this.afterPush(pose, forward, t1);
       for (const port of this.heldAfterStep()) held.add(port);
       this.blockWheels(before, reference, pose, ms, t1, held);
-    }
-    this.pose = pose;
-    this.time = t1;
-    if (this.time >= this.nextFrame) this.record();
+      finish();
+    };
   }
 
   /** The robot's outline's corners at `pose`, MAT frame. */
@@ -912,20 +938,32 @@ export class Simulation {
   /**
    * The fixed objects and the objects it cannot push stop the robot, as the walls do: against a
    * flat face it turns about the corner that touches until it lies flat, then stays (see the
-   * file's header). The objects it can push are moved here, by the physics engine.
+   * file's header). The objects it can push are moved by the physics engine, which steps between
+   * this and `afterPush`.
    */
-  private againstSolids(
+  private beforePush(
     next: { x: number; y: number; heading: number },
     forward: number,
     t: number,
-    ms: number,
   ): { x: number; y: number; heading: number } {
     const physics = this.physics!;
-    let pose = this.resolve(next, forward, t, physics.fixed, 0, 'touch');
-    const pushable = physics.pushable;
+    const pose = this.resolve(next, forward, t, physics.fixed, 0, 'touch');
+    physics.pushable?.setRobot(
+      { xMm: pose.x, yMm: pose.y, headingDeg: pose.heading },
+      this.partAngles(),
+    );
+    return pose;
+  }
+
+  /** After the physics engine's step: the objects the robot pushed, and those it is stuck in. */
+  private afterPush(
+    next: { x: number; y: number; heading: number },
+    forward: number,
+    t: number,
+  ): { x: number; y: number; heading: number } {
+    let pose = next;
+    const pushable = this.physics!.pushable;
     if (pushable) {
-      pushable.setRobot({ xMm: pose.x, yMm: pose.y, headingDeg: pose.heading }, this.partAngles());
-      pushable.step(ms);
       const footprints = pushable.footprints();
       const named = footprints.map((footprint, i) => ({
         name: pushable.solids[i]!.name,
