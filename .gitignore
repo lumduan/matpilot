@@ -30,8 +30,9 @@ Thumbs.db
 # Local AI agent settings
 .claude/settings.local.json
 
-# Third-party runtime files copied by scripts/vendor-assets.mjs
+# Third-party runtime files copied by scripts/vendor-assets.mjs, and NOTICE served with them
 public/vendor/
+public/NOTICE.txt
 
 # Python bytecode (scripts/docs-pictures/).
 __pycache__/

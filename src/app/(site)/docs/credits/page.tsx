@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { PybricksCredit } from '@/components/docs/PybricksCredit';
-import { LDRAW, MATPILOT_SOURCE, OTHER_CREDITS, STUDIO } from '@/lib/links';
+import { LDRAW, MATPILOT_SOURCE, NOTICE_FILE, OTHER_CREDITS, STUDIO } from '@/lib/links';
 import { PROJECT_NAME, TRADEMARK_DISCLAIMER } from '@/lib/project';
 
 export const metadata: Metadata = {
@@ -28,9 +28,17 @@ export default function CreditsDocs() {
           <a href={LDRAW.site} target="_blank" rel="noopener">
             LDraw Parts Library
           </a>
-          , drawn by volunteers over many years. It is shared under the Creative Commons licences CC
-          BY 4.0 and CC BY 2.0. MatPilot serves part of it unchanged, with its licence files, and a
-          table of every part’s size worked out from it.
+          , drawn by its volunteer authors over many years: each part’s file names them. It is
+          shared under the Creative Commons licence{' '}
+          <a href={LDRAW.ccBy4} target="_blank" rel="noopener">
+            CC BY 4.0
+          </a>
+          , and some older parts also under{' '}
+          <a href={LDRAW.ccBy2} target="_blank" rel="noopener">
+            CC BY 2.0
+          </a>
+          . MatPilot serves part of it unchanged, with <a href={LDRAW.readme}>its licence files</a>,
+          and a table of every part’s size worked out from it, which is changed from the original.
         </p>
       </section>
 
@@ -59,10 +67,11 @@ export default function CreditsDocs() {
         </ul>
         <p>
           The licence of each, and exactly what MatPilot uses from it, is in{' '}
+          <a href={NOTICE_FILE}>NOTICE</a>, which this site serves with them (and{' '}
           <a href={`${MATPILOT_SOURCE}/blob/main/NOTICE`} target="_blank" rel="noopener">
-            NOTICE
+            on GitHub
           </a>
-          . MatPilot itself is open source under the MIT License:{' '}
+          ). MatPilot itself is open source under the MIT License:{' '}
           <a href={MATPILOT_SOURCE} target="_blank" rel="noopener">
             its code on GitHub
           </a>
