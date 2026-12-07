@@ -6327,10 +6327,16 @@ code {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  height: 20rem;
 }
 
+/*
+ * One under the other (a phone, a narrow window), the stage grows with its buttons, which wrap
+ * into several rows there, and the 3D view keeps a height of its own: in a stage of fixed height
+ * the buttons left it a strip of about 65 px on a 390 px phone.
+ */
 .learn-stage .mat-view-3d {
+  flex: none;
+  height: clamp(13rem, 62vw, 22rem);
   border: 1px solid var(--border);
   border-radius: 0.6rem;
 }
@@ -6573,6 +6579,12 @@ code {
     grid-area: stage;
     height: auto;
     min-height: 0;
+  }
+
+  /* Side by side, the view takes what the stage's row leaves it. */
+  .learn-stage .mat-view-3d {
+    flex: 1;
+    height: auto;
   }
 
   .learn-blocks {
