@@ -3088,7 +3088,8 @@ code {
 }
 
 .mats-empty {
-  max-width: 34rem;
+  /* A margin of its own on a phone, where the box is as wide as the screen. */
+  width: min(34rem, calc(100% - 2rem));
   margin: 2rem auto;
   padding: 1.25rem;
   background: var(--surface);
