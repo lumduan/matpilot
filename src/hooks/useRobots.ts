@@ -11,7 +11,9 @@ import {
   serializeRobotFile,
   type RobotProfile,
 } from '@/lib/robots/profile';
+import { EXAMPLE_ROBOT_URL, exampleRobot } from '@/lib/robots/example';
 import { downloadTextFile } from './downloadFile';
+import { loadBoxTable } from './useLdrawBoxes';
 
 /**
  * The robots made on the Robots page (ADR 0016), kept in this browser. A block program keeps its
@@ -102,6 +104,25 @@ export interface RobotLibrary {
   readonly importFile: (
     text: string,
   ) => { ok: true; robot: RobotProfile } | { ok: false; message: string };
+  /**
+   * Adds MatPilot's example robot (the Learn course's claw robot, src/lib/robots/example.ts) and
+   * opens it: its LEGO model and the parts' sizes are fetched from this site.
+   */
+  readonly addExample: () => Promise<RobotProfile>;
+}
+
+/** The example robot, from its model and the LEGO parts' sizes. */
+async function loadExampleRobot(): Promise<RobotProfile> {
+  const [table, text] = await Promise.all([
+    loadBoxTable(),
+    fetch(EXAMPLE_ROBOT_URL).then((response) => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.text();
+    }),
+  ]);
+  const robot = exampleRobot(text, table);
+  if (!robot) throw new Error('its LEGO® model could not be read');
+  return robot;
 }
 
 export function useRobots(): RobotLibrary {
@@ -152,6 +173,12 @@ export function useRobots(): RobotLibrary {
     write({ robots: [...now.robots, robot], openId: robot.id });
     return { ok: true as const, robot };
   }, []);
+  const addExample = useCallback(async () => {
+    const robot = await loadExampleRobot();
+    const now = getSnapshot();
+    write({ robots: [...now.robots, robot], openId: robot.id });
+    return robot;
+  }, []);
   return {
     robots: stored.robots,
     openId: stored.openId,
@@ -161,5 +188,6 @@ export function useRobots(): RobotLibrary {
     remove,
     exportFile,
     importFile,
+    addExample,
   };
 }

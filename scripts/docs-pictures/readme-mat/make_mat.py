@@ -20,7 +20,8 @@ import random
 HERE = os.path.dirname(os.path.abspath(__file__))
 W, H = 2362, 1143
 # The places other code needs, in the SVG's frame (x right, y DOWN, mm). The Mats page's frame
-# has y up: y_mat = H - y.
+# has y up: y_mat = H - y. src/lib/mats/example.ts marks the garage, the pads and the pond on the
+# Mats page's example (its test reads them in harbour-town.svg).
 GARAGE = (40, 800, 330, 303)  # x, y, width, height
 ROAD = 110  # the white road's width
 LINE = 20  # the black line's width

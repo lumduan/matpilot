@@ -24,6 +24,13 @@ export default function RobotsDocs() {
 
       <section className="doc-section" aria-labelledby="page-title">
         <h2 id="page-title">The Robots page</h2>
+        <p>
+          No robot to measure yet? While the page has no robots, press{' '}
+          <strong>Try an example</strong>: MatPilot adds its example robot, the claw robot from the{' '}
+          <Link href="/learn">Learn</Link> course, made from its LEGO® model. Its name starts with
+          “Example”, so you can tell it from your own. Change it, or delete it when you have made
+          yours.
+        </p>
         <Shot
           name="robots-page"
           alt="The Robots page: a robot's numbers on the left, its drawing and facts on the right."

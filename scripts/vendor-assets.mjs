@@ -20,6 +20,10 @@
 //   model.
 // - ADR 0022: MatPilot's own example claw robot (src/lib/ldraw/fixtures/claw-bot.ldr), the Learn
 //   course's robot, served beside the parts it uses so the course and the tests read one file.
+//   The Robots page's "Try an example" adds it too (src/lib/robots/example.ts).
+// - MatPilot's own example mat, Harbour Town (scripts/docs-pictures/readme-mat/harbour-town.pdf,
+//   drawn by make_mat.py and printed by readme_pictures.py), which the Mats page's "Try an
+//   example" adds (src/lib/mats/example.ts).
 // - The licences of what the site serves: NOTICE as /NOTICE.txt (gitignored), and each vendored
 //   package's licence file beside it (MicroPython's from third_party/micropython/, since its npm
 //   package ships none). The bundled JavaScript loses its licence comments when it is minified;
@@ -134,3 +138,12 @@ for (const name of ['claw-bot.ldr', 'claw-bot-parking.ldr']) {
 console.log(
   'Copied public/vendor/learn/claw-bot.ldr and claw-bot-parking.ldr, the Learn course robots (ADR 0022).',
 );
+
+// The Mats page's example mat (src/lib/mats/example.ts, EXAMPLE_MAT_URL).
+const examplesDir = join(vendorDir, 'examples');
+mkdirSync(examplesDir, { recursive: true });
+copyFileSync(
+  join(root, 'scripts', 'docs-pictures', 'readme-mat', 'harbour-town.pdf'),
+  join(examplesDir, 'harbour-town.pdf'),
+);
+console.log("Copied public/vendor/examples/harbour-town.pdf, the Mats page's example mat.");

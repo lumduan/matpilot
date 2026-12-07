@@ -31,6 +31,12 @@ export default function MatsDocs() {
           </li>
           <li>Choose the competition’s rules, if there are any, to check your robot’s size.</li>
         </ol>
+        <p>
+          No mat file? While the page has no mats, press <strong>Try an example</strong>: MatPilot
+          adds its own mat, <strong>Example – Harbour Town</strong>, as big as a competition table.
+          Its garage to start in, four houses to deliver to, a pond to keep out of and its black
+          line are marked already, and the robot open on the Robots page stands in the garage.
+        </p>
         <Shot
           name="mats-page"
           alt="The Mats page: the mat with a robot on it, and the mat's and robot's settings on the right."

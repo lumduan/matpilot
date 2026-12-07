@@ -302,6 +302,30 @@ export function MatsApp() {
         };
     change({ placement: { ...pose, robotId: chosen.id } });
   };
+  /**
+   * "Try an example" on the empty page: Harbour Town, fetched from this site, with the robot open
+   * on the Robots page (or the first one) in its garage.
+   */
+  const tryExample = async () => {
+    setNotice(null);
+    const onIt = usable.find((each) => each.id === library.openId) ?? usable[0] ?? null;
+    try {
+      const added = await mats.addExample(onIt);
+      setNotice({
+        kind: 'ok',
+        text: `Added MatPilot’s example mat, Harbour Town, ${Math.round(added.widthMm)} × ${Math.round(added.heightMm)} mm: the size of a competition table. Its garage to start in, four houses to deliver to, a pond to keep out of and its black line are marked already. ${
+          onIt
+            ? `${onIt.name} stands in the garage.`
+            : 'Make a robot on the Robots page, or try the example robot there, to drive on it.'
+        }`,
+      });
+    } catch (reason) {
+      setNotice({
+        kind: 'error',
+        text: `The example mat could not be added (${reason instanceof Error ? reason.message : String(reason)}). Check that you are online, then try again.`,
+      });
+    }
+  };
   const addArea = (rect: Omit<MatArea, 'id' | 'name' | 'kind'>) => {
     if (!mat) return;
     const kind: AreaKind = mat.areas.some((area) => area.kind === 'start') ? 'target' : 'start';
@@ -391,13 +415,29 @@ export function MatsApp() {
                 place a robot from the Robots page on it, measure distances, and mark the start area
                 and the targets.
               </p>
-              <button
-                type="button"
-                className="button button-primary"
-                onClick={() => addInput.current?.click()}
-              >
-                Add a mat
-              </button>
+              <div className="button-row">
+                <button
+                  type="button"
+                  className="button button-primary"
+                  onClick={() => addInput.current?.click()}
+                >
+                  Add a mat
+                </button>
+                <button
+                  type="button"
+                  className="button"
+                  onClick={() => void tryExample()}
+                  disabled={mats.busy}
+                  data-testid="mat-example"
+                >
+                  Try an example
+                </button>
+              </div>
+              <p className="field-hint">
+                No mat file? <strong>Try an example</strong> adds Harbour Town, MatPilot’s own mat:
+                a little town with roads, a black line and four coloured houses, as big as a
+                competition table.
+              </p>
             </div>
           )}
           {mats.busy && (
@@ -664,7 +704,8 @@ export function MatsApp() {
                     </label>
                     {usable.length === 0 && (
                       <p className="field-hint">
-                        Make your robot on the <Link href="/robot">Robots</Link> page first.
+                        Make your robot on the <Link href="/robot">Robots</Link> page first, or try
+                        the example robot there.
                       </p>
                     )}
                     {robot && placement && (

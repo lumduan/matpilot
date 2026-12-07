@@ -9,6 +9,7 @@ import {
   validMatSize,
   type Mat,
 } from '@/lib/mats/mat';
+import { EXAMPLE_MAT_URL, exampleMat } from '@/lib/mats/example';
 import type { PageSize } from '@/lib/mats/pdf-box';
 import {
   canvasToPng,
@@ -19,6 +20,7 @@ import {
   type PdfMat,
 } from '@/lib/mats/picture';
 import { deleteMat, listMats, matFiles, saveMat } from '@/lib/mats/store';
+import type { RobotProfile } from '@/lib/robots/profile';
 import { downloadTextFile } from './downloadFile';
 
 /**
@@ -73,6 +75,11 @@ export interface MatsStore {
   /** The mat file's text (description and source file), for saving to GitHub. */
   readonly fileText: (mat: Mat) => Promise<string>;
   readonly importFile: (text: string) => Promise<Mat>;
+  /**
+   * Adds MatPilot's example mat, Harbour Town (src/lib/mats/example.ts), from its PDF on this site,
+   * and opens it; `robot`, when given, stands in its garage.
+   */
+  readonly addExample: (robot: RobotProfile | null) => Promise<Mat>;
 }
 
 const readOpen = () => {
@@ -333,6 +340,31 @@ export function useMats(): MatsStore {
     [mats, store],
   );
 
+  const addExample = useCallback(
+    async (robot: RobotProfile | null): Promise<Mat> => {
+      setBusy(true);
+      try {
+        const response = await fetch(EXAMPLE_MAT_URL);
+        if (!response.ok)
+          throw new Error(`The example mat did not load (HTTP ${response.status}).`);
+        const bytes = await response.arrayBuffer();
+        const source = new Blob([bytes], { type: 'application/pdf' });
+        const pdf = await openPdf(bytes);
+        try {
+          const mat = exampleMat(await pdf.size(1), pdf.pageCount, robot);
+          const picture = await canvasToPng(await pdf.draw(1));
+          await store(mat, source, picture);
+          return mat;
+        } finally {
+          pdf.close();
+        }
+      } finally {
+        setBusy(false);
+      }
+    },
+    [store],
+  );
+
   const open = mats.find((mat) => mat.id === openId) ?? null;
   return {
     status,
@@ -349,5 +381,6 @@ export function useMats(): MatsStore {
     exportFile,
     fileText,
     importFile,
+    addExample,
   };
 }

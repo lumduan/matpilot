@@ -69,6 +69,26 @@ export function RobotsApp() {
     library.save(newRobot(`Robot ${library.robots.length + 1}`));
     setNotice(null);
   };
+  /** "Try an example" on the empty page: MatPilot's claw robot, fetched from this site. */
+  const [gettingExample, setGettingExample] = useState(false);
+  const tryExample = async () => {
+    setGettingExample(true);
+    setNotice(null);
+    try {
+      await library.addExample();
+      setNotice({
+        kind: 'ok',
+        text: 'Added MatPilot’s example robot: the claw robot from the Learn course, made from its LEGO® model. It is only an example: change it to match your robot, or press New robot to describe your own.',
+      });
+    } catch (error) {
+      setNotice({
+        kind: 'error',
+        text: `The example robot could not be loaded (${error instanceof Error ? error.message : 'unknown error'}). Check that you are online, then try again.`,
+      });
+    } finally {
+      setGettingExample(false);
+    }
+  };
 
   return (
     <main className="robots-page">
@@ -205,9 +225,24 @@ export function RobotsApp() {
                 room it needs to turn, and checks it against competition rules. A block program can
                 then use it, and later it runs on a mat.
               </p>
-              <button type="button" className="button button-primary" onClick={create}>
-                Make a robot
-              </button>
+              <div className="button-row">
+                <button type="button" className="button button-primary" onClick={create}>
+                  Make a robot
+                </button>
+                <button
+                  type="button"
+                  className="button"
+                  onClick={() => void tryExample()}
+                  disabled={gettingExample}
+                  data-testid="robot-example"
+                >
+                  {gettingExample ? 'Getting the example…' : 'Try an example'}
+                </button>
+              </div>
+              <p className="field-hint">
+                No robot to measure yet? <strong>Try an example</strong> adds MatPilot’s claw robot,
+                the one in the Learn course, so you can see what this page does.
+              </p>
             </div>
           )}
         </section>

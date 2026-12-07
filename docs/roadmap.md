@@ -447,6 +447,12 @@ on the mat (click point by point) becomes "turn" and "move" blocks the Blocks pa
 of main.
 Building a robot from LEGO parts is milestone 10 ([ADR 0017](adr/0017-lego-part-builder.md)).
 
+On 2026-12-07, for a first-time visitor with no files: an empty Robots or Mats page offers **Try
+an example**. The Robots page adds the Learn course's claw robot, made from its LEGO model with
+the course's ports (`src/lib/robots/example.ts`); the Mats page adds MatPilot's own mat, Harbour
+Town, from its PDF on the site, with its start garage, targets, keep-out pond and black line
+marked (`src/lib/mats/example.ts`). Both are named "Example – …".
+
 ### 10 · Build a robot from LEGO parts (ADR 0017 accepted; steps 10a-1 and 10a-2 built 2026-11-08)
 
 Asked for on 2026-11-07 as a future step: build the robot from parts, like BrickLink's tools, and
