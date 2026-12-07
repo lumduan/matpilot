@@ -25,12 +25,23 @@ import { SHARED_BLOCKS } from '../shared';
 import { NOTE_OPTIONS } from '../simple-definitions';
 import { COLOR_VALUE_BLOCK, MAX_CASES, MIN_CASES, SWITCH_BLOCK, SWITCH_VALUE } from '../switch';
 import { shadowFor, type BlockState } from './shadows';
-import { Source, asCall, parts, statements, unwrap, type PythonProblem } from './syntax';
+import {
+  Source,
+  asCall,
+  isAsyncDef,
+  parts,
+  statements,
+  unwrap,
+  type PythonProblem,
+} from './syntax';
+import { MAX_PARTS, MIN_PARTS, PART_PREFIX, TASKS_BLOCK } from '../tasks';
 
 /** A call statement of a sequence, with its dotted name (`motor_c.run`). */
 type CallLine = NonNullable<ReturnType<typeof asCall>> & { readonly path: string };
 
 export const NO_BLOCK = 'There is no block for this yet.';
+/** How a place of "at the same time" is named in a message. */
+const PLACE = `${PART_PREFIX}1`;
 const COLOR_NAMES = 'The colour sensor blocks know Color.RED, YELLOW, GREEN, BLUE, WHITE and NONE.';
 
 /** What one value input holds: a shadow (the toolbox's default), a block over it, or both. */
@@ -1050,6 +1061,9 @@ export class Reader {
       const path = call ? src.dotted(call.callee) : null;
       return call && path ? { ...call, path: path.join('.') } : null;
     };
+    if (nodes[i]?.name === 'FunctionDefinition' && isAsyncDef(nodes[i]!)) {
+      return this.tasksBlock(nodes, i);
+    }
     const motors = this.severalMotors(nodes, i, callAt);
     if (motors) return motors;
     const first = callAt(i);
@@ -2366,8 +2380,14 @@ export class Reader {
     if (!condition || body?.name !== 'Body' || extra) {
       return this.fail(node, 'There is no block for while … else.');
     }
+    // In a program that runs with run_task, a loop's first line `await wait(0)` gives the other
+    // places a turn: the generator writes it where it is needed (../async-python.ts).
+    let inside = statements(body).filter((each) => each.name !== 'PassStatement');
+    if (inside[0] && this.src.compact(inside[0]) === 'awaitwait(0)') inside = inside.slice(1);
     this.loops += 1;
-    const { blocks, orphans } = this.bodyAndOrphans(body);
+    const blocks = this.body(inside, { from: body.from, to: body.to });
+    const orphans = this.orphans;
+    this.orphans = [];
     this.loops -= 1;
     const statement = statementInput(blocks);
     const loopBody: Record<string, InputState> = statement ? { DO: statement } : {};
@@ -2378,9 +2398,9 @@ export class Reader {
     const inner = unwrap(condition);
     const [notWord, negated] = parts(inner);
     if (inner.name === 'UnaryExpression' && notWord && negated && this.src.of(notWord) === 'not') {
-      // wait until: while not condition: wait(10)
-      const inside = statements(body);
-      if (inside.length === 1 && this.src.compact(inside[0]!) === 'wait(10)') {
+      // wait until: while not condition: wait(10), awaited in a program that runs with run_task
+      const waits = statements(body).map((each) => this.src.compact(each));
+      if (waits.length === 1 && ['wait(10)', 'awaitwait(10)'].includes(waits[0]!)) {
         const value = this.input(negated, 'mp_wait_until', 'CONDITION');
         if (value) candidates.push({ type: 'mp_wait_until', inputs: { CONDITION: value } });
       }
@@ -2405,6 +2425,110 @@ export class Reader {
     const chosen = this.choose(candidates);
     addComment(chosen, orphans);
     return chosen;
+  }
+
+  /**
+   * "at the same time" (../tasks.ts): its places, each `async def part_1(): …`, then
+   * `await multitask(part_1(), part_2())`, with `race=True` for "until the first one finishes".
+   */
+  private tasksBlock(
+    nodes: readonly SyntaxNode[],
+    i: number,
+  ): { blocks: BlockState[]; used: number } {
+    const src = this.src;
+    const defs: SyntaxNode[] = [];
+    for (let j = i; nodes[j] && isAsyncDef(nodes[j]!); j += 1) defs.push(nodes[j]!);
+    const shape = `A place of “at the same time” is async def ${PLACE}(): …, followed by the others and then await multitask(${PLACE}(), …).`;
+    const used = defs.length + 1;
+    const fail = (node: SyntaxNode, message = shape) => {
+      this.fail(node, message);
+      return { blocks: [], used };
+    };
+    const names = defs.map((def) => src.of(def.getChild('VariableName') ?? def));
+    const next = nodes[i + defs.length];
+    const expression = next?.name === 'ExpressionStatement' ? parts(next)[0] : undefined;
+    const call = expression?.name === 'AwaitExpression' ? asCall(src, expression) : null;
+    if (!next || !call || src.dotted(call.callee)?.join('.') !== 'multitask') {
+      // Without multitask after them, the defs alone are what is wrong.
+      this.fail(defs[0]!, shape);
+      return { blocks: [], used: defs.length };
+    }
+    const { positional, keywords, unsupported } = call.args;
+    if (unsupported) return fail(unsupported);
+    const started = positional.map((arg) => {
+      const inner = asCall(src, arg);
+      const name = inner ? src.dotted(inner.callee) : null;
+      return inner && inner.args.positional.length === 0 && inner.args.keywords.size === 0
+        ? name?.join('.')
+        : undefined;
+    });
+    if (started.length !== names.length || started.some((name, index) => name !== names[index])) {
+      return fail(
+        next,
+        `multitask(…) starts each place once, in order: ${names.map((name) => `${name}()`).join(', ')}.`,
+      );
+    }
+    if (names.length < MIN_PARTS || names.length > MAX_PARTS) {
+      return fail(next, `“at the same time” has ${MIN_PARTS} to ${MAX_PARTS} places.`);
+    }
+    const race = keywords.get('race');
+    const otherKeyword = [...keywords.keys()].find((key) => key !== 'race');
+    if (otherKeyword || (race && !['True', 'False'].includes(src.of(race)))) {
+      return fail(next, 'multitask(…) takes race=True for “until the first one finishes”.');
+    }
+    const inputs: Record<string, InputState> = {};
+    const orphans: string[] = [];
+    const savedLoops = this.loops;
+    this.loops = 0;
+    for (const [index, def] of defs.entries()) {
+      const body = def.getChild('Body');
+      if (!body) continue;
+      let inside = statements(body).filter((each) => each.name !== 'PassStatement');
+      // `global` lines come from the blocks.
+      while (inside[0]?.name === 'ScopeStatement' && src.of(inside[0]).startsWith('global')) {
+        inside = inside.slice(1);
+      }
+      // A place cut short stops its motors: try: … except GeneratorExit: ….stop(); raise
+      const cutShort = inside.length === 1 ? this.cutShort(inside[0]!) : null;
+      if (cutShort) inside = cutShort;
+      const blocks = this.body(inside, { from: body.from, to: body.to });
+      orphans.push(...this.orphans);
+      this.orphans = [];
+      const statement = statementInput(blocks);
+      if (statement) inputs[`DO${index}`] = statement;
+    }
+    this.loops = savedLoops;
+    const block: BlockState = {
+      type: TASKS_BLOCK,
+      fields: { MODE: race && src.of(race) === 'True' ? 'RACE' : 'ALL' },
+      extraState: { parts: names.length },
+      ...(Object.keys(inputs).length > 0 ? { inputs } : {}),
+    };
+    addComment(block, orphans);
+    return { blocks: [block], used };
+  }
+
+  /** The statements of `try: … except GeneratorExit: ….stop(); raise`, or null. */
+  private cutShort(node: SyntaxNode): SyntaxNode[] | null {
+    if (node.name !== 'TryStatement') return null;
+    const src = this.src;
+    const [, body, exceptWord, error, handler, extra] = parts(node);
+    if (
+      extra ||
+      body?.name !== 'Body' ||
+      handler?.name !== 'Body' ||
+      !exceptWord ||
+      src.of(exceptWord) !== 'except' ||
+      !error ||
+      src.of(error) !== 'GeneratorExit'
+    ) {
+      return null;
+    }
+    const handled = statements(handler).map((each) => src.compact(each));
+    const stops = handled.slice(0, -1).every((line) => /^[A-Za-z_]\w*\.stop\(\)$/.test(line));
+    return handled[handled.length - 1] === 'raise' && stops
+      ? statements(body).filter((each) => each.name !== 'PassStatement')
+      : null;
   }
 
   /** A `def`: the define block, with its inputs and body. */

@@ -405,6 +405,16 @@ const TOP: readonly Word[] = [
     'else:\n    ${pass}',
   ),
   word(
+    'multitask',
+    'function',
+    '(part_1(), part_2())',
+    '“at the same time”: runs each place at once, each an async def above it; race=True is “until the first one finishes”. A program that uses it runs with run_task, so every move and wait in it is awaited.',
+    'async def part_1():\n    await wait(100)\n\nasync def part_2():\n    await wait(200)\n\nawait multitask(part_1(), part_2())',
+    'at the same time',
+    'mp_at_once',
+    'async def part_1():\n    ${pass}\n\nasync def part_2():\n    ${pass}\n\nawait multitask(part_1(), part_2())',
+  ),
+  word(
     'switch_value',
     'keyword',
     ' = value',

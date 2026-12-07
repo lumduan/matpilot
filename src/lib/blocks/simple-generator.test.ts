@@ -130,131 +130,130 @@ finally:
   });
 
   it('generate every simple block into a program that compiles', async () => {
-    const { code, problems } = generate(
-      program([
-        { type: 'mp_move_motors', fields: { PORTS: 'BA' } },
-        { type: 'mp_move_wheels', fields: { WHEEL: 62, TRACK: 120 } },
-        { type: 'mp_move_speed', inputs: { SPEED: percent(60) } },
-        {
-          type: 'mp_move',
-          fields: { DIRECTION: 'FORWARD', UNIT: 'ROTATIONS' },
-          inputs: { AMOUNT: num(2) },
-        },
-        {
-          type: 'mp_move',
-          fields: { DIRECTION: 'BACKWARD', UNIT: 'MM' },
-          inputs: { AMOUNT: num(150) },
-        },
-        {
-          type: 'mp_move',
-          fields: { DIRECTION: 'FORWARD', UNIT: 'SECONDS' },
-          inputs: { AMOUNT: num(1.5) },
-        },
-        { type: 'mp_move_turn', inputs: { ANGLE: turn(-90) } },
-        { type: 'mp_move_start', fields: { DIRECTION: 'BACKWARD' } },
-        { type: 'mp_move_start_steering', inputs: { STEERING: steering(30) } },
-        { type: 'mp_move_stop' },
-        { type: 'mp_motor_set_speed', fields: { PORT: 'C' }, inputs: { SPEED: percent(75) } },
-        {
-          type: 'mp_motor_run_for',
-          fields: { PORT: 'C', DIRECTION: 'COUNTERCLOCKWISE', UNIT: 'ROTATIONS' },
-          inputs: { AMOUNT: num(0.5) },
-        },
-        {
-          type: 'mp_motor_run_for',
-          fields: { PORT: 'C', DIRECTION: 'CLOCKWISE', UNIT: 'DEGREES' },
-          inputs: { AMOUNT: num(90) },
-        },
-        {
-          type: 'mp_motor_run_for',
-          fields: { PORT: 'C', DIRECTION: 'CLOCKWISE', UNIT: 'SECONDS' },
-          inputs: { AMOUNT: num(2) },
-        },
-        { type: 'mp_motor_start', fields: { PORT: 'C', DIRECTION: 'COUNTERCLOCKWISE' } },
-        { type: 'mp_motor_stop_simple', fields: { PORT: 'C' } },
-        { type: 'mp_motor_reset_position', fields: { PORT: 'C' } },
-        {
-          type: 'mp_plot',
-          fields: { LABEL: 'arm' },
-          inputs: { VALUE: reporter({ type: 'mp_motor_position', fields: { PORT: 'C' } }) },
-        },
-        {
-          type: 'mp_light_show_for',
-          fields: { PICTURE: SMILE_MATRIX },
-          inputs: { SECONDS: num(2) },
-        },
-        { type: 'mp_light_show', fields: { PICTURE: SMILE_MATRIX } },
-        { type: 'mp_light_write', inputs: { TEXT: text('Hi') } },
-        { type: 'mp_light_off' },
-        {
-          type: 'mp_light_pixel',
-          fields: { COLUMN: '2', ROW: '4' },
-          inputs: { BRIGHTNESS: percent(80) },
-        },
-        { type: 'mp_light_button', fields: { COLOR: 'BLUE' } },
-        { type: 'mp_light_button_off' },
-        { type: 'mp_sound_volume', inputs: { VOLUME: percent(70) } },
-        { type: 'mp_sound_note', fields: { NOTE: '440' }, inputs: { SECONDS: num(0.25) } },
-        { type: 'mp_sound_beep' },
-        { type: 'mp_wait_seconds', inputs: { SECONDS: num(0.5) } },
-        {
-          type: 'controls_if',
-          inputs: {
-            IF0: {
-              block: {
-                type: 'logic_operation',
-                fields: { OP: 'AND' },
-                inputs: {
-                  A: {
-                    block: {
-                      type: 'mp_sensor_color_is',
-                      fields: { PORT: 'D', COLOR: 'NONE' },
-                    },
-                  },
-                  B: {
-                    block: {
-                      type: 'mp_sensor_closer',
-                      fields: { PORT: 'E' },
-                      inputs: { DISTANCE: num(100) },
-                    },
+    const state = program([
+      { type: 'mp_move_motors', fields: { PORTS: 'BA' } },
+      { type: 'mp_move_wheels', fields: { WHEEL: 62, TRACK: 120 } },
+      { type: 'mp_move_speed', inputs: { SPEED: percent(60) } },
+      {
+        type: 'mp_move',
+        fields: { DIRECTION: 'FORWARD', UNIT: 'ROTATIONS' },
+        inputs: { AMOUNT: num(2) },
+      },
+      {
+        type: 'mp_move',
+        fields: { DIRECTION: 'BACKWARD', UNIT: 'MM' },
+        inputs: { AMOUNT: num(150) },
+      },
+      {
+        type: 'mp_move',
+        fields: { DIRECTION: 'FORWARD', UNIT: 'SECONDS' },
+        inputs: { AMOUNT: num(1.5) },
+      },
+      { type: 'mp_move_turn', inputs: { ANGLE: turn(-90) } },
+      { type: 'mp_move_start', fields: { DIRECTION: 'BACKWARD' } },
+      { type: 'mp_move_start_steering', inputs: { STEERING: steering(30) } },
+      { type: 'mp_move_stop' },
+      { type: 'mp_motor_set_speed', fields: { PORT: 'C' }, inputs: { SPEED: percent(75) } },
+      {
+        type: 'mp_motor_run_for',
+        fields: { PORT: 'C', DIRECTION: 'COUNTERCLOCKWISE', UNIT: 'ROTATIONS' },
+        inputs: { AMOUNT: num(0.5) },
+      },
+      {
+        type: 'mp_motor_run_for',
+        fields: { PORT: 'C', DIRECTION: 'CLOCKWISE', UNIT: 'DEGREES' },
+        inputs: { AMOUNT: num(90) },
+      },
+      {
+        type: 'mp_motor_run_for',
+        fields: { PORT: 'C', DIRECTION: 'CLOCKWISE', UNIT: 'SECONDS' },
+        inputs: { AMOUNT: num(2) },
+      },
+      { type: 'mp_motor_start', fields: { PORT: 'C', DIRECTION: 'COUNTERCLOCKWISE' } },
+      { type: 'mp_motor_stop_simple', fields: { PORT: 'C' } },
+      { type: 'mp_motor_reset_position', fields: { PORT: 'C' } },
+      {
+        type: 'mp_plot',
+        fields: { LABEL: 'arm' },
+        inputs: { VALUE: reporter({ type: 'mp_motor_position', fields: { PORT: 'C' } }) },
+      },
+      {
+        type: 'mp_light_show_for',
+        fields: { PICTURE: SMILE_MATRIX },
+        inputs: { SECONDS: num(2) },
+      },
+      { type: 'mp_light_show', fields: { PICTURE: SMILE_MATRIX } },
+      { type: 'mp_light_write', inputs: { TEXT: text('Hi') } },
+      { type: 'mp_light_off' },
+      {
+        type: 'mp_light_pixel',
+        fields: { COLUMN: '2', ROW: '4' },
+        inputs: { BRIGHTNESS: percent(80) },
+      },
+      { type: 'mp_light_button', fields: { COLOR: 'BLUE' } },
+      { type: 'mp_light_button_off' },
+      { type: 'mp_sound_volume', inputs: { VOLUME: percent(70) } },
+      { type: 'mp_sound_note', fields: { NOTE: '440' }, inputs: { SECONDS: num(0.25) } },
+      { type: 'mp_sound_beep' },
+      { type: 'mp_wait_seconds', inputs: { SECONDS: num(0.5) } },
+      {
+        type: 'controls_if',
+        inputs: {
+          IF0: {
+            block: {
+              type: 'logic_operation',
+              fields: { OP: 'AND' },
+              inputs: {
+                A: {
+                  block: {
+                    type: 'mp_sensor_color_is',
+                    fields: { PORT: 'D', COLOR: 'NONE' },
                   },
                 },
-              },
-            },
-            DO0: {
-              block: {
-                type: 'mp_print',
-                inputs: {
-                  VALUE: reporter({ type: 'mp_sensor_reflection', fields: { PORT: 'D' } }),
+                B: {
+                  block: {
+                    type: 'mp_sensor_closer',
+                    fields: { PORT: 'E' },
+                    inputs: { DISTANCE: num(100) },
+                  },
                 },
               },
             },
           },
+          DO0: {
+            block: {
+              type: 'mp_print',
+              inputs: {
+                VALUE: reporter({ type: 'mp_sensor_reflection', fields: { PORT: 'D' } }),
+              },
+            },
+          },
         },
-        {
-          type: 'mp_wait_until',
-          inputs: { CONDITION: { block: { type: 'mp_sensor_pressed', fields: { PORT: 'F' } } } },
-        },
-        {
-          type: 'mp_print',
-          inputs: { VALUE: reporter({ type: 'mp_sensor_distance', fields: { PORT: 'E' } }) },
-        },
-        {
-          type: 'mp_print',
-          inputs: { VALUE: reporter({ type: 'mp_sensor_force', fields: { PORT: 'F' } }) },
-        },
-        {
-          type: 'mp_print',
-          inputs: { VALUE: reporter({ type: 'mp_motor_stalled', fields: { PORT: 'C' } }) },
-        },
-        // Last: without solid objects nothing stops motor C, so a simulated run would end here as
-        // "unsupported" (ADR 0020). ./stall.test.ts runs it on a mat with them.
-        {
-          type: 'mp_motor_run_until_stalled',
-          fields: { PORT: 'C', DIRECTION: 'COUNTERCLOCKWISE', STRENGTH: 60 },
-        },
-      ]),
-    );
+      },
+      {
+        type: 'mp_wait_until',
+        inputs: { CONDITION: { block: { type: 'mp_sensor_pressed', fields: { PORT: 'F' } } } },
+      },
+      {
+        type: 'mp_print',
+        inputs: { VALUE: reporter({ type: 'mp_sensor_distance', fields: { PORT: 'E' } }) },
+      },
+      {
+        type: 'mp_print',
+        inputs: { VALUE: reporter({ type: 'mp_sensor_force', fields: { PORT: 'F' } }) },
+      },
+      {
+        type: 'mp_print',
+        inputs: { VALUE: reporter({ type: 'mp_motor_stalled', fields: { PORT: 'C' } }) },
+      },
+      // Last: without solid objects nothing stops motor C, so a simulated run would end here as
+      // "unsupported" (ADR 0020). ./stall.test.ts runs it on a mat with them.
+      {
+        type: 'mp_motor_run_until_stalled',
+        fields: { PORT: 'C', DIRECTION: 'COUNTERCLOCKWISE', STRENGTH: 60 },
+      },
+    ]);
+    const { code, problems } = generate(state);
     expect(problems).toEqual([]);
     for (const line of [
       'LEFT_WHEEL_PORT = Port.B',
@@ -310,6 +309,14 @@ finally:
     await expectCompiles(code);
     // And it runs on a simulated mat, through the simulated pybricks (ADR 0016, 7c).
     expect(await runOnTestMat(code)).not.toMatchObject({ reason: 'error' });
+
+    // The same blocks in a program that runs with run_task (ADR 0025, D2): awaited where the
+    // firmware gives something to await, compiling, and running on the mat.
+    const tasks = generate(state, { runTask: true });
+    expect(tasks.problems).toEqual([]);
+    expect(tasks.code).toContain('run_task(main())');
+    await expectCompiles(tasks.code);
+    expect(await runOnTestMat(tasks.code)).not.toMatchObject({ reason: 'error' });
   });
 
   it('turn amounts that are not plain numbers into expressions', async () => {

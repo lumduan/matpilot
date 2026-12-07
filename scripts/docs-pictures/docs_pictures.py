@@ -116,6 +116,16 @@ def program(*blocks):
 
 
 SWITCH_PROGRAM = program({"type": "mp_forever", "inputs": {"DO": {"block": SWITCH}}})
+# "at the same time" (ADR 0025): drive to the parcel while the claw's motor opens.
+TASKS_PROGRAM = program({
+    "type": "mp_at_once", "id": "docs-tasks", "fields": {"MODE": "ALL"}, "extraState": {"parts": 2},
+    "inputs": {
+        "DO0": statements({"type": "mp_move", "fields": {"DIRECTION": "FORWARD", "UNIT": "MM"},
+                           "inputs": {"AMOUNT": {"shadow": {"type": "math_number", "fields": {"NUM": 300}}}}}),
+        "DO1": statements({"type": "mp_motor_run_for", "fields": {"PORT": "C", "DIRECTION": "CLOCKWISE", "UNIT": "DEGREES"},
+                           "inputs": {"AMOUNT": {"shadow": {"type": "math_number", "fields": {"NUM": 90}}}}}),
+    },
+}, {"type": "mp_move_turn", "inputs": {"ANGLE": {"shadow": {"type": "mp_turn_angle", "fields": {"ANGLE": 90}}}}})
 PATH_PROGRAM = program(
     {"type": "mp_move", "fields": {"DIRECTION": "FORWARD", "UNIT": "MM"}, "inputs": {"AMOUNT": {"shadow": {"type": "math_number", "fields": {"NUM": 400}}}}},
     {"type": "mp_move_turn", "inputs": {"ANGLE": {"shadow": {"type": "mp_turn_angle", "fields": {"ANGLE": -90}}}}},
@@ -354,6 +364,52 @@ def blocks_pictures(page, pictures, base):
     pictures.save("blocks-turn", page, clip=union(page.rect("document.querySelector('.blocklyDropDownDiv')"), pad=0))
     page.send("Input.dispatchKeyEvent", {"type": "keyDown", "key": "Escape", "code": "Escape"})
     page.wait(0.3)
+
+    tasks_picture(page, pictures, base)
+
+def python_line(words):
+    """A Range over the line of the Python panel that holds `words`, to the end of that line. The
+    panel is one <pre> of coloured parts with no element per line, so a Range is what has the
+    line's place on the screen."""
+    return ("(() => { const pre = %s.querySelector('pre.code-text') ?? %s; const text = pre.textContent;"
+            " const at = text.indexOf(%s); if (at < 0) return undefined;"
+            " const stop = text.indexOf('\\n', at) < 0 ? text.length : text.indexOf('\\n', at);"
+            " const walker = document.createTreeWalker(pre, NodeFilter.SHOW_TEXT); const range = document.createRange();"
+            " let pos = 0, started = false;"
+            " for (let node = walker.nextNode(); node; node = walker.nextNode()) { const length = node.textContent.length;"
+            " if (!started && at < pos + length) { range.setStart(node, at - pos); started = true; }"
+            " if (started && stop <= pos + length) { range.setEnd(node, stop - pos); break; }"
+            " pos += length; }"
+            " return range; })()"
+            % (by_testid("python-code"), by_testid("python-code"), json.dumps(words)))
+
+
+def tasks_picture(page, pictures, base):
+    """"at the same time": its two places, its choice, its ⊕, and the Python from `async def main()`."""
+    open_blocks(page, base, TASKS_PROGRAM)
+    # The panel scrolls in a box of its own: bring `async def main()` to its top.
+    scrolled = page.eval(
+        f"(() => {{ const line = {python_line('async def main')}; let box = line.startContainer.parentElement;"
+        " while (box && !(box.scrollHeight > box.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(box).overflowY)))"
+        " box = box.parentElement;"
+        " if (!box) return false;"
+        " box.scrollTop += line.getBoundingClientRect().top - box.getBoundingClientRect().top - 8; return true; })()")
+    if not scrolled:
+        raise RuntimeError("blocks-tasks: the Python panel did not scroll")
+    page.wait(0.4)
+    program = page.rect(by_text("svg.blocklySvg .blocklyBlockCanvas text", "when the program starts") + ".closest('g.blocklyDraggable')")
+    python = page.rect(by_testid("python-code"))
+    run = page.rect(python_line("await multitask"))
+    # Its own ⊕, not the one on the motor block inside it.
+    plus = centre(page, "[...document.querySelectorAll('g[data-id=\"docs-tasks\"] image')].find(i => i.closest('g[data-id]')?.getAttribute('data-id') === 'docs-tasks' && (i.getAttribute('xlink:href') || i.getAttribute('href') || '').includes('M12%208v8'))")
+    # Down to the line that runs both parts, and no lower than the Python panel shows.
+    bottom = min(python[1] + python[3], max(program[1] + program[3], run[1] + run[3] + 8))
+    clip = union(program, [python[0], program[1], python[2], bottom - program[1]], pad=12)
+    pictures.save("blocks-tasks", page, clip=clip, marks={
+        "plus": plus,
+        "mode": centre(page, by_text("svg.blocklySvg .blocklyBlockCanvas text", "wait for all"), 0.5, 0.5),
+        "python": centre(page, python_line("await multitask"), 0.3, 0.5),
+    })
 
 
 def robots_pictures(page, pictures, base):

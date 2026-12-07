@@ -35,7 +35,7 @@ import {
   type ReaderContext,
 } from './reader';
 import type { BlockState } from './shadows';
-import { Source, parsePython, parts, statements, type PythonProblem } from './syntax';
+import { Source, isAsyncDef, parsePython, parts, statements, type PythonProblem } from './syntax';
 import type { ProgramNames } from './vocabulary';
 
 export type { PythonProblem } from './syntax';
@@ -59,6 +59,10 @@ export interface PythonEdit {
 
 const FUNCTIONS = 'Functions';
 const MAIN = 'Main';
+/** How main's program starts in a program that runs with run_task (../generator.ts). */
+const ASYNC_MAIN = 'async def main():\n';
+/** `run_task(main())`, on its own or in the try … finally that stops the motors. */
+const RUN_MAIN = 'run_task(main())';
 const RULE = /^# --- ([A-Za-z ]+?) -+$/;
 
 /** Where each section heading is: its title, and where its line starts and ends. */
@@ -85,7 +89,11 @@ export function editableRanges(text: string, isMain: boolean): TextRange[] {
     if (mark.title === MAIN && isMain) {
       const stop = end(index);
       const body = text.slice(start, stop);
-      if (body.startsWith('try:\n')) {
+      if (body.startsWith(ASYNC_MAIN)) {
+        // A program that runs with run_task (ADR 0025): the program is inside `async def main()`.
+        const run = body.search(/\n\n\n(?:try:\n|run_task\()/);
+        ranges.push({ from: start + ASYNC_MAIN.length, to: run >= 0 ? start + run + 1 : stop });
+      } else if (body.startsWith('try:\n')) {
         const finallyAt = body.lastIndexOf('\nfinally:');
         ranges.push({
           from: start + 'try:\n'.length,
@@ -269,6 +277,7 @@ export function readTabPython(
   // Where the Functions part and main's program are, for their comments.
   const spans = new Map<string, { from: number; to: number }>();
   let mainBody: { from: number; to: number } | null = null;
+  let asyncMain = false;
   for (let node = tree.topNode.firstChild; node; node = node.nextSibling) {
     if (node.name === 'Comment') {
       const match = RULE.exec(source.of(node));
@@ -291,7 +300,33 @@ export function readTabPython(
     } else if (section === MAIN && isMain) {
       const finallyWord =
         node.name === 'TryStatement' ? parts(node).find((part) => part.name === 'finally') : null;
-      if (node.name === 'TryStatement' && finallyWord && program.length === 0) {
+      const runsMain =
+        source.compact(node) === RUN_MAIN ||
+        (node.name === 'TryStatement' &&
+          finallyWord !== undefined &&
+          statements(node.getChild('Body')!)
+            .map((each) => source.compact(each))
+            .join(';') === RUN_MAIN);
+      if (
+        isAsyncDef(node) &&
+        source.of(node.getChild('VariableName') ?? node) === 'main' &&
+        program.length === 0 &&
+        !asyncMain
+      ) {
+        // async def main(): the program; `global` lines come from the blocks.
+        asyncMain = true;
+        const body = node.getChild('Body')!;
+        mainBody = { from: body.from, to: body.to };
+        program = statements(body);
+        while (
+          program[0]?.name === 'ScopeStatement' &&
+          source.of(program[0]).startsWith('global')
+        ) {
+          program = program.slice(1);
+        }
+      } else if (asyncMain && runsMain) {
+        // run_task(main()) runs it; the blocks write it.
+      } else if (node.name === 'TryStatement' && finallyWord && program.length === 0) {
         const body = node.getChild('Body')!;
         mainBody = { from: body.from, to: body.to };
         program = statements(body);

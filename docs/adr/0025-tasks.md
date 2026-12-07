@@ -9,6 +9,8 @@
     how to go on; the maintainer chose "All as recommended": every open choice here and in
     [ADR 0026](0026-two-robots.md) as recommended, built in steps, each still open to change after
     the mockups are tried.
+  - ➡️ **Step 15b built 2026-12-07**: the "at the same time" block, programs that run with
+    `run_task`, the Python reader, Every block and the Docs ([below](#step-15b-as-built)).
   - The maintainer chose this from the agent's suggestions for work that needs no robot: "ให้หุ่น
     ทำ 2 อย่างพร้อมกัน (Tasks) เรื่องนี้ก็ดีมากเช่นกัน" ("making the robot do two things at once
     is very good too"), and approved starting it.
@@ -100,7 +102,7 @@ the build adds a real one).
 | Step | What                                                                                                                                                                       | Size   |
 | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
 | 15a  | The simulation's `run_task`, `multitask` and awaitable moves, with tests that copy the firmware's own (`motor_cancel.py`, `basic.py`). ➡️ Built 2026-12-06, see the status | large  |
-| 15b  | The generator's async mode (D2), the "at the same time" block (D1 A), its Python reader, Every block, the Docs                                                             | large  |
+| 15b  | The generator's async mode (D2), the "at the same time" block (D1 A), its Python reader, Every block, the Docs. ➡️ Built 2026-12-07, [below](#step-15b-as-built)           | large  |
 | 15c  | Event blocks (D1 C): sensor, hub button, controller button                                                                                                                 | medium |
 | 15d  | Learn unit 14, "Two things at once": the seven levels [below](#lessons-unit-14-two-things-at-once-planned-2026-12-07), planned 2026-12-07                                  | medium |
 
@@ -130,7 +132,44 @@ D3 (the same motor in two places is allowed, with a warning on the block).
 - Every level has a solution, checked by `levels.test.ts` as today; 14-4 has versions of its mat
   (the red line near and far), with a blind program.
 - The simulation side is built (15a); ~~the levels wait for D1 to D6 and step 15b~~ ➡️ D1 to D6
-  were accepted on 2026-12-07, so the levels wait only for step 15b.
+  were accepted on 2026-12-07, and step 15b was built the same day: the levels are next (15d).
+
+## Step 15b, as built (2026-12-07)
+
+- **The block** (`src/lib/blocks/tasks.ts`): "at the same time, [wait for all | until the first
+  one finishes]", with places "do" and "and"; ⊕ adds a place, up to four, and ⊖ removes the
+  last, keeping its blocks loose; Undo takes either back. It is in Control and in
+  Advanced › Flow. Each place is a function `part_1`, `part_2`, … defined just before
+  `await multitask(part_1(), part_2())`, with `race=True` for "until the first one finishes".
+- **D4 as built**: a place cut short catches `GeneratorExit`, stops the motors its own blocks used
+  (the drive base, motors by port, set-up motors), and ends. Motors used inside a block of your
+  own that the place calls are not counted; the program's `finally` still stops every motor when
+  it ends.
+- **D3 as built**: the same motor (or the drive base) in two places is a warning, not a problem:
+  the block is marked, and the Blocks page lists it under "Good to know". The program runs.
+- **D2 as built** (`src/lib/blocks/async-python.ts`): a program runs with `run_task` when it uses
+  the block, or when the page asks (`GenerateOptions.runTask`, for a robot in a team, ADR 0026
+  D4). Then:
+  - main's program becomes `async def main()`, run by `run_task(main())` inside the usual
+    `try/finally`; it says `global` only for the names it sets;
+  - every call the firmware makes awaitable gets `await` (the list, each cited, is in the
+    module's header); a move with `wait=False` does not, since it gives back `None`;
+  - a helper or block of your own that awaits something, calls one that does, or has a `while`
+    loop becomes `async def`, and calls to it are awaited;
+  - a `while` loop whose body might not give the other places a turn (no wait, move or sound
+    among the lines it always runs) gets `await wait(0)` as its first line: a sensor read with
+    fresh data does not give one (the facts above). Without it, "repeat until ready" in one
+    place would keep the other from running on the hub. The reader leaves that line out, so a
+    "wait 0 seconds" block typed first in such a loop is read back as nothing.
+  - A program without the block keeps exactly the Python it had.
+- **The reader** reads `await x` as `x`, `async def main()` and `run_task(main())` as the program,
+  and the places with `multitask` back into the block.
+- **Checked**: every toolbox block, in a program that runs with `run_task` and in both modes of
+  the block, compiles with the real compiler, runs on the mat and reads back to the same Python;
+  following a line with two sensors stops at the crossing line with `run_task` as without; on the
+  mat, driving 300 mm while motor C turns two rotations takes under 80 % of doing them one after
+  the other, and "until the first one finishes" ends an endless place when the drive ends.
+- Not yet: event blocks (15c), and the hardware checks of D6 on the maintainer's hub.
 
 ## Consequences
 

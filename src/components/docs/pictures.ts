@@ -45,6 +45,16 @@ export const PICTURES = {
       python: [80.4, 81.1],
     },
   },
+  'blocks-tasks': {
+    file: 'blocks-tasks.webp',
+    width: 1139,
+    height: 368,
+    marks: {
+      plus: [2.2, 56.2],
+      mode: [16.4, 21.2],
+      python: [80.4, 92.5],
+    },
+  },
   'blocks-turn': {
     file: 'blocks-turn.webp',
     width: 351,

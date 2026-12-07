@@ -13,6 +13,7 @@ import { SMILE_MATRIX } from './fields/matrix-value';
 import { PORTS, STALL_STRENGTH_DEFAULT, type PortName } from './pybricks';
 import { SHADOW } from './simple-definitions';
 import { COLOR_VALUE_BLOCK, SWITCH_BLOCK } from './switch';
+import { TASKS_BLOCK } from './tasks';
 import type { FlyoutItem } from './toolbox';
 import { DEFAULT_LINE } from '../robots/line-program';
 import { WALL_SECONDS_DEFAULT } from '../robots/wall-program';
@@ -402,6 +403,7 @@ export const CONTROL_CONTENTS: readonly FlyoutItem[] = [
   block('controls_if', { extraState: { hasElse: true } }),
   block('mp_wait_until'),
   block('controls_whileUntil'),
+  block(TASKS_BLOCK, { extraState: { parts: 2 } }),
   block('mp_stop_program'),
 ];
 
