@@ -11,6 +11,9 @@
     `multitask` by the facts below (`src/lib/sim/pybricks.ts`, `_tasks.py`; tests in
     `src/lib/sim/tasks.test.ts`, several ported from the firmware's own). Nothing a child sees
     changed, and no block uses it yet. It is needed whichever of D1's designs is chosen.
+  - ➡️ **Lessons planned 2026-12-07**, at the maintainer's request: unit 14, "Two things at
+    once" ([below](#lessons-unit-14-two-things-at-once-planned-2026-12-07)). Two robots working
+    together, asked for in the same message, is [ADR 0026](0026-two-robots.md) (proposed).
 - Date: 2026-12-06
 - Builds on:
   - [ADR 0008](0008-block-editor.md), which listed Tasks (`multitask`) as needing an
@@ -91,7 +94,34 @@ the build adds a real one).
 | 15a  | The simulation's `run_task`, `multitask` and awaitable moves, with tests that copy the firmware's own (`motor_cancel.py`, `basic.py`). ➡️ Built 2026-12-06, see the status | large  |
 | 15b  | The generator's async mode (D2), the "at the same time" block (D1 A), its Python reader, Every block, the Docs                                                             | large  |
 | 15c  | Event blocks (D1 C): sensor, hub button, controller button                                                                                                                 | medium |
-| 15d  | Learn levels that need it (a unit-13 table with a time limit)                                                                                                              | medium |
+| 15d  | Learn unit 14, "Two things at once": the seven levels [below](#lessons-unit-14-two-things-at-once-planned-2026-12-07), planned 2026-12-07                                  | medium |
+
+## Lessons: unit 14, "Two things at once" (planned 2026-12-07)
+
+The maintainer asked on 2026-12-07 for lessons from this, "เพราะมันเป็นแนวคิดเชิงพาราเรีบล
+โปรแกรมมิ่ง" ("because it is a parallel-programming idea"). Two robots working together, which
+the maintainer asked for in the same message, is [ADR 0026](0026-two-robots.md), whose unit 15
+follows this one.
+
+Each level teaches one idea of parallel programming with an everyday example. The levels assume
+D1 A (the "at the same time" block with "wait for all" and "until the first one finishes") and
+D3 (the same motor in two places is allowed, with a warning on the block).
+
+| Level                            | Kind      | What the robot does                                                                                                     | The idea                                                                          | Like                                      |
+| -------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ----------------------------------------- |
+| 14-1 Drive and open              | build     | Drives to a parcel while its claw opens. The time limit is met only when both happen at once.                           | Two things at once save time.                                                     | Rice cooking while you cut the vegetables |
+| 14-2 Which is faster?            | predict   | Two programs: open, then drive; and both at once. How long does the second take?                                        | The whole takes as long as its longest part.                                      | Waiting for the slower of two friends     |
+| 14-3 Blink while you drive       | build     | The light blinks for ever while the robot drives; "until the first one finishes" ends the blinking when the drive ends. | A part that never ends needs another to end it.                                   | Music that stops when you arrive          |
+| 14-4 Red, or two seconds         | build     | Drive until red, but give up after 2 s: the colour and the clock race.                                                  | A time limit (a timeout).                                                         | Waiting for a bus, then walking           |
+| 14-5 Two hands on one motor      | fix       | Both parts move the claw's motor; the later command takes over, and the claw ends the wrong way.                        | Something shared: the later command wins (a race).                                | Two people steering one bike              |
+| 14-6 Ready, then fast            | build     | One part opens the claw and then sets "ready"; the other drives slowly until "ready", then fast.                        | A shared variable as a signal between the parts; unit 15 sends it between robots. | A traffic light                           |
+| 14-7 Bonus: beat the clock again | challenge | Unit 13's table (13-12) with a stricter limit, met only when the claw moves while the robot drives.                     | Two things at once in a WRO-style run.                                            |                                           |
+
+- The run's review shows each part as a bar on a timeline under the mat, as the Tasks mockup
+  does, so "the longest part" can be seen.
+- Every level has a solution, checked by `levels.test.ts` as today; 14-4 has versions of its mat
+  (the red line near and far), with a blind program.
+- The simulation side is built (15a); the levels wait for D1 to D6 and step 15b.
 
 ## Consequences
 
