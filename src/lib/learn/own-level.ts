@@ -127,7 +127,7 @@ export const OWN_LIMITS = {
   roadMaxWidthMm: 50,
   pieceMinMm: 20,
   obstacleMaxHeightMm: 200,
-  // 3 s: unit 14's Which is faster? stops its run then, and a made version of it must keep that.
+  // 3 s: unit 14's Wait for the slower one stops its run then, and a made version of it must keep that.
   secondsMin: 3,
   secondsMax: 180,
   /** A goal's points, on a competition table's score sheet (D17). */
@@ -605,7 +605,7 @@ export function goalWords(goal: Goal, scene: Scene): string {
     case 'facing':
       return `End facing ${headingWords(goal.headingDeg)}`;
     case 'uses':
-      return `Use a “${goal.name}” block`;
+      return `Use the “${goal.name}” block`;
   }
 }
 

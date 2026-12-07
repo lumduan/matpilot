@@ -319,7 +319,7 @@ export function checkRun(
         const ok = shape.blocks.some((block) => block.type === goal.block);
         return ok
           ? { goal, ok, message: `The program uses “${goal.name}”.` }
-          : { goal, ok, message: `Use a “${goal.name}” block.` };
+          : { goal, ok, message: `Use the “${goal.name}” block.` };
       }
       case 'ends':
         return result.end.reason === 'finished'

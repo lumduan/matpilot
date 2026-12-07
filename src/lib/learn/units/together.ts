@@ -79,7 +79,7 @@ const SHUT = clawTo(-70);
 /** At once 5.7 s, one after the other 6.4 s, in the simulation. */
 const DRIVE_AND_OPEN_SECONDS = 6;
 
-// --- 14-2 Which is faster? ------------------------------------------------------------------
+// --- 14-2 Wait for the slower one ----------------------------------------------------------
 
 /**
  * Where 14-2's robot is when the run stops at 3 s, in the simulation: after 1 s of driving (A),
@@ -115,7 +115,7 @@ const levels: Level[] = [
     unit: 'together',
     title: 'Drive and open',
     kind: 'build',
-    story: `The robot drove out of the depot with its claw shut, so nothing would catch on it, and its claw turns slowly today. A parcel waits 250 mm ahead, for the Blue house, and the van leaves in ${DRIVE_AND_OPEN_SECONDS} seconds. Opening the claw and then driving is too slow: like cooking the rice while you cut the vegetables, do both at once.`,
+    story: `The robot leaves the depot with its claw shut, so nothing catches on it, and today its claw turns slowly: the two blocks already there do that. 250 mm of driving takes the parcel for the Blue house between the claw’s fingers, and the van leaves in ${DRIVE_AND_OPEN_SECONDS} seconds. Opening the claw and then driving is too slow. Do both at once, like cooking the rice while you cut the vegetables.`,
     goal: `Carry the parcel into the Blue house within ${DRIVE_AND_OPEN_SECONDS} seconds: open the claw while the robot drives to it.`,
     scene: scene([depot(200, 450), blueHouse()], { parcels: [parcel('blue', 'blue parcel')] }),
     start: { xMm: 200, yMm: 450, headingDeg: 0 },
@@ -160,7 +160,7 @@ const levels: Level[] = [
   {
     id: 'together-2',
     unit: 'together',
-    title: 'Which is faster?',
+    title: 'Wait for the slower one',
     kind: 'predict',
     story:
       'Two friends set off together, and you wait for both before you go on: you wait for the slower one. In this program the robot drives for 1 second while, at the same time, it waits for 2 seconds. Then it drives on. The run stops after 3 seconds.',
@@ -195,7 +195,7 @@ const levels: Level[] = [
     title: 'Blink while you drive',
     kind: 'build',
     story:
-      'The robot goes to the park with its light blinking, like music that plays until you arrive. A light that blinks “repeat forever” never ends by itself, so the program would never end either. “until the first one finishes” ends it: when the drive is done, the blinking stops.',
+      'The robot goes to the park with its light blinking, like music that plays until you arrive. Blinking in “repeat forever” never ends by itself, so with “wait for all” the program would never end either. “until the first one finishes” ends it: when the drive is done, the blinking stops.',
     goal: 'Drive to the park with the light blinking all the way, and make the program end when the robot arrives.',
     scene: scene([depot(200, 450), zone('park', 'Park', 'goal', 'green', 600, 370, 200, 160)]),
     start: { xMm: 200, yMm: 450, headingDeg: 0 },
@@ -220,7 +220,7 @@ const levels: Level[] = [
     hints: [
       'One place drives to the park. The other repeats forever: light on, wait, light off, wait.',
       'With “wait for all” the program waits for the blinking, which never ends. Choose the other way at the top of the block.',
-      'at the same time, until the first one finishes: do move 500 mm, and repeat forever: set button light to green, wait 0.2 seconds, turn off button light, wait 0.2 seconds.',
+      'at the same time, until the first one finishes: do move 500 mm, and repeat forever: set button light to green, wait 0.2 seconds, turn off the button light, wait 0.2 seconds.',
     ],
     solution: [
       atOnce(
@@ -239,20 +239,20 @@ const levels: Level[] = [
     story:
       'You wait for the bus, but not for ever: after a while you walk. The robot drives until its colour sensor sees the red line, but gives up after 2 seconds. The line is not always in the same place: on one mat it is near, on the other too far to reach in time.',
     goal: 'Stop at the red line if the robot reaches it within 2 seconds, else stop after 2 seconds of driving.',
-    label: 'The line near',
+    label: 'Near line',
     scene: scene([
       depot(200, 450),
       redLine(500),
-      zone('stop', 'at the line', 'goal', 'grey', 360, 370, 160, 160),
+      zone('stop', 'spot at the line', 'goal', 'grey', 360, 370, 160, 160),
     ]),
     trials: [
       {
-        label: 'The line far',
+        label: 'Far line',
         scene: scene([
           depot(200, 450),
           redLine(1050),
           // 2 seconds of driving end at x 568, in the simulation.
-          zone('stop', 'after 2 seconds', 'goal', 'grey', 500, 370, 140, 160),
+          zone('stop', 'spot after 2 seconds', 'goal', 'grey', 500, 370, 140, 160),
         ]),
         goals: [{ kind: 'robot-in', zone: 'stop' }, USES],
       },
@@ -270,7 +270,7 @@ const levels: Level[] = [
     seconds: 10,
     hints: [
       'Two things race: the colour sensor seeing red, and the clock. The first one to finish wins.',
-      'Choose “until the first one finishes” at the top of “at the same time”.',
+      '“until the first one finishes” is already chosen at the top of “at the same time”: keep it. When one place is done, the other stops.',
       'at the same time, until the first one finishes: do move forward until C sees red, and wait 2 seconds.',
     ],
     solution: [atOnce([[moveUntil('RED')], [wait(2)]], 'RACE')],
@@ -314,8 +314,8 @@ const levels: Level[] = [
     title: 'Ready, then go',
     kind: 'build',
     story:
-      'A traffic light tells the cars when to go. The rule here: the robot leaves the depot only once its slow claw is open. Then it sings its “ready” song for 2 seconds, but the delivery need not wait for the song. One place opens the claw, sets “ready” to 1, and sings; the other waits until “ready” is 1, then delivers. A variable is the signal between them.',
-    goal: `Open the claw before the robot leaves, and get the parcel into the Blue house within ${READY_SECONDS} seconds, song and all.`,
+      'A traffic light tells the cars when to go. The rule here: the robot leaves the depot only when its slow claw is open. Then it sings its “ready” song for 2 seconds, but the delivery does not have to wait for the song. One place opens the claw, sets “ready” to 1, and sings; the other waits until “ready” is 1, then delivers. A variable is the signal between them.',
+    goal: `Open the claw before the robot leaves, and get the parcel into the Blue house within ${READY_SECONDS} seconds.`,
     scene: scene([depot(200, 450), blueHouse()], { parcels: [parcel('blue', 'blue parcel')] }),
     start: { xMm: 200, yMm: 450, headingDeg: 0 },
     variables: ['ready'],
@@ -342,7 +342,7 @@ const levels: Level[] = [
     best: 15,
     seconds: READY_SECONDS,
     hints: [
-      'Opening, the song and the delivery one after the other take too long. The song and the delivery can happen at the same time, once the claw is open.',
+      'Opening, the song and the delivery one after the other take too long. The song and the delivery can happen at the same time, when the claw is open.',
       'One place: go to position 0, set ready to 1, play the note for 2 seconds. The other: wait until ready = 1, then the delivery.',
       'The delivery: move 250 mm, close the claw, turn left 90°, move 300 mm, go to position 0.',
     ],
@@ -379,11 +379,11 @@ const levels: Level[] = [
   {
     id: 'together-7',
     unit: 'together',
-    title: 'Bonus: Beat the clock again',
+    title: 'Bonus: Against the clock again',
     kind: 'challenge',
     story:
-      'Three stops from unit 13, at full speed. The judge now allows less time than before: only a robot that lets go of each parcel while it backs away makes it.',
-    goal: 'Score 100 on Three stops in the new time, opening the claw while the robot backs away.',
+      'Three stops from unit 13, at full speed. The judge now allows less time than before: only a robot that lets go of each parcel while it backs away is fast enough.',
+    goal: 'Score 100 on Three stops in 21.4 seconds or less, opening the claw while the robot backs away.',
     label: 'Blue, green, blue',
     scene: threeStops(['blue', 'green', 'blue']),
     start: { xMm: 210, yMm: 570, headingDeg: 0 },
@@ -413,7 +413,7 @@ const levels: Level[] = [
     seconds: 21.4,
     hints: [
       'Inside “deliver”, opening the claw and backing away happen one after the other. They can happen at once.',
-      'Put “open the claw” and “move backward 300 mm” in the two places of “at the same time”, in both of the if’s cases.',
+      'In both parts of the “if” (under “do” and under “else”), put the block that opens the claw and “move backward for 300 mm” in the two places of “at the same time”.',
       'In “deliver”: turn, move 300 mm, at the same time: open the claw, and move backward 300 mm; then turn back.',
     ],
     solution: [setSpeed(100), ...THREE_MAIN],

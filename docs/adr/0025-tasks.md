@@ -148,7 +148,7 @@ the levels in the simulation:
   and turning slowly (10 %): closing a claw on nothing ("until it stalls") never ends, since
   the fingers press on nothing. Opening while driving takes 5.7 s, opening then driving 6.4 s:
   the limit is 6 s.
-- **14-2 Which is faster?** asks where the robot is when the run stops at 3 s: after 1 s of
+- **14-2 Which is faster?** (➡️ renamed **Wait for the slower one** the same day, after a wording review: it asks no question of speed) asks where the robot is when the run stops at 3 s: after 1 s of
   driving (A, as if the places ran one after the other), the program's answer (B: 1 s, a stop
   until the 2-second place is done, then 1 s more), or 3 s of driving (C, as if the block ended
   with its first place). Each wrong idea lands in its own zone.
@@ -161,7 +161,7 @@ the levels in the simulation:
   sets `ready` to 1 and sings a 2-second song; the other waits until `ready` is 1 and delivers.
   The song and the delivery overlap only with the signal: 6.4 s, against 8.4 s one after the
   other; the limit is 7 s, and the goals ask for "wait until".
-- **14-7 Bonus: Beat the clock again**: Three stops (13-12) with the claw opened while the robot
+- **14-7 Bonus: Beat the clock again** (➡️ renamed **Bonus: Against the clock again** the same day, after unit 13's "Against the clock"): Three stops (13-12) with the claw opened while the robot
   backs away: 21.0 s, against 21.8 s; the limit is 21.4 s. It keeps 13-12's score sheet.
 - **Two goals** were added: the program ends by itself (14-3), and the hub's light changes at least
   a number of times (14-3). Made levels may use them, and may offer "at the same time" and the
