@@ -31,7 +31,7 @@ PAGES = [
     ("blocks", "/blocks", "document.querySelectorAll('.blocks-workspace .blocklyBlockCanvas .blocklyDraggable').length > 0"),
     ("learn map", "/learn", f"!!{T('learn-map')} && document.querySelectorAll('.learn-map img').length > 0"),
     ("a level (3D ready)", "/learn/claw-1", f"{T('mat-3d')}?.dataset.status === 'ready' && !{T('learn-run')}.disabled"),
-    ("robots", "/robots", "document.readyState === 'complete' && !!document.querySelector('.studio-bar')"),
+    ("robots", "/robot", "document.readyState === 'complete' && !!document.querySelector('.studio-bar')"),
     ("mats", "/mats", "document.readyState === 'complete' && !!document.querySelector('.studio-bar')"),
     ("docs", "/docs", "document.readyState === 'complete' && !!document.querySelector('h1')"),
 ]

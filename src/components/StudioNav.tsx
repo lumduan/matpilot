@@ -8,7 +8,7 @@ import { OfflineButton } from './offline/OfflineButton';
 /** The full-window pages (ADR 0016, D1), and the Docs, which explain them. */
 export const PAGES = [
   { id: 'blocks', href: '/blocks', label: 'Blocks' },
-  { id: 'robots', href: '/robots', label: 'Robots' },
+  { id: 'robots', href: '/robot', label: 'Robots' },
   { id: 'mats', href: '/mats', label: 'Mats' },
   { id: 'learn', href: '/learn', label: 'Learn' },
   { id: 'docs', href: '/docs', label: 'Docs' },

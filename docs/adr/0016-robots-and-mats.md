@@ -265,7 +265,8 @@ words: build the fields as recommended first; using them will show what to add o
 
 ## Built (2026-11-07): step 7a, the Robots page and a program that uses a robot
 
-- **Pages:** `/robots` beside `/blocks`; the top bar has **Blocks · Robots** (Mats comes with
+- **Pages:** `/robots` (➡️ `/robot` since 2026-12-07: a static export served the page's data as
+  `/robots.txt`, the file search engines read; `/robots` still arrives there, `src/lib/moved.ts`) beside `/blocks`; the top bar has **Blocks · Robots** (Mats comes with
   7b), as links on a wide screen and a small menu on a phone (`src/components/StudioNav.tsx`).
 - **Robot profiles** (`src/lib/robots/profile.ts`): every field of section 3, kept in this browser
   (`src/hooks/useRobots.ts`, `matpilot.robots.v1`) and saved and loaded as

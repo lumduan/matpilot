@@ -7094,3 +7094,13 @@ div.injectionDiv {
     grid-area: track;
   }
 }
+
+/* The page for an address the site does not have (src/app/not-found.tsx). */
+.not-found {
+  max-width: 40rem;
+  margin: 4rem auto;
+  padding-inline: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}

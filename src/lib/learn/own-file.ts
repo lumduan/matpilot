@@ -484,7 +484,8 @@ function readSteps(value: unknown, from: ReadFrom): OwnStep[] {
     }
     return {
       text: text(each.text, OWN_LIMITS.step, `${what}’s words`, true),
-      link: known ? (link as string) : null,
+      // A page that moved keeps its link, at its new address.
+      link: known ? guidePage(link as string)!.href : null,
     };
   });
 }

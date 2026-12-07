@@ -93,7 +93,7 @@ export function RobotPicker({
         </button>
       )}
       {library.robots.length === 0 && !robot && (
-        <Link href="/robots" className="robot-picker-link">
+        <Link href="/robot" className="robot-picker-link">
           Make one
         </Link>
       )}

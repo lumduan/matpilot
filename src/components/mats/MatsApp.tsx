@@ -664,7 +664,7 @@ export function MatsApp() {
                     </label>
                     {usable.length === 0 && (
                       <p className="field-hint">
-                        Make your robot on the <Link href="/robots">Robots</Link> page first.
+                        Make your robot on the <Link href="/robot">Robots</Link> page first.
                       </p>
                     )}
                     {robot && placement && (
