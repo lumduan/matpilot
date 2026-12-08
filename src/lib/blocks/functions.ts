@@ -18,6 +18,7 @@ import * as Blockly from 'blockly/core';
 import { Order, pythonGenerator } from 'blockly/python';
 import { ICONS } from './fields/images';
 import { INDENT } from './generator-context';
+import { hatMark } from './step-marks';
 import {
   MAIN_TAB_ID,
   PYTHON_NAME,
@@ -592,7 +593,9 @@ export function registerFunctionGenerators(): void {
     const name = block.getFieldValue('NAME') as string;
     const inputs = (block as DefineBlock).inputs_.map((input) => input.name);
     const body = g.statementToCode(block, 'DO') || g.PASS;
-    return `def ${name}(${inputs.join(', ')}):\n${moduleGlobalLine(body, inputs)}${body}`;
+    // In the marked copy (ADR 0028), a step each time the function is called, after `global`.
+    const mark = hatMark(block);
+    return `def ${name}(${inputs.join(', ')}):\n${moduleGlobalLine(body, inputs)}${mark ? `${INDENT}${mark}` : ''}${body}`;
   };
   g.forBlock[FUNCTION_BLOCKS.call] = (block) => {
     const call = block as CallBlock;

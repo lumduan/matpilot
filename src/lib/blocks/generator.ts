@@ -14,6 +14,9 @@
  * its own, and main.py imports them and runs the Main section. A program with functions in main
  * only stays one file, with a Functions section before Main.
  *
+ * With `steps` in the options (ADR 0028, step 18a), it also makes the marked copy that only the
+ * simulation runs, Step by step: ./step-marks.ts, `SteppedProgram` below.
+ *
  * The Pybricks calls each block produces are cited in ./pybricks.ts.
  */
 import * as Blockly from 'blockly/core';
@@ -80,6 +83,8 @@ import {
   lineUpConfig,
 } from '../robots/line-program';
 import { wallConfig } from '../robots/wall-program';
+import { emptyBut, finishStepMarks, hatMark, withStepMarks, type MarkedFile } from './step-marks';
+import { STEP_CALL, withoutStepMarkers } from './steps';
 
 export interface Problem {
   /** The block to mark, or `null` for a problem with the program as a whole. */
@@ -139,6 +144,45 @@ export interface GeneratedProgram {
   readonly controls: readonly ControllerControl[];
   /** Where the drive base's ports and wheel sizes came from (ADR 0016, D4). */
   readonly drive: { readonly portsFrom: DriveSource; readonly wheelsFrom: DriveSource };
+  /**
+   * The marked copy, only with `options.steps` (ADR 0028, step 18a). Absent too if the marked
+   * copy less its markers were not the plain Python (never expected: the tests hold every block
+   * to it), so nothing else is ever run in its place.
+   */
+  readonly stepped?: SteppedProgram;
+}
+
+/**
+ * The program once more, for the simulation's Step by step (ADR 0028): the same files with a
+ * marker line before every statement block's code, `_mp_step(n, …)`, that notes the step as the
+ * run gets there (../sim/runner.ts). Only the simulation runs it; the hub's upload refuses it
+ * (../pybricks/upload.ts). Its files less their marker lines are `files`, byte for byte
+ * (./steps.ts, `withoutStepMarkers`).
+ *
+ * A step is a block each time it runs (D2 A): a loop block at its start and at the end of each
+ * round, "if" as it asks, "when the program starts" as the program starts, a "when" block each
+ * time it fires, and a block of your own each time it is called. A marker carries a number,
+ * never the block's id, and passes the program's own variables (`globals()` and their names) and,
+ * inside a block of your own, its inputs: the values the run notes (D3 B).
+ */
+export interface SteppedProgram {
+  /** The marked copy: the same file names as `files`; every statement block's code after a `_mp_step(n, …)` call. */
+  readonly files: readonly { readonly name: string; readonly code: string }[];
+  /** blocks[n] is marker n's block. */
+  readonly blocks: readonly StepBlock[];
+}
+
+export interface StepBlock {
+  readonly n: number;
+  readonly tabId: string;
+  readonly blockId: string;
+  /**
+   * The plain file's name (as in `files`) and the 1-based line there where the block's code
+   * starts: for a hat, its function's `def` line ("when the program starts" without run_task has
+   * none, so its first block's line).
+   */
+  readonly file: string;
+  readonly line: number;
 }
 
 /** Where a drive base setting comes from: MatPilot's default, the program's robot, or a block. */
@@ -157,6 +201,8 @@ export interface GenerateOptions {
    * gives each robot its own. Every other program is robot A (`ROBOT_A_CHANNELS`).
    */
   readonly radio?: RadioChannels;
+  /** Also make the marked copy for Step by step (ADR 0028): `GeneratedProgram.stepped`. */
+  readonly steps?: boolean;
 }
 
 export interface SetUpDevice {
@@ -195,6 +241,9 @@ const RESERVED = [
   'main',
   'multitask',
   'run_task',
+  // The marker of the copy the simulation steps through (ADR 0028): reserved in both copies
+  // alike, so a variable of that name is renamed the same way in each.
+  STEP_CALL,
   ...SIMPLE_RESERVED,
 ];
 
@@ -276,15 +325,14 @@ export function registerGenerators(): void {
   registerMessageGenerators();
 
   // Set-up blocks become the Config and Setup sections (generateProgram), not statements.
-  // "when …" blocks become functions of their own (./events.ts), made in generateTabs.
-  for (const type of [
-    'mp_setup',
-    'mp_program',
-    WHEN_BLOCK,
-    ...Object.values(DEVICES).map((device) => device.setupBlock),
-  ]) {
+  for (const type of ['mp_setup', ...Object.values(DEVICES).map((device) => device.setupBlock)]) {
     forBlock[type] = () => '';
   }
+  // "when the program starts" starts the Main section; "when …" blocks become functions of their
+  // own (./events.ts), made in generateTabs. Neither makes code of its own, but in the marked
+  // copy each is a step where its blocks start (ADR 0028).
+  forBlock['mp_program'] = (block) => hatMark(block);
+  forBlock[WHEN_BLOCK] = (block) => hatMark(block);
 
   // Motors
   forBlock['mp_motor_run'] = (block) => `${name(block, 'MOTOR')}.run(${arg(block, 'SPEED')})\n`;
@@ -364,7 +412,8 @@ export function registerGenerators(): void {
     return `while not ${condition}:\n${INDENT}wait(10)\n`;
   };
   forBlock['mp_forever'] = (block) => {
-    const body = g.statementToCode(block, 'DO') || g.PASS;
+    // As Blockly's own loops: in the marked copy, a step at the end of each round (ADR 0028).
+    const body = g.addLoopTrap(g.statementToCode(block, 'DO'), block) || g.PASS;
     return `while True:\n${body}`;
   };
   forBlock['mp_stop_program'] = () => 'raise SystemExit\n';
@@ -957,6 +1006,43 @@ export function generateTabs(
   tabs: readonly ProgramTab[],
   options: GenerateOptions = {},
 ): GeneratedProgram {
+  const plain = generateOnce(tabs, options);
+  if (!options.steps) return plain.program;
+  const stepped = steppedCopy(tabs, options, plain.program);
+  return stepped ? { ...plain.program, stepped } : plain.program;
+}
+
+/**
+ * The marked copy (ADR 0028, step 18a): the program made again with the markers on, numbered and
+ * given what they note, and checked to be the plain program less its markers.
+ */
+function steppedCopy(
+  tabs: readonly ProgramTab[],
+  options: GenerateOptions,
+  plain: GeneratedProgram,
+): SteppedProgram | undefined {
+  const { made, marks } = withStepMarks(tabs, () => generateOnce(tabs, options));
+  const files: MarkedFile[] = made.program.files.map((file) => ({
+    name: file.name,
+    code: file.code,
+    variables: made.variables.get(file.name) ?? [],
+  }));
+  const finished = finishStepMarks(files, marks);
+  const same =
+    finished.files.length === plain.files.length &&
+    finished.files.every(
+      (file, i) =>
+        file.name === plain.files[i]!.name &&
+        withoutStepMarkers(file.code) === plain.files[i]!.code,
+    );
+  return same ? finished : undefined;
+}
+
+/** One generation; `variables` are, by file, the variables its code sees (for the markers). */
+function generateOnce(
+  tabs: readonly ProgramTab[],
+  options: GenerateOptions,
+): { readonly program: GeneratedProgram; readonly variables: ReadonlyMap<string, string[]> } {
   registerGenerators();
   const g = pythonGenerator;
   const problems: DraftProblem[] = [];
@@ -1051,7 +1137,7 @@ export function generateTabs(
     const mainCode = generateTab(main, functions, globals, () => {
       if (program) body = g.blockToCode(program) as string;
       whens = generateWhens(whenHats);
-      if (program && whens.length > 0 && body.trim() === '') {
+      if (program && whens.length > 0 && emptyBut(body)) {
         needs.blockWarnings.push({
           blockId: program.id,
           message:
@@ -1229,7 +1315,8 @@ export function generateTabs(
       need('pybricks.tools', 'run_task');
     }
 
-    const main_ = body.trimEnd() === '' ? 'pass' : body.trimEnd();
+    // Nothing under "when the program starts": `pass` (after its marker, in the marked copy).
+    const main_ = emptyBut(body) ? `${body}pass` : body.trimEnd();
     const stops = [
       ...(robot ? [`${INDENT}${ROBOT.robot}.stop()`] : []),
       ...motors.map((motor) => `${INDENT}${motor}.stop()`),
@@ -1268,6 +1355,9 @@ export function generateTabs(
       code.functions.length > 0 ? [rule('Functions'), code.functions.join('\n\n\n')] : [];
 
     const files: PythonFile[] = [];
+    // The program's own variables each file's code sees, as it writes them (for the markers).
+    const variables = new Map<string, string[]>();
+    const sharedNames = [...needs.sharedNames.values()];
     const moduleNames = moduleTabs.map((tab) => tab.name);
     // The places of "at the same time" have a blank line between them; inside a block that line
     // gets the block's indent, which a program that runs with run_task drops.
@@ -1284,6 +1374,7 @@ export function generateTabs(
         [rule('Main'), ...mainLines],
       ]);
       files.push({ name: 'main.py', module: '__main__', tabId: main.id, code: tidy(code) });
+      variables.set('main.py', [...mainTab.variableNames, ...sharedNames]);
       problems.push(...nameClashes(mainTab, []));
     } else {
       // setup.py: what every tab uses.
@@ -1334,6 +1425,9 @@ export function generateTabs(
         tabId: main.id,
         code: tidy(tabFile(mainTab, true)),
       });
+      // Shared variables live in setup.py, and every file uses them as `setup.score`.
+      const shared = sharedNames.map((each) => `${SETUP_MODULE}.${each}`);
+      variables.set('main.py', [...mainTab.variableNames, ...shared]);
       problems.push(...nameClashes(mainTab, moduleNames));
       for (const code of otherTabs) {
         files.push({
@@ -1342,6 +1436,7 @@ export function generateTabs(
           tabId: code.tab.id,
           code: tidy(tabFile(code, false)),
         });
+        variables.set(`${code.tab.name}.py`, [...code.variableNames, ...shared]);
         problems.push(...nameClashes(code, moduleNames));
       }
       // A program with no ports, devices, helpers or shared variables needs no setup.py.
@@ -1354,7 +1449,7 @@ export function generateTabs(
           { control: 'Menu ☰', action: 'stops the program', fingers: ['right thumb'] },
         ]
       : [];
-    return {
+    const generated: GeneratedProgram = {
       code: files[0]!.code,
       files,
       problems: placeProblems(problems, tabs),
@@ -1374,6 +1469,7 @@ export function generateTabs(
       controls,
       drive: { portsFrom: movement.portsFrom, wheelsFrom: movement.wheelsFrom },
     };
+    return { program: generated, variables };
   } finally {
     endNeeds();
   }
