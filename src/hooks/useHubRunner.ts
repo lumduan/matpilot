@@ -9,8 +9,9 @@ import {
 } from '@/lib/ble/hub-connection';
 import { formatLog } from '@/lib/monitor/log';
 import { EMPTY_MONITOR_SNAPSHOT, MonitorStore, type MonitorSnapshot } from '@/lib/monitor/store';
-import { DEFAULT_SOURCE_NAME, compilePython, type CompileError } from '@/lib/pybricks/compiler';
-import { MAIN_MODULE_NAME, packMultiMpy, type ProgramModule } from '@/lib/pybricks/mpy';
+import { DEFAULT_SOURCE_NAME, type CompileError } from '@/lib/pybricks/compiler';
+import { MAIN_MODULE_NAME } from '@/lib/pybricks/mpy';
+import { compileUpload } from '@/lib/pybricks/upload';
 import { useLiveDevices, type LiveDevices } from './useLiveDevices';
 import { useMounted } from './useMounted';
 
@@ -141,24 +142,20 @@ export function useHubRunner(options: { liveDevices?: boolean } = {}): HubRunner
       void (async () => {
         setCompileError(null);
         setCompiling(true);
-        const modules: ProgramModule[] = [];
-        for (const file of files) {
-          const outcome = await compilePython(file.code, { sourceName: file.name });
-          if (!outcome.ok) {
-            setCompiling(false);
-            const several = files.length > 1;
-            setCompileError({ ...outcome.error, file: several ? file.name : null });
-            const where = outcome.error.line === null ? '' : ` (near line ${outcome.error.line})`;
-            store.note(
-              'error',
-              `${several ? `${file.name}: ` : ''}${outcome.error.message}${where}`,
-            );
-            return;
-          }
-          modules.push({ name: file.module, mpy: outcome.mpy });
-        }
+        // Compiles and packs every file; refuses the marked copy of Step by step (ADR 0028).
+        const outcome = await compileUpload(files);
         setCompiling(false);
-        const result = await hub.run(packMultiMpy(modules));
+        if (!outcome.ok) {
+          const several = files.length > 1;
+          setCompileError({ ...outcome.error, file: several ? outcome.file : null });
+          const where = outcome.error.line === null ? '' : ` (near line ${outcome.error.line})`;
+          store.note(
+            'error',
+            `${several ? `${outcome.file}: ` : ''}${outcome.error.message}${where}`,
+          );
+          return;
+        }
+        const result = await hub.run(outcome.program);
         if (!result.ok) {
           // Stop pressed while the program was sent is no error: the program was not started.
           store.note(

@@ -51,6 +51,14 @@
  *   [pb_type_async.c#L153-L205](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/tools/pb_type_async.c#L153-L205)).
  * The hub's loop has no clock of its own; here each round of `run_task` takes 5 ms of virtual
  * time, the engine's step (./engine.ts), so `wait(1)` inside a task takes up to 5 ms.
+ *
+ * Step by step (ADR 0028, step 18b): the marked copy of a block program
+ * (../blocks/generator.ts, `SteppedProgram`) calls `_mp_step(n, …)` before each block's code, a
+ * builtin that `_steps.py` installs when the runner asks (./runner.ts). It notes the step, the
+ * part running it (`_tasks._part`, the name the timeline uses) and the variables that changed,
+ * with one call into the simulation that only reads: it takes no virtual time, never raises
+ * after the halt, and gives no other part a turn (it is nothing to await). This package's other
+ * code is the same for every run; only `_part` is kept, and nothing reads it but the steps.
  */
 import { XBOX_BUTTONS } from '../controller/xbox';
 import {
@@ -147,6 +155,17 @@ ROUND_MS = 5
 _TEAM = _sim.team()
 # How many times a task has said what it waits for: a yield that said nothing waits a round.
 _wakes = [0]
+# The part running now, by its function's name ('main', 'part_1', 'when_1'), for a run's steps
+# (ADR 0028); None outside run_task.
+_part = [None]
+
+
+def name(task):
+    # MicroPython prints a coroutine as <generator object 'part_1' at 0x...>.
+    text = repr(task)
+    start = text.find("'")
+    end = text.find("'", start + 1)
+    return text[start + 1:end] if start >= 0 and end > start else '?'
 
 
 def wake_on(kind, arg=0):
@@ -225,6 +244,7 @@ _main = [None]
 def handover(task):
     _main[0] = task
     _loop[0] = True
+    _part[0] = name(task)
     raise TeamHandover()
 
 
@@ -259,6 +279,7 @@ def run_task(task=None):
     if _sim.team():
         _tasks.handover(task)
     _tasks._loop[0] = True
+    _tasks._part[0] = _tasks.name(task)
     try:
         while True:
             try:
@@ -268,6 +289,7 @@ def run_task(task=None):
             _sim.wait(_tasks.ROUND_MS)
     finally:
         _tasks._loop[0] = False
+        _tasks._part[0] = None
 
 
 def multitask(*coroutines, **race):
@@ -279,20 +301,13 @@ def multitask(*coroutines, **race):
 _groups = [0]
 
 
-def _task_name(task):
-    # MicroPython prints a coroutine as <generator object 'part_1' at 0x...>.
-    text = repr(task)
-    start = text.find("'")
-    end = text.find("'", start + 1)
-    return text[start + 1:end] if start >= 0 and end > start else '?'
-
-
 def _multitask(tasks, race):
     results = [None] * len(tasks)
     done = [False] * len(tasks)
     _groups[0] += 1
     group = _groups[0]
-    _sim.task_event('start', group, ','.join([_task_name(task) for task in tasks]), race)
+    names = [_tasks.name(task) for task in tasks]
+    _sim.task_event('start', group, ','.join(names), race)
     try:
         while True:
             won = False
@@ -300,6 +315,9 @@ def _multitask(tasks, race):
                 if done[i]:
                     continue
                 before = _tasks._wakes[0]
+                # The part that runs now, for a run's steps; the one around it again after.
+                outer = _tasks._part[0]
+                _tasks._part[0] = names[i]
                 try:
                     tasks[i].send(None)
                 except StopIteration as stop:
@@ -310,6 +328,8 @@ def _multitask(tasks, race):
                         won = True
                         break
                     continue
+                finally:
+                    _tasks._part[0] = outer
                 # A task that gave a turn without saying what it waits for waits a round.
                 if _tasks._wakes[0] == before:
                     _tasks.wake_on('round')
@@ -963,6 +983,84 @@ class BLERadio:
         return 'MatPilot mat'
 `;
 
+/**
+ * Step by step (ADR 0028, step 18b): `_mp_step(n, g, *names, **inputs)`, the marker of the marked
+ * copy (../blocks/step-marks.ts), installed as a builtin so a tab's module needs no import. It
+ * notes the step through `_sim.step`: its number, the part running it, and each of the program's
+ * variables (`names`, read from the module's `globals()`, or from the module a dotted name says)
+ * and each input of the block of your own it is in, when its value changed since the last step.
+ * A value other than None, a bool, a number or a text is noted as a short text. It never raises:
+ * a step changes nothing in the run. Once the run has noted as many steps as it keeps, it stops
+ * noting.
+ */
+const STEPS = `import _sim
+import builtins
+import sys
+from pybricks import _tasks
+
+_on = [True]
+_last = {}
+_MISSING = object()
+# Whole numbers that reach JavaScript as they are: MicroPython's small ints (an int goes as a
+# 32-bit number: micropython.mjs 1.29.0-6, proxy_convert_mp_to_js_obj_jsside); bigger ones that a
+# JavaScript number keeps exactly go as floats, and the others as text.
+_SMALL = 1073741823
+_SAFE = 9007199254740991
+
+
+def _short(text, size):
+    return text if len(text) <= size else text[:size - 3] + '...'
+
+
+def _value(value):
+    if value is None or isinstance(value, (bool, float)):
+        return value
+    if isinstance(value, int):
+        if -_SMALL <= value <= _SMALL:
+            return value
+        return float(value) if -_SAFE <= value <= _SAFE else str(value)
+    if isinstance(value, str):
+        return _short(value, 60)
+    return _short(repr(value), 40)
+
+
+def _note(changed, name, value):
+    value = _value(value)
+    last = _last.get(name, _MISSING)
+    if last is _MISSING or type(last) is not type(value) or last != value:
+        _last[name] = value
+        changed.append(name)
+        changed.append(value)
+
+
+def _mp_step(*args, **inputs):
+    # (n, globals(), 'name', ...), and the inputs by name: positional only, so an input may
+    # have any name.
+    if not _on[0]:
+        return
+    changed = []
+    g = args[1] if len(args) > 1 else None
+    try:
+        for name in args[2:]:
+            dot = name.find('.')
+            if dot < 0:
+                value = _MISSING if g is None else g.get(name, _MISSING)
+            else:
+                module = sys.modules.get(name[:dot])
+                value = _MISSING if module is None else getattr(module, name[dot + 1:], _MISSING)
+            if value is not _MISSING:
+                _note(changed, name, value)
+        for name in inputs:
+            _note(changed, name, inputs[name])
+    except Exception:
+        pass
+    if not _sim.step(args[0], _tasks._part[0], *changed):
+        _on[0] = False
+
+
+builtins._mp_step = _mp_step
+`;
+
 /** Calls that may run after the halt, while the program's `finally` stops its motors. */
 const SAFE_AFTER_HALT = new Set([
   'now',
@@ -974,6 +1072,8 @@ const SAFE_AFTER_HALT = new Set([
   'hub_event',
   // A part's end is noted as the run stops it.
   'task_event',
+  // A step of the marked copy (ADR 0028): only noted, as the run stops wherever it stops.
+  'step',
   'motor_new',
   'drive_new',
   'sensor_new',
@@ -1006,4 +1106,8 @@ export const PYBRICKS_FILES: Readonly<Record<string, string>> = {
   'pybricks/hubs.py': HUBS,
   'pybricks/iodevices.py': IODEVICES,
   'pybricks/messaging.py': MESSAGING,
+  'pybricks/_steps.py': STEPS,
 };
+
+/** The module that installs the `_mp_step` builtin; the runner imports it for a marked run. */
+export const STEPS_MODULE = 'pybricks._steps';
