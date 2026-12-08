@@ -115,7 +115,29 @@ export function StepBar({
         Tap a block to go to the next time it runs. ← and → step too.
         {cut && ' This run is long: only its first steps are kept.'}
       </p>
-      <dl className="learn-step-values" data-testid="learn-step-values">
+      {/* Under the buttons on a phone; on a wide screen the level's column shows them. */}
+      <StepValues values={values} className="learn-step-values-bar" />
+    </section>
+  );
+}
+
+/**
+ * The values as the step's block starts (D3 B): in the step bar on a phone, and beside the
+ * level's story on a wide screen, as the mockup had them, so the 3D view keeps its room.
+ */
+export function StepValues({
+  values,
+  className,
+  heading = false,
+}: {
+  values: readonly StepValueRow[];
+  className: string;
+  heading?: boolean;
+}) {
+  return (
+    <div className={`learn-step-values-box ${className}`}>
+      {heading && <h2 className="learn-step-values-title">At this step</h2>}
+      <dl className="learn-step-values" data-testid={heading ? 'learn-step-values' : undefined}>
         {values.map((row) => (
           <div key={row.label} className={row.changed ? 'learn-step-changed' : undefined}>
             <dt>{row.label}</dt>
@@ -123,6 +145,6 @@ export function StepBar({
           </div>
         ))}
       </dl>
-    </section>
+    </div>
   );
 }

@@ -295,8 +295,10 @@ which parts run; and, with D6 B, the ordinary run, the goals and `levels.test.ts
     robot to where it stopped and how the run ended is said (with "at the same time", the last
     block can start long before the run ends);
   - the result is hidden while stepping, so Pause gives nothing away;
-  - on a wide screen the values sit beside the buttons and the bar stays at the bottom of the
-    stage, so the 3D view keeps its room.
+  - on a wide screen the values card sits beside the level's story, as the mockup had it (first
+    built beside the buttons, it hid most of the 3D view on a 720-pixel-high window), and the bar
+    stays at the bottom of the stage, so the 3D view keeps its room;
+  - colours read as words ("blue", not `Color.BLUE`).
 - **18e, part built**: each running part's block glows (D5 B) and the step names the others
   ("also running: place 1: …"). Still to come: ticks on the run's timeline, and in a level with
   two robots, Next going through both robots' steps on their one clock (today Step by step goes

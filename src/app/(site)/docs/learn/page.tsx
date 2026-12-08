@@ -198,7 +198,7 @@ export default function LearnDocs() {
         <h3>Step by step</h3>
         <Shot
           name="learn-steps"
-          alt="Level 2-2 gone through step by step: step 6 of 9, the move block glowing in the repeat's second round in the blocks, its line marked in the Python, and the values at that moment beside the Back, Next and Done buttons."
+          alt="Level 2-2 gone through step by step: step 6 of 9, the move block glowing in the repeat's second round in the blocks, its line marked in the Python, and, beside the level's story, the values at that moment."
           marks={[
             {
               at: 'bar',
