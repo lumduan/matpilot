@@ -6661,37 +6661,47 @@ code {
   font-weight: 400;
 }
 
-/* Side by side, the values go beside the buttons, so the 3D view keeps its room. */
+/* The values: in the step bar on a phone; beside the level's story on a wide screen, where the
+   bar keeps to its buttons, so the 3D view keeps its room. */
+.learn-step-values-side {
+  display: none;
+}
+
+.learn-step-values-title {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+}
+
 @media (min-width: 900px) {
-  .learn-stepbar {
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-    column-gap: 1rem;
+  .learn-step-values-bar {
+    display: none;
   }
 
-  .learn-stepbar > :not(.learn-step-values) {
-    grid-column: 1;
+  .learn-step-values-side {
+    display: block;
+    padding: 0.6rem 0.75rem;
+    border: 2px solid var(--accent);
+    border-radius: 10px;
+    background: var(--surface);
   }
 
-  .learn-step-values {
-    grid-column: 2;
-    grid-row: 1 / span 4;
-    align-content: start;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .learn-step-values-side .learn-step-values {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .learn-stage:has(.learn-stepbar) {
     overflow-y: auto;
   }
 
-  /* Back, Next and Done stay in sight when the timeline and the values make the stage scroll. */
+  .learn-stage:has(.learn-stepbar) .mat-view-3d {
+    min-height: 11rem;
+  }
+
+  /* Back, Next and Done stay in sight when the timeline makes the stage scroll. */
   .learn-stepbar {
     position: sticky;
     bottom: 0;
     z-index: 3;
-  }
-
-  .learn-stage:has(.learn-stepbar) .mat-view-3d {
-    min-height: 11rem;
   }
 }
 

@@ -33,7 +33,7 @@ import { zoneAt } from '@/lib/learn/scene';
 import { fromLearnData } from '@/lib/learn/to-blocks';
 import { Stars } from './Stars';
 import { RecordPanel } from './RecordPanel';
-import { StepBar, type StepValueRow } from './StepBar';
+import { StepBar, StepValues, type StepValueRow } from './StepBar';
 import { TapeView } from './TapeView';
 import { TASKS_BLOCK } from '@/lib/blocks/tasks';
 import type { SimEnd, SimResult } from '@/lib/sim/runner';
@@ -152,14 +152,22 @@ function stepRows(
     });
   }
   for (const [name, value] of values.variables) {
-    rows.push({ label: name, value: String(value), changed: !atEnd && values.changed.has(name) });
+    rows.push({
+      label: name,
+      value: hubWords(String(value)),
+      changed: !atEnd && values.changed.has(name),
+    });
   }
   return rows;
 }
 
 /** A value as the hub names it, in plain words: "Color.GREEN" is green. */
 function hubWords(text: string): string {
-  return /^Color\.[A-Z_]+$/.test(text) ? text.slice(6).toLowerCase() : text;
+  const colour =
+    /^(?:Color\.)?(BLACK|BLUE|BROWN|CYAN|GRAY|GREEN|MAGENTA|NONE|ORANGE|RED|VIOLET|WHITE|YELLOW)$/.exec(
+      text,
+    );
+  return colour ? colour[1]!.toLowerCase() : text;
 }
 
 /** Whether two runs ended at the same time and place: the marked run must be the same run. */
@@ -803,6 +811,13 @@ export function LevelPlayer({
                 </>
               )}
             </div>
+          )}
+          {stepping && (
+            <StepValues
+              values={stepRows(stepping.result, stepping.steps, stepping.readings, stepping.index)}
+              className="learn-step-values-side"
+              heading
+            />
           )}
           {footer}
         </section>
