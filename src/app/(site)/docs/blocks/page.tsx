@@ -80,8 +80,8 @@ export default function BlocksDocs() {
           />
           <Shot
             name="blocks-turn"
-            alt="The turn dial: the robot seen from above, turned to where it will face."
-            caption="Turns: drag the robot on the dial to where it should face."
+            alt="The turn dial: the robot seen from above, turned to where it will face, and under it the way (left or right) and the degrees in a box."
+            caption="Turns: drag the robot on the dial to where it should face, or choose ↶ left or ↷ right and type the degrees."
           />
         </div>
       </section>

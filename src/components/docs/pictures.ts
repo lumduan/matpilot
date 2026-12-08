@@ -68,7 +68,7 @@ export const PICTURES = {
   'blocks-turn': {
     file: 'blocks-turn.webp',
     width: 351,
-    height: 365,
+    height: 376,
     marks: {},
   },
   'grown-ups-ai': {

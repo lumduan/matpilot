@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import type { ShownProblem } from '@/hooks/usePythonEditing';
 
 /**
@@ -12,6 +13,7 @@ export function PythonEditPane({
   checking,
   lockedHint,
   onReveal,
+  help,
 }: {
   /** Where the editor goes (a callback ref). */
   host: (element: HTMLDivElement | null) => void;
@@ -19,15 +21,21 @@ export function PythonEditPane({
   checking: boolean;
   lockedHint: boolean;
   onReveal: (problem: ShownProblem) => void;
+  /** The words above the editor, in place of the Blocks page's. */
+  help?: ReactNode;
 }) {
   const count = problems.length;
   return (
     <div className="python-edit" data-testid="python-edit-pane">
       <p className="python-edit-help">
-        Change the Python in the white parts; the grey parts come from the blocks and the devices.
-        Type to see suggestions (Ctrl+Space shows them), and rest the pointer on a name to see what
-        it does. A <code>#</code> line is kept as a note on the block below it.{' '}
-        <strong>Update blocks</strong> turns your Python into blocks.
+        {help ?? (
+          <>
+            Change the Python in the white parts; the grey parts come from the blocks and the
+            devices. Type to see suggestions (Ctrl+Space shows them), and rest the pointer on a name
+            to see what it does. A <code>#</code> line is kept as a note on the block below it.{' '}
+            <strong>Update blocks</strong> turns your Python into blocks.
+          </>
+        )}
       </p>
       <div className="python-editor" ref={host} data-testid="python-editor" />
       <div className="python-edit-status" aria-live="polite" data-testid="python-edit-status">

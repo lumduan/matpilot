@@ -42,6 +42,21 @@ import { WHEN_BLOCK, WHEN_POLL_MS, WHEN_PREFIX } from '../events';
 type CallLine = NonNullable<ReturnType<typeof asCall>> & { readonly path: string };
 
 export const NO_BLOCK = 'There is no block for this yet.';
+/** A Learn level offers only some blocks (ADR 0022): Python may become only those. */
+export const NOT_OFFERED =
+  'This level does not give you the block for this. Use the blocks it gives you.';
+
+/** Every block type in a block and what it holds: its inputs, shadows and the blocks after it. */
+export function blockTypes(block: BlockState | undefined, into = new Set<string>()): Set<string> {
+  for (let at = block; at; at = at.next?.block) {
+    into.add(at.type);
+    for (const input of Object.values(at.inputs ?? {})) {
+      blockTypes(input.block, into);
+      blockTypes(input.shadow, into);
+    }
+  }
+  return into;
+}
 /** How a place of "at the same time" is named in a message. */
 const PLACE = `${PART_PREFIX}1`;
 const COLOR_NAMES = 'The colour sensor blocks know Color.RED, YELLOW, GREEN, BLUE, WHITE and NONE.';
@@ -81,6 +96,11 @@ export interface ReaderContext {
   readonly signatures: ReadonlySet<string>;
   /** The `#` comments of the editable parts, in order: each goes to a block's comment. */
   readonly comments: readonly SyntaxNode[];
+  /**
+   * The block types the Python may become, in a Learn level (`readTabPython`'s `offered`); every
+   * type when absent.
+   */
+  readonly offered?: ReadonlySet<string>;
 }
 
 type Span = { readonly from: number; readonly to: number };
@@ -300,6 +320,11 @@ export class Reader {
   private readonly comments: { readonly node: SyntaxNode; readonly text: string; used: boolean }[];
   /** Comments of the last body read that none of its blocks took: the caller's block takes them. */
   orphans: string[] = [];
+  /**
+   * With `offered`: for each statement being read, the types that a statement inside it already
+   * said were not offered, so the outer one does not say so again over the whole loop or if.
+   */
+  private readonly notOfferedInside: Set<string>[] = [];
 
   constructor(private readonly ctx: ReaderContext) {
     this.src = ctx.source;
@@ -390,7 +415,11 @@ export class Reader {
   }
 
   fail(node: SyntaxNode, message: string = NO_BLOCK): null {
-    const problem = { from: node.from, to: Math.max(node.to, node.from + 1), message };
+    return this.failAt(node.from, node.to, message);
+  }
+
+  private failAt(from: number, to: number, message: string): null {
+    const problem = { from, to: Math.max(to, from + 1), message };
     const known = this.problems.some(
       (each) => each.from === problem.from && each.to === problem.to && each.message === message,
     );
@@ -398,12 +427,20 @@ export class Reader {
     return null;
   }
 
-  /** Picks among blocks that make the same Python: the kind the replaced blocks used. */
+  /**
+   * Picks among blocks that make the same Python: one the level offers, if it offers only some;
+   * then the kind the replaced blocks used.
+   */
   private choose(candidates: readonly BlockState[]): BlockState {
+    const offered = this.ctx.offered;
+    const usable = offered
+      ? candidates.filter((each) => [...blockTypes(each)].every((type) => offered.has(type)))
+      : [];
+    const pool = usable.length > 0 ? usable : candidates;
     return (
-      candidates.find((each) => this.ctx.signatures.has(signatureOf(each))) ??
-      candidates.find((each) => this.ctx.signatures.has(each.type)) ??
-      candidates[0]!
+      pool.find((each) => this.ctx.signatures.has(signatureOf(each))) ??
+      pool.find((each) => this.ctx.signatures.has(each.type)) ??
+      pool[0]!
     );
   }
 
@@ -1004,7 +1041,38 @@ export class Reader {
     return { blocks, orphans };
   }
 
+  /**
+   * A statement's blocks. In a Learn level, a block it needs that the level does not offer is a
+   * problem on the statement's first line: on the innermost statement that needs it, so a loop
+   * is not marked for a block in its body.
+   */
   private statement(
+    nodes: readonly SyntaxNode[],
+    i: number,
+  ): { blocks: BlockState[]; used: number } {
+    const offered = this.ctx.offered;
+    if (!offered) return this.readStatement(nodes, i);
+    const inside = new Set<string>();
+    this.notOfferedInside.push(inside);
+    const result = this.readStatement(nodes, i);
+    this.notOfferedInside.pop();
+    const missing = new Set<string>();
+    for (const block of result.blocks) {
+      for (const type of blockTypes(block)) {
+        if (!offered.has(type) && !inside.has(type)) missing.add(type);
+      }
+    }
+    if (missing.size > 0) {
+      const node = nodes[i]!;
+      const lineEnd = this.src.text.indexOf('\n', node.from);
+      this.failAt(node.from, lineEnd < 0 ? node.to : Math.min(node.to, lineEnd), NOT_OFFERED);
+    }
+    const outer = this.notOfferedInside.at(-1);
+    if (outer) for (const type of [...inside, ...missing]) outer.add(type);
+    return result;
+  }
+
+  private readStatement(
     nodes: readonly SyntaxNode[],
     i: number,
   ): { blocks: BlockState[]; used: number } {
@@ -2401,13 +2469,16 @@ export class Reader {
     let inside = statements(body).filter((each) => each.name !== 'PassStatement');
     if (inside[0] && this.src.compact(inside[0]) === 'awaitwait(0)') inside = inside.slice(1);
     this.loops += 1;
+    const beforeBody = this.problems.length;
     const blocks = this.body(inside, { from: body.from, to: body.to });
+    const afterBody = this.problems.length;
     const orphans = this.orphans;
     this.orphans = [];
     this.loops -= 1;
     const statement = statementInput(blocks);
     const loopBody: Record<string, InputState> = statement ? { DO: statement } : {};
     const candidates: BlockState[] = [];
+    let waitsOnly = false;
     if (this.src.of(condition) === 'True') {
       candidates.push({ type: 'mp_forever', ...(statement ? { inputs: loopBody } : {}) });
     }
@@ -2416,7 +2487,7 @@ export class Reader {
     if (inner.name === 'UnaryExpression' && notWord && negated && this.src.of(notWord) === 'not') {
       // wait until: while not condition: wait(10), awaited in a program that runs with run_task
       const waits = statements(body).map((each) => this.src.compact(each));
-      const waitsOnly = waits.length === 1 && ['wait(10)', 'awaitwait(10)'].includes(waits[0]!);
+      waitsOnly = waits.length === 1 && ['wait(10)', 'awaitwait(10)'].includes(waits[0]!);
       // "wait until message …" (ADR 0026, D3): while not radio.observe(…) == message: wait(10)
       const message = waitsOnly ? this.messageWait(negated) : null;
       if (message) candidates.push(message);
@@ -2443,6 +2514,9 @@ export class Reader {
     }
     if (candidates.length === 0) return null;
     const chosen = this.choose(candidates);
+    // A "wait until" block writes its own `wait(10)`: in a Learn level that gives no wait block,
+    // that line is not a block the child used, so what was said about it is taken back.
+    if (waitsOnly && !chosen.inputs?.DO) this.problems.splice(beforeBody, afterBody - beforeBody);
     addComment(chosen, orphans);
     return chosen;
   }

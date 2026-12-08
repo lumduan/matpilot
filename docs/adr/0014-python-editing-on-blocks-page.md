@@ -154,6 +154,13 @@ The maintainer tried the checks and asked for two things:
   had measured: the line numbers and the help under the pointer were a line off. The scroll bar's
   room is now always kept, and the error-marker column has a fixed width.
 
+## In a Learn level (2026-12-08)
+
+The maintainer asked for the Python of a Learn level to be editable too. The same editor and
+checks are used there, with one more: the Python may become only the blocks the level gives
+(`readTabPython`'s `offered`). See [ADR 0022](0022-learn-course.md), "The level page: Robot to
+start, an exact turn, and editing its Python".
+
 ## Consequences
 
 - This is the largest feature so far. About 100 MatPilot blocks, plus Blockly's loop, logic,
