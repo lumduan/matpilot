@@ -1,7 +1,9 @@
 # ADR 0028: Step through a run
 
-- Status: **Proposed** 2026-12-08, for the maintainer to decide D1 to D7 after trying a clickable
-  mockup (offered with this proposal; see the end of "Proposal"). The mockup:
+- Status: **Accepted** 2026-12-08, with every recommended option (D1 A, D2 A, D3 B, D4 B, D5 B,
+  D6 B, D7 A). The maintainer, after trying the mockup: "ตามที่แนะนำ ทำออกมาดีมาก" (as
+  recommended; very well done). Being built as roadmap milestone 18, steps 18a to 18e. Proposed
+  the same day, with a clickable mockup (see the end of "Proposal"). The mockup:
   https://claude.ai/artifact/4swZsZgeiCmJYHDqqz8XJK (private to the maintainer). It has two
   example runs written out by hand (a loop with a variable, and "at the same time"), and lets
   D2, D4, D5 and D7 be switched to see each option.
