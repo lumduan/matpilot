@@ -630,7 +630,7 @@ What was built:
 - Checked in a browser: `scripts/e2e/learn_level_tools.py` (28 checks).
 
 The fourth idea in the same message, a debugger to go through a run step by step, is a design of
-its own, proposed as ADR 0028 (step through a run).
+its own, proposed as [ADR 0028](0028-step-through-a-run.md) (step through a run).
 
 ## Not yet decided, or not built
 

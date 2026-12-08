@@ -1,7 +1,10 @@
 # ADR 0028: Step through a run
 
 - Status: **Proposed** 2026-12-08, for the maintainer to decide D1 to D7 after trying a clickable
-  mockup (offered with this proposal; see the end of "Proposal").
+  mockup (offered with this proposal; see the end of "Proposal"). The mockup:
+  https://claude.ai/artifact/4swZsZgeiCmJYHDqqz8XJK (private to the maintainer). It has two
+  example runs written out by hand (a loop with a variable, and "at the same time"), and lets
+  D2, D4, D5 and D7 be switched to see each option.
 - Date: 2026-12-08
 - Builds on:
   - [ADR 0016](0016-robots-and-mats.md): a run on the mat is the program's own Python on a
@@ -194,8 +197,8 @@ Not proposed: stepping the **real** robot (its Python would have to change, and 
 that it runs the Python shown); pausing the simulation while it computes (the run is complete
 before the playback, which is what makes Back free); changing values while paused.
 
-**A clickable mockup of 1 to 8 above will be offered to the maintainer before D1 to D7 are
-decided.**
+**A clickable mockup of 1 to 8 above is offered to the maintainer before D1 to D7 are decided**
+(➡️ built 2026-12-08: its link is in the Status above).
 
 ## Decisions
 
