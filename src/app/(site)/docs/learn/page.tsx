@@ -149,10 +149,22 @@ export default function LearnDocs() {
           </li>
           <li>
             <strong>
+              <Icon name="restart" /> Robot to start
+            </strong>
+            , after a run, puts the robot back where it starts. Your blocks stay as they are, so you
+            can change one and Run again.
+          </li>
+          <li>
+            <strong>
               <Icon name="python" /> Python
             </strong>{' '}
             shows the Python your blocks make, beside them, as you change them. The real robot runs
-            exactly this.
+            exactly this. <strong>Edit</strong> lets you change the Python yourself; then{' '}
+            <strong>Update blocks</strong> turns it back into blocks. It can only become this
+            level’s blocks: a mistake, or a line that needs a block the level does not give you, is
+            marked in red, and your blocks stay as they are until it is fixed or you press{' '}
+            <strong>Cancel</strong>. <strong>Undo</strong>, under the buttons, puts the blocks back
+            as they were before.
           </li>
           <li>
             <strong>

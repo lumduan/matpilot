@@ -27,9 +27,11 @@ import { registerBlocks } from '../register';
 import { SHARED_VARIABLE_TYPE } from '../shared';
 import { PYTHON_NAME, isReservedName, type ProgramTab } from '../tabs';
 import {
+  NOT_OFFERED,
   Reader,
   SILENT_BLOCKS,
   addComment,
+  blockTypes,
   chain,
   newId,
   type FunctionRef,
@@ -254,11 +256,21 @@ function assignedNames(source: Source, nodes: readonly SyntaxNode[]): Set<string
   return out;
 }
 
+export interface ReadOptions {
+  /**
+   * A Learn level's blocks (ADR 0022): the block types the Python may become. Python that needs
+   * another block is a problem, as Python with no block is. Every type when absent.
+   */
+  readonly offered?: ReadonlySet<string>;
+}
+
 export function readTabPython(
   tabs: readonly ProgramTab[],
   tabId: string,
   text: string,
+  options: ReadOptions = {},
 ): PythonRead {
+  const { offered } = options;
   registerBlocks();
   const failed = (problems: readonly PythonProblem[]): PythonRead => ({
     problems,
@@ -490,6 +502,7 @@ export function readTabPython(
       isMain ? (mainBody ?? spans.get(MAIN)) : undefined,
       ...whenDefs.map((def) => ({ from: def.from, to: def.to })),
     ]),
+    ...(offered ? { offered } : {}),
   };
   const reader = new Reader(context);
   const readable = definitions.filter((node) => refs.has(node));
@@ -504,6 +517,19 @@ export function readTabPython(
     .map((def) => reader.whenBlock(def))
     .filter((block): block is BlockState => block !== null);
   problems.push(...reader.problems);
+  if (offered) {
+    // Blocks of your own and "when" blocks are read apart from the statements' check.
+    for (const [index, node] of readable.entries()) {
+      if (offered.has(defines[index]!.type)) continue;
+      const name = node.getChild('VariableName') ?? node;
+      problems.push({ from: name.from, to: name.to, message: NOT_OFFERED });
+    }
+    for (const def of whenDefs) {
+      if (offered.has(WHEN_BLOCK)) continue;
+      const name = def.getChild('VariableName') ?? def;
+      problems.push({ from: name.from, to: name.to, message: NOT_OFFERED });
+    }
+  }
   if (problems.length > 0) return failed(problems.sort((a, b) => a.from - b.from));
 
   // --- The tab's new state -------------------------------------------------------------------
@@ -616,6 +642,24 @@ export function readTabPython(
     blocks: { languageVersion: old.blocks?.languageVersion ?? 0, blocks: tops },
     ...(variablesState.length > 0 ? { variables: variablesState } : {}),
   };
+
+  // Every block a Learn level's program will hold must be one it offers. The checks above mark
+  // the place; this one stands behind them, for a block they did not look at.
+  if (offered) {
+    const types = new Set<string>();
+    for (const top of tops) blockTypes(top, types);
+    const missing = [...types].filter((type) => !offered.has(type));
+    if (missing.length > 0) {
+      const at = mainBody ?? spans.get(MAIN) ?? { from: 0, to: Math.min(1, text.length) };
+      return failed([
+        {
+          from: at.from,
+          to: Math.min(at.to, at.from + 1),
+          message: `${NOT_OFFERED} (${missing.join(', ')})`,
+        },
+      ]);
+    }
+  }
 
   // Make sure Blockly can load it before anything is replaced.
   const check = new Blockly.Workspace();

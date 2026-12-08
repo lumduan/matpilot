@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { CodeView } from '@/components/blocks/CodeView';
+import { PythonEditPane } from '@/components/blocks/PythonEditPane';
 import { MatRun3d } from '@/components/mats/MatRun3d';
 import { RunTimeline } from './RunTimeline';
 import type { CameraView, Measured } from '@/lib/ldraw/view3d';
@@ -12,6 +13,7 @@ import { StudioBrand } from '@/components/StudioNav';
 import { useSendFromLearn } from '@/hooks/useIncomingBlocks';
 import { useCourseRobot, useLearnProgress, useLevelRun, useMatDownload } from '@/hooks/useLearn';
 import { useLevelEditor } from '@/hooks/useLevelEditor';
+import { usePythonEditing } from '@/hooks/usePythonEditing';
 import {
   levelTrials,
   partnerProgressId,
@@ -185,10 +187,14 @@ export function LevelPlayer({
       ),
     generate,
   );
+  // The Python can be edited, into this level's blocks only (ADR 0022, 2026-12-08).
+  const pythonEditing = usePythonEditing(editor);
+  const editing = pythonEditing.active;
   const switchTo = (who: TeamRobot) => {
     if (who === whichRef.current || !partner) return;
     whichRef.current = who;
     setWhich(who);
+    editor.dismissChange();
     editor.show(programOf(who));
   };
   const run = useLevelRun(level, course);
@@ -613,7 +619,8 @@ export function LevelPlayer({
             <button
               type="button"
               className="button button-primary learn-run"
-              disabled={!robot || !editor.program || run.state.kind === 'running'}
+              disabled={!robot || !editor.program || run.state.kind === 'running' || editing}
+              title={editing ? 'Press Update blocks or Cancel first' : undefined}
               onClick={() => void start()}
               data-testid="learn-run"
             >
@@ -651,14 +658,30 @@ export function LevelPlayer({
                 ))}
               </div>
             )}
+            {run.state.kind === 'done' && (
+              // The robot back where it starts, and the blocks as they are: before, only
+              // reloading the page did this (the maintainer, 2026-12-08).
+              <button
+                type="button"
+                className="button"
+                onClick={run.reset}
+                title="Put the robot back where it starts. Your blocks stay as they are."
+                data-testid="learn-robot-to-start"
+              >
+                <Icon name="restart" /> Robot to start
+              </button>
+            )}
             <button
               type="button"
               className="button"
+              disabled={editing}
               onClick={() => {
+                editor.dismissChange();
                 if (partner && which === 'B') editor.show(partnerStart!);
                 else editor.startOver();
                 run.reset();
               }}
+              title="Put the level’s own blocks back"
               data-testid="learn-start-over"
             >
               Start over
@@ -675,7 +698,7 @@ export function LevelPlayer({
             <button
               type="button"
               className="button"
-              disabled={!robot || !editor.program}
+              disabled={!robot || !editor.program || editing}
               onClick={toRealRobot}
               title="Open your program on the Blocks page, which connects to the hub"
               data-testid="learn-real-robot"
@@ -684,6 +707,22 @@ export function LevelPlayer({
             </button>
             {actions?.(editor.state, ownTape)}
           </div>
+          {editor.change && (
+            <div className="notice notice-ok learn-change" role="status" data-testid="learn-change">
+              <span>{editor.change}</span>
+              <button
+                type="button"
+                className="button button-small"
+                onClick={editor.undoChange}
+                data-testid="learn-change-undo"
+              >
+                Undo
+              </button>
+              <button type="button" className="button button-small" onClick={editor.dismissChange}>
+                OK
+              </button>
+            </div>
+          )}
           {handOver && (
             <p className="notice notice-error" role="alert">
               {handOver}
@@ -704,6 +743,7 @@ export function LevelPlayer({
                   type="button"
                   className={`button button-small learn-team-${who.toLowerCase()}`}
                   aria-pressed={which === who}
+                  disabled={editing}
                   onClick={() => switchTo(who)}
                   data-testid={`learn-robot-${who}`}
                 >
@@ -718,18 +758,77 @@ export function LevelPlayer({
           <div ref={host} className="learn-workspace" data-testid="learn-workspace" />
           {showPython && (
             <div className="learn-python" data-testid="learn-python-view">
-              <p className="field-hint">
-                {partner
-                  ? `The Python robot ${which}’s blocks make. Its hub runs this, just as it is.`
-                  : 'The Python your blocks make. The real robot runs this, just as it is.'}
-              </p>
-              <CodeView
-                code={editor.program?.code ?? ''}
-                errorLine={null}
-                label="The Python your blocks make"
-              />
+              <div className="learn-python-head">
+                <p className="field-hint">
+                  {editing
+                    ? 'Change the Python, then Update blocks.'
+                    : partner
+                      ? `The Python robot ${which}’s blocks make. Its hub runs this, just as it is.`
+                      : 'The Python your blocks make. The real robot runs this, just as it is.'}
+                </p>
+                {editing ? (
+                  <div className="button-row">
+                    <button
+                      type="button"
+                      className="button button-small button-primary"
+                      onClick={pythonEditing.update}
+                      disabled={pythonEditing.updating}
+                      data-testid="python-update"
+                    >
+                      {pythonEditing.updating ? 'Updating…' : 'Update blocks'}
+                    </button>
+                    <button
+                      type="button"
+                      className="button button-small"
+                      onClick={pythonEditing.cancel}
+                      disabled={pythonEditing.updating}
+                      data-testid="python-cancel"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    className="button button-small"
+                    onClick={() => {
+                      editor.dismissChange();
+                      pythonEditing.start();
+                    }}
+                    disabled={editor.status !== 'ready' || run.state.kind === 'running'}
+                    title="Change the Python here, then turn it back into blocks"
+                    data-testid="python-edit"
+                  >
+                    <Icon name="pencil" /> Edit
+                  </button>
+                )}
+              </div>
+              {editing ? (
+                <PythonEditPane
+                  host={pythonEditing.host}
+                  problems={pythonEditing.problems}
+                  checking={pythonEditing.checking}
+                  lockedHint={pythonEditing.lockedHint}
+                  onReveal={pythonEditing.reveal}
+                  help={
+                    <>
+                      Change the Python in the white parts. It can become only this level’s blocks:
+                      if it has a mistake, or needs a block this level does not give, it is marked
+                      in red and the blocks stay as they are. <strong>Update blocks</strong> turns
+                      it into blocks.
+                    </>
+                  }
+                />
+              ) : (
+                <CodeView
+                  code={editor.program?.code ?? ''}
+                  errorLine={null}
+                  label="The Python your blocks make"
+                />
+              )}
             </div>
           )}
+
           {editor.status === 'loading' && <p className="learn-loading">Loading the blocks…</p>}
           {editor.status === 'failed' && (
             <p className="notice notice-error" role="alert">

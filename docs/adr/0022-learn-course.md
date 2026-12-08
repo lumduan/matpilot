@@ -587,6 +587,51 @@ mat, pieces or words.
   - A level maker can place a parcel where the claw fails. Not fixed (➡️ fixed 2026-12-06, above): it needs a change in the
     physics, with every claw level run again.
 
+## The level page: Robot to start, an exact turn, and editing its Python (2026-12-08)
+
+The maintainer asked for three things after using a level (their words, in Thai, translated):
+
+1. "A reset button, so the robot goes back to where it starts. Now a child has to reload the page
+   to get the robot back at the start, though the code stays the same."
+2. "On the turn dial a user cannot type an exact number. Let them click the angle to type it,
+   and the robot turns to match; or put an input before Done. The way (left or right) could be
+   shown as pictures of the robot facing, so it is easy to understand, instead of + and −."
+3. "In a lesson the Python cannot be edited. I want it editable, but if it is written wrong it
+   must not update, so the program never has an error and blocks that cannot be made."
+
+What was built:
+
+- **Robot to start** (`learn-robot-to-start`), beside Watch again after a run: the run is put
+  away (`useLevelRun`'s `reset`), so the robot stands at its start on the version of the mat
+  shown and the result goes, and the blocks stay as they are. **Start over** still puts the
+  level's own blocks back; it now says so when the pointer rests on it.
+- **The turn dial** (`src/lib/blocks/fields/turn.ts`, on every page with the simple turn block):
+  under the dial, "turn ↶ left / ↷ right [degrees]°". The way is chosen with the two buttons and
+  the degrees are typed, 0 to 360, whole degrees; the robot on the dial and the block follow as
+  they are typed. A minus turns the other way from the way chosen, as in the Python
+  (`robot.turn(-55)` is left 55°). Enter closes the dial. "− 5°" and "+ 5°", which did not say
+  which way they went, became "↶ 1° more" and "↷ 1° more".
+- **Edit on the Python view** opens the Blocks page's Python editor ([ADR 0014](0014-python-editing-on-blocks-page.md))
+  in the level, with its checks: the hub's compiler, and every line must be a block. One more
+  check in a level: **every block the Python needs must be one the level gives**
+  (`src/lib/learn/offered.ts`: the toolbox's blocks with everything they hold, the blocks the
+  level's programs start with, and "when the program starts"). A line that needs another block is
+  marked in red on that line ("This level does not give you the block for this"), on the
+  innermost line that needs it, never the whole loop round it, so the Python view is never a way
+  round a level's blocks. Until every problem is fixed, **Update blocks** changes nothing; Run,
+  Start over, robot A/B and On the real robot wait while the Python is being edited. A change
+  made from the Python is undone with **Undo** under the buttons.
+  - Checked for every level: its solution, typed as Python, is taken in its own level and makes
+    the same Python again (`offered.test.ts`, for robot A and robot B). That found one case to
+    handle: a "wait until" block writes its own `wait(10)`, which the reader had first read as a
+    wait block a level may not give.
+  - In a level with two robots, the Python edited is the one shown: with run_task and the
+    robot's radio channels (the editor's `pythonEdit` now uses the program's generate options).
+- Checked in a browser: `scripts/e2e/learn_level_tools.py` (28 checks).
+
+The fourth idea in the same message, a debugger to go through a run step by step, is a design of
+its own, proposed as ADR 0028 (step through a run).
+
 ## Not yet decided, or not built
 
 - **A live controller in the simulation.** ➡️ Unit 8 is built with recorded controllers (see

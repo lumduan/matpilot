@@ -222,6 +222,17 @@ const CSS = `
 .mp-picker-title { font-weight: 650; text-align: center; margin: 0 0 6px; }
 .mp-picker-note { font-size: 12px; text-align: center; margin: 6px 0 0; opacity: 0.92; }
 .mp-picker-readout { font-size: 19px; font-weight: 700; text-align: center; margin: 2px 0 0; }
+.mp-turn-entry {
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center;
+  margin-top: 4px; font-size: 17px; font-weight: 700;
+}
+.mp-turn-way { display: inline-flex; gap: 4px; }
+.mp-turn-degrees {
+  width: 4.2em; min-height: 34px; padding: 2px 6px; border-radius: 8px;
+  border: 1.5px solid rgba(255, 255, 255, 0.8); background: #fff; color: #15181c;
+  font: 700 18px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center;
+  user-select: text; -webkit-user-select: text;
+}
 .mp-picker svg {
   display: block; margin: 0 auto; max-width: 100%; height: auto;
   touch-action: none; overflow: visible;

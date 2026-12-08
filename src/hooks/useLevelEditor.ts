@@ -1,17 +1,25 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import type { EditorHandle } from '@/lib/blocks/editor';
+import type { PythonProblem } from '@/lib/blocks/from-python/tab';
 import type { GenerateOptions, GeneratedProgram } from '@/lib/blocks/generator';
 import { MAIN_TAB_NAME } from '@/lib/blocks/program-file';
+import { MAIN_TAB_ID } from '@/lib/blocks/tabs';
 import { startWorkspace, type Level } from '@/lib/learn/level';
+import { levelOffered } from '@/lib/learn/offered';
 import { programWorkspace, type WorkspaceState } from '@/lib/learn/program';
 import type { RobotProfile } from '@/lib/robots/profile';
+
+const STILL_LOADING: readonly PythonProblem[] = [
+  { from: 0, to: 0, message: 'The blocks are still loading.' },
+];
 
 /**
  * A Learn level's block editor (ADR 0022): the Blocks page's editor with only the level's blocks,
  * always open beside the program, and the course robot's drive base. It starts from the program
- * the child left in the level, or the level's own.
+ * the child left in the level, or the level's own. Its Python can be edited (ADR 0014), into the
+ * level's blocks only (`levelOffered`).
  */
 export function useLevelEditor(
   host: RefObject<HTMLDivElement | null>,
@@ -29,6 +37,9 @@ export function useLevelEditor(
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [program, setProgram] = useState<GeneratedProgram | null>(null);
   const [state, setState] = useState<WorkspaceState | null>(null);
+  /** The last change to the program as a whole (blocks made from Python), to undo. */
+  const [change, setChange] = useState<string | null>(null);
+  const offered = useMemo(() => levelOffered(level), [level]);
   const latestSave = useRef(onSave);
   // Read once when the editor is made for this level; later changes come from the editor.
   const startFrom = useRef(saved);
@@ -59,6 +70,7 @@ export function useLevelEditor(
           saved: { tabs: [{ name: MAIN_TAB_NAME, workspace: workspace as object }] },
           meta: { name: level.title, github: null, robot },
           toolbox: level.blocks,
+          offered,
           ...(generateWith.current ? { generate: generateWith.current } : {}),
           // On a phone, the blocks to choose from go along the top, a little smaller.
           ...(narrow.matches
@@ -73,7 +85,14 @@ export function useLevelEditor(
           onMeta: () => undefined,
           onHistory: () => undefined,
           onTabs: () => undefined,
-          onProgramChange: () => undefined,
+          // A level has one tab: its name says nothing here.
+          onProgramChange: (message) =>
+            setChange(
+              message.replace(
+                /^Updated the blocks of “[^”]*” from its Python\./,
+                'Your blocks now match the Python.',
+              ),
+            ),
         });
         editor.current = handle;
         // A saved program Blockly could not load leaves the Blocks page's starter in the editor:
@@ -104,8 +123,9 @@ export function useLevelEditor(
       editor.current?.dispose();
       editor.current = null;
       setStatus('loading');
+      setChange(null);
     };
-  }, [host, level, robot]);
+  }, [host, level, robot, offered]);
 
   /** Puts a program in the editor: the level's own (`startOver`), or robot B's (ADR 0026). */
   const show = useCallback(
@@ -124,5 +144,42 @@ export function useLevelEditor(
   /** Puts the level's own program back. */
   const startOver = useCallback(() => show(startWorkspace(level)), [level, show]);
 
-  return { status, program, state, startOver, show };
+  // Editing the Python (../hooks/usePythonEditing.ts): a level has one tab, main.
+  const pythonEdit = useCallback(
+    async (tabId: string) => (await editor.current?.pythonEdit(tabId)) ?? null,
+    [],
+  );
+  const checkPython = useCallback(
+    async (tabId: string, text: string) =>
+      (await editor.current?.checkPython(tabId, text)) ?? STILL_LOADING,
+    [],
+  );
+  const applyPython = useCallback(
+    async (tabId: string, text: string) =>
+      (await editor.current?.applyPython(tabId, text)) ?? STILL_LOADING,
+    [],
+  );
+  const setLocked = useCallback((locked: boolean) => editor.current?.setLocked(locked), []);
+  /** Puts back the blocks from before they were made from Python. */
+  const undoChange = useCallback(() => {
+    editor.current?.undoProgramChange();
+    setChange(null);
+  }, []);
+  const dismissChange = useCallback(() => setChange(null), []);
+
+  return {
+    status,
+    program,
+    state,
+    startOver,
+    show,
+    activeTab: MAIN_TAB_ID,
+    pythonEdit,
+    checkPython,
+    applyPython,
+    setLocked,
+    change,
+    undoChange,
+    dismissChange,
+  };
 }

@@ -59,13 +59,20 @@ function lineRange(text: string, line: number | null): TextRange {
 
 const describe = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
+/** What Python editing needs of a block editor: the Blocks page's, or a Learn level's. */
+export type PythonEditTarget = Pick<
+  BlocksEditor,
+  'activeTab' | 'pythonEdit' | 'checkPython' | 'applyPython' | 'setLocked'
+>;
+
 /**
- * Editing the open tab's Python on the Blocks page (ADR 0014): the editor and the converter
- * (both loaded when Edit is pressed), a check after every pause in typing, and Update blocks,
- * which compiles the Python with the hub's compiler and turns it into the tab's blocks, or shows
- * what is wrong and where.
+ * Editing the open tab's Python (ADR 0014), on the Blocks page and on a Learn level's page (ADR
+ * 0022, where only the level's blocks can be made): the editor and the converter (both loaded
+ * when Edit is pressed), a check after every pause in typing, and Update blocks, which compiles
+ * the Python with the hub's compiler and turns it into the tab's blocks, or shows what is wrong
+ * and where.
  */
-export function usePythonEditing(editor: BlocksEditor): PythonEditing {
+export function usePythonEditing(editor: PythonEditTarget): PythonEditing {
   const { activeTab, pythonEdit, checkPython, applyPython, setLocked } = editor;
   const [session, setSession] = useState<Session | null>(null);
   const [hostElement, setHostElement] = useState<HTMLDivElement | null>(null);

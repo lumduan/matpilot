@@ -122,6 +122,11 @@ export interface EditorOptions {
    * blocks (ADR 0022).
    */
   readonly toolbox?: readonly FlyoutItem[];
+  /**
+   * With `toolbox`: the block types the toolbox's blocks are made of, which its Python may become
+   * (ADR 0014, in a Learn level). Python that needs another block is not made into blocks.
+   */
+  readonly offered?: ReadonlySet<string>;
   /** How big the blocks start: 0.75 when not given. */
   readonly startScale?: number;
   /** The toolbox along the top instead of the side (a narrow screen). */
@@ -359,6 +364,7 @@ export function createEditor(options: EditorOptions): EditorHandle {
   });
 
   let generateOptions: Omit<GenerateOptions, 'robot'> = options.generate ?? {};
+  const readOptions = options.offered ? { offered: options.offered } : {};
   const update = () => {
     syncDeviceVariables(tabs);
     syncSharedVariables(programTabs);
@@ -763,17 +769,18 @@ export function createEditor(options: EditorOptions): EditorHandle {
     },
     async pythonEdit(tabId) {
       const { pythonForEditing } = await loadPythonTools();
-      return pythonForEditing(programTabs, tabId, { robot: meta.robot });
+      // The Python as it is shown: a robot in a team's runs with run_task (ADR 0026).
+      return pythonForEditing(programTabs, tabId, { ...generateOptions, robot: meta.robot });
     },
     async checkPython(tabId, text) {
       const { readTabPython } = await loadPythonTools();
-      return readTabPython(programTabs, tabId, text).problems;
+      return readTabPython(programTabs, tabId, text, readOptions).problems;
     },
     async applyPython(tabId, text) {
       const { readTabPython } = await loadPythonTools();
       const tab = tabs.find((each) => each.id === tabId);
       if (!tab) return [{ from: 0, to: 0, message: 'This tab is gone.' }];
-      const read = readTabPython(programTabs, tabId, text);
+      const read = readTabPython(programTabs, tabId, text, readOptions);
       if (read.problems.length > 0 || !read.state) return read.problems;
       previous = { program: save(), meta };
       hidePopups();

@@ -76,6 +76,13 @@ const PICTURES = {
       <path d="M4.75 3.5H2.5v.75a2.5 2.5 0 0 0 2.4 2.5M11.25 3.5h2.25v.75a2.5 2.5 0 0 1-2.4 2.5M8 9.25v3M5.25 13.75h5.5" />
     </>
   ),
+  /** ↺: an arrow going round and back, for "back to the start". */
+  restart: (
+    <>
+      <path d="M3.25 2.75v3.5h3.5" />
+      <path d="M3.6 6.1A5.25 5.25 0 1 1 3 9.75" />
+    </>
+  ),
   /** ➕ */
   plus: <path d="M8 3v10M3 8h10" strokeWidth="1.75" />,
   /** ▶: the same triangle as the Blocks page's Run. */

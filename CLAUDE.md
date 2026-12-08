@@ -199,8 +199,10 @@ entry in [NOTICE](NOTICE).
     same robot with a distance sensor at its back on F, `fixtures/claw-bot-parking.ldr`, which
     `parking-build.test.ts` keeps equal to claw-bot.ldr plus its last step), the run's input (`run-input.ts`), a level with two robots (`partner`, ADR 0026: `team.ts` makes each robot's Python, with run_task and its radio channels, `check.ts`'s checkTeamRun checks the team's run, the page runs both in one worker, `runTeamOnMat` in `src/lib/sim/run.ts`, and the 3D view draws both, `partners` in `view3d.ts`), the goals
     checked from the run and the program's blocks (`check.ts`, `program.ts`), and progress in
-    this browser (`progress.ts`), and a level's program handed to the Blocks page to run on the
-    real robot (`to-blocks.ts`). Levels made on the page ([ADR 0023](docs/adr/0023-make-your-own-level.md)):
+    this browser (`progress.ts`), a level's program handed to the Blocks page to run on the
+    real robot (`to-blocks.ts`), and the blocks a level gives, which its Python may become when
+    edited on the level's page (`offered.ts`; `offered.test.ts` types every level's solution as
+    Python). Levels made on the page ([ADR 0023](docs/adr/0023-make-your-own-level.md)):
     the level, its goals' words and its proof (`own-level.ts`: a level is proved when its maker passed it,
     and a fingerprint of what decides a pass undoes the proof when that changes), the blocks one may
     offer, by id (`own-blocks.ts`: a file never carries a toolbox, and its programs may hold only

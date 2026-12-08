@@ -1,7 +1,9 @@
 /**
  * Number fields with a picture to set them by hand:
  * - FieldTurnAngle: how far the robot turns, -360 to 360 degrees, positive to the right. The dial
- *   shows the robot from above, turned to where it will face.
+ *   shows the robot from above, turned to where it will face. Under it, which way (↶ left or
+ *   ↷ right) and how many degrees, typed: the maintainer's ask of 2026-12-08, for an exact angle
+ *   the dial's 5° steps cannot give.
  * - FieldSteering: -100 (spin left) to 100 (spin right), 0 straight on. The picture shows the
  *   path the robot will drive.
  *
@@ -194,9 +196,36 @@ export class FieldTurnAngle extends PictureNumberField {
       { r: 13, fill: '#fff', stroke: 'rgba(0,0,0,0.35)', 'stroke-width': 1.5 },
       svg,
     );
-    const readout = htmlEl('p', { class: 'mp-picker-readout' }, root);
+    // Which way, as pictures, and how far, typed: "turn ↶ left [55]°". A negative number turns
+    // the other way, as it does in the Python (`robot.turn(-55)` is left 55°).
+    const entry = htmlEl('div', { class: 'mp-turn-entry' }, root);
+    htmlEl('span', { class: 'mp-turn-word', 'aria-hidden': 'true' }, entry, 'turn');
+    const way = htmlEl(
+      'div',
+      { class: 'mp-turn-way', role: 'group', 'aria-label': 'Which way' },
+      entry,
+    );
+    const leftButton = button(way, '↶ left', () => setWay(-1), { 'aria-pressed': 'false' });
+    const rightButton = button(way, '↷ right', () => setWay(1), { 'aria-pressed': 'false' });
+    const degrees = htmlEl(
+      'input',
+      {
+        type: 'number',
+        min: 0,
+        max: 360,
+        step: 1,
+        inputmode: 'numeric',
+        class: 'mp-turn-degrees',
+        'aria-label': 'Degrees',
+        'data-testid': 'turn-degrees',
+      },
+      entry,
+    );
+    htmlEl('span', { class: 'mp-turn-unit', 'aria-hidden': 'true' }, entry, '°');
 
     const get = () => Number(this.getValue() ?? 0);
+    /** The way chosen: -1 left, 1 right. Kept at 0°, so typing after "↶ left" turns left. */
+    let side = get() < 0 ? -1 : 1;
     const refreshAria = makeSlider(
       svg,
       'Turn angle',
@@ -219,13 +248,44 @@ export class FieldTurnAngle extends PictureNumberField {
       arm.setAttribute('y1', String(c));
       arm.setAttribute('x2', String(hx));
       arm.setAttribute('y2', String(hy));
-      readout.textContent = angle === 0 ? 'no turn' : `turn ${describeTurn(angle)}`;
+      if (angle !== 0) side = angle < 0 ? -1 : 1;
+      leftButton.setAttribute('aria-pressed', String(side < 0));
+      rightButton.setAttribute('aria-pressed', String(side > 0));
+      // Not while it is being typed in: that would move the caret.
+      if (document.activeElement !== degrees) degrees.value = String(Math.abs(angle));
       refreshAria();
     };
     const set = (value: number) => {
-      this.setValue(clamp(Math.round(value), -360, 360));
+      // `|| 0`: left 0° is no turn, kept as 0, never -0.
+      this.setValue(clamp(Math.round(value), -360, 360) || 0);
       draw();
     };
+    const setWay = (next: -1 | 1) => {
+      side = next;
+      set(next * Math.abs(get()));
+    };
+    // The way chosen when typing began: a minus turns the other way from it, however many
+    // times the number changes while it is typed.
+    let typingSide = side;
+    degrees.addEventListener('focus', () => {
+      typingSide = side;
+    });
+    degrees.addEventListener('input', () => {
+      const typed = Number(degrees.value);
+      if (degrees.value.trim() === '' || !Number.isFinite(typed)) return;
+      const way = typed < 0 ? -typingSide : typingSide;
+      if (Math.abs(typed) < 0.5) side = typingSide;
+      set(way * Math.min(360, Math.abs(typed)));
+    });
+    // Leaving the box shows the number as it was kept (whole degrees, at most 360).
+    degrees.addEventListener('blur', () => {
+      degrees.value = String(Math.abs(get()));
+    });
+    degrees.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter') return;
+      event.preventDefault();
+      closePicker(this);
+    });
 
     // Dragging follows the handle round the dial, past 180° up to a full turn either way. The
     // unrounded angle is kept while dragging, so snapping to 5° steps never adds up.
@@ -260,9 +320,10 @@ export class FieldTurnAngle extends PictureNumberField {
         'aria-label': value === 180 ? 'turn around, right 180 degrees' : describeTurn(value),
       });
     }
+    // A little more each way, with the same pictures as which way: "−" and "+" did not say which.
     const fine = htmlEl('div', { class: 'mp-picker-row' }, root);
-    button(fine, '− 5°', () => set(get() - 5), { 'aria-label': '5 degrees more to the left' });
-    button(fine, '+ 5°', () => set(get() + 5), { 'aria-label': '5 degrees more to the right' });
+    button(fine, '↶ 1° more', () => set(get() - 1), { 'aria-label': '1 degree more to the left' });
+    button(fine, '↷ 1° more', () => set(get() + 1), { 'aria-label': '1 degree more to the right' });
     button(fine, 'Done', () => closePicker(this));
     draw();
     openPicker(this, root);

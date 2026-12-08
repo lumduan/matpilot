@@ -6551,6 +6551,44 @@ code {
   margin: 0;
 }
 
+/* Update blocks and Cancel stay in sight while the Python below them scrolls. */
+.learn-python-head {
+  position: sticky;
+  top: -0.4rem;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin: -0.4rem -0.4rem 0;
+  padding: 0.4rem;
+  background: var(--surface);
+}
+
+.learn-python-head .field-hint {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.learn-python-head .button-row {
+  margin: 0;
+}
+
+/* Blocks made from Python, which Undo takes back. */
+.learn-change {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.learn-change span {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
 @media (min-width: 900px) {
   .learn-blocks-python .learn-workspace {
     bottom: 0;
