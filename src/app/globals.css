@@ -6575,6 +6575,153 @@ code {
   margin: 0;
 }
 
+/* Step by step (ADR 0028): the bar under the 3D view while going through a run. */
+.learn-stepbar {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border: 2px solid var(--accent);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.learn-step-now {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.learn-step-count {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.learn-step-words,
+.learn-step-ending {
+  margin: 0;
+}
+
+.learn-step-also {
+  color: var(--muted);
+}
+
+.learn-step-ending {
+  font-weight: 700;
+}
+
+.learn-step-slider {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.learn-step-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.learn-step-buttons .button {
+  padding-inline: 0.7rem;
+}
+
+.learn-step-hint {
+  margin: 0;
+}
+
+.learn-step-values {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.3rem 0.9rem;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.learn-step-values > div {
+  min-width: 0;
+}
+
+.learn-step-values dt {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.learn-step-values dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.learn-step-changed dd {
+  font-weight: 800;
+}
+
+.learn-step-changed dd::after {
+  content: ' · changed';
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+/* Side by side, the values go beside the buttons, so the 3D view keeps its room. */
+@media (min-width: 900px) {
+  .learn-stepbar {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    column-gap: 1rem;
+  }
+
+  .learn-stepbar > :not(.learn-step-values) {
+    grid-column: 1;
+  }
+
+  .learn-step-values {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    align-content: start;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .learn-stage:has(.learn-stepbar) {
+    overflow-y: auto;
+  }
+
+  /* Back, Next and Done stay in sight when the timeline and the values make the stage scroll. */
+  .learn-stepbar {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+  }
+
+  .learn-stage:has(.learn-stepbar) .mat-view-3d {
+    min-height: 11rem;
+  }
+}
+
+/* The blocks running at the step (ADR 0028): the step's own in amber, other parts' in sky blue,
+   the same in light and dark, as the blocks' own colours are; and how many times a block ran. */
+g.mp-step-now > .blocklyPath {
+  stroke: #ffcf33 !important;
+  stroke-width: 4px !important;
+  filter: drop-shadow(0 0 6px #ffcf33);
+}
+
+g.mp-step-other > .blocklyPath {
+  stroke: #7dd3fc !important;
+  stroke-width: 4px !important;
+  filter: drop-shadow(0 0 5px #7dd3fc);
+}
+
+g.mp-step-count rect {
+  fill: #ffffff;
+  stroke: #59636e;
+  stroke-width: 1;
+}
+
+g.mp-step-count text {
+  font:
+    700 11px system-ui,
+    sans-serif;
+  fill: #1f2328;
+}
+
 /* Blocks made from Python, which Undo takes back. */
 .learn-change {
   display: flex;

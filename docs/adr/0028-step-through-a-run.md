@@ -273,6 +273,35 @@ What none of the steps may change: the Python shown, saved and sent to the hub; 
 (a marker takes no time); a team's rounds and reads; where a halted program stops; the order in
 which parts run; and, with D6 B, the ordinary run, the goals and `levels.test.ts`.
 
+## As built (2026-12-08)
+
+- ➡️ **18a and 18b built** (PR #210): `src/lib/blocks/step-marks.ts` and `steps.ts` (the marked
+  copy, `GenerateOptions.steps`, `GeneratedProgram.stepped`), the hub's upload refusing a marked
+  file (`src/lib/pybricks/upload.ts`), and the steps, readings and variables in a run
+  (`SimResult.steps`, `readings`, `stepsCut`). As built:
+  - a block of your own's inputs are among a step's variables, and a shared variable is named
+    `setup.score`;
+  - the readings are `color`, `hsv`, `reflection`, `ambient`, `distance` and `force` (pressed is
+    worked out from force in Python, so it is not one);
+  - a block that makes no code of its own, alone in a body, has no step; "break out of loop" marks
+    its loop too, as Blockly writes it;
+  - every level's solution runs the same with and without markers (`src/lib/learn/steps.test.ts`).
+- ➡️ **18c and 18d built** (PR #211): **Step by step** after a run, and **Pause** while it plays,
+  on the Learn level page (`src/components/learn/StepBar.tsx`; the step logic, pure, in
+  `src/lib/sim/stepping.ts`). Back, Next (which plays the robot to the next block), the slider, ←
+  and →, Play to the end, Done; the block glowing (the editor's `showSteps`), its Python line
+  marked, the values card, tapping a block, and "×2" on a block that ran more than once. As built:
+  - one step more than the blocks run: **the run's end**, where Next from the last block plays the
+    robot to where it stopped and how the run ended is said (with "at the same time", the last
+    block can start long before the run ends);
+  - the result is hidden while stepping, so Pause gives nothing away;
+  - on a wide screen the values sit beside the buttons and the bar stays at the bottom of the
+    stage, so the 3D view keeps its room.
+- **18e, part built**: each running part's block glows (D5 B) and the step names the others
+  ("also running: place 1: …"). Still to come: ticks on the run's timeline, and in a level with
+  two robots, Next going through both robots' steps on their one clock (today Step by step goes
+  through the robot whose program is shown).
+
 ## Consequences
 
 - A child can see which block made the robot do what, and the values at that moment, going back as

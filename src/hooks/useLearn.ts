@@ -43,6 +43,7 @@ import type { RobotProfile } from '@/lib/robots/profile';
 import { footprint } from '@/lib/robots/shape';
 import { runOnMat, runTeamOnMat } from '@/lib/sim/run';
 import type { SimFile, SimResult } from '@/lib/sim/runner';
+import type { TeamResult } from '@/lib/sim/team';
 import { downloadBlob, downloadTextFile } from './downloadFile';
 import { loadBoxTable } from './useLdrawBoxes';
 
@@ -298,6 +299,8 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
   const [pictures, setPictures] = useState<readonly (ImageBitmap | null)[]>([]);
   const timeRef = useRef(0);
   const frame = useRef(0);
+  /** Where the playback pauses by itself (step through a run, ADR 0028), or null for the end. */
+  const stopAt = useRef<number | null>(null);
   const setTime = useCallback((t: number) => {
     timeRef.current = t;
     setTimeState(t);
@@ -411,11 +414,14 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
     if (!playing || !shownRun) return;
     let last = performance.now();
     const tick = (now: number) => {
-      const next = Math.min(end, timeRef.current + (now - last) * speedRef.current);
+      const until = Math.min(end, stopAt.current ?? end);
+      const next = Math.min(until, timeRef.current + (now - last) * speedRef.current);
       last = now;
       setTime(next);
-      if (next >= end) setPlaying(false);
-      else frame.current = requestAnimationFrame(tick);
+      if (next >= until) {
+        stopAt.current = null;
+        setPlaying(false);
+      } else frame.current = requestAnimationFrame(tick);
     };
     frame.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame.current);
@@ -439,6 +445,46 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
     setPlaying(false);
     setTime(0);
   }, [setTime]);
+
+  /**
+   * Step through a run (ADR 0028, D6 B): the version of the mat shown, run again with the copy of
+   * the program marked for it, which notes each block as it starts. The ordinary run and its
+   * verdict stay as they are; the page checks that this run ended where that one did.
+   */
+  const stepRun = useCallback(
+    async (
+      files: readonly SimFile[],
+      controller: ControllerTape | null,
+      partnerFiles: readonly SimFile[] | null = null,
+    ): Promise<{ readonly result: SimResult; readonly team: TeamResult | null } | null> => {
+      if (!robot) return null;
+      const each = trials[shownTrial] ?? trials[0]!;
+      if (partnerFiles && level.partner) {
+        const team = await runTeamOnMat(
+          teamSimInputs(
+            level,
+            robot,
+            { a: files, b: partnerFiles },
+            scenePixels(each.scene),
+            parts,
+            each,
+          ),
+        );
+        return { result: team.robots[0]!.result, team };
+      }
+      const input = levelSimInput(
+        level,
+        robot,
+        files,
+        scenePixels(each.scene),
+        parts,
+        each,
+        controller,
+      );
+      return { result: await runOnMat(input), team: null };
+    },
+    [level, robot, parts, trials, shownTrial],
+  );
 
   return {
     state,
@@ -473,6 +519,30 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
     skip: () => {
       setPlaying(false);
       setTime(end);
+    },
+    stepRun,
+    /** The robot at this time, paused (step through a run). */
+    seek: (t: number) => {
+      stopAt.current = null;
+      setPlaying(false);
+      setTime(Math.max(0, Math.min(end, t)));
+    },
+    /** Plays from now to this time, then pauses there (Next, in step through a run). */
+    playTo: (t: number) => {
+      const target = Math.max(0, Math.min(end, t));
+      if (target <= timeRef.current) {
+        stopAt.current = null;
+        setPlaying(false);
+        setTime(target);
+        return;
+      }
+      stopAt.current = target;
+      setPlaying(true);
+    },
+    /** Pauses where the playback is. */
+    pause: () => {
+      stopAt.current = null;
+      setPlaying(false);
     },
   };
 }

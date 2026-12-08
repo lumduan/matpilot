@@ -87,6 +87,10 @@ const PICTURES = {
   plus: <path d="M8 3v10M3 8h10" strokeWidth="1.75" />,
   /** ▶: the same triangle as the Blocks page's Run. */
   play: <path d="M5 3.5v9l7.5-4.5z" {...FILLED} />,
+  /** ◀: Back a step, Play's triangle turned round. */
+  back: <path d="M11 3.5v9L3.5 8z" {...FILLED} />,
+  /** Stairs, for going through a run step by step (ADR 0028). */
+  steps: <path d="M1.75 13.25h3.5v-3h3.5v-3h3.5v-3h2" />,
   /** ⏸ */
   pause: (
     <>
