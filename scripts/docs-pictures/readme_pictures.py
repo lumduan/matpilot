@@ -372,6 +372,7 @@ MATS_3D_AT_MS = 9000
 
 INFOGRAPHIC_DIR = os.path.join(HERE, "readme-infographic")
 INFOGRAPHIC_HTML = os.path.join(INFOGRAPHIC_DIR, "infographic.html")
+OG_HTML = os.path.join(INFOGRAPHIC_DIR, "og.html")
 INFOGRAPHIC_JSON = os.path.join(OUT_DIR, "infographic.json")
 # The poster's width in the browser (CSS pixels), how many pixels each of them gets, and the
 # picture's width: twice the README's 880, so it stays sharp on a phone.
@@ -417,10 +418,11 @@ def cached_fonts(url):
         return cached.read()
 
 
-def poster_html(counts, extra_css=""):
-    """The infographic's page, its numbers filled in and its fonts from the cache, in a folder of
-    its own: (the page's path, the folder to remove after)."""
-    with open(INFOGRAPHIC_HTML, encoding="utf-8") as template:
+def poster_html(counts, extra_css="", template_path=INFOGRAPHIC_HTML):
+    """The infographic's page (or another page of its folder, such as og.html), its numbers filled
+    in and its fonts from the cache, in a folder of its own: (the page's path, the folder to remove
+    after)."""
+    with open(template_path, encoding="utf-8") as template:
         html = template.read()
     fonts = FONTS_LINK.search(html)
     if not fonts:
@@ -539,34 +541,29 @@ OG_SIZE = (1200, 630)
 
 
 def og_image(page):
-    """The picture a shared link shows (LINE, Facebook, a chat): the infographic's top, its name,
-    words and the run in 3D, on its blueprint, at 1200 × 630 (public/og-image.png, named by
-    src/app/layout.tsx). The two tiles that count levels and units are left out, so the picture
-    never needs taking again when a level is added."""
-    path, folder = poster_html({"levels": "", "units": ""}, ".stats .stat:nth-child(-n+2) { display: none; }")
+    """The picture a shared link shows (LINE, Facebook, a chat): ./readme-infographic/og.html, the
+    name, the words and the run in 3D on the infographic's blueprint, at 1200 × 630
+    (public/og-image.png, named by src/app/layout.tsx). Square-safe: Messenger and LINE crop it to
+    the square in its middle, where everything that matters is. No counts of levels or units, so it
+    never needs taking again when a level is added. When the picture changes, change its `v` in
+    src/app/layout.tsx (OG_IMAGE), or chat apps and the CDN keep showing the old one."""
+    path, folder = poster_html({}, template_path=OG_HTML)
     try:
-        page.send("Emulation.setDeviceMetricsOverride", {"width": POSTER_WIDTH, "height": 2000, "deviceScaleFactor": 2, "mobile": False})
+        page.send("Emulation.setDeviceMetricsOverride", {"width": OG_SIZE[0], "height": OG_SIZE[1], "deviceScaleFactor": 2, "mobile": False})
         page.go(f"file://{path}")
         page.eval("document.fonts.ready.then(() => true)")
         page.until("[...document.images].every((image) => image.complete)")
-        hero = page.rect("document.querySelector('.hero')")
-        poster = page.rect("document.querySelector('.poster')")
-        # Inside the poster's rounded corners, which would show the page behind them.
-        inset = 28
-        image = page.shot([poster[0] + inset, poster[1] + inset, poster[2] - 2 * inset,
-                           hero[1] + hero[3] - poster[1] + 24 - inset]).convert("RGB")
+        # The view's picture is a CSS background: wait until the browser has it.
+        page.eval("new Promise((done) => { const image = new Image(); image.onload = image.onerror = () => done(true); image.src = getComputedStyle(document.querySelector('.view')).backgroundImage.slice(5, -2); })")
+        page.wait(0.3)
+        image = page.shot(page.rect("document.querySelector('.card')")).convert("RGB")
     finally:
         page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": HEIGHT, "deviceScaleFactor": 1, "mobile": False})
         shutil.rmtree(folder, ignore_errors=True)
-    # On the blueprint's own colour, scaled to fit with a margin.
-    ground = image.getpixel((image.width // 2, 6))
-    card = Image.new("RGB", OG_SIZE, ground)
-    scale = min((OG_SIZE[0] - 40) / image.width, (OG_SIZE[1] - 30) / image.height)
-    fitted = image.resize((round(image.width * scale), round(image.height * scale)), Image.LANCZOS)
-    card.paste(fitted, ((OG_SIZE[0] - fitted.width) // 2, (OG_SIZE[1] - fitted.height) // 2))
+    card = image.resize(OG_SIZE, Image.LANCZOS)
     card.save(OG_IMAGE, "PNG", optimize=True)
-    print(f"og-image: {card.width}×{card.height}, {os.path.getsize(OG_IMAGE) // 1024} KB", flush=True)
-
+    print(f"og-image: {card.width}×{card.height}, {os.path.getsize(OG_IMAGE) // 1024} KB"
+          " (if it changed, change its v in src/app/layout.tsx)", flush=True)
 
 if __name__ == "__main__":
     main()

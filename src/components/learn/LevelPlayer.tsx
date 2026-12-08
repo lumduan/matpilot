@@ -658,19 +658,23 @@ export function LevelPlayer({
                 ))}
               </div>
             )}
-            {run.state.kind === 'done' && (
-              // The robot back where it starts, and the blocks as they are: before, only
-              // reloading the page did this (the maintainer, 2026-12-08).
-              <button
-                type="button"
-                className="button"
-                onClick={run.reset}
-                title="Put the robot back where it starts. Your blocks stay as they are."
-                data-testid="learn-robot-to-start"
-              >
-                <Icon name="restart" /> Robot to start
-              </button>
-            )}
+            {/* The robot back where it starts, and the blocks as they are: before, only
+                reloading the page did this (the maintainer, 2026-12-08). Always there, so it
+                can be found before a run; it works once a run has moved the robot. */}
+            <button
+              type="button"
+              className="button"
+              disabled={run.state.kind !== 'done'}
+              onClick={run.reset}
+              title={
+                run.state.kind === 'done'
+                  ? 'Put the robot back where it starts. Your blocks stay as they are.'
+                  : 'The robot is at the start. After a run, this puts it back here.'
+              }
+              data-testid="learn-robot-to-start"
+            >
+              <Icon name="restart" /> Robot to start
+            </button>
             <button
               type="button"
               className="button"

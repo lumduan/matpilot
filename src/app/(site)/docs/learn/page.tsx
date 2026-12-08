@@ -151,8 +151,8 @@ export default function LearnDocs() {
             <strong>
               <Icon name="restart" /> Robot to start
             </strong>
-            , after a run, puts the robot back where it starts. Your blocks stay as they are, so you
-            can change one and Run again.
+            , beside Start over, puts the robot back where it starts after a run. Your blocks stay
+            as they are, so you can change one and Run again.
           </li>
           <li>
             <strong>

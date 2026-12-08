@@ -8,6 +8,12 @@ import './globals.css';
 const SHARE_DESCRIPTION =
   'Code your LEGO® SPIKE Prime robot with blocks, test it on a mat in 3D, and learn one level at a time. Free, in your browser, with Pybricks on the hub.';
 
+/**
+ * The link picture (public/og-image.png). Its `v` changes with the picture, so chat apps and the
+ * CDN, which keep a picture by its address, fetch the new one: v2 (2026-12-08) is square-safe.
+ */
+const OG_IMAGE = '/og-image.png?v=2';
+
 export const metadata: Metadata = {
   title: PROJECT_NAME,
   description:
@@ -24,7 +30,7 @@ export const metadata: Metadata = {
     url: '/',
     images: [
       {
-        url: '/og-image.png',
+        url: OG_IMAGE,
         width: 1200,
         height: 630,
         alt: 'MatPilot: code your robot, test it on a mat in 3D, and learn one level at a time.',
@@ -35,7 +41,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: `${PROJECT_NAME}: code your robot, test it in 3D`,
     description: SHARE_DESCRIPTION,
-    images: ['/og-image.png'],
+    images: [OG_IMAGE],
   },
   // Installing MatPilot as an app (ADR 0024). The icons are drawn by scripts/app-icons.py.
   manifest: '/manifest.webmanifest',

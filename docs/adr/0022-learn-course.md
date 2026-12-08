@@ -601,9 +601,11 @@ The maintainer asked for three things after using a level (their words, in Thai,
 
 What was built:
 
-- **Robot to start** (`learn-robot-to-start`), beside Watch again after a run: the run is put
-  away (`useLevelRun`'s `reset`), so the robot stands at its start on the version of the mat
-  shown and the result goes, and the blocks stay as they are. **Start over** still puts the
+- **Robot to start** (`learn-robot-to-start`), beside Start over: the run is put away
+  (`useLevelRun`'s `reset`), so the robot stands at its start on the version of the mat shown and
+  the result goes, and the blocks stay as they are. ➡️ The same day it became always there,
+  greyed out until a run has moved the robot: shown only after a run, the maintainer looked for
+  it before running and did not find it. **Start over** still puts the
   level's own blocks back; it now says so when the pointer rests on it.
 - **The turn dial** (`src/lib/blocks/fields/turn.ts`, on every page with the simple turn block):
   under the dial, "turn ↶ left / ↷ right [degrees]°". The way is chosen with the two buttons and
