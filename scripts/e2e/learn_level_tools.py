@@ -125,20 +125,23 @@ def run(page):
 
     # --- Robot to start ---------------------------------------------------------------------
     before = view_picture(page)
-    check("Robot to start is not offered before a run", not page.eval(f"!!{T('learn-robot-to-start')}"))
+    check("Robot to start is there before a run, and off (the robot is at the start)",
+          page.eval(f"!!{T('learn-robot-to-start')} && {T('learn-robot-to-start')}.disabled"))
     page.click(T("learn-run"))
     page.until(f"!!{T('learn-result')}", timeout=180)
     page.wait(1.0)
     after_run = view_picture(page)
     moved = difference(before, after_run)
     check("after the run the robot stands somewhere else", moved > 0.5, f"difference {moved:.2f}")
-    check("Robot to start is offered after the run", page.eval(f"!!{T('learn-robot-to-start')}"))
+    check("Robot to start works after the run", page.eval(f"!{T('learn-robot-to-start')}.disabled"))
     types = saved_types(page)
     page.click(T("learn-robot-to-start"))
     page.wait(1.5)
     back = difference(before, view_picture(page))
     check("Robot to start puts the robot back where it started", back < moved / 4, f"difference {back:.2f} (the run moved it {moved:.2f})")
     check("Robot to start takes the result away", not page.eval(f"!!{T('learn-result')}"))
+    check("Robot to start is off again, the robot being at the start",
+          page.eval(f"{T('learn-robot-to-start')}.disabled"))
     check("Robot to start keeps the blocks", saved_types(page) == types, f"{saved_types(page)} vs {types}")
     check("Run can be pressed again", not page.eval(f"{T('learn-run')}.disabled"))
 

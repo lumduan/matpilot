@@ -1,0 +1,162 @@
+<!doctype html>
+<!--
+  The picture a shared link shows (public/og-image.png, 1200 × 630, named by src/app/layout.tsx),
+  on the infographic's blueprint. ../readme_pictures.py --only og puts the fonts in from its cache
+  and takes the picture.
+
+  Square-safe: Facebook Messenger and LINE crop a link's picture to a square from its middle
+  (1200 × 630 becomes 630 × 630, x 285 to 915). So the name, the words and the robot in 3D are in
+  a 600-pixel column in the middle, and only extras are outside it. Every sentence here must stay
+  true of the main branch; no counts of levels, so it never needs taking again when a level is
+  added.
+
+  Opened as it is in a browser, the picture shows (its path is from this folder).
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>MatPilot's link picture</title>
+    <link
+      id="fonts"
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500;600&family=Nunito:wght@500;700;800&display=swap"
+    />
+    <style>
+      :root {
+        --paper: #0f3a6e;
+        --grid: rgba(255, 255, 255, 0.09);
+        --chalk: #eef5ff;
+        --amber: #ffd23f;
+        --body: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+        --mono: 'IBM Plex Mono', ui-monospace, monospace;
+        --title: 'Barlow Condensed', var(--body);
+      }
+      html,
+      body {
+        margin: 0;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      .card {
+        width: 1200px;
+        height: 630px;
+        display: grid;
+        grid-template-columns: 255px 600px 255px;
+        gap: 30px;
+        justify-content: center;
+        align-items: center;
+        font-family: var(--body);
+        color: var(--chalk);
+        background-color: var(--paper);
+        background-image:
+          linear-gradient(var(--grid) 1px, transparent 1px),
+          linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+          linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+        background-size:
+          96px 96px,
+          96px 96px,
+          24px 24px,
+          24px 24px;
+        background-position: 12px 12px;
+      }
+      /* The square a chat crops to: the name, the words and the robot. */
+      .middle {
+        display: grid;
+        justify-items: center;
+        text-align: center;
+      }
+      .kicker {
+        margin: 0;
+        font-family: var(--mono);
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--amber);
+      }
+      .name {
+        margin: 6px 0 0;
+        font-family: var(--title);
+        font-size: 122px;
+        font-weight: 700;
+        line-height: 0.92;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+        color: #ffffff;
+      }
+      .tagline {
+        margin: 14px 0 0;
+        max-width: 22ch;
+        font-size: 29px;
+        font-weight: 800;
+        line-height: 1.22;
+        text-wrap: balance;
+      }
+      /* The robot on the Harbour Town mat, cut from the README's picture of the Mats page. */
+      .view {
+        margin-top: 20px;
+        width: 560px;
+        height: 220px;
+        border-radius: 14px;
+        border: 2px solid rgba(255, 255, 255, 0.75);
+        background-image: url('../../../docs/images/readme/mats-3d.webp');
+        background-repeat: no-repeat;
+        background-size: 1100px auto;
+        background-position: -127px -236px;
+      }
+      /* Extras, outside the square. */
+      .side {
+        display: grid;
+        gap: 16px;
+      }
+      .stat {
+        padding: 14px 16px;
+        border: 1.5px solid rgba(255, 255, 255, 0.55);
+        border-radius: 16px;
+      }
+      .stat b {
+        display: block;
+        font-family: var(--title);
+        font-size: 44px;
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: 0.02em;
+        text-transform: uppercase;
+        color: #ffffff;
+      }
+      .stat span {
+        display: block;
+        margin-top: 6px;
+        font-family: var(--mono);
+        font-size: 16px;
+        font-weight: 500;
+        line-height: 1.35;
+        color: var(--amber);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="side">
+        <div class="stat"><b>Blocks</b><span>and real Python beside them</span></div>
+        <div class="stat"><b>3D</b><span>robot on the mat</span></div>
+      </div>
+      <div class="middle">
+        <p class="kicker">For LEGO® SPIKE Prime hubs running Pybricks</p>
+        <h1 class="name">MatPilot</h1>
+        <p class="tagline">Code your robot, test it in 3D, and learn one level at a time.</p>
+        <div
+          class="view"
+          role="img"
+          aria-label="The claw robot driving on the Harbour Town mat in 3D on the Mats page."
+        ></div>
+      </div>
+      <div class="side">
+        <div class="stat"><b>Free</b><span>open source (MIT)</span></div>
+        <div class="stat"><b>Browser</b><span>nothing to install, no account</span></div>
+      </div>
+    </main>
+  </body>
+</html>
