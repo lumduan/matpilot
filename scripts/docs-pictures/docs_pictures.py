@@ -592,6 +592,39 @@ def learn_pictures(page, pictures, base):
         "blocks": centre(page, by_testid("learn-workspace"), 0.55, 0.3),
         "result": centre(page, by_testid("learn-result"), 1.0, 0.3),
     })
+    # Step by step (ADR 0028) on level 2-2: a repeat of a move and a turn, gone through to the
+    # second round's move, with the Python open: the step bar, the block glowing, its line marked.
+    def num(value):
+        return {"shadow": {"type": "math_number", "fields": {"NUM": value}}}
+    step_move = {"type": "mp_move", "fields": {"DIRECTION": "FORWARD", "UNIT": "MM"}, "inputs": {"AMOUNT": num(120)}}
+    step_turn = {"type": "mp_move_turn", "inputs": {"ANGLE": {"shadow": {"type": "mp_turn_angle", "fields": {"ANGLE": 90}}}}}
+    loop = {"type": "controls_repeat_ext", "inputs": {"TIMES": num(2), "DO": {"block": {**step_move, "next": {"block": step_turn}}}}}
+    program = {"blocks": {"languageVersion": 0, "blocks": [{"type": "mp_program", "x": 40, "y": 40, "next": {"block": loop}}]}}
+    store = {"levels": {"loops-2": {"passed": False, "stars": 0, "blocks": None, "program": program}}}
+    page.eval(f"localStorage.setItem('matpilot.learn.progress.v1', {json.dumps(json.dumps(store))})")
+    page.go(f"{base}/learn/loops-2")
+    page.until(f"{by_testid('mat-3d')}?.dataset.status === 'ready' && !{by_testid('learn-run')}.disabled", timeout=120)
+    page.wait(1.0)
+    page.click(by_testid("learn-run"))
+    page.until(f"!!{by_testid('learn-result')}", timeout=120)
+    page.wait(1.0)
+    page.click(by_testid("learn-step-by-step"))
+    page.until(f"!!{by_testid('learn-stepbar')}", timeout=120)
+    page.wait(0.5)
+    for _ in range(5):
+        page.click(by_testid("learn-step-next"))
+        page.wait(0.5)
+    page.click(by_text(".learn-step-buttons button", "Python"))
+    page.wait(2.5)
+    glow = "document.querySelector('[data-testid=learn-workspace] g.mp-step-now > .blocklyPath')"
+    pictures.save("learn-steps", page, clip=[0, 0, WIDTH, HEIGHT], marks={
+        "bar": centre(page, by_testid("learn-step-count"), 0.1, 0.5),
+        "glow": centre(page, glow, 0.15, 0.5),
+        "line": centre(page, "document.querySelector('[data-testid=learn-python-view] .code-mark')", 0.6, 0.5),
+        "values": centre(page, by_testid("learn-step-values"), 0.3, 0.3),
+    })
+    page.click(by_testid("learn-step-done"))
+    page.wait(0.5)
     # Level 13-1 (a competition table, unit 13): the blue box delivered, but the robot not back in
     # the start area, so the score sheet says 70 of 100 points and which job was left undone.
     def amount(mm):

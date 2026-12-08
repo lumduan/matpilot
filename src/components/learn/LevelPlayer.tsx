@@ -33,7 +33,21 @@ import { zoneAt } from '@/lib/learn/scene';
 import { fromLearnData } from '@/lib/learn/to-blocks';
 import { Stars } from './Stars';
 import { RecordPanel } from './RecordPanel';
+import { StepBar, type StepValueRow } from './StepBar';
 import { TapeView } from './TapeView';
+import { TASKS_BLOCK } from '@/lib/blocks/tasks';
+import type { SimEnd, SimResult } from '@/lib/sim/runner';
+import {
+  momentAt,
+  nextOfBlock,
+  runCounts,
+  runningAt,
+  stepAtTime,
+  stepsOf,
+  valuesAt,
+  type Step,
+  type StepReading,
+} from '@/lib/sim/stepping';
 
 const KIND_WORDS: Record<Level['kind'], string> = {
   build: 'Build it',
@@ -68,6 +82,114 @@ function measureWords(measured: Measured | null): string {
       ? 'It is straight ahead of the robot.'
       : `To face it, the robot turns ${turn > 0 ? 'left' : 'right'} ${Math.abs(turn)}°.`;
   return `${line} ${face}`;
+}
+
+/** A part of the program in the blocks' words (./RunTimeline.tsx names them the same way). */
+function partWords(part: string | null): string {
+  const place = /^part_(\d+)$/.exec(part ?? '');
+  if (place) return `place ${place[1]}`;
+  const when = /^when_(\d+)$/.exec(part ?? '');
+  if (when) return `“when” block ${when[1]}`;
+  return 'the program';
+}
+
+/** How a run ended, said at its last step (ADR 0028). */
+function endWords(end: SimEnd): string {
+  switch (end.reason) {
+    case 'finished':
+      return 'The program ended.';
+    case 'time':
+      return 'Time ran out here.';
+    case 'error':
+      return `The program stopped with an error here: ${end.message}`;
+    case 'unsupported':
+      return `The program stopped here: the simulation cannot do ${end.what}.`;
+    case 'busy':
+      return 'The run stopped here.';
+  }
+}
+
+/** The values as a step's block starts (ADR 0028 D3 B), as rows for the step bar. */
+function stepRows(
+  result: SimResult,
+  steps: readonly Step[],
+  readings: readonly StepReading[],
+  index: number,
+): StepValueRow[] {
+  // The step after the last block is the run's end (`Stepping`).
+  const atEnd = index >= steps.length;
+  const last = Math.min(index, steps.length - 1);
+  if (last < 0) return [];
+  const timeMs = atEnd ? result.timeMs : steps[last]!.timeMs;
+  const moment = momentAt(result.frames, result.events, timeMs);
+  const values = valuesAt(steps, readings, last);
+  const rows: StepValueRow[] = [{ label: 'Time', value: `${(timeMs / 1000).toFixed(2)} s` }];
+  if (moment.pose) {
+    const heading = ((Math.round(moment.pose.headingDeg) % 360) + 360) % 360;
+    rows.push({
+      label: 'Robot',
+      value: `${Math.round(moment.pose.xMm)} mm across, ${Math.round(moment.pose.yMm)} mm up, facing ${heading}°`,
+    });
+  }
+  // One row a motor: the claw's two fingers turn with one motor.
+  const ports = new Set<string>();
+  (result.physics?.moving ?? []).forEach((part, i) => {
+    const angle = moment.parts[i];
+    if (angle === undefined || ports.has(part.port)) return;
+    ports.add(part.port);
+    const name = /claw/i.test(part.name) ? `Claw (motor ${part.port})` : `Motor ${part.port}`;
+    rows.push({ label: name, value: `${Math.round(angle)}°` });
+  });
+  if (moment.light) rows.push({ label: 'Light', value: hubWords(moment.light) });
+  if (moment.display) rows.push({ label: 'Display', value: moment.display });
+  if (moment.sound) rows.push({ label: 'Last sound', value: moment.sound });
+  for (const reading of values.readings) {
+    const key = `${reading.port}:${reading.kind}`;
+    rows.push({
+      label: `Port ${reading.port} ${reading.kind}`,
+      value: hubWords(String(reading.value)),
+      changed: !atEnd && values.changed.has(key),
+    });
+  }
+  for (const [name, value] of values.variables) {
+    rows.push({ label: name, value: String(value), changed: !atEnd && values.changed.has(name) });
+  }
+  return rows;
+}
+
+/** A value as the hub names it, in plain words: "Color.GREEN" is green. */
+function hubWords(text: string): string {
+  return /^Color\.[A-Z_]+$/.test(text) ? text.slice(6).toLowerCase() : text;
+}
+
+/** Whether two runs ended at the same time and place: the marked run must be the same run. */
+function sameEnd(a: SimResult, b: SimResult): boolean {
+  const end = (run: SimResult) => run.frames.at(-1)?.pose;
+  const pa = end(a);
+  const pb = end(b);
+  if (a.timeMs !== b.timeMs || !pa || !pb) return false;
+  return (
+    Math.abs(pa.xMm - pb.xMm) < 0.01 &&
+    Math.abs(pa.yMm - pb.yMm) < 0.01 &&
+    Math.abs(pa.headingDeg - pb.headingDeg) < 0.01
+  );
+}
+
+/**
+ * Step through a run (ADR 0028): its steps, and the one being looked at. One more step than
+ * there are blocks run: the last is the run's end, where Next from the last block plays the
+ * robot to where it stopped, and how the run ended is said.
+ */
+interface Stepping {
+  /** The run it was made for (`useLevelRun`'s state), the version of the mat and the robot. */
+  readonly forRun: unknown;
+  readonly trial: number;
+  readonly who: TeamRobot;
+  readonly steps: readonly Step[];
+  readonly readings: readonly StepReading[];
+  readonly result: SimResult;
+  readonly cut: boolean;
+  readonly index: number;
 }
 
 /** Replay speeds: slow to see a turn or a grab closely, fast to get to the end. */
@@ -231,6 +353,151 @@ export function LevelPlayer({
     else
       setHandOver('This browser does not let the page keep it. Allow site data, then try again.');
   };
+  // --- Step through a run (ADR 0028) ------------------------------------------------------------
+  const [steppingState, setStepping] = useState<Stepping | null>(null);
+  // Step mode belongs to the run it was made for: a new run, another version of the mat or the
+  // other robot ends it.
+  const stepping =
+    steppingState &&
+    steppingState.forRun === run.state &&
+    steppingState.trial === run.shownTrial &&
+    steppingState.who === which
+      ? steppingState
+      : null;
+  const [stepProblem, setStepProblem] = useState<string | null>(null);
+  const [stepLoading, setStepLoading] = useState(false);
+  /** Runs the shown version of the mat again with the program marked for it, and goes to its steps. */
+  const enterSteps = async (atTime: number | null) => {
+    run.pause();
+    setStepProblem(null);
+    const state = editor.state;
+    if (!robot || !state || run.state.kind !== 'done') return;
+    setStepLoading(true);
+    try {
+      const { generateSaved } = await import('@/lib/blocks/headless');
+      const made = (who: TeamRobot | null) =>
+        generateSaved(
+          [
+            {
+              name: MAIN_TAB_NAME,
+              workspace: (who === null || who === which ? state : programOf(who)) as object,
+            },
+          ],
+          robot,
+          { ...(who ? teamGenerate(who) : {}), steps: true },
+        );
+      const mine = made(partner ? which : null);
+      const other = partner ? made(which === 'A' ? 'B' : 'A') : null;
+      const a = partner && which === 'B' ? other : mine;
+      const b = partner ? (which === 'B' ? mine : other) : null;
+      if (!mine.stepped || !a?.stepped || (b && !b.stepped)) {
+        setStepProblem('Step by step could not be made for this program.');
+        return;
+      }
+      const out = await run.stepRun(a.stepped.files, ranTape.current, b?.stepped?.files ?? null);
+      if (!out) return;
+      const result = out.team ? out.team.robots[which === 'B' ? 1 : 0]!.result : out.result;
+      const shown = partner && which === 'B' ? run.partners[0] : run.shown;
+      if (!shown || !sameEnd(result, shown)) {
+        setStepProblem('Step by step ran differently from the run. Press Run again, then try it.');
+        return;
+      }
+      const steps = stepsOf(result.steps ?? [], mine.stepped.blocks);
+      if (steps.length === 0) {
+        setStepProblem('No block ran in this run.');
+        return;
+      }
+      const index = atTime === null ? 0 : stepAtTime(steps, atTime);
+      setStepping({
+        forRun: run.state,
+        trial: run.shownTrial,
+        who: which,
+        steps,
+        readings: result.readings ?? [],
+        result,
+        cut: Boolean(result.stepsCut),
+        index,
+      });
+      run.seek(steps[index]!.timeMs);
+    } catch (error) {
+      setStepProblem(
+        `Step by step could not run: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    } finally {
+      setStepLoading(false);
+    }
+  };
+  const goToStep = (to: number) => {
+    if (!stepping) return;
+    const index = Math.max(0, Math.min(stepping.steps.length, to));
+    const target =
+      index === stepping.steps.length ? stepping.result.timeMs : stepping.steps[index]!.timeMs;
+    // Forward one step at a time plays the robot there; anything else jumps.
+    if (index === stepping.index + 1) run.playTo(target);
+    else run.seek(target);
+    setStepping({ ...stepping, index });
+  };
+  const leaveSteps = () => {
+    setStepping(null);
+    run.seek(run.end);
+  };
+  // The blocks running at the step glow, with how many times each has run (D4 B, D5 B).
+  const stepIndex = stepping?.index ?? -1;
+  const stepList = stepping?.steps ?? null;
+  const stepResult = stepping?.result ?? null;
+  const { showSteps, blockType, onBlockTap, setLocked } = editor;
+  // While stepping, the blocks are locked; when it ends, they glow no more and can change again.
+  useEffect(() => {
+    if (!stepList) return;
+    setLocked(true);
+    return () => {
+      showSteps(null);
+      setLocked(false);
+    };
+  }, [stepList, showSteps, setLocked]);
+  useEffect(() => {
+    if (!stepList || !stepResult) return;
+    if (stepIndex >= stepList.length) {
+      showSteps([], runCounts(stepList, stepIndex));
+      return;
+    }
+    showSteps(
+      runningAt(
+        stepList,
+        stepIndex,
+        stepResult.tasks ?? [],
+        stepResult.timeMs,
+        (id) => blockType(id) === TASKS_BLOCK,
+      ),
+      runCounts(stepList, stepIndex),
+    );
+  }, [stepList, stepResult, stepIndex, showSteps, blockType]);
+  // Tapping a block goes to the next time it runs (D4 B); ← and → step.
+  useEffect(() => {
+    if (!stepList) return;
+    const off = onBlockTap((blockId) => {
+      const to = nextOfBlock(stepList, blockId, stepIndex);
+      if (to !== null) goToStep(to);
+    });
+    const keys = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        goToStep(stepIndex + 1);
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        goToStep(stepIndex - 1);
+      }
+    };
+    window.addEventListener('keydown', keys);
+    return () => {
+      off();
+      window.removeEventListener('keydown', keys);
+    };
+    // goToStep is made anew each render; the steps and the step are what it depends on.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stepList, stepIndex, onBlockTap]);
   /** The ruler: on or off, and what it measured. */
   const [ruler, setRuler] = useState(false);
   const [measured, setMeasured] = useState<Measured | null>(null);
@@ -469,7 +736,7 @@ export function LevelPlayer({
               {run.state.message}
             </p>
           )}
-          {verdict && run.finished && (
+          {verdict && run.finished && !stepping && !stepLoading && (
             <div
               className={`learn-result ${passed ? 'learn-result-pass' : 'learn-result-fail'}`}
               data-testid="learn-result"
@@ -615,7 +882,57 @@ export function LevelPlayer({
               {measureWords(measured)}
             </p>
           )}
-          <div className="learn-controls" hidden={guide !== null}>
+          {stepping && (
+            <StepBar
+              index={stepping.index}
+              total={stepping.steps.length + 1}
+              timeMs={
+                stepping.index < stepping.steps.length
+                  ? stepping.steps[stepping.index]!.timeMs
+                  : stepping.result.timeMs
+              }
+              words={
+                stepping.index < stepping.steps.length
+                  ? (editor.blockWords(stepping.steps[stepping.index]!.blockId) ?? 'a block')
+                  : 'The end of the run.'
+              }
+              also={
+                stepping.index < stepping.steps.length
+                  ? runningAt(
+                      stepping.steps,
+                      stepping.index,
+                      stepping.result.tasks ?? [],
+                      stepping.result.timeMs,
+                      (id) => editor.blockType(id) === TASKS_BLOCK,
+                    )
+                      .filter((each) => !each.current)
+                      .map(
+                        (each) =>
+                          `${partWords(each.part)}: ${editor.blockWords(each.blockId) ?? 'a block'}`,
+                      )
+                  : []
+              }
+              ending={
+                stepping.index === stepping.steps.length ? endWords(stepping.result.end) : null
+              }
+              cut={stepping.cut}
+              values={stepRows(stepping.result, stepping.steps, stepping.readings, stepping.index)}
+              onGo={goToStep}
+              onEnd={() => goToStep(stepping.steps.length)}
+              onDone={leaveSteps}
+              extra={
+                <button
+                  type="button"
+                  className="button"
+                  aria-pressed={showPython}
+                  onClick={() => setShowPython((was) => !was)}
+                >
+                  <Icon name="python" /> Python
+                </button>
+              }
+            />
+          )}
+          <div className="learn-controls" hidden={guide !== null || stepping !== null}>
             <button
               type="button"
               className="button button-primary learn-run"
@@ -637,9 +954,33 @@ export function LevelPlayer({
                 Skip to the end
               </button>
             )}
+            {run.playing && level.kind !== 'guide' && (
+              // Pause opens Step by step where the playback is (ADR 0028).
+              <button
+                type="button"
+                className="button"
+                onClick={() => void enterSteps(run.time)}
+                disabled={stepLoading || editing}
+                data-testid="learn-pause"
+              >
+                <Icon name="pause" /> Pause
+              </button>
+            )}
             {run.state.kind === 'done' && !run.playing && (
               <button type="button" className="button" onClick={run.replay}>
                 Watch again
+              </button>
+            )}
+            {run.state.kind === 'done' && !run.playing && (
+              <button
+                type="button"
+                className="button"
+                onClick={() => void enterSteps(null)}
+                disabled={stepLoading || editing}
+                title="Debug: look at each step of the run, as programmers do"
+                data-testid="learn-step-by-step"
+              >
+                <Icon name="steps" /> {stepLoading ? 'Getting the steps…' : 'Step by step'}
               </button>
             )}
             {run.state.kind === 'done' && (
@@ -732,6 +1073,11 @@ export function LevelPlayer({
               {handOver}
             </p>
           )}
+          {stepProblem && (
+            <p className="notice notice-warn" role="alert" data-testid="learn-step-problem">
+              {stepProblem}
+            </p>
+          )}
         </section>
 
         <section
@@ -799,7 +1145,9 @@ export function LevelPlayer({
                       editor.dismissChange();
                       pythonEditing.start();
                     }}
-                    disabled={editor.status !== 'ready' || run.state.kind === 'running'}
+                    disabled={
+                      editor.status !== 'ready' || run.state.kind === 'running' || stepping !== null
+                    }
                     title="Change the Python here, then turn it back into blocks"
                     data-testid="python-edit"
                   >
@@ -827,6 +1175,11 @@ export function LevelPlayer({
                 <CodeView
                   code={editor.program?.code ?? ''}
                   errorLine={null}
+                  mark={
+                    stepping && stepping.index < stepping.steps.length
+                      ? { line: stepping.steps[stepping.index]!.line, at: stepping.index }
+                      : null
+                  }
                   label="The Python your blocks make"
                 />
               )}

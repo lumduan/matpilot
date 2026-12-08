@@ -15,6 +15,7 @@ not part of `pnpm test` or CI: they need a browser and a served build. Each prin
 | `learn_parking.py`      | Learn unit 12 ([ADR 0022](../../docs/adr/0022-learn-course.md)): its levels load their own robot, with the parking sensor, and pass in the simulation's worker; other levels keep the claw robot                                                                                                                                                                                                                                                |
 | `learn_tables.py`       | Learn unit 13, Competition tables (ADR 0022): the map lists it, a level's title is the page's heading, and the score sheet shows a run's points, failed and passed, the lowest over the versions of the mat, with parking counted only after a job                                                                                                                                                                                              |
 | `learn_level_tools.py`  | A Learn level's tools (ADR 0022, 2026-12-08): Robot to start puts the robot back and keeps the blocks; the turn dial takes a way and typed degrees, and keys typed there never reach the blocks; Edit on the Python view refuses Python with a mistake or a block the level does not give, makes blocks from Python that uses only its blocks, and Undo takes that back                                                                         |
+| `learn_step_through.py` | Step by step on a Learn level (ADR 0028): Back, Next (the robot played to the next block), the slider, the keys, Play to the end and the run's end, Done; the block glowing, its Python line marked, the values, tapping a block, "×2"; both places of "at the same time" glowing; Pause opening it where the robot is                                                                                                                          |
 
 They need Python 3.10+, `websocket-client` and Pillow (as `scripts/docs-pictures/` does, whose
 `Page` they use), and Chromium or Chrome:
@@ -30,6 +31,7 @@ python3 scripts/e2e/learn_own_more.py http://127.0.0.1:3399
 python3 scripts/e2e/learn_parking.py http://127.0.0.1:3399
 python3 scripts/e2e/learn_tables.py http://127.0.0.1:3399
 python3 scripts/e2e/learn_level_tools.py http://127.0.0.1:3399
+python3 scripts/e2e/learn_step_through.py http://127.0.0.1:3399
 python3 scripts/e2e/keyboard.py http://127.0.0.1:3399
 python3 scripts/e2e/offline.py out   # serves its own copy, see above
 ```

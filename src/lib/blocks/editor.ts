@@ -196,8 +196,28 @@ export interface EditorHandle {
   applyPython(tabId: string, text: string): Promise<readonly PythonProblem[]>;
   /** Locks the blocks of every tab while Python is being edited, and unlocks them. */
   setLocked(locked: boolean): void;
+  /**
+   * Step through a run (ADR 0028): the blocks running at the step glow, the step's own the
+   * brightest, and a block that has run more than once shows how many times ("×3"). `null` takes
+   * it all away.
+   */
+  showSteps(
+    running: readonly { readonly blockId: string; readonly current: boolean }[] | null,
+    counts?: ReadonlyMap<string, number>,
+  ): void;
+  /** Calls `onTap` with the block tapped (a shadow's own block); the function returned stops it. */
+  onBlockTap(onTap: (blockId: string) => void): () => void;
+  /** A block's words as it shows them ("move ↑ for 100 mm"), or null when it is not there. */
+  blockWords(blockId: string): string | null;
+  /** A block's type, or null when it is not there. */
+  blockType(blockId: string): string | null;
   dispose(): void;
 }
+
+const STEP_NOW = 'mp-step-now';
+const STEP_OTHER = 'mp-step-other';
+const STEP_COUNT = 'mp-step-count';
+const SVG_NS = 'http://www.w3.org/2000/svg';
 
 interface Tab {
   readonly id: string;
@@ -319,6 +339,8 @@ export function createEditor(options: EditorOptions): EditorHandle {
   let programTabs: ProgramTab[] = [];
   let active: Tab | null = null;
   let previous: ProgramSnapshot | null = null;
+  /** The blocks showSteps marked, to unmark (ADR 0028). */
+  let stepped: Blockly.BlockSvg[] = [];
   const markedBlocks = new Map<string, Tab>();
   // Tab ids stay the same while the page is open; they are not saved.
   let lastTabNumber = 1;
@@ -821,6 +843,108 @@ export function createEditor(options: EditorOptions): EditorHandle {
     setLocked(locked) {
       hidePopups();
       for (const tab of tabs) tab.workspace.setIsReadOnly(locked);
+    },
+    showSteps(running, counts) {
+      for (const block of stepped) {
+        block.removeClass(STEP_NOW);
+        block.removeClass(STEP_OTHER);
+        block.getSvgRoot().querySelector(`:scope > .${STEP_COUNT}`)?.remove();
+      }
+      stepped = [];
+      if (!running) return;
+      const find = (id: string) => {
+        for (const tab of tabs) {
+          const block = tab.workspace.getBlockById(id) as Blockly.BlockSvg | null;
+          if (block) return { tab, block };
+        }
+        return null;
+      };
+      for (const { blockId, current } of running) {
+        const found = find(blockId);
+        if (!found) continue;
+        found.block.addClass(current ? STEP_NOW : STEP_OTHER);
+        stepped.push(found.block);
+        if (current) {
+          if (active !== found.tab) selectTab(found.tab.id);
+          // Into view only when it is not: the blocks do not jump about at every step.
+          const box = found.block.getBoundingRectangleWithoutChildren();
+          const view = found.tab.workspace.getMetricsManager().getViewMetrics(true);
+          const inside =
+            box.left >= view.left &&
+            box.top >= view.top &&
+            box.right <= view.left + view.width &&
+            box.bottom <= view.top + view.height;
+          if (!inside) found.tab.workspace.centerOnBlock(blockId);
+        }
+      }
+      for (const [blockId, count] of counts ?? []) {
+        if (count < 2) continue;
+        const found = find(blockId);
+        if (!found) continue;
+        // On the block's own drawing, so it moves and zooms with it.
+        const badge = document.createElementNS(SVG_NS, 'g');
+        badge.setAttribute('class', STEP_COUNT);
+        badge.setAttribute('transform', `translate(${found.block.width - 14} -9)`);
+        const words = `×${count}`;
+        const pill = document.createElementNS(SVG_NS, 'rect');
+        const width = 12 + 7 * words.length;
+        pill.setAttribute('x', String(-width / 2));
+        pill.setAttribute('y', '-9');
+        pill.setAttribute('width', String(width));
+        pill.setAttribute('height', '18');
+        pill.setAttribute('rx', '9');
+        const text = document.createElementNS(SVG_NS, 'text');
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('y', '4');
+        text.textContent = words;
+        badge.append(pill, text);
+        found.block.getSvgRoot().appendChild(badge);
+        if (!stepped.includes(found.block)) stepped.push(found.block);
+      }
+    },
+    onBlockTap(onTap) {
+      // A tap is a press and a let-go in about the same place: a drag scrolls the blocks. The
+      // block is the one pressed: Blockly captures the pointer, so the let-go is not on it.
+      let down: { x: number; y: number; id: string | null } | null = null;
+      const press = (event: PointerEvent) => {
+        const element = (event.target as Element | null)?.closest('[data-id]');
+        down = { x: event.clientX, y: event.clientY, id: element?.getAttribute('data-id') ?? null };
+      };
+      const release = (event: PointerEvent) => {
+        const from = down;
+        down = null;
+        if (!from || Math.hypot(event.clientX - from.x, event.clientY - from.y) > 6) return;
+        const id = from.id;
+        if (!id) return;
+        for (const tab of tabs) {
+          let block = tab.workspace.getBlockById(id);
+          while (block?.isShadow()) block = block.getParent();
+          if (block) {
+            onTap(block.id);
+            return;
+          }
+        }
+      };
+      options.host.addEventListener('pointerdown', press, true);
+      options.host.addEventListener('pointerup', release, true);
+      return () => {
+        options.host.removeEventListener('pointerdown', press, true);
+        options.host.removeEventListener('pointerup', release, true);
+      };
+    },
+    blockType(blockId) {
+      for (const tab of tabs) {
+        const block = tab.workspace.getBlockById(blockId);
+        if (block) return block.type;
+      }
+      return null;
+    },
+    blockWords(blockId) {
+      for (const tab of tabs) {
+        const block = tab.workspace.getBlockById(blockId);
+        if (block) return block.toString(undefined, '…').replace(/\s+/g, ' ').trim();
+      }
+      return null;
     },
     dispose() {
       setPortHints({});

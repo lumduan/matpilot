@@ -156,6 +156,19 @@ export default function LearnDocs() {
           </li>
           <li>
             <strong>
+              <Icon name="steps" /> Step by step
+            </strong>
+            , after a run (or <strong>Pause</strong> while it plays), goes through the run one block
+            at a time, as programmers do with a debugger. <strong>Next</strong> plays the robot to
+            the next block and stops; <strong>Back</strong> goes back a block. The block running
+            glows in your program, its line is marked in the Python, and a card shows the values as
+            it starts: where the robot is, the claw, what each sensor last read, and your variables,
+            with what changed in bold. When two places run at the same time, each place&apos;s block
+            glows. Tap a block to go to the next time it runs; a block that ran more than once shows
+            how many times. <strong>Done</strong> goes back to your blocks.
+          </li>
+          <li>
+            <strong>
               <Icon name="python" /> Python
             </strong>{' '}
             shows the Python your blocks make, beside them, as you change them. The real robot runs
@@ -182,6 +195,23 @@ export default function LearnDocs() {
             Loading keeps, for each level, the better of the two: nothing is lost.
           </li>
         </ul>
+        <h3>Step by step</h3>
+        <Shot
+          name="learn-steps"
+          alt="Level 2-2 gone through step by step: step 6 of 9, the move block glowing in the repeat's second round in the blocks, its line marked in the Python, and the values at that moment beside the Back, Next and Done buttons."
+          marks={[
+            {
+              at: 'bar',
+              label: 'Which step, and what its block does. Next plays the robot to the next one.',
+            },
+            { at: 'glow', label: 'The block running now glows.' },
+            { at: 'line', label: 'Its line in the Python.' },
+            {
+              at: 'values',
+              label: 'Where the robot is, and your variables and sensors, as the block starts.',
+            },
+          ]}
+        />
         <h3>A controller level</h3>
         <Shot
           name="learn-controller"

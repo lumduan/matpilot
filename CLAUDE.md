@@ -242,7 +242,14 @@ entry in [NOTICE](NOTICE).
     team, each round each robot's `Simulation.beginStep`, the world's one step, then each robot's
     second half, tested in `team-physics.test.ts`), the runner that loads
     MicroPython (`runner.ts`, also run by the tests in Node), the Web Worker and its watchdog,
-    the Blocks page's hand-over of its Python, and the review of a run. MicroPython is served from
+    the Blocks page's hand-over of its Python, and the review of a run. Step through a run
+    ([ADR 0028](docs/adr/0028-step-through-a-run.md)): a copy of the program with a numbered
+    `_mp_step(n)` before every block, made by the generator with `steps: true`
+    (`../blocks/step-marks.ts`, `../blocks/steps.ts`), which only the simulation runs (the hub's
+    upload refuses it, `../pybricks/upload.ts`); the runner notes each step, sensor reading and
+    variable (`SimResult.steps`); `stepping.ts` turns them into what the Learn page goes through
+    (`src/components/learn/StepBar.tsx`). A new block must keep "the marked Python less its
+    markers is the plain Python" (`src/lib/blocks/steps.test.ts`). MicroPython is served from
     `/vendor/micropython/`, never bundled.
   - `src/lib/physics/`: solid objects on the mat ([ADR 0020](docs/adr/0020-physics-on-the-mat.md),
     13a): what an object covers seen from above and how the robot's outline meets it

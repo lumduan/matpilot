@@ -166,6 +166,23 @@ export function useLevelEditor(
     setChange(null);
   }, []);
   const dismissChange = useCallback(() => setChange(null), []);
+  // Step through a run (ADR 0028).
+  const showSteps = useCallback<EditorHandle['showSteps']>(
+    (running, counts) => editor.current?.showSteps(running, counts),
+    [],
+  );
+  const onBlockTap = useCallback<EditorHandle['onBlockTap']>(
+    (onTap) => editor.current?.onBlockTap(onTap) ?? (() => undefined),
+    [],
+  );
+  const blockWords = useCallback(
+    (blockId: string) => editor.current?.blockWords(blockId) ?? null,
+    [],
+  );
+  const blockType = useCallback(
+    (blockId: string) => editor.current?.blockType(blockId) ?? null,
+    [],
+  );
 
   return {
     status,
@@ -181,5 +198,9 @@ export function useLevelEditor(
     change,
     undoChange,
     dismissChange,
+    showSteps,
+    onBlockTap,
+    blockWords,
+    blockType,
   };
 }
