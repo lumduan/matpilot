@@ -2,7 +2,8 @@
  * The situations of unit 15's first levels (ADR 0026), as ADR 0026's mockup played them: two jobs,
  * passing a message on, both waiting, and one lane with and without a message. Each runs the fast
  * way, where a waiting robot skips its turn (./team.ts), and with every robot taking every turn:
- * the two runs must be the same. Then what each situation shows.
+ * the two runs must be the same. Then what each situation shows. Last, each with a step marker
+ * before every line of its programs (ADR 0028, 18b): the same run, apart from the steps.
  */
 import { loadMicroPython } from '@micropython/micropython-webassembly-pyscript';
 import { describe, expect, it } from 'vitest';
@@ -193,6 +194,39 @@ const run = (scenario: Scenario, everyRound = false) =>
 /** Everything a run gives, to compare two runs. */
 const whole = (result: TeamResult) => JSON.stringify(result);
 
+/**
+ * The scenario with a step marker before every line of main's body, as the marked copy of a block
+ * program has (../blocks/step-marks.ts): `_mp_step(n)`, numbered in order.
+ */
+const withMarkers = (scenario: Scenario): Scenario => {
+  let n = 0;
+  return {
+    ...scenario,
+    robots: scenario.robots.map((robot) => ({
+      ...robot,
+      main: robot.main
+        .split('\n')
+        .flatMap((line) => {
+          const indent = line.length - line.trimStart().length;
+          if (indent < 4 || line.trim() === '') return [line];
+          return [`${' '.repeat(indent)}_mp_step(${n++})`, line];
+        })
+        .join('\n'),
+    })) as [Robot, Robot],
+  };
+};
+
+/** The run without its robots' steps. */
+const withoutSteps = (result: TeamResult) =>
+  JSON.stringify({
+    ...result,
+    robots: result.robots.map((robot) => {
+      const { steps: _steps, stepsCut: _cut, readings: _readings, ...rest } = robot.result;
+      void [_steps, _cut, _readings];
+      return { ...robot, result: rest };
+    }),
+  });
+
 const runs = new Map<string, Promise<TeamResult>>();
 const fast = (id: string) => {
   const scenario = SCENARIOS.find((each) => each.id === id)!;
@@ -241,6 +275,21 @@ describe('unit 15’s situations', () => {
     }
     expect(result.messages).toEqual([]);
   });
+
+  it.each(SCENARIOS.map((scenario) => scenario.id))(
+    '%s, with step markers: the same run apart from the steps, which every turn taken keeps (ADR 0028)',
+    async (id) => {
+      const scenario = withMarkers(SCENARIOS.find((each) => each.id === id)!);
+      const marked = await run(scenario);
+      expect(withoutSteps(marked)).toBe(whole(await fast(id)));
+      // Taking every turn changes nothing, the steps included: a marker only reads.
+      expect(whole(marked)).toBe(whole(await run(scenario, true)));
+      for (const robot of marked.robots) {
+        expect(robot.result.steps!.length).toBeGreaterThan(0);
+        expect(robot.result.steps!.every((step) => step.part === 'main')).toBe(true);
+      }
+    },
+  );
 
   it('one lane: taking turns, they never touch; without the message, they meet', async () => {
     const turns = await fast('one-lane');

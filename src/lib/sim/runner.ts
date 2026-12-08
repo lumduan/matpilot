@@ -6,6 +6,10 @@
  *
  * This file runs inside a Web Worker in the page (./sim.worker.ts), and in Node for the tests;
  * `load` is MicroPython's own loader in both.
+ *
+ * A run of a program's marked copy (ADR 0028, step 18b; ../blocks/generator.ts,
+ * `SteppedProgram`) also records its steps, and each sensor's reading when it changes: the run
+ * itself is the same as the plain program's (../learn/steps.test.ts runs every level both ways).
  */
 import type { PortName } from '../blocks/pybricks';
 import {
@@ -17,7 +21,8 @@ import {
   type WallName,
 } from './engine';
 import { place } from '../geometry/rect';
-import { PYBRICKS_FILES, simModule } from './pybricks';
+import { PYBRICKS_FILES, STEPS_MODULE, simModule } from './pybricks';
+import { isStepMarkerLine } from '../blocks/steps';
 import {
   MovableObjects,
   movable,
@@ -140,6 +145,50 @@ export type SimEnd =
     }
   | { readonly reason: 'busy' };
 
+/**
+ * One step of a run of the marked copy (ADR 0028, D2 A): a block, as the run got to it, before it
+ * ran.
+ */
+export interface RunStep {
+  /** The marker's number: `StepBlock.n` (../blocks/generator.ts). */
+  readonly n: number;
+  /** Virtual time, ms. */
+  readonly timeMs: number;
+  /**
+   * The task the step ran in, by the names ./timeline.ts uses ('main', 'part_1', 'when_1'), or
+   * null when the program does not run with run_task.
+   */
+  readonly part: string | null;
+  /**
+   * D3 B: the program's own variables (Blockly variables, by their Python name, `setup.score`
+   * for a shared one in a program of several files) and the inputs of the block of your own the
+   * step is in, whose value changed since the step before, as they were when the run got here;
+   * absent when none did. A value other than None, a bool, a number or a text is a short text.
+   */
+  readonly variables?: Readonly<Record<string, number | string | boolean | null>>;
+}
+
+/** A sensor's reading in a run of the marked copy, when it differed from its last (D3 B). */
+export interface SensorReading {
+  /** Virtual time, ms. */
+  readonly timeMs: number;
+  /** 'A'…'F' */
+  readonly port: string;
+  /**
+   * What was read, by the simulated pybricks call: 'color' (the colour's name, 'RED'), 'hsv'
+   * (as Python prints it: 'Color(h=0, s=0, v=0)'), 'reflection' and 'ambient' (%), 'distance'
+   * (mm: the distance sensor's, or a touch sensor's travel), 'force' (N: what a touch sensor's
+   * pressed() and touched() compare).
+   */
+  readonly kind: string;
+  readonly value: number | string | boolean | null;
+}
+
+/** The most steps a run keeps (`stepsCut` says when it had more), as printed lines are capped. */
+export const MAX_STEPS = 20_000;
+/** The most sensor readings a run keeps. */
+export const MAX_READINGS = 20_000;
+
 export interface SimResult {
   readonly frames: readonly Frame[];
   readonly events: readonly SimEvent[];
@@ -169,6 +218,12 @@ export interface SimResult {
     readonly left: PortName;
     readonly right: PortName;
   } | null;
+  /** Only when the run's files carry markers (ADR 0028): its steps, the first MAX_STEPS. */
+  readonly steps?: readonly RunStep[];
+  /** With `steps`: true when the run had more than MAX_STEPS. */
+  readonly stepsCut?: boolean;
+  /** With `steps`: each sensor's reading when it changed, the first MAX_READINGS. */
+  readonly readings?: readonly SensorReading[];
 }
 
 /** MicroPython's loader (@micropython/micropython-webassembly-pyscript). */
@@ -236,6 +291,8 @@ const READ_ONLY_CALLS = new Set([
   'now',
   // Only notes a part's start or end for the timeline.
   'task_event',
+  // Only notes a step of the marked copy (ADR 0028); it is no read either (TEAM_READS_PER_ROUND).
+  'step',
   'halted',
   'tick',
   'team',
@@ -433,6 +490,29 @@ export async function startProgram(
   let wakes: Wake[] = [];
   let commanded = false;
   let waitingFor: Wake[] | null = null;
+  // A run of the marked copy (ADR 0028): its steps, and each sensor's reading when it changed.
+  // Its marker lines are only a marker call; no line of a plain program is.
+  const stepping = input.files.some((file) => file.code.split('\n').some(isStepMarkerLine));
+  const steps: RunStep[] = [];
+  let stepsCut = false;
+  const readings: SensorReading[] = [];
+  const lastReadings = new Map<string, SensorReading['value']>();
+  const noteReading = (port: unknown, kind: string, value: SensorReading['value']) => {
+    if (!stepping) return;
+    const key = `${String(port)} ${kind}`;
+    if (lastReadings.has(key) && lastReadings.get(key) === value) return;
+    lastReadings.set(key, value);
+    if (readings.length < MAX_READINGS) {
+      readings.push({ timeMs: sim.time, port: String(port), kind, value });
+    }
+  };
+  /** A value from Python: None comes as undefined or null. */
+  const stepValue = (value: unknown): SensorReading['value'] =>
+    typeof value === 'number' || typeof value === 'string' || typeof value === 'boolean'
+      ? value
+      : value === null || value === undefined
+        ? null
+        : String(value);
 
   const mp = await load({
     ...(options.wasmUrl ? { url: options.wasmUrl } : {}),
@@ -476,6 +556,26 @@ export async function startProgram(
     if (!team || !asBool(wait)) return false;
     unsupported = 'a program that waits outside run_task, in a team of robots';
     return true;
+  };
+  /** What a distance or touch sensor reads, or a colour sensor's reflection or ambient light. */
+  const sensorValue = (port: unknown, what: unknown): number => {
+    const kind =
+      what === 'distance' ? 'distance' : what === 'force' || what === 'travel' ? 'force' : 'color';
+    if (what === 'reflection') {
+      const raw = colorRaw(port);
+      return raw ? reflection(raw) : 0;
+    }
+    if (what === 'ambient') {
+      sensorOn(port, 'color');
+      return 0;
+    }
+    const on = sensorOn(port, kind);
+    if (!on) return kind === 'distance' ? DISTANCE_MAX_MM : 0;
+    if (kind === 'distance')
+      return Math.round(rayDistance(on.at, on.heading, input.mat, objectsNow(), walls));
+    const pressed = touching(on.at, on.heading, input.mat, objectsNow(), walls);
+    // force() in newtons, distance() in mm: estimates of a firm press.
+    return pressed ? (what === 'travel' ? 2 : 5) : 0;
   };
   const bridge = {
     now: () => sim.time,
@@ -577,37 +677,22 @@ export async function startProgram(
     sensor_new: (port: unknown, kind: unknown) => sensors.set(String(port), String(kind)),
     sensor_color: (port: unknown, colors: unknown) => {
       const raw = colorRaw(port);
-      if (!raw) return 'NONE';
       const list = String(colors ?? '') === '' ? DEFAULT_COLORS : String(colors).split(',');
-      return matchColor(hsvReflected(raw), list);
+      const color = raw ? matchColor(hsvReflected(raw), list) : 'NONE';
+      noteReading(port, 'color', color);
+      return color;
     },
     sensor_hsv: (port: unknown, index: unknown) => {
       const raw = colorRaw(port);
       const hsv = raw ? hsvReflected(raw) : { h: 0, s: 0, v: 0 };
+      // hsv() reads its three parts at one moment: one reading, as Python prints it.
+      noteReading(port, 'hsv', `Color(h=${hsv.h}, s=${hsv.s}, v=${hsv.v})`);
       return [hsv.h, hsv.s, hsv.v][Number(index)] ?? 0;
     },
     sensor_value: (port: unknown, what: unknown) => {
-      const kind =
-        what === 'distance'
-          ? 'distance'
-          : what === 'force' || what === 'travel'
-            ? 'force'
-            : 'color';
-      if (what === 'reflection') {
-        const raw = colorRaw(port);
-        return raw ? reflection(raw) : 0;
-      }
-      if (what === 'ambient') {
-        sensorOn(port, 'color');
-        return 0;
-      }
-      const on = sensorOn(port, kind);
-      if (!on) return kind === 'distance' ? DISTANCE_MAX_MM : 0;
-      if (kind === 'distance')
-        return Math.round(rayDistance(on.at, on.heading, input.mat, objectsNow(), walls));
-      const pressed = touching(on.at, on.heading, input.mat, objectsNow(), walls);
-      // force() in newtons, distance() in mm: estimates of a firm press.
-      return pressed ? (what === 'travel' ? 2 : 5) : 0;
+      const value = sensorValue(port, what);
+      noteReading(port, what === 'travel' ? 'distance' : String(what), value);
+      return value;
     },
     hub_event: (kind: unknown, text: unknown) =>
       hubEvent(String(kind) as SimEvent['kind'], String(text)),
@@ -636,6 +721,25 @@ export async function startProgram(
     },
     xbox_value: (index: unknown) => controllerNow().values[Number(index)] ?? 0,
     xbox_buttons: () => controllerNow().buttons.join(','),
+    // A step of the marked copy (ADR 0028): its number, its part, then each variable that
+    // changed and its value. False once the run keeps no more, so the program stops noting.
+    step: (n: unknown, part: unknown, ...changed: unknown[]) => {
+      if (steps.length >= MAX_STEPS) {
+        stepsCut = true;
+        return false;
+      }
+      const variables: Record<string, SensorReading['value']> = {};
+      for (let i = 0; i + 1 < changed.length; i += 2) {
+        variables[String(changed[i])] = stepValue(changed[i + 1]);
+      }
+      steps.push({
+        n: Number(n),
+        timeMs: sim.time,
+        part: part === null || part === undefined ? null : String(part),
+        ...(changed.length > 0 ? { variables } : {}),
+      });
+      return true;
+    },
   };
   // In a team, a call that does more than read means the robot takes its turn next round.
   const calls: Record<string, (...args: never[]) => unknown> = { ...bridge };
@@ -670,6 +774,8 @@ export async function startProgram(
     sim,
     start: () => {
       try {
+        // The marked copy's `_mp_step` builtin, imported without binding a name in main.py.
+        if (stepping) mp.runPython(`__import__('${STEPS_MODULE}')`);
         mp.runPython(main?.code ?? '');
       } catch (error) {
         const text = error instanceof Error ? error.message : String(error);
@@ -747,6 +853,7 @@ export async function startProgram(
             }
           : null,
         programDrive,
+        ...(stepping ? { steps, stepsCut, readings } : {}),
       };
     },
   };
