@@ -17,8 +17,9 @@ import { formatMotorSet, type MotorChoice } from '../fields/port';
 import { moreMotorsMark, motorsState as motorsBlock } from '../more-motors';
 import { MATRIX_LEVELS, MATRIX_SIZE, matrixFromLevels } from '../fields/matrix-value';
 import { FUNCTION_BLOCKS } from '../functions';
-import { MOTORS, RADIO, ROBOT, formatNumber, portDeviceName } from '../generator-context';
+import { MOTORS, NAV, RADIO, ROBOT, formatNumber, portDeviceName } from '../generator-context';
 import { MESSAGE_BLOCKS } from '../messages';
+import { NAV_BLOCKS } from '../navigator';
 import { DEVICES, STALL_STRENGTH_DEFAULT, type DeviceType, type PortName } from '../pybricks';
 import { LINE_NAMES, LINE_TARGETS } from '../../robots/line-program';
 import { WALL_NAMES } from '../../robots/wall-program';
@@ -262,6 +263,10 @@ const KNOWN_CALLS = [
   'timer.reset',
   'drive_with_controller',
   'controller_rumble',
+  NAV.start,
+  NAV.line,
+  NAV.driveTo,
+  NAV.face,
 ];
 const MOTOR_METHODS = [
   'run',
@@ -649,6 +654,16 @@ export class Reader {
         const to = this.input(args[1]!, 'math_random_int', 'TO');
         return from && to ? { type: 'math_random_int', inputs: { FROM: from, TO: to } } : null;
       }
+      case NAV.x:
+      case NAV.y:
+      case NAV.facing:
+        // "where I am" (ADR 0027): the navigator's estimate.
+        return args.length === 0
+          ? {
+              type: NAV_BLOCKS.where,
+              fields: { WHAT: dotted === NAV.x ? 'X' : dotted === NAV.y ? 'Y' : 'FACING' },
+            }
+          : this.fail(node, `“where I am” writes ${dotted}(), with nothing in the brackets.`);
       case `${RADIO.radio}.observe`:
         // "last message" (ADR 0026, D3): the other robot, on the channel this robot hears.
         return args.length === 1 && src.of(args[0]!) === RADIO.hear
@@ -1844,6 +1859,53 @@ export class Reader {
       }
       case 'timer.reset':
         return count(0) ? { type: 'mp_timer_reset' } : this.fail(expression);
+      case NAV.start: {
+        // "keep track of where I am" (ADR 0027).
+        if (!count(3)) {
+          return this.fail(
+            expression,
+            `“keep track of where I am” writes ${NAV.start}(x, y, facing): mm on the mat and degrees, for example ${NAV.start}(200, 300, 0).`,
+          );
+        }
+        const x = input(0, NAV_BLOCKS.start, 'X');
+        const y = input(1, NAV_BLOCKS.start, 'Y');
+        const facing = input(2, NAV_BLOCKS.start, 'FACING');
+        return x && y && facing
+          ? { type: NAV_BLOCKS.start, inputs: { X: x, Y: y, FACING: facing } }
+          : null;
+      }
+      case NAV.line: {
+        // "a line at x = … mm" (ADR 0027).
+        const axis = count(2) ? src.string(args[0]!) : null;
+        if (axis !== 'x' && axis !== 'y') {
+          return this.fail(
+            expression,
+            `“a line at” writes ${NAV.line}('x', 600) for a line up the mat, or ${NAV.line}('y', 300) for one across it.`,
+          );
+        }
+        const at = input(1, NAV_BLOCKS.line, 'AT');
+        return at
+          ? { type: NAV_BLOCKS.line, fields: { AXIS: axis.toUpperCase() }, inputs: { AT: at } }
+          : null;
+      }
+      case NAV.driveTo: {
+        if (!count(2)) {
+          return this.fail(expression, `“drive to” writes ${NAV.driveTo}(x, y), in mm on the mat.`);
+        }
+        const x = input(0, NAV_BLOCKS.driveTo, 'X');
+        const y = input(1, NAV_BLOCKS.driveTo, 'Y');
+        return x && y ? { type: NAV_BLOCKS.driveTo, inputs: { X: x, Y: y } } : null;
+      }
+      case NAV.face: {
+        if (!count(1)) {
+          return this.fail(
+            expression,
+            `“turn to face” writes ${NAV.face}(degrees): 0 to the right, 90 up.`,
+          );
+        }
+        const facing = input(0, NAV_BLOCKS.face, 'FACING');
+        return facing ? { type: NAV_BLOCKS.face, inputs: { FACING: facing } } : null;
+      }
       case `${RADIO.radio}.broadcast`: {
         // "send message" (ADR 0026, D3).
         if (!count(1)) return this.fail(expression, 'radio.broadcast(…) sends one word or number.');

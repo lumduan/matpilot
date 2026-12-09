@@ -220,6 +220,23 @@
  *   nothing came for 1 s; it returns at once: BR#L40 #L413-L481. A channel not given to
  *   observe_channels raises ValueError: BR#L413-L420
  *
+ * The "Where am I" blocks (ADR 0027, ./navigator.ts) keep track of where the robot is:
+ * - hub.imu.heading() is the hub's 3D heading: FW pybricks/common/pb_type_imu.c#L299-L303,
+ *   FW lib/pbio/src/imu.c#L686-L688; it is positive clockwise, the angle of the hub's x axis as
+ *   atan2(−y, x) in the horizontal plane: FW lib/pbio/src/imu.c#L240-L262. So the navigator
+ *   negates its changes for the mat's counter-clockwise degrees. hub.imu.reset_heading() is
+ *   refused while a drive base uses the gyro (FW pybricks/common/pb_type_imu.c#L320-L335), so the
+ *   navigator never resets it: it keeps the heading it started from
+ * - DriveBase.use_gyro(True) makes the drive base use that same 3D heading:
+ *   FW pybricks/robotics/pb_type_drivebase.c#L448-L465; its heading, for its control and for
+ *   angle(), is then the gyro's: FW lib/pbio/src/drivebase.c#L180-L189 #L855-L869. So turn()
+ *   turns by the gyro, and straight() holds the gyro's heading
+ * - DriveBase.distance(): the distance driven, mm, read at once (the wheels', with or without the
+ *   gyro): pb_type_drivebase.c#L342-L351, FW lib/pbio/src/drivebase.c#L855-L869
+ * - math.sqrt, cos, sin, atan2, radians and degrees (math is on, above): MP py/modmath.c#L99
+ *   #L141 #L143 #L152-L163 #L313-L323, in the module at #L398 #L415-L416 #L421 #L437-L438.
+ *   MicroPython's math has no hypot, so the navigator works out a distance with sqrt
+ *
  * A program in tabs (ADR 0013, ./generator.ts, ./functions.ts) is several modules in one upload:
  * - The upload is a list of (size, name, .mpy); the hub runs the first as __main__ and imports
  *   the others by name: FW bricks/_common/micropython.c#L141-L180 #L241-L245 (and

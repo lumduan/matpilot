@@ -143,9 +143,13 @@ change how D3 and D5 are built, not what they decide:
 
 The Pybricks facts below are cited at v4.1.3 (FW = https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/):
 
-- `hub.imu.heading()` is positive clockwise: "take the negative z component as the heading for
-  positive-clockwise convention"
-  ([`lib/pbio/src/imu.c#L677-L696`](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/src/imu.c#L677-L696)).
+- `hub.imu.heading()` is the hub's 3D heading
+  ([`pybricks/common/pb_type_imu.c#L299-L303`](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/common/pb_type_imu.c#L299-L303),
+  [`lib/pbio/src/imu.c#L686-L688`](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/src/imu.c#L686-L688)),
+  positive clockwise: the angle of the hub's x axis in the horizontal plane as atan2(−y, x)
+  ([`lib/pbio/src/imu.c#L240-L262`](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/src/imu.c#L240-L262)).
+  (Corrected while building 17b: this first quoted the 1D heading's "positive-clockwise
+  convention", at #L690-L695, which `heading()` does not use; both are positive clockwise.)
   The MAT frame turns counter-clockwise, so the navigator negates it, as the rest of MatPilot does
   at that boundary.
 - With `use_gyro(True)`, the drive base's heading, both for its control and for `angle()` and
@@ -205,3 +209,24 @@ The Pybricks facts below are cited at v4.1.3 (FW = https://github.com/pybricks/p
 Where the robot thinks it is, from the `@nav` lines: a see-through robot in the 3D view, beside
 where it is, a mark at each correction, and in the run's review the distance between the two over
 time.
+
+### As built (17b, 2026-12-09)
+
+- `src/lib/blocks/navigator.ts`: the five blocks in a "Where am I" group of the simple blocks, and
+  their Python: `nav_start`, `nav_line`, `nav_x()`, `nav_y()`, `nav_facing()`, `nav_drive_to`,
+  `nav_face`, and `navigator()`, which joins `main()` in `multitask(…, race=True)` before any
+  "when" block. Its constants are in Config (`NAV_GATE_MM`, `NAV_LINE_WIDTH_MM`,
+  `NAV_REPORT_MS`) and the colour sensors it watches in Setup (`NAV_SENSORS`, from the program's
+  robot). A crossing is "a colour sensor first sees the line", by the line blocks' own threshold
+  (`sees_line`, ADR 0021).
+- **MicroPython's `math` has no `hypot`** (cited in `src/lib/blocks/pybricks.ts`), so "drive to"
+  works out its distance with `sqrt`; a test keeps the navigator to the `math` functions the hub
+  has.
+- "drive to" turns and drives twice at most: if a line put the estimate right on the way, the
+  second time drives what is left, unless that is under 10 mm.
+- A program with a navigator block but no "keep track of where I am" is a problem to fix; one
+  whose robot has no colour sensor looking down, or that has no robot, is told it keeps track
+  without the lines.
+- Tested: the Python compiles; it uses only the hub's `math`; on a test mat, a robot driving up
+  across a line at y = 600 makes one correction there of at most 4 mm and ends within 4 mm of where
+  it is; a line it was not told about is ignored (`@nav far`).

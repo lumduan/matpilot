@@ -114,7 +114,11 @@ entry in [NOTICE](NOTICE).
     in a team, runs with `run_task`, its Python made async by `async-python.ts`, whose list of the
     calls that give something to await is cited there: a new block that calls another Pybricks
     method that waits must be checked against it), the Messages blocks in `messages.ts` (ADR 0026
-    D3: Pybricks' `BLERadio`, robot A's or B's channels from `GenerateOptions.radio`), ⊕ on the
+    D3: Pybricks' `BLERadio`, robot A's or B's channels from `GenerateOptions.radio`), the "Where am I" blocks in
+    `navigator.ts` (ADR 0027 step 17b: `navigator()`, a task beside `main()` as a "when" block is,
+    adds the wheels' distance along the gyro's heading and puts x or y right at the "a line at"
+    blocks' lines, where the program's robot says its colour sensors are; it prints `@nav` lines;
+    MicroPython's `math` has no `hypot`), ⊕ on the
     motor blocks (more motors at once) in `more-motors.ts`, the search box
     in `search.ts`: give a new block other words there if a child would look for it by another
     name), saved programs brought up to date as they open (`upgrade.ts`: when a block type is

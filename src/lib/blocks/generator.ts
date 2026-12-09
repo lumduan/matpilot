@@ -26,6 +26,7 @@ import { Order, pythonGenerator } from 'blockly/python';
 import { cleanPlotLabel } from './definitions';
 import {
   INDENT,
+  NAV,
   PORT_DEVICES,
   ROBOT,
   SIMPLE_RESERVED,
@@ -74,6 +75,7 @@ import {
   registerMessageGenerators,
   type RadioChannels,
 } from './messages';
+import { navConfig, navSensors, navSetup, registerNavigatorGenerators } from './navigator';
 import { awaitCalls, loopTurns, planAsync, yieldingFunctions } from './async-python';
 import {
   betweenConfig,
@@ -128,6 +130,8 @@ export interface GeneratedProgram {
   readonly runsTasks: boolean;
   /** The program sends or hears messages (the Messages blocks, ADR 0026 D3). */
   readonly usesMessages: boolean;
+  /** The program keeps track of where it is (the "Where am I" blocks, ADR 0027): `@nav` lines. */
+  readonly usesNavigator: boolean;
   /**
    * Blocks that do not run because they are not attached: not under "when the program starts" in
    * main, not inside a "define" block in another tab. Blockly draws them faded (disabled; striped in the dark theme); this
@@ -323,6 +327,7 @@ export function registerGenerators(): void {
   registerSwitchGenerator();
   registerTasksGenerator();
   registerMessageGenerators();
+  registerNavigatorGenerators();
 
   // Set-up blocks become the Config and Setup sections (generateProgram), not statements.
   for (const type of ['mp_setup', ...Object.values(DEVICES).map((device) => device.setupBlock)]) {
@@ -1152,6 +1157,37 @@ function generateOnce(
     problems.push(...functionProblems(tabs, functions));
     problems.push(...sharedProblems(tabs, functions, needs.sharedNames));
 
+    // The navigator (ADR 0027): the robot's colour sensors that look down, which see the lines.
+    const navigating = needs.navigator.blocks.length > 0;
+    const navSensorsUsed = navigating
+      ? navSensors(options.robot).map((sensor) => ({
+          device: portDeviceName('ColorSensor', sensor.port),
+          port: sensor.port,
+          aheadMm: sensor.xMm,
+          leftMm: sensor.yMm,
+        }))
+      : [];
+    if (navigating) {
+      const first = needs.navigator.starts[0] ?? needs.navigator.blocks[0]!;
+      for (const sensor of navSensorsUsed) {
+        needs.portUses.push({ port: sensor.port, kind: 'ColorSensor', blockId: first });
+      }
+      if (needs.navigator.starts.length === 0) {
+        problems.push({
+          blockId: first,
+          message:
+            'Put “keep track of where I am” at the start of the program: the robot needs to know where it starts.',
+        });
+      } else if (navSensorsUsed.length === 0) {
+        needs.blockWarnings.push({
+          blockId: first,
+          message: options.robot
+            ? `The robot “${options.robot.name}” has no colour sensor that looks down, so it keeps track without the lines.`
+            : 'The program has no robot (the Robots page), so it does not know where its colour sensors are: it keeps track without the lines.',
+        });
+      }
+    }
+
     const robot = needs.robotUses.length > 0;
     const ports = portProblems(
       needs.portUses,
@@ -1246,6 +1282,11 @@ function generateOnce(
     if (needs.radio) {
       config.push(...radioConfig(options.radio ?? ROBOT_A_CHANNELS));
       setup.push(radioSetup());
+    }
+    // The navigator: its constants in Config; in Setup, after the devices, what it watches.
+    if (navigating) {
+      config.push(...navConfig());
+      setup.push(...navSetup(navSensorsUsed));
     }
     // The controller last: if it is not found, nothing has moved yet (ADR 0012).
     const usesController = needs.controllerUses.length > 0;
@@ -1344,7 +1385,10 @@ function generateOnce(
           ...whenLines,
         ]
       : [];
-    const run = runsTasks ? runLine(whens) : main_;
+    // The navigator runs beside the program, as a "when" block does (ADR 0027).
+    const run = runsTasks
+      ? runLine([...(navigating ? [{ name: NAV.task }] : []), ...whens])
+      : main_;
     const mainLines = [
       ...program_,
       ...(motors.length > 0 ? ['try:', g.prefixLines(run, INDENT), 'finally:', ...stops] : [run]),
@@ -1456,6 +1500,7 @@ function generateOnce(
       warnings: placeProblems(needs.blockWarnings, tabs),
       runsTasks,
       usesMessages: needs.radio,
+      usesNavigator: needs.navigator.blocks.length > 0,
       loose: looseBlocks(tabs),
       hardware: hardwareUses(
         tabs,

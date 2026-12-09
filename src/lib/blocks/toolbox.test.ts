@@ -154,6 +154,7 @@ describe('the toolbox', () => {
       'Control',
       'Conditions',
       'Sensors',
+      'Where am I',
       'Controller',
       'Messages',
       'Operators',
