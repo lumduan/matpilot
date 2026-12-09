@@ -1,6 +1,10 @@
 # ADR 0027: Know where you are, like a navigator
 
-- Status: **Proposed** 2026-12-07, for the maintainer to decide D1 to D7 after trying a clickable
+- Status: **Accepted** 2026-12-09, with every recommended option (D1 C, D2 the gyro, D3 the
+  mat's black lines, D4 one coordinate at a time, gated, only with the gyro, D5 the ghost, D6 a
+  switch, off by default, D7 v4.1.3). The maintainer, asked whether their "ทำเลย" ("do it") also
+  meant building the navigator: "ทำเลย". Being built as roadmap milestone 17, steps 17a to 17e;
+  how each decision is built is under "Decided" below. Proposed 2026-12-07 with a clickable
   mockup: https://claude.ai/artifact/FQh9b8x7BiZnfYxrGziMw7 (a WRO table with the robot, where it
   thinks it is, and switches for the gyro and the line corrections; the experiment's model).
 - Date: 2026-12-07
@@ -121,3 +125,83 @@ The same with a less steady gyro (its heading off by a constant amount, typicall
 - A program can ask where its robot is, and drive to a place, rather than only by distances.
 - A WRO run on a mat with lines keeps its place even after a bump, as long as it crosses lines.
 - The simulation gains a second mode (17a), which every check of a run must keep exact by default.
+
+## Decided (2026-12-09)
+
+The decisions are D1 to D7 as recommended. Two things were found while accepting them, and they
+change how D3 and D5 are built, not what they decide:
+
+- **ADR 0021's mat lines keep a line's colours, not where it runs.** A line picked on the Mats
+  page (`src/lib/mats/lines.ts`) has its readings on the line and beside it, but no position. So
+  the navigator's landmarks are given by a block, "a line at x = 600 mm" (a line across the
+  table) or "a line at y = 300 mm" (along it), as WRO tables' black lines run. What black reads
+  as stays the line blocks' own setting (ADR 0021's "set line" readings, or black on white).
+  Picking where a line runs on the mat's picture is left for later.
+- **The simulated gyro reads 0 today** (`hub.imu.heading()` in `src/lib/sim/pybricks.ts`). 17a
+  makes it read the heading the robot really turned, so the navigator can run in the simulation
+  at all. In an exact run, that is the heading the wheels give.
+
+The Pybricks facts below are cited at v4.1.3 (FW = https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/):
+
+- `hub.imu.heading()` is positive clockwise: "take the negative z component as the heading for
+  positive-clockwise convention"
+  ([`lib/pbio/src/imu.c#L677-L696`](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/src/imu.c#L677-L696)).
+  The MAT frame turns counter-clockwise, so the navigator negates it, as the rest of MatPilot does
+  at that boundary.
+- With `use_gyro(True)`, the drive base's heading, both for its control and for `angle()` and
+  `state()`, is the gyro's: "Optionally use gyro to override the heading source"
+  ([`lib/pbio/src/drivebase.c#L180-L189`](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/src/drivebase.c#L180-L189),
+  read by `pbio_drivebase_get_state_user` at
+  [`#L855-L869`](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/src/drivebase.c#L855-L869)).
+  Its distance stays the wheels'.
+
+### 17a: the simulation drives like a real robot (D6)
+
+- **A switch, off by default.** On the Mats page, "Drive like a real robot" sits with the run's
+  other switches. A Learn level can ask for it (unit 17). With it off, a run is exactly as before,
+  and a test keeps every level's run unchanged.
+- **The model is `spread.ts`'s**, now inside the run rather than replayed after it. Each run draws
+  one slightly wrong robot from a seed: it moves (1 + a) times as far as its wheels say, turns
+  (1 + b) times as far, and creeps sideways by k for each millimetre it drives. The spreads are the
+  robot's measured drift, or, when it was never measured, the experiment's typical 10 mm per
+  metre and 2° per 90° (a choice, not a measurement, and the page says so). Each Run is another
+  robot (a new seed). A Learn level lists its seeds, as it lists versions of its mat.
+- **What the robot can measure keeps to its wheels.** `Motor.angle()` and the drive base's
+  `distance()` and `angle()` report what the wheels turned, so they drift from the truth, as on a
+  real robot.
+- **The gyro** reads the heading the robot really turned, times (1 + g), with g of spread 1° per
+  full turn: a choice, roughly the error that Pybricks' `heading_correction` setting exists for.
+  In an exact run, g is 0.
+- **`use_gyro(True)`** makes the drive base steer by that heading (as the firmware does, above), so
+  its turns end where the gyro says and its straight lines hold the gyro's heading: the turn error
+  b and the creep k are gone, and only g and the distance's a are left. That is the experiment's
+  "wheels' distance, gyro heading".
+
+### 17b: the navigator (D1 B, D2 to D4)
+
+- **The blocks, in a new "Where am I" group of the simple blocks:**
+  - "keep track of where I am: start at x … mm, y … mm, facing …°" (facing as on the Mats page:
+    0° is to the right, 90° up the mat). Used again later, it says "I am here now", for example
+    after squaring up on a wall;
+  - "a line at x = … mm" and "a line at y = … mm": the landmarks (D3);
+  - "where I am: x / y / facing", a value;
+  - "drive to x …, y …": turn to face the point, then drive to it, by the estimate;
+  - "turn to face …°".
+- **Its Python** is a task beside the program, as the "when" blocks are (ADR 0025): a program that
+  uses a navigator block runs with `run_task`, and `navigator()` joins `main()` in
+  `multitask(…, race=True)`. Every 10 ms it adds the distance driven, in the direction of the gyro's
+  heading (D2: the first navigator block calls `use_gyro(True)`).
+- **A correction (D4):** when a colour sensor first reads black, the navigator works out where
+  that sensor is, from the estimate and the sensor's place on the robot (the program's robot
+  profile). If the sensor is within 80 mm of a known line, the robot's x (for a line at x) or y is
+  moved so that the sensor is at the line's near edge (lines are taken as 20 mm wide, WRO's).
+  Otherwise the crossing is ignored. A program without a robot profile does not know where its
+  sensors are, so it keeps track without corrections, and the page says so.
+- **What it reports:** it prints `@nav` lines, its estimate every 100 ms and each correction or
+  ignored crossing, the same on the hub and in the simulation, for 17c.
+
+### 17c: the ghost (D5)
+
+Where the robot thinks it is, from the `@nav` lines: a see-through robot in the 3D view, beside
+where it is, a mark at each correction, and in the run's review the distance between the two over
+time.
