@@ -176,13 +176,22 @@ type Rgb = readonly [number, number, number];
 const WHITE: Rgb = [255, 255, 255];
 const BLACK: Rgb = [20, 20, 20];
 
-/** A white mat, 1 px/mm, with black lines right across it from `from` up to `to` (y, mm). */
-function matWithLines(widthMm: number, heightMm: number, lines: readonly [number, number][]) {
+/**
+ * A white mat, 1 px/mm, with black lines right across it from `from` up to `to` (y, mm), and
+ * black lines up it (`columns`, x, mm).
+ */
+function matWithLines(
+  widthMm: number,
+  heightMm: number,
+  lines: readonly [number, number][],
+  columns: readonly [number, number][] = [],
+) {
   const data = new Uint8ClampedArray(widthMm * heightMm * 4);
   for (let row = 0; row < heightMm; row += 1) {
     const y = heightMm - row - 1;
-    const rgb = lines.some(([from, to]) => y >= from && y < to) ? BLACK : WHITE;
+    const across = lines.some(([from, to]) => y >= from && y < to);
     for (let col = 0; col < widthMm; col += 1) {
+      const rgb = across || columns.some(([from, to]) => col >= from && col < to) ? BLACK : WHITE;
       const i = (row * widthMm + col) * 4;
       data[i] = rgb[0];
       data[i + 1] = rgb[1];
@@ -238,5 +247,63 @@ describe('the navigator on the mat', () => {
     const words = navLines(printed).map((each) => each[1]);
     expect(words).toContain('far');
     expect(words).not.toContain('fix');
+  });
+
+  it('ignores a line it drives along, and still puts itself right at one it crosses', async () => {
+    // Two sensors 16 mm either side of the middle, straddling a line up the mat at x = 500 (found
+    // in 17d: the sensors slip onto the line they straddle, and the nearer line is not the one
+    // crossed).
+    const robot: RobotProfile = {
+      ...newRobot('Two sensors'),
+      sensors: [
+        { type: 'color', port: 'C', xMm: 60, yMm: 16, facing: 'down' },
+        { type: 'color', port: 'D', xMm: 60, yMm: -16, facing: 'down' },
+      ],
+    };
+    // It thinks it starts 30 mm lower than it is: only the line across can tell it.
+    const result = generate(
+      program([start(500, 70, 90), line('X', 500), line('Y', 600), move(800), printWhere('Y')]),
+      { robot },
+    );
+    const run = await runFilesOnTestMat(result.files, {
+      mat: matWithLines(1000, 1200, [[590, 610]], [[490, 510]]),
+      sensors: robot.sensors,
+      start: { xMm: 503, yMm: 100, headingDeg: 90.5 },
+    });
+    const printed = run.events.filter((event) => event.kind === 'print').map((event) => event.text);
+    const fixes = navLines(printed).filter((words) => words[1] === 'fix');
+    expect(fixes.length).toBeGreaterThan(0);
+    expect(fixes.every((words) => words[2] === 'y')).toBe(true);
+    const truth = run.frames.at(-1)!.pose;
+    expect(Math.abs(Number(printed.at(-1)) - truth.yMm)).toBeLessThanOrEqual(4);
+  });
+
+  it('puts itself right once at a line both sensors reach together', async () => {
+    // The second sensor's correction must not count the first one's as the robot's own movement.
+    const robot: RobotProfile = {
+      ...newRobot('Two sensors'),
+      sensors: [
+        { type: 'color', port: 'C', xMm: 60, yMm: 16, facing: 'down' },
+        { type: 'color', port: 'D', xMm: 60, yMm: -16, facing: 'down' },
+      ],
+    };
+    const result = generate(
+      program([start(500, 60, 90), line('Y', 600), move(800), printWhere('Y')]),
+      { robot },
+    );
+    const run = await runFilesOnTestMat(result.files, {
+      mat: matWithLines(1000, 1200, [[590, 610]]),
+      sensors: robot.sensors,
+      start: { xMm: 500, yMm: 100, headingDeg: 90 },
+    });
+    const printed = run.events.filter((event) => event.kind === 'print').map((event) => event.text);
+    const shifts = navLines(printed)
+      .filter((words) => words[1] === 'fix')
+      .map((words) => Number(words[4]));
+    // The first sensor puts it 40 mm right; the second finds little left to do.
+    expect(shifts).toHaveLength(2);
+    expect(Math.abs(shifts[0]! - 40)).toBeLessThanOrEqual(4);
+    expect(Math.abs(shifts[1]!)).toBeLessThanOrEqual(4);
+    expect(Math.abs(Number(printed.at(-1)) - run.frames.at(-1)!.pose.yMm)).toBeLessThanOrEqual(4);
   });
 });

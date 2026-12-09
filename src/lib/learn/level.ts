@@ -107,6 +107,11 @@ export interface Trial {
    * little further back, as a robot is put down by hand on competition day (unit 9).
    */
   readonly start?: Level['start'];
+  /**
+   * This version is a slightly different robot, as real robots are (ADR 0027, D6): the seed of
+   * the robot it draws from the course robot's drift (../sim/drift.ts). Absent: an exact robot.
+   */
+  readonly drift?: number;
 }
 
 export interface Level {
@@ -162,6 +167,8 @@ export interface Level {
   readonly blockScale?: number;
   /** The main mat's name, when there are other versions of it ("Blue card"). */
   readonly label?: string;
+  /** The first version is a slightly different robot: its seed (ADR 0027, D6; `Trial.drift`). */
+  readonly drift?: number;
   /** Other versions of the mat the program must pass too. */
   readonly trials?: readonly Trial[];
   /**
@@ -200,7 +207,12 @@ export const partnerProgressId = (id: string) => `${id}:b`;
 
 /** Every version of a level's mat, its own first. */
 export const levelTrials = (level: Level): Trial[] => [
-  { label: level.label ?? 'The mat', scene: level.scene, goals: level.goals },
+  {
+    label: level.label ?? 'The mat',
+    scene: level.scene,
+    goals: level.goals,
+    ...(level.drift !== undefined ? { drift: level.drift } : {}),
+  },
   ...(level.trials ?? []),
 ];
 

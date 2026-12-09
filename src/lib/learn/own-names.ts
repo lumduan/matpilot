@@ -205,6 +205,7 @@ export const RESERVED_NAMES: ReadonlySet<string> = new Set([
   'NAV_GATE_MM',
   'NAV_LINE_WIDTH_MM',
   'NAV_REPORT_MS',
+  'NAV_ACROSS',
   'switch_value',
   'set_line',
   'sees_line',

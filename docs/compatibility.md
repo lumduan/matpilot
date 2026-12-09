@@ -1226,6 +1226,28 @@ they need one SPIKE Prime hub.
     the sensor and away again, three times: one beep each time, even when it stays under the
     sensor for a while?
 
+Checks 40 to 42 are the navigator on the hub (ADR 0027 step 17e, its blocks built 2026-12-09);
+they need one SPIKE Prime hub and the claw robot, with its colour sensors looking down. Set the
+Blocks page's robot to the claw robot, so the navigator knows where its sensors are.
+
+40. The gyro's heading. On the Blocks page: “keep track of where I am: start at x 0 y 0 facing 0”,
+    then “repeat 4 times: move forward 300 mm, turn left 90°”. The robot drives a square and ends
+    where it started: how far from its start mark, in mm, and how many degrees turned from where it
+    faced (a ruler and a protractor, or the square's corner on a grid)? And the same with “turn
+    right 90°”. Each `@nav` line in the Monitor ends with the facing: does it go 0, 90, 180, 270
+    and back to 0 (or 359)?
+41. A line crossed at speed. Lay a strip of black electrical tape (about 20 mm wide) across the
+    table, 600 mm in front of the robot's wheels. “keep track of where I am: start at x 0 y 0
+    facing 0”, “a line at x = 600 mm” (the tape's middle), “move forward 900 mm”. Put the robot
+    down 30 mm further back than its mark and run it: is there an `@nav fix x 600 …` line in the
+    Monitor for each colour sensor, putting x about 30 mm right? Without the line block, the last
+    `@nav` line says it is 30 mm further than the tape says?
+42. “drive to” on the real robot. On a mat or table with a grid (or measured marks), start at its
+    bottom left corner facing right, “keep track of where I am: start at x 100 y 100 facing 0”,
+    then “drive to x 700 y 400”, then “drive to x 100 y 100”. How far from each place, in mm, does
+    the robot stop? Then put the claw robot on WRO's table (or a mat with black lines 20 mm wide)
+    and add a “a line at” for each line it crosses: are the stops closer?
+
 ### Mats results
 
 | Date       | Browser    | OS         | Mat                                             | Result                                                       |

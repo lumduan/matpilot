@@ -7,6 +7,7 @@ import { SHADOW } from '../blocks/simple-definitions';
 import { MESSAGE_BLOCKS } from '../blocks/messages';
 import { TASKS_BLOCK } from '../blocks/tasks';
 import { WHEN_BLOCK } from '../blocks/events';
+import { NAV_BLOCKS } from '../blocks/navigator';
 import type { FlyoutItem } from '../blocks/toolbox';
 import { chain, variableId, type BlockState } from './program';
 
@@ -422,3 +423,36 @@ export const when = (
 
 /** "stop the program": everything ends, and every motor stops. */
 export const stopProgram = (): BlockState => ({ type: 'mp_stop_program' });
+
+// --- Where am I (ADR 0027, unit 17) -----------------------------------------------------------
+
+/** "keep track of where I am: start at x … y … facing …". */
+export const navStart = (x: number, y: number, facing: number): BlockState => ({
+  type: NAV_BLOCKS.start,
+  inputs: { X: num(x), Y: num(y), FACING: num(facing) },
+});
+
+/** "a line at x = … mm" (or y). */
+export const navLine = (axis: 'X' | 'Y', at: number): BlockState => ({
+  type: NAV_BLOCKS.line,
+  fields: { AXIS: axis },
+  inputs: { AT: num(at) },
+});
+
+/** "drive to x … y …". */
+export const driveTo = (x: number, y: number): BlockState => ({
+  type: NAV_BLOCKS.driveTo,
+  inputs: { X: num(x), Y: num(y) },
+});
+
+/** "turn to face …°". */
+export const faceTo = (facing: number): BlockState => ({
+  type: NAV_BLOCKS.face,
+  inputs: { FACING: num(facing) },
+});
+
+/** "where I am: x / y / facing". */
+export const whereAmI = (what: 'X' | 'Y' | 'FACING' = 'X'): BlockState => ({
+  type: NAV_BLOCKS.where,
+  fields: { WHAT: what },
+});

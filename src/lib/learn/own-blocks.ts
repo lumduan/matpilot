@@ -41,6 +41,11 @@ import {
   wait,
   waitUntil,
   when,
+  navStart,
+  navLine,
+  driveTo,
+  faceTo,
+  whereAmI,
 } from './blocks';
 import { FUNCTION_NAME } from './own-names';
 import { DEFINE_BLOCK, PROGRAM_BLOCK, type BlockState, type WorkspaceState } from './program';
@@ -56,6 +61,7 @@ export type OwnBlockGroup =
   | 'functions'
   | 'together'
   | 'events'
+  | 'navigator'
   | 'controller';
 
 export const OWN_BLOCK_GROUPS: readonly (readonly [OwnBlockGroup, string])[] = [
@@ -69,6 +75,7 @@ export const OWN_BLOCK_GROUPS: readonly (readonly [OwnBlockGroup, string])[] = [
   ['functions', 'Blocks of your own'],
   ['together', 'Two things at once'],
   ['events', 'When something happens'],
+  ['navigator', 'Where am I'],
   ['controller', 'The controller'],
 ];
 
@@ -275,6 +282,40 @@ export const OWN_BLOCKS: readonly OwnBlock[] = [
     items: one(stopProgram()),
   },
   {
+    id: 'nav-start',
+    group: 'navigator',
+    label: 'keep track of where I am: start at x … y … facing …',
+    items: one(navStart(200, 450, 0)),
+    uses: { type: 'mp_nav_start', name: 'keep track of where I am' },
+  },
+  {
+    id: 'nav-line',
+    group: 'navigator',
+    label: 'a line at x = … mm, and at y = … mm',
+    items: () => [offer(navLine('X', 600)), offer(navLine('Y', 450))],
+    uses: { type: 'mp_nav_line', name: 'a line at' },
+  },
+  {
+    id: 'nav-drive-to',
+    group: 'navigator',
+    label: 'drive to x … y …',
+    items: one(driveTo(800, 450)),
+    uses: { type: 'mp_nav_drive_to', name: 'drive to' },
+  },
+  {
+    id: 'nav-face',
+    group: 'navigator',
+    label: 'turn to face …°',
+    items: one(faceTo(90)),
+    uses: { type: 'mp_nav_face', name: 'turn to face' },
+  },
+  {
+    id: 'nav-where',
+    group: 'navigator',
+    label: 'where I am: x, y or facing',
+    items: () => [offer(whereAmI('X')), offer(whereAmI('Y')), offer(whereAmI('FACING'))],
+  },
+  {
     id: 'forever',
     group: 'controller',
     label: 'repeat forever (a controller program reads it again and again)',
@@ -377,6 +418,12 @@ export const BLOCK_INPUTS: Readonly<Record<string, readonly string[]>> = {
   mp_wait_until: ['CONDITION'],
   mp_when: ['CONDITION'],
   mp_stop_program: [],
+  // The "Where am I" blocks (ADR 0027).
+  mp_nav_start: ['X', 'Y', 'FACING'],
+  mp_nav_line: ['AT'],
+  mp_nav_drive_to: ['X', 'Y'],
+  mp_nav_face: ['FACING'],
+  mp_nav_where: [],
 };
 
 /** The most "else if" parts an "if" from a file may have. */

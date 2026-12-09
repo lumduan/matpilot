@@ -239,7 +239,8 @@ The Pybricks facts below are cited at v4.1.3 (FW = https://github.com/pybricks/p
   that sensor is, from the estimate and the sensor's place on the robot (the program's robot
   profile). If the sensor is within 80 mm of a known line, the robot's x (for a line at x) or y is
   moved so that the sensor is at the line's near edge (lines are taken as 20 mm wide, WRO's).
-  Otherwise the crossing is ignored. A program without a robot profile does not know where its
+  Otherwise the crossing is ignored. (➡️ Refined while building 17d: only lines the sensor itself
+  is crossing count; see "As built (17d)".) A program without a robot profile does not know where its
   sensors are, so it keeps track without corrections, and the page says so.
 - **What it reports:** it prints `@nav` lines, its estimate every 100 ms and each correction or
   ignored crossing, the same on the hub and in the simulation, for 17c.
@@ -292,3 +293,45 @@ time.
   off to 2 mm.
 - Each colour sensor that reaches a line corrects once, so two sensors side by side make two
   corrections at one line; the report counts them as times, not lines.
+
+### As built (17d, 2026-12-09)
+
+- **Learn unit 17, "Know where you are"** (`src/lib/learn/units/navigator.ts`), five levels on
+  Parcel Town's mat, whose faint lines every 100 mm let a child read x and y:
+  - 17-1 Where is the house? (a place is two numbers: "drive to" the Green house);
+  - 17-2 Two stops (a flag, then a house: one "drive to" each);
+  - 17-3 Keep count yourself (D1 A's idea in one level: a variable x that the program adds 100 to
+    each time it drives 100 mm, until it reaches the house; what the navigator does inside);
+  - 17-4 Three robots (D6: three versions of the mat, each a slightly different robot; the moves
+    and turns it starts with reach the park with the first and miss with the other two; the
+    navigator, steering by the gyro, reaches it with all three);
+  - 17-5 Put down a little off (the robot put down 30 to 40 mm off its mark: without the lines it
+    arrives as far off; with "a line at" for the mat's three black lines it stops on a 60 mm spot
+    every time).
+- **A version of a level can be a slightly different robot:** `Trial.drift` (and `Level.drift` for
+  the first version) is the seed of the robot it draws from the course robot's drift, by 17a's
+  model (`src/lib/learn/run-input.ts`).
+- **Made levels** may offer the five blocks ("Where am I" in the list of blocks to offer).
+- **Two corrections to the navigator, found by running the unit's levels on 30 robots:**
+  - A crossing is now judged by the **sensor's own movement** since the last look, not the
+    robot's heading: a line counts only when the sensor crosses it at least half squarely
+    (`NAV_ACROSS`). Driving along a line it straddles, a sensor slips on and off it; turning on
+    the spot over a line, the sensor sweeps across it while the robot's heading says "along".
+    Judged by the heading, the first made spurious corrections (one robot ended 48 mm off), and the
+    second blamed the wrong line, 73 mm away, and put y wrong by 63 mm. The nearest line the sensor
+    crosses is used; a crossing near only lines it moves along is left out (`@nav along`).
+  - When both sensors reach a line together, the first correction no longer counts as the second
+    sensor's movement: each correction moves where every sensor was last seen too.
+  - With both, a robot put down 35 to 40 mm off its mark ended within 10 mm of the spot in 9 runs
+    of 9 (three placements on three robots), against 43 to 58 mm without the lines. A robot put
+    down turned by 3° still ended 16 to 30 mm off: a line puts x or y right, not the heading (D4).
+- Tests: `levels.test.ts` runs every level's solution (and 17-4's and 17-5's blind programs,
+  which pass the first version and fail another); `navigator.test.ts` has a test for each
+  correction above.
+
+### 17e: the checks on the real hub (written 2026-12-09)
+
+Checks 40 to 42 in `docs/compatibility.md`, and in session 5 of the maintainer's checklist page:
+the gyro's heading over a square driven both ways (and the `@nav` facing it prints), a line crossed
+at speed with the robot put down 30 mm off its mark, and "drive to" on a grid, then on a mat with
+black lines. They wait for the maintainer's hub; the results go into `docs/compatibility.md`.
