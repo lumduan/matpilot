@@ -25,13 +25,19 @@ export interface TimelineGroup {
 
 const PROGRAM = 'main';
 const WHEN = /^when_(\d+)$/;
+/** The "Where am I" blocks' task beside the program (../blocks/navigator.ts, ADR 0027). */
+const NAVIGATOR = 'navigator';
 
 /** The groups of a run that ended at `endMs`, in the order they began. */
 export function timelineGroups(groups: readonly TaskGroup[], endMs: number): TimelineGroup[] {
   return groups.map((group) => {
     const names = group.tasks.map((task) => task.name);
-    // `run_task(multitask(main(), when_1(), …))`: the program and its "when" blocks (../blocks/events.ts).
-    const program = names[0] === PROGRAM && names.slice(1).every((name) => WHEN.test(name));
+    // `run_task(multitask(main(), navigator(), when_1(), …))`: the program, the navigator (ADR
+    // 0027) and the "when" blocks (../blocks/events.ts).
+    const program =
+      names[0] === PROGRAM && names.slice(1).every((name) => WHEN.test(name) || name === NAVIGATOR);
+    const whens = names.some((name) => WHEN.test(name));
+    const navigator = names.includes(NAVIGATOR);
     let place = 0;
     const rows = group.tasks.map((task): TimelineRow => {
       const when = WHEN.exec(task.name);
@@ -39,10 +45,12 @@ export function timelineGroups(groups: readonly TaskGroup[], endMs: number): Tim
       const label =
         program && task.name === PROGRAM
           ? 'the program'
-          : program && when
-            ? `“when” block ${when[1]}`
-            : // A place of "at the same time" (../blocks/tasks.ts), counted in this block.
-              `place ${place}`;
+          : program && task.name === NAVIGATOR
+            ? 'the navigator'
+            : program && when
+              ? `“when” block ${when[1]}`
+              : // A place of "at the same time" (../blocks/tasks.ts), counted in this block.
+                `place ${place}`;
       return {
         label,
         from: group.start,
@@ -51,7 +59,11 @@ export function timelineGroups(groups: readonly TaskGroup[], endMs: number): Tim
       };
     });
     const title = program
-      ? 'The program and its “when” blocks'
+      ? navigator && whens
+        ? 'The program, the navigator and the “when” blocks'
+        : navigator
+          ? 'The program and the navigator, which keeps track of where the robot is'
+          : 'The program and its “when” blocks'
       : group.race
         ? 'at the same time, until the first one finishes'
         : 'at the same time, wait for all';

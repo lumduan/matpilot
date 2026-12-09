@@ -123,4 +123,43 @@ describe('the run’s timeline', () => {
     ]);
     expect(seconds(2449)).toBe('2.4 s');
   });
+
+  it('names the navigator beside the program (ADR 0027)', () => {
+    const groups = timelineGroups(
+      [
+        {
+          race: true,
+          start: 0,
+          tasks: [
+            { name: 'main', end: 3000, cut: false },
+            { name: 'navigator', end: 3000, cut: true },
+            { name: 'when_1', end: 3000, cut: true },
+          ],
+        },
+      ],
+      3000,
+    );
+    expect(groups[0]!.title).toBe('The program, the navigator and the “when” blocks');
+    expect(groups[0]!.rows.map((row) => row.label)).toEqual([
+      'the program',
+      'the navigator',
+      '“when” block 1',
+    ]);
+    const alone = timelineGroups(
+      [
+        {
+          race: true,
+          start: 0,
+          tasks: [
+            { name: 'main', end: 3000, cut: false },
+            { name: 'navigator', end: 3000, cut: true },
+          ],
+        },
+      ],
+      3000,
+    );
+    expect(alone[0]!.title).toBe(
+      'The program and the navigator, which keeps track of where the robot is',
+    );
+  });
 });

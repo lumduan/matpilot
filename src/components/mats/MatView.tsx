@@ -17,6 +17,7 @@ import type { Frame } from '@/lib/sim/engine';
 import { solidFootprint, type Solid } from '@/lib/physics/world';
 import type { PathSegment } from '@/lib/mats/path';
 import type { Spread } from '@/lib/sim/spread';
+import { ghostAt, type NavTrace } from '@/lib/sim/nav-trace';
 
 /** `pick`: the next tap picks a line on the mat's picture (ADR 0021). */
 export type MatTool = 'move' | 'ruler' | 'area' | 'path' | 'pick';
@@ -128,6 +129,7 @@ export function MatView({
   pushable = null,
   locked = false,
   spread = null,
+  ghost = null,
   plan = null,
   onPathPoint,
   onPlanMark,
@@ -156,6 +158,11 @@ export function MatView({
   locked?: boolean;
   /** Where the real robot may end: pretend runs' paths and ends, and the 9-in-10 circle. */
   spread?: Spread | null;
+  /**
+   * Where the robot thought it was (ADR 0027, D5), from its navigator's lines: its way up to
+   * `playhead`, dashed, a ring where it thought it was, and a mark where a line put it right.
+   */
+  ghost?: NavTrace | null;
   /** A path being made (the Path tab). */
   plan?: PlanView | null;
   /** A click on the mat with the Path tool. */
@@ -858,6 +865,44 @@ export function MatView({
           <g className="mat-path" data-testid="mat-path">
             <polyline className="mat-path-all" points={pathShape.all} />
             <polyline className="mat-path-done" points={pathShape.until(playhead)} />
+          </g>
+        )}
+        {ghost && ghost.points.length > 0 && (
+          <g className="mat-ghost" data-testid="mat-ghost">
+            <polyline
+              className="mat-ghost-path"
+              points={ghost.points
+                .filter((point) => point.t <= playhead)
+                .map((point) => `${round(point.xMm)},${round(H - point.yMm)}`)
+                .join(' ')}
+            />
+            {ghost.fixes
+              .filter((fix) => fix.t <= playhead)
+              .map((fix, index) => (
+                <circle
+                  key={index}
+                  className="mat-ghost-fix"
+                  cx={fix.xMm}
+                  cy={H - fix.yMm}
+                  r={10}
+                />
+              ))}
+            {(() => {
+              const at = ghostAt(ghost, playhead);
+              if (!at) return null;
+              const a = (at.headingDeg * Math.PI) / 180;
+              return (
+                <g className="mat-ghost-at" data-testid="mat-ghost-at">
+                  <circle cx={at.xMm} cy={H - at.yMm} r={22} />
+                  <line
+                    x1={at.xMm}
+                    y1={H - at.yMm}
+                    x2={at.xMm + 40 * Math.cos(a)}
+                    y2={H - at.yMm - 40 * Math.sin(a)}
+                  />
+                </g>
+              );
+            })()}
           </g>
         )}
         {onRobot && placement && robot && handle && (

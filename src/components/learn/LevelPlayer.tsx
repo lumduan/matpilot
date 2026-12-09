@@ -33,6 +33,8 @@ import { zoneAt } from '@/lib/learn/scene';
 import { fromLearnData } from '@/lib/learn/to-blocks';
 import { Stars } from './Stars';
 import { RecordPanel } from './RecordPanel';
+import { NavReport } from '@/components/NavReport';
+import { navTrace } from '@/lib/sim/nav-trace';
 import { StepBar, StepValues, type StepValueRow } from './StepBar';
 import { TapeView } from './TapeView';
 import { TASKS_BLOCK } from '@/lib/blocks/tasks';
@@ -328,6 +330,8 @@ export function LevelPlayer({
     editor.show(programOf(who));
   };
   const run = useLevelRun(level, course);
+  // Where the robot thought it was, when its program keeps track (ADR 0027, D5).
+  const navGhost = useMemo(() => (run.shown ? navTrace(run.shown.events) : null), [run.shown]);
   const [hints, setHints] = useState(0);
   const [choice, setChoice] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -812,6 +816,10 @@ export function LevelPlayer({
               )}
             </div>
           )}
+          {/* Beside the level's story, so the 3D view keeps its room (as Step by step's values). */}
+          {run.shown && navGhost && run.finished && !stepping && (
+            <NavReport trace={navGhost} frames={run.shown.frames} testId="learn-nav" />
+          )}
           {stepping && (
             <StepValues
               values={stepRows(stepping.result, stepping.steps, stepping.readings, stepping.index)}
@@ -864,6 +872,7 @@ export function LevelPlayer({
           )}
           {/* Each part of "at the same time", and the program with its "when" blocks (ADR 0025). */}
           {run.shown && <RunTimeline result={run.shown} time={run.time} />}
+
           <div className="learn-cameras" role="group" aria-label="Where the 3D view looks from">
             {CAMERAS.map(([value, label]) => (
               <button

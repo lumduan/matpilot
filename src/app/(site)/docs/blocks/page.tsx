@@ -409,8 +409,10 @@ export default function BlocksDocs() {
             Without one, it keeps track without the lines.
           </li>
           <li>
-            It prints where it thinks it is, as lines that start with @nav, about five times a
-            second, and a line for each time it put itself right.
+            On the mat, a see-through robot shows where it thinks it is, beside where it is, with an
+            orange mark each time a line put it right. After the run, “Where it thought it was” says
+            how far off it was and draws it over the run. On the real robot it prints the same, as
+            lines that start with @nav in the Monitor.
           </li>
         </ul>
       </section>
