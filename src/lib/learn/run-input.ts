@@ -74,6 +74,16 @@ export function levelSimInput(
       ...(parts ? { moving: parts.moving, body: parts.body } : {}),
     },
     controller: controller ?? level.controller ?? null,
+    // A slightly different robot, as real robots are (ADR 0027, D6), from the course robot's drift.
+    ...(trial.drift !== undefined
+      ? {
+          drift: {
+            seed: trial.drift,
+            perMetreMm: robot.drift.perMetreMm,
+            per90Deg: robot.drift.per90Deg,
+          },
+        }
+      : {}),
   };
 }
 

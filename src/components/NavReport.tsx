@@ -73,7 +73,7 @@ export function NavReport({
               ? 'A line put it right once.'
               : `Lines put it right ${summary.fixes} times (each colour sensor that reached one).`}
           {summary.far > 0 &&
-            ` ${summary.far === 1 ? 'Once' : `${summary.far} times`} a sensor saw a line too far from where it expected one, so it left ${summary.far === 1 ? 'it' : 'them'} out.`}
+            ` ${summary.far === 1 ? 'Once' : `${summary.far} times`} a sensor saw something dark far from every line it knows, so it left ${summary.far === 1 ? 'it' : 'them'} out.`}
         </li>
       </ul>
       <svg

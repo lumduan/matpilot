@@ -21,6 +21,7 @@ import { TABLES } from './units/tables';
 import { TEAM } from './units/team';
 import { TOGETHER } from './units/together';
 import { VARIABLES } from './units/variables';
+import { WHERE } from './units/navigator';
 
 export const UNITS: readonly Unit[] = [
   BUILD,
@@ -40,6 +41,7 @@ export const UNITS: readonly Unit[] = [
   TOGETHER,
   TEAM,
   EVENTS,
+  WHERE,
 ];
 
 /** Every level, in the course's order. */

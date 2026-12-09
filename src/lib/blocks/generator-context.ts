@@ -83,6 +83,7 @@ export const NAV = {
   gate: 'NAV_GATE_MM',
   width: 'NAV_LINE_WIDTH_MM',
   report: 'NAV_REPORT_MS',
+  across: 'NAV_ACROSS',
   start: 'nav_start',
   line: 'nav_line',
   fix: 'nav_fix',

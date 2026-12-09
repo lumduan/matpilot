@@ -63,11 +63,11 @@ from above or in 3D (the picture at the top). The mat here, _Harbour Town_, was 
 ([its source](scripts/docs-pictures/readme-mat/)): deliver each coloured parcel from the
 warehouse to the house of the same colour, following the black line along the white roads.
 
-### Learn: 143 levels, one step at a time
+### Learn: 148 levels, one step at a time
 
 <p align="center">
   <img src="docs/images/readme/learn-all.webp" width="880"
-       alt="Every level of the Learn course, by unit: 17 units from Build your robot to When something happens, each level shown by its own 3D picture.">
+       alt="Every level of the Learn course, by unit: 18 units from Build your robot to Know where you are, each level shown by its own 3D picture.">
 </p>
 
 <table>
@@ -135,9 +135,9 @@ What works today:
   the real robot may end, from its measured drift. **Path**: click points on the mat and they
   become "turn" and "move" blocks on the Blocks page. Robots and mats are saved on this
   computer, or on GitHub with the same setup as programs.
-- **Learn** (`/learn`): a course of 143 levels in 17 units, from building the claw robot to
-  competition tables with a score sheet, two robots working as a team, and a robot that reacts
-  when something happens. Each level is a small problem on a mat, with its goal,
+- **Learn** (`/learn`): a course of 148 levels in 18 units, from building the claw robot to
+  competition tables with a score sheet, two robots working as a team, a robot that reacts
+  when something happens, and one that keeps track of where it is, like a navigator. Each level is a small problem on a mat, with its goal,
   hints and stars; the program runs in the browser and is shown in 3D, and the same program runs
   on the real robot. Progress stays in the browser and can be saved to a file. **Make your own
   level** (`/learn/make`) and share it as a file or on GitHub

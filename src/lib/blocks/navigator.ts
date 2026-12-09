@@ -23,6 +23,8 @@
  *     @nav fix x 600 -12 588 410   a correction at the line at x = 600: x moved by −12 mm, to
  *                                  588; where it thinks it is now (x, y)
  *     @nav far 702 455      a crossing ignored: no known line near where the sensor thought it was
+ *     @nav along 1003 640   a crossing ignored: the only known line near was one the robot drives
+ *                           along, where the sensor thought it was
  *
  * Where the colour sensors are comes from the program's robot (the Robots page): its colour
  * sensors that face down. A program without one keeps track without corrections, and says so.
@@ -65,6 +67,13 @@ export const NAV_GATE_MM = 80;
 export const NAV_LINE_WIDTH_MM = 20;
 /** How often the navigator prints where it thinks it is, ms. */
 export const NAV_REPORT_MS = 200;
+/**
+ * A line puts the robot right only when the sensor that saw it was crossing it at least this
+ * squarely: the share of the sensor's movement across the line (0.5 is within 60° of straight
+ * across). Moving along a line it straddles, a sensor slips on and off it, which says little; the
+ * sensor's own movement tells a turn on the spot from a drive (found in 17d).
+ */
+export const NAV_ACROSS = 0.5;
 /** How often it looks, ms: the "when" block's 10 ms. */
 export const NAV_POLL_MS = 10;
 /** "drive to" stops trying once it is this near, by the estimate, mm. */
@@ -176,6 +185,7 @@ export function navConfig(): string[] {
     `${NAV.gate} = ${NAV_GATE_MM}  # a line corrects the robot only when it thinks the line is this near, mm`,
     `${NAV.width} = ${NAV_LINE_WIDTH_MM}  # how wide the mat's black lines are, mm`,
     `${NAV.report} = ${NAV_REPORT_MS}  # how often it prints where it thinks it is, ms`,
+    `${NAV.across} = ${NAV_ACROSS}  # a line counts only when the sensor crosses it at least this squarely (its share of the way across)`,
   ];
 }
 
@@ -214,36 +224,47 @@ const lineHelper = () => `def ${NAV.line}(axis, at):
         ${NAV.lines}.append((axis, at))`;
 
 /** Corrects the estimate at a line a sensor has just reached (D4). */
-const fixHelper = () => `def ${NAV.fix}(ahead, left, moved):
-    # A colour sensor has just reached a black line. Where does the robot think that sensor is?
-    a = math.radians(${NAV.state}['facing'])
-    px = ${NAV.state}['x'] + ahead * math.cos(a) - left * math.sin(a)
-    py = ${NAV.state}['y'] + ahead * math.sin(a) + left * math.cos(a)
+const fixHelper = () => `def ${NAV.fix}(px, py, mx, my):
+    # A colour sensor has just reached a black line. (px, py) is where the robot thinks the sensor
+    # is, and (mx, my) how far it thinks the sensor moved since the last look. Gives how far it
+    # moved the robot (x, y), or 0 when it left the line out.
+    moved = math.sqrt(mx * mx + my * my)
     best = None
+    along = False
     for axis, at in ${NAV.lines}:
         off = (px if axis == 'x' else py) - at
-        if abs(off) <= ${NAV.gate} and (best is None or abs(off) < abs(best[2])):
-            best = (axis, at, off)
+        if abs(off) > ${NAV.gate}:
+            continue
+        toward = mx if axis == 'x' else my
+        # A sensor moving along a line slips on and off it: that says little. Use lines it crosses.
+        if moved > 0 and abs(toward) < ${NAV.across} * moved:
+            along = True
+        elif best is None or abs(off) < abs(best[2]):
+            best = (axis, at, off, toward)
     if best is None:
-        # No known line near: the robot is lost, or this was not one of the lines. Ignore it.
-        print('${NAV_LINE_PREFIX} far', round(px), round(py))
-        return
-    axis, at, off = best
-    # The edge the sensor reached first: the near side, coming the way the robot drives.
-    toward = (math.cos(a) if axis == 'x' else math.sin(a)) * moved
+        if along:
+            print('${NAV_LINE_PREFIX} along', round(px), round(py))
+        else:
+            # No known line near: the robot is lost, or this was not one of the lines. Ignore it.
+            print('${NAV_LINE_PREFIX} far', round(px), round(py))
+        return 0
+    axis, at, off, toward = best
+    # The edge the sensor reached first: the near side, coming the way the sensor moves.
     if toward > 0 or (toward == 0 and off < 0):
         edge = at - ${NAV.width} / 2
     else:
         edge = at + ${NAV.width} / 2
-    # It reached the edge some time in the last 10 ms: on average, half the way it moved since.
+    # It reached the edge some time since the last look: on average, half the way it moved since.
     shift = edge + toward / 2 - (px if axis == 'x' else py)
     ${NAV.state}[axis] += shift
-    print('${NAV_LINE_PREFIX} fix', axis, at, round(shift), round(${NAV.state}['x']), round(${NAV.state}['y']))`;
+    print('${NAV_LINE_PREFIX} fix', axis, at, round(shift), round(${NAV.state}['x']), round(${NAV.state}['y']))
+    return (shift, 0) if axis == 'x' else (0, shift)`;
 
 /** The navigator itself: a task beside the program. */
 const taskHelper = (robot: string, hub: string) => `async def ${NAV.task}():
     # Every 10 ms: how far the wheels drove, in the direction the gyro says (ADR 0027).
     seen = [False for each in ${NAV.sensors}]
+    last = [None for each in ${NAV.sensors}]
     since = 0
     while True:
         if ${NAV.state}['on']:
@@ -255,12 +276,23 @@ const taskHelper = (robot: string, hub: string) => `async def ${NAV.task}():
             ${NAV.state}['x'] += moved * math.cos(middle)
             ${NAV.state}['y'] += moved * math.sin(middle)
             ${NAV.state}['facing'] = facing
+            c = math.cos(math.radians(facing))
+            s = math.sin(math.radians(facing))
             for i in range(len(${NAV.sensors})):
                 sensor, ahead, left = ${NAV.sensors}[i]
+                # Where the robot thinks this sensor is now.
+                px = ${NAV.state}['x'] + ahead * c - left * s
+                py = ${NAV.state}['y'] + ahead * s + left * c
                 dark = await ${LINE_NAMES.seesLine}(sensor)
-                if dark and not seen[i]:
-                    ${NAV.fix}(ahead, left, moved)
+                if dark and not seen[i] and last[i] is not None:
+                    shift = ${NAV.fix}(px, py, px - last[i][0], py - last[i][1])
+                    if shift:
+                        # Every sensor moved with the robot: so did where it last was.
+                        last = [None if each is None else (each[0] + shift[0], each[1] + shift[1]) for each in last]
+                        px += shift[0]
+                        py += shift[1]
                 seen[i] = dark
+                last[i] = (px, py)
             since += ${NAV_POLL_MS}
             if since >= ${NAV.report}:
                 since = 0
