@@ -15,6 +15,7 @@ import {
   OPERATOR_CONTENTS,
   SOUND_CONTENTS,
   MESSAGES_CONTENTS,
+  NAVIGATOR_CONTENTS,
 } from './simple-toolbox';
 import { SWITCH_BLOCK } from './switch';
 import { TASKS_BLOCK } from './tasks';
@@ -209,6 +210,12 @@ export const TOOLBOX = {
       name: 'Sensors',
       categorystyle: 'mp_sensor_category',
       custom: 'MP_SENSORS',
+    },
+    {
+      kind: 'category',
+      name: 'Where am I',
+      categorystyle: 'mp_nav_category',
+      contents: NAVIGATOR_CONTENTS,
     },
     {
       kind: 'category',

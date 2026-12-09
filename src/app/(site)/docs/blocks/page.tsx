@@ -377,6 +377,44 @@ export default function BlocksDocs() {
         </p>
       </section>
 
+      <section className="doc-section" aria-labelledby="navigator-title">
+        <h2 id="navigator-title">Where am I: keep track like a navigator</h2>
+        {/* The gyro and the drive base: Pybricks v4.1.3, cited in src/lib/blocks/pybricks.ts (ADR 0027). */}
+        <p>
+          A ship’s navigator knows where the ship is from where it started, which way it went and
+          how far, and puts that right at each landmark it sees. With the blocks in{' '}
+          <strong>Where am I</strong>, the robot does the same on the mat, all the time, while its
+          program does its job.
+        </p>
+        <ul className="doc-notes">
+          <li>
+            <strong>keep track of where I am: start at x … y … facing …</strong> goes first, with
+            where the robot stands: x and y in mm from the mat’s bottom left corner, and which way
+            it faces, 0° to the right and 90° up the mat. From then on the robot adds how far its
+            wheels drive, in the direction its gyro says, and steers by the gyro too. Use the block
+            again to say “I am here now”, for example after squaring up on a wall.
+          </li>
+          <li>
+            <strong>a line at x = … mm</strong> and <strong>a line at y = … mm</strong> tell it
+            where the mat’s black lines are. Each time a colour sensor reaches one, it puts its x or
+            y right. A line far from where it expects one (more than 80 mm) is ignored, so a lost
+            robot does not jump to the wrong line.
+          </li>
+          <li>
+            <strong>where I am</strong> is its x, its y or which way it faces;{' '}
+            <strong>drive to x … y …</strong> and <strong>turn to face …°</strong> move by it.
+          </li>
+          <li>
+            The program needs its robot (the Robots page) to know where its colour sensors are.
+            Without one, it keeps track without the lines.
+          </li>
+          <li>
+            It prints where it thinks it is, as lines that start with @nav, about five times a
+            second, and a line for each time it put itself right.
+          </li>
+        </ul>
+      </section>
+
       <section className="doc-section" aria-labelledby="conditions-title">
         <h2 id="conditions-title">Conditions: if, else and switch</h2>
         <p>

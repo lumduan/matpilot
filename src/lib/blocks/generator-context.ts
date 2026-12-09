@@ -71,6 +71,28 @@ export const RADIO = {
   hear: 'RADIO_HEAR_CHANNEL',
 } as const;
 
+/**
+ * Names the "Where am I" blocks define (./navigator.ts, ADR 0027): the navigator task, its helpers,
+ * where it thinks the robot is, the lines it knows, and its constants in Config (hub code rule 3).
+ */
+export const NAV = {
+  task: 'navigator',
+  state: 'nav',
+  lines: 'nav_lines',
+  sensors: 'NAV_SENSORS',
+  gate: 'NAV_GATE_MM',
+  width: 'NAV_LINE_WIDTH_MM',
+  report: 'NAV_REPORT_MS',
+  start: 'nav_start',
+  line: 'nav_line',
+  fix: 'nav_fix',
+  face: 'nav_face',
+  driveTo: 'nav_drive_to',
+  x: 'nav_x',
+  y: 'nav_y',
+  facing: 'nav_facing',
+} as const;
+
 /** Names the "motors …" blocks define (./simple-generator.ts, ADR 0010 amendment of 2026-11-29). */
 export const MOTORS = {
   wait: 'wait_for_motors',
@@ -91,6 +113,7 @@ export const SIMPLE_RESERVED: readonly string[] = [
   ...Object.values(CONTROLLER),
   ...Object.values(RADIO),
   'BLERadio',
+  ...Object.values(NAV),
   'XboxController',
   'drive_with_controller',
   'run_motor_with_controller',
@@ -182,6 +205,11 @@ export interface Needs {
   wall: boolean;
   /** The message blocks use the hub's radio (./messages.ts): Config and Setup make it. */
   radio: boolean;
+  /**
+   * The "Where am I" blocks (./navigator.ts, ADR 0027), by block id: the start blocks, and every
+   * navigator block. With any, the navigator runs beside the program (Config, Setup, run_task).
+   */
+  readonly navigator: { readonly starts: string[]; readonly blocks: string[] };
   /** Problems a block found with itself while making its Python. */
   readonly blockProblems: { readonly blockId: string; readonly message: string }[];
   /**
@@ -221,6 +249,7 @@ export function beginNeeds(): Needs {
     lineUp: false,
     wall: false,
     radio: false,
+    navigator: { starts: [], blocks: [] },
     blockProblems: [],
     blockWarnings: [],
     tasks: false,
@@ -292,6 +321,19 @@ export function hubName(): string {
   need('pybricks.hubs', 'PrimeHub');
   if (needs) needs.hub = true;
   return 'hub';
+}
+
+/**
+ * A "Where am I" block (./navigator.ts): the navigator runs beside the program, so it runs with
+ * run_task. `start` marks "keep track of where I am".
+ */
+export function needNavigator(blockId: string, start = false): void {
+  if (!needs) return;
+  needs.tasks = true;
+  need('pybricks.tools', 'multitask');
+  need('pybricks.tools', 'wait');
+  if (!needs.navigator.blocks.includes(blockId)) needs.navigator.blocks.push(blockId);
+  if (start && !needs.navigator.starts.includes(blockId)) needs.navigator.starts.push(blockId);
 }
 
 /** The hub's radio, which the message blocks use; returns its Python name. */

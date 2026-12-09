@@ -16,6 +16,7 @@ import { COLOR_VALUE_BLOCK, SWITCH_BLOCK } from './switch';
 import { TASKS_BLOCK } from './tasks';
 import { WHEN_BLOCK } from './events';
 import { MESSAGE_BLOCKS } from './messages';
+import { NAV_BLOCKS } from './navigator';
 import type { FlyoutItem } from './toolbox';
 import { DEFAULT_LINE } from '../robots/line-program';
 import { WALL_SECONDS_DEFAULT } from '../robots/wall-program';
@@ -420,6 +421,23 @@ export const SOUND_CONTENTS: readonly FlyoutItem[] = [
   block('mp_sound_note', { fields: { NOTE: '262' }, inputs: { SECONDS: num(0.5) } }),
   block('mp_sound_beep'),
   block('mp_sound_volume', { inputs: { VOLUME: percent(100) } }),
+];
+
+/**
+ * The "Where am I" blocks (ADR 0027): keep track from where the robot starts, the lines whose place
+ * is known, then where it is, and moves by it.
+ */
+export const NAVIGATOR_CONTENTS: readonly FlyoutItem[] = [
+  label('Keep track of where the robot is, like a navigator'),
+  block(NAV_BLOCKS.start, { inputs: { X: num(200), Y: num(300), FACING: num(0) } }),
+  block(NAV_BLOCKS.line, { fields: { AXIS: 'X' }, inputs: { AT: num(600) } }),
+  block(NAV_BLOCKS.line, { fields: { AXIS: 'Y' }, inputs: { AT: num(300) } }),
+  label('Where it thinks it is, and moves by it'),
+  block(NAV_BLOCKS.where, { fields: { WHAT: 'X' } }),
+  block(NAV_BLOCKS.where, { fields: { WHAT: 'Y' } }),
+  block(NAV_BLOCKS.where, { fields: { WHAT: 'FACING' } }),
+  block(NAV_BLOCKS.driveTo, { inputs: { X: num(800), Y: num(300) } }),
+  block(NAV_BLOCKS.face, { inputs: { FACING: num(90) } }),
 ];
 
 /** The Messages blocks (ADR 0026, D3), for robots that tell each other things. */
