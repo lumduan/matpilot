@@ -231,7 +231,6 @@ def learn_run(page):
     before = page.eval(AUDIO)
     tap(page, dp.by_testid("learn-run"))
     page.until("!!document.querySelector('[data-testid=learn-banner]')", 90)
-    # The sign pops in (0.28 s) before it is pressed.
     page.wait(0.5)
     ended = page.eval(AUDIO)
     # Run's two notes (two oscillators each), the two wheels' motors (a whine and a hum each,
@@ -291,7 +290,10 @@ def main():
         page = dp.Page(json.loads(urllib.request.urlopen(request, timeout=10).read())["webSocketDebuggerUrl"])
         page.send("Page.addScriptToEvaluateOnNewDocument", {"source": COUNT_AUDIO})
         blocks_page(page)
-        page.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-color-scheme", "value": "light"}]})
+        # Reduced motion: headless Chromium draws the 3D view at 1 to 3 frames a second, so the
+        # sign's 0.28 s pop-in could still be growing when its × is pressed.
+        page.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-color-scheme", "value": "light"},
+                                                              {"name": "prefers-reduced-motion", "value": "reduce"}]})
         learn_history(page)
         learn_run(page)
         errors = page.errors()
