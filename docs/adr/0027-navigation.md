@@ -230,3 +230,25 @@ time.
 - Tested: the Python compiles; it uses only the hub's `math`; on a test mat, a robot driving up
   across a line at y = 600 makes one correction there of at most 4 mm and ends within 4 mm of where
   it is; a line it was not told about is ignored (`@nav far`).
+
+### As built (17c, 2026-12-09)
+
+- `src/lib/sim/nav-trace.ts` reads the `@nav` lines of a run (or of the Monitor) back: where the
+  robot thought it was over time, each correction with where it then thought it was, and the
+  crossings it ignored; and how far that was from where it really was.
+- The 3D view (`src/lib/ldraw/view3d.ts`) draws the ghost: the robot's outline, see-through, with
+  an arrow the way it thinks it faces, and an orange mark at each correction as the run reaches
+  it. The Mats page's 2D view draws the ghost's way, dashed, with the same marks.
+- "Where it thought it was" (`src/components/NavReport.tsx`), beside a Learn level's story and in
+  the Mats page's run review: half the time within, at most and at the end, how many corrections,
+  and a small chart of the distance over the run with a dot at each correction (one series, the
+  site's accent colour, a crosshair to read any moment). The `@nav` lines are left out of what
+  the program printed.
+- The run's timeline names the navigator ("the program and the navigator") instead of showing it
+  as a place of "at the same time".
+- Found while looking at it: a correction set the sensor exactly at the line's edge, but the
+  navigator sees the line up to 10 ms after it reaches it. It now allows for half of the last
+  10 ms's travel, as the experiment did; in an exact run the estimate at the end went from 4 mm
+  off to 2 mm.
+- Each colour sensor that reaches a line corrects once, so two sensors side by side make two
+  corrections at one line; the report counts them as times, not lines.

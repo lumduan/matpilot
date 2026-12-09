@@ -235,7 +235,8 @@ const fixHelper = () => `def ${NAV.fix}(ahead, left, moved):
         edge = at - ${NAV.width} / 2
     else:
         edge = at + ${NAV.width} / 2
-    shift = edge - (px if axis == 'x' else py)
+    # It reached the edge some time in the last 10 ms: on average, half the way it moved since.
+    shift = edge + toward / 2 - (px if axis == 'x' else py)
     ${NAV.state}[axis] += shift
     print('${NAV_LINE_PREFIX} fix', axis, at, round(shift), round(${NAV.state}['x']), round(${NAV.state}['y']))`;
 

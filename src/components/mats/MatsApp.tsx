@@ -53,6 +53,7 @@ import { MatRunPanel, PlaybackBar, RunSummary } from './MatRunPanel';
 import { MatLines } from './MatLines';
 import { MatRun3d } from './MatRun3d';
 import { MatView, type MatTool, type PlanView } from './MatView';
+import { navTrace } from '@/lib/sim/nav-trace';
 import { MeasureLineDialog } from './MeasureLineDialog';
 import { PathBar } from './PathBar';
 import { PathPanel } from './PathPanel';
@@ -135,6 +136,9 @@ export function MatsApp() {
   /** The run shown in 3D (ADR 0020, step 13b), while a run is there to show. */
   const [view3d, setView3d] = useState(false);
   const show3d = view3d && run.state.kind === 'done' && robot !== null;
+  // Where the robot thought it was, when its program keeps track (ADR 0027, D5).
+  const doneResult = run.state.kind === 'done' ? run.state.result : null;
+  const navGhost = useMemo(() => (doneResult ? navTrace(doneResult.events) : null), [doneResult]);
   // While a run is shown, the robot stands where the run has it.
   const shown =
     run.pose && run.state.kind === 'done' ? { robotId: robot?.id ?? null, ...run.pose } : placement;
@@ -491,6 +495,7 @@ export function MatsApp() {
               robot={robot}
               placement={robot ? shown : null}
               path={run.state.kind === 'done' ? run.state.result.frames : null}
+              ghost={run.state.kind === 'done' ? navGhost : null}
               playhead={run.time}
               pushable={
                 run.state.kind === 'done' ? (run.state.result.physics?.pushable ?? null) : null

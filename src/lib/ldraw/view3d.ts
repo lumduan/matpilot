@@ -480,6 +480,22 @@ export interface RunViewSetup {
    * blue, robot B's orange (TEAM_COLOURS).
    */
   readonly partners?: number;
+  /**
+   * Where the robot thought it was (ADR 0027, D5): a see-through copy of its outline, which
+   * `show` places, and a mark at each place where a line put it right, which `show` reveals as
+   * the run reaches it.
+   */
+  readonly ghost?: { readonly marks: readonly { readonly xMm: number; readonly yMm: number }[] };
+}
+
+/** The ghost's colour (where the robot thought it was), and its marks' (a line put it right). */
+export const GHOST_COLOUR = 0x0284c7;
+export const GHOST_MARK_COLOUR = 0xd97706;
+
+/** Where `show` puts the ghost: where the robot thought it was, and how many marks to show. */
+export interface GhostPose {
+  readonly pose: { readonly xMm: number; readonly yMm: number; readonly headingDeg: number } | null;
+  readonly marks: number;
 }
 
 /** The rings under the robots of a team, in order: robot A, robot B (ADR 0026). */
@@ -541,6 +557,8 @@ export interface RunView {
     parts?: readonly number[] | null,
     /** The other robots of a team (`RunViewSetup.partners`), in order. */
     partners?: readonly PartnerPose[],
+    /** Where the robot thought it was (`RunViewSetup.ghost`). */
+    ghost?: GhostPose | null,
   ) => void;
   /**
    * Turns the ruler on (taps on the mat place its two ends, and `onMeasure` hears what they
@@ -888,6 +906,61 @@ export async function createRunView(
     });
   }
 
+  // Where the robot thought it was (ADR 0027, D5): its outline, see-through, with an arrow on top
+  // the way it thought it faced; and the marks where a line put it right.
+  const ghost = setup.ghost
+    ? (() => {
+        const o = setup.robot.outline;
+        const height = Math.max(setup.robot.heightMm, 20);
+        const group = new THREE.Group();
+        const box = new THREE.BoxGeometry(o.maxX - o.minX, height, o.maxY - o.minY);
+        const body = new THREE.Mesh(
+          box,
+          new THREE.MeshBasicMaterial({
+            color: GHOST_COLOUR,
+            transparent: true,
+            opacity: 0.25,
+            depthWrite: false,
+          }),
+        );
+        body.position.set((o.minX + o.maxX) / 2, height / 2, -(o.minY + o.maxY) / 2);
+        group.add(body);
+        const edges = new THREE.LineSegments(
+          new THREE.EdgesGeometry(box),
+          new THREE.LineBasicMaterial({ color: GHOST_COLOUR }),
+        );
+        edges.position.copy(body.position);
+        group.add(edges);
+        const half = Math.min(o.maxY - o.minY, o.maxX - o.minX) / 3;
+        const shape = new THREE.Shape();
+        shape.moveTo(-half, -half * 0.8);
+        shape.lineTo(half, 0);
+        shape.lineTo(-half, half * 0.8);
+        shape.closePath();
+        const arrow = new THREE.Mesh(
+          new THREE.ShapeGeometry(shape),
+          new THREE.MeshBasicMaterial({ color: GHOST_COLOUR, side: THREE.DoubleSide }),
+        );
+        arrow.rotation.x = -Math.PI / 2;
+        arrow.position.set((o.minX + o.maxX) / 2, height + 1, -(o.minY + o.maxY) / 2);
+        group.add(arrow);
+        group.visible = false;
+        scene.add(group);
+        const marks = setup.ghost!.marks.map((mark) => {
+          const disc = new THREE.Mesh(
+            new THREE.CircleGeometry(14, 24),
+            new THREE.MeshBasicMaterial({ color: GHOST_MARK_COLOUR }),
+          );
+          disc.rotation.x = -Math.PI / 2;
+          disc.position.set(mark.xMm, 2, -mark.yMm);
+          disc.visible = false;
+          scene.add(disc);
+          return disc;
+        });
+        return { group, marks };
+      })()
+    : null;
+
   const camera = new THREE.PerspectiveCamera(40, 1, 5, 40000);
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = false;
@@ -1102,7 +1175,18 @@ export async function createRunView(
   canvas.addEventListener('pointerup', onUp);
 
   return {
-    show: (pose, objects, parts, partners) => {
+    show: (pose, objects, parts, partners, ghostPose) => {
+      if (ghost) {
+        const at = ghostPose?.pose ?? null;
+        ghost.group.visible = at !== null;
+        if (at) {
+          ghost.group.position.set(at.xMm, 0, -at.yMm);
+          ghost.group.rotation.y = (at.headingDeg * Math.PI) / 180;
+        }
+        ghost.marks.forEach((mark, i) => {
+          mark.visible = i < (ghostPose?.marks ?? 0);
+        });
+      }
       const moving = setup.robot.model?.moving ?? [];
       if (modelGroup && parts && moving.length > 0) {
         turnSubmodels(

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { readLdraw } from '@/lib/ldraw/model';
 import { LDCONFIG_URL, packModel } from '@/lib/ldraw/pack';
 import type { BoxTable } from '@/lib/ldraw/parts';
@@ -10,6 +10,7 @@ import { solidsOfMat, type Mat } from '@/lib/mats/mat';
 import type { RobotProfile } from '@/lib/robots/profile';
 import { footprint } from '@/lib/robots/shape';
 import type { Frame } from '@/lib/sim/engine';
+import { ghostAt, navTrace } from '@/lib/sim/nav-trace';
 import type { SimResult } from '@/lib/sim/runner';
 import { fetchShape, loadShapes } from './useModelView3d';
 import { poseAt } from './useMatRun';
@@ -83,6 +84,8 @@ export function useRunView3d(
   const viewRef = useRef<RunView | null>(null);
   const [state, setState] = useState<RunView3dState>({ status: 'off' });
   const waitsForBoxes = Boolean(robot?.model) && boxes === undefined;
+  // Where the robot thought it was, when its program keeps track (ADR 0027, D5).
+  const trace = useMemo(() => (result ? navTrace(result.events) : null), [result]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -139,6 +142,7 @@ export function useRunView3d(
           ? { colours: learn.colours, props: learn.props, snaps: learn.snaps, whole: true }
           : {}),
         ...(partners.length > 0 ? { partners: partners.length } : {}),
+        ...(trace ? { ghost: { marks: trace.fixes.map(({ xMm, yMm }) => ({ xMm, yMm })) } } : {}),
       });
       if (!live) {
         view.dispose();
@@ -161,7 +165,7 @@ export function useRunView3d(
       viewRef.current = null;
       setState({ status: 'off' });
     };
-  }, [on, result, mat, robot, picture, boxes, waitsForBoxes, learn, partners]);
+  }, [on, result, mat, robot, picture, boxes, waitsForBoxes, learn, partners, trace]);
 
   // The camera of a Learn level's view, once the view is ready and when the child picks another.
   useEffect(() => {
@@ -187,10 +191,16 @@ export function useRunView3d(
       const at = poseAt(partner.frames, time);
       return at ? [{ pose: at, parts: partsAt(partner.frames, time) }] : [];
     });
+    const ghost = trace
+      ? {
+          pose: ghostAt(trace, time),
+          marks: trace.fixes.filter((fix) => fix.t <= time).length,
+        }
+      : null;
     if (pose) {
-      view.show(pose, objectsAt(result.frames, time), partsAt(result.frames, time), others);
+      view.show(pose, objectsAt(result.frames, time), partsAt(result.frames, time), others, ghost);
     }
-  }, [time, result, state, partners]);
+  }, [time, result, state, partners, trace]);
 
   return { canvasRef, state };
 }

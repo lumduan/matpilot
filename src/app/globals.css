@@ -3530,6 +3530,39 @@ code {
   vector-effect: non-scaling-stroke;
 }
 
+/* Where the robot thought it was (ADR 0027, D5): its way, dashed, a ring, and a mark at each line
+   that put it right. The 3D view uses the same two colours (GHOST_COLOUR in view3d.ts). */
+.mat-ghost-path {
+  fill: none;
+  stroke: #0284c7;
+  stroke-width: 4;
+  stroke-dasharray: 12 8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.mat-ghost-fix {
+  fill: #d97706;
+  stroke: var(--surface);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.mat-ghost-at circle {
+  fill: rgba(2, 132, 199, 0.2);
+  stroke: #0284c7;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.mat-ghost-at line {
+  stroke: #0284c7;
+  stroke-width: 3;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
 .mat-robot[data-locked='true'] .mat-robot-body {
   cursor: default;
 }
@@ -7210,6 +7243,101 @@ div.injectionDiv {
  * The run's timeline (ADR 0025): a row for each part, its bar from when it began to when it
  * ended, and a line where the replay is now. Stopped parts are striped.
  */
+/* The navigator's report (ADR 0027, D5): how far the robot was from where it thought. */
+.nav-report {
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.nav-report-title {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+.nav-report-words {
+  margin: 0 0 0.4rem;
+  padding-left: 1.1rem;
+}
+
+.nav-chart {
+  display: block;
+  width: 100%;
+  max-width: 28rem;
+  height: auto;
+  touch-action: pan-y;
+}
+
+.nav-chart-grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.nav-chart-tick,
+.nav-chart-label {
+  fill: var(--muted);
+  font-size: 11px;
+}
+
+.nav-chart-label {
+  fill: var(--text);
+  font-weight: 600;
+}
+
+.nav-chart-area {
+  fill: var(--accent);
+  opacity: 0.1;
+}
+
+.nav-chart-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.nav-chart-dot,
+.nav-chart-hover circle {
+  fill: var(--accent);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.nav-chart-hover line {
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+
+.nav-chart-hit {
+  fill: transparent;
+  cursor: crosshair;
+}
+
+.nav-chart-key {
+  margin: 0.25rem 0 0;
+}
+
+.nav-key-line,
+.nav-key-dot {
+  display: inline-block;
+  vertical-align: middle;
+  background: var(--accent);
+}
+
+.nav-key-line {
+  width: 1rem;
+  height: 2px;
+}
+
+.nav-key-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
 .run-timeline {
   margin: 0;
   display: flex;

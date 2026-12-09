@@ -1,11 +1,13 @@
 'use client';
 
-import { memo, useRef, useState } from 'react';
+import { memo, useMemo, useRef, useState } from 'react';
 import { Icon } from '@/components/Icon';
 import type { MatRun, RunState } from '@/hooks/useMatRun';
 import type { RunReview } from '@/lib/sim/review';
 import type { Spread } from '@/lib/sim/spread';
 import type { SimEnd } from '@/lib/sim/runner';
+import { isNavLine, navTrace } from '@/lib/sim/nav-trace';
+import { NavReport } from '@/components/NavReport';
 
 const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
 const round = (value: number) => Math.round(value);
@@ -392,6 +394,12 @@ const RunResult = memo(function RunResult({
   showSpread: boolean;
   onShowSpread: (show: boolean) => void;
 }) {
+  // The navigator's lines (ADR 0027) are shown as its report, not among what the program printed.
+  const trace = useMemo(() => navTrace(state.result.events), [state.result]);
+  const shown = useMemo(
+    () => state.result.events.filter((event) => !(event.kind === 'print' && isNavLine(event.text))),
+    [state.result],
+  );
   return (
     <div className="run-result" data-testid="run-result">
       <p
@@ -419,6 +427,7 @@ const RunResult = memo(function RunResult({
         </div>
       )}
       <SpreadReport spread={spread} show={showSpread} onShow={onShowSpread} />
+      {trace && <NavReport trace={trace} frames={state.result.frames} testId="run-nav" />}
       {state.result.sensorsMissing.length > 0 && (
         <p className="notice notice-warn" data-testid="run-sensors">
           The program reads a {state.result.sensorsMissing.join(', a ')}, which the robot does not
@@ -426,11 +435,11 @@ const RunResult = memo(function RunResult({
           page, or change the port in the program.
         </p>
       )}
-      {state.result.events.length > 0 && (
+      {shown.length > 0 && (
         <details className="run-output" open>
-          <summary>What the program printed and showed ({state.result.events.length})</summary>
+          <summary>What the program printed and showed ({shown.length})</summary>
           <ol data-testid="run-output">
-            {state.result.events.slice(0, 300).map((event, index) => (
+            {shown.slice(0, 300).map((event, index) => (
               <li key={index} data-kind={event.kind}>
                 <span className="run-time">{seconds(event.t)}</span>{' '}
                 {event.kind === 'print' ? event.text : `${event.kind}: ${event.text}`}

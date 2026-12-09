@@ -246,7 +246,9 @@ entry in [NOTICE](NOTICE).
     team, each round each robot's `Simulation.beginStep`, the world's one step, then each robot's
     second half, tested in `team-physics.test.ts`), the runner that loads
     MicroPython (`runner.ts`, also run by the tests in Node), the Web Worker and its watchdog,
-    the Blocks page's hand-over of its Python, and the review of a run. Step through a run
+    the Blocks page's hand-over of its Python, and the review of a run; `nav-trace.ts` reads the
+    navigator's `@nav` lines back (ADR 0027, 17c: the ghost in the 3D and 2D views, and
+    `src/components/NavReport.tsx`). Step through a run
     ([ADR 0028](docs/adr/0028-step-through-a-run.md)): a copy of the program with a numbered
     `_mp_step(n)` before every block, made by the generator with `steps: true`
     (`../blocks/step-marks.ts`, `../blocks/steps.ts`), which only the simulation runs (the hub's
