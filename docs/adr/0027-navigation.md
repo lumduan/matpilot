@@ -139,7 +139,8 @@ change how D3 and D5 are built, not what they decide:
   Picking where a line runs on the mat's picture is left for later.
 - **The simulated gyro reads 0 today** (`hub.imu.heading()` in `src/lib/sim/pybricks.ts`). 17a
   makes it read the heading the robot really turned, so the navigator can run in the simulation
-  at all. In an exact run, that is the heading the wheels give.
+  at all. In an exact run, that is the heading the wheels give. (➡️ Done in 17a, 2026-12-09: see
+  "As built (17a)" below.)
 
 The Pybricks facts below are cited at v4.1.3 (FW = https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/):
 
@@ -180,6 +181,45 @@ The Pybricks facts below are cited at v4.1.3 (FW = https://github.com/pybricks/p
   its turns end where the gyro says and its straight lines hold the gyro's heading: the turn error
   b and the creep k are gone, and only g and the distance's a are left. That is the experiment's
   "wheels' distance, gyro heading".
+
+**As built (17a, 2026-12-09):**
+
+- **The model** is `src/lib/sim/drift.ts`: a, k, b drawn in `spread.ts`'s order and with its
+  spreads, then g, from the seeded random numbers both now share (`src/lib/sim/random.ts`;
+  `spread.ts` works as before). The run's input takes `drift: { seed, perMetreMm, per90Deg }`
+  (`SimInput.drift`), and the run's result gives back the robot it drew. A scale error is kept
+  within ±50 %, so a typed drift of hundreds of millimetres per metre still makes a robot.
+- **In the engine** (`src/lib/sim/engine.ts`, `stepBegin`, where "the robot moves by what its own
+  wheels did"): forward × (1 + a), turn × (1 + b) + k × |forward|. With physics, the engine works
+  back from what the robot did to what its wheels did, so its own drift is never taken for a wheel
+  that something stopped.
+- **The gyro, in every run:** `hub.imu.heading()` is (1 + g) times the real clockwise turn since
+  the start, less what `reset_heading(angle)` took off; a float, as the hub's, to a millionth of a
+  degree. A wall or an object that turns the robot turns the gyro too. `reset_heading` needs its
+  angle and raises OSError while a drive base that uses the gyro is driving or holding: after a
+  move that ends with Stop.HOLD (the default) or Stop.NONE, until `stop()` (FW
+  [`drivebase.c#L938-L958`](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/src/drivebase.c#L938-L958),
+  [`control.c#L28-L37`](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/src/control.c#L28-L37),
+  [`pb_type_stop.c#L38-L48`](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/parameters/pb_type_stop.c#L38-L48)).
+- **`use_gyro(True)`** stops the drive base when it changes (FW
+  [`drivebase.c#L374-L399`](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/src/drivebase.c#L374-L399)).
+  Each step the drive base then turns its wheels so that the gyro changes by what its reference
+  does; `angle()` and `state()` give the gyro's heading, and `reset(distance, angle)` sets the
+  gyro to `angle` (FW
+  [`drivebase.c#L893-L936`](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/src/drivebase.c#L893-L936)).
+  `reset()` now takes its distance and angle, which the simulation ignored before (the blocks
+  only ever call `reset()`). As without the gyro, the drive base takes a turn that a wall or an
+  object gives the robot as its own rather than fighting it.
+- **In an exact run**, `use_gyro(True)` changes nothing when the program's wheel numbers are the
+  robot's (a test runs a robot squaring up on a wall both ways, with and without physics). Where
+  they differ, the gyro corrects the turns, as it would on the real mat: a choice beyond the
+  decision's "changes nothing", because it is what the hub does.
+- **On the Mats page** the switch sits under **Physics** on the Run tab and, like it, is kept only
+  while the page is open. Turned on, a hint says each Run is another robot, with the robot's drift
+  or the typical one ("typical, not measured"), and a new seed each Run; under the run, the page
+  says how that Run's robot was off.
+- **Not built here:** a Learn level's seeds (17d), and drift in a team's run (a team member's input
+  can carry one, but nothing sets it yet). `state()`'s speeds stay 0, as before.
 
 ### 17b: the navigator (D1 B, D2 to D4)
 

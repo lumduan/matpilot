@@ -8,6 +8,7 @@ import type { Spread } from '@/lib/sim/spread';
 import type { SimEnd } from '@/lib/sim/runner';
 import { isNavLine, navTrace } from '@/lib/sim/nav-trace';
 import { NavReport } from '@/components/NavReport';
+import { TYPICAL_DRIFT, describeDrift, type DriftModel } from '@/lib/sim/drift';
 
 const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
 const round = (value: number) => Math.round(value);
@@ -144,10 +145,26 @@ export function MatRunPanel({ run }: { run: MatRun }) {
           <strong>Physics</strong>: solid objects and stalls
         </span>
       </label>
+      <label className="field-check" data-testid="run-drift-field">
+        <input
+          type="checkbox"
+          checked={run.realRobot}
+          onChange={(event) => run.setRealRobot(event.target.checked)}
+          data-testid="run-drift"
+        />
+        <span>
+          <strong>Drive like a real robot</strong>: a little off, as real ones are
+        </span>
+      </label>
+      {run.realRobot && <DriftHint drift={run.robotDrift} />}
       <p className="field-hint" data-testid="run-hint">
         It runs the program’s own Python for at most {run.seconds} s, starting where the robot
-        stands. The robot moves exactly as told, with no slipping. The mat’s walls stop it (unless
-        the Mat tab says the mat has none), and it turns flat against a wall it pushes into.{' '}
+        stands.{' '}
+        {run.realRobot
+          ? 'The robot drifts as a real one does, and never slips.'
+          : 'The robot moves exactly as told, with no slipping.'}{' '}
+        The mat’s walls stop it (unless the Mat tab says the mat has none), and it turns flat
+        against a wall it pushes into.{' '}
         {run.physics ? (
           <>
             The solid objects you mark are solid too: it pushes the ones with a weight and stops at
@@ -318,6 +335,53 @@ export function PlaybackBar({
   );
 }
 
+/** One drift figure, and whether it is the robot's own or the typical one. */
+const driftFigure = (value: number | null, typical: number, unit: string) =>
+  value === null ? `${typical}${unit} (typical, not measured)` : `${value}${unit}`;
+
+/**
+ * What "drive like a real robot" does (ADR 0027, step 17a; src/lib/sim/drift.ts): each Run is
+ * another robot, drawn from the robot's drift with a new seed.
+ */
+function DriftHint({
+  drift,
+}: {
+  drift: { readonly perMetreMm: number | null; readonly per90Deg: number | null } | null;
+}) {
+  return (
+    <p className="field-hint" data-testid="run-drift-hint">
+      Each Run is another robot, a little off as real ones are: by the robot’s drift,{' '}
+      {driftFigure(drift?.perMetreMm ?? null, TYPICAL_DRIFT.perMetreMm, ' mm per metre')} and{' '}
+      {driftFigure(drift?.per90Deg ?? null, TYPICAL_DRIFT.per90Deg, '° per 90° turn')}, with a new
+      seed each Run. Its motors and the drive base report what its wheels turned, so they drift from
+      where it really is; the hub’s gyro is typically within 1° per full turn. Measure the drift on
+      the Robots page.
+    </p>
+  );
+}
+
+/** The robot a run that drove like a real robot was (src/lib/sim/drift.ts). */
+function DriftRobot({ drift }: { drift: DriftModel }) {
+  const from = [
+    driftFigure(
+      drift.measured.perMetre ? drift.perMetreMm : null,
+      drift.perMetreMm,
+      ' mm per metre',
+    ),
+    driftFigure(drift.measured.per90 ? drift.per90Deg : null, drift.per90Deg, '° per 90° turn'),
+  ].join(' and ');
+  return (
+    <div className="field-hint" data-testid="run-drift-robot">
+      <p>{`This Run’s robot (seed ${drift.seed}), drawn from ${from}:`}</p>
+      <ul>
+        {describeDrift(drift).map((text) => (
+          <li key={text}>{text}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /** How sure is it: where the real robot may end, from its drift (src/lib/sim/spread.ts). */
 function SpreadReport({
   spread,
@@ -417,6 +481,7 @@ const RunResult = memo(function RunResult({
         Ends at x {round(state.review.final.xMm)}, y {round(state.review.final.yMm)} mm, facing{' '}
         {round(state.review.final.headingDeg)}°
       </p>
+      {state.result.drift && <DriftRobot drift={state.result.drift} />}
       {state.review.differences.length > 0 && (
         <div className="notice notice-warn" data-testid="run-differences">
           <ul>

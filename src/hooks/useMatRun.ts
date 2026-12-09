@@ -17,6 +17,7 @@ import { HANDOFF_KEY, readHandoff } from '@/lib/sim/handoff';
 import { reviewRun, type RunReview } from '@/lib/sim/review';
 import { runOnMat } from '@/lib/sim/run';
 import { runSpread } from '@/lib/sim/spread';
+import { newDriftSeed } from '@/lib/sim/drift';
 import type { SimFile, SimResult, SimSensor } from '@/lib/sim/runner';
 import { footprint } from '@/lib/robots/shape';
 import type { MatPixels } from '@/lib/sim/sensors';
@@ -26,7 +27,9 @@ import type { MatPixels } from '@/lib/sim/sensors';
  * the one the Blocks page last made (handed over in this browser), or a program file loaded here.
  * The robot's sensors read the mat (src/lib/sim/sensors.ts): the colour sensor its picture, the
  * distance and touch sensors its edges and the solid objects marked on it. From the robot's
- * drift, the spread shows where the real robot may end (src/lib/sim/spread.ts).
+ * drift, the spread shows where the real robot may end (src/lib/sim/spread.ts). With "drive like
+ * a real robot" (ADR 0027, step 17a), each Run is another slightly wrong robot, drawn from that
+ * drift with a new seed (src/lib/sim/drift.ts).
  */
 
 /** Without rules, a run stops after this long. */
@@ -108,6 +111,8 @@ export function useMatRun(
   const [showSpread, setShowSpread] = useState(true);
   /** Solid objects and stalls (ADR 0020, step 13a): on unless turned off for this page. */
   const [physics, setPhysics] = useState(true);
+  /** Drive like a real robot (ADR 0027, step 17a): off unless turned on for this page. */
+  const [realRobot, setRealRobot] = useState(false);
   const frame = useRef(0);
   // The playhead, also kept here so the animation reads it without waiting for a render.
   const timeRef = useRef(0);
@@ -207,6 +212,16 @@ export function useMatRun(
                 ...(parts ? { moving: parts.moving, body: parts.body } : {}),
               }
             : null,
+          // Each Run is another robot: a new seed every time.
+          ...(realRobot
+            ? {
+                drift: {
+                  seed: newDriftSeed(),
+                  perMetreMm: robot.drift.perMetreMm,
+                  per90Deg: robot.drift.per90Deg,
+                },
+              }
+            : {}),
         });
         setState({ kind: 'done', result, review: reviewRun(result, robot, mat) });
         setPlaying(true);
@@ -217,7 +232,7 @@ export function useMatRun(
         });
       }
     },
-    [blocked, mat, robot, placement, files, seconds, setTime, pixelsFor, physics],
+    [blocked, mat, robot, placement, files, seconds, setTime, pixelsFor, physics, realRobot],
   );
 
   const end = state.kind === 'done' ? state.result.timeMs : 0;
@@ -285,6 +300,10 @@ export function useMatRun(
     seconds,
     physics,
     setPhysics,
+    realRobot,
+    setRealRobot,
+    /** The chosen robot's drift (Robots page), which "drive like a real robot" draws from. */
+    robotDrift: robot?.drift ?? null,
     state,
     run,
     reset,

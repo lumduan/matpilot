@@ -188,6 +188,17 @@ export default function MatsDocs() {
           pretend runs. On the Path tab it does so after every move: see{' '}
           <Link href="/docs/lines-and-walls#sure-title">How sure</Link> on Lines and walls.
         </p>
+        <p>
+          <strong>Drive like a real robot.</strong> A run on the screen is exact: the robot goes
+          exactly where its wheels take it. Tick <strong>Drive like a real robot</strong> on the Run
+          tab, and each Run is another robot that is a little off, as real ones are: it drives a
+          little further or not as far, turns a little more or less, and drifts to one side. How
+          much comes from the robot’s drift on the Robots page; where it was not measured, MatPilot
+          takes a typical 10 mm per metre and 2° per 90° turn, and says so. The wheels still say
+          what they turned, so a program that only counts on them ends a little off, as on a real
+          mat, and one that steers by the hub’s gyro keeps its heading. Under the run, MatPilot says
+          how that Run’s robot was off.
+        </p>
       </section>
 
       <section className="doc-section" aria-labelledby="physics-title">
