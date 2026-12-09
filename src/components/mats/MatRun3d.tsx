@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { useLdrawBoxes } from '@/hooks/useLdrawBoxes';
 import { useRunView3d } from '@/hooks/useRunView3d';
 import type { CameraView, Measured, Prop, RulerSnap } from '@/lib/ldraw/view3d';
@@ -21,6 +22,7 @@ export function MatRun3d({
   cameraView,
   onMeasure,
   partners,
+  overlay,
 }: {
   result: SimResult;
   mat: Mat;
@@ -39,6 +41,8 @@ export function MatRun3d({
   onMeasure?: ((measured: Measured | null) => void) | null;
   /** A team's other robots' runs (ADR 0026): robot B beside robot A, each with its ring. */
   partners?: readonly SimResult[];
+  /** Shown over the view: a Learn level's Success or Try again. */
+  overlay?: ReactNode;
 }) {
   // The parts' sizes are loaded only here, and only for a robot made from a LEGO model.
   const boxes = useLdrawBoxes();
@@ -81,6 +85,7 @@ export function MatRun3d({
         </p>
       )}
       <span className="mat-3d-hint">Drag to turn, scroll or pinch to zoom.</span>
+      {overlay}
     </div>
   );
 }

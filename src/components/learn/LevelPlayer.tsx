@@ -10,9 +10,12 @@ import { RunTimeline } from './RunTimeline';
 import type { CameraView, Measured } from '@/lib/ldraw/view3d';
 import { Icon, type IconName } from '@/components/Icon';
 import { StudioBrand } from '@/components/StudioNav';
+import { HistoryButtons } from '@/components/HistoryButtons';
+import { MotorSoundToggle } from '@/components/SoundMenu';
 import { useSendFromLearn } from '@/hooks/useIncomingBlocks';
 import { useCourseRobot, useLearnProgress, useLevelRun, useMatDownload } from '@/hooks/useLearn';
 import { useLevelEditor } from '@/hooks/useLevelEditor';
+import { useMotorSound } from '@/hooks/useMotorSound';
 import { usePythonEditing } from '@/hooks/usePythonEditing';
 import {
   levelTrials,
@@ -35,6 +38,7 @@ import { Stars } from './Stars';
 import { RecordPanel } from './RecordPanel';
 import { NavReport } from '@/components/NavReport';
 import { navTrace } from '@/lib/sim/nav-trace';
+import { playEffect } from '@/lib/sound/player';
 import { StepBar, StepValues, type StepValueRow } from './StepBar';
 import { TapeView } from './TapeView';
 import { TASKS_BLOCK } from '@/lib/blocks/tasks';
@@ -590,6 +594,24 @@ export function LevelPlayer({
       }
     }
   }, [run.finished, verdict, passed, update, level.id]);
+  // A short sound as the run's verdict shows, once a run: not again when it is watched again.
+  const soundedFor = useRef<object | null>(null);
+  useEffect(() => {
+    if (!done || !run.finished || !verdict || soundedFor.current === done) return;
+    soundedFor.current = done;
+    playEffect(passed ? 'success' : 'fail');
+  }, [done, run.finished, verdict, passed]);
+  useEffect(() => {
+    if (guideDone) playEffect('success');
+  }, [guideDone]);
+  /** The run whose Success or Try again over the robot was closed. */
+  const [bannerClosed, setBannerClosed] = useState<object | null>(null);
+  // The robots' motors heard as the run plays (robot B's too, in a level with two robots).
+  const soundRuns = useMemo(
+    () => (run.shown && done ? [run.shown, ...(partner ? run.partners : [])] : null),
+    [run.shown, run.partners, partner, done],
+  );
+  useMotorSound(soundRuns, run.time, run.playing);
   const zoneLabel = (zone: string) =>
     level.scene.zones.find((each) => each.id === zone)?.label ?? zone;
   /** Where the robot really stopped, of a predict level's choices: from the run, not the answer. */
@@ -599,6 +621,15 @@ export function LevelPlayer({
     const choices = level.scene.zones.filter((zone) => level.prediction!.choices.includes(zone.id));
     return zoneAt({ ...level.scene, zones: choices }, end.xMm, end.yMm);
   })();
+
+  /** The first thing a failed run missed: the hint under Try again. */
+  const failReason =
+    level.prediction && choice && choice !== level.prediction.answer
+      ? `You chose ${zoneLabel(choice)}: ${stoppedIn ? `the robot stopped in ${stoppedIn.label}.` : 'the robot stopped in none of the choices.'}`
+      : (verdict?.ended ??
+        verdict?.goals.find((goal) => !goal.ok)?.message ??
+        verdict?.notes[0] ??
+        null);
 
   return (
     <main className="learn-level" data-testid="learn-level" data-level={level.id}>
@@ -758,7 +789,7 @@ export function LevelPlayer({
               {passed ? (
                 <>
                   <p className="learn-result-title">
-                    Passed! <Stars count={verdict.stars} label="this run" />
+                    Success! <Stars count={verdict.stars} label="this run" />
                   </p>
                   <p>
                     {verdict.blocks === 1 ? 'One block' : `${verdict.blocks} blocks`}
@@ -784,7 +815,7 @@ export function LevelPlayer({
                 </>
               ) : (
                 <>
-                  <p className="learn-result-title">Not yet.</p>
+                  <p className="learn-result-title">Try again.</p>
                   {verdict.score && (
                     <p data-testid="learn-score">{scoreWords(verdict.score, run.trials.length)}</p>
                   )}
@@ -866,6 +897,27 @@ export function LevelPlayer({
               robot={robot}
               picture={run.picture}
               time={run.time}
+              overlay={
+                verdict &&
+                done &&
+                run.finished &&
+                !stepping &&
+                !stepLoading &&
+                bannerClosed !== done && (
+                  <ResultBanner
+                    passed={passed}
+                    stars={verdict.stars}
+                    hint={
+                      passed
+                        ? place.unproved || verdict.stars === 3
+                          ? 'As few blocks as it can take.'
+                          : `It can be done in ${level.best} blocks.`
+                        : (failReason ?? 'Change the blocks and press Run again.')
+                    }
+                    onClose={() => setBannerClosed(done)}
+                  />
+                )
+              }
             />
           ) : (
             <p className="learn-loading">Getting the robot ready…</p>
@@ -991,7 +1043,15 @@ export function LevelPlayer({
               </button>
             )}
             {run.state.kind === 'done' && !run.playing && (
-              <button type="button" className="button" onClick={run.replay}>
+              <button
+                type="button"
+                className="button"
+                onClick={() => {
+                  // The sign shows again at the end, even if it was closed.
+                  setBannerClosed(null);
+                  run.replay();
+                }}
+              >
                 Watch again
               </button>
             )}
@@ -1023,6 +1083,7 @@ export function LevelPlayer({
                 ))}
               </div>
             )}
+            <MotorSoundToggle />
             {/* The robot back where it starts, and the blocks as they are: before, only
                 reloading the page did this (the maintainer, 2026-12-08). Always there, so it
                 can be found before a run; it works once a run has moved the robot. */}
@@ -1130,6 +1191,16 @@ export function LevelPlayer({
             </div>
           )}
           <div ref={host} className="learn-workspace" data-testid="learn-workspace" />
+          {editor.status === 'ready' && (
+            <HistoryButtons
+              className="learn-history"
+              canUndo={editor.history.canUndo}
+              canRedo={editor.history.canRedo}
+              onUndo={editor.undo}
+              onRedo={editor.redo}
+              disabled={editing || run.state.kind === 'running' || stepping !== null}
+            />
+          )}
           {showPython && (
             <div className="learn-python" data-testid="learn-python-view">
               <div className="learn-python-head">
@@ -1288,3 +1359,51 @@ const trialSlug = (trial: Trial) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
+
+/**
+ * Success or Try again over the robot as a run's playback ends (the maintainer's ask of
+ * 2026-12-09): big, in green or orange, with a short hint under it. The verdict's full words stay
+ * beside the level's story, where a screen reader hears them.
+ */
+function ResultBanner({
+  passed,
+  stars,
+  hint,
+  onClose,
+}: {
+  passed: boolean;
+  stars: number;
+  hint: string;
+  onClose: () => void;
+}) {
+  return (
+    <div
+      className={`learn-banner ${passed ? 'learn-banner-pass' : 'learn-banner-fail'}`}
+      data-testid="learn-banner"
+      data-result={passed ? 'pass' : 'fail'}
+    >
+      <p className="learn-banner-title" aria-hidden="true">
+        {passed ? (
+          <>
+            Success! <Stars count={stars} label="this run" />
+          </>
+        ) : (
+          'Try again'
+        )}
+      </p>
+      <p className="learn-banner-hint" aria-hidden="true">
+        {hint}
+      </p>
+      <button
+        type="button"
+        className="learn-banner-close"
+        onClick={onClose}
+        title="Close"
+        data-testid="learn-banner-close"
+      >
+        <span aria-hidden="true">×</span>
+        <span className="visually-hidden">Close the {passed ? 'Success' : 'Try again'} sign</span>
+      </button>
+    </div>
+  );
+}

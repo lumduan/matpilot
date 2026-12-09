@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { PROJECT_NAME, PROJECT_STATUS } from '@/lib/project';
 import { OfflineButton } from './offline/OfflineButton';
+import { SoundMenu } from './SoundMenu';
 
 /** The full-window pages (ADR 0016, D1), and the Docs, which explain them. */
 export const PAGES = [
@@ -39,6 +40,7 @@ export function StudioBrand({
       <StudioNav current={current} heading={heading} />
       <span className="status-pill">{PROJECT_STATUS}</span>
       <OfflineButton />
+      <SoundMenu />
       {children}
     </div>
   );

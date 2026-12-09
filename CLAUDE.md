@@ -284,6 +284,16 @@ entry in [NOTICE](NOTICE).
     never silently replaces a teammate's newer file. The program file format is
     `src/lib/blocks/program-file.ts`. Robots and Mats share the Save and Load dialogs in
     `src/components/files/`.
+  - `src/lib/sound/`: the small sounds (the maintainer's ask of 2026-12-09), made as they play
+    with the Web Audio API from oscillators and noise (`synth.ts`: no sound files, nothing
+    fetched, nobody else's recording): which sound a change to the blocks makes
+    (`block-cues.ts`; `../blocks/sound-events.ts` reads Blockly's events into it, and Undo, Redo
+    and opening a program stay silent because Blockly marks their events `recordUndo` false), the
+    motors' speeds and whine during a run's playback (`motor.ts`, from the frames), the two
+    switches kept in this browser, block sounds and motor sounds, both on until switched off
+    (`settings.ts`), and the page's one AudioContext, made at the first press (`player.ts`,
+    a no-op where there is no Web Audio). The top bar's loudspeaker (`src/components/SoundMenu.tsx`)
+    and the Motor sound button beside a run's playback write the switches.
   - `src/lib/offline/`: MatPilot without the internet and installed as an app
     ([ADR 0024](docs/adr/0024-offline-app.md)): the list of the build's files and how the server
     finds a page (`files.ts`), saving a build's files checked against their hashes (`save.ts`),
@@ -299,7 +309,8 @@ entry in [NOTICE](NOTICE).
   `useRobots`, the mats in `useMats`, a run on a mat in `useMatRun`, the Path tab's moves in
   `useMatPath`, a Learn level in `useLearn` and `useLevelEditor`, recording a drive with a controller plugged into
   the computer in `useGamepad`, the levels made on the Learn pages in `useOwnLevels`, MatPilot on this device (installing, the
-  offline copy, a new version) in `useOffline`).
+  offline copy, a new version) in `useOffline`, the sound switches in `useSoundSettings`, the
+  motors heard while a run plays in `useMotorSound`).
   Components may import types and pure helpers.
 - `src/components/docs/`, `src/app/(site)/docs/`: the Docs, with screenshots in `public/docs/`.
   **Every block** (`/docs/every-block`) comes from `src/lib/blocks/reference.ts`: when you add a

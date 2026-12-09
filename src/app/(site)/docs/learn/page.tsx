@@ -63,8 +63,10 @@ export default function LearnDocs() {
             the view, pinch or scroll to zoom.
           </li>
           <li>
-            The result says what happened, for example “The robot stopped 12 cm from the Green
-            house”. Change the blocks and run again.
+            When the run ends, a sign over the robot says <strong>Success!</strong> in green, or{' '}
+            <strong>Try again</strong> in orange with what went wrong under it, for example “The
+            robot stopped 12 cm from the Green house”. The result beside the story says it all.
+            Change the blocks and run again.
           </li>
         </ol>
         <Shot
@@ -74,7 +76,7 @@ export default function LearnDocs() {
             { at: 'goal', label: 'What to do.' },
             { at: 'view', label: 'The robot on the mat, in 3D.' },
             { at: 'blocks', label: 'The blocks to use, and your program.' },
-            { at: 'result', label: 'Passed, and the stars: three for the fewest blocks.' },
+            { at: 'result', label: 'Success, and the stars: three for the fewest blocks.' },
           ]}
         />
         <ul className="doc-notes">
@@ -97,6 +99,20 @@ export default function LearnDocs() {
           </li>
           <li>
             <strong>Hints</strong> come one at a time. The last one nearly gives the answer.
+          </li>
+          <li>
+            <strong>Undo and Redo</strong>, the round arrows at the bottom of your blocks, take back
+            a change to the blocks and put it back again, as on the Blocks page (Ctrl+Z works too).
+          </li>
+          <li>
+            <strong>
+              <Icon name="sound" /> Sounds:
+            </strong>{' '}
+            a block clicks as it snaps into place, a turn’s dial clicks like a knob, a speed revs,
+            Run beeps, and a pass or a try again has its own short sound. While the run plays, you
+            hear the robot’s motors, higher as they go faster. <strong>Motor sound</strong>, beside
+            the run’s buttons, mutes the motors; the loudspeaker in the top bar switches the block
+            sounds and the motors on or off for this browser.
           </li>
           <li>
             <strong>Kinds of level:</strong> build a program; fix the bug in one; and predict, where
@@ -234,7 +250,7 @@ export default function LearnDocs() {
         </p>
         <Shot
           name="learn-tables"
-          alt="Level 13-1 after a run that delivered the blue box but did not park: the result says Not yet, with the score, 70 of 100 points, and the job left undone with its 30 points."
+          alt="Level 13-1 after a run that delivered the blue box but did not park: the result says Try again, with the score, 70 of 100 points, and the job left undone with its 30 points."
           marks={[
             { at: 'score', label: 'The score, even when the run does not pass.' },
             { at: 'table', label: 'A table as big as WRO’s, with walls round it.' },
