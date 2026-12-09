@@ -108,6 +108,20 @@ const PICTURES = {
       <path d="M4 11v1.75M9.5 11v1.75M5 8.5l1.75-2 1.75 2" />
     </>
   ),
+  /** 🔊: a loudspeaker with two waves. */
+  sound: (
+    <>
+      <path d="M2 6.25h2.5L8 3.25v9.5l-3.5-3H2z" />
+      <path d="M10.5 5.75a3.25 3.25 0 0 1 0 4.5M12.5 3.75a6 6 0 0 1 0 8.5" />
+    </>
+  ),
+  /** 🔇: the loudspeaker, crossed out. */
+  muted: (
+    <>
+      <path d="M2 6.25h2.5L8 3.25v9.5l-3.5-3H2z" />
+      <path d="M10.75 6.25l3.5 3.5M14.25 6.25l-3.5 3.5" />
+    </>
+  ),
   /** 🐇: a rabbit's head and long ears, for fast. */
   rabbit: (
     <>

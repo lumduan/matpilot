@@ -2,6 +2,7 @@
 
 import { memo, useMemo, useRef, useState } from 'react';
 import { Icon } from '@/components/Icon';
+import { MotorSoundToggle } from '@/components/SoundMenu';
 import type { MatRun, RunState } from '@/hooks/useMatRun';
 import type { RunReview } from '@/lib/sim/review';
 import type { Spread } from '@/lib/sim/spread';
@@ -331,6 +332,7 @@ export function PlaybackBar({
           </option>
         ))}
       </select>
+      <MotorSoundToggle className="button button-small" />
     </div>
   );
 }

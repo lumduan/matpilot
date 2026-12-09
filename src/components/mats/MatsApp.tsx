@@ -9,6 +9,7 @@ import { NumberField } from '@/components/robots/NumberField';
 import { StudioBrand } from '@/components/StudioNav';
 import { useGitHub } from '@/hooks/useGitHub';
 import { useMatRun } from '@/hooks/useMatRun';
+import { useMotorSound } from '@/hooks/useMotorSound';
 import { forgetMatPath, useMatPath } from '@/hooks/useMatPath';
 import { usePathPlan } from '@/hooks/usePathPlan';
 import { useMats, type MatDraft } from '@/hooks/useMats';
@@ -133,6 +134,12 @@ export function MatsApp() {
   const placement = dragging ?? mat?.placement ?? null;
   const rulesForRun = RULES_PROFILES.find((each) => each.id === mat?.rulesId) ?? null;
   const run = useMatRun(mat, robot, robot ? placement : null, rulesForRun, mats.picture);
+  // The robot's motors heard as the run plays (src/lib/sound/).
+  const soundRuns = useMemo(
+    () => (run.state.kind === 'done' ? [run.state.result] : null),
+    [run.state],
+  );
+  useMotorSound(soundRuns, run.time, run.playing);
   /** The run shown in 3D (ADR 0020, step 13b), while a run is there to show. */
   const [view3d, setView3d] = useState(false);
   const show3d = view3d && run.state.kind === 'done' && robot !== null;

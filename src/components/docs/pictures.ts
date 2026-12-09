@@ -5,7 +5,7 @@
 export const PICTURES = {
   'blocks-conditions': {
     file: 'blocks-conditions.webp',
-    width: 660,
+    width: 667,
     height: 613,
     marks: {},
   },
@@ -16,7 +16,7 @@ export const PICTURES = {
     marks: {
       search: [10.5, 26.5],
       categories: [10.4, 31.2],
-      start: [26.4, 29.4],
+      start: [26.9, 29.4],
       run: [29.5, 13.5],
       connect: [40.6, 13.5],
       devices: [39.8, 14.6],
@@ -27,7 +27,7 @@ export const PICTURES = {
       tabs: [11.2, 20.6],
       robot: [50.8, 21.0],
       panes: [80.9, 93.5],
-      help: [57.5, 2.8],
+      help: [60.5, 2.8],
     },
   },
   'blocks-port': {
@@ -38,31 +38,21 @@ export const PICTURES = {
   },
   'blocks-switch': {
     file: 'blocks-switch.webp',
-    width: 1139,
+    width: 1132,
     height: 498,
     marks: {
-      plus: [9.7, 77.0],
-      python: [80.4, 81.1],
+      plus: [9.8, 77.0],
+      python: [80.3, 81.1],
     },
   },
   'blocks-tasks': {
     file: 'blocks-tasks.webp',
-    width: 1139,
+    width: 1132,
     height: 368,
     marks: {
-      plus: [2.2, 56.2],
-      mode: [16.4, 21.2],
-      python: [80.4, 92.5],
-    },
-  },
-  'blocks-when': {
-    file: 'blocks-when.webp',
-    width: 1155,
-    height: 500,
-    marks: {
-      when: [32.9, 54.2],
-      python: [78.6, 56.1],
-      run: [92.9, 94.5],
+      plus: [2.3, 56.2],
+      mode: [16.5, 21.2],
+      python: [80.3, 92.5],
     },
   },
   'blocks-turn': {
@@ -70,6 +60,16 @@ export const PICTURES = {
     width: 351,
     height: 376,
     marks: {},
+  },
+  'blocks-when': {
+    file: 'blocks-when.webp',
+    width: 1148,
+    height: 500,
+    marks: {
+      when: [33.1, 54.2],
+      python: [78.5, 56.1],
+      run: [92.8, 94.5],
+    },
   },
   'grown-ups-ai': {
     file: 'grown-ups-ai.webp',
@@ -309,8 +309,8 @@ export const PICTURES = {
     width: 1280,
     height: 900,
     marks: {
-      pushed: [45.5, 88.6],
-      start: [22.2, 88.6],
+      pushed: [45.7, 88.9],
+      start: [22.2, 88.9],
       happened: [73.6, 75.2],
     },
   },

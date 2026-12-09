@@ -21,6 +21,7 @@ import { newDriftSeed } from '@/lib/sim/drift';
 import type { SimFile, SimResult, SimSensor } from '@/lib/sim/runner';
 import { footprint } from '@/lib/robots/shape';
 import type { MatPixels } from '@/lib/sim/sensors';
+import { playEffect } from '@/lib/sound/player';
 
 /**
  * Running a program on the mat and playing it back (ADR 0016, steps 7c and 7d). The program is
@@ -155,6 +156,8 @@ export function useMatRun(
       const runFiles = override ? (override.kind === 'file' ? override.files : null) : files;
       if (override) setSource(override);
       if ((!override && blocked) || !mat || !robot || !placement || !runFiles) return;
+      // Run's own sound, on the press itself (src/lib/sound/).
+      playEffect('start');
       setState({ kind: 'running' });
       setPlaying(false);
       setTime(0);

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import type { EditorHandle } from '@/lib/blocks/editor';
+import type { EditorHandle, EditorHistory } from '@/lib/blocks/editor';
 import type { PythonProblem } from '@/lib/blocks/from-python/tab';
 import type { GenerateOptions, GeneratedProgram } from '@/lib/blocks/generator';
 import { MAIN_TAB_NAME } from '@/lib/blocks/program-file';
@@ -10,6 +10,7 @@ import { startWorkspace, type Level } from '@/lib/learn/level';
 import { levelOffered } from '@/lib/learn/offered';
 import { programWorkspace, type WorkspaceState } from '@/lib/learn/program';
 import type { RobotProfile } from '@/lib/robots/profile';
+import { playCue, primeSound } from '@/lib/sound/player';
 
 const STILL_LOADING: readonly PythonProblem[] = [
   { from: 0, to: 0, message: 'The blocks are still loading.' },
@@ -39,6 +40,8 @@ export function useLevelEditor(
   const [state, setState] = useState<WorkspaceState | null>(null);
   /** The last change to the program as a whole (blocks made from Python), to undo. */
   const [change, setChange] = useState<string | null>(null);
+  /** Whether Undo and Redo have something to do (the buttons beside the blocks). */
+  const [history, setHistory] = useState<EditorHistory>({ canUndo: false, canRedo: false });
   const offered = useMemo(() => levelOffered(level), [level]);
   const latestSave = useRef(onSave);
   // Read once when the editor is made for this level; later changes come from the editor.
@@ -56,6 +59,7 @@ export function useLevelEditor(
   useEffect(() => {
     const element = host.current;
     if (!element || !robot) return;
+    primeSound();
     let disposed = false;
     const scheme = window.matchMedia('(prefers-color-scheme: dark)');
     const narrow = window.matchMedia('(max-width: 599px)');
@@ -83,7 +87,8 @@ export function useLevelEditor(
             if (main) latestSave.current(main);
           },
           onMeta: () => undefined,
-          onHistory: () => undefined,
+          onHistory: setHistory,
+          onCue: playCue,
           onTabs: () => undefined,
           // A level has one tab: its name says nothing here.
           onProgramChange: (message) =>
@@ -124,6 +129,7 @@ export function useLevelEditor(
       editor.current = null;
       setStatus('loading');
       setChange(null);
+      setHistory({ canUndo: false, canRedo: false });
     };
   }, [host, level, robot, offered]);
 
@@ -166,6 +172,9 @@ export function useLevelEditor(
     setChange(null);
   }, []);
   const dismissChange = useCallback(() => setChange(null), []);
+  // Undo and Redo of the blocks, as on the Blocks page.
+  const undo = useCallback(() => editor.current?.undo(), []);
+  const redo = useCallback(() => editor.current?.redo(), []);
   // Step through a run (ADR 0028).
   const showSteps = useCallback<EditorHandle['showSteps']>(
     (running, counts) => editor.current?.showSteps(running, counts),
@@ -198,6 +207,9 @@ export function useLevelEditor(
     change,
     undoChange,
     dismissChange,
+    history,
+    undo,
+    redo,
     showSteps,
     onBlockTap,
     blockWords,

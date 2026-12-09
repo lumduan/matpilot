@@ -35,6 +35,8 @@ import { sameRobot } from '../robots/profile';
 import { DEVICE_TYPES, type DeviceType } from './pybricks';
 import { ensureRequiredBlocks, registerBlocks } from './register';
 import { registerSearchCategory } from './search';
+import { watchBlockSounds } from './sound-events';
+import type { BlockCue } from '../sound/block-cues';
 import {
   deleteSharedVariable as deleteShared,
   syncSharedVariables,
@@ -136,6 +138,8 @@ export interface EditorOptions {
    * (ADR 0026) runs with run_task, on its own radio channels.
    */
   readonly generate?: Omit<GenerateOptions, 'robot'>;
+  /** Hears the small sound each change to the blocks makes (./sound-events.ts). */
+  readonly onCue?: (cue: BlockCue) => void;
 }
 
 export interface EditorHistory {
@@ -568,6 +572,7 @@ export function createEditor(options: EditorOptions): EditorHandle {
     linkTab(workspace, () => programTabs, actions);
     watchSharedVariables(workspace);
     workspace.addChangeListener(Blockly.Events.disableOrphans);
+    if (options.onCue) watchBlockSounds(workspace, options.onCue);
     workspace.addChangeListener((event) => {
       if (!event.isUiEvent) schedule();
     });

@@ -30,6 +30,7 @@ import { PythonEditPane } from './PythonEditPane';
 import { RobotPicker } from './RobotPicker';
 import { SaveDialog } from './SaveDialog';
 import { TabBar } from './TabBar';
+import { HistoryButtons } from '../HistoryButtons';
 
 // The AI helper (ADR 0015) loads only when its panel opens.
 const AiPanel = dynamic(() => import('./AiPanel').then((module) => module.AiPanel), {
@@ -638,30 +639,12 @@ export function BlocksApp() {
               inert={view === 'python'}
             />
             {view === 'blocks' && editorReady && !editing && (
-              <div className="history-buttons" role="group" aria-label="Undo and redo">
-                <button
-                  type="button"
-                  className="history-button"
-                  onClick={editor.undo}
-                  disabled={!editor.history.canUndo}
-                  title={`Undo (${mod}Z)`}
-                  data-testid="undo"
-                >
-                  <UndoIcon />
-                  <span className="visually-hidden">Undo</span>
-                </button>
-                <button
-                  type="button"
-                  className="history-button"
-                  onClick={editor.redo}
-                  disabled={!editor.history.canRedo}
-                  title={`Redo (${mod}${mac ? '⇧Z' : 'Y'})`}
-                  data-testid="redo"
-                >
-                  <UndoIcon redo />
-                  <span className="visually-hidden">Redo</span>
-                </button>
-              </div>
+              <HistoryButtons
+                canUndo={editor.history.canUndo}
+                canRedo={editor.history.canRedo}
+                onUndo={editor.undo}
+                onRedo={editor.redo}
+              />
             )}
           </div>
           {view === 'python' && (
@@ -1077,28 +1060,6 @@ function NewIcon() {
         fill="none"
         stroke="currentColor"
         strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function UndoIcon({ redo = false }: { redo?: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="22"
-      height="22"
-      aria-hidden="true"
-      focusable="false"
-      style={redo ? { transform: 'scaleX(-1)' } : undefined}
-    >
-      <path
-        d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.2"
         strokeLinecap="round"
         strokeLinejoin="round"
       />

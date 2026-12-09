@@ -44,6 +44,7 @@ import { footprint } from '@/lib/robots/shape';
 import { runOnMat, runTeamOnMat } from '@/lib/sim/run';
 import type { SimFile, SimResult } from '@/lib/sim/runner';
 import type { TeamResult } from '@/lib/sim/team';
+import { playEffect } from '@/lib/sound/player';
 import { downloadBlob, downloadTextFile } from './downloadFile';
 import { loadBoxTable } from './useLdrawBoxes';
 
@@ -352,6 +353,8 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
       } | null = null,
     ) => {
       if (!robot) return;
+      // Run's own sound (src/lib/sound/); Step by step's run makes none.
+      playEffect('start');
       setState({ kind: 'running' });
       setPlaying(false);
       setTime(0);

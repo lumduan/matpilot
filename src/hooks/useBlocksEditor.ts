@@ -27,6 +27,7 @@ import {
   type ProgramMeta,
 } from '@/lib/blocks/program-meta';
 import { HANDOFF_KEY, type ProgramHandoff } from '@/lib/sim/handoff';
+import { playCue, primeSound } from '@/lib/sound/player';
 import { downloadTextFile } from './downloadFile';
 
 /** The program in tabs (ADR 0013): `{ tabs: [{ name, workspace }], active }`. */
@@ -182,6 +183,7 @@ export function useBlocksEditor(
   useEffect(() => {
     const element = host.current;
     if (!element) return;
+    primeSound();
     let disposed = false;
     const scheme = window.matchMedia('(prefers-color-scheme: dark)');
     const onScheme = () => editor.current?.setDark(scheme.matches);
@@ -209,6 +211,7 @@ export function useBlocksEditor(
           onHistory: setHistory,
           onTabs: (list, active) => setTabs({ list, active }),
           onProgramChange: (message) => latestOnProgramChange.current(message),
+          onCue: playCue,
         });
         editor.current = handle;
         handle.setPortHints(latestHints.current);

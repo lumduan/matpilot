@@ -1883,6 +1883,85 @@ code {
   background: var(--warn-bg);
 }
 
+/* The top bar's Sounds menu (src/components/SoundMenu.tsx): a round loudspeaker, and two
+   switches under it. */
+.sound-menu {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.sound-button {
+  display: inline-grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  list-style: none;
+}
+
+.sound-button::-webkit-details-marker {
+  display: none;
+}
+
+.sound-button:hover,
+.sound-menu[open] .sound-button {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.sound-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sound-button .icon {
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0;
+}
+
+.sound-menu-panel {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  z-index: 120;
+  display: grid;
+  gap: 0.5rem;
+  width: max-content;
+  max-width: min(18rem, calc(100vw - 2rem));
+  padding: 0.6rem 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 18%);
+}
+
+.sound-switch {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sound-switch input {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0.15rem 0 0;
+  flex: none;
+}
+
+.sound-switch small {
+  display: block;
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 0.8rem;
+}
+
 .offline-dialog {
   display: grid;
   gap: 1rem;
@@ -6380,6 +6459,120 @@ code {
   color: var(--warn-text);
 }
 
+/* Success or Try again over the robot as a run's playback ends: big, green or orange, white
+   words (5:1 or more on both), a short hint under it, and × to close it. */
+.learn-banner {
+  position: absolute;
+  top: 0.75rem;
+  left: 50%;
+  z-index: 4;
+  display: grid;
+  gap: 0.15rem;
+  width: max-content;
+  max-width: min(26rem, calc(100% - 1.5rem));
+  padding: 0.55rem 2.4rem 0.6rem 1.1rem;
+  border-radius: 0.9rem;
+  color: #fff;
+  text-align: center;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 25%);
+  transform: translateX(-50%);
+  animation: learn-banner-in 0.28s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.learn-banner-pass {
+  background: #15803d;
+}
+
+.learn-banner-fail {
+  background: #c2410c;
+}
+
+.learn-banner p {
+  margin: 0;
+}
+
+.learn-banner-title {
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+}
+
+.learn-banner-title .learn-stars {
+  font-size: 1.2rem;
+  vertical-align: 0.15em;
+}
+
+.learn-banner .learn-star-on {
+  color: #ffd84d;
+}
+
+.learn-banner .learn-star-off {
+  color: rgb(255 255 255 / 40%);
+}
+
+.learn-banner-hint {
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.learn-banner-close {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.4rem;
+  display: inline-grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 18%);
+  color: #fff;
+  font: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.learn-banner-close:hover {
+  background: rgb(255 255 255 / 32%);
+}
+
+.learn-banner-close:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 1px;
+}
+
+@keyframes learn-banner-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.7);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .learn-banner {
+    animation: none;
+  }
+}
+
+@media (max-width: 599px) {
+  .learn-banner-title {
+    font-size: 1.3rem;
+  }
+
+  .learn-banner-hint {
+    font-size: 0.82rem;
+  }
+}
+
 .learn-stage {
   display: flex;
   flex-direction: column;
@@ -6792,6 +6985,32 @@ g.mp-step-count text {
   }
 }
 
+/* A level's Undo and Redo: at the bottom of the blocks, left of Blockly's zoom buttons, at every
+   width (a level's blocks are short on a laptop, so the zoom buttons reach its top right too), and
+   above the Python when it opens under the blocks. When it opens beside them, the blocks are so
+   narrow that side by side the buttons reached over the level's own blocks (where-5's "drive to"):
+   there they stand one above the other, in the strip beside the zoom buttons. Above Blockly's
+   flyout (its z-index is 20), so a long block of the level's never hides them. */
+.learn-blocks .learn-history {
+  top: auto;
+  right: 6.5rem;
+  bottom: 1.75rem;
+  z-index: 25;
+}
+
+@media (max-width: 899px) {
+  .learn-blocks.learn-blocks-python .learn-history {
+    bottom: calc(45% + 1.75rem);
+  }
+}
+
+@media (min-width: 900px) {
+  .learn-blocks.learn-blocks-python .learn-history {
+    flex-direction: column;
+    right: calc(42% + 5.25rem);
+  }
+}
+
 .learn-loading {
   margin: auto;
   color: var(--muted);
@@ -7190,6 +7409,23 @@ div.injectionDiv .blocklyZoom > svg > image,
 div.injectionDiv .blocklyTrash > image,
 div.injectionDiv .blocklyTrashLid {
   opacity: 0.75;
+}
+
+/* The box a number or word is typed into on a block (Blockly's widget): dark text on white, as
+   the field looks before it is pressed, and a pale yellow selection. It was Blockly's grey text
+   (#575e75) under Chrome's strong blue selection, about 2:1, and in dark mode on Chrome's dark
+   grey box too (the maintainer, 2026-12-09). `:root` outweighs Blockly's own rule, which names
+   the renderer and theme and is added after this file. */
+:root .blocklyWidgetDiv input.blocklyHtmlInput {
+  color: #111418;
+  background-color: #fff;
+  caret-color: #1f6feb;
+  color-scheme: light;
+}
+
+:root .blocklyWidgetDiv input.blocklyHtmlInput::selection {
+  color: #111418;
+  background-color: #ffd84d;
 }
 
 /* Blockly's keyboard focus ring: its yellow was 1.1:1 on the light workspace. */

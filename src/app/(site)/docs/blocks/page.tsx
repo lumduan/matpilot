@@ -60,6 +60,12 @@ export default function BlocksDocs() {
           in. The page lists such blocks under <strong>Not running</strong>; tap one to find it.
         </p>
         <p className="doc-tip">
+          Building makes small sounds: a click as a block snaps into place, a softer knock when it
+          is put down on its own, a knob’s click as a turn or a number changes, a rev for a speed,
+          and a tap for a choice. Undo makes none. The loudspeaker in the top bar switches them off
+          (and the robot’s motor sounds on the Learn and Mats pages) for this browser.
+        </p>
+        <p className="doc-tip">
           With a hub connected, MatPilot checks that every motor and sensor your program uses is
           plugged into its port. If one is missing, it says which port and which block, and{' '}
           <strong>Run</strong> waits until you plug it in or choose another port.
