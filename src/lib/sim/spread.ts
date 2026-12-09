@@ -1,7 +1,8 @@
 /**
  * How sure is the robot (ADR 0016): where the real robot may end, from its measured drift. The
- * run on the mat is exact; a real robot is not. This replays the run's path many times, each
- * time as a slightly different robot, and counts where those pretend runs end.
+ * run on the mat is exact (unless it drives like a real robot: ./drift.ts draws one such robot
+ * inside the run, by this model); a real robot is not. This replays the run's path many times,
+ * each time as a slightly different robot, and counts where those pretend runs end.
  *
  * The model (a choice, not a measurement; the robot's drift fields are typical errors):
  * - "drift per metre" d mm: each pretend run drives (1 + a) times as far as the program asks,
@@ -22,6 +23,7 @@ import { areaPolygon, matPolygon, normalHeading } from '../mats/pose';
 import type { RobotProfile } from '../robots/profile';
 import { footprint } from '../robots/shape';
 import type { Frame, Pose } from './engine';
+import { normal, seededRandom as random } from './random';
 
 /** How many pretend runs. */
 export const SPREAD_RUNS = 100;
@@ -48,24 +50,6 @@ export interface Spread {
   readonly leftMat: number;
   /** The drift it used (`null`: not measured, so no error). */
   readonly drift: { readonly perMetreMm: number | null; readonly per90Deg: number | null };
-}
-
-/** A small seeded random number generator (mulberry32), so the same run shows the same spread. */
-function random(seed: number) {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-/** A normal distribution's draw (Box–Muller). */
-function normal(next: () => number) {
-  const u = Math.max(next(), 1e-12);
-  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * next());
 }
 
 const RAD = Math.PI / 180;

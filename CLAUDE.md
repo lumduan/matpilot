@@ -234,7 +234,9 @@ entry in [NOTICE](NOTICE).
     and 7d): the engine on a virtual clock (`engine.ts`, citing the firmware), the sensors on the
     mat (`sensors.ts`: the colour sensor's firmware steps, each cited, from the picture at
     1 px/mm; distance and touch against the mat's edges and solid objects), how sure a run is
-    (`spread.ts`: seeded pretend runs from the robot's drift), the simulated `pybricks`
+    (`spread.ts`: seeded pretend runs from the robot's drift), driving like a real robot
+    (`drift.ts`, ADR 0027 17a: off by default, one seeded wrong robot inside the run; the gyro
+    that `hub.imu.heading()` and `use_gyro` read is real in every run), the simulated `pybricks`
     package in Python (`pybricks.ts`: when a block generates a new Pybricks name, add it here
     too; the generator tests run every block's Python through it; `run_task` and `multitask` run
     there by Pybricks' rules, ADR 0025 step 15a, tested in `tasks.test.ts`; `pybricks.messaging`'s

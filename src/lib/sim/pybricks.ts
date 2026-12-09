@@ -52,6 +52,18 @@
  * The hub's loop has no clock of its own; here each round of `run_task` takes 5 ms of virtual
  * time, the engine's step (./engine.ts), so `wait(1)` inside a task takes up to 5 ms.
  *
+ * The gyro (ADR 0027, step 17a; how it moves is in ./engine.ts's header): `hub.imu.heading()` is
+ * the heading the robot really turned, as a float
+ * ([pb_type_imu.c#L299-L303](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/common/pb_type_imu.c#L299-L303));
+ * `reset_heading(angle)` needs its angle, and raises OSError while a drive base that uses the gyro
+ * is driving or holding
+ * ([pb_type_imu.c#L320-L335](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/common/pb_type_imu.c#L320-L335));
+ * `DriveBase.use_gyro(use_gyro)` turns the drive base's gyro on or off
+ * ([pb_type_drivebase.c#L450-L464](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/robotics/pb_type_drivebase.c#L450-L464));
+ * `DriveBase.reset(distance=0, angle=0)` takes both
+ * ([pb_type_drivebase.c#L46-L58](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/robotics/pb_type_drivebase.c#L46-L58)).
+ * The other IMU readings stay those of a hub lying still and flat.
+ *
  * Step by step (ADR 0028, step 18b): the marked copy of a block program
  * (../blocks/generator.ts, `SteppedProgram`) calls `_mp_step(n, …)` before each block's code, a
  * builtin that `_steps.py` installs when the runner asks (./runner.ts). It notes the step, the
@@ -607,16 +619,19 @@ class DriveBase:
         return _tasks.until(_sim.drive_done, _sim.drive_stop, self._owner, None, 'drive') if wait else None
 
     def straight(self, distance, then=Stop.HOLD, wait=True):
+        # Stop.HOLD and Stop.NONE end the move with its control on (./engine.ts, the gyro).
+        hold = then == Stop.HOLD or then == Stop.NONE
         if _tasks.active():
-            _sim.drive_straight(distance, False)
+            _sim.drive_straight(distance, False, hold)
             return self._await(wait)
-        _sim.drive_straight(distance, wait)
+        _sim.drive_straight(distance, wait, hold)
 
     def turn(self, angle, then=Stop.HOLD, wait=True):
+        hold = then == Stop.HOLD or then == Stop.NONE
         if _tasks.active():
-            _sim.drive_turn(angle, False)
+            _sim.drive_turn(angle, False, hold)
             return self._await(wait)
-        _sim.drive_turn(angle, wait)
+        _sim.drive_turn(angle, wait, hold)
 
     def curve(self, radius, angle, then=Stop.HOLD, wait=True):
         _sim.unsupported('curve')
@@ -654,7 +669,8 @@ class DriveBase:
         return (round(_sim.drive_distance()), 0, round(_sim.drive_angle()), 0)
 
     def reset(self, distance=0, angle=0):
-        _sim.drive_reset()
+        # With the gyro, the gyro's heading is set to the angle too (./engine.ts).
+        _sim.drive_reset(distance, angle)
 
     def done(self):
         _sim.tick()
@@ -665,7 +681,8 @@ class DriveBase:
         return bool(_sim.drive_stalled())
 
     def use_gyro(self, use_gyro):
-        pass
+        # Its heading, for its control and for angle() and state(), is then the gyro's (./engine.ts).
+        _sim.drive_use_gyro(bool(use_gyro))
 `;
 
 const HUBS = `import _sim
@@ -750,11 +767,14 @@ class _IMU:
         return Side.TOP
 
     def heading(self):
+        # The heading the robot really turned, clockwise positive, as a float (./engine.ts).
         _sim.tick()
-        return 0
+        return float(_sim.gyro_heading())
 
-    def reset_heading(self, angle=0):
-        pass
+    def reset_heading(self, angle):
+        if _sim.gyro_in_use():
+            raise OSError("Can't reset heading while gyro in use. Stop driving first.")
+        _sim.gyro_reset(angle)
 
     def ready(self):
         return True

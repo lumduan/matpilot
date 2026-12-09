@@ -57,9 +57,45 @@
  * slip (they keep turning, so a motor never reports a stall here). A glancing touch slides along
  * the wall instead. That the real robot lies flat is mechanics, checked on the real mat
  * (docs/compatibility.md).
+ *
+ * Driving like a real robot (ADR 0027, step 17a; `drift` in the constructor, ./drift.ts): the
+ * robot moves by what its wheels did as one slightly wrong robot would, forward × (1 + a) and
+ * turn × (1 + b) + k × |forward|, so the motors' angles, and the drive base's distance and angle
+ * without the gyro, keep reporting what the wheels turned and drift from where it really is.
+ * Without it (`null`) a run is exact, as before.
+ *
+ * The gyro, in every run (Pybricks facts at v4.1.3, commit c860b6a):
+ * - `hub.imu.heading()` is the heading the robot really turned since the start, or since it was
+ *   set: the hub's 3D heading
+ *   (https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/src/imu.c#L686-L688),
+ *   clockwise positive ("Heading is defined as clockwise positive", #L671; the hub's x axis as
+ *   atan2(−y, x), #L240-L262), so the MAT frame's counter-clockwise turn is negated; times (1 + g)
+ *   when it drives like a real robot. A wall or an object that turns the robot turns the gyro too.
+ * - It cannot be set while a drive base that uses it is driving or holding
+ *   (https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/common/pb_type_imu.c#L320-L335,
+ *   https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/src/drivebase.c#L938-L958).
+ *   A move's control stays on after it ends with Stop.HOLD or Stop.NONE ("CONTINUE")
+ *   (https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/src/control.c#L28-L37,
+ *   #L348-L367; https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/parameters/pb_type_stop.c#L38-L48),
+ *   and stop() ends it.
+ * - DriveBase.use_gyro(True) stops the drive base when it changes
+ *   (https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/src/drivebase.c#L374-L399)
+ *   and makes its heading the gyro's, both for its control and for angle() and state()
+ *   ("Optionally use gyro to override the heading source":
+ *   https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/src/drivebase.c#L180-L189,
+ *   read by pbio_drivebase_get_state_user at #L855-L869); its distance stays the wheels'.
+ * - DriveBase.reset(distance, angle) sets the gyro's heading to `angle` too, when the drive base
+ *   uses it (https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/src/drivebase.c#L893-L936).
+ * Here a drive base that uses the gyro steers its wheels so that each step the gyro changes by what
+ * its reference does (`steerByGyro`): its turns end where the gyro says and its straight lines
+ * hold the gyro's heading, so a drifting robot's turn error b and creep k are gone and only g and
+ * a are left. Where the program's wheel numbers differ from the robot's, the gyro corrects its
+ * turns, as it would on the mat. As without the gyro, it does not fight a turn that a wall or an
+ * object gives the robot (it takes the new heading as its own).
  */
 import type { PortName } from '../blocks/pybricks';
 import { contactWith, type Footprint } from '../physics/footprint';
+import { driftMove, wheelsMove, type DriftModel } from './drift';
 import type { ObjectPose } from '../physics/world';
 import type { MovingGeometry, RobotRect } from '../ldraw/moving';
 
@@ -258,6 +294,10 @@ interface DriveState {
   /** Distance (mm) and heading (° clockwise) the drive base counts, from its motors. */
   distanceZero: number;
   headingZero: number;
+  /** DriveBase.use_gyro(True): its heading is the gyro's (see the file's header). */
+  gyro: boolean;
+  /** Its last move ended with its control on (Stop.HOLD or Stop.NONE): it holds. */
+  holding: boolean;
   command:
     | { readonly kind: 'idle' }
     | {
@@ -267,6 +307,8 @@ interface DriveState {
         startHeading: number;
         readonly distance: Ramp | null;
         readonly heading: Ramp | null;
+        /** It ends with its control on: Stop.HOLD (the default) or Stop.NONE. */
+        readonly hold: boolean;
       }
     | {
         readonly kind: 'drive';
@@ -321,6 +363,10 @@ export class Simulation {
   private partDepths: number[] = [];
   /** Motors whose claw let go this step: what it held counts again from the next step. */
   private readonly released = new Set<PortName>();
+  /** The heading the robot started with, MAT frame: the gyro counts from it. */
+  private readonly startHeading: number;
+  /** What the gyro takes off its count, degrees clockwise: set by reset_heading(). */
+  private gyroOffset = 0;
 
   constructor(
     private readonly robot: SimRobot,
@@ -330,8 +376,11 @@ export class Simulation {
     private readonly walls: { readonly widthMm: number; readonly heightMm: number } | null = null,
     /** Solid objects and stalls (ADR 0020, step 13a); `null`: as before, nothing stalls. */
     private readonly physics: SimPhysics | null = null,
+    /** Driving like a real robot (ADR 0027, step 17a; ./drift.ts); `null`: exact, as before. */
+    private readonly drift: DriftModel | null = null,
   ) {
     this.pose = { x: start.xMm, y: start.yMm, heading: start.headingDeg };
+    this.startHeading = start.headingDeg;
     this.record();
   }
 
@@ -576,6 +625,8 @@ export class Simulation {
       settings: { ...settings },
       distanceZero: 0,
       headingZero: 0,
+      gyro: false,
+      holding: false,
       command: { kind: 'idle' },
       speedNow: 0,
       turnNow: 0,
@@ -599,7 +650,8 @@ export class Simulation {
     return { distance: (left + right) / 2 / perMm, heading: (left - right) / 2 / perTurn };
   }
 
-  straight(distance: number, wait: boolean): void {
+  /** `hold`: it ends with its control on (Stop.HOLD, the default, or Stop.NONE). */
+  straight(distance: number, wait: boolean, hold = true): void {
     const drive = this.driveBase();
     this.takeMotors(drive);
     const now = this.counted(drive);
@@ -614,11 +666,12 @@ export class Simulation {
         acceleration: drive.settings.straightAcceleration,
       },
       heading: null,
+      hold,
     };
     if (wait) this.advanceUntil(() => drive.command.kind !== 'move');
   }
 
-  turn(angle: number, wait: boolean): void {
+  turn(angle: number, wait: boolean, hold = true): void {
     const drive = this.driveBase();
     this.takeMotors(drive);
     const now = this.counted(drive);
@@ -633,6 +686,7 @@ export class Simulation {
         speed: drive.settings.turnRate,
         acceleration: drive.settings.turnAcceleration,
       },
+      hold,
     };
     if (wait) this.advanceUntil(() => drive.command.kind !== 'move');
   }
@@ -650,6 +704,7 @@ export class Simulation {
   stopDrive(): void {
     const drive = this.driveBase();
     drive.command = { kind: 'idle' };
+    drive.holding = false;
     drive.speedNow = 0;
     drive.turnNow = 0;
     for (const port of [drive.left, drive.right]) this.motor(port).speed = 0;
@@ -684,16 +739,46 @@ export class Simulation {
     return this.counted(drive).distance - drive.distanceZero;
   }
 
+  /** DriveBase.angle(): with the gyro, the gyro's heading (see the file's header). */
   driveAngle(): number {
     const drive = this.driveBase();
+    if (drive.gyro) return this.gyroHeading();
     return this.counted(drive).heading - drive.headingZero;
   }
 
-  resetDrive(): void {
+  /** DriveBase.reset(distance, angle): it then reports these; with the gyro, so does the gyro. */
+  resetDrive(distance = 0, angle = 0): void {
     const drive = this.driveBase();
     const now = this.counted(drive);
-    drive.distanceZero = now.distance;
-    drive.headingZero = now.heading;
+    drive.distanceZero = now.distance - distance;
+    drive.headingZero = now.heading - angle;
+    if (drive.gyro) this.resetGyro(angle);
+  }
+
+  /** DriveBase.use_gyro(): changing it stops the drive base (see the file's header). */
+  useGyro(on: boolean): void {
+    const drive = this.driveBase();
+    if (drive.gyro === on) return;
+    this.stopDrive();
+    drive.gyro = on;
+  }
+
+  // --- The gyro ------------------------------------------------------------------------------
+
+  /** hub.imu.heading(): degrees clockwise since the start or the last reset (the file's header). */
+  gyroHeading(): number {
+    return (1 + (this.drift?.g ?? 0)) * (this.startHeading - this.pose.heading) - this.gyroOffset;
+  }
+
+  /** hub.imu.reset_heading(angle): the gyro reads `angle` now. */
+  resetGyro(angle: number): void {
+    this.gyroOffset += this.gyroHeading() - angle;
+  }
+
+  /** A drive base that uses the gyro is driving or holding: the gyro cannot be reset. */
+  gyroInUse(): boolean {
+    const drive = this.drive;
+    return drive !== null && drive.gyro && (drive.command.kind !== 'idle' || drive.holding);
   }
 
   // --- The clock -----------------------------------------------------------------------------
@@ -784,17 +869,27 @@ export class Simulation {
       const command = drive.command;
       let speedRef = 0;
       let turnRef = 0;
+      /** With the gyro: how far its heading should turn this step, degrees clockwise. */
+      let gyroTurn = 0;
       if (command.kind === 'move') {
         const elapsed = (t1 - command.t0) / 1000;
         if (command.distance) distance = command.startDistance + rampAt(command.distance, elapsed);
         if (command.heading) heading = command.startHeading + rampAt(command.heading, elapsed);
+        if (command.heading) {
+          // What its reference does this step: a step the trajectory waited is not turned again.
+          const was = (this.time - command.t0) / 1000;
+          gyroTurn = rampAt(command.heading, elapsed) - rampAt(command.heading, was);
+        }
         speedRef = command.distance ? rampSpeedAt(command.distance, elapsed) : 0;
         turnRef = command.heading ? rampSpeedAt(command.heading, elapsed) : 0;
         const total = Math.max(
           command.distance ? rampSeconds(command.distance) : 0,
           command.heading ? rampSeconds(command.heading) : 0,
         );
-        if (elapsed >= total) drive.command = { kind: 'idle' };
+        if (elapsed >= total) {
+          drive.command = { kind: 'idle' };
+          drive.holding = command.hold;
+        }
       } else {
         const s = drive.settings;
         const ds = s.straightAcceleration * dt;
@@ -803,9 +898,11 @@ export class Simulation {
         drive.turnNow += Math.max(-dh, Math.min(dh, command.turnRate - drive.turnNow));
         distance += drive.speedNow * dt;
         heading += drive.turnNow * dt;
+        gyroTurn = drive.turnNow * dt;
         speedRef = drive.speedNow;
         turnRef = drive.turnNow;
       }
+      if (drive.gyro) heading = this.steerByGyro(drive, distance, gyroTurn, before);
       reference.set(drive.left, speedRef * perMm + turnRef * perTurn);
       reference.set(drive.right, speedRef * perMm - turnRef * perTurn);
       const left = this.motor(drive.left);
@@ -822,21 +919,9 @@ export class Simulation {
       }
     }
 
-    // The robot moves by what its own wheels did.
-    const travel = (port: PortName) => {
-      const motor = this.motors.get(port);
-      if (!motor) return 0;
-      const turned = motor.angle - (before.get(port) ?? motor.angle);
-      // The program's degrees to the shaft's, then to the wheel's forward.
-      const shaft = motor.counterclockwise ? -turned : turned;
-      const mirrored = (port === this.robot.left ? 'left' : 'right') === this.robot.mirrored;
-      const forward = mirrored ? -shaft : shaft;
-      return (forward * Math.PI * this.robot.wheelDiameterMm) / 360;
-    };
-    const sLeft = travel(this.robot.left);
-    const sRight = travel(this.robot.right);
-    const forward = (sLeft + sRight) / 2;
-    const turn = (sRight - sLeft) / this.robot.trackMm; // radians, counter-clockwise
+    // The robot moves by what its own wheels did (as a slightly wrong robot, when it drives like
+    // a real one: ./drift.ts).
+    const { forward, turn } = this.moved(before, (port) => this.motors.get(port)?.angle);
     const mid = (this.pose.heading * Math.PI) / 180 + turn / 2;
     const next = {
       x: this.pose.x + forward * Math.cos(mid),
@@ -858,6 +943,66 @@ export class Simulation {
       this.blockWheels(before, reference, pose, ms, t1, held);
       finish();
     };
+  }
+
+  /**
+   * How far the robot really moves, mm along its heading, and turns, radians counter-clockwise,
+   * when its motors turn from `before` to `angle(port)`: what its wheels did, as a slightly wrong
+   * robot when it drives like a real one (./drift.ts).
+   */
+  private moved(
+    before: ReadonlyMap<PortName, number>,
+    angle: (port: PortName) => number | undefined,
+  ): { forward: number; turn: number } {
+    const travel = (port: PortName) => {
+      const motor = this.motors.get(port);
+      const now = angle(port);
+      if (!motor || now === undefined) return 0;
+      const turned = now - (before.get(port) ?? now);
+      // The program's degrees to the shaft's, then to the wheel's forward.
+      const shaft = motor.counterclockwise ? -turned : turned;
+      const mirrored = (port === this.robot.left ? 'left' : 'right') === this.robot.mirrored;
+      const forward = mirrored ? -shaft : shaft;
+      return (forward * Math.PI * this.robot.wheelDiameterMm) / 360;
+    };
+    const sLeft = travel(this.robot.left);
+    const sRight = travel(this.robot.right);
+    // Radians, counter-clockwise.
+    return driftMove(this.drift, (sLeft + sRight) / 2, (sRight - sLeft) / this.robot.trackMm);
+  }
+
+  /**
+   * A drive base that uses the gyro (see the file's header): the heading, in the degrees it counts
+   * from its motors, that turns the robot so that its gyro changes by `gyroTurn` this step, while
+   * its distance goes to `distance`. Each step's turn is worked out from the wheels as they would
+   * turn, so a drifting robot's turn error and creep are made good at once.
+   */
+  private steerByGyro(
+    drive: DriveState,
+    distance: number,
+    gyroTurn: number,
+    before: ReadonlyMap<PortName, number>,
+  ): number {
+    const perMm = 360 / (Math.PI * drive.wheelDiameterMm);
+    const perTurn = drive.trackMm / drive.wheelDiameterMm;
+    const counted = this.counted(drive).heading;
+    // The robot's turn this step, radians counter-clockwise, for a heading the drive base counts.
+    const turnFor = (heading: number) =>
+      this.moved(before, (port) =>
+        port === drive.left
+          ? distance * perMm + heading * perTurn
+          : port === drive.right
+            ? distance * perMm - heading * perTurn
+            : this.motors.get(port)?.angle,
+      ).turn;
+    // The gyro counts clockwise, (1 + g) times the real turn.
+    const wanted = (-gyroTurn / (1 + (this.drift?.g ?? 0))) * RAD;
+    const at = turnFor(counted);
+    // The turn is linear in the heading: one more degree turns it by `slope`.
+    const slope = turnFor(counted + 1) - at;
+    // The drive base's motors are not the robot's wheels: they cannot turn it.
+    if (Math.abs(slope) < 1e-12) return counted;
+    return counted + (wanted - at) / slope;
   }
 
   /** The robot's outline's corners at `pose`, MAT frame. */
@@ -1188,9 +1333,14 @@ export class Simulation {
   ): void {
     const dt = ms / 1000;
     const prev = this.pose;
-    const turn = (pose.heading - prev.heading) * RAD;
-    const mid = prev.heading * RAD + turn / 2;
-    const forward = (pose.x - prev.x) * Math.cos(mid) + (pose.y - prev.y) * Math.sin(mid);
+    const really = (pose.heading - prev.heading) * RAD;
+    const mid = prev.heading * RAD + really / 2;
+    // What the wheels did for what the robot did (a drifting robot's wheels: ./drift.ts).
+    const { forward, turn } = wheelsMove(
+      this.drift,
+      (pose.x - prev.x) * Math.cos(mid) + (pose.y - prev.y) * Math.sin(mid),
+      really,
+    );
     const half = this.robot.trackMm / 2;
     const achieved = new Map<PortName, number>([
       [this.robot.left, forward - turn * half],

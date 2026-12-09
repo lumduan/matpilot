@@ -21,6 +21,7 @@ import {
   type WallName,
 } from './engine';
 import { place } from '../geometry/rect';
+import { drawDrift, type DriftInput, type DriftModel } from './drift';
 import { PYBRICKS_FILES, STEPS_MODULE, simModule } from './pybricks';
 import { isStepMarkerLine } from '../blocks/steps';
 import {
@@ -94,6 +95,11 @@ export interface SimInput {
    * the moment it connects. Absent or `null`: the program cannot use a controller on the mat.
    */
   readonly controller?: ControllerTape | null;
+  /**
+   * Drive like a real robot (ADR 0027, step 17a; ./drift.ts): the robot this seed draws from the
+   * robot's drift. Absent or `null`: the run is exact, as before.
+   */
+  readonly drift?: DriftInput | null;
 }
 
 export interface SimSensor {
@@ -224,6 +230,8 @@ export interface SimResult {
   readonly stepsCut?: boolean;
   /** With `steps`: each sensor's reading when it changed, the first MAX_READINGS. */
   readonly readings?: readonly SensorReading[];
+  /** Only when it drove like a real robot (ADR 0027, 17a): the robot its seed drew. */
+  readonly drift?: DriftModel;
 }
 
 /** MicroPython's loader (@micropython/micropython-webassembly-pyscript). */
@@ -311,6 +319,8 @@ const READ_ONLY_CALLS = new Set([
   'drive_distance',
   'drive_angle',
   'drive_done',
+  'gyro_heading',
+  'gyro_in_use',
   'sensor_color',
   'sensor_hsv',
   'sensor_value',
@@ -429,12 +439,14 @@ export async function startProgram(
     physics
       ? [...physics.fixed.map((each) => each.footprint), ...(pushable?.footprints() ?? [])]
       : input.mat.objects;
+  const drift = input.drift ? drawDrift(input.drift) : null;
   const sim = new Simulation(
     input.robot,
     input.start,
     input.timeLimitMs,
     input.mat.walls === true ? { widthMm: input.mat.widthMm, heightMm: input.mat.heightMm } : null,
     physics,
+    drift,
   );
   const events: SimEvent[] = [];
   const errors: string[] = [];
@@ -649,10 +661,12 @@ export async function startProgram(
       };
       sim.addDrive(asPort(left), asPort(right), Number(wheel), Number(track), input.driveSpeed);
     },
-    drive_straight: (distance: unknown, wait: unknown) =>
-      blocks(wait) || sim.straight(Number(distance), asBool(wait)),
-    drive_turn: (angle: unknown, wait: unknown) =>
-      blocks(wait) || sim.turn(Number(angle), asBool(wait)),
+    // `hold`: the move ends with its control on (Stop.HOLD or Stop.NONE); absent: it does.
+    drive_straight: (distance: unknown, wait: unknown, hold: unknown) =>
+      blocks(wait) ||
+      sim.straight(Number(distance), asBool(wait), hold === undefined || asBool(hold)),
+    drive_turn: (angle: unknown, wait: unknown, hold: unknown) =>
+      blocks(wait) || sim.turn(Number(angle), asBool(wait), hold === undefined || asBool(hold)),
     drive_drive: (speed: unknown, rate: unknown) => sim.driveForever(Number(speed), Number(rate)),
     drive_stop: () => sim.stopDrive(),
     drive_done: () => sim.driveDone(),
@@ -673,7 +687,13 @@ export async function startProgram(
       sim.driveLimits(String(control) === 'heading' ? 'heading' : 'distance')[Number(index)] ?? 0,
     drive_distance: () => sim.driveDistance(),
     drive_angle: () => sim.driveAngle(),
-    drive_reset: () => sim.resetDrive(),
+    drive_reset: (distance: unknown, angle: unknown) =>
+      sim.resetDrive(Number(distance ?? 0), Number(angle ?? 0)),
+    drive_use_gyro: (on: unknown) => sim.useGyro(asBool(on)),
+    // To a millionth of a degree, so an exact turn of 90° reads 90.0, not 89.99999999999999.
+    gyro_heading: () => Math.round(sim.gyroHeading() * 1e6) / 1e6,
+    gyro_reset: (angle: unknown) => sim.resetGyro(Number(angle)),
+    gyro_in_use: () => sim.gyroInUse(),
     sensor_new: (port: unknown, kind: unknown) => sensors.set(String(port), String(kind)),
     sensor_color: (port: unknown, colors: unknown) => {
       const raw = colorRaw(port);
@@ -854,6 +874,7 @@ export async function startProgram(
           : null,
         programDrive,
         ...(stepping ? { steps, stepsCut, readings } : {}),
+        ...(drift ? { drift } : {}),
       };
     },
   };
