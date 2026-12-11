@@ -4863,6 +4863,12 @@ code {
   border-color: var(--series-1);
 }
 
+.model-3d-reset {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+}
+
 .model-3d-wait {
   position: absolute;
   inset: 0;

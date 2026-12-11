@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadMicroPython } from '@micropython/micropython-webassembly-pyscript';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { readLdraw } from '../ldraw/model';
 import { boxRect, movingGeometry, submodelNames, turnedRects } from '../ldraw/moving';
 import { robotFromModel } from '../ldraw/robot-from-model';
@@ -78,6 +78,10 @@ const input = (code: string, solids: readonly Solid[]): SimInput => ({
 });
 const run = (value: SimInput) =>
   runProgram(loadMicroPython as unknown as LoadMicroPython, value, { loadRapier });
+// Each run is a whole simulation with physics. Alone it takes a second or two, but under load
+// "closes on the block until the motor stalls" once passed the default 5 s and failed a deploy's
+// build (2026-12-11, the machine's load average about 17), so these get as long as ./physics.test.ts.
+vi.setConfig({ testTimeout: 30_000 });
 
 describe('moving parts and a claw (ADR 0020, steps 13c and 13d)', () => {
   it('finds the fingers in the model, on their axles', () => {

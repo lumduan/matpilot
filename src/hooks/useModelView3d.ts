@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   LDCONFIG_URL,
   SHAPES_FOLDER_URL,
@@ -136,5 +136,8 @@ export function useModelView3d(
     if (state.status === 'ready') viewRef.current?.turn(JSON.parse(turnKey) as TurnedPart[]);
   }, [state, turnKey]);
 
-  return { canvasRef, labelsRef, state };
+  /** Puts the camera back where the view starts (src/lib/ldraw/model-camera.ts). */
+  const resetView = useCallback(() => viewRef.current?.reset(), []);
+
+  return { canvasRef, labelsRef, state, resetView };
 }

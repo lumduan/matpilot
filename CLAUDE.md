@@ -191,7 +191,10 @@ entry in [NOTICE](NOTICE).
     on a mat, ADR 0020 step 13b, through `useRunView3d`), and where a run's camera may go
     (`run-camera.ts`, the maintainer's ask of 2026-12-11: the middle of the view stays on the mat,
     the camera above it, neither too near nor too far; pressing a Learn level's chosen view
-    again puts it back; `scripts/e2e/learn_camera.py`). The size table, the shapes subset
+    again puts it back; `scripts/e2e/learn_camera.py`) and the Robots dialog's (`model-camera.ts`,
+    asked for the same day: the middle of the view stays inside the model's box, neither too near
+    nor too far, all the way round, the underside too; "Put the view back";
+    `scripts/e2e/robots_camera.py`). The size table, the shapes subset
     (`library/`, `shapes.json`), the colours and the library's licence files are in
     `third_party/ldraw/`, made by
     `scripts/ldraw-library.mjs` from a pinned LDraw release and served from `/vendor/ldraw/`: never
