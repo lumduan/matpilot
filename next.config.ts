@@ -17,6 +17,14 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
   reactStrictMode: true,
+  // `next dev` would otherwise write an AGENTS.md into the repository's root, telling coding
+  // agents to commit it. This repository's agent instructions are CLAUDE.md. With both off,
+  // `next dev` takes its blocks out of an AGENTS.md instead of writing them (Next.js 16.5:
+  // node_modules/next/dist/server/lib/app-info-log.js and generate-agent-files.js).
+  agentRules: false,
+  experimental: {
+    agentUpgrade: false,
+  },
   turbopack: {
     // The mpy-cross WebAssembly loader (ADR 0006) names Node.js built-ins on a code path that only
     // runs under Node.js. Resolve them to an empty module in browser bundles; see the shim.
