@@ -20,6 +20,7 @@ export function MatRun3d({
   time,
   learn,
   cameraView,
+  cameraAsked,
   onMeasure,
   partners,
   overlay,
@@ -37,6 +38,8 @@ export function MatRun3d({
   };
   /** Where a Learn level's view looks from. */
   cameraView?: CameraView;
+  /** Counts the presses of the view buttons: pressing the chosen one again puts the camera back. */
+  cameraAsked?: number;
   /** The ruler: told what it measures; absent or `null` when it is off. */
   onMeasure?: ((measured: Measured | null) => void) | null;
   /** A team's other robots' runs (ADR 0026): robot B beside robot A, each with its ring. */
@@ -65,6 +68,7 @@ export function MatRun3d({
     cameraView,
     onMeasure ?? null,
     partners,
+    cameraAsked,
   );
   return (
     <div className="mat-view mat-view-3d" data-testid="mat-3d" data-status={state.status}>

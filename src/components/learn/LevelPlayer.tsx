@@ -341,6 +341,8 @@ export function LevelPlayer({
   const [problem, setProblem] = useState<string | null>(null);
   /** Where the 3D view looks from. */
   const [camera, setCamera] = useState<CameraView>('whole');
+  // Each press of a view button, so pressing the chosen view again puts the camera back.
+  const [cameraAsked, setCameraAsked] = useState(0);
   const [showPython, setShowPython] = useState(false);
   /** A recording of the child's own drive (unit 8), in place of the driver's. */
   const [ownTape, setOwnTape] = useState<ControllerTape | null>(null);
@@ -892,6 +894,7 @@ export function LevelPlayer({
               mat={run.mat}
               learn={run.view3d}
               cameraView={camera}
+              cameraAsked={cameraAsked}
               onMeasure={ruler ? setMeasured : null}
               {...(partner ? { partners: run.partners } : {})}
               robot={robot}
@@ -932,7 +935,13 @@ export function LevelPlayer({
                 type="button"
                 className="button button-small"
                 aria-pressed={camera === value}
-                onClick={() => setCamera(value)}
+                onClick={() => {
+                  setCamera(value);
+                  setCameraAsked((asked) => asked + 1);
+                }}
+                title={
+                  camera === value ? 'Press again to put the view back where it starts.' : undefined
+                }
                 data-testid={`learn-camera-${value}`}
               >
                 {label}
