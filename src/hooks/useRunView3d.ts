@@ -79,6 +79,11 @@ export function useRunView3d(
   onMeasure: ((measured: Measured | null) => void) | null = null,
   /** A team's other robots' runs (ADR 0026), drawn beside the robot; none for one robot. */
   partners: readonly SimResult[] = NO_PARTNERS,
+  /**
+   * Counts the presses of a Learn level's view buttons: a press on the view already chosen puts
+   * the camera back where that view starts, after the child has turned and zoomed it.
+   */
+  cameraAsked = 0,
 ) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const viewRef = useRef<RunView | null>(null);
@@ -167,10 +172,11 @@ export function useRunView3d(
     };
   }, [on, result, mat, robot, picture, boxes, waitsForBoxes, learn, partners, trace]);
 
-  // The camera of a Learn level's view, once the view is ready and when the child picks another.
+  // The camera of a Learn level's view, once the view is ready and each time the child picks a
+  // view, the one already chosen too.
   useEffect(() => {
     if (state.status === 'ready') viewRef.current?.look(cameraView);
-  }, [cameraView, state]);
+  }, [cameraView, cameraAsked, state]);
 
   // The ruler: on while `onMeasure` is given, on each new view too.
   const measure = useRef(onMeasure);

@@ -11,6 +11,17 @@ import type { ObjectPose, Solid } from '../physics/world';
 import type { Vec3 } from './model';
 import type { ModelRobot } from './robot-from-model';
 import { rulerMarks } from './ruler-marks';
+import {
+  CLOSEST_MM,
+  MAX_POLAR,
+  cameraPlace,
+  farthest,
+  keepOnMat,
+  matBounds,
+  type CameraView,
+} from './run-camera';
+
+export type { CameraView } from './run-camera';
 
 export interface Outline {
   readonly tag: string;
@@ -542,12 +553,6 @@ export type Prop =
       readonly colour: number;
     };
 
-/**
- * Where a whole-mat view (a Learn level, ADR 0022) looks from: the whole mat at an angle, from
- * straight above, or from behind the robot, following it.
- */
-export type CameraView = 'whole' | 'above' | 'follow';
-
 export interface RunView {
   /** Draws the robot at `pose` (MAT frame) and the moved objects where `objects` says. */
   readonly show: (
@@ -961,30 +966,33 @@ export async function createRunView(
       })()
     : null;
 
-  const camera = new THREE.PerspectiveCamera(40, 1, 5, 40000);
+  const FOV = 40;
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 5, 40000);
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = false;
-  controls.maxPolarAngle = Math.PI * 0.49;
+  // The limits (./run-camera.ts): the middle of the view stays on the mat, the camera above it,
+  // neither too near nor too far (`maxDistance`, set by `resize` from the view's shape). A drag
+  // with the right button, two fingers or Shift moves the view along the mat, not up into the sky.
+  controls.screenSpacePanning = false;
+  controls.minDistance = CLOSEST_MM;
+  controls.maxPolarAngle = MAX_POLAR;
+  const onMat = matBounds(W, H);
+  /** Moves the view back over the mat when a drag took its middle off it. */
+  const keepViewOnMat = () => {
+    const t = controls.target;
+    const [x, y, z] = keepOnMat([t.x, t.y, t.z], onMat);
+    if (x === t.x && y === t.y && z === t.z) return;
+    const shift = new THREE.Vector3(x - t.x, y - t.y, z - t.z);
+    t.add(shift);
+    camera.position.add(shift);
+  };
   let view: CameraView = 'whole';
   let last = { xMm: setup.focus.xMm, yMm: setup.focus.yMm, headingDeg: 0 };
   /** Places the camera of a whole-mat view for `view`, the robot at `last`. */
   const placeCamera = () => {
-    const size = Math.max(W, H);
-    if (view === 'above') {
-      controls.target.set(W / 2, 0, -H / 2);
-      camera.position.set(W / 2, size * 1.15, -H / 2 + 1);
-    } else if (view === 'follow') {
-      // Behind the robot and above it, looking past it the way it faces.
-      const a = (last.headingDeg * Math.PI) / 180;
-      const ahead = new THREE.Vector3(Math.cos(a), 0, -Math.sin(a));
-      const at = new THREE.Vector3(last.xMm, 0, -last.yMm);
-      controls.target.copy(at.clone().addScaledVector(ahead, 160));
-      camera.position.copy(at.clone().addScaledVector(ahead, -420).setY(300));
-    } else {
-      // The whole mat, from above its near edge, a little to the left.
-      controls.target.set(W / 2, 0, -H * 0.5);
-      camera.position.set(W * 0.42, size * 0.62, -H * 0.5 + size * 0.72);
-    }
+    const { target, position } = cameraPlace(view, W, H, last);
+    controls.target.set(...target);
+    camera.position.set(...position);
     controls.update();
   };
   if (setup.whole) {
@@ -1023,8 +1031,9 @@ export async function createRunView(
     });
   } else {
     // From in front of the robot's start, low over the mat's near edge; zoom out to see it all.
-    controls.target.set(setup.focus.xMm, 0, -setup.focus.yMm);
-    camera.position.set(setup.focus.xMm - 250, 650, -setup.focus.yMm + 900);
+    const [x, , z] = keepOnMat([setup.focus.xMm, 0, -setup.focus.yMm], onMat);
+    controls.target.set(x, 0, z);
+    camera.position.set(x - 250, 650, z + 900);
   }
   controls.update();
   // The ruler's words, as a map's measuring tool writes them (./ruler-marks.ts): boxes over the
@@ -1052,13 +1061,19 @@ export async function createRunView(
     renderer.render(scene, camera);
     placeLabels();
   };
-  controls.addEventListener('change', render);
+  controls.addEventListener('change', () => {
+    keepViewOnMat();
+    render();
+  });
   const resize = () => {
     const width = Math.max(1, canvas.clientWidth);
     const height = Math.max(1, canvas.clientHeight);
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
+    controls.maxDistance = farthest(W, H, camera.aspect, FOV);
+    // Brings the camera within the new farthest, if the view grew wider.
+    controls.update();
     render();
   };
   const observer = new ResizeObserver(resize);

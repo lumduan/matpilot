@@ -60,7 +60,10 @@ export default function LearnDocs() {
           </li>
           <li>
             Press <strong>Run</strong>. The robot does your program on the mat in 3D: drag to turn
-            the view, pinch or scroll to zoom.
+            the view, pinch or scroll to zoom, and drag with two fingers or the right mouse button
+            to move along the mat. The view always keeps the mat in its middle, and pressing{' '}
+            <strong>Whole mat</strong>, <strong>From above</strong> or{' '}
+            <strong>Follow the robot</strong> again puts it back where that view starts.
           </li>
           <li>
             When the run ends, a sign over the robot says <strong>Success!</strong> in green, or{' '}
