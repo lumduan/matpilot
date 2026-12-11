@@ -140,7 +140,11 @@ export default function RobotsDocs() {
           alt="The LEGO® model window: the model in 3D, drawings from above and the side, the balance note, and the ports."
           marks={[
             { at: 'file', label: 'Choose the LDraw file you exported from Studio.' },
-            { at: 'view3d', label: 'The model in 3D: drag to turn it, scroll to zoom.' },
+            {
+              at: 'view3d',
+              label:
+                'The model in 3D: drag to turn it, scroll to zoom, drag with two fingers or the right mouse button to move it. The view stays on the model; Put the view back returns it to the start.',
+            },
             { at: 'weight', label: 'Its weight (◐), and the part it would lean onto (the ring).' },
             { at: 'front', label: 'Where MatPilot thinks the front is, and why.' },
             {

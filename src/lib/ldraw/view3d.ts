@@ -8,6 +8,7 @@
  * left, z up) goes to three.js as (x, z, −y), a rotation, so nothing is mirrored.
  */
 import type { ObjectPose, Solid } from '../physics/world';
+import { keepInBox, modelDistances, modelStart, type ModelBox } from './model-camera';
 import type { Vec3 } from './model';
 import type { ModelRobot } from './robot-from-model';
 import { rulerMarks } from './ruler-marks';
@@ -35,6 +36,8 @@ export interface ModelView {
   readonly place: (frame: ModelRobot['frame'], outlines: readonly Outline[]) => void;
   /** Turns moving parts (submodels) about their own axes, degrees (ADR 0020, 13c). */
   readonly turn: (parts: readonly TurnedPart[]) => void;
+  /** Puts the camera back where the view starts (./model-camera.ts). */
+  readonly reset: () => void;
   readonly dispose: () => void;
 }
 
@@ -258,9 +261,36 @@ export async function createModelView(
   const extras = new THREE.Group();
   scene.add(extras);
 
-  const camera = new THREE.PerspectiveCamera(35, 1, 1, 20000);
+  const FOV = 35;
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 1, 20000);
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = false;
+  // The middle of the view stays inside the model's box and the camera neither too near nor too
+  // far (./model-camera.ts); `place` sets the box, `resize` the farthest from the view's shape.
+  let box: ModelBox | null = null;
+  const keepViewOnModel = () => {
+    if (!box) return;
+    const t = controls.target;
+    const [x, y, z] = keepInBox([t.x, t.y, t.z], box);
+    if (x === t.x && y === t.y && z === t.z) return;
+    // A drag moved the middle of the view off the model: move the camera back with it.
+    const shift = new THREE.Vector3(x - t.x, y - t.y, z - t.z);
+    t.add(shift);
+    camera.position.add(shift);
+  };
+  const setDistances = () => {
+    if (!box) return;
+    const { nearest, farthest } = modelDistances(box, camera.aspect, FOV);
+    controls.minDistance = nearest;
+    controls.maxDistance = farthest;
+  };
+  const placeCamera = () => {
+    if (!box) return;
+    const { target, position } = modelStart(box, FOV);
+    controls.target.set(...target);
+    camera.position.set(...position);
+    controls.update();
+  };
 
   let tags: { element: HTMLElement; at: InstanceType<typeof THREE.Vector3> }[] = [];
   const render = () => {
@@ -275,7 +305,10 @@ export async function createModelView(
       tag.element.style.top = `${((1 - p.y) / 2) * height}px`;
     }
   };
-  controls.addEventListener('change', render);
+  controls.addEventListener('change', () => {
+    keepViewOnModel();
+    render();
+  });
 
   const resize = () => {
     const width = Math.max(1, canvas.clientWidth);
@@ -283,6 +316,11 @@ export async function createModelView(
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
+    if (box) {
+      // Clamps the camera to the new farthest.
+      setDistances();
+      controls.update();
+    }
     render();
   };
   const observer = new ResizeObserver(resize);
@@ -351,8 +389,8 @@ export async function createModelView(
 
     // The floor, and an arrow to the front.
     holder.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(model);
-    const size = box.getSize(new THREE.Vector3());
+    const bounds = new THREE.Box3().setFromObject(model);
+    const size = bounds.getSize(new THREE.Vector3());
     const reach = Math.max(size.x, size.z, 100);
     const grid = new THREE.GridHelper(
       Math.ceil((reach * 1.6) / 40) * 40,
@@ -364,7 +402,7 @@ export async function createModelView(
     extras.add(
       new THREE.ArrowHelper(
         new THREE.Vector3(1, 0, 0),
-        new THREE.Vector3(Math.max(box.max.x, 0) + 10, 1, 0),
+        new THREE.Vector3(Math.max(bounds.max.x, 0) + 10, 1, 0),
         40,
         0x1f5fbf,
         14,
@@ -372,17 +410,18 @@ export async function createModelView(
       ),
     );
 
-    // Look from the front, the robot's right and above.
-    const centre = box.getCenter(new THREE.Vector3());
+    // Look from the front, the robot's right and above (./model-camera.ts).
+    box = {
+      min: [bounds.min.x, bounds.min.y, bounds.min.z],
+      max: [bounds.max.x, bounds.max.y, bounds.max.z],
+    };
     const radius = Math.max(size.length() / 2, 50);
-    const distance = radius / Math.sin(((camera.fov / 2) * Math.PI) / 180);
-    camera.position
-      .copy(centre)
-      .add(new THREE.Vector3(0.75, 0.55, 0.65).normalize().multiplyScalar(distance * 1.05));
+    const distance = radius / Math.sin(((FOV / 2) * Math.PI) / 180);
     camera.near = Math.max(1, distance / 50);
     camera.far = distance * 20;
-    controls.target.copy(centre);
-    controls.update();
+    camera.updateProjectionMatrix();
+    setDistances();
+    placeCamera();
     resize();
   };
 
@@ -392,6 +431,7 @@ export async function createModelView(
       turnSubmodels(THREE, model, parts);
       render();
     },
+    reset: placeCamera,
     dispose: () => {
       observer.disconnect();
       controls.dispose();
