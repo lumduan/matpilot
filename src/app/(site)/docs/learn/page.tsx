@@ -183,8 +183,9 @@ export default function LearnDocs() {
             glows in your program, its line is marked in the Python, and a card shows the values as
             it starts: where the robot is, the claw, what each sensor last read, and your variables,
             with what changed in bold. When two places run at the same time, each place&apos;s block
-            glows. Tap a block to go to the next time it runs; a block that ran more than once shows
-            how many times. <strong>Done</strong> goes back to your blocks.
+            glows, and the timeline under the robot marks each block that started on its
+            place&apos;s bar. Tap a block to go to the next time it runs; a block that ran more than
+            once shows how many times. <strong>Done</strong> goes back to your blocks.
           </li>
           <li>
             <strong>

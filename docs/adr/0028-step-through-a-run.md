@@ -300,9 +300,11 @@ which parts run; and, with D6 B, the ordinary run, the goals and `levels.test.ts
     stays at the bottom of the stage, so the 3D view keeps its room;
   - colours read as words ("blue", not `Color.BLUE`).
 - **18e, part built**: each running part's block glows (D5 B) and the step names the others
-  ("also running: place 1: …"). Still to come: ticks on the run's timeline, and in a level with
-  two robots, Next going through both robots' steps on their one clock (today Step by step goes
-  through the robot whose program is shown).
+  ("also running: place 1: …"). ➡️ **Since 2026-12-12 the timeline has its ticks too:** step by
+  step, each block that started in a part is a mark on that part's bar (`rowSteps` in
+  `src/lib/sim/timeline.ts`, drawn by `RunTimeline.tsx`); the replay's time line is at the step
+  looked at. Still to come: in a level with two robots, Next going through both robots' steps on
+  their one clock (today Step by step goes through the robot whose program is shown).
 
 ## Consequences
 
