@@ -25,10 +25,12 @@ export default function LearnDocs() {
         <h2 id="map-title">The levels</h2>
         <p>
           Open <Link href="/learn">Learn</Link>. Each unit teaches one idea, and its levels go from
-          easy to hard. Each level is a picture of its mat in 3D, with the robot where it starts;
-          the words on the picture say what the level teaches. The next level to do has a blue
-          frame, and every level you pass has a green one and shows its stars. Each unit says how
-          many of its levels you have passed, and when you have passed them all, it has a{' '}
+          easy to hard. Every unit after the first ends with <strong>Bonus</strong> levels: harder
+          ones, for when the unit felt easy. Each level is a picture of its mat in 3D, with the
+          robot where it starts; the words on the picture say what the level teaches. The next level
+          to do has a blue frame, and every level you pass has a green one and shows its stars. Each
+          unit says how many of its levels you have passed, and when you have passed them all, it
+          has a{' '}
           <strong>
             <Icon name="medal" /> Certificate
           </strong>{' '}

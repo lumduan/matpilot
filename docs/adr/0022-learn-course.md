@@ -634,6 +634,55 @@ What was built:
 The fourth idea in the same message, a debugger to go through a run step by step, is a design of
 its own, proposed as [ADR 0028](0028-step-through-a-run.md) (step through a run).
 
+## Bonus levels in every unit (2026-12-12)
+
+The maintainer asked on 2026-12-12 for more levels in each unit, harder ones ("เพิ่มบทเรียนในแต่ละบท
+ให้มากขึ้น โดยมี level ที่ยากขึ้น"). Every unit from 1 to 17 except 13, which already had two (13-11,
+13-12, above), got two **Bonus** levels at its end, after its guide: 32 levels, **180 in all**. No
+level's number changed, so the hints, guides and videos that name levels by number still hold.
+
+They follow 13-11's pattern: a "Bonus:" title, a Parcel Town story, three hints whose last gives
+the solution in words, and only blocks the unit or an earlier one teaches (no new block). They are
+harder by joining this unit's idea with earlier ones, by more steps, by several versions of the
+mat that a guess cannot pass, or by a time limit. Each passes the course's own checks
+(`levels.test.ts`: its solution on every version in its best number of blocks; a blind program
+that fails a version; a fix level's start that fails; never through a house), and `offered.test.ts`
+and `steps.test.ts`. They were built by four agents at once, one per four units, and joined.
+
+| Unit                      | Bonus levels                                         | What makes them harder                                                                    |
+| ------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| 1 First moves             | 1-10 Zigzag; 1-11 A long day                         | slants and 45° turns between flower beds; push a parcel, then back into a narrow garage   |
+| 2 Loops                   | 2-10 Four flower beds; 2-11 Slalom                   | a loop in a loop; a loop whose body turns right then left between barriers                |
+| 3 Sensors and decisions   | 3-10 Three colours; 3-11 Left or right               | an if inside an else, three versions; two sign colours, repeat until red                  |
+| 4 Lines                   | 4-10 Third on the left; 4-11 Round two blocks        | count crossings on roads that move; a loop in a loop of follow and turn                   |
+| 5 Your own blocks         | 5-10 Doors on both sides; 5-11 Doors anywhere        | two blocks of your own and no pattern; your own block that finds a red line               |
+| 6 Variables               | 6-10 Count, then climb; 6-11 Same or different       | the count drives the next loop; remember one card and compare it with the next            |
+| 7 The claw                | 7-11 Two parcels, two houses; 7-12 Round the pond    | your own "deliver" with an if on the card; round a pond onto an X measured exactly        |
+| 8 The controller          | 8-10 Two parcels; 8-11 Three things wrong            | a tank driver with X and Y; a fix with three mistakes (style, buttons, outside the loop)  |
+| 9 Make it sure            | 9-12 Two walls and a road; 9-13 Sure and quick       | two walls, a road and a garage from three starts; put down turned and 8 seconds           |
+| 10 The mission            | 10-11 The busiest street; 10-12 The card decides     | three parcels, three colours, 25 seconds; the card chooses the whole way round road works |
+| 11 Blocks with inputs     | 11-9 Round any bed; 11-10 The steep hill             | a block with three inputs; two variables feeding a block with two inputs                  |
+| 12 The parking sensor     | 12-9 The card says how far; 12-10 The narrow lane    | the card sets the distance to park at; line up, then back into a lane barely wide enough  |
+| 14 Two things at once     | 14-8 Open, blink and go; 14-9 Bus stops              | three jobs in two places in 6 seconds; a race of line and clock inside a loop             |
+| 15 Two robots, one team   | 15-8 There and back; 15-9 Hand it on                 | a fix: a message still being sent; a parcel passed from one claw to the other             |
+| 16 When something happens | 16-5 Count, but mind the tape; 16-6 Round the corner | two "when" blocks at once; count from 0 again on each street, in a loop                   |
+| 17 Know where you are     | 17-6 Fetch by numbers; 17-7 Cross a line on the way  | the claw with "drive to"; a route planned so a line puts y right                          |
+
+Found while building them, and left as they are:
+
+- **"line up on the line" never settles on the page's simulation.** The wheels rock across the
+  edge until the helper gives up (`LINE_UP_MAX_STEPS`, meant as about 6 s, is about 18 s there,
+  as each step takes about 15 ms of simulated time), then it prints "Could not settle on the line
+  edge: stopped." and beeps, and skips `reset()`. 9-1 and 9-8 pass but take 26 to 27 s of their
+  30, and 12-10 has 40 s for it. Tuning the helper changes the real robot too, whose line checks
+  are not yet done: a question for those checks.
+- Some bonus levels leave little room (10 to 15 mm round flower beds and barriers, a garage or
+  lane little wider than the robot): the simulation is exact, and the hints give the numbers.
+- 10-11's 25-second limit (which needs "set movement speed", 9-9) is a choice; WRO's 120 s
+  without the speed block would make it a plain mission.
+- 17-6 has one version of its mat: a robot that drives a little wrong still delivered with plain
+  moves on 29 of 30 tries, so a "blind" version could not be made to fail.
+
 ## Not yet decided, or not built
 
 - **A live controller in the simulation.** ➡️ Unit 8 is built with recorded controllers (see

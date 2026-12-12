@@ -224,9 +224,12 @@ class Page:
           el.dispatchEvent(new Event({json.dumps(event)}, {{ bubbles: true }})); }})()""")
         self.wait(0.3)
 
-    def shot(self, clip=None):
-        """A PNG of `clip` ([x, y, width, height] in the window, as rect() gives them)."""
+    def shot(self, clip=None, beyond=False):
+        """A PNG of `clip` ([x, y, width, height] in the window, as rect() gives them). `beyond`
+        also draws what is below the window, for a clip taller than it on a page that scrolls."""
         params = {"format": "png"}
+        if beyond:
+            params["captureBeyondViewport"] = True
         if clip:
             # The protocol's clip is in page coordinates: add how far the page is scrolled.
             sx, sy = self.eval("[window.scrollX, window.scrollY]")
@@ -257,11 +260,11 @@ class Pictures:
         self.base = base
         self.index = {}
 
-    def save(self, name, page, clip=None, marks=None):
+    def save(self, name, page, clip=None, marks=None, beyond=False):
         """Saves a screenshot (of `clip`, else the window) and its marks, as % of the picture."""
         clip = clip or [0, 0, WIDTH, HEIGHT]
         clip = [max(0, round(clip[0])), max(0, round(clip[1])), round(clip[2]), round(clip[3])]
-        image = page.shot(clip).convert("RGB")
+        image = page.shot(clip, beyond).convert("RGB")
         image.save(os.path.join(OUT_DIR, f"{name}.webp"), "WEBP", quality=82, method=6)
         placed = {}
         for key, point in (marks or {}).items():
@@ -569,10 +572,12 @@ def learn_pictures(page, pictures, base):
     page.wait(0.6)
     unit = page.rect("document.querySelector('[aria-labelledby=unit-moves]')")
     intro = page.rect("document.querySelector('.learn-intro')")
+    # The intro and the whole First moves unit are taller than the window: draw below it too
+    # (until 2026-12-12 the picture's lower half came out blank).
     pictures.save("learn-map", page, clip=union(intro, unit, pad=12), marks={
         "continue": beside(page, by_testid("learn-continue"), "right"),
         "bubble": centre(page, by_testid("learn-bubble-moves-1"), 0.5, 0.0),
-    })
+    }, beyond=True)
     # Level 1-4 with its program in it (as a child left it), run to the end.
     move = {"type": "mp_move", "fields": {"DIRECTION": "FORWARD", "UNIT": "MM"},
             "inputs": {"AMOUNT": {"shadow": {"type": "math_number", "fields": {"NUM": 530}}}}}
