@@ -443,13 +443,19 @@ const inputAllowed = (type: string, name: string) =>
       ? /^DO[0-3]$/.test(name)
       : (BLOCK_INPUTS[type] ?? []).includes(name);
 
-/** A field's value as a saved block may hold it: a short text, a number, or a variable's id. */
+/**
+ * A field's value as a saved block may hold it: a short text, a number, or a variable's id and
+ * name (the name lets a toolbox drawn before the program's variables name it right: ./blocks.ts,
+ * `varField`).
+ */
 function cleanField(value: unknown): unknown {
   if (typeof value === 'string') return value.slice(0, 200);
   if (typeof value === 'number') return Number.isFinite(value) ? value : undefined;
   if (typeof value === 'boolean') return value;
   if (isObject(value) && typeof value.id === 'string' && ID.test(value.id)) {
-    return { id: value.id };
+    return typeof value.name === 'string' && value.name.length > 0
+      ? { id: value.id, name: value.name.slice(0, 64) }
+      : { id: value.id };
   }
   return undefined;
 }
