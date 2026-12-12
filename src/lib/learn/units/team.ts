@@ -4,7 +4,9 @@
  * and hears robot B's, and B the other way round (../team.ts). Each level is one idea of parallel
  * programming with an everyday example: two programs at once, passing a message, a deadlock, taking
  * turns for something shared, timing in parallel, dividing the work, and sending data. In levels 6
- * and 7 the robots carry parcels with their claws, in one physics world (step 16b).
+ * and 7 the robots carry parcels with their claws, in one physics world (step 16b). The bonus
+ * levels 8 and 9 (2026-12-12): a message is sent until the next one, so a second signal needs a
+ * word of its own (turns taken twice); and one robot hands a parcel on to the other.
  *
  * The page shows "Robot A | Robot B" above the blocks (D2); robot A has the blue ring on the mat,
  * robot B the orange.
@@ -102,6 +104,80 @@ const colourGoals = (house: 'blue' | 'green'): Goal[] => [
 
 /** Robot A's scouting: the card's colour as a word, sent for long enough to be heard. */
 const SCOUT = [ifElse(colourIs('BLUE'), [sendMessage('blue')], [sendMessage('green')]), wait(3)];
+
+// --- 15-8 Bonus: There and back -------------------------------------------------------------
+
+/**
+ * 15-4's lane and its Green house. The Blue house is a little nearer the lane than 15-4's: robot B
+ * turns at x 380 on its way home, clear of robot A, which is home by then (robots that face each
+ * other need 225 mm between their middles).
+ */
+const lane = (): Scene =>
+  scene(
+    [
+      zone('start-a', 'left start box', 'start', 'grey', 30, 370, 240, 160),
+      zone('start-b', 'right start box', 'start', 'grey', 955, 370, 240, 160),
+      zone('green', 'Green house', 'goal', 'green', 770, 570, 160, 160),
+      zone('blue', 'Blue house', 'goal', 'blue', 300, 170, 160, 160),
+    ],
+    { obstacles: [laneWall('wall-top', 600), laneWall('wall-bottom', 300)] },
+  );
+
+/**
+ * Robot A: through the lane up into the Green house, "clear"; when robot B has crossed, back the
+ * way it came (backward), and then its second message, `last`.
+ */
+const thereAndBackA = (last: string) => [
+  move(700),
+  turn(-90),
+  move(200),
+  sendMessage('clear'),
+  waitMessage('clear'),
+  move(200, 'BACKWARD'),
+  turn(90),
+  move(730, 'BACKWARD'),
+  sendMessage(last),
+];
+
+/** Robot B: across when robot A is clear, down into the Blue house, "clear"; home after `last`. */
+const thereAndBackB = (last: string) => [
+  waitMessage('clear'),
+  move(695),
+  turn(-90),
+  move(200),
+  sendMessage('clear'),
+  waitMessage(last),
+  move(200, 'BACKWARD'),
+  turn(90),
+  move(695, 'BACKWARD'),
+];
+
+// --- 15-9 Bonus: Hand it on -----------------------------------------------------------------
+
+/** The street: robot A with the parcel ahead, the hand-over spot, robot B, the Green house below. */
+const handOver = (): Scene =>
+  scene(
+    [
+      startBox('A', 200, 450),
+      startBox('B', 1000, 450),
+      zone('spot', 'hand-over spot', 'plain', 'yellow', 650, 400, 100, 100),
+      zone('green', 'Green house', 'goal', 'green', 680, 20, 200, 200),
+    ],
+    { parcels: [parcel('parcel', 'green parcel', 'green', 530, 450)] },
+  );
+
+/** Robot A: the parcel to the spot, let go, back away, and say so. */
+const HAND_OVER_A = [
+  move(250),
+  closeClaw(),
+  move(170),
+  openClaw(),
+  move(150, 'BACKWARD'),
+  sendMessage('yours'),
+];
+
+/** Robot B, once the parcel is its: to the spot, grip, down into the Green house, let go. */
+const HAND_OVER_B = [move(220), closeClaw(), turn(-90), move(250), openClaw()];
 
 const levels: Level[] = [
   {
@@ -403,6 +479,87 @@ const levels: Level[] = [
           [turn(-90), move(250), openClaw()],
         ),
       ],
+    },
+  },
+  {
+    id: 'team-8',
+    unit: 'team',
+    title: 'Bonus: There and back',
+    kind: 'fix',
+    story:
+      'The one-lane bridge of 15-4, but now both robots come home again: robot A crosses, then robot B, then robot A comes back, and only then robot B. Each robot waits for the other’s message before it crosses. Yet the robots meet in the lane on the way back. A message is sent until the next one, as a sign stays up until someone changes it.',
+    goal: 'Fix the programs so each robot visits its house and comes back to where it started, one crossing at a time, never touching.',
+    scene: lane(),
+    start: { xMm: 150, yMm: 450, headingDeg: 0 },
+    blocks: [
+      offer(move(100)),
+      offer(turn(90)),
+      offer(sendMessage('clear')),
+      offer(waitMessage('clear')),
+    ],
+    program: thereAndBackA('clear'),
+    goals: [
+      { kind: 'visit', zone: 'green' },
+      { kind: 'robot-in', zone: 'start-a' },
+      { kind: 'visit', zone: 'blue', robot: 'B' },
+      { kind: 'robot-in', zone: 'start-b', robot: 'B' },
+      NEVER_TOUCH,
+    ],
+    best: 18,
+    hints: [
+      'Run it and watch robot B on the way back: it does not wait for robot A at all. Which “wait until message” let it go?',
+      'Robot A sends “clear” when it is in its house, and keeps sending it. When robot B comes to its second “wait until message clear”, “clear” is still being sent, so it goes at once.',
+      'Give the last message a word of its own: robot A’s last block “send message home”, and robot B’s second wait “wait until message home”.',
+    ],
+    solution: thereAndBackA('home'),
+    partner: {
+      start: { xMm: 1075, yMm: 450, headingDeg: 180 },
+      program: thereAndBackB('clear'),
+      solution: thereAndBackB('home'),
+    },
+  },
+  {
+    id: 'team-9',
+    unit: 'team',
+    title: 'Bonus: Hand it on',
+    kind: 'challenge',
+    story:
+      'A relay with a real baton: robot A carries the parcel to the yellow hand-over spot and lets it go there; robot B picks it up and takes it down to the Green house. Robot B must not come for it until robot A has let go and backed away, so robot A says when.',
+    goal: 'Robot A carries the parcel to the hand-over spot and backs away; then robot B carries it into the Green house. The robots never touch.',
+    scene: handOver(),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: [
+      offer(move(100)),
+      offer(turn(90)),
+      offer(closeClaw()),
+      offer(openClaw()),
+      offer(sendMessage('yours')),
+      offer(waitMessage('yours')),
+    ],
+    blockScale: 0.7,
+    program: [],
+    goals: [
+      { kind: 'carried', parcel: 'parcel' },
+      { kind: 'carried', parcel: 'parcel', robot: 'B' },
+      { kind: 'parcel-in', parcel: 'parcel', zone: 'green', robot: 'B' },
+      { ...SEND },
+      { ...WAIT, robot: 'B' },
+      NEVER_TOUCH,
+    ],
+    best: 12,
+    hints: [
+      'Robot A: move 250 mm to the parcel, close the claw, carry it 170 mm on to the yellow spot, open the claw, back away 150 mm, then send “yours”.',
+      'Robot B: wait until message yours first. The claw grips a parcel 80 mm ahead of the wheels: the parcel is at x 700 and robot B at x 1000, so move 220 mm. Close the claw, turn left (robot B faces left, so its left is down) and carry the parcel into the house.',
+      'Robot A: move 250 mm, close the claw, move 170 mm, open the claw, move backward 150 mm, send message yours. Robot B: wait until message yours, move 220 mm, close the claw, turn left 90°, move 250 mm, open the claw.',
+    ],
+    solution: HAND_OVER_A,
+    // Robot B goes at once: it is in the way when robot A brings the parcel.
+    naive: HAND_OVER_A,
+    partner: {
+      start: { xMm: 1000, yMm: 450, headingDeg: 180 },
+      program: [],
+      solution: [waitMessage('yours'), ...HAND_OVER_B],
+      naive: HAND_OVER_B,
     },
   },
 ];
