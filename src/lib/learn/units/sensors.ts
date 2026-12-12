@@ -2,11 +2,12 @@
  * Unit 3, Sensors and decisions (ADR 0022): the course robot's colour sensors (C on the left, D
  * on the right, 24 mm ahead of the wheels, looking down). Drive until a colour, choose with
  * "if … else …", repeat until something is seen, fix a question that asks the wrong colour, and
- * read a decision before it runs.
+ * read a decision before it runs. The two bonus levels, harder, choose among three colours and
+ * turn left or right at signs, with an "if" inside an "else".
  *
- * Each level but the last has two versions of its mat, as a WRO mat changes from run to run: the
- * line elsewhere, the card another colour. A program that guesses passes one and fails the other;
- * one that looks passes both.
+ * Each level but the predict and guide levels has two or more versions of its mat, as a WRO mat
+ * changes from run to run: the line elsewhere, the card another colour. A program that guesses
+ * passes one and fails another; one that looks passes them all.
  */
 import { colourIs, ifElse, move, moveUntil, offer, repeatUntil, turn } from '../blocks';
 import type { Goal, Level, Unit } from '../level';
@@ -79,6 +80,65 @@ const rightCard = (x: number): Zone[] => [
 ];
 
 const CARD_BLOCKS = [offer(move(100)), offer(turn(90)), offer(ifElse()), offer(colourIs('BLUE'))];
+
+/** The crossroads with three ways: the Blue house up, the Green one down, the Yellow one ahead. */
+const threeWays = (card: 'blue' | 'green' | 'yellow') =>
+  scene([
+    ...crossroads(card).zones,
+    zone('yellow', 'Yellow house', 'goal', 'yellow', 750, 350, 200, 200),
+  ]);
+const threeWaysGoals = (card: 'blue' | 'green' | 'yellow'): Goal[] => [
+  { kind: 'robot-in', zone: card },
+];
+
+/**
+ * The street of left and right signs: from the start, a blue sign means "turn left here", a green
+ * one "turn right here", and a red line "stop". Each sign is 60 mm square, centred on the way
+ * sensor C (24 mm ahead of the wheels, 16 mm left) goes, so turning always takes C off it.
+ */
+type Turns = 'left-right' | 'right-left' | 'left-right-right';
+const turnSigns = (way: Turns) => {
+  const sign = (k: number, colour: 'blue' | 'green', x: number, y: number) =>
+    zone(
+      `sign-${k}`,
+      colour === 'blue' ? 'blue sign' : 'green sign',
+      'plain',
+      colour,
+      x - 30,
+      y - 30,
+      60,
+      60,
+    );
+  /** The red line, and the place to stop in, 140 × 160 mm from (atX, atY). */
+  const stop = (x: number, y: number, w: number, h: number, atX: number, atY: number) => [
+    zone('stop', 'red line', 'plain', 'red', x, y, w, h),
+    { ...zone('at-stop', 'red line', 'goal', 'grey', atX, atY, 140, 160), hidden: true },
+  ];
+  switch (way) {
+    case 'left-right':
+      return scene([
+        depot(150, 200),
+        sign(1, 'blue', 430, 216),
+        sign(2, 'green', 374, 590),
+        ...stop(850, 450, 30, 200, 760, 460),
+      ]);
+    case 'right-left':
+      return scene([
+        depot(150, 700),
+        sign(1, 'green', 530, 716),
+        sign(2, 'blue', 506, 330),
+        ...stop(900, 300, 30, 200, 820, 300),
+      ]);
+    case 'left-right-right':
+      return scene([
+        depot(150, 150),
+        sign(1, 'blue', 330, 166),
+        sign(2, 'green', 274, 530),
+        sign(3, 'green', 730, 506),
+        ...stop(600, 200, 200, 30, 620, 170),
+      ]);
+  }
+};
 
 const levels: Level[] = [
   {
@@ -366,6 +426,96 @@ const levels: Level[] = [
         text: 'Try a darker room, or the line in a shadow. Does it still stop? If not, the sensor sees the colour differently there.',
       },
     ],
+  },
+  {
+    id: 'sensors-10',
+    unit: 'sensors',
+    title: 'Bonus: Three colours',
+    kind: 'challenge',
+    story:
+      'A harder one, for when the unit felt easy. Now the card at the crossroads can be blue, green or yellow. Blue: the Blue house, up the road. Green: the Green house, down the road. Yellow: the Yellow house, straight on. One “if … else …” chooses between two ways. For three ways, put another one inside its “else”.',
+    goal: 'Drive onto the card, then go to the house of its colour, whichever of the three it is.',
+    label: 'Blue card',
+    scene: threeWays('blue'),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: CARD_BLOCKS,
+    program: [],
+    goals: threeWaysGoals('blue'),
+    trials: [
+      { label: 'Green card', scene: threeWays('green'), goals: threeWaysGoals('green') },
+      { label: 'Yellow card', scene: threeWays('yellow'), goals: threeWaysGoals('yellow') },
+    ],
+    best: 10,
+    hints: [
+      'Start as in 3-2: move 250 mm, so the colour sensor is over the card.',
+      'If C sees blue: up to the Blue house. Else: another “if”. If C sees green: down to the Green house, else straight on to the Yellow house.',
+      'move 250 mm, then if C sees blue: turn left 90°, move 300 mm; else: (if C sees green: turn right 90°, move 300 mm; else: move 400 mm).',
+    ],
+    solution: [
+      move(250),
+      ifElse(
+        colourIs('BLUE'),
+        [turn(-90), move(300)],
+        [ifElse(colourIs('GREEN'), [turn(90), move(300)], [move(400)])],
+      ),
+    ],
+    // 3-2's program: it knows blue and green, and takes yellow for green.
+    blind: [move(250), ifElse(colourIs('BLUE'), [turn(-90), move(300)], [turn(90), move(300)])],
+  },
+  {
+    id: 'sensors-11',
+    unit: 'sensors',
+    title: 'Bonus: Left or right',
+    kind: 'challenge',
+    story:
+      'A harder one. On this street a blue sign on the ground means “turn left here”, a green sign means “turn right here”, and a red line means “stop”. The signs are somewhere else every day, and there are two or three of them. Look at every step, and decide: this time, one question is not enough.',
+    goal: 'Turn left at every blue sign and right at every green one, and stop at the red line.',
+    label: 'Left, then right',
+    scene: turnSigns('left-right'),
+    start: { xMm: 150, yMm: 200, headingDeg: 0 },
+    blocks: [
+      offer(repeatUntil()),
+      offer(colourIs('RED')),
+      offer(ifElse()),
+      offer(colourIs('BLUE')),
+      offer(colourIs('GREEN')),
+      offer(turn(90)),
+      offer(move(20)),
+    ],
+    blockScale: 0.7,
+    program: [],
+    goals: [{ kind: 'robot-in', zone: 'at-stop' }],
+    trials: [
+      {
+        label: 'Right, then left',
+        scene: turnSigns('right-left'),
+        start: { xMm: 150, yMm: 700, headingDeg: 0 },
+        goals: [{ kind: 'robot-in', zone: 'at-stop' }],
+      },
+      {
+        label: 'Left, right, right',
+        scene: turnSigns('left-right-right'),
+        start: { xMm: 150, yMm: 150, headingDeg: 0 },
+        goals: [{ kind: 'robot-in', zone: 'at-stop' }],
+      },
+    ],
+    best: 11,
+    hints: [
+      'Start from 3-7’s plan: repeat until C sees red, one small step at a time, and look before each step.',
+      'Inside the loop: if C sees blue, turn left; else, another “if”: if C sees green, turn right, else take a small step. After a turn, drive a little on, off the sign.',
+      'repeat until C sees red: if C sees blue: turn left 90°, move forward 60 mm; else: (if C sees green: turn right 90°, move forward 60 mm; else: move forward 20 mm).',
+    ],
+    solution: [
+      repeatUntil(colourIs('RED'), [
+        ifElse(
+          colourIs('BLUE'),
+          [turn(-90), move(60)],
+          [ifElse(colourIs('GREEN'), [turn(90), move(60)], [move(20)])],
+        ),
+      ]),
+    ],
+    // The first day's way, without looking.
+    blind: [move(240), turn(-90), move(340), turn(90), move(440)],
   },
 ];
 
