@@ -98,6 +98,69 @@ const THREE_GOALS: Goal[] = [1, 2, 3].flatMap((index) => [
  */
 const DELIVER_UP = [closeClaw(), turn(-90), move(250), clawTo(0), move(250, 'BACKWARD'), turn(90)];
 
+// --- Bonus: two parcels, two houses -------------------------------------------------------------
+
+type Card = 'blue' | 'green';
+const CARD_WORD = { blue: 'Blue', green: 'Green' } as const;
+const pair = (first: Card, second: Card) => `${CARD_WORD[first]}, then ${second}`;
+
+/**
+ * Two parcels 200 mm apart on the street, each on a card that the colour sensor is over when the
+ * parcel is between the fingers (as in the sorting yard), the Blue house up the mat and the Green
+ * house down it, each wide enough for both parcels.
+ */
+const twoParcels = (cards: readonly [Card, Card]) =>
+  scene(
+    [
+      depot(200, 450),
+      ...cards.map((card, index) =>
+        zone(
+          `card-${index + 1}`,
+          `${CARD_WORD[card]} card ${index + 1}`,
+          'plain',
+          card,
+          442 + 200 * index,
+          410,
+          120,
+          80,
+        ),
+      ),
+      zone('blue', 'Blue house', 'goal', 'blue', 350, 650, 400, 200),
+      zone('green', 'Green house', 'goal', 'green', 350, 40, 400, 200),
+    ],
+    { grid: false, parcels: [1, 2].map((index) => streetParcel(index, 332 + 200 * index)) },
+  );
+
+const twoGoals = (cards: readonly [Card, Card]): Goal[] => [
+  ...cards.flatMap((card, index): Goal[] => [
+    { kind: 'parcel-in', parcel: `parcel-${index + 1}`, zone: card },
+    { kind: 'carried', parcel: `parcel-${index + 1}` },
+  ]),
+  { kind: 'uses', block: 'mp_func_call', name: 'deliver' },
+];
+
+/** Take the parcel between the fingers up (or down) to its house, let it go, and come back. */
+const upAndBack = (way: 'up' | 'down') => {
+  const there = way === 'up' ? -90 : 90;
+  return [turn(there), move(250), clawTo(0), move(250, 'BACKWARD'), turn(-there)];
+};
+
+/** Close on the parcel, read its card, and take it to its house. */
+const SORT_DELIVER = [closeClaw(), ifElse(colourIs('BLUE'), upAndBack('up'), upAndBack('down'))];
+
+// --- Bonus: round the pond, onto the X ----------------------------------------------------------
+
+/** The pond in the street, the X beyond it (where the parcel goes), and the depot to come back to. */
+const pondScene = () =>
+  scene(
+    [
+      depot(200, 450),
+      zone('pond', 'pond', 'keep-out', 'blue', 620, 360, 180, 180),
+      zone('x', 'X', 'goal', 'yellow', 877, 610, 40, 40),
+    ],
+    { parcels: [parcel('blue', 'blue parcel')] },
+  );
+
 const levels: Level[] = [
   {
     id: 'claw-1',
@@ -393,6 +456,103 @@ const levels: Level[] = [
       {
         text: 'Does the claw close on the parcel and carry it? If it pushes the parcel away, check that the parcel is where the list says (its middle 530 mm across, 450 mm up), and put the robot down facing straight along the mat.',
       },
+    ],
+  },
+  {
+    id: 'claw-11',
+    unit: 'claw',
+    title: 'Bonus: Two parcels, two houses',
+    kind: 'challenge',
+    story:
+      'A harder job for when the unit felt easy. Two parcels stand on the street, 200 mm apart, each on a card, and the cards change from day to day. A blue card’s parcel goes up to the Blue house, a green card’s down to the Green house. Sorting a parcel is the same job twice: build it once, in “define deliver”, and leave the claw as open as it found it, ready for the next parcel.',
+    goal: 'Take each parcel to the house of its card’s colour, with your own “deliver” block.',
+    label: pair('blue', 'green'),
+    scene: twoParcels(['blue', 'green']),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: [
+      offer(move(100)),
+      offer(turn(90)),
+      offer(closeClaw()),
+      offer(clawTo(0)),
+      offer(clawZero()),
+      offer(ifElse()),
+      offer(colourIs('BLUE')),
+      offer(repeat(2)),
+      offer(call('deliver')),
+    ],
+    blockScale: 0.6,
+    program: [],
+    defines: [define('deliver')],
+    goals: twoGoals(['blue', 'green']),
+    trials: (
+      [
+        ['green', 'blue'],
+        ['green', 'green'],
+      ] as const
+    ).map((cards) => ({
+      label: pair(cards[0], cards[1]),
+      scene: twoParcels(cards),
+      goals: twoGoals(cards),
+    })),
+    best: 19,
+    hints: [
+      'From the start, 250 mm brings the first parcel between the fingers, with the colour sensor over its card; the second parcel is 200 mm further on.',
+      '“deliver” closes the claw, then asks “if C sees blue”: up, let go, back down and face along the street again; else the same, down. Let go with “motor E go to position 0”, after “set motor E position to 0” at the very start, so the claw opens just as wide each time.',
+      'Program: set motor E position to 0, move 250 mm, deliver, move 200 mm, deliver. deliver: close the claw, then if C sees blue: turn left 90°, move 250 mm, motor E go to position 0, move backward 250 mm, turn right 90°; else: the same with right and left swapped.',
+    ],
+    solution: [clawZero(), move(250), call('deliver'), move(200), call('deliver')],
+    solutionDefines: [define('deliver', SORT_DELIVER)],
+    // The first version's up and down, without looking at the cards ("deliver", left empty, is
+    // called only to count as used).
+    blind: [
+      call('deliver'),
+      clawZero(),
+      move(250),
+      closeClaw(),
+      ...upAndBack('up'),
+      move(200),
+      closeClaw(),
+      ...upAndBack('down'),
+    ],
+  },
+  {
+    id: 'claw-12',
+    unit: 'claw',
+    title: 'Bonus: Round the pond, onto the X',
+    kind: 'challenge',
+    story:
+      'The parcel has to go on a small yellow X on the far side of the pond, and then the robot goes home to the depot. The pond is in the way both there and back, and the X is not at a round distance from anything: measure it.',
+    goal: 'Carry the parcel round the pond, put it down on the X, and drive back into the depot.',
+    scene: pondScene(),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: CLAW,
+    blockScale: 0.7,
+    program: [],
+    goals: [
+      { kind: 'parcel-in', parcel: 'parcel', zone: 'x' },
+      { kind: 'carried', parcel: 'parcel' },
+      { kind: 'avoid', zone: 'pond' },
+      { kind: 'robot-in', zone: 'depot' },
+    ],
+    best: 12,
+    hints: [
+      'Grab the parcel first: 250 mm brings it between the fingers. Then go up, and along above the pond, so the parcel ends right on the X.',
+      'Press 📏 Measure: how far up is the X from the street, and how far along is it from the parcel? Carried in the claw, the parcel stays the same distance ahead of the wheels.',
+      'move 250 mm, close the claw, turn left 90°, move 180 mm, turn right 90°, move 365 mm, open the claw, move backward 365 mm, turn right 90°, move 180 mm, turn right 90°, move 250 mm.',
+    ],
+    solution: [
+      move(250),
+      closeClaw(),
+      turn(-90),
+      move(180),
+      turn(90),
+      move(365),
+      openClaw(),
+      move(365, 'BACKWARD'),
+      turn(90),
+      move(180),
+      turn(90),
+      move(250),
     ],
   },
 ];

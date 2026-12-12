@@ -110,6 +110,66 @@ const RACING_DELIVERY: ControllerTape = [
   menu(8400),
 ];
 
+/**
+ * A tank driver delivers two parcels, working the claw with X and Y: the first up to the Blue
+ * house, back down to the street, on to the second, and down with it to the Green house.
+ */
+const TWO_PARCELS_TANK: ControllerTape = [
+  CONNECTED,
+  { atMs: 500, left: UP, right: UP, words: 'Both sticks up: forward, up to the first parcel' },
+  letGo(1780),
+  { atMs: 2200, buttons: ['X'], words: 'X: the claw closes on the parcel' },
+  { atMs: 2800, words: 'Lets go of X' },
+  { atMs: 3100, left: DOWN, right: UP, words: 'Left stick down, right stick up: spin left' },
+  letGo(3640),
+  { atMs: 4000, left: UP, right: UP, words: 'Both sticks up: forward, to the Blue house' },
+  letGo(5400),
+  { atMs: 5800, buttons: ['Y'], words: 'Y, a short press: the claw opens' },
+  { atMs: 6000, words: 'Lets go of Y' },
+  { atMs: 6700, left: DOWN, right: DOWN, words: 'Both sticks down: back to the street' },
+  letGo(8100),
+  { atMs: 8500, left: UP, right: DOWN, words: 'Left stick up, right stick down: spin right' },
+  letGo(9040),
+  { atMs: 9400, left: UP, right: UP, words: 'Both sticks up: forward, up to the second parcel' },
+  letGo(10380),
+  { atMs: 10800, buttons: ['X'], words: 'X: the claw closes on the second parcel' },
+  { atMs: 11400, words: 'Lets go of X' },
+  { atMs: 11700, left: UP, right: DOWN, words: 'Left stick up, right stick down: spin right' },
+  letGo(12240),
+  { atMs: 12600, left: UP, right: UP, words: 'Both sticks up: forward, to the Green house' },
+  letGo(14000),
+  { atMs: 14400, buttons: ['Y'], words: 'Y, a short press: the claw opens' },
+  { atMs: 14600, words: 'Lets go of Y' },
+  { atMs: 15300, left: DOWN, right: DOWN, words: 'Both sticks down: back away' },
+  letGo(16700),
+  menu(17200),
+];
+
+/**
+ * A racing driver who works the claw with the D-pad: ▲ closes, ▼ opens. The parcel goes down to
+ * the Green house, and the robot comes home to the depot.
+ */
+const RACING_DPAD: ControllerTape = [
+  CONNECTED,
+  { atMs: 500, triggers: [0, 100], words: 'RT, all the way: forward, up to the parcel' },
+  letGo(1780),
+  { atMs: 2200, buttons: ['UP'], words: 'D-pad ▲: the claw closes on the parcel' },
+  { atMs: 2800, words: 'Lets go of ▲' },
+  { atMs: 3100, left: RIGHT, words: 'Left stick right, no trigger: turn on the spot' },
+  letGo(3640),
+  { atMs: 4000, triggers: [0, 100], words: 'RT, all the way: forward, to the Green house' },
+  letGo(5400),
+  { atMs: 5800, buttons: ['DOWN'], words: 'D-pad ▼, a short press: the claw opens' },
+  { atMs: 6100, words: 'Lets go of ▼' },
+  { atMs: 6400, triggers: [100, 0], words: 'LT, all the way: back away' },
+  letGo(7800),
+  { atMs: 8200, left: RIGHT, words: 'Left stick right, no trigger: turn on the spot' },
+  letGo(8740),
+  { atMs: 9100, triggers: [0, 100], words: 'RT, all the way: forward, home to the depot' },
+  letGo(10380),
+  menu(10900),
+];
+
 /** A parcel for the claw, 80 mm ahead of the wheels after a 250 mm drive (as in unit 7). */
 const parcel = (colour: Parcel['colour'], label: string): Parcel => ({
   id: 'parcel',
@@ -126,6 +186,13 @@ const delivered = (house: string): Goal[] => [
   { kind: 'parcel-in', parcel: 'parcel', zone: house },
   { kind: 'carried', parcel: 'parcel' },
 ];
+
+/** A second parcel, 200 mm further along the street. */
+const secondParcel = (): Parcel => ({
+  ...parcel('yellow', 'second parcel'),
+  id: 'parcel-2',
+  xMm: 730,
+});
 
 const DRIVE_BLOCKS = [offer(forever()), offer(controllerDrive())];
 const CLAW_BLOCKS = [...DRIVE_BLOCKS, offer(controllerMotor('A_B', 'E-'))];
@@ -394,6 +461,70 @@ const levels: Level[] = [
         text: 'Press Menu (☰) to stop the program.',
       },
     ],
+  },
+  {
+    id: 'controller-10',
+    unit: 'controller',
+    title: 'Bonus: Two parcels',
+    kind: 'challenge',
+    story:
+      'A harder one for when the unit felt easy. This driver delivers two parcels in one go: the first up to the Blue house, the second down to the Green house. Nobody tells you how they drive or which buttons work the claw: it is all in the recording. Read it from top to bottom first.',
+    goal: 'Make the program drive and work the claw the way this driver does, so the recording delivers both parcels.',
+    scene: scene(
+      [
+        depot(200, 450),
+        zone('blue', 'Blue house', 'goal', 'blue', 350, 650, 200, 200),
+        zone('green', 'Green house', 'goal', 'green', 550, 40, 200, 200),
+      ],
+      { parcels: [parcel('yellow', 'first parcel'), secondParcel()] },
+    ),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: CLAW_BLOCKS,
+    blockScale: 0.7,
+    program: [],
+    controller: TWO_PARCELS_TANK,
+    goals: [
+      ...delivered('blue'),
+      { kind: 'parcel-in', parcel: 'parcel-2', zone: 'green' },
+      { kind: 'carried', parcel: 'parcel-2' },
+    ],
+    best: 3,
+    hints: [
+      'Look at the sticks in the recording: does the driver ever move only the left stick? Both sticks at once is one way of driving.',
+      'Which buttons does the driver press when the claw closes and opens? Tap “A ↻ and B ↺” in the motor block to choose them.',
+      'repeat forever: drive with the controller: two sticks: one for each side (tank), then X ↻ and Y ↺ runs motors E ↺.',
+    ],
+    solution: [forever([controllerDrive('TANK'), controllerMotor('X_Y', 'E-')])],
+    // What 8-4 used: one stick, A and B.
+    naive: [forever([controllerDrive(), controllerMotor('A_B', 'E-')])],
+  },
+  {
+    id: 'controller-11',
+    unit: 'controller',
+    title: 'Bonus: Three things wrong',
+    kind: 'fix',
+    story:
+      'This program was made for another driver, and it has three mistakes. Today’s driver drives racing style and works the claw with the D-pad, then comes home to the depot. Read the recording, then read the program: find all three before you run it.',
+    goal: 'Fix the program so the recording delivers the parcel to the Green house and brings the robot home.',
+    scene: scene(
+      [depot(200, 450), zone('green', 'Green house', 'goal', 'green', 350, 50, 200, 200)],
+      { parcels: [parcel('yellow', 'parcel')] },
+    ),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: CLAW_BLOCKS,
+    blockScale: 0.7,
+    program: [controllerMotor('A_B', 'E-'), forever([controllerDrive('ONE_STICK')])],
+    controller: RACING_DPAD,
+    goals: [...delivered('green'), { kind: 'robot-in', zone: 'depot' }],
+    best: 3,
+    hints: [
+      'Read the recording: what makes the robot go, and what works the claw? Then compare with the program’s two blocks.',
+      'One mistake is not in a block’s words but in where the block is: a controller block outside “repeat forever” reads the controller only once.',
+      'Move the motor block into “repeat forever”, under the drive block; choose “racing” in the drive block and “D-pad ▲ ↻ and ▼ ↺” in the motor block.',
+    ],
+    solution: [forever([controllerDrive('RACING'), controllerMotor('UP_DOWN', 'E-')])],
+    // Two of the three fixed: the claw still on A and B.
+    naive: [forever([controllerDrive('RACING'), controllerMotor('A_B', 'E-')])],
   },
 ];
 
