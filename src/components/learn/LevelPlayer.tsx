@@ -57,7 +57,7 @@ import {
 } from '@/lib/sim/stepping';
 import { LanguageMenu } from '@/components/LanguageMenu';
 import { useLocale, useWords } from '@/hooks/useLocale';
-import type { WordKey } from '@/lib/i18n/words';
+import type { WordKey, Words } from '@/lib/i18n/words';
 import { useLabelTexts, useLevelTexts } from '@/hooks/useLevelTexts';
 import { shownLevel } from '@/lib/learn/texts';
 
@@ -71,53 +71,59 @@ const KIND_WORDS: Record<Level['kind'], WordKey> = {
 
 /**
  * What the ruler says under the mat. Its length and way are written on the mat, at the line's end;
- * here they are in words, with the names of the places its ends snapped to.
+ * here they are in words, with the names of the places its ends snapped to, in the language shown.
  */
-function measureWords(measured: Measured | null): string {
-  if (!measured) {
-    return 'Tap a place on the mat, then another: the ruler measures between them. A tap near the robot’s middle or a zone’s middle snaps to it.';
-  }
+function measureWords(
+  measured: Measured | null,
+  words: Words,
+  name: (label: string) => string,
+): string {
+  if (!measured) return words('measure.start');
   if (!measured.to || measured.mm === null) {
     return measured.from.label
-      ? `From ${measured.from.label}: now tap where to measure to.`
-      : 'Now tap where to measure to.';
+      ? words('measure.fromThen', { from: name(measured.from.label) })
+      : words('measure.then');
   }
   const names = [
-    measured.from.label && `from ${measured.from.label}`,
-    measured.to.label && `to ${measured.to.label}`,
+    measured.from.label && words('measure.from', { name: name(measured.from.label) }),
+    measured.to.label && words('measure.to', { name: name(measured.to.label) }),
   ].filter(Boolean);
-  const line = `${measured.mm} mm${names.length > 0 ? ` ${names.join(' ')}` : ''}, at ${measured.angleDeg}° on the mat.`;
+  const line = words('measure.line', {
+    mm: measured.mm,
+    names: names.length > 0 ? ` ${names.join(' ')}` : '',
+    angle: measured.angleDeg ?? 0,
+  });
   if (measured.turnDeg === null) return line;
   const turn = measured.turnDeg;
   const face =
     Math.abs(turn) < 1
-      ? 'It is straight ahead of the robot.'
-      : `To face it, the robot turns ${turn > 0 ? 'left' : 'right'} ${Math.abs(turn)}°.`;
+      ? words('measure.straight')
+      : words(turn > 0 ? 'measure.turnLeft' : 'measure.turnRight', { deg: Math.abs(turn) });
   return `${line} ${face}`;
 }
 
 /** A part of the program in the blocks' words (./RunTimeline.tsx names them the same way). */
-function partWords(part: string | null): string {
+function partWords(part: string | null, words: Words): string {
   const place = /^part_(\d+)$/.exec(part ?? '');
-  if (place) return `place ${place[1]}`;
+  if (place) return words('steps.place', { n: place[1]! });
   const when = /^when_(\d+)$/.exec(part ?? '');
-  if (when) return `“when” block ${when[1]}`;
-  return 'the program';
+  if (when) return words('steps.when', { n: when[1]! });
+  return words('steps.program');
 }
 
 /** How a run ended, said at its last step (ADR 0028). */
-function endWords(end: SimEnd): string {
+function endWords(end: SimEnd, words: Words): string {
   switch (end.reason) {
     case 'finished':
-      return 'The program ended.';
+      return words('steps.ended');
     case 'time':
-      return 'Time ran out here.';
+      return words('steps.timeUp');
     case 'error':
-      return `The program stopped with an error here: ${end.message}`;
+      return words('steps.error', { message: end.message });
     case 'unsupported':
-      return `The program stopped here: the simulation cannot do ${end.what}.`;
+      return words('steps.unsupported', { what: end.what });
     case 'busy':
-      return 'The run stopped here.';
+      return words('steps.stopped');
   }
 }
 
@@ -1026,7 +1032,11 @@ export function LevelPlayer({
           </div>
           {ruler && (
             <p className="learn-measure" data-testid="learn-measure" aria-live="polite">
-              {measureWords(measured)}
+              {measureWords(measured, words, (label) =>
+                label === 'the robot’s middle'
+                  ? words('measure.robotMiddle')
+                  : (labelTexts?.[label] ?? label),
+              )}
             </p>
           )}
           {stepping && (
@@ -1040,7 +1050,8 @@ export function LevelPlayer({
               }
               words={
                 stepping.index < stepping.steps.length
-                  ? (editor.blockWords(stepping.steps[stepping.index]!.blockId) ?? 'a block')
+                  ? (editor.blockWords(stepping.steps[stepping.index]!.blockId) ??
+                    words('steps.aBlock'))
                   : 'The end of the run.'
               }
               also={
@@ -1055,12 +1066,14 @@ export function LevelPlayer({
                       .filter((each) => !each.current)
                       .map(
                         (each) =>
-                          `${partWords(each.part)}: ${editor.blockWords(each.blockId) ?? 'a block'}`,
+                          `${partWords(each.part, words)}: ${editor.blockWords(each.blockId) ?? words('steps.aBlock')}`,
                       )
                   : []
               }
               ending={
-                stepping.index === stepping.steps.length ? endWords(stepping.result.end) : null
+                stepping.index === stepping.steps.length
+                  ? endWords(stepping.result.end, words)
+                  : null
               }
               cut={stepping.cut}
               values={stepRows(stepping.result, stepping.steps, stepping.readings, stepping.index)}

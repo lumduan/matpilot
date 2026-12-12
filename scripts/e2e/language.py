@@ -124,6 +124,19 @@ def main():
         result = text(page, T("learn-result")) or ""
         check("Bangkok: after a run, what the check says is in Thai, naming the mat's house in Thai",
               "ลองอีกครั้ง" in result and "หุ่นหยุดห่างจากบ้านสีเขียว" in result, result[:160])
+        # The ruler and Step by step say their words in Thai too (step 2c).
+        page.click(T("learn-ruler"))
+        page.wait(0.4)
+        ruler = text(page, T("learn-measure")) or ""
+        check("Bangkok: the ruler explains itself in Thai", "แตะจุดหนึ่งบนสนาม" in ruler, ruler[:120])
+        page.click(T("learn-ruler"))
+        page.click(T("learn-step-by-step"))
+        page.until(f"!!{T('learn-step-count')}", timeout=120)
+        page.wait(0.4)
+        count = text(page, T("learn-step-count")) or ""
+        check("Bangkok: Step by step counts in Thai", count.startswith("ขั้นที่ 1 จาก"), count)
+        page.click(T("learn-step-done"))
+        page.wait(0.4)
 
         # --- The button wins, and is kept ------------------------------------------------------
         page.click(T("language-button"))
