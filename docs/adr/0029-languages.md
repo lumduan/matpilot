@@ -76,14 +76,17 @@ can come later, if wanted, without changing the tables.
 
 ### D5 In steps, the parts children use first
 
-| Step | What is in Thai                                                                                                                                                                                  | When         |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ |
-| 1    | The language button; the top bar; the home page's own words; the Learn map, its 18 units' names and the words on its pictures; a Learn level's kind, buttons, and its Success and Try again sign | 2026-12-12   |
-| 2    | The rest of a Learn level's page; the 180 levels' titles, stories, goals and hints                                                                                                               | next         |
-| 3    | The blocks' words (Blockly's own messages and MatPilot's blocks)                                                                                                                                 | after step 2 |
-| 4    | Blocks, Robots and Mats pages; the Docs                                                                                                                                                          | after step 3 |
+| Step | What is in Thai                                                                                                                                                                                                                                                                                | When         |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| 1    | The language button; the top bar; the home page's own words; the Learn map, its 18 units' names and the words on its pictures; a Learn level's kind, buttons, and its Success and Try again sign                                                                                               | 2026-12-12   |
+| 2a   | The 180 levels' own words: titles, stories, goals, hints, the mats' versions' names, predict questions and real-robot steps (`src/lib/learn/texts/`); the hint buttons, the Next link, the predict result, Set it up for real, Make your own version, the 3D view's hint; the unit certificate | 2026-12-12   |
+| 2b   | The rest of a Learn level's page: what a run's check says (its goals' messages and notes), the Set it up sheet, the step bar, tooltips                                                                                                                                                         | next         |
+| 3    | The blocks' words (Blockly's own messages and MatPilot's blocks)                                                                                                                                                                                                                               | after step 2 |
+| 4    | Blocks, Robots and Mats pages; the Docs                                                                                                                                                                                                                                                        | after step 3 |
 
-Until its step, a part stays in English in Thai mode. Translations are checked by a Thai reader
+Until its step, a part stays in English in Thai mode. Step 2a's Thai was drafted by Claude in
+four parts against one glossary (docs/translation/thai.md), checked by a script (every number,
+every quoted block, as many hints, versions and steps as the English) and by `texts.test.ts`. Translations are checked by a Thai reader
 (the maintainer) before each step is called done.
 
 ## How it is built
@@ -95,6 +98,13 @@ Until its step, a part stays in English in Thai mode. Translations are checked b
   `<html lang>` set to it.
 - `src/components/LanguageMenu.tsx`: the button and its list.
 - A test keeps the two tables' keys equal and their `{…}` slots the same.
+- `src/lib/learn/texts/`: the levels' own words in another language (step 2a), one JSON file per
+  unit and language (`th/<unit>.json`), loaded only when that language is shown
+  (`useLevelTexts`). Each level records `from`, a fingerprint of the English it was translated
+  from: `texts.test.ts` fails, naming the level, when its English changes, until the translation
+  is brought up to date. A level a table lacks (a made level, ADR 0023) keeps its own words.
+- [docs/translation/thai.md](../translation/thai.md): the words the Thai uses everywhere, and
+  the rules (the blocks' words stay English until step 3).
 
 ## Consequences
 

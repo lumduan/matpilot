@@ -57,6 +57,8 @@ import {
 import { LanguageMenu } from '@/components/LanguageMenu';
 import { useWords } from '@/hooks/useLocale';
 import type { WordKey } from '@/lib/i18n/words';
+import { useLevelTexts } from '@/hooks/useLevelTexts';
+import { shownLevel } from '@/lib/learn/texts';
 
 const KIND_WORDS: Record<Level['kind'], WordKey> = {
   build: 'level.kind.build',
@@ -289,6 +291,9 @@ export function LevelPlayer({
 }) {
   // Most levels use the claw robot; unit 12's has the parking sensor too.
   const words = useWords();
+  // The level's own words in the language shown (ADR 0029 step 2); English for a made level.
+  const levelTexts = useLevelTexts();
+  const shown = shownLevel(level, levelTexts);
   const course = useCourseRobot(level.robot ?? 'claw');
   const robot = course.status === 'ready' ? course.robot : null;
   const { progress, loaded, update } = useLearnProgress();
@@ -631,7 +636,7 @@ export function LevelPlayer({
   /** The first thing a failed run missed: the hint under Try again. */
   const failReason =
     level.prediction && choice && choice !== level.prediction.answer
-      ? `You chose ${zoneLabel(choice)}: ${stoppedIn ? `the robot stopped in ${stoppedIn.label}.` : 'the robot stopped in none of the choices.'}`
+      ? `${words('level.chose', { choice: zoneLabel(choice) })} ${stoppedIn ? words('level.stoppedIn', { zone: stoppedIn.label }) : words('level.stoppedNone')}`
       : (verdict?.ended ??
         verdict?.goals.find((goal) => !goal.ok)?.message ??
         verdict?.notes[0] ??
@@ -655,15 +660,21 @@ export function LevelPlayer({
             {place.line} · <span className="learn-kind">{words(KIND_WORDS[level.kind])}</span>
           </p>
           <h1 id="learn-title">
-            {place.number && <span className="learn-number">{place.number}</span>} {level.title}
+            {place.number && <span className="learn-number">{place.number}</span>} {shown.title}
             {mine.passed && <Stars count={mine.stars} label="your best" />}
           </h1>
           {note}
-          {level.story.trim() && <p className="learn-story">{level.story}</p>}
+          {shown.story.trim() && <p className="learn-story">{shown.story}</p>}
           <p className="learn-goal" data-testid="learn-goal">
-            <strong>{words('level.goal')}</strong> {level.goal}
+            <strong>{words('level.goal')}</strong> {shown.goal}
           </p>
-          {!guide && <RealMat level={level} trial={run.trials[run.shownTrial] ?? null} />}
+          {!guide && (
+            <RealMat
+              level={level}
+              trial={run.trials[run.shownTrial] ?? null}
+              name={(label) => shown.version(run.shownTrial, label)}
+            />
+          )}
           {(level.controller || recordable) && (
             <RecordPanel
               picture={run.picture}
@@ -687,7 +698,7 @@ export function LevelPlayer({
 
           {level.prediction && (
             <fieldset className="learn-predict" data-testid="learn-predict">
-              <legend>{level.prediction.question}</legend>
+              <legend>{shown.question}</legend>
               {level.prediction.choices.map((zone) => (
                 <button
                   key={zone}
@@ -721,7 +732,7 @@ export function LevelPlayer({
                       }
                       data-testid={`learn-step-${index}`}
                     />
-                    <span>{step.text}</span>
+                    <span>{shown.step(index, step.text)}</span>
                   </label>
                   {step.link && (
                     <a
@@ -759,9 +770,9 @@ export function LevelPlayer({
           )}
 
           <div className="learn-hints">
-            {level.hints.slice(0, hints).map((hint, index) => (
+            {shown.hints.slice(0, hints).map((hint, index) => (
               <p key={hint} className="learn-hint" data-testid="learn-hint">
-                <strong>Hint {index + 1}:</strong> {hint}
+                <strong>{words('level.hintN', { n: index + 1 })}</strong> {hint}
               </p>
             ))}
             {hints < level.hints.length && (
@@ -771,7 +782,11 @@ export function LevelPlayer({
                 onClick={() => setHints((count) => count + 1)}
                 data-testid="learn-hint-button"
               >
-                {hints === 0 ? 'Hint' : 'Another hint'} ({hints + 1} of {level.hints.length})
+                {words('level.hintCount', {
+                  which: hints === 0 ? words('level.hint') : words('level.anotherHint'),
+                  n: hints + 1,
+                  of: level.hints.length,
+                })}
               </button>
             )}
           </div>
@@ -829,10 +844,10 @@ export function LevelPlayer({
                   <ul>
                     {level.prediction && choice && choice !== level.prediction.answer && (
                       <li data-testid="learn-predict-wrong">
-                        You chose {zoneLabel(choice)}:{' '}
+                        {words('level.chose', { choice: zoneLabel(choice) })}{' '}
                         {stoppedIn
-                          ? `the robot stopped in ${stoppedIn.label}.`
-                          : 'the robot stopped in none of the choices.'}
+                          ? words('level.stoppedIn', { zone: stoppedIn.label })
+                          : words('level.stoppedNone')}
                       </li>
                     )}
                     {verdict.ended && <li>{verdict.ended}</li>}
@@ -882,7 +897,7 @@ export function LevelPlayer({
                     onClick={() => run.showTrial(index)}
                     data-testid={`learn-trial-${index}`}
                   >
-                    {trial.label}
+                    {shown.version(index, trial.label)}
                     {verdict ? (verdict.passed ? ' ✓' : ' ✗') : ''}
                   </button>
                 );
@@ -1320,17 +1335,28 @@ export function LevelPlayer({
  * the mat's bottom-left corner, and its picture to print at its real size. For the version of the
  * mat shown.
  */
-function RealMat({ level, trial }: { level: Level; trial: Trial | null }) {
+function RealMat({
+  level,
+  trial,
+  name,
+}: {
+  level: Level;
+  trial: Trial | null;
+  /** The version's name in the language shown. */
+  name: (label: string) => string;
+}) {
+  const words = useWords();
   const download = useMatDownload();
   const [failed, setFailed] = useState(false);
   const scene = trial?.scene ?? level.scene;
   const start = trial?.start ?? level.start;
   const sheet = matSheet(scene, start);
-  const version = trial && levelTrials(level).length > 1 ? ` (${trial.label})` : '';
+  const version = trial && levelTrials(level).length > 1 ? ` (${name(trial.label)})` : '';
   return (
     <details className="learn-real-mat" data-testid="learn-real-mat">
       <summary>
-        <Icon name="toolbox" /> Set it up for real{version}
+        <Icon name="toolbox" /> {words('level.setUp')}
+        {version}
       </summary>
       <p className="field-hint">
         In millimetres from the mat’s bottom-left corner: across to the right, then up.

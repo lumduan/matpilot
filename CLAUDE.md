@@ -297,6 +297,10 @@ entry in [NOTICE](NOTICE).
     choice kept in this browser (`store.ts`, through `useLocale`). In a translated part (ADR 0029
     D5), a new string goes in both tables and the page takes it from `useWords()` or `<Say k>`.
     The repo's browser tools keep UTC (`docs_pictures.Page`), so they see the English site.
+    The Learn levels' own words in Thai are `src/lib/learn/texts/th/<unit>.json` (through
+    `useLevelTexts`): **when you change a level's words, change its Thai too**; `texts.test.ts`
+    fails, naming the level, until you do and set its `from` to the fingerprint it prints. The
+    words and rules the Thai keeps to are [docs/translation/thai.md](docs/translation/thai.md).
   - `src/lib/sound/`: the small sounds (the maintainer's ask of 2026-12-09), made as they play
     with the Web Audio API from oscillators and noise (`synth.ts`: no sound files, nothing
     fetched, nobody else's recording): which sound a change to the blocks makes
@@ -323,7 +327,7 @@ entry in [NOTICE](NOTICE).
   `useMatPath`, a Learn level in `useLearn` and `useLevelEditor`, recording a drive with a controller plugged into
   the computer in `useGamepad`, the levels made on the Learn pages in `useOwnLevels`, MatPilot on this device (installing, the
   offline copy, a new version) in `useOffline`, the sound switches in `useSoundSettings`, the
-  motors heard while a run plays in `useMotorSound`, the language shown in `useLocale`).
+  motors heard while a run plays in `useMotorSound`, the language shown in `useLocale`, the levels' words in it in `useLevelTexts`).
   Components may import types and pure helpers.
 - `src/components/docs/`, `src/app/(site)/docs/`: the Docs, with screenshots in `public/docs/`.
   **Every block** (`/docs/every-block`) comes from `src/lib/blocks/reference.ts`: when you add a
