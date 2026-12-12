@@ -4,7 +4,8 @@
  * turned, a little further back. A program of fixed moves passes one and misses the others; one
  * that first finds its place (lines up on a line, squares up on the wall, drives until it sees a
  * line) passes them all. Two levels are about time instead: a run has a time limit, and "set
- * movement speed" decides whether the robot makes it.
+ * movement speed" decides whether the robot makes it. Two bonus levels end the unit: square up on
+ * two walls to find the start of a road, and be sure and quick at once.
  *
  * (The run's "how sure" spread, ../../sim/spread.ts, replays a path without running the program
  * again, so it cannot show a program correcting itself: these levels place the robot instead.)
@@ -339,6 +340,118 @@ const lineUpAnywhere = {
   blind: [move(326), turn(-90), move(270)],
 } as const satisfies Omit<Level, 'trials'>;
 
+/** A quarter circle of road turning right about `centre`, from `fromDeg` down to `toDeg`. */
+function arcRight(
+  centre: readonly [number, number],
+  radius: number,
+  fromDeg: number,
+  toDeg: number,
+): [number, number][] {
+  const points: [number, number][] = [];
+  for (let deg = fromDeg; deg >= toDeg; deg -= 5) {
+    const a = (deg * Math.PI) / 180;
+    points.push([
+      Math.round((centre[0] + radius * Math.cos(a)) * 10) / 10,
+      Math.round((centre[1] + radius * Math.sin(a)) * 10) / 10,
+    ]);
+  }
+  return points;
+}
+
+/**
+ * Bonus: the corner of a walled mat, and a road that starts 400 mm from the left wall, goes up,
+ * bends right, and ends at a line across it, before a garage by the right wall.
+ */
+const cornerRoad = {
+  id: 'sure-12',
+  unit: 'sure',
+  title: 'Bonus: Two walls and a road',
+  kind: 'challenge',
+  story:
+    'The hardest start yet: the robot is put down in the corner, turned, and never in the same place twice. The road to the garage starts at one exact spot, and a robot that misses it is lost. Two walls tell the robot exactly where it is. From there it can find the start of the road, follow it round the bend, and stop at the line before the garage.',
+  goal: 'Square up on both walls, follow the road, and park the whole robot in the garage.',
+  label: 'Put down straight',
+  scene: town(
+    [
+      zone('start', 'start', 'start', 'grey', 150, 40, 200, 220),
+      zone('garage', 'garage', 'goal', 'grey', 940, 520, 250, 160),
+    ],
+    {
+      grid: false,
+      walls: true,
+      roads: [
+        road([[400, 200], ...arcRight([550, 450], 150, 180, 90), [900, 600]]),
+        road([
+          [900, 540],
+          [900, 660],
+        ]),
+      ],
+    },
+  ),
+  start: { xMm: 250, yMm: 150, headingDeg: 90 },
+  blocks: [offer(squareWall(2)), offer(followBetweenUntil()), offer(move(100)), offer(turn(90))],
+  blockScale: 0.7,
+  program: [],
+  goals: [{ kind: 'robot-inside', zone: 'garage' }],
+  best: 8,
+  hints: [
+    'Start as in Into the corner (9-7): square up on the wall behind, drive out a little, turn right, and square up on the wall to the left. Then the robot’s middle is about 90 mm from the left wall and 220 mm up, facing right.',
+    'The road starts 400 mm from the left wall. Drive to it, turn so the robot faces up the road, and let the follow block take it round the bend to the line.',
+    'square up on the wall going backward for 2 seconds, move forward 130 mm, turn right 90°, square up on the wall going backward for 2 seconds, move forward 310 mm, turn left 90°, follow the line between C and D until both see a crossing line, move forward 200 mm.',
+  ],
+  solution: [
+    squareWall(2),
+    move(130),
+    turn(90),
+    squareWall(2),
+    move(310),
+    turn(-90),
+    followBetweenUntil(),
+    move(200),
+  ],
+  blind: [move(70), turn(90), move(150), turn(-90), followBetweenUntil(), move(200)],
+} as const satisfies Omit<Level, 'trials'>;
+
+/** Bonus: round the block to the bakery by the right wall, from the left wall, in a hurry. */
+const quickAndSure = {
+  id: 'sure-13',
+  unit: 'sure',
+  title: 'Bonus: Sure and quick',
+  kind: 'challenge',
+  story:
+    'Competition day, and the clock is running. The robot is put down against the left wall, a little turned, and has 8 seconds to get round the block to the bakery. A robot that sets off crooked misses the bakery; one that drives at 40 % is too late. It has to be sure and quick.',
+  goal: 'Get to the bakery round the block in 8 seconds or less, however the robot is put down.',
+  label: 'Put down straight',
+  scene: town(
+    [
+      zone('start', 'start', 'start', 'grey', 40, 120, 220, 160),
+      zone('block', 'block', 'keep-out', 'green', 220, 330, 340, 230),
+      zone('bakery', 'bakery', 'goal', 'red', 920, 580, 140, 140),
+    ],
+    { grid: false, walls: true },
+  ),
+  start: { xMm: 150, yMm: 200, headingDeg: 0 },
+  seconds: 8,
+  blocks: [offer(squareWall(1)), offer(setSpeed(100)), offer(move(100)), offer(turn(90))],
+  blockScale: 0.7,
+  program: [],
+  goals: [
+    { kind: 'robot-in', zone: 'bakery' },
+    { kind: 'avoid', zone: 'block' },
+  ],
+  best: 7,
+  hints: [
+    'Two problems: the robot is put down turned, and 40 % is too slow. Which block fixes each one?',
+    'Square up on the wall behind first. Then set the speed to 100 %, and go round the block: along, up, along.',
+    'square up on the wall going backward for 1 second, set movement speed to 100 %, move forward 600 mm, turn left 90°, move forward 450 mm, turn right 90°, move forward 300 mm.',
+  ],
+  solution: [squareWall(1), setSpeed(100), move(600), turn(-90), move(450), turn(90), move(300)],
+  // Quick, but without squaring up: fits only the robot put down straight.
+  blind: [setSpeed(100), move(540), turn(-90), move(450), turn(90), move(300)],
+  // Sure, but at 40 %: too slow.
+  naive: [squareWall(1), move(600), turn(-90), move(450), turn(90), move(300)],
+} as const satisfies Omit<Level, 'trials'>;
+
 const turned = (start: Start, by: number): Start => ({
   ...start,
   headingDeg: start.headingDeg + by,
@@ -486,6 +599,20 @@ const levels: Level[] = [
         text: 'Which program would you take to a competition, and why?',
       },
     ],
+  },
+  {
+    ...cornerRoad,
+    trials: placed(cornerRoad, [
+      ['Further right, turned', { xMm: 330, yMm: 140, headingDeg: 95 }],
+      ['Nearer the corner, turned', { xMm: 200, yMm: 170, headingDeg: 84 }],
+    ]),
+  },
+  {
+    ...quickAndSure,
+    trials: placed(quickAndSure, [
+      ['Turned left, nearer the wall', { xMm: 130, yMm: 200, headingDeg: 6 }],
+      ['Turned right, further out', { xMm: 190, yMm: 200, headingDeg: -6 }],
+    ]),
   },
 ];
 

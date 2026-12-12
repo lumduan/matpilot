@@ -3,7 +3,8 @@
  * moves, the claw, the colour sensor, "if … else …" and a block of your own. Two parcels stand on
  * cards along the street; each card's colour, which changes from run to run as a WRO mat's random
  * pieces do, says which house the parcel goes to. Deliver both and drive home to the start area,
- * within WRO's two minutes.
+ * within WRO's two minutes. Two bonus levels end the unit: three parcels on cards of three colours
+ * against the clock, and a card that decides the whole way round road works.
  */
 import {
   call,
@@ -18,6 +19,8 @@ import {
   move,
   offer,
   openClaw,
+  repeat,
+  setSpeed,
   turn,
 } from '../blocks';
 import type { Goal, Level, Unit } from '../level';
@@ -275,6 +278,99 @@ const linedStreet = (first: Card, second: Card): Scene => {
     ],
   };
 };
+
+/**
+ * Bonus: the long street (1600 mm) with three parcels on cards, each blue, yellow or green, and
+ * for each card the three houses of Busy day: Blue far up, Yellow near up, Green down.
+ */
+function busyLongStreet(cards: readonly [Busy, Busy, Busy]): Scene {
+  const xs = [440, 840, 1240] as const;
+  return town(
+    [
+      zone('home', 'start area', 'goal', 'grey', 80, 330, 240, 240),
+      ...cards.flatMap((card, k) => {
+        const n = k + 1;
+        const x = xs[k]! - 90;
+        return [
+          zone(`card-${n}`, `${BUSY_NAME[card]} card`, 'plain', card, xs[k]!, 410, 120, 80),
+          zone(`blue-${n}`, `Blue house ${n}`, 'goal', 'blue', x, 740, 200, 150),
+          zone(`yellow-${n}`, `Yellow house ${n}`, 'goal', 'yellow', x, 560, 200, 160),
+          zone(`green-${n}`, `Green house ${n}`, 'goal', 'green', x, 40, 200, 200),
+        ];
+      }),
+    ],
+    {
+      widthMm: 1600,
+      grid: false,
+      parcels: [
+        parcel('parcel-1', 'first parcel', 532),
+        parcel('parcel-2', 'second parcel', 932),
+        parcel('parcel-3', 'third parcel', 1332),
+      ],
+    },
+  );
+}
+
+const busyLongGoals = (cards: readonly [Busy, Busy, Busy]): Goal[] => [
+  ...cards.flatMap((card, k): Goal[] => [
+    { kind: 'parcel-in', parcel: `parcel-${k + 1}`, zone: `${card}-${k + 1}` },
+    { kind: 'carried', parcel: `parcel-${k + 1}` },
+  ]),
+  { kind: 'robot-in', zone: 'home' },
+];
+
+type Way = 'blue' | 'green' | 'red';
+const WAY_NAME: Record<Way, string> = { blue: 'Blue', green: 'Green', red: 'Red' };
+
+/**
+ * Bonus: one parcel on a card, and the Blue house at the end of the street. Road works close the
+ * street on the way, all but a gap at the top (a blue card) or at the bottom (a green card); with
+ * a red card there are none today.
+ */
+function roadWorks(card: Way): Scene {
+  return town(
+    [
+      depot(200, 450),
+      zone('card', `${WAY_NAME[card]} card`, 'plain', card, 440, 410, 120, 80),
+      zone('blue', 'Blue house', 'goal', 'blue', 980, 350, 200, 200),
+    ],
+    {
+      grid: true,
+      parcels: [parcel('parcel', 'parcel', 532)],
+      obstacles:
+        card === 'red'
+          ? []
+          : [
+              {
+                id: 'works',
+                label: 'road works',
+                xMm: 750,
+                yMm: card === 'blue' ? 315 : 585,
+                lengthMm: 60,
+                widthMm: 510,
+                heightMm: 80,
+              },
+            ],
+    },
+  );
+}
+
+const ROAD_WORKS_GOALS: Goal[] = [
+  { kind: 'parcel-in', parcel: 'parcel', zone: 'blue' },
+  { kind: 'carried', parcel: 'parcel' },
+  { kind: 'no-bump' },
+];
+
+/** Round the road works, above (`-90` first) or below them. */
+const roundWorks = (first: 90 | -90) => [
+  turn(first),
+  move(250),
+  turn(-first),
+  move(500),
+  turn(-first),
+  move(250),
+  turn(first),
+];
 
 /** Parcel day's deliver, opening the claw by `degrees` to let go. */
 const deliverOpening = (degrees: number) => [
@@ -839,6 +935,132 @@ const levels: Level[] = [
         text: 'On 10-4’s page, press the buttons above the robot to see the other two versions, and put the cards down in those colours. Open the claw by hand and run it again: the same program reads the cards. Does it work every time? If not, which step goes wrong, and why?',
       },
     ],
+  },
+  {
+    id: 'mission-11',
+    unit: 'mission',
+    title: 'Bonus: The busiest street',
+    kind: 'challenge',
+    story:
+      'A harder mission for when the unit felt easy. The long street has three parcels, each on a card that may be blue, yellow or green: blue sends its parcel to the Blue house far up, yellow to the Yellow house just above the street, green to the Green house below. The cards change from run to run. Deliver all three and come home, with one block of your own and a loop. And tonight the judge allows only 25 seconds.',
+    goal: 'Deliver all three parcels to the houses their cards say, whatever the cards are, then end in the start area, in 25 seconds or less.',
+    label: 'Blue, yellow, green',
+    scene: busyLongStreet(['blue', 'yellow', 'green']),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: [
+      offer(setSpeed(100)),
+      offer(move(100)),
+      offer(turn(90)),
+      offer(closeClaw()),
+      offer(clawTo(0)),
+      offer(clawZero()),
+      offer(ifElse()),
+      offer(colourIs('BLUE')),
+      offer(repeat(2)),
+      offer(call('deliver')),
+    ],
+    blockScale: 0.6,
+    program: [],
+    defines: [define('deliver')],
+    goals: busyLongGoals(['blue', 'yellow', 'green']),
+    trials: [
+      {
+        label: 'Green, blue, yellow',
+        scene: busyLongStreet(['green', 'blue', 'yellow']),
+        goals: busyLongGoals(['green', 'blue', 'yellow']),
+      },
+      {
+        label: 'Yellow, green, blue',
+        scene: busyLongStreet(['yellow', 'green', 'blue']),
+        goals: busyLongGoals(['yellow', 'green', 'blue']),
+      },
+    ],
+    best: 30,
+    seconds: 25,
+    hints: [
+      'Each parcel is Busy day’s job (10-4): grab it, ask “blue?”, and if not, “yellow?”. Build it once, inside “define deliver”. The parcels are 400 mm apart, as in Three parcels (10-7), so a loop can take the robot to the second and third.',
+      'The Blue house is 330 mm up, the Yellow house 140 mm up, the Green house 300 mm down. Let go with “motor E go to position 0”. From the third parcel, the start area is 1050 mm back. At 40 % it all takes about 29 seconds: “set movement speed” makes it quicker, as in Against the clock (9-9).',
+      'Program: set movement speed to 100 %, set motor E position to 0, move 250 mm, deliver, repeat 2 times: move 400 mm, deliver; then turn 180°, move 1050 mm. deliver: close the claw; if C sees blue: up 330 mm and back; else if C sees yellow: up 140 mm and back; else: down 300 mm and back. Each “up and back”: turn left 90°, move, motor E go to position 0, move backward, turn right 90° (down: right first, then left).',
+    ],
+    solution: [
+      setSpeed(100),
+      clawZero(),
+      move(250),
+      call('deliver'),
+      repeat(2, [move(400), call('deliver')]),
+      turn(180),
+      move(1050),
+    ],
+    solutionDefines: [define('deliver', BUSY_DELIVER)],
+    // The first version's ups and downs, quick, without looking at the cards.
+    blind: [
+      setSpeed(100),
+      clawZero(),
+      move(250),
+      closeClaw(),
+      ...upAndBack(330, 'up'),
+      move(400),
+      closeClaw(),
+      ...upAndBack(140, 'up'),
+      move(400),
+      closeClaw(),
+      ...upAndBack(300, 'down'),
+      turn(180),
+      move(1050),
+    ],
+    // Right, but at 40 %: about 29 seconds.
+    naive: [
+      clawZero(),
+      move(250),
+      call('deliver'),
+      repeat(2, [move(400), call('deliver')]),
+      turn(180),
+      move(1050),
+    ],
+    naiveDefines: [define('deliver', BUSY_DELIVER)],
+  },
+  {
+    id: 'mission-12',
+    unit: 'mission',
+    title: 'Bonus: The card decides the way',
+    kind: 'challenge',
+    story:
+      'Road works again, and they move from day to day. The card under the parcel says where they are: a blue card means only the way above them is open, a green card only the way below them, and a red card means there are no road works today, so the street is clear. Read the card first: it decides the whole way to the Blue house.',
+    goal: 'Deliver the parcel to the Blue house without bumping into the road works, whatever the card is.',
+    label: 'Blue card',
+    scene: roadWorks('blue'),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: [
+      offer(move(100)),
+      offer(turn(90)),
+      offer(closeClaw()),
+      offer(openClaw()),
+      offer(ifElse()),
+      offer(colourIs('BLUE')),
+    ],
+    blockScale: 0.6,
+    program: [],
+    goals: ROAD_WORKS_GOALS,
+    trials: [
+      { label: 'Green card', scene: roadWorks('green'), goals: ROAD_WORKS_GOALS },
+      { label: 'Red card', scene: roadWorks('red'), goals: ROAD_WORKS_GOALS },
+    ],
+    best: 22,
+    hints: [
+      'Grab the parcel first: 250 mm brings it between the fingers, with the colour sensor over the card. Then ask “blue?”, and if not, “green?”, as in Three ways (10-2).',
+      'Above the road works: up 250 mm, along 500 mm, down 250 mm, then face along the street again. Below them: the same with every turn the other way. With a red card: straight on 500 mm. Open the claw at the end, whichever way the robot came.',
+      'move 250 mm, close the claw, then if C sees blue: turn left 90°, move 250 mm, turn right 90°, move 500 mm, turn right 90°, move 250 mm, turn left 90°; else: if C sees green: the same with right and left swapped; else: move 500 mm. Then open the claw.',
+    ],
+    solution: [
+      move(250),
+      closeClaw(),
+      ifElse(colourIs('BLUE'), roundWorks(-90), [
+        ifElse(colourIs('GREEN'), roundWorks(90), [move(500)]),
+      ]),
+      openClaw(),
+    ],
+    // Always the way above: right with a blue card, into the road works with a green one.
+    blind: [move(250), closeClaw(), ...roundWorks(-90), openClaw()],
   },
 ];
 

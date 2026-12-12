@@ -3,11 +3,14 @@
  * looking back, as a car's parking sensor does (../course-robot.ts, `parking`). Back up until the
  * wall is close, in one go or in little steps, fix a robot that drives the wrong way, say where
  * it stops, park wherever it was put down, choose by how near the wall is, and fix steps too big
- * to stop in time. The guide puts the sensor on the real robot.
+ * to stop in time. The guide puts the sensor on the real robot. Two bonus levels: a card says how
+ * far from the wall to park, and a narrow lane whose end wall moves.
  */
 import {
   closerThan,
+  colourIs,
   ifElse,
+  lineUp,
   move,
   offer,
   repeatUntil,
@@ -60,6 +63,64 @@ const GARAGE_SCENE = walled([
   zone('garage', 'garage', 'goal', 'red', 140, 560, 180, 200),
 ]);
 const GARAGE_GOALS: readonly Goal[] = [{ kind: 'robot-in', zone: 'garage' }, { kind: 'no-bump' }];
+
+type Card = 'blue' | 'red' | 'green';
+const CARD_NAME: Record<Card, string> = { blue: 'Blue', red: 'Red', green: 'Green' };
+
+/**
+ * Bonus: three parking spaces of three colours, nearer and further from the wall, and a card under
+ * the robot's colour sensor C (24 mm ahead of its middle, 16 mm to the left) where it is put down.
+ */
+const cardPark = (card: Card, startX: number) =>
+  walled([
+    zone('blue', 'Blue space', 'goal', 'blue', 170, 370, 110, 160),
+    zone('red', 'Red space', 'goal', 'red', 320, 370, 110, 160),
+    zone('green', 'Green space', 'goal', 'green', 470, 370, 110, 160),
+    zone('card', `${CARD_NAME[card]} card`, 'plain', card, startX - 36, 420, 120, 80),
+  ]);
+const cardGoals = (card: Card): readonly Goal[] => [
+  { kind: 'robot-in', zone: card },
+  { kind: 'no-bump' },
+];
+
+/** Bonus: the narrow lane's middle, 150 mm on from where lining up on the line leaves the robot. */
+const LANE_X = 716;
+/**
+ * A narrow lane down from the street, 20 mm wider than the robot on each side, its end wall
+ * `endY` up from the mat's bottom; and a black line across the street 150 mm before the lane.
+ */
+function lane(endY: number): Scene {
+  const inside = 63 + 20;
+  const wall = (id: string, label: string, x: number, y: number, l: number, w: number) => ({
+    id,
+    label,
+    xMm: x,
+    yMm: y,
+    lengthMm: l,
+    widthMm: w,
+    heightMm: 60,
+  });
+  return {
+    ...walled([
+      zone('space', 'parking space', 'goal', 'blue', LANE_X - inside, endY + 10, 2 * inside, 340),
+    ]),
+    roads: [
+      {
+        points: [
+          [600, 560],
+          [600, 760],
+        ],
+        widthMm: 20,
+      },
+    ],
+    obstacles: [
+      wall('left', 'lane wall', LANE_X - inside - 10, 270, 20, 420),
+      wall('right', 'lane wall', LANE_X + inside + 10, 270, 20, 420),
+      wall('end', 'end wall', LANE_X, endY, 2 * inside + 40, 20),
+    ],
+  };
+}
+const LANE_GOALS: readonly Goal[] = [{ kind: 'robot-inside', zone: 'space' }, { kind: 'no-bump' }];
 
 const BACK_UP_BLOCKS = [
   offer(startMoving('BACKWARD')),
@@ -294,6 +355,93 @@ const levels: Level[] = [
         link: { href: '/learn/parking-1', label: '12-1' },
       },
     ],
+  },
+  {
+    id: 'parking-9',
+    unit: 'parking',
+    title: 'Bonus: The card says how far',
+    kind: 'challenge',
+    robot: 'parking',
+    story:
+      'The market’s car park has three parking spaces by the wall: blue nearest, red in the middle, green furthest out. Each morning a card under the robot says which one is free, and the robot is put down in a different place. Read the card, then back up until the wall is as close as that space needs.',
+    goal: 'Park in the space of the card’s colour, whatever the card and wherever the robot is put down.',
+    label: 'Blue card',
+    scene: cardPark('blue', 700),
+    start: { xMm: 700, yMm: 450, headingDeg: 0 },
+    trials: [
+      {
+        label: 'Green card, further on',
+        scene: cardPark('green', 950),
+        goals: cardGoals('green'),
+        start: { xMm: 950, yMm: 450, headingDeg: 0 },
+      },
+      {
+        label: 'Red card',
+        scene: cardPark('red', 800),
+        goals: cardGoals('red'),
+        start: { xMm: 800, yMm: 450, headingDeg: 0 },
+      },
+    ],
+    blocks: [...BACK_UP_BLOCKS, offer(ifElse()), offer(colourIs('BLUE'))],
+    blockScale: 0.7,
+    program: [],
+    goals: cardGoals('blue'),
+    best: 16,
+    hints: [
+      'Three answers: ask “blue?”, and if not, “green?”, as in Three ways (10-2). Each answer backs up until the wall is closer than a different distance.',
+      'The robot’s middle stops about 120 mm further from the wall than the distance in the block. The blue space needs 100 mm, the red one 250 mm, the green one 400 mm.',
+      'if C sees blue: back up until distance sensor F is closer than 100 mm; else: if C sees green: back up until closer than 400 mm; else: back up until closer than 250 mm. Each “back up”: start moving backward, wait until distance sensor F is closer than …, stop moving.',
+    ],
+    solution: [
+      ifElse(colourIs('BLUE'), backUpTo(100), [
+        ifElse(colourIs('GREEN'), backUpTo(400), backUpTo(250)),
+      ]),
+    ],
+    // Always the blue space.
+    blind: backUpTo(100),
+  },
+  {
+    id: 'parking-10',
+    unit: 'parking',
+    title: 'Bonus: The narrow lane',
+    kind: 'challenge',
+    robot: 'parking',
+    story:
+      'A narrow lane, only a little wider than the robot, with a wall at its end, and the end wall is in a different place every day. The robot is put down a little turned, and never in the same place. A black line across the street marks the lane, 150 mm before it. Back in straight, without touching the lane’s walls, and stop before the end wall.',
+    goal: 'Back the whole robot into the parking space at the end of the lane without touching anything, however it is put down.',
+    label: 'Put down straight',
+    scene: lane(150),
+    start: { xMm: 250, yMm: 650, headingDeg: 0 },
+    trials: [
+      {
+        label: 'Turned left, further back, a short lane',
+        scene: lane(250),
+        goals: LANE_GOALS,
+        start: { xMm: 200, yMm: 650, headingDeg: 4 },
+      },
+      {
+        label: 'Turned right, further on, a long lane',
+        scene: lane(80),
+        goals: LANE_GOALS,
+        start: { xMm: 300, yMm: 650, headingDeg: -4 },
+      },
+    ],
+    blocks: [...BACK_UP_BLOCKS, offer(lineUp()), offer(move(100)), offer(turn(90))],
+    blockScale: 0.7,
+    program: [],
+    goals: LANE_GOALS,
+    best: 7,
+    // Lining up takes 24 s of the run in the simulation (as in 9-1 and 9-8, where the whole run takes
+    // about 26 s), so the usual 30 s would leave little room.
+    seconds: 40,
+    hints: [
+      'Two things change: where the robot is put down, and where the end wall is. Line up on the black line first (9-1), then the parking sensor finds the end wall.',
+      'After lining up, the lane’s middle is 150 mm further on. Turn so the robot’s back, where the parking sensor looks, faces down the lane.',
+      'line up on the line going forward, move forward 150 mm, turn left 90°, start moving backward, wait until distance sensor F is closer than 100 mm, stop moving.',
+    ],
+    solution: [lineUp(), move(150), turn(-90), ...backUpTo(100)],
+    // Without lining up: fits only the robot put down straight.
+    blind: [move(466), turn(-90), ...backUpTo(100)],
   },
 ];
 
