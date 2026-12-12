@@ -25,6 +25,7 @@ import { notOffered } from '@/lib/learn/own-blocks';
 import { readOwnLevel } from '@/lib/learn/own-file';
 import { programShape, type WorkspaceState } from '@/lib/learn/program';
 import { LevelPlayer } from './LevelPlayer';
+import { LanguageMenu } from '@/components/LanguageMenu';
 
 /**
  * A made level, played (ADR 0023): the level named in the address, from this browser, on the
@@ -47,6 +48,7 @@ export function OwnLevelPage() {
     <main className="learn-level" data-testid="learn-level-missing">
       <header className="studio-bar">
         <StudioBrand current="learn" />
+        <LanguageMenu />
       </header>
       {own && (
         <div className="learn-map-body" data-testid="learn-level-unfinished">

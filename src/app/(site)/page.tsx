@@ -3,6 +3,8 @@ import { MatPilotApp } from '@/components/MatPilotApp';
 import { BlocksBasics } from '@/components/docs/BlocksBasics';
 import { PybricksCredit } from '@/components/docs/PybricksCredit';
 import { PybricksInstall } from '@/components/docs/PybricksInstall';
+import { LanguageNote } from '@/components/LanguageNote';
+import { Say } from '@/components/Say';
 import { Shot } from '@/components/docs/Shot';
 import {
   BlocksIcon,
@@ -18,22 +20,23 @@ export default function HomePage() {
   return (
     <main className="container home">
       <section className="home-hero">
-        <h1>Program your LEGO® SPIKE Prime robot with blocks</h1>
+        <h1>
+          <Say k="home.title" />
+        </h1>
         <p className="home-lead">
-          Snap blocks together, see the Python they make, and run it on your hub. MatPilot is free,
-          runs in your browser, and needs no account. It is made for classrooms and robot
-          competitions.
+          <Say k="home.lead" />
         </p>
+        <LanguageNote />
         <p className="doc-actions">
           {/* Most visitors have no hub at hand: Learn runs the robot on a mat in 3D, no robot needed. */}
           <Link className="button button-primary" href="/learn" data-testid="home-try">
-            Try it in 3D, no robot needed
+            <Say k="home.try" />
           </Link>
           <Link className="button" href="/blocks" data-testid="home-start">
-            Start with blocks
+            <Say k="home.blocks" />
           </Link>
           <Link className="button" href="/docs">
-            Read the Docs
+            <Say k="home.docs" />
           </Link>
         </p>
         <Shot
@@ -43,35 +46,71 @@ export default function HomePage() {
       </section>
 
       <section className="doc-section" aria-labelledby="start-title">
-        <h2 id="start-title">Get started in four steps</h2>
+        <h2 id="start-title">
+          <Say k="home.steps" />
+        </h2>
         <ol className="home-cards">
           <li>
             <ComputerIcon />
-            <h3>A computer</h3>
+            <h3>
+              <Say k="home.step1.title" />
+            </h3>
             <p>
-              With Chrome or Edge, on Windows, macOS, ChromeOS or Android. iPads, iPhones and
-              Firefox cannot connect to a hub.
+              <Say k="home.step1.text" />
             </p>
           </li>
           <li>
             <HubIcon />
-            <h3>Pybricks on the hub</h3>
+            <h3>
+              <Say k="home.step2.title" />
+            </h3>
             <p>
-              Once, with a USB cable: <a href="#install-pybricks">see below</a>.
+              <Say
+                k="home.step2.text"
+                slots={{
+                  link: (
+                    <a href="#install-pybricks">
+                      <Say k="home.step2.link" />
+                    </a>
+                  ),
+                }}
+              />
             </p>
           </li>
           <li>
             <BluetoothIcon />
-            <h3>Connect</h3>
+            <h3>
+              <Say k="home.step3.title" />
+            </h3>
             <p>
-              Turn the hub on, press <strong>Connect hub</strong> and choose your hub.
+              <Say
+                k="home.step3.text"
+                slots={{
+                  button: (
+                    <strong>
+                      <Say k="home.step3.button" />
+                    </strong>
+                  ),
+                }}
+              />
             </p>
           </li>
           <li>
             <BlocksIcon />
-            <h3>Blocks and Run</h3>
+            <h3>
+              <Say k="home.step4.title" />
+            </h3>
             <p>
-              Snap blocks together and press <strong>Run</strong>. The hub does what they say.
+              <Say
+                k="home.step4.text"
+                slots={{
+                  button: (
+                    <strong>
+                      <Say k="home.step4.button" />
+                    </strong>
+                  ),
+                }}
+              />
             </p>
           </li>
         </ol>
@@ -80,42 +119,54 @@ export default function HomePage() {
       <PybricksInstall />
 
       <section className="doc-section" aria-labelledby="blocks-title">
-        <h2 id="blocks-title">The Blocks page</h2>
+        <h2 id="blocks-title">
+          <Say k="home.blocksPage" />
+        </h2>
         <BlocksBasics />
         <p>
-          <Link href="/docs/blocks">More about blocks, with pictures</Link>
+          <Link href="/docs/blocks">
+            <Say k="home.blocksMore" />
+          </Link>
         </p>
       </section>
 
       <section className="doc-section" aria-labelledby="more-title">
-        <h2 id="more-title">Robots and mats</h2>
+        <h2 id="more-title">
+          <Say k="home.more" />
+        </h2>
         <ul className="home-cards home-cards-links">
           <li>
             <RobotIcon />
             <h3>
-              <Link href="/robot">Robots</Link>
+              <Link href="/robot">
+                <Say k="nav.robots" />
+              </Link>
             </h3>
             <p>
-              Tell MatPilot about your robot: its wheels, its motors and sensors. Measure it, or
-              make it from a LEGO® model built in BrickLink Studio.
+              <Say k="home.robots" />
             </p>
           </li>
           <li>
             <MatIcon />
             <h3>
-              <Link href="/mats">Mats</Link>
+              <Link href="/mats">
+                <Say k="nav.mats" />
+              </Link>
             </h3>
             <p>
-              Put a competition mat on the screen, place your robot on it, and try a program on the
-              mat before the real run.
+              <Say k="home.mats" />
             </p>
           </li>
           <li>
             <BookIcon />
             <h3>
-              <Link href="/docs">Docs</Link>
+              <Link href="/docs">
+                <Say k="nav.docs" />
+              </Link>
             </h3>
-            <p>Every page explained, with pictures: for children, and for the grown-ups helping.</p>
+            <p>
+              <Say k="home.docsCard" />
+            </p>
           </li>
         </ul>
       </section>
@@ -123,12 +174,25 @@ export default function HomePage() {
       <PybricksCredit />
 
       <section className="doc-section" aria-labelledby="check-title">
-        <h2 id="check-title">Check this computer and your hub</h2>
+        <h2 id="check-title">
+          <Say k="home.check" />
+        </h2>
         <p className="muted">
-          For grown-ups setting up. Write MicroPython yourself on{' '}
-          <Link href="/program">Program &amp; Monitor</Link>; testing with a real hub, the{' '}
-          <Link href="/hardware-test">hardware test</Link> walks through each check and makes a
-          report.
+          <Say
+            k="home.checkText"
+            slots={{
+              program: (
+                <Link href="/program">
+                  <Say k="home.checkProgram" />
+                </Link>
+              ),
+              test: (
+                <Link href="/hardware-test">
+                  <Say k="home.checkTest" />
+                </Link>
+              ),
+            }}
+          />
         </p>
         <noscript>
           <p className="notice notice-error">MatPilot needs JavaScript to be enabled.</p>

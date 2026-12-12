@@ -42,6 +42,7 @@ import {
   VersionFields,
   WordsPanel,
 } from './MakerPanels';
+import { LanguageMenu } from '@/components/LanguageMenu';
 
 /**
  * The level maker (ADR 0023): the level named in the address, from this browser. A level that is
@@ -89,6 +90,7 @@ function MakerBar({ children }: { children?: ReactNode }) {
         </Link>
         {children}
       </div>
+      <LanguageMenu />
     </header>
   );
 }

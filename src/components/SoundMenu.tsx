@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { useWords } from '@/hooks/useLocale';
 import { useSoundSettings } from '@/hooks/useSoundSettings';
 import { Icon } from './Icon';
 
@@ -11,6 +12,7 @@ import { Icon } from './Icon';
  */
 export function SoundMenu() {
   const [settings, set] = useSoundSettings();
+  const words = useWords();
   const menu = useRef<HTMLDetailsElement>(null);
   // Close it when a click lands outside it, as the pages' menu does.
   useEffect(() => {
@@ -26,13 +28,13 @@ export function SoundMenu() {
     <details className="sound-menu" ref={menu} data-testid="sound-menu">
       <summary
         className="sound-button"
-        title="Sounds"
-        aria-label={silent ? 'Sounds: off' : 'Sounds'}
+        title={words('sound.title')}
+        aria-label={silent ? words('sound.off') : words('sound.title')}
         data-testid="sound-button"
       >
         <Icon name={silent ? 'muted' : 'sound'} />
       </summary>
-      <div className="sound-menu-panel" role="group" aria-label="Sounds">
+      <div className="sound-menu-panel" role="group" aria-label={words('sound.title')}>
         <label className="sound-switch">
           <input
             type="checkbox"
@@ -41,8 +43,8 @@ export function SoundMenu() {
             data-testid="sound-effects"
           />
           <span>
-            Block sounds
-            <small>Blocks clicking together, dials, Run, and a level’s result</small>
+            {words('sound.effects')}
+            <small>{words('sound.effectsHint')}</small>
           </span>
         </label>
         <label className="sound-switch">
@@ -53,8 +55,8 @@ export function SoundMenu() {
             data-testid="sound-motors"
           />
           <span>
-            Motor sounds
-            <small>The robot’s motors while a run plays, faster sounds higher</small>
+            {words('sound.motors')}
+            <small>{words('sound.motorsHint')}</small>
           </span>
         </label>
       </div>
@@ -67,20 +69,17 @@ export function SoundMenu() {
  */
 export function MotorSoundToggle({ className = 'button' }: { className?: string }) {
   const [settings, set] = useSoundSettings();
+  const words = useWords();
   return (
     <button
       type="button"
       className={className}
       aria-pressed={settings.motors}
       onClick={() => set('motors', !settings.motors)}
-      title={
-        settings.motors
-          ? 'The robot’s motors are heard as the run plays. Press to mute them.'
-          : 'The robot’s motors are muted. Press to hear them as the run plays.'
-      }
+      title={settings.motors ? words('sound.motorOn') : words('sound.motorOff')}
       data-testid="motor-sound"
     >
-      <Icon name={settings.motors ? 'sound' : 'muted'} /> Motor sound
+      <Icon name={settings.motors ? 'sound' : 'muted'} /> {words('sound.motorButton')}
     </button>
   );
 }

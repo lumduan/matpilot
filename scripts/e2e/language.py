@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""End-to-end check of the site's language (ADR 0029), in headless Chromium:
+
+- a device that keeps UTC gets English, and one that keeps Thailand's time gets Thai, by itself:
+  the top bar, the home page's own words, the Learn map with its units' names, and a level's
+  buttons; `<html lang>` follows;
+- the language button at the right end of the top bar changes it, and the choice is kept after a
+  reload, over the device's time;
+- at a phone's width the button is in the top bar and nothing scrolls sideways;
+- no errors on the page (a mismatch between the built page and the first render would be one).
+
+Usage: language.py http://127.0.0.1:3399   (CHROME names the browser)
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "docs-pictures"))
+import docs_pictures as dp  # noqa: E402
+
+BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3399"
+T = dp.by_testid
+results = []
+
+
+def check(name, ok, detail=""):
+    results.append((name, bool(ok), detail))
+    print(("PASS " if ok else "FAIL ") + name + (f" — {detail}" if detail and not ok else ""), flush=True)
+
+
+def text(page, js):
+    return page.eval(f"(() => {{ const e = {js}; return e ? e.textContent.trim() : null; }})()")
+
+
+def visit(page, path, time_zone, clear=False):
+    page.send("Emulation.setTimezoneOverride", {"timezoneId": time_zone})
+    page.go(f"{BASE}{path}")
+    if clear:
+        page.eval("localStorage.clear()")
+        page.go(f"{BASE}{path}")
+    page.until(f"!!{T('language-button')}")
+    page.wait(0.8)
+
+
+def main():
+    chrome = os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome")
+    if not chrome:
+        sys.exit("Chromium or Chrome is needed: set CHROME.")
+    port = int(os.environ.get("E2E_PORT", "9370"))
+    profile = tempfile.mkdtemp(prefix="matpilot-language-profile-")
+    browser = subprocess.Popen([chrome, "--headless=new", f"--remote-debugging-port={port}", f"--user-data-dir={profile}",
+                                "--no-first-run", "--no-sandbox", "--hide-scrollbars", "--lang=en-US", "about:blank"],
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        for _ in range(100):
+            try:
+                urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version", timeout=2)
+                break
+            except OSError:
+                time.sleep(0.1)
+        request = urllib.request.Request(f"http://127.0.0.1:{port}/json/new?about:blank", method="PUT")
+        page = dp.Page(json.loads(urllib.request.urlopen(request, timeout=10).read())["webSocketDebuggerUrl"])
+
+        # --- English by itself, on a device that keeps UTC -------------------------------------
+        visit(page, "/", "UTC", clear=True)
+        check("UTC: the home page is in English", text(page, "document.querySelector('.home-hero h1')") ==
+              "Program your LEGO® SPIKE Prime robot with blocks")
+        check("UTC: <html lang> is en, and the button says EN",
+              page.eval("document.documentElement.lang") == "en" and text(page, T("language-button")) == "EN")
+        check("UTC: no note that parts are still in English", not page.eval(f"!!{T('language-note')}"))
+
+        # --- Thai by itself, on a device that keeps Thailand's time ----------------------------
+        visit(page, "/", "Asia/Bangkok", clear=True)
+        check("Bangkok: the home page is in Thai",
+              text(page, "document.querySelector('.home-hero h1')") == "เขียนโปรแกรมหุ่นยนต์ LEGO® SPIKE Prime ด้วยบล็อก",
+              text(page, "document.querySelector('.home-hero h1')"))
+        check("Bangkok: <html lang> is th, and the button says ไทย",
+              page.eval("document.documentElement.lang") == "th" and text(page, T("language-button")) == "ไทย")
+        check("Bangkok: the top bar's Learn link is เรียน", text(page, T("nav-learn")) == "เรียน", text(page, T("nav-learn")))
+        check("Bangkok: a note says parts are still in English", page.eval(f"!!{T('language-note')}"))
+        visit(page, "/learn", "Asia/Bangkok")
+        check("Bangkok: the Learn map's title and unit 1 are in Thai",
+              text(page, "document.querySelector('.learn-intro h2')") == "เรียนเขียนโปรแกรมหุ่นยนต์ ทีละด่าน"
+              and "ขยับครั้งแรก" in (text(page, "document.querySelector('#unit-moves')") or ""),
+              text(page, "document.querySelector('#unit-moves')"))
+        check("Bangkok: the map counts in Thai", "จาก" in (text(page, T("learn-count")) or ""), text(page, T("learn-count")))
+        visit(page, "/learn/moves-1", "Asia/Bangkok")
+        page.until(f"!!{T('learn-run')}", timeout=120)
+        page.wait(0.5)
+        check("Bangkok: a level's buttons are in Thai",
+              text(page, T("learn-camera-whole")) == "ทั้งสนาม" and text(page, T("learn-map-link")) == "ด่านทั้งหมด"
+              and "เป้าหมาย" in (text(page, T("learn-goal")) or ""),
+              f"{text(page, T('learn-camera-whole'))} / {text(page, T('learn-map-link'))}")
+
+        # --- The button wins, and is kept ------------------------------------------------------
+        page.click(T("language-button"))
+        page.wait(0.3)
+        page.click(T("language-en"))
+        page.wait(0.6)
+        check("the button turns a Thai device's page to English",
+              text(page, T("learn-camera-whole")) == "Whole mat" and page.eval("document.documentElement.lang") == "en")
+        visit(page, "/", "Asia/Bangkok")
+        check("the choice is kept after a reload, over Thailand's time",
+              text(page, "document.querySelector('.home-hero h1')") == "Program your LEGO® SPIKE Prime robot with blocks")
+        visit(page, "/", "UTC")
+        page.click(T("language-button"))
+        page.wait(0.3)
+        page.click(T("language-th"))
+        page.wait(0.6)
+        visit(page, "/learn", "UTC")
+        check("choosing Thai on a UTC device is kept too",
+              text(page, "document.querySelector('.learn-intro h2')") == "เรียนเขียนโปรแกรมหุ่นยนต์ ทีละด่าน")
+
+        # --- A phone ----------------------------------------------------------------------------
+        page.send("Emulation.setDeviceMetricsOverride", {"width": 390, "height": 844, "deviceScaleFactor": 2, "mobile": True})
+        for path in ("/", "/learn", "/learn/moves-1", "/blocks"):
+            visit(page, path, "Asia/Bangkok")
+            box = page.rect(T("language-button"))
+            bar = page.rect("document.querySelector('.studio-bar')")
+            wide = page.eval("document.documentElement.scrollWidth > innerWidth + 1")
+            check(f"phone {path}: the button is in the top bar, and nothing scrolls sideways",
+                  box and bar and box[1] >= bar[1] - 1 and box[1] + box[3] <= bar[1] + bar[3] + 1
+                  and box[0] + box[2] <= 390 and not wide, f"button {box}, bar {bar}, wide {wide}")
+        page.send("Emulation.setDeviceMetricsOverride", {"width": dp.WIDTH, "height": dp.HEIGHT, "deviceScaleFactor": 1, "mobile": False})
+        visit(page, "/", "UTC")
+        page.eval("localStorage.clear()")
+        errors = page.errors()
+        check("no errors on the pages", not errors, "; ".join(errors[:3]))
+    finally:
+        browser.terminate()
+        browser.wait(timeout=10)
+        shutil.rmtree(profile, ignore_errors=True)
+    failed = [name for name, ok, _ in results if not ok]
+    print(f"{len(results) - len(failed)} of {len(results)} passed")
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()

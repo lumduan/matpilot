@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { PAGES, StudioBrand } from './StudioNav';
+import { LanguageMenu } from './LanguageMenu';
 
 /**
  * The top bar of the document pages (home, Docs, Program): the editors' bar, so the pages' links
@@ -14,6 +15,7 @@ export function SiteBar() {
   return (
     <header className="studio-bar">
       <StudioBrand current={current} heading={false} />
+      <LanguageMenu />
     </header>
   );
 }

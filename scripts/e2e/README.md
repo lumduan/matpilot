@@ -18,6 +18,7 @@ not part of `pnpm test` or CI: they need a browser and a served build. Each prin
 | `learn_step_through.py` | Step by step on a Learn level (ADR 0028): Back, Next (the robot played to the next block), the slider, the keys, Play to the end and the run's end, Done; the block glowing, its Python line marked, the values, tapping a block, "×2"; both places of "at the same time" glowing; Pause opening it where the robot is                                                                                                                                                                                                                                                           |
 | `learn_camera.py`       | A Learn level's 3D camera (src/lib/ldraw/run-camera.ts, 2026-12-11), at a laptop's and a phone's width: after zooming far out, turning the view down as low as it goes and dragging it away every way, the middle of the view is still on the mat (the ruler takes a tap there); zoomed out as far as it goes from above, taps left and right of the middle land on the mat; pressing the chosen view's button again puts the view back                                                                                                                                          |
 | `robots_camera.py`      | The Robots page's 3D view of a model (src/lib/ldraw/model-camera.ts, 2026-12-11), with the example claw robot at a laptop's and a phone's width: after zooming as far out as it goes, turning the model and dragging the view far off every way, the model is still a good size and the middle of the view is on it; Put the view back returns the view to where it started                                                                                                                                                                                                      |
+| `language.py`           | The site's language (ADR 0029): English on a device that keeps UTC and Thai on one that keeps Thailand's time, by itself (the top bar, the home page, the Learn map and a level's buttons, `<html lang>`); the language button changes it and the choice is kept after a reload; at a phone's width the button is in the top bar and nothing scrolls sideways; no page errors                                                                                                                                                                                                    |
 | `sounds_and_history.py` | The sounds (src/lib/sound/), counted in the page's Web Audio: typing a number on a block clicks and the top bar's switch silences it; the typed number dark on white with a pale yellow selection in both colour schemes; a block dragged in snaps with a click; a Learn level's Undo and Redo placed clear of Blockly's buttons, the level's own blocks and the Python at three widths on two levels, taking the block out and back, silently; Run's beep, the motors while the run plays and the result's sound; the Success or Try again sign; Motor sound muting Watch again |
 
 They need Python 3.10+, `websocket-client` and Pillow (as `scripts/docs-pictures/` does, whose
@@ -38,12 +39,13 @@ python3 scripts/e2e/learn_step_through.py http://127.0.0.1:3399
 python3 scripts/e2e/sounds_and_history.py http://127.0.0.1:3399
 python3 scripts/e2e/learn_camera.py http://127.0.0.1:3399
 python3 scripts/e2e/robots_camera.py http://127.0.0.1:3399
+python3 scripts/e2e/language.py http://127.0.0.1:3399
 python3 scripts/e2e/keyboard.py http://127.0.0.1:3399
 python3 scripts/e2e/offline.py out   # serves its own copy, see above
 ```
 
 Each starts its own browser with a fresh profile, so it never touches anyone's programs. The
-DevTools port is `E2E_PORT` (9361, 9363, 9364, 9365, 9366, 9367, 9368 and 9369 by default); screenshots go to `E2E_SHOTS`, or a new
+DevTools port is `E2E_PORT` (9361, 9363, 9364, 9365, 9366, 9367, 9368, 9369 and 9370 by default); screenshots go to `E2E_SHOTS`, or a new
 temporary folder, never into the repository.
 
 To check the preview image's security headers too, serve the image instead of `out/`

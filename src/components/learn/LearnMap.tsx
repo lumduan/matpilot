@@ -4,7 +4,10 @@ import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { Icon } from '@/components/Icon';
 import { StudioBrand } from '@/components/StudioNav';
+import { LanguageNote } from '@/components/LanguageNote';
 import { useLearnProgress } from '@/hooks/useLearn';
+import { useWords } from '@/hooks/useLocale';
+import type { WordKey } from '@/lib/i18n/words';
 import { LEVELS, UNITS, levelNumber } from '@/lib/learn/course';
 import { TRADEMARK_DISCLAIMER } from '@/lib/project';
 import {
@@ -18,6 +21,7 @@ import { Certificate } from './Certificate';
 import { LevelThumb } from './LevelThumb';
 import { OwnLevels } from './OwnLevels';
 import { Stars } from './Stars';
+import { LanguageMenu } from '@/components/LanguageMenu';
 
 /**
  * The Learn course's map (ADR 0022): its units in order, each level a bubble with its stars, and
@@ -25,6 +29,7 @@ import { Stars } from './Stars';
  */
 export function LearnMap() {
   const { progress, loaded, saveFile, loadFile } = useLearnProgress();
+  const words = useWords();
   const [fileNote, setFileNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [certificate, setCertificate] = useState<string | null>(null);
   const shownUnit = UNITS.find((unit) => unit.id === certificate) ?? null;
@@ -32,14 +37,14 @@ export function LearnMap() {
   const openFile = async (file: File | undefined) => {
     if (!file) return;
     if (file.size > MAX_PROGRESS_FILE_BYTES) {
-      setFileNote({ ok: false, text: 'This file is too large to be a Learn progress file.' });
+      setFileNote({ ok: false, text: words('learn.tooLarge') });
       return;
     }
     let text: string;
     try {
       text = await file.text();
     } catch {
-      setFileNote({ ok: false, text: 'This file could not be read.' });
+      setFileNote({ ok: false, text: words('learn.unreadable') });
       return;
     }
     const result = loadFile(text);
@@ -47,7 +52,13 @@ export function LearnMap() {
       result.ok
         ? {
             ok: true,
-            text: `Loaded “${file.name}”: ${passedCount(result.progress) === 1 ? 'one level' : `${passedCount(result.progress)} levels`} passed in it. For each level, the better of this browser’s and the file’s is kept.`,
+            text: words('learn.loaded', {
+              file: file.name,
+              count:
+                passedCount(result.progress) === 1
+                  ? words('learn.oneLevel')
+                  : words('learn.levels', { n: passedCount(result.progress) }),
+            }),
           }
         : { ok: false, text: result.message },
     );
@@ -63,18 +74,15 @@ export function LearnMap() {
     <main className="learn-map" data-testid="learn-map">
       <header className="studio-bar">
         <StudioBrand current="learn" />
+        <LanguageMenu />
       </header>
       <div className="learn-map-body">
         <section className="learn-intro">
-          <h2>Learn to program a robot, one level at a time</h2>
-          <p>
-            Each level is a small problem for the claw robot on a mat: a parcel to deliver, a house
-            to reach, a bug to fix. Use the blocks, press Run, and watch the robot in 3D. The same
-            program runs on the real robot. The course builds up to a WRO RoboMission style mission.
-          </p>
+          <h2>{words('learn.title')}</h2>
+          <p>{words('learn.intro')}</p>
+          <LanguageNote />
           <p className="field-hint" data-testid="learn-count">
-            {passed} of {LEVELS.length} levels passed. Your progress stays in this browser: save it
-            to a file to keep it safe, or to carry on at another computer.
+            {words('learn.count', { passed, total: LEVELS.length })}
           </p>
           {current && (
             <Link
@@ -82,7 +90,7 @@ export function LearnMap() {
               className="button button-primary"
               data-testid="learn-continue"
             >
-              {passed === 0 ? 'Start' : 'Carry on'}
+              {passed === 0 ? words('learn.start') : words('learn.carryOn')}
             </Link>
           )}
           <div className="learn-progress-file">
@@ -93,7 +101,7 @@ export function LearnMap() {
               disabled={!loaded}
               data-testid="learn-save-progress"
             >
-              Save progress to a file
+              {words('learn.save')}
             </button>
             <button
               type="button"
@@ -102,7 +110,7 @@ export function LearnMap() {
               disabled={!loaded}
               data-testid="learn-load-progress"
             >
-              Load progress from a file
+              {words('learn.load')}
             </button>
             <input
               ref={picker}
@@ -129,7 +137,8 @@ export function LearnMap() {
         {UNITS.map((unit) => (
           <section key={unit.id} className="learn-unit-row" aria-labelledby={`unit-${unit.id}`}>
             <h3 id={`unit-${unit.id}`}>
-              <span className="learn-unit-number">{unit.number}</span> {unit.title}
+              <span className="learn-unit-number">{unit.number}</span>{' '}
+              {words(`unit.${unit.id}.title` as WordKey)}
               {unit.levels.length > 0 && (
                 <UnitProgress
                   done={
@@ -151,13 +160,13 @@ export function LearnMap() {
                   onClick={() => setCertificate(unit.id)}
                   data-testid={`learn-certificate-${unit.id}`}
                 >
-                  <Icon name="medal" /> Certificate
+                  <Icon name="medal" /> {words('learn.certificate')}
                 </button>
               )}
             </h3>
-            <p className="learn-unit-about">{unit.about}</p>
+            <p className="learn-unit-about">{words(`unit.${unit.id}.about` as WordKey)}</p>
             {unit.levels.length === 0 ? (
-              <p className="learn-coming">Coming soon.</p>
+              <p className="learn-coming">{words('learn.coming')}</p>
             ) : (
               <ol className="learn-bubbles">
                 {unit.levels.map((level) => {
@@ -208,15 +217,16 @@ export function LearnMap() {
 
 /** How many of a unit's levels are passed: "3 of 7", and a tick when all are. */
 function UnitProgress({ done, of }: { done: number; of: number }) {
+  const words = useWords();
   return (
     <span
       className="learn-unit-progress"
       data-done={done === of}
       role="img"
-      aria-label={`${done} of ${of} levels passed`}
+      aria-label={words('learn.unitProgressLabel', { done, of })}
     >
       {done === of ? '✓ ' : ''}
-      {done} of {of}
+      {words('learn.unitProgress', { done, of })}
     </span>
   );
 }

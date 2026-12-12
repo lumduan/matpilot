@@ -158,6 +158,9 @@ class Page:
             self.send(f"{domain}.enable")
         self.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": HEIGHT, "deviceScaleFactor": 1, "mobile": False})
         self.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-color-scheme", "value": "light"}, {"name": "prefers-reduced-motion", "value": "reduce"}]})
+        # The site chooses Thai on a device that keeps Thailand's time (ADR 0029, D3), as this
+        # machine does: the pictures and the checks are of the English site, so keep UTC here.
+        self.send("Emulation.setTimezoneOverride", {"timezoneId": os.environ.get("MATPILOT_TIMEZONE", "UTC")})
 
     def send(self, method, params=None):
         self.next_id += 1

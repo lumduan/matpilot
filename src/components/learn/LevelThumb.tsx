@@ -1,4 +1,6 @@
 import Image from 'next/image';
+import { useWords } from '@/hooks/useLocale';
+import type { WordKey } from '@/lib/i18n/words';
 import { levelIdea } from '@/lib/learn/idea';
 import { levelTrials, type Level } from '@/lib/learn/level';
 
@@ -7,11 +9,11 @@ const WIDTH = 400;
 const HEIGHT = 250;
 
 /** The kinds of level a child should know before opening one. */
-const KINDS: Partial<Record<Level['kind'], string>> = {
-  guide: 'real robot',
-  fix: 'fix the bug',
-  predict: 'predict',
-  challenge: 'challenge',
+const KINDS: Partial<Record<Level['kind'], WordKey>> = {
+  guide: 'thumb.guide',
+  fix: 'thumb.fix',
+  predict: 'thumb.predict',
+  challenge: 'thumb.challenge',
 };
 
 /**
@@ -20,6 +22,7 @@ const KINDS: Partial<Record<Level['kind'], string>> = {
  * On it, the idea the level teaches, the kind of level, and how many versions its mat has.
  */
 export function LevelThumb({ level }: { level: Level }) {
+  const words = useWords();
   const kind = KINDS[level.kind];
   const mats = levelTrials(level).length;
   return (
@@ -31,11 +34,13 @@ export function LevelThumb({ level }: { level: Level }) {
         height={HEIGHT}
         alt=""
       />
-      {kind && <span className="learn-thumb-kind">{kind}</span>}
-      {level.kind !== 'guide' && <span className="learn-thumb-idea">{levelIdea(level)}</span>}
+      {kind && <span className="learn-thumb-kind">{words(kind)}</span>}
+      {level.kind !== 'guide' && (
+        <span className="learn-thumb-idea">{words(`idea:${levelIdea(level)}` as WordKey)}</span>
+      )}
       {mats > 1 && (
-        <span className="learn-thumb-mats" title="The mat changes from run to run">
-          {mats} mats
+        <span className="learn-thumb-mats" title={words('thumb.matsTitle')}>
+          {words('thumb.mats', { n: mats })}
         </span>
       )}
     </>

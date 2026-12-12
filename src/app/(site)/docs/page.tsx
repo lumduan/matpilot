@@ -42,6 +42,12 @@ export default function DocsHome() {
         These pages show how, with pictures. Start with{' '}
         <Link href="/docs/get-started">Get started</Link> if your hub is new to MatPilot.
       </p>
+      <p>
+        MatPilot speaks English and Thai: the language button at the right end of the top bar
+        changes it, and this browser keeps your choice. On a computer set to Thailand&apos;s time it
+        starts in Thai by itself. The menus, the Learn map and a level&apos;s buttons are in Thai so
+        far; the rest is coming step by step.
+      </p>
       <Shot
         name="blocks-page"
         alt="The Blocks page: the block categories on the left, the blocks in the middle, the Python on the right."

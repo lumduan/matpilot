@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, type ReactNode } from 'react';
+import { useWords } from '@/hooks/useLocale';
+import type { WordKey } from '@/lib/i18n/words';
 import { PROJECT_NAME, PROJECT_STATUS } from '@/lib/project';
 import { OfflineButton } from './offline/OfflineButton';
 import { SoundMenu } from './SoundMenu';
@@ -16,6 +18,15 @@ export const PAGES = [
 ] as const;
 
 export type StudioPage = (typeof PAGES)[number]['id'];
+
+/** Each page's name in the language shown (ADR 0029). */
+const PAGE_WORDS: Readonly<Record<StudioPage, WordKey>> = {
+  blocks: 'nav.blocks',
+  robots: 'nav.robots',
+  mats: 'nav.mats',
+  learn: 'nav.learn',
+  docs: 'nav.docs',
+};
 
 /**
  * The left of every page's top bar, the same on every page so the pages' links never move: the
@@ -32,9 +43,10 @@ export function StudioBrand({
   heading?: boolean;
   children?: ReactNode;
 }) {
+  const words = useWords();
   return (
     <div className="studio-brand">
-      <Link href="/" className="studio-home" title={`Back to ${PROJECT_NAME}`}>
+      <Link href="/" className="studio-home" title={words('nav.home', { name: PROJECT_NAME })}>
         {PROJECT_NAME}
       </Link>
       <StudioNav current={current} heading={heading} />
@@ -58,7 +70,8 @@ export function StudioNav({
   heading?: boolean;
 }) {
   const menu = useRef<HTMLDetailsElement>(null);
-  const label = PAGES.find((page) => page.id === current)?.label ?? 'Pages';
+  const words = useWords();
+  const label = current ? words(PAGE_WORDS[current]) : words('nav.pages');
   // Close the phone menu when a click lands outside it.
   useEffect(() => {
     const close = (event: PointerEvent) => {
@@ -76,18 +89,18 @@ export function StudioNav({
       aria-current={page.id === current ? 'page' : undefined}
       data-testid={`nav-${page.id}`}
     >
-      {page.label}
+      {words(PAGE_WORDS[page.id])}
     </Link>
   ));
   return (
     <>
       {heading && <h1 className="visually-hidden">{label}</h1>}
-      <nav className="studio-nav" aria-label="Pages">
+      <nav className="studio-nav" aria-label={words('nav.pages')}>
         {links}
       </nav>
       <details className="studio-nav-menu" ref={menu}>
-        <summary aria-label={`Page: ${label}. Other pages`}>{label}</summary>
-        <nav aria-label="Pages">{links}</nav>
+        <summary aria-label={words('nav.menu', { page: label })}>{label}</summary>
+        <nav aria-label={words('nav.pages')}>{links}</nav>
       </details>
     </>
   );

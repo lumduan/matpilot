@@ -114,7 +114,7 @@ export const PICTURES = {
       piece: [49.5, 66.6],
       tabs: [81.8, 12.1],
       fields: [98.1, 44.1],
-      try: [95.7, 7.6],
+      try: [89.9, 7.6],
     },
   },
   'learn-map': {
@@ -284,7 +284,7 @@ export const PICTURES = {
     width: 1280,
     height: 900,
     marks: {
-      add: [83.9, 5.8],
+      add: [78.1, 5.8],
       robot: [14.4, 64.2],
       pose: [81.4, 66.3],
       tools: [93.5, 93.2],
@@ -358,7 +358,7 @@ export const PICTURES = {
       drawing: [80.0, 23.5],
       model: [88.2, 81.1],
       calibrate: [83.9, 98.7],
-      save: [96.6, 4.5],
+      save: [90.8, 4.5],
     },
   },
 } as const;
