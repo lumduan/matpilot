@@ -7,6 +7,7 @@
  */
 import type { ReactNode } from 'react';
 import { Icon } from '@/components/Icon';
+import { useWords } from '@/hooks/useLocale';
 
 export interface StepValueRow {
   readonly label: string;
@@ -48,17 +49,21 @@ export function StepBar({
   /** More buttons, after Done (the Python view's). */
   extra?: ReactNode;
 }) {
+  const say = useWords();
   const last = total - 1;
   return (
-    <section className="learn-stepbar" aria-label="Step by step" data-testid="learn-stepbar">
+    <section className="learn-stepbar" aria-label={say('level.steps')} data-testid="learn-stepbar">
       <div className="learn-step-now">
         <p className="learn-step-count" data-testid="learn-step-count">
-          Step {index + 1} of {total} · {(timeMs / 1000).toFixed(2)} s
+          {say('steps.count', { n: index + 1, of: total, s: (timeMs / 1000).toFixed(2) })}
         </p>
         <p className="learn-step-words" aria-live="polite" data-testid="learn-step-words">
           {words}
           {also.length > 0 && (
-            <span className="learn-step-also"> · also running: {also.join('; ')}</span>
+            <span className="learn-step-also">
+              {' '}
+              · {say('steps.also', { list: also.join('; ') })}
+            </span>
           )}
         </p>
         {ending && (
@@ -74,8 +79,8 @@ export function StepBar({
         max={last}
         value={index}
         onChange={(event) => onGo(Number(event.target.value))}
-        aria-label="Which step"
-        aria-valuetext={`Step ${index + 1} of ${total}`}
+        aria-label={say('steps.which')}
+        aria-valuetext={say('steps.of', { n: index + 1, of: total })}
         data-testid="learn-step-slider"
       />
       <div className="learn-step-buttons">
@@ -86,7 +91,7 @@ export function StepBar({
           onClick={() => onGo(index - 1)}
           data-testid="learn-step-back"
         >
-          <Icon name="back" /> Back
+          <Icon name="back" /> {say('steps.back')}
         </button>
         <button
           type="button"
@@ -95,7 +100,7 @@ export function StepBar({
           onClick={() => onGo(index + 1)}
           data-testid="learn-step-next"
         >
-          Next <Icon name="play" />
+          {say('steps.next')} <Icon name="play" />
         </button>
         <button
           type="button"
@@ -104,16 +109,16 @@ export function StepBar({
           onClick={onEnd}
           data-testid="learn-step-end"
         >
-          Play to the end
+          {say('steps.toEnd')}
         </button>
         <button type="button" className="button" onClick={onDone} data-testid="learn-step-done">
-          Done
+          {say('steps.done')}
         </button>
         {extra}
       </div>
       <p className="field-hint learn-step-hint">
-        Tap a block to go to the next time it runs. ← and → step too.
-        {cut && ' This run is long: only its first steps are kept.'}
+        {say('steps.hint')}
+        {cut && ` ${say('steps.cut')}`}
       </p>
       {/* Under the buttons on a phone; on a wide screen the level's column shows them. */}
       <StepValues values={values} className="learn-step-values-bar" />
@@ -134,9 +139,10 @@ export function StepValues({
   className: string;
   heading?: boolean;
 }) {
+  const say = useWords();
   return (
     <div className={`learn-step-values-box ${className}`}>
-      {heading && <h2 className="learn-step-values-title">At this step</h2>}
+      {heading && <h2 className="learn-step-values-title">{say('steps.atThis')}</h2>}
       <dl className="learn-step-values" data-testid={heading ? 'learn-step-values' : undefined}>
         {values.map((row) => (
           <div key={row.label} className={row.changed ? 'learn-step-changed' : undefined}>
