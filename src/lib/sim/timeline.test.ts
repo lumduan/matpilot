@@ -10,7 +10,7 @@ import { loadWorkspace, registerBlocks } from '../blocks/register';
 import { MAIN_TAB_ID, type ProgramTab } from '../blocks/tabs';
 import { TASKS_BLOCK } from '../blocks/tasks';
 import { runResultOnTestMat } from './expect-runs';
-import { seconds, timelineGroups } from './timeline';
+import { rowSteps, seconds, timelineGroups } from './timeline';
 
 type State = Record<string, unknown>;
 const num = (value: number) => ({ shadow: { type: 'math_number', fields: { NUM: value } } });
@@ -118,8 +118,8 @@ describe('the run’s timeline', () => {
       800,
     );
     expect(groups[0]!.rows).toEqual([
-      { label: 'place 1', from: 0, to: 500, ending: 'done' },
-      { label: 'place 2', from: 0, to: 800, ending: 'running' },
+      { task: 'part_3', label: 'place 1', from: 0, to: 500, ending: 'done' },
+      { task: 'part_4', label: 'place 2', from: 0, to: 800, ending: 'running' },
     ]);
     expect(seconds(2449)).toBe('2.4 s');
   });
@@ -161,5 +161,58 @@ describe('the run’s timeline', () => {
     expect(alone[0]!.title).toBe(
       'The program and the navigator, which keeps track of where the robot is',
     );
+  });
+});
+
+describe('the steps on the timeline (ADR 0028, 18e)', () => {
+  const groups = timelineGroups(
+    [
+      {
+        race: false,
+        start: 0,
+        tasks: [
+          { name: 'part_1', end: 1000, cut: false },
+          { name: 'part_2', end: 2000, cut: false },
+        ],
+      },
+      {
+        race: false,
+        start: 3000,
+        tasks: [
+          { name: 'part_1', end: 3500, cut: false },
+          { name: 'part_2', end: 3200, cut: true },
+        ],
+      },
+    ],
+    4000,
+  );
+  const step = (part: string | null, timeMs: number) => ({ part, timeMs });
+  const steps = [
+    step('main', 0),
+    step('part_1', 0),
+    step('part_2', 0),
+    step('part_2', 1500),
+    step('main', 2000),
+    step('part_1', 3000),
+    step('part_2', 3100),
+  ];
+
+  it('marks each part’s bar with the steps that ran in that part while it ran', () => {
+    expect(rowSteps(groups[0]!.rows[0]!, steps)).toEqual([step('part_1', 0)]);
+    expect(rowSteps(groups[0]!.rows[1]!, steps)).toEqual([step('part_2', 0), step('part_2', 1500)]);
+  });
+
+  it('puts a step of a part that runs again, in a loop, on the bar of the time it ran', () => {
+    expect(rowSteps(groups[1]!.rows[0]!, steps)).toEqual([step('part_1', 3000)]);
+    expect(rowSteps(groups[1]!.rows[1]!, steps)).toEqual([step('part_2', 3100)]);
+  });
+
+  it('names each row’s part as the steps do', () => {
+    expect(groups.flatMap((group) => group.rows.map((row) => row.task))).toEqual([
+      'part_1',
+      'part_2',
+      'part_1',
+      'part_2',
+    ]);
   });
 });

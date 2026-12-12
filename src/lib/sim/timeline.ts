@@ -8,6 +8,8 @@
 import type { TaskGroup } from './runner';
 
 export interface TimelineRow {
+  /** The part's function, as the simulation names it: `main`, `part_1`, `when_1`, `navigator`. */
+  readonly task: string;
   /** "place 1", "the program", "“when” block 1". */
   readonly label: string;
   /** Virtual ms. */
@@ -52,6 +54,7 @@ export function timelineGroups(groups: readonly TaskGroup[], endMs: number): Tim
               : // A place of "at the same time" (../blocks/tasks.ts), counted in this block.
                 `place ${place}`;
       return {
+        task: task.name,
         label,
         from: group.start,
         to: task.end ?? endMs,
@@ -69,6 +72,21 @@ export function timelineGroups(groups: readonly TaskGroup[], endMs: number): Tim
         : 'at the same time, wait for all';
     return { title, rows };
   });
+}
+
+/**
+ * The steps that ran in a row's part while it ran (ADR 0028, step 18e): the marks on its bar while
+ * a run is gone through step by step. A step names its part as the row does (`Step.part`,
+ * ./stepping.ts); a block in a loop starts a new group each time round, so the time decides which
+ * group's row a step belongs to.
+ */
+export function rowSteps<T extends { readonly part: string | null; readonly timeMs: number }>(
+  row: TimelineRow,
+  steps: readonly T[],
+): T[] {
+  return steps.filter(
+    (step) => step.part === row.task && step.timeMs >= row.from && step.timeMs <= row.to,
+  );
 }
 
 /** "2.4 s": a time in ms as a child reads it, to a tenth of a second. */

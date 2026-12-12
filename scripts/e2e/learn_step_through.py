@@ -7,7 +7,8 @@ site, in headless Chromium:
 - the step's block glows, its Python line is marked, a block that ran more than once shows "×2",
   and the values card shows the robot and what changed;
 - tapping a block goes to the next time it runs;
-- in "at the same time", both places' blocks glow;
+- in "at the same time", both places' blocks glow, and the timeline marks each place's blocks on
+  its bar;
 - Pause during the playback opens Step by step where the robot is;
 - the blocks are locked while stepping, and the result comes back after Done.
 
@@ -183,7 +184,14 @@ def run(page):
         page.wait(0.8)
     check("in at the same time, the other place's block glows too", both, f"{glowing(page)} / {glowing(page, 'mp-step-other')}")
     check("the step says what else is running", "also running" in page.eval(f"{T('learn-step-words')}.textContent"))
+    # 18e: each block that started in a place is a mark on that place's bar of the timeline.
+    marks = page.eval(f"""(() => {{ const t = {T('run-timeline')}; if (!t) return null;
+      return {{ steps: t.dataset.steps, rows: [...t.querySelectorAll('.run-timeline-row')].map(r => r.querySelectorAll('.run-timeline-tick').length) }}; }})()""")
+    check("step by step, the timeline marks each place's blocks on its bar",
+          bool(marks) and marks["steps"] == "true" and len(marks["rows"]) == 2 and all(n >= 1 for n in marks["rows"]), json.dumps(marks))
     page.click(T("learn-step-done"))
+    page.wait(0.5)
+    check("after Done, the timeline has no marks", page.eval(f"{T('run-timeline')}?.querySelectorAll('.run-timeline-tick').length") == 0)
     page.wait(0.5)
 
     # --- Pause during the playback ---------------------------------------------------------------

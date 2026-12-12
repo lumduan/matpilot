@@ -7652,6 +7652,16 @@ div.injectionDiv {
   );
 }
 
+/* Step by step (ADR 0028, 18e): a mark for each block that started in the part. */
+.run-timeline-tick {
+  position: absolute;
+  top: 0.15rem;
+  bottom: 0.15rem;
+  width: 2px;
+  margin-left: -1px;
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+}
+
 .run-timeline-now {
   position: absolute;
   top: -0.15rem;

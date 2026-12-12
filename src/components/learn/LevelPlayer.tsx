@@ -925,8 +925,15 @@ export function LevelPlayer({
           ) : (
             <p className="learn-loading">Getting the robot ready…</p>
           )}
-          {/* Each part of "at the same time", and the program with its "when" blocks (ADR 0025). */}
-          {run.shown && <RunTimeline result={run.shown} time={run.time} />}
+          {/* Each part of "at the same time", and the program with its "when" blocks (ADR 0025);
+              step by step, the run marked for it and its steps (ADR 0028, 18e). */}
+          {run.shown && (
+            <RunTimeline
+              result={stepping?.result ?? run.shown}
+              time={run.time}
+              steps={stepping?.steps ?? null}
+            />
+          )}
 
           <div className="learn-cameras" role="group" aria-label="Where the 3D view looks from">
             {CAMERAS.map(([value, label]) => (
