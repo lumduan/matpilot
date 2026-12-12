@@ -3,7 +3,8 @@
  * colour sensors, 32 mm apart: one on each side of a road (ADR 0021's spacing for a 20 mm line).
  * Follow a road to a crossing line wherever it bends, follow one edge for a distance, line up on a
  * line to drive straight into a narrow garage, fix a follower with its sensors swapped, and take
- * a road through a junction.
+ * a road through a junction. The two bonus levels are harder: count crossings on two roads, and
+ * go round two blocks on the roads with a loop in a loop.
  */
 import {
   colourIs,
@@ -18,7 +19,7 @@ import {
 } from '../blocks';
 import type { Level, Unit } from '../level';
 import type { Road } from '../scene';
-import { depot, town as scene, zone } from './town';
+import { depot, flag, town as scene, zone } from './town';
 
 /** A quarter circle of road from `from`, turning left (counter-clockwise) about `centre`. */
 function arc(centre: readonly [number, number], radius: number, fromDeg: number, toDeg: number) {
@@ -147,6 +148,97 @@ const readAtTheEnd = (card: 'blue' | 'green') =>
       ],
     },
   );
+
+/**
+ * A road east with three side roads crossing it, at `xs`; the third goes on north through a
+ * crossing at `crossY`, where a road east leads to a line across it at `stopX`, by the Blue house.
+ */
+const thirdThenRight = (xs: readonly [number, number, number], crossY: number, stopX: number) =>
+  scene(
+    [
+      depot(200, 200),
+      zone('house-picture', 'Blue house', 'plain', 'blue', stopX - 160, crossY + 60, 150, 130),
+      {
+        ...zone('house', 'Blue house', 'goal', 'grey', stopX - 110, crossY - 60, 110, 120),
+        hidden: true,
+      },
+    ],
+    {
+      grid: false,
+      roads: [
+        road([
+          [80, 200],
+          [1120, 200],
+        ]),
+        ...xs.slice(0, 2).map((x) =>
+          road([
+            [x, 100],
+            [x, 420],
+          ]),
+        ),
+        road([
+          [xs[2], 100],
+          [xs[2], crossY + 120],
+        ]),
+        road([
+          [xs[2] - 60, crossY],
+          [stopX, crossY],
+        ]),
+        road([
+          [stopX, crossY - 60],
+          [stopX, crossY + 60],
+        ]),
+      ],
+    },
+  );
+
+/**
+ * Two city blocks side by side, with roads all round them that cross at every corner: roads
+ * across at `bottom` and `top`, and up at each of `xs`. A flag on the top road of each block, and
+ * the finish on the second block's far corner. Each block keeps 90 mm from the roads' middles, so
+ * the robot turning on a corner does not touch it.
+ */
+const twoBlocks = (xs: readonly [number, number, number], bottom: number, top: number) => {
+  const block = (id: string, label: string, colour: 'red' | 'blue', left: number, right: number) =>
+    zone(
+      id,
+      label,
+      'keep-out',
+      colour,
+      left + 90,
+      bottom + 90,
+      right - left - 180,
+      top - bottom - 180,
+    );
+  return scene(
+    [
+      block('red-block', 'Red block', 'red', xs[0], xs[1]),
+      block('blue-block', 'Blue block', 'blue', xs[1], xs[2]),
+      flag('flag-1', 'flag 1', (xs[0] + xs[1]) / 2, top),
+      flag('flag-2', 'flag 2', (xs[1] + xs[2]) / 2, top),
+      zone('finish', 'finish', 'goal', 'grey', xs[2] - 70, bottom - 70, 140, 140),
+    ],
+    {
+      grid: false,
+      roads: [
+        road([
+          [60, bottom],
+          [1140, bottom],
+        ]),
+        road([
+          [60, top],
+          [1140, top],
+        ]),
+        ...xs.map((x) =>
+          road([
+            [x, bottom - 100],
+            [x, top + 100],
+          ]),
+        ),
+      ],
+    },
+  );
+};
 
 const FOLLOW = [offer(followBetweenUntil())];
 
@@ -472,6 +564,119 @@ const levels: Level[] = [
       {
         text: 'If it loses the road, look at the floor: shiny, dark or patterned floors make it hard. A sheet of white paper or card under the road helps.',
       },
+    ],
+  },
+  {
+    id: 'lines-10',
+    unit: 'lines',
+    title: 'Bonus: Third on the left',
+    kind: 'challenge',
+    story:
+      'A harder one, for when the unit felt easy. The Blue house is up the third side road on the left, then along the first road on the right, to the line across its end. The side roads are somewhere else every day, so count crossings, not millimetres.',
+    goal: 'Take the third side road on the left, then the first road on the right, to the Blue house.',
+    label: 'Roads close',
+    scene: thirdThenRight([400, 600, 800], 550, 1050),
+    start: { xMm: 200, yMm: 200, headingDeg: 0 },
+    blocks: [offer(followBetweenUntil()), offer(move(30)), offer(turn(90)), offer(repeat(3))],
+    blockScale: 0.7,
+    program: [],
+    goals: [{ kind: 'robot-in', zone: 'house' }],
+    trials: [
+      {
+        label: 'Roads very close',
+        scene: thirdThenRight([350, 500, 650], 650, 950),
+        goals: [{ kind: 'robot-in', zone: 'house' }],
+      },
+      {
+        label: 'Roads far apart',
+        scene: thirdThenRight([380, 640, 900], 450, 1100),
+        goals: [{ kind: 'robot-in', zone: 'house' }],
+      },
+    ],
+    best: 8,
+    hints: [
+      'As in 4-6: follow to a crossing, then drive 30 mm on, off it. Three times, with a repeat block.',
+      'Turn left onto the third side road and follow it to the next crossing. Drive 30 mm on, so the robot turns on the crossing, then turn right and follow the road to the line at its end.',
+      'repeat 3 times: follow the line until both see a crossing line, move forward 30 mm. Then turn left 90°, follow until a crossing, move forward 30 mm, turn right 90°, follow until a crossing.',
+    ],
+    solution: [
+      repeat(3, [followBetweenUntil(), move(30)]),
+      turn(-90),
+      followBetweenUntil(),
+      move(30),
+      turn(90),
+      followBetweenUntil(),
+    ],
+    blind: [move(600), turn(-90), move(350), turn(90), move(216)],
+  },
+  {
+    id: 'lines-11',
+    unit: 'lines',
+    title: 'Bonus: Round two blocks',
+    kind: 'challenge',
+    story:
+      'A harder one. The night guard of 2-5 now drives on the roads, and the blocks are a different size every night. Go round the Red block, past its flag, then on round the Blue block, past its flag, and stop at the finish. Every corner is a crossing: let the follower find them, and count them.',
+    goal: 'Go round both blocks on the roads, past both flags, and stop at the finish.',
+    label: 'Small blocks',
+    scene: twoBlocks([250, 550, 850], 250, 600),
+    start: { xMm: 330, yMm: 250, headingDeg: 0 },
+    blocks: [offer(followBetweenUntil()), offer(move(30)), offer(turn(90)), offer(repeat(4))],
+    blockScale: 0.7,
+    program: [],
+    goals: [
+      { kind: 'visit', zone: 'flag-1' },
+      { kind: 'visit', zone: 'flag-2' },
+      { kind: 'avoid', zone: 'red-block' },
+      { kind: 'avoid', zone: 'blue-block' },
+      { kind: 'robot-in', zone: 'finish' },
+    ],
+    trials: [
+      {
+        label: 'Big blocks',
+        scene: twoBlocks([200, 500, 900], 200, 650),
+        start: { xMm: 280, yMm: 200, headingDeg: 0 },
+        goals: [
+          { kind: 'visit', zone: 'flag-1' },
+          { kind: 'visit', zone: 'flag-2' },
+          { kind: 'avoid', zone: 'red-block' },
+          { kind: 'avoid', zone: 'blue-block' },
+          { kind: 'robot-in', zone: 'finish' },
+        ],
+      },
+    ],
+    best: 7,
+    seconds: 60,
+    hints: [
+      'One side of a block: follow the line until both see a crossing line, move forward 30 mm, turn left 90°. Four sides go round the block.',
+      'After going round a block, follow to the next crossing and drive 30 mm on: that is the next block’s corner. Round a block and move on, twice: a loop in a loop, as in 2-5.',
+      'repeat 2 times: (repeat 4 times: follow the line until both see a crossing line, move forward 30 mm, turn left 90°), then follow the line until both see a crossing line, move forward 30 mm.',
+    ],
+    solution: [
+      repeat(2, [
+        repeat(4, [followBetweenUntil(), move(30), turn(-90)]),
+        followBetweenUntil(),
+        move(30),
+      ]),
+    ],
+    // Small blocks' sides in millimetres, without looking at the roads.
+    blind: [
+      move(220),
+      turn(-90),
+      move(350),
+      turn(-90),
+      move(300),
+      turn(-90),
+      move(350),
+      turn(-90),
+      move(600),
+      turn(-90),
+      move(350),
+      turn(-90),
+      move(300),
+      turn(-90),
+      move(350),
+      turn(-90),
+      move(300),
     ],
   },
 ];
