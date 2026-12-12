@@ -80,6 +80,18 @@ export function englishFingerprint(level: Level): string {
   return hash.toString(16).padStart(8, '0');
 }
 
+/**
+ * The names of the things on the levels' mats in a language (ADR 0029 step 2b), by English name,
+ * for what a run's check says ("หุ่นหยุดในบ้านสีเหลือง"). The mats themselves stay as drawn.
+ */
+export type LabelTexts = Readonly<Record<string, string>>;
+
+/** A language's names of the mats' things, loaded when it is first shown; English needs none. */
+export async function loadLabelTexts(locale: Locale): Promise<LabelTexts | null> {
+  if (locale === 'th') return (await import('./th')).TH_LABELS;
+  return null;
+}
+
 /** The table of a language, loaded when it is first shown; English needs none. */
 export async function loadLevelTexts(locale: Locale): Promise<LevelTexts | null> {
   if (locale === 'th') return (await import('./th')).TH_LEVELS;

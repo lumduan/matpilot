@@ -30,7 +30,8 @@ import { teamGenerate, type TeamRobot } from '@/lib/learn/team';
 import { MAIN_TAB_NAME } from '@/lib/blocks/program-file';
 import { driveStyleOf } from '@/lib/controller/preview';
 import type { ControllerTape } from '@/lib/controller/tape';
-import { scoreWords, timeWords } from '@/lib/learn/check';
+import { scoreSaid, timeSaid } from '@/lib/learn/check';
+import { say, type Said } from '@/lib/learn/said';
 import { matSheet } from '@/lib/learn/mat-sheet';
 import { zoneAt } from '@/lib/learn/scene';
 import { fromLearnData } from '@/lib/learn/to-blocks';
@@ -55,9 +56,9 @@ import {
   type StepReading,
 } from '@/lib/sim/stepping';
 import { LanguageMenu } from '@/components/LanguageMenu';
-import { useWords } from '@/hooks/useLocale';
+import { useLocale, useWords } from '@/hooks/useLocale';
 import type { WordKey } from '@/lib/i18n/words';
-import { useLevelTexts } from '@/hooks/useLevelTexts';
+import { useLabelTexts, useLevelTexts } from '@/hooks/useLevelTexts';
 import { shownLevel } from '@/lib/learn/texts';
 
 const KIND_WORDS: Record<Level['kind'], WordKey> = {
@@ -294,6 +295,23 @@ export function LevelPlayer({
   // The level's own words in the language shown (ADR 0029 step 2); English for a made level.
   const levelTexts = useLevelTexts();
   const shown = shownLevel(level, levelTexts);
+  // What a run's check says, in the language shown (ADR 0029 step 2b).
+  const { locale } = useLocale();
+  const labelTexts = useLabelTexts();
+  const sayIt = (said: Said) =>
+    say(said, {
+      locale,
+      label: (english) => labelTexts?.[english] ?? english,
+      version: shown.version,
+    });
+  /** The first goal a run missed, or its first note, in the language shown. */
+  const failedSaid = (verdict: {
+    goals: readonly { ok: boolean; said: Said }[];
+    notesSaid: readonly Said[];
+  }) => {
+    const missed = verdict.goals.find((goal) => !goal.ok)?.said ?? verdict.notesSaid[0];
+    return missed ? sayIt(missed) : null;
+  };
   const course = useCourseRobot(level.robot ?? 'claw');
   const robot = course.status === 'ready' ? course.robot : null;
   const { progress, loaded, update } = useLearnProgress();
@@ -623,8 +641,10 @@ export function LevelPlayer({
     [run.shown, run.partners, partner, done],
   );
   useMotorSound(soundRuns, run.time, run.playing);
-  const zoneLabel = (zone: string) =>
-    level.scene.zones.find((each) => each.id === zone)?.label ?? zone;
+  const zoneLabel = (zone: string) => {
+    const label = level.scene.zones.find((each) => each.id === zone)?.label ?? zone;
+    return labelTexts?.[label] ?? label;
+  };
   /** Where the robot really stopped, of a predict level's choices: from the run, not the answer. */
   const stoppedIn = (() => {
     const end = done?.runs[0]?.result.frames.at(-1)?.pose;
@@ -636,11 +656,12 @@ export function LevelPlayer({
   /** The first thing a failed run missed: the hint under Try again. */
   const failReason =
     level.prediction && choice && choice !== level.prediction.answer
-      ? `${words('level.chose', { choice: zoneLabel(choice) })} ${stoppedIn ? words('level.stoppedIn', { zone: stoppedIn.label }) : words('level.stoppedNone')}`
-      : (verdict?.ended ??
-        verdict?.goals.find((goal) => !goal.ok)?.message ??
-        verdict?.notes[0] ??
-        null);
+      ? `${words('level.chose', { choice: zoneLabel(choice) })} ${stoppedIn ? words('level.stoppedIn', { zone: zoneLabel(stoppedIn.id) }) : words('level.stoppedNone')}`
+      : verdict
+        ? verdict.endedSaid.length > 0
+          ? verdict.endedSaid.map(sayIt).join(' ')
+          : (failedSaid(verdict) ?? null)
+        : null;
 
   return (
     <main className="learn-level" data-testid="learn-level" data-level={level.id}>
@@ -814,18 +835,28 @@ export function LevelPlayer({
                     {words('level.success')} <Stars count={verdict.stars} label="this run" />
                   </p>
                   <p>
-                    {verdict.blocks === 1 ? 'One block' : `${verdict.blocks} blocks`}
-                    {place.unproved
-                      ? '. Its maker has not solved this level yet, so every pass earns three stars.'
-                      : verdict.stars === 3
-                        ? ': as few as it can take.'
-                        : `. It can be done in ${level.best}: can you find how?`}
+                    {words(
+                      place.unproved
+                        ? 'result.unproved'
+                        : verdict.stars === 3
+                          ? 'result.fewest'
+                          : 'result.canFewer',
+                      {
+                        blocks:
+                          verdict.blocks === 1
+                            ? words('result.blocksOne')
+                            : words('result.blocksMany', { n: verdict.blocks }),
+                        best: level.best,
+                      },
+                    )}
                   </p>
                   {verdict.score && (
-                    <p data-testid="learn-score">{scoreWords(verdict.score, run.trials.length)}</p>
+                    <p data-testid="learn-score">
+                      {scoreSaid(verdict.score, run.trials.length).map(sayIt).join(' ')}
+                    </p>
                   )}
-                  {timeWords(level, verdict) && (
-                    <p data-testid="learn-time">{timeWords(level, verdict)}</p>
+                  {timeSaid(level, verdict) && (
+                    <p data-testid="learn-time">{sayIt(timeSaid(level, verdict)!)}</p>
                   )}
                   <Link
                     href={place.next.href}
@@ -837,34 +868,38 @@ export function LevelPlayer({
                 </>
               ) : (
                 <>
-                  <p className="learn-result-title">{words('level.tryAgain')}.</p>
+                  <p className="learn-result-title">{words('result.tryAgain')}</p>
                   {verdict.score && (
-                    <p data-testid="learn-score">{scoreWords(verdict.score, run.trials.length)}</p>
+                    <p data-testid="learn-score">
+                      {scoreSaid(verdict.score, run.trials.length).map(sayIt).join(' ')}
+                    </p>
                   )}
                   <ul>
                     {level.prediction && choice && choice !== level.prediction.answer && (
                       <li data-testid="learn-predict-wrong">
                         {words('level.chose', { choice: zoneLabel(choice) })}{' '}
                         {stoppedIn
-                          ? words('level.stoppedIn', { zone: stoppedIn.label })
+                          ? words('level.stoppedIn', { zone: zoneLabel(stoppedIn.id) })
                           : words('level.stoppedNone')}
                       </li>
                     )}
-                    {verdict.ended && <li>{verdict.ended}</li>}
+                    {verdict.endedSaid.length > 0 && (
+                      <li>{verdict.endedSaid.map(sayIt).join(' ')}</li>
+                    )}
                     {verdict.goals
                       .filter((goal) => !goal.ok)
                       .map((goal) => (
                         <li key={goal.message}>
-                          {goal.message}
+                          {sayIt(goal.said)}
                           {goal.goal.points !== undefined &&
-                            ` (${goal.goal.points} ${goal.goal.points === 1 ? 'point' : 'points'})`}
+                            ` ${words(goal.goal.points === 1 ? 'result.point' : 'result.points', { n: goal.goal.points })}`}
                         </li>
                       ))}
-                    {verdict.notes.map((note) => (
-                      <li key={note}>{note}</li>
+                    {verdict.notesSaid.map((note, index) => (
+                      <li key={verdict.notes[index]}>{sayIt(note)}</li>
                     ))}
                   </ul>
-                  <p className="field-hint">Change the blocks and press Run again.</p>
+                  <p className="field-hint">{words('result.changeAndRun')}</p>
                 </>
               )}
             </div>
@@ -933,9 +968,9 @@ export function LevelPlayer({
                     hint={
                       passed
                         ? place.unproved || verdict.stars === 3
-                          ? 'As few blocks as it can take.'
-                          : `It can be done in ${level.best} blocks.`
-                        : (failReason ?? 'Change the blocks and press Run again.')
+                          ? words('result.bannerFewest')
+                          : words('result.bannerFewer', { best: level.best })
+                        : (failReason ?? words('result.changeAndRun'))
                     }
                     onClose={() => setBannerClosed(done)}
                   />

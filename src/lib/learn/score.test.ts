@@ -10,7 +10,12 @@ import {
 import { LEVELS } from './course';
 import type { Goal } from './level';
 
-const result = (goal: Goal, ok: boolean): GoalResult => ({ goal, ok, message: goal.kind });
+const result = (goal: Goal, ok: boolean): GoalResult => ({
+  goal,
+  ok,
+  message: goal.kind,
+  said: { key: 'check.ended' },
+});
 
 describe('a competition table level’s score', () => {
   it('adds the points of the goals done, of all the goals with points', () => {
@@ -58,9 +63,11 @@ describe('a competition table level’s score', () => {
       passed: points === 50,
       goals: [],
       ended: null,
+      endedSaid: [],
       blocks: 3,
       stars: 0,
       notes: [],
+      notesSaid: [],
       timeMs: 1000,
       score: { points, most: 50, waiting: 0 },
     });
@@ -85,9 +92,11 @@ describe('a competition table level’s score', () => {
           passed: false,
           goals: [],
           ended: null,
+          endedSaid: [],
           blocks: 3,
           stars: 0,
           notes: [],
+          notesSaid: [],
           timeMs: 1000,
           score: { points, most, waiting: 0 },
         },

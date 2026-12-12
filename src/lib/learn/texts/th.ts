@@ -3,7 +3,8 @@
  * Loaded only when the page shows Thai (./index.ts, `loadLevelTexts`); ./texts.test.ts holds every
  * level to having them, with as many hints, versions and steps as the level.
  */
-import type { LevelTexts } from './index';
+import type { LabelTexts, LevelTexts } from './index';
+import labels from './th-labels.json';
 import build from './th/build.json';
 import moves from './th/moves.json';
 import loops from './th/loops.json';
@@ -22,6 +23,9 @@ import together from './th/together.json';
 import team from './th/team.json';
 import events from './th/events.json';
 import where from './th/where.json';
+
+/** The things on the mats, by their English names (ADR 0029 step 2b). */
+export const TH_LABELS: LabelTexts = labels;
 
 export const TH_LEVELS: LevelTexts = {
   ...build,
