@@ -76,12 +76,12 @@ can come later, if wanted, without changing the tables.
 
 ### D5 In steps, the parts children use first
 
-| Step | What is in Thai                                                                                                                                                | When         |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| 1    | The language button; the top bar; the home page's own words; the Learn map and its 18 units' names; a Learn level's buttons and its Success and Try again sign | 2026-12-12   |
-| 2    | The rest of a Learn level's page; the 180 levels' titles, stories, goals and hints                                                                             | next         |
-| 3    | The blocks' words (Blockly's own messages and MatPilot's blocks)                                                                                               | after step 2 |
-| 4    | Blocks, Robots and Mats pages; the Docs                                                                                                                        | after step 3 |
+| Step | What is in Thai                                                                                                                                                                                  | When         |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------ |
+| 1    | The language button; the top bar; the home page's own words; the Learn map, its 18 units' names and the words on its pictures; a Learn level's kind, buttons, and its Success and Try again sign | 2026-12-12   |
+| 2    | The rest of a Learn level's page; the 180 levels' titles, stories, goals and hints                                                                                                               | next         |
+| 3    | The blocks' words (Blockly's own messages and MatPilot's blocks)                                                                                                                                 | after step 2 |
+| 4    | Blocks, Robots and Mats pages; the Docs                                                                                                                                                          | after step 3 |
 
 Until its step, a part stays in English in Thai mode. Translations are checked by a Thai reader
 (the maintainer) before each step is called done.

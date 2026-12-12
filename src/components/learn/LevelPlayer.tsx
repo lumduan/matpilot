@@ -58,12 +58,12 @@ import { LanguageMenu } from '@/components/LanguageMenu';
 import { useWords } from '@/hooks/useLocale';
 import type { WordKey } from '@/lib/i18n/words';
 
-const KIND_WORDS: Record<Level['kind'], string> = {
-  build: 'Build it',
-  fix: 'Fix the bug',
-  predict: 'Predict',
-  challenge: 'Challenge',
-  guide: 'With the real robot',
+const KIND_WORDS: Record<Level['kind'], WordKey> = {
+  build: 'level.kind.build',
+  fix: 'level.kind.fix',
+  predict: 'level.kind.predict',
+  challenge: 'level.kind.challenge',
+  guide: 'level.kind.guide',
 };
 
 /**
@@ -652,7 +652,7 @@ export function LevelPlayer({
       <div className={`learn-body${guide ? ' learn-body-guide' : ''}`}>
         <section className="learn-brief" aria-labelledby="learn-title">
           <p className="learn-unit">
-            {place.line} · <span className="learn-kind">{KIND_WORDS[level.kind]}</span>
+            {place.line} · <span className="learn-kind">{words(KIND_WORDS[level.kind])}</span>
           </p>
           <h1 id="learn-title">
             {place.number && <span className="learn-number">{place.number}</span>} {level.title}

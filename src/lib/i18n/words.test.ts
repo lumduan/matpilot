@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { UNITS } from '../learn/course';
+import { LEVELS, UNITS } from '../learn/course';
+import { levelIdea } from '../learn/idea';
 import { EN } from './en';
 import { LOCALES } from './locales';
 import { slotsOf, TABLES_FOR_TESTS, translate } from './words';
@@ -28,6 +29,12 @@ describe('the words’ tables (ADR 0029)', () => {
       // English is the course's own words.
       expect(EN[`unit.${unit.id}.title` as keyof typeof EN]).toBe(unit.title);
       expect(EN[`unit.${unit.id}.about` as keyof typeof EN]).toBe(unit.about);
+    }
+  });
+
+  it('has the words of every idea on the map’s pictures', () => {
+    for (const level of LEVELS) {
+      expect(Object.keys(EN), level.id).toContain(`idea:${levelIdea(level)}`);
     }
   });
 

@@ -23,7 +23,7 @@ export function LevelPage({ id }: { id: string }) {
     <LevelPlayer
       level={level}
       place={{
-        line: `Unit ${unit.number} · ${words(`unit.${unit.id}.title` as WordKey)}`,
+        line: `${words('level.unit', { n: unit.number })} · ${words(`unit.${unit.id}.title` as WordKey)}`,
         number: levelNumber(level),
         next: next
           ? { href: `/learn/${next.id}`, label: `Next: ${levelNumber(next)} ${next.title}` }
