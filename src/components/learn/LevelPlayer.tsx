@@ -54,6 +54,9 @@ import {
   type Step,
   type StepReading,
 } from '@/lib/sim/stepping';
+import { LanguageMenu } from '@/components/LanguageMenu';
+import { useWords } from '@/hooks/useLocale';
+import type { WordKey } from '@/lib/i18n/words';
 
 const KIND_WORDS: Record<Level['kind'], string> = {
   build: 'Build it',
@@ -213,10 +216,10 @@ const SPEEDS: readonly (readonly [number, string])[] = [
   [2, '2×'],
 ];
 
-const CAMERAS: readonly (readonly [CameraView, string])[] = [
-  ['whole', 'Whole mat'],
-  ['above', 'From above'],
-  ['follow', 'Follow the robot'],
+const CAMERAS: readonly (readonly [CameraView, WordKey])[] = [
+  ['whole', 'level.camera.whole'],
+  ['above', 'level.camera.above'],
+  ['follow', 'level.camera.follow'],
 ];
 
 /** A link of a level's page: where it goes, its words, and a picture before them if any. */
@@ -285,6 +288,7 @@ export function LevelPlayer({
   footer?: ReactNode;
 }) {
   // Most levels use the claw robot; unit 12's has the parking sensor too.
+  const words = useWords();
   const course = useCourseRobot(level.robot ?? 'claw');
   const robot = course.status === 'ready' ? course.robot : null;
   const { progress, loaded, update } = useLearnProgress();
@@ -642,6 +646,7 @@ export function LevelPlayer({
             <PlaceLabel link={place.back} />
           </Link>
         </div>
+        <LanguageMenu />
       </header>
 
       <div className={`learn-body${guide ? ' learn-body-guide' : ''}`}>
@@ -656,7 +661,7 @@ export function LevelPlayer({
           {note}
           {level.story.trim() && <p className="learn-story">{level.story}</p>}
           <p className="learn-goal" data-testid="learn-goal">
-            <strong>Goal:</strong> {level.goal}
+            <strong>{words('level.goal')}</strong> {level.goal}
           </p>
           {!guide && <RealMat level={level} trial={run.trials[run.shownTrial] ?? null} />}
           {(level.controller || recordable) && (
@@ -791,7 +796,7 @@ export function LevelPlayer({
               {passed ? (
                 <>
                   <p className="learn-result-title">
-                    Success! <Stars count={verdict.stars} label="this run" />
+                    {words('level.success')} <Stars count={verdict.stars} label="this run" />
                   </p>
                   <p>
                     {verdict.blocks === 1 ? 'One block' : `${verdict.blocks} blocks`}
@@ -817,7 +822,7 @@ export function LevelPlayer({
                 </>
               ) : (
                 <>
-                  <p className="learn-result-title">Try again.</p>
+                  <p className="learn-result-title">{words('level.tryAgain')}.</p>
                   {verdict.score && (
                     <p data-testid="learn-score">{scoreWords(verdict.score, run.trials.length)}</p>
                   )}
@@ -951,7 +956,7 @@ export function LevelPlayer({
                 }
                 data-testid={`learn-camera-${value}`}
               >
-                {label}
+                {words(label)}
               </button>
             ))}
             <button
@@ -966,7 +971,7 @@ export function LevelPlayer({
               }}
               data-testid="learn-ruler"
             >
-              <Icon name="ruler" /> Measure
+              <Icon name="ruler" /> {words('level.measure')}
             </button>
           </div>
           {ruler && (
@@ -1019,7 +1024,7 @@ export function LevelPlayer({
                   aria-pressed={showPython}
                   onClick={() => setShowPython((was) => !was)}
                 >
-                  <Icon name="python" /> Python
+                  <Icon name="python" /> {words('level.python')}
                 </button>
               }
             />
@@ -1034,16 +1039,16 @@ export function LevelPlayer({
               data-testid="learn-run"
             >
               {run.state.kind === 'running' ? (
-                'Running…'
+                words('level.running')
               ) : (
                 <>
-                  <Icon name="play" /> Run
+                  <Icon name="play" /> {words('level.run')}
                 </>
               )}
             </button>
             {run.playing && (
               <button type="button" className="button" onClick={run.skip}>
-                Skip to the end
+                {words('level.skip')}
               </button>
             )}
             {run.playing && level.kind !== 'guide' && (
@@ -1055,7 +1060,7 @@ export function LevelPlayer({
                 disabled={stepLoading || editing}
                 data-testid="learn-pause"
               >
-                <Icon name="pause" /> Pause
+                <Icon name="pause" /> {words('level.pause')}
               </button>
             )}
             {run.state.kind === 'done' && !run.playing && (
@@ -1068,7 +1073,7 @@ export function LevelPlayer({
                   run.replay();
                 }}
               >
-                Watch again
+                {words('level.again')}
               </button>
             )}
             {run.state.kind === 'done' && !run.playing && (
@@ -1080,7 +1085,8 @@ export function LevelPlayer({
                 title="Debug: look at each step of the run, as programmers do"
                 data-testid="learn-step-by-step"
               >
-                <Icon name="steps" /> {stepLoading ? 'Getting the steps…' : 'Step by step'}
+                <Icon name="steps" />{' '}
+                {stepLoading ? words('level.stepsLoading') : words('level.steps')}
               </button>
             )}
             {run.state.kind === 'done' && (
@@ -1115,7 +1121,7 @@ export function LevelPlayer({
               }
               data-testid="learn-robot-to-start"
             >
-              <Icon name="restart" /> Robot to start
+              <Icon name="restart" /> {words('level.toStart')}
             </button>
             <button
               type="button"
@@ -1130,7 +1136,7 @@ export function LevelPlayer({
               title="Put the level’s own blocks back"
               data-testid="learn-start-over"
             >
-              Start over
+              {words('level.startOver')}
             </button>
             <button
               type="button"
@@ -1139,7 +1145,7 @@ export function LevelPlayer({
               onClick={() => setShowPython((was) => !was)}
               data-testid="learn-python"
             >
-              <Icon name="python" /> Python
+              <Icon name="python" /> {words('level.python')}
             </button>
             <button
               type="button"
@@ -1149,7 +1155,7 @@ export function LevelPlayer({
               title="Open your program on the Blocks page, which connects to the hub"
               data-testid="learn-real-robot"
             >
-              <Icon name="robot" /> On the real robot
+              <Icon name="robot" /> {words('level.realRobot')}
             </button>
             {actions?.(editor.state, ownTape)}
           </div>
@@ -1392,6 +1398,7 @@ function ResultBanner({
   hint: string;
   onClose: () => void;
 }) {
+  const words = useWords();
   return (
     <div
       className={`learn-banner ${passed ? 'learn-banner-pass' : 'learn-banner-fail'}`}
@@ -1401,10 +1408,10 @@ function ResultBanner({
       <p className="learn-banner-title" aria-hidden="true">
         {passed ? (
           <>
-            Success! <Stars count={stars} label="this run" />
+            {words('level.success')} <Stars count={stars} label="this run" />
           </>
         ) : (
-          'Try again'
+          words('level.tryAgain')
         )}
       </p>
       <p className="learn-banner-hint" aria-hidden="true">
@@ -1418,7 +1425,11 @@ function ResultBanner({
         data-testid="learn-banner-close"
       >
         <span aria-hidden="true">×</span>
-        <span className="visually-hidden">Close the {passed ? 'Success' : 'Try again'} sign</span>
+        <span className="visually-hidden">
+          {words('level.closeSign', {
+            sign: passed ? words('level.success') : words('level.tryAgain'),
+          })}
+        </span>
       </button>
     </div>
   );

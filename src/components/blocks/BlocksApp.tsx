@@ -31,6 +31,7 @@ import { RobotPicker } from './RobotPicker';
 import { SaveDialog } from './SaveDialog';
 import { TabBar } from './TabBar';
 import { HistoryButtons } from '../HistoryButtons';
+import { LanguageMenu } from '@/components/LanguageMenu';
 
 // The AI helper (ADR 0015) loads only when its panel opens.
 const AiPanel = dynamic(() => import('./AiPanel').then((module) => module.AiPanel), {
@@ -458,6 +459,7 @@ export function BlocksApp() {
             onDisconnect={runner.disconnect}
           />
         </div>
+        <LanguageMenu />
       </header>
 
       <noscript>

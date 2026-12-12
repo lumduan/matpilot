@@ -58,6 +58,7 @@ import { navTrace } from '@/lib/sim/nav-trace';
 import { MeasureLineDialog } from './MeasureLineDialog';
 import { PathBar } from './PathBar';
 import { PathPanel } from './PathPanel';
+import { LanguageMenu } from '@/components/LanguageMenu';
 
 const TOOLS: readonly {
   readonly value: Exclude<MatTool, 'path'>;
@@ -410,6 +411,7 @@ export function MatsApp() {
             data-testid="mat-add-input"
           />
         </div>
+        <LanguageMenu />
       </header>
 
       <div className="mats-body">

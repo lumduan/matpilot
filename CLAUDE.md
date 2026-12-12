@@ -290,6 +290,13 @@ entry in [NOTICE](NOTICE).
     never silently replaces a teammate's newer file. The program file format is
     `src/lib/blocks/program-file.ts`. Robots and Mats share the Save and Load dialogs in
     `src/components/files/`.
+  - `src/lib/i18n/`: the site in English and Thai ([ADR 0029](docs/adr/0029-languages.md)): the
+    languages and the automatic choice (`locales.ts`: Thai on a device that keeps Thailand's time or
+    puts Thai first, else English; the language button's choice wins), the words (`en.ts` is the
+    source; `th.ts` must have every key, `words.test.ts` checks the keys and `{slots}`), and the
+    choice kept in this browser (`store.ts`, through `useLocale`). In a translated part (ADR 0029
+    D5), a new string goes in both tables and the page takes it from `useWords()` or `<Say k>`.
+    The repo's browser tools keep UTC (`docs_pictures.Page`), so they see the English site.
   - `src/lib/sound/`: the small sounds (the maintainer's ask of 2026-12-09), made as they play
     with the Web Audio API from oscillators and noise (`synth.ts`: no sound files, nothing
     fetched, nobody else's recording): which sound a change to the blocks makes
@@ -316,7 +323,7 @@ entry in [NOTICE](NOTICE).
   `useMatPath`, a Learn level in `useLearn` and `useLevelEditor`, recording a drive with a controller plugged into
   the computer in `useGamepad`, the levels made on the Learn pages in `useOwnLevels`, MatPilot on this device (installing, the
   offline copy, a new version) in `useOffline`, the sound switches in `useSoundSettings`, the
-  motors heard while a run plays in `useMotorSound`).
+  motors heard while a run plays in `useMotorSound`, the language shown in `useLocale`).
   Components may import types and pure helpers.
 - `src/components/docs/`, `src/app/(site)/docs/`: the Docs, with screenshots in `public/docs/`.
   **Every block** (`/docs/every-block`) comes from `src/lib/blocks/reference.ts`: when you add a

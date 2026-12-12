@@ -33,6 +33,7 @@ import { MeasureHelp, type MeasureTopic } from './MeasureHelp';
 import { ModelDialog } from './ModelDialog';
 import { NumberField } from './NumberField';
 import { RobotDrawing } from './RobotDrawing';
+import { LanguageMenu } from '@/components/LanguageMenu';
 
 const round = (value: number, places = 1) => {
   const factor = 10 ** places;
@@ -115,6 +116,7 @@ export function RobotsApp() {
             Save
           </button>
         </div>
+        <LanguageMenu />
       </header>
 
       <div className="robots-body">

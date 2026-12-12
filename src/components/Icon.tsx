@@ -108,6 +108,13 @@ const PICTURES = {
       <path d="M4 11v1.75M9.5 11v1.75M5 8.5l1.75-2 1.75 2" />
     </>
   ),
+  /** 🌐: a globe, for the language button. */
+  globe: (
+    <>
+      <circle cx="8" cy="8" r="6.25" />
+      <path d="M1.75 8h12.5M8 1.75c-1.9 1.75-2.75 3.9-2.75 6.25S6.1 12.5 8 14.25M8 1.75c1.9 1.75 2.75 3.9 2.75 6.25S9.9 12.5 8 14.25" />
+    </>
+  ),
   /** 🔊: a loudspeaker with two waves. */
   sound: (
     <>
