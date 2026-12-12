@@ -12,10 +12,13 @@ import { MAX_OWN_LEVELS } from '@/lib/learn/own-store';
 import { LevelPlayer } from './LevelPlayer';
 import { useWords } from '@/hooks/useLocale';
 import type { WordKey } from '@/lib/i18n/words';
+import { useLevelTexts } from '@/hooks/useLevelTexts';
+import { shownLevel } from '@/lib/learn/texts';
 
 /** A level of the course (ADR 0022): its unit, its number, and the next level after a pass. */
 export function LevelPage({ id }: { id: string }) {
   const words = useWords();
+  const levelTexts = useLevelTexts();
   const level = levelById(id)!;
   const unit = unitOf(level);
   const next = nextLevel(level);
@@ -26,8 +29,14 @@ export function LevelPage({ id }: { id: string }) {
         line: `${words('level.unit', { n: unit.number })} · ${words(`unit.${unit.id}.title` as WordKey)}`,
         number: levelNumber(level),
         next: next
-          ? { href: `/learn/${next.id}`, label: `Next: ${levelNumber(next)} ${next.title}` }
-          : { href: '/learn', label: 'Back to all levels' },
+          ? {
+              href: `/learn/${next.id}`,
+              label: words('level.next', {
+                n: levelNumber(next),
+                title: shownLevel(next, levelTexts).title,
+              }),
+            }
+          : { href: '/learn', label: words('level.backToAll') },
         back: { href: '/learn', label: words('level.allLevels') },
       }}
       footer={canRemix(level) ? <MakeYourOwn level={level} /> : null}
@@ -40,6 +49,7 @@ export function LevelPage({ id }: { id: string }) {
  * maker to change into a new challenge.
  */
 function MakeYourOwn({ level }: { level: Level }) {
+  const words = useWords();
   const router = useRouter();
   const store = useOwnLevels();
   const [problem, setProblem] = useState<string | null>(null);
@@ -62,7 +72,7 @@ function MakeYourOwn({ level }: { level: Level }) {
         }}
         data-testid="learn-remix"
       >
-        <Icon name="pencil" /> Make your own version of this level
+        <Icon name="pencil" /> {words('level.remix')}
       </button>
       {problem && (
         <p className="notice notice-error" role="alert">

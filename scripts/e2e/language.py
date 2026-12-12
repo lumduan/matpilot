@@ -2,8 +2,8 @@
 """End-to-end check of the site's language (ADR 0029), in headless Chromium:
 
 - a device that keeps UTC gets English, and one that keeps Thailand's time gets Thai, by itself:
-  the top bar, the home page's own words, the Learn map with its units' names, and a level's
-  buttons; `<html lang>` follows;
+  the top bar, the home page's own words, the Learn map with its units' and levels' names, and a
+  level's buttons and own words (title, goal, hints); `<html lang>` follows;
 - the language button at the right end of the top bar changes it, and the choice is kept after a
   reload, over the device's time;
 - at a phone's width the button is in the top bar and nothing scrolls sideways;
@@ -32,6 +32,11 @@ results = []
 def check(name, ok, detail=""):
     results.append((name, bool(ok), detail))
     print(("PASS " if ok else "FAIL ") + name + (f" — {detail}" if detail and not ok else ""), flush=True)
+
+
+def THAI(value):
+    """True when a text has a Thai letter in it."""
+    return any("\u0e00" <= ch <= "\u0e7f" for ch in value or "")
 
 
 def text(page, js):
@@ -89,6 +94,9 @@ def main():
               text(page, "document.querySelector('.learn-intro h2')") == "เรียนเขียนโปรแกรมหุ่นยนต์ ทีละด่าน"
               and "ขยับครั้งแรก" in (text(page, "document.querySelector('#unit-moves')") or ""),
               text(page, "document.querySelector('#unit-moves')"))
+        check("Bangkok: the map's level titles are in Thai",
+              THAI(text(page, "document.querySelector('[data-testid=learn-bubble-moves-1] .learn-bubble-title')")),
+              text(page, "document.querySelector('[data-testid=learn-bubble-moves-1] .learn-bubble-title')"))
         check("Bangkok: the map counts in Thai", "จาก" in (text(page, T("learn-count")) or ""), text(page, T("learn-count")))
         visit(page, "/learn/moves-1", "Asia/Bangkok")
         page.until(f"!!{T('learn-run')}", timeout=120)
@@ -97,6 +105,16 @@ def main():
               text(page, T("learn-camera-whole")) == "ทั้งสนาม" and text(page, T("learn-map-link")) == "ด่านทั้งหมด"
               and "เป้าหมาย" in (text(page, T("learn-goal")) or ""),
               f"{text(page, T('learn-camera-whole'))} / {text(page, T('learn-map-link'))}")
+        page.click(T("learn-hint-button"))
+        page.wait(0.4)
+        title = text(page, "document.getElementById('learn-title')") or ""
+        goal = text(page, T("learn-goal")) or ""
+        hint = text(page, T("learn-hint")) or ""
+        check("Bangkok: the level's own words are in Thai (ADR 0029 step 2): its title, goal and hint",
+              all(THAI(x) for x in (title, goal.replace("เป้าหมาย", ""), hint.replace("คำใบ้", ""))),
+              f"{title} / {goal} / {hint}")
+        check("Bangkok: the hint button counts in Thai",
+              "จาก" in (text(page, T("learn-hint-button")) or ""), text(page, T("learn-hint-button")))
 
         # --- The button wins, and is kept ------------------------------------------------------
         page.click(T("language-button"))

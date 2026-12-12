@@ -22,6 +22,8 @@ import { LevelThumb } from './LevelThumb';
 import { OwnLevels } from './OwnLevels';
 import { Stars } from './Stars';
 import { LanguageMenu } from '@/components/LanguageMenu';
+import { useLevelTexts } from '@/hooks/useLevelTexts';
+import { shownLevel } from '@/lib/learn/texts';
 
 /**
  * The Learn course's map (ADR 0022): its units in order, each level a bubble with its stars, and
@@ -30,6 +32,7 @@ import { LanguageMenu } from '@/components/LanguageMenu';
 export function LearnMap() {
   const { progress, loaded, saveFile, loadFile } = useLearnProgress();
   const words = useWords();
+  const levelTexts = useLevelTexts();
   const [fileNote, setFileNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [certificate, setCertificate] = useState<string | null>(null);
   const shownUnit = UNITS.find((unit) => unit.id === certificate) ?? null;
@@ -186,7 +189,7 @@ export function LearnMap() {
                         </span>
                         <span className="learn-bubble-title">
                           <span className="learn-bubble-number">{levelNumber(level)}</span>{' '}
-                          {level.title}
+                          {shownLevel(level, levelTexts).title}
                         </span>
                         {mine.passed && <Stars count={mine.stars} label="your best" />}
                       </Link>

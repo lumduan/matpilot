@@ -7,6 +7,7 @@ import type { CameraView, Measured, Prop, RulerSnap } from '@/lib/ldraw/view3d';
 import type { Mat } from '@/lib/mats/mat';
 import type { RobotProfile } from '@/lib/robots/profile';
 import type { SimResult } from '@/lib/sim/runner';
+import { useWords } from '@/hooks/useLocale';
 
 /**
  * A run on the mat in 3D (ADR 0020, step 13b), in place of the view from above while it is
@@ -47,6 +48,7 @@ export function MatRun3d({
   /** Shown over the view: a Learn level's Success or Try again. */
   overlay?: ReactNode;
 }) {
+  const words = useWords();
   // The parts' sizes are loaded only here, and only for a robot made from a LEGO model.
   const boxes = useLdrawBoxes();
   const table = !robot.model
@@ -88,7 +90,7 @@ export function MatRun3d({
             : 'The robot has no LEGO model, so it is a box here: make it from a model on the Robots page.'}
         </p>
       )}
-      <span className="mat-3d-hint">Drag to turn, scroll or pinch to zoom.</span>
+      <span className="mat-3d-hint">{words('view.dragHint')}</span>
       {overlay}
     </div>
   );

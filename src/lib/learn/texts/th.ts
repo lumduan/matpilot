@@ -1,0 +1,45 @@
+/**
+ * The Learn levels' own words in Thai (ADR 0029, D5 step 2), one file per unit, by level id.
+ * Loaded only when the page shows Thai (./index.ts, `loadLevelTexts`); ./texts.test.ts holds every
+ * level to having them, with as many hints, versions and steps as the level.
+ */
+import type { LevelTexts } from './index';
+import build from './th/build.json';
+import moves from './th/moves.json';
+import loops from './th/loops.json';
+import sensors from './th/sensors.json';
+import lines from './th/lines.json';
+import functions from './th/functions.json';
+import variables from './th/variables.json';
+import claw from './th/claw.json';
+import controller from './th/controller.json';
+import sure from './th/sure.json';
+import mission from './th/mission.json';
+import inputs from './th/inputs.json';
+import parking from './th/parking.json';
+import tables from './th/tables.json';
+import together from './th/together.json';
+import team from './th/team.json';
+import events from './th/events.json';
+import where from './th/where.json';
+
+export const TH_LEVELS: LevelTexts = {
+  ...build,
+  ...moves,
+  ...loops,
+  ...sensors,
+  ...lines,
+  ...functions,
+  ...variables,
+  ...claw,
+  ...controller,
+  ...sure,
+  ...mission,
+  ...inputs,
+  ...parking,
+  ...tables,
+  ...together,
+  ...team,
+  ...events,
+  ...where,
+};
