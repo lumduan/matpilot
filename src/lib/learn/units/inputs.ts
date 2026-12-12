@@ -3,6 +3,8 @@
  * given where the block is used, and its input stands for it inside "define", so one block does a
  * job of any size. Fill one in, give it numbers, fix one that ignores its input, read one, make
  * one with two inputs, give one a variable, fix swapped numbers, and climb stairs of any size.
+ * Two bonus levels: a block with three inputs, and steps fed by two variables, one growing and one
+ * shrinking.
  */
 import {
   callWith,
@@ -19,6 +21,7 @@ import {
   variable,
 } from '../blocks';
 import type { Level, Unit } from '../level';
+import type { BlockState } from '../program';
 import { depot, flag, town as scene, zone } from './town';
 
 /** "define step (height)": up a stair as high as the input, then along its top. */
@@ -67,6 +70,28 @@ const BED_GOALS = [
 const DRIVE = [moveBy(inputValue('distance')), turnBy(inputValue('angle'))];
 const drive = (distance: number, angle: number) =>
   callWith('drive', ['distance', 'angle'], [distance, angle]);
+
+/** "define bed (long, short, way)": round a bed beside the street, turning `way` at each corner. */
+const BED = [
+  repeat(2, [
+    moveBy(inputValue('long')),
+    turnBy(inputValue('way')),
+    moveBy(inputValue('short')),
+    turnBy(inputValue('way')),
+  ]),
+];
+const BED_INPUTS = ['long', 'short', 'way'];
+const bed = (long: number, short: number, way: number) =>
+  callWith('bed', BED_INPUTS, [long, short, way]);
+
+/** A bed, the street along its bottom or top edge: a keep-out zone 75 mm inside where it drives. */
+const bedZone = (id: string, label: string, x: number, y: number, w: number, h: number) =>
+  zone(id, label, 'keep-out', 'green', x + 75, y + 75, w - 150, h - 150);
+
+/** "define step (up, along)", as in 11-8. */
+const STEP_UP_ALONG = [turn(-90), moveBy(inputValue('up')), turn(90), moveBy(inputValue('along'))];
+const stepWith = (up: number | BlockState, along: number | BlockState) =>
+  callWith('step', ['up', 'along'], [up, along]);
 
 const levels: Level[] = [
   {
@@ -359,6 +384,122 @@ const levels: Level[] = [
       callWith('step', ['up', 'along'], [100, 200]),
       callWith('step', ['up', 'along'], [150, 150]),
       callWith('step', ['up', 'along'], [200, 100]),
+    ],
+  },
+  {
+    id: 'inputs-9',
+    unit: 'inputs',
+    title: 'Bonus: Round any bed',
+    kind: 'challenge',
+    story:
+      'Three flower beds along a long street, each a different size, two above the street and one below it. One block of your own goes round any of them, with three inputs: “long”, how far along; “short”, how far up or down; and “way”, which way it turns at each corner: −90 turns left, round a bed above the street, 90 turns right, round a bed below it.',
+    goal: 'Fill in “define bed with long short way”, then use it to go round all three beds, touching the flag at each far corner, and park in the garage.',
+    scene: scene(
+      [
+        depot(150, 450),
+        bedZone('bed-1', 'first bed', 150, 450, 300, 250),
+        bedZone('bed-2', 'second bed', 550, 150, 250, 300),
+        bedZone('bed-3', 'third bed', 900, 450, 200, 200),
+        flag('corner-1', 'corner 1', 450, 700),
+        flag('corner-2', 'corner 2', 800, 150),
+        flag('corner-3', 'corner 3', 1100, 650),
+        zone('garage', 'garage', 'goal', 'red', 1220, 360, 200, 180),
+      ],
+      { widthMm: 1600 },
+    ),
+    start: { xMm: 150, yMm: 450, headingDeg: 0 },
+    blocks: [
+      offer(repeat(2)),
+      offer(moveBy(inputValue('long'))),
+      offer(turnBy(inputValue('way'))),
+      offer(inputValue('long')),
+      offer(inputValue('short')),
+      offer(inputValue('way')),
+      offer(bed(100, 100, -90)),
+      offer(move(100)),
+    ],
+    blockScale: 0.7,
+    program: [],
+    defines: [defineWith('bed', BED_INPUTS)],
+    solutionDefines: [defineWith('bed', BED_INPUTS, BED)],
+    goals: [
+      { kind: 'visit', zone: 'corner-1' },
+      { kind: 'visit', zone: 'corner-2' },
+      { kind: 'visit', zone: 'corner-3' },
+      { kind: 'avoid', zone: 'bed-1' },
+      { kind: 'avoid', zone: 'bed-2' },
+      { kind: 'avoid', zone: 'bed-3' },
+      { kind: 'robot-in', zone: 'garage' },
+    ],
+    best: 16,
+    seconds: 60,
+    hints: [
+      'Round a bed is the same thing twice: along, turn, up (or down), turn. Put that inside “repeat 2 times” in “define bed”, with “long”, “short” and “way” where their numbers go. After it, the robot is back where it started the bed, facing along the street.',
+      'The first bed is 300 mm long and 250 mm up, the second 250 mm long and 300 mm down, the third 200 mm long and 200 mm up. Between them, drive along the street: 400 mm from the first bed to the second, 350 mm to the third, and 400 mm on to the garage.',
+      'Inside define bed: repeat 2 times: move forward (long) mm, turn (way), move forward (short) mm, turn (way). Then: bed long 300 short 250 way −90, move forward 400 mm, bed long 250 short 300 way 90, move forward 350 mm, bed long 200 short 200 way −90, move forward 400 mm.',
+    ],
+    solution: [
+      bed(300, 250, -90),
+      move(400),
+      bed(250, 300, 90),
+      move(350),
+      bed(200, 200, -90),
+      move(400),
+    ],
+  },
+  {
+    id: 'inputs-10',
+    unit: 'inputs',
+    title: 'Bonus: The steep hill',
+    kind: 'challenge',
+    story:
+      'The steps up the hill to the Red house get steeper as they go: each step is 50 mm higher than the one before, and 50 mm shorter. The first is 50 mm high and 250 mm long. “step” from 11-8 is ready. Two variables can hold its numbers: “height” grows each time round, and “length” shrinks.',
+    goal: 'Climb all four steps with one “step” inside “repeat 4 times”, its numbers from the variables, touching each flag, into the Red house.',
+    scene: scene([
+      depot(150, 150),
+      flag('stair-1', 'step 1', 390, 200),
+      flag('stair-2', 'step 2', 590, 300),
+      flag('stair-3', 'step 3', 740, 450),
+      zone('house', 'Red house', 'goal', 'red', 770, 570, 160, 160),
+    ]),
+    start: { xMm: 150, yMm: 150, headingDeg: 0 },
+    variables: ['height', 'length'],
+    blocks: [
+      offer(setNumber('height', 50)),
+      offer(setNumber('length', 250)),
+      offer(repeat(4)),
+      offer(stepWith(100, 100)),
+      offer(variable('height')),
+      offer(variable('length')),
+      offer(changeVariable('height', 50)),
+      offer(changeVariable('length', -50)),
+    ],
+    blockScale: 0.7,
+    program: [],
+    defines: [defineWith('step', ['up', 'along'], STEP_UP_ALONG)],
+    goals: [
+      { kind: 'visit', zone: 'stair-1' },
+      { kind: 'visit', zone: 'stair-2' },
+      { kind: 'visit', zone: 'stair-3' },
+      { kind: 'robot-in', zone: 'house' },
+      { kind: 'uses', block: 'controls_repeat_ext', name: 'repeat' },
+      { kind: 'uses', block: 'math_change', name: 'change … by' },
+    ],
+    best: 15,
+    seconds: 45,
+    hints: [
+      'Set “height” to 50 and “length” to 250 first. Then each time round the loop: one step, with “height” in “up” and “length” in “along”.',
+      'After each step, make the next one 50 mm higher and 50 mm shorter: change height by 50, and change length by −50.',
+      'set height to 50, set length to 250, then repeat 4 times: step up (height) along (length), change height by 50, change length by −50.',
+    ],
+    solution: [
+      setNumber('height', 50),
+      setNumber('length', 250),
+      repeat(4, [
+        stepWith(variable('height'), variable('length')),
+        changeVariable('height', 50),
+        changeVariable('length', -50),
+      ]),
     ],
   },
 ];

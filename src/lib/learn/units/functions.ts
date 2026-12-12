@@ -4,8 +4,8 @@
  * Fill in a block of your own, use one in a loop, fix one mistake that is in every use, and read a
  * program that uses one before it runs.
  */
-import { call, define, move, offer, repeat, turn } from '../blocks';
-import type { Level, Unit } from '../level';
+import { call, define, move, moveUntil, offer, repeat, turn } from '../blocks';
+import type { Goal, Level, Unit } from '../level';
 import { depot, flag, town as scene, zone } from './town';
 
 /** Round a puddle on the street: up, along, down, and on along the street again. */
@@ -25,6 +25,83 @@ const STREET_GOALS = [
   { kind: 'avoid', zone: 'puddle-1' },
   { kind: 'avoid', zone: 'puddle-2' },
 ] as const;
+
+// --- Bonus: doors on both sides ---------------------------------------------------------------
+
+/** Where the doors are along the street, and which side each one opens onto. */
+const DOOR_XS = [310, 470, 630, 790, 950] as const;
+const DOOR_SIDES = ['up', 'down', 'down', 'up', 'down'] as const;
+
+/**
+ * The street with five doors, each on the top or the bottom side, and a flower bed across the
+ * street from each: a robot that knocks on both sides drives into the flowers.
+ */
+const bothSides = () =>
+  scene([
+    depot(150, 450),
+    ...DOOR_XS.flatMap((x, index) => {
+      const up = DOOR_SIDES[index] === 'up';
+      return [
+        flag(`door-${index + 1}`, `door ${index + 1}`, x, up ? 650 : 250),
+        zone(
+          `flowers-${index + 1}`,
+          'flower bed',
+          'keep-out',
+          'red',
+          x - 50,
+          up ? 200 : 600,
+          100,
+          100,
+        ),
+      ];
+    }),
+  ]);
+
+const BOTH_SIDES_GOALS: Goal[] = [
+  ...DOOR_XS.map((_, index): Goal => ({ kind: 'visit', zone: `door-${index + 1}` })),
+  ...DOOR_XS.map((_, index): Goal => ({ kind: 'avoid', zone: `flowers-${index + 1}` })),
+  { kind: 'uses', block: 'mp_func_call', name: 'knock_up' },
+];
+
+const KNOCK_UP = [move(160), turn(-90), move(200), move(200, 'BACKWARD'), turn(90)];
+const KNOCK_DOWN = [move(160), turn(90), move(200), move(200, 'BACKWARD'), turn(-90)];
+
+// --- Bonus: doors anywhere ---------------------------------------------------------------------
+
+/**
+ * The robot's middle stops this far before a red line when its colour sensor first sees it
+ * (measured in the simulation), so each door is there, 200 mm up.
+ */
+const LINE_BACK_MM = 25;
+
+/** Red lines across the street at `xs`, each in front of a door on the street's top side. */
+const redLineDoors = (xs: readonly [number, number, number]) =>
+  scene([
+    depot(150, 450),
+    ...xs.flatMap((x, index) => [
+      zone(`line-${index + 1}`, 'red line', 'plain', 'red', x, 370, 30, 160),
+      flag(`door-${index + 1}`, `door ${index + 1}`, x - LINE_BACK_MM, 650),
+    ]),
+  ]);
+
+const LINE_DOOR_GOALS: Goal[] = [
+  { kind: 'visit', zone: 'door-1' },
+  { kind: 'visit', zone: 'door-2' },
+  { kind: 'visit', zone: 'door-3' },
+  { kind: 'uses', block: 'mp_func_call', name: 'knock' },
+];
+
+const KNOCK_AT_LINE = [
+  moveUntil('RED'),
+  turn(-90),
+  move(200),
+  move(200, 'BACKWARD'),
+  turn(90),
+  move(40),
+];
+
+/** Up to a door, knock, and back down to the street, facing along it again. */
+const UP_AND_BACK = [turn(-90), move(200), move(200, 'BACKWARD'), turn(90)];
 
 const levels: Level[] = [
   {
@@ -310,6 +387,84 @@ const levels: Level[] = [
     ],
     solution: [call('square'), move(450), call('square'), move(420)],
     solutionDefines: [define('square', [repeat(4, [move(200), turn(-90)])])],
+  },
+  {
+    id: 'functions-10',
+    unit: 'functions',
+    title: 'Bonus: Doors on both sides',
+    kind: 'challenge',
+    story:
+      'A harder street for when the unit felt easy. Five doors open onto it, 160 mm apart: some on the top side, some on the bottom side, and across the street from every door is a flower bed. Knocking on a top door and knocking on a bottom door are two different jobs, so make two blocks of your own and use each where it belongs. The doors follow no pattern, so this time a loop does not help.',
+    goal: 'Knock on all five doors without driving into a flower bed, with “knock_up” and “knock_down”.',
+    scene: bothSides(),
+    start: { xMm: 150, yMm: 450, headingDeg: 0 },
+    blocks: [offer(move(100)), offer(turn(90)), offer(call('knock_up')), offer(call('knock_down'))],
+    blockScale: 0.75,
+    program: [],
+    defines: [define('knock_up'), define('knock_down')],
+    goals: BOTH_SIDES_GOALS,
+    best: 17,
+    hints: [
+      'Read the street from left to right: up, down, down, up, down. Each door is 160 mm further along than the one before, and the first is 160 mm from the start.',
+      'Put the drive to the next door inside the blocks too: knock_up drives 160 mm along, turns left, goes up to the door and back down, and turns right again. knock_down is the same, the other way round.',
+      'knock_up: move 160 mm, turn left 90°, move 200 mm, move backward 200 mm, turn right 90°. knock_down: move 160 mm, turn right 90°, move 200 mm, move backward 200 mm, turn left 90°. Program: knock_up, knock_down, knock_down, knock_up, knock_down.',
+    ],
+    solution: DOOR_SIDES.map((side) => call(side === 'up' ? 'knock_up' : 'knock_down')),
+    solutionDefines: [define('knock_up', KNOCK_UP), define('knock_down', KNOCK_DOWN)],
+  },
+  {
+    id: 'functions-11',
+    unit: 'functions',
+    title: 'Bonus: Doors anywhere',
+    kind: 'challenge',
+    story:
+      'Three doors open onto the top side of the street, and a red line on the street marks each one. The doors are in other places every day, so measuring will not do: the colour sensor has to find each line. Finding a door and knocking on it is one job, done three times.',
+    goal: 'Knock on all three doors, wherever they are, with “knock” inside a repeat block.',
+    label: 'Doors here',
+    scene: redLineDoors([350, 600, 850]),
+    start: { xMm: 150, yMm: 450, headingDeg: 0 },
+    blocks: [
+      offer(moveUntil('RED')),
+      offer(move(100)),
+      offer(turn(90)),
+      offer(repeat(3)),
+      offer(call('knock')),
+    ],
+    blockScale: 0.75,
+    program: [],
+    defines: [define('knock')],
+    goals: LINE_DOOR_GOALS,
+    trials: [
+      {
+        label: 'Doors close together',
+        scene: redLineDoors([300, 450, 600]),
+        goals: LINE_DOOR_GOALS,
+      },
+      {
+        label: 'Doors far apart',
+        scene: redLineDoors([400, 700, 1000]),
+        goals: LINE_DOOR_GOALS,
+      },
+    ],
+    best: 9,
+    hints: [
+      'In “knock”, first find the line: “move until C sees red”. The door is straight up from there.',
+      'After knocking, the sensor still sees the same red line, so the next “until red” would stop at once. Drive a little on, off the line, at the end of “knock”.',
+      'knock: move until C sees red, turn left 90°, move 200 mm, move backward 200 mm, turn right 90°, move 40 mm. Program: repeat 3 times: knock.',
+    ],
+    solution: [repeat(3, [call('knock')])],
+    solutionDefines: [define('knock', KNOCK_AT_LINE)],
+    // The first version's distances, without looking ("knock", left empty, is called only to
+    // count as used).
+    blind: [
+      call('knock'),
+      move(160),
+      ...UP_AND_BACK,
+      move(250),
+      ...UP_AND_BACK,
+      move(250),
+      ...UP_AND_BACK,
+    ],
   },
 ];
 

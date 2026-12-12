@@ -2,7 +2,8 @@
  * Unit 2, Loops (ADR 0022): "repeat … times", as code.org teaches it, for a robot. The night
  * guard drives round the block past three flags; the robot climbs a staircase of steps; a loop
  * that stops one side short is fixed; a loop is read before it runs; and a loop inside a loop
- * goes round two blocks.
+ * goes round two blocks. The two bonus levels are harder: a loop in a loop round four flower beds,
+ * and a slalom whose loop turns right and then left.
  *
  * Flags on the way must be passed, so a loop has to drive the whole path, and a level that
  * teaches the loop asks for one.
@@ -13,6 +14,28 @@ import { depot, flag, town as scene, zone } from './town';
 
 const LOOP = { kind: 'uses', block: 'controls_repeat_ext', name: 'repeat' } as const satisfies Goal;
 const BLOCKS = [offer(move(100)), offer(turn(90)), offer(repeat(4))];
+
+/** The four flower beds of the town square, each in the middle of a 250 mm square round it. */
+const SQUARE_BEDS = [
+  [725, 575],
+  [475, 575],
+  [475, 325],
+  [725, 325],
+].map(([x, y], k) =>
+  zone(`flowers-${k + 1}`, 'flower bed', 'keep-out', 'red', x! - 35, y! - 35, 70, 70),
+);
+
+/**
+ * The road works of the slalom: barriers from the bottom of the mat under the zigzag's tops, and
+ * from the top over its bottoms, so the robot can only weave between them.
+ */
+const BARRIERS = [
+  zone('barrier-1', 'barrier', 'keep-out', 'orange', 280, 40, 40, 280),
+  zone('barrier-2', 'barrier', 'keep-out', 'orange', 430, 430, 40, 430),
+  zone('barrier-3', 'barrier', 'keep-out', 'orange', 580, 40, 40, 280),
+  zone('barrier-4', 'barrier', 'keep-out', 'orange', 730, 430, 40, 430),
+  zone('barrier-5', 'barrier', 'keep-out', 'orange', 880, 40, 40, 280),
+];
 
 const levels: Level[] = [
   {
@@ -298,6 +321,72 @@ const levels: Level[] = [
         text: 'On 2-1’s page, change the loop to repeat 8 times (twice round), press 🤖 On the real robot again, and run it. Is it further off? Then try another floor, such as a carpet.',
       },
     ],
+  },
+  {
+    id: 'loops-10',
+    unit: 'loops',
+    title: 'Bonus: Four flower beds',
+    kind: 'challenge',
+    story:
+      'A harder one, for when the unit felt easy. Four flower beds grow in the town square, in a square of four. The gardener’s robot goes round each bed in turn, past the flag at its far corner, and comes back to the middle. Going round one bed is a loop. Going round all four is a loop of that loop.',
+    goal: 'Go round all four flower beds past the four flags, and back to the start, with as few blocks as you can.',
+    scene: scene([
+      zone('start', 'start', 'start', 'grey', 540, 390, 120, 120),
+      ...SQUARE_BEDS,
+      flag('flag-1', 'flag 1', 850, 700),
+      flag('flag-2', 'flag 2', 350, 700),
+      flag('flag-3', 'flag 3', 350, 200),
+      flag('flag-4', 'flag 4', 850, 200),
+    ]),
+    start: { xMm: 600, yMm: 450, headingDeg: 0 },
+    blocks: BLOCKS,
+    program: [],
+    goals: [
+      { kind: 'visit', zone: 'flag-1' },
+      { kind: 'visit', zone: 'flag-2' },
+      { kind: 'visit', zone: 'flag-3' },
+      { kind: 'visit', zone: 'flag-4' },
+      ...SQUARE_BEDS.map((bed): Goal => ({ kind: 'avoid', zone: bed.id })),
+      { kind: 'robot-in', zone: 'start' },
+      LOOP,
+    ],
+    best: 5,
+    seconds: 60,
+    hints: [
+      'Round one bed: repeat 4 times: move 250 mm, turn left 90°. Run it: the robot is back in the middle, facing the way it started.',
+      'Then turn left 90°, so the next square goes round the next bed. Put that loop and the turn inside another repeat block.',
+      'repeat 4 times: (repeat 4 times: move 250 mm, turn left 90°), then turn left 90°.',
+    ],
+    solution: [repeat(4, [repeat(4, [move(250), turn(-90)]), turn(-90)])],
+  },
+  {
+    id: 'loops-11',
+    unit: 'loops',
+    title: 'Bonus: Slalom',
+    kind: 'challenge',
+    story:
+      'A harder one. Road works! Barriers stand in the street, from the bottom and from the top in turn, and the robot weaves between them to the finish: up a slant, down a slant, again and again. Level 1-10 had a zigzag too. This one is longer, and a loop can drive it.',
+    goal: 'Weave between the barriers to the finish without touching one, with a repeat block.',
+    scene: scene([
+      depot(150, 300),
+      ...BARRIERS,
+      zone('finish', 'finish', 'goal', 'grey', 970, 220, 160, 160),
+    ]),
+    start: { xMm: 150, yMm: 300, headingDeg: 0 },
+    blocks: BLOCKS,
+    program: [],
+    goals: [
+      ...BARRIERS.map((barrier): Goal => ({ kind: 'avoid', zone: barrier.id })),
+      { kind: 'robot-in', zone: 'finish' },
+      LOOP,
+    ],
+    best: 6,
+    hints: [
+      'Each slant goes 150 mm along and 150 mm up or down: 212 mm long. Up a slant and down again is one time round the loop.',
+      'Turn left 45° first, outside the loop. Inside it: move 212 mm, turn right 90°, move 212 mm, turn left 90°.',
+      'turn left 45°, then repeat 3 times: move 212 mm, turn right 90°, move 212 mm, turn left 90°.',
+    ],
+    solution: [turn(-45), repeat(3, [move(212), turn(90), move(212), turn(-90)])],
   },
 ];
 

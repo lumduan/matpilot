@@ -22,7 +22,7 @@ import {
   turn,
   variable,
 } from '../blocks';
-import type { Level, Unit } from '../level';
+import type { Goal, Level, Unit } from '../level';
 import { chain, type BlockState } from '../program';
 import type { Road } from '../scene';
 import { flag, town as scene, zone } from './town';
@@ -112,6 +112,52 @@ const twoCards = (first: 'blue' | 'green', second: 'blue' | 'green') =>
     zone('blue', 'Blue house', 'goal', 'blue', 800, 650, 200, 200),
     zone('green', 'Green house', 'goal', 'green', 800, 50, 200, 200),
   ]);
+
+// --- Bonus: count, then climb -----------------------------------------------------------------
+
+const ORDINAL = ['first', 'second', 'third'] as const;
+
+/**
+ * The bottom street with three places that may have a blue card, and the hill road going up from
+ * its end, past a house every 150 mm: one blue card means the first house, two the second.
+ */
+const hillRoad = (cards: readonly [boolean, boolean, boolean]) =>
+  scene([
+    zone('start', 'start', 'start', 'grey', 60, 130, 180, 140),
+    ...cards.flatMap((blue, index) =>
+      blue
+        ? [zone(`card-${index + 1}`, 'Blue card', 'plain', 'blue', 284 + 150 * index, 160, 80, 80)]
+        : [],
+    ),
+    ...ORDINAL.map((word, index) =>
+      zone(
+        `house-${index + 1}`,
+        `${word} house`,
+        'goal',
+        'yellow',
+        530,
+        295 + 150 * index,
+        140,
+        110,
+      ),
+    ),
+  ]);
+
+/** The house the cards send the parcel to: as many houses up the hill as there are blue cards. */
+const houseFor = (cards: readonly [boolean, boolean, boolean]): Goal[] => [
+  { kind: 'robot-in', zone: `house-${cards.filter(Boolean).length}` },
+];
+
+// --- Bonus: same or different -----------------------------------------------------------------
+
+type Card = 'blue' | 'green';
+const pair = (first: Card, second: Card) =>
+  `${first === 'blue' ? 'Blue' : 'Green'}, then ${second === 'blue' ? 'blue' : 'green'}`;
+
+/** Two cards along the street; the same colour twice sends the parcel up, else down. */
+const sameGoals = (first: Card, second: Card): Goal[] => [
+  { kind: 'robot-in', zone: first === second ? 'blue' : 'green' },
+];
 
 const levels: Level[] = [
   {
@@ -565,6 +611,110 @@ const levels: Level[] = [
       repeatUntil(colourIs('RED'), [move(20), changeVariable('steps', 1)]),
       move(360, 'BACKWARD'),
     ],
+  },
+  {
+    id: 'variables-10',
+    unit: 'variables',
+    title: 'Bonus: Count, then climb',
+    kind: 'challenge',
+    story:
+      'A harder one for when the unit felt easy. Three places on the bottom street may have a blue card. At the end of the street the hill road goes up past three houses, 150 mm apart. The blue cards say which house gets the parcel: one blue card, the first house; two, the second; three, the third. Count first, then let the count drive.',
+    goal: 'Count the blue cards, then drive up the hill road to the house with that number.',
+    label: 'Two blue cards',
+    scene: hillRoad([true, false, true]),
+    start: { xMm: 150, yMm: 200, headingDeg: 0 },
+    variables: ['count'],
+    blockScale: 0.7,
+    blocks: [
+      offer(setNumber('count', 0)),
+      offer(repeat(3)),
+      offer(move(150)),
+      offer(ifElse()),
+      offer(colourIs('BLUE')),
+      offer(changeVariable('count', 1)),
+      offer(variable('count')),
+      offer(turn(90)),
+    ],
+    program: [],
+    goals: houseFor([true, false, true]),
+    trials: [
+      {
+        label: 'One blue card',
+        scene: hillRoad([false, true, false]),
+        goals: houseFor([false, true, false]),
+      },
+      {
+        label: 'Three blue cards',
+        scene: hillRoad([true, true, true]),
+        goals: houseFor([true, true, true]),
+      },
+    ],
+    best: 10,
+    hints: [
+      'Counting is “Count the blue cards” again: start with count = 0, and three times: drive 150 mm, and if C sees blue, add 1 to count.',
+      'Then turn up the hill. Going up one house is “move 150 mm”, and a repeat block can take “count” in its number’s place, as in “Back where you started”: it then goes round count times.',
+      'set count to 0; repeat 3 times: move 150 mm, if C sees blue: change count by 1. Then turn left 90°, and repeat (count) times: move 150 mm.',
+    ],
+    solution: [
+      setNumber('count', 0),
+      repeat(3, [move(150), ifElse(colourIs('BLUE'), [changeVariable('count', 1)])]),
+      turn(-90),
+      repeatFor(variable('count'), [move(150)]),
+    ],
+    blind: [move(450), turn(-90), move(300)],
+  },
+  {
+    id: 'variables-11',
+    unit: 'variables',
+    title: 'Bonus: Same or different',
+    kind: 'challenge',
+    story:
+      'Two cards lie on the street, and today’s rule is about both of them: if they are the same colour, the parcel goes up to the Blue house; if they are different, down to the Green house. The robot sees one card at a time, so it has to remember the first one until it reaches the second.',
+    goal: 'Go to the Blue house if the two cards are the same colour, to the Green house if not.',
+    label: pair('blue', 'blue'),
+    scene: twoCards('blue', 'blue'),
+    start: { xMm: 150, yMm: 450, headingDeg: 0 },
+    variables: ['first'],
+    blockScale: 0.7,
+    blocks: [
+      offer(setVariable('first')),
+      offer(colourSeen()),
+      offer(move(100)),
+      offer(turn(90)),
+      offer(ifElse()),
+      offer(compare()),
+      offer(variable('first')),
+    ],
+    program: [],
+    goals: sameGoals('blue', 'blue'),
+    trials: (
+      [
+        ['blue', 'green'],
+        ['green', 'green'],
+        ['green', 'blue'],
+      ] as const
+    ).map(([first, second]) => ({
+      label: pair(first, second),
+      scene: twoCards(first, second),
+      goals: sameGoals(first, second),
+    })),
+    best: 14,
+    hints: [
+      'At the first card (150 mm from the start), remember its colour in “first”. At the second card (300 mm further), C sees the second colour.',
+      'Over the second card, compare: is first = (colour sensor C colour)? The “=” block can take a variable on one side and what the sensor sees now on the other.',
+      'move 150 mm, set first to C’s colour, move 300 mm, then if first = C’s colour: move 300 mm, turn left 90°, move 300 mm; else: move 300 mm, turn right 90°, move 300 mm.',
+    ],
+    solution: [
+      move(150),
+      setVariable('first', colourSeen()),
+      move(300),
+      ifElse(
+        compare(variable('first'), colourSeen()),
+        [move(300), turn(-90), move(300)],
+        [move(300), turn(90), move(300)],
+      ),
+    ],
+    blind: [move(750), turn(-90), move(300)],
   },
 ];
 
