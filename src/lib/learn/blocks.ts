@@ -219,23 +219,31 @@ export const closerThan = (mm: number, port = 'F'): BlockState => ({
   inputs: { DISTANCE: num(mm) },
 });
 
+/**
+ * A variable block's field: its id and its name. A Learn level's toolbox is drawn before the
+ * program's variables are loaded (`src/lib/blocks/editor.ts`), so a block that named its variable
+ * by id alone got a name Blockly made up ("i"), and a second variable the same made-up name:
+ * Blockly then refused it and the level did not open (11-10, 2026-12-12).
+ */
+const varField = (name: string) => ({ id: variableId(name), name });
+
 /** "set … to …". */
 export const setVariable = (name: string, value?: BlockState): BlockState => ({
   type: 'variables_set',
-  fields: { VAR: { id: variableId(name) } },
+  fields: { VAR: varField(name) },
   ...(value ? { inputs: { VALUE: { block: value } } } : {}),
 });
 
 /** A variable's value. */
 export const variable = (name: string): BlockState => ({
   type: 'variables_get',
-  fields: { VAR: { id: variableId(name) } },
+  fields: { VAR: varField(name) },
 });
 
 /** "change … by …". */
 export const changeVariable = (name: string, by: number): BlockState => ({
   type: 'math_change',
-  fields: { VAR: { id: variableId(name) } },
+  fields: { VAR: varField(name) },
   inputs: { DELTA: num(by) },
 });
 
@@ -278,7 +286,7 @@ export const openClaw = (degrees = 40, port = 'E'): BlockState => ({
 /** "set … to (a number)". */
 export const setNumber = (name: string, value: number): BlockState => ({
   type: 'variables_set',
-  fields: { VAR: { id: variableId(name) } },
+  fields: { VAR: varField(name) },
   inputs: { VALUE: num(value) },
 });
 
