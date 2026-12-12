@@ -4,7 +4,8 @@
  * programming with an everyday example: two things at once save time; the whole takes as long as
  * its longest part; "until the first one finishes" ends a part that runs for ever; a time limit;
  * one motor in two places (the later command wins); a shared variable as a signal; and a WRO-style
- * run against the clock.
+ * run against the clock. Two more bonus levels (2026-12-12) combine them: three jobs in the two
+ * places of a race, one of them a part that runs for ever; and a race with a time limit in a loop.
  *
  * The claw (motor E) is unit 7's: it closes until it holds what is between its fingers, and
  * "motor E go to position 0" opens it again, as far as it was at the start.
@@ -29,6 +30,7 @@ import {
   number,
   offer,
   openClaw,
+  repeat,
   setNumber,
   setSpeed,
   turn,
@@ -108,6 +110,36 @@ const QUICK_DELIVER = [
   ifElse(colourIs('BLUE'), quickUpAndBack('up'), quickUpAndBack('down')),
 ];
 const USUAL = [closeClaw(), ifElse(colourIs('BLUE'), upAndBack('up'), upAndBack('down'))];
+
+// --- 14-8 Bonus: Open, blink and go ----------------------------------------------------------
+
+/**
+ * 14-1's van: with the claw opened on the way, the run takes 5.7 s; opened before setting off,
+ * 6.4 s, in the simulation.
+ */
+const BLINK_GO_SECONDS = 6;
+
+/** The light on and off for ever, as in 14-3. */
+const BLINKING = forever([lightOn('GREEN'), wait(0.2), lightOff(), wait(0.2)]);
+
+/** 14-1's delivery: to the parcel, grip it, up into the Blue house, and let go. */
+const TO_BLUE = [move(250), closeClaw(), turn(-90), move(300), openAll()];
+
+// --- 14-9 Bonus: Bus stops ------------------------------------------------------------------
+
+/** A stop line across the street at x, as 14-4's red line. */
+const stopLine = (n: number, x: number) =>
+  zone(`line-${n}`, `stop line ${n}`, 'plain', 'red', x, 250, 40, 400);
+
+/**
+ * Where the robot ends after the third stop at x: its sensor is a little ahead of its wheels, and
+ * it rolls 80 mm on. The spot starts after the line, as a zone painted over it would hide it.
+ */
+const stopAfter = (x: number) =>
+  zone('stop', 'spot after the third stop', 'goal', 'grey', x + 40, 370, 120, 160);
+
+/** One stop: to the next line, or 2 seconds of driving if it is gone; then off the line. */
+const NEXT_STOP = [atOnce([[moveUntil('RED')], [wait(2)]], 'RACE'), move(80)];
 
 const levels: Level[] = [
   {
@@ -436,6 +468,83 @@ const levels: Level[] = [
     // The usual deliver: 21.8 s.
     naive: [setSpeed(100), ...THREE_MAIN],
     naiveDefines: [define('deliver', USUAL)],
+  },
+  {
+    id: 'together-8',
+    unit: 'together',
+    title: 'Bonus: Open, blink and go',
+    kind: 'challenge',
+    story: `Three things at once. The robot leaves the depot with its slow claw shut, as in 14-1. Its light must blink all the way to the Blue house, like a van’s warning light, and the van leaves in ${BLINK_GO_SECONDS} seconds. The blinking never ends by itself, and the claw is open long before the parcel is home: which of the three jobs should end the run?`,
+    goal: `Open the claw, blink the light and carry the parcel into the Blue house, all at once, and end the program within ${BLINK_GO_SECONDS} seconds.`,
+    scene: scene([depot(200, 450), blueHouse()], { parcels: [parcel('blue', 'blue parcel')] }),
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: [
+      offer(atOnce()),
+      offer(move(100)),
+      offer(turn(90)),
+      offer(closeClaw()),
+      offer(openAll()),
+      offer(forever()),
+      offer(lightOn('GREEN')),
+      offer(lightOff()),
+      offer(wait(0.2)),
+    ],
+    blockScale: 0.6,
+    program: [SLOW_CLAW, SHUT],
+    goals: [...delivered('blue'), { kind: 'light-blinks', times: 8 }, { kind: 'ends' }, USES],
+    best: 14,
+    seconds: BLINK_GO_SECONDS,
+    hints: [
+      'The blinking never ends, so “until the first one finishes” has to end it. The job that should finish first is the delivery.',
+      'With three places, the claw is open first, and “until the first one finishes” stops everything there. Two places are enough: open the claw at the top of the blinking place, before its “repeat forever”.',
+      'at the same time, until the first one finishes. One place: move 250 mm, close the claw, turn left 90°, move 300 mm, motor E go to position 0. The other: motor E go to position 0, then repeat forever: set button light to green, wait 0.2 seconds, turn off the button light, wait 0.2 seconds.',
+    ],
+    solution: [SLOW_CLAW, SHUT, atOnce([TO_BLUE, [openAll(), BLINKING]], 'RACE')],
+    // Three places: the claw is open after 0.75 s, and that ends the run.
+    naive: [SLOW_CLAW, SHUT, atOnce([TO_BLUE, [openAll()], [BLINKING]], 'RACE')],
+  },
+  {
+    id: 'together-9',
+    unit: 'together',
+    title: 'Bonus: Bus stops',
+    kind: 'challenge',
+    story:
+      'The night bus stops at three stop lines down the street, and some lines have worn away. The driver’s rule, as in 14-4: drive to the next red line, but never more than 2 seconds; then roll off the line and go on to the next stop. Write one stop, and let a loop do all three.',
+    goal: 'Stop three times, each at a red line or after 2 seconds of driving, and end at the third stop on both mats.',
+    label: 'Every line there',
+    scene: scene([
+      depot(200, 450),
+      stopLine(1, 400),
+      stopLine(2, 550),
+      stopLine(3, 700),
+      stopAfter(700),
+    ]),
+    trials: [
+      {
+        label: 'Line 2 gone',
+        scene: scene([depot(200, 450), stopLine(1, 400), stopLine(3, 1000), stopAfter(1000)]),
+        goals: [{ kind: 'robot-in', zone: 'stop' }, USES],
+      },
+    ],
+    start: { xMm: 200, yMm: 450, headingDeg: 0 },
+    blocks: [
+      offer(atOnce(undefined, 'RACE')),
+      offer(moveUntil('RED')),
+      offer(wait(2)),
+      offer(move(80)),
+      offer(repeat(3)),
+    ],
+    program: [],
+    goals: [{ kind: 'robot-in', zone: 'stop' }, USES],
+    best: 5,
+    hints: [
+      'One stop is 14-4’s race: at the same time, until the first one finishes, move until C sees red, and wait 2 seconds. Then move 80 mm, so the sensor is off the line before it looks for the next.',
+      'Put the stop inside “repeat 3 times”.',
+      'repeat 3 times: at the same time, until the first one finishes: do move forward until C sees red, and wait 2 seconds; then move 80 mm.',
+    ],
+    solution: [repeat(3, NEXT_STOP)],
+    // Drives to the first mat's third line, without looking.
+    blind: [atOnce([[move(560)], [wait(0.1)]])],
   },
 ];
 

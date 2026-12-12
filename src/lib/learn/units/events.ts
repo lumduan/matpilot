@@ -4,7 +4,8 @@
  * answer becomes true. Each level is one idea about events, with an everyday example: react at any
  * moment (a road crew's tape); "stop moving" against "stop the program"; count things that
  * happen (zebra crossings), with a variable the program waits for; and once per time, not all the
- * time (a wide mat counts once).
+ * time (a wide mat counts once). The bonus levels (2026-12-12): two "when" blocks at once, one
+ * counting and one stopping; and a count started again from 0 for each street, in a loop.
  */
 import {
   changeVariable,
@@ -13,6 +14,8 @@ import {
   move,
   number,
   offer,
+  repeat,
+  setNumber,
   startMoving,
   stopMoving,
   stopProgram,
@@ -65,6 +68,38 @@ const DRIVE_UNTIL = (n: number) => [
  * thin line (B, the answer), and at the end of the street, if the wide mat did not count (C).
  */
 const WIDE_X = [400, 850, 1100] as const;
+
+// --- 16-5 Bonus: Count, but mind the tape ---------------------------------------------------
+
+/** A blue zebra crossing across the street at x. */
+const blueStripe = (n: number, x: number) =>
+  zone(`blue-${n}`, `blue crossing ${n}`, 'plain', 'blue', x, 330, 40, 240);
+const COUNT_BLUE = when(colourIs('BLUE'), [changeVariable('crossings', 1)]);
+
+// --- 16-6 Bonus: Round the corner -----------------------------------------------------------
+
+/** A crossing across the main street (along y 250) at x, or across the side street at y. */
+const mainStripe = (n: number, x: number) =>
+  zone(`main-${n}`, `crossing ${n}`, 'plain', 'red', x, 130, 40, 240);
+const sideStripe = (n: number, corner: number, y: number) =>
+  zone(`side-${n}`, `side crossing ${n}`, 'plain', 'red', corner - 120, y, 240, 40);
+
+/**
+ * The main street with its two crossings, and the side street that goes up where the robot stops
+ * at the second (`corner`, measured), with its two; the house spot just before the second.
+ */
+const corner = (main: readonly [number, number], at: number, side: readonly [number, number]) =>
+  scene([
+    depot(150, 250),
+    mainStripe(1, main[0]),
+    mainStripe(2, main[1]),
+    sideStripe(1, at, side[0]),
+    sideStripe(2, at, side[1]),
+    zone('stop', 'house spot', 'goal', 'grey', at - 80, side[1] - 120, 160, 120),
+  ]);
+
+/** One street: count from 0 again, drive until the second crossing, then turn into the next. */
+const NEXT_STREET = [setNumber('crossings', 0), ...DRIVE_UNTIL(2), turn(-90)];
 
 const levels: Level[] = [
   {
@@ -243,6 +278,115 @@ const levels: Level[] = [
       choices: ['a', 'b', 'c'],
       answer: 'b',
     },
+  },
+  {
+    id: 'events-5',
+    unit: 'events',
+    title: 'Bonus: Count, but mind the tape',
+    kind: 'challenge',
+    story:
+      'Today the zebra crossings are blue, and the robot stops at the third one, as in 16-3. But the road crew may have put red tape across the street before it: then the robot stops at once, as in 16-1. Two “when” blocks can watch at the same time, one for each colour.',
+    goal: 'Stop at the third blue crossing, or at the red tape if it comes first.',
+    label: 'Tape far away',
+    scene: scene([
+      depot(150, 450),
+      blueStripe(1, 350),
+      blueStripe(2, 550),
+      blueStripe(3, 750),
+      tapeAcross(1000),
+      zone('stop', 'spot at the third crossing', 'goal', 'grey', 630, 370, 120, 160),
+    ]),
+    trials: [
+      {
+        label: 'Tape on the way',
+        scene: scene([
+          depot(150, 450),
+          blueStripe(1, 350),
+          blueStripe(2, 550),
+          tapeAcross(700),
+          blueStripe(3, 900),
+          stopBefore(700),
+        ]),
+        goals: [{ kind: 'robot-in', zone: 'stop' }],
+      },
+    ],
+    start: { xMm: 150, yMm: 450, headingDeg: 0 },
+    variables: ['crossings'],
+    blocks: [
+      offer(when()),
+      offer(colourIs('BLUE')),
+      offer(colourIs('RED')),
+      offer(changeVariable('crossings', 1)),
+      offer(stopProgram()),
+      offer(startMoving()),
+      offer(waitUntil()),
+      offer(compare(variable('crossings'), number(3))),
+      offer(variable('crossings')),
+      offer(number(3)),
+      offer(stopMoving()),
+    ],
+    blockScale: 0.7,
+    program: [],
+    goals: [{ kind: 'robot-in', zone: 'stop' }],
+    best: 12,
+    seconds: 15,
+    hints: [
+      'Three stacks: the program drives until crossings = 3; one “when” counts the blue crossings; the other watches for the tape.',
+      'Counting: when colour sensor C sees blue, change crossings by 1. The tape: when colour sensor C sees red, stop the program.',
+      'The program: start moving, wait until crossings = 3, stop moving. The two “when” blocks sit beside it.',
+    ],
+    solution: DRIVE_UNTIL(3),
+    solutionDefines: [COUNT_BLUE, WATCH_TAPE],
+    // Drives to the first version's third crossing, without looking.
+    blind: [move(580)],
+  },
+  {
+    id: 'events-6',
+    unit: 'events',
+    title: 'Bonus: Round the corner',
+    kind: 'challenge',
+    story:
+      'Today’s delivery is to the house just before the second crossing of the side street. The robot drives along the main street to its second crossing, turns left into the side street, and drives to its second crossing. The crossings are not the same distance apart on every mat. Both streets are the same job: let a loop do it twice, and count from 0 again for each street.',
+    goal: 'Stop at the second crossing of the main street, turn left, and stop at the second crossing of the side street, on both mats.',
+    label: 'Even gaps',
+    scene: corner([400, 600], 580, [450, 650]),
+    trials: [
+      {
+        label: 'Uneven gaps',
+        scene: corner([350, 850], 828, [380, 750]),
+        goals: [{ kind: 'robot-in', zone: 'stop' }],
+      },
+    ],
+    start: { xMm: 150, yMm: 250, headingDeg: 0 },
+    variables: ['crossings'],
+    blocks: [
+      offer(when()),
+      offer(colourIs('RED')),
+      offer(changeVariable('crossings', 1)),
+      offer(setNumber('crossings', 0)),
+      offer(repeat(2)),
+      offer(startMoving()),
+      offer(waitUntil()),
+      offer(compare(variable('crossings'), number(2))),
+      offer(variable('crossings')),
+      offer(number(2)),
+      offer(stopMoving()),
+      offer(turn(90)),
+    ],
+    blockScale: 0.7,
+    program: [],
+    goals: [{ kind: 'robot-in', zone: 'stop' }],
+    best: 12,
+    seconds: 20,
+    hints: [
+      'Count as in 16-3: when colour sensor C sees red, change crossings by 1. One street: start moving, wait until crossings = 2, stop moving, turn left.',
+      'The second street needs crossings to start from 0 again: “set crossings to 0” at the top of the job.',
+      'repeat 2 times: set crossings to 0, start moving, wait until crossings = 2, stop moving, turn left 90°. Beside it: when colour sensor C sees red, change crossings by 1.',
+    ],
+    solution: [repeat(2, NEXT_STREET)],
+    solutionDefines: [COUNT_UP],
+    // The first version's streets, without counting.
+    blind: [move(430), turn(-90), move(380)],
   },
 ];
 

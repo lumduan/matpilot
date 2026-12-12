@@ -4,7 +4,9 @@
  * that right at landmarks whose place it knows: the mat's black lines. Each level is one idea:
  * a place on the mat is two numbers; going from place to place; keeping count yourself (what the
  * navigator does inside); a real robot is never exact, so the same moves end in different places;
- * and a line that puts it right.
+ * and a line that puts it right. The bonus levels (2026-12-12): places planned for the claw (a
+ * place is where the middle of the robot goes, and the claw is ahead of it); and a way planned to
+ * cross the line that puts the other number right.
  *
  * The mats are Parcel Town's, 1200 × 900 mm with a faint line every 100 mm, so a child can read x
  * and y off the mat. The levels with "Robot 1, 2, 3" run each version as a slightly different
@@ -12,6 +14,7 @@
  */
 import {
   changeVariable,
+  closeClaw,
   compare,
   driveTo,
   move,
@@ -19,6 +22,7 @@ import {
   navStart,
   number,
   offer,
+  openClaw,
   repeatUntil,
   setNumber,
   turn,
@@ -66,6 +70,38 @@ const TOWN_LINES = [
   ]),
 ];
 const KNOW_THE_LINES = [navLine('X', 600), navLine('X', 1000), navLine('Y', 650)];
+
+// --- 17-6 Bonus: Fetch by numbers -----------------------------------------------------------
+
+/** The parcel on the street at (700, 250), and the Green house up to the right. */
+const fetchScene = () =>
+  scene([depot(200, 450), zone('house', 'Green house', 'goal', 'green', 850, 550, 200, 200)], {
+    parcels: [
+      {
+        id: 'parcel',
+        label: 'parcel',
+        colour: 'green',
+        xMm: 700,
+        yMm: 250,
+        sizeMm: 32,
+        heightMm: 40,
+        massG: 40,
+      },
+    ],
+  });
+const FETCH_GOALS: Goal[] = [
+  { kind: 'parcel-in', parcel: 'parcel', zone: 'house' },
+  { kind: 'carried', parcel: 'parcel' },
+];
+
+// --- 17-7 Bonus: Cross a line on the way -----------------------------------------------------
+
+/** The parcel spot on the street at (800, 450), between the lines, and the town's lines. */
+const crossScene = () =>
+  scene([depot(200, 450), zone('spot', 'parcel spot', 'goal', 'blue', 770, 420, 60, 60)], {
+    roads: TOWN_LINES,
+  });
+const AT_SPOT: Goal[] = [{ kind: 'robot-in', zone: 'spot' }];
 
 const levels: Level[] = [
   {
@@ -236,6 +272,84 @@ const levels: Level[] = [
     ],
     solution: [KEEP_TRACK, ...KNOW_THE_LINES, ...ROUND_BY_PLACES],
     blind: [KEEP_TRACK, ...ROUND_BY_PLACES],
+  },
+  {
+    id: 'where-6',
+    unit: 'where',
+    title: 'Bonus: Fetch by numbers',
+    kind: 'challenge',
+    story:
+      'A parcel waits on the street at x 700, y 250, for the Green house. “drive to” takes the middle of the robot, the point between its wheels, to a place. But the claw grips a parcel about 80 mm ahead of the wheels, and only when the robot comes at it straight, as in unit 7. Plan the places with the claw in mind.',
+    goal: 'Carry the parcel into the Green house, with “drive to”.',
+    scene: fetchScene(),
+    start: START,
+    blocks: [offer(KEEP_TRACK), offer(driveTo(500, 450)), offer(closeClaw()), offer(openClaw())],
+    program: [KEEP_TRACK],
+    goals: [...FETCH_GOALS, USES_DRIVE_TO],
+    best: 6,
+    hints: [
+      'Straight from the depot, the robot comes at the parcel at a slant and knocks it away. First drive to a place on the parcel’s street, to its left, so the last bit is straight along the street.',
+      'Stop with the parcel 80 mm ahead: its x is 700, so drive to x 630 on its street (a little nearer than 80 is fine: the claw pushes it home). Then close the claw and drive to the house.',
+      '“drive to” x 400 y 250, then x 630 y 250; close the claw; “drive to” x 870 y 600; open the claw.',
+    ],
+    solution: [
+      KEEP_TRACK,
+      driveTo(400, 250),
+      driveTo(630, 250),
+      closeClaw(),
+      driveTo(870, 600),
+      openClaw(),
+    ],
+  },
+  {
+    id: 'where-7',
+    unit: 'where',
+    title: 'Bonus: Cross a line on the way',
+    kind: 'challenge',
+    story:
+      'Put down a little off again, and this time the parcel spot is on the street, at x 800, y 450, right ahead of the depot. Driving straight there crosses the line at x = 600, which puts x right, but no line puts y right: the robot ends as far up or down as it was put down. A line across, at y = 650, could; plan a way that crosses it.',
+    goal: 'Stop on the parcel spot, however the robot is put down.',
+    label: 'On its mark',
+    scene: crossScene(),
+    trials: [
+      {
+        label: 'A little ahead and up',
+        start: { xMm: 230, yMm: 500, headingDeg: 0 },
+        scene: crossScene(),
+        goals: AT_SPOT,
+      },
+      {
+        label: 'A little back and down',
+        start: { xMm: 170, yMm: 400, headingDeg: 0 },
+        scene: crossScene(),
+        goals: AT_SPOT,
+      },
+    ],
+    start: START,
+    blocks: [
+      offer(KEEP_TRACK),
+      offer(navLine('X', 600)),
+      offer(navLine('Y', 650)),
+      offer(driveTo(500, 450)),
+    ],
+    program: [KEEP_TRACK],
+    goals: AT_SPOT,
+    best: 5,
+    hints: [
+      'A line at x puts only x right, and a line at y only y. Which line does the straight way to the spot cross?',
+      'Go up over the line at y = 650 first, then down to the spot. Cross each line well away from the other, so the robot can tell which one it crossed: go up far to the left.',
+      'Under “keep track of where I am”: a line at x = 600 and a line at y = 650; then “drive to” x 250 y 750, and “drive to” x 800 y 450.',
+    ],
+    // Up over the line at y = 650 far from the line at x = 600, then down to the spot. Near where
+    // the lines cross (a place such as x 400 y 750), the robot took the line at x for the one at y.
+    solution: [
+      KEEP_TRACK,
+      navLine('X', 600),
+      navLine('Y', 650),
+      driveTo(250, 750),
+      driveTo(800, 450),
+    ],
+    blind: [KEEP_TRACK, navLine('X', 600), navLine('Y', 650), driveTo(800, 450)],
   },
 ];
 
