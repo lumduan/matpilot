@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { LEVELS } from '../course';
 import { levelTrials } from '../level';
 import { englishFingerprint, shownLevel } from './index';
-import { TH_LEVELS } from './th';
+import { TH_LABELS, TH_LEVELS } from './th';
 
 const THAI = /[฀-๿]/;
 
@@ -43,5 +43,20 @@ describe('the Learn levels in Thai (ADR 0029, step 2)', () => {
     expect(shown.title).toBe(level.title);
     expect(shown.hints).toEqual(level.hints);
     expect(shown.version(0, 'Blue card')).toBe('Blue card');
+  });
+
+  it('names every thing on every mat in Thai, for what a run’s check says (step 2b)', () => {
+    const missing = new Set<string>();
+    for (const level of LEVELS) {
+      for (const trial of levelTrials(level)) {
+        const { zones, parcels, obstacles } = trial.scene;
+        for (const { label } of [...zones, ...parcels, ...obstacles]) {
+          const thai = TH_LABELS[label];
+          // A letter on the mat (A, B, C, X) stays a letter.
+          if (!thai || !(THAI.test(thai) || /^[A-Z]$/.test(label))) missing.add(label);
+        }
+      }
+    }
+    expect([...missing]).toEqual([]);
   });
 });

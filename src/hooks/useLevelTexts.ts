@@ -2,7 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import { useLocale } from './useLocale';
-import { loadLevelTexts, type LevelTexts } from '@/lib/learn/texts';
+import {
+  loadLabelTexts,
+  loadLevelTexts,
+  type LabelTexts,
+  type LevelTexts,
+} from '@/lib/learn/texts';
 import type { Locale } from '@/lib/i18n/locales';
 
 /**
@@ -15,6 +20,25 @@ export function useLevelTexts(): LevelTexts | null {
   useEffect(() => {
     let live = true;
     void loadLevelTexts(locale).then((table) => {
+      if (live) setLoaded({ locale, table });
+    });
+    return () => {
+      live = false;
+    };
+  }, [locale]);
+  return loaded && loaded.locale === locale ? loaded.table : null;
+}
+
+/**
+ * The names of the things on the mats in the language shown (ADR 0029 step 2b): `null` in
+ * English, and while the table loads (the check's sentences then name them in English).
+ */
+export function useLabelTexts(): LabelTexts | null {
+  const { locale } = useLocale();
+  const [loaded, setLoaded] = useState<{ locale: Locale; table: LabelTexts | null } | null>(null);
+  useEffect(() => {
+    let live = true;
+    void loadLabelTexts(locale).then((table) => {
       if (live) setLoaded({ locale, table });
     });
     return () => {

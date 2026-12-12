@@ -301,6 +301,9 @@ entry in [NOTICE](NOTICE).
     `useLevelTexts`): **when you change a level's words, change its Thai too**; `texts.test.ts`
     fails, naming the level, until you do and set its `from` to the fingerprint it prints. The
     words and rules the Thai keeps to are [docs/translation/thai.md](docs/translation/thai.md).
+    What a run's check says is a `Said` (`src/lib/learn/said.ts`): a new message in `check.ts` is
+    a `check.*` key in both tables, and a new thing on a mat needs its Thai name in
+    `texts/th-labels.json` (`texts.test.ts` names any that lack one).
   - `src/lib/sound/`: the small sounds (the maintainer's ask of 2026-12-09), made as they play
     with the Web Audio API from oscillators and noise (`synth.ts`: no sound files, nothing
     fetched, nobody else's recording): which sound a change to the blocks makes

@@ -7,7 +7,9 @@ and every number exactly; add nothing and explain nothing the English does not.
 Where the words live:
 
 - the site's own words: `src/lib/i18n/th.ts`;
-- the Learn levels' words: `src/lib/learn/texts/th/<unit>.json`.
+- the Learn levels' words: `src/lib/learn/texts/th/<unit>.json`;
+- the things on the mats, as a run's check names them: `src/lib/learn/texts/th-labels.json`;
+- what a run's check says: the `check.*` and `result.*` words in `th.ts`.
 
 When a level's English changes, `src/lib/learn/texts/texts.test.ts` fails, naming the level.
 Translate what changed, then set its `from` to the fingerprint the test prints.

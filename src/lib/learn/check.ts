@@ -8,6 +8,7 @@ import type { SimResult } from '../sim/runner';
 import type { TeamResult } from '../sim/team';
 import { levelTrials, type Goal, type Level, type Trial } from './level';
 import type { ProgramShape } from './program';
+import { say, sayAll, type Said } from './said';
 import type { Zone } from './scene';
 
 /** The robot's outline in the ROBOT frame (../robots/shape.ts footprint), mm. */
@@ -21,9 +22,19 @@ export interface Outline {
 export interface GoalResult {
   readonly goal: Goal;
   readonly ok: boolean;
-  /** What happened, in words. */
+  /** What happened, in English (`say(said)`). */
   readonly message: string;
+  /** What happened, to say in any language (./said.ts). */
+  readonly said: Said;
 }
+
+/** A goal's result, its English kept beside what it says. */
+const goalResult = (goal: Goal, ok: boolean, said: Said): GoalResult => ({
+  goal,
+  ok,
+  said,
+  message: say(said),
+});
 
 /** A competition table level's score (unit 13): the points of the goals done, of all of them. */
 export interface Score {
@@ -36,14 +47,18 @@ export interface Score {
 export interface Verdict {
   readonly passed: boolean;
   readonly goals: readonly GoalResult[];
-  /** Why the run did not finish, when it did not; `null` when it did. */
+  /** Why the run did not finish, when it did not; `null` when it did. In English. */
   readonly ended: string | null;
+  /** The same, to say in any language: none when it finished. */
+  readonly endedSaid: readonly Said[];
   /** The blocks that ran. */
   readonly blocks: number;
   /** 1 to 3 when passed, else 0. */
   readonly stars: number;
-  /** Something to know, such as blocks that are not joined and so do not run. */
+  /** Something to know, such as blocks that are not joined and so do not run. In English. */
   readonly notes: readonly string[];
+  /** The same, to say in any language. */
+  readonly notesSaid: readonly Said[];
   /** How long the run took, ms: the slowest version of the mat's. */
   readonly timeMs: number;
   /**
@@ -74,25 +89,36 @@ export function scoreOf(goals: readonly GoalResult[]): Score | null {
   };
 }
 
-/** The score in words: "Score: 60 of 100 points." */
-export function scoreWords(score: Score, versions = 1): string {
-  const lowest = versions > 1 ? `, the lowest of the ${versions} versions of the mat` : '';
-  const full = score.points === score.most ? ' Full marks!' : '';
-  const waiting =
-    score.waiting > 0
-      ? ` The ${score.waiting} points for parking count only when a job has scored too, as WRO’s rules say.`
-      : '';
-  return `Score: ${score.points} of ${score.most} points${lowest}.${full}${waiting}`;
+/** The score, to say: "Score: 60 of 100 points." */
+export function scoreSaid(score: Score, versions = 1): readonly Said[] {
+  const { points, most } = score;
+  return [
+    versions > 1
+      ? { key: 'check.scoreLowest', values: { points, most, versions } }
+      : { key: 'check.score', values: { points, most } },
+    ...(points === most ? [{ key: 'check.fullMarks' } as const] : []),
+    ...(score.waiting > 0 ? [{ key: 'check.waiting', values: { n: score.waiting } } as const] : []),
+  ];
 }
+
+/** The score in English words: "Score: 60 of 100 points." */
+export const scoreWords = (score: Score, versions = 1): string =>
+  sayAll(scoreSaid(score, versions));
 
 /**
  * How long a passed run took, for a level with its own time limit (the missions' two minutes, as
  * at WRO): "The run took 41 s of the 120 s allowed." `null` for the other levels.
  */
-export function timeWords(level: Level, verdict: Verdict): string | null {
+export function timeSaid(level: Level, verdict: Verdict): Said | null {
   if (!level.seconds || !verdict.passed) return null;
   const seconds = Math.max(1, Math.round(verdict.timeMs / 1000));
-  return `The run took ${seconds} s of the ${level.seconds} s allowed.`;
+  return { key: 'check.took', values: { seconds, allowed: level.seconds } };
+}
+
+/** The same in English words. */
+export function timeWords(level: Level, verdict: Verdict): string | null {
+  const said = timeSaid(level, verdict);
+  return said && say(said);
 }
 
 const zonePolygon = (zone: Zone): Polygon =>
@@ -113,24 +139,20 @@ function distanceToZone(zone: Zone, x: number, y: number): number {
   return Math.hypot(dx, dy);
 }
 
-/** A distance in words: whole millimetres, or centimetres from 100 mm. */
-const howFar = (mm: number) =>
-  mm < 100 ? `${Math.max(1, Math.round(mm))} mm` : `${Math.round(mm / 10)} cm`;
-
 /** The difference between two headings, degrees, 0 to 180. */
 const turnBetween = (a: number, b: number) => {
   const d = ((((a - b) % 360) + 540) % 360) - 180;
   return Math.abs(d);
 };
 
-/** How the run ended, in words, when it did not finish. */
-function endWords(result: SimResult, seconds: number): string | null {
+/** How the run ended, to say, when it did not finish. */
+function endSaid(result: SimResult, seconds: number): Said | null {
   const end = result.end;
   if (end.reason === 'finished') return null;
-  if (end.reason === 'time') return `The run was stopped after ${seconds} seconds.`;
-  if (end.reason === 'unsupported') return `The simulation cannot run ${end.what} yet.`;
-  if (end.reason === 'error') return `The program stopped with an error: ${end.message}`;
-  return 'The simulation was busy. Press Run again.';
+  if (end.reason === 'time') return { key: 'check.timeUp', values: { seconds } };
+  if (end.reason === 'unsupported') return { key: 'check.unsupported', values: { what: end.what } };
+  if (end.reason === 'error') return { key: 'check.error', values: { message: end.message } };
+  return { key: 'check.busy' };
 }
 
 /**
@@ -148,12 +170,13 @@ function missedGrip(
   },
   result: SimResult,
   pushable: readonly { readonly id: string }[],
-): string {
+): Said {
+  const name = { label: parcel.label };
   const index = pushable.findIndex((each) => each.id === parcel.id);
   const end = index >= 0 ? result.frames.at(-1)?.objects?.[index] : undefined;
   const moved = end ? Math.hypot(end.xMm - parcel.xMm, end.yMm - parcel.yMm) : 0;
   if (moved > 15) {
-    return `The claw did not grab the ${parcel.label}: the robot pushed it away first. Come at it straight, and stop with it between the open fingers, about 80 mm ahead of the wheels.`;
+    return { key: 'check.gripPushed', values: { parcel: name } };
   }
   const nearest = Math.min(
     ...result.frames.map((frame) =>
@@ -161,9 +184,9 @@ function missedGrip(
     ),
   );
   if (nearest > 95) {
-    return `The claw did not grab the ${parcel.label}: the robot did not come close enough. At its closest, the middle of its wheels was ${Math.round(nearest)} mm from it. Stop with it about 80 mm ahead of the wheels.`;
+    return { key: 'check.gripFar', values: { parcel: name, n: Math.round(nearest) } };
   }
-  return `The claw did not grab the ${parcel.label}. It grips a parcel between its open fingers, about 80 mm ahead of the wheels.`;
+  return { key: 'check.gripMissed', values: { parcel: name } };
 }
 
 /** The stars for a passed level: three at `best` blocks or fewer, two up to two more. */
@@ -192,37 +215,40 @@ export function checkRun(
       case 'robot-in': {
         const target = zone(goal.zone)!;
         const far = last ? distanceToZone(target, last.pose.xMm, last.pose.yMm) : Infinity;
+        const where = { label: target.label };
         return far === 0
-          ? { goal, ok: true, message: `The robot stopped in the ${target.label}.` }
-          : {
-              goal,
-              ok: false,
-              message: `The robot stopped ${howFar(far)} from the ${target.label}.`,
-            };
+          ? goalResult(goal, true, { key: 'check.robotIn', values: { zone: where } })
+          : goalResult(goal, false, {
+              key: 'check.robotFrom',
+              values: { zone: where, far: { mm: far } },
+            });
       }
       case 'robot-inside': {
         const target = zone(goal.zone)!;
         const ok = last ? contains(zonePolygon(target), robotAt(last)) : false;
-        return ok
-          ? { goal, ok, message: `The whole robot is inside the ${target.label}.` }
-          : { goal, ok, message: `Part of the robot is outside the ${target.label}.` };
+        return goalResult(goal, ok, {
+          key: ok ? 'check.robotInside' : 'check.robotOutside',
+          values: { zone: { label: target.label } },
+        });
       }
       case 'avoid': {
         const target = zone(goal.zone)!;
         const area = zonePolygon(target);
         const over = result.frames.some((frame) => overlaps(area, robotAt(frame)));
-        return over
-          ? { goal, ok: false, message: `The robot drove over the ${target.label}.` }
-          : { goal, ok: true, message: `The robot kept off the ${target.label}.` };
+        return goalResult(goal, !over, {
+          key: over ? 'check.droveOver' : 'check.keptOff',
+          values: { zone: { label: target.label } },
+        });
       }
       case 'visit': {
         const target = zone(goal.zone)!;
         const passed = result.frames.some(
           (frame) => distanceToZone(target, frame.pose.xMm, frame.pose.yMm) === 0,
         );
-        return passed
-          ? { goal, ok: true, message: `The robot passed ${target.label}.` }
-          : { goal, ok: false, message: `The robot did not pass ${target.label}.` };
+        return goalResult(goal, passed, {
+          key: passed ? 'check.passed' : 'check.notPassed',
+          values: { zone: { label: target.label } },
+        });
       }
       case 'parcel-in': {
         const target = zone(goal.zone)!;
@@ -232,13 +258,13 @@ export function checkRun(
         const x = at?.xMm ?? parcel.xMm;
         const y = at?.yMm ?? parcel.yMm;
         const far = distanceToZone(target, x, y);
+        const values = { parcel: { label: parcel.label }, zone: { label: target.label } };
         return far === 0
-          ? { goal, ok: true, message: `The ${parcel.label} is in the ${target.label}.` }
-          : {
-              goal,
-              ok: false,
-              message: `The ${parcel.label} is ${howFar(far)} from the ${target.label}.`,
-            };
+          ? goalResult(goal, true, { key: 'check.parcelIn', values })
+          : goalResult(goal, false, {
+              key: 'check.parcelFrom',
+              values: { ...values, far: { mm: far } },
+            });
       }
       case 'parcel-inside':
       case 'parcel-off': {
@@ -255,35 +281,32 @@ export function checkRun(
             y: at?.yMm ?? parcel.yMm,
           },
         );
+        const values = { parcel: { label: parcel.label }, zone: { label: target.label } };
         if (goal.kind === 'parcel-inside') {
-          return contains(zonePolygon(target), box)
-            ? {
-                goal,
-                ok: true,
-                message: `The whole ${parcel.label} is inside the ${target.label}.`,
-              }
-            : {
-                goal,
-                ok: false,
-                message: `Part of the ${parcel.label} is outside the ${target.label}.`,
-              };
+          const inside = contains(zonePolygon(target), box);
+          return goalResult(goal, inside, {
+            key: inside ? 'check.parcelInside' : 'check.parcelOutside',
+            values,
+          });
         }
-        return overlaps(zonePolygon(target), box)
-          ? { goal, ok: false, message: `The ${parcel.label} is still on the ${target.label}.` }
-          : { goal, ok: true, message: `The ${parcel.label} is off the ${target.label}.` };
+        const on = overlaps(zonePolygon(target), box);
+        return goalResult(goal, !on, {
+          key: on ? 'check.parcelStillOn' : 'check.parcelOff',
+          values,
+        });
       }
       case 'parcel-still': {
         const parcel = scene.parcels.find((each) => each.id === goal.parcel)!;
         const index = pushable.findIndex((each) => each.id === goal.parcel);
         const at = index >= 0 ? last?.objects?.[index] : undefined;
         const moved = at ? Math.hypot(at.xMm - parcel.xMm, at.yMm - parcel.yMm) : 0;
+        const name = { label: parcel.label };
         return moved <= STILL_MM
-          ? { goal, ok: true, message: `The ${parcel.label} stayed where it was.` }
-          : {
-              goal,
-              ok: false,
-              message: `The robot moved the ${parcel.label} ${howFar(moved)}: leave it where it is.`,
-            };
+          ? goalResult(goal, true, { key: 'check.parcelStayed', values: { parcel: name } })
+          : goalResult(goal, false, {
+              key: 'check.parcelMoved',
+              values: { parcel: name, far: { mm: moved } },
+            });
       }
       case 'carried': {
         const parcel = scene.parcels.find((each) => each.id === goal.parcel)!;
@@ -293,15 +316,13 @@ export function checkRun(
             contact.what === parcel.label,
         );
         if (!held.some((contact) => contact.kind === 'grip')) {
-          return { goal, ok: false, message: missedGrip(parcel, result, pushable) };
+          return goalResult(goal, false, missedGrip(parcel, result, pushable));
         }
-        return held.at(-1)?.kind === 'release'
-          ? { goal, ok: true, message: `The claw carried the ${parcel.label} and let it go.` }
-          : {
-              goal,
-              ok: false,
-              message: `The claw still holds the ${parcel.label}: open it at the end.`,
-            };
+        const released = held.at(-1)?.kind === 'release';
+        return goalResult(goal, released, {
+          key: released ? 'check.carried' : 'check.stillHolds',
+          values: { parcel: { label: parcel.label } },
+        });
       }
       case 'no-bump': {
         const names = new Set(scene.obstacles.map((each) => each.label));
@@ -309,60 +330,66 @@ export function checkRun(
           (contact) =>
             (contact.kind === 'touch' || contact.kind === 'stuck') && names.has(contact.what),
         );
-        if (hit) return { goal, ok: false, message: `The robot bumped into the ${hit.what}.` };
-        if (result.wallContacts.length > 0) {
-          return { goal, ok: false, message: 'The robot bumped into the wall.' };
+        if (hit) {
+          return goalResult(goal, false, {
+            key: 'check.bumped',
+            values: { thing: { label: hit.what } },
+          });
         }
-        return { goal, ok: true, message: 'The robot did not bump into anything.' };
+        if (result.wallContacts.length > 0) {
+          return goalResult(goal, false, { key: 'check.bumpedWall' });
+        }
+        return goalResult(goal, true, { key: 'check.noBump' });
       }
       case 'uses': {
         const ok = shape.blocks.some((block) => block.type === goal.block);
-        return ok
-          ? { goal, ok, message: `The program uses “${goal.name}”.` }
-          : { goal, ok, message: `Use the “${goal.name}” block.` };
+        return goalResult(goal, ok, {
+          key: ok ? 'check.uses' : 'check.use',
+          values: { name: goal.name },
+        });
       }
       case 'ends':
         return result.end.reason === 'finished'
-          ? { goal, ok: true, message: 'The program ended by itself.' }
-          : {
-              goal,
-              ok: false,
-              message:
-                'The program never ended: something in it ran until the time was up. “until the first one finishes” ends the other places when one is done.',
-            };
+          ? goalResult(goal, true, { key: 'check.ended' })
+          : goalResult(goal, false, { key: 'check.neverEnded' });
       case 'light-blinks': {
         const changes = result.events.filter((event) => event.kind === 'light').length;
-        return changes >= goal.times
-          ? { goal, ok: true, message: `The light changed ${changes} times.` }
-          : {
-              goal,
-              ok: false,
-              message:
+        const times = goal.times;
+        return changes >= times
+          ? goalResult(goal, true, { key: 'check.lightChanged', values: { n: changes } })
+          : goalResult(goal, false, {
+              key:
                 changes === 0
-                  ? `The light never changed. It should change at least ${goal.times} times.`
-                  : `The light changed only ${changes === 1 ? 'once' : `${changes} times`}: at least ${goal.times} times.`,
-            };
+                  ? 'check.lightNever'
+                  : changes === 1
+                    ? 'check.lightOnce'
+                    : 'check.lightOnly',
+              values: { n: changes, times },
+            });
       }
       case 'never-touch':
         // A level with two robots checks this from the team's run (checkTeamRun).
-        return { goal, ok: true, message: 'There is no other robot to touch.' };
+        return goalResult(goal, true, { key: 'check.noOther' });
       case 'facing': {
         const off = last ? turnBetween(last.pose.headingDeg, goal.headingDeg) : 180;
         return off <= goal.withinDeg
-          ? { goal, ok: true, message: 'The robot ends facing the right way.' }
-          : { goal, ok: false, message: `The robot ends ${Math.round(off)}° from the right way.` };
+          ? goalResult(goal, true, { key: 'check.facing' })
+          : goalResult(goal, false, {
+              key: 'check.facingOff',
+              values: { deg: Math.round(off) },
+            });
       }
     }
   });
 
-  const ended = endWords(result, level.seconds ?? 30);
-  const notes: string[] = [];
-  if (!shape.hasStart) notes.push('Put the blocks under “when the program starts”.');
+  const ended = endSaid(result, level.seconds ?? 30);
+  const notes: Said[] = [];
+  if (!shape.hasStart) notes.push({ key: 'check.noStart' });
   if (shape.loose > 0) {
     notes.push(
       shape.loose === 1
-        ? 'One block is not joined to the program, so it does not run.'
-        : `${shape.loose} blocks are not joined to the program, so they do not run.`,
+        ? { key: 'check.looseOne' }
+        : { key: 'check.looseMany', values: { n: shape.loose } },
     );
   }
   const passed =
@@ -372,20 +399,22 @@ export function checkRun(
   return {
     passed,
     goals,
-    ended,
+    ended: ended && say(ended),
+    endedSaid: ended ? [ended] : [],
     blocks,
     stars: passed ? starsFor(blocks, level.best) : 0,
-    notes,
+    notes: notes.map((note) => say(note)),
+    notesSaid: notes,
     timeMs: result.timeMs,
     score: scoreOf(goals),
   };
 }
 
-/** A robot's name at the start of a sentence: "The robot stopped …" → "Robot B stopped …". */
-const named = (who: 'A' | 'B', message: string) => message.replace(/^The robot\b/, `Robot ${who}`);
-
-/** Seconds, with one decimal: 2.8 s. */
-const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
+/** A robot's sentence, its name in front: "Robot A: …". */
+const robotSays = (who: 'A' | 'B', said: Said): Said => ({
+  key: 'check.robotSays',
+  values: { who, said: { said } },
+});
 
 /**
  * A run of a level with two robots (ADR 0026): each robot's goals on its own run (robot A's
@@ -416,37 +445,34 @@ export function checkTeamRun(
   const goals = trial.goals.map((goal): GoalResult => {
     if (goal.kind === 'never-touch') {
       return firstTouch === null
-        ? { goal, ok: true, message: 'The robots never touched.' }
-        : {
-            goal,
-            ok: false,
-            message: `The robots touched at ${seconds(firstTouch.at)}. Take turns: one waits for the other’s message.`,
-          };
+        ? goalResult(goal, true, { key: 'check.neverTouched' })
+        : goalResult(goal, false, { key: 'check.touched', values: { at: { ms: firstTouch.at } } });
     }
     const who = goal.robot ?? 'A';
     const result = who === 'A' ? forA.goals[nextA++]! : forB.goals[nextB++]!;
-    return { ...result, message: named(who, result.message) };
+    // "The robot stopped …" becomes "Robot B stopped …".
+    return goalResult(result.goal, result.ok, { ...result.said, who });
   });
-  const ended =
+  const endedSaid: readonly Said[] =
     forA.ended && forA.ended === forB.ended
-      ? forA.ended
-      : [forA.ended && `Robot A: ${forA.ended}`, forB.ended && `Robot B: ${forB.ended}`]
-          .filter(Boolean)
-          .join(' ') || null;
+      ? forA.endedSaid
+      : [
+          ...forA.endedSaid.map((said) => robotSays('A', said)),
+          ...forB.endedSaid.map((said) => robotSays('B', said)),
+        ];
   const waited = team.robots
     .filter((robot) => robot.waitingSince !== null)
-    .map((robot) =>
+    .map((robot): Said =>
       robot.waitingSince === 0
-        ? `Robot ${robot.name} waited for a message the whole run.`
-        : `Robot ${robot.name} waited for a message from ${seconds(robot.waitingSince!)} to the end.`,
+        ? { key: 'check.waitedAll', values: { who: robot.name } }
+        : { key: 'check.waitedFrom', values: { who: robot.name, at: { ms: robot.waitingSince! } } },
     );
-  const notes = [
-    ...new Set([
-      ...forA.notes.map((note) => `Robot A: ${note}`),
-      ...forB.notes.map((note) => `Robot B: ${note}`),
-    ]),
-    ...waited,
-  ];
+  // The same note for both robots once.
+  const robotNotes = [
+    ...forA.notesSaid.map((note) => robotSays('A', note)),
+    ...forB.notesSaid.map((note) => robotSays('B', note)),
+  ].filter((note, index, all) => all.findIndex((each) => say(each) === say(note)) === index);
+  const notesSaid = [...robotNotes, ...waited];
   const ok = (result: SimResult) =>
     result.end.reason === 'finished' || result.end.reason === 'time';
   const passed = ok(a.result) && ok(b.result) && goals.every((each) => each.ok);
@@ -454,10 +480,12 @@ export function checkTeamRun(
   return {
     passed,
     goals,
-    ended,
+    ended: sayAll(endedSaid) || null,
+    endedSaid,
     blocks,
     stars: passed ? starsFor(blocks, level.best) : 0,
-    notes,
+    notes: notesSaid.map((note) => say(note)),
+    notesSaid,
     timeMs: team.timeMs,
     score: scoreOf(goals),
   };
@@ -491,22 +519,30 @@ export interface TrialRun {
  */
 export function combineRuns(level: Level, runs: readonly TrialRun[]): Verdict {
   if (runs.length === 1) return runs[0]!.verdict;
-  const named = (run: TrialRun, text: string) => `${run.trial.label}: ${text}`;
+  // Each sentence says the version of the mat it happened on: "Green card: …".
+  const trials = levelTrials(level);
+  const onVersion = (run: TrialRun, index: number, said: Said): Said => {
+    const place = trials.indexOf(run.trial);
+    return { ...said, version: { index: place >= 0 ? place : index, label: run.trial.label } };
+  };
   const passed = runs.every((run) => run.verdict.passed);
   const blocks = runs[0]?.verdict.blocks ?? 0;
+  const endedSaid = runs.flatMap((run, index) =>
+    run.verdict.endedSaid.map((said) => onVersion(run, index, said)),
+  );
   return {
     passed,
-    goals: runs.flatMap((run) =>
-      run.verdict.goals.map((goal) => ({ ...goal, message: named(run, goal.message) })),
+    goals: runs.flatMap((run, index) =>
+      run.verdict.goals.map((goal) =>
+        goalResult(goal.goal, goal.ok, onVersion(run, index, goal.said)),
+      ),
     ),
-    ended:
-      runs
-        .filter((run) => run.verdict.ended)
-        .map((run) => named(run, run.verdict.ended!))
-        .join(' ') || null,
+    ended: sayAll(endedSaid) || null,
+    endedSaid,
     blocks,
     stars: passed ? starsFor(blocks, level.best) : 0,
     notes: runs[0]?.verdict.notes ?? [],
+    notesSaid: runs[0]?.verdict.notesSaid ?? [],
     timeMs: Math.max(...runs.map((run) => run.verdict.timeMs)),
     score: lowestScore(runs.map((run) => run.verdict.score)),
   };

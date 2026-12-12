@@ -80,7 +80,8 @@ can come later, if wanted, without changing the tables.
 | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
 | 1    | The language button; the top bar; the home page's own words; the Learn map, its 18 units' names and the words on its pictures; a Learn level's kind, buttons, and its Success and Try again sign                                                                                               | 2026-12-12   |
 | 2a   | The 180 levels' own words: titles, stories, goals, hints, the mats' versions' names, predict questions and real-robot steps (`src/lib/learn/texts/`); the hint buttons, the Next link, the predict result, Set it up for real, Make your own version, the 3D view's hint; the unit certificate | 2026-12-12   |
-| 2b   | The rest of a Learn level's page: what a run's check says (its goals' messages and notes), the Set it up sheet, the step bar, tooltips                                                                                                                                                         | next         |
+| 2b   | What a run's check says: its goals, why a run stopped, its notes, the score and the time (`src/lib/learn/said.ts`, the `check.*` words); the names of the mats' things in those sentences (`texts/th-labels.json`); the result card's words                                                    | 2026-12-12   |
+| 2c   | The rest of a Learn level's page: the step bar, the Set it up sheet, tooltips; the pages for made levels                                                                                                                                                                                       | next         |
 | 3    | The blocks' words (Blockly's own messages and MatPilot's blocks)                                                                                                                                                                                                                               | after step 2 |
 | 4    | Blocks, Robots and Mats pages; the Docs                                                                                                                                                                                                                                                        | after step 3 |
 
@@ -103,6 +104,11 @@ every quoted block, as many hints, versions and steps as the English) and by `te
   (`useLevelTexts`). Each level records `from`, a fingerprint of the English it was translated
   from: `texts.test.ts` fails, naming the level, when its English changes, until the translation
   is brought up to date. A level a table lacks (a made level, ADR 0023) keeps its own words.
+- `src/lib/learn/said.ts` (step 2b): what a run's check says is a key of the word tables with its
+  slots (`Said`), so the page says it in the language shown. The check keeps the English as
+  `message` (`say` in English), which its tests read. A thing on the mat is named from the
+  language's table of the mats' things (`texts/th-labels.json`, by English name; a made level's
+  own names stay as written); the mats' pictures stay as drawn, as the colour sensor reads them.
 - [docs/translation/thai.md](../translation/thai.md): the words the Thai uses everywhere, and
   the rules (the blocks' words stay English until step 3).
 

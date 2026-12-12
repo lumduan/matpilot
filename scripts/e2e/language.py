@@ -3,7 +3,8 @@
 
 - a device that keeps UTC gets English, and one that keeps Thailand's time gets Thai, by itself:
   the top bar, the home page's own words, the Learn map with its units' and levels' names, and a
-  level's buttons and own words (title, goal, hints); `<html lang>` follows;
+  level's buttons and own words (title, goal, hints), and what a run's check says; `<html lang>`
+  follows;
 - the language button at the right end of the top bar changes it, and the choice is kept after a
   reload, over the device's time;
 - at a phone's width the button is in the top bar and nothing scrolls sideways;
@@ -115,6 +116,14 @@ def main():
               f"{title} / {goal} / {hint}")
         check("Bangkok: the hint button counts in Thai",
               "จาก" in (text(page, T("learn-hint-button")) or ""), text(page, T("learn-hint-button")))
+        # The level's own program does not reach the house: what the check says is in Thai (step 2b).
+        page.until(f"{T('mat-3d')}?.dataset.status === 'ready' && !{T('learn-run')}.disabled", timeout=120)
+        page.click(T("learn-run"))
+        page.until(f"!!{T('learn-result')}", timeout=180)
+        page.wait(0.5)
+        result = text(page, T("learn-result")) or ""
+        check("Bangkok: after a run, what the check says is in Thai, naming the mat's house in Thai",
+              "ลองอีกครั้ง" in result and "หุ่นหยุดห่างจากบ้านสีเขียว" in result, result[:160])
 
         # --- The button wins, and is kept ------------------------------------------------------
         page.click(T("language-button"))
