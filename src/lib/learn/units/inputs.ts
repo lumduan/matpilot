@@ -124,6 +124,9 @@ const levels: Level[] = [
       { kind: 'visit', zone: 'stair-2' },
       { kind: 'visit', zone: 'stair-3' },
       { kind: 'robot-in', zone: 'house' },
+      // The unit's skill: without it, plain moves and turns pass in fewer blocks (ADR 0022,
+      // 2026-12-13).
+      { kind: 'uses', block: 'mp_func_call', name: 'step' },
     ],
     best: 9,
     hints: [
@@ -251,6 +254,9 @@ const levels: Level[] = [
       { kind: 'visit', zone: 'corner-2' },
       { kind: 'avoid', zone: 'park' },
       { kind: 'robot-in', zone: 'house' },
+      // The unit's skill: without it, plain moves and turns pass in fewer blocks (ADR 0022,
+      // 2026-12-13).
+      { kind: 'uses', block: 'mp_func_call', name: 'drive' },
     ],
     best: 8,
     hints: [
@@ -290,6 +296,9 @@ const levels: Level[] = [
       { kind: 'visit', zone: 'corner-2' },
       { kind: 'visit', zone: 'corner-3' },
       { kind: 'robot-in', zone: 'home' },
+      // The move and turn blocks inside “square” can be copied out: without this, they pass
+      // flag to flag in fewer blocks (ADR 0022, 2026-12-13).
+      { kind: 'uses', block: 'mp_func_call', name: 'square' },
     ],
     best: 10,
     seconds: 45,
@@ -327,6 +336,9 @@ const levels: Level[] = [
       { kind: 'visit', zone: 'corner-2' },
       { kind: 'avoid', zone: 'pond' },
       { kind: 'robot-in', zone: 'house' },
+      // The blocks inside “drive” can be copied out: without this, they pass flag to flag in
+      // fewer blocks (ADR 0022, 2026-12-13).
+      { kind: 'uses', block: 'mp_func_call', name: 'drive' },
     ],
     best: 8,
     hints: [
@@ -373,6 +385,9 @@ const levels: Level[] = [
       { kind: 'visit', zone: 'stair-2' },
       { kind: 'visit', zone: 'stair-3' },
       { kind: 'robot-in', zone: 'house' },
+      // The unit's skill: without it, plain moves and turns pass in fewer blocks (ADR 0022,
+      // 2026-12-13).
+      { kind: 'uses', block: 'mp_func_call', name: 'step' },
     ],
     best: 10,
     hints: [

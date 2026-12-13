@@ -699,14 +699,19 @@ way. The maintainer's rule ("ในบทเรียน ถ้าไม่ม�
 A check of every level by straight drives (turn to face each place to reach, drive to its middle)
 found 13 that a straight drive passes in fewer blocks than their `best`:
 
-| Levels                                                          | Decision (the maintainer's, 2026-12-13)                                         |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| 1-3 Turn the corner, 1-6 Wrong turn                             | Opened: `best` 3 → 2, the straight drive is the solution, a hint says it (done) |
-| 5-8, 11-1, 11-5, 11-6, 11-7, 11-8, 12-3, 12-8, 12-9, 16-5, 17-4 | Made to need their unit's skill, with an obstacle or other versions (to do)     |
+| Levels                              | Decision (the maintainer's, 2026-12-13), and what was done                                                                               |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| 1-3 Turn the corner, 1-6 Wrong turn | Opened: `best` 3 → 2, the straight drive is the solution, a hint says it                                                                 |
+| 5-8, 11-1, 11-5, 11-6, 11-7, 11-8   | Made to need the unit's skill: a goal to use the level's own block ("step", "drive", "square"), as the units' other levels already had   |
+| 12-8 Steps too big                  | Made to need the sensor: put down in two more places (further on, nearer), so one fixed "move backward" parks from one place only        |
+| 17-4 Three robots                   | Made to need the navigator: a pond between the depot and the park, so the way goes round it, as the robots' own moves do                 |
+| 12-3, 12-9, 16-5                    | Not shortcuts: the straight drive needs a plain move or turn block these levels neither offer nor start with, so a child cannot build it |
 
-(5-8 is functions-8; 11-x inputs-x; 12-x parking-x; 16-5 events-5; 17-4 where-4.) The check is now
-a test in `levels.test.ts` ("cannot be passed by driving straight in fewer blocks than its best"),
-with the eleven listed until each is fixed. It covers levels whose goals are places to reach,
+(5-8 is functions-8; 11-x inputs-x; 12-x parking-x; 16-5 events-5; 17-4 where-4.) The check is a
+test in `levels.test.ts` ("cannot be passed by driving straight in fewer blocks than its best"),
+for every level: it uses only the blocks the level offers or starts with (blocks inside a level's
+own ready-made block can be copied out, as in 11-6 and 11-7), and drives backward where that
+turns less (12-8's shortcut is one "move backward"). It covers levels whose goals are places to reach,
 visit or avoid; the 76 levels with parcels, the claw or lights to check are not covered by it.
 
 ## Not yet decided, or not built

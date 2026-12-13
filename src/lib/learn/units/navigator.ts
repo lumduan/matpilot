@@ -49,6 +49,18 @@ const KEEP_TRACK = navStart(START.xMm, START.yMm, START.headingDeg);
 
 // --- 17-4 and 17-5: a long way round to the corner -------------------------------------------
 
+/**
+ * 17-4's mat: the pond between the depot and the park. Without it, a straight drive (turn, then
+ * move) reached the park on all three robots in two blocks, and the navigator was never needed
+ * (ADR 0022, 2026-12-13). The way round passes 35 mm below it and 45 mm above it.
+ */
+const pondScene = () =>
+  scene([depot(200, 450), park(), zone('pond', 'pond', 'keep-out', 'blue', 100, 560, 780, 70)]);
+const POND_GOALS: readonly Goal[] = [
+  { kind: 'robot-in', zone: 'park' },
+  { kind: 'avoid', zone: 'pond' },
+];
+
 /** Along the street, up, and back to the corner: what the moves and turns do on an exact robot. */
 const ROUND_BY_MOVES = [move(800), turn(-90), move(300), turn(-90), move(600)];
 const ROUND_BY_PLACES = [driveTo(1000, 450), driveTo(1000, 750), driveTo(400, 750)];
@@ -197,30 +209,30 @@ const levels: Level[] = [
     title: 'Three robots',
     kind: 'fix',
     story:
-      'No real robot is exact: its wheels are a hair bigger or smaller, and its turns a little long or short. Here are three robots built the same way, each a little different, as real ones are. These moves and turns take an exact robot to the park, but not these three. A navigator steers by the gyro, which knows which way the robot faces.',
+      'No real robot is exact: its wheels are a hair bigger or smaller, and its turns a little long or short. Here are three robots built the same way, each a little different, as real ones are. A pond lies between the depot and the park, so the way goes round it. These moves and turns take an exact robot to the park, but not these three. A navigator steers by the gyro, which knows which way the robot faces.',
     goal: 'Get all three robots to the park.',
     label: 'Robot 1',
     drift: 2,
-    scene: scene([depot(200, 450), park()]),
+    scene: pondScene(),
     trials: [
       {
         label: 'Robot 2',
         drift: 13,
-        scene: scene([depot(200, 450), park()]),
-        goals: [{ kind: 'robot-in', zone: 'park' }],
+        scene: pondScene(),
+        goals: POND_GOALS,
       },
       {
         label: 'Robot 3',
         drift: 5,
-        scene: scene([depot(200, 450), park()]),
-        goals: [{ kind: 'robot-in', zone: 'park' }],
+        scene: pondScene(),
+        goals: POND_GOALS,
       },
     ],
     start: START,
     blocks: [offer(KEEP_TRACK), offer(driveTo(500, 450)), offer(move(100)), offer(turn(90))],
     program: ROUND_BY_MOVES,
     // Three robots that each drift their own way: no one set of moves and turns takes all three.
-    goals: [{ kind: 'robot-in', zone: 'park' }],
+    goals: POND_GOALS,
     best: 4,
     hints: [
       'Run it and look at each robot: the moves and turns end in a different place on each.',
