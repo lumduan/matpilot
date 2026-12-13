@@ -11,8 +11,8 @@ const ROOT = process.cwd();
 const HERE = join(ROOT, 'src', 'components', 'docs', 'th');
 const THAI = /[฀-๿]/;
 
-/** The pages with no Thai yet (ADR 0029 step 4): Every block's words are its blocks' reference. */
-const STILL_ENGLISH: readonly string[] = ['/docs/every-block'];
+/** The pages with no Thai yet (ADR 0029 step 4): a new page may start in English, listed here. */
+const STILL_ENGLISH: readonly string[] = [];
 
 /** The English files whose words the Docs show, beside the pages: each needs a Thai twin too. */
 const SHARED = [
