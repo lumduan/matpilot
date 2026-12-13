@@ -7,7 +7,10 @@ import { CableIcon, ComputerIcon, HubIcon } from '../icons';
 import { PybricksInstallEv3Th } from './PybricksInstallEv3Th';
 import { PybricksInstallTh } from './PybricksInstallTh';
 
-/** Get started (/docs/get-started) in Thai (ADR 0029). The Blocks page's buttons stay English. */
+/**
+ * Get started (/docs/get-started) in Thai (ADR 0029). The pages' buttons are named as they show
+ * them in Thai; the browser's device picker keeps its own words (Pair, Connect).
+ */
 export default function GetStartedTh() {
   return (
     <>
@@ -45,7 +48,7 @@ export default function GetStartedTh() {
         <ol className="doc-numbered">
           <li>เปิดฮับด้วยปุ่มตรงกลาง</li>
           <li>
-            เปิดหน้า<Link href="/blocks">บล็อก</Link> แล้วกด <strong>Connect hub</strong> (มุมขวาบน)
+            เปิดหน้า<Link href="/blocks">บล็อก</Link> แล้วกด <strong>เชื่อมต่อฮับ</strong> (มุมขวาบน)
           </li>
           <li>
             เบราว์เซอร์จะแสดงรายชื่อฮับที่อยู่ใกล้ ๆ และใช้ Pybricks เลือกฮับของคุณ แล้วกด <strong>Pair</strong>{' '}
@@ -55,9 +58,9 @@ export default function GetStartedTh() {
         </ol>
         <Shot
           name="blocks-page"
-          alt="หน้าบล็อก มีปุ่ม Connect hub อยู่มุมขวาบน และแถบพอร์ตอยู่เหนือบล็อก"
+          alt="หน้าบล็อก มีปุ่มเชื่อมต่อฮับอยู่มุมขวาบน และแถบพอร์ตอยู่เหนือบล็อก"
           marks={[
-            { at: 'connect', label: 'Connect hub: กดแล้วเลือกฮับของคุณ' },
+            { at: 'connect', label: 'เชื่อมต่อฮับ: กดแล้วเลือกฮับของคุณ' },
             { at: 'devices', label: 'มีอะไรเสียบอยู่ที่แต่ละพอร์ต เมื่อเชื่อมต่อฮับแล้ว' },
             { at: 'run', label: 'Run เริ่มโปรแกรมของคุณบนฮับ' },
           ]}
@@ -68,7 +71,7 @@ export default function GetStartedTh() {
         <h2 id="usb-title">หรือเชื่อมต่อด้วยสาย USB</h2>
         <p>
           ถ้าฮับมี <strong>Pybricks v4.1.1 หรือใหม่กว่า</strong> ใช้สาย USB ได้ด้วย: ไม่ต้องจับคู่ และไม่มีอะไรใกล้ ๆ
-          มารบกวน เสียบสาย เปิดฮับ แล้วกด <strong>USB</strong> ข้างปุ่ม Connect hub เบราว์เซอร์จะแสดงฮับขึ้นมา
+          มารบกวน เสียบสาย เปิดฮับ แล้วกด <strong>USB</strong> ข้างปุ่มเชื่อมต่อฮับ เบราว์เซอร์จะแสดงฮับขึ้นมา
           ให้เลือกฮับนั้น
         </p>
         <ul className="doc-notes">
@@ -88,7 +91,7 @@ export default function GetStartedTh() {
         <h2 id="first-title">โปรแกรมแรกของคุณ</h2>
         <p>
           หน้าบล็อกจะเริ่มด้วยโปรแกรมเล็ก ๆ: มอเตอร์ A หมุนหนึ่งในสี่รอบ สี่ครั้ง เสียบมอเตอร์ที่พอร์ต A แล้วกด{' '}
-          <strong>Run</strong> กด <strong>Stop</strong> เพื่อหยุดก่อนจบ: มอเตอร์ทุกตัวจะหยุดไปด้วย
+          <strong>Run</strong> กด <strong>หยุด</strong> เพื่อหยุดก่อนจบ: มอเตอร์ทุกตัวจะหยุดไปด้วย
         </p>
         <p>
           ทีนี้ลองแก้ดู แตะ <strong>A</strong> บนบล็อกมอเตอร์เพื่อเลือกพอร์ตอื่น หรือลากบล็อกจากหมวดทางซ้ายเข้ามา หน้า
