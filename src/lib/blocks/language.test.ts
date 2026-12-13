@@ -247,6 +247,7 @@ describe('the blocks’ words in Thai (ADR 0029, step 3)', () => {
       ...readdirSync(join(root, 'fields')).map((name) => join(root, 'fields', name)),
       join(root, '../controller/layout.ts'),
       join(root, '../controller/xbox.ts'),
+      join(root, '../learn/own-blocks.ts'),
     ]
       .filter((path) => path.endsWith('.ts') && !path.endsWith('.test.ts'))
       .map((path) => readFileSync(path, 'utf8'))

@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { Icon } from '@/components/Icon';
 import { Say } from '@/components/Say';
 import { useLocale, useWords } from '@/hooks/useLocale';
+import { useBlockWords } from '@/hooks/useBlockWords';
 import { useLevelTexts } from '@/hooks/useLevelTexts';
 import type { WordKey } from '@/lib/i18n/words';
 import { levelById } from '@/lib/learn/course';
@@ -1160,6 +1161,8 @@ export function BlocksPanel({ level, onChange }: { level: OwnLevel; onChange: Ch
         : level.blocks.filter((each) => each !== id),
     });
   const words = useWords();
+  // The blocks' names in the blocks' own words (ADR 0029, step 3).
+  const blockWord = useBlockWords();
   const [name, setName] = useState('');
   const fine = VARIABLE_NAME.test(name) && !level.variables.includes(name);
   return (
@@ -1176,7 +1179,7 @@ export function BlocksPanel({ level, onChange }: { level: OwnLevel; onChange: Ch
                 onChange={(event) => toggle(block.id, event.target.checked)}
                 data-testid={`maker-block-${block.id}`}
               />
-              <span>{block.label}</span>
+              <span>{blockWord(block.label)}</span>
             </label>
           ))}
         </fieldset>
