@@ -15,4 +15,7 @@ type ThaiPage = () => Promise<{ default: ComponentType }>;
 export const THAI_DOCS: Partial<Record<DocHref, ThaiPage>> = {
   '/docs': () => import('./start'),
   '/docs/get-started': () => import('./get-started'),
+  '/docs/robots': () => import('./robots'),
+  '/docs/grown-ups': () => import('./grown-ups'),
+  '/docs/credits': () => import('./credits'),
 };
