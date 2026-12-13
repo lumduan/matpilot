@@ -4,8 +4,12 @@
  *
  * The pickers are Blockly drop-downs (DropDownDiv) in the block's own colour, with white text,
  * the same in light and dark mode.
+ *
+ * Their words are in the blocks' language (ADR 0029, step 3): a text, a button's label and an
+ * `aria-label` given here in English are said in it (../language.ts).
  */
 import * as Blockly from 'blockly/core';
+import { blockText } from '../language';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -29,8 +33,10 @@ export function htmlEl<K extends keyof HTMLElementTagNameMap>(
   text?: string,
 ): HTMLElementTagNameMap[K] {
   const element = document.createElement(tag);
-  for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, String(value));
-  if (text !== undefined) element.textContent = text;
+  for (const [key, value] of Object.entries(attributes)) {
+    element.setAttribute(key, key === 'aria-label' ? blockText(String(value)) : String(value));
+  }
+  if (text !== undefined) element.textContent = blockText(text);
   parent?.appendChild(element);
   return element;
 }
@@ -42,7 +48,7 @@ export function button(
   attributes: Attributes = {},
 ): HTMLButtonElement {
   const element = htmlEl('button', { type: 'button', class: 'mp-picker-button', ...attributes });
-  element.textContent = label;
+  element.textContent = blockText(label);
   element.addEventListener('click', onClick);
   parent.appendChild(element);
   return element;
@@ -188,7 +194,7 @@ export function makeSlider(
 ): () => void {
   element.setAttribute('role', 'slider');
   element.setAttribute('tabindex', '0');
-  element.setAttribute('aria-label', label);
+  element.setAttribute('aria-label', blockText(label));
   element.setAttribute('aria-valuemin', String(options.min));
   element.setAttribute('aria-valuemax', String(options.max));
   element.addEventListener('keydown', (event) => {

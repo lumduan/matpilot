@@ -22,6 +22,7 @@ import * as Blockly from 'blockly/core';
 import { Order, pythonGenerator } from 'blockly/python';
 import { ADD_PICTURE, REMOVE_PICTURE } from './functions';
 import { SENSOR_COLOR_OPTIONS } from './pybricks';
+import { blockText } from './language';
 
 export const SWITCH_BLOCK = 'mp_switch';
 /** The variable the block sets; reserved, so no user variable takes the name. */
@@ -120,15 +121,17 @@ export function removeCase(target: Blockly.Block): void {
 const SWITCH = {
   init(this: SwitchBlock) {
     this.cases_ = DEFAULT_CASES;
-    this.appendValueInput('VALUE').appendField('switch on');
-    this.appendDummyInput('OTHERWISE').appendField('otherwise');
+    this.appendValueInput('VALUE').appendField(blockText('switch on'));
+    this.appendDummyInput('OTHERWISE').appendField(blockText('otherwise'));
     this.appendStatementInput('ELSE');
     this.setPreviousStatement(true);
     this.setNextStatement(true);
     this.setInputsInline(false);
     this.setStyle('loop_blocks');
     this.setTooltip(
-      'Checks one thing once, then does the blocks of the first case it matches, or the blocks under “otherwise”. ⊕ adds a case, ⊖ removes the last one.',
+      blockText(
+        'Checks one thing once, then does the blocks of the first case it matches, or the blocks under “otherwise”. ⊕ adds a case, ⊖ removes the last one.',
+      ),
     );
     this.updateShape_();
   },
@@ -146,8 +149,8 @@ const SWITCH = {
     // Add the cases that are missing, before "otherwise", and remove the ones past the count.
     for (let index = 0; index < this.cases_; index += 1) {
       if (this.getInput(`CASE${index}`)) continue;
-      this.appendValueInput(`CASE${index}`).appendField('case');
-      this.appendStatementInput(`DO${index}`).appendField('do');
+      this.appendValueInput(`CASE${index}`).appendField(blockText('case'));
+      this.appendStatementInput(`DO${index}`).appendField(blockText('do'));
       this.moveInputBefore(`CASE${index}`, 'OTHERWISE');
       this.moveInputBefore(`DO${index}`, 'OTHERWISE');
     }
@@ -161,13 +164,13 @@ const SWITCH = {
     }
     if (this.cases_ < MAX_CASES) {
       otherwise.appendField(
-        new Blockly.FieldImage(ADD_PICTURE, 20, 20, 'Add a case', () => addCase(this)),
+        new Blockly.FieldImage(ADD_PICTURE, 20, 20, blockText('Add a case'), () => addCase(this)),
         'ADD',
       );
     }
     if (this.cases_ > MIN_CASES) {
       otherwise.appendField(
-        new Blockly.FieldImage(REMOVE_PICTURE, 20, 20, 'Remove the last case', () =>
+        new Blockly.FieldImage(REMOVE_PICTURE, 20, 20, blockText('Remove the last case'), () =>
           removeCase(this),
         ),
         'REMOVE',

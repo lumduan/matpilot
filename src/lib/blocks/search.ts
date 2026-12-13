@@ -12,8 +12,15 @@
  * The blocks come from the toolbox itself (./toolbox.ts) and from each category's own flyout as it
  * would open now (the ports a connected hub sees, the robot's wheels, the tab's functions), so a
  * result is the same block the category offers.
+ *
+ * In another language (ADR 0029, step 3) a block is found by its words in that language, the
+ * language's other words for it (./texts/), and its English ones too: its other English words, its
+ * words in the Docs' "Every block" (./reference.ts), and its Python. Thai writes words without
+ * spaces between them, so a Thai word is found anywhere in a word, not only at its start.
  */
 import * as Blockly from 'blockly/core';
+import { blockLocale, blockText, blockTexts } from './language';
+import { referenceEntries } from './reference';
 import { TOOLBOX, type FlyoutItem } from './toolbox';
 import { BLOCK_SYNONYMS, normalise } from './words';
 
@@ -70,7 +77,10 @@ export function setPythonNames(names: ReadonlyMap<string, readonly string[]> | n
 
 /** One block the toolbox offers, with what it says and where it is. */
 export interface SearchEntry {
+  /** Its category's name, in the language shown. */
   readonly category: string;
+  /** Its category's name in English, when another language is shown. */
+  readonly englishCategory?: string;
   readonly item: FlyoutItem;
   /** The block's own words, as it shows them. */
   readonly text: string;
@@ -85,30 +95,61 @@ export function matchEntries(query: string, entries: readonly SearchEntry[]): Se
   const words = normalise(query).split(' ').filter(Boolean);
   if (words.length === 0) return [];
   const hits: { entry: SearchEntry; own: boolean; index: number }[] = [];
+  const found = (word: string, list: readonly string[]) =>
+    THAI.test(word)
+      ? list.some((each) => each.includes(word))
+      : list.some((each) => each.startsWith(word));
   entries.forEach((entry, index) => {
     const own = normalise(entry.text).split(' ');
     const type = String(entry.item.type);
     const other = normalise(
-      `${entry.category} ${(BLOCK_SYNONYMS[type] ?? []).join(' ')} ${(pythonNames?.get(type) ?? []).join(' ')}`,
+      `${entry.category} ${(BLOCK_SYNONYMS[type] ?? []).join(' ')} ${(pythonNames?.get(type) ?? []).join(' ')} ${otherWords(type, entry)}`,
     ).split(' ');
     const all = [...own, ...other];
-    if (!words.every((word) => all.some((each) => each.startsWith(word)))) return;
-    hits.push({
-      entry,
-      own: words.every((word) => own.some((each) => each.startsWith(word))),
-      index,
-    });
+    if (!words.every((word) => found(word, all))) return;
+    hits.push({ entry, own: words.every((word) => found(word, own)), index });
   });
   hits.sort((a, b) => Number(b.own) - Number(a.own) || a.index - b.index);
   return hits.map((hit) => hit.entry);
 }
 
+const THAI = /[\u0E00-\u0E7F]/;
+
+/** The English words of each block type in the Docs' "Every block", for a search in another language. */
+let referenceWords: Map<string, string> | null = null;
+
+/**
+ * A block's words besides its own, in the language shown: none more in English; in another, that
+ * language's other words for it, and its English ones (its category's English name, its words in
+ * "Every block").
+ */
+function otherWords(type: string, entry: SearchEntry): string {
+  const texts = blockTexts();
+  if (!texts) return '';
+  if (!referenceWords) {
+    referenceWords = new Map();
+    for (const { block } of referenceEntries()) {
+      const words = block.words.replace(/…/g, ' ');
+      referenceWords.set(block.type, `${referenceWords.get(block.type) ?? ''} ${words}`);
+    }
+  }
+  return [
+    ...(texts.search[type] ?? []),
+    entry.englishCategory ?? '',
+    referenceWords.get(type) ?? '',
+  ].join(' ');
+}
+
 /** What the search shows: each category's matches under its name, or a hint. */
 export function searchFlyout(query: string, entries: readonly SearchEntry[]): FlyoutItem[] {
   const label = (text: string): FlyoutItem => ({ kind: 'label', text });
-  if (!normalise(query)) return [label('Type a word: wait, turn, colour, motor, if…')];
+  if (!normalise(query)) return [label(blockText('Type a word: wait, turn, colour, motor, if…'))];
   const found = matchEntries(query, entries).slice(0, MAX_RESULTS);
-  if (found.length === 0) return [label(`No block matches “${query.trim()}”. Try another word.`)];
+  if (found.length === 0) {
+    return [
+      label(blockText('No block matches “{query}”. Try another word.', { query: query.trim() })),
+    ];
+  }
   const out: FlyoutItem[] = [];
   let category: string | null = null;
   // Group by category, keeping the order of the first match in each.
@@ -140,9 +181,12 @@ type ToolboxNode = {
 const words = new Map<string, string>();
 let scratch: Blockly.Workspace | null = null;
 
-/** A block's words as it shows them ("wait 1 seconds"), made once per block in a hidden workspace. */
+/**
+ * A block's words as it shows them ("wait 1 seconds"), in the language shown, made once per block
+ * and language in a hidden workspace.
+ */
 export function blockWords(item: FlyoutItem): string {
-  const key = JSON.stringify(item);
+  const key = `${blockLocale()} ${JSON.stringify(item)}`;
   const known = words.get(key);
   if (known !== undefined) return known;
   let text = String(item.type ?? '');
@@ -190,7 +234,11 @@ export function toolboxEntries(workspace: Blockly.WorkspaceSvg): SearchEntry[] {
       const blocks = contents.filter(
         (item): item is FlyoutItem => (item as FlyoutItem).kind === 'block',
       );
-      for (const item of blocks) out.push({ category: node.name, item, text: blockWords(item) });
+      const category = blockText(node.name);
+      const english = category === node.name ? {} : { englishCategory: node.name };
+      for (const item of blocks) {
+        out.push({ category, ...english, item, text: blockWords(item) });
+      }
       walk(contents.filter((item) => (item as ToolboxNode).kind === 'category') as ToolboxNode[]);
     }
   };
@@ -214,9 +262,9 @@ class SearchCategory extends Blockly.ToolboxCategory {
     const dom = super.createDom_();
     const input = document.createElement('input');
     input.type = 'search';
-    input.placeholder = 'Search';
+    input.placeholder = blockText('Search');
     input.className = 'mp-toolbox-search';
-    input.setAttribute('aria-label', 'Search the blocks');
+    input.setAttribute('aria-label', blockText('Search the blocks'));
     input.setAttribute('data-testid', 'block-search');
     input.addEventListener('input', () => this.#show());
     input.addEventListener('keydown', (event) => {

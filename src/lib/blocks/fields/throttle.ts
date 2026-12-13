@@ -13,6 +13,7 @@ import {
   openPicker,
   svgEl,
 } from './common';
+import { blockText } from '../language';
 
 export class FieldThrottle extends Blockly.FieldNumber {
   constructor(value: number = 50) {
@@ -135,7 +136,7 @@ export class FieldThrottle extends Blockly.FieldNumber {
       { min: 0, max: 100, step: 5, page: 25 },
       get,
       (next) => set(next),
-      (current) => `${current} percent`,
+      (current) => blockText('{n} percent', { n: current }),
     );
     const draw = () => {
       const percent = get();

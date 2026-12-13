@@ -83,7 +83,7 @@ can come later, if wanted, without changing the tables.
 | 2b   | What a run's check says: its goals, why a run stopped, its notes, the score and the time (`src/lib/learn/said.ts`, the `check.*` words); the names of the mats' things in those sentences (`texts/th-labels.json`); the result card's words                                                    | 2026-12-12 |
 | 2c   | The ruler's words, the step bar (Step by step), and how a run ended at its last step                                                                                                                                                                                                           | 2026-12-12 |
 | 2d   | The rest of a Learn level's page: the Set it up sheet, the run's timeline, tooltips; the pages for made levels and the level maker; the site footer                                                                                                                                            | 2026-12-13 |
-| 3    | The blocks' words (Blockly's own messages and MatPilot's blocks)                                                                                                                                                                                                                               | next       |
+| 3    | The blocks' words (Blockly's own messages and MatPilot's blocks)                                                                                                                                                                                                                               | 2026-12-13 |
 | 4    | Blocks, Robots and Mats pages; the Docs; the hub, the offline copy, the Program page and the hardware test                                                                                                                                                                                     | 2026-12-13 |
 
 Until its step, a part stays in English in Thai mode. Step 2a's Thai was drafted by Claude in
@@ -106,9 +106,15 @@ every quoted block, as many hints, versions and steps as the English) and by `te
   the Program and Monitor page, the hardware test, the 404 page, Undo and Redo, and the ten Docs
   pages with the Docs' menu and search.
 
+**Step 3, built 2026-12-13:** the blocks' own words (see "The blocks' words (step 3)" below):
+every block, its menus and pictures' words and tooltips, Blockly's own blocks and menus, the
+toolbox's categories, labels and search, the pickers that open from the blocks, what the generator
+says a program has to fix, the Python editor's help, a level's "use this block" goals, the level
+maker's list of blocks, and the blocks' names in Every block; the Thai texts quote the blocks in
+their Thai words ([docs/translation/thai-blocks.md](../translation/thai-blocks.md)).
+
 Still English in Thai mode, and why (the full list is in thai.md, "Not yet the same everywhere"):
-the blocks' words and what is built from them (step 3: the toolbox's categories and search, the
-generator's messages, the path list's rows); the ruler's label on the mat; sentences composed in
+the path list's rows; the ruler's label on the mat; sentences composed in
 `src/lib/` that need restructuring first (the LEGO model's notes, the balance text, the axle
 check, a run review's events, the path plan's notes, `useMatRun`'s messages); what the browser,
 the hub, MicroPython or GitHub say; the hardware test's report, written for
@@ -160,8 +166,39 @@ show the English site.
   and reads its sections. `src/lib/docs/search.ts` matches a Thai word anywhere inside a word, as
   Thai has no spaces between words, and keeps Thai's vowel and tone marks inside their words.
 - [docs/translation/thai.md](../translation/thai.md): the words the Thai uses everywhere, the
-  buttons by their Thai labels, the rules (the blocks' words stay English until step 3), and what
+  buttons by their Thai labels, the rules (the blocks' words: thai-blocks.md), and what
   is not yet the same everywhere.
+
+### The blocks' words (step 3)
+
+The blocks are defined once, in English, in their definitions, as before; the English is the
+source and English mode is exactly what it was. Another language is a table from each English
+text to its words (`src/lib/blocks/texts/th.json`, by the English it translates, as gettext
+does), applied when a block is made:
+
+- `src/lib/blocks/language.ts` (no Blockly, so the Docs read it too): the blocks' language for
+  the page, `blockText(english, slots)` for a label, tooltip, picker or message made in code, and
+  `localizeBlockJson` for a JSON block: its messages, tooltip, dropdown labels and pictures'
+  words. `src/lib/blocks/define.ts` defines each JSON block so that its `init` reads the
+  definition in the language set at that moment, instead of Blockly's `defineBlocksWithJsonArray`.
+- Blockly's own blocks and menus ("if", "repeat", Undo, Delete) take Blockly's own Thai
+  (`blockly/msg/th`, bundled), with the table's `blockly` messages on top where MatPilot's words
+  differ or Blockly's are wrong (`VARIABLES_SET` said "until"), and where a value must not change:
+  a new variable is still called `item`.
+- Only what is shown changes. Block types, field values, dropdown values, variable names, saved
+  programs and the Python are the same in both languages: a program saved in Thai opens in English
+  unchanged, and the other way round.
+- A language is loaded when it is shown (`loadBlockLanguage`, its table and Blockly's messages in
+  their own chunk) and applied before the editor makes blocks (`applyBlockLanguage`). When the
+  language changes, the editor makes every tab's blocks again from what the tab saves, in place
+  (`setLanguage`): the same program, ids and variables, so each tab keeps its Undo history, scroll
+  and zoom, and the toolbox is drawn again in the new words.
+- The rejected alternative, `%{BKY_…}` keys in every definition, would have moved every block's
+  English out of its definition into a table of keys, and changed every test that reads it.
+- Tests: every English text has its Thai and the same `%1` slots; every block made in Thai shows
+  no English but names, port letters and units; a program saved in Thai is the same program, with
+  the same Python, in English; making the blocks again keeps every block. The words themselves are
+  listed in [docs/translation/thai-blocks.md](../translation/thai-blocks.md).
 
 ## Consequences
 

@@ -11,7 +11,10 @@ import {
 
 const THAI = /[฀-๿]/;
 
-/** What a text quotes (“…”): the blocks' and the pages' own words, which stay English. */
+/**
+ * What a text quotes (“…”): the blocks' words, in the blocks' Thai since step 3 (checked by
+ * src/lib/blocks/texts/quotes.test.ts), and names, which stay as they are.
+ */
 const quotes = (text: string) => text.match(/“[^”]*”/g) ?? [];
 
 /** The English and its Thai, field by field, for every entry of the table. */
@@ -65,12 +68,13 @@ describe('Every block in Thai (ADR 0029, step 4)', () => {
   });
 
   it.each(pairs.map((pair) => [pair.key, pair] as const))(
-    '%s is Thai, and keeps the English’s quoted words',
+    '%s is Thai, and quotes what the English quotes',
     (_, pair) => {
       for (const [field, english] of pair.fields) {
         const thai = (pair.thai as Record<string, string | undefined> | undefined)?.[field] ?? '';
         expect(thai, field).toMatch(THAI);
-        for (const quote of quotes(english)) expect(thai, field).toContain(quote);
+        // Each quote in its Thai words, or as it is when it is a name.
+        expect(quotes(thai).length, field).toBeGreaterThanOrEqual(quotes(english).length);
       }
       const extra = pair.thai && 'alike' in pair.thai && !pair.fields.some(([f]) => f === 'alike');
       expect(extra, 'an alike the English does not have').toBeFalsy();

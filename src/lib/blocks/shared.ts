@@ -23,10 +23,12 @@
  */
 import * as Blockly from 'blockly/core';
 import { Order, pythonGenerator } from 'blockly/python';
+import { defineJsonBlocks } from './define';
 import type { BlockJson } from './definitions';
 import { ICONS } from './fields/images';
 import type { FunctionInfo } from './functions';
 import { sharedVariableName } from './generator-context';
+import { blockText } from './language';
 import { DEVICE_TYPES } from './pybricks';
 import { programTabsOf, tabActionsOf, type ProgramTab } from './tabs';
 import type { FlyoutItem } from './toolbox';
@@ -141,9 +143,7 @@ let registered = false;
 export function registerSharedBlocks(): void {
   if (registered) return;
   registered = true;
-  Blockly.common.defineBlocksWithJsonArray(
-    SHARED_BLOCK_DEFINITIONS.filter((definition) => !Blockly.Blocks[definition.type]),
-  );
+  defineJsonBlocks(SHARED_BLOCK_DEFINITIONS);
   for (const type of Object.values(SHARED_BLOCKS)) {
     const definition = Blockly.Blocks[type] as { customContextMenu?: unknown } | undefined;
     if (definition) definition.customContextMenu = sharedVariableMenu;
@@ -317,9 +317,16 @@ export function sharedNameTaken(name: string, tabs: readonly ProgramTab[]): stri
     const existing = Blockly.Variables.nameUsedWithAnyType(name, tab.workspace);
     if (!existing) continue;
     if (isShared(existing))
-      return `There is already a shared variable called “${existing.getName()}”.`;
-    if (existing.getType() !== '') return `“${existing.getName()}” is the name of a device.`;
-    return `The tab “${tab.name}” has a variable called “${existing.getName()}”. Choose another name.`;
+      return blockText('There is already a shared variable called “{name}”.', {
+        name: existing.getName(),
+      });
+    if (existing.getType() !== '') {
+      return blockText('“{name}” is the name of a device.', { name: existing.getName() });
+    }
+    return blockText('The tab “{tab}” has a variable called “{name}”. Choose another name.', {
+      tab: tab.name,
+      name: existing.getName(),
+    });
   }
   return null;
 }
@@ -327,22 +334,26 @@ export function sharedNameTaken(name: string, tabs: readonly ProgramTab[]): stri
 /** Asks for a name and makes a shared variable in `workspace` (the other tabs get it too). */
 export function createSharedVariable(workspace: Blockly.WorkspaceSvg): void {
   const ask = (defaultName: string) => {
-    Blockly.Variables.promptName('Name of the new shared variable:', defaultName, (text) => {
-      if (!text) return;
-      const taken = sharedNameTaken(text, programTabsOf(workspace));
-      if (taken) {
-        Blockly.dialog.alert(taken, () => ask(text));
-        return;
-      }
-      workspace.getVariableMap().createVariable(text, SHARED_VARIABLE_TYPE);
-    });
+    Blockly.Variables.promptName(
+      blockText('Name of the new shared variable:'),
+      defaultName,
+      (text) => {
+        if (!text) return;
+        const taken = sharedNameTaken(text, programTabsOf(workspace));
+        if (taken) {
+          Blockly.dialog.alert(taken, () => ask(text));
+          return;
+        }
+        workspace.getVariableMap().createVariable(text, SHARED_VARIABLE_TYPE);
+      },
+    );
   };
   ask('');
 }
 
 // --- Toolbox ------------------------------------------------------------------------------
 
-const label = (text: string): FlyoutItem => ({ kind: 'label', text });
+const label = (text: string): FlyoutItem => ({ kind: 'label', text: blockText(text) });
 
 const variableField = (variable: Variable) => ({
   VAR: { name: variable.getName(), type: variable.getType() },
@@ -361,7 +372,11 @@ export function variablesFlyout(workspace: Blockly.WorkspaceSvg): FlyoutItem[] {
     ...own,
     label('Shared variables: every tab can use them.'),
     label('When you can, give a function its values through its inputs instead.'),
-    { kind: 'button', text: 'Create shared variable...', callbackkey: CREATE_SHARED_VARIABLE },
+    {
+      kind: 'button',
+      text: blockText('Create shared variable...'),
+      callbackkey: CREATE_SHARED_VARIABLE,
+    },
   ];
   // Like Blockly's: "set" and "change" with the newest variable, then one block for each.
   const newest = shared[shared.length - 1];
@@ -418,7 +433,10 @@ export function sharedProblems(
       problems.push({
         tabId: tab.id,
         blockId: null,
-        message: `“${twin.name}” is a shared variable and a variable of the tab “${tab.name}”. Rename one of them.`,
+        message: blockText(
+          '“{name}” is a shared variable and a variable of the tab “{tab}”. Rename one of them.',
+          { name: twin.name, tab: tab.name },
+        ),
       });
     }
   }
@@ -428,7 +446,9 @@ export function sharedProblems(
     problems.push({
       tabId: info.tab.id,
       blockId: info.id,
-      message: `“${info.name}” is a shared variable and a function. Rename one of them.`,
+      message: blockText('“{name}” is a shared variable and a function. Rename one of them.', {
+        name: info.name,
+      }),
     });
   }
   return problems;

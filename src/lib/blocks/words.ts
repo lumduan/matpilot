@@ -174,7 +174,10 @@ export const BLOCK_SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   math_change: ['variable', 'add', 'increase', 'count'],
 };
 
-/** The same word whatever the spelling: colour/color, grey/gray, centre/center, metre/meter. */
+/**
+ * The same word whatever the spelling: colour/color, grey/gray, centre/center, metre/meter. A
+ * word's marks stay in it (Thai vowels and tone marks are marks, not letters).
+ */
 export function normalise(text: string): string {
   return text
     .toLowerCase()
@@ -182,6 +185,6 @@ export function normalise(text: string): string {
     .replace(/grey/g, 'gray')
     .replace(/centre/g, 'center')
     .replace(/metre/g, 'meter')
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ')
     .trim();
 }

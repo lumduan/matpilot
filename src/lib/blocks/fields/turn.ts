@@ -21,15 +21,18 @@ import {
   openPicker,
   svgEl,
 } from './common';
+import { blockText } from '../language';
 
+/** A turn as the block shows it: "right 90°", in the blocks' language (../language.ts). */
 export function describeTurn(angle: number): string {
-  if (angle === 0) return 'no turn';
-  return `${angle > 0 ? 'right' : 'left'} ${Math.abs(angle)}°`;
+  if (angle === 0) return blockText('no turn');
+  return `${blockText(angle > 0 ? 'right' : 'left')} ${Math.abs(angle)}°`;
 }
 
+/** Steering as the block shows it: "left 30", in the blocks' language. */
 export function describeSteering(steering: number): string {
-  if (steering === 0) return 'straight';
-  return `${steering > 0 ? 'right' : 'left'} ${Math.abs(steering)}`;
+  if (steering === 0) return blockText('straight');
+  return `${blockText(steering > 0 ? 'right' : 'left')} ${Math.abs(steering)}`;
 }
 
 /** Degrees clockwise from straight up, -180 to 180. */
@@ -183,7 +186,7 @@ export class FieldTurnAngle extends PictureNumberField {
         },
         svg,
       );
-      label.textContent = text;
+      label.textContent = blockText(text);
     }
     const slice = svgEl('path', { fill: 'rgba(255,255,255,0.32)' }, svg);
     const ghost = svgEl('g', { transform: `translate(${c} ${c})` }, svg);
@@ -233,7 +236,12 @@ export class FieldTurnAngle extends PictureNumberField {
       get,
       (value) => set(value),
       (value) =>
-        value === 0 ? 'no turn' : `${value > 0 ? 'right' : 'left'} ${Math.abs(value)} degrees`,
+        value === 0
+          ? blockText('no turn')
+          : blockText('{side} {n} degrees', {
+              side: blockText(value > 0 ? 'right' : 'left'),
+              n: Math.abs(value),
+            }),
     );
     const draw = () => {
       const angle = get();

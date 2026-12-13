@@ -32,6 +32,7 @@
 import * as Blockly from 'blockly/core';
 import { pythonGenerator } from 'blockly/python';
 import { ADD_PICTURE, REMOVE_PICTURE, enclosingInputs, moduleGlobalLine } from './functions';
+import { blockText } from './language';
 import {
   INDENT,
   ROBOT,
@@ -110,9 +111,9 @@ const TASKS = {
   init(this: TasksBlock) {
     this.parts_ = DEFAULT_PARTS;
     this.appendDummyInput('TOP')
-      .appendField('at the same time,')
+      .appendField(blockText('at the same time,'))
       .appendField(
-        new Blockly.FieldDropdown(TASKS_MODES.map(([label, value]) => [label, value])),
+        new Blockly.FieldDropdown(TASKS_MODES.map(([label, value]) => [blockText(label), value])),
         'MODE',
       );
     this.appendDummyInput('END');
@@ -121,7 +122,9 @@ const TASKS = {
     this.setInputsInline(false);
     this.setStyle('loop_blocks');
     this.setTooltip(
-      'Does the blocks in each place at the same time. “wait for all”: the program goes on when every place is done. “until the first one finishes”: when one place is done, the others stop, with their motors. ⊕ adds a place, ⊖ removes the last one.',
+      blockText(
+        'Does the blocks in each place at the same time. “wait for all”: the program goes on when every place is done. “until the first one finishes”: when one place is done, the others stop, with their motors. ⊕ adds a place, ⊖ removes the last one.',
+      ),
     );
     this.updateShape_();
   },
@@ -138,7 +141,7 @@ const TASKS = {
   updateShape_(this: TasksBlock) {
     for (let index = 0; index < this.parts_; index += 1) {
       if (this.getInput(`DO${index}`)) continue;
-      this.appendStatementInput(`DO${index}`).appendField(index === 0 ? 'do' : 'and');
+      this.appendStatementInput(`DO${index}`).appendField(blockText(index === 0 ? 'do' : 'and'));
       this.moveInputBefore(`DO${index}`, 'END');
     }
     for (let index = this.parts_; this.getInput(`DO${index}`); index += 1) {
@@ -150,15 +153,19 @@ const TASKS = {
     }
     if (this.parts_ < MAX_PARTS) {
       end.appendField(
-        new Blockly.FieldImage(ADD_PICTURE, 20, 20, 'Add a place: it runs at the same time', () =>
-          addPart(this),
+        new Blockly.FieldImage(
+          ADD_PICTURE,
+          20,
+          20,
+          blockText('Add a place: it runs at the same time'),
+          () => addPart(this),
         ),
         'ADD',
       );
     }
     if (this.parts_ > MIN_PARTS) {
       end.appendField(
-        new Blockly.FieldImage(REMOVE_PICTURE, 20, 20, 'Remove the last place', () =>
+        new Blockly.FieldImage(REMOVE_PICTURE, 20, 20, blockText('Remove the last place'), () =>
           removePart(this),
         ),
         'REMOVE',
@@ -211,6 +218,7 @@ export function registerTasksGenerator(): void {
     const race = block.getFieldValue('MODE') === 'RACE';
     needTasks();
     need('pybricks.tools', 'multitask');
+    const ROBOT_LABEL = blockText('The robot');
     const names: string[] = [];
     // What moves in each place: "robot", "motor C", or a set-up motor's name.
     const moving: { label: string; stop: string }[][] = [];
@@ -221,9 +229,9 @@ export function registerTasksGenerator(): void {
       const body = g.statementToCode(block, `DO${index}`) || g.PASS;
       const used = usedSince(mark);
       const motors = [
-        ...(used.robot ? [{ label: 'The robot', stop: `${ROBOT.robot}.stop()` }] : []),
+        ...(used.robot ? [{ label: ROBOT_LABEL, stop: `${ROBOT.robot}.stop()` }] : []),
         ...used.motorPorts.map((port) => ({
-          label: `Motor ${port}`,
+          label: blockText('Motor {port}', { port }),
           stop: `${portDeviceName('Motor', port)}.stop()`,
         })),
         ...setUpMotors(block.getInputTargetBlock(`DO${index}`)).map((motor) => ({
@@ -250,7 +258,12 @@ export function registerTasksGenerator(): void {
       if (count < 2) continue;
       blockWarning(
         block,
-        `${label} ${label === 'The robot' ? 'moves' : 'is'} in ${count === 2 ? 'two' : String(count)} places at the same time: the later command takes over, and the other place goes on with its next block.`,
+        blockText(
+          label === ROBOT_LABEL
+            ? '{what} moves in {count} places at the same time: the later command takes over, and the other place goes on with its next block.'
+            : '{what} is in {count} places at the same time: the later command takes over, and the other place goes on with its next block.',
+          { what: label, count: count === 2 ? blockText('two') : String(count) },
+        ),
       );
     }
     const calls = names.map((name) => `${name}()`).join(', ');

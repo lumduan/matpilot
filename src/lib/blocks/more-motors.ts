@@ -14,6 +14,7 @@ import * as Blockly from 'blockly/core';
 import { getPortHints } from './fields/hints';
 import { FieldPort } from './fields/port';
 import { ADD_PICTURE, REMOVE_PICTURE } from './functions';
+import { blockText } from './language';
 import { PORTS, type PortName } from './pybricks';
 import { MORE_MOTORS_MUTATOR, ROTATION_OPTIONS } from './simple-definitions';
 import { defaultMotorPorts, wheelPortsOf } from './simple-toolbox';
@@ -203,12 +204,17 @@ const MIXIN = {
     let at = input.fieldRow.findIndex((field) => field.name === layout.after) + 1;
     for (let index = 1; index < this.motors_; index += 1) {
       if (!this.getField(`PORT${index}`)) {
-        input.insertFieldAt(at, new Blockly.FieldLabel('and'), `AND${index}`);
+        input.insertFieldAt(at, new Blockly.FieldLabel(blockText('and')), `AND${index}`);
         input.insertFieldAt(at + 1, new FieldPort(nextMotorPort(this), 'motor'), `PORT${index}`);
         if (layout.turns) {
           input.insertFieldAt(
             at + 2,
-            new Blockly.FieldDropdown(ROTATION_OPTIONS.map(([picture, value]) => [picture, value])),
+            new Blockly.FieldDropdown(
+              ROTATION_OPTIONS.map(([picture, value]) => [
+                { ...picture, alt: blockText(picture.alt) },
+                value,
+              ]),
+            ),
             `DIRECTION${index}`,
           );
         }
@@ -219,7 +225,7 @@ const MIXIN = {
     if (this.motors_ > 1) {
       input.insertFieldAt(
         at,
-        new Blockly.FieldImage(REMOVE_PICTURE, 20, 20, 'Remove the last motor', () =>
+        new Blockly.FieldImage(REMOVE_PICTURE, 20, 20, blockText('Remove the last motor'), () =>
           removeMotor(this),
         ),
         'REMOVE',
@@ -229,8 +235,12 @@ const MIXIN = {
     if (this.motors_ < MAX_MOTORS) {
       input.insertFieldAt(
         at,
-        new Blockly.FieldImage(ADD_PICTURE, 20, 20, 'Add a motor: they turn at the same time', () =>
-          addMotor(this),
+        new Blockly.FieldImage(
+          ADD_PICTURE,
+          20,
+          20,
+          blockText('Add a motor: they turn at the same time'),
+          () => addMotor(this),
         ),
         'ADD',
       );

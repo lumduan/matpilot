@@ -3,8 +3,8 @@
 import { useLocale } from '@/hooks/useLocale';
 
 /**
- * Says, in a language other than English, that parts of MatPilot are still in English (ADR 0029,
- * D5: the site is put into Thai a step at a time). Nothing in English.
+ * Says, in a language other than English, that all of MatPilot is in it, the blocks too, and that
+ * a program is the same in either language (ADR 0029, D5 step 3). Nothing in English.
  */
 export function LanguageNote() {
   const { locale, words } = useLocale();

@@ -8,6 +8,8 @@ import {
   referenceEntries,
   type BlockReference,
 } from '@/lib/blocks/reference';
+import { translateWith, type BlockTexts } from '@/lib/blocks/language';
+import TH_BLOCKS from '@/lib/blocks/texts/th.json';
 import { BLOCK_SYNONYMS } from '@/lib/blocks/words';
 import { BlockChip } from '../BlockChip';
 import { DocsNext } from '../DocsNav';
@@ -15,16 +17,29 @@ import { EVERY_BLOCK_TH, alikeKey } from './every-block-texts';
 
 const ENTRIES = referenceEntries();
 
+/** The blocks' own words in Thai (ADR 0029, step 3): src/lib/blocks/texts/th.json. */
+const BLOCKS_TH = TH_BLOCKS as BlockTexts;
+
+/** A block's words as it shows them in Thai. */
+const wordsTh = (block: BlockReference) => BLOCKS_TH.reference[entryId(block)] ?? block.words;
+
+/** A category's name as the toolbox shows it in Thai: "ขั้นสูง › ลำดับการทำงาน". */
+const categoryTh = (name: string) =>
+  name
+    .split(' › ')
+    .map((part) => translateWith(BLOCKS_TH, part))
+    .join(' › ');
+
 /** The first entry of a block type, for links. */
 const entryOf = (type: string) => ENTRIES.find((entry) => entry.block.type === type)!;
 
 function Entry({ block, colour }: { readonly block: BlockReference; readonly colour: string }) {
-  const synonyms = BLOCK_SYNONYMS[block.type] ?? [];
+  const synonyms = [...(BLOCKS_TH.search[block.type] ?? []), ...(BLOCK_SYNONYMS[block.type] ?? [])];
   const thai = EVERY_BLOCK_TH.blocks[entryId(block)];
   return (
     <article className="doc-block">
       <h3 id={entryId(block)}>
-        <BlockChip words={block.words} shape={block.shape} colour={block.colour ?? colour} />
+        <BlockChip words={wordsTh(block)} shape={block.shape} colour={block.colour ?? colour} />
       </h3>
       <dl>
         <dt>ทำอะไร</dt>
@@ -46,7 +61,7 @@ function Entry({ block, colour }: { readonly block: BlockReference; readonly col
         {block.alsoIn && (
           <>
             <dt>มีในหมวดอื่นด้วย</dt>
-            <dd>{block.alsoIn.join(', ')}</dd>
+            <dd>{block.alsoIn.map(categoryTh).join(', ')}</dd>
           </>
         )}
         {synonyms.length > 0 && (
@@ -61,9 +76,10 @@ function Entry({ block, colour }: { readonly block: BlockReference; readonly col
 }
 
 /**
- * Every block (/docs/every-block) in Thai (ADR 0029). The blocks' words, their Python, the
- * categories' names and the search words stay English until the blocks are translated (step 3);
- * what each block does is ./every-block.json, by ./every-block-texts.ts.
+ * Every block (/docs/every-block) in Thai (ADR 0029). The blocks' words, the categories' names and
+ * the Thai search words are the blocks' own (step 3, src/lib/blocks/texts/th.json); the Python and
+ * the English search words stay as they are. What each block does is ./every-block.json, by
+ * ./every-block-texts.ts.
  */
 export default function EveryBlockDocsTh() {
   return (
@@ -79,7 +95,7 @@ export default function EveryBlockDocsTh() {
         {REFERENCE.map((category) => (
           <a key={category.id} href={`#cat-${category.id}`}>
             <span className="doc-cat-dot" style={{ background: category.colour }} />
-            {category.name}
+            {categoryTh(category.name)}
           </a>
         ))}
       </nav>
@@ -99,7 +115,7 @@ export default function EveryBlockDocsTh() {
                     return (
                       <a key={type} href={`#${entryId(block)}`}>
                         <BlockChip
-                          words={block.words}
+                          words={wordsTh(block)}
                           shape={block.shape}
                           colour={block.colour ?? category.colour}
                         />
@@ -117,7 +133,7 @@ export default function EveryBlockDocsTh() {
         <section key={category.id} className="doc-section" aria-labelledby={`cat-${category.id}`}>
           <h2 id={`cat-${category.id}`}>
             <span className="doc-cat-dot" style={{ background: category.colour }} />
-            {category.name}
+            {categoryTh(category.name)}
           </h2>
           <p>{EVERY_BLOCK_TH.categories[category.id]?.about ?? category.about}</p>
           <div className="doc-blocks">

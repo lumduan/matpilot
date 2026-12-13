@@ -258,7 +258,10 @@ export function beginNeeds(): Needs {
   return needs;
 }
 
-/** Reports a problem with a block that makes Python (each message once per block). */
+/**
+ * Reports a problem with a block that makes Python (each message once per block). A message in
+ * English is said in the blocks' language when the program is made (./generator.ts).
+ */
 export function blockProblem(block: Blockly.Block, message: string): void {
   if (!needs) return;
   const known = needs.blockProblems.some(

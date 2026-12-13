@@ -18,6 +18,7 @@ import {
   type InputOption,
 } from '../../controller/layout';
 import { XBOX_BUTTONS, type XboxButtonName } from '../../controller/xbox';
+import { blockText } from '../language';
 import { programBlocksByType } from '../tabs';
 import { button, closePicker, htmlEl, openPicker, svgEl } from './common';
 import { controllerButton } from './images';
@@ -51,10 +52,19 @@ function padSvg(width = PAD_WIDTH): SVGSVGElement {
   });
 }
 
+/** Fingers in the blocks' language: "left thumb and right thumb". */
+const fingerList = (fingers: readonly Finger[]) =>
+  fingers.map((finger) => blockText(finger)).join(blockText(' and '));
+
 const busyAdvice = (fingers: readonly Finger[], busy: Set<Finger>) => {
   const clash = fingers.filter((finger) => busy.has(finger));
   return clash.length > 0
-    ? `Your ${clash.join(' and ')} also ${clash.length > 1 ? 'drive' : 'drives'} the robot, so using both at once is hard. Try a control for another finger.`
+    ? blockText(
+        clash.length > 1
+          ? 'Your {fingers} also drive the robot, so using both at once is hard. Try a control for another finger.'
+          : 'Your {fingers} also drives the robot, so using both at once is hard. Try a control for another finger.',
+        { fingers: fingerList(clash) },
+      )
     : '';
 };
 
@@ -62,7 +72,7 @@ const stickClick = (profile: ControllerProfile, side: 'left' | 'right') =>
   profile.sticks.find((stick) => stick.side === side)?.click ?? null;
 
 const buttonLabel = (name: XboxButtonName) =>
-  XBOX_BUTTONS.find((entry) => entry.python === name)?.label ?? name;
+  blockText(XBOX_BUTTONS.find((entry) => entry.python === name)?.label ?? name);
 
 // --- Which controller ----------------------------------------------------------------------
 
@@ -111,7 +121,12 @@ export class FieldController extends Blockly.FieldDropdown {
       first ??= card;
     }
     const profile = controllerProfile(this.getValue());
-    htmlEl('p', { class: 'mp-picker-note' }, root, `To connect: ${profile.pairing}`);
+    htmlEl(
+      'p',
+      { class: 'mp-picker-note' },
+      root,
+      blockText('To connect: {how}', { how: blockText(profile.pairing) }),
+    );
     htmlEl(
       'p',
       { class: 'mp-picker-note' },
@@ -139,7 +154,10 @@ const checkable = (name: XboxButtonName | null) =>
 export class FieldControllerButton extends Blockly.FieldDropdown {
   constructor(value: string = 'A') {
     super(
-      CHECKABLE_BUTTONS.map((entry) => [controllerButton(entry.python, entry.label), entry.python]),
+      CHECKABLE_BUTTONS.map((entry) => [
+        controllerButton(entry.python, blockText(entry.label)),
+        entry.python,
+      ]),
     );
     this.setValue(value);
   }
@@ -177,8 +195,8 @@ export class FieldControllerButton extends Blockly.FieldDropdown {
       },
       label: (part) => {
         const name = buttonOf(part);
-        if (name === 'MENU') return 'Menu: stops the program';
-        if (name === null) return part.kind === 'trigger' ? 'Trigger: not a button' : '';
+        if (name === 'MENU') return blockText('Menu: stops the program');
+        if (name === null) return part.kind === 'trigger' ? blockText('Trigger: not a button') : '';
         return buttonLabel(name);
       },
       onPick: (part) => {
@@ -193,10 +211,14 @@ export class FieldControllerButton extends Blockly.FieldDropdown {
       const name = (this.getValue() as XboxButtonName | null) ?? 'A';
       const reach = buttonFinger(profile, name);
       readout.textContent = buttonLabel(name);
-      finger.textContent = reach ? `Press it with your ${reach}.` : '';
+      finger.textContent = reach
+        ? blockText('Press it with your {finger}.', { finger: blockText(reach) })
+        : '';
       advice.textContent = reach
         ? busyAdvice([reach], busy) ||
-          (busy.size > 0 ? 'A dashed ring marks buttons under a finger that drives.' : '')
+          (busy.size > 0
+            ? blockText('A dashed ring marks buttons under a finger that drives.')
+            : '')
         : '';
     };
     update();
@@ -244,17 +266,30 @@ function describeInput(option: InputOption, mode: InputMode): string {
   const { input } = option;
   switch (input.kind) {
     case 'pair':
-      return `Hold ${buttonLabel(input.forward)} for ↻, ${buttonLabel(input.backward)} for ↺. Let go to stop.`;
+      return blockText('Hold {forward} for ↻, {backward} for ↺. Let go to stop.', {
+        forward: buttonLabel(input.forward),
+        backward: buttonLabel(input.backward),
+      });
     case 'axis': {
       const [plus, minus] = input.axis === 'y' ? ['up', 'down'] : ['right', 'left'];
+      const words = {
+        stick: blockText(input.side === 'left' ? 'the left stick' : 'the right stick'),
+        plus: blockText(plus),
+        minus: blockText(minus),
+      };
       return mode === 'drives'
-        ? `Push the ${input.side} stick ${plus} for ↻, ${minus} for ↺. Further is faster.`
-        : `The ${input.side} stick: -100 (${minus}) to 100 (${plus}).`;
+        ? blockText('Push {stick} {plus} for ↻, {minus} for ↺. Further is faster.', words)
+        : blockText('{stick}: -100 ({minus}) to 100 ({plus}).', {
+            ...words,
+            stick: blockText(input.side === 'left' ? 'The left stick' : 'The right stick'),
+          });
     }
     case 'triggers':
-      return 'Squeeze RT for ↻, LT for ↺. Further is faster.';
+      return blockText('Squeeze RT for ↻, LT for ↺. Further is faster.');
     case 'trigger':
-      return `${input.side === 'left' ? 'LT' : 'RT'}: 0 when let go, 100 squeezed.`;
+      return blockText('{trigger}: 0 when let go, 100 squeezed.', {
+        trigger: input.side === 'left' ? 'LT' : 'RT',
+      });
   }
 }
 
@@ -266,7 +301,7 @@ export class FieldControllerInput extends Blockly.FieldDropdown {
   private readonly mode: InputMode;
 
   constructor(value: string = 'A_B', mode: InputMode = 'drives') {
-    super(inputOptions(mode).map((option) => [option.label, option.value]));
+    super(inputOptions(mode).map((option) => [blockText(option.label), option.value]));
     this.mode = mode;
     this.setValue(value);
   }
@@ -332,7 +367,7 @@ export class FieldControllerInput extends Blockly.FieldDropdown {
       },
       label: (part) => {
         const value = inputForPart(part, this.mode, this.getValue() ?? '');
-        return value ? (inputOption(value)?.label ?? '') : 'Not offered here';
+        return value ? blockText(inputOption(value)?.label ?? '') : blockText('Not offered here');
       },
       onPick: (part) => {
         const value = inputForPart(part, this.mode, this.getValue() ?? '');
@@ -353,7 +388,7 @@ export class FieldControllerInput extends Blockly.FieldDropdown {
       }
       const fingers = inputFingers(profile, option.input);
       readout.textContent = `${describeInput(option, this.mode)} ${
-        fingers.length > 0 ? `Your ${fingers.join(' and ')}.` : ''
+        fingers.length > 0 ? blockText('Your {fingers}.', { fingers: fingerList(fingers) }) : ''
       }`.trim();
       advice.textContent = busyAdvice(fingers, busy);
     };

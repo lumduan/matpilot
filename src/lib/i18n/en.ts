@@ -986,7 +986,8 @@ export const EN = {
     'For grown-ups setting up. Write MicroPython yourself on {program}; testing with a real hub, the {test} walks through each check and makes a report.',
   'home.checkProgram': 'Program & Monitor',
   'home.checkTest': 'hardware test',
-  'home.later': 'The blocks’ own words are still in English only: they will be in Thai next.',
+  'home.later':
+    'Everything is in Thai now, the blocks’ own words too. A program is the same in either language, and its Python stays Python.',
 
   // --- Step 4: the Robots and Mats pages (ADR 0029) ------------------------------------------
   'robots.load': 'Load',
