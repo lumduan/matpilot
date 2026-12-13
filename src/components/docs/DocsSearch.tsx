@@ -3,12 +3,21 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { useDocsSearch } from '@/hooks/useDocsSearch';
+import { useLocale } from '@/hooks/useLocale';
 import { searchDocs } from '@/lib/docs/search';
-import { DOC_PAGES } from './pages';
+import { DOC_PAGES, pageTitleKey } from './pages';
 
-/** The Docs' search box, at the top of their menu: every page, every section, every block. */
+/**
+ * The Docs' search box, at the top of their menu: every page, every section, every block. In Thai
+ * it searches the Thai pages (ADR 0029), and the pages with no Thai yet in English.
+ */
 export function DocsSearch() {
-  const { sections, state, load } = useDocsSearch(DOC_PAGES);
+  const { locale, words } = useLocale();
+  const pages = useMemo(
+    () => DOC_PAGES.map((page) => ({ href: page.href, title: words(pageTitleKey(page)) })),
+    [words],
+  );
+  const { sections, state, load } = useDocsSearch(pages, locale);
   const [query, setQuery] = useState('');
   const hits = useMemo(() => (sections ? searchDocs(query, sections) : []), [query, sections]);
   const open = query.trim() !== '';
@@ -17,8 +26,8 @@ export function DocsSearch() {
     <div className="docs-search" role="search">
       <input
         type="search"
-        placeholder="Search the Docs"
-        aria-label="Search the Docs"
+        placeholder={words('docs.search')}
+        aria-label={words('docs.search')}
         value={query}
         onFocus={load}
         onChange={(event) => {
@@ -32,16 +41,10 @@ export function DocsSearch() {
       />
       {open && (
         <div className="docs-search-results" data-testid="docs-search-results" aria-live="polite">
-          {state === 'loading' && <p className="docs-search-note">Reading the Docs…</p>}
-          {state === 'failed' && (
-            <p className="docs-search-note">
-              The Docs could not be read. Check the connection, then type again.
-            </p>
-          )}
+          {state === 'loading' && <p className="docs-search-note">{words('docs.searchLoading')}</p>}
+          {state === 'failed' && <p className="docs-search-note">{words('docs.searchFailed')}</p>}
           {sections && hits.length === 0 && (
-            <p className="docs-search-note">
-              Nothing matches “{query.trim()}”. Try another word, such as wait, print or colour.
-            </p>
+            <p className="docs-search-note">{words('docs.searchNone', { query: query.trim() })}</p>
           )}
           {hits.length > 0 && (
             <ul>

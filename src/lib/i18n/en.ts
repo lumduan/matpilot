@@ -315,6 +315,40 @@ export const EN = {
   'level.success': 'Success!',
   'level.tryAgain': 'Try again',
   'level.closeSign': 'Close the {sign} sign',
+
+  // --- Step 4: the Docs (ADR 0029) ----------------------------------------------------------
+  'docs.next': 'Next:',
+  'docs.search': 'Search the Docs',
+  'docs.searchLoading': 'Reading the Docs…',
+  'docs.searchFailed': 'The Docs could not be read. Check the connection, then type again.',
+  'docs.searchNone': 'Nothing matches “{query}”. Try another word, such as wait, print or colour.',
+  'docs.page.start.title': 'Start here',
+  'docs.page.start.about': 'What MatPilot is, and where to go next.',
+  'docs.page.getStarted.title': 'Get started',
+  'docs.page.getStarted.about':
+    'What you need, Pybricks on the hub, your first program, and an EV3.',
+  'docs.page.learn.title': 'Learn',
+  'docs.page.learn.about':
+    'A course of short levels for a robot, from first moves to a WRO-style mission.',
+  'docs.page.blocks.title': 'Blocks',
+  'docs.page.blocks.about': 'The Blocks page: blocks, pictures, if and switch, Python, tabs.',
+  'docs.page.everyBlock.title': 'Every block',
+  'docs.page.everyBlock.about':
+    'What each block does, when to use it, the Python it makes, and which ones look alike.',
+  'docs.page.robots.title': 'Robots',
+  'docs.page.robots.about':
+    'Your robot’s size, wheels, motors and sensors, from a ruler or a LEGO® model.',
+  'docs.page.mats.title': 'Mats',
+  'docs.page.mats.about': 'A competition mat on the screen, and a try-out run.',
+  'docs.page.linesAndWalls.title': 'Lines and walls',
+  'docs.page.linesAndWalls.about':
+    'Find the robot’s place again on the mat: a line, two sensors, the wall, how sure.',
+  'docs.page.grownUps.title': 'For grown-ups',
+  'docs.page.grownUps.about':
+    'Saving on GitHub, the AI helper, using it without the internet, and checking a computer.',
+  'docs.page.credits.title': 'Credits',
+  'docs.page.credits.about':
+    'Pybricks, LDraw, BrickLink Studio and the other work MatPilot is built on.',
 } as const;
 
 /** A key of the words' tables. */

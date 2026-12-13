@@ -298,4 +298,34 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'level.success': 'สำเร็จ!',
   'level.tryAgain': 'ลองอีกครั้ง',
   'level.closeSign': 'ปิดป้าย {sign}',
+
+  // --- Step 4: the Docs (ADR 0029) ----------------------------------------------------------
+  'docs.next': 'ถัดไป:',
+  'docs.search': 'ค้นหาในคู่มือ',
+  'docs.searchLoading': 'กำลังอ่านคู่มือ…',
+  'docs.searchFailed': 'อ่านคู่มือไม่ได้ ตรวจการเชื่อมต่ออินเทอร์เน็ต แล้วลองพิมพ์อีกครั้ง',
+  'docs.searchNone': 'ไม่พบ “{query}” ลองคำอื่น เช่น มอเตอร์ เซนเซอร์ หรือ wait',
+  'docs.page.start.title': 'เริ่มที่นี่',
+  'docs.page.start.about': 'MatPilot คืออะไร และควรไปต่อที่ไหน',
+  'docs.page.getStarted.title': 'เริ่มต้นใช้งาน',
+  'docs.page.getStarted.about': 'ของที่ต้องใช้ การลง Pybricks ให้ฮับ โปรแกรมแรกของคุณ และ EV3',
+  'docs.page.learn.title': 'เรียน',
+  'docs.page.learn.about': 'บทเรียนเป็นด่านสั้น ๆ สำหรับหุ่นยนต์ ตั้งแต่ขยับครั้งแรกไปจนถึงภารกิจแบบ WRO',
+  'docs.page.blocks.title': 'บล็อก',
+  'docs.page.blocks.about': 'หน้าบล็อก: บล็อก ภาพบนบล็อก if กับ switch, Python และแท็บ',
+  'docs.page.everyBlock.title': 'บล็อกทุกตัว',
+  'docs.page.everyBlock.about': 'บล็อกแต่ละตัวทำอะไร ใช้ตอนไหน ได้ Python แบบไหน และตัวไหนที่หน้าตาคล้ายกัน',
+  'docs.page.robots.title': 'หุ่นยนต์',
+  'docs.page.robots.about': 'ขนาด ล้อ มอเตอร์ และเซนเซอร์ของหุ่นยนต์ วัดเองด้วยไม้บรรทัด หรือได้จากโมเดล LEGO®',
+  'docs.page.mats.title': 'สนาม',
+  'docs.page.mats.about': 'สนามแข่งบนหน้าจอ และการลองรันโปรแกรมบนสนาม',
+  'docs.page.linesAndWalls.title': 'เส้นและกำแพง',
+  'docs.page.linesAndWalls.about':
+    'ให้หุ่นรู้ตำแหน่งตัวเองอีกครั้งบนสนาม: เส้น เซนเซอร์สองตัว กำแพง และแม่นแค่ไหน',
+  'docs.page.grownUps.title': 'สำหรับผู้ใหญ่',
+  'docs.page.grownUps.about':
+    'การบันทึกบน GitHub ผู้ช่วย AI การใช้งานโดยไม่มีอินเทอร์เน็ต และการตรวจคอมพิวเตอร์',
+  'docs.page.credits.title': 'เครดิต',
+  'docs.page.credits.about':
+    'Pybricks, LDraw, BrickLink Studio และผลงานอื่น ๆ ที่ MatPilot สร้างต่อยอดขึ้นมา',
 };

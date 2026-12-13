@@ -7,8 +7,10 @@
  * A query word matches a word that starts with it, in either spelling (colour/color, as the block
  * search: ../blocks/words.ts). Every query word must match. Sections whose heading matches come
  * first; the Docs' order is kept otherwise.
+ *
+ * Thai (ADR 0029) writes a sentence's words without spaces between them, so a query word in Thai
+ * matches anywhere inside a word, and Thai's vowel and tone marks stay part of their word.
  */
-import { normalise } from '../blocks/words';
 
 /** One part of a Docs page: the text from one heading to the next. */
 export interface DocSection {
@@ -37,10 +39,24 @@ export const MAX_DOC_HITS = 12;
 
 const SNIPPET_CHARS = 140;
 
-const wordsOf = (text: string) => normalise(text).split(' ').filter(Boolean);
+/** Thai letters. */
+const THAI = /[\u0E00-\u0E7F]/;
+
+/**
+ * A text's words, as ../blocks/words.ts's normalise() makes them (lower case, one spelling of
+ * colour/color), except that a mark (\p{M}, such as Thai's vowels above and below) stays in its word.
+ */
+const wordsOf = (text: string) => {
+  let lower = text.toLowerCase();
+  for (const [to, from] of RESPELLINGS) lower = lower.replaceAll(from, to);
+  return lower.split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
+};
+
+const matchesWord = (query: string, word: string) =>
+  THAI.test(query) ? word.includes(query) : word.startsWith(query);
 
 const matches = (query: readonly string[], words: readonly string[]) =>
-  query.filter((word) => words.some((each) => each.startsWith(word))).length;
+  query.filter((word) => words.some((each) => matchesWord(word, each))).length;
 
 /** A piece of `text` around the first query word it contains, or its start. */
 export function snippetOf(text: string, query: readonly string[]): string {

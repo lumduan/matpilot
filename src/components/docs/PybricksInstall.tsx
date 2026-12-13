@@ -8,6 +8,17 @@ import {
   ListIcon,
   PowerOffIcon,
 } from './icons';
+import { ByLocale } from './ByLocale';
+import { PybricksInstallTh } from './th/PybricksInstallTh';
+
+/** Putting Pybricks on a hub, in the language shown (ADR 0029): Thai in ./th/. */
+export function PybricksInstall({ headingLevel = 2 }: { headingLevel?: 2 | 3 }) {
+  return (
+    <ByLocale th={<PybricksInstallTh headingLevel={headingLevel} />}>
+      <PybricksInstallEn headingLevel={headingLevel} />
+    </ByLocale>
+  );
+}
 
 /**
  * Putting Pybricks on a SPIKE Prime hub, in MatPilot's own words, pointing to Pybricks' own
@@ -23,7 +34,7 @@ import {
  *   https://github.com/pybricks/pybricks-code/blob/ea9af98d1fd0a842ed76d3a7f83767f363bc1b17/src/firmware/bootloaderInstructions/BootloaderInstructions.tsx#L58-L62
  * The tools menu items and the restore path: https://pybricks.com/learn/getting-started/install-pybricks/
  */
-export function PybricksInstall({ headingLevel = 2 }: { headingLevel?: 2 | 3 }) {
+function PybricksInstallEn({ headingLevel }: { headingLevel: 2 | 3 }) {
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
   return (
     <section className="doc-section" id="install-pybricks" aria-labelledby="install-pybricks-title">
