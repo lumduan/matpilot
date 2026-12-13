@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { Icon } from '@/components/Icon';
+import { useWords } from '@/hooks/useLocale';
 import { useModelView3d } from '@/hooks/useModelView3d';
 import type { BoxTable } from '@/lib/ldraw/parts';
 import type { TurnedPart } from '@/lib/ldraw/view3d';
@@ -28,6 +29,7 @@ export function ModelView3d({
   /** The model packed with its LDraw files (./../../lib/ldraw/pack.ts), once it is drawn. */
   onPacked?: (text: string) => void;
 }) {
+  const words = useWords();
   const { canvasRef, labelsRef, state, resetView } = useModelView3d(file, found, boxes, turn);
   const packed = state.status === 'ready' ? state.packed.text : null;
   useEffect(() => {
@@ -40,33 +42,36 @@ export function ModelView3d({
           ref={canvasRef}
           className="model-3d-canvas"
           role="img"
-          aria-label="The model in 3D. Drag to turn it round, scroll to zoom, drag with the right button or two fingers to move it."
+          aria-label={words('model.3d.label')}
         />
         <button
           type="button"
           className="button button-small model-3d-reset"
           disabled={state.status !== 'ready'}
           onClick={resetView}
-          title="Put the view back where it starts."
+          title={words('model.3d.resetTitle')}
           data-testid="model-3d-reset"
         >
-          <Icon name="restart" /> Put the view back
+          <Icon name="restart" /> {words('model.3d.reset')}
         </button>
         <div ref={labelsRef} className="model-3d-labels" aria-hidden="true" />
-        {state.status === 'loading' && <p className="model-3d-wait">Drawing the model in 3D…</p>}
+        {state.status === 'loading' && <p className="model-3d-wait">{words('model.3d.drawing')}</p>}
       </div>
       <figcaption data-testid="model-3d-caption">
         {state.status === 'error' ? (
-          <span className="notice notice-warn">The 3D view is not available: {state.message}</span>
+          <span className="notice notice-warn">
+            {words('model.3d.error', { message: state.message })}
+          </span>
         ) : state.status === 'ready' ? (
           <>
-            In 3D: drag to turn it, scroll to zoom, drag with the right button or two fingers to
-            move it. The arrow points to the front.{' '}
+            {words('model.3d.caption')}{' '}
             {state.packed.boxes.length > 0 &&
-              `${state.packed.boxes.length === 1 ? 'One kind of part is' : `${state.packed.boxes.length} kinds of part are`} drawn as plain boxes of their size: MatPilot has the shapes of the SPIKE Prime and Technic parts only.`}
+              (state.packed.boxes.length === 1
+                ? words('model.3d.boxesOne')
+                : words('model.3d.boxesMany', { n: state.packed.boxes.length }))}
           </>
         ) : (
-          'In 3D'
+          words('model.3d.title')
         )}
       </figcaption>
     </figure>

@@ -21,6 +21,7 @@
  * - DriveBase.straight(distance) and turn(angle), waiting until done, a positive turn clockwise,
  *   and the other names the programs use: cited in ./drive-program.ts.
  */
+import { say, type Said } from '../learn/said';
 import { driveBaseProgram } from './drive-program';
 import { LIMITS, type RobotProfile } from './profile';
 
@@ -101,7 +102,10 @@ export type CalibrationResult =
       /** For the robot's drift per metre, when the sideways distance was measured. */
       readonly driftPerMetreMm: number | null;
     }
-  | { readonly ok: false; readonly message: string };
+  /** `message` in English, `said` in any language (ADR 0029). */
+  | { readonly ok: false; readonly message: string; readonly said: Said };
+
+const failed = (said: Said): CalibrationResult => ({ ok: false, message: say(said), said });
 
 const roundTo = (value: number, places: number) => {
   const factor = 10 ** places;
@@ -112,20 +116,14 @@ const roundTo = (value: number, places: number) => {
 export function calibrate(basis: CalibrationBasis, input: CalibrationInput): CalibrationResult {
   const { drivenMm, turnedDeg, sidewaysMm } = input;
   if (drivenMm === null && turnedDeg === null) {
-    return { ok: false, message: 'Run a test and type what you measured.' };
+    return failed({ key: 'calibrate.runFirst' });
   }
   if (drivenMm !== null && !(drivenMm >= 500 && drivenMm <= 2000)) {
-    return {
-      ok: false,
-      message: `It should have driven about ${CALIBRATION_DISTANCE_MM} mm. Measure again: from the mark at the start to the same point on the robot at the end, in mm.`,
-    };
+    return failed({ key: 'calibrate.drivenOff', values: { mm: CALIBRATION_DISTANCE_MM } });
   }
   const asked = CALIBRATION_TURNS * 360;
   if (turnedDeg !== null && !(turnedDeg >= asked / 2 && turnedDeg <= asked * 1.5)) {
-    return {
-      ok: false,
-      message: `It should have turned about ${CALIBRATION_TURNS} times. Count the turns again.`,
-    };
+    return failed({ key: 'calibrate.turnedOff', values: { n: CALIBRATION_TURNS } });
   }
   const wheelDiameterMm =
     drivenMm === null
@@ -138,7 +136,7 @@ export function calibrate(basis: CalibrationBasis, input: CalibrationInput): Cal
   const inRange = (value: number, limit: { min: number; max: number }) =>
     value >= limit.min && value <= limit.max;
   if (!inRange(wheelDiameterMm, LIMITS.wheelDiameterMm) || !inRange(trackMm, LIMITS.trackMm)) {
-    return { ok: false, message: 'These numbers give an impossible robot. Measure again.' };
+    return failed({ key: 'calibrate.impossible' });
   }
   const drift =
     sidewaysMm === null ? null : Math.min(LIMITS.driftMm.max, roundTo(Math.abs(sidewaysMm), 0));

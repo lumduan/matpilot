@@ -3,7 +3,11 @@
 import Link from 'next/link';
 import { useCallback, useMemo, useState } from 'react';
 import { Dialog } from '@/components/Dialog';
+import { Say } from '@/components/Say';
 import { useLdrawBoxes } from '@/hooks/useLdrawBoxes';
+import { useWords } from '@/hooks/useLocale';
+import { useSaid } from '@/hooks/useSaid';
+import type { WordKey, Words } from '@/lib/i18n/words';
 import { PORTS, type PortName } from '@/lib/blocks/pybricks';
 import {
   applyModel,
@@ -34,24 +38,80 @@ import { robotMotion } from '@/lib/robots/motion';
 import { ModelDrawing } from './ModelDrawing';
 import { ModelView3d } from './ModelView3d';
 
-const FACING_WORDS: Record<FoundSensor['facing'], string> = {
-  down: 'looking down',
-  up: 'looking up',
-  forward: 'looking forward',
-  backward: 'looking backward',
-  left: 'looking left',
-  right: 'looking right',
+const FACING_WORDS: Record<FoundSensor['facing'], WordKey> = {
+  down: 'model.looks.down',
+  up: 'model.looks.up',
+  forward: 'model.looks.forward',
+  backward: 'model.looks.backward',
+  left: 'model.looks.left',
+  right: 'model.looks.right',
 };
 
 /** Where a part is, in words: "80 mm ahead, 12 mm to the left". */
-function whereWords(xMm: number, yMm: number): string {
+function whereWords(words: Words, xMm: number, yMm: number): string {
   const along =
-    Math.abs(xMm) < 1 ? 'at the wheels' : `${Math.abs(xMm)} mm ${xMm > 0 ? 'ahead' : 'behind'}`;
+    Math.abs(xMm) < 1
+      ? words('model.atWheels')
+      : words(xMm > 0 ? 'model.ahead' : 'model.behind', { mm: Math.abs(xMm) });
   const side =
     Math.abs(yMm) < 1
-      ? 'in the middle'
-      : `${Math.abs(yMm)} mm to the ${yMm > 0 ? 'left' : 'right'}`;
-  return `${along}, ${side}`;
+      ? words('model.inMiddle')
+      : words(yMm > 0 ? 'model.toLeft' : 'model.toRight', { mm: Math.abs(yMm) });
+  return words('model.where', { along, side });
+}
+
+/** The parts' names (src/lib/ldraw/parts.ts) and the front's reasons, by their English. */
+const PART_NAMES: Readonly<Record<string, WordKey>> = {
+  'SPIKE Prime hub': 'model.part.hub',
+  'Robot Inventor hub': 'model.part.inventorHub',
+  'Large motor': 'model.part.large',
+  'Medium motor': 'model.part.medium',
+  'Small motor': 'model.part.small',
+  'Colour sensor': 'model.part.colour',
+  'Distance sensor': 'model.part.distance',
+  'Force sensor': 'model.part.force',
+  Wheel: 'model.part.wheel',
+  'Wheel 56 mm': 'model.part.wheel56',
+  'Wheel 88 mm': 'model.part.wheel88',
+};
+const FRONT_REASONS: Readonly<Record<string, WordKey>> = {
+  'MatPilot could not tell which way is the front.': 'model.reason.unknown',
+  'The distance sensor looks this way.': 'model.reason.distance',
+  'The colour sensor is on this side.': 'model.reason.colour',
+  'The colour sensors are on this side.': 'model.reason.colours',
+  'The body is longer on this side of the wheels.': 'model.reason.body',
+  'You turned it round.': 'model.reason.turned',
+};
+/** Words of the language shown for an English name a table knows, else the name as it is. */
+const named = (words: Words, table: Readonly<Record<string, WordKey>>, english: string) =>
+  table[english] ? words(table[english]!) : english;
+
+/** A row of "What changes", by its English label (src/lib/ldraw/apply-model.ts). */
+const CHANGE_LABELS: Readonly<Record<string, WordKey>> = {
+  Width: 'model.change.width',
+  Length: 'model.change.length',
+  Height: 'model.change.height',
+  'Axle from the back': 'model.change.axle',
+  'Wheel diameter': 'robots.wheelDiameter',
+  'Wheel width': 'robots.wheelWidth',
+  'Axle track': 'robots.track',
+  'Turned-round drive motor': 'model.change.mirrored',
+  'Other motors': 'robots.otherMotors',
+  Sensors: 'robots.sensors',
+  Weight: 'model.change.weight',
+};
+
+/** A value in "What changes" (`56 mm`, `left`, `about 640 g`, `not set`) in the language shown. */
+function changeValue(words: Words, value: string): string {
+  const mm = /^(-?[\d.]+) mm$/.exec(value);
+  if (mm) return words('check.mm', { n: mm[1]! });
+  const about = /^about (\d+) g$/.exec(value);
+  if (about) return words('model.aboutGrams', { g: about[1]! });
+  const grams = /^(\d+) g$/.exec(value);
+  if (grams) return words('model.grams', { g: grams[1]! });
+  if (value === 'not set') return words('model.notSet');
+  if (value === 'left' || value === 'right') return words(`robots.facing.${value}`);
+  return value;
 }
 
 /**
@@ -61,10 +121,13 @@ function whereWords(xMm: number, yMm: number): string {
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 function MovingCheckNotes({ checks }: { checks: readonly MovingCheck[] }) {
+  const words = useWords();
   const unchecked = checks.reduce((sum, check) => sum + check.unchecked, 0);
   const notChecked =
     unchecked > 0
-      ? ` ${unchecked === 1 ? 'One of their parts was' : `${unchecked} of their parts were`} not checked: MatPilot has the holes of the SPIKE Prime and Technic parts only.`
+      ? unchecked === 1
+        ? words('model.uncheckedOne')
+        : words('model.uncheckedMany', { n: unchecked })
       : '';
   const problems = checks.flatMap((check) =>
     check.problems.map((problem) => ({ submodel: check.submodel, problem })),
@@ -72,14 +135,14 @@ function MovingCheckNotes({ checks }: { checks: readonly MovingCheck[] }) {
   if (problems.length === 0) {
     return (
       <p className="field-hint" data-testid="model-moving-check" data-result="ok">
-        Checked by the holes in its parts: each moving part turns with its axle, and a motor turns
-        it.{notChecked}
+        {words('model.checkedOk')}
+        {notChecked && ` ${notChecked}`}
       </p>
     );
   }
   return (
     <div className="notice notice-warn" data-testid="model-moving-check" data-result="problems">
-      <p>As built, this would not turn as the page shows it:</p>
+      <p>{words('model.checkProblems')}</p>
       <ul>
         {problems.map(({ submodel, problem }) => (
           <li key={`${submodel} ${problem}`}>
@@ -87,7 +150,7 @@ function MovingCheckNotes({ checks }: { checks: readonly MovingCheck[] }) {
           </li>
         ))}
       </ul>
-      {notChecked && <p>{notChecked.trim()}</p>}
+      {notChecked && <p>{notChecked}</p>}
     </div>
   );
 }
@@ -103,6 +166,7 @@ function Port({
   onChange: (port: PortName) => void;
   testId: string;
 }) {
+  const words = useWords();
   return (
     <label className="model-port">
       <span className="visually-hidden">{label}</span>
@@ -114,7 +178,7 @@ function Port({
       >
         {PORTS.map((port) => (
           <option key={port} value={port}>
-            Port {port}
+            {words('robots.portN', { port })}
           </option>
         ))}
       </select>
@@ -136,6 +200,8 @@ export function ModelDialog({
   onApply: (robot: RobotProfile) => void;
   onClose: () => void;
 }) {
+  const words = useWords();
+  const sayIt = useSaid();
   const boxes = useLdrawBoxes();
   const [file, setFile] = useState<{ fileName: string; text: string } | null>(
     robot.model ? { fileName: robot.model.fileName, text: robot.model.text } : null,
@@ -212,17 +278,15 @@ export function ModelDialog({
     const head = await picked.slice(0, 4).text();
     const kind = modelFileKind(picked.name, head);
     if (kind === 'studio') {
-      setFileError(
-        'This is a BrickLink Studio file (.io). In Studio, choose File → Export As → LDraw (.ldr or .mpd), then choose that file here.',
-      );
+      setFileError(words('model.studioFile'));
       return;
     }
     if (kind === 'other') {
-      setFileError('Choose an LDraw model: a .ldr or .mpd file.');
+      setFileError(words('model.notLdraw'));
       return;
     }
     if (picked.size > MAX_MODEL_BYTES) {
-      setFileError('This model file is too big (over 1 MB) for MatPilot.');
+      setFileError(words('model.tooBig'));
       return;
     }
     setFile({ fileName: picked.name, text: await picked.text() });
@@ -239,24 +303,35 @@ export function ModelDialog({
     : [];
 
   return (
-    <Dialog title="Make it from a LEGO® model" onClose={onClose} testId="model-dialog">
+    <Dialog title={words('model.title')} onClose={onClose} testId="model-dialog">
       <div className="calibrate model-dialog">
         <p className="field-hint">
-          Build your robot in{' '}
-          <a href={STUDIO.download} target="_blank" rel="noopener" data-testid="model-studio-link">
-            BrickLink Studio
-          </a>{' '}
-          (free), then choose <strong>File → Export As</strong> and save it as{' '}
-          <strong>LDraw (.ldr or .mpd)</strong> (
-          <a href={STUDIO.exportHelp} target="_blank" rel="noopener">
-            Studio’s help
-          </a>
-          ). Choose that file here: MatPilot measures the robot, finds its wheels, motors and
-          sensors, and you give each motor and sensor its port. LeoCAD and LDCad save LDraw files
-          too. <Link href="/docs/robots#lego-model">How it works, with pictures</Link>
+          <Say
+            k="model.intro"
+            slots={{
+              studio: (
+                <a
+                  href={STUDIO.download}
+                  target="_blank"
+                  rel="noopener"
+                  data-testid="model-studio-link"
+                >
+                  BrickLink Studio
+                </a>
+              ),
+              export: <strong>File → Export As</strong>,
+              ldraw: <strong>LDraw (.ldr or .mpd)</strong>,
+              help: (
+                <a href={STUDIO.exportHelp} target="_blank" rel="noopener">
+                  {words('model.studioHelp')}
+                </a>
+              ),
+              how: <Link href="/docs/robots#lego-model">{words('model.how')}</Link>,
+            }}
+          />
         </p>
         <label className="button model-file">
-          {file ? 'Choose another model…' : 'Choose a model…'}
+          {file ? words('model.chooseAnother') : words('model.choose')}
           <input
             type="file"
             accept=".ldr,.mpd,.io,.dat"
@@ -274,7 +349,7 @@ export function ModelDialog({
           </p>
         )}
         {file && boxes.status === 'loading' && (
-          <p className="field-hint">Loading the LEGO® parts’ sizes…</p>
+          <p className="field-hint">{words('model.loadingSizes')}</p>
         )}
         {file && boxes.status === 'error' && (
           <p className="notice notice-error" role="alert">
@@ -290,9 +365,17 @@ export function ModelDialog({
         {found && picked && next && file && (
           <>
             <p className="field-hint" data-testid="model-summary">
-              <strong>{file.fileName}</strong>: {found.partCount} parts
-              {result?.ok && result.submodels > 0 ? `, in ${result.submodels + 1} models` : ''}
-              {found.hub ? `, with a ${found.hub}` : ''}.
+              <strong>{file.fileName}</strong>:{' '}
+              {words('model.summary', {
+                n: found.partCount,
+                models:
+                  result?.ok && result.submodels > 0
+                    ? words('model.inModels', { n: result.submodels + 1 })
+                    : '',
+                hub: found.hub
+                  ? words('model.withHub', { hub: named(words, PART_NAMES, found.hub) })
+                  : '',
+              })}
             </p>
             {boxes.status === 'ready' && (
               <ModelView3d
@@ -310,7 +393,7 @@ export function ModelDialog({
             <ModelDrawing robot={found} warn={balance?.warn ?? false} />
             <div className="model-front">
               <span data-testid="model-front">
-                The front is up in the picture from above. {found.front.reason}
+                {words('model.front')} {named(words, FRONT_REASONS, found.front.reason)}
               </span>
               <button
                 type="button"
@@ -318,37 +401,52 @@ export function ModelDialog({
                 onClick={() => setTurned((value) => !value)}
                 data-testid="model-turn"
               >
-                Turn the front round
+                {words('model.turnFront')}
               </button>
             </div>
 
             <section className="calibrate-step" aria-labelledby="model-found">
-              <h3 id="model-found">What MatPilot found</h3>
+              <h3 id="model-found">{words('model.found')}</h3>
               <ul className="model-found" data-testid="model-found">
                 <li>
-                  <strong>Wheels:</strong> {found.wheels.label.toLowerCase()},{' '}
-                  {found.wheels.diameterMm} mm across and {found.wheels.widthMm} mm wide,{' '}
-                  {found.wheels.trackMm} mm apart (middle to middle).
+                  <strong>{words('model.wheels')}</strong>{' '}
+                  {words('model.wheelsText', {
+                    label: named(words, PART_NAMES, found.wheels.label).toLowerCase(),
+                    d: found.wheels.diameterMm,
+                    w: found.wheels.widthMm,
+                    t: found.wheels.trackMm,
+                  })}
                 </li>
                 <li>
-                  <strong>Body:</strong> {found.body.widthMm} mm wide, {found.body.lengthMm} mm
-                  long, {found.body.heightMm} mm high; the wheels’ axle is{' '}
-                  {found.body.axleFromBackMm} mm from the back.
+                  <strong>{words('model.body')}</strong>{' '}
+                  {words('model.bodyText', {
+                    w: found.body.widthMm,
+                    l: found.body.lengthMm,
+                    h: found.body.heightMm,
+                    a: found.body.axleFromBackMm,
+                  })}
                 </li>
                 <li data-testid="model-weight">
-                  <strong>Weight:</strong> about {Math.round(found.weight.grams)} g, adding up the
-                  published weights of {found.weight.listed} parts (
-                  {Math.round(found.weight.listedGrams)} g)
-                  {found.weight.bySize > 0
-                    ? ` and ${Math.round(found.weight.bySizeGrams)} g for ${found.weight.bySize} more, by their size`
-                    : ''}
-                  {found.weight.unknown > 0
-                    ? `; ${found.weight.unknown} parts MatPilot does not know count nothing`
-                    : ''}
-                  .{' '}
+                  <strong>{words('model.weight')}</strong>{' '}
+                  {words('model.weightText', {
+                    g: Math.round(found.weight.grams),
+                    listed: found.weight.listed,
+                    listedGrams: Math.round(found.weight.listedGrams),
+                    bySize:
+                      found.weight.bySize > 0
+                        ? words('model.weightBySize', {
+                            g: Math.round(found.weight.bySizeGrams),
+                            n: found.weight.bySize,
+                          })
+                        : '',
+                    unknown:
+                      found.weight.unknown > 0
+                        ? words('model.weightUnknown', { n: found.weight.unknown })
+                        : '',
+                  })}{' '}
                   {robot.massG === null
-                    ? 'The robot takes it as its weight until you weigh it on a kitchen scale and type the real one on the Robots page.'
-                    : `The robot keeps its weight, ${robot.massG} g, as typed on the Robots page.`}
+                    ? words('model.weightTaken')
+                    : words('model.weightKept', { g: robot.massG })}
                 </li>
                 {balance && (
                   <li
@@ -356,12 +454,14 @@ export function ModelDialog({
                     data-testid="model-balance"
                     data-result={balance.warn ? 'warn' : 'ok'}
                   >
-                    <strong>{balance.warn ? 'Balance: check it.' : 'Balance:'}</strong>{' '}
+                    <strong>
+                      {balance.warn ? words('model.balanceWarn') : words('model.balance')}
+                    </strong>{' '}
                     {balance.text}
                   </li>
                 )}
               </ul>
-              <h4>Ports</h4>
+              <h4>{words('model.ports')}</h4>
               <ul className="model-ports">
                 {(['left', 'right'] as const).map((side) => {
                   const index = found.motors.findIndex((motor) => motor.drives === side);
@@ -370,14 +470,18 @@ export function ModelDialog({
                     <li key={side}>
                       <span className="model-tag-chip">{side === 'left' ? 'L' : 'R'}</span>
                       <span>
-                        {side === 'left' ? 'Left' : 'Right'} wheel:{' '}
-                        {motor ? motor.label.toLowerCase() : 'no motor found'}
-                        {found.drive.mirrored === side && motor
-                          ? ' (turned round: it turns the other way to go forward)'
-                          : ''}
+                        {words(side === 'left' ? 'model.leftWheel' : 'model.rightWheel', {
+                          motor: motor
+                            ? named(words, PART_NAMES, motor.label).toLowerCase()
+                            : words('model.noMotor'),
+                          turned:
+                            found.drive.mirrored === side && motor
+                              ? words('model.turnedRound')
+                              : '',
+                        })}
                       </span>
                       <Port
-                        label={`${side} wheel port`}
+                        label={words(side === 'left' ? 'model.leftPort' : 'model.rightPort')}
                         value={picked[side]}
                         onChange={(port) => setPicked({ [side]: port })}
                         testId={`model-port-${side}`}
@@ -389,13 +493,16 @@ export function ModelDialog({
                   <li key={`motor-${index}`}>
                     <span className="model-tag-chip">{partTag(found, 'motors', index)}</span>
                     <span>
-                      {motor.label}, {whereWords(motor.xMm, motor.yMm)}, named
+                      {words('model.motorNamed', {
+                        label: named(words, PART_NAMES, motor.label),
+                        where: whereWords(words, motor.xMm, motor.yMm),
+                      })}
                     </span>
                     <input
                       className="field-input model-motor-name"
                       value={picked.motors[n]?.name ?? ''}
                       maxLength={ROBOT_NAME_MAX_LENGTH}
-                      aria-label={`Name of ${partTag(found, 'motors', index)}`}
+                      aria-label={words('model.nameOf', { tag: partTag(found, 'motors', index) })}
                       onChange={(event) =>
                         setPicked({
                           motors: picked.motors.map((each, k) =>
@@ -406,7 +513,7 @@ export function ModelDialog({
                       data-testid={`model-motor-name-${n}`}
                     />
                     <Port
-                      label={`${partTag(found, 'motors', index)} port`}
+                      label={words('model.portOf', { tag: partTag(found, 'motors', index) })}
                       value={picked.motors[n]?.port ?? 'F'}
                       onChange={(port) =>
                         setPicked({
@@ -423,11 +530,14 @@ export function ModelDialog({
                   <li key={`sensor-${index}`}>
                     <span className="model-tag-chip">{partTag(found, 'sensors', index)}</span>
                     <span>
-                      {sensor.label}, {whereWords(sensor.xMm, sensor.yMm)},{' '}
-                      {FACING_WORDS[sensor.facing]}
+                      {words('model.sensorAt', {
+                        label: named(words, PART_NAMES, sensor.label),
+                        where: whereWords(words, sensor.xMm, sensor.yMm),
+                        facing: words(FACING_WORDS[sensor.facing]),
+                      })}
                     </span>
                     <Port
-                      label={`${partTag(found, 'sensors', index)} port`}
+                      label={words('model.portOf', { tag: partTag(found, 'sensors', index) })}
                       value={picked.sensors[index] ?? 'F'}
                       onChange={(port) =>
                         setPicked({
@@ -450,21 +560,15 @@ export function ModelDialog({
 
             {names.length > 0 && (
               <section className="calibrate-step" aria-labelledby="model-moving">
-                <h3 id="model-moving">Moving parts</h3>
-                <p className="field-hint">
-                  Each submodel of the model is listed here. For one that a motor turns, such as an
-                  arm or a claw’s finger, put its origin on the axle in Studio, then choose the
-                  motor, the axis it turns about, and the gear ratio: how far it turns for each
-                  degree of the motor (−1 for a gear of the same size meshed with the motor’s). With
-                  physics on, a run turns it, and a part that presses on something stalls its motor.
-                </p>
+                <h3 id="model-moving">{words('model.moving')}</h3>
+                <p className="field-hint">{words('model.movingText')}</p>
                 <table className="model-changes model-moving" data-testid="model-moving">
                   <thead>
                     <tr>
-                      <th>Submodel</th>
-                      <th>Moved by</th>
-                      <th>Turns about</th>
-                      <th>Gear ratio</th>
+                      <th>{words('model.submodel')}</th>
+                      <th>{words('model.movedBy')}</th>
+                      <th>{words('model.turnsAbout')}</th>
+                      <th>{words('model.gearRatio')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -478,7 +582,7 @@ export function ModelDialog({
                           <td>
                             <select
                               className="field-input"
-                              aria-label={`What turns ${name}`}
+                              aria-label={words('model.whatTurns', { name })}
                               value={setting?.port ?? ''}
                               onChange={(event) =>
                                 setPart(
@@ -490,10 +594,10 @@ export function ModelDialog({
                               }
                               data-testid={`model-moving-port-${index}`}
                             >
-                              <option value="">Nothing (it does not move)</option>
+                              <option value="">{words('model.nothing')}</option>
                               {PORTS.map((port) => (
                                 <option key={port} value={port}>
-                                  Motor {port}
+                                  {words('model.motorN', { port })}
                                 </option>
                               ))}
                             </select>
@@ -501,7 +605,7 @@ export function ModelDialog({
                           <td>
                             <select
                               className="field-input"
-                              aria-label={`The axis ${name} turns about`}
+                              aria-label={words('model.axisOf', { name })}
                               disabled={!setting}
                               value={setting?.axis ?? 'y'}
                               onChange={(event) =>
@@ -509,9 +613,9 @@ export function ModelDialog({
                               }
                               data-testid={`model-moving-axis-${index}`}
                             >
-                              <option value="x">its x axis</option>
-                              <option value="y">its y axis (up and down)</option>
-                              <option value="z">its z axis</option>
+                              <option value="x">{words('model.axisX')}</option>
+                              <option value="y">{words('model.axisY')}</option>
+                              <option value="z">{words('model.axisZ')}</option>
                             </select>
                           </td>
                           <td>
@@ -519,7 +623,7 @@ export function ModelDialog({
                               className="field-input"
                               type="number"
                               step={0.1}
-                              aria-label={`The gear ratio of ${name}`}
+                              aria-label={words('model.ratioOf', { name })}
                               disabled={!setting}
                               value={setting?.ratio ?? 1}
                               onChange={(event) => {
@@ -544,9 +648,7 @@ export function ModelDialog({
                 {checks && <MovingCheckNotes checks={checks} />}
                 {kept.length > 0 && (
                   <label className="field">
-                    <span className="field-label">
-                      Try it: turn the motors to {tryAngle}° (nothing is sent to the hub)
-                    </span>
+                    <span className="field-label">{words('model.tryIt', { deg: tryAngle })}</span>
                     <input
                       type="range"
                       min={-90}
@@ -562,38 +664,36 @@ export function ModelDialog({
             )}
 
             <section className="calibrate-step" aria-labelledby="model-changes">
-              <h3 id="model-changes">What changes on “{robot.name}”</h3>
+              <h3 id="model-changes">{words('model.changes', { name: robot.name })}</h3>
               {changes.length === 0 ? (
-                <p>Nothing: the robot already has these numbers.</p>
+                <p>{words('model.noChanges')}</p>
               ) : (
                 <table className="model-changes" data-testid="model-changes">
                   <thead>
                     <tr>
                       <th scope="col" />
-                      <th scope="col">Now</th>
-                      <th scope="col">From the model</th>
+                      <th scope="col">{words('model.now')}</th>
+                      <th scope="col">{words('model.fromModel')}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {changes.map((row) => (
                       <tr key={row.label}>
-                        <th scope="row">{row.label}</th>
-                        <td>{row.now}</td>
-                        <td>{row.next}</td>
+                        <th scope="row">
+                          {CHANGE_LABELS[row.label] ? words(CHANGE_LABELS[row.label]!) : row.label}
+                        </th>
+                        <td>{changeValue(words, row.now)}</td>
+                        <td>{changeValue(words, row.next)}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               )}
-              <p className="field-hint">
-                Its name, speeds, mass and what you measured on the floor stay. The model is kept
-                with the robot and saved in its file. Wheel sizes from a model are the parts’ drawn
-                sizes: “Measure on the floor” makes them exact.
-              </p>
+              <p className="field-hint">{words('model.stays')}</p>
               {problems.length > 0 && (
                 <ul className="notice notice-error" role="alert" data-testid="model-problems">
                   {problems.map((problem) => (
-                    <li key={`${problem.field}-${problem.message}`}>{problem.message}</li>
+                    <li key={`${problem.field}-${problem.message}`}>{sayIt(problem.said)}</li>
                   ))}
                 </ul>
               )}
@@ -608,21 +708,26 @@ export function ModelDialog({
                   }}
                   data-testid="model-apply"
                 >
-                  Use these numbers
+                  {words('calibrate.use')}
                 </button>
                 <button type="button" className="button" onClick={onClose}>
-                  Cancel
+                  {words('model.cancel')}
                 </button>
               </div>
             </section>
             <p className="field-hint model-credit" data-testid="model-credit">
-              Part shapes and sizes from the{' '}
-              <a href={LDRAW.site} target="_blank" rel="noopener">
-                LDraw Parts Library
-              </a>{' '}
-              ({boxes.status === 'ready' ? boxes.table.release : 'LDraw.org'}), CC BY 4.0 and CC BY
-              2.0: see NOTICE and the <Link href="/docs/credits">Credits</Link>. BrickLink Studio is
-              the LEGO Group’s free building program; MatPilot is not made by BrickLink.
+              <Say
+                k="model.credit"
+                slots={{
+                  library: (
+                    <a href={LDRAW.site} target="_blank" rel="noopener">
+                      LDraw Parts Library
+                    </a>
+                  ),
+                  release: boxes.status === 'ready' ? boxes.table.release : 'LDraw.org',
+                  credits: <Link href="/docs/credits">{words('model.credits')}</Link>,
+                }}
+              />
             </p>
             <p className="field-hint model-credit">{TRADEMARK_DISCLAIMER}</p>
           </>

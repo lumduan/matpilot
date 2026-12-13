@@ -94,7 +94,11 @@ describe('a robot profile', () => {
       wheels: { ...base.wheels, trackMm: 30, widthMm: 40 },
     };
     expect(robotProblems(overlapping)).toEqual([
-      { field: 'wheels.trackMm', message: expect.stringContaining('overlap') as string },
+      {
+        field: 'wheels.trackMm',
+        message: expect.stringContaining('overlap') as string,
+        said: { key: 'robots.problem.overlap' },
+      },
     ]);
   });
 });

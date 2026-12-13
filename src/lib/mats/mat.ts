@@ -7,8 +7,22 @@
  * MAT frame (ADR 0016, section 2, from lumduan/wro-2026): the origin at the mat's bottom-left
  * corner, +x right, +y up, headings in degrees from +x, counter-clockwise positive.
  */
+import type { WordKey } from '../i18n/words';
+import { say, type Said } from '../learn/said';
 import type { Solid, SolidShape } from '../physics/world';
 import { MAX_MAT_LINES, readLine, type MatLine } from './lines';
+
+/**
+ * Something that went wrong with a mat, said in any language (ADR 0029): `message` is the
+ * English, `said` the sentence a page says in the language it shows.
+ */
+export class MatError extends Error {
+  readonly said: Said;
+  constructor(said: Said) {
+    super(say(said));
+    this.said = said;
+  }
+}
 
 export const MAT_FILE_FORMAT = 'matpilot-mat';
 /** 2 (2026-11-30, ADR 0020 step 13a): a solid object has a shape, a height and a weight. */
@@ -312,23 +326,27 @@ export function serializeMatFile(mat: Mat, sourceBase64: string, mediaType: stri
 
 export type ParsedMatFile =
   | { readonly ok: true; readonly mat: Mat; readonly mediaType: string; readonly base64: string }
-  | { readonly ok: false; readonly message: string };
+  /** `message` in English, `said` in any language (ADR 0029). */
+  | { readonly ok: false; readonly message: string; readonly said: Said };
+
+const unread = (key: WordKey): ParsedMatFile => ({
+  ok: false,
+  message: say({ key }),
+  said: { key },
+});
 
 export function parseMatFile(text: string): ParsedMatFile {
   let data: unknown;
   try {
     data = JSON.parse(text);
   } catch {
-    return { ok: false, message: 'This file is not a MatPilot mat (it is not JSON).' };
+    return unread('mats.file.notJson');
   }
   if (!isObject(data) || data.format !== MAT_FILE_FORMAT) {
-    return { ok: false, message: 'This file is not a MatPilot mat.' };
+    return unread('mats.file.notMat');
   }
   if (typeof data.version !== 'number' || data.version > MAT_FILE_VERSION) {
-    return {
-      ok: false,
-      message: 'This mat was saved by a newer MatPilot. Reload the page to update, then try again.',
-    };
+    return unread('mats.file.newer');
   }
   const mat = readMat(data.mat);
   const source = isObject(data.source) ? data.source : null;
@@ -338,7 +356,7 @@ export function parseMatFile(text: string): ParsedMatFile {
     typeof source.base64 !== 'string' ||
     typeof source.mediaType !== 'string'
   ) {
-    return { ok: false, message: 'The mat in this file is damaged.' };
+    return unread('mats.file.damaged');
   }
   return { ok: true, mat, mediaType: source.mediaType, base64: source.base64 };
 }

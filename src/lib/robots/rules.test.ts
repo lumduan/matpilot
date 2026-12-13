@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { say } from '../learn/said';
 import { newRobot, type RobotProfile } from './profile';
 import { WRO_2026_ROBOMISSION_ELEMENTARY as WRO, robotChecks, turnedSize } from './rules';
 import { footprint, turningRadius } from './shape';
@@ -39,6 +40,15 @@ describe('the WRO 2026 RoboMission checks', () => {
       ],
     };
     expect(at(0, big)).toEqual({ envelope: false, start: true, mass: false, motors: false });
+  });
+
+  it('say what they check, in English and in Thai (ADR 0029)', () => {
+    const [envelope, start] = robotChecks(robot, WRO, 0);
+    expect(say(envelope!.label)).toBe('Fits a 250 mm cube before the start');
+    expect(say(envelope!.detail)).toBe('160 mm wide, 200 mm long, 120 mm high (rule 5.1).');
+    expect(say(start!.detail)).toBe('Takes 160 mm × 200 mm of the 250 mm square.');
+    const thai = { locale: 'th' as const, label: (name: string) => name, version: () => '' };
+    expect(say(envelope!.label, thai)).toBe('ก่อนเริ่ม ใส่ในกล่องลูกบาศก์ขนาด 250 มม. ได้');
   });
 
   it('turn a footprint like the start-area rule of wro-2026', () => {

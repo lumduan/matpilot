@@ -13,6 +13,8 @@
  */
 import type { PortName } from '../blocks/pybricks';
 import type { Point } from '../geometry/rect';
+import type { WordKey } from '../i18n/words';
+import { say, type Said } from '../learn/said';
 import { DEFAULT_LINE } from '../robots/line-program';
 import {
   hsvReflected,
@@ -105,9 +107,21 @@ const NAMES: Readonly<Record<string, string>> = {
   NONE: 'Black line',
 };
 
+/** The names a picked line is given, as keys of the words' tables (ADR 0029). */
+export const LINE_NAME_KEYS: Readonly<Record<string, WordKey>> = {
+  'Red line': 'lines.name.red',
+  'Yellow line': 'lines.name.yellow',
+  'Green line': 'lines.name.green',
+  'Blue line': 'lines.name.blue',
+  'White line': 'lines.name.white',
+  'Black line': 'lines.name.black',
+  Line: 'lines.name.line',
+};
+
 export type PickedLine =
   | { readonly ok: true; readonly line: Omit<MatLine, 'id'> }
-  | { readonly ok: false; readonly message: string };
+  /** `message` in English, `said` in any language (ADR 0029). */
+  | { readonly ok: false; readonly message: string; readonly said: Said };
 
 /**
  * The line under a tap on the mat's picture: its colour (over the sensor's spot), the mat's colour
@@ -130,10 +144,8 @@ export function pickLine(pixels: MatPixels, at: Point): PickedLine {
     }
   }
   if (far < 30) {
-    return {
-      ok: false,
-      message: 'Only one colour is here. Tap on the line itself, where it meets the mat.',
-    };
+    const said: Said = { key: 'lines.oneColour' };
+    return { ok: false, message: say(said), said };
   }
   return {
     ok: true,

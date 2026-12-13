@@ -4,9 +4,11 @@ import { useState } from 'react';
 import { Dialog } from '@/components/Dialog';
 import { ConnectButton } from '@/components/hub/ConnectButton';
 import { linkSummary, programSummary } from '@/components/hub/status';
+import { Say } from '@/components/Say';
 import { useHubRunner } from '@/hooks/useHubRunner';
+import { useWords } from '@/hooks/useLocale';
 import type { PortName } from '@/lib/blocks/pybricks';
-import type { LineReading, MatLine } from '@/lib/mats/lines';
+import { LINE_NAME_KEYS, type LineReading, type MatLine } from '@/lib/mats/lines';
 import { downSensors } from '@/lib/mats/path';
 import type { RobotProfile } from '@/lib/robots/profile';
 
@@ -28,6 +30,8 @@ export function MeasureLineDialog({
   onSave: (reading: LineReading) => void;
   onClose: () => void;
 }) {
+  const words = useWords();
+  const name = LINE_NAME_KEYS[line.name] ? words(LINE_NAME_KEYS[line.name]!) : line.name;
   const runner = useHubRunner({ liveDevices: true });
   const { connection, live } = runner;
   const ports = [...downSensors(robot).keys()];
@@ -40,30 +44,21 @@ export function MeasureLineDialog({
   const device = port ? (live.snapshot.reading?.ports[port] ?? null) : null;
   const value = device?.kind === 'color' ? device.reflection : null;
   const reading = !ready
-    ? 'Connect the hub to read the sensor.'
+    ? words('lines.connect')
     : !live.enabled
-      ? 'Live values are turned off.'
+      ? words('lines.liveOff')
       : value === null
         ? port
-          ? `Waiting for the colour sensor on port ${port}…`
+          ? words('lines.waiting', { port })
           : ''
         : null;
 
   return (
-    <Dialog
-      title={`Measure “${line.name}” on the real mat`}
-      onClose={onClose}
-      testId="measure-line"
-    >
+    <Dialog title={words('lines.measureTitle', { name })} onClose={onClose} testId="measure-line">
       <div className="measure-line">
-        <p className="field-hint">
-          Put the robot on the real mat. MatPilot reads its colour sensor through the hub; nothing
-          moves. The readings are kept with this line, for the robot “{robot.name}”.
-        </p>
+        <p className="field-hint">{words('lines.measureIntro', { name: robot.name })}</p>
         {ports.length === 0 ? (
-          <p className="notice notice-warn">
-            This robot has no colour sensor looking down. Add one on the Robots page.
-          </p>
+          <p className="notice notice-warn">{words('lines.noSensor')}</p>
         ) : (
           <>
             <div className="calibrate-hub">
@@ -83,12 +78,12 @@ export function MeasureLineDialog({
                 className="button button-small"
                 onClick={() => live.setEnabled(true)}
               >
-                Turn on live values
+                {words('lines.liveOn')}
               </button>
             )}
             {ports.length > 1 && (
               <label className="field">
-                <span className="field-label">Sensor</span>
+                <span className="field-label">{words('robots.sensor')}</span>
                 <select
                   className="field-input"
                   value={port ?? ''}
@@ -97,7 +92,7 @@ export function MeasureLineDialog({
                 >
                   {ports.map((each) => (
                     <option key={each} value={each}>
-                      port {each}
+                      {words('lines.port', { port: each })}
                     </option>
                   ))}
                 </select>
@@ -105,14 +100,15 @@ export function MeasureLineDialog({
             )}
             <p className="measure-line-now" aria-live="polite" data-testid="measure-line-now">
               {reading ?? (
-                <>
-                  Sensor {port} reads <strong>{value} %</strong> now.
-                </>
+                <Say
+                  k="lines.readsNow"
+                  slots={{ port: port ?? '', value: <strong>{value} %</strong> }}
+                />
               )}
             </p>
             <ol className="measure-line-steps">
               <li>
-                Put sensor {port} over the line.{' '}
+                {words('lines.overLine', { port: port ?? '' })}{' '}
                 <button
                   type="button"
                   className="button button-small"
@@ -120,12 +116,12 @@ export function MeasureLineDialog({
                   onClick={() => setOnLine(value)}
                   data-testid="measure-line-read-line"
                 >
-                  Read
+                  {words('lines.read')}
                 </button>{' '}
                 {onLine !== null && <strong>{onLine} %</strong>}
               </li>
               <li>
-                Put it over the mat beside the line.{' '}
+                {words('lines.overMat')}{' '}
                 <button
                   type="button"
                   className="button button-small"
@@ -133,16 +129,13 @@ export function MeasureLineDialog({
                   onClick={() => setOnMat(value)}
                   data-testid="measure-line-read-mat"
                 >
-                  Read
+                  {words('lines.read')}
                 </button>{' '}
                 {onMat !== null && <strong>{onMat} %</strong>}
               </li>
             </ol>
             {onLine !== null && onMat !== null && Math.abs(onMat - onLine) < 20 && (
-              <p className="notice notice-warn">
-                The two readings are close: the sensor may not tell this line from the mat. Check
-                that the sensor was over the line, then over the mat.
-              </p>
+              <p className="notice notice-warn">{words('lines.closeReadings')}</p>
             )}
             <div className="button-row">
               <button
@@ -162,10 +155,10 @@ export function MeasureLineDialog({
                 }}
                 data-testid="measure-line-save"
               >
-                Use these readings
+                {words('lines.use')}
               </button>
               <button type="button" className="button" onClick={onClose}>
-                Cancel
+                {words('model.cancel')}
               </button>
             </div>
           </>
