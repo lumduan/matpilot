@@ -8,6 +8,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
+import { useWords } from '@/hooks/useLocale';
 import { contains, type Point, type Polygon } from '@/lib/geometry/rect';
 import type { Mat, MatArea, MatPlacement } from '@/lib/mats/mat';
 import { driveFromHandle, turnOnDial } from '@/lib/mats/path-handles';
@@ -182,6 +183,7 @@ export function MatView({
     readonly ends: readonly { readonly xMm: number; readonly yMm: number }[];
   } | null;
 }) {
+  const words = useWords();
   const host = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -585,7 +587,11 @@ export function MatView({
         height={size.height}
         tabIndex={0}
         role="application"
-        aria-label={`The mat “${mat.name}”, ${Math.round(W)} × ${Math.round(H)} mm. Arrow keys move the robot (Shift: 10 mm), [ and ] turn it (Shift: 15°).`}
+        aria-label={words('mats.viewLabel', {
+          name: mat.name,
+          width: Math.round(W),
+          height: Math.round(H),
+        })}
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}
@@ -779,7 +785,9 @@ export function MatView({
                     dominantBaseline="central"
                     data-testid="mat-dial-label"
                   >
-                    {degrees < 0 ? '↺' : '↻'} {Math.abs(degrees)}° {degrees < 0 ? 'left' : 'right'}
+                    {words(degrees < 0 ? 'mats.dialLeft' : 'mats.dialRight', {
+                      deg: Math.abs(degrees),
+                    })}
                   </text>
                 </>
               );
@@ -825,7 +833,9 @@ export function MatView({
                     dominantBaseline="central"
                     data-testid="mat-stretch-label"
                   >
-                    {Math.abs(stretch.mm)} mm{stretch.mm < 0 ? ' back' : ''}
+                    {words(stretch.mm < 0 ? 'mats.stretchBack' : 'check.mm', {
+                      n: Math.abs(stretch.mm),
+                    })}
                   </text>
                 </>
               );
@@ -972,17 +982,17 @@ export function MatView({
           <g className="mat-ruler" data-testid="mat-ruler">
             <line x1={s(ruler.from).x} y1={s(ruler.from).y} x2={s(ruler.to).x} y2={s(ruler.to).y} />
             <text x={s(ruler.to).x + px(8)} y={s(ruler.to).y - px(8)} fontSize={font}>
-              {Math.round(rulerLength)} mm, {Math.round(rulerAngle)}°
+              {words('mats.ruler', { mm: Math.round(rulerLength), deg: Math.round(rulerAngle) })}
             </text>
           </g>
         )}
       </svg>
-      <div className="mat-zoom" role="group" aria-label="Zoom">
+      <div className="mat-zoom" role="group" aria-label={words('mats.zoom')}>
         <button
           type="button"
           className="icon-button"
           onClick={() => zoomAt(1.4, { x: size.width / 2, y: size.height / 2 })}
-          title="Zoom in"
+          title={words('mats.zoomIn')}
         >
           +
         </button>
@@ -990,7 +1000,7 @@ export function MatView({
           type="button"
           className="icon-button"
           onClick={() => zoomAt(1 / 1.4, { x: size.width / 2, y: size.height / 2 })}
-          title="Zoom out"
+          title={words('mats.zoomOut')}
         >
           −
         </button>
@@ -1000,16 +1010,16 @@ export function MatView({
           onClick={() => setView(fit())}
           data-testid="mat-fit"
         >
-          Fit
+          {words('mats.fit')}
         </button>
       </div>
       <p className="mat-readout" aria-live="off" data-testid="mat-readout">
         {pointer
-          ? `x ${Math.round(pointer.x)} · y ${Math.round(pointer.y)} mm`
-          : `${Math.round(W)} × ${Math.round(H)} mm`}
+          ? words('mats.pointer', { x: Math.round(pointer.x), y: Math.round(pointer.y) })
+          : words('mats.size', { width: Math.round(W), height: Math.round(H) })}
         {ruler &&
           rulerLength > 0 &&
-          ` · ruler ${Math.round(rulerLength)} mm, ${Math.round(rulerAngle)}°`}
+          ` · ${words('mats.rulerReadout', { mm: Math.round(rulerLength), deg: Math.round(rulerAngle) })}`}
       </p>
     </div>
   );

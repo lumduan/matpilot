@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { useWords } from '@/hooks/useLocale';
 import type { FloorTouch, ModelBalance } from '@/lib/ldraw/balance';
 import type { Vec3 } from '@/lib/ldraw/model';
 import {
@@ -165,6 +166,7 @@ export function ModelDrawing({
   /** Its balance needs a look (./ModelDialog.tsx): the weight's mark is drawn in the warning colour. */
   warn?: boolean;
 }) {
+  const words = useWords();
   const halfTrack = robot.wheels.trackMm / 2;
   const balance: ModelBalance | null = robot.balance;
   const weight = balance?.weight ?? null;
@@ -178,7 +180,7 @@ export function ModelDrawing({
     <div className="model-drawing" data-testid="model-drawing">
       <View
         robot={robot}
-        title="From above, front up"
+        title={words('model.view.above')}
         project={(p) => ({ x: -p[1], y: -p[0] })}
         depth={(part) => Math.max(...part.corners.map((c) => c[2]))}
         tags
@@ -198,7 +200,7 @@ export function ModelDrawing({
       />
       <View
         robot={robot}
-        title="From the right side, front to the right"
+        title={words('model.view.side')}
         project={(p) => ({ x: p[0], y: -p[2] })}
         depth={(part) => -Math.min(...part.corners.map((c) => c[1]))}
         tags={false}
@@ -234,28 +236,28 @@ export function ModelDrawing({
           </>
         )}
       />
-      <ul className="model-key" aria-label="Colours">
+      <ul className="model-key" aria-label={words('model.key')}>
         <li>
-          <span className="model-swatch model-part-hub" /> Hub
+          <span className="model-swatch model-part-hub" /> {words('model.key.hub')}
         </li>
         <li>
-          <span className="model-swatch model-part-motor" /> Motor
+          <span className="model-swatch model-part-motor" /> {words('model.key.motor')}
         </li>
         <li>
-          <span className="model-swatch model-part-sensor" /> Sensor
+          <span className="model-swatch model-part-sensor" /> {words('model.key.sensor')}
         </li>
         <li>
-          <span className="model-swatch model-part-drive-wheel" /> Drive wheel
+          <span className="model-swatch model-part-drive-wheel" /> {words('model.key.wheel')}
         </li>
         <li>
-          <span className="model-swatch model-part-part" /> Other parts
+          <span className="model-swatch model-part-part" /> {words('model.key.other')}
         </li>
         {weight && (
           <li>
             <svg className="model-key-mark" viewBox="-7 -7 14 14" aria-hidden="true">
               <WeightMark at={{ x: 0, y: 0 }} size={5} warn={warn} />
             </svg>{' '}
-            Its weight
+            {words('model.key.weight')}
           </li>
         )}
         {balance?.state === 'stands' && (
@@ -263,7 +265,7 @@ export function ModelDrawing({
             <svg className="model-key-mark" viewBox="-7 -7 14 14" aria-hidden="true">
               <path className="model-touch" d="M 0 -5 l -5 9 h 10 z" />
             </svg>{' '}
-            Stands on
+            {words('model.key.stands')}
           </li>
         )}
         {tipsOnto && (
@@ -271,7 +273,7 @@ export function ModelDrawing({
             <svg className="model-key-mark" viewBox="-7 -7 14 14" aria-hidden="true">
               <circle className="model-tip" r={4.5} />
             </svg>{' '}
-            {balance?.state === 'leans' ? 'Leans onto' : 'Tips onto'}
+            {balance?.state === 'leans' ? words('model.key.leans') : words('model.key.tips')}
           </li>
         )}
       </ul>

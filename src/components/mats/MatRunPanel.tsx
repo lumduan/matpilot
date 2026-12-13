@@ -2,8 +2,11 @@
 
 import { memo, useMemo, useRef, useState } from 'react';
 import { Icon } from '@/components/Icon';
+import { Say } from '@/components/Say';
 import { MotorSoundToggle } from '@/components/SoundMenu';
+import { useWords } from '@/hooks/useLocale';
 import type { MatRun, RunState } from '@/hooks/useMatRun';
+import type { WordKey, Words } from '@/lib/i18n/words';
 import type { RunReview } from '@/lib/sim/review';
 import type { Spread } from '@/lib/sim/spread';
 import type { SimEnd } from '@/lib/sim/runner';
@@ -11,66 +14,87 @@ import { isNavLine, navTrace } from '@/lib/sim/nav-trace';
 import { NavReport } from '@/components/NavReport';
 import { TYPICAL_DRIFT, describeDrift, type DriftModel } from '@/lib/sim/drift';
 
-const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
+/** The run of a path from the Path tab, by the name the Run tab shows. */
+export const PATH_RUN_NAME = 'Drawn path';
+
+/** A time in seconds, one decimal, in the language shown. */
+const secondsIn = (words: Words, ms: number) =>
+  words('check.seconds', { n: (ms / 1000).toFixed(1) });
 const round = (value: number) => Math.round(value);
 
-function endMessage(end: SimEnd, timeMs: number, limitS: number): string {
+/** The mat's walls by name (src/lib/sim/engine.ts, WallName). */
+const WALL_WORDS: Readonly<Record<string, WordKey>> = {
+  bottom: 'matrun.wall.bottom',
+  top: 'matrun.wall.top',
+  left: 'matrun.wall.left',
+  right: 'matrun.wall.right',
+};
+
+function endMessage(words: Words, end: SimEnd, timeMs: number, limitS: number): string {
+  const seconds = (ms: number) => secondsIn(words, ms);
   switch (end.reason) {
     case 'finished':
-      return `The program ended after ${seconds(timeMs)}.`;
+      return words('matrun.end.finished', { time: seconds(timeMs) });
     case 'time':
-      return `Stopped at the time limit, ${limitS} s.`;
+      return words('matrun.end.time', { s: limitS });
     case 'unsupported':
-      return `The program uses ${end.what}, which the mat cannot run yet. The run stops there, after ${seconds(timeMs)}.`;
+      return words('matrun.end.unsupported', { what: end.what, time: seconds(timeMs) });
     case 'error':
-      return `Python stopped with an error${end.file ? ` in ${end.file}${end.line ? `, line ${end.line}` : ''}` : ''}: ${end.message}`;
+      return words('matrun.end.error', {
+        where: end.file
+          ? end.line
+            ? words('matrun.inFileLine', { file: end.file, line: end.line })
+            : words('matrun.inFile', { file: end.file })
+          : '',
+        message: end.message,
+      });
     case 'busy':
-      return 'The program kept the computer busy without waiting or moving (a loop with nothing in it?), so it was stopped.';
+      return words('matrun.end.busy');
   }
 }
 
 function Checks({ review }: { review: RunReview }) {
+  const words = useWords();
+  const seconds = (ms: number) => secondsIn(words, ms);
   const items: { ok: boolean | 'note'; text: string }[] = [
     review.leftMatAt === null
-      ? { ok: true, text: 'Stayed on the mat' }
-      : { ok: false, text: `Left the mat at ${seconds(review.leftMatAt)}` },
+      ? { ok: true, text: words('matrun.stayed') }
+      : { ok: false, text: words('matrun.leftMat', { time: seconds(review.leftMatAt) }) },
     // The mat's walls stop the robot (ADR 0021): wanted when it squares up, or a sign it drove
     // too far.
     ...review.walls.map((each) => ({
       ok: 'note' as const,
-      text: `Met the ${each.wall} wall at ${seconds(each.at)}: the wall stopped it`,
+      text: words('matrun.metWall', {
+        wall: WALL_WORDS[each.wall] ? words(WALL_WORDS[each.wall]!) : each.wall,
+        time: seconds(each.at),
+      }),
     })),
     ...review.happened.map((each) => ({
       ok: 'note' as const,
-      text: `${each.text} at ${seconds(each.at)}`,
+      text: words('matrun.happened', { what: each.text, time: seconds(each.at) }),
     })),
     ...review.objectsIn.map((each) => ({
       ok: true,
-      text: `“${each.object}” ended inside “${each.target}”`,
+      text: words('matrun.objectIn', { object: each.object, target: each.target }),
     })),
-    ...(review.heldAtEnd
-      ? [
-          {
-            ok: false,
-            text: 'The time ran out while something held the robot: its move waits until it can reach its distance, as on the hub',
-          },
-        ]
-      : []),
+    ...(review.heldAtEnd ? [{ ok: false, text: words('matrun.held') }] : []),
     ...review.touched.map((each) => ({
       ok: false,
       text:
         each.kind === 'object'
-          ? `Ran into “${each.name}” at ${seconds(each.at)} (on the mat it drives through)`
-          : `Touched “${each.name}” at ${seconds(each.at)}`,
+          ? words('matrun.ranInto', { name: each.name, time: seconds(each.at) })
+          : words('matrun.touched', { name: each.name, time: seconds(each.at) }),
     })),
     ...(review.targets > 0
       ? [
           review.endedIn.length > 0
             ? {
                 ok: true,
-                text: `Ended inside ${review.endedIn.map((name) => `“${name}”`).join(', ')}`,
+                text: words('matrun.endedIn', {
+                  names: review.endedIn.map((name) => `“${name}”`).join(', '),
+                }),
               }
-            : { ok: false, text: 'Ended outside every target' },
+            : { ok: false, text: words('matrun.endedOutside') },
         ]
       : []),
   ];
@@ -93,14 +117,15 @@ function Checks({ review }: { review: RunReview }) {
  * shows, and what it printed. Playback is on the mat itself.
  */
 export function MatRunPanel({ run }: { run: MatRun }) {
+  const words = useWords();
   const fileInput = useRef<HTMLInputElement>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const state = run.state;
   return (
-    <section className="mats-section" aria-label="Run a program" data-testid="run-panel">
-      <h2 className="mats-heading">Run a program on the mat</h2>
+    <section className="mats-section" aria-label={words('matrun.label')} data-testid="run-panel">
+      <h2 className="mats-heading">{words('matrun.title')}</h2>
       <label className="field">
-        <span className="field-label">Program</span>
+        <span className="field-label">{words('matrun.program')}</span>
         <select
           className="field-input"
           value={run.source.kind}
@@ -111,10 +136,17 @@ export function MatRunPanel({ run }: { run: MatRun }) {
         >
           <option value="blocks">
             {run.handoff
-              ? `On the Blocks page: ${run.handoff.name}`
-              : 'On the Blocks page (none yet)'}
+              ? words('matrun.fromBlocks', { name: run.handoff.name })
+              : words('matrun.fromBlocksNone')}
           </option>
-          {run.source.kind === 'file' && <option value="file">File: {run.source.name}</option>}
+          {run.source.kind === 'file' && (
+            <option value="file">
+              {words('matrun.file', {
+                name:
+                  run.source.name === PATH_RUN_NAME ? words('matrun.drawnPath') : run.source.name,
+              })}
+            </option>
+          )}
         </select>
       </label>
       <input
@@ -132,7 +164,7 @@ export function MatRunPanel({ run }: { run: MatRun }) {
         data-testid="run-file-input"
       />
       <button type="button" className="link-button" onClick={() => fileInput.current?.click()}>
-        Load a program file…
+        {words('matrun.loadFile')}
       </button>
       {fileError && <p className="notice notice-error">{fileError}</p>}
       <label className="field-check" data-testid="run-physics-field">
@@ -143,7 +175,10 @@ export function MatRunPanel({ run }: { run: MatRun }) {
           data-testid="run-physics"
         />
         <span>
-          <strong>Physics</strong>: solid objects and stalls
+          <Say
+            k="matrun.physics"
+            slots={{ name: <strong>{words('matrun.physicsName')}</strong> }}
+          />
         </span>
       </label>
       <label className="field-check" data-testid="run-drift-field">
@@ -154,31 +189,18 @@ export function MatRunPanel({ run }: { run: MatRun }) {
           data-testid="run-drift"
         />
         <span>
-          <strong>Drive like a real robot</strong>: a little off, as real ones are
+          <Say k="matrun.real" slots={{ name: <strong>{words('matrun.realName')}</strong> }} />
         </span>
       </label>
       {run.realRobot && <DriftHint drift={run.robotDrift} />}
       <p className="field-hint" data-testid="run-hint">
-        It runs the program’s own Python for at most {run.seconds} s, starting where the robot
-        stands.{' '}
-        {run.realRobot
-          ? 'The robot drifts as a real one does, and never slips.'
-          : 'The robot moves exactly as told, with no slipping.'}{' '}
-        The mat’s walls stop it (unless the Mat tab says the mat has none), and it turns flat
-        against a wall it pushes into.{' '}
-        {run.physics ? (
-          <>
-            The solid objects you mark are solid too: it pushes the ones with a weight and stops at
-            the fixed ones. Where something stops it, its wheels stop and its motors stall, as on
-            the hub, so “run until it stalls” works, and a move that cannot reach its distance keeps
-            the program waiting.
-          </>
-        ) : (
-          <>It drives through the objects you mark, and nothing stalls.</>
-        )}{' '}
-        Its sensors read the mat: the colour sensor sees the picture under it (a guess at what the
-        real one would see, so set numbers on the real mat), the distance sensor sees the mat’s
-        edges and the solid objects you mark, and a touch sensor presses against them.
+        {[
+          words('matrun.hint.time', { s: run.seconds }),
+          run.realRobot ? words('matrun.hint.drifts') : words('matrun.hint.exact'),
+          words('matrun.hint.walls'),
+          run.physics ? words('matrun.hint.physics') : words('matrun.hint.noPhysics'),
+          words('matrun.hint.sensors'),
+        ].join(' ')}
       </p>
       <div className="button-row">
         <button
@@ -189,16 +211,16 @@ export function MatRunPanel({ run }: { run: MatRun }) {
           data-testid="run-start"
         >
           {state.kind === 'running' ? (
-            'Running…'
+            words('level.running')
           ) : (
             <>
-              <Icon name="play" /> Run on the mat
+              <Icon name="play" /> {words('matrun.run')}
             </>
           )}
         </button>
         {state.kind === 'done' && (
           <button type="button" className="button" onClick={run.reset} data-testid="run-reset">
-            Back to the start
+            {words('matrun.reset')}
           </button>
         )}
       </div>
@@ -230,6 +252,7 @@ export function MatRunPanel({ run }: { run: MatRun }) {
  * path): the error, or the result and the way back to the start.
  */
 export function RunSummary({ run }: { run: MatRun }) {
+  const words = useWords();
   const state = run.state;
   if (state.kind === 'error') {
     return (
@@ -248,7 +271,7 @@ export function RunSummary({ run }: { run: MatRun }) {
           onClick={run.reset}
           data-testid="run-reset"
         >
-          Back to the start
+          {words('matrun.reset')}
         </button>
       </div>
       <RunResult
@@ -273,12 +296,13 @@ export function PlaybackBar({
   view3d: boolean;
   onView3d: (on: boolean) => void;
 }) {
+  const words = useWords();
   if (run.state.kind !== 'done') return null;
   return (
     <div
       className="mat-playback"
       role="group"
-      aria-label="Play back the run"
+      aria-label={words('matrun.playback')}
       data-testid="playback"
     >
       <button
@@ -289,11 +313,11 @@ export function PlaybackBar({
       >
         {run.playing ? (
           <>
-            <Icon name="pause" /> Pause
+            <Icon name="pause" /> {words('level.pause')}
           </>
         ) : (
           <>
-            <Icon name="play" /> Play
+            <Icon name="play" /> {words('matrun.play')}
           </>
         )}
       </button>
@@ -302,10 +326,10 @@ export function PlaybackBar({
         className="button button-small"
         aria-pressed={view3d}
         onClick={() => onView3d(!view3d)}
-        title={view3d ? 'Back to the view from above' : 'Watch the run in 3D'}
+        title={view3d ? words('matrun.view2dTitle') : words('matrun.view3dTitle')}
         data-testid="playback-3d"
       >
-        {view3d ? 'From above' : '3D'}
+        {view3d ? words('level.camera.above') : '3D'}
       </button>
       <input
         type="range"
@@ -314,17 +338,17 @@ export function PlaybackBar({
         step={20}
         value={run.time}
         onChange={(event) => run.seek(Number(event.target.value))}
-        aria-label="Time"
+        aria-label={words('matrun.time')}
         data-testid="playback-time"
       />
       <span className="mat-playback-time" data-testid="playback-text">
-        {seconds(run.time)} / {seconds(run.end)}
+        {secondsIn(words, run.time)} / {secondsIn(words, run.end)}
       </span>
       <select
         className="mat-playback-speed"
         value={run.speed}
         onChange={(event) => run.setSpeed(Number(event.target.value))}
-        aria-label="Speed"
+        aria-label={words('path.bar.speed')}
       >
         {[1, 2, 4, 8].map((speed) => (
           <option key={speed} value={speed}>
@@ -338,8 +362,10 @@ export function PlaybackBar({
 }
 
 /** One drift figure, and whether it is the robot's own or the typical one. */
-const driftFigure = (value: number | null, typical: number, unit: string) =>
-  value === null ? `${typical}${unit} (typical, not measured)` : `${value}${unit}`;
+const driftFigure = (words: Words, value: number | null, typical: number, unit: WordKey) =>
+  value === null
+    ? words('matrun.typical', { figure: words(unit, { n: typical }) })
+    : words(unit, { n: value });
 
 /**
  * What "drive like a real robot" does (ADR 0027, step 17a; src/lib/sim/drift.ts): each Run is
@@ -350,31 +376,42 @@ function DriftHint({
 }: {
   drift: { readonly perMetreMm: number | null; readonly per90Deg: number | null } | null;
 }) {
+  const words = useWords();
   return (
     <p className="field-hint" data-testid="run-drift-hint">
-      Each Run is another robot, a little off as real ones are: by the robot’s drift,{' '}
-      {driftFigure(drift?.perMetreMm ?? null, TYPICAL_DRIFT.perMetreMm, ' mm per metre')} and{' '}
-      {driftFigure(drift?.per90Deg ?? null, TYPICAL_DRIFT.per90Deg, '° per 90° turn')}, with a new
-      seed each Run. Its motors and the drive base report what its wheels turned, so they drift from
-      where it really is; the hub’s gyro is typically within 1° per full turn. Measure the drift on
-      the Robots page.
+      {words('matrun.driftHint', {
+        metre: driftFigure(
+          words,
+          drift?.perMetreMm ?? null,
+          TYPICAL_DRIFT.perMetreMm,
+          'matrun.perMetre',
+        ),
+        turn: driftFigure(words, drift?.per90Deg ?? null, TYPICAL_DRIFT.per90Deg, 'matrun.per90'),
+      })}
     </p>
   );
 }
 
 /** The robot a run that drove like a real robot was (src/lib/sim/drift.ts). */
 function DriftRobot({ drift }: { drift: DriftModel }) {
-  const from = [
-    driftFigure(
+  const words = useWords();
+  const from = words('matrun.and', {
+    a: driftFigure(
+      words,
       drift.measured.perMetre ? drift.perMetreMm : null,
       drift.perMetreMm,
-      ' mm per metre',
+      'matrun.perMetre',
     ),
-    driftFigure(drift.measured.per90 ? drift.per90Deg : null, drift.per90Deg, '° per 90° turn'),
-  ].join(' and ');
+    b: driftFigure(
+      words,
+      drift.measured.per90 ? drift.per90Deg : null,
+      drift.per90Deg,
+      'matrun.per90',
+    ),
+  });
   return (
     <div className="field-hint" data-testid="run-drift-robot">
-      <p>{`This Run’s robot (seed ${drift.seed}), drawn from ${from}:`}</p>
+      <p>{words('matrun.driftRobot', { seed: drift.seed, from })}</p>
       <ul>
         {describeDrift(drift).map((text) => (
           <li key={text}>{text}</li>
@@ -394,20 +431,23 @@ function SpreadReport({
   show: boolean;
   onShow: (show: boolean) => void;
 }) {
+  const words = useWords();
   if (!spread) {
     return (
       <p className="field-hint" data-testid="run-spread">
-        A real robot does not end exactly here. To see where it may end, give the robot its drift on
-        the Robots page: <strong>Measure on the floor</strong> finds its drift per metre, and you
-        can type its drift per 90° turn.
+        <Say
+          k="matrun.noSpread"
+          slots={{ button: <strong>{words('robots.help.floor')}</strong> }}
+        />
       </p>
     );
   }
-  const times = (count: number) => `${count} ${count === 1 ? 'time' : 'times'} in ${spread.runs}`;
+  const times = (count: number) =>
+    words(count === 1 ? 'matrun.timeIn' : 'matrun.timesIn', { n: count, of: spread.runs });
   const { perMetreMm, per90Deg } = spread.drift;
   return (
-    <section className="run-spread" aria-label="How sure is it" data-testid="run-spread">
-      <h3 className="run-spread-title">How sure is it?</h3>
+    <section className="run-spread" aria-label={words('matrun.sureLabel')} data-testid="run-spread">
+      <h3 className="run-spread-title">{words('matrun.sure')}</h3>
       <label className="run-spread-show">
         <input
           type="checkbox"
@@ -415,32 +455,39 @@ function SpreadReport({
           onChange={(event) => onShow(event.target.checked)}
           data-testid="run-spread-show"
         />{' '}
-        Show where the real robot may end ({spread.runs} pretend runs)
+        {words('matrun.showSpread', { n: spread.runs })}
       </label>
       <ul data-testid="run-spread-facts">
         <li>
-          9 in 10 end within <strong>{round(spread.radiusMm)} mm</strong> of this end, facing within{' '}
-          <strong>±{round(spread.headingDeg)}°</strong>.
+          <Say
+            k="matrun.within"
+            slots={{
+              mm: <strong>{words('check.mm', { n: round(spread.radiusMm) })}</strong>,
+              deg: <strong>±{round(spread.headingDeg)}°</strong>,
+            }}
+          />
         </li>
         {spread.targets.map((target) => (
           <li key={`t-${target.name}`}>
-            Ends inside “{target.name}” {times(target.count)}.
+            {words('matrun.endsInside', { name: target.name, times: times(target.count) })}
           </li>
         ))}
         {spread.touched
           .filter((each) => each.count > 0)
           .map((each) => (
             <li key={`a-${each.name}`}>
-              Touches “{each.name}” {times(each.count)}.
+              {words('matrun.touches', { name: each.name, times: times(each.count) })}
             </li>
           ))}
-        {spread.leftMat > 0 && <li>Goes off the mat {times(spread.leftMat)}.</li>}
+        {spread.leftMat > 0 && <li>{words('matrun.goesOff', { times: times(spread.leftMat) })}</li>}
       </ul>
       <p className="field-hint">
-        Each pretend run is the robot with its drift: {perMetreMm ?? 0} mm per metre
-        {perMetreMm === null ? ' (not measured, so exact)' : ''}, {per90Deg ?? 0}° per 90° turn
-        {per90Deg === null ? ' (not measured, so exact)' : ''}. A program that follows a line or
-        squares up on a wall corrects some of this, so the real spread can be smaller.
+        {words('matrun.pretendDrift', {
+          metre: perMetreMm ?? 0,
+          m: perMetreMm === null ? words('matrun.exactDrift') : '',
+          turn: per90Deg ?? 0,
+          t: per90Deg === null ? words('matrun.exactDrift') : '',
+        })}
       </p>
     </section>
   );
@@ -460,6 +507,7 @@ const RunResult = memo(function RunResult({
   showSpread: boolean;
   onShowSpread: (show: boolean) => void;
 }) {
+  const words = useWords();
   // The navigator's lines (ADR 0027) are shown as its report, not among what the program printed.
   const trace = useMemo(() => navTrace(state.result.events), [state.result]);
   const shown = useMemo(
@@ -476,12 +524,15 @@ const RunResult = memo(function RunResult({
         }
         data-testid="run-end"
       >
-        {endMessage(state.result.end, state.result.timeMs, limitS)}
+        {endMessage(words, state.result.end, state.result.timeMs, limitS)}
       </p>
       <Checks review={state.review} />
       <p className="mats-size" data-testid="run-final">
-        Ends at x {round(state.review.final.xMm)}, y {round(state.review.final.yMm)} mm, facing{' '}
-        {round(state.review.final.headingDeg)}°
+        {words('matrun.final', {
+          x: round(state.review.final.xMm),
+          y: round(state.review.final.yMm),
+          deg: round(state.review.final.headingDeg),
+        })}
       </p>
       {state.result.drift && <DriftRobot drift={state.result.drift} />}
       {state.review.differences.length > 0 && (
@@ -497,18 +548,18 @@ const RunResult = memo(function RunResult({
       {trace && <NavReport trace={trace} frames={state.result.frames} testId="run-nav" />}
       {state.result.sensorsMissing.length > 0 && (
         <p className="notice notice-warn" data-testid="run-sensors">
-          The program reads a {state.result.sensorsMissing.join(', a ')}, which the robot does not
-          have. It read nothing there (no colour, nothing in range, no press). Add it on the Robots
-          page, or change the port in the program.
+          {words('matrun.missing', {
+            list: state.result.sensorsMissing.join(words('matrun.missingJoin')),
+          })}
         </p>
       )}
       {shown.length > 0 && (
         <details className="run-output" open>
-          <summary>What the program printed and showed ({shown.length})</summary>
+          <summary>{words('matrun.printed', { n: shown.length })}</summary>
           <ol data-testid="run-output">
             {shown.slice(0, 300).map((event, index) => (
               <li key={index} data-kind={event.kind}>
-                <span className="run-time">{seconds(event.t)}</span>{' '}
+                <span className="run-time">{secondsIn(words, event.t)}</span>{' '}
                 {event.kind === 'print' ? event.text : `${event.kind}: ${event.text}`}
               </li>
             ))}

@@ -2,15 +2,11 @@
 
 import type { ReactNode } from 'react';
 import { Icon as NamedIcon } from '@/components/Icon';
+import { useWords } from '@/hooks/useLocale';
 import type { PortName } from '@/lib/blocks/pybricks';
+import type { WordKey, Words } from '@/lib/i18n/words';
 import type { ListedItem } from '@/lib/mats/path-edit';
-import {
-  PATH_LIMITS,
-  edgeText,
-  targetText,
-  type NewItemKind,
-  type PathItem,
-} from '@/lib/mats/path';
+import { PATH_LIMITS, type NewItemKind, type PathItem } from '@/lib/mats/path';
 import { LINE_EDGES, LINE_TARGETS, type LineTarget } from '@/lib/robots/line-program';
 
 /** 24 × 24 line pictures for the bar. */
@@ -165,15 +161,17 @@ export function TurnPie({ degrees, size = 28 }: { degrees: number; size?: number
   );
 }
 
-const TURN_PRESETS: readonly { readonly degrees: number; readonly label: string }[] = [
-  { degrees: -90, label: 'a quarter left' },
-  { degrees: -45, label: 'an eighth left' },
-  { degrees: 45, label: 'an eighth right' },
-  { degrees: 90, label: 'a quarter right' },
-  { degrees: 180, label: 'turn around' },
+const TURN_PRESETS: readonly { readonly degrees: number; readonly label: WordKey }[] = [
+  { degrees: -90, label: 'path.preset.quarterLeft' },
+  { degrees: -45, label: 'path.preset.eighthLeft' },
+  { degrees: 45, label: 'path.preset.eighthRight' },
+  { degrees: 90, label: 'path.preset.quarterRight' },
+  { degrees: 180, label: 'path.preset.around' },
 ];
 
-const turnWords = (degrees: number) => `${Math.abs(degrees)}° ${degrees < 0 ? 'left' : 'right'}`;
+/** A turn in words: "90° left". */
+const turnWords = (words: Words, degrees: number) =>
+  words(degrees < 0 ? 'path.turnLeft' : 'path.turnRight', { deg: Math.abs(degrees) });
 
 /** "Follow line" on an edge, from the two-sensor kind (and back). */
 const asEdge = (item: PathItem): PathItem =>
@@ -214,21 +212,25 @@ function MoveControls({
   /** A change while the speed lever is dragged; `done` when it is let go. */
   onSlide: (item: PathItem, done: boolean) => void;
 }) {
+  const words = useWords();
   const item = current?.item;
   if (!item) {
     return (
       <p className="path-bar-hint" data-testid="path-bar-hint">
-        Tap on the mat where the robot should go, or add a move with the bar.
+        {words('path.tapHint')}
       </p>
     );
   }
+  const sensorOn = (side: 'left' | 'right') =>
+    words(side === 'left' ? 'path.sensorOnLeft' : 'path.sensorOnRight', { n: number });
+  const twoNeeded = words('path.twoNeeded');
   switch (item.kind) {
     case 'followBetween': {
       const { min, max } = PATH_LIMITS.followMm;
       const port = (value: PortName, side: 'left' | 'right') => (
         <select
           className="field-input path-choice"
-          aria-label={`Move ${number}: the colour sensor on the ${side}`}
+          aria-label={sensorOn(side)}
           value={value}
           onChange={(event) =>
             onChange({
@@ -247,8 +249,8 @@ function MoveControls({
       );
       return (
         <div className="path-controls" data-testid="path-controls" data-kind="followBetween">
-          <span className="path-controls-what">{number}. Follow the line:</span>
-          <div className="segmented" role="group" aria-label="How it follows">
+          <span className="path-controls-what">{words('path.followWhat', { n: number })}</span>
+          <div className="segmented" role="group" aria-label={words('path.howFollows')}>
             <button
               type="button"
               className="segmented-option"
@@ -256,37 +258,33 @@ function MoveControls({
               onClick={() => onChange(asEdge(item))}
               data-testid="path-follow-mode-edge"
             >
-              one sensor, on an edge
+              {words('path.oneSensor')}
             </button>
             <button
               type="button"
               className="segmented-option"
               aria-pressed={(item as PathItem).kind === 'followBetween'}
               disabled={sensorPorts.length < 2}
-              title={
-                sensorPorts.length < 2
-                  ? 'Needs two colour sensors looking down, one on each side of the line'
-                  : undefined
-              }
+              title={sensorPorts.length < 2 ? twoNeeded : undefined}
               onClick={() => onChange(asBetween(item))}
               data-testid="path-follow-mode-between"
             >
-              two sensors, the line between
+              {words('path.twoSensors')}
             </button>
           </div>
-          <span className="path-controls-what">between</span>
+          <span className="path-controls-what">{words('path.between')}</span>
           {port(item.leftPort, 'left')}
-          <span className="path-controls-what">and</span>
+          <span className="path-controls-what">{words('path.and')}</span>
           {port(item.rightPort, 'right')}
           <select
             className="field-input path-choice"
-            aria-label={`Move ${number}: when it stops`}
+            aria-label={words('path.whenStops', { n: number })}
             value={item.until}
             onChange={(event) => onChange({ ...item, until: event.target.value as 'mm' | 'cross' })}
             data-testid="path-between-until"
           >
-            <option value="mm">for a distance</option>
-            <option value="cross">until both see a crossing line</option>
+            <option value="mm">{words('path.forDistance')}</option>
+            <option value="cross">{words('path.untilBoth')}</option>
           </select>
           {item.until === 'mm' && (
             <span className="button-row">
@@ -297,9 +295,11 @@ function MoveControls({
                 disabled={item.mm <= min}
                 data-testid="path-between-less"
               >
-                − 50 mm
+                {words('path.lessMm', { n: 50 })}
               </button>
-              <strong data-testid="path-between-readout">{item.mm} mm</strong>
+              <strong data-testid="path-between-readout">
+                {words('check.mm', { n: item.mm })}
+              </strong>
               <button
                 type="button"
                 className="button button-small"
@@ -307,14 +307,11 @@ function MoveControls({
                 disabled={item.mm >= max}
                 data-testid="path-between-more"
               >
-                + 50 mm
+                {words('path.moreMm', { n: 50 })}
               </button>
             </span>
           )}
-          <span className="path-bar-hint">
-            The robot keeps the line in the middle, straighter than on an edge. Stop at a junction
-            and drive through it: following on into lines that split takes a branch.
-          </span>
+          <span className="path-bar-hint">{words('path.betweenHint')}</span>
         </div>
       );
     }
@@ -322,7 +319,7 @@ function MoveControls({
       const port = (value: PortName, side: 'left' | 'right') => (
         <select
           className="field-input path-choice"
-          aria-label={`Move ${number}: the colour sensor on the ${side}`}
+          aria-label={sensorOn(side)}
           value={value}
           onChange={(event) =>
             onChange({
@@ -341,7 +338,7 @@ function MoveControls({
       );
       return (
         <div className="path-controls" data-testid="path-controls" data-kind="lineUp">
-          <span className="path-controls-what">{number}. Line up on the line going</span>
+          <span className="path-controls-what">{words('path.lineUpWhat', { n: number })}</span>
           <div className="segmented">
             {[false, true].map((backward) => (
               <button
@@ -352,19 +349,16 @@ function MoveControls({
                 onClick={() => onChange({ ...item, backward })}
                 data-testid={backward ? 'path-lineup-backward' : 'path-lineup-forward'}
               >
-                {backward ? 'backward' : 'forward'}
+                {backward ? words('path.backward') : words('path.forward')}
               </button>
             ))}
           </div>
-          <span className="path-controls-what">with</span>
+          <span className="path-controls-what">{words('path.with')}</span>
           {port(item.leftPort, 'left')}
-          <span className="path-controls-what">on the left and</span>
+          <span className="path-controls-what">{words('path.onLeftAnd')}</span>
           {port(item.rightPort, 'right')}
-          <span className="path-controls-what">on the right</span>
-          <span className="path-bar-hint">
-            Each wheel creeps to the line under its own side’s sensor, so the robot ends square to
-            the line.
-          </span>
+          <span className="path-controls-what">{words('path.onRight')}</span>
+          <span className="path-bar-hint">{words('path.lineUpHint')}</span>
         </div>
       );
     }
@@ -374,7 +368,7 @@ function MoveControls({
         onChange({ ...item, seconds: Math.round(Math.min(max, Math.max(min, seconds)) * 10) / 10 });
       return (
         <div className="path-controls" data-testid="path-controls" data-kind="wall">
-          <span className="path-controls-what">{number}. Square up on the wall going</span>
+          <span className="path-controls-what">{words('path.wallWhat', { n: number })}</span>
           <div className="segmented">
             {[false, true].map((forward) => (
               <button
@@ -385,7 +379,7 @@ function MoveControls({
                 onClick={() => onChange({ ...item, forward })}
                 data-testid={forward ? 'path-wall-forward' : 'path-wall-backward'}
               >
-                {forward ? 'forward' : 'backward'}
+                {forward ? words('path.forward') : words('path.backward')}
               </button>
             ))}
           </div>
@@ -397,9 +391,11 @@ function MoveControls({
               disabled={item.seconds <= min}
               data-testid="path-wall-less"
             >
-              − 0.5 s
+              {words('path.lessS', { n: 0.5 })}
             </button>
-            <strong data-testid="path-wall-readout">push {item.seconds} s</strong>
+            <strong data-testid="path-wall-readout">
+              {words('path.pushS', { n: item.seconds })}
+            </strong>
             <button
               type="button"
               className="button button-small"
@@ -407,13 +403,10 @@ function MoveControls({
               disabled={item.seconds >= max}
               data-testid="path-wall-more"
             >
-              + 0.5 s
+              {words('path.moreS', { n: 0.5 })}
             </button>
           </span>
-          <span className="path-bar-hint">
-            It drives to 40 mm from the wall, then pushes. Every move after it starts flat against
-            the wall.
-          </span>
+          <span className="path-bar-hint">{words('path.wallHint')}</span>
         </div>
       );
     }
@@ -423,8 +416,8 @@ function MoveControls({
       const { min, max } = PATH_LIMITS.followMm;
       return (
         <div className="path-controls" data-testid="path-controls" data-kind="follow">
-          <span className="path-controls-what">{number}. Follow the line:</span>
-          <div className="segmented" role="group" aria-label="How it follows">
+          <span className="path-controls-what">{words('path.followWhat', { n: number })}</span>
+          <div className="segmented" role="group" aria-label={words('path.howFollows')}>
             <button
               type="button"
               className="segmented-option"
@@ -432,28 +425,24 @@ function MoveControls({
               onClick={() => onChange(asEdge(item))}
               data-testid="path-follow-mode-edge"
             >
-              one sensor, on an edge
+              {words('path.oneSensor')}
             </button>
             <button
               type="button"
               className="segmented-option"
               aria-pressed={(item as PathItem).kind === 'followBetween'}
               disabled={sensorPorts.length < 2}
-              title={
-                sensorPorts.length < 2
-                  ? 'Needs two colour sensors looking down, one on each side of the line'
-                  : undefined
-              }
+              title={sensorPorts.length < 2 ? twoNeeded : undefined}
               onClick={() => onChange(asBetween(item))}
               data-testid="path-follow-mode-between"
             >
-              two sensors, the line between
+              {words('path.twoSensors')}
             </button>
           </div>
-          <span className="path-controls-what">with</span>
+          <span className="path-controls-what">{words('path.with')}</span>
           <select
             className="field-input path-choice"
-            aria-label={`Move ${number}: which colour sensor follows`}
+            aria-label={words('path.whichFollows', { n: number })}
             value={item.port}
             onChange={(event) => onChange({ ...item, port: event.target.value as PortName })}
             data-testid="path-follow-port"
@@ -464,7 +453,7 @@ function MoveControls({
               </option>
             ))}
           </select>
-          <span className="path-controls-what">on its</span>
+          <span className="path-controls-what">{words('path.onIts')}</span>
           <div className="segmented">
             {LINE_EDGES.map((edge) => (
               <button
@@ -475,14 +464,14 @@ function MoveControls({
                 onClick={() => onChange({ ...item, edge })}
                 data-testid={`path-follow-${edge.toLowerCase()}`}
               >
-                {edgeText(edge)}
+                {words(edge === 'LEFT' ? 'path.edge.left' : 'path.edge.right')}
               </button>
             ))}
           </div>
-          <span className="path-controls-what">edge</span>
+          <span className="path-controls-what">{words('path.edge')}</span>
           <select
             className="field-input path-choice"
-            aria-label={`Move ${number}: when it stops`}
+            aria-label={words('path.whenStops', { n: number })}
             value={item.until === 'cross' && stopPorts.length > 0 ? `cross-${item.stopPort}` : 'mm'}
             onChange={(event) => {
               const value = event.target.value;
@@ -494,10 +483,10 @@ function MoveControls({
             }}
             data-testid="path-follow-until"
           >
-            <option value="mm">for a distance</option>
+            <option value="mm">{words('path.forDistance')}</option>
             {stopPorts.map((port) => (
               <option key={port} value={`cross-${port}`}>
-                until {port} sees a crossing line
+                {words('path.untilSees', { port })}
               </option>
             ))}
           </select>
@@ -510,9 +499,9 @@ function MoveControls({
                 disabled={item.mm <= min}
                 data-testid="path-follow-less"
               >
-                − 50 mm
+                {words('path.lessMm', { n: 50 })}
               </button>
-              <strong data-testid="path-follow-readout">{item.mm} mm</strong>
+              <strong data-testid="path-follow-readout">{words('check.mm', { n: item.mm })}</strong>
               <button
                 type="button"
                 className="button button-small"
@@ -520,13 +509,11 @@ function MoveControls({
                 disabled={item.mm >= max}
                 data-testid="path-follow-more"
               >
-                + 50 mm
+                {words('path.moreMm', { n: 50 })}
               </button>
             </span>
           )}
-          <span className="path-bar-hint">
-            For straight lines and gentle curves. At a sharp corner, stop at the crossing and turn.
-          </span>
+          <span className="path-bar-hint">{words('path.followHint')}</span>
         </div>
       );
     }
@@ -534,7 +521,7 @@ function MoveControls({
       const ports = sensorPorts.includes(item.port) ? sensorPorts : [item.port, ...sensorPorts];
       return (
         <div className="path-controls" data-testid="path-controls" data-kind="toLine">
-          <span className="path-controls-what">{number}. Drive</span>
+          <span className="path-controls-what">{words('path.driveWhat', { n: number })}</span>
           <div className="segmented">
             {[false, true].map((backward) => (
               <button
@@ -545,14 +532,14 @@ function MoveControls({
                 onClick={() => onChange({ ...item, backward })}
                 data-testid={backward ? 'path-toline-backward' : 'path-toline-forward'}
               >
-                {backward ? 'backing up' : 'forward'}
+                {backward ? words('path.backingUp') : words('path.forward')}
               </button>
             ))}
           </div>
-          <span className="path-controls-what">until</span>
+          <span className="path-controls-what">{words('path.until')}</span>
           <select
             className="field-input path-choice"
-            aria-label={`Move ${number}: which colour sensor looks`}
+            aria-label={words('path.whichLooks', { n: number })}
             value={item.port}
             onChange={(event) => onChange({ ...item, port: event.target.value as PortName })}
             data-testid="path-toline-port"
@@ -563,31 +550,28 @@ function MoveControls({
               </option>
             ))}
           </select>
-          <span className="path-controls-what">sees</span>
+          <span className="path-controls-what">{words('path.sees')}</span>
           <select
             className="field-input path-choice"
-            aria-label={`Move ${number}: what it looks for`}
+            aria-label={words('path.looksFor', { n: number })}
             value={item.target}
             onChange={(event) => onChange({ ...item, target: event.target.value as LineTarget })}
             data-testid="path-toline-target"
           >
             {LINE_TARGETS.map((target) => (
               <option key={target} value={target}>
-                {targetText(target)}
+                {words(`path.target.${target}`)}
               </option>
             ))}
           </select>
-          <span className="path-bar-hint">
-            The line is the one chosen on the Mat tab. Every move after this one starts from where
-            the robot finds it.
-          </span>
+          <span className="path-bar-hint">{words('path.toLineHint')}</span>
         </div>
       );
     }
     case 'point':
       return (
         <div className="path-controls" data-testid="path-controls" data-kind="point">
-          <span className="path-controls-what">{number}. Drive to this point:</span>
+          <span className="path-controls-what">{words('path.pointWhat', { n: number })}</span>
           <div className="segmented">
             {[false, true].map((backward) => (
               <button
@@ -598,38 +582,38 @@ function MoveControls({
                 onClick={() => onChange({ ...item, backward })}
                 data-testid={backward ? 'path-point-backward' : 'path-point-forward'}
               >
-                {backward ? 'backing up' : 'forward'}
+                {backward ? words('path.backingUp') : words('path.forward')}
               </button>
             ))}
           </div>
-          <span className="path-bar-hint">Drag its number on the mat to move it.</span>
+          <span className="path-bar-hint">{words('path.pointHint')}</span>
         </div>
       );
     case 'turn':
       return (
         <div className="path-controls" data-testid="path-controls" data-kind="turn">
           <span className="path-controls-what">
-            {number}. Turn <TurnPie degrees={item.degrees} size={30} />
-            <strong data-testid="path-turn-readout">{turnWords(item.degrees)}</strong>
+            {words('path.turnWhat', { n: number })} <TurnPie degrees={item.degrees} size={30} />
+            <strong data-testid="path-turn-readout">{turnWords(words, item.degrees)}</strong>
           </span>
-          <div className="path-presets" role="group" aria-label="Turn by">
+          <div className="path-presets" role="group" aria-label={words('path.turnBy')}>
             {TURN_PRESETS.map((preset) => (
               <button
                 key={preset.degrees}
                 type="button"
                 className="path-preset"
                 aria-pressed={item.degrees === preset.degrees}
-                aria-label={`${preset.label}: ${turnWords(preset.degrees)}`}
-                title={`${preset.label}: ${turnWords(preset.degrees)}`}
+                aria-label={`${words(preset.label)}: ${turnWords(words, preset.degrees)}`}
+                title={`${words(preset.label)}: ${turnWords(words, preset.degrees)}`}
                 onClick={() => onChange({ kind: 'turn', degrees: preset.degrees })}
                 data-testid={`path-turn-${preset.degrees}`}
               >
                 <TurnPie degrees={preset.degrees} />
-                <span>{turnWords(preset.degrees)}</span>
+                <span>{turnWords(words, preset.degrees)}</span>
               </button>
             ))}
           </div>
-          <span className="path-bar-hint">Or drag the round handle around the robot.</span>
+          <span className="path-bar-hint">{words('path.turnHint')}</span>
         </div>
       );
     case 'straight': {
@@ -643,7 +627,7 @@ function MoveControls({
           <span className="path-controls-what">
             {number}. {item.mm < 0 ? ICONS.backward : ICONS.forward}
             <strong data-testid="path-straight-readout">
-              {size} mm {item.mm < 0 ? 'backward' : 'forward'}
+              {words(item.mm < 0 ? 'path.mmBackward' : 'path.mmForward', { n: size })}
             </strong>
           </span>
           <div className="button-row">
@@ -654,7 +638,7 @@ function MoveControls({
               disabled={size <= min}
               data-testid="path-straight-less"
             >
-              − 10 mm
+              {words('path.lessMm', { n: 10 })}
             </button>
             <button
               type="button"
@@ -663,10 +647,10 @@ function MoveControls({
               disabled={size >= max}
               data-testid="path-straight-more"
             >
-              + 10 mm
+              {words('path.moreMm', { n: 10 })}
             </button>
           </div>
-          <span className="path-bar-hint">Or drag the handle at the robot’s end.</span>
+          <span className="path-bar-hint">{words('path.straightHint')}</span>
         </div>
       );
     }
@@ -677,7 +661,9 @@ function MoveControls({
         <div className="path-controls" data-testid="path-controls" data-kind="wait">
           <span className="path-controls-what">
             {number}. {ICONS.wait}
-            <strong data-testid="path-wait-readout">wait {item.seconds} s</strong>
+            <strong data-testid="path-wait-readout">
+              {words('path.waitS', { n: item.seconds })}
+            </strong>
           </span>
           <div className="button-row">
             <button
@@ -685,20 +671,20 @@ function MoveControls({
               className="button button-small"
               onClick={() => set(item.seconds - 0.5)}
               disabled={item.seconds <= 0.5}
-              aria-label="Half a second less"
+              aria-label={words('path.halfLess')}
               data-testid="path-wait-less"
             >
-              − ½ s
+              {words('path.lessS', { n: '½' })}
             </button>
             <button
               type="button"
               className="button button-small"
               onClick={() => set(item.seconds + 0.5)}
               disabled={item.seconds >= 60}
-              aria-label="Half a second more"
+              aria-label={words('path.halfMore')}
               data-testid="path-wait-more"
             >
-              + ½ s
+              {words('path.moreS', { n: '½' })}
             </button>
           </div>
         </div>
@@ -713,7 +699,7 @@ function MoveControls({
             <strong data-testid="path-speed-readout">{item.percent} %</strong>
           </span>
           <label className="path-speed">
-            <span aria-hidden="true" title="slow">
+            <span aria-hidden="true" title={words('path.slow')}>
               <NamedIcon name="turtle" />
             </span>
             <input
@@ -722,7 +708,7 @@ function MoveControls({
               max={max}
               step={5}
               value={item.percent}
-              aria-label="Speed, from slow to fast (a share of the top speed)"
+              aria-label={words('path.speedLabel')}
               aria-valuetext={`${item.percent} %`}
               onChange={(event) =>
                 onSlide({ kind: 'speed', percent: Number(event.target.value) }, false)
@@ -732,11 +718,11 @@ function MoveControls({
               onBlur={() => onSlide(item, true)}
               data-testid="path-speed-lever"
             />
-            <span aria-hidden="true" title="fast">
+            <span aria-hidden="true" title={words('path.fast')}>
               <NamedIcon name="rabbit" />
             </span>
           </label>
-          <span className="path-bar-hint">The moves after it go at this speed.</span>
+          <span className="path-bar-hint">{words('path.speedHint')}</span>
         </div>
       );
     }
@@ -794,44 +780,46 @@ export function PathBar({
   onChange: (item: PathItem) => void;
   onSlide: (item: PathItem, done: boolean) => void;
 }) {
+  const words = useWords();
+  const after = (what: WordKey) => words('path.addedAfter', { what: words(what) });
   return (
-    <div className="path-bar" role="region" aria-label="Path tools" data-testid="path-bar">
+    <div className="path-bar" role="region" aria-label={words('path.tools')} data-testid="path-bar">
       <div className="path-bar-row">
-        <div className="path-bar-group" role="group" aria-label="A tap on the mat">
+        <div className="path-bar-group" role="group" aria-label={words('path.aTap')}>
           <BarButton
             icon={ICONS.toPoint}
-            label="Drive to"
+            label={words('path.bar.driveTo')}
             pressed={!clickBackward}
             onClick={() => onClickBackward(false)}
-            title="A tap on the mat: the robot turns to face it and drives there"
+            title={words('path.bar.driveToTitle')}
             testId="path-bar-to-point"
           />
           <BarButton
             icon={ICONS.backToPoint}
-            label="Back up to"
+            label={words('path.bar.backTo')}
             pressed={clickBackward}
             onClick={() => onClickBackward(true)}
-            title="A tap on the mat: the robot turns its back to it and reverses there"
+            title={words('path.bar.backToTitle')}
             testId="path-bar-back-to-point"
           />
         </div>
-        <div className="path-bar-group" role="group" aria-label="Add a move">
+        <div className="path-bar-group" role="group" aria-label={words('path.addMove')}>
           {(
             [
-              ['forward', 'Forward', 'Drive forward'],
-              ['backward', 'Backward', 'Drive backward'],
-              ['turn', 'Turn', 'Turn on the spot'],
-              ['wait', 'Wait', 'Stop and wait'],
-              ['speed', 'Speed', 'Faster or slower'],
+              ['forward', 'path.bar.forward', 'path.bar.forwardTitle'],
+              ['backward', 'path.bar.backward', 'path.bar.backwardTitle'],
+              ['turn', 'path.bar.turn', 'path.bar.turnTitle'],
+              ['wait', 'path.bar.wait', 'path.bar.waitTitle'],
+              ['speed', 'path.bar.speed', 'path.bar.speedTitle'],
             ] as const
           ).map(([kind, label, title]) => (
             <BarButton
               key={kind}
               icon={ICONS[kind]}
-              label={label}
+              label={words(label)}
               disabled={!ready || full}
               onClick={() => onAdd(kind)}
-              title={`${title}: added after the highlighted move`}
+              title={after(title)}
               testId={`path-bar-add-${kind}`}
             />
           ))}
@@ -839,68 +827,56 @@ export function PathBar({
         <div
           className="path-bar-group path-bar-find"
           role="group"
-          aria-label="Find the robot’s place again"
+          aria-label={words('path.findAgain')}
         >
           <BarButton
             icon={ICONS.follow}
-            label="Follow line"
+            label={words('path.bar.follow')}
             disabled={!ready || full || toLineWhy !== null}
             onClick={() => onAdd('follow')}
-            title={
-              toLineWhy ??
-              'Follow the line’s edge with a colour sensor: added after the highlighted move'
-            }
+            title={toLineWhy ?? after('path.bar.followTitle')}
             testId="path-bar-add-follow"
           />
           <BarButton
             icon={ICONS.toLine}
-            label="To a line"
+            label={words('path.bar.toLine')}
             disabled={!ready || full || toLineWhy !== null}
             onClick={() => onAdd('toLine')}
-            title={
-              toLineWhy ??
-              'Drive until a colour sensor sees the line, or a colour: added after the highlighted move'
-            }
+            title={toLineWhy ?? after('path.bar.toLineTitle')}
             testId="path-bar-add-toLine"
           />
           <BarButton
             icon={ICONS.lineUp}
-            label="Line up"
+            label={words('path.bar.lineUp')}
             disabled={!ready || full || lineUpWhy !== null}
             onClick={() => onAdd('lineUp')}
-            title={
-              lineUpWhy ??
-              'Square up on the line with two colour sensors: added after the highlighted move'
-            }
+            title={lineUpWhy ?? after('path.bar.lineUpTitle')}
             testId="path-bar-add-lineUp"
           />
           <BarButton
             icon={ICONS.wall}
-            label="Wall"
+            label={words('path.bar.wall')}
             disabled={!ready || full || wallWhy !== null}
             onClick={() => onAdd('wall')}
-            title={
-              wallWhy ??
-              'Square up on the wall the robot’s back meets: added after the highlighted move'
-            }
+            title={wallWhy ?? after('path.bar.wallTitle')}
             testId="path-bar-add-wall"
           />
         </div>
-        <div className="path-bar-group" role="group" aria-label="Change back">
+        <div className="path-bar-group" role="group" aria-label={words('path.changeBack')}>
           <BarButton
             icon={ICONS.undo}
-            label="Undo"
+            label={words('path.undo')}
             disabled={!canUndo}
             onClick={onUndo}
-            title="Take the last change back"
+            title={words('path.undoTitle')}
             testId="path-bar-undo"
           />
           <BarButton
             icon={ICONS.clear}
-            label="Clear"
+            label={words('path.clear')}
             disabled={!canClear}
             onClick={onClear}
-            title="Take every move away (Undo brings them back)"
+            title={words('path.clearTitle')}
             testId="path-bar-clear"
           />
         </div>
@@ -919,7 +895,7 @@ export function PathBar({
           onSlide={onSlide}
         />
       ) : (
-        <p className="path-bar-hint">Choose a robot and place it on the Mat tab first.</p>
+        <p className="path-bar-hint">{words('path.placeFirst')}</p>
       )}
     </div>
   );

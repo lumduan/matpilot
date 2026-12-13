@@ -3,10 +3,13 @@
 import { useState, type FormEvent } from 'react';
 import { Dialog } from '@/components/Dialog';
 import { NumberField } from '@/components/robots/NumberField';
+import { useWords } from '@/hooks/useLocale';
 import type { MatDraft, MatsStore } from '@/hooks/useMats';
+import { useSaid } from '@/hooks/useSaid';
 import {
   MAT_MAX_MM,
   MAT_MIN_MM,
+  MatError,
   cleanMatName,
   matNameFromFileName,
   validMatSize,
@@ -31,6 +34,8 @@ export function AddMatDialog({
   onClose: () => void;
   onAdded: (message: string) => void;
 }) {
+  const words = useWords();
+  const sayIt = useSaid();
   const [name, setName] = useState(matNameFromFileName(draft.file.name));
   const [page, setPage] = useState(1);
   const [size, setSize] = useState<PageSize | null>(draft.kind === 'pdf' ? draft.size : null);
@@ -50,20 +55,36 @@ export function AddMatDialog({
         ...(draft.kind === 'image' ? { widthMm: widthMm ?? 0, heightMm: heightMm ?? 0 } : {}),
         rulesId: rulesId || null,
       });
-      onAdded(`Added the mat “${mat.name}”, ${round(mat.widthMm)} × ${round(mat.heightMm)} mm.`);
+      onAdded(
+        words('mats.added', {
+          name: mat.name,
+          width: round(mat.widthMm),
+          height: round(mat.heightMm),
+        }),
+      );
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason));
+      setError(
+        reason instanceof MatError
+          ? sayIt(reason.said)
+          : reason instanceof Error
+            ? reason.message
+            : String(reason),
+      );
     }
   };
 
+  const sizeProblem = {
+    key: 'robots.problem.range',
+    values: { min: MAT_MIN_MM, max: MAT_MAX_MM, unit: { said: { key: 'robots.unit.mm' } } },
+  } as const;
   const sizeOk =
     draft.kind === 'pdf' || (validMatSize(widthMm ?? 0) && validMatSize(heightMm ?? 0));
 
   return (
-    <Dialog title="Add a mat" onClose={onClose} testId="add-mat">
+    <Dialog title={words('mats.add')} onClose={onClose} testId="add-mat">
       <form className="dialog-form" onSubmit={(event) => void submit(event)}>
         <label className="field">
-          <span className="field-label">Name</span>
+          <span className="field-label">{words('robots.name')}</span>
           <input
             className="field-input"
             value={name}
@@ -77,7 +98,7 @@ export function AddMatDialog({
           <>
             {draft.pageCount > 1 && (
               <label className="field">
-                <span className="field-label">Page</span>
+                <span className="field-label">{words('mats.page')}</span>
                 <select
                   className="field-input"
                   value={page}
@@ -91,7 +112,7 @@ export function AddMatDialog({
                 >
                   {Array.from({ length: draft.pageCount }, (_, i) => (
                     <option key={i + 1} value={i + 1}>
-                      Page {i + 1} of {draft.pageCount}
+                      {words('mats.pageOf', { n: i + 1, of: draft.pageCount })}
                     </option>
                   ))}
                 </select>
@@ -99,25 +120,22 @@ export function AddMatDialog({
             )}
             <p className="notice notice-ok" data-testid="add-mat-size">
               {size
-                ? `Real size: ${round(size.widthMm)} × ${round(size.heightMm)} mm, ${
-                    size.sizeFrom === 'trim'
-                      ? 'from the PDF’s trim box (where it is cut)'
-                      : 'the size of the page'
-                  }.`
-                : 'Measuring the page…'}
+                ? words(size.sizeFrom === 'trim' ? 'mats.realSizeTrim' : 'mats.realSizePage', {
+                    width: round(size.widthMm),
+                    height: round(size.heightMm),
+                  })
+                : words('mats.measuring')}
             </p>
           </>
         ) : (
           <>
             <p className="field-hint">
-              A picture has no size of its own: measure the real mat and type its width. The height
-              follows the picture’s shape ({draft.pixelWidth} × {draft.pixelHeight} pixels); change
-              it if your mat is cut differently.
+              {words('mats.pictureHint', { width: draft.pixelWidth, height: draft.pixelHeight })}
             </p>
             <div className="add-mat-size">
               <NumberField
-                label="Width"
-                unit="mm"
+                label={words('model.change.width')}
+                unit={words('robots.unit.mm')}
                 value={widthMm}
                 optional
                 onChange={(value) => {
@@ -125,22 +143,18 @@ export function AddMatDialog({
                   if (value !== null) setHeightMm(round(value * aspect));
                 }}
                 problem={
-                  widthMm !== null && !validMatSize(widthMm)
-                    ? `Use a number from ${MAT_MIN_MM} to ${MAT_MAX_MM} mm.`
-                    : undefined
+                  widthMm !== null && !validMatSize(widthMm) ? sayIt(sizeProblem) : undefined
                 }
                 testId="add-mat-width"
               />
               <NumberField
-                label="Height"
-                unit="mm"
+                label={words('model.change.height')}
+                unit={words('robots.unit.mm')}
                 value={heightMm}
                 optional
                 onChange={setHeightMm}
                 problem={
-                  heightMm !== null && !validMatSize(heightMm)
-                    ? `Use a number from ${MAT_MIN_MM} to ${MAT_MAX_MM} mm.`
-                    : undefined
+                  heightMm !== null && !validMatSize(heightMm) ? sayIt(sizeProblem) : undefined
                 }
                 testId="add-mat-height"
               />
@@ -149,14 +163,14 @@ export function AddMatDialog({
         )}
 
         <label className="field">
-          <span className="field-label">Rules</span>
+          <span className="field-label">{words('mats.rules')}</span>
           <select
             className="field-input"
             value={rulesId}
             onChange={(event) => setRulesId(event.target.value)}
             data-testid="add-mat-rules"
           >
-            <option value="">No rules</option>
+            <option value="">{words('robots.noRules')}</option>
             {RULES_PROFILES.map((each) => (
               <option key={each.id} value={each.id}>
                 {each.name}
@@ -172,7 +186,7 @@ export function AddMatDialog({
             disabled={mats.busy || !sizeOk || (draft.kind === 'pdf' && !size)}
             data-testid="add-mat-save"
           >
-            {mats.busy ? 'Drawing the mat…' : 'Add the mat'}
+            {mats.busy ? words('mats.drawing') : words('mats.addIt')}
           </button>
         </div>
         {error && (
@@ -180,10 +194,7 @@ export function AddMatDialog({
             {error}
           </p>
         )}
-        <p className="field-hint">
-          The file stays in this browser. Competition mats are the organiser’s work: keep them for
-          your own practice.
-        </p>
+        <p className="field-hint">{words('mats.fileStays')}</p>
       </form>
     </Dialog>
   );

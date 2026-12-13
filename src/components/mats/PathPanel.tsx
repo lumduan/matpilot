@@ -2,7 +2,10 @@
 
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
+import { Say } from '@/components/Say';
+import { useWords } from '@/hooks/useLocale';
 import type { PortName } from '@/lib/blocks/pybricks';
+import type { WordKey } from '@/lib/i18n/words';
 import type { PathSpread } from '@/lib/mats/path-spread';
 import type { PathDraft } from '@/lib/mats/path-edit';
 import {
@@ -22,16 +25,16 @@ import {
   type LineTarget,
 } from '@/lib/robots/line-program';
 
-const ADD: readonly { readonly kind: NewItemKind; readonly label: string }[] = [
-  { kind: 'forward', label: 'Forward' },
-  { kind: 'backward', label: 'Backward' },
-  { kind: 'turn', label: 'Turn' },
-  { kind: 'wait', label: 'Wait' },
-  { kind: 'speed', label: 'Speed' },
-  { kind: 'follow', label: 'Follow line' },
-  { kind: 'toLine', label: 'To a line' },
-  { kind: 'lineUp', label: 'Line up' },
-  { kind: 'wall', label: 'Wall' },
+const ADD: readonly { readonly kind: NewItemKind; readonly label: WordKey }[] = [
+  { kind: 'forward', label: 'path.bar.forward' },
+  { kind: 'backward', label: 'path.bar.backward' },
+  { kind: 'turn', label: 'path.bar.turn' },
+  { kind: 'wait', label: 'path.bar.wait' },
+  { kind: 'speed', label: 'path.bar.speed' },
+  { kind: 'follow', label: 'path.bar.follow' },
+  { kind: 'toLine', label: 'path.bar.toLine' },
+  { kind: 'lineUp', label: 'path.bar.lineUp' },
+  { kind: 'wall', label: 'path.bar.wall' },
 ];
 
 /** A small picture for each kind of move. */
@@ -194,12 +197,17 @@ function MoveRow({
   sensorPorts: readonly PortName[];
   onChange: (item: PathItem) => void;
 }) {
+  // The moves' own words are the blocks' words, English until the blocks are translated
+  // (ADR 0029, D5 step 3); what is said about them is in the language shown.
+  const words = useWords();
+  const sensorOn = (side: 'left' | 'right') =>
+    words(side === 'left' ? 'path.sensorOnLeft' : 'path.sensorOnRight', { n: number });
   switch (item.kind) {
     case 'followBetween': {
       const port = (value: PortName, side: 'left' | 'right') => (
         <select
           className="field-input path-choice"
-          aria-label={`Move ${number}: the colour sensor on the ${side}`}
+          aria-label={sensorOn(side)}
           value={value}
           onChange={(event) =>
             onChange({
@@ -221,7 +229,7 @@ function MoveRow({
           follow the line between {port(item.leftPort, 'left')} and {port(item.rightPort, 'right')}{' '}
           <select
             className="field-input path-choice"
-            aria-label={`Move ${number}: when it stops`}
+            aria-label={words('path.whenStops', { n: number })}
             value={item.until}
             onChange={(event) => onChange({ ...item, until: event.target.value as 'mm' | 'cross' })}
             data-testid="path-between-row-until"
@@ -234,7 +242,7 @@ function MoveRow({
               {' '}
               <MoveNumber
                 value={item.mm}
-                label={`Move ${number}: how far to follow, in millimetres`}
+                label={words('path.howFarFollow', { n: number })}
                 {...PATH_LIMITS.followMm}
                 step={10}
                 onCommit={(mm) => onChange({ ...item, mm })}
@@ -250,7 +258,7 @@ function MoveRow({
       const port = (value: PortName, side: 'left' | 'right') => (
         <select
           className="field-input path-choice"
-          aria-label={`Move ${number}: the colour sensor on the ${side}`}
+          aria-label={sensorOn(side)}
           value={value}
           onChange={(event) =>
             onChange({
@@ -273,7 +281,7 @@ function MoveRow({
           <Direction
             backward={Boolean(item.backward)}
             words={['forward', 'backward']}
-            label={`Move ${number}: forward or backward`}
+            label={words('path.forwardOrBackward', { n: number })}
             onChange={(backward) => onChange({ ...item, backward })}
             testId="path-lineup-direction"
           />{' '}
@@ -289,14 +297,14 @@ function MoveRow({
           <Direction
             backward={!item.forward}
             words={['forward', 'backward']}
-            label={`Move ${number}: backward or forward into the wall`}
+            label={words('path.intoWall', { n: number })}
             onChange={(backward) => onChange({ ...item, forward: !backward })}
             testId="path-wall-direction"
           />{' '}
           for{' '}
           <MoveNumber
             value={item.seconds}
-            label={`Move ${number}: how long to push, in seconds`}
+            label={words('path.howLongPush', { n: number })}
             {...PATH_LIMITS.wallSeconds}
             step={0.5}
             onCommit={(seconds) => onChange({ ...item, seconds })}
@@ -313,7 +321,7 @@ function MoveRow({
           follow the line with{' '}
           <select
             className="field-input path-choice"
-            aria-label={`Move ${number}: which colour sensor follows`}
+            aria-label={words('path.whichFollows', { n: number })}
             value={item.port}
             onChange={(event) => onChange({ ...item, port: event.target.value as PortName })}
             data-testid="path-follow-row-port"
@@ -327,7 +335,7 @@ function MoveRow({
           on its{' '}
           <select
             className="field-input path-choice"
-            aria-label={`Move ${number}: which edge of the line`}
+            aria-label={words('path.whichEdge', { n: number })}
             value={item.edge}
             onChange={(event) => onChange({ ...item, edge: event.target.value as LineEdge })}
             data-testid="path-follow-row-edge"
@@ -341,7 +349,7 @@ function MoveRow({
           edge{' '}
           <select
             className="field-input path-choice"
-            aria-label={`Move ${number}: when it stops`}
+            aria-label={words('path.whenStops', { n: number })}
             value={item.until === 'cross' && stopPorts.length > 0 ? `cross-${item.stopPort}` : 'mm'}
             onChange={(event) => {
               const value = event.target.value;
@@ -365,7 +373,7 @@ function MoveRow({
               {' '}
               <MoveNumber
                 value={item.mm}
-                label={`Move ${number}: how far to follow, in millimetres`}
+                label={words('path.howFarFollow', { n: number })}
                 {...PATH_LIMITS.followMm}
                 step={10}
                 onCommit={(mm) => onChange({ ...item, mm })}
@@ -385,14 +393,14 @@ function MoveRow({
           <Direction
             backward={Boolean(item.backward)}
             words={['forward', 'backward']}
-            label={`Move ${number}: forward or backward`}
+            label={words('path.forwardOrBackward', { n: number })}
             onChange={(backward) => onChange({ ...item, backward })}
             testId="path-toline-direction"
           />{' '}
           until{' '}
           <select
             className="field-input path-choice"
-            aria-label={`Move ${number}: which colour sensor looks`}
+            aria-label={words('path.whichLooks', { n: number })}
             value={item.port}
             onChange={(event) => onChange({ ...item, port: event.target.value as PortName })}
             data-testid="path-toline-row-port"
@@ -406,7 +414,7 @@ function MoveRow({
           sees{' '}
           <select
             className="field-input path-choice"
-            aria-label={`Move ${number}: what it looks for`}
+            aria-label={words('path.looksFor', { n: number })}
             value={item.target}
             onChange={(event) => onChange({ ...item, target: event.target.value as LineTarget })}
             data-testid="path-toline-row-target"
@@ -428,7 +436,7 @@ function MoveRow({
             <Direction
               backward={Boolean(item.backward)}
               words={['forward', 'backward']}
-              label={`Move ${number}: drive to the point forward or backward`}
+              label={words('path.toPointHow', { n: number })}
               onChange={(backward) => onChange({ ...item, backward })}
               testId="path-point-direction"
             />{' '}
@@ -436,9 +444,9 @@ function MoveRow({
           </span>
           <span className="path-item-blocks" data-testid="path-point-blocks">
             {blocks === null
-              ? `x ${Math.round(item.xMm)}, y ${Math.round(item.yMm)} mm`
+              ? words('path.pointAt', { x: Math.round(item.xMm), y: Math.round(item.yMm) })
               : blocks.length === 0
-                ? 'it is there already: no blocks'
+                ? words('path.thereAlready')
                 : blocks.join(' · ')}
           </span>
         </>
@@ -450,7 +458,7 @@ function MoveRow({
           <Direction
             backward={item.mm < 0}
             words={['forward', 'backward']}
-            label={`Move ${number}: forward or backward`}
+            label={words('path.forwardOrBackward', { n: number })}
             onChange={(backward) =>
               onChange({ kind: 'straight', mm: Math.abs(item.mm) * (backward ? -1 : 1) })
             }
@@ -458,7 +466,7 @@ function MoveRow({
           />{' '}
           <MoveNumber
             value={Math.abs(item.mm)}
-            label={`Move ${number}: how far, in millimetres`}
+            label={words('path.howFar', { n: number })}
             {...PATH_LIMITS.straightMm}
             step={10}
             onCommit={(mm) => onChange({ kind: 'straight', mm: item.mm < 0 ? -mm : mm })}
@@ -474,7 +482,7 @@ function MoveRow({
           <Direction
             backward={item.degrees < 0}
             words={['right', 'left']}
-            label={`Move ${number}: turn right or left`}
+            label={words('path.rightOrLeft', { n: number })}
             onChange={(left) =>
               onChange({ kind: 'turn', degrees: Math.abs(item.degrees) * (left ? -1 : 1) })
             }
@@ -482,7 +490,7 @@ function MoveRow({
           />{' '}
           <MoveNumber
             value={Math.abs(item.degrees)}
-            label={`Move ${number}: how far to turn, in degrees`}
+            label={words('path.howFarTurn', { n: number })}
             {...PATH_LIMITS.turnDegrees}
             step={5}
             onCommit={(degrees) =>
@@ -499,7 +507,7 @@ function MoveRow({
           wait{' '}
           <MoveNumber
             value={item.seconds}
-            label={`Move ${number}: how long to wait, in seconds`}
+            label={words('path.howLongWait', { n: number })}
             {...PATH_LIMITS.waitSeconds}
             step={0.5}
             onCommit={(seconds) => onChange({ kind: 'wait', seconds })}
@@ -514,7 +522,7 @@ function MoveRow({
           set movement speed to{' '}
           <MoveNumber
             value={item.percent}
-            label={`Move ${number}: the speed, as a share of the top speed`}
+            label={words('path.speedShare', { n: number })}
             {...PATH_LIMITS.speedPercent}
             step={5}
             onCommit={(percent) => onChange({ kind: 'speed', percent })}
@@ -598,29 +606,38 @@ export function PathPanel({
   /** The run's result, when the path was run. */
   children?: ReactNode;
 }) {
+  const words = useWords();
   const steps = plan?.steps ?? [];
   const items = draft.items;
   const selectedIndex = items.findIndex((each) => each.id === draft.selected);
   const full = items.length >= MAX_PATH_ITEMS;
   return (
-    <section className="mats-section path-panel" aria-label="Path" data-testid="path-panel">
-      <h2 className="mats-heading">Path</h2>
+    <section
+      className="mats-section path-panel"
+      aria-label={words('mats.tab.path')}
+      data-testid="path-panel"
+    >
+      <h2 className="mats-heading">{words('mats.tab.path')}</h2>
       {!ready ? (
         <p className="field-hint" data-testid="path-not-ready">
-          The path starts where the robot stands: choose a robot and place it on the{' '}
-          <button type="button" className="link-button" onClick={onShowMat}>
-            Mat
-          </button>{' '}
-          tab.
+          <Say
+            k="path.notReady"
+            slots={{
+              mat: (
+                <button type="button" className="link-button" onClick={onShowMat}>
+                  {words('mats.tab.mat')}
+                </button>
+              ),
+            }}
+          />
         </p>
       ) : (
         <p className="field-hint" data-testid="path-hint">
-          Tap on the mat where the robot should drive, point by point, and add moves with the bar
-          over the mat. This list shows every move in order: type exact numbers here.
+          {words('path.panelHint')}
         </p>
       )}
-      <div className="path-click" role="group" aria-label="How a click on the mat drives">
-        <span className="field-label">A click on the mat drives</span>
+      <div className="path-click" role="group" aria-label={words('path.clickHow')}>
+        <span className="field-label">{words('path.clickDrives')}</span>
         <div className="segmented">
           {[false, true].map((backward) => (
             <button
@@ -631,7 +648,7 @@ export function PathPanel({
               onClick={() => onClickBackward(backward)}
               data-testid={backward ? 'path-click-backward' : 'path-click-forward'}
             >
-              {backward ? 'Backward' : 'Forward'}
+              {backward ? words('path.bar.backward') : words('path.bar.forward')}
             </button>
           ))}
         </div>
@@ -660,7 +677,9 @@ export function PathPanel({
                   type="button"
                   className="path-item-number"
                   aria-pressed={selected}
-                  aria-label={`Move ${index + 1}${selected ? ', highlighted: new moves go after it' : ': highlight it'}`}
+                  aria-label={words(selected ? 'path.numberSelected' : 'path.numberSelect', {
+                    n: index + 1,
+                  })}
                   onClick={() => onSelect(selected ? null : each.id)}
                   data-testid="path-item-number"
                 >
@@ -693,8 +712,10 @@ export function PathPanel({
                   )}
                   {spread?.moves[index] && (planned?.steps.length ?? 0) > 0 && (
                     <span className="path-item-sure" data-testid="path-item-sure">
-                      9 in 10 within {Math.round(spread.moves[index]!.radiusMm)} mm, facing within ±
-                      {spread.moves[index]!.headingDeg.toFixed(1)}°
+                      {words('path.sure', {
+                        mm: Math.round(spread.moves[index]!.radiusMm),
+                        deg: spread.moves[index]!.headingDeg.toFixed(1),
+                      })}
                     </span>
                   )}
                   {planned?.notes.map((note) => (
@@ -719,7 +740,7 @@ export function PathPanel({
                       className="icon-button"
                       disabled={index === 0}
                       onClick={() => onMove(each.id, -1)}
-                      aria-label={`Move ${index + 1} up`}
+                      aria-label={words('path.up', { n: index + 1 })}
                       data-testid="path-item-up"
                     >
                       ↑
@@ -729,7 +750,7 @@ export function PathPanel({
                       className="icon-button"
                       disabled={index === items.length - 1}
                       onClick={() => onMove(each.id, 1)}
-                      aria-label={`Move ${index + 1} down`}
+                      aria-label={words('path.down', { n: index + 1 })}
                       data-testid="path-item-down"
                     >
                       ↓
@@ -738,7 +759,7 @@ export function PathPanel({
                       type="button"
                       className="icon-button"
                       onClick={() => onRemove(each.id)}
-                      aria-label={`Remove move ${index + 1}`}
+                      aria-label={words('path.remove', { n: index + 1 })}
                       data-testid="path-item-remove"
                     >
                       ✕
@@ -751,13 +772,13 @@ export function PathPanel({
         </ol>
       )}
 
-      <div className="path-add" role="group" aria-label="Add a move">
+      <div className="path-add" role="group" aria-label={words('path.addMove')}>
         <span className="field-label">
-          Add a move{' '}
+          {words('path.addMove')}{' '}
           <span className="muted">
             {selectedIndex === -1 || selectedIndex === items.length - 1
-              ? 'at the end'
-              : `after move ${selectedIndex + 1}`}
+              ? words('path.atEnd')
+              : words('path.afterMove', { n: selectedIndex + 1 })}
           </span>
         </span>
         <div className="button-row">
@@ -784,49 +805,53 @@ export function PathPanel({
               onClick={() => onAdd(each.kind)}
               data-testid={`path-add-${each.kind}`}
             >
-              + {each.label}
+              + {words(each.label)}
             </button>
           ))}
         </div>
-        {full && <p className="field-hint">A path holds at most {MAX_PATH_ITEMS} moves.</p>}
+        {full && <p className="field-hint">{words('path.full', { n: MAX_PATH_ITEMS })}</p>}
       </div>
 
       {items.length > 0 && (
         <div className="path-sure" data-testid="path-sure">
-          <h3 className="field-label">How sure</h3>
+          <h3 className="field-label">{words('path.howSure')}</h3>
           {!driftKnown ? (
             <p className="field-hint">
-              Give the robot its drift on the Robots page (<strong>Measure on the floor</strong>{' '}
-              finds the drift per metre) to see how far off the real robot may be after each move.
+              <Say
+                k="path.noDrift"
+                slots={{ button: <strong>{words('robots.help.floor')}</strong> }}
+              />
             </p>
           ) : !spread ? (
-            <p className="field-hint">Working out how sure…</p>
+            <p className="field-hint">{words('path.workingOut')}</p>
           ) : (
             <>
-              <p className="field-hint">
-                {spread.runs} pretend runs, each a slightly different robot from its drift, run the
-                moves themselves. At the end, 9 in 10 are within:
-              </p>
+              <p className="field-hint">{words('path.pretendRuns', { n: spread.runs })}</p>
               <dl className="path-sure-compare">
                 <dt>
-                  With {spread.resets} reset{spread.resets === 1 ? '' : 's'}
+                  {words(spread.resets === 1 ? 'path.withReset' : 'path.withResets', {
+                    n: spread.resets,
+                  })}
                 </dt>
-                <dd data-testid="path-sure-with">{Math.round(spread.end.withResets)} mm</dd>
-                <dt>Without them</dt>
-                <dd data-testid="path-sure-without">{Math.round(spread.end.withoutResets)} mm</dd>
+                <dd data-testid="path-sure-with">
+                  {words('check.mm', { n: Math.round(spread.end.withResets) })}
+                </dd>
+                <dt>{words('path.withoutResets')}</dt>
+                <dd data-testid="path-sure-without">
+                  {words('check.mm', { n: Math.round(spread.end.withoutResets) })}
+                </dd>
               </dl>
-              <p className="field-hint">
-                “Without them” drives the same path by distance and angle only. Tap a move’s number
-                to see its circle on the mat.
-              </p>
+              <p className="field-hint">{words('path.withoutHint')}</p>
             </>
           )}
         </div>
       )}
       {items.length > 0 && (
         <p className="field-hint" data-testid="path-length">
-          {steps.length} block{steps.length === 1 ? '' : 's'}, {Math.round(plan?.lengthMm ?? 0)} mm
-          of driving.
+          {words(steps.length === 1 ? 'path.lengthOne' : 'path.lengthMany', {
+            n: steps.length,
+            mm: Math.round(plan?.lengthMm ?? 0),
+          })}
         </p>
       )}
       <div className="button-row">
@@ -837,7 +862,7 @@ export function PathPanel({
           onClick={onUndo}
           data-testid="path-undo"
         >
-          Undo
+          {words('path.undo')}
         </button>
         <button
           type="button"
@@ -846,7 +871,7 @@ export function PathPanel({
           onClick={onClear}
           data-testid="path-clear"
         >
-          Clear
+          {words('path.clear')}
         </button>
         <button
           type="button"
@@ -855,7 +880,7 @@ export function PathPanel({
           onClick={onRun}
           data-testid="path-run"
         >
-          {running ? 'Running…' : 'Run it on the mat'}
+          {running ? words('level.running') : words('path.runOnMat')}
         </button>
         <button
           type="button"
@@ -864,18 +889,23 @@ export function PathPanel({
           onClick={onSend}
           data-testid="path-send"
         >
-          Send to Blocks
+          {words('path.send')}
         </button>
       </div>
       {sent === 'ok' && (
         <p className="notice notice-ok" role="status" data-testid="path-sent">
-          Sent. Open <Link href="/blocks">Blocks</Link>, choose the tab they go in, and press{' '}
-          <strong>Add at the end of …</strong> there.
+          <Say
+            k="path.sent"
+            slots={{
+              blocks: <Link href="/blocks">{words('nav.blocks')}</Link>,
+              add: <strong>{words('path.addAtEnd')}</strong>,
+            }}
+          />
         </p>
       )}
       {sent === 'failed' && (
         <p className="notice notice-error" role="alert">
-          This browser would not keep the path for the Blocks page (its storage is blocked).
+          {words('path.sendFailed')}
         </p>
       )}
       {children}

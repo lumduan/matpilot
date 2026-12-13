@@ -11,6 +11,7 @@ import {
   serializeRobotFile,
   type RobotProfile,
 } from '@/lib/robots/profile';
+import type { Said } from '@/lib/learn/said';
 import { EXAMPLE_ROBOT_URL, exampleRobot } from '@/lib/robots/example';
 import { downloadTextFile } from './downloadFile';
 import { loadBoxTable } from './useLdrawBoxes';
@@ -103,7 +104,7 @@ export interface RobotLibrary {
   /** Adds the robot in a file and opens it; a robot already here is opened, not added twice. */
   readonly importFile: (
     text: string,
-  ) => { ok: true; robot: RobotProfile } | { ok: false; message: string };
+  ) => { ok: true; robot: RobotProfile } | { ok: false; message: string; said: Said };
   /**
    * Adds MatPilot's example robot (the Learn course's claw robot, src/lib/robots/example.ts) and
    * opens it: its LEGO model and the parts' sizes are fetched from this site.

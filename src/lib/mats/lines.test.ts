@@ -32,7 +32,11 @@ describe('picking a line on the mat’s picture', () => {
 
   it('refuses a tap where there is only one colour', () => {
     const picked = pickLine(pixels, { x: 200, y: 40 });
-    expect(picked).toEqual({ ok: false, message: expect.stringContaining('Tap on the line') });
+    expect(picked).toEqual({
+      ok: false,
+      message: expect.stringContaining('Tap on the line') as string,
+      said: { key: 'lines.oneColour' },
+    });
   });
 });
 

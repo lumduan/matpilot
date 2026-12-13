@@ -9,6 +9,8 @@
  * the WRO 2026 Elementary mat, not given by a rule (wro-2026 docs/PHASE7_CONSTRAINTS.md §2).
  */
 import { toRadians } from '../geometry/rect';
+import type { WordKey } from '../i18n/words';
+import type { Said } from '../learn/said';
 import type { RobotProfile } from './profile';
 import { boxLength, boxWidth, footprint, overallHeight } from './shape';
 
@@ -30,7 +32,8 @@ export interface RulesProfile {
   /** How long a run lasts, seconds. */
   readonly runSeconds: number | null;
   readonly quotes: readonly RuleQuote[];
-  readonly note: string;
+  /** A note under the quotes, as a key of the words' tables (ADR 0029). */
+  readonly note: WordKey;
 }
 
 export const WRO_2026_ROBOMISSION_ELEMENTARY: RulesProfile = {
@@ -56,7 +59,7 @@ export const WRO_2026_ROBOMISSION_ELEMENTARY: RulesProfile = {
     },
     { rule: '10.1', page: 13, text: 'Each robot attempt is 2 minutes' },
   ],
-  note: 'The start area on the WRO 2026 Elementary mat measures 250.02 × 250.02 mm, so a robot at the full 250 mm has 0.01 mm to spare on each side.',
+  note: 'robots.rules.wro2026Note',
 };
 
 export const RULES_PROFILES: readonly RulesProfile[] = [WRO_2026_ROBOMISSION_ELEMENTARY];
@@ -64,11 +67,13 @@ export const RULES_PROFILES: readonly RulesProfile[] = [WRO_2026_ROBOMISSION_ELE
 export interface RobotCheck {
   readonly id: 'envelope' | 'start' | 'mass' | 'motors';
   readonly ok: boolean | null;
-  readonly label: string;
-  readonly detail: string;
+  /** What is checked and what was found, in any language (ADR 0029). */
+  readonly label: Said;
+  readonly detail: Said;
 }
 
-const mm = (value: number) => `${Math.round(value * 10) / 10} mm`;
+/** Millimetres to one decimal. */
+const mm = (value: number) => Math.round(value * 10) / 10;
 
 /** How wide and long the footprint is when the robot is turned `degrees` from square. */
 export function turnedSize(width: number, length: number, degrees: number) {
@@ -95,8 +100,11 @@ export function robotChecks(
     checks.push({
       id: 'envelope',
       ok: largest <= limit,
-      label: `Fits a ${limit} mm cube before the start`,
-      detail: `${mm(width)} wide, ${mm(length)} long, ${mm(height)} high (rule 5.1).`,
+      label: { key: 'robots.check.envelope', values: { limit } },
+      detail: {
+        key: 'robots.check.envelopeDetail',
+        values: { width: mm(width), length: mm(length), height: mm(height) },
+      },
     });
   }
   if (rules.startAreaMm !== null) {
@@ -106,19 +114,22 @@ export function robotChecks(
     checks.push({
       id: 'start',
       ok,
-      label: `Fits the start area turned ${Math.round(headingDeg)}°`,
-      detail: `Takes ${mm(turned.across)} × ${mm(turned.along)} of the ${mm(area)} square.`,
+      label: { key: 'robots.check.start', values: { deg: Math.round(headingDeg) } },
+      detail: {
+        key: 'robots.check.startDetail',
+        values: { across: mm(turned.across), along: mm(turned.along), area: mm(area) },
+      },
     });
   }
   if (rules.maxMassG !== null) {
     checks.push({
       id: 'mass',
       ok: robot.massG === null ? null : robot.massG <= rules.maxMassG,
-      label: `Weighs at most ${rules.maxMassG / 1000} kg`,
+      label: { key: 'robots.check.mass', values: { kg: rules.maxMassG / 1000 } },
       detail:
         robot.massG === null
-          ? 'Not weighed yet: type its mass to check (rule 5.2.1).'
-          : `${robot.massG} g (rule 5.2.1).`,
+          ? { key: 'robots.check.massUnknown' }
+          : { key: 'robots.check.massDetail', values: { g: robot.massG } },
     });
   }
   if (rules.maxMotors !== null) {
@@ -126,8 +137,11 @@ export function robotChecks(
     checks.push({
       id: 'motors',
       ok: motors <= rules.maxMotors,
-      label: `At most ${rules.maxMotors} motors`,
-      detail: `${motors}: 2 drive motors and ${robot.motors.length} more (rule 5.2.8).`,
+      label: { key: 'robots.check.motors', values: { n: rules.maxMotors } },
+      detail: {
+        key: 'robots.check.motorsDetail',
+        values: { motors, more: robot.motors.length },
+      },
     });
   }
   return checks;

@@ -74,9 +74,9 @@ export function MatRun3d({
   );
   return (
     <div className="mat-view mat-view-3d" data-testid="mat-3d" data-status={state.status}>
-      <canvas ref={canvasRef} className="mat-3d-canvas" aria-label="The run in 3D" />
+      <canvas ref={canvasRef} className="mat-3d-canvas" aria-label={words('matrun.3d.label')} />
       {(state.status === 'loading' || state.status === 'off') && (
-        <p className="mat-3d-note">Drawing the run in 3D…</p>
+        <p className="mat-3d-note">{words('matrun.3d.drawing')}</p>
       )}
       {state.status === 'error' && (
         <p className="mat-3d-note notice notice-error" role="alert">
@@ -85,9 +85,7 @@ export function MatRun3d({
       )}
       {state.status === 'ready' && !state.model && (
         <p className="mat-3d-note" data-testid="mat-3d-box">
-          {robot.model
-            ? 'The robot’s LEGO model could not be drawn, so it is a box here.'
-            : 'The robot has no LEGO model, so it is a box here: make it from a model on the Robots page.'}
+          {robot.model ? words('matrun.3d.modelFailed') : words('matrun.3d.noModel')}
         </p>
       )}
       <span className="mat-3d-hint">{words('view.dragHint')}</span>

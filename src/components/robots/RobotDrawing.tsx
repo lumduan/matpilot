@@ -1,5 +1,6 @@
 'use client';
 
+import { useWords } from '@/hooks/useLocale';
 import type { RobotProfile } from '@/lib/robots/profile';
 import {
   bodyBox,
@@ -19,6 +20,7 @@ const SENSOR_LETTER = { color: 'C', distance: 'D', force: 'T' } as const;
  * ROBOT frame's +x (forward) is up the screen and +y (left) is left.
  */
 export function RobotDrawing({ robot }: { robot: RobotProfile }) {
+  const words = useWords();
   const radius = turningRadius(robot);
   const margin = 24;
   const half = radius + margin;
@@ -38,7 +40,12 @@ export function RobotDrawing({ robot }: { robot: RobotProfile }) {
       className="robot-drawing"
       viewBox={`${-half} ${-half} ${2 * half} ${2 * half}`}
       role="img"
-      aria-label={`${robot.name} from above: ${Math.round(boxWidth(outline))} mm wide, ${Math.round(boxLength(outline))} mm long; it needs a circle of ${Math.round(radius)} mm radius to turn on the spot.`}
+      aria-label={words('robots.drawing', {
+        name: robot.name,
+        width: Math.round(boxWidth(outline)),
+        length: Math.round(boxLength(outline)),
+        r: Math.round(radius),
+      })}
       data-testid="robot-drawing"
     >
       <circle className="robot-turn-circle" cx={0} cy={0} r={radius} />
@@ -72,14 +79,14 @@ export function RobotDrawing({ robot }: { robot: RobotProfile }) {
         </g>
       ))}
       <text className="robot-dimension" x={0} y={-outline.minX + font * 1.6} fontSize={font}>
-        {Math.round(boxWidth(outline))} mm
+        {words('check.mm', { n: Math.round(boxWidth(outline)) })}
       </text>
       <text
         className="robot-dimension"
         fontSize={font}
         transform={`translate(${-outline.minY + font * 1.4} ${-(outline.maxX + outline.minX) / 2}) rotate(90)`}
       >
-        {Math.round(boxLength(outline))} mm
+        {words('check.mm', { n: Math.round(boxLength(outline)) })}
       </text>
     </svg>
   );

@@ -1,8 +1,16 @@
 'use client';
 
+import { useWords } from '@/hooks/useLocale';
 import type { Mat } from '@/lib/mats/mat';
 import { chosenLine } from '@/lib/mats/mat';
-import { lineSetting, tooClose, MAX_MAT_LINES, type MatLine, type Rgb } from '@/lib/mats/lines';
+import {
+  LINE_NAME_KEYS,
+  lineSetting,
+  tooClose,
+  MAX_MAT_LINES,
+  type MatLine,
+  type Rgb,
+} from '@/lib/mats/lines';
 import { DEFAULT_LINE } from '@/lib/robots/line-program';
 import type { RobotProfile } from '@/lib/robots/profile';
 
@@ -36,23 +44,22 @@ export function MatLines({
   onRemove: (id: string) => void;
   onMeasure: (line: MatLine) => void;
 }) {
+  const words = useWords();
+  const nameOf = (line: MatLine) =>
+    LINE_NAME_KEYS[line.name] ? words(LINE_NAME_KEYS[line.name]!) : line.name;
   const chosen = chosenLine(mat);
   const full = mat.lines.length >= MAX_MAT_LINES;
   return (
     <section
       className="mats-section mat-lines"
-      aria-label="Lines on this mat"
+      aria-label={words('lines.title')}
       data-testid="mat-lines"
     >
-      <h2 className="mats-heading">Lines on this mat</h2>
-      <p className="field-hint">
-        The colour sensor looks for the line chosen here when the robot drives “to a line” on the
-        Path tab. Its two readings go into the block “set the line”.
-      </p>
+      <h2 className="mats-heading">{words('lines.title')}</h2>
+      <p className="field-hint">{words('lines.intro')}</p>
       {mat.lines.length === 0 ? (
         <p className="field-hint" data-testid="mat-lines-none">
-          No line picked yet: the moves look for a black line on a white mat ({DEFAULT_LINE.onLine}{' '}
-          % on the line, {DEFAULT_LINE.onMat} % on the mat, a guess).
+          {words('lines.none', { onLine: DEFAULT_LINE.onLine, onMat: DEFAULT_LINE.onMat })}
         </p>
       ) : (
         <ul className="mat-line-list">
@@ -68,31 +75,38 @@ export function MatLines({
                     name="mat-line"
                     checked={isChosen}
                     onChange={() => onChoose(line.id)}
-                    aria-label={`The moves look for ${line.name}`}
+                    aria-label={words('lines.lookFor', { name: nameOf(line) })}
                   />
                   <span className="mat-line-swatches" aria-hidden="true">
                     <span style={{ background: css(line.lineRgb) }} />
                     <span style={{ background: css(line.matRgb) }} />
                   </span>
-                  <strong>{line.name}</strong>
+                  <strong>{nameOf(line)}</strong>
                   <span
                     className={`mat-line-badge mat-line-${setting.source}`}
                     data-testid="mat-line-source"
                   >
-                    {setting.source === 'measured' ? 'measured' : 'estimate'}
+                    {setting.source === 'measured'
+                      ? words('lines.measured')
+                      : words('lines.estimate')}
                   </span>
                 </label>
                 <span className="field-hint mat-line-readings" data-testid="mat-line-readings">
-                  on the line {setting.onLine} % · on the mat {setting.onMat} %
+                  {words('lines.readings', { onLine: setting.onLine, onMat: setting.onMat })}
+                  {' · '}
                   {setting.reading
-                    ? ` · ${setting.reading.robotName || 'this robot'}, sensor ${setting.reading.port}, ${setting.reading.date}`
-                    : ' · from the picture'}
+                    ? words('lines.reading', {
+                        robot: setting.reading.robotName || words('lines.thisRobot'),
+                        port: setting.reading.port,
+                        date: setting.reading.date,
+                      })
+                    : words('lines.fromPicture')}
                 </span>
                 {close && (
                   <span className="notice notice-warn mat-line-close" data-testid="mat-line-close">
-                    The sensor may not tell this line from the mat: the readings are only{' '}
-                    {Math.round(Math.abs(setting.onMat - setting.onLine))} points apart. Try a
-                    darker line, or measure on the real mat.
+                    {words('lines.tooClose', {
+                      n: Math.round(Math.abs(setting.onMat - setting.onLine)),
+                    })}
                   </span>
                 )}
                 <span className="button-row">
@@ -100,20 +114,20 @@ export function MatLines({
                     type="button"
                     className="button button-small"
                     disabled={!robot}
-                    title={robot ? undefined : 'Place a robot on the mat first'}
+                    title={robot ? undefined : words('lines.placeFirst')}
                     onClick={() => onMeasure(line)}
                     data-testid="mat-line-measure"
                   >
-                    Measure on the real mat
+                    {words('lines.measure')}
                   </button>
                   <button
                     type="button"
                     className="button button-small"
                     onClick={() => onRemove(line.id)}
-                    aria-label={`Remove ${line.name}`}
+                    aria-label={words('lines.remove', { name: nameOf(line) })}
                     data-testid="mat-line-remove"
                   >
-                    Remove
+                    {words('robots.remove')}
                   </button>
                 </span>
               </li>
@@ -130,16 +144,18 @@ export function MatLines({
           onClick={() => onPick(!picking)}
           data-testid="mat-line-pick"
         >
-          {picking ? 'Cancel picking' : '+ Pick a line'}
+          {picking ? words('lines.cancelPick') : words('lines.pick')}
         </button>
       </div>
       {picking && (
         <p className="field-hint" role="status" data-testid="mat-line-picking">
-          Tap the line on the mat, near where it meets the mat around it.
+          {words('lines.tapHint')}
         </p>
       )}
-      {!canPick && <p className="field-hint">The mat’s picture is still being drawn.</p>}
-      {full && !picking && <p className="field-hint">A mat holds at most {MAX_MAT_LINES} lines.</p>}
+      {!canPick && <p className="field-hint">{words('mats.why.picture')}</p>}
+      {full && !picking && (
+        <p className="field-hint">{words('lines.full', { n: MAX_MAT_LINES })}</p>
+      )}
       {pickMessage && (
         <p className="notice notice-warn" role="alert" data-testid="mat-line-message">
           {pickMessage}

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  MatError,
   matFileName,
   newMatId,
   parseMatFile,
@@ -185,9 +186,7 @@ export function useMats(): MatsStore {
       try {
         pdf = await openPdf(await file.arrayBuffer());
       } catch {
-        throw new Error(
-          'This PDF could not be opened. It may be damaged or locked with a password.',
-        );
+        throw new MatError({ key: 'mats.error.pdf' });
       }
       return { kind: 'pdf', file, pdf, pageCount: pdf.pageCount, size: await pdf.size(1) };
     }
@@ -195,9 +194,7 @@ export function useMats(): MatsStore {
       const size = await pictureSize(file);
       return { kind: 'image', file, pixelWidth: size.width, pixelHeight: size.height };
     } catch {
-      throw new Error(
-        'This file is neither a PDF nor a picture this browser can read (PNG, JPEG, WebP).',
-      );
+      throw new MatError({ key: 'mats.error.notPicture' });
     }
   }, []);
 
@@ -241,7 +238,7 @@ export function useMats(): MatsStore {
         const width = choice.widthMm ?? 0;
         const height = choice.heightMm ?? 0;
         if (!validMatSize(width) || !validMatSize(height)) {
-          throw new Error('Type the mat’s real width and height in millimetres.');
+          throw new MatError({ key: 'mats.error.size' });
         }
         const mat: Mat = {
           id: newMatId(),
@@ -302,7 +299,7 @@ export function useMats(): MatsStore {
 
   const fileText = useCallback(async (mat: Mat) => {
     const files = await matFiles(mat.id);
-    if (!files) throw new Error('The mat’s file is missing from this browser.');
+    if (!files) throw new MatError({ key: 'mats.error.missing' });
     const mediaType =
       files.source.type || (mat.source.kind === 'pdf' ? 'application/pdf' : 'image/png');
     return serializeMatFile(mat, await toBase64(files.source), mediaType);
@@ -320,12 +317,12 @@ export function useMats(): MatsStore {
   const importFile = useCallback(
     async (text: string): Promise<Mat> => {
       const parsed = parseMatFile(text);
-      if (!parsed.ok) throw new Error(parsed.message);
+      if (!parsed.ok) throw new MatError(parsed.said);
       setBusy(true);
       try {
         const source = fromBase64(parsed.base64, parsed.mediaType);
         if (parsed.mat.source.kind === 'pdf' && !isPdf(source)) {
-          throw new Error('The mat in this file is damaged.');
+          throw new MatError({ key: 'mats.file.damaged' });
         }
         // Another mat with this id stays; this one gets its own.
         const mat = mats.some((each) => each.id === parsed.mat.id)
@@ -346,7 +343,7 @@ export function useMats(): MatsStore {
       try {
         const response = await fetch(EXAMPLE_MAT_URL);
         if (!response.ok)
-          throw new Error(`The example mat did not load (HTTP ${response.status}).`);
+          throw new MatError({ key: 'mats.error.example', values: { status: response.status } });
         const bytes = await response.arrayBuffer();
         const source = new Blob([bytes], { type: 'application/pdf' });
         const pdf = await openPdf(bytes);

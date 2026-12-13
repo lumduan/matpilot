@@ -10,6 +10,8 @@
  * the robot it uses (./../blocks/program-file.ts).
  */
 import { PORTS, type PortName } from '../blocks/pybricks';
+import type { WordKey } from '../i18n/words';
+import { say, type Said } from '../learn/said';
 import type { MovingPart } from '../ldraw/moving';
 
 export const ROBOT_FILE_FORMAT = 'matpilot-robot';
@@ -193,7 +195,10 @@ export function robotFileName(name: string): string {
 export interface RobotProblem {
   /** The field it is about, for the form: `wheels.trackMm`. */
   readonly field: string;
+  /** What is wrong, in English (`say(said)`). */
   readonly message: string;
+  /** What is wrong, in any language (ADR 0029). */
+  readonly said: Said;
 }
 
 const inRange = (value: number, limit: { readonly min: number; readonly max: number }) =>
@@ -202,103 +207,95 @@ const inRange = (value: number, limit: { readonly min: number; readonly max: num
 /** What is wrong with a robot, so the form can say it. An empty list: it can be used. */
 export function robotProblems(robot: RobotProfile): RobotProblem[] {
   const problems: RobotProblem[] = [];
+  const add = (field: string, said: Said) => problems.push({ field, message: say(said), said });
   const check = (
     field: string,
     value: number,
     limit: { readonly min: number; readonly max: number },
-    unit: string,
+    unit: WordKey,
   ) => {
     if (!inRange(value, limit)) {
-      problems.push({
-        field,
-        message: `Use a number from ${limit.min} to ${limit.max} ${unit}.`,
+      add(field, {
+        key: 'robots.problem.range',
+        values: { min: limit.min, max: limit.max, unit: { said: { key: unit } } },
       });
     }
   };
-  if (cleanRobotName(robot.name) === '')
-    problems.push({ field: 'name', message: 'Give the robot a name.' });
-  check('body.widthMm', robot.body.widthMm, LIMITS.bodyMm, 'mm');
-  check('body.lengthMm', robot.body.lengthMm, LIMITS.bodyMm, 'mm');
-  check('body.heightMm', robot.body.heightMm, LIMITS.bodyMm, 'mm');
-  check('body.axleFromBackMm', robot.body.axleFromBackMm, LIMITS.axleFromBackMm, 'mm');
+  if (cleanRobotName(robot.name) === '') add('name', { key: 'robots.problem.name' });
+  check('body.widthMm', robot.body.widthMm, LIMITS.bodyMm, 'robots.unit.mm');
+  check('body.lengthMm', robot.body.lengthMm, LIMITS.bodyMm, 'robots.unit.mm');
+  check('body.heightMm', robot.body.heightMm, LIMITS.bodyMm, 'robots.unit.mm');
+  check('body.axleFromBackMm', robot.body.axleFromBackMm, LIMITS.axleFromBackMm, 'robots.unit.mm');
   if (
     inRange(robot.body.axleFromBackMm, LIMITS.axleFromBackMm) &&
     robot.body.axleFromBackMm > robot.body.lengthMm
   ) {
-    problems.push({
-      field: 'body.axleFromBackMm',
-      message: 'The axle is behind the back of the body: it must be within the length.',
-    });
+    add('body.axleFromBackMm', { key: 'robots.problem.axle' });
   }
-  check('wheels.diameterMm', robot.wheels.diameterMm, LIMITS.wheelDiameterMm, 'mm');
-  check('wheels.widthMm', robot.wheels.widthMm, LIMITS.wheelWidthMm, 'mm');
-  check('wheels.trackMm', robot.wheels.trackMm, LIMITS.trackMm, 'mm');
+  check('wheels.diameterMm', robot.wheels.diameterMm, LIMITS.wheelDiameterMm, 'robots.unit.mm');
+  check('wheels.widthMm', robot.wheels.widthMm, LIMITS.wheelWidthMm, 'robots.unit.mm');
+  check('wheels.trackMm', robot.wheels.trackMm, LIMITS.trackMm, 'robots.unit.mm');
   if (
     inRange(robot.wheels.trackMm, LIMITS.trackMm) &&
     inRange(robot.wheels.widthMm, LIMITS.wheelWidthMm) &&
     robot.wheels.trackMm <= robot.wheels.widthMm
   ) {
-    problems.push({
-      field: 'wheels.trackMm',
-      message: 'The wheels overlap: the axle track must be wider than a wheel.',
-    });
+    add('wheels.trackMm', { key: 'robots.problem.overlap' });
   }
   if (robot.drive.left === robot.drive.right) {
-    problems.push({ field: 'drive.right', message: 'The two drive motors need different ports.' });
+    add('drive.right', { key: 'robots.problem.samePorts' });
   }
-  const used = new Map<PortName, string>([
-    [robot.drive.left, 'the left drive motor'],
-    [robot.drive.right, 'the right drive motor'],
+  const used = new Map<PortName, Said>([
+    [robot.drive.left, { key: 'robots.used.left' }],
+    [robot.drive.right, { key: 'robots.used.right' }],
   ]);
   robot.motors.forEach((motor, index) => {
     const other = used.get(motor.port);
     if (other) {
-      problems.push({
-        field: `motors.${index}.port`,
-        message: `Port ${motor.port} is already ${other}.`,
+      add(`motors.${index}.port`, {
+        key: 'robots.problem.portUsed',
+        values: { port: motor.port, other: { said: other } },
       });
     }
-    used.set(motor.port, `“${motor.name || 'a motor'}”`);
-    if (motor.name.trim() === '') {
-      problems.push({
-        field: `motors.${index}.name`,
-        message: 'Give the motor a name, such as “arm”.',
-      });
-    }
+    used.set(motor.port, {
+      key: 'robots.used.named',
+      values: { name: motor.name || { said: { key: 'robots.used.aMotor' } } },
+    });
+    if (motor.name.trim() === '') add(`motors.${index}.name`, { key: 'robots.problem.motorName' });
   });
   robot.sensors.forEach((sensor, index) => {
     const other = used.get(sensor.port);
     if (other) {
-      problems.push({
-        field: `sensors.${index}.port`,
-        message: `Port ${sensor.port} is already ${other}.`,
+      add(`sensors.${index}.port`, {
+        key: 'robots.problem.portUsed',
+        values: { port: sensor.port, other: { said: other } },
       });
     }
-    used.set(sensor.port, `a ${sensor.type === 'color' ? 'colour' : sensor.type} sensor`);
-    check(`sensors.${index}.xMm`, sensor.xMm, LIMITS.sensorMm, 'mm');
-    check(`sensors.${index}.yMm`, sensor.yMm, LIMITS.sensorMm, 'mm');
+    used.set(sensor.port, { key: `robots.used.${sensor.type}` });
+    check(`sensors.${index}.xMm`, sensor.xMm, LIMITS.sensorMm, 'robots.unit.mm');
+    check(`sensors.${index}.yMm`, sensor.yMm, LIMITS.sensorMm, 'robots.unit.mm');
   });
   if (robot.speed.mode === 'set') {
-    check('speed.straightMmS', robot.speed.straightMmS, LIMITS.straightMmS, 'mm/s');
+    check('speed.straightMmS', robot.speed.straightMmS, LIMITS.straightMmS, 'robots.unit.mmS');
     check(
       'speed.straightAccelerationMmS2',
       robot.speed.straightAccelerationMmS2,
       LIMITS.accelerationMmS2,
-      'mm/s²',
+      'robots.unit.mmS2',
     );
-    check('speed.turnRateDegS', robot.speed.turnRateDegS, LIMITS.turnRateDegS, '°/s');
+    check('speed.turnRateDegS', robot.speed.turnRateDegS, LIMITS.turnRateDegS, 'robots.unit.degS');
     check(
       'speed.turnAccelerationDegS2',
       robot.speed.turnAccelerationDegS2,
       LIMITS.turnAccelerationDegS2,
-      '°/s²',
+      'robots.unit.degS2',
     );
   }
-  if (robot.massG !== null) check('massG', robot.massG, LIMITS.massG, 'g');
+  if (robot.massG !== null) check('massG', robot.massG, LIMITS.massG, 'robots.unit.g');
   if (robot.drift.perMetreMm !== null)
-    check('drift.perMetreMm', robot.drift.perMetreMm, LIMITS.driftMm, 'mm');
+    check('drift.perMetreMm', robot.drift.perMetreMm, LIMITS.driftMm, 'robots.unit.mm');
   if (robot.drift.per90Deg !== null)
-    check('drift.per90Deg', robot.drift.per90Deg, LIMITS.driftDeg, '°');
+    check('drift.per90Deg', robot.drift.per90Deg, LIMITS.driftDeg, 'robots.unit.deg');
   return problems;
 }
 
@@ -495,25 +492,28 @@ export function serializeRobotFile(robot: RobotProfile): string {
 
 export type ParsedRobotFile =
   | { readonly ok: true; readonly robot: RobotProfile }
-  | { readonly ok: false; readonly message: string };
+  /** `message` in English, `said` in any language (ADR 0029). */
+  | { readonly ok: false; readonly message: string; readonly said: Said };
+
+const unread = (key: WordKey): ParsedRobotFile => ({
+  ok: false,
+  message: say({ key }),
+  said: { key },
+});
 
 export function parseRobotFile(text: string): ParsedRobotFile {
   let data: unknown;
   try {
     data = JSON.parse(text);
   } catch {
-    return { ok: false, message: 'This file is not a MatPilot robot (it is not JSON).' };
+    return unread('robots.file.notJson');
   }
   if (!isObject(data) || data.format !== ROBOT_FILE_FORMAT) {
-    return { ok: false, message: 'This file is not a MatPilot robot.' };
+    return unread('robots.file.notRobot');
   }
   if (typeof data.version !== 'number' || data.version > ROBOT_FILE_VERSION) {
-    return {
-      ok: false,
-      message:
-        'This robot was saved by a newer MatPilot. Reload the page to update, then try again.',
-    };
+    return unread('robots.file.newer');
   }
   const robot = readRobot(data.robot);
-  return robot ? { ok: true, robot } : { ok: false, message: 'The robot in this file is damaged.' };
+  return robot ? { ok: true, robot } : unread('robots.file.damaged');
 }

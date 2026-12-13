@@ -5,7 +5,10 @@ import { Dialog } from '@/components/Dialog';
 import { Icon } from '@/components/Icon';
 import { ConnectButton } from '@/components/hub/ConnectButton';
 import { linkSummary, programSummary } from '@/components/hub/status';
+import { Say } from '@/components/Say';
 import { useHubRunner } from '@/hooks/useHubRunner';
+import { useWords } from '@/hooks/useLocale';
+import { useSaid } from '@/hooks/useSaid';
 import {
   CALIBRATION_DISTANCE_MM,
   CALIBRATION_TURNS,
@@ -35,6 +38,8 @@ export function CalibrateDialog({
   onApply: (robot: RobotProfile) => void;
   onClose: () => void;
 }) {
+  const words = useWords();
+  const sayIt = useSaid();
   const runner = useHubRunner();
   const { connection } = runner;
   const [driven, setDriven] = useState<number | null>(null);
@@ -66,11 +71,11 @@ export function CalibrateDialog({
         }}
         data-testid={`calibrate-run-${kind}`}
       >
-        <Icon name="play" /> Run on the robot
+        <Icon name="play" /> {words('calibrate.run')}
       </button>
       {running && (
         <button type="button" className="button button-stop" onClick={runner.stop}>
-          <Icon name="stop" /> Stop
+          <Icon name="stop" /> {words('calibrate.stop')}
         </button>
       )}
     </div>
@@ -78,22 +83,28 @@ export function CalibrateDialog({
 
   const program = (kind: CalibrationKind) => (
     <details className="calibrate-program">
-      <summary>The program (Python), for the Pybricks app</summary>
+      <summary>{words('calibrate.program')}</summary>
       <pre data-testid={`calibrate-program-${kind}`}>{calibrationProgram(robot, kind)}</pre>
     </details>
   );
 
   return (
-    <Dialog title="Measure your robot on the floor" onClose={onClose} testId="calibrate">
+    <Dialog title={words('calibrate.title')} onClose={onClose} testId="calibrate">
       <div className="calibrate">
         <p className="field-hint">
-          Two short programs drive the robot; you measure with a ruler or a tape measure, and
-          MatPilot corrects the wheel size and the gap between the wheels. Both programs use the
-          numbers on this page now:{' '}
-          <strong data-testid="calibrate-basis">
-            {basis.wheelDiameterMm} mm wheels, {basis.trackMm} mm apart
-          </strong>
-          . Measure on the floor or the table the robot will run on.
+          <Say
+            k="calibrate.intro"
+            slots={{
+              basis: (
+                <strong data-testid="calibrate-basis">
+                  {words('calibrate.basis', {
+                    wheel: basis.wheelDiameterMm,
+                    track: basis.trackMm,
+                  })}
+                </strong>
+              ),
+            }}
+          />
         </p>
         <div className="calibrate-hub">
           <ConnectButton
@@ -111,17 +122,16 @@ export function CalibrateDialog({
         )}
 
         <section className="calibrate-step" aria-labelledby="calibrate-straight">
-          <h3 id="calibrate-straight">1. Drive {CALIBRATION_DISTANCE_MM / 1000} metre</h3>
-          <p>
-            Give the robot a metre of room ahead. Mark the floor at the front of the robot (tape, or
-            a pencil line). Run it, then measure from the mark to the front of the robot.
-          </p>
+          <h3 id="calibrate-straight">
+            {words('calibrate.drive', { m: CALIBRATION_DISTANCE_MM / 1000 })}
+          </h3>
+          <p>{words('calibrate.driveText')}</p>
           {runButtons('straight')}
           {program('straight')}
           <div className="calibrate-fields">
             <NumberField
-              label="It drove"
-              unit="mm"
+              label={words('calibrate.drove')}
+              unit={words('robots.unit.mm')}
               value={driven}
               optional
               onChange={(value) => {
@@ -131,33 +141,29 @@ export function CalibrateDialog({
               testId="calibrate-driven"
             />
             <NumberField
-              label="It ended to the side by (left or right, if you measured it)"
-              unit="mm"
+              label={words('calibrate.side')}
+              unit={words('robots.unit.mm')}
               value={sideways}
               optional
               onChange={(value) => {
                 setSideways(value);
                 setSaved(false);
               }}
-              hint="Kept as its drift per metre."
+              hint={words('calibrate.sideHint')}
               testId="calibrate-sideways"
             />
           </div>
         </section>
 
         <section className="calibrate-step" aria-labelledby="calibrate-turn">
-          <h3 id="calibrate-turn">2. Turn {CALIBRATION_TURNS} times</h3>
-          <p>
-            Line the robot up with something straight: the mat’s edge, a table’s edge, a tile. Run
-            it: it turns {CALIBRATION_TURNS} times on the spot, clockwise. Count the turns, then
-            look at the way it points.
-          </p>
+          <h3 id="calibrate-turn">{words('calibrate.turn', { n: CALIBRATION_TURNS })}</h3>
+          <p>{words('calibrate.turnText', { n: CALIBRATION_TURNS })}</p>
           {runButtons('turn')}
           {program('turn')}
           <div className="calibrate-turn">
             <div className="calibrate-fields">
               <label className="field">
-                <span className="field-label">It turned about</span>
+                <span className="field-label">{words('calibrate.turnedAbout')}</span>
                 <select
                   className="field-input"
                   value={turnMeasured ? turns : ''}
@@ -168,16 +174,16 @@ export function CalibrateDialog({
                   }}
                   data-testid="calibrate-turns"
                 >
-                  <option value="">— not measured —</option>
+                  <option value="">{words('calibrate.notMeasured')}</option>
                   {[8, 9, 10, 11, 12].map((count) => (
                     <option key={count} value={count}>
-                      {count} times
+                      {words('calibrate.times', { n: count })}
                     </option>
                   ))}
                 </select>
               </label>
               <label className="field">
-                <span className="field-label">and stopped</span>
+                <span className="field-label">{words('calibrate.andStopped')}</span>
                 <select
                   className="field-input"
                   value={stopped}
@@ -188,22 +194,22 @@ export function CalibrateDialog({
                   }}
                   data-testid="calibrate-stopped"
                 >
-                  <option value="exactly">pointing the way it started</option>
-                  <option value="before">before the way it started</option>
-                  <option value="past">past the way it started</option>
+                  <option value="exactly">{words('calibrate.exactly')}</option>
+                  <option value="before">{words('calibrate.before')}</option>
+                  <option value="past">{words('calibrate.past')}</option>
                 </select>
               </label>
               {turnMeasured && stopped !== 'exactly' && (
                 <NumberField
-                  label="by"
-                  unit="°"
+                  label={words('calibrate.by')}
+                  unit={words('robots.unit.deg')}
                   value={offDeg}
                   optional
                   onChange={(value) => {
                     setOffDeg(value === null ? null : Math.min(180, Math.max(0, value)));
                     setSaved(false);
                   }}
-                  hint="Make the picture look like your robot."
+                  hint={words('calibrate.byHint')}
                   testId="calibrate-off"
                 />
               )}
@@ -214,21 +220,38 @@ export function CalibrateDialog({
 
         <section className="calibrate-result" aria-live="polite" data-testid="calibrate-result">
           {driven === null && turned === null ? (
-            <p className="field-hint">Run a test and type what you measured.</p>
+            <p className="field-hint">{words('calibrate.runFirst')}</p>
           ) : !result.ok ? (
-            <p className="notice notice-warn">{result.message}</p>
+            <p className="notice notice-warn">{sayIt(result.said)}</p>
           ) : (
             <>
               <ul className="calibrate-changes">
                 <li>
-                  Wheels: {basis.wheelDiameterMm} → <strong>{result.wheelDiameterMm} mm</strong>
+                  <Say
+                    k="calibrate.wheels"
+                    slots={{
+                      from: basis.wheelDiameterMm,
+                      to: <strong>{words('check.mm', { n: result.wheelDiameterMm })}</strong>,
+                    }}
+                  />
                 </li>
                 <li>
-                  Between the wheels: {basis.trackMm} → <strong>{result.trackMm} mm</strong>
+                  <Say
+                    k="calibrate.between"
+                    slots={{
+                      from: basis.trackMm,
+                      to: <strong>{words('check.mm', { n: result.trackMm })}</strong>,
+                    }}
+                  />
                 </li>
                 {result.driftPerMetreMm !== null && (
                   <li>
-                    Drift per metre: <strong>{result.driftPerMetreMm} mm</strong>
+                    <Say
+                      k="calibrate.drift"
+                      slots={{
+                        to: <strong>{words('check.mm', { n: result.driftPerMetreMm })}</strong>,
+                      }}
+                    />
                   </li>
                 )}
               </ul>
@@ -246,15 +269,19 @@ export function CalibrateDialog({
                 }}
                 data-testid="calibrate-apply"
               >
-                Use these numbers
+                {words('calibrate.use')}
               </button>
             </>
           )}
           {saved && (
             <p className="notice notice-ok" data-testid="calibrate-saved">
-              Saved. Run both tests again to check: it should now drive {CALIBRATION_DISTANCE_MM} mm
-              and end pointing the way it started. Programs on the Blocks page that use this robot
-              offer <strong>Update</strong>.
+              <Say
+                k="calibrate.saved"
+                slots={{
+                  mm: CALIBRATION_DISTANCE_MM,
+                  update: <strong>{words('calibrate.update')}</strong>,
+                }}
+              />
             </p>
           )}
         </section>
@@ -265,6 +292,7 @@ export function CalibrateDialog({
 
 /** The way it started (dashed) and the way it stopped, seen from above. */
 function TurnDial({ stopped, degrees }: { stopped: Stopped; degrees: number }) {
+  const words = useWords();
   // Clockwise turns: "past" is further clockwise, "before" short of it.
   const angle = stopped === 'exactly' ? 0 : stopped === 'past' ? degrees : -degrees;
   const at = (a: number, r: number) => {
@@ -280,8 +308,10 @@ function TurnDial({ stopped, degrees }: { stopped: Stopped; degrees: number }) {
       role="img"
       aria-label={
         angle === 0
-          ? 'It points the way it started.'
-          : `It points ${Math.abs(angle)}° ${angle > 0 ? 'past' : 'before'} the way it started.`
+          ? words('calibrate.dialSame')
+          : words(angle > 0 ? 'calibrate.dialPast' : 'calibrate.dialBefore', {
+              deg: Math.abs(angle),
+            })
       }
       data-testid="calibrate-dial"
     >
