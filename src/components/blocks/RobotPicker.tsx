@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useWords } from '@/hooks/useLocale';
 import { useRobots } from '@/hooks/useRobots';
 import type { DriveSource } from '@/lib/blocks/generator';
 import { robotProblems, sameRobot, type RobotProfile } from '@/lib/robots/profile';
@@ -25,23 +26,33 @@ export function RobotPicker({
   onChoose: (robot: RobotProfile | null) => void;
 }) {
   const library = useRobots();
+  const words = useWords();
   const saved = robot ? library.robots.find((each) => each.id === robot.id) : undefined;
   const changed = robot && saved && !sameRobot(robot, saved) && robotProblems(saved).length === 0;
+  // The blocks' own words stay English (ADR 0029, D5 step 3).
   const fromBlocks = [
     drive?.portsFrom === 'blocks' ? '“set movement motors”' : null,
     drive?.wheelsFrom === 'blocks' ? '“set wheel size”' : null,
   ].filter(Boolean);
   const title = robot
-    ? `This program is for the robot “${robot.name}”: its drive motors are ports ${robot.drive.left} and ${robot.drive.right}, its wheels ${robot.wheels.diameterMm} mm, ${robot.wheels.trackMm} mm apart.${
+    ? `${words('blocks.robot.for', {
+        name: robot.name,
+        left: robot.drive.left,
+        right: robot.drive.right,
+        diameter: robot.wheels.diameterMm,
+        track: robot.wheels.trackMm,
+      })}${
         fromBlocks.length > 0
-          ? ` The ${fromBlocks.join(' and ')} block in this program wins over the robot.`
+          ? ` ${words('blocks.robot.blocksWin', {
+              blocks: fromBlocks.join(` ${words('blocks.and')} `),
+            })}`
           : ''
       }`
-    : 'Choose the robot this program is for. Without one, the program uses ports A and B and 56 mm wheels, or what its “set movement motors” and “set wheel size” blocks say.';
+    : words('blocks.robot.choose');
   return (
     <div className="robot-picker" data-testid="robot-picker">
       <label className="robot-picker-label" title={title}>
-        <span className="robot-picker-name">Robot</span>
+        <span className="robot-picker-name">{words('blocks.robot.label')}</span>
         <select
           className="robot-picker-select"
           value={robot?.id ?? NONE}
@@ -56,17 +67,21 @@ export function RobotPicker({
           }}
           data-testid="robot-picker-select"
         >
-          <option value={NONE}>No robot</option>
+          <option value={NONE}>{words('blocks.robot.none')}</option>
           {library.robots.map((each) => {
             const broken = robotProblems(each).length > 0;
             return (
               <option key={each.id} value={each.id} disabled={broken}>
                 {each.name}
-                {broken ? ' (fix it on the Robots page)' : ''}
+                {broken ? ` ${words('blocks.robot.broken')}` : ''}
               </option>
             );
           })}
-          {robot && !saved && <option value={robot.id}>{robot.name} (from this program)</option>}
+          {robot && !saved && (
+            <option value={robot.id}>
+              {words('blocks.robot.fromProgram', { name: robot.name })}
+            </option>
+          )}
         </select>
       </label>
       {changed && (
@@ -75,10 +90,10 @@ export function RobotPicker({
           className="button button-small"
           disabled={disabled}
           onClick={() => saved && onChoose(saved)}
-          title={`“${robot.name}” was changed on the Robots page. Use those changes in this program.`}
+          title={words('blocks.robot.changed', { name: robot.name })}
           data-testid="robot-picker-update"
         >
-          Update
+          {words('blocks.robot.update')}
         </button>
       )}
       {robot && !saved && (
@@ -86,20 +101,20 @@ export function RobotPicker({
           type="button"
           className="button button-small"
           onClick={() => library.save(robot)}
-          title="Keep this program’s robot on the Robots page too."
+          title={words('blocks.robot.keepTitle')}
           data-testid="robot-picker-keep"
         >
-          Keep
+          {words('blocks.robot.keep')}
         </button>
       )}
       {library.robots.length === 0 && !robot && (
         <Link href="/robot" className="robot-picker-link">
-          Make one
+          {words('blocks.robot.make')}
         </Link>
       )}
       {robot && fromBlocks.length > 0 && (
         <span className="robot-picker-note" data-testid="robot-picker-note">
-          blocks win
+          {words('blocks.robot.blocksWinShort')}
         </span>
       )}
     </div>

@@ -9,6 +9,7 @@
  * any origin (`Access-Control-Allow-Origin: *`, checked 2026-11-06). Its GET responses may be
  * cached for 60 s, so every request bypasses the browser's cache.
  */
+import { say, type Said } from '../learn/said';
 import { decodeBase64Utf8, encodeBase64Utf8 } from './base64';
 import { repositoryLabel, type RepositoryName } from './repository';
 
@@ -19,15 +20,22 @@ export type GitHubErrorKind =
   'network' | 'token' | 'not-found' | 'forbidden' | 'rate-limit' | 'conflict' | 'invalid' | 'other';
 
 export class GitHubError extends Error {
+  /**
+   * What happened, as a key of the word tables (src/lib/i18n/, ADR 0029), so the page can say it
+   * in the language shown; `message` is its English. `null` for a message given as text.
+   */
+  readonly said: Said | null;
+
   constructor(
     readonly kind: GitHubErrorKind,
-    message: string,
+    message: Said | string,
     readonly status: number | null = null,
     /** For 'rate-limit': when GitHub allows requests again. */
     readonly retryAt: Date | null = null,
   ) {
-    super(message);
+    super(typeof message === 'string' ? message : say(message));
     this.name = 'GitHubError';
+    this.said = typeof message === 'string' ? null : message;
   }
 }
 
@@ -126,7 +134,7 @@ export class GitHubClient {
         referrerPolicy: 'no-referrer',
       });
     } catch {
-      throw new GitHubError('network', 'Could not reach GitHub. Check the internet connection.');
+      throw new GitHubError('network', { key: 'github.network' });
     }
     let data: unknown = null;
     try {
@@ -147,49 +155,43 @@ export class GitHubClient {
       const retryAt = Number.isFinite(reset) && reset > 0 ? new Date(reset * 1000) : null;
       return new GitHubError(
         'rate-limit',
-        this.token
-          ? 'GitHub says too many requests were made. Wait a little and try again.'
-          : 'GitHub allows only a few requests without a token. Add a token, or wait and try again.',
+        { key: this.token ? 'github.rateToken' : 'github.rateNoToken' },
         status,
         retryAt,
       );
     }
     if (status === 401) {
-      return new GitHubError(
-        'token',
-        'GitHub did not accept the token. It may be mistyped or expired: make a new one.',
-        status,
-      );
+      return new GitHubError('token', { key: 'github.badToken' }, status);
     }
     if (status === 403) {
       return new GitHubError(
         'forbidden',
-        this.token
-          ? 'The token is not allowed to do this. It needs “Contents: Read and write” for this repository.'
-          : 'GitHub needs a token for this.',
+        { key: this.token ? 'github.notAllowed' : 'github.needsToken' },
         status,
       );
     }
     if (status === 404) {
-      return new GitHubError('not-found', 'Not found on GitHub.', status);
+      return new GitHubError('not-found', { key: 'github.notFound' }, status);
     }
     if (status === 409 || (status === 422 && /\bsha\b/i.test(said))) {
-      return new GitHubError(
-        'conflict',
-        'Someone else changed this file on GitHub at the same time.',
-        status,
-      );
+      return new GitHubError('conflict', { key: 'github.conflict' }, status);
     }
     if (status === 422) {
       return new GitHubError(
         'invalid',
-        `GitHub did not accept this: ${said || 'invalid request'}.`,
+        {
+          key: 'github.invalid',
+          // GitHub's own words stay as GitHub wrote them.
+          values: { detail: said || { said: { key: 'github.invalidRequest' } } },
+        },
         status,
       );
     }
     return new GitHubError(
       'other',
-      `GitHub answered with an error (${status}${said ? `: ${said}` : ''}).`,
+      said
+        ? { key: 'github.errorSaid', values: { status, detail: said } }
+        : { key: 'github.error', values: { status } },
       status,
     );
   }
@@ -198,7 +200,7 @@ export class GitHubClient {
   async getRepository(): Promise<RepositoryInfo> {
     try {
       const { data } = await this.request('GET', this.base);
-      if (!isObject(data)) throw new GitHubError('other', 'GitHub sent an unexpected answer.');
+      if (!isObject(data)) throw new GitHubError('other', { key: 'github.unexpected' });
       const permissions = isObject(data.permissions) ? data.permissions : null;
       return {
         fullName:
@@ -210,9 +212,10 @@ export class GitHubClient {
       if (error instanceof GitHubError && error.kind === 'not-found') {
         throw new GitHubError(
           'not-found',
-          this.token
-            ? `GitHub has no repository ${repositoryLabel(this.repository)} that this token can open. Check the name, and that the token was made for this repository.`
-            : `GitHub has no public repository ${repositoryLabel(this.repository)}. Check the name; a private repository needs a token.`,
+          {
+            key: this.token ? 'github.noRepoToken' : 'github.noRepo',
+            values: { repo: repositoryLabel(this.repository) },
+          },
           404,
         );
       }
@@ -240,7 +243,7 @@ export class GitHubClient {
       throw error;
     }
     if (!Array.isArray(data)) {
-      throw new GitHubError('invalid', `“${folder}” on GitHub is a file, not a folder.`);
+      throw new GitHubError('invalid', { key: 'github.notFolder', values: { path: folder } });
     }
     const entries = data
       .filter(isObject)
@@ -265,7 +268,7 @@ export class GitHubClient {
       throw error;
     }
     if (!isObject(data) || data.type !== 'file' || typeof data.sha !== 'string') {
-      throw new GitHubError('invalid', `“${path}” on GitHub is not a file.`);
+      throw new GitHubError('invalid', { key: 'github.notFile', values: { path } });
     }
     // Files of 1 to 100 MB come without their content; GitHub sends them raw when asked.
     // https://docs.github.com/en/rest/repos/contents#get-repository-content (checked 2026-11-07)
@@ -277,18 +280,18 @@ export class GitHubClient {
         true,
       );
       if (typeof raw !== 'string') {
-        throw new GitHubError('invalid', `“${path}” on GitHub is too large to open here.`);
+        throw new GitHubError('invalid', { key: 'github.tooLarge', values: { path } });
       }
       return { path: String(data.path ?? path), sha: data.sha, text: raw };
     }
     if (data.encoding !== 'base64' || typeof data.content !== 'string') {
-      throw new GitHubError('invalid', `“${path}” on GitHub is too large to open here.`);
+      throw new GitHubError('invalid', { key: 'github.tooLarge', values: { path } });
     }
     let text: string;
     try {
       text = decodeBase64Utf8(data.content);
     } catch {
-      throw new GitHubError('invalid', `“${path}” on GitHub is not a text file.`);
+      throw new GitHubError('invalid', { key: 'github.notText', values: { path } });
     }
     return { path: String(data.path ?? path), sha: data.sha, text };
   }
@@ -303,7 +306,7 @@ export class GitHubClient {
     readonly message: string;
     readonly sha: string | null;
   }): Promise<SavedFile> {
-    if (!this.token) throw new GitHubError('token', 'Saving to GitHub needs a token.');
+    if (!this.token) throw new GitHubError('token', { key: 'github.saveNeedsToken' });
     const { data } = await this.request('PUT', `${this.base}/contents/${encodePath(args.path)}`, {
       message: args.message,
       content: encodeBase64Utf8(args.text),
@@ -312,7 +315,7 @@ export class GitHubClient {
     const content = isObject(data) && isObject(data.content) ? data.content : null;
     const commit = isObject(data) && isObject(data.commit) ? data.commit : null;
     if (!content || typeof content.sha !== 'string') {
-      throw new GitHubError('other', 'GitHub saved the file but sent an unexpected answer.');
+      throw new GitHubError('other', { key: 'github.savedUnexpected' });
     }
     return {
       sha: content.sha,

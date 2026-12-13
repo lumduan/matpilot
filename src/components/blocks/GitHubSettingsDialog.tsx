@@ -2,7 +2,9 @@
 
 import { useState, type FormEvent } from 'react';
 import { Dialog } from '@/components/Dialog';
+import { Say } from '@/components/Say';
 import type { GitHubStore } from '@/hooks/useGitHub';
+import { useLocale } from '@/hooks/useLocale';
 import {
   DEFAULT_FOLDER,
   cleanFolder,
@@ -10,13 +12,21 @@ import {
   parseRepository,
   repositoryLabel,
 } from '@/lib/github/repository';
+import type { WordKey } from '@/lib/i18n/words';
 import { describeGitHubError } from './describe';
 
 type CheckState =
   | { readonly kind: 'idle' }
   | { readonly kind: 'checking' }
-  | { readonly kind: 'ok'; readonly message: string; readonly warn: boolean }
-  | { readonly kind: 'error'; readonly message: string };
+  | {
+      readonly kind: 'ok';
+      readonly key: WordKey;
+      readonly name: string;
+      readonly private: boolean;
+      readonly warn: boolean;
+    }
+  | { readonly kind: 'error'; readonly key: WordKey }
+  | { readonly kind: 'failed'; readonly failure: unknown };
 
 /** Where on GitHub programs are kept, and the token to save them (ADR 0011). */
 export function GitHubSettingsDialog({
@@ -32,24 +42,18 @@ export function GitHubSettingsDialog({
   const [token, setToken] = useState('');
   const [remember, setRemember] = useState(github.settings.rememberToken);
   const [state, setState] = useState<CheckState>({ kind: 'idle' });
+  const { locale, words } = useLocale();
   const parsed = parseRepository(repository);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (!parsed) {
-      setState({
-        kind: 'error',
-        message:
-          'Type the repository as owner/name (for example robot-team/programs), or paste its link from GitHub.',
-      });
+      setState({ kind: 'error', key: 'github.badRepo' });
       return;
     }
     const cleanedFolder = cleanFolder(folder);
     if (cleanedFolder === null) {
-      setState({
-        kind: 'error',
-        message: 'The folder name cannot contain “..”, “.” on its own, or backslashes.',
-      });
+      setState({ kind: 'error', key: 'github.badFolder' });
       return;
     }
     const newToken = token.trim() || null;
@@ -67,41 +71,40 @@ export function GitHubSettingsDialog({
       );
       setToken('');
       const hasToken = newToken !== null || github.hasToken;
-      const where = `${info.fullName}${info.private ? ' (private)' : ''}`;
+      const found = { kind: 'ok' as const, name: info.fullName, private: info.private };
       setState(
         !hasToken
-          ? {
-              kind: 'ok',
-              warn: true,
-              message: `Found ${where}. You can load programs from it; add a token to save.`,
-            }
+          ? { ...found, warn: true, key: 'github.foundNoToken' }
           : info.canPush === false
-            ? {
-                kind: 'ok',
-                warn: true,
-                message: `Found ${where}, but your GitHub account cannot change it. Ask its owner to add you.`,
-              }
-            : {
-                kind: 'ok',
-                warn: false,
-                message: `Connected to ${where}. You can save and load programs.`,
-              },
+            ? { ...found, warn: true, key: 'github.foundNoPush' }
+            : { ...found, warn: false, key: 'github.connected' },
       );
-    } catch (error) {
-      setState({ kind: 'error', message: describeGitHubError(error) });
+    } catch (failure) {
+      setState({ kind: 'failed', failure });
     }
   };
 
+  const stateText =
+    state.kind === 'ok'
+      ? words(state.key, {
+          where: state.private ? words('github.private', { name: state.name }) : state.name,
+        })
+      : state.kind === 'error'
+        ? words(state.key)
+        : state.kind === 'failed'
+          ? describeGitHubError(state.failure, locale)
+          : null;
+
   return (
-    <Dialog title="GitHub for your team" onClose={onClose} testId="github-dialog">
+    <Dialog title={words('github.title')} onClose={onClose} testId="github-dialog">
       <form className="dialog-form" onSubmit={(event) => void submit(event)}>
         <label className="field">
-          <span className="field-label">Repository</span>
+          <span className="field-label">{words('github.repository')}</span>
           <input
             className="field-input"
             value={repository}
             onChange={(event) => setRepository(event.target.value)}
-            placeholder="owner/name, or its link"
+            placeholder={words('github.repositoryPlaceholder')}
             autoComplete="off"
             spellCheck={false}
             required
@@ -109,22 +112,20 @@ export function GitHubSettingsDialog({
           />
         </label>
         <label className="field">
-          <span className="field-label">Folder for programs, robots and mats</span>
+          <span className="field-label">{words('github.folder')}</span>
           <input
             className="field-input"
             value={folder}
             onChange={(event) => setFolder(event.target.value)}
-            placeholder={`${DEFAULT_FOLDER} (empty: the top folder)`}
+            placeholder={words('github.folderPlaceholder', { folder: DEFAULT_FOLDER })}
             autoComplete="off"
             spellCheck={false}
             data-testid="github-folder"
           />
-          <span className="field-hint">
-            GitHub makes the folder when the first program is saved.
-          </span>
+          <span className="field-hint">{words('github.folderHint')}</span>
         </label>
         <label className="field">
-          <span className="field-label">Your name (optional)</span>
+          <span className="field-label">{words('github.author')}</span>
           <input
             className="field-input"
             value={author}
@@ -133,28 +134,21 @@ export function GitHubSettingsDialog({
             autoComplete="off"
             data-testid="github-author"
           />
-          <span className="field-hint">
-            Written into each saved program and into GitHub’s history with each save, so the team
-            can see who saved what. In a public repository anyone can read it, and it stays in the
-            history: use a first name, a nickname or initials.
-          </span>
+          <span className="field-hint">{words('github.authorHint')}</span>
         </label>
         <label className="field">
-          <span className="field-label">Token</span>
+          <span className="field-label">{words('github.token')}</span>
           <input
             className="field-input"
             type="password"
             value={token}
             onChange={(event) => setToken(event.target.value)}
-            placeholder={github.hasToken ? 'A token is saved; type to replace it' : 'github_pat_…'}
+            placeholder={github.hasToken ? words('github.tokenSaved') : 'github_pat_…'}
             autoComplete="off"
             spellCheck={false}
             data-testid="github-token"
           />
-          <span className="field-hint">
-            Needed to save, and to load from a private repository. Public repositories load without
-            one.
-          </span>
+          <span className="field-hint">{words('github.tokenHint')}</span>
         </label>
         <label className="field-check">
           <input
@@ -162,10 +156,7 @@ export function GitHubSettingsDialog({
             checked={remember}
             onChange={(event) => setRemember(event.target.checked)}
           />
-          <span>
-            Remember the token on this computer. Untick on a shared computer: the token is then
-            forgotten when this page closes.
-          </span>
+          <span>{words('github.remember')}</span>
         </label>
 
         <div className="button-row">
@@ -175,7 +166,7 @@ export function GitHubSettingsDialog({
             disabled={state.kind === 'checking'}
             data-testid="github-save"
           >
-            {state.kind === 'checking' ? 'Checking…' : 'Check and save'}
+            {state.kind === 'checking' ? words('blocks.checking') : words('github.checkAndSave')}
           </button>
           {github.hasToken && (
             <button
@@ -186,7 +177,7 @@ export function GitHubSettingsDialog({
                 setState({ kind: 'idle' });
               }}
             >
-              Forget the token
+              {words('github.forget')}
             </button>
           )}
         </div>
@@ -196,45 +187,49 @@ export function GitHubSettingsDialog({
             role="status"
             data-testid="github-result"
           >
-            {state.message}
+            {stateText}
           </p>
         )}
-        {state.kind === 'error' && (
+        {(state.kind === 'error' || state.kind === 'failed') && (
           <p className="notice notice-error" role="alert" data-testid="github-result">
-            {state.message}
+            {stateText}
           </p>
         )}
       </form>
 
       <details className="dialog-help">
-        <summary>How to get a token</summary>
+        <summary>{words('github.howTo')}</summary>
         <ol>
-          <li>Sign in to GitHub with an account that can change the repository.</li>
+          <li>{words('github.how1')}</li>
           <li>
-            Open{' '}
-            <a href={newTokenUrl(parsed?.owner ?? null)} target="_blank" rel="noreferrer">
-              GitHub’s new token page
-            </a>
-            . It opens with MatPilot’s choices filled in: a fine-grained token, for one year, with
-            “Contents: Read and write”.
+            <Say
+              k="github.how2"
+              slots={{
+                link: (
+                  <a href={newTokenUrl(parsed?.owner ?? null)} target="_blank" rel="noreferrer">
+                    {words('github.how2Link')}
+                  </a>
+                ),
+              }}
+            />
           </li>
           <li>
-            Under <strong>Repository access</strong>, choose{' '}
-            <strong>Only select repositories</strong> and pick your team’s repository.
+            {/* GitHub's own words stay as GitHub shows them. */}
+            <Say
+              k="github.how3"
+              slots={{
+                access: <strong>Repository access</strong>,
+                only: <strong>Only select repositories</strong>,
+              }}
+            />
           </li>
           <li>
-            Press <strong>Generate token</strong>, copy it, and paste it above.
+            <Say k="github.how4" slots={{ generate: <strong>Generate token</strong> }} />
           </li>
         </ol>
+        <p>{words('github.password')}</p>
         <p>
-          The token works like a password for that one repository: do not post it in a chat. If it
-          leaks, delete it on GitHub and make a new one.
-        </p>
-        <p>
-          <strong>Working as a team:</strong> these tokens open repositories you own, or that belong
-          to an organisation you are a member of, but not repositories you were only invited to.
-          Make a free GitHub organisation for the team, put the repository in it, and make each
-          teammate a member.
+          <strong>{words('github.teamLabel')}</strong> {words('github.team')}
         </p>
       </details>
     </Dialog>

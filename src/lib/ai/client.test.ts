@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { say } from '../learn/said';
 import { AiError, ask, listModels } from './client';
 import { buildRequest } from './prompt';
 
@@ -152,6 +153,9 @@ describe('asking Anthropic', () => {
       expect(error).toBeInstanceOf(AiError);
       expect((error as AiError).kind).toBe(kind);
       expect((error as AiError).message).not.toContain('sk-ant-secret');
+      // Its words, to say it in the language the page shows (ADR 0029).
+      expect((error as AiError).said).not.toBeNull();
+      expect(say((error as AiError).said!)).toBe((error as AiError).message);
     }
   });
 

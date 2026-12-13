@@ -1,22 +1,47 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useWords } from '@/hooks/useLocale';
 import type { ControllerControl } from '@/lib/blocks/generator-context';
 import { controllerProfile, type ControllerProfile } from '@/lib/controller/layout';
 import type { ControllerSnapshot, ControllerValues, XboxButtonName } from '@/lib/controller/xbox';
+import type { WordKey } from '@/lib/i18n/words';
 
 /** No values for this long while connected: the program is not reading the controller. */
 const STALE_MS = 1500;
 
-const STATUS_TEXT: Record<ControllerSnapshot['status'], string> = {
-  idle: 'Run the program: the controller moves here while it runs.',
-  searching: 'Looking for the controller (the hub light blinks blue)…',
-  connected: 'Connected (green light and a beep). Move a stick or press a button.',
-  notfound:
-    'No controller connected, so the program stopped. The Monitor says why. Turn the controller on with its Xbox button, or pair it, and press Run again.',
-  lost: 'The controller was lost, so the program stopped and every motor stopped.',
-  menu: 'Menu (☰) was pressed, so the program stopped.',
-  ended: 'The program ended.',
+const STATUS_TEXT: Record<ControllerSnapshot['status'], WordKey> = {
+  idle: 'blocks.pad.idle',
+  searching: 'blocks.pad.searching',
+  connected: 'blocks.pad.connected',
+  notfound: 'blocks.pad.notfound',
+  lost: 'blocks.pad.lost',
+  menu: 'blocks.pad.menu',
+  ended: 'blocks.pad.ended',
+};
+
+/** The status beside the heading, in a word. */
+const STATUS_WORD: Record<ControllerSnapshot['status'] | 'live' | 'waiting', WordKey> = {
+  live: 'blocks.pad.state.live',
+  waiting: 'blocks.pad.state.waiting',
+  idle: 'blocks.pad.state.idle',
+  searching: 'blocks.pad.state.searching',
+  connected: 'blocks.pad.state.waiting',
+  notfound: 'blocks.pad.state.notfound',
+  lost: 'blocks.pad.state.lost',
+  menu: 'blocks.pad.state.menu',
+  ended: 'blocks.pad.state.ended',
+};
+
+/** How to pair a controller, by its profile (src/lib/controller/layout.ts). */
+const PAIRING: Readonly<Record<string, WordKey>> = { XBOX: 'blocks.pad.pairingXbox' };
+
+/** The finger that reaches a control (src/lib/controller/layout.ts, `Finger`). */
+const FINGERS: Readonly<Record<string, WordKey>> = {
+  'left thumb': 'blocks.finger.leftThumb',
+  'right thumb': 'blocks.finger.rightThumb',
+  'left index finger': 'blocks.finger.leftIndex',
+  'right index finger': 'blocks.finger.rightIndex',
 };
 
 /**
@@ -34,21 +59,21 @@ export function ControllerPanel({
   readonly controls: readonly ControllerControl[];
 }) {
   const profile = controllerProfile(profileId);
+  const words = useWords();
   const { status, values, valuesAt } = controller;
   const now = useNow(status === 'connected');
   const stale = status === 'connected' && (values === null || now - valuesAt > STALE_MS);
   const live = status === 'connected' && !stale;
-  let statusText = STATUS_TEXT[status];
+  let statusText = words(STATUS_TEXT[status]);
   if (status === 'connected' && stale) {
-    statusText =
-      'Connected, but the program is not reading the controller. Put the Controller blocks inside “repeat forever”.';
+    statusText = words('blocks.pad.stale');
   } else if (status === 'searching') {
-    statusText = `${statusText} ${profile.pairing}`;
+    const pairing = PAIRING[profile.id];
+    statusText = `${statusText} ${pairing ? words(pairing) : profile.pairing}`;
   } else if (status === 'ended' && controller.endedFrom === 'connected' && values === null) {
-    statusText =
-      'The controller connected, then the program ended without reading it. Are the Controller blocks inside “repeat forever”, attached under “use the controller”? Faded blocks are not attached and do not run.';
+    statusText = words('blocks.pad.endedUnread');
   } else if (status === 'ended' && controller.endedFrom === 'searching') {
-    statusText = 'The program ended while it was looking for the controller.';
+    statusText = words('blocks.pad.endedSearching');
   }
 
   return (
@@ -58,9 +83,9 @@ export function ControllerPanel({
       data-testid="controller-pane"
     >
       <div className="card-header">
-        <h2 id="controller-heading">Controller · {profile.short}</h2>
+        <h2 id="controller-heading">{words('blocks.pad.heading', { name: profile.short })}</h2>
         <span className="controller-status" data-status={live ? 'live' : status}>
-          {live ? 'live' : status === 'connected' ? 'waiting' : status}
+          {words(STATUS_WORD[live ? 'live' : status])}
         </span>
       </div>
       <p className="controller-message" role="status" data-testid="controller-message">
@@ -72,13 +97,21 @@ export function ControllerPanel({
           <ControllerNumbers values={values} />
           {controls.length > 0 && (
             <div className="controller-controls" data-testid="controller-controls">
-              <h3>Your controls</h3>
+              <h3>{words('blocks.pad.controls')}</h3>
               <ul>
                 {controls.map((control) => (
                   <li key={`${control.control}|${control.action}`}>
                     <strong>{control.control}</strong> {control.action}
                     {control.fingers.length > 0 && (
-                      <span className="controller-finger"> · {control.fingers.join(', ')}</span>
+                      <span className="controller-finger">
+                        {' · '}
+                        {control.fingers
+                          .map((finger) => {
+                            const key = FINGERS[finger];
+                            return key ? words(key) : finger;
+                          })
+                          .join(', ')}
+                      </span>
                     )}
                   </li>
                 ))}
@@ -103,30 +136,31 @@ function useNow(active: boolean): number {
 }
 
 function ControllerNumbers({ values }: { readonly values: ControllerValues | null }) {
+  const words = useWords();
   if (!values) return null;
-  const pressed = values.pressed.length > 0 ? values.pressed.join(', ') : 'none';
+  const pressed = values.pressed.length > 0 ? values.pressed.join(', ') : words('blocks.pad.none');
   return (
     <dl className="controller-numbers" data-testid="controller-numbers">
       <div>
-        <dt>Left stick</dt>
+        <dt>{words('blocks.pad.leftStick')}</dt>
         <dd>
           ↕ {values.leftY} ↔ {values.leftX}
         </dd>
       </div>
       <div>
-        <dt>Right stick</dt>
+        <dt>{words('blocks.pad.rightStick')}</dt>
         <dd>
           ↕ {values.rightY} ↔ {values.rightX}
         </dd>
       </div>
       <div>
-        <dt>Triggers</dt>
+        <dt>{words('blocks.pad.triggers')}</dt>
         <dd>
           LT {values.leftTrigger} RT {values.rightTrigger}
         </dd>
       </div>
       <div>
-        <dt>Pressed</dt>
+        <dt>{words('blocks.pad.pressed')}</dt>
         <dd>{pressed}</dd>
       </div>
     </dl>
@@ -142,6 +176,7 @@ export function ControllerDrawing({
   readonly profile: ControllerProfile;
   readonly values: ControllerValues | null;
 }) {
+  const words = useWords();
   const pressed = new Set<XboxButtonName>(values?.pressed ?? []);
   const lit = (name: XboxButtonName) => pressed.has(name);
   const stickValue = (side: 'left' | 'right') =>
@@ -155,7 +190,7 @@ export function ControllerDrawing({
       className="controller-drawing"
       viewBox="0 0 320 186"
       role="img"
-      aria-label={`The ${profile.name}: sticks, triggers and buttons as the hub reads them`}
+      aria-label={words('blocks.pad.drawing', { name: profile.name })}
     >
       {profile.triggers.map((trigger) => (
         <g key={trigger.label}>

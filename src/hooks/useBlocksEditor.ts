@@ -15,10 +15,13 @@ import {
   MAIN_TAB_NAME,
   parseProgramFile,
   programFileName,
+  refuse,
   serializeProgramFile,
   type ProgramFile,
   type ProgramTabState,
+  type Refusal,
 } from '@/lib/blocks/program-file';
+import type { Said } from '@/lib/learn/said';
 import {
   NEW_PROGRAM_META,
   parseProgramMeta,
@@ -95,9 +98,7 @@ const STILL_LOADING: readonly PythonProblem[] = [
   { from: 0, to: 0, message: 'The block editor is still loading.' },
 ];
 
-export type OpenResult =
-  | { readonly ok: true; readonly file: ProgramFile }
-  | { readonly ok: false; readonly message: string };
+export type OpenResult = { readonly ok: true; readonly file: ProgramFile } | Refusal;
 
 export interface BlocksEditor {
   readonly status: BlocksEditorStatus;
@@ -156,7 +157,7 @@ export interface BlocksEditor {
 export function useBlocksEditor(
   host: RefObject<HTMLDivElement | null>,
   hints: PortHints,
-  onProgramChange: (message: string) => void,
+  onProgramChange: (message: string, said: Said) => void,
 ): BlocksEditor {
   const [status, setStatus] = useState<BlocksEditorStatus>('loading');
   const [program, setProgram] = useState<GeneratedProgram | null>(null);
@@ -210,7 +211,7 @@ export function useBlocksEditor(
           },
           onHistory: setHistory,
           onTabs: (list, active) => setTabs({ list, active }),
-          onProgramChange: (message) => latestOnProgramChange.current(message),
+          onProgramChange: (message, said) => latestOnProgramChange.current(message, said),
           onCue: playCue,
         });
         editor.current = handle;
@@ -240,16 +241,12 @@ export function useBlocksEditor(
   const setMeta = useCallback((next: ProgramMeta) => editor.current?.setMeta(next), []);
   const selectTab = useCallback((id: string) => editor.current?.selectTab(id), []);
   const addTab = useCallback(
-    (): AddTabResult =>
-      editor.current?.addTab() ?? { ok: false, message: 'The block editor is still loading.' },
+    (): AddTabResult => editor.current?.addTab() ?? refuse({ key: 'blocks.stillLoading' }),
     [],
   );
   const renameTab = useCallback(
     (id: string, text: string) =>
-      editor.current?.renameTab(id, text) ?? {
-        ok: false as const,
-        message: 'The block editor is still loading.',
-      },
+      editor.current?.renameTab(id, text) ?? refuse({ key: 'blocks.stillLoading' }),
     [],
   );
   const closeTab = useCallback((id: string) => editor.current?.closeTab(id), []);
@@ -321,7 +318,7 @@ export function useBlocksEditor(
   const openFile = useCallback(
     (text: string, fileName: string, github: GitHubLink | null): OpenResult => {
       const handle = editor.current;
-      if (!handle) return { ok: false, message: 'The block editor is still loading.' };
+      if (!handle) return refuse({ key: 'blocks.stillLoading' });
       const parsed = parseProgramFile(text, fileName);
       if (!parsed.ok) return parsed;
       // A file saved before robots (ADR 0016) keeps the robot chosen here.
@@ -336,11 +333,7 @@ export function useBlocksEditor(
         handle.open(file.tabs, { name: file.name, github, robot: file.robot });
       } catch (error) {
         console.warn('A program file could not be opened.', error);
-        return {
-          ok: false,
-          message:
-            'These blocks could not be opened. The file may be damaged, or made by a newer MatPilot: reload the page and try again.',
-        };
+        return refuse({ key: 'files.damaged' });
       }
       return { ok: true, file };
     },

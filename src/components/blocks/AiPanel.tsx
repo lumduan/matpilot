@@ -2,6 +2,7 @@
 
 import { useMemo, useState, type ReactNode } from 'react';
 import { useAiHelper } from '@/hooks/useAiHelper';
+import { useLocale, useWords } from '@/hooks/useLocale';
 import { useStoredState } from '@/hooks/useStoredState';
 import { answerLines, inlinePieces, type AnswerLine } from '@/lib/ai/answer';
 import { promptChecklist } from '@/lib/ai/checklist';
@@ -9,20 +10,25 @@ import { buildRequest, requestText } from '@/lib/ai/prompt';
 import { providerById } from '@/lib/ai/providers';
 import type { AiMode } from '@/lib/ai/usage';
 import type { PythonFile } from '@/lib/blocks/generator';
+import type { WordKey } from '@/lib/i18n/words';
 import { AiSettingsDialog } from './AiSettingsDialog';
+import { sayIn } from './describe';
 
 const MODES = ['explain', 'review'] as const;
 
-const MODE_LABEL: Record<AiMode, string> = { explain: 'Explain', review: 'Review' };
-
-const MODE_HELP: Record<AiMode, string> = {
-  explain: 'The AI tells you what this tab’s program does, step by step.',
-  review: 'The AI points at mistakes, with hints rather than answers, so you find the fix.',
+const MODE_LABEL: Record<AiMode, WordKey> = {
+  explain: 'ai.mode.explain',
+  review: 'ai.mode.review',
 };
 
-const PLACEHOLDER: Record<AiMode, string> = {
-  explain: 'For example: What does the repeat loop do? Explain it step by step.',
-  review: 'For example: My robot should stop at the wall, but it keeps going. Why?',
+const MODE_HELP: Record<AiMode, WordKey> = {
+  explain: 'ai.modeHelp.explain',
+  review: 'ai.modeHelp.review',
+};
+
+const PLACEHOLDER: Record<AiMode, WordKey> = {
+  explain: 'ai.placeholder.explain',
+  review: 'ai.placeholder.review',
 };
 
 /** How many characters a prompt may have. */
@@ -50,6 +56,7 @@ export function AiPanel({
   onClose: () => void;
 }) {
   const ai = useAiHelper();
+  const { locale, words } = useLocale();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [mode, setMode] = useStoredState<AiMode>('matpilot.ai.mode.v1', 'explain', MODES);
   const [question, setQuestion] = useState('');
@@ -77,18 +84,18 @@ export function AiPanel({
   return (
     <aside className="studio-side ai-side" aria-labelledby="ai-side-heading" data-testid="ai-panel">
       <div className="studio-panel-header">
-        <h2 id="ai-side-heading">AI helper</h2>
+        <h2 id="ai-side-heading">{words('ai.helper')}</h2>
         <button
           type="button"
           className="icon-button"
           onClick={() => setSettingsOpen(true)}
-          title="AI helper settings (for adults)"
+          title={words('ai.settingsTitle')}
           data-testid="ai-open-settings"
         >
           <GearIcon />
-          <span className="visually-hidden">AI helper settings (for adults)</span>
+          <span className="visually-hidden">{words('ai.settingsTitle')}</span>
         </button>
-        <button type="button" className="icon-button" onClick={onClose} title="Close the AI helper">
+        <button type="button" className="icon-button" onClick={onClose} title={words('ai.close')}>
           <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
             <path
               d="M4 4l8 8M12 4l-8 8"
@@ -98,23 +105,20 @@ export function AiPanel({
               strokeLinecap="round"
             />
           </svg>
-          <span className="visually-hidden">Close the AI helper</span>
+          <span className="visually-hidden">{words('ai.close')}</span>
         </button>
       </div>
 
       <div className="ai-body">
         {!ai.ready ? (
           <div className="ai-setup" data-testid="ai-setup">
-            <p>
-              An AI can explain your program, or point at mistakes with hints. It is a computer
-              program, not a person, and it can be wrong.
-            </p>
+            <p>{words('ai.intro')}</p>
             <p className="muted">
               {ai.settings.enabled && !ai.keyFor[ai.settings.provider]
-                ? 'The key was forgotten when the browser tab closed. An adult can enter it again.'
+                ? words('ai.keyForgotten')
                 : ai.settings.enabled
-                  ? 'An adult needs to choose a model in the settings.'
-                  : 'An adult turns it on first, with a key from an AI company (Anthropic, OpenAI or DeepSeek). Nothing is sent until then.'}
+                  ? words('ai.needsModel')
+                  : words('ai.adultFirst')}
             </p>
             <button
               type="button"
@@ -122,12 +126,12 @@ export function AiPanel({
               onClick={() => setSettingsOpen(true)}
               data-testid="ai-set-up"
             >
-              Set up (for adults)
+              {words('ai.setUp')}
             </button>
           </div>
         ) : (
           <>
-            <div className="segmented" role="group" aria-label="What the AI does">
+            <div className="segmented" role="group" aria-label={words('ai.modes')}>
               {MODES.map((each) => (
                 <button
                   key={each}
@@ -137,14 +141,14 @@ export function AiPanel({
                   onClick={() => setMode(each)}
                   data-testid={`ai-mode-${each}`}
                 >
-                  {MODE_LABEL[each]}
+                  {words(MODE_LABEL[each])}
                 </button>
               ))}
             </div>
-            <p className="ai-help">{MODE_HELP[mode]}</p>
+            <p className="ai-help">{words(MODE_HELP[mode])}</p>
 
             <label className="field">
-              <span className="field-label">Your prompt for “{tab}” (you can leave it empty)</span>
+              <span className="field-label">{words('ai.prompt', { tab })}</span>
               <textarea
                 className="field-input ai-prompt"
                 value={question}
@@ -157,17 +161,16 @@ export function AiPanel({
                     void ai.ask(request, { tab, prompt: question });
                   }
                 }}
-                placeholder={PLACEHOLDER[mode]}
+                placeholder={words(PLACEHOLDER[mode])}
                 data-testid="ai-prompt"
               />
               <span className="field-hint" data-testid="ai-prompt-note">
-                Your prompt and your program go to {provider.name}, an AI company. Do not write your
-                name, your school or anything private.
+                {words('ai.promptNote', { provider: provider.name })}
               </span>
             </label>
 
             <div className="ai-checklist" data-testid="ai-checklist">
-              <p className="ai-checklist-title">A good prompt:</p>
+              <p className="ai-checklist-title">{words('ai.goodPrompt')}</p>
               <ul>
                 {checklist.map((item) => (
                   <li key={item.id} data-ok={item.ok}>
@@ -175,9 +178,11 @@ export function AiPanel({
                       {item.ok ? '✓' : '○'}
                     </span>
                     <span>
-                      {item.label}
-                      <span className="visually-hidden">{item.ok ? ' (done)' : ' (not yet)'}</span>
-                      <span className="ai-example"> “{item.example}”</span>
+                      {words(item.labelKey)}
+                      <span className="visually-hidden">
+                        {` ${words(item.ok ? 'ai.checkDone' : 'ai.checkNotYet')}`}
+                      </span>
+                      <span className="ai-example"> “{words(item.exampleKey)}”</span>
                     </span>
                   </li>
                 ))}
@@ -192,7 +197,7 @@ export function AiPanel({
                   onClick={ai.stop}
                   data-testid="ai-stop"
                 >
-                  Stop
+                  {words('blocks.stop')}
                 </button>
               ) : (
                 <button
@@ -202,48 +207,52 @@ export function AiPanel({
                   disabled={ai.left === 0 || files.length === 0}
                   data-testid="ai-ask"
                 >
-                  Ask the AI
+                  {words('ai.ask')}
                 </button>
               )}
               <span className="muted" data-testid="ai-left">
-                {ai.left} of {ai.settings.dailyLimit} questions left today
+                {words('ai.left', { left: ai.left, limit: ai.settings.dailyLimit })}
               </span>
             </div>
 
             <details className="ai-sees">
-              <summary>What the AI sees</summary>
-              <p className="muted">
-                This exact text goes to {provider.name} when you press Ask: first the fixed
-                instructions, then your program and your prompt.
-              </p>
+              <summary>{words('ai.sees')}</summary>
+              <p className="muted">{words('ai.seesText', { provider: provider.name })}</p>
               <pre data-testid="ai-sees">{requestText(request)}</pre>
             </details>
 
             {asking && (
               <p className="muted ai-thinking" role="status" data-testid="ai-thinking">
-                The AI is thinking…
+                {words('ai.thinking')}
               </p>
             )}
             {ai.state.kind === 'error' && (
               <p className="notice notice-error" role="alert" data-testid="ai-error">
-                {ai.state.message}
+                {ai.state.said ? sayIn(locale, ai.state.said) : ai.state.message}
               </p>
             )}
             {ai.state.kind === 'answered' && (
-              <section className="ai-answer" aria-label="The AI’s answer" data-testid="ai-answer">
+              <section
+                className="ai-answer"
+                aria-label={words('ai.answer')}
+                data-testid="ai-answer"
+              >
                 <p className="ai-label">
                   <span className="ai-badge" aria-hidden="true">
                     AI
                   </span>
-                  Answer from an AI · {provider.name} · {ai.state.answer.model}
+                  {words('ai.answerFrom', {
+                    provider: provider.name,
+                    model: ai.state.answer.model,
+                  })}
                 </p>
                 {ai.state.answer.stop === 'refused' && (
                   <p className="notice notice-warn" data-testid="ai-refused">
-                    The AI did not answer this. Ask about the robot program instead.
+                    {words('ai.refused')}
                   </p>
                 )}
                 {ai.state.answer.stop === 'cut' && (
-                  <p className="notice notice-warn">The answer was too long and was cut short.</p>
+                  <p className="notice notice-warn">{words('ai.cut')}</p>
                 )}
                 <AnswerText
                   text={ai.state.answer.text}
@@ -251,15 +260,20 @@ export function AiPanel({
                   onShowLine={onShowLine}
                 />
                 <p className="ai-meta" data-testid="ai-tokens">
-                  {number(ai.state.answer.inputTokens)} tokens in
-                  {ai.state.answer.cachedTokens > 0 &&
-                    ` (${number(ai.state.answer.cachedTokens)} from the cache)`}
-                  , {number(ai.state.answer.outputTokens)} out. AI can be wrong: try it on the
-                  robot.
+                  {ai.state.answer.cachedTokens > 0
+                    ? words('ai.tokensCached', {
+                        in: number(ai.state.answer.inputTokens),
+                        cached: number(ai.state.answer.cachedTokens),
+                        out: number(ai.state.answer.outputTokens),
+                      })
+                    : words('ai.tokens', {
+                        in: number(ai.state.answer.inputTokens),
+                        out: number(ai.state.answer.outputTokens),
+                      })}
                 </p>
                 {ai.state.answer.text !== '' && (
-                  <div className="ai-helped" role="group" aria-label="Did this help?">
-                    <span>Did this help?</span>
+                  <div className="ai-helped" role="group" aria-label={words('ai.didItHelp')}>
+                    <span>{words('ai.didItHelp')}</span>
                     {([true, false] as const).map((value) => {
                       const entry = ai.state.kind === 'answered' ? ai.state.entry : null;
                       return (
@@ -273,7 +287,7 @@ export function AiPanel({
                           }
                           data-testid={value ? 'ai-helped-yes' : 'ai-helped-no'}
                         >
-                          {value ? 'Yes' : 'Not yet'}
+                          {value ? words('ai.yes') : words('ai.notYet')}
                         </button>
                       );
                     })}
@@ -284,27 +298,27 @@ export function AiPanel({
 
             {ai.journal.length > 0 && (
               <details className="ai-journal" data-testid="ai-journal">
-                <summary>Your earlier prompts ({ai.journal.length})</summary>
-                <p className="muted">
-                  Compare them: which prompt got the most helpful answer? Kept in this browser.
-                </p>
+                <summary>{words('ai.journal', { n: ai.journal.length })}</summary>
+                <p className="muted">{words('ai.journalHint')}</p>
                 <ol>
                   {ai.journal.map((entry) => (
                     <li key={entry.id}>
                       <details>
                         <summary>
-                          <span className="ai-journal-mode">{MODE_LABEL[entry.mode]}</span>{' '}
-                          {entry.prompt || '(no prompt)'}
+                          <span className="ai-journal-mode">{words(MODE_LABEL[entry.mode])}</span>{' '}
+                          {entry.prompt || words('ai.noPrompt')}
                           {entry.helped !== null && (
                             <span className="muted">
-                              {entry.helped ? ' · helped' : ' · did not help yet'}
+                              {` · ${words(entry.helped ? 'ai.helped' : 'ai.notHelped')}`}
                             </span>
                           )}
                         </summary>
                         <p className="ai-journal-answer">{entry.answer}</p>
                         <p className="muted">
                           {new Date(entry.time).toLocaleString()} · {entry.tab} · {entry.model} ·{' '}
-                          {number(entry.inputTokens + entry.outputTokens)} tokens
+                          {words('ai.tokenCount', {
+                            n: number(entry.inputTokens + entry.outputTokens),
+                          })}
                         </p>
                         <button
                           type="button"
@@ -314,21 +328,23 @@ export function AiPanel({
                             setQuestion(entry.prompt);
                           }}
                         >
-                          Use this prompt again
+                          {words('ai.useAgain')}
                         </button>
                       </details>
                     </li>
                   ))}
                 </ol>
                 <button type="button" className="button button-small" onClick={ai.clearJournal}>
-                  Clear the list
+                  {words('ai.clear')}
                 </button>
               </details>
             )}
 
             <p className="ai-footnote">
-              Answers come from an AI ({provider.name}), not from a person. Today:{' '}
-              {number(ai.usage.inputTokens + ai.usage.outputTokens)} tokens.
+              {words('ai.footnote', {
+                provider: provider.name,
+                n: number(ai.usage.inputTokens + ai.usage.outputTokens),
+              })}
             </p>
           </>
         )}
@@ -348,6 +364,7 @@ function AnswerText({
   lineCount: number;
   onShowLine: (line: number) => void;
 }) {
+  const words = useWords();
   const blocks: ReactNode[] = [];
   let bullets: { line: AnswerLine; key: number }[] = [];
   const content = (line: AnswerLine) => (
@@ -358,10 +375,10 @@ function AnswerText({
             type="button"
             className="ai-line-link"
             onClick={() => onShowLine(line.line!)}
-            title="Show this line in the Python"
+            title={words('ai.showLine')}
             data-testid="ai-line-link"
           >
-            Line {line.line}
+            {words('ai.line', { n: line.line })}
           </button>{' '}
         </>
       )}

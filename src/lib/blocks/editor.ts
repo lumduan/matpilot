@@ -16,7 +16,7 @@
 import * as Blockly from 'blockly/core';
 import { registerClipboard } from './clipboard';
 import { getPortHints, setPortHints, type PortHints } from './fields/hints';
-import { addToTab, type AddedBlocks } from './add-to-tab';
+import { addToTab, blockCount, type AddedBlocks } from './add-to-tab';
 import {
   FUNCTION_BLOCKS,
   collectFunctions,
@@ -29,7 +29,8 @@ import {
   type GenerateOptions,
   type GeneratedProgram,
 } from './generator';
-import type { ProgramTabState } from './program-file';
+import { refuse, type ProgramTabState, type Refusal } from './program-file';
+import { say, type Said } from '../learn/said';
 import { NEW_PROGRAM_META, sameMeta, type ProgramMeta } from './program-meta';
 import { sameRobot } from '../robots/profile';
 import { DEVICE_TYPES, type DeviceType } from './pybricks';
@@ -117,8 +118,11 @@ export interface EditorOptions {
   readonly onHistory: (history: EditorHistory) => void;
   /** Called when tabs are added, renamed, closed or opened. */
   readonly onTabs: (tabs: readonly EditorTab[], activeId: string) => void;
-  /** Called after a change the user may want to take back with `undoProgramChange()`. */
-  readonly onProgramChange: (message: string) => void;
+  /**
+   * Called after a change the user may want to take back with `undoProgramChange()`: what
+   * happened, in English, and as a key of the word tables for the language shown (ADR 0029).
+   */
+  readonly onProgramChange: (message: string, said: Said) => void;
   /**
    * Only these blocks, always open at the side, instead of the categories: a Learn level's
    * blocks (ADR 0022).
@@ -147,8 +151,7 @@ export interface EditorHistory {
   readonly canRedo: boolean;
 }
 
-export type AddTabResult =
-  { readonly ok: true; readonly tab: EditorTab } | { readonly ok: false; readonly message: string };
+export type AddTabResult = { readonly ok: true; readonly tab: EditorTab } | Refusal;
 
 export interface EditorHandle {
   /** `true` when the saved program could not be loaded and the starter was used instead. */
@@ -343,6 +346,7 @@ export function createEditor(options: EditorOptions): EditorHandle {
   let programTabs: ProgramTab[] = [];
   let active: Tab | null = null;
   let previous: ProgramSnapshot | null = null;
+  const programChange = (said: Said) => options.onProgramChange(say(said), said);
   /** The blocks showSteps marked, to unmark (ADR 0028). */
   let stepped: Blockly.BlockSvg[] = [];
   const markedBlocks = new Map<string, Tab>();
@@ -487,10 +491,10 @@ export function createEditor(options: EditorOptions): EditorHandle {
       to.workspace.centerOnBlock(state.id ?? null);
       reportHistory();
       schedule();
-      options.onProgramChange(
+      programChange(
         name
-          ? `Moved “${name}” to the tab “${to.name}”.`
-          : `Moved the blocks to the tab “${to.name}”.`,
+          ? { key: 'tabs.moved', values: { name, tab: to.name } }
+          : { key: 'tabs.movedBlocks', values: { tab: to.name } },
       );
     },
     deleteSharedVariable(id: string) {
@@ -505,9 +509,10 @@ export function createEditor(options: EditorOptions): EditorHandle {
       for (const tab of tabs) tab.workspace.clearUndo();
       reportHistory();
       schedule();
-      options.onProgramChange(
-        `Deleted the shared variable “${variable.getName()}” and the ${blocks} block${blocks === 1 ? '' : 's'} that used it, in every tab.`,
-      );
+      programChange({
+        key: 'blocks.deletedShared',
+        values: { name: variable.getName(), blocks: { said: blockCount(blocks) } },
+      });
     },
   };
 
@@ -708,12 +713,7 @@ export function createEditor(options: EditorOptions): EditorHandle {
     meta: () => meta,
     selectTab,
     addTab() {
-      if (tabs.length >= MAX_TABS) {
-        return {
-          ok: false,
-          message: `A program can have ${MAX_TABS} tabs. Close one you do not need first.`,
-        };
-      }
+      if (tabs.length >= MAX_TABS) return refuse({ key: 'tabs.tooMany', values: { n: MAX_TABS } });
       const taken = [
         ...tabs.map((tab) => tab.name),
         ...[...collectFunctions(programTabs).values()].map((info) => info.name),
@@ -728,9 +728,7 @@ export function createEditor(options: EditorOptions): EditorHandle {
     },
     renameTab(id, text) {
       const tab = tabs.find((each) => each.id === id);
-      if (!tab || tab.id === MAIN_TAB_ID) {
-        return { ok: false, message: 'The main tab keeps its name: the program starts there.' };
-      }
+      if (!tab || tab.id === MAIN_TAB_ID) return refuse({ key: 'tabs.mainKeeps' });
       const taken = [
         ...tabs.filter((each) => each !== tab).map((each) => each.name),
         ...[...collectFunctions(programTabs).values()].map((info) => info.name),
@@ -759,14 +757,18 @@ export function createEditor(options: EditorOptions): EditorHandle {
       reportTabs();
       schedule();
       if (blocks > 0) {
-        options.onProgramChange(
-          `Closed the tab “${tab.name}” and its ${blocks} block${blocks === 1 ? '' : 's'}.`,
-        );
+        programChange({
+          key: 'tabs.closed',
+          values: { tab: tab.name, blocks: { said: blockCount(blocks) } },
+        });
       }
     },
     addToTab(tabId, state) {
       const tab = tabs.find((each) => each.id === tabId) ?? tabs[0];
-      if (!tab) return { blocks: 0, attached: false, shownId: '', message: '' };
+      if (!tab) {
+        const said: Said = { key: 'blocks.stillLoading' };
+        return { blocks: 0, attached: false, shownId: '', message: say(said), said };
+      }
       // The notice's Undo puts the program back as it was (undoProgramChange).
       previous = { program: save(), meta };
       selectTab(tab.id);
@@ -784,7 +786,7 @@ export function createEditor(options: EditorOptions): EditorHandle {
       workspace.centerOnBlock(added.shownId);
       reportHistory();
       schedule();
-      options.onProgramChange(added.message);
+      options.onProgramChange(added.message, added.said);
       return added;
     },
     showBlock(tabId, blockId) {
@@ -838,11 +840,16 @@ export function createEditor(options: EditorOptions): EditorHandle {
       tab.workspace.clearUndo();
       reportHistory();
       schedule();
-      const dropped =
-        read.droppedDisabled > 0
-          ? ` The ${read.droppedDisabled} turned-off block${read.droppedDisabled === 1 ? ' was' : 's were'} not in the Python, so ${read.droppedDisabled === 1 ? 'it is' : 'they are'} gone.`
-          : '';
-      options.onProgramChange(`Updated the blocks of “${tab.name}” from its Python.${dropped}`);
+      const dropped = read.droppedDisabled;
+      programChange({
+        key:
+          dropped === 0
+            ? 'code.updated'
+            : dropped === 1
+              ? 'code.updatedDroppedOne'
+              : 'code.updatedDroppedMany',
+        values: { tab: tab.name, n: dropped },
+      });
       return [];
     },
     setLocked(locked) {

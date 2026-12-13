@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import { Dialog } from '@/components/Dialog';
-import { describeGitHubError } from '@/components/blocks/describe';
+import { Say } from '@/components/Say';
+import { describeGitHubError, kindNoun } from '@/components/blocks/describe';
 import type { GitHubStore } from '@/hooks/useGitHub';
+import { useLocale } from '@/hooks/useLocale';
 import type { FileKind } from '@/lib/github/files';
 import { commitMessage, nextFreeName } from '@/lib/github/programs';
 import {
@@ -25,7 +27,7 @@ type SaveState =
       readonly name: string;
       readonly path: string;
     }
-  | { readonly kind: 'error'; readonly message: string };
+  | { readonly kind: 'error'; readonly failure: unknown };
 
 /**
  * Save a robot or a mat (ADR 0016): download its file, or save it in the team's GitHub folder,
@@ -67,6 +69,8 @@ export function FileSaveDialog({
   onClose: () => void;
   onSetUpGitHub: () => void;
 }) {
+  const { locale, words } = useLocale();
+  const noun = kindNoun(words, kind);
   const [name, setName] = useState(startName);
   const [note, setNote] = useState('');
   const [state, setState] = useState<SaveState>({ kind: 'idle' });
@@ -100,7 +104,7 @@ export function FileSaveDialog({
       onRename(saveName);
       setState({ kind: 'downloaded', fileName: await saveToComputer(saveName) });
     } catch (error) {
-      setState({ kind: 'error', message: describeGitHubError(error) });
+      setState({ kind: 'error', failure: error });
     }
   };
 
@@ -132,7 +136,7 @@ export function FileSaveDialog({
       setNote('');
       setState({ kind: 'saved', name: as, url: outcome.commitUrl });
     } catch (error) {
-      setState({ kind: 'error', message: describeGitHubError(error) });
+      setState({ kind: 'error', failure: error });
     }
   };
 
@@ -142,14 +146,14 @@ export function FileSaveDialog({
       const taken = (await github.listKind(kind)).entries.map((entry) => entry.name);
       await toGitHub(target, nextFreeName(as, taken).slice(0, maxLength), false);
     } catch (error) {
-      setState({ kind: 'error', message: describeGitHubError(error) });
+      setState({ kind: 'error', failure: error });
     }
   };
 
   return (
     <Dialog title={title} onClose={onClose} testId="file-save-dialog">
       <label className="field">
-        <span className="field-label">Name</span>
+        <span className="field-label">{words('files.name')}</span>
         <input
           className="field-input"
           value={name}
@@ -164,10 +168,12 @@ export function FileSaveDialog({
       </label>
 
       <section className="dialog-section" aria-labelledby="file-save-computer">
-        <h3 id="file-save-computer">On this computer</h3>
+        <h3 id="file-save-computer">{words('files.onComputer')}</h3>
         <p className="muted">
-          Downloads <strong>{`${saveName}${kind.extension}`}</strong>. Load opens it again, here or
-          on another computer.
+          <Say
+            k="files.downloadsFile"
+            slots={{ file: <strong>{`${saveName}${kind.extension}`}</strong> }}
+          />
         </p>
         <button
           type="button"
@@ -176,34 +182,39 @@ export function FileSaveDialog({
           disabled={busy}
           data-testid="file-save-computer"
         >
-          Save to this computer
+          {words('files.saveComputer')}
         </button>
         {state.kind === 'downloaded' && (
           <p className="notice notice-ok" role="status" data-testid="file-save-result">
-            Your browser saved <strong>{state.fileName}</strong>, usually in Downloads.
+            <Say k="files.downloaded" slots={{ file: <strong>{state.fileName}</strong> }} />
           </p>
         )}
       </section>
 
       <section className="dialog-section" aria-labelledby="file-save-github">
-        <h3 id="file-save-github">On GitHub</h3>
+        <h3 id="file-save-github">{words('files.onGitHub')}</h3>
         {repository ? (
           <>
             <p className="muted">
-              Saves into{' '}
-              <a href={folderUrl(repository, folder)} target="_blank" rel="noreferrer">
-                {repositoryLabel(repository)}
-                {folder ? ` › ${folder}` : ''}
-              </a>
-              , beside your team’s programs.{' '}
+              <Say
+                k="files.savesBeside"
+                slots={{
+                  where: (
+                    <a href={folderUrl(repository, folder)} target="_blank" rel="noreferrer">
+                      {repositoryLabel(repository)}
+                      {folder ? ` › ${folder}` : ''}
+                    </a>
+                  ),
+                }}
+              />{' '}
               <button type="button" className="link-button" onClick={onSetUpGitHub}>
-                Change
+                {words('files.change')}
               </button>
             </p>
             {github.hasToken ? (
               <>
                 <label className="field">
-                  <span className="field-label">What did you change? (optional)</span>
+                  <span className="field-label">{words('files.whatChanged')}</span>
                   <input
                     className="field-input"
                     value={note}
@@ -214,13 +225,12 @@ export function FileSaveDialog({
                 </label>
                 {author && (
                   <p className="field-hint" data-testid="file-author-note">
-                    Your name, “{author}”, goes into GitHub’s history with it. In a public
-                    repository anyone can read it there, and it stays.
+                    {words('files.authorFile', { author })}
                   </p>
                 )}
                 {checking && (
                   <p className="muted" data-testid="file-public-checking">
-                    Checking whether this repository is private…
+                    {words('files.checkingPrivate')}
                   </p>
                 )}
                 {mustAgree && publicWarning && (
@@ -236,8 +246,8 @@ export function FileSaveDialog({
                     />
                     <span>
                       {visibility === 'public'
-                        ? 'This repository is public: anyone can download what is saved in it. '
-                        : 'MatPilot could not tell whether this repository is public. '}
+                        ? words('files.public')
+                        : words('files.publicUnknown')}{' '}
                       {publicWarning}
                     </span>
                   </label>
@@ -249,14 +259,14 @@ export function FileSaveDialog({
                   disabled={busy || checking || (mustAgree && !agreed)}
                   data-testid="file-save-github"
                 >
-                  {busy ? 'Saving…' : 'Save to GitHub'}
+                  {busy ? words('files.saving') : words('files.saveGitHub')}
                 </button>
               </>
             ) : (
               <p className="notice notice-warn">
-                Saving to GitHub needs a token.{' '}
+                {words('github.saveNeedsToken')}{' '}
                 <button type="button" className="link-button" onClick={onSetUpGitHub}>
-                  Add a token
+                  {words('github.addToken')}
                 </button>
               </p>
             )}
@@ -264,8 +274,7 @@ export function FileSaveDialog({
         ) : (
           <>
             <p className="muted">
-              Keep your {kind.noun}s in the GitHub repository your team uses for programs, so
-              everyone can load them.
+              {words('files.keepKind', { nouns: kindNoun(words, kind, true) })}
             </p>
             <button
               type="button"
@@ -273,40 +282,36 @@ export function FileSaveDialog({
               onClick={onSetUpGitHub}
               data-testid="file-setup-github"
             >
-              Set up GitHub…
+              {words('github.setUp')}
             </button>
           </>
         )}
 
         {state.kind === 'saved' && (
           <p className="notice notice-ok" role="status" data-testid="file-save-result">
-            Saved <strong>{state.name}</strong> to GitHub.{' '}
+            <Say k="files.saved" slots={{ name: <strong>{state.name}</strong> }} />{' '}
             {state.url && (
               <a href={state.url} target="_blank" rel="noreferrer">
-                See it on GitHub
+                {words('files.seeIt')}
               </a>
             )}
           </p>
         )}
         {state.kind === 'error' && (
           <p className="notice notice-error" role="alert" data-testid="file-save-result">
-            {state.message}
+            {describeGitHubError(state.failure, locale)}
           </p>
         )}
         {state.kind === 'conflict' && repository && (
           <div className="notice notice-warn" role="alert" data-testid="file-save-conflict">
             <p>
               {state.reason === 'exists' ? (
-                <>
-                  There is already a {kind.noun} called <strong>{state.name}</strong> in this
-                  folder. Saving would replace it.
-                </>
+                <Say k="files.existsKind" slots={{ noun, name: <strong>{state.name}</strong> }} />
               ) : (
                 <>
-                  Someone saved <strong>{state.name}</strong> on GitHub after you last loaded or
-                  saved it. Saving now would replace their version.{' '}
+                  <Say k="files.changedFile" slots={{ name: <strong>{state.name}</strong> }} />{' '}
                   <a href={historyUrl(repository, state.path)} target="_blank" rel="noreferrer">
-                    See who changed it
+                    {words('files.seeWho')}
                   </a>
                 </>
               )}
@@ -318,7 +323,7 @@ export function FileSaveDialog({
                 onClick={() => void saveCopy(repository, state.name)}
                 data-testid="file-save-copy"
               >
-                Save mine as a new {kind.noun}
+                {words('files.saveCopyKind', { noun })}
               </button>
               <button
                 type="button"
@@ -326,14 +331,14 @@ export function FileSaveDialog({
                 onClick={() => void toGitHub(repository, state.name, true)}
                 data-testid="file-save-replace"
               >
-                Replace it
+                {words('files.replace')}
               </button>
               <button
                 type="button"
                 className="button button-small"
                 onClick={() => setState({ kind: 'idle' })}
               >
-                Cancel
+                {words('blocks.cancel')}
               </button>
             </div>
           </div>
