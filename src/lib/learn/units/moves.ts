@@ -74,13 +74,16 @@ const levels: Level[] = [
     blocks: MOVE_TURN,
     program: [],
     goals: [{ kind: 'robot-in', zone: 'yellow' }],
-    best: 3,
+    // Nothing stands between the robot and the house, so any route is fair, and the fewest
+    // blocks is a straight drive: turn to face the house, drive there (the maintainer's rule,
+    // 2026-12-13, after a child did it in two). Along and up, three blocks, earns two stars.
+    best: 2,
     hints: [
-      'Drive along the bottom first, then turn and drive up.',
-      'The turn block turns right. Drag its dial the other way for “turn left 90°”.',
-      'move forward 350 mm, turn left 90°, move forward 450 mm.',
+      'Along the bottom, then left and up, works. But nothing is in the way, so there is a shorter way.',
+      'Turn to face the Yellow house, then drive straight to it. The turn block turns right: drag its dial the other way to turn left.',
+      'turn left 45°, move forward 570 mm.',
     ],
-    solution: [move(350), turn(-90), move(450)],
+    solution: [turn(-45), move(570)],
   },
   {
     id: 'moves-4',
@@ -160,13 +163,15 @@ const levels: Level[] = [
     blocks: MOVE_TURN,
     program: [move(350), turn(90), move(250)],
     goals: [{ kind: 'robot-in', zone: 'red' }],
-    best: 3,
+    // As in level 1-3, nothing is in the way: fixing the turn passes with two stars, and a
+    // straight drive to the house is the fewest blocks.
+    best: 2,
     hints: [
       'Run it first and watch which way the robot turns.',
-      'The Red house is up the mat, so the robot must turn left there.',
-      'Change “turn right 90°” to “turn left 90°”.',
+      'The Red house is up the mat, so the robot must turn left there: change “turn right 90°” to “turn left 90°”.',
+      'Nothing is in the way, so two blocks are enough: turn left 45°, move forward 460 mm.',
     ],
-    solution: [move(350), turn(-90), move(250)],
+    solution: [turn(-45), move(460)],
   },
   {
     id: 'moves-7',

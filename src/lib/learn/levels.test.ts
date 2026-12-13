@@ -381,3 +381,86 @@ describe('when the claw misses', () => {
     RUNS_MS,
   );
 });
+
+/**
+ * A straight-drive program: turn to face each place the level asks for (the zones to visit, in
+ * order, then the one to end in), drive straight to its middle, and turn to the heading asked
+ * for. `null` for a level with goals a straight drive cannot meet (parcels, the claw, lights).
+ */
+function straightProgram(level: Level): BlockState[] | null {
+  const zones = new Map(level.scene.zones.map((zone) => [zone.id, zone]));
+  const stops: { x: number; y: number }[] = [];
+  let facing: number | null = null;
+  for (const goal of level.goals) {
+    if (goal.kind === 'visit' || goal.kind === 'robot-in' || goal.kind === 'robot-inside') {
+      const zone = zones.get(goal.zone)!;
+      stops.push({ x: zone.xMm + zone.widthMm / 2, y: zone.yMm + zone.heightMm / 2 });
+    } else if (goal.kind === 'facing') facing = goal.headingDeg;
+    else if (!['avoid', 'no-bump', 'never-touch', 'ends'].includes(goal.kind)) return null;
+  }
+  if (stops.length === 0) return null;
+  const wrap = (degrees: number) => ((((degrees + 180) % 360) + 360) % 360) - 180;
+  const program: BlockState[] = [];
+  let { xMm: x, yMm: y, headingDeg: heading } = level.start;
+  for (const stop of stops) {
+    const bearing = (Math.atan2(stop.y - y, stop.x - x) * 180) / Math.PI;
+    // The MAT frame turns counter-clockwise; the turn block, as Pybricks, clockwise.
+    const right = Math.round(-wrap(bearing - heading));
+    if (right !== 0) program.push(turn(right));
+    program.push(move(Math.round(Math.hypot(stop.x - x, stop.y - y))));
+    [x, y, heading] = [stop.x, stop.y, bearing];
+  }
+  if (facing !== null && Math.round(-wrap(facing - heading)) !== 0)
+    program.push(turn(Math.round(-wrap(facing - heading))));
+  return program;
+}
+
+/**
+ * Levels a straight drive still passes in fewer blocks than their best, in units that teach a
+ * skill a straight drive skips (own blocks, inputs, the distance sensor, counting, the
+ * navigator). The maintainer chose (2026-12-13) to make each need its skill, with an obstacle or
+ * other versions of its mat. Take a level out of this list when it is fixed: the test below then
+ * holds it, and fails while a fixed level is still listed.
+ */
+const STRAIGHT_SHORTCUTS_TO_FIX = new Set([
+  'functions-8',
+  'inputs-1',
+  'inputs-5',
+  'inputs-6',
+  'inputs-7',
+  'inputs-8',
+  'parking-3',
+  'parking-8',
+  'parking-9',
+  'events-5',
+  'where-4',
+]);
+
+/**
+ * A level's best is the fewest blocks it really takes (the maintainer's rule, 2026-12-13, after a
+ * child passed level 1-3 in two blocks where it said three): where nothing stands in the way, any
+ * route passes and a straight drive sets the fewest; where a level wants its own route or skill,
+ * its mat stops a straight drive, with an obstacle or other versions of the mat.
+ */
+describe.each(
+  LEVELS.filter(
+    (level) =>
+      !level.partner && !level.controller && level.kind !== 'predict' && level.kind !== 'guide',
+  ).map((level) => [level.id, level] as const),
+)('level %s, its fewest blocks', (_, level) => {
+  it(
+    'cannot be passed by driving straight in fewer blocks than its best',
+    async () => {
+      const program = straightProgram(level);
+      if (!program || program.length >= level.best) return;
+      const { verdict } = await runAll(
+        level,
+        programWorkspace(program, level.defines ?? [], level.variables ?? []),
+      );
+      expect(verdict.passed, `${level.id}: a straight drive of ${program.length} blocks`).toBe(
+        STRAIGHT_SHORTCUTS_TO_FIX.has(level.id),
+      );
+    },
+    RUNS_MS,
+  );
+});
