@@ -1,18 +1,48 @@
 import { GitHubError } from '@/lib/github/client';
+import type { FileKind } from '@/lib/github/files';
+import type { Locale } from '@/lib/i18n/locales';
+import type { WordKey, Words } from '@/lib/i18n/words';
+import { say, type Said } from '@/lib/learn/said';
 
-/** A message for the user from anything a GitHub call threw. */
-export function describeGitHubError(error: unknown): string {
+/** A sentence in the language shown (ADR 0029): a key of the word tables with its slots. */
+export function sayIn(locale: Locale, said: Said): string {
+  return say(said, { locale, label: (english) => english, version: (_, english) => english });
+}
+
+/** Something refused, in the language shown: its words when it has them, else its message. */
+export const sayRefusal = (
+  locale: Locale,
+  refusal: { readonly message: string; readonly said?: Said | null },
+): string => (refusal.said ? sayIn(locale, refusal.said) : refusal.message);
+
+/** A message for the user from anything a GitHub call threw, in the language shown. */
+export function describeGitHubError(error: unknown, locale: Locale = 'en'): string {
   if (error instanceof GitHubError) {
+    const message = error.said ? sayIn(locale, error.said) : error.message;
     if (error.kind === 'rate-limit' && error.retryAt) {
       const time = error.retryAt.toLocaleTimeString(undefined, {
         hour: '2-digit',
         minute: '2-digit',
       });
-      return `${error.message} (GitHub allows it again at ${time}.)`;
+      return sayIn(locale, { key: 'github.retryAt', values: { message, time } });
     }
-    return error.message;
+    return message;
   }
-  return error instanceof Error ? error.message : 'Something went wrong.';
+  return error instanceof Error ? error.message : sayIn(locale, { key: 'github.wrong' });
+}
+
+/** The words for a kind of file (a robot, a mat, a level), one or several. */
+const NOUNS: Readonly<Record<string, readonly [WordKey, WordKey]>> = {
+  robot: ['files.noun.robot', 'files.nouns.robot'],
+  mat: ['files.noun.mat', 'files.nouns.mat'],
+  level: ['files.noun.level', 'files.nouns.level'],
+};
+
+/** "robot", or "robots" when `several`, in the language shown. */
+export function kindNoun(words: Words, kind: FileKind, several = false): string {
+  const keys = NOUNS[kind.noun];
+  if (!keys) return several ? `${kind.noun}s` : kind.noun;
+  return words(several ? keys[1] : keys[0]);
 }
 
 /** "Ploy, 6 Nov 10:42": who saved a program and when, from its file; empty when unknown. */

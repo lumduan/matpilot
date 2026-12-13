@@ -7,6 +7,7 @@
  * When the last block takes nothing after it (repeat forever), the stack goes below, on its own.
  */
 import * as Blockly from 'blockly/core';
+import { say, type Said } from '../learn/said';
 import { FUNCTION_BLOCKS, uniqueFunctionName } from './functions';
 
 export interface AddedBlocks {
@@ -15,14 +16,21 @@ export interface AddedBlocks {
   readonly attached: boolean;
   /** The block to show: the stack, or the new "define" block. */
   readonly shownId: string;
-  /** For the notice. */
+  /** For the notice, in English. */
   readonly message: string;
+  /** For the notice, as a key of the word tables, for the language shown (ADR 0029). */
+  readonly said: Said;
 }
 
 /** The base name of the "define" block made for blocks added to a tab without one. */
 export const ADDED_FUNCTION_NAME = 'path';
 
-const plural = (count: number) => `${count} block${count === 1 ? '' : 's'}`;
+/** "1 block", "3 blocks", in the language the sentence is said in. */
+export const blockCount = (count: number): Said =>
+  count === 1 ? { key: 'blocks.count.one' } : { key: 'blocks.count.many', values: { n: count } };
+
+/** The notice's words: English and its key. */
+const notice = (said: Said) => ({ message: say(said), said });
 
 /** The last block of the chain that starts at `first`. */
 function lastOf(first: Blockly.Block): Blockly.Block {
@@ -61,9 +69,10 @@ export function addToTab(
         blocks,
         attached,
         shownId: added.id,
-        message: attached
-          ? `Added ${plural(blocks)} at the end of main.`
-          : `Added ${plural(blocks)} to main, below the other blocks: drag them where they should run.`,
+        ...notice({
+          key: attached ? 'blocks.addedMain' : 'blocks.addedMainBelow',
+          values: { blocks: { said: blockCount(blocks) } },
+        }),
       };
     }
     const defines = workspace
@@ -86,7 +95,10 @@ export function addToTab(
         blocks,
         attached: true,
         shownId: define.id,
-        message: `Added ${plural(blocks)} in a new block of your own, “${name}”, in the tab ${tab.name}. Use it in main: Functions › ${name}.`,
+        ...notice({
+          key: 'blocks.addedNewOwn',
+          values: { blocks: { said: blockCount(blocks) }, name, tab: tab.name },
+        }),
       };
     }
     const added = Blockly.serialization.blocks.append({ ...state, ...at }, workspace);
@@ -106,9 +118,17 @@ export function addToTab(
       blocks,
       attached,
       shownId: added.id,
-      message: attached
-        ? `Added ${plural(blocks)} at the end of “${name}” in the tab ${tab.name}.`
-        : `Added ${plural(blocks)} to the tab ${tab.name}, below the other blocks: drag them where they should run.`,
+      ...notice(
+        attached
+          ? {
+              key: 'blocks.addedOwn',
+              values: { blocks: { said: blockCount(blocks) }, name, tab: tab.name },
+            }
+          : {
+              key: 'blocks.addedTabBelow',
+              values: { blocks: { said: blockCount(blocks) }, tab: tab.name },
+            },
+      ),
     };
   } finally {
     Blockly.Events.setGroup(false);

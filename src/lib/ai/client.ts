@@ -8,6 +8,7 @@
  * from this browser to the provider, and nowhere else. Anyone using this browser can read that
  * key, which is why the settings advise a separate key with a spending limit.
  */
+import { say, type Said } from '../learn/said';
 import { MAX_ANSWER_TOKENS, type AiRequest } from './prompt';
 import { providerById, type Provider, type ProviderId } from './providers';
 import type { ChosenModel } from './settings';
@@ -39,13 +40,20 @@ export type AiErrorKind =
 
 /** A failed call, with a message for the page. Never carries the key. */
 export class AiError extends Error {
+  /**
+   * The message as a key of the word tables (src/lib/i18n/, ADR 0029), so the page can say it in
+   * the language shown; `message` is its English. `null` for a message given as text.
+   */
+  readonly said: Said | null;
+
   constructor(
     readonly kind: AiErrorKind,
-    message: string,
+    message: Said | string,
     readonly status: number | null = null,
   ) {
-    super(message);
+    super(typeof message === 'string' ? message : say(message));
     this.name = 'AiError';
+    this.said = typeof message === 'string' ? null : message;
   }
 }
 
@@ -84,62 +92,49 @@ function fromStatus(provider: Provider, status: number | null, detail: string): 
   const name = provider.name;
   const text = detail.toLowerCase();
   if (status === 401) {
-    return new AiError(
-      'key',
-      `${name} did not accept the key. An adult can check it in AI settings.`,
-      status,
-    );
+    return new AiError('key', { key: 'ai.err.key', values: { name } }, status);
   }
   if (status === 402 || /credit balance|insufficient|quota|billing|balance/.test(text)) {
-    return new AiError(
-      'credit',
-      `The ${name} account has no credit left, or reached its spending limit. An adult can check it on ${name}’s website.`,
-      status,
-    );
+    return new AiError('credit', { key: 'ai.err.credit', values: { name } }, status);
   }
   if (status === 403) {
     return new AiError(
       'permission',
-      `${name} does not let this key do that. Some accounts cannot be used from a web page at all. ${clip(detail, 160)}`,
+      { key: 'ai.err.permission', values: { name, detail: clip(detail, 160) } },
       status,
     );
   }
   if (status === 404) {
-    return new AiError(
-      'model',
-      `${name} does not know that model. An adult can choose another in AI settings.`,
-      status,
-    );
+    return new AiError('model', { key: 'ai.err.model', values: { name } }, status);
   }
   if (status === 429) {
-    return new AiError(
-      'rate',
-      `Too many questions at once for ${name}. Wait a minute and try again.`,
-      status,
-    );
+    return new AiError('rate', { key: 'ai.err.rate', values: { name } }, status);
   }
   if (status !== null && status >= 500) {
-    return new AiError('busy', `${name} is busy right now. Try again in a minute.`, status);
+    return new AiError('busy', { key: 'ai.err.busy', values: { name } }, status);
   }
-  return new AiError('other', `${name} answered with an error: ${clip(detail)}`, status);
+  return new AiError(
+    'other',
+    { key: 'ai.err.other', values: { name, detail: clip(detail) } },
+    status,
+  );
 }
 
 function toAiError(provider: Provider, error: unknown, errors: SdkErrors): AiError {
   if (error instanceof AiError) return error;
-  if (error instanceof errors.APIUserAbortError) return new AiError('cancelled', 'Stopped.');
+  if (error instanceof errors.APIUserAbortError) {
+    return new AiError('cancelled', { key: 'ai.err.cancelled' });
+  }
   if (error instanceof errors.APIConnectionError) {
-    return new AiError(
-      'network',
-      `Could not reach ${provider.name}. Check the internet connection and try again.`,
-    );
+    return new AiError('network', { key: 'ai.err.network', values: { name: provider.name } });
   }
   if (error instanceof errors.APIError) {
     return fromStatus(provider, error.status ?? null, error.message);
   }
-  return new AiError(
-    'other',
-    `Something went wrong: ${clip(error instanceof Error ? error.message : String(error))}`,
-  );
+  return new AiError('other', {
+    key: 'ai.err.wrong',
+    values: { detail: clip(error instanceof Error ? error.message : String(error)) },
+  });
 }
 
 const count = (value: unknown) => (typeof value === 'number' && value > 0 ? value : 0);

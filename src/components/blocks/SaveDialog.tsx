@@ -2,8 +2,10 @@
 
 import { useState } from 'react';
 import { Dialog } from '@/components/Dialog';
+import { Say } from '@/components/Say';
 import type { BlocksEditor } from '@/hooks/useBlocksEditor';
 import type { GitHubStore } from '@/hooks/useGitHub';
+import { useLocale } from '@/hooks/useLocale';
 import {
   DEFAULT_PROGRAM_NAME,
   PROGRAM_NAME_MAX_LENGTH,
@@ -31,7 +33,7 @@ type SaveState =
       readonly name: string;
       readonly path: string;
     }
-  | { readonly kind: 'error'; readonly message: string };
+  | { readonly kind: 'error'; readonly failure: unknown };
 
 /** Save: download a file, or save to the team's GitHub folder (ADR 0011). */
 export function SaveDialog({
@@ -45,6 +47,7 @@ export function SaveDialog({
   readonly onClose: () => void;
   readonly onSetUpGitHub: () => void;
 }) {
+  const { locale, words } = useLocale();
   const [name, setName] = useState(editor.meta.name);
   const [note, setNote] = useState('');
   const [state, setState] = useState<SaveState>({ kind: 'idle' });
@@ -93,8 +96,8 @@ export function SaveDialog({
       setName(saveName);
       setNote('');
       setState({ kind: 'saved', name: saveName, url: outcome.commitUrl });
-    } catch (error) {
-      setState({ kind: 'error', message: describeGitHubError(error) });
+    } catch (failure) {
+      setState({ kind: 'error', failure });
     }
   };
 
@@ -103,15 +106,22 @@ export function SaveDialog({
     try {
       const taken = (await github.list()).entries.map((program) => program.name);
       await saveToGitHub(target, nextFreeName(saveName, taken), false);
-    } catch (error) {
-      setState({ kind: 'error', message: describeGitHubError(error) });
+    } catch (failure) {
+      setState({ kind: 'error', failure });
     }
   };
 
+  const where = repository && (
+    <a href={folderUrl(repository, folder)} target="_blank" rel="noreferrer">
+      {repositoryLabel(repository)}
+      {folder ? ` › ${folder}` : ''}
+    </a>
+  );
+
   return (
-    <Dialog title="Save your program" onClose={onClose} testId="save-dialog">
+    <Dialog title={words('files.saveProgram')} onClose={onClose} testId="save-dialog">
       <label className="field">
-        <span className="field-label">Name</span>
+        <span className="field-label">{words('files.name')}</span>
         <input
           className="field-input"
           value={name}
@@ -126,10 +136,15 @@ export function SaveDialog({
       </label>
 
       <section className="dialog-section" aria-labelledby="save-computer-heading">
-        <h3 id="save-computer-heading">On this computer</h3>
+        <h3 id="save-computer-heading">{words('files.onComputer')}</h3>
         <p className="muted">
-          Downloads <strong>{programFileName(programName)}</strong>. Keep it as a backup, or send it
-          to a friend: <strong>Load</strong> opens it again.
+          <Say
+            k="files.downloadsProgram"
+            slots={{
+              file: <strong>{programFileName(programName)}</strong>,
+              load: <strong>{words('files.load')}</strong>,
+            }}
+          />
         </p>
         <button
           type="button"
@@ -138,47 +153,41 @@ export function SaveDialog({
           disabled={busy}
           data-testid="save-computer"
         >
-          Save to this computer
+          {words('files.saveComputer')}
         </button>
         {state.kind === 'downloaded' && (
           <p className="notice notice-ok" role="status">
-            Your browser saved <strong>{state.fileName}</strong>, usually in Downloads.
+            <Say k="files.downloaded" slots={{ file: <strong>{state.fileName}</strong> }} />
           </p>
         )}
       </section>
 
       <section className="dialog-section" aria-labelledby="save-github-heading">
-        <h3 id="save-github-heading">On GitHub</h3>
+        <h3 id="save-github-heading">{words('files.onGitHub')}</h3>
         {repository ? (
           <>
             <p className="muted">
-              Saves into{' '}
-              <a href={folderUrl(repository, folder)} target="_blank" rel="noreferrer">
-                {repositoryLabel(repository)}
-                {folder ? ` › ${folder}` : ''}
-              </a>
-              , where your team can load it.{' '}
+              <Say k="files.savesInto" slots={{ where }} />{' '}
               <button type="button" className="link-button" onClick={onSetUpGitHub}>
-                Change
+                {words('files.change')}
               </button>
             </p>
             {github.hasToken ? (
               <>
                 <label className="field">
-                  <span className="field-label">What did you change? (optional)</span>
+                  <span className="field-label">{words('files.whatChanged')}</span>
                   <input
                     className="field-input"
                     value={note}
                     maxLength={100}
                     onChange={(event) => setNote(event.target.value)}
-                    placeholder="for example: faster turns"
+                    placeholder={words('files.changeExample')}
                     data-testid="save-note"
                   />
                 </label>
                 {author && (
                   <p className="field-hint" data-testid="save-author-note">
-                    Your name, “{author}”, goes with it: in the program’s file and in GitHub’s
-                    history. In a public repository anyone can read it there, and it stays.
+                    {words('files.authorProgram', { author })}
                   </p>
                 )}
                 <button
@@ -188,59 +197,52 @@ export function SaveDialog({
                   disabled={busy}
                   data-testid="save-github"
                 >
-                  {busy ? 'Saving…' : 'Save to GitHub'}
+                  {busy ? words('files.saving') : words('files.saveGitHub')}
                 </button>
               </>
             ) : (
               <p className="notice notice-warn">
-                Saving to GitHub needs a token.{' '}
+                {words('github.saveNeedsToken')}{' '}
                 <button type="button" className="link-button" onClick={onSetUpGitHub}>
-                  Add a token
+                  {words('github.addToken')}
                 </button>
               </p>
             )}
           </>
         ) : (
           <>
-            <p className="muted">
-              Keep programs in a GitHub repository, so a team can share them and see who changed
-              what.
-            </p>
+            <p className="muted">{words('files.keepPrograms')}</p>
             <button type="button" className="button" onClick={onSetUpGitHub}>
-              Set up GitHub…
+              {words('github.setUp')}
             </button>
           </>
         )}
 
         {state.kind === 'saved' && repository && (
           <p className="notice notice-ok" role="status" data-testid="save-result">
-            Saved <strong>{state.name}</strong> to GitHub.{' '}
+            <Say k="files.saved" slots={{ name: <strong>{state.name}</strong> }} />{' '}
             {state.url && (
               <a href={state.url} target="_blank" rel="noreferrer">
-                See it on GitHub
+                {words('files.seeIt')}
               </a>
             )}
           </p>
         )}
         {state.kind === 'error' && (
           <p className="notice notice-error" role="alert" data-testid="save-result">
-            {state.message}
+            {describeGitHubError(state.failure, locale)}
           </p>
         )}
         {state.kind === 'conflict' && repository && (
           <div className="notice notice-warn" role="alert" data-testid="save-conflict">
             <p>
               {state.reason === 'exists' ? (
-                <>
-                  There is already a program called <strong>{state.name}</strong> in this folder.
-                  Saving would replace it.
-                </>
+                <Say k="files.existsProgram" slots={{ name: <strong>{state.name}</strong> }} />
               ) : (
                 <>
-                  Someone saved <strong>{state.name}</strong> on GitHub after you opened it. Saving
-                  now would replace their version.{' '}
+                  <Say k="files.changedProgram" slots={{ name: <strong>{state.name}</strong> }} />{' '}
                   <a href={historyUrl(repository, state.path)} target="_blank" rel="noreferrer">
-                    See who changed it
+                    {words('files.seeWho')}
                   </a>
                 </>
               )}
@@ -252,7 +254,7 @@ export function SaveDialog({
                 onClick={() => void saveCopy(repository, state.name)}
                 data-testid="save-copy"
               >
-                Save mine as a new program
+                {words('files.saveCopyProgram')}
               </button>
               <button
                 type="button"
@@ -260,14 +262,14 @@ export function SaveDialog({
                 onClick={() => void saveToGitHub(repository, state.name, true)}
                 data-testid="save-replace"
               >
-                Replace it
+                {words('files.replace')}
               </button>
               <button
                 type="button"
                 className="button button-small"
                 onClick={() => setState({ kind: 'idle' })}
               >
-                Cancel
+                {words('blocks.cancel')}
               </button>
             </div>
           </div>

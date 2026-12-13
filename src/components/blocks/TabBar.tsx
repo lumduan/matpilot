@@ -1,12 +1,21 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useLocale } from '@/hooks/useLocale';
 import type { AddTabResult, EditorTab } from '@/lib/blocks/editor';
+import type { Refusal } from '@/lib/blocks/program-file';
 import type { TabNameCheck } from '@/lib/blocks/tabs';
+import { sayRefusal } from './describe';
 
 interface Renaming {
   readonly id: string;
   readonly text: string;
+}
+
+/** A name or a new tab refused; `old`: the name the tab keeps, when renaming was left. */
+interface TabError {
+  readonly refusal: Refusal;
+  readonly old: string | null;
 }
 
 /**
@@ -44,7 +53,13 @@ export function TabBar({
     current.current = next;
     setRenamingState(next);
   };
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<TabError | null>(null);
+  const { locale, words } = useLocale();
+  const errorText =
+    error &&
+    (error.old === null
+      ? sayRefusal(locale, error.refusal)
+      : words('tabs.stillCalled', { message: sayRefusal(locale, error.refusal), old: error.old }));
   const input = useRef<HTMLInputElement>(null);
   const mainId = tabs[0]?.id;
   const renamingId = renaming?.id ?? null;
@@ -73,9 +88,9 @@ export function TabBar({
     } else if (leaving) {
       const old = tabs.find((tab) => tab.id === editing.id)?.name ?? '';
       setRenaming(null);
-      setError(`${result.message} The tab is still called “${old}”.`);
+      setError({ refusal: result, old });
     } else {
-      setError(result.message);
+      setError({ refusal: result, old: null });
     }
   };
 
@@ -85,13 +100,13 @@ export function TabBar({
       setError(null);
       setRenaming({ id: result.tab.id, text: result.tab.name });
     } else {
-      setError(result.message);
+      setError({ refusal: result, old: null });
     }
   };
 
   return (
     <div className="block-tabs-bar">
-      <div className="block-tabs" role="tablist" aria-label="Tabs of the program">
+      <div className="block-tabs" role="tablist" aria-label={words('tabs.label')}>
         {tabs.map((tab) => {
           const isActive = tab.id === active;
           const isMain = tab.id === mainId;
@@ -103,7 +118,7 @@ export function TabBar({
                   className="block-tab-input"
                   value={renaming.text}
                   maxLength={20}
-                  aria-label="Tab name"
+                  aria-label={words('tabs.name')}
                   spellCheck={false}
                   autoCapitalize="none"
                   autoComplete="off"
@@ -134,16 +149,14 @@ export function TabBar({
                 onClick={() => onSelect(tab.id)}
                 onDoubleClick={() => startRename(tab)}
                 title={
-                  isMain
-                    ? 'The program starts here'
-                    : `Functions in ${tab.name}.py. Double-tap to rename.`
+                  isMain ? words('tabs.mainTitle') : words('tabs.tabTitle', { name: tab.name })
                 }
                 data-testid={`tab-${tab.name}`}
               >
                 {tab.name}
                 {problemTabs.has(tab.id) && (
                   <span className="block-tab-problem">
-                    <span className="visually-hidden"> (something to fix)</span>
+                    <span className="visually-hidden"> {words('tabs.toFix')}</span>
                   </span>
                 )}
               </button>
@@ -154,11 +167,13 @@ export function TabBar({
                     className="block-tab-icon"
                     onClick={() => startRename(tab)}
                     disabled={disabled}
-                    title="Rename this tab"
+                    title={words('tabs.renameTitle')}
                     data-testid="tab-rename"
                   >
                     <PencilIcon />
-                    <span className="visually-hidden">Rename the tab {tab.name}</span>
+                    <span className="visually-hidden">
+                      {words('tabs.rename', { name: tab.name })}
+                    </span>
                   </button>
                   <button
                     type="button"
@@ -168,11 +183,13 @@ export function TabBar({
                       onClose(tab.id);
                     }}
                     disabled={disabled}
-                    title="Close this tab"
+                    title={words('tabs.closeTitle')}
                     data-testid="tab-close"
                   >
                     <CrossIcon />
-                    <span className="visually-hidden">Close the tab {tab.name}</span>
+                    <span className="visually-hidden">
+                      {words('tabs.close', { name: tab.name })}
+                    </span>
                   </button>
                 </>
               )}
@@ -184,17 +201,17 @@ export function TabBar({
           className="block-tab-add"
           onClick={add}
           disabled={disabled}
-          title="New tab, for functions"
+          title={words('tabs.newTitle')}
           data-testid="tab-add"
         >
           <PlusIcon />
-          <span className="visually-hidden">New tab</span>
+          <span className="visually-hidden">{words('tabs.new')}</span>
         </button>
         {trailing && <div className="block-tabs-trailing">{trailing}</div>}
       </div>
-      {error && (
+      {errorText && (
         <p className="block-tabs-error" role="alert" data-testid="tab-error">
-          {error}
+          {errorText}
         </p>
       )}
     </div>

@@ -10,7 +10,7 @@
  */
 import * as Blockly from 'blockly/core';
 import { pythonGenerator } from 'blockly/python';
-import { MAIN_TAB_NAME, MAX_TABS } from './program-file';
+import { MAIN_TAB_NAME, MAX_TABS, refuse, type Refusal } from './program-file';
 
 /** The tab the program starts in (it cannot be renamed or closed), and the most tabs. */
 export { MAIN_TAB_NAME, MAX_TABS };
@@ -103,8 +103,7 @@ export function cleanPythonName(text: string, maxLength: number): string {
     .slice(0, maxLength);
 }
 
-export type TabNameCheck =
-  { readonly ok: true; readonly name: string } | { readonly ok: false; readonly message: string };
+export type TabNameCheck = { readonly ok: true; readonly name: string } | Refusal;
 
 /**
  * Checks a new tab name. Tab names are Python module names, so they are lower case:
@@ -112,19 +111,11 @@ export type TabNameCheck =
  */
 export function checkTabName(text: string, taken: readonly string[]): TabNameCheck {
   const name = cleanPythonName(text.toLowerCase(), TAB_NAME_MAX_LENGTH);
-  if (name === '') {
-    return {
-      ok: false,
-      message:
-        'Start the name with a letter. Use English letters, numbers and _, because it becomes a Python file name.',
-    };
-  }
+  if (name === '') return refuse({ key: 'tabs.badName' });
   if (RESERVED_MODULES.has(name) || isReservedName(name)) {
-    return { ok: false, message: `“${name}” is already a name in Python or on the hub.` };
+    return refuse({ key: 'tabs.reserved', values: { name } });
   }
-  if (taken.includes(name)) {
-    return { ok: false, message: `There is already a tab called “${name}”.` };
-  }
+  if (taken.includes(name)) return refuse({ key: 'tabs.taken', values: { name } });
   return { ok: true, name };
 }
 

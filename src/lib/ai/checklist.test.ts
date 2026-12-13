@@ -6,6 +6,18 @@ const ticks = (question: string) =>
   Object.fromEntries(promptChecklist(question, 'review', CODE).map((item) => [item.id, item.ok]));
 
 describe('the prompt checklist', () => {
+  it('has its words in the word tables, English as before (ADR 0029)', () => {
+    const items = promptChecklist('', 'explain', CODE);
+    expect(items.map((item) => [item.labelKey, item.label])).toEqual([
+      ['ai.check.ask', 'Ask one clear question'],
+      ['ai.check.part', 'Say which part: a block, a motor or sensor, or a line'],
+      ['ai.check.expect', 'Say what you want the robot to do, or what happens now'],
+      ['ai.check.answer', 'Say how to answer'],
+    ]);
+    expect(items[0]!.example).toBe('What does the repeat loop do?');
+    expect(promptChecklist('', 'review', CODE)[0]!.example).toBe('Why does my robot not stop?');
+  });
+
   it('ticks nothing for an empty prompt', () => {
     expect(ticks('')).toEqual({ ask: false, part: false, expect: false, answer: false });
   });

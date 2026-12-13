@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ConnectButton } from '@/components/hub/ConnectButton';
 import { DeviceBar } from '@/components/hub/DeviceBar';
 import { StudioBrand } from '@/components/StudioNav';
@@ -32,15 +32,24 @@ import { SaveDialog } from './SaveDialog';
 import { TabBar } from './TabBar';
 import { HistoryButtons } from '../HistoryButtons';
 import { LanguageMenu } from '@/components/LanguageMenu';
+import { useLocale, useWords } from '@/hooks/useLocale';
+import type { Said } from '@/lib/learn/said';
+import { sayIn } from './describe';
+
+/** The AI helper's place while it loads. */
+function AiLoading() {
+  const words = useWords();
+  return (
+    <aside className="studio-side ai-side" aria-busy="true">
+      <p className="muted ai-loading">{words('blocks.aiLoading')}</p>
+    </aside>
+  );
+}
 
 // The AI helper (ADR 0015) loads only when its panel opens.
 const AiPanel = dynamic(() => import('./AiPanel').then((module) => module.AiPanel), {
   ssr: false,
-  loading: () => (
-    <aside className="studio-side ai-side" aria-busy="true">
-      <p className="muted ai-loading">Loading the AI helper…</p>
-    </aside>
-  ),
+  loading: () => <AiLoading />,
 });
 
 /** How long a notice with Undo stays (after opening a program, closing a tab, ...). */
@@ -65,9 +74,12 @@ export function BlocksApp() {
   // What is plugged into each port, for the port pickers; changes only when a device does.
   const portKey = hintsKey(runner.live.snapshot.reading);
   const portHints = useMemo(() => hintsFromKey(portKey), [portKey]);
-  // A change to the program as a whole, with Undo: opened, started over, tab closed, moved.
-  const [notice, setNotice] = useState<string | null>(null);
-  const editor = useBlocksEditor(host, portHints, setNotice);
+  const { locale, words } = useLocale();
+  // A change to the program as a whole, with Undo: opened, started over, tab closed, moved. It is
+  // kept as words, so it is said in the language shown (ADR 0029).
+  const [notice, setNotice] = useState<Said | null>(null);
+  const onProgramChange = useCallback((_: string, said: Said) => setNotice(said), []);
+  const editor = useBlocksEditor(host, portHints, onProgramChange);
   const incoming = useIncomingBlocks();
   const fromLearn = useFromLearn();
   // Editing a tab's Python and turning it back into blocks (ADR 0014).
@@ -232,23 +244,21 @@ export function BlocksApp() {
 
   const openInPythonEditor = () => {
     if (severalFiles) return;
-    const message =
-      'Open this Python on the Program & Monitor page?\n\nIt replaces the program there. Your blocks stay here. Leaving this page disconnects the hub.';
-    if (!window.confirm(message)) return;
+    if (!window.confirm(words('blocks.openInProgramConfirm'))) return;
     if (saveProgramForEditor(code)) router.push('/program');
   };
 
+  // The hub's own summary (src/components/hub/status.ts) comes first, as it is.
   let statusText = programSummary(connection, runner.compiling);
   if (!statusText && editing) {
-    statusText = `Editing ${pythonEditing.fileName}. Update blocks to keep it, or Cancel.`;
+    statusText = words('blocks.status.editing', { file: pythonEditing.fileName });
   }
   if (!statusText) {
-    if (editor.status === 'loading') statusText = 'Loading the block editor…';
-    else if (problems.length > 0) statusText = 'Fix the problems above to run the program.';
-    else if (portWarnings.length > 0) {
-      statusText = 'Plug in what the program needs, or change its ports, to run it.';
-    } else if (ready) statusText = 'Ready. Press Run to send the program to the hub.';
-    else statusText = 'Connect a hub to run the program.';
+    if (editor.status === 'loading') statusText = words('blocks.status.loading');
+    else if (problems.length > 0) statusText = words('blocks.status.problems');
+    else if (portWarnings.length > 0) statusText = words('blocks.status.ports');
+    else if (ready) statusText = words('blocks.status.ready');
+    else statusText = words('blocks.status.connect');
   }
 
   const { link } = connection;
@@ -271,7 +281,7 @@ export function BlocksApp() {
         disabled={pythonEditing.updating}
         data-testid="python-update"
       >
-        {pythonEditing.updating ? 'Updating…' : 'Update blocks'}
+        {pythonEditing.updating ? words('blocks.updating') : words('blocks.updateBlocks')}
       </button>
       <button
         type="button"
@@ -280,7 +290,7 @@ export function BlocksApp() {
         disabled={pythonEditing.updating}
         data-testid="python-cancel"
       >
-        Cancel
+        {words('blocks.cancel')}
       </button>
     </div>
   ) : (
@@ -290,19 +300,23 @@ export function BlocksApp() {
         className="button button-small"
         onClick={pythonEditing.start}
         disabled={!editorReady || running}
-        title="Edit this tab’s Python here, then turn it back into blocks"
+        title={words('blocks.editTitle')}
         data-testid="python-edit"
       >
-        Edit
+        {words('blocks.edit')}
       </button>
       <button
         type="button"
         className="button button-small"
         onClick={copy}
         disabled={code === ''}
-        title={severalFiles ? `Copy ${shownFile?.name ?? 'this file'}` : 'Copy the Python'}
+        title={
+          severalFiles
+            ? words('blocks.copyFile', { name: shownFile?.name ?? words('blocks.thisFile') })
+            : words('blocks.copyPython')
+        }
       >
-        {copied === 'ok' ? 'Copied' : 'Copy'}
+        {copied === 'ok' ? words('blocks.copied') : words('blocks.copy')}
       </button>
       <button
         type="button"
@@ -310,12 +324,10 @@ export function BlocksApp() {
         onClick={openInPythonEditor}
         disabled={code === '' || severalFiles}
         title={
-          severalFiles
-            ? 'The Program page holds one file, and this program has several.'
-            : 'Open this Python as text on the Program & Monitor page'
+          severalFiles ? words('blocks.programPageOneFile') : words('blocks.openInProgramTitle')
         }
       >
-        Open in Program page
+        {words('blocks.openInProgram')}
       </button>
     </div>
   );
@@ -324,7 +336,7 @@ export function BlocksApp() {
   const pythonFiles = (
     <>
       {severalFiles && (
-        <div className="python-files" role="tablist" aria-label="Python files">
+        <div className="python-files" role="tablist" aria-label={words('code.files')}>
           {files.map((file) => (
             <button
               key={file.name}
@@ -342,8 +354,7 @@ export function BlocksApp() {
       )}
       {editor.activeTab !== mainTabId && !activeFile && (
         <p className="python-note">
-          The tab “{tabName(editor.activeTab)}” has no functions yet, so it makes no Python file.
-          Add a “define” block from Functions.
+          {words('tabs.noFunctions', { tab: tabName(editor.activeTab) })}
         </p>
       )}
     </>
@@ -357,15 +368,15 @@ export function BlocksApp() {
             href="/docs/blocks"
             target="_blank"
             className="icon-button"
-            title="How the Blocks page works (opens the guide in a new tab)"
+            title={words('blocks.helpTitle')}
             data-testid="blocks-help"
           >
             <HelpIcon />
-            <span className="visually-hidden">Help: how the Blocks page works</span>
+            <span className="visually-hidden">{words('blocks.help')}</span>
           </Link>
         </StudioBrand>
 
-        <div className="segmented" role="group" aria-label="View">
+        <div className="segmented" role="group" aria-label={words('blocks.view')}>
           {VIEWS.map((option) => (
             <button
               key={option}
@@ -376,7 +387,7 @@ export function BlocksApp() {
               disabled={editing}
               data-testid={`view-${option}`}
             >
-              {option === 'blocks' ? 'Blocks' : 'Python'}
+              {option === 'blocks' ? words('nav.blocks') : 'Python'}
             </button>
           ))}
         </div>
@@ -387,47 +398,43 @@ export function BlocksApp() {
             className="button button-small button-file"
             onClick={() => openDialog('load')}
             disabled={!editorReady || running || editing}
-            title={`Load a program (${mod}O)`}
+            title={words('files.loadTitle', { key: `${mod}O` })}
             data-testid="load"
           >
             <FolderIcon />
-            <span className="button-text">Load</span>
+            <span className="button-text">{words('files.load')}</span>
           </button>
           <button
             type="button"
             className="button button-small button-file"
             onClick={() => openDialog('save')}
             disabled={!editorReady}
-            title={`Save your program (${mod}S)`}
+            title={words('files.saveTitle', { key: `${mod}S` })}
             data-testid="save"
           >
             <SaveIcon />
-            <span className="button-text">Save</span>
+            <span className="button-text">{words('files.save')}</span>
           </button>
           <button
             type="button"
             className="button button-small button-file"
             onClick={() => {
-              if (
-                window.confirm(
-                  'Start a new program from the starter blocks? Every tab is replaced. (Undo, right after, brings yours back.)',
-                )
-              ) {
+              if (window.confirm(words('blocks.startOverConfirm'))) {
                 editor.reset();
-                setNotice('Started a new program from the starter blocks.');
+                setNotice({ key: 'blocks.startedOver' });
               }
             }}
             disabled={!editorReady || running || editing}
-            title="Start a new program from the starter blocks"
+            title={words('blocks.startOverTitle')}
             data-testid="start-over"
           >
             <NewIcon />
-            <span className="button-text">Start over</span>
+            <span className="button-text">{words('level.startOver')}</span>
           </button>
           {running ? (
             <button type="button" className="button button-stop button-run" onClick={runner.stop}>
               <StopIcon />
-              Stop
+              {words('blocks.stop')}
             </button>
           ) : (
             <button
@@ -449,7 +456,7 @@ export function BlocksApp() {
               data-testid="run"
             >
               <PlayIcon />
-              Run
+              {words('level.run')}
             </button>
           )}
           <ConnectButton
@@ -477,10 +484,7 @@ export function BlocksApp() {
         <div className="studio-notices">
           {fromLearn.handed && editor.status === 'ready' && (
             <p className="notice notice-ok notice-actions" role="status" data-testid="from-learn">
-              <span>
-                From Learn: “{fromLearn.handed.name}”. Open it here to run it on the real robot;
-                Undo brings back the program open now.
-              </span>
+              <span>{words('blocks.fromLearn', { name: fromLearn.handed.name })}</span>
               <button
                 type="button"
                 className="button button-small"
@@ -491,13 +495,13 @@ export function BlocksApp() {
                   fromLearn.clear();
                   setNotice(
                     result.ok
-                      ? `Opened “${result.file.name}” from Learn. Connect the hub, then press Run.`
-                      : result.message,
+                      ? { key: 'blocks.openedFromLearn', values: { name: result.file.name } }
+                      : result.said,
                   );
                 }}
                 data-testid="from-learn-open"
               >
-                Open it
+                {words('blocks.openIt')}
               </button>
               <button
                 type="button"
@@ -505,7 +509,7 @@ export function BlocksApp() {
                 onClick={fromLearn.clear}
                 data-testid="from-learn-dismiss"
               >
-                Dismiss
+                {words('blocks.dismiss')}
               </button>
             </p>
           )}
@@ -516,10 +520,15 @@ export function BlocksApp() {
               data-testid="incoming-blocks"
             >
               <span>
-                From the Mats page: the path “{incoming.incoming.name}”,{' '}
-                {incoming.incoming.steps.length} block
-                {incoming.incoming.steps.length === 1 ? '' : 's'} (
-                {describeSteps(incoming.incoming.steps)}).
+                {words('blocks.fromMats', {
+                  name: incoming.incoming.name,
+                  blocks:
+                    incoming.incoming.steps.length === 1
+                      ? words('blocks.count.one')
+                      : words('blocks.count.many', { n: incoming.incoming.steps.length }),
+                  // The moves in the blocks' own words, which stay English (ADR 0029 D5 step 3).
+                  steps: describeSteps(incoming.incoming.steps),
+                })}
               </span>
               <button
                 type="button"
@@ -531,7 +540,7 @@ export function BlocksApp() {
                 }}
                 data-testid="incoming-add"
               >
-                Add at the end of {activeTabName}
+                {words('blocks.addAtEnd', { tab: activeTabName })}
               </button>
               <button
                 type="button"
@@ -539,7 +548,7 @@ export function BlocksApp() {
                 onClick={incoming.clear}
                 data-testid="incoming-dismiss"
               >
-                Dismiss
+                {words('blocks.dismiss')}
               </button>
             </p>
           )}
@@ -549,7 +558,7 @@ export function BlocksApp() {
               role="status"
               data-testid="opened-notice"
             >
-              <span>{notice}</span>
+              <span>{sayIn(locale, notice)}</span>
               <button
                 type="button"
                 className="button button-small"
@@ -559,16 +568,16 @@ export function BlocksApp() {
                 }}
                 data-testid="notice-undo"
               >
-                Undo
+                {words('blocks.undo')}
               </button>
               <button
                 type="button"
                 className="icon-button"
                 onClick={() => setNotice(null)}
-                title="Hide"
+                title={words('blocks.hide')}
               >
                 <CloseIcon />
-                <span className="visually-hidden">Hide</span>
+                <span className="visually-hidden">{words('blocks.hide')}</span>
               </button>
             </p>
           )}
@@ -582,28 +591,27 @@ export function BlocksApp() {
               role={link.status === 'error' || lostWhileRunning ? 'alert' : 'status'}
             >
               {linkNotice}
-              {lostWhileRunning &&
-                ' The program keeps running on the hub: press the hub’s centre button to stop it.'}
+              {lostWhileRunning && ` ${words('blocks.stillRunning')}`}
             </p>
           )}
           {connection.flags.batteryLow && (
             <p className="notice notice-warn" role="status">
-              <strong>Battery low.</strong> Charge the hub soon; motors may behave differently.
+              <strong>{words('blocks.batteryLow')}</strong> {words('blocks.batteryLowText')}
             </p>
           )}
           {editor.status === 'failed' && (
             <p className="notice notice-error" role="alert">
-              The block editor could not be loaded. Reload the page to try again.
+              {words('blocks.editorFailed')}
             </p>
           )}
           {editor.restoredStarter && (
             <p className="notice notice-warn" role="status">
-              Your saved blocks could not be opened, so the starter program is shown instead.
+              {words('blocks.restoredStarter')}
             </p>
           )}
           {copied === 'failed' && (
             <p className="notice notice-warn" role="status">
-              This browser would not copy automatically. Select the code and copy it instead.
+              {words('blocks.copyFailed')}
             </p>
           )}
         </div>
@@ -652,7 +660,7 @@ export function BlocksApp() {
           {view === 'python' && (
             <section className="studio-python-full" aria-labelledby="python-full-heading">
               <div className="studio-panel-header">
-                <h2 id="python-full-heading">Python made from your blocks</h2>
+                <h2 id="python-full-heading">{words('code.fromYourBlocks')}</h2>
                 {pythonTools}
               </div>
               {editing ? (
@@ -670,7 +678,7 @@ export function BlocksApp() {
                     code={code}
                     errorLine={errorLine}
                     mark={mark}
-                    label={shownFile ? `Python: ${shownFile.name}` : undefined}
+                    label={shownFile ? words('code.file', { name: shownFile.name }) : undefined}
                   />
                 </>
               )}
@@ -687,10 +695,10 @@ export function BlocksApp() {
                 className="icon-button"
                 onClick={() => setPythonPanel('closed')}
                 disabled={editing}
-                title="Close the Python panel"
+                title={words('code.closePanel')}
               >
                 <CloseIcon />
-                <span className="visually-hidden">Close the Python panel</span>
+                <span className="visually-hidden">{words('code.closePanel')}</span>
               </button>
             </div>
             {editing ? (
@@ -708,7 +716,7 @@ export function BlocksApp() {
                   code={code}
                   errorLine={errorLine}
                   mark={mark}
-                  label={shownFile ? `Python: ${shownFile.name}` : undefined}
+                  label={shownFile ? words('code.file', { name: shownFile.name }) : undefined}
                 />
               </>
             )}
@@ -767,7 +775,7 @@ export function BlocksApp() {
         <div className="studio-problems">
           {problems.length > 0 && (
             <div className="notice notice-warn" data-testid="block-problems">
-              <strong>Fix before running:</strong>
+              <strong>{words('blocks.fixBefore')}</strong>
               <ul>
                 {problems.map((problem, index) => {
                   const where = editor.tabs.length > 1 ? `${tabName(problem.tabId)}: ` : '';
@@ -779,7 +787,7 @@ export function BlocksApp() {
                           type="button"
                           className="problem-link"
                           onClick={() => editor.showBlock(problem.tabId, blockId)}
-                          title="Show the block"
+                          title={words('blocks.showBlock')}
                         >
                           {where}
                           {problem.message}
@@ -798,7 +806,7 @@ export function BlocksApp() {
           )}
           {portWarnings.length > 0 && (
             <div className="notice notice-warn" data-testid="port-warnings">
-              <strong>Fix the ports before running (what the hub sees now):</strong>
+              <strong>{words('blocks.fixPorts')}</strong>
               <ul>
                 {portWarnings.map((warning) => (
                   <li key={warning.message}>
@@ -807,7 +815,7 @@ export function BlocksApp() {
                         type="button"
                         className="problem-link"
                         onClick={() => editor.showBlock(warning.tabId, warning.blockId!)}
-                        title="Show the block"
+                        title={words('blocks.showBlock')}
                       >
                         {warning.message}
                       </button>
@@ -826,7 +834,7 @@ export function BlocksApp() {
           )}
           {warnings.length > 0 && (
             <div className="notice" data-testid="block-warnings">
-              <strong>Good to know:</strong>
+              <strong>{words('blocks.goodToKnow')}</strong>
               <ul>
                 {warnings.map((note, index) => (
                   <li key={`${note.blockId ?? 'program'}-${index}`}>
@@ -834,7 +842,7 @@ export function BlocksApp() {
                       type="button"
                       className="problem-link"
                       onClick={() => note.blockId && editor.showBlock(note.tabId, note.blockId)}
-                      title="Show the block"
+                      title={words('blocks.showBlock')}
                     >
                       {editor.tabs.length > 1 ? `${tabName(note.tabId)}: ` : ''}
                       {note.message}
@@ -846,7 +854,7 @@ export function BlocksApp() {
           )}
           {loose.length > 0 && (
             <div className="notice" data-testid="loose-blocks">
-              <strong>Not running (the faded blocks):</strong>
+              <strong>{words('blocks.notRunning')}</strong>
               <ul>
                 {loose.map((note) => (
                   <li key={note.blockId ?? note.message}>
@@ -854,7 +862,7 @@ export function BlocksApp() {
                       type="button"
                       className="problem-link"
                       onClick={() => note.blockId && editor.showBlock(note.tabId, note.blockId)}
-                      title="Show the block"
+                      title={words('blocks.showBlock')}
                     >
                       {editor.tabs.length > 1 ? `${tabName(note.tabId)}: ` : ''}
                       {note.message}
@@ -868,7 +876,8 @@ export function BlocksApp() {
             <p className="notice notice-error" role="alert" data-testid="compile-error">
               {runner.compileError.file && `${runner.compileError.file}: `}
               <strong>{runner.compileError.message}</strong>
-              {runner.compileError.line !== null && ` near line ${runner.compileError.line}`}
+              {runner.compileError.line !== null &&
+                ` ${words('blocks.nearLine', { line: runner.compileError.line })}`}
             </p>
           )}
         </div>
@@ -900,7 +909,7 @@ export function BlocksApp() {
         <p className="studio-status-text" data-testid="program-status" aria-live="polite">
           {statusText}
         </p>
-        <div className="studio-toggles" role="group" aria-label="Panels">
+        <div className="studio-toggles" role="group" aria-label={words('blocks.panels')}>
           {view === 'blocks' && (
             <button
               type="button"
@@ -920,11 +929,11 @@ export function BlocksApp() {
             onClick={toggleMonitor}
             data-testid="toggle-monitor"
           >
-            Monitor
+            {words('blocks.monitor')}
             {!monitorOpen && unread.length > 0 && (
               <span className={unreadErrors ? 'badge-count badge-count-error' : 'badge-count'}>
                 {unread.length > 99 ? '99+' : unread.length}
-                <span className="visually-hidden"> new lines</span>
+                <span className="visually-hidden"> {words('blocks.newLines')}</span>
               </span>
             )}
           </button>
@@ -935,10 +944,10 @@ export function BlocksApp() {
             onClick={togglePlotter}
             data-testid="toggle-plotter"
           >
-            Plotter
+            {words('blocks.plotter')}
             {!plotterOpen && newPlot && (
               <span className="badge-dot">
-                <span className="visually-hidden"> new values</span>
+                <span className="visually-hidden"> {words('blocks.newValues')}</span>
               </span>
             )}
           </button>
@@ -949,7 +958,7 @@ export function BlocksApp() {
             onClick={() => setAiPane(aiOpen ? 'closed' : 'open')}
             data-testid="toggle-ai"
           >
-            AI helper
+            {words('ai.helper')}
           </button>
           {controllerOffered && (
             <button
@@ -959,10 +968,10 @@ export function BlocksApp() {
               onClick={() => setControllerPane(controllerOpen ? 'closed' : 'open')}
               data-testid="toggle-controller"
             >
-              Controller
+              {words('blocks.controller')}
               {!controllerOpen && monitor.controller.status === 'connected' && (
                 <span className="badge-dot">
-                  <span className="visually-hidden"> connected</span>
+                  <span className="visually-hidden"> {words('blocks.connected')}</span>
                 </span>
               )}
             </button>

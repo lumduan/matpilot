@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useWords } from '@/hooks/useLocale';
 import type { TokenKind } from '@/lib/blocks/python-colors';
 
 type Pieces = readonly { readonly text: string; readonly kind: TokenKind | null }[];
@@ -14,14 +15,16 @@ export function CodeView({
   code,
   errorLine,
   mark = null,
-  label = 'Python made from the blocks',
+  label,
 }: {
   code: string;
   errorLine: number | null;
   /** A line to show; `at` changes each time it is asked for, so the same line scrolls again. */
   mark?: { readonly line: number; readonly at: number } | null;
+  /** What the code is, for a screen reader: by default, the Python made from the blocks. */
   label?: string;
 }) {
+  const words = useWords();
   const markRef = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     if (mark) {
@@ -67,7 +70,7 @@ export function CodeView({
           </span>
         ))}
       </pre>
-      <pre className="code-text" tabIndex={0} aria-label={label}>
+      <pre className="code-text" tabIndex={0} aria-label={label ?? words('code.fromBlocks')}>
         {mark && mark.line <= lines.length && (
           <span
             key={mark.at}

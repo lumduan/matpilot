@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
+import { say, type Namer } from '../learn/said';
 import { FOLDER_LIST_LIMIT, GitHubClient, GitHubError } from './client';
 
 const REPO = { owner: 'robot-team', repo: 'programs' };
+
+const THAI: Namer = { locale: 'th', label: (english) => english, version: (_, english) => english };
 
 interface Reply {
   readonly status: number;
@@ -258,8 +261,25 @@ describe('errors', () => {
         .catch((caught: unknown) => caught);
       expect(error).toBeInstanceOf(GitHubError);
       expect(error).toMatchObject({ kind });
+      // Its words, to say it in the language the page shows (ADR 0029).
+      const said = (error as GitHubError).said;
+      expect(said).not.toBeNull();
+      expect(say(said!)).toBe((error as GitHubError).message);
     });
   }
+
+  it('says an error in Thai, GitHub’s own words as they are', async () => {
+    const { fetch } = fakeFetch({ status: 422 }, { status: 422, body: { message: 'path x' } });
+    const client = new GitHubClient({ repository: REPO, token: 'x', fetch });
+    const write = async () =>
+      (await client
+        .writeFile({ path: 'a', text: '', message: 'm', sha: null })
+        .catch((caught: unknown) => caught)) as GitHubError;
+    const bare = await write();
+    expect(bare.message).toBe('GitHub did not accept this: invalid request.');
+    expect(say(bare.said!, THAI)).toBe('GitHub ไม่รับคำขอนี้: คำขอไม่ถูกต้อง');
+    expect(say((await write()).said!, THAI)).toBe('GitHub ไม่รับคำขอนี้: path x');
+  });
 
   it('says when GitHub allows requests again', async () => {
     const { fetch } = fakeFetch({

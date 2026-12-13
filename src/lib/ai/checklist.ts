@@ -6,16 +6,28 @@
  * The checks are deliberately simple word matches: a tick means "this looks present", which is
  * enough to teach the habit.
  */
+import { EN, type WordKey } from '../i18n/en';
 import type { AiMode } from './usage';
 
 export interface CheckItem {
   readonly id: 'ask' | 'part' | 'expect' | 'answer';
-  /** What a good prompt has. */
+  /** What a good prompt has, in English. */
   readonly label: string;
-  /** An example to copy the idea from. */
+  /** An example to copy the idea from, in English. */
   readonly example: string;
+  /** The label and the example as keys of the word tables, for the language shown (ADR 0029). */
+  readonly labelKey: WordKey;
+  readonly exampleKey: WordKey;
   readonly ok: boolean;
 }
+
+/** An item's words, from the word tables: its English, and its keys. */
+const words = (labelKey: WordKey, exampleKey: WordKey) => ({
+  label: EN[labelKey],
+  example: EN[exampleKey],
+  labelKey,
+  exampleKey,
+});
 
 const QUESTION =
   /\?|？|\b(what|why|how|when|where|which|does|do|is|can|could|should|explain|tell|check|find)\b|อะไร|ทำไม|อย่างไร|ยังไง|เมื่อไร|ตรงไหน|ไหม|มั้ย|หรือเปล่า|หรือไม่|อธิบาย|ช่วย|ดูให้|ตรวจ|หา/i;
@@ -52,26 +64,22 @@ export function promptChecklist(question: string, mode: AiMode, code: string): C
   return [
     {
       id: 'ask',
-      label: 'Ask one clear question',
-      example: mode === 'explain' ? 'What does the repeat loop do?' : 'Why does my robot not stop?',
+      ...words('ai.check.ask', mode === 'explain' ? 'ai.check.askExplain' : 'ai.check.askReview'),
       ok: text.length >= 8 && QUESTION.test(text),
     },
     {
       id: 'part',
-      label: 'Say which part: a block, a motor or sensor, or a line',
-      example: 'the turn block in line 14',
+      ...words('ai.check.part', 'ai.check.partExample'),
       ok: LINE.test(text) || PARTS.test(text) || mentionsName,
     },
     {
       id: 'expect',
-      label: 'Say what you want the robot to do, or what happens now',
-      example: 'I want it to stop at the black line, but it keeps going',
+      ...words('ai.check.expect', 'ai.check.expectExample'),
       ok: EXPECT.test(text),
     },
     {
       id: 'answer',
-      label: 'Say how to answer',
-      example: 'Explain it step by step, with simple words',
+      ...words('ai.check.answer', 'ai.check.answerExample'),
       ok: ANSWER_SHAPE.test(text),
     },
   ];

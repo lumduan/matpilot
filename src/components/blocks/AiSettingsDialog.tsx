@@ -2,8 +2,10 @@
 
 import { useState, type FormEvent } from 'react';
 import { Dialog } from '@/components/Dialog';
+import { Say } from '@/components/Say';
 import type { AiHelper } from '@/hooks/useAiHelper';
-import type { ModelChoice } from '@/lib/ai/client';
+import { useLocale } from '@/hooks/useLocale';
+import { AiError, type ModelChoice } from '@/lib/ai/client';
 import { PROVIDERS, providerById, type ProviderId } from '@/lib/ai/providers';
 import {
   ANSWER_LANGUAGES,
@@ -12,12 +14,25 @@ import {
   clampDailyLimit,
   type AnswerLanguage,
 } from '@/lib/ai/settings';
+import type { WordKey } from '@/lib/i18n/words';
+import type { Said } from '@/lib/learn/said';
+import { sayIn } from './describe';
+
+/** A message, kept as words so it is said in the language shown. */
+type Message = Said | { readonly text: string };
 
 type Status =
   | { readonly kind: 'idle' }
   | { readonly kind: 'checking' }
-  | { readonly kind: 'ok'; readonly message: string }
-  | { readonly kind: 'error'; readonly message: string };
+  | { readonly kind: 'ok'; readonly message: Message }
+  | { readonly kind: 'error'; readonly message: Message };
+
+/** The answers' languages' names (src/lib/ai/settings.ts), in the language shown. */
+const LANGUAGE_NAMES: Readonly<Record<AnswerLanguage, WordKey>> = {
+  auto: 'ai.lang.auto',
+  th: 'ai.lang.th',
+  en: 'ai.lang.en',
+};
 
 /**
  * The AI helper's settings, for an adult (ADR 0015): on or off, the provider and its key, the
@@ -26,6 +41,8 @@ type Status =
  */
 export function AiSettingsDialog({ ai, onClose }: { ai: AiHelper; onClose: () => void }) {
   const stored = ai.settings;
+  const { locale, words } = useLocale();
+  const said = (message: Message) => ('key' in message ? sayIn(locale, message) : message.text);
   const [enabled, setEnabled] = useState(stored.enabled);
   const [provider, setProvider] = useState<ProviderId>(stored.provider);
   const [keys, setKeys] = useState<Partial<Record<ProviderId, string>>>({});
@@ -58,11 +75,20 @@ export function AiSettingsDialog({ ai, onClose }: { ai: AiHelper; onClose: () =>
         kind: 'ok',
         message:
           found.length > 0
-            ? `${info.name} accepted the key and offers ${found.length} model${found.length === 1 ? '' : 's'}. Choose one, then save.`
-            : `${info.name} accepted the key but listed no models. Type a model name.`,
+            ? {
+                key: found.length === 1 ? 'ai.set.modelsOne' : 'ai.set.modelsMany',
+                values: { name: info.name, n: found.length },
+              }
+            : { key: 'ai.set.noModels', values: { name: info.name } },
       });
     } catch (error) {
-      setStatus({ kind: 'error', message: error instanceof Error ? error.message : String(error) });
+      setStatus({
+        kind: 'error',
+        message:
+          error instanceof AiError && error.said
+            ? error.said
+            : { text: error instanceof Error ? error.message : String(error) },
+      });
     }
   };
 
@@ -74,11 +100,11 @@ export function AiSettingsDialog({ ai, onClose }: { ai: AiHelper; onClose: () =>
     event.preventDefault();
     const id = modelId.trim();
     if (enabled && !hasKey) {
-      setStatus({ kind: 'error', message: `Enter a key for ${info.name} to turn the helper on.` });
+      setStatus({ kind: 'error', message: { key: 'ai.set.needKey', values: { name: info.name } } });
       return;
     }
     if (enabled && id === '') {
-      setStatus({ kind: 'error', message: 'Choose a model to turn the helper on.' });
+      setStatus({ kind: 'error', message: { key: 'ai.set.needModel' } });
       return;
     }
     // Being turned off now, with a key in this browser: ask first.
@@ -124,28 +150,30 @@ export function AiSettingsDialog({ ai, onClose }: { ai: AiHelper; onClose: () =>
     setStatus({
       kind: 'ok',
       message: enabled
-        ? `Saved. The AI helper uses ${info.name}, ${id}.`
+        ? { key: 'ai.set.savedOn', values: { name: info.name, model: id } }
         : forget
-          ? 'Saved. The AI helper is off, and the keys are forgotten in this browser.'
+          ? { key: 'ai.set.savedForgot' }
           : keysStored
-            ? 'Saved. The AI helper is off; the key stays in this browser.'
-            : 'Saved. The AI helper is off.',
+            ? { key: 'ai.set.savedKept' }
+            : { key: 'ai.set.savedOff' },
     });
   };
 
   return (
-    <Dialog title="AI helper settings (for adults)" onClose={onClose} testId="ai-settings">
+    <Dialog title={words('ai.settingsTitle')} onClose={onClose} testId="ai-settings">
       <form className="dialog-form" onSubmit={submit}>
         <p className="field-hint ai-privacy" data-testid="ai-privacy">
-          When a child presses <strong>Ask</strong>, this program’s Python (every tab, with the
-          names and words typed into its blocks, such as the robot’s name) and the child’s question
-          go from this computer to the provider chosen here, with your key. Nothing is sent before
-          that. MatPilot keeps no copy anywhere else: earlier questions and answers stay in this
-          browser until you clear them. The provider keeps and uses what it receives under its own{' '}
-          <a href={info.privacy} target="_blank" rel="noreferrer">
-            privacy policy
-          </a>{' '}
-          and terms, including who may use it: read them before turning this on for a child.
+          <Say
+            k="ai.set.privacy"
+            slots={{
+              ask: <strong>{words('ai.set.ask')}</strong>,
+              policy: (
+                <a href={info.privacy} target="_blank" rel="noreferrer">
+                  {words('ai.set.policy')}
+                </a>
+              ),
+            }}
+          />
         </p>
         <label className="field-check">
           <input
@@ -154,15 +182,14 @@ export function AiSettingsDialog({ ai, onClose }: { ai: AiHelper; onClose: () =>
             onChange={(event) => setEnabled(event.target.checked)}
             data-testid="ai-enabled"
           />
-          <span>Turn the AI helper on</span>
+          <span>{words('ai.set.on')}</span>
         </label>
         <p className="field-hint" data-testid="ai-off-note">
-          When you turn it off and save, you choose whether this browser keeps the key. A key kept
-          here lets anyone using this browser turn the helper back on.
+          {words('ai.set.offNote')}
         </p>
 
         <fieldset className="field ai-providers">
-          <legend className="field-label">Provider</legend>
+          <legend className="field-label">{words('ai.set.provider')}</legend>
           {PROVIDERS.map((each) => (
             <label key={each.id} className="field-check">
               <input
@@ -178,14 +205,14 @@ export function AiSettingsDialog({ ai, onClose }: { ai: AiHelper; onClose: () =>
               />
               <span>
                 {each.name}
-                {ai.keyFor[each.id] && <span className="muted"> · key saved</span>}
+                {ai.keyFor[each.id] && <span className="muted"> · {words('ai.set.keySaved')}</span>}
               </span>
             </label>
           ))}
         </fieldset>
 
         <label className="field">
-          <span className="field-label">{info.name} key</span>
+          <span className="field-label">{words('ai.set.key', { name: info.name })}</span>
           <input
             className="field-input"
             type="password"
@@ -193,9 +220,7 @@ export function AiSettingsDialog({ ai, onClose }: { ai: AiHelper; onClose: () =>
             onChange={(event) =>
               setKeys((current) => ({ ...current, [provider]: event.target.value }))
             }
-            placeholder={
-              ai.keyFor[provider] ? 'A key is saved; type to replace it' : info.keyPlaceholder
-            }
+            placeholder={ai.keyFor[provider] ? words('ai.set.keyPlaceholder') : info.keyPlaceholder}
             autoComplete="off"
             spellCheck={false}
             data-testid="ai-key"
@@ -210,12 +235,12 @@ export function AiSettingsDialog({ ai, onClose }: { ai: AiHelper; onClose: () =>
             disabled={!hasKey || status.kind === 'checking'}
             data-testid="ai-load-models"
           >
-            {status.kind === 'checking' ? 'Checking…' : 'Check the key and list models'}
+            {status.kind === 'checking' ? words('blocks.checking') : words('ai.set.check')}
           </button>
         </div>
 
         <label className="field">
-          <span className="field-label">Model</span>
+          <span className="field-label">{words('ai.set.model')}</span>
           {list.length > 0 ? (
             <select
               className="field-input"
@@ -231,7 +256,7 @@ export function AiSettingsDialog({ ai, onClose }: { ai: AiHelper; onClose: () =>
               {list.map((model) => (
                 <option key={model.id} value={model.id}>
                   {model.label === model.id ? model.id : `${model.label} (${model.id})`}
-                  {model.old ? ' · being retired' : ''}
+                  {model.old ? ` · ${words('ai.set.retired')}` : ''}
                 </option>
               ))}
             </select>
@@ -242,20 +267,17 @@ export function AiSettingsDialog({ ai, onClose }: { ai: AiHelper; onClose: () =>
               onChange={(event) =>
                 setChosen((current) => ({ ...current, [provider]: event.target.value }))
               }
-              placeholder="Check the key to list the models, or type one"
+              placeholder={words('ai.set.modelPlaceholder')}
               autoComplete="off"
               spellCheck={false}
               data-testid="ai-model"
             />
           )}
-          <span className="field-hint">
-            A small, low-priced model is enough to explain a child’s program. Each answer shows the
-            tokens it used.
-          </span>
+          <span className="field-hint">{words('ai.set.modelHint')}</span>
         </label>
 
         <label className="field">
-          <span className="field-label">Answers in</span>
+          <span className="field-label">{words('ai.set.language')}</span>
           <select
             className="field-input"
             value={language}
@@ -264,14 +286,14 @@ export function AiSettingsDialog({ ai, onClose }: { ai: AiHelper; onClose: () =>
           >
             {ANSWER_LANGUAGES.map((each) => (
               <option key={each.value} value={each.value}>
-                {each.label}
+                {words(LANGUAGE_NAMES[each.value])}
               </option>
             ))}
           </select>
         </label>
 
         <label className="field">
-          <span className="field-label">Questions a day</span>
+          <span className="field-label">{words('ai.set.limit')}</span>
           <input
             className="field-input ai-limit"
             type="number"
@@ -281,9 +303,7 @@ export function AiSettingsDialog({ ai, onClose }: { ai: AiHelper; onClose: () =>
             onChange={(event) => setDailyLimit(event.target.value)}
             data-testid="ai-limit"
           />
-          <span className="field-hint">
-            Counted in this browser. Today: {ai.usage.questions} asked.
-          </span>
+          <span className="field-hint">{words('ai.set.limitHint', { n: ai.usage.questions })}</span>
         </label>
 
         <label className="field-check">
@@ -293,11 +313,7 @@ export function AiSettingsDialog({ ai, onClose }: { ai: AiHelper; onClose: () =>
             onChange={(event) => setRemember(event.target.checked)}
             data-testid="ai-remember"
           />
-          <span>
-            Remember the keys on this computer. Otherwise they are kept only while this browser tab
-            is open, though a browser that reopens closed tabs can bring them back: on a shared
-            computer, press Forget the keys when you are done.
-          </span>
+          <span>{words('ai.set.remember')}</span>
         </label>
 
         {askKeys && (
@@ -309,14 +325,9 @@ export function AiSettingsDialog({ ai, onClose }: { ai: AiHelper; onClose: () =>
             data-testid="ai-keep-keys"
           >
             <p id="ai-keep-keys-title">
-              <strong>
-                The AI helper will be off. Keep the key in this browser, or forget it?
-              </strong>
+              <strong>{words('ai.set.keepQuestion')}</strong>
             </p>
-            <p id="ai-keep-keys-words">
-              Kept, anyone using this browser can turn the helper back on. Forgotten, you paste the
-              key again to turn it on.
-            </p>
+            <p id="ai-keep-keys-words">{words('ai.set.keepWords')}</p>
             <div className="button-row">
               <button
                 type="button"
@@ -324,7 +335,7 @@ export function AiSettingsDialog({ ai, onClose }: { ai: AiHelper; onClose: () =>
                 onClick={() => saveSettings(true)}
                 data-testid="ai-keys-forget"
               >
-                Forget the key
+                {words('ai.set.forgetKey')}
               </button>
               <button
                 type="button"
@@ -332,10 +343,10 @@ export function AiSettingsDialog({ ai, onClose }: { ai: AiHelper; onClose: () =>
                 onClick={() => saveSettings(false)}
                 data-testid="ai-keys-keep"
               >
-                Keep the key
+                {words('ai.set.keepKey')}
               </button>
               <button type="button" className="button" onClick={() => setAskKeys(false)}>
-                Back
+                {words('ai.set.back')}
               </button>
             </div>
           </div>
@@ -343,7 +354,7 @@ export function AiSettingsDialog({ ai, onClose }: { ai: AiHelper; onClose: () =>
         {!askKeys && (
           <div className="button-row">
             <button type="submit" className="button button-primary" data-testid="ai-save">
-              Save
+              {words('files.save')}
             </button>
             {(ai.keyFor.anthropic || ai.keyFor.openai || ai.keyFor.deepseek) && (
               <button
@@ -351,51 +362,55 @@ export function AiSettingsDialog({ ai, onClose }: { ai: AiHelper; onClose: () =>
                 className="button"
                 onClick={() => {
                   ai.forgetKeys();
-                  setStatus({ kind: 'ok', message: 'The keys are forgotten in this browser.' });
+                  setStatus({ kind: 'ok', message: { key: 'ai.set.forgotten' } });
                 }}
                 data-testid="ai-forget"
               >
-                Forget the keys
+                {words('ai.set.forgetKeys')}
               </button>
             )}
           </div>
         )}
         {status.kind === 'ok' && (
           <p className="notice notice-ok" role="status" data-testid="ai-settings-result">
-            {status.message}
+            {said(status.message)}
           </p>
         )}
         {status.kind === 'error' && (
           <p className="notice notice-error" role="alert" data-testid="ai-settings-result">
-            {status.message}
+            {said(status.message)}
           </p>
         )}
       </form>
 
       <details className="dialog-help">
-        <summary>How to get a key, safely</summary>
+        <summary>{words('ai.set.howTo')}</summary>
         <ol>
           <li>
-            Sign in at{' '}
-            <a href={info.console} target="_blank" rel="noreferrer">
-              {info.name}’s console
-            </a>{' '}
-            with an adult’s account.
+            <Say
+              k="ai.set.how1"
+              slots={{
+                console: (
+                  <a href={info.console} target="_blank" rel="noreferrer">
+                    {words('ai.set.console', { name: info.name })}
+                  </a>
+                ),
+              }}
+            />
           </li>
-          <li>Make an API key just for MatPilot, so you can delete it on its own.</li>
+          <li>{words('ai.set.how2')}</li>
+          <li>{words('ai.set.how3')}</li>
           <li>
-            Set a monthly spending limit there. It is the real protection: anyone who uses this
-            browser can read a key stored in it.
-          </li>
-          <li>
-            Paste the key above, press <strong>Check the key and list models</strong>, choose a
-            model, tick <strong>Turn the AI helper on</strong>, and save.
+            <Say
+              k="ai.set.how4"
+              slots={{
+                check: <strong>{words('ai.set.check')}</strong>,
+                on: <strong>{words('ai.set.on')}</strong>,
+              }}
+            />
           </li>
         </ol>
-        <p>
-          The key goes from this browser straight to {info.name}; MatPilot has no server. It is
-          never put in program files or GitHub saves.
-        </p>
+        <p>{words('ai.set.straight', { name: info.name })}</p>
       </details>
     </Dialog>
   );

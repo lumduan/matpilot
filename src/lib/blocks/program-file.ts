@@ -9,6 +9,7 @@
  * adds `robot`, a copy of the robot the program is for (ADR 0016, D4); a program with no robot is
  * still written as version 2, so older MatPilot pages can open it.
  */
+import { say, type Said } from '../learn/said';
 import { readRobot, robotData, type RobotProfile } from '../robots/profile';
 
 export const PROGRAM_FILE_FORMAT = 'matpilot-blocks';
@@ -44,8 +45,19 @@ export interface ProgramFile {
   readonly robot: RobotProfile | null;
 }
 
-export type ParsedProgramFile =
-  ({ readonly ok: true } & ProgramFile) | { readonly ok: false; readonly message: string };
+/**
+ * Something refused (a file, a tab, a name): its English `message`, and `said`, the same as a key
+ * of the word tables, for the language the page shows (ADR 0029).
+ */
+export interface Refusal {
+  readonly ok: false;
+  readonly message: string;
+  readonly said: Said;
+}
+
+export const refuse = (said: Said): Refusal => ({ ok: false, message: say(said), said });
+
+export type ParsedProgramFile = ({ readonly ok: true } & ProgramFile) | Refusal;
 
 /**
  * A name that is safe as a file name on every system and on GitHub: no path separators,
@@ -130,20 +142,16 @@ export function parseProgramFile(text: string, fallbackName: string): ParsedProg
   try {
     data = JSON.parse(text);
   } catch {
-    return { ok: false, message: 'This file is not a MatPilot program (it is not JSON).' };
+    return refuse({ key: 'files.notJson' });
   }
   if (!isObject(data) || data.format !== PROGRAM_FILE_FORMAT) {
-    return { ok: false, message: 'This file is not a MatPilot block program.' };
+    return refuse({ key: 'files.notProgram' });
   }
   if (typeof data.version !== 'number' || data.version > PROGRAM_FILE_VERSION) {
-    return {
-      ok: false,
-      message:
-        'This program was saved by a newer MatPilot. Reload the page to update, then try again.',
-    };
+    return refuse({ key: 'files.newer' });
   }
   const tabs = readTabs(data);
-  if (typeof tabs === 'string') return { ok: false, message: tabs };
+  if (!Array.isArray(tabs)) return refuse(tabs);
   const name = typeof data.name === 'string' ? cleanProgramName(data.name) : '';
   return {
     ok: true,
@@ -188,9 +196,9 @@ export function programPythonFiles(text: string): ProgramPythonFile[] {
 }
 
 /** The tabs of a parsed file, main first, or what is wrong with them. */
-function readTabs(data: Record<string, unknown>): ProgramTabState[] | string {
-  const empty = 'This program file has no blocks in it.';
-  const damaged = 'The tabs in this program file are damaged, so it cannot be opened.';
+function readTabs(data: Record<string, unknown>): ProgramTabState[] | Said {
+  const empty: Said = { key: 'files.empty' };
+  const damaged: Said = { key: 'files.badTabs' };
   // Version 1: one workspace, which is the main tab.
   if (data.version === 1 || !('tabs' in data)) {
     return isObject(data.workspace) ? [{ name: MAIN_TAB_NAME, workspace: data.workspace }] : empty;

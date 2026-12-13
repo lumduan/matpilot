@@ -1,8 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { ask as askProvider, listModels as listProviderModels } from '@/lib/ai/client';
+import { AiError, ask as askProvider, listModels as listProviderModels } from '@/lib/ai/client';
 import type { AiAnswer, ModelChoice } from '@/lib/ai/client';
+import { say, type Said } from '@/lib/learn/said';
 import type { AiRequest } from '@/lib/ai/prompt';
 import type { ProviderId } from '@/lib/ai/providers';
 import {
@@ -145,7 +146,12 @@ export type AskState =
       readonly entry: JournalEntry;
       readonly answer: AiAnswer;
     }
-  | { readonly kind: 'error'; readonly message: string };
+  | {
+      readonly kind: 'error';
+      readonly message: string;
+      /** The message as the word tables' key, for the language shown (ADR 0029). */
+      readonly said: Said | null;
+    };
 
 /** A key change when saving: a new key, `null` to forget it, or absent to keep it. */
 export type KeyChanges = Readonly<Partial<Record<ProviderId, string | null>>>;
@@ -216,7 +222,7 @@ export function useAiHelper(): AiHelper {
 
   const listModels = useCallback(async (provider: ProviderId, typedKey: string) => {
     const key = typedKey.trim() || getSnapshot().keys[provider];
-    if (!key) throw new Error('Enter the key first.');
+    if (!key) throw new AiError('key', { key: 'ai.err.enterKey' });
     return listProviderModels(provider, key);
   }, []);
 
@@ -227,10 +233,8 @@ export function useAiHelper(): AiHelper {
     const chosen = now.settings.models[provider];
     if (!now.settings.enabled || !key || !chosen) return;
     if (now.usage.questions >= now.settings.dailyLimit) {
-      setState({
-        kind: 'error',
-        message: 'That was the last question for today. Ask an adult, or try again tomorrow.',
-      });
+      const said: Said = { key: 'ai.err.lastQuestion' };
+      setState({ kind: 'error', message: say(said), said });
       return;
     }
     controller.current?.abort();
@@ -269,6 +273,7 @@ export function useAiHelper(): AiHelper {
       setState({
         kind: 'error',
         message: error instanceof Error ? error.message : String(error),
+        said: error instanceof AiError ? error.said : null,
       });
     } finally {
       if (controller.current === ctl) controller.current = null;
