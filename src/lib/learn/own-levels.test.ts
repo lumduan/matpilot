@@ -364,6 +364,7 @@ describe('a loaded level’s proof, run again (ADR 0023 D11)', () => {
       expect(await checkProof(other, runner)).toEqual({
         kind: 'failed',
         why: 'its solution is not its starting program',
+        whySaid: { key: 'own.proof.notStart' },
       });
     },
     RUNS_MS,

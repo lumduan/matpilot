@@ -31,7 +31,7 @@ import { MAIN_TAB_NAME } from '@/lib/blocks/program-file';
 import { driveStyleOf } from '@/lib/controller/preview';
 import type { ControllerTape } from '@/lib/controller/tape';
 import { scoreSaid, timeSaid } from '@/lib/learn/check';
-import { say, type Said } from '@/lib/learn/said';
+import { plainNamer, say, type Said } from '@/lib/learn/said';
 import { matSheet } from '@/lib/learn/mat-sheet';
 import { zoneAt } from '@/lib/learn/scene';
 import { fromLearnData } from '@/lib/learn/to-blocks';
@@ -56,6 +56,7 @@ import {
   type StepReading,
 } from '@/lib/sim/stepping';
 import { LanguageMenu } from '@/components/LanguageMenu';
+import { Say } from '@/components/Say';
 import { useLocale, useWords } from '@/hooks/useLocale';
 import type { WordKey, Words } from '@/lib/i18n/words';
 import { useLabelTexts, useLevelTexts } from '@/hooks/useLevelTexts';
@@ -133,6 +134,7 @@ function stepRows(
   steps: readonly Step[],
   readings: readonly StepReading[],
   index: number,
+  words: Words,
 ): StepValueRow[] {
   // The step after the last block is the run's end (`Stepping`).
   const atEnd = index >= steps.length;
@@ -141,12 +143,21 @@ function stepRows(
   const timeMs = atEnd ? result.timeMs : steps[last]!.timeMs;
   const moment = momentAt(result.frames, result.events, timeMs);
   const values = valuesAt(steps, readings, last);
-  const rows: StepValueRow[] = [{ label: 'Time', value: `${(timeMs / 1000).toFixed(2)} s` }];
+  const rows: StepValueRow[] = [
+    {
+      label: words('learn2d.time'),
+      value: words('check.seconds', { n: (timeMs / 1000).toFixed(2) }),
+    },
+  ];
   if (moment.pose) {
     const heading = ((Math.round(moment.pose.headingDeg) % 360) + 360) % 360;
     rows.push({
-      label: 'Robot',
-      value: `${Math.round(moment.pose.xMm)} mm across, ${Math.round(moment.pose.yMm)} mm up, facing ${heading}°`,
+      label: words('learn2d.robot'),
+      value: words('learn2d.robotAt', {
+        x: Math.round(moment.pose.xMm),
+        y: Math.round(moment.pose.yMm),
+        deg: heading,
+      }),
     });
   }
   // One row a motor: the claw's two fingers turn with one motor.
@@ -155,16 +166,18 @@ function stepRows(
     const angle = moment.parts[i];
     if (angle === undefined || ports.has(part.port)) return;
     ports.add(part.port);
-    const name = /claw/i.test(part.name) ? `Claw (motor ${part.port})` : `Motor ${part.port}`;
+    const name = words(/claw/i.test(part.name) ? 'learn2d.claw' : 'learn2d.motor', {
+      port: part.port,
+    });
     rows.push({ label: name, value: `${Math.round(angle)}°` });
   });
-  if (moment.light) rows.push({ label: 'Light', value: hubWords(moment.light) });
-  if (moment.display) rows.push({ label: 'Display', value: moment.display });
-  if (moment.sound) rows.push({ label: 'Last sound', value: moment.sound });
+  if (moment.light) rows.push({ label: words('learn2d.light'), value: hubWords(moment.light) });
+  if (moment.display) rows.push({ label: words('learn2d.display'), value: moment.display });
+  if (moment.sound) rows.push({ label: words('learn2d.sound'), value: moment.sound });
   for (const reading of values.readings) {
     const key = `${reading.port}:${reading.kind}`;
     rows.push({
-      label: `Port ${reading.port} ${reading.kind}`,
+      label: words('learn2d.port', { port: reading.port, kind: reading.kind }),
       value: hubWords(String(reading.value)),
       changed: !atEnd && values.changed.has(key),
     });
@@ -275,6 +288,7 @@ export function LevelPlayer({
   actions,
   footer,
   recordable = false,
+  goal,
 }: {
   level: Level;
   place: LevelPlace;
@@ -293,6 +307,11 @@ export function LevelPlayer({
    * level that reads the controller (ADR 0023 D14).
    */
   recordable?: boolean;
+  /**
+   * The goal in the language shown, in place of the level's: a made level's goal made from its
+   * goals, when its maker wrote none (ADR 0029 step 2d).
+   */
+  goal?: string;
   /** At the end of what to do: a course level's "make your own version". */
   footer?: ReactNode;
 }) {
@@ -401,8 +420,7 @@ export function LevelPlayer({
     const python = program.files.map(({ name, code }) => ({ name, code }));
     const data = fromLearnData(level, editor.state, robot, python, new Date().toISOString());
     if (sendToBlocks(data)) router.push('/blocks');
-    else
-      setHandOver('This browser does not let the page keep it. Allow site data, then try again.');
+    else setHandOver(words('learn2d.handOver'));
   };
   // --- Step through a run (ADR 0028) ------------------------------------------------------------
   const [steppingState, setStepping] = useState<Stepping | null>(null);
@@ -442,7 +460,7 @@ export function LevelPlayer({
       const a = partner && which === 'B' ? other : mine;
       const b = partner ? (which === 'B' ? mine : other) : null;
       if (!mine.stepped || !a?.stepped || (b && !b.stepped)) {
-        setStepProblem('Step by step could not be made for this program.');
+        setStepProblem(words('learn2d.stepsNotMade'));
         return;
       }
       const out = await run.stepRun(a.stepped.files, ranTape.current, b?.stepped?.files ?? null);
@@ -450,12 +468,12 @@ export function LevelPlayer({
       const result = out.team ? out.team.robots[which === 'B' ? 1 : 0]!.result : out.result;
       const shown = partner && which === 'B' ? run.partners[0] : run.shown;
       if (!shown || !sameEnd(result, shown)) {
-        setStepProblem('Step by step ran differently from the run. Press Run again, then try it.');
+        setStepProblem(words('learn2d.stepsDiffer'));
         return;
       }
       const steps = stepsOf(result.steps ?? [], mine.stepped.blocks);
       if (steps.length === 0) {
-        setStepProblem('No block ran in this run.');
+        setStepProblem(words('learn2d.stepsNone'));
         return;
       }
       const index = atTime === null ? 0 : stepAtTime(steps, atTime);
@@ -472,7 +490,9 @@ export function LevelPlayer({
       run.seek(steps[index]!.timeMs);
     } catch (error) {
       setStepProblem(
-        `Step by step could not run: ${error instanceof Error ? error.message : String(error)}`,
+        words('learn2d.stepsFailed', {
+          message: error instanceof Error ? error.message : String(error),
+        }),
       );
     } finally {
       setStepLoading(false);
@@ -571,7 +591,7 @@ export function LevelPlayer({
     const program = editor.program;
     if (!program || !editor.state) return;
     if (level.prediction && !choice) {
-      setProblem('Choose where the robot will stop first.');
+      setProblem(words('learn2d.chooseFirst'));
       return;
     }
     if (program.problems.length > 0) {
@@ -595,8 +615,8 @@ export function LevelPlayer({
       const a = made('A');
       const b = made('B');
       const problems = [
-        ...a.problems.map((each) => `Robot A: ${each.message}`),
-        ...b.problems.map((each) => `Robot B: ${each.message}`),
+        ...a.problems.map((each) => words('check.robotSays', { who: 'A', said: each.message })),
+        ...b.problems.map((each) => words('check.robotSays', { who: 'B', said: each.message })),
       ];
       if (problems.length > 0) {
         setProblem(problems.join(' '));
@@ -688,12 +708,12 @@ export function LevelPlayer({
           </p>
           <h1 id="learn-title">
             {place.number && <span className="learn-number">{place.number}</span>} {shown.title}
-            {mine.passed && <Stars count={mine.stars} label="your best" />}
+            {mine.passed && <Stars count={mine.stars} label="best" />}
           </h1>
           {note}
           {shown.story.trim() && <p className="learn-story">{shown.story}</p>}
           <p className="learn-goal" data-testid="learn-goal">
-            <strong>{words('level.goal')}</strong> {shown.goal}
+            <strong>{words('level.goal')}</strong> {goal ?? shown.goal}
           </p>
           {!guide && (
             <RealMat
@@ -784,7 +804,7 @@ export function LevelPlayer({
               role="status"
             >
               <p className="learn-result-title">
-                All done! <Stars count={3} label="this guide" />
+                {words('learn2d.allDone')} <Stars count={3} label="guide" />
               </p>
               <Link
                 href={place.next.href}
@@ -838,7 +858,7 @@ export function LevelPlayer({
               {passed ? (
                 <>
                   <p className="learn-result-title">
-                    {words('level.success')} <Stars count={verdict.stars} label="this run" />
+                    {words('level.success')} <Stars count={verdict.stars} label="run" />
                   </p>
                   <p>
                     {words(
@@ -916,7 +936,13 @@ export function LevelPlayer({
           )}
           {stepping && (
             <StepValues
-              values={stepRows(stepping.result, stepping.steps, stepping.readings, stepping.index)}
+              values={stepRows(
+                stepping.result,
+                stepping.steps,
+                stepping.readings,
+                stepping.index,
+                words,
+              )}
               className="learn-step-values-side"
               heading
             />
@@ -924,9 +950,9 @@ export function LevelPlayer({
           {footer}
         </section>
 
-        <section className="learn-stage" aria-label="The robot on the mat">
+        <section className="learn-stage" aria-label={words('learn2d.stage')}>
           {run.trials.length > 1 && (
-            <div className="learn-trials" role="group" aria-label="Versions of the mat">
+            <div className="learn-trials" role="group" aria-label={words('learn2d.versions')}>
               {run.trials.map((trial, index) => {
                 const verdict = run.state.kind === 'done' ? run.state.runs[index]?.verdict : null;
                 return (
@@ -984,7 +1010,7 @@ export function LevelPlayer({
               }
             />
           ) : (
-            <p className="learn-loading">Getting the robot ready…</p>
+            <p className="learn-loading">{words('learn2d.loadingRobot')}</p>
           )}
           {/* Each part of "at the same time", and the program with its "when" blocks (ADR 0025);
               step by step, the run marked for it and its steps (ADR 0028, 18e). */}
@@ -996,7 +1022,7 @@ export function LevelPlayer({
             />
           )}
 
-          <div className="learn-cameras" role="group" aria-label="Where the 3D view looks from">
+          <div className="learn-cameras" role="group" aria-label={words('learn2d.cameras')}>
             {CAMERAS.map(([value, label]) => (
               <button
                 key={value}
@@ -1007,9 +1033,7 @@ export function LevelPlayer({
                   setCamera(value);
                   setCameraAsked((asked) => asked + 1);
                 }}
-                title={
-                  camera === value ? 'Press again to put the view back where it starts.' : undefined
-                }
+                title={camera === value ? words('learn2d.cameraAgain') : undefined}
                 data-testid={`learn-camera-${value}`}
               >
                 {words(label)}
@@ -1052,7 +1076,7 @@ export function LevelPlayer({
                 stepping.index < stepping.steps.length
                   ? (editor.blockWords(stepping.steps[stepping.index]!.blockId) ??
                     words('steps.aBlock'))
-                  : 'The end of the run.'
+                  : words('learn2d.end')
               }
               also={
                 stepping.index < stepping.steps.length
@@ -1076,7 +1100,13 @@ export function LevelPlayer({
                   : null
               }
               cut={stepping.cut}
-              values={stepRows(stepping.result, stepping.steps, stepping.readings, stepping.index)}
+              values={stepRows(
+                stepping.result,
+                stepping.steps,
+                stepping.readings,
+                stepping.index,
+                words,
+              )}
               onGo={goToStep}
               onEnd={() => goToStep(stepping.steps.length)}
               onDone={leaveSteps}
@@ -1097,7 +1127,7 @@ export function LevelPlayer({
               type="button"
               className="button button-primary learn-run"
               disabled={!robot || !editor.program || run.state.kind === 'running' || editing}
-              title={editing ? 'Press Update blocks or Cancel first' : undefined}
+              title={editing ? words('learn2d.editingFirst') : undefined}
               onClick={() => void start()}
               data-testid="learn-run"
             >
@@ -1145,7 +1175,7 @@ export function LevelPlayer({
                 className="button"
                 onClick={() => void enterSteps(null)}
                 disabled={stepLoading || editing}
-                title="Debug: look at each step of the run, as programmers do"
+                title={words('learn2d.stepsTitle')}
                 data-testid="learn-step-by-step"
               >
                 <Icon name="steps" />{' '}
@@ -1153,7 +1183,7 @@ export function LevelPlayer({
               </button>
             )}
             {run.state.kind === 'done' && (
-              <div className="learn-speed" role="group" aria-label="How fast the run plays">
+              <div className="learn-speed" role="group" aria-label={words('learn2d.speeds')}>
                 {SPEEDS.map(([value, label]) => (
                   <button
                     key={value}
@@ -1179,8 +1209,8 @@ export function LevelPlayer({
               onClick={run.reset}
               title={
                 run.state.kind === 'done'
-                  ? 'Put the robot back where it starts. Your blocks stay as they are.'
-                  : 'The robot is at the start. After a run, this puts it back here.'
+                  ? words('learn2d.toStartDone')
+                  : words('learn2d.toStartIdle')
               }
               data-testid="learn-robot-to-start"
             >
@@ -1196,7 +1226,7 @@ export function LevelPlayer({
                 else editor.startOver();
                 run.reset();
               }}
-              title="Put the level’s own blocks back"
+              title={words('learn2d.startOverTitle')}
               data-testid="learn-start-over"
             >
               {words('level.startOver')}
@@ -1215,7 +1245,7 @@ export function LevelPlayer({
               className="button"
               disabled={!robot || !editor.program || editing}
               onClick={toRealRobot}
-              title="Open your program on the Blocks page, which connects to the hub"
+              title={words('learn2d.realRobotTitle')}
               data-testid="learn-real-robot"
             >
               <Icon name="robot" /> {words('level.realRobot')}
@@ -1224,17 +1254,22 @@ export function LevelPlayer({
           </div>
           {editor.change && (
             <div className="notice notice-ok learn-change" role="status" data-testid="learn-change">
-              <span>{editor.change}</span>
+              <span>
+                {editor.change.replace(
+                  'Your blocks now match the Python.',
+                  words('learn2d.pythonMatched'),
+                )}
+              </span>
               <button
                 type="button"
                 className="button button-small"
                 onClick={editor.undoChange}
                 data-testid="learn-change-undo"
               >
-                Undo
+                {words('learn2d.undo')}
               </button>
               <button type="button" className="button button-small" onClick={editor.dismissChange}>
-                OK
+                {words('learn2d.ok')}
               </button>
             </div>
           )}
@@ -1252,11 +1287,11 @@ export function LevelPlayer({
 
         <section
           className={`learn-blocks${showPython ? ' learn-blocks-python' : ''}${partner ? ' learn-blocks-team' : ''}`}
-          aria-label="Your program"
+          aria-label={words('learn2d.program')}
           hidden={guide !== null}
         >
           {partner && (
-            <div className="learn-team-switch" role="group" aria-label="Whose program">
+            <div className="learn-team-switch" role="group" aria-label={words('learn2d.whose')}>
               {(['A', 'B'] as const).map((who) => (
                 <button
                   key={who}
@@ -1267,12 +1302,10 @@ export function LevelPlayer({
                   onClick={() => switchTo(who)}
                   data-testid={`learn-robot-${who}`}
                 >
-                  Robot {who}
+                  {words('learn2d.robotWho', { who })}
                 </button>
               ))}
-              <span className="learn-team-note">
-                Each robot has its own program: A the blue ring on the mat, B the orange.
-              </span>
+              <span className="learn-team-note">{words('learn2d.teamNote')}</span>
             </div>
           )}
           <div ref={host} className="learn-workspace" data-testid="learn-workspace" />
@@ -1291,10 +1324,10 @@ export function LevelPlayer({
               <div className="learn-python-head">
                 <p className="field-hint">
                   {editing
-                    ? 'Change the Python, then Update blocks.'
+                    ? words('learn2d.pythonEditing')
                     : partner
-                      ? `The Python robot ${which}’s blocks make. Its hub runs this, just as it is.`
-                      : 'The Python your blocks make. The real robot runs this, just as it is.'}
+                      ? words('learn2d.pythonTeam', { who: which })
+                      : words('learn2d.pythonMine')}
                 </p>
                 {editing ? (
                   <div className="button-row">
@@ -1305,7 +1338,7 @@ export function LevelPlayer({
                       disabled={pythonEditing.updating}
                       data-testid="python-update"
                     >
-                      {pythonEditing.updating ? 'Updating…' : 'Update blocks'}
+                      {pythonEditing.updating ? words('learn2d.updating') : words('learn2d.update')}
                     </button>
                     <button
                       type="button"
@@ -1314,7 +1347,7 @@ export function LevelPlayer({
                       disabled={pythonEditing.updating}
                       data-testid="python-cancel"
                     >
-                      Cancel
+                      {words('learn2d.cancel')}
                     </button>
                   </div>
                 ) : (
@@ -1328,10 +1361,10 @@ export function LevelPlayer({
                     disabled={
                       editor.status !== 'ready' || run.state.kind === 'running' || stepping !== null
                     }
-                    title="Change the Python here, then turn it back into blocks"
+                    title={words('learn2d.editTitle')}
                     data-testid="python-edit"
                   >
-                    <Icon name="pencil" /> Edit
+                    <Icon name="pencil" /> {words('learn2d.edit')}
                   </button>
                 )}
               </div>
@@ -1343,12 +1376,10 @@ export function LevelPlayer({
                   lockedHint={pythonEditing.lockedHint}
                   onReveal={pythonEditing.reveal}
                   help={
-                    <>
-                      Change the Python in the white parts. It can become only this level’s blocks:
-                      if it has a mistake, or needs a block this level does not give, it is marked
-                      in red and the blocks stay as they are. <strong>Update blocks</strong> turns
-                      it into blocks.
-                    </>
+                    <Say
+                      k="learn2d.pythonHelp"
+                      slots={{ update: <strong>{words('learn2d.update')}</strong> }}
+                    />
                   }
                 />
               ) : (
@@ -1360,16 +1391,18 @@ export function LevelPlayer({
                       ? { line: stepping.steps[stepping.index]!.line, at: stepping.index }
                       : null
                   }
-                  label="The Python your blocks make"
+                  label={words('learn2d.pythonLabel')}
                 />
               )}
             </div>
           )}
 
-          {editor.status === 'loading' && <p className="learn-loading">Loading the blocks…</p>}
+          {editor.status === 'loading' && (
+            <p className="learn-loading">{words('learn2d.loadingBlocks')}</p>
+          )}
           {editor.status === 'failed' && (
             <p className="notice notice-error" role="alert">
-              The blocks could not be loaded. Reload the page to try again.
+              {words('learn2d.blocksFailed')}
             </p>
           )}
         </section>
@@ -1393,12 +1426,17 @@ function RealMat({
   /** The version's name in the language shown. */
   name: (label: string) => string;
 }) {
-  const words = useWords();
+  const { locale, words } = useLocale();
+  const labelTexts = useLabelTexts();
   const download = useMatDownload();
   const [failed, setFailed] = useState(false);
   const scene = trial?.scene ?? level.scene;
   const start = trial?.start ?? level.start;
-  const sheet = matSheet(scene, start);
+  // The mat's things by their names in the language shown (a made level's stay as written).
+  const sheet = matSheet(scene, start, {
+    ...plainNamer(locale),
+    label: (english) => labelTexts?.[english] ?? english,
+  });
   const version = trial && levelTrials(level).length > 1 ? ` (${name(trial.label)})` : '';
   return (
     <details className="learn-real-mat" data-testid="learn-real-mat">
@@ -1406,21 +1444,22 @@ function RealMat({
         <Icon name="toolbox" /> {words('level.setUp')}
         {version}
       </summary>
-      <p className="field-hint">
-        In millimetres from the mat’s bottom-left corner: across to the right, then up.
-      </p>
+      <p className="field-hint">{words('learn2d.sheet.how')}</p>
       <p>
-        <strong>The mat:</strong> {sheet.mat}.
+        <strong>{words('learn2d.sheet.theMat')}</strong>{' '}
+        {words('learn2d.sheet.end', { text: sheet.mat })}
       </p>
       <ul>
         {sheet.items.map((item, index) => (
           <li key={index}>
-            <strong>{item.what}:</strong> {item.looks}, {item.place}.
+            <strong>{item.what}:</strong>{' '}
+            {words('learn2d.sheet.item', { looks: item.looks, place: item.place })}
           </li>
         ))}
       </ul>
       <p>
-        <strong>The robot:</strong> {sheet.robot}.
+        <strong>{words('learn2d.sheet.theRobot')}</strong>{' '}
+        {words('learn2d.sheet.end', { text: sheet.robot })}
       </p>
       <button
         type="button"
@@ -1435,15 +1474,12 @@ function RealMat({
         }
         data-testid="learn-mat-download"
       >
-        Download the mat picture
+        {words('learn2d.sheet.download')}
       </button>
-      <p className="field-hint">
-        It prints at its real size ({sheet.mat.split(',')[0]}) when printed at 100 %: a print shop
-        can print it on one sheet, or print it in parts and tape them together.
-      </p>
+      <p className="field-hint">{words('learn2d.sheet.prints', { size: sheet.size })}</p>
       {failed && (
         <p className="notice notice-error" role="alert">
-          This browser could not make the picture.
+          {words('learn2d.sheet.failed')}
         </p>
       )}
     </details>
@@ -1482,7 +1518,7 @@ function ResultBanner({
       <p className="learn-banner-title" aria-hidden="true">
         {passed ? (
           <>
-            {words('level.success')} <Stars count={stars} label="this run" />
+            {words('level.success')} <Stars count={stars} label="run" />
           </>
         ) : (
           words('level.tryAgain')
@@ -1495,7 +1531,7 @@ function ResultBanner({
         type="button"
         className="learn-banner-close"
         onClick={onClose}
-        title="Close"
+        title={words('cert.close')}
         data-testid="learn-banner-close"
       >
         <span aria-hidden="true">×</span>

@@ -10,6 +10,7 @@ import {
   type Piece,
 } from '@/lib/learn/own-edit';
 import type { OwnLevel, Outline } from '@/lib/learn/own-level';
+import { useWords } from '@/hooks/useLocale';
 import { SceneDrawing } from '../SceneDrawing';
 
 type Target = { readonly piece: Piece } | { readonly handle: Handle };
@@ -39,6 +40,7 @@ export function MatEditor({
   onSelect: (piece: Piece | null) => void;
   onChange: (level: OwnLevel) => void;
 }) {
+  const words = useWords();
   const svg = useRef<SVGSVGElement>(null);
   const drag = useRef<Drag | null>(null);
   const { scene } = level;
@@ -100,7 +102,7 @@ export function MatEditor({
       className="maker-mat"
       tabIndex={0}
       onKeyDown={onKeyDown}
-      aria-label="The level’s mat. Choose a piece, then move it with the arrow keys."
+      aria-label={words('make.matAria')}
       data-testid="maker-mat"
     >
       <SceneDrawing
@@ -111,7 +113,7 @@ export function MatEditor({
         start={level.start}
         outline={outline}
         selected={selected}
-        label={`The mat, ${scene.widthMm} × ${scene.heightMm} mm`}
+        label={words('make.matLabel', { w: scene.widthMm, h: scene.heightMm })}
         onPiece={(piece, event) => begin({ piece }, event)}
         onHandle={(handle, event) => begin({ handle }, event)}
         onPointerDown={() => onSelect(null)}

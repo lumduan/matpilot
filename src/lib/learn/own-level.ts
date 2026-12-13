@@ -12,6 +12,8 @@
  * goals, and a program must pass them all. A predict level (D13) asks where its program will stop.
  */
 import { MAX_MOMENT_WORDS, MAX_TAPE_MOMENTS } from '../controller/recorder';
+import type { Locale } from '../i18n/locales';
+import { translate, type WordKey } from '../i18n/words';
 import type { ControllerTape } from '../controller/tape';
 import { define } from './blocks';
 import { DEFAULT_LEVEL_SECONDS, type Goal, type Level } from './level';
@@ -24,7 +26,7 @@ import {
   notOffered,
 } from './own-blocks';
 import { guidePage, type OwnStep } from './own-guide';
-import { functionNameProblem } from './own-names';
+import { functionNameProblemSaid } from './own-names';
 import {
   DEFINE_BLOCK,
   PROGRAM_BLOCK,
@@ -32,6 +34,7 @@ import {
   type BlockState,
   type WorkspaceState,
 } from './program';
+import { plainNamer, say, type Said, type SaidValue } from './said';
 import type { Obstacle, Parcel, Road, Scene, SceneColour, Zone } from './scene';
 
 export type OwnKind = 'build' | 'fix' | 'challenge' | 'predict' | 'guide';
@@ -145,9 +148,6 @@ export const OWN_LIMITS = {
   momentWords: MAX_MOMENT_WORDS,
 } as const;
 
-/** The first version's name when it has none, as the course says it. */
-export const FIRST_VERSION_NAME = 'The mat';
-
 /** A predict level's question when the maker writes none. */
 export const DEFAULT_QUESTION = 'Where will the robot stop?';
 
@@ -189,11 +189,14 @@ export const OWN_ID = /^own-[a-z0-9]{8}$/;
 /** Parcel Town's size, as the course's first units (1200 × 900 mm with a grid). */
 export const NEW_MAT = { widthMm: 1200, heightMm: 900 } as const;
 
-/** A new level: the robot on an empty town mat, with move and turn. */
-export function newOwnLevel(id: string, now: string): OwnLevel {
+/**
+ * A new level: the robot on an empty town mat, with move and turn. `title`: its name until the
+ * maker gives it one, in the language the page shows.
+ */
+export function newOwnLevel(id: string, now: string, title = 'My level'): OwnLevel {
   return {
     id,
-    title: 'My level',
+    title,
     kind: 'build',
     story: '',
     goal: '',
@@ -233,11 +236,16 @@ export const versionsOf = (level: OwnLevel): OwnVersion[] => [
   ...level.trials,
 ];
 
-/** A version's name: its own, or "The mat" and "Version 2" when it has none. */
-export function versionName(level: OwnLevel, index: number): string {
+/**
+ * A version's name: its own, or "The mat" and "Version 2" when it has none, in the language
+ * `locale` (English by default, as the level's checks compare them).
+ */
+export function versionName(level: OwnLevel, index: number, locale: Locale = 'en'): string {
   const label = versionsOf(level)[index]?.label.trim() ?? '';
   if (label) return label;
-  return index === 0 ? FIRST_VERSION_NAME : `Version ${index + 1}`;
+  return index === 0
+    ? translate(locale, 'own.versionFirst')
+    : translate(locale, 'own.versionN', { n: index + 1 });
 }
 
 /**
@@ -275,14 +283,21 @@ export function fromVersionView(level: OwnLevel, index: number, view: OwnLevel):
   };
 }
 
-/** Another version of the mat, a copy of version `from`, at the end (D12). */
-export function addVersion(level: OwnLevel, from: number): { level: OwnLevel; index: number } {
+/**
+ * Another version of the mat, a copy of version `from`, at the end (D12). `named`: the name of
+ * version `n` in the language the maker's page shows.
+ */
+export function addVersion(
+  level: OwnLevel,
+  from: number,
+  named: (n: number) => string = (n) => `Version ${n}`,
+): { level: OwnLevel; index: number } {
   const versions = versionsOf(level);
   const copied = versions[from] ?? versions[0]!;
   const names = versions.map((_, k) => versionName(level, k));
   let n = versions.length + 1;
-  while (names.includes(`Version ${n}`)) n += 1;
-  const version: OwnVersion = { ...copied, label: `Version ${n}` };
+  while (names.includes(named(n))) n += 1;
+  const version: OwnVersion = { ...copied, label: named(n) };
   return { level: { ...level, trials: [...level.trials, version] }, index: versions.length };
 }
 
@@ -313,10 +328,13 @@ export function renameVersion(level: OwnLevel, index: number, label: string): Ow
 /** The zones a predict level's question can offer: those drawn on the mat. */
 export const choosableZones = (scene: Scene): Zone[] => scene.zones.filter((zone) => !zone.hidden);
 
-/** The question as the maker starts it: the first drawn zones, up to three, no answer yet. */
-export function newPrediction(level: OwnLevel): OwnPrediction {
+/**
+ * The question as the maker starts it: the first drawn zones, up to three, no answer yet.
+ * `question`: the default question in the language the maker's page shows.
+ */
+export function newPrediction(level: OwnLevel, question = DEFAULT_QUESTION): OwnPrediction {
   return {
-    question: DEFAULT_QUESTION,
+    question,
     choices: choosableZones(level.scene)
       .slice(0, 3)
       .map((zone) => zone.id),
@@ -552,7 +570,7 @@ function guideToLevel(level: OwnLevel): Level {
     title: level.title.trim() || 'My guide',
     kind: 'guide',
     story: level.story,
-    goal: level.goal.trim() || 'Do each step with the real robot, and tick it off.',
+    goal: level.goal.trim() || translate('en', 'own.guideGoal'),
     scene: level.scene,
     start: level.start,
     blocks: [],
@@ -570,69 +588,93 @@ function guideToLevel(level: OwnLevel): Level {
   };
 }
 
-/** A goal in words, as the maker's list and the level's goal sentence say it. */
-export function goalWords(goal: Goal, scene: Scene): string {
-  const zone = (id: string) => scene.zones.find((each) => each.id === id)?.label ?? '(no zone)';
-  const parcel = (id: string) =>
-    scene.parcels.find((each) => each.id === id)?.label ?? '(no parcel)';
+/** A goal, to say: as the maker's list and the level's goal sentence say it. */
+export function goalSaid(goal: Goal, scene: Scene): Said {
+  const zone = (id: string): SaidValue =>
+    scene.zones.find((each) => each.id === id)?.label ?? { said: { key: 'own.goal.noZone' } };
+  const parcel = (id: string): SaidValue =>
+    scene.parcels.find((each) => each.id === id)?.label ?? { said: { key: 'own.goal.noParcel' } };
   switch (goal.kind) {
     case 'robot-in':
-      return `Stop in the ${zone(goal.zone)}`;
+      return { key: 'own.goal.robotIn', values: { zone: zone(goal.zone) } };
     case 'robot-inside':
-      return `Stop with the whole robot inside the ${zone(goal.zone)}`;
+      return { key: 'own.goal.robotInside', values: { zone: zone(goal.zone) } };
     case 'avoid':
-      return `Keep off the ${zone(goal.zone)}`;
+      return { key: 'own.goal.avoid', values: { zone: zone(goal.zone) } };
     case 'visit':
-      return `Pass over the ${zone(goal.zone)}`;
+      return { key: 'own.goal.visit', values: { zone: zone(goal.zone) } };
     case 'parcel-in':
-      return `Get the ${parcel(goal.parcel)} into the ${zone(goal.zone)}`;
+      return {
+        key: 'own.goal.parcelIn',
+        values: { parcel: parcel(goal.parcel), zone: zone(goal.zone) },
+      };
     case 'parcel-inside':
-      return `Get the whole ${parcel(goal.parcel)} inside the ${zone(goal.zone)}`;
+      return {
+        key: 'own.goal.parcelInside',
+        values: { parcel: parcel(goal.parcel), zone: zone(goal.zone) },
+      };
     case 'parcel-off':
-      return `Get the ${parcel(goal.parcel)} off the ${zone(goal.zone)}`;
+      return {
+        key: 'own.goal.parcelOff',
+        values: { parcel: parcel(goal.parcel), zone: zone(goal.zone) },
+      };
     case 'parcel-still':
-      return `Leave the ${parcel(goal.parcel)} where it is`;
+      return { key: 'own.goal.parcelStill', values: { parcel: parcel(goal.parcel) } };
     case 'carried':
-      return `Carry the ${parcel(goal.parcel)} with the claw, and let it go`;
+      return { key: 'own.goal.carried', values: { parcel: parcel(goal.parcel) } };
     case 'no-bump':
-      return 'Never bump into a block or the wall';
+      return { key: 'own.goal.noBump' };
     case 'ends':
-      return 'The program ends by itself, before the time is up';
+      return { key: 'own.goal.ends' };
     case 'never-touch':
-      return 'The robots never touch';
+      return { key: 'own.goal.neverTouch' };
     case 'light-blinks':
-      return `The light changes at least ${goal.times} times`;
+      return { key: 'own.goal.light', values: { times: goal.times } };
     case 'facing':
-      return `End facing ${headingWords(goal.headingDeg)}`;
+      return { key: 'own.goal.facing', values: { way: { said: headingSaid(goal.headingDeg) } } };
     case 'uses':
-      return `Use the “${goal.name}” block`;
+      return { key: 'own.goal.uses', values: { name: goal.name } };
   }
 }
 
-/** A heading in words: right, up, left or down the mat, or degrees. */
-export function headingWords(headingDeg: number): string {
+/** A goal in words, as the maker's list and the level's goal sentence say it. */
+export const goalWords = (goal: Goal, scene: Scene): string => say(goalSaid(goal, scene));
+
+/** A heading, to say: right, up, left or down the mat, or degrees. */
+function headingSaid(headingDeg: number): Said {
   const d = (((Math.round(headingDeg) % 360) + 360) % 360) as number;
-  const named: Record<number, string> = {
-    0: 'right (→)',
-    90: 'up the mat (↑)',
-    180: 'left (←)',
-    270: 'down the mat (↓)',
+  const named: Record<number, WordKey> = {
+    0: 'own.heading.right',
+    90: 'own.heading.up',
+    180: 'own.heading.left',
+    270: 'own.heading.down',
   };
-  return named[d] ?? `${d}° on the mat`;
+  return named[d] ? { key: named[d] } : { key: 'own.heading.degrees', values: { d } };
 }
 
-/** The goal sentence when the maker wrote none: the goals, joined. */
-export function goalSentence(level: OwnLevel): string {
-  if (level.kind === 'predict')
-    return 'Choose where the robot will stop, then run the program to see.';
-  if (level.goals.length === 0) return 'Make the robot do the job.';
+/** A heading in words: right, up, left or down the mat, or degrees. */
+export const headingWords = (headingDeg: number, locale: Locale = 'en'): string =>
+  say(headingSaid(headingDeg), plainNamer(locale));
+
+/** The goal sentence when the maker wrote none: the goals, joined, in the language `locale`. */
+export function goalSentence(level: OwnLevel, locale: Locale = 'en'): string {
+  const namer = plainNamer(locale);
+  if (level.kind === 'predict') return translate(locale, 'own.goal.predict');
+  if (level.goals.length === 0) return translate(locale, 'own.goal.none');
   const words = level.goals.map((goal, index) => {
-    const said = goalWords(goal, level.scene);
+    const said = say(goalSaid(goal, level.scene), namer);
     return index === 0 ? said : said.charAt(0).toLowerCase() + said.slice(1);
   });
   const joined =
-    words.length === 1 ? words[0]! : `${words.slice(0, -1).join(', ')} and ${words.at(-1)!}`;
-  return `${joined}.`;
+    words.length === 1
+      ? words[0]!
+      : translate(locale, 'own.goal.last', {
+          list: words
+            .slice(1, -1)
+            .reduce((list, each) => translate(locale, 'own.goal.next', { list, each }), words[0]!),
+          last: words.at(-1)!,
+        });
+  return translate(locale, 'own.goal.end', { goals: joined });
 }
 
 /** JSON with every object's keys in order, so the same level always reads the same. */
@@ -767,109 +809,136 @@ function polygonMeetsBox(
  * `trying`: for its maker's ▶ Try it, where a Fix the bug or Predict level's starting program is
  * made, so its lack does not stop it.
  */
-export function levelProblems(
+export const levelProblems = (
   level: OwnLevel,
   outline: Outline | null = null,
   trying = false,
-): string[] {
+): string[] => levelProblemsSaid(level, outline, trying).map((said) => say(said));
+
+/**
+ * `levelProblems`, to say in the language shown (ADR 0029 step 2d). A version's own name, and the
+ * names of the mat's things, stay as the maker wrote them; a version without one is named in the
+ * language `locale`.
+ */
+export function levelProblemsSaid(
+  level: OwnLevel,
+  outline: Outline | null = null,
+  trying = false,
+  locale: Locale = 'en',
+): Said[] {
   if (level.kind === 'guide') return guideProblems(level);
-  const problems: string[] = [];
+  const problems: Said[] = [];
   const asked = askedPrediction(level);
   const versions = versionsOf(level);
   const many = versions.length > 1;
-  if (level.title.trim() === '') problems.push('Give the level a title.');
-  if (level.blocks.length === 0) problems.push('Choose at least one block for the level.');
-  if (level.goals.length === 0 && !asked?.answer) problems.push('Add at least one goal.');
+  if (level.title.trim() === '') problems.push({ key: 'own.problem.title' });
+  if (level.blocks.length === 0) problems.push({ key: 'own.problem.blocks' });
+  if (level.goals.length === 0 && !asked?.answer) problems.push({ key: 'own.problem.goal' });
   const allowed = levelTypes(level);
   versions.forEach((version, v) => {
-    const say = (text: string) => problems.push(many ? `(${versionName(level, v)}) ${text}` : text);
+    const add = (said: Said) =>
+      problems.push(
+        many
+          ? {
+              key: 'own.problem.onVersion',
+              values: { version: versionName(level, v, locale), problem: { said } },
+            }
+          : said,
+      );
     const { scene, start } = version;
     const zones = new Set(scene.zones.map((zone) => zone.id));
     const parcels = new Set(scene.parcels.map((parcel) => parcel.id));
-    if (many && v > 0 && version.goals.length === 0) say('Add at least one goal.');
+    if (many && v > 0 && version.goals.length === 0) add({ key: 'own.problem.goal' });
     version.goals.forEach((goal, index) => {
-      if ('zone' in goal && !zones.has(goal.zone)) say(`Goal ${index + 1}: choose a zone.`);
-      if ('parcel' in goal && !parcels.has(goal.parcel)) say(`Goal ${index + 1}: choose a parcel.`);
+      const n = index + 1;
+      if ('zone' in goal && !zones.has(goal.zone)) {
+        add({ key: 'own.problem.goalZone', values: { n } });
+      }
+      if ('parcel' in goal && !parcels.has(goal.parcel)) {
+        add({ key: 'own.problem.goalParcel', values: { n } });
+      }
       // The claw closes on its own block, or on the controller's buttons (D14).
       const grips =
         level.blocks.includes('claw-close') || level.blocks.includes('controller-motor');
       if (goal.kind === 'carried' && !grips) {
-        say(`Goal ${index + 1}: carrying needs the “close the claw” block.`);
+        add({ key: 'own.problem.goalClaw', values: { n } });
       }
       if (goal.kind === 'uses' && !allowed.has(goal.block)) {
-        say(`Goal ${index + 1}: the level does not offer a “${goal.name}” block.`);
+        add({ key: 'own.problem.goalBlock', values: { n, name: goal.name } });
       }
     });
-    for (const problem of startProblems(scene, start, outline)) say(problem);
+    for (const problem of startProblems(scene, start, outline)) add(problem);
   });
   const names = versions.map((_, k) => versionName(level, k).toLowerCase());
   if (new Set(names).size < names.length) {
-    problems.push('Two versions of the mat have the same name: give each its own.');
+    problems.push({ key: 'own.problem.sameNames' });
   }
   const usesVariables = level.blocks.includes('variables');
   if (usesVariables && level.variables.length === 0) {
-    problems.push('Name a variable for the variable blocks.');
+    problems.push({ key: 'own.problem.variable' });
   }
   if (level.blocks.includes('functions')) {
     if (level.functions.length === 0) {
-      problems.push('Name a block of your own in the Blocks tab, for the “blocks of your own”.');
+      problems.push({ key: 'own.problem.function' });
     }
     level.functions.forEach((name, index) => {
       const taken = [...level.variables, ...level.functions.filter((_, k) => k !== index)];
-      const problem = functionNameProblem(name, taken);
-      if (problem) problems.push(`Block of your own ${index + 1}: ${problem}`);
+      const problem = functionNameProblemSaid(name, taken);
+      if (problem) {
+        problems.push({
+          key: 'own.problem.functionName',
+          values: { n: index + 1, problem: { said: problem } },
+        });
+      }
     });
   }
   const defined = definedNames(level.program);
   const stray = defined.filter((name) => !level.functions.includes(name));
   if (stray.length > 0 || new Set(defined).size < defined.length) {
-    problems.push(
-      `The starting program has a “define” block the level does not name${stray.length > 0 ? ` (${stray.join(', ')})` : ''}, or two of one name: name it in the Blocks tab, or make the starting program again in ▶ Try it.`,
-    );
+    problems.push({
+      key: 'own.problem.stray',
+      values: { names: stray.length > 0 ? ` (${stray.join(', ')})` : '' },
+    });
   }
   if (readsController(level) && !level.controller && !trying) {
-    problems.push(
-      'A level with the controller blocks needs a recording: in ▶ Try it, press “🎮 Record my own drive” with a controller plugged in, then “Use this recording for the level”.',
-    );
+    problems.push({ key: 'own.problem.recording' });
   }
   if (level.program && notOffered(level.program, allowed).length > 0) {
-    problems.push(
-      'The starting program has a block the level no longer offers: offer it again, or make the starting program again in ▶ Try it.',
-    );
+    problems.push({ key: 'own.problem.notOffered' });
   }
   if (level.kind === 'fix' && !trying && startBlocks(level.program).length === 0) {
-    problems.push(
-      'A Fix the bug level starts with a program: make one in ▶ Try it and press “Use these blocks as the starting program”.',
-    );
+    problems.push({ key: 'own.problem.fixProgram' });
   }
   if (level.kind === 'predict') problems.push(...predictProblems(level, trying));
   return problems;
 }
 
 /** What a guide still needs (D16): a title, and its steps, each with words. */
-function guideProblems(level: OwnLevel): string[] {
-  const problems: string[] = [];
-  if (level.title.trim() === '') problems.push('Give the guide a title.');
-  if (level.steps.length === 0) problems.push('Add at least one step.');
+function guideProblems(level: OwnLevel): Said[] {
+  const problems: Said[] = [];
+  if (level.title.trim() === '') problems.push({ key: 'own.problem.guideTitle' });
+  if (level.steps.length === 0) problems.push({ key: 'own.problem.steps' });
   level.steps.forEach((step, index) => {
-    if (step.text.trim() === '') problems.push(`Step ${index + 1}: write what to do.`);
+    if (step.text.trim() === '') {
+      problems.push({ key: 'own.problem.stepText', values: { n: index + 1 } });
+    }
     if (step.link !== null && !guidePage(step.link)) {
-      problems.push(`Step ${index + 1}: its link is not one of MatPilot’s pages.`);
+      problems.push({ key: 'own.problem.stepLink', values: { n: index + 1 } });
     }
   });
   return problems;
 }
 
 /** The robot off the mat, or on a block or parcel, at its start on this version of the mat. */
-function startProblems(scene: Scene, start: OwnStart, outline: Outline | null): string[] {
-  const problems: string[] = [];
+function startProblems(scene: Scene, start: OwnStart, outline: Outline | null): Said[] {
+  const problems: Said[] = [];
   const inside = (x: number, y: number) =>
     x > 0 && x < scene.widthMm && y > 0 && y < scene.heightMm;
-  if (!inside(start.xMm, start.yMm)) return ['The robot must start on the mat.'];
+  if (!inside(start.xMm, start.yMm)) return [{ key: 'own.problem.startOff' }];
   if (!outline) return problems;
   const corners = robotCorners(start, outline);
   if (corners.some(([x, y]) => !inside(x, y))) {
-    problems.push('Part of the robot is off the mat at the start: move it in.');
+    problems.push({ key: 'own.problem.partOff' });
   }
   const solids = [
     ...scene.obstacles.map((block) => ({
@@ -889,49 +958,45 @@ function startProblems(scene: Scene, start: OwnStart, outline: Outline | null): 
   ];
   for (const solid of solids) {
     if (polygonMeetsBox(corners, solid)) {
-      problems.push(`The robot starts on top of the ${solid.label}: move one of them.`);
+      problems.push({ key: 'own.problem.onTop', values: { thing: solid.label } });
     }
   }
   return problems;
 }
 
 /** What a predict level still needs (D13): one mat, its program, the choices and the answer. */
-function predictProblems(level: OwnLevel, trying: boolean): string[] {
-  const problems: string[] = [];
+function predictProblems(level: OwnLevel, trying: boolean): Said[] {
+  const problems: Said[] = [];
   if (level.trials.length > 0) {
-    problems.push(
-      'A Predict level has one version of the mat: delete the others, or choose another kind.',
-    );
+    problems.push({ key: 'own.problem.predictOne' });
   }
   if (!trying && startBlocks(level.program).length === 0) {
-    problems.push(
-      'A Predict level starts with a program: make one in ▶ Try it and press “Use these blocks as the starting program”.',
-    );
+    problems.push({ key: 'own.problem.predictProgram' });
   }
   const asked = level.prediction;
   const drawn = new Set(choosableZones(level.scene).map((zone) => zone.id));
   if (!asked || asked.choices.length < OWN_LIMITS.choicesMin) {
-    problems.push(
-      `The question needs ${OWN_LIMITS.choicesMin} to ${OWN_LIMITS.choicesMax} zones to choose from: tick them in the Goals tab.`,
-    );
+    problems.push({
+      key: 'own.problem.choices',
+      values: { least: OWN_LIMITS.choicesMin, most: OWN_LIMITS.choicesMax },
+    });
     return problems;
   }
   if (asked.choices.some((zone) => !drawn.has(zone))) {
-    problems.push(
-      'The question offers a zone that is not drawn on the mat: tick its choices again in the Goals tab.',
-    );
+    problems.push({ key: 'own.problem.hiddenChoice' });
   }
   if (!asked.choices.includes(asked.answer)) {
-    problems.push('Choose the question’s right answer in the Goals tab.');
+    problems.push({ key: 'own.problem.answer' });
     return problems;
   }
   const label = (id: string) => level.scene.zones.find((zone) => zone.id === id)?.label ?? id;
   level.goals.forEach((goal, index) => {
     const stops = goal.kind === 'robot-in' || goal.kind === 'robot-inside';
     if (stops && asked.choices.includes(goal.zone) && goal.zone !== asked.answer) {
-      problems.push(
-        `Goal ${index + 1} asks the robot to stop in the ${label(goal.zone)}, but the answer is the ${label(asked.answer)}: remove the goal (the answer is a goal already).`,
-      );
+      problems.push({
+        key: 'own.problem.answerGoal',
+        values: { n: index + 1, zone: label(goal.zone), answer: label(asked.answer) },
+      });
     }
   });
   return problems;
@@ -1047,22 +1112,22 @@ const scoring = (was: Goal | undefined): Partial<Goal> =>
         ...(was.afterAJob ? { afterAJob: true as const } : {}),
       };
 
-/** The goals' kinds as the maker's list names them. */
-export const GOAL_KIND_WORDS: readonly (readonly [Goal['kind'], string])[] = [
-  ['robot-in', 'The robot stops in a zone'],
-  ['robot-inside', 'The whole robot stops inside a zone'],
-  ['avoid', 'The robot keeps off a zone'],
-  ['visit', 'The robot passes over a zone'],
-  ['parcel-in', 'A parcel ends in a zone'],
-  ['parcel-inside', 'A whole parcel ends inside a zone'],
-  ['parcel-off', 'A parcel ends off a zone'],
-  ['parcel-still', 'A parcel is left where it is'],
-  ['carried', 'The claw carries a parcel and lets it go'],
-  ['no-bump', 'The robot never bumps into anything'],
-  ['facing', 'The robot ends facing a way'],
-  ['uses', 'The program uses a kind of block'],
-  ['ends', 'The program ends by itself'],
-  ['light-blinks', 'The light changes a number of times'],
+/** The goals' kinds as the maker's list names them (the word tables' `own.kind.*`). */
+export const GOAL_KIND_WORDS: readonly (readonly [Goal['kind'], WordKey])[] = [
+  ['robot-in', 'own.kind.robotIn'],
+  ['robot-inside', 'own.kind.robotInside'],
+  ['avoid', 'own.kind.avoid'],
+  ['visit', 'own.kind.visit'],
+  ['parcel-in', 'own.kind.parcelIn'],
+  ['parcel-inside', 'own.kind.parcelInside'],
+  ['parcel-off', 'own.kind.parcelOff'],
+  ['parcel-still', 'own.kind.parcelStill'],
+  ['carried', 'own.kind.carried'],
+  ['no-bump', 'own.kind.noBump'],
+  ['facing', 'own.kind.facing'],
+  ['uses', 'own.kind.uses'],
+  ['ends', 'own.kind.ends'],
+  ['light-blinks', 'own.kind.light'],
 ];
 
 /** A goal of this kind, naming the mat's first zone and parcel, and the level's first block. */

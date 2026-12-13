@@ -5,6 +5,7 @@
  * stops. The simulation notes the spans (`TaskGroup`, ./runner.ts); this names them in the
  * blocks' words.
  */
+import { say, type Said } from '../learn/said';
 import type { TaskGroup } from './runner';
 
 export interface TimelineRow {
@@ -12,6 +13,8 @@ export interface TimelineRow {
   readonly task: string;
   /** "place 1", "the program", "“when” block 1". */
   readonly label: string;
+  /** The label, to say in the language shown (ADR 0029 step 2d). */
+  readonly labelSaid: Said;
   /** Virtual ms. */
   readonly from: number;
   readonly to: number;
@@ -22,6 +25,8 @@ export interface TimelineRow {
 export interface TimelineGroup {
   /** What the rows are parts of, in the blocks' words. */
   readonly title: string;
+  /** The title, to say in the language shown (ADR 0029 step 2d). */
+  readonly titleSaid: Said;
   readonly rows: readonly TimelineRow[];
 }
 
@@ -44,33 +49,36 @@ export function timelineGroups(groups: readonly TaskGroup[], endMs: number): Tim
     const rows = group.tasks.map((task): TimelineRow => {
       const when = WHEN.exec(task.name);
       place += 1;
-      const label =
+      const labelSaid: Said =
         program && task.name === PROGRAM
-          ? 'the program'
+          ? { key: 'steps.program' }
           : program && task.name === NAVIGATOR
-            ? 'the navigator'
+            ? { key: 'timeline.navigator' }
             : program && when
-              ? `“when” block ${when[1]}`
+              ? { key: 'steps.when', values: { n: Number(when[1]) } }
               : // A place of "at the same time" (../blocks/tasks.ts), counted in this block.
-                `place ${place}`;
+                { key: 'steps.place', values: { n: place } };
       return {
         task: task.name,
-        label,
+        label: say(labelSaid),
+        labelSaid,
         from: group.start,
         to: task.end ?? endMs,
         ending: task.end === null ? 'running' : task.cut ? 'stopped' : 'done',
       };
     });
-    const title = program
-      ? navigator && whens
-        ? 'The program, the navigator and the “when” blocks'
-        : navigator
-          ? 'The program and the navigator, which keeps track of where the robot is'
-          : 'The program and its “when” blocks'
-      : group.race
-        ? 'at the same time, until the first one finishes'
-        : 'at the same time, wait for all';
-    return { title, rows };
+    const titleSaid: Said = {
+      key: program
+        ? navigator && whens
+          ? 'timeline.programNavigatorWhens'
+          : navigator
+            ? 'timeline.programNavigator'
+            : 'timeline.programWhens'
+        : group.race
+          ? 'timeline.race'
+          : 'timeline.all',
+    };
+    return { title: say(titleSaid), titleSaid, rows };
   });
 }
 

@@ -20,6 +20,7 @@ import {
 import { levelTrials, type Level, type Trial } from '@/lib/learn/level';
 import { isProved, withoutProof, type OwnLevel } from '@/lib/learn/own-level';
 import { programShape, type WorkspaceState } from '@/lib/learn/program';
+import type { Said } from '@/lib/learn/said';
 import {
   MAX_NAME_LENGTH,
   NAME_KEY,
@@ -184,14 +185,16 @@ export function useCourseRobot(kind: CourseRobotKind = 'claw'): CourseRobotState
 /** A loaded level's proof, checked: the level as it is kept, and what the check showed. */
 export interface CheckedProof {
   readonly level: OwnLevel;
-  /** Words for the Load dialog's notice, or `null` when the file claimed no proof. */
-  readonly note: string | null;
+  /**
+   * Words for the Load dialog's notice, to say in the language shown (ADR 0029 step 2d), or
+   * `null` when the file claimed no proof.
+   */
+  readonly note: Said | null;
   /** The file's proof was dropped: it did not pass, or could not be run here. */
   readonly dropped: boolean;
 }
 
-const UNRUN =
-  'Its maker’s solution could not be run here, so it opens as not solved yet. Load it again to try once more.';
+const UNRUN: Said = { key: 'own.proof.unrun' };
 
 /**
  * A loaded level's proof, checked (ADR 0023 D11): its maker's solution run here on every version
@@ -210,13 +213,24 @@ export async function checkLoadedProof(level: OwnLevel): Promise<CheckedProof> {
       case 'held':
         return {
           level,
-          note: `Its maker’s solution was run here and passed, in ${check.blocks === 1 ? 'one block' : `${check.blocks} blocks`}.`,
+          note: {
+            key: 'own.proof.held',
+            values: {
+              blocks:
+                check.blocks === 1
+                  ? { said: { key: 'own.oneBlock' } }
+                  : { said: { key: 'own.blocks', values: { n: check.blocks } } },
+            },
+          },
           dropped: false,
         };
       case 'failed':
         return {
           level: withoutProof(level),
-          note: `Its maker’s solution was run here and did not pass (${check.why}), so it opens as not solved yet.`,
+          note: {
+            key: 'own.proof.failed',
+            values: { why: check.whySaid ? { said: check.whySaid } : check.why },
+          },
           dropped: true,
         };
       case 'unrun':

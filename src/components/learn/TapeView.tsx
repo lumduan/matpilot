@@ -3,12 +3,11 @@
 import { useEffect, useRef } from 'react';
 import { ControllerDrawing } from '@/components/blocks/ControllerPanel';
 import { Icon } from '@/components/Icon';
+import { useWords } from '@/hooks/useLocale';
 import { controllerProfile } from '@/lib/controller/layout';
 import { momentAt, stateAt, type ControllerTape } from '@/lib/controller/tape';
 import { CONTROLLER_LINE_PREFIX, type ControllerValues } from '@/lib/controller/xbox';
 import type { SimResult } from '@/lib/sim/runner';
-
-const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
 
 /**
  * A unit 8 level's recorded controller (ADR 0022): what the driver does and when, counted from
@@ -44,6 +43,8 @@ export function TapeView({
     pressed: state.buttons,
   };
 
+  const words = useWords();
+  const seconds = (ms: number) => words('check.seconds', { n: (ms / 1000).toFixed(1) });
   const list = useRef<HTMLOListElement>(null);
   const index = now ? tape.indexOf(now) : -1;
   useEffect(() => {
@@ -60,7 +61,7 @@ export function TapeView({
   return (
     <section className="learn-tape" aria-labelledby="learn-tape-title" data-testid="learn-tape">
       <h3 id="learn-tape-title">
-        <Icon name="controller" /> {own ? 'Your own recording' : 'The driver’s recording'}
+        <Icon name="controller" /> {words(own ? 'tape.own' : 'tape.driver')}
       </h3>
       <div className="learn-tape-now">
         <ControllerDrawing profile={controllerProfile(null)} values={values} />
@@ -70,7 +71,7 @@ export function TapeView({
               <span className="learn-tape-time">{seconds(now.atMs)}</span> {now.words}
             </>
           ) : (
-            'Press Run: your program reads the recording as if someone were holding the controller, and the drawing here shows what is pressed.'
+            words('tape.press')
           )}
         </p>
       </div>

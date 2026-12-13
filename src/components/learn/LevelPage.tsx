@@ -61,14 +61,12 @@ function MakeYourOwn({ level }: { level: Level }) {
         disabled={!store.loaded}
         onClick={() => {
           if (store.full) {
-            setProblem(
-              `This browser keeps up to ${MAX_OWN_LEVELS} made levels: delete one on the map first.`,
-            );
+            setProblem(words('learn2d.remixFull', { n: MAX_OWN_LEVELS }));
             return;
           }
           const copy = remixOf(level, store.newId(), new Date().toISOString());
           if (store.save(copy)) router.push(makerHref(copy.id));
-          else setProblem('This browser would not keep it. Allow site data, then try again.');
+          else setProblem(words('own.notKeptIt'));
         }}
         data-testid="learn-remix"
       >
