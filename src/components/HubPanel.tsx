@@ -1,7 +1,11 @@
 import Link from 'next/link';
 import { useHubProbe } from '@/hooks/useHubProbe';
+import { useWords } from '@/hooks/useLocale';
 import type { HubInfo, HubProbeState } from '@/lib/ble';
+import { sayPhrase } from '@/lib/i18n/phrase';
+import type { Words } from '@/lib/i18n/words';
 import { assessFirmwareBaseline, TESTED_FIRMWARE_VERSION } from '@/lib/pybricks/baseline';
+import { errorWords } from './hub/status';
 
 interface HubPanelProps {
   /** True only when every compatibility check passed. */
@@ -11,16 +15,17 @@ interface HubPanelProps {
 
 export function HubPanel({ compatible, checking }: HubPanelProps) {
   const { state, connect, disconnect } = useHubProbe();
+  const words = useWords();
   const showDisconnect = state.status === 'connecting' || state.status === 'connected';
   const canConnect = compatible && state.status !== 'requesting';
 
   return (
     <section className="card" aria-labelledby="hub-heading">
       <div className="card-header">
-        <h2 id="hub-heading">2. Hub probe</h2>
+        <h2 id="hub-heading">{words('hub.probe.title')}</h2>
         {showDisconnect ? (
           <button type="button" className="button" onClick={disconnect}>
-            Disconnect
+            {words('hub.disconnect')}
           </button>
         ) : (
           <button
@@ -29,22 +34,16 @@ export function HubPanel({ compatible, checking }: HubPanelProps) {
             onClick={connect}
             disabled={!canConnect}
           >
-            Connect to hub
+            {words('hub.connectTo')}
           </button>
         )}
       </div>
 
-      <p className="muted">
-        Connects to a LEGO® SPIKE Prime hub running Pybricks firmware and reads its name, firmware
-        revision, and protocol version. Read-only: MatPilot does not write anything to the hub.
-        Tested with Pybricks v{TESTED_FIRMWARE_VERSION}.
-      </p>
+      <p className="muted">{words('hub.probe.about', { version: TESTED_FIRMWARE_VERSION })}</p>
 
       {!compatible && (
         <p className="muted" data-testid="connect-disabled-reason">
-          {checking
-            ? 'Connect to hub is available once the compatibility checks finish.'
-            : 'Connect to hub is disabled because a compatibility check failed.'}
+          {checking ? words('hub.probe.waitChecks') : words('hub.probe.checkFailed')}
         </p>
       )}
 
@@ -55,109 +54,107 @@ export function HubPanel({ compatible, checking }: HubPanelProps) {
   );
 }
 
-function hubLabel(name: string | null): string {
-  return name ? `“${name}”` : 'the hub';
+function hubLabel(words: Words, name: string | null): string {
+  return name ? words('hub.quoted', { name }) : words('hub.theHub');
 }
 
 /** Human-readable hub probe state. Also used by the hardware test page. */
 export function ProbeStatus({ state }: { state: HubProbeState }) {
+  const words = useWords();
   switch (state.status) {
     case 'idle':
-      return (
-        <p className="muted">
-          Turn on the hub, then click Connect to hub. The browser lists only nearby hubs running
-          Pybricks firmware.
-        </p>
-      );
+      return <p className="muted">{words('hub.probe.idle')}</p>;
     case 'requesting':
-      return <p className="notice">Choose your hub in the browser’s device picker.</p>;
+      return <p className="notice">{words('hub.probe.requesting')}</p>;
     case 'no-device-selected':
       return (
         <div className="notice">
           <p>
-            <strong>No hub selected.</strong>
+            <strong>{words('hub.link.noneSelected')}</strong>
           </p>
-          <p>
-            The device picker was closed without choosing a hub. Click Connect to hub to try again.
-          </p>
+          <p>{words('hub.probe.noneSelected')}</p>
         </div>
       );
     case 'connecting':
       return (
         <p className="notice">
-          Connecting to {hubLabel(state.deviceName)} and reading its information…
+          {words('hub.probe.connecting', { name: hubLabel(words, state.deviceName) })}
         </p>
       );
     case 'connected':
       return <HubDetails hub={state.hub} />;
-    case 'disconnected':
+    case 'disconnected': {
+      const name = hubLabel(words, state.deviceName);
       if (state.reason === 'user') {
         return (
           <div className="notice">
             <p>
-              <strong>Disconnected.</strong>
+              <strong>{words('hub.link.disconnected')}</strong>
             </p>
-            <p>Disconnected from {hubLabel(state.deviceName)}.</p>
+            <p>{words('hub.probe.disconnectedFrom', { name })}</p>
           </div>
         );
       }
       return (
         <div className="notice notice-warn">
           <p>
-            <strong>Hub disconnected.</strong>
+            <strong>{words('hub.probe.hubDisconnected')}</strong>
           </p>
           <p>
             {state.reason === 'connection-lost-during-setup'
-              ? `The connection to ${hubLabel(state.deviceName)} was lost before its information could be read.`
-              : `The connection to ${hubLabel(state.deviceName)} was lost.`}{' '}
-            The hub may have been turned off or moved out of range. Click Connect to hub to connect
-            again.
+              ? words('hub.probe.lostEarly', { name })
+              : words('hub.probe.lost', { name })}{' '}
+            {words('hub.probe.lostHelp')}
           </p>
         </div>
       );
-    case 'error':
+    }
+    case 'error': {
+      const error = errorWords(state.error, words);
       return (
         <div className="notice notice-error" role="alert">
           <p>
-            <strong>{state.error.title}.</strong>
+            <strong>{words('hub.error.heading', { title: error.title })}</strong>
           </p>
-          <p>{state.error.message}</p>
+          <p>{error.message}</p>
           {state.error.detail && (
             <details>
-              <summary>Technical details</summary>
+              <summary>{words('hub.error.details')}</summary>
               <code>{state.error.detail}</code>
             </details>
           )}
         </div>
       );
+    }
   }
 }
 
 function HubDetails({ hub }: { hub: HubInfo }) {
+  const words = useWords();
   const baseline = assessFirmwareBaseline(hub.firmwareVersion);
   return (
     <div className="notice notice-ok">
       <p>
-        <strong>Connected to {hubLabel(hub.name)}.</strong>
+        <strong>{words('hub.probe.connectedTo', { name: hubLabel(words, hub.name) })}</strong>
       </p>
       <dl className="hub-info">
-        <dt>Device name</dt>
-        <dd data-testid="hub-name">{hub.name ?? '(no name reported)'}</dd>
-        <dt>Firmware revision</dt>
+        <dt>{words('hub.probe.deviceName')}</dt>
+        <dd data-testid="hub-name">{hub.name ?? words('hub.probe.noName')}</dd>
+        <dt>{words('hub.probe.firmware')}</dt>
         <dd data-testid="hub-firmware">
-          <code>{hub.firmwareRevision || '(empty)'}</code>
-          <span className="muted"> {baseline.message}</span>
+          <code>{hub.firmwareRevision || words('hub.probe.empty')}</code>
+          <span className="muted"> {sayPhrase(words, baseline.words)}</span>
           {baseline.comparison === 'older' && (
             <>
               {' '}
-              <Link href="/docs/get-started#install-pybricks">How to update Pybricks</Link>
+              <Link href="/docs/get-started#install-pybricks">{words('hub.probe.update')}</Link>
             </>
           )}
         </dd>
-        <dt>Protocol version</dt>
+        <dt>{words('hub.probe.protocol')}</dt>
         <dd data-testid="hub-protocol">
-          <code>{hub.protocolRevision || '(empty)'}</code>
-          <span className="muted"> Pybricks BLE protocol (Software Revision String)</span>
+          <code>{hub.protocolRevision || words('hub.probe.empty')}</code>
+          <span className="muted"> {words('hub.probe.protocolNote')}</span>
         </dd>
       </dl>
     </div>

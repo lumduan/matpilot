@@ -5,6 +5,7 @@ import { useStoredState } from './useStoredState';
 import type { ConnectionSnapshot, HubConnection } from '@/lib/ble/hub-connection';
 import { KEEPALIVE_INTERVAL_MS, LIVE_VIEW_PASTE } from '@/lib/devices/hub-source';
 import { EMPTY_LIVE_SNAPSHOT, LiveStore, type LiveSnapshot } from '@/lib/devices/live';
+import { phrase, type Phrase } from '@/lib/i18n/phrase';
 
 /** What the device bar shows (docs/adr/0009-live-device-values.md). */
 export type LiveStatus =
@@ -25,7 +26,8 @@ export type LiveStatus =
 export interface LiveDevices {
   readonly status: LiveStatus;
   readonly snapshot: LiveSnapshot;
-  readonly error: string | null;
+  /** Why it stopped, in any language (ADR 0029). */
+  readonly error: Phrase | null;
   readonly enabled: boolean;
   readonly setEnabled: (enabled: boolean) => void;
   /** Starts the reader again after it stopped on the hub or failed. */
@@ -70,7 +72,7 @@ export function useLiveDevices(
   const enabled = stored === 'on';
   /** Set when the reader ended on the hub or failed; cleared by resume(). */
   const [blocked, setBlocked] = useState<'stopped' | 'error' | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Phrase | null>(null);
 
   useEffect(() => {
     const offOutput = hub.onReplOutput((bytes) => store.push(bytes));
@@ -108,7 +110,9 @@ export function useLiveDevices(
         const said = store.getSnapshot();
         if (said.ended === 'error') {
           setBlocked('error');
-          setError(`The hub reported ${said.error ?? 'an error'}.`);
+          setError(
+            phrase('hub.live.hubReported', { error: said.error ?? phrase('hub.live.anError') }),
+          );
         } else if (said.ended !== 'timeout') {
           // Ended on the hub without timing out: its stop button was pressed.
           setBlocked('stopped');
@@ -134,10 +138,10 @@ export function useLiveDevices(
         setBlocked('error');
         setError(
           result.error.kind === 'unsupported'
-            ? 'This hub’s firmware cannot show live values.'
+            ? phrase('hub.live.noFirmware')
             : result.error.kind === 'timeout'
-              ? 'The hub did not answer in time.'
-              : `Sending to the hub failed: ${result.error.detail}`,
+              ? phrase('hub.live.timeout')
+              : phrase('hub.live.sendFailed', { detail: result.error.detail }),
         );
       });
     }, START_DELAY_MS);

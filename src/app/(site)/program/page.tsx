@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ProgramApp } from '@/components/program/ProgramApp';
+import { Say } from '@/components/Say';
 import { PROJECT_NAME } from '@/lib/project';
 
 export const metadata: Metadata = {
@@ -14,18 +15,19 @@ export default function ProgramPage() {
     <main className="container container-wide">
       <section className="intro">
         <p className="muted">
-          <Link href="/">← Back to {PROJECT_NAME}</Link>
+          <Link href="/">
+            ← <Say k="nav.home" slots={{ name: PROJECT_NAME }} />
+          </Link>
         </p>
-        <h1>Program &amp; Monitor</h1>
+        {/* The page's name, the same in every language (the home page links to it by it). */}
+        <h1>
+          <Say k="home.checkProgram" />
+        </h1>
         <p>
-          Write a Pybricks MicroPython program, press Run, and watch what it prints: as text in the
-          monitor, and as a live graph in the plotter. The program is compiled in this browser and
-          sent to the hub over Bluetooth; nothing goes to a server.
+          <Say k="program.intro" />
         </p>
         <p className="muted">
-          Stop ends the program. Leaving or disconnecting also stops it first. If the Bluetooth
-          connection drops, the program keeps running on the hub: press the hub’s centre button to
-          stop it.
+          <Say k="program.stopNote" />
         </p>
       </section>
 

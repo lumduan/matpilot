@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { useWords } from '@/hooks/useLocale';
 import type { OfflineClient, OfflineView } from '@/lib/offline/client';
 
 /** Drawn in the page's body, outside the top bar, so nothing in the bar can place or clip it. */
@@ -20,12 +21,13 @@ export function UpdateNotice({
   readonly view: OfflineView;
   readonly client: OfflineClient;
 }) {
+  const words = useWords();
   if (view.updatingByItself) {
     return (
       <OverThePage>
         <div className="update-notice" role="status" data-testid="update-notice">
           <p className="update-notice-text">
-            <strong>Updating MatPilot to the new version…</strong>
+            <strong>{words('offline.updating')}</strong>
           </p>
         </div>
       </OverThePage>
@@ -37,10 +39,8 @@ export function UpdateNotice({
     <OverThePage>
       <div className="update-notice" role="status" data-testid="update-notice">
         <p className="update-notice-text">
-          <strong>A new version of MatPilot is ready.</strong>{' '}
-          {view.updateReady
-            ? 'Reload when it suits you: stop a program running on the hub first.'
-            : 'Another window switched to it; this page is still the older one.'}
+          <strong>{words('offline.notice')}</strong>{' '}
+          {view.updateReady ? words('offline.noticeReload') : words('offline.noticeElsewhere')}
         </p>
         <div className="update-notice-actions">
           <button
@@ -49,7 +49,7 @@ export function UpdateNotice({
             data-testid="update-notice-reload"
             onClick={() => (view.updateReady ? client.applyUpdate() : globalThis.location.reload())}
           >
-            Reload now
+            {words('offline.reloadNow')}
           </button>
           <button
             type="button"
@@ -57,7 +57,7 @@ export function UpdateNotice({
             data-testid="update-notice-later"
             onClick={() => client.dismissUpdate()}
           >
-            Later
+            {words('offline.later')}
           </button>
         </div>
       </div>

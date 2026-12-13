@@ -6,6 +6,9 @@
  * easy to spoof and Chromium forks share Chrome's user agent.
  */
 
+import { english, phrase, type Phrase } from '../i18n/phrase';
+import type { WordKey } from '../i18n/words';
+
 export type BrowserName =
   | 'Chrome'
   | 'Edge'
@@ -45,7 +48,14 @@ export type PlatformSupport = 'supported' | 'unsupported' | 'untested';
 
 export interface PlatformAssessment {
   readonly support: PlatformSupport;
+  /** In English; `words` is the same in any language (ADR 0029). */
   readonly reason: string;
+  readonly words: Phrase;
+}
+
+function assessment(support: PlatformSupport, reason: WordKey): PlatformAssessment {
+  const words = phrase(reason);
+  return { support, reason: english(words), words };
 }
 
 const BRAND_NAMES: ReadonlyArray<readonly [string, BrowserName]> = [
@@ -130,39 +140,27 @@ const SUPPORTED_COMBINATIONS: Readonly<Record<string, readonly OsName[]>> = {
 /** Compares a detected platform with the project support policy. Informational only. */
 export function assessPlatform(info: PlatformInfo): PlatformAssessment {
   if (info.os === 'iOS' || info.os === 'iPadOS') {
-    return {
-      support: 'unsupported',
-      reason:
-        'Browsers on iPhone and iPad are built on Apple WebKit, which does not implement Web Bluetooth.',
-    };
+    return assessment('unsupported', 'compat.reason.apple');
   }
-  if (info.browser === 'Firefox') {
-    return { support: 'unsupported', reason: 'Firefox does not implement Web Bluetooth.' };
-  }
-  if (info.browser === 'Safari') {
-    return { support: 'unsupported', reason: 'Safari does not implement Web Bluetooth.' };
-  }
-  if (info.os === 'Linux') {
-    return {
-      support: 'untested',
-      reason:
-        'Linux is not a supported platform: Chromium on Linux keeps Web Bluetooth behind an experimental flag.',
-    };
-  }
+  if (info.browser === 'Firefox') return assessment('unsupported', 'compat.reason.firefox');
+  if (info.browser === 'Safari') return assessment('unsupported', 'compat.reason.safari');
+  if (info.os === 'Linux') return assessment('untested', 'compat.reason.linux');
   if (SUPPORTED_COMBINATIONS[info.browser]?.includes(info.os)) {
-    return { support: 'supported', reason: 'This is a supported browser and platform.' };
+    return assessment('supported', 'compat.reason.supported');
   }
-  return {
-    support: 'untested',
-    reason: 'This browser or platform is not on the supported list, so it has not been tested.',
-  };
+  return assessment('untested', 'compat.reason.untested');
+}
+
+/** "Chrome 142 on Windows", in any language. */
+export function platformWords(info: PlatformInfo): Phrase {
+  const browser =
+    info.browser === 'Unknown'
+      ? phrase('compat.platform.unknownBrowser')
+      : `${info.browser}${info.browserVersion ? ` ${info.browserVersion}` : ''}`;
+  const os = info.os === 'Unknown' ? phrase('compat.platform.unknownOs') : info.os;
+  return phrase('compat.platform.on', { browser, os });
 }
 
 export function describePlatform(info: PlatformInfo): string {
-  const browser =
-    info.browser === 'Unknown'
-      ? 'an unknown browser'
-      : `${info.browser}${info.browserVersion ? ` ${info.browserVersion}` : ''}`;
-  const os = info.os === 'Unknown' ? 'an unknown operating system' : info.os;
-  return `${browser} on ${os}`;
+  return english(platformWords(info));
 }

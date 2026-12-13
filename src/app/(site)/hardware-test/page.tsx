@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { HardwareTestApp } from '@/components/HardwareTestApp';
+import { Say } from '@/components/Say';
 import { PROJECT_NAME } from '@/lib/project';
 import { TESTED_FIRMWARE_VERSION } from '@/lib/pybricks/baseline';
 
@@ -15,29 +16,34 @@ export default function HardwareTestPage() {
     <main className="container">
       <section className="intro">
         <p className="muted">
-          <Link href="/">← Back to {PROJECT_NAME}</Link>
+          <Link href="/">
+            ← <Say k="nav.home" slots={{ name: PROJECT_NAME }} />
+          </Link>
         </p>
-        <h1>Hardware test</h1>
+        <h1>
+          <Say k="hwtest.title" />
+        </h1>
         <p>
-          This page walks through the hardware checks in the project’s compatibility guide with a
-          real hub. It records most results by itself and ends with a report you can copy. Nothing
-          is sent anywhere: the report stays in this browser until you copy or save it.
+          <Say k="hwtest.intro" />
         </p>
-        <h2 className="subheading">Before you start</h2>
+        <h2 className="subheading">
+          <Say k="hwtest.before" />
+        </h2>
         <ul className="plain-list">
           <li>
-            Use Chrome or Edge on Windows, macOS, ChromeOS, or Android, close to the hub. The
-            Bluetooth link runs between this device and the hub.
+            <Say k="hwtest.before.browser" />
           </li>
           <li>
-            Turn on a LEGO® SPIKE Prime hub running Pybricks firmware (tested with v
-            {TESTED_FIRMWARE_VERSION}; other versions are recorded too).
+            <Say k="hwtest.before.hub" slots={{ version: TESTED_FIRMWARE_VERSION }} />
           </li>
-          <li>Close Pybricks Code and any other app that is connected to the hub.</li>
-          <li>On Android, allow “Nearby devices” (or Location) when the browser asks.</li>
           <li>
-            On an unsupported browser (Firefox, Safari, iPhone, iPad), open this page anyway: the
-            report then records the unsupported-browser behaviour.
+            <Say k="hwtest.before.close" />
+          </li>
+          <li>
+            <Say k="hwtest.before.android" />
+          </li>
+          <li>
+            <Say k="hwtest.before.unsupported" />
           </li>
         </ul>
       </section>

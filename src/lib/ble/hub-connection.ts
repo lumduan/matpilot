@@ -59,6 +59,7 @@ import {
   type GattStage,
   type ProbeError,
 } from './errors';
+import { phrase } from '../i18n/phrase';
 import { createHubRequestOptions } from './hub-probe';
 import { classifyRequestPortError, describeUsbError, usbUnavailableError } from '../usb/errors';
 import {
@@ -406,7 +407,10 @@ export class HubConnection {
         protocolVersion.minor < MIN_PROTOCOL_MINOR
       ) {
         throw unsupportedFirmwareError(
-          `The hub reports Pybricks protocol "${protocolRevision}"; MatPilot needs 1.${MIN_PROTOCOL_MINOR} or newer within 1.x.`,
+          phrase('hub.error.firmware.protocol', {
+            revision: protocolRevision,
+            minor: MIN_PROTOCOL_MINOR,
+          }),
         );
       }
 
@@ -416,9 +420,7 @@ export class HubConnection {
         await (await pybricks.getCharacteristic(PYBRICKS_HUB_CAPABILITIES_CHAR_UUID)).readValue(),
       );
       if ((capabilities.featureFlags & FeatureFlag.USER_PROG_FORMAT_MULTI_MPY_V6) === 0) {
-        throw unsupportedFirmwareError(
-          'The hub does not accept programs in the MicroPython .mpy v6 format.',
-        );
+        throw unsupportedFirmwareError(phrase('hub.error.firmware.mpy'));
       }
       if (attempt !== this.#attempt) return;
 
@@ -518,14 +520,15 @@ export class HubConnection {
         protocolVersion.minor < USB_PROTOCOL_MINOR
       ) {
         throw unsupportedFirmwareError(
-          `The hub reports Pybricks protocol "${protocolRevision}"; USB needs 1.${USB_PROTOCOL_MINOR} or newer within 1.x (Pybricks v4.1.1 or newer).`,
+          phrase('hub.error.firmware.usbProtocol', {
+            revision: protocolRevision,
+            minor: USB_PROTOCOL_MINOR,
+          }),
         );
       }
       const capabilities = decodeHubCapabilities(view(await opened.read(READ.capabilities)));
       if ((capabilities.featureFlags & FeatureFlag.USER_PROG_FORMAT_MULTI_MPY_V6) === 0) {
-        throw unsupportedFirmwareError(
-          'The hub does not accept programs in the MicroPython .mpy v6 format.',
-        );
+        throw unsupportedFirmwareError(phrase('hub.error.firmware.mpy'));
       }
       // The hub sends events only to a host that subscribed; it answers with a status report.
       await opened.subscribe(true);

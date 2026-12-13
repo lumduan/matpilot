@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
   HubConnection,
   INITIAL_CONNECTION_SNAPSHOT,
@@ -12,31 +12,35 @@ import { EMPTY_MONITOR_SNAPSHOT, MonitorStore, type MonitorSnapshot } from '@/li
 import { DEFAULT_SOURCE_NAME, type CompileError } from '@/lib/pybricks/compiler';
 import { MAIN_MODULE_NAME } from '@/lib/pybricks/mpy';
 import { compileUpload } from '@/lib/pybricks/upload';
+import type { Words } from '@/lib/i18n/words';
 import { useLiveDevices, type LiveDevices } from './useLiveDevices';
+import { useWords } from './useLocale';
 import { useMounted } from './useMounted';
 
 /**
- * The firmware stops a program only on the stop command, the hub's stop button (the centre button
- * on SPIKE Prime), or shutdown; never when Bluetooth drops. Cited at Pybricks v4.1.3:
+ * The monitor's note when the link drops while a program runs (`hub.note.lostRunning` in the word
+ * tables, ADR 0029). The firmware stops a program only on the stop command, the hub's stop button
+ * (the centre button on SPIKE Prime), or shutdown; never when Bluetooth drops. Cited at Pybricks
+ * v4.1.3:
  * https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/sys/program_stop.c#L73-L88
  * https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/platform/prime_hub_f4/pbsysconfig.h#L12
  * A program can change or disable its stop button, so the message says "normally".
  */
-const LOST_WHILE_RUNNING =
-  'Connection lost. The program keeps running on the hub: press the hub’s centre button to stop it (that is the stop button unless the program changed it).';
+const LOST_WHILE_RUNNING = 'hub.note.lostRunning';
 
-function describeRunError(error: RunError): string {
+/** Why a run did not start, in the language of `words`. */
+function describeRunError(error: RunError, words: Words): string {
   switch (error.kind) {
     case 'not-connected':
-      return 'Connect to a hub first.';
+      return words('hub.run.notConnected');
     case 'busy':
-      return 'A program is already running on the hub. Stop it first.';
+      return words('hub.run.busy');
     case 'too-big':
-      return `The program is ${error.size} bytes; this hub accepts at most ${error.max}.`;
+      return words('hub.run.tooBig', { size: error.size, max: error.max });
     case 'write-failed':
-      return `Sending the program failed: ${error.detail}`;
+      return words('hub.run.writeFailed', { detail: error.detail });
     case 'stopped':
-      return 'Stopped before the program started.';
+      return words('hub.run.stopped');
   }
 }
 
@@ -96,14 +100,21 @@ export function useHubRunner(options: { liveDevices?: boolean } = {}): HubRunner
   // Known only in the browser, after the first render (the static page cannot know it).
   const mounted = useMounted();
   const usbAvailable = mounted && hub.canUseUsb();
+  // The monitor's notes are written in the language shown when they happen (ADR 0029).
+  const words = useWords();
+  const wordsRef = useRef(words);
+  useEffect(() => {
+    wordsRef.current = words;
+  }, [words]);
 
   useEffect(() => {
     const offOutput = hub.onOutput((bytes) => store.pushOutput(bytes));
     let previous = hub.getSnapshot();
     const offState = hub.subscribe((next) => {
       // The live device values reader (useLiveDevices) is not the user's program: no notes.
+      const say = wordsRef.current;
       if (!previous.flags.userProgramRunning && next.flags.userProgramRunning) {
-        store.note('info', 'Program started.');
+        store.note('info', say('hub.note.started'));
       }
       if (
         previous.flags.userProgramRunning &&
@@ -111,17 +122,17 @@ export function useHubRunner(options: { liveDevices?: boolean } = {}): HubRunner
         next.link.status === 'ready'
       ) {
         store.endOutput();
-        store.note('info', 'Program stopped.');
+        store.note('info', say('hub.note.stopped'));
       }
       if (previous.link.status === 'ready' && next.link.status === 'disconnected') {
         store.endOutput();
         if (next.link.reason === 'lost') {
           store.note(
             'error',
-            next.link.programWasRunning ? LOST_WHILE_RUNNING : 'Connection lost.',
+            say(next.link.programWasRunning ? LOST_WHILE_RUNNING : 'hub.link.lost'),
           );
         } else {
-          store.note('info', 'Disconnected.');
+          store.note('info', say('hub.link.disconnected'));
         }
       }
       previous = next;
@@ -145,14 +156,14 @@ export function useHubRunner(options: { liveDevices?: boolean } = {}): HubRunner
         // Compiles and packs every file; refuses the marked copy of Step by step (ADR 0028).
         const outcome = await compileUpload(files);
         setCompiling(false);
+        const say = wordsRef.current;
         if (!outcome.ok) {
           const several = files.length > 1;
           setCompileError({ ...outcome.error, file: several ? outcome.file : null });
-          const where = outcome.error.line === null ? '' : ` (near line ${outcome.error.line})`;
-          store.note(
-            'error',
-            `${several ? `${outcome.file}: ` : ''}${outcome.error.message}${where}`,
-          );
+          // The compiler's own message stays as MicroPython writes it.
+          const { message, line } = outcome.error;
+          const text = line === null ? message : say('hub.note.nearLine', { message, n: line });
+          store.note('error', `${several ? `${outcome.file}: ` : ''}${text}`);
           return;
         }
         const result = await hub.run(outcome.program);
@@ -160,7 +171,7 @@ export function useHubRunner(options: { liveDevices?: boolean } = {}): HubRunner
           // Stop pressed while the program was sent is no error: the program was not started.
           store.note(
             result.error.kind === 'stopped' ? 'info' : 'error',
-            describeRunError(result.error),
+            describeRunError(result.error, wordsRef.current),
           );
         }
       })();

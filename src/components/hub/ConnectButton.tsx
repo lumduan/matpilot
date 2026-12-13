@@ -1,5 +1,6 @@
 'use client';
 
+import { useWords } from '@/hooks/useLocale';
 import type { ConnectionSnapshot } from '@/lib/ble/hub-connection';
 
 /**
@@ -18,21 +19,22 @@ export function ConnectButton({
   onConnectUsb?: (() => void) | undefined;
   onDisconnect: () => void;
 }) {
+  const words = useWords();
   const { link } = connection;
   if (link.status === 'ready') {
     return (
       <div className="hub-pill" data-testid="link-status" data-status={link.status}>
         <span className="hub-pill-dot" aria-hidden="true" />
         <span className="hub-pill-name" title={`Pybricks ${link.hub.firmwareRevision}`}>
-          {link.hub.name ?? 'Hub'}
+          {link.hub.name ?? words('hub.hub')}
         </span>
         {link.hub.via === 'usb' && (
-          <span className="hub-pill-via" title="Connected with a USB cable" data-testid="link-via">
+          <span className="hub-pill-via" title={words('hub.viaUsb')} data-testid="link-via">
             USB
           </span>
         )}
         <button type="button" className="button button-small" onClick={onDisconnect}>
-          Disconnect
+          {words('hub.disconnect')}
         </button>
       </div>
     );
@@ -42,14 +44,14 @@ export function ConnectButton({
     <div className="hub-pill-wrap" data-testid="link-status" data-status={link.status}>
       <button type="button" className="button button-connect" onClick={onConnect} disabled={busy}>
         <BluetoothIcon />
-        {busy ? 'Connecting…' : 'Connect hub'}
+        {busy ? words('hub.connecting') : words('home.step3.button')}
       </button>
       {onConnectUsb && !busy && (
         <button
           type="button"
           className="button button-small button-usb"
           onClick={onConnectUsb}
-          title="Connect with a USB cable (the hub needs Pybricks v4.1.1 or newer)"
+          title={words('hub.usbTitle')}
           data-testid="connect-usb"
         >
           <UsbIcon />
@@ -58,7 +60,7 @@ export function ConnectButton({
       )}
       {link.status === 'connecting' && (
         <button type="button" className="button button-small" onClick={onDisconnect}>
-          Cancel
+          {words('hub.cancel')}
         </button>
       )}
     </div>

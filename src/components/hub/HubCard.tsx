@@ -1,5 +1,6 @@
 'use client';
 
+import { useWords } from '@/hooks/useLocale';
 import type { ConnectionSnapshot } from '@/lib/ble/hub-connection';
 import { linkSummary } from './status';
 
@@ -16,16 +17,17 @@ export function HubCard({
   onConnectUsb?: (() => void) | undefined;
   onDisconnect: () => void;
 }) {
+  const words = useWords();
   const ready = connection.link.status === 'ready';
   const busyLink =
     connection.link.status === 'requesting' || connection.link.status === 'connecting';
   return (
     <section className="card" aria-labelledby="hub-heading">
       <div className="card-header">
-        <h2 id="hub-heading">Hub</h2>
+        <h2 id="hub-heading">{words('hub.hub')}</h2>
         {ready || connection.link.status === 'connecting' ? (
           <button type="button" className="button" onClick={onDisconnect}>
-            Disconnect
+            {words('hub.disconnect')}
           </button>
         ) : (
           <div className="button-row">
@@ -35,7 +37,7 @@ export function HubCard({
               onClick={onConnect}
               disabled={busyLink}
             >
-              Connect to hub
+              {words('hub.connectTo')}
             </button>
             {onConnectUsb && (
               <button
@@ -43,10 +45,10 @@ export function HubCard({
                 className="button"
                 onClick={onConnectUsb}
                 disabled={busyLink}
-                title="Connect with a USB cable (the hub needs Pybricks v4.1.1 or newer)"
+                title={words('hub.usbTitle')}
                 data-testid="connect-usb"
               >
-                Connect with USB
+                {words('hub.connectUsb')}
               </button>
             )}
           </div>
@@ -58,11 +60,11 @@ export function HubCard({
         data-status={connection.link.status}
         aria-live="polite"
       >
-        {linkSummary(connection)}
+        {linkSummary(connection, words)}
       </p>
       {connection.flags.batteryLow && (
         <p className="notice notice-warn" role="status">
-          <strong>Battery low.</strong> Charge the hub soon; motors may behave differently.
+          <strong>{words('hub.batteryLow')}</strong> {words('hub.batteryLowText')}
         </p>
       )}
     </section>

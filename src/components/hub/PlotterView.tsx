@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Say } from '@/components/Say';
+import { useWords } from '@/hooks/useLocale';
 import type { SeriesData } from '@/lib/monitor/plot';
 import {
   formatTick,
@@ -61,6 +63,8 @@ function draw(
   domain: PlotDomain,
   colors: Colors,
   hover: HoverState | null,
+  /** The words under the time axis: "last 10 s". */
+  windowLabel: string,
 ): void {
   const ratio = window.devicePixelRatio || 1;
   canvas.width = Math.round(width * ratio);
@@ -95,7 +99,7 @@ function draw(
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
   ctx.fillStyle = colors.muted;
-  ctx.fillText(`last ${WINDOW_MS / 1000} s`, PAD.left, height - PAD.bottom + 8);
+  ctx.fillText(windowLabel, PAD.left, height - PAD.bottom + 8);
 
   // Lines: 2px, round joins, clipped to the plot area.
   ctx.save();
@@ -183,6 +187,8 @@ export function PlotterView({
   series: readonly SeriesData[];
   fill?: boolean;
 }) {
+  const words = useWords();
+  const windowLabel = words('hub.plot.window', { seconds: WINDOW_MS / 1000 });
   const wrapRef = useRef<HTMLDivElement>(null);
   const legendRef = useRef<HTMLUListElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -215,8 +221,8 @@ export function PlotterView({
     const canvas = canvasRef.current;
     const element = wrapRef.current;
     if (!canvas || !element || !domain) return;
-    draw(canvas, width, height, series, domain, readColors(element), hover);
-  }, [series, domain, width, height, hover]);
+    draw(canvas, width, height, series, domain, readColors(element), hover, windowLabel);
+  }, [series, domain, width, height, hover, windowLabel]);
 
   const onPointerMove = (event: React.PointerEvent<HTMLCanvasElement>) => {
     if (!domain) return;
@@ -244,12 +250,17 @@ export function PlotterView({
     <div className={fill ? 'plotter plotter-fill' : 'plotter'} ref={wrapRef}>
       {series.length === 0 || !domain ? (
         <p className="muted plot-empty">
-          Nothing to plot yet. Print numbers from your program, one sample per line, for example{' '}
-          <code>print(&quot;angle:&quot;, motor.angle())</code> or <code>print(x, y, z)</code>.
+          <Say
+            k="hub.plot.empty"
+            slots={{
+              one: <code>print(&quot;angle:&quot;, motor.angle())</code>,
+              two: <code>print(x, y, z)</code>,
+            }}
+          />
         </p>
       ) : (
         <>
-          <ul className="plot-legend" ref={legendRef} aria-label="Series and latest values">
+          <ul className="plot-legend" ref={legendRef} aria-label={words('hub.plot.legend')}>
             {series.map((s, index) => (
               <li key={s.label}>
                 <span className={`plot-key plot-key-${index + 1}`} aria-hidden="true" />
@@ -263,7 +274,10 @@ export function PlotterView({
               ref={canvasRef}
               style={{ width: '100%', height }}
               role="img"
-              aria-label={`Live plot of ${series.map((s) => s.label).join(', ')} over the last ${WINDOW_MS / 1000} seconds. The text monitor lists every value.`}
+              aria-label={words('hub.plot.label', {
+                series: series.map((s) => s.label).join(', '),
+                seconds: WINDOW_MS / 1000,
+              })}
               onPointerMove={onPointerMove}
               onPointerLeave={() => setHover(null)}
             />
