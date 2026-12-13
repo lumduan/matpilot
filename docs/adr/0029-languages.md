@@ -76,20 +76,44 @@ can come later, if wanted, without changing the tables.
 
 ### D5 In steps, the parts children use first
 
-| Step | What is in Thai                                                                                                                                                                                                                                                                                | When         |
-| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| 1    | The language button; the top bar; the home page's own words; the Learn map, its 18 units' names and the words on its pictures; a Learn level's kind, buttons, and its Success and Try again sign                                                                                               | 2026-12-12   |
-| 2a   | The 180 levels' own words: titles, stories, goals, hints, the mats' versions' names, predict questions and real-robot steps (`src/lib/learn/texts/`); the hint buttons, the Next link, the predict result, Set it up for real, Make your own version, the 3D view's hint; the unit certificate | 2026-12-12   |
-| 2b   | What a run's check says: its goals, why a run stopped, its notes, the score and the time (`src/lib/learn/said.ts`, the `check.*` words); the names of the mats' things in those sentences (`texts/th-labels.json`); the result card's words                                                    | 2026-12-12   |
-| 2c   | The ruler's words, the step bar (Step by step), and how a run ended at its last step                                                                                                                                                                                                           | 2026-12-12   |
-| 2d   | The rest of a Learn level's page: the Set it up sheet, the run's timeline, tooltips; the pages for made levels                                                                                                                                                                                 | next         |
-| 3    | The blocks' words (Blockly's own messages and MatPilot's blocks)                                                                                                                                                                                                                               | after step 2 |
-| 4    | Blocks, Robots and Mats pages; the Docs                                                                                                                                                                                                                                                        | after step 3 |
+| Step | What is in Thai                                                                                                                                                                                                                                                                                | When       |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| 1    | The language button; the top bar; the home page's own words; the Learn map, its 18 units' names and the words on its pictures; a Learn level's kind, buttons, and its Success and Try again sign                                                                                               | 2026-12-12 |
+| 2a   | The 180 levels' own words: titles, stories, goals, hints, the mats' versions' names, predict questions and real-robot steps (`src/lib/learn/texts/`); the hint buttons, the Next link, the predict result, Set it up for real, Make your own version, the 3D view's hint; the unit certificate | 2026-12-12 |
+| 2b   | What a run's check says: its goals, why a run stopped, its notes, the score and the time (`src/lib/learn/said.ts`, the `check.*` words); the names of the mats' things in those sentences (`texts/th-labels.json`); the result card's words                                                    | 2026-12-12 |
+| 2c   | The ruler's words, the step bar (Step by step), and how a run ended at its last step                                                                                                                                                                                                           | 2026-12-12 |
+| 2d   | The rest of a Learn level's page: the Set it up sheet, the run's timeline, tooltips; the pages for made levels and the level maker; the site footer                                                                                                                                            | 2026-12-13 |
+| 3    | The blocks' words (Blockly's own messages and MatPilot's blocks)                                                                                                                                                                                                                               | next       |
+| 4    | Blocks, Robots and Mats pages; the Docs; the hub, the offline copy, the Program page and the hardware test                                                                                                                                                                                     | 2026-12-13 |
 
 Until its step, a part stays in English in Thai mode. Step 2a's Thai was drafted by Claude in
 four parts against one glossary (docs/translation/thai.md), checked by a script (every number,
 every quoted block, as many hints, versions and steps as the English) and by `texts.test.ts`. Translations are checked by a Thai reader
 (the maintainer) before each step is called done.
+
+**Steps 2d and 4, built 2026-12-13** (before step 3, in five parts at once: #232, #233, #234,
+#236, #237; one word per idea settled afterwards, docs/translation/thai.md "Settled on
+2026-12-13"). Thai now:
+
+- 2d: a Learn level's page (Set it up for real, Step by step's notes, the run's timeline, the
+  tooltips, the Python view's buttons), a recorded controller and Record my own drive, Your levels
+  on the map, a made level played, the level maker, the site footer and the trademark notice;
+- 4: the Blocks page (its bar, tabs, notices, Python view, Save and Load for every kind of file,
+  GitHub's settings and errors, the AI helper and its errors, the controller pane), the Robots page
+  (the form, the rules checks, Measure on the floor, the measuring help, the LEGO model dialog), the
+  Mats page (its tabs, tools, areas, the Path tab, the Run tab, measuring a line), the hub (connect,
+  status, monitor, plotter, live values, Bluetooth and USB errors), the offline copy and install,
+  the Program and Monitor page, the hardware test, the 404 page, Undo and Redo, and the ten Docs
+  pages with the Docs' menu and search.
+
+Still English in Thai mode, and why (the full list is in thai.md, "Not yet the same everywhere"):
+the blocks' words and what is built from them (step 3: the toolbox's categories and search, the
+generator's messages, the path list's rows); the ruler's label on the mat; sentences composed in
+`src/lib/` that need restructuring first (the LEGO model's notes, the balance text, the axle
+check, a run review's events, the path plan's notes, `useMatRun`'s messages); what the browser,
+the hub, MicroPython or GitHub say; the hardware test's report, written for
+`docs/compatibility.md`; page metadata and `<noscript>` (D4); and the Docs' screenshots, which
+show the English site.
 
 ## How it is built
 
@@ -110,8 +134,34 @@ every quoted block, as many hints, versions and steps as the English) and by `te
   `message` (`say` in English), which its tests read. A thing on the mat is named from the
   language's table of the mats' things (`texts/th-labels.json`, by English name; a made level's
   own names stay as written); the mats' pictures stay as drawn, as the colour sensor reads them.
-- [docs/translation/thai.md](../translation/thai.md): the words the Thai uses everywhere, and
-  the rules (the blocks' words stay English until step 3).
+- `src/lib/i18n/phrase.ts` (step 4): a `Phrase` is a key of the word tables with its slots, and a
+  slot may be another phrase or a list of them. Framework-agnostic code builds its words from the
+  tables and returns both the English string it always returned (`message`, `title`, `detail`,
+  …), which tests and logs read, and the phrase for the page (`sayPhrase(words, phrase)`).
+- **A `Said` in `src/lib/` modules** (steps 2d and 4), as in `src/lib/learn/said.ts`: a message is
+  kept as a key plus slots beside its English `message`. `GitHubError` and `AiError` carry one
+  (`said`), as do a refused file or tab name (`Refusal`, `src/lib/blocks/program-file.ts`), robot
+  and mat file errors, `MatError`, the rules checks (`RobotCheck.label`, `detail`), calibration
+  results, a made level's goals and problems (`src/lib/learn/own-level.ts`) and the run's timeline
+  (`src/lib/sim/timeline.ts`). The page says it in the language shown, so changing the language
+  changes a message already on screen: `src/hooks/useSaid.ts` (and `sayIn` in
+  `src/components/blocks/describe.ts`).
+- **The Docs in Thai** (step 4), on the same addresses: the docs layout wraps the page in
+  `DocsMain`, which swaps the English page for its Thai twin in `src/components/docs/th/<page>.tsx`
+  when Thai is shown (loaded only then). A twin keeps the English's heading ids, pictures, marks and
+  links. Its first line, `// from: <English file> <fingerprint>`, records the English it was
+  translated from: `th/th.test.ts` fails, naming the file, when that English changes, and checks
+  the ids, pictures, marks and links. `ByLocale` switches the Docs' parts the home page shares.
+  Every block's prose is `th/every-block.json`, one entry per category, look-alike and block, each
+  with the fingerprint of its English (`th/every-block.test.ts` also keeps every “…” quote of the
+  English).
+- **The Docs' search in Thai**, without a server: the served pages are English, so in Thai
+  `useDocsSearch` draws each Thai twin in a detached element (`src/components/docs/ThaiSearch.tsx`)
+  and reads its sections. `src/lib/docs/search.ts` matches a Thai word anywhere inside a word, as
+  Thai has no spaces between words, and keeps Thai's vowel and tone marks inside their words.
+- [docs/translation/thai.md](../translation/thai.md): the words the Thai uses everywhere, the
+  buttons by their Thai labels, the rules (the blocks' words stay English until step 3), and what
+  is not yet the same everywhere.
 
 ## Consequences
 
