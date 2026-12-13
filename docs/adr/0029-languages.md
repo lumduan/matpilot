@@ -163,6 +163,37 @@ show the English site.
   buttons by their Thai labels, the rules (the blocks' words stay English until step 3), and what
   is not yet the same everywhere.
 
+### The blocks' words (step 3)
+
+The blocks are defined once, in English, in their definitions, as before; the English is the
+source and English mode is exactly what it was. Another language is a table from each English
+text to its words (`src/lib/blocks/texts/th.json`, by the English it translates, as gettext
+does), applied when a block is made:
+
+- `src/lib/blocks/language.ts` (no Blockly, so the Docs read it too): the blocks' language for
+  the page, `blockText(english, slots)` for a label, tooltip, picker or message made in code, and
+  `localizeBlockJson` for a JSON block: its messages, tooltip, dropdown labels and pictures'
+  words. `src/lib/blocks/define.ts` defines each JSON block so that its `init` reads the
+  definition in the language set at that moment, instead of Blockly's `defineBlocksWithJsonArray`.
+- Blockly's own blocks and menus ("if", "repeat", Undo, Delete) take Blockly's own Thai
+  (`blockly/msg/th`, bundled), with the table's `blockly` messages on top where MatPilot's words
+  differ or Blockly's are wrong (`VARIABLES_SET` said "until"), and where a value must not change:
+  a new variable is still called `item`.
+- Only what is shown changes. Block types, field values, dropdown values, variable names, saved
+  programs and the Python are the same in both languages: a program saved in Thai opens in English
+  unchanged, and the other way round.
+- A language is loaded when it is shown (`loadBlockLanguage`, its table and Blockly's messages in
+  their own chunk) and applied before the editor makes blocks (`applyBlockLanguage`). When the
+  language changes, the editor makes every tab's blocks again from what the tab saves, in place
+  (`setLanguage`): the same program, ids and variables, so each tab keeps its Undo history, scroll
+  and zoom, and the toolbox is drawn again in the new words.
+- The rejected alternative, `%{BKY_…}` keys in every definition, would have moved every block's
+  English out of its definition into a table of keys, and changed every test that reads it.
+- Tests: every English text has its Thai and the same `%1` slots; every block made in Thai shows
+  no English but names, port letters and units; a program saved in Thai is the same program, with
+  the same Python, in English; making the blocks again keeps every block. The words themselves are
+  listed in [docs/translation/thai-blocks.md](../translation/thai-blocks.md).
+
 ## Consequences
 
 - Every new string in a translated part goes in both tables. The type checker and a test say so.
