@@ -31,6 +31,7 @@ import {
 } from '@/lib/blocks/program-meta';
 import { HANDOFF_KEY, type ProgramHandoff } from '@/lib/sim/handoff';
 import { playCue, primeSound } from '@/lib/sound/player';
+import { currentTheme, subscribeTheme } from '@/lib/theme/store';
 import { downloadTextFile } from './downloadFile';
 
 /** The program in tabs (ADR 0013): `{ tabs: [{ name, workspace }], active }`. */
@@ -186,8 +187,9 @@ export function useBlocksEditor(
     if (!element) return;
     primeSound();
     let disposed = false;
-    const scheme = window.matchMedia('(prefers-color-scheme: dark)');
-    const onScheme = () => editor.current?.setDark(scheme.matches);
+    // Blockly's theme follows the theme shown: the menu's choice, or the device's (src/lib/theme/).
+    let stopTheme: (() => void) | null = null;
+    const onTheme = () => editor.current?.setDark(currentTheme() === 'dark');
     import('@/lib/blocks/editor').then(
       ({ createEditor }) => {
         if (disposed) return;
@@ -195,7 +197,7 @@ export function useBlocksEditor(
         setMetaState(savedMeta);
         const handle = createEditor({
           host: element,
-          dark: scheme.matches,
+          dark: currentTheme() === 'dark',
           // On a phone, the categories go along the top, as a Learn level's blocks do: at the
           // side, a category's blocks opened wider than the screen and covered the workspace.
           ...(window.matchMedia('(max-width: 599px)').matches ? { toolboxOnTop: true } : {}),
@@ -218,7 +220,7 @@ export function useBlocksEditor(
         handle.setPortHints(latestHints.current);
         setRestoredStarter(handle.restoredStarter);
         setStatus('ready');
-        scheme.addEventListener('change', onScheme);
+        stopTheme = subscribeTheme(onTheme);
       },
       (error: unknown) => {
         if (disposed) return;
@@ -228,7 +230,7 @@ export function useBlocksEditor(
     );
     return () => {
       disposed = true;
-      scheme.removeEventListener('change', onScheme);
+      stopTheme?.();
       editor.current?.dispose();
       editor.current = null;
     };

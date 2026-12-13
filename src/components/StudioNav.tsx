@@ -7,6 +7,7 @@ import type { WordKey } from '@/lib/i18n/words';
 import { PROJECT_NAME, PROJECT_STATUS } from '@/lib/project';
 import { OfflineButton } from './offline/OfflineButton';
 import { SoundMenu } from './SoundMenu';
+import { ThemeMenu } from './ThemeMenu';
 
 /** The full-window pages (ADR 0016, D1), and the Docs, which explain them. */
 export const PAGES = [
@@ -31,7 +32,8 @@ const PAGE_WORDS: Readonly<Record<StudioPage, WordKey>> = {
 /**
  * The left of every page's top bar, the same on every page so the pages' links never move: the
  * name (back home), the pages, the project's status, MatPilot on this device (install it, keep
- * it for use without the internet, a new version: ADR 0024), then anything of the page's own.
+ * it for use without the internet, a new version: ADR 0024), the sounds, light or dark, then
+ * anything of the page's own.
  */
 export function StudioBrand({
   current,
@@ -53,6 +55,7 @@ export function StudioBrand({
       <span className="status-pill">{PROJECT_STATUS}</span>
       <OfflineButton />
       <SoundMenu />
+      <ThemeMenu />
       {children}
     </div>
   );

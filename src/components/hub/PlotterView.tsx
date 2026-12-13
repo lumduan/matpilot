@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Say } from '@/components/Say';
 import { useWords } from '@/hooks/useLocale';
+import { useShownTheme } from '@/hooks/useTheme';
 import type { SeriesData } from '@/lib/monitor/plot';
 import {
   formatTick,
@@ -217,12 +218,14 @@ export function PlotterView({
     return () => observer.disconnect();
   }, [hasSeries]);
 
+  // Drawn again in the colours of a theme chosen in the top bar, or of the device's under Auto.
+  const theme = useShownTheme();
   useEffect(() => {
     const canvas = canvasRef.current;
     const element = wrapRef.current;
     if (!canvas || !element || !domain) return;
     draw(canvas, width, height, series, domain, readColors(element), hover, windowLabel);
-  }, [series, domain, width, height, hover, windowLabel]);
+  }, [series, domain, width, height, hover, windowLabel, theme]);
 
   const onPointerMove = (event: React.PointerEvent<HTMLCanvasElement>) => {
     if (!domain) return;

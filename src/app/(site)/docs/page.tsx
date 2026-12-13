@@ -48,6 +48,11 @@ export default function DocsHome() {
         starts in Thai by itself. The menus, the Learn map and a level&apos;s buttons are in Thai so
         far; the rest is coming step by step.
       </p>
+      <p>
+        The round button beside the loudspeaker in the top bar makes MatPilot light or dark. Auto,
+        the first choice, follows the light or dark setting of your computer, tablet or phone; this
+        browser keeps the choice you make.
+      </p>
       <Shot
         name="blocks-page"
         alt="The Blocks page: the block categories on the left, the blocks in the middle, the Python on the right."

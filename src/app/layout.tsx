@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { CONTENT_SECURITY_POLICY } from '@/lib/csp';
 import { PROJECT_NAME, SITE_URL } from '@/lib/project';
+import { THEME_BOOT_SCRIPT, THEME_COLORS } from '@/lib/theme/theme';
 import './globals.css';
 
 /** What a shared link says (LINE, Facebook, a chat), beside public/og-image.png. */
@@ -52,10 +53,11 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   colorScheme: 'light dark',
-  // The installed app's title bar: the top bar's colour (globals.css, --surface).
+  // The installed app's title bar: the top bar's colour (globals.css, --surface). A theme chosen
+  // in the top bar sets both to its own colour (src/lib/theme/store.ts).
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#1a1f25' },
+    { media: '(prefers-color-scheme: light)', color: THEME_COLORS.light },
+    { media: '(prefers-color-scheme: dark)', color: THEME_COLORS.dark },
   ],
 };
 
@@ -64,14 +66,18 @@ export const viewport: Viewport = {
  * page's own origin, plus GitHub's API and the AI helper's providers in connect-src.
  * scripts/verify-export.mjs fails the build if any other origin appears. Skipped in development,
  * where Next.js needs eval and a WebSocket for hot reloading.
+ *
+ * The script in `<head>` puts the light or dark choice on `<html>` before the page is first drawn
+ * (src/lib/theme/theme.ts), so `<html>` may differ from the built page by its `data-theme`.
  */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         {process.env.NODE_ENV === 'production' && (
           <meta httpEquiv="Content-Security-Policy" content={CONTENT_SECURITY_POLICY} />
         )}
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
       </head>
       <body>{children}</body>
     </html>

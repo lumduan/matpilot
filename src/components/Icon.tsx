@@ -129,6 +129,22 @@ const PICTURES = {
       <path d="M10.75 6.25l3.5 3.5M14.25 6.25l-3.5 3.5" />
     </>
   ),
+  /** ☀️: the sun and its rays, for the light theme. */
+  sun: (
+    <>
+      <circle cx="8" cy="8" r="2.75" />
+      <path d="M8 1.25v1.5M8 13.25v1.5M1.25 8h1.5M13.25 8h1.5M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M3.2 12.8l1.1-1.1M11.7 4.3l1.1-1.1" />
+    </>
+  ),
+  /** 🌙: a crescent moon, for the dark theme. */
+  moon: <path d="M13.75 9.25A6 6 0 1 1 6.75 2.25a5.25 5.25 0 0 0 7 7z" />,
+  /** ◐: a circle, half filled, for Auto: light or dark as the device is set. */
+  halfCircle: (
+    <>
+      <circle cx="8" cy="8" r="6.25" />
+      <path d="M8 1.75a6.25 6.25 0 0 0 0 12.5z" {...FILLED} />
+    </>
+  ),
   /** 🐇: a rabbit's head and long ears, for fast. */
   rabbit: (
     <>

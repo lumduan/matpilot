@@ -60,8 +60,73 @@
   --series-8: #e34948;
 }
 
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+/*
+ * The dark theme (src/lib/theme/): chosen in the top bar's light or dark menu, or the device's
+ * own setting when the choice is Auto. Every dark rule is written twice: under
+ * `[data-theme='dark']`, and under the device's dark unless `[data-theme='light']`.
+ * src/lib/theme/css.test.ts keeps each pair the same.
+ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #111418;
+  --surface: #1a1f25;
+  --text: #e6e9ed;
+  --muted: #9aa5b1;
+  --border: #2f3740;
+  --accent: #5b9bf0;
+  --accent-text: #0b1220;
+  --run-bg: #4cc27a;
+  --run-text: #08140d;
+
+  --ok-bg: #12291c;
+  --ok-border: #4caf7a;
+  --ok-text: #a6e3bf;
+  --warn-bg: #2e2410;
+  --warn-border: #d69e2e;
+  --warn-text: #f3d593;
+  --error-bg: #301616;
+  --error-border: #e05252;
+  --error-text: #f5b5b5;
+  --neutral-bg: #222932;
+  --neutral-border: #6b7783;
+  --neutral-text: #c9d1d9;
+  /* As VS Code's Dark+ theme. */
+  --py-control: #c586c0;
+  --py-keyword: #569cd6;
+  --py-string: #ce9178;
+  --py-escape: #d7ba7d;
+  --py-number: #b5cea8;
+  --py-comment: #6a9955;
+  --py-function: #dcdcaa;
+  --py-class: #4ec9b0;
+  --py-constant: #4fc1ff;
+  --py-variable: #9cdcfe;
+  --py-bracket1: #ffd700;
+  --py-bracket2: #da70d6;
+  --py-bracket3: #179fff;
+  --code-active-line: rgba(91, 155, 240, 0.08);
+  --code-selection: rgba(91, 155, 240, 0.3);
+  --code-locked: rgba(255, 255, 255, 0.05);
+  --code-mark: rgba(255, 213, 0, 0.2);
+
+  /* Dark steps of the same hues, validated on #1a1f25 (CVD ΔE 8.4, all ≥ 3:1). */
+  --series-1: #3987e5;
+  --series-2: #d95926;
+  --series-3: #199e70;
+  --series-4: #c98500;
+  --series-5: #d55181;
+  --series-6: #008300;
+  --series-7: #9085e9;
+  --series-8: #e66767;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
     --bg: #111418;
     --surface: #1a1f25;
     --text: #e6e9ed;
@@ -2034,6 +2099,104 @@ code {
   font-size: 0.8rem;
 }
 
+/* The top bar's light or dark menu (src/components/ThemeMenu.tsx): a round button beside the
+   loudspeaker, showing the choice's picture, and the three choices under it. */
+.theme-menu {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.theme-button {
+  display: inline-grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  list-style: none;
+}
+
+.theme-button::-webkit-details-marker {
+  display: none;
+}
+
+.theme-button:hover,
+.theme-menu[open] .theme-button {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.theme-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.theme-button .icon {
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0;
+}
+
+.theme-menu-panel {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  z-index: 120;
+  display: grid;
+  gap: 0.25rem;
+  width: max-content;
+  min-width: 10rem;
+  max-width: min(16rem, calc(100vw - 2rem));
+  padding: 0.4rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 18%);
+}
+
+.theme-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.45rem 0.6rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.theme-option .icon {
+  flex: none;
+  margin: 0.2rem 0 0;
+}
+
+.theme-option small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.theme-option:hover,
+.theme-option[aria-pressed='true'] {
+  background: var(--neutral-bg);
+}
+
+.theme-option[aria-pressed='true'] {
+  font-weight: 700;
+}
+
+.theme-option:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
 .offline-dialog {
   display: grid;
   gap: 1rem;
@@ -2171,9 +2334,13 @@ code {
     display: contents;
   }
 
+  /* Its round buttons (sounds, light or dark, a page's own) go on to a second row rather than
+     past the edge of a narrow phone. */
   .studio-brand {
     order: 1;
     flex: 0 1 auto;
+    flex-wrap: wrap;
+    gap: 0.4rem;
   }
 
   .hub-pill,
@@ -5257,8 +5424,12 @@ code {
   margin: 1.25rem 0;
 }
 
+:root[data-theme='dark'] .doc-diagram {
+  --dg-mat: #dde2e8;
+}
+
 @media (prefers-color-scheme: dark) {
-  .doc-diagram {
+  :root:not([data-theme='light']) .doc-diagram {
     --dg-mat: #dde2e8;
   }
 }
@@ -7511,13 +7682,21 @@ div.injectionDiv {
   --blockly-active-node-color: var(--text);
 }
 
+:root[data-theme='dark'] div.injectionDiv {
+  --blockly-active-node-color: #fff200;
+}
+
+/* The "Advanced" category's arrow is black in Blockly's sprite: white on the dark toolbox. */
+:root[data-theme='dark'] .blocklyToolboxCategoryIcon {
+  filter: invert(1);
+}
+
 @media (prefers-color-scheme: dark) {
-  div.injectionDiv {
+  :root:not([data-theme='light']) div.injectionDiv {
     --blockly-active-node-color: #fff200;
   }
 
-  /* The "Advanced" category's arrow is black in Blockly's sprite: white on the dark toolbox. */
-  .blocklyToolboxCategoryIcon {
+  :root:not([data-theme='light']) .blocklyToolboxCategoryIcon {
     filter: invert(1);
   }
 }

@@ -2210,6 +2210,15 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'unit.where.about':
     'พิเศษ: หุ่นติดตามตำแหน่งของตัวเองเหมือนต้นหนบนเรือ: บอกที่ด้วย x และ y นับระยะเอง และใช้เส้นดำช่วยแก้ตำแหน่ง',
 
+  // --- The theme (light, dark, auto) ---------------------------------------------------------
+  // The top bar's light or dark menu (src/components/ThemeMenu.tsx, src/lib/theme/).
+  'theme.title': 'สว่างหรือมืด',
+  'theme.button': 'หน้าจอ: {name} เลือกสว่างหรือมืด',
+  'theme.auto': 'อัตโนมัติ',
+  'theme.autoHint': 'ตามที่ตั้งไว้ในเครื่อง',
+  'theme.light': 'สว่าง',
+  'theme.dark': 'มืด',
+
   // --- A Learn level's buttons and sign --------------------------------------------------------
   'level.unit': 'บทที่ {n}',
   'level.kind.build': 'ลงมือสร้าง',
