@@ -36,6 +36,7 @@ import {
 } from './program';
 import { plainNamer, say, type Said, type SaidValue } from './said';
 import type { Obstacle, Parcel, Road, Scene, SceneColour, Zone } from './scene';
+import { blockText } from '../blocks/language';
 
 export type OwnKind = 'build' | 'fix' | 'challenge' | 'predict' | 'guide';
 
@@ -633,7 +634,7 @@ export function goalSaid(goal: Goal, scene: Scene): Said {
     case 'facing':
       return { key: 'own.goal.facing', values: { way: { said: headingSaid(goal.headingDeg) } } };
     case 'uses':
-      return { key: 'own.goal.uses', values: { name: goal.name } };
+      return { key: 'own.goal.uses', values: { name: blockText(goal.name) } };
   }
 }
 
@@ -864,7 +865,7 @@ export function levelProblemsSaid(
         add({ key: 'own.problem.goalClaw', values: { n } });
       }
       if (goal.kind === 'uses' && !allowed.has(goal.block)) {
-        add({ key: 'own.problem.goalBlock', values: { n, name: goal.name } });
+        add({ key: 'own.problem.goalBlock', values: { n, name: blockText(goal.name) } });
       }
     });
     for (const problem of startProblems(scene, start, outline)) add(problem);

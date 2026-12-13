@@ -10,6 +10,7 @@ import { levelTrials, type Goal, type Level, type Trial } from './level';
 import type { ProgramShape } from './program';
 import { say, sayAll, type Said } from './said';
 import type { Zone } from './scene';
+import { blockText } from '../blocks/language';
 
 /** The robot's outline in the ROBOT frame (../robots/shape.ts footprint), mm. */
 export interface Outline {
@@ -345,7 +346,8 @@ export function checkRun(
         const ok = shape.blocks.some((block) => block.type === goal.block);
         return goalResult(goal, ok, {
           key: ok ? 'check.uses' : 'check.use',
-          values: { name: goal.name },
+          // The block's name in the blocks' language (ADR 0029, step 3).
+          values: { name: blockText(goal.name) },
         });
       }
       case 'ends':
