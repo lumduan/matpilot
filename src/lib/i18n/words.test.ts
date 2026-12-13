@@ -3,6 +3,8 @@ import { LEVELS, UNITS } from '../learn/course';
 import { levelIdea } from '../learn/idea';
 import { EN } from './en';
 import { LOCALES } from './locales';
+import { TH } from './th';
+import { TH_WITH_ENGLISH_BLOCKS } from './th-english-blocks';
 import { slotsOf, TABLES_FOR_TESTS, translate } from './words';
 
 describe('the words’ tables (ADR 0029)', () => {
@@ -19,6 +21,17 @@ describe('the words’ tables (ADR 0029)', () => {
         expect(slotsOf(words).sort(), `${locale} ${key}`).toEqual(slotsOf(text).sort());
         expect(words.trim(), `${locale} ${key}`).not.toBe('');
       }
+    }
+  });
+
+  it('keeps the Thai words for English blocks to keys of the Thai table, with its slots', () => {
+    for (const [key, text] of Object.entries(TH_WITH_ENGLISH_BLOCKS)) {
+      const thai = TH[key as keyof typeof TH];
+      expect(thai, key).toBeDefined();
+      expect(slotsOf(text).sort(), key).toEqual(slotsOf(thai).sort());
+      // Each names a category of blocks outside a quote: the English toolbox's name, not the Thai.
+      expect(text, key).not.toBe(thai);
+      expect(text, key).toMatch(/Controller|Functions/);
     }
   });
 
