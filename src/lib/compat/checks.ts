@@ -3,7 +3,9 @@
  * src/lib/compat/environment.ts for collecting the inputs from the real browser.
  */
 
-import { assessPlatform, describePlatform, type PlatformInfo } from './platform';
+import { english, phrase, type Phrase } from '../i18n/phrase';
+import type { WordKey } from '../i18n/words';
+import { assessPlatform, platformWords, type PlatformInfo } from './platform';
 
 export type CheckId =
   'secure-context' | 'web-bluetooth-api' | 'bluetooth-availability' | 'platform';
@@ -17,9 +19,30 @@ export type CheckStatus = 'pass' | 'fail' | 'skipped' | 'info';
 
 export interface CheckResult {
   readonly id: CheckId;
+  /** In English, as are the hardware test's records of it; `words` is any language (ADR 0029). */
   readonly title: string;
   readonly status: CheckStatus;
   readonly explanation: string;
+  readonly words: { readonly title: Phrase; readonly explanation: Phrase };
+}
+
+/** Each check's title, a key of the word tables. */
+export const CHECK_TITLES: Readonly<Record<CheckId, WordKey>> = {
+  'secure-context': 'compat.secure.title',
+  'web-bluetooth-api': 'compat.api.title',
+  'bluetooth-availability': 'compat.adapter.title',
+  platform: 'compat.platform.title',
+};
+
+function check(id: CheckId, status: CheckStatus, explanation: Phrase): CheckResult {
+  const title = phrase(CHECK_TITLES[id]);
+  return {
+    id,
+    title: english(title),
+    status,
+    explanation: english(explanation),
+    words: { title, explanation },
+  };
 }
 
 export type AvailabilityResult =
@@ -59,79 +82,44 @@ export function evaluateCompatibility(env: CompatibilityEnvironment): Compatibil
 }
 
 function checkSecureContext(isSecureContext: boolean): CheckResult {
-  return {
-    id: 'secure-context',
-    title: 'Secure context (HTTPS or localhost)',
-    status: isSecureContext ? 'pass' : 'fail',
-    explanation: isSecureContext
-      ? 'This page is served over HTTPS or from localhost, so the browser allows Web Bluetooth.'
-      : 'This page is not a secure context. Browsers only allow Web Bluetooth on pages served over HTTPS or from localhost. Open MatPilot through an https:// address.',
-  };
+  return isSecureContext
+    ? check('secure-context', 'pass', phrase('compat.secure.pass'))
+    : check('secure-context', 'fail', phrase('compat.secure.fail'));
 }
 
 function checkWebBluetoothApi(hasWebBluetooth: boolean, isSecureContext: boolean): CheckResult {
-  if (hasWebBluetooth) {
-    return {
-      id: 'web-bluetooth-api',
-      title: 'Web Bluetooth API',
-      status: 'pass',
-      explanation: 'This browser provides the Web Bluetooth API (navigator.bluetooth).',
-    };
-  }
-  return {
-    id: 'web-bluetooth-api',
-    title: 'Web Bluetooth API',
-    status: 'fail',
-    explanation: isSecureContext
-      ? 'This browser does not provide the Web Bluetooth API (navigator.bluetooth).'
-      : 'navigator.bluetooth is missing. Browsers hide Web Bluetooth on pages that are not a secure context, so fix the secure-context check first.',
-  };
+  if (hasWebBluetooth) return check('web-bluetooth-api', 'pass', phrase('compat.api.pass'));
+  return check(
+    'web-bluetooth-api',
+    'fail',
+    phrase(isSecureContext ? 'compat.api.fail' : 'compat.api.insecure'),
+  );
 }
 
 function checkAvailability(availability: AvailabilityResult): CheckResult {
-  const base = { id: 'bluetooth-availability', title: 'Bluetooth adapter available' } as const;
+  const id = 'bluetooth-availability';
   switch (availability.kind) {
     case 'available':
-      return {
-        ...base,
-        status: 'pass',
-        explanation: 'The browser reports that a Bluetooth adapter is available.',
-      };
+      return check(id, 'pass', phrase('compat.adapter.pass'));
     case 'unavailable':
-      return {
-        ...base,
-        status: 'fail',
-        explanation:
-          'The browser reports that no Bluetooth adapter is available. Check that this device has Bluetooth, that Bluetooth is turned on, and that the browser is allowed to use it, then run the checks again.',
-      };
+      return check(id, 'fail', phrase('compat.adapter.fail'));
     case 'not-run':
-      return {
-        ...base,
-        status: 'skipped',
-        explanation: 'Not checked, because the Web Bluetooth API is not available.',
-      };
+      return check(id, 'skipped', phrase('compat.adapter.skipped'));
     case 'method-missing':
-      return {
-        ...base,
-        status: 'fail',
-        explanation:
-          'This browser provides navigator.bluetooth but not getAvailability(), so MatPilot cannot confirm that a Bluetooth adapter is available.',
-      };
+      return check(id, 'fail', phrase('compat.adapter.noMethod'));
     case 'error':
-      return {
-        ...base,
-        status: 'fail',
-        explanation: `Asking the browser for Bluetooth availability failed: ${availability.message}`,
-      };
+      return check(id, 'fail', phrase('compat.adapter.error', { message: availability.message }));
   }
 }
 
 function checkPlatform(platform: PlatformInfo): CheckResult {
   const assessment = assessPlatform(platform);
-  return {
-    id: 'platform',
-    title: 'Browser and operating system',
-    status: 'info',
-    explanation: `Detected ${describePlatform(platform)} (best effort, informational only). ${assessment.reason}`,
-  };
+  return check(
+    'platform',
+    'info',
+    phrase('compat.platform.detected', {
+      platform: platformWords(platform),
+      reason: assessment.words,
+    }),
+  );
 }

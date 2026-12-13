@@ -1,7 +1,9 @@
 'use client';
 
 import { useState } from 'react';
+import { useWords } from '@/hooks/useLocale';
 import { useOffline } from '@/hooks/useOffline';
+import { sayPhrase } from '@/lib/i18n/phrase';
 import { offlineBadge, type OfflineBadgeKind } from '@/lib/offline/words';
 import { OfflineDialog } from './OfflineDialog';
 import { UpdateNotice } from './UpdateNotice';
@@ -14,9 +16,11 @@ import { UpdateNotice } from './UpdateNotice';
  */
 export function OfflineButton() {
   const { view, client } = useOffline();
+  const words = useWords();
   const [open, setOpen] = useState(false);
   const badge = offlineBadge(view);
   if (badge === null || view === null || client === null) return null;
+  const long = sayPhrase(words, badge.words.long);
   return (
     <>
       <button
@@ -24,15 +28,15 @@ export function OfflineButton() {
         className="offline-button"
         data-kind={badge.kind}
         data-testid="offline-button"
-        title={badge.long}
-        aria-label={badge.long}
+        title={long}
+        aria-label={long}
         onClick={() => {
           void client.refresh();
           setOpen(true);
         }}
       >
         <OfflineIcon kind={badge.kind} />
-        <span className="offline-button-label">{badge.label}</span>
+        <span className="offline-button-label">{sayPhrase(words, badge.words.label)}</span>
       </button>
       {open && <OfflineDialog view={view} client={client} onClose={() => setOpen(false)} />}
       {!open && <UpdateNotice view={view} client={client} />}

@@ -21,6 +21,7 @@ export {
   currentStepId,
   deriveSteps,
   liveHint,
+  liveHintWords,
   summarize,
   testMode,
   uncaughtExceptionCount,

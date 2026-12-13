@@ -1,7 +1,9 @@
 /**
  * What the top bar's offline button says (ADR 0024): one word or two for the bar, and a sentence
- * for its title and screen readers.
+ * for its title and screen readers. `label` and `long` are the English; `words` says them in the
+ * language shown (ADR 0029).
  */
+import { english, phrase, type Phrase } from '../i18n/phrase';
 import type { OfflineView } from './client';
 import type { WorkerStatus } from './protocol';
 
@@ -11,6 +13,11 @@ export interface OfflineBadge {
   readonly kind: OfflineBadgeKind;
   readonly label: string;
   readonly long: string;
+  readonly words: { readonly label: Phrase; readonly long: Phrase };
+}
+
+function badge(kind: OfflineBadgeKind, label: Phrase, long: Phrase): OfflineBadge {
+  return { kind, label: english(label), long: english(long), words: { label, long } };
 }
 
 /** How far a copy has been saved, 0 to 100, by bytes. */
@@ -23,37 +30,26 @@ export function percentSaved(status: WorkerStatus): number {
 export function offlineBadge(view: OfflineView | null): OfflineBadge | null {
   if (view === null || view.support === 'no') return null;
   if (view.updateReady || view.updatedElsewhere) {
-    return { kind: 'update', label: 'Update', long: 'A new version of MatPilot is ready' };
+    return badge('update', phrase('offline.update'), phrase('offline.updateLong'));
   }
   const copy = view.copy;
   if (!view.online) {
-    return {
-      kind: 'no-internet',
-      label: 'No internet',
-      long:
-        copy?.state === 'ready'
-          ? 'No internet: MatPilot works from the copy on this device'
-          : 'No internet, and MatPilot is not kept on this device',
-    };
+    return badge(
+      'no-internet',
+      phrase('offline.noInternet'),
+      phrase(copy?.state === 'ready' ? 'offline.noInternetCopy' : 'offline.noInternetNoCopy'),
+    );
   }
   if (copy?.state === 'saving') {
     const percent = percentSaved(copy);
-    return {
-      kind: 'saving',
-      label: `Saving ${percent}%`,
-      long: `Keeping MatPilot on this device: ${percent}% saved`,
-    };
+    return badge(
+      'saving',
+      phrase('offline.saving', { percent }),
+      phrase('offline.savingLong', { percent }),
+    );
   }
   if (copy?.state === 'ready') {
-    return {
-      kind: 'ready',
-      label: 'Offline ready',
-      long: 'MatPilot works on this device without the internet',
-    };
+    return badge('ready', phrase('offline.ready'), phrase('offline.readyLong'));
   }
-  return {
-    kind: 'install',
-    label: 'Install',
-    long: 'Install MatPilot, or keep it on this device for use without the internet',
-  };
+  return badge('install', phrase('offline.install'), phrase('offline.installLong'));
 }

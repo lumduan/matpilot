@@ -7,6 +7,9 @@
  */
 
 import type { DisconnectReason, HubProbeState } from '../ble/hub-probe';
+import { CHECK_TITLES } from '../compat/checks';
+import { english, phrase, type Phrase } from '../i18n/phrase';
+import { translate, type WordKey } from '../i18n/words';
 import type { TestEnvironment } from './environment';
 
 export const SESSION_SCHEMA = 1;
@@ -268,10 +271,33 @@ export type StepStatus = 'pass' | 'fail' | 'waiting' | 'answer-needed';
 export interface StepResult {
   readonly id: StepId;
   readonly number: number;
+  /** In English, as the report says it; `words` is the page's, in any language (ADR 0029). */
   readonly title: string;
   readonly status: StepStatus;
   /** What happened, or what to do next. */
   readonly detail: string;
+  readonly words: { readonly title: Phrase; readonly detail: Phrase };
+}
+
+function stepResult(
+  id: StepId,
+  number: number,
+  title: WordKey,
+  status: StepStatus,
+  detail: Phrase,
+): StepResult {
+  const words = { title: phrase(title), detail };
+  return { id, number, title: english(words.title), status, detail: english(detail), words };
+}
+
+/** The compatibility checks' English titles (as a session keeps them), each in any language. */
+const CHECK_TITLE_WORDS: ReadonlyMap<string, Phrase> = new Map(
+  Object.values(CHECK_TITLES).map((key) => [translate('en', key), phrase(key)]),
+);
+
+/** The failed checks, each said in the page's language when it is a check this page knows. */
+function failedChecks(titles: readonly string[]): readonly (string | Phrase)[] {
+  return titles.map((title) => CHECK_TITLE_WORDS.get(title) ?? title);
 }
 
 export function testMode(session: HardwareTestSession): TestMode {
@@ -288,15 +314,16 @@ export function uncaughtExceptionCount(session: HardwareTestSession): number {
 
 export function deriveSteps(session: HardwareTestSession): readonly StepResult[] {
   if (testMode(session) === 'unsupported') {
-    const failed = session.compat?.failedChecks.join(', ') || 'unknown';
+    const titles = session.compat?.failedChecks ?? [];
+    const failed = titles.length > 0 ? failedChecks(titles) : phrase('hwtest.unknown');
     return [
-      {
-        id: 'unsupported',
-        number: 1,
-        title: 'Unsupported browser: message shown and Connect to hub disabled',
-        status: 'pass',
-        detail: `The page shows the unsupported-browser message naming the supported browsers and platforms, and Connect to hub is disabled. Failed checks: ${failed}.`,
-      },
+      stepResult(
+        'unsupported',
+        1,
+        'hwtest.step.unsupported.title',
+        'pass',
+        phrase('hwtest.step.unsupported', { failed }),
+      ),
     ];
   }
   return [
@@ -309,120 +336,69 @@ export function deriveSteps(session: HardwareTestSession): readonly StepResult[]
 }
 
 function checksStep(session: HardwareTestSession): StepResult {
-  const base = { id: 'checks', number: 1, title: 'Compatibility checks pass' } as const;
-  if (session.compat === null) {
-    return { ...base, status: 'waiting', detail: 'Checking this browser…' };
-  }
-  if (session.compat.ready) {
-    return { ...base, status: 'pass', detail: 'Every required check passed.' };
-  }
-  return {
-    ...base,
-    status: 'fail',
-    detail: `Failed: ${session.compat.failedChecks.join(', ')}. Fix this, then click Run checks again.`,
-  };
+  const step = (status: StepStatus, detail: Phrase) =>
+    stepResult('checks', 1, 'hwtest.step.checks.title', status, detail);
+  if (session.compat === null) return step('waiting', phrase('compat.checking'));
+  if (session.compat.ready) return step('pass', phrase('hwtest.step.checks.pass'));
+  return step(
+    'fail',
+    phrase('hwtest.step.checks.fail', { failed: failedChecks(session.compat.failedChecks) }),
+  );
 }
 
 function cancelStep(session: HardwareTestSession): StepResult {
-  const base = {
-    id: 'cancel',
-    number: 2,
-    title: 'Cancel in the device picker shows “No hub selected”',
-  } as const;
+  const step = (status: StepStatus, detail: WordKey) =>
+    stepResult('cancel', 2, 'hwtest.step.cancel.title', status, phrase(detail));
   return session.cancelObserved
-    ? { ...base, status: 'pass', detail: 'The app showed “No hub selected”.' }
-    : {
-        ...base,
-        status: 'waiting',
-        detail:
-          'Click Connect to hub. When the browser’s list of devices opens, do not choose the hub: click Cancel.',
-      };
+    ? step('pass', 'hwtest.step.cancel.pass')
+    : step('waiting', 'hwtest.step.cancel.todo');
 }
 
 function pickerStep(session: HardwareTestSession): StepResult {
-  const base = {
-    id: 'picker',
-    number: 3,
-    title: 'The device picker lists only Pybricks hubs',
-  } as const;
-  if (session.pickerAnswer === 'yes') {
-    return { ...base, status: 'pass', detail: 'Tester confirmed: only Pybricks hubs were listed.' };
-  }
-  if (session.pickerAnswer === 'no') {
-    return { ...base, status: 'fail', detail: 'Tester reported other devices in the picker.' };
-  }
-  if (session.pickerOpened) {
-    return {
-      ...base,
-      status: 'answer-needed',
-      detail:
-        'The page cannot see the browser’s picker. Did it list only Pybricks hubs, and no other Bluetooth devices?',
-    };
-  }
-  return { ...base, status: 'waiting', detail: 'Open the device picker with Connect to hub.' };
+  const step = (status: StepStatus, detail: WordKey) =>
+    stepResult('picker', 3, 'hwtest.step.picker.title', status, phrase(detail));
+  if (session.pickerAnswer === 'yes') return step('pass', 'hwtest.step.picker.yes');
+  if (session.pickerAnswer === 'no') return step('fail', 'hwtest.step.picker.no');
+  if (session.pickerOpened) return step('answer-needed', 'hwtest.step.picker.ask');
+  return step('waiting', 'hwtest.step.picker.todo');
 }
 
 function hubInfoStep(session: HardwareTestSession): StepResult {
-  const base = {
-    id: 'hub-info',
-    number: 4,
-    title: 'Choosing the hub shows its name, firmware, and protocol version',
-  } as const;
+  const step = (status: StepStatus, detail: Phrase) =>
+    stepResult('hub-info', 4, 'hwtest.step.hubInfo.title', status, detail);
   const { hub } = session;
   if (hub) {
     if (!hub.firmwareRevision || !hub.protocolRevision) {
-      return {
-        ...base,
-        status: 'fail',
-        detail: 'The hub returned an empty firmware revision or protocol version.',
-      };
+      return step('fail', phrase('hwtest.step.hubInfo.empty'));
     }
-    return {
-      ...base,
-      status: 'pass',
-      detail: `Name ${hub.name ? `“${hub.name}”` : '(none reported)'}, firmware ${hub.firmwareRevision}, protocol ${hub.protocolRevision}.`,
-    };
+    return step(
+      'pass',
+      phrase('hwtest.step.hubInfo.pass', {
+        name: hub.name ? phrase('hub.quoted', { name: hub.name }) : phrase('hwtest.noneReported'),
+        firmware: hub.firmwareRevision,
+        protocol: hub.protocolRevision,
+      }),
+    );
   }
   if (session.lastProbeError) {
-    return {
-      ...base,
-      status: 'fail',
-      detail: `${session.lastProbeError} Click Connect to hub to try again.`,
-    };
+    // The error as the session recorded it, in English, for the report.
+    return step('fail', phrase('hwtest.step.hubInfo.error', { error: session.lastProbeError }));
   }
-  return {
-    ...base,
-    status: 'waiting',
-    detail: 'Click Connect to hub and choose your hub in the device picker.',
-  };
+  return step('waiting', phrase('hwtest.step.hubInfo.todo'));
 }
 
 function hubOffStep(session: HardwareTestSession): StepResult {
-  const base = {
-    id: 'hub-off',
-    number: 5,
-    title: 'Turning the hub off shows “Hub disconnected”, with no uncaught exception',
-  } as const;
+  const step = (status: StepStatus, detail: Phrase) =>
+    stepResult('hub-off', 5, 'hwtest.step.hubOff.title', status, detail);
   const exceptions = uncaughtExceptionCount(session);
-  if (!session.connectionLossObserved) {
-    return {
-      ...base,
-      status: 'waiting',
-      detail:
-        'While connected, turn the hub off with its button. Do not click Disconnect: that tests something else.',
-    };
-  }
-  return exceptions === 0
-    ? {
-        ...base,
-        status: 'pass',
-        detail: 'The app showed “Hub disconnected”, and no uncaught exception was recorded.',
-      }
-    : {
-        ...base,
-        status: 'fail',
-        detail: `The app showed “Hub disconnected”, but ${exceptions} uncaught exception${exceptions === 1 ? ' was' : 's were'} recorded during the test.`,
-      };
+  if (!session.connectionLossObserved) return step('waiting', phrase('hwtest.step.hubOff.todo'));
+  if (exceptions === 0) return step('pass', phrase('hwtest.step.hubOff.pass'));
+  return step(
+    'fail',
+    phrase(exceptions === 1 ? 'hwtest.step.hubOff.failOne' : 'hwtest.step.hubOff.failMany', {
+      n: exceptions,
+    }),
+  );
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -452,15 +428,17 @@ export function currentStepId(
   return open[0]?.id;
 }
 
-/** Extra instruction for a step that depends on the live connection, or `null`. */
-export function liveHint(stepId: StepId, probeStatus: ProbeStatus): string | null {
-  if (stepId === 'cancel' && isLinked(probeStatus)) {
-    return 'You are connected to the hub right now. Click Disconnect first, then do this step.';
-  }
-  if (stepId === 'hub-off' && probeStatus === 'connected') {
-    return 'Connected. Now turn the hub off with its button.';
-  }
+/** Extra instruction for a step that depends on the live connection, or `null`; any language. */
+export function liveHintWords(stepId: StepId, probeStatus: ProbeStatus): Phrase | null {
+  if (stepId === 'cancel' && isLinked(probeStatus)) return phrase('hwtest.hint.disconnectFirst');
+  if (stepId === 'hub-off' && probeStatus === 'connected') return phrase('hwtest.hint.turnOff');
   return null;
+}
+
+/** The same in English. */
+export function liveHint(stepId: StepId, probeStatus: ProbeStatus): string | null {
+  const words = liveHintWords(stepId, probeStatus);
+  return words === null ? null : english(words);
 }
 
 export interface TestSummary {

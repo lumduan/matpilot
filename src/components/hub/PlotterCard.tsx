@@ -1,5 +1,6 @@
 'use client';
 
+import { useWords } from '@/hooks/useLocale';
 import type { SeriesData } from '@/lib/monitor/plot';
 import { PlotterView } from './PlotterView';
 
@@ -18,10 +19,11 @@ export function PlotterCard({
   /** `pane`: inside the Blocks page's output drawer, filling its height. */
   variant?: 'card' | 'pane';
 }) {
+  const words = useWords();
   return (
     <section className={variant === 'pane' ? 'pane' : 'card'} aria-labelledby="plot-heading">
       <div className="card-header">
-        <h2 id="plot-heading">Plotter</h2>
+        <h2 id="plot-heading">{words('hub.plotter')}</h2>
         <div className="button-row">
           <button
             type="button"
@@ -29,10 +31,10 @@ export function PlotterCard({
             onClick={() => onPausedChange(!paused)}
             aria-pressed={paused}
           >
-            {paused ? 'Resume' : 'Pause'}
+            {paused ? words('hub.resume') : words('level.pause')}
           </button>
           <button type="button" className="button" onClick={onClear}>
-            Clear
+            {words('hub.clear')}
           </button>
         </div>
       </div>

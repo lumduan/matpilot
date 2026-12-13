@@ -4,7 +4,12 @@
  * Errors are matched by their `name` (a DOMException name per the Web Bluetooth
  * specification, https://webbluetoothcg.github.io/web-bluetooth/), not by `instanceof`, so
  * the mapping works for any thrown object.
+ *
+ * Their words are keys of the word tables (ADR 0029): `title` and `message` are the English, and
+ * `words` lets the page say them in the language shown.
  */
+import { english, phrase, type Phrase } from '../i18n/phrase';
+import type { WordKey } from '../i18n/words';
 
 export type ProbeErrorKind =
   | 'api-unavailable'
@@ -21,6 +26,19 @@ export interface ProbeError {
   readonly message: string;
   /** Technical detail ("NetworkError: ...") for bug reports, or `null`. */
   readonly detail: string | null;
+  /** The title and message in any language; absent on an error made elsewhere (a test's). */
+  readonly words?: { readonly title: Phrase; readonly message: Phrase };
+}
+
+/** An error whose title and message are keys of the word tables. */
+export function probeError(
+  kind: ProbeErrorKind,
+  title: WordKey,
+  message: Phrase,
+  detail: string | null,
+): ProbeError {
+  const words = { title: phrase(title), message };
+  return { kind, title: english(words.title), message: english(message), detail, words };
 }
 
 export type RequestDeviceOutcome =
@@ -34,11 +52,11 @@ export type GattStage =
   | 'read-capabilities'
   | 'start-notifications';
 
-const STAGE_SUBJECT: Record<Exclude<GattStage, 'connect'>, string> = {
-  'read-firmware-revision': 'firmware revision',
-  'read-software-revision': 'protocol version',
-  'read-capabilities': 'Pybricks hub capabilities',
-  'start-notifications': 'Pybricks event notifications',
+const STAGE_SUBJECT: Record<Exclude<GattStage, 'connect'>, WordKey> = {
+  'read-firmware-revision': 'hub.error.what.firmware',
+  'read-software-revision': 'hub.error.what.protocol',
+  'read-capabilities': 'hub.error.what.capabilities',
+  'start-notifications': 'hub.error.what.notifications',
 };
 
 export function errorName(error: unknown): string | null {
@@ -65,12 +83,7 @@ export function errorDetail(error: unknown): string {
 
 /** Shown when `navigator.bluetooth` is missing at the moment the user clicks Connect. */
 export function apiUnavailableError(): ProbeError {
-  return {
-    kind: 'api-unavailable',
-    title: 'Web Bluetooth is not available',
-    message: 'This browser does not provide Web Bluetooth. See the compatibility checks above.',
-    detail: null,
-  };
+  return probeError('api-unavailable', 'hub.error.noApi.title', phrase('hub.error.noApi'), null);
 }
 
 /**
@@ -89,13 +102,12 @@ export function classifyRequestDeviceError(error: unknown): RequestDeviceOutcome
     if (/adapter|disabled/i.test(errorMessage(error))) {
       return {
         kind: 'error',
-        error: {
-          kind: 'bluetooth-unavailable',
-          title: 'Bluetooth is not available',
-          message:
-            'The browser could not use a Bluetooth adapter. Check that Bluetooth is turned on and that the browser is allowed to use it.',
+        error: probeError(
+          'bluetooth-unavailable',
+          'hub.error.noBluetooth.title',
+          phrase('hub.error.noBluetooth'),
           detail,
-        },
+        ),
       };
     }
     return { kind: 'cancelled' };
@@ -104,24 +116,13 @@ export function classifyRequestDeviceError(error: unknown): RequestDeviceOutcome
   if (name === 'SecurityError' || name === 'NotAllowedError') {
     return {
       kind: 'error',
-      error: {
-        kind: 'blocked',
-        title: 'The browser blocked the Bluetooth request',
-        message:
-          'The request must start from a click on a page served over HTTPS or localhost, and Bluetooth must not be blocked for this site in the browser settings.',
-        detail,
-      },
+      error: probeError('blocked', 'hub.error.blocked.title', phrase('hub.error.blocked'), detail),
     };
   }
 
   return {
     kind: 'error',
-    error: {
-      kind: 'unexpected',
-      title: 'Could not open the device picker',
-      message: 'The browser rejected the Bluetooth device request.',
-      detail,
-    },
+    error: probeError('unexpected', 'hub.error.picker.title', phrase('hub.error.picker'), detail),
   };
 }
 
@@ -129,32 +130,30 @@ export function classifyRequestDeviceError(error: unknown): RequestDeviceOutcome
 export function describeGattError(error: unknown, stage: GattStage): ProbeError {
   const detail = errorDetail(error);
   if (stage === 'connect') {
-    return {
-      kind: 'connect-failed',
-      title: 'Could not connect to the hub',
-      message:
-        'The hub was selected but the connection failed. Make sure the hub is on, close to this device, and not connected to another app, then try again.',
+    return probeError(
+      'connect-failed',
+      'hub.error.connect.title',
+      phrase('hub.error.connect'),
       detail,
-    };
+    );
   }
-  const what = STAGE_SUBJECT[stage];
-  return {
-    kind: 'read-failed',
-    title: 'Could not read hub information',
-    message:
-      errorName(error) === 'NotFoundError'
-        ? `The hub does not expose its ${what} in the Device Information service. It may not be running Pybricks firmware.`
-        : `Connected, but reading the ${what} failed. Try connecting again.`,
+  const what = phrase(STAGE_SUBJECT[stage]);
+  return probeError(
+    'read-failed',
+    'hub.error.read.title',
+    errorName(error) === 'NotFoundError'
+      ? phrase('hub.error.readMissing', { what })
+      : phrase('hub.error.readFailed', { what }),
     detail,
-  };
+  );
 }
 
 /** The hub runs Pybricks, but a version or feature MatPilot needs to run programs is missing. */
-export function unsupportedFirmwareError(reason: string): ProbeError {
-  return {
-    kind: 'unsupported-firmware',
-    title: 'This hub cannot run MatPilot programs',
-    message: `${reason} Update the hub to Pybricks firmware v4.0.1 or newer.`,
-    detail: null,
-  };
+export function unsupportedFirmwareError(reason: Phrase): ProbeError {
+  return probeError(
+    'unsupported-firmware',
+    'hub.error.firmware.title',
+    phrase('hub.error.firmware', { reason }),
+    null,
+  );
 }

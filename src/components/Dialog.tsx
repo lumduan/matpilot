@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useWords } from '@/hooks/useLocale';
 
 /** Controls a dialog's focus goes to first: something to type in or choose from. */
 const FIELDS = [
@@ -25,6 +26,7 @@ export function Dialog({
   readonly children: ReactNode;
   readonly testId?: string;
 }) {
+  const words = useWords();
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   useEffect(() => {
@@ -60,7 +62,7 @@ export function Dialog({
             type="button"
             className="icon-button"
             onClick={() => ref.current?.close()}
-            title="Close"
+            title={words('cert.close')}
           >
             <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
               <path
@@ -71,7 +73,7 @@ export function Dialog({
                 strokeLinecap="round"
               />
             </svg>
-            <span className="visually-hidden">Close</span>
+            <span className="visually-hidden">{words('cert.close')}</span>
           </button>
         </div>
         {children}

@@ -5,17 +5,18 @@
  * with NotFoundError when no port was chosen and SecurityError when not allowed; open() rejects
  * with NetworkError when the port cannot be opened.
  */
-import { errorDetail, errorName, type ProbeError, type RequestDeviceOutcome } from '../ble/errors';
+import {
+  errorDetail,
+  errorName,
+  probeError,
+  type ProbeError,
+  type RequestDeviceOutcome,
+} from '../ble/errors';
+import { phrase } from '../i18n/phrase';
 import { UsbCommandError, UsbTimeoutError } from './serial-link';
 
 export function usbUnavailableError(): ProbeError {
-  return {
-    kind: 'api-unavailable',
-    title: 'USB is not available in this browser',
-    message:
-      'Connecting with a USB cable needs Web Serial: Chrome or Edge on a computer. Use Bluetooth instead.',
-    detail: null,
-  };
+  return probeError('api-unavailable', 'hub.error.noUsb.title', phrase('hub.error.noUsb'), null);
 }
 
 export function classifyRequestPortError(error: unknown): RequestDeviceOutcome {
@@ -24,23 +25,22 @@ export function classifyRequestPortError(error: unknown): RequestDeviceOutcome {
   if (name === 'SecurityError' || name === 'NotAllowedError') {
     return {
       kind: 'error',
-      error: {
-        kind: 'blocked',
-        title: 'The browser blocked the USB request',
-        message:
-          'The request must start from a click on a page served over HTTPS or localhost, and serial ports must not be blocked for this site in the browser settings.',
-        detail: errorDetail(error),
-      },
+      error: probeError(
+        'blocked',
+        'hub.error.usbBlocked.title',
+        phrase('hub.error.usbBlocked'),
+        errorDetail(error),
+      ),
     };
   }
   return {
     kind: 'error',
-    error: {
-      kind: 'unexpected',
-      title: 'Could not open the port picker',
-      message: 'The browser rejected the USB request.',
-      detail: errorDetail(error),
-    },
+    error: probeError(
+      'unexpected',
+      'hub.error.portPicker.title',
+      phrase('hub.error.portPicker'),
+      errorDetail(error),
+    ),
   };
 }
 
@@ -48,27 +48,25 @@ export function classifyRequestPortError(error: unknown): RequestDeviceOutcome {
 export function describeUsbError(error: unknown): ProbeError {
   const detail = errorDetail(error);
   if (errorName(error) === 'NetworkError' || errorName(error) === 'InvalidStateError') {
-    return {
-      kind: 'connect-failed',
-      title: 'Could not open the USB port',
-      message:
-        'Another program or browser tab may be using the hub (Pybricks Code, for example): close it and try again. On Linux, your user must be allowed to use serial ports (the dialout group).',
+    return probeError(
+      'connect-failed',
+      'hub.error.usbOpen.title',
+      phrase('hub.error.usbOpen'),
       detail,
-    };
+    );
   }
   if (error instanceof UsbTimeoutError || error instanceof UsbCommandError) {
-    return {
-      kind: 'read-failed',
-      title: 'The hub did not answer over USB',
-      message:
-        'Connecting with a cable needs Pybricks v4.1.1 or newer on the hub; older Pybricks, and the LEGO® app’s firmware, only charge over USB. Update Pybricks, or connect with Bluetooth.',
+    return probeError(
+      'read-failed',
+      'hub.error.usbSilent.title',
+      phrase('hub.error.usbSilent'),
       detail,
-    };
+    );
   }
-  return {
-    kind: 'connect-failed',
-    title: 'Could not connect to the hub over USB',
-    message: 'Unplug the cable, plug it in again, and try again.',
+  return probeError(
+    'connect-failed',
+    'hub.error.usbConnect.title',
+    phrase('hub.error.usbConnect'),
     detail,
-  };
+  );
 }

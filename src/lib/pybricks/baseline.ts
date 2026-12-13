@@ -1,3 +1,4 @@
+import { english, phrase, type Phrase } from '../i18n/phrase';
 import { compareFirmwareVersions, parseFirmwareVersion, type FirmwareVersion } from './revision';
 
 /**
@@ -21,28 +22,24 @@ export type BaselineComparison = 'baseline' | 'newer' | 'older' | 'unknown';
 
 export interface BaselineAssessment {
   readonly comparison: BaselineComparison;
+  /** In English; `words` is the same in any language (ADR 0029). */
   readonly message: string;
+  readonly words: Phrase;
+}
+
+function assessment(comparison: BaselineComparison, words: Phrase): BaselineAssessment {
+  return { comparison, message: english(words), words };
 }
 
 const BASELINE = parseFirmwareVersion(TESTED_FIRMWARE_VERSION) as FirmwareVersion;
 
 /** Describes how a hub's firmware version relates to the tested baseline. Informational only. */
 export function assessFirmwareBaseline(version: FirmwareVersion | null): BaselineAssessment {
-  if (version === null) {
-    return {
-      comparison: 'unknown',
-      message: `The firmware version could not be parsed. MatPilot is tested with Pybricks v${TESTED_FIRMWARE_VERSION}.`,
-    };
-  }
+  const tested = { version: TESTED_FIRMWARE_VERSION };
+  if (version === null) return assessment('unknown', phrase('hub.baseline.unknown', tested));
   const order = compareFirmwareVersions(version, BASELINE);
-  if (order === 0) {
-    return {
-      comparison: 'baseline',
-      message: `This is the firmware version MatPilot is tested with (v${TESTED_FIRMWARE_VERSION}).`,
-    };
-  }
-  return {
-    comparison: order > 0 ? 'newer' : 'older',
-    message: `${order > 0 ? 'Newer' : 'Older'} than the tested baseline (v${TESTED_FIRMWARE_VERSION}). Not yet verified with MatPilot.`,
-  };
+  if (order === 0) return assessment('baseline', phrase('hub.baseline.same', tested));
+  return order > 0
+    ? assessment('newer', phrase('hub.baseline.newer', tested))
+    : assessment('older', phrase('hub.baseline.older', tested));
 }

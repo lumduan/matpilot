@@ -4,22 +4,36 @@ import { HubCard } from '@/components/hub/HubCard';
 import { MonitorPanel } from '@/components/hub/MonitorPanel';
 import { PlotterCard } from '@/components/hub/PlotterCard';
 import { programSummary } from '@/components/hub/status';
+import { useWords } from '@/hooks/useLocale';
 import { useMounted } from '@/hooks/useMounted';
 import { useProgramRunner } from '@/hooks/useProgramRunner';
+import { isWordKey } from '@/lib/i18n/phrase';
+import type { Words } from '@/lib/i18n/words';
 import {
   EXAMPLE_PROGRAMS,
   describeExampleSelection,
   type ExampleProgram,
 } from '@/lib/program/examples';
 
+/** An example's title or description in the language shown; its own English when untranslated. */
+function exampleWords(
+  words: Words,
+  example: ExampleProgram,
+  part: 'title' | 'description',
+): string {
+  const key = `program.example.${example.id}.${part}`;
+  return isWordKey(key) ? words(key) : example[part];
+}
+
 /** Client-side root of /program. */
 export function ProgramApp() {
   const mounted = useMounted();
+  const words = useWords();
   const runner = useProgramRunner();
   const { connection, monitor } = runner;
   const ready = connection.link.status === 'ready';
   const running = connection.flags.userProgramRunning || connection.program.phase !== 'idle';
-  const status = programSummary(connection, runner.compiling);
+  const status = programSummary(connection, runner.compiling, words);
 
   return (
     <>
@@ -32,7 +46,7 @@ export function ProgramApp() {
 
       <section className="card" aria-labelledby="program-heading">
         <div className="card-header">
-          <h2 id="program-heading">Program</h2>
+          <h2 id="program-heading">{words('program.heading')}</h2>
           <div className="button-row">
             <ExamplePicker
               source={mounted ? runner.source : null}
@@ -42,7 +56,7 @@ export function ProgramApp() {
             />
             {running ? (
               <button type="button" className="button button-stop" onClick={runner.stop}>
-                Stop
+                {words('program.stop')}
               </button>
             ) : (
               <button
@@ -52,7 +66,7 @@ export function ProgramApp() {
                 disabled={!ready || runner.compiling}
                 data-testid="run"
               >
-                Run
+                {words('level.run')}
               </button>
             )}
           </div>
@@ -64,19 +78,17 @@ export function ProgramApp() {
             errorLine={runner.compileError?.line ?? null}
           />
         ) : (
-          <p className="muted">Loading the editor…</p>
+          <p className="muted">{words('program.loading')}</p>
         )}
         <p className="muted program-status" data-testid="program-status" aria-live="polite">
-          {status ??
-            (ready
-              ? 'Ready. Press Run to send the program to the hub.'
-              : 'Connect to a hub to run the program.')}
+          {status ?? (ready ? words('program.ready') : words('program.connect'))}
         </p>
         {runner.compileError && (
           <div className="notice notice-error" role="alert" data-testid="compile-error">
             <p>
               <strong>{runner.compileError.message}</strong>
-              {runner.compileError.line !== null && ` near line ${runner.compileError.line}`}
+              {runner.compileError.line !== null &&
+                ` ${words('program.nearLine', { n: runner.compileError.line })}`}
             </p>
           </div>
         )}
@@ -117,16 +129,20 @@ function ExamplePicker({
   onPick: (example: ExampleProgram) => void;
   disabled: boolean;
 }) {
+  const words = useWords();
   const selection = source === null ? null : describeExampleSelection(source, lastExampleId);
   const current = selection?.current ?? null;
-  let ownLabel = 'Examples…';
-  if (selection?.editedFrom) ownLabel = `${selection.editedFrom.title} (edited)`;
-  else if (selection) ownLabel = 'Your program';
+  let ownLabel = words('program.examples');
+  if (selection?.editedFrom) {
+    ownLabel = words('program.edited', {
+      title: exampleWords(words, selection.editedFrom, 'title'),
+    });
+  } else if (selection) ownLabel = words('program.yours');
 
   return (
     <select
       className="select"
-      aria-label="Example program"
+      aria-label={words('program.example')}
       value={current?.id ?? OWN_PROGRAM}
       disabled={disabled || selection === null}
       data-testid="example-picker"
@@ -137,7 +153,9 @@ function ExamplePicker({
         // replacing a program the user wrote or edited.
         if (
           current ||
-          window.confirm(`Replace your program with “${example.title}”?\n\n${example.description}`)
+          window.confirm(
+            `${words('program.replace', { title: exampleWords(words, example, 'title') })}\n\n${exampleWords(words, example, 'description')}`,
+          )
         ) {
           onPick(example);
         }
@@ -150,7 +168,7 @@ function ExamplePicker({
       )}
       {EXAMPLE_PROGRAMS.map((example) => (
         <option key={example.id} value={example.id}>
-          {example.title}
+          {exampleWords(words, example, 'title')}
         </option>
       ))}
     </select>
@@ -166,6 +184,7 @@ function CodeEditor({
   onChange: (value: string) => void;
   errorLine: number | null;
 }) {
+  const words = useWords();
   const lineCount = value.split('\n').length;
   return (
     <div className="code-editor">
@@ -196,7 +215,7 @@ function CodeEditor({
         spellCheck={false}
         autoCapitalize="off"
         autoCorrect="off"
-        aria-label="Python program"
+        aria-label={words('program.code')}
         data-testid="code"
         rows={Math.min(24, Math.max(10, lineCount + 1))}
       />

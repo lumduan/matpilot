@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useWords } from '@/hooks/useLocale';
 import { formatClock, type LogLine } from '@/lib/monitor/log';
 
 function downloadText(fileName: string, text: string): void {
@@ -36,6 +37,7 @@ export function MonitorPanel({
   /** `pane`: inside the Blocks page's output drawer, filling its height. */
   variant?: 'card' | 'pane';
 }) {
+  const words = useWords();
   const [autoScroll, setAutoScroll] = useState(true);
   const [showTimes, setShowTimes] = useState(true);
   const [input, setInput] = useState('');
@@ -58,7 +60,7 @@ export function MonitorPanel({
   return (
     <section className={variant === 'pane' ? 'pane' : 'card'} aria-labelledby="monitor-heading">
       <div className="card-header">
-        <h2 id="monitor-heading">Monitor</h2>
+        <h2 id="monitor-heading">{words('hub.monitor')}</h2>
         <div className="button-row">
           <label className="check-label">
             <input
@@ -66,7 +68,7 @@ export function MonitorPanel({
               checked={autoScroll}
               onChange={(e) => setAutoScroll(e.target.checked)}
             />{' '}
-            Auto-scroll
+            {words('hub.autoScroll')}
           </label>
           <label className="check-label">
             <input
@@ -74,40 +76,40 @@ export function MonitorPanel({
               checked={showTimes}
               onChange={(e) => setShowTimes(e.target.checked)}
             />{' '}
-            Timestamps
+            {words('hub.timestamps')}
           </label>
           <button type="button" className="button" onClick={copy}>
-            Copy
+            {words('hub.copy')}
           </button>
           <button
             type="button"
             className="button"
             onClick={() => downloadText('matpilot-monitor.txt', exportText(showTimes))}
           >
-            Save .txt
+            {words('hub.saveTxt')}
           </button>
           <button type="button" className="button" onClick={onClear}>
-            Clear
+            {words('hub.clear')}
           </button>
         </div>
       </div>
       {copied === 'failed' && (
         <p className="notice notice-warn" role="status">
-          This browser would not copy automatically. Use Save .txt instead.
+          {words('hub.copyFailed')}
         </p>
       )}
       <div
         className="monitor-output"
         ref={outputRef}
         role="log"
-        aria-label="Program output"
+        aria-label={words('hub.output')}
         data-testid="monitor"
       >
         {dropped > 0 && (
-          <div className="monitor-line monitor-info"># {dropped} older lines removed</div>
+          <div className="monitor-line monitor-info">{words('hub.dropped', { n: dropped })}</div>
         )}
         {lines.length === 0 && partial === '' ? (
-          <div className="monitor-line monitor-info"># Output from print() appears here.</div>
+          <div className="monitor-line monitor-info">{words('hub.outputHere')}</div>
         ) : null}
         {lines.map((line) => (
           <div key={line.id} className={`monitor-line monitor-${line.kind}`}>
@@ -134,14 +136,12 @@ export function MonitorPanel({
           className="text-input"
           value={input}
           onChange={(event) => setInput(event.target.value)}
-          placeholder={
-            canSend ? 'Send a line to the program’s stdin' : 'Run a program to send input'
-          }
+          placeholder={canSend ? words('hub.stdin') : words('hub.stdinIdle')}
           disabled={!canSend}
-          aria-label="Input for the running program"
+          aria-label={words('hub.stdinLabel')}
         />
         <button type="submit" className="button" disabled={!canSend || input === ''}>
-          Send
+          {words('hub.send')}
         </button>
       </form>
     </section>

@@ -1,41 +1,43 @@
 'use client';
 
+import { useWords } from '@/hooks/useLocale';
 import type { LiveDevices } from '@/hooks/useLiveDevices';
-import {
-  deviceName,
-  LIVE_PORTS,
-  type LiveDevice,
-  type LivePort,
-  type LiveReading,
-} from '@/lib/devices/live';
+import { LIVE_PORTS, type LiveDevice, type LivePort, type LiveReading } from '@/lib/devices/live';
+import { isWordKey, sayPhrase } from '@/lib/i18n/phrase';
+import type { Words } from '@/lib/i18n/words';
 
-const COLOR_NAMES: Record<string, string> = {
-  RED: 'red',
-  YELLOW: 'yellow',
-  GREEN: 'green',
-  BLUE: 'blue',
-  WHITE: 'white',
-  NONE: 'no colour',
-};
+/** A device's name by its type id (the names of src/lib/devices/live.ts, in any language). */
+function deviceWord(words: Words, typeId: number): string {
+  const key = `hub.device.${typeId}`;
+  return isWordKey(key) ? words(key) : words('hub.device.unknown', { id: typeId });
+}
 
-function statusMessage(live: LiveDevices): string | null {
+/** A colour the colour sensor sees (src/lib/devices/hub-source.ts's LIVE_COLORS). */
+function colorWord(words: Words, color: string | null): string {
+  const key = `hub.color.${color ?? 'unknown'}`;
+  return isWordKey(key) ? words(key) : words('hub.color.unknown');
+}
+
+function statusMessage(live: LiveDevices, words: Words): string | null {
   switch (live.status) {
     case 'connect':
-      return 'Connect a hub to see what is plugged into each port, with live values.';
+      return words('hub.live.connect');
     case 'unsupported':
-      return 'This hub’s firmware cannot show live values (it needs Pybricks protocol 1.4 or newer).';
+      return words('hub.live.unsupported');
     case 'off':
-      return 'Live values are off.';
+      return words('hub.live.off');
     case 'paused':
-      return 'Paused while your program runs.';
+      return words('hub.live.paused');
     case 'starting':
-      return live.snapshot.reading ? null : 'Reading the ports…';
+      return live.snapshot.reading ? null : words('hub.live.starting');
     case 'live':
       return null;
     case 'stopped':
-      return 'Live values were stopped on the hub.';
+      return words('hub.live.stopped');
     case 'error':
-      return `Live values stopped. ${live.error ?? ''}`.trim();
+      return live.error
+        ? `${words('hub.live.error')} ${sayPhrase(words, live.error)}`
+        : words('hub.live.error');
   }
 }
 
@@ -45,14 +47,15 @@ function statusMessage(live: LiveDevices): string | null {
  * user's program runs, and the last values stay greyed out.
  */
 export function DeviceBar({ live }: { live: LiveDevices }) {
+  const words = useWords();
   const reading = live.snapshot.reading;
   const fresh = live.status === 'live';
-  const message = statusMessage(live);
+  const message = statusMessage(live, words);
   const canSwitch = live.status !== 'connect' && live.status !== 'unsupported';
   return (
     <section
       className="device-bar"
-      aria-label="Live device values"
+      aria-label={words('hub.live.label')}
       data-testid="device-bar"
       data-status={live.status}
     >
@@ -64,7 +67,7 @@ export function DeviceBar({ live }: { live: LiveDevices }) {
             checked={live.enabled}
             onChange={(event) => live.setEnabled(event.target.checked)}
           />
-          <span>Live</span>
+          <span>{words('hub.live.switch')}</span>
         </label>
       )}
       {reading && live.status !== 'connect' && live.status !== 'off' && (
@@ -80,7 +83,7 @@ export function DeviceBar({ live }: { live: LiveDevices }) {
           {message}
           {(live.status === 'stopped' || live.status === 'error') && (
             <button type="button" className="button button-small" onClick={live.resume}>
-              {live.status === 'stopped' ? 'Resume' : 'Try again'}
+              {live.status === 'stopped' ? words('hub.resume') : words('level.tryAgain')}
             </button>
           )}
         </p>
@@ -89,58 +92,75 @@ export function DeviceBar({ live }: { live: LiveDevices }) {
   );
 }
 
-function describe(device: LiveDevice): { value: string; detail: string; label: string } {
-  const name = deviceName(device.typeId);
+function describe(
+  device: LiveDevice,
+  words: Words,
+): { value: string; detail: string; label: string } {
+  const name = deviceWord(words, device.typeId);
   switch (device.kind) {
     case 'motor':
       return {
         value: `${device.angle}°`,
         detail: `${name} · ${device.speed}°/s`,
-        label: `${name}, angle ${device.angle} degrees, speed ${device.speed} degrees per second`,
+        label: words('hub.device.motor', { name, angle: device.angle, speed: device.speed }),
       };
     case 'color': {
-      const color = device.color ? COLOR_NAMES[device.color] : 'unknown colour';
+      const color = colorWord(words, device.color);
       return {
-        value: color ?? 'unknown colour',
+        value: color,
         detail: `${name} · ${device.reflection} %`,
-        label: `${name}, sees ${color}, reflection ${device.reflection} percent`,
+        label: words('hub.device.color', { name, color, reflection: device.reflection }),
       };
     }
     case 'distance':
       return device.distance === null
-        ? { value: 'nothing', detail: name, label: `${name}, nothing in range` }
-        : {
-            value: `${device.distance} mm`,
+        ? {
+            value: words('hub.device.nothing'),
             detail: name,
-            label: `${name}, ${device.distance} millimetres`,
+            label: words('hub.device.nothingNear', { name }),
+          }
+        : {
+            value: words('check.mm', { n: device.distance }),
+            detail: name,
+            label: words('hub.device.distance', { name, n: device.distance }),
           };
-    case 'force':
+    case 'force': {
+      const force = device.force.toFixed(1);
       return {
-        value: `${device.force.toFixed(1)} N`,
-        detail: device.pressed ? `${name} · pressed` : name,
-        label: `${name}, ${device.force.toFixed(1)} newtons${device.pressed ? ', pressed' : ''}`,
+        value: `${force} N`,
+        detail: device.pressed ? words('hub.device.pressed', { name }) : name,
+        label: words(device.pressed ? 'hub.device.forcePressed' : 'hub.device.force', {
+          name,
+          force,
+        }),
       };
+    }
     case 'other':
-      return { value: '—', detail: name, label: `${name}, not read` };
+      return { value: '—', detail: name, label: words('hub.device.notRead', { name }) };
   }
 }
 
 function DeviceChip({ port, device }: { port: LivePort; device: LiveDevice | null }) {
+  const words = useWords();
   if (!device) {
+    const empty = words('hub.device.empty');
     return (
-      <li className="device-chip device-chip-empty" aria-label={`Port ${port}: empty`}>
+      <li
+        className="device-chip device-chip-empty"
+        aria-label={words('hub.device.port', { port, device: empty })}
+      >
         <span className="device-port">{port}</span>
         <span className="device-text">
-          <span className="device-value">empty</span>
+          <span className="device-value">{empty}</span>
         </span>
       </li>
     );
   }
-  const { value, detail, label } = describe(device);
+  const { value, detail, label } = describe(device, words);
   return (
     <li
       className={`device-chip device-chip-${device.kind}`}
-      aria-label={`Port ${port}: ${label}`}
+      aria-label={words('hub.device.port', { port, device: label })}
       data-port={port}
     >
       <span className="device-port">{port}</span>
@@ -161,17 +181,18 @@ function DeviceChip({ port, device }: { port: LivePort; device: LiveDevice | nul
 }
 
 function HubChip({ tilt }: { tilt: LiveReading['tilt'] }) {
+  const words = useWords();
   return (
     <li
       className="device-chip device-chip-hub"
-      aria-label={`Hub tilt: pitch ${tilt.pitch} degrees, roll ${tilt.roll} degrees`}
+      aria-label={words('hub.device.tilt', { pitch: tilt.pitch, roll: tilt.roll })}
     >
-      <span className="device-port">Hub</span>
+      <span className="device-port">{words('hub.hub')}</span>
       <span className="device-text">
         <span className="device-value">
           {tilt.pitch}° / {tilt.roll}°
         </span>
-        <span className="device-detail">tilt · pitch / roll</span>
+        <span className="device-detail">{words('hub.device.tiltDetail')}</span>
       </span>
     </li>
   );

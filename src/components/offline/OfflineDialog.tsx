@@ -3,6 +3,10 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { Dialog } from '@/components/Dialog';
+import { Say } from '@/components/Say';
+import { useLocale } from '@/hooks/useLocale';
+import type { Locale } from '@/lib/i18n/locales';
+import type { WordKey, Words } from '@/lib/i18n/words';
 import type { CheckResult, OfflineClient, OfflineView } from '@/lib/offline/client';
 import { sizeText } from '@/lib/offline/files';
 import type { WorkerStatus } from '@/lib/offline/protocol';
@@ -21,19 +25,25 @@ export function OfflineDialog({
   readonly client: OfflineClient;
   readonly onClose: () => void;
 }) {
+  const { words } = useLocale();
   return (
-    <Dialog title="MatPilot on this device" onClose={onClose} testId="offline-dialog">
+    <Dialog title={words('offline.title')} onClose={onClose} testId="offline-dialog">
       <div className="offline-dialog">
         <UpdateSection view={view} client={client} />
         <InstallSection view={view} client={client} />
         <CopySection view={view} client={client} />
         <VersionsSection view={view} client={client} />
         <p className="offline-note">
-          Going to a competition? Read{' '}
-          <Link href="/docs/grown-ups#offline-title" onClick={onClose}>
-            Without the internet
-          </Link>{' '}
-          in the Docs first.
+          <Say
+            k="offline.note"
+            slots={{
+              link: (
+                <Link href="/docs/grown-ups#offline-title" onClick={onClose}>
+                  {words('offline.noteLink')}
+                </Link>
+              ),
+            }}
+          />
         </p>
       </div>
     </Dialog>
@@ -41,21 +51,19 @@ export function OfflineDialog({
 }
 
 function UpdateSection({ view, client }: { view: OfflineView; client: OfflineClient }) {
+  const { words } = useLocale();
   if (view.updateReady) {
     return (
       <section className="offline-section offline-update" data-testid="offline-update">
-        <h3>A new version is ready</h3>
-        <p>
-          Reloading starts this page again with the new version. Stop a program that is running on
-          the hub first.
-        </p>
+        <h3>{words('offline.newReady')}</h3>
+        <p>{words('offline.reloadText')}</p>
         <button
           type="button"
           className="button button-primary"
           data-testid="offline-reload"
           onClick={() => client.applyUpdate()}
         >
-          Reload now
+          {words('offline.reloadNow')}
         </button>
       </section>
     );
@@ -63,14 +71,14 @@ function UpdateSection({ view, client }: { view: OfflineView; client: OfflineCli
   if (view.updatedElsewhere) {
     return (
       <section className="offline-section offline-update" data-testid="offline-update">
-        <h3>MatPilot was updated</h3>
-        <p>Another tab switched to the new version. This page is still the older one.</p>
+        <h3>{words('offline.updated')}</h3>
+        <p>{words('offline.otherTab')}</p>
         <button
           type="button"
           className="button button-primary"
           onClick={() => window.location.reload()}
         >
-          Reload this page
+          {words('offline.reloadPage')}
         </button>
       </section>
     );
@@ -78,9 +86,9 @@ function UpdateSection({ view, client }: { view: OfflineView; client: OfflineCli
   if (view.next?.state === 'saving') {
     return (
       <section className="offline-section">
-        <h3>A new version is being saved</h3>
+        <h3>{words('offline.nextSaving')}</h3>
         <Progress status={view.next} />
-        <p>The version you are using keeps working meanwhile.</p>
+        <p>{words('offline.meanwhile')}</p>
       </section>
     );
   }
@@ -88,6 +96,7 @@ function UpdateSection({ view, client }: { view: OfflineView; client: OfflineCli
 }
 
 function InstallSection({ view, client }: { view: OfflineView; client: OfflineClient }) {
+  const { words } = useLocale();
   let body;
   if (view.support === 'insecure') {
     const secure =
@@ -96,27 +105,26 @@ function InstallSection({ view, client }: { view: OfflineView; client: OfflineCl
         : `https://${window.location.host}${window.location.pathname}`;
     body = (
       <p>
-        This address starts with <code>http://</code>, where browsers do not install apps.{' '}
-        {secure && <a href={secure}>Open the secure address</a>} to install MatPilot or keep it for
-        use without the internet.
+        <Say k="offline.insecure" slots={{ http: <code>http://</code> }} />{' '}
+        <Say
+          k="offline.insecureOpen"
+          slots={{ link: secure && <a href={secure}>{words('offline.secureLink')}</a> }}
+        />
       </p>
     );
   } else if (view.installed) {
-    body = <p>MatPilot is installed on this device, and opens in its own window.</p>;
+    body = <p>{words('offline.installed')}</p>;
   } else if (view.canInstall) {
     body = (
       <>
-        <p>
-          MatPilot opens in its own window, like an app, and keeps a copy on this device for use
-          without the internet.
-        </p>
+        <p>{words('offline.canInstall')}</p>
         <button
           type="button"
           className="button button-primary"
           data-testid="offline-install"
           onClick={() => void client.install()}
         >
-          Install MatPilot
+          {words('offline.installButton')}
         </button>
       </>
     );
@@ -124,55 +132,50 @@ function InstallSection({ view, client }: { view: OfflineView; client: OfflineCl
     body = (
       <ul className="offline-how">
         <li>
-          <strong>Chrome or Edge</strong> (a computer, a Chromebook, Android): the install icon at
-          the right of the address bar, or Install in the browser&apos;s menu. If MatPilot is
-          already installed, open it from your apps.
+          <strong>{words('offline.how.chrome')}</strong> {words('offline.how.chromeText')}
         </li>
         <li>
-          <strong>Safari on an iPhone or iPad:</strong> Share, then Add to Home Screen. The Learn
-          course and the simulation work there; a hub needs Chrome or Edge.
+          <strong>{words('offline.how.ios')}</strong> {words('offline.how.iosText')}
         </li>
         <li>
-          <strong>Safari on a Mac:</strong> File, then Add to Dock.
+          <strong>{words('offline.how.mac')}</strong> {words('offline.how.macText')}
         </li>
       </ul>
     );
   }
   return (
     <section className="offline-section">
-      <h3>Install as an app</h3>
+      <h3>{words('offline.installTitle')}</h3>
       {body}
     </section>
   );
 }
 
-const STOPPED: Record<NonNullable<WorkerStatus['error']>, string> = {
-  network: 'the internet was lost.',
-  changed: 'a new version of MatPilot came out meanwhile. Reload the page, then try again.',
-  space: 'this device has no space left for it.',
-  other: 'something went wrong.',
+const STOPPED: Record<NonNullable<WorkerStatus['error']>, WordKey> = {
+  network: 'offline.stopped.network',
+  changed: 'offline.stopped.changed',
+  space: 'offline.stopped.space',
+  other: 'offline.stopped.other',
 };
 
 function CopySection({ view, client }: { view: OfflineView; client: OfflineClient }) {
+  const { locale, words } = useLocale();
   if (view.support !== 'yes') return null;
   const copy = view.copy;
   let body;
   if (copy === null) {
-    body = <p>Checking…</p>;
+    body = <p>{words('offline.checking')}</p>;
   } else if (copy.state === 'off') {
     body = (
       <>
-        <p>
-          Keep a copy of MatPilot on this device: every page, the compiler, the simulation, the
-          Learn course and the LEGO® parts, about {sizeText(copy.bytesTotal)}.
-        </p>
+        <p>{words('offline.keepText', { size: sizeText(copy.bytesTotal) })}</p>
         <button
           type="button"
           className="button button-primary"
           data-testid="offline-keep"
           onClick={() => void client.keep()}
         >
-          Keep on this device
+          {words('offline.keep')}
         </button>
       </>
     );
@@ -180,20 +183,18 @@ function CopySection({ view, client }: { view: OfflineView; client: OfflineClien
     body = (
       <>
         <Progress status={copy} />
-        <p>
-          {copy.state === 'paused'
-            ? 'Paused. It goes on by itself when the internet is back.'
-            : 'You can go on using MatPilot meanwhile.'}
-        </p>
+        <p>{copy.state === 'paused' ? words('offline.paused') : words('offline.goOn')}</p>
       </>
     );
   } else if (copy.state === 'stopped') {
     body = (
       <>
         <Progress status={copy} />
-        <p role="alert">Saving stopped: {STOPPED[copy.error ?? 'other']}</p>
+        <p role="alert">
+          {words('offline.stopped', { reason: words(STOPPED[copy.error ?? 'other']) })}
+        </p>
         <button type="button" className="button" onClick={() => void client.keep()}>
-          Try again
+          {words('level.tryAgain')}
         </button>
       </>
     );
@@ -201,59 +202,50 @@ function CopySection({ view, client }: { view: OfflineView; client: OfflineClien
     body = (
       <>
         <p className="offline-ready" data-testid="offline-ready">
-          ✓ Ready: MatPilot works on this device without the internet
-          {copy.built && <> (the version of {builtText(copy.built)})</>}.
+          {copy.built
+            ? words('offline.readyBuilt', { date: builtText(copy.built, locale) })
+            : words('offline.readyText')}
         </p>
-        <p>
-          Everything works without the internet except saving or loading on GitHub and the AI
-          helper. Connecting to the hub, with Bluetooth or the USB cable, needs no internet.
-        </p>
-        {view.persisted === false && (
-          <p className="offline-warn">
-            The browser may remove the copy when the device runs short of space. Installing MatPilot
-            as an app helps it keep the copy.
-          </p>
-        )}
+        <p>{words('offline.works')}</p>
+        {view.persisted === false && <p className="offline-warn">{words('offline.mayRemove')}</p>}
         <button
           type="button"
           className="button"
           data-testid="offline-remove"
           onClick={() => void client.remove()}
         >
-          Remove the copy
+          {words('offline.remove')}
         </button>
       </>
     );
   }
   return (
     <section className="offline-section">
-      <h3>Use without the internet</h3>
+      <h3>{words('offline.copyTitle')}</h3>
       {body}
     </section>
   );
 }
 
-const CHECKED: Record<CheckResult, string> = {
-  newer: 'A new version was found. It is being saved; the notice says when it is ready.',
-  newest: 'This is the newest version.',
-  offline: 'No internet: MatPilot looks again when the internet is back.',
-  failed: 'The check did not work. Try again in a moment.',
+const CHECKED: Record<CheckResult, WordKey> = {
+  newer: 'offline.checked.newer',
+  newest: 'offline.checked.newest',
+  offline: 'offline.checked.offline',
+  failed: 'offline.checked.failed',
 };
 
 /** How this device takes new versions (ADR 0024, D10), and a check by hand. */
 function VersionsSection({ view, client }: { view: OfflineView; client: OfflineClient }) {
+  const { words } = useLocale();
   const [checked, setChecked] = useState<CheckResult | 'checking' | null>(null);
   // Without the copy every new version arrives at once, as on any website.
   if (view.support !== 'yes' || view.copy === null || view.copy.state === 'off') return null;
   return (
     <section className="offline-section">
-      <h3>New versions</h3>
-      <p>
-        MatPilot looks for a new version when it opens, when you come back to it, when the internet
-        comes back, and every half hour. It saves it beside the one you are using.
-      </p>
+      <h3>{words('offline.versions')}</h3>
+      <p>{words('offline.versionsText')}</p>
       <fieldset className="offline-choice">
-        <legend>When a new version is ready</legend>
+        <legend>{words('offline.whenReady')}</legend>
         <label>
           <input
             type="radio"
@@ -263,7 +255,7 @@ function VersionsSection({ view, client }: { view: OfflineView; client: OfflineC
             checked={view.updateMode === 'ask'}
             onChange={() => client.setUpdateMode('ask')}
           />{' '}
-          Ask me first: a notice with Reload now
+          {words('offline.ask')}
         </label>
         <label>
           <input
@@ -274,7 +266,7 @@ function VersionsSection({ view, client }: { view: OfflineView; client: OfflineC
             checked={view.updateMode === 'on-open'}
             onChange={() => client.setUpdateMode('on-open')}
           />{' '}
-          Update by itself the next time MatPilot opens (never in the middle of using it)
+          {words('offline.onOpen')}
         </label>
       </fieldset>
       <button
@@ -287,11 +279,11 @@ function VersionsSection({ view, client }: { view: OfflineView; client: OfflineC
           void client.checkNow().then(setChecked);
         }}
       >
-        Check for a new version
+        {words('offline.checkNow')}
       </button>
       {checked !== null && (
         <p role="status" data-testid="update-check-result">
-          {checked === 'checking' ? 'Checking…' : CHECKED[checked]}
+          {checked === 'checking' ? words('offline.checking') : words(CHECKED[checked])}
         </p>
       )}
     </section>
@@ -299,21 +291,30 @@ function VersionsSection({ view, client }: { view: OfflineView; client: OfflineC
 }
 
 function Progress({ status }: { status: WorkerStatus }) {
+  const { words } = useLocale();
   return (
     <div className="offline-progress">
-      <progress max={100} value={percentSaved(status)} aria-label="Saved" />
-      <span>
-        {status.filesDone.toLocaleString('en')} of {status.filesTotal.toLocaleString('en')} files ·{' '}
-        {sizeText(status.bytesDone)} of {sizeText(status.bytesTotal)}
-      </span>
+      <progress max={100} value={percentSaved(status)} aria-label={words('offline.saved')} />
+      <span>{progressText(words, status)}</span>
     </div>
   );
 }
 
-function builtText(iso: string): string {
+/** "12 of 340 files · 1.2 MB of 40 MB". */
+function progressText(words: Words, status: WorkerStatus): string {
+  return words('offline.progress', {
+    files: status.filesDone.toLocaleString('en'),
+    total: status.filesTotal.toLocaleString('en'),
+    size: sizeText(status.bytesDone),
+    totalSize: sizeText(status.bytesTotal),
+  });
+}
+
+/** When the copy's version was built, in the language shown (Thai dates by Thailand's calendar). */
+function builtText(iso: string, locale: Locale): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
-  return date.toLocaleString('en-GB', {
+  return date.toLocaleString(locale === 'th' ? 'th-TH' : 'en-GB', {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
