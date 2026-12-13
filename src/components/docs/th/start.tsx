@@ -1,0 +1,67 @@
+// from: src/app/(site)/docs/page.tsx 4401caa8ef51
+
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+import { useWords } from '@/hooks/useLocale';
+import { DocsNext } from '../DocsNav';
+import { DOC_PAGES, pageAboutKey, pageTitleKey } from '../pages';
+import { Shot } from '../Shot';
+import {
+  BlocksIcon,
+  GrownUpIcon,
+  HeartIcon,
+  HubIcon,
+  LineUpIcon,
+  ListIcon,
+  MatIcon,
+  RobotIcon,
+} from '../icons';
+
+/** Each page's picture on the cards, by its address. */
+const ICONS: Readonly<Record<string, ReactNode>> = {
+  '/docs/get-started': <HubIcon />,
+  '/docs/blocks': <BlocksIcon />,
+  '/docs/every-block': <ListIcon />,
+  '/docs/robots': <RobotIcon />,
+  '/docs/mats': <MatIcon />,
+  '/docs/lines-and-walls': <LineUpIcon />,
+  '/docs/grown-ups': <GrownUpIcon />,
+  '/docs/credits': <HeartIcon />,
+};
+
+/** The Docs' first page (/docs) in Thai (ADR 0029). */
+export default function DocsHomeTh() {
+  const words = useWords();
+  return (
+    <>
+      <h1>คู่มือ MatPilot</h1>
+      <p className="home-lead">
+        MatPilot ให้คุณเขียนโปรแกรมหุ่นยนต์ LEGO® SPIKE Prime ด้วยบล็อก ได้ในเบราว์เซอร์เลย หน้าเหล่านี้สอนวิธีใช้
+        พร้อมภาพ ถ้าฮับของคุณยังไม่เคยใช้กับ MatPilot ให้เริ่มที่{' '}
+        <Link href="/docs/get-started">เริ่มต้นใช้งาน</Link>
+      </p>
+      <p>
+        MatPilot มีภาษาอังกฤษและภาษาไทย: ปุ่มภาษาที่ปลายขวาของแถบด้านบนใช้เปลี่ยนภาษา
+        และเบราว์เซอร์นี้จะจำภาษาที่คุณเลือกไว้ ถ้าคอมพิวเตอร์ตั้งเวลาเป็นเวลาประเทศไทย จะเริ่มเป็นภาษาไทยเอง ตอนนี้เมนู
+        แผนที่ด่านของหน้าเรียน และปุ่มในด่านเป็นภาษาไทยแล้ว ส่วนที่เหลือจะทยอยแปลตามมา
+      </p>
+      <Shot
+        name="blocks-page"
+        alt="หน้าบล็อก: หมวดบล็อกอยู่ทางซ้าย บล็อกอยู่ตรงกลาง และ Python อยู่ทางขวา"
+        caption="หน้าบล็อก ที่ที่คุณต่อบล็อกเป็นโปรแกรม"
+      />
+      <ul className="home-cards home-cards-links">
+        {DOC_PAGES.slice(1).map((page) => (
+          <li key={page.href}>
+            {ICONS[page.href]}
+            <h2>
+              <Link href={page.href}>{words(pageTitleKey(page))}</Link>
+            </h2>
+            <p>{words(pageAboutKey(page))}</p>
+          </li>
+        ))}
+      </ul>
+      <DocsNext from="/docs" />
+    </>
+  );
+}

@@ -78,6 +78,23 @@ describe('searching the Docs', () => {
     expect(snippetOf('Short text.', ['xyz'])).toBe('Short text.');
   });
 
+  it('finds Thai words inside a Thai sentence, marks and all (ADR 0029)', () => {
+    const thai = [
+      section('/docs/mats', 'สนาม', 'วางสนามแข่งบนหน้าจอ', 'add-title'),
+      section('/docs/robots', 'เซนเซอร์สีมองลง', 'หุ่นใช้เซนเซอร์สีอ่านเส้น', 'colour-title'),
+      section('/docs/blocks', 'แท็บ', 'บล็อกของเราเองอยู่ในแท็บ', 'tabs-title'),
+    ];
+    expect(searchDocs('เซนเซอร์', thai).map((hit) => hit.href)).toEqual([
+      '/docs/robots#colour-title',
+    ]);
+    // A vowel above its letter is part of the word: สี is not ส, which สนาม starts with.
+    expect(searchDocs('สี', thai).map((hit) => hit.href)).toEqual(['/docs/robots#colour-title']);
+    expect(searchDocs('ของเรา แท็บ', thai).map((hit) => hit.href)).toEqual([
+      '/docs/blocks#tabs-title',
+    ]);
+    expect(searchDocs('สนามแข่ง', thai)[0]?.snippet).toBe('วางสนามแข่งบนหน้าจอ');
+  });
+
   it('keeps to the most results', () => {
     const many = Array.from({ length: 30 }, (_, i) => section('/docs/x', `Motor ${i}`, ''));
     expect(searchDocs('motor', many)).toHaveLength(12);

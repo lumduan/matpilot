@@ -6,8 +6,11 @@ import type { DocSection } from './search';
 
 const HEADINGS = new Set(['H1', 'H2', 'H3']);
 
-/** The sections of a Docs page; `doc` is the page parsed, for example by DOMParser. */
-export function sectionsOfPage(doc: Document, page: string, pageTitle: string): DocSection[] {
+/**
+ * The sections of a Docs page; `doc` is the page parsed, for example by DOMParser, or an element
+ * the page was drawn in (the Docs in Thai: src/components/docs/ThaiSearch.tsx).
+ */
+export function sectionsOfPage(doc: ParentNode, page: string, pageTitle: string): DocSection[] {
   const main = doc.querySelector('.docs-main');
   if (!main) return [];
   const sections: DocSection[] = [];

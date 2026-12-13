@@ -10,6 +10,8 @@ import {
   TapIcon,
   UndoIcon,
 } from './icons';
+import { ByLocale } from './ByLocale';
+import { BlocksBasicsTh } from './th/BlocksBasicsTh';
 
 /** One thing the Blocks page does, with its picture. */
 function Item({ icon, children }: { icon: ReactNode; children: ReactNode }) {
@@ -23,9 +25,19 @@ function Item({ icon, children }: { icon: ReactNode; children: ReactNode }) {
 
 /**
  * How the Blocks page works, in short. This was the Blocks page's own introduction; it moved here
- * (the home page and the Docs) so the blocks get the whole window.
+ * (the home page and the Docs) so the blocks get the whole window. In the language shown
+ * (ADR 0029): Thai in ./th/.
  */
 export function BlocksBasics() {
+  return (
+    <ByLocale th={<BlocksBasicsTh />}>
+      <BlocksBasicsEn />
+    </ByLocale>
+  );
+}
+
+/** The English, as built on the server. */
+function BlocksBasicsEn() {
   return (
     <ul className="doc-steps doc-steps-plain">
       <Item icon={<PlayIcon />}>

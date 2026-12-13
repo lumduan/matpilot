@@ -1,5 +1,16 @@
 import { MATPILOT_SOURCE, PYBRICKS } from '@/lib/links';
 import { HeartIcon } from './icons';
+import { ByLocale } from './ByLocale';
+import { PybricksCreditTh } from './th/PybricksCreditTh';
+
+/** What MatPilot owes Pybricks, in the language shown (ADR 0029): Thai in ./th/. */
+export function PybricksCredit({ headingLevel = 2 }: { headingLevel?: 2 | 3 }) {
+  return (
+    <ByLocale th={<PybricksCreditTh headingLevel={headingLevel} />}>
+      <PybricksCreditEn headingLevel={headingLevel} />
+    </ByLocale>
+  );
+}
 
 /**
  * What MatPilot owes Pybricks, said plainly and near the top: the hub runs Pybricks, MatPilot
@@ -8,7 +19,7 @@ import { HeartIcon } from './icons';
  * Code's sponsor dialog (pybricks-code commit ea9af98d1fd0a842ed76d3a7f83767f363bc1b17,
  * src/sponsor/SponsorDialog.tsx). No Pybricks logo: using it would need their permission.
  */
-export function PybricksCredit({ headingLevel = 2 }: { headingLevel?: 2 | 3 }) {
+function PybricksCreditEn({ headingLevel }: { headingLevel: 2 | 3 }) {
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
   return (
     <section className="doc-credit" id="pybricks" aria-labelledby="pybricks-title">

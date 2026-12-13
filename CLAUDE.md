@@ -336,7 +336,15 @@ entry in [NOTICE](NOTICE).
   **Every block** (`/docs/every-block`) comes from `src/lib/blocks/reference.ts`: when you add a
   block or change its words or Python, change its entry too (`reference.test.ts` fails until it
   matches). The Docs search (`src/lib/docs/`, `useDocsSearch`) reads the Docs pages from the site
-  itself, so a new page needs only its place in `src/components/docs/pages.ts`.
+  itself, so a new page needs only its place in `src/components/docs/pages.ts` (and its
+  `docs.page.<key>` words in both tables). **The Docs are in Thai too** (ADR 0029 step 4): each
+  page's Thai twin is in `src/components/docs/th/`, shown in its place when Thai is chosen
+  (`DocsMain`), and names the English it was translated from with a fingerprint. When you change a
+  Docs page's English, or a shared part's (`BlocksBasics`, `PybricksInstall`, `PybricksInstallEv3`,
+  `PybricksCredit`, `PlaceDiagrams`), change its Thai too: `th/th.test.ts` fails, naming the file,
+  until you do and set its `// from:` fingerprint, and checks the ids, pictures, marks and links stay
+  the English's. Every block's Thai is `th/every-block.json` (`every-block.test.ts` names a changed
+  entry, and keeps every quoted block word).
   **When a change alters a page the Docs show, retake the pictures** with
   `scripts/docs-pictures/docs_pictures.py` (its docstring says how) and check the Docs' words; a
   test fails when a picture or a mark a page asks for is missing.
