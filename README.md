@@ -25,6 +25,19 @@ chose (Anthropic, OpenAI or DeepSeek) when the child presses Ask
        alt="MatPilot's highlights, drawn as a blueprint. Make it: blocks and Python, your LEGO model in 3D, tap a path. Try it: on a mat in 3D, on the real robot, drive with a controller. Learn and share: the Learn course's levels, from the first move to two robots working as a team, with stars and a certificate for each unit; make your own levels; save on GitHub; an AI helper. Anywhere: works without the internet, no account and no tracking, docs with pictures. Free and open source.">
 </p>
 
+## Watch the tour
+
+<p align="center">
+  <a href="https://youtu.be/WALiigfqwvQ">
+    <img src="docs/images/readme/demo-video.webp" width="880"
+         alt="The 3-minute tour of MatPilot on YouTube: code a robot in your browser, free, with blocks and Python, on the 3D example mat with a stack of blocks. Press to watch.">
+  </a>
+</p>
+
+A 3-minute tour on YouTube: [youtu.be/WALiigfqwvQ](https://youtu.be/WALiigfqwvQ). It speaks English
+or Thai: choose the audio track in the player's settings (the gear), and captions in either
+language.
+
 ## A tour
 
 ### Blocks and Python, side by side
