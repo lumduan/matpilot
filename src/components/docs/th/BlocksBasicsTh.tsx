@@ -40,8 +40,8 @@ export function BlocksBasicsTh() {
       </Item>
       <Item icon={<BlocksIcon />}>
         <strong>หาบล็อกตามสี</strong> ทางซ้าย: Movement, Motors, Light, Sound, Control, Conditions (if,
-        else และ switch), Sensors และอื่น ๆ หรือ<strong>พิมพ์ในช่อง Search</strong>
-        ที่ด้านบน: “wait” (หรือ “sleep”), “turn”, “colour”
+        else และ switch), Sensors และอื่น ๆ หรือ<strong>พิมพ์ในช่อง Search</strong> ที่ด้านบน: “wait” (หรือ
+        “sleep”), “turn”, “colour”
       </Item>
       <Item icon={<CodeIcon />}>
         <strong>Python</strong> แสดงโค้ดที่บล็อกของคุณสร้างขึ้น และแก้โค้ดเองก็ได้
