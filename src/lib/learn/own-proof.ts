@@ -19,6 +19,7 @@ import { checkRun, combineRuns, type TrialRun } from './check';
 import { levelTrials } from './level';
 import { isProved, ownToLevel, type OwnLevel } from './own-level';
 import { PROGRAM_BLOCK, programShape, type WorkspaceState } from './program';
+import type { Said } from './said';
 import { levelSimInput } from './run-input';
 import { scenePixels } from './scene';
 
@@ -77,8 +78,11 @@ export type ProofCheck =
   | { readonly kind: 'none' }
   /** Its maker's solution passed here, in this many blocks. */
   | { readonly kind: 'held'; readonly blocks: number }
-  /** It did not pass, and why, in words. */
-  | { readonly kind: 'failed'; readonly why: string }
+  /**
+   * It did not pass, and why, in words; and to say in the language shown, when the check said it
+   * (ADR 0029 step 2d).
+   */
+  | { readonly kind: 'failed'; readonly why: string; readonly whySaid?: Said }
   /** It could not be run to its end here (the simulation took too long on this device). */
   | { readonly kind: 'unrun' };
 
@@ -87,7 +91,11 @@ export async function checkProof(level: OwnLevel, runner: ProofRunner): Promise<
   if (!isProved(level) || !level.solution) return { kind: 'none' };
   // A predict level is proved by its own starting program, run as it is: its players predict it.
   if (level.kind === 'predict' && (!level.program || !sameProgram(level.solution, level.program))) {
-    return { kind: 'failed', why: 'its solution is not its starting program' };
+    return {
+      kind: 'failed',
+      why: 'its solution is not its starting program',
+      whySaid: { key: 'own.proof.notStart' },
+    };
   }
   const played = ownToLevel(level);
   const generated = programPython(level.solution, runner.robot);
@@ -116,11 +124,14 @@ export async function checkProof(level: OwnLevel, runner: ProofRunner): Promise<
   }
   const verdict = combineRuns(played, runs);
   if (!verdict.passed) {
-    const why =
-      verdict.ended ??
-      verdict.goals.find((goal) => !goal.ok)?.message ??
-      'it did not do every goal';
-    return { kind: 'failed', why };
+    const missed = verdict.goals.find((goal) => !goal.ok);
+    const why = verdict.ended ?? missed?.message ?? 'it did not do every goal';
+    const whySaid: Said | undefined = verdict.ended
+      ? verdict.endedSaid.length === 1
+        ? verdict.endedSaid[0]
+        : undefined
+      : (missed?.said ?? { key: 'own.proof.notEvery' });
+    return { kind: 'failed', why, ...(whySaid ? { whySaid } : {}) };
   }
   return { kind: 'held', blocks: verdict.blocks };
 }

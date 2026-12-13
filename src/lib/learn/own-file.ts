@@ -13,6 +13,7 @@ import type { Goal } from './level';
 import { OWN_BLOCKS, allowedTypes, cleanProgram, notOffered, ownBlock } from './own-blocks';
 import { guidePage, type OwnStep } from './own-guide';
 import { FUNCTION_NAME } from './own-names';
+import { say, type Said } from './said';
 import {
   OWN_ID,
   OWN_LIMITS,
@@ -47,7 +48,11 @@ export const MAX_LEVEL_FILE_BYTES = 1_000_000;
 
 export type ReadLevel =
   | { readonly ok: true; readonly level: OwnLevel }
-  | { readonly ok: false; readonly message: string };
+  /** Why not, in English, and to say in the language shown (ADR 0029 step 2d). */
+  | { readonly ok: false; readonly message: string; readonly said: Said };
+
+/** A file that cannot be read, for this reason. */
+const cannot = (said: Said): ReadLevel => ({ ok: false, message: say(said), said });
 
 /** The blocks a version 3 file brings (D14, D15): a page from before does not know them. */
 const VERSION_3_BLOCKS: readonly string[] = [
@@ -127,23 +132,19 @@ export const levelFileName = (name: string) =>
 
 export function parseLevelFile(text: string): ReadLevel {
   if (text.length > MAX_LEVEL_FILE_BYTES) {
-    return { ok: false, message: 'This file is too large to be a MatPilot level.' };
+    return cannot({ key: 'own.file.tooLarge' });
   }
   let data: unknown;
   try {
     data = JSON.parse(text);
   } catch {
-    return { ok: false, message: 'This file is not a MatPilot level (it is not JSON).' };
+    return cannot({ key: 'own.file.notJson' });
   }
   if (!isObject(data) || data.format !== LEVEL_FILE_FORMAT) {
-    return { ok: false, message: 'This file is not a MatPilot level.' };
+    return cannot({ key: 'own.file.notLevel' });
   }
   if (typeof data.version !== 'number' || data.version > LEVEL_FILE_VERSION) {
-    return {
-      ok: false,
-      message:
-        'This level was saved by a newer MatPilot. Reload the page to update, then try again.',
-    };
+    return cannot({ key: 'own.file.newer' });
   }
   return readOwnLevel(data.level);
 }
@@ -637,9 +638,10 @@ export function readOwnLevel(value: unknown, from: ReadFrom = 'file'): ReadLevel
     }
     return { ok: true, level: fitted };
   } catch (error) {
-    return {
-      ok: false,
-      message: `This level cannot be opened: ${error instanceof Bad ? error.message : 'it is damaged.'}`,
-    };
+    // What is wrong in it stays in English: a damaged or hand-edited file's details.
+    return cannot({
+      key: 'own.file.cannotOpen',
+      values: { why: error instanceof Bad ? error.message : { said: { key: 'own.file.damaged' } } },
+    });
   }
 }

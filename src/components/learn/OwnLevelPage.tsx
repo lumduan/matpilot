@@ -4,13 +4,17 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { Icon } from '@/components/Icon';
+import { Say } from '@/components/Say';
 import { StudioBrand } from '@/components/StudioNav';
+import { useLocale } from '@/hooks/useLocale';
 import { useOwnLevels, type OwnLevelsStore } from '@/hooks/useOwnLevels';
 import type { ControllerTape } from '@/lib/controller/tape';
+import type { WordKey } from '@/lib/i18n/words';
 import {
   fingerprint,
+  goalSentence,
   isProved,
-  levelProblems,
+  levelProblemsSaid,
   levelTypes,
   makerHref,
   needsProof,
@@ -24,6 +28,7 @@ import {
 import { notOffered } from '@/lib/learn/own-blocks';
 import { readOwnLevel } from '@/lib/learn/own-file';
 import { programShape, type WorkspaceState } from '@/lib/learn/program';
+import { plainNamer, say } from '@/lib/learn/said';
 import { LevelPlayer } from './LevelPlayer';
 import { LanguageMenu } from '@/components/LanguageMenu';
 
@@ -37,10 +42,11 @@ export function OwnLevelPage() {
   const id = params.get('level') ?? '';
   const trying = params.get('try') === '1';
   const store = useOwnLevels();
+  const { locale, words } = useLocale();
   const own = store.loaded ? store.get(id) : null;
   // A level a goal of which still has no zone (or that is otherwise half-made) cannot be played.
   // Its maker can try a Fix the bug or Predict level without its starting program, to make it.
-  const unfinished = own ? levelProblems(own, null, trying) : [];
+  const unfinished = own ? levelProblemsSaid(own, null, trying, locale) : [];
   if (own && unfinished.length === 0) {
     return <OwnLevelPlay key={`${own.id}-${trying}`} own={own} trying={trying} store={store} />;
   }
@@ -53,19 +59,19 @@ export function OwnLevelPage() {
       {own && (
         <div className="learn-map-body" data-testid="learn-level-unfinished">
           <div className="notice notice-warn" role="alert">
-            <p>“{own.title}” is not finished yet:</p>
+            <p>{words('own.unfinished', { title: own.title })}</p>
             <ul>
-              {unfinished.map((problem) => (
-                <li key={problem}>{problem}</li>
+              {unfinished.map((problem, index) => (
+                <li key={index}>{say(problem, plainNamer(locale))}</li>
               ))}
             </ul>
           </div>
           <div className="button-row">
             <Link href={makerHref(own.id)} className="button button-primary">
-              <Icon name="pencil" /> Finish it in the maker
+              <Icon name="pencil" /> {words('own.finish')}
             </Link>
             <Link href="/learn#your-levels" className="button">
-              Back to all levels
+              {words('level.backToAll')}
             </Link>
           </div>
         </div>
@@ -73,11 +79,10 @@ export function OwnLevelPage() {
       {store.loaded && !own && (
         <div className="learn-map-body">
           <p className="notice notice-warn" role="alert">
-            This level is not in this browser. A level someone made is opened from its file: on the
-            map, press Load a level, from this computer or from your team’s GitHub.
+            {words('own.missing')}
           </p>
           <Link href="/learn#your-levels" className="button">
-            Back to all levels
+            {words('level.backToAll')}
           </Link>
         </div>
       )}
@@ -94,12 +99,17 @@ function OwnLevelPlay({
   trying: boolean;
   store: OwnLevelsStore;
 }) {
+  const { locale, words } = useLocale();
   // The level as it was when the page opened: proving it, or giving it a starting program or a
   // recording, changes the kept level but not the one being played.
   const [level] = useState(() => ownToLevel(own));
   const [played] = useState(() => own);
   const [unproved] = useState(() => needsProof(own) && !isProved(own));
-  const [saved, setSaved] = useState<string | null>(null);
+  /** The last note of Try it, as a key of the word tables, so it follows the language shown. */
+  const [saved, setSaved] = useState<{
+    key: WordKey;
+    values?: Record<string, string | number>;
+  } | null>(null);
   /** The last pass here: its program and the recording it was driven by (D14). */
   const lastPass = useRef<{ program: WorkspaceState; tape: ControllerTape | null } | null>(null);
   const live = store.levels.find((each) => each.id === own.id) ?? own;
@@ -113,32 +123,28 @@ function OwnLevelPlay({
     fingerprint(played);
   const liveProved = isProved(live) && asPlayed(live);
   const best = liveProved ? provedBest(live) : null;
+  /** "one block", "3 blocks". */
+  const blocksWords = (n: number) => (n === 1 ? words('own.oneBlock') : words('own.blocks', { n }));
 
   /** Blocks in a program that the level does not offer (left in the editor from before). */
   const extra = (program: WorkspaceState) => notOffered(program, levelTypes(played));
 
   /**
    * The level proved by a pass, if the pass can prove it: its own blocks, a predict level's own
-   * starting program (D13), and the level's own recording (D14). Words for the note otherwise.
+   * starting program (D13), and the level's own recording (D14). The note's words otherwise.
    */
   const proofOf = async (
     latest: OwnLevel,
     program: WorkspaceState,
     tape: ControllerTape | null,
-  ): Promise<OwnLevel | string> => {
-    if (extra(program).length > 0) {
-      return 'This program has a block the level does not offer, left from before, so it cannot prove the level. Take it out and pass again.';
-    }
+  ): Promise<OwnLevel | WordKey> => {
+    if (extra(program).length > 0) return 'own.try.extra';
     if (latest.kind === 'predict') {
       const { sameProgram } = await import('@/lib/learn/own-proof');
-      if (!latest.program || !sameProgram(program, latest.program)) {
-        return 'A Predict level is proved by its starting program, run as it is. Press “Use these blocks as the starting program” first, or Start over, then choose and run it.';
-      }
+      if (!latest.program || !sameProgram(program, latest.program)) return 'own.try.predict';
     }
     if (readsController(latest) && !sameTape(tape, latest.controller)) {
-      return latest.controller
-        ? 'This run was driven by your own recording, so it proves nothing: to make it the level’s, press “Use this recording for the level”.'
-        : 'The level has no recording yet: press “Use this recording for the level”, and this pass proves it.';
+      return latest.controller ? 'own.try.ownTape' : 'own.try.noTape';
     }
     return withProof(latest, program, new Date().toISOString());
   };
@@ -149,9 +155,9 @@ function OwnLevelPlay({
     // Only for the level as tried: not when it was changed since, in another tab.
     if (!latest || !asPlayed(latest)) return;
     const proved = await proofOf(latest, program, tape);
-    if (typeof proved === 'string') setSaved(proved);
+    if (typeof proved === 'string') setSaved({ key: proved });
     else if (proved !== latest && !store.save(proved)) {
-      setSaved('This browser would not keep the proof. Allow site data, then try again.');
+      setSaved({ key: 'own.try.notKeptProof' });
     }
   };
 
@@ -159,9 +165,7 @@ function OwnLevelPlay({
     const latest = store.get(own.id);
     if (!latest || !program) return;
     if (extra(program).length > 0) {
-      setSaved(
-        'This program has a block the level does not offer, left from before. Take it out first, or offer that block in the maker.',
-      );
+      setSaved({ key: 'own.try.extraStart' });
       return;
     }
     const blocks = programShape(program).blocks.length;
@@ -171,10 +175,11 @@ function OwnLevelPlay({
     const ok = store.save({ ...latest, program, kind, updatedAt: new Date().toISOString() });
     setSaved(
       !ok
-        ? 'This browser would not keep it. Allow site data, then try again.'
-        : `Kept as the level’s starting program (${blocks === 1 ? 'one block' : `${blocks} blocks`}).${
-            kind !== latest.kind ? ' The level is now a Fix the bug level.' : ''
-          } Players start with it. Here, your own last program stays: Start over shows the starting program.`,
+        ? { key: 'own.notKeptIt' }
+        : {
+            key: 'own.try.keptStart',
+            values: { blocks, fix: kind !== latest.kind ? 1 : 0 },
+          },
     );
   };
 
@@ -186,7 +191,7 @@ function OwnLevelPlay({
     // Kept only as the file's check would read it, so the level can be kept and shared.
     const read = readOwnLevel(JSON.parse(JSON.stringify(next)));
     if (!read.ok) {
-      setSaved(`This recording cannot be kept: ${read.message}`);
+      setSaved({ key: 'own.try.badTape', values: { message: say(read.said, plainNamer(locale)) } });
       return;
     }
     let proved = false;
@@ -198,68 +203,97 @@ function OwnLevelPlay({
         next = withIt;
       }
     }
-    const moments = tape.length;
     setSaved(
       !store.save(next)
-        ? 'This browser would not keep it. Allow site data, then try again.'
-        : `Kept as the level’s recording (${moments} moments): every player’s program is driven by it.${
-            proved ? ' Your pass with it proves the level.' : ' Pass the level with it to prove it.'
-          }`,
+        ? { key: 'own.notKeptIt' }
+        : { key: 'own.try.keptTape', values: { n: tape.length, proved: proved ? 1 : 0 } },
     );
   };
 
+  /** The note of Try it, in the language shown. */
+  const savedWords = (note: NonNullable<typeof saved>): string => {
+    const values = note.values ?? {};
+    if (note.key === 'own.try.keptStart') {
+      return words('own.try.keptStart', {
+        blocks: blocksWords(Number(values.blocks)),
+        fix: values.fix ? words('own.try.nowFix') : '',
+      });
+    }
+    if (note.key === 'own.try.keptTape') {
+      return words('own.try.keptTape', {
+        n: values.n ?? 0,
+        proof: words(values.proved ? 'own.try.tapeProved' : 'own.try.tapeToProve'),
+      });
+    }
+    return words(note.key, values);
+  };
+
   const madeBy = own.madeBy.trim();
+  const yours = words('own.title');
   return (
     <LevelPlayer
       level={level}
       place={{
-        line: madeBy ? `Your levels · Made by ${madeBy}` : 'Your levels',
+        line: madeBy ? `${yours} · ${words('own.madeBy', { name: madeBy })}` : yours,
         number: null,
         next: trying
-          ? { href: makerHref(own.id), label: 'Back to the maker', icon: 'pencil' }
-          : { href: '/learn#your-levels', label: 'Back to all levels' },
+          ? { href: makerHref(own.id), label: words('own.backToMaker'), icon: 'pencil' }
+          : { href: '/learn#your-levels', label: words('level.backToAll') },
         back: trying
-          ? { href: makerHref(own.id), label: 'Back to the maker', icon: 'pencil' }
-          : { href: '/learn#your-levels', label: 'All levels' },
+          ? { href: makerHref(own.id), label: words('own.backToMaker'), icon: 'pencil' }
+          : { href: '/learn#your-levels', label: words('level.allLevels') },
         unproved,
       }}
       recordable={trying && readsController(own)}
+      goal={
+        played.goal.trim()
+          ? undefined
+          : played.kind === 'guide'
+            ? words('own.guideGoal')
+            : goalSentence(played, locale)
+      }
       note={
         trying && own.kind === 'guide' ? (
           <div className="notice notice-ok learn-try-note" data-testid="learn-try-note">
             <p>
-              <strong>Trying your guide.</strong> Tick its steps as players will. A guide needs no
-              proof: it passes when every step is ticked.
+              <strong>{words('own.try.guideTitle')}</strong> {words('own.try.guideText')}
             </p>
           </div>
         ) : trying ? (
           <div className="notice notice-ok learn-try-note" data-testid="learn-try-note">
             <p>
-              <strong>Trying your level.</strong> Pass it to show it can be done: the program you
-              pass with sets its three stars, and the fewer blocks the better.
-              {level.trials && ' It must pass every version of the mat.'}
-              {level.prediction && ' Choose the answer as a player would.'}
+              <strong>{words('own.try.title')}</strong> {words('own.try.text')}
+              {level.trials && words('own.try.versions')}
+              {level.prediction && words('own.try.choose')}
               {readsController(own) &&
                 (own.controller ? (
-                  ' Its programs are driven by its recording.'
+                  words('own.try.driven')
                 ) : (
                   <>
                     {' '}
-                    Record a drive with a controller plugged into the computer (
-                    <Icon name="controller" /> Record my own drive), and keep it for the level.
+                    <Say
+                      k="own.try.record"
+                      slots={{
+                        button: (
+                          <>
+                            <Icon name="controller" /> {words('tape.record')}
+                          </>
+                        ),
+                      }}
+                    />
                   </>
                 ))}
             </p>
             <p data-testid="learn-try-proof">
               {best !== null
-                ? `✓ Solved in ${best === 1 ? 'one block' : `${best} blocks`}: three stars at that many or fewer.`
-                : 'Not solved yet.'}
+                ? words('own.try.solved', { blocks: blocksWords(best) })
+                : words('own.try.notSolved')}
             </p>
-            {saved && <p role="status">{saved}</p>}
+            {saved && <p role="status">{savedWords(saved)}</p>}
           </div>
         ) : unproved ? (
           <p className="field-hint" data-testid="learn-unproved">
-            Its maker has not solved this level yet.
+            {words('own.unproved')}
           </p>
         ) : null
       }
@@ -275,7 +309,7 @@ function OwnLevelPlay({
                   onClick={() => keepAsStart(program)}
                   data-testid="learn-use-as-start"
                 >
-                  Use these blocks as the starting program
+                  {words('own.useStart')}
                 </button>
                 {ownTape && readsController(own) && (
                   <button
@@ -284,7 +318,7 @@ function OwnLevelPlay({
                     onClick={() => void keepRecording(ownTape)}
                     data-testid="learn-use-recording"
                   >
-                    Use this recording for the level
+                    {words('own.useTape')}
                   </button>
                 )}
               </>

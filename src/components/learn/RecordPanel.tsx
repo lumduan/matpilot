@@ -4,14 +4,16 @@ import { useEffect, useRef } from 'react';
 import { ControllerDrawing } from '@/components/blocks/ControllerPanel';
 import { Icon } from '@/components/Icon';
 import { useGamepadRecorder } from '@/hooks/useGamepad';
+import { useWords } from '@/hooks/useLocale';
+import type { WordKey } from '@/lib/i18n/words';
 import { controllerProfile } from '@/lib/controller/layout';
 import type { DriveStyle, PreviewPose } from '@/lib/controller/preview';
 import type { ControllerTape } from '@/lib/controller/tape';
 
-const STYLE_WORDS: Record<DriveStyle, string> = {
-  ONE_STICK: 'with one stick',
-  TANK: 'with two sticks (tank)',
-  RACING: 'racing style (RT go, LT back)',
+const STYLE_WORDS: Record<DriveStyle, WordKey> = {
+  ONE_STICK: 'tape.styleOne',
+  TANK: 'tape.styleTank',
+  RACING: 'tape.styleRacing',
 };
 
 /**
@@ -38,6 +40,7 @@ export function RecordPanel({
   onRecorded: (tape: ControllerTape) => void;
   onForget: () => void;
 }) {
+  const words = useWords();
   const recorder = useGamepadRecorder(style, start);
   const canvas = useRef<HTMLCanvasElement>(null);
   const { state, pose, hands } = recorder;
@@ -79,17 +82,17 @@ export function RecordPanel({
   const busy = state.kind === 'waiting' || state.kind === 'countdown' || state.kind === 'recording';
   const status =
     state.kind === 'waiting'
-      ? 'Plug the Xbox controller into this computer with a cable (or connect it by Bluetooth), then press any button on it.'
+      ? words('tape.waiting')
       : state.kind === 'countdown'
-        ? `Get ready… ${state.seconds}`
+        ? words('tape.countdown', { n: state.seconds })
         : state.kind === 'recording'
-          ? `Recording, ${(state.ms / 1000).toFixed(1)} s (2 minutes at most). Drive! Press Menu (☰) or Stop to finish.`
+          ? words('tape.recording', { s: (state.ms / 1000).toFixed(1) })
           : state.kind === 'done'
-            ? 'Recorded. Press Run: your program follows your own drive.'
-            : `Drive it yourself with the Xbox controller. Your program drives ${STYLE_WORDS[style]}, so the preview does too.`;
+            ? words('tape.done')
+            : words('tape.idle', { style: words(STYLE_WORDS[style]) });
 
   return (
-    <section className="learn-record" aria-label="Record your own drive" data-testid="learn-record">
+    <section className="learn-record" aria-label={words('tape.panel')} data-testid="learn-record">
       <p className="learn-record-status" role="status" data-testid="learn-record-status">
         {status}
       </p>
@@ -100,7 +103,7 @@ export function RecordPanel({
             width={360}
             height={Math.round((360 * heightMm) / widthMm)}
             className="learn-record-preview"
-            aria-label="A quick preview of where the robot goes"
+            aria-label={words('tape.preview')}
           />
           <ControllerDrawing
             profile={controllerProfile(null)}
@@ -116,10 +119,7 @@ export function RecordPanel({
               }
             }
           />
-          <p className="field-hint">
-            A quick preview: it does not speed up or slow down, or bump into anything. Run shows
-            exactly what the robot does.
-          </p>
+          <p className="field-hint">{words('tape.previewHint')}</p>
         </div>
       )}
       <div className="learn-record-buttons">
@@ -131,10 +131,10 @@ export function RecordPanel({
               onClick={recorder.finish}
               data-testid="learn-record-stop"
             >
-              Stop
+              {words('tape.stop')}
             </button>
             <button type="button" className="button button-small" onClick={recorder.cancel}>
-              Cancel
+              {words('learn2d.cancel')}
             </button>
           </>
         ) : (
@@ -144,7 +144,7 @@ export function RecordPanel({
             onClick={recorder.begin}
             data-testid="learn-record-start"
           >
-            <Icon name="controller" /> {own ? 'Record again' : 'Record my own drive'}
+            <Icon name="controller" /> {words(own ? 'tape.again' : 'tape.record')}
           </button>
         )}
         {own && !busy && (
@@ -157,7 +157,7 @@ export function RecordPanel({
             }}
             data-testid="learn-record-forget"
           >
-            Use the driver’s recording
+            {words('tape.useDriver')}
           </button>
         )}
       </div>

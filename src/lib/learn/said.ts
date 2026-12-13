@@ -47,6 +47,13 @@ export const ENGLISH: Namer = {
   version: (_, english) => english,
 };
 
+/**
+ * A language's namer that keeps every name as written: a made level's things and versions (ADR
+ * 0023), which are its maker's own words (ADR 0029 step 2d).
+ */
+export const plainNamer = (locale: Locale): Namer =>
+  locale === 'en' ? ENGLISH : { locale, label: (name) => name, version: (_, name) => name };
+
 /** "The robot" at the start of a sentence, in each language, and a robot's name. */
 const SUBJECT: Record<Locale, { readonly the: RegExp; readonly named: (who: string) => string }> = {
   en: { the: /^The robot\b/, named: (who) => `Robot ${who}` },

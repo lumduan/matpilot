@@ -9,6 +9,8 @@ import { Icon } from '@/components/Icon';
 import { StudioBrand } from '@/components/StudioNav';
 import { useGitHub } from '@/hooks/useGitHub';
 import { useCourseRobot } from '@/hooks/useLearn';
+import { useLocale, useWords } from '@/hooks/useLocale';
+import type { WordKey } from '@/lib/i18n/words';
 import { useOwnLevels, type OwnLevelsStore } from '@/hooks/useOwnLevels';
 import { LEVEL_FILES } from '@/lib/github/files';
 import { cleanLevelName } from '@/lib/learn/own-file';
@@ -20,7 +22,7 @@ import {
   fitScene,
   fromVersionView,
   isProved,
-  levelProblems,
+  levelProblemsSaid,
   makerHref,
   playHref,
   provedBest,
@@ -31,6 +33,7 @@ import {
   versionsOf,
   type OwnLevel,
 } from '@/lib/learn/own-level';
+import { plainNamer, say } from '@/lib/learn/said';
 import { footprint } from '@/lib/robots/shape';
 import { ROUGH_OUTLINE } from '../SceneDrawing';
 import { MatEditor } from './MatEditor';
@@ -50,6 +53,7 @@ import { LanguageMenu } from '@/components/LanguageMenu';
  */
 export function LevelMaker() {
   const id = useSearchParams().get('level') ?? '';
+  const words = useWords();
   const store = useOwnLevels();
   const level = store.loaded ? store.get(id) : null;
   return (
@@ -63,11 +67,10 @@ export function LevelMaker() {
           <MakerBar />
           <div className="learn-map-body">
             <p className="notice notice-warn" role="alert" data-testid="maker-missing">
-              This level is not in this browser. Levels you make are kept in the browser you made
-              them in: load its file on the map to bring it here.
+              {words('make.missing')}
             </p>
             <Link href="/learn#your-levels" className="button">
-              Back to all levels
+              {words('level.backToAll')}
             </Link>
           </div>
         </>
@@ -77,6 +80,7 @@ export function LevelMaker() {
 }
 
 function MakerBar({ children }: { children?: ReactNode }) {
+  const words = useWords();
   return (
     <header className="studio-bar">
       <StudioBrand current="learn" />
@@ -86,7 +90,7 @@ function MakerBar({ children }: { children?: ReactNode }) {
           className="button button-small"
           data-testid="learn-map-link"
         >
-          All levels
+          {words('level.allLevels')}
         </Link>
         {children}
       </div>
@@ -97,11 +101,11 @@ function MakerBar({ children }: { children?: ReactNode }) {
 
 type Tab = 'words' | 'mat' | 'goals' | 'blocks';
 
-const TABS: readonly (readonly [Tab, string])[] = [
-  ['mat', 'Mat'],
-  ['goals', 'Goals'],
-  ['blocks', 'Blocks'],
-  ['words', 'Words'],
+const TABS: readonly (readonly [Tab, WordKey])[] = [
+  ['mat', 'make.tab.mat'],
+  ['goals', 'make.tab.goals'],
+  ['blocks', 'make.tab.blocks'],
+  ['words', 'make.tab.words'],
 ];
 
 /** How long after the last change the level is kept, ms. */
@@ -109,6 +113,8 @@ const KEEP_AFTER_MS = 300;
 
 function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsStore }) {
   const router = useRouter();
+  const { locale, words } = useLocale();
+  const namer = plainNamer(locale);
   const github = useGitHub();
   const course = useCourseRobot();
   const outline = course.status === 'ready' ? footprint(course.robot) : ROUGH_OUTLINE;
@@ -126,8 +132,12 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
   const [keptFailed, setKeptFailed] = useState(false);
   const known = course.status === 'ready' ? outline : null;
   /** What stops it being tried; then what else stops others playing it (its starting program). */
-  const problems = levelProblems(level, known, true);
-  const toPlay = levelProblems(level, known).filter((problem) => !problems.includes(problem));
+  const problems = levelProblemsSaid(level, known, true, locale).map((said) => say(said, namer));
+  const toPlay = levelProblemsSaid(level, known, false, locale)
+    .map((said) => say(said, namer))
+    .filter((problem) => !problems.includes(problem));
+  /** "one block", "3 blocks". */
+  const blocksWords = (n: number) => (n === 1 ? words('own.oneBlock') : words('own.blocks', { n }));
   const proved = isProved(level);
   /** A guide (D16) has steps in place of a mat, goals and blocks. */
   const guide = level.kind === 'guide';
@@ -194,7 +204,7 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
           onClick={() => setDialog('save')}
           data-testid="maker-save"
         >
-          Save…
+          {words('make.save')}
         </button>
         <button
           type="button"
@@ -202,34 +212,34 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
           disabled={problems.length > 0}
           onClick={() => {
             if (keepNow()) router.push(playHref(level.id, true));
-            else
-              setNotice('This browser would not keep the level. Allow site data, then try again.');
+            else setNotice(words('own.notKept'));
           }}
           data-testid="maker-try"
         >
-          <Icon name="play" /> Try it
+          <Icon name="play" /> {words('make.try')}
         </button>
       </MakerBar>
       <div className="maker-body">
-        <section className="maker-stage" aria-label="The mat">
+        <section className="maker-stage" aria-label={words('make.theMat')}>
           <div className="maker-title-row">
             <h2>
-              <span className="learn-unit">Make a level ·</span> {level.title || 'My level'}
+              <span className="learn-unit">{words('make.heading')}</span>{' '}
+              {level.title || words('make.myLevel')}
             </h2>
             <p
               className={`maker-proof ${proved || guide ? 'maker-proof-ok' : ''}`}
               data-testid="maker-proof"
             >
               {guide
-                ? 'A guide needs no proof: players pass it by ticking every step.'
+                ? words('make.guideProof')
                 : proved
-                  ? `✓ Solved by its maker in ${provedBest(level) === 1 ? 'one block' : `${provedBest(level)} blocks`}: three stars at that many or fewer.`
-                  : 'Not solved by its maker yet: press ▶ Try it and pass it, to show it can be done.'}
+                  ? words('make.proved', { blocks: blocksWords(provedBest(level) ?? 0) })
+                  : words('make.unproved')}
             </p>
           </div>
           {guide && <StepsPanel level={level} onChange={change} />}
           <div className="maker-mat-tools" hidden={guide}>
-            <div className="maker-versions" role="group" aria-label="Versions of the mat">
+            <div className="maker-versions" role="group" aria-label={words('learn2d.versions')}>
               {versions.length > 1 &&
                 versions.map((_, index) => (
                   <button
@@ -240,7 +250,7 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
                     onClick={() => showVersion(index)}
                     data-testid={`maker-version-${index}`}
                   >
-                    {versionName(level, index)}
+                    {versionName(level, index, locale)}
                   </button>
                 ))}
               <button
@@ -249,28 +259,27 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
                 disabled={!canAddVersion}
                 title={
                   level.kind === 'predict'
-                    ? 'A Predict level has one version of the mat.'
+                    ? words('make.predictOne')
                     : versions.length >= OWN_LIMITS.versions
-                      ? `A level has up to ${OWN_LIMITS.versions} versions of the mat.`
+                      ? words('make.mostVersions', { n: OWN_LIMITS.versions })
                       : undefined
                 }
                 onClick={() => {
-                  const added = addVersion(level, version);
+                  const added = addVersion(level, version, (n) => words('own.versionN', { n }));
                   change(added.level);
                   showVersion(added.index);
                 }}
                 data-testid="maker-add-version"
               >
-                {versions.length > 1 ? '+ Another version' : '+ Another version of the mat'}
+                {words(versions.length > 1 ? 'make.anotherVersion' : 'make.anotherVersionLong')}
               </button>
             </div>
             {versions.length > 1 && (
               <p className="field-hint" data-testid="maker-versions-hint">
-                A program must pass every version. Move a card or a line on one, so a program has to
-                look, not guess. The mat’s size, grid and walls are the same on all.
+                {words('make.versionsHint')}
               </p>
             )}
-            <div className="maker-add" role="group" aria-label="Add to the mat">
+            <div className="maker-add" role="group" aria-label={words('make.add')}>
               <button
                 type="button"
                 className="button button-small"
@@ -278,7 +287,7 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
                 onClick={() => add('zone')}
                 data-testid="maker-add-zone"
               >
-                + Zone
+                {words('make.addZone')}
               </button>
               <button
                 type="button"
@@ -287,7 +296,7 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
                 onClick={() => add('road')}
                 data-testid="maker-add-road"
               >
-                + Line
+                {words('make.addLine')}
               </button>
               <button
                 type="button"
@@ -296,7 +305,7 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
                 onClick={() => add('parcel')}
                 data-testid="maker-add-parcel"
               >
-                + Parcel
+                {words('make.addParcel')}
               </button>
               <button
                 type="button"
@@ -305,7 +314,7 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
                 onClick={() => add('obstacle')}
                 data-testid="maker-add-block"
               >
-                + Block
+                {words('make.addBlock')}
               </button>
             </div>
             <MatEditor
@@ -318,15 +327,12 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
               }}
               onChange={changeView}
             />
-            <p className="field-hint">
-              Press a piece to choose it, then drag it. The robot’s blue dot turns it. Every number
-              can be typed in the Mat tab, in millimetres from the mat’s bottom-left corner.
-            </p>
+            <p className="field-hint">{words('make.matHint')}</p>
           </div>
         </section>
-        <aside className="maker-side" aria-label="The level">
+        <aside className="maker-side" aria-label={words('make.side')}>
           <div className="maker-tabs" role="tablist">
-            {TABS.filter(([value]) => !guide || value === 'words').map(([value, words]) => (
+            {TABS.filter(([value]) => !guide || value === 'words').map(([value, name]) => (
               <button
                 key={value}
                 type="button"
@@ -336,7 +342,7 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
                 onClick={() => setTab(value)}
                 data-testid={`maker-tab-${value}`}
               >
-                {words}
+                {words(name)}
                 {value === 'goals' && ` (${view.goals.length})`}
               </button>
             ))}
@@ -367,7 +373,7 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
           </div>
           {problems.length > 0 && (
             <div className="notice notice-warn" data-testid="maker-problems">
-              <p>Before it can be tried:</p>
+              <p>{words('make.beforeTry')}</p>
               <ul>
                 {problems.map((problem) => (
                   <li key={problem}>{problem}</li>
@@ -377,7 +383,7 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
           )}
           {toPlay.length > 0 && (
             <div className="notice notice-warn" data-testid="maker-to-play">
-              <p>Before others can play it:</p>
+              <p>{words('make.beforePlay')}</p>
               <ul>
                 {toPlay.map((problem) => (
                   <li key={problem}>{problem}</li>
@@ -387,8 +393,7 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
           )}
           {keptFailed && (
             <p className="notice notice-error" role="alert" data-testid="maker-not-kept">
-              This browser would not keep your last changes: its storage may be full or turned off.
-              Save the level to a file now, then delete levels you no longer need.
+              {words('make.notKeptChanges')}
             </p>
           )}
           {notice && (
@@ -408,7 +413,7 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
               }}
               data-testid="maker-copy"
             >
-              Make a copy
+              {words('make.copy')}
             </button>
             <button
               type="button"
@@ -416,12 +421,12 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
               onClick={() => setDialog('delete')}
               data-testid="maker-delete"
             >
-              Delete…
+              {words('make.delete')}
             </button>
           </div>
           {dialog === 'delete' && (
             <div className="notice notice-warn" role="alert" data-testid="maker-delete-confirm">
-              <p>Delete “{level.title}” from this browser? A file or a GitHub copy of it stays.</p>
+              <p>{words('make.deleteAsk', { title: level.title })}</p>
               <div className="button-row">
                 <button
                   type="button"
@@ -433,14 +438,14 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
                   }}
                   data-testid="maker-delete-yes"
                 >
-                  Delete it
+                  {words('make.deleteYes')}
                 </button>
                 <button
                   type="button"
                   className="button button-small"
                   onClick={() => setDialog(null)}
                 >
-                  Keep it
+                  {words('make.keep')}
                 </button>
               </div>
             </div>
@@ -449,21 +454,19 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
       </div>
       {dialog === 'save' && (
         <FileSaveDialog
-          title="Save this level"
+          title={words('make.saveTitle')}
           kind={LEVEL_FILES}
           github={github}
           id={level.id}
           name={level.title}
           maxLength={OWN_LIMITS.title}
           clean={cleanLevelName}
-          fallbackName="My level"
+          fallbackName={words('make.myLevel')}
           onRename={(title) => title !== level.title && change({ ...level, title })}
           saveToComputer={async (title) => store.exportFile({ ...level, title })}
           fileText={async (title) => store.fileText({ ...level, title })}
           publicWarning={
-            level.madeBy.trim()
-              ? `Its “Made by” name, ${level.madeBy.trim()}, goes with it: anyone can read it there.`
-              : undefined
+            level.madeBy.trim() ? words('make.public', { name: level.madeBy.trim() }) : undefined
           }
           onClose={() => setDialog(null)}
           onSetUpGitHub={() => setDialog('github')}

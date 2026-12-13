@@ -7,6 +7,7 @@
  * isReservedName). That list comes with Blockly, which the maker does not load, so the ones a
  * name here could be are kept below; `own-names.test.ts` fails when the generator gains another.
  */
+import { say, type Said } from './said';
 
 /** A name for a block of your own: as a variable's, a small letter first. */
 export const FUNCTION_NAME = /^[a-z][a-z0-9_]{0,19}$/;
@@ -229,12 +230,14 @@ export const RESERVED_NAMES: ReadonlySet<string> = new Set([
  * other names (its variables and its other blocks of your own).
  */
 export function functionNameProblem(name: string, taken: readonly string[]): string | null {
-  if (!FUNCTION_NAME.test(name)) {
-    return `“${name}”: start with a small letter, then small letters, digits or _ (up to 20).`;
-  }
-  if (RESERVED_NAMES.has(name))
-    return `“${name}” is a name Python or the robot’s program already uses.`;
-  if (taken.includes(name))
-    return `“${name}” is the name of another of the level’s blocks or variables.`;
+  const problem = functionNameProblemSaid(name, taken);
+  return problem && say(problem);
+}
+
+/** `functionNameProblem`, to say in the language shown (ADR 0029 step 2d). */
+export function functionNameProblemSaid(name: string, taken: readonly string[]): Said | null {
+  if (!FUNCTION_NAME.test(name)) return { key: 'own.name.form', values: { name } };
+  if (RESERVED_NAMES.has(name)) return { key: 'own.name.reserved', values: { name } };
+  if (taken.includes(name)) return { key: 'own.name.taken', values: { name } };
   return null;
 }

@@ -9,7 +9,6 @@ import { useLearnProgress } from '@/hooks/useLearn';
 import { useWords } from '@/hooks/useLocale';
 import type { WordKey } from '@/lib/i18n/words';
 import { LEVELS, UNITS, levelNumber } from '@/lib/learn/course';
-import { TRADEMARK_DISCLAIMER } from '@/lib/project';
 import {
   MAX_PROGRESS_FILE_BYTES,
   levelProgress,
@@ -191,7 +190,7 @@ export function LearnMap() {
                           <span className="learn-bubble-number">{levelNumber(level)}</span>{' '}
                           {shownLevel(level, levelTexts).title}
                         </span>
-                        {mine.passed && <Stars count={mine.stars} label="your best" />}
+                        {mine.passed && <Stars count={mine.stars} label="best" />}
                       </Link>
                     </li>
                   );
@@ -202,7 +201,7 @@ export function LearnMap() {
         ))}
         <OwnLevels progress={progress} />
         {/* The map shows LEGO® robots, WRO-style tables and the Xbox controller: whose marks. */}
-        <p className="muted">{TRADEMARK_DISCLAIMER}</p>
+        <p className="muted">{words('footer.trademarks')}</p>
       </div>
       {shownUnit && (
         <Certificate

@@ -3,6 +3,7 @@
 import { useCallback, useSyncExternalStore } from 'react';
 import { levelFileName, levelFileText, parseLevelFile } from '@/lib/learn/own-file';
 import { isProved, newOwnId, type OwnLevel } from '@/lib/learn/own-level';
+import { say, type Said } from '@/lib/learn/said';
 import {
   MAX_OWN_LEVELS,
   OWN_LEVELS_KEY,
@@ -23,10 +24,16 @@ import { checkLoadedProof } from './useLearn';
  * A loaded level's proof is run again before it is kept (D11).
  */
 
-/** A file opened: the level here it is, and what running its maker's solution here showed. */
+/**
+ * A file opened: the level here it is, and what running its maker's solution here showed (to say
+ * in the language shown, ADR 0029 step 2d).
+ */
 export type Imported =
-  | (Extract<Placed, { ok: true }> & { readonly proof: string | null })
+  | (Extract<Placed, { ok: true }> & { readonly proof: Said | null })
   | Extract<Placed, { ok: false }>;
+
+/** The level could not be kept in this browser. */
+const NOT_KEPT: Said = { key: 'own.notKept' };
 
 interface Snapshot {
   /** False until the page has read this browser's storage (and on the server). */
@@ -138,19 +145,14 @@ export function useOwnLevels(): OwnLevelsStore {
         (placed.levels.length !== before.length ||
           placed.levels.some((level, k) => level !== before[k]));
       if (placed.ok && changedHere && !write(placed.levels)) {
-        return {
-          ok: false,
-          message: 'This browser would not keep the level. Allow site data, then try again.',
-        };
+        return { ok: false, message: say(NOT_KEPT), said: NOT_KEPT };
       }
       if (!placed.ok) return placed;
       // The same level here, solved by its maker here, keeps its own proof.
       const keptOwn = checked.dropped && placed.was === 'same' && isProved(placed.level);
       return {
         ...placed,
-        proof: keptOwn
-          ? 'The file’s solution did not pass here, but the same level here is already solved by its maker.'
-          : checked.note,
+        proof: keptOwn ? { key: 'own.proof.keptOwn' } : checked.note,
       };
     },
     [newId],

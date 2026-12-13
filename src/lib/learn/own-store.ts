@@ -7,6 +7,7 @@
  */
 import { readOwnLevel } from './own-file';
 import { OWN_ID, fingerprint, provedBest, type OwnLevel } from './own-level';
+import { say, type Said } from './said';
 
 export const OWN_LEVELS_KEY = 'matpilot.learn.own.v1';
 export const MAX_OWN_LEVELS = 50;
@@ -74,7 +75,8 @@ export type Placed =
       readonly level: OwnLevel;
       readonly was: 'same' | 'new' | 'kept-both';
     }
-  | { readonly ok: false; readonly message: string };
+  /** Why not, in English, and to say in the language shown (ADR 0029 step 2d). */
+  | { readonly ok: false; readonly message: string; readonly said: Said };
 
 /**
  * The level here with the loaded one's proof when the loaded one is proved by fewer blocks (or it
@@ -111,10 +113,8 @@ export function placeLoaded(
   }
   const here = levels.find((each) => each.id === loaded.id);
   if (levels.length >= MAX_OWN_LEVELS) {
-    return {
-      ok: false,
-      message: `This browser keeps up to ${MAX_OWN_LEVELS} levels. Delete one to make room.`,
-    };
+    const said: Said = { key: 'own.full', values: { n: MAX_OWN_LEVELS } };
+    return { ok: false, message: say(said), said };
   }
   if (!here) return { ok: true, levels: withOwnLevel(levels, loaded), level: loaded, was: 'new' };
   let id = newId();

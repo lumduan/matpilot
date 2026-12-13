@@ -1,6 +1,7 @@
 'use client';
 
 import type { PointerEvent as ReactPointerEvent, ReactNode, Ref } from 'react';
+import { useWords } from '@/hooks/useLocale';
 import { samePiece, type Handle, type Piece } from '@/lib/learn/own-edit';
 import type { OwnStart, Outline } from '@/lib/learn/own-level';
 import { GRID_MM, GRID_RGB, MAT_RGB, ROAD_RGB, SCENE_RGB, type Scene } from '@/lib/learn/scene';
@@ -54,6 +55,7 @@ export function SceneDrawing({
   onPointerUp?: (event: ReactPointerEvent<SVGSVGElement>) => void;
   onPointerCancel?: (event: ReactPointerEvent<SVGSVGElement>) => void;
 }) {
+  const words = useWords();
   const W = scene.widthMm;
   const H = scene.heightMm;
   const sy = (y: number) => H - y;
@@ -250,7 +252,7 @@ export function SceneDrawing({
                   fill="#39424c"
                   pointerEvents="none"
                 >
-                  {zone.label} (not drawn)
+                  {words('make.notDrawn', { name: zone.label })}
                 </text>
               </g>
             );

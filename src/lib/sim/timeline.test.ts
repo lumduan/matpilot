@@ -118,8 +118,22 @@ describe('the run’s timeline', () => {
       800,
     );
     expect(groups[0]!.rows).toEqual([
-      { task: 'part_3', label: 'place 1', from: 0, to: 500, ending: 'done' },
-      { task: 'part_4', label: 'place 2', from: 0, to: 800, ending: 'running' },
+      {
+        task: 'part_3',
+        label: 'place 1',
+        labelSaid: { key: 'steps.place', values: { n: 1 } },
+        from: 0,
+        to: 500,
+        ending: 'done',
+      },
+      {
+        task: 'part_4',
+        label: 'place 2',
+        labelSaid: { key: 'steps.place', values: { n: 2 } },
+        from: 0,
+        to: 800,
+        ending: 'running',
+      },
     ]);
     expect(seconds(2449)).toBe('2.4 s');
   });
