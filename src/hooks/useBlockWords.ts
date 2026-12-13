@@ -2,19 +2,20 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { loadBlockTexts, translateWith, type BlockTexts } from '@/lib/blocks/language';
-import { useLocale } from './useLocale';
+import { useBlockLanguage } from './useBlockLanguage';
 
 /**
- * The blocks' own words (ADR 0029, step 3) in the language shown, for a page that names blocks
- * without making them (the Learn maker's list of blocks). The language's table is loaded only
- * when that language is shown; until then, and in English, a text is its English.
+ * The blocks' own words (ADR 0029, step 3) in the language the blocks speak (English until they
+ * are translated, src/lib/i18n/block-words.ts), for a page that names blocks without making them
+ * (the Learn maker's list of blocks). The language's table is loaded only when the blocks speak
+ * it; until then, and in English, a text is its English.
  */
 export function useBlockWords(): (english: string) => string {
-  const { locale } = useLocale();
+  const { blockLocale } = useBlockLanguage();
   const [texts, setTexts] = useState<BlockTexts | null>(null);
   useEffect(() => {
     let current = true;
-    loadBlockTexts(locale).then(
+    loadBlockTexts(blockLocale).then(
       (loaded) => {
         if (current) setTexts(loaded);
       },
@@ -23,9 +24,9 @@ export function useBlockWords(): (english: string) => string {
     return () => {
       current = false;
     };
-  }, [locale]);
+  }, [blockLocale]);
   return useCallback(
-    (english: string) => translateWith(locale === 'en' ? null : texts, english),
-    [locale, texts],
+    (english: string) => translateWith(blockLocale === 'en' ? null : texts, english),
+    [blockLocale, texts],
   );
 }

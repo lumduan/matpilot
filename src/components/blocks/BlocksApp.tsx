@@ -27,6 +27,7 @@ import { ControllerPanel } from './ControllerPanel';
 import { GitHubSettingsDialog } from './GitHubSettingsDialog';
 import { LoadDialog } from './LoadDialog';
 import { PythonEditPane } from './PythonEditPane';
+import { BlockWordsButton } from '@/components/BlockWordsButton';
 import { RobotPicker } from './RobotPicker';
 import { SaveDialog } from './SaveDialog';
 import { TabBar } from './TabBar';
@@ -642,12 +643,16 @@ export function BlocksApp() {
             onRename={editor.renameTab}
             onClose={editor.closeTab}
             trailing={
-              <RobotPicker
-                robot={editor.meta.robot}
-                drive={editor.program?.drive ?? null}
-                disabled={!editorReady || running || editing}
-                onChoose={(robot) => editor.setMeta({ ...editor.meta, robot })}
-              />
+              <>
+                {/* In Thai, the blocks start in English; this shows them in Thai (2026-12-14). */}
+                <BlockWordsButton />
+                <RobotPicker
+                  robot={editor.meta.robot}
+                  drive={editor.program?.drive ?? null}
+                  disabled={!editorReady || running || editing}
+                  onChoose={(robot) => editor.setMeta({ ...editor.meta, robot })}
+                />
+              </>
             }
           />
           <div className="blocks-area">

@@ -8,6 +8,7 @@ import { PythonEditPane } from '@/components/blocks/PythonEditPane';
 import { MatRun3d } from '@/components/mats/MatRun3d';
 import { RunTimeline } from './RunTimeline';
 import type { CameraView, Measured } from '@/lib/ldraw/view3d';
+import { BlockWordsButton } from '@/components/BlockWordsButton';
 import { Icon, type IconName } from '@/components/Icon';
 import { StudioBrand } from '@/components/StudioNav';
 import { HistoryButtons } from '@/components/HistoryButtons';
@@ -1250,6 +1251,8 @@ export function LevelPlayer({
             >
               <Icon name="robot" /> {words('level.realRobot')}
             </button>
+            {/* In Thai, the blocks start in English; this shows them in Thai (2026-12-14). */}
+            <BlockWordsButton />
             {actions?.(editor.state, ownTape)}
           </div>
           {editor.change && (

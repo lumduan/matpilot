@@ -33,7 +33,7 @@ import { HANDOFF_KEY, type ProgramHandoff } from '@/lib/sim/handoff';
 import { playCue, primeSound } from '@/lib/sound/player';
 import { currentTheme, subscribeTheme } from '@/lib/theme/store';
 import { downloadTextFile } from './downloadFile';
-import { useLocale } from './useLocale';
+import { useBlockLanguage } from './useBlockLanguage';
 
 /** The program in tabs (ADR 0013): `{ tabs: [{ name, workspace }], active }`. */
 const PROGRAM_STORAGE_KEY = 'matpilot.blocks.tabs.v2';
@@ -173,8 +173,9 @@ export function useBlocksEditor(
   const editor = useRef<EditorHandle | null>(null);
   const latestHints = useRef(hints);
   const latestOnProgramChange = useRef(onProgramChange);
-  // The blocks speak the language shown (ADR 0029, step 3).
-  const { locale } = useLocale();
+  // The blocks speak English, or the language shown once translated (ADR 0029, step 3, as
+  // amended on 2026-12-14: src/lib/i18n/block-words.ts).
+  const { blockLocale: locale } = useBlockLanguage();
   const latestLocale = useRef(locale);
   useEffect(() => {
     latestLocale.current = locale;

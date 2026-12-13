@@ -106,6 +106,9 @@ export function TabBar({
 
   return (
     <div className="block-tabs-bar">
+      {/* The tabs, and after them the trailing things (the program's robot, the blocks' language
+          button): on one line when they fit, else the trailing ones on a line above the tabs. */}
+      <div className="block-tabs-row">
       <div className="block-tabs" role="tablist" aria-label={words('tabs.label')}>
         {tabs.map((tab) => {
           const isActive = tab.id === active;
@@ -207,6 +210,7 @@ export function TabBar({
           <PlusIcon />
           <span className="visually-hidden">{words('tabs.new')}</span>
         </button>
+      </div>
         {trailing && <div className="block-tabs-trailing">{trailing}</div>}
       </div>
       {errorText && (

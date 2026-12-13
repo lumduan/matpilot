@@ -23,6 +23,14 @@ export const EN = {
   'history.undoTitle': 'Undo ({key})',
   'history.redo': 'Redo',
   'history.redoTitle': 'Redo ({key})',
+
+  // The blocks' words: English until translated (ADR 0029 D5 step 3, as amended 2026-12-14).
+  // The button shows only in a language other than English, so these English words are its source.
+  'blockWords.translate': 'Translate the blocks',
+  'blockWords.translateTitle':
+    'Show the blocks’ words in this language. The program stays the same, and so does its Python.',
+  'blockWords.english': 'Blocks in English',
+  'blockWords.englishTitle': 'Show the blocks’ words in English again, as they started.',
   'blocks.dismiss': 'Dismiss',
   'blocks.and': 'and',
   'blocks.count.one': '1 block',
