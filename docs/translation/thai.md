@@ -9,10 +9,14 @@ Where the words live:
 - the site's own words: `src/lib/i18n/th.ts`;
 - the Learn levels' words: `src/lib/learn/texts/th/<unit>.json`;
 - the things on the mats, as a run's check names them: `src/lib/learn/texts/th-labels.json`;
-- what a run's check says: the `check.*` and `result.*` words in `th.ts`.
+- what a run's check says: the `check.*` and `result.*` words in `th.ts`;
+- the Docs: each page's Thai twin in `src/components/docs/th/<page>.tsx`, and Every block's prose in
+  `src/components/docs/th/every-block.json`.
 
 When a level's English changes, `src/lib/learn/texts/texts.test.ts` fails, naming the level.
-Translate what changed, then set its `from` to the fingerprint the test prints.
+Translate what changed, then set its `from` to the fingerprint the test prints. The Docs work the
+same way: `src/components/docs/th/th.test.ts` names a page whose English changed (its `// from:`
+line), and `every-block.test.ts` names each Every block entry.
 
 ## Rules
 
@@ -20,9 +24,15 @@ Translate what changed, then set its `from` to the fingerprint the test prints.
   (“move forward for 450 mm”, “repeat 4 times”, “if C sees blue”), keep the block's words in
   English inside “…” and translate the sentence around them. Names a child gives (step, deliver,
   side, count) stay as they are.
-- **A button the page shows in Thai is named in Thai** (see the table). A button on a page that is
-  still English keeps its English name: Open it, Download the mat picture, Robot A, Robot B,
-  Record my own drive. A toolbox category keeps its name too (Movement).
+- **A button is named exactly as the page shows it in Thai** (`th.ts`; see "Buttons in Thai"). Since
+  2026-12-13 every page is Thai, so a Thai text names no button in English. In a sentence, put the
+  label after กด or ปุ่ม, without “…” (the quotes are for the blocks' words): กด เปิดเลย,
+  ปุ่ม จัดตรงเส้น. The Docs put it in bold instead.
+- **What keeps its English name until step 3:** the toolbox's categories (Movement, Control, …)
+  and its search box (Search), and the path list's “✓ resets”. Other programs' own words stay as
+  those programs show them: the browser's device picker (Pair, Connect), Pybricks Code's menu,
+  BrickLink Studio's menus (File → Export As), GitHub's token page (Repository access,
+  “Contents: Read and write”).
 - Keep as they are: emoji, port letters (A to F), °, WRO, RoboMission, SPIKE Prime, Pybricks,
   BrickLink Studio, LEGO, Xbox, and the controller's buttons (A, B, X, Y, LB, RB, LT, RT, Menu,
   D-pad).
@@ -63,19 +73,116 @@ Translate what changed, then set its `from` to the fingerprint the test prints.
 | "Tick each step when you have done it."            | ทำขั้นไหนเสร็จแล้ว ก็ติ๊กขั้นนั้น                             |
 | "Ask a grown-up for help with the computer steps." | ขั้นที่ใช้คอมพิวเตอร์ ให้ผู้ใหญ่ช่วยนะ                         |
 
+## Settled on 2026-12-13
+
+Five parts of the site were put into Thai on 2026-12-13, in parallel (#232, #233, #234, #236,
+#237), and some ideas got two words. Each now has one, everywhere: `th.ts`, the Docs, Every
+block, the levels' words and `th-labels.json`. The other word stays only where its sense differs.
+
+| English                               | Use                            | Not                                                            |
+| ------------------------------------- | ------------------------------ | -------------------------------------------------------------- |
+| drift (a robot's)                     | ความคลาดเคลื่อน; to be off: คลาด | ค่าคลาด                                                         |
+| pretend run, its robot                | การรันสมมุติ, หุ่นสมมุติ              | การรันจำลอง, หุ่นจำลอง (การจำลอง is the simulation itself)        |
+| gear ratio                            | อัตราทดเฟือง                     | อัตราทดเกียร์                                                     |
+| solid object (on a mat)               | สิ่งของ                          | วัตถุแข็ง, วัตถุ                                                    |
+| caliper                               | เวอร์เนียร์                       | เวอร์เนียร์คาลิปเปอร์                                               |
+| a path's reset, counted; to reset     | จุดรีเซ็ต; รีเซ็ต                   | การรีเซ็ต as a count                                             |
+| a path's move                         | ท่า (ท่าที่ 3)                     | การเคลื่อนที่, which stays for movement in general (บล็อกการเคลื่อนที่) |
+| stall (a motor)                       | ติดขัด                           | ค้าง, which stays for holding a button down (กดค้างไว้)           |
+| line up (on a line)                   | จัดตรงเส้น                       | จัดแนวกับเส้น                                                     |
+| square up on the wall                 | ชิดกำแพงให้ตรง                   | ชนกำแพงให้ตรง (ชนกำแพง stays "bump into the wall")              |
+| follow the line                       | เดินตามเส้น (its button: ตามเส้น) | วิ่งตามเส้น                                                       |
+| the level maker                       | หน้าสร้างด่าน                     | ที่สร้างด่าน                                                       |
+| certificate (the button and the page) | เกียรติบัตร                       | ใบประกาศ                                                       |
+| the Learn page, its map, its course   | หน้าเรียน; บทเรียนในหน้าเรียน       | หน้ารวมด่าน, Learn                                               |
+| recording (of a drive)                | บันทึกการขับ                      | การบันทึก, which is saving                                       |
+| version (of MatPilot, of Pybricks)    | รุ่น                             | เวอร์ชัน                                                         |
+| Load (a file)                         | เปิด                            | โหลด, which stays for a page or a part loading (กำลังโหลด…)     |
+
+## Words for the pages (2026-12-13)
+
+The site's own pages and the Docs, as chosen for steps 2d and 4 and settled above.
+
+| English                                                                    | Thai                                                                      |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Docs; Start here; Get started; Every block; Lines and walls; For grown-ups | คู่มือ; เริ่มที่นี่; เริ่มต้นใช้งาน; บล็อกทุกตัว; เส้นและกำแพง; สำหรับผู้ใหญ่                  |
+| Credits                                                                    | เครดิต                                                                     |
+| the Blocks / Robots / Mats / Learn page                                    | หน้าบล็อก / หน้าหุ่นยนต์ / หน้าสนาม / หน้าเรียน                                    |
+| Program & Monitor (the page)                                               | Program & Monitor (its name, unchanged)                                   |
+| tab, category, port, installer                                             | แท็บ, หมวด, พอร์ต, ตัวติดตั้ง                                                   |
+| firmware, firmware revision, protocol version                              | เฟิร์มแวร์, รุ่นเฟิร์มแวร์, รุ่นโปรโตคอล                                            |
+| compatibility (checks), hub probe                                          | ความเข้ากันได้ (ตรวจความเข้ากันได้), ตรวจฮับ                                     |
+| Pass, Fail, Skipped, Info, To do, Answer                                   | ผ่าน, ไม่ผ่าน, ข้าม, ข้อมูล, ยังไม่ทำ, ตอบ                                        |
+| this device; without the internet                                          | เครื่องนี้; ใช้โดยไม่มีอินเทอร์เน็ต                                                 |
+| Connection lost, Hub disconnected, No hub selected                         | การเชื่อมต่อหลุด, ฮับหลุดการเชื่อมต่อ, ยังไม่ได้เลือกฮับ                                |
+| device picker                                                              | หน้าต่างเลือกอุปกรณ์                                                           |
+| Monitor, Plotter, live values                                              | มอนิเตอร์, กราฟ, ค่าสด                                                       |
+| touch sensor, force, reflection                                            | เซนเซอร์สัมผัส, แรงกด, แสงสะท้อน                                              |
+| large / medium / small motor                                               | มอเตอร์ใหญ่ / กลาง / เล็ก                                                    |
+| tilt, pitch, roll                                                          | เอียง, ก้มเงย, ตะแคง                                                        |
+| the colours the sensor sees                                                | สีแดง, สีเหลือง, สีเขียว, สีน้ำเงิน, สีขาว, ไม่มีสี                                   |
+| block editor, toolbox                                                      | พื้นที่ต่อบล็อก, รายการบล็อก                                                     |
+| faded blocks, turned-off block                                             | บล็อกสีจาง, บล็อกที่ปิดไว้                                                       |
+| shared variable, function, timer                                           | ตัวแปรที่ใช้ร่วมกัน, ฟังก์ชัน, ตัวจับเวลา                                            |
+| whole number, remainder, case, true / false                                | จำนวนเต็ม, เศษ, กรณี, จริง / เท็จ                                             |
+| a place of “at the same time”, a “when” block's stack, radio channel       | ช่อง, ชุดบล็อก, ช่องสัญญาณ                                                     |
+| Controller (the pane), its state words                                     | จอย; ใช้งานอยู่, รออยู่, …                                                     |
+| AI helper, prompt, key, model, provider, token                             | ผู้ช่วย AI, พรอมต์, คีย์, โมเดล, ผู้ให้บริการ, โทเค็น                                |
+| repository, folder                                                         | repository (as GitHub shows it), โฟลเดอร์                                  |
+| debugger, timeline                                                         | ดีบักเกอร์, เส้นเวลา                                                          |
+| motor stop modes hold / brake / coast                                      | English, with a gloss: hold (ยึดไว้ที่เดิม), brake (เบรก), coast (ปล่อยหมุนอิสระ) |
+| gyro, physics, simulation                                                  | ไจโร, ฟิสิกส์, การจำลอง                                                      |
+| axle, axle hole, axle track, beam, pin, submodel                           | เพลา, รูเพลา, ระยะห่างล้อ, คาน, หมุด, โมเดลย่อย                                |
+| keep out (an area), path, How sure                                         | ห้ามเข้า, เส้นทาง, แม่นแค่ไหน                                                  |
+| the line's edge, crossing line, junction                                   | ขอบเส้น, เส้นขวาง, ทางแยก                                                   |
+| Where it thought it was; a line put it right                               | หุ่นคิดว่าตัวเองอยู่ตรงไหน; เส้นช่วยแก้ตำแหน่ง                                       |
+| guide (a "With the real robot" level), Your levels                         | ด่านกับหุ่นจริง, ด่านของคุณ                                                      |
+| solved by its maker; proof, prove; starting program                        | คนสร้างผ่านแล้ว; การพิสูจน์, พิสูจน์; โปรแกรมเริ่มต้น                                 |
+| a recording's moments; the driver                                          | ช่วง; คนขับ                                                                 |
+| zone (in a made level); a block on the mat (an obstacle)                   | พื้นที่; ตึก                                                                   |
+| version of the mat; Version 2; The mat                                     | สนามแบบ…; แบบที่ 2; สนามแบบแรก                                              |
+
 ## Buttons in Thai
 
-| English                                 | Thai                       |
-| --------------------------------------- | -------------------------- |
-| Run, Python                             | Run, Python (unchanged)    |
-| Measure                                 | วัดระยะ                     |
-| Start over, Robot to start              | เริ่มใหม่, หุ่นกลับที่เริ่ม          |
-| On the real robot                       | รันบนหุ่นจริง                  |
-| Step by step, Watch again               | ทีละขั้น, ดูอีกครั้ง              |
-| Whole mat, From above, Follow the robot | ทั้งสนาม, มองจากด้านบน, ตามหุ่น |
-| Set it up for real                      | จัดสนามจริง                  |
-| Make your own version of this level     | ทำด่านนี้ในแบบของเราเอง       |
-| Blocks page                             | หน้าบล็อก                    |
+Every page's buttons, as `th.ts` has them. Name a button with exactly these words.
+
+| English                                                           | Thai                                             |
+| ----------------------------------------------------------------- | ------------------------------------------------ |
+| Run, Python                                                       | Run, Python (unchanged)                          |
+| Connect hub, USB, Disconnect, Stop                                | เชื่อมต่อฮับ, USB, ตัดการเชื่อมต่อ, หยุด                  |
+| Install, Keep on this device, Reload now, Later                   | ติดตั้ง, เก็บไว้ในเครื่องนี้, โหลดใหม่เลย, ไว้ทีหลัง          |
+| Light or dark (the top bar); Auto, Light, Dark                    | สว่างหรือมืด; อัตโนมัติ, สว่าง, มืด                      |
+| Clear, Copy, Send, Resume                                         | ล้าง, คัดลอก, ส่ง, ทำต่อ                             |
+| Load, Save, Start over                                            | เปิด, บันทึก, เริ่มใหม่                                |
+| Undo, Redo                                                        | เลิกทำ, ทำซ้ำ                                      |
+| Edit, Update blocks, Cancel, OK                                   | แก้ไข, อัปเดตบล็อก, ยกเลิก, ตกลง                     |
+| Open it (a program from Learn), Hide, Dismiss                     | เปิดเลย, ซ่อน, ปิด                                  |
+| Monitor, Plotter, AI helper, Controller (the panes)               | มอนิเตอร์, กราฟ, ผู้ช่วย AI, จอย                      |
+| Ask, Forget the keys, Clear the list, How to get a token          | ถาม AI, ลืมคีย์ทั้งหมด, ล้างรายการ, วิธีรับโทเค็น          |
+| Try an example, New robot, Measure on the floor…                  | ลองตัวอย่าง, หุ่นยนต์ใหม่, วัดบนพื้นจริง…                  |
+| Make from a LEGO® model…, Turn the front round, Use these numbers | สร้างจากโมเดล LEGO®…, กลับด้านหน้า, ใช้ค่าเหล่านี้        |
+| Try it (a model's motors), Put the view back                      | ลองดู, มุมมองเดิม                                   |
+| Add a mat; the tabs Mat, Path, Run; the tools Move, Ruler, Area   | เพิ่มสนาม; สนาม, เส้นทาง, การรัน; ย้าย, ไม้บรรทัด, พื้นที่  |
+| Drive to, Back up to, Forward, Backward, Turn, Wait, Speed        | วิ่งไปที่, ถอยไปที่, เดินหน้า, ถอยหลัง, เลี้ยว, รอ, ความเร็ว |
+| To a line, Follow line, Line up, Wall                             | ไปที่เส้น, ตามเส้น, จัดตรงเส้น, กำแพง                  |
+| + Pick a line, Measure on the real mat, Read, Use these readings  | + เลือกเส้น, วัดบนสนามจริง, อ่านค่า, ใช้ค่าเหล่านี้         |
+| Run it on the mat, Send to Blocks, Add at the end of …            | รันบนสนาม, ส่งไปหน้าบล็อก, ต่อท้ายใน …                 |
+| Physics, Drive like a real robot                                  | ฟิสิกส์, วิ่งเหมือนหุ่นจริง                               |
+| Measure                                                           | วัดระยะ                                           |
+| Robot to start                                                    | หุ่นกลับที่เริ่ม                                        |
+| On the real robot                                                 | รันบนหุ่นจริง                                        |
+| Step by step, Watch again                                         | ทีละขั้น, ดูอีกครั้ง                                    |
+| Whole mat, From above, Follow the robot                           | ทั้งสนาม, มองจากด้านบน, ตามหุ่น                       |
+| Set it up for real, Download the mat picture                      | จัดสนามจริง, ดาวน์โหลดภาพสนาม                       |
+| Make your own version of this level                               | ทำด่านนี้ในแบบของเราเอง                             |
+| Certificate                                                       | เกียรติบัตร                                         |
+| Robot A, Robot B                                                  | หุ่น A, หุ่น B                                       |
+| Record my own drive, Record again, Use the driver’s recording     | บันทึกการขับของฉันเอง, บันทึกใหม่, ใช้บันทึกการขับของคนขับ   |
+| Make a level, Load a level…, Make a copy, ▶ Try it                | สร้างด่าน, เปิดด่าน…, ทำสำเนา, ▶ ลองเล่น              |
+| the level maker's tabs Mat, Goals, Blocks, Words                  | สนาม, เป้าหมาย, บล็อก, ข้อความ                      |
+| Use these blocks as the starting program                          | ใช้บล็อกเหล่านี้เป็นโปรแกรมเริ่มต้น                       |
+| Use this recording for the level                                  | ใช้บันทึกการขับนี้กับด่าน                                |
+| Blocks page                                                       | หน้าบล็อก                                          |
 
 ## Not yet the same everywhere
 
@@ -88,3 +195,28 @@ The last hint of many levels spells out the answer. The 2026-12-12 draft writes 
 
 "else" is ถ้าไม่ใช่ in some units and ไม่อย่างนั้น in others. Make them one way when the blocks
 themselves are translated (step 3), so that the hints use the blocks' Thai words.
+
+Redo is ทำซ้ำ, as in Thai software, and so is the glossary's "repeat". Decide at step 3, when the
+repeat block gets its Thai words, whether Redo keeps it.
+
+Still in English in Thai mode, and why:
+
+- **The blocks' own words (step 3):** block labels, the toolbox's categories and search box, block
+  names quoted in sentences, and messages built from them: the generator's problems and warnings,
+  the port warnings, the Mats path list's rows and “✓ resets”, the path plan's notes.
+- **The ruler's label on the mat** (“570 mm · turn left 52°”): it has no Thai key yet; the sentence
+  under the mat is Thai.
+- **Sentences composed in `src/lib/` that need restructuring first:** the LEGO model's notes, the
+  balance text and the axle check (`src/lib/ldraw/`), a run review's events (“Gripped”,
+  “Let go of”, `src/lib/sim/review.ts`), `describeDrift`, `useMatRun`'s messages, mat storage
+  errors, the detail of a damaged level file, a unit 8 recording's moment words, a guide step's
+  link label.
+- **What another program says:** the browser, the hub, MicroPython, GitHub; and the hardware test's
+  report, which is written for `docs/compatibility.md`.
+- **Built into the page:** each page's title and description, and the notes for a browser without
+  JavaScript (ADR 0029 D4).
+- **The Docs' screenshots**, taken of the English site (`docs_pictures.py` keeps UTC). Their alt
+  texts, captions and marks are Thai.
+
+When step 3 lands, change the Docs' Start here sentence (the English and its Thai twin) and the
+Thai note `home.later`: both say the blocks' words come next.

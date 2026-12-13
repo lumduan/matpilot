@@ -92,8 +92,8 @@ export function PybricksInstallTh({ headingLevel = 2 }: { headingLevel?: 2 | 3 }
           <strong>Restore official LEGO firmware</strong> ซึ่งทำแบบเดียวกันเลย
         </li>
         <li>
-          MatPilot ทดสอบกับ Pybricks v{TESTED_FIRMWARE_VERSION} ตอนเชื่อมต่อ จะแสดงเวอร์ชันที่ฮับของคุณใช้อยู่
-          และจะบอกถ้าเป็นเวอร์ชันอื่น
+          MatPilot ทดสอบกับ Pybricks v{TESTED_FIRMWARE_VERSION} ตอนเชื่อมต่อ จะแสดงรุ่นที่ฮับของคุณใช้อยู่
+          และจะบอกถ้าเป็นรุ่นอื่น
         </li>
       </ul>
     </section>

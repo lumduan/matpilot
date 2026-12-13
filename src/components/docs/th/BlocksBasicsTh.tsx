@@ -26,8 +26,9 @@ function Item({ icon, children }: { icon: ReactNode; children: ReactNode }) {
 }
 
 /**
- * ../BlocksBasics.tsx in Thai (ADR 0029). The Blocks page is still English, so its buttons,
- * categories and blocks keep their English names here (docs/translation/thai.md).
+ * ../BlocksBasics.tsx in Thai (ADR 0029). The Blocks page's buttons are named as the page shows
+ * them in Thai; its toolbox categories, search box and blocks keep their English names until the
+ * blocks are translated (step 3; docs/translation/thai.md).
  */
 export function BlocksBasicsTh() {
   return (
@@ -51,14 +52,14 @@ export function BlocksBasicsTh() {
         หนึ่งไฟล์ที่ main เรียกใช้
       </Item>
       <Item icon={<UndoIcon />}>
-        <strong>Undo</strong> (↶) ย้อนสิ่งที่เพิ่งเปลี่ยนไป
+        <strong>เลิกทำ</strong> (↶) ย้อนสิ่งที่เพิ่งเปลี่ยนไป
       </Item>
       <Item icon={<SaveIcon />}>
-        <strong>Save</strong> และ <strong>Load</strong> เก็บโปรแกรมไว้ในไฟล์ หรือใน repository บน GitHub
+        <strong>บันทึก</strong> และ <strong>เปิด</strong> เก็บโปรแกรมไว้ในไฟล์ หรือใน repository บน GitHub
         ของทีมคุณ
       </Item>
       <Item icon={<StopIcon />}>
-        <strong>Stop</strong> หยุดโปรแกรม และมอเตอร์ทุกตัวจะหยุดไปด้วย ออกจากหน้านี้หรือยกเลิกการเชื่อมต่อ
+        <strong>หยุด</strong> หยุดโปรแกรม และมอเตอร์ทุกตัวจะหยุดไปด้วย ออกจากหน้านี้หรือยกเลิกการเชื่อมต่อ
         ก็หยุดโปรแกรมเหมือนกัน ถ้าการเชื่อมต่อ Bluetooth หลุด โปรแกรมจะยังทำงานต่อบนฮับ: กดปุ่มตรงกลางของฮับเพื่อหยุด
       </Item>
       <Item icon={<PortsIcon />}>

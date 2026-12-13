@@ -1,5 +1,6 @@
 'use client';
 
+import { useWords } from '@/hooks/useLocale';
 import { useMounted } from '@/hooks/useMounted';
 
 const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform);
@@ -24,35 +25,36 @@ export function HistoryButtons({
   disabled?: boolean;
   className?: string;
 }) {
+  const words = useWords();
   const mac = useMounted() && isMac();
   const mod = mac ? '⌘' : 'Ctrl+';
   return (
     <div
       className={`history-buttons${className ? ` ${className}` : ''}`}
       role="group"
-      aria-label="Undo and redo"
+      aria-label={words('history.label')}
     >
       <button
         type="button"
         className="history-button"
         onClick={onUndo}
         disabled={disabled || !canUndo}
-        title={`Undo (${mod}Z)`}
+        title={words('history.undoTitle', { key: `${mod}Z` })}
         data-testid="undo"
       >
         <UndoIcon />
-        <span className="visually-hidden">Undo</span>
+        <span className="visually-hidden">{words('blocks.undo')}</span>
       </button>
       <button
         type="button"
         className="history-button"
         onClick={onRedo}
         disabled={disabled || !canRedo}
-        title={`Redo (${mod}${mac ? '⇧Z' : 'Y'})`}
+        title={words('history.redoTitle', { key: `${mod}${mac ? '⇧Z' : 'Y'}` })}
         data-testid="redo"
       >
         <UndoIcon redo />
-        <span className="visually-hidden">Redo</span>
+        <span className="visually-hidden">{words('history.redo')}</span>
       </button>
     </div>
   );

@@ -88,9 +88,8 @@ export function PybricksInstallEv3Th() {
         </li>
         <li>
           อยากกลับไปใช้เฟิร์มแวร์ของ LEGO ใช่ไหม? ในเมนูเครื่องมือมี{' '}
-          <strong>Restore official LEGO firmware</strong> ซึ่งทำแบบเดียวกัน และจะถามว่าเอาเวอร์ชันไหน
-          (1.09H, 1.09E หรือ MakeCode) ถ้าจะกลับไปใช้ ev3dev ให้ลงเฟิร์มแวร์ของ LEGO คืนก่อน
-          แล้วค่อยเสียบการ์ดกลับเข้าไป
+          <strong>Restore official LEGO firmware</strong> ซึ่งทำแบบเดียวกัน และจะถามว่าเอารุ่นไหน (1.09H,
+          1.09E หรือ MakeCode) ถ้าจะกลับไปใช้ ev3dev ให้ลงเฟิร์มแวร์ของ LEGO คืนก่อน แล้วค่อยเสียบการ์ดกลับเข้าไป
         </li>
         <li>
           ระหว่างที่ MatPilot ยังเขียนโปรแกรมให้ EV3 ไม่ได้ ใช้ Pybricks Code (

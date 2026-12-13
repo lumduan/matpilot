@@ -40,7 +40,8 @@ export function MeasureLineDialog({
   const [onMat, setOnMat] = useState<number | null>(null);
 
   const ready = connection.link.status === 'ready';
-  const status = programSummary(connection, runner.compiling) ?? linkSummary(connection);
+  const status =
+    programSummary(connection, runner.compiling, words) ?? linkSummary(connection, words);
   const device = port ? (live.snapshot.reading?.ports[port] ?? null) : null;
   const value = device?.kind === 'color' ? device.reflection : null;
   const reading = !ready

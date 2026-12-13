@@ -19,6 +19,10 @@ export const EN = {
   'blocks.checking': 'Checking…',
   'blocks.undo': 'Undo',
   'blocks.hide': 'Hide',
+  'history.label': 'Undo and redo',
+  'history.undoTitle': 'Undo ({key})',
+  'history.redo': 'Redo',
+  'history.redoTitle': 'Redo ({key})',
   'blocks.dismiss': 'Dismiss',
   'blocks.and': 'and',
   'blocks.count.one': '1 block',
@@ -982,8 +986,7 @@ export const EN = {
     'For grown-ups setting up. Write MicroPython yourself on {program}; testing with a real hub, the {test} walks through each check and makes a report.',
   'home.checkProgram': 'Program & Monitor',
   'home.checkTest': 'hardware test',
-  'home.later':
-    'Some parts of MatPilot are still in English only: the rest of each page will be in Thai step by step.',
+  'home.later': 'The blocks’ own words are still in English only: they will be in Thai next.',
 
   // --- Step 4: the Robots and Mats pages (ADR 0029) ------------------------------------------
   'robots.load': 'Load',
