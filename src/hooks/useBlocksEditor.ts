@@ -33,6 +33,7 @@ import { HANDOFF_KEY, type ProgramHandoff } from '@/lib/sim/handoff';
 import { playCue, primeSound } from '@/lib/sound/player';
 import { currentTheme, subscribeTheme } from '@/lib/theme/store';
 import { downloadTextFile } from './downloadFile';
+import { useLocale } from './useLocale';
 
 /** The program in tabs (ADR 0013): `{ tabs: [{ name, workspace }], active }`. */
 const PROGRAM_STORAGE_KEY = 'matpilot.blocks.tabs.v2';
@@ -172,6 +173,12 @@ export function useBlocksEditor(
   const editor = useRef<EditorHandle | null>(null);
   const latestHints = useRef(hints);
   const latestOnProgramChange = useRef(onProgramChange);
+  // The blocks speak the language shown (ADR 0029, step 3).
+  const { locale } = useLocale();
+  const latestLocale = useRef(locale);
+  useEffect(() => {
+    latestLocale.current = locale;
+  }, [locale]);
 
   useEffect(() => {
     latestOnProgramChange.current = onProgramChange;
@@ -190,44 +197,49 @@ export function useBlocksEditor(
     // Blockly's theme follows the theme shown: the menu's choice, or the device's (src/lib/theme/).
     let stopTheme: (() => void) | null = null;
     const onTheme = () => editor.current?.setDark(currentTheme() === 'dark');
-    import('@/lib/blocks/editor').then(
-      ({ createEditor }) => {
-        if (disposed) return;
-        const savedMeta = readSavedMeta();
-        setMetaState(savedMeta);
-        const handle = createEditor({
-          host: element,
-          dark: currentTheme() === 'dark',
-          // On a phone, the categories go along the top, as a Learn level's blocks do: at the
-          // side, a category's blocks opened wider than the screen and covered the workspace.
-          ...(window.matchMedia('(max-width: 599px)').matches ? { toolboxOnTop: true } : {}),
-          saved: readSavedProgram(),
-          meta: savedMeta,
-          onChange: (next, state) => {
-            setProgram(next);
-            saveProgram(state);
-          },
-          onMeta: (next) => {
-            setMetaState(next);
-            saveMeta(next);
-          },
-          onHistory: setHistory,
-          onTabs: (list, active) => setTabs({ list, active }),
-          onProgramChange: (message, said) => latestOnProgramChange.current(message, said),
-          onCue: playCue,
-        });
-        editor.current = handle;
-        handle.setPortHints(latestHints.current);
-        setRestoredStarter(handle.restoredStarter);
-        setStatus('ready');
-        stopTheme = subscribeTheme(onTheme);
-      },
-      (error: unknown) => {
-        if (disposed) return;
-        console.error('The block editor failed to load.', error);
-        setStatus('failed');
-      },
-    );
+    import('@/lib/blocks/editor')
+      .then(
+        async (module) => [module, await module.loadBlockLanguage(latestLocale.current)] as const,
+      )
+      .then(
+        ([{ createEditor }, language]) => {
+          if (disposed) return;
+          const savedMeta = readSavedMeta();
+          setMetaState(savedMeta);
+          const handle = createEditor({
+            host: element,
+            dark: currentTheme() === 'dark',
+            // On a phone, the categories go along the top, as a Learn level's blocks do: at the
+            // side, a category's blocks opened wider than the screen and covered the workspace.
+            ...(window.matchMedia('(max-width: 599px)').matches ? { toolboxOnTop: true } : {}),
+            saved: readSavedProgram(),
+            meta: savedMeta,
+            onChange: (next, state) => {
+              setProgram(next);
+              saveProgram(state);
+            },
+            onMeta: (next) => {
+              setMetaState(next);
+              saveMeta(next);
+            },
+            onHistory: setHistory,
+            onTabs: (list, active) => setTabs({ list, active }),
+            onProgramChange: (message, said) => latestOnProgramChange.current(message, said),
+            onCue: playCue,
+            language,
+          });
+          editor.current = handle;
+          handle.setPortHints(latestHints.current);
+          setRestoredStarter(handle.restoredStarter);
+          setStatus('ready');
+          stopTheme = subscribeTheme(onTheme);
+        },
+        (error: unknown) => {
+          if (disposed) return;
+          console.error('The block editor failed to load.', error);
+          setStatus('failed');
+        },
+      );
     return () => {
       disposed = true;
       stopTheme?.();
@@ -235,6 +247,23 @@ export function useBlocksEditor(
       editor.current = null;
     };
   }, [host]);
+
+  // A change of language makes the blocks again in its words; the program stays the same.
+  useEffect(() => {
+    if (status !== 'ready') return;
+    let current = true;
+    void import('@/lib/blocks/editor')
+      .then(({ loadBlockLanguage }) => loadBlockLanguage(locale))
+      .then(
+        (language) => {
+          if (current) editor.current?.setLanguage(language);
+        },
+        (error: unknown) => console.error('The blocks’ words could not be loaded.', error),
+      );
+    return () => {
+      current = false;
+    };
+  }, [locale, status]);
 
   const undo = useCallback(() => editor.current?.undo(), []);
   const redo = useCallback(() => editor.current?.redo(), []);

@@ -8,6 +8,7 @@
  * new block already names the user's motor or sensor, and a new set-up block takes the next free
  * port of the maintainer's bench layout (A, B, C motors; D colour; E distance; F touch).
  */
+import { blockText } from './language';
 import { DEVICES, DEVICE_TYPES, PORTS, type DeviceType, type PortName } from './pybricks';
 import {
   CONTROL_CONTENTS,
@@ -42,7 +43,8 @@ export interface ToolboxState {
 
 const num = (value: number) => ({ shadow: { type: 'math_number', fields: { NUM: value } } });
 const text = (value: string) => ({ shadow: { type: 'text', fields: { TEXT: value } } });
-const label = (value: string): FlyoutItem => ({ kind: 'label', text: value });
+/** A label, in the blocks' language when its flyout is made (./language.ts). */
+const label = (value: string): FlyoutItem => ({ kind: 'label', text: blockText(value) });
 const block = (type: string, extra: Record<string, unknown> = {}): FlyoutItem => ({
   kind: 'block',
   type,
@@ -106,7 +108,14 @@ function deviceRef(state: ToolboxState, type: DeviceType, field: string) {
 function missing(state: ToolboxState, type: DeviceType): FlyoutItem[] {
   return state.devices.some((device) => device.type === type)
     ? []
-    : [label(`No ${DEVICES[type].label} set up yet: add one under Setup first.`)];
+    : [
+        {
+          kind: 'label',
+          text: blockText('No {device} set up yet: add one under Setup first.', {
+            device: blockText(DEVICES[type].label),
+          }),
+        },
+      ];
 }
 
 export function outputFlyout(state: ToolboxState): FlyoutItem[] {

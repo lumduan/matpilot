@@ -9,6 +9,7 @@
 import type * as Blockly from 'blockly/core';
 import { portsWith, type PortHints } from './fields/hints';
 import { formatMotorSet, splitPair } from './fields/port';
+import { blockText } from './language';
 import { SMILE_MATRIX } from './fields/matrix-value';
 import { PORTS, STALL_STRENGTH_DEFAULT, type PortName } from './pybricks';
 import { SHADOW } from './simple-definitions';
@@ -39,7 +40,11 @@ const steering = (value: number) => ({
 const percent = (value: number) => ({
   shadow: { type: SHADOW.percent, fields: { PERCENT: value } },
 });
-const label = (value: string): FlyoutItem => ({ kind: 'label', text: value });
+/**
+ * A label, in the blocks' language when its flyout is made (./language.ts); the fixed contents
+ * below are put in the language with the toolbox (`localizeToolbox`).
+ */
+const label = (value: string): FlyoutItem => ({ kind: 'label', text: blockText(value) });
 const block = (type: string, extra: Record<string, unknown> = {}): FlyoutItem => ({
   kind: 'block',
   type,

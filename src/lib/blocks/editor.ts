@@ -11,6 +11,10 @@
  * wherever the blocks were copied (./clipboard.ts). A tab's Python can be edited and turned back
  * into its blocks (ADR 0014, ./from-python/tab.ts): that is also a change undone from the notice.
  *
+ * The blocks speak the language shown (ADR 0029, step 3; ./language.ts). When it changes, every
+ * tab's blocks are made again from the same program, so nothing in the program changes, and each
+ * tab keeps its Undo history, scroll and zoom.
+ *
  * Browser-only: import it lazily (src/hooks/useBlocksEditor.ts).
  */
 import * as Blockly from 'blockly/core';
@@ -34,7 +38,15 @@ import { say, type Said } from '../learn/said';
 import { NEW_PROGRAM_META, sameMeta, type ProgramMeta } from './program-meta';
 import { sameRobot } from '../robots/profile';
 import { DEVICE_TYPES, type DeviceType } from './pybricks';
-import { ensureRequiredBlocks, registerBlocks } from './register';
+import { blockText, localizeToolbox } from './language';
+import {
+  ENGLISH_BLOCKS,
+  applyBlockLanguage,
+  ensureRequiredBlocks,
+  registerBlocks,
+  remakeBlocks,
+  type BlockLanguage,
+} from './register';
 import { registerSearchCategory } from './search';
 import { watchBlockSounds } from './sound-events';
 import type { BlockCue } from '../sound/block-cues';
@@ -81,6 +93,8 @@ import {
   type FlyoutItem,
   type ToolboxState,
 } from './toolbox';
+
+export { loadBlockLanguage, type BlockLanguage } from './register';
 
 /** Where Blockly's images and cursors are served from (scripts/vendor-assets.mjs). */
 export const BLOCKLY_MEDIA_PATH = '/vendor/blockly-media/';
@@ -144,6 +158,8 @@ export interface EditorOptions {
   readonly generate?: Omit<GenerateOptions, 'robot'>;
   /** Hears the small sound each change to the blocks makes (./sound-events.ts). */
   readonly onCue?: (cue: BlockCue) => void;
+  /** The blocks' language (`loadBlockLanguage`); English when not given. */
+  readonly language?: BlockLanguage;
 }
 
 export interface EditorHistory {
@@ -157,6 +173,11 @@ export interface EditorHandle {
   /** `true` when the saved program could not be loaded and the starter was used instead. */
   readonly restoredStarter: boolean;
   setDark(dark: boolean): void;
+  /**
+   * Shows the blocks in another language (ADR 0029): every tab's blocks are made again, the same
+   * program, in its words. Field values, the program and its Python do not change.
+   */
+  setLanguage(language: BlockLanguage): void;
   /** Changes how the Python is made (`EditorOptions.generate`), and makes it again. */
   setGenerate(generate: Omit<GenerateOptions, 'robot'>): void;
   /** What the hub says is plugged into each port, for the port pickers and new blocks. */
@@ -270,7 +291,7 @@ function tabSetupFlyout(workspace: Blockly.Workspace): FlyoutItem[] {
     : [
         {
           kind: 'label',
-          text: 'Devices are set up in the main tab. Blocks in every tab can use them.',
+          text: blockText('Devices are set up in the main tab. Blocks in every tab can use them.'),
         },
       ];
 }
@@ -337,6 +358,8 @@ function checkLoads(tabs: readonly ProgramTabState[]): void {
 }
 
 export function createEditor(options: EditorOptions): EditorHandle {
+  let language = options.language ?? ENGLISH_BLOCKS;
+  applyBlockLanguage(language);
   registerBlocks();
   registerSearchCategory();
   registerClipboard();
@@ -516,15 +539,19 @@ export function createEditor(options: EditorOptions): EditorHandle {
     },
   };
 
+  /** The toolbox (a Learn level's blocks, or the categories) in the blocks' language. */
+  const toolboxDefinition = () =>
+    localizeToolbox(
+      options.toolbox ? { kind: 'flyoutToolbox', contents: options.toolbox } : TOOLBOX,
+    ) as unknown as Blockly.utils.toolbox.ToolboxDefinition;
+
   const createTab = (id: string, name: string): Tab => {
     const element = document.createElement('div');
     element.className = 'blocks-tab';
     element.dataset.tab = id;
     options.host.append(element);
     const workspace = Blockly.inject(element, {
-      toolbox: (options.toolbox
-        ? { kind: 'flyoutToolbox', contents: options.toolbox }
-        : TOOLBOX) as unknown as Blockly.utils.toolbox.ToolboxDefinition,
+      toolbox: toolboxDefinition(),
       theme: dark ? themes.dark : themes.light,
       ...(options.toolboxOnTop ? { horizontalLayout: true, toolboxPosition: 'start' } : {}),
       renderer: 'zelos',
@@ -624,12 +651,7 @@ export function createEditor(options: EditorOptions): EditorHandle {
     // A fixed toolbox (a Learn level's) was drawn before the program's variables were loaded, so
     // its variable blocks would name a variable Blockly made up ("set i to"): draw it again now.
     if (options.toolbox) {
-      for (const tab of tabs) {
-        tab.workspace.updateToolbox({
-          kind: 'flyoutToolbox',
-          contents: options.toolbox,
-        } as unknown as Blockly.utils.toolbox.ToolboxDefinition);
-      }
+      for (const tab of tabs) tab.workspace.updateToolbox(toolboxDefinition());
     }
     syncDeviceVariables(tabs);
     syncSharedVariables(programTabs);
@@ -672,6 +694,22 @@ export function createEditor(options: EditorOptions): EditorHandle {
       if (next === dark) return;
       dark = next;
       for (const tab of tabs) tab.workspace.setTheme(next ? themes.dark : themes.light);
+    },
+    setLanguage(next) {
+      if (next === language) return;
+      language = next;
+      hidePopups();
+      applyBlockLanguage(next);
+      for (const tab of tabs) {
+        const wasReadOnly = tab.workspace.isReadOnly();
+        tab.workspace.setIsReadOnly(false);
+        remakeBlocks(tab.workspace);
+        tab.workspace.setIsReadOnly(wasReadOnly);
+        tab.workspace.updateToolbox(toolboxDefinition());
+      }
+      // The steps' marks were on the old blocks (ADR 0028); the page shows them again.
+      stepped = [];
+      update();
     },
     setGenerate(next) {
       generateOptions = next;

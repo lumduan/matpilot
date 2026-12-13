@@ -54,6 +54,7 @@ import {
   type LineEdge,
 } from '../robots/line-program';
 import { WALL_NAMES, WALL_SECONDS_DEFAULT, squareOnWallHelper } from '../robots/wall-program';
+import { blockText } from './language';
 
 /** "set movement speed": shared with a path drawn on the mat (../robots/drive-program.ts). */
 const SET_MOVEMENT_SPEED = movementSpeedHelper(ROBOT.robot);
@@ -284,7 +285,9 @@ export function registerSimpleGenerators(): void {
     if (twice) {
       blockProblem(
         block,
-        `Motor ${twice.port} is in this block twice. Choose another port for one of them.`,
+        blockText('Motor {port} is in this block twice. Choose another port for one of them.', {
+          port: twice.port,
+        }),
       );
     }
     return motors.map((motor) => ({

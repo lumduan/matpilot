@@ -18,6 +18,7 @@ import * as Blockly from 'blockly/core';
 import { Order, pythonGenerator } from 'blockly/python';
 import { ICONS } from './fields/images';
 import { INDENT } from './generator-context';
+import { blockText } from './language';
 import { hatMark } from './step-marks';
 import {
   MAIN_TAB_ID,
@@ -222,12 +223,14 @@ const DEFINE_BLOCK = {
     this.inputs_ = [];
     this.appendDummyInput('HEAD')
       .appendField(new Blockly.FieldImage(ICONS.function, 24, 24, ''), 'ICON')
-      .appendField('define', 'DEFINE')
+      .appendField(blockText('define'), 'DEFINE')
       .appendField(new Blockly.FieldTextInput(NEW_FUNCTION_NAME, functionNameValidator), 'NAME');
     this.appendStatementInput('DO');
     this.setStyle(FUNCTION_DEFINE_STYLE);
     this.setTooltip(
-      'A block of your own. Name it, add inputs with ⊕, and put blocks inside. Use it from the Functions blocks, in this tab or in another.',
+      blockText(
+        'A block of your own. Name it, add inputs with ⊕, and put blocks inside. Use it from the Functions blocks, in this tab or in another.',
+      ),
     );
     this.updateShape_();
   },
@@ -248,7 +251,7 @@ const DEFINE_BLOCK = {
         head.removeField(name, true);
       }
     }
-    if (this.inputs_.length > 0) head.appendField('with', 'WITH');
+    if (this.inputs_.length > 0) head.appendField(blockText('with'), 'WITH');
     for (const input of this.inputs_) {
       head.appendField(
         new Blockly.FieldTextInput(input.name, inputNameValidator),
@@ -257,13 +260,15 @@ const DEFINE_BLOCK = {
     }
     if (this.inputs_.length < MAX_FUNCTION_INPUTS) {
       head.appendField(
-        new Blockly.FieldImage(ADD_PICTURE, 20, 20, 'Add an input', () => addInput(this)),
+        new Blockly.FieldImage(ADD_PICTURE, 20, 20, blockText('Add an input'), () =>
+          addInput(this),
+        ),
         'ADD',
       );
     }
     if (this.inputs_.length > 0) {
       head.appendField(
-        new Blockly.FieldImage(REMOVE_PICTURE, 20, 20, 'Remove the last input', () =>
+        new Blockly.FieldImage(REMOVE_PICTURE, 20, 20, blockText('Remove the last input'), () =>
           removeInput(this),
         ),
         'REMOVE',
@@ -284,7 +289,7 @@ const DEFINE_BLOCK = {
     for (const tab of programTabsOf(this.workspace)) {
       if (tab.id === own.id) continue;
       options.push({
-        text: `Move to the tab “${tab.name}”`,
+        text: blockText('Move to the tab “{tab}”', { tab: tab.name }),
         enabled: true,
         callback: () => actions.moveToTab(this, tab.id),
       });
@@ -387,8 +392,11 @@ const CALL_BLOCK = {
         this.getFieldValue('FUNC') as string,
       );
       return info
-        ? `Runs the blocks in “define ${info.name}” (tab ${info.tab.name}), then carries on.`
-        : `Runs a function of your own.`;
+        ? blockText('Runs the blocks in “define {name}” (tab {tab}), then carries on.', {
+            name: info.name,
+            tab: info.tab.name,
+          })
+        : blockText('Runs a function of your own.');
     });
   },
   saveExtraState(this: CallBlock) {
@@ -439,7 +447,9 @@ const INPUT_BLOCK = {
     this.setOutput(true);
     this.setStyle(FUNCTION_STYLE);
     this.setTooltip(
-      'An input of a function of your own: the value the call block gives it. Use it inside that function’s “define” block.',
+      blockText(
+        'An input of a function of your own: the value the call block gives it. Use it inside that function’s “define” block.',
+      ),
     );
   },
   saveExtraState(this: InputBlock) {
@@ -639,7 +649,12 @@ export function functionProblems(
       problems.push({
         tabId: info.tab.id,
         blockId: info.id,
-        message: `“${info.name}” has an input whose name Python cannot use. Rename the input.`,
+        message: blockText(
+          '“{name}” has an input whose name Python cannot use. Rename the input.',
+          {
+            name: info.name,
+          },
+        ),
       });
     }
     const twin = byName.get(info.name);
@@ -647,7 +662,10 @@ export function functionProblems(
       problems.push({
         tabId: info.tab.id,
         blockId: info.id,
-        message: `Two functions are called “${info.name}” (tabs ${twin.tab.name} and ${info.tab.name}). Rename one.`,
+        message: blockText(
+          'Two functions are called “{name}” (tabs {first} and {second}). Rename one.',
+          { name: info.name, first: twin.tab.name, second: info.tab.name },
+        ),
       });
     } else {
       byName.set(info.name, info);
@@ -656,7 +674,9 @@ export function functionProblems(
       problems.push({
         tabId: info.tab.id,
         blockId: info.id,
-        message: `“${info.name}” is also the name of a tab. Rename the function or the tab.`,
+        message: blockText('“{name}” is also the name of a tab. Rename the function or the tab.', {
+          name: info.name,
+        }),
       });
     }
   }
@@ -670,19 +690,28 @@ export function functionProblems(
         problems.push({
           tabId: tab.id,
           blockId: block.id,
-          message: `There is no function “${name}” any more. Remove this block, or tap its name to choose another.`,
+          message: blockText(
+            'There is no function “{name}” any more. Remove this block, or tap its name to choose another.',
+            { name },
+          ),
         });
       } else if (!info.enabled) {
         problems.push({
           tabId: tab.id,
           blockId: block.id,
-          message: `The function “${name}” is turned off. Turn its “define” block back on.`,
+          message: blockText(
+            'The function “{name}” is turned off. Turn its “define” block back on.',
+            { name },
+          ),
         });
       } else if (info.tab.id === mainId && tab.id !== mainId) {
         problems.push({
           tabId: tab.id,
           blockId: block.id,
-          message: `“${name}” is in the main tab, so other tabs cannot use it. Move it to a tab: right-click its “define” block.`,
+          message: blockText(
+            '“{name}” is in the main tab, so other tabs cannot use it. Move it to a tab: right-click its “define” block.',
+            { name },
+          ),
         });
       }
     }
@@ -694,13 +723,19 @@ export function functionProblems(
         problems.push({
           tabId: tab.id,
           blockId: block.id,
-          message: `“${input.input_.name}” is an input of a function. Use it inside that function’s “define” block.`,
+          message: blockText(
+            '“{name}” is an input of a function. Use it inside that function’s “define” block.',
+            { name: input.input_.name },
+          ),
         });
       } else if (!definition.inputs_.some((item) => item.id === input.input_.id)) {
         problems.push({
           tabId: tab.id,
           blockId: block.id,
-          message: `“${definition.getFieldValue('NAME') as string}” has no input “${input.input_.name}”. Use one of its own inputs.`,
+          message: blockText('“{name}” has no input “{input}”. Use one of its own inputs.', {
+            name: definition.getFieldValue('NAME') as string,
+            input: input.input_.name,
+          }),
         });
       }
     }
@@ -710,7 +745,10 @@ export function functionProblems(
 
 // --- Toolbox ---------------------------------------------------------------------------------
 
-const label = (text: string): FlyoutItem => ({ kind: 'label', text });
+const label = (text: string, values?: Record<string, string>): FlyoutItem => ({
+  kind: 'label',
+  text: blockText(text, values),
+});
 
 /** A call block for the toolbox. */
 function callItem(info: FunctionInfo): FlyoutItem {
@@ -744,7 +782,7 @@ export function functionsFlyout(workspace: Blockly.Workspace): FlyoutItem[] {
   ];
   const own = functions.filter((info) => info.tab.id === tab.id);
   if (own.length > 0) {
-    items.push(label(tab.id === main?.id ? 'Functions in main' : `Functions in this tab`));
+    items.push(label(tab.id === main?.id ? 'Functions in main' : 'Functions in this tab'));
     items.push(...own.map(callItem));
     const inputs = own.flatMap((info) => info.inputs.map((input) => ({ info, input })));
     if (inputs.length > 0) {
@@ -762,7 +800,7 @@ export function functionsFlyout(workspace: Blockly.Workspace): FlyoutItem[] {
     if (other.id === tab.id || other.id === main?.id) continue;
     const theirs = functions.filter((info) => info.tab.id === other.id);
     if (theirs.length === 0) continue;
-    items.push(label(`From the tab “${other.name}”`));
+    items.push(label('From the tab “{tab}”', { tab: other.name }));
     items.push(...theirs.map(callItem));
   }
   if (tab.id !== main?.id && functions.some((info) => info.tab.id === main?.id)) {

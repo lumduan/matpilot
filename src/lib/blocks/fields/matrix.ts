@@ -13,6 +13,7 @@ import {
   matrixLevels,
   SMILE_MATRIX,
 } from './matrix-value';
+import { blockText } from '../language';
 
 const CELL = 5;
 const GAP = 1.5;
@@ -88,7 +89,7 @@ export class FieldMatrix extends Blockly.Field<string> {
 
   protected override getText_(): string {
     const lit = matrixLevels(this.getValue() ?? BLANK_MATRIX).filter((level) => level > 0).length;
-    return `picture, ${lit} of 25 lights on`;
+    return blockText('picture, {n} of 25 lights on', { n: lit });
   }
 
   protected override showEditor_(): void {
@@ -119,7 +120,11 @@ export class FieldMatrix extends Blockly.Field<string> {
       cell.setAttribute('aria-pressed', String(level > 0));
       cell.setAttribute(
         'aria-label',
-        `row ${Math.floor(index / MATRIX_SIZE) + 1}, column ${(index % MATRIX_SIZE) + 1}, ${level === 0 ? 'off' : `${level * 10} percent`}`,
+        blockText('row {row}, column {column}, {level}', {
+          row: Math.floor(index / MATRIX_SIZE) + 1,
+          column: (index % MATRIX_SIZE) + 1,
+          level: level === 0 ? blockText('off') : blockText('{n} percent', { n: level * 10 }),
+        }),
       );
     };
     const setCell = (index: number, level: number) => {
@@ -186,7 +191,7 @@ export class FieldMatrix extends Blockly.Field<string> {
       const levelButton = htmlEl('button', {
         type: 'button',
         class: 'mp-matrix-level',
-        'aria-label': `brightness ${level * 10} percent`,
+        'aria-label': blockText('brightness {n} percent', { n: level * 10 }),
       });
       levelButton.style.background = lightColour(level);
       levelButton.addEventListener('click', () => {

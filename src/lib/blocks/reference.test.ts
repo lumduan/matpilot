@@ -12,7 +12,14 @@ import {
   type BlockReference,
   type BlockShape,
 } from './reference';
-import { loadWorkspace, registerBlocks } from './register';
+import {
+  ENGLISH_BLOCKS,
+  applyBlockLanguage,
+  loadBlockLanguage,
+  loadWorkspace,
+  registerBlocks,
+} from './register';
+import TH from './texts/th.json';
 import { blockWords, normalise } from './search';
 import { SHARED_BLOCKS, SHARED_VARIABLE_TYPE } from './shared';
 import {
@@ -216,6 +223,9 @@ const PROGRAM_BLOCKS = new Set([
   FUNCTION_BLOCKS.input,
 ]);
 
+/** The program the start block's, variables' and functions' words are read from. */
+let PROGRAM_WORDS: object = {};
+
 /** Blocks that change only the program's Config. */
 const CONFIG_ONLY = new Set(['mp_move_motors', 'mp_move_wheels']);
 
@@ -322,7 +332,7 @@ describe('every block, explained', () => {
     const workspace = new Blockly.Workspace();
     opened.push(workspace);
     linkTab(workspace, () => [{ id: MAIN_TAB_ID, name: 'main', workspace }], null);
-    loadWorkspace(workspace, {
+    PROGRAM_WORDS = {
       blocks: {
         languageVersion: 0,
         blocks: [{ type: 'mp_program', x: 0, y: 0, next: { block: chain(program) } }, square],
@@ -331,7 +341,8 @@ describe('every block, explained', () => {
         { name: 'count', id: 'v-count', type: '' },
         { name: 'laps', id: 's-laps', type: SHARED_VARIABLE_TYPE },
       ],
-    });
+    };
+    loadWorkspace(workspace, PROGRAM_WORDS);
     const texts = workspace.getAllBlocks(false).map((made) => [made.type, made.toString()]);
     for (const { block } of referenceEntries()) {
       if (!PROGRAM_BLOCKS.has(block.type)) continue;
@@ -340,6 +351,56 @@ describe('every block, explained', () => {
         shown.some((text) => inOrder(block.words, text)),
         `${block.type}: “${block.words}” in ${JSON.stringify(shown)}`,
       ).toBe(true);
+    }
+  });
+
+  it('says each block’s own words in Thai, for the Docs in Thai (ADR 0029, step 3)', async () => {
+    const reference: Record<string, string> = TH.reference;
+    expect(Object.keys(reference).sort()).toEqual(
+      referenceEntries()
+        .map(({ block }) => entryId(block))
+        .sort(),
+    );
+    // The toolbox block of each entry, found by its English words.
+    const items = toolboxItems();
+    const itemOf = new Map(
+      referenceEntries()
+        .filter(({ block }) => !PROGRAM_BLOCKS.has(block.type))
+        .map(({ block }) => [entryId(block), toolboxBlockFor(block, items)!] as const),
+    );
+    applyBlockLanguage(await loadBlockLanguage('th'));
+    try {
+      const workspace = new Blockly.Workspace();
+      opened.push(workspace);
+      for (const [id, item] of itemOf) {
+        const { kind: _kind, ...state } = item;
+        void _kind;
+        const made = Blockly.serialization.blocks.append(
+          state as unknown as Blockly.serialization.blocks.State,
+          workspace,
+        );
+        const text = made.toString(undefined, '…');
+        expect(inOrder(reference[id]!, text), `${id}: “${reference[id]}” in “${text}”`).toBe(true);
+      }
+      // The start block, variables and functions, in a program.
+      const program = new Blockly.Workspace();
+      opened.push(program);
+      linkTab(program, () => [{ id: MAIN_TAB_ID, name: 'main', workspace: program }], null);
+      loadWorkspace(program, PROGRAM_WORDS);
+      for (const { block } of referenceEntries()) {
+        if (!PROGRAM_BLOCKS.has(block.type)) continue;
+        const shown = program
+          .getAllBlocks(false)
+          .filter((made) => made.type === block.type)
+          .map((made) => made.toString());
+        const words = reference[entryId(block)]!;
+        expect(
+          shown.some((text) => inOrder(words, text)),
+          `${block.type}: “${words}” in ${JSON.stringify(shown)}`,
+        ).toBe(true);
+      }
+    } finally {
+      applyBlockLanguage(ENGLISH_BLOCKS);
     }
   });
 

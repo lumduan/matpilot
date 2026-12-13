@@ -12,6 +12,7 @@ import { programWorkspace, type WorkspaceState } from '@/lib/learn/program';
 import type { RobotProfile } from '@/lib/robots/profile';
 import { playCue, primeSound } from '@/lib/sound/player';
 import { currentTheme, subscribeTheme } from '@/lib/theme/store';
+import { useLocale } from './useLocale';
 
 const STILL_LOADING: readonly PythonProblem[] = [
   { from: 0, to: 0, message: 'The blocks are still loading.' },
@@ -48,6 +49,12 @@ export function useLevelEditor(
   // Read once when the editor is made for this level; later changes come from the editor.
   const startFrom = useRef(saved);
   const generateWith = useRef(generate);
+  // The blocks speak the language shown (ADR 0029, step 3).
+  const { locale } = useLocale();
+  const latestLocale = useRef(locale);
+  useEffect(() => {
+    latestLocale.current = locale;
+  }, [locale]);
   useEffect(() => {
     latestSave.current = onSave;
     startFrom.current = saved;
@@ -66,64 +73,72 @@ export function useLevelEditor(
     let stopTheme: (() => void) | null = null;
     const narrow = window.matchMedia('(max-width: 599px)');
     const onTheme = () => editor.current?.setDark(currentTheme() === 'dark');
-    import('@/lib/blocks/editor').then(
-      ({ createEditor }) => {
-        if (disposed) return;
-        const workspace = startFrom.current ?? startWorkspace(level);
-        const handle = createEditor({
-          host: element,
-          dark: currentTheme() === 'dark',
-          saved: { tabs: [{ name: MAIN_TAB_NAME, workspace: workspace as object }] },
-          meta: { name: level.title, github: null, robot },
-          toolbox: level.blocks,
-          offered,
-          ...(generateWith.current ? { generate: generateWith.current } : {}),
-          // On a phone, the blocks to choose from go along the top, a little smaller.
-          ...(narrow.matches
-            ? { toolboxOnTop: true, startScale: 0.75 }
-            : { startScale: level.blockScale ?? 0.9 }),
-          onChange: (next, saved) => {
-            const main = (saved.tabs[0]?.workspace ?? null) as WorkspaceState | null;
-            setProgram(next);
-            setState(main);
-            if (main) latestSave.current(main);
-          },
-          onMeta: () => undefined,
-          onHistory: setHistory,
-          onCue: playCue,
-          onTabs: () => undefined,
-          // A level has one tab: its name says nothing here.
-          onProgramChange: (message) =>
-            setChange(
-              message.replace(
-                /^Updated the blocks of “[^”]*” from its Python\./,
-                'Your blocks now match the Python.',
+    import('@/lib/blocks/editor')
+      .then(
+        async (module) => [module, await module.loadBlockLanguage(latestLocale.current)] as const,
+      )
+      .then(
+        ([{ createEditor }, language]) => {
+          if (disposed) return;
+          const workspace = startFrom.current ?? startWorkspace(level);
+          const handle = createEditor({
+            host: element,
+            dark: currentTheme() === 'dark',
+            saved: { tabs: [{ name: MAIN_TAB_NAME, workspace: workspace as object }] },
+            meta: { name: level.title, github: null, robot },
+            toolbox: level.blocks,
+            offered,
+            ...(generateWith.current ? { generate: generateWith.current } : {}),
+            // On a phone, the blocks to choose from go along the top, a little smaller.
+            ...(narrow.matches
+              ? { toolboxOnTop: true, startScale: 0.75 }
+              : { startScale: level.blockScale ?? 0.9 }),
+            onChange: (next, saved) => {
+              const main = (saved.tabs[0]?.workspace ?? null) as WorkspaceState | null;
+              setProgram(next);
+              setState(main);
+              if (main) latestSave.current(main);
+            },
+            onMeta: () => undefined,
+            onHistory: setHistory,
+            onCue: playCue,
+            language,
+            onTabs: () => undefined,
+            // A level has one tab: its name says nothing here.
+            onProgramChange: (message) =>
+              setChange(
+                message.replace(
+                  /^Updated the blocks of “[^”]*” from its Python\./,
+                  'Your blocks now match the Python.',
+                ),
               ),
-            ),
-        });
-        editor.current = handle;
-        // A saved program Blockly could not load leaves the Blocks page's starter in the editor:
-        // put the level's own program there instead (or nothing, if that cannot load either).
-        if (handle.restoredStarter) {
-          const meta = { name: level.title, github: null, robot };
-          try {
-            handle.open(
-              [{ name: MAIN_TAB_NAME, workspace: startWorkspace(level) as object }],
-              meta,
-            );
-          } catch {
-            handle.open([{ name: MAIN_TAB_NAME, workspace: programWorkspace([]) as object }], meta);
+          });
+          editor.current = handle;
+          // A saved program Blockly could not load leaves the Blocks page's starter in the editor:
+          // put the level's own program there instead (or nothing, if that cannot load either).
+          if (handle.restoredStarter) {
+            const meta = { name: level.title, github: null, robot };
+            try {
+              handle.open(
+                [{ name: MAIN_TAB_NAME, workspace: startWorkspace(level) as object }],
+                meta,
+              );
+            } catch {
+              handle.open(
+                [{ name: MAIN_TAB_NAME, workspace: programWorkspace([]) as object }],
+                meta,
+              );
+            }
           }
-        }
-        setStatus('ready');
-        stopTheme = subscribeTheme(onTheme);
-      },
-      (error: unknown) => {
-        if (disposed) return;
-        console.error('The block editor failed to load.', error);
-        setStatus('failed');
-      },
-    );
+          setStatus('ready');
+          stopTheme = subscribeTheme(onTheme);
+        },
+        (error: unknown) => {
+          if (disposed) return;
+          console.error('The block editor failed to load.', error);
+          setStatus('failed');
+        },
+      );
     return () => {
       disposed = true;
       stopTheme?.();
@@ -134,6 +149,23 @@ export function useLevelEditor(
       setHistory({ canUndo: false, canRedo: false });
     };
   }, [host, level, robot, offered]);
+
+  // A change of language makes the blocks again in its words; the program stays the same.
+  useEffect(() => {
+    if (status !== 'ready') return;
+    let current = true;
+    void import('@/lib/blocks/editor')
+      .then(({ loadBlockLanguage }) => loadBlockLanguage(locale))
+      .then(
+        (language) => {
+          if (current) editor.current?.setLanguage(language);
+        },
+        (error: unknown) => console.error('The blocks’ words could not be loaded.', error),
+      );
+    return () => {
+      current = false;
+    };
+  }, [locale, status]);
 
   /** Puts a program in the editor: the level's own (`startOver`), or robot B's (ADR 0026). */
   const show = useCallback(

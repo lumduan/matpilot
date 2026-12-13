@@ -6,6 +6,7 @@
  * light matrix on top: A, C, E on the left, B, D, F on the right.
  */
 import * as Blockly from 'blockly/core';
+import { blockText } from '../language';
 import { PORTS, type PortName } from '../pybricks';
 import { button, closePicker, htmlEl, openPicker, svgEl } from './common';
 import { getPortHints, type HintKind, type PortHints } from './hints';
@@ -56,7 +57,7 @@ function shorten(text: string, max = 15): string {
 function hintText(hints: PortHints, port: PortName): string | null {
   const hint = hints[port];
   if (hint === undefined) return null;
-  return hint === null ? 'empty' : shorten(hint.name);
+  return hint === null ? blockText('empty') : shorten(hint.name);
 }
 
 interface HubDrawing {
@@ -213,14 +214,21 @@ function drawHub(
 
 function hintSentence(hints: PortHints, want: HintKind | null): string {
   const known = PORTS.some((port) => hints[port] !== undefined);
-  if (!known) return 'Connect the hub to see what is plugged into each port.';
-  return want ? `● marks a port with a ${KIND_LABEL[want]} plugged in.` : 'What the hub sees now.';
+  if (!known) return blockText('Connect the hub to see what is plugged into each port.');
+  return want
+    ? blockText('● marks a port with a {device} plugged in.', {
+        device: blockText(KIND_LABEL[want]),
+      })
+    : blockText('What the hub sees now.');
 }
 
 function describePort(hints: PortHints, port: PortName): string {
   const hint = hints[port];
-  if (hint === undefined) return `Port ${port}`;
-  return `Port ${port}, ${hint === null ? 'empty' : hint.name}`;
+  if (hint === undefined) return blockText('Port {port}', { port });
+  return blockText('Port {port}, {hint}', {
+    port,
+    hint: hint === null ? blockText('empty') : hint.name,
+  });
 }
 
 const PORT_OPTIONS: [string, string][] = PORTS.map((port) => [port, port]);
@@ -244,7 +252,7 @@ export class FieldPort extends Blockly.FieldDropdown {
   protected override showEditor_(): void {
     const hints = getPortHints();
     const root = htmlEl('div', { class: 'mp-picker mp-port-picker' });
-    htmlEl('p', { class: 'mp-picker-title' }, root, 'Which port is it plugged into?');
+    htmlEl('p', { class: 'mp-picker-title' }, root, blockText('Which port is it plugged into?'));
     const layout: HubLayout = { width: 380, height: 220, hubX: 144 };
     const svg = svgEl('svg', {
       viewBox: `0 0 ${layout.width} ${layout.height}`,
@@ -308,7 +316,7 @@ export class FieldPortPair extends Blockly.FieldDropdown {
     root.appendChild(svg);
     const summary = htmlEl('p', { class: 'mp-picker-readout' }, root);
     const row = htmlEl('div', { class: 'mp-picker-row' }, root);
-    button(row, 'Swap left and right', () => {
+    button(row, blockText('Swap left and right'), () => {
       [left, right] = [right, left];
       commit();
     });
@@ -361,7 +369,7 @@ export class FieldPortPair extends Blockly.FieldDropdown {
         },
         group,
       );
-      label.textContent = side;
+      label.textContent = blockText(side);
       const choose = () => {
         active = side;
         update();
@@ -378,14 +386,20 @@ export class FieldPortPair extends Blockly.FieldDropdown {
         body.setAttribute('fill', on ? '#fff' : 'rgba(0,0,0,0.45)');
         for (const tread of treads) tread.setAttribute('stroke', on ? '#15181c' : '#fff');
         group.setAttribute('aria-pressed', String(on));
-        group.setAttribute('aria-label', `${side} wheel, port ${side === 'left' ? left : right}`);
+        group.setAttribute(
+          'aria-label',
+          blockText('{side} wheel, port {port}', {
+            side: blockText(side),
+            port: side === 'left' ? left : right,
+          }),
+        );
       });
     }
     const hub = drawHub(svg, layout, {
       hints,
       want: 'motor',
       label: (port) =>
-        `${describePort(hints, port)}${port === left ? ', left wheel' : ''}${port === right ? ', right wheel' : ''}`,
+        `${describePort(hints, port)}${port === left ? blockText(', left wheel') : ''}${port === right ? blockText(', right wheel') : ''}`,
       isSelected: (port) => port === left || port === right,
       onPick: (port) => {
         if (active === 'left') {
@@ -401,9 +415,10 @@ export class FieldPortPair extends Blockly.FieldDropdown {
       },
     });
     const update = () => {
-      title.textContent =
-        active === 'left' ? 'Tap the port of the LEFT wheel' : 'Tap the port of the RIGHT wheel';
-      summary.textContent = `left ${left} · right ${right}`;
+      title.textContent = blockText(
+        active === 'left' ? 'Tap the port of the LEFT wheel' : 'Tap the port of the RIGHT wheel',
+      );
+      summary.textContent = blockText('left {left} · right {right}', { left, right });
       (['left', 'right'] as const).forEach((side, index) => {
         const port = side === 'left' ? left : right;
         const { plugX, plugY } = portGeometry(layout, port);
@@ -454,7 +469,7 @@ export function formatMotorSet(choices: readonly MotorChoice[]): string {
 export function describeMotorSet(value: string): string {
   const choices = parseMotorSet(value);
   return choices.length === 0
-    ? 'none'
+    ? blockText('none')
     : choices.map((choice) => `${choice.port} ${choice.reverse ? '↺' : '↻'}`).join('  ');
 }
 
@@ -493,7 +508,7 @@ export class FieldMotorSet extends Blockly.FieldTextInput {
     let choices = parseMotorSet(this.getValue() ?? 'C+');
     const hints = getPortHints();
     const root = htmlEl('div', { class: 'mp-picker mp-port-picker' });
-    htmlEl('p', { class: 'mp-picker-title' }, root, 'Tap the motors to run');
+    htmlEl('p', { class: 'mp-picker-title' }, root, blockText('Tap the motors to run'));
     const layout: HubLayout = { width: 380, height: 220, hubX: 144 };
     const svg = svgEl('svg', {
       viewBox: `0 0 ${layout.width} ${layout.height}`,
@@ -506,7 +521,9 @@ export class FieldMotorSet extends Blockly.FieldTextInput {
       'p',
       { class: 'mp-picker-note' },
       root,
-      'Tap again to turn it the other way (↺), a third time to take it off. Motors that face each other need opposite arrows.',
+      blockText(
+        'Tap again to turn it the other way (↺), a third time to take it off. Motors that face each other need opposite arrows.',
+      ),
     );
     const row = htmlEl('div', { class: 'mp-picker-row' }, root);
     button(row, 'Done', () => closePicker(this));
@@ -517,7 +534,7 @@ export class FieldMotorSet extends Blockly.FieldTextInput {
       want: 'motor',
       label: (port) => {
         const choice = choices.find((each) => each.port === port);
-        const state = choice ? (choice.reverse ? ', runs ↺' : ', runs ↻') : '';
+        const state = choice ? blockText(choice.reverse ? ', runs ↺' : ', runs ↻') : '';
         return `${describePort(hints, port)}${state}`;
       },
       isSelected: (port) => choices.some((choice) => choice.port === port),
