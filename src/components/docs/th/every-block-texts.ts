@@ -1,8 +1,8 @@
 /**
  * "Every block" in Thai (ADR 0029, step 4): what each block does and when to use it, the blocks
- * that look alike, and what each category is for, from src/lib/blocks/reference.ts. The blocks'
- * own words, their Python and the categories' names stay English until the blocks themselves are
- * translated (step 3), so a quoted block (“…”) stays as the English quotes it.
+ * that look alike, and what each category is for, from src/lib/blocks/reference.ts. A quoted block
+ * (“…”) reads as the block does in Thai (step 3, src/lib/blocks/texts/quotes.test.ts); the blocks'
+ * own words and the categories' names on the page come from src/lib/blocks/texts/th.json.
  *
  * Each entry records `from`, a fingerprint of the English it was translated from:
  * ./every-block.test.ts fails, naming the entry, when that English changes, until the Thai is
