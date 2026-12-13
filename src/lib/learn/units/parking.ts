@@ -305,8 +305,15 @@ const levels: Level[] = [
     story:
       'This robot backs up in steps and looks after each one, as in 12-2. But its steps are 200 mm long: between two looks it drives right into the wall.',
     goal: 'Make the steps small enough that the robot stops in the parking space without touching the wall.',
+    label: 'Put down here',
     scene: spaceScene(170),
     start: { xMm: 700, yMm: 450, headingDeg: 0 },
+    // Put down in other places too: one "move backward" of a fixed length parks it from one place
+    // only, so looking is what parks it (ADR 0022, 2026-12-13).
+    trials: putDown(spaceScene(170), PARK_GOALS, [
+      ['Put down further on', 950],
+      ['Put down nearer', 500],
+    ]),
     blocks: [offer(repeatUntil()), offer(closerThan(100)), offer(move(20, 'BACKWARD'))],
     program: [repeatUntil(closerThan(100), [move(200, 'BACKWARD')])],
     goals: PARK_GOALS,
@@ -317,6 +324,7 @@ const levels: Level[] = [
       'repeat until distance sensor F is closer than 100 mm: move backward 20 mm.',
     ],
     solution: [repeatUntil(closerThan(100), [move(20, 'BACKWARD')])],
+    blind: [move(475, 'BACKWARD')],
   },
   {
     id: 'parking-6',

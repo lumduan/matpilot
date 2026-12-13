@@ -346,6 +346,9 @@ const levels: Level[] = [
       { kind: 'visit', zone: 'step-2' },
       { kind: 'robot-in', zone: 'green' },
       { kind: 'avoid', zone: 'fountain' },
+      // Without it, plain moves and turns straight from flag to flag pass in 4 blocks, and the
+      // fix (repeat 3 times) is never needed (ADR 0022, 2026-12-13).
+      { kind: 'uses', block: 'mp_func_call', name: 'step' },
     ],
     best: 7,
     hints: [

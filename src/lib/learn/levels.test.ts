@@ -383,11 +383,19 @@ describe('when the claw misses', () => {
 });
 
 /**
- * A straight-drive program: turn to face each place the level asks for (the zones to visit, in
- * order, then the one to end in), drive straight to its middle, and turn to the heading asked
- * for. `null` for a level with goals a straight drive cannot meet (parcels, the claw, lights).
+ * A straight-drive program, made only of blocks the level offers (a child cannot drag in any
+ * other): turn to face each place the level asks for (the zones to visit, in order, then the one
+ * to end in), or turn its back to it and drive backward when that turns less, drive straight to
+ * its middle, and turn to the heading asked for. `null` for a level with goals a straight drive
+ * cannot meet (parcels, the claw, lights), or without the move block (or the turn block, when
+ * one is needed).
  */
 function straightProgram(level: Level): BlockState[] | null {
+  const offered = new Set([
+    ...level.blocks.map((item) => item.type),
+    ...programShape(startWorkspace(level)).blocks.map((block) => block.type),
+  ]);
+  if (!offered.has('mp_move')) return null;
   const zones = new Map(level.scene.zones.map((zone) => [zone.id, zone]));
   const stops: { x: number; y: number }[] = [];
   let facing: number | null = null;
@@ -401,40 +409,26 @@ function straightProgram(level: Level): BlockState[] | null {
   if (stops.length === 0) return null;
   const wrap = (degrees: number) => ((((degrees + 180) % 360) + 360) % 360) - 180;
   const program: BlockState[] = [];
+  const turnBy = (right: number) => {
+    if (right === 0) return true;
+    program.push(turn(right));
+    return offered.has('mp_move_turn');
+  };
   let { xMm: x, yMm: y, headingDeg: heading } = level.start;
   for (const stop of stops) {
     const bearing = (Math.atan2(stop.y - y, stop.x - x) * 180) / Math.PI;
     // The MAT frame turns counter-clockwise; the turn block, as Pybricks, clockwise.
-    const right = Math.round(-wrap(bearing - heading));
-    if (right !== 0) program.push(turn(right));
-    program.push(move(Math.round(Math.hypot(stop.x - x, stop.y - y))));
-    [x, y, heading] = [stop.x, stop.y, bearing];
+    const ahead = Math.round(-wrap(bearing - heading));
+    const back = Math.round(-wrap(bearing + 180 - heading));
+    const backward = Math.abs(back) < Math.abs(ahead);
+    if (!turnBy(backward ? back : ahead)) return null;
+    const distance = Math.round(Math.hypot(stop.x - x, stop.y - y));
+    program.push(move(distance, backward ? 'BACKWARD' : 'FORWARD'));
+    [x, y, heading] = [stop.x, stop.y, backward ? bearing + 180 : bearing];
   }
-  if (facing !== null && Math.round(-wrap(facing - heading)) !== 0)
-    program.push(turn(Math.round(-wrap(facing - heading))));
+  if (facing !== null && !turnBy(Math.round(-wrap(facing - heading)))) return null;
   return program;
 }
-
-/**
- * Levels a straight drive still passes in fewer blocks than their best, in units that teach a
- * skill a straight drive skips (own blocks, inputs, the distance sensor, counting, the
- * navigator). The maintainer chose (2026-12-13) to make each need its skill, with an obstacle or
- * other versions of its mat. Take a level out of this list when it is fixed: the test below then
- * holds it, and fails while a fixed level is still listed.
- */
-const STRAIGHT_SHORTCUTS_TO_FIX = new Set([
-  'functions-8',
-  'inputs-1',
-  'inputs-5',
-  'inputs-6',
-  'inputs-7',
-  'inputs-8',
-  'parking-3',
-  'parking-8',
-  'parking-9',
-  'events-5',
-  'where-4',
-]);
 
 /**
  * A level's best is the fewest blocks it really takes (the maintainer's rule, 2026-12-13, after a
@@ -458,7 +452,7 @@ describe.each(
         programWorkspace(program, level.defines ?? [], level.variables ?? []),
       );
       expect(verdict.passed, `${level.id}: a straight drive of ${program.length} blocks`).toBe(
-        STRAIGHT_SHORTCUTS_TO_FIX.has(level.id),
+        false,
       );
     },
     RUNS_MS,
