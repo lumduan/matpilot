@@ -668,6 +668,8 @@ export function createEditor(options: EditorOptions): EditorHandle {
   return {
     restoredStarter,
     setDark(next) {
+      // The theme store tells of every change of choice, which may leave the theme as it was.
+      if (next === dark) return;
       dark = next;
       for (const tab of tabs) tab.workspace.setTheme(next ? themes.dark : themes.light);
     },

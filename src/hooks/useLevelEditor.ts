@@ -11,6 +11,7 @@ import { levelOffered } from '@/lib/learn/offered';
 import { programWorkspace, type WorkspaceState } from '@/lib/learn/program';
 import type { RobotProfile } from '@/lib/robots/profile';
 import { playCue, primeSound } from '@/lib/sound/player';
+import { currentTheme, subscribeTheme } from '@/lib/theme/store';
 
 const STILL_LOADING: readonly PythonProblem[] = [
   { from: 0, to: 0, message: 'The blocks are still loading.' },
@@ -61,16 +62,17 @@ export function useLevelEditor(
     if (!element || !robot) return;
     primeSound();
     let disposed = false;
-    const scheme = window.matchMedia('(prefers-color-scheme: dark)');
+    // Blockly's theme follows the theme shown: the menu's choice, or the device's (src/lib/theme/).
+    let stopTheme: (() => void) | null = null;
     const narrow = window.matchMedia('(max-width: 599px)');
-    const onScheme = () => editor.current?.setDark(scheme.matches);
+    const onTheme = () => editor.current?.setDark(currentTheme() === 'dark');
     import('@/lib/blocks/editor').then(
       ({ createEditor }) => {
         if (disposed) return;
         const workspace = startFrom.current ?? startWorkspace(level);
         const handle = createEditor({
           host: element,
-          dark: scheme.matches,
+          dark: currentTheme() === 'dark',
           saved: { tabs: [{ name: MAIN_TAB_NAME, workspace: workspace as object }] },
           meta: { name: level.title, github: null, robot },
           toolbox: level.blocks,
@@ -114,7 +116,7 @@ export function useLevelEditor(
           }
         }
         setStatus('ready');
-        scheme.addEventListener('change', onScheme);
+        stopTheme = subscribeTheme(onTheme);
       },
       (error: unknown) => {
         if (disposed) return;
@@ -124,7 +126,7 @@ export function useLevelEditor(
     );
     return () => {
       disposed = true;
-      scheme.removeEventListener('change', onScheme);
+      stopTheme?.();
       editor.current?.dispose();
       editor.current = null;
       setStatus('loading');

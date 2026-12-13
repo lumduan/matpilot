@@ -2376,6 +2376,15 @@ export const EN = {
   'unit.where.about':
     'Special: the robot keeps track of where it is, like a ship’s navigator: places by their x and y, keeping count, and a black line that puts it right.',
 
+  // --- The theme (light, dark, auto) ---------------------------------------------------------
+  // The top bar's light or dark menu (src/components/ThemeMenu.tsx, src/lib/theme/).
+  'theme.title': 'Light or dark',
+  'theme.button': 'Screen: {name}. Choose light or dark',
+  'theme.auto': 'Auto',
+  'theme.autoHint': 'As this device is set',
+  'theme.light': 'Light',
+  'theme.dark': 'Dark',
+
   // --- A Learn level's buttons and sign --------------------------------------------------------
   'level.unit': 'Unit {n}',
   'level.kind.build': 'Build it',
