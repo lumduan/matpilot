@@ -57,7 +57,8 @@ export function CalibrateDialog({
   const result = calibrate(basis, { drivenMm: driven, sidewaysMm: sideways, turnedDeg: turned });
   const ready = connection.link.status === 'ready';
   const running = connection.flags.userProgramRunning || connection.program.phase !== 'idle';
-  const status = programSummary(connection, runner.compiling) ?? linkSummary(connection);
+  const status =
+    programSummary(connection, runner.compiling, words) ?? linkSummary(connection, words);
 
   const runButtons = (kind: CalibrationKind) => (
     <div className="button-row">

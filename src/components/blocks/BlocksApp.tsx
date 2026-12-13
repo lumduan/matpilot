@@ -35,6 +35,16 @@ import { LanguageMenu } from '@/components/LanguageMenu';
 import { useLocale, useWords } from '@/hooks/useLocale';
 import type { Said } from '@/lib/learn/said';
 import { sayIn } from './describe';
+import { LOCALES } from '@/lib/i18n/locales';
+import { wordsFor } from '@/lib/i18n/words';
+
+/**
+ * The monitor's "Program started." note in every language: useHubRunner writes it in the language
+ * shown when it happens, and the page may have changed language since.
+ */
+const STARTED_NOTES: ReadonlySet<string> = new Set(
+  LOCALES.map((locale) => wordsFor(locale)('hub.note.started')),
+);
 
 /** The AI helper's place while it loads. */
 function AiLoading() {
@@ -156,7 +166,7 @@ export function BlocksApp() {
   const stoppedOnPort = useMemo(() => {
     let start = -1;
     monitorLines.forEach((line, index) => {
-      if (line.text === 'Program started.') start = index;
+      if (line.kind === 'info' && STARTED_NOTES.has(line.text)) start = index;
     });
     if (start < 0) return null;
     const output = monitorLines.slice(start + 1).map((line) => line.text);
@@ -249,7 +259,7 @@ export function BlocksApp() {
   };
 
   // The hub's own summary (src/components/hub/status.ts) comes first, as it is.
-  let statusText = programSummary(connection, runner.compiling);
+  let statusText = programSummary(connection, runner.compiling, words);
   if (!statusText && editing) {
     statusText = words('blocks.status.editing', { file: pythonEditing.fileName });
   }
@@ -267,7 +277,7 @@ export function BlocksApp() {
     link.status === 'no-device-selected' ||
     link.status === 'error' ||
     (link.status === 'disconnected' && link.reason === 'lost')
-      ? linkSummary(connection)
+      ? linkSummary(connection, words)
       : null;
   const lostWhileRunning =
     link.status === 'disconnected' && link.reason === 'lost' && link.programWasRunning;
