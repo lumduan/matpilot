@@ -70,6 +70,8 @@ const NOT_BLOCKS = new Set([
   'Let go of',
   'Example',
   'arm',
+  // The ruler's label on the mat, still English.
+  '570 mm · turn left 52°',
   'sleep',
   'score 5',
 ]);

@@ -83,7 +83,7 @@ can come later, if wanted, without changing the tables.
 | 2b   | What a run's check says: its goals, why a run stopped, its notes, the score and the time (`src/lib/learn/said.ts`, the `check.*` words); the names of the mats' things in those sentences (`texts/th-labels.json`); the result card's words                                                    | 2026-12-12 |
 | 2c   | The ruler's words, the step bar (Step by step), and how a run ended at its last step                                                                                                                                                                                                           | 2026-12-12 |
 | 2d   | The rest of a Learn level's page: the Set it up sheet, the run's timeline, tooltips; the pages for made levels and the level maker; the site footer                                                                                                                                            | 2026-12-13 |
-| 3    | The blocks' words (Blockly's own messages and MatPilot's blocks)                                                                                                                                                                                                                               | next       |
+| 3    | The blocks' words (Blockly's own messages and MatPilot's blocks)                                                                                                                                                                                                                               | 2026-12-13 |
 | 4    | Blocks, Robots and Mats pages; the Docs; the hub, the offline copy, the Program page and the hardware test                                                                                                                                                                                     | 2026-12-13 |
 
 Until its step, a part stays in English in Thai mode. Step 2a's Thai was drafted by Claude in
@@ -106,9 +106,15 @@ every quoted block, as many hints, versions and steps as the English) and by `te
   the Program and Monitor page, the hardware test, the 404 page, Undo and Redo, and the ten Docs
   pages with the Docs' menu and search.
 
+**Step 3, built 2026-12-13:** the blocks' own words (see "The blocks' words (step 3)" below):
+every block, its menus and pictures' words and tooltips, Blockly's own blocks and menus, the
+toolbox's categories, labels and search, the pickers that open from the blocks, what the generator
+says a program has to fix, the Python editor's help, a level's "use this block" goals, the level
+maker's list of blocks, and the blocks' names in Every block; the Thai texts quote the blocks in
+their Thai words ([docs/translation/thai-blocks.md](../translation/thai-blocks.md)).
+
 Still English in Thai mode, and why (the full list is in thai.md, "Not yet the same everywhere"):
-the blocks' words and what is built from them (step 3: the toolbox's categories and search, the
-generator's messages, the path list's rows); the ruler's label on the mat; sentences composed in
+the path list's rows; the ruler's label on the mat; sentences composed in
 `src/lib/` that need restructuring first (the LEGO model's notes, the balance text, the axle
 check, a run review's events, the path plan's notes, `useMatRun`'s messages); what the browser,
 the hub, MicroPython or GitHub say; the hardware test's report, written for
@@ -160,7 +166,7 @@ show the English site.
   and reads its sections. `src/lib/docs/search.ts` matches a Thai word anywhere inside a word, as
   Thai has no spaces between words, and keeps Thai's vowel and tone marks inside their words.
 - [docs/translation/thai.md](../translation/thai.md): the words the Thai uses everywhere, the
-  buttons by their Thai labels, the rules (the blocks' words stay English until step 3), and what
+  buttons by their Thai labels, the rules (the blocks' words: thai-blocks.md), and what
   is not yet the same everywhere.
 
 ### The blocks' words (step 3)

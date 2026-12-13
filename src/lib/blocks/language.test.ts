@@ -257,10 +257,23 @@ describe('the blocks’ words in Thai (ADR 0029, step 3)', () => {
       .map((path) => readFileSync(path, 'utf8'))
       .join('\n');
     const definitions = new Set(ALL_JSON_BLOCK_DEFINITIONS.flatMap((json) => blockJsonTexts(json)));
+    // A text the code builds from a template (`The touch sensor on port ${port}.`) is used when
+    // the template, with any value in its places, gives it.
+    const templates = [...sources.matchAll(/`((?:[^`\\]|\\.)*\$\{(?:[^`\\]|\\.)*)`/g)].map(
+      (match) =>
+        new RegExp(
+          `^${match[1]!
+            .split(/\$\{[^}]*\}/)
+            .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+            .join('.+')}$`,
+          'u',
+        ),
+    );
     const unused = Object.keys(TH.words).filter((english) => {
       if (definitions.has(english)) return false;
       // A text with {slots} is written with them; a plain one appears as it is.
-      return !sources.includes(english);
+      if (sources.includes(english)) return false;
+      return !templates.some((template) => template.test(english));
     });
     expect(unused).toEqual([]);
     const asked = [...sources.matchAll(/blockText\(\s*'((?:[^'\\\n]|\\.)*)'/g)].map(

@@ -20,16 +20,18 @@ line), and `every-block.test.ts` names each Every block entry.
 
 ## Rules
 
-- **The blocks stay in English until step 3.** When a text quotes a block or a field
-  (“move forward for 450 mm”, “repeat 4 times”, “if C sees blue”), keep the block's words in
-  English inside “…” and translate the sentence around them. Names a child gives (step, deliver,
-  side, count) stay as they are.
+- **A text quotes a block in the block's Thai words, exactly as the block reads** (step 3,
+  2026-12-13; the words are [thai-blocks.md](thai-blocks.md)): “เคลื่อนที่ เดินหน้า 450 mm”,
+  “ทำซ้ำ 4 ครั้ง”, “ถ้า เซนเซอร์สี C เห็น สีน้ำเงิน”. `src/lib/blocks/texts/quotes.test.ts` fails
+  on a quote that is still a block's English. Names a child gives (step, deliver, side, count)
+  stay as they are.
 - **A button is named exactly as the page shows it in Thai** (`th.ts`; see "Buttons in Thai"). Since
   2026-12-13 every page is Thai, so a Thai text names no button in English. In a sentence, put the
   label after กด or ปุ่ม, without “…” (the quotes are for the blocks' words): กด เปิดเลย,
   ปุ่ม จัดตรงเส้น. The Docs put it in bold instead.
-- **What keeps its English name until step 3:** the toolbox's categories (Movement, Control, …)
-  and its search box (Search), and the path list's “✓ resets”. Other programs' own words stay as
+- **The toolbox's categories are named in Thai** since step 3 (หมวดการเคลื่อนที่,
+  หมวดควบคุม, …; the list is in [thai-blocks.md](thai-blocks.md)), and so is its search box
+  (ค้นหา). The path list's “✓ resets” keeps its English name. Other programs' own words stay as
   those programs show them: the browser's device picker (Pair, Connect), Pybricks Code's menu,
   BrickLink Studio's menus (File → Export As), GitHub's token page (Repository access,
   “Contents: Read and write”).
@@ -154,7 +156,7 @@ Every page's buttons, as `th.ts` has them. Name a button with exactly these word
 | Light or dark (the top bar); Auto, Light, Dark                    | สว่างหรือมืด; อัตโนมัติ, สว่าง, มืด                      |
 | Clear, Copy, Send, Resume                                         | ล้าง, คัดลอก, ส่ง, ทำต่อ                             |
 | Load, Save, Start over                                            | เปิด, บันทึก, เริ่มใหม่                                |
-| Undo, Redo                                                        | เลิกทำ, ทำซ้ำ                                      |
+| Undo, Redo                                                        | เลิกทำ, ทำอีกครั้ง                                   |
 | Edit, Update blocks, Cancel, OK                                   | แก้ไข, อัปเดตบล็อก, ยกเลิก, ตกลง                     |
 | Open it (a program from Learn), Hide, Dismiss                     | เปิดเลย, ซ่อน, ปิด                                  |
 | Monitor, Plotter, AI helper, Controller (the panes)               | มอนิเตอร์, กราฟ, ผู้ช่วย AI, จอย                      |
@@ -188,22 +190,23 @@ Every page's buttons, as `th.ts` has them. Name a button with exactly these word
 
 The last hint of many levels spells out the answer. The 2026-12-12 draft writes it two ways:
 
-- units 1 to 4 and 12 keep every move as an English block in quotes: “move forward 350 mm” แล้ว
-  “turn left 90°”;
+- units 1 to 4 and 12 quote every move as a block, in its Thai words since step 3:
+  “เคลื่อนที่ เดินหน้า 350 mm” แล้ว “เลี้ยว ซ้าย 90°”;
 - units 5 to 8 and 13 to 17 write the everyday moves in Thai (เดินหน้า 250 มม., เลี้ยวซ้าย 90°)
-  and keep only the blocks the unit teaches in English.
+  and quote only the blocks the unit teaches.
 
-"else" is ถ้าไม่ใช่ in some units and ไม่อย่างนั้น in others. Make them one way when the blocks
-themselves are translated (step 3), so that the hints use the blocks' Thai words.
+"else" is ไม่อย่างนั้น, as the block reads since step 3, and every quoted “ไม่อย่างนั้น” is the
+block's; a hint's own sentence may still say ถ้าไม่ใช่.
 
-Redo is ทำซ้ำ, as in Thai software, and so is the glossary's "repeat". Decide at step 3, when the
-repeat block gets its Thai words, whether Redo keeps it.
+Redo is ทำอีกครั้ง since step 3 (2026-12-13): ทำซ้ำ is the repeat block's word, as in the Thai
+Scratch that children may know, so Redo took another (the Blocks page's and a level's Undo and
+Redo, Blockly's menu, the Docs).
 
 Still in English in Thai mode, and why:
 
-- **The blocks' own words (step 3):** block labels, the toolbox's categories and search box, block
-  names quoted in sentences, and messages built from them: the generator's problems and warnings,
-  the port warnings, the Mats path list's rows and “✓ resets”, the path plan's notes.
+- **Built from the blocks' English outside the blocks:** the Mats path list's rows and
+  “✓ resets”, the path plan's notes. (The blocks' own words are Thai since step 3,
+  [thai-blocks.md](thai-blocks.md).)
 - **The ruler's label on the mat** (“570 mm · turn left 52°”): it has no Thai key yet; the sentence
   under the mat is Thai.
 - **Sentences composed in `src/lib/` that need restructuring first:** the LEGO model's notes, the
@@ -217,6 +220,3 @@ Still in English in Thai mode, and why:
   JavaScript (ADR 0029 D4).
 - **The Docs' screenshots**, taken of the English site (`docs_pictures.py` keeps UTC). Their alt
   texts, captions and marks are Thai.
-
-When step 3 lands, change the Docs' Start here sentence (the English and its Thai twin) and the
-Thai note `home.later`: both say the blocks' words come next.

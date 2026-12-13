@@ -40,15 +40,15 @@ export function BlocksBasicsTh() {
         <strong>แตะภาพบนบล็อก</strong> เพื่อเลือกพอร์ต การเลี้ยว ความเร็ว หรือภาพบนไฟของฮับ
       </Item>
       <Item icon={<BlocksIcon />}>
-        <strong>หาบล็อกตามสี</strong> ทางซ้าย: Movement, Motors, Light, Sound, Control, Conditions (if,
-        else และ switch), Sensors และอื่น ๆ หรือ<strong>พิมพ์ในช่อง Search</strong> ที่ด้านบน: “รอ” (หรือ
-        “sleep”), “เลี้ยว”, “สี”
+        <strong>หาบล็อกตามสี</strong> ทางซ้าย: การเคลื่อนที่ มอเตอร์ ไฟ เสียง ควบคุม เงื่อนไข (ถ้า ไม่อย่างนั้น
+        และเลือกตาม) เซนเซอร์ และอื่น ๆ หรือ<strong>พิมพ์ในช่องค้นหา</strong> ที่ด้านบน: “รอ” (หรือ “sleep”),
+        “เลี้ยว”, “สี”
       </Item>
       <Item icon={<CodeIcon />}>
         <strong>Python</strong> แสดงโค้ดที่บล็อกของคุณสร้างขึ้น และแก้โค้ดเองก็ได้
       </Item>
       <Item icon={<TabsIcon />}>
-        <strong>สร้างบล็อกของเราเอง</strong> ในหมวด Functions แล้วเก็บไว้ในแท็บ (+) แต่ละแท็บคือไฟล์ Python
+        <strong>สร้างบล็อกของเราเอง</strong> ในหมวดบล็อกของเราเอง แล้วเก็บไว้ในแท็บ (+) แต่ละแท็บคือไฟล์ Python
         หนึ่งไฟล์ที่ main เรียกใช้
       </Item>
       <Item icon={<UndoIcon />}>

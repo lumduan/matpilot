@@ -15,10 +15,10 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'blocks.checking': 'กำลังตรวจ…',
   'blocks.undo': 'เลิกทำ',
   'blocks.hide': 'ซ่อน',
-  'history.label': 'เลิกทำและทำซ้ำ',
+  'history.label': 'เลิกทำและทำอีกครั้ง',
   'history.undoTitle': 'เลิกทำ ({key})',
-  'history.redo': 'ทำซ้ำ',
-  'history.redoTitle': 'ทำซ้ำ ({key})',
+  'history.redo': 'ทำอีกครั้ง',
+  'history.redoTitle': 'ทำอีกครั้ง ({key})',
   'blocks.dismiss': 'ปิด',
   'blocks.and': 'และ',
   'blocks.count.one': '1 บล็อก',
@@ -77,7 +77,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'blocks.addedMain': 'เพิ่ม {blocks} ต่อท้ายใน main แล้ว',
   'blocks.addedMainBelow': 'เพิ่ม {blocks} ใน main ไว้ใต้บล็อกอื่น ลากไปวางตรงที่ต้องการให้ทำงาน',
   'blocks.addedNewOwn':
-    'เพิ่ม {blocks} ในบล็อกของเราเองอันใหม่ “{name}” ในแท็บ {tab} แล้ว ใช้ใน main ได้ที่ Functions › {name}',
+    'เพิ่ม {blocks} ในบล็อกของเราเองอันใหม่ “{name}” ในแท็บ {tab} แล้ว ใช้ใน main ได้ที่ บล็อกของเราเอง › {name}',
   'blocks.addedOwn': 'เพิ่ม {blocks} ต่อท้าย “{name}” ในแท็บ {tab} แล้ว',
   'blocks.addedTabBelow': 'เพิ่ม {blocks} ในแท็บ {tab} ไว้ใต้บล็อกอื่น ลากไปวางตรงที่ต้องการให้ทำงาน',
   'blocks.robot.label': 'หุ่นยนต์',
@@ -103,12 +103,11 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'blocks.pad.lost': 'จอยหลุดการเชื่อมต่อ โปรแกรมจึงหยุด และมอเตอร์ทุกตัวหยุดแล้ว',
   'blocks.pad.menu': 'มีคนกดปุ่ม Menu (☰) โปรแกรมจึงหยุด',
   'blocks.pad.ended': 'โปรแกรมจบแล้ว',
-  'blocks.pad.stale':
-    'เชื่อมต่อแล้ว แต่โปรแกรมไม่ได้อ่านค่าจากจอย ให้วางบล็อกในหมวด Controller ไว้ใน “ทำซ้ำตลอดไป”',
+  'blocks.pad.stale': 'เชื่อมต่อแล้ว แต่โปรแกรมไม่ได้อ่านค่าจากจอย ให้วางบล็อกในหมวดจอย ไว้ใน “ทำซ้ำตลอดไป”',
   'blocks.pad.pairingXbox':
     'ครั้งแรก: กด Run แล้วกดปุ่มจับคู่ของจอยค้างไว้ จนปุ่ม Xbox กะพริบเร็ว ครั้งต่อไปฮับจะจำจอยได้ แค่กด Run แล้วเปิดจอยด้วยปุ่ม Xbox ถ้าระหว่างนั้นเอาจอยไปใช้กับเครื่องอื่น (เครื่องเกม โทรศัพท์ คอมพิวเตอร์) ให้จับคู่ใหม่',
   'blocks.pad.endedUnread':
-    'จอยเชื่อมต่อแล้ว แต่โปรแกรมจบไปโดยไม่ได้อ่านค่าจากจอย บล็อกในหมวด Controller อยู่ใน “ทำซ้ำตลอดไป” และต่ออยู่ใต้ “ใช้จอย” หรือเปล่า? บล็อกสีจางคือบล็อกที่ไม่ได้ต่อ จึงไม่ทำงาน',
+    'จอยเชื่อมต่อแล้ว แต่โปรแกรมจบไปโดยไม่ได้อ่านค่าจากจอย บล็อกในหมวดจอยอยู่ใน “ทำซ้ำตลอดไป” และต่ออยู่ใต้ “ใช้จอย” หรือเปล่า? บล็อกสีจางคือบล็อกที่ไม่ได้ต่อ จึงไม่ทำงาน',
   'blocks.pad.endedSearching': 'โปรแกรมจบไปตอนที่ยังหาจอยอยู่',
   'blocks.pad.heading': 'จอย · {name}',
   'blocks.pad.state.live': 'ใช้งานอยู่',
@@ -148,7 +147,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'tabs.tooMany': 'โปรแกรมหนึ่งมีได้ {n} แท็บ ปิดแท็บที่ไม่ใช้ก่อน',
   'tabs.mainKeeps': 'แท็บ main ต้องใช้ชื่อเดิม เพราะโปรแกรมเริ่มทำงานที่นั่น',
   'tabs.noFunctions':
-    'แท็บ “{tab}” ยังไม่มีฟังก์ชัน จึงยังไม่มีไฟล์ Python เพิ่มบล็อก “สร้างบล็อก” จากหมวด Functions',
+    'แท็บ “{tab}” ยังไม่มีฟังก์ชัน จึงยังไม่มีไฟล์ Python เพิ่มบล็อก “สร้างบล็อก” จากหมวดบล็อกของเราเอง',
   'tabs.moved': 'ย้าย “{name}” ไปที่แท็บ “{tab}” แล้ว',
   'tabs.movedBlocks': 'ย้ายบล็อกไปที่แท็บ “{tab}” แล้ว',
   'tabs.closed': 'ปิดแท็บ “{tab}” และ {blocks} ในแท็บนั้นแล้ว',
@@ -900,7 +899,8 @@ export const TH: Readonly<Record<WordKey, string>> = {
     'สำหรับผู้ใหญ่ที่ช่วยติดตั้ง เขียน MicroPython เองได้ที่ {program} ถ้าทดสอบกับฮับจริง หน้า {test} จะพาตรวจทีละขั้นและทำรายงานให้',
   'home.checkProgram': 'Program & Monitor',
   'home.checkTest': 'ทดสอบฮาร์ดแวร์',
-  'home.later': 'คำบนตัวบล็อกยังเป็นภาษาอังกฤษ และจะเป็นภาษาไทยในลำดับถัดไป',
+  'home.later':
+    'ตอนนี้ทุกอย่างเป็นภาษาไทยแล้ว รวมทั้งคำบนตัวบล็อก โปรแกรมเป็นโปรแกรมเดิมไม่ว่าจะเปิดเป็นภาษาไหน และ Python ก็ยังเป็น Python',
 
   // --- Step 4: the Robots and Mats pages (ADR 0029) ------------------------------------------
   'robots.load': 'เปิด',

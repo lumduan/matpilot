@@ -373,3 +373,6 @@ From Blockly's own Thai, with MatPilot's words where they differ (the `blockly` 
 | Undo / Redo                   | เลิกทำ / ทำอีกครั้ง                  |
 
 A new variable is still called `item`, as in English, so the program is the same in both.
+
+**Redo is ทำอีกครั้ง**, everywhere (Blockly's menu, the Undo and Redo buttons beside the blocks,
+the Docs): ทำซ้ำ is the repeat block's word, as in the Thai Scratch that children may know.
