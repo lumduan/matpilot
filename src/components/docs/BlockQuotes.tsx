@@ -14,8 +14,9 @@ import { withEnglishBlocks } from '@/lib/i18n/block-quotes';
 /**
  * The Thai Docs (./th/) name the blocks as the blocks read (the maintainer's ask of 2026-12-14;
  * ADR 0029 D5 step 3 as amended; src/lib/i18n/block-words.ts): in Thai the blocks start in
- * English, and the "แปลเป็นไทย" button beside them shows their words in Thai. The Thai pages are
- * written with the Thai blocks; while the blocks are English, they read as the English blocks do:
+ * English, and the "Translate into Thai" button beside them shows their words in Thai. The Thai
+ * pages are written with the Thai blocks; while the blocks are English, they read as the English
+ * blocks do, as they did before the blocks were translated (#240):
  *
  * - `<BlockQuotes>` around a page's (or a shared part's) words puts every quoted block (“…”) in
  *   English, through src/lib/i18n/block-quotes.ts: in the words themselves and in every string a
@@ -28,7 +29,7 @@ import { withEnglishBlocks } from '@/lib/i18n/block-quotes';
  * With the blocks in Thai, each of these draws exactly what it holds.
  */
 
-/** True when the blocks speak Thai: the "แปลเป็นไทย" button's choice. */
+/** True when the blocks speak Thai: the "Translate into Thai" button's choice. */
 export const useBlocksTranslated = (): boolean => useLocale().translated;
 
 /** `byBlocks(en, th)`: `th` while the blocks are Thai, else `en`. */
