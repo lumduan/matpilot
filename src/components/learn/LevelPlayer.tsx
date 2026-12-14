@@ -232,6 +232,23 @@ interface Stepping {
   readonly index: number;
 }
 
+/**
+ * A button's words that change with what it does (Run, Running…, Stop), each in the same place,
+ * the button as wide as the widest: it never changes size, so nothing beside it moves under the
+ * pointer (review item U1, 2026-12-14). Only the words shown are read out.
+ */
+function SwapLabel({ shown, labels }: { shown: number; labels: readonly ReactNode[] }) {
+  return (
+    <span className="swap-label">
+      {labels.map((label, index) => (
+        <span key={index} className={index === shown ? undefined : 'swap-label-off'}>
+          {label}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 /** Replay speeds: slow to see a turn or a grab closely, fast to get to the end. */
 const SPEEDS: readonly (readonly [number, string])[] = [
   [0.5, '½×'],
@@ -381,9 +398,10 @@ export function LevelPlayer({
   const editing = pythonEditing.active;
   const switchTo = (who: TeamRobot) => {
     if (who === whichRef.current || !partner) return;
+    // Before the switch: a Start over not kept yet is saved as the robot shown now's.
+    editor.dismissChange();
     whichRef.current = who;
     setWhich(who);
-    editor.dismissChange();
     editor.show(programOf(who));
   };
   const run = useLevelRun(level, course);
@@ -965,8 +983,11 @@ export function LevelPlayer({
                     onClick={() => run.showTrial(index)}
                     data-testid={`learn-trial-${index}`}
                   >
-                    {shown.version(index, trial.label)}
-                    {verdict ? (verdict.passed ? ' ✓' : ' ✗') : ''}
+                    {shown.version(index, trial.label)}{' '}
+                    {/* The mark's place is kept before a run, so nothing moves when it comes. */}
+                    <span className={verdict ? undefined : 'learn-trial-mark-off'}>
+                      {verdict ? (verdict.passed ? '✓' : '✗') : '✓'}
+                    </span>
                   </button>
                 );
               })}
@@ -1054,6 +1075,76 @@ export function LevelPlayer({
             >
               <Icon name="ruler" /> {words('level.measure')}
             </button>
+            {/* Watching the run: in this row, always there and greyed before a run, so nothing
+                appears where Run or another button was when a run ends (review item U1). */}
+            <div
+              className="learn-playback"
+              role="group"
+              aria-label={words('learn2d.playback')}
+              hidden={guide !== null || stepping !== null}
+            >
+              <button
+                type="button"
+                className="button button-small"
+                disabled={!done}
+                onClick={
+                  run.playing
+                    ? run.skip
+                    : () => {
+                        // The sign shows again at the end, even if it was closed.
+                        setBannerClosed(null);
+                        run.replay();
+                      }
+                }
+                title={done ? undefined : words('learn2d.afterRun')}
+                data-testid={run.playing ? 'learn-skip' : 'learn-again'}
+              >
+                <SwapLabel
+                  shown={run.playing ? 1 : 0}
+                  labels={[words('level.again'), words('level.skip')]}
+                />
+              </button>
+              <button
+                type="button"
+                className="button button-small"
+                // Pause opens Step by step where the playback is (ADR 0028).
+                onClick={() => void enterSteps(run.playing ? run.time : null)}
+                disabled={!done || stepLoading || editing}
+                title={done ? words('learn2d.stepsTitle') : words('learn2d.afterRun')}
+                data-testid={run.playing ? 'learn-pause' : 'learn-step-by-step'}
+              >
+                <SwapLabel
+                  shown={stepLoading ? 2 : run.playing ? 1 : 0}
+                  labels={[
+                    <>
+                      <Icon name="steps" /> {words('level.steps')}
+                    </>,
+                    <>
+                      <Icon name="pause" /> {words('level.pause')}
+                    </>,
+                    <>
+                      <Icon name="steps" /> {words('level.stepsLoading')}
+                    </>,
+                  ]}
+                />
+              </button>
+              <div className="learn-speed" role="group" aria-label={words('learn2d.speeds')}>
+                {SPEEDS.map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className="button button-small"
+                    aria-pressed={run.speed === value}
+                    disabled={!done}
+                    onClick={() => run.setSpeed(value)}
+                    title={done ? undefined : words('learn2d.afterRun')}
+                    data-testid={`learn-speed-${value}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
           {ruler && (
             <p className="learn-measure" data-testid="learn-measure" aria-live="polite">
@@ -1124,82 +1215,45 @@ export function LevelPlayer({
             />
           )}
           <div className="learn-controls" hidden={guide !== null || stepping !== null}>
+            {/* Run, or Stop while a run is being worked out (review item U8), in one place that
+                keeps its size: Running… at first, so a double click on Run never stops the run,
+                and after Stop Run waits a moment, so a double click on Stop never runs it again. */}
             <button
               type="button"
-              className="button button-primary learn-run"
-              disabled={!robot || !editor.program || run.state.kind === 'running' || editing}
-              title={editing ? words('learn2d.editingFirst') : undefined}
-              onClick={() => void start()}
+              className={`button learn-run ${run.stoppable ? 'button-stop' : 'button-primary'}`}
+              disabled={
+                run.stoppable
+                  ? false
+                  : !robot ||
+                    !editor.program ||
+                    run.state.kind === 'running' ||
+                    run.settling ||
+                    editing
+              }
+              title={
+                run.stoppable
+                  ? words('learn2d.stopTitle')
+                  : editing
+                    ? words('learn2d.editingFirst')
+                    : undefined
+              }
+              onClick={run.stoppable ? run.stop : () => void start()}
               data-testid="learn-run"
+              data-stop={run.stoppable ? 'true' : undefined}
             >
-              {run.state.kind === 'running' ? (
-                words('level.running')
-              ) : (
-                <>
-                  <Icon name="play" /> {words('level.run')}
-                </>
-              )}
+              <SwapLabel
+                shown={run.stoppable ? 2 : run.state.kind === 'running' ? 1 : 0}
+                labels={[
+                  <>
+                    <Icon name="play" /> {words('level.run')}
+                  </>,
+                  words('level.running'),
+                  <>
+                    <Icon name="stop" /> {words('blocks.stop')}
+                  </>,
+                ]}
+              />
             </button>
-            {run.playing && (
-              <button type="button" className="button" onClick={run.skip}>
-                {words('level.skip')}
-              </button>
-            )}
-            {run.playing && level.kind !== 'guide' && (
-              // Pause opens Step by step where the playback is (ADR 0028).
-              <button
-                type="button"
-                className="button"
-                onClick={() => void enterSteps(run.time)}
-                disabled={stepLoading || editing}
-                data-testid="learn-pause"
-              >
-                <Icon name="pause" /> {words('level.pause')}
-              </button>
-            )}
-            {run.state.kind === 'done' && !run.playing && (
-              <button
-                type="button"
-                className="button"
-                onClick={() => {
-                  // The sign shows again at the end, even if it was closed.
-                  setBannerClosed(null);
-                  run.replay();
-                }}
-              >
-                {words('level.again')}
-              </button>
-            )}
-            {run.state.kind === 'done' && !run.playing && (
-              <button
-                type="button"
-                className="button"
-                onClick={() => void enterSteps(null)}
-                disabled={stepLoading || editing}
-                title={words('learn2d.stepsTitle')}
-                data-testid="learn-step-by-step"
-              >
-                <Icon name="steps" />{' '}
-                {stepLoading ? words('level.stepsLoading') : words('level.steps')}
-              </button>
-            )}
-            {run.state.kind === 'done' && (
-              <div className="learn-speed" role="group" aria-label={words('learn2d.speeds')}>
-                {SPEEDS.map(([value, label]) => (
-                  <button
-                    key={value}
-                    type="button"
-                    className="button button-small"
-                    aria-pressed={run.speed === value}
-                    onClick={() => run.setSpeed(value)}
-                    data-testid={`learn-speed-${value}`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            )}
-            <MotorSoundToggle />
             {/* The robot back where it starts, and the blocks as they are: before, only
                 reloading the page did this (the maintainer, 2026-12-08). Always there, so it
                 can be found before a run; it works once a run has moved the robot. */}
@@ -1217,21 +1271,7 @@ export function LevelPlayer({
             >
               <Icon name="restart" /> {words('level.toStart')}
             </button>
-            <button
-              type="button"
-              className="button"
-              disabled={editing}
-              onClick={() => {
-                editor.dismissChange();
-                if (partner && which === 'B') editor.show(partnerStart!);
-                else editor.startOver();
-                run.reset();
-              }}
-              title={words('learn2d.startOverTitle')}
-              data-testid="learn-start-over"
-            >
-              {words('level.startOver')}
-            </button>
+            <MotorSoundToggle />
             <button
               type="button"
               className="button"
@@ -1254,14 +1294,44 @@ export function LevelPlayer({
             {/* In Thai, the blocks start in English; this shows them in Thai (2026-12-14). */}
             <BlockWordsButton />
             {actions?.(editor.state, ownTape)}
+            {/* At the far end, away from Run (review item U1). Its notice offers Undo. */}
+            <button
+              type="button"
+              className="button learn-start-over"
+              disabled={editing}
+              onClick={() => {
+                editor.startOver(partner && which === 'B' ? partnerStart! : undefined);
+                run.reset();
+              }}
+              title={words('learn2d.startOverTitle')}
+              data-testid="learn-start-over"
+            >
+              {words('level.startOver')}
+            </button>
           </div>
+          {run.state.kind === 'stopped' && (
+            <p
+              className="notice notice-warn learn-stopped"
+              role="status"
+              data-testid="learn-stopped"
+            >
+              {words('learn2d.stopped')}
+            </p>
+          )}
           {editor.change && (
-            <div className="notice notice-ok learn-change" role="status" data-testid="learn-change">
+            <div
+              className="notice notice-ok learn-change"
+              role="status"
+              data-testid="learn-change"
+              data-change={editor.change.kind}
+            >
               <span>
-                {editor.change.replace(
-                  'Your blocks now match the Python.',
-                  words('learn2d.pythonMatched'),
-                )}
+                {editor.change.kind === 'startOver'
+                  ? words('learn2d.startedOver')
+                  : editor.change.message.replace(
+                      'Your blocks now match the Python.',
+                      words('learn2d.pythonMatched'),
+                    )}
               </span>
               <button
                 type="button"
@@ -1271,7 +1341,12 @@ export function LevelPlayer({
               >
                 {words('learn2d.undo')}
               </button>
-              <button type="button" className="button button-small" onClick={editor.dismissChange}>
+              <button
+                type="button"
+                className="button button-small"
+                onClick={editor.dismissChange}
+                data-testid="learn-change-ok"
+              >
                 {words('learn2d.ok')}
               </button>
             </div>

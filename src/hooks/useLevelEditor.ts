@@ -20,6 +20,23 @@ const STILL_LOADING: readonly PythonProblem[] = [
 ];
 
 /**
+ * A change to the program as a whole, which the notice under the buttons offers to undo: blocks
+ * made from the Python (ADR 0014), or Start over (review item U1, 2026-12-14).
+ */
+export type LevelChange =
+  { readonly kind: 'python'; readonly message: string } | { readonly kind: 'startOver' };
+
+/**
+ * Start over is kept from the saved copy while its notice offers Undo: the saved program stays the
+ * child's own until they press OK, change the new blocks, or do something else to the program as a
+ * whole. Leaving the page before that keeps their own program.
+ */
+interface HeldSave {
+  /** The program Start over put in the editor, as the editor first reported it. */
+  first: string | null;
+}
+
+/**
  * A Learn level's block editor (ADR 0022): the Blocks page's editor with only the level's blocks,
  * always open beside the program, and the course robot's drive base. It starts from the program
  * the child left in the level, or the level's own. Its Python can be edited (ADR 0014), into the
@@ -41,8 +58,12 @@ export function useLevelEditor(
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [program, setProgram] = useState<GeneratedProgram | null>(null);
   const [state, setState] = useState<WorkspaceState | null>(null);
-  /** The last change to the program as a whole (blocks made from Python), to undo. */
-  const [change, setChange] = useState<string | null>(null);
+  /** The last change to the program as a whole (blocks made from Python, Start over), to undo. */
+  const [change, setChange] = useState<LevelChange | null>(null);
+  /** While Start over's notice shows: the saved copy waits (`HeldSave`). */
+  const held = useRef<HeldSave | null>(null);
+  /** The program in the editor now, to save when a held Start over is kept. */
+  const current = useRef<WorkspaceState | null>(null);
   /** Whether Undo and Redo have something to do (the buttons beside the blocks). */
   const [history, setHistory] = useState<EditorHistory>({ canUndo: false, canRedo: false });
   const offered = useMemo(() => levelOffered(level), [level]);
@@ -101,6 +122,18 @@ export function useLevelEditor(
               const main = (saved.tabs[0]?.workspace ?? null) as WorkspaceState | null;
               setProgram(next);
               setState(main);
+              current.current = main;
+              const hold = held.current;
+              if (hold) {
+                // The start program as Start over put it: not saved yet. A change to it is the
+                // child's new work, saved from then on.
+                const text = JSON.stringify(main);
+                if (hold.first === null || hold.first === text) {
+                  hold.first = text;
+                  return;
+                }
+                held.current = null;
+              }
               if (main) latestSave.current(main);
             },
             onMeta: () => undefined,
@@ -110,12 +143,13 @@ export function useLevelEditor(
             onTabs: () => undefined,
             // A level has one tab: its name says nothing here.
             onProgramChange: (message) =>
-              setChange(
-                message.replace(
+              setChange({
+                kind: 'python',
+                message: message.replace(
                   /^Updated the blocks of “[^”]*” from its Python\./,
                   'Your blocks now match the Python.',
                 ),
-              ),
+              }),
           });
           editor.current = handle;
           // A saved program Blockly could not load leaves the Blocks page's starter in the editor:
@@ -148,6 +182,9 @@ export function useLevelEditor(
       stopTheme?.();
       editor.current?.dispose();
       editor.current = null;
+      // A Start over not kept yet stays unsaved: the child's own program is the saved one.
+      held.current = null;
+      current.current = null;
       setStatus('loading');
       setChange(null);
       setHistory({ canUndo: false, canRedo: false });
@@ -171,7 +208,7 @@ export function useLevelEditor(
     };
   }, [locale, status]);
 
-  /** Puts a program in the editor: the level's own (`startOver`), or robot B's (ADR 0026). */
+  /** Puts a program in the editor: robot B's (ADR 0026), or the level's own (`startOver`). */
   const show = useCallback(
     (workspace: WorkspaceState) => {
       const handle = editor.current;
@@ -185,8 +222,28 @@ export function useLevelEditor(
     [level, robot],
   );
 
-  /** Puts the level's own program back. */
-  const startOver = useCallback(() => show(startWorkspace(level)), [level, show]);
+  /** Keeps a held Start over: the saved copy becomes the program in the editor. */
+  const keepHeld = useCallback(() => {
+    if (!held.current) return;
+    held.current = null;
+    if (current.current) latestSave.current(current.current);
+  }, []);
+
+  /**
+   * Puts the level's own program back (or `start`: robot B's, in a level with two robots), with a
+   * notice whose Undo brings the child's blocks back (review item U1, 2026-12-14). The saved copy
+   * keeps their own program until the notice is answered or the new blocks change.
+   */
+  const startOver = useCallback(
+    (start?: WorkspaceState) => {
+      if (!editor.current || !robot) return;
+      keepHeld();
+      held.current = { first: null };
+      show(start ?? startWorkspace(level));
+      setChange({ kind: 'startOver' });
+    },
+    [keepHeld, level, robot, show],
+  );
 
   // Editing the Python (../hooks/usePythonEditing.ts): a level has one tab, main.
   const pythonEdit = useCallback(
@@ -204,12 +261,18 @@ export function useLevelEditor(
     [],
   );
   const setLocked = useCallback((locked: boolean) => editor.current?.setLocked(locked), []);
-  /** Puts back the blocks from before they were made from Python. */
+  /** Puts back the blocks from before they were made from Python, or from before Start over. */
   const undoChange = useCallback(() => {
+    // The program put back is the saved one again.
+    held.current = null;
     editor.current?.undoProgramChange();
     setChange(null);
   }, []);
-  const dismissChange = useCallback(() => setChange(null), []);
+  /** OK on the notice, or something else done to the program: the change is kept. */
+  const dismissChange = useCallback(() => {
+    keepHeld();
+    setChange(null);
+  }, [keepHeld]);
   // Undo and Redo of the blocks, as on the Blocks page.
   const undo = useCallback(() => editor.current?.undo(), []);
   const redo = useCallback(() => editor.current?.redo(), []);
