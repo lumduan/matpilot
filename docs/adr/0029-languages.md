@@ -3,7 +3,8 @@
 - Status: **Accepted** 2026-12-12 for D1, D2, D4 and D5, the maintainer's requirements in their own
   words (below). **D3, how "from Thailand" is told, is to be confirmed by the maintainer**: what
   they asked for (the visitor's location) needs a server or another site, which this site cannot
-  have, so it is done in the browser instead, as described.
+  have, so it is done in the browser instead, as described. **D4 amended 2026-12-15**: a Thai
+  visitor no longer sees the English first (U7 of the review of 2026-12-14; see D4).
 - Date: 2026-12-12
 - Builds on:
   - the hard constraints in `CLAUDE.md`: browser-only, static export, no request to another
@@ -74,6 +75,34 @@ the browser, the page's words come from the chosen language's table. A Thai visi
 English words for a moment while the page starts. Separate Thai addresses (for search engines)
 can come later, if wanted, without changing the tables.
 
+> ➡️ **Amended 2026-12-15: a Thai visitor no longer sees the English first** (U7 of the review
+> of 2026-12-14, which the maintainer asked to be done that night: "คนไทยเห็นภาษาอังกฤษก่อน 4.7
+> วินาที บนเครื่องช้า แล้วทั้งหน้าค่อยเปลี่ยนเป็นไทย", a Thai visitor saw English for 4.7 s on a
+> slow machine, then the whole page changed to Thai). The "moment" above was seconds on a school
+> laptop. The addresses stay as they are; what changed:
+>
+> - A second script in `<head>`, beside the theme's, decides the language before the page is
+>   first drawn, by `chooseLocale`'s rule (`LOCALE_BOOT_SCRIPT` in `src/lib/i18n/first-paint.ts`;
+>   its test runs it against `chooseLocale` for 245 devices). For Thai it sets `<html lang="th">`
+>   and `data-words-wait` on `<html>`, under which the page's letters are drawn transparent
+>   (`src/app/globals.css`); the frame (colours, borders, pictures, icons) is drawn as usual.
+> - The words appear when the page has drawn them in Thai: `PageLanguage` in the root layout
+>   (`usePageLanguage`), and the parts that load their Thai later hold them back until they have
+>   (a Learn level's own words, `useLevelTexts`; a Docs page's Thai twin, `DocsMain`;
+>   `useHoldWords`).
+> - A page that has not started after 3 s shows its words anyway, in English, as before.
+> - English visitors see no change: the script sets nothing for them. Without JavaScript nothing
+>   is hidden, because only the script hides.
+> - The pages start sooner too: the Learn map, the Mats and Blocks pages and the Learn levels no
+>   longer load Blockly before anything is pressed, and the Blocks and Mats pages no longer load
+>   the course (the review's P2; `src/lib/blocks/names.ts`, `src/lib/learn/from-learn.ts`,
+>   `src/app/page-imports.test.ts`).
+>
+> Measured with the CPU slowed 4x, the median of three fresh loads each (`scripts/e2e/language.py
+> --first-view`): the Learn map showed English for up to 3.5 s before its Thai at 3.2 s; now it
+> shows no English, and its Thai at 2.4 s. The Thai addresses (`/th/…`) remain an option for
+> search engines.
+
 ### D5 In steps, the parts children use first
 
 | Step | What is in Thai                                                                                                                                                                                                                                                                                | When       |
@@ -136,7 +165,11 @@ show the English site.
   tested), and the words: `en.ts` is the source, and `th.ts` must have every one of its keys (the
   type checker refuses a missing one).
 - `src/hooks/useLocale.ts`: the chosen language for React, kept in the browser, and
-  `<html lang>` set to it.
+  `<html lang>` set to it (`usePageLanguage`, once, in the root layout). `currentLocale`
+  (`src/lib/i18n/store.ts`) works the language out once and keeps it until the button or another
+  tab changes it (the review of 2026-12-14, P3).
+- `src/lib/i18n/first-paint.ts`: a Thai visitor's first view, with no English first (D4 as
+  amended 2026-12-15).
 - `src/components/LanguageMenu.tsx`: the button and its list.
 - A test keeps the two tables' keys equal and their `{…}` slots the same.
 - `src/lib/learn/texts/`: the levels' own words in another language (step 2a), one JSON file per
@@ -250,7 +283,9 @@ until the button beside them translates them.
 
 - Every new string in a translated part goes in both tables. The type checker and a test say so.
 - Thai text is product content, as candy-closet's is: the code, comments and docs stay English.
-- The page may show English for a moment before Thai on a slow start (D4).
+- The page may show English for a moment before Thai on a slow start (D4). ➡️ Superseded
+  2026-12-15 (D4 as amended): a Thai visitor sees the page's frame without words until the Thai
+  is drawn; English shows only if the page has not started after 3 s.
 - The location rule is an approximation (D3) until the maintainer chooses otherwise.
 - Since 2026-12-14 every Thai text that quotes a block needs that quote's English in
   `src/lib/blocks/texts/th-quotes.json` (a test names any that lacks it), and a Thai sentence

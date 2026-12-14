@@ -1,0 +1,151 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  holdWords,
+  LOCALE_BOOT_SCRIPT,
+  resetFirstPaint,
+  showWords,
+  WORDS_WAIT_ATTRIBUTE,
+  WORDS_WAIT_MS,
+} from './first-paint';
+import { chooseLocale, LOCALE_STORAGE_KEY } from './locales';
+
+/** A pretend `<html>`: its attributes and `lang`. */
+function fakeRoot(lang = 'en') {
+  const attributes = new Map<string, string>();
+  return {
+    lang,
+    attributes,
+    setAttribute: (name: string, value: string) => void attributes.set(name, value),
+    removeAttribute: (name: string) => void attributes.delete(name),
+    hasAttribute: (name: string) => attributes.has(name),
+  };
+}
+
+interface Device {
+  readonly saved?: string | null | Error;
+  readonly timeZone?: string | null | Error;
+  readonly languages?: readonly string[] | null;
+}
+
+/** The head script run as the browser runs it, on a pretend device; what it did to `<html>`. */
+function boot({ saved = null, timeZone = 'UTC', languages = ['en-US'] }: Device) {
+  const root = fakeRoot();
+  const timers: { run: () => void; ms: number }[] = [];
+  vi.stubGlobal('window', {
+    localStorage: {
+      getItem: (key: string) => {
+        if (saved instanceof Error) throw saved;
+        return key === LOCALE_STORAGE_KEY ? saved : null;
+      },
+    },
+    navigator: { languages: languages ?? undefined },
+    Intl: {
+      DateTimeFormat: () => ({
+        resolvedOptions: () => {
+          if (timeZone instanceof Error) throw timeZone;
+          return { timeZone: timeZone ?? undefined };
+        },
+      }),
+    },
+    setTimeout: (run: () => void, ms: number) => timers.push({ run, ms }),
+  });
+  vi.stubGlobal('document', { documentElement: root });
+  // The script is the string the root layout puts in <head>: run it, as the browser does.
+  new Function(LOCALE_BOOT_SCRIPT)();
+  return { root, timers };
+}
+
+describe('the head script that decides the language before the page is drawn', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const devices: Device[] = [];
+  for (const saved of [null, 'en', 'th', 'fr', '', 'TH', new Error('blocked')]) {
+    for (const timeZone of ['UTC', 'Asia/Bangkok', 'Asia/Vientiane', null, new Error('none')]) {
+      for (const languages of [['en-US'], ['th'], ['th-TH', 'en'], ['TH-th'], ['en', 'th'], [], null]) {
+        devices.push({ saved, timeZone, languages });
+      }
+    }
+  }
+
+  it.each(devices.map((device) => [JSON.stringify(device), device] as const))(
+    'chooses as chooseLocale does: %s',
+    (_name, device) => {
+      const { root, timers } = boot(device);
+      const expected = chooseLocale({
+        saved: device.saved instanceof Error ? null : device.saved,
+        timeZone: device.timeZone instanceof Error ? null : device.timeZone,
+        languages: device.languages,
+      });
+      // English: nothing changes; another language: `lang`, the words hidden, and a time limit.
+      expect(root.lang).toBe(expected);
+      expect(root.hasAttribute(WORDS_WAIT_ATTRIBUTE)).toBe(expected !== 'en');
+      expect(timers.map((timer) => timer.ms)).toEqual(expected === 'en' ? [] : [WORDS_WAIT_MS]);
+    },
+  );
+
+  it('shows the words after 3 s whatever happens', () => {
+    const { root, timers } = boot({ timeZone: 'Asia/Bangkok' });
+    expect(WORDS_WAIT_MS).toBe(3000);
+    expect(root.hasAttribute(WORDS_WAIT_ATTRIBUTE)).toBe(true);
+    timers[0]!.run();
+    expect(root.hasAttribute(WORDS_WAIT_ATTRIBUTE)).toBe(false);
+  });
+
+  it('never stops the page, whatever the browser lacks', () => {
+    vi.stubGlobal('window', {});
+    vi.stubGlobal('document', {});
+    expect(() => new Function(LOCALE_BOOT_SCRIPT)()).not.toThrow();
+  });
+
+  it('is one line of plain JavaScript, with no closing script tag in it', () => {
+    expect(LOCALE_BOOT_SCRIPT).not.toMatch(/\n|<\/script/i);
+  });
+});
+
+describe('showing the words once they are Thai', () => {
+  let root: ReturnType<typeof fakeRoot>;
+  const hidden = () => root.hasAttribute(WORDS_WAIT_ATTRIBUTE);
+  /** Lets the microtask that shows the words run. */
+  const settle = () => new Promise<void>((done) => setTimeout(done, 0));
+
+  beforeEach(() => {
+    resetFirstPaint();
+    root = fakeRoot('th');
+    root.setAttribute(WORDS_WAIT_ATTRIBUTE, '');
+    vi.stubGlobal('document', { documentElement: root });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('keeps them hidden while the page still draws the built English', async () => {
+    showWords('en', 'th');
+    await settle();
+    expect(hidden()).toBe(true);
+    showWords('th', 'th');
+    await settle();
+    expect(hidden()).toBe(false);
+  });
+
+  it('waits for every part still loading its words, even one that holds in the same commit', async () => {
+    showWords('th', 'th');
+    const levels = holdWords();
+    const docs = holdWords();
+    await settle();
+    expect(hidden()).toBe(true);
+    levels();
+    levels();
+    await settle();
+    expect(hidden()).toBe(true);
+    docs();
+    await settle();
+    expect(hidden()).toBe(false);
+  });
+
+  it('does nothing once the time limit has shown the words', async () => {
+    root.removeAttribute(WORDS_WAIT_ATTRIBUTE);
+    const release = holdWords();
+    showWords('th', 'th');
+    release();
+    await settle();
+    expect(hidden()).toBe(false);
+  });
+});

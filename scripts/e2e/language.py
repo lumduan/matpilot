@@ -11,9 +11,14 @@
 - the blocks start in English on a Thai page, and its "แปลเป็นไทย" button beside them shows them
   in Thai and back (2026-12-14), with a level's hint quoting the blocks as they are shown; an
   English page has no such button;
+- a Thai visitor's first view (U7 of the 2026-12-14 review, src/lib/i18n/first-paint.ts): with
+  the CPU slowed 4x, the home page, the Learn map, a level and a Docs page show no English words
+  before the Thai ones, and the time to Thai is printed; an English visitor's words are never
+  hidden; with JavaScript off nothing is hidden;
 - no errors on the page (a mismatch between the built page and the first render would be one).
 
 Usage: language.py http://127.0.0.1:3399   (CHROME names the browser)
+       language.py http://127.0.0.1:3399 --first-view   (only the first view, 3 times each)
 """
 import json
 import os
@@ -47,6 +52,92 @@ def text(page, js):
     return page.eval(f"(() => {{ const e = {js}; return e ? e.textContent.trim() : null; }})()")
 
 
+# The words a Thai visitor sees first (src/lib/i18n/first-paint.ts): the head script's attribute,
+# and on each page a heading, by the selector the checks below use.
+WAIT = "data-words-wait"
+FIRST_VIEW = [
+    ("/", ".home-hero h1"),
+    ("/learn", ".learn-intro h2"),
+    ("/learn/moves-1", "#learn-title"),
+    ("/docs/get-started", ".docs-main h1"),
+]
+# Each frame drawn from the start in which the heading's words, or their hiding, changed: the time,
+# whether the words are hidden, and the heading's words.
+SAMPLER = """(() => {
+  const frames = [];
+  window.__mpFirstView = frames;
+  let last = null;
+  const look = () => {
+    const heading = document.querySelector(%s);
+    const hidden = document.documentElement.hasAttribute(%s);
+    const words = heading ? heading.textContent.trim() : null;
+    const key = String(hidden) + '|' + words;
+    if (key !== last) { frames.push([performance.now(), hidden, words]); last = key; }
+    if (performance.now() < 30000) requestAnimationFrame(look);
+  };
+  requestAnimationFrame(look);
+})();"""
+
+
+def first_view(page, path, selector, time_zone="Asia/Bangkok", slower=4):
+    """Opens `path` afresh with the CPU slowed `slower` times. Returns, in ms from the start, when
+    its heading was first drawn in Thai (None if never), how long its English words showed before
+    that, whether the words were ever hidden, and the words its heading ended with."""
+    page.send("Emulation.setTimezoneOverride", {"timezoneId": time_zone})
+    page.go(f"{BASE}/404")
+    page.eval("localStorage.clear()")
+    page.send("Network.setCacheDisabled", {"cacheDisabled": True})
+    script = page.send("Page.addScriptToEvaluateOnNewDocument",
+                       {"source": SAMPLER % (json.dumps(selector), json.dumps(WAIT))})["identifier"]
+    page.send("Emulation.setCPUThrottlingRate", {"rate": slower})
+    thai = "/[\\u0e00-\\u0e7f]/.test(l[2])" if time_zone == "Asia/Bangkok" else "true"
+    try:
+        page.send("Page.navigate", {"url": f"{BASE}{path}"})
+        page.until("(() => { const f = window.__mpFirstView || []; const l = f[f.length - 1];"
+                   f" return document.readyState === 'complete' && !!l && !l[1] && l[2] !== null && {thai}; }})()",
+                   timeout=60)
+        page.wait(0.5)
+        frames = page.eval("window.__mpFirstView")
+    finally:
+        page.send("Emulation.setCPUThrottlingRate", {"rate": 1})
+        page.send("Page.removeScriptToEvaluateOnNewDocument", {"identifier": script})
+        page.send("Network.setCacheDisabled", {"cacheDisabled": False})
+    thai_at = next((t for t, hidden, words in frames if not hidden and THAI(words)), None)
+    english = 0.0
+    ends = [frame[0] for frame in frames[1:]] + [thai_at if thai_at is not None else frames[-1][0]]
+    for (t, hidden, words), end in zip(frames, ends):
+        if thai_at is not None and t >= thai_at:
+            break
+        if not hidden and words and not THAI(words):
+            english += end - t
+    return thai_at, english, any(hidden for _, hidden, _ in frames), frames[-1][2]
+
+
+def first_view_checks(page, runs=1):
+    """A Thai visitor's first view (U7): no English words before the Thai, on a 4x slower CPU."""
+    for path, selector in FIRST_VIEW:
+        seen = [first_view(page, path, selector) for _ in range(runs)]
+        thai = sorted(t for t, _, _, _ in seen if t is not None)
+        english = max(e for _, e, _, _ in seen)
+        timing = ", ".join(f"{t / 1000:.2f} s" for t in thai)
+        print(f"     {path}: Thai drawn at {timing} (CPU 4x slower); English shown for up to {english / 1000:.2f} s",
+              flush=True)
+        check(f"first view {path}, CPU 4x slower: Thai, and no English words before it",
+              len(thai) == runs and english == 0, f"Thai at {timing}; English for {english:.0f} ms")
+    _, _, hidden, words = first_view(page, "/learn", ".learn-intro h2", time_zone="UTC")
+    check("first view, an English visitor: the words are never hidden", not hidden and words and not THAI(words),
+          f"hidden {hidden}, heading {words}")
+    page.send("Emulation.setTimezoneOverride", {"timezoneId": "Asia/Bangkok"})
+    page.send("Emulation.setScriptExecutionDisabled", {"value": True})
+    try:
+        page.go(f"{BASE}/learn")
+        fill = page.eval("getComputedStyle(document.querySelector('.learn-intro h2')).webkitTextFillColor")
+        check("first view without JavaScript: nothing is hidden",
+              not page.eval(f"document.documentElement.hasAttribute('{WAIT}')") and fill != "rgba(0, 0, 0, 0)", fill)
+    finally:
+        page.send("Emulation.setScriptExecutionDisabled", {"value": False})
+
+
 def visit(page, path, time_zone, clear=False):
     page.send("Emulation.setTimezoneOverride", {"timezoneId": time_zone})
     page.go(f"{BASE}{path}")
@@ -75,6 +166,9 @@ def main():
                 time.sleep(0.1)
         request = urllib.request.Request(f"http://127.0.0.1:{port}/json/new?about:blank", method="PUT")
         page = dp.Page(json.loads(urllib.request.urlopen(request, timeout=10).read())["webSocketDebuggerUrl"])
+        if "--first-view" in sys.argv:
+            first_view_checks(page, runs=3)
+            return
 
         # --- English by itself, on a device that keeps UTC -------------------------------------
         visit(page, "/", "UTC", clear=True)
@@ -189,6 +283,9 @@ def main():
         visit(page, "/learn", "UTC")
         check("choosing Thai on a UTC device is kept too",
               text(page, "document.querySelector('.learn-intro h2')") == "เรียนเขียนโปรแกรมหุ่นยนต์ ทีละด่าน")
+
+        # --- A Thai visitor's first view, on a slow laptop (U7) ---------------------------------
+        first_view_checks(page)
 
         # --- A phone ----------------------------------------------------------------------------
         page.send("Emulation.setDeviceMetricsOverride", {"width": 390, "height": 844, "deviceScaleFactor": 2, "mobile": True})

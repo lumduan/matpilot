@@ -47,8 +47,10 @@ import * as Blockly from 'blockly/core';
 import { Order, pythonGenerator } from 'blockly/python';
 import { STYLE } from './definitions';
 import { INDENT, blockProblem, blockWarning, need, needTasks } from './generator-context';
+import { WHEN_BLOCK } from './names';
 
-export const WHEN_BLOCK = 'mp_when';
+/** The block's type, named in ./names.ts, which needs no Blockly. */
+export { WHEN_BLOCK };
 
 /** The name each "when" block's function gets: `when_1`, `when_2`, … */
 export const WHEN_PREFIX = 'when_';

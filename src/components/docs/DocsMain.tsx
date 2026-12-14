@@ -5,11 +5,12 @@ import {
   Suspense,
   lazy,
   useEffect,
+  useState,
   type ComponentType,
   type LazyExoticComponent,
   type ReactNode,
 } from 'react';
-import { useLocale } from '@/hooks/useLocale';
+import { useHoldWords, useLocale } from '@/hooks/useLocale';
 import { docsPath } from './pages';
 import { THAI_DOCS } from './th';
 
@@ -27,22 +28,32 @@ function ToHeading() {
   return null;
 }
 
+/** Says when the Thai page is on screen. */
+function Shown({ path, onShown }: { path: string; onShown: (path: string) => void }) {
+  useEffect(() => onShown(path), [path, onShown]);
+  return null;
+}
+
 /**
  * A Docs page in the language shown (ADR 0029 D4): one address for both languages. The site is
  * built in English, so `children` is the English page; in Thai, its Thai page from ./th/ takes its
  * place once loaded, with the same headings (and their ids), pictures and links. A page with no
- * Thai yet stays English.
+ * Thai yet stays English. A Thai visitor's first view waits for the Thai page
+ * (src/lib/i18n/first-paint.ts).
  */
 export function DocsMain({ children }: { children: ReactNode }) {
   const { locale } = useLocale();
   const path = docsPath(usePathname());
   const Thai = locale === 'th' ? THAI[path] : undefined;
+  const [shown, setShown] = useState<string | null>(null);
+  useHoldWords(Thai !== undefined && shown !== path);
   return (
     <main className="docs-main">
       {Thai ? (
         <Suspense key={path} fallback={children}>
           <Thai />
           <ToHeading />
+          <Shown path={path} onShown={setShown} />
         </Suspense>
       ) : (
         children

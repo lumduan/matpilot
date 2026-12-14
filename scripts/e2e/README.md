@@ -21,6 +21,12 @@ not part of `pnpm test` or CI: they need a browser and a served build. Each prin
 | `language.py`           | The site's language (ADR 0029): English on a device that keeps UTC and Thai on one that keeps Thailand's time, by itself (the top bar, the home page, the Learn map and a level's buttons, `<html lang>`); the language button changes it and the choice is kept after a reload; the blocks start in English on a Thai page and its แปลเป็นไทย button shows them in Thai and back, a level's hint quoting them as shown, and an English page has no such button (2026-12-14); at a phone's width the button is in the top bar and nothing scrolls sideways; no page errors        |
 | `sounds_and_history.py` | The sounds (src/lib/sound/), counted in the page's Web Audio: typing a number on a block clicks and the top bar's switch silences it; the typed number dark on white with a pale yellow selection in both colour schemes; a block dragged in snaps with a click; a Learn level's Undo and Redo placed clear of Blockly's buttons, the level's own blocks and the Python at three widths on two levels, taking the block out and back, silently; Run's beep, the motors while the run plays and the result's sound; the Success or Try again sign; Motor sound muting Watch again |
 
+`language.py` also checks a Thai visitor's first view (U7 of the review of 2026-12-14,
+`src/lib/i18n/first-paint.ts`): with the CPU slowed 4x, the home page, the Learn map, a level and
+a Docs page show no English words before the Thai ones, and it prints the time to Thai; an English
+visitor's words are never hidden, and none are without JavaScript. `--first-view` runs only these,
+three times each, to measure a change.
+
 They need Python 3.10+, `websocket-client` and Pillow (as `scripts/docs-pictures/` does, whose
 `Page` they use), and Chromium or Chrome:
 
@@ -40,6 +46,7 @@ python3 scripts/e2e/sounds_and_history.py http://127.0.0.1:3399
 python3 scripts/e2e/learn_camera.py http://127.0.0.1:3399
 python3 scripts/e2e/robots_camera.py http://127.0.0.1:3399
 python3 scripts/e2e/language.py http://127.0.0.1:3399
+python3 scripts/e2e/language.py http://127.0.0.1:3399 --first-view   # only the first view, 3 runs
 python3 scripts/e2e/keyboard.py http://127.0.0.1:3399
 python3 scripts/e2e/offline.py out   # serves its own copy, see above
 ```

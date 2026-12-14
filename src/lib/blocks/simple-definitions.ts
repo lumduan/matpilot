@@ -19,6 +19,7 @@ import {
   type Picture,
 } from './fields/images';
 import { SMILE_MATRIX } from './fields/matrix-value';
+import { SHADOW } from './names';
 import {
   LIGHT_COLOR_OPTIONS,
   SENSOR_COLOR_OPTIONS,
@@ -44,12 +45,8 @@ export const SIMPLE_STYLE = {
   flow: 'loop_blocks',
 } as const;
 
-/** Shadow blocks that hold one picture number field. */
-export const SHADOW = {
-  turn: 'mp_turn_angle',
-  steering: 'mp_steering',
-  percent: 'mp_percent',
-} as const;
+/** Shadow blocks that hold one picture number field (named in ./names.ts, which needs no Blockly). */
+export { SHADOW };
 
 /** Notes for "play note", middle C up an octave; equal temperament, A = 440 Hz, rounded. */
 export const NOTE_OPTIONS: readonly Option[] = [
