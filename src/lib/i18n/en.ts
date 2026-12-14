@@ -31,6 +31,10 @@ export const EN = {
     'Show the blocks’ words in this language. The program stays the same, and so does its Python.',
   'blockWords.english': 'Blocks in English',
   'blockWords.englishTitle': 'Show the blocks’ words in English again, as they started.',
+  // A block's help card, shown when the pointer rests on it (src/lib/blocks/help/, 2026-12-14).
+  'blockHelp.what': 'What it does',
+  'blockHelp.when': 'Use it when',
+  'blockHelp.python': 'Python',
   'blocks.dismiss': 'Dismiss',
   'blocks.and': 'and',
   'blocks.count.one': '1 block',

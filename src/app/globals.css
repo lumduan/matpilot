@@ -3063,6 +3063,216 @@ code {
   background: color-mix(in srgb, var(--accent) 20%, var(--surface));
 }
 
+/* A block's help card (src/lib/blocks/help/card.ts, 2026-12-14): Blockly's tooltip box, shown when
+   the pointer rests on a block, made a card in the page's colours. */
+.blocklyTooltipDiv.block-help-tip {
+  max-width: 19rem;
+  padding: 0.6rem 0.75rem 0.7rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.2);
+  opacity: 1;
+  font-size: 0.85rem;
+  font-family: inherit;
+  line-height: 1.45;
+}
+
+.block-help-scene {
+  display: block;
+  width: 160px;
+  height: 96px;
+  margin: 0 auto 0.5rem;
+}
+
+.block-help-title {
+  margin: 0 0 0.35rem;
+  font-weight: 700;
+}
+
+.block-help-text {
+  margin: 0 0 0.3rem;
+}
+
+.block-help-text strong {
+  margin-right: 0.2rem;
+}
+
+.block-help-label {
+  margin: 0.45rem 0 0.15rem;
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.block-help-python {
+  margin: 0;
+  padding: 0.35rem 0.5rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 0.35rem;
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* The scenes' parts (src/lib/blocks/help/draw.ts), in the theme's colours. */
+.bh-stage {
+  fill: var(--bg);
+  stroke: var(--border);
+}
+
+.bh-floor {
+  stroke: var(--border);
+}
+
+.bh-track {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 3;
+}
+
+.bh-body,
+.bh-mark,
+.bh-block,
+.bh-tick {
+  fill: var(--accent);
+}
+
+.bh-wheel,
+.bh-axle {
+  fill: var(--text);
+}
+
+.bh-nose {
+  fill: var(--accent-text);
+}
+
+.bh-sensor {
+  fill: var(--muted);
+  stroke: var(--surface);
+  stroke-width: 1;
+}
+
+.bh-ghost {
+  opacity: 0.22;
+}
+
+.bh-label {
+  fill: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  font-family: inherit;
+}
+
+.bh-patch {
+  stroke: var(--border);
+}
+
+.bh-motor {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+.bh-motor-face,
+.bh-clock,
+.bh-hub {
+  fill: var(--surface);
+  stroke: var(--border);
+  stroke-width: 2;
+}
+
+.bh-progress {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.bh-hand {
+  stroke: var(--text);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.bh-arrow,
+.bh-yes-mark,
+.bh-no-mark,
+.bh-note-stem {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bh-arrow {
+  stroke: var(--muted);
+}
+
+.bh-yes,
+.bh-yes-mark {
+  stroke: var(--ok-text);
+}
+
+.bh-no,
+.bh-no-mark {
+  stroke: var(--error-text);
+}
+
+.bh-question {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+.bh-question-mark {
+  fill: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  font-family: inherit;
+}
+
+.bh-ball-yes {
+  fill: var(--ok-text);
+}
+
+.bh-ball-no {
+  fill: var(--error-text);
+}
+
+.bh-wall {
+  fill: var(--muted);
+}
+
+.bh-wave {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.bh-pixel {
+  fill: var(--muted);
+  opacity: 0.18;
+}
+
+.bh-button {
+  fill: var(--muted);
+  stroke: var(--border);
+}
+
+.bh-speaker,
+.bh-note {
+  fill: var(--text);
+}
+
+.bh-note-stem {
+  stroke: var(--text);
+}
+
 .robot-picker {
   display: flex;
   align-items: center;

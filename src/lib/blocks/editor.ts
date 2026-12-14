@@ -47,6 +47,7 @@ import {
   remakeBlocks,
   type BlockLanguage,
 } from './register';
+import { installBlockHelp } from './help/card';
 import { registerSearchCategory } from './search';
 import { watchBlockSounds } from './sound-events';
 import type { BlockCue } from '../sound/block-cues';
@@ -361,6 +362,8 @@ export function createEditor(options: EditorOptions): EditorHandle {
   let language = options.language ?? ENGLISH_BLOCKS;
   applyBlockLanguage(language);
   registerBlocks();
+  // A block's help card in place of Blockly's tooltip (./help/card.ts, 2026-12-14).
+  installBlockHelp();
   registerSearchCategory();
   registerClipboard();
   const themes = getThemes();
