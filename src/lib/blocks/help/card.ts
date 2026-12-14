@@ -34,6 +34,11 @@ export function sceneSourceOf(block: Blockly.Block): SceneSource {
       }
       return null;
     },
+    text: (name) => {
+      const child = block.getInputTargetBlock(name);
+      const value: unknown = child?.getField('TEXT') ? child.getFieldValue('TEXT') : null;
+      return typeof value === 'string' ? value : null;
+    },
   };
 }
 

@@ -8,19 +8,13 @@
  * yet shows the card's words only.
  */
 
-/** What a scene needs of a block: its fields, and the numbers in its inputs. */
-export interface SceneSource {
-  readonly type: string;
-  /** A field's value, or null when the block has no such field. */
-  field(name: string): string | null;
-  /** The number in an input (its number block, or a picture number such as a turn's dial). */
-  number(name: string): number | null;
-}
+import { SCENE_GROUPS } from './scenes';
+import { numberOr, type GroupScene, type SceneColour, type SceneSource } from './types';
 
-/** A colour on the mat or a light, by its Pybricks name (`RED`), or `LINE` for a black line. */
-export type SceneColour = string;
+export type { SceneColour, SceneSource } from './types';
 
-export type Scene =
+/** A scene of the first blocks, drawn by ./draw.ts itself. */
+export type BasicScene =
   /**
    * Drives straight: `mm` forward (negative: backward), shown as `amount` (its number and unit as
    * the block has them, "300 mm" or "2 s"; none for wheel turns); `forever` keeps going.
@@ -62,12 +56,12 @@ export type Scene =
   /** The hub makes a sound. */
   | { readonly kind: 'sound' };
 
+/** Any scene: a first block's, or a group's (./scenes/). */
+export type Scene = BasicScene | GroupScene;
+
 /** Roughly how far the course robot goes per wheel turn and per second, for the picture only. */
 const MM_PER_ROTATION = 176;
 const MM_PER_SECOND = 200;
-
-const numberOr = (value: number | null, fallback: number) =>
-  value === null || !Number.isFinite(value) ? fallback : value;
 
 /** A move's distance in mm from its amount and unit, signed by its direction. */
 function moveMm(source: SceneSource): number {
@@ -156,12 +150,16 @@ export function sceneOf(source: SceneSource): Scene | null {
     case 'mp_hub_beep':
       return { kind: 'sound' };
     default:
+      for (const group of SCENE_GROUPS) {
+        const scene = group.pick(source);
+        if (scene) return scene;
+      }
       return null;
   }
 }
 
-/** The block types that have a scene, for the tests. */
-export const SCENE_TYPES: readonly string[] = [
+/** The first blocks' types that have a scene (./draw.ts draws them itself). */
+const BASIC_TYPES: readonly string[] = [
   'mp_move',
   'mp_move_start',
   'mp_move_turn',
@@ -183,4 +181,10 @@ export const SCENE_TYPES: readonly string[] = [
   'mp_sound_beep',
   'mp_sound_note',
   'mp_hub_beep',
+];
+
+/** Every block type that has a scene, the groups' too (./scenes/). */
+export const SCENE_TYPES: readonly string[] = [
+  ...BASIC_TYPES,
+  ...SCENE_GROUPS.flatMap((group) => group.types),
 ];

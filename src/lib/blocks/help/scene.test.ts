@@ -77,7 +77,9 @@ describe('a block’s little moving picture (2026-12-14)', () => {
     });
     const picture = scene({ type: 'mp_light_show' });
     expect(picture?.kind).toBe('picture');
-    expect(picture?.kind === 'picture' && picture.matrix).toHaveLength(25);
+    expect(
+      picture && !('group' in picture) && picture.kind === 'picture' && picture.matrix,
+    ).toHaveLength(25);
   });
 
   it('has a scene for every block it lists, made as the toolbox makes it', () => {

@@ -36,3 +36,4 @@ public/NOTICE.txt
 
 # Python bytecode (scripts/docs-pictures/).
 __pycache__/
+out-help-pictures/
