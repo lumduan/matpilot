@@ -286,6 +286,10 @@ def stop(page):
     for level, label in (("together-1", "one robot"), ("team-1", "two robots")):
         open_level(page, level)
         page.eval(RECORD)
+        # The two robots' run ends by itself (TO_AND_FRO, above): on an idle computer it is worked
+        # out in about a second, before Stop can be pressed. A slower CPU keeps it going for longer.
+        if level == "team-1":
+            page.send("Emulation.setCPUThrottlingRate", {"rate": 6})
         width = page.rect(T("learn-run"))[2]
         page.click(T("learn-run"))
         page.until(f"{T('learn-run')}.dataset.stop === 'true'", timeout=20)
@@ -316,6 +320,7 @@ def stop(page):
         page.until(f"!{T('learn-run')}.disabled", timeout=3)
         check(f"{label}: then Run is back", page.eval(f"{T('learn-run')}.innerText.trim()") == "Run")
         page.shot().save(os.path.join(SHOTS, f"stopped-{level}-1366x768.png"))
+        page.send("Emulation.setCPUThrottlingRate", {"rate": 1})
 
     # Two versions of the mat, the program stuck: stopped once, at the first, with the right words.
     open_level(page, "sensors-1")
