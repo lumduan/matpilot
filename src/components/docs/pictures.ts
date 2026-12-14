@@ -90,7 +90,7 @@ export const PICTURES = {
     marks: {
       drawing: [9.1, 63.6],
       now: [26.9, 82.0],
-      view: [82.3, 14.3],
+      view: [82.3, 14.4],
     },
   },
   'learn-level': {
@@ -99,7 +99,7 @@ export const PICTURES = {
     height: 800,
     marks: {
       goal: [30.6, 31.4],
-      view: [82.3, 17.2],
+      view: [82.3, 17.3],
       blocks: [68.8, 70.9],
       result: [30.6, 53.7],
     },
@@ -144,7 +144,7 @@ export const PICTURES = {
     height: 800,
     marks: {
       score: [29.4, 76.6],
-      table: [65.5, 17.2],
+      table: [65.5, 17.3],
     },
   },
   'lines-follow-between': {
