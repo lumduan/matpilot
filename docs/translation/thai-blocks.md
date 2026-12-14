@@ -9,6 +9,12 @@ in Thai still shows English.
 
 The words follow [thai.md](thai.md) where it has them; these are the words the blocks add.
 
+**Since 2026-12-14 these words are shown only when asked for:** in Thai the blocks start in
+English, and the "แปลเป็นไทย" button beside them (the Blocks page's tabs, a Learn level's buttons)
+shows them in Thai, and "กลับเป็นภาษาอังกฤษ" back (ADR 0029, "The blocks start in English"). While
+the blocks are English, a Thai text's quoted blocks are shown in English from
+[`src/lib/blocks/texts/th-quotes.json`](../../src/lib/blocks/texts/th-quotes.json).
+
 ## Rules
 
 - **Short and plain**, for children of about 7 to 14: the words a child would say (เคลื่อนที่,

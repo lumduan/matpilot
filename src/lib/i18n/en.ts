@@ -995,7 +995,7 @@ export const EN = {
   'home.checkProgram': 'Program & Monitor',
   'home.checkTest': 'hardware test',
   'home.later':
-    'Everything is in Thai now, the blocks’ own words too. A program is the same in either language, and its Python stays Python.',
+    'Everything is in Thai now. The blocks start in English, as they always have: the Translate the blocks button beside them shows their words in Thai, and a program is the same in either language.',
 
   // --- Step 4: the Robots and Mats pages (ADR 0029) ------------------------------------------
   'robots.load': 'Load',

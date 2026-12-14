@@ -25,11 +25,19 @@ line), and `every-block.test.ts` names each Every block entry.
   “ทำซ้ำ 4 ครั้ง”, “ถ้า เซนเซอร์สี C เห็น สีน้ำเงิน”. `src/lib/blocks/texts/quotes.test.ts` fails
   on a quote that is still a block's English. Names a child gives (step, deliver, side, count)
   stay as they are.
+  ➡️ **Since 2026-12-14 the blocks start in English in Thai** (the "แปลเป็นไทย" button translates
+  them; ADR 0029, "The blocks start in English"), and each quote is shown as the blocks are: a new
+  Thai quote of a block also needs its English in `src/lib/blocks/texts/th-quotes.json` (the
+  test names any that lacks it), and a quote that only looks like a block (a sign's meaning,
+  “หยุดตรงนี้”) must not be one of the table's Thai quotes. A sentence that names a category
+  outside a quote (หมวดจอย) needs its English-blocks wording in
+  `src/lib/i18n/th-english-blocks.ts`.
 - **A button is named exactly as the page shows it in Thai** (`th.ts`; see "Buttons in Thai"). Since
   2026-12-13 every page is Thai, so a Thai text names no button in English. In a sentence, put the
   label after กด or ปุ่ม, without “…” (the quotes are for the blocks' words): กด เปิดเลย,
   ปุ่ม จัดตรงเส้น. The Docs put it in bold instead.
-- **The toolbox's categories are named in Thai** since step 3 (หมวดการเคลื่อนที่,
+- **The toolbox's categories are named in Thai** once the blocks are translated (step 3; with
+  English blocks, the default since 2026-12-14, they read in English: หมวด Controller) (หมวดการเคลื่อนที่,
   หมวดควบคุม, …; the list is in [thai-blocks.md](thai-blocks.md)), and so is its search box
   (ค้นหา). The path list's “✓ resets” keeps its English name. Other programs' own words stay as
   those programs show them: the browser's device picker (Pair, Connect), Pybricks Code's menu,
