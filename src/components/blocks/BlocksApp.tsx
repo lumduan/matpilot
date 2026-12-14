@@ -15,7 +15,7 @@ import { useGitHub } from '@/hooks/useGitHub';
 import { useHubRunner } from '@/hooks/useHubRunner';
 import { useFromLearn, useIncomingBlocks } from '@/hooks/useIncomingBlocks';
 import { describeSteps, stepsToBlocks } from '@/lib/blocks/incoming';
-import { fromLearnFileName } from '@/lib/learn/to-blocks';
+import { fromLearnFileName } from '@/lib/learn/from-learn';
 import { useMounted } from '@/hooks/useMounted';
 import { usePythonEditing } from '@/hooks/usePythonEditing';
 import { saveProgramForEditor } from '@/hooks/useProgramRunner';

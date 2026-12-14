@@ -7,7 +7,7 @@ import {
   readIncoming,
   type IncomingBlocks,
 } from '@/lib/blocks/incoming';
-import { FROM_LEARN_KEY, readFromLearn, type FromLearn } from '@/lib/learn/to-blocks';
+import { FROM_LEARN_KEY, readFromLearn, type FromLearn } from '@/lib/learn/from-learn';
 
 /**
  * Blocks another page handed to the Blocks page (src/lib/blocks/incoming.ts): a path drawn on

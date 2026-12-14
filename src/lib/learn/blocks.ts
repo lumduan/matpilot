@@ -3,11 +3,10 @@
  * level starts from, for its toolbox, its starting program and its solution. Every block here is
  * one the Blocks page has; a program made in a level opens there unchanged.
  */
-import { SHADOW } from '../blocks/simple-definitions';
-import { MESSAGE_BLOCKS } from '../blocks/messages';
-import { TASKS_BLOCK } from '../blocks/tasks';
-import { WHEN_BLOCK } from '../blocks/events';
-import { NAV_BLOCKS } from '../blocks/navigator';
+// The block types come from ../blocks/names.ts, not from the modules that define the blocks:
+// those import Blockly, and the Learn map and the Mats page read this module (the 2026-12-14
+// review, P2; src/app/page-imports.test.ts).
+import { MESSAGE_BLOCKS, NAV_BLOCKS, SHADOW, TASKS_BLOCK, WHEN_BLOCK } from '../blocks/names';
 import type { FlyoutItem } from '../blocks/toolbox';
 import { chain, variableId, type BlockState } from './program';
 

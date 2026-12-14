@@ -27,6 +27,12 @@ variables and other, and to add MatPilot's own parts (such as a controller choic
 
 1. **Blockly 13.4.0**, pinned exactly. It loads only on `/blocks`, through a dynamic import in
    `src/hooks/useBlocksEditor.ts`.
+   - ➡️ **2026-12-15:** the Learn levels' editor loads it the same way (`useLevelEditor`, ADR
+     0022). Until then four block-type names, read from the modules that define the blocks, had
+     also put Blockly into the first scripts of the Learn map, the Mats and Blocks pages and every
+     Learn level (the review of 2026-12-14, P2). The names are now in `src/lib/blocks/names.ts`,
+     which imports nothing, and `src/app/page-imports.test.ts` fails when any page imports Blockly
+     statically.
    - Its images and cursors are copied to `/vendor/blockly-media/` by
      `scripts/vendor-assets.mjs`; `scripts/verify-export.mjs` fails the build if they are missing.
    - Its sounds are not copied, and the editor runs with `sounds: false`.

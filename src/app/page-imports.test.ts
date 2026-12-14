@@ -1,0 +1,135 @@
+/**
+ * What a page loads before anything is pressed (the 2026-12-14 review, P2). A module a page
+ * imports, and everything that module imports, is in the scripts the page loads first; a module
+ * reached only through `import()` loads when it is asked for. So:
+ *
+ * - no page reaches Blockly (645 KB) or three.js by a static import: the block editor
+ *   (src/lib/blocks/editor.ts) and the 3D views (src/lib/ldraw/view3d.ts) load them on demand.
+ *   Until 2026-12-15 the Learn map, the Mats page and every Learn level page reached Blockly
+ *   through four block-type names (now src/lib/blocks/names.ts), and the English-first flash on
+ *   a slow laptop (U7) lasted as long as Blockly took to load;
+ * - the Blocks and Mats pages do not load the Learn course's 180 levels, with their solutions and
+ *   hints (src/lib/learn/from-learn.ts).
+ *
+ * The walk reads the source as the bundler does, by its value imports: `import type` and
+ * `export type` leave nothing in a bundle.
+ */
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const SRC = join(__dirname, '..');
+const APP = __dirname;
+
+const STATEMENT =
+  /^\s*(import|export)\b([^;'"]*?)\bfrom\s*['"]([^'"]+)['"]|^\s*import\s*['"]([^'"]+)['"]/gm;
+
+/** The modules a file imports for their values: a path in src/, or a package's name. */
+function valueImports(file: string): string[] {
+  const text = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const found: string[] = [];
+  for (const match of text.matchAll(STATEMENT)) {
+    const [, kind, what = '', from, bare] = match;
+    if (bare) {
+      found.push(resolve(bare, file));
+      continue;
+    }
+    const names = what.trim();
+    if (/^type\b/.test(names)) continue;
+    const braces = /^\{([\s\S]*)\}$/.exec(names);
+    const listed = braces?.[1]
+      ?.split(',')
+      .map((name) => name.trim())
+      .filter(Boolean);
+    if (listed?.length && listed.every((name) => name.startsWith('type '))) continue;
+    if (kind === 'export' && !names) continue;
+    found.push(resolve(from!, file));
+  }
+  return found;
+}
+
+function resolve(spec: string, from: string): string {
+  const base = spec.startsWith('@/')
+    ? join(SRC, spec.slice(2))
+    : spec.startsWith('.')
+      ? join(dirname(from), spec)
+      : null;
+  if (base === null) return spec;
+  for (const file of [base, `${base}.ts`, `${base}.tsx`, join(base, 'index.ts')]) {
+    if (existsSync(file) && statSync(file).isFile()) return file;
+  }
+  throw new Error(`${relative(SRC, from)}: cannot find ${spec}`);
+}
+
+/** Every module a file reaches by static imports, each with the chain that reaches it. */
+function reach(entry: string): Map<string, string[]> {
+  const chains = new Map<string, string[]>([[entry, [entry]]]);
+  const queue = [entry];
+  while (queue.length > 0) {
+    const file = queue.shift()!;
+    if (!/\.tsx?$/.test(file)) continue;
+    for (const next of valueImports(file)) {
+      if (chains.has(next)) continue;
+      chains.set(next, [...chains.get(file)!, next]);
+      if (next.startsWith(SRC)) queue.push(next);
+    }
+  }
+  return chains;
+}
+
+/** The chains from `entry` to anything `banned` says yes to, written out for a failure. */
+function reached(entry: string, banned: (module: string) => boolean): string[] {
+  return [...reach(entry)]
+    .filter(([module]) => banned(module))
+    .map(([, chain]) => chain.map((file) => relative(SRC, file)).join(' -> '));
+}
+
+const pages = (dir: string): string[] =>
+  readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) return pages(path);
+    return /^(page|layout|not-found)\.tsx$/.test(name) ? [path] : [];
+  });
+
+const isPackage = (name: string) => (module: string) =>
+  module === name || module.startsWith(`${name}/`);
+
+const page = (path: string) => join(APP, path);
+
+describe('what a page loads before anything is pressed (the 2026-12-14 review, P2)', () => {
+  const all = pages(APP);
+
+  it('finds the pages', () => {
+    expect(all.map((file) => relative(APP, file))).toEqual(
+      expect.arrayContaining([
+        'layout.tsx',
+        '(studio)/learn/page.tsx',
+        '(studio)/learn/[level]/page.tsx',
+        '(studio)/mats/page.tsx',
+        '(studio)/blocks/page.tsx',
+        '(site)/page.tsx',
+      ]),
+    );
+  });
+
+  it.each(all.map((file) => [relative(APP, file), file]))(
+    '%s reaches neither Blockly nor three.js by a static import',
+    (_name, file) => {
+      expect(reached(file, isPackage('blockly'))).toEqual([]);
+      expect(reached(file, isPackage('three'))).toEqual([]);
+    },
+  );
+
+  it.each(['(studio)/blocks/page.tsx', '(studio)/mats/page.tsx'])(
+    '%s does not load the Learn course',
+    (path) => {
+      const course = join(SRC, 'lib', 'learn', 'course.ts');
+      expect(reached(page(path), (module) => module === course)).toEqual([]);
+    },
+  );
+
+  it('sees a chain when there is one (the Learn level page loads the course)', () => {
+    const course = join(SRC, 'lib', 'learn', 'course.ts');
+    expect(reached(page('(studio)/learn/[level]/page.tsx'), (m) => m === course)).not.toEqual([]);
+  });
+});

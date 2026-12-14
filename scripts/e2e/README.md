@@ -22,6 +22,13 @@ not part of `pnpm test` or CI: they need a browser and a served build. Each prin
 | `sounds_and_history.py` | The sounds (src/lib/sound/), counted in the page's Web Audio: typing a number on a block clicks and the top bar's switch silences it; the typed number dark on white with a pale yellow selection in both colour schemes; a block dragged in snaps with a click; a Learn level's Undo and Redo placed clear of Blockly's buttons, the level's own blocks and the Python at three widths on two levels, taking the block out and back, silently; Run's beep, the motors while the run plays and the result's sound; the Success or Try again sign; Motor sound muting Watch again |
 | `learn_start_keep.py`   | Where a child starts and keeping their work ([ADR 0031](../../docs/adr/0031-learners-and-keeping-work.md)): Start opens 1-1 and unit 0 is optional; Carry on after a run and after unit 1; learners (the old progress is the first one's, add, switch, rename, remove asked first), the certificate and progress file named; Back up everything, then Restore into a cleared browser (learners, a robot, the example mat and its path); the notice when nothing is kept; persist() asked once; the map in both languages, themes and three sizes                                 |
 
+`language.py` also checks a Thai visitor's first view (U7 of the review of 2026-12-14,
+`src/lib/i18n/first-paint.ts`): with the CPU slowed 4x, the home page, the Learn map, a level and
+a Docs page show no English words before the Thai ones, and it prints the time to Thai; an English
+visitor's words are never hidden, and none are without JavaScript. A page that has not started
+after 3 s shows its English then, by design: on a busy machine that is printed, not failed.
+`--first-view` runs only these, three times each, to measure a change.
+
 They need Python 3.10+, `websocket-client` and Pillow (as `scripts/docs-pictures/` does, whose
 `Page` they use), and Chromium or Chrome:
 
@@ -42,6 +49,7 @@ python3 scripts/e2e/sounds_and_history.py http://127.0.0.1:3399
 python3 scripts/e2e/learn_camera.py http://127.0.0.1:3399
 python3 scripts/e2e/robots_camera.py http://127.0.0.1:3399
 python3 scripts/e2e/language.py http://127.0.0.1:3399
+python3 scripts/e2e/language.py http://127.0.0.1:3399 --first-view   # only the first view, 3 runs
 python3 scripts/e2e/keyboard.py http://127.0.0.1:3399
 python3 scripts/e2e/offline.py out   # serves its own copy, see above
 ```

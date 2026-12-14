@@ -50,14 +50,10 @@ import {
 } from './generator-context';
 import { LINE_NAMES, seesLineHelper } from '../robots/line-program';
 import type { RobotProfile } from '../robots/profile';
+import { NAV_BLOCKS } from './names';
 
-export const NAV_BLOCKS = {
-  start: 'mp_nav_start',
-  line: 'mp_nav_line',
-  where: 'mp_nav_where',
-  driveTo: 'mp_nav_drive_to',
-  face: 'mp_nav_face',
-} as const;
+/** The blocks' types, named in ./names.ts, which needs no Blockly. */
+export { NAV_BLOCKS };
 
 export const NAV_STYLE = 'mp_nav_blocks';
 

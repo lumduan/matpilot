@@ -3,17 +3,39 @@
  * this browser, or else the automatic choice from the browser's settings (./locales.ts). Read
  * as the sound switches are (../sound/settings.ts): the same in every tab, and still working where
  * storage is blocked (the choice then lasts for this page).
+ *
+ * The answer is worked out once and kept (the 2026-12-14 review, P3): `currentLocale` is what
+ * every `useLocale` reads on every draw, 630 times as the Learn map first opens, and working it out
+ * reads storage and the time zone (0.15 ms each time). The language button and a choice made in
+ * another tab (a "storage" event) forget it.
  */
 import { chooseLocale, DEFAULT_LOCALE, LOCALE_STORAGE_KEY, type Locale } from './locales';
 
 const listeners = new Set<() => void>();
 /** This page's own choice, so the button still works where storage is blocked. */
 let chosen: Locale | null = null;
+/** The answer worked out last, until something changes it. */
+let known: Locale | null = null;
+/** Whether this page hears other tabs' choices, to forget `known`. */
+let hearing = false;
+
+const forget = (event: StorageEvent) => {
+  if (event.key === null || event.key === LOCALE_STORAGE_KEY) {
+    chosen = null;
+    known = null;
+  }
+};
 
 /** The language to show now. */
 export function currentLocale(): Locale {
   if (typeof window === 'undefined') return DEFAULT_LOCALE;
   if (chosen) return chosen;
+  if (known) return known;
+  if (!hearing) {
+    // Before any subscriber's listener, so the answer is forgotten before they ask again.
+    window.addEventListener('storage', forget);
+    hearing = true;
+  }
   let saved: string | null = null;
   try {
     saved = window.localStorage.getItem(LOCALE_STORAGE_KEY);
@@ -26,12 +48,14 @@ export function currentLocale(): Locale {
   } catch {
     // No time zone: the languages decide.
   }
-  return chooseLocale({ saved, timeZone, languages: window.navigator.languages });
+  known = chooseLocale({ saved, timeZone, languages: window.navigator.languages });
+  return known;
 }
 
 /** The language button's choice, kept in this browser. */
 export function chooseLocaleHere(locale: Locale): void {
   chosen = locale;
+  known = null;
   try {
     window.localStorage.setItem(LOCALE_STORAGE_KEY, locale);
   } catch {
@@ -45,7 +69,7 @@ export function subscribeLocale(listener: () => void): () => void {
   listeners.add(listener);
   const onStorage = (event: StorageEvent) => {
     if (event.key === null || event.key === LOCALE_STORAGE_KEY) {
-      chosen = null;
+      forget(event);
       listener();
     }
   };
@@ -54,4 +78,12 @@ export function subscribeLocale(listener: () => void): () => void {
     listeners.delete(listener);
     window.removeEventListener('storage', onStorage);
   };
+}
+
+/** For tests: a new page, with nothing chosen or known. */
+export function resetLocaleStore(): void {
+  chosen = null;
+  known = null;
+  hearing = false;
+  listeners.clear();
 }
