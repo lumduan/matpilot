@@ -3,17 +3,19 @@
 import Link from 'next/link';
 import { MeasureHelp } from '@/components/robots/MeasureHelp';
 import { LDRAW, STUDIO } from '@/lib/links';
+import { BlockQuotes } from '../BlockQuotes';
 import { DocsNext } from '../DocsNav';
 import { Shot } from '../Shot';
 
 /**
  * Robots (/docs/robots) in Thai (ADR 0029). The Robots page's buttons and labels are named as the
  * page shows them in Thai; BrickLink Studio's menus keep their English names. The measuring help
- * is the Robots page's own (MeasureHelp), in whichever language it speaks.
+ * is the Robots page's own (MeasureHelp), in whichever language it speaks. The blocks as the blocks
+ * read, in English or, once translated, in Thai (../BlockQuotes.tsx).
  */
 export default function RobotsDocsTh() {
   return (
-    <>
+    <BlockQuotes>
       <h1>หุ่นยนต์</h1>
       <p className="home-lead">
         บอก MatPilot เกี่ยวกับหุ่นยนต์ของคุณแค่ครั้งเดียว: ขนาดเท่าไร ใช้ล้อแบบไหน
@@ -209,6 +211,6 @@ export default function RobotsDocsTh() {
         </ul>
       </section>
       <DocsNext from="/docs/robots" />
-    </>
+    </BlockQuotes>
   );
 }

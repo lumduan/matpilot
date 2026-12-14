@@ -2,17 +2,18 @@
 
 import Link from 'next/link';
 import { Icon } from '@/components/Icon';
+import { BlockQuotes, Bk } from '../BlockQuotes';
 import { DocsNext } from '../DocsNav';
 import { Shot } from '../Shot';
 
 /**
  * Learn (/docs/learn) in Thai (ADR 0029). The Learn pages' buttons are named as src/lib/i18n/th.ts
- * shows them; the blocks and the ruler's label on the mat keep their English words until the
- * blocks are translated (step 3).
+ * shows them; the blocks as the blocks read, in English or, once translated, in Thai
+ * (../BlockQuotes.tsx); the ruler's label on the mat keeps its English words.
  */
 export default function LearnDocsTh() {
   return (
-    <>
+    <BlockQuotes>
       <h1>เรียน</h1>
       <p className="home-lead">
         บทเรียนที่เป็นด่านสั้น ๆ แบบเดียวกับของ code.org แต่สำหรับหุ่นยนต์ แต่ละด่านคือโจทย์เล็ก ๆ บนสนาม: ไปให้ถึงบ้าน
@@ -50,8 +51,9 @@ export default function LearnDocsTh() {
         <ol className="doc-numbered">
           <li>อ่านเรื่องราวและเป้าหมาย</li>
           <li>
-            ลากบล็อกจากด้านข้าง (บนโทรศัพท์คือด้านบน) มาไว้ใต้ <strong>เมื่อโปรแกรมเริ่ม</strong>{' '}
-            แล้วเปลี่ยนตัวเลขในบล็อก แต่ละด่านให้เฉพาะบล็อกที่ต้องใช้
+            ลากบล็อกจากด้านข้าง (บนโทรศัพท์คือด้านบน) มาไว้ใต้{' '}
+            <Bk en="when the program starts">เมื่อโปรแกรมเริ่ม</Bk> แล้วเปลี่ยนตัวเลขในบล็อก
+            แต่ละด่านให้เฉพาะบล็อกที่ต้องใช้
           </li>
           <li>
             กด <strong>Run</strong> หุ่นจะทำตามโปรแกรมของคุณบนสนามแบบ 3D: ลากเพื่อหมุนมุมมอง
@@ -79,7 +81,7 @@ export default function LearnDocsTh() {
           <li>
             <strong>ดาว:</strong> ได้สามดวงเมื่อโปรแกรมใช้บล็อกไม่เกินจำนวนที่ด่านนั้นต้องใช้
             ได้สองดวงถ้าเกินไปสองสามบล็อก นอกนั้นได้หนึ่งดวง นับเฉพาะบล็อกที่ต่ออยู่กับ{' '}
-            <strong>เมื่อโปรแกรมเริ่ม</strong> เพราะมีแค่บล็อกพวกนั้นที่ทำงาน
+            <Bk en="when the program starts">เมื่อโปรแกรมเริ่ม</Bk> เพราะมีแค่บล็อกพวกนั้นที่ทำงาน
           </li>
           <li>
             <strong>
@@ -379,6 +381,6 @@ export default function LearnDocsTh() {
         </p>
       </section>
       <DocsNext from="/docs/learn" />
-    </>
+    </BlockQuotes>
   );
 }

@@ -12,44 +12,63 @@ import { translateWith, type BlockTexts } from '@/lib/blocks/language';
 import TH_BLOCKS from '@/lib/blocks/texts/th.json';
 import { BLOCK_SYNONYMS } from '@/lib/blocks/words';
 import { BlockChip } from '../BlockChip';
+import { useBlocksTranslated } from '../BlockQuotes';
 import { DocsNext } from '../DocsNav';
-import { EVERY_BLOCK_TH, alikeKey } from './every-block-texts';
+import { EVERY_BLOCK_TH, alikeKey, thaiText } from './every-block-texts';
 
 const ENTRIES = referenceEntries();
 
 /** The blocks' own words in Thai (ADR 0029, step 3): src/lib/blocks/texts/th.json. */
 const BLOCKS_TH = TH_BLOCKS as BlockTexts;
 
-/** A block's words as it shows them in Thai. */
-const wordsTh = (block: BlockReference) => BLOCKS_TH.reference[entryId(block)] ?? block.words;
+/** A block's words as it shows them: in Thai once translated, else in English. */
+const wordsOf = (block: BlockReference, translated: boolean) =>
+  (translated ? BLOCKS_TH.reference[entryId(block)] : undefined) ?? block.words;
 
-/** A category's name as the toolbox shows it in Thai: "ขั้นสูง › ลำดับการทำงาน". */
-const categoryTh = (name: string) =>
-  name
-    .split(' › ')
-    .map((part) => translateWith(BLOCKS_TH, part))
-    .join(' › ');
+/** A category's name as the toolbox shows it: in Thai once translated ("ขั้นสูง › ลำดับการทำงาน"). */
+const categoryOf = (name: string, translated: boolean) =>
+  translated
+    ? name
+        .split(' › ')
+        .map((part) => translateWith(BLOCKS_TH, part))
+        .join(' › ')
+    : name;
 
 /** The first entry of a block type, for links. */
 const entryOf = (type: string) => ENTRIES.find((entry) => entry.block.type === type)!;
 
-function Entry({ block, colour }: { readonly block: BlockReference; readonly colour: string }) {
-  const synonyms = [...(BLOCKS_TH.search[block.type] ?? []), ...(BLOCK_SYNONYMS[block.type] ?? [])];
+function Entry({
+  block,
+  colour,
+  translated,
+}: {
+  readonly block: BlockReference;
+  readonly colour: string;
+  readonly translated: boolean;
+}) {
+  const synonyms = [
+    ...((translated ? BLOCKS_TH.search[block.type] : undefined) ?? []),
+    ...(BLOCK_SYNONYMS[block.type] ?? []),
+  ];
   const thai = EVERY_BLOCK_TH.blocks[entryId(block)];
   return (
     <article className="doc-block">
       <h3 id={entryId(block)}>
-        <BlockChip words={wordsTh(block)} shape={block.shape} colour={block.colour ?? colour} />
+        <BlockChip
+          words={wordsOf(block, translated)}
+          shape={block.shape}
+          colour={block.colour ?? colour}
+        />
       </h3>
       <dl>
         <dt>ทำอะไร</dt>
-        <dd>{thai?.what ?? block.what}</dd>
+        <dd>{thaiText(thai, 'what', translated) ?? block.what}</dd>
         <dt>ใช้เมื่อ</dt>
-        <dd>{thai?.when ?? block.when}</dd>
+        <dd>{thaiText(thai, 'when', translated) ?? block.when}</dd>
         {block.alike && (
           <>
             <dt>เทียบกับ</dt>
-            <dd>{thai?.alike ?? block.alike}</dd>
+            <dd>{thaiText(thai, 'alike', translated) ?? block.alike}</dd>
           </>
         )}
         <dt>Python</dt>
@@ -61,7 +80,7 @@ function Entry({ block, colour }: { readonly block: BlockReference; readonly col
         {block.alsoIn && (
           <>
             <dt>มีในหมวดอื่นด้วย</dt>
-            <dd>{block.alsoIn.map(categoryTh).join(', ')}</dd>
+            <dd>{block.alsoIn.map((name) => categoryOf(name, translated)).join(', ')}</dd>
           </>
         )}
         {synonyms.length > 0 && (
@@ -77,11 +96,14 @@ function Entry({ block, colour }: { readonly block: BlockReference; readonly col
 
 /**
  * Every block (/docs/every-block) in Thai (ADR 0029). The blocks' words, the categories' names and
- * the Thai search words are the blocks' own (step 3, src/lib/blocks/texts/th.json); the Python and
- * the English search words stay as they are. What each block does is ./every-block.json, by
- * ./every-block-texts.ts.
+ * the search words are as the blocks read (../BlockQuotes.tsx): English until the blocks are
+ * translated, then the blocks' own Thai and its search words beside the English ones (step 3,
+ * src/lib/blocks/texts/th.json). The Python stays as it is. What each block does is
+ * ./every-block.json, by ./every-block-texts.ts, whose `thaiText` names the blocks in it the same
+ * way.
  */
 export default function EveryBlockDocsTh() {
+  const translated = useBlocksTranslated();
   return (
     <>
       <h1>บล็อกทุกตัว</h1>
@@ -95,7 +117,7 @@ export default function EveryBlockDocsTh() {
         {REFERENCE.map((category) => (
           <a key={category.id} href={`#cat-${category.id}`}>
             <span className="doc-cat-dot" style={{ background: category.colour }} />
-            {categoryTh(category.name)}
+            {categoryOf(category.name, translated)}
           </a>
         ))}
       </nav>
@@ -107,15 +129,17 @@ export default function EveryBlockDocsTh() {
             const thai = EVERY_BLOCK_TH.alike[alikeKey(index)];
             return (
               <div className="doc-alike" key={pair.question}>
-                <h3 id={`alike-${index + 1}`}>{thai?.question ?? pair.question}</h3>
-                <p>{thai?.answer ?? pair.answer}</p>
+                <h3 id={`alike-${index + 1}`}>
+                  {thaiText(thai, 'question', translated) ?? pair.question}
+                </h3>
+                <p>{thaiText(thai, 'answer', translated) ?? pair.answer}</p>
                 <p className="doc-alike-blocks">
                   {pair.types.map((type) => {
                     const { category, block } = entryOf(type);
                     return (
                       <a key={type} href={`#${entryId(block)}`}>
                         <BlockChip
-                          words={wordsTh(block)}
+                          words={wordsOf(block, translated)}
                           shape={block.shape}
                           colour={block.colour ?? category.colour}
                         />
@@ -133,12 +157,20 @@ export default function EveryBlockDocsTh() {
         <section key={category.id} className="doc-section" aria-labelledby={`cat-${category.id}`}>
           <h2 id={`cat-${category.id}`}>
             <span className="doc-cat-dot" style={{ background: category.colour }} />
-            {categoryTh(category.name)}
+            {categoryOf(category.name, translated)}
           </h2>
-          <p>{EVERY_BLOCK_TH.categories[category.id]?.about ?? category.about}</p>
+          <p>
+            {thaiText(EVERY_BLOCK_TH.categories[category.id], 'about', translated) ??
+              category.about}
+          </p>
           <div className="doc-blocks">
             {category.blocks.map((block) => (
-              <Entry key={entryId(block)} block={block} colour={category.colour} />
+              <Entry
+                key={entryId(block)}
+                block={block}
+                colour={category.colour}
+                translated={translated}
+              />
             ))}
           </div>
         </section>
