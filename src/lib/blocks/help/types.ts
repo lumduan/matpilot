@@ -11,6 +11,8 @@ export interface SceneSource {
   number(name: string): number | null;
   /** The text in an input (its text block), or null. */
   text?(name: string): string | null;
+  /** A field's words as the block shows them (a block of your own's name), or null. */
+  shown?(name: string): string | null;
 }
 
 /** A colour on the mat or a light, by its Pybricks name (`RED`), or `LINE` for a black line. */

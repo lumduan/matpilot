@@ -87,7 +87,7 @@ describe('a block’s little moving picture (2026-12-14)', () => {
   });
 
   it('has no scene, and does not fail, for a block it does not know', () => {
-    const source: SceneSource = { type: 'math_number', field: () => null, number: () => null };
+    const source: SceneSource = { type: 'not_a_block', field: () => null, number: () => null };
     expect(sceneOf(source)).toBeNull();
   });
 });

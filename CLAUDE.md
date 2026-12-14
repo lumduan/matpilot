@@ -129,9 +129,11 @@ entry in [NOTICE](NOTICE).
     is cited in `src/lib/blocks/pybricks.ts`; add the citation there before adding a block.
     A block's help card (`help/`, the maintainer's ask of 2026-12-14) replaces Blockly's tooltip
     for blocks: Every block's words in the site's language (`help/texts.ts`, the Thai through
-    `useBlockHelp`), its Python, and for the common blocks a small moving picture of the block's
-    own values (`help/scene.ts` picks it, pure and tested; `help/draw.ts` draws it, still when the
-    device asks for less motion); give a new block a scene there when a picture would explain it.
+    `useBlockHelp`), its Python, and a small moving picture of the block's own values: every
+    block has one (`help/scene.ts` picks it, the first blocks drawn by `help/draw.ts`, the rest by a
+    group in `help/scenes/`, drawn with `help/kit.ts`; still when the device asks for less motion;
+    no words in a picture). **A new block needs a picture**: `help/all.test.ts` fails until its
+    group draws it; see the pictures with `scripts/help-pictures/` (build.mjs, shoot.py).
     Blockly is browser-loaded lazily (`editor.ts`); the generator also runs headless in tests,
     where every test program must compile with the real compiler. Keep the detailed blocks: the
     simple blocks sit beside them, not instead of them.

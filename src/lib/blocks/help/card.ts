@@ -41,6 +41,7 @@ export function sceneSourceOf(block: Blockly.Block): SceneSource {
       }
       return null;
     },
+    shown: (name) => block.getField(name)?.getText() ?? null,
     text: (name) => {
       const child = block.getInputTargetBlock(name);
       const value: unknown = child?.getField('TEXT') ? child.getFieldValue('TEXT') : null;
