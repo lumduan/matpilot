@@ -237,12 +237,14 @@ export function useLevelEditor(
   const startOver = useCallback(
     (start?: WorkspaceState) => {
       if (!editor.current || !robot) return;
-      keepHeld();
+      // Started over already, and nothing changed since: a second press (a double click) must
+      // not make the start program the one Undo brings back.
+      if (held.current) return;
       held.current = { first: null };
       show(start ?? startWorkspace(level));
       setChange({ kind: 'startOver' });
     },
-    [keepHeld, level, robot, show],
+    [level, robot, show],
   );
 
   // Editing the Python (../hooks/usePythonEditing.ts): a level has one tab, main.

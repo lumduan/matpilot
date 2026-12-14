@@ -251,7 +251,7 @@ def learn_run(page):
     check("× closes it", page.eval("!document.querySelector('[data-testid=learn-banner]')"))
 
     # Watch again, with the motors heard: two motors' sounds start again, and no verdict sound.
-    tap(page, dp.by_text("button", "Watch again"))
+    tap(page, dp.by_testid("learn-again"))
     page.until("!!document.querySelector('[data-testid=learn-banner]')", 90)
     again = page.eval(AUDIO)
     check("Watch again whines again, without the verdict's sound again",
@@ -259,7 +259,7 @@ def learn_run(page):
 
     tap(page, dp.by_testid("motor-sound"))
     check("Motor sound mutes the motors", page.eval("document.querySelector('[data-testid=motor-sound]').getAttribute('aria-pressed') === 'false'"))
-    tap(page, dp.by_text("button", "Watch again"))
+    tap(page, dp.by_testid("learn-again"))
     page.until("!!document.querySelector('[data-testid=learn-banner]')", 90)
     muted = page.eval(AUDIO)
     check("muted, Watch again is silent", muted == again, f"{again} → {muted}")

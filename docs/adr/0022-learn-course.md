@@ -601,7 +601,9 @@ The maintainer asked for three things after using a level (their words, in Thai,
 
 What was built:
 
-- **Robot to start** (`learn-robot-to-start`), beside Start over: the run is put away
+- **Robot to start** (`learn-robot-to-start`), beside Start over (➡️ beside Run since
+  2026-12-15, Start over having moved to the row's far end: see "Start over with Undo, and Stop"
+  below): the run is put away
   (`useLevelRun`'s `reset`), so the robot stands at its start on the version of the mat shown and
   the result goes, and the blocks stay as they are. ➡️ The same day it became always there,
   greyed out until a run has moved the robot: shown only after a run, the maintainer looked for
@@ -713,6 +715,52 @@ for every level: it uses only the blocks the level offers or starts with (blocks
 own ready-made block can be copied out, as in 11-6 and 11-7), and drives backward where that
 turns less (12-8's shortcut is one "move backward"). It covers levels whose goals are places to reach,
 visit or avoid; the 76 levels with parcels, the claw or lights to check are not covered by it.
+
+## The level page's run controls: Start over with Undo, and Stop (2026-12-15)
+
+The maintainer asked for two items of the review of 2026-12-14 to be fixed that night (their
+words, in Thai, translated):
+
+- **U1:** "Start over wipes the blocks at once, with no question and no Undo, and after a run it
+  moves to where Run was, on a 1366×768 screen. A child who presses Run twice without moving the
+  mouse loses the program for good."
+- **U8:** "A program with an empty loop holds Run for 34 to 64 seconds, with no Stop button."
+
+What was built (`src/components/learn/LevelPlayer.tsx`, `src/hooks/useLevelEditor.ts`,
+`src/hooks/useLearn.ts`, `src/lib/sim/run.ts`, `src/lib/learn/trial-runs.ts`):
+
+- **Start over offers Undo.** It shows the notice that blocks made from the Python show, "The
+  level's own blocks are back. Undo brings yours back.", with Undo and OK. The saved copy keeps the
+  child's program until the notice is answered or the new blocks change, so a reload, or leaving
+  the level, keeps it too; once they change, Undo still brings the child's blocks back and saves
+  them. A second press of Start over before anything changed does nothing, so a double click does
+  not make the level's blocks the ones Undo brings back. Made levels (`/learn/play`) and the level
+  maker's Try it use the same player.
+- **Nothing moves under the pointer when a run ends.** The buttons for watching the run (Watch
+  again or Skip to the end, Step by step or Pause, the speeds, Motor sound) are in the views' row,
+  at its far end, always there and greyed before a run (the maintainer's rule that a control is
+  shown, not hidden). A button whose words change keeps one size, the widest of its words. Run is
+  first in its row, with Robot to start, Python, On the real robot, and the maker's buttons after
+  it; **Start over is at the row's far end**, away from Run. Side by side, the stage's foot is
+  fixed, so the buttons go last and a notice takes its room from the 3D view; one under the other
+  (a phone), the notices come after the buttons. The version buttons keep the place of their ✓ or
+  ✗ before a run.
+- **Stop.** While a run is worked out, Run says Running… and, after a second
+  (`STOP_AFTER_MS`), becomes **Stop**, which ends the simulation's worker at once (`runOnMat` and
+  `runTeamOnMat` take an `AbortSignal`) and gives Run back, with "You stopped the run. If it was
+  taking long, look at the loops: a loop needs a block that takes time, such as wait or move."
+  Running… first means the second press of a double click on Run never stops the run; after Stop,
+  Run waits 0.8 s (`RUN_AGAIN_AFTER_MS`), so a double click on Stop never runs it again. Leaving the
+  level ends a run still being worked out.
+- **A busy run stops at the first version of the mat.** A program that keeps the computer busy
+  is still ended after 30 s (60 s with two robots, whose run now ends `busy` like one robot's
+  instead of failing with English words), but the other versions are not run as well: before, a
+  level with two versions made the child wait a minute. The result says "The program kept the
+  computer busy without waiting or moving (a loop with nothing in it?), so it was stopped. A loop
+  needs a block that takes time, such as wait or move.", the Mats page's words and what to do,
+  instead of "The simulation was busy. Press Run again."
+- Checked in a browser: `scripts/e2e/learn_run_controls.py`, at 1366×768, 1366×657, 1280×800,
+  1536×864, 1920×1080 and 390×844, in English and Thai.
 
 ## Not yet decided, or not built
 

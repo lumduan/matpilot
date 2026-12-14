@@ -7140,6 +7140,11 @@ code {
   display: none;
 }
 
+/* Getting the steps (ADR 0028): the button waits, and says so when the pointer rests on it. */
+.learn-playback .button[aria-busy='true'] {
+  cursor: progress;
+}
+
 /*
  * A button's words that change (Run, Running…, Stop; Watch again, Skip to the end): all in one
  * place, the button as wide as the widest, so it never changes size (LevelPlayer's SwapLabel).

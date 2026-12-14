@@ -29,6 +29,7 @@ import { levelProgress, withPass, withProgram } from '@/lib/learn/progress';
 import { programWorkspace, type WorkspaceState } from '@/lib/learn/program';
 import { teamGenerate, type TeamRobot } from '@/lib/learn/team';
 import { MAIN_TAB_NAME } from '@/lib/blocks/program-file';
+import type { GeneratedProgram } from '@/lib/blocks/generator';
 import { driveStyleOf } from '@/lib/controller/preview';
 import type { ControllerTape } from '@/lib/controller/tape';
 import { scoreSaid, timeSaid } from '@/lib/learn/check';
@@ -601,6 +602,8 @@ export function LevelPlayer({
   /** The program the last run ran, for `onPassed`. */
   const ranWith = useRef<WorkspaceState | null>(null);
   const passedWith = useRef(onPassed);
+  /** Run was pressed and the programs are being made (two robots): Run waits. */
+  const [preparing, setPreparing] = useState(false);
   useEffect(() => {
     passedWith.current = onPassed;
   }, [onPassed]);
@@ -619,20 +622,28 @@ export function LevelPlayer({
     }
     const state = editor.state;
     if (partner && robot) {
-      // Both robots' programs, as each robot's hub would run them (ADR 0026).
-      const { generateSaved } = await import('@/lib/blocks/headless');
+      // Both robots' programs, as each robot's hub would run them (ADR 0026). Making them takes a
+      // moment, while Run says Running… and waits: a second press starts no second run.
+      setPreparing(true);
       const states = {
         A: which === 'A' ? state : programOf('A'),
         B: which === 'B' ? state : programOf('B'),
       };
-      const made = (who: TeamRobot) =>
-        generateSaved(
-          [{ name: MAIN_TAB_NAME, workspace: states[who] as object }],
-          robot,
-          teamGenerate(who),
-        );
-      const a = made('A');
-      const b = made('B');
+      let a: GeneratedProgram;
+      let b: GeneratedProgram;
+      try {
+        const { generateSaved } = await import('@/lib/blocks/headless');
+        const made = (who: TeamRobot) =>
+          generateSaved(
+            [{ name: MAIN_TAB_NAME, workspace: states[who] as object }],
+            robot,
+            teamGenerate(who),
+          );
+        a = made('A');
+        b = made('B');
+      } finally {
+        setPreparing(false);
+      }
       const problems = [
         ...a.problems.map((each) => words('check.robotSays', { who: 'A', said: each.message })),
         ...b.problems.map((each) => words('check.robotSays', { who: 'B', said: each.message })),
@@ -1110,20 +1121,24 @@ export function LevelPlayer({
                 // Pause opens Step by step where the playback is (ADR 0028).
                 onClick={() => void enterSteps(run.playing ? run.time : null)}
                 disabled={!done || stepLoading || editing}
-                title={done ? words('learn2d.stepsTitle') : words('learn2d.afterRun')}
+                title={
+                  stepLoading
+                    ? words('level.stepsLoading')
+                    : done
+                      ? words('learn2d.stepsTitle')
+                      : words('learn2d.afterRun')
+                }
+                aria-busy={stepLoading || undefined}
                 data-testid={run.playing ? 'learn-pause' : 'learn-step-by-step'}
               >
                 <SwapLabel
-                  shown={stepLoading ? 2 : run.playing ? 1 : 0}
+                  shown={run.playing ? 1 : 0}
                   labels={[
                     <>
                       <Icon name="steps" /> {words('level.steps')}
                     </>,
                     <>
                       <Icon name="pause" /> {words('level.pause')}
-                    </>,
-                    <>
-                      <Icon name="steps" /> {words('level.stepsLoading')}
                     </>,
                   ]}
                 />
@@ -1144,6 +1159,7 @@ export function LevelPlayer({
                   </button>
                 ))}
               </div>
+              <MotorSoundToggle className="button button-small" />
             </div>
           </div>
           {ruler && (
@@ -1227,6 +1243,7 @@ export function LevelPlayer({
                   : !robot ||
                     !editor.program ||
                     run.state.kind === 'running' ||
+                    preparing ||
                     run.settling ||
                     editing
               }
@@ -1242,7 +1259,7 @@ export function LevelPlayer({
               data-stop={run.stoppable ? 'true' : undefined}
             >
               <SwapLabel
-                shown={run.stoppable ? 2 : run.state.kind === 'running' ? 1 : 0}
+                shown={run.stoppable ? 2 : run.state.kind === 'running' || preparing ? 1 : 0}
                 labels={[
                   <>
                     <Icon name="play" /> {words('level.run')}
@@ -1271,7 +1288,6 @@ export function LevelPlayer({
             >
               <Icon name="restart" /> {words('level.toStart')}
             </button>
-            <MotorSoundToggle />
             <button
               type="button"
               className="button"
