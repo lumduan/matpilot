@@ -40,7 +40,7 @@
   "ดันตัวให้ตรงกับกำแพง": "square up on the wall",
   "ดันตัวให้ตรงกับกำแพง โดย ถอยหลัง": "square up on the wall going backward",
   "ดันตัวให้ตรงกับกำแพง โดย ถอยหลัง นาน 0.5 วินาที": "square up on the wall going backward for 0.5 seconds",
-  "ดันตัวให้ตรงกับกำแพง โดย ถอยหลัง นาน 1 วินาที": "square up on the wall going backward for 1 second",
+  "ดันตัวให้ตรงกับกำแพง โดย ถอยหลัง นาน 1 วินาที": "square up on the wall going backward for 1 seconds",
   "ดันตัวให้ตรงกับกำแพง โดย ถอยหลัง นาน 2 วินาที": "square up on the wall going backward for 2 seconds",
   "ดันตัวให้ตรงกับกำแพง โดย ถอยหลัง นาน {WALL_SECONDS_DEFAULT} วินาที": "square up on the wall going backward for {WALL_SECONDS_DEFAULT} seconds",
   "ตอนนี้ฉันอยู่ตรงนี้": "I am here now",

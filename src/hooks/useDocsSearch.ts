@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { DocSection } from '@/lib/docs/search';
 import { sectionsOfPage } from '@/lib/docs/sections';
 import type { Locale } from '@/lib/i18n/locales';
+import { useLocale } from './useLocale';
 
 export type DocsSearchState = 'idle' | 'loading' | 'ready' | 'failed';
 
@@ -22,19 +23,23 @@ export function useDocsSearch(
 ) {
   const [sections, setSections] = useState<DocSection[] | null>(null);
   const [state, setState] = useState<DocsSearchState>('idle');
-  /** The language the sections are being read, or were read, in. */
-  const started = useRef<Locale | null>(null);
+  // The Thai pages name the blocks as the blocks are shown (src/lib/i18n/block-words.ts), so
+  // they are read again when the blocks' language changes too.
+  const { translated } = useLocale();
+  const reading = locale === 'en' ? locale : `${locale} ${translated ? 'translated' : 'english'}`;
+  /** The language (and blocks' language) the sections are being read, or were read, in. */
+  const started = useRef<string | null>(null);
 
   useEffect(() => {
-    if (started.current === null || started.current === locale) return;
+    if (started.current === null || started.current === reading) return;
     started.current = null;
     setSections(null);
     setState('idle');
-  }, [locale]);
+  }, [reading]);
 
   const load = useCallback(() => {
-    if (started.current === locale) return;
-    started.current = locale;
+    if (started.current === reading) return;
+    started.current = reading;
     setState('loading');
     const parser = new DOMParser();
     const own: Promise<ReadonlyMap<string, DocSection[]>> =
@@ -58,7 +63,7 @@ export function useDocsSearch(
       )
       .then((results) => {
         // The language changed while the pages were read: they are read again when asked.
-        if (started.current !== locale) return;
+        if (started.current !== reading) return;
         const read = results.flatMap((result) =>
           result.status === 'fulfilled' ? [result.value] : [],
         );
@@ -70,7 +75,7 @@ export function useDocsSearch(
         setSections(read.flat());
         setState('ready');
       });
-  }, [pages, locale]);
+  }, [pages, locale, reading]);
 
   return { sections, state, load };
 }

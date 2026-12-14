@@ -114,7 +114,7 @@ maker's list of blocks, and the blocks' names in Every block; the Thai texts quo
 their Thai words ([docs/translation/thai-blocks.md](../translation/thai-blocks.md)).
 
 > ➡️ **Amended 2026-12-14 (the maintainer's ask): in Thai the blocks START IN ENGLISH, as
-> before step 3, and a "แปลเป็นไทย" (Translate the blocks) button beside them shows their words
+> before step 3, and a "แปลเป็นไทย" (Translate into Thai) button beside them shows their words
 > in Thai.** English shows no button. The step 3 above is unchanged and is what the button shows;
 > see "The blocks start in English (2026-12-14)" below. In the maintainer's words: "block code
 > เริ่มต้นเป็นภาษาอังกฤษ เหมือนเดิม แต่ทำปุ่ม แปลเป็นไทย ในหน้า block ให้เห็นเด่นชัด แต่ไม่ต้องใหญ่มากนะ

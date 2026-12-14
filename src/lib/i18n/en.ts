@@ -26,7 +26,7 @@ export const EN = {
 
   // The blocks' words: English until translated (ADR 0029 D5 step 3, as amended 2026-12-14).
   // The button shows only in a language other than English, so these English words are its source.
-  'blockWords.translate': 'Translate the blocks',
+  'blockWords.translate': 'Translate into Thai',
   'blockWords.translateTitle':
     'Show the blocks’ words in this language. The program stays the same, and so does its Python.',
   'blockWords.english': 'Blocks in English',
@@ -995,7 +995,7 @@ export const EN = {
   'home.checkProgram': 'Program & Monitor',
   'home.checkTest': 'hardware test',
   'home.later':
-    'Everything is in Thai now. The blocks start in English, as they always have: the Translate the blocks button beside them shows their words in Thai, and a program is the same in either language.',
+    'Everything is in Thai now. The blocks start in English, as they always have: the Translate into Thai button beside them shows their words in Thai, and a program is the same in either language.',
 
   // --- Step 4: the Robots and Mats pages (ADR 0029) ------------------------------------------
   'robots.load': 'Load',
