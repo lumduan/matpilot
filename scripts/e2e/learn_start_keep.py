@@ -307,7 +307,11 @@ def not_kept(page):
     type_name(page, "Camille")
     click(page, T("learners-ok"))
     page.wait(0.5)
-    check("the first save after a press asks the browser once", page.eval("window.__asked") == 1, page.eval("window.__asked"))
+    # navigator.storage exists only in a secure context: https, or this computer's own address
+    # (127.0.0.1). Against another computer's http address there is nothing to ask.
+    check("the first save after a press asks the browser once", page.eval("window.__asked") == 1,
+          page.eval("window.__asked") if page.eval("isSecureContext")
+          else "not a secure context (no navigator.storage): serve on 127.0.0.1 or https")
 
     # A browser that keeps nothing (storage full, or turned off).
     page.eval("Storage.prototype.setItem = function () { throw new DOMException('full', 'QuotaExceededError'); }")
