@@ -82,7 +82,12 @@ type HubKind =
   /** Out of a loop, or back to its start. */
   | { readonly kind: 'flow'; readonly jump: 'break' | 'continue' }
   /** Two numbers compared: `a` is null when it is not a number typed in the block. */
-  | { readonly kind: 'compare'; readonly op: CompareOp; readonly a: number | null; readonly b: number }
+  | {
+      readonly kind: 'compare';
+      readonly op: CompareOp;
+      readonly a: number | null;
+      readonly b: number;
+    }
   /** Two questions joined by "and" or "or". */
   | { readonly kind: 'operation'; readonly op: 'AND' | 'OR' }
   /** A question turned round. */
@@ -96,7 +101,7 @@ type HubKind =
   /** A line in the Plotter, named; flat at `value` when the block plots a number it holds. */
   | { readonly kind: 'plot'; readonly name: string; readonly value: number | null };
 
-export type HubScene = { readonly group: 'hub' } & HubKind;
+export type HubScene = GroupScene & { readonly group: 'hub' } & HubKind;
 
 // ---------------------------------------------------------------------------------------------
 // Reading a block
@@ -444,8 +449,18 @@ function runner(
   const length = lengths.reduce((sum, one) => sum + one, 0) || 1;
   const [x0, y0] = points[0]!;
   const [xn, yn] = points[points.length - 1]!;
-  const frames: Keyframe[] = [{ transform: translate(xn, yn), opacity: 0, offset: 0 }];
-  for (const [from, to] of trips) {
+  // It starts where the last trip left it, fades, and is put back unseen before each trip.
+  const frames: Keyframe[] = [
+    { transform: translate(xn, yn), opacity: 1, offset: 0 },
+    { transform: translate(xn, yn), opacity: 0, offset: 0.04 },
+  ];
+  trips.forEach(([from, to], trip) => {
+    if (trip > 0) {
+      frames.push(
+        { transform: translate(xn, yn), opacity: 1, offset: trips[trip - 1]![1] + 0.04 },
+        { transform: translate(xn, yn), opacity: 0, offset: trips[trip - 1]![1] + 0.07 },
+      );
+    }
     frames.push(
       { transform: translate(x0, y0), opacity: 0, offset: from - 0.001 },
       { transform: translate(x0, y0), opacity: 1, offset: from },
@@ -454,9 +469,13 @@ function runner(
     lengths.forEach((one, index) => {
       walked += one;
       const [x, y] = points[index + 1]!;
-      frames.push({ transform: translate(x, y), opacity: 1, offset: from + (to - from) * (walked / length) });
+      frames.push({
+        transform: translate(x, y),
+        opacity: 1,
+        offset: from + (to - from) * (walked / length),
+      });
     });
-  }
+  });
   const end = trips[trips.length - 1]?.[1] ?? 0;
   frames.push({ transform: translate(xn, yn), opacity: 1, offset: Math.min(1, end + 0.04) });
   frames.push({ transform: translate(xn, yn), opacity: 1, offset: 1 });
@@ -556,14 +575,7 @@ function waitUntil(svg: SVGSVGElement): void {
   const stop = gate - 16;
   const to = 128;
   const open = 0.52;
-  const stack = () =>
-    el(
-      'g',
-      {},
-      block(-9, -11, 18, 6),
-      block(-9, -3, 18, 6),
-      block(-9, 5, 18, 6),
-    );
+  const stack = () => el('g', {}, block(-9, -11, 18, 6), block(-9, -3, 18, 6), block(-9, 5, 18, 6));
   const ghostStack = stack();
   ghostStack.setAttribute('class', 'bh-ghost');
   ghostStack.style.transform = translate(from, y);
@@ -573,10 +585,7 @@ function waitUntil(svg: SVGSVGElement): void {
   );
   // The gate: a bar hanging from its pin, which swings up when the answer is yes.
   const bar = el('rect', { x: -2, y: 0, width: 4, height: 38, rx: 2, class: 'bh-wall' });
-  svg.append(
-    group(gate, 32, bar),
-    el('circle', { cx: gate, cy: 32, r: 2.6, class: 'bh-wheel' }),
-  );
+  svg.append(group(gate, 32, bar), el('circle', { cx: gate, cy: 32, r: 2.6, class: 'bh-wheel' }));
   steps(bar, total, [
     [0, { transform: 'rotate(-90deg)' }],
     [0.06, { transform: 'rotate(0deg)' }],
@@ -724,11 +733,7 @@ function flow(svg: SVGSVGElement, jump: 'break' | 'continue'): void {
       el('rect', { x, y: 6, width: 7, height: 62, rx: 2.5, class: 'bh-block' }),
       el('rect', { x, y: 60, width: 80, height: 8, rx: 2.5, class: 'bh-block' }),
     ),
-    el(
-      'text',
-      { x: x + 40, y: 14.5, class: 'bh-label', 'text-anchor': 'middle' },
-      '↻',
-    ),
+    el('text', { x: x + 40, y: 14.5, class: 'bh-label', 'text-anchor': 'middle' }, '↻'),
   );
   const first = block(x + 12, 20, 60, 9);
   const jumper = block(x + 12, 33, 60, 9);
@@ -755,8 +760,14 @@ function flow(svg: SVGSVGElement, jump: 'break' | 'continue'): void {
   const path: [number, number][] = [out, [side, 37.5], [side, 11], [x + 82, 11]];
   svg.append(arrow(path));
   const laps = [0.1, 0.52];
-  const firstSteps: Step[] = [[0, RAN], [0.05, WAITING]];
-  const jumperSteps: Step[] = [[0, RAN], [0.05, WAITING]];
+  const firstSteps: Step[] = [
+    [0, RAN],
+    [0.05, WAITING],
+  ];
+  const jumperSteps: Step[] = [
+    [0, RAN],
+    [0.05, WAITING],
+  ];
   laps.forEach((at, lap) => {
     if (lap > 0) {
       firstSteps.push([at - 0.04, WAITING]);
@@ -1171,8 +1182,9 @@ function operation(svg: SVGSVGElement, op: 'AND' | 'OR'): void {
     const from = index / cases.length;
     const to = (index + 1) / cases.length;
     const last = index === cases.length - 1;
+    // Each case fades in as the one before it fades out.
     const states: Step[] = [[0, last ? SHOWN : HIDDEN]];
-    if (index > 0) states.push([0.02, HIDDEN, 0.02], [from + 0.02, SHOWN, 0.02]);
+    if (index > 0) states.push([0.02, HIDDEN, 0.02], [from, SHOWN, 0.02]);
     else states.push([0.02, SHOWN, 0.02]);
     if (!last) states.push([to, HIDDEN, 0.02]);
     steps(scene, total, states);
@@ -1188,7 +1200,8 @@ const hexagon = (cx: number, cy: number, width: number, height: number) =>
 
 function negate(svg: SVGSVGElement): void {
   const total = 4200;
-  const card = (value: boolean) => el('g', {}, hexagon(0, 0, 30, 20), value ? tick(1, 0) : cross(0, 0));
+  const card = (value: boolean) =>
+    el('g', {}, hexagon(0, 0, 30, 20), value ? tick(1, 0) : cross(0, 0));
   [true, false].forEach((value, index) => {
     const y = index === 0 ? 28 : 68;
     const at = 0.18 + index * 0.36;
@@ -1342,10 +1355,7 @@ function plot(svg: SVGSVGElement, name: string, value: number | null): void {
   const left = 64;
   const right = 142;
   const bottom = 70;
-  const axes = el(
-    'path',
-    { d: `M${left} 24 V${bottom} H${right + 2}`, class: 'bh-note-stem' },
-  );
+  const axes = el('path', { d: `M${left} 24 V${bottom} H${right + 2}`, class: 'bh-note-stem' });
   axes.style.setProperty('stroke', 'var(--muted)');
   axes.style.setProperty('stroke-width', '1.2');
   svg.append(axes);
@@ -1355,8 +1365,7 @@ function plot(svg: SVGSVGElement, name: string, value: number | null): void {
   title.style.setProperty('font-size', '8.5px');
   svg.append(title);
   // A number the block holds is the same every time: a flat line.
-  const level = (index: number) =>
-    value === null ? (READINGS[index] ?? 0.5) : 0.45;
+  const level = (index: number) => (value === null ? (READINGS[index] ?? 0.5) : 0.45);
   const points = Array.from({ length: READINGS.length }, (_, index) => [
     left + 3 + ((right - left - 3) * index) / (READINGS.length - 1),
     bottom - 8 - level(index) * 32,

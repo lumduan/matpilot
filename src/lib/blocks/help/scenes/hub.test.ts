@@ -160,9 +160,11 @@ describe('the hub group’s pictures (2026-12-14)', () => {
 
   it('shows a number as the hub does: two slim digits, the fraction dropped', () => {
     // 42: the slim 4 in the first two columns, the slim 2 in the last two, the middle dark.
-    expect(numberLights(42).map((light) => (light > 0 ? 1 : 0)).join('')).toBe(
-      ['10011', '11001', '11011', '01010', '01011'].join(''),
-    );
+    expect(
+      numberLights(42)
+        .map((light) => (light > 0 ? 1 : 0))
+        .join(''),
+    ).toBe(['10011', '11001', '11011', '01010', '01011'].join(''));
     expect(numberLights(4.7)).toEqual(numberLights(4));
     // Negative: the faint middle light.
     expect(numberLights(-7)[12]).toBe(50);
@@ -215,17 +217,19 @@ describe('the hub group’s pictures (2026-12-14)', () => {
       const own = one.kind === 'text' ? one.text : one.kind === 'plot' ? one.name : '';
       for (const words of svg.querySelectorAll('text')) {
         const said = (words.textContent ?? '').replace(/[\s\d.%?↻…-]/g, '');
-        expect([...said].every((char) => own.includes(char)), `${one.kind}: ${said}`).toBe(true);
+        expect(
+          [...said].every((char) => own.includes(char)),
+          `${one.kind}: ${said}`,
+        ).toBe(true);
       }
     }
     // Drawn still, the text shows its first letter, the picture its icon, and "off" a dark hub.
-    const first = drawScene({ group: 'hub', kind: 'text', text: 'Hi' });
-    expect(litLights(first)).toEqual(
-      glyph('H').flatMap((lit, index) => (lit ? [index] : [])),
-    );
-    const heart = drawScene({ group: 'hub', kind: 'icon', icon: 'HEART' });
+    const still = (one: HubScene) => drawScene(one);
+    const first = still({ group: 'hub', kind: 'text', text: 'Hi' });
+    expect(litLights(first)).toEqual(glyph('H').flatMap((lit, index) => (lit ? [index] : [])));
+    const heart = still({ group: 'hub', kind: 'icon', icon: 'HEART' });
     expect(litLights(heart)).toHaveLength(iconLights('HEART').filter(Boolean).length);
-    const off = drawScene({ group: 'hub', kind: 'lightsOff' });
+    const off = still({ group: 'hub', kind: 'lightsOff' });
     expect(litLights(off)).toEqual([]);
     expect([...SMILE_MATRIX].some((level) => level !== '0')).toBe(true);
   });
