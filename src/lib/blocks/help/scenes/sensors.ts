@@ -25,7 +25,7 @@ import {
   robot,
   tick,
 } from '../kit';
-import type { GroupScene, SceneColour, SceneGroup, SceneSource } from '../types';
+import type { SceneColour, SceneGroup, SceneSource } from '../types';
 
 const PORT_NAMES = ['A', 'B', 'C', 'D', 'E', 'F'] as const;
 type Port = (typeof PORT_NAMES)[number];
@@ -216,7 +216,7 @@ function tickAt(svg: SVGSVGElement, x: number, y: number, at: number, duration: 
 
 /**
  * The value the block gives, in a rounded box at the bottom right (a value block's own shape):
- * each step's words in turn.
+ * each step's value in turn.
  */
 function reading(svg: SVGSVGElement, steps: readonly Step[], duration: number, width = 50): void {
   const x = WIDTH - 8 - width;
@@ -558,7 +558,7 @@ function distance(svg: SVGSVGElement): void {
     `${mm} mm`,
     index === 0 ? 0 : start + ((end - start) * index) / 4,
   ]);
-  reading(svg, steps, duration, 54);
+  reading(svg, steps, duration, 60);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -648,7 +648,8 @@ function pressed(svg: SVGSVGElement): void {
     duration,
   );
   tickAt(svg, 112, 16, 0.46, duration);
-  // Pressed means pushed in with 3 newtons or more (Every block).
+  // Pressed means pushed in with 3 newtons or more: ForceSensor.pressed(force=3), cited in
+  // ../../pybricks.ts.
   svg.append(label('≥ 3 N'));
 }
 
