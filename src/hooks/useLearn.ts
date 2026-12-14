@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ControllerTape } from '@/lib/controller/tape';
 import { movingGeometry, type MovingGeometry, type RobotBox } from '@/lib/ldraw/moving';
 import type { BoxTable } from '@/lib/ldraw/parts';
@@ -21,14 +21,12 @@ import { levelTrials, type Level, type Trial } from '@/lib/learn/level';
 import { isProved, withoutProof, type OwnLevel } from '@/lib/learn/own-level';
 import { programShape, type WorkspaceState } from '@/lib/learn/program';
 import type { Said } from '@/lib/learn/said';
+import { progressKey } from '@/lib/learn/learners';
 import {
-  MAX_NAME_LENGTH,
-  NAME_KEY,
   NO_PROGRESS,
-  PROGRESS_FILE_NAME,
-  PROGRESS_KEY,
   mergeProgress,
   parseProgressFile,
+  progressFileName,
   progressFileText,
   readProgress,
   type ParsedProgressFile,
@@ -47,7 +45,9 @@ import { SimStopped, runOnMat, runTeamOnMat } from '@/lib/sim/run';
 import type { SimFile, SimResult } from '@/lib/sim/runner';
 import type { TeamResult } from '@/lib/sim/team';
 import { playEffect } from '@/lib/sound/player';
+import { keepText } from '@/lib/storage/keep';
 import { downloadBlob, downloadTextFile } from './downloadFile';
+import { useLearners } from './useLearners';
 import { loadBoxTable } from './useLdrawBoxes';
 
 /**
@@ -56,41 +56,57 @@ import { loadBoxTable } from './useLdrawBoxes';
  */
 
 export function useLearnProgress() {
-  const [progress, setProgress] = useState<Progress>(NO_PROGRESS);
-  const [loaded, setLoaded] = useState(false);
+  // Each learner's own progress (ADR 0031, D4).
+  const learners = useLearners();
+  const learner = learners.current;
+  const key = progressKey(learner.id);
+  // The progress read, with whose it is: after a switch, until the new learner's is read, the
+  // last one's is neither shown nor written under the new learner's key.
+  const [held, setHeld] = useState<{ readonly key: string; readonly progress: Progress } | null>(
+    null,
+  );
+  const keyRef = useRef(key);
   useEffect(() => {
+    keyRef.current = key;
+    if (!learners.loaded) return;
     const read = () => {
+      let progress = NO_PROGRESS;
       try {
-        const saved = window.localStorage.getItem(PROGRESS_KEY);
-        setProgress(saved === null ? NO_PROGRESS : readProgress(JSON.parse(saved)));
+        const saved = window.localStorage.getItem(key);
+        progress = saved === null ? NO_PROGRESS : readProgress(JSON.parse(saved));
       } catch {
-        setProgress(NO_PROGRESS);
+        progress = NO_PROGRESS;
       }
-      setLoaded(true);
+      setHeld({ key, progress });
     };
     read();
     const onStorage = (event: StorageEvent) => {
-      if (event.key === PROGRESS_KEY) read();
+      if (event.key === key || event.key === null) read();
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
-  }, []);
+  }, [key, learners.loaded]);
+  const loaded = held !== null && held.key === key;
+  const progress = loaded ? held.progress : NO_PROGRESS;
   const update = useCallback((change: (progress: Progress) => Progress) => {
-    setProgress((was) => {
-      const next = change(was);
-      try {
-        window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(next));
-      } catch {
-        // Not remembered in this browser; the level still works.
-      }
-      return next;
+    setHeld((was) => {
+      if (was === null || was.key !== keyRef.current) return was;
+      const next = change(was.progress);
+      if (next === was.progress) return was;
+      // When the browser will not keep it, the page's notice says so (src/lib/storage/keep.ts);
+      // the level still works.
+      keepText(was.key, JSON.stringify(next), 'progress');
+      return { key: was.key, progress: next };
     });
   }, []);
-  /** Saves the progress as a file, through the browser's download. */
+  /** Saves the progress as a file, through the browser's download, named for the learner. */
   const saveFile = useCallback(() => {
-    downloadTextFile(PROGRESS_FILE_NAME, progressFileText(progress, new Date().toISOString()));
-  }, [progress]);
-  /** Adds a progress file's levels to this browser's, keeping the best of both. */
+    downloadTextFile(
+      progressFileName(learner.name),
+      progressFileText(progress, new Date().toISOString(), learner.name),
+    );
+  }, [progress, learner.name]);
+  /** Adds a progress file's levels to this learner's, keeping the best of both. */
   const loadFile = useCallback(
     (text: string): ParsedProgressFile => {
       const parsed = parseProgressFile(text);
@@ -99,7 +115,7 @@ export function useLearnProgress() {
     },
     [update],
   );
-  return { progress, loaded, update, saveFile, loadFile };
+  return { progress, loaded, update, saveFile, loadFile, learner };
 }
 
 export type CourseRobotState =
@@ -661,29 +677,12 @@ export function useMatDownload(): (scene: Scene, fileName: string) => Promise<bo
   }, []);
 }
 
-/** The name on the certificates, kept in this browser only (and never sent anywhere). */
+/**
+ * The name on the certificates: the learner's (ADR 0031, D4), kept in this browser only (and never
+ * sent anywhere). Typing it on a certificate renames the learner.
+ */
 export function useLearnerName(): [string, (name: string) => void] {
-  const name = useSyncExternalStore(subscribeName, readName, () => '');
-  const setName = useCallback((next: string) => {
-    try {
-      window.localStorage.setItem(NAME_KEY, next.slice(0, MAX_NAME_LENGTH));
-    } catch {
-      // Not remembered in this browser.
-    }
-    window.dispatchEvent(new StorageEvent('storage', { key: NAME_KEY }));
-  }, []);
-  return [name, setName];
+  const { current, rename } = useLearners();
+  const setName = useCallback((next: string) => rename(current.id, next), [rename, current.id]);
+  return [current.name, setName];
 }
-
-function subscribeName(listener: () => void): () => void {
-  window.addEventListener('storage', listener);
-  return () => window.removeEventListener('storage', listener);
-}
-
-const readName = () => {
-  try {
-    return window.localStorage.getItem(NAME_KEY) ?? '';
-  } catch {
-    return '';
-  }
-};

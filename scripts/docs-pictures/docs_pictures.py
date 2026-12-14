@@ -564,23 +564,32 @@ OWN_LEVEL["trials"] = [{
 }]
 
 
-def learn_pictures(page, pictures, base):
-    """The Learn course (ADR 0022): the map, level 1-4 passed after a run, level 13-1's score
-    sheet after a run, level 8-4's recording as its run plays back, and a level being made
-    (ADR 0023)."""
+def learn_map_picture(page, pictures, base):
+    """The Learn map: who is learning (two learners, ADR 0031), the progress and backup buttons,
+    unit 0 marked optional, and the First moves unit, nothing played yet."""
     page.go(f"{base}/learn")
     page.eval("localStorage.clear()")
+    learners = {"list": [{"id": "first", "name": "Ann"}, {"id": "b2n", "name": "Ben"}], "current": "first"}
+    page.eval(f"localStorage.setItem('matpilot.learn.learners.v1', {json.dumps(json.dumps(learners))})")
     page.go(f"{base}/learn")
-    page.until(f"!!{by_testid('learn-continue')}")
+    page.until(f"!!{by_testid('learn-continue')} && !!{by_testid('learner-1')}")
     page.wait(0.6)
     unit = page.rect("document.querySelector('[aria-labelledby=unit-moves]')")
     intro = page.rect("document.querySelector('.learn-intro')")
     # The intro and the whole First moves unit are taller than the window: draw below it too
     # (until 2026-12-12 the picture's lower half came out blank).
     pictures.save("learn-map", page, clip=union(intro, unit, pad=12), marks={
+        "learners": beside(page, by_testid("learner-1"), "right"),
         "continue": beside(page, by_testid("learn-continue"), "right"),
         "bubble": centre(page, by_testid("learn-bubble-moves-1"), 0.5, 0.0),
     }, beyond=True)
+
+
+def learn_pictures(page, pictures, base):
+    """The Learn course (ADR 0022): the map, level 1-4 passed after a run, level 13-1's score
+    sheet after a run, level 8-4's recording as its run plays back, and a level being made
+    (ADR 0023)."""
+    learn_map_picture(page, pictures, base)
     # Level 1-4 with its program in it (as a child left it), run to the end.
     move = {"type": "mp_move", "fields": {"DIRECTION": "FORWARD", "UNIT": "MM"},
             "inputs": {"AMOUNT": {"shadow": {"type": "math_number", "fields": {"NUM": 530}}}}}

@@ -25,7 +25,7 @@ import {
   type Level,
   type Trial,
 } from '@/lib/learn/level';
-import { levelProgress, withPass, withProgram } from '@/lib/learn/progress';
+import { levelProgress, withPass, withPlayed, withProgram } from '@/lib/learn/progress';
 import { programWorkspace, type WorkspaceState } from '@/lib/learn/program';
 import { teamGenerate, type TeamRobot } from '@/lib/learn/team';
 import { MAIN_TAB_NAME } from '@/lib/blocks/program-file';
@@ -670,6 +670,11 @@ export function LevelPlayer({
   useEffect(() => {
     if (guideDone) update((was) => withPass(was, level.id, 3, 0));
   }, [guideDone, update, level.id]);
+  // Carry on, on the map, goes on from the level last run (ADR 0031, D1).
+  const running = run.state.kind === 'running';
+  useEffect(() => {
+    if (running) update((was) => withPlayed(was, level.id));
+  }, [running, update, level.id]);
   // Record a pass when the run has played.
   useEffect(() => {
     if (run.finished && verdict && passed) {

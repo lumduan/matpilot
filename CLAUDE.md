@@ -346,6 +346,18 @@ entry in [NOTICE](NOTICE).
     the worker say to each other (`protocol.ts`), the page's side (`client.ts`) and the top bar
     button's words (`words.ts`). `files.ts` and `protocol.ts` import nothing: the build script
     and the worker's bundle use them too.
+  - `src/lib/storage/`: keeping a child's work in this browser
+    ([ADR 0031](docs/adr/0031-learners-and-keeping-work.md)): every save of work goes through
+    `keepText` (or tells `keepWatch` itself, as IndexedDB's mats do), so one notice
+    (`src/components/KeepNotice.tsx`) says when the browser would not keep it (`keep.ts`): a new
+    store of a child's work must too, never an empty `catch`; and asking the browser to keep the
+    storage for good, shared with the offline copy (`persist.ts`). Learners on one computer are
+    `src/lib/learn/learners.ts` (through `useLearners`): Learn progress is per learner, under
+    `progressKey`.
+  - `src/lib/backup/`: Back up everything and Restore (ADR 0031): one file with every learner's
+    progress, made levels, robots, mats and paths, each part in its own file's format and read back
+    by that file's reader. A new kind of work kept in the browser belongs in it; the stores are
+    read and written by `src/hooks/backupWork.ts`, loaded only when used.
 - `src/hooks/`: the only React code that creates or calls `src/lib/` objects with side effects
   (the hub probe, the compatibility check, the hub connection in `useHubRunner`, live device
   values in `useLiveDevices`, the block editor in `useBlocksEditor`, blocks handed over from the

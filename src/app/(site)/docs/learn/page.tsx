@@ -37,11 +37,22 @@ export default function LearnDocs() {
           to print, with your name on it (the name stays in this browser). Nothing is locked: open
           any level you like.
         </p>
+        <p>
+          You need no robot: <strong>Start</strong> opens level 1-1, and everything from unit 1 on
+          runs in 3D. Unit 0, <strong>Build your robot</strong>, is marked <strong>Optional</strong>
+          : it is for when you have the real robot, to build it and plug it in first.{' '}
+          <strong>Carry on</strong> goes on from the level you played last: back to it if you have
+          not passed it yet, or on to the next one you have not passed.
+        </p>
         <Shot
           name="learn-map"
-          alt="The Learn page: the units in order, and the First moves unit's levels as pictures of their mats in 3D, the first one marked as the next to do."
+          alt="The Learn page: who is learning, the progress and backup buttons, unit 0 marked optional, and the First moves unit's levels as pictures of their mats in 3D, the first one marked as the next to do."
           marks={[
-            { at: 'continue', label: 'Start, or carry on from the next level to do.' },
+            { at: 'learners', label: 'Who is learning: each learner has their own stars.' },
+            {
+              at: 'continue',
+              label: 'Start at level 1-1, or carry on from the level played last.',
+            },
             {
               at: 'bubble',
               label:
@@ -49,6 +60,35 @@ export default function LearnDocs() {
             },
           ]}
         />
+      </section>
+
+      <section className="doc-section" aria-labelledby="learners-title">
+        <h2 id="learners-title">Who is learning, and keeping it safe</h2>
+        <p>
+          Brothers and sisters, or a class, can share one computer.{' '}
+          <strong>Who is learning?</strong>, at the top of the Learn page, has a button for each
+          learner: press yours before you play. Each learner has their own stars and the programs
+          they left in the levels, and their name goes on their certificates.{' '}
+          <strong>Add a learner</strong> adds one, <strong>Rename</strong> changes the name of the
+          one pressed, and <strong>Remove</strong> deletes their stars and programs from this
+          computer, after asking. Learners are names on this computer only: no account, and nothing
+          is sent anywhere.
+        </p>
+        <p>
+          Everything stays in this browser, and a browser can lose it: a private window forgets it
+          when it closes, and a computer that clears its browsing data clears it too.{' '}
+          <strong>Back up everything</strong> saves one file with the learners’ stars and programs,
+          your own levels, and the robots, mats and paths made on the other pages. With more than
+          one learner, it asks whether the file is for the one pressed or for everyone.{' '}
+          <strong>Restore from a backup</strong> opens such a file, here or on another computer: it
+          says what the file holds first, then adds what is missing. A learner with the same name
+          keeps the better of each level, and nothing here is deleted.
+        </p>
+        <p>
+          If the browser will not keep your work, a notice at the bottom of the page says so and
+          what to do: save your work as a file, or open MatPilot in a normal window instead of a
+          private one.
+        </p>
       </section>
 
       <section className="doc-section" aria-labelledby="level-title">

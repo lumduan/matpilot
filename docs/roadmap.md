@@ -661,6 +661,21 @@ Their [checks](compatibility.md#finding-the-robots-place-again-milestone-14) on 
 maintainer's. The wall rule of 14a is a
 small forerunner of milestone 13's step 13a, which would replace it.
 
+### 15 · Learn: where a child starts, learners, and keeping their work (ADR 0031, 2026-12-15)
+
+Asked for by the maintainer on 2026-12-14 (their project review's U2, U3 and F3) and built on
+2026-12-15 ([ADR 0031](adr/0031-learners-and-keeping-work.md)); the look waits for the maintainer:
+
+- Start begins at level 1-1, and Carry on goes on from the level last played; unit 0, Build your
+  robot, stays on the map marked optional, for children with the real robot.
+- "Who is learning?" on the Learn map: each learner on the computer keeps their own stars and the
+  programs they left in the levels; the progress kept before became the first learner's.
+- Back up everything and Restore: one file for the learners' progress (one learner's or all), made
+  levels, robots, mats and their paths, checked part by part before it is restored.
+- One notice when the browser would not keep the work (the Blocks page's program, Learn progress,
+  robots, mats, paths), and the first save after the page is used asks the browser to keep the
+  site's storage for good.
+
 ### 16 · Two robots on one mat (ADR 0026 accepted 2026-12-07)
 
 Asked for on 2026-12-07: two robots working together on the mat, as teams of robots do outside

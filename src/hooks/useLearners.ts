@@ -1,0 +1,128 @@
+'use client';
+
+import { useCallback, useSyncExternalStore } from 'react';
+import {
+  LEARNERS_KEY,
+  currentLearner,
+  learnersText,
+  newLearnerId,
+  onlyLearner,
+  progressKey,
+  readLearners,
+  renamed,
+  switched,
+  withLearner,
+  without,
+  type Learner,
+  type Learners,
+} from '@/lib/learn/learners';
+import { NAME_KEY } from '@/lib/learn/progress';
+import { forgetText, keepText } from '@/lib/storage/keep';
+
+/**
+ * The learners on this computer (ADR 0031, D4), kept in this browser: who is learning, adding,
+ * renaming, switching and removing one. Other tabs see a change through the storage event, this
+ * tab through its own listeners. When the browser will not keep them, they stay while the page
+ * is open, and the page's notice says so (src/lib/storage/keep.ts).
+ */
+
+interface Snapshot {
+  /** False until the page has read this browser's storage (and on the server). */
+  readonly loaded: boolean;
+  readonly learners: Learners;
+}
+
+const SERVER: Snapshot = { loaded: false, learners: onlyLearner('') };
+const listeners = new Set<() => void>();
+/** What the browser would not keep, kept in this page's memory instead. */
+let memory: string | null = null;
+let cache: { raw: string | null; name: string; snapshot: Snapshot } | null = null;
+
+function read(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function getSnapshot(): Snapshot {
+  const raw = memory ?? read(LEARNERS_KEY);
+  // Before learners, the certificate's name was the only learner's.
+  const name = raw === null ? (read(NAME_KEY) ?? '') : '';
+  if (!cache || cache.raw !== raw || cache.name !== name) {
+    cache = { raw, name, snapshot: { loaded: true, learners: readLearners(raw, name) } };
+  }
+  return cache.snapshot;
+}
+
+function write(next: Learners): void {
+  const text = learnersText(next);
+  memory = keepText(LEARNERS_KEY, text, 'progress') ? null : text;
+  for (const listener of [...listeners]) listener();
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === LEARNERS_KEY || event.key === NAME_KEY || event.key === null) listener();
+  };
+  window.addEventListener('storage', onStorage);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener('storage', onStorage);
+  };
+}
+
+/** The learners as this browser keeps them now (for a backup, outside React). */
+export const storedLearners = (): Learners => getSnapshot().learners;
+
+/** Keeps the learners (a restore, outside React). */
+export const keepLearners = (learners: Learners): void => write(learners);
+
+export interface LearnersStore {
+  readonly loaded: boolean;
+  readonly list: readonly Learner[];
+  /** Whose progress the Learn pages show. */
+  readonly current: Learner;
+  /** Adds a learner and shows theirs; gives their id, or null when there are too many. */
+  readonly add: (name: string) => string | null;
+  readonly rename: (id: string, name: string) => void;
+  readonly switchTo: (id: string) => void;
+  /** Removes a learner and their progress from this browser (the page asks first). */
+  readonly remove: (id: string) => void;
+}
+
+export function useLearners(): LearnersStore {
+  const { loaded, learners } = useSyncExternalStore(subscribe, getSnapshot, () => SERVER);
+  const add = useCallback((name: string) => {
+    const now = getSnapshot().learners;
+    const id = newLearnerId(now.list.map((each) => each.id));
+    const next = withLearner(now, name, id);
+    if (next === now) return null;
+    write(next);
+    return id;
+  }, []);
+  const rename = useCallback((id: string, name: string) => {
+    write(renamed(getSnapshot().learners, id, name));
+  }, []);
+  const switchTo = useCallback((id: string) => {
+    const now = getSnapshot().learners;
+    if (now.current !== id) write(switched(now, id));
+  }, []);
+  const remove = useCallback((id: string) => {
+    const next = without(getSnapshot().learners, id);
+    if (next === null) return;
+    write(next);
+    forgetText(progressKey(id));
+  }, []);
+  return {
+    loaded,
+    list: learners.list,
+    current: currentLearner(learners),
+    add,
+    rename,
+    switchTo,
+    remove,
+  };
+}

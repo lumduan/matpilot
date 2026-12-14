@@ -1,14 +1,23 @@
 import { describe, expect, it } from 'vitest';
+import { LEVELS, OPTIONAL_LEVELS, UNITS, levelById, levelNumber } from './course';
 import {
+  NO_PROGRESS,
+  PROGRESS_FILE_NAME,
   levelProgress,
   mergeProgress,
+  nextToDo,
   parseProgressFile,
   passedCount,
+  progressFileName,
   progressFileText,
   readProgress,
   unitResult,
+  withPass,
+  withPlayed,
   type Progress,
 } from './progress';
+
+const PASSED = { passed: true, stars: 3, blocks: 1, program: null };
 
 /** A program, told apart by its one block's type. */
 const prog = (name: string) => ({ blocks: { languageVersion: 0, blocks: [{ type: name }] } });
@@ -32,7 +41,7 @@ describe('a progress file', () => {
 
   it('reads back what it saved', () => {
     const text = progressFileText(mine, '2026-12-04T00:00:00Z');
-    expect(parseProgressFile(text)).toEqual({ ok: true, progress: mine });
+    expect(parseProgressFile(text)).toEqual({ ok: true, progress: mine, learner: '' });
   });
 
   it('refuses other files', () => {
@@ -108,5 +117,95 @@ describe('progress for a level called what every object has', () => {
     expect(Object.getPrototypeOf(read.levels)).toBe(Object.prototype);
     expect(levelProgress(read, 'constructor').passed).toBe(false);
     expect(levelProgress(mergeProgress(read, read), 'toString').stars).toBe(0);
+  });
+});
+
+describe('where Start and Carry on go (ADR 0031, D1)', () => {
+  const ids = ['build-1', 'build-2', 'moves-1', 'moves-2', 'moves-3', 'loops-1'];
+  const optional = new Set(['build-1', 'build-2']);
+  const pass = (progress: Progress, ...done: string[]) =>
+    done.reduce((was, id) => withPass(was, id, 3, 1), progress);
+
+  it('starts at level 1-1, not at the real-robot unit, with nothing played', () => {
+    expect(nextToDo(NO_PROGRESS, ids, optional)).toBe('moves-1');
+    // Progress from before the level last played was kept: the first level not passed.
+    expect(nextToDo(readProgress({ levels: { 'moves-1': PASSED } }), ids, optional)).toBe(
+      'moves-2',
+    );
+  });
+
+  it('carries on after the level last played, never back to unit 0', () => {
+    // Level 1-1 passed: 1-2, not build-1 (the review's U2).
+    expect(nextToDo(pass(NO_PROGRESS, 'moves-1'), ids, optional)).toBe('moves-2');
+    // A whole unit passed, in any order: the level after the last one played.
+    const unit = pass(NO_PROGRESS, 'moves-1', 'moves-3', 'moves-2');
+    expect(nextToDo(unit, ids, optional)).toBe('loops-1');
+  });
+
+  it('goes back to the level last played while it is not passed', () => {
+    const tried = withPlayed(pass(NO_PROGRESS, 'moves-1'), 'moves-3');
+    expect(tried.last).toBe('moves-3');
+    expect(nextToDo(tried, ids, optional)).toBe('moves-3');
+  });
+
+  it('skips levels passed after it, and comes round to the first not passed', () => {
+    const skipped = pass(NO_PROGRESS, 'moves-1', 'loops-1', 'moves-3');
+    expect(nextToDo(skipped, ids, optional)).toBe('moves-2');
+  });
+
+  it('goes through unit 0 for a child building the robot, then on to unit 1', () => {
+    expect(nextToDo(pass(NO_PROGRESS, 'build-1'), ids, optional)).toBe('build-2');
+    expect(nextToDo(pass(NO_PROGRESS, 'build-1', 'build-2'), ids, optional)).toBe('moves-1');
+  });
+
+  it('has nowhere to go when every level is passed, unit 0 aside', () => {
+    const all = pass(NO_PROGRESS, 'moves-1', 'moves-2', 'moves-3', 'loops-1');
+    expect(nextToDo(all, ids, optional)).toBeNull();
+  });
+
+  it('ignores a level played that is not in the course (a made level)', () => {
+    const made = withPlayed(pass(NO_PROGRESS, 'moves-1'), 'own-abcd1234');
+    expect(nextToDo(made, ids, optional)).toBe('moves-2');
+  });
+
+  it('marks unit 0 optional on the real course, so Start opens level 1-1', () => {
+    const course = LEVELS.map((level) => level.id);
+    const first = nextToDo(NO_PROGRESS, course, OPTIONAL_LEVELS)!;
+    expect(UNITS.filter((unit) => unit.optional).map((unit) => unit.number)).toEqual([0]);
+    expect(levelNumber(levelById(first)!)).toBe('1-1');
+    // After level 1-1, level 1-2.
+    expect(
+      levelNumber(levelById(nextToDo(pass(NO_PROGRESS, first), course, OPTIONAL_LEVELS)!)!),
+    ).toBe('1-2');
+  });
+});
+
+describe('the level last played', () => {
+  it('is kept, read back, and survives a merge and the progress file', () => {
+    const played = withPlayed(NO_PROGRESS, 'moves-2');
+    expect(withPlayed(played, 'moves-2')).toBe(played);
+    expect(readProgress(JSON.parse(JSON.stringify(played)))).toEqual(played);
+    // Nonsense is dropped.
+    expect(readProgress({ levels: {}, last: 7 }).last).toBeUndefined();
+    expect(readProgress({ levels: {}, last: 'constructor' }).last).toBeUndefined();
+    // A merge keeps this browser's, else the file's.
+    expect(mergeProgress(played, withPlayed(NO_PROGRESS, 'loops-1')).last).toBe('moves-2');
+    expect(mergeProgress(NO_PROGRESS, played).last).toBe('moves-2');
+    expect(mergeProgress(NO_PROGRESS, NO_PROGRESS)).toEqual(NO_PROGRESS);
+    const text = progressFileText(played, '2026-12-15T00:00:00Z');
+    expect(parseProgressFile(text)).toEqual({ ok: true, progress: played, learner: '' });
+  });
+});
+
+describe('a learner’s progress file (ADR 0031, D4)', () => {
+  it('names the learner, in the file and its name', () => {
+    const text = progressFileText(NO_PROGRESS, '2026-12-15T00:00:00Z', '  น้องมะลิ ');
+    expect(JSON.parse(text)).toMatchObject({ learner: 'น้องมะลิ', version: 1 });
+    expect(parseProgressFile(text)).toMatchObject({ ok: true, learner: 'น้องมะลิ' });
+    expect(progressFileName('น้องมะลิ')).toBe('matpilot-learn-progress-น้องมะลิ.json');
+    expect(progressFileName('Ann/Ben: "1"')).toBe('matpilot-learn-progress-Ann Ben 1.json');
+    // No name: the name the file always had, and nothing in it.
+    expect(progressFileName('  ')).toBe(PROGRESS_FILE_NAME);
+    expect(JSON.parse(progressFileText(NO_PROGRESS, 'x'))).not.toHaveProperty('learner');
   });
 });

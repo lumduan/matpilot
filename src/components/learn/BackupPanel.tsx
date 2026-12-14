@@ -1,0 +1,239 @@
+'use client';
+
+import { useRef, useState } from 'react';
+import { Icon } from '@/components/Icon';
+import { useBackup, type RestoreReport } from '@/hooks/useBackup';
+import { useLearners } from '@/hooks/useLearners';
+import { useLocale, useWords } from '@/hooks/useLocale';
+import type { Backup } from '@/lib/backup/backup';
+import type { Said } from '@/lib/learn/said';
+import { useLearnerLabel } from './LearnersPicker';
+
+type State =
+  | { readonly kind: 'idle' }
+  /** Back up: whose progress goes in it, when there is more than one learner. */
+  | { readonly kind: 'whose' }
+  | { readonly kind: 'busy'; readonly text: string }
+  | { readonly kind: 'saved'; readonly file: string }
+  /** A backup read, waiting for Restore or Cancel. */
+  | { readonly kind: 'read'; readonly file: string; readonly backup: Backup }
+  | { readonly kind: 'restored'; readonly file: string; readonly report: RestoreReport }
+  | { readonly kind: 'refused'; readonly said: Said }
+  | { readonly kind: 'failed'; readonly why: string };
+
+/**
+ * Back up everything and Restore (ADR 0031, D5), beside the Learn progress file: one file with
+ * the learners' progress (one learner's, or everyone's), the levels made here, the robots, the
+ * mats and their paths. A file opened is read part by part and summed up before anything is
+ * restored; restoring adds what is missing and deletes nothing.
+ */
+export function BackupPanel() {
+  const backup = useBackup();
+  const learners = useLearners();
+  const words = useWords();
+  const { locale } = useLocale();
+  const label = useLearnerLabel();
+  const [state, setState] = useState<State>({ kind: 'idle' });
+  const picker = useRef<HTMLInputElement>(null);
+  const busy = state.kind === 'busy';
+  const index = Math.max(
+    0,
+    learners.list.findIndex((each) => each.id === learners.current.id),
+  );
+
+  const save = async (scope: 'current' | 'all') => {
+    setState({ kind: 'busy', text: words('backup.saving') });
+    try {
+      setState({ kind: 'saved', file: await backup.save(scope) });
+    } catch (error) {
+      setState({ kind: 'failed', why: error instanceof Error ? error.message : String(error) });
+    }
+  };
+  const open = async (file: File | undefined) => {
+    if (!file) return;
+    setState({ kind: 'busy', text: words('backup.reading') });
+    const parsed = await backup.inspect(file);
+    setState(
+      parsed.ok
+        ? { kind: 'read', file: file.name, backup: parsed.backup }
+        : { kind: 'refused', said: parsed.said },
+    );
+  };
+  const restore = async (file: string, read: Backup) => {
+    setState({ kind: 'busy', text: words('backup.restoring', { done: 0, total: 1 }) });
+    try {
+      const report = await backup.restore(read, (done, total) =>
+        setState({ kind: 'busy', text: words('backup.restoring', { done, total }) }),
+      );
+      setState({ kind: 'restored', file, report });
+    } catch (error) {
+      setState({ kind: 'failed', why: error instanceof Error ? error.message : String(error) });
+    }
+  };
+  const levels = (n: number) => (n === 1 ? words('learn.oneLevel') : words('learn.levels', { n }));
+
+  return (
+    <div className="learn-backup" data-testid="learn-backup">
+      <div className="learn-progress-file">
+        <button
+          type="button"
+          className="button button-small"
+          onClick={() =>
+            learners.list.length > 1 ? setState({ kind: 'whose' }) : void save('all')
+          }
+          disabled={busy || !learners.loaded}
+          data-testid="backup-save"
+        >
+          <Icon name="backup" /> {words('backup.save')}
+        </button>
+        <button
+          type="button"
+          className="button button-small"
+          onClick={() => picker.current?.click()}
+          disabled={busy || !learners.loaded}
+          data-testid="backup-restore"
+        >
+          {words('backup.restore')}
+        </button>
+        <input
+          ref={picker}
+          type="file"
+          accept=".json,application/json"
+          hidden
+          onChange={(event) => {
+            void open(event.target.files?.[0]);
+            event.target.value = '';
+          }}
+          data-testid="backup-input"
+        />
+      </div>
+      <p className="field-hint">{words('backup.about')}</p>
+      {state.kind === 'whose' && (
+        <div className="notice learn-backup-choice" data-testid="backup-whose">
+          <p>{words('backup.whose')}</p>
+          <div className="learn-progress-file">
+            <button
+              type="button"
+              className="button button-small"
+              onClick={() => void save('current')}
+              data-testid="backup-current"
+            >
+              {words('backup.justOne', { name: label(learners.current, index) })}
+            </button>
+            <button
+              type="button"
+              className="button button-small"
+              onClick={() => void save('all')}
+              data-testid="backup-all"
+            >
+              {words('backup.everyone', { n: learners.list.length })}
+            </button>
+            <button
+              type="button"
+              className="button button-small"
+              onClick={() => setState({ kind: 'idle' })}
+            >
+              {words('learners.cancel')}
+            </button>
+          </div>
+        </div>
+      )}
+      {state.kind === 'busy' && (
+        <p className="notice" role="status" data-testid="backup-busy">
+          {state.text}
+        </p>
+      )}
+      {state.kind === 'saved' && (
+        <p className="notice notice-ok" role="status" data-testid="backup-note">
+          {words('backup.saved', { file: state.file })}
+        </p>
+      )}
+      {state.kind === 'refused' && (
+        <p className="notice notice-error" role="status" data-testid="backup-note">
+          {words(state.said.key)}
+        </p>
+      )}
+      {state.kind === 'failed' && (
+        <p className="notice notice-error" role="status" data-testid="backup-note">
+          {words('backup.failed', { why: state.why })}
+        </p>
+      )}
+      {state.kind === 'read' && (
+        <div className="notice learn-backup-choice" data-testid="backup-summary">
+          <p>
+            {state.backup.savedAt
+              ? words('backup.holdsDated', {
+                  file: state.file,
+                  date: new Date(state.backup.savedAt).toLocaleDateString(
+                    locale === 'th' ? 'th-TH' : 'en-GB',
+                    { day: 'numeric', month: 'long', year: 'numeric' },
+                  ),
+                })
+              : words('backup.holds', { file: state.file })}
+          </p>
+          <ul>
+            {state.backup.learners.map((learner, k) => (
+              <li key={`${learner.id}-${k}`}>
+                {words('backup.learner', {
+                  name: learner.name.trim() || words('learners.unnamed', { n: k + 1 }),
+                  count: levels(
+                    Object.values(learner.progress.levels).filter((each) => each.passed).length,
+                  ),
+                })}
+              </li>
+            ))}
+            <li>{words('backup.ownLevels', { n: state.backup.ownLevels.length })}</li>
+            <li>{words('backup.robots', { n: state.backup.robots.length })}</li>
+            <li>
+              {words('backup.mats', {
+                n: state.backup.mats.length,
+                paths: state.backup.mats.filter((each) => each.path.length > 0).length,
+              })}
+            </li>
+            {state.backup.skipped > 0 && (
+              <li>{words('backup.skipped', { n: state.backup.skipped })}</li>
+            )}
+          </ul>
+          <p>{words('backup.rule')}</p>
+          <div className="learn-progress-file">
+            <button
+              type="button"
+              className="button button-small button-primary"
+              onClick={() => void restore(state.file, state.backup)}
+              data-testid="backup-restore-now"
+            >
+              {words('backup.restoreNow')}
+            </button>
+            <button
+              type="button"
+              className="button button-small"
+              onClick={() => setState({ kind: 'idle' })}
+            >
+              {words('learners.cancel')}
+            </button>
+          </div>
+        </div>
+      )}
+      {state.kind === 'restored' && (
+        <p className="notice notice-ok" role="status" data-testid="backup-note">
+          {words('backup.restored', {
+            file: state.file,
+            merged: state.report.merged,
+            learners: state.report.learners,
+            added: state.report.added,
+            same: state.report.same,
+          })}
+          {state.report.paths > 0 && (
+            <> {words('backup.restoredPaths', { n: state.report.paths })}</>
+          )}
+          {state.report.learnersLeft > 0 && (
+            <> {words('backup.learnersLeft', { n: state.report.learnersLeft })}</>
+          )}
+          {state.report.failed > 0 && (
+            <> {words('backup.restoredFailed', { n: state.report.failed })}</>
+          )}
+        </p>
+      )}
+    </div>
+  );
+}
