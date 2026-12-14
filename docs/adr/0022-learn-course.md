@@ -750,8 +750,10 @@ What was built (`src/components/learn/LevelPlayer.tsx`, `src/hooks/useLevelEdito
   `runTeamOnMat` take an `AbortSignal`) and gives Run back, with "You stopped the run. If it was
   taking long, look at the loops: a loop needs a block that takes time, such as wait or move."
   Running… first means the second press of a double click on Run never stops the run; after Stop,
-  Run waits 0.8 s (`RUN_AGAIN_AFTER_MS`), so a double click on Stop never runs it again. Leaving the
-  level ends a run still being worked out.
+  and after a run has been worked out, Run waits 0.8 s (`RUN_AGAIN_AFTER_MS`), so a double click
+  on Run or on Stop, or a press meant for Stop that comes just too late, never runs it again.
+  A level with two robots says Running… while their programs are made, too. Leaving the level
+  ends a run still being worked out.
 - **A busy run stops at the first version of the mat.** A program that keeps the computer busy
   is still ended after 30 s (60 s with two robots, whose run now ends `busy` like one robot's
   instead of failing with English words), but the other versions are not run as well: before, a

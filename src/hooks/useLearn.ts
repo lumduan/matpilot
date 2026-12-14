@@ -266,7 +266,11 @@ export type LevelRunState =
  */
 export const STOP_AFTER_MS = 1000;
 
-/** How long Run stays off after Stop: the second press of a double click on Stop runs nothing. */
+/**
+ * How long Run stays off after Stop, or after a run has been worked out: the second press of a
+ * double click on Run or on Stop, or a press meant for Stop that comes just too late, runs
+ * nothing.
+ */
 export const RUN_AGAIN_AFTER_MS = 800;
 
 /** What the 3D view shows before a run: the robot at its start, the parcels where they lie. */
@@ -374,8 +378,14 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
   const working = useRef<AbortController | null>(null);
   /** The run has been worked out for STOP_AFTER_MS: Run is now Stop. */
   const [stoppable, setStoppable] = useState(false);
-  /** Stop was pressed less than RUN_AGAIN_AFTER_MS ago: Run waits. */
+  /** Stop was pressed, or a run worked out, less than RUN_AGAIN_AFTER_MS ago: Run waits. */
   const [settling, setSettling] = useState(false);
+  const settleTimer = useRef(0);
+  const settle = useCallback(() => {
+    setSettling(true);
+    window.clearTimeout(settleTimer.current);
+    settleTimer.current = window.setTimeout(() => setSettling(false), RUN_AGAIN_AFTER_MS);
+  }, []);
   // Leaving the level ends a run still being worked out, rather than its worker's 30 s.
   useEffect(() => {
     const live = working;
@@ -461,10 +471,12 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
         if (working.current === stopper) {
           working.current = null;
           setStoppable(false);
+          // A press that came just too late (for Run, or for Stop) must not run it again.
+          settle();
         }
       }
     },
-    [level, robot, parts, trials, setTime],
+    [level, robot, parts, trials, setTime, settle],
   );
 
   /** Stops the run being worked out, at once, and gives Run back (review item U8). */
@@ -475,9 +487,8 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
     current.abort();
     setStoppable(false);
     setState({ kind: 'stopped' });
-    setSettling(true);
-    window.setTimeout(() => setSettling(false), RUN_AGAIN_AFTER_MS);
-  }, []);
+    settle();
+  }, [settle]);
 
   const shownRun = state.kind === 'done' ? (state.runs[shownTrial] ?? null) : null;
   const end = shownRun?.team?.timeMs ?? shownRun?.result.timeMs ?? 0;

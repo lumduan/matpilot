@@ -75,6 +75,12 @@ def turn(degrees):
 
 # An empty "repeat forever": a program that never waits (the review's probe).
 STUCK = workspace([{"type": "mp_forever", "id": "f1"}])
+# Two robots' programs give the other robot a turn in every loop (src/lib/blocks/async-python.ts),
+# so an empty loop does not keep the computer busy there: driving to and fro until the level's
+# time is up takes a while to work out instead.
+BACK = {**move(40), "fields": {"DIRECTION": "BACKWARD", "UNIT": "MM"}}
+TO_AND_FRO = workspace([{"type": "mp_forever", "id": "f2",
+                         "inputs": {"DO": {"block": {**move(40), "next": {"block": BACK}}}}}])
 
 
 def set_programs(page, programs):
@@ -171,7 +177,9 @@ def pointer_stays(page, width, height, label):
     page.shot().save(os.path.join(SHOTS, f"pointer-{label}-{width}x{height}.png"))
     check(f"{label} {width}x{height}: as the run plays, the pointer is still on Run", playing == "learn-run", playing)
     check(f"{label} {width}x{height}: after the run, the pointer is still on Run", after_run == "learn-run", after_run)
-    moved = [f"{key} {box}→{after[key]}" for key, box in before.items() if key in after and after[key] != box]
+    # A pixel's difference is rounding (a phone's page scrolls by fractions of one).
+    moved = [f"{key} {box}→{after[key]}" for key, box in before.items()
+             if key in after and any(abs(a - b) > 1 for a, b in zip(after[key], box))]
     came = sorted(set(after) - set(before))
     went = sorted(set(before) - set(after))
     check(f"{label} {width}x{height}: no button of the level moved or came or went",
@@ -256,7 +264,8 @@ def stop(page):
     size(page, 1366, 768)
     page.go(f"{BASE}/learn")
     page.eval("localStorage.clear()")
-    set_programs(page, {"together-1": STUCK, "team-1": STUCK, "sensors-1": STUCK, "moves-1": workspace([move(200)])})
+    set_programs(page, {"together-1": STUCK, "team-1": TO_AND_FRO, "team-1:b": TO_AND_FRO, "sensors-1": STUCK,
+                        "moves-1": workspace([move(200)])})
 
     # A double click on Run: one run, worked out and played, not stopped.
     open_level(page, "moves-1")
@@ -293,11 +302,12 @@ def stop(page):
               f"{page.eval(T('learn-run') + '.innerText')} {page.rect(T('learn-run'))[2]} vs {width}")
         page.shot().save(os.path.join(SHOTS, f"stop-{level}-1366x768.png"))
         workers = page.eval("window.__mpWorkers")
+        check(f"{label}: the run is still being worked out when Stop is pressed", workers["made"] - workers["ended"] >= 1, workers)
         page.click(T("learn-run"))
         page.wait(0.2)
         ended = page.eval("window.__mpWorkers")
-        check(f"{label}: Stop ends the simulation's worker at once",
-              workers["made"] - workers["ended"] >= 1 and ended["made"] == ended["ended"], f"{workers} → {ended}")
+        check(f"{label}: Stop ends the simulation's worker at once, and starts no other",
+              ended["made"] == workers["made"] and ended["made"] == ended["ended"], f"{workers} → {ended}")
         check(f"{label}: Stop says what happened and what to do",
               "a loop needs a block that takes time" in (page.eval(f"{T('learn-stopped')}?.innerText") or ""),
               page.eval(f"{T('learn-stopped')}?.innerText"))
