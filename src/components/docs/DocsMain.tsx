@@ -5,12 +5,11 @@ import {
   Suspense,
   lazy,
   useEffect,
-  useState,
   type ComponentType,
   type LazyExoticComponent,
   type ReactNode,
 } from 'react';
-import { useHoldWords, useLocale } from '@/hooks/useLocale';
+import { useHoldWordsUntil, useLocale } from '@/hooks/useLocale';
 import { docsPath } from './pages';
 import { THAI_DOCS } from './th';
 
@@ -29,8 +28,8 @@ function ToHeading() {
 }
 
 /** Says when the Thai page is on screen. */
-function Shown({ path, onShown }: { path: string; onShown: (path: string) => void }) {
-  useEffect(() => onShown(path), [path, onShown]);
+function Shown({ onShown }: { onShown: () => void }) {
+  useEffect(onShown, [onShown]);
   return null;
 }
 
@@ -45,15 +44,14 @@ export function DocsMain({ children }: { children: ReactNode }) {
   const { locale } = useLocale();
   const path = docsPath(usePathname());
   const Thai = locale === 'th' ? THAI[path] : undefined;
-  const [shown, setShown] = useState<string | null>(null);
-  useHoldWords(Thai !== undefined && shown !== path);
+  const shown = useHoldWordsUntil(Thai !== undefined, path);
   return (
     <main className="docs-main">
       {Thai ? (
         <Suspense key={path} fallback={children}>
           <Thai />
           <ToHeading />
-          <Shown path={path} onShown={setShown} />
+          <Shown onShown={shown} />
         </Suspense>
       ) : (
         children

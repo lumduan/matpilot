@@ -88,8 +88,8 @@ can come later, if wanted, without changing the tables.
 >   (`src/app/globals.css`); the frame (colours, borders, pictures, icons) is drawn as usual.
 > - The words appear when the page has drawn them in Thai: `PageLanguage` in the root layout
 >   (`usePageLanguage`), and the parts that load their Thai later hold them back until they have
->   (a Learn level's own words, `useLevelTexts`; a Docs page's Thai twin, `DocsMain`;
->   `useHoldWords`).
+>   (a Learn level's own words, `useLevelTexts`, which also starts loading them with the page's
+>   scripts; a Docs page's Thai twin, `DocsMain`; `useHoldWords`, `useHoldWordsUntil`).
 > - A page that has not started after 3 s shows its words anyway, in English, as before.
 > - English visitors see no change: the script sets nothing for them. Without JavaScript nothing
 >   is hidden, because only the script hides.
@@ -98,10 +98,13 @@ can come later, if wanted, without changing the tables.
 >   the course (the review's P2; `src/lib/blocks/names.ts`, `src/lib/learn/from-learn.ts`,
 >   `src/app/page-imports.test.ts`).
 >
-> Measured with the CPU slowed 4x, the median of three fresh loads each (`scripts/e2e/language.py
---first-view`): the Learn map showed English for up to 3.5 s before its Thai at 3.2 s; now it
-> shows no English, and its Thai at 2.4 s. The Thai addresses (`/th/…`) remain an option for
-> search engines.
+> Measured on 2026-12-15 with the CPU slowed 4x, six fresh loads of each page before and after,
+> by `scripts/e2e/language.py` with `--first-view`: the Learn map showed English for up to 3.4 s,
+> then Thai at 3.0 s (the median); now it shows no English, and Thai at 1.9 s. A level (1-1):
+> English for up to 2.0 s, Thai at 1.9 s; now Thai at 1.3 s. The home page: English for up to
+> 1.2 s, Thai at 1.0 s; now Thai at 0.8 s. A Docs page: English for up to 1.0 s, Thai at 1.2 s;
+> now Thai at 1.4 s, with no English (the Docs gain nothing from P2). The Thai addresses (`/th/…`)
+> remain an option for search engines.
 
 ### D5 In steps, the parts children use first
 

@@ -306,8 +306,9 @@ entry in [NOTICE](NOTICE).
     choice kept in this browser (`store.ts`, through `useLocale`), and a Thai visitor's first
     view (`first-paint.ts`: the root layout's head script hides the built English words until
     the Thai ones are drawn, at most 3 s; a part that loads its Thai later holds them back with
-    `useHoldWords`, as `useLevelTexts` and `DocsMain` do). In a translated part (ADR 0029
-    D5), a new string goes in both tables and the page takes it from `useWords()` or `<Say k>`.
+    `useHoldWords`, as `useLevelTexts` does, or `useHoldWordsUntil`, as `DocsMain` does). In a
+    translated part (ADR 0029 D5), a new string goes in both tables and the page takes it from
+    `useWords()` or `<Say k>`.
     The repo's browser tools keep UTC (`docs_pictures.Page`), so they see the English site.
     The Learn levels' own words in Thai are `src/lib/learn/texts/th/<unit>.json` (through
     `useLevelTexts`): **when you change a level's words, change its Thai too**; `texts.test.ts`

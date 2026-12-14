@@ -1,6 +1,13 @@
 'use client';
 
-import { useEffect, useMemo, useSyncExternalStore } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useSyncExternalStore,
+} from 'react';
 import { blocksTranslated, subscribeBlockWords } from '@/lib/i18n/block-words';
 import { holdWords, showWords } from '@/lib/i18n/first-paint';
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/locales';
@@ -50,4 +57,26 @@ export function usePageLanguage(): void {
  */
 export function useHoldWords(loading: boolean): void {
   useEffect(() => (loading ? holdWords() : undefined), [loading]);
+}
+
+/**
+ * Holds a Thai visitor's first view back, while `waiting`, until the function it returns is called:
+ * for a part that a child loads later, inside `<Suspense>`, and says so from its effect when it is
+ * on screen (a Docs page's Thai twin, `DocsMain`). No state, so the page is not drawn again to
+ * show the words. The hold is taken in a layout effect, which runs before any effect of the same
+ * commit, so a child already loaded cannot let go before it is held. `key` names what is waited
+ * for: a new one is held afresh.
+ */
+export function useHoldWordsUntil(waiting: boolean, key: string): () => void {
+  const release = useRef<(() => void) | null>(null);
+  useLayoutEffect(() => {
+    if (!waiting) return;
+    const done = holdWords();
+    release.current = done;
+    return () => {
+      done();
+      release.current = null;
+    };
+  }, [waiting, key]);
+  return useCallback(() => release.current?.(), []);
 }
