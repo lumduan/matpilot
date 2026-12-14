@@ -2653,7 +2653,7 @@ export const EN = {
   'backup.learner': '{name}: {count} passed',
   'backup.ownLevels': 'Your own levels: {n}',
   'backup.robots': 'Robots: {n}',
-  'backup.mats': 'Mats: {n}, with {paths} paths',
+  'backup.mats': 'Mats: {n}, {paths} of them with a path',
   'backup.skipped': '{n} parts could not be read, and are left out.',
   'backup.rule':
     'Restoring adds what is not here yet. A learner with the same name keeps, for each level, the better of the two. Nothing here is deleted.',

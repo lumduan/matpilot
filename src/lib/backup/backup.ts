@@ -162,10 +162,6 @@ export function parseBackupFile(text: string): ParsedBackup {
   };
 }
 
-/** How many levels a progress has passed. */
-const passed = (progress: Progress) =>
-  Object.values(progress.levels).filter((each) => each.passed).length;
-
 /** What restoring the learners does: who they are now, and each one's progress to keep. */
 export interface LearnersRestore {
   readonly learners: Learners;
@@ -215,7 +211,6 @@ export function restoreLearners(
       only.name.trim() === '' &&
       added === 0 &&
       merged === 0 &&
-      passed(mine(only.id)) === 0 &&
       Object.keys(mine(only.id).levels).length === 0
     ) {
       list = [{ id: only.id, name: learner.name }];

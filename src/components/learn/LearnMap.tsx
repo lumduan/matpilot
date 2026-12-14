@@ -89,6 +89,7 @@ export function LearnMap() {
           <h2>{words('learn.title')}</h2>
           <p>{words('learn.intro')}</p>
           <LanguageNote />
+          <LearnersPicker />
           <p className="field-hint" data-testid="learn-count">
             {words('learn.count', { passed, total: LEVELS.length })}
           </p>
@@ -103,7 +104,6 @@ export function LearnMap() {
                 : words('learn.carryOn')}
             </Link>
           )}
-          <LearnersPicker />
           <div className="learn-progress-file">
             <button
               type="button"

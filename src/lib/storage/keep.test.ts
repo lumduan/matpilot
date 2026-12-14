@@ -1,0 +1,94 @@
+import { describe, expect, it, vi } from 'vitest';
+import { KeepWatch, forgetText, keepText } from './keep';
+import { askToKeep } from './persist';
+
+const storage = (kept = false, granted = true) => ({
+  persist: vi.fn(async () => granted),
+  persisted: vi.fn(async () => kept),
+});
+
+function watch(active = true, asker = storage()) {
+  const env = { storage: () => asker, hasBeenActive: vi.fn(() => active) };
+  return { watch: new KeepWatch(env), asker, env };
+}
+
+const full = () => ({
+  setItem: () => {
+    throw new DOMException('full', 'QuotaExceededError');
+  },
+});
+
+describe('the notice for work the browser did not keep (ADR 0031, D2)', () => {
+  it('names each kind of work once, until it is put away', () => {
+    const { watch: keep } = watch();
+    const heard = vi.fn();
+    keep.subscribe(heard);
+    expect(keepText('k', 'v', 'blocks', keep, full)).toBe(false);
+    keepText('k', 'v', 'blocks', keep, full);
+    keepText('k', 'v', 'robots', keep, full);
+    expect(keep.shown).toEqual(['blocks', 'robots']);
+    expect(heard).toHaveBeenCalledTimes(2);
+    const before = keep.shown;
+    keep.notKept('blocks');
+    expect(keep.shown).toBe(before);
+    keep.dismiss();
+    expect(keep.shown).toEqual([]);
+    // Put away: said again on this page only for another kind of work.
+    keep.notKept('blocks');
+    expect(keep.shown).toEqual([]);
+    keep.notKept('mats');
+    expect(keep.shown).toEqual(['mats']);
+  });
+
+  it('drops a kind of work the browser keeps again', () => {
+    const { watch: keep } = watch();
+    keep.notKept('progress');
+    keep.notKept('paths');
+    const store = new Map<string, string>();
+    const ok = () => ({ setItem: (key: string, value: string) => void store.set(key, value) });
+    expect(keepText('key', 'text', 'progress', keep, ok)).toBe(true);
+    expect(store.get('key')).toBe('text');
+    expect(keep.shown).toEqual(['paths']);
+  });
+
+  it('notices storage that cannot even be reached', () => {
+    const { watch: keep } = watch();
+    const blocked = () => {
+      throw new DOMException('blocked', 'SecurityError');
+    };
+    expect(keepText('k', 'v', 'progress', keep, blocked)).toBe(false);
+    expect(keep.shown).toEqual(['progress']);
+    expect(forgetText('k', blocked)).toBe(false);
+  });
+});
+
+describe('asking the browser to keep the storage for good (ADR 0031, D3)', () => {
+  it('asks once a page, at the first save after the page was used', async () => {
+    const { watch: keep, asker, env } = watch(false);
+    keep.kept('blocks');
+    // A save as the page opens (nothing pressed yet) does not ask.
+    expect(asker.persist).not.toHaveBeenCalled();
+    expect(keep.asked).toBeNull();
+    env.hasBeenActive.mockReturnValue(true);
+    keep.kept('progress');
+    expect(await keep.asked).toBe(true);
+    keep.kept('progress');
+    keep.kept('robots');
+    expect(asker.persist).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not ask a browser that already keeps it, and copes with one that cannot', async () => {
+    const already = storage(true);
+    expect(await askToKeep(already)).toBe(true);
+    expect(already.persist).not.toHaveBeenCalled();
+    const no = storage(false, false);
+    expect(await askToKeep(no)).toBe(false);
+    expect(await askToKeep(undefined)).toBeNull();
+    expect(
+      await askToKeep({
+        persist: () => Promise.reject(new Error('no')),
+        persisted: () => Promise.reject(new Error('no')),
+      }),
+    ).toBeNull();
+  });
+});
