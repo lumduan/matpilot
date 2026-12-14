@@ -45,8 +45,9 @@ export default function DocsHome() {
       <p>
         MatPilot speaks English and Thai: the language button at the right end of the top bar
         changes it, and this browser keeps your choice. On a computer set to Thailand&apos;s time it
-        starts in Thai by itself. The whole site is in Thai, the blocks&apos; own words too, and a
-        program is the same program in either language.
+        starts in Thai by itself. The whole site is in Thai, and the blocks start in English, as
+        they always were: <strong>Translate into Thai</strong>, beside the blocks, shows their words
+        in Thai too. A program is the same program in either language.
       </p>
       <p>
         The round button beside the loudspeaker in the top bar makes MatPilot light or dark. Auto,

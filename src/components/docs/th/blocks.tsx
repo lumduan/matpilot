@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/blocks/page.tsx a62582313f39
+// from: src/app/(site)/docs/blocks/page.tsx 4f65d8ef03e8
 
 import Link from 'next/link';
 import { DocsNext } from '../DocsNav';
@@ -53,6 +53,12 @@ export default function BlocksDocsTh() {
           ]}
         />
         <BlocksBasicsTh />
+        <p className="doc-tip">
+          ในภาษาไทย คำบนบล็อกจะเริ่มเป็นภาษาอังกฤษ ปุ่ม <strong>แปลเป็นไทย</strong> ข้างแท็บเหนือบล็อก
+          (และในปุ่มของด่านในหน้าเรียน) จะแสดงคำบนบล็อกเป็นภาษาไทย แล้วปุ่มเดียวกัน ซึ่งตอนนั้นเขียนว่า{' '}
+          <strong>กลับเป็นภาษาอังกฤษ</strong> จะแสดงเป็นภาษาอังกฤษอีกครั้ง โปรแกรมและ Python ยังเหมือนเดิม
+          และเบราว์เซอร์นี้จะจำที่เลือกไว้
+        </p>
         <p className="doc-tip">
           บล็อกแต่ละตัวทำอะไร และควรใช้ตัวไหน? <Bk en="print">พิมพ์</Bk> หรือ <Bk en="write">เขียน</Bk>? ดูที่{' '}
           <Link href="/docs/every-block">บล็อกทุกตัว</Link>: ทุกบล็อก ใช้ตอนไหน ได้ Python แบบไหน
