@@ -13,8 +13,9 @@
   English page has no such button;
 - a Thai visitor's first view (U7 of the 2026-12-14 review, src/lib/i18n/first-paint.ts): with
   the CPU slowed 4x, the home page, the Learn map, a level and a Docs page show no English words
-  before the Thai ones, and the time to Thai is printed; an English visitor's words are never
-  hidden; with JavaScript off nothing is hidden;
+  before the Thai ones (or before the 3 s limit, on a machine too busy to start the page by then),
+  and the time to Thai is printed; an English visitor's words are never hidden; with JavaScript
+  off nothing is hidden;
 - no errors on the page (a mismatch between the built page and the first render would be one).
 
 Usage: language.py http://127.0.0.1:3399   (CHROME names the browser)
@@ -55,6 +56,7 @@ def text(page, js):
 # The words a Thai visitor sees first (src/lib/i18n/first-paint.ts): the head script's attribute,
 # and on each page a heading, by the selector the checks below use.
 WAIT = "data-words-wait"
+LIMIT_MS = 3000  # after this long the words are shown, whatever happens (WORDS_WAIT_MS)
 FIRST_VIEW = [
     ("/", ".home-hero h1"),
     ("/learn", ".learn-intro h2"),
@@ -81,8 +83,9 @@ SAMPLER = """(() => {
 
 def first_view(page, path, selector, time_zone="Asia/Bangkok", slower=4):
     """Opens `path` afresh with the CPU slowed `slower` times. Returns, in ms from the start, when
-    its heading was first drawn in Thai (None if never), how long its English words showed before
-    that, whether the words were ever hidden, and the words its heading ended with."""
+    its heading was first drawn in Thai (None if never); how long its English words showed before
+    that, in all and before the head script's limit (LIMIT_MS); whether the words were ever hidden;
+    and the words its heading ended with."""
     page.send("Emulation.setTimezoneOverride", {"timezoneId": time_zone})
     page.go(f"{BASE}/404")
     page.eval("localStorage.clear()")
@@ -103,28 +106,34 @@ def first_view(page, path, selector, time_zone="Asia/Bangkok", slower=4):
         page.send("Page.removeScriptToEvaluateOnNewDocument", {"identifier": script})
         page.send("Network.setCacheDisabled", {"cacheDisabled": False})
     thai_at = next((t for t, hidden, words in frames if not hidden and THAI(words)), None)
-    english = 0.0
+    english = early = 0.0
     ends = [frame[0] for frame in frames[1:]] + [thai_at if thai_at is not None else frames[-1][0]]
     for (t, hidden, words), end in zip(frames, ends):
         if thai_at is not None and t >= thai_at:
             break
         if not hidden and words and not THAI(words):
             english += end - t
-    return thai_at, english, any(hidden for _, hidden, _ in frames), frames[-1][2]
+            early += max(0.0, min(end, LIMIT_MS) - t)
+    return thai_at, english, early, any(hidden for _, hidden, _ in frames), frames[-1][2]
 
 
 def first_view_checks(page, runs=1):
-    """A Thai visitor's first view (U7): no English words before the Thai, on a 4x slower CPU."""
+    """A Thai visitor's first view (U7): no English words before the Thai, on a 4x slower CPU. A
+    page that has not started by the head script's limit shows its English then, by design: that
+    is counted and printed, not failed, as it depends on how busy the machine is."""
     for path, selector in FIRST_VIEW:
         seen = [first_view(page, path, selector) for _ in range(runs)]
-        thai = sorted(t for t, _, _, _ in seen if t is not None)
-        english = max(e for _, e, _, _ in seen)
+        thai = sorted(t for t, *_ in seen if t is not None)
+        english = max(e for _, e, *_ in seen)
+        early = max(e for _, _, e, *_ in seen)
+        late = sum(1 for t in thai if t > LIMIT_MS)
         timing = ", ".join(f"{t / 1000:.2f} s" for t in thai)
-        print(f"     {path}: Thai drawn at {timing} (CPU 4x slower); English shown for up to {english / 1000:.2f} s",
-              flush=True)
-        check(f"first view {path}, CPU 4x slower: Thai, and no English words before it",
-              len(thai) == runs and english == 0, f"Thai at {timing}; English for {english:.0f} ms")
-    _, _, hidden, words = first_view(page, "/learn", ".learn-intro h2", time_zone="UTC")
+        limit = f"{LIMIT_MS / 1000:.0f} s limit"
+        print(f"     {path}: Thai drawn at {timing} (CPU 4x slower); English shown for up to {english / 1000:.2f} s"
+              + (f"; {late} of {runs} started after the {limit}" if late else ""), flush=True)
+        check(f"first view {path}, CPU 4x slower: Thai, and no English words before it or the {limit}",
+              len(thai) == runs and early == 0, f"Thai at {timing}; English for {early:.0f} ms before the limit")
+    _, _, _, hidden, words = first_view(page, "/learn", ".learn-intro h2", time_zone="UTC")
     check("first view, an English visitor: the words are never hidden", not hidden and words and not THAI(words),
           f"hidden {hidden}, heading {words}")
     page.send("Emulation.setTimezoneOverride", {"timezoneId": "Asia/Bangkok"})

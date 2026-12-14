@@ -10,29 +10,46 @@ import {
   type LevelTexts,
 } from '@/lib/learn/texts';
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/locales';
+import { currentLocale } from '@/lib/i18n/store';
+
+/** The levels' words of each language loaded so far; English needs none. */
+const tables = new Map<Locale, LevelTexts | null>([[DEFAULT_LOCALE, null]]);
+
+const loadTable = (locale: Locale): Promise<unknown> =>
+  loadLevelTexts(locale).then((table) => tables.set(locale, table));
+
+// A Thai visitor's first view waits for these words (src/lib/i18n/first-paint.ts), so they start
+// loading as soon as the page's scripts run, beside the page starting, and the page draws them in
+// the same pass as its other Thai words when they are in by then. Before, they loaded after the
+// page had started, and drew the whole Learn map once more: 0.7 to 1 s more, with the CPU slowed
+// 4x.
+if (typeof window !== 'undefined' && currentLocale() !== DEFAULT_LOCALE) {
+  void loadTable(currentLocale());
+}
 
 /**
  * The Learn levels' own words in the language shown (ADR 0029, D5 step 2): `null` in English, and
  * while another language's table loads (the levels then show their English words). The blocks
  * they quote read as the blocks are shown: in English until they are translated
- * (src/lib/i18n/block-words.ts). A Thai visitor's first view waits for them
- * (src/lib/i18n/first-paint.ts).
+ * (src/lib/i18n/block-words.ts). A Thai visitor's first view waits for them.
  */
 export function useLevelTexts(): LevelTexts | null {
   const { locale, translated } = useLocale();
-  const [loaded, setLoaded] = useState<{ locale: Locale; table: LevelTexts | null } | null>(null);
+  // Draws again when a table comes in.
+  const [, setArrived] = useState<Locale | null>(null);
+  const ready = tables.has(locale);
   useEffect(() => {
+    if (ready) return;
     let live = true;
-    void loadLevelTexts(locale).then((table) => {
-      if (live) setLoaded({ locale, table });
+    void loadTable(locale).then(() => {
+      if (live) setArrived(locale);
     });
     return () => {
       live = false;
     };
-  }, [locale]);
-  const ready = loaded !== null && loaded.locale === locale;
-  useHoldWords(locale !== DEFAULT_LOCALE && !ready);
-  const table = ready ? loaded.table : null;
+  }, [locale, ready]);
+  useHoldWords(!ready);
+  const table = tables.get(locale) ?? null;
   return useMemo(
     () => table && levelTextsAsBlocksShown(table, locale, translated),
     [table, locale, translated],

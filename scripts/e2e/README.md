@@ -24,8 +24,9 @@ not part of `pnpm test` or CI: they need a browser and a served build. Each prin
 `language.py` also checks a Thai visitor's first view (U7 of the review of 2026-12-14,
 `src/lib/i18n/first-paint.ts`): with the CPU slowed 4x, the home page, the Learn map, a level and
 a Docs page show no English words before the Thai ones, and it prints the time to Thai; an English
-visitor's words are never hidden, and none are without JavaScript. `--first-view` runs only these,
-three times each, to measure a change.
+visitor's words are never hidden, and none are without JavaScript. A page that has not started
+after 3 s shows its English then, by design: on a busy machine that is printed, not failed.
+`--first-view` runs only these, three times each, to measure a change.
 
 They need Python 3.10+, `websocket-client` and Pillow (as `scripts/docs-pictures/` does, whose
 `Page` they use), and Chromium or Chrome:
