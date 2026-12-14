@@ -93,7 +93,8 @@ function robot(withSensor: 'front' | 'back' | null = null): SVGGElement {
       el('circle', { cx: 0, cy: withSensor === 'front' ? -15 : 15, r: 2.6, class: 'bh-sensor' }),
     );
   }
-  return el('g', {}, ...parts);
+  // A little bigger than the drawing above, so it reads at the card's size.
+  return el('g', {}, el('g', { transform: 'scale(1.3)' }, ...parts));
 }
 
 /** The pose of the robot as a CSS transform: its middle at (x, y), turned `degrees` clockwise. */
@@ -117,10 +118,10 @@ const round = (value: number) =>
 // The scenes
 // ---------------------------------------------------------------------------------------------
 
-function drive(svg: SVGSVGElement, mm: number, forever: boolean): void {
+function drive(svg: SVGSVGElement, mm: number, amount: string | undefined, forever: boolean): void {
   const y = 50;
   const backward = mm < 0;
-  const length = forever ? 104 : clamp(Math.abs(mm) * 0.22, 18, 104);
+  const length = forever ? 100 : clamp(30 + Math.abs(mm) * 0.12, 36, 100);
   const from = backward ? 132 : 28;
   const to = backward ? from - length : from + length;
   svg.append(
@@ -139,7 +140,8 @@ function drive(svg: SVGSVGElement, mm: number, forever: boolean): void {
         { transform: pose(to, y, 90), offset: 1 },
       ];
   play(body, frames, forever ? 2200 : 2200 + length * 10);
-  svg.append(label(forever ? (backward ? '← …' : '… →') : `${round(Math.abs(mm))} mm`));
+  const said = forever ? (backward ? '← …' : '… →') : amount;
+  if (said) svg.append(label(said));
 }
 
 function turn(svg: SVGSVGElement, degrees: number): void {
@@ -147,7 +149,7 @@ function turn(svg: SVGSVGElement, degrees: number): void {
   const cy = 50;
   const shown = clamp(degrees, -720, 720);
   // The sweep of the turn, on a circle round the robot, from straight up.
-  const radius = 30;
+  const radius = 34;
   const sweep = clamp(Math.abs(shown), 1, 359.9);
   const end = ((shown >= 0 ? sweep : -sweep) * Math.PI) / 180;
   const ex = cx + radius * Math.sin(end);
@@ -193,7 +195,7 @@ function until(svg: SVGSVGElement, colour: SceneColour, backward: boolean): void
   );
   // The sensor at the front (or the back, reversing) stops over the stripe.
   const from = backward ? 130 : 30;
-  const to = backward ? stripe + 15 : stripe - 15;
+  const to = backward ? stripe + 19.5 : stripe - 19.5;
   svg.append(ghost(from, y, 90));
   const body = robot(backward ? 'back' : 'front');
   svg.append(body);
@@ -222,7 +224,12 @@ function until(svg: SVGSVGElement, colour: SceneColour, backward: boolean): void
   }
 }
 
-function motor(svg: SVGSVGElement, turns: number, forever: boolean): void {
+function motor(
+  svg: SVGSVGElement,
+  turns: number,
+  amount: string | undefined,
+  forever: boolean,
+): void {
   const cx = 62;
   const cy = 48;
   svg.append(
@@ -251,9 +258,8 @@ function motor(svg: SVGSVGElement, turns: number, forever: boolean): void {
         ],
     forever ? 1600 : 2200 + Math.min(Math.abs(degrees), 720) * 2,
   );
-  const amount =
-    Math.abs(turns) < 1 ? `${round(Math.abs(turns) * 360)}°` : `${round(Math.abs(turns))}×`;
-  svg.append(label(forever ? (turns < 0 ? '↺ …' : '↻ …') : `${turns < 0 ? '↺' : '↻'} ${amount}`));
+  const way = turns < 0 ? '↺' : '↻';
+  svg.append(label(forever ? `${way} …` : `${way} ${amount ?? ''}`.trim()));
 }
 
 function wait(svg: SVGSVGElement, seconds: number): void {
@@ -452,7 +458,7 @@ function closer(svg: SVGSVGElement, mm: number): void {
   const y = 48;
   const wall = 142;
   const gap = clamp(mm * 0.2, 12, 60);
-  const to = wall - 15 - gap;
+  const to = wall - 18 - gap;
   svg.append(el('rect', { x: wall, y: 10, width: 8, height: 76, rx: 2, class: 'bh-wall' }));
   svg.append(ghost(26, y, 90));
   const body = robot();
@@ -469,7 +475,7 @@ function closer(svg: SVGSVGElement, mm: number): void {
   for (const radius of [6, 11, 16]) {
     waves.append(
       el('path', {
-        d: `M${14 + radius * 0.4} ${-radius} A${radius} ${radius} 0 0 1 ${14 + radius * 0.4} ${radius}`,
+        d: `M${20 + radius * 0.4} ${-radius} A${radius} ${radius} 0 0 1 ${20 + radius * 0.4} ${radius}`,
         class: 'bh-wave',
       }),
     );
@@ -619,7 +625,7 @@ export function drawScene(scene: Scene): SVGSVGElement {
   );
   switch (scene.kind) {
     case 'drive':
-      drive(svg, scene.mm, scene.forever === true);
+      drive(svg, scene.mm, scene.amount, scene.forever === true);
       break;
     case 'turn':
       turn(svg, scene.degrees);
@@ -628,7 +634,7 @@ export function drawScene(scene: Scene): SVGSVGElement {
       until(svg, scene.colour, scene.backward);
       break;
     case 'motor':
-      motor(svg, scene.turns, scene.forever === true);
+      motor(svg, scene.turns, scene.amount, scene.forever === true);
       break;
     case 'wait':
       wait(svg, scene.seconds);

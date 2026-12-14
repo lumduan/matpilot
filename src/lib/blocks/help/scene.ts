@@ -21,14 +21,30 @@ export interface SceneSource {
 export type SceneColour = string;
 
 export type Scene =
-  /** Drives straight: `mm` forward (negative: backward); `forever` keeps going. */
-  | { readonly kind: 'drive'; readonly mm: number; readonly forever?: boolean }
+  /**
+   * Drives straight: `mm` forward (negative: backward), shown as `amount` (its number and unit as
+   * the block has them, "300 mm" or "2 s"; none for wheel turns); `forever` keeps going.
+   */
+  | {
+      readonly kind: 'drive';
+      readonly mm: number;
+      readonly amount?: string;
+      readonly forever?: boolean;
+    }
   /** Turns on the spot: degrees, positive to the right (clockwise seen from above). */
   | { readonly kind: 'turn'; readonly degrees: number }
   /** Drives until its colour sensor is over a line or a colour. */
   | { readonly kind: 'until'; readonly colour: SceneColour; readonly backward: boolean }
-  /** A motor turns: `turns` rotations, clockwise positive; `forever` keeps turning. */
-  | { readonly kind: 'motor'; readonly turns: number; readonly forever?: boolean }
+  /**
+   * A motor turns: `turns` rotations, clockwise positive, shown as `amount` ("90°", "2×", "1 s");
+   * `forever` keeps turning.
+   */
+  | {
+      readonly kind: 'motor';
+      readonly turns: number;
+      readonly amount?: string;
+      readonly forever?: boolean;
+    }
   /** The program waits. */
   | { readonly kind: 'wait'; readonly seconds: number }
   /** Blocks inside run again: `times`, or for ever when null. */
@@ -78,8 +94,12 @@ function motorTurns(source: SceneSource): number {
 /** The scene a block shows, or null when it has none yet. */
 export function sceneOf(source: SceneSource): Scene | null {
   switch (source.type) {
-    case 'mp_move':
-      return { kind: 'drive', mm: moveMm(source) };
+    case 'mp_move': {
+      const amount = numberOr(source.number('AMOUNT'), 100);
+      const unit = source.field('UNIT');
+      const shown = unit === 'MM' ? `${amount} mm` : unit === 'SECONDS' ? `${amount} s` : undefined;
+      return { kind: 'drive', mm: moveMm(source), ...(shown ? { amount: shown } : {}) };
+    }
     case 'mp_move_start':
       return {
         kind: 'drive',
@@ -94,8 +114,13 @@ export function sceneOf(source: SceneSource): Scene | null {
         colour: source.field('TARGET') ?? 'LINE',
         backward: source.field('DIRECTION') === 'BACKWARD',
       };
-    case 'mp_motor_run_for':
-      return { kind: 'motor', turns: motorTurns(source) };
+    case 'mp_motor_run_for': {
+      const amount = numberOr(source.number('AMOUNT'), 1);
+      const unit = source.field('UNIT');
+      const shown =
+        unit === 'DEGREES' ? `${amount}°` : unit === 'SECONDS' ? `${amount} s` : `${amount}×`;
+      return { kind: 'motor', turns: motorTurns(source), amount: shown };
+    }
     case 'mp_motor_start':
       return {
         kind: 'motor',

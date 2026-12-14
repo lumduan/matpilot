@@ -41,6 +41,8 @@ export function sceneSourceOf(block: Blockly.Block): SceneSource {
 export function ownWords(block: Blockly.Block): string {
   const parts: string[] = [];
   for (const input of block.inputList) {
+    // A hole for more blocks: its "do" or "else" says nothing of the block itself.
+    if (input.type === Blockly.inputs.inputTypes.STATEMENT) continue;
     for (const field of input.fieldRow) {
       // A picture (the category's icon) says nothing here.
       if (field instanceof Blockly.FieldImage) continue;
