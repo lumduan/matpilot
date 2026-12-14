@@ -1,16 +1,18 @@
 // from: src/app/(site)/docs/mats/page.tsx 3bc6443980fd
 
 import Link from 'next/link';
+import { BlockQuotes } from '../BlockQuotes';
 import { DocsNext } from '../DocsNav';
 import { Shot } from '../Shot';
 
 /**
  * Mats (/docs/mats) in Thai (ADR 0029). The Mats page's buttons, tabs and labels are named as the
- * page shows them in Thai (docs/translation/thai.md); the blocks keep their English words (step 3).
+ * page shows them in Thai (docs/translation/thai.md); the blocks as the blocks read, in English or,
+ * once translated, in Thai (../BlockQuotes.tsx).
  */
 export default function MatsDocsTh() {
   return (
-    <>
+    <BlockQuotes>
       <h1>สนาม</h1>
       <p className="home-lead">
         วางสนามแข่งของคุณบนหน้าจอในขนาดจริง วางหุ่นยนต์ลงไป วัดระยะ วาดเส้นทาง
@@ -262,6 +264,6 @@ export default function MatsDocsTh() {
         </ul>
       </section>
       <DocsNext from="/docs/mats" />
-    </>
+    </BlockQuotes>
   );
 }

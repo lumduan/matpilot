@@ -12,6 +12,7 @@ import {
 } from '@/lib/robots/line-program';
 import { WALL_PUSH_DEFAULT, WALL_SECONDS_DEFAULT } from '@/lib/robots/wall-program';
 import { BlockChip } from '../BlockChip';
+import { BlockQuotes } from '../BlockQuotes';
 import { DocsNext } from '../DocsNav';
 import { Shot } from '../Shot';
 import {
@@ -64,12 +65,12 @@ const SPACING = `${Math.round(LINE_WIDTH_DEFAULT_MM * 1.5)} ถึง ${Math.rou
 
 /**
  * Lines and walls (/docs/lines-and-walls) in Thai (ADR 0029). The Mats page's tabs and buttons are
- * named as the page shows them in Thai; the blocks and the path list's “✓ resets” keep their English
- * words until the blocks are translated (step 3).
+ * named as the page shows them in Thai; the blocks as the blocks read, in English or, once
+ * translated, in Thai (../BlockQuotes.tsx); the path list's “✓ resets” keeps its English words.
  */
 export default function LinesAndWallsDocsTh() {
   return (
-    <>
+    <BlockQuotes>
       <h1>เส้นและกำแพง</h1>
       <p className="home-lead">
         ให้หุ่นหาตำแหน่งของตัวเองเจออีกครั้งระหว่างทาง ในหน้า<Link href="/docs/mats">สนาม</Link>{' '}
@@ -515,6 +516,6 @@ export default function LinesAndWallsDocsTh() {
         </p>
       </section>
       <DocsNext from="/docs/lines-and-walls" />
-    </>
+    </BlockQuotes>
   );
 }

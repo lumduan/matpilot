@@ -1,6 +1,7 @@
 import type * as Blockly from 'blockly/core';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { NO_HINTS } from './fields/hints';
+import { loadBlockTexts, setSearchOnlyTexts } from './language';
 import { registerBlocks } from './register';
 import { wordsAfter } from './from-python/vocabulary';
 import {
@@ -185,5 +186,22 @@ describe('searching the blocks', () => {
     ]);
     expect(searchFlyout('xyzzy', toolboxEntries(workspace))[0]?.text).toMatch(/No block matches/);
     expect(normalise('Colour-Sensor  Grey!')).toBe('color sensor gray');
+  });
+});
+
+describe('the search with English blocks on a Thai page (2026-12-14)', () => {
+  it('still finds a block by its Thai words and Thai search words, and stops when told', async () => {
+    expect(find('เลี้ยว')).toEqual([]);
+    setSearchOnlyTexts(await loadBlockTexts('th'));
+    try {
+      const types = find('เลี้ยว').map(([, type]) => type);
+      expect(types).toContain('mp_move_turn');
+      expect(find('เคลื่อนที่').map(([, type]) => type)).toContain('mp_move');
+      // The blocks themselves, and their categories, still read in English.
+      expect(find('เลี้ยว')[0]?.[0]).toMatch(/^[A-Z]/);
+    } finally {
+      setSearchOnlyTexts(null);
+    }
+    expect(find('เลี้ยว')).toEqual([]);
   });
 });

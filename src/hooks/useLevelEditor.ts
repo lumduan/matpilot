@@ -12,7 +12,7 @@ import { programWorkspace, type WorkspaceState } from '@/lib/learn/program';
 import type { RobotProfile } from '@/lib/robots/profile';
 import { playCue, primeSound } from '@/lib/sound/player';
 import { currentTheme, subscribeTheme } from '@/lib/theme/store';
-import { useLocale } from './useLocale';
+import { useBlockLanguage } from './useBlockLanguage';
 
 const STILL_LOADING: readonly PythonProblem[] = [
   { from: 0, to: 0, message: 'The blocks are still loading.' },
@@ -49,8 +49,9 @@ export function useLevelEditor(
   // Read once when the editor is made for this level; later changes come from the editor.
   const startFrom = useRef(saved);
   const generateWith = useRef(generate);
-  // The blocks speak the language shown (ADR 0029, step 3).
-  const { locale } = useLocale();
+  // The blocks speak English, or the language shown once translated (ADR 0029, step 3, as
+  // amended on 2026-12-14: src/lib/i18n/block-words.ts).
+  const { blockLocale: locale } = useBlockLanguage();
   const latestLocale = useRef(locale);
   useEffect(() => {
     latestLocale.current = locale;

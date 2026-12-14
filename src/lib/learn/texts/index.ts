@@ -6,6 +6,7 @@
  * English.
  */
 import type { Level } from '../level';
+import { withEnglishBlocks } from '../../i18n/block-quotes';
 import type { Locale } from '../../i18n/locales';
 
 /** A level's words in a language: as many hints, versions and steps as the level has. */
@@ -90,6 +91,44 @@ export type LabelTexts = Readonly<Record<string, string>>;
 export async function loadLabelTexts(locale: Locale): Promise<LabelTexts | null> {
   if (locale === 'th') return (await import('./th')).TH_LABELS;
   return null;
+}
+
+/** Each table with its quoted blocks in English, made once. */
+const withEnglish = new WeakMap<LevelTexts, LevelTexts>();
+
+/**
+ * A language's table as the blocks are shown (ADR 0029, D5 step 3 as amended on 2026-12-14,
+ * src/lib/i18n/block-words.ts): as it is when the blocks speak the language, else with every
+ * block a level's words quote (“…”) as the English block reads (src/lib/i18n/block-quotes.ts).
+ */
+export function levelTextsAsBlocksShown(
+  table: LevelTexts,
+  locale: Locale,
+  translated: boolean,
+): LevelTexts {
+  if (translated || locale === 'en') return table;
+  const known = withEnglish.get(table);
+  if (known) return known;
+  const say = (text: string) => withEnglishBlocks(locale, text);
+  const sayAll = (texts: readonly string[] | undefined) => texts?.map(say);
+  const made: LevelTexts = Object.fromEntries(
+    Object.entries(table).map(([id, text]) => [
+      id,
+      {
+        ...text,
+        title: say(text.title),
+        ...(text.story === undefined ? {} : { story: say(text.story) }),
+        goal: say(text.goal),
+        hints: text.hints.map(say),
+        ...(text.label === undefined ? {} : { label: say(text.label) }),
+        ...(text.trials === undefined ? {} : { trials: sayAll(text.trials) }),
+        ...(text.question === undefined ? {} : { question: say(text.question) }),
+        ...(text.steps === undefined ? {} : { steps: sayAll(text.steps) }),
+      },
+    ]),
+  );
+  withEnglish.set(table, made);
+  return made;
 }
 
 /** The table of a language, loaded when it is first shown; English needs none. */

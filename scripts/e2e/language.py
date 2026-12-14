@@ -8,6 +8,9 @@
 - the language button at the right end of the top bar changes it, and the choice is kept after a
   reload, over the device's time;
 - at a phone's width the button is in the top bar and nothing scrolls sideways;
+- the blocks start in English on a Thai page, and its "แปลเป็นไทย" button beside them shows them
+  in Thai and back (2026-12-14), with a level's hint quoting the blocks as they are shown; an
+  English page has no such button;
 - no errors on the page (a mismatch between the built page and the first render would be one).
 
 Usage: language.py http://127.0.0.1:3399   (CHROME names the browser)
@@ -80,6 +83,9 @@ def main():
         check("UTC: <html lang> is en, and the button says EN",
               page.eval("document.documentElement.lang") == "en" and text(page, T("language-button")) == "EN")
         check("UTC: no note that parts are still in English", not page.eval(f"!!{T('language-note')}"))
+        visit(page, "/blocks", "UTC")
+        page.until("!!document.querySelector('.blocklyToolboxCategory')", timeout=120)
+        check("UTC /blocks: no button to translate the blocks", not page.eval(f"!!{T('block-words')}"))
 
         # --- Thai by itself, on a device that keeps Thailand's time ----------------------------
         visit(page, "/", "Asia/Bangkok", clear=True)
@@ -137,6 +143,33 @@ def main():
         check("Bangkok: Step by step counts in Thai", count.startswith("ขั้นที่ 1 จาก"), count)
         page.click(T("learn-step-done"))
         page.wait(0.4)
+
+        # --- The blocks start in English; the button beside them translates them (2026-12-14) ---
+        blocks_js = ("[...document.querySelectorAll('.blocks-tab[data-active=\"true\"] .blocklyBlockCanvas .blocklyText,"
+                     " .learn-blocks .blocklyBlockCanvas .blocklyText')].map((e) => e.textContent).join(' ')")
+        visit(page, "/blocks", "Asia/Bangkok")
+        page.until("!!document.querySelector('.blocklyToolboxCategory')", timeout=120)
+        page.wait(1.0)
+        check("Bangkok /blocks: the blocks start in English, with a แปลเป็นไทย button beside them",
+              not THAI(page.eval(blocks_js)) and text(page, T("block-words")) == "แปลเป็นไทย",
+              f"{page.eval(blocks_js)[:80]} / {text(page, T('block-words'))}")
+        page.click(T("block-words"))
+        page.wait(1.2)
+        check("Bangkok /blocks: the button shows the blocks in Thai, and then offers English back",
+              THAI(page.eval(blocks_js)) and text(page, T("block-words")) == "กลับเป็นภาษาอังกฤษ",
+              f"{page.eval(blocks_js)[:80]} / {text(page, T('block-words'))}")
+        visit(page, "/learn/moves-3", "Asia/Bangkok")
+        page.until(f"!!{T('learn-run')}", timeout=120)
+        for _ in range(3):
+            page.click(T("learn-hint-button"))
+            page.wait(0.3)
+        hints = page.eval("document.body.innerText")
+        check("Bangkok, Thai blocks: a level's hint quotes the Thai block", "“เลี้ยว ซ้าย 45°”" in hints)
+        page.click(T("block-words"))
+        page.wait(1.2)
+        hints = page.eval("document.body.innerText")
+        check("Bangkok, English blocks: the same hint quotes the English block, and the blocks are English",
+              "“turn left 45°”" in hints and "“เลี้ยว ซ้าย 45°”" not in hints and not THAI(page.eval(blocks_js)))
 
         # --- The button wins, and is kept ------------------------------------------------------
         page.click(T("language-button"))

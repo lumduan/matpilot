@@ -1107,8 +1107,19 @@ code {
   border-bottom: 1px solid var(--border);
 }
 
+/* The tabs and the things after them (src/components/blocks/TabBar.tsx). wrap-reverse: when they
+   do not fit on one line, the trailing things go on a line above the tabs, so the tabs still sit
+   on the bar's bottom edge (in wrap-reverse, flex-start is the bottom of a line). */
+.block-tabs-row {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  align-items: flex-start;
+}
+
 .block-tabs {
   display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
   align-items: flex-end;
   gap: 0.25rem;
   padding: 0.35rem 0.5rem 0;
@@ -3017,13 +3028,39 @@ code {
   color: var(--error-text);
 }
 
-/* The program's robot, at the end of the tab row on /blocks (ADR 0016, D4). */
+/* The program's robot, at the end of the tab row on /blocks (ADR 0016, D4), and before it, in a
+   language other than English, the blocks' language button. */
 .block-tabs-trailing {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem 0.75rem;
   flex: none;
+  align-self: center;
+  max-width: 100%;
   margin-left: auto;
-  padding: 0 0 0.3rem 0.75rem;
+  padding: 0.3rem 0.5rem 0.3rem 0.75rem;
+}
+
+/* "Translate into Thai" beside the blocks (src/components/BlockWordsButton.tsx, 2026-12-14): small,
+   and in the accent colour while it offers to translate, so it is seen; plain once it offers the
+   English back. */
+.block-words-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+}
+
+.block-words-translate {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  color: var(--accent);
+}
+
+.block-words-translate:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 20%, var(--surface));
 }
 
 .robot-picker {

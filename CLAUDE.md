@@ -303,7 +303,15 @@ entry in [NOTICE](NOTICE).
     words and rules the Thai keeps to are [docs/translation/thai.md](docs/translation/thai.md).
     What a run's check says is a `Said` (`src/lib/learn/said.ts`): a new message in `check.ts` is
     a `check.*` key in both tables, and a new thing on a mat needs its Thai name in
-    `texts/th-labels.json` (`texts.test.ts` names any that lack one).
+    `texts/th-labels.json` (`texts.test.ts` names any that lack one). **The blocks start in
+    English in every language** (the maintainer's ask of 2026-12-14): the "แปลเป็นไทย" button
+    beside them (`src/components/BlockWordsButton.tsx`, only when the site is not English) shows
+    their Thai words, a choice kept in this browser (`block-words.ts`; the editors read it through
+    `useBlockLanguage`, never the site's language alone). Every Thai text that quotes a block
+    (“…”) is shown as the blocks are: **a new Thai quote of a block needs its English in
+    `src/lib/blocks/texts/th-quotes.json`** (`quotes.test.ts` names any that lacks it), and a
+    Thai sentence naming a category outside a quote needs its English-blocks wording in
+    `th-english-blocks.ts`.
   - `src/lib/sound/`: the small sounds (the maintainer's ask of 2026-12-09), made as they play
     with the Web Audio API from oscillators and noise (`synth.ts`: no sound files, nothing
     fetched, nobody else's recording): which sound a change to the blocks makes

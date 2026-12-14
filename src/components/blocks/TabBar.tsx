@@ -106,107 +106,111 @@ export function TabBar({
 
   return (
     <div className="block-tabs-bar">
-      <div className="block-tabs" role="tablist" aria-label={words('tabs.label')}>
-        {tabs.map((tab) => {
-          const isActive = tab.id === active;
-          const isMain = tab.id === mainId;
-          if (renaming?.id === tab.id) {
+      {/* The tabs, and after them the trailing things (the program's robot, the blocks' language
+          button): on one line when they fit, else the trailing ones on a line above the tabs. */}
+      <div className="block-tabs-row">
+        <div className="block-tabs" role="tablist" aria-label={words('tabs.label')}>
+          {tabs.map((tab) => {
+            const isActive = tab.id === active;
+            const isMain = tab.id === mainId;
+            if (renaming?.id === tab.id) {
+              return (
+                <div key={tab.id} className="block-tab" data-active="true">
+                  <input
+                    ref={input}
+                    className="block-tab-input"
+                    value={renaming.text}
+                    maxLength={20}
+                    aria-label={words('tabs.name')}
+                    spellCheck={false}
+                    autoCapitalize="none"
+                    autoComplete="off"
+                    onChange={(event) => setRenaming({ id: tab.id, text: event.target.value })}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') {
+                        event.preventDefault();
+                        finishRename(false);
+                      } else if (event.key === 'Escape') {
+                        event.preventDefault();
+                        setRenaming(null);
+                        setError(null);
+                      }
+                    }}
+                    onBlur={() => finishRename(true)}
+                    data-testid="tab-name-input"
+                  />
+                </div>
+              );
+            }
             return (
-              <div key={tab.id} className="block-tab" data-active="true">
-                <input
-                  ref={input}
-                  className="block-tab-input"
-                  value={renaming.text}
-                  maxLength={20}
-                  aria-label={words('tabs.name')}
-                  spellCheck={false}
-                  autoCapitalize="none"
-                  autoComplete="off"
-                  onChange={(event) => setRenaming({ id: tab.id, text: event.target.value })}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') {
-                      event.preventDefault();
-                      finishRename(false);
-                    } else if (event.key === 'Escape') {
-                      event.preventDefault();
-                      setRenaming(null);
-                      setError(null);
-                    }
-                  }}
-                  onBlur={() => finishRename(true)}
-                  data-testid="tab-name-input"
-                />
+              <div key={tab.id} className="block-tab" data-active={isActive}>
+                <button
+                  type="button"
+                  role="tab"
+                  className="block-tab-name"
+                  aria-selected={isActive}
+                  onClick={() => onSelect(tab.id)}
+                  onDoubleClick={() => startRename(tab)}
+                  title={
+                    isMain ? words('tabs.mainTitle') : words('tabs.tabTitle', { name: tab.name })
+                  }
+                  data-testid={`tab-${tab.name}`}
+                >
+                  {tab.name}
+                  {problemTabs.has(tab.id) && (
+                    <span className="block-tab-problem">
+                      <span className="visually-hidden"> {words('tabs.toFix')}</span>
+                    </span>
+                  )}
+                </button>
+                {isActive && !isMain && (
+                  <>
+                    <button
+                      type="button"
+                      className="block-tab-icon"
+                      onClick={() => startRename(tab)}
+                      disabled={disabled}
+                      title={words('tabs.renameTitle')}
+                      data-testid="tab-rename"
+                    >
+                      <PencilIcon />
+                      <span className="visually-hidden">
+                        {words('tabs.rename', { name: tab.name })}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      className="block-tab-icon"
+                      onClick={() => {
+                        setError(null);
+                        onClose(tab.id);
+                      }}
+                      disabled={disabled}
+                      title={words('tabs.closeTitle')}
+                      data-testid="tab-close"
+                    >
+                      <CrossIcon />
+                      <span className="visually-hidden">
+                        {words('tabs.close', { name: tab.name })}
+                      </span>
+                    </button>
+                  </>
+                )}
               </div>
             );
-          }
-          return (
-            <div key={tab.id} className="block-tab" data-active={isActive}>
-              <button
-                type="button"
-                role="tab"
-                className="block-tab-name"
-                aria-selected={isActive}
-                onClick={() => onSelect(tab.id)}
-                onDoubleClick={() => startRename(tab)}
-                title={
-                  isMain ? words('tabs.mainTitle') : words('tabs.tabTitle', { name: tab.name })
-                }
-                data-testid={`tab-${tab.name}`}
-              >
-                {tab.name}
-                {problemTabs.has(tab.id) && (
-                  <span className="block-tab-problem">
-                    <span className="visually-hidden"> {words('tabs.toFix')}</span>
-                  </span>
-                )}
-              </button>
-              {isActive && !isMain && (
-                <>
-                  <button
-                    type="button"
-                    className="block-tab-icon"
-                    onClick={() => startRename(tab)}
-                    disabled={disabled}
-                    title={words('tabs.renameTitle')}
-                    data-testid="tab-rename"
-                  >
-                    <PencilIcon />
-                    <span className="visually-hidden">
-                      {words('tabs.rename', { name: tab.name })}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    className="block-tab-icon"
-                    onClick={() => {
-                      setError(null);
-                      onClose(tab.id);
-                    }}
-                    disabled={disabled}
-                    title={words('tabs.closeTitle')}
-                    data-testid="tab-close"
-                  >
-                    <CrossIcon />
-                    <span className="visually-hidden">
-                      {words('tabs.close', { name: tab.name })}
-                    </span>
-                  </button>
-                </>
-              )}
-            </div>
-          );
-        })}
-        <button
-          type="button"
-          className="block-tab-add"
-          onClick={add}
-          disabled={disabled}
-          title={words('tabs.newTitle')}
-          data-testid="tab-add"
-        >
-          <PlusIcon />
-          <span className="visually-hidden">{words('tabs.new')}</span>
-        </button>
+          })}
+          <button
+            type="button"
+            className="block-tab-add"
+            onClick={add}
+            disabled={disabled}
+            title={words('tabs.newTitle')}
+            data-testid="tab-add"
+          >
+            <PlusIcon />
+            <span className="visually-hidden">{words('tabs.new')}</span>
+          </button>
+        </div>
         {trailing && <div className="block-tabs-trailing">{trailing}</div>}
       </div>
       {errorText && (

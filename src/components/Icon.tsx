@@ -115,6 +115,13 @@ const PICTURES = {
       <path d="M1.75 8h12.5M8 1.75c-1.9 1.75-2.75 3.9-2.75 6.25S6.1 12.5 8 14.25M8 1.75c1.9 1.75 2.75 3.9 2.75 6.25S9.9 12.5 8 14.25" />
     </>
   ),
+  /** 文A: a written character and the letter A, for translating the blocks' words. */
+  translate: (
+    <>
+      <path d="M1.5 3.5h6.5M4.75 1.75v1.75M2.75 5.5c.9 2.3 2.6 3.9 4.75 4.75M6.75 5.5C6 7.75 4.4 9.6 2 10.75" />
+      <path d="M8.75 14.25 11.5 7.5l2.75 6.75M9.75 12h3.5" />
+    </>
+  ),
   /** 🔊: a loudspeaker with two waves. */
   sound: (
     <>

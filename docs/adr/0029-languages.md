@@ -113,6 +113,15 @@ says a program has to fix, the Python editor's help, a level's "use this block" 
 maker's list of blocks, and the blocks' names in Every block; the Thai texts quote the blocks in
 their Thai words ([docs/translation/thai-blocks.md](../translation/thai-blocks.md)).
 
+> ➡️ **Amended 2026-12-14 (the maintainer's ask): in Thai the blocks START IN ENGLISH, as
+> before step 3, and a "แปลเป็นไทย" (Translate into Thai) button beside them shows their words
+> in Thai.** English shows no button. The step 3 above is unchanged and is what the button shows;
+> see "The blocks start in English (2026-12-14)" below. In the maintainer's words: "block code
+> เริ่มต้นเป็นภาษาอังกฤษ เหมือนเดิม แต่ทำปุ่ม แปลเป็นไทย ในหน้า block ให้เห็นเด่นชัด แต่ไม่ต้องใหญ่มากนะ
+> เมื่อผู้ใช้งาน เลือก web ui ภาษาไทย แต่ถ้าเลือกเป็นภาษาอังกฤษก็จะไม่แสดงปุ่มนี้" (the blocks start
+> in English as before; a Translate into Thai button on the Blocks page, easy to see but not big,
+> when the site is in Thai; none in English).
+
 Still English in Thai mode, and why (the full list is in thai.md, "Not yet the same everywhere"):
 the path list's rows; the ruler's label on the mat; sentences composed in
 `src/lib/` that need restructuring first (the LEGO model's notes, the balance text, the axle
@@ -200,9 +209,50 @@ does), applied when a block is made:
   the same Python, in English; making the blocks again keeps every block. The words themselves are
   listed in [docs/translation/thai-blocks.md](../translation/thai-blocks.md).
 
+### The blocks start in English (2026-12-14)
+
+The maintainer's amendment to step 3 (above): the blocks' words are English in every language
+until the button beside them translates them.
+
+- **The choice:** `src/lib/i18n/block-words.ts`, kept in this browser (`matpilot.blockWords.v1`,
+  `translated` or nothing), the same in every tab, English until chosen. The blocks speak
+  `blockLocaleFor(locale, translated)`: the language shown when translated, else English. English
+  pages never translate (there is nothing to).
+- **The button:** `src/components/BlockWordsButton.tsx`, only in a language other than English:
+  "แปลเป็นไทย", small, in the accent colour, with a 文A picture; once pressed, "กลับเป็นภาษาอังกฤษ",
+  plain. It sits beside the tabs on the Blocks page, before the program's robot (on a phone the
+  two go on a line above the tabs when they do not fit beside them, `.block-tabs-row`), and at the
+  end of a Learn level's buttons (the level page, a made level, the maker's Try it). The choice
+  holds on every page with blocks.
+- **Everything that names a block follows the choice**, so a hint never quotes a block the child
+  cannot see:
+  - the editors (`useBlocksEditor`, `useLevelEditor`, through `src/hooks/useBlockLanguage.ts`)
+    and the maker's list of blocks (`useBlockWords`): the blocks themselves, in place, as a change
+    of language did before;
+  - the site's words (`translate` in `src/lib/i18n/words.ts`, so every `Said` and every
+    `useWords` text too) and the Learn levels' words (`useLevelTexts`): each quoted Thai block
+    (“…”) is shown as the English block reads, from `src/lib/blocks/texts/th-quotes.json` (306
+    quotes, made from the quotes step 3 changed, with the English they had before it), by
+    `src/lib/i18n/block-quotes.ts`; the four Thai sentences that name a category of blocks outside
+    a quote have their English-blocks wording in `src/lib/i18n/th-english-blocks.ts`;
+  - the Docs' Thai pages and Every block (their quotes, bold block names and the blocks' chips);
+  - the block search: with English blocks on a Thai page it still finds a block by its Thai words
+    and Thai search words (`setSearchOnlyTexts` in `src/lib/blocks/language.ts`).
+- **Tests:** `src/lib/blocks/texts/quotes.test.ts` fails when a Thai text quotes a block the
+  table lacks, when an entry's English names no English block, or when no text quotes an entry;
+  `src/lib/i18n/block-words.test.ts` covers the choice and the quotes; the search test finds a
+  block by its Thai words with English blocks.
+- **Why not one setting with the language?** The maintainer wants Thai pages with English
+  blocks by default: the blocks' English matches Pybricks, the Python and competition material,
+  and a child can still see the Thai when it helps.
+
 ## Consequences
 
 - Every new string in a translated part goes in both tables. The type checker and a test say so.
 - Thai text is product content, as candy-closet's is: the code, comments and docs stay English.
 - The page may show English for a moment before Thai on a slow start (D4).
 - The location rule is an approximation (D3) until the maintainer chooses otherwise.
+- Since 2026-12-14 every Thai text that quotes a block needs that quote's English in
+  `src/lib/blocks/texts/th-quotes.json` (a test names any that lacks it), and a Thai sentence
+  that names a block outside a quote needs its English-blocks wording in
+  `src/lib/i18n/th-english-blocks.ts`.

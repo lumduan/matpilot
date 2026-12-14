@@ -19,6 +19,12 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'history.undoTitle': 'เลิกทำ ({key})',
   'history.redo': 'ทำอีกครั้ง',
   'history.redoTitle': 'ทำอีกครั้ง ({key})',
+
+  'blockWords.translate': 'แปลเป็นไทย',
+  'blockWords.translateTitle':
+    'แสดงคำบนบล็อกเป็นภาษาไทย โปรแกรมยังเป็นโปรแกรมเดิม และ Python ก็ยังเหมือนเดิม',
+  'blockWords.english': 'กลับเป็นภาษาอังกฤษ',
+  'blockWords.englishTitle': 'แสดงคำบนบล็อกเป็นภาษาอังกฤษเหมือนตอนเริ่ม',
   'blocks.dismiss': 'ปิด',
   'blocks.and': 'และ',
   'blocks.count.one': '1 บล็อก',
@@ -900,7 +906,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'home.checkProgram': 'Program & Monitor',
   'home.checkTest': 'ทดสอบฮาร์ดแวร์',
   'home.later':
-    'ตอนนี้ทุกอย่างเป็นภาษาไทยแล้ว รวมทั้งคำบนตัวบล็อก โปรแกรมเป็นโปรแกรมเดิมไม่ว่าจะเปิดเป็นภาษาไหน และ Python ก็ยังเป็น Python',
+    'ตอนนี้ทุกอย่างเป็นภาษาไทยแล้ว ส่วนคำบนตัวบล็อกเริ่มเป็นภาษาอังกฤษเหมือนเดิม กดปุ่ม “แปลเป็นไทย” ข้างบล็อกเพื่อดูเป็นภาษาไทย โปรแกรมเป็นโปรแกรมเดิมไม่ว่าจะเปิดเป็นภาษาไหน',
 
   // --- Step 4: the Robots and Mats pages (ADR 0029) ------------------------------------------
   'robots.load': 'เปิด',

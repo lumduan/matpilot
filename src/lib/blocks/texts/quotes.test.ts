@@ -27,6 +27,7 @@ import {
   type ToolboxState,
 } from '../toolbox';
 import TH from './th.json';
+import TH_QUOTES from './th-quotes.json';
 
 const ROOT = join(__dirname, '..', '..', '..', '..');
 
@@ -198,6 +199,9 @@ function runsOf(tokens: readonly Token[]): RegExp[] {
 }
 
 let thaiRuns: RegExp[] = [];
+let englishRuns: RegExp[] = [];
+/** The words of the English blocks' own: an English quote of a block starts with one. */
+let englishLeads = new Set<string>();
 /** The first word of each Thai block: a quote that starts with one is a block. */
 let leads = new Set<string>();
 let englishWords = new Set<string>();
@@ -238,6 +242,15 @@ beforeAll(async () => {
     return { workspace, blocks };
   };
   const english = made(ENGLISH_BLOCKS);
+  const englishTokens = english.blocks.map(tokensOf);
+  englishRuns = englishTokens.flatMap(runsOf);
+  // Every word of an English block's own (not a choice or a value): a quote may start at any.
+  englishLeads = new Set(
+    englishTokens
+      .flat()
+      .map((token) => /^\(\?:…\|([^|()\\]+)\)$/.exec(token)?.[1] ?? '')
+      .filter(Boolean),
+  );
   englishWords = new Set(
     english.blocks.flatMap((block) =>
       tokensOf(block).flatMap((token) => token.match(/[A-Za-z][A-Za-z-]+/g) ?? []),
@@ -260,6 +273,26 @@ afterAll(() => applyBlockLanguage(ENGLISH_BLOCKS));
 const readsAsBlock = (quote: string): boolean =>
   thaiRuns.some((run) => run.test(quote)) ||
   (quote.includes(': ') && quote.split(': ').every((part) => readsAsBlock(part)));
+
+/**
+ * True when an English quote names an English block: it reads as one, or starts with one of an
+ * English block's own words. The English texts quote the blocks a little loosely ("move forward 250 mm"
+ * for "move ↑ for 250 mm"), so the English that stands for a Thai quote may too.
+ */
+const namesEnglishBlock = (quote: string): boolean =>
+  englishRuns.some((run) => run.test(quote)) ||
+  [...englishLeads].some((word) => quote === word || quote.startsWith(`${word} `)) ||
+  (quote.includes(': ') && quote.split(': ').every((part) => namesEnglishBlock(part)));
+
+/** Thai quotes that read like a block but are not one: a sign's meaning, the Path tab's moves. */
+const THAI_NOT_BLOCKS = new Set(['เลี้ยวซ้ายตรงนี้', 'เลี้ยวขวาตรงนี้', 'ไปที่เส้น', 'ไม่มีจุดรีเซ็ต']);
+
+/** True when a quote has Thai in it: one without is the same with English blocks. */
+const hasThai = (quote: string) => /[\u0E00-\u0E7F]/.test(quote);
+
+/** True when a quote is a block's: it reads as one, or starts with a Thai block's first word. */
+const isBlockQuote = (quote: string): boolean =>
+  readsAsBlock(quote) || [...leads].some((word) => quote === word || quote.startsWith(`${word} `));
 
 describe('the Thai texts quote the blocks in Thai (ADR 0029, step 3)', () => {
   it('has the block words to check against', () => {
@@ -299,4 +332,39 @@ describe('the Thai texts quote the blocks in Thai (ADR 0029, step 3)', () => {
       expect(wrong).toEqual([]);
     },
   );
+});
+
+/**
+ * While the blocks are English (the default since 2026-12-14, src/lib/i18n/block-words.ts), each
+ * Thai quote of a block is shown as the English block reads, from ./th-quotes.json
+ * (src/lib/i18n/block-quotes.ts).
+ */
+describe('each Thai quote of a block has its English (./th-quotes.json)', () => {
+  const table: Readonly<Record<string, string>> = TH_QUOTES;
+  const quoted = new Set(thaiTexts().flatMap((each) => quotesOf(each.text)));
+
+  it.each(thaiTexts().map((each) => [each.file, each.text] as const))(
+    '%s: every quoted Thai block is in the table',
+    (_, text) => {
+      const missing = quotesOf(text).filter(
+        (quote) =>
+          hasThai(quote) &&
+          !THAI_NOT_BLOCKS.has(quote) &&
+          isBlockQuote(quote) &&
+          table[quote] === undefined,
+      );
+      expect(missing).toEqual([]);
+    },
+  );
+
+  it('gives each Thai block an English that names an English block', () => {
+    const wrong = Object.entries(table)
+      .filter(([thai, english]) => readsAsBlock(thai) && !namesEnglishBlock(english))
+      .map(([thai, english]) => `${thai} → ${english}`);
+    expect(wrong).toEqual([]);
+  });
+
+  it('has no entry that no Thai text quotes', () => {
+    expect(Object.keys(table).filter((thai) => !quoted.has(thai))).toEqual([]);
+  });
 });
