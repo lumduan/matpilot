@@ -40,7 +40,8 @@ import { hexColour, rulerSnaps, townProps } from '@/lib/learn/town-props';
 import { solidsOfMat } from '@/lib/mats/mat';
 import type { RobotProfile } from '@/lib/robots/profile';
 import { footprint } from '@/lib/robots/shape';
-import { runOnMat, runTeamOnMat } from '@/lib/sim/run';
+import { runEachTrial } from '@/lib/learn/trial-runs';
+import { SimStopped, runOnMat, runTeamOnMat } from '@/lib/sim/run';
 import type { SimFile, SimResult } from '@/lib/sim/runner';
 import type { TeamResult } from '@/lib/sim/team';
 import { playEffect } from '@/lib/sound/player';
@@ -264,11 +265,29 @@ export type LevelRunState =
   | { readonly kind: 'running' }
   | {
       readonly kind: 'done';
-      /** One run on each version of the mat (./learn/level.ts levelTrials). */
+      /**
+       * One run on each version of the mat (./learn/level.ts levelTrials), up to the first that
+       * kept the computer busy (src/lib/learn/trial-runs.ts).
+       */
       readonly runs: readonly TrialRun[];
       readonly verdict: Verdict;
     }
+  /** The child pressed Stop while the run was being worked out (review item U8, 2026-12-14). */
+  | { readonly kind: 'stopped' }
   | { readonly kind: 'error'; readonly message: string };
+
+/**
+ * How long Run says "Running…" before it becomes Stop (review item U8): a run that is quick to work
+ * out never shows Stop, and the second press of a double click on Run cannot stop the run.
+ */
+export const STOP_AFTER_MS = 1000;
+
+/**
+ * How long Run stays off after Stop, or after a run has been worked out: the second press of a
+ * double click on Run or on Stop, or a press meant for Stop that comes just too late, runs
+ * nothing.
+ */
+export const RUN_AGAIN_AFTER_MS = 800;
 
 /** What the 3D view shows before a run: the robot at its start, the parcels where they lie. */
 function standingStill(
@@ -371,6 +390,24 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
     };
   }, [trials]);
 
+  /** The run being worked out, to stop: its worker ends at once (../lib/sim/run.ts). */
+  const working = useRef<AbortController | null>(null);
+  /** The run has been worked out for STOP_AFTER_MS: Run is now Stop. */
+  const [stoppable, setStoppable] = useState(false);
+  /** Stop was pressed, or a run worked out, less than RUN_AGAIN_AFTER_MS ago: Run waits. */
+  const [settling, setSettling] = useState(false);
+  const settleTimer = useRef(0);
+  const settle = useCallback(() => {
+    setSettling(true);
+    window.clearTimeout(settleTimer.current);
+    settleTimer.current = window.setTimeout(() => setSettling(false), RUN_AGAIN_AFTER_MS);
+  }, []);
+  // Leaving the level ends a run still being worked out, rather than its worker's 30 s.
+  useEffect(() => {
+    const live = working;
+    return () => live.current?.abort();
+  }, []);
+
   const run = useCallback(
     async (
       files: readonly SimFile[],
@@ -383,14 +420,20 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
       } | null = null,
     ) => {
       if (!robot) return;
+      working.current?.abort();
+      const stopper = new AbortController();
+      working.current = stopper;
       // Run's own sound (src/lib/sound/); Step by step's run makes none.
       playEffect('start');
       setState({ kind: 'running' });
+      setStoppable(false);
+      const arm = window.setTimeout(() => setStoppable(true), STOP_AFTER_MS);
       setPlaying(false);
       setTime(0);
       try {
-        const runs: TrialRun[] = [];
-        for (const each of trials) {
+        // A program that keeps the computer busy on one version would on every other: the runs
+        // stop at the first (review item U8).
+        const runs = await runEachTrial(trials, async (each): Promise<TrialRun> => {
           if (partner && level.partner) {
             // Both robots on one clock, in one worker (ADR 0026).
             const team = await runTeamOnMat(
@@ -402,6 +445,8 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
                 parts,
                 each,
               ),
+              undefined,
+              stopper.signal,
             );
             const verdict = checkTeamRun(
               level,
@@ -410,8 +455,7 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
               footprint(robot),
               each,
             );
-            runs.push({ trial: each, result: team.robots[0]!.result, verdict, team });
-            continue;
+            return { trial: each, result: team.robots[0]!.result, verdict, team };
           }
           // The sensors read each version's picture at 1 px/mm.
           const input = levelSimInput(
@@ -423,23 +467,44 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
             each,
             controller,
           );
-          const result = await runOnMat(input);
+          const result = await runOnMat(input, undefined, stopper.signal);
           const verdict = checkRun(level, result, programShape(program), footprint(robot), each);
-          runs.push({ trial: each, result, verdict });
-        }
+          return { trial: each, result, verdict };
+        });
         const failed = runs.findIndex((each) => !each.verdict.passed);
         setShownTrial(failed >= 0 ? failed : 0);
         setState({ kind: 'done', runs, verdict: combineRuns(level, runs) });
         setPlaying(true);
       } catch (error) {
+        // Stopped: Stop has said so already, or a newer run took its place.
+        if (error instanceof SimStopped) return;
         setState({
           kind: 'error',
           message: error instanceof Error ? error.message : String(error),
         });
+      } finally {
+        window.clearTimeout(arm);
+        if (working.current === stopper) {
+          working.current = null;
+          setStoppable(false);
+          // A press that came just too late (for Run, or for Stop) must not run it again.
+          settle();
+        }
       }
     },
-    [level, robot, parts, trials, setTime],
+    [level, robot, parts, trials, setTime, settle],
   );
+
+  /** Stops the run being worked out, at once, and gives Run back (review item U8). */
+  const stop = useCallback(() => {
+    const current = working.current;
+    if (!current) return;
+    working.current = null;
+    current.abort();
+    setStoppable(false);
+    setState({ kind: 'stopped' });
+    settle();
+  }, [settle]);
 
   const shownRun = state.kind === 'done' ? (state.runs[shownTrial] ?? null) : null;
   const end = shownRun?.team?.timeMs ?? shownRun?.result.timeMs ?? 0;
@@ -474,6 +539,10 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
     [shownRun, partnerStill],
   );
   const reset = useCallback(() => {
+    // A run still being worked out is not wanted any more.
+    working.current?.abort();
+    working.current = null;
+    setStoppable(false);
     setState({ kind: 'idle' });
     setPlaying(false);
     setTime(0);
@@ -522,6 +591,12 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
   return {
     state,
     run,
+    /** Stops the run being worked out (when `stoppable`). */
+    stop,
+    /** The run has been worked out for a while: Run is Stop. */
+    stoppable: state.kind === 'running' && stoppable,
+    /** Stop was pressed a moment ago: Run waits a little. */
+    settling,
     reset,
     trials,
     shownTrial,

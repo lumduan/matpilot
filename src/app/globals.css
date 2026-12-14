@@ -7140,6 +7140,48 @@ code {
   align-items: center;
 }
 
+/*
+ * Watching the run (review item U1, 2026-12-14): in the views' row, at its far end, always there
+ * and greyed before a run, so nothing appears where Run or another button was when a run ends.
+ */
+.learn-playback {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  align-items: center;
+  margin-left: auto;
+}
+
+.learn-playback[hidden] {
+  display: none;
+}
+
+/* Getting the steps (ADR 0028): the button waits, and says so when the pointer rests on it. */
+.learn-playback .button[aria-busy='true'] {
+  cursor: progress;
+}
+
+/*
+ * A button's words that change (Run, Running…, Stop; Watch again, Skip to the end): all in one
+ * place, the button as wide as the widest, so it never changes size (LevelPlayer's SwapLabel).
+ */
+.swap-label {
+  display: inline-grid;
+}
+
+.swap-label > * {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  gap: 0.3em;
+  align-items: center;
+  justify-content: center;
+}
+
+.swap-label-off,
+.learn-trial-mark-off {
+  visibility: hidden;
+}
+
 .learn-cameras {
   display: flex;
   flex-wrap: wrap;
@@ -7215,6 +7257,11 @@ code {
 .learn-run {
   min-width: 7rem;
   font-size: 1.05rem;
+}
+
+/* Start over at the far end of the row, away from Run (review item U1). */
+.learn-start-over {
+  margin-left: auto;
 }
 
 .learn-blocks {
@@ -7568,6 +7615,15 @@ g.mp-step-count text {
   .learn-stage .mat-view-3d {
     flex: 1;
     height: auto;
+  }
+
+  /*
+   * The stage's bottom is fixed here, so the buttons go last: a notice that comes (Undo after
+   * Start over, Stop's words) takes room from the view, never moving Run (review item U1). One
+   * under the other, the stage grows downwards and the notices stay after the buttons.
+   */
+  .learn-stage > .learn-controls {
+    order: 1;
   }
 
   .learn-blocks {

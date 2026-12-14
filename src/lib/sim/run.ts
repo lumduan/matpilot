@@ -1,76 +1,128 @@
 /**
  * Runs a program on a mat in a Web Worker (./sim.worker.ts) and gives the timeline (ADR 0016,
  * step 7c). A program that keeps the computer busy without waiting (a loop with nothing in it) is
- * stopped after `timeoutMs` of real time.
+ * stopped after `timeoutMs` of real time, and its run ends `busy`. The page can stop a run sooner
+ * with an `AbortSignal` (a Learn level's Stop, review item U8 of 2026-12-14): the worker is ended
+ * at once and the run rejects with `SimStopped`.
  */
 import type { SimInput, SimResult } from './runner';
 import type { TeamMember, TeamResult } from './team';
 
-export async function runOnMat(input: SimInput, timeoutMs = 30_000): Promise<SimResult> {
-  const worker = new Worker(new URL('./sim.worker.ts', import.meta.url), { type: 'module' });
-  try {
-    return await new Promise<SimResult>((resolve, reject) => {
-      const timer = setTimeout(() => {
-        resolve({
-          frames: [{ t: 0, pose: input.start }],
-          events: [],
-          end: { reason: 'busy' },
-          timeMs: 0,
-          sensorsMissing: [],
-          programDrive: null,
-          wallContacts: [],
-          physics: null,
-        });
-      }, timeoutMs);
-      worker.addEventListener(
-        'message',
-        (event: MessageEvent<{ ok: boolean; result?: SimResult; message?: string }>) => {
-          clearTimeout(timer);
-          if (event.data.ok && event.data.result) resolve(event.data.result);
-          else reject(new Error(event.data.message ?? 'The program could not be run.'));
-        },
-      );
-      worker.addEventListener('error', (event) => {
-        clearTimeout(timer);
-        reject(new Error(event.message || 'The program could not be run.'));
-      });
-      worker.postMessage({ input, base: new URL('/', location.href).href });
-    });
-  } finally {
-    worker.terminate();
+/** The run was stopped from the page (its `AbortSignal`), before it was worked out. */
+export class SimStopped extends Error {
+  constructor() {
+    super('The run was stopped.');
+    this.name = 'SimStopped';
   }
+}
+
+/** A run that kept the computer busy too long: the robot still at its start, ended `busy`. */
+export function busyRun(input: SimInput): SimResult {
+  return {
+    frames: [{ t: 0, pose: input.start }],
+    events: [],
+    end: { reason: 'busy' },
+    timeMs: 0,
+    sensorsMissing: [],
+    programDrive: null,
+    wallContacts: [],
+    physics: null,
+  };
+}
+
+/** A team's run that kept the computer busy too long: each robot's `busyRun`, nothing else. */
+export function busyTeam(members: readonly TeamMember[]): TeamResult {
+  return {
+    robots: members.map((member) => ({
+      name: member.name,
+      result: busyRun(member.input),
+      endedAt: null,
+      waitingSince: null,
+    })),
+    timeMs: 0,
+    touches: [],
+    messages: [],
+  };
+}
+
+/**
+ * Posts `message` to a new simulation worker and waits for its answer. The worker is ended when
+ * it answers, after `timeoutMs` (the answer is then `onTimeout()`), or when `signal` aborts (the
+ * promise then rejects with `SimStopped`), whichever comes first.
+ */
+function inWorker<T>(
+  message: object,
+  timeoutMs: number,
+  onTimeout: () => T,
+  failed: string,
+  signal?: AbortSignal,
+): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new SimStopped());
+      return;
+    }
+    const worker = new Worker(new URL('./sim.worker.ts', import.meta.url), { type: 'module' });
+    const timer = setTimeout(() => {
+      finish();
+      resolve(onTimeout());
+    }, timeoutMs);
+    /** Ends the worker and stops listening: the run has its answer. */
+    const finish = () => {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', onAbort);
+      worker.terminate();
+    };
+    const onAbort = () => {
+      finish();
+      reject(new SimStopped());
+    };
+    signal?.addEventListener('abort', onAbort, { once: true });
+    worker.addEventListener(
+      'message',
+      (event: MessageEvent<{ ok: boolean; result?: T; message?: string }>) => {
+        finish();
+        if (event.data.ok && event.data.result) resolve(event.data.result);
+        else reject(new Error(event.data.message ?? failed));
+      },
+    );
+    worker.addEventListener('error', (event) => {
+      finish();
+      reject(new Error(event.message || failed));
+    });
+    worker.postMessage({ ...message, base: new URL('/', location.href).href });
+  });
+}
+
+export function runOnMat(
+  input: SimInput,
+  timeoutMs = 30_000,
+  signal?: AbortSignal,
+): Promise<SimResult> {
+  return inWorker(
+    { input },
+    timeoutMs,
+    () => busyRun(input),
+    'The program could not be run.',
+    signal,
+  );
 }
 
 /**
  * Runs two or more robots on one mat, each with its own program (ADR 0026), in a Web Worker as
- * `runOnMat` does. Rejects when it takes longer than `timeoutMs` (the computer was too busy).
+ * `runOnMat` does. When it takes longer than `timeoutMs`, every robot's run ends `busy`
+ * (`busyTeam`).
  */
-export async function runTeamOnMat(
+export function runTeamOnMat(
   members: readonly TeamMember[],
   timeoutMs = 60_000,
+  signal?: AbortSignal,
 ): Promise<TeamResult> {
-  const worker = new Worker(new URL('./sim.worker.ts', import.meta.url), { type: 'module' });
-  try {
-    return await new Promise<TeamResult>((resolve, reject) => {
-      const timer = setTimeout(
-        () => reject(new Error('The computer was too busy to run both robots. Press Run again.')),
-        timeoutMs,
-      );
-      worker.addEventListener(
-        'message',
-        (event: MessageEvent<{ ok: boolean; result?: TeamResult; message?: string }>) => {
-          clearTimeout(timer);
-          if (event.data.ok && event.data.result) resolve(event.data.result);
-          else reject(new Error(event.data.message ?? 'The programs could not be run.'));
-        },
-      );
-      worker.addEventListener('error', (event) => {
-        clearTimeout(timer);
-        reject(new Error(event.message || 'The programs could not be run.'));
-      });
-      worker.postMessage({ team: members, base: new URL('/', location.href).href });
-    });
-  } finally {
-    worker.terminate();
-  }
+  return inWorker(
+    { team: members },
+    timeoutMs,
+    () => busyTeam(members),
+    'The programs could not be run.',
+    signal,
+  );
 }

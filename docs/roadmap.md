@@ -152,6 +152,11 @@ missions as WRO robots do. The maintainer asked for the design first and accepte
 day, after a clickable mockup. All five steps are built (lines on the mat, To a line, Follow line,
 the walls and Wall, Line up, how sure); the checks on the real mat are the maintainer's. It needs only milestone 7's Path tab.
 
+**Milestone 15, Learn: a level's run controls were fixed on 2026-12-15**, items U1 and U8 of the
+review of 2026-12-14, asked for by the maintainer ([ADR 0022](adr/0022-learn-course.md), "Start
+over with Undo, and Stop"): Start over offers Undo and sits at the far end of the row, nothing
+moves under the pointer when a run ends, and a run still being worked out can be stopped.
+
 **Milestone 7 is built in full (ADR 0016) and waits on real-world checks:** the robot measured or
 calibrated on the floor, and runs on the real mat compared with the page. **Milestone 10 is being
 built** ([ADR 0017](adr/0017-lego-part-builder.md), accepted 2026-11-08): its first step, a robot

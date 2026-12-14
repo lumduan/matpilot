@@ -2498,7 +2498,8 @@ export const EN = {
   'check.timeUp': 'The run was stopped after {seconds} seconds.',
   'check.unsupported': 'The simulation cannot run {what} yet.',
   'check.error': 'The program stopped with an error: {message}',
-  'check.busy': 'The simulation was busy. Press Run again.',
+  'check.busy':
+    'The program kept the computer busy without waiting or moving (a loop with nothing in it?), so it was stopped. A loop needs a block that takes time, such as wait or move.',
   'check.noStart': 'Put the blocks under “when the program starts”.',
   'check.looseOne': 'One block is not joined to the program, so it does not run.',
   'check.looseMany': '{n} blocks are not joined to the program, so they do not run.',
@@ -2684,6 +2685,14 @@ export const EN = {
   'keep.what.robots': 'your robots',
   'keep.what.mats': 'your mats',
   'keep.what.paths': 'your path on the mat',
+
+  // --- A Learn level's Start over and Stop (review items U1 and U8, 2026-12-14) ----------------
+  'learn2d.startedOver': 'The level’s own blocks are back. Undo brings yours back.',
+  'learn2d.playback': 'Watching the run',
+  'learn2d.afterRun': 'Press Run first: this works after a run.',
+  'learn2d.stopTitle': 'The run is still being worked out. Stop ends it.',
+  'learn2d.stopped':
+    'You stopped the run. If it was taking long, look at the loops: a loop needs a block that takes time, such as wait or move.',
 } as const;
 
 /** A key of the words' tables. */

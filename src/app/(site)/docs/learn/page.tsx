@@ -156,8 +156,8 @@ export default function LearnDocs() {
             a block clicks as it snaps into place, a turn’s dial clicks like a knob, a speed revs,
             Run beeps, and a pass or a try again has its own short sound. While the run plays, you
             hear the robot’s motors, higher as they go faster. <strong>Motor sound</strong>, beside
-            the run’s buttons, mutes the motors; the loudspeaker in the top bar switches the block
-            sounds and the motors on or off for this browser.
+            Watch again and the speeds, mutes the motors; the loudspeaker in the top bar switches
+            the block sounds and the motors on or off for this browser.
           </li>
           <li>
             <strong>Kinds of level:</strong> build a program; fix the bug in one; and predict, where
@@ -205,15 +205,32 @@ export default function LearnDocs() {
             how long the run took, for example “The run took 41 s of the 120 s allowed”.
           </li>
           <li>
-            <strong>½× 1× 2×</strong>, after a run, choose how fast it plays: slowly to see a turn
-            or a grab closely, quickly to get to the end. Then <strong>Watch again</strong>.
+            <strong>½× 1× 2×</strong>, beside the views, choose how fast a run plays: slowly to see
+            a turn or a grab closely, quickly to get to the end. Then <strong>Watch again</strong>.
+            They are always there, and work once you have pressed Run.
           </li>
           <li>
             <strong>
               <Icon name="restart" /> Robot to start
             </strong>
-            , beside Start over, puts the robot back where it starts after a run. Your blocks stay
-            as they are, so you can change one and Run again.
+            , beside Run, puts the robot back where it starts after a run. Your blocks stay as they
+            are, so you can change one and Run again.
+          </li>
+          <li>
+            <strong>Start over</strong>, at the far end of the row, puts the level’s own blocks
+            back. A notice says so, and its <strong>Undo</strong> brings yours back. Your own
+            program stays saved until you press <strong>OK</strong> or change the new blocks, so
+            leaving the level before that keeps it too.
+          </li>
+          <li>
+            <strong>
+              <Icon name="stop" /> Stop:
+            </strong>{' '}
+            working out a run usually takes a moment. When it takes longer than a second, Run
+            becomes <strong>Stop</strong>: press it to stop the run. A program that never waits,
+            such as a loop with nothing in it, is stopped by itself after 30 seconds (60 with two
+            robots), on the first version of the mat. A loop needs a block that takes time, such as
+            wait or move.
           </li>
           <li>
             <strong>
@@ -238,8 +255,8 @@ export default function LearnDocs() {
             <strong>Update blocks</strong> turns it back into blocks. It can only become this
             level’s blocks: a mistake, or a line that needs a block the level does not give you, is
             marked in red, and your blocks stay as they are until it is fixed or you press{' '}
-            <strong>Cancel</strong>. <strong>Undo</strong>, under the buttons, puts the blocks back
-            as they were before.
+            <strong>Cancel</strong>. <strong>Undo</strong>, in the notice by the buttons, puts the
+            blocks back as they were before.
           </li>
           <li>
             <strong>
