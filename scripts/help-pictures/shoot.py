@@ -43,6 +43,10 @@ def main():
         request = urllib.request.Request(f"http://127.0.0.1:{port}/json/new?about:blank", method="PUT")
         page = dp.Page(json.loads(urllib.request.urlopen(request, timeout=10).read())["webSocketDebuggerUrl"])
         page.send("Emulation.setDeviceMetricsOverride", {"width": 1200, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+        # docs_pictures.Page asks for less motion, which draws every picture still: ask for motion
+        # (REDUCED=1 keeps it, to see the still pictures).
+        motion = "reduce" if os.environ.get("REDUCED") == "1" else "no-preference"
+        page.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-reduced-motion", "value": motion}]})
         for theme in ("light", "dark"):
             query = f"?theme={theme}" + (f"&only={only}" if only else "")
             page.go(f"{base}/index.html{query}")

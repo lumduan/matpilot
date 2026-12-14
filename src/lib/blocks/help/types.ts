@@ -5,7 +5,7 @@
 /** What a scene needs of a block: its fields, and the numbers in its inputs. */
 export interface SceneSource {
   readonly type: string;
-  /** A field's value, or null when the block has no such field. */
+  /** A field's value (a variable's name, for a variable's field), or null when the block has no such field. */
   field(name: string): string | null;
   /** The number in an input (its number block, or a picture number such as a turn's dial). */
   number(name: string): number | null;
