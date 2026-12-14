@@ -527,7 +527,8 @@ export const SIMPLE_BLOCK_DEFINITIONS: readonly BlockJson[] = [
     message0: '%1 write %2',
     args0: [icon('light'), { type: 'input_value', name: 'TEXT' }],
     style: SIMPLE_STYLE.light,
-    tooltip: 'Scrolls the text across the hub’s lights. The program waits until it has scrolled.',
+    tooltip:
+      'Shows the text on the hub’s lights, one letter at a time. The program waits until the last letter has shown.',
   }),
   statement({
     type: 'mp_light_off',

@@ -20,7 +20,14 @@ export const HELP_CLASS = 'block-help-tip';
 export function sceneSourceOf(block: Blockly.Block): SceneSource {
   return {
     type: block.type,
-    field: (name) => (block.getField(name) ? String(block.getFieldValue(name)) : null),
+    // A variable's field holds its id; a picture wants its name.
+    field: (name) => {
+      const field = block.getField(name);
+      if (!field) return null;
+      return field instanceof Blockly.FieldVariable
+        ? field.getText()
+        : String(block.getFieldValue(name));
+    },
     number: (name) => {
       const child = block.getInputTargetBlock(name);
       if (!child) return null;
@@ -33,6 +40,12 @@ export function sceneSourceOf(block: Blockly.Block): SceneSource {
         }
       }
       return null;
+    },
+    shown: (name) => block.getField(name)?.getText() ?? null,
+    text: (name) => {
+      const child = block.getInputTargetBlock(name);
+      const value: unknown = child?.getField('TEXT') ? child.getFieldValue('TEXT') : null;
+      return typeof value === 'string' ? value : null;
     },
   };
 }

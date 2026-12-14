@@ -60,8 +60,8 @@ export default function BlocksDocs() {
           <strong>write</strong>? See <Link href="/docs/every-block">Every block</Link>: every
           block, when to use it, the Python it makes, and the blocks that look alike. Or rest the
           pointer on a block, in the toolbox or among your blocks: a card says what it does and when
-          to use it, with its Python and, for the blocks used most, a small moving picture of what
-          it does with its own numbers. The card speaks the language the site shows.
+          to use it, with its Python and a small moving picture of what it does with its own
+          numbers. The card speaks the language the site shows.
         </p>
         <p className="doc-tip">
           A <strong>faded</strong> block (striped in the dark theme) is not attached, so it does not

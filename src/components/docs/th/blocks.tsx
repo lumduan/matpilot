@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/blocks/page.tsx 203ec854fd39
+// from: src/app/(site)/docs/blocks/page.tsx ed1106c8221f
 
 import Link from 'next/link';
 import { DocsNext } from '../DocsNav';
@@ -63,7 +63,7 @@ export default function BlocksDocsTh() {
           บล็อกแต่ละตัวทำอะไร และควรใช้ตัวไหน? <Bk en="print">พิมพ์</Bk> หรือ <Bk en="write">เขียน</Bk>? ดูที่{' '}
           <Link href="/docs/every-block">บล็อกทุกตัว</Link>: ทุกบล็อก ใช้ตอนไหน ได้ Python แบบไหน
           และบล็อกที่หน้าตาคล้ายกัน หรือวางเมาส์ไว้บนบล็อก ทั้งในกล่องบล็อกและในโปรแกรม จะมีการ์ดบอกว่าบล็อกนั้นทำอะไร
-          ใช้เมื่อไร และได้ Python แบบไหน บล็อกที่ใช้บ่อยมีภาพเคลื่อนไหวเล็ก ๆ ให้ดูว่ามันทำอะไรด้วยตัวเลขของมันเอง
+          ใช้เมื่อไร และได้ Python แบบไหน พร้อมภาพเคลื่อนไหวเล็ก ๆ ให้ดูว่าบล็อกทำอะไรด้วยตัวเลขของมันเอง
           การ์ดจะเป็นภาษาเดียวกับหน้าเว็บ
         </p>
         <p className="doc-tip">
