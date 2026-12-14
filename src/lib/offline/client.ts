@@ -5,6 +5,7 @@
  * to update by itself: ADR 0024, D10), and offers the browser's own install prompt.
  * Framework-agnostic; `useOffline` (src/hooks/) is its only user, through {@link offlineClient}.
  */
+import { askToKeep, type StorageAsker } from '../storage/persist';
 import { WORKER_PATH } from './files';
 import { isWorkerStatus, type ToWorker, type WorkerStatus } from './protocol';
 
@@ -58,7 +59,7 @@ export interface OfflineEnvironment {
   readonly window: Pick<Window, 'addEventListener' | 'removeEventListener'>;
   readonly standalone: () => boolean;
   readonly online: () => boolean;
-  readonly storage: Pick<StorageManager, 'persist' | 'persisted'> | undefined;
+  readonly storage: StorageAsker | undefined;
   readonly reload: () => void;
   readonly every: (ms: number, run: () => void) => void;
   /** Calls `run` each time the page is brought to the front (an app's window, a tab). */
@@ -275,11 +276,9 @@ export class OfflineClient {
     if (worker === null) return;
     this.set({ copy: this.view.copy && { ...this.view.copy, state: 'saving', error: null } });
     worker.postMessage({ type: 'keep' } satisfies ToWorker);
+    // The same asking as the first save of a child's work (../storage/persist.ts, ADR 0031 D3).
     const storage = this.env.storage;
-    if (storage !== undefined) {
-      const persisted = await storage.persist().catch(() => null);
-      this.set({ persisted });
-    }
+    if (storage !== undefined) this.set({ persisted: await askToKeep(storage) });
   }
 
   /** Remove the copy from this device. */

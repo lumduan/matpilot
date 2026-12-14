@@ -162,6 +162,28 @@ const PICTURES = {
       <circle cx="9.4" cy="10.25" r="0.8" {...FILLED} />
     </>
   ),
+  /** 🧑: a person's head and shoulders, for a learner (ADR 0031). */
+  person: (
+    <>
+      <circle cx="8" cy="5" r="2.75" />
+      <path d="M2.75 14.25a5.25 5.25 0 0 1 10.5 0" />
+    </>
+  ),
+  /** ⚠: a triangle with "!", for work the browser did not keep (ADR 0031). */
+  warning: (
+    <>
+      <path d="M8 1.75 14.75 13.5H1.25z" />
+      <path d="M8 6v3.5" />
+      <circle cx="8" cy="11.5" r="0.8" {...FILLED} />
+    </>
+  ),
+  /** A box with an arrow going in: a backup of everything (ADR 0031). */
+  backup: (
+    <>
+      <path d="M1.75 9.5v4.25h12.5V9.5" />
+      <path d="M8 1.75v8M4.75 6.75 8 10l3.25-3.25" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof PICTURES;

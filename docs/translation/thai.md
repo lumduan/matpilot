@@ -151,6 +151,8 @@ The site's own pages and the Docs, as chosen for steps 2d and 4 and settled abov
 | a recording's moments; the driver                                          | ช่วง; คนขับ                                                                 |
 | zone (in a made level); a block on the mat (an obstacle)                   | พื้นที่; ตึก                                                                   |
 | version of the mat; Version 2; The mat                                     | สนามแบบ…; แบบที่ 2; สนามแบบแรก                                              |
+| learner, Who is learning?; Optional (unit 0)                               | ผู้เรียน, ใครกำลังเรียนอยู่?; ไม่บังคับ                                             |
+| a backup, back up, Restore (ADR 0031)                                      | ไฟล์สำรอง, สำรองข้อมูล, กู้คืน                                                  |
 
 ## Buttons in Thai
 
@@ -186,6 +188,8 @@ Every page's buttons, as `th.ts` has them. Name a button with exactly these word
 | Set it up for real, Download the mat picture                      | จัดสนามจริง, ดาวน์โหลดภาพสนาม                       |
 | Make your own version of this level                               | ทำด่านนี้ในแบบของเราเอง                             |
 | Certificate                                                       | เกียรติบัตร                                         |
+| Add a learner, Rename …, Remove …                                 | เพิ่มผู้เรียน, เปลี่ยนชื่อ …, ลบ …                        |
+| Back up everything, Restore from a backup, Restore                | สำรองข้อมูลทั้งหมด, กู้คืนจากไฟล์สำรอง, กู้คืน              |
 | Robot A, Robot B                                                  | หุ่น A, หุ่น B                                       |
 | Record my own drive, Record again, Use the driver’s recording     | บันทึกการขับของฉันเอง, บันทึกใหม่, ใช้บันทึกการขับของคนขับ   |
 | Make a level, Load a level…, Make a copy, ▶ Try it                | สร้างด่าน, เปิดด่าน…, ทำสำเนา, ▶ ลองเล่น              |

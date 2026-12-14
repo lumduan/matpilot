@@ -223,6 +223,11 @@ export interface Unit {
   /** What the unit teaches, in a sentence. */
   readonly about: string;
   readonly levels: readonly Level[];
+  /**
+   * For children with the real robot only (unit 0, Build your robot): on the map, marked as such,
+   * and never where Start or Carry on go unless the child is in it (ADR 0031, D1).
+   */
+  readonly optional?: true;
 }
 
 export const DEFAULT_LEVEL_SECONDS = 30;

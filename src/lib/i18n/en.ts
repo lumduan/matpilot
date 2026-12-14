@@ -1839,8 +1839,6 @@ export const EN = {
   'learn.load': 'Load progress from a file',
   'learn.tooLarge': 'This file is too large to be a Learn progress file.',
   'learn.unreadable': 'This file could not be read.',
-  'learn.loaded':
-    'Loaded “{file}”: {count} passed in it. For each level, the better of this browser’s and the file’s is kept.',
   'learn.oneLevel': 'one level',
   'learn.levels': '{n} levels',
   'learn.unitProgress': '{done} of {of}',
@@ -2613,6 +2611,79 @@ export const EN = {
   'docs.page.credits.title': 'Credits',
   'docs.page.credits.about':
     'Pybricks, LDraw, BrickLink Studio and the other work MatPilot is built on.',
+
+  // --- Where a child starts, and keeping their work (ADR 0031) ------------------------------
+  // The Learn map's unit 0, for children with the real robot (D1).
+  'learn.optional': 'Optional',
+  'learn.optionalNote':
+    'Got the robot? Build it first. No robot? Skip this unit: Start takes you to unit 1, all in 3D.',
+  'learn.loadedInto':
+    'Loaded “{file}” into {name}’s progress: {count} passed in it. For each level, the better of the two is kept.',
+  // Who is learning (D4).
+  'learners.title': 'Who is learning?',
+  'learners.about': 'Each learner has their own stars and programs on this computer.',
+  'learners.unnamed': 'Learner {n}',
+  'learners.this': 'this learner',
+  'learners.add': 'Add a learner',
+  'learners.newName': 'The new learner’s name',
+  'learners.addOk': 'Add',
+  'learners.rename': 'Rename {name}',
+  'learners.renameTo': 'A new name for {name}',
+  'learners.renameOk': 'Rename',
+  'learners.cancel': 'Cancel',
+  'learners.remove': 'Remove {name}',
+  'learners.removeConfirm':
+    'Remove {name}? Their stars and the programs they left in the levels on this computer will be deleted. To keep them, press Back up everything first.',
+  'learners.onlyOne': 'There is always one learner. Add another before removing this one.',
+  'learners.full': 'This computer has {n} learners, as many as it keeps.',
+  // Back up everything, and Restore (D5).
+  'backup.save': 'Back up everything',
+  'backup.restore': 'Restore from a backup',
+  'backup.about':
+    'A backup is one file with the stars and level programs, your own levels, robots, mats and their paths: everything MatPilot keeps in this browser.',
+  'backup.whose': 'Whose stars and programs go in the backup?',
+  'backup.justOne': 'Only {name}',
+  'backup.everyone': 'Every learner ({n})',
+  'backup.saving': 'Making the backup…',
+  'backup.saved': 'Saved “{file}”. Keep it somewhere safe, such as a USB stick or a cloud folder.',
+  'backup.failed': 'The backup could not be made: {why}',
+  'backup.reading': 'Reading the backup…',
+  'backup.holds': '“{file}” holds:',
+  'backup.holdsDated': '“{file}”, saved on {date}, holds:',
+  'backup.learner': '{name}: {count} passed',
+  'backup.ownLevels': 'Your own levels: {n}',
+  'backup.robots': 'Robots: {n}',
+  'backup.mats': 'Mats: {n}, {paths} of them with a path',
+  'backup.skipped': '{n} parts could not be read, and are left out.',
+  'backup.rule':
+    'Restoring adds what is not here yet. A learner with the same name keeps, for each level, the better of the two. Nothing here is deleted.',
+  'backup.restoreNow': 'Restore',
+  'backup.restoring': 'Restoring… {done} of {total}',
+  'backup.restored':
+    'Restored “{file}”: {merged} learners added to the same name here, {learners} new learners, {added} other things added, {same} already here.',
+  'backup.restoredPaths': '{n} paths put back on their mats.',
+  'backup.learnersLeft': '{n} learners were left out: this computer has as many as it keeps.',
+  'backup.restoredFailed': '{n} parts could not be read or kept.',
+  'backup.tooLarge': 'This file is too large to be a MatPilot backup.',
+  'backup.notJson': 'This file is not a MatPilot backup (it is not JSON).',
+  'backup.notBackup':
+    'This file is not a MatPilot backup. A progress file opens with Load progress from a file.',
+  'backup.newer':
+    'This backup was saved by a newer MatPilot. Reload the page to update, then try again.',
+  // The notice when the browser would not keep the work (D2).
+  'keep.notKept': 'This browser did not keep {what}.',
+  'keep.why': 'Its storage may be full or turned off, or this is a private window.',
+  'keep.doSave':
+    'Press Save, then Save to this computer, so your work is not lost when you close the page.',
+  'keep.doWindow':
+    'In a private window, open MatPilot in a normal window. Otherwise, let this site keep data in the browser’s settings.',
+  'keep.ok': 'OK',
+  'keep.and': ' and ',
+  'keep.what.blocks': 'your blocks',
+  'keep.what.progress': 'your Learn progress',
+  'keep.what.robots': 'your robots',
+  'keep.what.mats': 'your mats',
+  'keep.what.paths': 'your path on the mat',
 } as const;
 
 /** A key of the words' tables. */
