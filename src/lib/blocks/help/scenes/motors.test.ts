@@ -15,7 +15,7 @@ const num = (value: number) => ({ shadow: { type: 'math_number', fields: { NUM: 
 /** A program with one motor set up, as scripts/help-pictures/gallery.ts makes the toolbox. */
 const STATE: ToolboxState = {
   devices: [{ type: 'Motor', variableId: 'm-motor', name: 'motor', port: 'C' }],
-  variableNames: { Motor: ['motor'] },
+  variableNames: { Motor: ['motor'], ColorSensor: [], UltrasonicSensor: [], ForceSensor: [] },
   hasSetupBlock: true,
 };
 
@@ -118,7 +118,11 @@ describe('the motor blocks’ moving pictures (2026-12-14)', () => {
       }),
     ).toEqual({ group: 'motors', kind: 'goTo', port: null, target: 90, speed: 500, hold: false });
     expect(
-      scene({ type: 'mp_motor_dc', fields: { MOTOR: { id: 'm-motor' } }, inputs: { DUTY: num(-150) } }),
+      scene({
+        type: 'mp_motor_dc',
+        fields: { MOTOR: { id: 'm-motor' } },
+        inputs: { DUTY: num(-150) },
+      }),
     ).toEqual({ group: 'motors', kind: 'power', percent: -100 });
   });
 

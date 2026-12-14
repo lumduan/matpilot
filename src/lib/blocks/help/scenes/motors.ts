@@ -12,6 +12,7 @@
  *
  * Browser-only when drawing: it makes DOM nodes.
  */
+import { STALL_STRENGTH_DEFAULT } from '../../pybricks';
 import { HEIGHT, clamp, el, label, play, round, tick } from '../kit';
 import { numberOr, type SceneGroup, type SceneSource } from '../types';
 
@@ -19,8 +20,12 @@ import { numberOr, type SceneGroup, type SceneSource } from '../types';
 type Ending = 'hold' | 'brake' | 'coast';
 
 type MotorsScene = { readonly group: 'motors' } & (
-  /** Spinning, then stopped by the block: quickly (brake), at once and held, or slowly (coast). */
-  | { readonly kind: 'stop'; readonly ports: readonly string[]; readonly ending: Ending }
+  | {
+      /** Spinning, then stopped: quickly (brake), at once and held, or slowly (coast). */
+      readonly kind: 'stop';
+      readonly ports: readonly string[];
+      readonly ending: Ending;
+    }
   /** Spinning at `percent` of its top speed, a gauge showing it. */
   | { readonly kind: 'setSpeed'; readonly port: string; readonly percent: number }
   /** Turning while its position counts up in degrees, from the 0 mark. */
@@ -57,7 +62,12 @@ type MotorsScene = { readonly group: 'motors' } & (
       readonly hold: boolean;
     }
   /** Turns at `speed` °/s for `ms`, a clock ring filling meanwhile. */
-  | { readonly kind: 'turnFor'; readonly ms: number; readonly speed: number; readonly hold: boolean }
+  | {
+      readonly kind: 'turnFor';
+      readonly ms: number;
+      readonly speed: number;
+      readonly hold: boolean;
+    }
   /** Keeps turning at `speed` °/s. */
   | { readonly kind: 'run'; readonly speed: number }
   /** Keeps turning with `percent` of the battery's power, a battery showing it. */
@@ -138,7 +148,11 @@ function pick(source: SceneSource): MotorsScene | null {
         kind: 'untilStalled',
         port: portOf(source),
         clockwise: source.field('DIRECTION') !== 'COUNTERCLOCKWISE',
-        strength: clamp(Math.round(numberOr(Number(source.field('STRENGTH') ?? NaN), 30)), 1, 100),
+        strength: clamp(
+          Math.round(numberOr(Number(source.field('STRENGTH') ?? NaN), STALL_STRENGTH_DEFAULT)),
+          1,
+          100,
+        ),
       };
     case 'mp_motor_stalled':
       return { group, kind: 'stalled', port: portOf(source) };
@@ -333,7 +347,11 @@ function counter(
     if (start > 0) frames.push({ opacity: 0, offset: 0 }, { opacity: 0, offset: start });
     frames.push({ opacity: 1, offset: start });
     if (end < 1) {
-      frames.push({ opacity: 1, offset: end }, { opacity: 0, offset: end }, { opacity: 0, offset: 1 });
+      frames.push(
+        { opacity: 1, offset: end },
+        { opacity: 0, offset: end },
+        { opacity: 0, offset: 1 },
+      );
     } else {
       frames.push({ opacity: 1, offset: 1 });
     }
@@ -586,7 +604,11 @@ function arm(svg: SVGSVGElement, cx: number, cy: number, clockwise: boolean): SV
 /** Short lines where the arm presses on the block, out beyond its end. */
 function bump(cx: number, cy: number, clockwise: boolean): SVGGElement {
   const way = clockwise ? 1 : -1;
-  const lines = [`M${way} -49 l${-way * 2} -5`, `M${way * 6} -50 v-6`, `M${way * 11} -49 l${way * 2} -5`];
+  const lines = [
+    `M${way} -49 l${-way * 2} -5`,
+    `M${way * 6} -50 v-6`,
+    `M${way * 11} -49 l${way * 2} -5`,
+  ];
   return el(
     'g',
     { transform: `translate(${cx} ${cy}) rotate(${way * MEETS})` },
@@ -594,7 +616,12 @@ function bump(cx: number, cy: number, clockwise: boolean): SVGGElement {
   );
 }
 
-function untilStalled(svg: SVGSVGElement, port: string, clockwise: boolean, strength: number): void {
+function untilStalled(
+  svg: SVGSVGElement,
+  port: string,
+  clockwise: boolean,
+  strength: number,
+): void {
   // The block is on the side it turns to: leave room there.
   const cx = clockwise ? 74 : 86;
   const cy = 50;
