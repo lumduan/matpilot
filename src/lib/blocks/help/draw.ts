@@ -8,6 +8,7 @@
  * Browser-only: it makes DOM nodes.
  */
 import {
+  COLOURS,
   HEIGHT,
   LIT,
   WIDTH,
@@ -96,6 +97,12 @@ function turn(svg: SVGSVGElement, degrees: number): void {
 function until(svg: SVGSVGElement, colour: SceneColour, backward: boolean): void {
   const y = 48;
   const stripe = backward ? 30 : 122;
+  // A black line gets a white edge, so it shows on the dark theme's stage too (as ./scenes/movement.ts).
+  if (colour === 'LINE' || colour === 'BLACK') {
+    svg.append(
+      el('rect', { x: stripe - 8, y: 12, width: 16, height: 72, rx: 3, fill: COLOURS.WHITE! }),
+    );
+  }
   svg.append(
     el('rect', {
       x: stripe - 5,
