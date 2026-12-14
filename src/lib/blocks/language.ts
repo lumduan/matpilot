@@ -36,11 +36,26 @@ export interface BlockTexts {
 let shown: Locale = 'en';
 let table: BlockTexts | null = null;
 
+/**
+ * The words of the language the site shows while the blocks are English in it (the blocks start
+ * in English in every language, src/lib/i18n/block-words.ts): only the block search reads them,
+ * so a block is still found by its words in that language (./search.ts).
+ */
+let searchOnly: BlockTexts | null = null;
+
 /** The language the blocks are in now. */
 export const blockLocale = (): Locale => shown;
 
 /** The words of the language the blocks are in, or null for English. */
 export const blockTexts = (): BlockTexts | null => table;
+
+/** The site's language's words for the search while the blocks are English, or null. */
+export const searchOnlyTexts = (): BlockTexts | null => (table ? null : searchOnly);
+
+/** Gives the search the site's language's words while the blocks are English (null: none). */
+export function setSearchOnlyTexts(texts: BlockTexts | null): void {
+  searchOnly = texts;
+}
 
 /**
  * Makes new blocks, labels and messages speak this language: `texts` is its table, or null for
