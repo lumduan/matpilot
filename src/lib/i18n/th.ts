@@ -1709,7 +1709,6 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'learn.load': 'เปิดความคืบหน้าจากไฟล์',
   'learn.tooLarge': 'ไฟล์นี้ใหญ่เกินกว่าจะเป็นไฟล์ความคืบหน้าของหน้าเรียน',
   'learn.unreadable': 'อ่านไฟล์นี้ไม่ได้',
-  'learn.loaded': 'เปิด “{file}” แล้ว: ในไฟล์ผ่านแล้ว {count} แต่ละด่านจะเก็บผลที่ดีกว่าระหว่างเบราว์เซอร์นี้กับไฟล์',
   'learn.oneLevel': '1 ด่าน',
   'learn.levels': '{n} ด่าน',
   'learn.unitProgress': '{done} จาก {of}',
@@ -2438,4 +2437,74 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'docs.page.credits.title': 'เครดิต',
   'docs.page.credits.about':
     'Pybricks, LDraw, BrickLink Studio และผลงานอื่น ๆ ที่ MatPilot สร้างต่อยอดขึ้นมา',
+
+  // --- Where a child starts, and keeping their work (ADR 0031) ------------------------------
+  // The Learn map's unit 0, for children with the real robot (D1).
+  'learn.optional': 'ไม่บังคับ',
+  'learn.optionalNote':
+    'มีหุ่นยนต์แล้วใช่ไหม? ต่อหุ่นตามบทนี้ก่อนเลย ยังไม่มีหุ่น? ข้ามบทนี้ไปได้ ปุ่ม เริ่ม จะพาไปบทที่ 1 ซึ่งเล่นแบบ 3D ได้ทั้งหมด',
+  'learn.loadedInto':
+    'เปิด “{file}” ใส่ความคืบหน้าของ {name} แล้ว: ในไฟล์ผ่านแล้ว {count} แต่ละด่านจะเก็บผลที่ดีกว่าไว้',
+  // Who is learning (D4).
+  'learners.title': 'ใครกำลังเรียนอยู่?',
+  'learners.about': 'ผู้เรียนแต่ละคนมีดาวและโปรแกรมของตัวเองในคอมพิวเตอร์เครื่องนี้',
+  'learners.unnamed': 'ผู้เรียนคนที่ {n}',
+  'learners.this': 'ผู้เรียนคนนี้',
+  'learners.add': 'เพิ่มผู้เรียน',
+  'learners.newName': 'ชื่อของผู้เรียนคนใหม่',
+  'learners.addOk': 'เพิ่ม',
+  'learners.rename': 'เปลี่ยนชื่อ {name}',
+  'learners.renameTo': 'ชื่อใหม่ของ {name}',
+  'learners.renameOk': 'เปลี่ยนชื่อ',
+  'learners.cancel': 'ยกเลิก',
+  'learners.remove': 'ลบ {name}',
+  'learners.removeConfirm':
+    'ลบ {name} ใช่ไหม? ดาวและโปรแกรมที่ {name} ทำไว้ในด่านต่าง ๆ บนคอมพิวเตอร์เครื่องนี้จะหายไป ถ้าอยากเก็บไว้ ให้กด สำรองข้อมูลทั้งหมด ก่อน',
+  'learners.onlyOne': 'ต้องมีผู้เรียนอย่างน้อยหนึ่งคน เพิ่มผู้เรียนอีกคนก่อน แล้วค่อยลบคนนี้',
+  'learners.full': 'คอมพิวเตอร์เครื่องนี้มีผู้เรียน {n} คนแล้ว เพิ่มอีกไม่ได้',
+  // Back up everything, and Restore (D5).
+  'backup.save': 'สำรองข้อมูลทั้งหมด',
+  'backup.restore': 'กู้คืนจากไฟล์สำรอง',
+  'backup.about':
+    'ไฟล์สำรองคือไฟล์เดียวที่เก็บดาวและโปรแกรมในด่าน ด่านที่สร้างเอง หุ่นยนต์ สนาม และเส้นทางบนสนาม คือทุกอย่างที่ MatPilot เก็บไว้ในเบราว์เซอร์นี้',
+  'backup.whose': 'จะสำรองดาวและโปรแกรมของใคร?',
+  'backup.justOne': 'เฉพาะ {name}',
+  'backup.everyone': 'ผู้เรียนทุกคน ({n} คน)',
+  'backup.saving': 'กำลังทำไฟล์สำรอง…',
+  'backup.saved': 'บันทึก “{file}” แล้ว เก็บไว้ในที่ปลอดภัย เช่น แฟลชไดรฟ์ หรือโฟลเดอร์บนคลาวด์',
+  'backup.failed': 'ทำไฟล์สำรองไม่ได้: {why}',
+  'backup.reading': 'กำลังอ่านไฟล์สำรอง…',
+  'backup.holds': 'ใน “{file}” มี:',
+  'backup.holdsDated': 'ใน “{file}” ซึ่งบันทึกเมื่อ {date} มี:',
+  'backup.learner': '{name}: ผ่านแล้ว {count}',
+  'backup.ownLevels': 'ด่านที่สร้างเอง: {n}',
+  'backup.robots': 'หุ่นยนต์: {n}',
+  'backup.mats': 'สนาม: {n} สนาม มีเส้นทาง {paths} เส้น',
+  'backup.skipped': 'มี {n} ส่วนที่อ่านไม่ได้ จะไม่ถูกกู้คืน',
+  'backup.rule':
+    'การกู้คืนจะเพิ่มสิ่งที่ยังไม่มีในเครื่องนี้ ผู้เรียนชื่อเดียวกันจะเก็บผลที่ดีกว่าของแต่ละด่านไว้ ไม่มีอะไรในเครื่องนี้ถูกลบ',
+  'backup.restoreNow': 'กู้คืน',
+  'backup.restoring': 'กำลังกู้คืน… {done} จาก {total}',
+  'backup.restored':
+    'กู้คืน “{file}” แล้ว: รวมเข้ากับผู้เรียนชื่อเดียวกัน {merged} คน ผู้เรียนใหม่ {learners} คน เพิ่มอย่างอื่น {added} อย่าง มีอยู่แล้ว {same} อย่าง',
+  'backup.restoredPaths': 'ใส่เส้นทางกลับไปบนสนาม {n} เส้น',
+  'backup.learnersLeft': 'มีผู้เรียน {n} คนที่ไม่ได้เพิ่ม เพราะเครื่องนี้มีผู้เรียนเต็มแล้ว',
+  'backup.restoredFailed': 'มี {n} ส่วนที่อ่านหรือเก็บไม่ได้',
+  'backup.tooLarge': 'ไฟล์นี้ใหญ่เกินกว่าจะเป็นไฟล์สำรองของ MatPilot',
+  'backup.notJson': 'ไฟล์นี้ไม่ใช่ไฟล์สำรองของ MatPilot (ไม่ใช่ JSON)',
+  'backup.notBackup': 'ไฟล์นี้ไม่ใช่ไฟล์สำรองของ MatPilot ถ้าเป็นไฟล์ความคืบหน้า ให้กด เปิดความคืบหน้าจากไฟล์',
+  'backup.newer': 'ไฟล์สำรองนี้บันทึกจาก MatPilot รุ่นใหม่กว่า โหลดหน้านี้ใหม่เพื่ออัปเดต แล้วลองอีกครั้ง',
+  // The notice when the browser would not keep the work (D2).
+  'keep.notKept': 'เบราว์เซอร์นี้ไม่ได้เก็บ{what}ไว้',
+  'keep.why': 'ที่เก็บข้อมูลของเบราว์เซอร์อาจเต็มหรือถูกปิดไว้ หรือนี่เป็นหน้าต่างส่วนตัว',
+  'keep.doSave': 'กด บันทึก แล้วกด บันทึกลงคอมพิวเตอร์เครื่องนี้ งานจะได้ไม่หายตอนปิดหน้านี้',
+  'keep.doWindow':
+    'ถ้าเปิดในหน้าต่างส่วนตัวอยู่ ให้เปิด MatPilot ในหน้าต่างปกติแทน ถ้าไม่ใช่ ให้อนุญาตให้เว็บนี้เก็บข้อมูลได้ในการตั้งค่าของเบราว์เซอร์',
+  'keep.ok': 'รับทราบ',
+  'keep.and': ' และ',
+  'keep.what.blocks': 'บล็อกของคุณ',
+  'keep.what.progress': 'ความคืบหน้าในหน้าเรียน',
+  'keep.what.robots': 'หุ่นยนต์ของคุณ',
+  'keep.what.mats': 'สนามของคุณ',
+  'keep.what.paths': 'เส้นทางบนสนาม',
 };

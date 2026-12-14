@@ -13,6 +13,7 @@ import {
 } from '@/lib/robots/profile';
 import type { Said } from '@/lib/learn/said';
 import { EXAMPLE_ROBOT_URL, exampleRobot } from '@/lib/robots/example';
+import { keepText } from '@/lib/storage/keep';
 import { downloadTextFile } from './downloadFile';
 import { loadBoxTable } from './useLdrawBoxes';
 
@@ -73,13 +74,49 @@ function getSnapshot(): Stored {
 
 function write(next: Stored): void {
   const raw = JSON.stringify({ robots: next.robots.map(robotRecord), openId: next.openId });
-  try {
-    window.localStorage.setItem(STORAGE_KEY, raw);
-    memory = null;
-  } catch {
-    memory = raw;
-  }
+  // Not kept: the page's notice says so (src/lib/storage/keep.ts, ADR 0031), and the robots stay
+  // in this page's memory.
+  memory = keepText(STORAGE_KEY, raw, 'robots') ? null : raw;
   for (const listener of [...listeners]) listener();
+}
+
+/**
+ * Where a robot from a file goes: the same robot here (with the same model) is the one here; a
+ * different robot with its id here gets its own id; otherwise it is added.
+ */
+function place(
+  now: Stored,
+  loaded: RobotProfile,
+): { robots: Stored['robots']; robot: RobotProfile; same: boolean } {
+  const same = now.robots.find(
+    (each) => sameRobot(each, loaded) && each.model?.text === loaded.model?.text,
+  );
+  if (same) return { robots: now.robots, robot: same, same: true };
+  // Another robot with this id (an older or newer copy) stays; this one gets its own id.
+  const robot = now.robots.some((each) => each.id === loaded.id)
+    ? { ...loaded, id: newRobotId() }
+    : loaded;
+  return { robots: [...now.robots, robot], robot, same: false };
+}
+
+/** The robots kept in this browser (for a backup, ADR 0031 D5). */
+export const storedRobots = (): readonly RobotProfile[] => getSnapshot().robots;
+
+/**
+ * A backup's robots brought back (ADR 0031 D5), as a robot file is loaded, without changing the
+ * robot open on the Robots page (unless none was). Gives how many were added.
+ */
+export function restoreRobots(loaded: readonly RobotProfile[]): number {
+  let now = getSnapshot();
+  let added = 0;
+  for (const robot of loaded) {
+    const placed = place(now, robot);
+    if (placed.same) continue;
+    now = { robots: placed.robots, openId: now.openId ?? placed.robot.id };
+    added += 1;
+  }
+  if (added > 0) write(now);
+  return added;
 }
 
 function subscribe(listener: () => void): () => void {
@@ -159,20 +196,9 @@ export function useRobots(): RobotLibrary {
   const importFile = useCallback((text: string) => {
     const parsed = parseRobotFile(text);
     if (!parsed.ok) return parsed;
-    const now = getSnapshot();
-    const same = now.robots.find(
-      (each) => sameRobot(each, parsed.robot) && each.model?.text === parsed.robot.model?.text,
-    );
-    if (same) {
-      write({ ...now, openId: same.id });
-      return { ok: true as const, robot: same };
-    }
-    // Another robot with this id (an older or newer copy) stays; this one gets its own id.
-    const robot = now.robots.some((each) => each.id === parsed.robot.id)
-      ? { ...parsed.robot, id: newRobotId() }
-      : parsed.robot;
-    write({ robots: [...now.robots, robot], openId: robot.id });
-    return { ok: true as const, robot };
+    const placed = place(getSnapshot(), parsed.robot);
+    write({ robots: placed.robots, openId: placed.robot.id });
+    return { ok: true as const, robot: placed.robot };
   }, []);
   const addExample = useCallback(async () => {
     const robot = await loadExampleRobot();
