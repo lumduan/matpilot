@@ -61,7 +61,15 @@ describe('the head script that decides the language before the page is drawn', (
   const devices: Device[] = [];
   for (const saved of [null, 'en', 'th', 'fr', '', 'TH', new Error('blocked')]) {
     for (const timeZone of ['UTC', 'Asia/Bangkok', 'Asia/Vientiane', null, new Error('none')]) {
-      for (const languages of [['en-US'], ['th'], ['th-TH', 'en'], ['TH-th'], ['en', 'th'], [], null]) {
+      for (const languages of [
+        ['en-US'],
+        ['th'],
+        ['th-TH', 'en'],
+        ['TH-th'],
+        ['en', 'th'],
+        [],
+        null,
+      ]) {
         devices.push({ saved, timeZone, languages });
       }
     }

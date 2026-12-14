@@ -21,7 +21,8 @@ import { describe, expect, it } from 'vitest';
 const SRC = join(__dirname, '..');
 const APP = __dirname;
 
-const STATEMENT = /^\s*(import|export)\b([^;'"]*?)\bfrom\s*['"]([^'"]+)['"]|^\s*import\s*['"]([^'"]+)['"]/gm;
+const STATEMENT =
+  /^\s*(import|export)\b([^;'"]*?)\bfrom\s*['"]([^'"]+)['"]|^\s*import\s*['"]([^'"]+)['"]/gm;
 
 /** The modules a file imports for their values: a path in src/, or a package's name. */
 function valueImports(file: string): string[] {

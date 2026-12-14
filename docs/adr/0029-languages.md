@@ -99,7 +99,7 @@ can come later, if wanted, without changing the tables.
 >   `src/app/page-imports.test.ts`).
 >
 > Measured with the CPU slowed 4x, the median of three fresh loads each (`scripts/e2e/language.py
-> --first-view`): the Learn map showed English for up to 3.5 s before its Thai at 3.2 s; now it
+--first-view`): the Learn map showed English for up to 3.5 s before its Thai at 3.2 s; now it
 > shows no English, and its Thai at 2.4 s. The Thai addresses (`/th/…`) remain an option for
 > search engines.
 
