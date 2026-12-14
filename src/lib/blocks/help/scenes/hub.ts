@@ -35,7 +35,7 @@
  * logic_negate, logic_boolean, mp_color, mp_print, mp_plot.
  */
 import { SMILE_MATRIX } from '../../fields/matrix-value';
-import { WIDTH, clamp, colourOf, cross, el, hub, label, play, round, tick } from '../kit';
+import { LIT, WIDTH, clamp, colourOf, cross, el, hub, label, play, round, tick } from '../kit';
 import {
   numberOr,
   type GroupScene,
@@ -315,8 +315,6 @@ export function iconLights(name: string): number[] {
 // Drawing helpers
 // ---------------------------------------------------------------------------------------------
 
-/** A lit light: the same amber as the first pictures' (../draw.ts, `picture`). */
-const LIT = '#ffb300';
 const DARK: Keyframe = { opacity: 0.18, fill: 'var(--muted)' };
 /** A light that was on, left faintly, as a robot's start is. */
 const FADED: Keyframe = { opacity: 0.34, fill: 'var(--muted)' };

@@ -223,7 +223,8 @@ export const BLOCK_DEFINITIONS: readonly BlockJson[] = [
     message0: 'hub display text %1',
     args0: [{ type: 'input_value', name: 'TEXT' }],
     style: STYLE.output,
-    tooltip: 'Scrolls text across the hub’s lights. The program waits until it has scrolled.',
+    tooltip:
+      'Shows text on the hub’s lights, one letter at a time. The program waits until the last letter has shown.',
   }),
   statement({
     type: 'mp_hub_display_off',

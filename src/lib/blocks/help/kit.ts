@@ -31,6 +31,9 @@ export const COLOURS: Readonly<Record<string, string>> = {
   LINE: '#222222',
 };
 
+/** A lit light of the hub's 5 x 5 lights (the pictures' amber). */
+export const LIT = '#ffb300';
+
 export const colourOf = (name: SceneColour) => COLOURS[name] ?? COLOURS.LINE!;
 
 export type Attributes = Readonly<Record<string, string | number>>;
@@ -58,12 +61,22 @@ export const still = () =>
  * Moves a node through `frames` (CSS properties at offsets) for ever, or, with less motion, puts
  * it where the last frame says.
  */
-export function play(node: SVGElement, frames: Keyframe[], duration: number): void {
+export function play(
+  node: SVGElement,
+  frames: Keyframe[],
+  duration: number,
+  stillFrame?: Keyframe,
+): void {
   if (still() || typeof node.animate !== 'function') {
-    const last = frames[frames.length - 1] ?? {};
+    // With less motion, the picture stays at `stillFrame`, or else at the last frame.
+    const last = stillFrame ?? frames[frames.length - 1] ?? {};
     for (const [name, value] of Object.entries(last)) {
       if (name !== 'offset' && name !== 'easing' && value !== undefined && value !== null) {
-        node.style.setProperty(name, String(value));
+        // Keyframes name properties in camelCase (strokeDashoffset); CSS wants stroke-dashoffset.
+        node.style.setProperty(
+          name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`),
+          String(value),
+        );
       }
     }
     return;

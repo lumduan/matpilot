@@ -9,6 +9,7 @@
  */
 import {
   HEIGHT,
+  LIT,
   WIDTH,
   clamp,
   colourOf,
@@ -431,12 +432,14 @@ function picture(svg: SVGSVGElement, matrix: string): void {
       [
         { opacity: 0.18, fill: 'var(--muted)', offset: 0 },
         { opacity: 0.18, fill: 'var(--muted)', offset: on },
-        { opacity: bright, fill: '#ffb300', offset: on + 0.04 },
-        { opacity: bright, fill: '#ffb300', offset: 0.85 },
+        { opacity: bright, fill: LIT, offset: on + 0.04 },
+        { opacity: bright, fill: LIT, offset: 0.85 },
         { opacity: 0.18, fill: 'var(--muted)', offset: 0.95 },
         { opacity: 0.18, fill: 'var(--muted)', offset: 1 },
       ],
       total,
+      // Still, the picture is shown lit.
+      { opacity: bright, fill: LIT },
     );
   }
 }
@@ -452,6 +455,8 @@ function buttonLight(svg: SVGSVGElement, colour: SceneColour): void {
       { fill: 'var(--muted)', offset: 1 },
     ],
     2600,
+    // Still, the button is shown lit.
+    { fill: colourOf(colour) },
   );
 }
 
