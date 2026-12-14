@@ -82,14 +82,19 @@ function toolboxStates(): Map<string, Record<string, unknown>> {
   return states;
 }
 
-/** A block read through `shown` as well, as the card may give a field's shown words. */
+/** A block whose fields are these, read as ../card.ts reads one (a variable's field: its name). */
+const fields = (type: string, values: Readonly<Record<string, string>>): SceneSource => ({
+  type,
+  field: (name) => values[name] ?? null,
+  number: () => null,
+});
+
+/** And with its fields' shown words, as the card may give them through `shown`. */
 const named = (
   type: string,
   shown: Readonly<Record<string, string>>,
 ): SceneSource & { shown(name: string): string | null } => ({
-  type,
-  field: () => null,
-  number: () => null,
+  ...fields(type, {}),
   shown: (name) => shown[name] ?? null,
 });
 
@@ -141,10 +146,12 @@ describe('the data group’s pictures: which block shows what', () => {
     expect(scene({ type: 'mp_message_send', inputs: { MESSAGE: text('left') } })).toMatchObject({
       kind: 'messageSend',
       message: 'left',
+      quoted: true,
     });
     expect(scene({ type: 'mp_message_wait', inputs: { MESSAGE: num(3) } })).toMatchObject({
       kind: 'messageWait',
       message: '3',
+      quoted: false,
     });
   });
 
@@ -202,11 +209,25 @@ describe('the data group’s pictures: which block shows what', () => {
     ).toMatchObject({ kind: 'variable', action: 'set', value: 'fast', shared: true });
   });
 
-  it('names a variable and a function call by the words the block shows, never by an id', () => {
-    const own = scene({ type: 'variables_get', fields: { VAR: { id: 'v-count' } } });
-    expect(own).toMatchObject({ kind: 'variable', action: 'get' });
-    expect(own && 'name' in own && own.name).not.toBe('v-count');
-    expect(DATA.pick(named('variables_get', { VAR: 'count' }))).toMatchObject({ name: 'count' });
+  it('names a variable as its field gives it, and a function call only by its shown words', () => {
+    for (const type of ['variables_set', 'math_change', 'variables_get']) {
+      expect(DATA.pick(fields(type, { VAR: 'count' })), type).toMatchObject({
+        name: 'count',
+        shared: false,
+      });
+    }
+    for (const type of ['mp_shared_set', 'mp_shared_change', 'mp_shared_get']) {
+      expect(DATA.pick(fields(type, { VAR: 'laps' })), type).toMatchObject({
+        name: 'laps',
+        shared: true,
+      });
+    }
+    // A call's field holds the define block's id: never shown as a name.
+    expect(DATA.pick(fields('mp_func_call', { FUNC: 'f-square' }))).toEqual({
+      group: 'data',
+      kind: 'call',
+      name: null,
+    });
     expect(DATA.pick(named('mp_func_call', { FUNC: 'square (tab moves)' }))).toMatchObject({
       kind: 'call',
       name: 'square',
@@ -243,7 +264,10 @@ describe('the data group’s pictures: which block shows what', () => {
 /** Every kind of picture, with the values that change how it is drawn. */
 function variants(): DataScene[] {
   const group = 'data' as const;
-  const scenes: DataScene[] = [{ group, kind: 'ctrlUse' }, { group, kind: 'messageLast' }];
+  const scenes: DataScene[] = [
+    { group, kind: 'ctrlUse' },
+    { group, kind: 'messageLast' },
+  ];
   for (const style of ['ONE_STICK', 'TANK', 'RACING'] as const) {
     scenes.push({ group, kind: 'ctrlDrive', style });
   }
@@ -263,13 +287,19 @@ function variants(): DataScene[] {
       { group, kind: 'ctrlButton', button: python, once: true },
     );
   }
-  for (const message of ['', 'go', 'abcdefghijklmnopqrstuvwx']) {
+  for (const [message, quoted] of [
+    ['', false],
+    ['go', true],
+    ['3', false],
+    ['abcdefghijklmnopqrstuvwx', true],
+  ] as const) {
     scenes.push(
-      { group, kind: 'messageSend', message },
-      { group, kind: 'messageWait', message },
+      { group, kind: 'messageSend', message, quoted },
+      { group, kind: 'messageWait', message, quoted },
     );
   }
-  for (const value of ['0', '-12.5', '123456789012345']) scenes.push({ group, kind: 'number', value });
+  for (const value of ['0', '-12.5', '123456789012345'])
+    scenes.push({ group, kind: 'number', value });
   for (const op of ['ADD', 'MINUS', 'MULTIPLY', 'DIVIDE', 'POWER']) {
     scenes.push({ group, kind: 'arithmetic', op, a: 12, b: 0.5 });
   }
@@ -337,13 +367,54 @@ const MAT_COLOURS = new Set(
 const THEME_COLOUR =
   /^var\(--(bg|surface|text|muted|border|accent|accent-text|ok-text|error-text|warn-text)\)$/;
 
+/** Keyframes the browser would refuse, or that a device asking for less motion cannot show. */
+function badFrames(frames: Keyframe[], options: unknown): string | null {
+  let last = 0;
+  for (const frame of frames) {
+    const offset = frame.offset;
+    if (offset !== undefined && offset !== null) {
+      if (offset < 0 || offset > 1) return `offset ${offset} outside 0 to 1`;
+      if (offset < last) return `offset ${offset} after ${last}`;
+      last = offset;
+    }
+    for (const name of Object.keys(frame)) {
+      // kit's `play` sets the last frame's properties with the CSSOM: one-word names only.
+      if (!['offset', 'easing', 'transform', 'opacity', 'fill', 'stroke'].includes(name)) {
+        return `property ${name}`;
+      }
+    }
+  }
+  const duration =
+    typeof options === 'number' ? options : (options as KeyframeAnimationOptions)?.duration;
+  if (typeof duration !== 'number' || !(duration > 0)) return `duration ${String(duration)}`;
+  return null;
+}
+
 describe('the data group’s pictures: drawing them', () => {
+  it('moves only with keyframes a browser accepts', () => {
+    const problems: string[] = [];
+    let current = '';
+    // jsdom has no Web Animations: check what each picture would ask the browser for.
+    const animate = function (this: Element, frames: Keyframe[], options: unknown) {
+      const problem = badFrames(frames, options);
+      if (problem) problems.push(`${current}: ${problem}`);
+      return {} as Animation;
+    };
+    Object.defineProperty(Element.prototype, 'animate', { value: animate, configurable: true });
+    try {
+      for (const one of variants()) {
+        current = JSON.stringify(one);
+        drawScene(one);
+      }
+    } finally {
+      Reflect.deleteProperty(Element.prototype, 'animate');
+    }
+    expect(problems).toEqual([]);
+  });
+
   it('draws every picture, from the toolbox’s blocks and every variant', () => {
     const states = toolboxStates();
-    const scenes = [
-      ...DATA.types.map((type) => scene(states.get(type)!)),
-      ...variants(),
-    ];
+    const scenes = [...DATA.types.map((type) => scene(states.get(type)!)), ...variants()];
     for (const one of scenes) {
       expect(one).not.toBeNull();
       const svg = drawScene(one!);

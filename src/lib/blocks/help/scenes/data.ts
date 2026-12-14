@@ -1,14 +1,14 @@
 /**
  * The help pictures of the controller, messages between robots, numbers and words, variables and
- * blocks of your own (../draw.ts; the maintainer's ask of 2026-12-14: "ภาพเคลื่อนไหวสื่อได้ดีกว่า
- * ตัวหนังสือ"). Each block is read into a scene with its own values (the button, the stick, the
- * message, the numbers, the operator, the variable's and the function's names), and drawn in the
- * theme's colours with ../kit.ts.
+ * blocks of your own (../draw.ts; the maintainer's ask of 2026-12-14: moving pictures explain
+ * better than words). Each block is read into a scene with its own values (the button, the stick,
+ * the message, the numbers, the operator, the variable's and the function's names), and drawn in
+ * the theme's colours with ../kit.ts.
  *
  * Words are never drawn: only numbers, arrows, the controller's own button letters, and what the
- * child typed (a message, a text, a name). A variable's name and a function call's name are a
- * field's shown words, not its value (an id): they come through `shown` when the card gives it,
- * and the picture is drawn without them until then.
+ * child typed (a message, a text, a name). A variable's field gives its name (../card.ts). A
+ * function call's field holds the define block's id, not its name: its name comes through
+ * `shown` when the card gives one, and the picture leaves it out until then.
  *
  * Blocks this group pictures: mp_ctrl_use, mp_ctrl_drive, mp_ctrl_motor, mp_ctrl_rumble,
  * mp_ctrl_pressed, mp_ctrl_clicked, mp_ctrl_value, mp_message_send, mp_message_wait,
@@ -18,7 +18,7 @@
  */
 import { XBOX_PROFILE, inputOption, type InputOption } from '../../../controller/layout';
 import { COLOURS, colourOf, cross, el, ghost, label, play, pose, robot, tick } from '../kit';
-import { numberOr, type GroupScene, type SceneGroup, type SceneSource } from '../types';
+import { numberOr, type SceneGroup, type SceneSource } from '../types';
 
 // ---------------------------------------------------------------------------------------------
 // The scenes
@@ -45,8 +45,15 @@ export type DataScene = { readonly group: 'data' } & (
   | { readonly kind: 'ctrlButton'; readonly button: string; readonly once: boolean }
   /** A stick or a trigger as a number (an INPUT_OPTIONS value). */
   | { readonly kind: 'ctrlValue'; readonly input: string }
-  /** The message as the block has it ('' when it is not a word or a number typed in). */
-  | { readonly kind: 'messageSend' | 'messageWait'; readonly message: string }
+  /**
+   * The message as the block has it ('' when it is not a word or a number typed in), `quoted`
+   * when it is a word.
+   */
+  | {
+      readonly kind: 'messageSend' | 'messageWait';
+      readonly message: string;
+      readonly quoted: boolean;
+    }
   | { readonly kind: 'messageLast' }
   | { readonly kind: 'number'; readonly value: string }
   | {
@@ -66,8 +73,8 @@ export type DataScene = { readonly group: 'data' } & (
   /** The pieces typed into "create text with"; none typed shows pieces without words. */
   | { readonly kind: 'join'; readonly parts: readonly string[] }
   /**
-   * A variable (`shared`: a 🌐 one every tab sees): set to `value` (null: a value not typed in),
-   * changed by `step`, or read. `name` is null until the card gives a field's shown words.
+   * A variable (`shared`: a 🌐 one every tab sees), by its name: set to `value` (null: a value
+   * not typed in), changed by `step`, or read.
    */
   | {
       readonly kind: 'variable';
@@ -128,16 +135,22 @@ export function motorsOf(value: string | null): MotorChoice[] {
 }
 
 /**
- * A field's words as the block shows them, where its value is an id: a variable's name, a
- * function call's name. The card gives them through `shown`, when it has it; null otherwise, and
- * the picture leaves the name out rather than show an id.
+ * A function call's name: its field's value is the define block's id, so the name is the
+ * field's shown words, which the card gives through `shown` when it has it. Null otherwise: the
+ * picture leaves the name out rather than show an id.
  */
 function shownName(source: SceneSource, field: string): string | null {
   const named = source as SceneSource & { readonly shown?: (name: string) => string | null };
   // A call to a function in another tab says so after its name: "square (tab moves)".
-  const words = named.shown?.(field)?.replace(/\s*\(.*\)\s*$/, '').trim();
+  const words = named
+    .shown?.(field)
+    ?.replace(/\s*\(.*\)\s*$/, '')
+    .trim();
   return words ? words : null;
 }
+
+/** A variable's name (its field gives the name, ../card.ts), or null when there is none. */
+const nameOf = (name: string | null) => (name && name.trim() !== '' ? name : null);
 
 /** An input's word or number, as typed into it; null when it holds something else. */
 function typed(source: SceneSource, input: string): string | null {
@@ -185,12 +198,15 @@ function pick(source: SceneSource): DataScene | null {
     case 'mp_ctrl_value':
       return { group, kind: 'ctrlValue', input: source.field('VALUE') ?? 'LEFT_Y' };
     case 'mp_message_send':
-    case 'mp_message_wait':
+    case 'mp_message_wait': {
+      const word = source.text?.('MESSAGE') ?? null;
       return {
         group,
         kind: source.type === 'mp_message_send' ? 'messageSend' : 'messageWait',
-        message: typed(source, 'MESSAGE') ?? '',
+        message: word ?? typed(source, 'MESSAGE') ?? '',
+        quoted: word !== null,
       };
+    }
     case 'mp_message_last':
       return { group, kind: 'messageLast' };
     case 'math_number': {
@@ -243,7 +259,7 @@ function pick(source: SceneSource): DataScene | null {
         group,
         kind: 'variable',
         action: 'set',
-        name: shownName(source, 'VAR'),
+        name: nameOf(source.field('VAR')),
         shared: source.type === 'mp_shared_set',
         value: typed(source, 'VALUE'),
       };
@@ -253,7 +269,7 @@ function pick(source: SceneSource): DataScene | null {
         group,
         kind: 'variable',
         action: 'change',
-        name: shownName(source, 'VAR'),
+        name: nameOf(source.field('VAR')),
         shared: source.type === 'mp_shared_change',
         step: numberOr(source.number('DELTA'), 1),
       };
@@ -263,7 +279,7 @@ function pick(source: SceneSource): DataScene | null {
         group,
         kind: 'variable',
         action: 'get',
-        name: shownName(source, 'VAR'),
+        name: nameOf(source.field('VAR')),
         shared: source.type === 'mp_shared_get',
       };
     case 'mp_func_define':
@@ -299,8 +315,18 @@ function toggle(
 ): Keyframe[] {
   const frames: Keyframe[] = [{ offset: 0, [property]: spans.some(([a]) => a <= 0) ? on : off }];
   for (const [a, b] of spans) {
-    if (a > 0) frames.push({ offset: a, [property]: off }, { offset: a + EDGE, [property]: on });
-    if (b < 1) frames.push({ offset: b, [property]: on }, { offset: b + EDGE, [property]: off });
+    if (a > 0) {
+      frames.push(
+        { offset: a, [property]: off },
+        { offset: Math.min(1, a + EDGE), [property]: on },
+      );
+    }
+    if (b < 1) {
+      frames.push(
+        { offset: b, [property]: on },
+        { offset: Math.min(1, b + EDGE), [property]: off },
+      );
+    }
   }
   frames.push({ offset: 1, [property]: spans.some(([, b]) => b >= 1) ? on : off });
   return frames;
@@ -327,7 +353,7 @@ const outline = (colour = 'var(--text)', width = 1.4) => ({
 });
 
 /** A bold character's width, in font sizes, roughly: enough to keep words inside their shapes. */
-const CHAR = 0.62;
+const CHAR = 0.6;
 const widthOf = (text: string, size: number) => [...text].length * size * CHAR;
 
 /** Words fitted into `width`: smaller, then cut short with "…", never below `smallest`. */
@@ -393,11 +419,7 @@ function tile(
 
 /** A node placed with its middle at (x, y), to stay still. */
 const placed = (node: SVGElement, x: number, y: number, scale = 1) =>
-  el(
-    'g',
-    { transform: `translate(${x} ${y})${scale === 1 ? '' : ` scale(${scale})`}` },
-    node,
-  );
+  el('g', { transform: `translate(${x} ${y})${scale === 1 ? '' : ` scale(${scale})`}` }, node);
 
 /** A node that moves: put at its first place now, moved by `play`. */
 function mover(node: SVGElement, x: number, y: number): SVGGElement {
@@ -427,11 +449,11 @@ function envelope(width = 22, height = 15): SVGGElement {
   return el('g', {}, back, flap);
 }
 
-/** An envelope with the message on a tag above it. */
-function letter(message: string): SVGGElement {
+/** An envelope with the message on a tag above it, at most `room` wide. */
+function letter(message: string, quoted: boolean, room = 52): SVGGElement {
   const parts = el('g', {}, envelope());
   if (message !== '') {
-    const tag = tile(message, 'word', 10, 70);
+    const tag = tile(message, quoted ? 'word' : 'value', 10, room);
     parts.append(placed(tag.node, 0, -16));
   }
   return parts;
@@ -445,7 +467,13 @@ function robotAt(x: number, y: number, degrees: number): SVGGElement {
 }
 
 /** Three dots that light in turn: waiting. */
-function waitingDots(svg: SVGSVGElement, x: number, y: number, spans: readonly Span[], total: number) {
+function waitingDots(
+  svg: SVGSVGElement,
+  x: number,
+  y: number,
+  spans: readonly Span[],
+  total: number,
+) {
   const dots = el('g', {});
   [0, 1, 2].forEach((index) => {
     const dot = el('circle', { cx: x + index * 6, cy: y, r: 2, class: 'bh-mark' });
@@ -566,7 +594,10 @@ function bigButton(button: string): SVGGElement {
     const disc = el('circle', { cx: 0, cy: 0, r: 14, fill: colourOf(face) });
     paint(disc, outline('var(--text)', 1.2));
     // The controller's own colours: a dark letter on yellow, a light one on the others.
-    parts.append(disc, write(button, 0, 0, 15, face === 'YELLOW' ? COLOURS.BLACK! : COLOURS.WHITE!));
+    parts.append(
+      disc,
+      write(button, 0, 0, 15, face === 'YELLOW' ? COLOURS.BLACK! : COLOURS.WHITE!),
+    );
   } else if (button === 'LB' || button === 'RB') {
     parts.append(
       filled(el('rect', { x: -19, y: -10, width: 38, height: 20, rx: 10 })),
@@ -722,7 +753,7 @@ function programSheet(svg: SVGSVGElement, x: number): { readonly x: number; read
       }),
     );
   });
-  const slot = el('rect', { x: x + 6, y: y + 29, width: 24, height: 15, rx: 7.5 });
+  const slot = el('rect', { x: x + 4, y: y + 29, width: 28, height: 15, rx: 7.5 });
   svg.append(
     paint(slot, { fill: 'none', ...outline('var(--muted)', 1), 'stroke-dasharray': '2 2' }),
   );
@@ -817,9 +848,7 @@ function controllerDrive(svg: SVGSVGElement, style: 'ONE_STICK' | 'TANK' | 'RACI
   const push = 14;
   const still = at(0, 0);
   // The left stick: forward, then to the side (one stick and racing steer with it).
-  const knob = (
-    spans: readonly (readonly [number, number, string])[],
-  ): Keyframe[] => {
+  const knob = (spans: readonly (readonly [number, number, string])[]): Keyframe[] => {
     const frames: Keyframe[] = [{ transform: still, offset: 0 }];
     for (const [a, b, where] of spans) {
       frames.push(
@@ -836,14 +865,18 @@ function controllerDrive(svg: SVGSVGElement, style: 'ONE_STICK' | 'TANK' | 'RACI
   const down = at(0, push);
   const right = at(push, 0);
   const sx = style === 'RACING' ? 116 : 124;
-  const sy = style === 'RACING' ? 72 : 68;
-  const ey = style === 'RACING' ? 52 : 42;
+  const sy = style === 'RACING' ? 74 : 72;
+  const ey = style === 'RACING' ? 54 : 34;
   let path = `M${sx} ${sy} V${ey}`;
   let frames: Keyframe[];
   if (style === 'RACING') {
     // RT goes; the left stick steers while it does, so the robot drives round a curve.
     play(controls.knob.left, knob([[0.47, 0.72, right]]), total);
-    play(controls.trigger.right, toggle([[0.12, 0.76]], 'fill', 'var(--accent)', 'var(--border)'), total);
+    play(
+      controls.trigger.right,
+      toggle([[0.12, 0.76]], 'fill', 'var(--accent)', 'var(--border)'),
+      total,
+    );
     const radius = 20;
     const arc = (degrees: number) => {
       const turn = (degrees * Math.PI) / 180;
@@ -865,7 +898,7 @@ function controllerDrive(svg: SVGSVGElement, style: 'ONE_STICK' | 'TANK' | 'RACI
       play(
         controls.knob.right,
         knob([
-          [0.11, 0.44, up],
+          [0.11, 0.42, up],
           [0.47, 0.72, down],
         ]),
         total,
@@ -874,7 +907,7 @@ function controllerDrive(svg: SVGSVGElement, style: 'ONE_STICK' | 'TANK' | 'RACI
       play(
         controls.knob.left,
         knob([
-          [0.11, 0.44, up],
+          [0.11, 0.42, up],
           [0.47, 0.72, right],
         ]),
         total,
@@ -895,20 +928,41 @@ function controllerDrive(svg: SVGSVGElement, style: 'ONE_STICK' | 'TANK' | 'RACI
   play(body, frames, total);
 }
 
-/** The forward and backward parts of a loop where a control runs motors one way, then back. */
+/**
+ * The forward and backward parts of a loop where a control runs motors one way, then back; the
+ * forward control is pressed again as the loop ends, so a still picture shows it pressed.
+ */
 const FORWARD: Span = [0.1, 0.42];
 const BACKWARD: Span = [0.55, 0.87];
+const AGAIN: Span = [0.97, 1];
+
+/** An arc with an arrowhead round (cx, cy): the way a motor turns, ↻ or (`back`) ↺. */
+function turnArrow(cx: number, cy: number, radius: number, back: boolean): SVGPathElement {
+  const spot = (angle: number, r = radius) =>
+    `${(cx + r * Math.sin(angle)).toFixed(1)} ${(cy - r * Math.cos(angle)).toFixed(1)}`;
+  const wide = (50 * Math.PI) / 180;
+  const [start, end] = back ? [wide, -wide] : [-wide, wide];
+  // The arrowhead: two short strokes back from the tip, one inside the arc and one outside.
+  const behind = end + (back ? 0.32 : -0.32);
+  const path = el('path', {
+    d:
+      `M${spot(start)} A${radius} ${radius} 0 0 ${back ? 0 : 1} ${spot(end)} ` +
+      `M${spot(behind, radius - 5)} L${spot(end)} L${spot(behind, radius + 5)}`,
+  });
+  return paint(path, { fill: 'none', ...outline('var(--accent)', 2.2) });
+}
 
 function controllerMotor(svg: SVGSVGElement, input: string, motors: readonly MotorChoice[]): void {
   const total = 3800;
   const option: InputOption = inputOption(input) ?? inputOption('A_B')!;
   const control = option.input;
+  const spansOf = (span: Span): Span[] => (span === FORWARD ? [FORWARD, AGAIN] : [span]);
   const pressed = (node: SVGElement, span: Span) =>
-    play(node, toggle([span], 'transform', 'scale(0.84)', 'scale(1)'), total);
+    play(node, toggle(spansOf(span), 'transform', 'scale(0.84)', 'scale(1)'), total);
   const lit = (x: number, y: number, r: number, span: Span) => {
     const ring = el('circle', { cx: x, cy: y, r });
     svg.append(paint(ring, { fill: 'none', ...outline('var(--accent)', 2.5) }));
-    play(ring, onOff([span]), total);
+    play(ring, onOff(spansOf(span)), total);
   };
   if (control.kind === 'axis') {
     const knob = bigStick(svg, 40, 46, 23);
@@ -926,7 +980,8 @@ function controllerMotor(svg: SVGSVGElement, input: string, motors: readonly Mot
         { transform: at(40 - fx, 46 - fy), offset: BACKWARD[0] + 0.05 },
         { transform: at(40 - fx, 46 - fy), offset: BACKWARD[1] },
         { transform: at(40, 46), offset: BACKWARD[1] + 0.05 },
-        { transform: at(40, 46), offset: 1 },
+        { transform: at(40, 46), offset: AGAIN[0] - 0.02 },
+        { transform: at(40 + fx, 46 + fy), offset: 1 },
       ],
       total,
     );
@@ -942,7 +997,7 @@ function controllerMotor(svg: SVGSVGElement, input: string, motors: readonly Mot
         ? [bigButton(control.forward), bigButton(control.backward)]
         : [bigTrigger('right'), bigTrigger('left')];
     // The triggers keep their places: LT on the left, RT on the right.
-    const [firstX, secondX] = control.kind === 'pair' ? [24, 60] : [60, 24];
+    const [firstX, secondX] = control.kind === 'pair' ? [24, 60] : [62, 20];
     const y = 40;
     svg.append(placed(first, firstX, y), placed(second, secondX, y));
     lit(firstX, y, control.kind === 'pair' ? 19 : 20, FORWARD);
@@ -952,8 +1007,14 @@ function controllerMotor(svg: SVGSVGElement, input: string, motors: readonly Mot
     svg.append(label('↻', firstX + 4, 74), label('↺', secondX + 4, 74));
   }
   // The picture's motor turns as the first one does.
-  const turn = motors[0]?.reverse ? -360 : 360;
+  const reverse = motors[0]?.reverse === true;
+  const turn = reverse ? -360 : 360;
   const axle = motorFace(svg, 122, 42, 26);
+  const forward = turnArrow(122, 42, 32, reverse);
+  const backward = turnArrow(122, 42, 32, !reverse);
+  svg.append(forward, backward);
+  play(forward, onOff([FORWARD, AGAIN]), total);
+  play(backward, onOff([BACKWARD]), total);
   play(
     axle,
     [
@@ -966,9 +1027,7 @@ function controllerMotor(svg: SVGSVGElement, input: string, motors: readonly Mot
     ],
     total,
   );
-  svg.append(
-    label(motors.map((motor) => `${motor.port} ${motor.reverse ? '↺' : '↻'}`).join('  ')),
-  );
+  svg.append(label(motors.map((motor) => `${motor.port} ${motor.reverse ? '↺' : '↻'}`).join('  ')));
 }
 
 function controllerRumble(svg: SVGSVGElement, rumble: 'SHORT' | 'LONG' | 'TWICE'): void {
@@ -1009,7 +1068,10 @@ function controllerRumble(svg: SVGSVGElement, rumble: 'SHORT' | 'LONG' | 'TWICE'
   ] as const) {
     lines.append(
       el('path', { d: `M${x} 34 Q${x + 6 * flip} 46 ${x} 58`, class: 'bh-wave' }),
-      el('path', { d: `M${x + 6 * flip} 38 Q${x + 10 * flip} 46 ${x + 6 * flip} 54`, class: 'bh-wave' }),
+      el('path', {
+        d: `M${x + 6 * flip} 38 Q${x + 10 * flip} 46 ${x + 6 * flip} 54`,
+        class: 'bh-wave',
+      }),
     );
   }
   svg.append(lines);
@@ -1091,7 +1153,8 @@ function controllerValue(svg: SVGSVGElement, input: string): void {
     const levels: Keyframe[] = [];
     values.forEach((value, index) => {
       const offset = index / steps;
-      if (index > 0) levels.push({ transform: `scale(1, ${values[index - 1]! / 100})`, offset: offset - move });
+      if (index > 0)
+        levels.push({ transform: `scale(1, ${values[index - 1]! / 100})`, offset: offset - move });
       levels.push({ transform: `scale(1, ${Math.max(0.001, value / 100)})`, offset });
     });
     play(level, levels, total);
@@ -1111,9 +1174,9 @@ function controllerValue(svg: SVGSVGElement, input: string): void {
     const spans: Span[] = [];
     values.forEach((one, index) => {
       if (one !== value || index === steps) return;
-      spans.push([index / steps, (index + 1) / steps - move - EDGE]);
+      spans.push([index / steps, (index + 1) / steps - EDGE]);
     });
-    if (value === values[steps]) spans.push([1 - 0.002, 1]);
+    if (value === values[steps]) spans.push([1 - EDGE / 2, 1]);
     const number = write(String(value), 116, 66, 18);
     svg.append(number);
     play(number, onOff(spans), total);
@@ -1130,11 +1193,11 @@ function controllerValue(svg: SVGSVGElement, input: string): void {
 // Messages
 // ---------------------------------------------------------------------------------------------
 
-function messageSend(svg: SVGSVGElement, message: string): void {
+function messageSend(svg: SVGSVGElement, message: string, quoted: boolean): void {
   const total = 3000;
   const y = 54;
   svg.append(
-    el('line', { x1: 50, y1: y, x2: 110, y2: y, class: 'bh-track' }),
+    el('line', { x1: 50, y1: y, x2: 108, y2: y, class: 'bh-track' }),
     robotAt(28, y, 90),
     robotAt(132, y, -90),
     label('A', 32, 90),
@@ -1151,7 +1214,7 @@ function messageSend(svg: SVGSVGElement, message: string): void {
   }
   svg.append(waves);
   play(waves, onOff([[0.02, 0.3]]), total);
-  const flying = mover(letter(message), 58, y);
+  const flying = mover(letter(message, quoted), 58, y);
   svg.append(flying);
   play(
     flying,
@@ -1159,38 +1222,38 @@ function messageSend(svg: SVGSVGElement, message: string): void {
       { transform: at(58, y), opacity: 0, offset: 0 },
       { transform: at(58, y), opacity: 1, offset: 0.1 },
       { transform: at(58, y), opacity: 1, offset: 0.15, easing: 'ease-in-out' },
-      { transform: at(104, y), opacity: 1, offset: 0.55 },
-      { transform: at(104, y), opacity: 1, offset: 1 },
+      { transform: at(88, y), opacity: 1, offset: 0.55 },
+      { transform: at(88, y), opacity: 1, offset: 1 },
     ],
     total,
   );
 }
 
-function messageWait(svg: SVGSVGElement, message: string): void {
+function messageWait(svg: SVGSVGElement, message: string, quoted: boolean): void {
   const total = 3800;
-  const ay = 50;
-  const bx = 120;
-  const by = 64;
-  const top = 36;
+  const ay = 54;
+  const bx = 116;
+  const by = 62;
+  const top = 30;
   const arrive = 0.45;
-  svg.append(robotAt(24, ay, 90), label('A', 28, 90), label('B', bx + 4, 90));
+  svg.append(robotAt(22, ay, 90), label('A', 26, 90), label('B', bx + 4, 90));
   svg.append(el('line', { x1: bx, y1: by, x2: bx, y2: top, class: 'bh-track' }), ghost(bx, by, 0));
-  const flying = mover(letter(message), 48, ay);
+  const flying = mover(letter(message, quoted), 46, ay);
   svg.append(flying);
   play(
     flying,
     [
-      { transform: at(48, ay), opacity: 0, offset: 0 },
-      { transform: at(48, ay), opacity: 1, offset: 0.08 },
-      { transform: at(48, ay), opacity: 1, offset: 0.12, easing: 'ease-in-out' },
-      { transform: at(84, ay), opacity: 1, offset: arrive },
-      { transform: at(84, ay), opacity: 1, offset: 1 },
+      { transform: at(46, ay), opacity: 0, offset: 0 },
+      { transform: at(46, ay), opacity: 1, offset: 0.08 },
+      { transform: at(46, ay), opacity: 1, offset: 0.12, easing: 'ease-in-out' },
+      { transform: at(66, ay), opacity: 1, offset: arrive },
+      { transform: at(66, ay), opacity: 1, offset: 1 },
     ],
     total,
   );
   // B waits (its dots), the message comes (a tick), and B goes on.
-  waitingDots(svg, 142, by, [[0, arrive]], total);
-  const got = bigTick(148, by, 1.3);
+  waitingDots(svg, 142, by + 6, [[0, arrive]], total);
+  const got = bigTick(148, by + 6, 1.3);
   svg.append(got);
   play(got, onOff([[arrive + 0.02, 1]]), total);
   const body = robot();
@@ -1214,6 +1277,7 @@ function messageLast(svg: SVGSVGElement): void {
   const width = 36;
   const height = 24;
   // The block's answer: a value's place, filled when the message comes out.
+  svg.append(write('→', 80, 54, 14, 'var(--muted)'));
   const slot = el('rect', { x: 98, y: 43, width: 40, height: 22, rx: 11 });
   svg.append(
     paint(slot, { fill: 'none', ...outline('var(--muted)', 1.4), 'stroke-dasharray': '3 3' }),
@@ -1331,10 +1395,7 @@ function arithmeticPicture(svg: SVGSVGElement, op: string, a: number, b: number)
   const result = answer === null ? null : tile(shownNumber(answer), 'accent', 14, 52);
   const sign = OPERATORS[op] ?? '+';
   const signWidth = 12;
-  const xs = row(
-    [left.width, signWidth, right.width, signWidth, result?.width ?? 16],
-    4,
-  );
+  const xs = row([left.width, signWidth, right.width, signWidth, result?.width ?? 16], 4);
   const y = 46;
   svg.append(
     placed(left.node, xs[0]!, y),
@@ -1367,10 +1428,14 @@ function randomPicture(svg: SVGSVGElement, from: number, to: number): void {
   const x1 = 22;
   const x2 = 138;
   const y = 72;
-  const xOf = (value: number) => (high === low ? (x1 + x2) / 2 : x1 + ((value - low) / (high - low)) * (x2 - x1));
+  const xOf = (value: number) =>
+    high === low ? (x1 + x2) / 2 : x1 + ((value - low) / (high - low)) * (x2 - x1);
   svg.append(
     paint(el('line', { x1, y1: y, x2, y2: y }), outline('var(--muted)', 1.5)),
-    paint(el('path', { d: `M${x1} ${y - 4} V${y + 4} M${x2} ${y - 4} V${y + 4}` }), outline('var(--muted)', 1.5)),
+    paint(
+      el('path', { d: `M${x1} ${y - 4} V${y + 4} M${x2} ${y - 4} V${y + 4}` }),
+      outline('var(--muted)', 1.5),
+    ),
     write(shownNumber(low), x1, y + 13, 11),
     write(shownNumber(high), x2, y + 13, 11),
   );
@@ -1434,9 +1499,18 @@ export function pythonRound(value: number): number {
   return floor % 2 === 0 ? floor : floor + 1;
 }
 
-function roundPicture(svg: SVGSVGElement, value: number, op: 'ROUND' | 'ROUNDUP' | 'ROUNDDOWN'): void {
+function roundPicture(
+  svg: SVGSVGElement,
+  value: number,
+  op: 'ROUND' | 'ROUNDUP' | 'ROUNDDOWN',
+): void {
   const total = 3400;
-  const result = op === 'ROUNDUP' ? Math.ceil(value) : op === 'ROUNDDOWN' ? Math.floor(value) : pythonRound(value);
+  const result =
+    op === 'ROUNDUP'
+      ? Math.ceil(value)
+      : op === 'ROUNDDOWN'
+        ? Math.floor(value)
+        : pythonRound(value);
   const low = Math.floor(value);
   const high = low + 1;
   const x1 = 30;
@@ -1445,7 +1519,10 @@ function roundPicture(svg: SVGSVGElement, value: number, op: 'ROUND' | 'ROUNDUP'
   const xOf = (number: number) => x1 + (number - low) * (x2 - x1);
   svg.append(
     paint(el('line', { x1, y1: y, x2, y2: y }), outline('var(--muted)', 1.5)),
-    paint(el('path', { d: `M${x1} ${y - 5} V${y + 5} M${x2} ${y - 5} V${y + 5}` }), outline('var(--text)', 1.5)),
+    paint(
+      el('path', { d: `M${x1} ${y - 5} V${y + 5} M${x2} ${y - 5} V${y + 5}` }),
+      outline('var(--text)', 1.5),
+    ),
   );
   if (op === 'ROUND') {
     svg.append(paint(el('path', { d: `M80 ${y - 3} V${y + 3}` }), outline('var(--muted)', 1)));
@@ -1453,7 +1530,8 @@ function roundPicture(svg: SVGSVGElement, value: number, op: 'ROUND' | 'ROUNDUP'
   for (const end of [low, high]) {
     const number = write(shownNumber(end), xOf(end), y + 15, 12);
     svg.append(number);
-    if (end === result) play(number, toggle([[0.6, 1]], 'fill', 'var(--accent)', 'var(--text)'), total);
+    if (end === result)
+      play(number, toggle([[0.6, 1]], 'fill', 'var(--accent)', 'var(--text)'), total);
   }
   const marker = el('circle', { cx: 0, cy: 0, r: 5, class: 'bh-mark' });
   svg.append(marker);
@@ -1647,15 +1725,23 @@ function joinPicture(svg: SVGSVGElement, parts: readonly string[]): void {
   const inner = pieces.reduce((sum, one) => sum + one.width, 0);
   const top = 26;
   const bottom = 66;
+  // Joined words are written as one text, so they are spaced as one.
+  const joined = parts.length > 0 ? fitted(parts.join(''), 136, 12) : null;
+  const wholeWidth = joined ? widthOf(joined.text, joined.size) + 12 : inner + 12;
   const whole = el('rect', {
-    x: (80 - inner / 2 - 6).toFixed(1),
+    x: (80 - wholeWidth / 2).toFixed(1),
     y: bottom - 11,
-    width: (inner + 12).toFixed(1),
+    width: wholeWidth.toFixed(1),
     height: 22,
     rx: 6,
   });
   svg.append(paint(whole, { fill: 'var(--surface)', ...outline('var(--accent)', 2) }));
   play(whole, onOff([[join, 1]]), total);
+  if (joined) {
+    const words = write(joined.text, 80, bottom, joined.size);
+    svg.append(words);
+    play(words, onOff([[join, 1]]), total);
+  }
   let x = 80 - inner / 2;
   pieces.forEach((one, index) => {
     const end = x + one.width / 2;
@@ -1673,8 +1759,19 @@ function joinPicture(svg: SVGSVGElement, parts: readonly string[]): void {
       ],
       total,
     );
-    // Inside the joined shape, a piece is its words only.
-    play(one.edge, onOff([[0, join - 0.03]]), total);
+    // Its outline goes while the pieces are still apart: together, they are one shape.
+    play(
+      one.edge,
+      [
+        { opacity: 1, offset: 0 },
+        { opacity: 1, offset: 0.18 },
+        { opacity: 0, offset: 0.3 },
+        { opacity: 0, offset: 1 },
+      ],
+      total,
+    );
+    // Written pieces give way to the joined words; letters drawn as bars stay.
+    if (joined) play(one.inside, onOff([[0, join - EDGE]]), total);
   });
 }
 
@@ -1708,7 +1805,12 @@ function variablePicture(
       { transform: at(begin.x, begin.y), opacity: 1, offset: 0 },
       { transform: at(begin.x, begin.y), opacity: 1, offset: start, easing: 'ease-in' },
     ];
-    if (from) frames.push({ transform: at((begin.x + cx) / 2, 18), offset: (start + end) / 2, easing: 'ease-in' });
+    if (from)
+      frames.push({
+        transform: at((begin.x + cx) / 2, 18),
+        offset: (start + end) / 2,
+        easing: 'ease-in',
+      });
     frames.push(
       { transform: at(inside.x, inside.y), opacity: 1, offset: end },
       { transform: at(inside.x, inside.y - 3), opacity: 1, offset: end + 0.04 },
@@ -1721,7 +1823,7 @@ function variablePicture(
   if (action === 'set') {
     into(tile(scene.value ?? null, 'accent', 12, 44).node, 0.15, 0.42);
     if (other) {
-      const seen = placed(tile(scene.value ?? null, 'accent', 9, 22).node, other.x, other.y);
+      const seen = placed(tile(scene.value ?? null, 'accent', 8, 26).node, other.x, other.y);
       svg.append(seen);
       play(seen, onOff([[0.62, 1]]), total);
     }
@@ -1736,20 +1838,44 @@ function variablePicture(
     svg.append(old, now);
     play(old, onOff([[0, swap]]), total);
     play(now, onOff([[swap + EDGE, 1]]), total);
-    const adding = into(tile(`${step < 0 ? '' : '+'}${shownNumber(step)}`, 'value', 12, 44).node, 0.12, 0.42);
+    const begin = from ?? { x: cx, y: 12 };
+    const rim = { x: inside.x, y: 30 };
+    const adding = mover(
+      tile(`${step < 0 ? '' : '+'}${shownNumber(step)}`, 'value', 12, 44).node,
+      begin.x,
+      begin.y,
+    );
+    svg.append(adding);
+    const path: Keyframe[] = from
+      ? [{ transform: at((begin.x + rim.x) / 2, 16), opacity: 1, offset: 0.27, easing: 'ease-in' }]
+      : [];
     play(
-      adding.firstChild as SVGElement,
+      adding,
       [
-        { opacity: 1, offset: 0 },
-        { opacity: 1, offset: swap - 0.02 },
-        { opacity: 0, offset: swap },
-        { opacity: 0, offset: 1 },
+        { transform: at(begin.x, begin.y), opacity: 1, offset: 0 },
+        { transform: at(begin.x, begin.y), opacity: 1, offset: 0.12, easing: 'ease-in-out' },
+        ...path,
+        { transform: at(rim.x, rim.y), opacity: 1, offset: 0.4 },
+        { transform: at(rim.x, rim.y), opacity: 1, offset: swap - 0.06, easing: 'ease-in' },
+        { transform: at(inside.x, inside.y), opacity: 0, offset: swap },
+        { transform: at(inside.x, inside.y), opacity: 0, offset: 1 },
+      ],
+      total,
+    );
+    play(
+      now.firstChild as SVGElement,
+      [
+        { transform: 'scale(1)', offset: 0 },
+        { transform: 'scale(1)', offset: swap },
+        { transform: 'scale(1.25)', offset: swap + 0.05 },
+        { transform: 'scale(1)', offset: swap + 0.1 },
+        { transform: 'scale(1)', offset: 1 },
       ],
       total,
     );
     if (other) {
-      const seenOld = placed(tile('0', 'accent', 9, 22).node, other.x, other.y);
-      const seenNow = placed(tile(shownNumber(after), 'accent', 9, 22).node, other.x, other.y);
+      const seenOld = placed(tile('0', 'accent', 8, 26).node, other.x, other.y);
+      const seenNow = placed(tile(shownNumber(after), 'accent', 8, 26).node, other.x, other.y);
       svg.append(seenOld, seenNow);
       play(seenOld, onOff([[0, swap + 0.1]]), total);
       play(seenNow, onOff([[swap + 0.1 + EDGE, 1]]), total);
@@ -1764,14 +1890,28 @@ function variablePicture(
     : [
         (() => {
           // A block that uses the value, with a place for it.
-          const bar = el('rect', { x: 92, y: 22, width: 62, height: 24, rx: 4, fill: colourOf('BLUE') });
+          const bar = el('rect', {
+            x: 92,
+            y: 22,
+            width: 62,
+            height: 24,
+            rx: 4,
+            fill: colourOf('BLUE'),
+          });
           const slot = el('rect', { x: 118, y: 26, width: 32, height: 16, rx: 8 });
-          svg.append(bar, paint(slot, { fill: 'var(--surface)', ...outline('var(--text)', 1), 'stroke-dasharray': '2 2' }));
+          svg.append(
+            bar,
+            paint(slot, {
+              fill: 'var(--surface)',
+              ...outline('var(--text)', 1),
+              'stroke-dasharray': '2 2',
+            }),
+          );
           return { x: 134, y: 34 };
         })(),
       ];
   for (const place of places) {
-    const copy = mover(tile(value, 'accent', shared ? 9 : 10, 30).node, inside.x, inside.y);
+    const copy = mover(tile(value, 'accent', shared ? 8 : 10, 26).node, inside.x, inside.y);
     svg.append(copy);
     play(
       copy,
@@ -1779,7 +1919,12 @@ function variablePicture(
         { transform: at(inside.x, inside.y), opacity: 0, offset: 0 },
         { transform: at(inside.x, inside.y), opacity: 0, offset: 0.15 },
         { transform: at(inside.x, inside.y - 4), opacity: 1, offset: 0.2 },
-        { transform: at((inside.x + place.x) / 2, 16), opacity: 1, offset: 0.38, easing: 'ease-in' },
+        {
+          transform: at((inside.x + place.x) / 2, 16),
+          opacity: 1,
+          offset: 0.38,
+          easing: 'ease-in',
+        },
         { transform: at(place.x, place.y), opacity: 1, offset: 0.55 },
         { transform: at(place.x, place.y), opacity: 1, offset: 1 },
       ],
@@ -1792,26 +1937,28 @@ function variablePicture(
 // Blocks of your own
 // ---------------------------------------------------------------------------------------------
 
-/** A "define" block: its top with the name, the blocks inside, its foot; top left at (x, y). */
+/**
+ * A "define" block, plain: its top, room for `inside` blocks, its foot; top left at (x, y).
+ * Returns where the blocks inside go.
+ */
 function defineBlock(
   svg: SVGSVGElement,
   x: number,
   y: number,
   width: number,
-  name: string | null,
   inside: number,
 ): { readonly bars: readonly { x: number; y: number }[] } {
   const accent = (node: SVGElement) => paint(node, { fill: 'var(--accent)' });
   const height = inside * 13 + 4;
   svg.append(
-    accent(el('path', { d: `M${x} ${y + 18} V${y + 8} Q${x} ${y} ${x + 10} ${y} H${x + width - 5} Q${x + width} ${y} ${x + width} ${y + 5} V${y + 18} Z` })),
+    accent(
+      el('path', {
+        d: `M${x} ${y + 18} V${y + 8} Q${x} ${y} ${x + 10} ${y} H${x + width - 5} Q${x + width} ${y} ${x + width} ${y + 5} V${y + 18} Z`,
+      }),
+    ),
     accent(el('rect', { x, y: y + 17, width: 8, height: height + 2 })),
     accent(el('rect', { x, y: y + 18 + height, width: Math.min(width, 44), height: 8, rx: 2 })),
   );
-  if (name) {
-    const fit = fitted(name, width - 12, 10);
-    svg.append(write(fit.text, x + 7, y + 10, fit.size, 'var(--accent-text)', 'start'));
-  }
   const bars = Array.from({ length: inside }, (_, index) => ({
     x: x + 8 + (width - 14) / 2,
     y: y + 20 + 6.5 + index * 13,
@@ -1821,12 +1968,13 @@ function defineBlock(
 
 function definePicture(svg: SVGSVGElement, name: string): void {
   const total = 3600;
-  const { bars } = defineBlock(svg, 6, 10, 66, name, 3);
+  // The blocks inside "define", and the one block they become, with its name.
+  const { bars } = defineBlock(svg, 4, 10, 66, 3);
   bars.forEach((bar, index) => {
     svg.append(placed(blockBar(BAR_COLOURS[index]!, 50), bar.x, bar.y));
   });
-  svg.append(write('→', 86, 49, 15, 'var(--muted)'));
-  const target = { x: 124, y: 49 };
+  svg.append(write('→', 79, 49, 15, 'var(--muted)'));
+  const target = { x: 121, y: 49 };
   bars.forEach((bar, index) => {
     const copy = mover(blockBar(BAR_COLOURS[index]!, 50), bar.x, bar.y);
     svg.append(copy);
@@ -1844,7 +1992,7 @@ function definePicture(svg: SVGSVGElement, name: string): void {
       total,
     );
   });
-  const made = mover(ownBlock(name, 62), target.x, target.y);
+  const made = mover(ownBlock(name, 70, 22), target.x, target.y);
   svg.append(made);
   play(
     made,
@@ -1904,11 +2052,15 @@ function callPicture(svg: SVGSVGElement, name: string | null): void {
   // The one that runs now, pointed at.
   const pointer = el('path', { d: 'M-5 -5 L4 0 L-5 5 Z', class: 'bh-mark' });
   svg.append(pointer);
-  const frames: Keyframe[] = [{ transform: at(38, 38), opacity: 0, offset: 0 }, { transform: at(38, 38), opacity: 0, offset: runs[0]![0] - EDGE }];
+  const frames: Keyframe[] = [
+    { transform: at(38, 38), opacity: 0, offset: 0 },
+    { transform: at(38, 38), opacity: 0, offset: runs[0]![0] - EDGE },
+  ];
   runs.forEach(([start], index) => {
     frames.push({ transform: at(38, 38 + index * 14), opacity: 1, offset: start });
     const next = runs[index + 1];
-    if (next) frames.push({ transform: at(38, 38 + index * 14), opacity: 1, offset: next[0] - EDGE });
+    if (next)
+      frames.push({ transform: at(38, 38 + index * 14), opacity: 1, offset: next[0] - EDGE });
   });
   frames.push({ transform: at(38, 38 + 2 * 14), opacity: 1, offset: 1 });
   play(pointer, frames, total);
@@ -1916,7 +2068,7 @@ function callPicture(svg: SVGSVGElement, name: string | null): void {
 
 function inputPicture(svg: SVGSVGElement, name: string): void {
   const total = 3800;
-  defineBlock(svg, 44, 6, 110, null, 2);
+  defineBlock(svg, 44, 6, 110, 2);
   // The input's name in the define block's top, and the input block inside, where it is used.
   const head = tile(name, 'value', 10, 56);
   const headAt = { x: 154 - 8 - head.width / 2, y: 15 };
@@ -1925,6 +2077,7 @@ function inputPicture(svg: SVGSVGElement, name: string): void {
   const used = tile(name, 'accent', 10, 56);
   const usedAt = { x: 148 - 4 - used.width / 2, y: 39 };
   svg.append(placed(used.node, usedAt.x, usedAt.y));
+  play(used.node, onOff([[0, 0.7]]), total);
   // A block of your own, given a value: the value goes into the input, then to where it is used.
   const call = el('rect', { x: 6, y: 70, width: 58, height: 20, rx: 5 });
   svg.append(paint(call, { fill: 'var(--accent)' }));
@@ -1945,6 +2098,18 @@ function inputPicture(svg: SVGSVGElement, name: string): void {
     ],
     total,
   );
+  // There, the input is the value: "side = 5".
+  const fit = fitted(`${name} =`, usedAt.x - used.width / 2 - 62, 10);
+  const is = write(
+    fit.text,
+    usedAt.x - used.width / 2 - 4,
+    usedAt.y,
+    fit.size,
+    COLOURS.WHITE!,
+    'end',
+  );
+  svg.append(is);
+  play(is, onOff([[0.72, 1]]), total);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1972,10 +2137,10 @@ function draw(svg: SVGSVGElement, scene: DataScene): void {
       controllerValue(svg, scene.input);
       break;
     case 'messageSend':
-      messageSend(svg, scene.message);
+      messageSend(svg, scene.message, scene.quoted);
       break;
     case 'messageWait':
-      messageWait(svg, scene.message);
+      messageWait(svg, scene.message, scene.quoted);
       break;
     case 'messageLast':
       messageLast(svg);
