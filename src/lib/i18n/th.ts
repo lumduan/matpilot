@@ -21,7 +21,8 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'history.redoTitle': 'ทำอีกครั้ง ({key})',
 
   'blockWords.translate': 'แปลเป็นไทย',
-  'blockWords.translateTitle': 'แสดงคำบนบล็อกเป็นภาษาไทย โปรแกรมยังเป็นโปรแกรมเดิม และ Python ก็ยังเหมือนเดิม',
+  'blockWords.translateTitle':
+    'แสดงคำบนบล็อกเป็นภาษาไทย โปรแกรมยังเป็นโปรแกรมเดิม และ Python ก็ยังเหมือนเดิม',
   'blockWords.english': 'กลับเป็นภาษาอังกฤษ',
   'blockWords.englishTitle': 'แสดงคำบนบล็อกเป็นภาษาอังกฤษเหมือนตอนเริ่ม',
   'blocks.dismiss': 'ปิด',

@@ -108,9 +108,7 @@ describe('a Thai text’s quoted blocks, as the blocks are shown', () => {
 
   it('reads a quote broken over lines, as the Docs’ source has them', () => {
     expect(quoteKey('  เมื่อโปรแกรม\n      เริ่ม ')).toBe('เมื่อโปรแกรม เริ่ม');
-    expect(withEnglishBlocks('th', 'ไว้ใต้ “เมื่อโปรแกรมเริ่ม”')).toBe(
-      'ไว้ใต้ “when the program starts”',
-    );
+    expect(withEnglishBlocks('th', 'ไว้ใต้ “เมื่อโปรแกรมเริ่ม”')).toBe('ไว้ใต้ “when the program starts”');
     expect(withEnglishBlocks('th', 'ใต้ “ทำซ้ำ\n   4 ครั้ง”')).toBe('ใต้ “repeat 4 times”');
   });
 
