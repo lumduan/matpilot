@@ -1,0 +1,123 @@
+/**
+ * A block's help card, shown when the pointer rests on a block, in the toolbox or the workspace
+ * (the maintainer's ask of 2026-12-14: an explanation as VS Code shows one for code, in the
+ * language the site shows, with a small moving picture). It takes the place of Blockly's own
+ * tooltip for blocks (`Blockly.Tooltip.setCustomTooltip`): the block's words as it shows them, a
+ * little scene with its own values (./scene.ts, ./draw.ts), what it does and when to use it, and
+ * the Python it makes (./texts.ts). Anything else with a tooltip keeps Blockly's plain one.
+ *
+ * Browser-only: ./editor.ts installs it once.
+ */
+import * as Blockly from 'blockly/core';
+import { drawScene } from './draw';
+import { sceneOf, type SceneSource } from './scene';
+import { blockHelpTexts } from './texts';
+
+/** The class on Blockly's tooltip box while it shows a card (src/app/globals.css). */
+export const HELP_CLASS = 'block-help-tip';
+
+/** A Blockly block read for its scene: its fields, and the number in each input. */
+export function sceneSourceOf(block: Blockly.Block): SceneSource {
+  return {
+    type: block.type,
+    field: (name) => (block.getField(name) ? String(block.getFieldValue(name)) : null),
+    number: (name) => {
+      const child = block.getInputTargetBlock(name);
+      if (!child) return null;
+      for (const input of child.inputList) {
+        for (const field of input.fieldRow) {
+          const value: unknown = field.getValue();
+          if (!field.name || value === null || String(value).trim() === '') continue;
+          const number = Number(value);
+          if (Number.isFinite(number)) return number;
+        }
+      }
+      return null;
+    },
+  };
+}
+
+/** A block's own words as it shows them, a block in one of its holes by its words or "…". */
+export function ownWords(block: Blockly.Block): string {
+  const parts: string[] = [];
+  for (const input of block.inputList) {
+    // A hole for more blocks: its "do" or "else" says nothing of the block itself.
+    if (input.type === Blockly.inputs.inputTypes.STATEMENT) continue;
+    for (const field of input.fieldRow) {
+      // A picture (the category's icon) says nothing here.
+      if (field instanceof Blockly.FieldImage) continue;
+      const text = field.getText().trim();
+      if (text) parts.push(text);
+    }
+    if (input.type === Blockly.inputs.inputTypes.VALUE) {
+      const child = input.connection?.targetBlock();
+      parts.push(child?.isShadow() ? ownWords(child) : '…');
+    }
+  }
+  return parts.join(' ').replace(/\s+/g, ' ').trim();
+}
+
+/** The block a tooltip is for: the block, a field's block, or a picture number's own block. */
+function blockOf(element: unknown): Blockly.Block | null {
+  let block: Blockly.Block | null = null;
+  if (element instanceof Blockly.Block) block = element;
+  else if (element instanceof Blockly.Field) block = element.getSourceBlock();
+  // A number or a dial inside a block explains the block it is in.
+  while (block?.isShadow() && block.getParent()) block = block.getParent();
+  return block;
+}
+
+const node = <K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  className: string,
+  text?: string,
+): HTMLElementTagNameMap[K] => {
+  const made = document.createElement(tag);
+  made.className = className;
+  if (text !== undefined) made.textContent = text;
+  return made;
+};
+
+/** Fills Blockly's tooltip box for `element`: a card for a block, Blockly's words otherwise. */
+export function renderHelp(div: Element, element: unknown): void {
+  const block = blockOf(element);
+  const texts = blockHelpTexts();
+  const words = block ? texts.of(block.type) : null;
+  const scene = block ? sceneOf(sceneSourceOf(block)) : null;
+  if (!block || (!words && !scene)) {
+    div.classList.remove(HELP_CLASS);
+    div.removeAttribute('lang');
+    const text = Blockly.Tooltip.getTooltipOfObject(element);
+    for (const line of text.split('\n')) div.append(node('div', '', line));
+    return;
+  }
+  div.classList.add(HELP_CLASS);
+  div.setAttribute('lang', texts.lang);
+  const card = node('div', 'block-help');
+  if (scene) card.append(drawScene(scene));
+  card.append(node('p', 'block-help-title', ownWords(block)));
+  const said = words ?? { what: Blockly.Tooltip.getTooltipOfObject(element), when: '', python: '' };
+  const paragraph = (label: string, text: string) => {
+    if (!text) return;
+    const line = node('p', 'block-help-text');
+    line.append(node('strong', '', label), ` ${text}`);
+    card.append(line);
+  };
+  paragraph(texts.labels.what, said.what);
+  paragraph(texts.labels.when, said.when);
+  if (said.python) {
+    const code = node('pre', 'block-help-python');
+    code.append(node('code', '', said.python));
+    card.append(node('p', 'block-help-label', texts.labels.python), code);
+  }
+  div.append(card);
+}
+
+let installed = false;
+
+/** Puts the cards in place of Blockly's tooltips for blocks (once for the page). */
+export function installBlockHelp(): void {
+  if (installed) return;
+  installed = true;
+  Blockly.Tooltip.setCustomTooltip((div, element) => renderHelp(div, element));
+}

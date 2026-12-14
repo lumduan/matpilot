@@ -127,6 +127,11 @@ entry in [NOTICE](NOTICE).
     see the other tabs), copy and paste between tabs (`clipboard.ts`), and the Python generator,
     which makes one file per tab with functions plus `setup.py`. Every Pybricks name a block generates
     is cited in `src/lib/blocks/pybricks.ts`; add the citation there before adding a block.
+    A block's help card (`help/`, the maintainer's ask of 2026-12-14) replaces Blockly's tooltip
+    for blocks: Every block's words in the site's language (`help/texts.ts`, the Thai through
+    `useBlockHelp`), its Python, and for the common blocks a small moving picture of the block's
+    own values (`help/scene.ts` picks it, pure and tested; `help/draw.ts` draws it, still when the
+    device asks for less motion); give a new block a scene there when a picture would explain it.
     Blockly is browser-loaded lazily (`editor.ts`); the generator also runs headless in tests,
     where every test program must compile with the real compiler. Keep the detailed blocks: the
     simple blocks sit beside them, not instead of them.

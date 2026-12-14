@@ -12,6 +12,7 @@ import { programWorkspace, type WorkspaceState } from '@/lib/learn/program';
 import type { RobotProfile } from '@/lib/robots/profile';
 import { playCue, primeSound } from '@/lib/sound/player';
 import { currentTheme, subscribeTheme } from '@/lib/theme/store';
+import { useBlockHelp } from './useBlockHelp';
 import { useBlockLanguage } from './useBlockLanguage';
 
 const STILL_LOADING: readonly PythonProblem[] = [
@@ -51,6 +52,8 @@ export function useLevelEditor(
   const generateWith = useRef(generate);
   // The blocks speak English, or the language shown once translated (ADR 0029, step 3, as
   // amended on 2026-12-14: src/lib/i18n/block-words.ts).
+  // The help card on each block speaks the site's language (src/lib/blocks/help/).
+  useBlockHelp();
   const { blockLocale: locale } = useBlockLanguage();
   const latestLocale = useRef(locale);
   useEffect(() => {
