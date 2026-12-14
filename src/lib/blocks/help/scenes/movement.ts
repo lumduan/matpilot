@@ -4,8 +4,10 @@
  * blocks (../draw.ts; the maintainer's ask of 2026-12-14): each shows what its block does, with
  * the block's own values, as "Every block" (../../reference.ts) says it.
  *
- * Lines are drawn on a white mat, as on the real mat, so a black line shows in the dark theme too.
- * A colour sensor that sees a line lights yellow, as in ../draw.ts. The Where am I pictures show
+ * A black line is drawn with a strip of the white mat each side: the stage is the theme's, dark in
+ * the dark theme, and the strip keeps the line seen there (the robot, ticks and numbers stay on the
+ * stage, in the theme's colours). A colour sensor that sees a line lights yellow, as in ../draw.ts.
+ * The Where am I pictures show
  * the mat as a small grid, 2400 × 1200 mm, its corner at the bottom left (x right, y up, facing 0°
  * to the right and 90° up), so the block's numbers land where the mat has them.
  *
@@ -207,7 +209,9 @@ function along(poses: readonly Pose[], from: number, to: number): Keyframe[] {
     const a = poses[index - 1]!;
     const b = poses[index]!;
     // A turn on the spot counts too, so it takes time.
-    lengths.push(lengths[index - 1]! + Math.hypot(b.x - a.x, b.y - a.y) + Math.abs(b.h - a.h) * 0.4);
+    lengths.push(
+      lengths[index - 1]! + Math.hypot(b.x - a.x, b.y - a.y) + Math.abs(b.h - a.h) * 0.4,
+    );
   }
   const total = lengths[lengths.length - 1] || 1;
   return poses.map((p, index) => ({
@@ -233,7 +237,9 @@ function sensorRobot(points: readonly (readonly [number, number])[]): {
   sensors: SVGCircleElement[];
 } {
   const body = robot();
-  const sensors = points.map(([x, y]) => el('circle', { cx: x, cy: y, r: 2.6, class: 'bh-sensor' }));
+  const sensors = points.map(([x, y]) =>
+    el('circle', { cx: x, cy: y, r: 2.6, class: 'bh-sensor' }),
+  );
   body.firstElementChild?.append(...sensors);
   return { body, sensors };
 }
@@ -343,12 +349,20 @@ function lineSet(svg: SVGSVGElement, onLine: number, onMat: number): void {
   const total = 3600;
   // A strip of the mat with a line across it; the robot's sensor reads the mat, then the line.
   svg.append(
-    el('rect', { x: 6, y: 6, width: 96, height: 26, rx: 3, fill: COLOURS.WHITE!, class: 'bh-patch' }),
-    el('rect', { x: 52, y: 6, width: 12, height: 26, fill: COLOURS.LINE! }),
+    el('rect', {
+      x: 6,
+      y: 6,
+      width: 88,
+      height: 26,
+      rx: 3,
+      fill: COLOURS.WHITE!,
+      class: 'bh-patch',
+    }),
+    el('rect', { x: 48, y: 6, width: 12, height: 26, fill: COLOURS.LINE! }),
   );
   const { body, sensors } = sensorRobot([[0, -15]]);
-  const start = placed({ x: 30, y: 22 }, 0, 0, -15);
-  const over = placed({ x: 58, y: 22 }, 0, 0, -15);
+  const start = placed({ x: 26, y: 22 }, 0, 0, -15);
+  const over = placed({ x: 54, y: 22 }, 0, 0, -15);
   svg.append(body);
   play(
     body,
@@ -410,7 +424,7 @@ function lineSet(svg: SVGSVGElement, onLine: number, onMat: number): void {
 
 /** The line the follow pictures follow: gentle curves, flat where a crossing line is. */
 const CROSS_X = 128;
-const curveY = (x: number) => 50 + 9 * Math.cos((2 * Math.PI * (x - CROSS_X)) / 128);
+const curveY = (x: number) => 45 + 9 * Math.cos((2 * Math.PI * (x - CROSS_X)) / 128);
 const curveSlope = (x: number) =>
   -9 * ((2 * Math.PI) / 128) * Math.sin((2 * Math.PI * (x - CROSS_X)) / 128);
 
@@ -439,12 +453,7 @@ function followPoses(from: number, to: number, side: number, front: readonly [nu
   for (let index = 0; index <= steps; index += 1) {
     const at = curveAt(from + ((to - from) * index) / steps);
     poses.push(
-      placed(
-        { x: at.x + at.left.x * side, y: at.y + at.left.y * side },
-        at.h,
-        front[0],
-        front[1],
-      ),
+      placed({ x: at.x + at.left.x * side, y: at.y + at.left.y * side }, at.h, front[0], front[1]),
     );
   }
   return poses;
@@ -575,7 +584,7 @@ const CORNERS: readonly (readonly [number, number])[] = [
 ];
 
 function squareWall(svg: SVGSVGElement, backward: boolean, seconds: number): void {
-  const wall = 140;
+  const wall = 122;
   const y = 38;
   svg.append(el('rect', { x: wall, y: 6, width: 8, height: 70, rx: 2, class: 'bh-wall' }));
   // Square on the wall: facing away from it backing in, or facing it driving in.
@@ -594,7 +603,8 @@ function squareWall(svg: SVGSVGElement, backward: boolean, seconds: number): voi
   const contact = { x: wall, y: corner.y };
   const touch = placed(contact, tilt, cx, cy);
   const way = backward ? -1 : 1;
-  const run = 56;
+  // It starts close to the wall: the block pushes, it does not drive there.
+  const run = 22;
   const start: Pose = {
     x: touch.x - way * run * Math.sin(tilt * DEG),
     y: touch.y + way * run * Math.cos(tilt * DEG),
@@ -604,10 +614,13 @@ function squareWall(svg: SVGSVGElement, backward: boolean, seconds: number): voi
   for (let index = 0; index <= 5; index += 1) {
     pivot.push(placed(contact, tilt + ((square - tilt) * index) / 5, cx, cy));
   }
-  const hold = clamp(seconds, 0.3, 3) * 1000;
-  const total = 2200 + hold + 700;
-  const pressed = 2200 / total;
-  const done = (2200 + hold) / total;
+  // Both wheels push for the block's seconds: back to the wall, flat against it, and on.
+  const rest = 400;
+  const push = clamp(seconds, 0.6, 3) * 1000;
+  const total = rest + push + 800;
+  const pushing = rest / total;
+  const done = (rest + push) / total;
+  const moving = Math.min(1300, push * 0.8) / total;
   svg.append(ghost(start.x, start.y, start.h));
   const body = robot();
   svg.append(body);
@@ -615,30 +628,33 @@ function squareWall(svg: SVGSVGElement, backward: boolean, seconds: number): voi
     body,
     [
       { transform: transformOf(start), offset: 0 },
-      ...along([start, touch], 0.08, 0.5 * pressed + 0.04),
-      ...along(pivot, 0.5 * pressed + 0.08, pressed),
+      ...along([start, touch], pushing, pushing + moving * 0.45),
+      ...along(pivot, pushing + moving * 0.5, pushing + moving),
       { transform: transformOf(flat), offset: 1 },
     ],
     total,
   );
   // The seconds it pushes, filling.
-  const barX = 60;
-  const barWidth = 56;
+  const barX = 70;
+  const barWidth = 52;
   svg.append(
     styled(el('rect', { x: barX, y: 84, width: barWidth, height: 5, rx: 2.5 }), {
       fill: 'var(--border)',
     }),
   );
-  const fill = styled(el('rect', { x: barX, y: 84, width: barWidth, height: 5, rx: 2.5, class: 'bh-block' }), {
-    'transform-box': 'fill-box',
-    'transform-origin': '0 50%',
-  });
+  const fill = styled(
+    el('rect', { x: barX, y: 84, width: barWidth, height: 5, rx: 2.5, class: 'bh-block' }),
+    {
+      'transform-box': 'fill-box',
+      'transform-origin': '0 50%',
+    },
+  );
   svg.append(fill);
   play(
     fill,
     [
       { transform: 'scaleX(0)', offset: 0 },
-      { transform: 'scaleX(0)', offset: pressed },
+      { transform: 'scaleX(0)', offset: pushing },
       { transform: 'scaleX(1)', offset: done },
       { transform: 'scaleX(1)', offset: 1 },
     ],
@@ -710,7 +726,8 @@ function steerPoses(steering: number): Pose[] {
   // Kit's robot's wheels are 31.2 px apart: the middle's radius is half that × (100 − |s|) / |s|.
   const half = 15.6;
   const side = Math.sign(steering) || 1;
-  const radius = steering === 0 ? Infinity : (half * (100 - Math.abs(steering))) / Math.abs(steering);
+  const radius =
+    steering === 0 ? Infinity : (half * (100 - Math.abs(steering))) / Math.abs(steering);
   const room = { width: 104, height: 38 };
   const local = (travel: number): Pose => {
     if (!Number.isFinite(radius)) return { x: 0, y: -travel, h: 0 };
@@ -767,11 +784,7 @@ function steer(svg: SVGSVGElement, steering: number): void {
     );
     const body = robot();
     svg.append(body);
-    play(
-      body,
-      [{ transform: pose(cx, cy, 0) }, { transform: pose(cx, cy, side * 360) }],
-      2400,
-    );
+    play(body, [{ transform: pose(cx, cy, 0) }, { transform: pose(cx, cy, side * 360) }], 2400);
     svg.append(label(said));
     return;
   }
@@ -794,7 +807,9 @@ function steer(svg: SVGSVGElement, steering: number): void {
     travelled += Math.hypot(b.x - a.x, b.y - a.y) + Math.abs(b.h - a.h) * 0.4;
   }
   play(body, along(poses, 0, 1), 1200 + travelled * 11);
-  svg.append(label(said));
+  // The number where the path does not end: at the top when it ends at the bottom right.
+  const last = poses[poses.length - 1]!;
+  svg.append(last.x > 90 && last.y > 46 ? label(said, WIDTH - 8, 16) : label(said));
 }
 
 /** Three short lines behind a robot that moves (in its own drawing: behind is +y). */
@@ -932,11 +947,20 @@ function wheels(svg: SVGSVGElement, wheel: number, track: number): void {
   const leftX = cx - apart / 2;
   const rightX = cx + apart / 2;
   svg.append(
-    el('rect', { x: leftX + 5, y: cy - 16, width: apart - 10, height: 32, rx: 5, class: 'bh-body' }),
+    el('rect', {
+      x: leftX + 5,
+      y: cy - 16,
+      width: apart - 10,
+      height: 32,
+      rx: 5,
+      class: 'bh-body',
+    }),
     el('path', { d: `M${cx} ${cy - 11} l-5 7 h10 Z`, class: 'bh-nose' }),
   );
   for (const x of [leftX, rightX]) {
-    svg.append(el('rect', { x: x - 4, y: cy - size / 2, width: 8, height: size, rx: 2, class: 'bh-wheel' }));
+    svg.append(
+      el('rect', { x: x - 4, y: cy - size / 2, width: 8, height: size, rx: 2, class: 'bh-wheel' }),
+    );
     for (let tread = cy - size / 2 + 5; tread < cy + size / 2 - 3; tread += 7) {
       svg.append(
         styled(el('line', { x1: x - 4, y1: tread, x2: x + 4, y2: tread }), {
@@ -1010,9 +1034,7 @@ function grid(svg: SVGSVGElement): void {
   );
   // The corner the numbers count from: x to the right, y up.
   const corner = { x: GRID.x, y: GRID.y + GRID.height };
-  svg.append(
-    styled(el('circle', { cx: corner.x, cy: corner.y, r: 2.4 }), { fill: 'var(--text)' }),
-  );
+  svg.append(styled(el('circle', { cx: corner.x, cy: corner.y, r: 2.4 }), { fill: 'var(--text)' }));
 }
 
 /** The robot, small for the grid. */
@@ -1289,8 +1311,9 @@ function navDriveTo(svg: SVGSVGElement, x: number, y: number): void {
   const [sx, sy] =
     starts.find((start) => distanceTo(start) >= 700) ??
     starts.reduce((best, next) => (distanceTo(next) > distanceTo(best) ? next : best));
-  const facing = sx < MAT_MM.width / 2 ? 0 : 180;
   const bearing = Math.atan2(ty - sy, tx - sx) / DEG;
+  // Facing along the mat, a good way from the place, so that it is seen to turn first.
+  const facing = Math.round((bearing + 70) / 90) * 90;
   let turn = bearing - facing;
   while (turn > 180) turn -= 360;
   while (turn <= -180) turn += 360;

@@ -59,7 +59,12 @@ describe('the Movement and Where am I blocks’ pictures (2026-12-14)', () => {
   it('reads the toolbox’s own values', () => {
     const states = toolboxStates();
     const of = (type: string) => scene(states.get(type)!);
-    expect(of('mp_line_set')).toEqual({ group: 'movement', kind: 'lineSet', onLine: 10, onMat: 90 });
+    expect(of('mp_line_set')).toEqual({
+      group: 'movement',
+      kind: 'lineSet',
+      onLine: 10,
+      onMat: 90,
+    });
     expect(of('mp_follow_line')).toEqual({
       group: 'movement',
       kind: 'followEdge',
@@ -78,7 +83,11 @@ describe('the Movement and Where am I blocks’ pictures (2026-12-14)', () => {
       backward: true,
       seconds: 1,
     });
-    expect(of('mp_move_start_steering')).toEqual({ group: 'movement', kind: 'steer', steering: 30 });
+    expect(of('mp_move_start_steering')).toEqual({
+      group: 'movement',
+      kind: 'steer',
+      steering: 30,
+    });
     expect(of('mp_move_speed')).toEqual({ group: 'movement', kind: 'speed', percent: 50 });
     expect(of('mp_move_motors')).toEqual({
       group: 'movement',
@@ -116,14 +125,21 @@ describe('the Movement and Where am I blocks’ pictures (2026-12-14)', () => {
       }),
     ).toEqual({ group: 'movement', kind: 'followEdge', edge: 'RIGHT', mm: 450 });
     expect(
-      scene({ type: 'mp_follow_between', fields: { LEFT_PORT: 'C', RIGHT_PORT: 'D' }, inputs: { MM: num(120) } }),
+      scene({
+        type: 'mp_follow_between',
+        fields: { LEFT_PORT: 'C', RIGHT_PORT: 'D' },
+        inputs: { MM: num(120) },
+      }),
     ).toEqual({ group: 'movement', kind: 'followBetween', mm: 120 });
   });
 
   it('reads the line’s numbers, the way to the line or wall, and the seconds', () => {
-    expect(
-      scene({ type: 'mp_line_set', inputs: { ON_LINE: num(15), ON_MAT: num(70) } }),
-    ).toEqual({ group: 'movement', kind: 'lineSet', onLine: 15, onMat: 70 });
+    expect(scene({ type: 'mp_line_set', inputs: { ON_LINE: num(15), ON_MAT: num(70) } })).toEqual({
+      group: 'movement',
+      kind: 'lineSet',
+      onLine: 15,
+      onMat: 70,
+    });
     expect(
       scene({
         type: 'mp_line_up',
@@ -131,7 +147,11 @@ describe('the Movement and Where am I blocks’ pictures (2026-12-14)', () => {
       }),
     ).toEqual({ group: 'movement', kind: 'lineUp', backward: true });
     expect(
-      scene({ type: 'mp_square_wall', fields: { DIRECTION: 'FORWARD' }, inputs: { SECONDS: num(2) } }),
+      scene({
+        type: 'mp_square_wall',
+        fields: { DIRECTION: 'FORWARD' },
+        inputs: { SECONDS: num(2) },
+      }),
     ).toEqual({ group: 'movement', kind: 'squareWall', backward: false, seconds: 2 });
   });
 
@@ -163,9 +183,9 @@ describe('the Movement and Where am I blocks’ pictures (2026-12-14)', () => {
   });
 
   it('reads the Where am I blocks’ lines, numbers and ways', () => {
-    expect(
-      scene({ type: 'mp_nav_line', fields: { AXIS: 'Y' }, inputs: { AT: num(300) } }),
-    ).toEqual({ group: 'movement', kind: 'navLine', axis: 'Y', at: 300 });
+    expect(scene({ type: 'mp_nav_line', fields: { AXIS: 'Y' }, inputs: { AT: num(300) } })).toEqual(
+      { group: 'movement', kind: 'navLine', axis: 'Y', at: 300 },
+    );
     expect(scene({ type: 'mp_nav_where', fields: { WHAT: 'FACING' } })).toEqual({
       group: 'movement',
       kind: 'navWhere',
@@ -186,9 +206,7 @@ describe('the Movement and Where am I blocks’ pictures (2026-12-14)', () => {
   });
 
   it('has no scene for another group’s block', () => {
-    expect(
-      MOVEMENT.pick({ type: 'mp_move', field: () => null, number: () => null }),
-    ).toBeNull();
+    expect(MOVEMENT.pick({ type: 'mp_move', field: () => null, number: () => null })).toBeNull();
   });
 });
 
@@ -207,9 +225,11 @@ describe('drawing the Movement and Where am I pictures', () => {
     { group: g, kind: 'lineUp', backward: true },
     { group: g, kind: 'squareWall', backward: false, seconds: 0 },
     { group: g, kind: 'squareWall', backward: true, seconds: 60 },
-    ...[-100, -99, -60, -5, 0, 1, 30, 50, 95, 100].map(
-      (steering): MovementScene => ({ group: g, kind: 'steer', steering }),
-    ),
+    ...[-100, -99, -60, -5, 0, 1, 30, 50, 95, 100].map((steering): MovementScene => ({
+      group: g,
+      kind: 'steer',
+      steering,
+    })),
     { group: g, kind: 'speed', percent: 0 },
     { group: g, kind: 'speed', percent: 400 },
     { group: g, kind: 'motors', left: 'E', right: 'F' },
@@ -221,7 +241,13 @@ describe('drawing the Movement and Where am I pictures', () => {
       [2400, 1200, 45],
       [-500, 9000, 270],
       [1200, 600, 90],
-    ].map(([x, y, facing]): MovementScene => ({ group: g, kind: 'navStart', x: x!, y: y!, facing: facing! })),
+    ].map(([x, y, facing]): MovementScene => ({
+      group: g,
+      kind: 'navStart',
+      x: x!,
+      y: y!,
+      facing: facing!,
+    })),
     ...[0, 150, 600, 1200, 2250, 2400, 5000].flatMap((at): MovementScene[] => [
       { group: g, kind: 'navLine', axis: 'X', at },
       { group: g, kind: 'navLine', axis: 'Y', at },
@@ -235,9 +261,11 @@ describe('drawing the Movement and Where am I pictures', () => {
       [1200, 600],
       [-100, 5000],
     ].map(([x, y]): MovementScene => ({ group: g, kind: 'navDriveTo', x: x!, y: y! })),
-    ...[0, 90, 180, 270, -45, 725].map(
-      (facing): MovementScene => ({ group: g, kind: 'navFace', facing }),
-    ),
+    ...[0, 90, 180, 270, -45, 725].map((facing): MovementScene => ({
+      group: g,
+      kind: 'navFace',
+      facing,
+    })),
   ];
 
   beforeAll(() => {
