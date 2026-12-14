@@ -110,104 +110,110 @@ async function draw(part: Part, translated: boolean): Promise<string> {
   return renderToStaticMarkup(createElement(await part.load()));
 }
 
-describe('the Thai Docs with the blocks in English, and in Thai (2026-12-14)', () => {
-  it('has the table and the pages to check', () => {
-    expect(BLOCK_QUOTES.length).toBeGreaterThan(100);
-    expect(PARTS.length).toBeGreaterThan(Object.keys(THAI_DOCS).length);
-  });
+// Each page is imported and drawn the first time it is checked: on a busy machine the first can
+// take longer than Vitest's 5 s (it once failed the preview's build so, 2026-12-14).
+describe(
+  'the Thai Docs with the blocks in English, and in Thai (2026-12-14)',
+  { timeout: 60_000 },
+  () => {
+    it('has the table and the pages to check', () => {
+      expect(BLOCK_QUOTES.length).toBeGreaterThan(100);
+      expect(PARTS.length).toBeGreaterThan(Object.keys(THAI_DOCS).length);
+    });
 
-  it.each(PARTS.map((part) => [part.name, part] as const))(
-    '%s quotes each block in English while the blocks are English',
-    async (_, part) => {
-      const thai = await draw(part, true);
-      const english = await draw(part, false);
-      const table = new Set(BLOCK_QUOTES);
-      // No quote of a block stays in Thai.
-      expect(quotesOf(english).filter((quote) => table.has(quote))).toEqual([]);
-      // Each Thai quote of a block is its English instead.
-      const shown = new Set(quotesOf(english));
-      const missing = quotesOf(thai)
-        .filter((quote) => table.has(quote))
-        .filter((quote) => !shown.has(quoteKey(TABLE[quote]!)));
-      expect(missing).toEqual([]);
-    },
-  );
+    it.each(PARTS.map((part) => [part.name, part] as const))(
+      '%s quotes each block in English while the blocks are English',
+      async (_, part) => {
+        const thai = await draw(part, true);
+        const english = await draw(part, false);
+        const table = new Set(BLOCK_QUOTES);
+        // No quote of a block stays in Thai.
+        expect(quotesOf(english).filter((quote) => table.has(quote))).toEqual([]);
+        // Each Thai quote of a block is its English instead.
+        const shown = new Set(quotesOf(english));
+        const missing = quotesOf(thai)
+          .filter((quote) => table.has(quote))
+          .filter((quote) => !shown.has(quoteKey(TABLE[quote]!)));
+        expect(missing).toEqual([]);
+      },
+    );
 
-  it('names each block and category in Bk and Bw as the blocks read', async () => {
-    const sources = readdirSync(HERE)
-      .filter((name) => name.endsWith('.tsx'))
-      .map((name) => readFileSync(join(HERE, name), 'utf8'))
-      .join('\n');
-    const names = (tag: 'Bk' | 'Bw') =>
-      [
-        ...sources.matchAll(
-          new RegExp(`<${tag}\\s+en="([^"]*)"(\\s+spaced)?\\s*>([\\s\\S]*?)</${tag}>`, 'g'),
-        ),
-      ].map((match) => ({
-        en: match[1]!,
-        thai: match[3]!.replace(/\s+/g, ' ').trim(),
-      }));
-    const bold = names('Bk');
-    const plain = names('Bw');
-    expect(bold.length).toBeGreaterThan(40);
-    expect(plain.length).toBeGreaterThan(4);
+    it('names each block and category in Bk and Bw as the blocks read', async () => {
+      const sources = readdirSync(HERE)
+        .filter((name) => name.endsWith('.tsx'))
+        .map((name) => readFileSync(join(HERE, name), 'utf8'))
+        .join('\n');
+      const names = (tag: 'Bk' | 'Bw') =>
+        [
+          ...sources.matchAll(
+            new RegExp(`<${tag}\\s+en="([^"]*)"(\\s+spaced)?\\s*>([\\s\\S]*?)</${tag}>`, 'g'),
+          ),
+        ].map((match) => ({
+          en: match[1]!,
+          thai: match[3]!.replace(/\s+/g, ' ').trim(),
+        }));
+      const bold = names('Bk');
+      const plain = names('Bw');
+      expect(bold.length).toBeGreaterThan(40);
+      expect(plain.length).toBeGreaterThan(4);
 
-    const pages = PARTS.filter((part) => part.name.startsWith('/'));
-    let thai = '';
-    let english = '';
-    for (const page of pages) {
-      thai += await draw(page, true);
-      english += await draw(page, false);
-    }
-    const count = (html: string, text: string) => html.split(text).length - 1;
-    const byName = new Map<string, number>();
-    for (const { en, thai: name } of bold) {
-      expect(english, en).toContain(`<strong>${escape(en)}</strong>`);
-      // A name with a value in it ({STALL_STRENGTH_DEFAULT}) is drawn with the value.
-      if (/[{<]/.test(name)) continue;
-      expect(thai, name).toContain(`<strong>${escape(name)}</strong>`);
-      byName.set(name, (byName.get(name) ?? 0) + 1);
-    }
-    for (const [name, times] of byName) {
-      const strong = `<strong>${escape(name)}</strong>`;
-      if (BOLD_ELSEWHERE.has(name)) {
-        // The block's name is gone, the button of the same word stays.
-        expect(count(thai, strong) - count(english, strong), name).toBe(times);
-      } else {
-        // No page names this block in bold in Thai while the blocks are English: a new one
-        // needs a Bk.
-        expect(count(english, strong), name).toBe(0);
+      const pages = PARTS.filter((part) => part.name.startsWith('/'));
+      let thai = '';
+      let english = '';
+      for (const page of pages) {
+        thai += await draw(page, true);
+        english += await draw(page, false);
       }
-    }
-    for (const { en } of plain) expect(english, en).toContain(escape(en));
-  });
+      const count = (html: string, text: string) => html.split(text).length - 1;
+      const byName = new Map<string, number>();
+      for (const { en, thai: name } of bold) {
+        expect(english, en).toContain(`<strong>${escape(en)}</strong>`);
+        // A name with a value in it ({STALL_STRENGTH_DEFAULT}) is drawn with the value.
+        if (/[{<]/.test(name)) continue;
+        expect(thai, name).toContain(`<strong>${escape(name)}</strong>`);
+        byName.set(name, (byName.get(name) ?? 0) + 1);
+      }
+      for (const [name, times] of byName) {
+        const strong = `<strong>${escape(name)}</strong>`;
+        if (BOLD_ELSEWHERE.has(name)) {
+          // The block's name is gone, the button of the same word stays.
+          expect(count(thai, strong) - count(english, strong), name).toBe(times);
+        } else {
+          // No page names this block in bold in Thai while the blocks are English: a new one
+          // needs a Bk.
+          expect(count(english, strong), name).toBe(0);
+        }
+      }
+      for (const { en } of plain) expect(english, en).toContain(escape(en));
+    });
 
-  it('draws each page as it is when the blocks are Thai', async () => {
-    const draws = async () => {
-      const out: string[] = [];
-      for (const part of PARTS) out.push(await draw(part, true));
-      return out;
-    };
-    const shown = await draws();
-    // The same pages with nothing to choose: the Thai words, as they were before the choice.
-    vi.resetModules();
-    vi.doMock('../BlockQuotes', () => ({
-      BlockQuotes: ({ children }: { children: ReactNode }) =>
-        createElement(Fragment, null, ...Children.toArray(children)),
-      Bk: ({ children }: { children: ReactNode }) => createElement('strong', null, children),
-      Bw: ({ children }: { children: ReactNode }) =>
-        createElement(Fragment, null, ...Children.toArray(children)),
-      useByBlocks: () => (_en: string, th: string) => th,
-      useBlocksTranslated: () => true,
-    }));
-    try {
-      expect(await draws()).toEqual(shown);
-    } finally {
-      vi.doUnmock('../BlockQuotes');
+    it('draws each page as it is when the blocks are Thai', async () => {
+      const draws = async () => {
+        const out: string[] = [];
+        for (const part of PARTS) out.push(await draw(part, true));
+        return out;
+      };
+      const shown = await draws();
+      // The same pages with nothing to choose: the Thai words, as they were before the choice.
       vi.resetModules();
-    }
-  });
-});
+      vi.doMock('../BlockQuotes', () => ({
+        BlockQuotes: ({ children }: { children: ReactNode }) =>
+          createElement(Fragment, null, ...Children.toArray(children)),
+        Bk: ({ children }: { children: ReactNode }) => createElement('strong', null, children),
+        Bw: ({ children }: { children: ReactNode }) =>
+          createElement(Fragment, null, ...Children.toArray(children)),
+        useByBlocks: () => (_en: string, th: string) => th,
+        useBlocksTranslated: () => true,
+      }));
+      try {
+        expect(await draws()).toEqual(shown);
+      } finally {
+        vi.doUnmock('../BlockQuotes');
+        vi.resetModules();
+      }
+    });
+  },
+);
 
 describe('englishBlocks', () => {
   const [thai, english] = Object.entries(TABLE).find(([key]) => THAI.test(key))!;
