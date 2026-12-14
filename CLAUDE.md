@@ -134,7 +134,9 @@ entry in [NOTICE](NOTICE).
     group in `help/scenes/`, drawn with `help/kit.ts`; still when the device asks for less motion;
     no words in a picture). **A new block needs a picture**: `help/all.test.ts` fails until its
     group draws it; see the pictures with `scripts/help-pictures/` (build.mjs, shoot.py).
-    Blockly is browser-loaded lazily (`editor.ts`); the generator also runs headless in tests,
+    Blockly is browser-loaded lazily (`editor.ts`): no page may import it, or a module that
+    does, statically (`src/app/page-imports.test.ts`), so a block-type name that code outside
+    the editor needs goes in `names.ts`, which imports nothing. The generator also runs headless in tests,
     where every test program must compile with the real compiler. Keep the detailed blocks: the
     simple blocks sit beside them, not instead of them.
   - `src/lib/blocks/from-python/`: the Python of a tab turned back into its blocks
@@ -301,8 +303,12 @@ entry in [NOTICE](NOTICE).
     languages and the automatic choice (`locales.ts`: Thai on a device that keeps Thailand's time or
     puts Thai first, else English; the language button's choice wins), the words (`en.ts` is the
     source; `th.ts` must have every key, `words.test.ts` checks the keys and `{slots}`), and the
-    choice kept in this browser (`store.ts`, through `useLocale`). In a translated part (ADR 0029
-    D5), a new string goes in both tables and the page takes it from `useWords()` or `<Say k>`.
+    choice kept in this browser (`store.ts`, through `useLocale`), and a Thai visitor's first
+    view (`first-paint.ts`: the root layout's head script hides the built English words until
+    the Thai ones are drawn, at most 3 s; a part that loads its Thai later holds them back with
+    `useHoldWords`, as `useLevelTexts` does, or `useHoldWordsUntil`, as `DocsMain` does). In a
+    translated part (ADR 0029 D5), a new string goes in both tables and the page takes it from
+    `useWords()` or `<Say k>`.
     The repo's browser tools keep UTC (`docs_pictures.Page`), so they see the English site.
     The Learn levels' own words in Thai are `src/lib/learn/texts/th/<unit>.json` (through
     `useLevelTexts`): **when you change a level's words, change its Thai too**; `texts.test.ts`

@@ -44,7 +44,7 @@ import { navTrace } from '@/lib/sim/nav-trace';
 import { playEffect } from '@/lib/sound/player';
 import { StepBar, StepValues, type StepValueRow } from './StepBar';
 import { TapeView } from './TapeView';
-import { TASKS_BLOCK } from '@/lib/blocks/tasks';
+import { TASKS_BLOCK } from '@/lib/blocks/names';
 import type { SimEnd, SimResult } from '@/lib/sim/runner';
 import {
   momentAt,

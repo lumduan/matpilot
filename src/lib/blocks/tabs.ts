@@ -10,13 +10,14 @@
  */
 import * as Blockly from 'blockly/core';
 import { pythonGenerator } from 'blockly/python';
+import { MAIN_TAB_ID } from './names';
 import { MAIN_TAB_NAME, MAX_TABS, refuse, type Refusal } from './program-file';
 
 /** The tab the program starts in (it cannot be renamed or closed), and the most tabs. */
 export { MAIN_TAB_NAME, MAX_TABS };
 
-/** The main tab's id (other tabs get a random id when they are made). */
-export const MAIN_TAB_ID = 'main';
+/** The main tab's id (other tabs get a random id when they are made), in ./names.ts. */
+export { MAIN_TAB_ID };
 
 /** The module that holds the ports, devices and helpers every tab uses (multi-file programs). */
 export const SETUP_MODULE = 'setup';

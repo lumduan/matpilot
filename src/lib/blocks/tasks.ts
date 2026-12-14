@@ -43,8 +43,10 @@ import {
   usageMark,
   usedSince,
 } from './generator-context';
+import { TASKS_BLOCK } from './names';
 
-export const TASKS_BLOCK = 'mp_at_once';
+/** The block's type, named in ./names.ts, which needs no Blockly. */
+export { TASKS_BLOCK };
 
 export const MIN_PARTS = 2;
 export const MAX_PARTS = 4;

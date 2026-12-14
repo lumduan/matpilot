@@ -5,7 +5,7 @@ import type { EditorHandle, EditorHistory } from '@/lib/blocks/editor';
 import type { PythonProblem } from '@/lib/blocks/from-python/tab';
 import type { GenerateOptions, GeneratedProgram } from '@/lib/blocks/generator';
 import { MAIN_TAB_NAME } from '@/lib/blocks/program-file';
-import { MAIN_TAB_ID } from '@/lib/blocks/tabs';
+import { MAIN_TAB_ID } from '@/lib/blocks/names';
 import { startWorkspace, type Level } from '@/lib/learn/level';
 import { levelOffered } from '@/lib/learn/offered';
 import { programWorkspace, type WorkspaceState } from '@/lib/learn/program';

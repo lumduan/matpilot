@@ -207,6 +207,22 @@ main {
   flex: 1;
 }
 
+/*
+ * A Thai visitor's first view (src/lib/i18n/first-paint.ts): while the head script's
+ * data-words-wait is on <html>, the built page's English words are drawn transparent, until the
+ * page draws them in Thai (at most 3 s). Only the letters: `color` stays, so the frame, its
+ * backgrounds, borders, pictures and icons (currentColor) are drawn as usual.
+ */
+html[data-words-wait] body,
+html[data-words-wait] body *,
+html[data-words-wait] body *::before,
+html[data-words-wait] body *::after,
+html[data-words-wait] body ::placeholder {
+  -webkit-text-fill-color: transparent !important;
+  text-shadow: none !important;
+  text-decoration-color: transparent !important;
+}
+
 h1,
 h2,
 h3 {

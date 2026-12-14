@@ -27,12 +27,10 @@ import { Order, pythonGenerator } from 'blockly/python';
 import { icon } from './fields/images';
 import { INDENT, RADIO, arg, blockProblem, need, radioName } from './generator-context';
 import { blockText } from './language';
+import { MESSAGE_BLOCKS } from './names';
 
-export const MESSAGE_BLOCKS = {
-  send: 'mp_message_send',
-  wait: 'mp_message_wait',
-  last: 'mp_message_last',
-} as const;
+/** The blocks' types, named in ./names.ts, which needs no Blockly. */
+export { MESSAGE_BLOCKS };
 
 export const MESSAGE_STYLE = 'mp_message_blocks';
 
