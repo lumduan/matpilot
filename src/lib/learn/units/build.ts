@@ -103,4 +103,6 @@ export const BUILD: Unit = {
   title: 'Build your robot',
   about: 'Build the claw robot from its steps, and plug in its motors and sensors.',
   levels,
+  // Only for a child with the real robot: Start begins at level 1-1 (ADR 0031, D1).
+  optional: true,
 };

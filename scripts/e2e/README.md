@@ -20,6 +20,7 @@ not part of `pnpm test` or CI: they need a browser and a served build. Each prin
 | `robots_camera.py`      | The Robots page's 3D view of a model (src/lib/ldraw/model-camera.ts, 2026-12-11), with the example claw robot at a laptop's and a phone's width: after zooming as far out as it goes, turning the model and dragging the view far off every way, the model is still a good size and the middle of the view is on it; Put the view back returns the view to where it started                                                                                                                                                                                                      |
 | `language.py`           | The site's language (ADR 0029): English on a device that keeps UTC and Thai on one that keeps Thailand's time, by itself (the top bar, the home page, the Learn map and a level's buttons, `<html lang>`); the language button changes it and the choice is kept after a reload; the blocks start in English on a Thai page and its แปลเป็นไทย button shows them in Thai and back, a level's hint quoting them as shown, and an English page has no such button (2026-12-14); at a phone's width the button is in the top bar and nothing scrolls sideways; no page errors        |
 | `sounds_and_history.py` | The sounds (src/lib/sound/), counted in the page's Web Audio: typing a number on a block clicks and the top bar's switch silences it; the typed number dark on white with a pale yellow selection in both colour schemes; a block dragged in snaps with a click; a Learn level's Undo and Redo placed clear of Blockly's buttons, the level's own blocks and the Python at three widths on two levels, taking the block out and back, silently; Run's beep, the motors while the run plays and the result's sound; the Success or Try again sign; Motor sound muting Watch again |
+| `learn_start_keep.py`   | Where a child starts and keeping their work ([ADR 0031](../../docs/adr/0031-learners-and-keeping-work.md)): Start opens 1-1 and unit 0 is optional; Carry on after a run and after unit 1; learners (the old progress is the first one's, add, switch, rename, remove asked first), the certificate and progress file named; Back up everything, then Restore into a cleared browser (learners, a robot, the example mat and its path); the notice when nothing is kept; persist() asked once; the map in both languages, themes and three sizes                                 |
 
 `language.py` also checks a Thai visitor's first view (U7 of the review of 2026-12-14,
 `src/lib/i18n/first-paint.ts`): with the CPU slowed 4x, the home page, the Learn map, a level and
@@ -43,6 +44,7 @@ python3 scripts/e2e/learn_parking.py http://127.0.0.1:3399
 python3 scripts/e2e/learn_tables.py http://127.0.0.1:3399
 python3 scripts/e2e/learn_level_tools.py http://127.0.0.1:3399
 python3 scripts/e2e/learn_step_through.py http://127.0.0.1:3399
+python3 scripts/e2e/learn_start_keep.py http://127.0.0.1:3399
 python3 scripts/e2e/sounds_and_history.py http://127.0.0.1:3399
 python3 scripts/e2e/learn_camera.py http://127.0.0.1:3399
 python3 scripts/e2e/robots_camera.py http://127.0.0.1:3399
@@ -53,7 +55,7 @@ python3 scripts/e2e/offline.py out   # serves its own copy, see above
 ```
 
 Each starts its own browser with a fresh profile, so it never touches anyone's programs. The
-DevTools port is `E2E_PORT` (9361, 9363, 9364, 9365, 9366, 9367, 9368, 9369 and 9370 by default); screenshots go to `E2E_SHOTS`, or a new
+DevTools port is `E2E_PORT` (9361, 9363, 9364, 9365, 9366, 9367, 9368, 9369, 9370 and 9372 by default); screenshots go to `E2E_SHOTS`, or a new
 temporary folder, never into the repository.
 
 To check the preview image's security headers too, serve the image instead of `out/`

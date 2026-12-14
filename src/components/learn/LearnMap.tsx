@@ -8,7 +8,7 @@ import { LanguageNote } from '@/components/LanguageNote';
 import { useLearnProgress } from '@/hooks/useLearn';
 import { useWords } from '@/hooks/useLocale';
 import type { WordKey } from '@/lib/i18n/words';
-import { LEVELS, UNITS, levelNumber } from '@/lib/learn/course';
+import { LEVELS, OPTIONAL_LEVELS, UNITS, levelNumber } from '@/lib/learn/course';
 import {
   MAX_PROGRESS_FILE_BYTES,
   levelProgress,
@@ -16,7 +16,9 @@ import {
   passedCount,
   unitResult,
 } from '@/lib/learn/progress';
+import { BackupPanel } from './BackupPanel';
 import { Certificate } from './Certificate';
+import { LearnersPicker } from './LearnersPicker';
 import { LevelThumb } from './LevelThumb';
 import { OwnLevels } from './OwnLevels';
 import { Stars } from './Stars';
@@ -26,10 +28,11 @@ import { shownLevel } from '@/lib/learn/texts';
 
 /**
  * The Learn course's map (ADR 0022): its units in order, each level a bubble with its stars, and
- * the next level to do marked. Every level can be opened; nothing is locked.
+ * the next level to do marked. Every level can be opened; nothing is locked. Who is learning, each
+ * with their own progress, and the backup of everything are at its top (ADR 0031).
  */
 export function LearnMap() {
-  const { progress, loaded, saveFile, loadFile } = useLearnProgress();
+  const { progress, loaded, saveFile, loadFile, learner } = useLearnProgress();
   const words = useWords();
   const levelTexts = useLevelTexts();
   const [fileNote, setFileNote] = useState<{ ok: boolean; text: string } | null>(null);
@@ -54,7 +57,8 @@ export function LearnMap() {
       result.ok
         ? {
             ok: true,
-            text: words('learn.loaded', {
+            text: words('learn.loadedInto', {
+              name: learner.name.trim() || words('learners.this'),
               file: file.name,
               count:
                 passedCount(result.progress) === 1
@@ -65,10 +69,12 @@ export function LearnMap() {
         : { ok: false, text: result.message },
     );
   };
+  // Start begins at level 1-1; Carry on goes on from the level last played (ADR 0031, D1).
   const current = loaded
     ? nextToDo(
         progress,
         LEVELS.map((level) => level.id),
+        OPTIONAL_LEVELS,
       )
     : null;
   const passed = LEVELS.filter((level) => levelProgress(progress, level.id).passed).length;
@@ -83,6 +89,7 @@ export function LearnMap() {
           <h2>{words('learn.title')}</h2>
           <p>{words('learn.intro')}</p>
           <LanguageNote />
+          <LearnersPicker />
           <p className="field-hint" data-testid="learn-count">
             {words('learn.count', { passed, total: LEVELS.length })}
           </p>
@@ -92,7 +99,9 @@ export function LearnMap() {
               className="button button-primary"
               data-testid="learn-continue"
             >
-              {passed === 0 ? words('learn.start') : words('learn.carryOn')}
+              {passed === 0 && progress.last === undefined
+                ? words('learn.start')
+                : words('learn.carryOn')}
             </Link>
           )}
           <div className="learn-progress-file">
@@ -135,12 +144,22 @@ export function LearnMap() {
               {fileNote.text}
             </p>
           )}
+          <BackupPanel />
         </section>
         {UNITS.map((unit) => (
-          <section key={unit.id} className="learn-unit-row" aria-labelledby={`unit-${unit.id}`}>
+          <section
+            key={unit.id}
+            className={`learn-unit-row${unit.optional ? ' learn-unit-optional' : ''}`}
+            aria-labelledby={`unit-${unit.id}`}
+          >
             <h3 id={`unit-${unit.id}`}>
               <span className="learn-unit-number">{unit.number}</span>{' '}
               {words(`unit.${unit.id}.title` as WordKey)}
+              {unit.optional && (
+                <span className="learn-unit-progress" data-testid={`learn-optional-${unit.id}`}>
+                  {words('learn.optional')}
+                </span>
+              )}
               {unit.levels.length > 0 && (
                 <UnitProgress
                   done={
@@ -167,6 +186,11 @@ export function LearnMap() {
               )}
             </h3>
             <p className="learn-unit-about">{words(`unit.${unit.id}.about` as WordKey)}</p>
+            {unit.optional && (
+              <p className="learn-optional-note" data-testid={`learn-optional-note-${unit.id}`}>
+                <Icon name="robot" /> {words('learn.optionalNote')}
+              </p>
+            )}
             {unit.levels.length === 0 ? (
               <p className="learn-coming">{words('learn.coming')}</p>
             ) : (

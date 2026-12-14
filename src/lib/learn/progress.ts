@@ -6,6 +6,13 @@ import type { WorkspaceState } from './program';
 
 export const PROGRESS_KEY = 'matpilot.learn.progress.v1';
 
+/**
+ * Where the name on the certificates was kept, in this browser only, before learners (ADR 0031):
+ * the first learner's name comes from it.
+ */
+export const NAME_KEY = 'matpilot.learn.name.v1';
+export const MAX_NAME_LENGTH = 40;
+
 export interface LevelProgress {
   readonly passed: boolean;
   /** The best stars so far, 0 to 3. */
@@ -18,6 +25,11 @@ export interface LevelProgress {
 
 export interface Progress {
   readonly levels: Readonly<Record<string, LevelProgress>>;
+  /**
+   * The level last played (run, or passed), where Carry on starts from (ADR 0031, D1). Absent
+   * before anything is played, and in progress kept before 2026-12-15.
+   */
+  readonly last?: string;
 }
 
 export const NO_PROGRESS: Progress = { levels: {} };
@@ -44,7 +56,11 @@ export function readProgress(value: unknown): Progress {
       program: isObject(each.program) ? (each.program as WorkspaceState) : null,
     };
   }
-  return { levels };
+  return typeof value.last === 'string' &&
+    value.last.length > 0 &&
+    !(value.last in Object.prototype)
+    ? { levels, last: value.last }
+    : { levels };
 }
 
 /** A level's progress, by the level's own key only: never something every object has. */
@@ -54,15 +70,21 @@ export const levelProgress = (progress: Progress, id: string): LevelProgress =>
 /** The program left in a level. */
 export function withProgram(progress: Progress, id: string, program: WorkspaceState): Progress {
   return {
+    ...progress,
     levels: { ...progress.levels, [id]: { ...levelProgress(progress, id), program } },
   };
 }
+
+/** The level just played (Run was pressed in it): Carry on starts from it (ADR 0031, D1). */
+export const withPlayed = (progress: Progress, id: string): Progress =>
+  progress.last === id ? progress : { ...progress, last: id };
 
 /** A passing run: the best stars stay, and the fewest blocks with them. */
 export function withPass(progress: Progress, id: string, stars: number, blocks: number): Progress {
   const was = levelProgress(progress, id);
   const better = stars > was.stars || (stars === was.stars && (was.blocks ?? Infinity) > blocks);
   return {
+    last: id,
     levels: {
       ...progress.levels,
       [id]: {
@@ -75,9 +97,31 @@ export function withPass(progress: Progress, id: string, stars: number, blocks: 
   };
 }
 
-/** The first level, in the course's order, not yet passed: where to carry on. */
-export function nextToDo(progress: Progress, ids: readonly string[]): string | null {
-  return ids.find((id) => !levelProgress(progress, id).passed) ?? null;
+/**
+ * Where Start and Carry on go (ADR 0031, D1), from the course's levels in order and those of its
+ * optional units (unit 0, Build your robot, which needs the real robot):
+ * - the level last played, when it is not passed yet: the child was in the middle of it;
+ * - else the first level after it not yet passed;
+ * - else, and when nothing has been played, the first level not yet passed, from the start.
+ * An optional unit's level is chosen only after the last one played was in it: Start begins at
+ * level 1-1, and Carry on never goes back to the real-robot levels. `null` when every level is
+ * passed.
+ */
+export function nextToDo(
+  progress: Progress,
+  ids: readonly string[],
+  optional: ReadonlySet<string> = new Set(),
+): string | null {
+  const open = (id: string) => !levelProgress(progress, id).passed;
+  const last = progress.last;
+  const at = last === undefined ? -1 : ids.indexOf(last);
+  if (at >= 0 && last !== undefined) {
+    if (open(last)) return last;
+    const inOptional = optional.has(last);
+    const after = ids.slice(at + 1).find((id) => open(id) && (inOptional || !optional.has(id)));
+    if (after) return after;
+  }
+  return ids.find((id) => open(id) && !optional.has(id)) ?? null;
 }
 
 /** A progress file, to keep it safe or carry it to another computer (ADR 0022). */
@@ -86,16 +130,54 @@ export const PROGRESS_FILE_NAME = 'matpilot-learn-progress.json';
 /** Larger than any real progress file (a program per level). */
 export const MAX_PROGRESS_FILE_BYTES = 5_000_000;
 
-export function progressFileText(progress: Progress, savedAt: string): string {
+/**
+ * A name made safe for a file name, as a program's is (../blocks/program-file.ts): no path
+ * separators, characters Windows refuses or control characters, no leading dots. Letters in any
+ * script (Thai too) and spaces stay.
+ */
+export const fileSafeName = (name: string): string =>
+  Array.from(
+    name
+      .replace(/[\u0000-\u001f\u007f/\\:*?"<>|]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .replace(/^\.+/, '')
+      .trim(),
+  )
+    .slice(0, MAX_NAME_LENGTH)
+    .join('')
+    .trim();
+
+/** The progress file's name: the learner's in it, when they have one (ADR 0031, D4). */
+export function progressFileName(learner: string): string {
+  const name = fileSafeName(learner);
+  return name ? `matpilot-learn-progress-${name}.json` : PROGRESS_FILE_NAME;
+}
+
+/** The file's text; `learner` names whose progress it is (ADR 0031, D4), when they have a name. */
+export function progressFileText(progress: Progress, savedAt: string, learner = ''): string {
+  const name = learner.trim().slice(0, MAX_NAME_LENGTH);
   return `${JSON.stringify(
-    { format: PROGRESS_FILE_FORMAT, version: 1, savedAt, levels: progress.levels },
+    {
+      format: PROGRESS_FILE_FORMAT,
+      version: 1,
+      savedAt,
+      ...(name ? { learner: name } : {}),
+      ...(progress.last !== undefined ? { last: progress.last } : {}),
+      levels: progress.levels,
+    },
     null,
     2,
   )}\n`;
 }
 
 export type ParsedProgressFile =
-  | { readonly ok: true; readonly progress: Progress }
+  | {
+      readonly ok: true;
+      readonly progress: Progress;
+      /** Whose progress it is, when the file says (ADR 0031, D4); '' when it does not. */
+      readonly learner: string;
+    }
   | { readonly ok: false; readonly message: string };
 
 export function parseProgressFile(text: string): ParsedProgressFile {
@@ -115,7 +197,11 @@ export function parseProgressFile(text: string): ParsedProgressFile {
         'This file was saved by a newer MatPilot. Reload the page to update, then try again.',
     };
   }
-  return { ok: true, progress: readProgress(data) };
+  return {
+    ok: true,
+    progress: readProgress(data),
+    learner: typeof data.learner === 'string' ? data.learner.trim().slice(0, MAX_NAME_LENGTH) : '',
+  };
 }
 
 /**
@@ -143,7 +229,8 @@ export function mergeProgress(mine: Progress, theirs: Progress): Progress {
       program: own.program ?? other.program,
     };
   }
-  return { levels };
+  const last = mine.last ?? theirs.last;
+  return last === undefined ? { levels } : { levels, last };
 }
 
 /** How many levels are passed. */
@@ -171,7 +258,3 @@ export function unitResult(progress: Progress, ids: readonly string[]): UnitResu
     done: ids.length > 0 && passed === ids.length,
   };
 }
-
-/** Where the name on the certificates is kept, in this browser only. */
-export const NAME_KEY = 'matpilot.learn.name.v1';
-export const MAX_NAME_LENGTH = 40;

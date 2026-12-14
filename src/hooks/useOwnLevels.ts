@@ -84,6 +84,41 @@ function write(levels: readonly OwnLevel[]): boolean {
   return true;
 }
 
+/** A new level's id, not taken here. */
+function freeId(): string {
+  const taken = getSnapshot().levels.map((level) => level.id);
+  let id = newOwnId();
+  while (taken.includes(id)) id = newOwnId();
+  return id;
+}
+
+/** The levels made here (for a backup, ADR 0031 D5). */
+export const storedOwnLevels = (): readonly OwnLevel[] => getSnapshot().levels;
+
+/**
+ * A level read from a file (or a backup, ADR 0031 D5) kept here: its proof run again (D11), then
+ * placed as D8 says.
+ */
+export async function importOwnLevel(level: OwnLevel): Promise<Imported> {
+  const checked = await checkLoadedProof(level);
+  // Read after the check: the list may have changed while it ran.
+  const before = getSnapshot().levels;
+  const placed = placeLoaded(before, checked.level, freeId);
+  const changedHere =
+    placed.ok &&
+    (placed.levels.length !== before.length || placed.levels.some((each, k) => each !== before[k]));
+  if (placed.ok && changedHere && !write(placed.levels)) {
+    return { ok: false, message: say(NOT_KEPT), said: NOT_KEPT };
+  }
+  if (!placed.ok) return placed;
+  // The same level here, solved by its maker here, keeps its own proof.
+  const keptOwn = checked.dropped && placed.was === 'same' && isProved(placed.level);
+  return {
+    ...placed,
+    proof: keptOwn ? { key: 'own.proof.keptOwn' } : checked.note,
+  };
+}
+
 export interface OwnLevelsStore {
   readonly loaded: boolean;
   readonly levels: readonly OwnLevel[];
@@ -114,12 +149,7 @@ export function useOwnLevels(): OwnLevelsStore {
   const remove = useCallback((id: string) => {
     write(withoutOwnLevel(getSnapshot().levels, id));
   }, []);
-  const newId = useCallback(() => {
-    const taken = getSnapshot().levels.map((level) => level.id);
-    let id = newOwnId();
-    while (taken.includes(id)) id = newOwnId();
-    return id;
-  }, []);
+  const newId = useCallback(() => freeId(), []);
   const fileText = useCallback(
     (level: OwnLevel) => levelFileText(level, new Date().toISOString()),
     [],
@@ -132,31 +162,11 @@ export function useOwnLevels(): OwnLevelsStore {
     },
     [fileText],
   );
-  const importText = useCallback(
-    async (text: string): Promise<Imported> => {
-      const read = parseLevelFile(text);
-      if (!read.ok) return read;
-      const checked = await checkLoadedProof(read.level);
-      // Read after the check: the list may have changed while it ran.
-      const before = getSnapshot().levels;
-      const placed = placeLoaded(before, checked.level, newId);
-      const changedHere =
-        placed.ok &&
-        (placed.levels.length !== before.length ||
-          placed.levels.some((level, k) => level !== before[k]));
-      if (placed.ok && changedHere && !write(placed.levels)) {
-        return { ok: false, message: say(NOT_KEPT), said: NOT_KEPT };
-      }
-      if (!placed.ok) return placed;
-      // The same level here, solved by its maker here, keeps its own proof.
-      const keptOwn = checked.dropped && placed.was === 'same' && isProved(placed.level);
-      return {
-        ...placed,
-        proof: keptOwn ? { key: 'own.proof.keptOwn' } : checked.note,
-      };
-    },
-    [newId],
-  );
+  const importText = useCallback(async (text: string): Promise<Imported> => {
+    const read = parseLevelFile(text);
+    if (!read.ok) return read;
+    return importOwnLevel(read.level);
+  }, []);
   return {
     loaded,
     levels,

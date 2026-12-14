@@ -31,6 +31,7 @@ import {
 } from '@/lib/blocks/program-meta';
 import { HANDOFF_KEY, type ProgramHandoff } from '@/lib/sim/handoff';
 import { playCue, primeSound } from '@/lib/sound/player';
+import { keepText } from '@/lib/storage/keep';
 import { currentTheme, subscribeTheme } from '@/lib/theme/store';
 import { downloadTextFile } from './downloadFile';
 import { useBlockHelp } from './useBlockHelp';
@@ -51,12 +52,9 @@ function readSavedMeta(): ProgramMeta {
   }
 }
 
+/** When the browser will not keep it, the page's notice says so (ADR 0031): Save keeps it. */
 function saveMeta(meta: ProgramMeta): void {
-  try {
-    window.localStorage.setItem(META_STORAGE_KEY, JSON.stringify(programMetaData(meta)));
-  } catch {
-    // Not remembered; the page still works.
-  }
+  keepText(META_STORAGE_KEY, JSON.stringify(programMetaData(meta)), 'blocks');
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
@@ -87,12 +85,12 @@ function readSavedProgram(): SavedProgram | null {
   }
 }
 
+/**
+ * Storage blocked or full: the blocks are not remembered, and the page's notice says so and how to
+ * keep them (src/lib/storage/keep.ts, ADR 0031).
+ */
 function saveProgram(state: SavedProgram): void {
-  try {
-    window.localStorage.setItem(PROGRAM_STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // Storage blocked or full: the blocks are simply not remembered.
-  }
+  keepText(PROGRAM_STORAGE_KEY, JSON.stringify(state), 'blocks');
 }
 
 export type BlocksEditorStatus = 'loading' | 'ready' | 'failed';

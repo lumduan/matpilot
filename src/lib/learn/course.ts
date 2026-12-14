@@ -47,6 +47,11 @@ export const UNITS: readonly Unit[] = [
 /** Every level, in the course's order. */
 export const LEVELS: readonly Level[] = UNITS.flatMap((unit) => unit.levels);
 
+/** The levels of the optional units (unit 0), which Start and Carry on skip (ADR 0031, D1). */
+export const OPTIONAL_LEVELS: ReadonlySet<string> = new Set(
+  UNITS.filter((unit) => unit.optional).flatMap((unit) => unit.levels.map((level) => level.id)),
+);
+
 export const levelById = (id: string): Level | null =>
   LEVELS.find((level) => level.id === id) ?? null;
 

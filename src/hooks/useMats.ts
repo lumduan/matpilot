@@ -22,6 +22,7 @@ import {
 } from '@/lib/mats/picture';
 import { deleteMat, listMats, matFiles, saveMat } from '@/lib/mats/store';
 import type { RobotProfile } from '@/lib/robots/profile';
+import { keepWatch } from '@/lib/storage/keep';
 import { downloadTextFile } from './downloadFile';
 
 /**
@@ -100,10 +101,11 @@ const writeOpen = (id: string | null) => {
   }
 };
 
-const isPdf = (file: Blob, name = '') => file.type === 'application/pdf' || /\.pdf$/i.test(name);
+export const isPdf = (file: Blob, name = '') =>
+  file.type === 'application/pdf' || /\.pdf$/i.test(name);
 
-/** Draws a mat's picture from its source file. */
-async function drawPicture(source: Blob, mat: Mat): Promise<Blob> {
+/** Draws a mat's picture from its source file (also for a backup's mats, ADR 0031 D5). */
+export async function drawPicture(source: Blob, mat: Mat): Promise<Blob> {
   if (mat.source.kind === 'image') return source;
   const pdf = await openPdf(await source.arrayBuffer());
   try {
@@ -199,7 +201,14 @@ export function useMats(): MatsStore {
   }, []);
 
   const store = useCallback(async (mat: Mat, source: Blob, picture: Blob) => {
-    await saveMat(mat, { source, picture });
+    // Not kept: the page says why where the mat was added, and the page's notice what to do.
+    await saveMat(mat, { source, picture }).then(
+      () => keepWatch.kept('mats'),
+      (reason: unknown) => {
+        keepWatch.notKept('mats');
+        throw reason;
+      },
+    );
     setMats((list) => [...list.filter((each) => each.id !== mat.id), mat]);
     setOpenId(mat.id);
     writeOpen(mat.id);
@@ -276,8 +285,12 @@ export function useMats(): MatsStore {
       mat.id,
       setTimeout(() => {
         timers.delete(mat.id);
-        saveMat(mat).catch((reason: unknown) =>
-          setError(reason instanceof Error ? reason.message : String(reason)),
+        saveMat(mat).then(
+          () => keepWatch.kept('mats'),
+          (reason: unknown) => {
+            keepWatch.notKept('mats');
+            setError(reason instanceof Error ? reason.message : String(reason));
+          },
         );
       }, 300),
     );

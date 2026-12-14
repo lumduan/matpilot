@@ -12,11 +12,13 @@ import {
   type PathDraft,
 } from '@/lib/mats/path-edit';
 import type { PathItem } from '@/lib/mats/path';
+import { keepText } from '@/lib/storage/keep';
 
 /** How many changes Undo can take back. */
 const UNDO_LIMIT = 50;
 
-function stored(): Record<string, readonly PathItem[]> {
+/** Every mat's moves kept in this browser (also read by a backup, ADR 0031 D5). */
+export function storedPaths(): Record<string, readonly PathItem[]> {
   try {
     return readPaths(window.localStorage.getItem(PATHS_KEY));
   } catch {
@@ -24,12 +26,14 @@ function stored(): Record<string, readonly PathItem[]> {
   }
 }
 
-function store(matId: string, items: readonly PathItem[]): void {
-  try {
-    window.localStorage.setItem(PATHS_KEY, pathsData({ ...stored(), [matId]: items }));
-  } catch {
-    // Storage is blocked: the moves stay while the page is open.
-  }
+const stored = storedPaths;
+
+/**
+ * Keeps a mat's moves. When the browser will not, they stay while the page is open, and the
+ * page's notice says so (src/lib/storage/keep.ts, ADR 0031).
+ */
+export function keepMatPath(matId: string, items: readonly PathItem[]): void {
+  keepText(PATHS_KEY, pathsData({ ...stored(), [matId]: items }), 'paths');
 }
 
 /** A deleted mat's moves go too. */
@@ -91,7 +95,7 @@ export function useMatPath(matId: string | null): MatPath {
     if (changed.items === draft.items) return false;
     if (remember) setHistory([...history, draft].slice(-UNDO_LIMIT));
     if (matId)
-      store(
+      keepMatPath(
         matId,
         changed.items.map((each) => each.item),
       );
@@ -112,7 +116,7 @@ export function useMatPath(matId: string | null): MatPath {
     setDraft(previous);
     setHistory(history.slice(0, -1));
     if (matId)
-      store(
+      keepMatPath(
         matId,
         previous.items.map((each) => each.item),
       );
