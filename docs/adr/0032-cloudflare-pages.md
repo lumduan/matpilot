@@ -1,0 +1,200 @@
+# ADR 0032: Serve matpilot.org from Cloudflare Pages
+
+- Status: **Accepted** 2026-12-15. The maintainer chose this way on 2026-12-15 (way B of their
+  project review's H2), read it before anything changed, and accepted it ("อ่านแล้ว ok", "read
+  it, OK") the same day. The questions under "Open, for the maintainer" stay open for ADR 0030.
+- Date: 2026-12-15
+- Builds on:
+  - [ADR 0002](0002-static-export-no-server-features.md): the site is a static export that must
+    deploy to any static host unchanged;
+  - [ADR 0005](0005-containerised-toolchain.md): the toolchain in Docker, and CI;
+  - [ADR 0024](0024-offline-app.md): the offline copy, which keeps the site's files by their
+    hashes;
+  - ADR 0030 (lesson videos, being written on its own branch): the lesson clips on the site;
+  - the security review of 2026-12 ([security-review-2026-12.md](../security-review-2026-12.md)):
+    the CSP sent as a header, which also holds the Web Workers.
+
+## Context
+
+**Today.** matpilot.org is the `preview` service of `compose.yaml`: nginx in a container on the
+maintainer's home server (VM 103), reached through Cloudflare. The project review of 2026-12-14
+(item H2) found:
+
+- `restart: 'no'`: after any restart of VM 103 or of Docker (the planned driver and kernel windows
+  included), the site stays down until someone starts it. A power cut or a home internet outage
+  takes it down too.
+- A deploy builds the image on the server, lint and tests included, for 10 to 13 minutes, and
+  replaces the one tag `matpilot-preview:local`, so going back means building an older commit
+  again.
+- Every request for a page goes to the home server (`cf-cache-status: DYNAMIC`).
+
+**The site is already a static folder.** `out/`, as deployed on 2026-12-15 (image
+`d06b157f5ce6`), holds 3,021 files, 48.7 MB in all; the largest is `vendor/rapier/rapier.js`,
+4.4 MB. nginx adds only headers and the path rule:
+
+- the security headers (`docker/security-headers.conf`, kept equal to `src/lib/csp.ts` by
+  `src/lib/csp.test.ts`): the CSP, which as a header also holds the Web Workers, nosniff,
+  `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` and `Cross-Origin-Opener-Policy`;
+- `Cache-Control: no-cache` on pages, and `public, max-age=31536000, immutable` on
+  `/_next/static/`;
+- `application/manifest+json` for `/manifest.webmanifest`;
+- `try_files $uri $uri.html $uri/ =404`, with `404.html`.
+
+**The maintainer's words**, 2026-12-15, on way B: "ย้ายเว็บไปไว้ที่ Cloudflare Pages แล้วจะไม่ขึ้นกับ
+เครื่องที่บ้าน // ผมเห็นด้วยกับข้อนี้เต็มที่เพราะเป็นประโยชน์กับผู้ใช้งานด้วย" ("move the site to
+Cloudflare Pages so it does not depend on the machine at home: I fully agree, because it helps the
+users too"). On the questions put to them: go with B; a preview link for every pull request,
+"ต้องการ" ("wanted"); lesson videos served by Pages, not kept in git, not in the offline copy by
+default, and long videos on YouTube.
+
+**Cloudflare Pages' limits**, read on 2026-12-15 from
+[Pages limits](https://developers.cloudflare.com/pages/platform/limits/) (Free plan):
+
+| Limit                  | Free plan                                                         | MatPilot today |
+| ---------------------- | ----------------------------------------------------------------- | -------------- |
+| Files per site         | 20,000                                                            | 3,021 (15%)    |
+| Size of one file       | 25 MiB                                                            | 4.4 MB at most |
+| Size of the whole site | none stated                                                       | 48.7 MB        |
+| Bandwidth, requests    | none stated for static files                                      |                |
+| `_headers` rules       | 100, each line up to 2,000 characters                             | about 5 needed |
+| Builds by Cloudflare   | 500 a month, 20 minutes each                                      | not used (D2)  |
+| Deployments kept       | the 100 most recent and the one in production; older ones 30 days |                |
+
+Cloudflare's Workers with static assets would serve the same folder the same way
+([its comparison with Pages](https://developers.cloudflare.com/workers/static-assets/migration-guides/migrate-from-pages/));
+Pages is chosen because it takes a folder as it is, with a preview link per branch and a rollback
+button. Moving to Workers later would change only the deploy step.
+
+## Decision
+
+### D1. The host: Cloudflare Pages, static files only
+
+One Pages project, `matpilot`, its production branch `main`, its custom domain matpilot.org.
+
+- **Files only.** No Pages Functions: they are a server, which hard constraint 1 rules out.
+- **No Web Analytics** on the project: constraint 3, nothing sent to anyone. The CSP would block
+  Cloudflare's beacon anyway, as it did on 2026-11-10.
+- **No build by Cloudflare.** The folder CI has built and checked is uploaded as it is (D2).
+- HSTS and Always Use HTTPS stay where the maintainer set them on 2026-12-15, at Cloudflare's
+  zone. Pages is HTTPS only.
+
+### D2. Deploying: CI uploads what it has checked
+
+A deploy job joins `.github/workflows/ci.yml`. After the existing job's lint, typecheck, test,
+build and `verify-export`, it uploads `out/` with `wrangler pages deploy`, through Cloudflare's
+action pinned by its commit, as the other actions are
+([Direct Upload with CI](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/)).
+
+- **A merge to `main` goes live**, about a minute or two after CI is green. Nothing is built on
+  VM 103.
+- **Every pull request from a branch of this repository gets a preview link** of its own, posted
+  on the pull request, to try a change on a phone before it is merged. Pull requests from forks
+  get no secrets and so no preview.
+- **Nothing deploys when a check fails.**
+- **Going back takes seconds:** in Cloudflare's dashboard, the project's Deployments, an earlier
+  one, Rollback.
+- **The maintainer's part, once:**
+  1. an API token with only Account › Cloudflare Pages › Edit;
+  2. the token and the account ID as the repository's secrets `CLOUDFLARE_API_TOKEN` and
+     `CLOUDFLARE_ACCOUNT_ID`.
+
+  The token never goes in a chat, a log or the repository.
+
+A preview link is another origin (`<name>.matpilot.pages.dev`): its stars, programs and offline
+copy are its own. That is what a test copy should be.
+
+### D3. The headers, from the same source
+
+The build writes `out/_headers` from `src/lib/csp.ts`, as `docker/security-headers.conf` is kept
+today:
+
+- every header nginx sends;
+- `no-cache` on pages and `immutable` on `/_next/static/*`;
+- the manifest's type.
+
+A unit test keeps `_headers` equal to the policy, and `scripts/verify-export.mjs` refuses a build
+without it. Pages serves `/learn` from `learn.html` as nginx's `try_files` does, and `404.html`
+for a page that is not there. The e2e checks run against the preview link before the switch (D4).
+
+### D4. Switching over without losing anything
+
+1. Deploy to `matpilot.pages.dev`, and run the e2e checks against it: `language.py`,
+   `learn_start_keep.py`, `learn_run_controls.py`, `offline.py`, `block_help_place.py` and the
+   rest.
+2. The maintainer adds matpilot.org as the project's custom domain in Cloudflare's dashboard. It
+   takes the place of the record that sends the site to VM 103.
+3. The site's origin stays `https://matpilot.org`. A child's stars, programs, robots and mats
+   stay in their browser, untouched. A device with the offline copy finds the same files by the
+   same hashes, so nothing is fetched again.
+4. VM 103's `preview` keeps running for a week as the way back (point the record at it again).
+   After that it is the test copy on the home network only (192.168.1.13:3301), or it stops.
+   Review item H2's way A (a restart policy and a health check) then matters only for that copy.
+
+### D5. Videos (the maintainer's choices, 2026-12-15)
+
+- **Lesson clips are served by Pages, with the site.** Each file must be under 25 MiB. Today's
+  clips are 6 to 8 MB per language for about 2.5 minutes, so 18 units in two languages come to
+  about 250 MB.
+- **Not in git.** They are kept as assets of a GitHub Release. The deploy job downloads them into
+  `out/` before the upload, by a list that carries each file's hash.
+- **Not in the offline copy by default.** Otherwise keeping MatPilot on a device would mean
+  250 MB more. How a clip is kept for offline is ADR 0030's to decide.
+- **Videos over 25 MiB** (the maintainer plans clips of about 10 minutes on technology that fits
+  the lessons, such as how a self-driving car works) **go on YouTube**, MatPilot's channel. A
+  link opens them there: no embedded player, so nothing from another origin is loaded.
+
+## Open, for the maintainer
+
+**Keeping a YouTube video for offline, "like the YouTube app".** The maintainer asked for a
+button to download a video from YouTube and keep it on the device. MatPilot cannot do that:
+
+- YouTube's terms forbid downloading its content except where YouTube itself offers it
+  ([YouTube Terms of Service](https://www.youtube.com/t/terms), Permissions and Restrictions,
+  item 1). The YouTube app's offline videos are YouTube's own feature, inside its own app.
+- YouTube serves the video files only to its own players. A page on another site cannot fetch
+  them.
+- It would also be a request to another origin, which hard constraint 3 rules out.
+
+The videos are MatPilot's own, though, so the same result is possible from our own copy. These ways
+are suggested for ADR 0030:
+
+- **A, recommended:** YouTube for watching online and sharing. Beside each video, a "Keep for
+  offline" button saves MatPilot's own copy, made in parts under 25 MiB and served by Pages. The
+  parts are chapters of a few minutes, played one after another. The service worker keeps them,
+  as it keeps the site. No new origin and no change to the CSP.
+- **B:** the whole file in Cloudflare R2 on `media.matpilot.org`. R2 storage is free up to 10 GB
+  a month, and no one pays for viewers' downloads
+  ([R2 pricing](https://developers.cloudflare.com/r2/pricing/)). It is another origin, so it needs
+  a change to the CSP and an ADR of its own.
+
+**Linking a made level to a video.** The maintainer's plan is to link a technology clip to special
+Learn levels made with Make your own level, then to building the car with SPIKE Prime and
+uploading its program to the hub. A made level's guide links only to MatPilot's own pages today
+(`src/lib/learn/own-guide.ts`, [ADR 0023](0023-make-your-own-level.md) D16). A link to MatPilot's
+YouTube channel would need a change there, and so would a clip kept on the site.
+
+## Consequences
+
+- matpilot.org no longer depends on VM 103, its Docker, the home internet or its power. The
+  review's H2 is closed by the switch.
+- Pages load faster away from home: Cloudflare keeps every file near the visitor and compresses
+  it, which also eases review items P1/P8 (264 LDraw files per level).
+- A merge goes live a minute or two after CI. A mistake is taken back in seconds. Every pull
+  request can be tried on a phone first.
+- MatPilot depends on Cloudflare a little more: it already gives the domain, its TLS and HSTS, and
+  now it serves the files too. The folder still deploys to any static host (ADR 0002), so leaving
+  stays possible.
+- A Cloudflare token is kept in GitHub's secrets, limited to deploying Pages.
+- The CSP header moves from nginx's file to `_headers`, kept equal to `csp.ts` by a test as before.
+- The hard constraints do not change: a static export, no server, no requests to other origins.
+
+## Steps
+
+1. This ADR is read, and accepted or changed, by the maintainer.
+2. `out/_headers` from `csp.ts`, with its test and `verify-export`'s check.
+3. The maintainer makes the token and the two secrets.
+4. The deploy job: production from `main`, a preview link for each pull request. The e2e checks
+   run against a preview.
+5. The switch (D4), and the e2e checks on matpilot.org.
+6. A week later: the home server's copy becomes the test copy only. `CLAUDE.md`, the README,
+   `docs/architecture.md` and the roadmap say where the site lives and how it deploys.
