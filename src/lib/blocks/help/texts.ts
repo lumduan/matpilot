@@ -17,12 +17,27 @@ export interface BlockHelpWords {
   readonly python: string;
 }
 
+/** The card's headings, and the words around it on a touch screen (./sheet.ts). */
+export interface BlockHelpLabels {
+  readonly what: string;
+  readonly when: string;
+  readonly python: string;
+  /** The block menu's item that shows the card. */
+  readonly explain: string;
+  /** The card's close button, for screen readers. */
+  readonly close: string;
+  /** The card's button that puts a toolbox block in the program. */
+  readonly add: string;
+  /** The one-time tip on a touch screen. */
+  readonly hint: string;
+}
+
 /** A language's words for the cards. */
 export interface BlockHelpTexts {
   /** The language of the words (the card's `lang`). */
   readonly lang: string;
-  /** The card's headings. */
-  readonly labels: { readonly what: string; readonly when: string; readonly python: string };
+  /** The card's headings, and the words around it on a touch screen (./sheet.ts). */
+  readonly labels: BlockHelpLabels;
   /** A block type's words, or null when Every block has no entry for it. */
   readonly of: (type: string) => BlockHelpWords | null;
 }
@@ -41,7 +56,15 @@ export function referenceOf(type: string): { block: BlockReference; id: string }
 /** The cards' words in English, Every block's own. */
 export const ENGLISH_HELP: BlockHelpTexts = {
   lang: 'en',
-  labels: { what: 'What it does', when: 'Use it when', python: 'Python' },
+  labels: {
+    what: 'What it does',
+    when: 'Use it when',
+    python: 'Python',
+    explain: 'What does this block do?',
+    close: 'Close',
+    add: 'Add to the program',
+    hint: 'Tap a block in the toolbox to see what it does.',
+  },
   of: (type) => {
     const block = FIRST.get(type);
     return block ? { what: block.what, when: block.when, python: block.python } : null;

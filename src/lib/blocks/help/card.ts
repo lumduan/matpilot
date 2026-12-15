@@ -73,7 +73,7 @@ export function ownWords(block: Blockly.Block): string {
 }
 
 /** The block a tooltip is for: the block, a field's block, or a picture number's own block. */
-function blockOf(element: unknown): Blockly.Block | null {
+export function blockOf(element: unknown): Blockly.Block | null {
   let block: Blockly.Block | null = null;
   if (element instanceof Blockly.Block) block = element;
   else if (element instanceof Blockly.Field) block = element.getSourceBlock();
@@ -93,11 +93,14 @@ const node = <K extends keyof HTMLElementTagNameMap>(
   return made;
 };
 
-/** Where the pointer last was in the window: the card goes by it (./place.ts). */
+/** Where the pointer or a finger last was in the window: the card goes by it (./place.ts). */
 let pointer: Point = { x: 0, y: 0 };
 
+/** Where the pointer or a finger last was in the window. */
+export const lastPointer = (): Point => pointer;
+
 /** The block's own shape on the screen: its path, without the blocks joined under it. */
-function shapeOf(block: Blockly.Block): Element | null {
+export function shapeOf(block: Blockly.Block): Element | null {
   if (!(block instanceof Blockly.BlockSvg)) return null;
   return block.pathObject?.svgPath ?? block.getSvgRoot();
 }
@@ -121,26 +124,23 @@ function placeOnScreen(div: HTMLElement, block: Blockly.Block): void {
   div.dataset.side = spot.side;
 }
 
-/** Fills Blockly's tooltip box for `element`: a card for a block, Blockly's words otherwise. */
-export function renderHelp(div: Element, element: unknown): void {
-  const block = blockOf(element);
+/** Whether a block has a card: its words in Every block, or a picture. */
+export function hasHelp(block: Blockly.Block): boolean {
+  return blockHelpTexts().of(block.type) !== null || sceneOf(sceneSourceOf(block)) !== null;
+}
+
+/** A block's card: its picture, its words, what it does, when to use it and its Python; null
+ * when it has none. The pointer's box (./renderHelp) and a touch screen's sheet (./sheet.ts)
+ * show it. */
+export function helpCard(block: Blockly.Block): HTMLElement | null {
   const texts = blockHelpTexts();
-  const words = block ? texts.of(block.type) : null;
-  const scene = block ? sceneOf(sceneSourceOf(block)) : null;
-  if (!block || (!words && !scene)) {
-    div.classList.remove(HELP_CLASS);
-    div.removeAttribute('lang');
-    if (div instanceof HTMLElement) delete div.dataset.side;
-    const text = Blockly.Tooltip.getTooltipOfObject(element);
-    for (const line of text.split('\n')) div.append(node('div', '', line));
-    return;
-  }
-  div.classList.add(HELP_CLASS);
-  div.setAttribute('lang', texts.lang);
+  const words = texts.of(block.type);
+  const scene = sceneOf(sceneSourceOf(block));
+  if (!words && !scene) return null;
   const card = node('div', 'block-help');
   if (scene) card.append(drawScene(scene));
   card.append(node('p', 'block-help-title', ownWords(block)));
-  const said = words ?? { what: Blockly.Tooltip.getTooltipOfObject(element), when: '', python: '' };
+  const said = words ?? { what: Blockly.Tooltip.getTooltipOfObject(block), when: '', python: '' };
   const paragraph = (label: string, text: string) => {
     if (!text) return;
     const line = node('p', 'block-help-text');
@@ -154,6 +154,23 @@ export function renderHelp(div: Element, element: unknown): void {
     code.append(node('code', '', said.python));
     card.append(node('p', 'block-help-label', texts.labels.python), code);
   }
+  return card;
+}
+
+/** Fills Blockly's tooltip box for `element`: a card for a block, Blockly's words otherwise. */
+export function renderHelp(div: Element, element: unknown): void {
+  const block = blockOf(element);
+  const card = block ? helpCard(block) : null;
+  if (!block || !card) {
+    div.classList.remove(HELP_CLASS);
+    div.removeAttribute('lang');
+    if (div instanceof HTMLElement) delete div.dataset.side;
+    const text = Blockly.Tooltip.getTooltipOfObject(element);
+    for (const line of text.split('\n')) div.append(node('div', '', line));
+    return;
+  }
+  div.classList.add(HELP_CLASS);
+  div.setAttribute('lang', blockHelpTexts().lang);
   div.append(card);
   // Blockly shows the box and puts it in place once this returns; the card moves right after.
   if (div instanceof HTMLElement) queueMicrotask(() => placeOnScreen(div, block));
@@ -165,12 +182,11 @@ let installed = false;
 export function installBlockHelp(): void {
   if (installed) return;
   installed = true;
-  document.addEventListener(
-    'pointermove',
-    (event) => {
-      pointer = { x: event.clientX, y: event.clientY };
-    },
-    { capture: true, passive: true },
-  );
+  const follow = (event: PointerEvent) => {
+    pointer = { x: event.clientX, y: event.clientY };
+  };
+  // A finger is seen only where it touches down (a long press does not move).
+  document.addEventListener('pointermove', follow, { capture: true, passive: true });
+  document.addEventListener('pointerdown', follow, { capture: true, passive: true });
   Blockly.Tooltip.setCustomTooltip((div, element) => renderHelp(div, element));
 }

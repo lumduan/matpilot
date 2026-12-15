@@ -112,3 +112,48 @@ export function overlaps(a: Box, b: Box): boolean {
     b.top < a.top + a.height
   );
 }
+
+/**
+ * On a touch screen the card is a sheet (./sheet.ts, the maintainer's ask of 2026-12-15): across
+ * the bottom of a narrow window, or across the top when the bottom would cover the block; in a
+ * window this wide or wider, a card beside the block as the pointer's is.
+ */
+export const SHEET_WIDE = 700;
+
+/** Where a sheet goes: `bottom` or `top` across a narrow window, `float` beside the block. */
+export type SheetSide = 'bottom' | 'top' | 'float';
+
+export interface SheetSpot {
+  side: SheetSide;
+  left: number;
+  top: number;
+}
+
+/** Where the sheet goes for `block` (its own shape) in the window, `sheet` its measured size. */
+export function placeSheet(sheet: Size, block: Box, pointer: Point, view: Size): SheetSpot {
+  if (view.width >= SHEET_WIDE) {
+    const spot = placeCard(sheet, block, pointer, view);
+    return { side: 'float', left: spot.left, top: spot.top };
+  }
+  const shown = visible(block, view);
+  const bottomTop = Math.max(0, view.height - sheet.height);
+  // How much of the block each side would cover (none when it stays clear by GAP).
+  const underBottom = Math.max(0, shown.top + shown.height + GAP - bottomTop);
+  const underTop = Math.max(0, Math.min(sheet.height, view.height) + GAP - shown.top);
+  if (underBottom === 0 || underBottom <= underTop)
+    return { side: 'bottom', left: 0, top: bottomTop };
+  return { side: 'top', left: 0, top: 0 };
+}
+
+/** The smallest a sheet is made, so its card still shows its picture and title. */
+export const SHEET_LEAST = 220;
+
+/**
+ * How tall a sheet across a narrow window may be so that one side of `block` always stays clear:
+ * at most half of what the block leaves, less the gaps (an 844 px phone with a 42 px block: 393 px).
+ * The card scrolls inside the sheet when it is taller.
+ */
+export function sheetMaxHeight(block: Box, view: Size): number {
+  const shown = visible(block, view);
+  return Math.max(SHEET_LEAST, Math.floor((view.height - shown.height - 2 * GAP) / 2));
+}

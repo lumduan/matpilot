@@ -48,6 +48,7 @@ import {
   type BlockLanguage,
 } from './register';
 import { installBlockHelp } from './help/card';
+import { installTouchHelp } from './help/sheet';
 import { registerSearchCategory } from './search';
 import { watchBlockSounds } from './sound-events';
 import type { BlockCue } from '../sound/block-cues';
@@ -364,6 +365,8 @@ export function createEditor(options: EditorOptions): EditorHandle {
   registerBlocks();
   // A block's help card in place of Blockly's tooltip (./help/card.ts, 2026-12-14).
   installBlockHelp();
+  // On a touch screen: a tap on a toolbox block, and the block menu (./help/sheet.ts, 2026-12-15).
+  installTouchHelp();
   registerSearchCategory();
   registerClipboard();
   const themes = getThemes();
