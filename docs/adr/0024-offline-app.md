@@ -54,6 +54,11 @@
 - **D3. Every file is checked; a copy is never a mix of two builds.**
   - Each file is downloaded fresh (the browser asks the server again) and checked against its
     hash before it is kept.
+  - ➡️ Since 2026-12-15 ([ADR 0032](0032-cloudflare-pages.md)): a redirect within this site is
+    followed, because Cloudflare Pages answers a page's own file, `/learn.html`, with a 308 to
+    `/learn`, and saving stopped there. A redirect to any other site still fails the download
+    (`mode: 'same-origin'`). The page is kept as a fresh response, never as a redirected one.
+    `scripts/e2e/offline.py` checks it with `E2E_LIKE_PAGES=1`.
   - A file that does not match means the site changed meanwhile. Saving stops and starts again
     for the new build.
   - A new build copies the files it shares with the old one, by hash, and downloads only the

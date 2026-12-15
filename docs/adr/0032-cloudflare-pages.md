@@ -126,7 +126,12 @@ for a page that is not there. The e2e checks run against the preview link before
 
 1. Deploy to `matpilot.pages.dev`, and run the e2e checks against it: `language.py`,
    `learn_start_keep.py`, `learn_run_controls.py`, `offline.py`, `block_help_place.py` and the
-   rest.
+   rest. ➡️ Done 2026-12-15 (production deployment of `55c735c`, 3,020 files). The headers matched
+   matpilot.org's, CSP included, and the routes answered as nginx's do, with one difference: Pages
+   answers a page's own file, `/learn.html`, with a 308 to `/learn` (201 of the offline list's
+   files). The service worker's saving refused redirects, so Keep on this device would never have
+   finished. It now follows a redirect within the site ([ADR 0024](0024-offline-app.md) D3), and
+   `offline.py` runs with `E2E_LIKE_PAGES=1` to check it.
 2. The maintainer adds matpilot.org as the project's custom domain in Cloudflare's dashboard. It
    takes the place of the record that sends the site to VM 103.
 3. The site's origin stays `https://matpilot.org`. A child's stars, programs, robots and mats

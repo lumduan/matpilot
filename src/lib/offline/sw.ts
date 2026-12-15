@@ -188,8 +188,18 @@ function save(): Promise<'done' | 'paused'> {
         list,
         shelf,
         older,
+        // A host may send a page's own file to its address without .html: Cloudflare Pages
+        // answers /learn.html with a 308 to /learn (ADR 0032, seen 2026-12-15). Such a redirect is
+        // followed, but only within this site: mode 'same-origin' fails the fetch on any other.
+        // The bytes are checked against the list's hash and kept as a fresh response, so a page
+        // served from the copy is never a redirected one.
         download: (path) =>
-          fetch(keyOf(path), { cache: 'no-cache', credentials: 'same-origin', redirect: 'error' }),
+          fetch(keyOf(path), {
+            cache: 'no-cache',
+            credentials: 'same-origin',
+            mode: 'same-origin',
+            redirect: 'follow',
+          }),
         digest: sha256Hex,
         onProgress: progress,
         keepGoing: () => wantedNow && Date.now() < deadline,

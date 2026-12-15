@@ -14,6 +14,9 @@ the built site that this script serves itself, so it can switch the server off:
    it opens;
 6. Remove the copy takes it all away.
 
+With E2E_LIKE_PAGES=1 the server answers as Cloudflare Pages does (ADR 0032): a page's .html file
+is redirected to its address without it, which the service worker must follow to save the page.
+
 Usage: offline.py out   (the built site's folder; CHROME names the browser)
 """
 import hashlib
@@ -34,6 +37,7 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else "out"
 PORT = int(os.environ.get("E2E_SITE_PORT", "3397"))
 BASE = f"http://127.0.0.1:{PORT}"
 SERVE = os.path.join(HERE, "..", "docs-pictures", "serve.py")
+LIKE_PAGES = os.environ.get("E2E_LIKE_PAGES") == "1"
 T = dp.by_testid
 results = []
 
@@ -55,7 +59,7 @@ class Site:
         self.server = None
 
     def start(self):
-        self.server = subprocess.Popen([sys.executable, SERVE, self.root, str(PORT)],
+        self.server = subprocess.Popen([sys.executable, SERVE, self.root, str(PORT)] + (["--pages"] if LIKE_PAGES else []),
                                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(100):
             try:
@@ -200,7 +204,8 @@ def run(page, site):
     page.send("Page.navigate", {"url": BASE + "/no-such-page"})
     page.wait(1.5)
     check("an unknown address shows the site's own 404 page",
-          page.eval("location.href.startsWith('http') && !!document.querySelector('.next-error-h1')"),
+          # The site's own 404 page (src/app/not-found.tsx), not Next's default one.
+          page.eval("location.href.startsWith('http') && !!document.querySelector('main.not-found h1')"),
           page.eval("location.href"))
 
     # 4. The browser told it is offline.
