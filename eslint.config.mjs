@@ -16,7 +16,9 @@ export default defineConfig([
   // Must come after the configs above: turns off rules that conflict with Prettier.
   prettier,
   // public/vendor/ holds third-party files copied by scripts/vendor-assets.mjs (gitignored).
+  // .claude/ holds agents' git worktrees: other checkouts of this repository, checked in their own.
   globalIgnores([
+    '.claude/**',
     '.next/**',
     'out/**',
     'out-help-pictures/**',

@@ -134,6 +134,10 @@ entry in [NOTICE](NOTICE).
     group in `help/scenes/`, drawn with `help/kit.ts`; still when the device asks for less motion;
     no words in a picture). **A new block needs a picture**: `help/all.test.ts` fails until its
     group draws it; see the pictures with `scripts/help-pictures/` (build.mjs, shoot.py).
+    The card stays wholly inside the window and never covers its block (`help/place.ts`, the
+    maintainer's ask of 2026-12-15; `scripts/e2e/block_help_place.py`): Blockly 13 puts its
+    tooltip box inside the workspace, which cuts it off, so the card is fixed to the window and
+    moved right after Blockly places it.
     Blockly is browser-loaded lazily (`editor.ts`): no page may import it, or a module that
     does, statically (`src/app/page-imports.test.ts`), so a block-type name that code outside
     the editor needs goes in `names.ts`, which imports nothing. The generator also runs headless in tests,

@@ -3080,8 +3080,11 @@ code {
 }
 
 /* A block's help card (src/lib/blocks/help/card.ts, 2026-12-14): Blockly's tooltip box, shown when
-   the pointer rests on a block, made a card in the page's colours. */
+   the pointer rests on a block, made a card in the page's colours. Fixed to the window, so the
+   workspace that holds the box does not cut it off; help/place.ts keeps it inside the window and
+   off its block (2026-12-15). */
 .blocklyTooltipDiv.block-help-tip {
+  position: fixed;
   max-width: 19rem;
   padding: 0.6rem 0.75rem 0.7rem;
   background: var(--surface);
