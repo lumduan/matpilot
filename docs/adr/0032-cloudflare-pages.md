@@ -1,7 +1,8 @@
 # ADR 0032: Serve matpilot.org from Cloudflare Pages
 
-- Status: **Proposed** 2026-12-15. The maintainer chose this way on 2026-12-15 (way B of their
-  project review's H2) and asked to read it before anything changes. Nothing below is built yet.
+- Status: **Accepted** 2026-12-15. The maintainer chose this way on 2026-12-15 (way B of their
+  project review's H2), read it before anything changed, and accepted it ("อ่านแล้ว ok", "read
+  it, OK") the same day. The questions under "Open, for the maintainer" stay open for ADR 0030.
 - Date: 2026-12-15
 - Builds on:
   - [ADR 0002](0002-static-export-no-server-features.md): the site is a static export that must
