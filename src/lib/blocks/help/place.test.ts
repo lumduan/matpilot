@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { GAP, MARGIN, overlaps, placeCard, type Box, type Size } from './place';
+import {
+  GAP,
+  MARGIN,
+  overlaps,
+  placeCard,
+  placeSheet,
+  sheetMaxHeight,
+  SHEET_WIDE,
+  type Box,
+  type Size,
+} from './place';
 
 const LAPTOP: Size = { width: 1366, height: 768 };
 const CARD: Size = { width: 320, height: 330 };
@@ -106,5 +116,47 @@ describe('placeCard', () => {
       }
     }
     expect(placed).toBeGreaterThan(1000);
+  });
+});
+
+describe('placeSheet (a touch screen)', () => {
+  const PHONE: Size = { width: 390, height: 844 };
+  const SHEET: Size = { width: 390, height: 420 };
+
+  it('puts the sheet across the bottom when the block is above it', () => {
+    const block = { left: 60, top: 960 / 2 - 300, width: 250, height: 50 };
+    expect(placeSheet(SHEET, block, { x: 80, y: 200 }, PHONE)).toEqual({
+      side: 'bottom',
+      left: 0,
+      top: PHONE.height - SHEET.height,
+    });
+  });
+
+  it('puts it across the top when the bottom would cover the block (the maintainer’s phone)', () => {
+    const block = { left: 40, top: 1470 / 2, width: 280, height: 44 };
+    const spot = placeSheet(SHEET, block, { x: 60, y: 750 }, PHONE);
+    expect(spot).toEqual({ side: 'top', left: 0, top: 0 });
+    expect(overlaps({ ...spot, ...SHEET }, block)).toBe(false);
+  });
+
+  it('never covers the block, wherever it is, at the height sheetMaxHeight allows', () => {
+    for (const view of [PHONE, { width: 390, height: 667 }, { width: 600, height: 960 }]) {
+      for (let top = -20; top < view.height; top += 11) {
+        const block = { left: 20, top, width: 300, height: 44 };
+        const sheet = { width: view.width, height: sheetMaxHeight(block, view) };
+        const spot = placeSheet(sheet, block, { x: 40, y: top + 20 }, view);
+        expect(overlaps({ ...spot, ...sheet }, block), `${view.height} ${top}`).toBe(false);
+      }
+    }
+    expect(sheetMaxHeight({ left: 0, top: 400, width: 300, height: 42 }, PHONE)).toBe(393);
+  });
+
+  it('floats beside the block in a wide window, as the pointer’s card', () => {
+    const view = { width: SHEET_WIDE, height: 900 };
+    const block = { left: 100, top: 300, width: 200, height: 44 };
+    const spot = placeSheet(CARD, block, { x: 120, y: 320 }, view);
+    expect(spot.side).toBe('float');
+    const card = placeCard(CARD, block, { x: 120, y: 320 }, view);
+    expect([spot.left, spot.top]).toEqual([card.left, card.top]);
   });
 });

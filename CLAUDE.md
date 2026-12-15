@@ -140,7 +140,11 @@ entry in [NOTICE](NOTICE).
     The card stays wholly inside the window and never covers its block (`help/place.ts`, the
     maintainer's ask of 2026-12-15; `scripts/e2e/block_help_place.py`): Blockly 13 puts its
     tooltip box inside the workspace, which cuts it off, so the card is fixed to the window and
-    moved right after Blockly places it.
+    moved right after Blockly places it. On a touch screen (`help/sheet.ts`, 2026-12-15;
+    `scripts/e2e/block_help_touch.py`) a tap on a toolbox block shows the card as a sheet, with
+    Add to the program (Blockly's `Gesture.doBlockClick` wrapped for a touch's tap only:
+    `help/gesture.test.ts` names the Blockly internals it reads), the block menu has "What does
+    this block do?" first, and a tip shows once; a mouse is unchanged.
     Blockly is browser-loaded lazily (`editor.ts`): no page may import it, or a module that
     does, statically (`src/app/page-imports.test.ts`), so a block-type name that code outside
     the editor needs goes in `names.ts`, which imports nothing. The generator also runs headless in tests,

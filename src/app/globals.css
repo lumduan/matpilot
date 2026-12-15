@@ -3136,6 +3136,134 @@ code {
   overflow-wrap: anywhere;
 }
 
+/* A block's help card on a touch screen (src/lib/blocks/help/sheet.ts, 2026-12-15): a sheet across
+   the bottom of a narrow window, or the top when the bottom would cover the block, or a card
+   beside the block in a wide window. Its colours are the theme's, so light and dark need no rule
+   of their own. */
+.block-help-sheet {
+  position: fixed;
+  z-index: 100001;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: 0 6px 28px rgb(0 0 0 / 0.28);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.block-help-sheet[data-side='bottom'],
+.block-help-sheet[data-side='top'] {
+  left: 0;
+  right: 0;
+  max-height: 55vh;
+}
+
+.block-help-sheet[data-side='bottom'] {
+  bottom: 0;
+  border-radius: 14px 14px 0 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  animation: block-help-up 160ms ease-out;
+}
+
+.block-help-sheet[data-side='top'] {
+  top: 0;
+  border-radius: 0 0 14px 14px;
+  padding-top: env(safe-area-inset-top);
+  animation: block-help-down 160ms ease-out;
+}
+
+.block-help-sheet[data-side='float'] {
+  width: min(21rem, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  border-radius: 0.6rem;
+}
+
+@keyframes block-help-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes block-help-down {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .block-help-sheet[data-side] {
+    animation: none;
+  }
+}
+
+.block-help-sheet-bar {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 2.25rem;
+  touch-action: none;
+}
+
+.block-help-sheet-grip {
+  width: 2.5rem;
+  height: 0.3rem;
+  border-radius: 999px;
+  background: var(--border);
+}
+
+.block-help-sheet[data-side='float'] .block-help-sheet-grip {
+  visibility: hidden;
+}
+
+.block-help-sheet-close {
+  position: absolute;
+  top: 0.15rem;
+  right: 0.35rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+}
+
+.block-help-sheet-body {
+  overflow: auto;
+  padding: 0 1rem 0.75rem;
+}
+
+.block-help-sheet-add {
+  min-height: 2.75rem;
+  margin: 0 1rem 1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--accent);
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 700;
+}
+
+.block-help-hint {
+  position: fixed;
+  left: 50%;
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  z-index: 100001;
+  max-width: calc(100vw - 32px);
+  padding: 0.6rem 0.9rem;
+  transform: translateX(-50%);
+  border-radius: 0.6rem;
+  background: var(--text);
+  color: var(--surface);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.25);
+  font-size: 0.9rem;
+}
+
 /* The scenes' parts (src/lib/blocks/help/draw.ts), in the theme's colours. */
 .bh-stage {
   fill: var(--bg);

@@ -23,6 +23,10 @@ export function useBlockHelp(): void {
       what: words('blockHelp.what'),
       when: words('blockHelp.when'),
       python: words('blockHelp.python'),
+      explain: words('blockHelp.explain'),
+      close: words('blockHelp.close'),
+      add: words('blockHelp.add'),
+      hint: words('blockHelp.hint'),
     };
     if (locale === 'en') {
       setBlockHelpTexts({ ...ENGLISH_HELP, labels });
