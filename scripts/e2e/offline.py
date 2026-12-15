@@ -14,6 +14,9 @@ the built site that this script serves itself, so it can switch the server off:
    it opens;
 6. Remove the copy takes it all away.
 
+With E2E_LIKE_PAGES=1 the server answers as Cloudflare Pages does (ADR 0032): a page's .html file
+is redirected to its address without it, which the service worker must follow to save the page.
+
 Usage: offline.py out   (the built site's folder; CHROME names the browser)
 """
 import hashlib
@@ -34,6 +37,7 @@ OUT = sys.argv[1] if len(sys.argv) > 1 else "out"
 PORT = int(os.environ.get("E2E_SITE_PORT", "3397"))
 BASE = f"http://127.0.0.1:{PORT}"
 SERVE = os.path.join(HERE, "..", "docs-pictures", "serve.py")
+LIKE_PAGES = os.environ.get("E2E_LIKE_PAGES") == "1"
 T = dp.by_testid
 results = []
 
@@ -55,7 +59,7 @@ class Site:
         self.server = None
 
     def start(self):
-        self.server = subprocess.Popen([sys.executable, SERVE, self.root, str(PORT)],
+        self.server = subprocess.Popen([sys.executable, SERVE, self.root, str(PORT)] + (["--pages"] if LIKE_PAGES else []),
                                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for _ in range(100):
             try:
