@@ -179,6 +179,7 @@ are the maintainer's checks in [compatibility.md](../compatibility.md#offline-ch
   D3, D4, the checks in D8 and the way back in D9 are there for that.
 - `http://matpilot.org` cannot keep a copy or be installed. The dialog there links to the
   `https://` address. Cloudflare's **Always Use HTTPS** (the HSTS guide, 2026-12-06) would send
-  everyone to it.
+  everyone to it. ➡️ On since 2026-12-15, with HSTS: `http://matpilot.org` now answers 301 to
+  `https://`, so that dialog is reached only on another host serving the build over `http://`.
 - Every later change to the site reaches devices with the copy only when they choose Reload now.
   A fix that must reach them sooner has no way to force it; that is the price of D4.

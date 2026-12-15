@@ -70,8 +70,12 @@ Each reviewer also listed what held. In short:
    afterwards. On shared computers, off is safer. Changing it means amending ADR 0011.
 3. **AI keys in memory only (B4).** It would keep them out of a restored tab, at the cost of
    typing the key again after every reload. Changing it means amending ADR 0015.
-4. **HSTS for matpilot.org.** It is best set at Cloudflare, which terminates HTTPS, rather than in
-   nginx.
+4. ➡️ **Done 2026-12-15** (the maintainer, at Cloudflare). **HSTS for matpilot.org.** It is best
+   set at Cloudflare, which terminates HTTPS, rather than in nginx. Set: Always Use HTTPS on, so
+   `http://` answers 301 to the same path on `https://`; HSTS with a max-age of one month
+   (`max-age=2592000`), without includeSubDomains, preload or Cloudflare's No-Sniff header (the
+   origin already sends `nosniff`). Checked the same day from the server. Suggested next: a
+   longer max-age (6 to 12 months) once it has run without trouble.
 
 ## Known limits
 
