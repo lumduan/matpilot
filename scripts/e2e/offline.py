@@ -204,7 +204,8 @@ def run(page, site):
     page.send("Page.navigate", {"url": BASE + "/no-such-page"})
     page.wait(1.5)
     check("an unknown address shows the site's own 404 page",
-          page.eval("location.href.startsWith('http') && !!document.querySelector('.next-error-h1')"),
+          # The site's own 404 page (src/app/not-found.tsx), not Next's default one.
+          page.eval("location.href.startsWith('http') && !!document.querySelector('main.not-found h1')"),
           page.eval("location.href"))
 
     # 4. The browser told it is offline.
