@@ -3,6 +3,7 @@
 - Status: **Accepted** 2026-12-15. The maintainer chose this way on 2026-12-15 (way B of their
   project review's H2), read it before anything changed, and accepted it ("อ่านแล้ว ok", "read
   it, OK") the same day. The questions under "Open, for the maintainer" stay open for ADR 0030.
+  ➡️ **Switched 2026-12-15, 21:30 ICT:** matpilot.org is served by Pages (D4 step 2).
 - Date: 2026-12-15
 - Builds on:
   - [ADR 0002](0002-static-export-no-server-features.md): the site is a static export that must
@@ -16,7 +17,8 @@
 
 ## Context
 
-**Today.** matpilot.org is the `preview` service of `compose.yaml`: nginx in a container on the
+**Today** (2026-12-15, before the switch; ➡️ since 21:30 that day Pages serves matpilot.org, D4).
+matpilot.org is the `preview` service of `compose.yaml`: nginx in a container on the
 maintainer's home server (VM 103), reached through Cloudflare. The project review of 2026-12-14
 (item H2) found:
 
@@ -134,10 +136,21 @@ for a page that is not there. The e2e checks run against the preview link before
    `offline.py` runs with `E2E_LIKE_PAGES=1` to check it.
 2. The maintainer adds matpilot.org as the project's custom domain in Cloudflare's dashboard. It
    takes the place of the record that sends the site to VM 103.
+   ➡️ **Done 2026-12-15.** The maintainer added the domain at about 21:30 ICT (Asia/Bangkok, UTC+7).
+   Pages answered for it at once, while the dashboard still said Verifying: VM 103's last request
+   through the tunnel came at 21:30:22, and from 21:31 `/learn.html` answered with Pages' 308.
+   The maintainer then changed the apex record from the tunnel to `CNAME matpilot.pages.dev`,
+   proxied, and the domain became Active. The zone's Email Routing records (MX, SPF, DKIM) were
+   left as they were. The old record is kept with the maintainer, as the way back.
 3. The site's origin stays `https://matpilot.org`. A child's stars, programs, robots and mats
    stay in their browser, untouched. A device with the offline copy finds the same files by the
-   same hashes, so nothing is fetched again.
-4. VM 103's `preview` keeps running for a week as the way back (point the record at it again).
+   same hashes, so nothing is fetched again. ➡️ **Corrected 2026-12-15: not the same hashes.**
+   Next.js gives every build a new build id, and VM 103's checkout had the LDraw library's `.dat`
+   files with CRLF line ends (git keeps them with LF, and `git status` is clean), so only 605 of
+   the 3,018 files are byte for byte the same. A device with the offline copy therefore finds a
+   new version once, as after any deploy, and saves it. Nothing a child made is touched.
+4. VM 103's `preview` keeps running for a week as the way back (point the record at it again):
+   ➡️ until 2026-12-22.
    After that it is the test copy on the home network only (192.168.1.13:3301), or it stops.
    Review item H2's way A (a restart policy and a health check) then matters only for that copy.
 
@@ -204,10 +217,22 @@ YouTube channel would need a change there, and so would a clip kept on the site.
 1. This ADR is read, and accepted or changed, by the maintainer.
 2. `out/_headers` from `csp.ts`, with its test and `verify-export`'s check. ➡️ **Built
    2026-12-15** (check 8).
-3. The maintainer makes the token and the two secrets.
+3. The maintainer makes the token and the two secrets. ➡️ **Done 2026-12-15:** a token that can
+   only edit Pages, which expires on 2027-12-15 (deploys stop then, unless it is renewed).
 4. The deploy job: production from `main`, a preview link for each pull request. The e2e checks
    run against a preview. ➡️ **The job is built 2026-12-15.** It deploys nothing until step 3,
-   and says so on each run.
-5. The switch (D4), and the e2e checks on matpilot.org.
+   and says so on each run. ➡️ **Deploying since 2026-12-15** (step 3 done).
+5. The switch (D4), and the e2e checks on matpilot.org. ➡️ **Done 2026-12-15:**
+   on matpilot.org, `language.py` 35 of 35, `learn_start_keep.py` 62 of 62, `learn_run_controls.py` 69 of 69 and `block_help_place.py`
+   80 of 80. Keep on this device on the real address saved all 3,020 files in 55 s, and with the
+   network off `/learn`, a level, `/blocks`, the Docs and the site's 404 page opened from the copy.
+   (`offline.py` needs a server it can switch off, so it ran with `E2E_LIKE_PAGES=1` before the
+   switch, D4 step 1.) The headers are those of `matpilot.pages.dev`, plus the zone's HSTS. As
+   before the switch, the zone's Browser Cache TTL (4 hours) turns `no-cache` into
+   `max-age=14400` for the file types Cloudflare caches by default (`.js`, `.txt`, pictures):
+   after a deploy such a file can be up to 4 hours old in a browser. The service worker is
+   registered with `updateViaCache: 'none'` and the offline save fetches with `cache: 'no-cache'`,
+   so neither is held back. Making the zone respect the files' own headers is a dashboard setting,
+   the maintainer's.
 6. A week later: the home server's copy becomes the test copy only. `CLAUDE.md`, the README,
    `docs/architecture.md` and the roadmap say where the site lives and how it deploys.
