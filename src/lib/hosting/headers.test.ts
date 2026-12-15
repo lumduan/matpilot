@@ -1,0 +1,88 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { HEADER_CONTENT_SECURITY_POLICY } from '../csp';
+import { HEADERS_PATH } from '../offline/files';
+import {
+  HEADERS_FILE,
+  headersProblems,
+  nginxHeaders,
+  PAGES_CACHE,
+  pagesHeaders,
+  STATIC_CACHE,
+} from './headers';
+
+const security = readFileSync('docker/security-headers.conf', 'utf8');
+const nginx = readFileSync('docker/nginx.conf', 'utf8');
+const text = pagesHeaders(security);
+
+/** The headers a path gets, as Pages works them out: every matching rule's, in order. */
+function headersFor(path: string): Map<string, string> {
+  const got = new Map<string, string>();
+  let matches = false;
+  for (const line of text.split('\n')) {
+    if (line.startsWith('/')) {
+      const pattern = line.endsWith('*') ? line.slice(0, -1) : line;
+      matches = line.endsWith('*') ? path.startsWith(pattern) : path === line;
+    } else if (matches && line.startsWith('  ! ')) {
+      got.delete(line.slice(4));
+    } else if (matches && line.startsWith('  ')) {
+      const at = line.indexOf(': ');
+      const name = line.slice(2, at);
+      const value = line.slice(at + 2);
+      const before = got.get(name);
+      got.set(name, before ? `${before}, ${value}` : value);
+    }
+  }
+  return got;
+}
+
+describe('the headers Cloudflare Pages sends (ADR 0032 D3)', () => {
+  it('sends the same Content-Security-Policy as the preview image, frame-ancestors too', () => {
+    expect(headersFor('/learn').get('Content-Security-Policy')).toBe(
+      HEADER_CONTENT_SECURITY_POLICY,
+    );
+  });
+
+  it('sends every header nginx sends, on pages and on Next’s files', () => {
+    const sent = nginxHeaders(security);
+    expect(sent.map(([name]) => name)).toEqual(
+      expect.arrayContaining([
+        'Content-Security-Policy',
+        'X-Content-Type-Options',
+        'X-Frame-Options',
+        'Referrer-Policy',
+        'Permissions-Policy',
+        'Cross-Origin-Opener-Policy',
+      ]),
+    );
+    for (const path of ['/', '/learn/moves-1', '/vendor/rapier/rapier.js', '/_next/static/a.js']) {
+      const got = headersFor(path);
+      for (const [name, value] of sent) expect(got.get(name)).toBe(value);
+    }
+  });
+
+  it('caches as nginx does: pages never without asking, Next’s hashed files for a year', () => {
+    expect(nginxHeaders(nginx)).toEqual(
+      expect.arrayContaining([
+        ['Cache-Control', PAGES_CACHE],
+        ['Cache-Control', STATIC_CACHE],
+      ]),
+    );
+    expect(headersFor('/learn').get('Cache-Control')).toBe(PAGES_CACHE);
+    expect(headersFor('/sw.js').get('Cache-Control')).toBe(PAGES_CACHE);
+    expect(headersFor('/_next/static/chunks/a.js').get('Cache-Control')).toBe(STATIC_CACHE);
+  });
+
+  it('keeps to Pages’ limits', () => {
+    expect(headersProblems(text)).toEqual([]);
+    expect(headersProblems(`/*\n  X: ${'a'.repeat(2001)}\n`)).toHaveLength(1);
+  });
+
+  it('is left out of the offline copy, which Pages would not serve it to', () => {
+    expect(HEADERS_PATH).toBe(`/${HEADERS_FILE}`);
+  });
+
+  it('refuses a headers file without the policy', () => {
+    expect(() => pagesHeaders('add_header X-Frame-Options "DENY" always;')).toThrow();
+  });
+});

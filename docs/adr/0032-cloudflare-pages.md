@@ -81,9 +81,11 @@ One Pages project, `matpilot`, its production branch `main`, its custom domain m
 ### D2. Deploying: CI uploads what it has checked
 
 A deploy job joins `.github/workflows/ci.yml`. After the existing job's lint, typecheck, test,
-build and `verify-export`, it uploads `out/` with `wrangler pages deploy`, through Cloudflare's
-action pinned by its commit, as the other actions are
+build and `verify-export`, it uploads `out/` with `wrangler pages deploy`
 ([Direct Upload with CI](https://developers.cloudflare.com/pages/how-to/use-direct-upload-with-continuous-integration/)).
+➡️ As built (step 4): Cloudflare's CLI, `wrangler`, at a pinned version run by `npx`, in a job of
+its own that runs none of the repository's code. The other actions stay pinned by commit. It
+creates the Pages project on its first run.
 
 - **A merge to `main` goes live**, about a minute or two after CI is green. Nothing is built on
   VM 103.
@@ -106,13 +108,17 @@ copy are its own. That is what a test copy should be.
 ### D3. The headers, from the same source
 
 The build writes `out/_headers` from `src/lib/csp.ts`, as `docker/security-headers.conf` is kept
-today:
+today. ➡️ As built (step 2): from `docker/security-headers.conf` itself, which
+`src/lib/csp.test.ts` already keeps equal to `csp.ts`, so a header changes in one file only
+(`src/lib/hosting/headers.ts`, `scripts/pages-headers.mjs`). It carries:
 
 - every header nginx sends;
 - `no-cache` on pages and `immutable` on `/_next/static/*`;
-- the manifest's type.
+- the manifest's type. ➡️ Not set: Cloudflare's documentation does not say a `_headers` rule may
+  set `Content-Type`, and Pages is expected to send the right type itself. The e2e checks on the
+  first preview look at it.
 
-A unit test keeps `_headers` equal to the policy, and `scripts/verify-export.mjs` refuses a build
+The file is left out of the offline copy, since Pages never serves it. A unit test keeps `_headers` equal to the policy, and `scripts/verify-export.mjs` refuses a build
 without it. Pages serves `/learn` from `learn.html` as nginx's `try_files` does, and `404.html`
 for a page that is not there. The e2e checks run against the preview link before the switch (D4).
 
@@ -191,10 +197,12 @@ YouTube channel would need a change there, and so would a clip kept on the site.
 ## Steps
 
 1. This ADR is read, and accepted or changed, by the maintainer.
-2. `out/_headers` from `csp.ts`, with its test and `verify-export`'s check.
+2. `out/_headers` from `csp.ts`, with its test and `verify-export`'s check. ➡️ **Built
+   2026-12-15** (check 8).
 3. The maintainer makes the token and the two secrets.
 4. The deploy job: production from `main`, a preview link for each pull request. The e2e checks
-   run against a preview.
+   run against a preview. ➡️ **The job is built 2026-12-15.** It deploys nothing until step 3,
+   and says so on each run.
 5. The switch (D4), and the e2e checks on matpilot.org.
 6. A week later: the home server's copy becomes the test copy only. `CLAUDE.md`, the README,
    `docs/architecture.md` and the roadmap say where the site lives and how it deploys.

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   fileFor,
+  HEADERS_PATH,
   isOfflineList,
   keepsOffline,
   LIST_PATH,
@@ -51,6 +52,7 @@ describe('the list', () => {
     expect(keepsOffline('/__next.!KHNpdGUp.__PAGE__.txt')).toBe(true);
     expect(keepsOffline(LIST_PATH)).toBe(false);
     expect(keepsOffline(WORKER_PATH)).toBe(false);
+    expect(keepsOffline(HEADERS_PATH)).toBe(false);
     expect(keepsOffline('/_next/static/chunks/a.js.map')).toBe(false);
     expect(keepsOffline('/vendor/.DS_Store')).toBe(false);
   });

@@ -27,7 +27,10 @@
 //      every file of out/ but itself and the service worker, each with its size and hash, under
 //      the version that is the hash of that list; out/sw.js must be built for that version and
 //      name no other origin; the web app manifest must open the site's root, standalone, with
-//      icons that exist at the sizes it gives.
+//      icons that exist at the sizes it gives, or
+//   8. out/_headers, the headers Cloudflare Pages sends (docs/adr/0032-cloudflare-pages.md D3), is
+//      missing, is not what scripts/pages-headers.mjs makes from docker/security-headers.conf (so
+//      the CSP header is src/lib/csp.ts's), or breaks Pages' limits.
 //
 // The CSP is also sent as an HTTP header by the preview image (docker/security-headers.conf;
 // src/lib/csp.test.ts keeps it equal to src/lib/csp.ts). This script cannot see the Web Workers'
@@ -46,6 +49,7 @@ import {
   listText,
   WORKER_PATH,
 } from '../src/lib/offline/files.ts';
+import { HEADERS_FILE, headersProblems, pagesHeaders } from '../src/lib/hosting/headers.ts';
 
 const OUT_DIR = 'out';
 const INDEX = join(OUT_DIR, 'index.html');
@@ -262,6 +266,18 @@ if (!existsSync(INDEX)) {
 }
 
 problems.push(...offlineProblems());
+problems.push(...pagesHeadersProblems());
+
+/** Check 8: the headers Cloudflare Pages sends (ADR 0032 D3). */
+function pagesHeadersProblems() {
+  const file = join(OUT_DIR, HEADERS_FILE);
+  if (!existsSync(file)) return [`${file} is missing. Did scripts/pages-headers.mjs run?`];
+  const text = readFileSync(file, 'utf8');
+  const made = pagesHeaders(readFileSync(join('docker', 'security-headers.conf'), 'utf8'));
+  const found = headersProblems(text).map((problem) => `${file}: ${problem}`);
+  if (text !== made) found.push(`${file} is not what docker/security-headers.conf makes`);
+  return found;
+}
 
 /** Check 7: the offline copy's list, the service worker and the manifest (ADR 0024). */
 function offlineProblems() {
@@ -334,5 +350,5 @@ if (problems.length > 0) {
 }
 
 console.log(
-  `Static export verified: ${INDEX} exists, no exported HTML/CSS loads a third-party origin, every page's CSP allows only its own origin (plus, in connect-src, GitHub's API and the AI helper's providers), and the offline copy lists every file with its hash.`,
+  `Static export verified: ${INDEX} exists, no exported HTML/CSS loads a third-party origin, every page's CSP allows only its own origin (plus, in connect-src, GitHub's API and the AI helper's providers), the offline copy lists every file with its hash, and out/_headers carries the security headers for Cloudflare Pages.`,
 );

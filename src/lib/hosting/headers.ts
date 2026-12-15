@@ -1,0 +1,69 @@
+/**
+ * The headers file Cloudflare Pages reads, `out/_headers` ([ADR 0032](../../../docs/adr/0032-cloudflare-pages.md)
+ * D3): the headers the preview image's nginx sends, from the same file
+ * (docker/security-headers.conf, which src/lib/csp.test.ts keeps equal to ../csp.ts), and
+ * docker/nginx.conf's Cache-Control rules. Pages adds the headers of every rule a path matches,
+ * joining a repeated one with a comma, so the rule for Next's hashed files first takes off the
+ * pages' `no-cache` (`! Cache-Control`). Pages never serves the file itself.
+ *
+ * Imports nothing: scripts/pages-headers.mjs and scripts/verify-export.mjs run it after
+ * `next build`.
+ */
+
+/** The file's name in the export, at the site's root. */
+export const HEADERS_FILE = '_headers';
+
+/** Cache-Control for pages and every other file, as nginx's `location /` sends it. */
+export const PAGES_CACHE = 'no-cache';
+
+/** Cache-Control for Next's hashed files, as nginx's `location /_next/static/` sends it. */
+export const STATIC_CACHE = 'public, max-age=31536000, immutable';
+
+/** Pages' limits for the file (developers.cloudflare.com/pages/platform/limits, 2026-12-15). */
+export const MAX_RULES = 100;
+export const MAX_LINE = 2000;
+
+/** The `add_header Name "value"` lines of an nginx file, in order. */
+export function nginxHeaders(conf: string): [name: string, value: string][] {
+  const found: [string, string][] = [];
+  for (const match of conf.matchAll(
+    /^\s*add_header\s+([A-Za-z-]+)\s+"([^"]*)"(?:\s+always)?;\s*$/gm,
+  )) {
+    const [, name, value] = match;
+    if (name !== undefined && value !== undefined) found.push([name, value]);
+  }
+  return found;
+}
+
+/** The `_headers` text for Pages, from docker/security-headers.conf's text. */
+export function pagesHeaders(securityConf: string): string {
+  const security = nginxHeaders(securityConf);
+  if (!security.some(([name]) => name === 'Content-Security-Policy')) {
+    throw new Error('docker/security-headers.conf has no Content-Security-Policy');
+  }
+  return [
+    '# Made by scripts/pages-headers.mjs from docker/security-headers.conf (ADR 0032 D3).',
+    '/*',
+    ...security.map(([name, value]) => `  ${name}: ${value}`),
+    `  Cache-Control: ${PAGES_CACHE}`,
+    '',
+    '/_next/static/*',
+    '  ! Cache-Control',
+    `  Cache-Control: ${STATIC_CACHE}`,
+    '',
+  ].join('\n');
+}
+
+/** What is wrong with a `_headers` text by Pages' limits (none when it is fine). */
+export function headersProblems(text: string): string[] {
+  const lines = text.split('\n');
+  const problems: string[] = [];
+  const rules = lines.filter((line) => line.startsWith('/')).length;
+  if (rules > MAX_RULES) problems.push(`${rules} rules, more than Pages' ${MAX_RULES}`);
+  lines.forEach((line, index) => {
+    if (line.length > MAX_LINE) {
+      problems.push(`line ${index + 1} has ${line.length} characters, more than ${MAX_LINE}`);
+    }
+  });
+  return problems;
+}
