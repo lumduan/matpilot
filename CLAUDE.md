@@ -45,7 +45,10 @@ CI checks this.
    telemetry. Self-host every asset. `scripts/verify-export.mjs` and the production CSP meta tag
    enforce this; do not weaken either. The policy is written once, in `src/lib/csp.ts`; the
    preview image also sends it as an HTTP header (`docker/security-headers.conf`, kept equal by
-   `src/lib/csp.test.ts`), which is what holds the Web Workers to it. **Two exceptions, both in
+   `src/lib/csp.test.ts`), which is what holds the Web Workers to it, and Cloudflare Pages sends
+   the same headers from `out/_headers`, made from that file by the build
+   (`src/lib/hosting/headers.ts`, [ADR 0032](docs/adr/0032-cloudflare-pages.md)): change a header
+   in `docker/security-headers.conf` only. **Two exceptions, both in
    `connect-src`:**
    - `https://api.github.com` ([ADR 0011](docs/adr/0011-save-load-github.md)), which the page
      calls only when the user saves or loads a block program on GitHub (the GitHub client in
@@ -368,6 +371,12 @@ entry in [NOTICE](NOTICE).
     progress, made levels, robots, mats and paths, each part in its own file's format and read back
     by that file's reader. A new kind of work kept in the browser belongs in it; the stores are
     read and written by `src/hooks/backupWork.ts`, loaded only when used.
+  - `src/lib/hosting/`: what the site's host needs besides the files
+    ([ADR 0032](docs/adr/0032-cloudflare-pages.md)): the `_headers` file Cloudflare Pages reads,
+    made by `scripts/pages-headers.mjs` from `docker/security-headers.conf` and nginx's cache rules
+    (`headers.ts`, which imports nothing), checked by `scripts/verify-export.mjs` (check 8) and
+    left out of the offline copy. CI deploys `out/` to Pages: `main` to production, a pull request
+    from this repository to a preview link of its own (`.github/workflows/ci.yml`, job `deploy`).
 - `src/hooks/`: the only React code that creates or calls `src/lib/` objects with side effects
   (the hub probe, the compatibility check, the hub connection in `useHubRunner`, live device
   values in `useLiveDevices`, the block editor in `useBlocksEditor`, blocks handed over from the

@@ -10,6 +10,9 @@ export const LIST_PATH = '/offline-files.json';
 /** The service worker. Its scope is the whole site. */
 export const WORKER_PATH = '/sw.js';
 
+/** The headers file Cloudflare Pages reads and never serves (src/lib/hosting/headers.ts, ADR 0032). */
+export const HEADERS_PATH = '/_headers';
+
 /** How many hex digits of a file's SHA-256 the list keeps (128 bits). */
 export const HASH_DIGITS = 32;
 
@@ -31,10 +34,11 @@ export interface OfflineList {
 
 /**
  * Whether a file of the export belongs in the offline copy: all of them, except the list, the
- * service worker, source maps and hidden files.
+ * service worker, the host's headers file, source maps and hidden files.
  */
 export function keepsOffline(path: string): boolean {
-  if (path === LIST_PATH || path === WORKER_PATH || path.endsWith('.map')) return false;
+  if (path === LIST_PATH || path === WORKER_PATH || path === HEADERS_PATH) return false;
+  if (path.endsWith('.map')) return false;
   return !path.split('/').some((part) => part.startsWith('.'));
 }
 

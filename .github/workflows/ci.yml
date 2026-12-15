@@ -56,6 +56,21 @@ jobs:
             exit 1
           fi
 
+      # The folder Cloudflare Pages serves (docs/adr/0032-cloudflare-pages.md D2), kept for the
+      # deploy job, only on the runs that deploy: a push to main, and a pull request from a branch
+      # of this repository.
+      - name: Keep the built site for the deploy job
+        if: >-
+          (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+          (github.event_name == 'pull_request' &&
+           github.event.pull_request.head.repo.full_name == github.repository)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: out/
+          retention-days: 3
+          if-no-files-found: error
+
   docker:
     name: Docker toolchain (ADR 0005)
     runs-on: ubuntu-24.04
@@ -119,3 +134,94 @@ jobs:
             echo "::error file=Dockerfile::out/index.html was not produced by the container build"
             exit 1
           fi
+
+  # Cloudflare Pages (docs/adr/0032-cloudflare-pages.md D2): a push to main goes live, a pull
+  # request from a branch of this repository gets a preview link of its own, posted on it. Only
+  # after both checks pass, and only the folder the first job built and checked. Until the
+  # maintainer adds the repository's Cloudflare secrets, it says so and deploys nothing. The token
+  # reaches only the two steps that call Cloudflare; this job runs none of the repository's code.
+  deploy:
+    name: Deploy to Cloudflare Pages (ADR 0032)
+    needs: [ci, docker]
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      HAS_CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+      PROJECT: matpilot
+      # Pinned, published 2026-11-29; Cloudflare's own CLI for Pages.
+      WRANGLER: wrangler@4.169.1
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - name: No Cloudflare secrets yet
+        if: env.HAS_CLOUDFLARE != 'true'
+        run: >-
+          echo "::notice::Nothing deployed: the repository has no CLOUDFLARE_API_TOKEN and
+          CLOUDFLARE_ACCOUNT_ID secrets yet (docs/adr/0032-cloudflare-pages.md D2)."
+
+      - name: Check out .nvmrc
+        if: env.HAS_CLOUDFLARE == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .nvmrc
+          sparse-checkout-cone-mode: false
+
+      - name: Set up Node.js (version from .nvmrc)
+        if: env.HAS_CLOUDFLARE == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Fetch the built site
+        if: env.HAS_CLOUDFLARE == 'true'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: out
+
+      - name: Make sure the Pages project exists
+        if: env.HAS_CLOUDFLARE == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          # A token that cannot list projects fails again at create, saying why.
+          if ! npx --yes "$WRANGLER" pages project list | grep -qE "[│| ]${PROJECT}[│| ]"; then
+            npx --yes "$WRANGLER" pages project create "$PROJECT" --production-branch=main
+          fi
+
+      - name: Deploy
+        id: deploy
+        if: env.HAS_CLOUDFLARE == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          BRANCH: ${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}
+          SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -o pipefail
+          npx --yes "$WRANGLER" pages deploy out --project-name="$PROJECT" --branch="$BRANCH" \
+            --commit-hash="$SHA" --commit-dirty=true | tee deploy.log
+          urls="$(grep -oE 'https://[A-Za-z0-9.-]+\.pages\.dev' deploy.log | sort -u | tr '\n' ' ')"
+          echo "urls=${urls}" >> "$GITHUB_OUTPUT"
+          echo "Deployed ${SHA:0:7} (${BRANCH}): ${urls}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Post the preview link on the pull request
+        if: env.HAS_CLOUDFLARE == 'true' && github.event_name == 'pull_request' && steps.deploy.outputs.urls != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          URLS: ${{ steps.deploy.outputs.urls }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          body="Preview on Cloudflare Pages (ADR 0032), commit ${SHA:0:7}: ${URLS}
+
+          A preview has an address of its own, not matpilot.org: its stars, programs and offline copy are its own."
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --edit-last --create-if-none --body "$body"
