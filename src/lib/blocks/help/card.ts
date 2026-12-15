@@ -4,12 +4,14 @@
  * language the site shows, with a small moving picture). It takes the place of Blockly's own
  * tooltip for blocks (`Blockly.Tooltip.setCustomTooltip`): the block's words as it shows them, a
  * little scene with its own values (./scene.ts, ./draw.ts), what it does and when to use it, and
- * the Python it makes (./texts.ts). Anything else with a tooltip keeps Blockly's plain one.
+ * the Python it makes (./texts.ts). Anything else with a tooltip keeps Blockly's plain one. The card
+ * stays inside the window and off its block (./place.ts, the maintainer's ask of 2026-12-15).
  *
  * Browser-only: ./editor.ts installs it once.
  */
 import * as Blockly from 'blockly/core';
 import { drawScene } from './draw';
+import { placeCard, type Point } from './place';
 import { sceneOf, type SceneSource } from './scene';
 import { blockHelpTexts } from './texts';
 
@@ -91,6 +93,34 @@ const node = <K extends keyof HTMLElementTagNameMap>(
   return made;
 };
 
+/** Where the pointer last was in the window: the card goes by it (./place.ts). */
+let pointer: Point = { x: 0, y: 0 };
+
+/** The block's own shape on the screen: its path, without the blocks joined under it. */
+function shapeOf(block: Blockly.Block): Element | null {
+  if (!(block instanceof Blockly.BlockSvg)) return null;
+  return block.pathObject?.svgPath ?? block.getSvgRoot();
+}
+
+/** Moves a shown card inside the window and off its block (./place.ts). Blockly has just put it
+ * where its own rule says; this runs right after, before the page is drawn. */
+function placeOnScreen(div: HTMLElement, block: Blockly.Block): void {
+  if (!div.classList.contains(HELP_CLASS) || div.style.display === 'none') return;
+  const shape = shapeOf(block);
+  if (!shape) return;
+  const box = shape.getBoundingClientRect();
+  const root = document.documentElement;
+  const spot = placeCard(
+    { width: div.offsetWidth, height: div.offsetHeight },
+    { left: box.left, top: box.top, width: box.width, height: box.height },
+    pointer,
+    { width: root.clientWidth, height: root.clientHeight },
+  );
+  div.style.left = `${Math.round(spot.left)}px`;
+  div.style.top = `${Math.round(spot.top)}px`;
+  div.dataset.side = spot.side;
+}
+
 /** Fills Blockly's tooltip box for `element`: a card for a block, Blockly's words otherwise. */
 export function renderHelp(div: Element, element: unknown): void {
   const block = blockOf(element);
@@ -100,6 +130,7 @@ export function renderHelp(div: Element, element: unknown): void {
   if (!block || (!words && !scene)) {
     div.classList.remove(HELP_CLASS);
     div.removeAttribute('lang');
+    if (div instanceof HTMLElement) delete div.dataset.side;
     const text = Blockly.Tooltip.getTooltipOfObject(element);
     for (const line of text.split('\n')) div.append(node('div', '', line));
     return;
@@ -124,6 +155,8 @@ export function renderHelp(div: Element, element: unknown): void {
     card.append(node('p', 'block-help-label', texts.labels.python), code);
   }
   div.append(card);
+  // Blockly shows the box and puts it in place once this returns; the card moves right after.
+  if (div instanceof HTMLElement) queueMicrotask(() => placeOnScreen(div, block));
 }
 
 let installed = false;
@@ -132,5 +165,12 @@ let installed = false;
 export function installBlockHelp(): void {
   if (installed) return;
   installed = true;
+  document.addEventListener(
+    'pointermove',
+    (event) => {
+      pointer = { x: event.clientX, y: event.clientY };
+    },
+    { capture: true, passive: true },
+  );
   Blockly.Tooltip.setCustomTooltip((div, element) => renderHelp(div, element));
 }
