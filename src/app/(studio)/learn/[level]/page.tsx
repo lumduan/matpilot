@@ -1,14 +1,17 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { LevelPage } from '@/components/learn/LevelPage';
-import { LEVELS, levelById, levelNumber } from '@/lib/learn/course';
+import { ALL_LEVELS, findLevel, placeNumber } from '@/lib/learn/projects';
 import { PROJECT_NAME } from '@/lib/project';
 
-/** One page per level, made when the site is built (the site is a static export). */
+/**
+ * One page per level, the course's and the projects' (ADR 0033 D2), made when the site is built
+ * (the site is a static export).
+ */
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return LEVELS.map((level) => ({ level: level.id }));
+  return ALL_LEVELS.map((level) => ({ level: level.id }));
 }
 
 export async function generateMetadata({
@@ -16,16 +19,16 @@ export async function generateMetadata({
 }: {
   params: Promise<{ level: string }>;
 }): Promise<Metadata> {
-  const level = levelById((await params).level);
+  const level = findLevel((await params).level);
   return {
-    title: level ? `${levelNumber(level)} ${level.title} – Learn – ${PROJECT_NAME}` : PROJECT_NAME,
+    title: level ? `${placeNumber(level)} ${level.title} – Learn – ${PROJECT_NAME}` : PROJECT_NAME,
     description: level?.goal,
   };
 }
 
 export default async function LearnLevelPage({ params }: { params: Promise<{ level: string }> }) {
   const { level } = await params;
-  if (!levelById(level)) notFound();
+  if (!findLevel(level)) notFound();
   // A new page for each level, so nothing of the last one stays.
   return <LevelPage key={level} id={level} />;
 }

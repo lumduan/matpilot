@@ -10,6 +10,9 @@ import type { BlockState } from './program';
  * look for in the picture.
  */
 const IDEAS: readonly (readonly [readonly string[], string])[] = [
+  // Projects (ADR 0033): steering by how far off, worked out from the reflection.
+  [['math_arithmetic'], 'how far off'],
+  [['mp_sensor_reflection'], 'reflection'],
   [['mp_message_send', 'mp_message_wait'], 'messages'],
   [['mp_when'], 'when …'],
   [['mp_at_once'], 'at the same time'],

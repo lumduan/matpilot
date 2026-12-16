@@ -16,18 +16,21 @@ import {
   type ProgramPythonFile,
 } from '../blocks/program-file';
 import type { RobotProfile } from '../robots/profile';
-import { levelById, levelNumber } from './course';
 import type { FromLearn } from './from-learn';
 import type { Level } from './level';
 import type { WorkspaceState } from './program';
+import { placeNumber } from './projects';
 
 export { FROM_LEARN_KEY, fromLearnFileName, readFromLearn, type FromLearn } from './from-learn';
 
-/** "Learn 8-4 A and B work the claw"; a made level (ADR 0023) has no number: "Learn Go green". */
-export const learnProgramName = (level: Level): string =>
-  cleanProgramName(
-    levelById(level.id) ? `Learn ${levelNumber(level)} ${level.title}` : `Learn ${level.title}`,
-  );
+/**
+ * "Learn 8-4 A and B work the claw", "Learn P1-2 Smooth steering" (a project's, ADR 0033); a
+ * made level (ADR 0023) has no number: "Learn Go green".
+ */
+export const learnProgramName = (level: Level): string => {
+  const number = placeNumber(level);
+  return cleanProgramName(number ? `Learn ${number} ${level.title}` : `Learn ${level.title}`);
+};
 
 /** The hand-over for a level's program as it is now, with its Python and the course robot. */
 export function fromLearnData(

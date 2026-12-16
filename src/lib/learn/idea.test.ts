@@ -1,11 +1,11 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { UNITS } from './course';
+import { ALL_LEVELS } from './projects';
 import { levelIdea } from './idea';
 import type { Level } from './level';
 
-const levels: Level[] = UNITS.flatMap((unit) => unit.levels);
+const levels: readonly Level[] = ALL_LEVELS;
 const byId = (id: string) => levels.find((level) => level.id === id)!;
 
 describe('levelIdea', () => {

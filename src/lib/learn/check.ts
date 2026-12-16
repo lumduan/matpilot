@@ -343,7 +343,13 @@ export function checkRun(
         return goalResult(goal, true, { key: 'check.noBump' });
       }
       case 'uses': {
-        const ok = shape.blocks.some((block) => block.type === goal.block);
+        const ok = shape.blocks.some(
+          (block) =>
+            block.type === goal.block &&
+            Object.entries(goal.fields ?? {}).every(
+              ([name, value]) => block.fields?.[name] === value,
+            ),
+        );
         return goalResult(goal, ok, {
           key: ok ? 'check.uses' : 'check.use',
           // The block's name in the blocks' language (ADR 0029, step 3).

@@ -9,6 +9,7 @@ import { MAIN_TAB_ID, linkTab, type ProgramTab } from '../blocks/tabs';
 import { realBoxTable } from '../ldraw/test-models';
 import { COURSE_ROBOTS, readCourseRobot, type CourseRobotKind } from './course-robot';
 import { LEVELS } from './course';
+import { ALL_LEVELS } from './projects';
 import { solutionWorkspace, startWorkspace, type Level } from './level';
 import { levelOffered } from './offered';
 import { programWorkspace, type WorkspaceState } from './program';
@@ -66,36 +67,35 @@ function programs(level: Level) {
   return out;
 }
 
-describe.each(LEVELS.filter((level) => level.kind !== 'guide').map((level) => [level.id, level]))(
-  'level %s',
-  (_, level) => {
-    it('offers every block its solution uses', () => {
-      const offered = levelOffered(level);
-      for (const { solution } of programs(level)) {
-        const used = new Set<string>();
-        for (const top of solution.blocks?.blocks ?? []) typesIn(top, used);
-        expect([...used].filter((type) => !offered.has(type))).toEqual([]);
-      }
-    });
+describe.each(
+  ALL_LEVELS.filter((level) => level.kind !== 'guide').map((level) => [level.id, level]),
+)('level %s', (_, level) => {
+  it('offers every block its solution uses', () => {
+    const offered = levelOffered(level);
+    for (const { solution } of programs(level)) {
+      const used = new Set<string>();
+      for (const top of solution.blocks?.blocks ?? []) typesIn(top, used);
+      expect([...used].filter((type) => !offered.has(type))).toEqual([]);
+    }
+  });
 
-    it('takes its solution typed as Python, and makes the same Python from it', () => {
-      const offered = levelOffered(level);
-      for (const { who, start, solution } of programs(level)) {
-        const want = pythonForEditing(open(solution), MAIN_TAB_ID, options(level, who)).text;
-        const tabs = open(start);
-        const read = readTabPython(tabs, MAIN_TAB_ID, want, { offered });
-        expect(
-          read.problems.map((each) => `${want.slice(each.from, each.to)}: ${each.message}`),
-        ).toEqual([]);
-        expect(read.state).not.toBeNull();
-        const made = open(read.state as WorkspaceState);
-        expect(generateTabs(made, options(level, who)).code).toBe(
-          generateTabs(open(solution), options(level, who)).code,
-        );
-      }
-    });
-  },
-);
+  it('takes its solution typed as Python, and makes the same Python from it', () => {
+    const offered = levelOffered(level);
+    for (const { who, start, solution } of programs(level)) {
+      const want = pythonForEditing(open(solution), MAIN_TAB_ID, options(level, who)).text;
+      const tabs = open(start);
+      const read = readTabPython(tabs, MAIN_TAB_ID, want, { offered });
+      expect(
+        read.problems.map((each) => `${want.slice(each.from, each.to)}: ${each.message}`),
+      ).toEqual([]);
+      expect(read.state).not.toBeNull();
+      const made = open(read.state as WorkspaceState);
+      expect(generateTabs(made, options(level, who)).code).toBe(
+        generateTabs(open(solution), options(level, who)).code,
+      );
+    }
+  });
+});
 
 /** The Python with these lines first in Main's program (inside its try:). */
 function firstInMain(text: string, lines: string): string {

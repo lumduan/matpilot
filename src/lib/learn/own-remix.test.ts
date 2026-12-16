@@ -3,6 +3,7 @@ import { LEVELS, levelById } from './course';
 import { levelFileText, parseLevelFile } from './own-file';
 import { levelProblems, ownToLevel, playedGoals, versionName } from './own-level';
 import { canRemix, remixOf } from './own-remix';
+import { PROJECTS } from './projects';
 
 const NOW = '2026-12-04T10:00:00.000Z';
 
@@ -56,6 +57,12 @@ describe('making your own version of a course level', () => {
     expect(new Set(units)).toEqual(new Set(['inputs', 'parking', 'team']));
     expect(LEVELS.filter((level) => level.unit === 'inputs').every((l) => !canRemix(l))).toBe(true);
     expect(canRemix(levelById('functions-9')!)).toBe(true);
+  });
+
+  it('is not offered for a project’s levels (ADR 0033 D5): the maker does not offer their blocks', () => {
+    const levels = PROJECTS.flatMap((project) => project.levels);
+    expect(levels.length).toBeGreaterThan(0);
+    expect(levels.filter(canRemix).map((level) => level.id)).toEqual([]);
   });
 
   it('copies the mat, the start, the goals, the blocks, the words and a Fix the bug program', () => {

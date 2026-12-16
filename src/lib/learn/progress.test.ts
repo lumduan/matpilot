@@ -10,6 +10,7 @@ import {
   passedCount,
   progressFileName,
   progressFileText,
+  projectNextToDo,
   readProgress,
   unitResult,
   withPass,
@@ -177,6 +178,37 @@ describe('where Start and Carry on go (ADR 0031, D1)', () => {
     expect(
       levelNumber(levelById(nextToDo(pass(NO_PROGRESS, first), course, OPTIONAL_LEVELS)!)!),
     ).toBe('1-2');
+  });
+});
+
+describe('a project’s own Start and Carry on (ADR 0033 D4)', () => {
+  const lane = ['lane-1', 'lane-2', 'lane-3'];
+  const pass = (progress: Progress, ...done: string[]) =>
+    done.reduce((was, id) => withPass(was, id, 3, 1), progress);
+
+  it('starts at its first level, and says Start until one of its levels is played', () => {
+    expect(projectNextToDo(NO_PROGRESS, lane)).toEqual({ next: 'lane-1', begun: false });
+    // The course played says nothing of the project.
+    const course = withPlayed(pass(NO_PROGRESS, 'moves-1'), 'moves-2');
+    expect(projectNextToDo(course, lane)).toEqual({ next: 'lane-1', begun: false });
+  });
+
+  it('carries on in the project as the course does', () => {
+    expect(projectNextToDo(withPlayed(NO_PROGRESS, 'lane-2'), lane)).toEqual({
+      next: 'lane-2',
+      begun: true,
+    });
+    expect(projectNextToDo(pass(NO_PROGRESS, 'lane-1'), lane)).toEqual({
+      next: 'lane-2',
+      begun: true,
+    });
+    expect(projectNextToDo(pass(NO_PROGRESS, ...lane), lane)).toEqual({ next: null, begun: true });
+  });
+
+  it('keeps the course’s Carry on where it was: a project’s level is not the course’s', () => {
+    const course = LEVELS.map((level) => level.id);
+    const played = withPlayed(pass(NO_PROGRESS, 'moves-1'), 'lane-2');
+    expect(nextToDo(played, course, OPTIONAL_LEVELS)).toBe('moves-2');
   });
 });
 

@@ -27,6 +27,7 @@ import {
   type CourseRobotKind,
 } from './course-robot';
 import { LEVELS, UNITS } from './course';
+import { ALL_LEVELS, PROJECTS } from './projects';
 import { levelTrials, solutionWorkspace, startWorkspace, type Level, type Trial } from './level';
 import { programShape, programWorkspace, type BlockState, type WorkspaceState } from './program';
 import { levelSimInput, teamSimInputs } from './run-input';
@@ -166,13 +167,17 @@ describe('the course robot', () => {
   });
 });
 
-describe('the course', () => {
+describe('the course and the projects', () => {
   it('names every level once, and each goal its own zones and parcels', () => {
-    const ids = LEVELS.map((level) => level.id);
+    const ids = ALL_LEVELS.map((level) => level.id);
     expect(new Set(ids).size).toBe(ids.length);
     expect(UNITS.map((unit) => unit.number)).toEqual(UNITS.map((_, index) => index));
-    for (const level of LEVELS) {
-      expect(level.unit).toBe(UNITS.find((unit) => unit.levels.includes(level))?.id);
+    for (const level of ALL_LEVELS) {
+      // A level's unit, or its project (ADR 0033).
+      expect(level.unit).toBe(
+        UNITS.find((unit) => unit.levels.includes(level))?.id ??
+          PROJECTS.find((project) => project.levels.includes(level))?.id,
+      );
       const zones = new Set(level.scene.zones.map((zone) => zone.id));
       const parcels = new Set(level.scene.parcels.map((parcel) => parcel.id));
       for (const goal of level.goals) {
@@ -201,7 +206,7 @@ const HOUSE_CLEAR_MM = 40 + 60;
 const RUNS_MS = 30_000;
 
 describe.each(
-  LEVELS.filter((level) => level.kind === 'guide').map((level) => [level.id, level] as const),
+  ALL_LEVELS.filter((level) => level.kind === 'guide').map((level) => [level.id, level] as const),
 )('guide %s', (_, level) => {
   it('has steps to do with the real robot, and no blocks', () => {
     expect(level.steps?.length).toBeGreaterThanOrEqual(3);
@@ -211,7 +216,7 @@ describe.each(
 });
 
 describe.each(
-  LEVELS.filter((level) => level.kind !== 'guide').map((level) => [level.id, level] as const),
+  ALL_LEVELS.filter((level) => level.kind !== 'guide').map((level) => [level.id, level] as const),
 )('level %s', (_, level) => {
   it(
     'passes with its solution on every version of its mat, in its best number of blocks or fewer',
@@ -437,7 +442,7 @@ function straightProgram(level: Level): BlockState[] | null {
  * its mat stops a straight drive, with an obstacle or other versions of the mat.
  */
 describe.each(
-  LEVELS.filter(
+  ALL_LEVELS.filter(
     (level) =>
       !level.partner && !level.controller && level.kind !== 'predict' && level.kind !== 'guide',
   ).map((level) => [level.id, level] as const),

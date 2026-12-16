@@ -4,7 +4,7 @@
  * from a file are never links to other sites (D6).
  */
 import { movedTo } from '../moved';
-import { LEVELS, levelNumber } from './course';
+import { ALL_LEVELS, PROJECTS, placeNumber, projectHref } from './projects';
 
 /** A step of a made guide; `link` is one of `GUIDE_PAGES`' addresses, or `null`. */
 export interface OwnStep {
@@ -19,7 +19,8 @@ export interface GuidePage {
 
 /**
  * The pages a step may link to: the editors, the Docs (`own-guide.test.ts` checks the list
- * against the Docs' own, src/components/docs/pages.ts), and the course's levels.
+ * against the Docs' own, src/components/docs/pages.ts), the projects' pages (ADR 0033) and every
+ * level, the course's and the projects'.
  */
 export const GUIDE_PAGES: readonly GuidePage[] = [
   { href: '/blocks', label: 'Blocks' },
@@ -36,9 +37,14 @@ export const GUIDE_PAGES: readonly GuidePage[] = [
   { href: '/docs/lines-and-walls', label: 'Docs: Lines and walls' },
   { href: '/docs/grown-ups', label: 'Docs: For grown-ups' },
   { href: '/docs/credits', label: 'Docs: Credits' },
-  ...LEVELS.map((level) => ({
+  { href: '/learn/projects', label: 'Learn: Projects' },
+  ...PROJECTS.map((project) => ({
+    href: projectHref(project),
+    label: `Project ${project.number} ${project.title}`,
+  })),
+  ...ALL_LEVELS.map((level) => ({
     href: `/learn/${level.id}`,
-    label: `Level ${levelNumber(level)} ${level.title}`,
+    label: `Level ${placeNumber(level)} ${level.title}`,
   })),
 ];
 

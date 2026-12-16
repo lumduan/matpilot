@@ -8,7 +8,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import * as Blockly from 'blockly/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { LEVELS } from '../../learn/course';
+import { ALL_LEVELS } from '../../learn/projects';
 import { NO_HINTS } from '../fields/hints';
 import { ENGLISH_BLOCKS, applyBlockLanguage, loadBlockLanguage, registerBlocks } from '../register';
 import {
@@ -92,7 +92,7 @@ function levelNames(): Set<string> {
     } else if (Array.isArray(value)) value.forEach(walk);
     else if (value && typeof value === 'object') Object.values(value).forEach(walk);
   };
-  walk(LEVELS);
+  walk(ALL_LEVELS);
   // The Docs' own examples.
   for (const name of ['laps', 'square', 'side', 'distance', 'count', 'angle', 'main', 'motor']) {
     names.add(name);

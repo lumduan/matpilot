@@ -4,44 +4,82 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Icon } from '@/components/Icon';
 import { useOwnLevels } from '@/hooks/useOwnLevels';
-import { levelById, levelNumber, nextLevel, unitOf } from '@/lib/learn/course';
 import type { Level } from '@/lib/learn/level';
 import { makerHref } from '@/lib/learn/own-level';
 import { canRemix, remixOf } from '@/lib/learn/own-remix';
 import { MAX_OWN_LEVELS } from '@/lib/learn/own-store';
-import { LevelPlayer } from './LevelPlayer';
+import {
+  findLevel,
+  nextInPlace,
+  placeNumber,
+  placeOf,
+  projectHref,
+  type Place,
+} from '@/lib/learn/projects';
+import { LevelPlayer, type PlaceLink } from './LevelPlayer';
 import { useWords } from '@/hooks/useLocale';
 import type { WordKey } from '@/lib/i18n/words';
-import { useLevelTexts } from '@/hooks/useLevelTexts';
-import { shownLevel } from '@/lib/learn/texts';
+import { useLevelTexts, useProjectTexts } from '@/hooks/useLevelTexts';
+import { shownLevel, shownProject } from '@/lib/learn/texts';
 
-/** A level of the course (ADR 0022): its unit, its number, and the next level after a pass. */
+/**
+ * A level of the course (ADR 0022) or of a project (ADR 0033): its unit or project, its number,
+ * and the next level after a pass. A project's last level leads back to its page.
+ */
 export function LevelPage({ id }: { id: string }) {
   const words = useWords();
   const levelTexts = useLevelTexts();
-  const level = levelById(id)!;
-  const unit = unitOf(level);
-  const next = nextLevel(level);
+  const projectTexts = useProjectTexts();
+  const level = findLevel(id)!;
+  const place = placeOf(level)!;
+  const next = nextInPlace(level);
+  const nextLink = next && {
+    href: `/learn/${next.id}`,
+    label: words('level.next', {
+      n: placeNumber(next) ?? '',
+      title: shownLevel(next, levelTexts).title,
+    }),
+  };
+  const where = lineOf(place, words, projectTexts);
   return (
     <LevelPlayer
       level={level}
       place={{
-        line: `${words('level.unit', { n: unit.number })} · ${words(`unit.${unit.id}.title` as WordKey)}`,
-        number: levelNumber(level),
-        next: next
-          ? {
-              href: `/learn/${next.id}`,
-              label: words('level.next', {
-                n: levelNumber(next),
-                title: shownLevel(next, levelTexts).title,
-              }),
-            }
-          : { href: '/learn', label: words('level.backToAll') },
-        back: { href: '/learn', label: words('level.allLevels') },
+        line: where.line,
+        number: placeNumber(level),
+        next: nextLink ?? where.last,
+        back: where.back,
       }}
       footer={canRemix(level) ? <MakeYourOwn level={level} /> : null}
     />
   );
+}
+
+/**
+ * The line above a level's title, where its top bar's link goes, and where a pass of its place's
+ * last level leads: "Unit 4 · Lines" and the map, or "Project 1 · Staying in the lane" and the
+ * project's page (D3).
+ */
+function lineOf(
+  place: Place,
+  words: ReturnType<typeof useWords>,
+  projectTexts: ReturnType<typeof useProjectTexts>,
+): { readonly line: string; readonly back: PlaceLink; readonly last: PlaceLink } {
+  if (place.kind === 'unit') {
+    const { unit } = place;
+    return {
+      line: `${words('level.unit', { n: unit.number })} · ${words(`unit.${unit.id}.title` as WordKey)}`,
+      back: { href: '/learn', label: words('level.allLevels') },
+      last: { href: '/learn', label: words('level.backToAll') },
+    };
+  }
+  const { project } = place;
+  const title = shownProject(project, projectTexts).title;
+  return {
+    line: `${words('level.project', { n: project.number })} · ${title}`,
+    back: { href: projectHref(project), label: words('level.project', { n: project.number }) },
+    last: { href: projectHref(project), label: words('level.backToProject') },
+  };
 }
 
 /**

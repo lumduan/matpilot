@@ -74,8 +74,13 @@ export function englishFingerprint(level: Level): string {
     level.prediction?.question ?? null,
     (level.steps ?? []).map((step) => step.text),
   ];
+  return fingerprint(words);
+}
+
+/** FNV-1a, 32 bits, over the UTF-8 of a value's JSON. */
+function fingerprint(value: unknown): string {
   let hash = 0x811c9dc5;
-  for (const byte of new TextEncoder().encode(JSON.stringify(words))) {
+  for (const byte of new TextEncoder().encode(JSON.stringify(value))) {
     hash = Math.imul(hash ^ byte, 0x01000193) >>> 0;
   }
   return hash.toString(16).padStart(8, '0');
@@ -135,4 +140,76 @@ export function levelTextsAsBlocksShown(
 export async function loadLevelTexts(locale: Locale): Promise<LevelTexts | null> {
   if (locale === 'th') return (await import('./th')).TH_LEVELS;
   return null;
+}
+
+// --- Projects (ADR 0033 D8): a project's own words, as a level's ------------------------------
+
+/** A project's words in a language, beside its levels' in the same file (./th/<project>.json). */
+export interface ProjectText {
+  /** The fingerprint of the English these words were translated from (`projectFingerprint`). */
+  readonly from: string;
+  readonly title: string;
+  readonly about: string;
+  readonly video: string;
+  readonly realThing: string;
+  readonly program: string;
+  readonly need: string;
+  readonly grownUps: string;
+}
+
+export type ProjectTexts = Readonly<Record<string, ProjectText>>;
+
+/** A project's words, as English has them (../projects.ts) or a language's table. */
+export type ShownProject = Omit<ProjectText, 'from'>;
+
+/** What a project's words are, for its fingerprint and its page. */
+const projectWords = (project: ShownProject): ShownProject => ({
+  title: project.title,
+  about: project.about,
+  video: project.video,
+  realThing: project.realThing,
+  program: project.program,
+  need: project.need,
+  grownUps: project.grownUps,
+});
+
+/** What the page shows of a project, in the language of `table` where it has the words. */
+export const shownProject = (
+  project: ShownProject & { readonly id: string },
+  table: ProjectTexts | null,
+): ShownProject => projectWords(table?.[project.id] ?? project);
+
+/** A fingerprint of a project's English words, as `englishFingerprint` is a level's. */
+export const projectFingerprint = (project: ShownProject): string =>
+  fingerprint(projectWords(project));
+
+/** The projects' table of a language, loaded with its levels' table; English needs none. */
+export async function loadProjectTexts(locale: Locale): Promise<ProjectTexts | null> {
+  if (locale === 'th') return (await import('./th')).TH_PROJECTS;
+  return null;
+}
+
+/** A projects' table with its quoted blocks as the blocks are shown (`levelTextsAsBlocksShown`). */
+export function projectTextsAsBlocksShown(
+  table: ProjectTexts,
+  locale: Locale,
+  translated: boolean,
+): ProjectTexts {
+  if (translated || locale === 'en') return table;
+  const say = (text: string) => withEnglishBlocks(locale, text);
+  return Object.fromEntries(
+    Object.entries(table).map(([id, text]) => [
+      id,
+      {
+        from: text.from,
+        title: say(text.title),
+        about: say(text.about),
+        video: text.video,
+        realThing: say(text.realThing),
+        program: say(text.program),
+        need: say(text.need),
+        grownUps: say(text.grownUps),
+      },
+    ]),
+  );
 }

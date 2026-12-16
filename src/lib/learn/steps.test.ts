@@ -29,7 +29,7 @@ import {
   readCourseRobot,
   type CourseRobotKind,
 } from './course-robot';
-import { LEVELS } from './course';
+import { ALL_LEVELS } from './projects';
 import { levelTrials, solutionWorkspace, startWorkspace, type Level } from './level';
 import { programWorkspace, type BlockState, type WorkspaceState } from './program';
 import { levelSimInput, teamSimInputs } from './run-input';
@@ -161,7 +161,7 @@ function expectSteps(result: SimResult, stepped: SteppedProgram, runsTasks: bool
 const RUNS_MS = 60_000;
 
 describe.each(
-  LEVELS.filter((level) => level.kind !== 'guide').map((level) => [level.id, level] as const),
+  ALL_LEVELS.filter((level) => level.kind !== 'guide').map((level) => [level.id, level] as const),
 )('level %s, step by step (ADR 0028)', (_, level) => {
   it('has a marked copy of each of its programs that less its markers is the plain Python', () => {
     for (const program of programsOf(level)) {
