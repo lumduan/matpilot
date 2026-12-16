@@ -1,0 +1,285 @@
+# ADR 0033: Projects in Learn, a short set of levels for each tech video
+
+- Status: **Proposed** 2026-12-16, for the maintainer to decide D1 to D9. Written on the
+  maintainer's accepted plan for a second YouTube series, the "tech clips" (2026-12-15: "อ่านแล้ว
+  ok เลย", "read it, OK"), whose decision 3 says: "The levels: a Projects place in Learn. Its ADR
+  comes next." A static mockup of the recommended options (the Learn map, a project's page and a
+  project's level page) was made for the maintainer beside this ADR; it is described under "The
+  mockup". The link to the video on YouTube is [ADR 0034](0034-links-to-our-own-videos.md),
+  proposed the same day.
+- Date: 2026-12-16
+- Builds on:
+  - [ADR 0022](0022-learn-course.md): the Learn course, its levels as data, their tests, the map
+    and its pictures;
+  - [ADR 0023](0023-make-your-own-level.md): made levels, `/learn/play`, and its guides' links
+    (D16);
+  - [ADR 0029](0029-languages.md): every level's words in Thai, held by a test;
+  - [ADR 0031](0031-learners-and-keeping-work.md): progress per learner, Start and Carry on, Back
+    up everything;
+  - [ADR 0024](0024-offline-app.md) and [ADR 0032](0032-cloudflare-pages.md): the offline copy,
+    and D5, videos longer than Pages' 25 MiB go on YouTube, on MatPilot's channel.
+
+## Context
+
+The plan (accepted 2026-12-15): a second YouTube series of about 10 minutes an episode. Each
+episode explains a real technology, then the viewer programs a small version of it in MatPilot's
+3D view, then builds it with LEGO® SPIKE Prime. Season 1 has six episodes: lane keeping; don't
+hit the car ahead; where am I; warehouse robots; robots that talk; the robot vacuum. The pilot is
+episode 1, **"Staying in the lane"**: a car's lane keeping, made into a colour sensor following a
+line's edge, steering by how far off it is, with the gain in a variable.
+
+- The channel is MatPilot's own, @matpilot-edu, set "not made for kids". Its audience is parents,
+  teachers, clubs and learners of about 13 and over.
+- A 10-minute video is over Pages' 25 MiB limit for one file, so the videos are on YouTube only
+  (ADR 0032 D5).
+- A project is a short set of levels for each episode, not a one-off: six in season 1.
+
+The plan's row for this ADR: "A Projects place in Learn: a short set of levels per episode,
+beside the 18 units. Why: the episode's levels need a home a link can open, in English and Thai,
+with tested solutions. Today: course levels live in units (src/lib/learn/units/); a level made
+with Make your own level opens only from the browser that keeps it: /learn/play?level= reads that
+browser's own list."
+
+**The alternative the plan rejected**, kept rejected here: the episode's levels made with Make
+your own level and shipped as `.matpilot-level.json` files opened from a link. It needs a new way
+to open a level from a link, and it gives up the course's solution tests and Thai words.
+
+The pilot's levels, from the plan, each with a tested solution, in English and Thai, and with
+versions of the mat so that only a real line follower passes. This follows the maintainer's rule
+of 2026-12-13: "no obstacle = any route passes; to force a route add obstacles or mat versions".
+
+| Level             | What                                                                                      | What makes only a real follower pass                    |
+| ----------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| 1 Wobble along    | follow a straight line to its end with the two-way rule; the line is a little crooked     | the line is in another place on each version of the mat |
+| 2 Smooth steering | follow a gentle curve, steering by how far off the robot is                               | versions curve left and right                           |
+| 3 The sharp bend  | a tight bend at a set speed, without leaving the line                                     | a time limit; the bend in another place on each version |
+| 4 Mind the gap    | a challenge: the line breaks for a short stretch, and the robot carries on across the gap | the gap moves between versions                          |
+
+## What the code does today
+
+- **The course is one list of units.** `UNITS` in `src/lib/learn/course.ts` holds the 18 units,
+  0 to 17, and `LEVELS` is all their levels in order: 180. `levelById`, `unitOf` (which assumes
+  every level is in a unit: `UNITS.find(...)!`), `nextLevel` and `levelNumber` ("4-2") all work
+  on that list.
+- **One page per level, made at build time.** `src/app/(studio)/learn/[level]/page.tsx` makes a
+  page for each of `LEVELS` (`generateStaticParams`, `dynamicParams = false`). Beside it are
+  `/learn/make` and `/learn/play`. The sitemap (`src/app/sitemap.ts`) lists `/learn/<id>` for
+  each of `LEVELS`.
+- **The map** (`src/components/learn/LearnMap.tsx`): the intro, Who is learning, "N of 180
+  levels passed" (`LEVELS.length`), Start or Carry on (`nextToDo` over `LEVELS`, with unit 0's
+  levels optional), the progress file and Back up everything. Then one `section.learn-unit-row`
+  per unit, its levels as bubbles (`learn-bubble-<id>`, each with its picture and stars), a
+  certificate when a unit is done. Then Your levels (made levels, ADR 0023).
+- **Progress** (`src/lib/learn/progress.ts`) is kept per learner (ADR 0031) by level id. Any id
+  can be kept there: made levels' progress already is.
+- **What holds every level to the course's rules** reads `LEVELS` or `UNITS`:
+  - `levels.test.ts`: the solution passes on every version of the mat in the level's best number
+    of blocks, a blind program fails a version, a fix level's start fails;
+  - `texts/texts.test.ts`: the Thai table has every level "and no other", each with the
+    fingerprint of the English it was made from;
+  - `offered.test.ts`, `steps.test.ts`, `idea.test.ts`, `src/lib/blocks/texts/quotes.test.ts`,
+    `src/lib/i18n/words.test.ts` and `own-remix.test.ts`.
+- **The README's numbers.** `readme-numbers.test.ts` adds up `UNITS`' levels: every
+  "<number> levels" and "<number> units" in the README must be 180 and 18, and so must the
+  infographic's. The infographic (`scripts/docs-pictures/readme_pictures.py`) counts the built
+  map's `section.learn-unit-row[aria-labelledby^="unit-"]`. The levels' pictures
+  (`docs_pictures.py --thumbs-only`) are taken for every `[data-testid^=learn-bubble-]` on
+  `/learn`.
+- **The robots.** `CourseRobotKind` is `'claw' | 'parking'` (`course-robot.ts`). The claw robot
+  has two colour sensors 32 mm apart, on ports C (left) and D (right). `readCourseRobot` gives a
+  colour sensor port C when it sits left of the middle (`sensor.yMm > 0`) and D otherwise, so a
+  sensor on the middle line would be D.
+- **The blocks the pilot needs exist**, on the Blocks page, with their readers, help cards and
+  Thai words. These are "reflection" (`mp_sensor_reflection`), "start moving, steering …"
+  (`mp_move_start_steering`, whose steering is an input, so it takes a sum), arithmetic and
+  variables. No course level offers the first two yet, and nor does the maker's list
+  (`own-blocks.ts`).
+- **The simulated colour sensor** averages a spot of 4 mm radius (`SPOT_RADIUS_MM`,
+  `src/lib/sim/sensors.ts`, an estimate). So "how far off" reads as a smooth number only within
+  about 4 mm of the edge.
+- **Make your own version** (`own-remix.ts`) copies only the blocks the maker can offer
+  (`blocksOf`), so a project level's "reflection" and "steering" blocks would be dropped from
+  the copy.
+- **Links to other sites.** A course level's guide may already link to another site: unit 0's
+  0-2 links to BrickLink Studio's download page, opened in a new tab (`LevelPlayer.tsx`), and
+  `src/lib/links.ts` says such links "need no place in the CSP". Only a **made** level's guide is
+  held to MatPilot's own pages (ADR 0023 D16, `own-guide.ts`).
+
+**What this means for the plan:**
+
+- A course-like level needs no change to ADR 0023 to link to a video. ADR 0032 D5 already chose
+  "a link opens them there". [ADR 0034](0034-links-to-our-own-videos.md) sets how MatPilot links
+  to its own videos everywhere, and proposes the change to ADR 0023 D16 for made levels only.
+- The plan's robot, "the course's driving base with one colour sensor at the front middle", is
+  not one of the course's robots (D6).
+
+## Decisions
+
+- **D1. Where projects live.** _Recommended: A._
+  - **A. A Projects part of the Learn map, after the 18 units and before Your levels, and a page
+    for each project.** One row per project, in the same look as a unit's row: its number and
+    title, "from the video …", a line on what it is, "0 of 5", its levels as bubbles, its own
+    Start or Carry on (D4), and **About this project**. Above the rows, one line says what projects are and that they do not
+    count towards the course.
+  - B. A page of its own, `/learn/projects`, and only a link to it on the map. The map stays
+    shorter, but the levels' pictures and the look need a second page, and a child on the map
+    does not see them.
+  - C. More units in the course (18, 19 …). They would count towards the course, Start and Carry
+    on would go into them, and the README's numbers would change with every video.
+  - D. The plan's rejected way: made levels in files, opened from a link (above).
+- **D2. A project's address.** _Recommended: A._
+  - **A. `/learn/projects/<name>`, for example `/learn/projects/lane-keeping`**, made at build time
+    as the level pages are, and `/learn/projects`, the list of projects, for the channel's own
+    links. The name is English, after the episode, and never changes once a video's description
+    carries it; if it must, its old address goes in `src/lib/moved.ts`, as `/robots` did. The
+    project's levels are at `/learn/<id>`, as the course's levels are, so one level page serves
+    both. No level may be called `make`, `play` or `projects`: a test holds it.
+  - B. The description links straight to the first level, `/learn/lane-1`: no page for the
+    project, so nothing says what it is, how to build the robot, or where the video is.
+  - C. A place on the map, `/learn#lane-keeping`: the whole map loads first, and the address
+    breaks if the map's ids change.
+- **D3. Level ids and numbers.** _Recommended: A._
+  - **A. Ids by the project, `lane-1` to `lane-5`, shown as "P1-2"**: P for project, then the
+    project's number (its episode's place in the series), then the level's place. They are
+    unique across the course and the projects (a test) and never renamed, because videos and
+    hints name them. A level page's line says "Project 1 · Staying in the lane".
+  - B. No number: "2 of 5" and the project's title.
+  - C. The course's numbers go on (18-2): it reads as unit 18, which it is not.
+- **D4. Stars, Start, counts and certificates.** _Recommended: A._
+  - **A. Kept like the course's, counted apart.** A project level's stars and program are kept in
+    the learner's progress by its id (ADR 0031): in the progress file and in Back up everything,
+    with nothing new. They do not count towards the course. The map's "N of 180", Start and
+    Carry on, the units' certificates, the README's numbers and its infographic stay the
+    course's. Each project shows its own "2 of 5". Its page has its own Start or Carry on (the
+    same rule, `nextToDo`, over its levels), and it gets a certificate of the units' kind,
+    "Project 1: Staying in the lane", when every level is passed.
+  - B. They count towards the course, as in D1 C.
+- **D5. A project level is held to every rule a course level is.** _Recommended: A._
+  - **A. All of them**:
+    - its solution passes on every version of the mat, in its best number of blocks, with only
+      its blocks;
+    - a blind program fails a version, so a guess cannot pass (the rule of 2026-12-13); where
+      the path is the point, hidden "off the line" zones that the robot must keep off (the
+      course's `avoid` goal);
+    - level 2 must use the steering worked out from the reading (a `uses` goal on the arithmetic
+      block, as unit 6 asks for "change … by");
+    - its Thai words, with their fingerprint;
+    - its picture;
+    - Step by step, the Python view, and On the real robot, which come with the level page.
+
+    In code: a `PROJECTS` list beside `UNITS` (`src/lib/learn/projects.ts`, each project's levels
+    in `src/lib/learn/projects/<name>.ts`), and an `ALL_LEVELS` list that the tests above, the
+    level page and the sitemap read. `LEVELS` stays the course.
+
+    **Make your own version stays off for project levels** (`canRemix`), as for units 11 and 12,
+    until the maker offers their blocks: today the copy would lose them (above).
+
+  - B. The solutions tested, and the Thai words later, so the pilot ships sooner. Then
+    `texts.test.ts` has to let project levels lack Thai, and a Thai visitor reads English.
+- **D6. The robot.** _Recommended: A for episode 1, and C as the rule._
+  - **A. The course's claw robot as it is**, following the line's left edge with colour sensor C.
+    Sensor D and the claw are not used. A child who built it for the course has the project's
+    robot, and the levels, pictures and tests use the robot already checked: no new model. C is
+    16 mm left of the middle: following the line's left edge with it keeps the robot's middle over
+    the 20 mm line.
+  - B. The plan's: the driving base with **one colour sensor at the front middle**. That is a
+    third course robot (`'lane'`), with:
+    - a new LDraw model, its build steps, and a build test, as unit 12's parking robot has
+      (`parking-build.test.ts`);
+    - its balance checked;
+    - `readCourseRobot` changed, since a sensor on the middle line is D today.
+
+    What it would bring: a shorter build for a viewer who comes from YouTube without the course,
+    and a sensor where a lane camera looks.
+
+  - **C. The rule: each project names one of the course's robots** (`Level.robot`, already there).
+    A new kind is added only when a project needs a sensor the course robots lack: episode 2,
+    "don't hit the car ahead", needs a distance sensor looking forward, and the parking robot's
+    looks back.
+- **D7. The real robot.** _Recommended: A._
+  - **A. Each project ends with a guide level, "… for real"**, as the course's real-robot guides
+    do. Build or check the robot (unit 0's steps), lay a line of black tape, run the challenge's
+    program through On the real robot, and try other gains. It is the project's last level, so
+    the pilot has five.
+  - B. No guide: On the real robot, on every level, is enough.
+- **D8. What a project's page says.** _Recommended: A._
+  - **A. Four short parts, in English and Thai:**
+    - **The real thing:** two or three sentences on how a car keeps its lane;
+    - **What you will program:** the rule, in words;
+    - **What you need:** no robot to start, as the 3D view is enough; to build it, a SPIKE Prime
+      set and the course robot, with a link to unit 0's steps;
+    - **For parents and teachers:** the video's link ([ADR 0034](0034-links-to-our-own-videos.md)),
+      what the project teaches (a loop that corrects itself; the gain), about how long it takes,
+      and the units best done first (4 Lines and 6 Variables).
+
+    Then the levels and Start. The words are the project's data, with their Thai and a
+    fingerprint, as a level's are.
+
+  - B. One paragraph and the video's link.
+- **D9. When a project shows.** _Recommended: A._
+  - **A. When its levels are built and pass their tests, before its video is public**, so the
+    video's description can carry a page that already exists. The video's link comes when its
+    id goes on ADR 0034's list (after the video is public), in the same pull request or a later
+    one. Until then, the place for it says "The video is coming", greyed: a control is shown,
+    never hidden until it works (the maintainer's rule).
+  - B. Held back until the video is public: the description's link cannot be tried before.
+
+## The mockup
+
+A static mockup of the recommended options, made for the maintainer (not in the repository):
+
+1. **The Learn map** at 1280 pixels: the end of unit 17, then **Projects**, with one line on what
+   they are, the row for Project 1, "Staying in the lane", its five levels as bubbles, "1 of 5",
+   Carry on and **About this project**. Your levels follows.
+2. **The project's page**, `/learn/projects/lane-keeping`: the four parts of D8, the robot, the
+   levels, Start, and the box for parents and teachers with the video's link.
+3. **A project level's page**, P1-2 Smooth steering: the level page as it is today, with the
+   place line "Project 1 · Staying in the lane", the two versions of the mat (curving left and
+   right), and under the level's words a small box for parents and teachers with "Watch how the
+   real thing works" ([ADR 0034](0034-links-to-our-own-videos.md) D4).
+4. **The link's three states:** online; offline, greyed with "Needs the internet"; and before the
+   video is public, greyed with "The video is coming".
+
+The levels' pictures and the picture beside the link are drawings, not the levels' 3D views or a
+frame of the real video.
+
+## Steps
+
+| Step | What                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Size   |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 20a  | The place (D1 to D5, D8, D9). `Project` and `PROJECTS`, `ALL_LEVELS`, and a level's place (its unit or its project) instead of `unitOf`'s assumption. The level page's place line and next level, the project pages, the map's part, a project's Start, progress and certificate. The sitemap, the words in `en.ts` and `th.ts`. Tests: ids unique and not `make`, `play` or `projects`; every project level in the tests that read `ALL_LEVELS`; the course's numbers unchanged | medium |
+| 20b  | The pilot's levels (D5 to D7): five levels with their solutions, blind programs, Thai words and pictures. First a quick try of level 2 in the simulation: proportional steering on the 4 mm spot, at the levels' speed                                                                                                                                                                                                                                                           | medium |
+| 20c  | The video's link, when [ADR 0034](0034-links-to-our-own-videos.md) is accepted and the video is public                                                                                                                                                                                                                                                                                                                                                                           | small  |
+| 20d  | The Docs' Learn page and its Thai twin: a section on projects, and its pictures retaken (`docs_pictures.py`). A browser check in `scripts/e2e/` (the map's part, a project's page, a level's place line, Start, the count unchanged)                                                                                                                                                                                                                                             | small  |
+
+## How it fits together
+
+    src/lib/learn/projects.ts            Project, PROJECTS in order, ALL_LEVELS, a level's place
+    src/lib/learn/projects/<name>.ts     a project's words and levels (lane-keeping.ts first)
+    src/lib/learn/texts/th/<name>.json   its Thai: the project's words and its levels', by id
+    src/app/(studio)/learn/projects/     /learn/projects and /learn/projects/[project]
+    src/components/learn/ProjectRow.tsx  a project on the map
+    src/components/learn/ProjectPage.tsx a project's page
+    public/learn-thumbs/<id>.webp        its levels' pictures, taken as the course's are
+
+## Consequences
+
+- Each video has a page to send viewers to, in English and Thai, whose levels are proved by the
+  same tests as the course's.
+- The course stays as it is: 180 levels in 18 units, its Start and Carry on, its certificates,
+  and the README's numbers. Project levels are not in `LEVELS`, so the README's test and the
+  infographic need no change. The README may say "projects" but must not say "<number> levels"
+  of them, as its test reads every such phrase as the course's.
+- The levels' pictures need no change to the script: it takes every bubble on `/learn`. The
+  infographic counts only the units' rows, so a project's row must not use `learn-unit-row` with
+  a `unit-` label.
+- A made level's guide may link to a project's page and levels once `GUIDE_PAGES` (made from
+  `LEVELS` today) lists them too. D16's "one of MatPilot's own pages" covers them, so ADR 0023
+  needs no change for that. As with any new page, a page loaded before refuses a file that links
+  to one.
+- Each project adds a page, about five levels' pages and their pictures (about 4 KB each today)
+  to the site and its offline copy. The videos stay on YouTube (ADR 0032 D5, ADR 0034).
+- Every new project is ongoing work: levels, Thai words, pictures and tests. That is what keeps a
+  link in a video description working and its levels passable.
+- The pilot's levels are tuned to the simulated sensor's spot. The real robot's gain will differ,
+  which the "… for real" guide says (D7).

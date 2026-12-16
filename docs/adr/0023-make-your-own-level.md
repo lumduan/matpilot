@@ -299,6 +299,9 @@ The maintainer's answer to the second report's question: made levels may have "�
   - A guide needs no proof: it passes when every step is ticked, with three stars.
   - Make your own version now works for the course's guides too. A link to another site or a
     file (BrickLink Studio's download, the robot's model) is left out, with its step's words.
+  - ➡️ A change is proposed 2026-12-16 in [ADR 0034](0034-links-to-our-own-videos.md) D5: a step
+    may also link to one of MatPilot's own videos on YouTube, chosen from a list in the source;
+    waiting for the maintainer.
 - **The file (D6)** is version 3 when the level uses any of these, or offers their blocks, so a
   page from before it refuses the file, saying it is from a newer MatPilot, instead of dropping
   what it does not know; otherwise version 1 or 2, as before.
