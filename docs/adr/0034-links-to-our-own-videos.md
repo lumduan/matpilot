@@ -2,7 +2,8 @@
 
 - Status: **Accepted** 2026-12-16, with every recommended option (D1 A to D5 A). The maintainer,
   after the mockup: "รับตามที่แนะนำ" (accepted as recommended). Being built with roadmap
-  milestone 20 (step 20c). Proposed the same day, for the maintainer to decide D1 to D5. Written on the
+  milestone 20 (step 20c): ➡️ steps 1 to 3 built 2026-12-16 ("As built", under Steps); step 4,
+  the first id, waits for episode 1 to be public. Proposed the same day, for the maintainer to decide D1 to D5. Written on the
   maintainer's accepted plan for the "tech clips" series (2026-12-15), whose decision 4 says:
   "Links to YouTube from MatPilot: yes, MatPilot's own channel only, through a change to ADR 0023
   D16." The code shows that only made levels need that change (below), so this ADR sets the rule
@@ -170,6 +171,35 @@ What this ADR adds is "our own channel only", held in code, and how the link is 
 | 2    | `VideoLink` (D2 to D4): the box, the icon, offline and "coming" greyed, both languages; `verify-export.mjs` check 9 (D3)                                                                                                  | small |
 | 3    | Made levels (D5, if A): `GUIDE_PAGES` with the videos, file version 7, `own-guide.test.ts` and `own-file.test.ts`                                                                                                         | small |
 | 4    | The first id, when the pilot's video is public ([ADR 0033](0033-projects-in-learn.md) step 20c)                                                                                                                           | small |
+
+### As built (steps 1 to 3, 2026-12-16)
+
+- **`src/lib/videos.ts`** (D1, D2): `MATPILOT_VIDEOS`, empty, as episode 1 is not public yet;
+  `CHANNEL_URL`, the channel's page; `videoHref`, the one function that makes a watch address,
+  and only from an id on the list; `videoAt` and `projectVideo`, to find a video from its
+  address or its project; `VIDEO_LINK`, `target="_blank"` and `rel="noopener noreferrer"`;
+  `videoLinkState`, coming, offline or ready. It imports nothing at run time, so
+  `scripts/verify-export.mjs` reads it as it is. `videos.test.ts`: ids of 11 letters, digits,
+  `-` or `_`, each once, each with its title's key in `en.ts` and a project; the address only
+  from the list, with nothing added; and no YouTube address anywhere else in `src/` (it names
+  the files that have one).
+- **`VideoLink.tsx`** (D2 to D4): "Watch how the real thing works" with the play icon, the video's
+  title (the project's `video` words until the video is listed) and "MatPilot's video on
+  YouTube", then "Opens YouTube in a new tab, outside MatPilot. Our YouTube channel is made for
+  teenagers and grown-ups." Greyed with "The video is coming" while the project's video is not
+  on the list, and with "Needs the internet" while the browser is offline (the offline client's
+  `online`); a link, with the new `newTab` icon in `Icon.tsx` and "opens a new tab" for screen
+  readers, only when it can be followed. On the project's page it sits in its "For parents and
+  teachers" part (ADR 0033 D8); at the foot of each project level's words it is a small box with
+  that heading. No picture beside it yet: D3's frame of our own video comes with the video.
+- **Check 9** in `verify-export.mjs` (D3), through `youTubeLinkProblems` in `videos.ts`, tested
+  with good and bad links; it also failed a page made to link to an unlisted id. The CSP,
+  `_headers` and checks 1 to 8 are unchanged.
+- **Made levels** (D5): `GUIDE_PAGES` gains "Video: <title>" for each video on the list; a level
+  file with a step linking to one is version 7 (`LEVEL_FILE_VERSION` 7), and a link to any other
+  video is refused as before. A step's video link opens as D2 says and is greyed offline
+  (`GuideVideoLink`). `own-video.test.ts` puts one video on the list to test it, as the real
+  list is empty. ADR 0023 D16 points here.
 
 ## Consequences
 

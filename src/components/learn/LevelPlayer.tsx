@@ -63,6 +63,8 @@ import { useLocale, useWords } from '@/hooks/useLocale';
 import type { WordKey, Words } from '@/lib/i18n/words';
 import { useLabelTexts, useLevelTexts } from '@/hooks/useLevelTexts';
 import { shownLevel } from '@/lib/learn/texts';
+import { videoAt } from '@/lib/videos';
+import { GuideVideoLink } from './VideoLink';
 
 const KIND_WORDS: Record<Level['kind'], WordKey> = {
   build: 'level.kind.build',
@@ -816,17 +818,21 @@ export function LevelPlayer({
                     />
                     <span>{shown.step(index, step.text)}</span>
                   </label>
-                  {step.link && (
-                    <a
-                      href={step.link.href}
-                      className="learn-step-link"
-                      {...(step.link.href.startsWith('http')
-                        ? { target: '_blank', rel: 'noopener' }
-                        : {})}
-                    >
-                      {step.link.label}
-                    </a>
-                  )}
+                  {step.link &&
+                    (videoAt(step.link.href) ? (
+                      // One of MatPilot's own videos, in a made guide (ADR 0034 D5).
+                      <GuideVideoLink video={videoAt(step.link.href)!} />
+                    ) : (
+                      <a
+                        href={step.link.href}
+                        className="learn-step-link"
+                        {...(step.link.href.startsWith('http')
+                          ? { target: '_blank', rel: 'noopener' }
+                          : {})}
+                      >
+                        {step.link.label}
+                      </a>
+                    ))}
                 </li>
               ))}
             </ol>

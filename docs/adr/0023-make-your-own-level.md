@@ -294,7 +294,11 @@ The maintainer's answer to the second report's question: made levels may have "�
     and each may link to one of MatPilot's own pages (a Docs page, Blocks, Robots, Mats, Learn,
     or a course level), chosen from a list. A file's link to anything else is refused: words
     from a file are never links to other sites (D6). In this browser, a link to a page MatPilot
-    no longer has (a level renamed later) is left out, and the step kept.
+    no longer has (a level renamed later) is left out, and the step kept. ➡️ **Changed by
+    [ADR 0034](0034-links-to-our-own-videos.md) D5 (2026-12-16):** a step may also link to one of
+    MatPilot's own videos on YouTube, from the list in `src/lib/videos.ts`; a file with such a link
+    is version 7. Since [ADR 0033](0033-projects-in-learn.md), the list of pages has the projects'
+    pages and levels too.
   - A guide has no mat, goals or blocks. The maker shows its steps in place of the mat.
   - A guide needs no proof: it passes when every step is ticked, with three stars.
   - Make your own version now works for the course's guides too. A link to another site or a

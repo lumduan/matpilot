@@ -14,6 +14,7 @@ import { shownProject } from '@/lib/learn/texts';
 import { Certificate } from './Certificate';
 import { LevelBubble, UnitProgress } from './MapParts';
 import { ProjectRow, projectCertificate } from './ProjectRow';
+import { ProjectVideoLink } from './VideoLink';
 
 /** The first level of unit 0, Build your robot: how to build the course's robot (D8). */
 const BUILD_STEPS = '/learn/build-1';
@@ -106,6 +107,7 @@ export function ProjectPage({ id }: { id: string }) {
         >
           <h2 id="project-grown-ups">{words('project.grownUps')}</h2>
           <p>{shown.grownUps}</p>
+          <ProjectVideoLink project={project} />
         </section>
         <section className="learn-project-part" aria-labelledby="project-levels">
           <h2 id="project-levels">{words('project.levels')}</h2>

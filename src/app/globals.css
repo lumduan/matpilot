@@ -8486,6 +8486,81 @@ div.injectionDiv {
   margin-bottom: 0;
 }
 
+/*
+ * A link to one of MatPilot's own videos (ADR 0034 D4): a box for grown-ups at the foot of a
+ * project level's words, and on the project's page. Greyed, not hidden, when it cannot be
+ * followed (the video is coming, or no internet).
+ */
+.learn-grown-ups {
+  margin-top: 0.4rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 0.7rem;
+  background: var(--surface);
+}
+
+.learn-grown-ups h2 {
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
+}
+
+.video-link-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.video-link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--accent);
+  border-radius: 0.6rem;
+  color: var(--text);
+  text-decoration: none;
+}
+
+a.video-link:hover,
+a.video-link:focus-visible {
+  background: var(--neutral-bg);
+}
+
+.video-link-watch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.video-link-title {
+  font-size: 0.85rem;
+}
+
+.video-link-off {
+  border-color: var(--border);
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.video-link-off .video-link-watch {
+  color: var(--muted);
+}
+
+.video-link-why {
+  font-size: 0.8rem;
+  font-style: italic;
+}
+
+.video-link-note {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
 .learn-optional-note {
   margin: 0 0 0.6rem;
   font-weight: 600;

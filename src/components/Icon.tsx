@@ -89,6 +89,10 @@ const PICTURES = {
   play: <path d="M5 3.5v9l7.5-4.5z" {...FILLED} />,
   /** ◀: Back a step, Play's triangle turned round. */
   back: <path d="M11 3.5v9L3.5 8z" {...FILLED} />,
+  /** A box with an arrow out of its corner: the link opens a new tab (ADR 0034 D2). */
+  newTab: (
+    <path d="M9.5 2.5h4v4M13.5 2.5 8 8M11.5 9.5v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3" />
+  ),
   /** Stairs, for going through a run step by step (ADR 0028). */
   steps: <path d="M1.75 13.25h3.5v-3h3.5v-3h3.5v-3h2" />,
   /** ⏸ */

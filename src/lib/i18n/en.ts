@@ -1868,6 +1868,16 @@ export const EN = {
   'cert.project': 'Project {n}: {title}',
   'cert.projectLevels': 'The project’s levels',
 
+  // --- Links to MatPilot's own videos (ADR 0034 D4) -----------------------------------------
+  'video.watch': 'Watch how the real thing works',
+  'video.onYouTube': 'MatPilot’s video on YouTube',
+  'video.leaves':
+    'Opens YouTube in a new tab, outside MatPilot. Our YouTube channel is made for teenagers and grown-ups.',
+  'video.coming': 'The video is coming',
+  'video.needsInternet': 'Needs the internet',
+  'video.newTab': 'opens a new tab',
+  'video.guidePage': 'Video: {title}',
+
   // --- Step 2d: the rest of the Learn pages (ADR 0029) ---------------------------------------
   'learn2d.stars': '{count} of 3 stars, {label}',
   'learn2d.starsBest': 'your best',

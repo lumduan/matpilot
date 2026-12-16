@@ -61,6 +61,14 @@ CI checks this.
    `verify-export.mjs` pins the CSP's sources to exactly these, and a unit test keeps its list
    equal to `providers.ts`. Add no other origin without a new ADR.
 
+   A link a person follows is not a request: other sites' pages are in `src/lib/links.ts`.
+   **Links to YouTube are to MatPilot's own videos only, from `src/lib/videos.ts`**
+   ([ADR 0034](docs/adr/0034-links-to-our-own-videos.md)): the one list, and the one function that
+   makes a watch address from an id on it; a new tab with `rel="noopener noreferrer"`, never an
+   embedded player or a picture from YouTube. `videos.test.ts` fails on a YouTube address anywhere
+   else in `src/`, and `verify-export.mjs` check 9 on any other link to YouTube in the built pages.
+   An id goes on the list only once its video is public or unlisted.
+
 4. **One service worker, `src/lib/offline/sw.ts`** ([ADR 0024](docs/adr/0024-offline-app.md)):
    it keeps this site's own files, listed with their hashes in `out/offline-files.json`
    (`scripts/offline-files.mjs`), only on a device that asks for the copy, and answers only this
