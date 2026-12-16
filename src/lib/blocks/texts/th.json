@@ -863,7 +863,7 @@
     "True when it is touched, even lightly.": "เป็นจริงเมื่อถูกแตะ แม้จะแตะเบา ๆ",
     "touch sensor is touched": "touch sensor ถูกแตะ",
     "A variable of this tab.": "ตัวแปรของแท็บนี้",
-    "A shared variable 🌐: every tab sees the same value.": "ตัวแปรร่วม 🌐: ทุกแท็บเห็นค่าเดียวกัน",
+    "A shared variable: every tab sees the same value.": "ตัวแปรร่วม: ทุกแท็บเห็นค่าเดียวกัน",
     "A function of this tab: your own block.": "ฟังก์ชันของแท็บนี้: บล็อกของเราเอง",
     "red: for the hub light; the colour sensor knows it.": "สีแดง: สำหรับไฟของฮับ และเซนเซอร์สีรู้จักสีนี้",
     "orange: for the hub light.": "สีส้ม: สำหรับไฟของฮับ",

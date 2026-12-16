@@ -884,7 +884,7 @@ const levels: Level[] = [
         text: 'Mark out the table on a floor or a big table with masking tape: 2362 × 1143 mm, as WRO’s mat. Put walls round it, at least 50 mm high: planks, books or boxes.',
       },
       {
-        text: 'On 13-3’s page, open 🧰 Set it up for real and lay the areas out as the list says, with coloured paper. Make three code cards, 100 × 80 mm: blue, green and red, and the parcel and two barriers from LEGO bricks.',
+        text: 'On 13-3’s page, open Set it up for real and lay the areas out as the list says, with coloured paper. Make three code cards, 100 × 80 mm: blue, green and red, and the parcel and two barriers from LEGO bricks.',
       },
       {
         text: 'Before each run, the judge puts the three code cards in a bag and draws one, as WRO’s judges draw the random pieces. The robot starts completely inside the start area, and the judge times two minutes.',

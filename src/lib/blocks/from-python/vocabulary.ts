@@ -46,7 +46,7 @@ export interface Word {
 export interface ProgramNames {
   /** The open tab's variables. */
   readonly variables: readonly string[];
-  /** Shared variables (🌐), by Python name. */
+  /** Shared variables (the blocks with a globe), by Python name. */
   readonly shared: readonly string[];
   /** Devices set up in main. */
   readonly devices: readonly { readonly name: string; readonly type: DeviceType }[];
@@ -1306,9 +1306,9 @@ function programWords(names: ProgramNames): Word[] {
         name,
         'variable',
         '',
-        'A shared variable 🌐: every tab sees the same value.',
+        'A shared variable: every tab sees the same value.',
         `${name} = 0`,
-        `🌐 set shared ${name} to …`,
+        `set shared ${name} to …`,
         'mp_shared_set',
         name,
         1,
@@ -1384,7 +1384,7 @@ export function wordsAfter(path: string, names: ProgramNames = NO_NAMES): readon
             name,
             'variable',
             '',
-            'A shared variable 🌐: every tab sees the same value.',
+            'A shared variable: every tab sees the same value.',
             '',
             '',
             '',

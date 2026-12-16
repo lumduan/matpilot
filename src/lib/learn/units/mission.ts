@@ -667,7 +667,7 @@ const levels: Level[] = [
     title: 'Road works',
     kind: 'challenge',
     story:
-      'Road works block the street to the Blue house: a solid barrier across it, and the robot must not touch it. Grab the parcel, take it round the road works, and deliver it. Plan the way first, and measure it with 📏 Measure.',
+      'Road works block the street to the Blue house: a solid barrier across it, and the robot must not touch it. Grab the parcel, take it round the road works, and deliver it. Plan the way first, and measure it with Measure.',
     goal: 'Deliver the parcel to the Blue house without bumping into the road works.',
     scene: town([depot(200, 450), zone('blue', 'Blue house', 'goal', 'blue', 980, 350, 200, 200)], {
       grid: true,
@@ -923,13 +923,13 @@ const levels: Level[] = [
         link: { href: '/learn/mission-4', label: '10-4' },
       },
       {
-        text: 'On 10-4’s page, open 🧰 Set it up for real and press Download the mat picture. Have it printed at its real size (1200 × 900 mm), or lay the houses out with paper as the list says. Make three cards from paper, 120 × 80 mm each: one blue, one yellow, one green.',
+        text: 'On 10-4’s page, open Set it up for real and press Download the mat picture. Have it printed at its real size (1200 × 900 mm), or lay the houses out with paper as the list says. Make three cards from paper, 120 × 80 mm each: one blue, one yellow, one green.',
       },
       {
         text: 'Make two parcels about 32 mm wide and 40 mm tall (two 2 × 4 LEGO bricks side by side, four layers high), and put them on the cards where the list says.',
       },
       {
-        text: 'Open the claw wide by hand: the program counts that as open (it sets the claw’s position to 0 at the start). Then, on 10-4’s page, press 🤖 On the real robot. On the Blocks page, press Open it, connect the hub, and press Run. Time it: is it done within two minutes?',
+        text: 'Open the claw wide by hand: the program counts that as open (it sets the claw’s position to 0 at the start). Then, on 10-4’s page, press On the real robot. On the Blocks page, press Open it, connect the hub, and press Run. Time it: is it done within two minutes?',
       },
       {
         text: 'On 10-4’s page, press the buttons above the robot to see the other two versions, and put the cards down in those colours. Open the claw by hand and run it again: the same program reads the cards. Does it work every time? If not, which step goes wrong, and why?',

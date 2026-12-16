@@ -423,7 +423,7 @@ const levels: Level[] = [
         text: 'On a white floor or a sheet of white card, lay a line of black tape about 20 mm wide: a straight stretch, a gentle bend, and a gap of about 80 mm.',
       },
       {
-        text: 'Pass P1-4, Mind the gap, on the screen. On its page, press 🤖 On the real robot. On the Blocks page, press Open it, connect the hub, and press Run.',
+        text: 'Pass P1-4, Mind the gap, on the screen. On its page, press On the real robot. On the Blocks page, press Open it, connect the hub, and press Run.',
         link: { href: '/learn/lane-4', label: 'P1-4' },
       },
       {

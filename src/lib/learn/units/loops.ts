@@ -240,7 +240,7 @@ const levels: Level[] = [
     ],
     best: 3,
     hints: [
-      'Each side of the star is 300 mm long. Use 📏 Measure from one flag to the next to check.',
+      'Each side of the star is 300 mm long. Use Measure from one flag to the next to check.',
       'Five turns make 720°, so each turn is 720 ÷ 5 = 144°, to the left.',
       'repeat 5 times: move forward 300 mm, turn left 144°.',
     ],
@@ -312,13 +312,13 @@ const levels: Level[] = [
         text: 'Find a clear, flat floor. The robot drives a square 350 mm on each side, turning left, so leave room on its left. Mark where it starts: a piece of tape at the front of each wheel.',
       },
       {
-        text: 'On 2-1’s page, press 🤖 On the real robot. On the Blocks page, press Open it, connect the hub, and press Run.',
+        text: 'On 2-1’s page, press On the real robot. On the Blocks page, press Open it, connect the hub, and press Run.',
       },
       {
         text: 'Where does it end? Measure how far the wheels are from the tape, and look: does it point the same way as at the start?',
       },
       {
-        text: 'On 2-1’s page, change the loop to repeat 8 times (twice round), press 🤖 On the real robot again, and run it. Is it further off? Then try another floor, such as a carpet.',
+        text: 'On 2-1’s page, change the loop to repeat 8 times (twice round), press On the real robot again, and run it. Is it further off? Then try another floor, such as a carpet.',
       },
     ],
   },

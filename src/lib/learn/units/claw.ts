@@ -358,7 +358,7 @@ const levels: Level[] = [
     best: 5,
     hints: [
       'Grab the parcel first: 250 mm brings it between the fingers.',
-      'Press 📏 Measure, tap the parcel, then the X: that is how far to carry it.',
+      'Press Measure, tap the parcel, then the X: that is how far to carry it.',
       'move 250 mm, close the claw, move 228 mm, open the claw, move backward 150 mm.',
     ],
     solution: [move(250), closeClaw(), move(228), openClaw(), move(150, 'BACKWARD')],
@@ -448,10 +448,10 @@ const levels: Level[] = [
         text: 'Make a parcel about 32 mm wide and 40 mm tall: two 2 × 4 LEGO bricks side by side, four layers high, work.',
       },
       {
-        text: 'On 7-1’s page, open 🧰 Set it up for real: put the parcel and the Blue house where it says, and the robot down where it says.',
+        text: 'On 7-1’s page, open Set it up for real: put the parcel and the Blue house where it says, and the robot down where it says.',
       },
       {
-        text: 'Open the claw wide by hand: a closed claw cannot take the parcel. Then, on 7-1’s page, press 🤖 On the real robot. On the Blocks page, press Open it, connect the hub, and press Run.',
+        text: 'Open the claw wide by hand: a closed claw cannot take the parcel. Then, on 7-1’s page, press On the real robot. On the Blocks page, press Open it, connect the hub, and press Run.',
       },
       {
         text: 'Does the claw close on the parcel and carry it? If it pushes the parcel away, check that the parcel is where the list says (its middle 530 mm across, 450 mm up), and put the robot down facing straight along the mat.',
@@ -537,7 +537,7 @@ const levels: Level[] = [
     best: 12,
     hints: [
       'Grab the parcel first: 250 mm brings it between the fingers. Then go up, and along above the pond, so the parcel ends right on the X.',
-      'Press 📏 Measure: how far up is the X from the street, and how far along is it from the parcel? Carried in the claw, the parcel stays the same distance ahead of the wheels.',
+      'Press Measure: how far up is the X from the street, and how far along is it from the parcel? Carried in the claw, the parcel stays the same distance ahead of the wheels.',
       'move 250 mm, close the claw, turn left 90°, move 180 mm, turn right 90°, move 365 mm, open the claw, move backward 365 mm, turn right 90°, move 180 mm, turn right 90°, move 250 mm.',
     ],
     solution: [

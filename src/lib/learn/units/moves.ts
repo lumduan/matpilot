@@ -34,7 +34,7 @@ const levels: Level[] = [
     best: 1,
     hints: [
       'Each square of the grid on the mat is 100 mm (10 cm) across.',
-      'Press 📏 Measure, then tap the robot’s middle and the Green house’s middle: the ruler says how far it is.',
+      'Press Measure, then tap the robot’s middle and the Green house’s middle: the ruler says how far it is.',
       'Change the move block to “move forward for 450 mm”.',
     ],
     solution: [move(450)],
@@ -209,7 +209,7 @@ const levels: Level[] = [
     title: 'Straight there',
     kind: 'build',
     story:
-      'The Yellow house is not straight ahead, and not straight up either: the shortest way is a slant. How far is it, and how much must the robot turn? Do not guess: measure. 📏 Measure is a ruler on the mat.',
+      'The Yellow house is not straight ahead, and not straight up either: the shortest way is a slant. How far is it, and how much must the robot turn? Do not guess: measure. Measure is a ruler on the mat.',
     goal: 'Turn to face the Yellow house, then drive straight into it.',
     scene: scene([
       depot(200, 450),
@@ -221,7 +221,7 @@ const levels: Level[] = [
     goals: [{ kind: 'robot-in', zone: 'house' }],
     best: 2,
     hints: [
-      'Press 📏 Measure, tap the middle of the robot, then the middle of the Yellow house.',
+      'Press Measure, tap the middle of the robot, then the middle of the Yellow house.',
       'The ruler says how far it is, and how much the robot must turn to face it, and which way.',
       'turn left 34°, then move forward 541 mm.',
     ],
@@ -255,10 +255,10 @@ const levels: Level[] = [
         link: { href: '/learn/moves-1', label: '1-1' },
       },
       {
-        text: 'On 1-1’s page, open 🧰 Set it up for real: put a 200 × 200 mm piece of green paper on the floor where it says for the Green house, and the robot down where it says. The grey Depot only marks the start: it can be left out.',
+        text: 'On 1-1’s page, open Set it up for real: put a 200 × 200 mm piece of green paper on the floor where it says for the Green house, and the robot down where it says. The grey Depot only marks the start: it can be left out.',
       },
       {
-        text: 'On 1-1’s page, press 🤖 On the real robot. On the Blocks page, press Open it, connect the hub, and press Run.',
+        text: 'On 1-1’s page, press On the real robot. On the Blocks page, press Open it, connect the hub, and press Run.',
       },
       {
         text: 'Watch: does the robot stop in the green square? On the floor it may stop a little short or a little long.',
@@ -300,7 +300,7 @@ const levels: Level[] = [
     ],
     best: 8,
     hints: [
-      'Press 📏 Measure, tap the middle of the robot, then flag 1: the ruler says how far it is, and how much to turn.',
+      'Press Measure, tap the middle of the robot, then flag 1: the ruler says how far it is, and how much to turn.',
       'Every slant is as long as the first one. At flag 1 the robot faces up a slant, and the next slant goes down: that turn is twice 45°, so 90°.',
       'turn left 45°, move 283 mm, turn right 90°, move 283 mm, turn left 90°, move 283 mm, turn right 90°, move 283 mm.',
     ],
