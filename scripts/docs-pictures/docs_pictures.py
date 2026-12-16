@@ -738,6 +738,12 @@ def learn_pictures(page, pictures, base):
 
 THUMBS_DIR = os.path.join(ROOT, "public", "learn-thumbs")
 THUMB_SIZE = (400, 250)
+# The window the levels' pictures are taken in: taller than the Docs' pictures', so a level's 3D
+# view is nearer the map's 16:10. "Whole mat" fits the whole mat to the view's shape (since
+# 2026-12-16, src/lib/ldraw/run-camera.ts), and in a 1280 x 800 window a level's view is about
+# 860 x 270, too wide and short for a 16:10 picture of it to keep what stands at the mat's sides:
+# the robot at its start was cut in two on some levels.
+THUMB_WINDOW = (1280, 1200)
 
 
 def frame_the_mat(view):
@@ -771,7 +777,7 @@ def learn_thumbs(page, base, only=None):
     claw robot on the level's own mat, saved at 400 x 250 to public/learn-thumbs/<level>.webp.
     `only`: the level ids to retake (all when not given)."""
     os.makedirs(THUMBS_DIR, exist_ok=True)
-    page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": HEIGHT, "deviceScaleFactor": 1, "mobile": False})
+    page.send("Emulation.setDeviceMetricsOverride", {"width": THUMB_WINDOW[0], "height": THUMB_WINDOW[1], "deviceScaleFactor": 1, "mobile": False})
     page.go(f"{base}/learn")
     page.eval("localStorage.clear()")
     page.go(f"{base}/learn")
