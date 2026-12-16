@@ -1738,6 +1738,15 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'cert.project': 'โปรเจกต์ {n}: {title}',
   'cert.projectLevels': 'ด่านในโปรเจกต์นี้',
 
+  // --- Links to MatPilot's own videos (ADR 0034 D4) -----------------------------------------
+  'video.watch': 'ดูว่าของจริงทำงานอย่างไร',
+  'video.onYouTube': 'วิดีโอของ MatPilot บน YouTube',
+  'video.leaves': 'เปิด YouTube ในแท็บใหม่ ออกไปนอก MatPilot ช่อง YouTube ของเราทำไว้สำหรับวัยรุ่นและผู้ใหญ่',
+  'video.coming': 'วิดีโอกำลังจะมา',
+  'video.needsInternet': 'ต้องใช้อินเทอร์เน็ต',
+  'video.newTab': 'เปิดในแท็บใหม่',
+  'video.guidePage': 'วิดีโอ: {title}',
+
   // --- Step 2d: the rest of the Learn pages (ADR 0029) ---------------------------------------
   'learn2d.stars': 'ได้ {count} จาก 3 ดาว ({label})',
   'learn2d.starsBest': 'ผลดีที่สุดของคุณ',

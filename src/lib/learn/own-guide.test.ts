@@ -3,6 +3,7 @@ import { DOC_PAGES } from '../../components/docs/pages';
 import { PAGES } from '../../components/StudioNav';
 import { GUIDE_PAGES, guidePage } from './own-guide';
 import { ALL_LEVELS, PROJECTS, projectHref } from './projects';
+import { videoAt } from '../videos';
 
 describe('the pages a made guide’s steps may link to', () => {
   it('are the site’s own: the editors, every Docs page, the projects and every level', () => {
@@ -16,7 +17,12 @@ describe('the pages a made guide’s steps may link to', () => {
     // A project's page and the list of them (ADR 0033: "one of MatPilot's own pages", D16).
     expect(hrefs).toContain('/learn/projects');
     for (const project of PROJECTS) expect(hrefs).toContain(projectHref(project));
-    expect(hrefs.every((href) => href.startsWith('/') && !href.startsWith('//'))).toBe(true);
+    // MatPilot's own: its pages, or its own videos from their list (ADR 0034 D5).
+    expect(
+      hrefs.every(
+        (href) => (href.startsWith('/') && !href.startsWith('//')) || videoAt(href) !== null,
+      ),
+    ).toBe(true);
   });
 
   it('name one of them, or none', () => {

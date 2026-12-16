@@ -9,6 +9,7 @@ import { useLevelTexts, useProjectTexts } from '@/hooks/useLevelTexts';
 import type { WordKey } from '@/lib/i18n/words';
 import { findLevel, projectById } from '@/lib/learn/projects';
 import { shownLevel, shownProject } from '@/lib/learn/texts';
+import { videoAt } from '@/lib/videos';
 import { CONTROLLER_BLOCKS, OWN_BLOCKS, OWN_BLOCK_GROUPS } from '@/lib/learn/own-blocks';
 import { GUIDE_PAGES } from '@/lib/learn/own-guide';
 import { FUNCTION_NAME, functionNameProblemSaid } from '@/lib/learn/own-names';
@@ -1341,6 +1342,9 @@ export function StepsPanel({ level, onChange }: { level: OwnLevel; onChange: Cha
       const title = shownProject(project, projectTexts).title;
       return `${words('level.project', { n: project.number })} ${title}`;
     }
+    // One of MatPilot's own videos (ADR 0034 D5).
+    const video = videoAt(href);
+    if (video) return words('video.guidePage', { title: words(video.title) });
     return PAGE_WORDS[href] ? words(PAGE_WORDS[href]) : label;
   };
   const steps = level.steps;

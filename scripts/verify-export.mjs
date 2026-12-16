@@ -30,13 +30,17 @@
 //      icons that exist at the sizes it gives, or
 //   8. out/_headers, the headers Cloudflare Pages sends (docs/adr/0032-cloudflare-pages.md D3), is
 //      missing, is not what scripts/pages-headers.mjs makes from docker/security-headers.conf (so
-//      the CSP header is src/lib/csp.ts's), or breaks Pages' limits.
+//      the CSP header is src/lib/csp.ts's), or breaks Pages' limits, or
+//   9. a page links to YouTube other than to MatPilot's own channel or a video on its list
+//      (src/lib/videos.ts, docs/adr/0034-links-to-our-own-videos.md D3), or such a link does not
+//      open a new tab with rel="noopener noreferrer".
 //
 // The CSP is also sent as an HTTP header by the preview image (docker/security-headers.conf;
 // src/lib/csp.test.ts keeps it equal to src/lib/csp.ts). This script cannot see the Web Workers'
 // requests; the header is what holds them to the policy on that host.
 //
 // Plain links (<a href="https://...">) are allowed: they are not loaded unless the user clicks.
+// Links to YouTube are held to check 9.
 
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -50,6 +54,7 @@ import {
   WORKER_PATH,
 } from '../src/lib/offline/files.ts';
 import { HEADERS_FILE, headersProblems, pagesHeaders } from '../src/lib/hosting/headers.ts';
+import { youTubeLinkProblems } from '../src/lib/videos.ts';
 
 const OUT_DIR = 'out';
 const INDEX = join(OUT_DIR, 'index.html');
@@ -257,6 +262,8 @@ if (!existsSync(INDEX)) {
       }
       for (const problem of cspProblems(html)) problems.push(`${name} ${problem}`);
       if (META_REFRESH.test(html)) problems.push(`${name} has a <meta http-equiv="refresh">`);
+      // Check 9 (ADR 0034 D3).
+      for (const problem of youTubeLinkProblems(html)) problems.push(`${name} ${problem}`);
     } else if (file.endsWith('.css')) {
       for (const url of externalUrlsInCss(readFileSync(file, 'utf8'))) {
         problems.push(`${name} loads a third-party resource: ${url}`);
@@ -350,5 +357,5 @@ if (problems.length > 0) {
 }
 
 console.log(
-  `Static export verified: ${INDEX} exists, no exported HTML/CSS loads a third-party origin, every page's CSP allows only its own origin (plus, in connect-src, GitHub's API and the AI helper's providers), the offline copy lists every file with its hash, and out/_headers carries the security headers for Cloudflare Pages.`,
+  `Static export verified: ${INDEX} exists, no exported HTML/CSS loads a third-party origin, every page's CSP allows only its own origin (plus, in connect-src, GitHub's API and the AI helper's providers), the offline copy lists every file with its hash, out/_headers carries the security headers for Cloudflare Pages, and every link to YouTube is to MatPilot's own videos, in a new tab.`,
 );

@@ -3,7 +3,9 @@
  * as unit 0's guides. A step may link to one of MatPilot's own pages, chosen from a list: words
  * from a file are never links to other sites (D6).
  */
+import { EN } from '../i18n/en';
 import { movedTo } from '../moved';
+import { MATPILOT_VIDEOS, videoHref } from '../videos';
 import { ALL_LEVELS, PROJECTS, placeNumber, projectHref } from './projects';
 
 /** A step of a made guide; `link` is one of `GUIDE_PAGES`' addresses, or `null`. */
@@ -19,8 +21,9 @@ export interface GuidePage {
 
 /**
  * The pages a step may link to: the editors, the Docs (`own-guide.test.ts` checks the list
- * against the Docs' own, src/components/docs/pages.ts), the projects' pages (ADR 0033) and every
- * level, the course's and the projects'.
+ * against the Docs' own, src/components/docs/pages.ts), the projects' pages (ADR 0033), every
+ * level, the course's and the projects', and MatPilot's own videos on YouTube, from their list
+ * (ADR 0034 D5: a file that links to one is version 7, ./own-file.ts).
  */
 export const GUIDE_PAGES: readonly GuidePage[] = [
   { href: '/blocks', label: 'Blocks' },
@@ -45,6 +48,10 @@ export const GUIDE_PAGES: readonly GuidePage[] = [
   ...ALL_LEVELS.map((level) => ({
     href: `/learn/${level.id}`,
     label: `Level ${placeNumber(level)} ${level.title}`,
+  })),
+  ...MATPILOT_VIDEOS.map((video) => ({
+    href: videoHref(video.id)!,
+    label: `Video: ${EN[video.title]}`,
   })),
 ];
 

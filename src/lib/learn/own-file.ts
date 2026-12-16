@@ -9,6 +9,7 @@ import { tapeProblems, type ControllerMoment, type ControllerTape } from '../con
 import { MAX_RECORDING_MS } from '../controller/recorder';
 import { XBOX_BUTTONS, type XboxButtonName } from '../controller/xbox';
 import { LEVEL_FILES } from '../github/files';
+import { videoAt } from '../videos';
 import type { Goal } from './level';
 import { OWN_BLOCKS, allowedTypes, cleanProgram, notOffered, ownBlock } from './own-blocks';
 import { guidePage, type OwnStep } from './own-guide';
@@ -38,10 +39,11 @@ export const LEVEL_FILE_FORMAT = 'matpilot-level';
  * the mat and predict levels; version 3, recordings, blocks of your own and guides (D14-D16);
  * version 4, the competition tables' goals and points (D17); version 5, unit 14's: "at the same
  * time", the hub's light, and the goals "ends by itself" and "the light changes" (D18); version 6,
- * unit 16's blocks: "when …", "stop the program", start and stop moving, "wait until" (D19). A
- * level is written in the lowest version that holds it, so a page loaded before opens it.
+ * unit 16's blocks: "when …", "stop the program", start and stop moving, "wait until" (D19);
+ * version 7, a guide's step that links to one of MatPilot's own videos (ADR 0034 D5). A level is
+ * written in the lowest version that holds it, so a page loaded before opens it.
  */
-export const LEVEL_FILE_VERSION = 6;
+export const LEVEL_FILE_VERSION = 7;
 export const LEVEL_FILE_EXTENSION = LEVEL_FILES.extension;
 /** Larger than any made level (two programs of the most blocks, and the words). */
 export const MAX_LEVEL_FILE_BYTES = 1_000_000;
@@ -73,14 +75,15 @@ const VERSION_5_GOALS: readonly Goal['kind'][] = ['ends', 'light-blinks'];
 const VERSION_6_BLOCKS: readonly string[] = ['start-stop', 'wait-until', 'when', 'stop-program'];
 
 /**
- * The version a level's file needs: 6 with unit 16's blocks; 5 with unit 14's blocks or goals; 4
+ * The version a level's file needs: 7 with a step linking to a video; 6 with unit 16's blocks; 5 with unit 14's blocks or goals; 4
  * with a competition
  * table's goals or points; 3 with a
  * recording, blocks of your own, their blocks or the controller's, or a guide's steps; 2 with
  * versions of the mat or a question; else 1.
  */
-export function levelFileVersion(level: OwnLevel): 1 | 2 | 3 | 4 | 5 | 6 {
+export function levelFileVersion(level: OwnLevel): 1 | 2 | 3 | 4 | 5 | 6 | 7 {
   const goals = [...level.goals, ...level.trials.flatMap((trial) => trial.goals)];
+  if (level.steps.some((step) => step.link !== null && videoAt(step.link) !== null)) return 7;
   if (level.blocks.some((id) => VERSION_6_BLOCKS.includes(id))) return 6;
   if (
     goals.some((goal) => VERSION_5_GOALS.includes(goal.kind)) ||
@@ -470,9 +473,10 @@ function readFunctions(value: unknown): string[] {
 }
 
 /**
- * A guide's steps (D16): its words, and a link only to one of MatPilot's own pages. In this
- * browser, a link to a page MatPilot no longer has (a level renamed since) is left out, and the
- * step kept.
+ * A guide's steps (D16): its words, and a link only to one of MatPilot's own pages, or to one of
+ * its own videos on the list (ADR 0034 D5); a link to any other video is refused as any other is.
+ * In this browser, a link to a page MatPilot no longer has (a level renamed since) is left out,
+ * and the step kept.
  */
 function readSteps(value: unknown, from: ReadFrom): OwnStep[] {
   return list(value, OWN_LIMITS.steps, 'steps').map((each, index) => {

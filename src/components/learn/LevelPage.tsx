@@ -17,6 +17,7 @@ import {
   type Place,
 } from '@/lib/learn/projects';
 import { LevelPlayer, type PlaceLink } from './LevelPlayer';
+import { ProjectVideoBox } from './VideoLink';
 import { useWords } from '@/hooks/useLocale';
 import type { WordKey } from '@/lib/i18n/words';
 import { useLevelTexts, useProjectTexts } from '@/hooks/useLevelTexts';
@@ -50,7 +51,14 @@ export function LevelPage({ id }: { id: string }) {
         next: nextLink ?? where.last,
         back: where.back,
       }}
-      footer={canRemix(level) ? <MakeYourOwn level={level} /> : null}
+      footer={
+        place.kind === 'project' ? (
+          // The project's video, for grown-ups (ADR 0034 D4).
+          <ProjectVideoBox project={place.project} />
+        ) : canRemix(level) ? (
+          <MakeYourOwn level={level} />
+        ) : null
+      }
     />
   );
 }
