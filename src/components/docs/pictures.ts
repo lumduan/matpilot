@@ -90,7 +90,7 @@ export const PICTURES = {
     marks: {
       drawing: [9.1, 63.6],
       now: [26.9, 82.0],
-      view: [82.3, 14.4],
+      view: [82.3, 12.7],
     },
   },
   'learn-level': {

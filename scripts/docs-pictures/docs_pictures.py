@@ -699,6 +699,10 @@ def learn_pictures(page, pictures, base):
     store = {"levels": {"controller-4": {"passed": False, "stars": 0, "blocks": None, "program": program}}}
     page.eval(f"localStorage.setItem('matpilot.learn.progress.v1', {json.dumps(json.dumps(store))})")
     stepped = page.send("Page.addScriptToEvaluateOnNewDocument", {"source": STEPPED_CLOCK})["identifier"]
+    # A level's page is the window's height, its brief scrolling on its own (since 2026-12-16):
+    # in a window 800 px high the driver's recording would be cut off at the brief's foot, so
+    # this picture is taken in a taller one.
+    page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": 920, "deviceScaleFactor": 1, "mobile": False})
     page.go(f"{base}/learn/controller-4")
     page.until(f"{by_testid('mat-3d')}?.dataset.status === 'ready' && !{by_testid('learn-run')}.disabled", timeout=120)
     page.wait(1.0)
@@ -716,6 +720,7 @@ def learn_pictures(page, pictures, base):
         "view": centre(page, by_testid("mat-3d"), 0.75, 0.3),
     })
     page.send("Page.removeScriptToEvaluateOnNewDocument", {"identifier": stepped})
+    page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": HEIGHT, "deviceScaleFactor": 1, "mobile": False})
     # A level being made (ADR 0023): its mat with a zone chosen, and the zone's numbers.
     page.go(f"{base}/learn")
     page.eval("localStorage.clear()")
