@@ -34,7 +34,8 @@
   `.svg` files for 4 hours (`cache-control: max-age=14400`), although the server sends
   `no-cache`. Its own cache asks the server again each time (`cf-cache-status: REVALIDATED`), so
   only the browser's copy can be old. The offline copy does not depend on either: it checks
-  every file against its hash (D3).
+  every file against its hash (D3). ➡️ **No longer so since 2026-12-16:** the zone now respects
+  the files' own headers (ADR 0032, step 5), so browsers get `no-cache` too.
 
 ## Decisions
 
