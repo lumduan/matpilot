@@ -585,11 +585,29 @@ def learn_map_picture(page, pictures, base):
     }, beyond=True)
 
 
+def learn_projects_picture(page, pictures, base):
+    """The Learn map's Projects part (ADR 0033 D1): project 1 with its five levels, nothing
+    played yet, its own Start and About this project."""
+    page.go(f"{base}/learn")
+    page.eval("localStorage.clear()")
+    page.go(f"{base}/learn")
+    page.until(f"!!{by_testid('learn-projects')} && !!{by_testid('learn-project-continue-lane-keeping')}")
+    page.eval(f"{by_testid('learn-projects')}.scrollIntoView({{ block: 'start' }})")
+    page.wait(0.8)
+    row = by_testid("learn-project-lane-keeping")
+    pictures.save("learn-projects", page, clip=union(page.rect(by_testid("learn-projects")), pad=12), marks={
+        "project": beside(page, f"{row}.querySelector('.learn-unit-progress')", "right"),
+        "start": beside(page, by_testid("learn-project-continue-lane-keeping"), "below"),
+        "about": beside(page, by_testid("learn-project-about-lane-keeping"), "right"),
+    }, beyond=True)
+
+
 def learn_pictures(page, pictures, base):
-    """The Learn course (ADR 0022): the map, level 1-4 passed after a run, level 13-1's score
-    sheet after a run, level 8-4's recording as its run plays back, and a level being made
-    (ADR 0023)."""
+    """The Learn course (ADR 0022): the map, its Projects part (ADR 0033), level 1-4 passed after
+    a run, level 13-1's score sheet after a run, level 8-4's recording as its run plays back, and a
+    level being made (ADR 0023)."""
     learn_map_picture(page, pictures, base)
+    learn_projects_picture(page, pictures, base)
     # Level 1-4 with its program in it (as a child left it), run to the end.
     move = {"type": "mp_move", "fields": {"DIRECTION": "FORWARD", "UNIT": "MM"},
             "inputs": {"AMOUNT": {"shadow": {"type": "math_number", "fields": {"NUM": 530}}}}}

@@ -340,6 +340,61 @@ export default function LearnDocs() {
         </ul>
       </section>
 
+      <section className="doc-section" aria-labelledby="projects-title">
+        <h2 id="projects-title">Projects</h2>
+        <p>
+          After the units, the Learn page has <strong>Projects</strong>. Each one goes with one of
+          MatPilot’s videos: a real technology explained, a few levels to program a small version of
+          it in 3D, and then the real robot. Project 1,{' '}
+          <Link href="/learn/projects/lane-keeping">Staying in the lane</Link>, keeps the claw robot
+          on a line the way a car keeps its lane: colour sensor C watches the line’s edge, and the
+          robot steers by how far off it is, times a number you choose, the gain.
+        </p>
+        <Shot
+          name="learn-projects"
+          alt="The Projects part of the Learn page: project 1, Staying in the lane, with its five levels as pictures, how many are passed, its own Start, and About this project."
+          marks={[
+            {
+              at: 'project',
+              label: 'A project: its levels, numbered P1-1 to P1-5, and how many you have passed.',
+            },
+            { at: 'start', label: 'The project’s own Start, or Carry on.' },
+            {
+              at: 'about',
+              label: 'Its page: what it is, what you need, and the video for grown-ups.',
+            },
+          ]}
+        />
+        <ul className="doc-notes">
+          <li>
+            <strong>Counted apart:</strong> a project’s levels do not count towards the course, nor
+            change its Start and Carry on. A project has its own count, its own{' '}
+            <strong>Start</strong> or <strong>Carry on</strong>, and its own{' '}
+            <strong>
+              <Icon name="medal" /> Certificate
+            </strong>
+            .
+          </li>
+          <li>
+            <strong>Its page:</strong> <strong>About this project</strong> says how the real thing
+            works, what you will program, what you need (no robot to start: every level runs in 3D),
+            and has a part for parents and teachers.
+          </li>
+          <li>
+            <strong>The video:</strong> the part for parents and teachers, on the project’s page and
+            under each of its levels, links to the video on MatPilot’s YouTube channel. It opens in
+            a new tab, outside MatPilot; the channel is made for teenagers and grown-ups. Nothing is
+            played inside MatPilot. Until the video is out the link is greyed and says{' '}
+            <strong>The video is coming</strong>; without the internet it says{' '}
+            <strong>Needs the internet</strong>.
+          </li>
+          <li>
+            <strong>The real robot:</strong> the last level of a project is a guide for the real
+            robot. The real robot’s best gain is not the screen’s: try a few.
+          </li>
+        </ul>
+      </section>
+
       <section className="doc-section" aria-labelledby="own-title">
         <h2 id="own-title">Make your own level</h2>
         <p>

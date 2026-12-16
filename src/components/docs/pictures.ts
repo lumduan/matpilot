@@ -127,6 +127,16 @@ export const PICTURES = {
       bubble: [14.3, 63.4],
     },
   },
+  'learn-projects': {
+    file: 'learn-projects.webp',
+    width: 952,
+    height: 617,
+    marks: {
+      project: [34.5, 21.5],
+      start: [7.2, 97.5],
+      about: [30.8, 92.4],
+    },
+  },
   'learn-steps': {
     file: 'learn-steps.webp',
     width: 1280,
