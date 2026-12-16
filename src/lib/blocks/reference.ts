@@ -1054,7 +1054,7 @@ export const REFERENCE: readonly ReferenceCategory[] = [
     id: 'variables',
     colour: C.variables,
     about:
-      'A variable is a name for a number or a text that can change, such as a score. Press “Create variable…” to make one. A variable belongs to its tab; a 🌐 shared variable can be used in every tab.',
+      'A variable is a name for a number or a text that can change, such as a score. Press “Create variable…” to make one. A variable belongs to its tab; a shared variable can be used in every tab.',
     blocks: [
       {
         type: 'variables_set',

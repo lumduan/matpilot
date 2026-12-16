@@ -359,7 +359,7 @@ const levels: Level[] = [
       { text: 'Put the distance sensor on those two pins, its eyes looking back.' },
       { text: `Plug its cable into port ${COURSE_PORTS.distance}.` },
       {
-        text: 'On 12-1’s page, take the program to the robot with 🤖 On the real robot. Put the robot down in front of a wall, facing away from it, and run it three times from different places. Does it stop the same distance from the wall each time?',
+        text: 'On 12-1’s page, take the program to the robot with On the real robot. Put the robot down in front of a wall, facing away from it, and run it three times from different places. Does it stop the same distance from the wall each time?',
         link: { href: '/learn/parking-1', label: '12-1' },
       },
     ],

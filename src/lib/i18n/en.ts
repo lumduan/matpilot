@@ -2153,7 +2153,7 @@ export const EN = {
   'own.problem.stray':
     'The starting program has a “define” block the level does not name{names}, or two of one name: name it in the Blocks tab, or make the starting program again in ▶ Try it.',
   'own.problem.recording':
-    'A level with the controller blocks needs a recording: in ▶ Try it, press “🎮 Record my own drive” with a controller plugged in, then “Use this recording for the level”.',
+    'A level with the controller blocks needs a recording: in ▶ Try it, press “Record my own drive” with a controller plugged in, then “Use this recording for the level”.',
   'own.problem.notOffered':
     'The starting program has a block the level no longer offers: offer it again, or make the starting program again in ▶ Try it.',
   'own.problem.fixProgram':

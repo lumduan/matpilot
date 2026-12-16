@@ -539,7 +539,7 @@ describe('blocks of your own, recordings and guides (ADR 0023 D14-D16)', () => {
     ]);
     const driven: OwnLevel = { ...reach(), blocks: ['forever', 'controller-drive'] };
     expect(levelProblems(driven)).toEqual([
-      'A level with the controller blocks needs a recording: in ▶ Try it, press “🎮 Record my own drive” with a controller plugged in, then “Use this recording for the level”.',
+      'A level with the controller blocks needs a recording: in ▶ Try it, press “Record my own drive” with a controller plugged in, then “Use this recording for the level”.',
     ]);
     expect(levelProblems(driven, null, true)).toEqual([]);
     expect(levelProblems({ ...driven, controller: tape })).toEqual([]);
