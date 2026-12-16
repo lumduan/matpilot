@@ -11,7 +11,10 @@
  *   along the mat edge on.
  *
  * It also says where each of a Learn level's views puts the camera (`cameraPlace`), so a test can
- * check that every view the buttons choose is inside the limits.
+ * check that every view the buttons choose is inside the limits. "Whole mat" and "From above" fit
+ * the view's shape (`fitView`): the whole mat is in sight in a wide, short view and in a tall,
+ * narrow one (2026-12-16: on a guide level, whose view can be taller than it is wide, "Whole mat"
+ * showed only a strip down the mat's middle, and the robot's start was off its left side).
  *
  * three.js coordinates, as `./view3d.ts` draws a mat: x along the mat, y up, z = −(the MAT y).
  * Nothing here imports three.js.
@@ -38,8 +41,20 @@ const FIT_TIMES = 1.6;
 /** Even on a very small mat, the camera may go this far, mm. */
 const FARTHEST_AT_LEAST = 1200;
 
-/** "From above" looks down from this many times the mat's longer side. */
+/**
+ * Farthest is never nearer than a little past this many times the mat's longer side, where
+ * "From above" looked down from until 2026-12-16.
+ */
 const ABOVE_TIMES = 1.15;
+
+/** "Whole mat" and "From above" give the mat this much of the view's width or height. */
+const FIT_SHARE = 0.9;
+
+/**
+ * They keep this much above the mat's edges in sight too, mm: its walls (50 mm high), and the
+ * town's houses and trees (about 100 mm) that stand near them.
+ */
+const STANDING_MM = 100;
 
 /** Where the middle of the view may be: the mat, in three.js x and z. */
 export interface CameraBounds {
@@ -69,7 +84,8 @@ export function keepOnMat(target: Vec3, bounds: CameraBounds): Vec3 {
  * over its height) with a vertical field of view of `fovDeg`: FIT_TIMES the distance at which
  * the mat, seen from straight above, just fits (its width across the view, its depth up it), so
  * a narrow view (a phone held upright) may go farther than a wide one. Never nearer than a little
- * past "From above", so choosing that view never jumps.
+ * past ABOVE_TIMES the mat's longer side. "Whole mat" and "From above" fit the mat to FIT_SHARE
+ * of the view, nearer than this, so choosing them never jumps (`run-camera.test.ts`).
  */
 export function farthest(
   widthMm: number,
@@ -93,23 +109,96 @@ export interface RobotAt {
   readonly headingDeg: number;
 }
 
-/** Where a Learn level's `view` puts the camera, and the point it looks at. */
+const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+
+/**
+ * Where a camera looking along `look` must stand to see every one of `points` inside `share` of
+ * the width and the height of a view `aspect` wide (its width over its height) with a vertical
+ * field of view of `fovDeg`: as near as that allows, with the points in the middle of the view.
+ * Also the point on the floor (y = 0) it then looks at. `look` must point down at the floor.
+ *
+ * The camera keeps three.js's way up, +y, as `./view3d.ts`'s OrbitControls do. In the camera's
+ * own axes (across the view, up it, and along `look`), a point at (x, y, z) is in view when
+ * |x − px| ≤ k·(z − pz), k being the tangent of half the view's width times `share`, and the same
+ * for y with half its height. For each axis those are two straight lines in (px, pz) per point:
+ * the nearest camera that meets them all stands where the lowest of each kind cross, and the
+ * nearer of the two axes' answers is the one that fits both.
+ */
+export function fitView(
+  points: readonly Vec3[],
+  look: Vec3,
+  aspect: number,
+  fovDeg: number,
+  share = FIT_SHARE,
+): { readonly target: Vec3; readonly position: Vec3 } {
+  const wide = Number.isFinite(aspect) && aspect > 0 ? aspect : 1;
+  const length = Math.hypot(look[0], look[1], look[2]);
+  const along: Vec3 = [look[0] / length, look[1] / length, look[2] / length];
+  // Across the view: `along` × up, level with the floor (three.js's lookAt). Straight down, +x.
+  const level = Math.hypot(along[0], along[2]);
+  const across: Vec3 = level > 1e-9 ? [-along[2] / level, 0, along[0] / level] : [1, 0, 0];
+  // Up the view: across × along.
+  const up: Vec3 = [
+    across[1] * along[2] - across[2] * along[1],
+    across[2] * along[0] - across[0] * along[2],
+    across[0] * along[1] - across[1] * along[0],
+  ];
+  const tangent = Math.tan((fovDeg * Math.PI) / 360) * share;
+  /** On one of the view's axes: where the camera stands, and the farthest forward it may be. */
+  const axis = (way: Vec3, k: number) => {
+    let low = Infinity;
+    let high = Infinity;
+    for (const point of points) {
+      const z = dot(point, along);
+      const x = dot(point, way);
+      low = Math.min(low, z - x / k);
+      high = Math.min(high, z + x / k);
+    }
+    return { at: (k * (high - low)) / 2, forward: (low + high) / 2 };
+  };
+  const x = axis(across, tangent * wide);
+  const y = axis(up, tangent);
+  const forward = Math.min(x.forward, y.forward);
+  const position: Vec3 = [
+    x.at * across[0] + y.at * up[0] + forward * along[0],
+    x.at * across[1] + y.at * up[1] + forward * along[1],
+    x.at * across[2] + y.at * up[2] + forward * along[2],
+  ];
+  const reach = -position[1] / along[1];
+  return {
+    target: [position[0] + reach * along[0], 0, position[2] + reach * along[2]],
+    position,
+  };
+}
+
+/** The mat's corners, on the floor and STANDING_MM above it. */
+function matCorners(widthMm: number, heightMm: number): Vec3[] {
+  const corners: Vec3[] = [];
+  for (const x of [0, widthMm]) {
+    for (const z of [0, -heightMm]) corners.push([x, 0, z], [x, STANDING_MM, z]);
+  }
+  return corners;
+}
+
+/**
+ * Where a Learn level's `view` puts the camera, and the point it looks at, in a view `aspect`
+ * wide (its width over its height) with a vertical field of view of `fovDeg`.
+ */
 export function cameraPlace(
   view: CameraView,
   widthMm: number,
   heightMm: number,
   robot: RobotAt,
+  aspect: number,
+  fovDeg: number,
 ): { readonly target: Vec3; readonly position: Vec3 } {
   const W = widthMm;
   const H = heightMm;
   const size = Math.max(W, H);
-  if (view === 'above') {
-    // Straight down onto the middle, a millimetre off so the view knows which way is up.
-    return { target: [W / 2, 0, -H / 2], position: [W / 2, size * ABOVE_TIMES, -H / 2 + 1] };
-  }
   if (view === 'follow') {
     // Behind the robot and above it, looking past it the way it faces. At an edge, it looks at
-    // the edge rather than past it.
+    // the edge rather than past it. The robot is in the middle of the view, so the view's shape
+    // changes only how much it sees beside it.
     const a = (robot.headingDeg * Math.PI) / 180;
     const ahead = [Math.cos(a), -Math.sin(a)] as const;
     const at = [robot.xMm, -robot.yMm] as const;
@@ -118,9 +207,10 @@ export function cameraPlace(
       position: [at[0] - ahead[0] * 420, 300, at[1] - ahead[1] * 420],
     };
   }
-  // The whole mat, from above its near edge, a little to the left.
-  return {
-    target: [W / 2, 0, -H * 0.5],
-    position: [W * 0.42, size * 0.62, -H * 0.5 + size * 0.72],
-  };
+  // From above: straight down, a little off so the view knows which way is up (the mat's far
+  // edge at the top). The whole mat: from above its near edge, a little to the left. Each as near
+  // as the whole mat allows, in the middle of the view, however wide or tall the view is.
+  const look: Vec3 = view === 'above' ? [0, -1, -0.001] : [0.08 * W, -0.62 * size, -0.72 * size];
+  const { target, position } = fitView(matCorners(W, H), look, aspect, fovDeg);
+  return { target: keepOnMat(target, matBounds(W, H)), position };
 }

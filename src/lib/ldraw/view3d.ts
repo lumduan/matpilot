@@ -1028,12 +1028,21 @@ export async function createRunView(
   };
   let view: CameraView = 'whole';
   let last = { xMm: setup.focus.xMm, yMm: setup.focus.yMm, headingDeg: 0 };
-  /** Places the camera of a whole-mat view for `view`, the robot at `last`. */
+  /**
+   * Whether the person has turned, zoomed or moved the view since `placeCamera` placed it: a
+   * change the controls make between their `start` and `end`, which a drag, a pinch or the wheel
+   * brings. Until then a new shape of the view places the camera again (`resize`); after, it
+   * keeps their view, only within the new limits.
+   */
+  let moved = false;
+  let handling = false;
+  /** Places the camera of a whole-mat view for `view`, the robot at `last`, fitting the view. */
   const placeCamera = () => {
-    const { target, position } = cameraPlace(view, W, H, last);
+    const { target, position } = cameraPlace(view, W, H, last, camera.aspect, FOV);
     controls.target.set(...target);
     camera.position.set(...position);
     controls.update();
+    moved = false;
   };
   if (setup.whole) {
     placeCamera();
@@ -1101,7 +1110,14 @@ export async function createRunView(
     renderer.render(scene, camera);
     placeLabels();
   };
+  controls.addEventListener('start', () => {
+    handling = true;
+  });
+  controls.addEventListener('end', () => {
+    handling = false;
+  });
   controls.addEventListener('change', () => {
+    if (handling) moved = true;
     keepViewOnMat();
     render();
   });
@@ -1112,8 +1128,13 @@ export async function createRunView(
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     controls.maxDistance = farthest(W, H, camera.aspect, FOV);
-    // Brings the camera within the new farthest, if the view grew wider.
-    controls.update();
+    if (setup.whole && !moved) {
+      // The chosen view, fitted to the view's new shape: the person has not moved it.
+      placeCamera();
+    } else {
+      // Brings the camera within the new farthest, if the view grew wider.
+      controls.update();
+    }
     render();
   };
   const observer = new ResizeObserver(resize);

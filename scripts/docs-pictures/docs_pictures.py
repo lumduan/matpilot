@@ -699,6 +699,10 @@ def learn_pictures(page, pictures, base):
     store = {"levels": {"controller-4": {"passed": False, "stars": 0, "blocks": None, "program": program}}}
     page.eval(f"localStorage.setItem('matpilot.learn.progress.v1', {json.dumps(json.dumps(store))})")
     stepped = page.send("Page.addScriptToEvaluateOnNewDocument", {"source": STEPPED_CLOCK})["identifier"]
+    # A level's page is the window's height, its brief scrolling on its own (since 2026-12-16):
+    # in a window 800 px high the driver's recording would be cut off at the brief's foot, so
+    # this picture is taken in a taller one.
+    page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": 920, "deviceScaleFactor": 1, "mobile": False})
     page.go(f"{base}/learn/controller-4")
     page.until(f"{by_testid('mat-3d')}?.dataset.status === 'ready' && !{by_testid('learn-run')}.disabled", timeout=120)
     page.wait(1.0)
@@ -716,6 +720,7 @@ def learn_pictures(page, pictures, base):
         "view": centre(page, by_testid("mat-3d"), 0.75, 0.3),
     })
     page.send("Page.removeScriptToEvaluateOnNewDocument", {"identifier": stepped})
+    page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": HEIGHT, "deviceScaleFactor": 1, "mobile": False})
     # A level being made (ADR 0023): its mat with a zone chosen, and the zone's numbers.
     page.go(f"{base}/learn")
     page.eval("localStorage.clear()")
@@ -738,6 +743,12 @@ def learn_pictures(page, pictures, base):
 
 THUMBS_DIR = os.path.join(ROOT, "public", "learn-thumbs")
 THUMB_SIZE = (400, 250)
+# The window the levels' pictures are taken in: taller than the Docs' pictures', so a level's 3D
+# view is nearer the map's 16:10. "Whole mat" fits the whole mat to the view's shape (since
+# 2026-12-16, src/lib/ldraw/run-camera.ts), and in a 1280 x 800 window a level's view is about
+# 860 x 270, too wide and short for a 16:10 picture of it to keep what stands at the mat's sides:
+# the robot at its start was cut in two on some levels.
+THUMB_WINDOW = (1280, 1200)
 
 
 def frame_the_mat(view):
@@ -771,7 +782,7 @@ def learn_thumbs(page, base, only=None):
     claw robot on the level's own mat, saved at 400 x 250 to public/learn-thumbs/<level>.webp.
     `only`: the level ids to retake (all when not given)."""
     os.makedirs(THUMBS_DIR, exist_ok=True)
-    page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": HEIGHT, "deviceScaleFactor": 1, "mobile": False})
+    page.send("Emulation.setDeviceMetricsOverride", {"width": THUMB_WINDOW[0], "height": THUMB_WINDOW[1], "deviceScaleFactor": 1, "mobile": False})
     page.go(f"{base}/learn")
     page.eval("localStorage.clear()")
     page.go(f"{base}/learn")
