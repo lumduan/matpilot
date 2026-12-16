@@ -796,6 +796,9 @@ What was built (`src/components/learn/LevelPlayer.tsx`, `src/hooks/useLevelEdito
 - **Levels made by a child, a parent or a coach**, and shared. ➡️ Built 2026-12-04 as
   [ADR 0023](0023-make-your-own-level.md): a level maker at `/learn/make`, a made level played by
   the same page (`LevelPlayer`), saved and loaded as a file or on GitHub.
+- **Projects beside the course**: a short set of levels for each video of MatPilot's "tech clips"
+  series, counted apart from the course. ➡️ Proposed 2026-12-16 in
+  [ADR 0033](0033-projects-in-learn.md).
 
 ## Consequences
 
