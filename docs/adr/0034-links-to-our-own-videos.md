@@ -1,6 +1,8 @@
 # ADR 0034: Links to MatPilot's own videos on YouTube
 
-- Status: **Proposed** 2026-12-16, for the maintainer to decide D1 to D5. Written on the
+- Status: **Accepted** 2026-12-16, with every recommended option (D1 A to D5 A). The maintainer,
+  after the mockup: "รับตามที่แนะนำ" (accepted as recommended). Being built with roadmap
+  milestone 20 (step 20c). Proposed the same day, for the maintainer to decide D1 to D5. Written on the
   maintainer's accepted plan for the "tech clips" series (2026-12-15), whose decision 4 says:
   "Links to YouTube from MatPilot: yes, MatPilot's own channel only, through a change to ADR 0023
   D16." The code shows that only made levels need that change (below), so this ADR sets the rule

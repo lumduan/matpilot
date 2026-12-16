@@ -195,7 +195,7 @@ are suggested for ADR 0030:
 Learn levels made with Make your own level, then to building the car with SPIKE Prime and
 uploading its program to the hub. A made level's guide links only to MatPilot's own pages today
 (`src/lib/learn/own-guide.ts`, [ADR 0023](0023-make-your-own-level.md) D16). A link to MatPilot's
-YouTube channel would need a change there, and so would a clip kept on the site. ➡️ Proposed
+YouTube channel would need a change there, and so would a clip kept on the site. ➡️ Accepted
 2026-12-16: the levels as Projects in Learn rather than made levels
 ([ADR 0033](0033-projects-in-learn.md)), and links to MatPilot's own videos, with the change to
 D16 for made levels ([ADR 0034](0034-links-to-our-own-videos.md)).
