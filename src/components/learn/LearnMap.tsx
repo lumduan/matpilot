@@ -8,7 +8,8 @@ import { LanguageNote } from '@/components/LanguageNote';
 import { useLearnProgress } from '@/hooks/useLearn';
 import { useWords } from '@/hooks/useLocale';
 import type { WordKey } from '@/lib/i18n/words';
-import { LEVELS, OPTIONAL_LEVELS, UNITS, levelNumber } from '@/lib/learn/course';
+import { LEVELS, OPTIONAL_LEVELS, UNITS } from '@/lib/learn/course';
+import { PROJECTS, findLevel, inAProject } from '@/lib/learn/projects';
 import {
   MAX_PROGRESS_FILE_BYTES,
   levelProgress,
@@ -17,27 +18,42 @@ import {
   unitResult,
 } from '@/lib/learn/progress';
 import { BackupPanel } from './BackupPanel';
-import { Certificate } from './Certificate';
+import { Certificate, type CertificateOf } from './Certificate';
 import { LearnersPicker } from './LearnersPicker';
-import { LevelThumb } from './LevelThumb';
+import { LevelBubble, UnitProgress } from './MapParts';
 import { OwnLevels } from './OwnLevels';
-import { Stars } from './Stars';
+import { ProjectRow, projectCertificate } from './ProjectRow';
 import { LanguageMenu } from '@/components/LanguageMenu';
-import { useLevelTexts } from '@/hooks/useLevelTexts';
-import { shownLevel } from '@/lib/learn/texts';
+import { useLevelTexts, useProjectTexts } from '@/hooks/useLevelTexts';
 
 /**
  * The Learn course's map (ADR 0022): its units in order, each level a bubble with its stars, and
  * the next level to do marked. Every level can be opened; nothing is locked. Who is learning, each
- * with their own progress, and the backup of everything are at its top (ADR 0031).
+ * with their own progress, and the backup of everything are at its top (ADR 0031). After the
+ * units, the projects (ADR 0033 D1), counted apart from the course, then Your levels (ADR 0023).
  */
 export function LearnMap() {
   const { progress, loaded, saveFile, loadFile, learner } = useLearnProgress();
   const words = useWords();
   const levelTexts = useLevelTexts();
+  const projectTexts = useProjectTexts();
   const [fileNote, setFileNote] = useState<{ ok: boolean; text: string } | null>(null);
+  // The unit's or project's id whose certificate is open.
   const [certificate, setCertificate] = useState<string | null>(null);
   const shownUnit = UNITS.find((unit) => unit.id === certificate) ?? null;
+  const shownProject = PROJECTS.find((project) => project.id === certificate) ?? null;
+  const certificateOf: CertificateOf | null = shownUnit
+    ? {
+        title: words('cert.unit', {
+          n: shownUnit.number,
+          title: words(`unit.${shownUnit.id}.title` as WordKey),
+        }),
+        about: words(`unit.${shownUnit.id}.about` as WordKey),
+        levels: shownUnit.levels,
+        levelsLabel: words('cert.levels'),
+      }
+    : shownProject && projectCertificate(shownProject, projectTexts, words);
+  const certificateLevels = (shownUnit ?? shownProject)?.levels ?? [];
   const picker = useRef<HTMLInputElement>(null);
   const openFile = async (file: File | undefined) => {
     if (!file) return;
@@ -69,7 +85,8 @@ export function LearnMap() {
         : { ok: false, text: result.message },
     );
   };
-  // Start begins at level 1-1; Carry on goes on from the level last played (ADR 0031, D1).
+  // Start begins at level 1-1; Carry on goes on from the level last played (ADR 0031, D1). Only
+  // the course's levels: a project has its own Start (ADR 0033 D4).
   const current = loaded
     ? nextToDo(
         progress,
@@ -78,6 +95,9 @@ export function LearnMap() {
       )
     : null;
   const passed = LEVELS.filter((level) => levelProgress(progress, level.id).passed).length;
+  // A project's level played last says Carry on in its project, not here (D4).
+  const last = progress.last === undefined ? null : findLevel(progress.last);
+  const begun = passed > 0 || (progress.last !== undefined && !(last && inAProject(last)));
   return (
     <main className="learn-map" data-testid="learn-map">
       <header className="studio-bar">
@@ -99,9 +119,7 @@ export function LearnMap() {
               className="button button-primary"
               data-testid="learn-continue"
             >
-              {passed === 0 && progress.last === undefined
-                ? words('learn.start')
-                : words('learn.carryOn')}
+              {begun ? words('learn.carryOn') : words('learn.start')}
             </Link>
           )}
           <div className="learn-progress-file">
@@ -195,64 +213,52 @@ export function LearnMap() {
               <p className="learn-coming">{words('learn.coming')}</p>
             ) : (
               <ol className="learn-bubbles">
-                {unit.levels.map((level) => {
-                  const mine = levelProgress(progress, level.id);
-                  const state = mine.passed ? 'passed' : level.id === current ? 'current' : 'to-do';
-                  return (
-                    <li key={level.id}>
-                      <Link
-                        href={`/learn/${level.id}`}
-                        className={`learn-bubble learn-bubble-${state}`}
-                        data-testid={`learn-bubble-${level.id}`}
-                        data-state={state}
-                        aria-current={state === 'current' ? 'step' : undefined}
-                      >
-                        <span className="learn-thumb">
-                          <LevelThumb level={level} />
-                        </span>
-                        <span className="learn-bubble-title">
-                          <span className="learn-bubble-number">{levelNumber(level)}</span>{' '}
-                          {shownLevel(level, levelTexts).title}
-                        </span>
-                        {mine.passed && <Stars count={mine.stars} label="best" />}
-                      </Link>
-                    </li>
-                  );
-                })}
+                {unit.levels.map((level) => (
+                  <LevelBubble
+                    key={level.id}
+                    level={level}
+                    progress={progress}
+                    current={level.id === current}
+                    levelTexts={levelTexts}
+                  />
+                ))}
               </ol>
             )}
           </section>
         ))}
+        <section
+          className="learn-projects"
+          aria-labelledby="learn-projects-title"
+          data-testid="learn-projects"
+        >
+          <h2 id="learn-projects-title">{words('learn.projects.title')}</h2>
+          <p className="learn-projects-intro">{words('learn.projects.intro')}</p>
+          {PROJECTS.map((project) => (
+            <ProjectRow
+              key={project.id}
+              project={project}
+              progress={progress}
+              loaded={loaded}
+              levelTexts={levelTexts}
+              projectTexts={projectTexts}
+              onCertificate={() => setCertificate(project.id)}
+            />
+          ))}
+        </section>
         <OwnLevels progress={progress} />
         {/* The map shows LEGO® robots, WRO-style tables and the Xbox controller: whose marks. */}
         <p className="muted">{words('footer.trademarks')}</p>
       </div>
-      {shownUnit && (
+      {certificateOf && (
         <Certificate
-          unit={shownUnit}
+          of={certificateOf}
           result={unitResult(
             progress,
-            shownUnit.levels.map((level) => level.id),
+            certificateLevels.map((level) => level.id),
           )}
           onClose={() => setCertificate(null)}
         />
       )}
     </main>
-  );
-}
-
-/** How many of a unit's levels are passed: "3 of 7", and a tick when all are. */
-function UnitProgress({ done, of }: { done: number; of: number }) {
-  const words = useWords();
-  return (
-    <span
-      className="learn-unit-progress"
-      data-done={done === of}
-      role="img"
-      aria-label={words('learn.unitProgressLabel', { done, of })}
-    >
-      {done === of ? '✓ ' : ''}
-      {words('learn.unitProgress', { done, of })}
-    </span>
   );
 }

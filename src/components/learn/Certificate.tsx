@@ -4,24 +4,35 @@ import { Icon } from '@/components/Icon';
 import { useLearnerName } from '@/hooks/useLearn';
 import { useLevelTexts } from '@/hooks/useLevelTexts';
 import { useLocale, useWords } from '@/hooks/useLocale';
-import type { WordKey } from '@/lib/i18n/words';
 import { shownLevel } from '@/lib/learn/texts';
-import { levelNumber } from '@/lib/learn/course';
-import type { Unit } from '@/lib/learn/level';
+import type { Level } from '@/lib/learn/level';
+import { placeNumber } from '@/lib/learn/projects';
 import { MAX_NAME_LENGTH, type UnitResult } from '@/lib/learn/progress';
 import { PROJECT_NAME } from '@/lib/project';
 import { LevelThumb } from './LevelThumb';
 
+/** What a certificate is for: a unit of the course, or a project (ADR 0033 D4), in the words shown. */
+export interface CertificateOf {
+  /** "Unit 4: Lines", "Project 1: Staying in the lane". */
+  readonly title: string;
+  /** What it teaches, in a sentence. */
+  readonly about: string;
+  readonly levels: readonly Level[];
+  /** The levels' list's name: "The unit's levels". */
+  readonly levelsLabel: string;
+}
+
 /**
- * A certificate for a finished unit (ADR 0022), to print: the child's name (typed here, kept in
- * this browser only), the unit, its stars, the date, and the unit's levels.
+ * A certificate for a finished unit (ADR 0022) or project (ADR 0033 D4), to print: the child's
+ * name (typed here, kept in this browser only), the unit or project, its stars, the date, and its
+ * levels.
  */
 export function Certificate({
-  unit,
+  of,
   result,
   onClose,
 }: {
-  unit: Unit;
+  of: CertificateOf;
   result: UnitResult;
   onClose: () => void;
 }) {
@@ -60,28 +71,22 @@ export function Certificate({
           />
         </label>
         <p>
-          {words('cert.finished')}{' '}
-          <strong>
-            {words('cert.unit', {
-              n: unit.number,
-              title: words(`unit.${unit.id}.title` as WordKey),
-            })}
-          </strong>
+          {words('cert.finished')} <strong>{of.title}</strong>
         </p>
-        <p className="learn-certificate-about">{words(`unit.${unit.id}.about` as WordKey)}</p>
+        <p className="learn-certificate-about">{of.about}</p>
         <p className="learn-certificate-stars" data-testid="learn-certificate-stars">
           {'★'.repeat(Math.round((result.stars / result.most) * 5))}
           {'☆'.repeat(5 - Math.round((result.stars / result.most) * 5))}{' '}
           {words('cert.stars', { stars: result.stars, most: result.most, levels: result.levels })}
         </p>
-        <ul className="learn-certificate-levels" aria-label={words('cert.levels')}>
-          {unit.levels.map((level) => (
+        <ul className="learn-certificate-levels" aria-label={of.levelsLabel}>
+          {of.levels.map((level) => (
             <li key={level.id}>
               <span className="learn-thumb">
                 <LevelThumb level={level} />
               </span>
               <span>
-                {levelNumber(level)} {shownLevel(level, levelTexts).title}
+                {placeNumber(level)} {shownLevel(level, levelTexts).title}
               </span>
             </li>
           ))}

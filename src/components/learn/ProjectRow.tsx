@@ -1,0 +1,110 @@
+'use client';
+
+import Link from 'next/link';
+import { Icon } from '@/components/Icon';
+import { useWords } from '@/hooks/useLocale';
+import { type Project, projectHref, projectNumber } from '@/lib/learn/projects';
+import { projectNextToDo, unitResult, type Progress } from '@/lib/learn/progress';
+import { shownProject, type LevelTexts, type ProjectTexts } from '@/lib/learn/texts';
+import type { CertificateOf } from './Certificate';
+import { LevelBubble, UnitProgress } from './MapParts';
+
+/** A project's certificate (D4), "Project 1: Staying in the lane", in the words shown. */
+export function projectCertificate(
+  project: Project,
+  projectTexts: ProjectTexts | null,
+  words: ReturnType<typeof useWords>,
+): CertificateOf {
+  const shown = shownProject(project, projectTexts);
+  return {
+    title: words('cert.project', { n: project.number, title: shown.title }),
+    about: shown.about,
+    levels: project.levels,
+    levelsLabel: words('cert.projectLevels'),
+  };
+}
+
+/**
+ * A project on the Learn map and on /learn/projects (ADR 0033 D1): its number and title, the video
+ * it comes from, what it is, its own "2 of 5", its levels as bubbles, its own Start or Carry on, a
+ * certificate when every level is passed, and About this project. Its row is not a unit's
+ * (`learn-unit-row` with a `unit-` label), which the README's infographic counts.
+ */
+export function ProjectRow({
+  project,
+  progress,
+  loaded,
+  levelTexts,
+  projectTexts,
+  onCertificate,
+}: {
+  project: Project;
+  progress: Progress;
+  /** Progress has been read: Start or Carry on can be shown. */
+  loaded: boolean;
+  levelTexts: LevelTexts | null;
+  projectTexts: ProjectTexts | null;
+  onCertificate: () => void;
+}) {
+  const words = useWords();
+  const shown = shownProject(project, projectTexts);
+  const ids = project.levels.map((level) => level.id);
+  const result = unitResult(progress, ids);
+  const { next, begun } = projectNextToDo(progress, ids);
+  return (
+    <section
+      className="learn-unit-row learn-project-row"
+      aria-labelledby={`project-${project.id}`}
+      data-testid={`learn-project-${project.id}`}
+    >
+      <h3 id={`project-${project.id}`}>
+        <span className="learn-unit-number learn-project-number">{projectNumber(project)}</span>{' '}
+        {shown.title}
+        <UnitProgress done={result.passed} of={result.levels} />
+        {result.done && (
+          <button
+            type="button"
+            className="button button-small learn-certificate-open"
+            onClick={onCertificate}
+            data-testid={`learn-certificate-${project.id}`}
+          >
+            <Icon name="medal" /> {words('learn.certificate')}
+          </button>
+        )}
+      </h3>
+      <p className="learn-project-video">
+        {words('learn.projects.fromVideo', { title: shown.video })}
+      </p>
+      <p className="learn-unit-about">{shown.about}</p>
+      <ol className="learn-bubbles">
+        {project.levels.map((level) => (
+          <LevelBubble
+            key={level.id}
+            level={level}
+            progress={progress}
+            current={begun && level.id === next}
+            levelTexts={levelTexts}
+          />
+        ))}
+      </ol>
+      <div className="learn-project-actions">
+        {loaded && next && (
+          <Link
+            href={`/learn/${next}`}
+            className="button"
+            data-testid={`learn-project-continue-${project.id}`}
+          >
+            {begun ? words('learn.carryOn') : words('learn.start')}
+          </Link>
+        )}
+        <Link
+          href={projectHref(project)}
+          className="button button-small"
+          data-testid={`learn-project-about-${project.id}`}
+        >
+          {words('learn.projects.about')}
+        </Link>
+      </div>
+    </section>
+  );
+}

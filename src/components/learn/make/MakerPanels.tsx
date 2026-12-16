@@ -5,10 +5,10 @@ import { Icon } from '@/components/Icon';
 import { Say } from '@/components/Say';
 import { useLocale, useWords } from '@/hooks/useLocale';
 import { useBlockWords } from '@/hooks/useBlockWords';
-import { useLevelTexts } from '@/hooks/useLevelTexts';
+import { useLevelTexts, useProjectTexts } from '@/hooks/useLevelTexts';
 import type { WordKey } from '@/lib/i18n/words';
-import { levelById } from '@/lib/learn/course';
-import { shownLevel } from '@/lib/learn/texts';
+import { findLevel, projectById } from '@/lib/learn/projects';
+import { shownLevel, shownProject } from '@/lib/learn/texts';
 import { CONTROLLER_BLOCKS, OWN_BLOCKS, OWN_BLOCK_GROUPS } from '@/lib/learn/own-blocks';
 import { GUIDE_PAGES } from '@/lib/learn/own-guide';
 import { FUNCTION_NAME, functionNameProblemSaid } from '@/lib/learn/own-names';
@@ -86,6 +86,7 @@ const PAGE_WORDS: Readonly<Record<string, WordKey>> = {
   '/robot': 'nav.robots',
   '/mats': 'nav.mats',
   '/learn': 'nav.learn',
+  '/learn/projects': 'learn.projects.all',
 };
 
 /**
@@ -1325,12 +1326,20 @@ function FunctionNames({ level, onChange }: { level: OwnLevel; onChange: Change 
 export function StepsPanel({ level, onChange }: { level: OwnLevel; onChange: Change }) {
   const words = useWords();
   const levelTexts = useLevelTexts();
-  /** A page's name in the language shown: MatPilot's pages and the course's levels. */
+  const projectTexts = useProjectTexts();
+  /** A page's name in the language shown: MatPilot's pages, the projects and the levels. */
   const pageWords = (href: string, label: string) => {
-    const level = href.startsWith('/learn/') ? levelById(href.slice('/learn/'.length)) : null;
+    const level = href.startsWith('/learn/') ? findLevel(href.slice('/learn/'.length)) : null;
     if (level) {
       const number = /^Level (\S+) /.exec(label)?.[1] ?? '';
       return words('make.pageLevel', { n: number, title: shownLevel(level, levelTexts).title });
+    }
+    const project = href.startsWith('/learn/projects/')
+      ? projectById(href.slice('/learn/projects/'.length))
+      : null;
+    if (project) {
+      const title = shownProject(project, projectTexts).title;
+      return `${words('level.project', { n: project.number })} ${title}`;
     }
     return PAGE_WORDS[href] ? words(PAGE_WORDS[href]) : label;
   };

@@ -7,11 +7,11 @@
 import * as Blockly from 'blockly/core';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { registerBlocks } from '../blocks/register';
-import { LEVELS } from './course';
+import { ALL_LEVELS } from './projects';
 
 beforeAll(() => registerBlocks());
 
-const offered = LEVELS.filter((level) => level.kind !== 'guide').map(
+const offered = ALL_LEVELS.filter((level) => level.kind !== 'guide').map(
   (level) => [level.id, level] as const,
 );
 

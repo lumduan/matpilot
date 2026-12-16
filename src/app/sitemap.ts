@@ -1,12 +1,15 @@
 import type { MetadataRoute } from 'next';
 import { DOC_PAGES } from '@/components/docs/pages';
-import { LEVELS } from '@/lib/learn/course';
+import { ALL_LEVELS, PROJECTS, projectHref } from '@/lib/learn/projects';
 import { SITE_URL } from '@/lib/project';
 
 // Written once, at build time, into the static export (out/sitemap.xml).
 export const dynamic = 'force-static';
 
-/** The pages search engines may list: the editors, the Docs and every Learn level. */
+/**
+ * The pages search engines may list: the editors, the Docs, the projects' pages (ADR 0033) and
+ * every Learn level, the course's and the projects'.
+ */
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     '/',
@@ -14,10 +17,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/robot',
     '/mats',
     '/learn',
+    '/learn/projects',
     '/program',
     '/hardware-test',
     ...DOC_PAGES.map((page) => page.href),
-    ...LEVELS.map((level) => `/learn/${level.id}`),
+    ...PROJECTS.map(projectHref),
+    ...ALL_LEVELS.map((level) => `/learn/${level.id}`),
   ];
   return paths.map((path) => ({ url: `${SITE_URL}${path === '/' ? '' : path}` }));
 }

@@ -124,6 +124,21 @@ export function nextToDo(
   return ids.find((id) => open(id) && !optional.has(id)) ?? null;
 }
 
+/**
+ * Where a project's own Start or Carry on goes (ADR 0033 D4): the course's rule (`nextToDo`) over
+ * the project's levels, and whether the learner has begun the project, so the button says Carry
+ * on, not Start. `next` is `null` when every level is passed.
+ */
+export function projectNextToDo(
+  progress: Progress,
+  ids: readonly string[],
+): { readonly next: string | null; readonly begun: boolean } {
+  const begun =
+    ids.some((id) => levelProgress(progress, id).passed) ||
+    (progress.last !== undefined && ids.includes(progress.last));
+  return { next: nextToDo(progress, ids), begun };
+}
+
 /** A progress file, to keep it safe or carry it to another computer (ADR 0022). */
 export const PROGRESS_FILE_FORMAT = 'matpilot-learn-progress';
 export const PROGRESS_FILE_NAME = 'matpilot-learn-progress.json';

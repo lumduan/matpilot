@@ -17,6 +17,7 @@ import {
 } from './own-level';
 import { guidePage } from './own-guide';
 import { functionNameProblem } from './own-names';
+import { inAProject } from './projects';
 import { DEFINE_BLOCK, programShape, type BlockState } from './program';
 import type { Scene } from './scene';
 
@@ -41,13 +42,15 @@ const hasInputs = (level: Level): boolean =>
  * inputs, and those for another robot than the claw robot (unit 12's parking sensor). A made
  * level's blocks of your own have no inputs (D15) and its robot is the claw robot, so such a
  * level would lose its program and its point (2026-12-04). Nor those with two robots (unit 15,
- * ADR 0026): a made level has one.
+ * ADR 0026): a made level has one. Nor a project's (ADR 0033 D5), until the maker offers its
+ * blocks: the copy would lose "reflection" and "start moving, steering".
  */
 export const canRemix = (level: Level): boolean =>
   !hasInputs(level) &&
   (level.robot ?? 'claw') === 'claw' &&
   // A made level has one robot; two robots are the course's (ADR 0026).
-  !level.partner;
+  !level.partner &&
+  !inAProject(level);
 
 /** The block types in a toolbox, and the ids of the made level's blocks that offer them. */
 function blocksOf(level: Level): string[] {

@@ -1,17 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { LEVELS } from '../course';
 import { levelTrials } from '../level';
-import { englishFingerprint, shownLevel } from './index';
-import { TH_LABELS, TH_LEVELS } from './th';
+import { ALL_LEVELS, PROJECTS } from '../projects';
+import { englishFingerprint, projectFingerprint, shownLevel, shownProject } from './index';
+import { TH_LABELS, TH_LEVELS, TH_PROJECTS } from './th';
 
 const THAI = /[฀-๿]/;
 
 describe('the Learn levels in Thai (ADR 0029, step 2)', () => {
-  it('has every level, and no other', () => {
-    expect(Object.keys(TH_LEVELS).sort()).toEqual(LEVELS.map((level) => level.id).sort());
+  it('has every level, the course’s and the projects’ (ADR 0033 D5), and no other', () => {
+    expect(Object.keys(TH_LEVELS).sort()).toEqual(ALL_LEVELS.map((level) => level.id).sort());
   });
 
-  it.each(LEVELS.map((level) => [level.id, level] as const))(
+  it.each(ALL_LEVELS.map((level) => [level.id, level] as const))(
     '%s has its words in Thai, as many as in English',
     (_, level) => {
       const th = TH_LEVELS[level.id]!;
@@ -47,7 +48,7 @@ describe('the Learn levels in Thai (ADR 0029, step 2)', () => {
 
   it('names every thing on every mat in Thai, for what a run’s check says (step 2b)', () => {
     const missing = new Set<string>();
-    for (const level of LEVELS) {
+    for (const level of ALL_LEVELS) {
       for (const trial of levelTrials(level)) {
         const { zones, parcels, obstacles } = trial.scene;
         for (const { label } of [...zones, ...parcels, ...obstacles]) {
@@ -59,4 +60,24 @@ describe('the Learn levels in Thai (ADR 0029, step 2)', () => {
     }
     expect([...missing]).toEqual([]);
   });
+});
+
+describe('the projects in Thai (ADR 0033 D8)', () => {
+  it('has every project, and no other', () => {
+    expect(Object.keys(TH_PROJECTS).sort()).toEqual(PROJECTS.map((project) => project.id).sort());
+  });
+
+  it.each(PROJECTS.map((project) => [project.id, project] as const))(
+    '%s has its page’s words in Thai',
+    (_, project) => {
+      const th = TH_PROJECTS[project.id]!;
+      // A changed English project fails here: translate what changed, then set `from` to this.
+      expect(th.from, `${project.id}: its English changed since it was translated`).toBe(
+        projectFingerprint(project),
+      );
+      const shown = shownProject(project, TH_PROJECTS);
+      for (const words of Object.values(shown)) expect(words).toMatch(THAI);
+      expect(shownProject(project, null).title).toBe(project.title);
+    },
+  );
 });

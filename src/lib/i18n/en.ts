@@ -1850,6 +1850,24 @@ export const EN = {
   'learn.certificate': 'Certificate',
   'learn.coming': 'Coming soon.',
 
+  // --- Projects in Learn (ADR 0033): the map's part, a project's page --------------------------
+  'learn.projects.title': 'Projects',
+  'learn.projects.intro':
+    'Each project goes with one of MatPilot’s videos: a real technology, a few levels to program a small version of it in 3D, then the real robot. Projects do not count towards the course.',
+  'learn.projects.about': 'About this project',
+  'learn.projects.fromVideo': 'From the video “{title}”',
+  'learn.projects.all': 'All projects',
+  'level.project': 'Project {n}',
+  'level.backToProject': 'Back to the project',
+  'project.realThing': 'The real thing',
+  'project.program': 'What you will program',
+  'project.need': 'What you need',
+  'project.buildSteps': 'Build the robot: unit 0’s steps',
+  'project.grownUps': 'For parents and teachers',
+  'project.levels': 'The levels',
+  'cert.project': 'Project {n}: {title}',
+  'cert.projectLevels': 'The project’s levels',
+
   // --- Step 2d: the rest of the Learn pages (ADR 0029) ---------------------------------------
   'learn2d.stars': '{count} of 3 stars, {label}',
   'learn2d.starsBest': 'your best',
@@ -2416,6 +2434,8 @@ export const EN = {
   'thumb.challenge': 'challenge',
   'thumb.mats': '{n} mats',
   'thumb.matsTitle': 'The mat changes from run to run',
+  'idea:how far off': 'how far off',
+  'idea:reflection': 'reflection',
   'idea:messages': 'messages',
   'idea:when …': 'when …',
   'idea:at the same time': 'at the same time',

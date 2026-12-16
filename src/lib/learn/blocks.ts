@@ -463,3 +463,54 @@ export const whereAmI = (what: 'X' | 'Y' | 'FACING' = 'X'): BlockState => ({
   type: NAV_BLOCKS.where,
   fields: { WHAT: what },
 });
+
+// --- Projects (ADR 0033): steering by how far off ---------------------------------------------
+
+/** "colour sensor … reflection (%)": how much light comes back, 0 (black) to 100 (white). */
+export const reflection = (port = 'C'): BlockState => ({
+  type: 'mp_sensor_reflection',
+  fields: { PORT: port },
+});
+
+/** A number's place in a block: a number typed in, or a block put over it. */
+const valueOf = (value: number | BlockState) =>
+  typeof value === 'number' ? num(value) : { ...num(0), block: value };
+
+/**
+ * "start moving, steering …": drives on in a curve while the next blocks run; −100 spins left,
+ * 0 is straight, 100 spins right. The steering is a number, or a block that works it out.
+ */
+export const startSteering = (amount: number | BlockState): BlockState => ({
+  type: 'mp_move_start_steering',
+  inputs: {
+    STEERING:
+      typeof amount === 'number'
+        ? { shadow: { type: SHADOW.steering, fields: { STEERING: amount } } }
+        : { shadow: { type: SHADOW.steering, fields: { STEERING: 0 } }, block: amount },
+  },
+});
+
+/** The arithmetic block's ways, as Blockly names them. */
+export type ArithmeticOp = 'ADD' | 'MINUS' | 'MULTIPLY' | 'DIVIDE';
+
+/** "… − …" and the other sums: each side a number typed in, or a block. */
+export const arithmetic = (
+  op: ArithmeticOp,
+  a: number | BlockState,
+  b: number | BlockState,
+): BlockState => ({
+  type: 'math_arithmetic',
+  fields: { OP: op },
+  inputs: { A: valueOf(a), B: valueOf(b) },
+});
+
+/** "… < 50" (or >): the number typed in, as the toolbox's comparison has it. */
+export const compareTo = (
+  a: BlockState | undefined,
+  op: 'LT' | 'GT',
+  value: number,
+): BlockState => ({
+  type: 'logic_compare',
+  fields: { OP: op },
+  inputs: { A: a ? valueOf(a) : num(0), B: num(value) },
+});

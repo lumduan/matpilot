@@ -6,8 +6,11 @@ import {
   loadLabelTexts,
   levelTextsAsBlocksShown,
   loadLevelTexts,
+  loadProjectTexts,
+  projectTextsAsBlocksShown,
   type LabelTexts,
   type LevelTexts,
+  type ProjectTexts,
 } from '@/lib/learn/texts';
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/locales';
 import { currentLocale } from '@/lib/i18n/store';
@@ -18,6 +21,12 @@ const tables = new Map<Locale, LevelTexts | null>([[DEFAULT_LOCALE, null]]);
 const loadTable = (locale: Locale): Promise<unknown> =>
   loadLevelTexts(locale).then((table) => tables.set(locale, table));
 
+/** The projects' words of each language loaded so far (ADR 0033 D8); English needs none. */
+const projectTables = new Map<Locale, ProjectTexts | null>([[DEFAULT_LOCALE, null]]);
+
+const loadProjects = (locale: Locale): Promise<unknown> =>
+  loadProjectTexts(locale).then((table) => projectTables.set(locale, table));
+
 // A Thai visitor's first view waits for these words (src/lib/i18n/first-paint.ts), so they start
 // loading as soon as the page's scripts run, beside the page starting, and the page draws them in
 // the same pass as its other Thai words when they are in by then. Before, they loaded after the
@@ -25,6 +34,7 @@ const loadTable = (locale: Locale): Promise<unknown> =>
 // 4x.
 if (typeof window !== 'undefined' && currentLocale() !== DEFAULT_LOCALE) {
   void loadTable(currentLocale());
+  void loadProjects(currentLocale());
 }
 
 /**
@@ -52,6 +62,33 @@ export function useLevelTexts(): LevelTexts | null {
   const table = tables.get(locale) ?? null;
   return useMemo(
     () => table && levelTextsAsBlocksShown(table, locale, translated),
+    [table, locale, translated],
+  );
+}
+
+/**
+ * The projects' own words in the language shown (ADR 0033 D8), as `useLevelTexts` gives the
+ * levels': `null` in English and while the table loads. A Thai visitor's first view waits for
+ * them too. They come from the same module as the levels' words, so they load with them.
+ */
+export function useProjectTexts(): ProjectTexts | null {
+  const { locale, translated } = useLocale();
+  const [, setArrived] = useState<Locale | null>(null);
+  const ready = projectTables.has(locale);
+  useEffect(() => {
+    if (ready) return;
+    let live = true;
+    void loadProjects(locale).then(() => {
+      if (live) setArrived(locale);
+    });
+    return () => {
+      live = false;
+    };
+  }, [locale, ready]);
+  useHoldWords(!ready);
+  const table = projectTables.get(locale) ?? null;
+  return useMemo(
+    () => table && projectTextsAsBlocksShown(table, locale, translated),
     [table, locale, translated],
   );
 }

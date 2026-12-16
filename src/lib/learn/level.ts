@@ -69,8 +69,17 @@ type GoalKind =
   | { readonly kind: 'parcel-still'; readonly parcel: string }
   /** The robot never touches a block or a wall. */
   | { readonly kind: 'no-bump' }
-  /** The program uses this kind of block; `name` is how the level calls it. */
-  | { readonly kind: 'uses'; readonly block: string; readonly name: string }
+  /**
+   * The program uses this kind of block; `name` is how the level calls it. With `fields`, a block
+   * of that kind with these fields: the arithmetic block's × (`{ OP: 'MULTIPLY' }`), where a
+   * project's level asks for the gain (ADR 0033 D5).
+   */
+  | {
+      readonly kind: 'uses';
+      readonly block: string;
+      readonly name: string;
+      readonly fields?: Readonly<Record<string, string>>;
+    }
   /** The claw took hold of the parcel at some time, and let it go before the end. */
   | { readonly kind: 'carried'; readonly parcel: string }
   /** The robot ends facing this way (degrees, the MAT frame), within `withinDeg`. */
@@ -115,8 +124,12 @@ export interface Trial {
 }
 
 export interface Level {
-  /** Unique, and part of the page's address: "moves-1". */
+  /**
+   * Unique among the course's and the projects' levels, and part of the page's address:
+   * "moves-1". Never `make`, `play` or `projects`, the pages beside the levels' (ADR 0033 D2).
+   */
   readonly id: string;
+  /** Its unit's id, or its project's (./projects.ts, ADR 0033); a made level's is `own`. */
   readonly unit: string;
   readonly title: string;
   readonly kind: LevelKind;

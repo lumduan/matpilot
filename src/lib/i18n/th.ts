@@ -1720,6 +1720,24 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'learn.certificate': 'เกียรติบัตร',
   'learn.coming': 'เร็ว ๆ นี้',
 
+  // --- Projects in Learn (ADR 0033): the map's part, a project's page --------------------------
+  'learn.projects.title': 'โปรเจกต์',
+  'learn.projects.intro':
+    'แต่ละโปรเจกต์มาคู่กับวิดีโอหนึ่งตอนของ MatPilot: เทคโนโลยีจริงหนึ่งอย่าง ด่านสั้น ๆ ให้เขียนโปรแกรมแบบย่อส่วนใน 3D แล้วลองกับหุ่นจริง โปรเจกต์ไม่นับรวมในบทเรียน',
+  'learn.projects.about': 'เกี่ยวกับโปรเจกต์นี้',
+  'learn.projects.fromVideo': 'จากวิดีโอ “{title}”',
+  'learn.projects.all': 'โปรเจกต์ทั้งหมด',
+  'level.project': 'โปรเจกต์ {n}',
+  'level.backToProject': 'กลับไปที่โปรเจกต์',
+  'project.realThing': 'ของจริงทำงานอย่างไร',
+  'project.program': 'สิ่งที่จะเขียนโปรแกรม',
+  'project.need': 'สิ่งที่ต้องมี',
+  'project.buildSteps': 'สร้างหุ่น: ขั้นตอนในบทที่ 0',
+  'project.grownUps': 'สำหรับพ่อแม่และครู',
+  'project.levels': 'ด่านในโปรเจกต์นี้',
+  'cert.project': 'โปรเจกต์ {n}: {title}',
+  'cert.projectLevels': 'ด่านในโปรเจกต์นี้',
+
   // --- Step 2d: the rest of the Learn pages (ADR 0029) ---------------------------------------
   'learn2d.stars': 'ได้ {count} จาก 3 ดาว ({label})',
   'learn2d.starsBest': 'ผลดีที่สุดของคุณ',
@@ -2250,6 +2268,8 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'thumb.challenge': 'ท้าทาย',
   'thumb.mats': 'สนาม {n} แบบ',
   'thumb.matsTitle': 'สนามเปลี่ยนไปในแต่ละรอบ',
+  'idea:how far off': 'ห่างแค่ไหน',
+  'idea:reflection': 'แสงสะท้อน',
   'idea:messages': 'ข้อความ',
   'idea:when …': 'when …',
   'idea:at the same time': 'พร้อมกัน',

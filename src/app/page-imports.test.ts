@@ -121,10 +121,11 @@ describe('what a page loads before anything is pressed (the 2026-12-14 review, P
   );
 
   it.each(['(studio)/blocks/page.tsx', '(studio)/mats/page.tsx'])(
-    '%s does not load the Learn course',
+    '%s does not load the Learn course, nor its projects (ADR 0033)',
     (path) => {
       const course = join(SRC, 'lib', 'learn', 'course.ts');
-      expect(reached(page(path), (module) => module === course)).toEqual([]);
+      const projects = join(SRC, 'lib', 'learn', 'projects.ts');
+      expect(reached(page(path), (module) => module === course || module === projects)).toEqual([]);
     },
   );
 

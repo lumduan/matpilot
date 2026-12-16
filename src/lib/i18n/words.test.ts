@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { LEVELS, UNITS } from '../learn/course';
+import { UNITS } from '../learn/course';
+import { ALL_LEVELS } from '../learn/projects';
 import { levelIdea } from '../learn/idea';
 import { EN } from './en';
 import { LOCALES } from './locales';
@@ -46,7 +47,7 @@ describe('the words’ tables (ADR 0029)', () => {
   });
 
   it('has the words of every idea on the map’s pictures', () => {
-    for (const level of LEVELS) {
+    for (const level of ALL_LEVELS) {
       expect(Object.keys(EN), level.id).toContain(`idea:${levelIdea(level)}`);
     }
   });
