@@ -257,6 +257,18 @@ entry in [NOTICE](NOTICE).
     and must fail another. A version can be a slightly different robot (`Trial.drift`, a seed of
     ADR 0027's "drive like a real robot", unit 17). The pages are `/learn` and
     `/learn/<level>` (`src/components/learn/`, `useLearn`, `useLevelEditor`).
+    Projects ([ADR 0033](docs/adr/0033-projects-in-learn.md)): a few levels for each of MatPilot's
+    tech videos, after the units on the map and at `/learn/projects/<project>`
+    (`ProjectRow.tsx`, `ProjectPage.tsx`): `projects.ts` (`PROJECTS`, and `ALL_LEVELS`, the
+    course's levels and the projects', which the level pages, the sitemap and every level test
+    read; a level's place, `placeOf`, and its number, "4-2" or "P1-2"), each project's words and
+    levels in `projects/<project>.ts`, its Thai in `texts/th/<project>.json` (the project's words
+    under its id, with a fingerprint, beside its levels'). **A project's levels are held to every
+    rule a course level is, and counted apart from the course:** `LEVELS` stays the course's (the
+    README's counts, the map's Start and Carry on, the units' certificates); a project has its own
+    Start, "x of 5" and certificate. A project is listed only with its levels; a project's address
+    and its levels' ids never change once a video's description carries them, and no level is
+    called `make`, `play` or `projects` (`projects.test.ts`).
   - `src/lib/sim/`: running a program on a mat ([ADR 0016](docs/adr/0016-robots-and-mats.md), 7c
     and 7d): the engine on a virtual clock (`engine.ts`, citing the firmware), the sensors on the
     mat (`sensors.ts`: the colour sensor's firmware steps, each cited, from the picture at

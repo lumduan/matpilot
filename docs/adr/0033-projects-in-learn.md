@@ -3,7 +3,8 @@
 - Status: **Accepted** 2026-12-16, with every recommended option (D1 A, D2 A, D3 A, D4 A, D5 A,
   D6 A for episode 1 and C as the rule, D7 A, D8 A, D9 A). The maintainer, after the mockup:
   "รับตามที่แนะนำ" (accepted as recommended). Being built as roadmap milestone 20, steps 20a to
-  20d. Proposed the same day, for the maintainer to decide D1 to D9. Written on the
+  20d: ➡️ 20a and 20b built 2026-12-16, together ("As built (20a and 20b)", under Steps); 20c and
+  20d next. Proposed the same day, for the maintainer to decide D1 to D9. Written on the
   maintainer's accepted plan for a second YouTube series, the "tech clips" (2026-12-15: "อ่านแล้ว
   ok เลย", "read it, OK"), whose decision 3 says: "The levels: a Projects place in Learn. Its ADR
   comes next." A static mockup of the recommended options (the Learn map, a project's page and a
@@ -254,6 +255,82 @@ frame of the real video.
 | 20b  | The pilot's levels (D5 to D7): five levels with their solutions, blind programs, Thai words and pictures. First a quick try of level 2 in the simulation: proportional steering on the 4 mm spot, at the levels' speed                                                                                                                                                                                                                                                           | medium |
 | 20c  | The video's link, when [ADR 0034](0034-links-to-our-own-videos.md) is accepted and the video is public                                                                                                                                                                                                                                                                                                                                                                           | small  |
 | 20d  | The Docs' Learn page and its Thai twin: a section on projects, and its pictures retaken (`docs_pictures.py`). A browser check in `scripts/e2e/` (the map's part, a project's page, a level's place line, Start, the count unchanged)                                                                                                                                                                                                                                             | small  |
+
+### As built (20a and 20b, 2026-12-16)
+
+**20a and 20b came in one pull request.** D9 lists a project once its levels are built and pass
+their tests. 20a alone would have had no project to list: either `/learn/projects/<name>` with no
+page at all (a static export refuses a dynamic route whose `generateStaticParams` gives nothing),
+or a project hidden by code that nothing exercised. So the place and the pilot's levels came in
+together, and `projects.test.ts` holds every listed project to having levels.
+
+- **The place** (D1 to D5, D8, D9): `src/lib/learn/projects.ts` (`Project`, `PROJECTS`,
+  `ALL_LEVELS`, `RESERVED_LEVEL_IDS`, and a level's place: `placeOf`, `placeNumber` "4-2" or
+  "P1-2", `nextInPlace`, `findLevel`); `projects/lane-keeping.ts`; its Thai in
+  `texts/th/lane-keeping.json`, the project's words under the project's id beside its levels', with
+  a fingerprint (`projectFingerprint`, `useProjectTexts`). The map's Projects part
+  (`ProjectRow.tsx`, its row `learn-project-row` with a `project-` label), `/learn/projects` and
+  `/learn/projects/lane-keeping` (`ProjectPage.tsx`), the level page's place line ("Project 1 ·
+  Staying in the lane"), its top bar's link and the last level's Next going to the project's page,
+  the certificate for a unit or a project, the sitemap. A level's bubble (`MapParts.tsx`) is the
+  same on the map's units and projects.
+- **Counted apart** (D4): the map's count, Start and Carry on read `LEVELS` only, and a project's
+  level played last does not turn the course's Start into Carry on; the project has its own
+  (`projectNextToDo`).
+- **Every rule a course level has** (D5): the tests that read the course's levels now read
+  `ALL_LEVELS`: `levels.test.ts`, `texts.test.ts` (and the projects' own words), `offered.test.ts`,
+  `steps.test.ts`, `idea.test.ts` (and its pictures), `toolbox-variables.test.ts`,
+  `quotes.test.ts`, `words.test.ts`. Make your own version is off for a project's levels
+  (`canRemix`, `own-remix.test.ts`). A made guide may link to `/learn/projects`, a project's page
+  and its levels (`GUIDE_PAGES`, as this ADR's Consequences say).
+- **A `uses` goal can name a block's fields:** `{ block: 'math_arithmetic', fields: { OP:
+  'MULTIPLY' } }`, the arithmetic block's ×. P1-2 to P1-4 ask for it and for the variable `gain`
+  (D5's "the steering worked out from the reading"). Without them, "start moving, steering
+  (reflection − 50)", a gain of 1 hidden, passes P1-2 and P1-3 in three blocks fewer than the
+  levels teach, and a level's best is the fewest blocks it really takes (the rule of 2026-12-13).
+- **How a level ends:** the line runs into a green finish; "repeat until colour sensor C sees
+  green" ends the loop, and the program's end stops the robot (its `finally`), so no stop block is
+  needed or offered. A hidden zone is where the robot's middle stops. P1-3's time limit: that zone
+  starts only 10 mm before the stop, so a robot still on its way at 5 s stops "N mm from the
+  finish" and "the run was stopped after 5 seconds" (the course's `ends` goal would have quoted
+  unit 14's "until the first one finishes").
+- **P1-4's "mat away from the line"**: hidden zones beside each gap, D5's off-the-line zones,
+  where a follower that loses the line in the gap turns. They catch the followers that spin round
+  and find the line again 10 to 20 s later.
+- **The map's picture words**: "how far off" (the arithmetic block) and "reflection" (`idea.ts`).
+
+The pilot's levels (D5 to D7), on 1200 × 900 mm mats with a 20 mm line; the claw robot follows the
+line's left edge with colour sensor C (D6 A):
+
+| Level                     | Kind      | Versions of the mat                         | Speed, time  | Best | Solution                                           |
+| ------------------------- | --------- | ------------------------------------------- | ------------ | ---- | -------------------------------------------------- |
+| P1-1 Wobble along         | build     | a slightly crooked line ending high, or low | 40 %         | 7    | the two-way rule: if C reflection < 50, left 20, else right 20 |
+| P1-2 Smooth steering      | build     | a 60° curve of 300 mm radius, left or right | 40 %         | 8    | gain 0.5, steering (C reflection − 50) × gain       |
+| P1-3 The sharp bend       | fix       | an 80 mm-radius bend early and right, or late and left (lines of equal length) | 50 %, 5 s | 9 | gain 0.5 given, 1.2 fixes it |
+| P1-4 Mind the gap         | challenge | an 80 mm gap before a left bend, or after a right one (130 mm radius) | 40 % | 12 | gain 1.2; if C reflection > 90, straight, else as P1-2 |
+| P1-5 Keep the lane for real | guide   | (P1-4's first mat)                          |              |      | build, tape, P1-4's program on the hub, other gains |
+
+**The trial in the simulation** (2026-12-16, the step's "quick try"; each program run on every
+version of each level's mat; numbers the episode's script can quote, written also in
+`lane-keeping.ts`):
+
+- P1-1, the two-way rule: ±10 to ±80 pass, ±5 does not turn enough. The harder it steers, the
+  more it wobbles and the longer it takes: 5.0 s at ±10, 5.6 s at ±20, 6.4 s at ±30, 9.0 s at
+  ±50, 22.9 s at ±80.
+- P1-2, steering by (reflection − 50) × gain: 0.1 and 0.2 run off at the curve, 0.3 on one
+  version; 0.5 to 3 pass, in 4.0 to 4.3 s. At 40 % the 4 mm spot gives a smooth follower over a
+  wide range.
+- P1-3, the sharp bend at 50 % within 5 s: 0.5 runs off at the bend, 0.8 and 0.9 at the late
+  bend; 1 to 2 pass in 4.1 to 4.5 s; 2.5 and 3 zig-zag and run out of time. With 1.2, 45 % passes
+  in 4.7 s and 60 % in 3.6 s; 40 %, or no speed block, is 15 to 31 mm short at 5 s.
+- More speed needs a lower gain, or slowing down (the drive base's acceleration limit makes the
+  steering lag): on a straight line a gain of 3 is smooth at 40 % and zig-zags at 50 %; at 60 %,
+  1.2 loses the line once and 2 zig-zags; at 70 %, 0.8 loses it; at 80 %, 0.8 and more never
+  reach the end. The sharp bend at 60 % passes only with 1.1 or 1.2, and at 70 % with no gain.
+- P1-4, the gap: no gain alone passes (0.3 runs off at the bend; 0.5 to 2 lose the line in the
+  gap, or zig-zag), nor the two-way rule at ±10 to ±50. Driving straight while C reads more than
+  90 crosses it with gains of 1 to 2 (0.8 loses the line after the right bend); with 85 or 95 in
+  place of 90, 1.2 to 1.5 pass.
 
 ## How it fits together
 
