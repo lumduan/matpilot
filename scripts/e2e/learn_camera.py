@@ -11,6 +11,12 @@ drag that moves it) and checks, at a laptop's and a phone's width, that:
   and right of the middle both land on it;
 - pressing the view button already chosen puts the camera back where that view starts.
 
+And, on a guide level, whose view is taller than a level's (2026-12-16: P1-5's showed a strip
+down the mat's middle, the robot's start off its left side), that "Whole mat" and "From above"
+show the whole mat: taps just inside the view's left and right sides, half-way up, land beside the
+mat, and one in the middle on it; that the view is no taller than the window; that the camera is
+fitted again when the window changes shape; and that it is not when the view was zoomed first.
+
 Usage: learn_camera.py http://127.0.0.1:3399   (CHROME names the browser)
 """
 import json
@@ -31,6 +37,7 @@ import docs_pictures as dp  # noqa: E402
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3399"
 T = dp.by_testid
 LEVEL = "moves-5"  # 1-5 Around the flower bed: the level in the maintainer's recording.
+GUIDE = "lane-5"  # P1-5 Keep the lane for real: a guide level with a long brief.
 SHOTS = os.environ.get("E2E_SHOTS") or tempfile.mkdtemp(prefix="matpilot-camera-")
 results = []
 
@@ -73,7 +80,7 @@ def wheel(page, notches, delta=400):
     """Turns the mouse wheel over the view's middle: positive zooms out."""
     x, y = middle(page)
     mouse(page, "mouseMoved", x, y)
-    for _ in range(notches):
+    for _ in range(abs(notches)):
         mouse(page, "mouseWheel", x, y, deltaX=0, deltaY=delta if notches > 0 else -delta)
         page.wait(0.05)
 
@@ -107,9 +114,13 @@ def camera_button(value):
     return T(f"learn-camera-{value}")
 
 
-def open_level(page, width, height):
+def window(page, width, height):
     page.send("Emulation.setDeviceMetricsOverride", {"width": width, "height": height, "deviceScaleFactor": 1, "mobile": width < 700})
-    page.go(f"{BASE}/learn/{LEVEL}")
+
+
+def open_level(page, width, height, level=LEVEL):
+    window(page, width, height)
+    page.go(f"{BASE}/learn/{level}")
     page.until(f"{T('mat-3d')}?.dataset.status === 'ready'", 120)
     page.eval("document.querySelectorAll('.mat-3d-hint, .mat-3d-note').forEach((el) => { el.style.display = 'none'; })")
     # On a phone the view is below the story: bring it up, with the view buttons under it.
@@ -175,6 +186,66 @@ def one_size(page, width, height):
     page.click(T("learn-ruler"))
 
 
+def ruler_fresh(page, view):
+    """The ruler on with no end placed, and the camera where `view` starts (turning the ruler on
+    chooses From above; pressing a view's button, chosen or not, places its camera)."""
+    if page.eval(f"{T('learn-ruler')}.getAttribute('aria-pressed') === 'true'"):
+        page.click(T("learn-ruler"))
+    page.click(T("learn-ruler"))
+    page.click(camera_button(view))
+    settle(page)
+
+
+def lands(page, across, up=0.5):
+    """Whether a tap `across` the view's width and `up` its height lands on the mat: the ruler
+    measures only there, so then what it says changes (no end, one end and two ends each say
+    something else)."""
+    before = page.eval(MEASURE_WORDS)
+    x, y, w, h = view_box(page)
+    tap(page, x + w * across, y + h * up)
+    return page.eval(MEASURE_WORDS) != before
+
+
+def whole_mat_in_view(page, tag, what):
+    """Taps just inside the view's sides, half-way up, land beside the mat; one in the middle on
+    it."""
+    left, right, middle_ = lands(page, 0.03), lands(page, 0.97), lands(page, 0.5)
+    check(f"{tag}: {what}, the whole mat is in view (beside it at the sides, on it in the middle)",
+          not left and not right and middle_, f"left {left}, right {right}, middle {middle_}")
+
+
+def guide_level(page):
+    """A guide level's view takes the whole right side: it is no taller than the window, and
+    "Whole mat" and "From above" show the whole mat however wide or tall the view is."""
+    open_level(page, 1280, 800, GUIDE)
+    x, y, w, h = view_box(page)
+    check(f"{GUIDE} 1280x800: the 3D view is no taller than the window", y + h <= 800,
+          f"{w:.0f} x {h:.0f} at y {y:.0f}")
+    shot(page, f"{GUIDE}-1-whole")
+    for view, label in (("whole", "Whole mat"), ("above", "From above")):
+        ruler_fresh(page, view)
+        whole_mat_in_view(page, f"{GUIDE} 1280x800", label)
+    # A narrower window: the view becomes taller than it is wide. The camera, not moved by
+    # anyone, is placed again for the view's new shape.
+    ruler_fresh(page, "whole")
+    window(page, 920, 800)
+    settle(page)
+    x, y, w, h = view_box(page)
+    shot(page, f"{GUIDE}-2-narrower")
+    whole_mat_in_view(page, f"{GUIDE} 920x800 ({w:.0f} x {h:.0f} view)", "after the window narrowed")
+    # Zoomed in, then the window widened: the zoom is kept, not undone by fitting the view again.
+    ruler_fresh(page, "whole")
+    wheel(page, -6)
+    settle(page)
+    window(page, 1280, 800)
+    settle(page)
+    shot(page, f"{GUIDE}-3-zoomed-then-wider")
+    check(f"{GUIDE}: zoomed in, the view stays zoomed when the window widens (a tap near its side lands on the mat)",
+          lands(page, 0.03))
+    ruler_fresh(page, "whole")
+    whole_mat_in_view(page, f"{GUIDE} 1280x800", "Whole mat pressed again after zooming")
+
+
 def main():
     chrome = os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome")
     if not chrome:
@@ -196,6 +267,7 @@ def main():
         page = dp.Page(json.loads(urllib.request.urlopen(request, timeout=10).read())["webSocketDebuggerUrl"])
         for width, height in ((1280, 800), (390, 844)):
             one_size(page, width, height)
+        guide_level(page)
         errors = page.errors()
         check("no errors on the page", not errors, "; ".join(errors))
     finally:
