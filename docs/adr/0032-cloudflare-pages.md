@@ -236,6 +236,13 @@ D16 for made levels ([ADR 0034](0034-links-to-our-own-videos.md)).
    after a deploy such a file can be up to 4 hours old in a browser. The service worker is
    registered with `updateViaCache: 'none'` and the offline save fetches with `cache: 'no-cache'`,
    so neither is held back. Making the zone respect the files' own headers is a dashboard setting,
-   the maintainer's.
+   the maintainer's. ➡️ **Done 2026-12-16:** the maintainer set the zone's Browser Cache TTL to
+   "Respect Existing Headers". `/sw.js`, the pages and the pictures now answer `no-cache` in the
+   browser too, and the hashed `/_next/static/` files keep `max-age=31536000, immutable`. The same
+   morning they also made `www.matpilot.org` answer with a 301 to `matpilot.org`, keeping the path
+   and the query, through a proxied `www` record and a Redirect Rule. They also published a DMARC
+   record that rejects mail claiming to come from the domain
+   (`v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s`), because the site sends no mail. All three
+   were checked from the home server at 11:36.
 6. A week later: the home server's copy becomes the test copy only. `CLAUDE.md`, the README,
    `docs/architecture.md` and the roadmap say where the site lives and how it deploys.
