@@ -76,6 +76,7 @@ line), and `every-block.test.ts` names each Every block entry.
 | left, right, forward, backward                     | ซ้าย, ขวา, เดินหน้า, ถอยหลัง                           |
 | controller, stick, trigger, bumpers                | จอย (จอย Xbox), ก้านโยก, ไก, ปุ่มไหล่                  |
 | night guard                                        | หุ่นลาดตระเวน (not ยามกะดึก, 2026-12-16)              |
+| two-way rule (the lane-keeping project)            | กฎซ้ายขวา (not กฎสองทาง, 2026-12-16)                |
 | score sheet, judge, checkpoint                     | ใบให้คะแนน, กรรมการ, จุดตรวจ                         |
 | navigator (unit 17)                                | ต้นหน                                               |
 | "Bonus: X"                                         | "โบนัส: X"                                          |
