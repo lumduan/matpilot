@@ -284,12 +284,22 @@ export async function createModelView(
     controls.minDistance = nearest;
     controls.maxDistance = farthest;
   };
+  /**
+   * Whether the person has turned, zoomed or moved the view since `placeCamera` placed it, as on a
+   * Learn level's view (`createRunView`): until then a new shape of the view places the camera
+   * again (`resize`), so the whole model fits a phone turned upright too; after, it keeps their
+   * view, only within the new limits.
+   */
+  let moved = false;
+  let handling = false;
+  /** Places the camera where the view starts, fitting the view's shape (./model-camera.ts). */
   const placeCamera = () => {
     if (!box) return;
-    const { target, position } = modelStart(box, FOV);
+    const { target, position } = modelStart(box, camera.aspect, FOV);
     controls.target.set(...target);
     camera.position.set(...position);
     controls.update();
+    moved = false;
   };
 
   let tags: { element: HTMLElement; at: InstanceType<typeof THREE.Vector3> }[] = [];
@@ -305,7 +315,14 @@ export async function createModelView(
       tag.element.style.top = `${((1 - p.y) / 2) * height}px`;
     }
   };
+  controls.addEventListener('start', () => {
+    handling = true;
+  });
+  controls.addEventListener('end', () => {
+    handling = false;
+  });
   controls.addEventListener('change', () => {
+    if (handling) moved = true;
     keepViewOnModel();
     render();
   });
@@ -317,9 +334,14 @@ export async function createModelView(
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     if (box) {
-      // Clamps the camera to the new farthest.
       setDistances();
-      controls.update();
+      if (moved) {
+        // Clamps the camera to the new farthest.
+        controls.update();
+      } else {
+        // Where the view starts, fitted to the view's new shape: the person has not moved it.
+        placeCamera();
+      }
     }
     render();
   };
