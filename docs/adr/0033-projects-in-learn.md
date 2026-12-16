@@ -3,8 +3,8 @@
 - Status: **Accepted** 2026-12-16, with every recommended option (D1 A, D2 A, D3 A, D4 A, D5 A,
   D6 A for episode 1 and C as the rule, D7 A, D8 A, D9 A). The maintainer, after the mockup:
   "รับตามที่แนะนำ" (accepted as recommended). Being built as roadmap milestone 20, steps 20a to
-  20d: ➡️ 20a and 20b built 2026-12-16, together ("As built (20a and 20b)", under Steps); 20c and
-  20d next. Proposed the same day, for the maintainer to decide D1 to D9. Written on the
+  20d: ➡️ 20a and 20b built 2026-12-16, together ("As built (20a and 20b)", under Steps); 20c the
+  same day (ADR 0034, "As built"; the video's id goes on the list once it is public); 20d next. Proposed the same day, for the maintainer to decide D1 to D9. Written on the
   maintainer's accepted plan for a second YouTube series, the "tech clips" (2026-12-15: "อ่านแล้ว
   ok เลย", "read it, OK"), whose decision 3 says: "The levels: a Projects place in Learn. Its ADR
   comes next." A static mockup of the recommended options (the Learn map, a project's page and a
