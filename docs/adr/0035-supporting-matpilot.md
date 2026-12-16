@@ -1,13 +1,38 @@
 # ADR 0035: Supporting MatPilot
 
-- Status: **Proposed** 2026-12-16, for the maintainer to decide D1 to D13. Written on the
-  maintainer's ask of the same day ("ทำได้เลย พร้อมแล้ว", "go ahead, ready"), with a clickable
-  mockup of every option (described under "The mockup"). The direction is the maintainer's,
-  agreed earlier that day: **every child learns free, always; adults who support get extras or
-  get things first.** On the idea of giving out level files with the videos: "แนวทางที่เสนอมาดีมาก
-  คือทำเป็นไฟล์แจกในคลิป เพราะ matpilot สนับสนุนอยู่แล้ว" ("the proposed way is very good: give
-  out files with the clips, because MatPilot already supports them"). D9 reports a YouTube rule,
-  found while writing this, that bears on giving the files out through YouTube.
+- Status: **Accepted** 2026-12-16, with every recommended option (D1 A to D13 A). The
+  maintainer, after the mockup and the note on YouTube's perk rule (D9): "ตามที่แนะนำเลย" ("as
+  recommended"). So:
+  - D1 A: all of matpilot.org free for good; extras are early levels or things for adults;
+  - D2 A: a Docs page, `/docs/support`, linked only from pages for grown-ups, never in Learn;
+  - D3 A: extra levels for a project, as level files, through a GitHub Sponsors private
+    repository;
+  - D4 A: nothing new on a supporter level's page ("Made by MatPilot", from the file);
+  - D5 A: one file per level;
+  - D6 A now; B (the projects' blocks in the maker) is decided when a set first needs it;
+  - D7 A: about 4 weeks early, then the levels join their project;
+  - D8 A: GitHub Sponsors tiers, a private repository in a free organisation, `FUNDING.yml`;
+  - D9 A: YouTube members get things for adults only, and **level files are not a YouTube
+    perk**. This replaces the first-agreed way, giving the files out with the clips through
+    YouTube's members' posts, because YouTube's perk guidelines do not allow perks "that may be
+    attractive to" children (D9);
+  - D10 A: the Support page links only the channel's page; ADR 0034 is unchanged;
+  - D11 A: supporter content kept out of this repository, all rights reserved with a plain
+    permission, MIT once it joins its project;
+  - D12 A: the site never knows who supports;
+  - D13 A: the wording rules.
+
+  Being built as roadmap milestone 21: step 21a is the maintainer's, on GitHub, and 21b and 21c
+  wait for it, as the site links the Sponsors page only once it exists (Steps). Proposed the same
+  day, for the maintainer to decide D1 to D13, on their ask ("ทำได้เลย พร้อมแล้ว", "go ahead,
+  ready"), with a clickable mockup of every option (described under "The mockup"). The direction
+  is the maintainer's, agreed earlier that day: **every child learns free, always; adults who
+  support get extras or get things first.** On the idea of giving out level files with the
+  videos: "แนวทางที่เสนอมาดีมาก คือทำเป็นไฟล์แจกในคลิป เพราะ matpilot สนับสนุนอยู่แล้ว" ("the proposed
+  way is very good: give out files with the clips, because MatPilot already supports them").
+  ➡️ Superseded for YouTube by D9 A, as above: the files are given out with the clips' projects,
+  through GitHub Sponsors.
+
 - Date: 2026-12-16
 - Builds on:
   - `CLAUDE.md`, hard constraints 1 to 3: no backend, a static export, no requests to other
@@ -307,6 +332,9 @@ D13 keeps the name to the least use.
     maintainer. It reaches people on the channel they already use, at the risk above.
   - C. No memberships at all: GitHub Sponsors only.
 
+  ➡️ **Accepted 2026-12-16: A.** It replaces the first-agreed way (B) on the maintainer's word,
+  after the mockup showed both with the guideline quoted.
+
 - **D10. Linking to memberships from the site, and ADR 0034.** _Recommended: A._
   - **A. Only the channel's page, which is already allowed.** The Support page's YouTube part
     links to `CHANNEL_URL` (in a new tab, `rel="noopener noreferrer"`, as ADR 0034 D2), and says
@@ -418,14 +446,18 @@ option, the code changes are small:
 
 ## Steps
 
-| Step | What                                                                                                     | Size  | Who                          |
-| ---- | -------------------------------------------------------------------------------------------------------- | ----- | ---------------------------- |
-| 21a  | GitHub Sponsors: the profile, the review, the tiers, a free organisation and its private repository (D8) | none  | the maintainer, on GitHub    |
-| 21b  | `.github/FUNDING.yml` and a "Support MatPilot" section in the README, once the Sponsors profile is live  | small | in this repository           |
-| 21c  | The Support page in English and Thai, its links (D2), `MATPILOT_SPONSORS`, check 10 and the test         | small | in this repository           |
-| 21d  | The first supporter set, with its README and licence (D3, D5 to D7, D11)                                 | none  | the maintainer, outside      |
-| 21e  | At its free date, the set's levels written into its project, with their Thai and tests (D7)              | small | in this repository, each set |
-| 21f  | Later, when the channel qualifies: memberships with adult perks (D9); D10 B if chosen                    | small | the maintainer; code if B    |
+| Step | What                                                                                                        | Size  | Who                          |
+| ---- | ----------------------------------------------------------------------------------------------------------- | ----- | ---------------------------- |
+| 21a  | GitHub Sponsors: the profile, the review, the tiers, a free organisation and its private repository (D8)    | none  | the maintainer, on GitHub    |
+| 21b  | `.github/FUNDING.yml` and a "Support MatPilot" section in the README, after 21a                             | small | in this repository           |
+| 21c  | The Support page in English and Thai, its links (D2), `MATPILOT_SPONSORS`, check 10 and the test, after 21a | small | in this repository           |
+| 21d  | The first supporter set, with its README and licence (D3, D5 to D7, D11)                                    | none  | the maintainer, outside      |
+| 21e  | At its free date, the set's levels written into its project, with their Thai and tests (D7)                 | small | in this repository, each set |
+| 21f  | Later, when the channel qualifies: memberships with perks for adults (D9 A); no code (D10 A)                | none  | the maintainer               |
+
+21b and 21c wait for 21a: the site and the README link the Sponsors page only once it exists and
+GitHub has approved it, so a link never leads to a page that is not there. 21a needs the
+maintainer: the Sponsors profile asks for their identity, bank account and tax form.
 
 Options other than the recommended ones add their own small steps (the table above).
 

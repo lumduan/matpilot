@@ -74,8 +74,9 @@ and mats: a file on this computer, and the team's GitHub folder (ADR 0011).
   - A level file names them by id. It never carries a toolbox of its own, so a file from someone
     else cannot put an unknown block in the editor.
   - A level with variables names them (up to three).
-  - ➡️ [ADR 0035](0035-supporting-matpilot.md), proposed 2026-12-16, gives supporters extra
-    levels as level files; its D6 B would add the projects' blocks to this list (a D20 here).
+  - ➡️ [ADR 0035](0035-supporting-matpilot.md), accepted 2026-12-16, gives supporters extra
+    levels as level files, made from this list as it is (its D6 A). Adding the projects' blocks
+    to it (its D6 B, a D20 here) is decided when a set first needs them.
 - **D4. A level is proved by solving it: ▶ Try it.**
   - The course's rule is that every level has a solution that passes. A made level follows the
     same rule, with its maker as the test.

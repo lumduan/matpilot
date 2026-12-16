@@ -227,8 +227,9 @@ of 2026-12-13: "no obstacle = any route passes; to force a route add obstacles o
     id goes on ADR 0034's list (after the video is public), in the same pull request or a later
     one. Until then, the place for it says "The video is coming", greyed: a control is shown,
     never hidden until it works (the maintainer's rule).
-    ➡️ [ADR 0035](0035-supporting-matpilot.md), proposed 2026-12-16, keeps this: a project's own
-    levels are free on its video's day, and supporters' extra levels join the project later.
+    ➡️ [ADR 0035](0035-supporting-matpilot.md), accepted 2026-12-16, keeps this: a project's own
+    levels are free on its video's day, and supporters' extra levels join the project about 4
+    weeks later, held to D5's rules.
   - B. Held back until the video is public: the description's link cannot be tried before.
 
 ## The mockup
