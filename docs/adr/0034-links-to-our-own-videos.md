@@ -85,7 +85,9 @@ What this ADR adds is "our own channel only", held in code, and how the link is 
     - `src/lib/videos.ts` holds `MATPILOT_VIDEOS`: each video's id, the key of its title in
       `en.ts` and `th.ts`, what it is for (a project, or ADR 0030's lesson clips if that ADR
       wants them), and the date it went on the list. Beside it is the channel's own page,
-      `https://www.youtube.com/@matpilot-edu`.
+      `https://www.youtube.com/@matpilot-edu`. ➡️ [ADR 0035](0035-supporting-matpilot.md),
+      proposed 2026-12-16, links the Support page to this page (D10 A); its D10 B would add the
+      channel's Join page as a second address.
     - One function makes a video's address from an id on the list. Nothing else in `src/` may
       write a YouTube address: a test reads `src/` for `youtube.com`, `youtu.be`,
       `youtube-nocookie.com` and `ytimg.com` outside `videos.ts`, and names any file that does, as
