@@ -7715,7 +7715,14 @@ g.mp-step-count text {
 
 /* Side by side when there is room: the brief on the left, the stage over the blocks. */
 @media (min-width: 900px) {
+  /*
+   * The window's height, and no more: the brief scrolls on its own. `flex: none`, as .studio and
+   * .mats-page have, for `main`'s flex: 1 would otherwise let a long brief make the page taller
+   * than the window, and with it a guide level's 3D view (2026-12-16: 1048 px tall on P1-5 in a
+   * window 800 px high, so the view was a tall strip of the mat).
+   */
   .learn-level {
+    flex: none;
     height: 100dvh;
   }
 
