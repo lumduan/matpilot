@@ -284,7 +284,7 @@ together, and `projects.test.ts` holds every listed project to having levels.
   (`canRemix`, `own-remix.test.ts`). A made guide may link to `/learn/projects`, a project's page
   and its levels (`GUIDE_PAGES`, as this ADR's Consequences say).
 - **A `uses` goal can name a block's fields:** `{ block: 'math_arithmetic', fields: { OP:
-  'MULTIPLY' } }`, the arithmetic block's ×. P1-2 to P1-4 ask for it and for the variable `gain`
+'MULTIPLY' } }`, the arithmetic block's ×. P1-2 to P1-4 ask for it and for the variable `gain`
   (D5's "the steering worked out from the reading"). Without them, "start moving, steering
   (reflection − 50)", a gain of 1 hidden, passes P1-2 and P1-3 in three blocks fewer than the
   levels teach, and a level's best is the fewest blocks it really takes (the rule of 2026-12-13).
@@ -302,13 +302,13 @@ together, and `projects.test.ts` holds every listed project to having levels.
 The pilot's levels (D5 to D7), on 1200 × 900 mm mats with a 20 mm line; the claw robot follows the
 line's left edge with colour sensor C (D6 A):
 
-| Level                     | Kind      | Versions of the mat                         | Speed, time  | Best | Solution                                           |
-| ------------------------- | --------- | ------------------------------------------- | ------------ | ---- | -------------------------------------------------- |
-| P1-1 Wobble along         | build     | a slightly crooked line ending high, or low | 40 %         | 7    | the two-way rule: if C reflection < 50, left 20, else right 20 |
-| P1-2 Smooth steering      | build     | a 60° curve of 300 mm radius, left or right | 40 %         | 8    | gain 0.5, steering (C reflection − 50) × gain       |
-| P1-3 The sharp bend       | fix       | an 80 mm-radius bend early and right, or late and left (lines of equal length) | 50 %, 5 s | 9 | gain 0.5 given, 1.2 fixes it |
-| P1-4 Mind the gap         | challenge | an 80 mm gap before a left bend, or after a right one (130 mm radius) | 40 % | 12 | gain 1.2; if C reflection > 90, straight, else as P1-2 |
-| P1-5 Keep the lane for real | guide   | (P1-4's first mat)                          |              |      | build, tape, P1-4's program on the hub, other gains |
+| Level                       | Kind      | Versions of the mat                                                            | Speed, time | Best | Solution                                                       |
+| --------------------------- | --------- | ------------------------------------------------------------------------------ | ----------- | ---- | -------------------------------------------------------------- |
+| P1-1 Wobble along           | build     | a slightly crooked line ending high, or low                                    | 40 %        | 7    | the two-way rule: if C reflection < 50, left 20, else right 20 |
+| P1-2 Smooth steering        | build     | a 60° curve of 300 mm radius, left or right                                    | 40 %        | 8    | gain 0.5, steering (C reflection − 50) × gain                  |
+| P1-3 The sharp bend         | fix       | an 80 mm-radius bend early and right, or late and left (lines of equal length) | 50 %, 5 s   | 9    | gain 0.5 given, 1.2 fixes it                                   |
+| P1-4 Mind the gap           | challenge | an 80 mm gap before a left bend, or after a right one (130 mm radius)          | 40 %        | 12   | gain 1.2; if C reflection > 90, straight, else as P1-2         |
+| P1-5 Keep the lane for real | guide     | (P1-4's first mat)                                                             |             |      | build, tape, P1-4's program on the hub, other gains            |
 
 **The trial in the simulation** (2026-12-16, the step's "quick try"; each program run on every
 version of each level's mat; numbers the episode's script can quote, written also in
