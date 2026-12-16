@@ -1,0 +1,284 @@
+#!/usr/bin/env python3
+"""End-to-end check of Projects in Learn (docs/adr/0033-projects-in-learn.md) and the link to a
+project's video (docs/adr/0034-links-to-our-own-videos.md), on the built site, in headless
+Chromium:
+
+- the Learn map: the Projects part after unit 17 and before Your levels, its line saying projects
+  do not count towards the course, project 1's row with "P1", "0 of 5", its five levels' bubbles
+  with their pictures, Start and About this project; the course's count says 0 of 180 and its
+  Start opens 1-1; the README's infographic still counts only the units' rows;
+- /learn/projects lists the project; /learn/projects/lane-keeping has its four parts (The real
+  thing, What you will program, What you need with unit 0's steps, For parents and teachers), the
+  levels and Start;
+- the video's link (no video is on the list yet): greyed with "The video is coming" on the
+  project's page and on a project level, never a link, and no page asks YouTube for anything;
+- a project level (P1-2): the place line "Project 1 · Staying in the lane", its number "P1-2", the
+  top bar's link back to the project's page, no Make your own version; its solution passes in the
+  page's simulation; then the project says "1 of 5" and Carry on goes to P1-3, while the course's
+  count still says 0 of 180 and its button still says Start and opens 1-1; P1-5's Next leads back
+  to the project's page;
+- the same pages in Thai, and at a phone's width nothing scrolls sideways; no page errors.
+
+Usage: learn_projects.py http://127.0.0.1:3399   (CHROME names the browser; E2E_PORT, E2E_SHOTS)
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "docs-pictures"))
+import docs_pictures as dp  # noqa: E402
+
+BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3399"
+T = dp.by_testid
+SHOTS = os.environ.get("E2E_SHOTS") or tempfile.mkdtemp(prefix="learn-projects-shots-")
+PROGRESS = "matpilot.learn.progress.v1"
+LOCALE = "matpilot.locale.v1"
+LEVELS = [f"lane-{n}" for n in range(1, 6)]
+results = []
+
+
+def check(name, ok, detail=""):
+    results.append((name, bool(ok), detail))
+    print(("PASS " if ok else "FAIL ") + name + (f" — {detail}" if detail and not ok else ""))
+
+
+def shot(page, name):
+    page.shot().save(os.path.join(SHOTS, f"{name}.png"))
+
+
+def text(page, selector_js):
+    return page.eval(f"({selector_js})?.textContent ?? null")
+
+
+def num(value):
+    return {"shadow": {"type": "math_number", "fields": {"NUM": value}}}
+
+
+def solution_p1_2():
+    """P1-2's solution: set gain to 0.5; repeat until C sees green: steer ((C reflection − 50) × gain)."""
+    gain = {"id": "var-gain", "name": "gain"}
+    reflection = {"type": "mp_sensor_reflection", "fields": {"PORT": "C"}}
+    minus = {"type": "math_arithmetic", "fields": {"OP": "MINUS"},
+             "inputs": {"A": {**num(0), "block": reflection}, "B": num(50)}}
+    times = {"type": "math_arithmetic", "fields": {"OP": "MULTIPLY"},
+             "inputs": {"A": {**num(0), "block": minus},
+                        "B": {**num(0), "block": {"type": "variables_get", "fields": {"VAR": gain}}}}}
+    steer = {"type": "mp_move_start_steering",
+             "inputs": {"STEERING": {"shadow": {"type": "mp_steering", "fields": {"STEERING": 0}}, "block": times}}}
+    loop = {"type": "controls_whileUntil", "fields": {"MODE": "UNTIL"},
+            "inputs": {"BOOL": {"block": {"type": "mp_sensor_color_is", "fields": {"PORT": "C", "COLOR": "GREEN"}}},
+                       "DO": {"block": steer}}}
+    set_gain = {"type": "variables_set", "fields": {"VAR": gain}, "inputs": {"VALUE": num(0.5)}, "next": {"block": loop}}
+    return {"blocks": {"languageVersion": 0, "blocks": [
+        {"type": "mp_program", "x": 40, "y": 40, "next": {"block": set_gain}}]},
+        "variables": [{"name": "gain", "id": "var-gain"}]}
+
+
+def fresh(page, locale="en", progress=None):
+    page.go(f"{BASE}/learn")
+    page.eval("localStorage.clear()")
+    page.eval(f"localStorage.setItem({json.dumps(LOCALE)}, {json.dumps(locale)})")
+    if progress is not None:
+        page.eval(f"localStorage.setItem({json.dumps(PROGRESS)}, {json.dumps(json.dumps(progress))})")
+
+
+def open_map(page):
+    page.go(f"{BASE}/learn")
+    page.until(f"!!{T('learn-projects')} && !!{T('learn-continue')} && !!{T('learn-project-continue-lane-keeping')}", timeout=30)
+    page.wait(0.5)
+
+
+def map_part(page):
+    fresh(page)
+    open_map(page)
+    order = page.eval("""(() => {
+      const rows = [...document.querySelectorAll('.learn-map-body > section')];
+      const at = (el) => rows.indexOf(el.closest('.learn-map-body > section'));
+      const rowsLikeUnits = [...document.querySelectorAll('section.learn-unit-row[aria-labelledby^="unit-"]')];
+      const units = rowsLikeUnits.filter((el) => el.dataset.testid !== 'learn-own');
+      return { units: units.length,
+               projectsLikeUnits: rowsLikeUnits.filter((el) => el.closest('[data-testid=learn-projects]')).length,
+               lastUnit: rows.indexOf(units[units.length - 1]),
+               projects: at(document.querySelector('[data-testid=learn-projects]')),
+               own: rows.indexOf(document.querySelector('[data-testid=learn-own]')) };
+    })()""")
+    check("the infographic's selector finds the 18 units' rows, and no project's",
+          order["units"] == 18 and order["projectsLikeUnits"] == 0, order)
+    check("Projects comes after unit 17 and before Your levels",
+          order["lastUnit"] < order["projects"] < order["own"], order)
+    intro = text(page, "document.querySelector('.learn-projects-intro')") or ""
+    check("one line says projects do not count towards the course", "do not count towards the course" in intro, intro)
+    row = T("learn-project-lane-keeping")
+    check("project 1's row: P1, its title, 0 of 5",
+          text(page, f"{row}.querySelector('.learn-project-number')") == "P1"
+          and "Staying in the lane" in text(page, f"{row}.querySelector('h3')")
+          and "0 of 5" in text(page, f"{row}.querySelector('.learn-unit-progress')"))
+    bubbles = page.eval(f"[...{row}.querySelectorAll('[data-testid^=learn-bubble-]')].map((a) => a.dataset.testid.slice(13))")
+    check("its five levels, in order", bubbles == LEVELS, bubbles)
+    numbers = page.eval(f"[...{row}.querySelectorAll('.learn-bubble-number')].map((n) => n.textContent)")
+    check("numbered P1-1 to P1-5", numbers == [f"P1-{n}" for n in range(1, 6)], numbers)
+    # The pictures load lazily, as they come into view: ask for each file the page names.
+    pictures = page.eval(f"""Promise.all([...{row}.querySelectorAll('img.learn-thumb-picture')].map((img) =>
+      fetch(img.getAttribute('src')).then((r) => r.ok && (r.headers.get('content-type') || '').startsWith('image/'))))""")
+    check("each has its picture", len(pictures) == 5 and all(pictures), pictures)
+    check("the project's own Start opens P1-1",
+          text(page, T("learn-project-continue-lane-keeping")).strip() == "Start"
+          and page.eval(f"{T('learn-project-continue-lane-keeping')}.getAttribute('href')") == "/learn/lane-1")
+    check("About this project opens its page",
+          page.eval(f"{T('learn-project-about-lane-keeping')}.getAttribute('href')") == "/learn/projects/lane-keeping")
+    count = text(page, T("learn-count")) or ""
+    check("the course's count says 0 of 180", count.startswith("0 of 180 levels passed"), count)
+    check("the course's Start opens 1-1", page.eval(f"{T('learn-continue')}.getAttribute('href')") == "/learn/moves-1"
+          and text(page, T("learn-continue")).strip() == "Start")
+    page.eval(f"{T('learn-projects')}.scrollIntoView({{ block: 'start' }})")
+    page.wait(0.5)
+    shot(page, "map-projects")
+
+
+def project_pages(page):
+    page.go(f"{BASE}/learn/projects")
+    page.until(f"!!{T('learn-projects-page')} && !!{T('learn-project-lane-keeping')}", timeout=30)
+    check("/learn/projects lists project 1", "Staying in the lane" in text(page, T("learn-project-lane-keeping")))
+    page.go(f"{BASE}/learn/projects/lane-keeping")
+    page.until(f"!!{T('learn-project-page')} && !!{T('learn-project-continue')}", timeout=30)
+    page.wait(0.5)
+    headings = page.eval("[...document.querySelectorAll('.learn-project-part h2')].map((h) => h.textContent)")
+    check("the project's page has its four parts, then the levels",
+          headings == ["The real thing", "What you will program", "What you need", "For parents and teachers", "The levels"],
+          headings)
+    check("What you need links to unit 0's steps",
+          page.eval(f"{T('learn-project-build')}.getAttribute('href')") == "/learn/build-1")
+    check("its Start opens P1-1", page.eval(f"{T('learn-project-continue')}.getAttribute('href')") == "/learn/lane-1")
+    check("its levels are there", page.eval("document.querySelectorAll('[data-testid^=learn-bubble-lane-]').length") == 5)
+    video_link_greyed(page, "the project's page")
+    shot(page, "project-page")
+
+
+def video_link_greyed(page, where):
+    link = T("video-link")
+    state = page.eval(f"{link}?.dataset.state ?? null")
+    check(f"{where}: the video's link is greyed, saying The video is coming",
+          state == "coming" and page.eval(f"{link}.tagName") != "A"
+          and page.eval(f"{link}.getAttribute('aria-disabled')") == "true"
+          and "The video is coming" in text(page, link), state)
+    check(f"{where}: it says what following it does",
+          "Opens YouTube in a new tab, outside MatPilot" in (text(page, "document.querySelector('.video-link-box')") or ""))
+    youtube = page.eval("""[...document.querySelectorAll('a[href], [src]')]
+      .map((el) => el.getAttribute('href') || el.getAttribute('src'))
+      .filter((url) => /youtube|youtu\\.be|ytimg/i.test(url))""")
+    check(f"{where}: nothing on the page links to or loads from YouTube", youtube == [], youtube)
+    loaded = page.eval("performance.getEntriesByType('resource').map((r) => r.name).filter((url) => !url.startsWith(location.origin))")
+    check(f"{where}: the page loaded nothing from another origin", loaded == [], loaded)
+
+
+def a_level(page):
+    fresh(page, progress={"levels": {"lane-2": {"passed": False, "stars": 0, "blocks": None, "program": solution_p1_2()}}})
+    page.go(f"{BASE}/learn/lane-2")
+    page.until(f"{T('mat-3d')}?.dataset.status === 'ready' && !{T('learn-run')}.disabled", timeout=120)
+    page.wait(1.0)
+    line = text(page, "document.querySelector('.learn-unit')") or ""
+    check("P1-2's place line says Project 1 · Staying in the lane", line.startswith("Project 1 · Staying in the lane"), line)
+    check("its number is P1-2", text(page, "document.querySelector('.learn-number')") == "P1-2")
+    check("the top bar goes back to the project's page",
+          page.eval(f"{T('learn-map-link')}.getAttribute('href')") == "/learn/projects/lane-keeping")
+    check("no Make your own version", page.eval(f"!{T('learn-remix')}"))
+    video_link_greyed(page, "level P1-2")
+    page.click(T("learn-run"))
+    page.until(f"!!{T('learn-result')}", timeout=180)
+    page.wait(0.8)
+    check("its solution passes in the page's simulation",
+          page.eval(f"{T('learn-result')}.dataset.result") == "pass", text(page, T("learn-result")))
+    check("Next goes to P1-3", page.eval(f"{T('learn-next')}.getAttribute('href')") == "/learn/lane-3")
+    shot(page, "level-p1-2")
+    open_map(page)
+    row = T("learn-project-lane-keeping")
+    check("the project now says 1 of 5", "1 of 5" in text(page, f"{row}.querySelector('.learn-unit-progress')"))
+    check("its Carry on goes to P1-3",
+          text(page, T("learn-project-continue-lane-keeping")).strip() == "Carry on"
+          and page.eval(f"{T('learn-project-continue-lane-keeping')}.getAttribute('href')") == "/learn/lane-3")
+    count = text(page, T("learn-count")) or ""
+    check("the course's count still says 0 of 180", count.startswith("0 of 180 levels passed"), count)
+    check("the course's button still says Start and opens 1-1",
+          text(page, T("learn-continue")).strip() == "Start"
+          and page.eval(f"{T('learn-continue')}.getAttribute('href')") == "/learn/moves-1")
+    # The guide at the end leads back to the project.
+    page.go(f"{BASE}/learn/lane-5")
+    page.until(f"!!{T('learn-steps')}", timeout=60)
+    steps = page.eval(f"{T('learn-steps')}.querySelectorAll('input[type=checkbox]').length")
+    for index in range(steps):
+        page.click(T(f"learn-step-{index}"))
+    page.until(f"!!{T('learn-next')}", timeout=10)
+    check("P1-5's Next leads back to the project's page",
+          page.eval(f"{T('learn-next')}.getAttribute('href')") == "/learn/projects/lane-keeping")
+
+
+def thai_and_phone(page):
+    for width, height in ((1280, 800), (390, 844)):
+        page.send("Emulation.setDeviceMetricsOverride", {"width": width, "height": height, "deviceScaleFactor": 1, "mobile": width < 600})
+        fresh(page, locale="th")
+        for path, ready in (("/learn", T("learn-projects")), ("/learn/projects/lane-keeping", T("learn-project-page")),
+                            ("/learn/lane-2", f"{T('mat-3d')}?.dataset.status === 'ready'")):
+            page.go(f"{BASE}{path}")
+            page.until(f"!!({ready})", timeout=120)
+            page.wait(1.0)
+            wide = page.eval("document.documentElement.scrollWidth - window.innerWidth")
+            check(f"th {width}px {path}: nothing scrolls sideways", wide <= 0, wide)
+            if path == "/learn":
+                title = text(page, f"{T('learn-project-lane-keeping')}.querySelector('h3')") or ""
+                check("th: the project's title is in Thai", "ขับให้อยู่ในเลน" in title, title)
+                check("th: the Projects part's heading is in Thai", text(page, "document.querySelector('#learn-projects-title')") == "โปรเจกต์")
+                page.eval(f"{T('learn-projects')}.scrollIntoView({{ block: 'start' }})")
+                page.wait(0.4)
+            if path == "/learn/projects/lane-keeping":
+                check("th: the video's link says it is coming, in Thai", "วิดีโอกำลังจะมา" in text(page, T("video-link")))
+            if path == "/learn/lane-2":
+                line = text(page, "document.querySelector('.learn-unit')") or ""
+                check("th: the level's place line is in Thai", line.startswith("โปรเจกต์ 1 · ขับให้อยู่ในเลน"), line)
+            shot(page, f"th-{width}-{path.strip('/').replace('/', '-')}")
+    page.send("Emulation.setDeviceMetricsOverride", {"width": dp.WIDTH, "height": dp.HEIGHT, "deviceScaleFactor": 1, "mobile": False})
+
+
+def main():
+    chrome = os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome")
+    port = int(os.environ.get("E2E_PORT", "9374"))
+    profile = tempfile.mkdtemp(prefix="learn-projects-e2e-")
+    browser = subprocess.Popen([chrome, "--headless=new", f"--remote-debugging-port={port}", f"--user-data-dir={profile}",
+                                "--no-first-run", "--no-sandbox", "--hide-scrollbars", "--use-angle=swiftshader",
+                                "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "about:blank"],
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        for _ in range(100):
+            try:
+                urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version", timeout=2)
+                break
+            except OSError:
+                time.sleep(0.1)
+        request = urllib.request.Request(f"http://127.0.0.1:{port}/json/new?about:blank", method="PUT")
+        page = dp.Page(json.loads(urllib.request.urlopen(request, timeout=10).read())["webSocketDebuggerUrl"])
+        page.send("Emulation.setDeviceMetricsOverride", {"width": dp.WIDTH, "height": dp.HEIGHT, "deviceScaleFactor": 1, "mobile": False})
+        map_part(page)
+        project_pages(page)
+        a_level(page)
+        thai_and_phone(page)
+        errors = page.errors()
+        check("no page errors", not errors, "; ".join(errors[:5]))
+    finally:
+        browser.terminate()
+        browser.wait(timeout=10)
+        shutil.rmtree(profile, ignore_errors=True)
+    failed = [r for r in results if not r[1]]
+    print(f"\nScreenshots in {SHOTS}")
+    print(f"{len(results) - len(failed)} of {len(results)} passed")
+    for name, _, detail in failed:
+        print("  FAILED:", name, detail)
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()
