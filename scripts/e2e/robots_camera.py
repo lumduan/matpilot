@@ -7,7 +7,12 @@ It does what a child would with the mouse (the wheel far out, left drags that tu
 right drags that move the view far off every way) and checks, at a laptop's and a phone's width,
 that:
 - the model is still a good size in the view, and the middle of the view is on it;
-- "Put the view back" returns the view to where it started.
+- "Put the view back" returns the view to where it started;
+- at the start the whole model is in view: none of it in thin bands along the view's four sides,
+  also on phones held upright, whose view is taller than it is wide (2026-12-16: the start fitted
+  the view's height only, so in a tall view the model's sides could be cut off);
+- the start is placed again when the window changes shape, until the view has been moved: a
+  view zoomed in stays zoomed.
 
 The model's share of the view is counted from its dark pixels: the parts' edge lines and the
 black pins and axles. The floor's grid is light grey, and the motor and sensor tags and the
@@ -114,8 +119,30 @@ def difference(a, b):
     return sum(ImageStat.Stat(ImageChops.difference(a, b)).mean) / 3
 
 
-def open_model(page, width, height):
+# The bands along the view's sides, a fraction of its width or height each, where the model must
+# not be at the start.
+EDGE = 0.025
+
+
+def edges(image):
+    """The model's dark share in the bands along the view's left, right, top and bottom."""
+    return [dark_share(image, box) for box in ((0, 0, EDGE, 1), (1 - EDGE, 0, 1, 1), (0, 0, 1, EDGE), (0, 1 - EDGE, 1, 1))]
+
+
+def whole_model(page, tag, image, what):
+    x, y, w, h = view_box(page)
+    left, right, top, bottom = edges(image)
+    check(f"{tag}: {what}, the whole model is in the {w:.0f} x {h:.0f} view (none of it at its sides)",
+          max(left, right, top, bottom) == 0,
+          f"dark share at the left {left:.3%}, right {right:.3%}, top {top:.3%}, bottom {bottom:.3%}")
+
+
+def window(page, width, height):
     page.send("Emulation.setDeviceMetricsOverride", {"width": width, "height": height, "deviceScaleFactor": 1, "mobile": width < 700})
+
+
+def open_model(page, width, height):
+    window(page, width, height)
     page.go(f"{BASE}/robot")
     page.eval(f"localStorage.clear(); localStorage.setItem('matpilot.robots.v1', {json.dumps(json.dumps({'robots': [dp.ROBOT], 'openId': dp.ROBOT['id']}))})")
     page.go(f"{BASE}/robot")
@@ -136,6 +163,7 @@ def one_size(page, width, height):
     start = shot(page, f"{tag}-1-start")
     at_start = dark_share(start)
     check(f"{tag}: the model is drawn", at_start > 0.01, f"dark share {at_start:.3%}")
+    whole_model(page, tag, start, "at the start")
 
     # Zoomed as far out as it goes, turned about, and dragged far off every way.
     wheel(page, 40)
@@ -168,6 +196,34 @@ def one_size(page, width, height):
           f"difference {difference(start, back):.1f}")
 
 
+def new_shape(page):
+    """The window changing shape: from a laptop's to a phone held upright, with the view not
+    moved (the start is placed again and the whole model fits the tall view), then zoomed in and
+    back to the laptop's (the zoom is kept)."""
+    open_model(page, 1280, 900)
+    window(page, 390, 844)
+    page.eval(f"{T('model-3d')}.scrollIntoView({{block: 'center'}})")
+    settle(page)
+    narrowed = shot(page, "shape-1-narrowed")
+    whole_model(page, "1280x900 -> 390x844", narrowed, "not moved, after the window narrowed")
+    fresh = dark_share(narrowed)
+    wheel(page, -8)
+    settle(page)
+    zoomed = dark_share(shot(page, "shape-2-zoomed"))
+    window(page, 1280, 900)
+    page.eval(f"{T('model-3d')}.scrollIntoView({{block: 'center'}})")
+    settle(page)
+    wider = shot(page, "shape-3-zoomed-then-wider")
+    left, right, top, bottom = edges(wider)
+    check("390x844 -> 1280x900: zoomed in, the view stays zoomed when the window widens (the model reaches its sides)",
+          zoomed > fresh * 1.5 and max(left, right, top, bottom) > 0,
+          f"dark share {fresh:.3%} at the start, {zoomed:.3%} zoomed; at the sides after widening "
+          f"{left:.3%} {right:.3%} {top:.3%} {bottom:.3%}")
+    page.click(T("model-3d-reset"))
+    settle(page)
+    whole_model(page, "1280x900", shot(page, "shape-4-put-back"), "Put the view back after that")
+
+
 def main():
     chrome = os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome")
     if not chrome:
@@ -187,8 +243,10 @@ def main():
                 time.sleep(0.1)
         request = urllib.request.Request(f"http://127.0.0.1:{port}/json/new?about:blank", method="PUT")
         page = dp.Page(json.loads(urllib.request.urlopen(request, timeout=10).read())["webSocketDebuggerUrl"])
-        for width, height in ((1280, 900), (390, 844)):
+        # A laptop, and phones held upright: the dialog's view is then taller than it is wide.
+        for width, height in ((1280, 900), (390, 844), (360, 740)):
             one_size(page, width, height)
+        new_shape(page)
         errors = page.errors()
         check("no errors on the page", not errors, "; ".join(errors))
     finally:

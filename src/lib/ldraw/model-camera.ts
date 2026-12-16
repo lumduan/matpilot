@@ -11,7 +11,9 @@
  *   wheels and ball caster) is worth seeing.
  *
  * It also says where the view starts (`modelStart`), so a test can check that the start is inside
- * the limits and the view's "Put the view back" button returns there.
+ * the limits and the view's "Put the view back" button returns there. The start fits the view's
+ * shape, wide or tall; `./view3d.ts` places it again when the view changes shape, until the person
+ * turns, zooms or moves it.
  *
  * three.js coordinates, mm, as `./view3d.ts` stands a model: y up. Nothing here imports three.js.
  */
@@ -26,6 +28,9 @@ export interface ModelBox {
 
 /** Farthest: this many times the distance at which the whole model just fits the view. */
 const FARTHEST_TIMES = 3;
+
+/** The view starts this many times the distance at which the whole model just fits it. */
+const START_TIMES = 1.05;
 
 /** A model smaller than this, mm from its middle to a corner, is treated as this big. */
 const SMALLEST_RADIUS_MM = 50;
@@ -58,6 +63,18 @@ export function modelRadius(box: ModelBox): number {
 }
 
 /**
+ * How far from the middle of a view `aspect` wide (its width over its height), with a vertical
+ * field of view of `fovDeg`, the model's sphere just fits the view: its height in a wide view,
+ * its width in a tall one (a phone held upright).
+ */
+function fitDistance(box: ModelBox, aspect: number, fovDeg: number): number {
+  const wide = Number.isFinite(aspect) && aspect > 0 ? aspect : 1;
+  const up = (fovDeg * Math.PI) / 360;
+  const across = Math.atan(Math.tan(up) * wide);
+  return modelRadius(box) / Math.sin(Math.min(up, across));
+}
+
+/**
  * How far from the middle of the view the camera may be, mm, for a view `aspect` wide (its width
  * over its height) with a vertical field of view of `fovDeg`: nearest, the model's radius; farthest,
  * FARTHEST_TIMES the distance at which the model's sphere just fits the view's narrower side, so a
@@ -68,24 +85,23 @@ export function modelDistances(
   aspect: number,
   fovDeg: number,
 ): { readonly nearest: number; readonly farthest: number } {
-  const radius = modelRadius(box);
-  const wide = Number.isFinite(aspect) && aspect > 0 ? aspect : 1;
-  const up = (fovDeg * Math.PI) / 360;
-  const across = Math.atan(Math.tan(up) * wide);
-  const fit = radius / Math.sin(Math.min(up, across));
-  return { nearest: radius, farthest: FARTHEST_TIMES * fit };
+  return { nearest: modelRadius(box), farthest: FARTHEST_TIMES * fitDistance(box, aspect, fovDeg) };
 }
 
 /**
- * Where the view starts: looking at the model's middle from its front, its right and above, just
- * far enough for the whole model to fit the view's height.
+ * Where the view starts, in a view `aspect` wide (its width over its height) with a vertical field
+ * of view of `fovDeg`: looking at the model's middle from its front, its right and above, just far
+ * enough for the whole model to fit both the view's width and its height, a little more. Until
+ * 2026-12-16 it fitted the height only, so a view taller than wide (a phone held upright) could
+ * cut off the model's sides.
  */
 export function modelStart(
   box: ModelBox,
+  aspect: number,
   fovDeg: number,
 ): { readonly target: Vec3; readonly position: Vec3 } {
   const target = middleOf(box);
-  const distance = (modelRadius(box) / Math.sin((fovDeg * Math.PI) / 360)) * 1.05;
+  const distance = fitDistance(box, aspect, fovDeg) * START_TIMES;
   const way = [0.75, 0.55, 0.65];
   const length = Math.hypot(way[0]!, way[1]!, way[2]!);
   return {

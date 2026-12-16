@@ -8072,7 +8072,14 @@ g.mp-step-count text {
 }
 
 @media (min-width: 900px) {
+  /*
+   * The window's height, and no more: the panel beside the mat scrolls on its own. `flex: none`,
+   * as .learn-level, .studio and .mats-page have, for `main`'s flex: 1 would otherwise let a long
+   * panel make the page taller than the window (2026-12-16: 1548 px on the Blocks tab in a window
+   * 800 px high, the panel's own scroll bar gone).
+   */
   .learn-maker {
+    flex: none;
     height: 100dvh;
   }
 
