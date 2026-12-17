@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/learn/page.tsx b10f84056341
+// from: src/app/(site)/docs/learn/page.tsx fd613e788671
 
 import Link from 'next/link';
 import { Icon } from '@/components/Icon';
@@ -472,9 +472,13 @@ export default function LearnDocsTh() {
         <p>
           ด่านต่าง ๆ ใช้หุ่นยนต์ก้ามคีบตัวอย่างของ MatPilot: มอเตอร์ใหญ่ 2 ตัวกับล้อขนาด 56 มม. (ล้อซ้ายที่พอร์ต B
           ล้อขวาที่ A) มอเตอร์กลางสำหรับก้ามคีบที่ E และเซนเซอร์สี 2 ตัว ที่มองลงพื้น ต่อที่ C (ซ้าย) และ D (ขวา)
-          คุณต่อหุ่นนี้ได้จากโมเดล LEGO® ของมัน: เปิด <code>claw-bot.ldr</code> ใน BrickLink Studio
-          แล้วใช้ขั้นตอนการต่อของมัน (ดู <Link href="/docs/robots">หุ่นยนต์</Link>) โปรแกรมจากด่านเป็นโปรแกรม
-          MatPilot ธรรมดา บล็อกชุดเดียวกันจึงรันบนหุ่นจริงได้จากหน้าบล็อก
+          คุณต่อหุ่นนี้ได้จากคู่มือการต่อ: พิมพ์{' '}
+          <a href="/vendor/learn/claw-bot-build-guide.pdf" target="_blank" rel="noopener">
+            claw-bot-build-guide.pdf
+          </a>{' '}
+          แล้วต่อตามทีละขั้น (ด่าน 0-2 ก็มีลิงก์นี้) ส่วนโมเดล LEGO® ของมัน <code>claw-bot.ldr</code> เปิดใน
+          BrickLink Studio เพื่อดูแบบ 3 มิติได้ (ดู <Link href="/docs/robots">หุ่นยนต์</Link>)
+          โปรแกรมจากด่านเป็นโปรแกรม MatPilot ธรรมดา บล็อกชุดเดียวกันจึงรันบนหุ่นจริงได้จากหน้าบล็อก
         </p>
       </section>
       <DocsNext from="/docs/learn" />

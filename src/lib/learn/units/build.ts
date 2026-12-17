@@ -3,8 +3,7 @@
  * (../../ldraw/fixtures/claw-bot.ldr, served at COURSE_ROBOT_URL). These levels are guides: steps
  * to do with the real set, ticked off one by one, beside the robot in 3D. They have no blocks.
  */
-import { STUDIO } from '../../links';
-import { COURSE_PORTS, COURSE_ROBOT_URL } from '../course-robot';
+import { COURSE_GUIDE_URL, COURSE_PORTS, COURSE_ROBOT_URL } from '../course-robot';
 import type { Level, Unit } from '../level';
 import { depot, town } from './town';
 
@@ -54,18 +53,17 @@ const levels: Level[] = [
   guide(
     'build-2',
     'Build it',
-    'The robot’s LEGO model has building steps, like a LEGO book. Open it in BrickLink Studio, LEGO’s free building program, and follow them.',
+    'The robot has a building guide, like a LEGO book: print it and build it step by step. Its LEGO model opens in BrickLink Studio, LEGO’s free building program, to see it in 3D.',
     'Build the claw robot from its steps.',
     [
       {
-        text: 'Download the robot’s model.',
-        link: { href: COURSE_ROBOT_URL, label: 'claw-bot.ldr' },
+        text: 'Download the building guide, and print it or open it on a tablet.',
+        link: { href: COURSE_GUIDE_URL, label: 'claw-bot-build-guide.pdf' },
       },
       {
-        text: 'Open it in BrickLink Studio, then choose Instruction Maker to see the steps.',
-        link: { href: STUDIO.download, label: 'Studio' },
+        text: 'Build it step by step. Every part is pinned, so it holds together. The robot’s model shows the same parts in 3D in BrickLink Studio.',
+        link: { href: COURSE_ROBOT_URL, label: 'claw-bot.ldr' },
       },
-      { text: 'Build it step by step. Every part is pinned, so it holds together.' },
       {
         text: 'Put it on the floor: it stands on its wheels and the ball, and the colour sensors do not touch the floor.',
       },

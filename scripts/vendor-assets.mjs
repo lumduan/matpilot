@@ -20,7 +20,8 @@
 //   model.
 // - ADR 0022: MatPilot's own example claw robot (src/lib/ldraw/fixtures/claw-bot.ldr), the Learn
 //   course's robot, served beside the parts it uses so the course and the tests read one file.
-//   The Robots page's "Try an example" adds it too (src/lib/robots/example.ts).
+//   The Robots page's "Try an example" adds it too (src/lib/robots/example.ts). Its printable
+//   building guide (scripts/build-guides/) goes beside it.
 // - MatPilot's own example mat, Harbour Town (scripts/docs-pictures/readme-mat/harbour-town.pdf,
 //   drawn by make_mat.py and printed by readme_pictures.py), which the Mats page's "Try an
 //   example" adds (src/lib/mats/example.ts).
@@ -137,6 +138,15 @@ for (const name of ['claw-bot.ldr', 'claw-bot-parking.ldr']) {
 }
 console.log(
   'Copied public/vendor/learn/claw-bot.ldr and claw-bot-parking.ldr, the Learn course robots (ADR 0022).',
+);
+// The claw robot's printable building guide (scripts/build-guides/README.md), which Learn level 0-2
+// and the Docs' Learn page link to (COURSE_GUIDE_URL).
+copyFileSync(
+  join(root, 'scripts', 'build-guides', 'claw-bot', 'claw-bot-build-guide.pdf'),
+  join(learnDir, 'claw-bot-build-guide.pdf'),
+);
+console.log(
+  "Copied public/vendor/learn/claw-bot-build-guide.pdf, the claw robot's building guide.",
 );
 
 // The Mats page's example mat (src/lib/mats/example.ts, EXAMPLE_MAT_URL).

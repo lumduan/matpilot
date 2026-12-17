@@ -826,7 +826,7 @@ export function LevelPlayer({
                       <a
                         href={step.link.href}
                         className="learn-step-link"
-                        {...(step.link.href.startsWith('http')
+                        {...(step.link.href.startsWith('http') || step.link.href.endsWith('.pdf')
                           ? { target: '_blank', rel: 'noopener' }
                           : {})}
                       >
