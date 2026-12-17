@@ -56,12 +56,13 @@ jobs:
             exit 1
           fi
 
-      # The folder Cloudflare Pages serves (docs/adr/0032-cloudflare-pages.md D2), kept for the
-      # deploy job, only on the runs that deploy: a push to main, and a pull request from a branch
-      # of this repository.
+      # The folder Cloudflare Pages serves (docs/adr/0032-cloudflare-pages.md D2, D6), kept for the
+      # deploy job, only on the runs that deploy: a push to main or dev, and a pull request from a
+      # branch of this repository.
       - name: Keep the built site for the deploy job
         if: >-
-          (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+          (github.event_name == 'push' &&
+           (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')) ||
           (github.event_name == 'pull_request' &&
            github.event.pull_request.head.repo.full_name == github.repository)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -135,8 +136,10 @@ jobs:
             exit 1
           fi
 
-  # Cloudflare Pages (docs/adr/0032-cloudflare-pages.md D2): a push to main goes live, a pull
-  # request from a branch of this repository gets a preview link of its own, posted on it. Only
+  # Cloudflare Pages (docs/adr/0032-cloudflare-pages.md D2, D6): a push to main goes live
+  # (matpilot.org); a push to dev goes to the dev site, https://dev.matpilot.pages.dev, which the
+  # maintainer tries before dev is merged into main; a pull request from a branch of this
+  # repository gets a preview link of its own, posted on it. Only
   # after both checks pass, and only the folder the first job built and checked. Until the
   # maintainer adds the repository's Cloudflare secrets, it says so and deploys nothing. The token
   # reaches only the two steps that call Cloudflare; this job runs none of the repository's code.
@@ -144,7 +147,8 @@ jobs:
     name: Deploy to Cloudflare Pages (ADR 0032)
     needs: [ci, docker]
     if: >-
-      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'push' &&
+       (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev')) ||
       (github.event_name == 'pull_request' &&
        github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
@@ -203,7 +207,9 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          BRANCH: ${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}
+          # main is the Pages project's production branch (matpilot.org); any other branch name is
+          # a preview at <branch>.matpilot.pages.dev, so dev is https://dev.matpilot.pages.dev.
+          BRANCH: ${{ github.event_name == 'pull_request' && github.head_ref || github.ref_name }}
           SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
         run: |
           set -o pipefail
