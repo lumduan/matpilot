@@ -249,6 +249,13 @@ for (const file of EXAMPLES.filter((each) => !existsSync(each))) {
     `${file} is missing. The Robots and Mats pages' "Try an example" fetches it; did scripts/vendor-assets.mjs run?`,
   );
 }
+/** The claw robot's building guide, which Learn level 0-2 and the Docs link to (COURSE_GUIDE_URL). */
+const BUILD_GUIDE = join(OUT_DIR, 'vendor', 'learn', 'claw-bot-build-guide.pdf');
+if (!existsSync(BUILD_GUIDE)) {
+  problems.push(
+    `${BUILD_GUIDE} is missing. Learn level 0-2 and the Docs link to it; did scripts/vendor-assets.mjs run?`,
+  );
+}
 
 if (!existsSync(INDEX)) {
   problems.push(`${INDEX} was not produced. Is \`output: 'export'\` still set in next.config.ts?`);

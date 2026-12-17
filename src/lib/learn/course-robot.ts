@@ -52,6 +52,11 @@ export const COURSE_ROBOTS: Readonly<Record<CourseRobotKind, CourseRobotSpec>> =
 };
 
 export const COURSE_ROBOT_URL = COURSE_ROBOTS.claw.url;
+/**
+ * The claw robot's printable building guide, made in BrickLink Studio from the same parts
+ * (scripts/build-guides/README.md; copied here by scripts/vendor-assets.mjs).
+ */
+export const COURSE_GUIDE_URL = '/vendor/learn/claw-bot-build-guide.pdf';
 export const COURSE_ROBOT_FILE = COURSE_ROBOTS.claw.file;
 export const COURSE_ROBOT_ID = COURSE_ROBOTS.claw.id;
 export const PARKING_ROBOT_URL = COURSE_ROBOTS.parking.url;

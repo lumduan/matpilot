@@ -525,8 +525,12 @@ export default function LearnDocs() {
         <p>
           The levels use MatPilot’s example claw robot: two large motors on 56 mm wheels (left wheel
           on port B, right wheel on A), a medium motor for the claw on E, and two colour sensors
-          looking down on C (left) and D (right). You can build it from its LEGO® model: open{' '}
-          <code>claw-bot.ldr</code> in BrickLink Studio and use its building steps (see{' '}
+          looking down on C (left) and D (right). You can build it from its building guide: print{' '}
+          <a href="/vendor/learn/claw-bot-build-guide.pdf" target="_blank" rel="noopener">
+            claw-bot-build-guide.pdf
+          </a>{' '}
+          and follow it step by step (level 0-2 links to it too). Its LEGO® model,{' '}
+          <code>claw-bot.ldr</code>, opens in BrickLink Studio to see it in 3D (see{' '}
           <Link href="/docs/robots">Robots</Link>). A program from a level is an ordinary MatPilot
           program, so the same blocks run on the real robot from the Blocks page.
         </p>
