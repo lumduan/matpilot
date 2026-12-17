@@ -266,8 +266,8 @@ export const useLessMotion = (): boolean =>
  * The small view's pixels to a CSS pixel: fewer on a phone (a coarse pointer on a small screen),
  * where the page's own 3D view draws too.
  */
-export function smallViewPixelRatio(): number | undefined {
-  if (typeof window === 'undefined') return undefined;
+export function smallViewPixelRatio(): number {
+  if (typeof window === 'undefined') return 1;
   const phone =
     window.matchMedia('(pointer: coarse)').matches &&
     Math.min(window.screen.width, window.screen.height) < 600;

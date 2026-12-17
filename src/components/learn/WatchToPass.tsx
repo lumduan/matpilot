@@ -210,7 +210,8 @@ function PassView({
       made?.close();
     };
   }, [trial]);
-  const pixelRatio = useMemo(smallViewPixelRatio, []);
+  // Fewer pixels on a phone, and a smaller shadow map: a small view, drawn many times a second.
+  const [drawing] = useState(() => ({ pixelRatio: smallViewPixelRatio(), shadowMapPx: 1024 }));
   const { canvasRef, state } = useRunView3d(
     picture !== undefined,
     run.robot,
@@ -224,7 +225,7 @@ function PassView({
     null,
     run.partners,
     0,
-    pixelRatio,
+    drawing,
   );
   return (
     <>
