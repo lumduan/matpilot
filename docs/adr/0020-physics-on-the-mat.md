@@ -1334,6 +1334,148 @@ parcel gripped by a corner, a ball, or a robot that bumps into things were not t
   biggest change to the physics since 13c, and it changes runs that pass today. It is the
   maintainer's decision, best after M3 and M4 on the real robot.
 
+## The example robot from the SPIKE Prime set (2026-12-17)
+
+The maintainer built the robot from its printed building guide (made in Studio from
+`claw-bot.ldr`, `scripts/build-guides/`) with real parts, and found:
+
+- **The gears did not stay in mesh.** Each finger's axle turned in a 3-hole beam that hung on one
+  long pin from a front beam. The beam swung about that pin, so the axles spread and the gears
+  skipped (the stiffness the 2026-12-03 section had left "not confirmed"). In their build they
+  tied both axles with a third 3-hole beam across, under the two, and asked for a holder with no
+  part free to swing ("just make the holes line up").
+- **Parts not in the set.** The fingers' thin liftarms (32449, 11478) and their 2-stud axle
+  (32062) are not in the LEGO Education SPIKE Prime set (45678), nor are the 16-tooth gears
+  (94925), and the robot used 13 long pins (6558) where the set has 10. Their rule since: "it
+  should mainly use the parts in the SPIKE Prime set that everyone has".
+- **Pins shown where they cannot go in.** A pin was shown going in before the part it had to pass,
+  or into two parts already in place.
+
+The maintainer's decisions the same day:
+
+- **The gears stay:** two 16-tooth gears (94925), symmetric, the left finger at ratio −1 as before
+  ("keep the 16-tooth gears as they are; the gears are not hard to find, users can probably get
+  them"). The set's double bevel gears (12, 20, 28 and 36 teeth) mesh as an equal pair only at
+  half a stud more than a whole number of holes (12 + 12 teeth at 1.5 studs, 20 + 20 at 2.5), and
+  12 with 20 at 2 studs turns the fingers unevenly (0.6 of the other's angle).
+- **Each finger, their design:** a 2-hole beam with an axle hole (60483) locked on the axle; an
+  L-shaped 3 × 5 beam (32526) on the same axle; a pin (2780) joining the 2-hole beam's other hole
+  to the L-shaped beam's next hole, so the L-shaped beam is held at two places; the finger at 90
+  degrees, like the one before.
+- **Axle first:** the axle and its gear go through the holder, and the finger's parts go onto the
+  axle's end last.
+- **Every pin goes in** in the order of the steps, from the side it goes in from, past the parts
+  already built.
+
+### The change
+
+- **Each finger** (`claw-right.ldr`, `claw-left.ldr`): the 2-hole beam locked on the axle, its
+  other hole a stud out; the L-shaped beam under it, the end of its short arm on the axle and its
+  middle hole on the pin, its long arm pointing forward from the bend 2 studs out. The decision
+  as passed on said the L-shaped beam's **corner hole** goes on the axle. That would put both long
+  arms on the axles, 16 mm apart, which no 32 mm parcel fits between; the maintainer's photo of
+  their build has the short arm's end on the axle and the bend 2 studs out, as the finger before
+  had its bend 3 studs out. The model follows the photo (to confirm).
+- **Drawn open:** each finger is drawn turned 12° outward, where a run on the page starts.
+  Straight, the long arms are 40 mm apart (the old fingers', 56 mm), 4 mm either side of a 32 mm
+  parcel, and level 10-9's robot, put down turned and lined up on the line, pushed its first
+  parcel away with a finger. Open 12°, 10-9 passes again, and the claw closes on the grip test's
+  block near −24°, as before.
+- **Lower down:** two bushes on each axle under the holder bring the finger to 8 to 24 mm above
+  the floor (the thin liftarms were 8 to 14 mm). The right axle is a black 8-stud axle, the left a
+  yellow 7-stud one.
+- **The holder:** each axle turns above its gear as before (the right one in the claw motor's
+  turning hub, the left one in the left 13-hole beam's first hole) and, under the gear, in a
+  5-hole beam on **two** long pins from the 13-hole beam above, a stud apart, so it cannot turn
+  about either. A 3-hole beam across, on a pin into each 5-hole beam's middle hole, ties the two
+  together. Each gear sits between two fixed faces, so neither axle can slide out.
+- **Long pins, 13 to 9:** the colour sensors hang on the lower 11-hole beam by short pins (the long
+  ones had their collar between the two 11-hole beams, so they could not have gone in), and two of
+  the hub's four back pins are short pins into the 11-hole beam across the frame's back.
+- **The set's colours:** 13-hole and L-shaped beams azure, 9-hole black, 11- and 5-hole magenta,
+  3-hole yellow, the 7-stud axle yellow. The hub, the motors and the sensors keep the colours
+  Studio gives them (`studio.ts`).
+- **Steps (37 in the main model):** a pin that goes into the robot already built has a step of its
+  own, before the part it holds (the guide's regrouping of 2026-12-17, now in the file). New
+  orders where a pin could not have gone in:
+  - the 11-hole beam across the frame's back goes on before the two long pins through it (they
+    went in first, and the beam would have had to pass their collars);
+  - the claw's holder goes on before the colour sensors, which stand under its long pins' way in;
+  - the claw motor's 9-hole beam and the long pin through it go on before the 13-hole beam on the
+    hub's side (that long pin's collar sat between the two beams, both already in place);
+  - the pin between the claw motor's back and the hub's front joins two holes a stud deep, each
+    closed behind, so it cannot go in once both are there, "after the motor" as the maintainer
+    put it. It goes in with the motor: into the motor's back hole first, then the motor slides
+    back so the pin goes into the hub (the same move as the pin into the hub first and the motor
+    slid onto it).
+- **In the physics:** the L-shaped beam is two boxes, one along each arm (`BEAM_ARMS`,
+  `src/lib/ldraw/moving.ts`), not one box round the bend, which filled the claw's inside so that
+  it "stalled" at 0° (as in "D5 in practice" above). A table, checked against the part's holes and
+  its size, until D5's later step makes pieces for every bent part.
+- **Electronics unchanged:** two large motors, one medium motor, two colour sensors (and the
+  parking robot's distance sensor). The set has one large motor and one colour sensor; the second
+  of each comes from the SPIKE Prime Expansion Set (45681).
+
+### What changes in what MatPilot reads
+
+|                                     | Before (2026-12-03)                 | Now                                    |
+| ----------------------------------- | ----------------------------------- | -------------------------------------- |
+| Parts                               | 80                                  | 89 (the parking robot 95)              |
+| Long pins                           | 13                                  | 9 (the set has 10)                     |
+| Weight                              | 467.1 g                             | 471.6 g                                |
+| Where the weight is                 | 21.3 mm behind the axle, 52.4 mm up | 20.4 mm behind the axle, 52.2 mm up    |
+| It tips forward when slowing faster | 3982 mm/s² (5.4 times)              | 3837 mm/s² (5.2 times)                 |
+| The fingers                         | 3 studs out, 4 forward              | 2 studs out, 4 forward, drawn 12° open |
+| The fingers' boxes                  | 6 and 5 (the body 69)               | 9 and 8 (the body 75)                  |
+| The grip test's 32 mm block         | held near −24°                      | held near −24° (−12° drawn straight)   |
+| Wheels, track, sensors, claw axles  | as before                           | the same                               |
+
+### The Learn course with this claw
+
+`levels.test.ts` on 2026-12-17, the fingers drawn 12° open: 451 of its 453 tests pass.
+
+- **Drawn straight first:** 448 passed. Level 10-9 (Put down by hand) failed on its two turned
+  mats: lined up on the line, the robot still came at the first parcel a little to one side and
+  pushed it away with a finger, 4 mm off each side of it. Drawn 12° open, it passes.
+- **Still failing: 7-2 (Too soon), a level to fix.** The program it starts with opens the claw
+  just after closing it, and should leave the parcel behind. With these fingers the open claw
+  keeps the parcel in front of it: the turn sweeps it along and the drive pushes it into the Blue
+  house, so the program passes, "carried" included (the claw did take hold of it, and let it go).
+  A change to the level is the maintainer's: for example a goal that the claw lets the parcel go
+  in the house, which is what 7-2's goal says in words.
+- **Slower: 10-9's blind program.** On its turned mats it now pushes the first parcel away and
+  closes the claw on nothing, which never stalls on the page, so those runs go to the level's
+  120 s: about 100 s for that test, which had 90. It still fails on those mats and passes on the
+  straight one, as it should; the test has 150 s now.
+- The grip test's block, the hand-over between two robots and every other claw level pass as
+  before.
+
+### How it is checked
+
+`claw-build.test.ts`:
+
+- **Nothing swings:** each 5-hole beam under the gears is on two long pins a stud apart and a pin
+  into the 3-hole beam across; and a finger's turning axle no longer counts as holding a part
+  outside the finger, which is how the beam on one long pin passed before.
+- **Every pin goes in** when its step comes (`test-build-order.ts`): the parts already in place
+  that it joins are all on the end it goes in by; a part put on it later comes from a free end;
+  and its way in, from its collar back as far as it travels, misses every part already in place
+  (a beam as stud-sized cells round its holes, any other part its box). The test also moves the
+  back 11-hole beam after its long pins, and the check finds both.
+- **The set's parts:** every part but the electronics is in the set, in its colour and within its
+  count, but for the two 16-tooth gears; the parking robot too.
+- **The fingers** turn with their axles: the L-shaped beam is on two shafts that turn (the axle
+  and the pin in the 2-hole beam).
+
+### Not confirmed
+
+- Nobody has built this version; the guide is to be made again in Studio from the new file.
+- The finger: the short arm's end on the axle, as in the maintainer's photo (above).
+- The colours of the parts whose colour the set's list did not give: the bushes, the wheels and
+  the ball caster keep the file's.
+- The Learn levels' thumbnails (`public/learn-thumbs/`) and the Docs' pictures of the robot still
+  show the robot before; retake them when this version is accepted.
+
 ## Consequences (as accepted)
 
 - **Roadmap:** milestone 13, after milestones 7 and 10.
