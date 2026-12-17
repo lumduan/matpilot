@@ -6,8 +6,9 @@
  * everything else, the robot's body.
  *
  * A part's box is its size from the size table (./parts.ts) placed as the model places it (D5:
- * a box for each part). The axle is the submodel's origin, and its direction one of the
- * submodel's own axes: a right-handed turn about it is a positive angle.
+ * a box for each part); a bent beam in `BEAM_ARMS` is a box along each arm. The axle is the
+ * submodel's origin, and its direction one of the submodel's own axes: a right-handed turn about
+ * it is a positive angle.
  */
 import type { PortName } from '../blocks/pybricks';
 import type { LdrawModel, Mat3, Vec3 } from './model';
@@ -76,13 +77,38 @@ function toRobot(frame: ModelRobot['frame']) {
   return { point, direction };
 }
 
-function boxOf(
+/**
+ * Bent beams as a box along each arm, in the part's frame (LDU), not one box round the bend: an
+ * L-shaped beam's one box fills the corner between its arms, which is where a claw's finger holds
+ * what it grips. D5 leaves "convex pieces for L-shaped parts" for later; the example claw's
+ * fingers are L-shaped beams from the SPIKE Prime set since 2026-12-17, so the one it uses is
+ * here. claw-build.test.ts checks each arm against the part's holes in the LDraw library and its
+ * box in the size table.
+ */
+export const BEAM_ARMS: Readonly<Record<string, readonly { min: Vec3; max: Vec3 }[]>> = {
+  // Technic Beam 3 x 5 Bent 90: its long arm along Z through the holes at z = 0 to 80, its short
+  // arm along X through the holes at x = 0 to 40, z = 80.
+  '32526': [
+    { min: [-9, -10, -9], max: [9, 10, 89] },
+    { min: [-9, -10, 71], max: [49, 10, 89] },
+  ],
+};
+
+function boxesOf(
   part: LdrawModel['parts'][number],
   table: BoxTable,
   robot: ReturnType<typeof toRobot>,
-): RobotBox | null {
-  const box = partBox(part.name, table);
-  if (!box) return null;
+): RobotBox[] {
+  const whole = partBox(part.name, table);
+  if (!whole) return [];
+  return (BEAM_ARMS[part.name] ?? [whole]).map((box) => boxOf(box, part, robot));
+}
+
+function boxOf(
+  box: { readonly min: Vec3; readonly max: Vec3 },
+  part: LdrawModel['parts'][number],
+  robot: ReturnType<typeof toRobot>,
+): RobotBox {
   const centre: Vec3 = [
     (box.min[0] + box.max[0]) / 2,
     (box.min[1] + box.max[1]) / 2,
@@ -134,8 +160,7 @@ export function movingGeometry(
     const boxes: RobotBox[] = [];
     for (let i = placed.first; i < placed.end; i += 1) {
       taken.add(i);
-      const box = boxOf(model.parts[i]!, table, robot);
-      if (box) boxes.push(box);
+      boxes.push(...boxesOf(model.parts[i]!, table, robot));
     }
     const e: Vec3 = [
       setting.axis === 'x' ? 1 : 0,
@@ -153,11 +178,7 @@ export function movingGeometry(
       boxes,
     });
   }
-  const body = model.parts.flatMap((part, i) => {
-    if (taken.has(i)) return [];
-    const box = boxOf(part, table, robot);
-    return box ? [box] : [];
-  });
+  const body = model.parts.flatMap((part, i) => (taken.has(i) ? [] : boxesOf(part, table, robot)));
   return { parts, body };
 }
 
