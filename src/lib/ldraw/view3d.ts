@@ -564,6 +564,13 @@ export interface RunViewSetup {
    * `show` says: a Learn level's flags, faded and ticked once the robot has visited them.
    */
   readonly overlays?: readonly MatOverlay[];
+  /**
+   * The canvas's pixels to a CSS pixel; the device's, at most 2, when not given. A small view
+   * (a Learn level's Watch how to pass) asks for fewer on a phone.
+   */
+  readonly pixelRatio?: number;
+  /** The whole-mat view's shadow map, pixels a side: 2048 when not given; fewer for a small view. */
+  readonly shadowMapPx?: number;
 }
 
 /** A picture laid flat on the mat over a rectangle (MAT frame, mm: its bottom-left corner). */
@@ -723,7 +730,7 @@ export async function createRunView(
   } catch {
     throw new Error('This browser cannot draw in 3D (WebGL is off or not supported).');
   }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(setup.pixelRatio ?? Math.min(window.devicePixelRatio, 2));
   const scene = new THREE.Scene();
   scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 2.2));
   const sun = new THREE.DirectionalLight(0xffffff, 1.4);
@@ -1126,7 +1133,7 @@ export async function createRunView(
     renderer.shadowMap.needsUpdate = true;
     sun.castShadow = true;
     sun.shadow.radius = 3;
-    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.mapSize.set(setup.shadowMapPx ?? 2048, setup.shadowMapPx ?? 2048);
     sun.shadow.bias = -0.0005;
     sun.position.set(W * 0.25, size * 1.6, -H * 0.1);
     sun.target.position.set(W / 2, 0, -H / 2);

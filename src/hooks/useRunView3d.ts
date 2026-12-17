@@ -12,6 +12,7 @@ import type {
   Prop,
   RulerSnap,
   RunView,
+  RunViewSetup,
 } from '@/lib/ldraw/view3d';
 import type { Scene, Zone } from '@/lib/learn/scene';
 import { visitedPicture } from '@/lib/learn/scene-picture';
@@ -122,6 +123,8 @@ export function useRunView3d(
    * `null`: none is.
    */
   visited: readonly number[] | null = null,
+  /** How finely it is drawn, when not as the page's own view is (a small view: Watch how to pass). */
+  drawing?: Pick<RunViewSetup, 'pixelRatio' | 'shadowMapPx'>,
 ) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const viewRef = useRef<RunView | null>(null);
@@ -187,6 +190,7 @@ export function useRunView3d(
         ...(partners.length > 0 ? { partners: partners.length } : {}),
         ...(trace ? { ghost: { marks: trace.fixes.map(({ xMm, yMm }) => ({ xMm, yMm })) } } : {}),
         ...(learn?.flags ? { overlays: flagOverlays(learn.flags) } : {}),
+        ...drawing,
       });
       if (!live) {
         view.dispose();
@@ -209,7 +213,7 @@ export function useRunView3d(
       viewRef.current = null;
       setState({ status: 'off' });
     };
-  }, [on, result, mat, robot, picture, boxes, waitsForBoxes, learn, partners, trace]);
+  }, [on, result, mat, robot, picture, boxes, waitsForBoxes, learn, partners, trace, drawing]);
 
   // The camera of a Learn level's view, once the view is ready and each time the child picks a
   // view, the one already chosen too.
