@@ -2612,6 +2612,14 @@ export const EN = {
   'level.success': 'Success!',
   'level.tryAgain': 'Try again',
   'level.closeSign': 'Close the {sign} sign',
+  // Watch how to pass, under a level's goal (a prototype, 2026-12-17): the robot only, never the
+  // program.
+  'watch.title': 'Watch how to pass',
+  'watch.play': 'Play',
+  'watch.pause': 'Pause',
+  'watch.view': 'The robot passing this level, in 3D',
+  'watch.getting': 'Getting it ready…',
+  'watch.version': 'Shown on version 1 of {n} of the mat: {name}',
 
   // --- Step 4: the Docs (ADR 0029) ----------------------------------------------------------
   'docs.next': 'Next:',

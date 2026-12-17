@@ -1,0 +1,245 @@
+'use client';
+
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type Ref } from 'react';
+import { Icon } from '@/components/Icon';
+import type { CourseRobotState } from '@/hooks/useLearn';
+import { useWords } from '@/hooks/useLocale';
+import { useRunView3d } from '@/hooks/useRunView3d';
+import {
+  smallViewPixelRatio,
+  useLessMotion,
+  useOnScreen,
+  usePageShown,
+  usePassLoop,
+  usePassRun,
+  type PassRunState,
+} from '@/hooks/useWatchToPass';
+import type { BoxTable } from '@/lib/ldraw/parts';
+import type { Level } from '@/lib/learn/level';
+import { levelMat } from '@/lib/learn/run-input';
+import { sceneCanvas } from '@/lib/learn/scene-picture';
+import { passLook, passTrial, type PassRun } from '@/lib/learn/watch';
+import type { RobotProfile } from '@/lib/robots/profile';
+
+/**
+ * Watch how to pass (a prototype, the maintainer's ask of 2026-12-17; src/lib/learn/watch.ts):
+ * under a level's goal, the level's own robot on its own mat, small, driving the level's solution
+ * in a loop, so a child sees what passing looks like. It shows the robot only: never the blocks or
+ * the Python, here, in the page or in what a screen reader says. A fixed view of the whole mat,
+ * which cannot be turned or zoomed: a picture, not a second place to work.
+ */
+export const WatchToPass = memo(function WatchToPass({
+  level,
+  course,
+  ready,
+  versions,
+  firstVersion,
+}: {
+  level: Level;
+  course: CourseRobotState;
+  /** The page's own blocks (and 3D view) have loaded: the solution may be run now. */
+  ready: boolean;
+  /** How many versions the level's mat has, and the first one's name as the page says it. */
+  versions: number;
+  firstVersion: string;
+}) {
+  const box = useRef<HTMLElement>(null);
+  const { shown, seen } = useOnScreen(box);
+  const pageShown = usePageShown();
+  const lessMotion = useLessMotion();
+  // Worked out once the page has loaded and the panel has been on screen.
+  const state = usePassRun(level, course, ready && seen);
+  // Paused by its button; until it is pressed, playing, or waiting for Play when the device asks
+  // for less motion (which then plays it once, to the end).
+  const [paused, setPaused] = useState<boolean | null>(null);
+  const [atEnd, setAtEnd] = useState(false);
+  const stopped = paused ?? lessMotion;
+  const run = state.status === 'ready' ? state.run : null;
+  const playing = run !== null && !stopped && shown && pageShown;
+  const onEnded = useCallback(() => {
+    setAtEnd(true);
+    setPaused(true);
+  }, []);
+  const { time, restart } = usePassLoop(run?.timeMs ?? null, playing, lessMotion, onEnded);
+  const toggle = () => {
+    if (!stopped) {
+      setPaused(true);
+      return;
+    }
+    if (atEnd) {
+      restart();
+      setAtEnd(false);
+    }
+    setPaused(false);
+  };
+  const robot = course.status === 'ready' ? course : null;
+  return (
+    <WatchPanel
+      state={state}
+      level={level}
+      robot={robot?.robot ?? null}
+      table={robot?.table ?? null}
+      time={time}
+      playing={!stopped}
+      onToggle={toggle}
+      versions={versions > 1 ? { count: versions, first: firstVersion } : null}
+      boxRef={box}
+    />
+  );
+});
+
+/**
+ * The panel as it is drawn, given the run's playback only (`PassRun`): its words, the small view
+ * and its button. Kept apart so a test can draw it and see what reaches the page.
+ */
+export function WatchPanel({
+  state,
+  level,
+  robot,
+  table,
+  time,
+  playing,
+  onToggle,
+  versions,
+  boxRef,
+}: {
+  state: PassRunState;
+  level: Level;
+  robot: RobotProfile | null;
+  table: BoxTable | null;
+  time: number;
+  /** Playing, or would be when on screen: the button says Pause. */
+  playing: boolean;
+  onToggle: () => void;
+  versions: { readonly count: number; readonly first: string } | null;
+  boxRef?: Ref<HTMLElement>;
+}) {
+  const words = useWords();
+  // It could not be run here, or did not pass: nothing to watch.
+  if (state.status === 'none') return null;
+  const run = state.status === 'ready' ? state.run : null;
+  return (
+    <section
+      ref={boxRef}
+      className="learn-watch"
+      aria-labelledby="learn-watch-title"
+      data-testid="learn-watch"
+      data-status={state.status}
+      data-playing={playing && run !== null ? 'true' : 'false'}
+      data-time={Math.round(time)}
+    >
+      <div className="learn-watch-head">
+        <h2 id="learn-watch-title" className="learn-watch-title">
+          {words('watch.title')}
+        </h2>
+        <button
+          type="button"
+          className="button button-small"
+          onClick={onToggle}
+          disabled={run === null}
+          data-testid="learn-watch-toggle"
+        >
+          <Icon name={playing ? 'pause' : 'play'} />{' '}
+          {playing ? words('watch.pause') : words('watch.play')}
+        </button>
+      </div>
+      <div className="learn-watch-view">
+        {run && robot ? (
+          <PassView
+            level={level}
+            robot={robot}
+            table={table}
+            run={run}
+            time={time}
+            label={words('watch.view')}
+          />
+        ) : (
+          <p className="learn-watch-wait">{words('watch.getting')}</p>
+        )}
+      </div>
+      {versions && versions.count > 1 && (
+        <p className="learn-watch-note" data-testid="learn-watch-version">
+          {words('watch.version', { n: versions.count, name: versions.first })}
+        </p>
+      )}
+    </section>
+  );
+}
+
+/** The small 3D view: the run view of the level page (src/lib/ldraw/view3d.ts), whole mat. */
+function PassView({
+  level,
+  robot,
+  table,
+  run,
+  time,
+  label,
+}: {
+  level: Level;
+  robot: RobotProfile;
+  table: BoxTable | null;
+  run: PassRun;
+  time: number;
+  label: string;
+}) {
+  const trial = useMemo(() => passTrial(level), [level]);
+  const mat = useMemo(() => levelMat(level, robot.id, trial), [level, robot, trial]);
+  const look = useMemo(() => passLook(level, trial), [level, trial]);
+  // The mat's picture for the floor, at 1 px/mm: plenty for a small view, a quarter of the
+  // memory of the level page's. `undefined` while it is made, `null` if it could not be.
+  const [picture, setPicture] = useState<ImageBitmap | null | undefined>(undefined);
+  useEffect(() => {
+    let live = true;
+    let made: ImageBitmap | null = null;
+    createImageBitmap(sceneCanvas(trial.scene, 1)).then(
+      (bitmap) => {
+        if (!live) {
+          bitmap.close();
+          return;
+        }
+        made = bitmap;
+        setPicture(bitmap);
+      },
+      () => {
+        if (live) setPicture(null);
+      },
+    );
+    return () => {
+      live = false;
+      // The view copied it into its own texture when it was made.
+      made?.close();
+    };
+  }, [trial]);
+  const pixelRatio = useMemo(smallViewPixelRatio, []);
+  const { canvasRef, state } = useRunView3d(
+    picture !== undefined,
+    run.robot,
+    mat,
+    robot,
+    picture ?? null,
+    robot.model ? table : null,
+    time,
+    look,
+    'whole',
+    null,
+    run.partners,
+    0,
+    pixelRatio,
+  );
+  return (
+    <>
+      <canvas
+        ref={canvasRef}
+        className="learn-watch-canvas"
+        role="img"
+        aria-label={label}
+        data-view={state.status}
+      />
+      {state.status === 'error' && (
+        <p className="learn-watch-wait" role="alert">
+          {state.message}
+        </p>
+      )}
+    </>
+  );
+}

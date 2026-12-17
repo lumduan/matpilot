@@ -73,6 +73,8 @@ import { useLabelTexts, useLevelTexts } from '@/hooks/useLevelTexts';
 import { shownLevel } from '@/lib/learn/texts';
 import { videoAt } from '@/lib/videos';
 import { GuideVideoLink } from './VideoLink';
+import { WatchToPass } from './WatchToPass';
+import { showsHowToPass } from '@/lib/learn/watch';
 
 const LESS_MOTION = '(prefers-reduced-motion: reduce)';
 
@@ -790,6 +792,17 @@ export function LevelPlayer({
           <p className="learn-goal" data-testid="learn-goal">
             <strong>{words('level.goal')}</strong> {goal ?? shown.goal}
           </p>
+          {/* Watch how to pass (a prototype, 2026-12-17): the robot passing, never the program. */}
+          {showsHowToPass(level) && (
+            <WatchToPass
+              key={level.id}
+              level={level}
+              course={course}
+              ready={editor.status === 'ready'}
+              versions={run.trials.length}
+              firstVersion={shown.version(0, run.trials[0]!.label)}
+            />
+          )}
           {!guide && (
             <RealMat
               level={level}

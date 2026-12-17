@@ -7035,6 +7035,63 @@ code {
   font-size: 1.05rem;
 }
 
+/*
+ * Watch how to pass, under a level's goal (a prototype, 2026-12-17): the level's robot passing
+ * it, small. A picture, not a place to work: the view takes no taps, drags or pinches, so a
+ * finger on it scrolls the page.
+ */
+.learn-watch {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.45rem 0.6rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+
+.learn-watch-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.learn-watch-title {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.learn-watch-view {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 0.4rem;
+  background: var(--bg);
+}
+
+.learn-watch-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.learn-watch-wait {
+  margin: 0;
+  padding: 0.5rem 0.6rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.learn-watch-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
 .learn-predict {
   display: flex;
   flex-wrap: wrap;
