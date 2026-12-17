@@ -23,16 +23,21 @@ import { passLook, passTrial, type PassRun } from '@/lib/learn/watch';
 import type { RobotProfile } from '@/lib/robots/profile';
 
 /**
- * Watch how to pass (a prototype, the maintainer's ask of 2026-12-17; src/lib/learn/watch.ts):
- * under a level's goal, the level's own robot on its own mat, small, driving the level's solution
- * in a loop, so a child sees what passing looks like. It shows the robot only: never the blocks or
- * the Python, here, in the page or in what a screen reader says. A fixed view of the whole mat,
- * which cannot be turned or zoomed: a picture, not a second place to work.
+ * Watch how to pass (the maintainer's ask of 2026-12-17; src/lib/learn/watch.ts): under a level's
+ * goal, the level's own robot on its own mat, small, driving the level's solution in a loop, so a
+ * child who finds the written goal hard sees what passing looks like. It shows the robot only:
+ * never the blocks or the Python, here, in the page or in what a screen reader says. A fixed view
+ * of the whole mat, which cannot be turned or zoomed: a picture, not a second place to work.
+ *
+ * Shut, it is a button; the page decides which shows (`watchUnderGoal`), and keeps the choice.
  */
 export const WatchToPass = memo(function WatchToPass({
   level,
   course,
   ready,
+  open,
+  onOpen,
+  holdStill,
   versions,
   firstVersion,
 }: {
@@ -40,9 +45,70 @@ export const WatchToPass = memo(function WatchToPass({
   course: CourseRobotState;
   /** The page's own blocks (and 3D view) have loaded: the solution may be run now. */
   ready: boolean;
+  /** The panel is shown; else its button. */
+  open: boolean;
+  /** The child shows the panel (its button), or puts it away. */
+  onOpen: (open: boolean) => void;
+  /** The child's own run is playing in the level's view: the panel holds still meanwhile. */
+  holdStill: boolean;
   /** How many versions the level's mat has, and the first one's name as the page says it. */
   versions: number;
   firstVersion: string;
+}) {
+  const words = useWords();
+  // Shown by its button (not by a run that failed, nor as it was left): it plays at once.
+  const [pressed, setPressed] = useState(false);
+  if (!open) {
+    return (
+      <button
+        type="button"
+        className="button button-small learn-watch-open"
+        onClick={() => {
+          setPressed(true);
+          onOpen(true);
+        }}
+        data-testid="learn-watch-open"
+      >
+        <Icon name="eye" /> {words('watch.title')}
+      </button>
+    );
+  }
+  return (
+    <OpenWatch
+      level={level}
+      course={course}
+      ready={ready}
+      pressed={pressed}
+      holdStill={holdStill}
+      onClose={() => {
+        setPressed(false);
+        onOpen(false);
+      }}
+      versions={versions > 1 ? { count: versions, first: firstVersion } : null}
+    />
+  );
+});
+
+/**
+ * The panel while it is shown: made anew each time it opens, so it plays from the start, and its
+ * 3D view is let go of when it is put away.
+ */
+function OpenWatch({
+  level,
+  course,
+  ready,
+  pressed,
+  holdStill,
+  onClose,
+  versions,
+}: {
+  level: Level;
+  course: CourseRobotState;
+  ready: boolean;
+  pressed: boolean;
+  holdStill: boolean;
+  onClose: () => void;
+  versions: { readonly count: number; readonly first: string } | null;
 }) {
   const box = useRef<HTMLElement>(null);
   const { shown, seen } = useOnScreen(box);
@@ -50,13 +116,13 @@ export const WatchToPass = memo(function WatchToPass({
   const lessMotion = useLessMotion();
   // Worked out once the page has loaded and the panel has been on screen.
   const state = usePassRun(level, course, ready && seen);
-  // Paused by its button; until it is pressed, playing, or waiting for Play when the device asks
-  // for less motion (which then plays it once, to the end).
-  const [paused, setPaused] = useState<boolean | null>(null);
+  // Paused by its button. Until it is pressed: playing, or, when the device asks for less motion,
+  // waiting for Play (which plays it once, to the end), unless the child pressed Watch how to pass.
+  const [paused, setPaused] = useState<boolean | null>(pressed ? false : null);
   const [atEnd, setAtEnd] = useState(false);
   const stopped = paused ?? lessMotion;
   const run = state.status === 'ready' ? state.run : null;
-  const playing = run !== null && !stopped && shown && pageShown;
+  const playing = run !== null && !stopped && shown && pageShown && !holdStill;
   const onEnded = useCallback(() => {
     setAtEnd(true);
     setPaused(true);
@@ -82,16 +148,18 @@ export const WatchToPass = memo(function WatchToPass({
       table={robot?.table ?? null}
       time={time}
       playing={!stopped}
+      holding={holdStill}
       onToggle={toggle}
-      versions={versions > 1 ? { count: versions, first: firstVersion } : null}
+      onClose={onClose}
+      versions={versions}
       boxRef={box}
     />
   );
-});
+}
 
 /**
  * The panel as it is drawn, given the run's playback only (`PassRun`): its words, the small view
- * and its button. Kept apart so a test can draw it and see what reaches the page.
+ * and its buttons. Kept apart so a test can draw it and see what reaches the page.
  */
 export function WatchPanel({
   state,
@@ -100,7 +168,9 @@ export function WatchPanel({
   table,
   time,
   playing,
+  holding = false,
   onToggle,
+  onClose,
   versions,
   boxRef,
 }: {
@@ -111,7 +181,10 @@ export function WatchPanel({
   time: number;
   /** Playing, or would be when on screen: the button says Pause. */
   playing: boolean;
+  /** Held still while the child's own run plays. */
+  holding?: boolean;
   onToggle: () => void;
+  onClose: () => void;
   versions: { readonly count: number; readonly first: string } | null;
   boxRef?: Ref<HTMLElement>;
 }) {
@@ -127,6 +200,7 @@ export function WatchPanel({
       data-testid="learn-watch"
       data-status={state.status}
       data-playing={playing && run !== null ? 'true' : 'false'}
+      data-holding={holding ? 'true' : 'false'}
       data-time={Math.round(time)}
       data-length={run?.timeMs}
     >
@@ -144,6 +218,16 @@ export function WatchPanel({
           <Icon name={playing ? 'pause' : 'play'} />{' '}
           {playing ? words('watch.pause') : words('watch.play')}
         </button>
+        <button
+          type="button"
+          className="button button-small learn-watch-close"
+          onClick={onClose}
+          title={words('cert.close')}
+          data-testid="learn-watch-close"
+        >
+          <span aria-hidden="true">×</span>
+          <span className="visually-hidden">{words('watch.close')}</span>
+        </button>
       </div>
       <div className="learn-watch-view">
         {run && robot ? (
@@ -153,7 +237,7 @@ export function WatchPanel({
             table={table}
             run={run}
             time={time}
-            playing={playing}
+            playing={playing && !holding}
             label={words('watch.view')}
           />
         ) : (

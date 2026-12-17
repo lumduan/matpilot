@@ -1,9 +1,15 @@
 /**
- * Watch how to pass (a prototype, the maintainer's ask of 2026-12-17): under a level's goal, a
- * small 3D view of the level's own mat, where the course robot drives the level's own solution
- * (`Level.solution`, which levels.test.ts shows passes), so a child sees what passing looks like.
- * "Never tell the code": the page is given only the run's playback (where each robot and each
- * object is, frame by frame), never the blocks, the Python or anything the program printed.
+ * Watch how to pass (the maintainer's ask of 2026-12-17): under a level's goal, a small 3D view of
+ * the level's own mat, where the course robot drives the level's own solution (`Level.solution`,
+ * which levels.test.ts shows passes), so a child who finds the written goal hard sees what
+ * passing looks like. "Never tell the code": the page is given only the run's playback (where
+ * each robot and each object is, frame by frame), never the blocks, the Python or anything the
+ * program printed.
+ *
+ * When it shows (the maintainer's decisions of 2026-12-17, `watchUnderGoal`): a level opens with
+ * a button in its place, and a run that does not pass shows it, which then stays shown on that
+ * level (`LevelProgress.watch`, ./progress.ts) until the child puts it away. A challenge or a
+ * competition table has no button: it shows only after a run that does not pass.
  *
  * Pure: the page runs the solution in the simulation's worker (src/hooks/useWatchToPass.ts).
  */
@@ -13,6 +19,7 @@ import type { SimResult } from '../sim/runner';
 import { visitZones } from './check';
 import { levelTrials, solutionWorkspace, type Level, type Trial } from './level';
 import { programWorkspace, type WorkspaceState } from './program';
+import type { WatchShown } from './progress';
 import { SCENE_RGB, type Scene, type Zone } from './scene';
 import { hexColour, townProps } from './town-props';
 
@@ -25,6 +32,29 @@ export function showsHowToPass(level: Level): boolean {
   if (level.kind === 'guide' || level.kind === 'predict' || level.prediction) return false;
   if (level.unit === 'own') return false;
   return level.solution.length > 0;
+}
+
+/**
+ * A level whose panel shows only after a run that does not pass, with no button before: a
+ * challenge, and a competition table (unit 13), whose puzzle is the route or the order of the
+ * jobs, which watching gives away (the maintainer, 2026-12-17).
+ */
+export const watchAfterFailOnly = (level: Level): boolean =>
+  level.kind === 'challenge' || level.unit === 'tables';
+
+/** What a level's page shows under its goal: nothing, the button, or the panel. */
+export type WatchUnderGoal = 'none' | 'button' | 'panel';
+
+/**
+ * What a level's page shows under its goal, given whether the panel was shown or put away on it
+ * (`LevelProgress.watch`; absent before it was first shown).
+ */
+export function watchUnderGoal(level: Level, watch: WatchShown | undefined): WatchUnderGoal {
+  if (!showsHowToPass(level)) return 'none';
+  if (watch === 'open') return 'panel';
+  // A challenge or a table: no button until a run has failed (which shows the panel).
+  if (watch === undefined && watchAfterFailOnly(level)) return 'none';
+  return 'button';
 }
 
 /** The programs the panel runs: robot A's solution and, in a level with two robots, robot B's. */

@@ -7036,10 +7036,14 @@ code {
 }
 
 /*
- * Watch how to pass, under a level's goal (a prototype, 2026-12-17): the level's robot passing
- * it, small. A picture, not a place to work: the view takes no taps, drags or pinches, so a
- * finger on it scrolls the page.
+ * Watch how to pass, under a level's goal (2026-12-17): the level's robot passing it, small. A
+ * picture, not a place to work: the view takes no taps, drags or pinches, so a finger on it
+ * scrolls the page. Put away, it is one small button in its place.
  */
+.learn-watch-open {
+  align-self: flex-start;
+}
+
 .learn-watch {
   display: flex;
   flex-direction: column;
@@ -7058,8 +7062,15 @@ code {
 }
 
 .learn-watch-title {
+  flex: 1;
   margin: 0;
   font-size: 0.95rem;
+}
+
+.learn-watch-close {
+  min-width: 2rem;
+  font-size: 1.1rem;
+  line-height: 1;
 }
 
 .learn-watch-view {

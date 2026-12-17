@@ -38,6 +38,8 @@ import {
   passTrial,
   playbackOnly,
   showsHowToPass,
+  watchAfterFailOnly,
+  watchUnderGoal,
   type PassRun,
 } from './watch';
 
@@ -136,6 +138,42 @@ function strings(value: unknown): string[] {
   if (!value || typeof value !== 'object') return [];
   return Object.values(value).flatMap(strings);
 }
+
+describe('when it shows under the goal (the maintainer, 2026-12-17)', () => {
+  it('starts as a button on an ordinary level, and stays as the child left it', () => {
+    const ordinary = level('moves-5');
+    expect(ordinary.kind).toBe('build');
+    expect(watchUnderGoal(ordinary, undefined)).toBe('button');
+    expect(watchUnderGoal(ordinary, 'open')).toBe('panel');
+    expect(watchUnderGoal(ordinary, 'closed')).toBe('button');
+  });
+
+  it('has no button on a challenge or a table until a run fails (which shows it)', () => {
+    for (const id of ['moves-10', 'tables-1']) {
+      const gated = level(id);
+      expect(watchAfterFailOnly(gated), id).toBe(true);
+      expect(watchUnderGoal(gated, undefined), id).toBe('none');
+      expect(watchUnderGoal(gated, 'open'), id).toBe('panel');
+      // Put away after a run failed: its button is there from then on.
+      expect(watchUnderGoal(gated, 'closed'), id).toBe('button');
+    }
+  });
+
+  it('is never on a guide or a predict level, whatever is kept', () => {
+    for (const id of ['moves-9', 'moves-7']) {
+      for (const watch of [undefined, 'open', 'closed'] as const) {
+        expect(watchUnderGoal(level(id), watch), `${id} ${watch}`).toBe('none');
+      }
+    }
+  });
+
+  it('waits for a failed run on a table that is no challenge too, and not on a fix level', () => {
+    expect(level('tables-1').kind).toBe('build');
+    expect(watchAfterFailOnly(level('tables-1'))).toBe(true);
+    expect(level('moves-6').kind).toBe('fix');
+    expect(watchUnderGoal(level('moves-6'), undefined)).toBe('button');
+  });
+});
 
 describe('which levels show it', () => {
   it('shows it on every course and project level with a run, except predict levels', () => {

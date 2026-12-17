@@ -15,6 +15,7 @@ import {
   unitResult,
   withPass,
   withPlayed,
+  withWatch,
   type Progress,
 } from './progress';
 
@@ -239,5 +240,38 @@ describe('a learner’s progress file (ADR 0031, D4)', () => {
     // No name: the name the file always had, and nothing in it.
     expect(progressFileName('  ')).toBe(PROGRESS_FILE_NAME);
     expect(JSON.parse(progressFileText(NO_PROGRESS, 'x'))).not.toHaveProperty('learner');
+  });
+});
+
+describe('Watch how to pass on a level (./watch.ts)', () => {
+  it('is kept per level, read back, and only as shown or put away', () => {
+    const opened = withWatch(NO_PROGRESS, 'moves-10', 'open');
+    expect(levelProgress(opened, 'moves-10').watch).toBe('open');
+    expect(levelProgress(opened, 'moves-5').watch).toBeUndefined();
+    expect(withWatch(opened, 'moves-10', 'open')).toBe(opened);
+    const closed = withWatch(opened, 'moves-10', 'closed');
+    expect(levelProgress(closed, 'moves-10').watch).toBe('closed');
+    expect(readProgress(JSON.parse(JSON.stringify(closed)))).toEqual(closed);
+    const odd = readProgress({ levels: { 'moves-10': { passed: false, watch: 'yes' } } });
+    expect(levelProgress(odd, 'moves-10').watch).toBeUndefined();
+  });
+
+  it('keeps the stars and the program beside it', () => {
+    const passed = withPass(NO_PROGRESS, 'moves-10', 3, 8);
+    const opened = withWatch(passed, 'moves-10', 'open');
+    expect(levelProgress(opened, 'moves-10')).toEqual({
+      ...levelProgress(passed, 'moves-10'),
+      watch: 'open',
+    });
+  });
+
+  it('survives a merge and the progress file: this browser’s first, else the file’s', () => {
+    const here = withWatch(NO_PROGRESS, 'moves-10', 'closed');
+    const file = withWatch(withWatch(NO_PROGRESS, 'moves-10', 'open'), 'claw-3', 'open');
+    const merged = mergeProgress(here, file);
+    expect(levelProgress(merged, 'moves-10').watch).toBe('closed');
+    expect(levelProgress(merged, 'claw-3').watch).toBe('open');
+    const read = parseProgressFile(progressFileText(merged, '2026-12-17T00:00:00Z'));
+    expect(read.ok && levelProgress(read.progress, 'moves-10').watch).toBe('closed');
   });
 });

@@ -1,7 +1,8 @@
 /**
- * Watch how to pass (./WatchToPass.tsx, a prototype of 2026-12-17) as it is drawn: the panel,
- * given a level and its pass's playback, puts nothing of the program in the page, in its words
- * or in what a screen reader says. Drawn here for every level that shows it, in English and Thai.
+ * Watch how to pass (./WatchToPass.tsx, 2026-12-17) as it is drawn: the panel, given a level and
+ * its pass's playback, puts nothing of the program in the page, in its words or in what a screen
+ * reader says, and put away it is its button only. Drawn here for every level that shows it, in
+ * English and Thai.
  */
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -12,7 +13,7 @@ import type { BlockState } from '@/lib/learn/program';
 import { passRun, showsHowToPass } from '@/lib/learn/watch';
 import { newRobot } from '@/lib/robots/profile';
 import type { SimResult } from '@/lib/sim/runner';
-import { WatchPanel } from './WatchToPass';
+import { WatchPanel, WatchToPass } from './WatchToPass';
 
 /** The language the panel is drawn in. */
 const shown = vi.hoisted(() => ({ locale: 'en' as 'en' | 'th' }));
@@ -52,10 +53,13 @@ function blockTypes(blocks: readonly BlockState[]): string[] {
   return [...found];
 }
 
-/** All the panel says, in each language: its title, its button and its view's name. */
+/**
+ * All the panel says, in each language: its title, its Pause button, its close button (a ×, with
+ * its words for a screen reader) and its view's name.
+ */
 const SAYS = {
-  en: 'Watch how to pass Pause The robot passing this level, in 3D',
-  th: 'ดูวิธีผ่านด่าน หยุดชั่วคราว หุ่นกำลังผ่านด่านนี้ แบบ 3D',
+  en: 'Watch how to pass Pause × Close Watch how to pass The robot passing this level, in 3D',
+  th: 'ดูวิธีผ่านด่าน หยุดชั่วคราว × ปิด ดูวิธีผ่านด่าน หุ่นกำลังผ่านด่านนี้ แบบ 3D',
 } as const;
 
 const draw = (state: PassRunState, level = ALL_LEVELS[0]!) =>
@@ -68,6 +72,7 @@ const draw = (state: PassRunState, level = ALL_LEVELS[0]!) =>
       time: 0,
       playing: true,
       onToggle: () => {},
+      onClose: () => {},
       versions: null,
     }),
   );
@@ -117,7 +122,29 @@ describe('Watch how to pass, as drawn', () => {
 
   it('waits with its words while the pass is worked out, and is gone when it cannot be', () => {
     shown.locale = 'th';
-    expect(said(draw({ status: 'working' }))).toBe('ดูวิธีผ่านด่าน หยุดชั่วคราว กำลังเตรียม…');
+    expect(said(draw({ status: 'working' }))).toBe('ดูวิธีผ่านด่าน หยุดชั่วคราว × ปิด ดูวิธีผ่านด่าน กำลังเตรียม…');
     expect(draw({ status: 'none' })).toBe('');
+  });
+
+  it.each([
+    ['en', 'Watch how to pass'],
+    ['th', 'ดูวิธีผ่านด่าน'],
+  ] as const)('is its button only when it is put away (%s)', (locale, words) => {
+    shown.locale = locale;
+    const html = renderToStaticMarkup(
+      createElement(WatchToPass, {
+        level: ALL_LEVELS.find((each) => each.id === 'moves-5')!,
+        course: { status: 'loading' },
+        ready: true,
+        open: false,
+        onOpen: () => {},
+        holdStill: false,
+        versions: 1,
+        firstVersion: 'The mat',
+      }),
+    );
+    expect(html).toContain('data-testid="learn-watch-open"');
+    expect(html).not.toContain('<canvas');
+    expect(said(html)).toBe(words);
   });
 });

@@ -2446,6 +2446,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'watch.pause': 'หยุดชั่วคราว',
   'watch.view': 'หุ่นกำลังผ่านด่านนี้ แบบ 3D',
   'watch.getting': 'กำลังเตรียม…',
+  'watch.close': 'ปิด ดูวิธีผ่านด่าน',
   'watch.version': 'นี่คือสนามแบบที่ 1 จาก {n} แบบ: {name}',
 
   // --- Step 4: the Docs (ADR 0029) ----------------------------------------------------------

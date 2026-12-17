@@ -33,7 +33,7 @@ import {
   type Level,
   type Trial,
 } from '@/lib/learn/level';
-import { levelProgress, withPass, withPlayed, withProgram } from '@/lib/learn/progress';
+import { levelProgress, withPass, withPlayed, withProgram, withWatch } from '@/lib/learn/progress';
 import { programWorkspace, type WorkspaceState } from '@/lib/learn/program';
 import { teamGenerate, type TeamRobot } from '@/lib/learn/team';
 import { MAIN_TAB_NAME } from '@/lib/blocks/program-file';
@@ -74,7 +74,7 @@ import { shownLevel } from '@/lib/learn/texts';
 import { videoAt } from '@/lib/videos';
 import { GuideVideoLink } from './VideoLink';
 import { WatchToPass } from './WatchToPass';
-import { showsHowToPass } from '@/lib/learn/watch';
+import { showsHowToPass, watchUnderGoal } from '@/lib/learn/watch';
 
 const LESS_MOTION = '(prefers-reduced-motion: reduce)';
 
@@ -721,6 +721,21 @@ export function LevelPlayer({
   useEffect(() => {
     if (guideDone) playEffect('success');
   }, [guideDone]);
+  // Watch how to pass (src/lib/learn/watch.ts, the maintainer's decisions of 2026-12-17): a run
+  // that does not pass shows it as its Try again does, and it stays shown on this level (in the
+  // learner's progress) until the child puts it away. A run stopped with Stop is not one.
+  const watchFor = useRef<object | null>(null);
+  useEffect(() => {
+    if (!done || !run.finished || !verdict || passed || watchFor.current === done) return;
+    watchFor.current = done;
+    if (showsHowToPass(level)) update((was) => withWatch(was, level.id, 'open'));
+  }, [done, run.finished, verdict, passed, update, level]);
+  const setWatch = useCallback(
+    (open: boolean) => update((was) => withWatch(was, level.id, open ? 'open' : 'closed')),
+    [update, level.id],
+  );
+  // Nothing until the learner's progress is read: then the button or the panel, as it was left.
+  const watch = loaded ? watchUnderGoal(level, mine.watch) : 'none';
   /** The run whose Success or Try again over the robot was closed. */
   const [bannerClosed, setBannerClosed] = useState<object | null>(null);
   // The robots' motors heard as the run plays (robot B's too, in a level with two robots).
@@ -792,13 +807,16 @@ export function LevelPlayer({
           <p className="learn-goal" data-testid="learn-goal">
             <strong>{words('level.goal')}</strong> {goal ?? shown.goal}
           </p>
-          {/* Watch how to pass (a prototype, 2026-12-17): the robot passing, never the program. */}
-          {showsHowToPass(level) && (
+          {/* Watch how to pass: the robot passing, never the program (2026-12-17). */}
+          {watch !== 'none' && (
             <WatchToPass
               key={level.id}
               level={level}
               course={course}
               ready={editor.status === 'ready'}
+              open={watch === 'panel'}
+              onOpen={setWatch}
+              holdStill={run.playing}
               versions={run.trials.length}
               firstVersion={shown.version(0, run.trials[0]!.label)}
             />
