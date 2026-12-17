@@ -96,12 +96,13 @@ describe('moving parts and a claw (ADR 0020, steps 13c and 13d)', () => {
     expect(parts[0]!.point[1]).toBeCloseTo(-8, 6);
     expect(parts[1]!.point[1]).toBeCloseTo(8, 6);
     expect(parts[0]!.direction).toEqual([0, 0, -1]);
-    // Each finger: its axle, gear, two thin liftarms and the short axle joining them, and the
-    // right one's bush under the motor.
-    expect(parts.map((part) => part.boxes.length)).toEqual([6, 5]);
-    // The body's 69 parts, every pin among them: the robot is pinned together as it would be
-    // built (../ldraw/claw-build.test.ts).
-    expect(body).toHaveLength(69);
+    // Each finger: its axle, gear, two bushes under the 5-hole beam, its 2-hole beam, the pin and
+    // the L-shaped beam (a box along each arm, ../ldraw/moving.ts), and the right one's bush under
+    // the motor.
+    expect(parts.map((part) => part.boxes.length)).toEqual([9, 8]);
+    // The body's 74 parts, every pin among them, and the L-shaped beam over the hub as two boxes:
+    // the robot is pinned together as it would be built (../ldraw/claw-build.test.ts).
+    expect(body).toHaveLength(75);
   });
 
   it('closes on the block until the motor stalls, carries it, and lets it go', async () => {
@@ -121,12 +122,12 @@ print("done")
     expect(result.end).toEqual({ reason: 'finished' });
     const said = result.events.filter((e) => e.kind === 'print').map((e) => e.text);
     expect(said[1]).toBe('done');
-    // The fingers' short arms touch the 32 mm block's back after about 4 degrees and push it a
-    // little; their long arms meet its sides after about 21 degrees and squeeze it until they
-    // are held (1.5 mm in): the motor stops near −24 degrees.
+    // The fingers' long arms stand 4.4 mm off the 32 mm block's sides: they meet its sides after
+    // about 7 degrees and squeeze it until they are held (1.5 mm in): the motor stops near −12
+    // degrees. (Near −24 until 2026-12-17: the fingers then reached 3 studs out, these 2.)
     const angle = Number(said[0]!.split(' ')[1]);
-    expect(angle).toBeLessThan(-12);
-    expect(angle).toBeGreaterThan(-32);
+    expect(angle).toBeLessThan(-8);
+    expect(angle).toBeGreaterThan(-18);
     const kinds = result.physics!.contacts.map((c) => `${c.kind} ${c.what}`);
     expect(kinds).toEqual(expect.arrayContaining(['stall E', 'grip Block', 'release Block']));
     expect(kinds.indexOf('grip Block')).toBeLessThan(kinds.indexOf('release Block'));

@@ -42,16 +42,17 @@ describe('the moving parts’ axle check (ADR 0020, 2026-12-01)', () => {
   });
 
   it('says when a finger sits on its axle by a round hole', () => {
-    // The right finger's thin liftarm swapped for a 3-hole beam, which has round holes only.
+    // The right finger's 2-hole beam, with its axle hole, swapped for a 3-hole beam, which has
+    // round holes only: nothing locks the finger to its axle any more.
     const [right, left] = check(
       changed(
-        '1 72 -30 10 0 0 0 1 0 1 0 -1 0 0 32449.dat',
-        '1 72 -20 10 0 0 0 1 0 1 0 -1 0 0 32523.dat',
+        '1 322 0 -5 0 0 0 -1 0 1 0 1 0 0 60483.dat',
+        '1 322 -20 -5 0 0 0 -1 0 1 0 1 0 0 32523.dat',
       ),
     );
     expect(right!.problems).toEqual([
       'Technic Beam 3 (32523) sits on its axle by a round hole, so the axle turns inside it. Use an axle hole (+).',
-      'Technic Beam 5 x 0.5 Liftarm with Axle Holes at Both Ends (11478) is not held to the parts that turn. Join it with two pins, or with an axle through axle holes.',
+      'Technic Beam 3 x 5 Bent 90 (32526) sits on its axle by a round hole, so the axle turns inside it. Use an axle hole (+).',
     ]);
     expect(left!.problems).toEqual([]);
   });
