@@ -10,9 +10,10 @@
 import type { Prop } from '../ldraw/view3d';
 import type { Frame } from '../sim/engine';
 import type { SimResult } from '../sim/runner';
+import { visitZones } from './check';
 import { levelTrials, solutionWorkspace, type Level, type Trial } from './level';
 import { programWorkspace, type WorkspaceState } from './program';
-import { SCENE_RGB } from './scene';
+import { SCENE_RGB, type Scene, type Zone } from './scene';
 import { hexColour, townProps } from './town-props';
 
 /**
@@ -95,7 +96,8 @@ export function passRun(robot: SimResult, partners: readonly SimResult[] = []): 
 
 /**
  * The 3D view's look of a version of the mat, as the level page's (src/hooks/useLearn.ts
- * `useLevelRun`): each parcel in its own colour, each block in grey, and the town. No ruler.
+ * `useLevelRun`): each parcel in its own colour, each block in grey, the town, and the flags to
+ * pass, which fade as the robot visits them. No ruler.
  */
 export function passLook(
   level: Level,
@@ -104,13 +106,20 @@ export function passLook(
   readonly colours: Readonly<Record<string, number>>;
   readonly props: readonly Prop[];
   readonly snaps: readonly [];
+  readonly flags?: { readonly scene: Scene; readonly zones: readonly Zone[] };
 } {
   const colours: Record<string, number> = {};
   for (const parcel of trial.scene.parcels) {
     colours[parcel.id] = hexColour(SCENE_RGB[parcel.colour]);
   }
   for (const block of trial.scene.obstacles) colours[block.id] = 0x8a8f99;
-  return { colours, props: townProps(trial.scene, trial.start ?? level.start), snaps: [] };
+  const zones = visitZones(trial);
+  return {
+    colours,
+    props: townProps(trial.scene, trial.start ?? level.start),
+    snaps: [],
+    ...(zones.length > 0 ? { flags: { scene: trial.scene, zones } } : {}),
+  };
 }
 
 /** A loop: the robot still at its start for this long, ms, then the run. */

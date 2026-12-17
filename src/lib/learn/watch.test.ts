@@ -17,7 +17,7 @@ import { realBoxTable } from '../ldraw/test-models';
 import { loadRapier } from '../sim/expect-runs';
 import { runProgram, type LoadMicroPython, type SimResult } from '../sim/runner';
 import { runTeam } from '../sim/team';
-import { checkRun, checkTeamRun } from './check';
+import { checkRun, checkTeamRun, visitsOf, visitZones } from './check';
 import { COURSE_MOVING, COURSE_ROBOTS, readCourseRobot } from './course-robot';
 import { solutionWorkspace, type Level } from './level';
 import { programShape, programWorkspace, type BlockState, type WorkspaceState } from './program';
@@ -257,6 +257,14 @@ describe('the look of the mat', () => {
     for (const parcel of claw.scene.parcels) expect(look.colours[parcel.id]).toBeTypeOf('number');
     expect(look.snaps).toEqual([]);
   });
+
+  it('has the flags to pass, which fade as the robot visits them, as on the level page', () => {
+    const zigzag = level('moves-10');
+    const look = passLook(zigzag, passTrial(zigzag));
+    const zones = visitZones(passTrial(zigzag)).map((zone) => zone.id);
+    expect(zones.length).toBeGreaterThan(0);
+    expect(look.flags?.zones.map((zone) => zone.id)).toEqual(zones);
+  });
 });
 
 // --- Real runs, made as the page makes them --------------------------------------------------
@@ -317,6 +325,10 @@ describe('a real pass, as the panel gets it', () => {
       );
       const run = passRun(result);
       expect(run.robot.frames.length).toBeGreaterThan(10);
+      // The flags it passes fade in the small view, worked out from the playback alone.
+      for (const visit of visitsOf(trial, [run.robot])) {
+        expect(visit.at, `${id}: ${visit.zone.id}`).not.toBeNull();
+      }
       const code = made.files.map((file) => file.code).join('\n');
       expectPlaybackOnly(run, [
         ...programWords(each.solution),

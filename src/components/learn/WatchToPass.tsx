@@ -15,6 +15,7 @@ import {
   type PassRunState,
 } from '@/hooks/useWatchToPass';
 import type { BoxTable } from '@/lib/ldraw/parts';
+import { visitFades, visitsOf } from '@/lib/learn/check';
 import type { Level } from '@/lib/learn/level';
 import { levelMat } from '@/lib/learn/run-input';
 import { sceneCanvas } from '@/lib/learn/scene-picture';
@@ -152,6 +153,7 @@ export function WatchPanel({
             table={table}
             run={run}
             time={time}
+            playing={playing}
             label={words('watch.view')}
           />
         ) : (
@@ -174,6 +176,7 @@ function PassView({
   table,
   run,
   time,
+  playing,
   label,
 }: {
   level: Level;
@@ -181,11 +184,24 @@ function PassView({
   table: BoxTable | null;
   run: PassRun;
   time: number;
+  playing: boolean;
   label: string;
 }) {
   const trial = useMemo(() => passTrial(level), [level]);
   const mat = useMemo(() => levelMat(level, robot.id, trial), [level, robot, trial]);
   const look = useMemo(() => passLook(level, trial), [level, trial]);
+  // The flags to pass fade as the robot visits them, as on the level's own view (by the check's
+  // rule, from where the robots were: src/lib/learn/check.ts), and come back as the loop starts
+  // again. Silent: no chime here.
+  const visits = useMemo(
+    () => (look.flags ? visitsOf(trial, [run.robot, ...run.partners]) : null),
+    [look, trial, run],
+  );
+  const lessMotion = useLessMotion();
+  const visited = useMemo(
+    () => (visits ? visitFades(visits, time, playing && !lessMotion) : null),
+    [visits, time, playing, lessMotion],
+  );
   // The mat's picture for the floor, at 1 px/mm: plenty for a small view, a quarter of the
   // memory of the level page's. `undefined` while it is made, `null` if it could not be.
   const [picture, setPicture] = useState<ImageBitmap | null | undefined>(undefined);
@@ -226,6 +242,7 @@ function PassView({
     null,
     run.partners,
     0,
+    visited,
     drawing,
   );
   return (
