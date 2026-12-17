@@ -1432,17 +1432,20 @@ The maintainer's decisions the same day:
 
 ### The Learn course with this claw
 
-`levels.test.ts` on 2026-12-17, the fingers drawn 12° open: 451 of its 453 tests pass.
+`levels.test.ts` on 2026-12-17, the fingers drawn 12° open: 451 of its 453 tests passed before the
+"carried" fix below, all of them after it.
 
 - **Drawn straight first:** 448 passed. Level 10-9 (Put down by hand) failed on its two turned
   mats: lined up on the line, the robot still came at the first parcel a little to one side and
   pushed it away with a finger, 4 mm off each side of it. Drawn 12° open, it passes.
-- **Still failing: 7-2 (Too soon), a level to fix.** The program it starts with opens the claw
+- **7-2 (Too soon), a level to fix, failed first.** The program it starts with opens the claw
   just after closing it, and should leave the parcel behind. With these fingers the open claw
   keeps the parcel in front of it: the turn sweeps it along and the drive pushes it into the Blue
-  house, so the program passes, "carried" included (the claw did take hold of it, and let it go).
-  A change to the level is the maintainer's: for example a goal that the claw lets the parcel go
-  in the house, which is what 7-2's goal says in words.
+  house, so the program passed, "carried" included (the claw did take hold of it, and let it go).
+  ➡️ **Fixed the same evening in `check.ts`:** "carried" now also needs the parcel to have gone
+  at least `CARRIED_MM` (50 mm) between a grip and the release after it, which is what the word
+  means. The program 7-2 starts with fails again, with "The claw let go of the parcel before it
+  carried it anywhere" (`check.letGoTooSoon`); every level's solution still passes.
 - **Slower: 10-9's blind program.** On its turned mats it now pushes the first parcel away and
   closes the claw on nothing, which never stalls on the page, so those runs go to the level's
   120 s: about 100 s for that test, which had 90. It still fails on those mats and passes on the

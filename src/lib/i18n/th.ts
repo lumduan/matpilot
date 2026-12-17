@@ -2346,6 +2346,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'check.gripMissed': 'ก้ามคีบไม่ได้คีบ{parcel} ก้ามคีบจะคีบของที่อยู่ระหว่างนิ้วที่อ้าอยู่ ข้างหน้าล้อประมาณ 80 มม.',
   'check.carried': 'ก้ามคีบพา{parcel}ไปแล้วปล่อยลง',
   'check.stillHolds': 'ก้ามคีบยังคีบ{parcel}อยู่: ตอนจบให้อ้าก้ามคีบ',
+  'check.letGoTooSoon': 'ก้ามคีบปล่อย{parcel}ก่อนพาไปไหน: ตอนจบค่อยอ้าก้ามคีบ',
   'check.bumped': 'หุ่นชน{thing}',
   'check.bumpedWall': 'หุ่นชนกำแพง',
   'check.noBump': 'หุ่นไม่ได้ชนอะไรเลย',

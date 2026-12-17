@@ -388,6 +388,18 @@ describe('when the claw misses', () => {
     },
     RUNS_MS,
   );
+
+  it(
+    'says the claw let go before it carried the parcel, even when the open fingers sweep it home',
+    async () => {
+      const state = programWorkspace([move(250), closeClaw(), openClaw(), turn(-90), move(300)]);
+      const { verdict } = await runAll(level, state);
+      const carried = verdict.goals.find((goal) => goal.goal.kind === 'carried')!;
+      expect(carried.ok).toBe(false);
+      expect(carried.message).toContain('before it carried it anywhere');
+    },
+    RUNS_MS,
+  );
 });
 
 /**
