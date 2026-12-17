@@ -86,11 +86,11 @@ export const PICTURES = {
   'learn-controller': {
     file: 'learn-controller.webp',
     width: 1280,
-    height: 877,
+    height: 919,
     marks: {
-      drawing: [9.1, 63.6],
-      now: [26.9, 82.0],
-      view: [82.3, 12.7],
+      drawing: [9.1, 65.2],
+      now: [26.9, 82.7],
+      view: [82.3, 12.1],
     },
   },
   'learn-level': {
@@ -99,9 +99,10 @@ export const PICTURES = {
     height: 800,
     marks: {
       goal: [30.6, 31.4],
+      watch: [16.1, 39.0],
       view: [82.3, 17.3],
       blocks: [68.8, 70.9],
-      result: [30.6, 53.7],
+      result: [30.6, 58.9],
     },
   },
   'learn-maker': {
@@ -145,16 +146,16 @@ export const PICTURES = {
       bar: [39.5, 37.9],
       glow: [67.3, 79.4],
       line: [88.9, 83.1],
-      values: [10.3, 59.2],
+      values: [10.3, 92.8],
     },
   },
   'learn-tables': {
     file: 'learn-tables.webp',
     width: 1280,
-    height: 800,
+    height: 1000,
     marks: {
-      score: [29.4, 76.6],
-      table: [65.5, 17.3],
+      score: [29.4, 88.1],
+      table: [65.5, 17.2],
     },
   },
   'lines-follow-between': {

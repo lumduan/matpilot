@@ -606,6 +606,9 @@ def settle_watch(page):
     """Watch how to pass, when a run that did not pass has shown it: its small view drawn (it is
     worked out after the run, in the simulation's worker), so a picture never catches it half
     made. Nothing to wait for when the level shows only its button, or nothing."""
+    # It opens as the run's Success or Try again sign shows, once the run has played.
+    page.until(f"!!{by_testid('learn-banner-close')}", timeout=180)
+    page.wait(0.5)
     panel = by_testid("learn-watch")
     page.until(f"!{panel} || ({panel}.dataset.status === 'ready' && "
                f"{panel}.querySelector('canvas')?.dataset.view === 'ready')", timeout=180)
@@ -691,18 +694,22 @@ def learn_pictures(page, pictures, base):
         {"type": "mp_program", "x": 40, "y": 40, "next": {"block": chained}}]}}
     store = {"levels": {"tables-1": {"passed": False, "stars": 0, "blocks": None, "program": program}}}
     page.eval(f"localStorage.setItem('matpilot.learn.progress.v1', {json.dumps(json.dumps(store))})")
+    # The run does not pass, so Watch how to pass opens under the goal (2026-12-17) and the score
+    # sheet sits lower in the brief, which scrolls on its own: a taller window shows both.
+    tables_height = 1000
+    page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": tables_height, "deviceScaleFactor": 1, "mobile": False})
     page.go(f"{base}/learn/tables-1")
     page.until(f"{by_testid('mat-3d')}?.dataset.status === 'ready' && !{by_testid('learn-run')}.disabled", timeout=120)
     page.wait(1.0)
     page.click(by_testid("learn-run"))
     page.until(f"!!{by_testid('learn-score')}", timeout=180)
-    # The run did not pass: Watch how to pass has opened under the goal.
     settle_watch(page)
     page.wait(1.2)
-    pictures.save("learn-tables", page, clip=[0, 0, WIDTH, HEIGHT], marks={
+    pictures.save("learn-tables", page, clip=[0, 0, WIDTH, tables_height], marks={
         "score": centre(page, by_testid("learn-score"), 1.0, 0.5),
         "table": centre(page, by_testid("mat-3d"), 0.5, 0.3),
     })
+    page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": HEIGHT, "deviceScaleFactor": 1, "mobile": False})
     # Level 8-4 (a driver's recording, unit 8) with its program, part way through the replay: the
     # controller drawn as the program reads it, and the moment marked in the list.
     program = {"blocks": {"languageVersion": 0, "blocks": [{
