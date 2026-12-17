@@ -602,6 +602,15 @@ def learn_projects_picture(page, pictures, base):
     }, beyond=True)
 
 
+def settle_watch(page):
+    """Watch how to pass, when a run that did not pass has shown it: its small view drawn (it is
+    worked out after the run, in the simulation's worker), so a picture never catches it half
+    made. Nothing to wait for when the level shows only its button, or nothing."""
+    panel = by_testid("learn-watch")
+    page.until(f"!{panel} || ({panel}.dataset.status === 'ready' && "
+               f"{panel}.querySelector('canvas')?.dataset.view === 'ready')", timeout=180)
+
+
 def learn_pictures(page, pictures, base):
     """The Learn course (ADR 0022): the map, its Projects part (ADR 0033), level 1-4 passed after
     a run, level 13-1's score sheet after a run, level 8-4's recording as its run plays back, and a
@@ -623,6 +632,8 @@ def learn_pictures(page, pictures, base):
     page.wait(1.2)
     pictures.save("learn-level", page, clip=[0, 0, WIDTH, HEIGHT], marks={
         "goal": centre(page, by_testid("learn-goal"), 1.0, 0.5),
+        # A run that passed: Watch how to pass is its button, as the level opened.
+        "watch": centre(page, by_testid("learn-watch-open"), 1.0, 0.5),
         "view": centre(page, by_testid("mat-3d"), 0.75, 0.3),
         "blocks": centre(page, by_testid("learn-workspace"), 0.55, 0.3),
         "result": centre(page, by_testid("learn-result"), 1.0, 0.3),
@@ -642,6 +653,7 @@ def learn_pictures(page, pictures, base):
     page.wait(1.0)
     page.click(by_testid("learn-run"))
     page.until(f"!!{by_testid('learn-result')}", timeout=120)
+    settle_watch(page)
     page.wait(1.0)
     page.click(by_testid("learn-step-by-step"))
     page.until(f"!!{by_testid('learn-stepbar')}", timeout=120)
@@ -684,6 +696,8 @@ def learn_pictures(page, pictures, base):
     page.wait(1.0)
     page.click(by_testid("learn-run"))
     page.until(f"!!{by_testid('learn-score')}", timeout=180)
+    # The run did not pass: Watch how to pass has opened under the goal.
+    settle_watch(page)
     page.wait(1.2)
     pictures.save("learn-tables", page, clip=[0, 0, WIDTH, HEIGHT], marks={
         "score": centre(page, by_testid("learn-score"), 1.0, 0.5),
