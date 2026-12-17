@@ -60,8 +60,8 @@ describe('the moving parts’ axle check (ADR 0020, 2026-12-01)', () => {
   it('says when a part that does not turn locks both axles', () => {
     // A thin liftarm with axle holes at its ends, across both axles under the gears.
     const jammed = changed(
-      '1 16 -20 -45 -220 1 0 0 0 1 0 0 0 1 claw-right.ldr',
-      '1 72 -20 -100 -220 0 0 1 0 1 0 -1 0 0 6632.dat\n1 16 -20 -45 -220 1 0 0 0 1 0 0 0 1 claw-right.ldr',
+      '1 16 -20 -45 -220 0.978148 0 0.207912 0 1 0 -0.207912 0 0.978148 claw-right.ldr',
+      '1 72 -20 -100 -220 0 0 1 0 1 0 -1 0 0 6632.dat\n1 16 -20 -45 -220 0.978148 0 0.207912 0 1 0 -0.207912 0 0.978148 claw-right.ldr',
     );
     for (const finger of check(jammed)) {
       expect(finger.problems).toEqual([
@@ -89,8 +89,8 @@ describe('the moving parts’ axle check (ADR 0020, 2026-12-01)', () => {
       '1 0 0 -55 0 0 1 0 1 0 0 0 0 -1 3707.dat',
       '1 71 0 -45 0 0 1 0 1 0 0 0 0 -1 44294.dat',
     ).replace(
-      '1 16 -20 -45 -220 1 0 0 0 1 0 0 0 1 claw-right.ldr',
-      '1 71 0 -130 -270 1 0 0 0 1 0 0 0 1 4716.dat\n1 16 -20 -45 -220 1 0 0 0 1 0 0 0 1 claw-right.ldr',
+      '1 16 -20 -45 -220 0.978148 0 0.207912 0 1 0 -0.207912 0 0.978148 claw-right.ldr',
+      '1 71 0 -130 -270 1 0 0 0 1 0 0 0 1 4716.dat\n1 16 -20 -45 -220 0.978148 0 0.207912 0 1 0 -0.207912 0 0.978148 claw-right.ldr',
     );
     for (const finger of check(short)) expect(finger.problems).toEqual([]);
   });

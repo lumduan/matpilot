@@ -8,6 +8,7 @@
 0 Every part is pinned, and each finger is held to its axle, so the robot works as built; src/lib/ldraw/claw-build.test.ts checks it by the LDraw library's holes. The steps are a build order: Studio's Instruction Maker starts from them. A pin that goes into the robot already built has a step of its own, before the part it holds, and each pin can go in when its step comes, from the side it goes in from, past the parts already built (claw-build.test.ts checks that too). The claw goes on axle first, its finger last.
 0 Sturdy as built (maintainer's builds, 2026-12-03 and 2026-12-17): the hub is pinned on two lines, at its back into the frame and at its front into two beams pinned to the frame's front; the claw motor is held by pins in three directions (its right side, its back into the hub, its top through an L-shaped beam into the hub); each claw axle turns in two places, above the gears (the claw motor's turning hub, the left 13-hole beam) and below them (a 5-hole beam on two long pins, so it cannot swing; one long pin let the beam swing, the axles spread and the gears slipped), the two 5-hole beams tied together by a 3-hole beam across; each gear sits between two fixed faces, so the axle cannot slide out and the gears stay in mesh.
 0 Built from the LEGO Education SPIKE Prime set (45678) in its colours (13-hole beams and L-shaped beams azure, 9-hole black, 11- and 5-hole magenta, 3-hole yellow), within its counts, but for the claw's two 16-tooth gears (94925), which the set does not have. Its second large motor and second colour sensor come from the SPIKE Prime Expansion Set (45681).
+0 The fingers are drawn open, each turned 12 degrees outward from straight ahead, as the claw is when a run on the page starts: straight, their long arms are 40 mm apart, 4 mm either side of a 32 mm parcel. Closed on one, each has turned about 24 degrees.
 0 The drive motors and wheels sit 4 studs forward of the frame's middle, so the robot's weight is about 21 mm behind the wheels' axle, between it and the ball caster; claw-build.test.ts checks that too, by the parts' weights.
 0 Written in the form BrickLink Studio exports, so Studio finds every part and MatPilot reads it as a Studio export (src/lib/ldraw/studio.ts): Studio's NumOfBricks lines, its names (the hub bb1142c01, the wheels 39367pb01, the medium motor 54696, the colour sensors 37308c01, the ball caster as its beam 39370 and its ball 52629) and its colours (the hub yellow; the motors and the frame medium azure; the sensors black).
 0 // The right drive motor, with two pins on its top
@@ -155,10 +156,10 @@
 1 322 -20 -250 -140 -1 0 0 0 -1 0 0 0 1 32526.dat
 0 STEP
 0 // The right finger, axle first: the axle up through the right 5-hole beam, its gear (on that beam) and a bush (under the motor), into the claw motor's turning hub; then two bushes and the finger on the axle's end
-1 16 -20 -45 -220 1 0 0 0 1 0 0 0 1 claw-right.ldr
+1 16 -20 -45 -220 0.978148 0 0.207912 0 1 0 -0.207912 0 0.978148 claw-right.ldr
 0 STEP
 0 // The left finger, axle first: the axle down through the left 13-hole beam's first hole, its gear and the left 5-hole beam; then two bushes and the finger on the axle's end
-1 16 20 -45 -220 1 0 0 0 1 0 0 0 1 claw-left.ldr
+1 16 20 -45 -220 0.978148 0 -0.207912 0 1 0 0.207912 0 0.978148 claw-left.ldr
 0 STEP
 0 // The parking sensor: two pins in the ball caster's outer holes, a black 9-hole beam across the back on them, two pins in its second hole from each end, and the distance sensor on those, looking back; its cable in port F
 1 0 -40 -70 130 0 1 0 0 0 1 1 0 0 2780.dat

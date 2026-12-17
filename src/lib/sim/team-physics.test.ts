@@ -35,7 +35,7 @@ const outline = {
   maxY: Math.max(...rects.map((r) => r.maxY)),
 };
 /** A parcel between the open fingers is this far ahead of the wheels' middle, mm (./claw.test.ts). */
-const AHEAD_MM = 56 + 3.6 + 0.5 + 16;
+const AHEAD_MM = 56 + 4.3 + 0.5 + 16;
 
 const block = (x: number, extra: Partial<Solid> = {}): Solid => ({
   id: 'g',

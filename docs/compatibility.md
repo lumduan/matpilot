@@ -1137,7 +1137,7 @@ Check 27 is the Robots page's balance note (ADR 0020, built 2026-12-03).
 
 27. Open `src/lib/ldraw/fixtures/claw-bot.ldr` on the Robots page. Under What MatPilot found,
     **Balance** should say that its weight is 20 mm behind the wheels' axle, that it stands on
-    its wheels and the ball caster, and that only stopping faster than 3833 mm/s² tips it
+    its wheels and the ball caster, and that only stopping faster than 3837 mm/s² tips it
     forward (4148 mm/s² until the robot was made sturdy on 2026-12-03; 3982 mm/s² until it was
     rebuilt from the SPIKE Prime set's parts on 2026-12-17: 21 mm behind). Then open `claw-bot-tipped.ldr` (the robot as first built): it should say
     **Balance: check it.**, and that every stop tips it forward. With the robot rebuilt as in

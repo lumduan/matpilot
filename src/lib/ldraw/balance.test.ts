@@ -88,7 +88,7 @@ describe('where a robot made from a LEGO model stands, and what tips it', () => 
     const words = balanceWords(balance, DRIVE_BASE);
     expect(words.warn).toBe(false);
     expect(words.text).toBe(
-      'Its weight is 20 mm behind the wheels’ axle, 1.3 mm to the right and 52 mm up: it stands on its wheels and the ball caster. Only stopping (or starting backward) faster than 3833 mm/s² tips it forward onto claw-right.ldr and claw-left.ldr: 5.2 times its drive base’s 733 mm/s².',
+      'Its weight is 20 mm behind the wheels’ axle, 1.3 mm to the right and 52 mm up: it stands on its wheels and the ball caster. Only stopping (or starting backward) faster than 3837 mm/s² tips it forward onto claw-right.ldr and claw-left.ldr: 5.2 times its drive base’s 733 mm/s².',
     );
   });
 

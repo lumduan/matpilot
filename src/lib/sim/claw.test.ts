@@ -37,8 +37,9 @@ const block = (extra: Partial<Solid> = {}): Solid => ({
   id: 'g',
   name: 'Block',
   shape: 'box',
-  // Between the open fingers: its back just ahead of their short arms (56 + 3.6 mm), 32 mm square.
-  xMm: 300 + 56 + 3.6 + 0.5 + 16,
+  // Between the open fingers: its back just ahead of their short arms (56 + 4.3 mm: the 2-hole
+  // beam's box, turned 12° with the finger, reaches 0.7 mm further than straight), 32 mm square.
+  xMm: 300 + 56 + 4.3 + 0.5 + 16,
   yMm: 450,
   turnDeg: 0,
   lengthMm: 32,
@@ -122,12 +123,12 @@ print("done")
     expect(result.end).toEqual({ reason: 'finished' });
     const said = result.events.filter((e) => e.kind === 'print').map((e) => e.text);
     expect(said[1]).toBe('done');
-    // The fingers' long arms stand 4.4 mm off the 32 mm block's sides: they meet its sides after
-    // about 7 degrees and squeeze it until they are held (1.5 mm in): the motor stops near −12
-    // degrees. (Near −24 until 2026-12-17: the fingers then reached 3 studs out, these 2.)
+    // The fingers, drawn open 12° each, reach 2 studs out and 4 forward (3 out until 2026-12-17):
+    // their long arms meet the 32 mm block's sides near −19 degrees and squeeze it until they are
+    // held (1.5 mm in): the motor stops near −24 degrees, as before.
     const angle = Number(said[0]!.split(' ')[1]);
-    expect(angle).toBeLessThan(-8);
-    expect(angle).toBeGreaterThan(-18);
+    expect(angle).toBeLessThan(-12);
+    expect(angle).toBeGreaterThan(-32);
     const kinds = result.physics!.contacts.map((c) => `${c.kind} ${c.what}`);
     expect(kinds).toEqual(expect.arrayContaining(['stall E', 'grip Block', 'release Block']));
     expect(kinds.indexOf('grip Block')).toBeLessThan(kinds.indexOf('release Block'));
