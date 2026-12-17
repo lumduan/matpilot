@@ -127,6 +127,7 @@ export function WatchPanel({
       data-status={state.status}
       data-playing={playing && run !== null ? 'true' : 'false'}
       data-time={Math.round(time)}
+      data-length={run?.timeMs}
     >
       <div className="learn-watch-head">
         <h2 id="learn-watch-title" className="learn-watch-title">
