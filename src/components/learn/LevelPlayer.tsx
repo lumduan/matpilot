@@ -2,7 +2,15 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 import { CodeView } from '@/components/blocks/CodeView';
 import { PythonEditPane } from '@/components/blocks/PythonEditPane';
 import { MatRun3d } from '@/components/mats/MatRun3d';
@@ -32,7 +40,7 @@ import { MAIN_TAB_NAME } from '@/lib/blocks/program-file';
 import type { GeneratedProgram } from '@/lib/blocks/generator';
 import { driveStyleOf } from '@/lib/controller/preview';
 import type { ControllerTape } from '@/lib/controller/tape';
-import { scoreSaid, timeSaid } from '@/lib/learn/check';
+import { scoreSaid, timeSaid, visitFades, visitReached } from '@/lib/learn/check';
 import { plainNamer, say, type Said } from '@/lib/learn/said';
 import { matSheet } from '@/lib/learn/mat-sheet';
 import { zoneAt } from '@/lib/learn/scene';
@@ -65,6 +73,21 @@ import { useLabelTexts, useLevelTexts } from '@/hooks/useLevelTexts';
 import { shownLevel } from '@/lib/learn/texts';
 import { videoAt } from '@/lib/videos';
 import { GuideVideoLink } from './VideoLink';
+
+const LESS_MOTION = '(prefers-reduced-motion: reduce)';
+
+/** Whether the device asks for less motion: then a visited flag is faded at once, not over time. */
+function useLessMotion(): boolean {
+  return useSyncExternalStore(
+    (change) => {
+      const query = window.matchMedia?.(LESS_MOTION);
+      query?.addEventListener('change', change);
+      return () => query?.removeEventListener('change', change);
+    },
+    () => window.matchMedia?.(LESS_MOTION).matches ?? false,
+    () => false,
+  );
+}
 
 const KIND_WORDS: Record<Level['kind'], WordKey> = {
   build: 'level.kind.build',
@@ -704,6 +727,21 @@ export function LevelPlayer({
     [run.shown, run.partners, partner, done],
   );
   useMotorSound(soundRuns, run.time, run.playing);
+  // The flags the run visits fade as it plays (the check's own rule, src/lib/learn/check.ts), and
+  // the first visit to one chimes: only as the run plays on, never when the time jumps or goes
+  // back, and once for flags reached together.
+  const lessMotion = useLessMotion();
+  const { visits, time: runTime, playing: runPlaying } = run;
+  const visited = useMemo(
+    () => (visits ? visitFades(visits, runTime, runPlaying && !lessMotion) : null),
+    [visits, runTime, runPlaying, lessMotion],
+  );
+  const chimedTo = useRef(runTime);
+  useEffect(() => {
+    const from = chimedTo.current;
+    chimedTo.current = runTime;
+    if (runPlaying && visits && visitReached(visits, from, runTime)) playEffect('flag');
+  }, [visits, runTime, runPlaying]);
   const zoneLabel = (zone: string) => {
     const label = level.scene.zones.find((each) => each.id === zone)?.label ?? zone;
     return labelTexts?.[label] ?? label;
@@ -1031,6 +1069,7 @@ export function LevelPlayer({
               robot={robot}
               picture={run.picture}
               time={run.time}
+              visited={visited}
               overlay={
                 verdict &&
                 done &&

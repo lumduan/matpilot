@@ -105,7 +105,9 @@ export default function LearnDocs() {
             the view, pinch or scroll to zoom, and drag with two fingers or the right mouse button
             to move along the mat. The view always keeps the mat in its middle, and pressing{' '}
             <strong>Whole mat</strong>, <strong>From above</strong> or{' '}
-            <strong>Follow the robot</strong> again puts it back where that view starts.
+            <strong>Follow the robot</strong> again puts it back where that view starts. A flag the
+            level asks the robot to pass fades and gets a green tick once the robot’s middle has
+            been over it, with a short chime the first time, so you can see which flags are done.
           </li>
           <li>
             When the run ends, a sign over the robot says <strong>Success!</strong> in green, or{' '}
@@ -154,10 +156,11 @@ export default function LearnDocs() {
               <Icon name="sound" /> Sounds:
             </strong>{' '}
             a block clicks as it snaps into place, a turn’s dial clicks like a knob, a speed revs,
-            Run beeps, and a pass or a try again has its own short sound. While the run plays, you
-            hear the robot’s motors, higher as they go faster. <strong>Motor sound</strong>, beside
-            Watch again and the speeds, mutes the motors; the loudspeaker in the top bar switches
-            the block sounds and the motors on or off for this browser.
+            Run beeps, a flag reached chimes, and a pass or a try again has its own short sound.
+            While the run plays, you hear the robot’s motors, higher as they go faster.{' '}
+            <strong>Motor sound</strong>, beside Watch again and the speeds, mutes the motors; the
+            loudspeaker in the top bar switches the block sounds and the motors on or off for this
+            browser.
           </li>
           <li>
             <strong>Kinds of level:</strong> build a program; fix the bug in one; and predict, where

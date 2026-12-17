@@ -559,6 +559,20 @@ export interface RunViewSetup {
    * the run reaches it.
    */
   readonly ghost?: { readonly marks: readonly { readonly xMm: number; readonly yMm: number }[] };
+  /**
+   * Pictures laid flat on the mat over these rectangles (MAT frame, mm), each shown as much as
+   * `show` says: a Learn level's flags, faded and ticked once the robot has visited them.
+   */
+  readonly overlays?: readonly MatOverlay[];
+}
+
+/** A picture laid flat on the mat over a rectangle (MAT frame, mm: its bottom-left corner). */
+export interface MatOverlay {
+  readonly xMm: number;
+  readonly yMm: number;
+  readonly widthMm: number;
+  readonly heightMm: number;
+  readonly picture: HTMLCanvasElement;
 }
 
 /** The ghost's colour (where the robot thought it was), and its marks' (a line put it right). */
@@ -626,6 +640,8 @@ export interface RunView {
     partners?: readonly PartnerPose[],
     /** Where the robot thought it was (`RunViewSetup.ghost`). */
     ghost?: GhostPose | null,
+    /** How much of each overlay (`RunViewSetup.overlays`) shows, 0 (none) to 1; none if absent. */
+    overlays?: readonly number[] | null,
   ) => void;
   /**
    * Turns the ruler on (taps on the mat place its two ends, and `onMeasure` hears what they
@@ -734,6 +750,37 @@ export async function createRunView(
   floor.rotation.x = -Math.PI / 2;
   floor.position.set(W / 2, 0, -H / 2);
   scene.add(floor);
+  // The overlays: lit as the floor is, a hair above it, hidden until `show` shows them.
+  const overlays = (setup.overlays ?? []).map((overlay) => {
+    const texture = new THREE.CanvasTexture(overlay.picture);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 4;
+    const material = new THREE.MeshStandardMaterial({
+      map: texture,
+      roughness: 0.95,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -4,
+    });
+    const mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(overlay.widthMm, overlay.heightMm),
+      material,
+    );
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.set(
+      overlay.xMm + overlay.widthMm / 2,
+      0.4,
+      -(overlay.yMm + overlay.heightMm / 2),
+    );
+    mesh.visible = false;
+    scene.add(mesh);
+    return mesh;
+  });
+  /** Things lying flat on the mat: they take shadows, as the floor does, but cast none. */
+  const flat = new Set<object>([floor, ...overlays]);
   if (setup.whole) {
     // A Learn level's town (ADR 0022): a sky behind it, and the mat on a light wooden table.
     // The sun stays white, so the mat stays the white of paper, as the colour sensor sees it.
@@ -1094,9 +1141,9 @@ export async function createRunView(
       far: size * 4,
     });
     sun.shadow.camera.updateProjectionMatrix();
-    floor.receiveShadow = true;
+    for (const mesh of flat) (mesh as InstanceType<typeof THREE.Mesh>).receiveShadow = true;
     scene.traverse((object) => {
-      if ((object as Partial<InstanceType<typeof THREE.Mesh>>).isMesh && object !== floor) {
+      if ((object as Partial<InstanceType<typeof THREE.Mesh>>).isMesh && !flat.has(object)) {
         object.castShadow = true;
       }
     });
@@ -1273,7 +1320,12 @@ export async function createRunView(
   canvas.addEventListener('pointerup', onUp);
 
   return {
-    show: (pose, objects, parts, partners, ghostPose) => {
+    show: (pose, objects, parts, partners, ghostPose, shown) => {
+      overlays.forEach((mesh, i) => {
+        const share = Math.max(0, Math.min(1, shown?.[i] ?? 0));
+        mesh.visible = share > 0;
+        mesh.material.opacity = share;
+      });
       if (ghost) {
         const at = ghostPose?.pose ?? null;
         ghost.group.visible = at !== null;
@@ -1351,6 +1403,10 @@ export async function createRunView(
         mesh.geometry?.dispose();
       });
       floorMaterial.map?.dispose();
+      for (const mesh of overlays) {
+        mesh.material.map?.dispose();
+        mesh.material.dispose();
+      }
       renderer.dispose();
     },
   };

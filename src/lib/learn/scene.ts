@@ -168,12 +168,48 @@ function segmentDistance(
   return Math.hypot(px - (a[0] + t * dx), py - (a[1] + t * dy));
 }
 
+/** How much of its colour a faded zone keeps (a flag the robot has passed): about 2 in 5. */
+export const FADED_SHARE = 0.4;
+
+/** A zone's colour faded: `FADED_SHARE` of it over the mat's white. */
+export function fadedRgb(colour: SceneColour): readonly [number, number, number] {
+  const rgb = SCENE_RGB[colour];
+  const mix = (k: 0 | 1 | 2) => Math.round(MAT_RGB[k] + (rgb[k] - MAT_RGB[k]) * FADED_SHARE);
+  return [mix(0), mix(1), mix(2)];
+}
+
+/**
+ * The part of the mat a zone covers, as a mat of its own with the zone's bottom-left corner at
+ * the origin: every zone and road moved with it, so its picture (`scenePixels`) is the mat's
+ * picture there. No grid: the zone covers it.
+ */
+export function sceneUnder(scene: Scene, zone: Zone): Scene {
+  return {
+    ...scene,
+    widthMm: zone.widthMm,
+    heightMm: zone.heightMm,
+    grid: false,
+    zones: scene.zones.map((each) => ({
+      ...each,
+      xMm: each.xMm - zone.xMm,
+      yMm: each.yMm - zone.yMm,
+    })),
+    roads: scene.roads.map((road) => ({
+      ...road,
+      points: road.points.map(([x, y]) => [x - zone.xMm, y - zone.yMm] as const),
+    })),
+  };
+}
+
+const NONE: ReadonlySet<string> = new Set();
+
 /**
  * The mat's picture, `perMm` pixels per millimetre, row 0 at the mat's top: white, then the
  * zones, then the roads over them. Each pixel takes the colour at its middle. Parcels and blocks
- * are not drawn: they stand on the mat.
+ * are not drawn: they stand on the mat. The zones whose ids are in `faded` are drawn faded
+ * (`fadedRgb`): only for the eye, never for the robot's sensors.
  */
-export function scenePixels(scene: Scene, perMm = 1): MatPixels {
+export function scenePixels(scene: Scene, perMm = 1, faded: ReadonlySet<string> = NONE): MatPixels {
   const width = Math.max(1, Math.round(scene.widthMm * perMm));
   const height = Math.max(1, Math.round(scene.heightMm * perMm));
   const data = new Uint8ClampedArray(width * height * 4);
@@ -213,8 +249,9 @@ export function scenePixels(scene: Scene, perMm = 1): MatPixels {
       zone.yMm,
       zone.yMm + zone.heightMm,
     );
+    const rgb = faded.has(zone.id) ? fadedRgb(zone.colour) : SCENE_RGB[zone.colour];
     for (let row = r0; row <= r1; row += 1) {
-      for (let col = c0; col <= c1; col += 1) paint(col, row, SCENE_RGB[zone.colour]);
+      for (let col = c0; col <= c1; col += 1) paint(col, row, rgb);
     }
   }
   for (const road of scene.roads) {
