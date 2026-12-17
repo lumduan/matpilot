@@ -399,8 +399,11 @@ entry in [NOTICE](NOTICE).
     ([ADR 0032](docs/adr/0032-cloudflare-pages.md)): the `_headers` file Cloudflare Pages reads,
     made by `scripts/pages-headers.mjs` from `docker/security-headers.conf` and nginx's cache rules
     (`headers.ts`, which imports nothing), checked by `scripts/verify-export.mjs` (check 8) and
-    left out of the offline copy. CI deploys `out/` to Pages: `main` to production, a pull request
-    from this repository to a preview link of its own (`.github/workflows/ci.yml`, job `deploy`).
+    left out of the offline copy. CI deploys `out/` to Pages: `main` to production, `dev` to the
+    dev site https://dev.matpilot.pages.dev, a pull request from this repository to a preview link
+    of its own (`.github/workflows/ci.yml`, job `deploy`). **Work goes to `dev`** (a pull request's
+    base is `dev`); `dev` is merged into `main` only on the maintainer's OK
+    ([ADR 0032](docs/adr/0032-cloudflare-pages.md) D6).
 - `src/hooks/`: the only React code that creates or calls `src/lib/` objects with side effects
   (the hub probe, the compatibility check, the hub connection in `useHubRunner`, live device
   values in `useLiveDevices`, the block editor in `useBlocksEditor`, blocks handed over from the

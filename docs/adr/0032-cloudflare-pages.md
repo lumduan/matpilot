@@ -4,6 +4,8 @@
   project review's H2), read it before anything changed, and accepted it ("อ่านแล้ว ok", "read
   it, OK") the same day. The questions under "Open, for the maintainer" stay open for ADR 0030.
   ➡️ **Switched 2026-12-15, 21:30 ICT:** matpilot.org is served by Pages (D4 step 2).
+  ➡️ **Amended 2026-12-17, D6:** a dev site, https://dev.matpilot.pages.dev, comes before
+  production; the maintainer chose it ("เอาแบบนี้", "this way"), and no dev site by IP.
 - Date: 2026-12-15
 - Builds on:
   - [ADR 0002](0002-static-export-no-server-features.md): the site is a static export that must
@@ -90,7 +92,7 @@ its own that runs none of the repository's code. The other actions stay pinned b
 creates the Pages project on its first run.
 
 - **A merge to `main` goes live**, about a minute or two after CI is green. Nothing is built on
-  VM 103.
+  VM 103. ➡️ Since D6 (2026-12-17), changes reach `main` only from `dev`, on the maintainer's OK.
 - **Every pull request from a branch of this repository gets a preview link** of its own, posted
   on the pull request, to try a change on a phone before it is merged. Pull requests from forks
   get no secrets and so no preview.
@@ -166,6 +168,30 @@ for a page that is not there. The e2e checks run against the preview link before
 - **Videos over 25 MiB** (the maintainer plans clips of about 10 minutes on technology that fits
   the lessons, such as how a self-driving car works) **go on YouTube**, MatPilot's channel. A
   link opens them there: no embedded player, so nothing from another origin is loaded.
+
+### D6. A dev site before production (the maintainer's choice, 2026-12-17)
+
+The maintainer asked why the site has no dev copy apart from production: until now a merge to
+`main` went live at once, so they met a change only after it was on matpilot.org. They chose a dev
+site on Cloudflare Pages ("เอาแบบนี้", "this way") over one served by IP from VM 103 ("ไม่ต้องแล้ว",
+"not needed").
+
+- **A branch `dev`.** Work is merged into `dev`, not `main`: a pull request's base is `dev`. A push
+  to `dev` deploys, as a push to `main` does, to Pages' branch address for it,
+  **https://dev.matpilot.pages.dev** (`.github/workflows/ci.yml`, job `deploy`).
+- **The maintainer tries it there**, on a phone or a computer, with a real hub.
+- **On their OK, `dev` is merged into `main`** by a pull request from `dev` (a merge commit), and
+  `main` goes live on matpilot.org as before. Nothing reaches `main` without that OK.
+- **Pull requests still get their own preview links**, to try one change by itself.
+- **Not by IP.** A plain-HTTP address such as VM 103's `http://192.168.1.13:3301` is not a secure
+  context, so Web Bluetooth, Web Serial (the hub by USB) and the service worker (the offline copy,
+  installing the app) do not work there; it is also reachable only at home. The dev site has
+  HTTPS and works anywhere.
+  VM 103's `preview` stays as D4 says (the way back until 2026-12-22), and as the site the lesson
+  clips are recorded from.
+- `dev` is another origin, like a preview: its stars, programs and offline copy are its own.
+- The Pages project's production branch stays `main`. `dev.matpilot.org` could point at the dev site
+  later; that is a step in Cloudflare's dashboard, the maintainer's.
 
 ## Open, for the maintainer
 
@@ -246,3 +272,9 @@ D16 for made levels ([ADR 0034](0034-links-to-our-own-videos.md)).
    were checked from the home server at 11:36.
 6. A week later: the home server's copy becomes the test copy only. `CLAUDE.md`, the README,
    `docs/architecture.md` and the roadmap say where the site lives and how it deploys.
+7. D6, the dev site (2026-12-17):
+   - CI deploys a push to `dev` to https://dev.matpilot.pages.dev;
+   - the branch `dev` is made from `main`;
+   - work's pull requests target `dev`;
+   - `dev` goes into `main` on the maintainer's OK.
+   - `CLAUDE.md` says so.

@@ -87,6 +87,10 @@ Before opening a pull request, run the same steps as CI:
 pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build
 ```
 
+Open the pull request against the `dev` branch, not `main`. A merge into `dev` goes to the dev
+site, https://dev.matpilot.pages.dev; `dev` is merged into `main` (matpilot.org) once the
+maintainer has tried it there ([ADR 0032](docs/adr/0032-cloudflare-pages.md) D6).
+
 ## Tests
 
 Put pure logic (parsing, decoding, classification, state machines) behind functions in `src/lib/`
