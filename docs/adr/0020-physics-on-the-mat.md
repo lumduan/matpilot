@@ -487,6 +487,11 @@ The simulation now turns a robot's moving parts and lets a claw grip.
     axle and to each other by axle holes (below). Straight parts still keep the boxes right.
   - A child's claw made with L-shaped beams has the same problem until those parts get their
     convex pieces (D5's later step).
+  - ➡️ **2026-12-17:** the example's fingers are L-shaped beams again, because the SPIKE Prime set
+    has no thin liftarms. The 3 × 5 L-shaped beam (32526) is now a box along each arm, from a
+    table checked against its holes (`BEAM_ARMS` in `src/lib/ldraw/moving.ts`). D5's later step,
+    pieces for every bent part from the library script, is still to come. See
+    [The example robot from the SPIKE Prime set](#the-example-robot-from-the-spike-prime-set-2026-12-17).
 - **A claw that closes on nothing never stalls on the page.** The moving parts do not meet each
   other or the robot's body (an axle passes through the beam that holds it), so nothing stops
   fingers that meet. Give such a move a number of degrees instead.
@@ -599,6 +604,8 @@ build steps. See [The whole example robot, pinned](#the-whole-example-robot-pinn
   - A thin 5-hole liftarm (11478) reaches 4 studs forward.
   - A 2-stud axle (32062) through both their end axle holes joins them.
   - Straight parts keep the boxes right (D5).
+  - ➡️ **Replaced on 2026-12-17** (the SPIKE Prime set has none of these three parts): a 2-hole
+    beam and an L-shaped beam joined by a pin. See [The example robot from the SPIKE Prime set](#the-example-robot-from-the-spike-prime-set-2026-12-17).
 - **Counts:**
   - 35 parts (there were 24) and 20 shapes.
   - 431.0 g, every part with its BrickLink figure. The seven new parts' figures were looked up on
@@ -1060,6 +1067,10 @@ it may come out"). A red arrow in their picture pointed at the right finger's ax
     - the left one (now a 7-stud axle) in the left front beam's first hole and in its own 3-hole
       beam under the gears.
   - The two 3-hole beams hang under the front beams, each on a long pin.
+  - ➡️ **Not stiff enough, found when the maintainer built it on 2026-12-17:** each 3-hole beam
+    swung about its one long pin, the axles spread and the gears slipped. Each axle now turns in
+    a 5-hole beam on two long pins, the two tied by a 3-hole beam across. See
+    [The example robot from the SPIKE Prime set](#the-example-robot-from-the-spike-prime-set-2026-12-17).
   - Each gear sits on its beam under the gears, so its axle cannot slide down. Going up, the
     right one's bush meets the motor's hub, and the left gear meets the left front beam.
   - The axles are held 16 mm apart at two heights, so the gears stay in mesh.
@@ -1121,6 +1132,8 @@ overlaps are the ones listed for the pinned robot, and the two gears' teeth).
   bush against the motor's hub.
 - Whether each beam under the gears, held by one long pin and the axle, is stiff enough when the
   claw squeezes. The long pin crosses an empty stud: the gears' layer.
+  - ➡️ **Answered 2026-12-17: it was not** (the gears slipped). See
+    [The example robot from the SPIKE Prime set](#the-example-robot-from-the-spike-prime-set-2026-12-17).
 - The beams under the gears are 40 mm above the floor, as tall as the course's parcels: a parcel
   pulled right back between the fingers would touch them. The Learn levels and the grip test still
   pass.

@@ -78,10 +78,17 @@ function partBoxes(model: LdrawModel, index: number): Box[] {
   if (/^Technic Beam\b/.test(title(part.name)) && holes.length > 0) {
     return holes.map((hole) => {
       const along = sub(hole.b, hole.a);
-      const k = [0, 1, 2].reduce((best, i) => (Math.abs(along[i]!) > Math.abs(along[best]!) ? i : best), 0);
-      const half: Vec3 = [CELL_HALF, CELL_HALF, CELL_HALF];
-      half[k] = Math.abs(along[k]!) / 2;
-      return { centre: toWorld(scale(add(hole.a, hole.b), 0.5)), axes: [turn(E[0]), turn(E[1]), turn(E[2])], half };
+      const k = [0, 1, 2].reduce(
+        (best, i) => (Math.abs(along[i]!) > Math.abs(along[best]!) ? i : best),
+        0,
+      );
+      const depth = Math.abs(along[k]!) / 2;
+      const half: Vec3 = [0, 1, 2].map((i) => (i === k ? depth : CELL_HALF)) as unknown as Vec3;
+      return {
+        centre: toWorld(scale(add(hole.a, hole.b), 0.5)),
+        axes: [turn(E[0]), turn(E[1]), turn(E[2])],
+        half,
+      };
     });
   }
   const box = partBox(part.name, table);
@@ -134,16 +141,23 @@ export function pinOrder(model: LdrawModel): PinCheck[] {
         lead === 1 ? t.from - COLLAR : COLLAR - t.to;
       const wrong = placed.filter((t) => !leading(t.from, t.to));
       if (wrong.length > 0) {
-        reasons.push(`${lead === 1 ? '+X' : '−X'} end first: ${wrong.map((t) => label(t.part)).join(', ')} on the other side`);
+        reasons.push(
+          `${lead === 1 ? '+X' : '−X'} end first: ${wrong.map((t) => label(t.part)).join(', ')} on the other side`,
+        );
         continue;
       }
       // Parts put on later: on the trailing side, or beyond the parts in place on the leading
       // side; nearer the collar first.
       const furthest = Math.max(0, ...placed.map((t) => fromCollar(t)));
       const stuck = later.filter((t) => leading(t.from, t.to) && fromCollar(t) < furthest);
-      const sides = [later.filter((t) => leading(t.from, t.to)), later.filter((t) => !leading(t.from, t.to))];
+      const sides = [
+        later.filter((t) => leading(t.from, t.to)),
+        later.filter((t) => !leading(t.from, t.to)),
+      ];
       const outOfOrder = sides.flatMap((side) => {
-        const byDistance = [...side].sort((x, y) => Math.abs(fromCollar(x)) - Math.abs(fromCollar(y)));
+        const byDistance = [...side].sort(
+          (x, y) => Math.abs(fromCollar(x)) - Math.abs(fromCollar(y)),
+        );
         return byDistance.filter((t, i) => i > 0 && t.part < byDistance[i - 1]!.part);
       });
       if (stuck.length > 0 || outOfOrder.length > 0) {
@@ -153,7 +167,12 @@ export function pinOrder(model: LdrawModel): PinCheck[] {
         continue;
       }
       if (placed.length === 0) {
-        return { pin, name: shaft.name, ok: true, how: `into ${later.length > 0 ? label(later[0]!.part) : 'nothing'} in the hand first` };
+        return {
+          pin,
+          name: shaft.name,
+          ok: true,
+          how: `into ${later.length > 0 ? label(later[0]!.part) : 'nothing'} in the hand first`,
+        };
       }
       // The way in: from the collar back along the trailing side, as far as the pin travels.
       const travel = lead === 1 ? long - COLLAR : COLLAR;
@@ -168,7 +187,9 @@ export function pinOrder(model: LdrawModel): PinCheck[] {
         }
       }
       if (blocked.size > 0) {
-        reasons.push(`${lead === 1 ? '+X' : '−X'} end first: ${[...blocked].map(label).join(', ')} in the way`);
+        reasons.push(
+          `${lead === 1 ? '+X' : '−X'} end first: ${[...blocked].map(label).join(', ')} in the way`,
+        );
         continue;
       }
       return {

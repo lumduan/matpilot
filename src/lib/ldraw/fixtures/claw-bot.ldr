@@ -94,7 +94,7 @@
 1 1 20 -130 -180 0 1 0 1 0 0 0 0 -1 6558.dat
 1 1 20 -130 -160 0 1 0 1 0 0 0 0 -1 6558.dat
 0 STEP
-0 // Two magenta 5-hole beams on those long pins, one hole below the 13-hole beams: each on two pins, so it cannot swing
+0 // Two magenta 5-hole beams on those long pins, a stud below the 13-hole beams, where the gears go between: each on two pins, so it cannot swing
 1 26 -20 -110 -200 1 0 0 0 1 0 0 0 1 32316.dat
 1 26 20 -110 -200 1 0 0 0 1 0 0 0 1 32316.dat
 0 STEP
@@ -125,7 +125,7 @@
 1 0 40 -70 -140 1 0 0 0 0 -1 0 1 0 37308c01.dat
 1 0 -40 -70 -140 1 0 0 0 0 -1 0 1 0 37308c01.dat
 0 STEP
-0 // The claw motor upside down in front of the hub, on the right 13-hole beam: a pin in the right one of the two holes in its back end first, then slide the motor back so the pin goes into the hub's front
+0 // The claw motor upside down in front of the hub, on the right 13-hole beam: a pin in the hole of its back end on the robot's right first, then slide the motor back so the pin goes into the hub's front
 1 0 -40 -210 -70 0 1 0 0 0 1 1 0 0 2780.dat
 1 322 -20 -210 -220 -1 0 0 0 -1 0 0 0 1 54696.dat
 0 STEP
@@ -187,7 +187,7 @@
 0 Author: MatPilot
 0 NumOfBricks:  7
 0 Origin on the axle; it turns about the axle (LDraw Y). The yellow 7-stud axle turns in the left 13-hole beam's first hole and in the left 5-hole beam under the gears; its gear sits between the two beams, which keeps it from sliding either way. Its gear is turned half a tooth so the teeth mesh. The finger is built as the right one, mirrored.
-0 // Its axle first, with its gear and a bush: down through the left 13-hole beam's first hole, the gear between that beam and the left 5-hole beam, and through the 5-hole beam
+0 // Its axle first, with its gear: down through the left 13-hole beam's first hole, the gear between that beam and the left 5-hole beam, and through the 5-hole beam
 1 14 0 -45 0 0 1 0 1 0 0 0 0 -1 44294.dat
 1 71 0 -85 0 0.980785 -0.19509 0 0 0 1 -0.19509 -0.980785 0 94925.dat
 0 STEP

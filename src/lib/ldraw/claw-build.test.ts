@@ -74,7 +74,11 @@ const named = (name: string) => namedIn(model, name);
 const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const size = (a: Vec3) => Math.hypot(a[0], a[1], a[2]);
 /** The middle of a hole, from its two ends. */
-const scaleHalf = (a: Vec3, b: Vec3): Vec3 => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+const scaleHalf = (a: Vec3, b: Vec3): Vec3 => [
+  (a[0] + b[0]) / 2,
+  (a[1] + b[1]) / 2,
+  (a[2] + b[2]) / 2,
+];
 
 /**
  * Where the pins and axles that hold a part to the rest of the robot pass through it: those that
@@ -184,10 +188,17 @@ describe('the example claw robot, as a build', () => {
       max: [Math.max(...run.map((c) => c[0])) + 9, 10, Math.max(...run.map((c) => c[2])) + 9],
     });
     const arms = BEAM_ARMS['32526']!;
-    expect(arms).toEqual([around(ell.filter((c) => c[0] === 0)), around(ell.filter((c) => c[2] === 80))]);
+    expect(arms).toEqual([
+      around(ell.filter((c) => c[0] === 0)),
+      around(ell.filter((c) => c[2] === 80)),
+    ]);
     const whole = partBox('32526', realBoxTable())!;
-    expect([0, 1, 2].map((k) => Math.min(...arms.map((arm) => arm.min[k]!)))).toEqual([...whole.min]);
-    expect([0, 1, 2].map((k) => Math.max(...arms.map((arm) => arm.max[k]!)))).toEqual([...whole.max]);
+    expect([0, 1, 2].map((k) => Math.min(...arms.map((arm) => arm.min[k]!)))).toEqual([
+      ...whole.min,
+    ]);
+    expect([0, 1, 2].map((k) => Math.max(...arms.map((arm) => arm.max[k]!)))).toEqual([
+      ...whole.max,
+    ]);
     // The medium motor's turning hub: an axle hole 20 LDU deep where its shaft comes out.
     const motor = knownPart('54696')!.part;
     if (motor.kind !== 'motor') throw new Error('54696 is not a motor');
@@ -244,7 +255,9 @@ describe('the example claw robot, as a build', () => {
           }
         }
         for (const index of parts) {
-          const on = own.filter((s) => turning.has(s.part) && s.through.some((t) => t.part === index));
+          const on = own.filter(
+            (s) => turning.has(s.part) && s.through.some((t) => t.part === index),
+          );
           if (on.length >= 2) grew = turns(index) || grew;
         }
       }
@@ -382,11 +395,14 @@ describe('the example claw robot, as a build', () => {
       const [a, b] = pins.filter((pin) => pin.name === '6558');
       expect(size(sub(a!.a, b!.a))).toBeCloseTo(20, 6);
     }
-    expect(pinsInto(across!).map((pin) => pin.through.map((t) => t.part).filter((i) => i !== across)))
-      .toEqual(under.map((beam) => [beam]));
+    expect(
+      pinsInto(across!).map((pin) => pin.through.map((t) => t.part).filter((i) => i !== across)),
+    ).toEqual(under.map((beam) => [beam]));
     // The two axles turn 2 studs (40 LDU) apart above the gears and below them.
     const [right, left] = fingers.map((finger) =>
-      shafts.find((s) => s.kind === 'axle' && inFinger(finger, s.part) && throughPoint(s.part, finger.t))!,
+      shafts.find(
+        (s) => s.kind === 'axle' && inFinger(finger, s.part) && throughPoint(s.part, finger.t),
+      )!,
     );
     expect(Math.abs(right!.a[0] - left!.a[0])).toBe(40);
     expect(right!.a[2]).toBe(left!.a[2]);
@@ -405,7 +421,10 @@ describe('the example claw robot, as a build', () => {
     const hub = named('45601')[0]!;
     const motor = named('54696')[0]!;
     const back = shafts.find(
-      (s) => s.kind === 'pin' && s.through.some((t) => t.part === hub) && s.through.some((t) => t.part === motor),
+      (s) =>
+        s.kind === 'pin' &&
+        s.through.some((t) => t.part === hub) &&
+        s.through.some((t) => t.part === motor),
     )!;
     expect(back.part).toBe(motor - 1);
     expect(pinOrder(model).find((each) => each.pin === back.part)).toMatchObject({ ok: true });
@@ -415,12 +434,16 @@ describe('the example claw robot, as a build', () => {
     const beam = text.split('\n').find((line) => / 0 -150 140 .* 32525\.dat$/.test(line))!;
     const pins = text.split('\n').filter((line) => / -150 140 .* 6558\.dat$/.test(line));
     expect(pins).toHaveLength(2);
-    const late = readLdraw(text.replace(`${beam}\n`, '').replace(pins[1]!, `${pins[1]!}\n${beam}`), 'late.ldr');
+    const late = readLdraw(
+      text.replace(`${beam}\n`, '').replace(pins[1]!, `${pins[1]!}\n${beam}`),
+      'late.ldr',
+    );
     if (!late.ok) throw new Error(late.message);
-    expect(pinOrder(late.model).filter((each) => !each.ok).map((each) => each.name)).toEqual([
-      '6558',
-      '6558',
-    ]);
+    expect(
+      pinOrder(late.model)
+        .filter((each) => !each.ok)
+        .map((each) => each.name),
+    ).toEqual(['6558', '6558']);
   });
 
   it('is built from the SPIKE Prime set’s parts, in its colours, within its counts, but for two gears', () => {
