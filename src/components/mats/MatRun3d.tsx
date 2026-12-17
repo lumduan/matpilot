@@ -2,8 +2,8 @@
 
 import type { ReactNode } from 'react';
 import { useLdrawBoxes } from '@/hooks/useLdrawBoxes';
-import { useRunView3d } from '@/hooks/useRunView3d';
-import type { CameraView, Measured, Prop, RulerSnap } from '@/lib/ldraw/view3d';
+import { useRunView3d, type LearnView } from '@/hooks/useRunView3d';
+import type { CameraView, Measured } from '@/lib/ldraw/view3d';
 import type { Mat } from '@/lib/mats/mat';
 import type { RobotProfile } from '@/lib/robots/profile';
 import type { SimResult } from '@/lib/sim/runner';
@@ -24,6 +24,7 @@ export function MatRun3d({
   cameraAsked,
   onMeasure,
   partners,
+  visited,
   overlay,
 }: {
   result: SimResult;
@@ -32,11 +33,7 @@ export function MatRun3d({
   picture: ImageBitmap | null;
   time: number;
   /** A Learn level's view (ADR 0022): the whole mat, its parcels' colours and its town. */
-  learn?: {
-    readonly colours: Readonly<Record<string, number>>;
-    readonly props: readonly Prop[];
-    readonly snaps: readonly RulerSnap[];
-  };
+  learn?: LearnView;
   /** Where a Learn level's view looks from. */
   cameraView?: CameraView;
   /** Counts the presses of the view buttons: pressing the chosen one again puts the camera back. */
@@ -45,6 +42,8 @@ export function MatRun3d({
   onMeasure?: ((measured: Measured | null) => void) | null;
   /** A team's other robots' runs (ADR 0026): robot B beside robot A, each with its ring. */
   partners?: readonly SimResult[];
+  /** How faded each of `learn.flags` is now, 0 to 1: the flags the run has visited. */
+  visited?: readonly number[] | null;
   /** Shown over the view: a Learn level's Success or Try again. */
   overlay?: ReactNode;
 }) {
@@ -71,9 +70,20 @@ export function MatRun3d({
     onMeasure ?? null,
     partners,
     cameraAsked,
+    visited ?? null,
   );
+  // The flags shown visited, for the end-to-end checks (scripts/e2e/learn_visited_flags.py).
+  const visitedIds = (learn?.flags?.zones ?? [])
+    .filter((_, i) => (visited?.[i] ?? 0) > 0)
+    .map((zone) => zone.id)
+    .join(' ');
   return (
-    <div className="mat-view mat-view-3d" data-testid="mat-3d" data-status={state.status}>
+    <div
+      className="mat-view mat-view-3d"
+      data-testid="mat-3d"
+      data-status={state.status}
+      data-visited={learn?.flags ? visitedIds : undefined}
+    >
       <canvas ref={canvasRef} className="mat-3d-canvas" aria-label={words('matrun.3d.label')} />
       {(state.status === 'loading' || state.status === 'off') && (
         <p className="mat-3d-note">{words('matrun.3d.drawing')}</p>

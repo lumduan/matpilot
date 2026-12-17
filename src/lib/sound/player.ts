@@ -91,6 +91,8 @@ const REPEAT_GAP: Partial<Record<Effect, number>> = {
   place: 0.05,
   // Several blocks taken away at once (a shared variable's) crumple once.
   remove: 0.08,
+  // Flags reached together, or one after another in a moment, chime once.
+  flag: 0.15,
 };
 const lastPlayed = new Map<Effect, number>();
 

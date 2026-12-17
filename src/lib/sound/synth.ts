@@ -7,8 +7,12 @@
  * them into a pretend context (`synth.test.ts`).
  */
 
-/** The effects: putting blocks together, a dial's click, a choice, Run, a pass, a try again. */
-export type Effect = 'snap' | 'place' | 'remove' | 'tick' | 'select' | 'start' | 'success' | 'fail';
+/**
+ * The effects: putting blocks together, a dial's click, a choice, Run, a flag reached as a run
+ * plays, a pass, a try again.
+ */
+export type Effect =
+  'snap' | 'place' | 'remove' | 'tick' | 'select' | 'start' | 'flag' | 'success' | 'fail';
 
 export const EFFECTS: readonly Effect[] = [
   'snap',
@@ -17,6 +21,7 @@ export const EFFECTS: readonly Effect[] = [
   'tick',
   'select',
   'start',
+  'flag',
   'success',
   'fail',
 ];
@@ -250,6 +255,25 @@ export function playRecipe(
           peak: 0.12,
         });
       }
+      return;
+    case 'flag':
+      // A flag reached as the run plays: a small chime, two quick notes up a fourth, the second
+      // ringing a little. Lighter and shorter than a pass, so a pass still sounds like the end.
+      for (const [start, frequency, decay, peak] of [
+        [0, 1174.66, 0.08, 0.13],
+        [0.07, 1567.98, 0.32, 0.16],
+      ] as const) {
+        tone(context, out, at, { type: 'triangle', frequency, start, attack: 0.004, decay, peak });
+      }
+      // A soft shine over the second note.
+      tone(context, out, at, {
+        type: 'sine',
+        frequency: 3135.96,
+        start: 0.07,
+        attack: 0.006,
+        decay: 0.2,
+        peak: 0.035,
+      });
       return;
     case 'success':
       // Passed: four bright notes going up, the last one ringing.

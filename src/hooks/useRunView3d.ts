@@ -5,7 +5,16 @@ import { readLdraw } from '@/lib/ldraw/model';
 import { LDCONFIG_URL, packModel } from '@/lib/ldraw/pack';
 import type { BoxTable } from '@/lib/ldraw/parts';
 import { robotFromModel } from '@/lib/ldraw/robot-from-model';
-import type { CameraView, Measured, Prop, RulerSnap, RunView } from '@/lib/ldraw/view3d';
+import type {
+  CameraView,
+  MatOverlay,
+  Measured,
+  Prop,
+  RulerSnap,
+  RunView,
+} from '@/lib/ldraw/view3d';
+import type { Scene, Zone } from '@/lib/learn/scene';
+import { visitedPicture } from '@/lib/learn/scene-picture';
 import { solidsOfMat, type Mat } from '@/lib/mats/mat';
 import type { RobotProfile } from '@/lib/robots/profile';
 import { footprint } from '@/lib/robots/shape';
@@ -23,6 +32,34 @@ import { poseAt } from './useMatRun';
 
 /** No other robots: one robot on the mat. */
 const NO_PARTNERS: readonly SimResult[] = [];
+
+/** A Learn level's view (ADR 0022): the whole mat, its parcels' colours and its town. */
+export interface LearnView {
+  readonly colours: Readonly<Record<string, number>>;
+  readonly props: readonly Prop[];
+  readonly snaps: readonly RulerSnap[];
+  /**
+   * The zones its "visit" goals name (src/lib/learn/check.ts `visitZones`), on this mat: each is
+   * faded and ticked as the run visits it (`visited`).
+   */
+  readonly flags?: { readonly scene: Scene; readonly zones: readonly Zone[] };
+}
+
+/** Each flag's faded picture, laid over it; none where the browser cannot draw them. */
+function flagOverlays(flags: LearnView['flags']): MatOverlay[] {
+  if (!flags) return [];
+  try {
+    return flags.zones.map((zone) => ({
+      xMm: zone.xMm,
+      yMm: zone.yMm,
+      widthMm: zone.widthMm,
+      heightMm: zone.heightMm,
+      picture: visitedPicture(flags.scene, zone),
+    }));
+  } catch {
+    return [];
+  }
+}
 
 export type RunView3dState =
   | { readonly status: 'off' }
@@ -68,11 +105,7 @@ export function useRunView3d(
   boxes: BoxTable | null | undefined,
   time: number,
   /** A Learn level's view (ADR 0022): the whole mat, its parcels' colours and its town. */
-  learn?: {
-    readonly colours: Readonly<Record<string, number>>;
-    readonly props: readonly Prop[];
-    readonly snaps: readonly RulerSnap[];
-  },
+  learn?: LearnView,
   /** Where a Learn level's view looks from. */
   cameraView: CameraView = 'whole',
   /** The ruler (a Learn level): told what it measures, or `null` when it is off. */
@@ -84,6 +117,11 @@ export function useRunView3d(
    * the camera back where that view starts, after the child has turned and zoomed it.
    */
   cameraAsked = 0,
+  /**
+   * How faded each of `learn.flags` is at `time`, 0 to 1 (src/lib/learn/check.ts `visitFades`);
+   * `null`: none is.
+   */
+  visited: readonly number[] | null = null,
 ) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const viewRef = useRef<RunView | null>(null);
@@ -148,6 +186,7 @@ export function useRunView3d(
           : {}),
         ...(partners.length > 0 ? { partners: partners.length } : {}),
         ...(trace ? { ghost: { marks: trace.fixes.map(({ xMm, yMm }) => ({ xMm, yMm })) } } : {}),
+        ...(learn?.flags ? { overlays: flagOverlays(learn.flags) } : {}),
       });
       if (!live) {
         view.dispose();
@@ -204,9 +243,16 @@ export function useRunView3d(
         }
       : null;
     if (pose) {
-      view.show(pose, objectsAt(result.frames, time), partsAt(result.frames, time), others, ghost);
+      view.show(
+        pose,
+        objectsAt(result.frames, time),
+        partsAt(result.frames, time),
+        others,
+        ghost,
+        visited,
+      );
     }
-  }, [time, result, state, partners, trace]);
+  }, [time, result, state, partners, trace, visited]);
 
   return { canvasRef, state };
 }
