@@ -169,8 +169,8 @@
       hub.connected = false;
       subscribed = false;
       try {
-        controller && controller.close();
-      } catch (error) {
+        if (controller) controller.close();
+      } catch {
         // Already closed.
       }
     },

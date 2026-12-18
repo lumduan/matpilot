@@ -288,20 +288,20 @@ def model_dialog(page):
     dialog = page.rect("document.querySelector('dialog[open]')")
     moving = page.rect(dp.by_testid("model-moving"))
     shot(page, "en-desktop-model-moving", clip=[dialog[0], moving[1] - 120, dialog[2], moving[3] + 220])
-    # The child gives the claw's motor port D: the fingers follow.
-    page.set_value("model-motor-port-0", "D", kind="HTMLSelectElement", event="change")
+    # The child gives the claw's motor port F (Rover's wheels are C and D): the fingers follow.
+    page.set_value("model-motor-port-0", "F", kind="HTMLSelectElement", event="change")
     page.wait(0.5)
     rows = page.eval("[0, 1].map(i => document.querySelector(`[data-testid=model-moving-port-${i}]`).value)")
-    check("Motor 1 on D: both fingers follow it to D", rows == ["D", "D"], json.dumps(rows))
+    check("Motor 1 on F: both fingers follow it to F", rows == ["F", "F"], json.dumps(rows))
     page.eval(dp.by_testid("model-apply") + ".scrollIntoView({ block: 'center' })")
     page.wait(0.3)
     page.click(dp.by_testid("model-apply"))
     page.until("!document.querySelector('dialog[open]')", timeout=10)
     page.wait(0.8)
     kept = page.eval("JSON.parse(localStorage.getItem('matpilot.robots.v1')).robots.find(r => r.id === 'r-rover')?.model?.moving ?? null")
-    check("Use these numbers keeps the claw on D in the robot",
-          kept == [{"submodel": "claw-right.ldr", "port": "D", "axis": "y", "ratio": 1},
-                   {"submodel": "claw-left.ldr", "port": "D", "axis": "y", "ratio": -1}], json.dumps(kept))
+    check("Use these numbers keeps the claw on F in the robot",
+          kept == [{"submodel": "claw-right.ldr", "port": "F", "axis": "y", "ratio": 1},
+                   {"submodel": "claw-left.ldr", "port": "F", "axis": "y", "ratio": -1}], json.dumps(kept))
     # Another model's parts start at Nothing.
     page.click(dp.by_testid("robot-model"))
     page.until("!!document.querySelector('dialog[open]')")

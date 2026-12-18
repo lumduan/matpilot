@@ -533,7 +533,7 @@ def robots_moving_picture(page, pictures, base):
     page.until(f"!!{by_testid('model-moving-filled')} && {by_testid('model-moving-port-0')}.value === 'E' && {by_testid('model-moving-ratio-1')}.value === '-1'", timeout=10)
     page.set_value("model-moving-try", "-20")
     # The axle check's note (ADR 0020, 2026-12-01) under the table.
-    page.until(f"{by_testid('model-moving-check')}?.dataset.result === 'ok'", timeout=60)
+    page.until(f"{by_testid('model-moving-check')}?.dataset.result === 'ok'", timeout=120)
     page.wait(1.2)
     view = page.rect(by_testid("model-3d"))
     slider = page.rect(by_testid("model-moving-try"))

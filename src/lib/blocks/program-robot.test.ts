@@ -23,7 +23,7 @@ const broken: RobotProfile = {
   wheels: { ...newRobot().wheels, diameterMm: 0 },
 };
 
-const use = (port: HardwareUse['port'], device: HardwareUse['device']): HardwareUse => ({
+const device = (port: HardwareUse['port'], device: HardwareUse['device']): HardwareUse => ({
   port,
   device,
   blockId: 'b',
@@ -32,7 +32,7 @@ const use = (port: HardwareUse['port'], device: HardwareUse['device']): Hardware
 });
 /** A drive base's wheel, as the generator lists it. */
 const wheel = (port: HardwareUse['port'], side: 'left' | 'right'): HardwareUse => ({
-  ...use(port, 'Motor'),
+  ...device(port, 'Motor'),
   wheel: side,
 });
 const drive = (
@@ -46,7 +46,7 @@ describe('the ports a program uses (decision 1 of 2026-12-18)', () => {
     const summary = portsSummary(null, drive('A', 'B', 'default'), [
       wheel('A', 'left'),
       wheel('B', 'right'),
-      use('D', 'ColorSensor'),
+      device('D', 'ColorSensor'),
     ]);
     expect(summary.drive).toEqual({ left: 'A', right: 'B', from: 'default' });
     expect(summary.robotName).toBeNull();
@@ -57,10 +57,10 @@ describe('the ports a program uses (decision 1 of 2026-12-18)', () => {
 
   it('gives the robot’s wheels, and its sensors and motors where the blocks use them', () => {
     const summary = portsSummary(claw, drive('B', 'A', 'robot'), [
-      use('E', 'ColorSensor'),
-      use('F', 'ColorSensor'),
-      use('E', 'ColorSensor'),
-      use('D', 'Motor'),
+      device('E', 'ColorSensor'),
+      device('F', 'ColorSensor'),
+      device('E', 'ColorSensor'),
+      device('D', 'Motor'),
       wheel('B', 'left'),
       wheel('A', 'right'),
     ]);
@@ -81,10 +81,10 @@ describe('the ports a program uses (decision 1 of 2026-12-18)', () => {
 
   it('lists a motor block on a wheel’s port when the program has no drive base', () => {
     // MatPilot's starter program turns motor A, with no movement blocks: no wheels are made.
-    const summary = portsSummary(claw, drive('B', 'A', 'robot'), [use('A', 'Motor')]);
+    const summary = portsSummary(claw, drive('B', 'A', 'robot'), [device('A', 'Motor')]);
     expect(summary.devices).toEqual([{ kind: 'motor', ports: [{ port: 'A', origin: 'robot' }] }]);
     expect(summary.warn).toBe(false);
-    const other = portsSummary(claw, drive('B', 'A', 'robot'), [use('C', 'Motor')]);
+    const other = portsSummary(claw, drive('B', 'A', 'robot'), [device('C', 'Motor')]);
     expect(other.devices).toEqual([
       { kind: 'motor', ports: [{ port: 'C', origin: 'not-on-robot' }] },
     ]);
@@ -93,10 +93,10 @@ describe('the ports a program uses (decision 1 of 2026-12-18)', () => {
 
   it('marks a block’s port where the robot has no such device', () => {
     const summary = portsSummary(claw, drive('B', 'A', 'robot'), [
-      use('C', 'ColorSensor'),
-      use('E', 'ColorSensor'),
-      use('F', 'UltrasonicSensor'),
-      use('C', 'ForceSensor'),
+      device('C', 'ColorSensor'),
+      device('E', 'ColorSensor'),
+      device('F', 'UltrasonicSensor'),
+      device('C', 'ForceSensor'),
     ]);
     expect(summary.devices).toEqual([
       {

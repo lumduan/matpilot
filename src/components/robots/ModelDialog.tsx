@@ -238,11 +238,12 @@ export function ModelDialog({
   // MatPilot's own claw robot (claw-bot.ldr) starts with its claw's fingers filled in, turned by
   // the motor that is not a wheel, on the port the child gives it (the maintainer's decision of
   // 2026-12-18: they started at "Nothing", so the claw did not move in a run on the mat).
-  const clawPort = picked?.motors[0]?.port;
-  const courseMoving = useMemo(
-    () => (result?.ok && found ? courseClawMoving(result.model, found, clawPort) : null),
-    [result, found, clawPort],
-  );
+  const courseMoving = useMemo(() => {
+    if (!result?.ok) return null;
+    const port = (choices ?? defaultChoices(result.robot, robot)).motors[0]?.port;
+    return courseClawMoving(result.model, result.robot, port);
+  }, [result, choices, robot]);
+  const clawPort = courseMoving?.[0]?.port;
   const savedMoving = robot.model?.moving;
   const { kept, filled } = useMemo(() => {
     const here = (list: readonly MovingPart[]) =>

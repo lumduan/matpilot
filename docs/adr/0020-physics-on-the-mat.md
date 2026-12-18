@@ -1508,7 +1508,7 @@ filled in again the next time the dialog opens on that model.
 **Tests:** `src/lib/learn/course-robot.test.ts` (claw-bot.ldr on the port given, the parking
 robot, the dialog's first port for Motor 1 kept by **Use these numbers**, and none for the
 driving base, a renamed finger or no port); `scripts/e2e/blocks_robot.py` opens claw-bot.ldr in
-the dialog, sees both fingers on Motor 1's port, moves Motor 1 to D and sees them follow, keeps
+the dialog, sees both fingers on Motor 1's port, moves Motor 1 to F and sees them follow, keeps
 them with **Use these numbers**, and sees another model start at Nothing. The Docs' picture
 `robots-moving` shows the filled-in claw and its note.
 
