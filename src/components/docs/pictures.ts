@@ -14,7 +14,7 @@ export const PICTURES = {
     width: 1280,
     height: 613,
     marks: {
-      debug: [36.7, 17.7],
+      debug: [44.8, 17.7],
       state: [1.1, 27.8],
       next: [75.1, 34.5],
       continue: [84.3, 34.5],
@@ -32,7 +32,7 @@ export const PICTURES = {
       start: [25.1, 29.4],
       run: [27.7, 13.5],
       upload: [35.7, 13.0],
-      connect: [46.3, 13.5],
+      connect: [55.8, 13.5],
       devices: [37.1, 14.6],
       view: [92.9, 7.8],
       python: [88.0, 34.9],
