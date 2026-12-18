@@ -85,6 +85,21 @@ describe('a hub connection over USB', () => {
     expect(connection.getSnapshot().program.phase).toBe('idle');
   });
 
+  it('uploads only, over USB too: no START, and the slot from the status', async () => {
+    const hub = runningHub();
+    const { connection } = await connected(hub);
+    // A status report with the selected slot (its 7th byte): slot 4, index 3.
+    hub.event(Uint8Array.of(0, 0, 0, 0, 0, 0, 3));
+    await tick();
+    expect(connection.getSnapshot().flags.selectedSlot).toBe(3);
+    const program = Uint8Array.from({ length: 600 }, (_, i) => i & 0xff);
+    expect(await connection.upload(program)).toEqual({ ok: true, slot: 3 });
+    expect(commands(hub).map((c) => c[0])).toEqual([3, 4, 4, 3]);
+    await tick();
+    expect(connection.getSnapshot().program.phase).toBe('idle');
+    expect(connection.getSnapshot().flags.userProgramRunning).toBe(false);
+  });
+
   it('stops a running program before it lets go of the hub', async () => {
     const hub = runningHub();
     const { connection } = await connected(hub);

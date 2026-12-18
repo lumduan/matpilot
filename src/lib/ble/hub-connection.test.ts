@@ -178,6 +178,86 @@ describe('HubConnection', () => {
     expect(connection.getSnapshot().program.phase).toBe('idle');
   });
 
+  it('uploads only: the same writes but no START, into the slot the hub reports', async () => {
+    const { device, connection } = setup();
+    await connection.connect();
+    // The hub's status: nothing running, slot 3 (index 2) selected (protocol 1.5+).
+    device.control.notify(new DataView(Uint8Array.of(0x00, 0, 0, 0, 0, 0, 2).buffer));
+    expect(connection.getSnapshot().flags.selectedSlot).toBe(2);
+    const program = Uint8Array.from({ length: 33 }, (_, i) => i);
+    const phases: string[] = [];
+    connection.subscribe((snapshot) => phases.push(snapshot.program.phase));
+
+    expect(await connection.upload(program)).toEqual({ ok: true, slot: 2 });
+    await flush();
+
+    // Clear the size, the program in parts of 15 bytes, set the size: START_USER_PROGRAM never.
+    expect(device.control.writes.map((write) => write[0])).toEqual([0x03, 0x04, 0x04, 0x04, 0x03]);
+    expect(device.control.writes.at(-1)).toEqual([0x03, 33, 0, 0, 0]);
+    expect(device.control.writes.some((write) => write[0] === 0x01)).toBe(false);
+    expect(device.control.maxInFlight).toBe(1);
+    expect(phases).toContain('uploading');
+    expect(connection.getSnapshot().program.phase).toBe('idle');
+    expect(connection.getSnapshot().flags.userProgramRunning).toBe(false);
+
+    // The hub's centre button starts it: the page follows the running flag, and Stop stops it.
+    device.control.notify(statusEvent(true));
+    expect(connection.getSnapshot().program.phase).toBe('running');
+    expect(await connection.stop()).toBe(true);
+    await flush();
+    expect(device.control.writes.at(-1)).toEqual([0x00]);
+    expect(connection.getSnapshot().program.phase).toBe('idle');
+  });
+
+  it('uploads only to a hub that does not report its slot (protocol 1.4): no slot', async () => {
+    const { device, connection } = setup({ protocol: '1.4.0' });
+    await connection.connect();
+    device.control.notify(new DataView(Uint8Array.of(0x00, 0, 0, 0, 0, 0).buffer));
+    expect(await connection.upload(new Uint8Array(4))).toEqual({ ok: true, slot: null });
+    expect(device.control.writes.map((write) => write[0])).toEqual([0x03, 0x04, 0x03]);
+  });
+
+  it('refuses to upload only while a program runs, or one that is too big', async () => {
+    const { device, connection } = setup({ caps: capabilities(0b10, 10) });
+    await connection.connect();
+    expect(await connection.upload(new Uint8Array(11))).toEqual({
+      ok: false,
+      error: { kind: 'too-big', size: 11, max: 10 },
+    });
+    device.control.notify(statusEvent(true));
+    expect(await connection.upload(new Uint8Array(4))).toEqual({
+      ok: false,
+      error: { kind: 'busy' },
+    });
+    expect(device.control.writes).toEqual([]);
+  });
+
+  it('sends nothing more when Stop is pressed while a program is uploaded only', async () => {
+    const { device, connection } = setup();
+    await connection.connect();
+    const fakeHub = device.control.onWrite;
+    let pressed = false;
+    device.control.onWrite = (bytes) => {
+      fakeHub(bytes);
+      if (bytes[0] === 0x04 && !pressed) {
+        pressed = true;
+        void connection.stop();
+      }
+    };
+    expect(await connection.upload(new Uint8Array(60))).toEqual({
+      ok: false,
+      error: { kind: 'stopped' },
+    });
+    await flush();
+    const commands = device.control.writes.map((write) => write[0]);
+    expect(commands).not.toContain(0x01);
+    expect(commands).toContain(0x00);
+    expect(commands.filter((command) => command === 0x04).length).toBe(1);
+    // The size is never set: the slot does not get a part of a program.
+    expect(commands.filter((command) => command === 0x03).length).toBe(1);
+    expect(connection.getSnapshot().program.phase).toBe('idle');
+  });
+
   it('rejects programs that are too big, or a second run while one is running', async () => {
     const { connection } = setup({ caps: capabilities(0b10, 10) });
     await connection.connect();

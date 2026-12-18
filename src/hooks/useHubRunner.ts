@@ -6,6 +6,7 @@ import {
   INITIAL_CONNECTION_SNAPSHOT,
   type ConnectionSnapshot,
   type RunError,
+  type UploadResult,
 } from '@/lib/ble/hub-connection';
 import { formatLog } from '@/lib/monitor/log';
 import { EMPTY_MONITOR_SNAPSHOT, MonitorStore, type MonitorSnapshot } from '@/lib/monitor/store';
@@ -57,6 +58,17 @@ export interface SourceFile {
 /** A compile error, and the file it is in when the program has several. */
 export type RunnerCompileError = CompileError & { readonly file: string | null };
 
+/**
+ * A program sent without starting it (upload only): the slot it went to, from 0, or `null` when
+ * the hub does not say, and how many slots the hub has (`null` when it does not say). `at` tells
+ * two uploads apart.
+ */
+export interface UploadedProgram {
+  readonly slot: number | null;
+  readonly slots: number | null;
+  readonly at: number;
+}
+
 export interface HubRunner {
   readonly connection: ConnectionSnapshot;
   readonly monitor: MonitorSnapshot;
@@ -76,6 +88,17 @@ export interface HubRunner {
    * the one the hub runs (`__main__`).
    */
   readonly runFiles: (files: readonly SourceFile[]) => void;
+  /**
+   * Compiles every file and sends them to the hub as one program, without starting it: the hub's
+   * centre button starts it (upload only, 2026-12-18).
+   */
+  readonly uploadFiles: (files: readonly SourceFile[]) => void;
+  /**
+   * The last program sent without starting it, until a program runs, another is sent, or the
+   * hub is disconnected; `null` otherwise.
+   */
+  readonly uploaded: UploadedProgram | null;
+  readonly dismissUploaded: () => void;
   readonly stop: () => void;
   readonly sendInput: (text: string) => void;
   readonly clearText: () => void;
@@ -97,6 +120,7 @@ export function useHubRunner(options: { liveDevices?: boolean } = {}): HubRunner
   const monitor = useSyncExternalStore(store.subscribe, store.getSnapshot, getServerMonitor);
   const [compiling, setCompiling] = useState(false);
   const [compileError, setCompileError] = useState<RunnerCompileError | null>(null);
+  const [uploaded, setUploaded] = useState<UploadedProgram | null>(null);
   // Known only in the browser, after the first render (the static page cannot know it).
   const mounted = useMounted();
   const usbAvailable = mounted && hub.canUseUsb();
@@ -115,6 +139,8 @@ export function useHubRunner(options: { liveDevices?: boolean } = {}): HubRunner
       const say = wordsRef.current;
       if (!previous.flags.userProgramRunning && next.flags.userProgramRunning) {
         store.note('info', say('hub.note.started'));
+        // A program sent without starting it has been started (the hub's centre button).
+        setUploaded(null);
       }
       if (
         previous.flags.userProgramRunning &&
@@ -125,6 +151,7 @@ export function useHubRunner(options: { liveDevices?: boolean } = {}): HubRunner
         store.note('info', say('hub.note.stopped'));
       }
       if (previous.link.status === 'ready' && next.link.status === 'disconnected') {
+        setUploaded(null);
         store.endOutput();
         if (next.link.reason === 'lost') {
           store.note(
@@ -148,10 +175,12 @@ export function useHubRunner(options: { liveDevices?: boolean } = {}): HubRunner
     };
   }, [hub, store]);
 
-  const runFiles = useCallback(
-    (files: readonly SourceFile[]) => {
+  /** Compiles every file, then runs them (`start`) or only sends them. */
+  const sendFiles = useCallback(
+    (files: readonly SourceFile[], start: boolean) => {
       void (async () => {
         setCompileError(null);
+        setUploaded(null);
         setCompiling(true);
         // Compiles and packs every file; refuses the marked copy of Step by step (ADR 0028).
         const outcome = await compileUpload(files);
@@ -166,18 +195,41 @@ export function useHubRunner(options: { liveDevices?: boolean } = {}): HubRunner
           store.note('error', `${several ? `${outcome.file}: ` : ''}${text}`);
           return;
         }
-        const result = await hub.run(outcome.program);
+        const result: UploadResult = start
+          ? await hub.run(outcome.program).then((run) => (run.ok ? { ok: true, slot: null } : run))
+          : await hub.upload(outcome.program);
         if (!result.ok) {
           // Stop pressed while the program was sent is no error: the program was not started.
           store.note(
             result.error.kind === 'stopped' ? 'info' : 'error',
             describeRunError(result.error, wordsRef.current),
           );
+          return;
         }
+        if (start) return;
+        const { slot } = result;
+        const link = hub.getSnapshot().link;
+        const slots = link.status === 'ready' ? link.hub.capabilities.numSlots : null;
+        setUploaded({ slot, slots, at: Date.now() });
+        store.note(
+          'info',
+          slot === null
+            ? wordsRef.current('hub.note.uploadedNoSlot')
+            : wordsRef.current('hub.note.uploaded', { slot: slot + 1 }),
+        );
       })();
     },
     [hub, store],
   );
+  const runFiles = useCallback(
+    (files: readonly SourceFile[]) => sendFiles(files, true),
+    [sendFiles],
+  );
+  const uploadFiles = useCallback(
+    (files: readonly SourceFile[]) => sendFiles(files, false),
+    [sendFiles],
+  );
+  const dismissUploaded = useCallback(() => setUploaded(null), []);
 
   const runSource = useCallback(
     (source: string) =>
@@ -224,6 +276,9 @@ export function useHubRunner(options: { liveDevices?: boolean } = {}): HubRunner
     disconnect,
     runSource,
     runFiles,
+    uploadFiles,
+    uploaded,
+    dismissUploaded,
     stop,
     sendInput,
     clearText,

@@ -15,6 +15,9 @@
  * cable (connectUsb(), docs/adr/0018-usb-connection.md, ../usb/serial-link.ts). The commands and
  * events are the same bytes on both; only how they travel differs.
  *
+ * A program can also be sent without starting it (upload(), "upload only", the maintainer's ask of
+ * 2026-12-18): it waits in the hub's selected slot until the hub's centre button starts it.
+ *
  * Besides uploaded programs, it can run source text in the hub's built-in REPL (runInRepl), which
  * leaves the stored program slots untouched (docs/adr/0009-live-device-values.md). The REPL's
  * output goes to onReplOutput(), never to onOutput().
@@ -154,6 +157,11 @@ export interface HubFlags {
   readonly userProgramRunning: boolean;
   /** The running program's id (protocol 1.4+), or `null`. */
   readonly runningProgramId: number | null;
+  /**
+   * The hub's selected program slot, from 0 (protocol 1.5+), or `null` before the first report
+   * or when the hub does not say: where an upload goes, and what its centre button starts.
+   */
+  readonly selectedSlot: number | null;
   readonly batteryLow: boolean;
   readonly shuttingDown: boolean;
 }
@@ -187,6 +195,14 @@ export type RunError =
 
 export type RunResult = { readonly ok: true } | { readonly ok: false; readonly error: RunError };
 
+/**
+ * An upload without a start: `slot` is the selected slot it went to (from 0), or `null` when the
+ * hub does not report it (protocol older than 1.5).
+ */
+export type UploadResult =
+  | { readonly ok: true; readonly slot: number | null }
+  | { readonly ok: false; readonly error: RunError };
+
 export type ReplError =
   | { readonly kind: 'not-connected' }
   | { readonly kind: 'unsupported' }
@@ -201,6 +217,7 @@ const INITIAL_FLAGS: HubFlags = {
   programRunning: false,
   userProgramRunning: false,
   runningProgramId: null,
+  selectedSlot: null,
   batteryLow: false,
   shuttingDown: false,
 };
@@ -568,6 +585,23 @@ export class HubConnection {
    * accepted the start command; output arrives through onOutput().
    */
   async run(program: Uint8Array): Promise<RunResult> {
+    const result = await this.#send(program, true);
+    return result.ok ? { ok: true } : result;
+  }
+
+  /**
+   * Uploads a packed program into the hub's selected slot without starting it: the same writes as
+   * run() but START_USER_PROGRAM, as pybricksdev's `download()` does (docs/protocol/pybricks-ble.md,
+   * section 6, "Upload only"). The program waits there until the hub's centre button starts it.
+   * Resolves when the hub has the whole program, with the slot it went to. Stop pressed while it
+   * is sent ends it as it ends run()'s.
+   */
+  async upload(program: Uint8Array): Promise<UploadResult> {
+    return this.#send(program, false);
+  }
+
+  /** run() (`start`) or upload(): one write at a time, and nothing more once Stop is pressed. */
+  async #send(program: Uint8Array, start: boolean): Promise<UploadResult> {
     const link = this.#snapshot.link;
     if (link.status !== 'ready' || !this.#connected())
       return { ok: false, error: { kind: 'not-connected' } };
@@ -589,7 +623,7 @@ export class HubConnection {
     this.#stopRequested = false;
     // Stop pressed while the program is sent (stop() sets the flag): nothing more is sent, and
     // the program is never started. STOP itself goes out in stop(), behind the write in flight.
-    const stopped = (): RunResult => {
+    const stopped = (): UploadResult => {
       this.#setProgram({ phase: 'idle' });
       return { ok: false, error: { kind: 'stopped' } };
     };
@@ -606,6 +640,12 @@ export class HubConnection {
         this.#setProgram({ phase: 'uploading', sent, total: program.length });
       }
       if (this.#stopRequested) return stopped();
+      const slot = this.#snapshot.flags.selectedSlot;
+      if (!start) {
+        // Upload only: no START_USER_PROGRAM. The program waits in the selected slot.
+        this.#setProgram({ phase: 'idle' });
+        return { ok: true, slot };
+      }
       this.#setProgram({ phase: 'starting' });
       await this.#write(encodeStartUserProgram());
       if (attempt !== this.#attempt) return { ok: false, error: { kind: 'not-connected' } };
@@ -613,7 +653,7 @@ export class HubConnection {
       this.#setProgram(
         this.#snapshot.flags.userProgramRunning ? { phase: 'running' } : { phase: 'starting' },
       );
-      return { ok: true };
+      return { ok: true, slot };
     } catch (error) {
       if (attempt === this.#attempt) this.#setProgram({ phase: 'idle' });
       return { ok: false, error: { kind: 'write-failed', detail: errorDetail(error) } };
@@ -977,6 +1017,7 @@ export class HubConnection {
       programRunning,
       userProgramRunning: programRunning && !isRepl,
       runningProgramId: programRunning ? decoded.programId : null,
+      selectedSlot: decoded.selectedSlot,
       batteryLow:
         hasStatusFlag(decoded.flags, StatusFlag.BATTERY_LOW_VOLTAGE_WARNING) ||
         hasStatusFlag(decoded.flags, StatusFlag.BATTERY_LOW_VOLTAGE_SHUTDOWN),
@@ -1002,6 +1043,7 @@ export class HubConnection {
       previous.programRunning === flags.programRunning &&
       previous.userProgramRunning === flags.userProgramRunning &&
       previous.runningProgramId === flags.runningProgramId &&
+      previous.selectedSlot === flags.selectedSlot &&
       previous.batteryLow === flags.batteryLow &&
       previous.shuttingDown === flags.shuttingDown
     ) {
