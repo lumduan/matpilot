@@ -5408,6 +5408,75 @@ code {
   color: var(--warn-text);
 }
 
+/* The balance's lines (stopping, starting, turning, what helps) and a load (ADR 0020, 2026-12-18). */
+.model-balance-text {
+  margin: 0;
+}
+
+.model-balance-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0.35rem 0 0;
+  padding: 0 0 0 1.1rem;
+}
+
+.model-balance-line-warn {
+  font-weight: 600;
+}
+
+.model-balance-line-warn .icon {
+  margin-right: 0.3rem;
+  vertical-align: -0.15rem;
+}
+
+.model-load {
+  min-width: 0;
+  margin: 0.5rem 0 0;
+  padding: 0.4rem 0.6rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+}
+
+.model-load legend {
+  padding: 0 0.25rem;
+  font-weight: 600;
+}
+
+.model-load > .field-hint {
+  margin: 0 0 0.3rem;
+}
+
+.model-load-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0 0.6rem;
+  align-items: start;
+}
+
+.model-load-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem 0.75rem;
+}
+
+.model-load-foot .field-hint {
+  margin: 0;
+}
+
+.model-load-foot .button {
+  margin-left: auto;
+}
+
+.model-load-mark {
+  fill: var(--accent);
+  stroke: var(--surface);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
 .model-tag circle {
   fill: var(--surface);
   stroke: var(--text);

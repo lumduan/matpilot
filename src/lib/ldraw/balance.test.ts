@@ -462,7 +462,10 @@ describe('MatPilot’s claw robot today, with and without a load', () => {
     ]);
     expect(limits.marginMm).toBeCloseTo(20.4, 1);
     expect(limits.forward.atMmS2).toBeCloseTo(3837, 0);
-    expect(limits.forward).toMatchObject({ over: null, onto: { what: 'claw-right.ldr and claw-left.ldr' } });
+    expect(limits.forward).toMatchObject({
+      over: null,
+      onto: { what: 'claw-right.ldr and claw-left.ldr' },
+    });
     expect(limits.backward.atMmS2).toBeCloseTo(10879, 0);
     expect(limits.backward.over!.what).toBe('the ball caster');
     // Its weight is 1.3 mm right of the middle, so it tips to the right a little sooner.

@@ -1421,7 +1421,8 @@ export const EN = {
     'Starting forward (or stopping while backing up) at its drive base’s {rate} does not tip it {how}, but {tip} would: less than twice as much. Try it on the floor.',
   'balance.start.tips':
     'Starting forward (or stopping while backing up) tips it {how} every time: {tip} tips it, and its drive base speeds up at {rate}.',
-  'balance.turn.curve': 'driving at {speed} while turning at {turnRate} (a turn of {radius} radius)',
+  'balance.turn.curve':
+    'driving at {speed} while turning at {turnRate} (a turn of {radius} radius)',
   'balance.turn.spin': 'spinning on the spot at {turnRate}',
   'balance.turn.ok':
     'Turning: {turn} pushes its weight at {push}; {tip} would tip it {how}, {times} times as much.',
@@ -1516,6 +1517,7 @@ export const EN = {
   'model.key.wheel': 'Drive wheel',
   'model.key.other': 'Other parts',
   'model.key.weight': 'Its weight',
+  'model.key.load': 'The load',
   'model.key.stands': 'Stands on',
   'model.key.leans': 'Leans onto',
   'model.key.tips': 'Tips onto',

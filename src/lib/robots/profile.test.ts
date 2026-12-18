@@ -43,6 +43,36 @@ describe('a robot profile', () => {
     expect(sameRobot(robot, readRobot(robotData(robot)))).toBe(true);
   });
 
+  it('keeps what its LEGO model carries with the model, out of a program’s copy', () => {
+    const robot: RobotProfile = {
+      ...rover(),
+      model: {
+        fileName: 'claw-bot.ldr',
+        text: '0 claw\n',
+        turned: false,
+        load: { grams: 40, aheadMm: 78, upMm: 30, leftMm: 0 },
+      },
+    };
+    const text = serializeRobotFile(robot);
+    // A note only (ADR 0020, 2026-12-18): the file stays version 2.
+    expect(JSON.parse(text)).toMatchObject({
+      version: 2,
+      robot: { model: { load: { grams: 40, aheadMm: 78, upMm: 30, leftMm: 0 } } },
+    });
+    expect(parseRobotFile(text)).toEqual({ ok: true, robot });
+    expect(robotData(robot)).not.toHaveProperty('model');
+    expect(sameRobot(robot, { ...robot, model: { ...robot.model!, load: undefined } })).toBe(true);
+    // A load out of its limits, or with a value missing, is left out; the model stays.
+    const bad = JSON.parse(text) as { robot: { model: { load: Record<string, unknown> } } };
+    bad.robot.model.load = { grams: 40, aheadMm: 78 };
+    const read = parseRobotFile(JSON.stringify(bad));
+    expect(read.ok && read.robot.model).toEqual({
+      fileName: 'claw-bot.ldr',
+      text: '0 claw\n',
+      turned: false,
+    });
+  });
+
   it('explains files it cannot open', () => {
     expect(parseRobotFile('nope')).toMatchObject({ ok: false, message: /not JSON/ });
     expect(parseRobotFile('{"format":"matpilot-blocks"}')).toMatchObject({ ok: false });

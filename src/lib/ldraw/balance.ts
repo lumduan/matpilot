@@ -301,10 +301,7 @@ function hull<P extends SupportPoint>(points: readonly P[]): P[] {
 }
 
 /** A support from the points it stands on (any order): their convex hull. */
-export function supportOf(
-  points: readonly SupportPoint[],
-  weight: Support['weight'],
-): Support {
+export function supportOf(points: readonly SupportPoint[], weight: Support['weight']): Support {
   return { polygon: hull(points), weight };
 }
 
