@@ -96,8 +96,9 @@ Hub-direct gamepad path (planned)
    build ([ADR 0006](adr/0006-adopt-pybricks-mpy-cross.md)), turns the source
    into `.mpy` bytecode in the browser. Its output must match `pybricksdev` byte for byte (golden
    tests).
-4. **Pybricks BLE protocol client:** uploads the program, starts and stops it, and streams stdout.
-   The protocol is documented, with citations, in [protocol/pybricks-ble.md](protocol/pybricks-ble.md).
+4. **Pybricks BLE protocol client:** uploads the program, starts and stops it, and streams stdout;
+   it can also upload a program without starting it, for the hub's centre button to start (upload
+   only, ADR 0007's amendment of 2026-12-18). The protocol is documented, with citations, in [protocol/pybricks-ble.md](protocol/pybricks-ble.md).
 
 ### Live device values path
 
