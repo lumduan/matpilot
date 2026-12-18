@@ -25,7 +25,7 @@ export const PICTURES = {
       undo: [63.4, 32.8],
       save: [11.4, 13.0],
       tabs: [11.2, 20.6],
-      robot: [50.8, 21.0],
+      robot: [50.8, 20.5],
       panes: [80.9, 93.5],
       help: [63.5, 2.8],
     },
