@@ -125,7 +125,8 @@ export const PICTURES = {
     marks: {
       learners: [24.1, 13.5],
       continue: [10.1, 24.8],
-      bubble: [14.3, 63.4],
+      lesson: [14.3, 63.4],
+      bubble: [38.1, 63.4],
     },
   },
   'learn-projects': {

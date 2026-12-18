@@ -586,8 +586,13 @@ def learn_map_picture(page, pictures, base):
     intro = page.rect("document.querySelector('.learn-intro')")
     # The intro and the whole First moves unit are taller than the window: draw below it too
     # (until 2026-12-12 the picture's lower half came out blank).
-    # The unit's lesson clip (ADR 0030), first in its row, shows its picture from the site.
-    page.until("[...document.querySelectorAll('[data-testid^=learn-lesson-] img')].every((img) => img.complete && img.naturalWidth > 0)")
+    # The unit's lesson clip (ADR 0030), first in its row, shows its picture from the site: the
+    # pictures load as they come near the window, so bring the row there first.
+    page.eval(f"{by_testid('learn-lesson-moves')}.scrollIntoView({{ block: 'center' }})")
+    page.until(f"{by_testid('learn-lesson-moves')}.querySelector('img').complete && "
+               f"{by_testid('learn-lesson-moves')}.querySelector('img').naturalWidth > 0")
+    page.eval("window.scrollTo(0, 0)")
+    page.wait(0.4)
     pictures.save("learn-map", page, clip=union(intro, unit, pad=12), marks={
         "learners": beside(page, by_testid("learner-1"), "right"),
         "continue": beside(page, by_testid("learn-continue"), "right"),
