@@ -69,6 +69,22 @@ describe('the backup of everything (ADR 0031, D5)', () => {
     expect(parsed.backup).toEqual({ ...saved, skipped: 0 });
   });
 
+  it('keeps a robot’s LEGO model with what it carries (ADR 0020, 2026-12-18)', () => {
+    const claw = {
+      ...newRobot('Claw'),
+      id: 'r-2',
+      model: {
+        fileName: 'claw-bot.ldr',
+        text: '0 claw\n',
+        turned: false,
+        load: { grams: 40, aheadMm: 78, upMm: 30, leftMm: -2 },
+      },
+    };
+    const saved = { ...everything(), robots: [claw] };
+    const parsed = parseBackupFile(backupFileText(saved));
+    expect(parsed.ok && parsed.backup.robots).toEqual([claw]);
+  });
+
   it('is named for the day, and for the learner when it holds one', () => {
     expect(backupFileName(SAVED)).toBe('matpilot-backup-2026-12-15.json');
     expect(backupFileName(SAVED, 'น้องมะลิ')).toBe('matpilot-backup-น้องมะลิ-2026-12-15.json');

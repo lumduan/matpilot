@@ -340,15 +340,15 @@ export const PICTURES = {
   'robots-model': {
     file: 'robots-model.webp',
     width: 864,
-    height: 2197,
+    height: 2411,
     marks: {
-      file: [31.4, 6.5],
-      view3d: [83.5, 12.5],
-      weight: [49.1, 35.0],
-      front: [2.2, 44.4],
-      balance: [3.9, 55.1],
-      ports: [85.5, 60.0],
-      apply: [28.0, 98.3],
+      file: [28.6, 5.9],
+      view3d: [83.5, 11.4],
+      weight: [49.1, 31.9],
+      front: [2.2, 40.4],
+      balance: [3.9, 54.4],
+      ports: [85.7, 63.1],
+      apply: [25.7, 98.5],
     },
   },
   'robots-moving': {
