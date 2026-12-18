@@ -608,10 +608,10 @@ export function partsWords(names: readonly PartName[], locale: Locale = 'en'): s
   );
   const words = [...labels, ...submodels, ...numbers];
   if (words.length <= 1) return words[0] ?? '';
-  return say(locale, 'balance.parts.and', {
-    list: words.slice(0, -1).join(say(locale, 'balance.parts.comma')),
-    last: words[words.length - 1]!,
-  });
+  const list = words
+    .slice(1, -1)
+    .reduce((sofar, next) => say(locale, 'balance.parts.next', { list: sofar, next }), words[0]!);
+  return say(locale, 'balance.parts.and', { list, last: words[words.length - 1]! });
 }
 
 /** A distance in words: tenths under 10 mm, whole millimetres above. */

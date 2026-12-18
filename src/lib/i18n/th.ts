@@ -1257,7 +1257,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'balance.parts.number': 'ชิ้นส่วน {name}',
   'balance.parts.numbers': 'ชิ้นส่วน {name} {n} ชิ้น',
   'balance.parts.and': '{list} และ {last}',
-  'balance.parts.comma': ' ',
+  'balance.parts.next': '{list} {next}',
   'balance.rate': '{n} มม./วินาที²',
   'balance.speed': '{n} มม./วินาที',
   'balance.turnRate': '{n}°/วินาที',
@@ -1299,13 +1299,13 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'balance.stop.near':
     'ตอนหยุด (หรือออกตัวถอยหลัง) ด้วย {rate} ของฐานขับ หุ่นยังไม่ล้ม{how} แต่ถ้าแรงถึง {tip} จะล้ม: ยังไม่ถึงสองเท่า และสายไฟกับชิ้นส่วนจริงทำให้น้ำหนักขยับไปได้อีกหลายมิลลิเมตร ลองกับหุ่นจริงบนพื้นดู',
   'balance.stop.tips':
-    'ตอนหยุด (หรือออกตัวถอยหลัง) หุ่นจะล้ม{how}ทุกครั้ง: แค่ {tip} ก็ล้มแล้ว แต่ฐานขับชะลอด้วย {rate}',
+    'ตอนหยุด (หรือออกตัวถอยหลัง) หุ่นจะล้ม{how} ทุกครั้ง: แค่ {tip} ก็ล้มแล้ว แต่ฐานขับชะลอด้วย {rate}',
   'balance.start.ok':
     'ตอนออกตัวเดินหน้า (หรือหยุดตอนถอยหลัง): ต้องเร่งแรงถึง {tip} หุ่นจึงจะล้ม{how} ซึ่งเป็น {times} เท่าของ {rate} ที่ฐานขับใช้',
   'balance.start.near':
     'ตอนออกตัวเดินหน้า (หรือหยุดตอนถอยหลัง) ด้วย {rate} ของฐานขับ หุ่นยังไม่ล้ม{how} แต่ถ้าแรงถึง {tip} จะล้ม: ยังไม่ถึงสองเท่า ลองกับหุ่นจริงบนพื้นดู',
   'balance.start.tips':
-    'ตอนออกตัวเดินหน้า (หรือหยุดตอนถอยหลัง) หุ่นจะล้ม{how}ทุกครั้ง: แค่ {tip} ก็ล้มแล้ว แต่ฐานขับเร่งด้วย {rate}',
+    'ตอนออกตัวเดินหน้า (หรือหยุดตอนถอยหลัง) หุ่นจะล้ม{how} ทุกครั้ง: แค่ {tip} ก็ล้มแล้ว แต่ฐานขับเร่งด้วย {rate}',
   'balance.turn.curve': 'วิ่ง {speed} พร้อมเลี้ยว {turnRate} (วงเลี้ยวรัศมี {radius})',
   'balance.turn.spin': 'หมุนอยู่กับที่ {turnRate}',
   'balance.turn.ok':

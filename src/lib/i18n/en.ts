@@ -1364,7 +1364,7 @@ export const EN = {
   'balance.parts.number': 'part {name}',
   'balance.parts.numbers': '{n} parts {name}',
   'balance.parts.and': '{list} and {last}',
-  'balance.parts.comma': ', ',
+  'balance.parts.next': '{list}, {next}',
   'balance.rate': '{n} mm/s²',
   'balance.speed': '{n} mm/s',
   'balance.turnRate': '{n}°/s',
