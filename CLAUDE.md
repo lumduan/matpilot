@@ -59,7 +59,9 @@ CI checks this.
      pressed (`src/lib/ai/`; the list is `src/lib/ai/providers.ts`).
 
    `verify-export.mjs` pins the CSP's sources to exactly these, and a unit test keeps its list
-   equal to `providers.ts`. Add no other origin without a new ADR.
+   equal to `providers.ts`. Add no other origin without a new ADR. (`media-src` also allows
+   `blob:`: the page's own lesson clips held in memory, [ADR 0030](docs/adr/0030-lesson-videos.md)
+   D10; that is no other origin.)
 
    A link a person follows is not a request: other sites' pages are in `src/lib/links.ts`.
    **Links to YouTube are to MatPilot's own videos only, from `src/lib/videos.ts`**
@@ -261,7 +263,13 @@ entry in [NOTICE](NOTICE).
     a GitHub Release's files with their sizes and SHA-256, and `scripts/lesson-clips.mjs` fetches
     and checks them (`public/lessons/`, gitignored, for dev, e2e and the preview image; CI's deploy
     job into `out/lessons/`). Never in the offline copy, and the service worker leaves `/lessons/`
-    to the browser. A new unit needs its clip on the list (`lessons.test.ts`) and its 400 × 250
+    to the browser. Where a clip plays from (`lessons/source.ts`, `useLessonSource`, D10): its saved
+    copy; else the host's addresses where they answer range requests (matpilot.org); else its files
+    fetched whole and checked (`*.pages.dev`, where an iPhone showed no picture), both played from
+    `blob:` addresses; no voice without its picture, and a failure says why (D11). Kept on this
+    device on request (`lessons/saved.ts`, D8, the maintainer's ask of 2026-12-18): Save for
+    offline in the player, a mark on the tile, Remove, and Save all / Remove all in the top bar's
+    dialog for MatPilot on this device, in a cache of their own (`matpilot-lessons`). A new unit needs its clip on the list (`lessons.test.ts`) and its 400 × 250
     picture in `public/lesson-thumbs/`; a new set of clips is a new release. `scripts/e2e/learn_lessons.py`.
     Levels made on the page ([ADR 0023](docs/adr/0023-make-your-own-level.md)):
     the level, its goals' words and its proof (`own-level.ts`: a level is proved when its maker passed it,

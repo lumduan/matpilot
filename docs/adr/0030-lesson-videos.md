@@ -6,6 +6,10 @@
   recommendation, built as recommended so it can be tried on the pull request's preview before
   the maintainer accepts or changes it. ADR 0032 named this ADR "being written on its own branch"
   on 2026-12-15; it is written here instead.
+  ➡️ **Changed 2026-12-18, after the maintainer tried the dev site on an iPhone (15:38):** D8 is now
+  the maintainer's (clips kept on the device on request, and cleared), D10 and D11 are new
+  recommendations (where a clip plays from; never a voice without its picture), and D5 changed the
+  same day ("Found on the first preview").
 - Date: 2026-12-18
 - Builds on:
   - `CLAUDE.md`, hard constraint 3: no runtime requests to third-party origins;
@@ -65,6 +69,31 @@ rules it out.
 - **D2. Where the clips go, and which voice** (the ask of 2026-12-18). In each unit, before its
   first level, for a child to watch first. The voice is in English or Thai as the site's language
   is (the language button, [ADR 0029](0029-languages.md)).
+
+- **D8. Kept on this device on request, and cleared** (the maintainer's ask, 2026-12-18 15:38,
+  translated: "users should be able to download clips to keep on the device for offline, or not
+  download, as they like; and be able to clear the clips to save space"). ➡️ This replaces D8 A
+  as first recommended (below, kept as history), which kept them online only.
+  - **Save for offline (its size)** in each clip's player keeps its video and both languages'
+    voices and captions (so the language can change without the internet), 9 to 13 MB a clip,
+    each file checked against its SHA-256 on the list, in a cache of their own,
+    `matpilot-lessons` (`src/lib/learn/lessons/saved.ts`): never the offline copy's caches, which
+    keep only the build's listed files and are cleared with it. Then **Saved on this device**, with
+    **Remove**; the map's tile has a small **Saved** mark.
+  - **The top bar's dialog for MatPilot on this device** (the offline copy's, ADR 0024) gains
+    **Lesson clips**: how many are saved and their size, **Save all N clips (size)**, its size said
+    first, with **Stop**, and **Remove all**, which removes their cache.
+  - Saving asks the browser to keep the site's storage for good (`persist.ts`, through the keep
+    watch of [ADR 0031](0031-learners-and-keeping-work.md)); a save the browser would not keep (its
+    storage full or turned off) is said by the one notice of work not kept (`keep.ts`, "a lesson
+    clip"), and nothing half saved is left.
+  - A saved clip plays from its copy, read from the cache and played from `blob:` addresses (D10),
+    with or without the internet. Without the internet a clip not saved says "This clip needs the
+    internet: it is not saved on this device."
+  - Why the page and not the service worker: the copy is read by the page, so a saved clip plays
+    wherever Cache Storage exists, with or without a service worker in control (the first visit,
+    development, a browser that never registered it), and Safari is not asked to play video from a
+    worker's ranged answers. `sw.ts`'s rules stay as they were: it never answers `/lessons/`.
 
 ### Recommended (built so, for the maintainer to accept or change)
 
@@ -126,7 +155,8 @@ rules it out.
     paused too and Play starts both: never a silent clip. The captions are on at the start, in the
     site's language, and the captions button turns them off for that clip.
   - B. It always opens paused: one more press for every child.
-- **D8. Without the internet.** _Recommended: A._
+- **D8, as first recommended (history: ➡️ superseded the same day by D8 above, the maintainer's).**
+  _Recommended: A._
   - **A. Not in the offline copy, and the service worker keeps out of their way.** The list of the
     offline copy leaves out `/lessons/` (`keepsOffline`, `src/lib/offline/files.ts`), and the
     service worker never answers or keeps a request there, so the browser asks the host itself:
@@ -166,10 +196,60 @@ rules it out.
   - C. Names with the file's hash, cached for a year: a new clip gets a new name, and the list
     already has the hash. Worth it if the clips are made again often; they are not.
 
+- **D10. Where a clip plays from.** _Recommended: A._ (2026-12-18, after the iPhone, below)
+  - **A. Its saved copy; else the host's addresses where they answer range requests; else its
+    files fetched whole** (`src/lib/learn/lessons/source.ts`, `useLessonSource`).
+    - Whether the host answers ranges is asked once per origin and remembered for the session
+      (`sessionStorage`): a request for the video's first two bytes, `206` or not, stopped as soon
+      as its status is known so a host that answers `200` does not send the whole file.
+    - Fetched whole, the clip's five files (about 10 MB) come one after another with their
+      progress ("Getting the clip… 45%"), each checked against its size and SHA-256 on the list,
+      and play from `blob:` addresses, on which every browser can jump. A clip fetched whole that
+      is then saved is kept from what was fetched, not fetched again.
+    - matpilot.org answers ranges: there a clip streams as before, starting at once.
+    - **The CSP gains `media-src 'self' blob:`**: a `blob:` address is the page's own memory, made
+      from this site's own files, so no other origin is added; `verify-export.mjs`'s check 4
+      allows exactly `blob:` beside `'self'` in `media-src`. Pictures stay `img-src 'self' data:`:
+      a saved clip shows its map picture as its still.
+  - B. A service worker that answers the clips' range requests from what it fetched: only where a
+    worker is in control, and video from a worker's answers is less sure on iPhones.
+  - C. A custom domain for the dev site (`dev.matpilot.org`, ADR 0032 D6), whose zone answers
+    ranges: fixes the dev site, not the previews; it is the maintainer's step in the dashboard,
+    and still worth doing.
+- **D11. Never a voice without its picture, and a failure that says why.** _Recommended: A._
+  - **A.** The voices play only while the picture really moves: from its `playing` to its pause,
+    its wait for data, its end or an error (`follow.ts`); the voice heard is started inside the
+    press (iOS lets a page start sound only there) and waits for the picture.
+    - A clip that fails says why: **"This clip needs the internet: it is not saved on this
+      device."** only when the browser says it is offline or a fetch failed as a network error;
+      anything else **"This clip could not be played on this device."**; both with **Try again**.
+      A picture that has not even its length after 20 s counts as failed.
+    - When the host's addresses fail to play while online, the player tries once more with the
+      files fetched whole (D10) before it says so.
+  - B. Play the voices from the press and leave them: what the iPhone showed, a voice over a
+    still picture, and a message that blamed the internet.
+
+## Found on an iPhone (2026-12-18 15:38)
+
+The maintainer tried the dev site (https://dev.matpilot.pages.dev, which answers no range
+requests: "Found on the first preview") in Safari on an iPhone, on 4G, and sent a screenshot:
+
+- **the clip's picture did not play; only the narration played;**
+- the player said "โหลดคลิปไม่ได้ คลิปต้องใช้อินเทอร์เน็ต เพราะไม่ได้เก็บไว้ในเครื่องนี้" (the clip could
+  not be loaded; clips need the internet) although the phone was online;
+- the time stayed at 0:00 / 2:38, with Play shown.
+
+That is what Apple documents (video needs range requests on iOS) and what D10 answers: on a host
+without ranges the clip is fetched whole and played from `blob:` addresses. D11 answers the voice
+without its picture and the message. **Not yet tried on an iPhone** after the change: the e2e checks
+run in Chrome; Playwright's WebKit build was tried too (below, "As built"), which is not iOS Safari.
+
 ## What does not change
 
 - **The CSP** (`src/lib/csp.ts`), its header (`docker/security-headers.conf`) and `_headers`'s
-  rules: the clips are this site's own files. No new origin, no new header rule.
+  rules: the clips are this site's own files. No new origin, no new header rule. ➡️ **Changed
+  2026-12-18 by D10:** `media-src 'self' blob:`, for the clips the page holds in memory; still no
+  new origin.
 - **The offline copy's files**, apart from the 18 small pictures, and the service worker's rules
   for every other request.
 - **The course**: its levels, their counts, Start and Carry on, certificates, the README.
@@ -204,7 +284,9 @@ rules it out.
 
 1. **Accept D3 to D9, or change them**, after trying the preview.
 2. **Keeping a clip for offline** (D8 B, ADR 0032's way A): a "Keep for offline" button per clip.
-   Recommended later, if a club or a school without good internet asks for it.
+   Recommended later, if a club or a school without good internet asks for it. ➡️ **Asked for by
+   the maintainer the same day and built** (D8, the maintainer's): saved by the page, not the
+   service worker.
 3. **Remembering "captions off"** between clips, in this browser. Today each clip opens with
    captions on.
 4. **The clip on the unit's first level too**, as a "Watch the lesson" link beside the level's
@@ -214,6 +296,8 @@ rules it out.
 6. **The release is public.** Anyone can download its files from GitHub, as anyone can from the
    site. That is how D1 was chosen; it is said here so it is known.
 7. **An iPhone or iPad on the dev site** (above, "Found on the first preview"): try a clip on one.
+   ➡️ Tried by the maintainer at 15:38: no picture ("Found on an iPhone"); D10 and D11 answer it,
+   to be tried again on the iPhone.
    If it does not play there, it can be tried on matpilot.org once `dev` is merged, or the dev site
    can be given an address of the domain, `dev.matpilot.org`, which ADR 0032 D6 leaves as a later
    step in Cloudflare's dashboard and which goes through the zone that answers ranges.
@@ -255,6 +339,42 @@ rules it out.
   52 on the pull request's preview, which printed two notes: no range requests there, and the
   slider greyed for it. `offline.py` 33 of 33 on a local build with the clips. CI green.
 
+### As built, the second part (2026-12-18, after the iPhone)
+
+- `src/lib/learn/lessons/source.ts` (the range probe and its session memory, fetching a clip
+  whole with its progress and checks, the source chosen, why a clip failed, its `blob:`
+  addresses), `saved.ts` (the saved clips: save, save all, stop, remove, remove all, read back,
+  in `matpilot-lessons`), and their tests; `follow.ts` (voices only while the picture moves).
+- `src/hooks/useLessonSource.ts` (`useLessonSource`, `useSavedLessons`), `useLessonPlayer.ts`
+  (the failure and why, a picture that does not load in 20 s), `LessonClip.tsx` (the waiting
+  frame with progress or why and Try again, the player, Save for offline / Saved / Remove, the
+  tile's mark), `OfflineDialog.tsx` (Lesson clips), `keep.ts` (`clips`), the words in both tables.
+- `src/lib/csp.ts`, `docker/security-headers.conf`, `scripts/verify-export.mjs` (`media-src
+'self' blob:`).
+- `scripts/docs-pictures/serve.py --no-ranges` answers as `*.pages.dev` does;
+  `scripts/e2e/learn_lessons.py` checks the clip fetched whole (blob:, jumps), a picture that
+  cannot play (its file replaced through DevTools' Fetch: no voice, "could not be played on this
+  device", Try again), and the saved clips (Save, the mark, the dialog's count, offline playing in
+  both languages, an unsaved clip needing the internet, Remove, Save all and Stop, Remove all,
+  Thai).
+- iOS lets a page start an element's sound, or unmute it, only inside a press: every language's
+  voice is started inside Play's press, and a language button changes the voice heard inside its
+  own press (`player.hear`), before the site's language changes. A voice not heard that fails
+  stays silent until it is to be heard.
+- Results, 2026-12-18 (PR #276): `learn_lessons.py` 78 of 78 on its preview
+  (https://feat-lesson-clips-offline.matpilot.pages.dev, no ranges: the clip fetched whole), 78
+  of 78 on a local build served without ranges, 79 of 79 with ranges; `offline.py` 34 of 34; CI
+  green.
+- **Playwright's WebKit** (1.65.1's Linux build, run in the Playwright image already on VM 103
+  because its WebKit needs system libraries the host lacks; a container with no sound and no
+  GPU), on the preview: it chose the whole files, as it should there, and loaded each file from a
+  `blob:` address under the CSP (`loadedmetadata`), but it could not play the 1920 × 1080 H.264
+  picture at all, neither from the host's address nor from a `blob:` one (no frame in 15 s, or
+  "Media failed to decode"), so the player said "This clip could not be played on this device",
+  with no voice, and Try again failed the same way. That shows the source chosen, the CSP and D11's
+  failure path in a WebKit engine; it is not iOS Safari, and says nothing about playback on an
+  iPhone, which is still to be tried.
+
 ## Consequences
 
 - A child sees what a unit teaches before its first level, in their language, in about two
@@ -263,5 +383,6 @@ rules it out.
   files it does not have, so a deploy after the first uploads no clip again unless one changed.
 - Every deploy downloads 174 MB from the release onto GitHub's runner, which takes seconds there,
   and the deploy job runs one script of the repository's, with no secret in its step.
-- The offline copy grows by the 18 small pictures, 107 KB; the clips need the internet.
+- The offline copy grows by the 18 small pictures, 107 KB; the clips need the internet, unless
+  kept on the device (D8): 9 to 13 MB each, 173 MB for all 18, until removed.
 - The clips are public on GitHub as on the site.

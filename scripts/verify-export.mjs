@@ -17,7 +17,8 @@
 //      origin but the page's own. The exceptions are in connect-src: https://api.github.com, for
 //      Save and Load on GitHub (docs/adr/0011-save-load-github.md), and the AI helper's providers
 //      (docs/adr/0015-ai-helper.md; the same list as src/lib/ai/providers.ts, which a unit test
-//      checks), or
+//      checks); and blob: in media-src, the page's own lesson clips held in memory
+//      (docs/adr/0030-lesson-videos.md), which is no other origin, or
 //   5. a page's connect-src lacks one of those origins, so the feature would fail in the browser,
 //      or
 //   6. a page's CSP lacks object-src 'none', base-uri 'self' or form-action 'none' (base-uri and
@@ -118,6 +119,9 @@ const CSS_IMPORT = /@import\s+(['"])([^'"]+)\1/gi;
 /** The CSP sources each directive may list besides the keywords below (ADR 0011, ADR 0015). */
 const CSP_EXTRA_SOURCES = {
   'img-src': ['data:'],
+  // A lesson clip saved on this device, or fetched whole, plays from blob: addresses: this
+  // site's own files in the page's memory (docs/adr/0030-lesson-videos.md D10, D11).
+  'media-src': ['blob:'],
   'connect-src': [
     'https://api.github.com',
     // The AI helper's providers (ADR 0015).

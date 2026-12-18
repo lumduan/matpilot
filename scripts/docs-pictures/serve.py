@@ -8,7 +8,10 @@ part of the file, which a browser's video player asks for to seek, and gives the
 files their types (docs/adr/0030-lesson-videos.md): .vtt captions are dropped by a browser when
 sent as anything but text/vtt.
 
-Usage: python3 scripts/docs-pictures/serve.py out 3399 [--pages]
+With --no-ranges it answers a range request with the whole file, as Cloudflare Pages' own
+*.pages.dev addresses do (seen 2026-12-18, ADR 0030), to check the lesson clips' player there.
+
+Usage: python3 scripts/docs-pictures/serve.py out 3399 [--pages] [--no-ranges]
 """
 import http.server, os, re, sys
 from functools import partial
@@ -18,6 +21,7 @@ RANGE = re.compile(r"^bytes=(\d*)-(\d*)$")
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     pages = False
+    ranges = True
     extensions_map = {
         **http.server.SimpleHTTPRequestHandler.extensions_map,
         ".vtt": "text/vtt",
@@ -35,7 +39,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.send_header("Content-Length", "0")
             self.end_headers()
             return None
-        wanted = RANGE.match(self.headers.get("Range", "").strip())
+        wanted = self.ranges and RANGE.match(self.headers.get("Range", "").strip())
         full = self.translate_path(self.path)
         if wanted and os.path.isfile(full):
             return self.send_range(full, wanted)
@@ -77,7 +81,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             remaining -= len(chunk)
 
     def end_headers(self):
-        self.send_header("Accept-Ranges", "bytes")
+        if self.ranges:
+            self.send_header("Accept-Ranges", "bytes")
         super().end_headers()
 
     def translate_path(self, path):
@@ -92,4 +97,5 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 root, port = sys.argv[1], int(sys.argv[2])
 Handler.pages = "--pages" in sys.argv[3:]
+Handler.ranges = "--no-ranges" not in sys.argv[3:]
 http.server.ThreadingHTTPServer(("127.0.0.1", port), partial(Handler, directory=root)).serve_forever()

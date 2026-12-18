@@ -187,6 +187,7 @@ Every page's buttons, as `th.ts` has them. Name a button with exactly these word
 | On the real robot                                                 | รันบนหุ่นจริง                                        |
 | Step by step, Watch again                                         | ทีละขั้น, ดูอีกครั้ง                                    |
 | Watch the lesson; Sound off, Sound on; Captions; Full screen      | ดูคลิปบทเรียน; ปิดเสียง, เปิดเสียง; คำบรรยาย; เต็มจอ     |
+| Save for offline (a clip), Remove, Remove all, Try again          | เก็บคลิปไว้ในเครื่อง, ลบ, ลบทั้งหมด, ลองอีกครั้ง           |
 | Whole mat, From above, Follow the robot                           | ทั้งสนาม, มองจากด้านบน, ตามหุ่น                       |
 | Set it up for real, Download the mat picture                      | จัดสนามจริง, ดาวน์โหลดภาพสนาม                       |
 | Make your own version of this level                               | ทำด่านนี้ในแบบของเราเอง                             |

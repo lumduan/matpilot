@@ -49,8 +49,17 @@ export default function LearnDocs() {
           two minutes, of what the unit teaches. Press <strong>Watch the lesson</strong> to play it.
           You hear it in the site’s language, English or Thai, with captions; the language buttons
           under the clip change it, even while it plays. The clip is not a level: it has no stars
-          and is not counted. The clips need the internet: they are not part of the copy that{' '}
-          <strong>Keep on this device</strong> saves.
+          and is not counted. The clips are not part of the copy that{' '}
+          <strong>Keep on this device</strong> saves, so they need the internet, unless you keep
+          them too.
+        </p>
+        <p>
+          To watch a clip without the internet, press <strong>Save for offline</strong> under it: it
+          keeps the clip, with both languages’ voices and captions, on this device (about 10 MB
+          each), and its tile on the map says <strong>Saved</strong>. <strong>Remove</strong> under
+          the clip takes it away again. The top bar’s <strong>MatPilot on this device</strong> says
+          how many clips are saved and how much space they take, saves all 18 at once (it says how
+          much first), and has <strong>Remove all</strong>.
         </p>
         <Shot
           name="learn-map"

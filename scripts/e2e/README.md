@@ -34,7 +34,13 @@ release served with its type and a range request answered with 206 (a `NOTE` on 
 which answers ranges with the whole file); every clip loading; one
 playing as it opens with the voice in step and the captions of the site's language, the language
 buttons switching to Thai and back while it plays, Pause, the slider, Sound off, captions off,
-Space, Escape and ×; a Thai site; a phone's width; less motion; no page errors. The site it is
+Space, Escape and ×; a Thai site; a phone's width; less motion; where the host answers no ranges
+the clip fetched whole and played from `blob:` addresses, which jump; a picture that cannot play
+(its file replaced through DevTools' Fetch) with no voice, "could not be played on this device"
+and Try again; Save for offline, the tile's mark, the count in the dialog for MatPilot on this
+device, a saved clip playing with the network off in both languages and an unsaved one needing
+the internet, Remove, Save all and Stop, Remove all, in Thai too; no page errors. With
+`E2E_NO_RANGES=1` it expects a host without ranges, as `serve.py --no-ranges` is. The site it is
 given must have the clips: a pull request's preview has them, and for a local build
 `node scripts/lesson-clips.mjs` (in the `dev` container) puts them in `public/lessons/` first.
 `offline.py` checks them with the offline copy kept (skipped when `out/lessons/` is empty).

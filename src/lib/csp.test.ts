@@ -30,6 +30,12 @@ describe('the Content Security Policy', () => {
     );
   });
 
+  it('lets media come only from this site and the blob: addresses the page makes of its clips', () => {
+    expect(CSP_DIRECTIVES.filter((directive) => directive.startsWith('media-src'))).toEqual([
+      "media-src 'self' blob:",
+    ]);
+  });
+
   it('lets only this site use the USB cable, and no other site frame it', () => {
     expect(headers).toMatch(/Permissions-Policy "serial=\(self\),/);
     expect(headers).toContain('X-Frame-Options "DENY"');

@@ -12,6 +12,8 @@ class FakeMedia implements Sound {
   ranges: Array<[number, number]> | null = null;
   /** What play() does: plays, or is refused as a browser refuses sound the page starts itself. */
   refuse = false;
+  /** Whether play() gets it moving at once ('playing'), or it waits for data that never comes. */
+  arrives = true;
   private readonly listeners = new Map<string, Set<() => void>>();
 
   get seekable() {
@@ -31,6 +33,7 @@ class FakeMedia implements Sound {
     if (this.paused) {
       this.paused = false;
       this.emit('play');
+      if (this.arrives) this.emit('playing');
     }
     return Promise.resolve();
   }
@@ -118,6 +121,30 @@ describe('AudioFollower', () => {
     en.refuse = false;
     expect(await follower.play()).toBe(true);
     expect(video.paused).toBe(false);
+  });
+
+  it('plays no voice until the picture moves, and starts them when it does', async () => {
+    const { video, en, th, follower } = trio();
+    video.arrives = false;
+    expect(await follower.play()).toBe(true);
+    expect([en.paused, th.paused]).toEqual([true, true]);
+    video.emit('timeupdate');
+    await settle();
+    expect(en.paused).toBe(true);
+    video.emit('playing');
+    await settle();
+    expect([en.paused, th.paused]).toEqual([false, false]);
+  });
+
+  it('stops the voices when the picture fails, and does not start them again', async () => {
+    const { video, en, th, follower } = trio();
+    await follower.play();
+    video.emit('error');
+    expect([en.paused, th.paused]).toEqual([true, true]);
+    video.emit('timeupdate');
+    follower.setHeard('th');
+    await settle();
+    expect([en.paused, th.paused]).toEqual([true, true]);
   });
 
   it('pauses the sounds when the picture pauses, from any control', async () => {

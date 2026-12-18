@@ -115,6 +115,13 @@ class Site:
         shutil.rmtree(self.root, ignore_errors=True)
 
 
+def press(page, selector):
+    """Brings a control into view (the dialog scrolls), then presses it as a person would."""
+    page.eval(f"{selector}.scrollIntoView({{ block: 'center' }})")
+    page.wait(0.3)
+    page.click(selector)
+
+
 def badge(page):
     return page.eval(f"{T('offline-button')}?.dataset.kind ?? null")
 
@@ -179,6 +186,10 @@ def lessons_online(page, site, listing):
     page.wait(0.3)
     page.click(T("learn-lesson-moves"))
     page.until(f"!!{T('lesson-clip')}?.open", timeout=10)
+    # The player appears once it knows where the clip plays from (ADR 0030 D10): the host here.
+    page.until(f"!!{T('lesson-clip-play')}", timeout=60)
+    check("with ranges from the host, the clip streams from it",
+          page.eval(f"{T('lesson-clip-moves')}.dataset.source") == "stream")
     page.click(T("lesson-clip-play"))
     page.wait(3)
     played = page.eval(f"""(() => {{ const v = {T('lesson-clip-video')}, s = {T('lesson-clip-sound-en')};
@@ -225,7 +236,7 @@ def lessons_offline(page, site):
         said = page.eval(f"{T('lesson-clip-failed')}.innerText")
     except TimeoutError:
         said = ""
-    check("…and a clip's player says it needs the internet", "need the internet" in said, said)
+    check("…and a clip's player says it needs the internet", "needs the internet" in said, said)
     page.eval(f"{T('lesson-clip')}?.close()")
 
 
@@ -243,7 +254,7 @@ def run(page, site):
     open_dialog(page)
     page.until(f"!!{T('offline-keep')}", timeout=30)
     started = time.time()
-    page.click(T("offline-keep"))
+    press(page, T("offline-keep"))
     page.until(f"!!{T('offline-ready')}", timeout=300)
     seconds = time.time() - started
     check(f"Keep on this device saves the copy ({len(listing['files'])} files, {seconds:.0f} s)", True)
@@ -329,10 +340,10 @@ def run(page, site):
     # 5b. Set to update by itself: the next build is switched to as MatPilot opens.
     page.until(f"{T('offline-button')}?.dataset.kind === 'ready'", timeout=30)
     open_dialog(page)
-    page.click(T("update-check"))
+    press(page, T("update-check"))
     page.until(f"{T('update-check-result')}?.textContent.includes('newest')", timeout=30)
     check("Check for a new version says this is the newest", True)
-    page.click(T("update-mode-on-open"))
+    press(page, T("update-mode-on-open"))
     close_dialog(page)
     check("the mode is kept on this device",
           page.eval("localStorage.getItem('matpilot.offline.updateMode')") == "on-open")
@@ -355,7 +366,7 @@ def run(page, site):
     # 6. Remove the copy.
     page.until(f"{T('offline-button')}?.dataset.kind === 'ready'", timeout=30)
     open_dialog(page)
-    page.click(T("offline-remove"))
+    press(page, T("offline-remove"))
     page.until(f"{T('offline-button')}?.dataset.kind === 'install'", timeout=30)
     names = caches(page)
     check("Remove the copy takes every saved file away", not any(n.startswith("matpilot-files-") for n in names),
