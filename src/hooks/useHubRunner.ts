@@ -8,6 +8,8 @@ import {
   type RunError,
   type UploadResult,
 } from '@/lib/ble/hub-connection';
+import type { HubDebugCopy } from '@/lib/debug/copy';
+import { DEBUG_OFF, DebugSession, type DebugSnapshot } from '@/lib/debug/session';
 import { formatLog } from '@/lib/monitor/log';
 import { EMPTY_MONITOR_SNAPSHOT, MonitorStore, type MonitorSnapshot } from '@/lib/monitor/store';
 import { DEFAULT_SOURCE_NAME, type CompileError } from '@/lib/pybricks/compiler';
@@ -47,6 +49,7 @@ function describeRunError(error: RunError, words: Words): string {
 
 const getServerConnection = () => INITIAL_CONNECTION_SNAPSHOT;
 const getServerMonitor = () => EMPTY_MONITOR_SNAPSHOT;
+const getServerDebug = () => DEBUG_OFF;
 
 /** A Python file of a program in several files (ADR 0013); `module` is how the hub imports it. */
 export interface SourceFile {
@@ -100,6 +103,19 @@ export interface HubRunner {
   readonly uploaded: UploadedProgram | null;
   readonly dismissUploaded: () => void;
   readonly stop: () => void;
+  /**
+   * Debug on the real hub (ADR 0036): compiles the debug copy, sends it, starts it, and follows it
+   * (`debug`). The copy pauses before its first block.
+   */
+  readonly debugRun: (copy: HubDebugCopy) => void;
+  /** Where a debug run is, its block and values (`phase` is `off` when there is none). */
+  readonly debug: DebugSnapshot;
+  /** Next while paused, Pause while it runs on. */
+  readonly debugNext: () => void;
+  /** Run on without pausing. */
+  readonly debugContinue: () => void;
+  /** Puts the debug bar away once the run has ended. */
+  readonly debugClose: () => void;
   readonly sendInput: (text: string) => void;
   readonly clearText: () => void;
   readonly clearPlot: () => void;
@@ -116,8 +132,19 @@ export interface HubRunner {
 export function useHubRunner(options: { liveDevices?: boolean } = {}): HubRunner {
   const [hub] = useState(() => new HubConnection());
   const [store] = useState(() => new MonitorStore());
+  // The debug copy's commands go to the hub as stdin, through HubConnection (ADR 0036, ADR 0007).
+  const [debugSession] = useState(
+    () => new DebugSession((command) => void hub.writeStdin(command)),
+  );
   const connection = useSyncExternalStore(hub.subscribe, hub.getSnapshot, getServerConnection);
   const monitor = useSyncExternalStore(store.subscribe, store.getSnapshot, getServerMonitor);
+  const debug = useSyncExternalStore(
+    debugSession.subscribe,
+    debugSession.getSnapshot,
+    getServerDebug,
+  );
+  // Stop was pressed during a debug run: its end is "stopped", not "finished".
+  const debugStopped = useRef(false);
   const [compiling, setCompiling] = useState(false);
   const [compileError, setCompileError] = useState<RunnerCompileError | null>(null);
   const [uploaded, setUploaded] = useState<UploadedProgram | null>(null);
@@ -133,6 +160,7 @@ export function useHubRunner(options: { liveDevices?: boolean } = {}): HubRunner
 
   useEffect(() => {
     const offOutput = hub.onOutput((bytes) => store.pushOutput(bytes));
+    const offDebug = store.onDebugLine((line) => debugSession.push(line));
     let previous = hub.getSnapshot();
     const offState = hub.subscribe((next) => {
       // The live device values reader (useLiveDevices) is not the user's program: no notes.
@@ -141,6 +169,8 @@ export function useHubRunner(options: { liveDevices?: boolean } = {}): HubRunner
         store.note('info', say('hub.note.started'));
         // A program sent without starting it has been started (the hub's centre button).
         setUploaded(null);
+        // A program that is not a debug run: an ended debug run's bar goes away (ADR 0036).
+        if (!debugSession.live) debugSession.close();
       }
       if (
         previous.flags.userProgramRunning &&
@@ -149,9 +179,11 @@ export function useHubRunner(options: { liveDevices?: boolean } = {}): HubRunner
       ) {
         store.endOutput();
         store.note('info', say('hub.note.stopped'));
+        debugSession.end(debugStopped.current ? 'stopped' : 'finished');
       }
       if (previous.link.status === 'ready' && next.link.status === 'disconnected') {
         setUploaded(null);
+        debugSession.end(next.link.reason === 'lost' ? 'lost' : 'stopped');
         store.endOutput();
         if (next.link.reason === 'lost') {
           store.note(
@@ -170,63 +202,82 @@ export function useHubRunner(options: { liveDevices?: boolean } = {}): HubRunner
     return () => {
       window.removeEventListener('pagehide', onPageHide);
       offState();
+      offDebug();
       offOutput();
       hub.dispose();
     };
-  }, [hub, store]);
+  }, [hub, store, debugSession]);
 
-  /** Compiles every file, then runs them (`start`) or only sends them. */
+  /**
+   * Compiles every file, then runs them (`start`) or only sends them; resolves whether they went.
+   * `hubDebug`: the files are the debug copy (ADR 0036), which only Debug sends (and runs).
+   */
   const sendFiles = useCallback(
-    (files: readonly SourceFile[], start: boolean) => {
-      void (async () => {
-        setCompileError(null);
-        setUploaded(null);
-        setCompiling(true);
-        // Compiles and packs every file; refuses the marked copy of Step by step (ADR 0028).
-        const outcome = await compileUpload(files);
-        setCompiling(false);
-        const say = wordsRef.current;
-        if (!outcome.ok) {
-          const several = files.length > 1;
-          setCompileError({ ...outcome.error, file: several ? outcome.file : null });
-          // The compiler's own message stays as MicroPython writes it.
-          const { message, line } = outcome.error;
-          const text = line === null ? message : say('hub.note.nearLine', { message, n: line });
-          store.note('error', `${several ? `${outcome.file}: ` : ''}${text}`);
-          return;
-        }
-        const result: UploadResult = start
-          ? await hub.run(outcome.program).then((run) => (run.ok ? { ok: true, slot: null } : run))
-          : await hub.upload(outcome.program);
-        if (!result.ok) {
-          // Stop pressed while the program was sent is no error: the program was not started.
-          store.note(
-            result.error.kind === 'stopped' ? 'info' : 'error',
-            describeRunError(result.error, wordsRef.current),
-          );
-          return;
-        }
-        if (start) return;
-        const { slot } = result;
-        const link = hub.getSnapshot().link;
-        const slots = link.status === 'ready' ? link.hub.capabilities.numSlots : null;
-        setUploaded({ slot, slots, at: Date.now() });
+    async (files: readonly SourceFile[], start: boolean, hubDebug = false): Promise<boolean> => {
+      setCompileError(null);
+      setUploaded(null);
+      setCompiling(true);
+      // Compiles and packs every file; refuses the marked copy of Step by step (ADR 0028), and
+      // the hub's debug copy unless Debug sends it.
+      const outcome = await compileUpload(files, { hubDebug });
+      setCompiling(false);
+      const say = wordsRef.current;
+      if (!outcome.ok) {
+        const several = files.length > 1;
+        setCompileError({ ...outcome.error, file: several ? outcome.file : null });
+        // The compiler's own message stays as MicroPython writes it.
+        const { message, line } = outcome.error;
+        const text = line === null ? message : say('hub.note.nearLine', { message, n: line });
+        store.note('error', `${several ? `${outcome.file}: ` : ''}${text}`);
+        return false;
+      }
+      const result: UploadResult = start
+        ? await hub.run(outcome.program).then((run) => (run.ok ? { ok: true, slot: null } : run))
+        : await hub.upload(outcome.program);
+      if (!result.ok) {
+        // Stop pressed while the program was sent is no error: the program was not started.
         store.note(
-          'info',
-          slot === null
-            ? wordsRef.current('hub.note.uploadedNoSlot')
-            : wordsRef.current('hub.note.uploaded', { slot: slot + 1 }),
+          result.error.kind === 'stopped' ? 'info' : 'error',
+          describeRunError(result.error, wordsRef.current),
         );
-      })();
+        return false;
+      }
+      if (start) return true;
+      const { slot } = result;
+      const link = hub.getSnapshot().link;
+      const slots = link.status === 'ready' ? link.hub.capabilities.numSlots : null;
+      setUploaded({ slot, slots, at: Date.now() });
+      store.note(
+        'info',
+        slot === null
+          ? wordsRef.current('hub.note.uploadedNoSlot')
+          : wordsRef.current('hub.note.uploaded', { slot: slot + 1 }),
+      );
+      return true;
     },
     [hub, store],
   );
+
+  const debugRun = useCallback(
+    (copy: HubDebugCopy) => {
+      debugStopped.current = false;
+      debugSession.start(copy.blocks.length);
+      void sendFiles(copy.files, true, true).then((started) => {
+        if (!started) debugSession.end(debugStopped.current ? 'stopped' : 'failed');
+      });
+    },
+    [sendFiles, debugSession],
+  );
   const runFiles = useCallback(
-    (files: readonly SourceFile[]) => sendFiles(files, true),
+    (files: readonly SourceFile[]) => {
+      void sendFiles(files, true);
+    },
     [sendFiles],
   );
   const uploadFiles = useCallback(
-    (files: readonly SourceFile[]) => sendFiles(files, false),
+    (files: readonly SourceFile[]) => {
+      void sendFiles(files, false);
+    },
     [sendFiles],
   );
   const dismissUploaded = useCallback(() => setUploaded(null), []);
@@ -247,14 +298,21 @@ export function useHubRunner(options: { liveDevices?: boolean } = {}): HubRunner
     void hub.disconnect();
   }, [hub]);
   const stop = useCallback(() => {
+    if (debugSession.live) debugStopped.current = true;
     void hub.stop();
-  }, [hub]);
+  }, [hub, debugSession]);
+  const debugNext = useCallback(() => debugSession.next(), [debugSession]);
+  const debugContinue = useCallback(() => debugSession.continue(), [debugSession]);
+  const debugClose = useCallback(() => debugSession.close(), [debugSession]);
   const sendInput = useCallback(
     (text: string) => {
+      // During a debug run stdin carries the debug commands only (ADR 0036): typed text there
+      // could hide one from the hub, which reads only the last byte waiting.
+      if (debugSession.live) return;
       store.note('in', text);
       void hub.writeStdin(`${text}\n`);
     },
-    [hub, store],
+    [hub, store, debugSession],
   );
   const clearText = useCallback(() => store.clearText(), [store]);
   const clearPlot = useCallback(() => store.clearPlot(), [store]);
@@ -280,6 +338,11 @@ export function useHubRunner(options: { liveDevices?: boolean } = {}): HubRunner
     uploaded,
     dismissUploaded,
     stop,
+    debugRun,
+    debug,
+    debugNext,
+    debugContinue,
+    debugClose,
     sendInput,
     clearText,
     clearPlot,

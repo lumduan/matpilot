@@ -241,6 +241,11 @@ export interface EditorHandle {
     running: readonly { readonly blockId: string; readonly current: boolean }[] | null,
     counts?: ReadonlyMap<string, number>,
   ): void;
+  /**
+   * The program made again with its marked copy (`stepped`, ADR 0028), from which the Blocks page
+   * makes the hub's debug copy when Debug is pressed (ADR 0036, src/lib/debug/copy.ts).
+   */
+  programWithSteps(): GeneratedProgram;
   /** Calls `onTap` with the block tapped (a shadow's own block); the function returned stops it. */
   onBlockTap(onTap: (blockId: string) => void): () => void;
   /** A block's words as it shows them ("move ↑ for 100 mm"), or null when it is not there. */
@@ -970,6 +975,9 @@ export function createEditor(options: EditorOptions): EditorHandle {
         found.block.getSvgRoot().appendChild(badge);
         if (!stepped.includes(found.block)) stepped.push(found.block);
       }
+    },
+    programWithSteps() {
+      return generateTabs(programTabs, { ...generateOptions, robot: meta.robot, steps: true });
     },
     onBlockTap(onTap) {
       // A tap is a press and a let-go in about the same place: a drag scrolls the blocks. The

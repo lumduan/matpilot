@@ -363,6 +363,7 @@ def blocks_pictures(page, pictures, base):
     blocks_page_picture(page, pictures, base)
 
     # The Conditions category open.
+    open_blocks(page, base)
     page.click(by_text(".blocklyToolboxCategoryLabel", "Conditions"))
     page.wait(0.8)
     flyout = page.rect("[...document.querySelectorAll('svg.blocklyFlyout')].find(f => f.getBoundingClientRect().width > 0 && getComputedStyle(f).display !== 'none')")
@@ -401,6 +402,53 @@ def blocks_pictures(page, pictures, base):
 
     tasks_picture(page, pictures, base)
     when_picture(page, pictures, base)
+    debug_picture(page, pictures, base)
+
+
+# Debug on the real hub (ADR 0036): a program to step through, with a colour sensor to read.
+DEBUG_PROGRAM = {"tabs": [{"id": "main", "name": "main", "workspace": {
+    "blocks": {"languageVersion": 0, "blocks": [{
+        "type": "mp_program", "id": "docs-start", "x": 40, "y": 40, "next": statements(
+            {"type": "mp_move", "id": "docs-move", "fields": {"DIRECTION": "FORWARD", "UNIT": "MM"},
+             "inputs": {"AMOUNT": {"shadow": {"type": "math_number", "fields": {"NUM": 200}}}}},
+            {"type": "variables_set", "fields": {"VAR": {"id": "v-count"}},
+             "inputs": {"VALUE": {"shadow": {"type": "math_number", "fields": {"NUM": 1}}}}},
+            {"type": "mp_print", "inputs": {"VALUE": {"block": {"type": "mp_sensor_color", "fields": {"PORT": "C"}}}}},
+        )}]},
+    "variables": [{"name": "count", "id": "v-count"}]}}], "active": "main"}
+
+
+def debug_picture(page, pictures, base):
+    """The debug bar, paused before “move”, with a hub that is a fake inside the browser
+    (scripts/e2e/fake_debug_hub.js, as scripts/e2e/blocks_debug.py uses it): no hub needed."""
+    fake = open(os.path.join(ROOT, "scripts", "e2e", "fake_debug_hub.js"), encoding="utf-8").read()
+    script = page.send("Page.addScriptToEvaluateOnNewDocument", {"source": fake})["identifier"]
+    try:
+        open_blocks(page, base, DEBUG_PROGRAM, python=True)
+        page.eval("Object.assign(window.__fakeHub, { steps: 4, script: [{ n: 0, values: ['count', 0, '#Cr', 44, '#Cc', 'Color.WHITE'] }, { n: 1 }, { n: 2 }, { n: 3 }] })")
+        page.click("document.querySelector('.button-connect')")
+        page.until(f"{by_testid('link-status')}?.dataset.status === 'ready'")
+        page.click(by_testid("debug"))
+        page.until(f"{by_testid('debug-bar')}?.dataset.phase === 'paused'")
+        page.click(by_testid("debug-next"))
+        page.until(f"{by_testid('debug-state')}?.textContent.includes('move')")
+        page.wait(0.8)
+        bar = page.rect(by_testid("debug-bar"))
+        block = page.rect("document.querySelector('g[data-id=\"docs-move\"]')")
+        clip = [0, 0, WIDTH, min(HEIGHT, max(bar[1] + bar[3], block[1] + block[3]) + 24)]
+        pictures.save("blocks-debug", page, clip=clip, marks={
+            "debug": beside(page, by_testid("debug"), "below"),
+            "state": beside(page, by_testid("debug-state"), "left", gap=12),
+            "next": beside(page, by_testid("debug-next"), "below"),
+            "continue": beside(page, by_testid("debug-continue"), "below"),
+            "values": beside(page, "document.querySelector('.debug-values-title')", "right"),
+            "block": beside(page, "document.querySelector('g[data-id=\"docs-move\"] .blocklyText')", "right"),
+        })
+        page.click(by_testid("debug-stop"))
+        page.until(f"{by_testid('debug-bar')}?.dataset.phase === 'ended'")
+    finally:
+        page.send("Page.removeScriptToEvaluateOnNewDocument", {"identifier": script})
+
 
 def python_line(words):
     """A Range over the line of the Python panel that holds `words`, to the end of that line. The

@@ -175,6 +175,17 @@ entry in [NOTICE](NOTICE).
     Pybricks name it uses is cited there, and tests compile it with the real compiler) and the
     parser for its `@mpv` lines. The reader only reads; it must never move a motor or change a
     light, sound or display.
+  - `src/lib/debug/`: Debug on the real hub, the Blocks page's Debug button
+    ([ADR 0036](docs/adr/0036-debug-on-the-real-hub.md)): the hub's own debug copy, made from the
+    simulation's marked copy (`copy.ts`: `_mp_dbg` markers, `_mp_dbg.py` beside the files, the
+    devices handed over where Setup makes them; **each file less its debug lines is the plain
+    file**, which `copy.test.ts` checks for every toolbox block), its MicroPython helper
+    (`hub-module.ts`: every Pybricks name and fact it uses is cited there; it pauses with every
+    motor held, reads one-letter commands from stdin and the hub's right button, and never
+    awaits), the `@stp` lines it prints (`lines.ts`; the Monitor hands them over and hides them),
+    and the page's session (`session.ts`: its commands go as stdin through
+    `HubConnection.writeStdin`). The hub's upload refuses `_mp_dbg` unless Debug sends it, and
+    `_mp_step` always (`src/lib/pybricks/upload.ts`)
   - `src/lib/hwtest/`: the hardware test page's session, steps, and report (the steps mirror
     docs/compatibility.md; it reuses the read-only hub probe and adds no Bluetooth code)
   - `src/lib/controller/`: the Xbox controller as block programs report it

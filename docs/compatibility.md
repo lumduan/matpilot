@@ -1296,6 +1296,65 @@ spare battery, a few coins in a bag: weigh it), and a straight program from the 
     caster leaves the floor) when it stops? How far from the mark does it end? Note anything that
     touches the floor in front when it tips, and the weight's real place if it differs.
 
+Checks 44 to 55 are Debug on the real hub ([ADR 0036](adr/0036-debug-on-the-real-hub.md), built
+2026-12-18, **not yet run on a hub**). They need one SPIKE Prime hub on Pybricks v4.1.3 and the claw
+robot (its colour sensor and distance sensor plugged in), on the Blocks page with the claw robot
+chosen. Run them over Bluetooth, then checks 44, 45, 47 and 48 again over USB. Note the browser and
+OS, and anything the bar says that is not what happened.
+
+44. Debug starts paused. “move forward 200 mm”, “turn right 90°”, “print hello”. Connect, press
+    **Debug** (beside Run). Within about a second the bar under the port bar says “Paused before:
+    when the program starts”, that block glows amber, and nothing moves. Does the Monitor say
+    “Program started.” and show no `@stp` lines?
+45. Next. Press **Next**: the bar says “Paused before: move forward for 200 mm” and that block
+    glows; still nothing moves. Next: the robot drives 200 mm and stops, and the bar says “Paused
+    before: turn …”. Next again: it turns, then pauses before “print”. Next: “hello” in the
+    Monitor, then “The program ended.” Did each block run only after Next, and did the right block
+    glow each time?
+46. Motors while paused. “motor E run until it stalls” (the claw closes on something), then “move
+    forward 100 mm”. Debug, Next twice: the claw closes and the robot pauses before the move. Is the claw
+    still closed and gripping (it holds; it should not open), and do the wheels resist being turned
+    by hand? Then “start moving forward”, “wait 2 seconds”, “stop moving”: Debug, Next twice (the
+    second runs “start moving”): the robot starts and stops at once, and the bar says the robot was moving, so it
+    stopped for the pause. Next: does it stand still for the 2 seconds (as the bar says it will)?
+    Then Debug again and press **Continue** at the first pause: does it drive for 2 seconds?
+47. The hub's right button. Paused, press the hub's right arrow button and let go: does the program
+    go on one block and pause again, the bar following? Hold it down: still only one block? The
+    left button does nothing while paused; the centre button stops the program, and the bar says
+    so.
+48. Stop. Press **Stop** on the bar while paused: does the program stop at once, and the claw let go
+    (the program's own end stops every motor)? Debug again, **Continue**, and Stop while it drives:
+    does it stop at once?
+49. Watch it run. “repeat 10 times: move forward 50 mm, change count by 1” (a variable). Debug, then
+    **Continue**: the robot runs the loop, the block it is on glows sky blue, “×n” counts rise on the
+    blocks, and count grows in the values. Press **Pause**: does it pause before the next block
+    (within one block's time), amber again?
+50. Sensor values. “repeat forever: if colour sensor D sees black: beep”, with the distance sensor
+    plugged in too. Debug; at each pause hold black, then white paper under the colour sensor and a
+    hand in front of the distance sensor. Do the values say “Colour sensor D: light … %”, its colour,
+    and “Distance sensor …: … mm”, changed at each Next, close to the port bar's live values before
+    the run?
+51. How much slower. “set timer to 0”, “repeat 200 times: change count by 1”, “print timer” (or the
+    nearest blocks). Run it and note the time it prints; then Debug, **Continue** at the first pause,
+    and note the time again. Over Bluetooth and over USB. Then a line follower (Learn unit 6, 🤖 On
+    the real robot): Run, then Debug and Continue: does it still follow the line? (ADR 0036 D10
+    estimated a few tenths of a millisecond a block on the hub; this is its real figure.)
+52. Several things at once. “at the same time, wait for all: do move forward 300 mm, and repeat 4
+    times: set button light to green, wait 0.5 seconds, turn off the button light, wait 0.5
+    seconds”. Debug and Next a few times: does a pause stop both parts (the light stops blinking
+    too), and does the bar say that the block lit is the one the hub reached last, and that it reads
+    no sensors here? Does Stop end it?
+53. Blocks of your own in tabs. A tab “moves” with a block “square” (repeat 4: move 100 mm, turn
+    90°), called from main. Debug and Next: does the page open the “moves” tab when the hub is in
+    “square”, and back to main after?
+54. The copy left on the hub. After a debug run, press **Disconnect**, then start the program from
+    the hub's centre button: does it start after about half a second and run as the plain program
+    (no pause)? Connect again and press **Upload**: the plain program is back (Upload or Run puts
+    it there).
+55. A lost link while paused. Paused, switch Bluetooth off on the computer (or pull the USB cable):
+    the page says the connection was lost and the program may still run. Does the robot stay held
+    still, does the right button still step it, and the centre button stop it?
+
 ### Mats results
 
 | Date       | Browser    | OS         | Mat                                             | Result                                                       |

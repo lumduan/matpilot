@@ -146,8 +146,14 @@ export interface BlocksEditor {
   readonly checkPython: (tabId: string, text: string) => Promise<readonly PythonProblem[]>;
   /** Replaces the tab's blocks with the Python's (undone from the notice), or returns why not. */
   readonly applyPython: (tabId: string, text: string) => Promise<readonly PythonProblem[]>;
-  /** Locks the blocks while their Python is edited. */
+  /** Locks the blocks while their Python is edited, or while a debug run goes (ADR 0036). */
   readonly setLocked: (locked: boolean) => void;
+  /** The program with its marked copy, for the hub's debug copy (ADR 0036); null while loading. */
+  readonly programWithSteps: () => GeneratedProgram | null;
+  /** Lights the blocks running and shows how many times each ran (ADR 0028); `null` clears it. */
+  readonly showSteps: EditorHandle['showSteps'];
+  /** A block's words as it shows them, or null. */
+  readonly blockWords: (blockId: string) => string | null;
 }
 
 /**
@@ -328,6 +334,15 @@ export function useBlocksEditor(
     [],
   );
   const setLocked = useCallback((locked: boolean) => editor.current?.setLocked(locked), []);
+  const programWithSteps = useCallback(() => editor.current?.programWithSteps() ?? null, []);
+  const showSteps = useCallback<EditorHandle['showSteps']>(
+    (running, counts) => editor.current?.showSteps(running, counts),
+    [],
+  );
+  const blockWords = useCallback(
+    (blockId: string) => editor.current?.blockWords(blockId) ?? null,
+    [],
+  );
 
   // The Mats page runs the program the blocks last made (ADR 0016, step 7c).
   useEffect(() => {
@@ -423,5 +438,8 @@ export function useBlocksEditor(
     checkPython,
     applyPython,
     setLocked,
+    programWithSteps,
+    showSteps,
+    blockWords,
   };
 }
