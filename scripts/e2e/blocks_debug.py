@@ -3,7 +3,7 @@
 headless Chromium, with a fake hub inside the browser (fake_debug_hub.js: a fake Web Bluetooth
 that answers as Pybricks v4.1.3 does and plays a debug copy's side; nothing leaves the machine):
 
-- Debug sits beside Run, greyed until a hub is connected, and Run is as it was: what Run sends has
+- Debug sits beside Run and Upload, greyed until a hub is connected, and Run is as it was: what Run sends has
   no `_mp_dbg`, what Debug sends has;
 - Debug answers the copy's hello with one stdin letter, `n`, and the bar says the program is
   paused before its first block, which glows; the values card shows the variables and the colour
@@ -137,7 +137,7 @@ def run(page):
 
     # --- Debug beside Run; Run as it was ------------------------------------------------------------
     open_page()
-    check("Debug sits beside Run", page.eval(f"{T('run')}?.nextElementSibling === {T('debug')}"))
+    check("Debug sits beside Run and Upload", page.eval(f"{T('run')}?.parentElement === {T('debug')}?.parentElement && {T('upload')}?.nextElementSibling === {T('debug')}"))
     check("Debug is greyed until a hub is connected", page.eval(f"{T('debug')}.disabled"))
     check("the fake hub connects", connect())
     check("Debug is offered once connected", page.eval(f"!{T('debug')}.disabled"))

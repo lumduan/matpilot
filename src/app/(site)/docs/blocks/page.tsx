@@ -565,12 +565,13 @@ export default function BlocksDocs() {
           ]}
         />
         <p>
-          <strong>Debug</strong>, beside <strong>Run</strong> and <strong>Upload</strong>, runs the program on the real robot
-          one block at a time. It stops before the first block: that block glows, and the bar under
-          the ports says which block is next and shows the values there, your variables and what the
-          sensors read. Press <strong>Next</strong> to run that block and stop before the next one
-          (the hub’s right button does the same), <strong>Continue</strong> to run on without
-          stopping while each block lights up as it runs, and <strong>Pause</strong> to stop again.
+          <strong>Debug</strong>, beside <strong>Run</strong> and <strong>Upload</strong>, runs the
+          program on the real robot one block at a time. It stops before the first block: that block
+          glows, and the bar under the ports says which block is next and shows the values there,
+          your variables and what the sensors read. Press <strong>Next</strong> to run that block
+          and stop before the next one (the hub’s right button does the same),{' '}
+          <strong>Continue</strong> to run on without stopping while each block lights up as it
+          runs, and <strong>Pause</strong> to stop again.
         </p>
         <p>
           While it is stopped, every motor stops and holds still, so the robot never drives off
