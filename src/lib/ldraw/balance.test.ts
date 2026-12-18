@@ -495,16 +495,33 @@ describe('MatPilot’s claw robot today, with and without a load', () => {
     );
   });
 
-  it('a heavier load held ahead and high tips it at every stop', () => {
+  it('a heavier load held ahead and high tips it at every stop; lower, it nearly does', () => {
+    // Check 43 in docs/compatibility.md.
     const load: Load = { grams: 120, aheadMm: 60, upMm: 80, leftMm: 0 };
     const balance = stands(loaded(load));
     expect(balance.weight.xMm).toBeCloseTo(-4.1, 1);
     expect(balance.weight.zMm).toBeCloseTo(57.8, 1);
+    expect(balance.limits.forward.atMmS2).toBeCloseTo(695.7, 0);
     expect(balance.limits.forward.atMmS2).toBeLessThan(DRIVE_BASE);
     const note = words(balance, load);
     expect(note.warn).toBe(true);
-    expect(note.lines[0]!.warn).toBe(true);
-    expect(note.lines.at(-1)!.text).toContain('Carry the load lower, or nearer the wheels’ axle.');
+    expect(note.lines[0]).toEqual({
+      kind: 'stop',
+      warn: true,
+      text: 'Stopping (or starting backward) tips it forward onto claw-right.ldr and claw-left.ldr every time: 696 mm/s² tips it, and its drive base slows down at 733 mm/s².',
+    });
+    expect(note.lines.at(-1)!.text).toBe(
+      'What helps: Carry the load lower, or nearer the wheels’ axle. Move heavy parts back, or the wheels forward. Stop more gently: below 347 mm/s², half of what tips it (in Python, robot.settings(straight_acceleration=347)).',
+    );
+    const lower = stands(loaded({ ...load, upMm: 30 }));
+    expect(lower.limits.forward.atMmS2).toBeCloseTo(843.7, 0);
+    expect(words(lower, { ...load, upMm: 30 }).lines[0]).toMatchObject({
+      kind: 'stop',
+      warn: true,
+    });
+    expect(words(lower, { ...load, upMm: 30 }).lines[0]!.text).toContain(
+      'does not tip it forward onto claw-right.ldr and claw-left.ldr, but 844 mm/s² would',
+    );
   });
 
   it('too much ahead and it leans forward onto its fingers even standing still', () => {

@@ -156,8 +156,8 @@ their Thai words ([docs/translation/thai-blocks.md](../translation/thai-blocks.m
 
 Still English in Thai mode, and why (the full list is in thai.md, "Not yet the same everywhere"):
 the path list's rows; the ruler's label on the mat; sentences composed in
-`src/lib/` that need restructuring first (the LEGO model's notes, the balance text, the axle
-check, a run review's events, the path plan's notes, `useMatRun`'s messages); what the browser,
+`src/lib/` that need restructuring first (the LEGO model's notes, the balance text (➡️ Thai since
+2026-12-18: ADR 0020, "Tipping with a load"), the axle check, a run review's events, the path plan's notes, `useMatRun`'s messages); what the browser,
 the hub, MicroPython or GitHub say; the hardware test's report, written for
 `docs/compatibility.md`; page metadata and `<noscript>` (D4); and the Docs' screenshots, which
 show the English site.

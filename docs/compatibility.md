@@ -1153,6 +1153,11 @@ Check 27 is the Robots page's balance note (ADR 0020, built 2026-12-03).
     check 25, compare: does it stand, and does it stay on its ball caster when a straight move
     stops? And on the robot as first built (if it is still to hand), how high are the fingers'
     bottoms above the floor while it stands level? The file says 8 mm; the photos suggest more.
+    Since 2026-12-18 three lines follow the sentence (ADR 0020, "Tipping with a load"): stopping
+    (3837 mm/s², 5.2 times), starting forward (10879 mm/s² tips it backward over the ball caster,
+    14.8 times) and turning (at 195 mm/s and 167°/s it pushes its weight at 605 mm/s², and
+    7241 mm/s² would tip it over to the right, 11.9 times as much). Switch the site to Thai: is the
+    whole note Thai, and does it read well?
 
 Check 28 is the Learn course (ADR 0022, unit 1 built 2026-12-03); check 31 is making your own
 level (ADR 0023).
@@ -1266,6 +1271,20 @@ Blocks page's robot to the claw robot, so the navigator knows where its sensors 
     then “drive to x 700 y 400”, then “drive to x 100 y 100”. How far from each place, in mm, does
     the robot stop? Then put the claw robot on WRO's table (or a mat with black lines 20 mm wide)
     and add a “a line at” for each line it crosses: are the stops closer?
+
+Check 43 is carrying a load (ADR 0020, "Tipping with a load", built 2026-12-18). It needs the
+claw robot built as `claw-bot.ldr`, a weight of about 120 g that can be taped to it (a phone's
+spare battery, a few coins in a bag: weigh it), and a straight program from the Blocks page
+("move forward 400 mm").
+
+43. On the Robots page, open `claw-bot.ldr` and type under **With a load**: the weight you
+    weighed, 60 mm ahead of the wheels' axle, its middle 80 mm above the floor. With 120 g,
+    **Balance: check it.** should say that every stop tips it forward (696 mm/s² against 733);
+    with its middle 30 mm up, that a stop does not tip it, but less than twice as much would
+    (844 mm/s²). Then tape the weight to the real robot at each height (its middle as typed, on
+    the robot's middle line) and run the program five times each: does the back lift (the ball
+    caster leaves the floor) when it stops? How far from the mark does it end? Note anything that
+    touches the floor in front when it tips, and the weight's real place if it differs.
 
 ### Mats results
 

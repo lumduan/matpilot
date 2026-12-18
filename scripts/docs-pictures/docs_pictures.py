@@ -489,9 +489,20 @@ def robots_pictures(page, pictures, base):
         "calibrate": beside(page, by_testid("robot-calibrate"), "right"),
         "save": beside(page, by_testid("robot-save"), "below"),
     })
+    robots_model_picture(page, pictures, base)
+    robots_moving_picture(page, pictures, base)
 
+
+def robots_model_picture(page, pictures, base):
+    """The LEGO model dialog with the driving base: its drawings, the balance note with its With a
+    load (ADR 0020, 2026-12-18), the ports. With the Robots page not open yet, it opens it."""
+    if not page.eval(f"!!{by_testid('robot-model')}"):
+        page.go(f"{base}/robot")
+        page.eval(f"localStorage.clear(); localStorage.setItem('matpilot.robots.v1', {robots_store(ROBOT)})")
+        page.go(f"{base}/robot")
+        page.until(f"!!{by_testid('robot-model')}")
     # The LEGO model, in a taller window so the whole dialog fits.
-    page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": 2400, "deviceScaleFactor": 1, "mobile": False})
+    page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": 2800, "deviceScaleFactor": 1, "mobile": False})
     page.click(by_testid("robot-model"))
     page.until("!!document.querySelector('dialog[open]')")
     page.set_file("model-file", os.path.join(HERE, "driving-base.mpd"))
@@ -510,8 +521,6 @@ def robots_pictures(page, pictures, base):
         "ports": centre(page, "document.querySelector('dialog[open] select')", 0.0, 0.5),
         "apply": centre(page, by_testid("model-apply"), 1.0, 0.5),
     })
-
-    robots_moving_picture(page, pictures, base)
 
 
 def robots_moving_picture(page, pictures, base):
