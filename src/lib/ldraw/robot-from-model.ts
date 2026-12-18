@@ -23,7 +23,7 @@
  *   (https://github.com/pybricks/pybricks-api/blob/e610a0a9a3ca4dcdd79342bfe11becbdfefe0c8f/examples/pup/robotics/drivebase_basics.py#L5-L8).
  */
 import { LDU_MM, mulVec, place, type LdrawModel, type Vec3 } from './model';
-import { modelBalance, type ModelBalance, type PartName } from './balance';
+import { modelBalance, type BalanceInput, type ModelBalance, type PartName } from './balance';
 import { centreOfMass, modelWeight, type ModelWeight } from './weights';
 import {
   BALL_CASTERS,
@@ -109,6 +109,8 @@ export interface ModelRobot {
    * (./balance.ts); `null` when MatPilot knows no part's weight.
    */
   readonly balance: ModelBalance | null;
+  /** What `balance` was worked out from: to work it out again with a load (./balance.ts, withLoad). */
+  readonly balanceInput: BalanceInput | null;
   /**
    * The ROBOT frame in the model's own (LDraw) frame, LDU: a point p of the model is
    * x = (p − origin) · forward, y = (p − origin) · left, z = (p − origin) · up + floor, times 0.4 mm.
@@ -575,8 +577,8 @@ export function robotFromModel(
     const at = middleOf(c);
     return [[at[0], at[1], minOf(c, 2)]];
   };
-  const balance = centre
-    ? modelBalance({
+  const balanceInput: BalanceInput | null = centre
+    ? {
         parts: corners.flatMap((_, index) =>
           driveIndices.has(index) ? [] : [{ corners: touching(index), what: partWords(index) }],
         ),
@@ -586,8 +588,9 @@ export function robotFromModel(
           widthMm: Math.max(leftWheel.width, rightWheel.width) * LDU_MM,
           trackMm,
         },
-      })
+      }
     : null;
+  const balance = balanceInput ? modelBalance(balanceInput) : null;
 
   const halfWidth = Math.max(leftMm, rightMm);
   return {
@@ -618,6 +621,7 @@ export function robotFromModel(
       parts,
       weight: modelWeight(model, table),
       balance,
+      balanceInput,
       frame: { origin, forward, left: cross(UP, forward), up: UP, floor: radius },
       partCount: model.parts.length,
       unknown,

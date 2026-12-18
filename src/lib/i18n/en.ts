@@ -1349,6 +1349,96 @@ export const EN = {
   'model.weightKept': 'The robot keeps its weight, {g} g, as typed on the Robots page.',
   'model.balance': 'Balance:',
   'model.balanceWarn': 'Balance: check it.',
+  'model.load': 'With a load',
+  'model.loadHint':
+    'What the robot carries, such as a claw’s catch: its weight and where its middle is. The balance above counts it, and the robot keeps it when you use these numbers.',
+  'model.loadMass': 'Its weight',
+  'model.loadAhead': 'Ahead of the wheels’ axle',
+  'model.loadUp': 'Its middle above the floor',
+  'model.loadLeft': 'To the left (right: below 0)',
+  'model.loadMissing': 'Type its weight, how far ahead and how high, to count it.',
+  'model.loadClear': 'No load',
+  'balance.part.ballCaster': 'ball caster',
+  'balance.parts.one': 'the {name}',
+  'balance.parts.many': 'the {n} {plural}',
+  'balance.parts.number': 'part {name}',
+  'balance.parts.numbers': '{n} parts {name}',
+  'balance.parts.and': '{list} and {last}',
+  'balance.parts.comma': ', ',
+  'balance.rate': '{n} mm/s²',
+  'balance.speed': '{n} mm/s',
+  'balance.turnRate': '{n}°/s',
+  'balance.grams': '{n} g',
+  'balance.where': 'Its weight is {along}{side} and {up} up',
+  'balance.whereLoaded': 'With the load, {grams} in all, its weight is {along}{side} and {up} up',
+  'balance.where.over': 'right over the wheels’ axle',
+  'balance.where.ahead': '{mm} ahead of the wheels’ axle',
+  'balance.where.behind': '{mm} behind the wheels’ axle',
+  'balance.where.left': ', {mm} to the left',
+  'balance.where.right': ', {mm} to the right',
+  'balance.falls.left': '{where}: outside what it stands on, so it would tip over to the left.',
+  'balance.falls.right': '{where}: outside what it stands on, so it would tip over to the right.',
+  'balance.falls.forward':
+    '{where}, and nothing ahead of the wheels reaches the floor, so it would fall over forward. {better}.',
+  'balance.falls.backward':
+    '{where}, and nothing behind the wheels reaches the floor, so it would fall over backward. {better}.',
+  'balance.fallsPast.forward':
+    '{where}: further ahead than {what}, so it would tip over forward. {better}.',
+  'balance.fallsPast.backward':
+    '{where}: further back than {what}, so it would tip over backward. {better}.',
+  'balance.leans.forward':
+    '{where}, and nothing ahead of the wheels touches the floor: it would lean forward about {deg}° onto {what}. {better}, or put a ball caster under the front.',
+  'balance.leans.backward':
+    '{where}, and nothing behind the wheels touches the floor: it would lean backward about {deg}° onto {what}. {better}, or put a ball caster under the back.',
+  'balance.better.forward': 'Move heavy parts back, or the wheels forward',
+  'balance.better.backward': 'Move heavy parts forward, or the wheels back',
+  'balance.better.load.forward':
+    'Carry the load nearer the wheels’ axle, move heavy parts back, or move the wheels forward',
+  'balance.better.load.backward':
+    'Carry the load nearer the wheels’ axle, move heavy parts forward, or move the wheels back',
+  'balance.stands': '{where}: it stands on its wheels and {on}.',
+  'balance.stands.ahead':
+    '{where}: it stands on its wheels and {on}, with {also} on the floor ahead too.',
+  'balance.stands.behind':
+    '{where}: it stands on its wheels and {on}, with {also} on the floor behind too.',
+  'balance.how.forwardOnto': 'forward onto {what}',
+  'balance.how.forwardOver': 'forward over {what}',
+  'balance.how.forward': 'over forward',
+  'balance.how.backwardOnto': 'backward onto {what}',
+  'balance.how.backwardOver': 'backward over {what}',
+  'balance.how.backward': 'over backward',
+  'balance.how.left': 'over to the left',
+  'balance.how.right': 'over to the right',
+  'balance.stop.ok':
+    'Stopping (or starting backward): {tip} tips it {how}, {times} times its drive base’s {rate}.',
+  'balance.stop.near':
+    'Stopping (or starting backward) at its drive base’s {rate} does not tip it {how}, but {tip} would: less than twice as much, and cables and the real parts move the weight a few millimetres. Try it on the floor.',
+  'balance.stop.tips':
+    'Stopping (or starting backward) tips it {how} every time: {tip} tips it, and its drive base slows down at {rate}.',
+  'balance.start.ok':
+    'Starting forward (or stopping while backing up): {tip} tips it {how}, {times} times its drive base’s {rate}.',
+  'balance.start.near':
+    'Starting forward (or stopping while backing up) at its drive base’s {rate} does not tip it {how}, but {tip} would: less than twice as much. Try it on the floor.',
+  'balance.start.tips':
+    'Starting forward (or stopping while backing up) tips it {how} every time: {tip} tips it, and its drive base speeds up at {rate}.',
+  'balance.turn.curve': 'driving at {speed} while turning at {turnRate} (a turn of {radius} radius)',
+  'balance.turn.spin': 'spinning on the spot at {turnRate}',
+  'balance.turn.ok':
+    'Turning: {turn} pushes its weight at {push}; {tip} would tip it {how}, {times} times as much.',
+  'balance.turn.near':
+    'Turning: {turn} pushes its weight at {push}, and {tip} would tip it {how}: less than twice as much. Try it on the floor.',
+  'balance.turn.tips':
+    'Turning: {turn} pushes its weight at {push}, more than the {tip} that tips it {how}.',
+  'balance.help': 'What helps: {list}',
+  'balance.help.load': 'Carry the load lower, or nearer the wheels’ axle.',
+  'balance.help.forward': 'Move heavy parts back, or the wheels forward.',
+  'balance.help.backward': 'Move heavy parts forward, or the wheels back.',
+  'balance.help.stop':
+    'Stop more gently: below {safe}, half of what tips it (in Python, robot.settings(straight_acceleration={n})).',
+  'balance.help.start':
+    'Start more gently: below {safe}, half of what tips it (in Python, robot.settings(straight_acceleration={n})).',
+  'balance.help.turn':
+    'Turn more slowly, or drive more slowly while turning: a “set movement speed” block lowers both.',
   'model.ports': 'Ports',
   'model.leftWheel': 'Left wheel: {motor}{turned}',
   'model.rightWheel': 'Right wheel: {motor}{turned}',

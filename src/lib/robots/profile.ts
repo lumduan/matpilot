@@ -12,6 +12,7 @@
 import { PORTS, type PortName } from '../blocks/pybricks';
 import type { WordKey } from '../i18n/words';
 import { say, type Said } from '../learn/said';
+import { readLoad, type Load } from '../ldraw/balance';
 import type { MovingPart } from '../ldraw/moving';
 
 export const ROBOT_FILE_FORMAT = 'matpilot-robot';
@@ -71,6 +72,12 @@ export interface RobotModel {
   readonly turned: boolean;
   /** Its submodels that a motor turns (ADR 0020, step 13c, D4); absent: none. */
   readonly moving?: readonly MovingPart[];
+  /**
+   * What it carries, for the balance note (ADR 0020, "Tipping with a load", 2026-12-18); absent:
+   * nothing. A note only: a run on a mat does not use it, so robot files stay version 2 (a
+   * MatPilot before it reads the file and leaves the load out).
+   */
+  readonly load?: Load;
 }
 
 /** A model's text is at most this long (as ../ldraw/model.ts reads it). */
@@ -426,11 +433,13 @@ function readModel(value: unknown): RobotModel | null {
         .filter((each): each is MovingPart => each !== null)
         .slice(0, 20)
     : [];
+  const load = readLoad(value.load);
   return {
     fileName: typeof value.fileName === 'string' ? value.fileName.slice(0, 200) : 'model.ldr',
     text: value.text,
     turned: value.turned === true,
     ...(moving.length > 0 ? { moving } : {}),
+    ...(load ? { load } : {}),
   };
 }
 
@@ -473,6 +482,7 @@ export function robotRecord(robot: RobotProfile): Record<string, unknown> {
           ...(robot.model.moving
             ? { moving: robot.model.moving.map((each) => ({ ...each })) }
             : {}),
+          ...(robot.model.load ? { load: { ...robot.model.load } } : {}),
         },
       }
     : robotData(robot);

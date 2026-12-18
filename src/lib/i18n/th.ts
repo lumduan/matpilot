@@ -1242,6 +1242,95 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'model.weightKept': 'หุ่นยังใช้น้ำหนักเดิม {g} กรัม ตามที่พิมพ์ไว้ในหน้าหุ่นยนต์',
   'model.balance': 'การทรงตัว:',
   'model.balanceWarn': 'การทรงตัว: ตรวจดูก่อน',
+  'model.load': 'เมื่อถือของ',
+  'model.loadHint':
+    'ของที่หุ่นถืออยู่ เช่น ของที่ก้ามคีบคีบไว้: น้ำหนักของมัน และกึ่งกลางของมันอยู่ตรงไหน การทรงตัวข้างบนจะนับของชิ้นนี้ด้วย และหุ่นจะจำไว้เมื่อกด ใช้ค่าเหล่านี้',
+  'model.loadMass': 'น้ำหนักของมัน',
+  'model.loadAhead': 'อยู่หน้าเพลาล้อ',
+  'model.loadUp': 'กึ่งกลางของมันสูงจากพื้น',
+  'model.loadLeft': 'ไปทางซ้าย (ทางขวา: ติดลบ)',
+  'model.loadMissing': 'ใส่น้ำหนัก ระยะที่อยู่ข้างหน้า และความสูง เพื่อนับของชิ้นนี้',
+  'model.loadClear': 'ไม่ถือของ',
+  'balance.part.ballCaster': 'ล้อลูกบอล',
+  'balance.parts.one': '{name}',
+  'balance.parts.many': '{plural} {n} ชิ้น',
+  'balance.parts.number': 'ชิ้นส่วน {name}',
+  'balance.parts.numbers': 'ชิ้นส่วน {name} {n} ชิ้น',
+  'balance.parts.and': '{list} และ {last}',
+  'balance.parts.comma': ' ',
+  'balance.rate': '{n} มม./วินาที²',
+  'balance.speed': '{n} มม./วินาที',
+  'balance.turnRate': '{n}°/วินาที',
+  'balance.grams': '{n} กรัม',
+  'balance.where': 'จุดศูนย์ถ่วงของหุ่นอยู่{along}{side} สูงจากพื้น {up}',
+  'balance.whereLoaded':
+    'เมื่อถือของ (หนักรวม {grams}) จุดศูนย์ถ่วงของหุ่นอยู่{along}{side} สูงจากพื้น {up}',
+  'balance.where.over': 'ตรงเพลาล้อพอดี',
+  'balance.where.ahead': 'หน้าเพลาล้อ {mm}',
+  'balance.where.behind': 'หลังเพลาล้อ {mm}',
+  'balance.where.left': ' ค่อนไปทางซ้าย {mm}',
+  'balance.where.right': ' ค่อนไปทางขวา {mm}',
+  'balance.falls.left': '{where} ซึ่งอยู่นอกฐานที่หุ่นยืน หุ่นจึงจะล้มไปทางซ้าย',
+  'balance.falls.right': '{where} ซึ่งอยู่นอกฐานที่หุ่นยืน หุ่นจึงจะล้มไปทางขวา',
+  'balance.falls.forward':
+    '{where} และข้างหน้าล้อไม่มีอะไรถึงพื้น หุ่นจึงจะล้มคว่ำไปข้างหน้า {better}',
+  'balance.falls.backward':
+    '{where} และข้างหลังล้อไม่มีอะไรถึงพื้น หุ่นจึงจะล้มหงายไปข้างหลัง {better}',
+  'balance.fallsPast.forward':
+    '{where} ซึ่งเลย {what} ออกไปข้างหน้า หุ่นจึงจะล้มคว่ำไปข้างหน้า {better}',
+  'balance.fallsPast.backward':
+    '{where} ซึ่งเลย {what} ออกไปข้างหลัง หุ่นจึงจะล้มหงายไปข้างหลัง {better}',
+  'balance.leans.forward':
+    '{where} และข้างหน้าล้อไม่มีอะไรแตะพื้น หุ่นจะเอียงไปข้างหน้าราว {deg}° ไปพิง {what} {better} หรือใส่ล้อลูกบอลไว้ใต้ด้านหน้า',
+  'balance.leans.backward':
+    '{where} และข้างหลังล้อไม่มีอะไรแตะพื้น หุ่นจะเอียงไปข้างหลังราว {deg}° ไปพิง {what} {better} หรือใส่ล้อลูกบอลไว้ใต้ด้านหลัง',
+  'balance.better.forward': 'ย้ายชิ้นที่หนักไปข้างหลัง หรือย้ายล้อไปข้างหน้า',
+  'balance.better.backward': 'ย้ายชิ้นที่หนักไปข้างหน้า หรือย้ายล้อไปข้างหลัง',
+  'balance.better.load.forward':
+    'ถือของให้ใกล้เพลาล้อขึ้น ย้ายชิ้นที่หนักไปข้างหลัง หรือย้ายล้อไปข้างหน้า',
+  'balance.better.load.backward':
+    'ถือของให้ใกล้เพลาล้อขึ้น ย้ายชิ้นที่หนักไปข้างหน้า หรือย้ายล้อไปข้างหลัง',
+  'balance.stands': '{where} หุ่นยืนอยู่บนล้อกับ {on}',
+  'balance.stands.ahead': '{where} หุ่นยืนอยู่บนล้อกับ {on} และมี {also} แตะพื้นอยู่ข้างหน้าด้วย',
+  'balance.stands.behind': '{where} หุ่นยืนอยู่บนล้อกับ {on} และมี {also} แตะพื้นอยู่ข้างหลังด้วย',
+  'balance.how.forwardOnto': 'ไปข้างหน้า ทิ่มลงบน {what}',
+  'balance.how.forwardOver': 'ไปข้างหน้า ข้าม {what}',
+  'balance.how.forward': 'คว่ำไปข้างหน้า',
+  'balance.how.backwardOnto': 'ไปข้างหลัง ลงบน {what}',
+  'balance.how.backwardOver': 'ไปข้างหลัง ข้าม {what}',
+  'balance.how.backward': 'หงายไปข้างหลัง',
+  'balance.how.left': 'ไปทางซ้าย',
+  'balance.how.right': 'ไปทางขวา',
+  'balance.stop.ok':
+    'ตอนหยุด (หรือออกตัวถอยหลัง): ต้องชะลอแรงถึง {tip} หุ่นจึงจะล้ม{how} ซึ่งเป็น {times} เท่าของ {rate} ที่ฐานขับใช้',
+  'balance.stop.near':
+    'ตอนหยุด (หรือออกตัวถอยหลัง) ด้วย {rate} ของฐานขับ หุ่นยังไม่ล้ม{how} แต่ถ้าแรงถึง {tip} จะล้ม: ยังไม่ถึงสองเท่า และสายไฟกับชิ้นส่วนจริงทำให้น้ำหนักขยับไปได้อีกหลายมิลลิเมตร ลองกับหุ่นจริงบนพื้นดู',
+  'balance.stop.tips':
+    'ตอนหยุด (หรือออกตัวถอยหลัง) หุ่นจะล้ม{how}ทุกครั้ง: แค่ {tip} ก็ล้มแล้ว แต่ฐานขับชะลอด้วย {rate}',
+  'balance.start.ok':
+    'ตอนออกตัวเดินหน้า (หรือหยุดตอนถอยหลัง): ต้องเร่งแรงถึง {tip} หุ่นจึงจะล้ม{how} ซึ่งเป็น {times} เท่าของ {rate} ที่ฐานขับใช้',
+  'balance.start.near':
+    'ตอนออกตัวเดินหน้า (หรือหยุดตอนถอยหลัง) ด้วย {rate} ของฐานขับ หุ่นยังไม่ล้ม{how} แต่ถ้าแรงถึง {tip} จะล้ม: ยังไม่ถึงสองเท่า ลองกับหุ่นจริงบนพื้นดู',
+  'balance.start.tips':
+    'ตอนออกตัวเดินหน้า (หรือหยุดตอนถอยหลัง) หุ่นจะล้ม{how}ทุกครั้ง: แค่ {tip} ก็ล้มแล้ว แต่ฐานขับเร่งด้วย {rate}',
+  'balance.turn.curve': 'วิ่ง {speed} พร้อมเลี้ยว {turnRate} (วงเลี้ยวรัศมี {radius})',
+  'balance.turn.spin': 'หมุนอยู่กับที่ {turnRate}',
+  'balance.turn.ok':
+    'ตอนเลี้ยว: {turn} ดันน้ำหนักด้วย {push} ต้องแรงถึง {tip} หุ่นจึงจะล้ม{how} ซึ่งเป็น {times} เท่า',
+  'balance.turn.near':
+    'ตอนเลี้ยว: {turn} ดันน้ำหนักด้วย {push} และถ้าแรงถึง {tip} หุ่นจะล้ม{how}: ยังไม่ถึงสองเท่า ลองกับหุ่นจริงบนพื้นดู',
+  'balance.turn.tips':
+    'ตอนเลี้ยว: {turn} ดันน้ำหนักด้วย {push} มากกว่า {tip} ที่ทำให้หุ่นล้ม{how}',
+  'balance.help': 'สิ่งที่ช่วยได้: {list}',
+  'balance.help.load': 'ถือของให้ต่ำลง หรือให้ใกล้เพลาล้อขึ้น',
+  'balance.help.forward': 'ย้ายชิ้นที่หนักไปข้างหลัง หรือย้ายล้อไปข้างหน้า',
+  'balance.help.backward': 'ย้ายชิ้นที่หนักไปข้างหน้า หรือย้ายล้อไปข้างหลัง',
+  'balance.help.stop':
+    'หยุดให้นุ่มนวลขึ้น: ให้ต่ำกว่า {safe} ซึ่งเป็นครึ่งหนึ่งของค่าที่ทำให้ล้ม (ใน Python ใช้ robot.settings(straight_acceleration={n}))',
+  'balance.help.start':
+    'ออกตัวให้นุ่มนวลขึ้น: ให้ต่ำกว่า {safe} ซึ่งเป็นครึ่งหนึ่งของค่าที่ทำให้ล้ม (ใน Python ใช้ robot.settings(straight_acceleration={n}))',
+  'balance.help.turn':
+    'เลี้ยวให้ช้าลง หรือวิ่งให้ช้าลงตอนเลี้ยว: บล็อก “ตั้งความเร็วการเคลื่อนที่” ลดได้ทั้งสองอย่าง',
   'model.ports': 'พอร์ต',
   'model.leftWheel': 'ล้อซ้าย: {motor}{turned}',
   'model.rightWheel': 'ล้อขวา: {motor}{turned}',
