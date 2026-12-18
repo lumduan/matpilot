@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type RefObject } from 'react';
 import { Dialog } from '@/components/Dialog';
 import { Icon } from '@/components/Icon';
 import { useLessonPlayer } from '@/hooks/useLessonPlayer';
@@ -115,6 +115,8 @@ export function LessonClip({
   const [played, setPlayed] = useState<{ attempt: number; failure: ClipFailure } | null>(null);
   const [start] = useState(() => !lessMotion);
   const source = useLessonSource(lesson, attempt, whole);
+  // The player's own "hear this language now", called inside a language button's press.
+  const hearRef = useRef<((locale: Locale) => void) | null>(null);
   const failure =
     source.stage === 'failed'
       ? source.failure
@@ -156,6 +158,7 @@ export function LessonClip({
               source.source === 'saved' ? lessonFiles(lesson).thumb : lessonFiles(lesson).poster
             }
             start={start}
+            hearRef={hearRef}
             onFail={(why) => failed(why, source.source)}
           />
         ) : (
@@ -228,7 +231,11 @@ export function LessonClip({
                 className="segmented-option"
                 lang={each}
                 aria-pressed={each === locale}
-                onClick={() => choose(each)}
+                onClick={() => {
+                  // Inside the press: iOS lets a page unmute a voice only there.
+                  hearRef.current?.(each);
+                  choose(each);
+                }}
                 data-testid={`lesson-clip-lang-${each}`}
               >
                 {LOCALE_NAMES[each]}
@@ -247,12 +254,14 @@ function ClipPlayer({
   urls,
   poster,
   start,
+  hearRef,
   onFail,
 }: {
   lesson: Lesson;
   urls: ClipUrls;
   poster: string;
   start: boolean;
+  hearRef: RefObject<((locale: Locale) => void) | null>;
   onFail: (failure: ClipFailure) => void;
 }) {
   const { locale, words } = useLocale();
@@ -264,6 +273,13 @@ function ClipPlayer({
   const player = useLessonPlayer(video, sounds, locale, start);
   const [captions, setCaptions] = useState(true);
   const length = player.duration || lesson.seconds;
+
+  useEffect(() => {
+    hearRef.current = player.hear;
+    return () => {
+      hearRef.current = null;
+    };
+  }, [hearRef, player.hear]);
 
   const fail = useEffectEvent((failure: ClipFailure) => onFail(failure));
   useEffect(() => {

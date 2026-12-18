@@ -139,6 +139,9 @@ export class AudioFollower {
     } catch (error) {
       started = Promise.reject(error);
     }
+    // Every other voice is started inside the press too: iOS lets a page start an element's sound,
+    // or unmute it later, only once that element was started by a press.
+    this.each((sound) => sound !== heard && tryPlay(sound));
     tryPlay(this.video);
     try {
       await started;
@@ -172,7 +175,10 @@ export class AudioFollower {
     this.mute();
   }
 
-  /** Another language heard: it is already playing in step, so only which one is muted changes. */
+  /**
+   * Another language heard: it is already playing in step, so only which one is muted changes.
+   * Call it from the press on a language button where it can be: iOS lets a page unmute only there.
+   */
   setHeard(heard: string): void {
     if (heard === this.heard || !this.sounds.has(heard)) return;
     this.heard = heard;

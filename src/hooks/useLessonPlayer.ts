@@ -28,6 +28,8 @@ export interface LessonPlayer {
   readonly pause: () => void;
   readonly seek: (seconds: number) => void;
   readonly setMuted: (muted: boolean) => void;
+  /** Hears another language now, from the press on its button (iOS unmutes only there). */
+  readonly hear: (locale: Locale) => void;
 }
 
 const PICTURE_EVENTS = [
@@ -61,6 +63,7 @@ export function useLessonPlayer(
   const [state, setState] = useState({ playing: false, time: 0, duration: 0, movable: true });
   const [muted, setMutedState] = useState(false);
   const [failure, setFailure] = useState<ClipFailure | null>(null);
+  const checkHeard = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     const picture = video.current;
@@ -84,18 +87,28 @@ export function useLessonPlayer(
       made.pause();
       setFailure(failureOf(null, navigator.onLine));
     };
+    // A voice not heard that fails stays silent; it fails the clip only once it is to be heard.
+    const voiceBroken = (locale: string) => () => {
+      if (locale === heardNow.current) broken();
+    };
+    const voiceListeners = audios.map(([locale, audio]) => [audio, voiceBroken(locale)] as const);
+    checkHeard.current = () => {
+      const audio = sounds.current?.[heardNow.current];
+      if (audio?.error) broken();
+    };
     const loading = window.setTimeout(() => {
       if (picture.readyState === 0) broken();
     }, LOAD_LIMIT_MS);
     for (const type of PICTURE_EVENTS) picture.addEventListener(type, update);
     picture.addEventListener('error', broken);
-    for (const [, audio] of audios) audio.addEventListener('error', broken);
+    for (const [audio, listener] of voiceListeners) audio.addEventListener('error', listener);
     update();
     if (starting.current) void made.play();
     return () => {
       for (const type of PICTURE_EVENTS) picture.removeEventListener(type, update);
       picture.removeEventListener('error', broken);
-      for (const [, audio] of audios) audio.removeEventListener('error', broken);
+      for (const [audio, listener] of voiceListeners) audio.removeEventListener('error', listener);
+      checkHeard.current = null;
       window.clearTimeout(loading);
       made.dispose();
       follower.current = null;
@@ -105,6 +118,7 @@ export function useLessonPlayer(
   useEffect(() => {
     heardNow.current = heard;
     follower.current?.setHeard(heard);
+    checkHeard.current?.();
   }, [heard]);
 
   const play = useCallback(() => void follower.current?.play(), []);
@@ -114,5 +128,9 @@ export function useLessonPlayer(
     follower.current?.setMuted(value);
     setMutedState(value);
   }, []);
-  return { ...state, muted, failure, play, pause, seek, setMuted };
+  const hear = useCallback((locale: Locale) => {
+    heardNow.current = locale;
+    follower.current?.setHeard(locale);
+  }, []);
+  return { ...state, muted, failure, play, pause, seek, setMuted, hear };
 }
