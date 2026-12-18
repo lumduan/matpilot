@@ -192,9 +192,15 @@ export default function RobotsDocs() {
             Press <strong>Use these numbers</strong>.
           </li>
         </ol>
+        <p>
+          MatPilot’s own claw robot (claw-bot.ldr, the robot of the Learn course) has its claw
+          filled in for you: both fingers turned by the claw’s motor (“Motor 1”), on the port you
+          give it, about their y axis, the left one the other way (ratio −1). Change them if your
+          claw is built another way.
+        </p>
         <Shot
           name="robots-moving"
-          alt="The LEGO® model window with a claw robot: its two fingers listed as moving parts, turned by motor E, and the claw half closed in 3D."
+          alt="The LEGO® model window with MatPilot’s claw robot: its two fingers filled in as moving parts, turned by motor E, and the claw half closed in 3D."
           marks={[
             {
               at: 'list',
@@ -206,6 +212,10 @@ export default function RobotsDocs() {
             },
             { at: 'try', label: 'Try it: turn the motors and watch the parts in 3D.' },
             { at: 'view', label: 'The claw’s fingers, turned by the slider.' },
+            {
+              at: 'filled',
+              label: 'Filled in for MatPilot’s claw robot: its claw’s motor turns both fingers.',
+            },
           ]}
         />
         <ul className="doc-notes">

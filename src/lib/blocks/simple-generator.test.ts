@@ -659,7 +659,7 @@ describe('simple block problems', () => {
     };
     const { code, problems, drive } = generate(program([{ type: 'mp_move_stop' }]), { robot });
     expect(problems).toEqual([]);
-    expect(drive).toEqual({ portsFrom: 'robot', wheelsFrom: 'robot' });
+    expect(drive).toEqual({ left: 'C', right: 'D', portsFrom: 'robot', wheelsFrom: 'robot' });
     expect(code).toContain('# The robot “Rover” (the Robots page).');
     expect(code).toContain('LEFT_WHEEL_PORT = Port.C');
     expect(code).toContain('RIGHT_WHEEL_PORT = Port.D');
@@ -684,7 +684,12 @@ describe('simple block problems', () => {
       ]),
       { robot },
     );
-    expect(wheels.drive).toEqual({ portsFrom: 'robot', wheelsFrom: 'blocks' });
+    expect(wheels.drive).toEqual({
+      left: 'C',
+      right: 'D',
+      portsFrom: 'robot',
+      wheelsFrom: 'blocks',
+    });
     expect(wheels.code).toContain('WHEEL_DIAMETER_MM = 88');
     expect(wheels.code).toContain('LEFT_WHEEL_PORT = Port.C');
     const clash = generate(

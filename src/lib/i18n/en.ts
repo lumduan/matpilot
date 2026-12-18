@@ -124,6 +124,41 @@ export const EN = {
   'blocks.robot.keep': 'Keep',
   'blocks.robot.make': 'Make one',
   'blocks.robot.blocksWinShort': 'blocks win',
+  // The ports the program will use, beside the Robot choice; the offer of a robot, and the
+  // question before Run (ADR 0016, amendment of 2026-12-18; RobotPicker.tsx, RobotAsk.tsx).
+  'blocks.ports.label': 'The ports this program uses',
+  'blocks.ports.wheels': 'Wheels: left {left}, right {right}',
+  'blocks.ports.fromRobot': 'from the robot',
+  'blocks.ports.fromBlocks': 'from “set movement motors”',
+  'blocks.ports.fromDefault': 'MatPilot’s default',
+  'blocks.ports.robotTitle':
+    'The robot “{name}” has its wheels on left {left}, right {right}. The other ports are the ones on the blocks.',
+  'blocks.ports.blocksTitle':
+    'The “set movement motors” block in this program puts the wheels on left {left}, right {right}.',
+  'blocks.ports.defaultTitle':
+    'This program has no robot, so its wheels are on MatPilot’s default ports: left {left}, right {right}. A robot wired another way drives the wrong way. Choose your robot.',
+  'blocks.ports.color': 'colour {ports}',
+  'blocks.ports.distance': 'distance {ports}',
+  'blocks.ports.force': 'touch {ports}',
+  'blocks.ports.motor': 'motor {ports}',
+  'blocks.ports.notOnRobot': 'The robot “{name}” has no {device} on port {port}.',
+  'blocks.ports.device.color': 'colour sensor',
+  'blocks.ports.device.distance': 'distance sensor',
+  'blocks.ports.device.force': 'touch sensor',
+  'blocks.ports.device.motor': 'motor',
+  'blocks.offer.noRobot':
+    'This program has no robot, so its wheels are on MatPilot’s default ports, left {left} and right {right}.',
+  'blocks.offer.noRobotBlocks': 'This program has no robot.',
+  'blocks.offer.useOne': 'Use “{name}”?',
+  'blocks.offer.useWhich': 'Which robot is it for?',
+  'blocks.offer.use': 'Use {name}',
+  'blocks.offer.notNow': 'Not now',
+  'blocks.ask.title': 'Which robot is this program for?',
+  'blocks.ask.text':
+    'This program has no robot. Choose the robot it is for, and it uses that robot’s ports. Nothing goes to the hub until you choose.',
+  'blocks.ask.robotPorts': 'wheels: left {left}, right {right}',
+  'blocks.ask.none': 'No robot (MatPilot’s default ports {left} and {right})',
+  'blocks.ask.noneBlocks': 'No robot (ports {left} and {right}, from “set movement motors”)',
   // The controller pane (ControllerPanel.tsx).
   'blocks.pad.idle': 'Run the program: the controller moves here while it runs.',
   'blocks.pad.searching': 'Looking for the controller (the hub light blinks blue)…',
@@ -1354,6 +1389,8 @@ export const EN = {
   'model.gearRatio': 'Gear ratio',
   'model.whatTurns': 'What turns {name}',
   'model.nothing': 'Nothing (it does not move)',
+  'model.courseMoving':
+    'This is MatPilot’s claw robot, so its claw’s fingers are filled in: the motor on port {port} turns them. Change them if your claw is built another way.',
   'model.motorN': 'Motor {port}',
   'model.axisOf': 'The axis {name} turns about',
   'model.axisX': 'its x axis',

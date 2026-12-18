@@ -196,7 +196,10 @@ entry in [NOTICE](NOTICE).
     +y up), counter-clockwise positive; Pybricks turns clockwise positive, so negate at the
     boundary. A program keeps a copy of its robot in its meta (`blocks/program-meta.ts`), and
     `generateTabs(tabs, { robot })` takes the drive base from it; "set movement motors" and "set
-    wheel size" still win.
+    wheel size" still win. The Blocks page always shows the ports a program will use, offers a
+    robot to a program with none and asks before Run, and a new program starts with the robot
+    last opened (`blocks/program-robot.ts`, ADR 0016's amendment of 2026-12-18); an opened
+    program keeps exactly its own robot, none included.
   - `src/lib/geometry/`: rectangles that may be turned, and inside/overlap tests (from
     lumduan/wro-2026), for robots and mats.
   - `src/lib/mats/`: mats ([ADR 0016](docs/adr/0016-robots-and-mats.md)): the mat, its areas and

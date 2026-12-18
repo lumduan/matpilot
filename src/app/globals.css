@@ -3422,7 +3422,9 @@ code {
 
 .robot-picker {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 0.35rem;
   font-size: 0.85rem;
 }
@@ -3455,6 +3457,83 @@ code {
 .robot-picker-note {
   color: var(--warn-text);
   white-space: nowrap;
+}
+
+/* The ports the program will use, always beside the Robot choice (ADR 0016, amendment of
+   2026-12-18): a warning while the wheels are MatPilot's default, or a block's port is not the
+   robot's. */
+.robot-ports {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 0.45rem;
+  margin: 0;
+  padding: 0.1rem 0.45rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 0.35rem;
+}
+
+.robot-ports[data-warn='true'] {
+  color: var(--warn-text);
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+}
+
+.robot-ports-wheels {
+  color: var(--text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.robot-ports[data-warn='true'] .robot-ports-wheels {
+  color: inherit;
+}
+
+.robot-ports-from,
+.robot-ports-device {
+  white-space: nowrap;
+}
+
+.robot-ports-from::before,
+.robot-ports-device::before {
+  content: '·';
+  margin-right: 0.45rem;
+}
+
+.robot-ports-off {
+  font-weight: 700;
+  text-decoration: underline wavy;
+  text-underline-offset: 0.15em;
+}
+
+/* Which robot is this program for? (Run with No robot, 2026-12-18.) */
+.robot-question-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.robot-question-list .button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  width: 100%;
+  text-align: left;
+}
+
+.robot-question-name {
+  font-weight: 600;
+}
+
+.robot-question-ports {
+  font-size: 0.85em;
+  opacity: 0.85;
 }
 
 /* The Robots page (ADR 0016, step 7a). */

@@ -797,7 +797,7 @@ These check the Robots page and a program that uses a robot
 ([ADR 0016](adr/0016-robots-and-mats.md), step 7a, and its calibration helper) and a robot made
 from a LEGO model ([ADR 0017](adr/0017-lego-part-builder.md)). Checks 1 to 6 and 8 need no hub;
 checks 7 and 9 need the hub and the robot, and a ruler or a tape measure; check 10 needs the robot
-built in BrickLink Studio, and a ruler.
+built in BrickLink Studio, and a ruler; check 12 needs the hub and the robot.
 
 1. Open **Robots** in the top bar and press **Make a robot**. Measure your robot and type in its
    width, length and height, how far the wheel axle is from the back, the wheel diameter (the
@@ -853,6 +853,15 @@ built in BrickLink Studio, and a ruler.
     from above and from the side, and the steps. Press the **i** beside **Wheels**: the caliper
     on the wheel, the axle track as (A + B) ÷ 2, and how to read a vernier (56 + 0.4 = 56.4 mm).
     Ask a child to measure the robot with only that help, and note what was unclear.
+12. The robot a program is for (added 2026-12-18, after the claw robot drove backward; ADR 0016,
+    amendment of 2026-12-18), with the hub and a robot whose wheels are not left A, right B (the
+    claw robot: left B, right A). On the Robots page, open that robot. Open **Blocks** and press
+    **Start over**: **Robot** shows it, and beside it "Wheels: left B, right A · from the robot".
+    Choose **No robot**: the ports turn yellow ("MatPilot's default") and a note above the blocks
+    offers the robot. Connect the hub and press **Run**: a question asks which robot the program
+    is for, and the hub does nothing until you answer. Choose the robot: "move ↑ for 3 rotations"
+    drives forward. Then load a program file saved with No robot: it opens with No robot.
+    Note the browser, and whether anything moved before you answered.
 
 ## Mats checks (milestone 7)
 

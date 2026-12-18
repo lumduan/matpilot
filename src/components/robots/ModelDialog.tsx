@@ -19,6 +19,7 @@ import { balanceWords } from '@/lib/ldraw/balance';
 import { checkMoving, filesFromPacked, type MovingCheck } from '@/lib/ldraw/connections';
 import { MAX_MODEL_BYTES, modelFileKind, readLdraw } from '@/lib/ldraw/model';
 import { submodelNames, type MovingPart, type PartAxis } from '@/lib/ldraw/moving';
+import { courseClawMoving } from '@/lib/learn/course-robot';
 import { LDRAW, STUDIO } from '@/lib/links';
 import { TRADEMARK_DISCLAIMER } from '@/lib/project';
 import {
@@ -209,8 +210,12 @@ export function ModelDialog({
   const [turned, setTurned] = useState(robot.model?.turned ?? false);
   const [fileError, setFileError] = useState<string | null>(null);
   const [choices, setChoices] = useState<ModelChoices | null>(null);
-  /** The model's moving parts (ADR 0020, 13c), and the angle "try it" turns the motors to. */
-  const [moving, setMoving] = useState<readonly MovingPart[]>(robot.model?.moving ?? []);
+  /**
+   * The model's moving parts (ADR 0020, 13c) as the child set them in this dialog; `null` until
+   * they change one: the robot's own, or for MatPilot's claw robot its claw (below).
+   */
+  const [moving, setMoving] = useState<readonly MovingPart[] | null>(null);
+  /** The angle "try it" turns the motors to. */
   const [tryAngle, setTryAngle] = useState(0);
 
   const result = useMemo(() => {
@@ -230,19 +235,35 @@ export function ModelDialog({
   const found: ModelRobot | null = result?.ok ? result.robot : null;
   const picked = found ? (choices ?? defaultChoices(found, robot)) : null;
   const names = useMemo(() => (result?.ok ? result.names : []), [result]);
-  const kept = useMemo(
-    () => moving.filter((part) => names.some((name) => same(name, part.submodel))),
-    [moving, names],
-  );
+  // MatPilot's own claw robot (claw-bot.ldr) starts with its claw's fingers filled in, turned by
+  // the motor that is not a wheel, on the port the child gives it (the maintainer's decision of
+  // 2026-12-18: they started at "Nothing", so the claw did not move in a run on the mat).
+  const courseMoving = useMemo(() => {
+    if (!result?.ok) return null;
+    const port = (choices ?? defaultChoices(result.robot, robot)).motors[0]?.port;
+    return courseClawMoving(result.model, result.robot, port);
+  }, [result, choices, robot]);
+  const clawPort = courseMoving?.[0]?.port;
+  const savedMoving = robot.model?.moving;
+  const { kept, filled } = useMemo(() => {
+    const here = (list: readonly MovingPart[]) =>
+      list.filter((part) => names.some((name) => same(name, part.submodel)));
+    if (moving !== null) return { kept: here(moving), filled: false };
+    const own = here(savedMoving ?? []);
+    if (own.length > 0 || !courseMoving) return { kept: own, filled: false };
+    return { kept: courseMoving, filled: true };
+  }, [moving, savedMoving, courseMoving, names]);
   const model: RobotModel | null = file
     ? { ...file, turned, ...(kept.length > 0 ? { moving: kept } : {}) }
     : null;
-  // From the list as it is now (two quick changes must not undo each other).
+  // From the list as it is now (two quick changes must not undo each other); the first change
+  // starts from the list shown.
   const setPart = (name: string, change: Partial<MovingPart> | null) =>
     setMoving((current) => {
-      const others = current.filter((part) => !same(part.submodel, name));
+      const list = current ?? kept;
+      const others = list.filter((part) => !same(part.submodel, name));
       if (change === null) return others;
-      const was = current.find((part) => same(part.submodel, name));
+      const was = list.find((part) => same(part.submodel, name));
       return [
         ...others,
         { submodel: name, port: 'E', axis: 'y', ratio: 1, ...was, ...change } as MovingPart,
@@ -562,6 +583,11 @@ export function ModelDialog({
               <section className="calibrate-step" aria-labelledby="model-moving">
                 <h3 id="model-moving">{words('model.moving')}</h3>
                 <p className="field-hint">{words('model.movingText')}</p>
+                {filled && clawPort && (
+                  <p className="field-hint" data-testid="model-moving-filled">
+                    {words('model.courseMoving', { port: clawPort })}
+                  </p>
+                )}
                 <table className="model-changes model-moving" data-testid="model-moving">
                   <thead>
                     <tr>

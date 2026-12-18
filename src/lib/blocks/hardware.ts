@@ -26,6 +26,8 @@ export interface HardwareUse {
   readonly tabId: string;
   /** What needs it, for a message: a block's words, a set-up name, or a wheel. */
   readonly what: string;
+  /** A drive base's wheel motor: which wheel. */
+  readonly wheel?: 'left' | 'right';
 }
 
 /** A port whose device is not what the program needs. */

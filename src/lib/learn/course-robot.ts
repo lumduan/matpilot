@@ -12,7 +12,7 @@
  */
 import { applyModel } from '../ldraw/apply-model';
 import { readLdraw, type LdrawModel } from '../ldraw/model';
-import type { MovingPart } from '../ldraw/moving';
+import { submodelNames, type MovingPart } from '../ldraw/moving';
 import type { BoxTable } from '../ldraw/parts';
 import { robotFromModel, type ModelRobot } from '../ldraw/robot-from-model';
 import { newRobot, type RobotProfile } from '../robots/profile';
@@ -76,6 +76,30 @@ export const COURSE_MOVING: readonly MovingPart[] = [
   { submodel: 'claw-right.ldr', port: COURSE_PORTS.claw, axis: 'y', ratio: 1 },
   { submodel: 'claw-left.ldr', port: COURSE_PORTS.claw, axis: 'y', ratio: -1 },
 ];
+
+/**
+ * The claw's moving parts for a LEGO model opened on the Robots page (ADR 0017's dialog; the
+ * maintainer's decision of 2026-12-18), when the model is the course's claw robot: it places both
+ * of `COURSE_MOVING`'s finger submodels, by name (as claw-bot.ldr and claw-bot-parking.ldr do),
+ * and has exactly one motor besides the wheels, the claw's. Its fingers are then `COURSE_MOVING`,
+ * turned by the motor on `port` (the port the child gives that motor, "Motor 1"), each named as
+ * the model writes it. `null` for any other model: its moving parts start at none.
+ */
+export function courseClawMoving(
+  model: LdrawModel,
+  found: ModelRobot,
+  port: PortName | undefined,
+): MovingPart[] | null {
+  if (!port || found.motors.filter((motor) => motor.drives === null).length !== 1) return null;
+  const names = submodelNames(model);
+  const parts: MovingPart[] = [];
+  for (const part of COURSE_MOVING) {
+    const name = names.find((each) => each.trim().toLowerCase() === part.submodel.toLowerCase());
+    if (!name) return null;
+    parts.push({ ...part, submodel: name, port });
+  }
+  return parts;
+}
 
 /** A course robot read from its model: the profile, the model, and what the model says. */
 export interface CourseRobotRead {
