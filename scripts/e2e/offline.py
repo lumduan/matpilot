@@ -179,6 +179,10 @@ def lessons_online(page, site, listing):
     page.wait(0.3)
     page.click(T("learn-lesson-moves"))
     page.until(f"!!{T('lesson-clip')}?.open", timeout=10)
+    # The player appears once it knows where the clip plays from (ADR 0030 D10): the host here.
+    page.until(f"!!{T('lesson-clip-play')}", timeout=60)
+    check("with ranges from the host, the clip streams from it",
+          page.eval(f"{T('lesson-clip-moves')}.dataset.source") == "stream")
     page.click(T("lesson-clip-play"))
     page.wait(3)
     played = page.eval(f"""(() => {{ const v = {T('lesson-clip-video')}, s = {T('lesson-clip-sound-en')};

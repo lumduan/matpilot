@@ -27,6 +27,7 @@ maintainer's ask of 2026-12-18), on the built site with its clips, in headless C
 Usage: learn_lessons.py https://<branch>.matpilot.pages.dev   (CHROME names the browser; E2E_PORT,
 E2E_SHOTS: where the screenshots go)
 """
+import base64
 import json
 import os
 import re
@@ -51,6 +52,11 @@ VIDEO = T("lesson-clip-video")
 SOUNDS = "[data-testid^=lesson-clip-sound-]"
 THAI = re.compile(r"[฀-๿]")
 results = []
+# Whether the host answers range requests (files_served finds out): the player streams there, and
+# fetches the clips whole where it does not (ADR 0030 D10).
+RANGES = None
+# A local server started with serve.py --no-ranges, to check that path away from *.pages.dev.
+NO_RANGES = os.environ.get("E2E_NO_RANGES") == "1"
 
 with open(os.path.join(ROOT, "src", "lib", "learn", "lessons", "clips.json"), encoding="utf-8") as handle:
     CLIPS = json.load(handle)
@@ -251,7 +257,9 @@ def files_served(page):
       return [r.status, r.headers.get('content-range'), body.byteLength];
     })()""")
     partial = ranged[0] == 206 and ranged[2] == 1000 and (ranged[1] or "").startswith("bytes 1000-1999/")
-    if not partial and ranged[0] == 200 and BASE.endswith(".pages.dev"):
+    global RANGES
+    RANGES = partial
+    if not partial and ranged[0] == 200 and (BASE.endswith(".pages.dev") or NO_RANGES):
         # Seen 2026-12-18 (ADR 0030): Cloudflare Pages' own *.pages.dev addresses answer a range
         # request with the whole file, while matpilot.org, through Cloudflare's zone, answers 206.
         # Not this site's doing; the clip must still play and seek there (checked below).
@@ -268,7 +276,7 @@ def every_clip_loads(page):
     for unit, lesson_key, seconds in LESSONS:
         open_clip(page, unit)
         try:
-            page.until(f"{VIDEO}.readyState >= 1 && [...document.querySelectorAll('{SOUNDS}')]"
+            page.until(f"{VIDEO}?.readyState >= 1 && [...document.querySelectorAll('{SOUNDS}')]"
                        ".every((a) => a.readyState >= 1)", timeout=60)
         except TimeoutError:
             problems.append(f"{unit}: did not load")
@@ -277,8 +285,8 @@ def every_clip_loads(page):
         now = state(page)
         if abs(now["duration"] - seconds) > 0.6:
             problems.append(f"{unit}: {now['duration']:.1f} s, list {seconds}")
-        if not now["soundSrc"].endswith(f"/lessons/{lesson_key}.en.m4a"):
-            problems.append(f"{unit}: voice {now['soundSrc']}")
+        if now["heard"] != "en":
+            problems.append(f"{unit}: voice {now['voices']}")
         thai = page.eval(f"""(async () => {{ const r = await fetch('/lessons/{lesson_key}.th.m4a', {{ headers: {{ Range: 'bytes=0-99' }} }});
           return r.status; }})()""")
         if thai not in (200, 206):
@@ -296,7 +304,7 @@ def plays_and_switches(page):
     check("pressed, the clip opens with the focus on Play", now and now["focus"] == "lesson-clip-play", json.dumps(now and now["focus"]))
     ok, now = playing(page)
     check("it plays as it opens, the voice in step with the picture", ok, json.dumps(now))
-    check("an English site gives the English voice", now and now["soundSrc"].endswith("/lessons/u01-moves.en.m4a"), now and now["soundSrc"])
+    check("an English site gives the English voice", now and now["heard"] == "en", json.dumps(now and now["voices"]))
     ok, now = caption_shows(page, "en")
     check("the English captions show, and only they", showing(now) == ["en"], json.dumps(now and now["tracks"]))
     check("an English caption is on screen", ok, json.dumps(now and now["tracks"]))
@@ -305,7 +313,7 @@ def plays_and_switches(page):
     before = state(page)["videoTime"]
     page.click(T("lesson-clip-lang-th"))
     ok, now = playing(page, timeout=20)
-    check("switched to Thai while it plays, the Thai voice goes on in step", ok and now["soundSrc"].endswith("/lessons/u01-moves.th.m4a"), json.dumps(now))
+    check("switched to Thai while it plays, the Thai voice goes on in step", ok and now["heard"] == "th", json.dumps(now))
     check("…from the same moment, not from the start", now and now["videoTime"] >= before and now["soundTime"] >= before - 0.5,
           json.dumps([before, now and now["videoTime"], now and now["soundTime"]]))
     check("the English voice goes on beside it, muted, so a switch back needs no jump",
@@ -321,7 +329,7 @@ def plays_and_switches(page):
     # Back to English.
     page.click(T("lesson-clip-lang-en"))
     ok, now = playing(page, timeout=20)
-    check("back to English while it plays, in step", ok and now["soundSrc"].endswith(".en.m4a"), json.dumps(now))
+    check("back to English while it plays, in step", ok and now["heard"] == "en", json.dumps(now))
     # Pause and Play.
     page.click(T("lesson-clip-play"))
     page.wait(0.5)
@@ -388,7 +396,7 @@ def thai_site(page):
     open_clip(page, "sensors")
     ok, now = playing(page)
     check("a Thai site opens a clip with the Thai voice and Thai captions",
-          ok and now["soundSrc"].endswith("/lessons/u03-sensors.th.m4a") and showing(now) == ["th"], json.dumps(now))
+          ok and now["heard"] == "th" and showing(now) == ["th"], json.dumps(now))
     close_clip(page)
 
 
@@ -422,7 +430,7 @@ def phone(page):
     shot(page, "player-phone-en")
     page.click(T("lesson-clip-lang-th"))
     ok, now = playing(page, timeout=20)
-    check("at a phone's width the Thai voice goes on in step", ok and now["soundSrc"].endswith(".th.m4a"), json.dumps(now))
+    check("at a phone's width the Thai voice goes on in step", ok and now["heard"] == "th", json.dumps(now))
     shown, _ = caption_shows(page, "th")
     check("…with Thai captions on screen", shown)
     shot(page, "player-phone-th")
@@ -433,7 +441,7 @@ def less_motion(page):
     size(page, 1280, 800, less_motion=True)
     open_map(page)
     open_clip(page, "lines")
-    page.until(f"{VIDEO}.readyState >= 1", timeout=60)
+    page.until(f"{VIDEO}?.readyState >= 1", timeout=90)
     page.wait(2)
     now = state(page)
     check("with less motion, the clip waits on its still with Play",
@@ -443,6 +451,204 @@ def less_motion(page):
     ok, now = playing(page)
     check("…and Play plays it, in step", ok, json.dumps(now))
     close_clip(page)
+
+
+def source_of(page, unit):
+    return page.eval(f"{T('lesson-clip-' + unit)}?.dataset.source ?? null")
+
+
+def wait_source(page, unit, timeout=120):
+    clip = T("lesson-clip-" + unit)
+    page.until(f"!!{clip}?.dataset.source || {clip}?.dataset.stage === 'failed'", timeout=timeout)
+    return source_of(page, unit)
+
+
+def where_it_plays(page):
+    """The host's ranges decide: streamed from the host where it answers them, else fetched whole,
+    checked, and played from blob: addresses, which play and jump on any host (ADR 0030 D10)."""
+    size(page, 1280, 800)
+    open_map(page)
+    open_clip(page, "variables")
+    source = wait_source(page, "variables")
+    expected = "stream" if RANGES else "whole"
+    check(f"where the host {'answers' if RANGES else 'does not answer'} ranges, the clip plays {expected}",
+          source == expected, f"{source}, ranges {RANGES}")
+    ok, now = playing(page)
+    blob = page.eval(f"{VIDEO}.currentSrc.startsWith('blob:')")
+    check("…its picture and voice in step" + (" from blob: addresses" if expected == "whole" else ""),
+          ok and blob == (expected == "whole"), json.dumps(now))
+    page.set_value("lesson-clip-seek", "60")
+    page.wait(1.5)
+    ok, now = in_step(page)
+    check("…and the slider jumps, the voice following",
+          ok and 60 <= now["videoTime"] < 64 and now["movable"], json.dumps(now))
+    close_clip(page)
+
+
+def garbage_video(page):
+    """A picture that cannot play: no voice is heard without it, the player says it could not be
+    played on this device (not "needs the internet"), and Try again plays it once the file is right."""
+    size(page, 1280, 800)
+    open_map(page)
+    page.send("Fetch.enable", {"patterns": [{"urlPattern": "*u05-functions.mp4*", "requestStage": "Request"}]})
+    seen = len(page.events)
+    open_clip(page, "functions")
+    loudest = 0.0
+    deadline = time.time() + 90
+    while time.time() < deadline:
+        page.wait(0.2)
+        for event in page.events[seen:]:
+            if event.get("method") == "Fetch.requestPaused":
+                page.send("Fetch.fulfillRequest", {
+                    "requestId": event["params"]["requestId"], "responseCode": 200,
+                    "responseHeaders": [{"name": "Content-Type", "value": "video/mp4"}],
+                    "body": base64.b64encode(b"this is not a video " * 400).decode()})
+        seen = len(page.events)
+        voices = page.eval(f"[...document.querySelectorAll('{SOUNDS}')].map((a) => a.paused ? 0 : a.currentTime)") or []
+        loudest = max([loudest, *voices])
+        if page.eval(f"!!{T('lesson-clip-failed')}"):
+            break
+    page.send("Fetch.disable")
+    failed = page.eval(f"[{T('lesson-clip-failed')}?.dataset.failure ?? null, {T('lesson-clip-failed')}?.innerText ?? '']")
+    check("a picture that cannot play: no voice plays without it", loudest < 0.5, f"a voice reached {loudest:.2f} s")
+    check("…and the player says it could not be played on this device, not that it needs the internet",
+          failed[0] == "device" and "could not be played on this device" in failed[1], json.dumps(failed))
+    shot(page, "player-failed-en")
+    page.click(T("lesson-clip-retry"))
+    ok, now = playing(page, timeout=90)
+    check("Try again plays it once the file is right", ok, json.dumps(now))
+    close_clip(page)
+
+
+def press(page, selector):
+    """Brings a control into view (a dialog may scroll), then presses it as a person would."""
+    page.eval(f"{selector}.scrollIntoView({{ block: 'center' }})")
+    page.wait(0.3)
+    page.click(selector)
+
+
+def open_offline_dialog(page):
+    page.eval("window.scrollTo(0, 0)")
+    page.wait(0.3)
+    page.click(T("offline-button"))
+    page.until(f"!!{T('offline-dialog')}?.open && !!{T('offline-clips')}", timeout=15)
+
+
+def close_offline_dialog(page):
+    page.eval(f"{T('offline-dialog')}.close()")
+    page.wait(0.4)
+
+
+def offline(page, off):
+    page.send("Network.emulateNetworkConditions",
+              {"offline": off, "latency": 0, "downloadThroughput": -1, "uploadThroughput": -1})
+
+
+def save_from_player(page, unit):
+    open_clip(page, unit)
+    wait_source(page, unit)
+    # Already saved when Save all finished before Stop could be pressed.
+    page.until(f"!!{T('lesson-clip-save')} || !!{T('lesson-clip-saved')}", timeout=20)
+    if page.eval(f"!!{T('lesson-clip-save')}"):
+        press(page, T("lesson-clip-save"))
+    page.until(f"!!{T('lesson-clip-saved')}", timeout=180)
+
+
+def saved_on_device(page, thai=False):
+    """Save for offline, the tile's mark, the count in the dialog for MatPilot on this device; with
+    the network off a saved clip plays (both languages) and an unsaved one needs the internet;
+    Remove; Save all (its size first) and Stop; Remove all. In Thai: the words and the pictures."""
+    size(page, 1280, 800, less_motion=True)
+    open_map(page, "th" if thai else "en")
+    open_clip(page, "moves")
+    wait_source(page, "moves")
+    save = page.eval(f"{T('lesson-clip-save')}?.innerText ?? ''")
+    check(f"the player offers Save for offline, with its size{' (Thai)' if thai else ''}",
+          ("เก็บคลิปไว้ในเครื่อง" if thai else "Save for offline") in save and "MB" in save, save)
+    shot(page, "player-save-th" if thai else "player-save-en")
+    press(page, T("lesson-clip-save"))
+    page.until(f"!!{T('lesson-clip-saved')}", timeout=180)
+    check("…then says Saved, with Remove", page.eval(f"!!{T('lesson-clip-remove')}"))
+    shot(page, "player-saved-th" if thai else "player-saved-en")
+    close_clip(page)
+    check("the map's tile shows it is saved", page.eval(f"!!{T('learn-lesson-saved-moves')}"))
+    page.eval(f"{T('learn-lesson-moves')}.scrollIntoView({{ block: 'center' }})")
+    page.wait(0.4)
+    shot(page, "map-saved-th" if thai else "map-saved-en")
+    open_offline_dialog(page)
+    summary = page.eval(f"{T('offline-clips-summary')}.innerText")
+    check("the dialog for MatPilot on this device counts it, with its size",
+          ("1 จาก 18" if thai else "1 of 18") in summary and "MB" in summary, summary)
+    page.eval(f"{T('offline-clips')}.scrollIntoView({{ block: 'center' }})")
+    page.wait(0.3)
+    shot(page, "clips-dialog-th" if thai else "clips-dialog-en")
+    if thai:
+        press(page, T("offline-clips-remove-all"))
+        page.until(f"{T('offline-clips')}.dataset.count === '0'", timeout=20)
+        close_offline_dialog(page)
+        return
+    close_offline_dialog(page)
+    # Without the internet.
+    offline(page, True)
+    try:
+        check("offline, the browser says so", page.eval("navigator.onLine") is False)
+        open_clip(page, "moves")
+        check("offline, a saved clip plays from its saved copy", wait_source(page, "moves") == "saved")
+        page.click(T("lesson-clip-play"))
+        ok, now = playing(page)
+        check("…its picture and voice in step, from blob: addresses",
+              ok and page.eval(f"{VIDEO}.currentSrc.startsWith('blob:')"), json.dumps(now))
+        page.click(T("lesson-clip-lang-th"))
+        ok, now = playing(page, timeout=20)
+        thai_shown, _ = caption_shows(page, "th")
+        check("…and in Thai too, with Thai captions, still offline",
+              ok and now["heard"] == "th" and thai_shown, json.dumps(now))
+        page.click(T("lesson-clip-lang-en"))
+        close_clip(page)
+        open_clip(page, "loops")
+        page.until(f"!!{T('lesson-clip-failed')}", timeout=60)
+        failed = page.eval(f"[{T('lesson-clip-failed')}.dataset.failure, {T('lesson-clip-failed')}.innerText]")
+        check("offline, a clip not saved says it needs the internet",
+              failed[0] == "offline" and "needs the internet" in failed[1], json.dumps(failed))
+        shot(page, "player-offline-en")
+        close_clip(page)
+    finally:
+        offline(page, False)
+    # Remove, from the player.
+    open_clip(page, "moves")
+    wait_source(page, "moves")
+    press(page, T("lesson-clip-remove"))
+    page.until(f"!!{T('lesson-clip-save')}", timeout=20)
+    close_clip(page)
+    check("Remove frees it: the tile's mark goes", page.eval(f"!{T('learn-lesson-saved-moves')}"))
+    open_offline_dialog(page)
+    check("…and the dialog counts none", page.eval(f"{T('offline-clips')}.dataset.count") == "0")
+    # Save all says its size first; Stop stops it.
+    save_all = page.eval(f"{T('offline-clips-save-all')}.innerText")
+    check("Save all says how much it takes first", "18" in save_all and "MB" in save_all, save_all)
+    press(page, T("offline-clips-save-all"))
+    page.until(f"!!{T('offline-clips-saving')} || {T('offline-clips')}.dataset.count === '18'", timeout=60)
+    if page.eval(f"!!{T('offline-clips-saving')}"):
+        page.eval(f"{T('offline-clips-saving')}.querySelector('button').click()")
+        page.until(f"!{T('offline-clips-saving')}", timeout=60)
+        check("Stop stops saving them all", int(page.eval(f"{T('offline-clips')}.dataset.count")) < 18)
+    else:
+        # A server on this computer is quicker than a press.
+        check("Save all saved every clip (too quick to stop)", page.eval(f"{T('offline-clips')}.dataset.count") == "18")
+    close_offline_dialog(page)
+    # Two saved from their players, then Remove all.
+    for unit in ("sensors", "lines"):
+        save_from_player(page, unit)
+        close_clip(page)
+    open_offline_dialog(page)
+    count = int(page.eval(f"{T('offline-clips')}.dataset.count"))
+    check("two more saved, counted", count >= 2, str(count))
+    press(page, T("offline-clips-remove-all"))
+    page.until(f"{T('offline-clips')}.dataset.count === '0'", timeout=20)
+    kept = page.eval("caches.keys().then((names) => names.filter((n) => n === 'matpilot-lessons'))")
+    check("Remove all removes every saved clip and its cache", kept == [], json.dumps(kept))
+    close_offline_dialog(page)
+    check("…and every tile's mark", page.eval("document.querySelectorAll('[data-testid^=learn-lesson-saved-]').length") == 0)
 
 
 def main():
@@ -472,9 +678,17 @@ def main():
         thai_site(page)
         phone(page)
         less_motion(page)
+        where_it_plays(page)
+        garbage_video(page)
+        saved_on_device(page)
+        saved_on_device(page, thai=True)
         every_clip_loads(page)
         errors = page.errors()
-        check("no errors on the page", not errors, "; ".join(errors))
+        # What was thrown, and where: "Uncaught (in promise)" alone says neither.
+        thrown = [f"{e['params']['exceptionDetails'].get('exception', {}).get('description', '')} @ "
+                  f"{e['params']['exceptionDetails'].get('url', '')}"
+                  for e in page.events if e.get("method") == "Runtime.exceptionThrown"]
+        check("no errors on the page", not errors, "; ".join(errors + thrown))
     finally:
         browser.terminate()
         browser.wait(timeout=10)

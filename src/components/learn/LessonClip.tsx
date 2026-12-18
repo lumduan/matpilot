@@ -258,6 +258,7 @@ function ClipPlayer({
   const { locale, words } = useLocale();
   const frame = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
+  const playButton = useRef<HTMLButtonElement>(null);
   // Every language's voice plays in step; only the site's language is heard (follow.ts).
   const sounds = useRef<Partial<Record<Locale, HTMLAudioElement | null>>>({});
   const player = useLessonPlayer(video, sounds, locale, start);
@@ -268,6 +269,15 @@ function ClipPlayer({
   useEffect(() => {
     if (player.failure) fail(player.failure);
   }, [player.failure]);
+
+  // A player that appears after a wait (a clip fetched whole) takes the focus to Play, as one that
+  // opens at once does (Dialog.tsx), unless the person has moved it since.
+  useEffect(() => {
+    const active = document.activeElement;
+    if (active === null || active === document.body || active.matches('.dialog-header h2')) {
+      playButton.current?.focus();
+    }
+  }, []);
 
   // The captions of the language shown, or none.
   useEffect(() => {
@@ -339,6 +349,7 @@ function ClipPlayer({
           onClick={toggle}
           aria-label={playWords}
           title={playWords}
+          ref={playButton}
           data-autofocus=""
           data-testid="lesson-clip-play"
         >
