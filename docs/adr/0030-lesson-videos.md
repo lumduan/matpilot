@@ -631,6 +631,12 @@ the follower removed. **Not yet tried on an iPhone** after the change.
 +faststart`, at `nice -n 19`. ffprobe on all 18: one video and one audio stream each, within
     0.03 s of each other, `moov` before `mdat`.
   - **Release.** `lessons-2026-12-18c` (Step 6). Cost: USD 0.034.
+- **Results, 2026-12-18 (PR #285).** `learn_lessons.py` passed 86 of 86 on its preview
+  (https://fix-lesson-clips-thai-names.matpilot.pages.dev, no ranges, so each language was fetched
+  whole). Every change of language went on within 0.001 s of the press.
+  - Two earlier runs broke off without a failed check: another agent's e2e Chrome held the same
+    DevTools port, 9378. With `E2E_PORT` set to a free port, the run went through.
+- **Not yet heard by the maintainer.**
 
 ## Consequences
 
