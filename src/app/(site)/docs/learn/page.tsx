@@ -44,15 +44,24 @@ export default function LearnDocs() {
           <strong>Carry on</strong> goes on from the level you played last: back to it if you have
           not passed it yet, or on to the next one you have not passed.
         </p>
+        <p>
+          Each unit’s row starts with its lesson clip, before the first level: a short video, about
+          two minutes, of what the unit teaches. Press <strong>Watch the lesson</strong> to play it.
+          You hear it in the site’s language, English or Thai, with captions; the language buttons
+          under the clip change it, even while it plays. The clip is not a level: it has no stars
+          and is not counted. The clips need the internet: they are not part of the copy that{' '}
+          <strong>Keep on this device</strong> saves.
+        </p>
         <Shot
           name="learn-map"
-          alt="The Learn page: who is learning, the progress and backup buttons, unit 0 marked optional, and the First moves unit's levels as pictures of their mats in 3D, the first one marked as the next to do."
+          alt="The Learn page: who is learning, the progress and backup buttons, unit 0 marked optional, and the First moves unit: its lesson clip first, then its levels as pictures of their mats in 3D, the first one marked as the next to do."
           marks={[
             { at: 'learners', label: 'Who is learning: each learner has their own stars.' },
             {
               at: 'continue',
               label: 'Start at level 1-1, or carry on from the level played last.',
             },
+            { at: 'lesson', label: 'The unit’s lesson clip: watch it first.' },
             {
               at: 'bubble',
               label:

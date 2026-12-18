@@ -71,6 +71,9 @@ describe('the headers Cloudflare Pages sends (ADR 0032 D3)', () => {
     expect(headersFor('/learn').get('Cache-Control')).toBe(PAGES_CACHE);
     expect(headersFor('/sw.js').get('Cache-Control')).toBe(PAGES_CACHE);
     expect(headersFor('/_next/static/chunks/a.js').get('Cache-Control')).toBe(STATIC_CACHE);
+    // The lesson clips (ADR 0030) keep their names when a clip is made again: asked about each time,
+    // as nginx's location /lessons/ sends them.
+    expect(headersFor('/lessons/u01-moves.mp4').get('Cache-Control')).toBe(PAGES_CACHE);
   });
 
   it('keeps to Pages’ limits', () => {

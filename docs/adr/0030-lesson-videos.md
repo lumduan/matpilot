@@ -1,0 +1,267 @@
+# ADR 0030: Lesson clips on the Learn map
+
+- Status: **Proposed** 2026-12-18. Two decisions are already the maintainer's and are recorded
+  here as decided: where the files live (D1, ADR 0032 D5, 2026-12-15) and where the clips go and
+  which voice they speak (D2, the ask of 2026-12-18). Every other choice (D3 to D9) is a
+  recommendation, built as recommended so it can be tried on the pull request's preview before
+  the maintainer accepts or changes it. ADR 0032 named this ADR "being written on its own branch"
+  on 2026-12-15; it is written here instead.
+- Date: 2026-12-18
+- Builds on:
+  - `CLAUDE.md`, hard constraint 3: no runtime requests to third-party origins;
+  - [ADR 0022](0022-learn-course.md): the Learn course, its units and its map;
+  - [ADR 0024](0024-offline-app.md): the offline copy and its one service worker;
+  - [ADR 0029](0029-languages.md): the site in English and Thai;
+  - [ADR 0031](0031-learners-and-keeping-work.md): Start and Carry on;
+  - [ADR 0032](0032-cloudflare-pages.md) D5: lesson clips served by Pages, not in git, not in the
+    offline copy by default;
+  - [ADR 0034](0034-links-to-our-own-videos.md): links to MatPilot's own videos on YouTube.
+
+## Context
+
+**The maintainer's ask**, 2026-12-18 (translated): "In each of the units, before the first level,
+put the lesson clip you made, for users to watch first; the voice in Thai or English follows the
+language the user chose in the UI."
+
+**The clips** are the "Learn with MatPilot" series: one clip for each of the 18 units (0 to 17),
+made for MatPilot from 2026-12-12 to 2026-12-17. Each unit has six files, named by the unit's
+number and id (`u01-moves`):
+
+| File                                   | What it is                                                     |
+| -------------------------------------- | -------------------------------------------------------------- |
+| `u01-moves.mp4`                        | the clip: H.264, 1920 × 1080, 30 frames a second, **no sound** |
+| `u01-moves.en.m4a`, `u01-moves.th.m4a` | its narration over its music, English and Thai: AAC, 48 kHz    |
+| `u01-moves.en.vtt`, `u01-moves.th.vtt` | its captions, English and Thai (WebVTT)                        |
+| `u01-moves.jpg`                        | its still, 1280 × 720: the unit's title card in both languages |
+
+**Checked on 2026-12-18** with ffprobe, on copies of the clips' folder:
+
+- every video has one stream, a video stream: the clips are silent;
+- every voice is as long as its video, within 0.03 s (the largest difference, u15-team);
+- every video and voice is "fast start" (its index before its data), so it plays while it loads;
+- the 108 files come to 174.0 MB: the videos 97.3 MB, the voices 37.9 MB and 37.8 MB, the
+  captions 0.09 MB and the stills 0.96 MB. The largest file is `u11-inputs.mp4`, 8.8 MB, under
+  Pages' 25 MiB. The clips are 1:40 (u12-parking) to 2:39 (u01-moves) long.
+
+**A prototype** (2026-12-13, local branch `feat/lesson-video-prototype`, never pushed) showed one
+clip on unit 1 with a sound file per language played beside a silent video. Switching the language
+while it played kept the sound within 0.1 s of the picture in Chrome. This ADR's build reuses its
+ideas and code on the current site.
+
+**What the site allows.** The pages' policy is `default-src 'self'`, which also stands in for
+`media-src`: a video, a sound and a captions track from MatPilot's own origin load with no change
+to the CSP. A video, a sound or a picture from another origin would not, and hard constraint 3
+rules it out.
+
+## Decisions
+
+### Decided by the maintainer
+
+- **D1. Where the files live** ([ADR 0032](0032-cloudflare-pages.md) D5, 2026-12-15). The clips
+  are served by Cloudflare Pages, with the site, each file under 25 MiB. They are **not in git**:
+  they are the assets of a GitHub Release, and the deploy job downloads them into `out/` before
+  the upload, by a list that carries each file's hash. They are **not in the offline copy** by
+  default.
+- **D2. Where the clips go, and which voice** (the ask of 2026-12-18). In each unit, before its
+  first level, for a child to watch first. The voice is in English or Thai as the site's language
+  is (the language button, [ADR 0029](0029-languages.md)).
+
+### Recommended (built so, for the maintainer to accept or change)
+
+- **D3. The clip on the map: a tile first in the unit's row.** _Recommended: A._
+  - **A. A tile the size of a level's, before the first level.** The clip's still, a play sign on
+    it, the clip's length, and "Watch the lesson" (ดูคลิปบทเรียน). Its frame is orange, not a
+    level's grey, blue or green.
+    - **It is not a level:** no number, no stars, and the map's "x of N", the units' certificates,
+      the README's counts (`readme-numbers.test.ts`), Start and Carry on never count it. Its test id
+      is `learn-lesson-<unit>`, never `learn-bubble-…`, which the scripts count levels by.
+    - Its picture is a small copy of the still (400 × 250, as a level's picture, 4 to 9 KB each,
+      107 KB for the 18) in git, in `public/lesson-thumbs/`, so the map looks the same without the
+      internet. The clip and its full still are not in git.
+  - B. A "Lesson clip" button in the unit's heading (the prototype's way): easy to miss, and not
+    "before the first level".
+  - C. A line of words under the unit's sentence: the same, and no picture.
+- **D4. The player: a dialog.** _Recommended: A._
+  - **A. A dialog over the map** (the site's `Dialog`, the browser's own modal `<dialog>`), as wide
+    as the window allows up to 56 rem, the clip 16 : 9 and its own controls under it: Play or
+    Pause, where in the clip (a slider, greyed where the host answers no range requests), the
+    time, sound off or on, captions off or on, and full screen. Escape, the × and a click outside
+    close it, and the focus goes back to the tile.
+    Every control works from the keyboard and has its name in the site's language; the pictures
+    are `Icon.tsx`'s, never emoji. At a phone's width the slider has a line of its own above the
+    buttons, and nothing scrolls sideways.
+  - B. The clip opens inside the map, under the unit's heading (the prototype's way): it pushes the
+    unit's levels down, and a child scrolling the map can leave a clip playing out of sight.
+  - C. A page of its own per clip: a link a video's description could use, but one more page for a
+    child to come back from. Not needed today; possible later without changing A.
+- **D5. One silent clip, and a sound file per language played beside it.** _Recommended: A._
+  - **A. As the files are made** (`src/lib/learn/lessons/follow.ts`). Each language's sound is an
+    `<audio>` that follows the `<video>`: it starts, stops, jumps and changes speed with it, and
+    waits while the picture waits for data. **Every language's sound plays, all but the one heard
+    muted**, so a change of language changes only which one is muted: at once, in step, and with
+    no jump, which a host without range requests could not make (below, "Found on the first
+    preview"). A sound a little off the picture catches up by playing up to 10 % faster or slower;
+    one more than 0.25 s off jumps back, where the browser can move it. A device fetches one video
+    whatever the language, and both voices (about 2 to 3 MB each).
+    ➡️ Changed 2026-12-18, after the first preview: the build first loaded only the heard
+    language's sound and moved a new one to the picture's moment, which a host without ranges
+    cannot do.
+  - B. One video per language, with its sound in it: 97 MB more on Pages, and a change of language
+    loads another video at the same moment, a visible jump.
+  - C. One video with an audio track per language: a page can choose a track only in Safari
+    (`HTMLMediaElement.audioTracks` is behind a flag in Chrome, Edge and Firefox).
+- **D6. Changing the language in the player.** _Recommended: A._
+  - **A. The player has the language buttons, English and ไทย, and they change the site's
+    language**, as the top bar's button does. A modal dialog covers the top bar, so without them
+    the language could not change while a clip plays. The voice and the captions change at once
+    and go on from the same moment, playing if they played; the page's words change too, since it
+    is one language. The words beside the buttons say so.
+  - B. A voice choice of the player's own, apart from the site's language: two settings that can
+    disagree, which D2 does not ask for.
+  - C. No buttons: close the clip, change the language, open it again.
+- **D7. Starting, sound and captions.** _Recommended: A._
+  - **A. It plays as it opens**, since the press on the tile lets a page start sound, **unless the
+    device asks for less motion**: then it opens on its still with Play. If a browser still
+    refuses the sound (iOS Safari can, when the press and the start are apart), the picture is
+    paused too and Play starts both: never a silent clip. The captions are on at the start, in the
+    site's language, and the captions button turns them off for that clip.
+  - B. It always opens paused: one more press for every child.
+- **D8. Without the internet.** _Recommended: A._
+  - **A. Not in the offline copy, and the service worker keeps out of their way.** The list of the
+    offline copy leaves out `/lessons/` (`keepsOffline`, `src/lib/offline/files.ts`), and the
+    service worker never answers or keeps a request there, so the browser asks the host itself:
+    a video's range requests and its seeking work as the host answers them. Without the internet
+    the tiles still show (their pictures are in the copy), and the player says "The clip could not
+    be loaded. Clips need the internet: they are not kept on this device."
+  - B. A "Keep for offline" button for each clip, which keeps its video and one language's sound
+    and captions (5 to 12 MB a clip) in the copy. It is ADR 0032's open way A for videos; it needs
+    the service worker to answer range requests from what it kept. An open point below.
+- **D9. How the files get to the site, and a new set of clips.** _Recommended: A._
+  - **A. One list, one script, one release a set.**
+    - **The list**, `src/lib/learn/lessons/clips.json`: the repository, the release's tag, and every
+      file's name, size and SHA-256. `lessons.test.ts` checks that every unit has exactly one clip,
+      named `u<number>-<id>`, and that the list holds exactly the files the player loads, each
+      under 25 MiB.
+    - **The script**, `scripts/lesson-clips.mjs`: it fetches the release's files, checks each
+      against the list, and keeps only the right ones. With no option it fills `public/lessons/`
+      (gitignored), for `next dev`, a local build, the e2e checks and the preview image on VM 103;
+      `--into out/lessons` is CI's; `--from <folder>` copies from a folder instead; `--check`
+      checks; `--make-list <folder> --release <tag>` writes the list for a new release. It imports
+      only Node.js and reads the list as data.
+    - **CI's deploy job** checks out only `.nvmrc`, the script and the list, and runs the script
+      into `out/lessons/` after the site was built and checked and before it is uploaded, for
+      `dev`, `main` and every pull request's preview. The step has no secret; a wrong or missing
+      file stops the deploy. It is the only code of the repository the job runs.
+    - **On the site**, the files keep the release's names, in `/lessons/`: `/lessons/u01-moves.mp4`.
+      They are sent with `Cache-Control: no-cache`, as the pages are, so a browser asks again and
+      gets a clip that was made again.
+    - **A new set of clips is a new release**, `lessons-<date>`, never a change to the files of a
+      published one; a pull request changes the list (and the map's pictures and lengths if they
+      changed). An older release stays, so an older commit can still be deployed. A clips'
+      release is a pre-release, so GitHub never shows it as MatPilot's latest release.
+    - **The build's check 10** (`scripts/verify-export.mjs`): no file over Pages' 25 MiB, every
+      unit's picture for the map there, and any clip in `out/lessons/` on the list with its size
+      and hash, never in the offline list. A build without the clips passes: CI adds them after.
+  - B. The clips in the build, from `public/` in git: what D1 rules out.
+  - C. Names with the file's hash, cached for a year: a new clip gets a new name, and the list
+    already has the hash. Worth it if the clips are made again often; they are not.
+
+## What does not change
+
+- **The CSP** (`src/lib/csp.ts`), its header (`docker/security-headers.conf`) and `_headers`'s
+  rules: the clips are this site's own files. No new origin, no new header rule.
+- **The offline copy's files**, apart from the 18 small pictures, and the service worker's rules
+  for every other request.
+- **The course**: its levels, their counts, Start and Carry on, certificates, the README.
+- **YouTube** ([ADR 0034](0034-links-to-our-own-videos.md)): the site plays its own copy of the
+  clips and links to none on YouTube.
+
+## Found on the first preview (2026-12-18)
+
+- **Pages sends the clips' types itself**, by their extensions, with no `_headers` rule:
+  `video/mp4`, `audio/mp4`, `text/vtt; charset=utf-8` and `image/jpeg`, each with the site's
+  headers and `Cache-Control: no-cache` (checked with `curl -I` on the pull request's preview).
+- **Range requests: only through matpilot.org.** A request for part of a file
+  (`Range: bytes=1000-1999`) gets `206` and that part from matpilot.org, which goes through
+  Cloudflare's zone (checked on the site's own `vendor/rapier/rapier.js` and the building guide's
+  PDF, the clips not being there yet). The project's own `*.pages.dev` addresses, the dev site and
+  every pull request's preview, answer the same request with `200` and the whole file.
+  - **There, Chrome plays a clip but cannot move it**: its `seekable` stays `[0, 0]` even with the
+    whole file loaded, so a jump goes back to the start. The first build's e2e run on the preview
+    failed on that: a voice moved to the picture's moment after a change of language started from
+    0, and the slider sent the clip back to its start.
+  - **So the player was changed** (D5 as changed): every language's voice plays from the start
+    beside the picture, a change of language only changes which one is muted, a voice is never
+    asked to jump where the browser cannot move it (it catches up by its speed instead), and the
+    slider is greyed where the clip cannot move, with a title saying it plays from its start.
+    On matpilot.org, where ranges work, the slider works.
+  - **Safari on iPhone and iPad** is documented to need range requests for video ("HTTP servers
+    hosting media files for iOS must support byte-range requests", Apple's Safari Web Content
+    Guide, Configuring Your Server); that has not been tried on a device. So a clip may not play
+    at all on an iPhone on the dev site or a preview, and should on matpilot.org. Open point 7.
+
+## Open, for the maintainer
+
+1. **Accept D3 to D9, or change them**, after trying the preview.
+2. **Keeping a clip for offline** (D8 B, ADR 0032's way A): a "Keep for offline" button per clip.
+   Recommended later, if a club or a school without good internet asks for it.
+3. **Remembering "captions off"** between clips, in this browser. Today each clip opens with
+   captions on.
+4. **The clip on the unit's first level too**, as a "Watch the lesson" link beside the level's
+   goal, for a child who opens a level straight from a link.
+5. **Clips for the Projects** ([ADR 0033](0033-projects-in-learn.md)): their videos are on YouTube
+   (over 25 MiB, ADR 0032 D5). A short clip per project could join this list later.
+6. **The release is public.** Anyone can download its files from GitHub, as anyone can from the
+   site. That is how D1 was chosen; it is said here so it is known.
+7. **An iPhone or iPad on the dev site** (above, "Found on the first preview"): try a clip on one.
+   If it does not play there, it can be tried on matpilot.org once `dev` is merged, or the dev site
+   can be given an address of the domain, `dev.matpilot.org`, which ADR 0032 D6 leaves as a later
+   step in Cloudflare's dashboard and which goes through the zone that answers ranges.
+
+## Steps
+
+1. This ADR and the build, in one pull request to `dev`. ➡️ **Built 2026-12-18**, PR #274 (as below).
+2. The release `lessons-2026-12-18` on `lumduan/matpilot`, not marked as the latest, with the 108
+   files. ➡️ **Published 2026-12-18**, as a pre-release: GitHub marked it "Latest" while it was the
+   repository's only full release, even when told not to (`make_latest: false`), and a pre-release
+   is never "Latest". Its files download as any release's do.
+3. The maintainer tries the pull request's preview and the dev site, then accepts or changes D3 to
+   D9.
+4. VM 103's preview image: in its checkout, before `docker compose up --build preview`,
+   `docker compose run --rm dev node scripts/lesson-clips.mjs` puts the clips in
+   `public/lessons/`, which the build copies into the image (nginx's `location /lessons/` gives
+   `.vtt`, `.m4a` and `.mp4` their types).
+
+### As built (2026-12-18)
+
+- `src/lib/learn/lessons/`: `lessons.ts` (the clips, their files' addresses, `clock`),
+  `follow.ts` (the sound beside the picture), `clips.json` (the release's list), and their tests.
+- `src/components/learn/LessonClip.tsx` (the tile and the player), `src/hooks/useLessonPlayer.ts`,
+  the tile first in each unit's row in `LearnMap.tsx`; the words in `en.ts` and `th.ts`
+  (`lesson.*`); two pictures in `Icon.tsx` (captions, full screen); `Dialog.tsx` puts the focus on
+  a control marked `data-autofocus` first (the player's Play).
+- `public/lesson-thumbs/<key>.webp`, made from each still:
+  `ffmpeg -i u01-moves.jpg -vf "scale=-2:250,crop=400:250" -quality 80 u01-moves.webp`.
+- `src/lib/offline/files.ts` (`LESSONS_FOLDER`, `isLessonFile`, `keepsOffline`), `sw.ts` (leaves
+  `/lessons/` to the browser), `scripts/verify-export.mjs` check 10, `docker/nginx.conf`
+  (`location /lessons/`), `.github/workflows/ci.yml` (the deploy job's step), `.gitignore`
+  (`public/lessons/`), and `scripts/docs-pictures/serve.py` (answers range requests and gives the
+  clips' types, as a static host does).
+- The e2e check `scripts/e2e/learn_lessons.py`, and a case in `scripts/e2e/offline.py`: with the
+  copy kept, a clip's range request is answered by the host with 206 and nothing of
+  `/lessons/` is in the copy's cache; with the server off the map still shows its tiles and the
+  player says it needs the internet.
+- Results, 2026-12-18: `learn_lessons.py` 53 of 53 on a local build served with ranges, and 52 of
+  52 on the pull request's preview, which printed two notes: no range requests there, and the
+  slider greyed for it. `offline.py` 33 of 33 on a local build with the clips. CI green.
+
+## Consequences
+
+- A child sees what a unit teaches before its first level, in their language, in about two
+  minutes.
+- Pages holds 108 more files (about 3,130 of its 20,000) and 174 MB more. Pages uploads only the
+  files it does not have, so a deploy after the first uploads no clip again unless one changed.
+- Every deploy downloads 174 MB from the release onto GitHub's runner, which takes seconds there,
+  and the deploy job runs one script of the repository's, with no secret in its step.
+- The offline copy grows by the 18 small pictures, 107 KB; the clips need the internet.
+- The clips are public on GitHub as on the site.
