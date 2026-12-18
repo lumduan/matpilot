@@ -143,10 +143,35 @@ def close_clip(page):
     page.until(f"!{DIALOG}", timeout=10)
 
 
+def caption_shows(page, language, timeout=15):
+    """Waits until a caption in this language is on screen (between two lines there is none)."""
+    deadline = time.time() + timeout
+    now = None
+    while time.time() < deadline:
+        now = state(page)
+        for track in (now or {}).get("tracks", []):
+            if track["language"] == language and track["mode"] == "showing" and track["cues"] \
+                    and bool(THAI.search(track["cues"])) == (language == "th"):
+                return True, now
+        page.wait(0.25)
+    return False, now
+
+
 def the_map(page):
     size(page, 1280, 800)
     open_map(page)
-    rows = page.eval("""[...document.querySelectorAll('section.learn-unit-row')].map((row) => {
+    # The tiles' pictures load as they come near the window, as the levels' do: go down the map.
+    for unit, _, _ in LESSONS:
+        page.eval(f"{T('learn-lesson-' + unit)}.scrollIntoView({{ block: 'center' }})")
+        page.wait(0.15)
+    page.until("[...document.querySelectorAll('[data-testid^=learn-lesson-] img')].every((img) => img.complete)", timeout=30)
+    # The course's units; Projects and Your levels are rows of the same kind (ADR 0033, 0023).
+    units = page.eval("[...document.querySelectorAll('section.learn-unit-row[aria-labelledby^=unit-]')]"
+                      ".map((row) => row.getAttribute('aria-labelledby').slice(5))")
+    check("the map's units are the course's, with a clip each",
+          [u for u in units if u != "own"] == [unit for unit, _, _ in LESSONS], json.dumps(units))
+    rows = page.eval("""[...document.querySelectorAll(
+      'section.learn-unit-row[aria-labelledby^=unit-]:not([aria-labelledby=unit-own])')].map((row) => {
       const items = [...row.querySelectorAll('ol.learn-bubbles > li')];
       const first = items[0]?.querySelector('[data-testid]')?.dataset.testid ?? null;
       const tile = row.querySelector('[data-testid^=learn-lesson-] .learn-thumb')?.getBoundingClientRect();
@@ -257,11 +282,9 @@ def plays_and_switches(page):
     ok, now = playing(page)
     check("it plays as it opens, the voice in step with the picture", ok, json.dumps(now))
     check("an English site gives the English voice", now and now["soundSrc"].endswith("/lessons/u01-moves.en.m4a"), now and now["soundSrc"])
-    page.wait(2)
-    now = state(page)
+    ok, now = caption_shows(page, "en")
     check("the English captions show, and only they", showing(now) == ["en"], json.dumps(now and now["tracks"]))
-    check("an English caption is on screen", any(t["language"] == "en" and t["cues"] and not THAI.search(t["cues"])
-                                                for t in now["tracks"]), json.dumps(now["tracks"]))
+    check("an English caption is on screen", ok, json.dumps(now and now["tracks"]))
     shot(page, "player-desktop-en")
     # Thai while it plays.
     before = state(page)["videoTime"]
@@ -270,10 +293,9 @@ def plays_and_switches(page):
     check("switched to Thai while it plays, the Thai voice goes on in step", ok and now["soundSrc"].endswith("/lessons/u01-moves.th.m4a"), json.dumps(now))
     check("…from the same moment, not from the start", now and now["videoTime"] >= before and now["soundTime"] >= before - 0.5,
           json.dumps([before, now and now["videoTime"], now and now["soundTime"]]))
-    page.wait(1.5)
-    now = state(page)
+    ok, now = caption_shows(page, "th")
     check("the Thai captions show, and only they", showing(now) == ["th"], json.dumps(now["tracks"]))
-    check("a Thai caption is on screen", any(t["language"] == "th" and THAI.search(t["cues"]) for t in now["tracks"]), json.dumps(now["tracks"]))
+    check("a Thai caption is on screen", ok, json.dumps(now["tracks"]))
     title = page.eval(f"{DIALOG}.querySelector('h2').innerText")
     check("the page's words are Thai too (one language)", now["lang"] == "th" and title.startswith("คลิปบทเรียน"), f"{now['lang']} {title}")
     check("the Thai button is pressed", page.eval(f"{T('lesson-clip-lang-th')}.getAttribute('aria-pressed')") == "true")
@@ -367,12 +389,13 @@ def phone(page):
     }})()""")
     check("the player fits the phone: nothing sideways, every control inside it",
           fits["left"] >= 0 and fits["right"] <= fits["width"] and fits["scroll"] and fits["page"] and fits["inside"], json.dumps(fits))
-    page.wait(1.5)
+    caption_shows(page, "en")
     shot(page, "player-phone-en")
     page.click(T("lesson-clip-lang-th"))
     ok, now = playing(page, timeout=20)
     check("at a phone's width the Thai voice goes on in step", ok and now["soundSrc"].endswith(".th.m4a"), json.dumps(now))
-    page.wait(1.5)
+    shown, _ = caption_shows(page, "th")
+    check("…with Thai captions on screen", shown)
     shot(page, "player-phone-th")
     close_clip(page)
 

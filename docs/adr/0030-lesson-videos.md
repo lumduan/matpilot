@@ -149,7 +149,8 @@ rules it out.
       gets a clip that was made again.
     - **A new set of clips is a new release**, `lessons-<date>`, never a change to the files of a
       published one; a pull request changes the list (and the map's pictures and lengths if they
-      changed). An older release stays, so an older commit can still be deployed.
+      changed). An older release stays, so an older commit can still be deployed. A clips'
+      release is a pre-release, so GitHub never shows it as MatPilot's latest release.
     - **The build's check 10** (`scripts/verify-export.mjs`): no file over Pages' 25 MiB, every
       unit's picture for the map there, and any clip in `out/lessons/` on the list with its size
       and hash, never in the offline list. A build without the clips passes: CI adds them after.
@@ -185,7 +186,9 @@ rules it out.
 
 1. This ADR and the build, in one pull request to `dev`. ➡️ **Built 2026-12-18** (as below).
 2. The release `lessons-2026-12-18` on `lumduan/matpilot`, not marked as the latest, with the 108
-   files. ➡️ **Published 2026-12-18.**
+   files. ➡️ **Published 2026-12-18**, as a pre-release: GitHub marked it "Latest" while it was the
+   repository's only full release, even when told not to (`make_latest: false`), and a pre-release
+   is never "Latest". Its files download as any release's do.
 3. The maintainer tries the pull request's preview and the dev site, then accepts or changes D3 to
    D9.
 4. VM 103's preview image: in its checkout, before `docker compose up --build preview`,

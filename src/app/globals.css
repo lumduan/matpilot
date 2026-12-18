@@ -6877,18 +6877,18 @@ code {
   border-radius: 0.7rem;
 }
 
+/* The play sign sits in a corner, clear of the unit's title in the middle of the still. */
 .learn-lesson-play {
   position: absolute;
-  top: 50%;
-  left: 50%;
+  right: 0.35rem;
+  bottom: 0.35rem;
   display: grid;
   place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 2.5rem;
+  height: 2.5rem;
   border-radius: 50%;
   background: rgb(194 65 12 / 92%);
   color: #ffffff;
-  transform: translate(-50%, -50%);
   box-shadow: 0 2px 8px rgb(0 0 0 / 30%);
 }
 
