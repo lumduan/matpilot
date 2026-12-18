@@ -1032,6 +1032,7 @@ function hardwareUses(
         device: 'Motor',
         blockId,
         tabId: find(blockId).tabId,
+        wheel: side,
         what:
           movement.portsFrom === 'robot' && movement.robotName
             ? blockText('the robot “{robot}” (its {side} wheel)', {

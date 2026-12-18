@@ -65,16 +65,22 @@ export interface PortsSummary {
 /** MatPilot's default wheel ports (../blocks/generator.ts, DEFAULT_MOVEMENT). */
 const DEFAULT_DRIVE = { left: 'A', right: 'B', from: 'default' } as const;
 
-/** Whether the robot has this kind of device on this port. */
+/** Whether the robot has this kind of device on this port (a wheel's motor is a motor). */
 function robotHas(robot: RobotProfile, kind: DeviceKind, port: PortName): boolean {
-  if (kind === 'motor') return robot.motors.some((motor) => motor.port === port);
+  if (kind === 'motor') {
+    return (
+      robot.motors.some((motor) => motor.port === port) ||
+      port === robot.drive.left ||
+      port === robot.drive.right
+    );
+  }
   return robot.sensors.some((sensor) => sensor.type === kind && sensor.port === port);
 }
 
 /**
  * The ports the program will use: its wheels (from `drive`, the generator's), and the sensors and
- * other motors its blocks make (`hardware`, the generator's list, less the wheels). `drive` is
- * `null` while the blocks are still loading: the wheels are then the robot's, or the default.
+ * motors its blocks make (`hardware`, the generator's list, less the drive base's wheels). `drive`
+ * is `null` while the blocks are still loading: the wheels are then the robot's, or the default.
  */
 export function portsSummary(
   robot: RobotProfile | null,
@@ -88,8 +94,8 @@ export function portsSummary(
       : DEFAULT_DRIVE;
   const byKind = new Map<DeviceKind, Map<PortName, PortOrigin>>();
   for (const use of hardware) {
+    if (use.wheel) continue;
     const kind = KIND[use.device];
-    if (kind === 'motor' && (use.port === wheels.left || use.port === wheels.right)) continue;
     const ports = byKind.get(kind) ?? new Map<PortName, PortOrigin>();
     if (!ports.has(use.port)) {
       ports.set(

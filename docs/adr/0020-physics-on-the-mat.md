@@ -1479,6 +1479,39 @@ The maintainer's decisions the same day:
 - The Learn levels' thumbnails (`public/learn-thumbs/`) and the Docs' pictures of the robot still
   show the robot before; retake them when this version is accepted.
 
+## Amendment (2026-12-18): the claw robot's moving parts, filled in
+
+**What happened.** On 2026-12-18 the maintainer made their claw robot on the Robots page from
+MatPilot's own model, claw-bot.ldr, through **Open the LEGO model…**. Its **Moving parts** started
+at "Nothing (it does not move)", as every model's did, so the claw did not move in a run on the
+mat until the fingers were set by hand. The course's robot (`src/lib/learn/course-robot.ts`) and
+the Robots page's example have them (`COURSE_MOVING`), but a child loading the same file did not.
+
+**Decision** (decision 5 of the five the maintainer approved that day; decisions 1 to 4 are
+[ADR 0016's amendment](0016-robots-and-mats.md#amendment-2026-12-18-the-robot-a-program-is-for-after-a-real-robot-drove-backward)):
+when the model is MatPilot's claw robot, the dialog fills in its moving parts: `claw-right.ldr`
+turned by the claw's motor, about its y axis, ratio 1, and `claw-left.ldr` by the same motor,
+ratio −1, the values of `COURSE_MOVING`. "The claw's motor" is the one motor that does not drive
+a wheel ("Motor 1"), on whatever port the child gives it: the fingers follow that port until the
+child changes a finger. A note under the heading says they were filled in. The child can still
+change them, and Nothing then stays for the rest of the dialog.
+
+**How it is recognised** (`courseClawMoving` in `src/lib/learn/course-robot.ts`): the model places
+both finger submodels by those names (claw-bot.ldr and claw-bot-parking.ldr do) and has exactly
+one motor besides the wheels. Any other model starts at Nothing, as before. A robot whose model
+already has moving parts keeps its own.
+
+**Decided while building:** the robot keeps no "Nothing" of its own (an empty list is not
+stored), so a child who set both fingers to Nothing and pressed **Use these numbers** sees them
+filled in again the next time the dialog opens on that model.
+
+**Tests:** `src/lib/learn/course-robot.test.ts` (claw-bot.ldr on the port given, the parking
+robot, the dialog's first port for Motor 1 kept by **Use these numbers**, and none for the
+driving base, a renamed finger or no port); `scripts/e2e/blocks_robot.py` opens claw-bot.ldr in
+the dialog, sees both fingers on Motor 1's port, moves Motor 1 to D and sees them follow, keeps
+them with **Use these numbers**, and sees another model start at Nothing. The Docs' picture
+`robots-moving` shows the filled-in claw and its note.
+
 ## Consequences (as accepted)
 
 - **Roadmap:** milestone 13, after milestones 7 and 10.

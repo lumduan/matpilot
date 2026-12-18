@@ -3,7 +3,11 @@
 - Status: Accepted 2026-11-07, every recommended option. Built 2026-11-07/08: steps 7a to 7d,
   the calibration helper, how sure is the robot, and a path drawn on the mat → blocks (see the
   "Built" sections). The part builder (section 7) is [ADR 0017](0017-lego-part-builder.md),
-  accepted 2026-11-08 (import a model exported from BrickLink Studio), its first step built
+  accepted 2026-11-08 (import a model exported from BrickLink Studio), its first step built.
+  Amended 2026-12-18, after a real robot drove backward: the ports a program uses are always
+  shown, a program with no robot is offered one and asked about before Run, and a new program
+  starts with the robot last opened (see
+  [the amendment](#amendment-2026-12-18-the-robot-a-program-is-for-after-a-real-robot-drove-backward))
 - Date: 2026-11-07
 - Replaces: the one-line plan for milestone 7 ("Mat profiles with drag-and-drop objects") in
   [docs/roadmap.md](../roadmap.md)
@@ -165,7 +169,9 @@ The profile is the **contract** that the Mats page reads, and that a future part
   the chosen robot, so a teammate who loads the program from a file or GitHub gets the robot too.
 - The generator takes the drive ports, wheel diameter and axle track from the robot. The
   existing "set movement motors" and "set wheel size" blocks stay, and override the robot when a
-  program has them (the page says so). Programs with no robot work as today.
+  program has them (the page says so). Programs with no robot work as today. ➡️ They still run
+  as before, but since 2026-12-18 the page shows their default ports as a warning, offers the
+  robots, and asks before Run (the amendment of 2026-12-18).
 
 ### 5. Mats
 
@@ -294,8 +300,12 @@ words: build the fields as recommended first; using them will show what to add o
   program loaded with a robot that is not here offers **Keep**.
 - **Decided while building:**
   - a program file saved before robots keeps the robot chosen in this browser (a family usually
-    has one robot), instead of dropping it;
-  - Start over keeps the robot: a new program for the same robot;
+    has one robot), instead of dropping it; ➡️ **superseded 2026-12-18** (decision 4 of the
+    amendment): an opened program keeps exactly the robot it was saved with, none included. A
+    file without a robot cannot say whether it was saved before robots or with No robot, and
+    taking this browser's robot hid that it had none;
+  - Start over keeps the robot: a new program for the same robot; ➡️ **superseded 2026-12-18**
+    (decision 4): Start over starts with the robot last opened on the Robots page;
   - the other motors' names are kept and shown on the Robots page; the blocks do not use them
     yet;
   - the calibration helper (section 3) is not built yet. ➡️ Built later the same day (see "Built:
@@ -659,6 +669,79 @@ down", and then "but keep what was made too, to change the details quickly".
   one step, ready-made turns, a drive's handle pulled to 250 mm, a wait and the speed lever,
   badges, Run on the mat, Send to Blocks (the offer says "moves, turns, a wait and a speed"), the
   path kept after a reload, at 1440 and 390 px, light and dark, with no console errors.
+
+## Amendment (2026-12-18): the robot a program is for, after a real robot drove backward
+
+**What happened.** On 2026-12-18 at about 22:00 the maintainer made their claw robot on the
+Robots page from MatPilot's own model, claw-bot.ldr, with their ports: the left wheel B (turned
+round), the right wheel A, the claw's "Motor 1" D, the colour sensors F (left) and E (right). On
+the Blocks page they ran "move ↑ for 3 rotations" on the real hub, and the robot drove
+**backward**. The Robot choice beside the tabs said **No robot**, so the generator used
+`DEFAULT_MOVEMENT` (left A, right B), which swaps the wheels on that robot. Nothing on the page
+said which ports the program would use. With the robot chosen, it drives the right way (the
+maintainer, the same evening). The Robots page itself was right: left B and right A stayed.
+
+**Decisions** (proposed by the lead, approved by the maintainer on 2026-12-18; built in
+`src/lib/blocks/program-robot.ts`, `src/components/blocks/RobotPicker.tsx` and
+`src/components/blocks/RobotAsk.tsx`):
+
+1. **The ports, always shown.** Beside the Robot choice the page shows the ports the program
+   will use: the wheels, left and right, and where they come from (the robot, a "set movement
+   motors" block, or MatPilot's default), then the sensors and other motors its blocks make (the
+   generator's list of devices, less the drive base's wheels; a sensor port in the navigator
+   comes from the robot too). With No robot and no "set movement motors", the wheels show as a
+   warning: "Wheels: left A, right B · MatPilot's default". A block's port where the program's
+   robot has no such device is underlined and makes the summary a warning too ("The robot …
+   has no colour sensor on port D").
+2. **Use it?** While a program has no robot and the Robots page has robots that can be chosen,
+   a notice above the blocks says so ("its wheels are on MatPilot's default ports, left A and
+   right B") and offers them, the one last opened on the Robots page first: **Use …** for up to
+   three; the Robot choice has all. **Not now** puts it away for that program.
+3. **Ask before Run.** Run on the hub with No robot, while the Robots page has a robot that can
+   be chosen, first asks "Which robot is this program for?": each robot (the one last opened
+   first, with its wheel ports, and the focus), **No robot** (MatPilot's default ports A and B, or
+   the "set movement motors" block's), and **Cancel** (also Escape, ×, or a click outside).
+   Nothing is sent to the hub until it is answered. A robot chosen there becomes the program's,
+   and the program is sent once the blocks have made its Python for that robot (if a port then
+   clashes, the page says so instead). No robot sends it as it is, and Run does not ask again
+   while the program stays as it is (a change of its robot, its name or GitHub file, another
+   program opened, or Start over asks again). The
+   Blocks page has no simulated run; the Mats page's run does not ask.
+4. **A new program starts with the robot last opened.** The first visit with nothing kept, and
+   Start over, start with the robot open on the Robots page (`useRobots`' `openId`), else the
+   first robot there, else No robot; a robot with something to fix is passed over. A program
+   that is **opened** (a file, GitHub, the copy this browser kept) keeps exactly the robot it was
+   saved with, **No robot included**: D4's copy rule is unchanged for it. This supersedes two
+   rules decided while building 7a (above): a file without a robot no longer takes this
+   browser's robot, and Start over no longer keeps the old program's.
+
+Decision 5 of the same day, MatPilot's claw robot's moving parts filled in by the model dialog,
+is recorded in [ADR 0020](0020-physics-on-the-mat.md#amendment-2026-12-18-the-claw-robots-moving-parts-filled-in),
+which owns the moving parts.
+
+**Decided while building:**
+
+- the generator's `drive` gives the wheel ports too (`ProgramDrive`), and its list of devices
+  marks the drive base's wheels (`HardwareUse.wheel`), so the summary lists a motor block on a
+  wheel's port when the program makes no drive base (the starter program turns motor A);
+- a motor block on the robot's wheel port counts as the robot's (a wheel's motor is a motor);
+- the new blocks' own ports are unchanged: a new sensor block still takes the port the hub
+  reports, else the bench layout (colour D, distance E, touch F), not the robot's. The summary
+  marks a port the robot does not have. Taking the robot's ports for new blocks is a separate
+  decision, not made here.
+
+**Tests:** unit tests for the summary, the robots offered, the robot a new program starts with
+and when Run asks (`src/lib/blocks/program-robot.test.ts`), and the generator's wheel ports.
+`scripts/e2e/blocks_robot.py` checks it in headless Chromium against a pretend USB hub
+(`scripts/e2e/fake_usb_hub.js`, which counts every command the page sends): a new program picks
+the robot last opened and shows its ports; No robot shows the default as a warning and the notice
+(Use, Not now); Run with No robot asks, sends nothing while it asks, Escape and Cancel send
+nothing, a robot chosen there is used and the program sent, No robot sent as it is and not asked
+again; a kept program keeps its robot or No robot; Start over takes the robot last opened; a file
+saved with No robot opens with No robot; Thai; a phone's width.
+
+**Not tested:** a real hub. The pretend hub speaks the USB protocol of `src/lib/usb/`; Bluetooth
+goes through the same `run()`.
 
 ## Consequences (as accepted)
 

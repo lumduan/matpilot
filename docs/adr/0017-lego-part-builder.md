@@ -359,6 +359,13 @@ LDraw parts whose numbers BrickLink uses too.
   Whether Studio's colours clear them all is check 24. ➡️ They do: no "!" on the fourth try
   (2026-12-01 evening).
 
+## Amendment (2026-12-18): MatPilot's claw robot's moving parts filled in
+
+The model dialog fills in the claw's **Moving parts** when the model is MatPilot's own claw robot
+(claw-bot.ldr): both fingers on the claw's motor ("Motor 1"), the left one with ratio −1. The
+moving parts are ADR 0020's, so the decision and how the model is recognised are recorded there:
+[ADR 0020, amendment of 2026-12-18](0020-physics-on-the-mat.md#amendment-2026-12-18-the-claw-robots-moving-parts-filled-in).
+
 ## Consequences
 
 - No new site is contacted: the part shapes are served from MatPilot's own site under

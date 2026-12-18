@@ -43,7 +43,7 @@ export default function BlocksDocs() {
             { at: 'undo', label: 'Undo and redo.' },
             { at: 'save', label: 'Load, Save and Start over.' },
             { at: 'tabs', label: 'Tabs: + adds a tab for blocks of your own.' },
-            { at: 'robot', label: 'The robot this program drives.' },
+            { at: 'robot', label: 'The robot this program drives, and the ports it uses.' },
             { at: 'panes', label: 'Python, Monitor, Plotter and the AI helper.' },
             { at: 'help', label: 'Help: opens this page.' },
           ]}
@@ -503,6 +503,29 @@ export default function BlocksDocs() {
           its wheels and ports. Make the robot first on the <Link href="/docs/robots">Robots</Link>{' '}
           page.
         </p>
+        <ul className="doc-notes">
+          <li>
+            Beside the choice, the page always shows the ports the program will use: the wheels,
+            left and right, and where they come from (the robot, a “set movement motors” block, or
+            MatPilot’s default), then the sensors and motors its blocks use. A port the robot does
+            not have is underlined.
+          </li>
+          <li>
+            With <strong>No robot</strong>, the wheels are MatPilot’s default, left A and right B,
+            shown in yellow. A robot wired another way drives the wrong way, backward or round in
+            circles. When the Robots page has robots, a note above the blocks offers them:{' '}
+            <strong>Use …</strong> chooses one.
+          </li>
+          <li>
+            <strong>Run</strong> with No robot first asks which robot the program is for. Nothing
+            goes to the hub until you choose a robot, or No robot.
+          </li>
+          <li>
+            A new program, and <strong>Start over</strong>, start with the robot you last opened on
+            the Robots page. A program you open (from a file, from GitHub, or the one this browser
+            kept) keeps the robot it was saved with, or none.
+          </li>
+        </ul>
       </section>
 
       <section className="doc-section" aria-labelledby="safe-title">

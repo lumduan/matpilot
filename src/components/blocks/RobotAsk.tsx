@@ -52,8 +52,7 @@ export function RobotOffer({
           data-testid="robot-offer-use"
           data-robot={robot.id}
         >
-          <Icon name="robot" />
-          {words('blocks.offer.use', { name: robot.name })}
+          <Icon name="robot" /> {words('blocks.offer.use', { name: robot.name })}
         </button>
       ))}
       <button

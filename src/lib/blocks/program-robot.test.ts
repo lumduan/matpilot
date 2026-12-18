@@ -30,6 +30,11 @@ const use = (port: HardwareUse['port'], device: HardwareUse['device']): Hardware
   tabId: 'main',
   what: 'a block',
 });
+/** A drive base's wheel, as the generator lists it. */
+const wheel = (port: HardwareUse['port'], side: 'left' | 'right'): HardwareUse => ({
+  ...use(port, 'Motor'),
+  wheel: side,
+});
 const drive = (
   left: ProgramDrive['left'],
   right: ProgramDrive['right'],
@@ -39,8 +44,8 @@ const drive = (
 describe('the ports a program uses (decision 1 of 2026-12-18)', () => {
   it('warns when there is no robot: the wheels are MatPilot’s default, A and B', () => {
     const summary = portsSummary(null, drive('A', 'B', 'default'), [
-      use('A', 'Motor'),
-      use('B', 'Motor'),
+      wheel('A', 'left'),
+      wheel('B', 'right'),
       use('D', 'ColorSensor'),
     ]);
     expect(summary.drive).toEqual({ left: 'A', right: 'B', from: 'default' });
@@ -56,8 +61,8 @@ describe('the ports a program uses (decision 1 of 2026-12-18)', () => {
       use('F', 'ColorSensor'),
       use('E', 'ColorSensor'),
       use('D', 'Motor'),
-      use('B', 'Motor'),
-      use('A', 'Motor'),
+      wheel('B', 'left'),
+      wheel('A', 'right'),
     ]);
     expect(summary.drive).toEqual({ left: 'B', right: 'A', from: 'robot' });
     expect(summary.robotName).toBe('Robot 1');
@@ -72,6 +77,18 @@ describe('the ports a program uses (decision 1 of 2026-12-18)', () => {
       { kind: 'motor', ports: [{ port: 'D', origin: 'robot' }] },
     ]);
     expect(summary.warn).toBe(false);
+  });
+
+  it('lists a motor block on a wheel’s port when the program has no drive base', () => {
+    // MatPilot's starter program turns motor A, with no movement blocks: no wheels are made.
+    const summary = portsSummary(claw, drive('B', 'A', 'robot'), [use('A', 'Motor')]);
+    expect(summary.devices).toEqual([{ kind: 'motor', ports: [{ port: 'A', origin: 'robot' }] }]);
+    expect(summary.warn).toBe(false);
+    const other = portsSummary(claw, drive('B', 'A', 'robot'), [use('C', 'Motor')]);
+    expect(other.devices).toEqual([
+      { kind: 'motor', ports: [{ port: 'C', origin: 'not-on-robot' }] },
+    ]);
+    expect(other.warn).toBe(true);
   });
 
   it('marks a block’s port where the robot has no such device', () => {
@@ -97,8 +114,8 @@ describe('the ports a program uses (decision 1 of 2026-12-18)', () => {
 
   it('says when “set movement motors” sets the wheels, with or without a robot', () => {
     const blocks = portsSummary(null, drive('C', 'D', 'blocks'), [
-      use('C', 'Motor'),
-      use('D', 'Motor'),
+      wheel('C', 'left'),
+      wheel('D', 'right'),
     ]);
     expect(blocks.drive).toEqual({ left: 'C', right: 'D', from: 'blocks' });
     expect(blocks.devices).toEqual([]);

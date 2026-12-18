@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/robots/page.tsx 467c603e9d16
+// from: src/app/(site)/docs/robots/page.tsx bf47c359bc0a
 
 import Link from 'next/link';
 import { MeasureHelp } from '@/components/robots/MeasureHelp';
@@ -178,9 +178,14 @@ export default function RobotsDocsTh() {
             กด <strong>ใช้ค่าเหล่านี้</strong>
           </li>
         </ol>
+        <p>
+          หุ่นก้ามคีบของ MatPilot เอง (claw-bot.ldr หุ่นของบทเรียนในหน้าเรียน) จะเติมก้ามคีบไว้ให้แล้ว:
+          นิ้วทั้งสองหมุนด้วยมอเตอร์ของก้ามคีบ (“Motor 1”) ที่พอร์ตที่คุณเลือกให้มัน หมุนรอบแกน y ของมัน
+          โดยนิ้วซ้ายหมุนกลับทาง (อัตราทดเฟือง −1) ถ้าก้ามคีบของคุณต่อแบบอื่น ก็เปลี่ยนได้
+        </p>
         <Shot
           name="robots-moving"
-          alt="หน้าต่างโมเดล LEGO® ของหุ่นยนต์ก้ามคีบ: นิ้วทั้งสองของมันอยู่ในรายการชิ้นส่วนที่ขยับได้ หมุนด้วยมอเตอร์ E และก้ามคีบหุบไปครึ่งหนึ่งในภาพ 3D"
+          alt="หน้าต่างโมเดล LEGO® ของหุ่นก้ามคีบของ MatPilot: นิ้วทั้งสองถูกเติมไว้ในรายการชิ้นส่วนที่ขยับได้ หมุนด้วยมอเตอร์ E และก้ามคีบหุบไปครึ่งหนึ่งในภาพ 3D"
           marks={[
             {
               at: 'list',
@@ -192,6 +197,10 @@ export default function RobotsDocsTh() {
             },
             { at: 'try', label: 'ลองดู: หมุนมอเตอร์แล้วดูชิ้นส่วนแบบ 3D' },
             { at: 'view', label: 'นิ้วของก้ามคีบ หมุนด้วยแถบเลื่อน' },
+            {
+              at: 'filled',
+              label: 'เติมไว้ให้สำหรับหุ่นก้ามคีบของ MatPilot: มอเตอร์ของก้ามคีบหมุนนิ้วทั้งสอง',
+            },
           ]}
         />
         <ul className="doc-notes">
