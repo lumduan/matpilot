@@ -183,7 +183,9 @@ program. Then unit 6 (2 levels: remember a card's colour in a variable after dri
 it, and a spiral whose sides grow by "change side by 100") and unit 7 (3 levels: grab a parcel
 with the claw, carry it home and let it go; a program that lets go too soon; sort a parcel by
 the card it stands on). A level can start with variables, and a new goal, carried, checks that
-the claw took hold of a parcel and let it go.
+the claw took hold of a parcel and let it go. ➡️ Since 2026-12-17 it also checks that the parcel
+went at least 50 mm while held: the SPIKE Prime set's open fingers sweep a parcel along, so a
+claw that let go at once passed (ADR 0020, "The example robot from the SPIKE Prime set").
 
 Then unit 10's first mission, "Parcel day": two parcels on cards along a street, each sent by
 its card's colour (which changes from run to run) to the house above or below it, then home to

@@ -41,12 +41,19 @@ const levels: Level[] = [
     'build-1',
     'Meet the claw robot',
     'This is the robot of every level: drag the picture to turn it round. It drives on two wheels with a ball behind, sees the mat with two colour sensors, and grabs with a claw.',
-    'Find its parts in your SPIKE Prime set.',
+    'Find its parts: nearly all are in your SPIKE Prime set.',
     [
       { text: 'The hub: the yellow and white brick with the buttons and the light grid.' },
-      { text: 'Two large motors, one for each wheel, and two 56 mm wheels.' },
+      {
+        text: 'Two large motors, one for each wheel, and two 56 mm wheels. The set has one large motor: the second comes from the SPIKE Prime Expansion Set (45681).',
+      },
       { text: 'One medium motor, for the claw.' },
-      { text: 'Two colour sensors, which look down at the mat.' },
+      {
+        text: 'Two colour sensors, which look down at the mat. The second is in the Expansion Set too.',
+      },
+      {
+        text: 'Two 16-tooth gears, which turn the claw’s fingers together: the one part that is not in the SPIKE Prime set. Any LEGO Technic 16-tooth gear does.',
+      },
       { text: 'The ball caster (the white ball in its holder), and the frame.' },
     ],
   ),

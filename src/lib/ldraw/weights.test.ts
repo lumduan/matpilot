@@ -55,11 +55,12 @@ describe('the parts’ published weights (ADR 0020, D6 as amended on 2026-12-01)
     const weight = modelWeight(read.model, table);
     // Hub and battery 149.7, two large motors 141.96, a medium one 49.53, two colour sensors
     // 25.7, two wheels 28.6, the frame 12.96, the ball caster's beam 4.11 and ball 4.99, and
-    // beams, axles, pins, bushes and gears 49.54 g.
+    // beams, axles, pins, bushes and gears 54.02 g (49.54 g before the claw was rebuilt from the
+    // SPIKE Prime set's parts on 2026-12-17).
     expect(weight).toEqual({
       grams: weight.listedGrams,
-      listed: 80,
-      listedGrams: expect.closeTo(467.09, 2) as number,
+      listed: 89,
+      listedGrams: expect.closeTo(471.57, 2) as number,
       bySize: 0,
       bySizeGrams: 0,
       unknown: 0,

@@ -37,8 +37,9 @@ const block = (extra: Partial<Solid> = {}): Solid => ({
   id: 'g',
   name: 'Block',
   shape: 'box',
-  // Between the open fingers: its back just ahead of their short arms (56 + 3.6 mm), 32 mm square.
-  xMm: 300 + 56 + 3.6 + 0.5 + 16,
+  // Between the open fingers: its back just ahead of their short arms (56 + 4.3 mm: the 2-hole
+  // beam's box, turned 12° with the finger, reaches 0.7 mm further than straight), 32 mm square.
+  xMm: 300 + 56 + 4.3 + 0.5 + 16,
   yMm: 450,
   turnDeg: 0,
   lengthMm: 32,
@@ -96,12 +97,13 @@ describe('moving parts and a claw (ADR 0020, steps 13c and 13d)', () => {
     expect(parts[0]!.point[1]).toBeCloseTo(-8, 6);
     expect(parts[1]!.point[1]).toBeCloseTo(8, 6);
     expect(parts[0]!.direction).toEqual([0, 0, -1]);
-    // Each finger: its axle, gear, two thin liftarms and the short axle joining them, and the
-    // right one's bush under the motor.
-    expect(parts.map((part) => part.boxes.length)).toEqual([6, 5]);
-    // The body's 69 parts, every pin among them: the robot is pinned together as it would be
-    // built (../ldraw/claw-build.test.ts).
-    expect(body).toHaveLength(69);
+    // Each finger: its axle, gear, two bushes under the 5-hole beam, its 2-hole beam, the pin and
+    // the L-shaped beam (a box along each arm, ../ldraw/moving.ts), and the right one's bush under
+    // the motor.
+    expect(parts.map((part) => part.boxes.length)).toEqual([9, 8]);
+    // The body's 74 parts, every pin among them, and the L-shaped beam over the hub as two boxes:
+    // the robot is pinned together as it would be built (../ldraw/claw-build.test.ts).
+    expect(body).toHaveLength(75);
   });
 
   it('closes on the block until the motor stalls, carries it, and lets it go', async () => {
@@ -121,9 +123,9 @@ print("done")
     expect(result.end).toEqual({ reason: 'finished' });
     const said = result.events.filter((e) => e.kind === 'print').map((e) => e.text);
     expect(said[1]).toBe('done');
-    // The fingers' short arms touch the 32 mm block's back after about 4 degrees and push it a
-    // little; their long arms meet its sides after about 21 degrees and squeeze it until they
-    // are held (1.5 mm in): the motor stops near −24 degrees.
+    // The fingers, drawn open 12° each, reach 2 studs out and 4 forward (3 out until 2026-12-17):
+    // their long arms meet the 32 mm block's sides near −19 degrees and squeeze it until they are
+    // held (1.5 mm in): the motor stops near −24 degrees, as before.
     const angle = Number(said[0]!.split(' ')[1]);
     expect(angle).toBeLessThan(-12);
     expect(angle).toBeGreaterThan(-32);

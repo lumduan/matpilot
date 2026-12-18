@@ -1115,21 +1115,31 @@ Check 25 is the example's claw as a build (ADR 0020, the example claw rebuilt, 2
     top through an L-shaped beam; each finger's axle turns in two places, with its gear between
     two fixed faces. Rebuild the front and the hub from the steps, then check: press on the hub's
     front and on the claw: nothing rocks; drive it back and forth for a minute, then look at the
-    finger axles: neither has crept down, and the gears still mesh.
+    finger axles: neither has crept down, and the gears still mesh. ➡️ Built from the printed
+    guide on 2026-12-17: each beam under the gears hung on one long pin and swung, so the axles
+    spread and the gears slipped; and its fingers' parts and three of its long pins are not in
+    the SPIKE Prime set. Since then (ADR 0020, the example robot from the SPIKE Prime set) the
+    file is built from that set's parts in its colours, but for the two 16-tooth gears: each
+    finger is a 2-hole beam and an L-shaped beam joined by a pin, each claw axle turns in a 5-hole
+    beam on two long pins under the gears, and the two are tied by a 3-hole beam across. Rebuild
+    the claw from the new guide, then check: squeeze the fingers together by hand and push them
+    apart: the gears stay in mesh; and every pin goes in where and when the guide shows it.
 
 Check 26 is the Robots page's axle check (ADR 0020, built 2026-12-01).
 
 26. In Studio, swap one finger's thin 4-hole liftarm of the example for a 3-hole beam, export the
     model as LDraw, and open it on the Robots page with both fingers on motor E. Under Moving
     parts, the note should name the beam ("sits on its axle by a round hole"). The example as it
-    is should say "Checked by the holes in its parts".
+    is should say "Checked by the holes in its parts". ➡️ Since 2026-12-17 the finger has no thin
+    liftarm: swap its 2-hole beam (the one with the axle hole) for a 3-hole beam instead.
 
 Check 27 is the Robots page's balance note (ADR 0020, built 2026-12-03).
 
 27. Open `src/lib/ldraw/fixtures/claw-bot.ldr` on the Robots page. Under What MatPilot found,
-    **Balance** should say that its weight is 21 mm behind the wheels' axle, that it stands on
-    its wheels and the ball caster, and that only stopping faster than 3982 mm/s² tips it
-    forward (4148 mm/s² until the robot was made sturdy on 2026-12-03). Then open `claw-bot-tipped.ldr` (the robot as first built): it should say
+    **Balance** should say that its weight is 20 mm behind the wheels' axle, that it stands on
+    its wheels and the ball caster, and that only stopping faster than 3837 mm/s² tips it
+    forward (4148 mm/s² until the robot was made sturdy on 2026-12-03; 3982 mm/s² until it was
+    rebuilt from the SPIKE Prime set's parts on 2026-12-17: 21 mm behind). Then open `claw-bot-tipped.ldr` (the robot as first built): it should say
     **Balance: check it.**, and that every stop tips it forward. With the robot rebuilt as in
     check 25, compare: does it stand, and does it stay on its ball caster when a straight move
     stops? And on the robot as first built (if it is still to hand), how high are the fingers'
