@@ -70,7 +70,7 @@
 1 0 -20 -140 -140 0 1 0 1 0 0 0 0 -1 2780.dat
 1 0 20 -140 -140 0 1 0 1 0 0 0 0 -1 2780.dat
 0 STEP
-0 // Two azure 13-hole beams on those pins, along the frame: the left one reaches one hole further forward
+0 // Two azure 13-hole beams on those pins, along the frame: the left one reaches two holes further forward
 1 322 -20 -150 -60 1 0 0 0 1 0 0 0 1 41239.dat
 1 322 20 -150 -100 1 0 0 0 1 0 0 0 1 41239.dat
 0 STEP

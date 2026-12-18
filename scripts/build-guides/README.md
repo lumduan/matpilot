@@ -16,6 +16,23 @@ link to them.
 The model in the project has the parts of `src/lib/ldraw/fixtures/claw-bot.ldr`, the same parts at
 the same places, regrouped into 36 building steps (`fixtures/claw-bot.ldr` itself has 20).
 
+### The guide's own model (`claw-bot/claw-bot-guide.ldr`, from guide v6, 2026-12-18)
+
+In `fixtures/claw-bot.ldr` each finger is one submodel (axle, gear, bushes and finger), because the
+simulation turns it as one part. Studio builds a submodel on its own and then puts it on, but a gear
+already on its axle cannot pass through the beams. So the guide is laid out from
+`claw-bot/claw-bot-guide.ldr`, made by `guide_model.py` from the robot's model in the order the
+maintainer asked for: the claw motor and its bracing first, then each axle and its gear, the 5-hole
+beams over them locked by the yellow 3-hole beam, the bushes, and the fingers last (each finger, its
+2-hole beam, pin and L-shaped beam, built on its own and put on its axle's end). Change the robot's
+model or the plan in `guide_model.py`, then run it again; never edit the guide's model by hand.
+`src/lib/ldraw/guide-model.test.ts` checks that it has every part of the robot at its place, and
+that every pin can go in when its step comes.
+
+```sh
+python3 scripts/build-guides/guide_model.py
+```
+
 ### How it was made (2026-12-17; the maintainer reviewed and approved it)
 
 Studio 2.26.11, Instruction Maker, Page Design, by these rules, from the maintainer's review. A
