@@ -184,7 +184,7 @@ rules it out.
 
 ## Steps
 
-1. This ADR and the build, in one pull request to `dev`. ➡️ **Built 2026-12-18** (as below).
+1. This ADR and the build, in one pull request to `dev`. ➡️ **Built 2026-12-18**, PR #274 (as below).
 2. The release `lessons-2026-12-18` on `lumduan/matpilot`, not marked as the latest, with the 108
    files. ➡️ **Published 2026-12-18**, as a pre-release: GitHub marked it "Latest" while it was the
    repository's only full release, even when told not to (`make_latest: false`), and a pre-release

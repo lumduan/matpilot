@@ -175,6 +175,8 @@ def lessons_online(page, site, listing):
           ranged[0] == 206 and ranged[2] == 1000 and (ranged[1] or "").startswith("bytes 1000-1999/"), json.dumps(ranged))
     captions = page.eval("fetch('/lessons/u01-moves.th.vtt').then((r) => [r.status, r.headers.get('content-type')])")
     check("its captions come from the host, as text/vtt", captions[0] == 200 and captions[1].startswith("text/vtt"), json.dumps(captions))
+    page.eval(f"{T('learn-lesson-moves')}.scrollIntoView({{ block: 'center' }})")
+    page.wait(0.3)
     page.click(T("learn-lesson-moves"))
     page.until(f"!!{T('lesson-clip')}?.open", timeout=10)
     page.click(T("lesson-clip-play"))
@@ -207,9 +209,16 @@ def lessons_offline(page, site):
     except TimeoutError:
         check("with the server off, the Learn map shows the lesson clips' tiles", False)
         return
+    # The pictures load as they come near the window: go down the map first.
+    for index in range(18):
+        page.eval(f"document.querySelectorAll('[data-testid^=learn-lesson-]')[{index}]?.scrollIntoView({{ block: 'center' }})")
+        page.wait(0.15)
+    page.wait(1)
     pictures = page.eval("[...document.querySelectorAll('[data-testid^=learn-lesson-] img')].map((img) => img.naturalWidth)")
     check("with the server off, the Learn map shows all 18 clips' tiles with their pictures",
           len(pictures) == 18 and all(width == 400 for width in pictures), json.dumps(pictures))
+    page.eval(f"{T('learn-lesson-moves')}.scrollIntoView({{ block: 'center' }})")
+    page.wait(0.3)
     page.click(T("learn-lesson-moves"))
     try:
         page.until(f"!!{T('lesson-clip-failed')}", timeout=20)

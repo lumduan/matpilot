@@ -865,7 +865,7 @@ The maintainer asked on 2026-12-18 (translated): "In each of the units, before t
 put the lesson clip you made, for users to watch first; the voice in Thai or English follows the
 language the user chose in the UI." [ADR 0030](adr/0030-lesson-videos.md) records that, and where
 the files live (ADR 0032 D5, the maintainer's of 2026-12-15), as decided, and recommends the rest
-(D3 to D9). Built the same day on those recommendations, in one pull request to `dev`:
+(D3 to D9). Built the same day on those recommendations, in one pull request to `dev` (#274):
 
 - the tile first in every unit's row, the size of a level's picture, never counted as a level;
 - the player in a dialog: one silent video and a voice per language kept in step, captions in the
