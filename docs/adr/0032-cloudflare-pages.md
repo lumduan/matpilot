@@ -202,6 +202,15 @@ site on Cloudflare Pages ("เอาแบบนี้", "this way") over one se
   VM 103's `preview` stays as D4 says (the way back until 2026-12-22), and as the site the lesson
   clips are recorded from.
 - `dev` is another origin, like a preview: its stars, programs and offline copy are its own.
+- ➡️ **2026-12-18: the dev site also has the address https://dev.matpilot.org**, set up by the
+  maintainer in Cloudflare's dashboard (Workers & Pages › matpilot › Custom domains, then the zone's
+  CNAME `dev` pointed at `dev.matpilot.pages.dev`, proxied), as Cloudflare documents for a branch
+  alias (developers.cloudflare.com/pages/how-to/custom-branch-aliases). Checked the same evening:
+  it serves `dev`'s build (the same offline-copy version as dev.matpilot.pages.dev), with the
+  security headers, and, going through the zone, it answers range requests (206), which
+  *.pages.dev does not: lesson clips stream there as on matpilot.org (ADR 0030, open point 7).
+  Pages sends `X-Robots-Tag: noindex` on *.pages.dev by itself but not on a custom domain, so
+  `_headers` adds it for dev.matpilot.org only (`src/lib/hosting/headers.ts`, `DEV_SITE_HOST`).
 - The Pages project's production branch stays `main`. `dev.matpilot.org` could point at the dev site
   later; that is a step in Cloudflare's dashboard, the maintainer's.
 
