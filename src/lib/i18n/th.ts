@@ -455,7 +455,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'sound.title': 'เสียง',
   'sound.off': 'เสียง: ปิด',
   'sound.effects': 'เสียงบล็อก',
-  'sound.effectsHint': 'เสียงต่อบล็อก หมุนหน้าปัด กด Run และผลของด่าน',
+  'sound.effectsHint': 'เสียงต่อบล็อก หมุนหน้าปัด กด Run หุ่นถึงธง และผลของด่าน',
   'sound.motors': 'เสียงมอเตอร์',
   'sound.motorsHint': 'เสียงมอเตอร์ของหุ่นขณะเล่นการรัน ยิ่งเร็วเสียงยิ่งสูง',
   'sound.motorButton': 'เสียงมอเตอร์',
@@ -2441,6 +2441,13 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'level.success': 'สำเร็จ!',
   'level.tryAgain': 'ลองอีกครั้ง',
   'level.closeSign': 'ปิดป้าย {sign}',
+  'watch.title': 'ดูวิธีผ่านด่าน',
+  'watch.play': 'เล่น',
+  'watch.pause': 'หยุดชั่วคราว',
+  'watch.view': 'หุ่นกำลังผ่านด่านนี้ แบบ 3D',
+  'watch.getting': 'กำลังเตรียม…',
+  'watch.close': 'ปิด ดูวิธีผ่านด่าน',
+  'watch.version': 'นี่คือสนามแบบที่ 1 จาก {n} แบบ: {name}',
 
   // --- Step 4: the Docs (ADR 0029) ----------------------------------------------------------
   'docs.next': 'ถัดไป:',

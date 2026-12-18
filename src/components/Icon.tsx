@@ -181,6 +181,13 @@ const PICTURES = {
       <circle cx="8" cy="11.5" r="0.8" {...FILLED} />
     </>
   ),
+  /** An eye: watching, a Learn level's Watch how to pass. */
+  eye: (
+    <>
+      <path d="M1.25 8C2.9 5 5.2 3.25 8 3.25S13.1 5 14.75 8C13.1 11 10.8 12.75 8 12.75S2.9 11 1.25 8z" />
+      <circle cx="8" cy="8" r="2.25" />
+    </>
+  ),
   /** A box with an arrow going in: a backup of everything (ADR 0031). */
   backup: (
     <>

@@ -2,7 +2,15 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 import { CodeView } from '@/components/blocks/CodeView';
 import { PythonEditPane } from '@/components/blocks/PythonEditPane';
 import { MatRun3d } from '@/components/mats/MatRun3d';
@@ -25,14 +33,14 @@ import {
   type Level,
   type Trial,
 } from '@/lib/learn/level';
-import { levelProgress, withPass, withPlayed, withProgram } from '@/lib/learn/progress';
+import { levelProgress, withPass, withPlayed, withProgram, withWatch } from '@/lib/learn/progress';
 import { programWorkspace, type WorkspaceState } from '@/lib/learn/program';
 import { teamGenerate, type TeamRobot } from '@/lib/learn/team';
 import { MAIN_TAB_NAME } from '@/lib/blocks/program-file';
 import type { GeneratedProgram } from '@/lib/blocks/generator';
 import { driveStyleOf } from '@/lib/controller/preview';
 import type { ControllerTape } from '@/lib/controller/tape';
-import { scoreSaid, timeSaid } from '@/lib/learn/check';
+import { scoreSaid, timeSaid, visitFades, visitReached } from '@/lib/learn/check';
 import { plainNamer, say, type Said } from '@/lib/learn/said';
 import { matSheet } from '@/lib/learn/mat-sheet';
 import { zoneAt } from '@/lib/learn/scene';
@@ -65,6 +73,23 @@ import { useLabelTexts, useLevelTexts } from '@/hooks/useLevelTexts';
 import { shownLevel } from '@/lib/learn/texts';
 import { videoAt } from '@/lib/videos';
 import { GuideVideoLink } from './VideoLink';
+import { WatchToPass } from './WatchToPass';
+import { showsHowToPass, watchUnderGoal } from '@/lib/learn/watch';
+
+const LESS_MOTION = '(prefers-reduced-motion: reduce)';
+
+/** Whether the device asks for less motion: then a visited flag is faded at once, not over time. */
+function useLessMotion(): boolean {
+  return useSyncExternalStore(
+    (change) => {
+      const query = window.matchMedia?.(LESS_MOTION);
+      query?.addEventListener('change', change);
+      return () => query?.removeEventListener('change', change);
+    },
+    () => window.matchMedia?.(LESS_MOTION).matches ?? false,
+    () => false,
+  );
+}
 
 const KIND_WORDS: Record<Level['kind'], WordKey> = {
   build: 'level.kind.build',
@@ -696,6 +721,21 @@ export function LevelPlayer({
   useEffect(() => {
     if (guideDone) playEffect('success');
   }, [guideDone]);
+  // Watch how to pass (src/lib/learn/watch.ts, the maintainer's decisions of 2026-12-17): a run
+  // that does not pass shows it as its Try again does, and it stays shown on this level (in the
+  // learner's progress) until the child puts it away. A run stopped with Stop is not one.
+  const watchFor = useRef<object | null>(null);
+  useEffect(() => {
+    if (!done || !run.finished || !verdict || passed || watchFor.current === done) return;
+    watchFor.current = done;
+    if (showsHowToPass(level)) update((was) => withWatch(was, level.id, 'open'));
+  }, [done, run.finished, verdict, passed, update, level]);
+  const setWatch = useCallback(
+    (open: boolean) => update((was) => withWatch(was, level.id, open ? 'open' : 'closed')),
+    [update, level.id],
+  );
+  // Nothing until the learner's progress is read: then the button or the panel, as it was left.
+  const watch = loaded ? watchUnderGoal(level, mine.watch) : 'none';
   /** The run whose Success or Try again over the robot was closed. */
   const [bannerClosed, setBannerClosed] = useState<object | null>(null);
   // The robots' motors heard as the run plays (robot B's too, in a level with two robots).
@@ -704,6 +744,21 @@ export function LevelPlayer({
     [run.shown, run.partners, partner, done],
   );
   useMotorSound(soundRuns, run.time, run.playing);
+  // The flags the run visits fade as it plays (the check's own rule, src/lib/learn/check.ts), and
+  // the first visit to one chimes: only as the run plays on, never when the time jumps or goes
+  // back, and once for flags reached together.
+  const lessMotion = useLessMotion();
+  const { visits, time: runTime, playing: runPlaying } = run;
+  const visited = useMemo(
+    () => (visits ? visitFades(visits, runTime, runPlaying && !lessMotion) : null),
+    [visits, runTime, runPlaying, lessMotion],
+  );
+  const chimedTo = useRef(runTime);
+  useEffect(() => {
+    const from = chimedTo.current;
+    chimedTo.current = runTime;
+    if (runPlaying && visits && visitReached(visits, from, runTime)) playEffect('flag');
+  }, [visits, runTime, runPlaying]);
   const zoneLabel = (zone: string) => {
     const label = level.scene.zones.find((each) => each.id === zone)?.label ?? zone;
     return labelTexts?.[label] ?? label;
@@ -752,6 +807,20 @@ export function LevelPlayer({
           <p className="learn-goal" data-testid="learn-goal">
             <strong>{words('level.goal')}</strong> {goal ?? shown.goal}
           </p>
+          {/* Watch how to pass: the robot passing, never the program (2026-12-17). */}
+          {watch !== 'none' && (
+            <WatchToPass
+              key={level.id}
+              level={level}
+              course={course}
+              ready={editor.status === 'ready'}
+              open={watch === 'panel'}
+              onOpen={setWatch}
+              holdStill={run.playing}
+              versions={run.trials.length}
+              firstVersion={shown.version(0, run.trials[0]!.label)}
+            />
+          )}
           {!guide && (
             <RealMat
               level={level}
@@ -1031,6 +1100,7 @@ export function LevelPlayer({
               robot={robot}
               picture={run.picture}
               time={run.time}
+              visited={visited}
               overlay={
                 verdict &&
                 done &&

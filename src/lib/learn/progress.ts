@@ -21,7 +21,16 @@ export interface LevelProgress {
   readonly blocks: number | null;
   /** The program as last left in the level, to carry on from. */
   readonly program: WorkspaceState | null;
+  /**
+   * Watch how to pass, under the level's goal (./watch.ts): shown (`open`) or put away
+   * (`closed`). Absent until it is first shown. A run that does not pass shows it, and it stays
+   * shown on this level until the child puts it away.
+   */
+  readonly watch?: WatchShown;
 }
+
+/** Watch how to pass on a level: shown, or put away (`LevelProgress.watch`). */
+export type WatchShown = 'open' | 'closed';
 
 export interface Progress {
   readonly levels: Readonly<Record<string, LevelProgress>>;
@@ -54,6 +63,7 @@ export function readProgress(value: unknown): Progress {
       stars,
       blocks: typeof each.blocks === 'number' && Number.isFinite(each.blocks) ? each.blocks : null,
       program: isObject(each.program) ? (each.program as WorkspaceState) : null,
+      ...(each.watch === 'open' || each.watch === 'closed' ? { watch: each.watch } : {}),
     };
   }
   return typeof value.last === 'string' &&
@@ -73,6 +83,13 @@ export function withProgram(progress: Progress, id: string, program: WorkspaceSt
     ...progress,
     levels: { ...progress.levels, [id]: { ...levelProgress(progress, id), program } },
   };
+}
+
+/** Watch how to pass shown or put away on a level (`LevelProgress.watch`). */
+export function withWatch(progress: Progress, id: string, watch: WatchShown): Progress {
+  const was = levelProgress(progress, id);
+  if (was.watch === watch) return progress;
+  return { ...progress, levels: { ...progress.levels, [id]: { ...was, watch } } };
 }
 
 /** The level just played (Run was pressed in it): Carry on starts from it (ADR 0031, D1). */
@@ -222,7 +239,8 @@ export function parseProgressFile(text: string): ParsedProgressFile {
 /**
  * This browser's progress and a file's together, losing nothing: for each level the best stars
  * (with the fewer blocks when the stars are the same), passed if either passed, and the program
- * left in this browser, or the file's when this browser has none.
+ * left in this browser, or the file's when this browser has none (and Watch how to pass as it is
+ * here, or as the file has it).
  */
 export function mergeProgress(mine: Progress, theirs: Progress): Progress {
   const levels: Record<string, LevelProgress> = { ...mine.levels };
@@ -237,11 +255,13 @@ export function mergeProgress(mine: Progress, theirs: Progress): Progress {
     const blocks = candidates.length
       ? Math.min(...candidates.map((each) => each.blocks!))
       : (own.blocks ?? other.blocks);
+    const watch = own.watch ?? other.watch;
     levels[id] = {
       passed: own.passed || other.passed,
       stars,
       blocks,
       program: own.program ?? other.program,
+      ...(watch ? { watch } : {}),
     };
   }
   const last = mine.last ?? theirs.last;

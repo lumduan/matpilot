@@ -140,6 +140,87 @@ function distanceToZone(zone: Zone, x: number, y: number): number {
   return Math.hypot(dx, dy);
 }
 
+/**
+ * When the robot's middle (the point between its wheels) first passed over the zone, its edge
+ * counting: the time of the run's first frame with it there, ms, or `null` when it never did.
+ * This is a "visit" goal's rule (`checkRun`), and the page shows a zone as visited by it
+ * (`visitsOf`), so what the page shows and what the check says cannot disagree.
+ */
+export function firstVisit(zone: Zone, frames: SimResult['frames']): number | null {
+  for (const frame of frames) {
+    if (distanceToZone(zone, frame.pose.xMm, frame.pose.yMm) === 0) return frame.t;
+  }
+  return null;
+}
+
+/**
+ * The zones a version of the mat's "visit" goals name and the mat shows (a flag to pass on the
+ * way, not a hidden place), each once, in the order the goals name them.
+ */
+export function visitZones(trial: Trial): Zone[] {
+  const ids = [
+    ...new Set(trial.goals.flatMap((goal) => (goal.kind === 'visit' ? [goal.zone] : []))),
+  ];
+  return ids.flatMap((id) => {
+    const zone = trial.scene.zones.find((each) => each.id === id);
+    return zone && !zone.hidden ? [zone] : [];
+  });
+}
+
+/** A zone a "visit" goal names, and when the run did it. */
+export interface Visit {
+  readonly zone: Zone;
+  /** When the run met every "visit" goal that names the zone, ms; `null` when it did not. */
+  readonly at: number | null;
+}
+
+/**
+ * The zones of `visitZones`, each with when the run met its "visit" goals, by `firstVisit`, the
+ * check's own rule. `runs` is the run, or a team's runs, robot A's first: a goal about robot B is
+ * met by robot B's run, as `checkTeamRun` checks it, and a zone that goals about both robots name
+ * is visited when both have been there.
+ */
+export function visitsOf(trial: Trial, runs: readonly SimResult[]): Visit[] {
+  const [a, b] = runs;
+  return visitZones(trial).map((zone) => {
+    const times = trial.goals
+      .filter((goal) => goal.kind === 'visit' && goal.zone === zone.id)
+      // As checkRun: one robot's run meets every goal; in a team, robot B's goals are its own.
+      .map((goal) => {
+        const run = goal.robot === 'B' && b ? b : a;
+        return run ? firstVisit(zone, run.frames) : null;
+      });
+    return {
+      zone,
+      at: times.some((at) => at === null) ? null : Math.max(...(times as number[])),
+    };
+  });
+}
+
+/** How long a visited zone takes to fade as the run plays, ms of the run's own time. */
+export const VISIT_FADE_MS = 300;
+
+/**
+ * How faded each visited zone is at `time` (ms of the run), 0 (as the mat shows it) to 1: 0 before
+ * the run visits it, 1 from then on. While the run plays (`fading`), it fades in over
+ * VISIT_FADE_MS of the run's time; paused, stepped to or jumped to, it is all there at once.
+ */
+export function visitFades(visits: readonly Visit[], time: number, fading: boolean): number[] {
+  return visits.map(({ at }) => {
+    if (at === null || time < at) return 0;
+    return fading ? Math.min(1, (time - at) / VISIT_FADE_MS) : 1;
+  });
+}
+
+/**
+ * Whether the run, played on from `from` to `to` (ms), first visits a zone on the way: true once
+ * for any number of zones, and never when the time goes back. Leaving a zone and coming back to
+ * it is no first visit.
+ */
+export function visitReached(visits: readonly Visit[], from: number, to: number): boolean {
+  return visits.some(({ at }) => at !== null && from < at && at <= to);
+}
+
 /** The difference between two headings, degrees, 0 to 180. */
 const turnBetween = (a: number, b: number) => {
   const d = ((((a - b) % 360) + 540) % 360) - 180;
@@ -243,9 +324,8 @@ export function checkRun(
       }
       case 'visit': {
         const target = zone(goal.zone)!;
-        const passed = result.frames.some(
-          (frame) => distanceToZone(target, frame.pose.xMm, frame.pose.yMm) === 0,
-        );
+        // The page fades the zone by the same rule (`visitsOf`).
+        const passed = firstVisit(target, result.frames) !== null;
         return goalResult(goal, passed, {
           key: passed ? 'check.passed' : 'check.notPassed',
           values: { zone: { label: target.label } },

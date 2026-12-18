@@ -1,0 +1,170 @@
+/**
+ * Watch how to pass (the maintainer's ask of 2026-12-17): under a level's goal, a small 3D view of
+ * the level's own mat, where the course robot drives the level's own solution (`Level.solution`,
+ * which levels.test.ts shows passes), so a child who finds the written goal hard sees what
+ * passing looks like. "Never tell the code": the page is given only the run's playback (where
+ * each robot and each object is, frame by frame), never the blocks, the Python or anything the
+ * program printed.
+ *
+ * When it shows (the maintainer's decisions of 2026-12-17, `watchUnderGoal`): a level opens with
+ * a button in its place, and a run that does not pass shows it, which then stays shown on that
+ * level (`LevelProgress.watch`, ./progress.ts) until the child puts it away. A challenge or a
+ * competition table has no button: it shows only after a run that does not pass.
+ *
+ * Pure: the page runs the solution in the simulation's worker (src/hooks/useWatchToPass.ts).
+ */
+import type { Prop } from '../ldraw/view3d';
+import type { Frame } from '../sim/engine';
+import type { SimResult } from '../sim/runner';
+import { visitZones } from './check';
+import { levelTrials, solutionWorkspace, type Level, type Trial } from './level';
+import { programWorkspace, type WorkspaceState } from './program';
+import type { WatchShown } from './progress';
+import { SCENE_RGB, type Scene, type Zone } from './scene';
+import { hexColour, townProps } from './town-props';
+
+/**
+ * Whether a level shows the panel. Not a guide (unit 0: no run), not a predict level (the run is
+ * the answer the child must predict), and not a level made on the page (ADR 0023: not in this
+ * prototype). Every other level of the course and the projects carries a solution.
+ */
+export function showsHowToPass(level: Level): boolean {
+  if (level.kind === 'guide' || level.kind === 'predict' || level.prediction) return false;
+  if (level.unit === 'own') return false;
+  return level.solution.length > 0;
+}
+
+/**
+ * A level whose panel shows only after a run that does not pass, with no button before: a
+ * challenge, and a competition table (unit 13), whose puzzle is the route or the order of the
+ * jobs, which watching gives away (the maintainer, 2026-12-17).
+ */
+export const watchAfterFailOnly = (level: Level): boolean =>
+  level.kind === 'challenge' || level.unit === 'tables';
+
+/** What a level's page shows under its goal: nothing, the button, or the panel. */
+export type WatchUnderGoal = 'none' | 'button' | 'panel';
+
+/**
+ * What a level's page shows under its goal, given whether the panel was shown or put away on it
+ * (`LevelProgress.watch`; absent before it was first shown).
+ */
+export function watchUnderGoal(level: Level, watch: WatchShown | undefined): WatchUnderGoal {
+  if (!showsHowToPass(level)) return 'none';
+  if (watch === 'open') return 'panel';
+  // A challenge or a table: no button until a run has failed (which shows the panel).
+  if (watch === undefined && watchAfterFailOnly(level)) return 'none';
+  return 'button';
+}
+
+/** The programs the panel runs: robot A's solution and, in a level with two robots, robot B's. */
+export function passPrograms(level: Level): {
+  readonly a: WorkspaceState;
+  readonly b: WorkspaceState | null;
+} {
+  return {
+    a: solutionWorkspace(level),
+    // As levels.test.ts runs robot B's solution: with the stacks the level starts with.
+    b: level.partner
+      ? programWorkspace(level.partner.solution, level.defines ?? [], level.variables ?? [])
+      : null,
+  };
+}
+
+/** The version of the mat the panel plays: the first, the one the level page opens on. */
+export const passTrial = (level: Level): Trial => levelTrials(level)[0]!;
+
+/**
+ * A run for playback only: the robot's pose, the pushed objects and the moving parts, frame by
+ * frame, and the objects the run moves. Everything else a run carries (what the program printed,
+ * its steps, its tasks, its readings, its errors) is left out, so nothing of the program can
+ * reach the panel.
+ */
+export function playbackOnly(result: SimResult): SimResult {
+  const frames: Frame[] = result.frames.map((frame) => ({
+    t: frame.t,
+    pose: { xMm: frame.pose.xMm, yMm: frame.pose.yMm, headingDeg: frame.pose.headingDeg },
+    ...(frame.objects ? { objects: frame.objects } : {}),
+    ...(frame.parts ? { parts: frame.parts } : {}),
+  }));
+  return {
+    frames,
+    events: [],
+    end: { reason: 'finished' },
+    timeMs: result.timeMs,
+    sensorsMissing: [],
+    wallContacts: [],
+    physics: result.physics
+      ? {
+          pushable: result.physics.pushable,
+          contacts: [],
+          ...(result.physics.moving ? { moving: result.physics.moving } : {}),
+        }
+      : null,
+    programDrive: null,
+  };
+}
+
+/** What the panel plays: the solution's run on the first version of the mat, playback only. */
+export interface PassRun {
+  /** Robot A's run (`playbackOnly`). */
+  readonly robot: SimResult;
+  /** In a level with two robots, robot B's (`playbackOnly`); none otherwise. */
+  readonly partners: readonly SimResult[];
+  /** How long the run takes, ms: the robot that finished last. */
+  readonly timeMs: number;
+}
+
+/** A pass's run made playback only, robot A's and its partners'. */
+export function passRun(robot: SimResult, partners: readonly SimResult[] = []): PassRun {
+  return {
+    robot: playbackOnly(robot),
+    partners: partners.map(playbackOnly),
+    timeMs: Math.max(robot.timeMs, ...partners.map((each) => each.timeMs)),
+  };
+}
+
+/**
+ * The 3D view's look of a version of the mat, as the level page's (src/hooks/useLearn.ts
+ * `useLevelRun`): each parcel in its own colour, each block in grey, the town, and the flags to
+ * pass, which fade as the robot visits them. No ruler.
+ */
+export function passLook(
+  level: Level,
+  trial: Trial,
+): {
+  readonly colours: Readonly<Record<string, number>>;
+  readonly props: readonly Prop[];
+  readonly snaps: readonly [];
+  readonly flags?: { readonly scene: Scene; readonly zones: readonly Zone[] };
+} {
+  const colours: Record<string, number> = {};
+  for (const parcel of trial.scene.parcels) {
+    colours[parcel.id] = hexColour(SCENE_RGB[parcel.colour]);
+  }
+  for (const block of trial.scene.obstacles) colours[block.id] = 0x8a8f99;
+  const zones = visitZones(trial);
+  return {
+    colours,
+    props: townProps(trial.scene, trial.start ?? level.start),
+    snaps: [],
+    ...(zones.length > 0 ? { flags: { scene: trial.scene, zones } } : {}),
+  };
+}
+
+/** A loop: the robot still at its start for this long, ms, then the run. */
+export const LOOP_START_MS = 700;
+/** Then the robot still where it ended, for this long, ms, before the loop starts again. */
+export const LOOP_END_MS = 1800;
+
+/** How long one loop of a run of `timeMs` takes, ms. */
+export const loopLength = (timeMs: number): number => LOOP_START_MS + timeMs + LOOP_END_MS;
+
+/** The run's time, ms, that the panel shows `elapsed` ms after its loop began. */
+export function loopTime(elapsed: number, timeMs: number): number {
+  const into = Math.max(0, elapsed) % loopLength(timeMs);
+  return Math.max(0, Math.min(timeMs, into - LOOP_START_MS));
+}
+
+/** Played once (when the device asks for less motion): it ends here, the run at its end. */
+export const onceEnd = (timeMs: number): number => LOOP_START_MS + timeMs;

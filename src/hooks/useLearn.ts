@@ -8,6 +8,8 @@ import {
   checkRun,
   checkTeamRun,
   combineRuns,
+  visitZones,
+  visitsOf,
   type TrialRun,
   type Verdict,
 } from '@/lib/learn/check';
@@ -364,10 +366,13 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
       colours[parcel.id] = hexColour(SCENE_RGB[parcel.colour]);
     }
     for (const block of trial.scene.obstacles) colours[block.id] = 0x8a8f99;
+    const zones = visitZones(trial);
     return {
       colours,
       props: townProps(trial.scene, trial.start ?? level.start),
       snaps: rulerSnaps(trial.scene),
+      // The flags to pass, faded as the run visits them (`visits`).
+      ...(zones.length > 0 ? { flags: { scene: trial.scene, zones } } : {}),
     };
   }, [trial, level]);
   // The 3D view's pictures, one for each version of the mat (the page is made anew per level):
@@ -508,6 +513,18 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
 
   const shownRun = state.kind === 'done' ? (state.runs[shownTrial] ?? null) : null;
   const end = shownRun?.team?.timeMs ?? shownRun?.result.timeMs ?? 0;
+  // When the run shown visited each flag of `view3d.flags`, by the check's own rule (a team's by
+  // the robot each goal is about); none before a run.
+  const visits = useMemo(
+    () =>
+      shownRun
+        ? visitsOf(
+            shownRun.trial,
+            shownRun.team ? shownRun.team.robots.map((each) => each.result) : [shownRun.result],
+          )
+        : null,
+    [shownRun],
+  );
   useEffect(() => {
     if (!playing || !shownRun) return;
     let last = performance.now();
@@ -613,6 +630,8 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
     /** In a level with two robots: robot B's run, or robot B standing at its start. */
     partners,
     picture: pictures[shownTrial] ?? null,
+    /** The flags of `view3d.flags` and when the run shown visited each; `null` before a run. */
+    visits,
     time,
     end,
     playing,

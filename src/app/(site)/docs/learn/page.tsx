@@ -105,7 +105,9 @@ export default function LearnDocs() {
             the view, pinch or scroll to zoom, and drag with two fingers or the right mouse button
             to move along the mat. The view always keeps the mat in its middle, and pressing{' '}
             <strong>Whole mat</strong>, <strong>From above</strong> or{' '}
-            <strong>Follow the robot</strong> again puts it back where that view starts.
+            <strong>Follow the robot</strong> again puts it back where that view starts. A flag the
+            level asks the robot to pass fades and gets a green tick once the robot’s middle has
+            been over it, with a short chime the first time, so you can see which flags are done.
           </li>
           <li>
             When the run ends, a sign over the robot says <strong>Success!</strong> in green, or{' '}
@@ -119,12 +121,25 @@ export default function LearnDocs() {
           alt="A Learn level: the story and goal on the left, the claw robot on the mat in 3D, the blocks below, and the result with three stars."
           marks={[
             { at: 'goal', label: 'What to do.' },
+            { at: 'watch', label: 'Watch how to pass: the robot passing the level, small.' },
             { at: 'view', label: 'The robot on the mat, in 3D.' },
             { at: 'blocks', label: 'The blocks to use, and your program.' },
             { at: 'result', label: 'Success, and the stars: three for the fewest blocks.' },
           ]}
         />
         <ul className="doc-notes">
+          <li>
+            <strong>
+              <Icon name="eye" /> Watch how to pass
+            </strong>
+            , under the goal, shows the robot passing the level, small, on the level’s own mat: it
+            drives a program that passes, again and again, so you can see what the goal means
+            without reading it. It never shows that program, only the robot: the blocks are still
+            yours to make. Pause stops it, and <strong>×</strong> puts it away. After a run that
+            does not pass it shows by itself, and stays on that level until you put it away. On a
+            challenge or a competition table it has no button: it shows only after a run that does
+            not pass, because there the way is the puzzle. It holds still while your own run plays.
+          </li>
           <li>
             <strong>Stars:</strong> three when your program uses no more blocks than it takes, two
             for a couple more, one otherwise. Only blocks joined to{' '}
@@ -154,10 +169,11 @@ export default function LearnDocs() {
               <Icon name="sound" /> Sounds:
             </strong>{' '}
             a block clicks as it snaps into place, a turn’s dial clicks like a knob, a speed revs,
-            Run beeps, and a pass or a try again has its own short sound. While the run plays, you
-            hear the robot’s motors, higher as they go faster. <strong>Motor sound</strong>, beside
-            Watch again and the speeds, mutes the motors; the loudspeaker in the top bar switches
-            the block sounds and the motors on or off for this browser.
+            Run beeps, a flag reached chimes, and a pass or a try again has its own short sound.
+            While the run plays, you hear the robot’s motors, higher as they go faster.{' '}
+            <strong>Motor sound</strong>, beside Watch again and the speeds, mutes the motors; the
+            loudspeaker in the top bar switches the block sounds and the motors on or off for this
+            browser.
           </li>
           <li>
             <strong>Kinds of level:</strong> build a program; fix the bug in one; and predict, where
@@ -313,7 +329,7 @@ export default function LearnDocs() {
         </p>
         <Shot
           name="learn-tables"
-          alt="Level 13-1 after a run that delivered the blue box but did not park: the result says Try again, with the score, 70 of 100 points, and the job left undone with its 30 points."
+          alt="Level 13-1 after a run that delivered the blue box but did not park: the result says Try again, with the score, 70 of 100 points, and the job left undone with its 30 points. Under the goal, Watch how to pass has opened, as it does after a run that does not pass."
           marks={[
             { at: 'score', label: 'The score, even when the run does not pass.' },
             { at: 'table', label: 'A table as big as WRO’s, with walls round it.' },

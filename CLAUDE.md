@@ -240,7 +240,17 @@ entry in [NOTICE](NOTICE).
     this browser (`progress.ts`), a level's program handed to the Blocks page to run on the
     real robot (`to-blocks.ts`), and the blocks a level gives, which its Python may become when
     edited on the level's page (`offered.ts`; `offered.test.ts` types every level's solution as
-    Python). Levels made on the page ([ADR 0023](docs/adr/0023-make-your-own-level.md)):
+    Python). **Watch how to pass** (the maintainer's ask of 2026-12-17; `watch.ts`): under a
+    level's goal, the level's own solution (robot B's too) run once in the simulation's worker
+    (`src/hooks/useWatchToPass.ts`, after the page's editor has loaded, kept per level for the
+    page) and played in a small run view, looping (`src/components/learn/WatchToPass.tsx`, through
+    `useRunView3d`): **never the program**, only the run's playback (`playbackOnly`: poses, pushed
+    objects, the claw), and its words and names are its own (`WatchToPass.test.ts` draws it for
+    every level). A level opens with its button; a run that does not pass shows it, and it stays
+    shown on that level (`LevelProgress.watch`, in the learner's progress) until put away; a
+    challenge or a competition table (`watchAfterFailOnly`) has no button before such a run; never
+    on a guide or a predict level, nor a made level. It holds still while the child's own run
+    plays; `scripts/e2e/learn_watch.py`. Levels made on the page ([ADR 0023](docs/adr/0023-make-your-own-level.md)):
     the level, its goals' words and its proof (`own-level.ts`: a level is proved when its maker passed it,
     and a fingerprint of what decides a pass undoes the proof when that changes), the blocks one may
     offer, by id (`own-blocks.ts`: a file never carries a toolbox, and its programs may hold only
@@ -410,7 +420,7 @@ entry in [NOTICE](NOTICE).
   Mats page in `useIncomingBlocks`, the LDraw parts' sizes in `useLdrawBoxes`, editing a tab's Python in
   `usePythonEditing`, GitHub in `useGitHub`, the AI helper in `useAiHelper`, the robots in
   `useRobots`, the mats in `useMats`, a run on a mat in `useMatRun`, the Path tab's moves in
-  `useMatPath`, a Learn level in `useLearn` and `useLevelEditor`, recording a drive with a controller plugged into
+  `useMatPath`, a Learn level in `useLearn` and `useLevelEditor`, its Watch how to pass in `useWatchToPass`, recording a drive with a controller plugged into
   the computer in `useGamepad`, the levels made on the Learn pages in `useOwnLevels`, MatPilot on this device (installing, the
   offline copy, a new version) in `useOffline`, the sound switches in `useSoundSettings`, light or
   dark in `useTheme`, the motors heard while a run plays in `useMotorSound`, the language shown in `useLocale`, the levels' words in it in `useLevelTexts`).

@@ -504,7 +504,7 @@ export const EN = {
   'sound.title': 'Sounds',
   'sound.off': 'Sounds: off',
   'sound.effects': 'Block sounds',
-  'sound.effectsHint': 'Blocks clicking together, dials, Run, and a level’s result',
+  'sound.effectsHint': 'Blocks clicking together, dials, Run, flags reached, and a level’s result',
   'sound.motors': 'Motor sounds',
   'sound.motorsHint': 'The robot’s motors while a run plays, faster sounds higher',
   'sound.motorButton': 'Motor sound',
@@ -2612,6 +2612,14 @@ export const EN = {
   'level.success': 'Success!',
   'level.tryAgain': 'Try again',
   'level.closeSign': 'Close the {sign} sign',
+  // Watch how to pass, under a level's goal (2026-12-17): the robot only, never the program.
+  'watch.title': 'Watch how to pass',
+  'watch.play': 'Play',
+  'watch.pause': 'Pause',
+  'watch.view': 'The robot passing this level, in 3D',
+  'watch.getting': 'Getting it ready…',
+  'watch.close': 'Close Watch how to pass',
+  'watch.version': 'Shown on version 1 of {n} of the mat: {name}',
 
   // --- Step 4: the Docs (ADR 0029) ----------------------------------------------------------
   'docs.next': 'Next:',
