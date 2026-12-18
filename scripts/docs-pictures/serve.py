@@ -25,7 +25,6 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     extensions_map = {
         **http.server.SimpleHTTPRequestHandler.extensions_map,
         ".vtt": "text/vtt",
-        ".m4a": "audio/mp4",
         ".mp4": "video/mp4",
         ".webmanifest": "application/manifest+json",
     }

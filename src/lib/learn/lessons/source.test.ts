@@ -3,13 +3,15 @@ import { describe, expect, it, vi } from 'vitest';
 import { CLIP_LIST, lessonFor, type ClipFile } from './lessons';
 import {
   answersRanges,
+  canMoveTo,
   captionText,
   chooseSource,
   ClipError,
   clipBytes,
   clipEntries,
   clipFileNames,
-  clipUrls,
+  clipVideoName,
+  clipVideoUrl,
   failureOf,
   fetchClip,
   fetchClipFile,
@@ -127,7 +129,7 @@ describe('fetching a clip whole', () => {
   });
 
   it('fetches every file of a clip, its progress over all of them', async () => {
-    const entries = [file('u01-moves.mp4', 'picture'), file('u01-moves.en.m4a', 'voice')];
+    const entries = [file('u01-moves.en.mp4', 'picture'), file('u01-moves.en.vtt', 'words')];
     const { fetch } = host(Object.fromEntries(entries.map(([f, b]) => [f.name, b])));
     const progress: [number, number][] = [];
     const blobs = await fetchClip(
@@ -135,37 +137,67 @@ describe('fetching a clip whole', () => {
       { fetch, digest: sha256 },
       (done, total) => progress.push([done, total]),
     );
-    expect([...blobs.keys()]).toEqual(['u01-moves.mp4', 'u01-moves.en.m4a']);
+    expect([...blobs.keys()]).toEqual(['u01-moves.en.mp4', 'u01-moves.en.vtt']);
     expect(progress[0]).toEqual([0, 12]);
     expect(progress.at(-1)).toEqual([12, 12]);
   });
 });
 
 describe('a clip’s files', () => {
-  it('are its video and both voices and captions, not its still', () => {
-    expect(clipFileNames(moves)).toEqual([
-      'u01-moves.en.m4a',
+  it('are, in a language, its clip with that voice in it and both captions, not its still', () => {
+    expect(clipFileNames(moves, 'en')).toEqual([
+      'u01-moves.en.mp4',
       'u01-moves.en.vtt',
-      'u01-moves.mp4',
-      'u01-moves.th.m4a',
       'u01-moves.th.vtt',
     ]);
-    expect(clipEntries(moves).map((entry) => entry.name)).toEqual(clipFileNames(moves));
-    const listed = CLIP_LIST.files.filter((entry) => clipFileNames(moves).includes(entry.name));
-    expect(clipBytes(moves)).toBe(listed.reduce((sum, entry) => sum + entry.bytes, 0));
+    expect(clipFileNames(moves, 'th')).toEqual([
+      'u01-moves.en.vtt',
+      'u01-moves.th.mp4',
+      'u01-moves.th.vtt',
+    ]);
+    expect(clipVideoName(moves, 'th')).toBe('u01-moves.th.mp4');
+    for (const locale of ['en', 'th'] as const) {
+      expect(clipEntries(moves, locale).map((entry) => entry.name)).toEqual(
+        clipFileNames(moves, locale),
+      );
+      const listed = CLIP_LIST.files.filter((entry) =>
+        clipFileNames(moves, locale).includes(entry.name),
+      );
+      expect(clipBytes(moves, locale)).toBe(listed.reduce((sum, entry) => sum + entry.bytes, 0));
+    }
+    // A language is about half of what the clip in both would be (D8: save the language in use).
+    const both = CLIP_LIST.files
+      .filter((entry) => entry.name.startsWith('u01-moves.') && !entry.name.endsWith('.jpg'))
+      .reduce((sum, entry) => sum + entry.bytes, 0);
+    expect(clipBytes(moves, 'en') / both).toBeLessThan(0.55);
   });
 
-  it('play from the host’s addresses, or from blob: addresses of the files in memory', () => {
-    expect(clipUrls(moves, null, () => 'never').video).toBe('/lessons/u01-moves.mp4');
-    const blobs = new Map(clipFileNames(moves).map((name) => [name, new Blob([name])]));
+  it('play from the host’s address, or from a blob: address of the file in memory', () => {
+    expect(clipVideoUrl(moves, 'th', null, () => 'never')).toBe('/lessons/u01-moves.th.mp4');
+    const blobs = new Map(clipFileNames(moves, 'en').map((name) => [name, new Blob([name])]));
     let made = 0;
-    const urls = clipUrls(moves, blobs, () => `blob:${++made}`);
-    expect(made).toBe(3);
-    expect(Object.values(urls.sound).every((url) => url.startsWith('blob:'))).toBe(true);
-    // Captions are read as text and given as cues, never from a blob: address.
-    expect(urls.captions.th).toBe('/lessons/u01-moves.th.vtt');
-    blobs.delete('u01-moves.th.m4a');
-    expect(() => clipUrls(moves, blobs, () => 'blob:x')).toThrow(ClipError);
+    expect(clipVideoUrl(moves, 'en', blobs, () => `blob:${++made}`)).toBe('blob:1');
+    expect(made).toBe(1);
+    // The other language's clip is not among this language's files.
+    expect(() => clipVideoUrl(moves, 'th', blobs, () => 'blob:x')).toThrow(ClipError);
+  });
+
+  it('can be moved to a moment only where the host lets the browser jump', () => {
+    const media = (ranges: Array<[number, number]> | null) => ({
+      seekable:
+        ranges === null
+          ? undefined
+          : {
+              length: ranges.length,
+              start: (i: number) => ranges[i]![0],
+              end: (i: number) => ranges[i]![1],
+            },
+    });
+    expect(canMoveTo(media(null), 99)).toBe(true);
+    // A host that answers no ranges: only the start.
+    expect(canMoveTo(media([[0, 0]]), 0)).toBe(true);
+    expect(canMoveTo(media([[0, 0]]), 5)).toBe(false);
+    expect(canMoveTo(media([[0, 158.7]]), 158.7)).toBe(true);
   });
 
   it('give their captions as text, from memory or from the host', async () => {

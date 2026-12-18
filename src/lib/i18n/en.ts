@@ -2644,15 +2644,17 @@ export const EN = {
   'lesson.offline': 'This clip needs the internet: it is not saved on this device.',
   'lesson.cannotPlay': 'This clip could not be played on this device.',
   'lesson.retry': 'Try again',
-  'lesson.voiceFailed':
-    'The voice could not be played on this device; the picture goes on, with captions.',
+  // Offline, a clip saved in the other language only (D8 as of 2026-12-18 ~19:00).
+  'lesson.notSavedOffline':
+    'This clip is saved on this device in {saved} only: its {language} needs the internet.',
   'lesson.captionsFailed': 'The captions could not be loaded.',
   // Keeping a clip on this device, on request (ADR 0030 D8, the maintainer's ask of 2026-12-18).
-  'lesson.save': 'Save for offline ({size})',
+  'lesson.save': 'Save for offline: {language} ({size})',
   'lesson.saveHint':
-    'Keeps this clip, with both voices and captions, on this device, to watch without the internet.',
+    'Keeps this clip in {language}, with captions in both languages, on this device, to watch without the internet.',
+  'lesson.saveOther': 'Also save {language} ({size})',
   'lesson.saving': 'Saving… {percent}%',
-  'lesson.savedHere': 'Saved on this device ({size})',
+  'lesson.savedHere': 'Saved on this device: {languages} ({size})',
   'lesson.remove': 'Remove',
   'lesson.removeLabel': 'Remove this clip from this device',
   'lesson.saveFailed.offline': 'Saving needs the internet.',
@@ -2666,7 +2668,7 @@ export const EN = {
   'clips.summary': 'Saved on this device: {n} of {total} lesson clips ({size}).',
   'clips.none':
     'No lesson clips are saved on this device. Save one from its player on the Learn page, or all of them here.',
-  'clips.saveAll': 'Save all {n} clips ({size})',
+  'clips.saveAll': 'Save all {n} clips in {language} ({size})',
   'clips.savingAll': 'Saving clip {clip} of {clips}… {percent}%',
   'clips.stop': 'Stop',
   'clips.removeAll': 'Remove all',

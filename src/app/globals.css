@@ -6930,6 +6930,15 @@ code {
   cursor: pointer;
 }
 
+/* The clip and, while another language's file is fetched, its progress over it. */
+.lesson-clip-screen {
+  position: relative;
+}
+
+.lesson-clip-switching {
+  background: rgb(0 0 0 / 55%);
+}
+
 .lesson-clip-frame:fullscreen {
   display: flex;
   flex-direction: column;

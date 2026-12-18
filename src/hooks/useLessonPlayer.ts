@@ -2,18 +2,20 @@
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import type { Locale } from '@/lib/i18n/locales';
+import { ClipElement, type ClipMedia } from '@/lib/learn/lessons/clip-element';
 import {
   diagnosisText,
   mediaFacts,
   type ClipPart,
   type Diagnosis,
 } from '@/lib/learn/lessons/diagnose';
-import { AudioFollower, canMoveTo, type Sound } from '@/lib/learn/lessons/follow';
-import { failureOf, type ClipFailure } from '@/lib/learn/lessons/source';
+import { lessonFiles, type Lesson } from '@/lib/learn/lessons/lessons';
+import { canMoveTo, failureOf, type ClipFailure } from '@/lib/learn/lessons/source';
+import type { ReadyClip } from './useLessonSource';
 
 /**
- * A picture that has not even its length this long after Play was pressed did not load. Not
- * counted before Play: iOS loads nothing until then (2026-12-18 17:52).
+ * A clip that has not even its length this long after it started playing did not load. Not
+ * counted before: iOS loads nothing until play() (2026-12-18 17:52).
  */
 const LOAD_LIMIT_MS = 20_000;
 
@@ -24,33 +26,34 @@ export interface LessonPlayer {
   readonly duration: number;
   /**
    * Whether the browser can move the clip to any moment: not where the host answers no range
-   * requests (Cloudflare Pages' own `*.pages.dev` addresses, ADR 0030), where it plays from the start.
+   * requests and the clip still streams from it, where it plays from the start.
    */
   readonly movable: boolean;
   readonly muted: boolean;
   /**
-   * Why the picture could not be played, or null: 'offline' only when the browser is offline
-   * (ADR 0030, 2026-12-18 15:38). The voices stop with the picture.
+   * Why the clip could not be played, or null: 'offline' only when the browser is offline (ADR 0030,
+   * 2026-12-18 15:38).
    */
   readonly failure: ClipFailure | null;
-  /** The technical line for the screenshot when the picture failed (diagnose.ts). */
+  /** The technical line for the screenshot when the clip failed (diagnose.ts). */
   readonly diagnosis: string | null;
-  /**
-   * The lines for a part that failed while the picture plays on: the voice heard, or a language's
-   * captions. They do not stop the clip.
-   */
+  /** The lines for a part that failed while the clip plays on: a language's captions. */
   readonly problems: readonly string[];
   readonly play: () => void;
   readonly pause: () => void;
   readonly seek: (seconds: number) => void;
   readonly setMuted: (muted: boolean) => void;
-  /** Hears another language now, from the press on its button (iOS plays sound only there). */
-  readonly hear: (locale: Locale) => void;
-  /** A part that failed outside the media elements (a language's captions). */
+  /**
+   * Changes the clip's language, from the press on its button (src/lib/learn/lessons/clip-element.ts):
+   * the time is kept; `url` is the other language's file when it is known at once (the host's,
+   * where it streams), else the clip pauses until that language's source is found.
+   */
+  readonly switchTo: (locale: Locale, url: string | null) => void;
+  /** A part that failed outside the media element (a language's captions). */
   readonly report: (part: ClipPart, thrown: { name: string; message: string }) => void;
 }
 
-const PICTURE_EVENTS = [
+const EVENTS = [
   'play',
   'pause',
   'timeupdate',
@@ -62,46 +65,51 @@ const PICTURE_EVENTS = [
 ];
 
 /**
- * A lesson clip's player ([ADR 0030](../../docs/adr/0030-lesson-videos.md)): the silent clip in
- * `video`, and every language's narration in `sounds`, the `heard` one kept in step with it
- * (src/lib/learn/lessons/follow.ts). With `start`, it starts playing as it opens, which the press
- * that opened it allows; a browser that still refuses the sound leaves it paused on Play. What
- * fails is said in one technical line (diagnose.ts) and in console.error: the picture's failure
- * stops the clip; a voice's or captions' does not.
+ * A lesson clip's player ([ADR 0030](../../docs/adr/0030-lesson-videos.md) D5 as changed on
+ * 2026-12-18 ~19:00): ONE video element (`video`) plays the clip's file in the language shown, its
+ * voice in it, through src/lib/learn/lessons/clip-element.ts. `clip` is the last clip found ready,
+ * `wanted` the language the page shows: a clip of another language, still shown while the wanted
+ * one is found, never goes back in the element. With `start`, it starts playing as it opens,
+ * which the press that opened it allows; a browser that still refuses leaves it paused on Play.
+ * What fails is said in one technical line (diagnose.ts) and in console.error: the clip's failure
+ * stops it; a language's captions' does not.
  */
 export function useLessonPlayer(
   video: RefObject<HTMLVideoElement | null>,
-  sounds: RefObject<Partial<Record<Locale, HTMLAudioElement | null>>>,
-  heard: Locale,
+  lesson: Lesson,
+  clip: ReadyClip,
+  wanted: Locale,
   start: boolean,
-  context: { readonly source: string; readonly ranges: boolean | null; readonly key: string },
 ): LessonPlayer {
-  const follower = useRef<AudioFollower | null>(null);
-  const heardNow = useRef(heard);
-  const starting = useRef(start);
-  const facts = useRef(context);
   const [state, setState] = useState({ playing: false, time: 0, duration: 0, movable: true });
   const [muted, setMutedState] = useState(false);
   const [failure, setFailure] = useState<ClipFailure | null>(null);
   const [diagnosis, setDiagnosis] = useState<string | null>(null);
   const [problems, setProblems] = useState<readonly string[]>([]);
-  const armLoadLimit = useRef<(() => void) | null>(null);
-  const checkHeard = useRef<(() => void) | null>(null);
+  const control = useRef<ClipElement | null>(null);
+  const starting = useRef(start);
+  const firstLocale = useRef(wanted);
+  // Read when something fails; kept in a ref so that the element's controller is made once.
+  const ranges = useRef(clip.ranges);
+  useEffect(() => {
+    ranges.current = clip.ranges;
+  }, [clip.ranges]);
 
   /** The line for a failed part, logged and returned. */
   const describe = useCallback(
     (diagnosis: Omit<Diagnosis, 'userAgent' | 'play' | 'source' | 'ranges'>) => {
+      const holds = control.current?.holds;
       const line = diagnosisText({
         ...diagnosis,
-        play: follower.current?.lastRejected ?? null,
-        source: facts.current.source,
-        ranges: facts.current.ranges,
+        play: control.current?.lastRejected ?? null,
+        source: holds ? `${holds.source} ${holds.locale}` : null,
+        ranges: ranges.current,
         userAgent: navigator.userAgent,
       });
-      console.error(`Lesson clip ${facts.current.key}: ${line}`);
+      console.error(`Lesson clip ${lesson.key}: ${line}`);
       return line;
     },
-    [],
+    [lesson.key],
   );
 
   const report = useCallback(
@@ -112,97 +120,85 @@ export function useLessonPlayer(
     [describe],
   );
 
+  // The element, its events, its failure, and the load limit; its controller made once.
   useEffect(() => {
-    const picture = video.current;
-    const audios = Object.entries(sounds.current ?? {}).filter(
-      (entry): entry is [string, HTMLAudioElement] => entry[1] instanceof HTMLAudioElement,
+    const element = video.current;
+    if (!element) return;
+    const made = new ClipElement(element as unknown as ClipMedia, (url) =>
+      URL.revokeObjectURL(url),
     );
-    if (!picture || audios.length === 0) return;
-    const made = new AudioFollower(picture, new Map<string, Sound>(audios), heardNow.current);
-    follower.current = made;
+    control.current = made;
     const update = () => {
-      const duration = Number.isFinite(picture.duration) ? picture.duration : 0;
+      const duration = Number.isFinite(element.duration) ? element.duration : 0;
       setState({
-        playing: !picture.paused && !picture.ended,
-        time: picture.currentTime,
+        playing: !element.paused && !element.ended,
+        time: element.currentTime,
         duration,
         // Until its length is known, it is taken to be movable.
-        movable: duration === 0 || canMoveTo(picture, duration / 2),
+        movable: duration === 0 || canMoveTo(element, duration / 2),
       });
     };
-    // The picture failed: the clip stops, and says why.
-    const pictureBroken = (note: string | null = null) => {
+    const broken = (note: string | null = null) => {
       made.pause();
-      setDiagnosis(describe({ part: 'picture', media: mediaFacts(picture), note }));
+      const part = `clip ${made.holds?.locale ?? firstLocale.current}` as ClipPart;
+      setDiagnosis(describe({ part, media: mediaFacts(element), note }));
       setFailure(failureOf(null, navigator.onLine));
     };
-    const onPictureError = () => pictureBroken();
-    // A voice that fails does not stop the picture: the line says so, and the captions go on.
-    const voiceBroken = (locale: string, audio: HTMLAudioElement) => () => {
-      const line = describe({ part: `voice ${locale}` as ClipPart, media: mediaFacts(audio) });
-      setProblems((now) => (now.includes(line) ? now : [...now, line]));
-    };
-    const voiceListeners = audios.map(
-      ([locale, audio]) => [audio, voiceBroken(locale, audio)] as const,
-    );
-    checkHeard.current = () => {
-      const audio = sounds.current?.[heardNow.current];
-      if (audio?.error) voiceBroken(heardNow.current, audio)();
-    };
-    // Counted from a press of Play (or the start as it opens), not before: iOS loads nothing
-    // until play() (2026-12-18 17:52).
+    const onError = () => broken();
+    // Counted from the moment it plays (a press, or the start as it opens), not before.
     let loading: number | null = null;
-    armLoadLimit.current = () => {
-      if (loading !== null || picture.readyState > 0) return;
+    const onPlay = () => {
+      if (loading !== null) window.clearTimeout(loading);
+      loading = null;
+      if (element.readyState > 0) return;
       loading = window.setTimeout(() => {
-        if (picture.readyState === 0 && !picture.error) {
-          pictureBroken(`no data ${LOAD_LIMIT_MS / 1000} s after play()`);
+        loading = null;
+        if (element.readyState === 0 && !element.error) {
+          broken(`no data ${LOAD_LIMIT_MS / 1000} s after play()`);
         }
       }, LOAD_LIMIT_MS);
     };
-    for (const type of PICTURE_EVENTS) picture.addEventListener(type, update);
-    picture.addEventListener('error', onPictureError);
-    for (const [audio, listener] of voiceListeners) audio.addEventListener('error', listener);
+    for (const type of EVENTS) element.addEventListener(type, update);
+    element.addEventListener('play', onPlay);
+    element.addEventListener('error', onError);
     update();
-    if (starting.current) {
-      void made.play().then((playing) => {
-        if (playing) armLoadLimit.current?.();
-      });
-    }
     return () => {
-      for (const type of PICTURE_EVENTS) picture.removeEventListener(type, update);
-      picture.removeEventListener('error', onPictureError);
-      for (const [audio, listener] of voiceListeners) audio.removeEventListener('error', listener);
-      checkHeard.current = null;
-      armLoadLimit.current = null;
+      for (const type of EVENTS) element.removeEventListener(type, update);
+      element.removeEventListener('play', onPlay);
+      element.removeEventListener('error', onError);
       if (loading !== null) window.clearTimeout(loading);
       made.dispose();
-      follower.current = null;
+      control.current = null;
     };
-  }, [video, sounds, describe]);
+  }, [video, describe]);
 
+  // The clip found ready: the first one as it opens, then each language the page changes to. A
+  // language already put in the element by its button's press is left as it is.
   useEffect(() => {
-    heardNow.current = heard;
-    follower.current?.setHeard(heard);
-    checkHeard.current?.();
-  }, [heard]);
+    if (clip.locale !== wanted) return;
+    const went = control.current?.ready(
+      clip.locale,
+      clip.source,
+      () => {
+        const made = clip.video ? URL.createObjectURL(clip.video) : null;
+        return { url: made ?? lessonFiles(lesson).video[clip.locale], made };
+      },
+      starting.current,
+    );
+    if (went) starting.current = false;
+  }, [lesson, clip, wanted]);
 
-  const play = useCallback(() => {
-    // Called inside the press: the follower starts the picture and the voice heard at once.
-    const started = follower.current?.play();
-    armLoadLimit.current?.();
-    void started;
-  }, []);
-  const pause = useCallback(() => follower.current?.pause(), []);
-  const seek = useCallback((seconds: number) => follower.current?.seek(seconds), []);
+  const play = useCallback(() => void control.current?.play(), []);
+  const pause = useCallback(() => control.current?.pause(), []);
+  const seek = useCallback((seconds: number) => control.current?.seek(seconds), []);
   const setMuted = useCallback((value: boolean) => {
-    follower.current?.setMuted(value);
+    control.current?.setMuted(value);
     setMutedState(value);
   }, []);
-  const hear = useCallback((locale: Locale) => {
-    heardNow.current = locale;
-    follower.current?.setHeard(locale);
-  }, []);
+  const switchTo = useCallback(
+    (locale: Locale, url: string | null) => control.current?.switchTo(locale, url),
+    [],
+  );
   return {
     ...state,
     muted,
@@ -213,7 +209,7 @@ export function useLessonPlayer(
     pause,
     seek,
     setMuted,
-    hear,
+    switchTo,
     report,
   };
 }

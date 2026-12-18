@@ -49,7 +49,7 @@ describe('the lesson clips (ADR 0030)', () => {
 
   it('list each file with its size, under Pages’ 25 MiB, and its SHA-256', () => {
     expect(CLIP_LIST.repository).toBe('lumduan/matpilot');
-    expect(CLIP_LIST.release).toMatch(/^lessons-\d{4}-\d{2}-\d{2}$/);
+    expect(CLIP_LIST.release).toMatch(/^lessons-\d{4}-\d{2}-\d{2}[a-z]?$/);
     for (const file of CLIP_LIST.files) {
       expect(file.bytes, file.name).toBeGreaterThan(0);
       expect(file.bytes, file.name).toBeLessThanOrEqual(MAX_BYTES);
@@ -59,20 +59,20 @@ describe('the lesson clips (ADR 0030)', () => {
 
   it('give the addresses the player loads, all in the lessons folder but the map’s picture', () => {
     expect(lessonFiles({ unit: 'moves', key: 'u01-moves', seconds: 158.7 })).toEqual({
-      video: '/lessons/u01-moves.mp4',
+      // One file per language, the clip with its voice in it (D5, 2026-12-18 ~19:00).
+      video: { en: '/lessons/u01-moves.en.mp4', th: '/lessons/u01-moves.th.mp4' },
       poster: '/lessons/u01-moves.jpg',
       thumb: '/lesson-thumbs/u01-moves.webp',
-      sound: { en: '/lessons/u01-moves.en.m4a', th: '/lessons/u01-moves.th.m4a' },
       captions: { en: '/lessons/u01-moves.en.vtt', th: '/lessons/u01-moves.th.vtt' },
     });
     for (const lesson of LESSONS) {
       const files = lessonFiles(lesson);
       for (const locale of LOCALES) {
-        expect(files.sound[locale].startsWith(LESSONS_FOLDER)).toBe(true);
+        expect(files.video[locale].startsWith(LESSONS_FOLDER)).toBe(true);
         expect(files.captions[locale].startsWith(LESSONS_FOLDER)).toBe(true);
+        // The clips stay out of the offline copy; the map's picture is in it.
+        expect(keepsOffline(files.video[locale])).toBe(false);
       }
-      // The clips stay out of the offline copy; the map's picture is in it.
-      expect(keepsOffline(files.video)).toBe(false);
       expect(keepsOffline(files.poster)).toBe(false);
       expect(keepsOffline(files.thumb)).toBe(true);
     }

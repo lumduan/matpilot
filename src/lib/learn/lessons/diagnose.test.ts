@@ -30,7 +30,7 @@ describe('a lesson clip’s diagnostics (ADR 0030 D11)', () => {
 
   it('tells a blob address from the host’s', () => {
     expect(srcKind('blob:https://dev.matpilot.pages.dev/1234')).toBe('blob');
-    expect(srcKind('https://matpilot.org/lessons/u01-moves.mp4')).toBe('host');
+    expect(srcKind('https://matpilot.org/lessons/u01-moves.th.mp4')).toBe('host');
     expect(srcKind('')).toBe('none');
   });
 
@@ -57,7 +57,7 @@ describe('a lesson clip’s diagnostics (ADR 0030 D11)', () => {
   it('writes one line a screenshot can carry: the part, its facts, play(), the source, the browser', () => {
     expect(
       diagnosisText({
-        part: 'picture',
+        part: 'clip th',
         media: {
           code: 4,
           message: 'MEDIA_ELEMENT_ERROR: Format error',
@@ -65,30 +65,30 @@ describe('a lesson clip’s diagnostics (ADR 0030 D11)', () => {
           readyState: 0,
           networkState: 3,
         },
-        play: 'picture NotAllowedError',
+        play: 'NotAllowedError',
         source: 'saved',
         ranges: false,
         userAgent: IPHONE_SAFARI,
       }),
     ).toBe(
-      "picture | MediaError 4 'MEDIA_ELEMENT_ERROR: Format error' | src blob | readyState 0 | networkState 3 | play() picture NotAllowedError | source saved | ranges no | iOS 26.1 Safari",
+      "clip th | MediaError 4 'MEDIA_ELEMENT_ERROR: Format error' | src blob | readyState 0 | networkState 3 | play() NotAllowedError | source saved | ranges no | iOS 26.1 Safari",
     );
   });
 
   it('says what was thrown where no element failed', () => {
     const thrown = thrownFacts(
-      Object.assign(new Error('u01-moves.mp4: 206'), { name: 'ClipError' }),
+      Object.assign(new Error('u01-moves.th.mp4: 206'), { name: 'ClipError' }),
     );
     expect(
       diagnosisText({
         part: 'source',
         thrown,
-        source: 'whole u01-moves.mp4',
+        source: 'whole u01-moves.th.mp4',
         ranges: false,
         userAgent: IPHONE_SAFARI,
       }),
     ).toBe(
-      "source | ClipError 'u01-moves.mp4: 206' | source whole u01-moves.mp4 | ranges no | iOS 26.1 Safari",
+      "source | ClipError 'u01-moves.th.mp4: 206' | source whole u01-moves.th.mp4 | ranges no | iOS 26.1 Safari",
     );
     expect(thrownFacts({ name: 'AbortError', message: 'stopped' })).toEqual({
       name: 'AbortError',
@@ -100,13 +100,13 @@ describe('a lesson clip’s diagnostics (ADR 0030 D11)', () => {
   it('notes what was seen, and leaves out what is not known', () => {
     expect(
       diagnosisText({
-        part: 'picture',
+        part: 'clip th',
         media: { code: null, message: '', src: 'host', readyState: 0, networkState: 2 },
         note: 'no data 20 s after play()',
         userAgent: LINUX_CHROME,
       }),
     ).toBe(
-      'picture | no MediaError | src host | readyState 0 | networkState 2 | no data 20 s after play() | Chrome 160',
+      'clip th | no MediaError | src host | readyState 0 | networkState 2 | no data 20 s after play() | Chrome 160',
     );
   });
 });

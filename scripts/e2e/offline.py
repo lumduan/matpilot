@@ -5,8 +5,8 @@ the built site that this script serves itself, so it can switch the server off:
 1. the manifest makes the site installable, and the top bar's button says Install;
 2. "Keep on this device" saves every file of offline-files.json, and the button says so; the
    lesson clips (ADR 0030) are not in it, and with the copy kept a clip's requests still go to the
-   host: a range request gets 206, a clip plays and seeks with its voice in step, and nothing of
-   /lessons/ is in the caches (skipped when out/lessons/ is empty);
+   host: a range request gets 206, a clip plays and seeks with its voice (one file per language,
+   ADR 0030 D5), and nothing of /lessons/ is in the caches (skipped when out/lessons/ is empty);
 3. with the server switched off, every page opens, a Learn level runs in the simulation and
    passes, a link between pages works, and an unknown address shows the site's own 404 page; the
    Learn map shows the clips' tiles with their pictures, and a clip's player says it needs the
@@ -157,7 +157,7 @@ def opened(page, path):
 
 
 def has_clips(site):
-    return os.path.isfile(os.path.join(site.root, "lessons", "u01-moves.mp4"))
+    return os.path.isfile(os.path.join(site.root, "lessons", "u01-moves.en.mp4"))
 
 
 def lessons_online(page, site, listing):
@@ -174,7 +174,7 @@ def lessons_online(page, site, listing):
     page.until(f"!!{T('learn-lesson-moves')}", timeout=30)
     check("the Learn map is served by the service worker", page.eval("!!navigator.serviceWorker.controller"))
     ranged = page.eval("""(async () => {
-      const r = await fetch('/lessons/u01-moves.mp4', { headers: { Range: 'bytes=1000-1999' } });
+      const r = await fetch('/lessons/u01-moves.en.mp4', { headers: { Range: 'bytes=1000-1999' } });
       const body = await r.arrayBuffer();
       return [r.status, r.headers.get('content-range'), body.byteLength];
     })()""")
@@ -192,14 +192,16 @@ def lessons_online(page, site, listing):
           page.eval(f"{T('lesson-clip-moves')}.dataset.source") == "stream")
     page.click(T("lesson-clip-play"))
     page.wait(3)
-    played = page.eval(f"""(() => {{ const v = {T('lesson-clip-video')}, s = {T('lesson-clip-sound-en')};
-      return [v.currentTime, s.currentTime, v.paused, s.paused]; }})()""")
-    check("a clip plays on a page the worker serves, its voice in step",
-          played[0] > 1 and not played[2] and not played[3] and abs(played[0] - played[1]) < 0.35, json.dumps(played))
+    played = page.eval(f"""(() => {{ const v = {T('lesson-clip-video')};
+      return [v.currentTime, v.paused, v.muted, v.dataset.locale, v.webkitAudioDecodedByteCount ?? -1,
+              document.querySelectorAll('[data-testid=lesson-clip] audio').length]; }})()""")
+    check("a clip plays on a page the worker serves, its English file with its own sound",
+          played[0] > 1 and not played[1] and not played[2] and played[3] == "en" and played[4] != 0
+          and played[5] == 0, json.dumps(played))
     page.set_value("lesson-clip-seek", "60")
     page.wait(2)
-    after = page.eval(f"[{T('lesson-clip-video')}.currentTime, {T('lesson-clip-sound-en')}.currentTime]")
-    check("and seeks, the voice following", after[0] >= 60 and abs(after[0] - after[1]) < 0.35, json.dumps(after))
+    after = page.eval(f"[{T('lesson-clip-video')}.currentTime, {T('lesson-clip-video')}.paused]")
+    check("and seeks, still playing", after[0] >= 60 and not after[1], json.dumps(after))
     page.eval(f"{T('lesson-clip')}.close()")
     kept = page.eval("""(async () => {
       let found = 0;

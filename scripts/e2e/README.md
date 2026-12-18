@@ -31,16 +31,19 @@ not part of `pnpm test` or CI: they need a browser and a served build. Each prin
 `learn_lessons.py` checks the lesson clips on the Learn map ([ADR 0030](../../docs/adr/0030-lesson-videos.md)):
 each unit's tile first in its row and the size of a level's, never counted; every file of the
 release served with its type and a range request answered with 206 (a `NOTE` on `*.pages.dev`,
-which answers ranges with the whole file); every clip loading; one
-playing as it opens with the voice in step and the captions of the site's language, the language
-buttons switching to Thai and back while it plays, Pause, the slider, Sound off, captions off,
-Space, Escape and ×; a Thai site; a phone's width; less motion; where the host answers no ranges
-the clip fetched whole and played from `blob:` addresses, which jump; a picture that cannot play
-(its file replaced through DevTools' Fetch) with no voice, "could not be played on this device"
-and Try again, with one technical line saying what failed; a voice whose file is junk leaving
-the picture playing with its own line; one voice playing at a time; Save for offline, the tile's mark, the count in the dialog for MatPilot on this
-device, a saved clip playing with the network off in both languages and an unsaved one needing
-the internet, Remove, Save all and Stop, Remove all, in Thai too; no page errors. With
+which answers ranges with the whole file); every clip loading; ONE video element and no audio
+element, the voice in the clip's own file (ADR 0030 D5, 2026-12-18 ~19:00), its sound decoded;
+one playing as it opens with the captions of the site's language, the language buttons switching
+to Thai and back while it plays, going on from the moment of the press (within 0.3 s), Pause, the
+slider, Sound off, captions off, Space, Escape and ×; a Thai site; a phone's width; less motion;
+where the host answers no ranges the language's file fetched whole and played from a `blob:`
+address, which jumps, and the other language fetched on a switch; a clip whose file cannot play
+(replaced through DevTools' Fetch) saying "could not be played on this device", with one technical
+line, and Try again; captions that cannot be had leaving the clip playing with their own line;
+Save for offline in the language in use and Also save the other, the tile's mark, the count in
+the dialog for MatPilot on this device, with the network off a saved language playing, the other
+saying it is not saved and an unsaved clip needing the internet, Remove, Save all in the site's
+language and Stop, Remove all, in Thai too; no page errors. With
 `E2E_NO_RANGES=1` it expects a host without ranges, as `serve.py --no-ranges` is. The site it is
 given must have the clips: a pull request's preview has them, and for a local build
 `node scripts/lesson-clips.mjs` (in the `dev` container) puts them in `public/lessons/` first.
