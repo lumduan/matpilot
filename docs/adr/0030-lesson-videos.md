@@ -444,6 +444,15 @@ and the list would take them as they are, with a new release.
   fetch | …"); a voice whose file is junk leaves the picture playing with a "voice en | MediaError
   4 …" line; the page-errors check leaves out the lines it provokes on purpose and what is logged
   while the network is off.
+- Results, 2026-12-18 (PR #277): `learn_lessons.py` 79 of 79 on its preview
+  (https://fix-lesson-clips-ios.matpilot.pages.dev), 81 of 81 on a local build with ranges, 79 of
+  79 without; `offline.py` 34 of 34.
+- Playwright's WebKit on the preview, again (not iOS Safari): with one voice at a time the voice
+  no longer failed, and the line named the picture: "picture | MediaError 3 'Media failed to
+  decode: Failed to send data for decoding' | src blob | readyState 1 | networkState 1 | source
+  whole | ranges no | macOS Safari 27.2". That WebKit decodes no H.264 picture at all, from the
+  host's address either, so this is its container, not the clip; it shows the line works in a
+  WebKit engine.
 
 ## Consequences
 
