@@ -46,6 +46,13 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'blocks.status.problems': 'แก้ปัญหาด้านบนก่อน แล้วจึงรันโปรแกรมได้',
   'blocks.status.ports': 'เสียบอุปกรณ์ที่โปรแกรมต้องใช้ หรือเปลี่ยนพอร์ตในโปรแกรม แล้วจึงรันได้',
   'blocks.status.ready': 'พร้อมแล้ว กด Run เพื่อส่งโปรแกรมไปที่ฮับ',
+  'blocks.status.uploaded': 'ส่งแล้ว ยังไม่ได้รัน: กดปุ่มกลางของฮับเพื่อรัน',
+  'blocks.upload': 'ส่งเข้าฮับ',
+  'blocks.uploadTitle':
+    'ส่งโปรแกรมไปเก็บในฮับโดยยังไม่รัน โปรแกรมจะรออยู่ในช่องโปรแกรมที่ฮับเลือกไว้ กดปุ่มกลางของฮับเพื่อรัน',
+  'blocks.uploaded': 'ส่งไปที่ช่องโปรแกรมที่ {slot} ของฮับแล้ว กดปุ่มกลางของฮับเพื่อรัน',
+  'blocks.uploadedOf': 'ส่งไปที่ช่องโปรแกรมที่ {slot} จาก {slots} ช่องของฮับแล้ว กดปุ่มกลางของฮับเพื่อรัน',
+  'blocks.uploadedNoSlot': 'ส่งไปที่ฮับแล้ว กดปุ่มกลางของฮับเพื่อรัน',
   'blocks.status.connect': 'เชื่อมต่อฮับก่อน แล้วจึงรันโปรแกรมได้',
   'blocks.updateBlocks': 'อัปเดตบล็อก',
   'blocks.updating': 'กำลังอัปเดต…',
@@ -523,6 +530,8 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'hub.program.stopping': 'กำลังหยุด…',
   'hub.note.started': 'โปรแกรมเริ่มแล้ว',
   'hub.note.stopped': 'โปรแกรมหยุดแล้ว',
+  'hub.note.uploaded': 'ส่งโปรแกรมไปที่ช่องที่ {slot} แล้ว ยังไม่ได้เริ่ม',
+  'hub.note.uploadedNoSlot': 'ส่งโปรแกรมแล้ว ยังไม่ได้เริ่ม',
   'hub.note.lostRunning':
     'การเชื่อมต่อหลุด แต่โปรแกรมยังรันต่อบนฮับ กดปุ่มกลางของฮับเพื่อหยุด (ปุ่มนี้คือปุ่มหยุด เว้นแต่โปรแกรมเปลี่ยนไว้)',
   'hub.note.nearLine': '{message} (ใกล้บรรทัดที่ {n})',

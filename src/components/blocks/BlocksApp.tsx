@@ -25,6 +25,7 @@ import { hardwareWarnings, missingDevice } from '@/lib/blocks/hardware';
 import type { ProgramMeta } from '@/lib/blocks/program-meta';
 import { asksBeforeRun, portsSummary, robotChoices } from '@/lib/blocks/program-robot';
 import { useRobots } from '@/hooks/useRobots';
+import { Icon } from '@/components/Icon';
 import type { GeneratedProgram } from '@/lib/blocks/generator';
 import { CodeView } from './CodeView';
 import { ControllerPanel } from './ControllerPanel';
@@ -75,6 +76,9 @@ const VIEWS = ['blocks', 'python'] as const;
 const OPEN_CLOSED = ['open', 'closed'] as const;
 
 type DialogName = 'save' | 'load' | 'github';
+
+/** Run sends the program and starts it; Upload only sends it (the hub's centre button starts it). */
+type SendMode = 'run' | 'upload';
 
 const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform);
 
@@ -162,11 +166,13 @@ export function BlocksApp() {
   const [offerHiddenFor, setOfferHiddenFor] = useState<ProgramMeta | null>(null);
   /** The program (its meta) that Run was told to send with no robot: not asked again for it. */
   const [noRobotFor, setNoRobotFor] = useState<ProgramMeta | null>(null);
-  const [askingRobot, setAskingRobot] = useState(false);
-  /** Run waits for the Python made for the robot just chosen in the question. */
+  /** Run or Upload pressed with no robot: which one waits for the question's answer. */
+  const [askingRobot, setAskingRobot] = useState<SendMode | null>(null);
+  /** Run or Upload waits for the Python made for the robot just chosen in the question. */
   const pendingRun = useRef<{
     readonly robotId: string;
     readonly program: GeneratedProgram | null;
+    readonly mode: SendMode;
   } | null>(null);
 
   // What arrived while a pane was closed, for the badges on its toggle.
@@ -304,6 +310,7 @@ export function BlocksApp() {
     if (editor.status === 'loading') statusText = words('blocks.status.loading');
     else if (problems.length > 0) statusText = words('blocks.status.problems');
     else if (portWarnings.length > 0) statusText = words('blocks.status.ports');
+    else if (runner.uploaded) statusText = words('blocks.status.uploaded');
     else if (ready) statusText = words('blocks.status.ready');
     else statusText = words('blocks.status.connect');
   }
@@ -315,29 +322,34 @@ export function BlocksApp() {
     problems.length > 0 ||
     portWarnings.length > 0 ||
     editing;
-  const sendToHub = (program: GeneratedProgram) => {
+  const sendToHub = (program: GeneratedProgram, mode: SendMode) => {
+    if (mode === 'upload') {
+      // Sent without starting it: the hub's centre button starts it (2026-12-18).
+      runner.uploadFiles(program.files);
+      return;
+    }
     // Show the controller live while a controller program runs.
     if (program.usesController) setControllerPane('open');
     runner.runFiles(program.files);
   };
-  // Run with no robot while the Robots page has one: ask first which robot the program is for
-  // (decision 3 of 2026-12-18). Nothing goes to the hub until it is answered.
-  const run = () => {
+  // Run or Upload with no robot while the Robots page has one: ask first which robot the program
+  // is for (decision 3 of 2026-12-18). Nothing goes to the hub until it is answered.
+  const send = (mode: SendMode) => {
     if (!editor.program) return;
     if (asksBeforeRun(editor.meta.robot, robotLibrary.robots) && noRobotFor !== editor.meta) {
-      setAskingRobot(true);
+      setAskingRobot(mode);
       return;
     }
-    sendToHub(editor.program);
+    sendToHub(editor.program, mode);
   };
-  // A robot chosen in the question: run once the blocks have made the Python for it, if it can
-  // still run (its ports may clash with a block's; the page then says so instead).
+  // A robot chosen in the question: send once the blocks have made the Python for it, if it can
+  // still be sent (its ports may clash with a block's; the page then says so instead).
   useEffect(() => {
     const pending = pendingRun.current;
     if (!pending || !editor.program || editor.program === pending.program) return;
     if (editor.meta.robot?.id !== pending.robotId) return;
     pendingRun.current = null;
-    if (!runBlocked) sendToHub(editor.program);
+    if (!runBlocked) sendToHub(editor.program, pending.mode);
   });
 
   const { link } = connection;
@@ -519,7 +531,7 @@ export function BlocksApp() {
             <button
               type="button"
               className="button button-primary button-run"
-              onClick={run}
+              onClick={() => send('run')}
               disabled={runBlocked}
               data-testid="run"
             >
@@ -527,6 +539,18 @@ export function BlocksApp() {
               {words('level.run')}
             </button>
           )}
+          {/* Upload only (the maintainer's ask of 2026-12-18): sent, not started. */}
+          <button
+            type="button"
+            className="button button-small button-file button-upload"
+            onClick={() => send('upload')}
+            disabled={runBlocked || running}
+            title={words('blocks.uploadTitle')}
+            data-testid="upload"
+          >
+            <Icon name="upload" />
+            <span className="button-text">{words('blocks.upload')}</span>
+          </button>
           <ConnectButton
             connection={connection}
             onConnect={runner.connect}
@@ -547,10 +571,39 @@ export function BlocksApp() {
         editor.restoredStarter ||
         notice ||
         showRobotOffer ||
+        runner.uploaded ||
         (incoming.incoming && editor.status === 'ready') ||
         (fromLearn.handed && editor.status === 'ready') ||
         copied === 'failed') && (
         <div className="studio-notices">
+          {runner.uploaded && (
+            <p
+              className="notice notice-ok notice-actions"
+              role="status"
+              data-testid="uploaded-notice"
+              data-slot={runner.uploaded.slot ?? ''}
+            >
+              <span>
+                {runner.uploaded.slot === null
+                  ? words('blocks.uploadedNoSlot')
+                  : runner.uploaded.slots
+                    ? words('blocks.uploadedOf', {
+                        slot: runner.uploaded.slot + 1,
+                        slots: runner.uploaded.slots,
+                      })
+                    : words('blocks.uploaded', { slot: runner.uploaded.slot + 1 })}
+              </span>
+              <button
+                type="button"
+                className="icon-button"
+                onClick={runner.dismissUploaded}
+                title={words('blocks.hide')}
+              >
+                <CloseIcon />
+                <span className="visually-hidden">{words('blocks.hide')}</span>
+              </button>
+            </p>
+          )}
           {showRobotOffer && (
             <RobotOffer
               choices={robotOffers}
@@ -992,16 +1045,16 @@ export function BlocksApp() {
           choices={robotOffers}
           ports={programPorts}
           onRobot={(robot) => {
-            setAskingRobot(false);
-            pendingRun.current = { robotId: robot.id, program: editor.program };
+            setAskingRobot(null);
+            pendingRun.current = { robotId: robot.id, program: editor.program, mode: askingRobot };
             editor.setMeta({ ...editor.meta, robot });
           }}
           onNoRobot={() => {
-            setAskingRobot(false);
+            setAskingRobot(null);
             setNoRobotFor(editor.meta);
-            if (editor.program && !runBlocked) sendToHub(editor.program);
+            if (editor.program && !runBlocked) sendToHub(editor.program, askingRobot);
           }}
-          onCancel={() => setAskingRobot(false)}
+          onCancel={() => setAskingRobot(null)}
         />
       )}
 

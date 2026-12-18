@@ -53,6 +53,15 @@ export const EN = {
   'blocks.status.problems': 'Fix the problems above to run the program.',
   'blocks.status.ports': 'Plug in what the program needs, or change its ports, to run it.',
   'blocks.status.ready': 'Ready. Press Run to send the program to the hub.',
+  'blocks.status.uploaded': 'Sent, not started: press the hub’s centre button to run it.',
+  // Upload only, beside Run (the maintainer's ask of 2026-12-18).
+  'blocks.upload': 'Upload',
+  'blocks.uploadTitle':
+    'Send the program to the hub without running it. It waits in the hub’s selected slot: press the hub’s centre button to run it.',
+  'blocks.uploaded': 'Sent to slot {slot} of the hub. Press the hub’s centre button to run it.',
+  'blocks.uploadedOf':
+    'Sent to slot {slot} of {slots} on the hub. Press the hub’s centre button to run it.',
+  'blocks.uploadedNoSlot': 'Sent to the hub. Press the hub’s centre button to run it.',
   'blocks.status.connect': 'Connect a hub to run the program.',
   'blocks.updateBlocks': 'Update blocks',
   'blocks.updating': 'Updating…',
@@ -576,6 +585,8 @@ export const EN = {
   'hub.program.stopping': 'Stopping…',
   'hub.note.started': 'Program started.',
   'hub.note.stopped': 'Program stopped.',
+  'hub.note.uploaded': 'Program sent to slot {slot}, not started.',
+  'hub.note.uploadedNoSlot': 'Program sent, not started.',
   // The firmware keeps a program running when Bluetooth drops: cited in src/hooks/useHubRunner.ts.
   'hub.note.lostRunning':
     'Connection lost. The program keeps running on the hub: press the hub’s centre button to stop it (that is the stop button unless the program changed it).',

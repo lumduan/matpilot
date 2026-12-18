@@ -197,6 +197,13 @@ const PICTURES = {
       <circle cx="8" cy="8" r="2.25" />
     </>
   ),
+  /** A tray with an arrow going up: send the program to the hub without running it. */
+  upload: (
+    <>
+      <path d="M1.75 9.5v4.25h12.5V9.5" />
+      <path d="M8 10.25v-8.5M4.75 5 8 1.75 11.25 5" />
+    </>
+  ),
   /** A box with an arrow going in: a backup of everything (ADR 0031). */
   backup: (
     <>
