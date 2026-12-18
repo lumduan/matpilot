@@ -5,213 +5,30 @@
  * crafted block id changes nothing; hats with nothing under them, "repeat forever" and the line
  * table. Every marked file compiles with the real compiler, as every test program does.
  */
-import * as Blockly from 'blockly/core';
 import { pythonGenerator } from 'blockly/python';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { compilePython } from '@/lib/pybricks/compiler';
-import { NO_HINTS } from './fields/hints';
 import { FUNCTION_BLOCKS } from './functions';
 import { generateTabs, type GenerateOptions } from './generator';
-import { DEVICES, type DeviceType, type PortName } from './pybricks';
-import { loadWorkspace, registerBlocks } from './register';
+import { registerBlocks } from './register';
 import { SHARED_BLOCKS, SHARED_VARIABLE_TYPE } from './shared';
-import {
-  CONTROL_CONTENTS,
-  LIGHT_CONTENTS,
-  OPERATOR_CONTENTS,
-  SOUND_CONTENTS,
-  conditionsFlyout,
-  controllerFlyout,
-  motorsFlyout,
-  movementFlyout,
-  sensorsFlyout,
-} from './simple-toolbox';
 import { STEP_CALL, isStepMarkerLine, plainLine, withoutStepMarkers } from './steps';
-import { MAIN_TAB_ID, linkTab, type ProgramTab } from './tabs';
+import { type ProgramTab } from './tabs';
 import { TASKS_BLOCK } from './tasks';
 import { WHEN_BLOCK } from './events';
 import {
-  inputFlyout,
-  outputFlyout,
-  staticToolboxBlocks,
-  type FlyoutItem,
-  type ToolboxState,
-} from './toolbox';
-
-type State = Record<string, unknown>;
-
-const num = (value: number) => ({ shadow: { type: 'math_number', fields: { NUM: value } } });
-
-function chain(blocks: State[]): State | undefined {
-  return blocks.reduceRight<State | undefined>(
-    (next, block) => (next ? { ...block, next: { block: next } } : block),
-    undefined,
-  );
-}
-
-const DEVICE_LIST: { type: DeviceType; id: string; name: string; port: PortName }[] = [
-  { type: 'Motor', id: 'd-arm', name: 'arm', port: 'C' },
-  { type: 'ColorSensor', id: 'd-eye', name: 'eye', port: 'D' },
-  { type: 'UltrasonicSensor', id: 'd-sonar', name: 'sonar', port: 'E' },
-  { type: 'ForceSensor', id: 'd-button', name: 'button', port: 'F' },
-];
-
-const TOOLBOX_STATE: ToolboxState = {
-  devices: DEVICE_LIST.map((device) => ({
-    type: device.type,
-    variableId: device.id,
-    name: device.name,
-    port: device.port,
-  })),
-  variableNames: {
-    Motor: ['arm'],
-    ColorSensor: ['eye'],
-    UltrasonicSensor: ['sonar'],
-    ForceSensor: ['button'],
-  },
-  hasSetupBlock: true,
-};
-
-const SETUP: State = {
-  type: 'mp_setup',
-  x: 400,
-  y: 0,
-  inputs: {
-    DEVICES: {
-      block: chain(
-        DEVICE_LIST.map((device) => ({
-          type: DEVICES[device.type].setupBlock,
-          fields: { VAR: { id: device.id }, PORT: device.port },
-        })),
-      ),
-    },
-  },
-};
-
-const DEVICE_VARIABLES = DEVICE_LIST.map((device) => ({
-  name: device.name,
-  id: device.id,
-  type: device.type,
-}));
-
-interface TabSpec {
-  readonly name: string;
-  readonly program?: State[];
-  readonly blocks?: State[];
-  readonly variables?: State[];
-  /** Main without the "set up" block and its devices. */
-  readonly bare?: boolean;
-}
-
-const opened: Blockly.Workspace[] = [];
-
-function openProgram(specs: TabSpec[]): ProgramTab[] {
-  const program: ProgramTab[] = [];
-  for (const [index, spec] of specs.entries()) {
-    const workspace = new Blockly.Workspace();
-    opened.push(workspace);
-    program.push({
-      id: index === 0 ? MAIN_TAB_ID : `tab-${spec.name}`,
-      name: spec.name,
-      workspace,
-    });
-    linkTab(workspace, () => program, null);
-  }
-  for (const [index, spec] of specs.entries()) {
-    const body = chain(spec.program ?? []);
-    const blocks = [
-      ...(index === 0
-        ? [
-            { type: 'mp_program', x: 0, y: 0, ...(body ? { next: { block: body } } : {}) },
-            ...(spec.bare ? [] : [SETUP]),
-          ]
-        : []),
-      ...(spec.blocks ?? []),
-    ];
-    const state = {
-      blocks: { languageVersion: 0, blocks },
-      variables: [...(spec.bare ? [] : DEVICE_VARIABLES), ...(spec.variables ?? [])],
-    };
-    if (index === 0) loadWorkspace(program[index]!.workspace, state);
-    else Blockly.serialization.workspaces.load(state, program[index]!.workspace);
-  }
-  return program;
-}
-
-const inIf = (block: State): State => ({
-  type: 'controls_if',
-  inputs: {
-    IF0: { block: { type: 'logic_boolean', fields: { BOOL: 'TRUE' } } },
-    DO0: { block },
-  },
-});
-
-/** Statement blocks from a flyout; value blocks are printed (as ./from-python/tab.test.ts). */
-function asStatements(items: readonly FlyoutItem[]): State[] {
-  const out: State[] = [];
-  for (const item of items) {
-    if (item.kind !== 'block') continue;
-    const { kind: _kind, ...state } = item;
-    void _kind;
-    const type = String(state.type);
-    if (
-      ['mp_setup', 'mp_program', WHEN_BLOCK, FUNCTION_BLOCKS.define, FUNCTION_BLOCKS.call].includes(
-        type,
-      ) ||
-      type.startsWith('mp_setup_')
-    ) {
-      continue;
-    }
-    const block = Blockly.Blocks[type] as { init?: () => void } | undefined;
-    if (!block) continue;
-    const probe = new Blockly.Workspace();
-    const made = probe.newBlock(type);
-    const output = made.outputConnection !== null;
-    const last = !output && made.nextConnection === null;
-    probe.dispose();
-    if (output) out.push({ type: 'mp_print', inputs: { VALUE: { block: state } } });
-    else if (type === 'controls_flow_statements') {
-      out.push({ type: 'controls_repeat_ext', inputs: { TIMES: num(2), DO: { block: state } } });
-    } else if (last) out.push(inIf(state));
-    else out.push(state);
-  }
-  return out;
-}
-
-const NO_HUB = { hints: NO_HINTS, movement: null };
-const toolboxGroups = (): FlyoutItem[][] => [
-  outputFlyout(TOOLBOX_STATE),
-  inputFlyout(TOOLBOX_STATE),
-  movementFlyout(NO_HUB),
-  motorsFlyout(NO_HUB),
-  sensorsFlyout(NO_HUB),
-  conditionsFlyout(NO_HUB),
-  controllerFlyout(NO_HUB),
-  [...LIGHT_CONTENTS],
-  [...SOUND_CONTENTS],
-  [...CONTROL_CONTENTS],
-  [...OPERATOR_CONTENTS],
-  staticToolboxBlocks(),
-];
-
-/** The blocks that run as statements: every block with a previous or next connection that runs. */
-function statementBlocks(program: ProgramTab[]): { tabId: string; id: string; type: string }[] {
-  return program.flatMap((tab) =>
-    tab.workspace
-      .getAllBlocks(false)
-      .filter(
-        (block) =>
-          !block.isShadow() &&
-          block.isEnabled() &&
-          block.outputConnection === null &&
-          block.type !== 'mp_setup' &&
-          !block.type.startsWith('mp_setup_') &&
-          // Only blocks that run: under a hat (a loose stack does not run).
-          ['mp_program', WHEN_BLOCK, FUNCTION_BLOCKS.define].includes(block.getRootBlock().type),
-      )
-      .map((block) => ({ tabId: tab.id, id: block.id, type: block.type })),
-  );
-}
+  HUB_LEFT,
+  asStatements,
+  chain,
+  disposeOpened,
+  num,
+  openProgram,
+  statementBlocks,
+  toolboxGroups,
+  whenHat,
+  type State,
+  type TabSpec,
+} from './test-programs';
 
 async function expectCompiles(name: string, code: string) {
   const outcome = await compilePython(code, { sourceName: name });
@@ -278,21 +95,7 @@ beforeEach(() => {
   vi.stubGlobal('fetch', undefined);
 });
 
-afterEach(() => {
-  for (const workspace of opened.splice(0)) workspace.dispose();
-});
-
-const whenHat = (condition: State | null, blocks: State[], y = 600): State => {
-  const next = chain(blocks);
-  return {
-    type: WHEN_BLOCK,
-    x: 0,
-    y,
-    ...(condition ? { inputs: { CONDITION: { block: condition } } } : {}),
-    ...(next ? { next: { block: next } } : {}),
-  };
-};
-const HUB_LEFT: State = { type: 'mp_hub_button', fields: { BUTTON: 'LEFT' } };
+afterEach(() => disposeOpened());
 
 describe('the marked copy of every toolbox block (ADR 0028, 18a)', () => {
   it('is the plain Python less its markers, in a program without run_task', async () => {

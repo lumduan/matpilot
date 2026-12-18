@@ -12,6 +12,9 @@
   - **A clickable mockup comes first,** as it did for ADR 0021 ("เห็นด้วย"). It is built, with
     two example LEGO models ("The mockup and the example models", below). Its findings are
     recorded here once the maintainer has tried it.
+  - **Amended 2026-12-18:** after a research report on carrying an object, the maintainer decided
+    to add the tipping check with a load ("ทำ", "do it"). See "Tipping with a load: the support
+    triangle" below.
 - Date: 2026-11-29; accepted 2026-11-30
 - Builds on: [ADR 0016](0016-robots-and-mats.md) (running a program on a mat: the engine, the
   sensors, how sure a run is) and [ADR 0017](0017-lego-part-builder.md) (a robot from its LEGO®
@@ -969,6 +972,8 @@ The words for the example robot (`claw-bot.ldr`):
 is 21 mm behind the wheels' axle, 1.4 mm to the right and 52 mm up: it stands on its wheels and the
 ball caster. Only stopping (or starting backward) faster than 3982 mm/s² tips it forward onto
 claw-right.ldr and claw-left.ldr: 5.4 times its drive base's 733 mm/s²." See [The example robot, made sturdy](#the-example-robot-made-sturdy-2026-12-03).
+➡️ Since 2026-12-18 the note has a line each for stopping, starting and turning, and a load: see
+[Tipping with a load](#tipping-with-a-load-the-support-triangle-2026-12-18), which quotes it.
 
 And for the robot as the maintainer first built it (`fixtures/claw-bot-tipped.ldr`, kept for the
 tests):
@@ -1010,9 +1015,12 @@ tests):
 - Each part is its box: a box's corner can touch the floor a little sooner than the real part's
   round end would.
 - The weights are published figures at each box's middle, and a model has no cables.
-- Turning: a sharp turn pushes the weight sideways, and that is not checked.
+- Turning: a sharp turn pushes the weight sideways, and that is not checked. ➡️ Checked since
+  2026-12-18, at the drive base's own speed and turn rate, on the support triangle: see
+  [Tipping with a load](#tipping-with-a-load-the-support-triangle-2026-12-18).
 - A sudden stop: a program that brakes at once slows the robot faster than its drive base's rate.
-- Slopes, bumps, and pushing or carrying something.
+- Slopes, bumps, and pushing or carrying something. ➡️ Carrying is counted since 2026-12-18 (the
+  note's With a load, same section); slopes, bumps and pushing are not.
 
 The robot on the floor is the test: check 27 in `docs/compatibility.md`.
 
@@ -1478,6 +1486,250 @@ The maintainer's decisions the same day:
   the ball caster keep the file's.
 - The Learn levels' thumbnails (`public/learn-thumbs/`) and the Docs' pictures of the robot still
   show the robot before; retake them when this version is accepted.
+
+## Amendment (2026-12-18): the claw robot's moving parts, filled in
+
+**What happened.** On 2026-12-18 the maintainer made their claw robot on the Robots page from
+MatPilot's own model, claw-bot.ldr, through **Open the LEGO model…**. Its **Moving parts** started
+at "Nothing (it does not move)", as every model's did, so the claw did not move in a run on the
+mat until the fingers were set by hand. The course's robot (`src/lib/learn/course-robot.ts`) and
+the Robots page's example have them (`COURSE_MOVING`), but a child loading the same file did not.
+
+**Decision** (decision 5 of the five the maintainer approved that day; decisions 1 to 4 are
+[ADR 0016's amendment](0016-robots-and-mats.md#amendment-2026-12-18-the-robot-a-program-is-for-after-a-real-robot-drove-backward)):
+when the model is MatPilot's claw robot, the dialog fills in its moving parts: `claw-right.ldr`
+turned by the claw's motor, about its y axis, ratio 1, and `claw-left.ldr` by the same motor,
+ratio −1, the values of `COURSE_MOVING`. "The claw's motor" is the one motor that does not drive
+a wheel ("Motor 1"), on whatever port the child gives it: the fingers follow that port until the
+child changes a finger. A note under the heading says they were filled in. The child can still
+change them, and Nothing then stays for the rest of the dialog.
+
+**How it is recognised** (`courseClawMoving` in `src/lib/learn/course-robot.ts`): the model places
+both finger submodels by those names (claw-bot.ldr and claw-bot-parking.ldr do) and has exactly
+one motor besides the wheels. Any other model starts at Nothing, as before. A robot whose model
+already has moving parts keeps its own.
+
+**Decided while building:** the robot keeps no "Nothing" of its own (an empty list is not
+stored), so a child who set both fingers to Nothing and pressed **Use these numbers** sees them
+filled in again the next time the dialog opens on that model.
+
+**Tests:** `src/lib/learn/course-robot.test.ts` (claw-bot.ldr on the port given, the parking
+robot, the dialog's first port for Motor 1 kept by **Use these numbers**, and none for the
+driving base, a renamed finger or no port); `scripts/e2e/blocks_robot.py` opens claw-bot.ldr in
+the dialog, sees both fingers on Motor 1's port, moves Motor 1 to F and sees them follow, keeps
+them with **Use these numbers**, and sees another model start at Nothing. The Docs' picture
+`robots-moving` shows the filled-in claw and its note.
+
+## Tipping with a load: the support triangle (2026-12-18)
+
+The maintainer asked how carrying an object changes a LEGO robot's tipping, grip and odometry,
+and had it researched. On 2026-12-18, after reading the report, they decided: "add the tipping
+check to MatPilot" ("ทำ", "do it").
+
+The report and its runnable code are on the NAS, outside this repository:
+`/mnt/downloads/matpilot/research/carrying-physics-2026-12-18/` (`report.md`, and `tipcheck.py`
+for the closed form). Every number below is either the report's own or computed by MatPilot and
+checked in `src/lib/ldraw/balance.test.ts`; which one is said each time.
+
+### What the report found
+
+From the report, its sections 1 and 3:
+
+- **With a ball caster the robot stands on a triangle:** its two wheels' contacts and the
+  caster's. The textbook sideways limit, g × (half the axle track) ÷ height, ignores that, and says
+  too much by up to a third (33 %) for its made-up robot.
+- **Stopping is the risk, forward.** Its made-up robot (800 g, its weight 45 mm up, track 112 mm,
+  the caster 80 mm behind; its weight 20 mm behind the axle ASSUMED) holding 150 g 80 mm ahead:
+  its weight moves from 20 to 4.2 mm behind the axle, and the deceleration that tips it falls
+  from 4.36 m/s² (no object) to 0.97 m/s² (object 30 mm up) and 0.73 m/s² (object 120 mm up).
+  Pybricks' drive base stops at 0.733 m/s² by default, so the raised object tips it at every
+  normal stop.
+- **Turns are not a risk at Pybricks' speeds:** sideways tipping needs at least 9.15 m/s², and on
+  a 100 mm turn at least 0.9 m/s; the drive base's top speed is 0.49 m/s.
+- **Slowing down is negligible:** each drive motor needs about 1 to 1.6 N·cm (against the large
+  motor's 8 N·cm best efficiency and 25 N·cm stall, the sheets in "The motors' official figures"
+  above), with a rolling resistance the report had to ASSUME.
+- Its recommendation: no new engine; extend `balance.ts` with the support-polygon check and count
+  a carried object's weight in the robot's.
+
+The method is the report's section 1.2, from three papers it cites (checked there through
+Crossref):
+
+- the support polygon and its margin: McGhee & Frank 1968,
+  https://doi.org/10.1016/0025-5564(68)90090-4;
+- tipping under acceleration, the zero-moment point: Vukobratović & Borovac 2004,
+  https://doi.org/10.1142/S0219843604000083;
+- the general force-angle form for mobile manipulators: Papadopoulos & Rey 1996,
+  https://doi.org/10.1109/ROBOT.1996.509185.
+
+The report checked its closed form against pymunk, planck.js, PyBullet and MuJoCo with stiff
+contacts (within 0.5 %), and against Rapier, MatPilot's engine (−3.5 % to +7.7 %, needing tuning);
+its section 3.8.
+
+### What is built
+
+`src/lib/ldraw/balance.ts`, in the ROBOT frame (x forward, y left, z up, mm):
+
+- **The support:** the drive wheels where their tyres touch the floor, across their width (the
+  outer edge of each tyre, as the standing check always took it), and every part on the floor (a
+  ball caster's ball at one point). Seen from above, their convex hull. With two wheels and a
+  ball caster it is the report's triangle; its margin is how far the point under the weight is
+  from the nearest edge.
+- **What tips it:** a change of speed a moves the zero-moment point from P, the point under the
+  weight, to P − (h ÷ g) a, h the weight's height. Along a direction u the robot tips at
+  **g × D(u) ÷ h**, D(u) being how far the support's edge is from P in the direction −u. So:
+  - **stopping (or starting backward)** tips it forward over its wheels at g × (how far its
+    weight is behind the axle) ÷ h, the figure the note has given since 2026-12-03, or over a part
+    on the floor ahead when there is one;
+  - **starting forward (or stopping while backing up)** tips it backward, over the ball caster's
+    edges;
+  - **sideways**, over the edge from a wheel to the caster: less than g × (half the track) ÷ h
+    whenever the weight is ahead of the caster.
+- **A turn at the drive base's own rates:** a differential drive turns about a point C on its axle
+  line, so its weight is pushed towards C at **ω² × |C − P|** (ω in radians per second). Driving
+  at its straight speed v while turning at its turn rate ω is a turn of radius v ÷ ω from the
+  axle's middle (there, v × ω = v² ÷ radius); spinning on the spot turns about the axle's middle,
+  ω² × (the weight's distance from it). The note takes the worst of a left curve, a right curve
+  and a spin, and compares that push with what tips the robot in its direction. The fastest
+  steady speed on a turn of radius R is R × √(what tips it ÷ |C − P|) (`turnSpeedLimit`), and the
+  fastest spin √(what tips it ÷ |P|) (`spinRateLimit`), as `tipcheck.py` has them.
+- **The rates it is weighed against** are the robot's as the Robots page has them
+  (`src/lib/robots/motion.ts`, cited there): the firmware's defaults or the speeds typed in. With
+  56 mm wheels and SPIKE's large motors, 733 mm/s², 195 mm/s and 167 °/s. The report also read
+  that `drive()` uses the same acceleration
+  ([control.c#L716-L722](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/src/control.c#L716-L722)),
+  and that `stop()` and `brake()` hand a coast or a brake straight to the motors, with no ramp
+  ([drivebase.c#L408-L430](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/src/drivebase.c#L408-L430),
+  [pb_type_drivebase.c#L314-L326](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/robotics/pb_type_drivebase.c#L314-L326)),
+  so they can stop harder than the drive base's rate; how much harder is UNVERIFIED (the report,
+  section 6).
+- **A load:** its weight, how far its middle is ahead of the wheels' axle (behind: below 0), how
+  high above the floor, and how far to the left (right: below 0). It is added to the robot's
+  weight at its middle (`withLoad`): the robot and the load are one rigid body, as in the report.
+  Then everything above is worked out again: a load can make the robot lean forward onto its
+  claw, or tip past its caster.
+- **Warning:** as since 2026-12-03, a line warns when its change of speed tips the robot, or is
+  more than half of what does ("Why more than half warns", above). Each warning ends with what
+  helps: carry the load lower or nearer the wheels' axle; move heavy parts back (or forward), or
+  the wheels; stop (or start) more gently, below half of what tips it, which no block sets (in
+  Python, `robot.settings(straight_acceleration=…)`, cited in `src/lib/blocks/pybricks.ts`); for a
+  turn, turn or drive more slowly, which “set movement speed” does (it sets the straight speed and
+  the turn rate, not the acceleration: `src/lib/robots/drive-program.ts`, cited there).
+
+### On the page
+
+In the LEGO model dialog the **Balance** line now has its sentence (where the weight is, what it
+stands on) and, for a robot that stands, three lines: **stopping**, **starting** and **turning**,
+each against its drive base's own; a line that warns is marked, and **What helps** follows. Under
+them, **With a load**: four boxes (its weight in g; ahead of the wheels' axle, its middle above
+the floor, to the left, in mm) and **No load**. The note changes as the boxes are typed; the
+drawings mark the load with a small square and move the weight's mark with it. The note is in the
+word tables (`balance.*`), so it is Thai in Thai (docs/translation/thai.md, "The balance note").
+
+For the example claw robot (`claw-bot.ldr`), computed and tested here:
+
+> Balance: Its weight is 20 mm behind the wheels' axle, 1.3 mm to the right and 52 mm up: it
+> stands on its wheels and the ball caster.
+>
+> - Stopping (or starting backward): 3837 mm/s² tips it forward onto claw-right.ldr and
+>   claw-left.ldr, 5.2 times its drive base's 733 mm/s².
+> - Starting forward (or stopping while backing up): 10879 mm/s² tips it backward over the ball
+>   caster, 14.8 times its drive base's 733 mm/s².
+> - Turning: driving at 195 mm/s while turning at 167°/s (a turn of 67 mm radius) pushes its
+>   weight at 605 mm/s²; 7241 mm/s² would tip it over to the right, 11.9 times as much.
+
+### Kept with the robot
+
+The load is kept with the robot's LEGO model, `RobotModel.load`, beside its moving parts: in this
+browser's storage, in robot files and GitHub saves (`robotRecord`), and in a backup (ADR 0031),
+each read back by `readModel`, which drops a load with a value missing or out of its limits. A
+program's copy of its robot (`robotData`) leaves it out, as it leaves out the model. Robot files
+stay **version 2**: unlike moving parts, a load changes no run (a run on a mat is kinematic, D7),
+so a MatPilot from before reads the file and only leaves the load out, where a version 3 would
+have refused the whole file. The load is set in the dialog and kept when **Use these numbers** is
+pressed, as the ports and moving parts are.
+
+### What changes in what MatPilot reads
+
+Computed and tested here (`balance.test.ts`), for the example claw robot (471.6 g, its weight
+20.4 mm behind the axle, 1.3 mm right, 52.2 mm up; the caster's ball 80 mm behind; 56 mm wheels,
+14 mm wide, 112 mm apart):
+
+|                                              | Before                 | Now                                               |
+| -------------------------------------------- | ---------------------- | ------------------------------------------------- |
+| Stopping tips it forward at                  | 3837 mm/s² (5.2 times) | the same                                          |
+| Starting forward tips it backward at         | not given              | 10879 mm/s² (14.8 times), over the ball caster    |
+| Sideways                                     | not checked            | 9072 mm/s² to the left, 8567 mm/s² to the right   |
+| A turn at 195 mm/s and 167 °/s               | not checked            | pushes 605 mm/s²; 7241 mm/s² tips it (11.9 times) |
+| Its 40 g parcel lifted 78 mm ahead, 30 mm up | not counted            | stopping tips it at 2473 mm/s² (3.3 times)        |
+| 120 g held 60 mm ahead, 80 mm up             | not counted            | 696 mm/s²: every stop tips it                     |
+| The same, 30 mm up                           | not counted            | 844 mm/s²: stands, less than twice                |
+| 150 g held 80 mm ahead, 120 mm up            | not counted            | it leans forward about 5° onto its fingers        |
+
+The report's own figures for the same robot (its Table 6) used its weight as the robot was before
+2026-12-17 (21.3 mm behind, 52.4 mm up) and a tyre as a line in its middle (56 mm out, not 63):
+3.99 m/s² to stop (5.44 times), 7.43 m/s² sideways, 799 mm/s on a 100 mm turn. The tests give
+the same from the same inputs. The parcel in the course is dragged, not lifted (above), so the
+lifted rows are hypothetical, as the report says.
+
+### What it leaves out
+
+From the report (its sections 1.3, 3.2 and 3.7), and in the note's own words where it says so:
+
+- **Short stops need more:** the closed form takes each change of speed as lasting long enough.
+  In pymunk a stop of 45 ms needed 21 % more than the formula (report, 3.2). So the note errs
+  on the safe side for short moves.
+- **`stop()` and `brake()`:** not ramped (above); how hard they stop is not known, and not checked.
+- **The weight's place is a few millimetres uncertain:** box middles and published weights, no
+  cables. In the report, 1 mm of the weight's place moved the raised case's limit by 24 %, and
+  mesh centroids instead of box middles moved the example robot's weight 1.6 mm forward and its
+  stopping limit 10 % down (3.99 to 3.60 m/s²). The "more than half" warning is for this.
+- **A tyre** touches along its width, taken out to its outer edge; the report took the tyre's
+  middle line, which says a few mm less sideways.
+- **The load is typed in:** arm angles do not move the weight, and a claw that lifts in a run
+  does not add its catch (the report's step 2, below).
+- **A turn's own start and stop** (its turn acceleration) and the straight start of a curve are
+  not added to the turn's push.
+- **Slipping:** braking tips the robot before its wheels slide only if the tyre's friction is more
+  than (how far behind) ÷ height (report, 1.2, item 5); tyre friction on a mat is not known
+  (report, 6), so the note does not say which comes first.
+- Slopes and bumps.
+
+The robot on the floor is the test: check 27 in `docs/compatibility.md`, and check 43 for a load.
+
+### How it is checked
+
+`src/lib/ldraw/balance.test.ts`:
+
+- **The report's tables, from its own inputs:** for the made-up robot (wheels 0 mm wide, as the
+  report counts them), each case's margin, stopping limit, times the drive base, starting limit,
+  sideways limit, fastest speed on 100 and 300 mm turns and fastest spin (its Tables 1 and 2:
+  20.0 / 4.2 / 4.2 mm; 4.36 / 0.97 / 0.73 m/s²; 5.95 / 1.32 / 0.99; 13.08 / 17.43 / 13.08 m/s²;
+  9.15 / 12.20 / 9.15 m/s²; 896 / 1089 / 943 and 1620 / 1904 / 1649 mm/s; 1465 / 3687 / 3193 °/s),
+  the safe halves of its brief table, the textbook sideways figure (12.20 / 12.88 / 9.66 m/s², a
+  third more than the triangle's with no object), and its Table 6 for the claw robot;
+- **the claw robot today**, its support (the ball and the tyres' outer corners), each limit and
+  its words in English, the turn's push worked out by hand (ω² × |C − P|, and v × ω = v² ÷ r at
+  the axle's middle), and with loads: the parcel lifted, 120 g ahead and high, 150 g that makes it
+  lean, a load behind (surer stops, less sure starts) and one far behind that tips it past the
+  caster, and one to the side;
+- **edge cases:** no caster (it leans, with or without a load), something on the floor both ways
+  (it tips forward only over what is ahead), and a load read back with a value missing or out of
+  its limits;
+- the Thai words for a lean, a load and what helps.
+
+`src/lib/robots/profile.test.ts` and `src/lib/backup/backup.test.ts` read a load back from a robot
+file (still version 2) and a backup.
+
+### Not built
+
+- **The report's step 2:** working the weight out again during a run, when a claw lifts something
+  or an arm turns, and marking "would tip here" in the run's review. The course's claw drags its
+  parcel, so nothing in the course lifts yet.
+- **Its step 3:** a dynamic robot in Rapier (pitching, tipping, slipping), which needs tuning first
+  (report, 3.5), and which D7 left kinematic.
+- **A block that sets the straight acceleration:** none today; "Stop more gently" names the Python.
+- **Check 43** on the real robot is the maintainer's.
 
 ## Consequences (as accepted)
 

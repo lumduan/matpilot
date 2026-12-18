@@ -2,7 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { useWords } from '@/hooks/useLocale';
-import type { FloorTouch, ModelBalance } from '@/lib/ldraw/balance';
+import type { FloorTouch, Load, ModelBalance } from '@/lib/ldraw/balance';
 import type { Vec3 } from '@/lib/ldraw/model';
 import {
   partTag,
@@ -62,6 +62,20 @@ function WeightMark({ at, size, warn }: { at: Point; size: number; warn: boolean
   );
 }
 
+/** What the robot carries (ADR 0020, 2026-12-18): a small square at its middle. */
+function LoadMark({ at, size }: { at: Point; size: number }) {
+  return (
+    <rect
+      className="model-load-mark"
+      x={at.x - size}
+      y={at.y - size}
+      width={size * 2}
+      height={size * 2}
+      data-testid="model-load-mark"
+    />
+  );
+}
+
 /** A small triangle pointing up at a point on the floor (the side view): something touches it. */
 function TouchMark({ x, size }: { x: number; size: number }) {
   return <path className="model-touch" d={`M ${x} 0 l ${-size * 0.6} ${size} h ${size * 1.2} z`} />;
@@ -89,9 +103,12 @@ function View({
   depth,
   extras,
   tags,
+  also = [],
 }: {
   robot: ModelRobot;
   title: string;
+  /** More points the drawing must show (ROBOT frame, mm): a load held outside the parts. */
+  also?: readonly Vec3[];
   /** From the ROBOT frame (mm) to the drawing (x right, y down). */
   project: (p: Vec3) => Point;
   /** Drawn later when larger: what is in front in this view. */
@@ -102,7 +119,7 @@ function View({
   const shapes = robot.parts
     .map((part) => ({ part, points: hull(part.corners.map(project)) }))
     .sort((p, q) => ORDER[p.part.kind] - ORDER[q.part.kind] || depth(p.part) - depth(q.part));
-  const all = shapes.flatMap((shape) => shape.points);
+  const all = [...shapes.flatMap((shape) => shape.points), ...also.map(project)];
   const minX = Math.min(...all.map((p) => p.x), 0);
   const maxX = Math.max(...all.map((p) => p.x), 0);
   const minY = Math.min(...all.map((p) => p.y), 0);
@@ -160,15 +177,21 @@ function View({
  */
 export function ModelDrawing({
   robot,
+  balance = robot.balance,
+  load = null,
   warn = false,
 }: {
   robot: ModelRobot;
+  /** Its balance as shown, when not the model's own: with a load (src/lib/ldraw/balance.ts). */
+  balance?: ModelBalance | null;
+  /** What it carries: drawn as a small square, its weight counted in `balance`. */
+  load?: Load | null;
   /** Its balance needs a look (./ModelDialog.tsx): the weight's mark is drawn in the warning colour. */
   warn?: boolean;
 }) {
   const words = useWords();
   const halfTrack = robot.wheels.trackMm / 2;
-  const balance: ModelBalance | null = robot.balance;
+  const loadAt: Vec3[] = load ? [[load.aheadMm, load.leftMm, load.upMm]] : [];
   const weight = balance?.weight ?? null;
   const tipsOnto =
     balance?.state === 'leans'
@@ -184,6 +207,7 @@ export function ModelDrawing({
         project={(p) => ({ x: -p[1], y: -p[0] })}
         depth={(part) => Math.max(...part.corners.map((c) => c[2]))}
         tags
+        also={loadAt}
         extras={(font) => (
           <>
             <line className="robot-axle" x1={-halfTrack} y1={0} x2={halfTrack} y2={0} />
@@ -192,6 +216,7 @@ export function ModelDrawing({
               className="robot-front"
               d={`M 0 ${-robot.body.lengthMm + robot.body.axleFromBackMm - font * 2.2} l ${-font * 0.7} ${font} h ${font * 1.4} z`}
             />
+            {load && <LoadMark at={{ x: -load.leftMm, y: -load.aheadMm }} size={font * 0.45} />}
             {weight && (
               <WeightMark at={{ x: -weight.yMm, y: -weight.xMm }} size={font * 0.6} warn={warn} />
             )}
@@ -204,6 +229,7 @@ export function ModelDrawing({
         project={(p) => ({ x: p[0], y: -p[2] })}
         depth={(part) => -Math.min(...part.corners.map((c) => c[1]))}
         tags={false}
+        also={loadAt}
         extras={(font) => (
           <>
             <line
@@ -221,6 +247,7 @@ export function ModelDrawing({
               </>
             )}
             {tipsOnto && <TipMark touch={tipsOnto} size={font * 0.45} />}
+            {load && <LoadMark at={{ x: load.aheadMm, y: -load.upMm }} size={font * 0.45} />}
             {weight && (
               <>
                 <line
@@ -258,6 +285,14 @@ export function ModelDrawing({
               <WeightMark at={{ x: 0, y: 0 }} size={5} warn={warn} />
             </svg>{' '}
             {words('model.key.weight')}
+          </li>
+        )}
+        {load && (
+          <li>
+            <svg className="model-key-mark" viewBox="-7 -7 14 14" aria-hidden="true">
+              <rect className="model-load-mark" x={-4} y={-4} width={8} height={8} />
+            </svg>{' '}
+            {words('model.key.load')}
           </li>
         )}
         {balance?.state === 'stands' && (

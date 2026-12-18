@@ -53,6 +53,15 @@ export const EN = {
   'blocks.status.problems': 'Fix the problems above to run the program.',
   'blocks.status.ports': 'Plug in what the program needs, or change its ports, to run it.',
   'blocks.status.ready': 'Ready. Press Run to send the program to the hub.',
+  'blocks.status.uploaded': 'Sent, not started: press the hub’s centre button to run it.',
+  // Upload only, beside Run (the maintainer's ask of 2026-12-18).
+  'blocks.upload': 'Upload',
+  'blocks.uploadTitle':
+    'Send the program to the hub without running it. It waits in the hub’s selected slot: press the hub’s centre button to run it.',
+  'blocks.uploaded': 'Sent to slot {slot} of the hub. Press the hub’s centre button to run it.',
+  'blocks.uploadedOf':
+    'Sent to slot {slot} of {slots} on the hub. Press the hub’s centre button to run it.',
+  'blocks.uploadedNoSlot': 'Sent to the hub. Press the hub’s centre button to run it.',
   'blocks.status.connect': 'Connect a hub to run the program.',
   'blocks.updateBlocks': 'Update blocks',
   'blocks.updating': 'Updating…',
@@ -124,6 +133,41 @@ export const EN = {
   'blocks.robot.keep': 'Keep',
   'blocks.robot.make': 'Make one',
   'blocks.robot.blocksWinShort': 'blocks win',
+  // The ports the program will use, beside the Robot choice; the offer of a robot, and the
+  // question before Run (ADR 0016, amendment of 2026-12-18; RobotPicker.tsx, RobotAsk.tsx).
+  'blocks.ports.label': 'The ports this program uses',
+  'blocks.ports.wheels': 'Wheels: left {left}, right {right}',
+  'blocks.ports.fromRobot': 'from the robot',
+  'blocks.ports.fromBlocks': 'from “set movement motors”',
+  'blocks.ports.fromDefault': 'MatPilot’s default',
+  'blocks.ports.robotTitle':
+    'The robot “{name}” has its wheels on left {left}, right {right}. The other ports are the ones on the blocks.',
+  'blocks.ports.blocksTitle':
+    'The “set movement motors” block in this program puts the wheels on left {left}, right {right}.',
+  'blocks.ports.defaultTitle':
+    'This program has no robot, so its wheels are on MatPilot’s default ports: left {left}, right {right}. A robot wired another way drives the wrong way. Choose your robot.',
+  'blocks.ports.color': 'colour {ports}',
+  'blocks.ports.distance': 'distance {ports}',
+  'blocks.ports.force': 'touch {ports}',
+  'blocks.ports.motor': 'motor {ports}',
+  'blocks.ports.notOnRobot': 'The robot “{name}” has no {device} on port {port}.',
+  'blocks.ports.device.color': 'colour sensor',
+  'blocks.ports.device.distance': 'distance sensor',
+  'blocks.ports.device.force': 'touch sensor',
+  'blocks.ports.device.motor': 'motor',
+  'blocks.offer.noRobot':
+    'This program has no robot, so its wheels are on MatPilot’s default ports, left {left} and right {right}.',
+  'blocks.offer.noRobotBlocks': 'This program has no robot.',
+  'blocks.offer.useOne': 'Use “{name}”?',
+  'blocks.offer.useWhich': 'Which robot is it for?',
+  'blocks.offer.use': 'Use {name}',
+  'blocks.offer.notNow': 'Not now',
+  'blocks.ask.title': 'Which robot is this program for?',
+  'blocks.ask.text':
+    'This program has no robot. Choose the robot it is for, and it uses that robot’s ports. Nothing goes to the hub until you choose.',
+  'blocks.ask.robotPorts': 'wheels: left {left}, right {right}',
+  'blocks.ask.none': 'No robot (MatPilot’s default ports {left} and {right})',
+  'blocks.ask.noneBlocks': 'No robot (ports {left} and {right}, from “set movement motors”)',
   // The controller pane (ControllerPanel.tsx).
   'blocks.pad.idle': 'Run the program: the controller moves here while it runs.',
   'blocks.pad.searching': 'Looking for the controller (the hub light blinks blue)…',
@@ -541,6 +585,8 @@ export const EN = {
   'hub.program.stopping': 'Stopping…',
   'hub.note.started': 'Program started.',
   'hub.note.stopped': 'Program stopped.',
+  'hub.note.uploaded': 'Program sent to slot {slot}, not started.',
+  'hub.note.uploadedNoSlot': 'Program sent, not started.',
   // The firmware keeps a program running when Bluetooth drops: cited in src/hooks/useHubRunner.ts.
   'hub.note.lostRunning':
     'Connection lost. The program keeps running on the hub: press the hub’s centre button to stop it (that is the stop button unless the program changed it).',
@@ -1314,6 +1360,97 @@ export const EN = {
   'model.weightKept': 'The robot keeps its weight, {g} g, as typed on the Robots page.',
   'model.balance': 'Balance:',
   'model.balanceWarn': 'Balance: check it.',
+  'model.load': 'With a load',
+  'model.loadHint':
+    'What the robot carries, such as a claw’s catch: its weight and where its middle is. The balance above counts it, and the robot keeps it when you use these numbers.',
+  'model.loadMass': 'Its weight',
+  'model.loadAhead': 'Ahead of the wheels’ axle',
+  'model.loadUp': 'Its middle above the floor',
+  'model.loadLeft': 'To the left (right: below 0)',
+  'model.loadMissing': 'Type its weight, how far ahead and how high, to count it.',
+  'model.loadClear': 'No load',
+  'balance.part.ballCaster': 'ball caster',
+  'balance.parts.one': 'the {name}',
+  'balance.parts.many': 'the {n} {plural}',
+  'balance.parts.number': 'part {name}',
+  'balance.parts.numbers': '{n} parts {name}',
+  'balance.parts.and': '{list} and {last}',
+  'balance.parts.next': '{list}, {next}',
+  'balance.rate': '{n} mm/s²',
+  'balance.speed': '{n} mm/s',
+  'balance.turnRate': '{n}°/s',
+  'balance.grams': '{n} g',
+  'balance.where': 'Its weight is {along}{side} and {up} up',
+  'balance.whereLoaded': 'With the load, {grams} in all, its weight is {along}{side} and {up} up',
+  'balance.where.over': 'right over the wheels’ axle',
+  'balance.where.ahead': '{mm} ahead of the wheels’ axle',
+  'balance.where.behind': '{mm} behind the wheels’ axle',
+  'balance.where.left': ', {mm} to the left',
+  'balance.where.right': ', {mm} to the right',
+  'balance.falls.left': '{where}: outside what it stands on, so it would tip over to the left.',
+  'balance.falls.right': '{where}: outside what it stands on, so it would tip over to the right.',
+  'balance.falls.forward':
+    '{where}, and nothing ahead of the wheels reaches the floor, so it would fall over forward. {better}.',
+  'balance.falls.backward':
+    '{where}, and nothing behind the wheels reaches the floor, so it would fall over backward. {better}.',
+  'balance.fallsPast.forward':
+    '{where}: further ahead than {what}, so it would tip over forward. {better}.',
+  'balance.fallsPast.backward':
+    '{where}: further back than {what}, so it would tip over backward. {better}.',
+  'balance.leans.forward':
+    '{where}, and nothing ahead of the wheels touches the floor: it would lean forward about {deg}° onto {what}. {better}, or put a ball caster under the front.',
+  'balance.leans.backward':
+    '{where}, and nothing behind the wheels touches the floor: it would lean backward about {deg}° onto {what}. {better}, or put a ball caster under the back.',
+  'balance.better.forward': 'Move heavy parts back, or the wheels forward',
+  'balance.better.backward': 'Move heavy parts forward, or the wheels back',
+  'balance.better.load.forward':
+    'Carry the load nearer the wheels’ axle, move heavy parts back, or move the wheels forward',
+  'balance.better.load.backward':
+    'Carry the load nearer the wheels’ axle, move heavy parts forward, or move the wheels back',
+  'balance.stands': '{where}: it stands on its wheels and {on}.',
+  'balance.stands.ahead':
+    '{where}: it stands on its wheels and {on}, with {also} on the floor ahead too.',
+  'balance.stands.behind':
+    '{where}: it stands on its wheels and {on}, with {also} on the floor behind too.',
+  'balance.how.forwardOnto': 'forward onto {what}',
+  'balance.how.forwardOver': 'forward over {what}',
+  'balance.how.forward': 'over forward',
+  'balance.how.backwardOnto': 'backward onto {what}',
+  'balance.how.backwardOver': 'backward over {what}',
+  'balance.how.backward': 'over backward',
+  'balance.how.left': 'over to the left',
+  'balance.how.right': 'over to the right',
+  'balance.stop.ok':
+    'Stopping (or starting backward): {tip} tips it {how}, {times} times its drive base’s {rate}.',
+  'balance.stop.near':
+    'Stopping (or starting backward) at its drive base’s {rate} does not tip it {how}, but {tip} would: less than twice as much, and cables and the real parts move the weight a few millimetres. Try it on the floor.',
+  'balance.stop.tips':
+    'Stopping (or starting backward) tips it {how} every time: {tip} tips it, and its drive base slows down at {rate}.',
+  'balance.start.ok':
+    'Starting forward (or stopping while backing up): {tip} tips it {how}, {times} times its drive base’s {rate}.',
+  'balance.start.near':
+    'Starting forward (or stopping while backing up) at its drive base’s {rate} does not tip it {how}, but {tip} would: less than twice as much. Try it on the floor.',
+  'balance.start.tips':
+    'Starting forward (or stopping while backing up) tips it {how} every time: {tip} tips it, and its drive base speeds up at {rate}.',
+  'balance.turn.curve':
+    'driving at {speed} while turning at {turnRate} (a turn of {radius} radius)',
+  'balance.turn.spin': 'spinning on the spot at {turnRate}',
+  'balance.turn.ok':
+    'Turning: {turn} pushes its weight at {push}; {tip} would tip it {how}, {times} times as much.',
+  'balance.turn.near':
+    'Turning: {turn} pushes its weight at {push}, and {tip} would tip it {how}: less than twice as much. Try it on the floor.',
+  'balance.turn.tips':
+    'Turning: {turn} pushes its weight at {push}, more than the {tip} that tips it {how}.',
+  'balance.help': 'What helps: {list}',
+  'balance.help.load': 'Carry the load lower, or nearer the wheels’ axle.',
+  'balance.help.forward': 'Move heavy parts back, or the wheels forward.',
+  'balance.help.backward': 'Move heavy parts forward, or the wheels back.',
+  'balance.help.stop':
+    'Stop more gently: below {safe}, half of what tips it (in Python, robot.settings(straight_acceleration={n})).',
+  'balance.help.start':
+    'Start more gently: below {safe}, half of what tips it (in Python, robot.settings(straight_acceleration={n})).',
+  'balance.help.turn':
+    'Turn more slowly, or drive more slowly while turning: a “set movement speed” block lowers both.',
   'model.ports': 'Ports',
   'model.leftWheel': 'Left wheel: {motor}{turned}',
   'model.rightWheel': 'Right wheel: {motor}{turned}',
@@ -1354,6 +1491,8 @@ export const EN = {
   'model.gearRatio': 'Gear ratio',
   'model.whatTurns': 'What turns {name}',
   'model.nothing': 'Nothing (it does not move)',
+  'model.courseMoving':
+    'This is MatPilot’s claw robot, so its claw’s fingers are filled in: the motor on port {port} turns them. Change them if your claw is built another way.',
   'model.motorN': 'Motor {port}',
   'model.axisOf': 'The axis {name} turns about',
   'model.axisX': 'its x axis',
@@ -1389,6 +1528,7 @@ export const EN = {
   'model.key.wheel': 'Drive wheel',
   'model.key.other': 'Other parts',
   'model.key.weight': 'Its weight',
+  'model.key.load': 'The load',
   'model.key.stands': 'Stands on',
   'model.key.leans': 'Leans onto',
   'model.key.tips': 'Tips onto',
@@ -2782,6 +2922,69 @@ export const EN = {
   'keep.what.mats': 'your mats',
   'keep.what.paths': 'your path on the mat',
   'keep.what.clips': 'a lesson clip',
+
+  // --- Debug on the real hub (ADR 0036): the Blocks page's Debug button and its bar ---------
+  'debug.button': 'Debug',
+  'debug.buttonTitle': 'Run the program on the robot one block at a time, and see its values',
+  'debug.title': 'Debug on the robot',
+  'debug.cantMake': 'This program cannot be debugged on the hub. Press Run to run it as usual.',
+  'debug.sending': 'Sending the debug copy to the hub…',
+  'debug.waiting': 'Starting… the hub has not answered yet.',
+  'debug.pausedAt': 'Paused before: {block}',
+  'debug.stepping': 'Running: {block}',
+  'debug.running': 'Running without pausing: {block}',
+  'debug.runningStart': 'Running without pausing.',
+  'debug.inTab': '{tab}: {block}',
+  'debug.ended.finished': 'The program ended.',
+  'debug.ended.stopped': 'The program was stopped.',
+  'debug.ended.error': 'The program stopped with an error here: {message}',
+  'debug.ended.lost':
+    'The connection was lost. The program may still be running on the hub: its centre button stops it.',
+  'debug.ended.failed': 'The debug run did not start. The Monitor says why.',
+  'debug.lastBlock': 'The last block it reached: {block}',
+  'debug.next': 'Next',
+  'debug.nextTitle': 'Run this block, then pause before the next one',
+  'debug.continue': 'Continue',
+  'debug.continueTitle': 'Run on without pausing (Pause pauses it again)',
+  'debug.pause': 'Pause',
+  'debug.pauseTitle': 'Pause before the next block',
+  'debug.close': 'Close',
+  'debug.held': 'Paused: every motor stops and holds still until you press Next or Continue.',
+  'debug.moved':
+    'The robot was moving, so it stopped for this pause. A block that set it moving does not start it again: to watch the robot keep moving, press Continue before that block.',
+  'debug.slower':
+    'A debug run is a little slower: the hub tells the page about every block. Moves are not slowed; a fast loop, such as following a line, is.',
+  'debug.hubButton': 'The hub’s right button is Next too; its centre button stops the program.',
+  'debug.parts':
+    'When the program does several things at once, the block lit is the one the hub reached last.',
+  'debug.noSensors':
+    'When the program does several things at once, the hub does not read the sensors for this bar: only the variables are shown.',
+  'debug.skipped': 'Not read here, because the program reads it another way: {list}.',
+  'debug.more': 'More about debugging',
+  'debug.values': 'Values',
+  'debug.noValues': 'No variables or sensor readings yet.',
+  'debug.changed': 'changed',
+  'debug.sensor.reflection': 'Colour sensor {port}: light',
+  'debug.sensor.color': 'Colour sensor {port}: colour',
+  'debug.sensor.distance': 'Distance sensor {port}',
+  'debug.sensor.force': 'Touch sensor {port}: force',
+  'debug.sensorName': '{port} ({name})',
+  'debug.true': 'true',
+  'debug.false': 'false',
+  'debug.nothing': 'nothing',
+  'debug.colour.BLACK': 'black',
+  'debug.colour.BLUE': 'blue',
+  'debug.colour.BROWN': 'brown',
+  'debug.colour.CYAN': 'cyan',
+  'debug.colour.GRAY': 'grey',
+  'debug.colour.GREEN': 'green',
+  'debug.colour.MAGENTA': 'magenta',
+  'debug.colour.NONE': 'no colour',
+  'debug.colour.ORANGE': 'orange',
+  'debug.colour.RED': 'red',
+  'debug.colour.VIOLET': 'violet',
+  'debug.colour.WHITE': 'white',
+  'debug.colour.YELLOW': 'yellow',
 
   // --- A Learn level's Start over and Stop (review items U1 and U8, 2026-12-14) ----------------
   'learn2d.startedOver': 'The level’s own blocks are back. Undo brings yours back.',

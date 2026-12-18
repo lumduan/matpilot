@@ -11,7 +11,7 @@ import { WALL_PUSH_DEFAULT } from '@/lib/robots/wall-program';
 export const metadata: Metadata = {
   title: `Blocks – Docs – ${PROJECT_NAME}`,
   description:
-    'The Blocks page with pictures: the categories, Run and Stop, the picture fields, several motors at once, a motor that turns until something stops it, finding the robot’s place on a line, following a line with one colour sensor or two, lining up on a line, squaring up on a wall, if, else and switch, Python, tabs, Undo, Save and Load.',
+    'The Blocks page with pictures: the categories, Run, Upload and Stop, the picture fields, several motors at once, a motor that turns until something stops it, finding the robot’s place on a line, following a line with one colour sensor or two, lining up on a line, squaring up on a wall, if, else and switch, Python, tabs, Undo, Save and Load.',
 };
 
 export default function BlocksDocs() {
@@ -36,6 +36,10 @@ export default function BlocksDocs() {
               label: '“when the program starts”: put your blocks under it, in order.',
             },
             { at: 'run', label: 'Run sends the program to the hub and starts it.' },
+            {
+              at: 'upload',
+              label: 'Upload sends it without starting it: the hub’s centre button starts it.',
+            },
             { at: 'connect', label: 'Connect hub, over Bluetooth; USB beside it, for a cable.' },
             { at: 'devices', label: 'What is plugged into each port, live.' },
             { at: 'view', label: 'Blocks, or Python on the whole page.' },
@@ -43,7 +47,7 @@ export default function BlocksDocs() {
             { at: 'undo', label: 'Undo and redo.' },
             { at: 'save', label: 'Load, Save and Start over.' },
             { at: 'tabs', label: 'Tabs: + adds a tab for blocks of your own.' },
-            { at: 'robot', label: 'The robot this program drives.' },
+            { at: 'robot', label: 'The robot this program drives, and the ports it uses.' },
             { at: 'panes', label: 'Python, Monitor, Plotter and the AI helper.' },
             { at: 'help', label: 'Help: opens this page.' },
           ]}
@@ -502,6 +506,79 @@ export default function BlocksDocs() {
           Choose your robot above the blocks (<strong>Robot</strong>), and the movement blocks use
           its wheels and ports. Make the robot first on the <Link href="/docs/robots">Robots</Link>{' '}
           page.
+        </p>
+        <ul className="doc-notes">
+          <li>
+            Beside the choice, the page always shows the ports the program will use: the wheels,
+            left and right, and where they come from (the robot, a “set movement motors” block, or
+            MatPilot’s default), then the sensors and motors its blocks use. A port the robot does
+            not have is underlined.
+          </li>
+          <li>
+            With <strong>No robot</strong>, the wheels are MatPilot’s default, left A and right B,
+            shown in yellow. A robot wired another way drives the wrong way, backward or round in
+            circles. When the Robots page has robots, a note above the blocks offers them:{' '}
+            <strong>Use …</strong> chooses one.
+          </li>
+          <li>
+            <strong>Run</strong> with No robot first asks which robot the program is for. Nothing
+            goes to the hub until you choose a robot, or No robot.
+          </li>
+          <li>
+            A new program, and <strong>Start over</strong>, start with the robot you last opened on
+            the Robots page. A program you open (from a file, from GitHub, or the one this browser
+            kept) keeps the robot it was saved with, or none.
+          </li>
+        </ul>
+      </section>
+
+      <section className="doc-section" aria-labelledby="upload-title">
+        <h2 id="upload-title">Send it now, run it later</h2>
+        <p>
+          <strong>Upload</strong>, beside <strong>Run</strong>, sends the program to the hub without
+          starting it, and the page says which slot of the hub it went to. Press the hub’s centre
+          button when you are ready, for example with the robot in its start area: the program runs,
+          and the page shows it running, so <strong>Stop</strong> still stops it.
+        </p>
+        <ul className="doc-notes">
+          <li>
+            The program waits in the hub’s selected slot, which the bottom row of the hub’s lights
+            shows; the hub’s left and right buttons choose another slot. The hub keeps it when it is
+            turned off.
+          </li>
+          <li>With No robot, Upload first asks which robot the program is for, as Run does.</li>
+        </ul>
+      </section>
+
+      <section className="doc-section" aria-labelledby="debug-title">
+        <h2 id="debug-title">Debug on the robot</h2>
+        <Shot
+          name="blocks-debug"
+          alt="The Blocks page during a debug run, paused before a move block, with the debug bar under the ports"
+          marks={[
+            { at: 'debug', label: 'Debug: run the program on the robot one block at a time' },
+            { at: 'state', label: 'Where the program is: paused before this block' },
+            { at: 'next', label: 'Next: run this block, then stop before the next one' },
+            { at: 'continue', label: 'Continue: run on without stopping' },
+            { at: 'values', label: 'The values there: your variables and what the sensors read' },
+            { at: 'block', label: 'The block the robot is at glows' },
+          ]}
+        />
+        <p>
+          <strong>Debug</strong>, beside <strong>Run</strong> and <strong>Upload</strong>, runs the
+          program on the real robot one block at a time. It stops before the first block: that block
+          glows, and the bar under the ports says which block is next and shows the values there,
+          your variables and what the sensors read. Press <strong>Next</strong> to run that block
+          and stop before the next one (the hub’s right button does the same),{' '}
+          <strong>Continue</strong> to run on without stopping while each block lights up as it
+          runs, and <strong>Pause</strong> to stop again.
+        </p>
+        <p>
+          While it is stopped, every motor stops and holds still, so the robot never drives off
+          while you read. A block that set the robot moving does not start it again: to watch the
+          robot keep moving, press <strong>Continue</strong> before that block. A debug run is a
+          little slower than a run, because the hub tells the page about every block: moves are not
+          slowed, but a fast loop is. <strong>Stop</strong> ends it at once, as always.
         </p>
       </section>
 

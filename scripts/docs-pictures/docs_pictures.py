@@ -319,9 +319,12 @@ def union(*boxes, pad=16):
     return [x0, y0, min(WIDTH, x1) - x0, y1 - y0]
 
 
-def open_blocks(page, base, saved=None, python=True):
+def open_blocks(page, base, saved=None, python=True, robots=None):
+    """/blocks with only `saved` (a program) and `robots` (robots_store()) kept in the browser."""
     page.go(f"{base}/blocks")
     page.eval("localStorage.clear()")
+    if robots:
+        page.eval(f"localStorage.setItem('matpilot.robots.v1', {robots})")
     if saved:
         page.eval(f"localStorage.setItem('matpilot.blocks.tabs.v2', {json.dumps(json.dumps(saved))})")
     page.eval(f"localStorage.setItem('matpilot.blocks.python-panel.v1', {json.dumps('open' if python else 'closed')})")
@@ -330,9 +333,11 @@ def open_blocks(page, base, saved=None, python=True):
     page.wait(1.2)
 
 
-def blocks_pictures(page, pictures, base):
-    # The Blocks page with its starter program and the Python beside it.
-    open_blocks(page, base)
+def blocks_page_picture(page, pictures, base):
+    """The Blocks page with its starter program and the Python beside it. A new program starts with
+    the robot last opened on the Robots page (ADR 0016, amendment of 2026-12-18), so the page has
+    one, and the ports it uses show beside the Robot choice."""
+    open_blocks(page, base, robots=robots_store(ROBOT))
     start = by_text("svg.blocklySvg .blocklyBlockCanvas text", "when the program starts")
     # Each mark sits just beside what it points at, so it does not hide its words.
     pictures.save("blocks-page", page, marks={
@@ -340,6 +345,7 @@ def blocks_pictures(page, pictures, base):
         "categories": beside(page, "document.querySelector('.blocklyToolboxCategoryLabel')", "right"),
         "start": beside(page, start, "right"),
         "run": beside(page, by_testid("run"), "below"),
+        "upload": beside(page, by_testid("upload"), "below"),
         "connect": beside(page, "document.querySelector('.button-connect')", "below"),
         "devices": beside(page, by_testid("device-bar") + ".querySelector('p') ?? " + by_testid("device-bar"), "right"),
         "view": beside(page, "document.querySelector('.segmented')", "below"),
@@ -352,7 +358,12 @@ def blocks_pictures(page, pictures, base):
         "help": beside(page, by_testid("blocks-help"), "right"),
     })
 
+
+def blocks_pictures(page, pictures, base):
+    blocks_page_picture(page, pictures, base)
+
     # The Conditions category open.
+    open_blocks(page, base)
     page.click(by_text(".blocklyToolboxCategoryLabel", "Conditions"))
     page.wait(0.8)
     flyout = page.rect("[...document.querySelectorAll('svg.blocklyFlyout')].find(f => f.getBoundingClientRect().width > 0 && getComputedStyle(f).display !== 'none')")
@@ -391,6 +402,53 @@ def blocks_pictures(page, pictures, base):
 
     tasks_picture(page, pictures, base)
     when_picture(page, pictures, base)
+    debug_picture(page, pictures, base)
+
+
+# Debug on the real hub (ADR 0036): a program to step through, with a colour sensor to read.
+DEBUG_PROGRAM = {"tabs": [{"id": "main", "name": "main", "workspace": {
+    "blocks": {"languageVersion": 0, "blocks": [{
+        "type": "mp_program", "id": "docs-start", "x": 40, "y": 40, "next": statements(
+            {"type": "mp_move", "id": "docs-move", "fields": {"DIRECTION": "FORWARD", "UNIT": "MM"},
+             "inputs": {"AMOUNT": {"shadow": {"type": "math_number", "fields": {"NUM": 200}}}}},
+            {"type": "variables_set", "fields": {"VAR": {"id": "v-count"}},
+             "inputs": {"VALUE": {"shadow": {"type": "math_number", "fields": {"NUM": 1}}}}},
+            {"type": "mp_print", "inputs": {"VALUE": {"block": {"type": "mp_sensor_color", "fields": {"PORT": "C"}}}}},
+        )}]},
+    "variables": [{"name": "count", "id": "v-count"}]}}], "active": "main"}
+
+
+def debug_picture(page, pictures, base):
+    """The debug bar, paused before “move”, with a hub that is a fake inside the browser
+    (scripts/e2e/fake_debug_hub.js, as scripts/e2e/blocks_debug.py uses it): no hub needed."""
+    fake = open(os.path.join(ROOT, "scripts", "e2e", "fake_debug_hub.js"), encoding="utf-8").read()
+    script = page.send("Page.addScriptToEvaluateOnNewDocument", {"source": fake})["identifier"]
+    try:
+        open_blocks(page, base, DEBUG_PROGRAM, python=True)
+        page.eval("Object.assign(window.__fakeHub, { steps: 4, script: [{ n: 0, values: ['count', 0, '#Cr', 44, '#Cc', 'Color.WHITE'] }, { n: 1 }, { n: 2 }, { n: 3 }] })")
+        page.click("document.querySelector('.button-connect')")
+        page.until(f"{by_testid('link-status')}?.dataset.status === 'ready'")
+        page.click(by_testid("debug"))
+        page.until(f"{by_testid('debug-bar')}?.dataset.phase === 'paused'")
+        page.click(by_testid("debug-next"))
+        page.until(f"{by_testid('debug-state')}?.textContent.includes('move')")
+        page.wait(0.8)
+        bar = page.rect(by_testid("debug-bar"))
+        block = page.rect("document.querySelector('g[data-id=\"docs-move\"]')")
+        clip = [0, 0, WIDTH, min(HEIGHT, max(bar[1] + bar[3], block[1] + block[3]) + 24)]
+        pictures.save("blocks-debug", page, clip=clip, marks={
+            "debug": beside(page, by_testid("debug"), "below"),
+            "state": beside(page, by_testid("debug-state"), "left", gap=12),
+            "next": beside(page, by_testid("debug-next"), "below"),
+            "continue": beside(page, by_testid("debug-continue"), "below"),
+            "values": beside(page, "document.querySelector('.debug-values-title')", "right"),
+            "block": beside(page, "document.querySelector('g[data-id=\"docs-move\"] .blocklyText')", "right"),
+        })
+        page.click(by_testid("debug-stop"))
+        page.until(f"{by_testid('debug-bar')}?.dataset.phase === 'ended'")
+    finally:
+        page.send("Page.removeScriptToEvaluateOnNewDocument", {"identifier": script})
+
 
 def python_line(words):
     """A Range over the line of the Python panel that holds `words`, to the end of that line. The
@@ -480,9 +538,20 @@ def robots_pictures(page, pictures, base):
         "calibrate": beside(page, by_testid("robot-calibrate"), "right"),
         "save": beside(page, by_testid("robot-save"), "below"),
     })
+    robots_model_picture(page, pictures, base)
+    robots_moving_picture(page, pictures, base)
 
+
+def robots_model_picture(page, pictures, base):
+    """The LEGO model dialog with the driving base: its drawings, the balance note with its With a
+    load (ADR 0020, 2026-12-18), the ports. With the Robots page not open yet, it opens it."""
+    if not page.eval(f"!!{by_testid('robot-model')}"):
+        page.go(f"{base}/robot")
+        page.eval(f"localStorage.clear(); localStorage.setItem('matpilot.robots.v1', {robots_store(ROBOT)})")
+        page.go(f"{base}/robot")
+        page.until(f"!!{by_testid('robot-model')}")
     # The LEGO model, in a taller window so the whole dialog fits.
-    page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": 2400, "deviceScaleFactor": 1, "mobile": False})
+    page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": 2800, "deviceScaleFactor": 1, "mobile": False})
     page.click(by_testid("robot-model"))
     page.until("!!document.querySelector('dialog[open]')")
     page.set_file("model-file", os.path.join(HERE, "driving-base.mpd"))
@@ -502,16 +571,27 @@ def robots_pictures(page, pictures, base):
         "apply": centre(page, by_testid("model-apply"), 1.0, 0.5),
     })
 
-    # Parts that move (ADR 0020, 13c): the example claw robot, both fingers on motor E, half closed.
+
+def robots_moving_picture(page, pictures, base):
+    """Parts that move (ADR 0020, 13c): the example claw robot, half closed. MatPilot fills in its
+    claw (the maintainer's decision of 2026-12-18): both fingers on the claw's motor, which the
+    dialog gives port E for the robot open here. With the dialog not open yet, it opens it."""
+    if not page.eval("!!document.querySelector('dialog[open] [data-testid=model-file]')"):
+        page.go(f"{base}/robot")
+        page.eval(f"localStorage.clear(); localStorage.setItem('matpilot.robots.v1', {robots_store(ROBOT)})")
+        page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": 2400, "deviceScaleFactor": 1, "mobile": False})
+        page.go(f"{base}/robot")
+        page.until(f"!!{by_testid('robot-model')}")
+        page.click(by_testid("robot-model"))
+        page.until("!!document.querySelector('dialog[open]')")
     page.set_file("model-file", os.path.join(ROOT, "src", "lib", "ldraw", "fixtures", "claw-bot.ldr"))
     # The table of the model shown before (the driving base has a submodel too) shows first.
     page.until(f"{by_testid('model-3d')}?.dataset.status === 'ready' && document.querySelector('[data-testid=model-moving-row] code')?.textContent === 'claw-right.ldr'", timeout=120)
-    page.set_value("model-moving-port-0", "E", kind="HTMLSelectElement", event="change")
-    page.set_value("model-moving-port-1", "E", kind="HTMLSelectElement", event="change")
-    page.set_value("model-moving-ratio-1", "-1")
+    # Filled in, not chosen here: a change to the list would take the note away.
+    page.until(f"!!{by_testid('model-moving-filled')} && {by_testid('model-moving-port-0')}.value === 'E' && {by_testid('model-moving-ratio-1')}.value === '-1'", timeout=10)
     page.set_value("model-moving-try", "-20")
     # The axle check's note (ADR 0020, 2026-12-01) under the table.
-    page.until(f"{by_testid('model-moving-check')}?.dataset.result === 'ok'", timeout=60)
+    page.until(f"{by_testid('model-moving-check')}?.dataset.result === 'ok'", timeout=120)
     page.wait(1.2)
     view = page.rect(by_testid("model-3d"))
     slider = page.rect(by_testid("model-moving-try"))
@@ -519,6 +599,7 @@ def robots_pictures(page, pictures, base):
     clip = [dialog[0], view[1], dialog[2], slider[1] + slider[3] + 24 - view[1]]
     pictures.save("robots-moving", page, clip=clip, marks={
         "view": [view[0] + view[2] * 0.62, view[1] + view[3] * 0.62],
+        "filled": centre(page, by_testid("model-moving-filled"), 0.97, 0.5),
         "list": centre(page, by_testid("model-moving"), 0.97, 0.35),
         "check": centre(page, by_testid("model-moving-check"), 0.97, 0.5),
         "try": centre(page, by_testid("model-moving-try"), 0.97, 0.5),

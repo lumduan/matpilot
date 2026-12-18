@@ -119,10 +119,23 @@ export default function RobotsDocs() {
           A robot on two wheels stands on them and on something else that touches the floor, such as
           a ball caster, and only while its weight is between them. <strong>Balance</strong> says
           what it stands on, and warns when it would lean onto a part that is not meant to touch the
-          floor (a colour sensor, say), or fall over. It also warns when the robot’s own starts and
-          stops would tip it: stopping pushes the weight forward, as braking does in a bus. In the
-          drawing from the side, ◐ is the weight, a triangle is where it stands, and a ring is what
-          it would lean or tip onto.
+          floor (a colour sensor, say), or fall over. Under it, three lines say what would tip the
+          robot over, against its own drive base: stopping pushes the weight forward, as braking
+          does in a bus; starting pushes it back; and a turn pushes it out to the side, at the
+          robot’s own speed and turn rate. Seen from above, a robot on two wheels and a ball caster
+          stands on a triangle, so it tips over sideways sooner than its wheels alone would say.
+          When a line warns, <strong>What helps</strong> says what to change. In the drawing from
+          the side, ◐ is the weight, a triangle is where it stands, and a ring is what it would lean
+          or tip onto.
+        </p>
+        <p>
+          A robot that carries something, such as a claw that lifts an object, has its weight moved
+          towards that object. Type it under <strong>With a load</strong>: its weight in grams, how
+          far its middle is ahead of the wheels’ axle (behind: below 0), and how high above the
+          floor (and how far to the left, if it is not in the middle). The balance counts it at
+          once, and a small square marks it in the drawings. An object held far ahead and high can
+          tip the robot at every stop: carry it lower or nearer the wheels, or stop more gently. The
+          robot keeps the load with its model when you press <strong>Use these numbers</strong>.
         </p>
         <ul className="doc-notes">
           <li>
@@ -131,8 +144,10 @@ export default function RobotsDocs() {
           </li>
           <li>
             MatPilot works it out from the parts’ boxes and published weights, without the cables,
-            and does not check sharp turns or sudden stops. Put the real robot on the floor and
-            drive it to be sure.
+            and as if each change of speed lasted a while: a very short stop needs a little more,
+            and a program that stops at once (stop or brake) can stop harder than its drive base’s
+            own rate. A few millimetres of weight move the result a lot. Put the real robot on the
+            floor and drive it to be sure.
           </li>
         </ul>
         <Shot
@@ -150,7 +165,7 @@ export default function RobotsDocs() {
             {
               at: 'balance',
               label:
-                'Balance: this robot has nothing ahead of its wheels on the floor, so it would lean onto its colour sensor.',
+                'Balance: this robot has nothing ahead of its wheels on the floor, so it would lean onto its colour sensor. Under it, With a load.',
             },
             { at: 'ports', label: 'The ports: one for each motor and sensor it found.' },
             { at: 'apply', label: 'Use these numbers for your robot.' },
@@ -192,9 +207,15 @@ export default function RobotsDocs() {
             Press <strong>Use these numbers</strong>.
           </li>
         </ol>
+        <p>
+          MatPilot’s own claw robot (claw-bot.ldr, the robot of the Learn course) has its claw
+          filled in for you: both fingers turned by the claw’s motor (“Motor 1”), on the port you
+          give it, about their y axis, the left one the other way (ratio −1). Change them if your
+          claw is built another way.
+        </p>
         <Shot
           name="robots-moving"
-          alt="The LEGO® model window with a claw robot: its two fingers listed as moving parts, turned by motor E, and the claw half closed in 3D."
+          alt="The LEGO® model window with MatPilot’s claw robot: its two fingers filled in as moving parts, turned by motor E, and the claw half closed in 3D."
           marks={[
             {
               at: 'list',
@@ -206,6 +227,10 @@ export default function RobotsDocs() {
             },
             { at: 'try', label: 'Try it: turn the motors and watch the parts in 3D.' },
             { at: 'view', label: 'The claw’s fingers, turned by the slider.' },
+            {
+              at: 'filled',
+              label: 'Filled in for MatPilot’s claw robot: its claw’s motor turns both fingers.',
+            },
           ]}
         />
         <ul className="doc-notes">

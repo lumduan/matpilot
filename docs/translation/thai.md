@@ -156,6 +156,24 @@ The site's own pages and the Docs, as chosen for steps 2d and 4 and settled abov
 | a backup, back up, Restore (ADR 0031)                                      | ไฟล์สำรอง, สำรองข้อมูล, กู้คืน                                                  |
 | a unit's lesson clip, its voice, captions (ADR 0030)                       | คลิปบทเรียน, เสียงพูด, คำบรรยาย                                               |
 
+## The balance note (2026-12-18)
+
+The LEGO model dialog's balance note is in the word tables since 2026-12-18 (`balance.*`, put
+together by `src/lib/ldraw/balance.ts`), so it is Thai in Thai; before, it stayed English.
+
+| English                                       | Thai                                         |
+| --------------------------------------------- | -------------------------------------------- |
+| its weight (where it sits), the wheels' axle  | จุดศูนย์ถ่วง (as the drawing's key), เพลาล้อ      |
+| drive base; acceleration                      | ฐานขับ; อัตราเร่ง (as the Robots page's speeds) |
+| tip over (forward, backward, to one side)     | ล้ม (คว่ำไปข้างหน้า, หงายไปข้างหลัง, ไปทางซ้าย)     |
+| tips it forward onto …; over …                | ล้มไปข้างหน้า ทิ่มลงบน …; ข้าม …                   |
+| With a load; the load                         | เมื่อถือของ; ของที่ถือ                             |
+| What helps                                    | สิ่งที่ช่วยได้                                     |
+| part 3713, 2 parts 3713; the 2 colour sensors | ชิ้นส่วน 3713, ชิ้นส่วน 3713 2 ชิ้น; เซนเซอร์สี 2 ชิ้น   |
+
+A part's name follows a Thai word after a space (ทิ่มลงบน claw-right.ldr), so a submodel's file
+name stands apart.
+
 ## Buttons in Thai
 
 Every page's buttons, as `th.ts` has them. Name a button with exactly these words.
@@ -226,8 +244,8 @@ Still in English in Thai mode, and why:
   [thai-blocks.md](thai-blocks.md).)
 - **The ruler's label on the mat** (“570 mm · turn left 52°”): it has no Thai key yet; the sentence
   under the mat is Thai.
-- **Sentences composed in `src/lib/` that need restructuring first:** the LEGO model's notes, the
-  balance text and the axle check (`src/lib/ldraw/`), a run review's events (“Gripped”,
+- **Sentences composed in `src/lib/` that need restructuring first:** the LEGO model's notes and
+  the axle check (`src/lib/ldraw/`), a run review's events (“Gripped”,
   “Let go of”, `src/lib/sim/review.ts`), `describeDrift`, `useMatRun`'s messages, mat storage
   errors, the detail of a damaged level file, a unit 8 recording's moment words, a guide step's
   link label.

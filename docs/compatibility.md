@@ -252,6 +252,16 @@ rotations" drives forward about one wheel turn, and "turn right 90°" turns it a
 the right. If it drives backward, its motors face the other way: swap them with "set movement
 motors" (B + A). If the turn is short or long, measure the robot for "set wheel size".
 
+14. **Upload only** (added 2026-12-18, the maintainer's ask; [ADR 0007](adr/0007-ble-transport-writes.md#amendment-2026-12-18-upload-only)):
+    with the starter program, connect the hub and press **Upload** (beside **Run**; on a phone,
+    the tray with an arrow). The hub does nothing, and the page says "Sent to slot N of 5 on the
+    hub. Press the hub's centre button to run it." Check that N is the slot the hub's bottom row
+    of lights shows. Press the hub's centre button: motor A turns, the Monitor shows "done", and
+    the page shows the program running (**Stop** stops it). Then choose another slot with the
+    hub's left or right button, press **Upload** again: N follows. Turn the hub off and on, choose
+    the slot and press the centre button: the program is still there. Note anything that moved
+    before the centre button was pressed.
+
 ### Advanced blocks checks (milestone 4)
 
 Start over, then drag the "repeat" block (with everything in it) to the bin. Open **Advanced** in
@@ -797,7 +807,7 @@ These check the Robots page and a program that uses a robot
 ([ADR 0016](adr/0016-robots-and-mats.md), step 7a, and its calibration helper) and a robot made
 from a LEGO model ([ADR 0017](adr/0017-lego-part-builder.md)). Checks 1 to 6 and 8 need no hub;
 checks 7 and 9 need the hub and the robot, and a ruler or a tape measure; check 10 needs the robot
-built in BrickLink Studio, and a ruler.
+built in BrickLink Studio, and a ruler; check 12 needs the hub and the robot.
 
 1. Open **Robots** in the top bar and press **Make a robot**. Measure your robot and type in its
    width, length and height, how far the wheel axle is from the back, the wheel diameter (the
@@ -853,6 +863,15 @@ built in BrickLink Studio, and a ruler.
     from above and from the side, and the steps. Press the **i** beside **Wheels**: the caliper
     on the wheel, the axle track as (A + B) ÷ 2, and how to read a vernier (56 + 0.4 = 56.4 mm).
     Ask a child to measure the robot with only that help, and note what was unclear.
+12. The robot a program is for (added 2026-12-18, after the claw robot drove backward; ADR 0016,
+    amendment of 2026-12-18), with the hub and a robot whose wheels are not left A, right B (the
+    claw robot: left B, right A). On the Robots page, open that robot. Open **Blocks** and press
+    **Start over**: **Robot** shows it, and beside it "Wheels: left B, right A · from the robot".
+    Choose **No robot**: the ports turn yellow ("MatPilot's default") and a note above the blocks
+    offers the robot. Connect the hub and press **Run**: a question asks which robot the program
+    is for, and the hub does nothing until you answer. Choose the robot: "move ↑ for 3 rotations"
+    drives forward. Then load a program file saved with No robot: it opens with No robot.
+    Note the browser, and whether anything moved before you answered.
 
 ## Mats checks (milestone 7)
 
@@ -1144,6 +1163,11 @@ Check 27 is the Robots page's balance note (ADR 0020, built 2026-12-03).
     check 25, compare: does it stand, and does it stay on its ball caster when a straight move
     stops? And on the robot as first built (if it is still to hand), how high are the fingers'
     bottoms above the floor while it stands level? The file says 8 mm; the photos suggest more.
+    Since 2026-12-18 three lines follow the sentence (ADR 0020, "Tipping with a load"): stopping
+    (3837 mm/s², 5.2 times), starting forward (10879 mm/s² tips it backward over the ball caster,
+    14.8 times) and turning (at 195 mm/s and 167°/s it pushes its weight at 605 mm/s², and
+    7241 mm/s² would tip it over to the right, 11.9 times as much). Switch the site to Thai: is the
+    whole note Thai, and does it read well?
 
 Check 28 is the Learn course (ADR 0022, unit 1 built 2026-12-03); check 31 is making your own
 level (ADR 0023).
@@ -1257,6 +1281,80 @@ Blocks page's robot to the claw robot, so the navigator knows where its sensors 
     then “drive to x 700 y 400”, then “drive to x 100 y 100”. How far from each place, in mm, does
     the robot stop? Then put the claw robot on WRO's table (or a mat with black lines 20 mm wide)
     and add a “a line at” for each line it crosses: are the stops closer?
+
+Check 43 is carrying a load (ADR 0020, "Tipping with a load", built 2026-12-18). It needs the
+claw robot built as `claw-bot.ldr`, a weight of about 120 g that can be taped to it (a phone's
+spare battery, a few coins in a bag: weigh it), and a straight program from the Blocks page
+("move forward 400 mm").
+
+43. On the Robots page, open `claw-bot.ldr` and type under **With a load**: the weight you
+    weighed, 60 mm ahead of the wheels' axle, its middle 80 mm above the floor. With 120 g,
+    **Balance: check it.** should say that every stop tips it forward (696 mm/s² against 733);
+    with its middle 30 mm up, that a stop does not tip it, but less than twice as much would
+    (844 mm/s²). Then tape the weight to the real robot at each height (its middle as typed, on
+    the robot's middle line) and run the program five times each: does the back lift (the ball
+    caster leaves the floor) when it stops? How far from the mark does it end? Note anything that
+    touches the floor in front when it tips, and the weight's real place if it differs.
+
+Checks 44 to 55 are Debug on the real hub ([ADR 0036](adr/0036-debug-on-the-real-hub.md), built
+2026-12-18; the maintainer tried Debug with their robot on 2026-12-19 and confirmed its design,
+**but no check below is recorded one by one yet**). They need one SPIKE Prime hub on Pybricks v4.1.3 and the claw
+robot (its colour sensor and distance sensor plugged in), on the Blocks page with the claw robot
+chosen. Run them over Bluetooth, then checks 44, 45, 47 and 48 again over USB. Note the browser and
+OS, and anything the bar says that is not what happened.
+
+44. Debug starts paused. “move forward 200 mm”, “turn right 90°”, “print hello”. Connect, press
+    **Debug** (beside Run). Within about a second the bar under the port bar says “Paused before:
+    when the program starts”, that block glows amber, and nothing moves. Does the Monitor say
+    “Program started.” and show no `@stp` lines?
+45. Next. Press **Next**: the bar says “Paused before: move forward for 200 mm” and that block
+    glows; still nothing moves. Next: the robot drives 200 mm and stops, and the bar says “Paused
+    before: turn …”. Next again: it turns, then pauses before “print”. Next: “hello” in the
+    Monitor, then “The program ended.” Did each block run only after Next, and did the right block
+    glow each time?
+46. Motors while paused. “motor E run until it stalls” (the claw closes on something), then “move
+    forward 100 mm”. Debug, Next twice: the claw closes and the robot pauses before the move. Is the claw
+    still closed and gripping (it holds; it should not open), and do the wheels resist being turned
+    by hand? Then “start moving forward”, “wait 2 seconds”, “stop moving”: Debug, Next twice (the
+    second runs “start moving”): the robot starts and stops at once, and the bar says the robot was moving, so it
+    stopped for the pause. Next: does it stand still for the 2 seconds (as the bar says it will)?
+    Then Debug again and press **Continue** at the first pause: does it drive for 2 seconds?
+47. The hub's right button. Paused, press the hub's right arrow button and let go: does the program
+    go on one block and pause again, the bar following? Hold it down: still only one block? The
+    left button does nothing while paused; the centre button stops the program, and the bar says
+    so.
+48. Stop. Press **Stop** on the bar while paused: does the program stop at once, and the claw let go
+    (the program's own end stops every motor)? Debug again, **Continue**, and Stop while it drives:
+    does it stop at once?
+49. Watch it run. “repeat 10 times: move forward 50 mm, change count by 1” (a variable). Debug, then
+    **Continue**: the robot runs the loop, the block it is on glows sky blue, “×n” counts rise on the
+    blocks, and count grows in the values. Press **Pause**: does it pause before the next block
+    (within one block's time), amber again?
+50. Sensor values. “repeat forever: if colour sensor D sees black: beep”, with the distance sensor
+    plugged in too. Debug; at each pause hold black, then white paper under the colour sensor and a
+    hand in front of the distance sensor. Do the values say “Colour sensor D: light … %”, its colour,
+    and “Distance sensor …: … mm”, changed at each Next, close to the port bar's live values before
+    the run?
+51. How much slower. “set timer to 0”, “repeat 200 times: change count by 1”, “print timer” (or the
+    nearest blocks). Run it and note the time it prints; then Debug, **Continue** at the first pause,
+    and note the time again. Over Bluetooth and over USB. Then a line follower (Learn unit 6, 🤖 On
+    the real robot): Run, then Debug and Continue: does it still follow the line? (ADR 0036 D10
+    estimated a few tenths of a millisecond a block on the hub; this is its real figure.)
+52. Several things at once. “at the same time, wait for all: do move forward 300 mm, and repeat 4
+    times: set button light to green, wait 0.5 seconds, turn off the button light, wait 0.5
+    seconds”. Debug and Next a few times: does a pause stop both parts (the light stops blinking
+    too), and does the bar say that the block lit is the one the hub reached last, and that it reads
+    no sensors here? Does Stop end it?
+53. Blocks of your own in tabs. A tab “moves” with a block “square” (repeat 4: move 100 mm, turn
+    90°), called from main. Debug and Next: does the page open the “moves” tab when the hub is in
+    “square”, and back to main after?
+54. The copy left on the hub. After a debug run, press **Disconnect**, then start the program from
+    the hub's centre button: does it start after about half a second and run as the plain program
+    (no pause)? Connect again and press **Upload**: the plain program is back (Upload or Run puts
+    it there).
+55. A lost link while paused. Paused, switch Bluetooth off on the computer (or pull the USB cable):
+    the page says the connection was lost and the program may still run. Does the robot stay held
+    still, does the right button still step it, and the centre button stop it?
 
 ### Mats results
 

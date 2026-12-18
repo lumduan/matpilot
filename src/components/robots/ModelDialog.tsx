@@ -5,7 +5,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { Dialog } from '@/components/Dialog';
 import { Say } from '@/components/Say';
 import { useLdrawBoxes } from '@/hooks/useLdrawBoxes';
-import { useWords } from '@/hooks/useLocale';
+import { useLocale, useWords } from '@/hooks/useLocale';
 import { useSaid } from '@/hooks/useSaid';
 import type { WordKey, Words } from '@/lib/i18n/words';
 import { PORTS, type PortName } from '@/lib/blocks/pybricks';
@@ -15,10 +15,11 @@ import {
   modelChanges,
   type ModelChoices,
 } from '@/lib/ldraw/apply-model';
-import { balanceWords } from '@/lib/ldraw/balance';
+import { balanceNote, modelBalance, withLoad } from '@/lib/ldraw/balance';
 import { checkMoving, filesFromPacked, type MovingCheck } from '@/lib/ldraw/connections';
 import { MAX_MODEL_BYTES, modelFileKind, readLdraw } from '@/lib/ldraw/model';
 import { submodelNames, type MovingPart, type PartAxis } from '@/lib/ldraw/moving';
+import { courseClawMoving } from '@/lib/learn/course-robot';
 import { LDRAW, STUDIO } from '@/lib/links';
 import { TRADEMARK_DISCLAIMER } from '@/lib/project';
 import {
@@ -35,6 +36,7 @@ import {
   type RobotProfile,
 } from '@/lib/robots/profile';
 import { robotMotion } from '@/lib/robots/motion';
+import { BalanceNote, draftOf, loadOf, type LoadDraft } from './BalanceNote';
 import { ModelDrawing } from './ModelDrawing';
 import { ModelView3d } from './ModelView3d';
 
@@ -201,6 +203,7 @@ export function ModelDialog({
   onClose: () => void;
 }) {
   const words = useWords();
+  const { locale } = useLocale();
   const sayIt = useSaid();
   const boxes = useLdrawBoxes();
   const [file, setFile] = useState<{ fileName: string; text: string } | null>(
@@ -209,9 +212,16 @@ export function ModelDialog({
   const [turned, setTurned] = useState(robot.model?.turned ?? false);
   const [fileError, setFileError] = useState<string | null>(null);
   const [choices, setChoices] = useState<ModelChoices | null>(null);
-  /** The model's moving parts (ADR 0020, 13c), and the angle "try it" turns the motors to. */
-  const [moving, setMoving] = useState<readonly MovingPart[]>(robot.model?.moving ?? []);
+  /**
+   * The model's moving parts (ADR 0020, 13c) as the child set them in this dialog; `null` until
+   * they change one: the robot's own, or for MatPilot's claw robot its claw (below).
+   */
+  const [moving, setMoving] = useState<readonly MovingPart[] | null>(null);
+  /** The angle "try it" turns the motors to. */
   const [tryAngle, setTryAngle] = useState(0);
+  /** What the robot carries, for the balance (ADR 0020, 2026-12-18), as typed. */
+  const [loadDraft, setLoadDraft] = useState<LoadDraft>(draftOf(robot.model?.load));
+  const load = loadOf(loadDraft);
 
   const result = useMemo(() => {
     if (!file || boxes.status !== 'ready') return null;
@@ -230,19 +240,35 @@ export function ModelDialog({
   const found: ModelRobot | null = result?.ok ? result.robot : null;
   const picked = found ? (choices ?? defaultChoices(found, robot)) : null;
   const names = useMemo(() => (result?.ok ? result.names : []), [result]);
-  const kept = useMemo(
-    () => moving.filter((part) => names.some((name) => same(name, part.submodel))),
-    [moving, names],
-  );
+  // MatPilot's own claw robot (claw-bot.ldr) starts with its claw's fingers filled in, turned by
+  // the motor that is not a wheel, on the port the child gives it (the maintainer's decision of
+  // 2026-12-18: they started at "Nothing", so the claw did not move in a run on the mat).
+  const courseMoving = useMemo(() => {
+    if (!result?.ok) return null;
+    const port = (choices ?? defaultChoices(result.robot, robot)).motors[0]?.port;
+    return courseClawMoving(result.model, result.robot, port);
+  }, [result, choices, robot]);
+  const clawPort = courseMoving?.[0]?.port;
+  const savedMoving = robot.model?.moving;
+  const { kept, filled } = useMemo(() => {
+    const here = (list: readonly MovingPart[]) =>
+      list.filter((part) => names.some((name) => same(name, part.submodel)));
+    if (moving !== null) return { kept: here(moving), filled: false };
+    const own = here(savedMoving ?? []);
+    if (own.length > 0 || !courseMoving) return { kept: own, filled: false };
+    return { kept: courseMoving, filled: true };
+  }, [moving, savedMoving, courseMoving, names]);
   const model: RobotModel | null = file
-    ? { ...file, turned, ...(kept.length > 0 ? { moving: kept } : {}) }
+    ? { ...file, turned, ...(kept.length > 0 ? { moving: kept } : {}), ...(load ? { load } : {}) }
     : null;
-  // From the list as it is now (two quick changes must not undo each other).
+  // From the list as it is now (two quick changes must not undo each other); the first change
+  // starts from the list shown.
   const setPart = (name: string, change: Partial<MovingPart> | null) =>
     setMoving((current) => {
-      const others = current.filter((part) => !same(part.submodel, name));
+      const list = current ?? kept;
+      const others = list.filter((part) => !same(part.submodel, name));
       if (change === null) return others;
-      const was = current.find((part) => same(part.submodel, name));
+      const was = list.find((part) => same(part.submodel, name));
       return [
         ...others,
         { submodel: name, port: 'E', axis: 'y', ratio: 1, ...was, ...change } as MovingPart,
@@ -263,12 +289,12 @@ export function ModelDialog({
     [result, files, kept],
   );
   const next = found && picked && model ? applyModel(robot, found, picked, model) : null;
-  // Where its weight is and whether it stands, against how fast the robot (as it will be) speeds
-  // up and slows down.
+  // Where its weight is (with what it carries) and whether it stands, against how fast the robot
+  // (as it will be) speeds up, slows down and turns.
+  const balanceNow =
+    found?.balanceInput && load ? modelBalance(withLoad(found.balanceInput, load)) : found?.balance;
   const balance =
-    found?.balance && next
-      ? balanceWords(found.balance, robotMotion(next).straightAccelerationMmS2)
-      : null;
+    balanceNow && next ? balanceNote(balanceNow, robotMotion(next), { locale, load }) : null;
   const problems = next ? robotProblems(next) : [];
   const changes = next ? modelChanges(robot, next) : [];
 
@@ -390,7 +416,12 @@ export function ModelDialog({
                 onPacked={onPacked}
               />
             )}
-            <ModelDrawing robot={found} warn={balance?.warn ?? false} />
+            <ModelDrawing
+              robot={found}
+              balance={balanceNow ?? null}
+              load={load}
+              warn={balance?.warn ?? false}
+            />
             <div className="model-front">
               <span data-testid="model-front">
                 {words('model.front')} {named(words, FRONT_REASONS, found.front.reason)}
@@ -448,18 +479,7 @@ export function ModelDialog({
                     ? words('model.weightTaken')
                     : words('model.weightKept', { g: robot.massG })}
                 </li>
-                {balance && (
-                  <li
-                    className={balance.warn ? 'model-balance-warn' : undefined}
-                    data-testid="model-balance"
-                    data-result={balance.warn ? 'warn' : 'ok'}
-                  >
-                    <strong>
-                      {balance.warn ? words('model.balanceWarn') : words('model.balance')}
-                    </strong>{' '}
-                    {balance.text}
-                  </li>
-                )}
+                {balance && <BalanceNote note={balance} draft={loadDraft} onDraft={setLoadDraft} />}
               </ul>
               <h4>{words('model.ports')}</h4>
               <ul className="model-ports">
@@ -562,6 +582,11 @@ export function ModelDialog({
               <section className="calibrate-step" aria-labelledby="model-moving">
                 <h3 id="model-moving">{words('model.moving')}</h3>
                 <p className="field-hint">{words('model.movingText')}</p>
+                {filled && clawPort && (
+                  <p className="field-hint" data-testid="model-moving-filled">
+                    {words('model.courseMoving', { port: clawPort })}
+                  </p>
+                )}
                 <table className="model-changes model-moving" data-testid="model-moving">
                   <thead>
                     <tr>

@@ -22,12 +22,20 @@ import { saveProgramForEditor } from '@/hooks/useProgramRunner';
 import { useStoredState } from '@/hooks/useStoredState';
 import { hintsFromKey, hintsKey } from '@/lib/blocks/fields/hints';
 import { hardwareWarnings, missingDevice } from '@/lib/blocks/hardware';
+import type { ProgramMeta } from '@/lib/blocks/program-meta';
+import { asksBeforeRun, portsSummary, robotChoices } from '@/lib/blocks/program-robot';
+import { useRobots } from '@/hooks/useRobots';
+import { Icon } from '@/components/Icon';
+import type { GeneratedProgram } from '@/lib/blocks/generator';
+import { hubDebugCopy, type HubDebugCopy } from '@/lib/debug/copy';
 import { CodeView } from './CodeView';
 import { ControllerPanel } from './ControllerPanel';
+import { DebugBar } from './DebugBar';
 import { GitHubSettingsDialog } from './GitHubSettingsDialog';
 import { LoadDialog } from './LoadDialog';
 import { PythonEditPane } from './PythonEditPane';
 import { BlockWordsButton } from '@/components/BlockWordsButton';
+import { RobotOffer, RobotQuestion } from './RobotAsk';
 import { RobotPicker } from './RobotPicker';
 import { SaveDialog } from './SaveDialog';
 import { TabBar } from './TabBar';
@@ -66,10 +74,41 @@ const AiPanel = dynamic(() => import('./AiPanel').then((module) => module.AiPane
 /** How long a notice with Undo stays (after opening a program, closing a tab, ...). */
 const NOTICE_MS = 12_000;
 
+/** While a debug run goes on without pausing, the blocks' light moves at most this often. */
+const DEBUG_LIGHT_MS = 150;
+
+/** Whether two programs' files are the same: the debug copy must be of the program shown. */
+const sameFiles = (
+  a: readonly { name: string; code: string }[],
+  b: readonly { name: string; code: string }[],
+) =>
+  a.length === b.length &&
+  a.every((file, i) => file.name === b[i]!.name && file.code === b[i]!.code);
+
+/** The error a program stopped with, from the Monitor's lines after its start: the traceback's last line. */
+function errorAfter(
+  lines: readonly { kind: string; text: string }[],
+  start: number,
+): string | null {
+  const after = lines.slice(start + 1);
+  const traceback = after.findIndex((line) => line.text.startsWith('Traceback'));
+  if (traceback < 0) return null;
+  const last = after
+    .slice(traceback)
+    .filter((line) => line.kind === 'out' && line.text.trim() !== '');
+  return last.at(-1)?.text.trim() ?? null;
+}
+
 const VIEWS = ['blocks', 'python'] as const;
 const OPEN_CLOSED = ['open', 'closed'] as const;
 
 type DialogName = 'save' | 'load' | 'github';
+
+/**
+ * Run sends the program and starts it; Upload only sends it (the hub's centre button starts it);
+ * Debug sends its debug copy and starts it, paused before the first block (ADR 0036).
+ */
+type SendMode = 'run' | 'upload' | 'debug';
 
 const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform);
 
@@ -136,7 +175,42 @@ export function BlocksApp() {
     readonly line: number;
     readonly at: number;
   } | null>(null);
+  // Debug on the real hub (ADR 0036): the copy sent and the program it is of, and whether Debug
+  // could not make one.
+  const [debugCopy, setDebugCopy] = useState<{
+    readonly copy: HubDebugCopy;
+    readonly of: readonly { readonly name: string; readonly code: string }[];
+  } | null>(null);
+  const [debugProblem, setDebugProblem] = useState(false);
   const { connection, monitor } = runner;
+  // The program's robot (ADR 0016, D4, as amended on 2026-12-18): the ports it will use, shown
+  // beside the Robot choice; without a robot, the robots to offer, and the question before Run.
+  const robotLibrary = useRobots();
+  const robotOffers = useMemo(
+    () => robotChoices(robotLibrary.robots, robotLibrary.openId),
+    [robotLibrary.robots, robotLibrary.openId],
+  );
+  const programPorts = useMemo(
+    () =>
+      portsSummary(
+        editor.meta.robot,
+        editor.program?.drive ?? null,
+        editor.program?.hardware ?? [],
+      ),
+    [editor.meta.robot, editor.program],
+  );
+  /** The program (its meta, as it was) whose offer of a robot was put away with Not now. */
+  const [offerHiddenFor, setOfferHiddenFor] = useState<ProgramMeta | null>(null);
+  /** The program (its meta) that Run was told to send with no robot: not asked again for it. */
+  const [noRobotFor, setNoRobotFor] = useState<ProgramMeta | null>(null);
+  /** Run or Upload pressed with no robot: which one waits for the question's answer. */
+  const [askingRobot, setAskingRobot] = useState<SendMode | null>(null);
+  /** Run or Upload waits for the Python made for the robot just chosen in the question. */
+  const pendingRun = useRef<{
+    readonly robotId: string;
+    readonly program: GeneratedProgram | null;
+    readonly mode: SendMode;
+  } | null>(null);
 
   // What arrived while a pane was closed, for the badges on its toggle.
   const [seenLineId, setSeenLineId] = useState(0);
@@ -151,7 +225,19 @@ export function BlocksApp() {
 
   const ready = connection.link.status === 'ready';
   const running = connection.flags.userProgramRunning || connection.program.phase !== 'idle';
+  const { debug, debugClose } = runner;
+  const debugLive =
+    debug.phase === 'starting' ||
+    debug.phase === 'running' ||
+    debug.phase === 'stepping' ||
+    debug.phase === 'paused';
   const files = editor.program?.files ?? [];
+  // The bar shows the debug run until Close, a Run (which ends the session), or a change to the
+  // blocks once it has ended: its steps belong to the program it ran (as in ADR 0028).
+  const debugShown =
+    debugCopy !== null &&
+    debug.phase !== 'off' &&
+    (debug.phase !== 'ended' || sameFiles(debugCopy.of, files));
   const problems = editor.program?.problems ?? [];
   const loose = editor.program?.loose ?? [];
   // Things to know that do not stop the program, such as one motor in two places at once.
@@ -173,7 +259,21 @@ export function BlocksApp() {
     const output = monitorLines.slice(start + 1).map((line) => line.text);
     return missingDevice(output, editor.program?.files ?? []);
   }, [monitorLines, editor.program]);
+  // The error a debug run ended with, said at its last block (ADR 0036).
+  const debugError = useMemo(() => {
+    if (debug.phase !== 'ended') return null;
+    let start = -1;
+    monitorLines.forEach((line, index) => {
+      if (line.kind === 'info' && STARTED_NOTES.has(line.text)) start = index;
+    });
+    return start < 0 ? null : errorAfter(monitorLines, start);
+  }, [debug.phase, monitorLines]);
   const tabName = (id: string) => editor.tabs.find((tab) => tab.id === id)?.name ?? '';
+  const showRobotOffer =
+    editor.status === 'ready' &&
+    editor.meta.robot === null &&
+    robotOffers.length > 0 &&
+    offerHiddenFor !== editor.meta;
   const mainTabId = editor.tabs[0]?.id ?? 'main';
   const activeFile = files.find((file) => file.tabId === editor.activeTab)?.name;
   const shownName =
@@ -185,7 +285,18 @@ export function BlocksApp() {
     runner.compileError && (runner.compileError.file ?? 'main.py') === shownFile?.name
       ? runner.compileError.line
       : null;
-  const mark = markedLine && markedLine.file === shownFile?.name ? markedLine : null;
+  // A debug run's block, paused or ended, marks its line in the Python (ADR 0036); else the AI's.
+  const debugBlock =
+    debugShown && debug.step !== null && debug.phase !== 'running'
+      ? debugCopy?.copy.blocks[debug.step]
+      : undefined;
+  const debugAt = [...debug.counts.values()].reduce((sum, count) => sum + count, 0);
+  const mark =
+    debugBlock && debugBlock.file === shownFile?.name
+      ? { file: debugBlock.file, line: debugBlock.line, at: debugAt }
+      : markedLine && markedLine.file === shownFile?.name
+        ? markedLine
+        : null;
   const aiOpen = aiPane === 'open';
   const showLine = (line: number) => {
     if (view === 'blocks') setPythonPanel('open');
@@ -237,6 +348,76 @@ export function BlocksApp() {
     return () => window.removeEventListener('keydown', onKey);
   }, [editorReady, running, editing]);
 
+  // Debug on the real hub (ADR 0036). The debug copy is made from the blocks as Debug is pressed,
+  // and must be the program shown: the same plain files.
+  const startDebug = () => {
+    setDebugProblem(false);
+    const made = editor.programWithSteps();
+    const copy =
+      made && editor.program && sameFiles(made.files, editor.program.files)
+        ? hubDebugCopy(made)
+        : null;
+    if (!copy) {
+      setDebugProblem(true);
+      return;
+    }
+    if (editor.program?.usesController) setControllerPane('open');
+    setDebugCopy({ copy, of: editor.program?.files ?? [] });
+    runner.debugRun(copy);
+  };
+  const closeDebug = useCallback(() => {
+    debugClose();
+    setDebugCopy(null);
+  }, [debugClose]);
+  // A step's block in words (the blocks' own language), with its tab when there are several.
+  const debugBlockText = (step: number): string => {
+    const block = debugCopy?.copy.blocks[step];
+    if (!block) return '';
+    const text = editor.blockWords(block.blockId) ?? '';
+    return editor.tabs.length > 1
+      ? words('debug.inTab', { tab: tabName(block.tabId), block: text })
+      : text;
+  };
+
+  // The blocks stay as they are while the hub runs their debug copy.
+  const { setLocked: lockBlocks, showSteps } = editor;
+  const lockedForDebug = useRef(false);
+  useEffect(() => {
+    if (debugLive === lockedForDebug.current) return;
+    lockedForDebug.current = debugLive;
+    lockBlocks(debugLive);
+  }, [debugLive, lockBlocks]);
+
+  // The block the hub is at lights up (ADR 0028's light): amber, in view, while paused or once
+  // ended; sky blue, where it is, while it runs on, at most every DEBUG_LIGHT_MS.
+  const lastLight = useRef(0);
+  const shownCopy = debugShown ? (debugCopy?.copy ?? null) : null;
+  useEffect(() => {
+    if (!shownCopy) {
+      showSteps(null);
+      return;
+    }
+    const counts = new Map<string, number>();
+    for (const [n, count] of debug.counts) {
+      const block = shownCopy.blocks[n];
+      if (block) counts.set(block.blockId, (counts.get(block.blockId) ?? 0) + count);
+    }
+    const block = debug.step === null ? null : shownCopy.blocks[debug.step];
+    const light = () => {
+      lastLight.current = Date.now();
+      showSteps(
+        block ? [{ blockId: block.blockId, current: debug.phase !== 'running' }] : [],
+        counts,
+      );
+    };
+    if (debug.phase !== 'running') {
+      light();
+      return;
+    }
+    const timer = setTimeout(light, Math.max(0, lastLight.current + DEBUG_LIGHT_MS - Date.now()));
+    return () => clearTimeout(timer);
+  }, [shownCopy, debug.step, debug.phase, debug.counts, showSteps]);
+
   const toggleMonitor = () => {
     if (monitorOpen) setSeenLineId(latestLineId);
     setMonitorPane(monitorOpen ? 'closed' : 'open');
@@ -268,9 +449,55 @@ export function BlocksApp() {
     if (editor.status === 'loading') statusText = words('blocks.status.loading');
     else if (problems.length > 0) statusText = words('blocks.status.problems');
     else if (portWarnings.length > 0) statusText = words('blocks.status.ports');
+    else if (runner.uploaded) statusText = words('blocks.status.uploaded');
     else if (ready) statusText = words('blocks.status.ready');
     else statusText = words('blocks.status.connect');
   }
+
+  const runBlocked =
+    !ready ||
+    runner.compiling ||
+    !editor.program ||
+    problems.length > 0 ||
+    portWarnings.length > 0 ||
+    editing;
+  const sendToHub = (program: GeneratedProgram, mode: SendMode) => {
+    if (mode === 'debug') {
+      // The debug copy is made from the blocks as they are, and checked to be `program` (ADR 0036).
+      startDebug();
+      return;
+    }
+    if (mode === 'upload') {
+      // Sent without starting it: the hub's centre button starts it (2026-12-18).
+      runner.uploadFiles(program.files);
+      return;
+    }
+    // Show the controller live while a controller program runs.
+    if (program.usesController) setControllerPane('open');
+    runner.runFiles(program.files);
+  };
+  // Run or Upload with no robot while the Robots page has one: ask first which robot the program
+  // is for (decision 3 of 2026-12-18). Nothing goes to the hub until it is answered.
+  const send = (mode: SendMode) => {
+    if (!editor.program) return;
+    if (asksBeforeRun(editor.meta.robot, robotLibrary.robots) && noRobotFor !== editor.meta) {
+      setAskingRobot(mode);
+      return;
+    }
+    sendToHub(editor.program, mode);
+  };
+  // A robot chosen in the question: send once the blocks have made the Python for it, if it can
+  // still be sent (its ports may clash with a block's; the page then says so instead).
+  useEffect(() => {
+    const pending = pendingRun.current;
+    if (!pending || !editor.program || editor.program === pending.program) return;
+    if (editor.meta.robot?.id !== pending.robotId) return;
+    pendingRun.current = null;
+    if (runBlocked) return;
+    // Debug's copy is made from the blocks as they are now, after this render (ADR 0036).
+    if (pending.mode === 'debug') queueMicrotask(startDebug);
+    else sendToHub(editor.program, pending.mode);
+  });
 
   const { link } = connection;
   const linkNotice =
@@ -451,25 +678,38 @@ export function BlocksApp() {
             <button
               type="button"
               className="button button-primary button-run"
-              onClick={() => {
-                // Show the controller live while a controller program runs.
-                if (editor.program?.usesController) setControllerPane('open');
-                runner.runFiles(files);
-              }}
-              disabled={
-                !ready ||
-                runner.compiling ||
-                !editor.program ||
-                problems.length > 0 ||
-                portWarnings.length > 0 ||
-                editing
-              }
+              onClick={() => send('run')}
+              disabled={runBlocked}
               data-testid="run"
             >
               <PlayIcon />
               {words('level.run')}
             </button>
           )}
+          {/* Upload only (the maintainer's ask of 2026-12-18): sent, not started. */}
+          <button
+            type="button"
+            className="button button-small button-file button-upload"
+            onClick={() => send('upload')}
+            disabled={runBlocked || running}
+            title={words('blocks.uploadTitle')}
+            data-testid="upload"
+          >
+            <Icon name="upload" />
+            <span className="button-text">{words('blocks.upload')}</span>
+          </button>
+          {/* Debug on the real hub (ADR 0036): beside Run and Upload, offered when Run is. */}
+          <button
+            type="button"
+            className="button button-run button-debug"
+            onClick={() => send('debug')}
+            disabled={running || runBlocked}
+            title={words('debug.buttonTitle')}
+            data-testid="debug"
+          >
+            <Icon name="bug" />
+            {words('debug.button')}
+          </button>
           <ConnectButton
             connection={connection}
             onConnect={runner.connect}
@@ -485,14 +725,54 @@ export function BlocksApp() {
       </noscript>
 
       {(linkNotice ||
+        debugProblem ||
         connection.flags.batteryLow ||
         editor.status === 'failed' ||
         editor.restoredStarter ||
         notice ||
+        showRobotOffer ||
+        runner.uploaded ||
         (incoming.incoming && editor.status === 'ready') ||
         (fromLearn.handed && editor.status === 'ready') ||
         copied === 'failed') && (
         <div className="studio-notices">
+          {runner.uploaded && (
+            <p
+              className="notice notice-ok notice-actions"
+              role="status"
+              data-testid="uploaded-notice"
+              data-slot={runner.uploaded.slot ?? ''}
+            >
+              <span>
+                {runner.uploaded.slot === null
+                  ? words('blocks.uploadedNoSlot')
+                  : runner.uploaded.slots
+                    ? words('blocks.uploadedOf', {
+                        slot: runner.uploaded.slot + 1,
+                        slots: runner.uploaded.slots,
+                      })
+                    : words('blocks.uploaded', { slot: runner.uploaded.slot + 1 })}
+              </span>
+              <button
+                type="button"
+                className="icon-button"
+                onClick={runner.dismissUploaded}
+                title={words('blocks.hide')}
+              >
+                <CloseIcon />
+                <span className="visually-hidden">{words('blocks.hide')}</span>
+              </button>
+            </p>
+          )}
+          {showRobotOffer && (
+            <RobotOffer
+              choices={robotOffers}
+              ports={programPorts}
+              disabled={running || editing}
+              onChoose={(robot) => editor.setMeta({ ...editor.meta, robot })}
+              onDismiss={() => setOfferHiddenFor(editor.meta)}
+            />
+          )}
           {fromLearn.handed && editor.status === 'ready' && (
             <p className="notice notice-ok notice-actions" role="status" data-testid="from-learn">
               <span>{words('blocks.fromLearn', { name: fromLearn.handed.name })}</span>
@@ -605,6 +885,11 @@ export function BlocksApp() {
               {lostWhileRunning && ` ${words('blocks.stillRunning')}`}
             </p>
           )}
+          {debugProblem && (
+            <p className="notice notice-warn" role="status" data-testid="debug-problem">
+              {words('debug.cantMake')}
+            </p>
+          )}
           {connection.flags.batteryLow && (
             <p className="notice notice-warn" role="status">
               <strong>{words('blocks.batteryLow')}</strong> {words('blocks.batteryLowText')}
@@ -630,6 +915,24 @@ export function BlocksApp() {
 
       <DeviceBar live={runner.live} />
 
+      {debugShown && debugCopy && (
+        <DebugBar
+          debug={debug}
+          copy={debugCopy.copy}
+          sending={
+            runner.compiling ||
+            connection.program.phase === 'uploading' ||
+            connection.program.phase === 'starting'
+          }
+          error={debugError}
+          blockText={debugBlockText}
+          onNext={runner.debugNext}
+          onContinue={runner.debugContinue}
+          onStop={runner.stop}
+          onClose={closeDebug}
+        />
+      )}
+
       <div className="studio-body" data-python-panel={pythonOpen ? 'open' : 'closed'}>
         <div className="studio-canvas">
           <TabBar
@@ -649,6 +952,7 @@ export function BlocksApp() {
                 <RobotPicker
                   robot={editor.meta.robot}
                   drive={editor.program?.drive ?? null}
+                  ports={programPorts}
                   disabled={!editorReady || running || editing}
                   onChoose={(robot) => editor.setMeta({ ...editor.meta, robot })}
                 />
@@ -756,7 +1060,7 @@ export function BlocksApp() {
               lines={monitor.lines}
               partial={monitor.partial}
               dropped={monitor.dropped}
-              canSend={ready && running}
+              canSend={ready && running && !debugLive}
               onSend={runner.sendInput}
               onClear={runner.clearText}
               exportText={runner.exportText}
@@ -919,6 +1223,23 @@ export function BlocksApp() {
         />
       )}
       {dialog?.name === 'github' && <GitHubSettingsDialog github={github} onClose={closeDialog} />}
+      {askingRobot && (
+        <RobotQuestion
+          choices={robotOffers}
+          ports={programPorts}
+          onRobot={(robot) => {
+            setAskingRobot(null);
+            pendingRun.current = { robotId: robot.id, program: editor.program, mode: askingRobot };
+            editor.setMeta({ ...editor.meta, robot });
+          }}
+          onNoRobot={() => {
+            setAskingRobot(null);
+            setNoRobotFor(editor.meta);
+            if (editor.program && !runBlocked) sendToHub(editor.program, askingRobot);
+          }}
+          onCancel={() => setAskingRobot(null)}
+        />
+      )}
 
       <footer className="studio-status">
         <p className="studio-status-text" data-testid="program-status" aria-live="polite">

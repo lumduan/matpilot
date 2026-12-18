@@ -95,6 +95,22 @@ const PICTURES = {
   ),
   /** Stairs, for going through a run step by step (ADR 0028). */
   steps: <path d="M1.75 13.25h3.5v-3h3.5v-3h3.5v-3h2" />,
+  /** 🐞: a beetle seen from above, for Debug on the real hub (ADR 0036). */
+  bug: (
+    <>
+      <path d="M8 5v9" />
+      <path d="M4.5 9a3.5 4.5 0 0 0 7 0V7.5a3.5 2.5 0 0 0-7 0z" />
+      <path d="M6 4.75a2 2 0 0 1 4 0" />
+      <path d="M6.25 3 5 1.75M9.75 3 11 1.75M4.5 8H2M11.5 8H14M4.75 11.5l-2 1.5M11.25 11.5l2 1.5" />
+    </>
+  ),
+  /** ⏭: Play's triangle against a bar, for going on to the next block. */
+  next: (
+    <>
+      <path d="M3.5 3.5v9l7-4.5z" {...FILLED} />
+      <rect x="11" y="3.5" width="2" height="9" rx="0.5" {...FILLED} />
+    </>
+  ),
   /** ⏸ */
   pause: (
     <>
@@ -195,6 +211,13 @@ const PICTURES = {
     <>
       <path d="M1.25 8C2.9 5 5.2 3.25 8 3.25S13.1 5 14.75 8C13.1 11 10.8 12.75 8 12.75S2.9 11 1.25 8z" />
       <circle cx="8" cy="8" r="2.25" />
+    </>
+  ),
+  /** A tray with an arrow going up: send the program to the hub without running it. */
+  upload: (
+    <>
+      <path d="M1.75 9.5v4.25h12.5V9.5" />
+      <path d="M8 10.25v-8.5M4.75 5 8 1.75 11.25 5" />
     </>
   ),
   /** A box with an arrow going in: a backup of everything (ADR 0031). */

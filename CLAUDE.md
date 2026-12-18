@@ -175,6 +175,17 @@ entry in [NOTICE](NOTICE).
     Pybricks name it uses is cited there, and tests compile it with the real compiler) and the
     parser for its `@mpv` lines. The reader only reads; it must never move a motor or change a
     light, sound or display.
+  - `src/lib/debug/`: Debug on the real hub, the Blocks page's Debug button
+    ([ADR 0036](docs/adr/0036-debug-on-the-real-hub.md)): the hub's own debug copy, made from the
+    simulation's marked copy (`copy.ts`: `_mp_dbg` markers, `_mp_dbg.py` beside the files, the
+    devices handed over where Setup makes them; **each file less its debug lines is the plain
+    file**, which `copy.test.ts` checks for every toolbox block), its MicroPython helper
+    (`hub-module.ts`: every Pybricks name and fact it uses is cited there; it pauses with every
+    motor held, reads one-letter commands from stdin and the hub's right button, and never
+    awaits), the `@stp` lines it prints (`lines.ts`; the Monitor hands them over and hides them),
+    and the page's session (`session.ts`: its commands go as stdin through
+    `HubConnection.writeStdin`). The hub's upload refuses `_mp_dbg` unless Debug sends it, and
+    `_mp_step` always (`src/lib/pybricks/upload.ts`)
   - `src/lib/hwtest/`: the hardware test page's session, steps, and report (the steps mirror
     docs/compatibility.md; it reuses the read-only hub probe and adds no Bluetooth code)
   - `src/lib/controller/`: the Xbox controller as block programs report it
@@ -196,7 +207,10 @@ entry in [NOTICE](NOTICE).
     +y up), counter-clockwise positive; Pybricks turns clockwise positive, so negate at the
     boundary. A program keeps a copy of its robot in its meta (`blocks/program-meta.ts`), and
     `generateTabs(tabs, { robot })` takes the drive base from it; "set movement motors" and "set
-    wheel size" still win.
+    wheel size" still win. The Blocks page always shows the ports a program will use, offers a
+    robot to a program with none and asks before Run, and a new program starts with the robot
+    last opened (`blocks/program-robot.ts`, ADR 0016's amendment of 2026-12-18); an opened
+    program keeps exactly its own robot, none included.
   - `src/lib/geometry/`: rectangles that may be turned, and inside/overlap tests (from
     lumduan/wro-2026), for robots and mats.
   - `src/lib/mats/`: mats ([ADR 0016](docs/adr/0016-robots-and-mats.md)): the mat, its areas and
@@ -216,7 +230,7 @@ entry in [NOTICE](NOTICE).
     table and the SPIKE parts' facts (`parts.ts`: the motors' shafts, the sensors' fronts, the
     wheels, each read from the part's LDraw file and checked against the table by a test), the
     robot profile worked out in the ROBOT frame (`robot-from-model.ts`; LDraw is right-handed with
-    −Y up, so left = up × forward), the profile with the child's ports (`apply-model.ts`), its moving parts' boxes and axles and its body's boxes for the physics (`moving.ts`, ADR 0020 13c; the example claw robot and game block are `fixtures/`, and `claw-build.test.ts` checks that the robot is pinned together, holds its hub and motors on pins along more than one line, keeps the claw's axles from sliding, and that the claw works as built, by the library's holes, through the tests' `test-connections.ts`; its building guide is laid out from `scripts/build-guides/claw-bot/claw-bot-guide.ldr`, the same parts in the order a child builds it, made by `scripts/build-guides/guide_model.py` and checked by `guide-model.test.ts`), how its parts hold together by the holes the library draws, and whether each moving part turns with its axle and a motor turns it (`connections.ts`: the Robots page's axle check, ADR 0020, reading the files the 3D view packed), its weight from its parts' published weights, each with its page, and their size for the rest, and where that weight sits (`weights.ts`, ADR 0020 D6 as amended 2026-12-01; replace a figure when the part is weighed), whether the robot stands on its wheels and what else touches the floor, and whether its drive base's own starts and stops tip it (`balance.ts`: the Robots page's balance note, ADR 0020 as of 2026-12-03; `claw-build.test.ts` checks by it that the example stands on its wheels and ball caster, and `fixtures/claw-bot-tipped.ldr` is the example as first built, which tipped), the
+    −Y up, so left = up × forward), the profile with the child's ports (`apply-model.ts`), its moving parts' boxes and axles and its body's boxes for the physics (`moving.ts`, ADR 0020 13c; the example claw robot and game block are `fixtures/`, and `claw-build.test.ts` checks that the robot is pinned together, holds its hub and motors on pins along more than one line, keeps the claw's axles from sliding, and that the claw works as built, by the library's holes, through the tests' `test-connections.ts`; its building guide is laid out from `scripts/build-guides/claw-bot/claw-bot-guide.ldr`, the same parts in the order a child builds it, made by `scripts/build-guides/guide_model.py` and checked by `guide-model.test.ts`), how its parts hold together by the holes the library draws, and whether each moving part turns with its axle and a motor turns it (`connections.ts`: the Robots page's axle check, ADR 0020, reading the files the 3D view packed), its weight from its parts' published weights, each with its page, and their size for the rest, and where that weight sits (`weights.ts`, ADR 0020 D6 as amended 2026-12-01; replace a figure when the part is weighed), whether the robot stands on its wheels and what else touches the floor, and what tips it over when its drive base stops, starts or turns at its own rates, on the support polygon those make (a triangle with a ball caster), with a load it carries counted in (`balance.ts`: the Robots page's balance note and its With a load, ADR 0020 as of 2026-12-03 and 2026-12-18; the load is kept as `RobotModel.load`; `balance.test.ts` holds it to the research report's `tipcheck.py` tables; `claw-build.test.ts` checks by it that the example stands on its wheels and ball caster, and `fixtures/claw-bot-tipped.ldr` is the example as first built, which tipped), the
     model packed with every LDraw file it needs (`pack.ts`: three.js's LDrawLoader fails a whole
     model on one missing file, so nothing is left to fetch), and the 3D views (`view3d.ts`, the
     only module that imports three.js, loaded on demand: the model in the Robots dialog, and a run
@@ -435,7 +449,8 @@ entry in [NOTICE](NOTICE).
     made by `scripts/pages-headers.mjs` from `docker/security-headers.conf` and nginx's cache rules
     (`headers.ts`, which imports nothing), checked by `scripts/verify-export.mjs` (check 8) and
     left out of the offline copy. CI deploys `out/` to Pages: `main` to production, `dev` to the
-    dev site https://dev.matpilot.pages.dev, a pull request from this repository to a preview link
+    dev site https://dev.matpilot.pages.dev (also https://dev.matpilot.org, kept out of search
+    results by a `_headers` rule), a pull request from this repository to a preview link
     of its own (`.github/workflows/ci.yml`, job `deploy`). **Work goes to `dev`** (a pull request's
     base is `dev`); `dev` is merged into `main` only on the maintainer's OK
     ([ADR 0032](docs/adr/0032-cloudflare-pages.md) D6).

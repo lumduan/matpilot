@@ -1,6 +1,7 @@
 # ADR 0007: How MatPilot writes to the hub
 
-- Status: Accepted
+- Status: Accepted. Amended 2026-12-18: upload only, a program sent without START (see
+  [the amendment](#amendment-2026-12-18-upload-only))
 - Date: 2026-11-04
 
 ## Context
@@ -36,7 +37,8 @@ Two firmware facts shape the safety rules. Both are cited at Pybricks v4.0.1, co
      A program bigger than the hub's reported maximum is refused before any write.
 4. **Upload exactly as pybricksdev does.** Clear the size, write chunks of `max write size - 5`
    bytes, set the size, then send START without a slot byte, which starts the selected slot the
-   program was just written to.
+   program was just written to. ➡️ Since 2026-12-18 a program can also be sent without the START
+   (upload only; the amendment below).
 5. **Stopping is part of every exit path:**
    - the Stop button sends STOP;
    - `disconnect()` sends STOP first, waits at most 1.5 s, then disconnects;
@@ -52,6 +54,34 @@ Two firmware facts shape the safety rules. Both are cited at Pybricks v4.0.1, co
    notifications, and lines are split on the page.
 8. **Not yet used:** WRITE_APP_DATA (both directions), the REPL, and REBOOT_TO_UPDATE_MODE.
    Using any of them needs the protocol page extended first.
+
+## Amendment (2026-12-18): upload only
+
+The maintainer asked for a way to send the program to the hub without starting it, "upload only,
+don't run, in case I want to upload and press run myself".
+
+- **What is sent.** `HubConnection.upload()` makes decision 4's writes without the last one:
+  clear the size, the chunks, set the size; never START_USER_PROGRAM. pybricksdev's `download()`
+  does the same ([protocol page, section 6, "Upload only"](../protocol/pybricks-ble.md#6-upload-start-stop-the-sequence),
+  where every firmware fact below is cited). The program goes into the hub's selected slot, which
+  the hub keeps when it turns off, and the hub's centre button starts it.
+- **The same rules as Run.** One writer (decision 1), one write at a time (decision 2), the same
+  checks (decision 3: connected, nothing running, the REPL ended first, the size within the
+  hub's limit), and the same refusal of the copy marked for Step by step
+  (`src/lib/pybricks/upload.ts`). Stop pressed while it is sent sends STOP and nothing more
+  (decision 5), so the size is not set and the slot gets no part of a program. Once a program the
+  hub started from its button runs, the page sees it in the status reports and Stop, disconnect
+  and leaving the page stop it as decision 5 says.
+- **The slot.** The status report's selected slot (protocol 1.5+) is now kept with the flags
+  (`HubFlags.selectedSlot`), and the page says where the program went: "Sent to slot 1 of 5 on the
+  hub. Press the hub's centre button to run it." A hub that does not report its slot is told
+  "Sent to the hub" without one.
+- **Tests:** unit tests over Bluetooth and USB fakes: the writes in order with no START, one in
+  flight, the slot reported, a hub without slots, refused while a program runs or too big, Stop
+  while it is sent, then the centre button's program followed and stopped.
+  `scripts/e2e/blocks_upload.py` presses Upload against a pretend USB hub in the browser.
+- **Not tested:** a real hub. Simple blocks check 14 in [compatibility.md](../compatibility.md)
+  is for the maintainer.
 
 ## Consequences
 

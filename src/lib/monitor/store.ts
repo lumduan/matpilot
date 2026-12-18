@@ -1,13 +1,15 @@
 /**
  * Monitor state for one page: the hub's output as text lines and as plot series, and the Xbox
  * controller as the program's `@xbx` lines report it (src/lib/controller/xbox.ts, ADR 0012).
- * Those lines go to the controller only, not to the text monitor or the plotter.
+ * Those lines go to the controller only, not to the text monitor or the plotter. The debug copy's
+ * `@stp` lines (ADR 0036, src/lib/debug/lines.ts) go only to `onDebugLine`'s listeners, at once.
  *
  * Output can arrive hundreds of times a second, so subscribers are notified at most once per
  * scheduled tick (an animation frame in the browser) and read a cached snapshot.
  */
 
 import { ControllerTracker, IDLE_CONTROLLER, type ControllerSnapshot } from '../controller/xbox';
+import { isDebugReport } from '../debug/lines';
 import { LineSplitter } from './lines';
 import { MonitorLog, type LogKind, type LogLine } from './log';
 import { PlotBuffer, type SeriesData } from './plot';
@@ -44,6 +46,7 @@ export class MonitorStore {
   readonly #plot: PlotBuffer;
   readonly #controller = new ControllerTracker();
   readonly #listeners = new Set<() => void>();
+  readonly #debugListeners = new Set<(line: string) => void>();
   readonly #schedule: Scheduler;
   readonly #now: () => number;
   #snapshot: MonitorSnapshot = EMPTY_MONITOR_SNAPSHOT;
@@ -87,6 +90,14 @@ export class MonitorStore {
     };
   };
 
+  /** The debug copy's `@stp` lines, each as it arrives (not on the next tick). */
+  readonly onDebugLine = (listener: (line: string) => void): (() => void) => {
+    this.#debugListeners.add(listener);
+    return () => {
+      this.#debugListeners.delete(listener);
+    };
+  };
+
   /** Raw stdout bytes from the hub. */
   pushOutput(bytes: Uint8Array): void {
     const time = this.#now();
@@ -125,6 +136,10 @@ export class MonitorStore {
 
   #addOut(text: string, time: number): void {
     if (this.#controller.push(text, time)) return;
+    if (isDebugReport(text)) {
+      for (const listener of [...this.#debugListeners]) listener(text);
+      return;
+    }
     this.#log.add('out', text, time);
     if (!this.#plotPaused) this.#plot.addLine(text, time);
   }

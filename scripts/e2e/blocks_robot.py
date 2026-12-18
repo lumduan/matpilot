@@ -1,0 +1,397 @@
+#!/usr/bin/env python3
+"""End-to-end check of the robot a block program is for (ADR 0016, amendment of 2026-12-18), in
+headless Chromium. On 2026-12-18 a claw robot wired left B, right A drove backward: its program
+had No robot, so it drove on MatPilot's default ports (left A, right B), and the page said nothing.
+
+- a new program starts with the robot last opened on the Robots page, and shows its ports;
+- No robot shows the default ports as a warning, and a notice offers the robots ("Use …?");
+- Run with No robot asks which robot the program is for, and sends nothing to the hub until it
+  is answered (a pretend USB hub, ./fake_usb_hub.js, counts what the page sends);
+- Start over starts with the robot last opened; a program opened from a file, or kept in this
+  browser, keeps exactly its own robot, none included;
+- the Robots page's LEGO model dialog fills in the claw's moving parts for MatPilot's claw robot
+  (claw-bot.ldr) on the claw motor's port, and not for another model;
+- Thai, and a phone's width with nothing scrolling sideways.
+
+Usage: blocks_robot.py http://127.0.0.1:3399   (CHROME names the browser; E2E_SHOTS=<dir> keeps
+screenshots of each step there, English and Thai, desktop and phone; FONTCONFIG_FILE may name a
+fontconfig with a Thai font, for the Thai screenshots)
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, os.path.join(HERE, "..", "docs-pictures"))
+import docs_pictures as dp  # noqa: E402
+
+BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3399").rstrip("/")
+SHOTS = os.environ.get("E2E_SHOTS")
+results = []
+
+
+def check(name, ok, detail=""):
+    results.append((name, bool(ok), detail))
+    print(("PASS " if ok else "FAIL ") + name + (f" — {detail}" if detail and not ok else ""))
+
+
+def robot(rid, name, left, right, motors=(), sensors=()):
+    return {
+        "id": rid, "name": name, "notes": "",
+        "body": {"widthMm": 160, "lengthMm": 200, "heightMm": 120, "axleFromBackMm": 70},
+        "wheels": {"diameterMm": 56, "widthMm": 14, "trackMm": 112},
+        "drive": {"left": left, "right": right, "mirrored": "left", "motor": "spike-large"},
+        "motors": [{"port": port, "name": label} for port, label in motors],
+        "sensors": [{"type": "color", "port": port, "xMm": 60, "yMm": y, "facing": "down"} for port, y in sensors],
+        "speed": {"mode": "auto"}, "massG": None, "drift": {"perMetreMm": None, "per90Deg": None},
+    }
+
+
+# The maintainer's claw robot of 2026-12-18: left wheel B (turned round), right A, the claw's
+# "Motor 1" on D, the colour sensors F (left) and E (right).
+CLAW = robot("r-claw", "Robot 1", "B", "A", motors=[("D", "Motor 1")], sensors=[("F", 16), ("E", -16)])
+ROVER = robot("r-rover", "Rover", "C", "D")
+
+
+def library(*robots, open_id):
+    return json.dumps({"robots": list(robots), "openId": open_id})
+
+
+def statements(*blocks):
+    out = None
+    for block in reversed(blocks):
+        out = {**block, "next": {"block": out}} if out else block
+    return {"block": out}
+
+
+def num(value):
+    return {"shadow": {"type": "math_number", "fields": {"NUM": value}}}
+
+
+# "move ↑ for 3 rotations", as the maintainer ran it, then drive to a line on colour sensor F.
+MOVE_TABS = [{"name": "main", "workspace": {"blocks": {"languageVersion": 0, "blocks": [
+    {"type": "mp_program", "x": 40, "y": 40, "next": statements(
+        {"type": "mp_move", "fields": {"DIRECTION": "FORWARD", "UNIT": "ROTATIONS"}, "inputs": {"AMOUNT": num(3)}},
+        {"type": "mp_move_until", "fields": {"DIRECTION": "FORWARD", "PORT": "F", "TARGET": "LINE"}},
+    )}]}}}]
+# The same program as a file saved with No robot (version 2: a file with a robot is version 3).
+MOVE_FILE = {"format": "matpilot-blocks", "version": 2, "name": "Three turns", "savedBy": "", "savedAt": "2026-12-18T15:00:00.000Z",
+             "python": [], "tabs": MOVE_TABS}
+
+PICKER = dp.by_testid("robot-picker-select")
+PORTS = dp.by_testid("robot-ports")
+OFFER = dp.by_testid("robot-offer")
+QUESTION = "document.querySelector('dialog[open][data-testid=robot-question]')"
+COMMANDS = "window.__fakeHub.commands.map(c => c[0])"
+# Writes that send a program: the size (3), the data (4), and the start (1, without a program id).
+SENT = "window.__fakeHub.commands.filter(c => c[0] === 3 || c[0] === 4 || (c[0] === 1 && c.length === 1)).length"
+
+
+def ports(page):
+    return page.eval(f"(() => {{ const p = {PORTS}; return p && {{ from: p.dataset.from, warn: p.dataset.warn, left: p.dataset.left,"
+                     " right: p.dataset.right, text: p.textContent, colour: p.querySelector('[data-testid=robot-ports-color]')?.dataset.ports ?? null }; })()")
+
+
+def fresh(page, robots=None, tabs=None, meta=None, locale="en"):
+    """Opens /blocks with only what is given kept in this browser."""
+    page.go(f"{BASE}/blocks")
+    page.eval("localStorage.clear()")
+    page.eval("localStorage.setItem('matpilot.live.enabled.v1', 'off')")
+    page.eval("localStorage.setItem('matpilot.blocks.python-panel.v1', 'closed')")
+    page.eval(f"localStorage.setItem('matpilot.locale.v1', {json.dumps(locale)})")
+    if robots:
+        page.eval(f"localStorage.setItem('matpilot.robots.v1', {json.dumps(robots)})")
+    if tabs:
+        page.eval(f"localStorage.setItem('matpilot.blocks.tabs.v2', {json.dumps(json.dumps({'tabs': tabs, 'active': 'main'}))})")
+    if meta is not None:
+        page.eval(f"localStorage.setItem('matpilot.blocks.program.v1', {json.dumps(json.dumps(meta))})")
+    page.go(f"{BASE}/blocks")
+    page.until(f"{dp.by_testid('blocks-workspace')}?.dataset.status === 'ready' && !!{PORTS}", timeout=60)
+    page.wait(0.8)
+
+
+def choose(page, value):
+    page.set_value("robot-picker-select", value, kind="HTMLSelectElement", event="change")
+    page.wait(0.6)
+
+
+def shot(page, name, clip=None):
+    if not SHOTS:
+        return
+    os.makedirs(SHOTS, exist_ok=True)
+    page.shot(clip).save(os.path.join(SHOTS, f"{name}.png"))
+
+
+def size(page, width, height):
+    page.send("Emulation.setDeviceMetricsOverride", {"width": width, "height": height, "deviceScaleFactor": 1, "mobile": width < 700})
+
+
+def new_program(page):
+    fresh(page, robots=library(ROVER, CLAW, open_id="r-claw"))
+    check("a new program starts with the robot last opened on the Robots page", page.eval(f"{PICKER}.value") == "r-claw")
+    p = ports(page)
+    check("its ports are shown beside the choice: the robot's wheels, left B and right A",
+          p and p["from"] == "robot" and p["left"] == "B" and p["right"] == "A" and p["warn"] == "false", json.dumps(p))
+    check("no notice offers a robot to a program that has one", not page.eval(f"!!{OFFER}"))
+    shot(page, "en-desktop-new-program")
+    # Without one open, the first robot that can be chosen.
+    fresh(page, robots=json.dumps({"robots": [ROVER, CLAW]}))
+    check("with no robot open there, the first robot", page.eval(f"{PICKER}.value") == "r-rover")
+    # With no robots at all: No robot, the default as a warning, and nothing to offer.
+    fresh(page)
+    p = ports(page)
+    check("with no robots at all: No robot, the default ports A and B as a warning",
+          page.eval(f"{PICKER}.value") == "" and p["from"] == "default" and p["left"] == "A" and p["right"] == "B" and p["warn"] == "true",
+          json.dumps(p))
+    check("and no notice, since there is no robot to offer", not page.eval(f"!!{OFFER}"))
+
+
+def no_robot(page):
+    fresh(page, robots=library(CLAW, ROVER, open_id="r-claw"), tabs=MOVE_TABS,
+          meta={"name": "Three turns", "github": None, "robot": CLAW})
+    p = ports(page)
+    check("a kept program with its robot keeps it, and shows its colour sensor F", page.eval(f"{PICKER}.value") == "r-claw"
+          and p["colour"] == "F" and p["warn"] == "false", json.dumps(p))
+    choose(page, "")
+    p = ports(page)
+    check("No robot: the wheels are MatPilot's default, left A and right B, as a warning",
+          p["from"] == "default" and p["left"] == "A" and p["right"] == "B" and p["warn"] == "true"
+          and "MatPilot’s default" in p["text"], json.dumps(p))
+    check("No robot: the notice offers the robots, the one last opened first",
+          page.eval(f"[...{OFFER}?.querySelectorAll('[data-testid=robot-offer-use]') ?? []].map(b => b.dataset.robot).join()") == "r-claw,r-rover")
+    check("the notice names the default ports", "left A and right B" in page.eval(f"{OFFER}.textContent"))
+    shot(page, "en-desktop-no-robot")
+    page.click(f"{OFFER}.querySelector('[data-testid=robot-offer-use]')")
+    page.wait(0.6)
+    p = ports(page)
+    check("Use Robot 1 chooses it: the wheels are B and A again, the notice goes",
+          page.eval(f"{PICKER}.value") == "r-claw" and p["from"] == "robot" and p["left"] == "B" and not page.eval(f"!!{OFFER}"),
+          json.dumps(p))
+    py = page.eval("JSON.parse(localStorage.getItem('matpilot.blocks.python.v1')).files.map(f => f.code).join('\\n')")
+    check("and the Python drives on the robot's ports", "LEFT_WHEEL_PORT = Port.B" in py and "RIGHT_WHEEL_PORT = Port.A" in py)
+    choose(page, "")
+    page.click(dp.by_testid("robot-offer-dismiss"))
+    check("Not now puts the notice away; the ports still warn", not page.eval(f"!!{OFFER}") and ports(page)["warn"] == "true")
+    # A block's port the robot does not have.
+    choose(page, "r-rover")
+    check("a block's colour port that the robot lacks is marked",
+          page.eval(f"!!{PORTS}.querySelector('[data-testid=robot-ports-off]')") and ports(page)["warn"] == "true")
+
+
+def run_question(page):
+    fresh(page, robots=library(CLAW, ROVER, open_id="r-claw"), tabs=MOVE_TABS,
+          meta={"name": "Three turns", "github": None, "robot": None})
+    page.click(dp.by_testid("connect-usb"))
+    page.until(f"{dp.by_testid('link-status')}?.dataset.status === 'ready' && !{dp.by_testid('run')}.disabled", timeout=60)
+    check("the pretend USB hub connects", True)
+    page.click(dp.by_testid("run"))
+    page.until(f"!!{QUESTION}", timeout=10)
+    check("Run with No robot asks which robot the program is for", True)
+    choices = page.eval(f"[...{QUESTION}.querySelectorAll('[data-testid=robot-question-robot]')].map(b => b.dataset.robot).join()")
+    check("the question lists each robot, the one last opened first, then No robot",
+          choices == "r-claw,r-rover" and page.eval(f"!!{QUESTION}.querySelector('[data-testid=robot-question-none]')"), choices)
+    check("its first robot has the focus", page.eval("document.activeElement?.dataset.robot") == "r-claw")
+    check("nothing is sent to the hub while it asks", page.eval(SENT) == 0, json.dumps(page.eval(COMMANDS)))
+    shot(page, "en-desktop-question")
+    for kind in ("keyDown", "keyUp"):
+        page.send("Input.dispatchKeyEvent", {"type": kind, "key": "Escape", "code": "Escape", "windowsVirtualKeyCode": 27})
+    page.wait(0.5)
+    check("Escape closes it and sends nothing", not page.eval(f"!!{QUESTION}") and page.eval(SENT) == 0)
+    page.click(dp.by_testid("run"))
+    page.until(f"!!{QUESTION}", timeout=10)
+    page.click(dp.by_testid("robot-question-cancel"))
+    check("Cancel closes it and sends nothing", not page.eval(f"!!{QUESTION}") and page.eval(SENT) == 0)
+    page.click(dp.by_testid("run"))
+    page.until(f"!!{QUESTION}", timeout=10)
+    page.click(f"{QUESTION}.querySelector('[data-robot=r-claw]')")
+    page.until("window.__fakeHub.commands.some(c => c[0] === 1 && c.length === 1)", timeout=60)
+    check("choosing Robot 1 sends the program and starts it", page.eval(SENT) >= 3, json.dumps(page.eval(COMMANDS)))
+    p = ports(page)
+    check("and the program is now for Robot 1, wheels B and A", page.eval(f"{PICKER}.value") == "r-claw" and p["left"] == "B", json.dumps(p))
+    py = page.eval("JSON.parse(localStorage.getItem('matpilot.blocks.python.v1')).files.map(f => f.code).join('\\n')")
+    check("its Python drives on B and A", "LEFT_WHEEL_PORT = Port.B" in py)
+    page.until(f"!!{dp.by_text('button', 'Stop')}", timeout=20)
+    page.click(dp.by_text("button", "Stop"))
+    page.until(f"!!{dp.by_testid('run')} && !{dp.by_testid('run')}.disabled", timeout=20)
+    # No robot, chosen in the question: sent as it is, and not asked again for this program.
+    choose(page, "")
+    before = page.eval(SENT)
+    page.click(dp.by_testid("run"))
+    page.until(f"!!{QUESTION}", timeout=10)
+    page.click(dp.by_testid("robot-question-none"))
+    page.until(f"{SENT} > {before}", timeout=60)
+    check("No robot sends the program as it is", page.eval(f"{PICKER}.value") == "")
+    page.until(f"!!{dp.by_text('button', 'Stop')}", timeout=20)
+    page.click(dp.by_text("button", "Stop"))
+    page.until(f"!!{dp.by_testid('run')} && !{dp.by_testid('run')}.disabled", timeout=20)
+    before = page.eval(SENT)
+    page.click(dp.by_testid("run"))
+    page.wait(1.5)
+    check("and Run does not ask again for the same program", not page.eval(f"!!{QUESTION}") and page.eval(SENT) > before)
+
+
+def start_over_and_load(page):
+    # A kept program with No robot keeps it, though the Robots page has robots.
+    fresh(page, robots=library(CLAW, ROVER, open_id="r-rover"), tabs=MOVE_TABS,
+          meta={"name": "Three turns", "github": None, "robot": None})
+    check("a program kept in this browser with No robot keeps No robot", page.eval(f"{PICKER}.value") == ""
+          and page.eval(f"!!{OFFER}"))
+    # A kept program with its robot keeps that one, not the one open on the Robots page.
+    fresh(page, robots=library(CLAW, ROVER, open_id="r-rover"), tabs=MOVE_TABS,
+          meta={"name": "Three turns", "github": None, "robot": CLAW})
+    check("a program kept with its robot keeps that robot", page.eval(f"{PICKER}.value") == "r-claw")
+    # Start over: the robot last opened on the Robots page.
+    page.eval("window.confirm = () => true")
+    page.click(dp.by_testid("start-over"))
+    page.wait(0.8)
+    check("Start over starts with the robot last opened on the Robots page", page.eval(f"{PICKER}.value") == "r-rover")
+    # A file saved with No robot opens with No robot, though this program had one.
+    path = os.path.join(tempfile.mkdtemp(prefix="blocks-robot-"), "three-turns.matpilot.json")
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump(MOVE_FILE, handle)
+    page.click(dp.by_testid("load"))
+    page.until("!!document.querySelector('dialog[open]')")
+    page.set_file("load-file-input", path)
+    page.until(f"{PICKER}.value === '' && !document.querySelector('dialog[open]')", timeout=20)
+    p = ports(page)
+    check("a file saved with No robot opens with No robot (it used to take this browser's robot)",
+          page.eval(f"{PICKER}.value") == "" and p["from"] == "default" and page.eval(f"!!{OFFER}"), json.dumps(p))
+    shutil.rmtree(os.path.dirname(path), ignore_errors=True)
+
+
+def model_dialog(page):
+    page.go(f"{BASE}/robot")
+    page.eval("localStorage.clear(); localStorage.setItem('matpilot.locale.v1', 'en')")
+    page.eval(f"localStorage.setItem('matpilot.robots.v1', {json.dumps(library(ROVER, open_id='r-rover'))})")
+    size(page, 1280, 2400)
+    page.go(f"{BASE}/robot")
+    page.until(f"!!{dp.by_testid('robot-model')}")
+    page.click(dp.by_testid("robot-model"))
+    page.until("!!document.querySelector('dialog[open]')")
+    page.set_file("model-file", os.path.join(ROOT, "src", "lib", "ldraw", "fixtures", "claw-bot.ldr"))
+    page.until("document.querySelectorAll('[data-testid=model-moving-row]').length === 2", timeout=120)
+    page.wait(0.5)
+    rows = page.eval("[0, 1].map(i => ['port', 'axis', 'ratio'].map(k => document.querySelector(`[data-testid=model-moving-${k}-${i}]`).value))")
+    names = page.eval("[...document.querySelectorAll('[data-testid=model-moving-row] code')].map(c => c.textContent)")
+    motor = page.eval(f"{dp.by_testid('model-motor-port-0')}.value")
+    by_name = dict(zip(names, rows))
+    check("claw-bot.ldr fills in the claw: claw-right.ldr on Motor 1's port, axis y, ratio 1",
+          by_name.get("claw-right.ldr") == [motor, "y", "1"], json.dumps(by_name))
+    check("and claw-left.ldr on the same motor, ratio -1", by_name.get("claw-left.ldr") == [motor, "y", "-1"], json.dumps(by_name))
+    check("the dialog says it filled them in", page.eval(f"!!{dp.by_testid('model-moving-filled')}"))
+    dialog = page.rect("document.querySelector('dialog[open]')")
+    moving = page.rect(dp.by_testid("model-moving"))
+    shot(page, "en-desktop-model-moving", clip=[dialog[0], moving[1] - 120, dialog[2], moving[3] + 220])
+    # The child gives the claw's motor port F (Rover's wheels are C and D): the fingers follow.
+    page.set_value("model-motor-port-0", "F", kind="HTMLSelectElement", event="change")
+    page.wait(0.5)
+    rows = page.eval("[0, 1].map(i => document.querySelector(`[data-testid=model-moving-port-${i}]`).value)")
+    check("Motor 1 on F: both fingers follow it to F", rows == ["F", "F"], json.dumps(rows))
+    page.eval(dp.by_testid("model-apply") + ".scrollIntoView({ block: 'center' })")
+    page.wait(0.3)
+    page.click(dp.by_testid("model-apply"))
+    page.until("!document.querySelector('dialog[open]')", timeout=10)
+    page.wait(0.8)
+    kept = page.eval("JSON.parse(localStorage.getItem('matpilot.robots.v1')).robots.find(r => r.id === 'r-rover')?.model?.moving ?? null")
+    check("Use these numbers keeps the claw on F in the robot",
+          kept == [{"submodel": "claw-right.ldr", "port": "F", "axis": "y", "ratio": 1},
+                   {"submodel": "claw-left.ldr", "port": "F", "axis": "y", "ratio": -1}], json.dumps(kept))
+    # Another model's parts start at Nothing.
+    page.click(dp.by_testid("robot-model"))
+    page.until("!!document.querySelector('dialog[open]')")
+    page.set_file("model-file", os.path.join(ROOT, "scripts", "docs-pictures", "driving-base.mpd"))
+    page.until("[...document.querySelectorAll('[data-testid=model-moving-row] code')].every(c => !c.textContent.startsWith('claw'))"
+               " && document.querySelectorAll('[data-testid=model-moving-row]').length > 0", timeout=120)
+    values = page.eval("[...document.querySelectorAll('[data-testid^=model-moving-port-]')].map(s => s.value)")
+    check("another model's moving parts start at Nothing", values and all(v == "" for v in values), json.dumps(values))
+    size(page, dp.WIDTH, dp.HEIGHT)
+
+
+def thai_and_phone(page):
+    # Thai, desktop: the ports, the notice and the question in Thai.
+    fresh(page, robots=library(CLAW, ROVER, open_id="r-claw"), tabs=MOVE_TABS,
+          meta={"name": "Three turns", "github": None, "robot": None}, locale="th")
+    p = ports(page)
+    check("Thai: the ports say ค่าเริ่มต้นของ MatPilot", "ค่าเริ่มต้นของ MatPilot" in p["text"] and "ซ้าย A" in p["text"], p["text"])
+    check("Thai: the notice offers ใช้ Robot 1", "ใช้ Robot 1" in page.eval(f"{OFFER}.textContent"))
+    shot(page, "th-desktop-no-robot")
+    page.click(dp.by_testid("connect-usb"))
+    page.until(f"{dp.by_testid('link-status')}?.dataset.status === 'ready' && !{dp.by_testid('run')}.disabled", timeout=60)
+    page.click(dp.by_testid("run"))
+    page.until(f"!!{QUESTION}", timeout=10)
+    check("Thai: the question is in Thai", "โปรแกรมนี้ใช้กับหุ่นยนต์ตัวไหน" in page.eval(f"{QUESTION}.textContent"))
+    shot(page, "th-desktop-question")
+    page.click(dp.by_testid("robot-question-cancel"))
+    # A phone: everything fits, nothing scrolls sideways.
+    for locale in ("en", "th"):
+        size(page, 390, 844)
+        fresh(page, robots=library(CLAW, ROVER, open_id="r-claw"), tabs=MOVE_TABS,
+              meta={"name": "Three turns", "github": None, "robot": None}, locale=locale)
+        box = page.rect(PORTS)
+        wide = page.eval("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+        check(f"{locale}, 390 px: the ports are on screen, nothing scrolls sideways",
+              box and box[0] >= 0 and box[0] + box[2] <= 390 and wide <= 0, f"{box} {wide}")
+        offer = page.rect(OFFER)
+        check(f"{locale}, 390 px: the notice fits", offer and offer[0] >= 0 and offer[0] + offer[2] <= 390, f"{offer}")
+        shot(page, f"{locale}-phone-no-robot")
+        choose(page, "r-claw")
+        shot(page, f"{locale}-phone-robot")
+        page.click(dp.by_testid("connect-usb"))
+        page.until(f"{dp.by_testid('link-status')}?.dataset.status === 'ready' && !{dp.by_testid('run')}.disabled", timeout=60)
+        choose(page, "")
+        page.click(dp.by_testid("run"))
+        page.until(f"!!{QUESTION}", timeout=10)
+        dialog = page.rect(QUESTION)
+        check(f"{locale}, 390 px: the question fits", dialog and dialog[0] >= 0 and dialog[0] + dialog[2] <= 390, f"{dialog}")
+        shot(page, f"{locale}-phone-question")
+        page.click(dp.by_testid("robot-question-cancel"))
+    size(page, dp.WIDTH, dp.HEIGHT)
+    fresh(page, robots=library(CLAW, open_id="r-claw"), locale="th")
+    shot(page, "th-desktop-new-program")
+
+
+def main():
+    chrome = os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome")
+    port = int(os.environ.get("E2E_PORT", "9371"))
+    profile = tempfile.mkdtemp(prefix="blocks-robot-e2e-")
+    browser = subprocess.Popen([chrome, "--headless=new", f"--remote-debugging-port={port}", f"--user-data-dir={profile}",
+                                "--no-first-run", "--no-sandbox", "--hide-scrollbars", "--use-angle=swiftshader",
+                                "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "about:blank"],
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        for _ in range(100):
+            try:
+                urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version", timeout=2)
+                break
+            except OSError:
+                time.sleep(0.1)
+        request = urllib.request.Request(f"http://127.0.0.1:{port}/json/new?about:blank", method="PUT")
+        page = dp.Page(json.loads(urllib.request.urlopen(request, timeout=10).read())["webSocketDebuggerUrl"])
+        with open(os.path.join(HERE, "fake_usb_hub.js"), encoding="utf-8") as handle:
+            page.send("Page.addScriptToEvaluateOnNewDocument", {"source": handle.read()})
+        for step in (new_program, no_robot, run_question, start_over_and_load, model_dialog, thai_and_phone):
+            try:
+                step(page)
+            except Exception as error:  # noqa: BLE001 — a step that cannot go on fails, the others still run
+                check(f"{step.__name__} ran to its end", False, repr(error))
+        errors = page.errors()
+        check("no console errors", not errors, "; ".join(errors[:5]))
+    finally:
+        browser.terminate()
+        browser.wait(timeout=10)
+        shutil.rmtree(profile, ignore_errors=True)
+    failed = [r for r in results if not r[1]]
+    print(f"\n{len(results) - len(failed)} of {len(results)} passed")
+    for name, _, detail in failed:
+        print("  FAILED:", name, detail)
+    sys.exit(1 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()

@@ -29,6 +29,7 @@ import {
   type GitHubLink,
   type ProgramMeta,
 } from '@/lib/blocks/program-meta';
+import { newProgramRobot } from '@/lib/blocks/program-robot';
 import { HANDOFF_KEY, type ProgramHandoff } from '@/lib/sim/handoff';
 import { playCue, primeSound } from '@/lib/sound/player';
 import { keepText } from '@/lib/storage/keep';
@@ -36,6 +37,7 @@ import { currentTheme, subscribeTheme } from '@/lib/theme/store';
 import { downloadTextFile } from './downloadFile';
 import { useBlockHelp } from './useBlockHelp';
 import { useBlockLanguage } from './useBlockLanguage';
+import { storedRobotLibrary } from './useRobots';
 
 /** The program in tabs (ADR 0013): `{ tabs: [{ name, workspace }], active }`. */
 const PROGRAM_STORAGE_KEY = 'matpilot.blocks.tabs.v2';
@@ -144,8 +146,14 @@ export interface BlocksEditor {
   readonly checkPython: (tabId: string, text: string) => Promise<readonly PythonProblem[]>;
   /** Replaces the tab's blocks with the Python's (undone from the notice), or returns why not. */
   readonly applyPython: (tabId: string, text: string) => Promise<readonly PythonProblem[]>;
-  /** Locks the blocks while their Python is edited. */
+  /** Locks the blocks while their Python is edited, or while a debug run goes (ADR 0036). */
   readonly setLocked: (locked: boolean) => void;
+  /** The program with its marked copy, for the hub's debug copy (ADR 0036); null while loading. */
+  readonly programWithSteps: () => GeneratedProgram | null;
+  /** Lights the blocks running and shows how many times each ran (ADR 0028); `null` clears it. */
+  readonly showSteps: EditorHandle['showSteps'];
+  /** A block's words as it shows them, or null. */
+  readonly blockWords: (blockId: string) => string | null;
 }
 
 /**
@@ -216,6 +224,12 @@ export function useBlocksEditor(
             ...(window.matchMedia('(max-width: 599px)').matches ? { toolboxOnTop: true } : {}),
             saved: readSavedProgram(),
             meta: savedMeta,
+            // A new program starts with the robot last opened on the Robots page (ADR 0016,
+            // amendment of 2026-12-18, decision 4).
+            newRobot: () => {
+              const library = storedRobotLibrary();
+              return newProgramRobot(library.robots, library.openId);
+            },
             onChange: (next, state) => {
               setProgram(next);
               saveProgram(state);
@@ -320,6 +334,15 @@ export function useBlocksEditor(
     [],
   );
   const setLocked = useCallback((locked: boolean) => editor.current?.setLocked(locked), []);
+  const programWithSteps = useCallback(() => editor.current?.programWithSteps() ?? null, []);
+  const showSteps = useCallback<EditorHandle['showSteps']>(
+    (running, counts) => editor.current?.showSteps(running, counts),
+    [],
+  );
+  const blockWords = useCallback(
+    (blockId: string) => editor.current?.blockWords(blockId) ?? null,
+    [],
+  );
 
   // The Mats page runs the program the blocks last made (ADR 0016, step 7c).
   useEffect(() => {
@@ -367,13 +390,16 @@ export function useBlocksEditor(
       if (!handle) return refuse({ key: 'blocks.stillLoading' });
       const parsed = parseProgramFile(text, fileName);
       if (!parsed.ok) return parsed;
-      // A file saved before robots (ADR 0016) keeps the robot chosen here.
+      // A program opened keeps exactly the robot it was saved with, none included (ADR 0016,
+      // amendment of 2026-12-18, decision 4). Until then a file without a robot took the robot
+      // chosen here, which hid that it had none: the page now says so, offers the robots, and
+      // asks before Run.
       const file: ProgramFile = {
         name: parsed.name,
         tabs: parsed.tabs,
         savedBy: parsed.savedBy,
         savedAt: parsed.savedAt,
-        robot: parsed.robot ?? handle.meta().robot,
+        robot: parsed.robot,
       };
       try {
         handle.open(file.tabs, { name: file.name, github, robot: file.robot });
@@ -412,5 +438,8 @@ export function useBlocksEditor(
     checkPython,
     applyPython,
     setLocked,
+    programWithSteps,
+    showSteps,
+    blockWords,
   };
 }
