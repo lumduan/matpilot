@@ -6,12 +6,13 @@ Chromium:
 - on an ordinary level (1-5), a button "Watch how to pass" is right under the goal and the panel
   is not there; pressing it opens the panel in its place, its small 3D view draws, and the robot
   plays; its close button (×) puts it away, and after a reload it is still put away;
-- on a challenge (1-10, the maintainer's example) there is no button before a run; a run that
-  does not pass opens the panel as its Try again shows, and after a reload it is still open; the
+- on a challenge (1-10, the maintainer's example) the button is there before a run, as on an
+  ordinary level (the maintainer's ask of 2026-12-18); a run that does not pass opens the panel
+  as its Try again shows, and after a reload it is still open; the
   panel holds still while the child's own run plays, and plays on when that run ends; it loops,
   and Pause and Play work;
-- on a competition table (13-1) likewise: no button before, the panel after a run that does not
-  pass;
+- on a competition table (13-1) there is no button before a run, and the panel shows after a run
+  that does not pass;
 - it shows nothing of the program: its words and the names a screen reader is given are its own
   (the title, Pause or Play, the close button's, the view's name), and no block or Python is in
   its markup;
@@ -204,7 +205,7 @@ def challenge(page):
     size(page, 1280, 800)
     # Too short a drive: the run does not pass.
     open_level(page, "moves-10", progress=kept("moves-10", blocks=program(move(100))))
-    check("1-10 (a challenge): no button before a run", page.eval(f"{BUTTON} === null"))
+    check("1-10 (a challenge): the button before a run", page.eval(f"!!{BUTTON}"))
     check("1-10 (a challenge): no panel before a run", page.eval(f"{PANEL} === null"))
     page.shot().save(os.path.join(SHOTS, "moves-10-before.png"))
     run_and_wait(page)

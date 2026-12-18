@@ -248,7 +248,8 @@ entry in [NOTICE](NOTICE).
     objects, the claw), and its words and names are its own (`WatchToPass.test.ts` draws it for
     every level). A level opens with its button; a run that does not pass shows it, and it stays
     shown on that level (`LevelProgress.watch`, in the learner's progress) until put away; a
-    challenge or a competition table (`watchAfterFailOnly`) has no button before such a run; never
+    competition table (`watchAfterFailOnly`) has no button before such a run (a challenge has one,
+    the maintainer's ask of 2026-12-18); never
     on a guide or a predict level, nor a made level. It holds still while the child's own run
     plays; `scripts/e2e/learn_watch.py`. Levels made on the page ([ADR 0023](docs/adr/0023-make-your-own-level.md)):
     the level, its goals' words and its proof (`own-level.ts`: a level is proved when its maker passed it,
