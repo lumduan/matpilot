@@ -42,16 +42,17 @@ describe('the moving parts’ axle check (ADR 0020, 2026-12-01)', () => {
   });
 
   it('says when a finger sits on its axle by a round hole', () => {
-    // The right finger's thin liftarm swapped for a 3-hole beam, which has round holes only.
+    // The right finger's 2-hole beam, with its axle hole, swapped for a 3-hole beam, which has
+    // round holes only: nothing locks the finger to its axle any more.
     const [right, left] = check(
       changed(
-        '1 72 -30 10 0 0 0 1 0 1 0 -1 0 0 32449.dat',
-        '1 72 -20 10 0 0 0 1 0 1 0 -1 0 0 32523.dat',
+        '1 322 0 -5 0 0 0 -1 0 1 0 1 0 0 60483.dat',
+        '1 322 -20 -5 0 0 0 -1 0 1 0 1 0 0 32523.dat',
       ),
     );
     expect(right!.problems).toEqual([
       'Technic Beam 3 (32523) sits on its axle by a round hole, so the axle turns inside it. Use an axle hole (+).',
-      'Technic Beam 5 x 0.5 Liftarm with Axle Holes at Both Ends (11478) is not held to the parts that turn. Join it with two pins, or with an axle through axle holes.',
+      'Technic Beam 3 x 5 Bent 90 (32526) sits on its axle by a round hole, so the axle turns inside it. Use an axle hole (+).',
     ]);
     expect(left!.problems).toEqual([]);
   });
@@ -59,8 +60,8 @@ describe('the moving parts’ axle check (ADR 0020, 2026-12-01)', () => {
   it('says when a part that does not turn locks both axles', () => {
     // A thin liftarm with axle holes at its ends, across both axles under the gears.
     const jammed = changed(
-      '1 16 -20 -45 -220 1 0 0 0 1 0 0 0 1 claw-right.ldr',
-      '1 72 -20 -100 -220 0 0 1 0 1 0 -1 0 0 6632.dat\n1 16 -20 -45 -220 1 0 0 0 1 0 0 0 1 claw-right.ldr',
+      '1 16 -20 -45 -220 0.978148 0 0.207912 0 1 0 -0.207912 0 0.978148 claw-right.ldr',
+      '1 72 -20 -100 -220 0 0 1 0 1 0 -1 0 0 6632.dat\n1 16 -20 -45 -220 0.978148 0 0.207912 0 1 0 -0.207912 0 0.978148 claw-right.ldr',
     );
     for (const finger of check(jammed)) {
       expect(finger.problems).toEqual([
@@ -88,8 +89,8 @@ describe('the moving parts’ axle check (ADR 0020, 2026-12-01)', () => {
       '1 0 0 -55 0 0 1 0 1 0 0 0 0 -1 3707.dat',
       '1 71 0 -45 0 0 1 0 1 0 0 0 0 -1 44294.dat',
     ).replace(
-      '1 16 -20 -45 -220 1 0 0 0 1 0 0 0 1 claw-right.ldr',
-      '1 71 0 -130 -270 1 0 0 0 1 0 0 0 1 4716.dat\n1 16 -20 -45 -220 1 0 0 0 1 0 0 0 1 claw-right.ldr',
+      '1 16 -20 -45 -220 0.978148 0 0.207912 0 1 0 -0.207912 0 0.978148 claw-right.ldr',
+      '1 71 0 -130 -270 1 0 0 0 1 0 0 0 1 4716.dat\n1 16 -20 -45 -220 0.978148 0 0.207912 0 1 0 -0.207912 0 0.978148 claw-right.ldr',
     );
     for (const finger of check(short)) expect(finger.problems).toEqual([]);
   });

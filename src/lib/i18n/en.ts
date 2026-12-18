@@ -2514,6 +2514,8 @@ export const EN = {
     'The claw did not grab the {parcel}. It grips a parcel between its open fingers, about 80 mm ahead of the wheels.',
   'check.carried': 'The claw carried the {parcel} and let it go.',
   'check.stillHolds': 'The claw still holds the {parcel}: open it at the end.',
+  'check.letGoTooSoon':
+    'The claw let go of the {parcel} before it carried it anywhere: open it at the end.',
   'check.bumped': 'The robot bumped into the {thing}.',
   'check.bumpedWall': 'The robot bumped into the wall.',
   'check.noBump': 'The robot did not bump into anything.',

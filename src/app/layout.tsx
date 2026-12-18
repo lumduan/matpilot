@@ -15,7 +15,7 @@ const SHARE_DESCRIPTION =
  * The link picture (public/og-image.png). Its `v` changes with the picture, so chat apps and the
  * CDN, which keep a picture by its address, fetch the new one: v2 (2026-12-08) is square-safe.
  */
-const OG_IMAGE = '/og-image.png?v=2';
+const OG_IMAGE = '/og-image.png?v=3';
 
 export const metadata: Metadata = {
   title: PROJECT_NAME,
