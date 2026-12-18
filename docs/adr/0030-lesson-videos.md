@@ -545,7 +545,7 @@ the follower removed. **Not yet tried on an iPhone** after the change.
 ### As built, the fourth part (2026-12-18, one file per language, D5 as the maintainer's)
 
 - **The files**: the 36 clips muxed from the first release's own files with `ffmpeg -c copy
-  -movflags +faststart` at `nice -n 19` and `-threads 8` (the TFEX night session was open), each
+-movflags +faststart` at `nice -n 19` and `-threads 8` (the TFEX night session was open), each
   checked with ffprobe (one video and one audio stream, within 0.03 s, `moov` before `mdat`), and
   published with the captions and stills as `lessons-2026-12-18b` (Step 5); `clips.json` is its
   list. `scripts/lesson-clips.mjs` takes the new names (`<key>.en.mp4`, `<key>.th.mp4`) and
