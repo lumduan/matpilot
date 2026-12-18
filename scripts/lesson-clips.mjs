@@ -38,9 +38,9 @@ import { fileURLToPath } from 'node:url';
 const LIST = fileURLToPath(new URL('../src/lib/learn/lessons/clips.json', import.meta.url));
 /** Cloudflare Pages' limit for one file (ADR 0032 D5): 25 MiB. */
 const MAX_BYTES = 25 * 1024 * 1024;
-/** The files a release holds for each unit: the clip, its voices, its captions and its still. */
-const KINDS = ['.mp4', '.en.m4a', '.th.m4a', '.en.vtt', '.th.vtt', '.jpg'];
-const NAME = /^u\d\d-[a-z]+(\.mp4|\.(en|th)\.(m4a|vtt)|\.jpg)$/;
+/** The files a release holds for each unit: the clip with its voice per language, its captions, its still. */
+const KINDS = ['.en.mp4', '.th.mp4', '.en.vtt', '.th.vtt', '.jpg'];
+const NAME = /^u\d\d-[a-z]+(\.(en|th)\.(mp4|vtt)|\.jpg)$/;
 const AT_ONCE = 4;
 const TRIES = 3;
 

@@ -1,9 +1,9 @@
 /**
  * The Learn units' lesson clips ([ADR 0030](../../../../docs/adr/0030-lesson-videos.md)): one short
- * clip for each unit, which the Learn map shows before the unit's first level. Each is a silent
- * video and, beside it, one sound file per language (its narration over its music) and one
- * captions file per language, so the voice and the captions follow the site's language while the
- * picture stays the same (./follow.ts plays the sound beside the picture).
+ * clip for each unit, which the Learn map shows before the unit's first level. Each is one MP4 per
+ * language, the clip with its narration and music in it, and one captions file per language, so the
+ * clip and the captions follow the site's language (D5 as changed on 2026-12-18: the maintainer's
+ * decision, after an iPhone played a separate voice file with dropouts).
  *
  * The files are not in git (ADR 0032 D5): they are assets of a GitHub Release, listed with each
  * file's size and SHA-256 in ./clips.json, and the host serves them from {@link LESSONS_FOLDER},
@@ -80,14 +80,12 @@ export function lessonKey(unitNumber: number, unit: string): string {
 }
 
 export interface LessonFiles {
-  /** The clip, with no sound: the same picture in every language. */
-  readonly video: string;
+  /** The clip with its narration and music in each language: one file per language. */
+  readonly video: Readonly<Record<Locale, string>>;
   /** Its still, shown before it plays. */
   readonly poster: string;
   /** Its small picture on the map, in git and in the offline copy. */
   readonly thumb: string;
-  /** Its narration and music, in each language. */
-  readonly sound: Readonly<Record<Locale, string>>;
   /** Its captions, in each language. */
   readonly captions: Readonly<Record<Locale, string>>;
 }
@@ -99,10 +97,9 @@ export function lessonFiles(lesson: Lesson): LessonFiles {
       LOCALES.map((locale) => [locale, `${LESSONS_FOLDER}${lesson.key}.${locale}.${extension}`]),
     ) as Record<Locale, string>;
   return {
-    video: `${LESSONS_FOLDER}${lesson.key}.mp4`,
+    video: each('mp4'),
     poster: `${LESSONS_FOLDER}${lesson.key}.jpg`,
     thumb: `/lesson-thumbs/${lesson.key}.webp`,
-    sound: each('m4a'),
     captions: each('vtt'),
   };
 }
@@ -110,12 +107,7 @@ export function lessonFiles(lesson: Lesson): LessonFiles {
 /** The names, on the release, of the files the site serves for a clip. */
 export function lessonFileNames(lesson: Lesson): string[] {
   const files = lessonFiles(lesson);
-  return [
-    files.video,
-    files.poster,
-    ...Object.values(files.sound),
-    ...Object.values(files.captions),
-  ]
+  return [files.poster, ...Object.values(files.video), ...Object.values(files.captions)]
     .map((path) => path.slice(LESSONS_FOLDER.length))
     .sort();
 }

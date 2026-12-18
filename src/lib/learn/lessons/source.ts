@@ -14,6 +14,9 @@
  *
  * Whether the host answers ranges is asked once per origin and remembered for the session: a
  * request for the clip's first two bytes, answered 206 or not.
+ *
+ * Since 2026-12-18 ~19:00 (D5) a clip is one file per language, its voice in it, so the source is
+ * found for the language shown; a change of language finds the other language's file.
  */
 import { LOCALES, type Locale } from '../../i18n/locales';
 import { LESSONS_FOLDER } from '../../offline/files';
@@ -25,16 +28,11 @@ export type ClipSource = 'saved' | 'stream' | 'whole';
 /** Why a clip could not be had: no internet, or something else (a damaged file, the browser). */
 export type ClipFailure = 'offline' | 'device';
 
-/** The addresses the player loads: the host's, or `blob:` addresses of files in memory. */
-export interface ClipUrls {
-  readonly video: string;
-  readonly sound: Readonly<Record<Locale, string>>;
-  /**
-   * The captions' addresses on the host. The player reads captions as text and adds their cues
-   * itself (./vtt.ts), so a clip in memory has no `blob:` address for them.
-   */
-  readonly captions: Readonly<Record<Locale, string>>;
-}
+/**
+ * Why a clip in a language cannot play: a {@link ClipFailure}, or 'notSaved': without the internet,
+ * it is saved on this device in another language only.
+ */
+export type SourceFailure = ClipFailure | 'notSaved';
 
 /** A clip's files, by their names on the release, as the player and the saved copy hold them. */
 export type ClipBlobs = ReadonlyMap<string, Blob>;
@@ -67,27 +65,52 @@ export function failureOf(error: unknown, online: boolean): ClipFailure {
   return 'device';
 }
 
-/** The files a clip plays: its video, and each language's voice and captions (not its still). */
-export function clipFileNames(lesson: Lesson): string[] {
+/**
+ * The files a clip plays in a language: that language's clip, its voice in it, and both
+ * languages' captions (not its still), so the captions can change language too.
+ */
+export function clipFileNames(lesson: Lesson, locale: Locale): string[] {
   const files = lessonFiles(lesson);
-  return [
-    files.video,
-    ...LOCALES.map((l) => files.sound[l]),
-    ...LOCALES.map((l) => files.captions[l]),
-  ]
+  return [files.video[locale], ...LOCALES.map((l) => files.captions[l])]
     .map((path) => path.slice(LESSONS_FOLDER.length))
     .sort();
 }
 
-/** The list's entries for a clip's files. */
-export function clipEntries(lesson: Lesson): ClipFile[] {
-  const names = new Set(clipFileNames(lesson));
+/** The list's entries for a clip's files in a language. */
+export function clipEntries(lesson: Lesson, locale: Locale): ClipFile[] {
+  const names = new Set(clipFileNames(lesson, locale));
   return CLIP_LIST.files.filter((file) => names.has(file.name));
 }
 
-/** How many bytes a clip's files come to: what saving it takes. */
-export function clipBytes(lesson: Lesson): number {
-  return clipEntries(lesson).reduce((sum, file) => sum + file.bytes, 0);
+/** How many bytes a clip's files in a language come to: what saving it takes. */
+export function clipBytes(lesson: Lesson, locale: Locale): number {
+  return clipBytesOf(lesson, [locale]);
+}
+
+/** How many bytes a clip's files in these languages come to, the shared captions counted once. */
+export function clipBytesOf(lesson: Lesson, locales: readonly Locale[]): number {
+  const names = new Set(locales.flatMap((locale) => clipFileNames(lesson, locale)));
+  return CLIP_LIST.files
+    .filter((file) => names.has(file.name))
+    .reduce((sum, file) => sum + file.bytes, 0);
+}
+
+/** The name, on the release, of a clip's file in a language. */
+export function clipVideoName(lesson: Lesson, locale: Locale): string {
+  return lessonFiles(lesson).video[locale].slice(LESSONS_FOLDER.length);
+}
+
+/** Whether the browser can move a media element to this moment (its host answers ranges). */
+export function canMoveTo(
+  media: { readonly seekable?: { readonly length: number; start(i: number): number; end(i: number): number } },
+  seconds: number,
+): boolean {
+  const ranges = media.seekable;
+  if (!ranges) return true;
+  for (let index = 0; index < ranges.length; index++) {
+    if (seconds >= ranges.start(index) - 0.01 && seconds <= ranges.end(index) + 0.01) return true;
+  }
+  return false;
 }
 
 /** What fetching and checking need, so the tests can give fakes. */
@@ -217,7 +240,6 @@ export async function fetchClipFile(
 /** A clip's file's type, from its name, for a file kept without one. */
 export function contentTypeOf(name: string): string {
   if (name.endsWith('.mp4')) return 'video/mp4';
-  if (name.endsWith('.m4a')) return 'audio/mp4';
   if (name.endsWith('.vtt')) return 'text/vtt';
   if (name.endsWith('.jpg')) return 'image/jpeg';
   return 'application/octet-stream';
@@ -248,25 +270,18 @@ export async function fetchClip(
   return blobs;
 }
 
-/** The player's addresses for a clip: the host's, or `blob:` addresses of its files in memory. */
-export function clipUrls(
+/** The player's address for a clip in a language: the host's, or a `blob:` one of its file. */
+export function clipVideoUrl(
   lesson: Lesson,
+  locale: Locale,
   blobs: ClipBlobs | null,
   makeUrl: (blob: Blob) => string,
-): ClipUrls {
-  const files = lessonFiles(lesson);
-  if (blobs === null) return { video: files.video, sound: files.sound, captions: files.captions };
-  const from = (path: string): string => {
-    const blob = blobs.get(path.slice(LESSONS_FOLDER.length));
-    if (!blob) throw new ClipError('device', `${path} is missing from the clip's files`);
-    return makeUrl(blob);
-  };
-  const each = (paths: Readonly<Record<Locale, string>>) =>
-    Object.fromEntries(LOCALES.map((locale) => [locale, from(paths[locale])])) as Record<
-      Locale,
-      string
-    >;
-  return { video: from(files.video), sound: each(files.sound), captions: files.captions };
+): string {
+  const path = lessonFiles(lesson).video[locale];
+  if (blobs === null) return path;
+  const blob = blobs.get(path.slice(LESSONS_FOLDER.length));
+  if (!blob) throw new ClipError('device', `${path} is missing from the clip's files`);
+  return makeUrl(blob);
 }
 
 /**

@@ -60,10 +60,10 @@ describe('the list', () => {
   });
 
   it('leaves the lesson clips out, but keeps their pictures on the map (ADR 0030)', () => {
-    expect(keepsOffline('/lessons/u01-moves.mp4')).toBe(false);
+    expect(keepsOffline('/lessons/u01-moves.th.mp4')).toBe(false);
     expect(keepsOffline('/lessons/u01-moves.th.vtt')).toBe(false);
     expect(keepsOffline('/lesson-thumbs/u01-moves.webp')).toBe(true);
-    expect(isLessonFile(`${LESSONS_FOLDER}u00-build.en.m4a`)).toBe(true);
+    expect(isLessonFile(`${LESSONS_FOLDER}u00-build.en.mp4`)).toBe(true);
     expect(isLessonFile('/learn/moves-1')).toBe(false);
   });
 

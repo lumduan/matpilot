@@ -6,7 +6,7 @@ import { Dialog } from '@/components/Dialog';
 import { Say } from '@/components/Say';
 import { useSavedLessons } from '@/hooks/useLessonSource';
 import { useLocale } from '@/hooks/useLocale';
-import type { Locale } from '@/lib/i18n/locales';
+import { LOCALE_NAMES, type Locale } from '@/lib/i18n/locales';
 import type { WordKey, Words } from '@/lib/i18n/words';
 import type { CheckResult, OfflineClient, OfflineView } from '@/lib/offline/client';
 import { sizeText } from '@/lib/offline/files';
@@ -233,17 +233,18 @@ function CopySection({ view, client }: { view: OfflineView; client: OfflineClien
 
 /**
  * The lesson clips kept on this device (ADR 0030 D8, the maintainer's ask of 2026-12-18 15:38):
- * how many and how much, Save all (its size first) and Remove all. They are not part of the copy
- * above: each is saved from its player on the Learn page, or all of them here.
+ * how many and how much, Save all in the site's language (its size first; a clip is one file per
+ * language since 2026-12-18 ~19:00) and Remove all. They are not part of the copy above: each is
+ * saved from its player on the Learn page, or all of them here.
  */
 function ClipsSection() {
-  const { words } = useLocale();
+  const { locale, words } = useLocale();
   const view = useSavedLessons();
   if (!view.possible) return null;
   const store = savedLessons();
   const count = view.units.size;
   const saving = view.saving;
-  const toSave = LESSONS.length - count;
+  const toSave = LESSONS.filter((lesson) => !store.has(lesson, locale)).length;
   return (
     <section className="offline-section" data-testid="offline-clips" data-count={count}>
       <h3>{words('clips.title')}</h3>
@@ -272,10 +273,14 @@ function ClipsSection() {
             <button
               type="button"
               className="button"
-              onClick={() => void store.saveAll()}
+              onClick={() => void store.saveAll(locale)}
               data-testid="offline-clips-save-all"
             >
-              {words('clips.saveAll', { n: toSave, size: sizeText(store.bytesToSave()) })}
+              {words('clips.saveAll', {
+                n: toSave,
+                language: LOCALE_NAMES[locale],
+                size: sizeText(store.bytesToSave(locale)),
+              })}
             </button>
           )}
           {count > 0 && (

@@ -4,15 +4,17 @@
  * device", which tells nobody why. The player now shows, under that message, one small line a
  * screenshot can carry, and logs it with console.error, e.g.
  *
- *   picture | MediaError 4 'MEDIA_ELEMENT_ERROR: Format error' | src blob | readyState 0 |
- *   networkState 3 | play() picture NotAllowedError | source saved | ranges no | iOS 26.1 Safari
+ *   clip th | MediaError 4 'MEDIA_ELEMENT_ERROR: Format error' | src blob | readyState 0 |
+ *   networkState 3 | play() NotAllowedError | source saved | ranges no | iOS 26.1 Safari
  *
  * It stays in English in every language: it is for whoever reads the screenshot, not the child.
  */
 
-/** The part of a clip that failed. */
-export type ClipPart =
-  'picture' | 'voice en' | 'voice th' | 'captions en' | 'captions th' | 'source';
+/**
+ * The part of a clip that failed: a language's clip (one file, its voice in it, since 2026-12-18
+ * ~19:00), a language's captions, or finding where it plays from.
+ */
+export type ClipPart = 'clip en' | 'clip th' | 'captions en' | 'captions th' | 'source';
 
 /** What a media element says about itself, read when it failed. */
 export interface MediaFacts {
@@ -40,7 +42,7 @@ export interface Diagnosis {
   readonly thrown?: { readonly name: string; readonly message: string } | null;
   /** Something else that was seen ("no data 20 s after play()"). */
   readonly note?: string | null;
-  /** The last play() the browser rejected: which element and the error's name. */
+  /** The last play() the browser rejected: the error's name. */
   readonly play?: string | null;
   /** Where the clip played from: saved, stream or whole, or the step that failed. */
   readonly source?: string | null;

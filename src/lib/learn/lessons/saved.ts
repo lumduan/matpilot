@@ -4,15 +4,17 @@
  * clips to keep on the device for offline, or not download, as they like; and be able to clear
  * the clips to save space."
  *
- * A saved clip is its video and both languages' voices and captions (so the language can change
- * without the internet), each checked against its SHA-256 on the list (./clips.json), in a cache of
- * their own in Cache Storage, {@link LESSONS_CACHE}: never the offline copy's caches, which keep
- * only the build's listed files and are cleared with it (ADR 0024). The player reads a saved clip
- * from here and plays it from `blob:` addresses (./source.ts). Saving asks the browser to keep the
- * site's storage for good (../../storage/persist.ts, through the keep watch, ADR 0031), and a save
- * the browser would not keep (its storage full or turned off) is said by the one notice of work not
- * kept (../../storage/keep.ts).
+ * A clip is kept per language (since 2026-12-18 ~19:00, D5: one file per language, its voice in
+ * it): the language's clip and both languages' captions, each checked against its SHA-256 on the
+ * list (./clips.json), in a cache of their own in Cache Storage, {@link LESSONS_CACHE}: never the
+ * offline copy's caches, which keep only the build's listed files and are cleared with it (ADR
+ * 0024). The other language can be kept too. The player reads a saved clip from here into the
+ * page's memory and plays it from a `blob:` address (./source.ts). Saving asks the browser to keep
+ * the site's storage for good (../../storage/persist.ts, through the keep watch, ADR 0031), and a
+ * save the browser would not keep (its storage full or turned off) is said by the one notice of
+ * work not kept (../../storage/keep.ts).
  */
+import { LOCALES, type Locale } from '../../i18n/locales';
 import { sha256Hex } from '../../offline/save';
 import { keepWatch, type KeepWatch } from '../../storage/keep';
 import { LESSONS, type ClipFile, type Lesson } from './lessons';
@@ -54,14 +56,15 @@ export interface SavedEnv extends FetchEnv {
   readonly online: () => boolean;
   /** The one notice of work not kept, which also asks to keep the storage for good. */
   readonly watch: Pick<KeepWatch, 'kept' | 'notKept'>;
-  /** A clip's files on the list (the tests give their own). */
-  readonly entriesOf?: (lesson: Lesson) => readonly ClipFile[];
+  /** A clip's files in a language on the list (the tests give their own). */
+  readonly entriesOf?: (lesson: Lesson, locale: Locale) => readonly ClipFile[];
 }
 
-/** What saving is doing: one clip, or all of them one after another. */
+/** What saving is doing: one clip in one language, or all of them one after another. */
 export interface Saving {
-  /** The unit whose clip is being saved now. */
+  /** The unit whose clip is being saved now, and its language. */
   readonly unit: string;
+  readonly locale: Locale;
   readonly done: number;
   readonly total: number;
   /** Saving all: which clip of how many. */
@@ -74,13 +77,19 @@ export interface SavedView {
   readonly ready: boolean;
   /** Whether this browser can keep clips at all. */
   readonly possible: boolean;
-  /** The units whose clips are saved. */
+  /** The units with a clip saved, in one language or both. */
   readonly units: ReadonlySet<string>;
-  /** Their bytes. */
+  /** The languages saved, by unit. */
+  readonly languages: ReadonlyMap<string, readonly Locale[]>;
+  /** All their bytes (both captions counted once a clip). */
   readonly bytes: number;
   readonly saving: Saving | null;
   /** The last save that failed, and why: 'space' when the browser would not keep it. */
-  readonly failed: { readonly unit: string; readonly why: ClipFailure | 'space' } | null;
+  readonly failed: {
+    readonly unit: string;
+    readonly locale: Locale;
+    readonly why: ClipFailure | 'space';
+  } | null;
 }
 
 /** The path a saved file is kept under: its address on this site. */
@@ -104,6 +113,7 @@ export class SavedLessons {
       ready: false,
       possible: env.caches() !== undefined,
       units: new Set(),
+      languages: new Map(),
       bytes: 0,
       saving: null,
       failed: null,
@@ -121,37 +131,50 @@ export class SavedLessons {
     };
   }
 
-  /** Reads which clips are saved: a clip counts only with every one of its files. */
+  /** Reads which clips are saved: a language counts only with every one of its files. */
   async refresh(): Promise<void> {
     const cache = await this.#cache();
-    if (!cache) return this.#set({ ready: true, units: new Set(), bytes: 0 });
+    if (!cache) {
+      return this.#set({ ready: true, units: new Set(), languages: new Map(), bytes: 0 });
+    }
     let names: Set<string>;
     try {
       names = new Set((await cache.keys()).map((request) => nameOf(request.url)));
     } catch {
       names = new Set();
     }
-    const units = new Set(
-      this.lessons
-        .filter((lesson) => this.#entries(lesson).every((file) => names.has(file.name)))
-        .map((lesson) => lesson.unit),
-    );
-    const bytes = this.lessons
-      .filter((lesson) => units.has(lesson.unit))
-      .reduce((sum, lesson) => sum + this.#bytes(lesson), 0);
-    this.#set({ ready: true, units, bytes });
+    const languages = new Map<string, Locale[]>();
+    let bytes = 0;
+    for (const lesson of this.lessons) {
+      const saved = LOCALES.filter((locale) =>
+        this.#entries(lesson, locale).every((file) => names.has(file.name)),
+      );
+      if (saved.length === 0) continue;
+      languages.set(lesson.unit, saved);
+      const files = new Map(
+        saved.flatMap((locale) => this.#entries(lesson, locale)).map((file) => [file.name, file]),
+      );
+      bytes += [...files.values()].reduce((sum, file) => sum + file.bytes, 0);
+    }
+    this.#set({ ready: true, units: new Set(languages.keys()), languages, bytes });
   }
 
-  /** A saved clip's files, checked against the list, or null when it is not (wholly) saved. */
-  async files(lesson: Lesson): Promise<ClipBlobs | null> {
+  /** Whether a clip is saved in a language. */
+  has(lesson: Lesson, locale: Locale): boolean {
+    return this.#view.languages.get(lesson.unit)?.includes(locale) ?? false;
+  }
+
+  /**
+   * A saved clip's files in a language, checked against the list and read into the page's memory
+   * (WebKit is known to refuse media from blobs backed by a file), or null when not (wholly) saved.
+   */
+  async files(lesson: Lesson, locale: Locale): Promise<ClipBlobs | null> {
     const cache = await this.#cache();
     if (!cache) return null;
     const blobs = new Map<string, Blob>();
-    for (const file of this.#entries(lesson)) {
+    for (const file of this.#entries(lesson, locale)) {
       const saved = await cache.match(keyOf(file.name));
       if (!saved || saved.headers.get(HASH_HEADER) !== file.sha256) return null;
-      // Read into the page's memory: WebKit is known to refuse media from blobs backed by a
-      // file, as one read from Cache Storage can be (2026-12-18 17:52).
       const bytes = await saved.arrayBuffer();
       if (bytes.byteLength !== file.bytes) return null;
       blobs.set(
@@ -165,28 +188,28 @@ export class SavedLessons {
   }
 
   /**
-   * Saves a clip: its files from `blobs` when the player already has them (a clip fetched whole),
-   * else fetched and checked. True when it is saved.
+   * Saves a clip in a language: its files from `blobs` when the player already has them (a clip
+   * fetched whole), else fetched and checked. True when it is saved.
    */
-  async save(lesson: Lesson, blobs: ClipBlobs | null = null): Promise<boolean> {
+  async save(lesson: Lesson, locale: Locale, blobs: ClipBlobs | null = null): Promise<boolean> {
     if (this.#view.saving) return false;
     this.#stop = new AbortController();
-    const ok = await this.#saveOne(lesson, blobs, 1, 1, this.#stop.signal);
+    const ok = await this.#saveOne(lesson, locale, blobs, 1, 1, this.#stop.signal);
     this.#stop = null;
     this.#set({ saving: null });
     await this.refresh();
     return ok;
   }
 
-  /** Saves every clip not saved yet, one after another, until one fails or stop() is pressed. */
-  async saveAll(): Promise<void> {
+  /** Saves every clip not yet saved in a language, one after another, until one fails or stop(). */
+  async saveAll(locale: Locale): Promise<void> {
     if (this.#view.saving) return;
-    const todo = this.lessons.filter((lesson) => !this.#view.units.has(lesson.unit));
+    const todo = this.lessons.filter((lesson) => !this.has(lesson, locale));
     this.#stop = new AbortController();
     const signal = this.#stop.signal;
     for (const [index, lesson] of todo.entries()) {
       if (signal.aborted) break;
-      if (!(await this.#saveOne(lesson, null, index + 1, todo.length, signal))) break;
+      if (!(await this.#saveOne(lesson, locale, null, index + 1, todo.length, signal))) break;
       await this.refresh();
     }
     this.#stop = null;
@@ -199,19 +222,21 @@ export class SavedLessons {
     this.#stop?.abort();
   }
 
-  /** The bytes of the clips not saved yet: what "Save all" takes. */
-  bytesToSave(): number {
+  /** The bytes of the clips not yet saved in a language: what "Save all" takes. */
+  bytesToSave(locale: Locale): number {
     return this.lessons
-      .filter((lesson) => !this.#view.units.has(lesson.unit))
-      .reduce((sum, lesson) => sum + this.#bytes(lesson), 0);
+      .filter((lesson) => !this.has(lesson, locale))
+      .reduce((sum, lesson) => sum + this.#bytes(lesson, locale), 0);
   }
 
-  /** Removes one clip's files from this device. */
+  /** Removes a clip, in every language, from this device. */
   async remove(lesson: Lesson): Promise<void> {
     const cache = await this.#cache();
     if (cache) {
-      for (const file of this.#entries(lesson))
-        await cache.delete(keyOf(file.name)).catch(() => false);
+      for (const locale of LOCALES) {
+        for (const file of this.#entries(lesson, locale))
+          await cache.delete(keyOf(file.name)).catch(() => false);
+      }
     }
     await this.refresh();
   }
@@ -228,6 +253,7 @@ export class SavedLessons {
 
   async #saveOne(
     lesson: Lesson,
+    locale: Locale,
     blobs: ClipBlobs | null,
     clip: number,
     clips: number,
@@ -235,23 +261,28 @@ export class SavedLessons {
   ): Promise<boolean> {
     const cache = await this.#cache(true);
     if (!cache) return false;
+    const entries = this.#entries(lesson, locale);
     const progress = (done: number, total: number) =>
-      this.#set({ saving: { unit: lesson.unit, done, total, clip, clips }, failed: null });
+      this.#set({
+        saving: { unit: lesson.unit, locale, done, total, clip, clips },
+        failed: null,
+      });
     let files: ClipBlobs;
     try {
       files =
-        blobs && this.#entries(lesson).every((file) => blobs.has(file.name))
+        blobs && entries.every((file) => blobs.has(file.name))
           ? blobs
-          : await fetchClip(this.#entries(lesson), this.env, progress, signal);
+          : await fetchClip(entries, this.env, progress, signal);
     } catch (error) {
       if (signal.aborted) return false;
-      this.#set({ failed: { unit: lesson.unit, why: failureOf(error, this.env.online()) } });
+      this.#set({ failed: { unit: lesson.unit, locale, why: failureOf(error, this.env.online()) } });
       return false;
     }
     // Stopped while it was fetched: nothing of it is kept.
     if (signal.aborted) return false;
+    const kept: string[] = [];
     try {
-      for (const file of this.#entries(lesson)) {
+      for (const file of entries) {
         const blob = files.get(file.name);
         if (!blob) throw new ClipError('device', `${file.name} is missing`);
         await cache.put(
@@ -264,17 +295,25 @@ export class SavedLessons {
             },
           }),
         );
+        kept.push(file.name);
       }
     } catch (error) {
-      // A clip half kept is no use: what was kept of it goes.
-      for (const file of this.#entries(lesson))
-        await cache.delete(keyOf(file.name)).catch(() => false);
+      // A clip half kept is no use: what was kept of it now goes (captions another language
+      // still needs stay).
+      const needed = new Set(
+        LOCALES.filter((other) => other !== locale && this.has(lesson, other)).flatMap((other) =>
+          this.#entries(lesson, other).map((file) => file.name),
+        ),
+      );
+      for (const name of kept) {
+        if (!needed.has(name)) await cache.delete(keyOf(name)).catch(() => false);
+      }
       if (error instanceof ClipError) {
-        this.#set({ failed: { unit: lesson.unit, why: 'device' } });
+        this.#set({ failed: { unit: lesson.unit, locale, why: 'device' } });
       } else {
         // The browser would not keep it: its storage is full or turned off.
         this.env.watch.notKept('clips');
-        this.#set({ failed: { unit: lesson.unit, why: 'space' } });
+        this.#set({ failed: { unit: lesson.unit, locale, why: 'space' } });
       }
       return false;
     }
@@ -282,12 +321,12 @@ export class SavedLessons {
     return true;
   }
 
-  #entries(lesson: Lesson): readonly ClipFile[] {
-    return (this.env.entriesOf ?? clipEntries)(lesson);
+  #entries(lesson: Lesson, locale: Locale): readonly ClipFile[] {
+    return (this.env.entriesOf ?? clipEntries)(lesson, locale);
   }
 
-  #bytes(lesson: Lesson): number {
-    return this.#entries(lesson).reduce((sum, file) => sum + file.bytes, 0);
+  #bytes(lesson: Lesson, locale: Locale): number {
+    return this.#entries(lesson, locale).reduce((sum, file) => sum + file.bytes, 0);
   }
 
   /** The saved clips' cache; made only to save into, so reading or removing leaves none behind. */
