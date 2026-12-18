@@ -35,10 +35,14 @@ export function Dialog({
     if (!dialog.open) dialog.showModal();
     // The browser puts the focus on the first control, which is Close. It goes instead to the
     // dialog's first field to type in or choose from, or else to its title, so a screen reader
-    // reads it first and Tab goes on from there (accessibility review 2026-12).
-    const field = [...dialog.querySelectorAll<HTMLElement>(FIELDS)].find(
-      (element) => !element.closest('.dialog-header'),
-    );
+    // reads it first and Tab goes on from there (accessibility review 2026-12). A control marked
+    // `data-autofocus` comes before them all (a lesson clip's Play): React never writes
+    // `autofocus` into the page.
+    const field =
+      dialog.querySelector<HTMLElement>('[data-autofocus]') ??
+      [...dialog.querySelectorAll<HTMLElement>(FIELDS)].find(
+        (element) => !element.closest('.dialog-header'),
+      );
     (field ?? dialog.querySelector<HTMLElement>(`#${CSS.escape(titleId)}`))?.focus();
   }, [titleId]);
   return (

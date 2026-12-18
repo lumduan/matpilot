@@ -44,15 +44,35 @@ export default function LearnDocs() {
           <strong>Carry on</strong> goes on from the level you played last: back to it if you have
           not passed it yet, or on to the next one you have not passed.
         </p>
+        <p>
+          Each unit’s row starts with its lesson clip, before the first level: a short video, about
+          two minutes, of what the unit teaches. Press <strong>Watch the lesson</strong> to play it.
+          You hear it in the site’s language, English or Thai, with captions; the language buttons
+          under the clip change it, even while it plays. The clip is not a level: it has no stars
+          and is not counted. The clips are not part of the copy that{' '}
+          <strong>Keep on this device</strong> saves, so they need the internet, unless you keep
+          them too.
+        </p>
+        <p>
+          To watch a clip without the internet, press <strong>Save for offline</strong> under it: it
+          keeps the clip in the language you are using, with the captions in both languages, on this
+          device (6 to 11 MB each), and its tile on the map says <strong>Saved</strong>.{' '}
+          <strong>Also save</strong> keeps the other language too. Without the internet, a clip
+          plays in the languages it was saved in. <strong>Remove</strong> under the clip takes it
+          away again. The top bar’s <strong>MatPilot on this device</strong> says how many clips are
+          saved and how much space they take, saves all 18 at once in the site’s language (it says
+          how much first), and has <strong>Remove all</strong>.
+        </p>
         <Shot
           name="learn-map"
-          alt="The Learn page: who is learning, the progress and backup buttons, unit 0 marked optional, and the First moves unit's levels as pictures of their mats in 3D, the first one marked as the next to do."
+          alt="The Learn page: who is learning, the progress and backup buttons, unit 0 marked optional, and the First moves unit: its lesson clip first, then its levels as pictures of their mats in 3D, the first one marked as the next to do."
           marks={[
             { at: 'learners', label: 'Who is learning: each learner has their own stars.' },
             {
               at: 'continue',
               label: 'Start at level 1-1, or carry on from the level played last.',
             },
+            { at: 'lesson', label: 'The unit’s lesson clip: watch it first.' },
             {
               at: 'bubble',
               label:

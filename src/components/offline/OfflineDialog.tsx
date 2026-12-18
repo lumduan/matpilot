@@ -4,13 +4,16 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Dialog } from '@/components/Dialog';
 import { Say } from '@/components/Say';
+import { useSavedLessons } from '@/hooks/useLessonSource';
 import { useLocale } from '@/hooks/useLocale';
-import type { Locale } from '@/lib/i18n/locales';
+import { LOCALE_NAMES, type Locale } from '@/lib/i18n/locales';
 import type { WordKey, Words } from '@/lib/i18n/words';
 import type { CheckResult, OfflineClient, OfflineView } from '@/lib/offline/client';
 import { sizeText } from '@/lib/offline/files';
 import type { WorkerStatus } from '@/lib/offline/protocol';
 import { percentSaved } from '@/lib/offline/words';
+import { LESSONS } from '@/lib/learn/lessons/lessons';
+import { savedLessons } from '@/lib/learn/lessons/saved';
 
 /**
  * MatPilot on this device (ADR 0024): installing it as an app, keeping a copy for use without
@@ -32,6 +35,7 @@ export function OfflineDialog({
         <UpdateSection view={view} client={client} />
         <InstallSection view={view} client={client} />
         <CopySection view={view} client={client} />
+        <ClipsSection />
         <VersionsSection view={view} client={client} />
         <p className="offline-note">
           <Say
@@ -223,6 +227,78 @@ function CopySection({ view, client }: { view: OfflineView; client: OfflineClien
     <section className="offline-section">
       <h3>{words('offline.copyTitle')}</h3>
       {body}
+    </section>
+  );
+}
+
+/**
+ * The lesson clips kept on this device (ADR 0030 D8, the maintainer's ask of 2026-12-18 15:38):
+ * how many and how much, Save all in the site's language (its size first; a clip is one file per
+ * language since 2026-12-18 ~19:00) and Remove all. They are not part of the copy above: each is
+ * saved from its player on the Learn page, or all of them here.
+ */
+function ClipsSection() {
+  const { locale, words } = useLocale();
+  const view = useSavedLessons();
+  if (!view.possible) return null;
+  const store = savedLessons();
+  const count = view.units.size;
+  const saving = view.saving;
+  const toSave = LESSONS.filter((lesson) => !store.has(lesson, locale)).length;
+  return (
+    <section className="offline-section" data-testid="offline-clips" data-count={count}>
+      <h3>{words('clips.title')}</h3>
+      <p data-testid="offline-clips-summary">
+        {count === 0
+          ? words('clips.none')
+          : words('clips.summary', { n: count, total: LESSONS.length, size: sizeText(view.bytes) })}
+      </p>
+      {saving ? (
+        <div className="offline-progress" role="status" data-testid="offline-clips-saving">
+          <progress max={saving.total} value={saving.done} />
+          <span>
+            {words('clips.savingAll', {
+              clip: saving.clip,
+              clips: saving.clips,
+              percent: Math.floor((saving.done / Math.max(1, saving.total)) * 100),
+            })}
+          </span>
+          <button type="button" className="button button-small" onClick={() => store.stop()}>
+            {words('clips.stop')}
+          </button>
+        </div>
+      ) : (
+        <div className="offline-clips-buttons">
+          {toSave > 0 && (
+            <button
+              type="button"
+              className="button"
+              onClick={() => void store.saveAll(locale)}
+              data-testid="offline-clips-save-all"
+            >
+              {words('clips.saveAll', {
+                n: toSave,
+                language: LOCALE_NAMES[locale],
+                size: sizeText(store.bytesToSave(locale)),
+              })}
+            </button>
+          )}
+          {count > 0 && (
+            <button
+              type="button"
+              className="button"
+              onClick={() => void store.removeAll()}
+              data-testid="offline-clips-remove-all"
+            >
+              {words('clips.removeAll')}
+            </button>
+          )}
+        </div>
+      )}
+      {view.failed && (
+        <p className="offline-warn">{words(`lesson.saveFailed.${view.failed.why}` as WordKey)}</p>
+      )}
+      <p className="offline-note">{words('clips.note')}</p>
     </section>
   );
 }

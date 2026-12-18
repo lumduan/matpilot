@@ -14,7 +14,7 @@
 import { askToKeep, type StorageAsker } from './persist';
 
 /** The kinds of work kept in this browser, as the notice names them. */
-export const KEPT_WORK = ['blocks', 'progress', 'robots', 'mats', 'paths'] as const;
+export const KEPT_WORK = ['blocks', 'progress', 'robots', 'mats', 'paths', 'clips'] as const;
 export type KeptWork = (typeof KEPT_WORK)[number];
 
 export interface KeepEnv {

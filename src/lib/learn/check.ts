@@ -5,6 +5,7 @@
  */
 import { contains, overlaps, rectCorners, type Polygon } from '../geometry/rect';
 import type { SimResult } from '../sim/runner';
+import type { Frame, SimContact } from '../sim/engine';
 import type { TeamResult } from '../sim/team';
 import { levelTrials, type Goal, type Level, type Trial } from './level';
 import type { ProgramShape } from './program';
@@ -132,6 +133,30 @@ const zonePolygon = (zone: Zone): Polygon =>
 
 /** A parcel may move this far, mm, and still count as where it started (WRO's "not moved"). */
 export const STILL_MM = 15;
+
+/**
+ * A parcel counts as carried when it went at least this far, mm, between the claw's grip and the
+ * release after it. A claw that opens as soon as it has closed has not carried anything, even when
+ * its open fingers then sweep the parcel along (the SPIKE Prime set's L-shaped fingers do).
+ */
+export const CARRIED_MM = 50;
+
+/** The farthest a parcel went while the claw held it, mm, from the run's grips and releases. */
+function carriedMm(held: readonly SimContact[], frames: readonly Frame[], index: number): number {
+  const at = (t: number) => {
+    const frame = frames.find((each) => each.t >= t) ?? frames.at(-1);
+    return frame?.objects?.[index];
+  };
+  let most = 0;
+  held.forEach((contact, k) => {
+    const release = held[k + 1];
+    if (contact.kind !== 'grip' || release?.kind !== 'release') return;
+    const from = at(contact.t);
+    const to = at(release.t);
+    if (from && to) most = Math.max(most, Math.hypot(to.xMm - from.xMm, to.yMm - from.yMm));
+  });
+  return most;
+}
 
 /** How far a point is from a zone, mm (0 inside). */
 function distanceToZone(zone: Zone, x: number, y: number): number {
@@ -399,11 +424,15 @@ export function checkRun(
         if (!held.some((contact) => contact.kind === 'grip')) {
           return goalResult(goal, false, missedGrip(parcel, result, pushable));
         }
-        const released = held.at(-1)?.kind === 'release';
-        return goalResult(goal, released, {
-          key: released ? 'check.carried' : 'check.stillHolds',
-          values: { parcel: { label: parcel.label } },
-        });
+        const name = { parcel: { label: parcel.label } };
+        if (held.at(-1)?.kind !== 'release') {
+          return goalResult(goal, false, { key: 'check.stillHolds', values: name });
+        }
+        const index = pushable.findIndex((each) => each.id === goal.parcel);
+        const carried = index >= 0 ? carriedMm(held, result.frames, index) : CARRIED_MM;
+        return carried >= CARRIED_MM
+          ? goalResult(goal, true, { key: 'check.carried', values: name })
+          : goalResult(goal, false, { key: 'check.letGoTooSoon', values: name });
       }
       case 'no-bump': {
         const names = new Set(scene.obstacles.map((each) => each.label));

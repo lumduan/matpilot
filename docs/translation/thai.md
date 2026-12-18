@@ -154,6 +154,7 @@ The site's own pages and the Docs, as chosen for steps 2d and 4 and settled abov
 | version of the mat; Version 2; The mat                                     | สนามแบบ…; แบบที่ 2; สนามแบบแรก                                              |
 | learner, Who is learning?; Optional (unit 0)                               | ผู้เรียน, ใครกำลังเรียนอยู่?; ไม่บังคับ                                             |
 | a backup, back up, Restore (ADR 0031)                                      | ไฟล์สำรอง, สำรองข้อมูล, กู้คืน                                                  |
+| a unit's lesson clip, its voice, captions (ADR 0030)                       | คลิปบทเรียน, เสียงพูด, คำบรรยาย                                               |
 
 ## Buttons in Thai
 
@@ -185,6 +186,9 @@ Every page's buttons, as `th.ts` has them. Name a button with exactly these word
 | Robot to start                                                    | หุ่นกลับที่เริ่ม                                        |
 | On the real robot                                                 | รันบนหุ่นจริง                                        |
 | Step by step, Watch again                                         | ทีละขั้น, ดูอีกครั้ง                                    |
+| Watch the lesson; Sound off, Sound on; Captions; Full screen      | ดูคลิปบทเรียน; ปิดเสียง, เปิดเสียง; คำบรรยาย; เต็มจอ     |
+| Save for offline (a clip), Remove, Remove all, Try again          | เก็บคลิปไว้ในเครื่อง, ลบ, ลบทั้งหมด, ลองอีกครั้ง           |
+| Also save (a clip's other language), its voice in English / Thai  | เก็บเสียง … ด้วย, เสียง English / เสียง ไทย           |
 | Whole mat, From above, Follow the robot                           | ทั้งสนาม, มองจากด้านบน, ตามหุ่น                       |
 | Set it up for real, Download the mat picture                      | จัดสนามจริง, ดาวน์โหลดภาพสนาม                       |
 | Make your own version of this level                               | ทำด่านนี้ในแบบของเราเอง                             |

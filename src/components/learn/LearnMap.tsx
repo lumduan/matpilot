@@ -9,6 +9,7 @@ import { useLearnProgress } from '@/hooks/useLearn';
 import { useWords } from '@/hooks/useLocale';
 import type { WordKey } from '@/lib/i18n/words';
 import { LEVELS, OPTIONAL_LEVELS, UNITS } from '@/lib/learn/course';
+import { lessonFor } from '@/lib/learn/lessons/lessons';
 import { PROJECTS, findLevel, inAProject } from '@/lib/learn/projects';
 import {
   MAX_PROGRESS_FILE_BYTES,
@@ -20,17 +21,21 @@ import {
 import { BackupPanel } from './BackupPanel';
 import { Certificate, type CertificateOf } from './Certificate';
 import { LearnersPicker } from './LearnersPicker';
+import { LessonClip, LessonTile } from './LessonClip';
 import { LevelBubble, UnitProgress } from './MapParts';
 import { OwnLevels } from './OwnLevels';
 import { ProjectRow, projectCertificate } from './ProjectRow';
 import { LanguageMenu } from '@/components/LanguageMenu';
 import { useLevelTexts, useProjectTexts } from '@/hooks/useLevelTexts';
+import { useSavedLessons } from '@/hooks/useLessonSource';
 
 /**
  * The Learn course's map (ADR 0022): its units in order, each level a bubble with its stars, and
  * the next level to do marked. Every level can be opened; nothing is locked. Who is learning, each
- * with their own progress, and the backup of everything are at its top (ADR 0031). After the
- * units, the projects (ADR 0033 D1), counted apart from the course, then Your levels (ADR 0023).
+ * with their own progress, and the backup of everything are at its top (ADR 0031). Each unit's
+ * row starts with its lesson clip, to watch first (ADR 0030), which is not a level and is counted
+ * nowhere. After the units, the projects (ADR 0033 D1), counted apart from the course, then Your
+ * levels (ADR 0023).
  */
 export function LearnMap() {
   const { progress, loaded, saveFile, loadFile, learner } = useLearnProgress();
@@ -42,6 +47,12 @@ export function LearnMap() {
   const [certificate, setCertificate] = useState<string | null>(null);
   const shownUnit = UNITS.find((unit) => unit.id === certificate) ?? null;
   const shownProject = PROJECTS.find((project) => project.id === certificate) ?? null;
+  // The unit whose lesson clip is playing (ADR 0030).
+  const [lessonOf, setLessonOf] = useState<string | null>(null);
+  const lessonUnit = UNITS.find((unit) => unit.id === lessonOf) ?? null;
+  const lesson = lessonUnit && lessonFor(lessonUnit.id);
+  // The clips kept on this device, marked on their tiles (ADR 0030 D8).
+  const savedClips = useSavedLessons();
   const certificateOf: CertificateOf | null = shownUnit
     ? {
         title: words('cert.unit', {
@@ -209,10 +220,18 @@ export function LearnMap() {
                 <Icon name="robot" /> {words('learn.optionalNote')}
               </p>
             )}
-            {unit.levels.length === 0 ? (
+            {unit.levels.length === 0 && !lessonFor(unit.id) ? (
               <p className="learn-coming">{words('learn.coming')}</p>
             ) : (
               <ol className="learn-bubbles">
+                {lessonFor(unit.id) && (
+                  <LessonTile
+                    lesson={lessonFor(unit.id)!}
+                    unit={unit}
+                    saved={savedClips.units.has(unit.id)}
+                    onOpen={() => setLessonOf(unit.id)}
+                  />
+                )}
                 {unit.levels.map((level) => (
                   <LevelBubble
                     key={level.id}
@@ -258,6 +277,9 @@ export function LearnMap() {
           )}
           onClose={() => setCertificate(null)}
         />
+      )}
+      {lessonUnit && lesson && (
+        <LessonClip lesson={lesson} unit={lessonUnit} onClose={() => setLessonOf(null)} />
       )}
     </main>
   );

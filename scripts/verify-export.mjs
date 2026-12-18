@@ -17,7 +17,8 @@
 //      origin but the page's own. The exceptions are in connect-src: https://api.github.com, for
 //      Save and Load on GitHub (docs/adr/0011-save-load-github.md), and the AI helper's providers
 //      (docs/adr/0015-ai-helper.md; the same list as src/lib/ai/providers.ts, which a unit test
-//      checks), or
+//      checks); and blob: in media-src, the page's own lesson clips held in memory
+//      (docs/adr/0030-lesson-videos.md), which is no other origin, or
 //   5. a page's connect-src lacks one of those origins, so the feature would fail in the browser,
 //      or
 //   6. a page's CSP lacks object-src 'none', base-uri 'self' or form-action 'none' (base-uri and
@@ -33,7 +34,13 @@
 //      the CSP header is src/lib/csp.ts's), or breaks Pages' limits, or
 //   9. a page links to YouTube other than to MatPilot's own channel or a video on its list
 //      (src/lib/videos.ts, docs/adr/0034-links-to-our-own-videos.md D3), or such a link does not
-//      open a new tab with rel="noopener noreferrer".
+//      open a new tab with rel="noopener noreferrer", or
+//  10. a file of out/ is larger than Cloudflare Pages' 25 MiB, or the Learn units' lesson clips
+//      (docs/adr/0030-lesson-videos.md) are wrong: a unit's picture for the map is missing from
+//      out/lesson-thumbs/, out/lessons/ holds a file that is not on
+//      src/lib/learn/lessons/clips.json or differs from its size and SHA-256 there, or the
+//      offline copy lists one. A build without the clips is fine: CI's deploy job adds them
+//      afterwards with scripts/lesson-clips.mjs, which checks the same.
 //
 // The CSP is also sent as an HTTP header by the preview image (docker/security-headers.conf;
 // src/lib/csp.test.ts keeps it equal to src/lib/csp.ts). This script cannot see the Web Workers'
@@ -47,6 +54,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import {
   HASH_DIGITS,
+  isLessonFile,
   isOfflineList,
   keepsOffline,
   LIST_PATH,
@@ -58,6 +66,10 @@ import { youTubeLinkProblems } from '../src/lib/videos.ts';
 
 const OUT_DIR = 'out';
 const INDEX = join(OUT_DIR, 'index.html');
+/** Cloudflare Pages' limit for one file (docs/adr/0032-cloudflare-pages.md D5). */
+const PAGES_MAX_BYTES = 25 * 1024 * 1024;
+/** The lesson clips' release and their sizes and hashes (docs/adr/0030-lesson-videos.md). */
+const CLIP_LIST = join('src', 'lib', 'learn', 'lessons', 'clips.json');
 const COMPILER_WASM = join(OUT_DIR, 'vendor', 'mpy-cross-v6.wasm');
 const BLOCKLY_SPRITES = join(OUT_DIR, 'vendor', 'blockly-media', 'sprites.svg');
 const PDFJS_WORKER = join(OUT_DIR, 'vendor', 'pdfjs', 'pdf.worker.min.js');
@@ -107,6 +119,9 @@ const CSS_IMPORT = /@import\s+(['"])([^'"]+)\1/gi;
 /** The CSP sources each directive may list besides the keywords below (ADR 0011, ADR 0015). */
 const CSP_EXTRA_SOURCES = {
   'img-src': ['data:'],
+  // A lesson clip saved on this device, or fetched whole, plays from blob: addresses: this
+  // site's own files in the page's memory (docs/adr/0030-lesson-videos.md D10, D11).
+  'media-src': ['blob:'],
   'connect-src': [
     'https://api.github.com',
     // The AI helper's providers (ADR 0015).
@@ -281,6 +296,49 @@ if (!existsSync(INDEX)) {
 
 problems.push(...offlineProblems());
 problems.push(...pagesHeadersProblems());
+problems.push(...lessonProblems());
+
+/** Check 10: Pages' size for one file, and the lesson clips (ADR 0030). */
+function lessonProblems() {
+  const found = [];
+  if (!existsSync(OUT_DIR)) return found;
+  for (const file of walk(OUT_DIR)) {
+    if (statSync(file).size > PAGES_MAX_BYTES) {
+      found.push(`${relative('.', file)} is larger than Cloudflare Pages' 25 MiB for one file`);
+    }
+  }
+  const clips = JSON.parse(readFileSync(CLIP_LIST, 'utf8'));
+  const keys = [...new Set(clips.files.map(({ name }) => name.slice(0, name.indexOf('.'))))];
+  for (const key of keys) {
+    const thumb = join(OUT_DIR, 'lesson-thumbs', `${key}.webp`);
+    if (!existsSync(thumb)) found.push(`${thumb} is missing: the Learn map shows it for ${key}`);
+  }
+  const folder = join(OUT_DIR, 'lessons');
+  if (existsSync(folder)) {
+    const listed = new Map(clips.files.map((file) => [file.name, file]));
+    for (const file of walk(folder)) {
+      const name = relative(folder, file).split(sep).join('/');
+      const entry = listed.get(name);
+      const content = readFileSync(file);
+      if (!entry) {
+        found.push(`${relative('.', file)} is not on ${CLIP_LIST}`);
+      } else if (
+        content.length !== entry.bytes ||
+        createHash('sha256').update(content).digest('hex') !== entry.sha256
+      ) {
+        found.push(`${relative('.', file)} differs from its size and SHA-256 on ${CLIP_LIST}`);
+      }
+    }
+  }
+  const listFile = join(OUT_DIR, LIST_PATH);
+  if (existsSync(listFile)) {
+    const list = JSON.parse(readFileSync(listFile, 'utf8'));
+    for (const [path] of isOfflineList(list) ? list.files : []) {
+      if (isLessonFile(path)) found.push(`${listFile} lists the lesson clip ${path}`);
+    }
+  }
+  return found;
+}
 
 /** Check 8: the headers Cloudflare Pages sends (ADR 0032 D3). */
 function pagesHeadersProblems() {
@@ -364,5 +422,5 @@ if (problems.length > 0) {
 }
 
 console.log(
-  `Static export verified: ${INDEX} exists, no exported HTML/CSS loads a third-party origin, every page's CSP allows only its own origin (plus, in connect-src, GitHub's API and the AI helper's providers), the offline copy lists every file with its hash, out/_headers carries the security headers for Cloudflare Pages, and every link to YouTube is to MatPilot's own videos, in a new tab.`,
+  `Static export verified: ${INDEX} exists, no exported HTML/CSS loads a third-party origin, every page's CSP allows only its own origin (plus, in connect-src, GitHub's API and the AI helper's providers), the offline copy lists every file with its hash, out/_headers carries the security headers for Cloudflare Pages, every link to YouTube is to MatPilot's own videos, in a new tab, no file is over Pages' 25 MiB, and the lesson clips present are those on their list, outside the offline copy.`,
 );

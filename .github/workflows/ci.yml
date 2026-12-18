@@ -142,7 +142,9 @@ jobs:
   # repository gets a preview link of its own, posted on it. Only
   # after both checks pass, and only the folder the first job built and checked. Until the
   # maintainer adds the repository's Cloudflare secrets, it says so and deploys nothing. The token
-  # reaches only the two steps that call Cloudflare; this job runs none of the repository's code.
+  # reaches only the two steps that call Cloudflare. Of the repository's code this job runs one
+  # script, which adds the lesson clips (docs/adr/0030-lesson-videos.md): it imports nothing but
+  # Node.js, no package is installed, and its step has no secret.
   deploy:
     name: Deploy to Cloudflare Pages (ADR 0032)
     needs: [ci, docker]
@@ -152,7 +154,9 @@ jobs:
       (github.event_name == 'pull_request' &&
        github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    # The first upload of the lesson clips (about 175 MB) takes longer; later deploys upload only
+    # the files that changed.
+    timeout-minutes: 15
     permissions:
       contents: read
       pull-requests: write
@@ -169,12 +173,15 @@ jobs:
           echo "::notice::Nothing deployed: the repository has no CLOUDFLARE_API_TOKEN and
           CLOUDFLARE_ACCOUNT_ID secrets yet (docs/adr/0032-cloudflare-pages.md D2)."
 
-      - name: Check out .nvmrc
+      - name: Check out .nvmrc and the lesson clips' script and list
         if: env.HAS_CLOUDFLARE == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          sparse-checkout: .nvmrc
+          sparse-checkout: |
+            .nvmrc
+            scripts/lesson-clips.mjs
+            src/lib/learn/lessons/clips.json
           sparse-checkout-cone-mode: false
 
       - name: Set up Node.js (version from .nvmrc)
@@ -189,6 +196,14 @@ jobs:
         with:
           name: site
           path: out
+
+      # The Learn units' lesson clips are not in git (docs/adr/0030-lesson-videos.md, ADR 0032
+      # D5): they are fetched from their GitHub Release into the site, each checked against the
+      # size and SHA-256 on the list, after the site was built and checked and before it is
+      # uploaded. They are not in its offline copy. A wrong or missing file stops the deploy.
+      - name: Add the lesson clips
+        if: env.HAS_CLOUDFLARE == 'true'
+        run: node scripts/lesson-clips.mjs --into out/lessons
 
       - name: Make sure the Pages project exists
         if: env.HAS_CLOUDFLARE == 'true'

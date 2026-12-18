@@ -3,9 +3,14 @@
 the built site that this script serves itself, so it can switch the server off:
 
 1. the manifest makes the site installable, and the top bar's button says Install;
-2. "Keep on this device" saves every file of offline-files.json, and the button says so;
+2. "Keep on this device" saves every file of offline-files.json, and the button says so; the
+   lesson clips (ADR 0030) are not in it, and with the copy kept a clip's requests still go to the
+   host: a range request gets 206, a clip plays and seeks with its voice (one file per language,
+   ADR 0030 D5), and nothing of /lessons/ is in the caches (skipped when out/lessons/ is empty);
 3. with the server switched off, every page opens, a Learn level runs in the simulation and
-   passes, a link between pages works, and an unknown address shows the site's own 404 page;
+   passes, a link between pages works, and an unknown address shows the site's own 404 page; the
+   Learn map shows the clips' tiles with their pictures, and a clip's player says it needs the
+   internet;
 4. with the browser told it is offline, the button says No internet;
 5. a new build (one page changed) is found as MatPilot opens and saved beside the old copy; a
    notice says so, and Later hides it; the page stays the old build until Reload now, then it is
@@ -110,6 +115,13 @@ class Site:
         shutil.rmtree(self.root, ignore_errors=True)
 
 
+def press(page, selector):
+    """Brings a control into view (the dialog scrolls), then presses it as a person would."""
+    page.eval(f"{selector}.scrollIntoView({{ block: 'center' }})")
+    page.wait(0.3)
+    page.click(selector)
+
+
 def badge(page):
     return page.eval(f"{T('offline-button')}?.dataset.kind ?? null")
 
@@ -144,6 +156,92 @@ def opened(page, path):
     return False
 
 
+def has_clips(site):
+    return os.path.isfile(os.path.join(site.root, "lessons", "u01-moves.en.mp4"))
+
+
+def lessons_online(page, site, listing):
+    """The lesson clips (ADR 0030) with the copy kept: not in it, and their requests left to the
+    browser, so the host answers a video's range requests and the clip plays."""
+    listed = [path for path, _, _ in listing["files"]]
+    check("the offline copy lists no lesson clip, and every unit's picture for the map",
+          not any(path.startswith("/lessons/") for path in listed)
+          and sum(path.startswith("/lesson-thumbs/") for path in listed) == 18)
+    if not has_clips(site):
+        print("SKIP the lesson clips' requests: out/lessons/ is empty (node scripts/lesson-clips.mjs fills public/lessons/)")
+        return
+    page.go(BASE + "/learn")
+    page.until(f"!!{T('learn-lesson-moves')}", timeout=30)
+    check("the Learn map is served by the service worker", page.eval("!!navigator.serviceWorker.controller"))
+    ranged = page.eval("""(async () => {
+      const r = await fetch('/lessons/u01-moves.en.mp4', { headers: { Range: 'bytes=1000-1999' } });
+      const body = await r.arrayBuffer();
+      return [r.status, r.headers.get('content-range'), body.byteLength];
+    })()""")
+    check("a lesson clip's range request is answered by the host with 206 and just that part",
+          ranged[0] == 206 and ranged[2] == 1000 and (ranged[1] or "").startswith("bytes 1000-1999/"), json.dumps(ranged))
+    captions = page.eval("fetch('/lessons/u01-moves.th.vtt').then((r) => [r.status, r.headers.get('content-type')])")
+    check("its captions come from the host, as text/vtt", captions[0] == 200 and captions[1].startswith("text/vtt"), json.dumps(captions))
+    page.eval(f"{T('learn-lesson-moves')}.scrollIntoView({{ block: 'center' }})")
+    page.wait(0.3)
+    page.click(T("learn-lesson-moves"))
+    page.until(f"!!{T('lesson-clip')}?.open", timeout=10)
+    # The player appears once it knows where the clip plays from (ADR 0030 D10): the host here.
+    page.until(f"!!{T('lesson-clip-play')}", timeout=60)
+    check("with ranges from the host, the clip streams from it",
+          page.eval(f"{T('lesson-clip-moves')}.dataset.source") == "stream")
+    page.click(T("lesson-clip-play"))
+    page.wait(3)
+    played = page.eval(f"""(() => {{ const v = {T('lesson-clip-video')};
+      return [v.currentTime, v.paused, v.muted, v.dataset.locale, v.webkitAudioDecodedByteCount ?? -1,
+              document.querySelectorAll('[data-testid=lesson-clip] audio').length]; }})()""")
+    check("a clip plays on a page the worker serves, its English file with its own sound",
+          played[0] > 1 and not played[1] and not played[2] and played[3] == "en" and played[4] != 0
+          and played[5] == 0, json.dumps(played))
+    page.set_value("lesson-clip-seek", "60")
+    page.wait(2)
+    after = page.eval(f"[{T('lesson-clip-video')}.currentTime, {T('lesson-clip-video')}.paused]")
+    check("and seeks, still playing", after[0] >= 60 and not after[1], json.dumps(after))
+    page.eval(f"{T('lesson-clip')}.close()")
+    kept = page.eval("""(async () => {
+      let found = 0;
+      for (const name of await caches.keys()) {
+        for (const request of await (await caches.open(name)).keys()) if (new URL(request.url).pathname.startsWith('/lessons/')) found++;
+      }
+      return found;
+    })()""")
+    check("nothing of the lesson clips is kept in the copy's caches", kept == 0, f"{kept} entries")
+
+
+def lessons_offline(page, site):
+    """With the server off: the map shows its clips' tiles from the copy, and the player says a clip
+    needs the internet."""
+    page.go(BASE + "/learn")
+    try:
+        page.until(f"!!{T('learn-lesson-moves')}", timeout=30)
+    except TimeoutError:
+        check("with the server off, the Learn map shows the lesson clips' tiles", False)
+        return
+    # The pictures load as they come near the window: go down the map first.
+    for index in range(18):
+        page.eval(f"document.querySelectorAll('[data-testid^=learn-lesson-]')[{index}]?.scrollIntoView({{ block: 'center' }})")
+        page.wait(0.15)
+    page.wait(1)
+    pictures = page.eval("[...document.querySelectorAll('[data-testid^=learn-lesson-] img')].map((img) => img.naturalWidth)")
+    check("with the server off, the Learn map shows all 18 clips' tiles with their pictures",
+          len(pictures) == 18 and all(width == 400 for width in pictures), json.dumps(pictures))
+    page.eval(f"{T('learn-lesson-moves')}.scrollIntoView({{ block: 'center' }})")
+    page.wait(0.3)
+    page.click(T("learn-lesson-moves"))
+    try:
+        page.until(f"!!{T('lesson-clip-failed')}", timeout=20)
+        said = page.eval(f"{T('lesson-clip-failed')}.innerText")
+    except TimeoutError:
+        said = ""
+    check("…and a clip's player says it needs the internet", "needs the internet" in said, said)
+    page.eval(f"{T('lesson-clip')}?.close()")
+
+
 def run(page, site):
     page.go(BASE + "/")
     page.until(f"!!{T('offline-button')}", timeout=30)
@@ -158,7 +256,7 @@ def run(page, site):
     open_dialog(page)
     page.until(f"!!{T('offline-keep')}", timeout=30)
     started = time.time()
-    page.click(T("offline-keep"))
+    press(page, T("offline-keep"))
     page.until(f"!!{T('offline-ready')}", timeout=300)
     seconds = time.time() - started
     check(f"Keep on this device saves the copy ({len(listing['files'])} files, {seconds:.0f} s)", True)
@@ -169,6 +267,7 @@ def run(page, site):
     count = page.eval(f"caches.open('matpilot-files-{listing['version']}').then(c => c.keys()).then(k => k.length)")
     # Every file, the saved list, and the mark that it is finished.
     check("every file of the list is saved", count == len(listing["files"]) + 2, f"{count} entries")
+    lessons_online(page, site, listing)
 
     # 3. The server switched off: the pages come from the copy.
     site.stop()
@@ -207,6 +306,7 @@ def run(page, site):
           # The site's own 404 page (src/app/not-found.tsx), not Next's default one.
           page.eval("location.href.startsWith('http') && !!document.querySelector('main.not-found h1')"),
           page.eval("location.href"))
+    lessons_offline(page, site)
 
     # 4. The browser told it is offline.
     page.go(BASE + "/blocks")
@@ -242,10 +342,10 @@ def run(page, site):
     # 5b. Set to update by itself: the next build is switched to as MatPilot opens.
     page.until(f"{T('offline-button')}?.dataset.kind === 'ready'", timeout=30)
     open_dialog(page)
-    page.click(T("update-check"))
+    press(page, T("update-check"))
     page.until(f"{T('update-check-result')}?.textContent.includes('newest')", timeout=30)
     check("Check for a new version says this is the newest", True)
-    page.click(T("update-mode-on-open"))
+    press(page, T("update-mode-on-open"))
     close_dialog(page)
     check("the mode is kept on this device",
           page.eval("localStorage.getItem('matpilot.offline.updateMode')") == "on-open")
@@ -268,7 +368,7 @@ def run(page, site):
     # 6. Remove the copy.
     page.until(f"{T('offline-button')}?.dataset.kind === 'ready'", timeout=30)
     open_dialog(page)
-    page.click(T("offline-remove"))
+    press(page, T("offline-remove"))
     page.until(f"{T('offline-button')}?.dataset.kind === 'install'", timeout=30)
     names = caches(page)
     check("Remove the copy takes every saved file away", not any(n.startswith("matpilot-files-") for n in names),

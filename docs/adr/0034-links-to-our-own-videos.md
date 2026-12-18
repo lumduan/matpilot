@@ -84,7 +84,9 @@ What this ADR adds is "our own channel only", held in code, and how the link is 
   - **A. Only MatPilot's own, from one list in the source.**
     - `src/lib/videos.ts` holds `MATPILOT_VIDEOS`: each video's id, the key of its title in
       `en.ts` and `th.ts`, what it is for (a project, or ADR 0030's lesson clips if that ADR
-      wants them), and the date it went on the list. Beside it is the channel's own page,
+      wants them; ➡️ [ADR 0030](0030-lesson-videos.md), proposed 2026-12-18, plays the site's
+      own copy of each lesson clip and links to none on YouTube), and the date it went on the
+      list. Beside it is the channel's own page,
       `https://www.youtube.com/@matpilot-edu`. ➡️ [ADR 0035](0035-supporting-matpilot.md),
       accepted 2026-12-16, links its Support page to this page only (its D10 A), so this ADR
       and check 9 are unchanged: no Join page address is added.
@@ -161,7 +163,8 @@ What this ADR adds is "our own channel only", held in code, and how the link is 
 - **The offline copy** (ADR 0024). The service worker never caches or answers another origin, so
   it never touches YouTube, and the videos are not kept for offline. Our own small pictures (D3)
   are site files and come with the copy. "Keeping a video for offline" stays the open question
-  that ADR 0032 left to ADR 0030.
+  that ADR 0032 left to ADR 0030. ➡️ ADR 0030 (proposed 2026-12-18) keeps it open, as its open
+  point 2.
 - **The privacy words** in the Docs ("sends your work nowhere except to GitHub … and to the AI
   company an adult chose"): a link sends nothing.
 

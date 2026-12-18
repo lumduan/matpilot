@@ -2514,6 +2514,8 @@ export const EN = {
     'The claw did not grab the {parcel}. It grips a parcel between its open fingers, about 80 mm ahead of the wheels.',
   'check.carried': 'The claw carried the {parcel} and let it go.',
   'check.stillHolds': 'The claw still holds the {parcel}: open it at the end.',
+  'check.letGoTooSoon':
+    'The claw let go of the {parcel} before it carried it anywhere: open it at the end.',
   'check.bumped': 'The robot bumped into the {thing}.',
   'check.bumpedWall': 'The robot bumped into the wall.',
   'check.noBump': 'The robot did not bump into anything.',
@@ -2620,6 +2622,58 @@ export const EN = {
   'watch.getting': 'Getting it ready…',
   'watch.close': 'Close Watch how to pass',
   'watch.version': 'Shown on version 1 of {n} of the mat: {name}',
+  // A unit's lesson clip, first in its row on the Learn map (ADR 0030, the maintainer's ask of
+  // 2026-12-18): its tile and its player.
+  'lesson.tile': 'Watch the lesson',
+  'lesson.tileLabel': 'Watch the lesson clip of unit {n}, {title} ({time})',
+  'lesson.title': 'Lesson clip: unit {n}, {title}',
+  'lesson.play': 'Play',
+  'lesson.pause': 'Pause',
+  'lesson.seek': 'Where in the clip',
+  'lesson.noSeek': 'This copy of MatPilot plays the clip from its start: it cannot jump in it.',
+  'lesson.time': '{now} of {all}',
+  'lesson.mute': 'Sound off',
+  'lesson.unmute': 'Sound on',
+  'lesson.captions': 'Captions',
+  'lesson.fullScreen': 'Full screen',
+  'lesson.voice': 'Voice and captions:',
+  'lesson.voiceHint': 'The site’s language: the whole site changes with it.',
+  // Why a clip does not play: the internet only when the browser is offline or a fetch failed as
+  // a network error (ADR 0030, 2026-12-18 15:38); anything else is this device's.
+  'lesson.getting': 'Getting the clip… {percent}%',
+  'lesson.offline': 'This clip needs the internet: it is not saved on this device.',
+  'lesson.cannotPlay': 'This clip could not be played on this device.',
+  'lesson.retry': 'Try again',
+  // Offline, a clip saved in the other language only (D8 as of 2026-12-18 ~19:00).
+  'lesson.notSavedOffline':
+    'This clip is saved on this device in {saved} only: its {language} needs the internet.',
+  'lesson.captionsFailed': 'The captions could not be loaded.',
+  // Keeping a clip on this device, on request (ADR 0030 D8, the maintainer's ask of 2026-12-18).
+  'lesson.save': 'Save for offline: {language} ({size})',
+  'lesson.saveHint':
+    'Keeps this clip in {language}, with captions in both languages, on this device, to watch without the internet.',
+  'lesson.saveOther': 'Also save {language} ({size})',
+  'lesson.saving': 'Saving… {percent}%',
+  'lesson.savedHere': 'Saved on this device: {languages} ({size})',
+  'lesson.remove': 'Remove',
+  'lesson.removeLabel': 'Remove this clip from this device',
+  'lesson.saveFailed.offline': 'Saving needs the internet.',
+  'lesson.saveFailed.device': 'The clip could not be saved. Try again.',
+  'lesson.saveFailed.space': 'This browser would not keep the clip: its storage may be full.',
+  'lesson.cannotSave': 'This browser cannot keep clips on this device.',
+  'lesson.savedMark': 'Saved',
+  'lesson.savedMarkTitle': 'Saved on this device: it plays without the internet',
+  // The saved clips, in the top bar's dialog for MatPilot on this device.
+  'clips.title': 'Lesson clips',
+  'clips.summary': 'Saved on this device: {n} of {total} lesson clips ({size}).',
+  'clips.none':
+    'No lesson clips are saved on this device. Save one from its player on the Learn page, or all of them here.',
+  'clips.saveAll': 'Save all {n} clips in {language} ({size})',
+  'clips.savingAll': 'Saving clip {clip} of {clips}… {percent}%',
+  'clips.stop': 'Stop',
+  'clips.removeAll': 'Remove all',
+  'clips.note':
+    'The clips are not part of the copy above: each one is saved on its own, and takes space of its own.',
 
   // --- Step 4: the Docs (ADR 0029) ----------------------------------------------------------
   'docs.next': 'Next:',
@@ -2727,6 +2781,7 @@ export const EN = {
   'keep.what.robots': 'your robots',
   'keep.what.mats': 'your mats',
   'keep.what.paths': 'your path on the mat',
+  'keep.what.clips': 'a lesson clip',
 
   // --- A Learn level's Start over and Stop (review items U1 and U8, 2026-12-14) ----------------
   'learn2d.startedOver': 'The level’s own blocks are back. Undo brings yours back.',

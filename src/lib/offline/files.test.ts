@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   fileFor,
   HEADERS_PATH,
+  isLessonFile,
   isOfflineList,
   keepsOffline,
+  LESSONS_FOLDER,
   LIST_PATH,
   listText,
   sizeText,
@@ -55,6 +57,14 @@ describe('the list', () => {
     expect(keepsOffline(HEADERS_PATH)).toBe(false);
     expect(keepsOffline('/_next/static/chunks/a.js.map')).toBe(false);
     expect(keepsOffline('/vendor/.DS_Store')).toBe(false);
+  });
+
+  it('leaves the lesson clips out, but keeps their pictures on the map (ADR 0030)', () => {
+    expect(keepsOffline('/lessons/u01-moves.th.mp4')).toBe(false);
+    expect(keepsOffline('/lessons/u01-moves.th.vtt')).toBe(false);
+    expect(keepsOffline('/lesson-thumbs/u01-moves.webp')).toBe(true);
+    expect(isLessonFile(`${LESSONS_FOLDER}u00-build.en.mp4`)).toBe(true);
+    expect(isLessonFile('/learn/moves-1')).toBe(false);
   });
 
   it('hashes the same text whatever order the files come in', () => {

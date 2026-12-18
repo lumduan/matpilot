@@ -1,0 +1,215 @@
+0 FILE claw-bot-guide.ldr
+0 Claw bot, in the building guide's order (MatPilot; made by scripts/build-guides/guide_model.py, do not edit)
+0 Name: claw-bot-guide.ldr
+0 Author: MatPilot
+0 NumOfBricks:  89
+0 The same parts at the same places as src/lib/ldraw/fixtures/claw-bot.ldr, in the order of the building guide: the claw motor first, then each axle and its gear, the 5-hole beams over them, the bushes, and the fingers last. Front is -Z, up is -Y.
+0 // The right drive motor, with two pins on its top
+1 322 -80 -70 -80 0 1 0 -1 0 0 0 0 1 54675.dat
+1 0 -100 -120 -100 0 1 0 1 0 0 0 0 -1 2780.dat
+1 0 -100 -120 60 0 1 0 1 0 0 0 0 -1 2780.dat
+0 STEP
+0 // The left drive motor, with two pins on its top
+1 322 80 -70 -80 0 -1 0 1 0 0 0 0 1 54675.dat
+1 0 100 -120 -100 0 1 0 1 0 0 0 0 -1 2780.dat
+1 0 100 -120 60 0 1 0 1 0 0 0 0 -1 2780.dat
+0 STEP
+0 // The frame on both motors' pins
+1 322 0 -130 0 1 0 0 0 1 0 0 0 1 39790.dat
+0 STEP
+0 // Four pins into the motors' backs: two in each motor's end, one above the other
+1 0 -80 -110 70 0 1 0 0 0 1 1 0 0 2780.dat
+1 0 80 -110 70 0 1 0 0 0 1 1 0 0 2780.dat
+1 0 -80 -30 70 0 1 0 0 0 1 1 0 0 2780.dat
+1 0 80 -30 70 0 1 0 0 0 1 1 0 0 2780.dat
+0 STEP
+0 // A black 9-hole beam across the motors' backs, on the upper pins
+1 0 0 -110 80 0 0 1 1 0 0 0 1 0 40490.dat
+0 STEP
+0 // A second black 9-hole beam across the motors' backs, on the lower pins
+1 0 0 -30 80 0 0 1 1 0 0 0 1 0 40490.dat
+0 STEP
+0 // Four pins into the two 9-hole beams: holes 3 and 7 of each
+1 0 -40 -110 90 0 1 0 0 0 1 1 0 0 2780.dat
+1 0 40 -110 90 0 1 0 0 0 1 1 0 0 2780.dat
+1 0 -40 -30 90 0 1 0 0 0 1 1 0 0 2780.dat
+1 0 40 -30 90 0 1 0 0 0 1 1 0 0 2780.dat
+0 STEP
+0 // Two upright magenta 5-hole beams on those pins
+1 26 -40 -70 100 -1 0 0 0 0 1 0 1 0 32316.dat
+1 26 40 -70 100 -1 0 0 0 0 1 0 1 0 32316.dat
+0 STEP
+0 // Four pins into the upright beams: holes 2 and 4 of each
+1 0 -40 -90 110 0 1 0 0 0 1 1 0 0 2780.dat
+1 0 40 -90 110 0 1 0 0 0 1 1 0 0 2780.dat
+1 0 -40 -50 110 0 1 0 0 0 1 1 0 0 2780.dat
+1 0 40 -50 110 0 1 0 0 0 1 1 0 0 2780.dat
+0 STEP
+0 // The ball caster on those pins, and its ball
+1 322 0 -70 120 0 0 1 0 1 0 -1 0 0 39370.dat
+1 15 0 -24 120 1 0 0 0 1 0 0 0 1 52629.dat
+0 STEP
+0 // Four pins into the motors' turning hubs, two in each
+1 0 -130 -90 -80 1 0 0 0 1 0 0 0 1 2780.dat
+1 0 -130 -50 -80 1 0 0 0 1 0 0 0 1 2780.dat
+1 0 130 -90 -80 1 0 0 0 1 0 0 0 1 2780.dat
+1 0 130 -50 -80 1 0 0 0 1 0 0 0 1 2780.dat
+0 STEP
+0 // The two wheels on those pins
+1 0 -140 -70 -80 0 0 1 0 1 0 -1 0 0 39367pb01.dat
+1 0 140 -70 -80 0 0 -1 0 1 0 1 0 0 39367pb01.dat
+0 STEP
+0 // Two pins into the frame's top, at its front
+1 0 -20 -140 -140 0 1 0 1 0 0 0 0 -1 2780.dat
+1 0 20 -140 -140 0 1 0 1 0 0 0 0 -1 2780.dat
+0 STEP
+0 // Two azure 13-hole beams on those pins, along the frame: the left one reaches two holes further forward
+1 322 -20 -150 -60 1 0 0 0 1 0 0 0 1 41239.dat
+1 322 20 -150 -100 1 0 0 0 1 0 0 0 1 41239.dat
+0 STEP
+0 // A magenta 11-hole beam across the frame's back, lying on it
+1 26 0 -150 140 0 0 1 0 1 0 -1 0 0 32525.dat
+0 STEP
+0 // Two long pins down through the 11-hole beam's holes 3 and 9 into the frame, their short end up
+1 1 -60 -150 140 0 1 0 1 0 0 0 0 -1 6558.dat
+1 1 60 -150 140 0 1 0 1 0 0 0 0 -1 6558.dat
+0 STEP
+0 // Four pins for the hub: two into the 11-hole beam's holes 5 and 7, one into hole 7 of the right 13-hole beam, one into hole 9 of the left one
+1 0 -20 -160 140 0 1 0 1 0 0 0 0 -1 2780.dat
+1 0 20 -160 140 0 1 0 1 0 0 0 0 -1 2780.dat
+1 0 -20 -160 -60 0 1 0 1 0 0 0 0 -1 2780.dat
+1 0 20 -160 -60 0 1 0 1 0 0 0 0 -1 2780.dat
+0 STEP
+0 // The hub on all six pins
+1 14 0 -160 40 1 0 0 0 1 0 0 0 1 bb1142c01.dat
+0 STEP
+0 // The claw's axle holder: four long pins up into the 13-hole beams from below, short end first: holes 1 and 2 of the right one, holes 3 and 4 of the left one
+1 1 -20 -130 -180 0 1 0 1 0 0 0 0 -1 6558.dat
+1 1 -20 -130 -160 0 1 0 1 0 0 0 0 -1 6558.dat
+1 1 20 -130 -180 0 1 0 1 0 0 0 0 -1 6558.dat
+1 1 20 -130 -160 0 1 0 1 0 0 0 0 -1 6558.dat
+0 STEP
+0 // Two long pins up into the frame's front, from below, short end first
+1 1 -100 -110 -140 0 1 0 1 0 0 0 0 -1 6558.dat
+1 1 100 -110 -140 0 1 0 1 0 0 0 0 -1 6558.dat
+0 STEP
+0 // A magenta 11-hole beam on the long pins: its end holes, 1 and 11
+1 26 0 -110 -140 0 0 1 0 1 0 -1 0 0 32525.dat
+0 STEP
+0 // A second magenta 11-hole beam on the same long pins, under the first
+1 26 0 -90 -140 0 0 1 0 1 0 -1 0 0 32525.dat
+0 STEP
+0 // Four pins up into the lower 11-hole beam: holes 3, 5, 7 and 9
+1 0 -60 -80 -140 0 1 0 1 0 0 0 0 -1 2780.dat
+1 0 -20 -80 -140 0 1 0 1 0 0 0 0 -1 2780.dat
+1 0 20 -80 -140 0 1 0 1 0 0 0 0 -1 2780.dat
+1 0 60 -80 -140 0 1 0 1 0 0 0 0 -1 2780.dat
+0 STEP
+0 // The two colour sensors on those pins, looking down
+1 0 40 -70 -140 1 0 0 0 0 -1 0 1 0 37308c01.dat
+1 0 -40 -70 -140 1 0 0 0 0 -1 0 1 0 37308c01.dat
+0 STEP
+0 // The claw motor upside down in front of the hub, on the right 13-hole beam: a pin in the hole of its back end on the robot's right first, then slide the motor back so the pin goes into the hub's front
+1 0 -40 -210 -70 0 1 0 0 0 1 1 0 0 2780.dat
+1 322 -20 -210 -220 -1 0 0 0 -1 0 0 0 1 54696.dat
+0 STEP
+0 // A pin into the claw motor's right side, at its front
+1 0 -50 -190 -200 1 0 0 0 1 0 0 0 1 2780.dat
+0 STEP
+0 // A black 9-hole beam on the claw motor's right side, its hole 3 on that pin
+1 0 -60 -190 -160 0 1 0 -1 0 0 0 0 1 40490.dat
+0 STEP
+0 // A long pin through the 9-hole beam's last hole into the claw motor, long end first, and a pin into its hole 7
+1 1 -60 -190 -80 1 0 0 0 1 0 0 0 1 6558.dat
+1 0 -70 -190 -120 1 0 0 0 1 0 0 0 1 2780.dat
+0 STEP
+0 // Two pins into the hub's right side
+1 0 -70 -190 -40 1 0 0 0 1 0 0 0 1 2780.dat
+1 0 -70 -190 120 1 0 0 0 1 0 0 0 1 2780.dat
+0 STEP
+0 // An azure 13-hole beam on the hub's right side, over all four pins: holes 5 and 13 on the hub's, holes 1 and 3 on the 9-hole beam's
+1 322 -80 -190 0 0 1 0 -1 0 0 0 0 1 41239.dat
+0 STEP
+0 // Two pins: one into the hub's front corner, one into the top of the claw motor's back end
+1 0 -60 -240 -60 0 1 0 1 0 0 0 0 -1 2780.dat
+1 0 -20 -240 -80 0 1 0 1 0 0 0 0 -1 2780.dat
+0 STEP
+0 // An azure L-shaped beam over them
+1 322 -20 -250 -140 -1 0 0 0 -1 0 0 0 1 32526.dat
+0 STEP
+0 // The claw's right axle: the black 8-long axle up into the claw motor's turning hub, from below
+1 0 -20 -100 -220 0 0.978148 -0.207912 1 0 0 0 -0.207912 -0.978148 3707.dat
+0 STEP
+0 // A bush, then a 16-tooth gear, up onto the right axle: the bush against the motor
+1 71 -20 -150 -220 0.978148 -0.207912 0 0 0 1 -0.207912 -0.978148 0 3713.dat
+1 71 -20 -130 -220 0.978148 -0.207912 0 0 0 1 -0.207912 -0.978148 0 94925.dat
+0 STEP
+0 // The left axle with its gear: the gear on the yellow 7-long axle a stud from its end, then that end up into the left 13-hole beam's first hole, the gear against the beam and in mesh with the right gear
+1 16 20 -45 -220 0.978148 0 -0.207912 0 1 0 0.207912 0 0.978148 left-axle.ldr
+0 STEP
+0 // Two magenta 5-hole beams up onto those long pins and over the axles, under the gears: each on two pins, so it cannot swing
+1 26 -20 -110 -200 1 0 0 0 1 0 0 0 1 32316.dat
+1 26 20 -110 -200 1 0 0 0 1 0 0 0 1 32316.dat
+0 STEP
+0 // Two pins up into the 5-hole beams' middle holes, from below
+1 0 -20 -100 -200 0 1 0 1 0 0 0 0 -1 2780.dat
+1 0 20 -100 -200 0 1 0 1 0 0 0 0 -1 2780.dat
+0 STEP
+0 // A yellow 3-hole beam across under them, on those pins: it ties the two 5-hole beams together, so the axles stay 2 holes apart
+1 14 0 -90 -200 0 0 1 0 1 0 -1 0 0 32523.dat
+0 STEP
+0 // Two bushes on each axle, under the 5-hole beams, to bring the fingers down
+1 71 -20 -90 -220 0.978148 -0.207912 0 0 0 1 -0.207912 -0.978148 0 3713.dat
+1 71 -20 -70 -220 0.978148 -0.207912 0 0 0 1 -0.207912 -0.978148 0 3713.dat
+1 71 20 -90 -220 0.978148 0.207912 0 0 0 1 0.207912 -0.978148 0 3713.dat
+1 71 20 -70 -220 0.978148 0.207912 0 0 0 1 0.207912 -0.978148 0 3713.dat
+0 STEP
+0 // The right finger last, on the right axle's end: its 2-hole beam locked on the axle, its long arm forward
+1 16 -20 -45 -220 0.978148 0 0.207912 0 1 0 -0.207912 0 0.978148 finger-right.ldr
+0 STEP
+0 // The left finger last, on the left axle's end, the same way
+1 16 20 -45 -220 0.978148 0 -0.207912 0 1 0 0.207912 0 0.978148 finger-left.ldr
+0 STEP
+0 NOFILE
+0 FILE left-axle.ldr
+0 The left axle and its gear, built before the axle goes into the robot
+0 Name: left-axle.ldr
+0 Author: MatPilot
+0 NumOfBricks:  2
+0 // The yellow 7-long axle
+1 14 0 -45 0 0 1 0 1 0 0 0 0 -1 44294.dat
+0 STEP
+0 // A 16-tooth gear on it, a stud from its end
+1 71 0 -85 0 0.980785 -0.19509 0 0 0 1 -0.19509 -0.980785 0 94925.dat
+0 STEP
+0 NOFILE
+0 FILE finger-right.ldr
+0 Right finger, built before it goes on its axle
+0 Name: finger-right.ldr
+0 Author: MatPilot
+0 NumOfBricks:  3
+0 // An azure 2-hole beam with an axle hole
+1 322 0 -5 0 0 0 -1 0 1 0 1 0 0 60483.dat
+0 STEP
+0 // A pin up into its other hole, out to the right
+1 0 -20 5 0 0 1 0 1 0 0 0 0 -1 2780.dat
+0 STEP
+0 // The L-shaped beam on the pin: its short arm's end under the axle hole, its long arm forward
+1 322 -40 15 -80 1 0 0 0 1 0 0 0 1 32526.dat
+0 STEP
+0 NOFILE
+0 FILE finger-left.ldr
+0 Left finger, built before it goes on its axle
+0 Name: finger-left.ldr
+0 Author: MatPilot
+0 NumOfBricks:  3
+0 // An azure 2-hole beam with an axle hole
+1 322 0 -5 0 0 0 1 0 1 0 -1 0 0 60483.dat
+0 STEP
+0 // A pin up into its other hole, out to the left
+1 0 20 5 0 0 1 0 1 0 0 0 0 -1 2780.dat
+0 STEP
+0 // The L-shaped beam on the pin: its short arm's end under the axle hole, its long arm forward
+1 322 40 15 -80 -1 0 0 0 -1 0 0 0 1 32526.dat
+0 STEP
+0 NOFILE

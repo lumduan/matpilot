@@ -12,10 +12,12 @@
  * - A new build saves its own copy while the old one keeps working (copying the files that did
  *   not change), then waits: the page offers "Reload" and never reloads by itself.
  * - It never answers or keeps a request to another origin (GitHub, the AI helper's providers):
- *   those go to the network untouched. No push, no background sync, nothing sent anywhere.
+ *   those go to the network untouched, and neither are the Learn units' lesson clips (ADR 0030),
+ *   which are not part of the copy. No push, no background sync, nothing sent anywhere.
  */
 import {
   fileFor,
+  isLessonFile,
   isOfflineList,
   LIST_PATH,
   NOT_FOUND_PAGE,
@@ -315,6 +317,9 @@ scope.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== scope.location.origin) return;
   if (url.pathname === WORKER_PATH || url.pathname === LIST_PATH) return;
+  // The lesson clips (ADR 0030) are not in the copy: the browser fetches them itself, as it would
+  // with no worker, so a video's range requests and its seeking work as the host answers them.
+  if (isLessonFile(url.pathname)) return;
   event.respondWith(answer(request, url));
 });
 

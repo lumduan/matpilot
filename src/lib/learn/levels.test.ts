@@ -316,8 +316,11 @@ describe.each(
       },
       // Twice the runs of the test above (the solution's and the blind program's, on every
       // version), and the slowest levels' claw and parcels: mission-9's took 41-43 s of 60 in two
-      // full runs on the dev host (2026-12-05), so three times leaves room for a busier machine.
-      RUNS_MS * 3,
+      // full runs on the dev host (2026-12-05). Since the claw was rebuilt from the SPIKE Prime
+      // set's parts (2026-12-17), mission-9's blind program pushes the first parcel away on its
+      // turned mats and closes the claw on nothing, which never stalls on the page, so those runs
+      // go to the level's 120 s: about 100 s in all on the dev host, and five times leaves room.
+      RUNS_MS * 5,
     );
   }
 });
@@ -382,6 +385,18 @@ describe('when the claw misses', () => {
       const slant = await tryIt([turn(6), move(250)]);
       expect(slant.ok).toBe(false);
       expect(slant.message).toContain('pushed it away first');
+    },
+    RUNS_MS,
+  );
+
+  it(
+    'says the claw let go before it carried the parcel, even when the open fingers sweep it home',
+    async () => {
+      const state = programWorkspace([move(250), closeClaw(), openClaw(), turn(-90), move(300)]);
+      const { verdict } = await runAll(level, state);
+      const carried = verdict.goals.find((goal) => goal.goal.kind === 'carried')!;
+      expect(carried.ok).toBe(false);
+      expect(carried.message).toContain('before it carried it anywhere');
     },
     RUNS_MS,
   );
