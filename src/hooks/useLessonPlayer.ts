@@ -3,6 +3,10 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import type { Locale } from '@/lib/i18n/locales';
 import { AudioFollower, canMoveTo, type Sound } from '@/lib/learn/lessons/follow';
+import { failureOf, type ClipFailure } from '@/lib/learn/lessons/source';
+
+/** A clip whose picture has not even its length after this long did not load. */
+const LOAD_LIMIT_MS = 20_000;
 
 export interface LessonPlayer {
   readonly playing: boolean;
@@ -15,8 +19,11 @@ export interface LessonPlayer {
    */
   readonly movable: boolean;
   readonly muted: boolean;
-  /** The clip or a sound could not be loaded (no internet, ADR 0030: not in the offline copy). */
-  readonly failed: boolean;
+  /**
+   * Why the clip or a voice could not be played, or null: 'offline' only when the browser is
+   * offline (ADR 0030, 2026-12-18 15:38); the voices stop with the picture either way.
+   */
+  readonly failure: ClipFailure | null;
   readonly play: () => void;
   readonly pause: () => void;
   readonly seek: (seconds: number) => void;
@@ -53,7 +60,7 @@ export function useLessonPlayer(
   const starting = useRef(start);
   const [state, setState] = useState({ playing: false, time: 0, duration: 0, movable: true });
   const [muted, setMutedState] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<ClipFailure | null>(null);
 
   useEffect(() => {
     const picture = video.current;
@@ -73,7 +80,13 @@ export function useLessonPlayer(
         movable: duration === 0 || canMoveTo(picture, duration / 2),
       });
     };
-    const broken = () => setFailed(true);
+    const broken = () => {
+      made.pause();
+      setFailure(failureOf(null, navigator.onLine));
+    };
+    const loading = window.setTimeout(() => {
+      if (picture.readyState === 0) broken();
+    }, LOAD_LIMIT_MS);
     for (const type of PICTURE_EVENTS) picture.addEventListener(type, update);
     picture.addEventListener('error', broken);
     for (const [, audio] of audios) audio.addEventListener('error', broken);
@@ -83,6 +96,7 @@ export function useLessonPlayer(
       for (const type of PICTURE_EVENTS) picture.removeEventListener(type, update);
       picture.removeEventListener('error', broken);
       for (const [, audio] of audios) audio.removeEventListener('error', broken);
+      window.clearTimeout(loading);
       made.dispose();
       follower.current = null;
     };
@@ -100,5 +114,5 @@ export function useLessonPlayer(
     follower.current?.setMuted(value);
     setMutedState(value);
   }, []);
-  return { ...state, muted, failed, play, pause, seek, setMuted };
+  return { ...state, muted, failure, play, pause, seek, setMuted };
 }

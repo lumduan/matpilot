@@ -80,7 +80,12 @@ export function canMoveTo(media: Media, seconds: number): boolean {
  */
 export class AudioFollower {
   private readonly listeners: ReadonlyArray<readonly [string, () => void]>;
-  private stalled = false;
+  /**
+   * Whether the picture is really moving: from its 'playing' to its pause, its wait for data, its
+   * end or an error. The sounds play only then: a voice never plays without its picture (the
+   * maintainer saw that on an iPhone, 2026-12-18, when the picture could not load).
+   */
+  private moving = false;
   private muted = false;
 
   constructor(
@@ -88,28 +93,27 @@ export class AudioFollower {
     private readonly sounds: ReadonlyMap<string, Sound>,
     private heard: string,
   ) {
+    const halt = () => {
+      // The picture stopped, waits for data, ended or failed: the sounds wait with it.
+      this.moving = false;
+      this.each((sound) => sound.pause());
+    };
     this.listeners = [
-      ['play', () => this.start()],
       [
         'playing',
         () => {
-          this.stalled = false;
+          this.moving = true;
           this.start();
         },
       ],
-      ['pause', () => this.each((sound) => sound.pause())],
-      [
-        'waiting',
-        () => {
-          // The picture is waiting for data: the sounds wait with it.
-          this.stalled = true;
-          this.each((sound) => sound.pause());
-        },
-      ],
+      ['pause', halt],
+      ['waiting', halt],
+      ['ended', halt],
+      ['error', halt],
+      ['emptied', halt],
       ['seeking', () => this.each((sound) => this.align(sound, true))],
       ['seeked', () => this.each((sound) => this.align(sound, true))],
       ['ratechange', () => this.each((sound) => (sound.playbackRate = this.video.playbackRate))],
-      ['ended', () => this.each((sound) => sound.pause())],
       ['timeupdate', () => this.check()],
     ];
     for (const [type, listener] of this.listeners) video.addEventListener(type, listener);
@@ -120,7 +124,8 @@ export class AudioFollower {
    * Plays the picture and the sounds, and says whether they play. Call it from the viewer's press
    * itself where it can be: some browsers (iOS Safari) let a page start sound only inside a press.
    * When the browser refuses the sound heard, everything is paused, and this gives `false`: a
-   * silent clip is not what the viewer asked for, and the Play button then starts it all.
+   * silent clip is not what the viewer asked for, and the Play button then starts it all. The
+   * sound heard is started here, inside the press, then waits for the picture's 'playing'.
    */
   async play(): Promise<boolean> {
     this.each((sound) => {
@@ -134,16 +139,19 @@ export class AudioFollower {
     } catch (error) {
       started = Promise.reject(error);
     }
-    this.each((sound) => sound !== heard && tryPlay(sound));
     tryPlay(this.video);
     try {
       await started;
-      return true;
     } catch (error) {
-      if (!isRefused(error)) return true; // abandoned, and started again by the picture's events
-      this.pause();
-      return false;
+      if (isRefused(error)) {
+        this.pause();
+        return false;
+      }
+      // Abandoned: started again by the picture's 'playing'.
     }
+    // Until the picture moves, no voice: 'playing' starts them all.
+    if (!this.moving) this.each((sound) => sound.pause());
+    return true;
   }
 
   /** Pauses the picture and the sounds. */
@@ -170,7 +178,7 @@ export class AudioFollower {
     this.heard = heard;
     this.mute();
     const sound = this.sounds.get(heard);
-    if (sound && !this.video.paused && !this.stalled && sound.paused) {
+    if (sound && this.moving && sound.paused) {
       this.align(sound, true);
       tryPlay(sound);
     }
@@ -192,7 +200,7 @@ export class AudioFollower {
   }
 
   private start(): void {
-    if (this.video.paused) return;
+    if (!this.moving) return;
     this.each((sound) => {
       this.align(sound, true);
       if (sound.paused) tryPlay(sound);
@@ -215,7 +223,7 @@ export class AudioFollower {
   /** While it plays: a sound far off jumps back where it can; one a little off, or one that cannot
    * jump, catches up by its speed. */
   private check(): void {
-    if (this.video.paused || this.stalled) return;
+    if (!this.moving) return;
     this.each((sound) => {
       // A sound still moving to the last moment is left to get there, so that a slow network
       // does not get one jump after another.

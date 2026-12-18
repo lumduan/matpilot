@@ -2636,8 +2636,37 @@ export const EN = {
   'lesson.fullScreen': 'Full screen',
   'lesson.voice': 'Voice and captions:',
   'lesson.voiceHint': 'The site’s language: the whole site changes with it.',
-  'lesson.failed':
-    'The clip could not be loaded. Clips need the internet: they are not kept on this device.',
+  // Why a clip does not play: the internet only when the browser is offline or a fetch failed as
+  // a network error (ADR 0030, 2026-12-18 15:38); anything else is this device's.
+  'lesson.getting': 'Getting the clip… {percent}%',
+  'lesson.offline': 'This clip needs the internet: it is not saved on this device.',
+  'lesson.cannotPlay': 'This clip could not be played on this device.',
+  'lesson.retry': 'Try again',
+  // Keeping a clip on this device, on request (ADR 0030 D8, the maintainer's ask of 2026-12-18).
+  'lesson.save': 'Save for offline ({size})',
+  'lesson.saveHint':
+    'Keeps this clip, with both voices and captions, on this device, to watch without the internet.',
+  'lesson.saving': 'Saving… {percent}%',
+  'lesson.savedHere': 'Saved on this device ({size})',
+  'lesson.remove': 'Remove',
+  'lesson.removeLabel': 'Remove this clip from this device',
+  'lesson.saveFailed.offline': 'Saving needs the internet.',
+  'lesson.saveFailed.device': 'The clip could not be saved. Try again.',
+  'lesson.saveFailed.space': 'This browser would not keep the clip: its storage may be full.',
+  'lesson.cannotSave': 'This browser cannot keep clips on this device.',
+  'lesson.savedMark': 'Saved',
+  'lesson.savedMarkTitle': 'Saved on this device: it plays without the internet',
+  // The saved clips, in the top bar's dialog for MatPilot on this device.
+  'clips.title': 'Lesson clips',
+  'clips.summary': 'Saved on this device: {n} of {total} lesson clips ({size}).',
+  'clips.none':
+    'No lesson clips are saved on this device. Save one from its player on the Learn page, or all of them here.',
+  'clips.saveAll': 'Save all {n} clips ({size})',
+  'clips.savingAll': 'Saving clip {clip} of {clips}… {percent}%',
+  'clips.stop': 'Stop',
+  'clips.removeAll': 'Remove all',
+  'clips.note':
+    'The clips are not part of the copy above: each one is saved on its own, and takes space of its own.',
 
   // --- Step 4: the Docs (ADR 0029) ----------------------------------------------------------
   'docs.next': 'Next:',
@@ -2745,6 +2774,7 @@ export const EN = {
   'keep.what.robots': 'your robots',
   'keep.what.mats': 'your mats',
   'keep.what.paths': 'your path on the mat',
+  'keep.what.clips': 'a lesson clip',
 
   // --- A Learn level's Start over and Stop (review items U1 and U8, 2026-12-14) ----------------
   'learn2d.startedOver': 'The level’s own blocks are back. Undo brings yours back.',

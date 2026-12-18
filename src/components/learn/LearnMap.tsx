@@ -27,6 +27,7 @@ import { OwnLevels } from './OwnLevels';
 import { ProjectRow, projectCertificate } from './ProjectRow';
 import { LanguageMenu } from '@/components/LanguageMenu';
 import { useLevelTexts, useProjectTexts } from '@/hooks/useLevelTexts';
+import { useSavedLessons } from '@/hooks/useLessonSource';
 
 /**
  * The Learn course's map (ADR 0022): its units in order, each level a bubble with its stars, and
@@ -50,6 +51,8 @@ export function LearnMap() {
   const [lessonOf, setLessonOf] = useState<string | null>(null);
   const lessonUnit = UNITS.find((unit) => unit.id === lessonOf) ?? null;
   const lesson = lessonUnit && lessonFor(lessonUnit.id);
+  // The clips kept on this device, marked on their tiles (ADR 0030 D8).
+  const savedClips = useSavedLessons();
   const certificateOf: CertificateOf | null = shownUnit
     ? {
         title: words('cert.unit', {
@@ -225,6 +228,7 @@ export function LearnMap() {
                   <LessonTile
                     lesson={lessonFor(unit.id)!}
                     unit={unit}
+                    saved={savedClips.units.has(unit.id)}
                     onOpen={() => setLessonOf(unit.id)}
                   />
                 )}

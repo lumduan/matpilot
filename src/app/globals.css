@@ -7010,6 +7010,120 @@ code {
   font-size: 0.9rem;
 }
 
+/* A clip saved on this device (ADR 0030 D8): its mark on the map's tile. */
+.learn-lesson-saved {
+  position: absolute;
+  top: 0.3rem;
+  left: 0.3rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 0.6rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #ffffff;
+  background: #1d7a43;
+}
+
+.learn-lesson-saved .icon {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+/* Before the clip plays: its picture, dimmed, with what is happening over it (finding where it
+   plays from, fetching it whole, or why it cannot play and Try again). */
+.lesson-clip-waiting {
+  position: relative;
+  aspect-ratio: 16 / 9;
+}
+
+.lesson-clip-still {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.45;
+}
+
+.lesson-clip-over {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 1rem;
+  color: #ffffff;
+  text-align: center;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 70%);
+}
+
+.lesson-clip-over p {
+  max-width: 30rem;
+  margin: 0;
+  font-weight: 600;
+}
+
+.lesson-clip-getting {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.lesson-clip-getting progress {
+  width: min(16rem, 60vw);
+}
+
+.lesson-clip-spinner {
+  width: 2rem;
+  height: 2rem;
+  border: 3px solid rgb(255 255 255 / 35%);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: lesson-clip-spin 0.9s linear infinite;
+}
+
+@keyframes lesson-clip-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lesson-clip-spinner {
+    animation: none;
+  }
+}
+
+/* Save for offline, or Saved with Remove. */
+.lesson-clip-keep {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.lesson-clip-saved {
+  color: var(--ok-text);
+  font-weight: 600;
+}
+
+.lesson-clip-keep-failed {
+  color: var(--error-text);
+}
+
+.offline-clips-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 /* On a phone the seek bar takes a line of its own above the buttons, and the captions, which the
    browser sizes by the clip's small height, are made big enough to read. */
 @media (max-width: 30rem) {
