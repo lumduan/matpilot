@@ -562,6 +562,16 @@ the follower removed. **Not yet tried on an iPhone** after the change.
   `LessonClip.tsx` (no `<audio>`; the other language's progress over the clip; Save for offline:
   English / Also save ไทย / Saved: English + ไทย); `OfflineDialog.tsx` (Save all in the site's
   language); the words in both tables; `docker/nginx.conf` and `serve.py` without `.m4a`.
+- `scripts/e2e/learn_lessons.py`: one video element and no audio element, its sound decoded; a
+  change of language measured from the press (the element's time at the press against where the
+  other file went on: its `seeked`), which must be within 0.3 s; the other language fetched whole
+  on a host without ranges, and kept; saving one language, Also save, offline the other language's
+  message, Remove, Save all in a language, Remove all; captions that fail leave the clip playing.
+- Results, 2026-12-18 (PR #278): `learn_lessons.py` 86 of 86 on its preview
+  (https://feat-lesson-clips-one-file.matpilot.pages.dev, no ranges: each language fetched whole),
+  87 of 87 on a local build with ranges (streamed, the other language put in inside the press), 86
+  of 86 without; every change of language went on within 0.003 s of the moment of the press;
+  `offline.py` 34 of 34. **Not yet tried on an iPhone.**
 
 ## Consequences
 
