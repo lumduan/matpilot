@@ -1,14 +1,19 @@
 /**
  * A lesson clip ([ADR 0030](../../../../docs/adr/0030-lesson-videos.md)) is one silent video and,
  * beside it, one sound file per language (the narration with its music). The picture is the same
- * in every language, so only the sound changes when the language does, and a device fetches one
- * video however many languages it plays.
+ * in every language, so a device fetches one video whatever the language.
  *
  * One file with an audio track per language would be simpler, but a page cannot choose between a
  * file's audio tracks in every browser: `HTMLMediaElement.audioTracks` is in Safari only, and
- * behind a flag in Chrome, Edge and Firefox. So the sound is a second media element that follows
- * the picture: it starts, stops, jumps and changes speed with it, waits while the picture waits
- * for data, and is pulled back when it drifts more than DRIFT_SECONDS from the picture.
+ * behind a flag in Chrome, Edge and Firefox. So each language's sound is an element of its own
+ * that follows the picture: it starts, stops, jumps and changes speed with it, and waits while the
+ * picture waits for data. **Every language's sound plays, and all but the one heard are muted**, so
+ * a change of language is a change of which one is muted: instant, and in step, with no jump.
+ *
+ * A jump needs the host to answer range requests. Where it does not (Cloudflare Pages' own
+ * `*.pages.dev` addresses, seen 2026-12-18), the browser can move a clip only to its start
+ * (`seekable` is [0, 0]), so the follower never asks a sound to jump where it cannot: it keeps it
+ * in step by its speed instead, a few per cent faster or slower until it has caught up.
  */
 
 /** The parts of an HTMLMediaElement the follower uses (a fake one in the tests). */
@@ -16,25 +21,33 @@ export interface Media {
   currentTime: number;
   readonly paused: boolean;
   playbackRate: number;
+  /** Where the browser can move it to; a fake without it can go anywhere. */
+  readonly seekable?: {
+    readonly length: number;
+    start(index: number): number;
+    end(index: number): number;
+  };
   play(): Promise<void> | void;
   pause(): void;
   addEventListener(type: string, listener: () => void): void;
   removeEventListener(type: string, listener: () => void): void;
 }
 
-/** The sound beside the picture: an audio element. */
+/** A sound beside the picture: an audio element. */
 export interface Sound extends Media {
-  src: string;
   muted: boolean;
   /** Whether it is still moving to a new moment. */
   readonly seeking: boolean;
 }
 
-/** How far the sound may drift from the picture before it is moved back, in seconds. */
+/** How far a sound may drift from the picture before it jumps back, where it can, in seconds. */
 export const DRIFT_SECONDS = 0.25;
 
-/** How close counts as already in step when the sound starts or the picture jumps, in seconds. */
+/** Closer than this counts as in step, in seconds. */
 const IN_STEP_SECONDS = 0.05;
+
+/** How much faster or slower a sound may play to catch the picture up, as a fraction. */
+export const CATCH_UP = 0.1;
 
 /** Whether a play() was refused because the page may not start sound by itself. */
 const isRefused = (error: unknown): boolean =>
@@ -42,7 +55,7 @@ const isRefused = (error: unknown): boolean =>
   error !== null &&
   (error as { name?: unknown }).name === 'NotAllowedError';
 
-/** A play() that some browsers refuse (no press yet) or abandon (a new source): not an error. */
+/** A play() that some browsers refuse (no press yet) or abandon: not an error. */
 function tryPlay(media: Media): void {
   try {
     void Promise.resolve(media.play()).catch(() => undefined);
@@ -51,21 +64,29 @@ function tryPlay(media: Media): void {
   }
 }
 
-/** Keeps a sound element in step with a video element, until dispose(). */
+/** Whether the browser can move a media element to this moment (the host answers ranges). */
+export function canMoveTo(media: Media, seconds: number): boolean {
+  const ranges = media.seekable;
+  if (!ranges) return true;
+  for (let index = 0; index < ranges.length; index++) {
+    if (seconds >= ranges.start(index) - 0.01 && seconds <= ranges.end(index) + 0.01) return true;
+  }
+  return false;
+}
+
+/**
+ * Keeps the sounds, one per language, in step with a video element, until dispose(). `heard` is
+ * the language heard; the others play muted beside it.
+ */
 export class AudioFollower {
   private readonly listeners: ReadonlyArray<readonly [string, () => void]>;
-  private source: string | null = null;
   private stalled = false;
-  private readonly onSoundReady = () => {
-    this.sound.removeEventListener('loadedmetadata', this.onSoundReady);
-    this.align(true);
-    this.sound.playbackRate = this.video.playbackRate;
-    if (!this.video.paused && !this.stalled) tryPlay(this.sound);
-  };
+  private muted = false;
 
   constructor(
     private readonly video: Media,
-    private readonly sound: Sound,
+    private readonly sounds: ReadonlyMap<string, Sound>,
+    private heard: string,
   ) {
     this.listeners = [
       ['play', () => this.start()],
@@ -76,104 +97,140 @@ export class AudioFollower {
           this.start();
         },
       ],
-      ['pause', () => this.sound.pause()],
+      ['pause', () => this.each((sound) => sound.pause())],
       [
         'waiting',
         () => {
-          // The picture is waiting for data: the sound waits with it.
+          // The picture is waiting for data: the sounds wait with it.
           this.stalled = true;
-          this.sound.pause();
+          this.each((sound) => sound.pause());
         },
       ],
-      ['seeking', () => this.align(true)],
-      ['seeked', () => this.align(true)],
-      ['ratechange', () => (this.sound.playbackRate = this.video.playbackRate)],
-      ['ended', () => this.sound.pause()],
+      ['seeking', () => this.each((sound) => this.align(sound, true))],
+      ['seeked', () => this.each((sound) => this.align(sound, true))],
+      ['ratechange', () => this.each((sound) => (sound.playbackRate = this.video.playbackRate))],
+      ['ended', () => this.each((sound) => sound.pause())],
       ['timeupdate', () => this.check()],
     ];
     for (const [type, listener] of this.listeners) video.addEventListener(type, listener);
+    this.mute();
   }
 
   /**
-   * Plays the picture and the sound, and says whether they play. Call it from the viewer's press
+   * Plays the picture and the sounds, and says whether they play. Call it from the viewer's press
    * itself where it can be: some browsers (iOS Safari) let a page start sound only inside a press.
-   * When the browser refuses the sound, the picture is paused too, and this gives `false`: a silent
-   * clip is not what the viewer asked for, and the Play button then starts both.
+   * When the browser refuses the sound heard, everything is paused, and this gives `false`: a
+   * silent clip is not what the viewer asked for, and the Play button then starts it all.
    */
   async play(): Promise<boolean> {
-    this.align(true);
-    this.sound.playbackRate = this.video.playbackRate;
-    let sound: Promise<void> | void;
+    this.each((sound) => {
+      this.align(sound, true);
+      sound.playbackRate = this.video.playbackRate;
+    });
+    const heard = this.sounds.get(this.heard);
+    let started: Promise<void> | void = undefined;
     try {
-      sound = this.sound.play();
+      started = heard?.play();
     } catch (error) {
-      sound = Promise.reject(error);
+      started = Promise.reject(error);
     }
+    this.each((sound) => sound !== heard && tryPlay(sound));
     tryPlay(this.video);
     try {
-      await sound;
+      await started;
       return true;
     } catch (error) {
-      if (!isRefused(error)) return true; // abandoned for a new source, which starts by itself
-      this.video.pause();
-      this.sound.pause();
+      if (!isRefused(error)) return true; // abandoned, and started again by the picture's events
+      this.pause();
       return false;
     }
   }
 
-  /** Pauses the picture and the sound. */
+  /** Pauses the picture and the sounds. */
   pause(): void {
     this.video.pause();
-    this.sound.pause();
+    this.each((sound) => sound.pause());
   }
 
-  /** Jumps to a moment of the clip; the sound follows. */
+  /** Jumps to a moment of the clip; the sounds follow. */
   seek(seconds: number): void {
     this.video.currentTime = seconds;
-    this.align(true);
+    this.each((sound) => this.align(sound, true));
   }
 
-  /** Mutes or unmutes the sound (the clip itself has none). */
+  /** Mutes or unmutes the sound heard (the clip itself has none). */
   setMuted(muted: boolean): void {
-    this.sound.muted = muted;
+    this.muted = muted;
+    this.mute();
   }
 
-  /** Another language's sound: it goes on from the same moment, playing if the picture is. */
-  setSource(src: string): void {
-    if (src === this.source) return;
-    this.source = src;
-    this.sound.pause();
-    this.sound.removeEventListener('loadedmetadata', this.onSoundReady);
-    this.sound.addEventListener('loadedmetadata', this.onSoundReady);
-    this.sound.src = src;
+  /** Another language heard: it is already playing in step, so only which one is muted changes. */
+  setHeard(heard: string): void {
+    if (heard === this.heard || !this.sounds.has(heard)) return;
+    this.heard = heard;
+    this.mute();
+    const sound = this.sounds.get(heard);
+    if (sound && !this.video.paused && !this.stalled && sound.paused) {
+      this.align(sound, true);
+      tryPlay(sound);
+    }
   }
 
-  /** Stops following: the listeners go, and the sound stops. */
+  /** Stops following: the listeners go, and the sounds stop. */
   dispose(): void {
     for (const [type, listener] of this.listeners) this.video.removeEventListener(type, listener);
-    this.sound.removeEventListener('loadedmetadata', this.onSoundReady);
-    this.sound.pause();
+    this.each((sound) => sound.pause());
+  }
+
+  private each(act: (sound: Sound) => unknown): void {
+    for (const sound of this.sounds.values()) act(sound);
+  }
+
+  private mute(): void {
+    for (const [language, sound] of this.sounds)
+      sound.muted = this.muted || language !== this.heard;
   }
 
   private start(): void {
     if (this.video.paused) return;
-    this.align(true);
-    this.sound.playbackRate = this.video.playbackRate;
-    tryPlay(this.sound);
+    this.each((sound) => {
+      this.align(sound, true);
+      if (sound.paused) tryPlay(sound);
+    });
   }
 
-  /** Moves the sound to the picture's moment, if it is further away than allowed. */
-  private align(exact: boolean): void {
+  /**
+   * Puts a sound at the picture's moment, if it is further away than allowed and the browser can
+   * move it there; it plays at the picture's speed.
+   */
+  private align(sound: Sound, exact: boolean): void {
+    const target = this.video.currentTime;
     const limit = exact ? IN_STEP_SECONDS : DRIFT_SECONDS;
-    if (Math.abs(this.sound.currentTime - this.video.currentTime) > limit)
-      this.sound.currentTime = this.video.currentTime;
+    if (Math.abs(sound.currentTime - target) > limit && canMoveTo(sound, target)) {
+      sound.currentTime = target;
+    }
+    sound.playbackRate = this.video.playbackRate;
   }
 
+  /** While it plays: a sound far off jumps back where it can; one a little off, or one that cannot
+   * jump, catches up by its speed. */
   private check(): void {
     if (this.video.paused || this.stalled) return;
-    // A sound still moving to the last moment is left to get there, so that a slow network does
-    // not get one jump after another.
-    if (!this.sound.seeking) this.align(false);
-    if (this.sound.paused) tryPlay(this.sound);
+    this.each((sound) => {
+      // A sound still moving to the last moment is left to get there, so that a slow network
+      // does not get one jump after another.
+      if (sound.seeking) return;
+      const drift = sound.currentTime - this.video.currentTime;
+      if (Math.abs(drift) > DRIFT_SECONDS && canMoveTo(sound, this.video.currentTime)) {
+        this.align(sound, false);
+      } else if (Math.abs(drift) > IN_STEP_SECONDS) {
+        // Ahead: a little slower; behind: a little faster, at most CATCH_UP either way.
+        const change = Math.max(-CATCH_UP, Math.min(CATCH_UP, -drift / 2));
+        sound.playbackRate = this.video.playbackRate * (1 + change);
+      } else {
+        sound.playbackRate = this.video.playbackRate;
+      }
+      if (sound.paused) tryPlay(sound);
+    });
   }
 }

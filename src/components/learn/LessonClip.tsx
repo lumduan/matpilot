@@ -7,7 +7,7 @@ import { Icon } from '@/components/Icon';
 import { useLessonPlayer } from '@/hooks/useLessonPlayer';
 import { useLocale } from '@/hooks/useLocale';
 import { useLessMotion } from '@/hooks/useWatchToPass';
-import { LOCALE_NAMES, LOCALES } from '@/lib/i18n/locales';
+import { LOCALE_NAMES, LOCALES, type Locale } from '@/lib/i18n/locales';
 import type { WordKey } from '@/lib/i18n/words';
 import type { Unit } from '@/lib/learn/level';
 import { clock, lessonFiles, type Lesson } from '@/lib/learn/lessons/lessons';
@@ -67,10 +67,12 @@ export function LessonTile({
 
 /**
  * A unit's lesson clip, played in a dialog (ADR 0030): the silent clip with the voice and the
- * captions of the site's language (src/lib/learn/lessons/follow.ts keeps the sound with the
- * picture), its own controls, and the language buttons, which change the site's language, so the
- * voice and the captions follow it even while it plays. It starts as it opens, unless the device
- * asks for less motion. Escape, the × and a click outside close it.
+ * captions of the site's language (src/lib/learn/lessons/follow.ts keeps every language's voice
+ * in step with the picture, only the site's heard), its own controls, and the language buttons,
+ * which change the site's language, so the voice and the captions follow it even while it plays.
+ * It starts as it opens, unless the device asks for less motion. Escape, the × and a click outside
+ * close it. Where the host answers no range requests the slider is greyed: the clip plays from
+ * its start.
  */
 export function LessonClip({
   lesson,
@@ -86,9 +88,10 @@ export function LessonClip({
   const files = lessonFiles(lesson);
   const frame = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
-  const sound = useRef<HTMLAudioElement>(null);
+  // Every language's voice plays in step; only the site's language is heard (follow.ts).
+  const sounds = useRef<Partial<Record<Locale, HTMLAudioElement | null>>>({});
   const [start] = useState(() => !lessMotion);
-  const player = useLessonPlayer(video, sound, files.sound[locale], start);
+  const player = useLessonPlayer(video, sounds, locale, start);
   const [captions, setCaptions] = useState(true);
   const length = player.duration || lesson.seconds;
 
@@ -157,7 +160,18 @@ export function LessonClip({
               />
             ))}
           </video>
-          <audio ref={sound} preload="auto" data-testid="lesson-clip-sound" />
+          {LOCALES.map((language) => (
+            <audio
+              key={language}
+              ref={(element) => {
+                sounds.current[language] = element;
+              }}
+              src={files.sound[language]}
+              preload="auto"
+              data-locale={language}
+              data-testid={`lesson-clip-sound-${language}`}
+            />
+          ))}
           <div className="lesson-clip-controls">
             <button
               type="button"
@@ -178,6 +192,8 @@ export function LessonClip({
               step={0.1}
               value={Math.min(player.time, length)}
               onChange={(event) => player.seek(Number(event.target.value))}
+              disabled={!player.movable}
+              title={player.movable ? undefined : words('lesson.noSeek')}
               aria-label={words('lesson.seek')}
               aria-valuetext={words('lesson.time', {
                 now: clock(player.time),

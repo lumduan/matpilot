@@ -1,15 +1,21 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
-import { AudioFollower } from '@/lib/learn/lessons/follow';
+import type { Locale } from '@/lib/i18n/locales';
+import { AudioFollower, canMoveTo, type Sound } from '@/lib/learn/lessons/follow';
 
 export interface LessonPlayer {
   readonly playing: boolean;
   readonly time: number;
   /** The clip's length once its file says, else 0. */
   readonly duration: number;
+  /**
+   * Whether the browser can move the clip to any moment: not where the host answers no range
+   * requests (Cloudflare Pages' own `*.pages.dev` addresses, ADR 0030), where it plays from the start.
+   */
+  readonly movable: boolean;
   readonly muted: boolean;
-  /** The clip or its sound could not be loaded (no internet, ADR 0030: not in the offline copy). */
+  /** The clip or a sound could not be loaded (no internet, ADR 0030: not in the offline copy). */
   readonly failed: boolean;
   readonly play: () => void;
   readonly pause: () => void;
@@ -23,62 +29,69 @@ const PICTURE_EVENTS = [
   'timeupdate',
   'loadedmetadata',
   'durationchange',
+  'progress',
   'ended',
   'seeked',
 ];
 
 /**
  * A lesson clip's player ([ADR 0030](../../docs/adr/0030-lesson-videos.md)): the silent clip in
- * `video`, and the narration of the language shown, `sound`, kept in step with it
- * (src/lib/learn/lessons/follow.ts). Changing `soundSource` (the site's language) carries on from
- * the same moment, playing if it played. With `start`, it starts playing as it opens, which the
- * press that opened it allows; a browser that still refuses the sound leaves it paused on Play.
+ * `video`, and every language's narration in `sounds`, all playing in step with it
+ * (src/lib/learn/lessons/follow.ts), only the `heard` one not muted. Changing `heard` (the site's
+ * language) changes which one is heard, at once. With `start`, it starts playing as it opens,
+ * which the press that opened it allows; a browser that still refuses the sound leaves it paused
+ * on Play.
  */
 export function useLessonPlayer(
   video: RefObject<HTMLVideoElement | null>,
-  sound: RefObject<HTMLAudioElement | null>,
-  soundSource: string,
+  sounds: RefObject<Partial<Record<Locale, HTMLAudioElement | null>>>,
+  heard: Locale,
   start: boolean,
 ): LessonPlayer {
   const follower = useRef<AudioFollower | null>(null);
-  const source = useRef(soundSource);
+  const heardNow = useRef(heard);
   const starting = useRef(start);
-  const [state, setState] = useState({ playing: false, time: 0, duration: 0 });
+  const [state, setState] = useState({ playing: false, time: 0, duration: 0, movable: true });
   const [muted, setMutedState] = useState(false);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const picture = video.current;
-    const audio = sound.current;
-    if (!picture || !audio) return;
-    const made = new AudioFollower(picture, audio);
-    made.setSource(source.current);
+    const audios = Object.entries(sounds.current ?? {}).filter(
+      (entry): entry is [string, HTMLAudioElement] => entry[1] instanceof HTMLAudioElement,
+    );
+    if (!picture || audios.length === 0) return;
+    const made = new AudioFollower(picture, new Map<string, Sound>(audios), heardNow.current);
     follower.current = made;
-    const update = () =>
+    const update = () => {
+      const duration = Number.isFinite(picture.duration) ? picture.duration : 0;
       setState({
         playing: !picture.paused && !picture.ended,
         time: picture.currentTime,
-        duration: Number.isFinite(picture.duration) ? picture.duration : 0,
+        duration,
+        // Until its length is known, it is taken to be movable.
+        movable: duration === 0 || canMoveTo(picture, duration / 2),
       });
+    };
     const broken = () => setFailed(true);
     for (const type of PICTURE_EVENTS) picture.addEventListener(type, update);
     picture.addEventListener('error', broken);
-    audio.addEventListener('error', broken);
+    for (const [, audio] of audios) audio.addEventListener('error', broken);
     update();
     if (starting.current) void made.play();
     return () => {
       for (const type of PICTURE_EVENTS) picture.removeEventListener(type, update);
       picture.removeEventListener('error', broken);
-      audio.removeEventListener('error', broken);
+      for (const [, audio] of audios) audio.removeEventListener('error', broken);
       made.dispose();
       follower.current = null;
     };
-  }, [video, sound]);
+  }, [video, sounds]);
 
   useEffect(() => {
-    source.current = soundSource;
-    follower.current?.setSource(soundSource);
-  }, [soundSource]);
+    heardNow.current = heard;
+    follower.current?.setHeard(heard);
+  }, [heard]);
 
   const play = useCallback(() => void follower.current?.play(), []);
   const pause = useCallback(() => follower.current?.pause(), []);

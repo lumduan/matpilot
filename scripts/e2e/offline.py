@@ -181,13 +181,13 @@ def lessons_online(page, site, listing):
     page.until(f"!!{T('lesson-clip')}?.open", timeout=10)
     page.click(T("lesson-clip-play"))
     page.wait(3)
-    played = page.eval(f"""(() => {{ const v = {T('lesson-clip-video')}, s = {T('lesson-clip-sound')};
+    played = page.eval(f"""(() => {{ const v = {T('lesson-clip-video')}, s = {T('lesson-clip-sound-en')};
       return [v.currentTime, s.currentTime, v.paused, s.paused]; }})()""")
     check("a clip plays on a page the worker serves, its voice in step",
           played[0] > 1 and not played[2] and not played[3] and abs(played[0] - played[1]) < 0.35, json.dumps(played))
     page.set_value("lesson-clip-seek", "60")
     page.wait(2)
-    after = page.eval(f"[{T('lesson-clip-video')}.currentTime, {T('lesson-clip-sound')}.currentTime]")
+    after = page.eval(f"[{T('lesson-clip-video')}.currentTime, {T('lesson-clip-sound-en')}.currentTime]")
     check("and seeks, the voice following", after[0] >= 60 and abs(after[0] - after[1]) < 0.35, json.dumps(after))
     page.eval(f"{T('lesson-clip')}.close()")
     kept = page.eval("""(async () => {

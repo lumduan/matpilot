@@ -30,7 +30,8 @@ not part of `pnpm test` or CI: they need a browser and a served build. Each prin
 
 `learn_lessons.py` checks the lesson clips on the Learn map ([ADR 0030](../../docs/adr/0030-lesson-videos.md)):
 each unit's tile first in its row and the size of a level's, never counted; every file of the
-release served with its type and a range request answered with 206; every clip loading; one
+release served with its type and a range request answered with 206 (a `NOTE` on `*.pages.dev`,
+which answers ranges with the whole file); every clip loading; one
 playing as it opens with the voice in step and the captions of the site's language, the language
 buttons switching to Thai and back while it plays, Pause, the slider, Sound off, captions off,
 Space, Escape and ×; a Thai site; a phone's width; less motion; no page errors. The site it is

@@ -2628,6 +2628,7 @@ export const EN = {
   'lesson.play': 'Play',
   'lesson.pause': 'Pause',
   'lesson.seek': 'Where in the clip',
+  'lesson.noSeek': 'This copy of MatPilot plays the clip from its start: it cannot jump in it.',
   'lesson.time': '{now} of {all}',
   'lesson.mute': 'Sound off',
   'lesson.unmute': 'Sound on',

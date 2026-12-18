@@ -6989,6 +6989,12 @@ code {
   accent-color: #ffd23f;
 }
 
+/* Greyed where the host answers no range requests: the clip plays from its start (ADR 0030). */
+.lesson-clip-seek:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .lesson-clip-time {
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;

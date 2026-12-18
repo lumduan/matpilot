@@ -2454,6 +2454,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'lesson.play': 'เล่น',
   'lesson.pause': 'หยุดชั่วคราว',
   'lesson.seek': 'ตำแหน่งในคลิป',
+  'lesson.noSeek': 'MatPilot ชุดนี้เล่นคลิปได้ตั้งแต่ต้นเท่านั้น ข้ามไปช่วงอื่นในคลิปไม่ได้',
   'lesson.time': '{now} จาก {all}',
   'lesson.mute': 'ปิดเสียง',
   'lesson.unmute': 'เปิดเสียง',

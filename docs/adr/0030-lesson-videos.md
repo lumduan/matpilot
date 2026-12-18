@@ -84,8 +84,9 @@ rules it out.
 - **D4. The player: a dialog.** _Recommended: A._
   - **A. A dialog over the map** (the site's `Dialog`, the browser's own modal `<dialog>`), as wide
     as the window allows up to 56 rem, the clip 16 : 9 and its own controls under it: Play or
-    Pause, where in the clip (a slider), the time, sound off or on, captions off or on, and full
-    screen. Escape, the × and a click outside close it, and the focus goes back to the tile.
+    Pause, where in the clip (a slider, greyed where the host answers no range requests), the
+    time, sound off or on, captions off or on, and full screen. Escape, the × and a click outside
+    close it, and the focus goes back to the tile.
     Every control works from the keyboard and has its name in the site's language; the pictures
     are `Icon.tsx`'s, never emoji. At a phone's width the slider has a line of its own above the
     buttons, and nothing scrolls sideways.
@@ -94,10 +95,17 @@ rules it out.
   - C. A page of its own per clip: a link a video's description could use, but one more page for a
     child to come back from. Not needed today; possible later without changing A.
 - **D5. One silent clip, and a sound file per language played beside it.** _Recommended: A._
-  - **A. As the files are made** (`src/lib/learn/lessons/follow.ts`). The sound is an `<audio>`
-    that follows the `<video>`: it starts, stops, jumps and changes speed with it, waits while
-    the picture waits for data, and is put back when it drifts more than 0.25 s. A device fetches
-    one video, whatever the language.
+  - **A. As the files are made** (`src/lib/learn/lessons/follow.ts`). Each language's sound is an
+    `<audio>` that follows the `<video>`: it starts, stops, jumps and changes speed with it, and
+    waits while the picture waits for data. **Every language's sound plays, all but the one heard
+    muted**, so a change of language changes only which one is muted: at once, in step, and with
+    no jump, which a host without range requests could not make (below, "Found on the first
+    preview"). A sound a little off the picture catches up by playing up to 10 % faster or slower;
+    one more than 0.25 s off jumps back, where the browser can move it. A device fetches one video
+    whatever the language, and both voices (about 2 to 3 MB each).
+    ➡️ Changed 2026-12-18, after the first preview: the build first loaded only the heard
+    language's sound and moved a new one to the picture's moment, which a host without ranges
+    cannot do.
   - B. One video per language, with its sound in it: 97 MB more on Pages, and a change of language
     loads another video at the same moment, a visible jump.
   - C. One video with an audio track per language: a page can choose a track only in Safari
@@ -168,6 +176,30 @@ rules it out.
 - **YouTube** ([ADR 0034](0034-links-to-our-own-videos.md)): the site plays its own copy of the
   clips and links to none on YouTube.
 
+## Found on the first preview (2026-12-18)
+
+- **Pages sends the clips' types itself**, by their extensions, with no `_headers` rule:
+  `video/mp4`, `audio/mp4`, `text/vtt; charset=utf-8` and `image/jpeg`, each with the site's
+  headers and `Cache-Control: no-cache` (checked with `curl -I` on the pull request's preview).
+- **Range requests: only through matpilot.org.** A request for part of a file
+  (`Range: bytes=1000-1999`) gets `206` and that part from matpilot.org, which goes through
+  Cloudflare's zone (checked on the site's own `vendor/rapier/rapier.js` and the building guide's
+  PDF, the clips not being there yet). The project's own `*.pages.dev` addresses, the dev site and
+  every pull request's preview, answer the same request with `200` and the whole file.
+  - **There, Chrome plays a clip but cannot move it**: its `seekable` stays `[0, 0]` even with the
+    whole file loaded, so a jump goes back to the start. The first build's e2e run on the preview
+    failed on that: a voice moved to the picture's moment after a change of language started from
+    0, and the slider sent the clip back to its start.
+  - **So the player was changed** (D5 as changed): every language's voice plays from the start
+    beside the picture, a change of language only changes which one is muted, a voice is never
+    asked to jump where the browser cannot move it (it catches up by its speed instead), and the
+    slider is greyed where the clip cannot move, with a title saying it plays from its start.
+    On matpilot.org, where ranges work, the slider works.
+  - **Safari on iPhone and iPad** is documented to need range requests for video ("HTTP servers
+    hosting media files for iOS must support byte-range requests", Apple's Safari Web Content
+    Guide, Configuring Your Server); that has not been tried on a device. So a clip may not play
+    at all on an iPhone on the dev site or a preview, and should on matpilot.org. Open point 7.
+
 ## Open, for the maintainer
 
 1. **Accept D3 to D9, or change them**, after trying the preview.
@@ -181,6 +213,10 @@ rules it out.
    (over 25 MiB, ADR 0032 D5). A short clip per project could join this list later.
 6. **The release is public.** Anyone can download its files from GitHub, as anyone can from the
    site. That is how D1 was chosen; it is said here so it is known.
+7. **An iPhone or iPad on the dev site** (above, "Found on the first preview"): try a clip on one.
+   If it does not play there, it can be tried on matpilot.org once `dev` is merged, or the dev site
+   can be given an address of the domain, `dev.matpilot.org`, which ADR 0032 D6 leaves as a later
+   step in Cloudflare's dashboard and which goes through the zone that answers ranges.
 
 ## Steps
 

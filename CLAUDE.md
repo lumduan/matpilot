@@ -257,7 +257,7 @@ entry in [NOTICE](NOTICE).
     the maintainer's ask of 2026-12-18): each unit's row on the map starts with its clip's tile
     (`src/components/learn/LessonClip.tsx`), never a level nor counted; it plays in a dialog, a
     silent video with the voice and captions of the site's language (`lessons/follow.ts` keeps an
-    `<audio>` in step; `useLessonPlayer`). The clips are **not in git**: `lessons/clips.json` lists
+    `<audio>` per language in step, all but the heard one muted; `useLessonPlayer`). The clips are **not in git**: `lessons/clips.json` lists
     a GitHub Release's files with their sizes and SHA-256, and `scripts/lesson-clips.mjs` fetches
     and checks them (`public/lessons/`, gitignored, for dev, e2e and the preview image; CI's deploy
     job into `out/lessons/`). Never in the offline copy, and the service worker leaves `/lessons/`
