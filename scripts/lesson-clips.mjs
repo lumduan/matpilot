@@ -6,7 +6,8 @@
 //                                                     public/lessons/ (gitignored), so `next dev`,
 //                                                     a local build, the e2e checks and the preview
 //                                                     image have them; a file already there and
-//                                                     right is kept
+//                                                     right is kept, and a clip's file of an
+//                                                     earlier list is removed
 //   node scripts/lesson-clips.mjs --into out/lessons  the same into the built site: CI's deploy job
 //                                                     runs this before it uploads out/ to Pages
 //   node scripts/lesson-clips.mjs --from <folder>     copy them from a folder instead (the clips'
@@ -38,9 +39,14 @@ import { fileURLToPath } from 'node:url';
 const LIST = fileURLToPath(new URL('../src/lib/learn/lessons/clips.json', import.meta.url));
 /** Cloudflare Pages' limit for one file (ADR 0032 D5): 25 MiB. */
 const MAX_BYTES = 25 * 1024 * 1024;
-/** The files a release holds for each unit: the clip with its voice per language, its captions, its still. */
+/**
+ * The files a release holds for each unit: its clip in each language with that voice in it (ADR
+ * 0030 D5 since 2026-12-18 ~19:00), its captions in each language, and its still.
+ */
 const KINDS = ['.en.mp4', '.th.mp4', '.en.vtt', '.th.vtt', '.jpg'];
 const NAME = /^u\d\d-[a-z]+(\.(en|th)\.(mp4|vtt)|\.jpg)$/;
+/** Any lesson clip's file, of this list or an earlier one (and a fetch's leftover `.part`). */
+const ANY_CLIP = /^u\d\d-[a-z]+\./;
 const AT_ONCE = 4;
 const TRIES = 3;
 
@@ -127,10 +133,16 @@ async function fetchAll(into, from) {
     }),
   );
   if (failures.length > 0) throw new Error(failures.join('\n'));
+  // A clip's file from an earlier list (an earlier release's names) goes, so the folder holds the
+  // list and nothing else.
+  const listed = new Set(list.files.map((file) => file.name));
+  const old = readdirSync(into).filter((name) => ANY_CLIP.test(name) && !listed.has(name));
+  for (const name of old) rmSync(join(into, name), { force: true });
   const bytes = list.files.reduce((sum, file) => sum + file.bytes, 0);
   console.log(
     `Lesson clips (${list.release}): ${list.files.length} files, ${(bytes / 1e6).toFixed(1)} MB in ${into}; ` +
-      `${done.fetched} fetched, ${done.copied} copied, ${done.kept} already there.`,
+      `${done.fetched} fetched, ${done.copied} copied, ${done.kept} already there` +
+      (old.length > 0 ? `, ${old.length} from an earlier list removed.` : '.'),
   );
 }
 
