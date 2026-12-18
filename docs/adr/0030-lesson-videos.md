@@ -66,6 +66,9 @@ with the captions and the still as they were: 90 files, 273.7 MB, the release
 two within 0.03 s of each other (the largest difference, u15-team), and fast start (the index, the
 `moov` box, before the data). The English clips come to 136.4 MB, the Thai 136.3 MB; a clip in one
 language with both captions is 5.9 MB (u12-parking) to 11.2 MB (u11-inputs), under Pages' 25 MiB.
+➡️ **Since the night of 2026-12-18 the release is `lessons-2026-12-18c`**: the same files, but
+with new Thai clips whose voice says MatPilot and Pybricks right ("The Thai names"). The sizes
+stand, and the Thai clips again total 136.3 MB.
 
 **A prototype** (2026-12-13, local branch `feat/lesson-video-prototype`, never pushed) showed one
 clip on unit 1 with a sound file per language played beside a silent video. Switching the language
@@ -253,7 +256,8 @@ rules it out.
       published one; a pull request changes the list (and the map's pictures and lengths if they
       changed). An older release stays, so an older commit can still be deployed. A clips'
       release is a pre-release, so GitHub never shows it as MatPilot's latest release.
-      ➡️ A second set the same day takes a letter: `lessons-2026-12-18b` (D5 as the maintainer's);
+      ➡️ A second set the same day takes a letter: `lessons-2026-12-18b` (D5 as the maintainer's),
+      and a third takes the next one, `lessons-2026-12-18c` (the Thai names);
       `lessons.test.ts` allows `lessons-<date>` and one letter after it. The script removes a clip's
       file of an earlier list from the folder it fills, so a local build holds the list and nothing
       else.
@@ -464,6 +468,10 @@ the follower removed. **Not yet tried on an iPhone** after the change.
 5. ➡️ The release `lessons-2026-12-18b` (D5, the maintainer's), a pre-release, not "Latest":
    **published 2026-12-18 ~19:10** with the 90 files: 36 clips with their voices, 36 captions, 18
    stills. `clips.json` points at it; `lessons-2026-12-18` is left as it was.
+6. ➡️ The release `lessons-2026-12-18c` ("The Thai names", below), a pre-release, not "Latest":
+   **published 2026-12-18 (night)** with the 90 files: the 18 new Thai clips, and the English
+   clips, captions and stills of `lessons-2026-12-18b` copied unchanged. `clips.json` points at it;
+   `lessons-2026-12-18` and `lessons-2026-12-18b` are left as they were.
 
 ### As built (2026-12-18)
 
@@ -592,6 +600,37 @@ the follower removed. **Not yet tried on an iPhone** after the change.
 - **Not yet tried on a device:** the stream path, on matpilot.org (which answers ranges), on an
   iPhone. To try once `dev` is merged into `main`; if it fails there, the player falls back to the
   whole-file path, the one verified here.
+
+### The Thai names (2026-12-18, night)
+
+- **The maintainer's report** (~22:40, translated): "fix the Thai voice: unit 0 at 1:36 says
+  Pybricks (พายบริก) as พายบรุก; unit 1 at 0:02 says MatPilot (แมทไพลอท) as มายไพลอท."
+- **Why:** the Thai voice was given both names in Latin letters and said them its own way,
+  differently each time. Heard back, the Thai title line of the 18 units ("เรียนกับ MatPilot บทที่
+  N: …") gave "My Pilot", "Copilot", "Math Pilot", "แม็คไพล็อต" and others. Every unit's closing
+  line already said the name in Thai letters ("แมตไพลอต ดอท โอ อาร์ จี") and was heard right.
+- **What changed:** only the words the Thai voice reads, in the clips' scripts (kept with the
+  clips, not in this repository). The title line of all 18 units now says แมตไพลอต. Pybricks is now
+  พายบริกส์ in two lines: unit 0's "จากนั้นลง Pybricks ให้ฮับ…" (1:33) and unit 1's
+  "…เป็นโค้ด Pybricks…" (1:37). The captions still write MatPilot and Pybricks in Latin letters.
+  The picture and the English clips are unchanged.
+  - Before choosing, the spelling แมตไพลอต was tried beside แมทไพลอท, with three takes each. Both
+    were heard as "Mat-pilot" in all three. แมตไพลอต was kept because the closing lines use it.
+- **How:**
+  - **Voicing.** The 20 lines were voiced again through Gemini's Batch API, with the same voice and
+    style. Each take was checked twice:
+    - by the clips' word-for-word transcript;
+    - by a sound-by-sound transcript in Thai script. This check hears the two reported takes as
+      the maintainer did ("มาย ไพหลอด", "ไพบุกส์").
+  - **Retakes.** By the second check, three title lines came out wrong and were voiced again until
+    right: unit 1 ("แม็ก", then "มัด"), unit 17 ("แม็บ") and unit 9 (unclear).
+  - **Mixing.** Each unit's Thai track was mixed again, at the clip's length. A mix of unchanged
+    lines gives the same file byte for byte, and the English tracks came out identical, so nothing
+    else in the Thai tracks changed. Each new line sits inside the place of the line it replaces.
+  - **Muxing.** Each Thai track was put with the release's picture by `ffmpeg -c copy -movflags
++faststart`, at `nice -n 19`. ffprobe on all 18: one video and one audio stream each, within
+    0.03 s of each other, `moov` before `mdat`.
+  - **Release.** `lessons-2026-12-18c` (Step 6). Cost: USD 0.034.
 
 ## Consequences
 
