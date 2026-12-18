@@ -1,6 +1,10 @@
 # ADR 0030: Lesson clips on the Learn map
 
-- Status: **Proposed** 2026-12-18. Two decisions are already the maintainer's and are recorded
+- Status: **Accepted** 2026-12-18 (~21:00), as built, by the maintainer ("ทำเลย", "do it", to
+  accepting it as built), after trying it on an iPhone and a PC: "ใช้ได้แล้วนะ ดูบน iphone หรือ pc ก็เล่นได้
+  ลื่นไม่ติดขัดแล้ว" ("it works now: on the iPhone or the PC it plays smoothly, without stuttering").
+  D1 to D11 stand as written below, the ➡️ changes included ("Verified on hardware").
+  The history follows: it was **Proposed** 2026-12-18. Two decisions are already the maintainer's and are recorded
   here as decided: where the files live (D1, ADR 0032 D5, 2026-12-15) and where the clips go and
   which voice they speak (D2, the ask of 2026-12-18). Every other choice (D3 to D9) is a
   recommendation, built as recommended so it can be tried on the pull request's preview before
@@ -418,7 +422,8 @@ the follower removed. **Not yet tried on an iPhone** after the change.
 
 ## Open, for the maintainer
 
-1. **Accept D3 to D9, or change them**, after trying the preview.
+1. **Accept D3 to D9, or change them**, after trying the preview. ➡️ **Accepted as built**, with D10
+   and D11 and the maintainer's D5 and D8, on 2026-12-18 (~21:00).
 2. **Keeping a clip for offline** (D8 B, ADR 0032's way A): a "Keep for offline" button per clip.
    Recommended later, if a club or a school without good internet asks for it. ➡️ **Asked for by
    the maintainer the same day and built** (D8, the maintainer's): saved by the page, not the
@@ -439,7 +444,9 @@ the follower removed. **Not yet tried on an iPhone** after the change.
    step in Cloudflare's dashboard and which goes through the zone that answers ranges.
    ➡️ Tried again at 17:52 (no picture; the diagnostics line added) and at 18:58: **the picture
    plays since #277**, the voice stuttered, which D5 as the maintainer's (~19:00) answers. To be
-   tried once more on the iPhone.
+   tried once more on the iPhone. ➡️ **Tried at ~20:50 on the dev site: smooth, no stutter**
+   ("Verified on hardware"). Left open: the stream path (matpilot.org, which answers ranges) on
+   an iPhone, to try once the clips are live there.
 
 ## Steps
 
@@ -572,6 +579,19 @@ the follower removed. **Not yet tried on an iPhone** after the change.
   87 of 87 on a local build with ranges (streamed, the other language put in inside the press), 86
   of 86 without; every change of language went on within 0.003 s of the moment of the press;
   `offline.py` 34 of 34. **Not yet tried on an iPhone.**
+
+### Verified on hardware (2026-12-18)
+
+- **The maintainer, ~20:50 ICT**, on https://dev.matpilot.pages.dev at `c1b19f8` (PR #278, one file
+  per language), on an **iPhone (Safari; iOS version not stated)** and on a **PC (browser not
+  stated)**: the clips play, smoothly, with no stutter (their words: "ใช้ได้แล้วนะ ดูบน iphone หรือ pc
+  ก็เล่นได้ลื่นไม่ติดขัดแล้ว"). The dev site answers no ranges, so this is the **whole-file path**
+  (D10): each language's file fetched whole, checked, and played from `blob:`.
+- `learn_lessons.py` against the dev site after the merge: 86 of 86; each change of language went
+  on 0.000 to 0.001 s from the moment of the press.
+- **Not yet tried on a device:** the stream path, on matpilot.org (which answers ranges), on an
+  iPhone. To try once `dev` is merged into `main`; if it fails there, the player falls back to the
+  whole-file path, the one verified here.
 
 ## Consequences
 

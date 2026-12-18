@@ -3,7 +3,7 @@
 - Status: **Accepted** 2026-12-15. The maintainer chose this way on 2026-12-15 (way B of their
   project review's H2), read it before anything changed, and accepted it ("อ่านแล้ว ok", "read
   it, OK") the same day. The questions under "Open, for the maintainer" stay open for ADR 0030.
-  ➡️ [ADR 0030](0030-lesson-videos.md), proposed 2026-12-18, keeps them open (its D8 B and open
+  ➡️ [ADR 0030](0030-lesson-videos.md), proposed and accepted 2026-12-18, keeps them open (its D8 B and open
   point 2).
   ➡️ **Switched 2026-12-15, 21:30 ICT:** matpilot.org is served by Pages (D4 step 2).
   ➡️ **Amended 2026-12-17, D6:** a dev site, https://dev.matpilot.pages.dev, comes before
@@ -15,8 +15,8 @@
   - [ADR 0005](0005-containerised-toolchain.md): the toolchain in Docker, and CI;
   - [ADR 0024](0024-offline-app.md): the offline copy, which keeps the site's files by their
     hashes;
-  - [ADR 0030](0030-lesson-videos.md) (lesson clips on the Learn map; ➡️ written and proposed
-    2026-12-18, not on a branch of its own as first planned): the lesson clips on the site;
+  - [ADR 0030](0030-lesson-videos.md) (lesson clips on the Learn map; ➡️ written, proposed and
+    accepted 2026-12-18, not on a branch of its own as first planned): the lesson clips on the site;
   - the security review of 2026-12 ([security-review-2026-12.md](../security-review-2026-12.md)):
     the CSP sent as a header, which also holds the Web Workers.
 
@@ -168,7 +168,7 @@ for a page that is not there. The e2e checks run against the preview link before
   `out/` before the upload, by a list that carries each file's hash.
 - **Not in the offline copy by default.** Otherwise keeping MatPilot on a device would mean
   250 MB more. How a clip is kept for offline is ADR 0030's to decide.
-  ➡️ [ADR 0030](0030-lesson-videos.md) (proposed 2026-12-18) builds this as written: the list is
+  ➡️ [ADR 0030](0030-lesson-videos.md) (accepted 2026-12-18) builds this as written: the list is
   `src/lib/learn/lessons/clips.json`, the release `lessons-2026-12-18`, the script
   `scripts/lesson-clips.mjs`. Measured, the 18 clips with both voices come to 174 MB, not 250 MB:
   the video is silent and shared by the two languages. Its D8 keeps them out of the offline copy
@@ -229,7 +229,7 @@ are suggested for ADR 0030:
   ([R2 pricing](https://developers.cloudflare.com/r2/pricing/)). It is another origin, so it needs
   a change to the CSP and an ADR of its own.
 
-➡️ [ADR 0030](0030-lesson-videos.md) (proposed 2026-12-18) is about the lesson clips, which are
+➡️ [ADR 0030](0030-lesson-videos.md) (accepted 2026-12-18) is about the lesson clips, which are
 under 25 MiB and served by Pages; it takes neither way for them yet (its D8), and keeps way A as its
 open point 2.
 
