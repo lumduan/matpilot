@@ -251,6 +251,9 @@ rules it out.
   copy kept, a clip's range request is answered by the host with 206 and nothing of
   `/lessons/` is in the copy's cache; with the server off the map still shows its tiles and the
   player says it needs the internet.
+- Results, 2026-12-18: `learn_lessons.py` 53 of 53 on a local build served with ranges, and 52 of
+  52 on the pull request's preview, which printed two notes: no range requests there, and the
+  slider greyed for it. `offline.py` 33 of 33 on a local build with the clips. CI green.
 
 ## Consequences
 
