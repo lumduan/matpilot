@@ -2,9 +2,15 @@
  * The simple blocks' toolbox categories (ADR 0010): Movement, Motors, Light, Sound, Control,
  * Conditions, Sensors, Controller (ADR 0012) and Operators.
  *
- * Movement, Motors, Conditions and Sensors are filled when opened. A new block takes the port where the hub
- * says such a device is plugged in (./fields/hints.ts); without a hub, the maintainer's bench
- * layout (motors A and B, colour D, distance E, touch F); a motor block avoids the robot's wheels.
+ * Movement, Motors, Conditions and Sensors are filled when opened. A new sensor block takes the
+ * port of the program's robot's sensor of that kind (ADR 0016, amendment of 2026-12-19: the one on
+ * the robot's left of two; `newSensorPort`). Without a robot, or for a kind the robot lacks, a new
+ * block takes the port where the hub says such a device is plugged in (./fields/hints.ts); without
+ * a hub, the maintainer's bench layout (motors A and B, colour D, distance E, touch F), or with a
+ * robot, a port it leaves free. A motor block avoids the robot's wheels.
+ *
+ * Only these flyouts (and the search box and the touch sheet, which show their blocks) choose a
+ * port: a block that is opened, pasted, undone, read back from Python or handed over keeps its own.
  */
 import type * as Blockly from 'blockly/core';
 import { portsWith, type PortHints } from './fields/hints';
@@ -12,6 +18,7 @@ import { formatMotorSet, splitPair } from './fields/port';
 import { blockText } from './language';
 import { SMILE_MATRIX } from './fields/matrix-value';
 import { PORTS, STALL_STRENGTH_DEFAULT, type PortName } from './pybricks';
+import { robotPorts, robotSensorPorts } from './program-robot';
 import { SHADOW } from './simple-definitions';
 import { COLOR_VALUE_BLOCK, SWITCH_BLOCK } from './switch';
 import { TASKS_BLOCK } from './tasks';
@@ -21,6 +28,7 @@ import { NAV_BLOCKS } from './navigator';
 import type { FlyoutItem } from './toolbox';
 import { DEFAULT_LINE } from '../robots/line-program';
 import { WALL_SECONDS_DEFAULT } from '../robots/wall-program';
+import type { RobotProfile, SensorType } from '../robots/profile';
 
 /** How far a new "follow the line … for … mm" or "… between … for … mm" block follows, mm. */
 const FOLLOW_DEFAULT_MM = 300;
@@ -29,6 +37,11 @@ export interface SimpleToolboxState {
   readonly hints: PortHints;
   /** The robot's wheel ports, when the program has movement blocks; else `null`. */
   readonly movement: readonly [PortName, PortName] | null;
+  /**
+   * The program's robot (./program-meta.ts), whose sensors new sensor blocks take their ports
+   * from; absent or `null`: no robot, and the ports are chosen as before 2026-12-19.
+   */
+  readonly robot?: RobotProfile | null;
 }
 
 const num = (value: number) => ({ shadow: { type: 'math_number', fields: { NUM: value } } });
@@ -120,12 +133,49 @@ export function defaultMotorSet(state: SimpleToolboxState): string {
   return formatMotorSet(chosen.map((port) => ({ port, reverse: false })));
 }
 
-export function defaultSensorPort(
-  hints: PortHints,
-  kind: 'color' | 'distance' | 'force',
+/** The maintainer's bench layout's sensor ports. */
+const BENCH_SENSOR_PORT: Readonly<Record<SensorType, PortName>> = {
+  color: 'D',
+  distance: 'E',
+  force: 'F',
+};
+
+/** Without a robot: the first port where the hub sees such a sensor, else the bench layout's. */
+export function defaultSensorPort(hints: PortHints, kind: SensorType): PortName {
+  return portsWith(hints, kind)[0] ?? BENCH_SENSOR_PORT[kind];
+}
+
+/**
+ * With a robot that has no sensor of this kind (or no other one): a port the hub sees one on, not
+ * in `not`; else the bench layout's port, else the first port in port order, if the robot, the
+ * wheels and `not` leave it free and the hub sees nothing else there; else the bench layout's.
+ */
+function freeSensorPort(
+  state: SimpleToolboxState,
+  robot: RobotProfile,
+  kind: SensorType,
+  not: readonly PortName[],
 ): PortName {
-  const bench: Record<typeof kind, PortName> = { color: 'D', distance: 'E', force: 'F' };
-  return portsWith(hints, kind)[0] ?? bench[kind];
+  const seen = portsWith(state.hints, kind).find((port) => !not.includes(port));
+  if (seen) return seen;
+  const taken = new Set<PortName>([...robotPorts(robot), ...(state.movement ?? []), ...not]);
+  const free = (port: PortName) => {
+    const hint = state.hints[port];
+    return !taken.has(port) && (hint === undefined || hint === null);
+  };
+  const bench = BENCH_SENSOR_PORT[kind];
+  return free(bench) ? bench : (PORTS.find(free) ?? bench);
+}
+
+/**
+ * The port for a new sensor block (ADR 0016, amendment of 2026-12-19): the program's robot's
+ * sensor of that kind, the one on its left when it has two or more (`robotSensorPorts`); a robot
+ * without one, a port it leaves free (`freeSensorPort`); no robot, `defaultSensorPort`, as before.
+ */
+export function newSensorPort(state: SimpleToolboxState, kind: SensorType): PortName {
+  const robot = state.robot ?? null;
+  if (!robot) return defaultSensorPort(state.hints, kind);
+  return robotSensorPorts(robot, kind)[0] ?? freeSensorPort(state, robot, kind, []);
 }
 
 /** The bench's distance and touch sensors' ports, taken when the hub says nothing about them. */
@@ -133,10 +183,20 @@ const BENCH_SENSORS: readonly PortName[] = ['E', 'F'];
 
 /**
  * The port for a block's second colour sensor (ADR 0021: "follow the line … until … sees the
- * line" and "line up on the line"): another colour sensor the hub sees, else a port that is not
- * `first`, not a wheel and holds no other device (without a hub, C on the bench layout).
+ * line" and "line up on the line"): with a robot, its other colour sensor (the next from its left
+ * to its right), else a port it leaves free; without one, another colour sensor the hub sees, else
+ * a port that is not `first`, not a wheel and holds no other device (without a hub, C on the bench
+ * layout).
  */
 export function defaultSecondColourPort(state: SimpleToolboxState, first: PortName): PortName {
+  // With a robot: its next colour sensor from left to right, else a port it leaves free.
+  const robot = state.robot ?? null;
+  if (robot) {
+    return (
+      robotSensorPorts(robot, 'color').find((port) => port !== first) ??
+      freeSensorPort(state, robot, 'color', [first])
+    );
+  }
   const seen = portsWith(state.hints, 'color').find((port) => port !== first);
   if (seen) return seen;
   const wheels = new Set<PortName>(state.movement ?? splitPair(defaultMovementPorts(state.hints)));
@@ -151,12 +211,18 @@ export function defaultSecondColourPort(state: SimpleToolboxState, first: PortNa
 
 export function movementFlyout(state: SimpleToolboxState): FlyoutItem[] {
   const ports = state.movement ? state.movement.join('') : defaultMovementPorts(state.hints);
-  const colour = defaultSensorPort(state.hints, 'color');
+  const colour = newSensorPort(state, 'color');
   const stopColour = defaultSecondColourPort(state, colour);
-  // "follow the line between …" and "line up on the line" take the same two colour sensors, in
-  // port order: C left and D right without a hub.
+  // "follow the line between …" and "line up on the line" take the same two colour sensors: the
+  // robot's leftmost and rightmost when it has two or more (ADR 0016, amendment of 2026-12-19),
+  // else in port order: C left and D right without a hub.
+  const own = state.robot ? robotSensorPorts(state.robot, 'color') : [];
   const [leftColour, rightColour] =
-    colour < stopColour ? [colour, stopColour] : [stopColour, colour];
+    own.length >= 2
+      ? [own[0]!, own[own.length - 1]!]
+      : colour < stopColour
+        ? [colour, stopColour]
+        : [stopColour, colour];
   return [
     label('Drive a robot with two wheel motors.'),
     block('mp_move_motors', { fields: { PORTS: ports } }),
@@ -245,9 +311,9 @@ export function motorsFlyout(state: SimpleToolboxState): FlyoutItem[] {
 }
 
 export function sensorsFlyout(state: SimpleToolboxState): FlyoutItem[] {
-  const colour = defaultSensorPort(state.hints, 'color');
-  const distance = defaultSensorPort(state.hints, 'distance');
-  const touch = defaultSensorPort(state.hints, 'force');
+  const colour = newSensorPort(state, 'color');
+  const distance = newSensorPort(state, 'distance');
+  const touch = newSensorPort(state, 'force');
   return [
     label('Colour sensor'),
     block('mp_sensor_color_is', { fields: { PORT: colour, COLOR: 'RED' } }),
@@ -282,9 +348,9 @@ export function sensorsFlyout(state: SimpleToolboxState): FlyoutItem[] {
  * questions a condition asks, all true or false. The same "if" blocks are in Control too.
  */
 export function conditionsFlyout(state: SimpleToolboxState): FlyoutItem[] {
-  const colour = defaultSensorPort(state.hints, 'color');
-  const distance = defaultSensorPort(state.hints, 'distance');
-  const touch = defaultSensorPort(state.hints, 'force');
+  const colour = newSensorPort(state, 'color');
+  const distance = newSensorPort(state, 'distance');
+  const touch = newSensorPort(state, 'force');
   const colourCase = (value: string) => ({
     shadow: { type: COLOR_VALUE_BLOCK, fields: { COLOR: value } },
   });
