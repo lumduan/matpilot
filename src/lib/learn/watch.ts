@@ -8,8 +8,9 @@
  *
  * When it shows (the maintainer's decisions of 2026-12-17, `watchUnderGoal`): a level opens with
  * a button in its place, and a run that does not pass shows it, which then stays shown on that
- * level (`LevelProgress.watch`, ./progress.ts) until the child puts it away. A challenge or a
- * competition table has no button: it shows only after a run that does not pass.
+ * level (`LevelProgress.watch`, ./progress.ts) until the child puts it away. A competition table
+ * has no button: it shows only after a run that does not pass. A challenge had none either until
+ * 2026-12-18, when the maintainer asked for its button too.
  *
  * Pure: the page runs the solution in the simulation's worker (src/hooks/useWatchToPass.ts).
  */
@@ -36,11 +37,11 @@ export function showsHowToPass(level: Level): boolean {
 
 /**
  * A level whose panel shows only after a run that does not pass, with no button before: a
- * challenge, and a competition table (unit 13), whose puzzle is the route or the order of the
- * jobs, which watching gives away (the maintainer, 2026-12-17).
+ * competition table (unit 13), whose puzzle is the order of the jobs, which watching gives away
+ * (the maintainer, 2026-12-17). A challenge was one too until the maintainer asked for its button
+ * on 2026-12-18: it starts with the button, as an ordinary level does.
  */
-export const watchAfterFailOnly = (level: Level): boolean =>
-  level.kind === 'challenge' || level.unit === 'tables';
+export const watchAfterFailOnly = (level: Level): boolean => level.unit === 'tables';
 
 /** What a level's page shows under its goal: nothing, the button, or the panel. */
 export type WatchUnderGoal = 'none' | 'button' | 'panel';
@@ -52,7 +53,7 @@ export type WatchUnderGoal = 'none' | 'button' | 'panel';
 export function watchUnderGoal(level: Level, watch: WatchShown | undefined): WatchUnderGoal {
   if (!showsHowToPass(level)) return 'none';
   if (watch === 'open') return 'panel';
-  // A challenge or a table: no button until a run has failed (which shows the panel).
+  // A table: no button until a run has failed (which shows the panel).
   if (watch === undefined && watchAfterFailOnly(level)) return 'none';
   return 'button';
 }

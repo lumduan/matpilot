@@ -148,14 +148,27 @@ describe('when it shows under the goal (the maintainer, 2026-12-17)', () => {
     expect(watchUnderGoal(ordinary, 'closed')).toBe('button');
   });
 
-  it('has no button on a challenge or a table until a run fails (which shows it)', () => {
-    for (const id of ['moves-10', 'tables-1']) {
-      const gated = level(id);
-      expect(watchAfterFailOnly(gated), id).toBe(true);
-      expect(watchUnderGoal(gated, undefined), id).toBe('none');
-      expect(watchUnderGoal(gated, 'open'), id).toBe('panel');
-      // Put away after a run failed: its button is there from then on.
-      expect(watchUnderGoal(gated, 'closed'), id).toBe('button');
+  it('has no button on a table until a run fails (which shows it)', () => {
+    const gated = level('tables-1');
+    expect(watchAfterFailOnly(gated)).toBe(true);
+    expect(watchUnderGoal(gated, undefined)).toBe('none');
+    expect(watchUnderGoal(gated, 'open')).toBe('panel');
+    // Put away after a run failed: its button is there from then on.
+    expect(watchUnderGoal(gated, 'closed')).toBe('button');
+  });
+
+  it('starts as a button on a challenge too (the maintainer, 2026-12-18)', () => {
+    const challenge = level('moves-10');
+    expect(challenge.kind).toBe('challenge');
+    expect(watchAfterFailOnly(challenge)).toBe(false);
+    expect(watchUnderGoal(challenge, undefined)).toBe('button');
+    expect(watchUnderGoal(challenge, 'open')).toBe('panel');
+    expect(watchUnderGoal(challenge, 'closed')).toBe('button');
+  });
+
+  it('waits for a failed run on every table and no other level', () => {
+    for (const each of ALL_LEVELS) {
+      expect(watchAfterFailOnly(each), each.id).toBe(each.unit === 'tables');
     }
   });
 
