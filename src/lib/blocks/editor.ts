@@ -36,7 +36,7 @@ import {
 import { refuse, type ProgramTabState, type Refusal } from './program-file';
 import { say, type Said } from '../learn/said';
 import { NEW_PROGRAM_META, sameMeta, type ProgramMeta } from './program-meta';
-import { sameRobot } from '../robots/profile';
+import { sameRobot, type RobotProfile } from '../robots/profile';
 import { DEVICE_TYPES, type DeviceType } from './pybricks';
 import { blockText, localizeToolbox } from './language';
 import {
@@ -126,6 +126,12 @@ export interface EditorOptions {
   readonly saved: SavedProgram | null;
   /** The saved program's name and GitHub file. */
   readonly meta: ProgramMeta;
+  /**
+   * The robot a new program starts with (the starter blocks, at first or after `reset()`): on
+   * the Blocks page, the one last opened on the Robots page (ADR 0016, amendment of 2026-12-18,
+   * decision 4). None when not given.
+   */
+  readonly newRobot?: () => RobotProfile | null;
   /** Called after every change with the program and what to save. */
   readonly onChange: (program: GeneratedProgram, state: SavedProgram) => void;
   /** Called when the program's name or GitHub file changes. */
@@ -676,7 +682,11 @@ export function createEditor(options: EditorOptions): EditorHandle {
     build(STARTER_PROGRAM);
     restoredStarter = options.saved !== null;
   }
-  if (restoredStarter || options.saved === null) applyMeta(NEW_PROGRAM_META);
+  const newProgramMeta = (): ProgramMeta => ({
+    ...NEW_PROGRAM_META,
+    robot: options.newRobot?.() ?? null,
+  });
+  if (restoredStarter || options.saved === null) applyMeta(newProgramMeta());
 
   /** Replaces the whole program; the old one can be put back. */
   const replace = (program: SavedProgram, next: ProgramMeta) => {
@@ -740,8 +750,9 @@ export function createEditor(options: EditorOptions): EditorHandle {
       setTimeout(reportHistory, 0);
     },
     reset() {
-      // A new program for the same robot.
-      replace(STARTER_PROGRAM, { ...NEW_PROGRAM_META, robot: meta.robot });
+      // A new program, for the robot a new program starts with (ADR 0016, amendment of
+      // 2026-12-18, decision 4; until then Start over kept the old program's robot).
+      replace(STARTER_PROGRAM, newProgramMeta());
     },
     open(next, nextMeta) {
       replace({ tabs: next }, nextMeta);

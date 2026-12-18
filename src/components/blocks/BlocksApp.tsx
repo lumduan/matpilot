@@ -22,12 +22,17 @@ import { saveProgramForEditor } from '@/hooks/useProgramRunner';
 import { useStoredState } from '@/hooks/useStoredState';
 import { hintsFromKey, hintsKey } from '@/lib/blocks/fields/hints';
 import { hardwareWarnings, missingDevice } from '@/lib/blocks/hardware';
+import type { ProgramMeta } from '@/lib/blocks/program-meta';
+import { asksBeforeRun, portsSummary, robotChoices } from '@/lib/blocks/program-robot';
+import { useRobots } from '@/hooks/useRobots';
+import type { GeneratedProgram } from '@/lib/blocks/generator';
 import { CodeView } from './CodeView';
 import { ControllerPanel } from './ControllerPanel';
 import { GitHubSettingsDialog } from './GitHubSettingsDialog';
 import { LoadDialog } from './LoadDialog';
 import { PythonEditPane } from './PythonEditPane';
 import { BlockWordsButton } from '@/components/BlockWordsButton';
+import { RobotOffer, RobotQuestion } from './RobotAsk';
 import { RobotPicker } from './RobotPicker';
 import { SaveDialog } from './SaveDialog';
 import { TabBar } from './TabBar';
@@ -137,6 +142,32 @@ export function BlocksApp() {
     readonly at: number;
   } | null>(null);
   const { connection, monitor } = runner;
+  // The program's robot (ADR 0016, D4, as amended on 2026-12-18): the ports it will use, shown
+  // beside the Robot choice; without a robot, the robots to offer, and the question before Run.
+  const robotLibrary = useRobots();
+  const robotOffers = useMemo(
+    () => robotChoices(robotLibrary.robots, robotLibrary.openId),
+    [robotLibrary.robots, robotLibrary.openId],
+  );
+  const programPorts = useMemo(
+    () =>
+      portsSummary(
+        editor.meta.robot,
+        editor.program?.drive ?? null,
+        editor.program?.hardware ?? [],
+      ),
+    [editor.meta.robot, editor.program],
+  );
+  /** The program (its meta, as it was) whose offer of a robot was put away with Not now. */
+  const [offerHiddenFor, setOfferHiddenFor] = useState<ProgramMeta | null>(null);
+  /** The program (its meta) that Run was told to send with no robot: not asked again for it. */
+  const [noRobotFor, setNoRobotFor] = useState<ProgramMeta | null>(null);
+  const [askingRobot, setAskingRobot] = useState(false);
+  /** Run waits for the Python made for the robot just chosen in the question. */
+  const pendingRun = useRef<{
+    readonly robotId: string;
+    readonly program: GeneratedProgram | null;
+  } | null>(null);
 
   // What arrived while a pane was closed, for the badges on its toggle.
   const [seenLineId, setSeenLineId] = useState(0);
@@ -174,6 +205,11 @@ export function BlocksApp() {
     return missingDevice(output, editor.program?.files ?? []);
   }, [monitorLines, editor.program]);
   const tabName = (id: string) => editor.tabs.find((tab) => tab.id === id)?.name ?? '';
+  const showRobotOffer =
+    editor.status === 'ready' &&
+    editor.meta.robot === null &&
+    robotOffers.length > 0 &&
+    offerHiddenFor !== editor.meta;
   const mainTabId = editor.tabs[0]?.id ?? 'main';
   const activeFile = files.find((file) => file.tabId === editor.activeTab)?.name;
   const shownName =
@@ -271,6 +307,38 @@ export function BlocksApp() {
     else if (ready) statusText = words('blocks.status.ready');
     else statusText = words('blocks.status.connect');
   }
+
+  const runBlocked =
+    !ready ||
+    runner.compiling ||
+    !editor.program ||
+    problems.length > 0 ||
+    portWarnings.length > 0 ||
+    editing;
+  const sendToHub = (program: GeneratedProgram) => {
+    // Show the controller live while a controller program runs.
+    if (program.usesController) setControllerPane('open');
+    runner.runFiles(program.files);
+  };
+  // Run with no robot while the Robots page has one: ask first which robot the program is for
+  // (decision 3 of 2026-12-18). Nothing goes to the hub until it is answered.
+  const run = () => {
+    if (!editor.program) return;
+    if (asksBeforeRun(editor.meta.robot, robotLibrary.robots) && noRobotFor !== editor.meta) {
+      setAskingRobot(true);
+      return;
+    }
+    sendToHub(editor.program);
+  };
+  // A robot chosen in the question: run once the blocks have made the Python for it, if it can
+  // still run (its ports may clash with a block's; the page then says so instead).
+  useEffect(() => {
+    const pending = pendingRun.current;
+    if (!pending || !editor.program || editor.program === pending.program) return;
+    if (editor.meta.robot?.id !== pending.robotId) return;
+    pendingRun.current = null;
+    if (!runBlocked) sendToHub(editor.program);
+  });
 
   const { link } = connection;
   const linkNotice =
@@ -451,19 +519,8 @@ export function BlocksApp() {
             <button
               type="button"
               className="button button-primary button-run"
-              onClick={() => {
-                // Show the controller live while a controller program runs.
-                if (editor.program?.usesController) setControllerPane('open');
-                runner.runFiles(files);
-              }}
-              disabled={
-                !ready ||
-                runner.compiling ||
-                !editor.program ||
-                problems.length > 0 ||
-                portWarnings.length > 0 ||
-                editing
-              }
+              onClick={run}
+              disabled={runBlocked}
               data-testid="run"
             >
               <PlayIcon />
@@ -489,10 +546,20 @@ export function BlocksApp() {
         editor.status === 'failed' ||
         editor.restoredStarter ||
         notice ||
+        showRobotOffer ||
         (incoming.incoming && editor.status === 'ready') ||
         (fromLearn.handed && editor.status === 'ready') ||
         copied === 'failed') && (
         <div className="studio-notices">
+          {showRobotOffer && (
+            <RobotOffer
+              choices={robotOffers}
+              ports={programPorts}
+              disabled={running || editing}
+              onChoose={(robot) => editor.setMeta({ ...editor.meta, robot })}
+              onDismiss={() => setOfferHiddenFor(editor.meta)}
+            />
+          )}
           {fromLearn.handed && editor.status === 'ready' && (
             <p className="notice notice-ok notice-actions" role="status" data-testid="from-learn">
               <span>{words('blocks.fromLearn', { name: fromLearn.handed.name })}</span>
@@ -649,6 +716,7 @@ export function BlocksApp() {
                 <RobotPicker
                   robot={editor.meta.robot}
                   drive={editor.program?.drive ?? null}
+                  ports={programPorts}
                   disabled={!editorReady || running || editing}
                   onChoose={(robot) => editor.setMeta({ ...editor.meta, robot })}
                 />
@@ -919,6 +987,23 @@ export function BlocksApp() {
         />
       )}
       {dialog?.name === 'github' && <GitHubSettingsDialog github={github} onClose={closeDialog} />}
+      {askingRobot && (
+        <RobotQuestion
+          choices={robotOffers}
+          ports={programPorts}
+          onRobot={(robot) => {
+            setAskingRobot(false);
+            pendingRun.current = { robotId: robot.id, program: editor.program };
+            editor.setMeta({ ...editor.meta, robot });
+          }}
+          onNoRobot={() => {
+            setAskingRobot(false);
+            setNoRobotFor(editor.meta);
+            if (editor.program && !runBlocked) sendToHub(editor.program);
+          }}
+          onCancel={() => setAskingRobot(false)}
+        />
+      )}
 
       <footer className="studio-status">
         <p className="studio-status-text" data-testid="program-status" aria-live="polite">

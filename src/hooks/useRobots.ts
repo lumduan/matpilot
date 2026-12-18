@@ -103,6 +103,15 @@ function place(
 export const storedRobots = (): readonly RobotProfile[] => getSnapshot().robots;
 
 /**
+ * The robots kept in this browser and the one open on the Robots page, for the robot a new block
+ * program starts with (src/lib/blocks/program-robot.ts, `newProgramRobot`).
+ */
+export const storedRobotLibrary = (): {
+  readonly robots: readonly RobotProfile[];
+  readonly openId: string | null;
+} => getSnapshot();
+
+/**
  * A backup's robots brought back (ADR 0031 D5), as a robot file is loaded, without changing the
  * robot open on the Robots page (unless none was). Gives how many were added.
  */

@@ -29,6 +29,7 @@ import {
   type GitHubLink,
   type ProgramMeta,
 } from '@/lib/blocks/program-meta';
+import { newProgramRobot } from '@/lib/blocks/program-robot';
 import { HANDOFF_KEY, type ProgramHandoff } from '@/lib/sim/handoff';
 import { playCue, primeSound } from '@/lib/sound/player';
 import { keepText } from '@/lib/storage/keep';
@@ -36,6 +37,7 @@ import { currentTheme, subscribeTheme } from '@/lib/theme/store';
 import { downloadTextFile } from './downloadFile';
 import { useBlockHelp } from './useBlockHelp';
 import { useBlockLanguage } from './useBlockLanguage';
+import { storedRobotLibrary } from './useRobots';
 
 /** The program in tabs (ADR 0013): `{ tabs: [{ name, workspace }], active }`. */
 const PROGRAM_STORAGE_KEY = 'matpilot.blocks.tabs.v2';
@@ -216,6 +218,12 @@ export function useBlocksEditor(
             ...(window.matchMedia('(max-width: 599px)').matches ? { toolboxOnTop: true } : {}),
             saved: readSavedProgram(),
             meta: savedMeta,
+            // A new program starts with the robot last opened on the Robots page (ADR 0016,
+            // amendment of 2026-12-18, decision 4).
+            newRobot: () => {
+              const library = storedRobotLibrary();
+              return newProgramRobot(library.robots, library.openId);
+            },
             onChange: (next, state) => {
               setProgram(next);
               saveProgram(state);
@@ -367,13 +375,16 @@ export function useBlocksEditor(
       if (!handle) return refuse({ key: 'blocks.stillLoading' });
       const parsed = parseProgramFile(text, fileName);
       if (!parsed.ok) return parsed;
-      // A file saved before robots (ADR 0016) keeps the robot chosen here.
+      // A program opened keeps exactly the robot it was saved with, none included (ADR 0016,
+      // amendment of 2026-12-18, decision 4). Until then a file without a robot took the robot
+      // chosen here, which hid that it had none: the page now says so, offers the robots, and
+      // asks before Run.
       const file: ProgramFile = {
         name: parsed.name,
         tabs: parsed.tabs,
         savedBy: parsed.savedBy,
         savedAt: parsed.savedAt,
-        robot: parsed.robot ?? handle.meta().robot,
+        robot: parsed.robot,
       };
       try {
         handle.open(file.tabs, { name: file.name, github, robot: file.robot });

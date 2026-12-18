@@ -147,8 +147,11 @@ export interface GeneratedProgram {
   readonly controller: ControllerId | null;
   /** What each control does in this program, for the Controller pane. */
   readonly controls: readonly ControllerControl[];
-  /** Where the drive base's ports and wheel sizes came from (ADR 0016, D4). */
-  readonly drive: { readonly portsFrom: DriveSource; readonly wheelsFrom: DriveSource };
+  /**
+   * The drive base's wheel ports, and where they and the wheel sizes came from (ADR 0016, D4);
+   * the Blocks page shows them beside the Robot choice (ADR 0016, amendment of 2026-12-18).
+   */
+  readonly drive: ProgramDrive;
   /**
    * The marked copy, only with `options.steps` (ADR 0028, step 18a). Absent too if the marked
    * copy less its markers were not the plain Python (never expected: the tests hold every block
@@ -192,6 +195,14 @@ export interface StepBlock {
 
 /** Where a drive base setting comes from: MatPilot's default, the program's robot, or a block. */
 export type DriveSource = 'default' | 'robot' | 'blocks';
+
+/** The drive base a program makes: its wheel ports, and where its settings came from. */
+export interface ProgramDrive {
+  readonly left: PortName;
+  readonly right: PortName;
+  readonly portsFrom: DriveSource;
+  readonly wheelsFrom: DriveSource;
+}
 
 export interface GenerateOptions {
   /** The robot the program is for (ADR 0016, D4); its blocks may still set the drive base. */
@@ -1579,7 +1590,12 @@ function generateOnce(
       usesController,
       controller: usesController ? controllerProfile(chosen).id : null,
       controls,
-      drive: { portsFrom: movement.portsFrom, wheelsFrom: movement.wheelsFrom },
+      drive: {
+        left: movement.left,
+        right: movement.right,
+        portsFrom: movement.portsFrom,
+        wheelsFrom: movement.wheelsFrom,
+      },
     };
     return { program: generated, variables };
   } finally {

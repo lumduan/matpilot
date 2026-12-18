@@ -1,12 +1,95 @@
 'use client';
 
 import Link from 'next/link';
+import { Fragment } from 'react';
+import { Icon } from '@/components/Icon';
+import { Say } from '@/components/Say';
 import { useWords } from '@/hooks/useLocale';
 import { useRobots } from '@/hooks/useRobots';
-import type { DriveSource } from '@/lib/blocks/generator';
+import type { ProgramDrive } from '@/lib/blocks/generator';
+import type { PortsSummary } from '@/lib/blocks/program-robot';
 import { robotProblems, sameRobot, type RobotProfile } from '@/lib/robots/profile';
 
 const NONE = '';
+
+/**
+ * The ports the program will use, always beside the Robot choice (ADR 0016, amendment of
+ * 2026-12-18, decision 1): the wheels' and where they come from, then the sensors and other
+ * motors its blocks use. Without a robot the wheels are MatPilot's default, shown as a warning:
+ * a robot wired another way drives the wrong way.
+ */
+function RobotPorts({ summary }: { summary: PortsSummary }) {
+  const words = useWords();
+  const { drive, robotName } = summary;
+  const title =
+    drive.from === 'default'
+      ? words('blocks.ports.defaultTitle', { left: drive.left, right: drive.right })
+      : drive.from === 'blocks'
+        ? words('blocks.ports.blocksTitle', { left: drive.left, right: drive.right })
+        : words('blocks.ports.robotTitle', {
+            name: robotName ?? '',
+            left: drive.left,
+            right: drive.right,
+          });
+  return (
+    <p
+      className="robot-ports"
+      title={title}
+      aria-label={`${words('blocks.ports.label')}: ${title}`}
+      data-testid="robot-ports"
+      data-from={drive.from}
+      data-warn={summary.warn}
+      data-left={drive.left}
+      data-right={drive.right}
+    >
+      {summary.warn && <Icon name="warning" />}
+      <span className="robot-ports-wheels" data-testid="robot-ports-wheels">
+        {words('blocks.ports.wheels', { left: drive.left, right: drive.right })}
+      </span>
+      <span className="robot-ports-from" data-testid="robot-ports-from">
+        {drive.from === 'default'
+          ? words('blocks.ports.fromDefault')
+          : drive.from === 'blocks'
+            ? words('blocks.ports.fromBlocks')
+            : words('blocks.ports.fromRobot')}
+      </span>
+      {summary.devices.map((each) => (
+        <span
+          key={each.kind}
+          className="robot-ports-device"
+          data-testid={`robot-ports-${each.kind}`}
+          data-ports={each.ports.map((port) => port.port).join('')}
+        >
+          <Say
+            k={`blocks.ports.${each.kind}`}
+            slots={{
+              ports: each.ports.map((port, index) => (
+                <Fragment key={port.port}>
+                  {index > 0 && ', '}
+                  {port.origin === 'not-on-robot' ? (
+                    <span
+                      className="robot-ports-off"
+                      title={words('blocks.ports.notOnRobot', {
+                        name: robotName ?? '',
+                        device: words(`blocks.ports.device.${each.kind}`),
+                        port: port.port,
+                      })}
+                      data-testid="robot-ports-off"
+                    >
+                      {port.port}
+                    </span>
+                  ) : (
+                    port.port
+                  )}
+                </Fragment>
+              )),
+            }}
+          />
+        </span>
+      ))}
+    </p>
+  );
+}
 
 /**
  * The robot this program is for (ADR 0016, D4), beside the tabs. The program keeps its own copy
@@ -16,12 +99,15 @@ const NONE = '';
 export function RobotPicker({
   robot,
   drive,
+  ports,
   disabled,
   onChoose,
 }: {
   /** The program's copy of its robot. */
   robot: RobotProfile | null;
-  drive: { readonly portsFrom: DriveSource; readonly wheelsFrom: DriveSource } | null;
+  drive: ProgramDrive | null;
+  /** The ports the program will use (src/lib/blocks/program-robot.ts). */
+  ports: PortsSummary;
   disabled: boolean;
   onChoose: (robot: RobotProfile | null) => void;
 }) {
@@ -117,6 +203,7 @@ export function RobotPicker({
           {words('blocks.robot.blocksWinShort')}
         </span>
       )}
+      <RobotPorts summary={ports} />
     </div>
   );
 }
