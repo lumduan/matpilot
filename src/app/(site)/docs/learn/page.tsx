@@ -137,8 +137,9 @@ export default function LearnDocs() {
             without reading it. It never shows that program, only the robot: the blocks are still
             yours to make. Pause stops it, and <strong>×</strong> puts it away. After a run that
             does not pass it shows by itself, and stays on that level until you put it away. On a
-            challenge or a competition table it has no button: it shows only after a run that does
-            not pass, because there the way is the puzzle. It holds still while your own run plays.
+            competition table it has no button: it shows only after a run that does not pass,
+            because there the order of the jobs is the puzzle. It holds still while your own run
+            plays.
           </li>
           <li>
             <strong>Stars:</strong> three when your program uses no more blocks than it takes, two
