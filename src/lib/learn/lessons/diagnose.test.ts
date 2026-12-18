@@ -21,6 +21,7 @@ describe('a lesson clip’s diagnostics (ADR 0030 D11)', () => {
     expect(browserOf(IPHONE_CHROME)).toBe('iOS 18.6 Chrome');
     expect(browserOf(MAC_SAFARI)).toBe('macOS Safari 26.1');
     expect(browserOf(LINUX_CHROME)).toBe('Chrome 160');
+    expect(browserOf(LINUX_CHROME.replace('Chrome/', 'HeadlessChrome/'))).toBe('Chrome 160');
     expect(browserOf(ANDROID_CHROME)).toBe('Android Chrome 151');
     expect(browserOf(EDGE)).toBe('Edge 151');
     expect(browserOf(FIREFOX)).toBe('Firefox 146');

@@ -135,6 +135,13 @@ rules it out.
     ➡️ Changed 2026-12-18, after the first preview: the build first loaded only the heard
     language's sound and moved a new one to the picture's moment, which a host without ranges
     cannot do.
+    ➡️ **Changed again 2026-12-18, after the second iPhone try (17:52): one voice plays at a
+    time.** iOS lets a page start an element's sound only inside a press and does not like
+    several elements playing at once, so only the voice heard plays; a language button pauses the
+    old voice and plays the new one at the picture's moment, inside its press. Every voice can be
+    moved now (a clip in memory, or a host that answers ranges, D10), which the change of 15:38
+    lacked. A voice not yet loaded (iOS loads nothing before play()) is given the picture's moment
+    to start at.
   - B. One video per language, with its sound in it: 97 MB more on Pages, and a change of language
     loads another video at the same moment, a visible jump.
   - C. One video with an audio track per language: a page can choose a track only in Safari
@@ -223,9 +230,14 @@ rules it out.
     - A clip that fails says why: **"This clip needs the internet: it is not saved on this
       device."** only when the browser says it is offline or a fetch failed as a network error;
       anything else **"This clip could not be played on this device."**; both with **Try again**.
-      A picture that has not even its length after 20 s counts as failed.
+      A picture that has not even its length after 20 s counts as failed. ➡️ Since 17:52 the 20 s
+      count from a press of Play, not before: iOS loads nothing until then.
     - When the host's addresses fail to play while online, the player tries once more with the
       files fetched whole (D10) before it says so.
+    - ➡️ Added 2026-12-18 17:52: under the message, **one technical line says what failed**
+      (`diagnose.ts`, "Found on an iPhone, the second time"), also in `console.error`; and a
+      voice's or captions' failure no longer stops the picture: it plays on, with a line saying
+      which part failed.
   - B. Play the voices from the press and leave them: what the iPhone showed, a voice over a
     still picture, and a message that blamed the internet.
 
@@ -243,6 +255,48 @@ That is what Apple documents (video needs range requests on iOS) and what D10 an
 without ranges the clip is fetched whole and played from `blob:` addresses. D11 answers the voice
 without its picture and the message. **Not yet tried on an iPhone** after the change: the e2e checks
 run in Chrome; Playwright's WebKit build was tried too (below, "As built"), which is not iOS Safari.
+
+## Found on an iPhone, the second time (2026-12-18 17:52)
+
+The maintainer tried the dev site again after #276, in Safari on an iPhone, on Wi-Fi, and sent a
+12-second screen recording. A clip saved on the phone, and the same clip fetched whole after it
+was removed, both ended within a second or two in "This clip could not be played on this
+device", with Try again; once, the host's stream showed a black picture at 0:00 with Pause before
+the whole files were fetched (9 %) and failed again. The files are ordinary H.264 High at 4.0,
+1080p30, which iPhones play, and every file's type was set. Nothing on the screen said why.
+
+Changed for it, without a device to try them on (`fix/lesson-clips-ios`):
+
+- **Diagnostics** (D11 as changed, `src/lib/learn/lessons/diagnose.ts`): under the message, one small
+  English line a screenshot carries, selected whole with one tap, and the same in
+  `console.error`: the part that failed (picture, voice en or th, captions en or th, or the source),
+  the `MediaError` code and message, whether its address was the host's or a `blob:` one,
+  `readyState` and `networkState`, the last `play()` the browser rejected, where the clip came
+  from, whether the host answers ranges, and the browser (`iOS 26.1 Safari`). Up to three lines,
+  kept across Try again, newest first.
+- **One voice at a time** (D5 as changed again, above).
+- **Before Play, nothing is a failure:** iOS loads nothing until `play()`, so the 20-second limit
+  counts from a press of Play (or the start as it opens), not from the player's opening.
+- **A voice or captions that fail do not stop the picture:** it plays on, with captions, and a
+  line under it says which part failed and why. Only the picture's failure stops the clip.
+- **Captions as cues:** read as text (from memory, or from the host) and given to the video with
+  `addTextTrack` and `VTTCue` (`vtt.ts`), never loaded by `<track>` from a `blob:` address.
+- **Blobs in the page's memory:** a saved clip's files are read from Cache Storage into memory
+  (`arrayBuffer`) before their `blob:` addresses are made, and a clip fetched whole is one
+  in-memory blob per file: WebKit is known to refuse media from file-backed blobs. A file that
+  does not match says its bytes and the HTTP status ("u05-functions.mp4: 8000 of 5907300 bytes
+  (HTTP 200)").
+
+**The next screenshot** from the iPhone, if it still fails, names the cause. If it shows the
+picture failing from a `blob:` address with a `MediaError` (4, format), the last resort below is
+the way.
+
+**The last resort, described and not built** (it needs new files): a "Play in the phone's own
+player" button needs one file per language with the voice in it, played by a plain
+`<video controls playsinline>`. The files we have cannot do it: the picture has no sound, and a
+plain player plays one file. Per-language clips would add 135.2 MB per language (270.3 MB for
+both) to the release and Pages, the largest 11.1 MB (under 25 MiB); `scripts/lesson-clips.mjs`
+and the list would take them as they are, with a new release.
 
 ## What does not change
 
@@ -374,6 +428,22 @@ run in Chrome; Playwright's WebKit build was tried too (below, "As built"), whic
   with no voice, and Try again failed the same way. That shows the source chosen, the CSP and D11's
   failure path in a WebKit engine; it is not iOS Safari, and says nothing about playback on an
   iPhone, which is still to be tried.
+
+### As built, the third part (2026-12-18, after the second iPhone try)
+
+- `src/lib/learn/lessons/diagnose.ts` (the line, the browser from the user agent) and `vtt.ts`
+  (captions into cues), with their tests; `follow.ts` (one voice at a time, every rejected
+  `play()` noted); `source.ts` (`captionText`, in-memory blobs, sizes and HTTP status in a
+  mismatch); `saved.ts` (saved files read into memory); `useLessonPlayer` (the picture's failure
+  with its line, a voice's or captions' line without stopping, the limit counted from Play);
+  `useLessonSource` (a source failure's line, with the step: saved copy, range probe, whole fetch);
+  `LessonClip.tsx` (the lines, the captions as cues).
+- `scripts/e2e/learn_lessons.py`: one voice at a time; the line under a failure ("picture |
+  MediaError 4 'PipelineStatus::DEMUXER_ERROR_COULD_NOT_OPEN: …' | src host | … | Chrome 160",
+  then "source | ClipError 'u05-functions.mp4: 8000 of 5907300 bytes (HTTP 200)' | source whole
+  fetch | …"); a voice whose file is junk leaves the picture playing with a "voice en | MediaError
+  4 …" line; the page-errors check leaves out the lines it provokes on purpose and what is logged
+  while the network is off.
 
 ## Consequences
 

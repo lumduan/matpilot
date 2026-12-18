@@ -37,7 +37,8 @@ buttons switching to Thai and back while it plays, Pause, the slider, Sound off,
 Space, Escape and ×; a Thai site; a phone's width; less motion; where the host answers no ranges
 the clip fetched whole and played from `blob:` addresses, which jump; a picture that cannot play
 (its file replaced through DevTools' Fetch) with no voice, "could not be played on this device"
-and Try again; Save for offline, the tile's mark, the count in the dialog for MatPilot on this
+and Try again, with one technical line saying what failed; a voice whose file is junk leaving
+the picture playing with its own line; one voice playing at a time; Save for offline, the tile's mark, the count in the dialog for MatPilot on this
 device, a saved clip playing with the network off in both languages and an unsaved one needing
 the internet, Remove, Save all and Stop, Remove all, in Thai too; no page errors. With
 `E2E_NO_RANGES=1` it expects a host without ranges, as `serve.py --no-ranges` is. The site it is

@@ -259,14 +259,15 @@ entry in [NOTICE](NOTICE).
     the maintainer's ask of 2026-12-18): each unit's row on the map starts with its clip's tile
     (`src/components/learn/LessonClip.tsx`), never a level nor counted; it plays in a dialog, a
     silent video with the voice and captions of the site's language (`lessons/follow.ts` keeps an
-    `<audio>` per language in step, all but the heard one muted; `useLessonPlayer`). The clips are **not in git**: `lessons/clips.json` lists
+    `<audio>` per language, only the heard one playing, in step; `useLessonPlayer`). The clips are **not in git**: `lessons/clips.json` lists
     a GitHub Release's files with their sizes and SHA-256, and `scripts/lesson-clips.mjs` fetches
     and checks them (`public/lessons/`, gitignored, for dev, e2e and the preview image; CI's deploy
     job into `out/lessons/`). Never in the offline copy, and the service worker leaves `/lessons/`
     to the browser. Where a clip plays from (`lessons/source.ts`, `useLessonSource`, D10): its saved
     copy; else the host's addresses where they answer range requests (matpilot.org); else its files
     fetched whole and checked (`*.pages.dev`, where an iPhone showed no picture), both played from
-    `blob:` addresses; no voice without its picture, and a failure says why (D11). Kept on this
+    `blob:` addresses; captions given as cues (`lessons/vtt.ts`); no voice without its picture,
+    and a failure says why, with one technical line for a screenshot (`lessons/diagnose.ts`, D11). Kept on this
     device on request (`lessons/saved.ts`, D8, the maintainer's ask of 2026-12-18): Save for
     offline in the player, a mark on the tile, Remove, and Save all / Remove all in the top bar's
     dialog for MatPilot on this device, in a cache of their own (`matpilot-lessons`). A new unit needs its clip on the list (`lessons.test.ts`) and its 400 × 250

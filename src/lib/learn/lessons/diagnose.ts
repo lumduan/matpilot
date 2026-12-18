@@ -97,7 +97,7 @@ export function browserOf(userAgent: string): string {
   }
   const edge = /\bEdg\/(\d+)/.exec(userAgent);
   if (edge) return `Edge ${edge[1]}`;
-  const chrome = /\b(?:Chrome|Chromium)\/(\d+)/.exec(userAgent);
+  const chrome = /\b(?:HeadlessChrome|Chrome|Chromium)\/(\d+)/.exec(userAgent);
   if (chrome) return `${/\bAndroid\b/.test(userAgent) ? 'Android ' : ''}Chrome ${chrome[1]}`;
   const firefox = /\bFirefox\/(\d+)/.exec(userAgent);
   if (firefox) return `Firefox ${firefox[1]}`;

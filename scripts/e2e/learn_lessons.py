@@ -579,9 +579,37 @@ def close_offline_dialog(page):
     page.wait(0.4)
 
 
+# Where in the page's events the network was off: what the page logs then (a route's code it
+# could not fetch, a clip it could not load) is expected, and not a page error.
+OFFLINE_WINDOWS = []
+
+
 def offline(page, off):
     page.send("Network.emulateNetworkConditions",
               {"offline": off, "latency": 0, "downloadThroughput": -1, "uploadThroughput": -1})
+    if off:
+        OFFLINE_WINDOWS.append([len(page.events), None])
+    elif OFFLINE_WINDOWS and OFFLINE_WINDOWS[-1][1] is None:
+        page.wait(1)
+        OFFLINE_WINDOWS[-1][1] = len(page.events)
+
+
+def page_errors(page):
+    """The page's errors, but the diagnostics this check provokes on purpose (they begin
+    "Lesson clip ") and what was logged while the network was off."""
+    found = []
+    for index, event in enumerate(page.events):
+        if any(start <= index < (end if end is not None else len(page.events)) for start, end in OFFLINE_WINDOWS):
+            continue
+        method, params = event.get("method"), event.get("params", {})
+        if method == "Runtime.exceptionThrown":
+            details = params["exceptionDetails"]
+            found.append(f"{details.get('text', '')} {details.get('exception', {}).get('description', '')}".strip())
+        elif method == "Runtime.consoleAPICalled" and params.get("type") == "error":
+            text = " ".join(str(a.get("value", a.get("description", ""))) for a in params["args"])
+            if not text.startswith("Lesson clip "):
+                found.append(text)
+    return found
 
 
 def save_from_player(page, unit):
@@ -723,12 +751,9 @@ def main():
         saved_on_device(page)
         saved_on_device(page, thai=True)
         every_clip_loads(page)
-        errors = page.errors()
-        # What was thrown, and where: "Uncaught (in promise)" alone says neither.
-        thrown = [f"{e['params']['exceptionDetails'].get('exception', {}).get('description', '')} @ "
-                  f"{e['params']['exceptionDetails'].get('url', '')}"
-                  for e in page.events if e.get("method") == "Runtime.exceptionThrown"]
-        check("no errors on the page", not errors, "; ".join(errors + thrown))
+        errors = page_errors(page)
+        check("no errors on the page (but the diagnostics provoked on purpose, and the network off)",
+              not errors, "; ".join(errors))
     finally:
         browser.terminate()
         browser.wait(timeout=10)
