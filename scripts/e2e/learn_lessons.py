@@ -294,7 +294,8 @@ def files_served(page):
     answers = page.eval(script)
     sizes = {f["name"]: f["bytes"] for f in CLIPS["files"]}
     check(f"the list is the one-file-per-language release ({CLIPS['release']}): a clip per language, no voice file",
-          CLIPS["release"] == "lessons-2026-12-18b" and not any(n.endswith(".m4a") for n in sizes)
+          # Any release since lessons-2026-12-18b (D5); the first, lessons-2026-12-18, had a voice file.
+          CLIPS["release"] != "lessons-2026-12-18" and not any(n.endswith(".m4a") for n in sizes)
           and sum(n.endswith(".mp4") for n in sizes) == 2 * len(LESSONS), CLIPS["release"])
     bad = [a for a in answers if a[1] != 200]
     check(f"all {len(answers)} files of the release are on the site", not bad, json.dumps(bad[:5]))

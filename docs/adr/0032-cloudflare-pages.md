@@ -177,6 +177,8 @@ for a page that is not there. The e2e checks run against the preview link before
   the maintainer's, after an iPhone stuttered on the separate voice): the release
   `lessons-2026-12-18b`, 90 files, 273.7 MB, the largest 11.2 MB, still on Pages; its D8 keeps a
   clip on the device on request, one language at a time.
+  ➡️ Since that night, `lessons-2026-12-18c`: the same files with the Thai voice saying MatPilot
+  and Pybricks right (ADR 0030, "The Thai names").
 - **Videos over 25 MiB** (the maintainer plans clips of about 10 minutes on technology that fits
   the lessons, such as how a self-driving car works) **go on YouTube**, MatPilot's channel. A
   link opens them there: no embedded player, so nothing from another origin is loaded.

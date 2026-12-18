@@ -1,6 +1,6 @@
 {
   "repository": "lumduan/matpilot",
-  "release": "lessons-2026-12-18b",
+  "release": "lessons-2026-12-18c",
   "files": [
     {
       "name": "u00-build.en.mp4",
@@ -19,8 +19,8 @@
     },
     {
       "name": "u00-build.th.mp4",
-      "bytes": 6963209,
-      "sha256": "fd0852431b5de3442f69dc04faa667be8e19af1ff8fb8590efc7197a2a0eeab1"
+      "bytes": 6962275,
+      "sha256": "d2ea0e948c935ed49bb3f1ea287e3184d80f1bbc10a86d4feca6c845106f4eb3"
     },
     {
       "name": "u00-build.th.vtt",
@@ -44,8 +44,8 @@
     },
     {
       "name": "u01-moves.th.mp4",
-      "bytes": 7790348,
-      "sha256": "c3a0d609f564229bdac0a306d1b6316a9ff97bd9919f83643c3fd75dff47aee3"
+      "bytes": 7781043,
+      "sha256": "a1f505b3eadbb616b14bf777abea4ea6bdd6d161661700faecb765512b7cabd2"
     },
     {
       "name": "u01-moves.th.vtt",
@@ -69,8 +69,8 @@
     },
     {
       "name": "u02-loops.th.mp4",
-      "bytes": 8468125,
-      "sha256": "a41432c04a58aa01a8ae904751b31337afb1d9245ea521e62b0249d60f9cab3a"
+      "bytes": 8467387,
+      "sha256": "18c958e18f93458fcc47437676f94b68db8cef1b117fc60bdc54f27dacddedcf"
     },
     {
       "name": "u02-loops.th.vtt",
@@ -94,8 +94,8 @@
     },
     {
       "name": "u03-sensors.th.mp4",
-      "bytes": 7103474,
-      "sha256": "2f59035460fcb3a4bc5d36c9a611375f33950fbf9d3edb6f72767fa61f8f29a7"
+      "bytes": 7101524,
+      "sha256": "b75f10a885b6a6a5a4e8e2f0e0372845b47bbaa55161e435544ef9b73eb04580"
     },
     {
       "name": "u03-sensors.th.vtt",
@@ -119,8 +119,8 @@
     },
     {
       "name": "u04-lines.th.mp4",
-      "bytes": 8130226,
-      "sha256": "4c040fa4757b6fbccdf876edcca7673a9d099bdf3a5a042ee15afd22afbc58c1"
+      "bytes": 8130722,
+      "sha256": "d7a991e3ed46f864fcd322da83a9bf046874344078f55eef31f0f65d22b40ebe"
     },
     {
       "name": "u04-lines.th.vtt",
@@ -144,8 +144,8 @@
     },
     {
       "name": "u05-functions.th.mp4",
-      "bytes": 8019287,
-      "sha256": "f826c64e8e3c14f383ff48dd9b04f04fbb1670a1e8b392958993e8aafec2bdb8"
+      "bytes": 8019470,
+      "sha256": "339cc18159ea2bff42d9a1696b89137162909cce2745d8aba6ec183f3501f1d9"
     },
     {
       "name": "u05-functions.th.vtt",
@@ -169,8 +169,8 @@
     },
     {
       "name": "u06-variables.th.mp4",
-      "bytes": 8680294,
-      "sha256": "545e11cd5bb7bc714bdca472e5758e1877300211539f6bf7b0e652ac488d820e"
+      "bytes": 8678826,
+      "sha256": "f62ea4de9cf1e70557535fc9361e542b64a9678bbf3c2e35c30980c6915cc396"
     },
     {
       "name": "u06-variables.th.vtt",
@@ -194,8 +194,8 @@
     },
     {
       "name": "u07-claw.th.mp4",
-      "bytes": 6036319,
-      "sha256": "0ca2f3b1ed853e65d2ce8d251236b485c12746f714d3098bd8be5dc3f702b44d"
+      "bytes": 6038085,
+      "sha256": "3d5108e7f1944587ce4fad96238cd034060783e2493419e12cf8674cec53d212"
     },
     {
       "name": "u07-claw.th.vtt",
@@ -219,8 +219,8 @@
     },
     {
       "name": "u08-controller.th.mp4",
-      "bytes": 6381799,
-      "sha256": "e6d6842efce018718aa1e1a566ee118fb1e6e7bbb69ee8961998ec43551ccb15"
+      "bytes": 6379301,
+      "sha256": "a3aede327d493727efaca8eb936d987c596200cdd4f25e0d03999659ad11cfe0"
     },
     {
       "name": "u08-controller.th.vtt",
@@ -244,8 +244,8 @@
     },
     {
       "name": "u09-sure.th.mp4",
-      "bytes": 6456430,
-      "sha256": "7b1a72f0b5027d4a9b03f9642e26f8f9d0334c7af17e3304b9e9db084598c00d"
+      "bytes": 6458470,
+      "sha256": "c763c3fd289b0412702abb4554a10b3d96bec1c62ca34d015928faa1466c76f9"
     },
     {
       "name": "u09-sure.th.vtt",
@@ -269,8 +269,8 @@
     },
     {
       "name": "u10-mission.th.mp4",
-      "bytes": 10566932,
-      "sha256": "b04bceca298b480ee45f6f9ed1ef44b934afcad84438062c7b893b9747a7c0e6"
+      "bytes": 10568130,
+      "sha256": "6e6699d676e7d04bd6722b9f895e5812c8fb31d43f6cf71d519473cebbb2f8a1"
     },
     {
       "name": "u10-mission.th.vtt",
@@ -294,8 +294,8 @@
     },
     {
       "name": "u11-inputs.th.mp4",
-      "bytes": 11169077,
-      "sha256": "27ff4cfa067fbcf7f96523e1a0e0de777d552c7c2a00c656204760ee83f69760"
+      "bytes": 11170381,
+      "sha256": "7d5e2079134d6a07cb9d9268b4d52f471705fcf60585f49eafa224d3953352d5"
     },
     {
       "name": "u11-inputs.th.vtt",
@@ -319,8 +319,8 @@
     },
     {
       "name": "u12-parking.th.mp4",
-      "bytes": 5862600,
-      "sha256": "b503a70f6e0e3a14ad6daf3c0df3a8662f5713b8da9b0d8411391886b1c71ce0"
+      "bytes": 5862337,
+      "sha256": "f34429b19c564524e94e31aec98bf58a86c974d8012d795681bd00e2cb9e72c5"
     },
     {
       "name": "u12-parking.th.vtt",
@@ -344,8 +344,8 @@
     },
     {
       "name": "u13-tables.th.mp4",
-      "bytes": 7128089,
-      "sha256": "cf9b7a9b8bc38a3ab9afb3e094ccadceff9644c456d893d51b03a93fd1f6a52c"
+      "bytes": 7126178,
+      "sha256": "79cfad7947a1a165b0ecd1d72c4d67f325278f631d1ace6de8b70d4533ec1116"
     },
     {
       "name": "u13-tables.th.vtt",
@@ -369,8 +369,8 @@
     },
     {
       "name": "u14-together.th.mp4",
-      "bytes": 6756448,
-      "sha256": "c265a8f03d8523583508ee5635b7009a25464b7a76b08d4a1cb6f2d00e0ffe3a"
+      "bytes": 6759073,
+      "sha256": "3deba55984678a2e63f69d0461f575801e0771437d663ae107cfec2fb9c2a322"
     },
     {
       "name": "u14-together.th.vtt",
@@ -394,8 +394,8 @@
     },
     {
       "name": "u15-team.th.mp4",
-      "bytes": 8130684,
-      "sha256": "0ae9d884214f3de6d66f437b9b54373152dadb86874317229ea477f6545905e9"
+      "bytes": 8129920,
+      "sha256": "94881919d9953e084ce690b911080cbb886e4471fab6ef578fbb2460bff92b92"
     },
     {
       "name": "u15-team.th.vtt",
@@ -419,8 +419,8 @@
     },
     {
       "name": "u16-events.th.mp4",
-      "bytes": 6426219,
-      "sha256": "4ff65e63b3f12eef1bc6661ec289c408c3d290c724346243818eea1a8cd8d0b6"
+      "bytes": 6426658,
+      "sha256": "6cd8711faf4701b5252579dcaffefd2e2637455cc515d9113a5a5abb00dd5401"
     },
     {
       "name": "u16-events.th.vtt",
@@ -444,8 +444,8 @@
     },
     {
       "name": "u17-where.th.mp4",
-      "bytes": 6202223,
-      "sha256": "47f9eb71e4e6e46e3cb001f44ca4ba321d10ade10695a0c2b5589317bcf3841d"
+      "bytes": 6201653,
+      "sha256": "08c84c13933d1f24afa9cff1cbe50b335030bb118a46431352e4d10e42f00f02"
     },
     {
       "name": "u17-where.th.vtt",
