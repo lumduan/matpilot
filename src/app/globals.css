@@ -7100,6 +7100,39 @@ code {
   }
 }
 
+/* What failed, in one technical line a screenshot can carry (ADR 0030 D11): small, in English,
+   selected whole with one tap to copy. */
+.lesson-clip-diagnosis {
+  display: block;
+  max-width: 100%;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.35rem;
+  background: rgb(0 0 0 / 65%);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  line-height: 1.4;
+  text-align: left;
+  text-shadow: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: all;
+  -webkit-user-select: all;
+}
+
+/* A voice or captions that failed while the picture plays on. */
+.lesson-clip-problem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  color: var(--warn-text);
+}
+
+.lesson-clip-problem p {
+  margin: 0;
+}
+
 /* Save for offline, or Saved with Remove. */
 .lesson-clip-keep {
   display: flex;

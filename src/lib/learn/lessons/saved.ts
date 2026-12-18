@@ -150,9 +150,16 @@ export class SavedLessons {
     for (const file of this.#entries(lesson)) {
       const saved = await cache.match(keyOf(file.name));
       if (!saved || saved.headers.get(HASH_HEADER) !== file.sha256) return null;
-      const blob = await saved.blob();
-      if (blob.size !== file.bytes) return null;
-      blobs.set(file.name, blob);
+      // Read into the page's memory: WebKit is known to refuse media from blobs backed by a
+      // file, as one read from Cache Storage can be (2026-12-18 17:52).
+      const bytes = await saved.arrayBuffer();
+      if (bytes.byteLength !== file.bytes) return null;
+      blobs.set(
+        file.name,
+        new Blob([bytes], {
+          type: saved.headers.get('content-type')?.split(';')[0] || contentTypeOf(file.name),
+        }),
+      );
     }
     return blobs;
   }

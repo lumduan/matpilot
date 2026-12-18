@@ -16,6 +16,7 @@ import {
   type ClipUrls,
   type RangesMemory,
 } from '@/lib/learn/lessons/source';
+import { diagnosisText, thrownFacts } from '@/lib/learn/lessons/diagnose';
 import { sha256Hex } from '@/lib/offline/save';
 
 /** Where an opening clip is: finding its source, fetching it whole, ready, or failed. */
@@ -28,8 +29,15 @@ export type SourceState =
       readonly urls: ClipUrls;
       /** Its files, when it plays from memory (saved, or fetched whole). */
       readonly blobs: ClipBlobs | null;
+      /** Whether the host answers range requests, when it was asked. */
+      readonly ranges: boolean | null;
     }
-  | { readonly stage: 'failed'; readonly failure: ClipFailure };
+  | {
+      readonly stage: 'failed';
+      readonly failure: ClipFailure;
+      /** The technical line for the screenshot (src/lib/learn/lessons/diagnose.ts). */
+      readonly diagnosis: string;
+    };
 
 let memory: RangesMemory | null = null;
 const ranges = () => (memory ??= sessionRangesMemory(() => window.sessionStorage));
@@ -50,24 +58,30 @@ export function useLessonSource(lesson: Lesson, attempt: number, whole: boolean)
     const made: string[] = [];
     const stop = new AbortController();
     const env = { fetch: (url: string, init?: RequestInit) => fetch(url, init), digest: sha256Hex };
+    // What is being done, and what the host said, for the diagnostics when something throws.
+    let step = 'saved copy';
+    let answers: boolean | null = null;
     const ready = (source: ClipSource, blobs: ClipBlobs | null) => {
+      step = `${source} addresses`;
       const urls = clipUrls(lesson, blobs, (blob) => {
         const url = URL.createObjectURL(blob);
         made.push(url);
         return url;
       });
-      if (alive) setState({ stage: 'ready', source, urls, blobs });
+      if (alive) setState({ stage: 'ready', source, urls, blobs, ranges: answers });
     };
     void (async () => {
       try {
         const saved = await savedLessons().files(lesson);
         if (!alive) return;
         if (saved) return ready('saved', saved);
-        const answers =
-          !whole &&
-          (await rangesHere(window.location.origin, lessonFiles(lesson).video, ranges(), env));
+        step = 'range probe';
+        answers = whole
+          ? null
+          : await rangesHere(window.location.origin, lessonFiles(lesson).video, ranges(), env);
         if (!alive) return;
         if (answers) return ready('stream', null);
+        step = 'whole fetch';
         const blobs = await fetchClip(
           clipEntries(lesson),
           env,
@@ -78,7 +92,16 @@ export function useLessonSource(lesson: Lesson, attempt: number, whole: boolean)
         );
         if (alive) ready('whole', blobs);
       } catch (error) {
-        if (alive) setState({ stage: 'failed', failure: failureOf(error, navigator.onLine) });
+        if (!alive) return;
+        const diagnosis = diagnosisText({
+          part: 'source',
+          thrown: thrownFacts(error),
+          source: step,
+          ranges: answers,
+          userAgent: navigator.userAgent,
+        });
+        console.error(`Lesson clip ${lesson.key}: ${diagnosis}`);
+        setState({ stage: 'failed', failure: failureOf(error, navigator.onLine), diagnosis });
       }
     })();
     return () => {
