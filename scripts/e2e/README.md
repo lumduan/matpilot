@@ -28,6 +28,16 @@ not part of `pnpm test` or CI: they need a browser and a served build. Each prin
 | `learn_visited_flags.py` | The flags a run visits (the maintainer's ask of 2026-12-17): on level 1-10 with its solution, from above, every flag bright before a run; as it plays they turn visited one by one, and part-way flags 1 and 2 look faded and flag 3 bright, in the light and dark schemes; one chime per flag at its first visit, again on Watch again; Step by step shows the flags as at the step (Back makes one bright again without a chime, Next onto one chimes, a jump to the end chimes not); with block sounds off nothing chimes; a made level's flag is visited too                                                                                                                                                                                                                                        |
 | `learn_watch.py`         | Watch how to pass (2026-12-17; `src/components/learn/WatchToPass.tsx`, `src/lib/learn/watch.ts`): on an ordinary level (1-5) a button under the goal opens the panel, which plays, and × puts it away, still so after a reload; on a challenge (1-10) and a competition table (13-1) no button before a run, and a run that does not pass opens the panel, still open after a reload; it holds still while the child's run plays; it loops, Pause and Play; it says only its own words, with no block or Python in its markup; the view takes no taps; at a phone's width it pauses off screen; with less motion it waits for Play and plays once; Thai; 3-1, 7-4, 15-1 (two robots) and 8-1 (a recording) play; never on guide 1-9 or predict 1-7                                                      |
 
+`learn_lessons.py` checks the lesson clips on the Learn map ([ADR 0030](../../docs/adr/0030-lesson-videos.md)):
+each unit's tile first in its row and the size of a level's, never counted; every file of the
+release served with its type and a range request answered with 206; every clip loading; one
+playing as it opens with the voice in step and the captions of the site's language, the language
+buttons switching to Thai and back while it plays, Pause, the slider, Sound off, captions off,
+Space, Escape and ×; a Thai site; a phone's width; less motion; no page errors. The site it is
+given must have the clips: a pull request's preview has them, and for a local build
+`node scripts/lesson-clips.mjs` (in the `dev` container) puts them in `public/lessons/` first.
+`offline.py` checks them with the offline copy kept (skipped when `out/lessons/` is empty).
+
 `language.py` also checks a Thai visitor's first view (U7 of the review of 2026-12-14,
 `src/lib/i18n/first-paint.ts`): with the CPU slowed 4x, the home page, the Learn map, a level and
 a Docs page show no English words before the Thai ones, and it prints the time to Thai; an English
@@ -58,6 +68,7 @@ python3 scripts/e2e/robots_camera.py http://127.0.0.1:3399
 python3 scripts/e2e/language.py http://127.0.0.1:3399
 python3 scripts/e2e/language.py http://127.0.0.1:3399 --first-view   # only the first view, 3 runs
 python3 scripts/e2e/keyboard.py http://127.0.0.1:3399
+python3 scripts/e2e/learn_lessons.py http://127.0.0.1:3399   # the clips in public/lessons/ before the build
 python3 scripts/e2e/learn_projects.py http://127.0.0.1:3399
 python3 scripts/e2e/learn_visited_flags.py http://127.0.0.1:3399
 python3 scripts/e2e/learn_watch.py http://127.0.0.1:3399

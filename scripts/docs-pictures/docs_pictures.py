@@ -12,6 +12,13 @@ pictures after a change to a page the Docs show:
     python3 scripts/docs-pictures/docs_pictures.py http://127.0.0.1:3399
     docker compose run --rm dev pnpm format          # tidy pictures.ts
 
+Some pictures only, by the functions that take them; the others' entries stay in pictures.ts:
+
+    python3 scripts/docs-pictures/docs_pictures.py http://127.0.0.1:3399 --only learn_map_picture
+
+The Learn map's picture shows unit 1's lesson clip (ADR 0030): its tile's picture is in git, so the
+clips themselves are not needed for it.
+
 The Learn levels' pictures are taken on their own, all or some (after a change to a level, the
 course robot or the 3D view). Take them first, then build again, so the site, and the Docs'
 picture of the Learn map, have them:
@@ -37,6 +44,7 @@ import io
 import json
 import math
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -578,9 +586,12 @@ def learn_map_picture(page, pictures, base):
     intro = page.rect("document.querySelector('.learn-intro')")
     # The intro and the whole First moves unit are taller than the window: draw below it too
     # (until 2026-12-12 the picture's lower half came out blank).
+    # The unit's lesson clip (ADR 0030), first in its row, shows its picture from the site.
+    page.until("[...document.querySelectorAll('[data-testid^=learn-lesson-] img')].every((img) => img.complete && img.naturalWidth > 0)")
     pictures.save("learn-map", page, clip=union(intro, unit, pad=12), marks={
         "learners": beside(page, by_testid("learner-1"), "right"),
         "continue": beside(page, by_testid("learn-continue"), "right"),
+        "lesson": centre(page, by_testid("learn-lesson-moves"), 0.5, 0.0),
         "bubble": centre(page, by_testid("learn-bubble-moves-1"), 0.5, 0.0),
     }, beyond=True)
 
@@ -1295,6 +1306,18 @@ def grown_up_pictures(page, pictures, base):
     pictures.save("grown-ups-ai", page, clip=union(page.rect("document.querySelector('dialog[open]')"), pad=0))
 
 
+def read_index():
+    """The index as pictures.ts has it now (Prettier's TypeScript, read back as JSON), so that
+    --only can replace some pictures and keep the others."""
+    with open(INDEX, encoding="utf-8") as handle:
+        text = handle.read()
+    body = text[text.index("export const PICTURES = ") + len("export const PICTURES = "):text.index(" as const;")]
+    body = body.replace("'", '"')
+    body = re.sub(r"([{,]\s*)([A-Za-z_][A-Za-z0-9_]*)\s*:", r'\1"\2":', body)
+    body = re.sub(r",(\s*[}\]])", r"\1", body)
+    return json.loads(body)
+
+
 def write_index(index):
     lines = [
         "/**",
@@ -1319,7 +1342,13 @@ def main():
     parser.add_argument("--thumbs-only", nargs="*", metavar="LEVEL",
                         help="take only the Learn levels' pictures (public/learn-thumbs/), not the Docs'; "
                              "name levels to retake only those")
+    parser.add_argument("--only", nargs="+", metavar="FUNCTION",
+                        help="take only these Docs pictures, by the function that takes them "
+                             "(learn_map_picture, learn_projects_picture, …), keeping the others' index")
     args = parser.parse_args()
+    only = [globals().get(name) for name in args.only or []]
+    if not all(callable(function) and function.__name__.endswith("_picture") for function in only):
+        sys.exit(f"--only takes picture functions, such as learn_map_picture: {args.only}")
     if not args.chrome:
         sys.exit("Chromium or Chrome is needed: pass --chrome or set CHROME.")
     port = args.port
@@ -1341,6 +1370,9 @@ def main():
         page = Page(json.loads(urllib.request.urlopen(request, timeout=10).read())["webSocketDebuggerUrl"])
         if args.thumbs_only is not None:
             learn_thumbs(page, args.base, args.thumbs_only)
+        elif only:
+            for function in only:
+                function(page, pictures, args.base)
         else:
             blocks_pictures(page, pictures, args.base)
             robots_pictures(page, pictures, args.base)
@@ -1356,7 +1388,8 @@ def main():
         browser.wait(timeout=10)
         shutil.rmtree(profile, ignore_errors=True)
     if args.thumbs_only is None:
-        write_index(pictures.index)
+        index = {**read_index(), **pictures.index} if only else pictures.index
+        write_index(index)
         print(f"{len(pictures.index)} pictures in {OUT_DIR}; their index in {INDEX}")
     else:
         print(f"the Learn levels' pictures in {THUMBS_DIR}")

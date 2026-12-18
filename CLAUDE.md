@@ -72,8 +72,10 @@ CI checks this.
 4. **One service worker, `src/lib/offline/sw.ts`** ([ADR 0024](docs/adr/0024-offline-app.md)):
    it keeps this site's own files, listed with their hashes in `out/offline-files.json`
    (`scripts/offline-files.mjs`), only on a device that asks for the copy, and answers only this
-   site's own `GET` requests. Never cache or answer a request to another origin; no push, no
-   background sync. `verify-export.mjs` check 7 and `scripts/e2e/offline.py` hold it to this.
+   site's own `GET` requests. Never cache or answer a request to another origin, nor for the
+   lesson clips in `/lessons/` ([ADR 0030](docs/adr/0030-lesson-videos.md)); no push, no
+   background sync. `verify-export.mjs` checks 7 and 10 and `scripts/e2e/offline.py` hold it to
+   this.
 5. **English only** for all code, comments, identifiers, documentation, and commit messages.
 6. **Conventional Commits** for commit messages (`feat(ble): ...`, `fix(compat): ...`, `docs: ...`).
 7. **Millimetres** for every spatial unit ([ADR 0004](docs/adr/0004-millimetre-units.md)).
@@ -251,7 +253,17 @@ entry in [NOTICE](NOTICE).
     competition table (`watchAfterFailOnly`) has no button before such a run (a challenge has one,
     the maintainer's ask of 2026-12-18); never
     on a guide or a predict level, nor a made level. It holds still while the child's own run
-    plays; `scripts/e2e/learn_watch.py`. Levels made on the page ([ADR 0023](docs/adr/0023-make-your-own-level.md)):
+    plays; `scripts/e2e/learn_watch.py`. **Lesson clips** ([ADR 0030](docs/adr/0030-lesson-videos.md),
+    the maintainer's ask of 2026-12-18): each unit's row on the map starts with its clip's tile
+    (`src/components/learn/LessonClip.tsx`), never a level nor counted; it plays in a dialog, a
+    silent video with the voice and captions of the site's language (`lessons/follow.ts` keeps an
+    `<audio>` in step; `useLessonPlayer`). The clips are **not in git**: `lessons/clips.json` lists
+    a GitHub Release's files with their sizes and SHA-256, and `scripts/lesson-clips.mjs` fetches
+    and checks them (`public/lessons/`, gitignored, for dev, e2e and the preview image; CI's deploy
+    job into `out/lessons/`). Never in the offline copy, and the service worker leaves `/lessons/`
+    to the browser. A new unit needs its clip on the list (`lessons.test.ts`) and its 400 × 250
+    picture in `public/lesson-thumbs/`; a new set of clips is a new release. `scripts/e2e/learn_lessons.py`.
+    Levels made on the page ([ADR 0023](docs/adr/0023-make-your-own-level.md)):
     the level, its goals' words and its proof (`own-level.ts`: a level is proved when its maker passed it,
     and a fingerprint of what decides a pass undoes the proof when that changes), the blocks one may
     offer, by id (`own-blocks.ts`: a file never carries a toolbox, and its programs may hold only
@@ -421,7 +433,7 @@ entry in [NOTICE](NOTICE).
   Mats page in `useIncomingBlocks`, the LDraw parts' sizes in `useLdrawBoxes`, editing a tab's Python in
   `usePythonEditing`, GitHub in `useGitHub`, the AI helper in `useAiHelper`, the robots in
   `useRobots`, the mats in `useMats`, a run on a mat in `useMatRun`, the Path tab's moves in
-  `useMatPath`, a Learn level in `useLearn` and `useLevelEditor`, its Watch how to pass in `useWatchToPass`, recording a drive with a controller plugged into
+  `useMatPath`, a Learn level in `useLearn` and `useLevelEditor`, its Watch how to pass in `useWatchToPass`, a unit's lesson clip in `useLessonPlayer`, recording a drive with a controller plugged into
   the computer in `useGamepad`, the levels made on the Learn pages in `useOwnLevels`, MatPilot on this device (installing, the
   offline copy, a new version) in `useOffline`, the sound switches in `useSoundSettings`, light or
   dark in `useTheme`, the motors heard while a run plays in `useMotorSound`, the language shown in `useLocale`, the levels' words in it in `useLevelTexts`).
