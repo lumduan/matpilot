@@ -2,7 +2,7 @@
 
 - Status: **Accepted** 2026-12-18 in its aim, by the maintainer's decision (below): on the Blocks
   page, options A and B together, behind one **Debug** button beside Run. D1 to D11 are the
-  recommendations it was built on the same day; they wait for the maintainer to confirm them after
+  recommendations it was built on the same day (PR #286); they wait for the maintainer to confirm them after
   trying it, and for the hardware checks (44 to 55 in
   [compatibility.md](../compatibility.md#finding-the-robots-place-again-milestone-14)), since
   nothing here has run on a hub yet.
