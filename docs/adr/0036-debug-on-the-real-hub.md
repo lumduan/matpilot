@@ -1,12 +1,14 @@
 # ADR 0036: Debug on the real hub
 
 - Status: **Accepted** 2026-12-18 in its aim, by the maintainer's decision (below): on the Blocks
-  page, options A and B together, behind one **Debug** button beside Run. D1 to D11 are the
-  recommendations it was built on the same day (PR #286); they wait for the maintainer to confirm them after
-  trying it, and for the hardware checks (44 to 55 in
-  [compatibility.md](../compatibility.md#finding-the-robots-place-again-milestone-14)), since
-  nothing here has run on a hub yet.
-- Date: 2026-12-18
+  page, options A and B together, behind one **Debug** button beside Run. D1 to D11, the
+  recommendations it was built on the same day (PR #286), were **confirmed by the maintainer on
+  2026-12-19**, D5 (every motor holds still while paused, so a "start moving … wait until" part
+  stops at a pause) by name, after they tried Run, Upload and Debug with their robot on the dev
+  site and approved the release to matpilot.org. The hardware checks (44 to 55 in
+  [compatibility.md](../compatibility.md#finding-the-robots-place-again-milestone-14)) are not
+  yet recorded one by one.
+- Date: 2026-12-18 (D1 to D11 confirmed 2026-12-19)
 - Builds on:
   - [ADR 0028](0028-step-through-a-run.md): the marked copy of a block program, a `_mp_step(n, …)`
     before every block, and its rule (the marked Python less its markers is the plain Python);

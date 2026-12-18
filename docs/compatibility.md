@@ -1297,7 +1297,8 @@ spare battery, a few coins in a bag: weigh it), and a straight program from the 
     touches the floor in front when it tips, and the weight's real place if it differs.
 
 Checks 44 to 55 are Debug on the real hub ([ADR 0036](adr/0036-debug-on-the-real-hub.md), built
-2026-12-18, **not yet run on a hub**). They need one SPIKE Prime hub on Pybricks v4.1.3 and the claw
+2026-12-18; the maintainer tried Debug with their robot on 2026-12-19 and confirmed its design,
+**but no check below is recorded one by one yet**). They need one SPIKE Prime hub on Pybricks v4.1.3 and the claw
 robot (its colour sensor and distance sensor plugged in), on the Blocks page with the claw robot
 chosen. Run them over Bluetooth, then checks 44, 45, 47 and 48 again over USB. Note the browser and
 OS, and anything the bar says that is not what happened.
