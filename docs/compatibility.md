@@ -871,7 +871,13 @@ built in BrickLink Studio, and a ruler; check 12 needs the hub and the robot.
     offers the robot. Connect the hub and press **Run**: a question asks which robot the program
     is for, and the hub does nothing until you answer. Choose the robot: "move ↑ for 3 rotations"
     drives forward. Then load a program file saved with No robot: it opens with No robot.
-    Note the browser, and whether anything moved before you answered.
+    Note the browser, and whether anything moved before you answered. Since 2026-12-19 (ADR
+    0016, amendment of 2026-12-19), with the robot chosen: add “colour sensor … sees red” from
+    Sensors, in a “wait until” from Control under “when the program starts”, then “beep”: the
+    colour block takes the port of the robot's left colour sensor (F on the maintainer's claw
+    robot, its right one being E). Run it and hold a red brick under the robot's left sensor: it
+    beeps. “line up on the line” from Movement takes the left sensor as its left port and the
+    right one as its right port.
 
 ## Mats checks (milestone 7)
 

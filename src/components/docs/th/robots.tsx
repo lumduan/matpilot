@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/robots/page.tsx ecd9c69d0ab6
+// from: src/app/(site)/docs/robots/page.tsx 8cadceecbb84
 
 import Link from 'next/link';
 import { MeasureHelp } from '@/components/robots/MeasureHelp';
@@ -57,7 +57,8 @@ export default function RobotsDocsTh() {
           </li>
           <li>
             <strong>พอร์ต</strong>: มอเตอร์และเซนเซอร์แต่ละตัวเสียบอยู่ที่พอร์ตไหน
-            และบอกด้วยว่ามอเตอร์ล้อตัวไหนอยู่ทางซ้าย
+            และบอกด้วยว่ามอเตอร์ล้อตัวไหนอยู่ทางซ้าย บล็อกเซนเซอร์ที่คุณเพิ่มในหน้าบล็อกจะใช้พอร์ตจากตรงนี้ ถ้ามีเซนเซอร์สี 2
+            ตัว จะใช้ตัวที่คุณวางไว้ทางซ้ายของหุ่น
           </li>
         </ul>
         <p>

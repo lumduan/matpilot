@@ -11,6 +11,11 @@ had No robot, so it drove on MatPilot's default ports (left A, right B), and the
   browser, keeps exactly its own robot, none included;
 - the Robots page's LEGO model dialog fills in the claw's moving parts for MatPilot's claw robot
   (claw-bot.ldr) on the claw motor's port, and not for another model;
+- a sensor block the child adds takes its port from the program's robot (ADR 0016, amendment of
+  2026-12-19): with Robot 1, colour blocks from Sensors take F (its left colour sensor), distance
+  and touch blocks C (the port it leaves free), "line up on the line" from the search box F left
+  and E right, and a colour sensor's "set up" block F; with No robot, the old D, E and F; blocks
+  already in the program keep their ports when the robot changes;
 - Thai, and a phone's width with nothing scrolling sideways.
 
 Usage: blocks_robot.py http://127.0.0.1:3399   (CHROME names the browser; E2E_SHOTS=<dir> keeps
@@ -313,6 +318,99 @@ def model_dialog(page):
     size(page, dp.WIDTH, dp.HEIGHT)
 
 
+# Every block of the program kept in this browser, top blocks and those inside them, with its fields.
+SAVED_BLOCKS = """(() => { const out = [];
+  const walk = (b) => { if (!b) return; out.push({ id: b.id, type: b.type, fields: b.fields || {} });
+    for (const input of Object.values(b.inputs || {})) { walk(input.block); walk(input.shadow); } walk(b.next && b.next.block); };
+  const saved = JSON.parse(localStorage.getItem('matpilot.blocks.tabs.v2') || '{"tabs": []}');
+  for (const tab of saved.tabs) for (const b of ((tab.workspace.blocks || {}).blocks || [])) walk(b);
+  return out; })()"""
+# The blocks the open flyout shows, top level only, in order: their words and where they are.
+FLYOUT = """[...document.querySelectorAll('.blocklyFlyout .blocklyBlockCanvas > g.blocklyDraggable')]
+  .map(g => { const r = g.querySelector(':scope > path.blocklyPath').getBoundingClientRect();
+    return { text: g.textContent.replace(/\\u00a0/g, ' ').trim(), box: [r.left, r.top, r.width, r.height] }; })
+  .filter(b => b.box[2] > 20 && b.box[3] > 10)"""
+
+
+def category(page, name):
+    page.click(f"[...document.querySelectorAll('.blocklyToolboxCategory')].find(c => c.textContent.trim() === {json.dumps(name)})")
+    page.wait(0.6)
+
+
+def add_from_flyout(page, pattern):
+    """Clicks the first block the open flyout shows whose words match `pattern` (a JS regex): a
+    click on a toolbox block adds it to the program. Returns the block it added, as the program
+    kept in this browser has it ({id, type, fields}), or None."""
+    before = {b["id"] for b in page.eval(SAVED_BLOCKS)}
+    blocks = page.eval(FLYOUT)
+    found = next((b for b in blocks if page.eval(f"/{pattern}/.test({json.dumps(b['text'])})")), None)
+    if not found:
+        raise RuntimeError(f"no block matching {pattern} in {[b['text'] for b in blocks]}")
+    x, y = found["box"][0] + 10, found["box"][1] + found["box"][3] / 2
+    for kind in ("mouseMoved", "mousePressed", "mouseReleased"):
+        page.send("Input.dispatchMouseEvent", {"type": kind, "x": x, "y": y, "button": "left", "buttons": 1 if kind == "mousePressed" else 0, "clickCount": 1})
+    page.wait(0.8)
+    new = [b for b in page.eval(SAVED_BLOCKS) if b["id"] not in before and not b["type"].startswith(("math_", "mp_turn", "mp_percent"))]
+    return new[0] if new else None
+
+
+def fields(block, *names):
+    return [block["fields"].get(name) for name in names] if block else None
+
+
+def search(page, words):
+    page.click(dp.by_testid("block-search"))
+    page.set_value("block-search", words)
+    page.wait(0.8)
+
+
+def sensor_ports(page):
+    fresh(page, robots=library(CLAW, ROVER, open_id="r-claw"))
+    check("sensor blocks: the program is for Robot 1 (colour F left, E right, claw D)", page.eval(f"{PICKER}.value") == "r-claw")
+    category(page, "Sensors")
+    shot(page, "en-desktop-sensors-robot-1")
+    colour = fields(add_from_flyout(page, "^colour sensor .* sees"), "PORT")
+    distance = fields(add_from_flyout(page, "^distance sensor .* closer than"), "PORT")
+    touch = fields(add_from_flyout(page, "^touch sensor .* is pressed"), "PORT")
+    check("Robot 1: a colour block from Sensors takes F, its left colour sensor", colour == ["F"], json.dumps(colour))
+    check("Robot 1: a distance block takes C, the port the robot leaves free (it has none)", distance == ["C"], json.dumps(distance))
+    check("Robot 1: a touch block takes C too (it has none)", touch == ["C"], json.dumps(touch))
+    p = ports(page)
+    check("the summary lists the colour port F as the robot's, and warns for C",
+          p["colour"] == "F" and p["warn"] == "true"
+          and page.eval(f"!!{PORTS}.querySelector('[data-testid=robot-ports-off]')"), json.dumps(p))
+    shot(page, "en-desktop-sensors-added-robot-1")
+    # The search box shows the categories' own blocks: "line up on the line" by the robot's sides.
+    search(page, "line up")
+    shot(page, "en-desktop-search-line-up-robot-1")
+    pair = fields(add_from_flyout(page, "^line up on the line"), "LEFT_PORT", "RIGHT_PORT")
+    check("Robot 1: “line up on the line” from the search box takes F left and E right", pair == ["F", "E"], json.dumps(pair))
+    page.send("Input.dispatchKeyEvent", {"type": "keyDown", "key": "Escape", "code": "Escape", "windowsVirtualKeyCode": 27})
+    page.send("Input.dispatchKeyEvent", {"type": "keyUp", "key": "Escape", "code": "Escape", "windowsVirtualKeyCode": 27})
+    page.wait(0.4)
+    # The detailed blocks: a colour sensor's "set up" block takes F as well.
+    category(page, "Advanced")
+    category(page, "Setup")
+    setup = fields(add_from_flyout(page, "colour sensor on port"), "PORT")
+    check("Robot 1: a colour sensor’s “set up” block (Advanced, Setup) takes F", setup == ["F"], json.dumps(setup))
+    # Another robot: the blocks already in the program keep their ports.
+    before = sorted(json.dumps(b) for b in page.eval(SAVED_BLOCKS))
+    choose(page, "r-rover")
+    after = sorted(json.dumps(b) for b in page.eval(SAVED_BLOCKS))
+    check("choosing Rover changes no block of the program, and the summary warns", before == after
+          and ports(page)["warn"] == "true", f"{len(before)} -> {len(after)}")
+    # No robot: the old defaults, the bench layout D, E and F.
+    choose(page, "")
+    category(page, "Sensors")
+    got = [fields(add_from_flyout(page, pattern), "PORT")
+           for pattern in ("^colour sensor .* sees", "^distance sensor .* closer than", "^touch sensor .* is pressed")]
+    check("No robot: new colour, distance and touch blocks take D, E and F, as before", got == [["D"], ["E"], ["F"]], json.dumps(got))
+    shot(page, "en-desktop-sensors-no-robot")
+    search(page, "line up")
+    pair = fields(add_from_flyout(page, "^line up on the line"), "LEFT_PORT", "RIGHT_PORT")
+    check("No robot: “line up on the line” takes C left and D right, as before", pair == ["C", "D"], json.dumps(pair))
+
+
 def thai_and_phone(page):
     # Thai, desktop: the ports, the notice and the question in Thai.
     fresh(page, robots=library(CLAW, ROVER, open_id="r-claw"), tabs=MOVE_TABS,
@@ -375,7 +473,7 @@ def main():
         page = dp.Page(json.loads(urllib.request.urlopen(request, timeout=10).read())["webSocketDebuggerUrl"])
         with open(os.path.join(HERE, "fake_usb_hub.js"), encoding="utf-8") as handle:
             page.send("Page.addScriptToEvaluateOnNewDocument", {"source": handle.read()})
-        for step in (new_program, no_robot, run_question, start_over_and_load, model_dialog, thai_and_phone):
+        for step in (new_program, no_robot, run_question, start_over_and_load, model_dialog, sensor_ports, thai_and_phone):
             try:
                 step(page)
             except Exception as error:  # noqa: BLE001 — a step that cannot go on fails, the others still run
