@@ -7010,11 +7010,16 @@ code {
   font-size: 0.9rem;
 }
 
-/* On a phone the seek bar takes a line of its own above the buttons. */
+/* On a phone the seek bar takes a line of its own above the buttons, and the captions, which the
+   browser sizes by the clip's small height, are made big enough to read. */
 @media (max-width: 30rem) {
   .lesson-clip-seek {
     flex-basis: 100%;
     order: -1;
+  }
+
+  .lesson-clip-frame video::cue {
+    font-size: 0.8rem;
   }
 
   .lesson-clip-time {
