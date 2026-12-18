@@ -173,6 +173,10 @@ for a page that is not there. The e2e checks run against the preview link before
   `scripts/lesson-clips.mjs`. Measured, the 18 clips with both voices come to 174 MB, not 250 MB:
   the video is silent and shared by the two languages. Its D8 keeps them out of the offline copy
   for now; a "Keep for offline" button per clip is its open point 2.
+  ➡️ Since 2026-12-18 ~19:00 one file per language, the clip with its voice in it (ADR 0030 D5,
+  the maintainer's, after an iPhone stuttered on the separate voice): the release
+  `lessons-2026-12-18b`, 90 files, 273.7 MB, the largest 11.2 MB, still on Pages; its D8 keeps a
+  clip on the device on request, one language at a time.
 - **Videos over 25 MiB** (the maintainer plans clips of about 10 minutes on technology that fits
   the lessons, such as how a self-driving car works) **go on YouTube**, MatPilot's channel. A
   link opens them there: no embedded player, so nothing from another origin is loaded.

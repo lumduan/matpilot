@@ -275,7 +275,9 @@ export class SavedLessons {
           : await fetchClip(entries, this.env, progress, signal);
     } catch (error) {
       if (signal.aborted) return false;
-      this.#set({ failed: { unit: lesson.unit, locale, why: failureOf(error, this.env.online()) } });
+      this.#set({
+        failed: { unit: lesson.unit, locale, why: failureOf(error, this.env.online()) },
+      });
       return false;
     }
     // Stopped while it was fetched: nothing of it is kept.

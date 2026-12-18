@@ -55,11 +55,13 @@ export default function LearnDocs() {
         </p>
         <p>
           To watch a clip without the internet, press <strong>Save for offline</strong> under it: it
-          keeps the clip, with both languages’ voices and captions, on this device (about 10 MB
-          each), and its tile on the map says <strong>Saved</strong>. <strong>Remove</strong> under
-          the clip takes it away again. The top bar’s <strong>MatPilot on this device</strong> says
-          how many clips are saved and how much space they take, saves all 18 at once (it says how
-          much first), and has <strong>Remove all</strong>.
+          keeps the clip in the language you are using, with the captions in both languages, on this
+          device (6 to 11 MB each), and its tile on the map says <strong>Saved</strong>.{' '}
+          <strong>Also save</strong> keeps the other language too. Without the internet, a clip
+          plays in the languages it was saved in. <strong>Remove</strong> under the clip takes it
+          away again. The top bar’s <strong>MatPilot on this device</strong> says how many clips are
+          saved and how much space they take, saves all 18 at once in the site’s language (it says
+          how much first), and has <strong>Remove all</strong>.
         </p>
         <Shot
           name="learn-map"

@@ -94,8 +94,7 @@ export function useLessonSource(
         key,
         base,
         state,
-        shown:
-          state.stage === 'ready' ? state.clip : before?.base === base ? before.shown : null,
+        shown: state.stage === 'ready' ? state.clip : before?.base === base ? before.shown : null,
       }));
     if (fetched.current?.base !== base) fetched.current = { base, blobs: new Map() };
     const kept = fetched.current.blobs;

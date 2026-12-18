@@ -131,9 +131,7 @@ describe('lesson clips saved on this device (ADR 0030 D8)', () => {
     expect(await store.save(moves, 'th')).toBe(true);
     expect(store.view.languages.get('moves')).toEqual(['en', 'th']);
     expect(store.view.units).toEqual(new Set(['moves']));
-    expect(store.view.bytes).toBe(
-      bytesOf([...entriesOf(moves, 'en'), FILES['u01-moves.th.mp4']!]),
-    );
+    expect(store.view.bytes).toBe(bytesOf([...entriesOf(moves, 'en'), FILES['u01-moves.th.mp4']!]));
     expect(await store.files(moves, 'th')).not.toBeNull();
   });
 

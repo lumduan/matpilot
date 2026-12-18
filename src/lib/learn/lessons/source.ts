@@ -102,7 +102,13 @@ export function clipVideoName(lesson: Lesson, locale: Locale): string {
 
 /** Whether the browser can move a media element to this moment (its host answers ranges). */
 export function canMoveTo(
-  media: { readonly seekable?: { readonly length: number; start(i: number): number; end(i: number): number } },
+  media: {
+    readonly seekable?: {
+      readonly length: number;
+      start(i: number): number;
+      end(i: number): number;
+    };
+  },
   seconds: number,
 ): boolean {
   const ranges = media.seekable;
