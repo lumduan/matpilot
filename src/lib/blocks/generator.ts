@@ -153,6 +153,11 @@ export interface GeneratedProgram {
    */
   readonly drive: ProgramDrive;
   /**
+   * The devices the program's Setup section makes, by their Python names: what the hub's debug
+   * copy holds still while it pauses and reads at a step (ADR 0036, src/lib/debug/copy.ts).
+   */
+  readonly devices: ProgramDevices;
+  /**
    * The marked copy, only with `options.steps` (ADR 0028, step 18a). Absent too if the marked
    * copy less its markers were not the plain Python (never expected: the tests hold every block
    * to it), so nothing else is ever run in its place.
@@ -202,6 +207,24 @@ export interface ProgramDrive {
   readonly right: PortName;
   readonly portsFrom: DriveSource;
   readonly wheelsFrom: DriveSource;
+}
+
+/** A sensor the program makes, by its Python name (`eye`, `colour_sensor_c`). */
+export interface ProgramSensor {
+  readonly name: string;
+  readonly kind: 'ColorSensor' | 'UltrasonicSensor' | 'ForceSensor';
+  readonly port: PortName;
+}
+
+/** The devices a program's Setup section makes (`GeneratedProgram.devices`). */
+export interface ProgramDevices {
+  /** The file whose Setup section makes them: main.py, or setup.py in a program of several files. */
+  readonly file: string;
+  /** The program makes `hub = PrimeHub()`. */
+  readonly hub: boolean;
+  /** Every motor, as `finally` stops them: the drive base's two wheels included. */
+  readonly motors: readonly string[];
+  readonly sensors: readonly ProgramSensor[];
 }
 
 export interface GenerateOptions {
@@ -260,6 +283,9 @@ const RESERVED = [
   // The marker of the copy the simulation steps through (ADR 0028): reserved in both copies
   // alike, so a variable of that name is renamed the same way in each.
   STEP_CALL,
+  // The hub's debug copy's marker and devices call (ADR 0036, src/lib/debug/copy.ts), likewise.
+  '_mp_dbg',
+  '_mp_dbg_devices',
   ...SIMPLE_RESERVED,
 ];
 
@@ -1274,11 +1300,15 @@ function generateOnce(
     const config: string[] = [];
     const setup: string[] = [];
     const motors: string[] = [];
+    const sensors: ProgramSensor[] = [];
     if (needs.hub) setup.push('hub = PrimeHub()');
     for (const device of unique) {
       const python = deviceNames.get(device.variableId) ?? g.getVariableName(device.variableId);
       const constant = `${python.toUpperCase()}_PORT`;
       const { pythonClass } = DEVICES[device.type];
+      if (device.type !== 'Motor') {
+        sensors.push({ name: python, kind: device.type, port: device.port });
+      }
       need('pybricks.parameters', 'Port');
       need('pybricks.pupdevices', pythonClass);
       config.push(`${constant} = Port.${device.port}`);
@@ -1302,6 +1332,7 @@ function generateOnce(
       need('pybricks.pupdevices', pythonClass);
       config.push(`${constant} = Port.${use.port}`);
       setup.push(`${python} = ${pythonClass}(${constant})`);
+      if (use.kind !== 'Motor') sensors.push({ name: python, kind: use.kind, port: use.port });
       if (use.kind === 'Motor') {
         motors.push(python);
         // Until "set motor speed" runs, half the motor's top speed (degrees per second).
@@ -1596,6 +1627,12 @@ function generateOnce(
         right: movement.right,
         portsFrom: movement.portsFrom,
         wheelsFrom: movement.wheelsFrom,
+      },
+      devices: {
+        file: multi ? `${SETUP_MODULE}.py` : 'main.py',
+        hub: setup.includes('hub = PrimeHub()'),
+        motors: [...motors],
+        sensors,
       },
     };
     return { program: generated, variables };

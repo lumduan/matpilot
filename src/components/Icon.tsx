@@ -95,6 +95,22 @@ const PICTURES = {
   ),
   /** Stairs, for going through a run step by step (ADR 0028). */
   steps: <path d="M1.75 13.25h3.5v-3h3.5v-3h3.5v-3h2" />,
+  /** 🐞: a beetle seen from above, for Debug on the real hub (ADR 0036). */
+  bug: (
+    <>
+      <path d="M8 5v9" />
+      <path d="M4.5 9a3.5 4.5 0 0 0 7 0V7.5a3.5 2.5 0 0 0-7 0z" />
+      <path d="M6 4.75a2 2 0 0 1 4 0" />
+      <path d="M6.25 3 5 1.75M9.75 3 11 1.75M4.5 8H2M11.5 8H14M4.75 11.5l-2 1.5M11.25 11.5l2 1.5" />
+    </>
+  ),
+  /** ⏭: Play's triangle against a bar, for going on to the next block. */
+  next: (
+    <>
+      <path d="M3.5 3.5v9l7-4.5z" {...FILLED} />
+      <rect x="11" y="3.5" width="2" height="9" rx="0.5" {...FILLED} />
+    </>
+  ),
   /** ⏸ */
   pause: (
     <>

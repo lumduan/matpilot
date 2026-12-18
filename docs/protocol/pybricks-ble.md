@@ -239,6 +239,58 @@ so the program in the selected slot stays there and still starts from the hub's 
 Stdin during the REPL session carries the paste and then one keep-alive byte (`.`) a second; the
 reader exits by itself when the keep-alives stop.
 
+## 9. Debug on the hub: stdin to a running program, and its buttons
+
+The Blocks page's Debug ([ADR 0036](../adr/0036-debug-on-the-real-hub.md)) sends a copy of the
+program with a call before every block (`src/lib/debug/hub-module.ts`, every fact below cited there
+too). The copy prints `@stp` lines on stdout and reads one-letter commands from stdin. No new
+command or event is used: stdin is WRITE_STDIN (section 3), stdout is WRITE_STDOUT (section 4).
+
+**The page's side.** Each command is one WRITE_STDIN with one printable letter, `n` or `c`, sent
+by `HubConnection.writeStdin` like any stdin, one write at a time
+([ADR 0007](../adr/0007-ble-transport-writes.md)). pybricksdev sends stdin the same way: one
+WRITE_STDIN with response per piece of at most `max_write_size - 1` bytes
+([DEV connections/pybricks.py#L378-L412][dev-stdin]). The byte `0x03` (Ctrl-C) is never sent: while
+a program runs, the hub takes it out of stdin and stops the program with KeyboardInterrupt
+([FW bricks/\_common/micropython.c#L58-L65][stdin-ctrl-c], [FW lib/pbio/sys/host.c#L271-L283][stdin-hook]).
+
+**The program's side.**
+
+- The hub empties stdin as a program starts ([FW lib/pbio/sys/main.c#L109-L110][stdin-flush]),
+  after it has set the running flag ([FW main.c#L100-L102][stdin-flag]). So the page sends nothing
+  before the copy's first line, `@stp hi`, which the copy prints once it runs.
+- `pybricks.tools.read_input_byte(last=False, chr=False)` reads a byte of stdin without waiting,
+  and gives `None` when there is none; `last=True` reads every byte waiting and gives the last;
+  `chr=True` gives a printable byte as a one-letter text, any other as `None`
+  ([FW pybricks/tools/pb_module_tools.c#L107-L159][read-input-byte], in the module at
+  [#L419][tools-table]). It polls the same buffer as the rest of MicroPython
+  ([FW bricks/\_common/mphalport.c#L35-L56][stdin-hal]).
+- `run_task()` with no argument says whether `run_task`'s run loop runs
+  ([FW pb_module_tools.c#L161-L168][run-task-active]); inside it, `wait(ms)` only makes something to
+  await ([FW pb_module_tools.c#L69-L105][tools-wait]), and so does a sensor's reading
+  ([FW pybricks/common/pb_type_device.c#L87-L102][device-call],
+  [FW pybricks/tools/pb_type_async.c#L113-L151][async-wait]). The copy therefore waits by
+  watching a StopWatch there, and reads no sensor.
+- While Python runs, MicroPython keeps the hub's own work going: Bluetooth, USB and the motors'
+  control ([FW bricks/\_common/mpconfigport.h#L159-L164][vm-hook]). STOP and the stop button
+  raise SystemExit in the running code, wherever it is (section 6; [FW micropython.c#L44-L56][stop-exit]).
+
+**Stdout.** With no computer connected, printed text is dropped at once
+([FW lib/pbio/sys/host.c#L345-L349][stdout-no-host], [FW bricks/\_common/mphalport.c#L60-L84][stdout-hal]):
+a debug copy started from the hub's button waits for no one. With one connected, `print` waits
+only while the hub's buffer of about two messages is full ([FW host.c#L80-L84][stdout-buffer],
+[FW host.c#L351-L355][stdout-full]).
+
+**The buttons.** `hub.buttons.pressed()` gives the set of the Prime Hub's buttons pressed now: left,
+right, centre and Bluetooth ([FW pybricks/hubs/pb_type_primehub.c#L45-L62][prime-buttons],
+[FW pybricks/common/pb_type_keypad.c#L25-L29][keypad]). The centre one is the stop button (section
+6), the copy never changes it, and the hub sets it back after every program
+([FW main.c#L122][stop-button-reset]). The copy reads the right button only while it is paused.
+Making a `PrimeHub` sets the gyro's heading to 0
+([FW pb_type_primehub.c#L82][prime-imu], [FW pybricks/common/pb_type_imu.c#L364-L378][imu-new],
+[FW lib/pbio/src/imu.c#L435-L448][imu-reset]), so the copy uses the program's own `hub`, or makes one
+before the program's first block.
+
 ## Keeping this page current
 
 Change this page when MatPilot starts using another command or event, and when the tested
@@ -302,3 +354,25 @@ firmware baseline moves. Re-cite every link at the new commit; do not mix versio
 [stop-exit]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/bricks/_common/micropython.c#L44-L56
 [forced-exit]: https://github.com/pybricks/micropython/blob/740cbf265cda4d404fef11848e3bdf32fcd24420/shared/runtime/pyexec.c#L166-L185
 [repl-return]: https://github.com/pybricks/micropython/blob/740cbf265cda4d404fef11848e3bdf32fcd24420/shared/runtime/pyexec.c#L727-L730
+[stdin-ctrl-c]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/bricks/_common/micropython.c#L58-L65
+[stdin-hook]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/sys/host.c#L271-L283
+[stdin-flush]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/sys/main.c#L109-L110
+[stdin-flag]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/sys/main.c#L100-L102
+[read-input-byte]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/tools/pb_module_tools.c#L107-L159
+[tools-table]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/tools/pb_module_tools.c#L419
+[stdin-hal]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/bricks/_common/mphalport.c#L35-L56
+[run-task-active]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/tools/pb_module_tools.c#L161-L168
+[tools-wait]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/tools/pb_module_tools.c#L69-L105
+[device-call]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/common/pb_type_device.c#L87-L102
+[async-wait]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/tools/pb_type_async.c#L113-L151
+[vm-hook]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/bricks/_common/mpconfigport.h#L159-L164
+[stdout-no-host]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/sys/host.c#L345-L349
+[stdout-hal]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/bricks/_common/mphalport.c#L60-L84
+[stdout-buffer]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/sys/host.c#L80-L84
+[stdout-full]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/sys/host.c#L351-L355
+[prime-buttons]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/hubs/pb_type_primehub.c#L45-L62
+[keypad]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/common/pb_type_keypad.c#L25-L29
+[stop-button-reset]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/sys/main.c#L122
+[prime-imu]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/hubs/pb_type_primehub.c#L82
+[imu-new]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/common/pb_type_imu.c#L364-L378
+[imu-reset]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/src/imu.c#L435-L448

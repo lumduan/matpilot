@@ -9,6 +9,19 @@ export const PICTURES = {
     height: 613,
     marks: {},
   },
+  'blocks-debug': {
+    file: 'blocks-debug.webp',
+    width: 1280,
+    height: 613,
+    marks: {
+      debug: [36.7, 17.7],
+      state: [1.1, 27.8],
+      next: [75.1, 34.5],
+      continue: [84.3, 34.5],
+      values: [7.2, 36.7],
+      block: [27.1, 79.5],
+    },
+  },
   'blocks-page': {
     file: 'blocks-page.webp',
     width: 1280,

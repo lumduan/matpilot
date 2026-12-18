@@ -7,6 +7,10 @@
   https://claude.ai/artifact/4swZsZgeiCmJYHDqqz8XJK (private to the maintainer). It has two
   example runs written out by hand (a loop with a variable, and "at the same time"), and lets
   D2, D4, D5 and D7 be switched to see each option.
+- ➡️ **Extended 2026-12-18 by [ADR 0036](0036-debug-on-the-real-hub.md), Debug on the real hub:**
+  the maintainer decided that the Blocks page steps the real robot too. The hub gets a debug copy
+  of its own, made from this ADR's marked copy (`_mp_dbg` in place of `_mp_step`); the marked copy
+  itself stays the simulation's, and the hub's upload still refuses `_mp_step(` always.
 - Date: 2026-12-08
 - Builds on:
   - [ADR 0016](0016-robots-and-mats.md): a run on the mat is the program's own Python on a
@@ -198,6 +202,9 @@ same time", two blocks running at one moment.
 Not proposed: stepping the **real** robot (its Python would have to change, and the page promises
 that it runs the Python shown); pausing the simulation while it computes (the run is complete
 before the playback, which is what makes Back free); changing values while paused.
+➡️ **Superseded for the real robot on 2026-12-18:** the maintainer decided to step it too, on the
+Blocks page only, with its own debug copy and safety rules ([ADR 0036](0036-debug-on-the-real-hub.md)).
+Run still sends the Python shown, just as it is.
 
 **A clickable mockup of 1 to 8 above is offered to the maintainer before D1 to D7 are decided**
 (➡️ built 2026-12-08: its link is in the Status above).
@@ -318,4 +325,5 @@ which parts run; and, with D6 B, the ordinary run, the goals and `levels.test.ts
 - Runs record a little more: steps, sensor readings and, with D3 B, variables, each capped. The
   declared but unused `'sensor'` event kind (`runner.ts:106`) gets a use in 18b, or is removed.
 - The real hub is untouched: stepping a real robot would need its Python changed, and is not
-  proposed.
+  proposed. ➡️ Superseded 2026-12-18 by [ADR 0036](0036-debug-on-the-real-hub.md): Debug on the
+  Blocks page sends the hub a debug copy of its own; Run is untouched.

@@ -550,6 +550,37 @@ export default function BlocksDocs() {
         </ul>
       </section>
 
+      <section className="doc-section" aria-labelledby="debug-title">
+        <h2 id="debug-title">Debug on the robot</h2>
+        <Shot
+          name="blocks-debug"
+          alt="The Blocks page during a debug run, paused before a move block, with the debug bar under the ports"
+          marks={[
+            { at: 'debug', label: 'Debug: run the program on the robot one block at a time' },
+            { at: 'state', label: 'Where the program is: paused before this block' },
+            { at: 'next', label: 'Next: run this block, then stop before the next one' },
+            { at: 'continue', label: 'Continue: run on without stopping' },
+            { at: 'values', label: 'The values there: your variables and what the sensors read' },
+            { at: 'block', label: 'The block the robot is at glows' },
+          ]}
+        />
+        <p>
+          <strong>Debug</strong>, beside <strong>Run</strong> and <strong>Upload</strong>, runs the program on the real robot
+          one block at a time. It stops before the first block: that block glows, and the bar under
+          the ports says which block is next and shows the values there, your variables and what the
+          sensors read. Press <strong>Next</strong> to run that block and stop before the next one
+          (the hub’s right button does the same), <strong>Continue</strong> to run on without
+          stopping while each block lights up as it runs, and <strong>Pause</strong> to stop again.
+        </p>
+        <p>
+          While it is stopped, every motor stops and holds still, so the robot never drives off
+          while you read. A block that set the robot moving does not start it again: to watch the
+          robot keep moving, press <strong>Continue</strong> before that block. A debug run is a
+          little slower than a run, because the hub tells the page about every block: moves are not
+          slowed, but a fast loop is. <strong>Stop</strong> ends it at once, as always.
+        </p>
+      </section>
+
       <section className="doc-section" aria-labelledby="safe-title">
         <h2 id="safe-title">Stopping safely</h2>
         <p>
