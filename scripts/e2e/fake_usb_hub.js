@@ -95,6 +95,8 @@
   let pending = [];
   let subscribed = false;
   let running = false;
+  /** A whole program is in the selected slot: its size was set after its data. */
+  let stored = false;
   const send = (type, payload) => controller && controller.enqueue(encode(type, payload));
   // A status report: flags (bit 6: a program running), the running program's id, the slot.
   const status = () =>
@@ -128,6 +130,8 @@
       const command = Array.from(payload.slice(1));
       hub.commands.push(command);
       send(In.Response, Uint8Array.of(payload[0], 0, 0, 0, 0));
+      // WRITE_USER_PROGRAM_META: size 0 clears the slot, a size completes the program.
+      if (command[0] === 0x03) stored = command.slice(1, 5).some((byte) => byte !== 0);
       // STOP ends a program; START_USER_PROGRAM of a slot (no id) runs it, the REPL (id 128) too.
       if (command[0] === 0x00 && running) {
         running = false;
@@ -138,6 +142,19 @@
       }
     }
   }
+
+  /** The hub's centre button: starts the program in the selected slot, if it has one. */
+  hub.pressCentre = () => {
+    if (running || !stored) return false;
+    running = true;
+    status();
+    return true;
+  };
+  /** The hub's left and right buttons: another slot is selected (from 0). */
+  hub.selectSlot = (slot) => {
+    hub.slot = slot;
+    status();
+  };
 
   const port = {
     readable: null,

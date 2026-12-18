@@ -252,6 +252,16 @@ rotations" drives forward about one wheel turn, and "turn right 90°" turns it a
 the right. If it drives backward, its motors face the other way: swap them with "set movement
 motors" (B + A). If the turn is short or long, measure the robot for "set wheel size".
 
+14. **Upload only** (added 2026-12-18, the maintainer's ask; [ADR 0007](adr/0007-ble-transport-writes.md#amendment-2026-12-18-upload-only)):
+    with the starter program, connect the hub and press **Upload** (beside **Run**; on a phone,
+    the tray with an arrow). The hub does nothing, and the page says "Sent to slot N of 5 on the
+    hub. Press the hub's centre button to run it." Check that N is the slot the hub's bottom row
+    of lights shows. Press the hub's centre button: motor A turns, the Monitor shows "done", and
+    the page shows the program running (**Stop** stops it). Then choose another slot with the
+    hub's left or right button, press **Upload** again: N follows. Turn the hub off and on, choose
+    the slot and press the centre button: the program is still there. Note anything that moved
+    before the centre button was pressed.
+
 ### Advanced blocks checks (milestone 4)
 
 Start over, then drag the "repeat" block (with everything in it) to the bin. Open **Advanced** in

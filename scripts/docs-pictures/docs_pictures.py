@@ -345,6 +345,7 @@ def blocks_page_picture(page, pictures, base):
         "categories": beside(page, "document.querySelector('.blocklyToolboxCategoryLabel')", "right"),
         "start": beside(page, start, "right"),
         "run": beside(page, by_testid("run"), "below"),
+        "upload": beside(page, by_testid("upload"), "below"),
         "connect": beside(page, "document.querySelector('.button-connect')", "below"),
         "devices": beside(page, by_testid("device-bar") + ".querySelector('p') ?? " + by_testid("device-bar"), "right"),
         "view": beside(page, "document.querySelector('.segmented')", "below"),

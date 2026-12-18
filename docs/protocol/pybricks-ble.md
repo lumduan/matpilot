@@ -173,6 +173,28 @@ Bluetooth connection does not stop the program.** MatPilot's write design follow
 Stdin is written as WRITE_STDIN chunks of at most `max_write_size - 1` bytes
 ([DEV connections/pybricks.py#L378-L412][dev-stdin]).
 
+**Upload only** (MatPilot's **Upload**, the maintainer's ask of 2026-12-18): steps 1 to 5, without
+step 6. pybricksdev's `download()` does the same, "Downloads a script to the hub without running
+it" ([DEV connections/pybricks.py#L537-L579][dev-download-only]).
+
+- **Where it goes.** WRITE_USER_PROGRAM_META with size 0 prepares the **selected slot** for the
+  program (`download_state.slot = pbsys_status_get_selected_slot()`,
+  [FW lib/pbio/sys/storage.c#L184-L192][fw-receive]); the status report's last byte is that slot,
+  from 0 (section 4).
+- **It stays there.** The size written at the end completes the download and asks for the storage
+  to be saved before the hub turns off ([FW storage.c#L294-L295][fw-saved],
+  [FW storage.c#L112-L118][fw-save-on-shutdown]).
+- **Not while a program runs.** WRITE_USER_PROGRAM_META is refused with BUSY while a user program
+  runs ([FW storage.c#L255-L259][fw-meta-busy]); MatPilot sends nothing then, as for Run.
+- **The hub's buttons.** While no program runs, the centre button starts the program in the selected
+  slot, and on SPIKE Prime the left and right buttons choose the slot
+  ([FW lib/pbio/sys/hmi_pup.c#L353-L376][fw-hmi-buttons]; `PBSYS_CONFIG_HMI_PUP_LEFT_RIGHT_ENABLE`,
+  [FW prime_hub_f4/pbsysconfig.h#L17][fw-left-right]). The light matrix's bottom row shows the
+  selected slot ([FW hmi_pup.c#L45-L57][fw-idle-ui]). A slot with no valid program does not start
+  ([FW lib/pbio/sys/main.c#L56-L76][fw-request-start]).
+- A program started from the hub reports itself running in the status reports, as one started
+  with START_USER_PROGRAM does; Stop on the page sends STOP_USER_PROGRAM to it as usual.
+
 ## 7. Things the hub can do that MatPilot will use later
 
 - **Xbox controller.** `pybricks.iodevices.XboxController` exists in v4.1.3
@@ -252,6 +274,15 @@ firmware baseline moves. Re-cite every link at the new commit; do not mix versio
 [mpy-check]: https://github.com/pybricks/micropython/blob/740cbf265cda4d404fef11848e3bdf32fcd24420/py/persistentcode.c#L469-L477
 [dev-download]: https://github.com/pybricks/pybricksdev/blob/65210a23f53cc62a4b32c0599eac398aeea0c282/pybricksdev/connections/pybricks.py#L442-L535
 [dev-stdin]: https://github.com/pybricks/pybricksdev/blob/65210a23f53cc62a4b32c0599eac398aeea0c282/pybricksdev/connections/pybricks.py#L378-L412
+[dev-download-only]: https://github.com/pybricks/pybricksdev/blob/65210a23f53cc62a4b32c0599eac398aeea0c282/pybricksdev/connections/pybricks.py#L537-L579
+[fw-receive]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/sys/storage.c#L184-L192
+[fw-saved]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/sys/storage.c#L294-L295
+[fw-save-on-shutdown]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/sys/storage.c#L112-L118
+[fw-meta-busy]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/sys/storage.c#L255-L259
+[fw-hmi-buttons]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/sys/hmi_pup.c#L353-L376
+[fw-left-right]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/platform/prime_hub_f4/pbsysconfig.h#L17
+[fw-idle-ui]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/sys/hmi_pup.c#L45-L57
+[fw-request-start]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/sys/main.c#L56-L76
 [fw-import]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/bricks/_common/micropython.c#L443-L481
 [fw-xbox]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/iodevices/pb_module_iodevices.c#L95
 [fw-xbox-prime]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/bricks/primehub_f4/mpconfigport.h#L42
