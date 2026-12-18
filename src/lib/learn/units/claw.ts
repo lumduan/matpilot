@@ -59,8 +59,11 @@ const CLAW = [offer(move(100)), offer(turn(90)), offer(closeClaw()), offer(openC
 
 /**
  * A parcel for the claw on the street at `x`, 82 mm ahead of the wheels when the robot stops 82 mm
- * short of it: the claw grips a parcel 76 to 86 mm ahead (measured in the simulation), and at 80 mm
- * the claw's back just touches it, which pushed the second and third parcels out of reach.
+ * short of it. With the SPIKE Prime set's L-shaped fingers (measured in the simulation on 7-1's
+ * parcel, 2026-12-18) the claw grips a parcel that is 78 to 98 mm ahead when the robot stops; from
+ * 100 mm the closing fingers mostly push it away, and the claw's back meets it at 82 to 83 mm (at
+ * 82 mm it nudges the parcel 1.4 mm, well inside the grip). The first fingers gripped only 76 to
+ * 86 mm ahead, and at 80 mm their claw's back pushed the second and third parcels out of reach.
  */
 const streetParcel = (index: number, x: number): Parcel => ({
   id: `parcel-${index}`,
