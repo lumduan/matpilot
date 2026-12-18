@@ -13,13 +13,16 @@ import type { WordKey } from '@/lib/i18n/words';
 import type { Unit } from '@/lib/learn/level';
 import { clock, lessonFiles, type Lesson } from '@/lib/learn/lessons/lessons';
 import { savedLessons } from '@/lib/learn/lessons/saved';
+import { thrownFacts, type ClipPart } from '@/lib/learn/lessons/diagnose';
 import {
+  captionText,
   clipBytes,
   type ClipBlobs,
   type ClipFailure,
   type ClipSource,
   type ClipUrls,
 } from '@/lib/learn/lessons/source';
+import { parseVtt } from '@/lib/learn/lessons/vtt';
 import { sizeText } from '@/lib/offline/files';
 
 /** The map's pictures' size, as the levels' (LevelThumb). */
@@ -113,6 +116,10 @@ export function LessonClip({
   const [attempt, setAttempt] = useState(0);
   const [whole, setWhole] = useState(false);
   const [played, setPlayed] = useState<{ attempt: number; failure: ClipFailure } | null>(null);
+  // The technical lines of what failed, newest first, kept across Try again (ADR 0030 D11).
+  const [diagnoses, setDiagnoses] = useState<readonly string[]>([]);
+  const noted = (line: string) =>
+    setDiagnoses((now) => (now[0] === line ? now : [line, ...now].slice(0, 3)));
   const [start] = useState(() => !lessMotion);
   const source = useLessonSource(lesson, attempt, whole);
   // The player's own "hear this language now", called inside a language button's press.
@@ -123,7 +130,13 @@ export function LessonClip({
       : played?.attempt === attempt
         ? played.failure
         : null;
-  const failed = (why: ClipFailure, from: ClipSource) => {
+  // This attempt's failure to find the clip, first, then the earlier attempts' lines.
+  const sourceDiagnosis = source.stage === 'failed' ? source.diagnosis : null;
+  const shownDiagnoses = sourceDiagnosis
+    ? [sourceDiagnosis, ...diagnoses.filter((line) => line !== sourceDiagnosis)].slice(0, 3)
+    : diagnoses;
+  const failed = (why: ClipFailure, from: ClipSource, line: string | null) => {
+    if (line) noted(line);
     // The host's addresses would not play here (an iPhone, a host without ranges): once more,
     // with the files fetched whole.
     if (from === 'stream' && why === 'device' && !whole) {
@@ -159,7 +172,16 @@ export function LessonClip({
             }
             start={start}
             hearRef={hearRef}
-            onFail={(why) => failed(why, source.source)}
+            context={{ source: source.source, ranges: source.ranges, key: lesson.key }}
+            captionText={(language) =>
+              captionText(lesson, language, source.blobs, (url) =>
+                fetch(url, { cache: 'no-cache' }).then((response) => {
+                  if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
+                  return response.text();
+                }),
+              )
+            }
+            onFail={(why, line) => failed(why, source.source, line)}
           />
         ) : (
           <div className="lesson-clip-frame lesson-clip-waiting">
@@ -181,6 +203,7 @@ export function LessonClip({
                     type="button"
                     className="button button-small"
                     onClick={() => {
+                      if (sourceDiagnosis) noted(sourceDiagnosis);
                       setPlayed(null);
                       setAttempt((count) => count + 1);
                     }}
@@ -189,6 +212,11 @@ export function LessonClip({
                   >
                     {words('lesson.retry')}
                   </button>
+                  {shownDiagnoses.length > 0 && (
+                    <code className="lesson-clip-diagnosis" data-testid="lesson-clip-diagnosis">
+                      {shownDiagnoses.join('\n')}
+                    </code>
+                  )}
                 </>
               ) : source.stage === 'getting' ? (
                 <div
@@ -255,6 +283,8 @@ function ClipPlayer({
   poster,
   start,
   hearRef,
+  context,
+  captionText,
   onFail,
 }: {
   lesson: Lesson;
@@ -262,15 +292,18 @@ function ClipPlayer({
   poster: string;
   start: boolean;
   hearRef: RefObject<((locale: Locale) => void) | null>;
-  onFail: (failure: ClipFailure) => void;
+  context: { readonly source: string; readonly ranges: boolean | null; readonly key: string };
+  /** A language's captions as WebVTT text. */
+  captionText: (locale: Locale) => Promise<string>;
+  onFail: (failure: ClipFailure, diagnosis: string | null) => void;
 }) {
   const { locale, words } = useLocale();
   const frame = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const playButton = useRef<HTMLButtonElement>(null);
-  // Every language's voice plays in step; only the site's language is heard (follow.ts).
+  // A voice per language; only the site's language plays, in step with the picture (follow.ts).
   const sounds = useRef<Partial<Record<Locale, HTMLAudioElement | null>>>({});
-  const player = useLessonPlayer(video, sounds, locale, start);
+  const player = useLessonPlayer(video, sounds, locale, start, context);
   const [captions, setCaptions] = useState(true);
   const length = player.duration || lesson.seconds;
 
@@ -281,10 +314,37 @@ function ClipPlayer({
     };
   }, [hearRef, player.hear]);
 
-  const fail = useEffectEvent((failure: ClipFailure) => onFail(failure));
+  const fail = useEffectEvent((failure: ClipFailure) => onFail(failure, player.diagnosis));
   useEffect(() => {
     if (player.failure) fail(player.failure);
   }, [player.failure]);
+
+  // The captions, read as text and given to the video as cues (./vtt.ts), not loaded by <track>
+  // from an address: a clip in memory has none, and WebKit may refuse one from a blob: address.
+  const readCaptions = useEffectEvent((language: Locale) => captionText(language));
+  const reportCaptions = useEffectEvent((language: Locale, error: unknown) =>
+    player.report(`captions ${language}` as ClipPart, thrownFacts(error)),
+  );
+  useEffect(() => {
+    const picture = video.current;
+    if (!picture) return;
+    let alive = true;
+    for (const language of LOCALES) {
+      void readCaptions(language)
+        .then((text) => {
+          if (!alive) return;
+          const track = picture.addTextTrack('subtitles', LOCALE_NAMES[language], language);
+          track.mode = 'hidden';
+          for (const cue of parseVtt(text)) track.addCue(new VTTCue(cue.start, cue.end, cue.text));
+        })
+        .catch((error: unknown) => {
+          if (alive) reportCaptions(language, error);
+        });
+    }
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   // A player that appears after a wait (a clip fetched whole) takes the focus to Play, as one that
   // opens at once does (Dialog.tsx), unless the person has moved it since.
@@ -325,105 +385,110 @@ function ClipPlayer({
   const soundWords = player.muted ? words('lesson.unmute') : words('lesson.mute');
 
   return (
-    <div className="lesson-clip-frame" ref={frame}>
-      <video
-        ref={video}
-        src={urls.video}
-        poster={poster}
-        muted
-        playsInline
-        preload="auto"
-        onClick={toggle}
-        data-testid="lesson-clip-video"
-      >
+    <>
+      <div className="lesson-clip-frame" ref={frame}>
+        <video
+          ref={video}
+          src={urls.video}
+          poster={poster}
+          muted
+          playsInline
+          preload="auto"
+          onClick={toggle}
+          data-testid="lesson-clip-video"
+        />
         {LOCALES.map((language) => (
-          <track
+          <audio
             key={language}
-            kind="subtitles"
-            srcLang={language}
-            label={LOCALE_NAMES[language]}
-            src={urls.captions[language]}
+            ref={(element) => {
+              sounds.current[language] = element;
+            }}
+            src={urls.sound[language]}
+            preload="auto"
+            data-locale={language}
+            data-testid={`lesson-clip-sound-${language}`}
           />
         ))}
-      </video>
-      {LOCALES.map((language) => (
-        <audio
-          key={language}
-          ref={(element) => {
-            sounds.current[language] = element;
-          }}
-          src={urls.sound[language]}
-          preload="auto"
-          data-locale={language}
-          data-testid={`lesson-clip-sound-${language}`}
-        />
-      ))}
-      <div className="lesson-clip-controls">
-        <button
-          type="button"
-          className="lesson-clip-button"
-          onClick={toggle}
-          aria-label={playWords}
-          title={playWords}
-          ref={playButton}
-          data-autofocus=""
-          data-testid="lesson-clip-play"
-        >
-          <Icon name={player.playing ? 'pause' : 'play'} />
-        </button>
-        <input
-          type="range"
-          className="lesson-clip-seek"
-          min={0}
-          max={length}
-          step={0.1}
-          value={Math.min(player.time, length)}
-          onChange={(event) => player.seek(Number(event.target.value))}
-          disabled={!player.movable}
-          title={player.movable ? undefined : words('lesson.noSeek')}
-          aria-label={words('lesson.seek')}
-          aria-valuetext={words('lesson.time', {
-            now: clock(player.time),
-            all: clock(length),
-          })}
-          data-testid="lesson-clip-seek"
-        />
-        <span className="lesson-clip-time" data-testid="lesson-clip-time">
-          {clock(player.time)} / {clock(length)}
-        </span>
-        <button
-          type="button"
-          className="lesson-clip-button"
-          onClick={() => player.setMuted(!player.muted)}
-          aria-label={soundWords}
-          title={soundWords}
-          data-testid="lesson-clip-mute"
-        >
-          <Icon name={player.muted ? 'muted' : 'sound'} />
-        </button>
-        <button
-          type="button"
-          className="lesson-clip-button"
-          onClick={() => setCaptions(!captions)}
-          aria-pressed={captions}
-          aria-label={words('lesson.captions')}
-          title={words('lesson.captions')}
-          data-testid="lesson-clip-captions"
-        >
-          <Icon name="captions" />
-        </button>
-        <button
-          type="button"
-          className="lesson-clip-button"
-          onClick={fullScreen}
-          aria-label={words('lesson.fullScreen')}
-          title={words('lesson.fullScreen')}
-          data-testid="lesson-clip-full"
-        >
-          <Icon name="fullScreen" />
-        </button>
+        <div className="lesson-clip-controls">
+          <button
+            type="button"
+            className="lesson-clip-button"
+            onClick={toggle}
+            aria-label={playWords}
+            title={playWords}
+            ref={playButton}
+            data-autofocus=""
+            data-testid="lesson-clip-play"
+          >
+            <Icon name={player.playing ? 'pause' : 'play'} />
+          </button>
+          <input
+            type="range"
+            className="lesson-clip-seek"
+            min={0}
+            max={length}
+            step={0.1}
+            value={Math.min(player.time, length)}
+            onChange={(event) => player.seek(Number(event.target.value))}
+            disabled={!player.movable}
+            title={player.movable ? undefined : words('lesson.noSeek')}
+            aria-label={words('lesson.seek')}
+            aria-valuetext={words('lesson.time', {
+              now: clock(player.time),
+              all: clock(length),
+            })}
+            data-testid="lesson-clip-seek"
+          />
+          <span className="lesson-clip-time" data-testid="lesson-clip-time">
+            {clock(player.time)} / {clock(length)}
+          </span>
+          <button
+            type="button"
+            className="lesson-clip-button"
+            onClick={() => player.setMuted(!player.muted)}
+            aria-label={soundWords}
+            title={soundWords}
+            data-testid="lesson-clip-mute"
+          >
+            <Icon name={player.muted ? 'muted' : 'sound'} />
+          </button>
+          <button
+            type="button"
+            className="lesson-clip-button"
+            onClick={() => setCaptions(!captions)}
+            aria-pressed={captions}
+            aria-label={words('lesson.captions')}
+            title={words('lesson.captions')}
+            data-testid="lesson-clip-captions"
+          >
+            <Icon name="captions" />
+          </button>
+          <button
+            type="button"
+            className="lesson-clip-button"
+            onClick={fullScreen}
+            aria-label={words('lesson.fullScreen')}
+            title={words('lesson.fullScreen')}
+            data-testid="lesson-clip-full"
+          >
+            <Icon name="fullScreen" />
+          </button>
+        </div>
       </div>
-    </div>
+      {player.problems.length > 0 && (
+        <div className="lesson-clip-problem" role="status" data-testid="lesson-clip-problem">
+          <p>
+            <Icon name="warning" />{' '}
+            {player.problems.some((line) => line.startsWith('voice'))
+              ? words('lesson.voiceFailed')
+              : words('lesson.captionsFailed')}
+          </p>
+          <code className="lesson-clip-diagnosis" data-testid="lesson-clip-problem-diagnosis">
+            {player.problems.join('\n')}
+          </code>
+        </div>
+      )}
+    </>
   );
 }
 

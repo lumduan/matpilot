@@ -2644,6 +2644,9 @@ export const EN = {
   'lesson.offline': 'This clip needs the internet: it is not saved on this device.',
   'lesson.cannotPlay': 'This clip could not be played on this device.',
   'lesson.retry': 'Try again',
+  'lesson.voiceFailed':
+    'The voice could not be played on this device; the picture goes on, with captions.',
+  'lesson.captionsFailed': 'The captions could not be loaded.',
   // Keeping a clip on this device, on request (ADR 0030 D8, the maintainer's ask of 2026-12-18).
   'lesson.save': 'Save for offline ({size})',
   'lesson.saveHint':

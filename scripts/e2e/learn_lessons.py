@@ -316,8 +316,8 @@ def plays_and_switches(page):
     check("switched to Thai while it plays, the Thai voice goes on in step", ok and now["heard"] == "th", json.dumps(now))
     check("…from the same moment, not from the start", now and now["videoTime"] >= before and now["soundTime"] >= before - 0.5,
           json.dumps([before, now and now["videoTime"], now and now["soundTime"]]))
-    check("the English voice goes on beside it, muted, so a switch back needs no jump",
-          now and ["en", True, False] == (next((v for v in now["voices"] if v[0] == "en"), [None] * 4))[:3],
+    check("one voice at a time: the English voice paused and muted (iOS, ADR 0030 D5)",
+          now and ["en", True, True] == (next((v for v in now["voices"] if v[0] == "en"), [None] * 4))[:3],
           json.dumps(now and now["voices"]))
     ok, now = caption_shows(page, "th")
     check("the Thai captions show, and only they", showing(now) == ["th"], json.dumps(now["tracks"]))
@@ -513,10 +513,50 @@ def garbage_video(page):
     check("a picture that cannot play: no voice plays without it", loudest < 0.5, f"a voice reached {loudest:.2f} s")
     check("…and the player says it could not be played on this device, not that it needs the internet",
           failed[0] == "device" and "could not be played on this device" in failed[1], json.dumps(failed))
+    line = page.eval(f"{T('lesson-clip-diagnosis')}?.innerText ?? ''")
+    print(f"     diagnosis: {line}")
+    check("…with one technical line saying what failed and where (ADR 0030 D11)",
+          ("picture | MediaError" in line or "source | ClipError" in line) and "| Chrome " in line, line)
     shot(page, "player-failed-en")
     page.click(T("lesson-clip-retry"))
     ok, now = playing(page, timeout=90)
     check("Try again plays it once the file is right", ok, json.dumps(now))
+    close_clip(page)
+    voice_fails(page)
+
+
+def voice_fails(page):
+    """A voice that cannot play does not stop the picture: it plays on with captions, and a line
+    says which voice failed and why. (Only where the clip streams: a clip fetched whole checks
+    every file first and does not start with a damaged one.)"""
+    if not RANGES:
+        print("NOTE a voice failing alone is checked where the clip streams (a host with ranges)")
+        return
+    open_map(page)
+    page.send("Fetch.enable", {"patterns": [{"urlPattern": "*u02-loops.en.m4a*", "requestStage": "Request"}]})
+    seen = len(page.events)
+    open_clip(page, "loops")
+    deadline = time.time() + 60
+    while time.time() < deadline:
+        page.wait(0.2)
+        for event in page.events[seen:]:
+            if event.get("method") == "Fetch.requestPaused":
+                page.send("Fetch.fulfillRequest", {
+                    "requestId": event["params"]["requestId"], "responseCode": 200,
+                    "responseHeaders": [{"name": "Content-Type", "value": "audio/mp4"}],
+                    "body": base64.b64encode(b"this is not a voice " * 400).decode()})
+        seen = len(page.events)
+        if page.eval(f"!!{T('lesson-clip-problem')}"):
+            break
+    page.send("Fetch.disable")
+    page.wait(2)
+    video = page.eval(f"[{VIDEO}?.currentTime ?? -1, {VIDEO}?.paused ?? true, !!{T('lesson-clip-failed')}]")
+    line = page.eval(f"{T('lesson-clip-problem-diagnosis')}?.innerText ?? ''")
+    print(f"     voice diagnosis: {line}")
+    check("a voice that cannot play leaves the picture playing, and says which voice and why",
+          video[0] > 0.5 and not video[1] and not video[2] and line.startswith("voice en | MediaError"),
+          json.dumps([video, line]))
+    shot(page, "player-voice-failed-en")
     close_clip(page)
 
 

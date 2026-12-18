@@ -8,6 +8,7 @@ class FakeMedia implements Sound {
   playbackRate = 1;
   muted = false;
   seeking = false;
+  readyState = 4;
   /** Where it can be moved to; by default anywhere. [[0, 0]] is a host that answers no ranges. */
   ranges: Array<[number, number]> | null = null;
   /** What play() does: plays, or is refused as a browser refuses sound the page starts itself. */
@@ -81,49 +82,65 @@ function trio(heard = 'en') {
 }
 
 describe('AudioFollower', () => {
-  it('plays every language’s sound with the picture, all but the one heard muted', async () => {
+  it('plays the picture and only the voice heard; the other waits, paused and muted', async () => {
     const { video, en, th, follower } = trio();
     video.currentTime = 12;
     expect(await follower.play()).toBe(true);
-    expect([video.paused, en.paused, th.paused]).toEqual([false, false, false]);
-    expect([en.currentTime, th.currentTime]).toEqual([12, 12]);
+    expect([video.paused, en.paused, th.paused]).toEqual([false, false, true]);
+    expect(en.currentTime).toBe(12);
     expect([en.muted, th.muted]).toEqual([false, true]);
   });
 
-  it('changes the language heard by which one is muted: no jump, no pause', async () => {
+  it('changes the language: the old voice pauses, the new one plays from the picture’s moment', async () => {
     const { video, en, th, follower } = trio();
     await follower.play();
-    video.currentTime = en.currentTime = th.currentTime = 30;
+    video.currentTime = en.currentTime = 30;
     follower.setHeard('th');
+    expect([en.paused, th.paused, video.paused]).toEqual([true, false, false]);
     expect([en.muted, th.muted]).toEqual([true, false]);
-    expect([en.paused, th.paused, video.paused]).toEqual([false, false, false]);
     expect(th.currentTime).toBe(30);
+    video.currentTime = 41;
     follower.setHeard('en');
-    expect([en.muted, th.muted]).toEqual([false, true]);
+    expect([en.paused, th.paused]).toEqual([false, true]);
+    expect(en.currentTime).toBe(41);
   });
 
-  it('starts the language heard if it had stopped, at the picture’s moment', async () => {
+  it('gives a voice that has loaded nothing yet the picture’s moment to start at (iOS)', async () => {
     const { video, th, follower } = trio();
     await follower.play();
-    th.pause();
-    video.currentTime = 40;
+    Object.assign(th, { readyState: 0, ranges: [] });
+    video.currentTime = 50;
     follower.setHeard('th');
-    await settle();
-    expect(th.paused).toBe(false);
-    expect(th.currentTime).toBe(40);
+    expect(th.currentTime).toBe(50);
   });
 
-  it('pauses everything when the browser refuses the sound heard', async () => {
+  it('puts the voice heard in step once it has learnt its length', async () => {
+    const { video, en, follower } = trio();
+    await follower.play();
+    video.currentTime = 20;
+    en.currentTime = 0;
+    en.emit('loadedmetadata');
+    expect(en.currentTime).toBe(20);
+  });
+
+  it('does not start the new voice while the picture is still', () => {
+    const { en, th, follower } = trio();
+    follower.setHeard('th');
+    expect([en.paused, th.paused]).toEqual([true, true]);
+  });
+
+  it('pauses everything when the browser refuses the voice, and notes it', async () => {
     const { video, en, th, follower } = trio();
     en.refuse = true;
     expect(await follower.play()).toBe(false);
     expect([video.paused, en.paused, th.paused]).toEqual([true, true, true]);
+    expect(follower.lastRejected).toBe('voice en NotAllowedError');
     en.refuse = false;
     expect(await follower.play()).toBe(true);
     expect(video.paused).toBe(false);
   });
 
-  it('plays no voice until the picture moves, and starts them when it does', async () => {
+  it('plays no voice until the picture moves, and starts it when it does', async () => {
     const { video, en, th, follower } = trio();
     video.arrives = false;
     expect(await follower.play()).toBe(true);
@@ -133,10 +150,10 @@ describe('AudioFollower', () => {
     expect(en.paused).toBe(true);
     video.emit('playing');
     await settle();
-    expect([en.paused, th.paused]).toEqual([false, false]);
+    expect([en.paused, th.paused]).toEqual([false, true]);
   });
 
-  it('stops the voices when the picture fails, and does not start them again', async () => {
+  it('stops the voice when the picture fails, and does not start it again', async () => {
     const { video, en, th, follower } = trio();
     await follower.play();
     video.emit('error');
@@ -147,21 +164,30 @@ describe('AudioFollower', () => {
     expect([en.paused, th.paused]).toEqual([true, true]);
   });
 
-  it('pauses the sounds when the picture pauses, from any control', async () => {
-    const { video, en, th, follower } = trio();
+  it('notes a picture whose play() the browser rejected', async () => {
+    const { video, follower } = trio();
+    video.play = () => Promise.reject(Object.assign(new Error('x'), { name: 'NotSupportedError' }));
     await follower.play();
-    video.pause();
-    expect([en.paused, th.paused]).toEqual([true, true]);
+    await settle();
+    expect(follower.lastRejected).toBe('picture NotSupportedError');
   });
 
-  it('moves the sounds when the picture jumps', async () => {
+  it('pauses the voice when the picture pauses, from any control', async () => {
+    const { video, en, follower } = trio();
+    await follower.play();
+    video.pause();
+    expect(en.paused).toBe(true);
+  });
+
+  it('moves the voice heard when the picture jumps', async () => {
     const { video, en, th, follower } = trio();
     await follower.play();
     video.currentTime = 50;
     video.emit('seeked');
-    expect([en.currentTime, th.currentTime]).toEqual([50, 50]);
+    expect(en.currentTime).toBe(50);
     follower.seek(42);
-    expect([video.currentTime, en.currentTime, th.currentTime]).toEqual([42, 42, 42]);
+    expect([video.currentTime, en.currentTime]).toEqual([42, 42]);
+    expect(th.currentTime).toBe(0);
   });
 
   it(`leaves a small drift to its speed, and moves back one over ${DRIFT_SECONDS} s`, async () => {
@@ -180,23 +206,22 @@ describe('AudioFollower', () => {
     expect(en.currentTime).toBe(20);
   });
 
-  it('never asks a sound to jump where the browser cannot move it, and catches up by speed', async () => {
-    const { video, en, th, follower } = trio();
-    // A host that answers no ranges: the browser can move a sound to its start only.
+  it('never asks a voice to jump where the browser cannot move it, and catches up by speed', async () => {
+    const { video, en, follower } = trio();
+    // A host that answers no ranges: the browser can move a voice to its start only.
     en.ranges = [[0, 0]];
-    th.ranges = [[0, 0]];
     await follower.play();
     video.currentTime = 10;
     en.currentTime = 9;
     video.emit('timeupdate');
     expect(en.currentTime).toBe(9);
     expect(en.playbackRate).toBeCloseTo(1 + CATCH_UP);
-    th.currentTime = 11;
+    en.currentTime = 11;
     video.emit('timeupdate');
-    expect(th.currentTime).toBe(11);
-    expect(th.playbackRate).toBeCloseTo(1 - CATCH_UP);
+    expect(en.currentTime).toBe(11);
+    expect(en.playbackRate).toBeCloseTo(1 - CATCH_UP);
     video.emit('seeked');
-    expect([en.currentTime, th.currentTime]).toEqual([9, 11]);
+    expect(en.currentTime).toBe(11);
   });
 
   it('knows where a media element can be moved to', () => {
@@ -209,7 +234,7 @@ describe('AudioFollower', () => {
     expect(canMoveTo(media, 158.7)).toBe(true);
   });
 
-  it('lets a sound still moving to a moment get there before moving it again', async () => {
+  it('lets a voice still moving to a moment get there before moving it again', async () => {
     const { video, en, follower } = trio();
     await follower.play();
     video.currentTime = 30;
@@ -222,7 +247,7 @@ describe('AudioFollower', () => {
     expect(en.currentTime).toBe(30);
   });
 
-  it('mutes and unmutes the sound heard; the others stay muted', () => {
+  it('mutes and unmutes the voice heard; the others stay muted', () => {
     const { en, th, follower } = trio();
     follower.setMuted(true);
     expect([en.muted, th.muted]).toEqual([true, true]);
@@ -230,7 +255,7 @@ describe('AudioFollower', () => {
     expect([en.muted, th.muted]).toEqual([false, true]);
   });
 
-  it('plays the sounds at the picture’s speed', () => {
+  it('plays the voices at the picture’s speed', () => {
     const { video, en, th } = trio();
     video.playbackRate = 1.5;
     video.emit('ratechange');
@@ -238,30 +263,31 @@ describe('AudioFollower', () => {
   });
 
   it('waits with the picture while it waits for data', async () => {
-    const { video, en, th, follower } = trio();
+    const { video, en, follower } = trio();
     await follower.play();
     video.emit('waiting');
-    expect([en.paused, th.paused]).toEqual([true, true]);
+    expect(en.paused).toBe(true);
     video.emit('timeupdate');
     await settle();
     expect(en.paused).toBe(true);
     video.emit('playing');
     await settle();
-    expect([en.paused, th.paused]).toEqual([false, false]);
+    expect(en.paused).toBe(false);
   });
 
   it('stops with the picture at its end', async () => {
-    const { video, en, th, follower } = trio();
+    const { video, en, follower } = trio();
     await follower.play();
     video.emit('ended');
-    expect([en.paused, th.paused]).toEqual([true, true]);
+    expect(en.paused).toBe(true);
   });
 
-  it('stops listening and stops the sounds when disposed', async () => {
+  it('stops listening and stops the voices when disposed', async () => {
     const { video, en, th, follower } = trio();
     await follower.play();
     follower.dispose();
     expect([en.paused, th.paused]).toEqual([true, true]);
     expect(video.listening()).toBe(0);
+    expect(en.listening()).toBe(0);
   });
 });

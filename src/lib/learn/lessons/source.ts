@@ -29,6 +29,10 @@ export type ClipFailure = 'offline' | 'device';
 export interface ClipUrls {
   readonly video: string;
   readonly sound: Readonly<Record<Locale, string>>;
+  /**
+   * The captions' addresses on the host. The player reads captions as text and adds their cues
+   * itself (./vtt.ts), so a clip in memory has no `blob:` address for them.
+   */
   readonly captions: Readonly<Record<Locale, string>>;
 }
 
@@ -190,13 +194,24 @@ export async function fetchClipFile(
     received = whole.byteLength;
     onBytes(received);
   }
-  const blob = new Blob(chunks as BlobPart[], {
-    type: response.headers.get('content-type') ?? contentTypeOf(file.name),
-  });
-  if (blob.size !== file.bytes || (await env.digest(await blob.arrayBuffer())) !== file.sha256) {
-    throw new ClipError('device', `${file.name} is not the file on the list`);
+  // The bytes in the page's memory: what the player plays from a blob: address (2026-12-18 17:52:
+  // WebKit is known to refuse media from file-backed blobs).
+  const bytes = await new Blob(chunks as BlobPart[]).arrayBuffer();
+  if (bytes.byteLength !== file.bytes) {
+    throw new ClipError(
+      'device',
+      `${file.name}: ${bytes.byteLength} of ${file.bytes} bytes (HTTP ${response.status})`,
+    );
   }
-  return blob;
+  if ((await env.digest(bytes)) !== file.sha256) {
+    throw new ClipError(
+      'device',
+      `${file.name}: not the file on the list (HTTP ${response.status})`,
+    );
+  }
+  return new Blob([bytes], {
+    type: response.headers.get('content-type')?.split(';')[0] || contentTypeOf(file.name),
+  });
 }
 
 /** A clip's file's type, from its name, for a file kept without one. */
@@ -251,5 +266,21 @@ export function clipUrls(
       Locale,
       string
     >;
-  return { video: from(files.video), sound: each(files.sound), captions: each(files.captions) };
+  return { video: from(files.video), sound: each(files.sound), captions: files.captions };
+}
+
+/**
+ * A clip's captions in a language, as WebVTT text: from its files in memory, or from the host.
+ */
+export async function captionText(
+  lesson: Lesson,
+  locale: Locale,
+  blobs: ClipBlobs | null,
+  fetchText: (url: string) => Promise<string>,
+): Promise<string> {
+  const path = lessonFiles(lesson).captions[locale];
+  if (blobs === null) return fetchText(path);
+  const blob = blobs.get(path.slice(LESSONS_FOLDER.length));
+  if (!blob) throw new ClipError('device', `${path} is missing from the clip's files`);
+  return blob.text();
 }

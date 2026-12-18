@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { CLIP_LIST, lessonFor, type ClipFile } from './lessons';
 import {
   answersRanges,
+  captionText,
   chooseSource,
   ClipError,
   clipBytes,
@@ -159,10 +160,20 @@ describe('a clip’s files', () => {
     const blobs = new Map(clipFileNames(moves).map((name) => [name, new Blob([name])]));
     let made = 0;
     const urls = clipUrls(moves, blobs, () => `blob:${++made}`);
-    expect(made).toBe(5);
+    expect(made).toBe(3);
     expect(Object.values(urls.sound).every((url) => url.startsWith('blob:'))).toBe(true);
-    expect(urls.captions.th.startsWith('blob:')).toBe(true);
-    blobs.delete('u01-moves.th.vtt');
+    // Captions are read as text and given as cues, never from a blob: address.
+    expect(urls.captions.th).toBe('/lessons/u01-moves.th.vtt');
+    blobs.delete('u01-moves.th.m4a');
     expect(() => clipUrls(moves, blobs, () => 'blob:x')).toThrow(ClipError);
+  });
+
+  it('give their captions as text, from memory or from the host', async () => {
+    const blobs = new Map([['u01-moves.th.vtt', new Blob(['WEBVTT\n'])]]);
+    expect(await captionText(moves, 'th', blobs, async () => 'never')).toBe('WEBVTT\n');
+    expect(await captionText(moves, 'en', null, async (url) => `from ${url}`)).toBe(
+      'from /lessons/u01-moves.en.vtt',
+    );
+    await expect(captionText(moves, 'en', blobs, async () => '')).rejects.toThrow(ClipError);
   });
 });
