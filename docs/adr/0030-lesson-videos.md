@@ -357,6 +357,23 @@ run in Chrome; Playwright's WebKit build was tried too (below, "As built"), whic
   device", Try again), and the saved clips (Save, the mark, the dialog's count, offline playing in
   both languages, an unsaved clip needing the internet, Remove, Save all and Stop, Remove all,
   Thai).
+- iOS lets a page start an element's sound, or unmute it, only inside a press: every language's
+  voice is started inside Play's press, and a language button changes the voice heard inside its
+  own press (`player.hear`), before the site's language changes. A voice not heard that fails
+  stays silent until it is to be heard.
+- Results, 2026-12-18 (PR #276): `learn_lessons.py` 78 of 78 on its preview
+  (https://feat-lesson-clips-offline.matpilot.pages.dev, no ranges: the clip fetched whole), 78
+  of 78 on a local build served without ranges, 79 of 79 with ranges; `offline.py` 34 of 34; CI
+  green.
+- **Playwright's WebKit** (1.65.1's Linux build, run in the Playwright image already on VM 103
+  because its WebKit needs system libraries the host lacks; a container with no sound and no
+  GPU), on the preview: it chose the whole files, as it should there, and loaded each file from a
+  `blob:` address under the CSP (`loadedmetadata`), but it could not play the 1920 × 1080 H.264
+  picture at all, neither from the host's address nor from a `blob:` one (no frame in 15 s, or
+  "Media failed to decode"), so the player said "This clip could not be played on this device",
+  with no voice, and Try again failed the same way. That shows the source chosen, the CSP and D11's
+  failure path in a WebKit engine; it is not iOS Safari, and says nothing about playback on an
+  iPhone, which is still to be tried.
 
 ## Consequences
 
