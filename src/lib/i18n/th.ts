@@ -2467,7 +2467,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'lesson.offline': 'คลิปนี้ต้องใช้อินเทอร์เน็ต เพราะยังไม่ได้เก็บไว้ในเครื่องนี้',
   'lesson.cannotPlay': 'เล่นคลิปนี้บนเครื่องนี้ไม่ได้',
   'lesson.retry': 'ลองอีกครั้ง',
-  'lesson.notSavedOffline': 'คลิปนี้เก็บไว้ในเครื่องนี้เฉพาะเสียง {saved} เสียง {language} ต้องใช้อินเทอร์เน็ต',
+  'lesson.notSavedOffline': 'คลิปนี้เก็บไว้ในเครื่องนี้เฉพาะเสียง {saved} ส่วนเสียง {language} ต้องใช้อินเทอร์เน็ต',
   'lesson.captionsFailed': 'โหลดคำบรรยายไม่ได้',
   'lesson.save': 'เก็บคลิปไว้ในเครื่อง: {language} ({size})',
   'lesson.saveHint':

@@ -213,6 +213,9 @@ def switch(page, locale, timeout=90):
     marks = page.eval("window.__switch") or {"pressed": [], "seeked": []}
     pressed = next((mark for mark in marks["pressed"] if mark[0] == locale), None)
     went_on = next((mark for mark in marks["seeked"] if mark[0] == locale), None)
+    if pressed and went_on:
+        print(f"     to {locale}: pressed at {pressed[1]:.3f} s, went on at {went_on[1]:.3f} s "
+              f"(off by {abs(went_on[1] - pressed[1]):.3f} s; source {now and now['source']})", flush=True)
     return ok, pressed, went_on, now
 
 
@@ -730,9 +733,11 @@ def saved_on_device(page, thai=False):
         page.click(T("lesson-clip-lang-th"))
         page.until(f"!!{T('lesson-clip-failed')}", timeout=30)
         failed = page.eval(f"[{T('lesson-clip-failed')}.dataset.failure, {T('lesson-clip-failed')}.innerText]")
-        check("offline, its Thai, not saved, says it is saved in English only and needs the internet",
-              failed[0] == "notSaved" and "in English only" in failed[1] and "needs the internet" in failed[1],
-              json.dumps(failed))
+        # The language button made the site Thai, so the message is in Thai: saved in English
+        # only (เฉพาะเสียง English), its Thai needs the internet (ต้องใช้อินเทอร์เน็ต).
+        check("offline, its Thai, not saved, says (in Thai) it is saved in English only and needs the internet",
+              failed[0] == "notSaved" and "เฉพาะเสียง English" in failed[1] and "ต้องใช้อินเทอร์เน็ต" in failed[1],
+              json.dumps(failed, ensure_ascii=False))
         shot(page, "player-offline-not-saved-th")
         page.click(T("lesson-clip-lang-en"))
         page.until(f"!!{T('lesson-clip-play')}", timeout=30)
