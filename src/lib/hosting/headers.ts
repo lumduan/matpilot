@@ -19,6 +19,16 @@ export const PAGES_CACHE = 'no-cache';
 /** Cache-Control for Next's hashed files, as nginx's `location /_next/static/` sends it. */
 export const STATIC_CACHE = 'public, max-age=31536000, immutable';
 
+/**
+ * The dev site's own address (ADR 0032 D6): a custom domain on the `dev` branch's alias, which the
+ * maintainer set up in Cloudflare's dashboard on 2026-12-18 (its CNAME `dev` proxied, pointing at
+ * dev.matpilot.pages.dev). Pages keeps *.pages.dev out of search results by itself (it sends
+ * `X-Robots-Tag: noindex` there) but not a custom domain, so this rule does it for the dev site,
+ * and matpilot.org stays indexed. A rule may match an absolute URL by its host: "Using absolute
+ * URLs is supported" (developers.cloudflare.com/pages/configuration/headers, read 2026-12-18).
+ */
+export const DEV_SITE_HOST = 'dev.matpilot.org';
+
 /** Pages' limits for the file (developers.cloudflare.com/pages/platform/limits, 2026-12-15). */
 export const MAX_RULES = 100;
 export const MAX_LINE = 2000;
@@ -51,6 +61,9 @@ export function pagesHeaders(securityConf: string): string {
     '  ! Cache-Control',
     `  Cache-Control: ${STATIC_CACHE}`,
     '',
+    `https://${DEV_SITE_HOST}/*`,
+    '  X-Robots-Tag: noindex',
+    '',
   ].join('\n');
 }
 
@@ -58,7 +71,7 @@ export function pagesHeaders(securityConf: string): string {
 export function headersProblems(text: string): string[] {
   const lines = text.split('\n');
   const problems: string[] = [];
-  const rules = lines.filter((line) => line.startsWith('/')).length;
+  const rules = lines.filter((line) => line.startsWith('/') || line.startsWith('https://')).length;
   if (rules > MAX_RULES) problems.push(`${rules} rules, more than Pages' ${MAX_RULES}`);
   lines.forEach((line, index) => {
     if (line.length > MAX_LINE) {

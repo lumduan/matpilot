@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { HEADER_CONTENT_SECURITY_POLICY } from '../csp';
 import { HEADERS_PATH } from '../offline/files';
 import {
+  DEV_SITE_HOST,
   HEADERS_FILE,
   headersProblems,
   nginxHeaders,
@@ -20,7 +21,10 @@ function headersFor(path: string): Map<string, string> {
   const got = new Map<string, string>();
   let matches = false;
   for (const line of text.split('\n')) {
-    if (line.startsWith('/')) {
+    if (line.startsWith('https://')) {
+      // A rule for another host (the dev site's address): not this site's paths.
+      matches = false;
+    } else if (line.startsWith('/')) {
       const pattern = line.endsWith('*') ? line.slice(0, -1) : line;
       matches = line.endsWith('*') ? path.startsWith(pattern) : path === line;
     } else if (matches && line.startsWith('  ! ')) {
@@ -79,6 +83,19 @@ describe('the headers Cloudflare Pages sends (ADR 0032 D3)', () => {
   it('keeps to Pages’ limits', () => {
     expect(headersProblems(text)).toEqual([]);
     expect(headersProblems(`/*\n  X: ${'a'.repeat(2001)}\n`)).toHaveLength(1);
+  });
+
+  it('keeps the dev site’s own address out of search results, and only it', () => {
+    const lines = text.split('\n');
+    const at = lines.indexOf(`https://${DEV_SITE_HOST}/*`);
+    expect(DEV_SITE_HOST).toBe('dev.matpilot.org');
+    expect(at).toBeGreaterThan(0);
+    expect(lines[at + 1]).toBe('  X-Robots-Tag: noindex');
+    // matpilot.org's own paths get no such header: the site stays in search results.
+    expect(headersFor('/').has('X-Robots-Tag')).toBe(false);
+    expect(headersFor('/_next/static/x.js').has('X-Robots-Tag')).toBe(false);
+    // A rule written as a whole address counts against Pages' limit like a path's.
+    expect(headersProblems(`${'https://a.example/*\n  X: y\n'.repeat(101)}`)).toHaveLength(1);
   });
 
   it('is left out of the offline copy, which Pages would not serve it to', () => {
