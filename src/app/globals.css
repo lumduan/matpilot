@@ -6850,6 +6850,172 @@ code {
   font-size: 0.85rem;
 }
 
+/* A unit's lesson clip, first in its row (ADR 0030): a tile the size of a level's, but a button
+   with a play sign on its still, so it never reads as a level. */
+.learn-lesson {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.learn-lesson-thumb {
+  border-color: #c2410c;
+}
+
+.learn-lesson:hover .learn-lesson-thumb,
+.learn-lesson:focus-visible .learn-lesson-thumb {
+  border-color: var(--accent);
+}
+
+.learn-lesson:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 0.7rem;
+}
+
+.learn-lesson-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: rgb(194 65 12 / 92%);
+  color: #ffffff;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 30%);
+}
+
+.learn-lesson-play .icon {
+  width: 1.3rem;
+  height: 1.3rem;
+  margin-left: 0.15rem;
+}
+
+.learn-lesson-title {
+  font-weight: 700;
+}
+
+/* The lesson clip's player, in a dialog wide enough for the clip. Its own controls sit under the
+   clip on a dark bar in both themes, as a video player's do: the sound is a separate element, so
+   the browser's own controls could not drive it. */
+.dialog:has(.lesson-clip) {
+  width: min(56rem, calc(100vw - 2rem));
+}
+
+.lesson-clip {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 0.7rem;
+}
+
+.lesson-clip-frame {
+  overflow: hidden;
+  border-radius: 0.6rem;
+  background: #000000;
+}
+
+.lesson-clip-frame video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000000;
+  cursor: pointer;
+}
+
+.lesson-clip-frame:fullscreen {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-radius: 0;
+}
+
+.lesson-clip-frame:fullscreen video {
+  max-height: calc(100vh - 3rem);
+}
+
+.lesson-clip-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.4rem;
+  padding: 0.35rem 0.6rem;
+  background: #16191d;
+  color: #ffffff;
+}
+
+.lesson-clip-button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.lesson-clip-button .icon {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.lesson-clip-button:hover,
+.lesson-clip-button:focus-visible {
+  background: rgb(255 255 255 / 18%);
+}
+
+.lesson-clip-button:focus-visible {
+  outline: 2px solid #ffd23f;
+  outline-offset: -2px;
+}
+
+.lesson-clip-button[aria-pressed='false'] {
+  opacity: 0.55;
+}
+
+.lesson-clip-seek {
+  flex: 1 1 6rem;
+  min-width: 4rem;
+  accent-color: #ffd23f;
+}
+
+.lesson-clip-time {
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.lesson-clip-language {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* On a phone the seek bar takes a line of its own above the buttons. */
+@media (max-width: 30rem) {
+  .lesson-clip-seek {
+    flex-basis: 100%;
+    order: -1;
+  }
+
+  .lesson-clip-time {
+    margin-right: auto;
+  }
+}
+
 .learn-star-on {
   color: #e8a500;
 }

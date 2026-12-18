@@ -33,11 +33,23 @@ export interface OfflineList {
 }
 
 /**
+ * The Learn units' lesson clips (ADR 0030): the clips, their voices, captions and stills, which the
+ * host serves with the site (scripts/lesson-clips.mjs puts them in `out/lessons/` before it is
+ * uploaded) but which are not part of the offline copy (ADR 0032 D5). The service worker never
+ * answers or keeps a request for them, so the browser fetches them itself, ranges and all.
+ */
+export const LESSONS_FOLDER = '/lessons/';
+
+/** Whether a path (a URL's pathname, or a file's path from the site's root) is a lesson clip's. */
+export const isLessonFile = (path: string): boolean => path.startsWith(LESSONS_FOLDER);
+
+/**
  * Whether a file of the export belongs in the offline copy: all of them, except the list, the
- * service worker, the host's headers file, source maps and hidden files.
+ * service worker, the host's headers file, the lesson clips, source maps and hidden files.
  */
 export function keepsOffline(path: string): boolean {
   if (path === LIST_PATH || path === WORKER_PATH || path === HEADERS_PATH) return false;
+  if (isLessonFile(path)) return false;
   if (path.endsWith('.map')) return false;
   return !path.split('/').some((part) => part.startsWith('.'));
 }

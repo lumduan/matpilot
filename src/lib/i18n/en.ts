@@ -2620,6 +2620,23 @@ export const EN = {
   'watch.getting': 'Getting it ready…',
   'watch.close': 'Close Watch how to pass',
   'watch.version': 'Shown on version 1 of {n} of the mat: {name}',
+  // A unit's lesson clip, first in its row on the Learn map (ADR 0030, the maintainer's ask of
+  // 2026-12-18): its tile and its player.
+  'lesson.tile': 'Watch the lesson',
+  'lesson.tileLabel': 'Watch the lesson clip of unit {n}, {title} ({time})',
+  'lesson.title': 'Lesson clip: unit {n}, {title}',
+  'lesson.play': 'Play',
+  'lesson.pause': 'Pause',
+  'lesson.seek': 'Where in the clip',
+  'lesson.time': '{now} of {all}',
+  'lesson.mute': 'Sound off',
+  'lesson.unmute': 'Sound on',
+  'lesson.captions': 'Captions',
+  'lesson.fullScreen': 'Full screen',
+  'lesson.voice': 'Voice and captions:',
+  'lesson.voiceHint': 'The site’s language: the whole site changes with it.',
+  'lesson.failed':
+    'The clip could not be loaded. Clips need the internet: they are not kept on this device.',
 
   // --- Step 4: the Docs (ADR 0029) ----------------------------------------------------------
   'docs.next': 'Next:',

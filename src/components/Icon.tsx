@@ -140,6 +140,15 @@ const PICTURES = {
       <path d="M10.75 6.25l3.5 3.5M14.25 6.25l-3.5 3.5" />
     </>
   ),
+  /** CC: a screen with two lines of words, for a lesson clip's captions (ADR 0030). */
+  captions: (
+    <>
+      <rect x="1.75" y="3.25" width="12.5" height="9.5" rx="1.5" />
+      <path d="M4.25 8.75h3.5M9.25 8.75h2.5M4.25 10.75h2M7.75 10.75h4" />
+    </>
+  ),
+  /** ⛶: four corners, for a lesson clip on the whole screen. */
+  fullScreen: <path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" />,
   /** ☀️: the sun and its rays, for the light theme. */
   sun: (
     <>

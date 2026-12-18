@@ -34,6 +34,10 @@ Thumbs.db
 public/vendor/
 public/NOTICE.txt
 
+# The Learn units' lesson clips, fetched from their GitHub Release by scripts/lesson-clips.mjs
+# (docs/adr/0030-lesson-videos.md): never in git.
+public/lessons/
+
 # Python bytecode (scripts/docs-pictures/).
 __pycache__/
 out-help-pictures/
