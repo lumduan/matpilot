@@ -1376,7 +1376,8 @@ OS, and anything the bar says that is not what happened.
     still, does the right button still step it, and the centre button stop it?
 
 Checks 56 to 66 are the robot's ports from the hub ([ADR 0037](adr/0037-ports-from-the-hub.md),
-accepted and built 2026-12-19). **They are open: none has been run on a hub yet**, and 45°, 15
+accepted and built 2026-12-19). **They are open: on 2026-12-19 the maintainer tried the dev site and gave the OK for production,
+but which of these checks were run was not reported, so none is recorded yet**, and 45°, 15
 points and 20 seconds stay the starting values until checks 57 and 59 set them. They need one
 SPIKE Prime hub on Pybricks v4.1.3 and the claw robot, with `claw-bot.ldr` (or the parking robot's
 `claw-bot-parking.ldr` for check 61) open in the LEGO model dialog on the Robots page (**Make from
