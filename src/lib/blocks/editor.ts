@@ -37,7 +37,9 @@ import { refuse, type ProgramTabState, type Refusal } from './program-file';
 import { say, type Said } from '../learn/said';
 import { NEW_PROGRAM_META, sameMeta, type ProgramMeta } from './program-meta';
 import { sameRobot, type RobotProfile } from '../robots/profile';
-import { DEVICE_TYPES, type DeviceType } from './pybricks';
+import { DEVICE_TYPES, PORTS, type DeviceType, type PortName } from './pybricks';
+import { blockPortUses, moveProgramPorts } from './port-fields';
+import type { PortMove, PortUse } from './program-robot';
 import { blockText, localizeToolbox } from './language';
 import {
   ENGLISH_BLOCKS,
@@ -132,8 +134,16 @@ export interface EditorOptions {
    * decision 4). None when not given.
    */
   readonly newRobot?: () => RobotProfile | null;
-  /** Called after every change with the program and what to save. */
-  readonly onChange: (program: GeneratedProgram, state: SavedProgram) => void;
+  /**
+   * Called after every change with the program, what to save, and every port its blocks name with
+   * the kind of device each wants there (in port order: ./port-fields.ts), from which the Blocks
+   * page sees which blocks a robot's new ports would move (ADR 0016, amendment of 2026-12-19).
+   */
+  readonly onChange: (
+    program: GeneratedProgram,
+    state: SavedProgram,
+    ports: readonly PortUse[],
+  ) => void;
   /** Called when the program's name or GitHub file changes. */
   readonly onMeta: (meta: ProgramMeta) => void;
   /** Called when the open tab has, or stops having, something to undo or redo. */
@@ -190,6 +200,13 @@ export interface EditorHandle {
   setGenerate(generate: Omit<GenerateOptions, 'robot'>): void;
   /** What the hub says is plugged into each port, for the port pickers and new blocks. */
   setPortHints(hints: PortHints): void;
+  /**
+   * Moves the blocks' ports in every tab (ADR 0016, amendment of 2026-12-19, "Move these blocks"):
+   * each block on a move's `from` port goes to its `to` port, as one change: one Undo in a tab puts
+   * that tab's back, and the notice's Undo (`undoProgramChange`) every tab's. `robotName` is for the
+   * notice. Returns how many blocks changed.
+   */
+  moveBlockPorts(moves: readonly PortMove[], robotName: string): number;
   /** Undo and Redo in the open tab. */
   undo(): void;
   redo(): void;
@@ -443,6 +460,19 @@ export function createEditor(options: EditorOptions): EditorHandle {
     active: active?.name ?? MAIN_TAB_NAME,
   });
 
+  /** Every port the blocks of every tab name, with the kind each wants there, in port order. */
+  const usedPorts = (): PortUse[] => {
+    const used = new Map<string, PortUse>();
+    for (const tab of tabs) {
+      for (const block of tab.workspace.getAllBlocks(false)) {
+        for (const use of blockPortUses(block)) used.set(`${use.port}${use.kind}`, use);
+      }
+    }
+    return [...used.values()].sort(
+      (a, b) => PORTS.indexOf(a.port) - PORTS.indexOf(b.port) || a.kind.localeCompare(b.kind),
+    );
+  };
+
   let generateOptions: Omit<GenerateOptions, 'robot'> = options.generate ?? {};
   const readOptions = options.offered ? { offered: options.offered } : {};
   const update = () => {
@@ -467,7 +497,7 @@ export function createEditor(options: EditorOptions): EditorHandle {
       tab.workspace.getBlockById(id)?.setWarningText(messages.join('\n'));
       markedBlocks.set(id, tab);
     }
-    options.onChange(program, save());
+    options.onChange(program, save(), usedPorts());
   };
 
   // Regenerate once per frame at most, after real changes (not clicks, scrolls, or selection).
@@ -753,6 +783,27 @@ export function createEditor(options: EditorOptions): EditorHandle {
     },
     setPortHints(hints) {
       setPortHints(hints);
+    },
+    moveBlockPorts(moves, robotName) {
+      const move = new Map<PortName, PortName>(moves.map((each) => [each.from, each.to]));
+      if (move.size === 0) return 0;
+      const before: ProgramSnapshot = { program: save(), meta };
+      hidePopups();
+      // One group of events: one Undo in a tab takes back all of that tab's ports.
+      const blocks = moveProgramPorts(
+        tabs.map((tab) => tab.workspace),
+        move,
+      );
+      if (blocks === 0) return 0;
+      // The notice's Undo puts every tab's ports back at once.
+      previous = before;
+      setTimeout(reportHistory, 0);
+      schedule();
+      programChange({
+        key: 'blocks.portsMoved',
+        values: { name: robotName, blocks: { said: blockCount(blocks) } },
+      });
+      return blocks;
     },
     undo() {
       const workspace = active?.workspace;

@@ -877,7 +877,12 @@ built in BrickLink Studio, and a ruler; check 12 needs the hub and the robot.
     colour block takes the port of the robot's left colour sensor (F on the maintainer's claw
     robot, its right one being E). Run it and hold a red brick under the robot's left sensor: it
     beeps. “line up on the line” from Movement takes the left sensor as its left port and the
-    right one as its right port.
+    right one as its right port. Since 2026-12-19 too (ADR 0016, amendment "move the blocks to
+    another robot's ports"): on the Robots page, move the claw robot's left colour sensor to
+    another port (also its cable on the real robot) and come back to Blocks: press **Update**
+    beside the robot, and beside the ports "Move these blocks to …'s ports?" shows "F → …".
+    Press **Move**: the colour block shows the new port, and the red brick test beeps again. One
+    **Undo** puts it back on F; **Not now** keeps it there.
 
 ## Mats checks (milestone 7)
 

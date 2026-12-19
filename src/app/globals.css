@@ -3670,6 +3670,30 @@ code {
   text-underline-offset: 0.15em;
 }
 
+/* Another robot chosen: move the blocks on the old robot's ports to the new one's? (ADR 0016,
+   amendment of 2026-12-19.) Beside the ports, never done by itself. */
+.robot-move {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.45rem;
+  padding: 0.15rem 0.2rem 0.15rem 0.5rem;
+  font-size: 0.8rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 0.35rem;
+}
+
+.robot-move-ask {
+  font-weight: 600;
+}
+
+.robot-move-list {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
 /* Which robot is this program for? (Run with No robot, 2026-12-18.) */
 .robot-question-list {
   display: flex;

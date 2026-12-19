@@ -524,6 +524,16 @@ export default function BlocksDocs() {
             already in the program keep their ports, also when you choose another robot.
           </li>
           <li>
+            Chose another robot? When blocks are on the old robot’s ports, beside the ports the page
+            asks <strong>Move these blocks to …’s ports?</strong> and shows each move, such as F →
+            C. <strong>Move</strong> puts each block on the new robot’s port for the same thing: the
+            left wheel’s on the left wheel’s, the left colour sensor’s on the left one’s, the claw’s
+            on the claw’s. A port the new robot has nothing for stays as it is, and is underlined.
+            One <strong>Undo</strong> puts them all back; <strong>Not now</strong> keeps every port.
+            It never moves a block by itself, and it is not offered after <strong>No robot</strong>,
+            whose ports belong to no robot.
+          </li>
+          <li>
             With <strong>No robot</strong>, the wheels are MatPilot’s default, left A and right B,
             shown in yellow. A robot wired another way drives the wrong way, backward or round in
             circles. When the Robots page has robots, a note above the blocks offers them:{' '}

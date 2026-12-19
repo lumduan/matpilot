@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/robots/page.tsx 8cadceecbb84
+// from: src/app/(site)/docs/robots/page.tsx d001934d0063
 
 import Link from 'next/link';
 import { MeasureHelp } from '@/components/robots/MeasureHelp';
@@ -58,7 +58,8 @@ export default function RobotsDocsTh() {
           <li>
             <strong>พอร์ต</strong>: มอเตอร์และเซนเซอร์แต่ละตัวเสียบอยู่ที่พอร์ตไหน
             และบอกด้วยว่ามอเตอร์ล้อตัวไหนอยู่ทางซ้าย บล็อกเซนเซอร์ที่คุณเพิ่มในหน้าบล็อกจะใช้พอร์ตจากตรงนี้ ถ้ามีเซนเซอร์สี 2
-            ตัว จะใช้ตัวที่คุณวางไว้ทางซ้ายของหุ่น
+            ตัว จะใช้ตัวที่คุณวางไว้ทางซ้ายของหุ่น ย้ายสายไปเสียบพอร์ตอื่นแล้วใช่ไหม แก้พอร์ตตรงนี้ แล้วกด{' '}
+            <strong>อัปเดต</strong> ข้างชื่อหุ่นในหน้าบล็อก หน้านั้นจะถามว่าจะย้ายบล็อกของโปรแกรมไปที่พอร์ตใหม่ไหม
           </li>
         </ul>
         <p>
