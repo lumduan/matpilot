@@ -54,21 +54,22 @@ or pybricksdev v2.3.2, commit `65210a23f53cc62a4b32c0599eac398aeea0c282`, the co
    empty port the constructor raises OSError at once (cited in `src/lib/devices/hub-source.ts`).
    The ids MatPilot's robots use ([lump.h#L428-L486][lump-ids]):
 
-   | Type id | Pybricks' name              | The model's part (`src/lib/ldraw/parts.ts`)      |
-   | ------- | --------------------------- | ------------------------------------------------ |
-   | 48      | SPIKE Medium Motor          | `spike-medium` (54696…)                          |
-   | 49      | SPIKE Large Motor           | `spike-large` (54675…, 69730…)                   |
-   | 65      | SPIKE Small Motor           | `spike-small` (68488…)                           |
-   | 61      | SPIKE Color Sensor          | `color` (37308…)                                 |
-   | 62      | SPIKE Ultrasonic Sensor     | `distance` (37316…)                              |
-   | 63      | SPIKE Prime Force Sensor    | `force` (37312…), the blocks' "touch sensor"     |
-   | 75, 76  | Technic Medium / Large Angular Motor | none: MatPilot knows no LDraw part for them |
+   | Type id | Pybricks' name                       | The model's part (`src/lib/ldraw/parts.ts`)  |
+   | ------- | ------------------------------------ | -------------------------------------------- |
+   | 48      | SPIKE Medium Motor                   | `spike-medium` (54696…)                      |
+   | 49      | SPIKE Large Motor                    | `spike-large` (54675…, 69730…)               |
+   | 65      | SPIKE Small Motor                    | `spike-small` (68488…)                       |
+   | 61      | SPIKE Color Sensor                   | `color` (37308…)                             |
+   | 62      | SPIKE Ultrasonic Sensor              | `distance` (37316…)                          |
+   | 63      | SPIKE Prime Force Sensor             | `force` (37312…), the blocks' "touch sensor" |
+   | 75, 76  | Technic Medium / Large Angular Motor | none: MatPilot knows no LDraw part for them  |
 
    So the hub tells a medium motor from a large one, and a colour sensor from a distance sensor.
    **Verified on hardware:** live values check 3 ("A and B 'large motor', C 'medium motor', D
    'colour sensor'…") passed on 2026-11-06 (SPIKE Prime, Pybricks v4.0.1, Chrome 156, macOS 27.0.1,
    the maintainer's report: [compatibility.md, Blocks results](../compatibility.md#blocks-results));
    not yet run on v4.1.3.
+
 2. **Which one of two of the same kind: no.** What a device tells the hub as it is plugged in is
    its type id, its modes, its speed and, on Powered Up devices, its firmware and hardware version
    ([lump.h#L182-L301][lump-cmds]), and `info()` gives the id and the modes only. None of these is
@@ -84,7 +85,7 @@ or pybricksdev v2.3.2, commit `65210a23f53cc62a4b32c0599eac398aeea0c282`, the co
    changes", passed in the same run of 2026-11-06 (v4.0.1).
 4. **A colour sensor's reflection: yes.** `reflection()` ([pb_type_pupdevices_colorsensor.c#L44-L51][color-reflection])
    in the mode `color()` uses too (cited in `hub-source.ts`). Coloured paper under the sensor
-   changed it in live values check 4 (2026-11-06, v4.0.1). **A hand held under a sensor of a
+   showed its colour and reflection in live values check 4 (2026-11-06, v4.0.1). **A hand held under a sensor of a
    lifted robot is not yet checked** (check 59 below). The distance sensor's `distance()` (2000
    when nothing is in range, [pb_type_pupdevices_ultrasonicsensor.c#L36-L39][distance]) and the
    force sensor's `pressed()` are read too.
@@ -106,9 +107,9 @@ or pybricksdev v2.3.2, commit `65210a23f53cc62a4b32c0599eac398aeea0c282`, the co
 - **The hub's telemetry**, new in protocol 1.7.0: a command to switch it on
   ([protocol.h#L209-L221][tel-command]), an event the hub sends ([protocol.h#L291-L299][tel-event])
   and a status flag ([protocol.h#L397-L402][tel-flag]). SPIKE Prime has it
-  ([pbsysconfig.h#L32][prime-tel]), and for each port it would report the device's type id and,
-  for a motor, its angle and speed ([port.c#L747-L787][tel-port], in the format of
-  [telemetry.h#L30-L53][tel-format]). Not used, for four reasons, each in the source:
+  ([pbsysconfig.h#L32][prime-tel]), and for each port it would report what is there: a motor's
+  type id, angle and speed, a colour sensor's readings ([port.c#L747-L863][tel-port], in the
+  format of [telemetry.h#L30-L53][tel-format]). Not used, for four reasons, each in the source:
   - the event is marked "@since Unreleased. Should not be considered final." ([protocol.h#L291-L299][tel-event]);
   - its format and its code are marked "All rights reserved", a "non-free component"
     ([telemetry.h#L1-L3][tel-licence], [telemetry.c#L1-L3][tel-code]), unlike the rest of Pybricks
@@ -201,8 +202,8 @@ Each with a recommendation and what else was weighed. The mockup shows the recom
     (`robot-from-model.ts` works it out from which way each motor's shaft points).
   - B. Ask "turn it forward" and compare the sign of the angle with the model's turned-round motor
     (a `Motor` counts clockwise as positive unless told otherwise, [pb_type_motor.c#L82][motor-dir],
-    clockwise as seen looking at the shaft, as `robot-from-model.ts` cites): a child who turns it backward would get a wrong warning
-    about a model that is right. Possible later (question 3).
+    clockwise as seen looking at the shaft, as `robot-from-model.ts` cites): a child who turns it
+    backward would get a wrong warning about a model that is right. Possible later (question 3).
 - **D6. Mismatches: said, never filled in silently.** _Recommended: A._
   - **A.** The panel ends on a result list, one row per device of the model, each with its port and
     how it was found: "the only medium motor", "you turned it", "the one left". A row whose port
@@ -233,8 +234,8 @@ Each with a recommendation and what else was weighed. The mockup shows the recom
     port and each sensor's port. `applyModel` puts them in the robot profile as today, and
     `robotRecord` keeps them in this browser and in `.matpilot-robot.json`, whose version stays 2.
     A moving part on the port of a motor whose port changed moves with it (MatPilot's claw robot
-    already follows Motor 1's port, `courseClawMoving`; for other models the dialog now does the
-    same). Nothing records that the hub filled them in: it is a moment, not a property of the
+    already follows Motor 1's port, `courseClawMoving`; for other models the dialog would do the
+    same, a new rule in 24b). Nothing records that the hub filled them in: it is a moment, not a property of the
     robot.
   - B. A `portsCheckedOn: "2026-12-19"` field: a new file version for a fact that is stale as soon
     as a cable moves.
@@ -307,13 +308,13 @@ program running on the hub, a lost link).
 
 ## Steps
 
-| Step | What                                                                                                                                                                         | Status                     |
-| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| 24a  | `src/lib/robots/hub-ports.ts` and its tests: the classes, the match, the steps' reducer (thresholds, more than one moved, 20 s, a lost link), the result rows, the new choices | after the maintainer's OK  |
-| 24b  | `useHubPorts`, `HubPortsPanel` in the model dialog, the moving parts following their motor, English and Thai, the Docs' Robots page (English and Thai) and its pictures retaken | after 24a                  |
-| 24c  | `scripts/e2e/robots_hub_ports.py` with a pretend hub: the claw robot's flow, each mismatch, a program running, a lost link, Thai, a phone's width                              | with 24b                   |
-| 24d  | Checks 56 to 66 below on a SPIKE Prime hub, over Bluetooth and USB; the thresholds set from checks 57 and 59                                                                  | the maintainer's           |
-| 24e  | Optional: the panel on the Robots page for any robot (D2 B); the Blocks page linking to it when the hub's ports differ (question 5); the direction check (D5 B)               | if the maintainer asks     |
+| Step | What                                                                                                                                                                            | Status                    |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| 24a  | `src/lib/robots/hub-ports.ts` and its tests: the classes, the match, the steps' reducer (thresholds, more than one moved, 20 s, a lost link), the result rows, the new choices  | after the maintainer's OK |
+| 24b  | `useHubPorts`, `HubPortsPanel` in the model dialog, the moving parts following their motor, English and Thai, the Docs' Robots page (English and Thai) and its pictures retaken | after 24a                 |
+| 24c  | `scripts/e2e/robots_hub_ports.py` with a pretend hub: the claw robot's flow, each mismatch, a program running, a lost link, Thai, a phone's width                               | with 24b                  |
+| 24d  | Checks 56 to 66 below on a SPIKE Prime hub, over Bluetooth and USB; the thresholds set from checks 57 and 59                                                                    | the maintainer's          |
+| 24e  | Optional: the panel on the Robots page for any robot (D2 B); the Blocks page linking to it when the hub's ports differ (question 5); the direction check (D5 B)                 | if the maintainer asks    |
 
 ## Hardware checks (proposed, for docs/compatibility.md once built)
 
@@ -343,8 +344,9 @@ Bluetooth, then check 65 over USB. Note the browser and OS.
 63. **The robot's program first.** With the panel open, start the robot's program with the hub's
     button: does the panel wait and say so, and go on once the program is stopped? Did the page
     never stop the program itself?
-64. **A lost link** during "Turn the left wheel" (Bluetooth off on the computer): the panel says so;
-    within about 4 seconds the hub shows no program running; Connect again reads the ports again.
+64. **A lost link** during "Turn the left wheel" (Bluetooth off on the computer): the panel says so.
+    Wait 5 seconds (the reader ends itself after 4 without the page), then Connect again: is the
+    hub idle (no "a program is running"), and are the ports read again?
 65. **USB.** Checks 56, 57 and 59 again over the USB cable.
 66. **On the Blocks page.** After Use these numbers, a program for this robot offers Update; after
     it, the ports beside the Robot choice are the hub's, Run is not held back, and "move forward"
@@ -394,7 +396,7 @@ Bluetooth, then check 65 over USB. Note the browser and OS.
 [tel-event]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/include/pbio/protocol.h#L291-L299
 [tel-flag]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/include/pbio/protocol.h#L397-L402
 [prime-tel]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/platform/prime_hub_f4/pbsysconfig.h#L32
-[tel-port]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/src/port.c#L747-L787
+[tel-port]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/src/port.c#L747-L863
 [tel-format]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/include/pbsys/telemetry.h#L30-L53
 [tel-licence]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/include/pbsys/telemetry.h#L1-L3
 [pbio-mit]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/src/port.c#L1
