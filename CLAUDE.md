@@ -219,6 +219,11 @@ entry in [NOTICE](NOTICE).
     `blocks/simple-toolbox.ts`, `newSetupPort` in `blocks/toolbox.ts`; ADR 0016's amendment of
     2026-12-19): only the toolbox's flyouts may choose a port from the robot; opening, paste,
     Undo, Python read back and a hand-over keep a block's port (`blocks/sensor-ports.test.ts`).
+    After another robot is chosen, the page offers "Move these blocks to …'s ports?" beside the
+    ports, never moves them by itself, and not after No robot: each port to the new robot's port
+    for the same thing, only where certain (`robotPortMoves`, `blockPortMoves` in
+    `blocks/program-robot.ts`), every port field in every tab (`blocks/port-fields.ts`), as one
+    group of events (one Undo; ADR 0016, amendment "move the blocks to another robot's ports").
   - `src/lib/geometry/`: rectangles that may be turned, and inside/overlap tests (from
     lumduan/wro-2026), for robots and mats.
   - `src/lib/mats/`: mats ([ADR 0016](docs/adr/0016-robots-and-mats.md)): the mat, its areas and

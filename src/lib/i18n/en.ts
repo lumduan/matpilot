@@ -168,6 +168,13 @@ export const EN = {
   'blocks.ask.robotPorts': 'wheels: left {left}, right {right}',
   'blocks.ask.none': 'No robot (MatPilot’s default ports {left} and {right})',
   'blocks.ask.noneBlocks': 'No robot (ports {left} and {right}, from “set movement motors”)',
+  // Another robot chosen: move the blocks on the old robot's ports to the new one's, by what each
+  // port is for (ADR 0016, amendment of 2026-12-19; RobotPicker.tsx, editor.ts moveBlockPorts).
+  'blocks.move.ask': 'Move these blocks to {name}’s ports?',
+  'blocks.move.title':
+    'Blocks on the ports of “{old}” go to the ports “{name}” has for the same thing: {moves}. Other blocks keep their ports. Undo puts them back.',
+  'blocks.move.yes': 'Move',
+  'blocks.portsMoved': 'Moved {blocks} to the ports of the robot “{name}”.',
   // The controller pane (ControllerPanel.tsx).
   'blocks.pad.idle': 'Run the program: the controller moves here while it runs.',
   'blocks.pad.searching': 'Looking for the controller (the hub light blinks blue)…',

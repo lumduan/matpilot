@@ -249,6 +249,11 @@ export class FieldPort extends Blockly.FieldDropdown {
     return new FieldPort(typeof options.value === 'string' ? options.value : 'A', want);
   }
 
+  /** The kind of device the block wants on this port, or `null` when it does not say. */
+  deviceKind(): HintKind | null {
+    return this.want;
+  }
+
   protected override showEditor_(): void {
     const hints = getPortHints();
     const root = htmlEl('div', { class: 'mp-picker mp-port-picker' });

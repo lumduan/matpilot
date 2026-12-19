@@ -147,6 +147,11 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'blocks.ask.robotPorts': 'ล้อ: ซ้าย {left} ขวา {right}',
   'blocks.ask.none': 'ไม่เลือกหุ่นยนต์ (พอร์ตค่าเริ่มต้นของ MatPilot คือ {left} และ {right})',
   'blocks.ask.noneBlocks': 'ไม่เลือกหุ่นยนต์ (พอร์ต {left} และ {right} ตามบล็อก “ตั้งมอเตอร์ล้อ”)',
+  'blocks.move.ask': 'ย้ายบล็อกเหล่านี้ไปที่พอร์ตของ {name} ไหม',
+  'blocks.move.title':
+    'บล็อกที่อยู่บนพอร์ตของ “{old}” จะย้ายไปที่พอร์ตที่ “{name}” ใช้ทำสิ่งเดียวกัน: {moves} บล็อกอื่นยังใช้พอร์ตเดิม กดเลิกทำเพื่อย้ายกลับ',
+  'blocks.move.yes': 'ย้าย',
+  'blocks.portsMoved': 'ย้าย {blocks} ไปที่พอร์ตของหุ่นยนต์ “{name}” แล้ว',
   'blocks.pad.idle': 'รันโปรแกรม แล้วจอยจะขยับตามที่นี่ขณะโปรแกรมทำงาน',
   'blocks.pad.searching': 'กำลังหาจอย (ไฟของฮับกะพริบสีฟ้า)…',
   'blocks.pad.connected': 'เชื่อมต่อแล้ว (ไฟเขียวและมีเสียงบี๊บ) ลองโยกก้านโยกหรือกดปุ่มดู',

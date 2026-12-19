@@ -10,7 +10,10 @@
   [the amendment](#amendment-2026-12-18-the-robot-a-program-is-for-after-a-real-robot-drove-backward)).
   Amended 2026-12-19, the maintainer's ask: a sensor block the child adds takes its port from the
   program's robot (see
-  [the amendment](#amendment-2026-12-19-new-sensor-blocks-take-the-robots-ports))
+  [the amendment](#amendment-2026-12-19-new-sensor-blocks-take-the-robots-ports)). Amended again
+  the same day with the PR #289 follow-ups, approved by the maintainer as proposed: after another
+  robot is chosen, the page offers to move the blocks to the new robot's ports (see
+  [the amendment](#amendment-2026-12-19-move-the-blocks-to-another-robots-ports))
 - Date: 2026-11-07
 - Replaces: the one-line plan for milestone 7 ("Mat profiles with drag-and-drop objects") in
   [docs/roadmap.md](../roadmap.md)
@@ -175,7 +178,8 @@ The profile is the **contract** that the Mats page reads, and that a future part
   program has them (the page says so). Programs with no robot work as today. ➡️ They still run
   as before, but since 2026-12-18 the page shows their default ports as a warning, offers the
   robots, and asks before Run (the amendment of 2026-12-18). Since 2026-12-19 a sensor block the
-  child adds also takes its port from the robot (the amendment of 2026-12-19).
+  child adds also takes its port from the robot (the amendment of 2026-12-19), and after another
+  robot is chosen the page offers to move the blocks to its ports (the follow-up of that day).
 
 ### 5. Mats
 
@@ -806,6 +810,9 @@ in `src/lib/blocks/simple-toolbox.ts`, `src/lib/blocks/toolbox.ts` and
    every existing program is byte for byte what it was. Choosing another robot does **not**
    rewrite the blocks already in the program: their ports stay, and the summary underlines each
    one the new robot does not have; only blocks added after that take the new robot's ports.
+   ➡️ **Still true of the choice itself; since the follow-up of the same day** the page then
+   offers to move them, and moves them only when the child presses Move (the amendment
+   "move the blocks to another robot's ports", below).
 6. **Learn is left as it is.** A Learn level's editor has no categories, only the level's own
    blocks, which already name the course robot's fixed ports (`COURSE_PORTS`: colour C on the
    left, D on the right, the parking sensor F); a level's blocks and solutions, and so
@@ -825,6 +832,70 @@ and `src/lib/blocks/program-robot.test.ts` (the robot's sensors left to right, a
 `scripts/e2e/blocks_robot.py` adds colour, distance and touch blocks from the Sensors category,
 the search box and Movement with Robot 1 (the claw robot) chosen, and with No robot, in headless
 Chromium.
+
+## Amendment (2026-12-19): move the blocks to another robot's ports
+
+**The ask.** The first of three follow-ups the PR #289 work proposed (above: "Choosing another
+robot does **not** rewrite the blocks already in the program"), approved by the maintainer as
+proposed on 2026-12-19, "do them in order". A child who changes the program's robot, or moves a
+cable and changes the port on the Robots page, had to find every block on the old ports and change
+each one by hand; the ports line marked them, but nothing put them right.
+
+**Decisions** (approved by the maintainer as proposed by the PR #289 follow-ups; built in
+`src/lib/blocks/program-robot.ts` (`robotRoles`, `robotPortMoves`, `blockPortMoves`),
+`src/lib/blocks/port-fields.ts`, `src/lib/blocks/editor.ts` (`moveBlockPorts`),
+`src/components/blocks/RobotPicker.tsx` and `BlocksApp.tsx`):
+
+1. **Offered, never done by itself.** When the child chooses another robot for the program (the
+   Robot choice, or **Update** after the robot was changed on the Robots page) and blocks are on
+   the old robot's ports that the new robot has elsewhere, the ports line beside the Robot choice
+   asks "Move these blocks to Rover's ports?", with each move ("F → C, D → E"), **Move** and **Not
+   now**. Not now, opening another program, Start over and choosing No robot put the offer away.
+   Choosing a third robot while it waits offers the moves from the first robot's ports, where the
+   blocks still are.
+2. **By what each port is for, only where that is certain.** The left wheel's port to the new
+   robot's left wheel's, the right to the right; a sensor kind of which both robots have as many,
+   one to one from the robot's left to its right (`robotSensorPorts`; two or more only when each
+   robot's sit at different places from left to right, so the left one is known); the other motors
+   (a claw, an arm) by the same name on both robots, else the one to the one when each robot has
+   exactly one. Two colour sensors and one, or two motors each with other names, are not certain,
+   so they stay. A port whose device has no counterpart on the new robot stays as it is: the ports
+   line underlines it, as before. A port moves only when every block on it uses the old robot's
+   device there (a motor block on its claw's or a wheel's port, a colour block on its colour
+   sensor's): a colour block on the claw's port was never on the robot's device, so its port
+   stays; and a program whose robot was changed without moving its blocks, or moved and then
+   undone, is not offered moves from a robot its blocks were not made for. A move that would put
+   a block on a port another block keeps is left out, so two devices never end up on one port
+   (the claw robot's colour sensor F → C stays when a block keeps C).
+3. **Every block, in every tab, as one change.** Every field that names a port: a port picker
+   (the ⊕ motors' too), "set movement motors"'s two wheels, the Controller's motors (each keeps its
+   ↻ or ↺) and a detailed "set up" block's port. One press is one group of Blockly events, so one
+   Undo in a tab puts all of that tab's ports back; the notice "Moved 3 blocks to the ports of the
+   robot …" has **Undo** for every tab at once (each tab keeps its own history, ADR 0013).
+4. **Not offered after No robot.** _Why:_ with No robot a block's port is no robot's device: it is
+   the bench layout's (colour D, distance E, touch F), the port the hub reported that day, or a
+   port the child chose for a robot MatPilot was never told about, and nothing in the program says
+   which. The wheels are the only ports whose meaning is known (MatPilot's default, left A and
+   right B), but blocks name them only in "set movement motors", which is there to win over the
+   robot, or in a motor block, which may be an arm on A as well as a wheel. Any move would be a
+   guess, and a wrong one is worse than none: the ports line underlines every port the new robot
+   lacks, and each is one tap in the port picker to fix. A program also mostly leaves No robot
+   through the notice's **Use** and the question before Run, which sends the program at once.
+5. **Nothing else changes.** Choosing a robot still changes no block; a program nobody presses
+   Move on keeps its blocks, and its Python is byte for byte what it is for that robot. The rules
+   of the amendment above for opening, pasting, Undo and Redo, Python read back, the Mats page's
+   hand-over and Learn are unchanged.
+
+**Tests:** `src/lib/blocks/program-robot.test.ts` (what each port is for, a sensor's side, the
+moves from the claw robot to the course's and to robots wired otherwise, two and one of a kind,
+sensors level with each other, motors by name, the robot's own changed ports after Update, only
+a port whose blocks use the old robot's device there, and never onto a port another block
+keeps) and `src/lib/blocks/port-fields.test.ts` (every kind of
+port field read and moved in two tabs, one Undo per tab, the ⊕ motor's and the Controller's
+directions kept, the Python of the moved program, and the set-up blocks).
+`scripts/e2e/blocks_robot.py` (its `move_ports` step) chooses the course's claw robot for a
+program for Robot 1, presses Move and Undo, checks that going back to Robot 1 then offers
+nothing, Not now and No robot, in English and Thai, on a desktop and a phone's width.
 
 ## Consequences (as accepted)
 

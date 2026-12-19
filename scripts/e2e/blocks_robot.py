@@ -16,6 +16,10 @@ had No robot, so it drove on MatPilot's default ports (left A, right B), and the
   and touch blocks C (the port it leaves free), "line up on the line" from the search box F left
   and E right, and a colour sensor's "set up" block F; with No robot, the old D, E and F; blocks
   already in the program keep their ports when the robot changes;
+- another robot chosen offers to move the blocks on the old robot's ports (ADR 0016, amendment
+  "move the blocks to another robot's ports"): Robot 1 to the course's claw robot moves the claw
+  D → E and the colour sensors F → C and E → D only when Move is pressed, one Undo puts them back,
+  Not now keeps them, and nothing is offered after No robot;
 - Thai, and a phone's width with nothing scrolling sideways.
 
 Usage: blocks_robot.py http://127.0.0.1:3399   (CHROME names the browser; E2E_SHOTS=<dir> keeps
@@ -413,6 +417,104 @@ def sensor_ports(page):
     check("No robot: “line up on the line” takes C left and D right, as before", pair == ["C", "D"], json.dumps(pair))
 
 
+# The Learn course's claw robot, as the Robots page's example: wheels B (left) and A, the claw E,
+# colour C (left) and D (right), the parking sensor F (a distance sensor at its back).
+COURSE = robot("r-course", "Claw robot", "B", "A", motors=[("E", "claw")], sensors=[("C", 16), ("D", -16)])
+COURSE["sensors"].append({"type": "distance", "port": "F", "xMm": -90, "yMm": 0, "facing": "backward"})
+# A program for Robot 1: the claw on D, a colour block on F (its left sensor), "line up" F and E.
+CLAW_TABS = [{"name": "main", "workspace": {"blocks": {"languageVersion": 0, "blocks": [
+    {"type": "mp_program", "x": 40, "y": 40, "next": statements(
+        {"type": "mp_motor_run_for", "fields": {"PORT": "D", "DIRECTION": "CLOCKWISE", "UNIT": "ROTATIONS"}, "inputs": {"AMOUNT": num(1)}},
+        {"type": "mp_wait_until", "inputs": {"CONDITION": {"block": {"type": "mp_sensor_color_is", "fields": {"PORT": "F", "COLOR": "RED"}}}}},
+        {"type": "mp_line_up", "fields": {"DIRECTION": "FORWARD", "LEFT_PORT": "F", "RIGHT_PORT": "E"}},
+    )}]}}}]
+MOVE = dp.by_testid("robot-move")
+
+
+def block_ports(page):
+    """The ports of the program's claw, colour and "line up" blocks, as the browser keeps them."""
+    found = {b["type"]: b["fields"] for b in page.eval(SAVED_BLOCKS)}
+    return [found.get("mp_motor_run_for", {}).get("PORT"), found.get("mp_sensor_color_is", {}).get("PORT"),
+            found.get("mp_line_up", {}).get("LEFT_PORT"), found.get("mp_line_up", {}).get("RIGHT_PORT")]
+
+
+def python(page):
+    return page.eval("JSON.parse(localStorage.getItem('matpilot.blocks.python.v1')).files.map(f => f.code).join('\\n')")
+
+
+def move_ports(page):
+    """Another robot chosen: Move these blocks to its ports? (ADR 0016, amendment "move the blocks
+    to another robot's ports", the first of PR #289's follow-ups)."""
+    fresh(page, robots=library(CLAW, COURSE, ROVER, open_id="r-claw"), tabs=CLAW_TABS,
+          meta={"name": "Claw", "github": None, "robot": CLAW})
+    check("move: a program for Robot 1 keeps its robot, and nothing offers to move its blocks",
+          page.eval(f"{PICKER}.value") == "r-claw" and not page.eval(f"!!{MOVE}"))
+    blocks, code = sorted(json.dumps(b) for b in page.eval(SAVED_BLOCKS)), python(page)
+    choose(page, "r-course")
+    offer = page.eval(f"(() => {{ const m = {MOVE}; return m && {{ moves: m.dataset.moves, text: m.textContent }}; }})()")
+    check("move: choosing the course's claw robot offers to move the claw D → E, colour F → C and E → D",
+          offer and offer["moves"] == "DE ED FC" and "Move these blocks to Claw robot’s ports?" in offer["text"]
+          and "F → C" in offer["text"], json.dumps(offer))
+    check("move: choosing the robot changed no block, and the blocks' ports in the Python are the same",
+          sorted(json.dumps(b) for b in page.eval(SAVED_BLOCKS)) == blocks
+          and [line for line in python(page).splitlines() if "_PORT = Port." in line and "WHEEL" not in line]
+          == [line for line in code.splitlines() if "_PORT = Port." in line and "WHEEL" not in line])
+    shot(page, "a-en-desktop-move-offer")
+    page.click(dp.by_testid("robot-move-yes"))
+    page.wait(0.8)
+    check("move: Move puts the claw on E, the colour block on C and “line up” on C and D",
+          block_ports(page) == ["E", "C", "C", "D"], json.dumps(block_ports(page)))
+    notice = page.eval(f"{dp.by_testid('opened-notice')}?.textContent ?? ''")
+    check("move: the offer goes, and a notice says 3 blocks moved, with Undo",
+          not page.eval(f"!!{MOVE}") and "Moved 3 blocks to the ports of the robot “Claw robot”" in notice, notice)
+    check("move: the Python names the new ports", "Port.C" in python(page) and "= Port.F" not in python(page))
+    shot(page, "a-en-desktop-moved")
+    page.click(dp.by_testid("undo"))
+    page.wait(0.8)
+    check("move: one Undo puts every port back (D, F, F and E)", block_ports(page) == ["D", "F", "F", "E"],
+          json.dumps(block_ports(page)))
+    # Its blocks are on Robot 1's ports again: choosing Robot 1 back offers to move nothing.
+    choose(page, "r-claw")
+    check("move: back to Robot 1 after Undo, nothing is offered (its blocks are on its ports)",
+          not page.eval(f"!!{MOVE}"))
+    # Not now keeps every port.
+    choose(page, "r-course")
+    page.click(dp.by_testid("robot-move-dismiss"))
+    page.wait(0.4)
+    check("move: Not now puts the offer away and keeps every port",
+          not page.eval(f"!!{MOVE}") and block_ports(page) == ["D", "F", "F", "E"])
+    # From No robot: never offered.
+    choose(page, "")
+    check("move: nothing is offered when No robot is chosen", not page.eval(f"!!{MOVE}"))
+    choose(page, "r-claw")
+    check("move: nor after No robot, whose ports are no robot's", not page.eval(f"!!{MOVE}"))
+    # Thai, and a phone's width.
+    for locale in ("en", "th"):
+        for width, height, where in ((dp.WIDTH, dp.HEIGHT, "desktop"), (390, 844, "phone")):
+            if locale == "en" and where == "desktop":
+                continue
+            size(page, width, height)
+            fresh(page, robots=library(CLAW, COURSE, open_id="r-claw"), tabs=CLAW_TABS,
+                  meta={"name": "Claw", "github": None, "robot": CLAW}, locale=locale)
+            choose(page, "r-course")
+            box = page.rect(MOVE)
+            wide = page.eval("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+            text = page.eval(f"{MOVE}?.textContent ?? ''")
+            check(f"move, {locale}, {where}: the offer shows, on screen, nothing scrolls sideways",
+                  box and box[0] >= 0 and box[0] + box[2] <= width and wide <= 0
+                  and (locale == "en" or "ย้ายบล็อกเหล่านี้ไปที่พอร์ตของ Claw robot ไหม" in text), f"{box} {wide} {text}")
+            if where == "phone":
+                page.eval(f"{MOVE}.scrollIntoView({{ block: 'center' }})")
+                page.wait(0.3)
+            shot(page, f"a-{locale}-{where}-move-offer")
+            page.click(dp.by_testid("robot-move-yes"))
+            page.wait(0.8)
+            check(f"move, {locale}, {where}: Move moves them", block_ports(page) == ["E", "C", "C", "D"],
+                  json.dumps(block_ports(page)))
+            shot(page, f"a-{locale}-{where}-moved")
+    size(page, dp.WIDTH, dp.HEIGHT)
+
+
 def thai_and_phone(page):
     # Thai, desktop: the ports, the notice and the question in Thai.
     fresh(page, robots=library(CLAW, ROVER, open_id="r-claw"), tabs=MOVE_TABS,
@@ -475,7 +577,8 @@ def main():
         page = dp.Page(json.loads(urllib.request.urlopen(request, timeout=10).read())["webSocketDebuggerUrl"])
         with open(os.path.join(HERE, "fake_usb_hub.js"), encoding="utf-8") as handle:
             page.send("Page.addScriptToEvaluateOnNewDocument", {"source": handle.read()})
-        for step in (new_program, no_robot, run_question, start_over_and_load, model_dialog, sensor_ports, thai_and_phone):
+        for step in (new_program, no_robot, run_question, start_over_and_load, model_dialog, sensor_ports, move_ports,
+                     thai_and_phone):
             try:
                 step(page)
             except Exception as error:  # noqa: BLE001 — a step that cannot go on fails, the others still run
