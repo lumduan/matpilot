@@ -787,7 +787,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
     'เซนเซอร์อัลตราโซนิก (Ultrasonic Sensor) ที่พอร์ต E ลองขยับมือเข้าหาเซนเซอร์ ระยะเป็นมิลลิเมตร',
   'program.example.sensors.title': 'แสงสะท้อนของสีและแรงกด (พอร์ต D, F)',
   'program.example.sensors.description':
-    'เซนเซอร์สี (Color Sensor) ที่พอร์ต D เซนเซอร์แรงกด (Force Sensor) ที่พอร์ต F วาดกราฟแสงสะท้อน (%) และแรงกด (N)',
+    'เซนเซอร์สี (Color Sensor) ที่พอร์ต D เซนเซอร์สัมผัส (Force Sensor) ที่พอร์ต F วาดกราฟแสงสะท้อน (%) และแรงกด (N)',
   'program.example.xbox-check.title': 'ตรวจจอย Xbox (ไม่ใช้มอเตอร์)',
   'program.example.xbox-check.description':
     'ไม่ต้องเสียบอะไร เปิดจอย แล้วกดปุ่มจับคู่ (pair) ค้างไว้จนโลโก้ Xbox กะพริบเร็ว แล้วกด Run ระหว่างค้นหา ไฟของฮับเป็นสีน้ำเงิน และไฟแถวบนสุดติด เมื่อเชื่อมต่อแล้วไฟเป็นสีเขียว และมีไฟ 1 ดวงขยับตามก้านโยกซ้าย กด Menu เพื่อจบ',
@@ -1075,7 +1075,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'robots.used.aMotor': 'มอเตอร์ตัวหนึ่ง',
   'robots.used.color': 'เซนเซอร์สี',
   'robots.used.distance': 'เซนเซอร์วัดระยะ',
-  'robots.used.force': 'เซนเซอร์แรงกด',
+  'robots.used.force': 'เซนเซอร์สัมผัส',
   'robots.file.notJson': 'ไฟล์นี้ไม่ใช่หุ่นยนต์ของ MatPilot (ไม่ใช่ JSON)',
   'robots.file.notRobot': 'ไฟล์นี้ไม่ใช่หุ่นยนต์ของ MatPilot',
   'robots.file.newer': 'หุ่นยนต์ตัวนี้บันทึกจาก MatPilot รุ่นที่ใหม่กว่า โหลดหน้านี้ใหม่เพื่ออัปเดต แล้วลองอีกครั้ง',
@@ -1814,7 +1814,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'model.part.small': 'มอเตอร์เล็ก',
   'model.part.colour': 'เซนเซอร์สี',
   'model.part.distance': 'เซนเซอร์วัดระยะ',
-  'model.part.force': 'เซนเซอร์แรงกด',
+  'model.part.force': 'เซนเซอร์สัมผัส',
   'model.part.wheel': 'ล้อ',
   'model.part.wheel56': 'ล้อ 56 มม.',
   'model.part.wheel88': 'ล้อ 88 มม.',
