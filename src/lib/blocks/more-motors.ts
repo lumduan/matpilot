@@ -17,8 +17,9 @@ import { ADD_PICTURE, REMOVE_PICTURE } from './functions';
 import { blockText } from './language';
 import { PORTS, type PortName } from './pybricks';
 import { MORE_MOTORS_MUTATOR, ROTATION_OPTIONS } from './simple-definitions';
-import { defaultMotorPorts, wheelPortsOf } from './simple-toolbox';
-import { programTabsOf } from './tabs';
+import { robotPorts } from './program-robot';
+import { newMotorPorts, wheelPortsOf } from './simple-toolbox';
+import { programTabsOf, tabActionsOf } from './tabs';
 
 /** A hub has six ports. */
 export const MAX_MOTORS = PORTS.length;
@@ -109,9 +110,11 @@ function moreOf(block: MotorsBlock): MoreMotor[] {
 }
 
 /**
- * The port for a motor ⊕ adds: a motor the hub sees, then a free port, the ones after the block's
- * last motor first (C, then D), never a wheel of the program's robot or a port the block already
- * has, if another port is left.
+ * The port for a motor ⊕ adds: with a robot, its motor that is not a wheel (its claw) when the
+ * block does not have it yet (ADR 0016, amendment "new motor blocks take the robot's ports"); then
+ * a motor the hub sees, then a free port, the ones after the block's last motor first (C, then D),
+ * the robot's other devices last; never a wheel of the program or a port the block already has,
+ * if another port is left.
  */
 export function nextMotorPort(block: Blockly.Block): PortName {
   const motors = motorsOf(block).filter((motor) => PORTS.includes(motor.port));
@@ -122,9 +125,18 @@ export function nextMotorPort(block: Blockly.Block): PortName {
   const hints = getPortHints();
   const last = PORTS.indexOf(motors.at(-1)?.port ?? PORTS[0]!);
   const after = (port: PortName) => (PORTS.indexOf(port) - last + PORTS.length) % PORTS.length;
-  const best = defaultMotorPorts({ hints, movement: wheelPortsOf(blocks) }, PORTS.length)
+  // The program's robot; none in a Learn level (./tabs.ts, `programRobot`).
+  const robot = tabActionsOf(block.workspace)?.programRobot?.() ?? null;
+  const own = new Set<PortName>(robot?.motors.map((motor) => motor.port) ?? []);
+  const devices = new Set<PortName>(robot ? robotPorts(robot) : []);
+  // Its claw first, its other devices last; without a robot every port ranks the same.
+  const rank = (port: PortName) => (own.has(port) ? 0 : devices.has(port) ? 2 : 1);
+  const state = { hints, movement: wheelPortsOf(blocks, robot), robot };
+  const best = newMotorPorts(state, PORTS.length)
     .filter((port) => !used.has(port))
     .sort((a, b) => {
+      const mine = rank(a) - rank(b);
+      if (mine !== 0) return mine;
       const seen = Number(hints[b]?.kind === 'motor') - Number(hints[a]?.kind === 'motor');
       return seen !== 0 ? seen : after(a) - after(b);
     });

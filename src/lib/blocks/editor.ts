@@ -321,7 +321,7 @@ function simpleToolboxState(
   const blocks = programTabsOf(workspace).flatMap((tab) =>
     tab.workspace.getAllBlocks(false).filter((block) => block.isEnabled()),
   );
-  return { hints: getPortHints(), movement: wheelPortsOf(blocks), robot };
+  return { hints: getPortHints(), movement: wheelPortsOf(blocks, robot), robot };
 }
 
 /** In other tabs, devices are set up in main; the Setup category says so. */
@@ -535,6 +535,12 @@ export function createEditor(options: EditorOptions): EditorHandle {
   };
 
   const actions = {
+    /**
+     * The program's robot, from which ⊕ on a motor block takes the next motor (ADR 0016,
+     * amendment "new motor blocks take the robot's ports"); none in a Learn level, whose blocks
+     * are left as they are (amendment of 2026-12-19, decision 6).
+     */
+    programRobot: () => (options.toolbox ? null : meta.robot),
     moveToTab(block: Blockly.Block, tabId: string) {
       const from = tabs.find((tab) => tab.workspace === block.workspace);
       const to = tabs.find((tab) => tab.id === tabId);

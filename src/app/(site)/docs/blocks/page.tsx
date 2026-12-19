@@ -524,6 +524,12 @@ export default function BlocksDocs() {
             already in the program keep their ports, also when you choose another robot.
           </li>
           <li>
+            A motor block you add takes the robot’s motor that is not a wheel, such as its claw,
+            else a port the robot leaves free, and never one of its wheels. <strong>⊕</strong> on a
+            motor block adds the claw too, if the block does not have it yet. A new “set movement
+            motors” block starts on the robot’s wheels.
+          </li>
+          <li>
             Chose another robot? When blocks are on the old robot’s ports, beside the ports the page
             asks <strong>Move these blocks to …’s ports?</strong> and shows each move, such as F →
             C. <strong>Move</strong> puts each block on the new robot’s port for the same thing: the

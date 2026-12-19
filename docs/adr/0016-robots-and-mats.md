@@ -13,7 +13,9 @@
   [the amendment](#amendment-2026-12-19-new-sensor-blocks-take-the-robots-ports)). Amended again
   the same day with the PR #289 follow-ups, approved by the maintainer as proposed: after another
   robot is chosen, the page offers to move the blocks to the new robot's ports (see
-  [the amendment](#amendment-2026-12-19-move-the-blocks-to-another-robots-ports))
+  [the amendment](#amendment-2026-12-19-move-the-blocks-to-another-robots-ports)), and a new
+  motor block takes the robot's claw, never a wheel (see
+  [the amendment](#amendment-2026-12-19-new-motor-blocks-take-the-robots-ports))
 - Date: 2026-11-07
 - Replaces: the one-line plan for milestone 7 ("Mat profiles with drag-and-drop objects") in
   [docs/roadmap.md](../roadmap.md)
@@ -179,7 +181,8 @@ The profile is the **contract** that the Mats page reads, and that a future part
   as before, but since 2026-12-18 the page shows their default ports as a warning, offers the
   robots, and asks before Run (the amendment of 2026-12-18). Since 2026-12-19 a sensor block the
   child adds also takes its port from the robot (the amendment of 2026-12-19), and after another
-  robot is chosen the page offers to move the blocks to its ports (the follow-up of that day).
+  robot is chosen the page offers to move the blocks to its ports (the follow-up of that day); a
+  new motor block takes the robot's claw, never a wheel (the second follow-up).
 
 ### 5. Mats
 
@@ -819,7 +822,9 @@ in `src/lib/blocks/simple-toolbox.ts`, `src/lib/blocks/toolbox.ts` and
    `levels.test.ts` and `offered.test.ts`, do not change.
 7. **Motors are not part of it.** A new motor block still takes a motor the hub sees that is not a
    wheel, else a free port; the same rule could give it the robot's moving part's motor (the claw
-   on D), but that is a separate decision, not made here.
+   on D), but that is a separate decision, not made here. ➡️ **Made the same day:** a new motor
+   block takes the robot's claw first, never a wheel (the amendment "new motor blocks take the
+   robot's ports", below).
 
 **Not built:** the port picker naming the robot's devices ("F: left colour sensor"); it names
 what the hub reports, as before.
@@ -896,6 +901,58 @@ directions kept, the Python of the moved program, and the set-up blocks).
 `scripts/e2e/blocks_robot.py` (its `move_ports` step) chooses the course's claw robot for a
 program for Robot 1, presses Move and Undo, checks that going back to Robot 1 then offers
 nothing, Not now and No robot, in English and Thai, on a desktop and a phone's width.
+
+## Amendment (2026-12-19): new motor blocks take the robot's ports
+
+**The ask.** The second of the PR #289 follow-ups (decision 7 of the amendment "new sensor blocks
+take the robot's ports": "Motors are not part of it"), approved by the maintainer as proposed on
+2026-12-19. With a robot chosen and no drive block in the program, a new single-motor block took
+A, which is the claw robot's **right wheel**; with drive blocks it avoided A and B (the
+generator's default without a robot), not the robot's real wheels, so on a robot wired C and D it
+took C, a wheel. A motor block on a wheel's port turns that wheel: a block meant for the claw
+turned the robot's right wheel instead.
+
+**Decisions** (approved by the maintainer as proposed by the PR #289 follow-ups; built in
+`src/lib/blocks/simple-toolbox.ts` (`newMotorPorts`), `src/lib/blocks/toolbox.ts`
+(`newSetupPort`), `src/lib/blocks/more-motors.ts` (`nextMotorPort`) and
+`src/lib/blocks/tabs.ts` (`TabActions.programRobot`)):
+
+1. **A new motor block takes the robot's other motor first.** Every block with a motor's port that
+   the child adds from the toolbox (the Motors category, the Controller's motor blocks, a detailed
+   motor's "set up" block; the search box and the touch sheet show the same blocks): the robot's
+   motor that is not a drive wheel (its moving part: the claw on D on the claw robot), the first
+   on the Robots page's list; else a motor the hub sees on a port that is none of the robot's
+   devices; else a port that is none of the robot's devices and where the hub sees nothing else;
+   never a drive wheel. A robot that uses every port but its wheels gives a port that is not a
+   wheel. The Controller's two-motor block takes the first two (on the claw robot D, then C).
+2. **The wheels are the robot's.** With a robot, the program's wheels are its "set movement
+   motors" block's, else the robot's, whether or not a block drives (the generator's rule, D4),
+   and a new motor block avoids both. A new "set movement motors" block starts on the robot's
+   wheels (left B, right A on the claw robot), where before it started on A and B.
+3. **⊕ takes the next suitable port.** ⊕ on "run for", "start" and "stop" adds the robot's other
+   motor that the block does not have yet, else a port as in 1 (a motor the hub sees, then a free
+   port, the ones after the block's last motor first), never a wheel. It reads the program's robot
+   through the tab's link to the editor (`programRobot`), which a Learn level's editor leaves
+   empty: a Learn level is left as it is (decision 6 above).
+4. **No robot: as before.** Without a robot, a new motor block takes a motor the hub sees that is
+   not a wheel, else a free port that is not a wheel (A and B when a block drives, from "set
+   movement motors" when the program has one); "set movement motors" starts on the hub's first two
+   motors, else A and B.
+5. **Nothing else changes a port.** As for the sensors (decision 5 above): only the toolbox's
+   flyouts, and ⊕ on a block when it is pressed, choose a motor's port; a program that is opened,
+   pasted, undone, read back from Python or handed over keeps its blocks' ports, and its Python is
+   byte for byte what it was.
+
+This replaces decision 7 above ("Motors are not part of it").
+
+**Tests:** `src/lib/blocks/motor-ports.test.ts` (the claw robot's claw D, then the free C, never
+a wheel; a robot wired C and D; a robot with no other motor; a robot that uses every port; two
+other motors; the hub's report against the robot's; no robot; "set movement motors" on the robot's
+wheels; the Controller's motor and two motors; the detailed motor "set up" block; ⊕ on the claw
+robot, on a robot without one, and with no robot; a program opened, pasted and read back keeps its
+motors; only the toolbox and ⊕ choose a motor's port from the robot).
+`scripts/e2e/blocks_robot.py` (its `motor_ports` step) adds motor blocks from Motors, the
+Controller, the search box and Setup, ⊕, and "set movement motors" with Robot 1 and with No robot.
 
 ## Consequences (as accepted)
 
