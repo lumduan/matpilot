@@ -6,8 +6,8 @@
   20d: ➡️ 20a and 20b built 2026-12-16, together ("As built (20a and 20b)", under Steps); 20c the
   same day (ADR 0034, "As built"; the video's id goes on the list once it is public), and 20d
   (the Docs' Learn page, `scripts/e2e/learn_projects.py`). ➡️ Project 2, "Don't hit the car
-  ahead", built 2026-12-19: its robot (PR #301, "As built: project 2's robot") and its levels
-  ("As built: project 2's levels"). Proposed the same day, for the maintainer to decide D1 to D9. Written on the
+  ahead", built 2026-12-19: its robot (PR #301, "As built: project 2's robot") and its levels (PR #302,
+  "As built: project 2's levels"). Proposed the same day, for the maintainer to decide D1 to D9. Written on the
   maintainer's accepted plan for a second YouTube series, the "tech clips" (2026-12-15: "อ่านแล้ว
   ok เลย", "read it, OK"), whose decision 3 says: "The levels: a Projects place in Learn. Its ADR
   comes next." A static mockup of the recommended options (the Learn map, a project's page and a
