@@ -25,7 +25,11 @@ function loadRobot(kind: CourseRobotKind) {
   if (!read) throw new Error(`${file} could not be read.`);
   return read.robot;
 }
-const ROBOTS = { claw: loadRobot('claw'), parking: loadRobot('parking') };
+const ROBOTS = {
+  claw: loadRobot('claw'),
+  parking: loadRobot('parking'),
+  cruise: loadRobot('cruise'),
+};
 
 const opened: Blockly.Workspace[] = [];
 beforeAll(() => registerBlocks());

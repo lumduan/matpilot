@@ -200,7 +200,8 @@ of 2026-12-13: "no obstacle = any route passes; to force a route add obstacles o
   - **C. The rule: each project names one of the course's robots** (`Level.robot`, already there).
     A new kind is added only when a project needs a sensor the course robots lack: episode 2,
     "don't hit the car ahead", needs a distance sensor looking forward, and the parking robot's
-    looks back.
+    looks back. ➡️ Added 2026-12-19, as the maintainer decided for episode 2: the third course
+    robot, `'cruise'` (see "As built: project 2's robot", under Steps).
 - **D7. The real robot.** _Recommended: A._
   - **A. Each project ends with a guide level, "… for real"**, as the course's real-robot guides
     do. Build or check the robot (unit 0's steps), lay a line of black tape, run the challenge's
@@ -335,6 +336,51 @@ version of each level's mat; numbers the episode's script can quote, written als
   gap, or zig-zag), nor the two-way rule at ±10 to ±50. Driving straight while C reads more than
   90 crosses it with gains of 1 to 2 (0.8 loses the line after the right bend); with 85 or 95 in
   place of 90, 1.2 to 1.5 pass.
+
+### As built: project 2's robot (2026-12-19)
+
+Episode 2, "Don't hit the car ahead", needs a distance sensor looking forward (D6 C). The
+maintainer decided on 2026-12-19, as recommended: **a third course robot, the claw robot with the
+distance sensor at its front**, as unit 12's parking robot is the claw robot with the sensor at its
+back.
+
+- **The model:** `src/lib/ldraw/fixtures/claw-bot-cruise.ldr`, claw-bot.ldr line for line, then
+  one build step of three parts: two pins into the claw motor's left side at its front end, one
+  above the other, and the distance sensor on them by the two holes of its right side, looking
+  forward, its cable in port F. The claw motor's left face has four free holes there (two rows of
+  two), and the sensor's side holes are 40 LDU (16 mm) apart, one above the other, as that face's
+  are. The site serves it at `/vendor/learn/claw-bot-cruise.ldr` (`scripts/vendor-assets.mjs`).
+- **In code:** `CourseRobotKind` is `'claw' | 'parking' | 'cruise'`, and a project level says
+  `robot: 'cruise'` (`course-robot.ts`, `CRUISE_ROBOT_URL`). It is read the right way round
+  (`turned: false`): its distance sensor looks where its colour sensors are.
+- **The port is F, as the parking sensor's.** `readCourseRobot` gives any distance sensor
+  `COURSE_PORTS.distance`, F, and a robot has one distance sensor, at its back or at its front, so
+  the blocks that name F (unit 12's, and the toolbox's `newSensorPort`) work on either, and F
+  clashes with none of the course's ports (B and A the wheels, E the claw, C and D the colour
+  sensors).
+- **Where the sensor sits:** its eyes 91.6 mm ahead of the wheels' axle, at the robot's front
+  (the claw's fingertips reach as far), 32 mm left of the middle and 84 mm up; the sensor itself
+  from 4 mm to 60 mm left of the middle, 72 to 96 mm up. Seen from above the robot's outline is the
+  claw robot's (−92 to 91.6 mm along, ±63 mm across), so what the sensor reads is the gap ahead of
+  the robot's front.
+- **Checked** (`src/lib/ldraw/cruise-build.test.ts`, by the LDraw library's holes as
+  `parking-build.test.ts` and `claw-build.test.ts` check theirs): the file is claw-bot.ldr plus
+  that step; the sensor is held on two pins, each half in the claw motor and half in the sensor,
+  one above the other, so it cannot swing; it touches no other part; nothing of the robot, and
+  neither finger anywhere in the claw motor's turn from −60° to 60° (wide open to closed on
+  nothing), is inside a cone of 30° each way ahead of its eyes (an estimate on the wide side:
+  LEGO publishes no beam width; the fingers are 8 to 16 mm up, the eyes 84 mm); and the robot
+  still stands on its wheels and its ball caster. The sensor's 34 g move the robot's weight
+  forward, from 20.4 mm behind the axle to 13.8 mm (506 g in all), and a stop tips it forward onto
+  the claw's fingers only when slowing faster than about 2.5 m/s², 3.4 times the drive base's own
+  733 mm/s² (the claw robot's was 3.8 m/s²).
+- **Not checked on a real robot.** The sensor's height (84 mm) sees a box or another claw robot
+  (its hub's back is 64 to 96 mm up), but not something lower than about 70 mm. A real `brake()`
+  from full speed may stop faster than 2.5 m/s² and tip the robot forward onto its fingers for a
+  moment: the reason, on the real robot too, to slow down before stopping.
+- ADR 0022's unit 12 (2026-12-05) said the claw robot had "no free place for a sensor in front";
+  the claw robot as it is now (its claw rebuilt from the SPIKE Prime set's parts on 2026-12-17)
+  has one, above the claw.
 
 ## How it fits together
 
