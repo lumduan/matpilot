@@ -158,6 +158,7 @@ export function modelChanges(
       now: robot.drive.mirrored,
       next: next.drive.mirrored,
     },
+    { label: 'Drive motors', now: robot.drive.motor, next: next.drive.motor },
     { label: 'Other motors', now: String(robot.motors.length), next: String(next.motors.length) },
     { label: 'Sensors', now: String(robot.sensors.length), next: String(next.sensors.length) },
     {

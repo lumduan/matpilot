@@ -206,7 +206,9 @@ entry in [NOTICE](NOTICE).
     model's motors and sensors is on which of the hub's ports (`hub-ports.ts`,
     [ADR 0037](docs/adr/0037-ports-from-the-hub.md): the classes, the match, the steps as a
     reducer given each live values reading and the time, the result rows and the new choices;
-    it only watches the readings, never writes to the hub). Frames: ROBOT
+    it only watches the readings, never writes to the hub; the LEGO model dialog's Fill in from
+    the hub… is `src/components/robots/HubPortsPanel.tsx` through `useHubPorts`, with
+    `scripts/e2e/robots_hub_ports.py` and its pretend hub `fake_ports_hub.js`). Frames: ROBOT
     (origin between the drive wheels, +x forward, +y left) and MAT (origin bottom-left, +x right,
     +y up), counter-clockwise positive; Pybricks turns clockwise positive, so negate at the
     boundary. A program keeps a copy of its robot in its meta (`blocks/program-meta.ts`), and
@@ -475,7 +477,7 @@ entry in [NOTICE](NOTICE).
   values in `useLiveDevices`, the block editor in `useBlocksEditor`, blocks handed over from the
   Mats page in `useIncomingBlocks`, the LDraw parts' sizes in `useLdrawBoxes`, editing a tab's Python in
   `usePythonEditing`, GitHub in `useGitHub`, the AI helper in `useAiHelper`, the robots in
-  `useRobots`, the mats in `useMats`, a run on a mat in `useMatRun`, the Path tab's moves in
+  `useRobots`, a robot's ports from the hub in `useHubPorts` (ADR 0037), the mats in `useMats`, a run on a mat in `useMatRun`, the Path tab's moves in
   `useMatPath`, a Learn level in `useLearn` and `useLevelEditor`, its Watch how to pass in `useWatchToPass`, a unit's lesson clip in `useLessonPlayer`, recording a drive with a controller plugged into
   the computer in `useGamepad`, the levels made on the Learn pages in `useOwnLevels`, MatPilot on this device (installing, the
   offline copy, a new version) in `useOffline`, the sound switches in `useSoundSettings`, light or
