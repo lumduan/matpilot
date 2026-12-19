@@ -344,7 +344,9 @@ entry in [NOTICE](NOTICE).
     read; a level's place, `placeOf`, and its number, "4-2" or "P1-2"), each project's words and
     levels in `projects/<project>.ts`, its Thai in `texts/th/<project>.json` (the project's words
     under its id, with a fingerprint, beside its levels'). **A project's levels are held to every
-    rule a course level is, and counted apart from the course:** `LEVELS` stays the course's (the
+    rule a course level is, and counted apart from the course:** project 2 (`adaptive-cruise.ts`,
+    on the cruise robot) has two goals of its own, `stop-gently` and `keep-gap`, checked in
+    `check.ts` (`stopsOf`, `widestGap`; `follow.test.ts`). `LEVELS` stays the course's (the
     README's counts, the map's Start and Carry on, the units' certificates); a project has its own
     Start, "x of 5" and certificate. A project is listed only with its levels; a project's address
     and its levels' ids never change once a video's description carries them, and no level is
