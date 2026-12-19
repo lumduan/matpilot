@@ -10,6 +10,8 @@ import type { BlockState } from './program';
  * look for in the picture.
  */
 const IDEAS: readonly (readonly [readonly string[], string])[] = [
+  // Project 2 (ADR 0033): the speed worked out from the distance sensor's reading.
+  [['mp_sensor_distance'], 'speed by the gap'],
   // Projects (ADR 0033): steering by how far off, worked out from the reflection.
   [['math_arithmetic'], 'how far off'],
   [['mp_sensor_reflection'], 'reflection'],
@@ -47,5 +49,8 @@ function blockTypes(blocks: readonly BlockState[]): Set<string> {
 /** The idea a level teaches, in two or three words, for its picture on the map. */
 export function levelIdea(level: Level): string {
   const types = blockTypes([...level.solution, ...(level.solutionDefines ?? level.defines ?? [])]);
-  return IDEAS.find(([names]) => names.some((name) => types.has(name)))?.[1] ?? 'move and turn';
+  const idea =
+    IDEAS.find(([names]) => names.some((name) => types.has(name)))?.[1] ?? 'move and turn';
+  // The cruise robot's distance sensor looks forward, not back as unit 12's parking sensor does.
+  return idea === 'parking sensor' && level.robot === 'cruise' ? 'distance sensor' : idea;
 }

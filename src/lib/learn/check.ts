@@ -3,7 +3,7 @@
  * robot ended and how it was turned, where every parcel ended, what it touched, and the program's
  * blocks. Each goal says, in a child's words, what happened, so a failed run says what to fix.
  */
-import { contains, overlaps, rectCorners, type Polygon } from '../geometry/rect';
+import { contains, gapBetween, overlaps, rectCorners, type Polygon } from '../geometry/rect';
 import type { SimResult } from '../sim/runner';
 import type { Frame, SimContact } from '../sim/engine';
 import type { TeamResult } from '../sim/team';
@@ -246,6 +246,52 @@ export function visitReached(visits: readonly Visit[], from: number, to: number)
   return visits.some(({ at }) => at !== null && from < at && at <= to);
 }
 
+/** Slower than this between two frames, mm/s, the robot counts as standing still. */
+const STANDING_MM_S = 1;
+/** How far back a stop looks for the speed it stopped from, ms: two of the run's frames. */
+const BEFORE_STOP_MS = 40;
+
+/** The robot's middle's speed between each frame and the one before, mm/s, at the later's time. */
+function speedsOf(frames: readonly Frame[]): { readonly t: number; readonly mmS: number }[] {
+  return frames.slice(1).flatMap((frame, i) => {
+    const before = frames[i]!;
+    const seconds = (frame.t - before.t) / 1000;
+    if (seconds <= 0) return [];
+    const mm = Math.hypot(frame.pose.xMm - before.pose.xMm, frame.pose.yMm - before.pose.yMm);
+    return [{ t: frame.t, mmS: mm / seconds }];
+  });
+}
+
+/**
+ * Each time the robot stopped, the `stop-gently` goal's rule (ADR 0033, project 2): when, ms, and
+ * how fast it was going just before, mm/s (the fastest of the run's frames in the 40 ms before).
+ * A stop is a frame where it stands still after one where it moved; when the program ended by
+ * itself while the robot was moving, its end stopped the robot (the program's `finally`) and is a
+ * stop too. A run stopped by its time limit did not stop the robot.
+ */
+export function stopsOf(result: SimResult): { readonly at: number; readonly fromMmS: number }[] {
+  const speeds = speedsOf(result.frames);
+  const before = (index: number) => {
+    const at = speeds[index]!.t;
+    let fastest = 0;
+    for (let k = index - 1; k >= 0 && at - speeds[k]!.t <= BEFORE_STOP_MS; k--) {
+      fastest = Math.max(fastest, speeds[k]!.mmS);
+    }
+    return fastest;
+  };
+  const stops: { at: number; fromMmS: number }[] = [];
+  speeds.forEach((speed, index) => {
+    if (index > 0 && speed.mmS < STANDING_MM_S && speeds[index - 1]!.mmS >= STANDING_MM_S) {
+      stops.push({ at: speed.t, fromMmS: before(index) });
+    }
+  });
+  const last = speeds.at(-1);
+  if (result.end.reason === 'finished' && last && last.mmS >= STANDING_MM_S) {
+    stops.push({ at: last.t, fromMmS: Math.max(last.mmS, before(speeds.length - 1)) });
+  }
+  return stops;
+}
+
 /** The difference between two headings, degrees, 0 to 180. */
 const turnBetween = (a: number, b: number) => {
   const d = ((((a - b) % 360) + 540) % 360) - 180;
@@ -485,8 +531,18 @@ export function checkRun(
             });
       }
       case 'never-touch':
+      case 'keep-gap':
         // A level with two robots checks this from the team's run (checkTeamRun).
         return goalResult(goal, true, { key: 'check.noOther' });
+      case 'stop-gently': {
+        const hard = stopsOf(result).find((stop) => stop.fromMmS > goal.mmS);
+        return hard
+          ? goalResult(goal, false, {
+              key: 'check.stoppedHard',
+              values: { at: { ms: hard.at }, n: Math.round(hard.fromMmS), limit: goal.mmS },
+            })
+          : goalResult(goal, true, { key: 'check.stoppedGently' });
+      }
       case 'facing': {
         const off = last ? turnBetween(last.pose.headingDeg, goal.headingDeg) : 180;
         return off <= goal.withinDeg
@@ -527,6 +583,31 @@ export function checkRun(
   };
 }
 
+/**
+ * The widest gap between robot A's outline and robot B's over a team's run, mm, and when: the
+ * `keep-gap` goal's rule (ADR 0033, project 2). Each of robot A's frames is set beside robot B's
+ * at the same time (the robots share one clock); 0 while they touch.
+ */
+export function widestGap(
+  team: TeamResult,
+  outline: Outline,
+): { readonly mm: number; readonly at: number } {
+  const [a, b] = team.robots;
+  if (!a || !b) throw new Error('A gap is between two robots.');
+  const bAt = new Map(b.result.frames.map((frame) => [frame.t, frame.pose]));
+  const lastB = b.result.frames.at(-1)?.pose;
+  const box = (pose: Frame['pose']) =>
+    rectCorners(outline, pose.headingDeg, { x: pose.xMm, y: pose.yMm });
+  let widest = { mm: 0, at: 0 };
+  for (const frame of a.result.frames) {
+    const other = bAt.get(frame.t) ?? lastB;
+    if (!other) continue;
+    const mm = gapBetween(box(frame.pose), box(other));
+    if (mm > widest.mm) widest = { mm, at: frame.t };
+  }
+  return widest;
+}
+
 /** A robot's sentence, its name in front: "Robot A: …". */
 const robotSays = (who: 'A' | 'B', said: Said): Said => ({
   key: 'check.robotSays',
@@ -548,7 +629,10 @@ export function checkTeamRun(
   const [a, b] = team.robots;
   if (!a || !b) throw new Error('A level with two robots runs two.');
   const goalsOf = (who: 'A' | 'B') =>
-    trial.goals.filter((goal) => goal.kind !== 'never-touch' && (goal.robot ?? 'A') === who);
+    trial.goals.filter(
+      (goal) =>
+        goal.kind !== 'never-touch' && goal.kind !== 'keep-gap' && (goal.robot ?? 'A') === who,
+    );
   const forA = checkRun(level, a.result, shapes.a, outline, { ...trial, goals: goalsOf('A') });
   const forB = checkRun(level, b.result, shapes.b, outline, {
     ...trial,
@@ -564,6 +648,21 @@ export function checkTeamRun(
       return firstTouch === null
         ? goalResult(goal, true, { key: 'check.neverTouched' })
         : goalResult(goal, false, { key: 'check.touched', values: { at: { ms: firstTouch.at } } });
+    }
+    if (goal.kind === 'keep-gap') {
+      if (firstTouch !== null) {
+        return goalResult(goal, false, {
+          key: 'check.ranInto',
+          values: { at: { ms: firstTouch.at } },
+        });
+      }
+      const widest = widestGap(team, outline);
+      return widest.mm > goal.maxMm
+        ? goalResult(goal, false, {
+            key: 'check.fellBehind',
+            values: { far: { mm: widest.mm }, at: { ms: widest.at } },
+          })
+        : goalResult(goal, true, { key: 'check.keptGap', values: { limit: { mm: goal.maxMm } } });
     }
     const who = goal.robot ?? 'A';
     const result = who === 'A' ? forA.goals[nextA++]! : forB.goals[nextB++]!;

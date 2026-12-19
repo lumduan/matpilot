@@ -385,11 +385,15 @@ export default function LearnDocs() {
           it in 3D, and then the real robot. Project 1,{' '}
           <Link href="/learn/projects/lane-keeping">Staying in the lane</Link>, keeps the claw robot
           on a line the way a car keeps its lane: colour sensor C watches the line’s edge, and the
-          robot steers by how far off it is, times a number you choose, the gain.
+          robot steers by how far off it is, times a number you choose, the gain. Project 2,{' '}
+          <Link href="/learn/projects/adaptive-cruise">Don’t hit the car ahead</Link>, keeps a gap
+          to the car ahead the way a car’s adaptive cruise control does: with the distance sensor on
+          its front (one more build step), the robot sets its speed by the gap, slows down before it
+          stops, and in two of its levels follows a second robot.
         </p>
         <Shot
           name="learn-projects"
-          alt="The Projects part of the Learn page: project 1, Staying in the lane, with its five levels as pictures, how many are passed, its own Start, and About this project."
+          alt="The Projects part of the Learn page: project 1, Staying in the lane, and project 2, Don’t hit the car ahead, each with its five levels as pictures, how many are passed, its own Start, and About this project."
           marks={[
             {
               at: 'project',

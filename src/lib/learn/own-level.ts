@@ -629,6 +629,10 @@ export function goalSaid(goal: Goal, scene: Scene): Said {
       return { key: 'own.goal.ends' };
     case 'never-touch':
       return { key: 'own.goal.neverTouch' };
+    case 'stop-gently':
+      return { key: 'own.goal.stopGently', values: { mmS: goal.mmS } };
+    case 'keep-gap':
+      return { key: 'own.goal.keepGap', values: { limit: { mm: goal.maxMm } } };
     case 'light-blinks':
       return { key: 'own.goal.light', values: { times: goal.times } };
     case 'facing':
@@ -1161,6 +1165,11 @@ function goalOfKindOnly(kind: Goal['kind'], level: OwnLevel, was?: Goal): Goal {
     case 'ends':
     case 'never-touch':
       return { kind };
+    // Project 2's goals (ADR 0033): not in a made level's list, so never asked for here.
+    case 'stop-gently':
+      return { kind, mmS: 60 };
+    case 'keep-gap':
+      return { kind, maxMm: 200 };
     case 'light-blinks':
       return { kind, times: was?.kind === 'light-blinks' ? was.times : 4 };
     case 'facing':

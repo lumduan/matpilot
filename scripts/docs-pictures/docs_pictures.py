@@ -750,8 +750,8 @@ def learn_map_picture(page, pictures, base):
 
 
 def learn_projects_picture(page, pictures, base):
-    """The Learn map's Projects part (ADR 0033 D1): project 1 with its five levels, nothing
-    played yet, its own Start and About this project."""
+    """The Learn map's Projects part (ADR 0033 D1): projects 1 and 2, each with its five levels,
+    nothing played yet, its own Start and About this project; the marks are on project 1's."""
     page.go(f"{base}/learn")
     page.eval("localStorage.clear()")
     page.go(f"{base}/learn")

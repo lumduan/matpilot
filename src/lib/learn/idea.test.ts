@@ -20,6 +20,11 @@ describe('levelIdea', () => {
     expect(levelIdea(byId('sure-2'))).toBe('wall');
     expect(levelIdea(byId('mission-1'))).toBe('claw');
     expect(levelIdea(byId('controller-4'))).toBe('controller');
+    // Project 2 (ADR 0033): the front distance sensor, then the speed by the gap.
+    expect(levelIdea(byId('parking-1'))).toBe('parking sensor');
+    expect(levelIdea(byId('cruise-1'))).toBe('distance sensor');
+    expect(levelIdea(byId('cruise-2'))).toBe('speed by the gap');
+    expect(levelIdea(byId('cruise-4'))).toBe('speed by the gap');
   });
 });
 
