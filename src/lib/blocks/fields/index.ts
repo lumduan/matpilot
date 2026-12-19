@@ -6,13 +6,14 @@ import * as Blockly from 'blockly/core';
 import { registerPickerCss } from './common';
 import { FieldController, FieldControllerButton, FieldControllerInput } from './controller';
 import { FieldMatrix } from './matrix';
-import { FieldMotorSet, FieldPort, FieldPortPair } from './port';
+import { FieldMotorSet, FieldPort, FieldPortList, FieldPortPair } from './port';
 import { FieldThrottle } from './throttle';
 import { FieldSteering, FieldTurnAngle } from './turn';
 
 export const FIELD_TYPES = {
   port: 'field_mp_port',
   portPair: 'field_mp_port_pair',
+  portList: 'field_mp_port_list',
   turn: 'field_mp_turn',
   steering: 'field_mp_steering',
   throttle: 'field_mp_throttle',
@@ -32,6 +33,7 @@ export function registerFields(): void {
   const fields: [string, Blockly.fieldRegistry.RegistrableField][] = [
     [FIELD_TYPES.port, FieldPort],
     [FIELD_TYPES.portPair, FieldPortPair],
+    [FIELD_TYPES.portList, FieldPortList],
     [FIELD_TYPES.turn, FieldTurnAngle],
     [FIELD_TYPES.steering, FieldSteering],
     [FIELD_TYPES.throttle, FieldThrottle],

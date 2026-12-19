@@ -95,7 +95,7 @@ export default function BlocksDocs() {
           <Shot
             name="blocks-port"
             alt="The port picker: a drawing of the hub with ports A to F."
-            caption="Ports: tap where the motor or sensor is plugged in. With a hub connected, each port says what it sees."
+            caption="Ports: tap where the motor or sensor is plugged in. With your robot chosen, each of its ports says what it is, here its left and right colour sensors. With a hub connected, each port also says what it sees."
           />
           <Shot
             name="blocks-turn"
@@ -528,6 +528,11 @@ export default function BlocksDocs() {
             else a port the robot leaves free, and never one of its wheels. <strong>⊕</strong> on a
             motor block adds the claw too, if the block does not have it yet. A new “set movement
             motors” block starts on the robot’s wheels.
+          </li>
+          <li>
+            A block’s port picker names the robot’s ports: “left wheel”, “left colour sensor”, “claw
+            motor”. A “set up” block’s list of ports says the same, such as “F: left colour sensor”.
+            The block still keeps only the letter, so its Python does not change.
           </li>
           <li>
             Chose another robot? When blocks are on the old robot’s ports, beside the ports the page

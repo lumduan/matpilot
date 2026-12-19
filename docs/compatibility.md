@@ -886,7 +886,11 @@ built in BrickLink Studio, and a ruler; check 12 needs the hub and the robot.
     blocks take the robot's ports"): with the claw robot chosen, add “motor … run for 1 rotation”
     from Motors under “when the program starts”: it takes the claw's port (D on the maintainer's
     claw robot), never a wheel's. Run it: the claw moves and the wheels stay still. ⊕ on that
-    block adds a free port (C), not A or B.
+    block adds a free port (C), not A or B. And (ADR 0016, amendment "the port picker names the
+    robot's devices"): tap the colour block's port: beside F the hub drawing says "left colour
+    sensor", beside E "right colour sensor", beside B and A "left wheel" and "right wheel", beside
+    D the claw's motor; with the hub connected, what the hub sees is under each name. Check that
+    each name is the device really plugged in there.
 
 ## Mats checks (milestone 7)
 

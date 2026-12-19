@@ -221,7 +221,9 @@ entry in [NOTICE](NOTICE).
     `blocks/simple-toolbox.ts`, `newSetupPort` in `blocks/toolbox.ts`; ADR 0016's amendment of
     2026-12-19), and a motor block its other motor (the claw), never a wheel (`newMotorPorts`;
     ⊕ reads the robot through `TabActions.programRobot`, which a Learn level leaves empty; ADR
-    0016, amendment "new motor blocks take the robot's ports", `blocks/motor-ports.test.ts`): only
+    0016, amendment "new motor blocks take the robot's ports", `blocks/motor-ports.test.ts`), and
+    a port picker names the robot's ports in the blocks' language, the value staying the letter
+    (`robotPortNames`, `FieldPortList` in `blocks/fields/port.ts`, `blocks/port-names.test.ts`): only
     the toolbox's flyouts, and ⊕ when pressed, may choose a port from the robot; opening, paste,
     Undo, Python read back and a hand-over keep a block's port (`blocks/sensor-ports.test.ts`).
     After another robot is chosen, the page offers "Move these blocks to …'s ports?" beside the

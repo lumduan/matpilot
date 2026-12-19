@@ -316,9 +316,11 @@ describe('only the toolbox and ⊕ choose a motor’s port from the robot', () =
       'lib/blocks/more-motors.ts',
       'lib/blocks/simple-toolbox.ts',
     ]);
-    // The program's robot reaches a block only through its tab's link to the editor.
+    // The program's robot reaches a block only through its tab's link to the editor: ⊕ for a
+    // port, and the port pickers for the robot's names, which choose no port (./port-names.test.ts).
     expect(users(/\bprogramRobot(\?\.?)?\(|\bprogramRobot: \(\) =>/)).toEqual([
       'lib/blocks/editor.ts',
+      'lib/blocks/fields/port.ts',
       'lib/blocks/more-motors.ts',
       'lib/blocks/tabs.ts',
     ]);

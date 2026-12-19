@@ -47,7 +47,7 @@ export const PICTURES = {
   'blocks-port': {
     file: 'blocks-port.webp',
     width: 398,
-    height: 280,
+    height: 302,
     marks: {},
   },
   'blocks-switch': {
