@@ -949,6 +949,13 @@ turned the robot's right wheel instead.
 
 This replaces decision 7 above ("Motors are not part of it").
 
+**Left as it is (the maintainer, 2026-12-19):** the starter program (`src/lib/blocks/starter.ts`,
+the blocks a new program starts with) still turns motor A a quarter turn four times while it plots
+the motor's position, although A is the claw robot's right wheel. Asked whether those blocks should
+follow the program's robot, the maintainer answered that they need not change. Only blocks the
+child adds from the toolbox, and ⊕, take the robot's ports; the starter's blocks are fixed, as
+before.
+
 **Tests:** `src/lib/blocks/motor-ports.test.ts` (the claw robot's claw D, then the free C, never
 a wheel; a robot wired C and D; a robot with no other motor; a robot that uses every port; two
 other motors; the hub's report against the robot's; no robot; "set movement motors" on the robot's

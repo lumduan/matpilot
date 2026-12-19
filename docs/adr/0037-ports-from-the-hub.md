@@ -358,10 +358,15 @@ Where the build settles what the decisions left open (none changes a decision):
 - A row of the ports list changed by hand after **Use these ports** loses its "from the hub"
   mark.
 
+➡️ **On production since 2026-12-19:** the maintainer tried the dev site and gave the OK, and
+`dev` went to `main` the same day (with the Blocks page's three follow-ups in ADR 0016's
+amendments of 2026-12-19). Left: 24d, checks 56 to 66 on a hub; 24e only if asked.
+
 ## Hardware checks (proposed, for docs/compatibility.md once built)
 
 ➡️ In [compatibility.md](../compatibility.md#finding-the-robots-place-again-milestone-14) since
-2026-12-19, open: none has been run on a hub yet.
+2026-12-19, open: the maintainer tried the dev site on 2026-12-19 and gave the OK for production,
+but no check is recorded one by one yet.
 
 Numbered after check 55, the last in [compatibility.md](../compatibility.md#finding-the-robots-place-again-milestone-14).
 They need one SPIKE Prime hub on Pybricks v4.1.3 and the claw robot, with `claw-bot.ldr` (or the
