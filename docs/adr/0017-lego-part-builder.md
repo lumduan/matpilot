@@ -224,7 +224,8 @@ On the Robots page, **From a LEGO model → Make from a LEGO model…** (`ModelD
    numbers". The robot's name, speeds, mass and measured drift stay.
    ➡️ [ADR 0037](0037-ports-from-the-hub.md), proposed and accepted 2026-12-19, lets the hub fill
    these ports in: the kinds from the hub, two of a kind told apart by the child turning a wheel or
-   covering a sensor. Until it is built (steps 24a to 24c), the child picks them as here.
+   covering a sensor. Built the same day (steps 24a to 24c): **Fill in from the hub…** above the
+   Ports list; the child can still pick every port by hand.
 
 Checked: unit tests (a hand-built driving base worked out on paper, its `.mpd` form, the front
 turned, motors facing in, notes, a rim with its tyre, refusals); the production build in headless

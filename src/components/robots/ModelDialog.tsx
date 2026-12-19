@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useMemo, useState } from 'react';
 import { Dialog } from '@/components/Dialog';
+import { Icon } from '@/components/Icon';
 import { Say } from '@/components/Say';
 import { useLdrawBoxes } from '@/hooks/useLdrawBoxes';
 import { useLocale, useWords } from '@/hooks/useLocale';
@@ -13,6 +14,7 @@ import {
   applyModel,
   defaultChoices,
   modelChanges,
+  movingFollowsPorts,
   type ModelChoices,
 } from '@/lib/ldraw/apply-model';
 import { balanceNote, modelBalance, withLoad } from '@/lib/ldraw/balance';
@@ -32,11 +34,14 @@ import {
   MOVING_RATIO_MAX,
   ROBOT_NAME_MAX_LENGTH,
   robotProblems,
+  type MotorType,
   type RobotModel,
   type RobotProfile,
 } from '@/lib/robots/profile';
+import type { ResultRow } from '@/lib/robots/hub-ports';
 import { robotMotion } from '@/lib/robots/motion';
 import { BalanceNote, draftOf, loadOf, type LoadDraft } from './BalanceNote';
+import { HubPortsPanel, rowNotes, type HubPortsUse } from './HubPortsPanel';
 import { ModelDrawing } from './ModelDrawing';
 import { ModelView3d } from './ModelView3d';
 
@@ -98,6 +103,7 @@ const CHANGE_LABELS: Readonly<Record<string, WordKey>> = {
   'Wheel width': 'robots.wheelWidth',
   'Axle track': 'robots.track',
   'Turned-round drive motor': 'model.change.mirrored',
+  'Drive motors': 'robots.driveMotors',
   'Other motors': 'robots.otherMotors',
   Sensors: 'robots.sensors',
   Weight: 'model.change.weight',
@@ -113,6 +119,9 @@ function changeValue(words: Words, value: string): string {
   if (grams) return words('model.grams', { g: grams[1]! });
   if (value === 'not set') return words('model.notSet');
   if (value === 'left' || value === 'right') return words(`robots.facing.${value}`);
+  if (value === 'spike-large' || value === 'spike-medium' || value === 'spike-small') {
+    return words(`robots.motor.${value}`);
+  }
   return value;
 }
 
@@ -155,6 +164,28 @@ function MovingCheckNotes({ checks }: { checks: readonly MovingCheck[] }) {
       {notChecked && <p>{notChecked}</p>}
     </div>
   );
+}
+
+/** A row of the Ports list as Use these ports left it: "from the hub", "was A", a note. */
+function HubMark({ row }: { row: ResultRow | undefined }) {
+  const words = useWords();
+  if (!row) return null;
+  const notes = rowNotes(words, row);
+  return (
+    <>
+      <span className="model-port-hub" data-testid={`model-port-hub-${row.device.tag}`}>
+        <Icon name="hub" /> {words('hubPorts.fromHub')}
+        {row.was && ` · ${words('hubPorts.was', { port: row.was })}`}
+      </span>
+      {notes.length > 0 && <small className="model-port-note">{notes.join(' ')}</small>}
+    </>
+  );
+}
+
+/** The class of a Ports row with a mark from the hub. */
+function markClass(row: ResultRow | undefined): string | undefined {
+  if (!row) return undefined;
+  return row.how === 'missing' || row.otherSize ? 'hub-marked hub-warn' : 'hub-marked';
 }
 
 function Port({
@@ -221,6 +252,17 @@ export function ModelDialog({
   const [tryAngle, setTryAngle] = useState(0);
   /** What the robot carries, for the balance (ADR 0020, 2026-12-18), as typed. */
   const [loadDraft, setLoadDraft] = useState<LoadDraft>(draftOf(robot.model?.load));
+  /**
+   * Fill in from the hub (ADR 0037): the panel's start (the ports when it opened, `null` while it
+   * is closed), what Use these ports filled in (by tag), and the drive motors' type the child chose
+   * from the hub's ("Use … motors for the speeds"). Nothing is saved until Use these numbers.
+   */
+  const [hubStart, setHubStart] = useState<ModelChoices | null>(null);
+  const [hubRows, setHubRows] = useState<{
+    readonly rows: readonly ResultRow[];
+    readonly partial: boolean;
+  } | null>(null);
+  const [driveMotor, setDriveMotor] = useState<MotorType | null>(null);
   const load = loadOf(loadDraft);
 
   const result = useMemo(() => {
@@ -288,7 +330,12 @@ export function ModelDialog({
     () => (result?.ok && files && kept.length > 0 ? checkMoving(result.model, kept, files) : null),
     [result, files, kept],
   );
-  const next = found && picked && model ? applyModel(robot, found, picked, model) : null;
+  const applied = found && picked && model ? applyModel(robot, found, picked, model) : null;
+  const next =
+    applied && driveMotor
+      ? { ...applied, drive: { ...applied.drive, motor: driveMotor } }
+      : applied;
+  const hubRow = (tag: string) => hubRows?.rows.find((row) => row.device.tag === tag);
   // Where its weight is (with what it carries) and whether it stands, against how fast the robot
   // (as it will be) speeds up, slows down and turns.
   const balanceNow =
@@ -318,10 +365,37 @@ export function ModelDialog({
     setFile({ fileName: picked.name, text: await picked.text() });
     setTurned(false);
     setChoices(null);
+    setHubStart(null);
+    setHubRows(null);
+    setDriveMotor(null);
   };
 
-  const setPicked = (change: Partial<ModelChoices>) =>
-    picked && setChoices({ ...picked, ...change });
+  /**
+   * New ports for the lists. A moving part on a motor whose port changed moves with it (ADR 0037
+   * D7; MatPilot's claw robot's filled-in claw follows Motor 1 by itself). `tag`: the row the
+   * child changed by hand, which is no longer "from the hub".
+   */
+  const applyPorts = (nextChoices: ModelChoices, tag?: string) => {
+    if (!picked) return;
+    if (!filled) {
+      const followed = movingFollowsPorts(kept, picked, nextChoices);
+      if (followed !== kept) setMoving(followed);
+    }
+    setChoices(nextChoices);
+    if (tag) {
+      setHubRows((marks) =>
+        marks ? { ...marks, rows: marks.rows.filter((row) => row.device.tag !== tag) } : marks,
+      );
+    }
+  };
+  const setPicked = (change: Partial<ModelChoices>, tag?: string) =>
+    picked && applyPorts({ ...picked, ...change }, tag);
+  const fromHub = (use: HubPortsUse) => {
+    applyPorts(use.choices);
+    setHubRows({ rows: use.rows, partial: use.partial });
+    if (!use.partial) setDriveMotor(use.driveMotor);
+    setHubStart(null);
+  };
   const otherMotors = found
     ? found.motors
         .map((motor, index) => ({ motor, index }))
@@ -481,94 +555,154 @@ export function ModelDialog({
                 </li>
                 {balance && <BalanceNote note={balance} draft={loadDraft} onDraft={setLoadDraft} />}
               </ul>
-              <h4>{words('model.ports')}</h4>
-              <ul className="model-ports">
-                {(['left', 'right'] as const).map((side) => {
-                  const index = found.motors.findIndex((motor) => motor.drives === side);
-                  const motor = found.motors[index];
-                  return (
-                    <li key={side}>
-                      <span className="model-tag-chip">{side === 'left' ? 'L' : 'R'}</span>
-                      <span>
-                        {words(side === 'left' ? 'model.leftWheel' : 'model.rightWheel', {
-                          motor: motor
-                            ? named(words, PART_NAMES, motor.label).toLowerCase()
-                            : words('model.noMotor'),
-                          turned:
-                            found.drive.mirrored === side && motor
-                              ? words('model.turnedRound')
-                              : '',
-                        })}
-                      </span>
-                      <Port
-                        label={words(side === 'left' ? 'model.leftPort' : 'model.rightPort')}
-                        value={picked[side]}
-                        onChange={(port) => setPicked({ [side]: port })}
-                        testId={`model-port-${side}`}
-                      />
-                    </li>
-                  );
-                })}
-                {otherMotors.map(({ motor, index }, n) => (
-                  <li key={`motor-${index}`}>
-                    <span className="model-tag-chip">{partTag(found, 'motors', index)}</span>
-                    <span>
-                      {words('model.motorNamed', {
-                        label: named(words, PART_NAMES, motor.label),
-                        where: whereWords(words, motor.xMm, motor.yMm),
-                      })}
-                    </span>
-                    <input
-                      className="field-input model-motor-name"
-                      value={picked.motors[n]?.name ?? ''}
-                      maxLength={ROBOT_NAME_MAX_LENGTH}
-                      aria-label={words('model.nameOf', { tag: partTag(found, 'motors', index) })}
-                      onChange={(event) =>
-                        setPicked({
-                          motors: picked.motors.map((each, k) =>
-                            k === n ? { ...each, name: event.target.value } : each,
-                          ),
-                        })
-                      }
-                      data-testid={`model-motor-name-${n}`}
-                    />
-                    <Port
-                      label={words('model.portOf', { tag: partTag(found, 'motors', index) })}
-                      value={picked.motors[n]?.port ?? 'F'}
-                      onChange={(port) =>
-                        setPicked({
-                          motors: picked.motors.map((each, k) =>
-                            k === n ? { ...each, port } : each,
-                          ),
-                        })
-                      }
-                      testId={`model-motor-port-${n}`}
-                    />
-                  </li>
-                ))}
-                {found.sensors.map((sensor, index) => (
-                  <li key={`sensor-${index}`}>
-                    <span className="model-tag-chip">{partTag(found, 'sensors', index)}</span>
-                    <span>
-                      {words('model.sensorAt', {
-                        label: named(words, PART_NAMES, sensor.label),
-                        where: whereWords(words, sensor.xMm, sensor.yMm),
-                        facing: words(FACING_WORDS[sensor.facing]),
-                      })}
-                    </span>
-                    <Port
-                      label={words('model.portOf', { tag: partTag(found, 'sensors', index) })}
-                      value={picked.sensors[index] ?? 'F'}
-                      onChange={(port) =>
-                        setPicked({
-                          sensors: picked.sensors.map((each, k) => (k === index ? port : each)),
-                        })
-                      }
-                      testId={`model-sensor-port-${index}`}
-                    />
-                  </li>
-                ))}
-              </ul>
+              <div className="model-ports-head">
+                <h4>{words('model.ports')}</h4>
+                {!hubStart && (
+                  <button
+                    type="button"
+                    className="button button-small"
+                    onClick={() => setHubStart(picked)}
+                    data-testid="model-hub-ports"
+                  >
+                    <Icon name="hub" /> {words('hubPorts.fill')}
+                  </button>
+                )}
+              </div>
+              {hubStart ? (
+                <HubPortsPanel
+                  key={`${file.fileName} ${turned}`}
+                  found={found}
+                  start={hubStart}
+                  onUse={fromHub}
+                  onCancel={() => setHubStart(null)}
+                />
+              ) : (
+                <>
+                  <p className="field-hint">{words('hubPorts.fillHint')}</p>
+                  <ul className="model-ports">
+                    {(['left', 'right'] as const).map((side) => {
+                      const index = found.motors.findIndex((motor) => motor.drives === side);
+                      const motor = found.motors[index];
+                      const tag = side === 'left' ? 'L' : 'R';
+                      return (
+                        <li key={side} className={markClass(hubRow(tag))}>
+                          <span className="model-tag-chip">{side === 'left' ? 'L' : 'R'}</span>
+                          <span>
+                            {words(side === 'left' ? 'model.leftWheel' : 'model.rightWheel', {
+                              motor: motor
+                                ? named(words, PART_NAMES, motor.label).toLowerCase()
+                                : words('model.noMotor'),
+                              turned:
+                                found.drive.mirrored === side && motor
+                                  ? words('model.turnedRound')
+                                  : '',
+                            })}
+                          </span>
+                          <Port
+                            label={words(side === 'left' ? 'model.leftPort' : 'model.rightPort')}
+                            value={picked[side]}
+                            onChange={(port) => setPicked({ [side]: port }, tag)}
+                            testId={`model-port-${side}`}
+                          />
+                          <HubMark row={hubRow(tag)} />
+                          {driveMotor && (
+                            <small
+                              className="model-port-note"
+                              data-testid={`model-drive-motor-${side}`}
+                            >
+                              {words('hubPorts.sizeUsed', {
+                                kind: words(`robots.motor.${driveMotor}`),
+                              })}
+                            </small>
+                          )}
+                        </li>
+                      );
+                    })}
+                    {otherMotors.map(({ motor, index }, n) => (
+                      <li
+                        key={`motor-${index}`}
+                        className={markClass(hubRow(partTag(found, 'motors', index)))}
+                      >
+                        <span className="model-tag-chip">{partTag(found, 'motors', index)}</span>
+                        <span>
+                          {words('model.motorNamed', {
+                            label: named(words, PART_NAMES, motor.label),
+                            where: whereWords(words, motor.xMm, motor.yMm),
+                          })}
+                        </span>
+                        <input
+                          className="field-input model-motor-name"
+                          value={picked.motors[n]?.name ?? ''}
+                          maxLength={ROBOT_NAME_MAX_LENGTH}
+                          aria-label={words('model.nameOf', {
+                            tag: partTag(found, 'motors', index),
+                          })}
+                          onChange={(event) =>
+                            setPicked({
+                              motors: picked.motors.map((each, k) =>
+                                k === n ? { ...each, name: event.target.value } : each,
+                              ),
+                            })
+                          }
+                          data-testid={`model-motor-name-${n}`}
+                        />
+                        <Port
+                          label={words('model.portOf', { tag: partTag(found, 'motors', index) })}
+                          value={picked.motors[n]?.port ?? 'F'}
+                          onChange={(port) =>
+                            setPicked(
+                              {
+                                motors: picked.motors.map((each, k) =>
+                                  k === n ? { ...each, port } : each,
+                                ),
+                              },
+                              partTag(found, 'motors', index),
+                            )
+                          }
+                          testId={`model-motor-port-${n}`}
+                        />
+                        <HubMark row={hubRow(partTag(found, 'motors', index))} />
+                      </li>
+                    ))}
+                    {found.sensors.map((sensor, index) => (
+                      <li
+                        key={`sensor-${index}`}
+                        className={markClass(hubRow(partTag(found, 'sensors', index)))}
+                      >
+                        <span className="model-tag-chip">{partTag(found, 'sensors', index)}</span>
+                        <span>
+                          {words('model.sensorAt', {
+                            label: named(words, PART_NAMES, sensor.label),
+                            where: whereWords(words, sensor.xMm, sensor.yMm),
+                            facing: words(FACING_WORDS[sensor.facing]),
+                          })}
+                        </span>
+                        <Port
+                          label={words('model.portOf', { tag: partTag(found, 'sensors', index) })}
+                          value={picked.sensors[index] ?? 'F'}
+                          onChange={(port) =>
+                            setPicked(
+                              {
+                                sensors: picked.sensors.map((each, k) =>
+                                  k === index ? port : each,
+                                ),
+                              },
+                              partTag(found, 'sensors', index),
+                            )
+                          }
+                          testId={`model-sensor-port-${index}`}
+                        />
+                        <HubMark row={hubRow(partTag(found, 'sensors', index))} />
+                      </li>
+                    ))}
+                  </ul>
+                  {hubRows && (
+                    <p className="notice" data-testid="model-hub-note">
+                      {words(hubRows.partial ? 'hubPorts.pickedNote' : 'hubPorts.usedNote')}
+                    </p>
+                  )}
+                </>
+              )}
               {found.notes.length > 0 && (
                 <ul className="notice notice-warn model-notes" data-testid="model-notes">
                   {found.notes.map((note) => (
@@ -726,7 +860,8 @@ export function ModelDialog({
                 <button
                   type="button"
                   className="button button-primary"
-                  disabled={problems.length > 0}
+                  disabled={problems.length > 0 || hubStart !== null}
+                  title={hubStart !== null ? words('hubPorts.finishFirst') : undefined}
                   onClick={() => {
                     onApply(next);
                     onClose();

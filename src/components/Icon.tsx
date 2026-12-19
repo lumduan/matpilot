@@ -227,6 +227,48 @@ const PICTURES = {
       <path d="M8 1.75v8M4.75 6.75 8 10l3.25-3.25" />
     </>
   ),
+  /** The hub: a SPIKE Prime hub's square, its light matrix and its centre button. */
+  hub: (
+    <>
+      <rect x="2.25" y="1.75" width="11.5" height="12.5" rx="2" />
+      <path d="M5.5 5h5M5.5 7.5h5" />
+      <circle cx="8" cy="11" r="1.25" {...FILLED} />
+    </>
+  ),
+  /** A motor: its round body and the cross of its shaft. */
+  motor: (
+    <>
+      <circle cx="8" cy="8" r="5.75" />
+      <path d="M8 5.75v4.5M5.75 8h4.5" />
+    </>
+  ),
+  /** A sensor: a square with its eye. */
+  sensor: (
+    <>
+      <rect x="2.25" y="2.25" width="11.5" height="11.5" rx="2" />
+      <circle cx="8" cy="8" r="2.5" />
+    </>
+  ),
+  /** A hand, open: lift the robot, a hand under a sensor. */
+  hand: (
+    <path d="M5.25 8.5V3.75a1 1 0 0 1 2 0V7.5M7.25 7V2.75a1 1 0 0 1 2 0V7M9.25 7V3.75a1 1 0 0 1 2 0v5.5c0 2.75-1.5 5-4.25 5-2 0-3-1-4-2.75L1.75 9.25a1 1 0 0 1 1.75-1L5.25 10" />
+  ),
+  /** ✓: done, found. */
+  check: <path d="M2.75 8.5 6.25 12l7-8" />,
+  /** A clock: time is up. */
+  clock: (
+    <>
+      <circle cx="8" cy="8" r="6" />
+      <path d="M8 4.75V8l2.25 1.5" />
+    </>
+  ),
+  /** A plug pulled out: the link was lost. */
+  unplug: (
+    <>
+      <path d="M1.75 14.25 4.5 11.5M11.5 4.5l2.75-2.75" />
+      <path d="M4 7.75 8.25 12 6.5 13.75a3 3 0 0 1-4.25-4.25zM12 8.25 7.75 4 9.5 2.25a3 3 0 0 1 4.25 4.25z" />
+    </>
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type IconName = keyof typeof PICTURES;

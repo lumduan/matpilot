@@ -96,6 +96,23 @@ function TipMark({ touch, size }: { touch: FloorTouch; size: number }) {
 
 const ORDER: Record<DrawnKind, number> = { part: 0, hub: 1, 'drive-wheel': 2, motor: 3, sensor: 4 };
 
+/** A part to mark in a drawing: a motor or sensor by its place in the lists, or a drive wheel. */
+export interface PartMark {
+  readonly ref: { readonly list: 'motors' | 'sensors'; readonly index: number } | null;
+  readonly role: string;
+}
+
+/** Whether a drawn part is the marked one: its motor or sensor, or the wheel on that side. */
+function isMarked(part: DrawnPart, mark: PartMark | null): boolean {
+  if (!mark) return false;
+  if (part.ref && mark.ref) {
+    return part.ref.list === mark.ref.list && part.ref.index === mark.ref.index;
+  }
+  if (part.kind !== 'drive-wheel' || (mark.role !== 'left' && mark.role !== 'right')) return false;
+  const y = part.corners.reduce((sum, corner) => sum + corner[1], 0) / part.corners.length;
+  return mark.role === 'left' ? y > 0 : y < 0;
+}
+
 function View({
   robot,
   title,
@@ -104,9 +121,12 @@ function View({
   extras,
   tags,
   also = [],
+  mark = null,
 }: {
   robot: ModelRobot;
   title: string;
+  /** A part drawn in the accent colour, with its tag (src/components/robots/HubPortsPanel.tsx). */
+  mark?: PartMark | null;
   /** More points the drawing must show (ROBOT frame, mm): a load held outside the parts. */
   also?: readonly Vec3[];
   /** From the ROBOT frame (mm) to the drawing (x right, y down). */
@@ -137,7 +157,7 @@ function View({
         {shapes.map(({ part, points }, index) => (
           <polygon
             key={index}
-            className={`model-part model-part-${part.kind}`}
+            className={`model-part model-part-${part.kind}${isMarked(part, mark) ? ' model-part-mark' : ''}`}
             points={points.map((p) => `${p.x},${p.y}`).join(' ')}
           />
         ))}
@@ -155,7 +175,11 @@ function View({
           ).map(({ ref, x, y }) => (
             <g
               key={`${ref.list}-${ref.index}`}
-              className="model-tag"
+              className={
+                mark?.ref?.list === ref.list && mark.ref.index === ref.index
+                  ? 'model-tag model-tag-mark'
+                  : 'model-tag'
+              }
               transform={`translate(${x} ${y})`}
             >
               <circle r={font * 0.95} />
@@ -167,6 +191,41 @@ function View({
       </svg>
       <figcaption>{title}</figcaption>
     </figure>
+  );
+}
+
+/**
+ * The model from above with one motor, sensor or drive wheel marked: what a step of Fill in from
+ * the hub asks the child to turn or cover (ADR 0037 D4).
+ */
+export function ModelFromAbove({
+  robot,
+  mark,
+  title,
+}: {
+  robot: ModelRobot;
+  mark: PartMark;
+  title: string;
+}) {
+  const halfTrack = robot.wheels.trackMm / 2;
+  return (
+    <View
+      robot={robot}
+      title={title}
+      project={(p) => ({ x: -p[1], y: -p[0] })}
+      depth={(part) => Math.max(...part.corners.map((c) => c[2]))}
+      tags
+      mark={mark}
+      extras={(font) => (
+        <>
+          <line className="robot-axle" x1={-halfTrack} y1={0} x2={halfTrack} y2={0} />
+          <path
+            className="robot-front"
+            d={`M 0 ${-robot.body.lengthMm + robot.body.axleFromBackMm - font * 2.2} l ${-font * 0.7} ${font} h ${font * 1.4} z`}
+          />
+        </>
+      )}
+    />
   );
 }
 
