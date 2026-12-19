@@ -325,7 +325,8 @@ SAVED_BLOCKS = """(() => { const out = [];
   const saved = JSON.parse(localStorage.getItem('matpilot.blocks.tabs.v2') || '{"tabs": []}');
   for (const tab of saved.tabs) for (const b of ((tab.workspace.blocks || {}).blocks || [])) walk(b);
   return out; })()"""
-# The blocks the open flyout shows, top level only, in order: their words and where they are.
+# The blocks the open flyout shows, top level only, in order: their words (the SVG texts run
+# together, "colour sensorFsees") and where they are.
 FLYOUT = """[...document.querySelectorAll('.blocklyFlyout .blocklyBlockCanvas > g.blocklyDraggable')]
   .map(g => { const r = g.querySelector(':scope > path.blocklyPath').getBoundingClientRect();
     return { text: g.textContent.replace(/\\u00a0/g, ' ').trim(), box: [r.left, r.top, r.width, r.height] }; })
@@ -337,12 +338,16 @@ def category(page, name):
     page.wait(0.6)
 
 
-def add_from_flyout(page, pattern):
+def add_from_flyout(page, pattern, reopen=None):
     """Clicks the first block the open flyout shows whose words match `pattern` (a JS regex): a
-    click on a toolbox block adds it to the program. Returns the block it added, as the program
-    kept in this browser has it ({id, type, fields}), or None."""
+    click on a toolbox block adds it to the program, and the flyout closes. `reopen` opens it again
+    when it is closed (a category's name). Returns the block it added, as the program kept in
+    this browser has it ({id, type, fields}), or None."""
     before = {b["id"] for b in page.eval(SAVED_BLOCKS)}
     blocks = page.eval(FLYOUT)
+    if not blocks and reopen:
+        category(page, reopen)
+        blocks = page.eval(FLYOUT)
     found = next((b for b in blocks if page.eval(f"/{pattern}/.test({json.dumps(b['text'])})")), None)
     if not found:
         raise RuntimeError(f"no block matching {pattern} in {[b['text'] for b in blocks]}")
@@ -369,16 +374,14 @@ def sensor_ports(page):
     check("sensor blocks: the program is for Robot 1 (colour F left, E right, claw D)", page.eval(f"{PICKER}.value") == "r-claw")
     category(page, "Sensors")
     shot(page, "en-desktop-sensors-robot-1")
-    colour = fields(add_from_flyout(page, "^colour sensor .* sees"), "PORT")
-    distance = fields(add_from_flyout(page, "^distance sensor .* closer than"), "PORT")
-    touch = fields(add_from_flyout(page, "^touch sensor .* is pressed"), "PORT")
+    colour = fields(add_from_flyout(page, "^colour sensor.*sees$", "Sensors"), "PORT")
+    distance = fields(add_from_flyout(page, "distance sensor.*is closer than", "Sensors"), "PORT")
+    touch = fields(add_from_flyout(page, "^touch sensor.*is pressed$", "Sensors"), "PORT")
     check("Robot 1: a colour block from Sensors takes F, its left colour sensor", colour == ["F"], json.dumps(colour))
     check("Robot 1: a distance block takes C, the port the robot leaves free (it has none)", distance == ["C"], json.dumps(distance))
     check("Robot 1: a touch block takes C too (it has none)", touch == ["C"], json.dumps(touch))
-    p = ports(page)
-    check("the summary lists the colour port F as the robot's, and warns for C",
-          p["colour"] == "F" and p["warn"] == "true"
-          and page.eval(f"!!{PORTS}.querySelector('[data-testid=robot-ports-off]')"), json.dumps(p))
+    # (Added by a click, they are not under "when the program starts" yet, so the ports beside
+    # the Robot choice, which list what the program runs, do not count them.)
     shot(page, "en-desktop-sensors-added-robot-1")
     # The search box shows the categories' own blocks: "line up on the line" by the robot's sides.
     search(page, "line up")
@@ -391,7 +394,7 @@ def sensor_ports(page):
     # The detailed blocks: a colour sensor's "set up" block takes F as well.
     category(page, "Advanced")
     category(page, "Setup")
-    setup = fields(add_from_flyout(page, "colour sensor on port"), "PORT")
+    setup = fields(add_from_flyout(page, "colour sensor.*on port"), "PORT")
     check("Robot 1: a colour sensor’s “set up” block (Advanced, Setup) takes F", setup == ["F"], json.dumps(setup))
     # Another robot: the blocks already in the program keep their ports.
     before = sorted(json.dumps(b) for b in page.eval(SAVED_BLOCKS))
@@ -401,9 +404,8 @@ def sensor_ports(page):
           and ports(page)["warn"] == "true", f"{len(before)} -> {len(after)}")
     # No robot: the old defaults, the bench layout D, E and F.
     choose(page, "")
-    category(page, "Sensors")
-    got = [fields(add_from_flyout(page, pattern), "PORT")
-           for pattern in ("^colour sensor .* sees", "^distance sensor .* closer than", "^touch sensor .* is pressed")]
+    got = [fields(add_from_flyout(page, pattern, "Sensors"), "PORT")
+           for pattern in ("^colour sensor.*sees$", "distance sensor.*is closer than", "^touch sensor.*is pressed$")]
     check("No robot: new colour, distance and touch blocks take D, E and F, as before", got == [["D"], ["E"], ["F"]], json.dumps(got))
     shot(page, "en-desktop-sensors-no-robot")
     search(page, "line up")

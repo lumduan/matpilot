@@ -24,6 +24,9 @@ import {
 import { MAIN_TAB_ID, linkTab, type ProgramTab } from './tabs';
 import { newSetupPort, setupFlyout, type FlyoutItem, type ToolboxState } from './toolbox';
 import { pythonForEditing, readTabPython } from './from-python/tab';
+import { COURSE_ROBOT_FILE } from '../learn/course-robot';
+import { realBoxTable } from '../ldraw/test-models';
+import { exampleRobot } from '../robots/example';
 import { newRobot, type RobotProfile } from '../robots/profile';
 
 /**
@@ -127,6 +130,24 @@ describe('a new sensor block takes the robot’s port', () => {
       LEFT_PORT: 'F',
       RIGHT_PORT: 'E',
     });
+  });
+
+  it('gives the Robots page’s example claw robot its colour sensors C (left) and D (right)', () => {
+    const text = readFileSync(
+      join(process.cwd(), 'src/lib/ldraw/fixtures', COURSE_ROBOT_FILE),
+      'utf8',
+    );
+    const example = exampleRobot(text, realBoxTable());
+    expect(example).not.toBeNull();
+    const state = withRobot(example);
+    expect(newSensorPort(state, 'color')).toBe('C');
+    expect(fieldsOf(movementFlyout(state), 'mp_line_up')).toMatchObject({
+      LEFT_PORT: 'C',
+      RIGHT_PORT: 'D',
+    });
+    // No distance or touch sensor; it uses A, B (wheels), C, D (colour) and E (the claw): F.
+    expect(newSensorPort(state, 'distance')).toBe('F');
+    expect(newSensorPort(state, 'force')).toBe('F');
   });
 
   it('takes the leftmost and the rightmost of three colour sensors for a block with two', () => {

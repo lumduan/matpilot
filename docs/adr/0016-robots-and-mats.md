@@ -791,7 +791,9 @@ in `src/lib/blocks/simple-toolbox.ts`, `src/lib/blocks/toolbox.ts` and
    else the bench layout's port if the robot leaves it free, else the first port the robot (its
    wheels, its motors, its sensors and a "set movement motors" block's wheels) leaves free and the
    hub sees nothing else on; else the bench layout's. The claw robot has no distance or touch
-   sensor and uses A, B, D, E and F, so both take C, never one of its colour sensors. The summary
+   sensor and uses A, B, D, E and F, so both take C, never one of its colour sensors. (MatPilot's
+   example claw robot, the Learn course's, has its colour sensors on C, left, and D, right, and
+   the claw on E: colour blocks take C, a pair C and D, and distance and touch blocks F.) The summary
    beside the Robot choice still marks such a port as one the robot does not have. With the hub
    connected, the robot's own sensor of a kind wins over the hub's report; the hub's is used for a
    kind the robot lacks.
@@ -816,8 +818,8 @@ in `src/lib/blocks/simple-toolbox.ts`, `src/lib/blocks/toolbox.ts` and
 what the hub reports, as before.
 
 **Tests:** `src/lib/blocks/sensor-ports.test.ts` (one sensor of each kind, two of a kind, three,
-no robot, a robot without that kind, the hub's report against the robot's, the detailed set-up
-blocks; a program for the claw robot opened, its Python, a paste, Undo and Redo, its Python read
+no robot, a robot without that kind, the hub's report against the robot's, the Robots page's
+example claw robot read from its model, the detailed set-up blocks; a program for the claw robot opened, its Python, a paste, Undo and Redo, its Python read
 back, a Path tab hand-over, and a check that only the toolbox's modules use the robot's sensors)
 and `src/lib/blocks/program-robot.test.ts` (the robot's sensors left to right, and its ports).
 `scripts/e2e/blocks_robot.py` adds colour, distance and touch blocks from the Sensors category,
