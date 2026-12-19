@@ -943,12 +943,12 @@ page's link and the turn's direction are 24e, optional); 45°, 15 points and 20 
 checks 57 and 59 set them; Technic angular motors as a motor of another size. 24a to 24c are
 being built, into `dev`.
 
-➡️ **24a built the same day**: `src/lib/robots/hub-ports.ts` (the classes, the match, the steps as
+➡️ **24a built the same day** (PR #294): `src/lib/robots/hub-ports.ts` (the classes, the match, the steps as
 a reducer given each reading and the time, the result rows, the new choices) with its unit tests,
 and the moving parts following their motor's port (`movingFollowsPorts` in `apply-model.ts`).
 Nothing a child sees yet: 24b (the panel) and 24c (e2e) next.
 
-➡️ **24b and 24c built the same day too, into `dev`**: **Fill in from the hub…** above the LEGO
+➡️ **24b and 24c built the same day too, into `dev`** (PR #297): **Fill in from the hub…** above the LEGO
 model dialog's Ports list opens the panel (`HubPortsPanel`, through `useHubPorts`), with its own
 Connect hub and USB; the four stages (Connect, Read the ports, Tell them apart, Check), the robot
 from above with the part to turn or cover marked, the candidates read live, the result list, and

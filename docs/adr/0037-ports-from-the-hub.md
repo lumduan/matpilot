@@ -321,7 +321,7 @@ program running on the hub, a lost link).
 
 ## Built (2026-12-19)
 
-24a to 24c were built the same day as accepted, into `dev` (24a: PR #294):
+24a to 24c were built the same day as accepted, into `dev` (24a: PR #294; 24b and 24c: PR #297):
 
 - `src/lib/robots/hub-ports.ts` (D9): the classes, the match, `hubPortsStep(state, event)`, the
   result rows and the new choices; `movingFollowsPorts` in `src/lib/ldraw/apply-model.ts` (D7);
