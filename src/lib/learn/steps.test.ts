@@ -46,7 +46,11 @@ function loadRobot(kind: CourseRobotKind) {
   const geometry = movingGeometry(read.model, read.found.frame, table, COURSE_MOVING);
   return { robot: read.robot, parts: { moving: geometry.parts, body: geometry.body } };
 }
-const ROBOTS = { claw: loadRobot('claw'), parking: loadRobot('parking') };
+const ROBOTS = {
+  claw: loadRobot('claw'),
+  parking: loadRobot('parking'),
+  cruise: loadRobot('cruise'),
+};
 const robotOf = (level: Level) => ROBOTS[level.robot ?? 'claw'];
 const load = loadMicroPython as unknown as LoadMicroPython;
 

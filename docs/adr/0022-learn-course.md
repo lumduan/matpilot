@@ -446,7 +446,10 @@ twice the time.
 **Unit 12, The parking sensor** (2026-12-05; 103 levels in 13 units). The operator asked for
 levels with the distance or the touch sensor (they have one of each). The claw robot has no free
 place for a sensor in front, so this unit's robot has a distance sensor at its back, looking
-back, like a car's parking sensor, on port F (the one free port):
+back, like a car's parking sensor, on port F (the one free port). ➡️ Superseded for the claw
+robot as it is now (its claw rebuilt on 2026-12-17): it has a place in front, on the claw motor's
+left side, which project 2's robot uses ([ADR 0033](0033-projects-in-learn.md), "As built:
+project 2's robot", 2026-12-19). Unit 12 keeps its parking robot:
 
 - **Its own robot, not the course's** (`Level.robot: 'parking'`; `course-robot.ts` has both).
   The sensor sticks out 31.6 mm behind the claw robot. On the course robot that would move every

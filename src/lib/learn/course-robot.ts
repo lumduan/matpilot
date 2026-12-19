@@ -1,14 +1,18 @@
 /**
  * The Learn course's robots (ADR 0022, D5): the example claw robot
  * (../ldraw/fixtures/claw-bot.ldr: two large motors on 56 mm wheels, two colour sensors looking
- * down, a medium motor turning a two-finger claw), and, for unit 12, the same robot with a
- * distance sensor at its back, looking back like a car's parking sensor
+ * down, a medium motor turning a two-finger claw); for unit 12, the same robot with a distance
+ * sensor at its back, looking back like a car's parking sensor
  * (../ldraw/fixtures/claw-bot-parking.ldr: one more build step, a 9-hole beam and the sensor on
- * four pins). The site serves both files (scripts/vendor-assets.mjs copies them), so a child who
- * builds one from Studio's steps has the robot of the levels.
+ * four pins); and for project 2, "Don't hit the car ahead" (ADR 0033, D6 C), the same robot with
+ * the distance sensor at its front, looking forward like a car's radar
+ * (../ldraw/fixtures/claw-bot-cruise.ldr: one more build step, the sensor on two pins in the claw
+ * motor's left side, above the claw). The site serves the three files (scripts/vendor-assets.mjs
+ * copies them), so a child who builds one from Studio's steps has the robot of the levels.
  *
  * Their ports are fixed, as the levels' blocks name them: the left wheel B, the right wheel A, the
- * claw E, the left colour sensor C, the right one D, and the parking sensor F.
+ * claw E, the left colour sensor C, the right one D, and the distance sensor F, at the back or at
+ * the front: a robot has one distance sensor, so the blocks that name F work on either.
  */
 import { applyModel } from '../ldraw/apply-model';
 import { readLdraw, type LdrawModel } from '../ldraw/model';
@@ -19,7 +23,7 @@ import { newRobot, type RobotProfile } from '../robots/profile';
 import type { PortName } from '../blocks/pybricks';
 
 /** Which of the course's robots a level uses; most use `claw`. */
-export type CourseRobotKind = 'claw' | 'parking';
+export type CourseRobotKind = 'claw' | 'parking' | 'cruise';
 
 interface CourseRobotSpec {
   /** Its file in ../ldraw/fixtures/, and its name on the site. */
@@ -49,6 +53,13 @@ export const COURSE_ROBOTS: Readonly<Record<CourseRobotKind, CourseRobotSpec>> =
     name: 'Claw bot with a parking sensor',
     turned: true,
   },
+  cruise: {
+    file: 'claw-bot-cruise.ldr',
+    url: '/vendor/learn/claw-bot-cruise.ldr',
+    id: 'learn-claw-bot-cruise',
+    name: 'Claw bot with a front distance sensor',
+    turned: false,
+  },
 };
 
 export const COURSE_ROBOT_URL = COURSE_ROBOTS.claw.url;
@@ -61,6 +72,8 @@ export const COURSE_ROBOT_FILE = COURSE_ROBOTS.claw.file;
 export const COURSE_ROBOT_ID = COURSE_ROBOTS.claw.id;
 export const PARKING_ROBOT_URL = COURSE_ROBOTS.parking.url;
 export const PARKING_ROBOT_FILE = COURSE_ROBOTS.parking.file;
+export const CRUISE_ROBOT_URL = COURSE_ROBOTS.cruise.url;
+export const CRUISE_ROBOT_FILE = COURSE_ROBOTS.cruise.file;
 
 export const COURSE_PORTS = {
   left: 'B',
@@ -80,7 +93,7 @@ export const COURSE_MOVING: readonly MovingPart[] = [
 /**
  * The claw's moving parts for a LEGO model opened on the Robots page (ADR 0017's dialog; the
  * maintainer's decision of 2026-12-18), when the model is the course's claw robot: it places both
- * of `COURSE_MOVING`'s finger submodels, by name (as claw-bot.ldr and claw-bot-parking.ldr do),
+ * of `COURSE_MOVING`'s finger submodels, by name (as claw-bot.ldr and its two variants do),
  * and has exactly one motor besides the wheels, the claw's. Its fingers are then `COURSE_MOVING`,
  * turned by the motor on `port` (the port the child gives that motor, "Motor 1"), each named as
  * the model writes it. `null` for any other model: its moving parts start at none.

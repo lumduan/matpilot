@@ -273,7 +273,10 @@ entry in [NOTICE](NOTICE).
     course robot, the example claw robot with fixed ports (`course-robot.ts`; the site serves
     `fixtures/claw-bot.ldr` at `/vendor/learn/`; unit 12's levels say `robot: 'parking'`, the
     same robot with a distance sensor at its back on F, `fixtures/claw-bot-parking.ldr`, which
-    `parking-build.test.ts` keeps equal to claw-bot.ldr plus its last step), the run's input (`run-input.ts`), a level with two robots (`partner`, ADR 0026: `team.ts` makes each robot's Python, with run_task and its radio channels, `check.ts`'s checkTeamRun checks the team's run, the page runs both in one worker, `runTeamOnMat` in `src/lib/sim/run.ts`, and the 3D view draws both, `partners` in `view3d.ts`), the goals
+    `parking-build.test.ts` keeps equal to claw-bot.ldr plus its last step; project 2's say
+    `robot: 'cruise'`, the same robot with the distance sensor at its front on F, looking forward
+    from the claw motor's left side, `fixtures/claw-bot-cruise.ldr`, which `cruise-build.test.ts`
+    keeps equal to claw-bot.ldr plus its last step, the claw out of its view), the run's input (`run-input.ts`), a level with two robots (`partner`, ADR 0026: `team.ts` makes each robot's Python, with run_task and its radio channels, `check.ts`'s checkTeamRun checks the team's run, the page runs both in one worker, `runTeamOnMat` in `src/lib/sim/run.ts`, and the 3D view draws both, `partners` in `view3d.ts`), the goals
     checked from the run and the program's blocks (`check.ts`, `program.ts`), and progress in
     this browser (`progress.ts`), a level's program handed to the Blocks page to run on the
     real robot (`to-blocks.ts`), and the blocks a level gives, which its Python may become when

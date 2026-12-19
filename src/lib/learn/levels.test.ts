@@ -48,7 +48,11 @@ function loadRobot(kind: CourseRobotKind) {
   const geometry = movingGeometry(read.model, read.found.frame, table, COURSE_MOVING);
   return { robot: read.robot, parts: { moving: geometry.parts, body: geometry.body } };
 }
-const ROBOTS = { claw: loadRobot('claw'), parking: loadRobot('parking') };
+const ROBOTS = {
+  claw: loadRobot('claw'),
+  parking: loadRobot('parking'),
+  cruise: loadRobot('cruise'),
+};
 const robot = ROBOTS.claw.robot;
 const robotOf = (level: Level) => ROBOTS[level.robot ?? 'claw'];
 
@@ -164,6 +168,27 @@ describe('the course robot', () => {
     // Longer at the back only: the sensor sticks out behind the robot.
     expect(footprint(parking).minX).toBeLessThan(footprint(robot).minX - 20);
     expect(footprint(parking).maxX).toBeCloseTo(footprint(robot).maxX, 0);
+  });
+
+  it('has, for project 2, the same robot with the distance sensor on F, looking forward', () => {
+    const cruise = ROBOTS.cruise.robot;
+    expect(cruise.drive).toEqual(robot.drive);
+    expect(cruise.motors).toEqual(robot.motors);
+    expect(cruise.model?.moving).toEqual(COURSE_MOVING);
+    expect(
+      cruise.sensors.map((sensor) => [sensor.port, sensor.facing, Math.sign(sensor.yMm)]),
+    ).toEqual(
+      expect.arrayContaining([
+        ['C', 'down', 1],
+        ['D', 'down', -1],
+        ['F', 'forward', 1],
+      ]),
+    );
+    // The same outline: the sensor sits above the claw, no further forward than the robot's front,
+    // so what it reads is the gap from the robot's front.
+    expect(footprint(cruise)).toEqual(footprint(robot));
+    const distance = cruise.sensors.find((sensor) => sensor.type === 'distance')!;
+    expect(distance.xMm).toBeCloseTo(footprint(cruise).maxX, 0);
   });
 });
 
