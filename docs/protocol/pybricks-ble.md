@@ -79,8 +79,9 @@ which dispatches on byte 0 ([FW command.c#L40][cmd-handler]). All integers are l
 | `0x06` | WRITE_STDIN             | data (0–512 bytes)                        | queued as stdin for the program; BUSY when the stdin buffer is full ([FW command.c#L76-L84][cmd-stdin])                         |
 | `0x07` | WRITE_APP_DATA          | `u16` offset, then data                   | writes into a buffer the program allocated (since 1.4.0)                                                                        |
 
-Not used by MatPilot: `0x02` START_REPL (deprecated in favour of START_USER_PROGRAM with id 128)
-and `0x05` REBOOT_TO_UPDATE_MODE.
+Not used by MatPilot: `0x02` START_REPL (deprecated in favour of START_USER_PROGRAM with id 128),
+`0x05` REBOOT_TO_UPDATE_MODE, and `0x08` WRITE_TELEMETRY, new in protocol 1.7.0
+([FW protocol.h#L209-L221][tel-command]), which switches the hub's telemetry on (section 4).
 
 Errors come back as the ATT error of the write request ([FW protocol.h#L223-L250][errors]):
 `0x80` invalid command, `0x81` busy (for example START while a program runs, or META/RAM writes
@@ -106,6 +107,13 @@ Status flags are bit numbers ([FW protocol.h#L307-L413][status-flags]). The ones
 | 5   | POWER_BUTTON_PRESSED         | informational                    |
 | 6   | USER_PROGRAM_RUNNING         | drives the Run/Stop button state |
 | 7   | SHUTDOWN                     | the hub is shutting down         |
+
+Bit 14, TELEMETRY_ACTIVE (protocol 1.7.0, [FW protocol.h#L397-L402][tel-flag]), belongs to the
+telemetry, which MatPilot does not use: its event is not final, its format is marked "All rights
+reserved" ([FW lib/pbio/include/pbsys/telemetry.h#L1-L3][tel-licence]), and switching it on stores
+a setting so it starts at every boot ([FW lib/pbio/sys/telemetry.c#L183-L195][tel-level]). Live
+device values come from the REPL instead (section 8; [ADR 0037](../adr/0037-ports-from-the-hub.md)
+weighs the two).
 
 **Stdout is a byte stream, not lines.** One notification can end in the middle of a line, or in
 the middle of a multi-byte UTF-8 character. pybricksdev buffers stdout and splits it into lines
@@ -238,6 +246,11 @@ so the program in the selected slot stays there and still starts from the hub's 
 
 Stdin during the REPL session carries the paste and then one keep-alive byte (`.`) a second; the
 reader exits by itself when the keep-alives stop.
+
+The built-in port view (feature flag bit 3, program id `129`, [FW protocol.h#L62-L66][port-view-id])
+is still no alternative at v4.1.3: SPIKE Prime runs the frozen module `_builtin_port_view.py` for it
+([FW bricks/\_common/micropython.c#L384-L388][port-view-run]), and that module only prints "Port
+View Placeholder" ([FW bricks/\_common/modules/\_builtin_port_view.py#L1-L2][port-view-py]).
 
 ## 9. Debug on the hub: stdin to a running program, and its buttons
 
@@ -376,3 +389,10 @@ firmware baseline moves. Re-cite every link at the new commit; do not mix versio
 [prime-imu]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/hubs/pb_type_primehub.c#L82
 [imu-new]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/common/pb_type_imu.c#L364-L378
 [imu-reset]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/src/imu.c#L435-L448
+[tel-command]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/include/pbio/protocol.h#L209-L221
+[tel-flag]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/include/pbio/protocol.h#L397-L402
+[tel-licence]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/include/pbsys/telemetry.h#L1-L3
+[tel-level]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/sys/telemetry.c#L183-L195
+[port-view-id]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/include/pbio/protocol.h#L62-L66
+[port-view-run]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/bricks/_common/micropython.c#L384-L388
+[port-view-py]: https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/bricks/_common/modules/_builtin_port_view.py#L1-L2
