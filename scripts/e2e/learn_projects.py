@@ -17,6 +17,10 @@ Chromium:
   page's simulation; then the project says "1 of 5" and Carry on goes to P1-3, while the course's
   count still says 0 of 180 and its button still says Start and opens 1-1; P1-5's Next leads back
   to the project's page;
+- project 2, "Don't hit the car ahead" (ADR 0033, "As built: project 2's levels"): its row after
+  project 1's with "P2", "0 of 5" and its five levels' pictures, its page with its four parts and
+  Start, P2-2's place line and its solution passing in the page (it stops gently, close behind
+  the parked car), and P2-3, two robots, robot A's solution following robot B in the page;
 - the same pages in Thai, and at a phone's width nothing scrolls sideways; no page errors.
 
 Usage: learn_projects.py http://127.0.0.1:3399   (CHROME names the browser; E2E_PORT, E2E_SHOTS)
@@ -40,6 +44,7 @@ SHOTS = os.environ.get("E2E_SHOTS") or tempfile.mkdtemp(prefix="learn-projects-s
 PROGRESS = "matpilot.learn.progress.v1"
 LOCALE = "matpilot.locale.v1"
 LEVELS = [f"lane-{n}" for n in range(1, 6)]
+LEVELS_2 = [f"cruise-{n}" for n in range(1, 6)]
 results = []
 
 
@@ -78,6 +83,47 @@ def solution_p1_2():
     return {"blocks": {"languageVersion": 0, "blocks": [
         {"type": "mp_program", "x": 40, "y": 40, "next": {"block": set_gain}}]},
         "variables": [{"name": "gain", "id": "var-gain"}]}
+
+
+GAIN = {"id": "var-gain", "name": "gain"}
+
+
+def gap_speed():
+    """“set movement speed to ((distance sensor F distance (mm) − 60) × gain) %”."""
+    minus = {"type": "math_arithmetic", "fields": {"OP": "MINUS"},
+             "inputs": {"A": {**num(0), "block": {"type": "mp_sensor_distance", "fields": {"PORT": "F"}}}, "B": num(60)}}
+    times = {"type": "math_arithmetic", "fields": {"OP": "MULTIPLY"},
+             "inputs": {"A": {**num(0), "block": minus},
+                        "B": {**num(0), "block": {"type": "variables_get", "fields": {"VAR": GAIN}}}}}
+    return {"type": "mp_move_speed",
+            "inputs": {"SPEED": {"shadow": {"type": "mp_percent", "fields": {"PERCENT": 50}}, "block": times}}}
+
+
+def closer_60():
+    return {"type": "mp_sensor_closer", "fields": {"PORT": "F"}, "inputs": {"DISTANCE": num(60)}}
+
+
+def program_with_gain(first):
+    """A program: set gain to 0.5, then `first`."""
+    set_gain = {"type": "variables_set", "fields": {"VAR": GAIN}, "inputs": {"VALUE": num(0.5)}, "next": {"block": first}}
+    return {"blocks": {"languageVersion": 0, "blocks": [
+        {"type": "mp_program", "x": 40, "y": 40, "next": {"block": set_gain}}]},
+        "variables": [{"name": "gain", "id": "var-gain"}]}
+
+
+def solution_p2_2():
+    """P2-2's: repeat until closer than 60 mm: set the speed by the gap, start moving forward."""
+    body = {**gap_speed(), "next": {"block": {"type": "mp_move_start", "fields": {"DIRECTION": "FORWARD"}}}}
+    return program_with_gain({"type": "controls_whileUntil", "fields": {"MODE": "UNTIL"},
+                              "inputs": {"BOOL": {"block": closer_60()}, "DO": {"block": body}}})
+
+
+def solution_p2_3():
+    """P2-3's robot A: repeat forever: if closer than 60 mm, stop moving; else the speed by the gap, start moving."""
+    go = {**gap_speed(), "next": {"block": {"type": "mp_move_start", "fields": {"DIRECTION": "FORWARD"}}}}
+    choose = {"type": "controls_if", "extraState": {"hasElse": True},
+              "inputs": {"IF0": {"block": closer_60()}, "DO0": {"block": {"type": "mp_move_stop"}}, "ELSE": {"block": go}}}
+    return program_with_gain({"type": "mp_forever", "inputs": {"DO": {"block": choose}}})
 
 
 def fresh(page, locale="en", progress=None):
@@ -136,6 +182,25 @@ def map_part(page):
     check("the course's count says 0 of 180", count.startswith("0 of 180 levels passed"), count)
     check("the course's Start opens 1-1", page.eval(f"{T('learn-continue')}.getAttribute('href')") == "/learn/moves-1"
           and text(page, T("learn-continue")).strip() == "Start")
+    row2 = T("learn-project-adaptive-cruise")
+    check("project 2's row comes after project 1's",
+          page.eval(f"!!({row}.compareDocumentPosition({row2}) & Node.DOCUMENT_POSITION_FOLLOWING)"))
+    check("project 2's row: P2, its title, 0 of 5",
+          text(page, f"{row2}.querySelector('.learn-project-number')") == "P2"
+          and "Don’t hit the car ahead" in text(page, f"{row2}.querySelector('h3')")
+          and "0 of 5" in text(page, f"{row2}.querySelector('.learn-unit-progress')"))
+    bubbles2 = page.eval(f"[...{row2}.querySelectorAll('[data-testid^=learn-bubble-]')].map((a) => a.dataset.testid.slice(13))")
+    check("project 2's five levels, in order", bubbles2 == LEVELS_2, bubbles2)
+    numbers2 = page.eval(f"[...{row2}.querySelectorAll('.learn-bubble-number')].map((n) => n.textContent)")
+    check("numbered P2-1 to P2-5", numbers2 == [f"P2-{n}" for n in range(1, 6)], numbers2)
+    pictures2 = page.eval(f"""Promise.all([...{row2}.querySelectorAll('img.learn-thumb-picture')].map((img) =>
+      fetch(img.getAttribute('src')).then((r) => r.ok && (r.headers.get('content-type') || '').startsWith('image/'))))""")
+    check("each of project 2's levels has its picture", len(pictures2) == 5 and all(pictures2), pictures2)
+    check("project 2's own Start opens P2-1",
+          text(page, T("learn-project-continue-adaptive-cruise")).strip() == "Start"
+          and page.eval(f"{T('learn-project-continue-adaptive-cruise')}.getAttribute('href')") == "/learn/cruise-1")
+    check("project 2's About this project opens its page",
+          page.eval(f"{T('learn-project-about-adaptive-cruise')}.getAttribute('href')") == "/learn/projects/adaptive-cruise")
     page.eval(f"{T('learn-projects')}.scrollIntoView({{ block: 'start' }})")
     page.wait(0.5)
     shot(page, "map-projects")
@@ -158,6 +223,20 @@ def project_pages(page):
     check("its levels are there", page.eval("document.querySelectorAll('[data-testid^=learn-bubble-lane-]').length") == 5)
     video_link_greyed(page, "the project's page")
     shot(page, "project-page")
+    page.go(f"{BASE}/learn/projects")
+    page.until(f"!!{T('learn-projects-page')} && !!{T('learn-project-adaptive-cruise')}", timeout=30)
+    check("/learn/projects lists project 2", "Don’t hit the car ahead" in text(page, T("learn-project-adaptive-cruise")))
+    page.go(f"{BASE}/learn/projects/adaptive-cruise")
+    page.until(f"!!{T('learn-project-page')} && !!{T('learn-project-continue')}", timeout=30)
+    page.wait(0.5)
+    headings = page.eval("[...document.querySelectorAll('.learn-project-part h2')].map((h) => h.textContent)")
+    check("project 2's page has its four parts, then the levels",
+          headings == ["The real thing", "What you will program", "What you need", "For parents and teachers", "The levels"],
+          headings)
+    check("project 2's Start opens P2-1", page.eval(f"{T('learn-project-continue')}.getAttribute('href')") == "/learn/cruise-1")
+    check("project 2's levels are there", page.eval("document.querySelectorAll('[data-testid^=learn-bubble-cruise-]').length") == 5)
+    video_link_greyed(page, "project 2's page")
+    shot(page, "project-2-page")
 
 
 def video_link_greyed(page, where):
@@ -218,6 +297,35 @@ def a_level(page):
           page.eval(f"{T('learn-next')}.getAttribute('href')") == "/learn/projects/lane-keeping")
 
 
+def run_level(page, level, program, label):
+    """Opens `level` with `program` kept as its program, presses Run and waits for the result."""
+    fresh(page, progress={"levels": {level: {"passed": False, "stars": 0, "blocks": None, "program": program}}})
+    page.go(f"{BASE}/learn/{level}")
+    page.until(f"{T('mat-3d')}?.dataset.status === 'ready' && !{T('learn-run')}.disabled", timeout=120)
+    page.wait(1.0)
+    page.click(T("learn-run"))
+    page.until(f"!!{T('learn-result')}", timeout=240)
+    page.wait(0.8)
+    result = text(page, T("learn-result")) or ""
+    check(f"{label}: its solution passes in the page's simulation",
+          page.eval(f"{T('learn-result')}.dataset.result") == "pass", result)
+    return result
+
+
+def project_2_levels(page):
+    run_level(page, "cruise-2", solution_p2_2(), "P2-2")
+    line = text(page, "document.querySelector('.learn-unit')") or ""
+    check("P2-2's place line says Project 2 · Don’t hit the car ahead",
+          line.startswith("Project 2 · Don’t hit the car ahead"), line)
+    check("its number is P2-2", text(page, "document.querySelector('.learn-number')") == "P2-2")
+    check("P2-2's top bar goes back to project 2's page",
+          page.eval(f"{T('learn-map-link')}.getAttribute('href')") == "/learn/projects/adaptive-cruise")
+    shot(page, "level-p2-2")
+    # Two robots: robot B's program is the level's; robot A's is the solution kept above.
+    run_level(page, "cruise-3", solution_p2_3(), "P2-3 (robot A following robot B)")
+    shot(page, "level-p2-3")
+
+
 def thai_and_phone(page):
     for width, height in ((1280, 800), (390, 844)):
         page.send("Emulation.setDeviceMetricsOverride", {"width": width, "height": height, "deviceScaleFactor": 1, "mobile": width < 600})
@@ -232,6 +340,8 @@ def thai_and_phone(page):
             if path == "/learn":
                 title = text(page, f"{T('learn-project-lane-keeping')}.querySelector('h3')") or ""
                 check("th: the project's title is in Thai", "ขับให้อยู่ในเลน" in title, title)
+                title2 = text(page, f"{T('learn-project-adaptive-cruise')}.querySelector('h3')") or ""
+                check("th: project 2's title is in Thai", "อย่าชนรถคันหน้า" in title2, title2)
                 check("th: the Projects part's heading is in Thai", text(page, "document.querySelector('#learn-projects-title')") == "โปรเจกต์")
                 page.eval(f"{T('learn-projects')}.scrollIntoView({{ block: 'start' }})")
                 page.wait(0.4)
@@ -265,6 +375,7 @@ def main():
         map_part(page)
         project_pages(page)
         a_level(page)
+        project_2_levels(page)
         thai_and_phone(page)
         errors = page.errors()
         check("no page errors", not errors, "; ".join(errors[:5]))

@@ -363,7 +363,12 @@ maintainer's own words: lessons first, in the simulation, before real robots.
 - **D6. Robots that meet.** _Recommended: as built: they stop each other as walls do, and a goal
   "the robots never touch"._ Robots pushing each other would need 16b. ➡️ Kept after 16b: the
   robots are kinematic bodies in the shared world, which do not push each other (the 16b
-  section).
+  section). ➡️ A second goal of the team's came on 2026-12-19, for project 2's levels where
+  robot A follows robot B: `keep-gap`, robot A never touches robot B and the gap between their
+  outlines is never more than so many millimetres ([ADR 0033](0033-projects-in-learn.md), "As
+  built: project 2's levels"). It is checked from the team's run as this goal is; the
+  simulation is unchanged. The other robot is solid to a robot's distance sensor, as the
+  team's runner already made it.
 - **D7. Parcels both robots can touch.** _Recommended: one physics world for all the robots
   (16b), before the levels where both robots handle parcels._ Until then, levels keep each
   parcel for one robot. ➡️ Built 2026-12-07 (the 16b section).

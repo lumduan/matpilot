@@ -1414,6 +1414,27 @@ a LEGO® model…**). Run them over Bluetooth, then check 65 over USB. Note the 
     it, the ports beside the Robot choice are the hub's, Run is not held back, and "move forward"
     drives the robot forward (the case of 2026-12-18).
 
+Checks 67 to 69 are project 2's robot and levels ([ADR 0033](adr/0033-projects-in-learn.md), "As
+built: project 2's robot" and "As built: project 2's levels", 2026-12-19). **They are open: nothing
+of project 2 has run on a real robot yet.** They need one SPIKE Prime hub on Pybricks v4.1.3, the
+claw robot and its distance sensor. Note the browser and OS.
+
+67. **The front distance sensor.** Build the last step of `claw-bot-cruise.ldr` onto the claw robot
+    (P2-5 lists it: two pins into the claw motor's left side at its front end, one above the other,
+    the distance sensor on them by the two holes of its right side, looking forward, its cable in
+    F). Does it hold firmly, and do the claw's fingers open and close without touching it? On the
+    Blocks page, with live values, hold a box ahead of the robot: does F read about the gap from the
+    robot's front (on the screen the eyes are at the front, 32 mm left of the middle, 84 mm up)?
+    Does it see a box lower than 70 mm, and a soft or narrow one?
+68. **Slow down smoothly for real.** P2-2's program through **On the real robot**, a box at least
+    10 cm tall a metre ahead: does it slow down and stop close behind the box without touching it?
+    Note the gap it stops at, the time it takes, and the gains that work (on the screen 0.25 to 0.6,
+    the front 59 mm from the box). With a gain of 2, does it stop hard, and does the robot tip
+    forward onto its claw (the screen's balance says above about 2.5 m/s²)?
+69. **Following.** P2-3's robot A program on the real robot, with someone sliding a box slowly
+    ahead of it (or a second robot, when there is a second Pybricks hub: ADR 0026 step 16f): does
+    it follow, stop gently when the box stops, and go on when it moves?
+
 ### Mats results
 
 | Date       | Browser    | OS         | Mat                                             | Result                                                       |
