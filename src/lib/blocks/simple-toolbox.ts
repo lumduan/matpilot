@@ -7,7 +7,10 @@
  * the robot's left of two; `newSensorPort`). Without a robot, or for a kind the robot lacks, a new
  * block takes the port where the hub says such a device is plugged in (./fields/hints.ts); without
  * a hub, the maintainer's bench layout (motors A and B, colour D, distance E, touch F), or with a
- * robot, a port it leaves free. A motor block avoids the robot's wheels.
+ * robot, a port it leaves free. A new motor block takes the robot's motor that is not a wheel (its
+ * claw), else a port the robot leaves free, never a wheel (ADR 0016, amendment "new motor blocks
+ * take the robot's ports"; `newMotorPorts`); without a robot, a motor the hub sees, else a free
+ * port, off the program's wheels. With a robot, "set movement motors" starts on its wheels.
  *
  * Only these flyouts (and the search box and the touch sheet, which show their blocks) choose a
  * port: a block that is opened, pasted, undone, read back from Python or handed over keeps its own.
@@ -85,15 +88,28 @@ export const isMovementBlock = (type: string) =>
   type === 'mp_ctrl_drive';
 
 /**
- * The wheel ports of a program, from its blocks in every tab: "set movement motors", else A and
- * B (the generator's default, DEFAULT_MOVEMENT) when a block drives, else `null`.
+ * The wheel ports of a program, from its blocks in every tab: "set movement motors"; else, with a
+ * robot, the robot's wheels, which the generator drives on (ADR 0016, D4), whether or not a block
+ * drives yet (the amendment "new motor blocks take the robot's ports"); else A and B (the
+ * generator's default, DEFAULT_MOVEMENT) when a block drives, else `null`.
  */
 export function wheelPortsOf(
   blocks: readonly Blockly.Block[],
+  robot: RobotProfile | null = null,
 ): readonly [PortName, PortName] | null {
   const motors = blocks.find((block) => block.type === 'mp_move_motors');
   if (motors) return splitPair(motors.getFieldValue('PORTS') as string);
+  if (robot) return [robot.drive.left, robot.drive.right];
   return blocks.some((block) => isMovementBlock(block.type)) ? ['A', 'B'] : null;
+}
+
+/**
+ * The program's wheels as the toolbox sees them: `movement`, else the robot's wheels when it has
+ * a robot, else `null` (no block drives yet).
+ */
+function programWheels(state: SimpleToolboxState): readonly [PortName, PortName] | null {
+  const robot = state.robot ?? null;
+  return state.movement ?? (robot ? [robot.drive.left, robot.drive.right] : null);
 }
 
 /** Left and right wheel ports for a new "set movement motors" block. */
@@ -121,6 +137,51 @@ export function defaultMotorPorts(state: SimpleToolboxState, count: number): Por
 /** The port for a new motor block: a motor the hub sees that is not a wheel, else a free port. */
 export function defaultMotorPort(state: SimpleToolboxState): PortName {
   return defaultMotorPorts(state, 1)[0] ?? 'A';
+}
+
+/**
+ * Ports for a new motor block, best first (ADR 0016, amendment "new motor blocks take the robot's
+ * ports"). With a robot: its motors that are not drive wheels (its moving parts, such as the claw),
+ * in the Robots page's order; then a motor the hub sees on a port that is none of the robot's
+ * devices; then the ports that are none of its devices and where the hub sees nothing else; then
+ * any other port. Never a wheel: the robot's, or the program's "set movement motors". At most
+ * `count`. Without a robot, `defaultMotorPorts`, as before.
+ */
+export function newMotorPorts(state: SimpleToolboxState, count: number): PortName[] {
+  const robot = state.robot ?? null;
+  if (!robot) return defaultMotorPorts(state, count);
+  const wheels = new Set<PortName>([
+    robot.drive.left,
+    robot.drive.right,
+    ...(programWheels(state) ?? []),
+  ]);
+  const devices = new Set<PortName>(robotPorts(robot));
+  const empty = (port: PortName) => {
+    const hint = state.hints[port];
+    return hint === undefined || hint === null;
+  };
+  const ranked = [
+    ...robot.motors.map((motor) => motor.port),
+    ...portsWith(state.hints, 'motor').filter((port) => !devices.has(port)),
+    ...PORTS.filter((port) => !devices.has(port) && empty(port)),
+    ...PORTS,
+  ].filter((port) => !wheels.has(port));
+  return [...new Set(ranked)].slice(0, count);
+}
+
+/** The port for a new motor block (`newMotorPorts`): with a robot, its claw first. */
+export function newMotorPort(state: SimpleToolboxState): PortName {
+  // A robot leaves at least two ports that are not wheels (six ports, at most four wheels).
+  return newMotorPorts(state, 1)[0] ?? defaultMotorPort(state);
+}
+
+/**
+ * The motors for the Controller's two-motor block: with a robot, the first two of
+ * `newMotorPorts`, both ↻ (on the claw robot its claw D, then the free C); without, as before.
+ */
+export function newMotorSet(state: SimpleToolboxState): string {
+  if (!state.robot) return defaultMotorSet(state);
+  return formatMotorSet(newMotorPorts(state, 2).map((port) => ({ port, reverse: false })));
 }
 
 /**
@@ -210,7 +271,10 @@ export function defaultSecondColourPort(state: SimpleToolboxState, first: PortNa
 }
 
 export function movementFlyout(state: SimpleToolboxState): FlyoutItem[] {
-  const ports = state.movement ? state.movement.join('') : defaultMovementPorts(state.hints);
+  // With a robot, a new "set movement motors" starts on its wheels (left B, right A on the claw
+  // robot; ADR 0016, amendment "new motor blocks take the robot's ports").
+  const wheels = programWheels(state);
+  const ports = wheels ? wheels.join('') : defaultMovementPorts(state.hints);
   const colour = newSensorPort(state, 'color');
   const stopColour = defaultSecondColourPort(state, colour);
   // "follow the line between …" and "line up on the line" take the same two colour sensors: the
@@ -286,7 +350,8 @@ export function movementFlyout(state: SimpleToolboxState): FlyoutItem[] {
 }
 
 export function motorsFlyout(state: SimpleToolboxState): FlyoutItem[] {
-  const PORT = defaultMotorPort(state);
+  // With a robot, its claw (or other motor that is not a wheel), else a port it leaves free.
+  const PORT = newMotorPort(state);
   return [
     // Asked for on 2026-11-29: a child wanted two motors to turn together, and found one motor
     // per block.
@@ -422,14 +487,18 @@ export function conditionsFlyout(state: SimpleToolboxState): FlyoutItem[] {
 /** The Controller category: ready-made driving first, then each block, then ideas. */
 export function controllerFlyout(state: SimpleToolboxState): FlyoutItem[] {
   // The drive block uses the wheels, so a motor block here avoids them even before it is placed.
-  const wheels: SimpleToolboxState = { ...state, movement: state.movement ?? ['A', 'B'] };
-  const PORT = defaultMotorPort(wheels);
+  // With a robot, its wheels are the wheels (and its claw comes first).
+  const wheels: SimpleToolboxState = {
+    ...state,
+    movement: programWheels(state) ?? ['A', 'B'],
+  };
+  const PORT = newMotorPort(wheels);
   const use = { type: 'mp_ctrl_use', fields: { CONTROLLER: 'XBOX' } };
   const drive = { type: 'mp_ctrl_drive', fields: { STYLE: 'ONE_STICK' } };
   const motor = { type: 'mp_ctrl_motor', fields: { SOURCE: 'A_B', MOTORS: `${PORT}+` } };
   const triggers = {
     type: 'mp_ctrl_motor',
-    fields: { SOURCE: 'TRIGGERS', MOTORS: defaultMotorSet(wheels) },
+    fields: { SOURCE: 'TRIGGERS', MOTORS: newMotorSet(wheels) },
   };
   // The ready-made group only drives: a motor block in it needs a motor on its port, and a
   // missing one stops the program before it looks for the controller (./hardware.ts; asked for on

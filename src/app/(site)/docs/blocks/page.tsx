@@ -95,7 +95,7 @@ export default function BlocksDocs() {
           <Shot
             name="blocks-port"
             alt="The port picker: a drawing of the hub with ports A to F."
-            caption="Ports: tap where the motor or sensor is plugged in. With a hub connected, each port says what it sees."
+            caption="Ports: tap where the motor or sensor is plugged in. With your robot chosen, each of its ports says what it is, here its left and right colour sensors. With a hub connected, each port also says what it sees."
           />
           <Shot
             name="blocks-turn"
@@ -522,6 +522,27 @@ export default function BlocksDocs() {
             the line between …” and “line up on the line” take the left one as left and the right
             one as right. A sensor the robot does not have gets a port the robot leaves free. Blocks
             already in the program keep their ports, also when you choose another robot.
+          </li>
+          <li>
+            A motor block you add takes the robot’s motor that is not a wheel, such as its claw,
+            else a port the robot leaves free, and never one of its wheels. <strong>⊕</strong> on a
+            motor block adds the claw too, if the block does not have it yet. A new “set movement
+            motors” block starts on the robot’s wheels.
+          </li>
+          <li>
+            A block’s port picker names the robot’s ports: “left wheel”, “left colour sensor”, “claw
+            motor”. A “set up” block’s list of ports says the same, such as “F: left colour sensor”.
+            The block still keeps only the letter, so its Python does not change.
+          </li>
+          <li>
+            Chose another robot? When blocks are on the old robot’s ports, beside the ports the page
+            asks <strong>Move these blocks to …’s ports?</strong> and shows each move, such as F →
+            C. <strong>Move</strong> puts each block on the new robot’s port for the same thing: the
+            left wheel’s on the left wheel’s, the left colour sensor’s on the left one’s, the claw’s
+            on the claw’s. A port the new robot has nothing for stays as it is, and is underlined.
+            One <strong>Undo</strong> puts them all back; <strong>Not now</strong> keeps every port.
+            It never moves a block by itself, and it is not offered after <strong>No robot</strong>,
+            whose ports belong to no robot.
           </li>
           <li>
             With <strong>No robot</strong>, the wheels are MatPilot’s default, left A and right B,

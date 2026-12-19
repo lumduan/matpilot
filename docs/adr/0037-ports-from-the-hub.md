@@ -1,9 +1,11 @@
 # ADR 0037: The robot's ports from the hub
 
-- Status: **Proposed** 2026-12-19. It waits for the maintainer, who asked for it and wants to try a
-  clickable mockup before deciding (the mockup was made with this ADR; the lead publishes it).
-  Nothing is built. D1 to D9 below are recommendations, each with what else was weighed.
-- Date: 2026-12-19
+- Status: **Accepted** 2026-12-19 by the maintainer, as proposed (in their words, "เอาตามที่เสนอ",
+  "as proposed"): D1 to D9 as recommended (A each), and the six open points answered as proposed
+  ([below](#open-for-the-maintainer)). The ADR was proposed the same day with a clickable mockup,
+  which the maintainer asked for before deciding. Steps 24a to 24c follow (the build); 24d, the
+  hardware checks, is the maintainer's.
+- Date: 2026-12-19 (proposed and accepted)
 - Builds on:
   - [ADR 0009](0009-live-device-values.md): the read-only reader pasted into the hub's REPL, its
     `@mpv` lines, the user's program always wins, nothing written to a program slot;
@@ -127,6 +129,7 @@ or pybricksdev v2.3.2, commit `65210a23f53cc62a4b32c0599eac398aeea0c282`, the co
 ## Decisions
 
 Each with a recommendation and what else was weighed. The mockup shows the recommended ones.
+**All nine were accepted as recommended (A) on 2026-12-19**; what else was weighed stays as history.
 
 - **D1. The path: the live values reader in the REPL, unchanged.** _Recommended: A._
   - **A. The reader of ADR 0009 as it is** (`src/lib/devices/hub-source.ts`), through
@@ -308,15 +311,62 @@ program running on the hub, a lost link).
 
 ## Steps
 
-| Step | What                                                                                                                                                                            | Status                    |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
-| 24a  | `src/lib/robots/hub-ports.ts` and its tests: the classes, the match, the steps' reducer (thresholds, more than one moved, 20 s, a lost link), the result rows, the new choices  | after the maintainer's OK |
-| 24b  | `useHubPorts`, `HubPortsPanel` in the model dialog, the moving parts following their motor, English and Thai, the Docs' Robots page (English and Thai) and its pictures retaken | after 24a                 |
-| 24c  | `scripts/e2e/robots_hub_ports.py` with a pretend hub: the claw robot's flow, each mismatch, a program running, a lost link, Thai, a phone's width                               | with 24b                  |
-| 24d  | Checks 56 to 66 below on a SPIKE Prime hub, over Bluetooth and USB; the thresholds set from checks 57 and 59                                                                    | the maintainer's          |
-| 24e  | Optional: the panel on the Robots page for any robot (D2 B); the Blocks page linking to it when the hub's ports differ (question 5); the direction check (D5 B)                 | if the maintainer asks    |
+| Step | What                                                                                                                                                                            | Status                 |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| 24a  | `src/lib/robots/hub-ports.ts` and its tests: the classes, the match, the steps' reducer (thresholds, more than one moved, 20 s, a lost link), the result rows, the new choices  | built 2026-12-19       |
+| 24b  | `useHubPorts`, `HubPortsPanel` in the model dialog, the moving parts following their motor, English and Thai, the Docs' Robots page (English and Thai) and its pictures retaken | built 2026-12-19       |
+| 24c  | `scripts/e2e/robots_hub_ports.py` with a pretend hub: the claw robot's flow, each mismatch, a program running, a lost link, Thai, a phone's width                               | built 2026-12-19       |
+| 24d  | Checks 56 to 66 below on a SPIKE Prime hub, over Bluetooth and USB; the thresholds set from checks 57 and 59                                                                    | the maintainer's       |
+| 24e  | Optional: the panel on the Robots page for any robot (D2 B); the Blocks page linking to it when the hub's ports differ (question 5); the direction check (D5 B)                 | if the maintainer asks |
+
+## Built (2026-12-19)
+
+24a to 24c were built the same day as accepted, into `dev` (24a: PR #294; 24b and 24c: PR #297):
+
+- `src/lib/robots/hub-ports.ts` (D9): the classes, the match, `hubPortsStep(state, event)`, the
+  result rows and the new choices; `movingFollowsPorts` in `src/lib/ldraw/apply-model.ts` (D7);
+- `src/hooks/useHubPorts.ts`, `src/components/robots/HubPortsPanel.tsx` in `ModelDialog.tsx`'s
+  Ports list, the robot from above with the part marked (`ModelFromAbove` in `ModelDrawing.tsx`),
+  the words in English and Thai (`hubPorts.*`), the Docs' Robots page (English and Thai, "Let
+  the hub fill in the ports", two new pictures);
+- `scripts/e2e/robots_hub_ports.py` with `scripts/e2e/fake_ports_hub.js`, a pretend hub whose
+  REPL prints the reader's `@mpv` lines.
+
+Where the build settles what the decisions left open (none changes a decision):
+
+- **The steps' order** is by class: motors (the wheels first), then colour, distance and touch
+  sensors.
+- **"More than one moved"** is also when one candidate moved by the threshold and another by the
+  "still" value or more (15° of a motor, 5 points of a colour sensor, 30 mm of a distance
+  sensor): the other one did not stay still. The 30 mm is a starting value too.
+- **A pause in the readings** (a program running, the reader stopped, live values off) starts the
+  step's watch again from the next reading: the program may have turned the motors, and the
+  reader's next session reads their angles afresh (D8).
+- **The hub's centre button** while the panel reads stops the reader (it is a program on the hub);
+  the panel says so and offers **Read the ports again**. If the child then starts the robot's
+  program with the button, the panel waits, and reads again by itself once that program ends
+  (check 63). It does not start the reader again at once after the button stopped it: that would
+  stop the child from starting the program.
+- **Use medium motors for the speeds** (D6) is a tick box on the result list, taken with **Use
+  these ports**; the ports list then says so beside the wheels, and **What changes** now lists the
+  drive motors' type when it changes (it did not before), so the change is seen before **Use
+  these numbers**.
+- **The moving parts follow their motor's port** whenever a motor's port changes in the dialog,
+  from the hub or by hand (D7's rule, for every model; MatPilot's claw robot already did).
+- **Use these numbers** is greyed while the panel is open (a control shown, not hidden), so
+  nothing is saved from a list the panel covers.
+- A row of the ports list changed by hand after **Use these ports** loses its "from the hub"
+  mark.
+
+➡️ **On production since 2026-12-19:** the maintainer tried the dev site and gave the OK, and
+`dev` went to `main` the same day (with the Blocks page's three follow-ups in ADR 0016's
+amendments of 2026-12-19). Left: 24d, checks 56 to 66 on a hub; 24e only if asked.
 
 ## Hardware checks (proposed, for docs/compatibility.md once built)
+
+➡️ In [compatibility.md](../compatibility.md#finding-the-robots-place-again-milestone-14) since
+2026-12-19, open: the maintainer tried the dev site on 2026-12-19 and gave the OK for production,
+but no check is recorded one by one yet.
 
 Numbered after check 55, the last in [compatibility.md](../compatibility.md#finding-the-robots-place-again-milestone-14).
 They need one SPIKE Prime hub on Pybricks v4.1.3 and the claw robot, with `claw-bot.ldr` (or the
@@ -367,6 +417,19 @@ Bluetooth, then check 65 over USB. Note the browser and OS.
   this panel could change without changing the panel.
 
 ## Open, for the maintainer
+
+➡️ **Answered 2026-12-19, all as proposed** (the maintainer: "เอาตามที่เสนอ", "as proposed"):
+
+1. D1 to D9 are accepted as recommended, A in each.
+2. Only in the LEGO model dialog for now (D2 A). The Robots page for any robot (D2 B) stays in 24e,
+   optional.
+3. The turn's direction is not used (D5 A).
+4. 45°, 15 points and 20 seconds are the starting values until checks 57 and 59 set them.
+5. The Blocks page does not link to the panel now (24e, optional, if the maintainer asks).
+6. Technic angular motors (ids 75 and 76) are treated as a motor of another size (D6's
+   recommendation).
+
+The questions as they were asked, kept as history:
 
 1. **Accept D1 to D9, or change them**, after trying the mockup.
 2. **Also on the Robots page for any robot** (D2 B), or only in the LEGO model dialog for now?

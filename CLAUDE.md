@@ -202,7 +202,13 @@ entry in [NOTICE](NOTICE).
     blocks and a path's program (`line-program.ts`, cited; ADR 0021), the calibration helper's
     two programs and corrections
     (`calibrate.ts`; its dialog runs them through `useHubRunner`), its shape and turning circle
-    (`shape.ts`), and competition rules checks with quoted rules (`rules.ts`). Frames: ROBOT
+    (`shape.ts`), competition rules checks with quoted rules (`rules.ts`), and which of a LEGO
+    model's motors and sensors is on which of the hub's ports (`hub-ports.ts`,
+    [ADR 0037](docs/adr/0037-ports-from-the-hub.md): the classes, the match, the steps as a
+    reducer given each live values reading and the time, the result rows and the new choices;
+    it only watches the readings, never writes to the hub; the LEGO model dialog's Fill in from
+    the hub… is `src/components/robots/HubPortsPanel.tsx` through `useHubPorts`, with
+    `scripts/e2e/robots_hub_ports.py` and its pretend hub `fake_ports_hub.js`). Frames: ROBOT
     (origin between the drive wheels, +x forward, +y left) and MAT (origin bottom-left, +x right,
     +y up), counter-clockwise positive; Pybricks turns clockwise positive, so negate at the
     boundary. A program keeps a copy of its robot in its meta (`blocks/program-meta.ts`), and
@@ -213,8 +219,18 @@ entry in [NOTICE](NOTICE).
     program keeps exactly its own robot, none included. A sensor block the child adds takes its
     port from the program's robot, the one on its left of two (`newSensorPort` in
     `blocks/simple-toolbox.ts`, `newSetupPort` in `blocks/toolbox.ts`; ADR 0016's amendment of
-    2026-12-19): only the toolbox's flyouts may choose a port from the robot; opening, paste,
+    2026-12-19), and a motor block its other motor (the claw), never a wheel (`newMotorPorts`;
+    ⊕ reads the robot through `TabActions.programRobot`, which a Learn level leaves empty; ADR
+    0016, amendment "new motor blocks take the robot's ports", `blocks/motor-ports.test.ts`), and
+    a port picker names the robot's ports in the blocks' language, the value staying the letter
+    (`robotPortNames`, `FieldPortList` in `blocks/fields/port.ts`, `blocks/port-names.test.ts`): only
+    the toolbox's flyouts, and ⊕ when pressed, may choose a port from the robot; opening, paste,
     Undo, Python read back and a hand-over keep a block's port (`blocks/sensor-ports.test.ts`).
+    After another robot is chosen, the page offers "Move these blocks to …'s ports?" beside the
+    ports, never moves them by itself, and not after No robot: each port to the new robot's port
+    for the same thing, only where certain (`robotPortMoves`, `blockPortMoves` in
+    `blocks/program-robot.ts`), every port field in every tab (`blocks/port-fields.ts`), as one
+    group of events (one Undo; ADR 0016, amendment "move the blocks to another robot's ports").
   - `src/lib/geometry/`: rectangles that may be turned, and inside/overlap tests (from
     lumduan/wro-2026), for robots and mats.
   - `src/lib/mats/`: mats ([ADR 0016](docs/adr/0016-robots-and-mats.md)): the mat, its areas and
@@ -234,7 +250,7 @@ entry in [NOTICE](NOTICE).
     table and the SPIKE parts' facts (`parts.ts`: the motors' shafts, the sensors' fronts, the
     wheels, each read from the part's LDraw file and checked against the table by a test), the
     robot profile worked out in the ROBOT frame (`robot-from-model.ts`; LDraw is right-handed with
-    −Y up, so left = up × forward), the profile with the child's ports (`apply-model.ts`), its moving parts' boxes and axles and its body's boxes for the physics (`moving.ts`, ADR 0020 13c; the example claw robot and game block are `fixtures/`, and `claw-build.test.ts` checks that the robot is pinned together, holds its hub and motors on pins along more than one line, keeps the claw's axles from sliding, and that the claw works as built, by the library's holes, through the tests' `test-connections.ts`; its building guide is laid out from `scripts/build-guides/claw-bot/claw-bot-guide.ldr`, the same parts in the order a child builds it, made by `scripts/build-guides/guide_model.py` and checked by `guide-model.test.ts`), how its parts hold together by the holes the library draws, and whether each moving part turns with its axle and a motor turns it (`connections.ts`: the Robots page's axle check, ADR 0020, reading the files the 3D view packed), its weight from its parts' published weights, each with its page, and their size for the rest, and where that weight sits (`weights.ts`, ADR 0020 D6 as amended 2026-12-01; replace a figure when the part is weighed), whether the robot stands on its wheels and what else touches the floor, and what tips it over when its drive base stops, starts or turns at its own rates, on the support polygon those make (a triangle with a ball caster), with a load it carries counted in (`balance.ts`: the Robots page's balance note and its With a load, ADR 0020 as of 2026-12-03 and 2026-12-18; the load is kept as `RobotModel.load`; `balance.test.ts` holds it to the research report's `tipcheck.py` tables; `claw-build.test.ts` checks by it that the example stands on its wheels and ball caster, and `fixtures/claw-bot-tipped.ldr` is the example as first built, which tipped), the
+    −Y up, so left = up × forward), the profile with the child's ports, and the moving parts following their motor's port when it changes (`apply-model.ts`; ADR 0037 D7), its moving parts' boxes and axles and its body's boxes for the physics (`moving.ts`, ADR 0020 13c; the example claw robot and game block are `fixtures/`, and `claw-build.test.ts` checks that the robot is pinned together, holds its hub and motors on pins along more than one line, keeps the claw's axles from sliding, and that the claw works as built, by the library's holes, through the tests' `test-connections.ts`; its building guide is laid out from `scripts/build-guides/claw-bot/claw-bot-guide.ldr`, the same parts in the order a child builds it, made by `scripts/build-guides/guide_model.py` and checked by `guide-model.test.ts`), how its parts hold together by the holes the library draws, and whether each moving part turns with its axle and a motor turns it (`connections.ts`: the Robots page's axle check, ADR 0020, reading the files the 3D view packed), its weight from its parts' published weights, each with its page, and their size for the rest, and where that weight sits (`weights.ts`, ADR 0020 D6 as amended 2026-12-01; replace a figure when the part is weighed), whether the robot stands on its wheels and what else touches the floor, and what tips it over when its drive base stops, starts or turns at its own rates, on the support polygon those make (a triangle with a ball caster), with a load it carries counted in (`balance.ts`: the Robots page's balance note and its With a load, ADR 0020 as of 2026-12-03 and 2026-12-18; the load is kept as `RobotModel.load`; `balance.test.ts` holds it to the research report's `tipcheck.py` tables; `claw-build.test.ts` checks by it that the example stands on its wheels and ball caster, and `fixtures/claw-bot-tipped.ldr` is the example as first built, which tipped), the
     model packed with every LDraw file it needs (`pack.ts`: three.js's LDrawLoader fails a whole
     model on one missing file, so nothing is left to fetch), and the 3D views (`view3d.ts`, the
     only module that imports three.js, loaded on demand: the model in the Robots dialog, and a run
@@ -463,7 +479,7 @@ entry in [NOTICE](NOTICE).
   values in `useLiveDevices`, the block editor in `useBlocksEditor`, blocks handed over from the
   Mats page in `useIncomingBlocks`, the LDraw parts' sizes in `useLdrawBoxes`, editing a tab's Python in
   `usePythonEditing`, GitHub in `useGitHub`, the AI helper in `useAiHelper`, the robots in
-  `useRobots`, the mats in `useMats`, a run on a mat in `useMatRun`, the Path tab's moves in
+  `useRobots`, a robot's ports from the hub in `useHubPorts` (ADR 0037), the mats in `useMats`, a run on a mat in `useMatRun`, the Path tab's moves in
   `useMatPath`, a Learn level in `useLearn` and `useLevelEditor`, its Watch how to pass in `useWatchToPass`, a unit's lesson clip in `useLessonPlayer`, recording a drive with a controller plugged into
   the computer in `useGamepad`, the levels made on the Learn pages in `useOwnLevels`, MatPilot on this device (installing, the
   offline copy, a new version) in `useOffline`, the sound switches in `useSoundSettings`, light or

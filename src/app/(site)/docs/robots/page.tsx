@@ -58,7 +58,11 @@ export default function RobotsDocs() {
           <li>
             <strong>Ports</strong>: which port each motor and sensor is plugged into. Say which
             wheel motor is on the left. A sensor block you add on the Blocks page takes its port
-            from here; with two colour sensors, the one you put on the robot’s left.
+            from here; with two colour sensors, the one you put on the robot’s left. A motor block
+            takes the motor that is not a wheel (the claw), never a wheel, and a block’s port picker
+            names each port by what you say here (“F: left colour sensor”). Moved a cable to another
+            port? Change it here, then press <strong>Update</strong> beside the robot on the Blocks
+            page: it offers to move the program’s blocks to the new port.
           </li>
         </ul>
         <p>
@@ -102,7 +106,10 @@ export default function RobotsDocs() {
             3D. Drag it to turn it. Check the arrow points to the front; if not, press{' '}
             <strong>Turn the front round</strong>.
           </li>
-          <li>Give each motor and sensor the port it is plugged into on the real robot.</li>
+          <li>
+            Give each motor and sensor the port it is plugged into on the real robot, or let the hub
+            fill them in (<a href="#hub-ports">below</a>).
+          </li>
           <li>
             Press <strong>Use these numbers</strong>. The robot keeps the model, so you can open it
             again later.
@@ -179,6 +186,86 @@ export default function RobotsDocs() {
           </a>
           , made by volunteers. See the <Link href="/docs/credits">Credits</Link>.
         </p>
+      </section>
+
+      <section className="doc-section" id="hub-ports" aria-labelledby="hub-ports-title">
+        <h2 id="hub-ports-title">Let the hub fill in the ports</h2>
+        <p>
+          A model has no cables, so it cannot say which port each motor and sensor is plugged into.
+          The hub can. In the LEGO® model window, press <strong>Fill in from the hub…</strong> above
+          the ports.
+        </p>
+        <ol className="doc-numbered">
+          <li>
+            Turn the hub on and press <strong>Connect hub</strong> (or <strong>USB</strong>).
+            MatPilot only reads the ports: no motor turns, no light changes, and the program on the
+            hub stays there.
+          </li>
+          <li>
+            It shows what the hub sees on each port. A kind the robot has only once is found at
+            once: the claw robot’s one medium motor is its claw, whatever port it is on.
+          </li>
+          <li>
+            Two of a kind look the same to the hub, so you tell them apart. Lift the robot so its
+            wheels are off the table, and turn the <strong>left</strong> wheel by hand, about a
+            quarter turn: the port that turns is the left wheel’s, and the other one is the right
+            wheel’s. Then hold your hand under the <strong>left</strong> colour sensor and take it
+            away. Left is the robot’s own left: stand behind it, looking the way it drives.
+          </li>
+          <li>
+            The result lists each motor and sensor with its port and how it was found. Turn a wheel
+            or cover a sensor again, and its row lights up: a check that you turned the right one.
+          </li>
+          <li>
+            Press <strong>Use these ports</strong>: the ports change, each changed one marked “from
+            the hub”. <strong>Use these numbers</strong> keeps them, as before.
+          </li>
+        </ol>
+        <Shot
+          name="robots-hub-step"
+          alt="Fill in from the hub, its third step: the robot from above with its left wheel marked, Turn the left wheel by hand, and ports A and B read live."
+          marks={[
+            { at: 'stages', label: 'Connect, Read the ports, Tell them apart, Check.' },
+            { at: 'robot', label: 'The robot from above: the part to turn or cover is marked.' },
+            { at: 'todo', label: 'What to do with your hands.' },
+            {
+              at: 'live',
+              label: 'The ports it could be, read live: only what moves from now on counts.',
+            },
+          ]}
+        />
+        <Shot
+          name="robots-hub-result"
+          alt="Fill in from the hub, the result: each motor and sensor of the claw robot with its port, how it was found and the port it had before."
+          marks={[
+            { at: 'row', label: 'The left wheel is on B: you turned it. It was A.' },
+            { at: 'only', label: 'The claw’s motor: the only medium motor.' },
+            { at: 'use', label: 'Use these ports: the ports list changes; nothing is saved yet.' },
+          ]}
+        />
+        <ul className="doc-notes">
+          <li>
+            Something the model has but the hub does not see is <strong>not plugged in</strong>,
+            with an empty port to plug it into. Something on the hub that the model does not have is
+            listed under <strong>Also plugged in</strong> and never added to the robot: add it to
+            the model in Studio, or unplug it. A motor of another size than the model’s is said too;
+            when both drive motors are, you can use their speeds.
+          </li>
+          <li>
+            Both wheels turned (the robot rolled)? The step starts again: lift the robot. Nothing
+            moved in 20 seconds? <strong>Try again</strong>, <strong>It is not plugged in</strong>,
+            or <strong>Pick by hand</strong>, which keeps what was found and lets you pick the rest.
+          </li>
+          <li>
+            The robot’s own program comes first: while it runs (started with the hub’s button), the
+            ports wait. If the connection is lost, connect again: your answers stay if the cables
+            did not move.
+          </li>
+          <li>
+            A program on the Blocks page keeps its own copy of the robot: press{' '}
+            <strong>Update</strong> there to take the new ports.
+          </li>
+        </ul>
       </section>
 
       <section className="doc-section" aria-labelledby="moving-title">

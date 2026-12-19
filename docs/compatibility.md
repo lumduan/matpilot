@@ -877,7 +877,20 @@ built in BrickLink Studio, and a ruler; check 12 needs the hub and the robot.
     colour block takes the port of the robot's left colour sensor (F on the maintainer's claw
     robot, its right one being E). Run it and hold a red brick under the robot's left sensor: it
     beeps. “line up on the line” from Movement takes the left sensor as its left port and the
-    right one as its right port.
+    right one as its right port. Since 2026-12-19 too (ADR 0016, amendment "move the blocks to
+    another robot's ports"): on the Robots page, move the claw robot's left colour sensor to
+    another port (also its cable on the real robot) and come back to Blocks: press **Update**
+    beside the robot, and beside the ports "Move these blocks to …'s ports?" shows "F → …".
+    Press **Move**: the colour block shows the new port, and the red brick test beeps again. One
+    **Undo** puts it back on F; **Not now** keeps it there. And (ADR 0016, amendment "new motor
+    blocks take the robot's ports"): with the claw robot chosen, add “motor … run for 1 rotation”
+    from Motors under “when the program starts”: it takes the claw's port (D on the maintainer's
+    claw robot), never a wheel's. Run it: the claw moves and the wheels stay still. ⊕ on that
+    block adds a free port (C), not A or B. And (ADR 0016, amendment "the port picker names the
+    robot's devices"): tap the colour block's port: beside F the hub drawing says "left colour
+    sensor", beside E "right colour sensor", beside B and A "left wheel" and "right wheel", beside
+    D the claw's motor; with the hub connected, what the hub sees is under each name. Check that
+    each name is the device really plugged in there.
 
 ## Mats checks (milestone 7)
 
@@ -1361,6 +1374,45 @@ OS, and anything the bar says that is not what happened.
 55. A lost link while paused. Paused, switch Bluetooth off on the computer (or pull the USB cable):
     the page says the connection was lost and the program may still run. Does the robot stay held
     still, does the right button still step it, and the centre button stop it?
+
+Checks 56 to 66 are the robot's ports from the hub ([ADR 0037](adr/0037-ports-from-the-hub.md),
+accepted and built 2026-12-19). **They are open: on 2026-12-19 the maintainer tried the dev site and gave the OK for production,
+but which of these checks were run was not reported, so none is recorded yet**, and 45°, 15
+points and 20 seconds stay the starting values until checks 57 and 59 set them. They need one
+SPIKE Prime hub on Pybricks v4.1.3 and the claw robot, with `claw-bot.ldr` (or the parking robot's
+`claw-bot-parking.ldr` for check 61) open in the LEGO model dialog on the Robots page (**Make from
+a LEGO® model…**). Run them over Bluetooth, then check 65 over USB. Note the browser and OS.
+
+56. **The kinds.** Press **Fill in from the hub…** above the Ports list, then **Connect hub**: does
+    the list show each port's device as the Blocks page's device bar does (the two large motors,
+    the medium motor, the colour sensors)? Does nothing on the robot move, and do the hub's lights
+    stay as during live values?
+57. **The left wheel.** Lift the robot and turn the left wheel a quarter turn: is its port picked
+    within about a second, and the right wheel's after it? Note the smallest turn that worked, and
+    whether a slow turn works (it sets the 45°).
+58. **Rolled, not lifted.** On the table, push the robot so both wheels turn: does the panel say
+    both turned, and start the step again?
+59. **The left colour sensor.** Robot lifted, a hand about 1 cm under the left colour sensor, then
+    away: is its port picked? Note both sensors' reflection with and without the hand, also with
+    the robot on the mat (it sets the 15 points).
+60. **Nothing for 20 seconds** in a step: Try again, It is not plugged in and Pick by hand; Pick by
+    hand keeps what was found and lets the lists be changed.
+61. **Missing and extra.** The parking robot with its distance sensor unplugged: "Not plugged in",
+    with an empty port to plug it into. The claw robot with a distance sensor on C: "Also plugged
+    in", and the robot does not get it.
+62. **Another size.** A medium motor on the right wheel (the model has large): the step still finds
+    it, and the row says the sizes differ.
+63. **The robot's program first.** With the panel open, start the robot's program with the hub's
+    button (the first press stops the reading, the panel says so; the second starts the program):
+    does the panel wait and say so, and go on once the program is stopped? Did the page never stop
+    the program itself?
+64. **A lost link** during "Turn the left wheel" (Bluetooth off on the computer): the panel says so.
+    Wait 5 seconds (the reader ends itself after 4 without the page), then Connect again: is the
+    hub idle (no "a program is running"), and are the ports read again?
+65. **USB.** Checks 56, 57 and 59 again over the USB cable.
+66. **On the Blocks page.** After Use these numbers, a program for this robot offers Update; after
+    it, the ports beside the Robot choice are the hub's, Run is not held back, and "move forward"
+    drives the robot forward (the case of 2026-12-18).
 
 ### Mats results
 

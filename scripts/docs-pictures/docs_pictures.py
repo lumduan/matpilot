@@ -319,14 +319,18 @@ def union(*boxes, pad=16):
     return [x0, y0, min(WIDTH, x1) - x0, y1 - y0]
 
 
-def open_blocks(page, base, saved=None, python=True, robots=None):
-    """/blocks with only `saved` (a program) and `robots` (robots_store()) kept in the browser."""
+def open_blocks(page, base, saved=None, python=True, robots=None, robot=None):
+    """/blocks with only `saved` (a program), `robots` (robots_store()) and the program's `robot`
+    (a robot's profile, kept as the program's own copy) kept in the browser."""
     page.go(f"{base}/blocks")
     page.eval("localStorage.clear()")
     if robots:
         page.eval(f"localStorage.setItem('matpilot.robots.v1', {robots})")
     if saved:
         page.eval(f"localStorage.setItem('matpilot.blocks.tabs.v2', {json.dumps(json.dumps(saved))})")
+    if robot:
+        meta = {"name": "Docs", "github": None, "robot": robot}
+        page.eval(f"localStorage.setItem('matpilot.blocks.program.v1', {json.dumps(json.dumps(meta))})")
     page.eval(f"localStorage.setItem('matpilot.blocks.python-panel.v1', {json.dumps('open' if python else 'closed')})")
     page.go(f"{base}/blocks")
     page.until(f"{WS}?.dataset.status === 'ready'")
@@ -383,15 +387,6 @@ def blocks_pictures(page, pictures, base):
     clip = union(program, [python[0], program[1], python[2], program[3]], pad=12)
     pictures.save("blocks-switch", page, clip=clip, marks={"plus": plus, "python": line})
 
-    # The port picker, on the colour sensor's port.
-    page.click(by_text("svg.blocklySvg .blocklyBlockCanvas text", "D"))
-    page.until(DROPDOWN_OPEN, timeout=5)
-    page.wait(0.4)
-    pictures.save("blocks-port", page, clip=union(page.rect("document.querySelector('.blocklyDropDownDiv')"), pad=0))
-    page.send("Input.dispatchKeyEvent", {"type": "keyDown", "key": "Escape", "code": "Escape"})
-    page.send("Input.dispatchKeyEvent", {"type": "keyUp", "key": "Escape", "code": "Escape"})
-    page.wait(0.5)
-
     # The turn dial.
     page.click(by_text("svg.blocklySvg .blocklyBlockCanvas text", "right 90°"))
     page.until(DROPDOWN_OPEN, timeout=5)
@@ -400,9 +395,24 @@ def blocks_pictures(page, pictures, base):
     page.send("Input.dispatchKeyEvent", {"type": "keyDown", "key": "Escape", "code": "Escape"})
     page.wait(0.3)
 
+    blocks_port_picture(page, pictures, base)
     tasks_picture(page, pictures, base)
     when_picture(page, pictures, base)
     debug_picture(page, pictures, base)
+
+
+def blocks_port_picture(page, pictures, base):
+    """The port picker, on the colour sensor's port of the switch program, for a robot with two
+    colour sensors: each of the robot's ports says what it is (ADR 0016, amendment "the port picker
+    names the robot's devices")."""
+    open_blocks(page, base, SWITCH_PROGRAM, robots=robots_store(LINE_ROBOT, open_id="r-line"), robot=LINE_ROBOT)
+    page.click(by_text("svg.blocklySvg .blocklyBlockCanvas text", "D"))
+    page.until(DROPDOWN_OPEN, timeout=5)
+    page.wait(0.4)
+    pictures.save("blocks-port", page, clip=union(page.rect("document.querySelector('.blocklyDropDownDiv')"), pad=0))
+    page.send("Input.dispatchKeyEvent", {"type": "keyDown", "key": "Escape", "code": "Escape"})
+    page.send("Input.dispatchKeyEvent", {"type": "keyUp", "key": "Escape", "code": "Escape"})
+    page.wait(0.5)
 
 
 # Debug on the real hub (ADR 0036): a program to step through, with a colour sensor to read.
@@ -540,6 +550,7 @@ def robots_pictures(page, pictures, base):
     })
     robots_model_picture(page, pictures, base)
     robots_moving_picture(page, pictures, base)
+    robots_hub_ports_picture(page, pictures, base)
 
 
 def robots_model_picture(page, pictures, base):
@@ -605,6 +616,62 @@ def robots_moving_picture(page, pictures, base):
         "try": centre(page, by_testid("model-moving-try"), 0.97, 0.5),
     })
     page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": HEIGHT, "deviceScaleFactor": 1, "mobile": False})
+
+
+def robots_hub_ports_picture(page, pictures, base):
+    """Fill in from the hub… (ADR 0037) with MatPilot's claw robot, wired as the maintainer's was on
+    2026-12-18, and a hub that is a fake inside the browser (scripts/e2e/fake_ports_hub.js, as
+    scripts/e2e/robots_hub_ports.py uses it): no hub needed. Two pictures: the left wheel's step,
+    the wheel a little turned, and the result."""
+    fake = open(os.path.join(ROOT, "scripts", "e2e", "fake_ports_hub.js"), encoding="utf-8").read()
+    script = page.send("Page.addScriptToEvaluateOnNewDocument", {"source": fake})["identifier"]
+    try:
+        page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": 2400, "deviceScaleFactor": 1, "mobile": False})
+        page.go(f"{base}/robot")
+        page.eval(f"localStorage.clear(); localStorage.setItem('matpilot.robots.v1', {robots_store({**ROBOT, 'sensors': []})})")
+        page.go(f"{base}/robot")
+        page.until(f"!!{by_testid('robot-model')}")
+        page.click(by_testid("robot-model"))
+        page.until("!!document.querySelector('dialog[open]')")
+        page.set_file("model-file", os.path.join(ROOT, "src", "lib", "ldraw", "fixtures", "claw-bot.ldr"))
+        page.until(f"!!{by_testid('model-hub-ports')}", timeout=120)
+        page.click(by_testid("model-hub-ports"))
+        page.click(f"{by_testid('hub-ports')}.querySelector('.button-connect')")
+        page.until(f"{by_testid('hub-ports')}?.dataset.phase === 'sees'")
+        page.click(by_testid("hub-ports-next"))
+        page.until(f"{by_testid('hub-ports-step')}?.dataset.tag === 'L'")
+        page.wait(0.6)
+        # The left wheel (B), a little turned: its bar moves; not enough yet to be found.
+        page.eval("window.__fakeHub.turn('B', 25)")
+        page.wait(0.8)
+        panel = page.rect(by_testid("hub-ports"))
+        pictures.save("robots-hub-step", page, clip=union(panel, pad=12), marks={
+            "stages": beside(page, "document.querySelector('.hub-ports-stages li.now')", "right", gap=14),
+            "robot": centre(page, f"{by_testid('hub-ports-step')}.querySelector('.model-part-mark')", 0.5, 0.5),
+            "todo": beside(page, "document.querySelector('.hub-ports-todo')", "left", gap=12),
+            "live": centre(page, by_testid("hub-ports-readout-B"), 0.98, 0.5),
+        })
+        page.eval("window.__fakeHub.turn('B', 70)")
+        page.until(f"{by_testid('hub-ports')}?.dataset.phase === 'found'")
+        page.click(by_testid("hub-ports-next"))
+        page.until(f"{by_testid('hub-ports-step')}?.dataset.tag === 'S1'")
+        page.wait(0.6)
+        page.eval("window.__fakeHub.set('F', 40)")
+        page.until(f"{by_testid('hub-ports')}?.dataset.phase === 'found'")
+        page.eval("window.__fakeHub.set('F', 3)")
+        page.click(by_testid("hub-ports-next"))
+        page.until(f"{by_testid('hub-ports')}?.dataset.phase === 'result'")
+        page.wait(0.8)
+        panel = page.rect(by_testid("hub-ports"))
+        pictures.save("robots-hub-result", page, clip=union(panel, pad=12), marks={
+            "row": centre(page, f"{by_testid('hub-ports-row-L')}.querySelector('.hub-ports-was')", 0.5, 1.6),
+            "only": centre(page, f"{by_testid('hub-ports-row-M1')}.querySelector('small')", 0.9, 0.5),
+            "use": beside(page, by_testid("hub-ports-use"), "right", gap=14),
+        })
+        page.click(f"{by_testid('hub-ports')}.querySelector('.button-row .button:not(.button-primary)')")
+    finally:
+        page.send("Page.removeScriptToEvaluateOnNewDocument", {"identifier": script})
+        page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": HEIGHT, "deviceScaleFactor": 1, "mobile": False})
 
 
 # The page's clock, stepped, for a picture taken while a run plays back: each frame the page

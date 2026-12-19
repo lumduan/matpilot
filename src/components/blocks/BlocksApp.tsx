@@ -23,7 +23,14 @@ import { useStoredState } from '@/hooks/useStoredState';
 import { hintsFromKey, hintsKey } from '@/lib/blocks/fields/hints';
 import { hardwareWarnings, missingDevice } from '@/lib/blocks/hardware';
 import type { ProgramMeta } from '@/lib/blocks/program-meta';
-import { asksBeforeRun, portsSummary, robotChoices } from '@/lib/blocks/program-robot';
+import {
+  asksBeforeRun,
+  blockPortMoves,
+  portsSummary,
+  robotChoices,
+  robotPortMoves,
+} from '@/lib/blocks/program-robot';
+import { sameRobot, type RobotProfile } from '@/lib/robots/profile';
 import { useRobots } from '@/hooks/useRobots';
 import { Icon } from '@/components/Icon';
 import type { GeneratedProgram } from '@/lib/blocks/generator';
@@ -205,6 +212,41 @@ export function BlocksApp() {
   const [noRobotFor, setNoRobotFor] = useState<ProgramMeta | null>(null);
   /** Run or Upload pressed with no robot: which one waits for the question's answer. */
   const [askingRobot, setAskingRobot] = useState<SendMode | null>(null);
+  /**
+   * Another robot chosen for this program (ADR 0016, amendment of 2026-12-19, "Move these
+   * blocks"): the robot its blocks' ports were for, the one chosen, and the program's meta then;
+   * cleared by Move, Not now, or a choice from No robot.
+   */
+  const [robotChange, setRobotChange] = useState<{
+    readonly from: RobotProfile;
+    readonly to: RobotProfile;
+    readonly meta: ProgramMeta;
+  } | null>(null);
+  /** The blocks' ports that can move to the chosen robot's, by what each is for. */
+  const robotMoves = useMemo(
+    () =>
+      robotChange && robotChange.meta === editor.meta
+        ? blockPortMoves(robotPortMoves(robotChange.from, robotChange.to), editor.blockPorts)
+        : [],
+    [robotChange, editor.meta, editor.blockPorts],
+  );
+  /**
+   * Chooses the program's robot. Its blocks keep their ports; after a robot is changed for
+   * another, the ports line offers to move the blocks on the old robot's ports (never from No
+   * robot, whose ports are no robot's devices).
+   */
+  const chooseRobot = (robot: RobotProfile | null) => {
+    // While an offer is shown, the blocks are still on the first robot's ports.
+    const from =
+      robotChange && robotChange.meta === editor.meta && robotMoves.length > 0
+        ? robotChange.from
+        : editor.meta.robot;
+    const next = { ...editor.meta, robot };
+    editor.setMeta(next);
+    setRobotChange(
+      from && robot && !sameRobot(from, robot) ? { from, to: robot, meta: next } : null,
+    );
+  };
   /** Run or Upload waits for the Python made for the robot just chosen in the question. */
   const pendingRun = useRef<{
     readonly robotId: string;
@@ -769,7 +811,7 @@ export function BlocksApp() {
               choices={robotOffers}
               ports={programPorts}
               disabled={running || editing}
-              onChoose={(robot) => editor.setMeta({ ...editor.meta, robot })}
+              onChoose={chooseRobot}
               onDismiss={() => setOfferHiddenFor(editor.meta)}
             />
           )}
@@ -953,8 +995,22 @@ export function BlocksApp() {
                   robot={editor.meta.robot}
                   drive={editor.program?.drive ?? null}
                   ports={programPorts}
+                  move={
+                    robotChange && robotMoves.length > 0
+                      ? {
+                          from: robotChange.from.name,
+                          to: robotChange.to.name,
+                          moves: robotMoves,
+                          onMove: () => {
+                            editor.moveBlockPorts(robotMoves, robotChange.to.name);
+                            setRobotChange(null);
+                          },
+                          onDismiss: () => setRobotChange(null),
+                        }
+                      : null
+                  }
                   disabled={!editorReady || running || editing}
-                  onChoose={(robot) => editor.setMeta({ ...editor.meta, robot })}
+                  onChoose={chooseRobot}
                 />
               </>
             }
@@ -1230,7 +1286,7 @@ export function BlocksApp() {
           onRobot={(robot) => {
             setAskingRobot(null);
             pendingRun.current = { robotId: robot.id, program: editor.program, mode: askingRobot };
-            editor.setMeta({ ...editor.meta, robot });
+            chooseRobot(robot);
           }}
           onNoRobot={() => {
             setAskingRobot(null);

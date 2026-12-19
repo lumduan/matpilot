@@ -17,6 +17,7 @@ import {
   type DeviceType,
   type Option,
 } from './pybricks';
+import { FIELD_TYPES } from './fields';
 
 /** Block style names; the colours live in ./theme.ts. */
 export const STYLE = {
@@ -47,11 +48,12 @@ const deviceField = (name: string, type: DeviceType) => ({
   defaultType: type,
 });
 
-const portField = () =>
-  dropdown(
-    'PORT',
-    PORTS.map((port) => [port, port] as const),
-  );
+/**
+ * A device's port: the list A to F, which says what each port is on the program's robot ("F: left
+ * colour sensor"; ADR 0016, amendment "the port picker names the robot's devices"); the block shows
+ * the letter (./fields/port.ts, `FieldPortList`).
+ */
+const portField = () => ({ type: FIELD_TYPES.portList, name: 'PORT', value: PORTS[0] });
 
 const number = (name: string) => ({ type: 'input_value', name, check: 'Number' });
 

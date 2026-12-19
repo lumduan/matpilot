@@ -193,6 +193,8 @@ Every page's buttons, as `th.ts` has them. Name a button with exactly these word
 | Ask, Forget the keys, Clear the list, How to get a token          | ถาม AI, ลืมคีย์ทั้งหมด, ล้างรายการ, วิธีรับโทเค็น          |
 | Try an example, New robot, Measure on the floor…                  | ลองตัวอย่าง, หุ่นยนต์ใหม่, วัดบนพื้นจริง…                  |
 | Make from a LEGO® model…, Turn the front round, Use these numbers | สร้างจากโมเดล LEGO®…, กลับด้านหน้า, ใช้ค่าเหล่านี้        |
+| Fill in from the hub…, Use these ports, Pick by hand (ADR 0037)   | ให้ฮับบอกพอร์ต…, ใช้พอร์ตเหล่านี้, เลือกพอร์ตเอง           |
+| Try again, It is not plugged in, That was the wrong one: again    | ลองอีกครั้ง, ยังไม่ได้เสียบ, ไม่ใช่ตัวนี้: ทำใหม่             |
 | Try it (a model's motors), Put the view back                      | ลองดู, มุมมองเดิม                                   |
 | Add a mat; the tabs Mat, Path, Run; the tools Move, Ruler, Area   | เพิ่มสนาม; สนาม, เส้นทาง, การรัน; ย้าย, ไม้บรรทัด, พื้นที่  |
 | Drive to, Back up to, Forward, Backward, Turn, Wait, Speed        | วิ่งไปที่, ถอยไปที่, เดินหน้า, ถอยหลัง, เลี้ยว, รอ, ความเร็ว |

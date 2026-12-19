@@ -29,7 +29,7 @@ import {
   type GitHubLink,
   type ProgramMeta,
 } from '@/lib/blocks/program-meta';
-import { newProgramRobot } from '@/lib/blocks/program-robot';
+import { newProgramRobot, type PortMove, type PortUse } from '@/lib/blocks/program-robot';
 import { HANDOFF_KEY, type ProgramHandoff } from '@/lib/sim/handoff';
 import { playCue, primeSound } from '@/lib/sound/player';
 import { keepText } from '@/lib/storage/keep';
@@ -107,6 +107,8 @@ export interface BlocksEditor {
   readonly status: BlocksEditorStatus;
   /** The Python made from the blocks, and anything to fix before it can run. */
   readonly program: GeneratedProgram | null;
+  /** Every port the program's blocks name, in every tab, with the device each wants there. */
+  readonly blockPorts: readonly PortUse[];
   /** `true` when the saved blocks could not be loaded and the starter program was used. */
   readonly restoredStarter: boolean;
   /** The program's name, and the GitHub file it came from or was saved to. */
@@ -122,6 +124,11 @@ export interface BlocksEditor {
   readonly reset: () => void;
   /** Puts back the program from before the last open, start over, closed tab or moved function. */
   readonly undoProgramChange: () => void;
+  /**
+   * Moves the blocks on these ports to the new robot's (ADR 0016, amendment of 2026-12-19), as
+   * one change (see EditorHandle.moveBlockPorts); returns how many blocks changed.
+   */
+  readonly moveBlockPorts: (moves: readonly PortMove[], robotName: string) => number;
   readonly selectTab: (id: string) => void;
   readonly addTab: () => AddTabResult;
   readonly renameTab: EditorHandle['renameTab'];
@@ -170,6 +177,7 @@ export function useBlocksEditor(
 ): BlocksEditor {
   const [status, setStatus] = useState<BlocksEditorStatus>('loading');
   const [program, setProgram] = useState<GeneratedProgram | null>(null);
+  const [blockPorts, setBlockPorts] = useState<readonly PortUse[]>([]);
   const [restoredStarter, setRestoredStarter] = useState(false);
   const [meta, setMetaState] = useState<ProgramMeta>(NEW_PROGRAM_META);
   const [history, setHistory] = useState<EditorHistory>({ canUndo: false, canRedo: false });
@@ -230,8 +238,9 @@ export function useBlocksEditor(
               const library = storedRobotLibrary();
               return newProgramRobot(library.robots, library.openId);
             },
-            onChange: (next, state) => {
+            onChange: (next, state, ports) => {
               setProgram(next);
+              setBlockPorts((old) => (JSON.stringify(old) === JSON.stringify(ports) ? old : ports));
               saveProgram(state);
             },
             onMeta: (next) => {
@@ -298,6 +307,11 @@ export function useBlocksEditor(
   const redo = useCallback(() => editor.current?.redo(), []);
   const reset = useCallback(() => editor.current?.reset(), []);
   const undoProgramChange = useCallback(() => editor.current?.undoProgramChange(), []);
+  const moveBlockPorts = useCallback(
+    (moves: readonly PortMove[], robotName: string) =>
+      editor.current?.moveBlockPorts(moves, robotName) ?? 0,
+    [],
+  );
   const setMeta = useCallback((next: ProgramMeta) => editor.current?.setMeta(next), []);
   const selectTab = useCallback((id: string) => editor.current?.selectTab(id), []);
   const addTab = useCallback(
@@ -415,6 +429,7 @@ export function useBlocksEditor(
   return {
     status,
     program,
+    blockPorts,
     restoredStarter,
     meta,
     history,
@@ -424,6 +439,7 @@ export function useBlocksEditor(
     redo,
     reset,
     undoProgramChange,
+    moveBlockPorts,
     selectTab,
     addTab,
     renameTab,

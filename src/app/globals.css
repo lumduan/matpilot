@@ -3670,6 +3670,30 @@ code {
   text-underline-offset: 0.15em;
 }
 
+/* Another robot chosen: move the blocks on the old robot's ports to the new one's? (ADR 0016,
+   amendment of 2026-12-19.) Beside the ports, never done by itself. */
+.robot-move {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.45rem;
+  padding: 0.15rem 0.2rem 0.15rem 0.5rem;
+  font-size: 0.8rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 0.35rem;
+}
+
+.robot-move-ask {
+  font-weight: 600;
+}
+
+.robot-move-list {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
 /* Which robot is this program for? (Run with No robot, 2026-12-18.) */
 .robot-question-list {
   display: flex;
@@ -9437,4 +9461,383 @@ a.video-link:focus-visible {
 .keep-notice-todo {
   margin: 0.4rem 0 0.6rem;
   padding-left: 1.2rem;
+}
+
+/* The robot's ports from the hub (ADR 0037): the LEGO model dialog's panel, and the Ports list's
+   marks after Use these ports. Colours are tokens only, so dark needs no rule of its own. */
+.model-ports-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+}
+
+.model-ports-head h4 {
+  margin: 0;
+}
+
+.model-ports-head + .field-hint {
+  margin: 0;
+}
+
+.model-part.model-part-mark {
+  fill: var(--accent);
+  fill-opacity: 1;
+  stroke: var(--text);
+  stroke-opacity: 1;
+  stroke-width: 2;
+}
+
+.model-tag-mark circle {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+.model-tag-mark text {
+  fill: var(--accent-text);
+}
+
+.model-ports li.hub-marked {
+  padding: 0.3rem 0.45rem;
+  border-left: 4px solid var(--accent);
+  border-radius: 0.3rem;
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+}
+
+.model-ports li.hub-warn {
+  border-left-color: var(--warn-border);
+  background: var(--warn-bg);
+}
+
+.model-port-hub {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.model-ports li.hub-warn .model-port-hub,
+.model-port-note {
+  color: var(--warn-text);
+}
+
+.model-ports li > .model-port-note {
+  flex: 1 1 100%;
+  font-size: 0.82rem;
+}
+
+.hub-ports {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 0.75rem 0.9rem;
+  border: 1.5px solid var(--accent);
+  border-radius: 0.6rem;
+}
+
+.hub-ports h4 {
+  margin: 0.2rem 0 0;
+  font-size: 0.95rem;
+}
+
+.hub-ports p {
+  margin: 0;
+}
+
+.hub-ports .notice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.hub-ports .notice .button-row {
+  margin: 0;
+}
+
+.hub-ports-stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.9rem;
+  margin: 0;
+  padding: 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+  list-style: none;
+}
+
+.hub-ports-stages li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.hub-ports-stages li.now {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.hub-ports-stages li.done {
+  color: var(--ok-text);
+}
+
+.hub-ports-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+}
+
+.hub-ports-stages li.now .hub-ports-dot {
+  color: var(--accent-text);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.hub-ports-dot .icon {
+  width: 0.85rem;
+  height: 0.85rem;
+  margin: 0;
+}
+
+.hub-ports-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hub-ports-grid li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.15rem 0.5rem;
+  min-width: 0;
+  padding: 0.5rem 0.6rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+
+.hub-ports-grid li > small {
+  grid-column: 1 / -1;
+}
+
+.hub-ports-grid li.empty {
+  color: var(--muted);
+  border-style: dashed;
+}
+
+.hub-ports-grid li.ok small {
+  color: var(--ok-text);
+}
+
+.hub-ports-grid li.ask small {
+  color: var(--accent);
+}
+
+.hub-ports-grid li.extra {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+}
+
+.hub-ports-grid li.extra small {
+  color: var(--warn-text);
+}
+
+.hub-ports-letter {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.hub-ports-kind {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.hub-ports small {
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.hub-ports-step {
+  display: grid;
+  grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+  align-items: start;
+  gap: 0.75rem;
+}
+
+.hub-ports-step .model-view svg {
+  height: 12rem;
+}
+
+.hub-ports-step-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.hub-ports-todo {
+  font-size: 1.02rem;
+}
+
+.hub-ports-readouts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hub-ports-readouts li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(3rem, 8rem) auto;
+  align-items: center;
+  gap: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.hub-ports-readout-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.hub-ports-bar {
+  height: 0.5rem;
+  overflow: hidden;
+  background: var(--neutral-bg);
+  border-radius: 999px;
+}
+
+.hub-ports-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.hub-ports-readouts li.hot .hub-ports-bar > span {
+  background: var(--ok-border);
+}
+
+.hub-ports-value {
+  min-width: 3.5rem;
+  font-size: 0.9rem;
+  text-align: right;
+}
+
+.hub-ports-result {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hub-ports-result li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.65rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+
+.hub-ports-result li.changed {
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  border-color: var(--accent);
+}
+
+.hub-ports-result li.warn {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+}
+
+.hub-ports-result li.lit {
+  background: var(--ok-bg);
+  outline: 3px solid var(--ok-border);
+  outline-offset: 1px;
+}
+
+.hub-ports-what {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.hub-ports-note {
+  color: var(--warn-text);
+}
+
+.hub-ports-port {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hub-ports-port .hub-ports-letter {
+  font-size: 1.3rem;
+}
+
+.hub-ports-was {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.hub-ports-result li.warn .hub-ports-was {
+  color: var(--warn-text);
+}
+
+.hub-ports-size {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+}
+
+@media (max-width: 560px) {
+  .hub-ports {
+    padding: 0.6rem;
+  }
+
+  .hub-ports-step {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hub-ports-step .model-view {
+    width: 100%;
+    max-width: 12rem;
+    margin: 0 auto;
+  }
+
+  /* A port's name and value on one line, its bar under them. */
+  .hub-ports-readouts li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.2rem 0.5rem;
+  }
+
+  .hub-ports-bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
 }

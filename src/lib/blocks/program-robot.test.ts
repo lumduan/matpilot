@@ -3,11 +3,16 @@ import type { ProgramDrive } from './generator';
 import type { HardwareUse } from './hardware';
 import {
   asksBeforeRun,
+  blockPortMoves,
   newProgramRobot,
   portsSummary,
   robotChoices,
+  robotPortMoves,
   robotPorts,
+  robotRoles,
   robotSensorPorts,
+  type PortMove,
+  type PortUse,
 } from './program-robot';
 import { newRobot, type RobotProfile } from '../robots/profile';
 
@@ -203,5 +208,190 @@ describe('the robot’s sensors, as new blocks take them (the amendment of 2026-
   it('lists every port the robot uses, in port order', () => {
     expect(robotPorts(claw)).toEqual(['A', 'B', 'D', 'E', 'F']);
     expect(robotPorts(rover)).toEqual(['A', 'B']);
+  });
+});
+
+/**
+ * The Learn course's claw robot, as the Robots page's example: wheels B and A, the claw E, colour
+ * C (left) and D (right), the parking sensor F.
+ */
+const course: RobotProfile = {
+  ...newRobot('Example – claw robot'),
+  id: 'r-course',
+  drive: { left: 'B', right: 'A', mirrored: 'left', motor: 'spike-large' },
+  motors: [{ port: 'E', name: 'claw' }],
+  sensors: [
+    { type: 'color', port: 'C', xMm: 60, yMm: 16, facing: 'down' },
+    { type: 'color', port: 'D', xMm: 60, yMm: -16, facing: 'down' },
+    { type: 'distance', port: 'F', xMm: -90, yMm: 0, facing: 'backward' },
+  ],
+};
+/** A robot wired left C, right D, with nothing else. */
+const wired: RobotProfile = {
+  ...rover,
+  id: 'r-wired',
+  drive: { ...rover.drive, left: 'C', right: 'D' },
+};
+/** Moves as "from→to", for short expectations. */
+const arrows = (moves: readonly PortMove[]) => moves.map((move) => `${move.from}→${move.to}`);
+/** A block's port, and the device it wants there. */
+const motor = (port: PortUse['port']): PortUse => ({ port, kind: 'motor' });
+const colour = (port: PortUse['port']): PortUse => ({ port, kind: 'color' });
+
+describe('what each of a robot’s ports is for (the amendment of 2026-12-19)', () => {
+  it('names the wheels, the other motors and the sensors, left and right of two', () => {
+    expect(Object.fromEntries(robotRoles(claw))).toEqual({
+      B: { kind: 'wheel', side: 'left' },
+      A: { kind: 'wheel', side: 'right' },
+      D: { kind: 'motor', name: 'Motor 1' },
+      F: { kind: 'color', side: 'left' },
+      E: { kind: 'color', side: 'right' },
+    });
+    expect(robotRoles(course).get('F')).toEqual({ kind: 'distance', side: null });
+    expect(robotRoles(course).get('E')).toEqual({ kind: 'motor', name: 'claw' });
+  });
+
+  it('has no side for one sensor or for sensors level with each other; a middle of three', () => {
+    const three: RobotProfile = {
+      ...newRobot('Three'),
+      sensors: [
+        { type: 'color', port: 'C', xMm: 60, yMm: 20, facing: 'down' },
+        { type: 'color', port: 'D', xMm: 60, yMm: 0, facing: 'down' },
+        { type: 'color', port: 'E', xMm: 60, yMm: -20, facing: 'down' },
+        { type: 'distance', port: 'F', xMm: 90, yMm: 0, facing: 'forward' },
+      ],
+    };
+    expect([...robotRoles(three)].slice(2)).toEqual([
+      ['C', { kind: 'color', side: 'left' }],
+      ['D', { kind: 'color', side: 'middle' }],
+      ['E', { kind: 'color', side: 'right' }],
+      ['F', { kind: 'distance', side: null }],
+    ]);
+    const level: RobotProfile = {
+      ...newRobot('Level'),
+      sensors: [
+        { type: 'color', port: 'C', xMm: 60, yMm: 0, facing: 'down' },
+        { type: 'color', port: 'D', xMm: -60, yMm: 0, facing: 'down' },
+      ],
+    };
+    expect(robotRoles(level).get('C')).toEqual({ kind: 'color', side: null });
+    expect(robotRoles(level).get('D')).toEqual({ kind: 'color', side: null });
+  });
+});
+
+describe('moving blocks to another robot’s ports (the amendment of 2026-12-19)', () => {
+  it('moves each port to the new robot’s port for the same thing', () => {
+    // The maintainer's claw robot to the course's: the claw D → E, left colour F → C, right E → D;
+    // the wheels stay B and A; the course robot's distance sensor has no counterpart.
+    const moves = robotPortMoves(claw, course);
+    expect(arrows(moves)).toEqual(['D→E', 'E→D', 'F→C']);
+    expect(moves.map((move) => move.role)).toEqual([
+      { kind: 'motor', name: 'Motor 1' },
+      { kind: 'color', side: 'right' },
+      { kind: 'color', side: 'left' },
+    ]);
+    // And back.
+    expect(arrows(robotPortMoves(course, claw))).toEqual(['C→F', 'D→E', 'E→D']);
+  });
+
+  it('moves the wheels by side, and leaves out a device the new robot lacks', () => {
+    // Rover: wheels left A, right B, nothing else. The claw robot's are left B, right A.
+    expect(arrows(robotPortMoves(claw, rover))).toEqual(['A→B', 'B→A']);
+    expect(arrows(robotPortMoves(claw, wired))).toEqual(['A→D', 'B→C']);
+  });
+
+  it('moves sensors only when both robots have as many, with a known left and right', () => {
+    const one: RobotProfile = {
+      ...rover,
+      id: 'r-one',
+      sensors: [{ type: 'color', port: 'C', xMm: 60, yMm: 0, facing: 'down' }],
+    };
+    // Two colour sensors and one: which of the two is the one is not known.
+    expect(arrows(robotPortMoves(claw, one))).toEqual(['A→B', 'B→A']);
+    // One and one: the one.
+    const other = { ...one, sensors: [{ ...one.sensors[0]!, port: 'F' as const }] };
+    expect(arrows(robotPortMoves(one, other))).toEqual(['C→F']);
+    // Two level with each other: neither is the left one.
+    const level: RobotProfile = {
+      ...rover,
+      id: 'r-level',
+      sensors: [
+        { type: 'color', port: 'C', xMm: 60, yMm: 0, facing: 'down' },
+        { type: 'color', port: 'D', xMm: -60, yMm: 0, facing: 'down' },
+      ],
+    };
+    expect(arrows(robotPortMoves(level, claw))).toEqual(['A→B', 'B→A']);
+  });
+
+  it('pairs the other motors by name, or the one with the one', () => {
+    const from: RobotProfile = {
+      ...rover,
+      motors: [
+        { port: 'C', name: 'arm' },
+        { port: 'D', name: 'Claw' },
+      ],
+    };
+    const to: RobotProfile = {
+      ...rover,
+      motors: [
+        { port: 'E', name: 'claw ' },
+        { port: 'F', name: 'Arm' },
+      ],
+    };
+    expect(arrows(robotPortMoves(from, to))).toEqual(['C→F', 'D→E']);
+    // Two motors each, named otherwise: which is which is not known.
+    const other: RobotProfile = {
+      ...rover,
+      motors: [
+        { port: 'E', name: 'Motor 1' },
+        { port: 'F', name: 'Motor 2' },
+      ],
+    };
+    expect(robotPortMoves(from, other)).toEqual([]);
+  });
+
+  it('moves the robot’s own changed ports, after Update', () => {
+    const moved: RobotProfile = { ...claw, motors: [{ port: 'C', name: 'Motor 1' }] };
+    expect(arrows(robotPortMoves(claw, moved))).toEqual(['D→C']);
+    expect(robotPortMoves(claw, claw)).toEqual([]);
+  });
+
+  it('moves only the ports the blocks use, and never onto a port another block keeps', () => {
+    const moves = robotPortMoves(claw, course);
+    // The claw's block on D and a colour block on F: both move (D → E, F → C).
+    expect(arrows(blockPortMoves(moves, [motor('D'), colour('F')]))).toEqual(['D→E', 'F→C']);
+    // A colour block on C, which has no move: F → C would put two of them on C, so F stays too.
+    expect(blockPortMoves(moves, [colour('C'), colour('F')])).toEqual([]);
+    // A chain: E → D lands on D, which moves on to E, so all of them move.
+    expect(arrows(blockPortMoves(moves, [motor('D'), colour('E'), colour('F')]))).toEqual([
+      'D→E',
+      'E→D',
+      'F→C',
+    ]);
+    // To Rover, the wheels swap: both move.
+    expect(arrows(blockPortMoves(robotPortMoves(claw, rover), [motor('A'), motor('B')]))).toEqual([
+      'A→B',
+      'B→A',
+    ]);
+    // A motor block on A (the right wheel) and the claw on D, to a robot wired C and D: A → D
+    // would land on the claw's D, which stays: nothing moves.
+    expect(blockPortMoves(robotPortMoves(claw, wired), [motor('A'), motor('D')])).toEqual([]);
+    expect(blockPortMoves(moves, [])).toEqual([]);
+  });
+
+  it('moves a port only when its blocks use the old robot’s device there', () => {
+    const moves = robotPortMoves(claw, course);
+    // A colour block on D, the claw's port, is not on the robot's device: D stays.
+    expect(arrows(blockPortMoves(moves, [colour('D'), colour('F')]))).toEqual(['F→C']);
+    // Nor does a port where one block of two is not (a distance block on F).
+    expect(
+      arrows(blockPortMoves(moves, [motor('D'), colour('F'), { port: 'F', kind: 'distance' }])),
+    ).toEqual(['D→E']);
+    // A program whose robot was changed without moving its blocks (or moved, then undone): its
+    // blocks are on the claw robot's ports, not the course robot's, so going back to the claw
+    // robot moves nothing (the claw's block on D is no colour sensor of the course robot's D).
+    expect(
+      blockPortMoves(robotPortMoves(course, claw), [motor('D'), colour('F'), colour('E')]),
+    ).toEqual([]);
   });
 });

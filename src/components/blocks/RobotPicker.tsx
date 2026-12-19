@@ -7,7 +7,7 @@ import { Say } from '@/components/Say';
 import { useWords } from '@/hooks/useLocale';
 import { useRobots } from '@/hooks/useRobots';
 import type { ProgramDrive } from '@/lib/blocks/generator';
-import type { PortsSummary } from '@/lib/blocks/program-robot';
+import type { PortMove, PortsSummary } from '@/lib/blocks/program-robot';
 import { robotProblems, sameRobot, type RobotProfile } from '@/lib/robots/profile';
 
 const NONE = '';
@@ -91,6 +91,57 @@ function RobotPorts({ summary }: { summary: PortsSummary }) {
   );
 }
 
+/** Another robot was chosen: the blocks on the old robot's ports that can move to the new one's. */
+export interface RobotMoveOffer {
+  /** The robot the blocks' ports were for. */
+  readonly from: string;
+  /** The robot now chosen. */
+  readonly to: string;
+  readonly moves: readonly PortMove[];
+  readonly onMove: () => void;
+  readonly onDismiss: () => void;
+}
+
+/**
+ * "Move these blocks to …'s ports?", beside the ports (ADR 0016, amendment of 2026-12-19): offered
+ * after another robot is chosen while blocks are on the old robot's ports, never done by itself.
+ * Move is one change, which Undo takes back; Not now keeps every port.
+ */
+function RobotMove({ offer, disabled }: { offer: RobotMoveOffer; disabled: boolean }) {
+  const words = useWords();
+  const moves = offer.moves.map((move) => `${move.from} → ${move.to}`).join(', ');
+  return (
+    <span
+      className="robot-move"
+      role="group"
+      aria-label={words('blocks.move.ask', { name: offer.to })}
+      title={words('blocks.move.title', { old: offer.from, name: offer.to, moves })}
+      data-testid="robot-move"
+      data-moves={offer.moves.map((move) => `${move.from}${move.to}`).join(' ')}
+    >
+      <span className="robot-move-ask">{words('blocks.move.ask', { name: offer.to })}</span>
+      <span className="robot-move-list">{moves}</span>
+      <button
+        type="button"
+        className="button button-small"
+        disabled={disabled}
+        onClick={offer.onMove}
+        data-testid="robot-move-yes"
+      >
+        {words('blocks.move.yes')}
+      </button>
+      <button
+        type="button"
+        className="button button-small"
+        onClick={offer.onDismiss}
+        data-testid="robot-move-dismiss"
+      >
+        {words('blocks.offer.notNow')}
+      </button>
+    </span>
+  );
+}
+
 /**
  * The robot this program is for (ADR 0016, D4), beside the tabs. The program keeps its own copy
  * of the robot, so a teammate who opens it gets the same robot; when the robot changes on the
@@ -100,6 +151,7 @@ export function RobotPicker({
   robot,
   drive,
   ports,
+  move,
   disabled,
   onChoose,
 }: {
@@ -108,6 +160,8 @@ export function RobotPicker({
   drive: ProgramDrive | null;
   /** The ports the program will use (src/lib/blocks/program-robot.ts). */
   ports: PortsSummary;
+  /** Blocks to move to the robot just chosen, or `null` (ADR 0016, amendment of 2026-12-19). */
+  move: RobotMoveOffer | null;
   disabled: boolean;
   onChoose: (robot: RobotProfile | null) => void;
 }) {
@@ -204,6 +258,7 @@ export function RobotPicker({
         </span>
       )}
       <RobotPorts summary={ports} />
+      {move && <RobotMove offer={move} disabled={disabled} />}
     </div>
   );
 }
