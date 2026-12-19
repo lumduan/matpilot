@@ -7,7 +7,10 @@
   Amended 2026-12-18, after a real robot drove backward: the ports a program uses are always
   shown, a program with no robot is offered one and asked about before Run, and a new program
   starts with the robot last opened (see
-  [the amendment](#amendment-2026-12-18-the-robot-a-program-is-for-after-a-real-robot-drove-backward))
+  [the amendment](#amendment-2026-12-18-the-robot-a-program-is-for-after-a-real-robot-drove-backward)).
+  Amended 2026-12-19, the maintainer's ask: a sensor block the child adds takes its port from the
+  program's robot (see
+  [the amendment](#amendment-2026-12-19-new-sensor-blocks-take-the-robots-ports))
 - Date: 2026-11-07
 - Replaces: the one-line plan for milestone 7 ("Mat profiles with drag-and-drop objects") in
   [docs/roadmap.md](../roadmap.md)
@@ -171,7 +174,8 @@ The profile is the **contract** that the Mats page reads, and that a future part
   existing "set movement motors" and "set wheel size" blocks stay, and override the robot when a
   program has them (the page says so). Programs with no robot work as today. ➡️ They still run
   as before, but since 2026-12-18 the page shows their default ports as a warning, offers the
-  robots, and asks before Run (the amendment of 2026-12-18).
+  robots, and asks before Run (the amendment of 2026-12-18). Since 2026-12-19 a sensor block the
+  child adds also takes its port from the robot (the amendment of 2026-12-19).
 
 ### 5. Mats
 
@@ -728,7 +732,9 @@ which owns the moving parts.
 - the new blocks' own ports are unchanged: a new sensor block still takes the port the hub
   reports, else the bench layout (colour D, distance E, touch F), not the robot's. The summary
   marks a port the robot does not have. Taking the robot's ports for new blocks is a separate
-  decision, not made here.
+  decision, not made here. ➡️ **Made the next day:** since 2026-12-19 a new sensor block takes
+  the robot's port (the amendment of 2026-12-19, below); without a robot it is still as written
+  here.
 
 **Tests:** unit tests for the summary, the robots offered, the robot a new program starts with
 and when Run asks (`src/lib/blocks/program-robot.test.ts`), and the generator's wheel ports.
@@ -742,6 +748,83 @@ saved with No robot opens with No robot; Thai; a phone's width.
 
 **Not tested:** a real hub. The pretend hub speaks the USB protocol of `src/lib/usb/`; Bluetooth
 goes through the same `run()`.
+
+## Amendment (2026-12-19): new sensor blocks take the robot's ports
+
+**The ask.** The maintainer, 2026-12-19 (translated from Thai): "Yes, I want new sensor blocks to
+take their port from the robot automatically." Until then a new sensor block took the port the
+hub reported, else the bench layout (colour D, distance E, touch F), whatever the program's robot
+was. With their claw robot (colour sensors F on the left and E on the right, the claw's motor D)
+every new colour block said D, the port of the claw's motor, so each one had to be changed by
+hand, and a block left on a wrong port fails on the hub (with the hub connected, the page's port
+check holds Run back until the port is changed). The summary beside the Robot choice (decision 1
+of 2026-12-18) marked it, but only after the block was in the program.
+
+**Decisions** (the maintainer's ask; the two-of-a-kind rule proposed by the lead with it; built
+in `src/lib/blocks/simple-toolbox.ts`, `src/lib/blocks/toolbox.ts` and
+`src/lib/blocks/program-robot.ts`):
+
+1. **A sensor block the child adds takes the robot's port.** Every block with a colour, distance
+   or touch sensor's port, simple and detailed (a new sensor's "set up" block), when the child
+   adds it: from a category, from the search box (which shows the categories' own blocks) or with
+   "Add to the program" on a touch screen's help sheet (which adds the toolbox's block as it is).
+   The robot is the program's own copy (D4), as it is when the category opens. The Controller
+   blocks have no sensor port.
+2. **Two of a kind: the one on the robot's left.** The robot's sensors of a kind are taken from
+   its left to its right, by where the Robots page says they sit (`yMm`, the ROBOT frame's +y
+   being the robot's left; sensors level with each other in port order). A block for one sensor
+   takes the first, the one on the left: F on the claw robot. A block for two takes them by side:
+   "follow the line between …" and "line up on the line" take the leftmost as their left port and
+   the rightmost as their right port (F and E); "follow the line … until … sees the line" follows
+   with the left one and stops with the next one (F, then E). A new detailed "set up" block takes
+   the robot's next sensor of that kind that is not set up yet (F, then E).
+
+   _Why:_ the left sensor is the one a child names first ("the left colour sensor"), and it is
+   what a robot's two sensors are told apart by on the Robots page. Port order, the rule without
+   a robot, would have given the claw robot's right sensor E, and would have **swapped** the
+   two-sensor blocks' left and right (E left, F right), so "line up on the line" would have turned
+   the wrong wheel. One block per sensor in the toolbox was considered and not taken: it doubles
+   every colour block in Movement, Sensors and Conditions, and their search results, for a choice
+   the port picker makes in one tap.
+
+3. **A kind the robot lacks: a port it leaves free.** The port where the hub sees such a sensor,
+   else the bench layout's port if the robot leaves it free, else the first port the robot (its
+   wheels, its motors, its sensors and a "set movement motors" block's wheels) leaves free and the
+   hub sees nothing else on; else the bench layout's. The claw robot has no distance or touch
+   sensor and uses A, B, D, E and F, so both take C, never one of its colour sensors. (MatPilot's
+   example claw robot, the Learn course's, has its colour sensors on C, left, and D, right, and
+   the claw on E: colour blocks take C, a pair C and D, and distance and touch blocks F.) The summary
+   beside the Robot choice still marks such a port as one the robot does not have. With the hub
+   connected, the robot's own sensor of a kind wins over the hub's report; the hub's is used for a
+   kind the robot lacks.
+4. **No robot: as before.** Without a robot the ports are chosen exactly as before (the hub's,
+   else the bench layout: colour D, distance E, touch F; "line up" C and D).
+5. **Nothing else changes a port.** Only the toolbox's flyouts read the robot. A program that is
+   opened (a file, GitHub, the copy this browser kept) or brought up to date as it opens, a paste,
+   Undo and Redo, a tab's Python read back into blocks (ADR 0014), the Mats page's Path tab handed
+   over (`incoming.ts`), and a Learn level's blocks keep the ports they have, so the Python of
+   every existing program is byte for byte what it was. Choosing another robot does **not**
+   rewrite the blocks already in the program: their ports stay, and the summary underlines each
+   one the new robot does not have; only blocks added after that take the new robot's ports.
+6. **Learn is left as it is.** A Learn level's editor has no categories, only the level's own
+   blocks, which already name the course robot's fixed ports (`COURSE_PORTS`: colour C on the
+   left, D on the right, the parking sensor F); a level's blocks and solutions, and so
+   `levels.test.ts` and `offered.test.ts`, do not change.
+7. **Motors are not part of it.** A new motor block still takes a motor the hub sees that is not a
+   wheel, else a free port; the same rule could give it the robot's moving part's motor (the claw
+   on D), but that is a separate decision, not made here.
+
+**Not built:** the port picker naming the robot's devices ("F: left colour sensor"); it names
+what the hub reports, as before.
+
+**Tests:** `src/lib/blocks/sensor-ports.test.ts` (one sensor of each kind, two of a kind, three,
+no robot, a robot without that kind, the hub's report against the robot's, the Robots page's
+example claw robot read from its model, the detailed set-up blocks; a program for the claw robot opened, its Python, a paste, Undo and Redo, its Python read
+back, a Path tab hand-over, and a check that only the toolbox's modules use the robot's sensors)
+and `src/lib/blocks/program-robot.test.ts` (the robot's sensors left to right, and its ports).
+`scripts/e2e/blocks_robot.py` adds colour, distance and touch blocks from the Sensors category,
+the search box and Movement with Robot 1 (the claw robot) chosen, and with No robot, in headless
+Chromium.
 
 ## Consequences (as accepted)
 

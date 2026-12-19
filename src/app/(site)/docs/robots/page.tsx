@@ -57,7 +57,8 @@ export default function RobotsDocs() {
           </li>
           <li>
             <strong>Ports</strong>: which port each motor and sensor is plugged into. Say which
-            wheel motor is on the left.
+            wheel motor is on the left. A sensor block you add on the Blocks page takes its port
+            from here; with two colour sensors, the one you put on the robot’s left.
           </li>
         </ul>
         <p>

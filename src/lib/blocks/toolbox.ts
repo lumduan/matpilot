@@ -6,10 +6,15 @@
  *
  * Setup, Output and Input are filled when opened, from the devices in the "set up" block, so a
  * new block already names the user's motor or sensor, and a new set-up block takes the next free
- * port of the maintainer's bench layout (A, B, C motors; D colour; E distance; F touch).
+ * port of the maintainer's bench layout (A, B, C motors; D colour; E distance; F touch). With a
+ * robot (ADR 0016, amendment of 2026-12-19), a new sensor's set-up block takes the robot's next
+ * sensor of that kind that is not set up yet, from its left to its right, else a port the robot
+ * leaves free.
  */
 import { blockText } from './language';
 import { DEVICES, DEVICE_TYPES, PORTS, type DeviceType, type PortName } from './pybricks';
+import { robotPorts, robotSensorPorts } from './program-robot';
+import type { RobotProfile, SensorType } from '../robots/profile';
 import {
   CONTROL_CONTENTS,
   LIGHT_CONTENTS,
@@ -39,6 +44,11 @@ export interface ToolboxState {
   readonly variableNames: Readonly<Record<DeviceType, readonly string[]>>;
   /** Whether the workspace has a "set up" block (it is optional since ADR 0010). */
   readonly hasSetupBlock: boolean;
+  /**
+   * The program's robot (./program-meta.ts): a new sensor's set-up block takes its port from it.
+   * Absent or `null`: no robot, the bench layout as before.
+   */
+  readonly robot?: RobotProfile | null;
 }
 
 const num = (value: number) => ({ shadow: { type: 'math_number', fields: { NUM: value } } });
@@ -73,6 +83,33 @@ export function nextFreePort(type: DeviceType, used: readonly PortName[]): PortN
   );
 }
 
+/** The kind of sensor a device type is, as a robot profile names it; `null` for a motor. */
+const SENSOR_KIND: Readonly<Record<DeviceType, SensorType | null>> = {
+  Motor: null,
+  ColorSensor: 'color',
+  UltrasonicSensor: 'distance',
+  ForceSensor: 'force',
+};
+
+/**
+ * The port for a new set-up block of this type: with a robot and a sensor type, the robot's next
+ * sensor of that kind that `used` does not hold (left to right), else the next free port that the
+ * robot does not use either; otherwise `nextFreePort`, as before (motors are not taken from the
+ * robot).
+ */
+export function newSetupPort(
+  type: DeviceType,
+  used: readonly PortName[],
+  robot: RobotProfile | null = null,
+): PortName {
+  const kind = SENSOR_KIND[type];
+  if (!robot || !kind) return nextFreePort(type, used);
+  return (
+    robotSensorPorts(robot, kind).find((port) => !used.includes(port)) ??
+    nextFreePort(type, [...used, ...robotPorts(robot)])
+  );
+}
+
 export function setupFlyout(state: ToolboxState): FlyoutItem[] {
   const usedPorts = state.devices.map((device) => device.port);
   const items: FlyoutItem[] = state.hasSetupBlock
@@ -92,7 +129,7 @@ export function setupFlyout(state: ToolboxState): FlyoutItem[] {
       nextDeviceName(type, state.variableNames[type]);
     items.push(
       block(DEVICES[type].setupBlock, {
-        fields: { VAR: { name, type }, PORT: nextFreePort(type, usedPorts) },
+        fields: { VAR: { name, type }, PORT: newSetupPort(type, usedPorts, state.robot ?? null) },
       }),
     );
   }

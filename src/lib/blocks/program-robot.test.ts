@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { ProgramDrive } from './generator';
 import type { HardwareUse } from './hardware';
-import { asksBeforeRun, newProgramRobot, portsSummary, robotChoices } from './program-robot';
+import {
+  asksBeforeRun,
+  newProgramRobot,
+  portsSummary,
+  robotChoices,
+  robotPorts,
+  robotSensorPorts,
+} from './program-robot';
 import { newRobot, type RobotProfile } from '../robots/profile';
 
 /** The maintainer's claw robot of 2026-12-18: left wheel B, right A, claw D, colour F and E. */
@@ -168,5 +175,33 @@ describe('the robot a program is offered, asked about, and starts with (decision
     expect(asksBeforeRun(null, [])).toBe(false);
     // Only robots with something to fix: none could be chosen, so Run does not ask.
     expect(asksBeforeRun(null, [broken])).toBe(false);
+  });
+});
+
+describe('the robot’s sensors, as new blocks take them (the amendment of 2026-12-19)', () => {
+  it('lists a kind’s sensors from the robot’s left to its right', () => {
+    // The claw robot: F on its left (+y), E on its right; port order would give E first.
+    expect(robotSensorPorts(claw, 'color')).toEqual(['F', 'E']);
+    expect(robotSensorPorts(claw, 'distance')).toEqual([]);
+    expect(robotSensorPorts(rover, 'color')).toEqual([]);
+  });
+
+  it('puts sensors level with each other in port order, each port once', () => {
+    const level: RobotProfile = {
+      ...newRobot('Level'),
+      sensors: [
+        { type: 'distance', port: 'F', xMm: -80, yMm: 0, facing: 'backward' },
+        { type: 'distance', port: 'C', xMm: 90, yMm: 0, facing: 'forward' },
+        { type: 'force', port: 'E', xMm: 90, yMm: 0, facing: 'forward' },
+        { type: 'force', port: 'E', xMm: 90, yMm: 10, facing: 'forward' },
+      ],
+    };
+    expect(robotSensorPorts(level, 'distance')).toEqual(['C', 'F']);
+    expect(robotSensorPorts(level, 'force')).toEqual(['E']);
+  });
+
+  it('lists every port the robot uses, in port order', () => {
+    expect(robotPorts(claw)).toEqual(['A', 'B', 'D', 'E', 'F']);
+    expect(robotPorts(rover)).toEqual(['A', 'B']);
   });
 });
