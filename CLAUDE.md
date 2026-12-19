@@ -210,7 +210,11 @@ entry in [NOTICE](NOTICE).
     wheel size" still win. The Blocks page always shows the ports a program will use, offers a
     robot to a program with none and asks before Run, and a new program starts with the robot
     last opened (`blocks/program-robot.ts`, ADR 0016's amendment of 2026-12-18); an opened
-    program keeps exactly its own robot, none included.
+    program keeps exactly its own robot, none included. A sensor block the child adds takes its
+    port from the program's robot, the one on its left of two (`newSensorPort` in
+    `blocks/simple-toolbox.ts`, `newSetupPort` in `blocks/toolbox.ts`; ADR 0016's amendment of
+    2026-12-19): only the toolbox's flyouts may choose a port from the robot; opening, paste,
+    Undo, Python read back and a hand-over keep a block's port (`blocks/sensor-ports.test.ts`).
   - `src/lib/geometry/`: rectangles that may be turned, and inside/overlap tests (from
     lumduan/wro-2026), for robots and mats.
   - `src/lib/mats/`: mats ([ADR 0016](docs/adr/0016-robots-and-mats.md)): the mat, its areas and

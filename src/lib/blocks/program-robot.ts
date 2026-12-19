@@ -9,14 +9,18 @@
  * - `robotChoices`: the robots a program without one is offered, the one last opened on the Robots
  *   page first (decision 2), and asked about before Run sends it to the hub (`asksBeforeRun`,
  *   decision 3);
- * - `newProgramRobot`: the robot a new program starts with (decision 4).
+ * - `newProgramRobot`: the robot a new program starts with (decision 4);
+ * - `robotSensorPorts` and `robotPorts`: the robot's sensors of a kind, left to right, and every
+ *   port it uses, from which a sensor block the child adds takes its port (the amendment of
+ *   2026-12-19, ./simple-toolbox.ts and ./toolbox.ts; only the toolbox's flyouts use them, so a
+ *   program that is opened, pasted, undone, read back from Python or handed over keeps its ports).
  *
  * Pure: the page passes the Robots page's robots in (src/hooks/useRobots.ts).
  */
 import type { HardwareUse } from './hardware';
 import type { DriveSource, ProgramDrive } from './generator';
-import type { PortName } from './pybricks';
-import { robotProblems, type RobotProfile } from '../robots/profile';
+import { PORTS, type PortName } from './pybricks';
+import { robotProblems, type RobotProfile, type SensorType } from '../robots/profile';
 
 /** A kind of device the program makes on a port, besides the wheels. */
 export type DeviceKind = 'color' | 'distance' | 'force' | 'motor';
@@ -164,4 +168,32 @@ export function asksBeforeRun(
   robots: readonly RobotProfile[],
 ): boolean {
   return programRobot === null && robots.some(usableRobot);
+}
+
+/**
+ * The robot's sensors of this kind, in the order a new block takes them (the amendment of
+ * 2026-12-19): from the robot's left to its right (the larger `yMm` first, the ROBOT frame's +y
+ * being its left), sensors level with each other in port order. A block for one sensor takes the
+ * first, the one on the robot's left; a block for a left and a right sensor takes the first and
+ * the last. Each port once.
+ */
+export function robotSensorPorts(robot: RobotProfile, kind: SensorType): PortName[] {
+  const ports: PortName[] = [];
+  for (const sensor of robot.sensors
+    .filter((each) => each.type === kind)
+    .sort((a, b) => b.yMm - a.yMm || a.port.localeCompare(b.port))) {
+    if (!ports.includes(sensor.port)) ports.push(sensor.port);
+  }
+  return ports;
+}
+
+/** Every port the robot uses: its wheels, its other motors and its sensors, in port order. */
+export function robotPorts(robot: RobotProfile): PortName[] {
+  const used = new Set<PortName>([
+    robot.drive.left,
+    robot.drive.right,
+    ...robot.motors.map((motor) => motor.port),
+    ...robot.sensors.map((sensor) => sensor.port),
+  ]);
+  return PORTS.filter((port) => used.has(port));
 }

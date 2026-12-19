@@ -271,7 +271,13 @@ interface Tab {
 const mainWorkspace = (workspace: Blockly.Workspace) =>
   programTabsOf(workspace)[0]?.workspace ?? workspace;
 
-function toolboxState(workspace: Blockly.Workspace): ToolboxState {
+/**
+ * What the dynamic categories need, with the program's robot: a sensor block the child adds takes
+ * its port from it (ADR 0016, amendment of 2026-12-19). Only the toolbox's flyouts (and the search
+ * box and the touch sheet, which show their blocks) read it; blocks that are opened, pasted,
+ * undone, read back from Python or handed over keep their own ports.
+ */
+function toolboxState(workspace: Blockly.Workspace, robot: RobotProfile | null): ToolboxState {
   const main = mainWorkspace(workspace);
   const variableNames = Object.fromEntries(
     DEVICE_TYPES.map((type) => [
@@ -286,21 +292,25 @@ function toolboxState(workspace: Blockly.Workspace): ToolboxState {
     devices: listSetUpDevices(main),
     variableNames,
     hasSetupBlock: main.getBlocksByType('mp_setup', false).length > 0,
+    robot,
   };
 }
 
-function simpleToolboxState(workspace: Blockly.Workspace): SimpleToolboxState {
+function simpleToolboxState(
+  workspace: Blockly.Workspace,
+  robot: RobotProfile | null,
+): SimpleToolboxState {
   // Movement settings may be in any tab; they apply to the whole program.
   const blocks = programTabsOf(workspace).flatMap((tab) =>
     tab.workspace.getAllBlocks(false).filter((block) => block.isEnabled()),
   );
-  return { hints: getPortHints(), movement: wheelPortsOf(blocks) };
+  return { hints: getPortHints(), movement: wheelPortsOf(blocks), robot };
 }
 
 /** In other tabs, devices are set up in main; the Setup category says so. */
-function tabSetupFlyout(workspace: Blockly.Workspace): FlyoutItem[] {
+function tabSetupFlyout(workspace: Blockly.Workspace, robot: RobotProfile | null): FlyoutItem[] {
   return programTabsOf(workspace)[0]?.workspace === workspace
-    ? setupFlyout(toolboxState(workspace))
+    ? setupFlyout(toolboxState(workspace, robot))
     : [
         {
           kind: 'label',
@@ -591,12 +601,14 @@ export function createEditor(options: EditorOptions): EditorHandle {
     ] as const) {
       workspace.registerToolboxCategoryCallback(
         category,
-        (ws) => build(toolboxState(ws)) as unknown as Blockly.utils.toolbox.FlyoutDefinition,
+        (ws) =>
+          build(toolboxState(ws, meta.robot)) as unknown as Blockly.utils.toolbox.FlyoutDefinition,
       );
     }
+    // The program's robot as it is when the category opens (`meta` changes with it).
     workspace.registerToolboxCategoryCallback(
       'MP_SETUP',
-      (ws) => tabSetupFlyout(ws) as unknown as Blockly.utils.toolbox.FlyoutDefinition,
+      (ws) => tabSetupFlyout(ws, meta.robot) as unknown as Blockly.utils.toolbox.FlyoutDefinition,
     );
     for (const [category, build] of [
       ['MP_MOVEMENT', movementFlyout],
@@ -607,7 +619,10 @@ export function createEditor(options: EditorOptions): EditorHandle {
     ] as const) {
       workspace.registerToolboxCategoryCallback(
         category,
-        (ws) => build(simpleToolboxState(ws)) as unknown as Blockly.utils.toolbox.FlyoutDefinition,
+        (ws) =>
+          build(
+            simpleToolboxState(ws, meta.robot),
+          ) as unknown as Blockly.utils.toolbox.FlyoutDefinition,
       );
     }
     workspace.registerToolboxCategoryCallback(

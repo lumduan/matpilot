@@ -382,7 +382,8 @@ export default function BlocksDocs() {
         <p className="doc-tip">
           Lining up is slow on purpose, so drive close to the line first, roughly facing it, with
           “move … mm” or the Mats page’s Path tab. Choose the ports so the sensor on the left is the
-          one on the robot’s left, seen the way it drives forward.
+          one on the robot’s left, seen the way it drives forward. With your robot chosen, a new
+          block starts that way.
         </p>
         <p className="doc-tip">
           How flat the robot lies against the wall depends on the robot: a flat back or a bumper
@@ -513,6 +514,14 @@ export default function BlocksDocs() {
             left and right, and where they come from (the robot, a “set movement motors” block, or
             MatPilot’s default), then the sensors and motors its blocks use. A port the robot does
             not have is underlined.
+          </li>
+          <li>
+            A sensor block you add, from a category, the search box or{' '}
+            <strong>Add to the program</strong> on a touch screen, takes its port from the robot.
+            With two colour sensors, a block for one takes the one on the robot’s left, and “follow
+            the line between …” and “line up on the line” take the left one as left and the right
+            one as right. A sensor the robot does not have gets a port the robot leaves free. Blocks
+            already in the program keep their ports, also when you choose another robot.
           </li>
           <li>
             With <strong>No robot</strong>, the wheels are MatPilot’s default, left A and right B,
