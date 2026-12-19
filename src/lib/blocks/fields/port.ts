@@ -1,13 +1,20 @@
 /**
  * Port pickers that show the hub: tap the port a device is plugged into. With a hub connected,
- * each port also says what is plugged into it (./hints.ts).
+ * each port also says what is plugged into it (./hints.ts). With a robot chosen for the program,
+ * each port the robot uses says what it is on that robot, "left colour sensor", "claw motor",
+ * "left wheel" (ADR 0016, amendment "the port picker names the robot's devices"), in the blocks'
+ * language; the value and the Python stay the port's letter. A detailed "set up" block's port is a
+ * list (`FieldPortList`) that says the same ("F: left colour sensor"), and shows only the letter.
  *
  * The drawing follows the port letters printed on a SPIKE Prime hub, seen from the front with the
  * light matrix on top: A, C, E on the left, B, D, F on the right.
  */
 import * as Blockly from 'blockly/core';
 import { blockText } from '../language';
+import { robotRoles, type PortRole } from '../program-robot';
 import { PORTS, type PortName } from '../pybricks';
+import { tabActionsOf } from '../tabs';
+import type { RobotProfile, SensorType } from '../../robots/profile';
 import { button, closePicker, htmlEl, openPicker, svgEl } from './common';
 import { getPortHints, type HintKind, type PortHints } from './hints';
 
@@ -54,6 +61,80 @@ function shorten(text: string, max = 15): string {
   return text.length <= max ? text : `${text.slice(0, max - 1)}…`;
 }
 
+/** What a sensor is called, by its side among the robot's sensors of its kind. */
+const SENSOR_NAMES: Readonly<
+  Record<SensorType, Readonly<Record<'left' | 'right' | 'middle' | 'only', string>>>
+> = {
+  color: {
+    left: 'left colour sensor',
+    right: 'right colour sensor',
+    middle: 'middle colour sensor',
+    only: 'colour sensor',
+  },
+  distance: {
+    left: 'left distance sensor',
+    right: 'right distance sensor',
+    middle: 'middle distance sensor',
+    only: 'distance sensor',
+  },
+  force: {
+    left: 'left touch sensor',
+    right: 'right touch sensor',
+    middle: 'middle touch sensor',
+    only: 'touch sensor',
+  },
+};
+
+/**
+ * What a port is on the robot, in the blocks' language: "left wheel", "left colour sensor", or a
+ * motor by the name the Robots page gives it ("claw motor"; a name that says motor already, such
+ * as "Motor 1", as it is).
+ */
+export function roleName(role: PortRole): string {
+  if (role.kind === 'wheel') return blockText(role.side === 'left' ? 'left wheel' : 'right wheel');
+  if (role.kind === 'motor') {
+    const name = role.name.trim();
+    if (name === '') return blockText('motor');
+    return /motor|มอเตอร์/i.test(name) ? name : blockText('{name} motor', { name });
+  }
+  return blockText(SENSOR_NAMES[role.kind][role.side ?? 'only']);
+}
+
+/** A port's name on the robot, and whether that device is the kind the block wants there. */
+export interface RobotPortName {
+  readonly name: string;
+  readonly fits: boolean;
+}
+
+/** Whether the robot's device for `role` is the kind of device `want` names. */
+const fits = (role: PortRole, want: HintKind | null) =>
+  want !== null &&
+  (role.kind === 'wheel' || role.kind === 'motor' ? want === 'motor' : role.kind === want);
+
+/** The name of each port the robot uses (`roleName`), by port; none without a robot. */
+export function robotPortNames(
+  robot: RobotProfile | null,
+  want: HintKind | null = null,
+): Partial<Record<PortName, RobotPortName>> {
+  if (!robot) return {};
+  const names: Partial<Record<PortName, RobotPortName>> = {};
+  for (const [port, role] of robotRoles(robot)) {
+    names[port] = { name: roleName(role), fits: fits(role, want) };
+  }
+  return names;
+}
+
+/** The program's robot, for a field's block: none in a Learn level or without an editor. */
+function fieldRobot(field: Blockly.Field): RobotProfile | null {
+  const workspace = field.getSourceBlock()?.workspace;
+  return workspace ? (tabActionsOf(workspace)?.programRobot?.() ?? null) : null;
+}
+
+/** The line under a picker that says whose names the ports have. */
+function robotSentence(robot: RobotProfile | null): string | null {
+  return robot ? blockText('Names from the robot “{name}”.', { name: robot.name }) : null;
+}
+
 function hintText(hints: PortHints, port: PortName): string | null {
   const hint = hints[port];
   if (hint === undefined) return null;
@@ -73,6 +154,8 @@ function drawHub(
   options: {
     readonly hints: PortHints;
     readonly want: HintKind | null;
+    /** What each port is on the program's robot (`robotPortNames`). */
+    readonly names: Partial<Record<PortName, RobotPortName>>;
     readonly label: (port: PortName) => string;
     readonly isSelected: (port: PortName) => boolean;
     readonly onPick: (port: PortName) => void;
@@ -160,18 +243,37 @@ function drawHub(
     );
     letter.textContent = port;
     const text = hintText(options.hints, port);
+    // The robot's name for the port above what the hub sees there, when there are both.
+    const own = options.names[port];
+    if (own) {
+      const name = svgEl(
+        'text',
+        {
+          class: 'mp-port-name',
+          'data-port': port,
+          x: left ? x - 6 : x + TAB_WIDTH + 6,
+          y: y + TAB_HEIGHT / 2 + (text === null ? 4 : -3),
+          'text-anchor': left ? 'end' : 'start',
+          'font-size': 11.5,
+          'font-weight': own.fits ? 700 : 400,
+          fill: '#fff',
+        },
+        group,
+      );
+      name.textContent = shorten(own.name, 20);
+    }
     if (text !== null) {
       const caption = svgEl(
         'text',
         {
           class: 'mp-port-caption',
           x: left ? x - 6 : x + TAB_WIDTH + 6,
-          y: y + TAB_HEIGHT / 2 + 4,
+          y: y + TAB_HEIGHT / 2 + (own ? 11 : 4),
           'text-anchor': left ? 'end' : 'start',
-          'font-size': 11.5,
+          'font-size': own ? 10.5 : 11.5,
           'font-weight': matches ? 700 : 400,
           fill: '#fff',
-          opacity: hint === null ? 0.7 : 1,
+          opacity: hint === null || own ? 0.75 : 1,
         },
         group,
       );
@@ -222,13 +324,26 @@ function hintSentence(hints: PortHints, want: HintKind | null): string {
     : blockText('What the hub sees now.');
 }
 
-function describePort(hints: PortHints, port: PortName): string {
+function describePort(
+  hints: PortHints,
+  port: PortName,
+  names: Partial<Record<PortName, RobotPortName>> = {},
+): string {
   const hint = hints[port];
-  if (hint === undefined) return blockText('Port {port}', { port });
+  // "Port F: left colour sensor", then what the hub sees there.
+  const own = names[port];
+  const named = own ? `${port}: ${own.name}` : port;
+  if (hint === undefined) return blockText('Port {port}', { port: named });
   return blockText('Port {port}, {hint}', {
-    port,
+    port: named,
     hint: hint === null ? blockText('empty') : hint.name,
   });
+}
+
+/** A port's words in a list ("F: left colour sensor"), or its letter without a robot. */
+export function portLabel(port: PortName, names: Partial<Record<PortName, RobotPortName>>): string {
+  const own = names[port];
+  return own ? `${port}: ${own.name}` : port;
 }
 
 const PORT_OPTIONS: [string, string][] = PORTS.map((port) => [port, port]);
@@ -256,6 +371,8 @@ export class FieldPort extends Blockly.FieldDropdown {
 
   protected override showEditor_(): void {
     const hints = getPortHints();
+    const robot = fieldRobot(this);
+    const names = robotPortNames(robot, this.want);
     const root = htmlEl('div', { class: 'mp-picker mp-port-picker' });
     htmlEl('p', { class: 'mp-picker-title' }, root, blockText('Which port is it plugged into?'));
     const layout: HubLayout = { width: 380, height: 220, hubX: 144 };
@@ -268,7 +385,8 @@ export class FieldPort extends Blockly.FieldDropdown {
     const { tabs } = drawHub(svg, layout, {
       hints,
       want: this.want,
-      label: (port) => describePort(hints, port),
+      names,
+      label: (port) => describePort(hints, port, names),
       isSelected: (port) => port === this.getValue(),
       onPick: (port) => {
         this.setValue(port);
@@ -276,8 +394,34 @@ export class FieldPort extends Blockly.FieldDropdown {
       },
     });
     htmlEl('p', { class: 'mp-picker-note' }, root, hintSentence(hints, this.want));
+    const whose = robotSentence(robot);
+    if (whose) htmlEl('p', { class: 'mp-picker-note mp-picker-robot' }, root, whose);
     openPicker(this, root);
     tabs.get((this.getValue() as PortName | null) ?? 'A')?.focus();
+  }
+}
+
+/**
+ * A detailed "set up" block's port (./definitions.ts): a list of the ports. With a robot chosen,
+ * each says what it is on the robot ("F: left colour sensor"); the block shows only the letter, and
+ * its value is the letter. JSON: `{ type: 'field_mp_port_list', name: 'PORT', value: 'A' }`.
+ */
+export class FieldPortList extends Blockly.FieldDropdown {
+  constructor(value: string = 'A') {
+    super(function (this: Blockly.FieldDropdown) {
+      const names = robotPortNames(fieldRobot(this));
+      return PORTS.map((port): [string, string] => [portLabel(port, names), port]);
+    });
+    this.setValue(value);
+  }
+
+  static override fromJson(options: Blockly.FieldDropdownFromJsonConfig & Record<string, unknown>) {
+    return new FieldPortList(typeof options.value === 'string' ? options.value : 'A');
+  }
+
+  /** The letter alone on the block, whatever the list says. */
+  protected override getText_(): string | null {
+    return this.getValue();
   }
 }
 
@@ -310,6 +454,8 @@ export class FieldPortPair extends Blockly.FieldDropdown {
     let [left, right] = splitPair(this.getValue() ?? 'AB');
     let active: 'left' | 'right' = 'left';
     const hints = getPortHints();
+    const robot = fieldRobot(this);
+    const names = robotPortNames(robot, 'motor');
     const root = htmlEl('div', { class: 'mp-picker mp-pair-picker' });
     const title = htmlEl('p', { class: 'mp-picker-title' }, root);
     const layout: HubLayout = { width: 470, height: 220, hubX: 189 };
@@ -327,6 +473,8 @@ export class FieldPortPair extends Blockly.FieldDropdown {
     });
     button(row, 'Done', () => closePicker(this));
     htmlEl('p', { class: 'mp-picker-note' }, root, hintSentence(hints, 'motor'));
+    const whose = robotSentence(robot);
+    if (whose) htmlEl('p', { class: 'mp-picker-note mp-picker-robot' }, root, whose);
 
     const commit = () => {
       this.setValue(`${left}${right}`);
@@ -403,8 +551,9 @@ export class FieldPortPair extends Blockly.FieldDropdown {
     const hub = drawHub(svg, layout, {
       hints,
       want: 'motor',
+      names,
       label: (port) =>
-        `${describePort(hints, port)}${port === left ? blockText(', left wheel') : ''}${port === right ? blockText(', right wheel') : ''}`,
+        `${describePort(hints, port, names)}${port === left ? blockText(', left wheel') : ''}${port === right ? blockText(', right wheel') : ''}`,
       isSelected: (port) => port === left || port === right,
       onPick: (port) => {
         if (active === 'left') {
@@ -512,6 +661,8 @@ export class FieldMotorSet extends Blockly.FieldTextInput {
   protected override showEditor_(): void {
     let choices = parseMotorSet(this.getValue() ?? 'C+');
     const hints = getPortHints();
+    const robot = fieldRobot(this);
+    const names = robotPortNames(robot, 'motor');
     const root = htmlEl('div', { class: 'mp-picker mp-port-picker' });
     htmlEl('p', { class: 'mp-picker-title' }, root, blockText('Tap the motors to run'));
     const layout: HubLayout = { width: 380, height: 220, hubX: 144 };
@@ -533,14 +684,17 @@ export class FieldMotorSet extends Blockly.FieldTextInput {
     const row = htmlEl('div', { class: 'mp-picker-row' }, root);
     button(row, 'Done', () => closePicker(this));
     htmlEl('p', { class: 'mp-picker-note' }, root, hintSentence(hints, 'motor'));
+    const whose = robotSentence(robot);
+    if (whose) htmlEl('p', { class: 'mp-picker-note mp-picker-robot' }, root, whose);
 
     const hub = drawHub(svg, layout, {
       hints,
       want: 'motor',
+      names,
       label: (port) => {
         const choice = choices.find((each) => each.port === port);
         const state = choice ? blockText(choice.reverse ? ', runs ↺' : ', runs ↻') : '';
-        return `${describePort(hints, port)}${state}`;
+        return `${describePort(hints, port, names)}${state}`;
       },
       isSelected: (port) => choices.some((choice) => choice.port === port),
       onPick: (port) => {

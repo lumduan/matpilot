@@ -15,7 +15,9 @@
   robot is chosen, the page offers to move the blocks to the new robot's ports (see
   [the amendment](#amendment-2026-12-19-move-the-blocks-to-another-robots-ports)), and a new
   motor block takes the robot's claw, never a wheel (see
-  [the amendment](#amendment-2026-12-19-new-motor-blocks-take-the-robots-ports))
+  [the amendment](#amendment-2026-12-19-new-motor-blocks-take-the-robots-ports)), and the port
+  picker names the robot's devices (see
+  [the amendment](#amendment-2026-12-19-the-port-picker-names-the-robots-devices))
 - Date: 2026-11-07
 - Replaces: the one-line plan for milestone 7 ("Mat profiles with drag-and-drop objects") in
   [docs/roadmap.md](../roadmap.md)
@@ -182,7 +184,8 @@ The profile is the **contract** that the Mats page reads, and that a future part
   robots, and asks before Run (the amendment of 2026-12-18). Since 2026-12-19 a sensor block the
   child adds also takes its port from the robot (the amendment of 2026-12-19), and after another
   robot is chosen the page offers to move the blocks to its ports (the follow-up of that day); a
-  new motor block takes the robot's claw, never a wheel (the second follow-up).
+  new motor block takes the robot's claw, never a wheel (the second follow-up), and the port
+  picker names the robot's devices (the third).
 
 ### 5. Mats
 
@@ -827,7 +830,8 @@ in `src/lib/blocks/simple-toolbox.ts`, `src/lib/blocks/toolbox.ts` and
    robot's ports", below).
 
 **Not built:** the port picker naming the robot's devices ("F: left colour sensor"); it names
-what the hub reports, as before.
+what the hub reports, as before. ➡️ **Built the same day** (the amendment "the port picker names
+the robot's devices", below).
 
 **Tests:** `src/lib/blocks/sensor-ports.test.ts` (one sensor of each kind, two of a kind, three,
 no robot, a robot without that kind, the hub's report against the robot's, the Robots page's
@@ -953,6 +957,53 @@ robot, on a robot without one, and with no robot; a program opened, pasted and r
 motors; only the toolbox and ⊕ choose a motor's port from the robot).
 `scripts/e2e/blocks_robot.py` (its `motor_ports` step) adds motor blocks from Motors, the
 Controller, the search box and Setup, ⊕, and "set movement motors" with Robot 1 and with No robot.
+
+## Amendment (2026-12-19): the port picker names the robot's devices
+
+**The ask.** The third of the PR #289 follow-ups ("Not built" in the amendment "new sensor blocks
+take the robot's ports"), approved by the maintainer as proposed on 2026-12-19. A block's port
+picker showed the hub's six ports and, with a hub connected, what the hub saw on each; nothing said
+which of them was the robot's left colour sensor or its claw, so a child changing a port had to
+remember the robot's wiring, or look it up on the Robots page.
+
+**Decisions** (approved by the maintainer as proposed by the PR #289 follow-ups; built in
+`src/lib/blocks/fields/port.ts` (`roleName`, `robotPortNames`, `FieldPortList`) and
+`src/lib/blocks/definitions.ts`):
+
+1. **Each port the robot uses says what it is.** With a robot chosen for the program, the hub
+   drawing of every port picker (a port, "set movement motors"'s two wheels, the Controller's
+   motors) writes beside each of the robot's ports what it is on that robot: "left wheel", "right
+   wheel", "left colour sensor" and "right colour sensor" (from `robotRoles`: left and right of
+   two or more by where the Robots page says they sit, "middle" between them, no side for one or
+   for sensors level with each other), and a motor by the name the Robots page gives it, "claw
+   motor" for "claw" (a name that already says motor, such as "Motor 1", as it is). The names of
+   the kind the block wants (a colour block's colour sensors, a motor block's motors and wheels)
+   are bold. A port the robot leaves free has no name. The names are read when the picker opens,
+   from the program's robot (`TabActions.programRobot`), and each port's label for a screen reader
+   says it too ("Port F: left colour sensor").
+2. **What it shows today stays.** With a hub connected, what the hub sees on a port is written
+   under the robot's name, smaller; the ● for a port with the device the block wants, the title
+   and the notes are as before; a line under the drawing says whose names they are ("Names from
+   the robot “Robot 1”.").
+3. **A detailed "set up" block's port says it in its list.** Its port was a plain list of A to F;
+   it is now a list (`FieldPortList`, `field_mp_port_list`) whose entries say "F: left colour
+   sensor" with a robot chosen, and the block itself still shows only the letter.
+4. **In the blocks' language.** The blocks start in English in every site language; when
+   "แปลเป็นไทย" shows them in Thai, so are the names ("เซนเซอร์สีตัวซ้าย", "ล้อซ้าย",
+   "มอเตอร์ claw", the touch sensor "เซนเซอร์สัมผัส": `texts/th.json`, as docs/translation/thai.md
+   says). A motor's own name is the child's, never translated.
+5. **The value and the Python do not change.** A port's value is its letter, as before: a program,
+   its file and its Python are byte for byte the same with or without a robot's names.
+6. **No robot, and Learn: as before.** Without a robot the pickers are as they were. A Learn level's
+   editor gives no robot (`programRobot` is empty there, as for ⊕), so its pickers are unchanged;
+   naming the course robot's ports there would be a separate decision.
+
+**Tests:** `src/lib/blocks/port-names.test.ts` (the claw robot's names, the course robot's "claw
+motor" and one distance sensor, the kind a block wants, the names in Thai, a port's label, a
+detailed "set up" block's list with and without a robot, the letter on the block, and the same
+saved program and Python). `scripts/e2e/blocks_robot.py` (its `port_names` step) opens the port
+picker of a colour block, of "set movement motors" and of a "set up" block with Robot 1 and with No
+robot, in English, with the blocks in Thai, and at a phone's width.
 
 ## Consequences (as accepted)
 

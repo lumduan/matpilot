@@ -24,6 +24,11 @@ had No robot, so it drove on MatPilot's default ports (left A, right B), and the
   motor blocks take the robot's ports"): with Robot 1, D from Motors, the search box, the
   Controller and Setup, ⊕ adds C, "set movement motors" starts on B and A; Rover (wheels C and D)
   with a block that drives gives A; No robot keeps A, or C with a block that drives;
+- the port picker names the robot's devices (ADR 0016, amendment "the port picker names the
+  robot's devices"): a colour block's picker with Robot 1 says F left colour sensor, E right
+  colour sensor, B left wheel, A right wheel, D Motor 1, "set movement motors" and a "set up"
+  block's list too, the blocks keep their letters, No robot names nothing, the names in Thai with
+  the blocks in Thai, and at a phone's width;
 - Thai, and a phone's width with nothing scrolling sideways.
 
 Usage: blocks_robot.py http://127.0.0.1:3399   (CHROME names the browser; E2E_SHOTS=<dir> keeps
@@ -112,10 +117,15 @@ def ports(page):
                      " right: p.dataset.right, text: p.textContent, colour: p.querySelector('[data-testid=robot-ports-color]')?.dataset.ports ?? null }; })()")
 
 
-def fresh(page, robots=None, tabs=None, meta=None, locale="en"):
-    """Opens /blocks with only what is given kept in this browser."""
-    page.go(f"{BASE}/blocks")
+def fresh(page, robots=None, tabs=None, meta=None, locale="en", thai_blocks=False):
+    """Opens /blocks with only what is given kept in this browser (`thai_blocks`: the blocks shown
+    in Thai, the "แปลเป็นไทย" choice)."""
+    # A page of the site without the block editor: on /blocks the program left by the step before
+    # could be saved again after the clear below, and open instead of `tabs`.
+    page.go(f"{BASE}/docs")
     page.eval("localStorage.clear()")
+    if thai_blocks:
+        page.eval("localStorage.setItem('matpilot.blockWords.v1', 'translated')")
     page.eval("localStorage.setItem('matpilot.live.enabled.v1', 'off')")
     page.eval("localStorage.setItem('matpilot.blocks.python-panel.v1', 'closed')")
     page.eval(f"localStorage.setItem('matpilot.locale.v1', {json.dumps(locale)})")
@@ -596,6 +606,121 @@ def motor_ports(page):
     size(page, dp.WIDTH, dp.HEIGHT)
 
 
+# A program for Robot 1 with a port picker of each kind: "set movement motors" (two wheels), a
+# colour block, and a colour sensor's "set up" block (a list of ports).
+NAMES_TABS = [{"name": "main", "workspace": {"blocks": {"languageVersion": 0, "blocks": [
+    {"type": "mp_program", "x": 40, "y": 40, "next": statements(
+        {"type": "mp_move_motors", "id": "e2e-pair", "fields": {"PORTS": "BA"}},
+        {"type": "mp_wait_until", "inputs": {"CONDITION": {"block": {
+            "type": "mp_sensor_color_is", "id": "e2e-colour", "fields": {"PORT": "F", "COLOR": "RED"}}}}},
+    )},
+    {"type": "mp_setup", "x": 40, "y": 260, "inputs": {"DEVICES": {"block": {
+        "type": "mp_setup_color_sensor", "id": "e2e-setup", "fields": {"VAR": {"id": "v-eye"}, "PORT": "E"}}}}},
+], }, "variables": [{"name": "eye", "id": "v-eye", "type": "ColorSensor"}]}}]
+DROPDOWN = "document.querySelector('.blocklyDropDownDiv')"
+PICKER_OPEN = (f"(() => {{ const d = {DROPDOWN}; return !!d && getComputedStyle(d).display !== 'none'"
+               " && getComputedStyle(d).opacity !== '0' && !!d.querySelector('.mp-picker, .blocklyMenuItem'); })()")
+# The names beside the open picker's ports, by port, and which are bold.
+NAMES = ("Object.fromEntries([...document.querySelectorAll('.blocklyDropDownDiv .mp-port-name')]"
+         ".map(t => [t.dataset.port, t.textContent]))")
+BOLD = ("[...document.querySelectorAll('.blocklyDropDownDiv .mp-port-name')]"
+        ".filter(t => t.getAttribute('font-weight') === '700').map(t => t.dataset.port).sort().join('')")
+
+
+def field_text(block_id, text):
+    return (f"[...document.querySelectorAll('g[data-id=\"{block_id}\"] text')]"
+            f".find(t => t.getBoundingClientRect().width > 0 && t.textContent.replace(/\\u00a0/g, ' ').trim() === {json.dumps(text)})")
+
+
+def open_field(page, block_id, text):
+    page.click(field_text(block_id, text))
+    page.until(PICKER_OPEN, timeout=10)
+    page.wait(0.5)
+
+
+def close_field(page):
+    for kind in ("keyDown", "keyUp"):
+        page.send("Input.dispatchKeyEvent", {"type": kind, "key": "Escape", "code": "Escape", "windowsVirtualKeyCode": 27})
+    page.wait(0.4)
+
+
+def dropdown_shot(page, name):
+    box = page.rect(DROPDOWN)
+    if box:
+        shot(page, name, clip=[max(0, box[0] - 8), max(0, box[1] - 8), box[2] + 16, box[3] + 16])
+
+
+def port_names(page):
+    """The port picker names the robot's devices (ADR 0016, amendment "the port picker names the
+    robot's devices", the third of PR #289's follow-ups)."""
+    fresh(page, robots=library(CLAW, ROVER, open_id="r-claw"), tabs=NAMES_TABS,
+          meta={"name": "Names", "github": None, "robot": CLAW})
+    robot_1 = {"F": "left colour sensor", "E": "right colour sensor", "B": "left wheel", "A": "right wheel", "D": "Motor 1"}
+    open_field(page, "e2e-colour", "F")
+    names = page.eval(NAMES)
+    check("names: a colour block's picker says F left colour sensor, E right colour sensor, B and A the wheels, D Motor 1",
+          names == robot_1, json.dumps(names))
+    check("names: the colour sensors are bold (the kind the block wants)", page.eval(BOLD) == "EF", page.eval(BOLD))
+    note = page.eval(f"{DROPDOWN}.textContent")
+    check("names: the picker says whose names they are", "Names from the robot “Robot 1”." in note, note)
+    dropdown_shot(page, "c-en-desktop-colour-picker")
+    close_field(page)
+    open_field(page, "e2e-pair", "B + A")
+    names = page.eval(NAMES)
+    check("names: “set movement motors”'s picker names them too, the wheels and the motor bold",
+          names == robot_1 and page.eval(BOLD) == "ABD", f"{json.dumps(names)} {page.eval(BOLD)}")
+    dropdown_shot(page, "c-en-desktop-wheels-picker")
+    close_field(page)
+    open_field(page, "e2e-setup", "E")
+    items = page.eval("[...document.querySelectorAll('.blocklyDropDownDiv .blocklyMenuItem')].map(i => i.textContent.trim())")
+    check("names: a “set up” block's list says “F: left colour sensor”, and C, which is free, alone",
+          "F: left colour sensor" in items and "B: left wheel" in items and "C" in items, json.dumps(items))
+    dropdown_shot(page, "c-en-desktop-setup-list")
+    close_field(page)
+    check("names: the “set up” block still shows the letter E", bool(page.eval(f"!!{field_text('e2e-setup', 'E')}")))
+    saved = {b["id"]: b["fields"] for b in page.eval(SAVED_BLOCKS)}
+    check("names: the blocks keep their letters (F, B and A, E)", saved.get("e2e-colour", {}).get("PORT") == "F"
+          and saved.get("e2e-pair", {}).get("PORTS") == "BA" and saved.get("e2e-setup", {}).get("PORT") == "E",
+          json.dumps(saved))
+    # No robot: no names.
+    choose(page, "")
+    open_field(page, "e2e-colour", "F")
+    check("names: No robot names no port", page.eval(NAMES) == {}, json.dumps(page.eval(NAMES)))
+    close_field(page)
+    # The blocks in Thai (แปลเป็นไทย): the names in Thai.
+    fresh(page, robots=library(CLAW, open_id="r-claw"), tabs=NAMES_TABS,
+          meta={"name": "Names", "github": None, "robot": CLAW}, locale="th", thai_blocks=True)
+    open_field(page, "e2e-colour", "F")
+    names = page.eval(NAMES)
+    check("names: with the blocks in Thai, F is เซนเซอร์สีตัวซ้าย and B ล้อซ้าย",
+          names.get("F") == "เซนเซอร์สีตัวซ้าย" and names.get("E") == "เซนเซอร์สีตัวขวา" and names.get("B") == "ล้อซ้าย",
+          json.dumps(names, ensure_ascii=False))
+    dropdown_shot(page, "c-th-desktop-colour-picker")
+    shot(page, "c-th-desktop-page")
+    close_field(page)
+    # In Thai with the blocks in English (as they start): the names in English.
+    fresh(page, robots=library(CLAW, open_id="r-claw"), tabs=NAMES_TABS,
+          meta={"name": "Names", "github": None, "robot": CLAW}, locale="th")
+    open_field(page, "e2e-colour", "F")
+    check("names: in Thai with the blocks in English, the names are English",
+          page.eval(NAMES).get("F") == "left colour sensor", json.dumps(page.eval(NAMES)))
+    close_field(page)
+    # A phone's width.
+    for locale in ("en", "th"):
+        size(page, 390, 844)
+        fresh(page, robots=library(CLAW, open_id="r-claw"), tabs=NAMES_TABS,
+              meta={"name": "Names", "github": None, "robot": CLAW}, locale=locale, thai_blocks=locale == "th")
+        page.eval(f"{field_text('e2e-colour', 'F')}.scrollIntoView({{ block: 'center' }})")
+        open_field(page, "e2e-colour", "F")
+        box = page.rect(DROPDOWN)
+        wide = page.eval("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+        check(f"names, {locale}, 390 px: the picker names the ports, nothing scrolls sideways",
+              len(page.eval(NAMES)) == 5 and wide <= 0, f"{box} {wide}")
+        shot(page, f"c-{locale}-phone-colour-picker")
+        close_field(page)
+    size(page, dp.WIDTH, dp.HEIGHT)
+
+
 def thai_and_phone(page):
     # Thai, desktop: the ports, the notice and the question in Thai.
     fresh(page, robots=library(CLAW, ROVER, open_id="r-claw"), tabs=MOVE_TABS,
@@ -659,7 +784,7 @@ def main():
         with open(os.path.join(HERE, "fake_usb_hub.js"), encoding="utf-8") as handle:
             page.send("Page.addScriptToEvaluateOnNewDocument", {"source": handle.read()})
         steps = (new_program, no_robot, run_question, start_over_and_load, model_dialog, sensor_ports, move_ports,
-                 motor_ports, thai_and_phone)
+                 motor_ports, port_names, thai_and_phone)
         only = os.environ.get("E2E_ONLY", "").split()
         for step in steps:
             if only and step.__name__ not in only:
