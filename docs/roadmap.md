@@ -943,6 +943,11 @@ page's link and the turn's direction are 24e, optional); 45°, 15 points and 20 
 checks 57 and 59 set them; Technic angular motors as a motor of another size. 24a to 24c are
 being built, into `dev`.
 
+➡️ **24a built the same day**: `src/lib/robots/hub-ports.ts` (the classes, the match, the steps as
+a reducer given each reading and the time, the result rows, the new choices) with its unit tests,
+and the moving parts following their motor's port (`movingFollowsPorts` in `apply-model.ts`).
+Nothing a child sees yet: 24b (the panel) and 24c (e2e) next.
+
 ## Keeping this roadmap current
 
 Any change that completes or materially advances a milestone must update this file in the same pull

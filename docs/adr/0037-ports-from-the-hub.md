@@ -311,13 +311,13 @@ program running on the hub, a lost link).
 
 ## Steps
 
-| Step | What                                                                                                                                                                            | Status                     |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
-| 24a  | `src/lib/robots/hub-ports.ts` and its tests: the classes, the match, the steps' reducer (thresholds, more than one moved, 20 s, a lost link), the result rows, the new choices  | next (accepted 2026-12-19) |
-| 24b  | `useHubPorts`, `HubPortsPanel` in the model dialog, the moving parts following their motor, English and Thai, the Docs' Robots page (English and Thai) and its pictures retaken | after 24a                  |
-| 24c  | `scripts/e2e/robots_hub_ports.py` with a pretend hub: the claw robot's flow, each mismatch, a program running, a lost link, Thai, a phone's width                               | with 24b                   |
-| 24d  | Checks 56 to 66 below on a SPIKE Prime hub, over Bluetooth and USB; the thresholds set from checks 57 and 59                                                                    | the maintainer's           |
-| 24e  | Optional: the panel on the Robots page for any robot (D2 B); the Blocks page linking to it when the hub's ports differ (question 5); the direction check (D5 B)                 | if the maintainer asks     |
+| Step | What                                                                                                                                                                            | Status                 |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- |
+| 24a  | `src/lib/robots/hub-ports.ts` and its tests: the classes, the match, the steps' reducer (thresholds, more than one moved, 20 s, a lost link), the result rows, the new choices  | built 2026-12-19       |
+| 24b  | `useHubPorts`, `HubPortsPanel` in the model dialog, the moving parts following their motor, English and Thai, the Docs' Robots page (English and Thai) and its pictures retaken | after 24a              |
+| 24c  | `scripts/e2e/robots_hub_ports.py` with a pretend hub: the claw robot's flow, each mismatch, a program running, a lost link, Thai, a phone's width                               | with 24b               |
+| 24d  | Checks 56 to 66 below on a SPIKE Prime hub, over Bluetooth and USB; the thresholds set from checks 57 and 59                                                                    | the maintainer's       |
+| 24e  | Optional: the panel on the Robots page for any robot (D2 B); the Blocks page linking to it when the hub's ports differ (question 5); the direction check (D5 B)                 | if the maintainer asks |
 
 ## Hardware checks (proposed, for docs/compatibility.md once built)
 
