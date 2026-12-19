@@ -217,7 +217,10 @@ entry in [NOTICE](NOTICE).
     program keeps exactly its own robot, none included. A sensor block the child adds takes its
     port from the program's robot, the one on its left of two (`newSensorPort` in
     `blocks/simple-toolbox.ts`, `newSetupPort` in `blocks/toolbox.ts`; ADR 0016's amendment of
-    2026-12-19): only the toolbox's flyouts may choose a port from the robot; opening, paste,
+    2026-12-19), and a motor block its other motor (the claw), never a wheel (`newMotorPorts`;
+    ⊕ reads the robot through `TabActions.programRobot`, which a Learn level leaves empty; ADR
+    0016, amendment "new motor blocks take the robot's ports", `blocks/motor-ports.test.ts`): only
+    the toolbox's flyouts, and ⊕ when pressed, may choose a port from the robot; opening, paste,
     Undo, Python read back and a hand-over keep a block's port (`blocks/sensor-ports.test.ts`).
     After another robot is chosen, the page offers "Move these blocks to …'s ports?" beside the
     ports, never moves them by itself, and not after No robot: each port to the new robot's port

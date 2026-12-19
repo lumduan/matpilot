@@ -20,11 +20,16 @@ had No robot, so it drove on MatPilot's default ports (left A, right B), and the
   "move the blocks to another robot's ports"): Robot 1 to the course's claw robot moves the claw
   D → E and the colour sensors F → C and E → D only when Move is pressed, one Undo puts them back,
   Not now keeps them, and nothing is offered after No robot;
+- a motor block the child adds takes the robot's claw, never a wheel (ADR 0016, amendment "new
+  motor blocks take the robot's ports"): with Robot 1, D from Motors, the search box, the
+  Controller and Setup, ⊕ adds C, "set movement motors" starts on B and A; Rover (wheels C and D)
+  with a block that drives gives A; No robot keeps A, or C with a block that drives;
 - Thai, and a phone's width with nothing scrolling sideways.
 
 Usage: blocks_robot.py http://127.0.0.1:3399   (CHROME names the browser; E2E_SHOTS=<dir> keeps
 screenshots of each step there, English and Thai, desktop and phone; FONTCONFIG_FILE may name a
-fontconfig with a Thai font, for the Thai screenshots)
+fontconfig with a Thai font, for the Thai screenshots; E2E_ONLY="motor_ports move_ports" runs only
+those steps)
 """
 import json
 import os
@@ -515,6 +520,82 @@ def move_ports(page):
     size(page, dp.WIDTH, dp.HEIGHT)
 
 
+RUN_FOR = "motor.*run.*for.*rotations"
+# ⊕ on a block (src/lib/blocks/functions.ts ADD_PICTURE: a circle with a plus), the one on screen.
+PLUS = ("[...document.querySelectorAll('g[data-id=\"{id}\"] image')].find(i => (i.getAttribute('xlink:href') || "
+        "i.getAttribute('href') || '').includes('M12%208v8') && i.getBoundingClientRect().width > 0)")
+
+
+def motor_ports(page):
+    """A motor block takes the robot's claw, never a wheel (ADR 0016, amendment "new motor blocks
+    take the robot's ports", the second of PR #289's follow-ups)."""
+    fresh(page, robots=library(CLAW, ROVER, open_id="r-claw"))
+    check("motors: the program is for Robot 1 (wheels B and A, the claw D)", page.eval(f"{PICKER}.value") == "r-claw")
+    category(page, "Motors")
+    shot(page, "b-en-desktop-motors-robot-1")
+    run_for = add_from_flyout(page, RUN_FOR, "Motors")
+    check("motors: “motor … run for” from Motors takes D, the claw, not A (its right wheel)",
+          fields(run_for, "PORT") == ["D"], json.dumps(run_for))
+    # ⊕ adds a free port, never a wheel.
+    page.click(PLUS.replace("{id}", run_for["id"]))
+    page.wait(0.6)
+    added = next((b for b in page.eval(SAVED_BLOCKS) if b["id"] == run_for["id"]), None)
+    check("motors: ⊕ on it adds C, the port Robot 1 leaves free", fields(added, "PORT", "PORT1") == ["D", "C"],
+          json.dumps(added))
+    shot(page, "b-en-desktop-motor-plus")
+    search(page, "motor")
+    found = add_from_flyout(page, RUN_FOR)
+    check("motors: the search box's “motor … run for” takes D too", fields(found, "PORT") == ["D"], json.dumps(found))
+    page.send("Input.dispatchKeyEvent", {"type": "keyDown", "key": "Escape", "code": "Escape", "windowsVirtualKeyCode": 27})
+    page.send("Input.dispatchKeyEvent", {"type": "keyUp", "key": "Escape", "code": "Escape", "windowsVirtualKeyCode": 27})
+    page.wait(0.4)
+    category(page, "Controller")
+    ctrl = add_from_flyout(page, "runs motors", "Controller")
+    check("motors: the Controller's motor block turns D", fields(ctrl, "MOTORS") == ["D+"], json.dumps(ctrl))
+    category(page, "Movement")
+    pair = add_from_flyout(page, "set movement motors", "Movement")
+    check("motors: a new “set movement motors” starts on Robot 1's wheels, left B and right A",
+          fields(pair, "PORTS") == ["BA"], json.dumps(pair))
+    category(page, "Advanced")
+    category(page, "Setup")
+    setup = add_from_flyout(page, "motor on port", "Setup")
+    check("motors: a motor's “set up” block (Advanced, Setup) takes D", fields(setup, "PORT") == ["D"], json.dumps(setup))
+    # Rover's wheels are C and D: with a block that drives, a new motor block used to take C.
+    fresh(page, robots=library(CLAW, ROVER, open_id="r-rover"), tabs=MOVE_TABS,
+          meta={"name": "Three turns", "github": None, "robot": ROVER})
+    category(page, "Motors")
+    rover = add_from_flyout(page, RUN_FOR, "Motors")
+    check("motors: Rover (wheels C and D), with a block that drives: A, never a wheel",
+          fields(rover, "PORT") == ["A"], json.dumps(rover))
+    # No robot: as before (A and B are the wheels when a block drives).
+    choose(page, "")
+    none = add_from_flyout(page, RUN_FOR, "Motors")
+    check("motors: No robot, with a block that drives: C, as before", fields(none, "PORT") == ["C"], json.dumps(none))
+    fresh(page)
+    category(page, "Motors")
+    bare = add_from_flyout(page, RUN_FOR, "Motors")
+    check("motors: No robot and no robots at all: A, as before", fields(bare, "PORT") == ["A"], json.dumps(bare))
+    # Thai and a phone's width: the Motors category with Robot 1.
+    for locale, width, height, where in (("th", dp.WIDTH, dp.HEIGHT, "desktop"), ("en", 390, 844, "phone"),
+                                         ("th", 390, 844, "phone")):
+        size(page, width, height)
+        fresh(page, robots=library(CLAW, open_id="r-claw"), locale=locale)
+        category(page, "Motors")
+        shot(page, f"b-{locale}-{where}-motors-robot-1")
+        # The category's motor blocks all show D. (On a phone a tap shows a block's help sheet
+        # instead of adding it, src/lib/blocks/help/sheet.ts, so the blocks are read, not added.)
+        shown = [b["text"] for b in page.eval(FLYOUT) if page.eval(f"/^\\d*motor/.test({json.dumps(b['text'])})")]
+        wide = page.eval("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+        check(f"motors, {locale}, {where}: the Motors category's blocks show D, nothing scrolls sideways",
+              shown and all("motorD" in text for text in shown) and wide <= 0, f"{shown} {wide}")
+        if where == "desktop":
+            block = add_from_flyout(page, RUN_FOR, "Motors")
+            check(f"motors, {locale}, {where}: “motor … run for” takes D", fields(block, "PORT") == ["D"],
+                  json.dumps(block))
+            shot(page, f"b-{locale}-{where}-motor-added")
+    size(page, dp.WIDTH, dp.HEIGHT)
+
+
 def thai_and_phone(page):
     # Thai, desktop: the ports, the notice and the question in Thai.
     fresh(page, robots=library(CLAW, ROVER, open_id="r-claw"), tabs=MOVE_TABS,
@@ -577,8 +658,12 @@ def main():
         page = dp.Page(json.loads(urllib.request.urlopen(request, timeout=10).read())["webSocketDebuggerUrl"])
         with open(os.path.join(HERE, "fake_usb_hub.js"), encoding="utf-8") as handle:
             page.send("Page.addScriptToEvaluateOnNewDocument", {"source": handle.read()})
-        for step in (new_program, no_robot, run_question, start_over_and_load, model_dialog, sensor_ports, move_ports,
-                     thai_and_phone):
+        steps = (new_program, no_robot, run_question, start_over_and_load, model_dialog, sensor_ports, move_ports,
+                 motor_ports, thai_and_phone)
+        only = os.environ.get("E2E_ONLY", "").split()
+        for step in steps:
+            if only and step.__name__ not in only:
+                continue
             try:
                 step(page)
             except Exception as error:  # noqa: BLE001 — a step that cannot go on fails, the others still run

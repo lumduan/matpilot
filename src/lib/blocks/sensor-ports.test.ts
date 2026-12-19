@@ -256,8 +256,9 @@ describe('a new sensor’s set-up block (the detailed blocks) takes the robot’
     expect(newSetupPort('UltrasonicSensor', [], CLAW)).toBe('C');
     expect(newSetupPort('UltrasonicSensor', [], ONE_EACH)).toBe('F');
     expect(newSetupPort('ForceSensor', [], ONE_EACH)).toBe('E');
-    // Motors are not taken from the robot (out of scope on 2026-12-19): as before.
-    expect(newSetupPort('Motor', [], CLAW)).toBe('A');
+    // A motor takes the robot's claw since the amendment "new motor blocks take the robot's
+    // ports" (./motor-ports.test.ts).
+    expect(newSetupPort('Motor', [], CLAW)).toBe('D');
     // No robot: the bench layout, as before.
     expect(newSetupPort('ColorSensor', [], null)).toBe('D');
     expect(newSetupPort('UltrasonicSensor', [], null)).toBe('E');
@@ -267,7 +268,7 @@ describe('a new sensor’s set-up block (the detailed blocks) takes the robot’
     const claw: ToolboxState = { ...EMPTY, robot: CLAW };
     expect(setupPort(claw, 'mp_setup_color_sensor')).toBe('F');
     expect(setupPort(claw, 'mp_setup_ultrasonic_sensor')).toBe('C');
-    expect(setupPort(claw, 'mp_setup_motor')).toBe('A');
+    expect(setupPort(claw, 'mp_setup_motor')).toBe('D');
     const set: ToolboxState = {
       ...claw,
       devices: [{ type: 'ColorSensor', variableId: 'v', name: 'colour sensor', port: 'F' }],

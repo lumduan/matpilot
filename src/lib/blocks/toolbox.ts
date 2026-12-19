@@ -9,7 +9,9 @@
  * port of the maintainer's bench layout (A, B, C motors; D colour; E distance; F touch). With a
  * robot (ADR 0016, amendment of 2026-12-19), a new sensor's set-up block takes the robot's next
  * sensor of that kind that is not set up yet, from its left to its right, else a port the robot
- * leaves free.
+ * leaves free; a new motor's takes the robot's next motor that is not a wheel and not set up yet,
+ * else a port the robot leaves free, never a wheel (the amendment "new motor blocks take the
+ * robot's ports").
  */
 import { blockText } from './language';
 import { DEVICES, DEVICE_TYPES, PORTS, type DeviceType, type PortName } from './pybricks';
@@ -92,22 +94,33 @@ const SENSOR_KIND: Readonly<Record<DeviceType, SensorType | null>> = {
 };
 
 /**
- * The port for a new set-up block of this type: with a robot and a sensor type, the robot's next
- * sensor of that kind that `used` does not hold (left to right), else the next free port that the
- * robot does not use either; otherwise `nextFreePort`, as before (motors are not taken from the
- * robot).
+ * The port for a new set-up block of this type. With a robot: for a sensor, the robot's next
+ * sensor of that kind that `used` does not hold (left to right); for a motor, the robot's next
+ * motor that is not a wheel and that `used` does not hold (its claw); else the next free port that
+ * the robot does not use either; and a motor never on a wheel. Without a robot, `nextFreePort`, as
+ * before.
  */
 export function newSetupPort(
   type: DeviceType,
   used: readonly PortName[],
   robot: RobotProfile | null = null,
 ): PortName {
+  if (!robot) return nextFreePort(type, used);
   const kind = SENSOR_KIND[type];
-  if (!robot || !kind) return nextFreePort(type, used);
-  return (
-    robotSensorPorts(robot, kind).find((port) => !used.includes(port)) ??
-    nextFreePort(type, [...used, ...robotPorts(robot)])
-  );
+  const wheels: readonly PortName[] = [robot.drive.left, robot.drive.right];
+  const own = kind
+    ? robotSensorPorts(robot, kind)
+    : robot.motors.map((motor) => motor.port).filter((port) => !wheels.includes(port));
+  const taken = [...used, ...robotPorts(robot)];
+  const ownFree = own.find((port) => !used.includes(port));
+  if (ownFree) return ownFree;
+  const free = nextFreePort(type, taken);
+  if (!taken.includes(free)) return free;
+  // Every port is taken: a motor still keeps off the wheels.
+  return kind
+    ? free
+    : (PORTS.find((port) => !wheels.includes(port) && !used.includes(port)) ??
+        PORTS.find((port) => !wheels.includes(port))!);
 }
 
 export function setupFlyout(state: ToolboxState): FlyoutItem[] {

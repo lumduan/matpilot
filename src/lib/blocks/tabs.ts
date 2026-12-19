@@ -11,6 +11,7 @@
 import * as Blockly from 'blockly/core';
 import { pythonGenerator } from 'blockly/python';
 import { MAIN_TAB_ID } from './names';
+import type { RobotProfile } from '../robots/profile';
 import { MAIN_TAB_NAME, MAX_TABS, refuse, type Refusal } from './program-file';
 
 /** The tab the program starts in (it cannot be renamed or closed), and the most tabs. */
@@ -147,6 +148,12 @@ export interface TabActions {
    * as a whole (./shared.ts).
    */
   deleteSharedVariable(id: string): void;
+  /**
+   * The program's robot (its own copy, ./program-meta.ts), from which ⊕ on a motor block takes the
+   * next motor (ADR 0016, amendment "new motor blocks take the robot's ports"); `null` with no
+   * robot, and in a Learn level, which is left as it is. Absent: none.
+   */
+  programRobot?(): RobotProfile | null;
 }
 
 interface LinkedProgram {
