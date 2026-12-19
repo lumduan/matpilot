@@ -4,6 +4,7 @@
  */
 import { PORTS, type PortName } from '../blocks/pybricks';
 import type { RobotModel, RobotProfile } from '../robots/profile';
+import type { MovingPart } from './moving';
 import type { ModelRobot } from './robot-from-model';
 
 export interface ModelChoices {
@@ -54,6 +55,39 @@ export function defaultChoices(found: ModelRobot, robot: RobotProfile): ModelCho
     sensors: sensors.map((port) => port ?? free()),
     motors: motors.map((motor, index) => motor ?? { port: free(), name: `Motor ${index + 1}` }),
   };
+}
+
+/**
+ * The moving parts after the motors' ports change (ADR 0037 D7): a part turned by a motor whose
+ * port changed moves with it, so a claw stays on its motor when the hub fills the ports in or the
+ * child picks another. A port two motors shared before is left as it is: which one turned the part
+ * cannot be told.
+ */
+export function movingFollowsPorts(
+  moving: readonly MovingPart[],
+  before: ModelChoices,
+  after: ModelChoices,
+): readonly MovingPart[] {
+  const pairs: [PortName, PortName][] = [
+    [before.left, after.left],
+    [before.right, after.right],
+    ...before.motors.map((motor, index): [PortName, PortName] => [
+      motor.port,
+      after.motors[index]?.port ?? motor.port,
+    ]),
+  ];
+  const moves = new Map<PortName, PortName | null>();
+  for (const [from, to] of pairs) {
+    moves.set(from, moves.has(from) && moves.get(from) !== to ? null : to);
+  }
+  let changed = false;
+  const next = moving.map((part) => {
+    const to = moves.get(part.port);
+    if (!to || to === part.port) return part;
+    changed = true;
+    return { ...part, port: to };
+  });
+  return changed ? next : moving;
 }
 
 /**

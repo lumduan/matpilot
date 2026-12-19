@@ -9,7 +9,7 @@ import {
   sameRobot,
   serializeRobotFile,
 } from '../robots/profile';
-import { applyModel, defaultChoices, modelChanges } from './apply-model';
+import { applyModel, defaultChoices, modelChanges, movingFollowsPorts } from './apply-model';
 import { readLdraw } from './model';
 import { robotFromModel } from './robot-from-model';
 import {
@@ -142,5 +142,76 @@ describe('a robot keeps its model', () => {
       text: '1 16 0 0 0 1 0 0 0 1 0 0 0 1 3001.dat',
       turned: false,
     });
+  });
+});
+
+describe('the moving parts follow their motor (ADR 0037 D7)', () => {
+  const claw = [
+    { submodel: 'claw-right.ldr', port: 'E' as const, axis: 'y' as const, ratio: 1 },
+    { submodel: 'claw-left.ldr', port: 'E' as const, axis: 'y' as const, ratio: -1 },
+  ];
+  const before = {
+    left: 'A' as const,
+    right: 'B' as const,
+    motors: [{ port: 'E' as const, name: 'Motor 1' }],
+    sensors: ['C' as const, 'D' as const],
+  };
+
+  it('moves a part to its motor’s new port', () => {
+    const after = {
+      ...before,
+      left: 'B' as const,
+      right: 'A' as const,
+      motors: [{ port: 'D' as const, name: 'Motor 1' }],
+    };
+    expect(movingFollowsPorts(claw, before, after).map((part) => part.port)).toEqual(['D', 'D']);
+  });
+
+  it('keeps the same list when no motor moved, and a part on no motor’s port', () => {
+    const after = { ...before, sensors: ['F' as const, 'E' as const] };
+    expect(movingFollowsPorts(claw, before, after)).toBe(claw);
+    const loose = [{ ...claw[0]!, port: 'F' as const }];
+    const swapped = { ...before, left: 'B' as const, right: 'A' as const };
+    expect(movingFollowsPorts(loose, before, swapped)).toBe(loose);
+  });
+
+  it('follows two motors that swap ports, each with its own part', () => {
+    const two = {
+      ...before,
+      motors: [
+        { port: 'E' as const, name: 'Arm' },
+        { port: 'F' as const, name: 'Claw' },
+      ],
+    };
+    const parts = [
+      { ...claw[0]!, port: 'E' as const },
+      { ...claw[1]!, port: 'F' as const },
+    ];
+    const after = {
+      ...two,
+      motors: [
+        { port: 'F' as const, name: 'Arm' },
+        { port: 'E' as const, name: 'Claw' },
+      ],
+    };
+    expect(movingFollowsPorts(parts, two, after).map((part) => part.port)).toEqual(['F', 'E']);
+  });
+
+  it('leaves a part alone on a port two motors shared', () => {
+    const shared = {
+      ...before,
+      motors: [
+        { port: 'E' as const, name: 'Arm' },
+        { port: 'E' as const, name: 'Claw' },
+      ],
+    };
+    const after = {
+      ...shared,
+      motors: [
+        { port: 'C' as const, name: 'Arm' },
+        { port: 'F' as const, name: 'Claw' },
+      ],
+    };
+    expect(movingFollowsPorts(claw, shared, after)).toBe(claw);
   });
 });
