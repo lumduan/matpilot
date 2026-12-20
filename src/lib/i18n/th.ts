@@ -2508,6 +2508,8 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'idea:at the same time': 'พร้อมกัน',
   'idea:controller': 'จอยควบคุม',
   'idea:claw': 'ก้ามคีบ',
+  'idea:landmark': 'จุดสังเกต',
+  'idea:where am I': 'ฉันอยู่ที่ไหน',
   'idea:variable': 'ตัวแปร',
   'idea:parking sensor': 'เซนเซอร์ถอยจอด',
   'idea:block input': 'บล็อกรับค่า',

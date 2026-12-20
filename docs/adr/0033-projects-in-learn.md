@@ -7,7 +7,8 @@
   same day (ADR 0034, "As built"; the video's id goes on the list once it is public), and 20d
   (the Docs' Learn page, `scripts/e2e/learn_projects.py`). ➡️ Project 2, "Don't hit the car
   ahead", built 2026-12-19: its robot (PR #301, "As built: project 2's robot") and its levels (PR #302,
-  "As built: project 2's levels"). Proposed the same day, for the maintainer to decide D1 to D9. Written on the
+  "As built: project 2's levels"). ➡️ Project 3, "Where am I?", built 2026-12-20 on the claw
+  robot as it is ("As built: project 3's levels"). Proposed the same day, for the maintainer to decide D1 to D9. Written on the
   maintainer's accepted plan for a second YouTube series, the "tech clips" (2026-12-15: "อ่านแล้ว
   ok เลย", "read it, OK"), whose decision 3 says: "The levels: a Projects place in Learn. Its ADR
   comes next." A static mockup of the recommended options (the Learn map, a project's page and a
@@ -498,10 +499,78 @@ its far side, never between it and the robot, then hold it still: does the robot
 gently behind it again? A string tied to the box makes the pull steadier. Its goal covers both
 runs. `docs/compatibility.md` check 69 says the same.
 
+### As built: project 3's levels (2026-12-20)
+
+Episode 3, **"Where am I?"**, from the season plan accepted on 2026-12-15: GPS fails indoors (a
+tunnel, an underground car park); wheels and a gyro count the way; the error grows; a landmark
+puts it right. The maintainer asked for it on 2026-12-20 as the next long clip. The small
+version is [ADR 0027](0027-navigation.md)'s "Where am I" blocks: the navigator counts the
+robot's way, the robots of the mat's versions drift as real ones do (`Trial.drift`), and a black
+line whose place the program knows puts the count right. Project 3 is `where-am-i`
+(`/learn/projects/where-am-i`, `src/lib/learn/projects/where-am-i.ts`), its levels `tunnel-1` to
+`tunnel-5`, P3-1 to P3-5 (`where-1` to `where-7` are unit 17's), in English and Thai
+(`texts/th/where-am-i.json`), with their pictures, held to every rule a course level is (D5).
+
+- **One robot, as it is**: the course's claw robot (D6 A), its colour sensors C and D looking
+  down, which the navigator watches for lines; the claw is not used. For real: one SPIKE Prime
+  set, black tape, and about 2.5 metres of light floor or white card.
+- **No new goal and no change to the simulation**: `robot-in`, `no-bump` and P3-1's `uses` (the
+  "where I am" block). The tunnels are walls (solid objects, `no-bump`), so the way through them
+  is the only way; after them, any way that reaches the place passes.
+- **The robots.** The claw robot's drift was never measured, so a level's robot is drawn from the
+  typical 10 mm per metre and 2° per 90° (ADR 0027, 17a). With the gyro, which the navigator turns
+  on, almost all that is left is the distance: the robot moves (1 + a) times as far as its wheels
+  say. The seeds were chosen from the first 400: robot 1, seed 26 (a −0.05 %, nearly exact);
+  robot 2, seed 183 (a −2.53 %); robot 3, seed 220 (a +2.78 %). Two or three times the typical
+  spread: unlucky robots, not impossible ones (a 56 mm wheel 1.5 mm off).
+- **The map's words**: `idea.ts` now names a navigator level's idea, "landmark" for a solution
+  with "a line at", "where am I" for one with the other "Where am I" blocks (after "claw"), for
+  unit 17's levels too, which said "move and turn" before.
+
+| Level                         | Kind      | Versions of the mat                                                                                                                                         | Time | Best | Goals                              | Solution                                                                                      |
+| ----------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ---- | ---------------------------------- | --------------------------------------------------------------------------------------------- |
+| P3-1 Count the way            | build     | a tunnel from x 350 to 1250, the exit from x 1300 to 1480; an exact robot                                                                                   | 30 s | 6    | in the exit; no bump; "where I am" | keep track (given); start moving; wait until where I am: x > 1380; stop moving                |
+| P3-2 The error grows          | fix       | a tunnel from x 350 to 2050, a barrier at x 2290, the waiting area from x 1950 to 2200; robots 1 to 3                                                       | 30 s | 6    | in the waiting area; no bump       | the given program counts to x > 2180 (right up to the barrier); counting to x > 2080 passes   |
+| P3-3 A landmark puts it right | build     | the same tunnel with a line across it at x 1800, the charging spot 60 mm long at x 2150; robots 1 to 3                                                      | 30 s | 7    | on the spot; no bump               | keep track; a line at x = 1800; start moving; wait until where I am: x > 2150; stop moving    |
+| P3-4 Into the car park        | challenge | a tunnel (no line) along y 200 to x 1950, then lines at x 2050 and y 350, a bay 60 mm each way at (2150, 760); robot 1, robot 2 put down 45 mm low, robot 3 | 30 s | 5    | in the bay; no bump                | keep track; a line at x = 2050; a line at y = 350; drive to (2150, 200); drive to (2150, 760) |
+| P3-5 Find your way for real   | guide     | (P3-3's mat)                                                                                                                                                |      |      |                                    | tape at 1650 mm and a paper square at 2000 mm; P3-3 on the hub, without and with its line     |
+
+**The trial in the simulation** (2026-12-20; each program run on every version of each level's
+mat; written also in `where-am-i.ts`; numbers the episode's script can quote). The robot drives
+at the drive base's own speed, about 195 mm/s; "wait until" looks every 10 ms, so a robot stops
+about 7 mm past its x:
+
+- **P3-1**: counting to x > 1380, the robot stops at x 1387, in the exit, at 6.5 s.
+- **P3-2**, the error grows: the given program counts to x > 2180, about 20 mm before the barrier
+  for an exact robot. Robot 1 stops at x 2188; robot 2 at x 2137, **51 mm short of where it
+  thinks it is** after about 2 metres; robot 3 runs into the barrier: it would have gone about
+  **56 mm past its count**. Leaving room passes: counting to x > 2000 up to x > 2120 stops all
+  three in the waiting area (robot 2 at x 1960 to 2074, robot 3 at x 2059 to 2179); x > 2140
+  runs robot 3 into the barrier. With 2080 (used): x 2088, 2040 and 2143, robot 3's front 55 mm
+  from the barrier, in 10.1 s.
+- **P3-3**, a landmark: counting alone to x > 2150, robot 2 stops at x 2103, 17 mm short of the
+  charging spot, and robot 3 runs into the barrier. With "a line at x = 1800" each sensor's
+  crossing puts the count right, by −1 mm (robot 1), **−42 mm** (robot 2) and **+45 mm** (robot
+  3), and the robots stop at x 2158, 2149 and 2167, all on the spot (x 2120 to 2180), in 10.2 to
+  10.7 s; counting to 2140 or 2160 passes too. "drive to" is not offered here: after a correction
+  that puts the count forward, it first drives the distance it planned, so robot 3 runs into the
+  barrier before it turns back.
+- **P3-4**, the car park: counting alone, robot 2 put down low stops 35 mm from the bay (x 2100,
+  y 701) and robot 3 26 mm from it (x 2206). The line at x alone (the naive program) leaves robot
+  2 put down low 29 mm below the bay. With both lines, the corrections are −49 mm (x) and −46 mm
+  (y) for robot 2 put down low and +51 mm (x) and +7 mm (y) for robot 3, and all three park, in
+  14.5 to 16.3 s. Robot 3, put forward by the line at x, drives past the corner and turns back
+  to it, as "drive to" does after such a correction (ADR 0027, 17b).
+
+**Not tested on a real robot.** A real robot's error is its own; P3-5 has the child measure it
+over 2 metres, without the line and with it, and `docs/compatibility.md` has the checks (70 to
+72), which build on ADR 0027's checks 40 to 42 (the gyro's heading, a line crossed at speed,
+"drive to"). The video's link stays "The video is coming" until episode 3 is public (ADR 0034).
+
 ## How it fits together
 
     src/lib/learn/projects.ts            Project, PROJECTS in order, ALL_LEVELS, a level's place
-    src/lib/learn/projects/<name>.ts     a project's words and levels (lane-keeping.ts, adaptive-cruise.ts)
+    src/lib/learn/projects/<name>.ts     a project's words and levels (lane-keeping.ts, adaptive-cruise.ts, where-am-i.ts)
     src/lib/learn/texts/th/<name>.json   its Thai: the project's words and its levels', by id
     src/lib/learn/check.ts               project 2's goals: stop-gently (stopsOf), keep-gap (widestGap)
     src/lib/ldraw/fixtures/claw-bot-cruise.ldr  project 2's robot, checked by cruise-build.test.ts

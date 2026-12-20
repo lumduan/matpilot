@@ -2699,6 +2699,8 @@ export const EN = {
   'idea:at the same time': 'at the same time',
   'idea:controller': 'controller',
   'idea:claw': 'claw',
+  'idea:landmark': 'landmark',
+  'idea:where am I': 'where am I',
   'idea:variable': 'variable',
   'idea:parking sensor': 'parking sensor',
   'idea:block input': 'block input',

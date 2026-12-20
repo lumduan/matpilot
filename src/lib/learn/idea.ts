@@ -20,6 +20,9 @@ const IDEAS: readonly (readonly [readonly string[], string])[] = [
   [['mp_at_once'], 'at the same time'],
   [['mp_ctrl_drive', 'mp_ctrl_motor'], 'controller'],
   [['mp_motor_run_until_stalled'], 'claw'],
+  // Where am I (ADR 0027, unit 17 and project 3): a line whose place is known, then the count.
+  [['mp_nav_line'], 'landmark'],
+  [['mp_nav_where', 'mp_nav_drive_to', 'mp_nav_start'], 'where am I'],
   [['variables_set', 'math_change'], 'variable'],
   [['mp_sensor_closer', 'mp_sensor_distance'], 'parking sensor'],
   [['mp_func_input'], 'block input'],

@@ -146,11 +146,11 @@ export const PICTURES = {
   'learn-projects': {
     file: 'learn-projects.webp',
     width: 952,
-    height: 1134,
+    height: 1650,
     marks: {
-      project: [31.3, 11.8],
-      start: [6.9, 53.3],
-      about: [28.4, 50.4],
+      project: [31.3, 8.1],
+      start: [6.9, 36.6],
+      about: [28.4, 34.6],
     },
   },
   'learn-steps': {
