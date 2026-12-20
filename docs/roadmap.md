@@ -825,7 +825,9 @@ Steps 20a to 20d are being built.
   robot B nor falls 200 mm behind); the simulation is unchanged. The gains that pass and fail are
   in the ADR. `scripts/e2e/learn_projects.py` checks project 2 too (72 of 72 pass). Left open: the
   video's id once episode 2 is public, and the real robot (`docs/compatibility.md` checks 67 to
-  69).
+  69). ➡️ 2026-12-20, the maintainer's ask: one robot is enough for real. The car ahead is a light
+  box pulled by hand, the project's What you need says so, and P2-5 gained a step that follows it
+  with P2-3's robot A program (ADR 0033, "As built: project 2's levels", "One robot is enough").
 
 The maintainer accepted a plan on 2026-12-15 for a second YouTube series, "tech clips": about
 10 minutes on a real technology, then a small version programmed in MatPilot's 3D view, then built

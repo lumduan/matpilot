@@ -476,8 +476,8 @@ const levels: Level[] = [
     kind: 'guide',
     robot: 'cruise',
     story:
-      'On the screen the sensor sees every box and every robot. A real distance sensor listens for an echo: a soft thing, a narrow one, or one lower than the sensor may not answer. Put the sensor on the front of your robot, and try your program with a real box.',
-    goal: 'Build the distance sensor onto the front of the real robot, then run P2-2’s program towards a box.',
+      'On the screen the sensor sees every box and every robot. A real distance sensor listens for an echo: a soft thing, a narrow one, or one lower than the sensor may not answer, so give your box a flat, hard side facing the sensor. Put the sensor on the front of your robot, and try your programs with a real box. One robot is enough: on the screen, robot B is the car ahead; for real, it is any light box you can pull by hand, such as a cardboard box.',
+    goal: 'Build the distance sensor onto the front of the real robot, run P2-2’s program towards a box, then P2-3’s robot A program behind a box you pull.',
     scene: slowScene(1300),
     start: START,
     blocks: [],
@@ -510,6 +510,12 @@ const levels: Level[] = [
         link: { href: '/learn/cruise-2', label: 'P2-2' },
       },
       {
+        // One robot is enough (the maintainer's ask of 2026-12-20): P2-3's robot A program, handed
+        // over with robot A picked (the level page's toRealRobot), follows a box pulled by hand.
+        text: 'Now the car ahead drives on. On P2-3’s page, pick robot A and press On the real robot. On the Blocks page, press Open it, connect the hub, and press Run. Pull the box slowly away, holding it on top or from its far side, never between it and the robot, then hold it still. Does the robot follow, and stop gently behind it again? A string tied to the box makes the pull steadier. Press Stop when you are done.',
+        link: { href: '/learn/cruise-3', label: 'P2-3' },
+      },
+      {
         text: 'Try other gains: the real robot’s best gain is not the screen’s. Too big and it stops hard, and may tip forward onto its claw; too small and it takes a long time.',
       },
     ],
@@ -527,7 +533,7 @@ export const ADAPTIVE_CRUISE: Project = {
     'Some cars measure the gap to the car ahead with a radar behind the front bumper. Adaptive cruise control slows the car down when the gap shrinks and speeds it up when the gap grows, and emergency braking stops the car if the car ahead stops suddenly. The faster a car goes, the further it needs to stop, so it must start slowing down sooner.',
   program:
     'Your robot measures the gap ahead with its distance sensor and sets its speed by it: the gap, less the gap it should keep, times a number you choose, the gain. Too big a gain and it comes up fast and stops hard; too small and it is slow, and falls behind a car that drives on.',
-  need: 'No robot to start: every level runs in 3D on the screen. To build it for real, a LEGO® SPIKE Prime set, the course’s claw robot with the distance sensor on its front (one more step, in P2-5), and a box to drive up to.',
+  need: 'No robot to start: every level runs in 3D on the screen. For real, one LEGO® SPIKE Prime set is enough: the course’s claw robot with the distance sensor on its front (one more step, in P2-5). The car ahead is a light box at least 10 cm tall that you pull by hand, so no second robot is needed.',
   grownUps:
     'The project teaches a loop that sets a speed by a measurement, and the gain, which sets how strongly it reacts: the idea behind adaptive cruise control. It also shows why the faster a robot goes, the sooner it must start slowing down. It takes about 45 minutes. Units 6 (Variables), 12 (The parking sensor) and 14 (Two things at once) are best done first, and project 1 before P2-4.',
   levels,

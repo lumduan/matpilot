@@ -389,7 +389,8 @@ export default function LearnDocs() {
           <Link href="/learn/projects/adaptive-cruise">Don’t hit the car ahead</Link>, keeps a gap
           to the car ahead the way a car’s adaptive cruise control does: with the distance sensor on
           its front (one more build step), the robot sets its speed by the gap, slows down before it
-          stops, and in two of its levels follows a second robot.
+          stops, and in two of its levels follows robot B, the car ahead, on the screen. One robot
+          is enough for real: the car ahead is then a light box you pull by hand.
         </p>
         <Shot
           name="learn-projects"

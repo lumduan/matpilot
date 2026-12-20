@@ -1417,7 +1417,8 @@ a LEGO® model…**). Run them over Bluetooth, then check 65 over USB. Note the 
 Checks 67 to 69 are project 2's robot and levels ([ADR 0033](adr/0033-projects-in-learn.md), "As
 built: project 2's robot" and "As built: project 2's levels", 2026-12-19). **They are open: nothing
 of project 2 has run on a real robot yet.** They need one SPIKE Prime hub on Pybricks v4.1.3, the
-claw robot and its distance sensor. Note the browser and OS.
+claw robot and its distance sensor, and a light box at least 10 cm tall: one robot is enough
+(2026-12-20). Note the browser and OS.
 
 67. **The front distance sensor.** Build the last step of `claw-bot-cruise.ldr` onto the claw robot
     (P2-5 lists it: two pins into the claw motor's left side at its front end, one above the other,
@@ -1431,9 +1432,11 @@ claw robot and its distance sensor. Note the browser and OS.
     Note the gap it stops at, the time it takes, and the gains that work (on the screen 0.25 to 0.6,
     the front 59 mm from the box). With a gain of 2, does it stop hard, and does the robot tip
     forward onto its claw (the screen's balance says above about 2.5 m/s²)?
-69. **Following.** P2-3's robot A program on the real robot, with someone sliding a box slowly
-    ahead of it (or a second robot, when there is a second Pybricks hub: ADR 0026 step 16f): does
-    it follow, stop gently when the box stops, and go on when it moves?
+69. **Following.** P2-3's robot A program on the real robot (P2-5's step after the box: robot A
+    picked, then **On the real robot**), with a light box pulled slowly by hand ahead of it, held
+    on top or from its far side, never between it and the robot (a string helps; or a second
+    robot, when there is a second Pybricks hub: ADR 0026 step 16f): does it follow, stop gently
+    when the box stops, and go on when it moves?
 
 ### Mats results
 
