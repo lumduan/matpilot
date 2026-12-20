@@ -21,6 +21,10 @@ Chromium:
   project 1's with "P2", "0 of 5" and its five levels' pictures, its page with its four parts and
   Start, P2-2's place line and its solution passing in the page (it stops gently, close behind
   the parked car), and P2-3, two robots, robot A's solution following robot B in the page;
+- project 3, "Where am I?" (ADR 0033, "As built: project 3's levels"): its row after project 2's
+  with "P3", "0 of 5" and its five levels' pictures, its page with its four parts and Start, P3-1's
+  solution passing in the page (it counts its way to the exit), and P3-3's on all three robots (a
+  line whose place is known puts each one's count right);
 - the same pages in Thai, and at a phone's width nothing scrolls sideways; no page errors.
 
 Usage: learn_projects.py http://127.0.0.1:3399   (CHROME names the browser; E2E_PORT, E2E_SHOTS)
@@ -45,6 +49,7 @@ PROGRESS = "matpilot.learn.progress.v1"
 LOCALE = "matpilot.locale.v1"
 LEVELS = [f"lane-{n}" for n in range(1, 6)]
 LEVELS_2 = [f"cruise-{n}" for n in range(1, 6)]
+LEVELS_3 = [f"tunnel-{n}" for n in range(1, 6)]
 results = []
 
 
@@ -126,6 +131,23 @@ def solution_p2_3():
     return program_with_gain({"type": "mp_forever", "inputs": {"DO": {"block": choose}}})
 
 
+def count_to(x, lines=()):
+    """Project 3's: keep track of where I am (x 150, y 300, facing 0), a line at x = … for each of
+    `lines`, start moving forward, wait until where I am: x (mm) > `x`, stop moving."""
+    where = {"type": "mp_nav_where", "fields": {"WHAT": "X"}}
+    compare = {"type": "logic_compare", "fields": {"OP": "GT"},
+               "inputs": {"A": {**num(0), "block": where}, "B": num(x)}}
+    stop = {"type": "mp_move_stop"}
+    wait = {"type": "mp_wait_until", "inputs": {"CONDITION": {"block": compare}}, "next": {"block": stop}}
+    block = {"type": "mp_move_start", "fields": {"DIRECTION": "FORWARD"}, "next": {"block": wait}}
+    for at in reversed(lines):
+        block = {"type": "mp_nav_line", "fields": {"AXIS": "X"}, "inputs": {"AT": num(at)}, "next": {"block": block}}
+    start = {"type": "mp_nav_start", "inputs": {"X": num(150), "Y": num(300), "FACING": num(0)},
+             "next": {"block": block}}
+    return {"blocks": {"languageVersion": 0, "blocks": [
+        {"type": "mp_program", "x": 40, "y": 40, "next": {"block": start}}]}}
+
+
 def fresh(page, locale="en", progress=None):
     page.go(f"{BASE}/learn")
     page.eval("localStorage.clear()")
@@ -201,6 +223,25 @@ def map_part(page):
           and page.eval(f"{T('learn-project-continue-adaptive-cruise')}.getAttribute('href')") == "/learn/cruise-1")
     check("project 2's About this project opens its page",
           page.eval(f"{T('learn-project-about-adaptive-cruise')}.getAttribute('href')") == "/learn/projects/adaptive-cruise")
+    row3 = T("learn-project-where-am-i")
+    check("project 3's row comes after project 2's",
+          page.eval(f"!!({row2}.compareDocumentPosition({row3}) & Node.DOCUMENT_POSITION_FOLLOWING)"))
+    check("project 3's row: P3, its title, 0 of 5",
+          text(page, f"{row3}.querySelector('.learn-project-number')") == "P3"
+          and "Where am I?" in text(page, f"{row3}.querySelector('h3')")
+          and "0 of 5" in text(page, f"{row3}.querySelector('.learn-unit-progress')"))
+    bubbles3 = page.eval(f"[...{row3}.querySelectorAll('[data-testid^=learn-bubble-]')].map((a) => a.dataset.testid.slice(13))")
+    check("project 3's five levels, in order", bubbles3 == LEVELS_3, bubbles3)
+    numbers3 = page.eval(f"[...{row3}.querySelectorAll('.learn-bubble-number')].map((n) => n.textContent)")
+    check("numbered P3-1 to P3-5", numbers3 == [f"P3-{n}" for n in range(1, 6)], numbers3)
+    pictures3 = page.eval(f"""Promise.all([...{row3}.querySelectorAll('img.learn-thumb-picture')].map((img) =>
+      fetch(img.getAttribute('src')).then((r) => r.ok && (r.headers.get('content-type') || '').startsWith('image/'))))""")
+    check("each of project 3's levels has its picture", len(pictures3) == 5 and all(pictures3), pictures3)
+    check("project 3's own Start opens P3-1",
+          text(page, T("learn-project-continue-where-am-i")).strip() == "Start"
+          and page.eval(f"{T('learn-project-continue-where-am-i')}.getAttribute('href')") == "/learn/tunnel-1")
+    check("project 3's About this project opens its page",
+          page.eval(f"{T('learn-project-about-where-am-i')}.getAttribute('href')") == "/learn/projects/where-am-i")
     page.eval(f"{T('learn-projects')}.scrollIntoView({{ block: 'start' }})")
     page.wait(0.5)
     shot(page, "map-projects")
@@ -237,6 +278,22 @@ def project_pages(page):
     check("project 2's levels are there", page.eval("document.querySelectorAll('[data-testid^=learn-bubble-cruise-]').length") == 5)
     video_link_greyed(page, "project 2's page")
     shot(page, "project-2-page")
+    page.go(f"{BASE}/learn/projects")
+    page.until(f"!!{T('learn-projects-page')} && !!{T('learn-project-where-am-i')}", timeout=30)
+    check("/learn/projects lists project 3", "Where am I?" in text(page, T("learn-project-where-am-i")))
+    page.go(f"{BASE}/learn/projects/where-am-i")
+    page.until(f"!!{T('learn-project-page')} && !!{T('learn-project-continue')}", timeout=30)
+    page.wait(0.5)
+    headings = page.eval("[...document.querySelectorAll('.learn-project-part h2')].map((h) => h.textContent)")
+    check("project 3's page has its four parts, then the levels",
+          headings == ["The real thing", "What you will program", "What you need", "For parents and teachers", "The levels"],
+          headings)
+    need = text(page, "document.querySelectorAll('.learn-project-part')[2]") or ""
+    check("project 3's What you need says one SPIKE Prime set is enough", "one LEGO® SPIKE Prime set is enough" in need, need)
+    check("project 3's Start opens P3-1", page.eval(f"{T('learn-project-continue')}.getAttribute('href')") == "/learn/tunnel-1")
+    check("project 3's levels are there", page.eval("document.querySelectorAll('[data-testid^=learn-bubble-tunnel-]').length") == 5)
+    video_link_greyed(page, "project 3's page")
+    shot(page, "project-3-page")
 
 
 def video_link_greyed(page, where):
@@ -326,6 +383,19 @@ def project_2_levels(page):
     shot(page, "level-p2-3")
 
 
+def project_3_levels(page):
+    run_level(page, "tunnel-1", count_to(1380), "P3-1 (counting its way to the exit)")
+    line = text(page, "document.querySelector('.learn-unit')") or ""
+    check("P3-1's place line says Project 3 · Where am I?", line.startswith("Project 3 · Where am I?"), line)
+    check("its number is P3-1", text(page, "document.querySelector('.learn-number')") == "P3-1")
+    check("P3-1's top bar goes back to project 3's page",
+          page.eval(f"{T('learn-map-link')}.getAttribute('href')") == "/learn/projects/where-am-i")
+    shot(page, "level-p3-1")
+    # Three robots, each a little off: the line at x = 1800 puts each one's count right.
+    run_level(page, "tunnel-3", count_to(2150, lines=(1800,)), "P3-3 (a landmark, on all three robots)")
+    shot(page, "level-p3-3")
+
+
 def thai_and_phone(page):
     for width, height in ((1280, 800), (390, 844)):
         page.send("Emulation.setDeviceMetricsOverride", {"width": width, "height": height, "deviceScaleFactor": 1, "mobile": width < 600})
@@ -342,6 +412,8 @@ def thai_and_phone(page):
                 check("th: the project's title is in Thai", "ขับให้อยู่ในเลน" in title, title)
                 title2 = text(page, f"{T('learn-project-adaptive-cruise')}.querySelector('h3')") or ""
                 check("th: project 2's title is in Thai", "อย่าชนรถคันหน้า" in title2, title2)
+                title3 = text(page, f"{T('learn-project-where-am-i')}.querySelector('h3')") or ""
+                check("th: project 3's title is in Thai", "ฉันอยู่ที่ไหน?" in title3, title3)
                 check("th: the Projects part's heading is in Thai", text(page, "document.querySelector('#learn-projects-title')") == "โปรเจกต์")
                 page.eval(f"{T('learn-projects')}.scrollIntoView({{ block: 'start' }})")
                 page.wait(0.4)
@@ -376,6 +448,7 @@ def main():
         project_pages(page)
         a_level(page)
         project_2_levels(page)
+        project_3_levels(page)
         thai_and_phone(page)
         errors = page.errors()
         check("no page errors", not errors, "; ".join(errors[:5]))

@@ -390,11 +390,15 @@ export default function LearnDocs() {
           to the car ahead the way a car’s adaptive cruise control does: with the distance sensor on
           its front (one more build step), the robot sets its speed by the gap, slows down before it
           stops, and in two of its levels follows robot B, the car ahead, on the screen. One robot
-          is enough for real: the car ahead is then a light box you pull by hand.
+          is enough for real: the car ahead is then a light box you pull by hand. Project 3,{' '}
+          <Link href="/learn/projects/where-am-i">Where am I?</Link>, finds the way without GPS, as
+          a car does in a tunnel: the robot counts its way with unit 17’s navigator, robots that are
+          each a little off show the error growing the further they go, and a black line whose place
+          is known puts the count right.
         </p>
         <Shot
           name="learn-projects"
-          alt="The Projects part of the Learn page: project 1, Staying in the lane, and project 2, Don’t hit the car ahead, each with its five levels as pictures, how many are passed, its own Start, and About this project."
+          alt="The Projects part of the Learn page: project 1, Staying in the lane, project 2, Don’t hit the car ahead, and project 3, Where am I?, each with its five levels as pictures, how many are passed, its own Start, and About this project."
           marks={[
             {
               at: 'project',
