@@ -428,7 +428,7 @@ one for every version), and needs not.
 | P2-2 Slow down smoothly    | build     | the car 1058 mm ahead, or 558                                                                                         | 5 s  | 9                     | stop 40 to 64 mm behind it; never bump; stop-gently; × and gain | set gain 0.5; repeat until closer than 60 mm: set movement speed ((distance − 60) × gain) %, start moving                                                                                      |
 | P2-3 Follow the car ahead  | build     | the red light 700 mm along the mat and the parking space 1250, or 950 and 1350; robot A starts at 150, robot B at 450 | 12 s | 15 (11 + robot B's 4) | keep-gap 200 mm; stop-gently; × and gain                        | set gain 0.5; repeat forever: if closer than 60 mm: stop moving, else: set the speed by the gap, start moving                                                                                  |
 | P2-4 Lane and gap together | challenge | a line bending left or right (600 mm radius, 45°), robot B following it and parking on blue                           | 12 s | 20 (14 + robot B's 6) | keep-gap; stop-gently; "at the same time", × and gain           | set gain 0.5; at the same time, until the first one finishes: repeat until closer than 60 mm: set the speed by the gap; and repeat forever: start moving, steering ((C reflection − 50) × 1.2) |
-| P2-5 Keep the gap for real | guide     | (P2-2's first mat)                                                                                                    |      |                       |                                                                 | the build step, a real box, P2-2's program on the hub, other gains                                                                                                                             |
+| P2-5 Keep the gap for real | guide     | (P2-2's first mat)                                                                                                    |      |                       |                                                                 | the build step, a real box, P2-2's program on the hub, P2-3's robot A program behind a box pulled by hand (2026-12-20, below), other gains                                                     |
 
 Robot B's programs, which the levels give and count: P2-3, move until C sees red, wait 2 s, set
 movement speed to 25 %, move until C sees blue (it drives at 40 % to the light, 25 % after it);
@@ -484,6 +484,19 @@ readings, its rate, the floor), "stop" brakes in a short distance rather than at
 stop from full speed may tip the robot forward onto its claw (it tips at about 2.5 m/s², "As
 built: project 2's robot"). P2-5 says so, and `docs/compatibility.md` has the checks (67 to 69).
 The video's link stays "The video is coming" until episode 2 is public (ADR 0034).
+
+**One robot is enough (2026-12-20, the maintainer's ask: few people own two SPIKE Prime hubs).**
+The levels and the simulation were already so; only the words changed. On the screen robot B is
+the car ahead; for real, the car ahead is a light box at least 10 cm tall, pulled slowly by hand.
+The project's What you need says one SPIKE Prime set is enough and no second robot is needed;
+P2-5's story says the same and asks for a box with a flat, hard side facing the sensor; and P2-5
+gained a step after P2-2's box: on P2-3's page, robot A picked, On the real robot hands robot A's
+program over to the Blocks page with the cruise robot (the level page's `toRealRobot`: the
+program the editor shows, with `teamGenerate('A')`, whose radio is set up only when a program
+uses the Messages blocks, which P2-3's does not); pull the box slowly away, held on top or from
+its far side, never between it and the robot, then hold it still: does the robot follow, and stop
+gently behind it again? A string tied to the box makes the pull steadier. Its goal covers both
+runs. `docs/compatibility.md` check 69 says the same.
 
 ## How it fits together
 
