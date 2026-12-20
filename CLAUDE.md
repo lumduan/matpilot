@@ -346,7 +346,10 @@ entry in [NOTICE](NOTICE).
     under its id, with a fingerprint, beside its levels'). **A project's levels are held to every
     rule a course level is, and counted apart from the course:** project 2 (`adaptive-cruise.ts`,
     on the cruise robot) has two goals of its own, `stop-gently` and `keep-gap`, checked in
-    `check.ts` (`stopsOf`, `widestGap`; `follow.test.ts`). `LEVELS` stays the course's (the
+    `check.ts` (`stopsOf`, `widestGap`; `follow.test.ts`); project 3 (`where-am-i.ts`, levels
+    `tunnel-1` to `tunnel-5`, the claw robot as it is) uses unit 17's navigator, and its mats'
+    versions are robots that drift (`Trial.drift`, the seeds chosen in its header). `LEVELS`
+    stays the course's (the
     README's counts, the map's Start and Carry on, the units' certificates); a project has its own
     Start, "x of 5" and certificate. A project is listed only with its levels; a project's address
     and its levels' ids never change once a video's description carries them, and no level is
