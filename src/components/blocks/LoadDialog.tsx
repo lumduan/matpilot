@@ -76,7 +76,7 @@ export function LoadDialog({
           : sayIn(locale, error);
 
   const opened = (file: { name: string; savedBy: string; savedAt: string }, fromGitHub: boolean) =>
-    onOpened(openedSaid(file, fromGitHub));
+    onOpened(openedSaid(file, fromGitHub, locale));
 
   const openFromComputer = async (file: File) => {
     setError(null);

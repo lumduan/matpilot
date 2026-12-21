@@ -270,7 +270,9 @@ export function registerSimpleGenerators(): void {
   forBlock['mp_move_stop'] = (block) => `${robotName(block)}.brake()\n`;
   forBlock['mp_move_stalled'] = (block) => call(`${robotName(block)}.stalled()`);
   forBlock['mp_move_speed'] = (block) => {
-    robotName(block);
+    // It only changes the drive base's settings: "at the same time" does not count it as moving
+    // the robot (./tasks.ts, ADR 0025 D3).
+    robotName(block, 'settings');
     return `${helper(MOVEMENT_SPEED_FUNCTION, SET_MOVEMENT_SPEED)}(${arg(block, 'SPEED', '50')})\n`;
   };
 

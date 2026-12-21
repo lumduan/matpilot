@@ -240,6 +240,32 @@ describe.each(
   });
 });
 
+describe('“at the same time” in the solutions (ADR 0025, D3)', () => {
+  it('marks a solution’s block only where one motor really is in two places', () => {
+    // A mark on a correct answer tells a child it is wrong: P2-4's place that only sets the speed
+    // was counted as moving the robot until 2026-12-21. Unit 14's 14-6 and 14-8 do use the claw's
+    // motor in both places, one after the other, so D3's note is right there.
+    const marked: Record<string, string[]> = {};
+    for (const level of ALL_LEVELS) {
+      const programs: [WorkspaceState, TeamRobot | undefined][] = level.partner
+        ? [
+            [solutionWorkspace(level), 'A'],
+            [partnerWorkspace(level), 'B'],
+          ]
+        : [[solutionWorkspace(level), undefined]];
+      for (const [state, who] of programs) {
+        const said = python(state, level, who)
+          .warnings.map((warning) => warning.message)
+          .filter((message) => message.includes(' places at the same time: '));
+        if (said.length > 0) marked[who ? `${level.id} ${who}` : level.id] = said;
+      }
+    }
+    const claw =
+      'Motor E is in two places at the same time: the later command takes over, and the other place goes on with its next block.';
+    expect(marked).toEqual({ 'together-6': [claw], 'together-8': [claw] });
+  });
+});
+
 describe.each(
   ALL_LEVELS.filter((level) => level.kind !== 'guide').map((level) => [level.id, level] as const),
 )('level %s', (_, level) => {
