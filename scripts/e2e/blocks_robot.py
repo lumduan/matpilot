@@ -456,6 +456,17 @@ def python(page):
     return page.eval("JSON.parse(localStorage.getItem('matpilot.blocks.python.v1')).files.map(f => f.code).join('\\n')")
 
 
+def ports_become(page, expected, timeout=15):
+    """The blocks' ports as the browser keeps them, once they are `expected` or after `timeout`.
+    The page keeps the program on the animation frame after a change (editor.ts `schedule`, then
+    `update` and `saveProgram`), so a fixed wait after the click races it: on a stalled machine
+    0.8 s once read the ports from before Move (["D", "F", "F", "E"], production, 2026-12-21)."""
+    end = time.time() + timeout
+    while block_ports(page) != expected and time.time() < end:
+        page.wait(0.2)
+    return block_ports(page)
+
+
 def move_ports(page):
     """Another robot chosen: Move these blocks to its ports? (ADR 0016, amendment "move the blocks
     to another robot's ports", the first of PR #289's follow-ups)."""
@@ -475,18 +486,17 @@ def move_ports(page):
           == [line for line in code.splitlines() if "_PORT = Port." in line and "WHEEL" not in line])
     shot(page, "a-en-desktop-move-offer")
     page.click(dp.by_testid("robot-move-yes"))
-    page.wait(0.8)
+    moved = ports_become(page, ["E", "C", "C", "D"])
     check("move: Move puts the claw on E, the colour block on C and “line up” on C and D",
-          block_ports(page) == ["E", "C", "C", "D"], json.dumps(block_ports(page)))
+          moved == ["E", "C", "C", "D"], json.dumps(moved))
     notice = page.eval(f"{dp.by_testid('opened-notice')}?.textContent ?? ''")
     check("move: the offer goes, and a notice says 3 blocks moved, with Undo",
           not page.eval(f"!!{MOVE}") and "Moved 3 blocks to the ports of the robot “Claw robot”" in notice, notice)
     check("move: the Python names the new ports", "Port.C" in python(page) and "= Port.F" not in python(page))
     shot(page, "a-en-desktop-moved")
     page.click(dp.by_testid("undo"))
-    page.wait(0.8)
-    check("move: one Undo puts every port back (D, F, F and E)", block_ports(page) == ["D", "F", "F", "E"],
-          json.dumps(block_ports(page)))
+    back = ports_become(page, ["D", "F", "F", "E"])
+    check("move: one Undo puts every port back (D, F, F and E)", back == ["D", "F", "F", "E"], json.dumps(back))
     # Its blocks are on Robot 1's ports again: choosing Robot 1 back offers to move nothing.
     choose(page, "r-claw")
     check("move: back to Robot 1 after Undo, nothing is offered (its blocks are on its ports)",
@@ -522,9 +532,8 @@ def move_ports(page):
                 page.wait(0.3)
             shot(page, f"a-{locale}-{where}-move-offer")
             page.click(dp.by_testid("robot-move-yes"))
-            page.wait(0.8)
-            check(f"move, {locale}, {where}: Move moves them", block_ports(page) == ["E", "C", "C", "D"],
-                  json.dumps(block_ports(page)))
+            moved = ports_become(page, ["E", "C", "C", "D"])
+            check(f"move, {locale}, {where}: Move moves them", moved == ["E", "C", "C", "D"], json.dumps(moved))
             shot(page, f"a-{locale}-{where}-moved")
     size(page, dp.WIDTH, dp.HEIGHT)
 
