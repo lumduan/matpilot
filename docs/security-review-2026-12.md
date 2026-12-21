@@ -83,13 +83,15 @@ Each reviewer also listed what held. In short:
   `js` module, and the bridge's functions lead to JavaScript's `Function` as well, so removing
   `js` would not close it. What holds instead: only Python made from blocks runs there (A1, A2,
   B1), and on the preview image the worker is held to the CSP by the header. A static host that
-  sends no header leaves the worker without a policy.
+  sends no header leaves the worker without a policy. ➡️ Since 2026-12-15 matpilot.org is served
+  by Cloudflare Pages, which sends the same header from `out/_headers`
+  ([ADR 0032](adr/0032-cloudflare-pages.md); `verify-export.mjs` check 8).
 - **The dev container can still change any file in the repository.** `.git` and `.claude` are
   read-only because the host runs what is in them without a diff to look at. Any other change shows
   in `git status` and in review.
 - **The CSP meta tag comes after Next.js's own scripts and styles in `<head>`**, so those are not
   under it. They are all from this site, which `verify-export.mjs` checks, and the header covers
-  them on the preview image.
+  them on the preview image (➡️ and on Cloudflare Pages since 2026-12-15, ADR 0032).
 - **Over Bluetooth, the STOP sent when the page closes is best effort** (ADR 0007): it is not
   queued behind a write in flight, and the page cannot wait for it.
 - **Not checked:** whether Chrome exposes Web Serial to dedicated workers.

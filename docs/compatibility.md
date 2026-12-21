@@ -482,7 +482,7 @@ the hub had just been updated to Pybricks v4.1.3):
 
 ## Xbox controller check (milestone 5)
 
-The first question of milestone 5 ([roadmap](roadmap.md#5--xbox-test-panel-with-live-telemetry)):
+The first question of milestone 5 ([roadmap](roadmap.md#5--xbox-controller-blocks-with-a-live-controller-view)):
 does the hub keep its Bluetooth link to the page while it talks to an Xbox controller? The
 maintainer's earlier `pybricksdev` run (2026-08-28) says the link dropped. This check uses
 MatPilot's own connection, and also answers which way "stick up" points and which way up the
@@ -984,7 +984,10 @@ page, looking down, at the port the program uses.
 
 ## Finding the robot's place again (milestone 14)
 
-These check ADR 0021 on the real mat ([ADR 0021](adr/0021-find-the-place-on-the-mat.md)). Steps
+Checks 1 to 17 check ADR 0021 on the real mat ([ADR 0021](adr/0021-find-the-place-on-the-mat.md)).
+➡️ The real-world checks added since keep this one numbering, from check 18 on: physics, the
+example robot, Learn, Tasks, the navigator, Debug, the ports from the hub and the projects, each
+group introduced where it starts below. Steps
 14b (lines on the mat and **To a line**), 14d (**Follow line**), 14a (the walls and **Wall**),
 14c (**Line up**) and 14e (**How sure**) are built. For checks 1 to 8, 13 and 14 the robot needs colour sensors
 looking down, set on the Robots page at their real places. Checks 3 to 5, 7, 8, 11, 12, 14 and 15
@@ -1603,9 +1606,13 @@ until a stable 4.2.0 is out and the checks below pass on the hub.
   - The Bluetooth and USB protocol is still 1.7.0:
     [`protocol.h` at v4.2.0b2](https://github.com/pybricks/pybricks-micropython/blob/078e60baf82070ac0db3c90e260b85ad753f9041/lib/pbio/include/pbio/protocol.h#L23-L30).
     No file the two protocol pages cite changed.
-  - MicroPython is the same commit at both tags
-    ([v4.1.3](https://github.com/pybricks/pybricks-micropython/tree/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/micropython),
-    [v4.2.0b2](https://github.com/pybricks/pybricks-micropython/tree/078e60baf82070ac0db3c90e260b85ad753f9041/micropython)),
+  - MicroPython is the same commit at both tags: the `micropython` submodule of
+    [v4.1.3](https://github.com/pybricks/pybricks-micropython/tree/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a)
+    and of
+    [v4.2.0b2](https://github.com/pybricks/pybricks-micropython/tree/078e60baf82070ac0db3c90e260b85ad753f9041)
+    is
+    [`pybricks/micropython@740cbf265cda`](https://github.com/pybricks/micropython/tree/740cbf265cda4d404fef11848e3bdf32fcd24420)
+    (GitHub's own links into a submodule's folder, `…/tree/<commit>/micropython`, do not open),
     so the `.mpy` format MatPilot's compiler writes is unchanged.
   - The code behind every Pybricks name MatPilot generates or simulates is unchanged: motors, the
     drive base, sensors, the hub and the Xbox controller.
@@ -1617,7 +1624,8 @@ until a stable 4.2.0 is out and the checks below pass on the hub.
     ([`pb_module_tools.c#L209-L242`](https://github.com/pybricks/pybricks-micropython/blob/078e60baf82070ac0db3c90e260b85ad753f9041/pybricks/tools/pb_module_tools.c#L209-L242));
   - `run_task` now returns the coroutine's result
     ([`#L186-L189`](https://github.com/pybricks/pybricks-micropython/blob/078e60baf82070ac0db3c90e260b85ad753f9041/pybricks/tools/pb_module_tools.c#L186-L189)).
-  - [ADR 0025](adr/0025-tasks.md) (Tasks, proposed) does not need either.
+  - [ADR 0025](adr/0025-tasks.md) (Tasks, proposed then; ➡️ accepted 2026-12-07) does not need
+    either.
 - **One change runs on every SPIKE Prime port:**
   - I2C is enabled on all six ports, with a software I2C driver: commit
     [`e94594578b47`](https://github.com/pybricks/pybricks-micropython/commit/e94594578b47af41d8807870c55df32afcca7fee)
