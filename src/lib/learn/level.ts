@@ -92,7 +92,20 @@ type GoalKind =
   /** The hub's button light changes (on, off or another colour) at least `times` times. */
   | { readonly kind: 'light-blinks'; readonly times: number }
   /** In a level with two robots (ADR 0026, D6): they never touch each other. */
-  | { readonly kind: 'never-touch' };
+  | { readonly kind: 'never-touch' }
+  /**
+   * The robot slows down before it stops (ADR 0033, project 2): each time it stopped, and when
+   * its program ended, it was going no faster than `mmS` just before (./check.ts, `stopsOf`). The
+   * simulated robot's stop, brake and hold stop it at once, so a robot that drives on until it is
+   * close stops hard; a drive of so many millimetres slows down to its end.
+   */
+  | { readonly kind: 'stop-gently'; readonly mmS: number }
+  /**
+   * In a level with two robots, robot A follows robot B (ADR 0033, project 2): it never touches
+   * robot B, and the gap between their outlines is never more than `maxMm` (./check.ts,
+   * `widestGap`).
+   */
+  | { readonly kind: 'keep-gap'; readonly maxMm: number };
 
 /** A "predict" level's question: where the robot will end, from the zones named. */
 export interface Prediction {

@@ -1,6 +1,7 @@
 # ADR 0006: Compile in the browser with Pybricks' mpy-cross WebAssembly build
 
-- Status: Accepted
+- Status: Accepted. ➡️ Built 2026-11-04 (PR #9: `src/lib/pybricks/compiler.ts` and its golden
+  tests)
 - Date: 2026-11-04
 
 ## Context
@@ -9,6 +10,8 @@ The hub runs programs uploaded as MicroPython `.mpy` bytecode in the "multi-file
 format ([protocol page, section 5](../protocol/pybricks-ble.md#5-program-format-multi-file-mpy-abi-v6)).
 The tested firmware, Pybricks v4.0.1, defines `MPY_VERSION 6`
 ([pybricks/micropython py/persistentcode.h#L37-L38](https://github.com/pybricks/micropython/blob/13580b6ad057173f62e8b2363e01d6851bcc6699/py/persistentcode.h#L37-L38)).
+➡️ The tested baseline is v4.1.3 since 2026-11-08; it still defines `MPY_VERSION 6`
+([protocol page, section 5](../protocol/pybricks-ble.md#5-program-format-multi-file-mpy-abi-v6)).
 MatPilot has no server ([ADR 0001](0001-browser-only-web-bluetooth.md)), so the compiler must run in
 the browser.
 

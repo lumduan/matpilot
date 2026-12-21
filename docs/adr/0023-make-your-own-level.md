@@ -12,6 +12,8 @@
     of the mat and predict levels ("อยาก", yes).
   - **Amended again later the same day** with D14–D16: controller recordings, blocks of your own
     and guides in made levels ("อยาก", yes; all three, when asked which).
+  - ➡️ **Built:** D1–D10 in PR #127, D11–D13 in #128, D14–D16 in #132 (2026-12-04); D17 in #158;
+    D18 and D19 with Learn units 14 and 16 (#184, #190, 2026-12-07).
 - Date: 2026-12-04
 - Builds on:
   - [ADR 0022](0022-learn-course.md), the Learn course: a made level is a level like the course's,
@@ -21,7 +23,8 @@
 
 ## Context
 
-The course's 83 levels are written in code (`src/lib/learn/units/`), and each is proved solvable by
+The course's 83 levels (on 2026-12-04; ➡️ `src/lib/learn/course.ts` has today's) are written in
+code (`src/lib/learn/units/`), and each is proved solvable by
 a test that runs its solution through the generator and the simulation (ADR 0022). A child, a
 parent or a coach cannot add one without a programmer.
 
@@ -53,6 +56,9 @@ and mats: a file on this computer, and the team's GitHub folder (ADR 0011).
   - Goals: all the course's kinds. These are stop in a zone, stop wholly inside one, keep off one,
     pass over one, a parcel in a zone, carry a parcel and let it go, never bump into anything, end
     facing a way, and use a kind of block.
+    ➡️ Later goals came with D17 and D18. Not a team's goals ("the robots never touch", `keep-gap`;
+    a made level has one robot, [ADR 0026](0026-two-robots.md)), nor project 2's `stop-gently`
+    ([ADR 0033](0033-projects-in-learn.md)): a file with one is refused (`own-file.ts`).
   - **Not in the first version:**
     - versions of the mat (trials); ➡️ added by D12, the same day;
     - predict levels; ➡️ added by D13, the same day;
@@ -71,6 +77,11 @@ and mats: a file on this computer, and the team's GitHub folder (ADR 0011).
     - Walls (square up);
     - Claw (close, open, go to position, set position to 0);
     - Variables (set, change, the value, compare, a number).
+
+    ➡️ Groups added later: The controller and Blocks of your own (D14, D15), Two things at once
+    (D18), When something happens (D19), and "Where am I" (2026-12-09, with Learn unit 17, PR
+    #217, [ADR 0027](0027-navigation.md)). `own-blocks.ts` holds the list.
+
   - A level file names them by id. It never carries a toolbox of its own, so a file from someone
     else cannot put an unknown block in the editor.
   - A level with variables names them (up to three).
@@ -99,6 +110,9 @@ and mats: a file on this computer, and the team's GitHub folder (ADR 0011).
   - Levels are kept in local storage (`matpilot.learn.own.v1`), up to 50, with nothing to press.
   - Progress in a made level (stars, the program left in it) is kept like the course's, by the
     level's id. It does not count towards the course's units or certificates.
+  - ➡️ Since 2026-12-14 ([ADR 0031](0031-learners-and-keeping-work.md)): the made levels are
+    shared by every learner on the computer, the progress in them is each learner's, and both are
+    in Back up everything.
 - **D6. The file: `<name>.matpilot-level.json`** (`own-file.ts`).
   - The format is `matpilot-level`, version 1: the level's data, when it was saved, and nothing
     else.
@@ -158,6 +172,9 @@ and mats: a file on this computer, and the team's GitHub folder (ADR 0011).
     versions of the mat come along, and a predict level stays a predict level. ➡️ **Since D14-D16
     (later the same day)** controller levels, levels with blocks of your own, and guides can be
     made your own too.
+  - ➡️ Not every course level since: unit 11's and 12's have no button (D15 below), nor unit 15's
+    with two robots ([ADR 0026](0026-two-robots.md)), nor a project's levels
+    ([ADR 0033](0033-projects-in-learn.md) D5). `canRemix` in `own-remix.ts` holds the rule.
   - The copy is not proved: its maker passes it with ▶ Try it.
   - A test makes a copy of every course level with blocks, and checks that the file check accepts
     it and that it can be tried at once.
@@ -378,7 +395,7 @@ for the "when" block ("อยากได้ ทำต่อได้เลย")
 
     src/lib/learn/own-level.ts   OwnLevel, limits, new pieces, ownToLevel, fingerprint, problems
     src/lib/learn/own-blocks.ts  the blocks a made level may offer, and the block types they allow
-    src/lib/learn/own-file.ts    the .matpilot-level.json file: text, parse and check (version 4)
+    src/lib/learn/own-file.ts    the .matpilot-level.json file: text, parse, check; its version
     src/lib/learn/own-edit.ts    the maker's mat: choosing, dragging, adding and removing pieces
     src/lib/learn/own-remix.ts   a course level copied into a made level (D10)
     src/lib/learn/own-proof.ts   a loaded level's proof run again in the simulation (D11)

@@ -98,8 +98,9 @@ and unit-test it with Vitest next to the source (`*.test.ts`). Tests run in Node
 globals such as `navigator` explicitly (`vi.stubGlobal`, or pass a fake object), and use fake GATT
 objects for BLE code. Never call a real device from a unit test.
 
-Hardware results go in [docs/compatibility.md](docs/compatibility.md), in the "Verified on hardware"
-column, with date, browser, OS, and firmware version.
+Hardware results go in [docs/compatibility.md](docs/compatibility.md), with date, browser, OS, and
+firmware version: a browser and platform's run in the support matrix's "Verified on hardware"
+column, and a feature's checks in the results table of their section.
 
 ### Golden files for the compiler
 

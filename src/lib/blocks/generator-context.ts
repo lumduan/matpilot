@@ -159,6 +159,11 @@ export interface Needs {
   readonly speeds: Set<PortName>;
   /** Blocks that use the drive base. */
   readonly robotUses: string[];
+  /**
+   * Those of them that command it: start, drive, turn or stop it. Not a block that only changes
+   * its settings (see `robotName`), which ./tasks.ts does not count as moving the robot.
+   */
+  readonly robotMoves: string[];
   /** Helper functions by name, in the order first needed. */
   readonly helpers: Map<string, string>;
   /** Blocks that use the controller. */
@@ -236,6 +241,7 @@ export function beginNeeds(): Needs {
     portUses: [],
     speeds: new Set(),
     robotUses: [],
+    robotMoves: [],
     helpers: new Map(),
     controllerUses: [],
     controllerChoices: [],
@@ -284,17 +290,32 @@ export function needTasks(): void {
   if (needs) needs.tasks = true;
 }
 
-/** Where the lists of what blocks use stand now, to see what the blocks made after it use. */
-export function usageMark(): { readonly ports: number; readonly robot: number } {
-  return { ports: needs?.portUses.length ?? 0, robot: needs?.robotUses.length ?? 0 };
+/** How long each list of what blocks use was, at a moment of generating (`usageMark`). */
+export interface UsageMark {
+  readonly ports: number;
+  readonly robot: number;
+  readonly robotMoves: number;
 }
 
-/** The motors (by port) and whether the drive base were used by the blocks made since `mark`. */
-export function usedSince(mark: { readonly ports: number; readonly robot: number }): {
+/** Where the lists of what blocks use stand now, to see what the blocks made after it use. */
+export function usageMark(): UsageMark {
+  return {
+    ports: needs?.portUses.length ?? 0,
+    robot: needs?.robotUses.length ?? 0,
+    robotMoves: needs?.robotMoves.length ?? 0,
+  };
+}
+
+/**
+ * The motors (by port), whether the drive base was used, and whether it was commanded (started,
+ * driven, turned or stopped, not only its settings changed), by the blocks made since `mark`.
+ */
+export function usedSince(mark: UsageMark): {
   readonly motorPorts: readonly PortName[];
   readonly robot: boolean;
+  readonly robotMoves: boolean;
 } {
-  if (!needs) return { motorPorts: [], robot: false };
+  if (!needs) return { motorPorts: [], robot: false, robotMoves: false };
   const motorPorts = [
     ...new Set(
       needs.portUses
@@ -303,7 +324,11 @@ export function usedSince(mark: { readonly ports: number; readonly robot: number
         .map((use) => use.port),
     ),
   ];
-  return { motorPorts, robot: needs.robotUses.length > mark.robot };
+  return {
+    motorPorts,
+    robot: needs.robotUses.length > mark.robot,
+    robotMoves: needs.robotMoves.length > mark.robotMoves,
+  };
 }
 
 export function endNeeds(): void {
@@ -382,9 +407,15 @@ export function motorSpeed(block: Blockly.Block, field: string): string {
   return motorSpeedAt(block, block.getFieldValue(field) as PortName);
 }
 
-/** The drive base; returns its Python name. */
-export function robotName(block: Blockly.Block): string {
+/**
+ * The drive base; returns its Python name. `use` is `'settings'` for a block that only changes
+ * its settings ("set movement speed": `DriveBase.settings()` with keywords, which starts, changes
+ * and stops no move; the facts are cited in ./tasks.ts), and `'moves'` for every block that
+ * commands it or might, the default.
+ */
+export function robotName(block: Blockly.Block, use: 'moves' | 'settings' = 'moves'): string {
   needs?.robotUses.push(block.id);
+  if (use === 'moves') needs?.robotMoves.push(block.id);
   return ROBOT.robot;
 }
 

@@ -88,7 +88,9 @@ Also checked:
 4. **What the helper does,** from least to most risk:
    1. _Explain_: what the program does, in the child's language (Thai or English).
    2. _Review_: points at lines and blocks, each with a hint rather than a fix. The answer is
-      structured (line, what, hint) so the page can highlight the blocks.
+      structured (line, what, hint) so the page can highlight the blocks. (➡️ As built, "Line N"
+      marks a line of the Python, not a block; see "Built" and
+      [ADR 0028](0028-step-through-a-run.md), which notes the follow-up.)
    3. _Write or change_: proposes Python from the child's prompt. MatPilot then checks it exactly
       like a person's code: the hub's compiler, the Python-to-blocks converter (ADR 0014) and the
       problems list. The child sees what would change and presses **Accept**, which is one undo
@@ -161,6 +163,8 @@ The maintainer chose every recommended option on 2026-11-07:
 ## Built (2026-11-07): explain and review
 
 What was built, and what was decided while building it. The write mode is not built.
+➡️ Built in PR #30; the amendment of 2026-12-07 in PR #199. The write mode is still not built on
+2026-12-21 (`AiMode` in `src/lib/ai/usage.ts` is `'explain' | 'review'`).
 
 - **Where:** an **AI helper** button at the bottom of `/blocks` opens a panel beside the blocks.
   The button shows even before setup, so an adult can find the settings; until an adult turns the

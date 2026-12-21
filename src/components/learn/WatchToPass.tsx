@@ -5,6 +5,7 @@ import { Icon } from '@/components/Icon';
 import type { CourseRobotState } from '@/hooks/useLearn';
 import { useWords } from '@/hooks/useLocale';
 import { useRunView3d } from '@/hooks/useRunView3d';
+import { sayPhrase } from '@/lib/i18n/phrase';
 import {
   smallViewPixelRatio,
   useLessMotion,
@@ -271,6 +272,7 @@ function PassView({
   playing: boolean;
   label: string;
 }) {
+  const words = useWords();
   const trial = useMemo(() => passTrial(level), [level]);
   const mat = useMemo(() => levelMat(level, robot.id, trial), [level, robot, trial]);
   const look = useMemo(() => passLook(level, trial), [level, trial]);
@@ -339,8 +341,8 @@ function PassView({
         data-view={state.status}
       />
       {state.status === 'error' && (
-        <p className="learn-watch-wait" role="alert">
-          {state.message}
+        <p className="learn-watch-wait" role="alert" data-why={state.why}>
+          {sayPhrase(words, state.said)}
         </p>
       )}
     </>

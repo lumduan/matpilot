@@ -18,7 +18,12 @@ import { loadRapier } from '../sim/expect-runs';
 import { runProgram, type LoadMicroPython, type SimResult } from '../sim/runner';
 import { runTeam } from '../sim/team';
 import { checkRun, checkTeamRun, visitsOf, visitZones } from './check';
-import { COURSE_MOVING, COURSE_ROBOTS, readCourseRobot } from './course-robot';
+import {
+  COURSE_MOVING,
+  COURSE_ROBOTS,
+  readCourseRobot,
+  type CourseRobotKind,
+} from './course-robot';
 import { solutionWorkspace, type Level } from './level';
 import { programShape, programWorkspace, type BlockState, type WorkspaceState } from './program';
 import { ALL_LEVELS, findLevel } from './projects';
@@ -322,7 +327,7 @@ describe('the look of the mat', () => {
 
 const table = realBoxTable();
 
-function loadRobot(kind: 'claw' | 'parking') {
+function loadRobot(kind: CourseRobotKind) {
   const file = COURSE_ROBOTS[kind].file;
   const text = readFileSync(join(process.cwd(), 'src/lib/ldraw/fixtures', file), 'utf8');
   const read = readCourseRobot(text, table, kind);

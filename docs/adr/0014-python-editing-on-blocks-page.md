@@ -2,7 +2,8 @@
 
 - Status: Accepted
 - Date: 2026-11-07 (proposed; accepted the same day, with every recommended option, and built;
-  amended the same day after the maintainer's tries: suggestions, help, comments kept, colours)
+  amended the same day after the maintainer's tries: suggestions, help, comments kept, colours;
+  ➡️ PRs #27, #28 and #29)
 - Builds on: [ADR 0006](0006-adopt-pybricks-mpy-cross.md) (the compiler in the browser),
   [ADR 0008](0008-block-editor.md) (block editor), [ADR 0010](0010-simple-blocks.md) (simple
   blocks), [ADR 0013](0013-block-tabs.md) (tabs, and changes undone from the notice)
@@ -47,7 +48,8 @@ What exists:
    Wrong Python is never saved as blocks. The text stays in the editor until it is fixed or
    cancelled.
 
-4. **The converter** (new, `src/lib/blocks/from-python.ts`) is the generator in reverse, block by
+4. **The converter** (new, `src/lib/blocks/from-python.ts`; ➡️ built as the folder
+   `src/lib/blocks/from-python/`, see "As built") is the generator in reverse, block by
    block. Each block's generator gets a matching reader. A test keeps the two directions in step:
    for every test program, blocks → Python → blocks → Python gives the same Python.
 5. **What can be edited first:** the open tab's own file (`main.py` or a tab's file): Main,
@@ -165,6 +167,7 @@ start, an exact turn, and editing its Python".
 
 - This is the largest feature so far. About 100 MatPilot blocks, plus Blockly's loop, logic,
   maths, text and variable blocks, each need a reader, and the round-trip test needs every one.
+  (➡️ Many more blocks since; `src/lib/blocks/reference.ts` lists them all for Every block.)
 - Blocks stay the program. The program file still saves blocks, and the Python is still made
   from them.
 - A child can read the Python, change a number or a line, and watch the blocks follow, or see

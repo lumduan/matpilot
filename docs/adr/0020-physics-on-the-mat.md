@@ -16,6 +16,12 @@
     to add the tipping check with a load ("ทำ", "do it"). See "Tipping with a load: the support
     triangle" below.
 - Date: 2026-11-29; accepted 2026-11-30
+- Built: 13a and 13b on 2026-11-30 (PRs #72 to #75, with the stall blocks and the Docs), 13c and
+  13d the next night (PRs #76, #77), each in its "built" section below. 13e was only researched
+  and 13f only proposed (both 2026-12-06); neither is decided. Amendments, each built: D6's
+  weights (2026-12-01, PR #79), the balance note (2026-12-03, PR #89), contacts kept 2 mm ahead
+  (PR #160, accepted 2026-12-06), the claw robot's moving parts filled in (2026-12-18, PR #281)
+  and tipping with a load (2026-12-18, PR #284).
 - Builds on: [ADR 0016](0016-robots-and-mats.md) (running a program on a mat: the engine, the
   sensors, how sure a run is) and [ADR 0017](0017-lego-part-builder.md) (a robot from its LEGO®
   model: the reader, the size table, the 3D view).
@@ -161,6 +167,8 @@ before gzip (ADR 0016).
    - An object too heavy for the claw's motor slips out.
 5. **13e · Later:** a grip held by friction (the engine's own contacts), and how sure a run is
    with objects (each pretend run runs the physics again).
+   ➡️ Neither is built. The friction grip was researched on 2026-12-06: see
+   [A grip held by friction, researched](#a-grip-held-by-friction-researched-13e-2026-12-06).
 
 ```
 13a Solid objects (engine, stalls) ──┐
@@ -284,6 +292,7 @@ https://claude.ai/artifact/JB6BQW2ZorbWmZd2jiZ6Gy.
 
 **Two example LEGO models**, sent to the maintainer, were written for it. They are not in the
 repository yet: 13c can take them as its test models.
+➡️ Both are in `src/lib/ldraw/fixtures/` since 13c (PR #76), as its test models.
 
 - **`claw-bot.ldr`:** a SPIKE Prime driving base with a two-finger claw, 21 parts.
   - The chassis: an 11 × 15 frame on two large motors, with 56 mm wheels and a ball caster.
@@ -402,6 +411,9 @@ maintainer to review.
 - the Docs;
 - 13c and 13d.
 
+➡️ The Docs came the same night (PR #75), and 13c and 13d the next (below). Objects made from a
+LEGO model are still not built.
+
 **The blocks came the same night**, with 13a rather than 13c (the plan's section 13c named
 them), because a drive wheel can already stall:
 
@@ -417,6 +429,8 @@ One limit, for the maintainer: the generator refuses a simple motor block on a w
 a program that also drives with Movement blocks, as it did before. So "start moving backward,
 then wait until motor A is stalled" is refused, and squaring up that way needs a block for the
 drive base ("the robot is stuck", `DriveBase.stalled()`), which is not built.
+➡️ Built the next day: see
+["The robot is stuck", built](#the-robot-is-stuck-built-2026-12-01).
 
 ## Step 13b, built (2026-11-30)
 
@@ -516,7 +530,7 @@ After the overnight report, the maintainer asked for the drive-base block it pro
   wheel's motor on its own (the generator refuses it), so "motor A is stalled" cannot be used
   for this.
 - **On the page and on the hub:** the page lets the wall turn a robot that meets it turned until
-  it lies flat (Step 13a, choice d). On the hub, the drive base's heading control holds the
+  it lies flat (Step 13a, choice 4). On the hub, the drive base's heading control holds the
   heading while it drives, so a robot that meets the wall turned may count as stuck before it
   lies flat. The Docs suggest "square up on the wall … 0.5 seconds" after it, which pushes each
   wheel on its own. Compatibility check 19 compares the two.
@@ -552,11 +566,16 @@ the internet figures for each part and add them up").
 - **The example claw robot:**
   - all 23 parts have figures, adding to 429.6 g;
     - ➡️ with the claw rebuilt (below): all 35 parts, 431.0 g;
+    - ➡️ since 2026-12-17, from the
+      [SPIKE Prime set's parts](#the-example-robot-from-the-spike-prime-set-2026-12-17): 89
+      parts, 471.6 g;
   - the ball caster (9.04 g) was looked up after its box gave about 19 g: an H-shaped beam is
     mostly air, so a guess by size can be twice too much for such parts.
 - **Still as decided:** the heavy SPIKE parts' own weights, measured on a kitchen scale, replace
   these figures when the maintainer has them, each with how it was weighed. Where the weight
   sits (the centre of mass) is not used yet. Compatibility check 23 compares a real robot.
+  ➡️ Used since 2026-12-03 (`centreOfMass`), for the balance note: see
+  [The balance note on the Robots page](#the-balance-note-on-the-robots-page-2026-12-03).
 
 ## The example claw, rebuilt to work as built (2026-12-01)
 
@@ -645,11 +664,15 @@ the thin liftarm locks both axles.
 
 - Nobody has built the claw. Studio checked only that its parts exist: it does not say whether
   they connect. The check above reads holes only, and parts were kept apart by their boxes.
+  ➡️ The maintainer built the whole robot, the claw included, on 2026-12-03 and again on
+  2026-12-17 (sections below).
 - The colours are common ones for each part. They are not checked against Studio's Color
   Validator; compatibility check 24 covers it. ➡️ Checked the same evening: the maintainer
   opened the file in Studio, with no "?" and no "!" on any part.
 - The parts are not checked against the SPIKE Prime set's parts list: BrickLink's and
-  Rebrickable's inventories did not load.
+  Rebrickable's inventories did not load. ➡️ Checked since 2026-12-17 (`claw-build.test.ts`,
+  "The set's parts"): see
+  [The robot from the SPIKE Prime set](#the-example-robot-from-the-spike-prime-set-2026-12-17).
 - The chassis is not pinned (above). ➡️ Pinned the same night (below).
 
 ### Proposed, not built
@@ -747,11 +770,14 @@ the first check lists 13 parts, the hub and the frame among them.
 ### Not confirmed
 
 - That Studio's Instruction Maker starts from these steps. Studio's own exports have them, but
-  nothing here runs Studio.
+  nothing here runs Studio. ➡️ A printable guide was made in Studio on 2026-12-17 (PR #267);
+  since v7 (PR #275, 2026-12-18) it is laid out from a model of its own,
+  `scripts/build-guides/claw-bot/claw-bot-guide.ldr`, the same parts in the order a child builds
+  them.
 - The parts' fit beyond their holes. Where boxes overlap, it is a box being too big for the
   shape: the wheels' tyres around the motors' turning hubs, and the caster's socket beside the
   upright beams.
-- Whether the parts are all in the SPIKE Prime set (as above).
+- Whether the parts are all in the SPIKE Prime set (as above). ➡️ Checked since 2026-12-17.
 
 ## The Robots page's axle check, built (2026-12-01)
 
@@ -816,6 +842,9 @@ or wrong.
 | A thin 3-hole liftarm across both axles        | both axles are locked in it, which is held still                                |
 | The right axle a stud shorter                  | nothing turns either axle                                                       |
 | Without the motor's and gears' files           | one part of each finger not checked, and nothing claimed                        |
+
+➡️ Since 2026-12-17 the fingers have no thin liftarm: that copy swaps a finger's 2-hole beam for
+a 3-hole beam instead, and the note names that beam and the L-shaped beam (both on round holes).
 
 A headless Chromium run of the built site showed the same two notes in the dialog: the example
 and the jammed copy.
@@ -912,7 +941,8 @@ Considered, and not done:
 ### Not confirmed
 
 - Nobody has built the new layout yet. Nobody has measured how much further forward the real
-  robot's weight sat than the file's.
+  robot's weight sat than the file's. ➡️ The maintainer built it (made sturdy, below) from its
+  printed guide on 2026-12-17; the weight's place is still not measured.
 - What the old robot leant onto. The photos show the colour sensors on the floor and the claw's
   fingers in the air. In the file, the fingers' boxes reach 8.0 mm from the floor, 124 mm ahead
   of the axle, so a lean forward would meet them first (at 3.7°; the sensors need 8.9°), and the
@@ -1135,7 +1165,9 @@ overlaps are the ones listed for the pinned robot, and the two gears' teeth).
 ### Not confirmed
 
 - Nobody has built this version, and Studio has not opened it (check 25 in
-  `docs/compatibility.md`).
+  `docs/compatibility.md`). ➡️ The maintainer built it on 2026-12-17, from a printed guide made
+  in Studio from this file: see
+  [The robot from the SPIKE Prime set](#the-example-robot-from-the-spike-prime-set-2026-12-17).
 - How freely the claw turns: each gear turns against a fixed beam's face, and the right finger's
   bush against the motor's hub.
 - Whether each beam under the gears, held by one long pin and the axle, is stiff enough when the
@@ -1481,11 +1513,14 @@ The maintainer's decisions the same day:
 ### Not confirmed
 
 - Nobody has built this version; the guide is to be made again in Studio from the new file.
+  ➡️ Made again: guide v7, laid out in Studio from its own model, axle first (PR #275,
+  2026-12-18, `scripts/build-guides/`).
 - The finger: the short arm's end on the axle, as in the maintainer's photo (above).
 - The colours of the parts whose colour the set's list did not give: the bushes, the wheels and
   the ball caster keep the file's.
 - The Learn levels' thumbnails (`public/learn-thumbs/`) and the Docs' pictures of the robot still
-  show the robot before; retake them when this version is accepted.
+  show the robot before; retake them when this version is accepted. ➡️ Retaken in PR #275
+  (2026-12-18): the map's pictures, the Docs' and the README's.
 
 ## Amendment (2026-12-18): the claw robot's moving parts, filled in
 
@@ -1503,9 +1538,13 @@ ratio −1, the values of `COURSE_MOVING`. "The claw's motor" is the one motor t
 a wheel ("Motor 1"), on whatever port the child gives it: the fingers follow that port until the
 child changes a finger. A note under the heading says they were filled in. The child can still
 change them, and Nothing then stays for the rest of the dialog.
+➡️ Since 2026-12-19 a finger the child changed follows its motor's port too, as every model's
+moving parts do ([ADR 0037](0037-ports-from-the-hub.md) D7, `movingFollowsPorts` in
+`src/lib/ldraw/apply-model.ts`).
 
 **How it is recognised** (`courseClawMoving` in `src/lib/learn/course-robot.ts`): the model places
-both finger submodels by those names (claw-bot.ldr and claw-bot-parking.ldr do) and has exactly
+both finger submodels by those names (claw-bot.ldr and claw-bot-parking.ldr do; ➡️ and
+claw-bot-cruise.ldr since 2026-12-19, [ADR 0033](0033-projects-in-learn.md)) and has exactly
 one motor besides the wheels. Any other model starts at Nothing, as before. A robot whose model
 already has moving parts keeps its own.
 
@@ -1745,7 +1784,8 @@ file (still version 2) and a backup.
   - mats gain objects with a shape, a size and a weight (a new mat file version);
   - robots gain moving parts and a weight (a new robot file version);
   - the heavy SPIKE parts' weights (D6), each with how it was measured, sit beside the parts'
-    other facts (`src/lib/ldraw/parts.ts`);
+    other facts (`src/lib/ldraw/parts.ts`); ➡️ since D6 was amended (2026-12-01) the parts'
+    published figures are in `src/lib/ldraw/weights.ts`, until the parts are weighed;
   - both are saved on GitHub as today.
 - **Checks:** `docs/compatibility.md` gains checks that compare the real robot with the page:
   pushing a box, closing a claw, picking an object up.

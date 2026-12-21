@@ -385,11 +385,20 @@ export default function LearnDocs() {
           it in 3D, and then the real robot. Project 1,{' '}
           <Link href="/learn/projects/lane-keeping">Staying in the lane</Link>, keeps the claw robot
           on a line the way a car keeps its lane: colour sensor C watches the line’s edge, and the
-          robot steers by how far off it is, times a number you choose, the gain.
+          robot steers by how far off it is, times a number you choose, the gain. Project 2,{' '}
+          <Link href="/learn/projects/adaptive-cruise">Don’t hit the car ahead</Link>, keeps a gap
+          to the car ahead the way a car’s adaptive cruise control does: with the distance sensor on
+          its front (one more build step), the robot sets its speed by the gap, slows down before it
+          stops, and in two of its levels follows robot B, the car ahead, on the screen. One robot
+          is enough for real: the car ahead is then a light box you pull by hand. Project 3,{' '}
+          <Link href="/learn/projects/where-am-i">Where am I?</Link>, finds the way without GPS, as
+          a car does in a tunnel: the robot counts its way with unit 17’s navigator, robots that are
+          each a little off show the error growing the further they go, and a black line whose place
+          is known puts the count right.
         </p>
         <Shot
           name="learn-projects"
-          alt="The Projects part of the Learn page: project 1, Staying in the lane, with its five levels as pictures, how many are passed, its own Start, and About this project."
+          alt="The Projects part of the Learn page: project 1, Staying in the lane, project 2, Don’t hit the car ahead, and project 3, Where am I?, each with its five levels as pictures, how many are passed, its own Start, and About this project."
           marks={[
             {
               at: 'project',
@@ -427,7 +436,9 @@ export default function LearnDocs() {
           </li>
           <li>
             <strong>The real robot:</strong> the last level of a project is a guide for the real
-            robot. The real robot’s best gain is not the screen’s: try a few.
+            robot. In projects 1 and 2, the real robot’s best gain is not the screen’s: try a few.
+            In project 3, measure how far off your own robot is after 2 metres, then put it right
+            with a line of tape.
           </li>
         </ul>
       </section>

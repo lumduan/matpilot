@@ -15,12 +15,18 @@ export const sayRefusal = (
   refusal: { readonly message: string; readonly said?: Said | null },
 ): string => (refusal.said ? sayIn(locale, refusal.said) : refusal.message);
 
+/**
+ * How dates and times are written in each language shown, as BackupPanel writes them: not the
+ * browser's own language, which may differ from the page's. The time zone stays the browser's.
+ */
+const DATE_LOCALES: Readonly<Record<Locale, string>> = { en: 'en-GB', th: 'th-TH' };
+
 /** A message for the user from anything a GitHub call threw, in the language shown. */
 export function describeGitHubError(error: unknown, locale: Locale = 'en'): string {
   if (error instanceof GitHubError) {
     const message = error.said ? sayIn(locale, error.said) : error.message;
     if (error.kind === 'rate-limit' && error.retryAt) {
-      const time = error.retryAt.toLocaleTimeString(undefined, {
+      const time = error.retryAt.toLocaleTimeString(DATE_LOCALES[locale], {
         hour: '2-digit',
         minute: '2-digit',
       });
@@ -45,19 +51,44 @@ export function kindNoun(words: Words, kind: FileKind, several = false): string 
   return words(several ? keys[1] : keys[0]);
 }
 
-/** "Ploy, 6 Nov 10:42": who saved a program and when, from its file; empty when unknown. */
-export function describeSaved(savedBy: string, savedAt: string): string {
+/**
+ * "6 Nov, 10:42" ("6 พ.ย. 10:42" in Thai): when a program was saved, from its file, in the
+ * language shown and the browser's time zone; empty when unknown.
+ */
+export function describeSavedAt(savedAt: string, locale: Locale): string {
   const time = savedAt ? new Date(savedAt) : null;
-  const when =
-    time && !Number.isNaN(time.getTime())
-      ? time.toLocaleString(undefined, {
-          day: 'numeric',
-          month: 'short',
-          hour: '2-digit',
-          minute: '2-digit',
-        })
-      : '';
-  return [savedBy, when].filter(Boolean).join(', ');
+  return time && !Number.isNaN(time.getTime())
+    ? time.toLocaleString(DATE_LOCALES[locale], {
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : '';
+}
+
+/**
+ * What the Load dialog says once a program file is open: who saved it and when ("saved by Ploy,
+ * 6 Nov, 10:42"); only when ("saved on 6 Nov, 10:42") for a file with no name in it, such as one
+ * saved before a name was set or Learn's hand-over (../../lib/learn/to-blocks.ts); and neither
+ * when the file says neither. The time is written in `locale`, the language shown.
+ */
+export function openedSaid(
+  file: { readonly name: string; readonly savedBy: string; readonly savedAt: string },
+  fromGitHub: boolean,
+  locale: Locale,
+): Said {
+  const { name } = file;
+  const by = file.savedBy.trim();
+  const when = describeSavedAt(file.savedAt, locale);
+  if (by) {
+    const saved = when ? `${by}, ${when}` : by;
+    return { key: fromGitHub ? 'files.openedGitHubBy' : 'files.openedBy', values: { name, saved } };
+  }
+  if (when) {
+    return { key: fromGitHub ? 'files.openedGitHubOn' : 'files.openedOn', values: { name, when } };
+  }
+  return { key: fromGitHub ? 'files.openedGitHub' : 'files.opened', values: { name } };
 }
 
 /** "2.3 KB", "12.6 MB". */

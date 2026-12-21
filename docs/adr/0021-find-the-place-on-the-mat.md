@@ -9,12 +9,18 @@
   mockup's findings are in "Found with the mockup" below. **Built in full on 2026-11-30:** 14b,
   14d, 14a, 14c and 14e (lines on the mat, "set the line", "move … until … sees …", "To a line",
   "Follow line", the walls and "Wall", "Line up", how sure with resets). The checks on the real
-  mat are the maintainer's (`docs/compatibility.md`).
+  mat are the maintainer's (`docs/compatibility.md`). PRs #65 to #69 (14b, 14d, 14a, 14c, 14e),
+  #70 (the two-sensor follower, amendment below) and #80 (the sensors' spacing, 2026-12-01).
 - Date: 2026-11-30
 - Builds on: [ADR 0016](0016-robots-and-mats.md) (the Mats page and its Path tab, the colour sensor
   reading the mat, how sure a run is) and [ADR 0010](0010-simple-blocks.md) (the simple blocks a
-  path becomes). Touches [ADR 0020](0020-physics-on-the-mat.md) (proposed): its step 13a would
-  later replace the wall rule in section 5.
+  path becomes). Touches [ADR 0020](0020-physics-on-the-mat.md) (accepted the same day): its step
+  13a would later replace the wall rule in section 5. ➡️ It did not: 13a, built the same night,
+  kept this rule and stops the robot at fixed objects by the same rule
+  ([ADR 0020, "Step 13a, built"](0020-physics-on-the-mat.md#step-13a-built-2026-11-30)).
+- Extended by: [ADR 0027](0027-navigation.md) (accepted and built 2026-12-09), the navigator,
+  whose "a line at x = … mm" and "a line at y = … mm" blocks put x or y right where a colour
+  sensor meets a line, read with the line blocks' own setting.
 
 ## Context
 
@@ -95,7 +101,8 @@ Read from source on 2026-11-30 at pybricks-micropython v4.1.3, commit
 - `hub.imu.reset_heading(angle)` refuses while a drive base is using the gyro: FW
   `pybricks/common/pb_type_imu.c#L320-L335`. MatPilot's programs make their drive base without
   the gyro today (`src/lib/blocks/generator.ts`, the `DriveBase(...)` line). `DriveBase.reset()`
-  keeps the two in step either way.
+  keeps the two in step either way. ➡️ Since 2026-12-09 a program with the navigator's blocks
+  turns the gyro on (`use_gyro(True)`, `src/lib/blocks/navigator.ts`, ADR 0027).
 
 **Not Pybricks facts, and said so wherever they are used:**
 
@@ -272,7 +279,9 @@ narrow rule in `src/lib/sim/engine.ts`, for the mat's edges only (D2):
 - The run's review says so: "pushed against the bottom wall from 4.2 s". Today it would say the
   robot left the mat.
 - **Not for solid objects yet.** The robot still passes through them until ADR 0020's step 13a,
-  whose physics engine replaces this rule.
+  whose physics engine replaces this rule. ➡️ 13a (built 2026-11-30) kept this rule for the walls
+  and uses it for fixed objects too; Rapier moves only the objects the robot pushes (ADR 0020,
+  "Step 13a, built", choice 2).
 - Some practice mats lie on the floor with no walls. A mat gets **Walls round the mat**, on by
   default as `sensors.ts` already assumes. Turned off, the distance sensor sees no walls, the
   robot drives off the edge, and "Wall" is greyed out.
@@ -344,7 +353,7 @@ Walls round the mat  [✓]
 - **D2 · Walls stop the robot now, before ADR 0020's physics?** Recommended: **yes, the mat's
   edges only** (section 5), with **Walls round the mat** on by default.
   - It is small, needs no physics engine, and the wall is what a WRO robot bumps most.
-  - 13a replaces it later.
+  - 13a replaces it later. ➡️ It did not: 13a kept it (section 5).
   - Alternative: wait for 13a (large). Until then "Wall" could only be planned, not run on the
     page.
 - **D3 · How the child sets the line's colour.** Recommended: **tap the line on the mat
@@ -414,6 +423,8 @@ come from the made-up drift and show the idea, not the real robot.
   - Readings closer than 20 points are flagged.
   - A mat keeps up to 8 lines and which one the moves look for (`Mat.lines`, `Mat.lineId`). These
     are optional fields, so the mat file stays version 1 and older files open with none.
+    ➡️ Mat files are version 2 since ADR 0020's step 13a, the same night (solid objects); the
+    lines stay optional.
 - **Measure on the real mat** (`src/components/mats/MeasureLineDialog.tsx`) connects the hub on
   the Mats page and reads the sensor's `reflection()` with the live values reader (ADR 0009,
   read-only).
@@ -480,10 +491,13 @@ come from the made-up drift and show the idea, not the real robot.
     (within 60° of square), it turns about the corner that touches until it lies flat. The far
     corner closes in at the push speed.
   - It then stays at the wall while its wheels slip. A wheel never reports a stall here, which
-    the time-based push (D6) does not need.
+    the time-based push (D6) does not need. ➡️ With physics on (ADR 0020's step 13a, the same
+    night, on by default) the wheels stop at the wall and the motors stall by the firmware's
+    rule; with it off, as here.
   - A glancing touch slides along the wall.
   - The run says when the robot met each wall. Objects are still driven through, until ADR
-    0020's step 13a.
+    0020's step 13a. ➡️ Since 13a, fixed objects stop the robot by the same rule, and objects
+    with a weight are pushed.
   - Tests run real programs: backed into a wall at 20°, the robot ends facing straight away with
     its back on the wall; driven straight in, it does not turn.
 - **Walls round the mat** (Mat tab, `Mat.walls`) is on by default. It is an optional field, so
@@ -524,6 +538,10 @@ come from the made-up drift and show the idea, not the real robot.
     across it. The plan says the same.
   - From starts up to 30° off, it ends within 0.4° of square in about 2.5 s. Both numbers are in
     Config, to be checked on the real mat (`docs/compatibility.md`, check 14).
+  - ➡️ Found on 2026-12-12 with the Learn course's robot: on the page's simulation it never
+    settles, and its limit (`LINE_UP_MAX_STEPS`) is about 18 s there, not 6. Left as it is until
+    the real-mat checks: see "Bonus levels in every unit" in
+    [ADR 0022](0022-learn-course.md#bonus-levels-in-every-unit-2026-12-12).
 - **The block:** "line up on the line going [forward] with [C] on the left and [D] on the right".
 - **"Line up" on the Path tab** runs the same rule over the mat's picture every 5 ms, with the
   robot's wheels.
@@ -712,10 +730,12 @@ apart, the spacing the amendment above recommends for following between them, an
   - `planPath` takes the mat's picture and the robot's sensors.
 - **Mats:** a mat gains its lines (with estimates and measured readings) and **Walls round the
   mat**. Both are optional fields, so the mat file stays version 1 and older files open.
+  ➡️ The file is version 2 since ADR 0020's step 13a (solid objects); both stay optional.
 - **The run:**
   - the mat's edges stop the robot (D2);
   - `stalled()` answers when the robot pushes against a wall;
-  - the "what it leaves out" text says the walls stop the robot but objects do not.
+  - the "what it leaves out" text says the walls stop the robot but objects do not. ➡️ Fixed
+    objects stop it too since ADR 0020's step 13a.
 - **Checks:** `docs/compatibility.md` gains checks on the real mat:
   - square up on the wall five times, from different angles, and measure the distance and angle
     each time;

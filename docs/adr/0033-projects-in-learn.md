@@ -3,9 +3,14 @@
 - Status: **Accepted** 2026-12-16, with every recommended option (D1 A, D2 A, D3 A, D4 A, D5 A,
   D6 A for episode 1 and C as the rule, D7 A, D8 A, D9 A). The maintainer, after the mockup:
   "รับตามที่แนะนำ" (accepted as recommended). Being built as roadmap milestone 20, steps 20a to
-  20d: ➡️ 20a and 20b built 2026-12-16, together ("As built (20a and 20b)", under Steps); 20c the
-  same day (ADR 0034, "As built"; the video's id goes on the list once it is public), and 20d
-  (the Docs' Learn page, `scripts/e2e/learn_projects.py`). Proposed the same day, for the maintainer to decide D1 to D9. Written on the
+  20d: ➡️ 20a and 20b built 2026-12-16, together (PR #258, "As built (20a and 20b)", under
+  Steps); 20c the same day (PR #259, ADR 0034, "As built"; the video's id goes on the list once
+  it is public), and 20d (PR #260: the Docs' Learn page, `scripts/e2e/learn_projects.py`).
+  ➡️ Project 2, "Don't hit the car ahead", built 2026-12-19: its robot (PR #301, "As built:
+  project 2's robot") and its levels (PR #302, "As built: project 2's levels"); one robot is
+  enough since 2026-12-20 (PR #303, "One robot is enough", under its levels). ➡️ Project 3,
+  "Where am I?", built 2026-12-20 on the claw robot as it is (PR #304, "As built: project 3's
+  levels"). Proposed the same day, for the maintainer to decide D1 to D9. Written on the
   maintainer's accepted plan for a second YouTube series, the "tech clips" (2026-12-15: "อ่านแล้ว
   ok เลย", "read it, OK"), whose decision 3 says: "The levels: a Projects place in Learn. Its ADR
   comes next." A static mockup of the recommended options (the Learn map, a project's page and a
@@ -61,6 +66,10 @@ of 2026-12-13: "no obstacle = any route passes; to force a route add obstacles o
 | 4 Mind the gap    | a challenge: the line breaks for a short stretch, and the robot carries on across the gap | the gap moves between versions                          |
 
 ## What the code does today
+
+➡️ As of 2026-12-16, before step 20a. What 20a changed (`ALL_LEVELS`, `placeOf`, the level pages
+and the sitemap over every level) is under "As built (20a and 20b)"; the third course robot,
+`'cruise'`, under "As built: project 2's robot".
 
 - **The course is one list of units.** `UNITS` in `src/lib/learn/course.ts` holds the 18 units,
   0 to 17, and `LEVELS` is all their levels in order: 180. `levelById`, `unitOf` (which assumes
@@ -200,7 +209,8 @@ of 2026-12-13: "no obstacle = any route passes; to force a route add obstacles o
   - **C. The rule: each project names one of the course's robots** (`Level.robot`, already there).
     A new kind is added only when a project needs a sensor the course robots lack: episode 2,
     "don't hit the car ahead", needs a distance sensor looking forward, and the parking robot's
-    looks back.
+    looks back. ➡️ Added 2026-12-19, as the maintainer decided for episode 2: the third course
+    robot, `'cruise'` (see "As built: project 2's robot", under Steps).
 - **D7. The real robot.** _Recommended: A._
   - **A. Each project ends with a guide level, "… for real"**, as the course's real-robot guides
     do. Build or check the robot (unit 0's steps), lay a line of black tape, run the challenge's
@@ -336,11 +346,240 @@ version of each level's mat; numbers the episode's script can quote, written als
   90 crosses it with gains of 1 to 2 (0.8 loses the line after the right bend); with 85 or 95 in
   place of 90, 1.2 to 1.5 pass.
 
+### As built: project 2's robot (2026-12-19)
+
+Episode 2, "Don't hit the car ahead", needs a distance sensor looking forward (D6 C). The
+maintainer decided on 2026-12-19, as recommended: **a third course robot, the claw robot with the
+distance sensor at its front**, as unit 12's parking robot is the claw robot with the sensor at its
+back.
+
+- **The model:** `src/lib/ldraw/fixtures/claw-bot-cruise.ldr`, claw-bot.ldr line for line, then
+  one build step of three parts: two pins into the claw motor's left side at its front end, one
+  above the other, and the distance sensor on them by the two holes of its right side, looking
+  forward, its cable in port F. The claw motor's left face has four free holes there (two rows of
+  two), and the sensor's side holes are 40 LDU (16 mm) apart, one above the other, as that face's
+  are. The site serves it at `/vendor/learn/claw-bot-cruise.ldr` (`scripts/vendor-assets.mjs`).
+- **In code:** `CourseRobotKind` is `'claw' | 'parking' | 'cruise'`, and a project level says
+  `robot: 'cruise'` (`course-robot.ts`, `CRUISE_ROBOT_URL`). It is read the right way round
+  (`turned: false`): its distance sensor looks where its colour sensors are.
+- **The port is F, as the parking sensor's.** `readCourseRobot` gives any distance sensor
+  `COURSE_PORTS.distance`, F, and a robot has one distance sensor, at its back or at its front, so
+  the blocks that name F (unit 12's, and the toolbox's `newSensorPort`) work on either, and F
+  clashes with none of the course's ports (B and A the wheels, E the claw, C and D the colour
+  sensors).
+- **Where the sensor sits:** its eyes 91.6 mm ahead of the wheels' axle, at the robot's front
+  (the claw's fingertips reach as far), 32 mm left of the middle and 84 mm up; the sensor itself
+  from 4 mm to 60 mm left of the middle, 72 to 96 mm up. Seen from above the robot's outline is the
+  claw robot's (−92 to 91.6 mm along, ±63 mm across), so what the sensor reads is the gap ahead of
+  the robot's front.
+- **Checked** (`src/lib/ldraw/cruise-build.test.ts`, by the LDraw library's holes as
+  `parking-build.test.ts` and `claw-build.test.ts` check theirs): the file is claw-bot.ldr plus
+  that step; the sensor is held on two pins, each half in the claw motor and half in the sensor,
+  one above the other, so it cannot swing; it touches no other part; nothing of the robot, and
+  neither finger anywhere in the claw motor's turn from −60° to 60° (wide open to closed on
+  nothing), is inside a cone of 30° each way ahead of its eyes (an estimate on the wide side:
+  LEGO publishes no beam width; the fingers are 8 to 16 mm up, the eyes 84 mm); and the robot
+  still stands on its wheels and its ball caster. The sensor's 34 g move the robot's weight
+  forward, from 20.4 mm behind the axle to 13.8 mm (506 g in all), and a stop tips it forward onto
+  the claw's fingers only when slowing faster than about 2.5 m/s², 3.4 times the drive base's own
+  733 mm/s² (the claw robot's was 3.8 m/s²).
+- **Not checked on a real robot.** The sensor's height (84 mm) sees a box or another claw robot
+  (its hub's back is 64 to 96 mm up), but not something lower than about 70 mm. A real `brake()`
+  from full speed may stop faster than 2.5 m/s² and tip the robot forward onto its fingers for a
+  moment: the reason, on the real robot too, to slow down before stopping.
+- ADR 0022's unit 12 (2026-12-05) said the claw robot had "no free place for a sensor in front";
+  the claw robot as it is now (its claw rebuilt from the SPIKE Prime set's parts on 2026-12-17)
+  has one, above the claw.
+
+### As built: project 2's levels (2026-12-19)
+
+Episode 2, **"Don't hit the car ahead"**, as the maintainer approved its script on 2026-12-19: a
+car's radar measures the gap to the car ahead; the faster it goes, the further it needs to stop;
+adaptive cruise control slows down to keep the gap; emergency braking. The small version: the
+robot's distance sensor sets its speed by the gap, with the gain in a variable, as project 1 set
+the steering by how far off the line it was. Project 2 is `adaptive-cruise`
+(`/learn/projects/adaptive-cruise`, `src/lib/learn/projects/adaptive-cruise.ts`), its levels
+`cruise-1` to `cruise-5`, P2-1 to P2-5, on the cruise robot ("As built: project 2's robot",
+above), in English and Thai (`texts/th/adaptive-cruise.json`), with their pictures, held to every
+rule a course level is (D5).
+
+**Two goals of the project's own** (`src/lib/learn/level.ts`, checked in `check.ts`, unit tests
+in `follow.test.ts`). Without them no goal told a program that drives up and stops at once from one
+that slows down, nor a robot that keeps up from one left behind:
+
+- **`stop-gently`** (`{ kind: 'stop-gently', mmS: 60 }`): each time the robot stopped, and when its
+  program ended while it moved, it was going no faster than 60 mm/s, the fastest of its frames in
+  the 40 ms before (`stopsOf`). The simulated robot's stop, brake and hold stop it at once
+  (`src/lib/sim/engine.ts`), and a program's end does too, so a robot that drives on until it is
+  close "stops hard" and fails, saying when and from how fast; a speed change by "start moving" is
+  limited to the drive base's 733 mm/s², and a drive of so many millimetres slows down to its end,
+  so both stop gently. 60 mm/s is about 12 % of the robot's top speed (489 mm/s); "set movement
+  speed" never goes below 5 % (24 mm/s, `src/lib/robots/drive-program.ts`), the speed a robot
+  creeps up at when it slows by the gap.
+- **`keep-gap`** (`{ kind: 'keep-gap', maxMm: 200 }`), a team goal as "the robots never touch" is
+  ([ADR 0026](0026-two-robots.md) D6): robot A never touches robot B, and the gap between their
+  outlines, robot A's frames set beside robot B's at the same time, is never more than 200 mm
+  (`widestGap`, with `gapBetween` in `src/lib/geometry/rect.ts`). It says "Robot A ran into robot B
+  at …" or "Robot A fell … behind robot B at …". Made levels cannot have either goal (their maker
+  offers neither).
+
+**No change to the simulation.** The other robot was already solid to a robot's distance sensor
+(`src/lib/sim/team.ts`), and robot B's changing speed and stops come from its own program reading
+the mat: a red stripe, the red light, where it stops for 2 s, and a blue parking space, at other
+places on each version of the mat. A version cannot move robot B's start (`Level.partner.start` is
+one for every version), and needs not.
+
+| Level                      | Kind      | Versions of the mat                                                                                                   | Time | Best                  | Goals                                                           | Solution                                                                                                                                                                                       |
+| -------------------------- | --------- | --------------------------------------------------------------------------------------------------------------------- | ---- | --------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P2-1 Stop before it        | build     | a parked car (a box 200 × 140 × 120 mm) 758 mm ahead of the robot's front, or 458                                     | 30 s | 4                     | stop 40 to 140 mm behind it; never bump                         | start moving, wait until closer than 100 mm, stop moving                                                                                                                                       |
+| P2-2 Slow down smoothly    | build     | the car 1058 mm ahead, or 558                                                                                         | 5 s  | 9                     | stop 40 to 64 mm behind it; never bump; stop-gently; × and gain | set gain 0.5; repeat until closer than 60 mm: set movement speed ((distance − 60) × gain) %, start moving                                                                                      |
+| P2-3 Follow the car ahead  | build     | the red light 700 mm along the mat and the parking space 1250, or 950 and 1350; robot A starts at 150, robot B at 450 | 12 s | 15 (11 + robot B's 4) | keep-gap 200 mm; stop-gently; × and gain                        | set gain 0.5; repeat forever: if closer than 60 mm: stop moving, else: set the speed by the gap, start moving                                                                                  |
+| P2-4 Lane and gap together | challenge | a line bending left or right (600 mm radius, 45°), robot B following it and parking on blue                           | 12 s | 20 (14 + robot B's 6) | keep-gap; stop-gently; "at the same time", × and gain           | set gain 0.5; at the same time, until the first one finishes: repeat until closer than 60 mm: set the speed by the gap; and repeat forever: start moving, steering ((C reflection − 50) × 1.2) |
+| P2-5 Keep the gap for real | guide     | (P2-2's first mat)                                                                                                    |      |                       |                                                                 | the build step, a real box, P2-2's program on the hub, P2-3's robot A program behind a box pulled by hand (2026-12-20, below), other gains                                                     |
+
+Robot B's programs, which the levels give and count: P2-3, move until C sees red, wait 2 s, set
+movement speed to 25 %, move until C sees blue (it drives at 40 % to the light, 25 % after it);
+P2-4, repeat until C sees blue: start moving, steering ((C reflection − 50) × 1.2), project 1's
+follower at 40 %.
+
+- **P2-4 asks for "at the same time"** (a `uses` goal, as P1-2 asks for × and gain): the same two
+  jobs in one loop pass every other goal in two blocks fewer, but the episode's beat is "keep the
+  lane and the gap at the same time", two jobs as a car's two systems do, and unit 14's block makes
+  it so. One place only sets the speed, the other calls "start moving, steering", which drives at
+  the speed set, so the two never fight over the motors.
+- **Its sensor and the bend.** The distance sensor looks straight ahead from 32 mm left of the
+  middle, so on a bend it can look past the car ahead, as a car's radar can, and the robot speeds
+  up. A gentle bend (600 mm radius, 45°) keeps robot B in its view most of the way.
+
+**The trial in the simulation** (2026-12-19; each program run on every version of each level's mat;
+written also in `adaptive-cruise.ts`; numbers the episode's script can quote). The robot's top
+speed is 489 mm/s; the drive base slows at 733 mm/s², so from top speed it needs 163 mm to stop
+smoothly:
+
+- **P2-1**, "wait until closer than 100 mm", then stop: the robot's front stops 96 to 99 mm from
+  the car, whatever its speed (20 %, 40 % as it starts, 70 %, 100 %: 97, 195, 342 and 489 mm/s),
+  and always from that speed: in a car, a hard stop. It takes 3.5 s to the far car, 2.0 s to the
+  near one. "closer than 50 mm" passes too (47 to 49 mm); 150 mm stops 8 to 9 mm before the
+  place to stop in begins. A drive of a fixed 662 mm fits the first version and runs into the nearer car.
+- **P2-2**, speed (distance − 60) × gain until closer than 60 mm, within 5 s: **0.25 to 0.6 pass**,
+  the front 59.3 to 59.5 mm from the car, every stop from 24 mm/s. 0.5 (used) takes 3.5 s to the
+  far car and 2.5 s to the near one; 0.25, 4.9 s and 3.9 s; 0.3, 4.5 s and 3.4 s; 0.4, 3.9 s and
+  2.9 s; 0.6, 2.8 s and 1.8 s. **Too small:** 0.2 is still creeping up when the time is up, 71 mm
+  from the car (it would arrive at 5.5 s); 0.1, 162 mm from it. **Too big: it stops hard**, at 0.7
+  from 216 mm/s, 0.8 from 271, 1 from 336, 2 from 443. The robot drives at full speed until the gap
+  is 60 + 100 ÷ gain mm (260 mm at 0.5, 160 mm at 1), and from 489 mm/s it needs 163 mm to slow
+  down: the bigger the gain, the later it starts and the faster it still goes when it must stop.
+  P2-1's program (at 60 mm) stops hard from 195 mm/s; a crawl at 10 % is still 82 cm from the car
+  at 5 s; "repeat forever" with no stop creeps into the car at 24 mm/s.
+- **P2-3**, with robot B: with 0.5 robot A stops gently behind robot B at the red light (2.6 s on
+  the first version, 3.9 s on the second) and behind it parked (9.0 s), its widest gap 139 and
+  140 mm; robot B parks at 7.9 s. **0.3 to 1.5 pass.** Too small, it falls behind: 0.25 by 22 cm
+  on the second version, 0.2 by 21 and 25 cm, 0.15 by 23 and 29 cm. Too big, it stops hard: 2 from
+  109 and 113 mm/s, 3 from 203 and 141. "wait until closer than 60 mm", then stop, stops hard from
+  195 mm/s behind the red light and is left 61 and 46 cm behind; P2-2's program, which also ends
+  at the first stop, is left as far behind; stop-and-go at a fixed 40 % keeps the gap (117 mm) but
+  stops hard from 195 mm/s; the speed by the gap with no stop creeps into robot B at 11.5 s.
+- **P2-4**, robot B following the line: with 0.5 robot A stops at 6.5 s (bending left) and 6.2 s
+  (bending right), its widest gap 138 mm. **0.3 to 1.5 pass** (0.3: 7.4 s and 6.2 s, widest 180
+  and 178 mm; 1.5: 5.3 s). 0.2 falls 23 and 22 cm behind; 2 stops hard from 62 and 86 mm/s.
+  Project 1's follower alone runs into robot B at 5.7 s; P2-2's program, which does not steer,
+  runs into it where the line bends right and stops hard from 489 mm/s where it bends left; a
+  follower that steers only left (the blind program) runs into robot B where the line bends right.
+
+**Not tested on a real robot or hub.** On the real robot the gains will differ (the sensor's
+readings, its rate, the floor), "stop" brakes in a short distance rather than at once, and a hard
+stop from full speed may tip the robot forward onto its claw (it tips at about 2.5 m/s², "As
+built: project 2's robot"). P2-5 says so, and `docs/compatibility.md` has the checks (67 to 69).
+The video's link stays "The video is coming" until episode 2 is public (ADR 0034).
+
+**One robot is enough (2026-12-20, the maintainer's ask: few people own two SPIKE Prime hubs).**
+The levels and the simulation were already so; only the words changed. On the screen robot B is
+the car ahead; for real, the car ahead is a light box at least 10 cm tall, pulled slowly by hand.
+The project's What you need says one SPIKE Prime set is enough and no second robot is needed;
+P2-5's story says the same and asks for a box with a flat, hard side facing the sensor; and P2-5
+gained a step after P2-2's box: on P2-3's page, robot A picked, On the real robot hands robot A's
+program over to the Blocks page with the cruise robot (the level page's `toRealRobot`: the
+program the editor shows, with `teamGenerate('A')`, whose radio is set up only when a program
+uses the Messages blocks, which P2-3's does not); pull the box slowly away, held on top or from
+its far side, never between it and the robot, then hold it still: does the robot follow, and stop
+gently behind it again? A string tied to the box makes the pull steadier. Its goal covers both
+runs. `docs/compatibility.md` check 69 says the same.
+
+### As built: project 3's levels (2026-12-20)
+
+Episode 3, **"Where am I?"**, from the season plan accepted on 2026-12-15: GPS fails indoors (a
+tunnel, an underground car park); wheels and a gyro count the way; the error grows; a landmark
+puts it right. The maintainer asked for it on 2026-12-20 as the next long clip. The small
+version is [ADR 0027](0027-navigation.md)'s "Where am I" blocks: the navigator counts the
+robot's way, the robots of the mat's versions drift as real ones do (`Trial.drift`), and a black
+line whose place the program knows puts the count right. Project 3 is `where-am-i`
+(`/learn/projects/where-am-i`, `src/lib/learn/projects/where-am-i.ts`), its levels `tunnel-1` to
+`tunnel-5`, P3-1 to P3-5 (`where-1` to `where-7` are unit 17's), in English and Thai
+(`texts/th/where-am-i.json`), with their pictures, held to every rule a course level is (D5).
+
+- **One robot, as it is**: the course's claw robot (D6 A), its colour sensors C and D looking
+  down, which the navigator watches for lines; the claw is not used. For real: one SPIKE Prime
+  set, black tape, and about 2.5 metres of light floor or white card.
+- **No new goal and no change to the simulation**: `robot-in`, `no-bump` and P3-1's `uses` (the
+  "where I am" block). The tunnels are walls (solid objects, `no-bump`), so the way through them
+  is the only way; after them, any way that reaches the place passes.
+- **The robots.** The claw robot's drift was never measured, so a level's robot is drawn from the
+  typical 10 mm per metre and 2° per 90° (ADR 0027, 17a). With the gyro, which the navigator turns
+  on, almost all that is left is the distance: the robot moves (1 + a) times as far as its wheels
+  say. The seeds were chosen from the first 400: robot 1, seed 26 (a −0.05 %, nearly exact);
+  robot 2, seed 183 (a −2.53 %); robot 3, seed 220 (a +2.78 %). Two or three times the typical
+  spread: unlucky robots, not impossible ones (a 56 mm wheel 1.5 mm off).
+- **The map's words**: `idea.ts` now names a navigator level's idea, "landmark" for a solution
+  with "a line at", "where am I" for one with the other "Where am I" blocks (after "claw"), for
+  unit 17's levels too, which said "move and turn" before.
+
+| Level                         | Kind      | Versions of the mat                                                                                                                                         | Time | Best | Goals                              | Solution                                                                                      |
+| ----------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ---- | ---------------------------------- | --------------------------------------------------------------------------------------------- |
+| P3-1 Count the way            | build     | a tunnel from x 350 to 1250, the exit from x 1300 to 1480; an exact robot                                                                                   | 30 s | 6    | in the exit; no bump; "where I am" | keep track (given); start moving; wait until where I am: x > 1380; stop moving                |
+| P3-2 The error grows          | fix       | a tunnel from x 350 to 2050, a barrier at x 2290, the waiting area from x 1950 to 2200; robots 1 to 3                                                       | 30 s | 6    | in the waiting area; no bump       | the given program counts to x > 2180 (right up to the barrier); counting to x > 2080 passes   |
+| P3-3 A landmark puts it right | build     | the same tunnel with a line across it at x 1800, the charging spot 60 mm long at x 2150; robots 1 to 3                                                      | 30 s | 7    | on the spot; no bump               | keep track; a line at x = 1800; start moving; wait until where I am: x > 2150; stop moving    |
+| P3-4 Into the car park        | challenge | a tunnel (no line) along y 200 to x 1950, then lines at x 2050 and y 350, a bay 60 mm each way at (2150, 760); robot 1, robot 2 put down 45 mm low, robot 3 | 30 s | 5    | in the bay; no bump                | keep track; a line at x = 2050; a line at y = 350; drive to (2150, 200); drive to (2150, 760) |
+| P3-5 Find your way for real   | guide     | (P3-3's mat)                                                                                                                                                |      |      |                                    | tape at 1650 mm and a paper square at 2000 mm; P3-3 on the hub, without and with its line     |
+
+**The trial in the simulation** (2026-12-20; each program run on every version of each level's
+mat; written also in `where-am-i.ts`; numbers the episode's script can quote). The robot drives
+at the drive base's own speed, about 195 mm/s; "wait until" looks every 10 ms, so a robot stops
+about 7 mm past its x:
+
+- **P3-1**: counting to x > 1380, the robot stops at x 1387, in the exit, at 6.5 s.
+- **P3-2**, the error grows: the given program counts to x > 2180, about 20 mm before the barrier
+  for an exact robot. Robot 1 stops at x 2188; robot 2 at x 2137, **51 mm short of where it
+  thinks it is** after about 2 metres; robot 3 runs into the barrier: it would have gone about
+  **56 mm past its count**. Leaving room passes: counting to x > 2000 up to x > 2120 stops all
+  three in the waiting area (robot 2 at x 1960 to 2074, robot 3 at x 2059 to 2179); x > 2140
+  runs robot 3 into the barrier. With 2080 (used): x 2088, 2040 and 2143, robot 3's front 55 mm
+  from the barrier, in 10.1 s.
+- **P3-3**, a landmark: counting alone to x > 2150, robot 2 stops at x 2103, 17 mm short of the
+  charging spot, and robot 3 runs into the barrier. With "a line at x = 1800" each sensor's
+  crossing puts the count right, by −1 mm (robot 1), **−42 mm** (robot 2) and **+45 mm** (robot
+  3), and the robots stop at x 2158, 2149 and 2167, all on the spot (x 2120 to 2180), in 10.2 to
+  10.7 s; counting to 2140 or 2160 passes too. "drive to" is not offered here: after a correction
+  that puts the count forward, it first drives the distance it planned, so robot 3 runs into the
+  barrier before it turns back.
+- **P3-4**, the car park: counting alone, robot 2 put down low stops 35 mm from the bay (x 2100,
+  y 701) and robot 3 26 mm from it (x 2206). The line at x alone (the naive program) leaves robot
+  2 put down low 29 mm below the bay. With both lines, the corrections are −49 mm (x) and −46 mm
+  (y) for robot 2 put down low and +51 mm (x) and +7 mm (y) for robot 3, and all three park, in
+  14.5 to 16.3 s. Robot 3, put forward by the line at x, drives past the corner and turns back
+  to it, as "drive to" does after such a correction (ADR 0027, 17b).
+
+**Not tested on a real robot.** A real robot's error is its own; P3-5 has the child measure it
+over 2 metres, without the line and with it, and `docs/compatibility.md` has the checks (70 to
+72), which build on ADR 0027's checks 40 to 42 (the gyro's heading, a line crossed at speed,
+"drive to"). The video's link stays "The video is coming" until episode 3 is public (ADR 0034).
+
 ## How it fits together
 
     src/lib/learn/projects.ts            Project, PROJECTS in order, ALL_LEVELS, a level's place
-    src/lib/learn/projects/<name>.ts     a project's words and levels (lane-keeping.ts first)
+    src/lib/learn/projects/<name>.ts     a project's words and levels (lane-keeping.ts, adaptive-cruise.ts, where-am-i.ts)
     src/lib/learn/texts/th/<name>.json   its Thai: the project's words and its levels', by id
+    src/lib/learn/check.ts               project 2's goals: stop-gently (stopsOf), keep-gap (widestGap)
+    src/lib/ldraw/fixtures/claw-bot-cruise.ldr  project 2's robot, checked by cruise-build.test.ts
     src/app/(studio)/learn/projects/     /learn/projects and /learn/projects/[project]
     src/components/learn/ProjectRow.tsx  a project on the map
     src/components/learn/ProjectPage.tsx a project's page
@@ -360,7 +599,7 @@ version of each level's mat; numbers the episode's script can quote, written als
 - A made level's guide may link to a project's page and levels once `GUIDE_PAGES` (made from
   `LEVELS` today) lists them too. D16's "one of MatPilot's own pages" covers them, so ADR 0023
   needs no change for that. As with any new page, a page loaded before refuses a file that links
-  to one.
+  to one. ➡️ Done in 20a: `GUIDE_PAGES` (`own-guide.ts`) reads `ALL_LEVELS` and `PROJECTS`.
 - Each project adds a page, about five levels' pages and their pictures (about 4 KB each today)
   to the site and its offline copy. The videos stay on YouTube (ADR 0032 D5, ADR 0034).
 - Every new project is ongoing work: levels, Thai words, pictures and tests. That is what keeps a

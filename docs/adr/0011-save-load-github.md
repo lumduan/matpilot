@@ -1,7 +1,10 @@
 # ADR 0011: Undo and redo, Save and Load, and programs on GitHub
 
-- Status: Accepted
+- Status: Accepted. ➡️ Built 2026-11-06 (PR #16: `src/lib/github/`, `program-file.ts`); the
+  folder-limit notice 2026-12-04 (PR #133)
 - Extended by: [ADR 0016](0016-robots-and-mats.md) (amendment of 2026-11-07): the same GitHub setup also saves and loads robots and mats, in the same folder
+- ➡️ Extended again by [ADR 0023](0023-make-your-own-level.md) (2026-12-04): levels made on the
+  Learn pages go in the same folder too
 - Date: 2026-11-06
 - Amends: the "no runtime requests to third-party origins" rule ([CLAUDE.md](../../CLAUDE.md) hard
   constraint 3), for one origin, only when the user asks.
@@ -69,7 +72,8 @@ Facts checked on 2026-11-06:
 
 1. **Undo and redo buttons** float over the top right of the blocks, 44 px across for small
    fingers, and are disabled when there is nothing to undo or redo. The keyboard shortcuts stay
-   Blockly's.
+   Blockly's. ➡️ Under 900 px wide they sit at the bottom right, beside Blockly's bin, since
+   2026-12-06 (PR #166).
 2. **Opening a program, and Start over, are one undo step each.** The blocks are replaced with
    `recordUndo` in one event group.
    ➡️ **Replaced on 2026-11-06 by [ADR 0013](0013-block-tabs.md), decision 7:** with tabs, these
@@ -81,7 +85,9 @@ Facts checked on 2026-11-06:
      and shows a message.
    - After loading, "when the program starts" is scrolled into view if it is out of view.
 3. **The program file is JSON**, named `<program name>.matpilot.json` (➡️ version 2, with tabs,
-   since 2026-11-06: [ADR 0013](0013-block-tabs.md), decision 8; version 1 files still open):
+   since 2026-11-06: [ADR 0013](0013-block-tabs.md), decision 8; version 1 files still open;
+   ➡️ version 3, with the program's robot, since 2026-11-07: [ADR 0016](0016-robots-and-mats.md),
+   D4; a program with no robot is still written as version 2):
    `format: "matpilot-blocks"`, `version: 1`, `name`, `savedBy`, `savedAt`, `python` (the
    generated code as a list of lines, so it reads well on GitHub; ignored when loading), and
    `workspace` (Blockly's serialization).
@@ -125,6 +131,10 @@ Facts checked on 2026-11-06:
      `'unsafe-inline'`, `'wasm-unsafe-eval'`, `data:` in `img-src`, or `https://api.github.com` in
      `connect-src`.
    - Scripts, styles, fonts and images still come only from this site.
+   - ➡️ **Widened later, each by its own ADR:** the AI helper's providers in `connect-src`
+     ([ADR 0015](0015-ai-helper.md), 2026-11-07) and `blob:` in `media-src` for the page's own
+     lesson clips ([ADR 0030](0030-lesson-videos.md) D10, 2026-12-18). The policy is written once
+     in `src/lib/csp.ts`, and `verify-export.mjs` allows exactly those sources.
 10. **Ctrl+S / ⌘S opens Save and Ctrl+O / ⌘O opens Load** on `/blocks`, as in other editors.
 
 ## Consequences
@@ -132,7 +142,8 @@ Facts checked on 2026-11-06:
 - **The privacy promise changes, narrowly.** "Sends nothing to any server" becomes "sends nothing
   to any server, except to GitHub when you save or load a program there". The site footer, the
   `/blocks` introduction, README, CLAUDE.md, CONTRIBUTING.md, SECURITY.md and the architecture page
-  now say so.
+  now say so. ➡️ Widened again the next day by [ADR 0015](0015-ai-helper.md): the AI helper's
+  provider, once an adult turns the helper on.
 - **A team can share programs with history.** Each save is a commit naming who saved it, and
   github.com shows every version. MatPilot itself shows no history and does no merging; two
   versions of one program are kept side by side instead ("<name> 2").

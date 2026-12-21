@@ -5,6 +5,9 @@
   it, OK") the same day. The questions under "Open, for the maintainer" stay open for ADR 0030.
   ➡️ [ADR 0030](0030-lesson-videos.md), proposed and accepted 2026-12-18, keeps them open (its D8 B and open
   point 2).
+  ➡️ Its open point 2 was then built the same day for the lesson clips: a clip is kept on the
+  device on request, by the page, not the service worker (ADR 0030 D8, the maintainer's). For the
+  long videos on YouTube the question stays open.
   ➡️ **Switched 2026-12-15, 21:30 ICT:** matpilot.org is served by Pages (D4 step 2).
   ➡️ **Amended 2026-12-17, D6:** a dev site, https://dev.matpilot.pages.dev, comes before
   production; the maintainer chose it ("เอาแบบนี้", "this way"), and no dev site by IP.
@@ -214,7 +217,8 @@ site on Cloudflare Pages ("เอาแบบนี้", "this way") over one se
   Pages sends `X-Robots-Tag: noindex` on *.pages.dev by itself but not on a custom domain, so
   `_headers` adds it for dev.matpilot.org only (`src/lib/hosting/headers.ts`, `DEV_SITE_HOST`).
 - The Pages project's production branch stays `main`. `dev.matpilot.org` could point at the dev site
-  later; that is a step in Cloudflare's dashboard, the maintainer's.
+  later; that is a step in Cloudflare's dashboard, the maintainer's. ➡️ **Done 2026-12-18** (the
+  point above; its `noindex` rule, PR #282).
 
 ## Open, for the maintainer
 
@@ -242,7 +246,9 @@ are suggested for ADR 0030:
 
 ➡️ [ADR 0030](0030-lesson-videos.md) (accepted 2026-12-18) is about the lesson clips, which are
 under 25 MiB and served by Pages; it takes neither way for them yet (its D8), and keeps way A as its
-open point 2.
+open point 2. ➡️ Changed the same day: its D8, the maintainer's, keeps a whole clip on the device
+on request, saved by the page in a cache of its own, not by the service worker (its open point 2,
+built). The long videos on YouTube are still open.
 
 **Linking a made level to a video.** The maintainer's plan is to link a technology clip to special
 Learn levels made with Make your own level, then to building the car with SPIKE Prime and
@@ -260,17 +266,20 @@ D16 for made levels ([ADR 0034](0034-links-to-our-own-videos.md)).
 - Pages load faster away from home: Cloudflare keeps every file near the visitor and compresses
   it, which also eases review items P1/P8 (264 LDraw files per level).
 - A merge goes live a minute or two after CI. A mistake is taken back in seconds. Every pull
-  request can be tried on a phone first.
+  request can be tried on a phone first. ➡️ Since D6 (2026-12-17) a merge to `dev` goes to the
+  dev site, and `main` goes live only on the maintainer's OK.
 - MatPilot depends on Cloudflare a little more: it already gives the domain, its TLS and HSTS, and
   now it serves the files too. The folder still deploys to any static host (ADR 0002), so leaving
   stays possible.
 - A Cloudflare token is kept in GitHub's secrets, limited to deploying Pages.
 - The CSP header moves from nginx's file to `_headers`, kept equal to `csp.ts` by a test as before.
+  ➡️ As built (D3): `_headers` is made from nginx's file, which stays the one source.
 - The hard constraints do not change: a static export, no server, no requests to other origins.
 
 ## Steps
 
-1. This ADR is read, and accepted or changed, by the maintainer.
+1. This ADR is read, and accepted or changed, by the maintainer. ➡️ **Accepted 2026-12-15**
+   (PR #249).
 2. `out/_headers` from `csp.ts`, with its test and `verify-export`'s check. ➡️ **Built
    2026-12-15** (check 8).
 3. The maintainer makes the token and the two secrets. ➡️ **Done 2026-12-15:** a token that can
@@ -299,9 +308,13 @@ D16 for made levels ([ADR 0034](0034-links-to-our-own-videos.md)).
    were checked from the home server at 11:36.
 6. A week later: the home server's copy becomes the test copy only. `CLAUDE.md`, the README,
    `docs/architecture.md` and the roadmap say where the site lives and how it deploys.
+   ➡️ Not yet done as a step on 2026-12-21 (the week ends 2026-12-22).
 7. D6, the dev site (2026-12-17):
    - CI deploys a push to `dev` to https://dev.matpilot.pages.dev;
    - the branch `dev` is made from `main`;
    - work's pull requests target `dev`;
    - `dev` goes into `main` on the maintainer's OK.
    - `CLAUDE.md` says so.
+
+   ➡️ **Built 2026-12-17** (PR #268: `.github/workflows/ci.yml`, `CLAUDE.md`, `CONTRIBUTING.md`);
+   `dev` has gone into `main` by release pull requests since (the first, PR #271, 2026-12-18).

@@ -9,6 +9,7 @@ import { newRobot } from '../robots/profile';
 import {
   COURSE_MOVING,
   COURSE_ROBOT_FILE,
+  CRUISE_ROBOT_FILE,
   PARKING_ROBOT_FILE,
   courseClawMoving,
 } from './course-robot';
@@ -55,11 +56,13 @@ describe('the claw’s moving parts, filled in for MatPilot’s claw robot (2026
     expect(robot.model?.moving).toEqual(moving);
   });
 
-  it('are filled in for the parking robot, which is the claw robot with one more sensor', () => {
-    const { model, found } = opened(fixture(PARKING_ROBOT_FILE), PARKING_ROBOT_FILE);
-    expect(courseClawMoving(model, found, 'E')).toEqual(
-      COURSE_MOVING.map((part) => ({ ...part, port: 'E' })),
-    );
+  it('are filled in for the parking and cruise robots, the claw robot with one more sensor', () => {
+    for (const file of [PARKING_ROBOT_FILE, CRUISE_ROBOT_FILE]) {
+      const { model, found } = opened(fixture(file), file);
+      expect(courseClawMoving(model, found, 'E')).toEqual(
+        COURSE_MOVING.map((part) => ({ ...part, port: 'E' })),
+      );
+    }
   });
 
   it('are not filled in for another model', () => {

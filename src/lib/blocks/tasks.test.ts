@@ -1,6 +1,7 @@
 /**
  * "at the same time" (ADR 0025, step 15b): its Python, the program's async mode (D2), the motors
- * a place cut short stops (D4), the same motor in two places (D3), and runs on the mat, where
+ * a place cut short stops (D4), the same motor in two places (D3; a place that only sets the
+ * movement speed does not move the robot, D3 as amended 2026-12-21), and runs on the mat, where
  * both places move at once.
  */
 import * as Blockly from 'blockly/core';
@@ -85,6 +86,35 @@ const waitSeconds = (seconds: number): State => ({
   type: 'mp_wait_seconds',
   inputs: { SECONDS: num(seconds) },
 });
+const value = (block: State) => ({ ...num(0), block });
+const arithmetic = (op: string, a: State, b: number): State => ({
+  type: 'math_arithmetic',
+  fields: { OP: op },
+  inputs: { A: value(a), B: num(b) },
+});
+/** "set movement speed to ⟨percent⟩ %". */
+const setSpeed = (percent: number | State): State => ({
+  type: 'mp_move_speed',
+  inputs: { SPEED: typeof percent === 'number' ? num(percent) : value(percent) },
+});
+/** "start moving, steering ⟨steering⟩". */
+const startSteering = (steering: number | State): State => ({
+  type: 'mp_move_start_steering',
+  inputs: { STEERING: typeof steering === 'number' ? num(steering) : value(steering) },
+});
+const startMoving: State = { type: 'mp_move_start', fields: { DIRECTION: 'FORWARD' } };
+const stopMoving: State = { type: 'mp_move_stop' };
+const forever = (blocks: State[]): State => ({ type: 'mp_forever', inputs: { DO: place(blocks) } });
+const repeatUntil = (condition: State, blocks: State[]): State => ({
+  type: 'controls_whileUntil',
+  fields: { MODE: 'UNTIL' },
+  inputs: { BOOL: { block: condition }, DO: place(blocks) },
+});
+/** What "at the same time" with these places says (D3). */
+const warningsOf = (places: State[][], mode: 'ALL' | 'RACE' = 'ALL') =>
+  generate(program([together(places, mode)])).warnings.map((warning) => warning.message);
+const robotIn = (count: string) =>
+  `The robot moves in ${count} places at the same time: the later command takes over, and the other place goes on with its next block.`;
 
 beforeAll(() => registerBlocks());
 
@@ -182,6 +212,80 @@ finally:
     expect(problems).toEqual([]);
     expect(warnings.map((warning) => warning.message)).toEqual([
       'Motor C is in two places at the same time: the later command takes over, and the other place goes on with its next block.',
+    ]);
+  });
+
+  it('does not count a place that only sets the movement speed as moving the robot (D3)', async () => {
+    // Project 2's P2-4 ("Lane and gap together"): one place sets the speed by the gap until the
+    // car ahead is close, the other steers by the line again and again. "set movement speed" only
+    // changes the drive base's settings, which the other place's next "start moving" reads (the
+    // Pybricks facts in ./tasks.ts): nothing takes over, so the block says nothing.
+    const gap = arithmetic(
+      'MULTIPLY',
+      arithmetic('MINUS', { type: 'mp_sensor_distance', fields: { PORT: 'F' } }, 60),
+      0.5,
+    );
+    const closer = {
+      type: 'mp_sensor_closer',
+      fields: { PORT: 'F' },
+      inputs: { DISTANCE: num(60) },
+    };
+    const lane = arithmetic(
+      'MULTIPLY',
+      arithmetic('MINUS', { type: 'mp_sensor_reflection', fields: { PORT: 'C' } }, 50),
+      1.2,
+    );
+    const { code, problems, warnings } = generate(
+      program([
+        together(
+          [[repeatUntil(closer, [setSpeed(gap)])], [forever([startSteering(lane)])]],
+          'RACE',
+        ),
+      ]),
+    );
+    expect(problems).toEqual([]);
+    expect(warnings).toEqual([]);
+    // What a place cut short stops is as before (D4): both places still stop the robot.
+    expect(code).toContain(`    async def part_1():
+        try:
+            while not await distance_sensor_f.distance() < 60:
+                await wait(0)
+                set_movement_speed((await distance_sensor_f.distance() - 60) * 0.5)
+        except GeneratorExit:
+            robot.stop()
+            raise`);
+    expect(code).toContain(`    async def part_2():
+        try:
+            while True:
+                await wait(0)
+                drive_with_steering((await colour_sensor_c.reflection() - 50) * 1.2)
+        except GeneratorExit:
+            robot.stop()
+            raise`);
+    await expectCompiles(code);
+    // Nor with "wait for all", nor where both places only set the speed: neither moves the robot.
+    expect(warningsOf([[setSpeed(30)], [startSteering(0)]])).toEqual([]);
+    expect(warningsOf([[setSpeed(30)], [setSpeed(60)]])).toEqual([]);
+  });
+
+  it('still says so when two places drive, turn or stop the robot (D3)', () => {
+    const turn = { type: 'mp_move_turn', inputs: { ANGLE: num(90) } };
+    for (const places of [
+      [[move(300)], [startMoving]],
+      [[move(300)], [turn]],
+      [[startSteering(0)], [stopMoving]],
+      [[forever([startSteering(0)])], [waitSeconds(1), stopMoving]],
+      // A place that sets the speed and drives drives.
+      [[setSpeed(30), move(300)], [startSteering(10)]],
+      [[forever([setSpeed(30), startMoving])], [forever([startSteering(10)])]],
+    ]) {
+      expect(warningsOf(places)).toEqual([robotIn('two')]);
+      expect(warningsOf(places, 'RACE')).toEqual([robotIn('two')]);
+    }
+    // Counted by the places that drive: a place that only sets the speed is not one of them.
+    expect(warningsOf([[move(300)], [setSpeed(30)], [startMoving]])).toEqual([robotIn('two')]);
+    expect(warningsOf([[move(300)], [setSpeed(30), startMoving], [startSteering(5)]])).toEqual([
+      robotIn('3'),
     ]);
   });
 

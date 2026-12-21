@@ -10,6 +10,8 @@ import type { BlockState } from './program';
  * look for in the picture.
  */
 const IDEAS: readonly (readonly [readonly string[], string])[] = [
+  // Project 2 (ADR 0033): the speed worked out from the distance sensor's reading.
+  [['mp_sensor_distance'], 'speed by the gap'],
   // Projects (ADR 0033): steering by how far off, worked out from the reflection.
   [['math_arithmetic'], 'how far off'],
   [['mp_sensor_reflection'], 'reflection'],
@@ -18,6 +20,9 @@ const IDEAS: readonly (readonly [readonly string[], string])[] = [
   [['mp_at_once'], 'at the same time'],
   [['mp_ctrl_drive', 'mp_ctrl_motor'], 'controller'],
   [['mp_motor_run_until_stalled'], 'claw'],
+  // Where am I (ADR 0027, unit 17 and project 3): a line whose place is known, then the count.
+  [['mp_nav_line'], 'landmark'],
+  [['mp_nav_where', 'mp_nav_drive_to', 'mp_nav_start'], 'where am I'],
   [['variables_set', 'math_change'], 'variable'],
   [['mp_sensor_closer', 'mp_sensor_distance'], 'parking sensor'],
   [['mp_func_input'], 'block input'],
@@ -47,5 +52,8 @@ function blockTypes(blocks: readonly BlockState[]): Set<string> {
 /** The idea a level teaches, in two or three words, for its picture on the map. */
 export function levelIdea(level: Level): string {
   const types = blockTypes([...level.solution, ...(level.solutionDefines ?? level.defines ?? [])]);
-  return IDEAS.find(([names]) => names.some((name) => types.has(name)))?.[1] ?? 'move and turn';
+  const idea =
+    IDEAS.find(([names]) => names.some((name) => types.has(name)))?.[1] ?? 'move and turn';
+  // The cruise robot's distance sensor looks forward, not back as unit 12's parking sensor does.
+  return idea === 'parking sensor' && level.robot === 'cruise' ? 'distance sensor' : idea;
 }

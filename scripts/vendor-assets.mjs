@@ -131,13 +131,13 @@ console.log(
 
 const learnDir = join(vendorDir, 'learn');
 mkdirSync(learnDir, { recursive: true });
-// The course's robots (src/lib/learn/course-robot.ts): the claw robot, and unit 12's with the
-// parking sensor.
-for (const name of ['claw-bot.ldr', 'claw-bot-parking.ldr']) {
+// The course's robots (src/lib/learn/course-robot.ts): the claw robot, unit 12's with the
+// parking sensor, and project 2's with the distance sensor at its front (ADR 0033, D6 C).
+for (const name of ['claw-bot.ldr', 'claw-bot-parking.ldr', 'claw-bot-cruise.ldr']) {
   copyFileSync(join(root, 'src', 'lib', 'ldraw', 'fixtures', name), join(learnDir, name));
 }
 console.log(
-  'Copied public/vendor/learn/claw-bot.ldr and claw-bot-parking.ldr, the Learn course robots (ADR 0022).',
+  'Copied public/vendor/learn/claw-bot.ldr, claw-bot-parking.ldr and claw-bot-cruise.ldr, the Learn course robots (ADR 0022).',
 );
 // The claw robot's printable building guide (scripts/build-guides/README.md), which Learn level 0-2
 // and the Docs' Learn page link to (COURSE_GUIDE_URL).

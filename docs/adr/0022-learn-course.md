@@ -11,6 +11,14 @@
   - [ADR 0016](0016-robots-and-mats.md), running a program on a mat;
   - [ADR 0020](0020-physics-on-the-mat.md), parcels that are pushed, the claw, the run in 3D;
   - [ADR 0017](0017-lego-part-builder.md), the robot from its LEGO model.
+- Extended by:
+  - [ADR 0023](0023-make-your-own-level.md), levels made on the page (2026-12-04);
+  - [ADR 0028](0028-step-through-a-run.md), Step by step on a level (2026-12-08);
+  - [ADR 0029](0029-languages.md), the levels' words in Thai too (2026-12-12);
+  - [ADR 0031](0031-learners-and-keeping-work.md), Start at 1-1 and learners (2026-12-14);
+  - [ADR 0033](0033-projects-in-learn.md), Projects, counted apart from the course (2026-12-16);
+  - Watch how to pass (2026-12-17, PRs #270 and #272; `src/lib/learn/watch.ts`), in no ADR;
+  - [ADR 0030](0030-lesson-videos.md), a lesson clip on each unit's row of the map (2026-12-18).
 
 ## Context
 
@@ -46,6 +54,9 @@ They also asked for an emphasis on code through problem solving, "เช่น �
     like Blocks, Robots and Mats, and the top bar has Learn between Mats and Docs.
 - **D2. English.** "ใช้ภาษาอังกฤษได้ เพราะ code.org ก็เป็นอังกฤษเหมือนกันอยู่แล้ว" ("English is
   fine, because code.org is in English too"). The levels' words follow MatPilot's English rule.
+  ➡️ **Extended 2026-12-12 by [ADR 0029](0029-languages.md):** the site is in English and Thai;
+  every level's words have a Thai twin (`src/lib/learn/texts/th/`), English stays their source,
+  and the blocks start in English in every language.
 - **D3. WRO RoboMission Elementary** is the category the course leads to ("Elementary"). The
   last unit's mission will be in its style. The 2026 Elementary rules check (`src/lib/robots/rules.ts`)
   will be used there, and 2027's when they are published.
@@ -56,7 +67,9 @@ They also asked for an emphasis on code through problem solving, "เช่น �
   - It has the ports the levels' blocks name: left wheel B, right wheel A, claw E, colour sensors
     C (left) and D (right).
   - It is balanced, pinned, and has build steps, so a child who builds it from Studio has the
-    levels' robot.
+    levels' robot. ➡️ Rebuilt from the SPIKE Prime set's parts on 2026-12-17, with a printable
+    building guide; its ports are unchanged (ADR 0020, "The example robot from the SPIKE Prime
+    set").
   - The site serves the same file at `/vendor/learn/claw-bot.ldr` (copied by
     `scripts/vendor-assets.mjs`). The course and the tests read one file.
 - **D6. Problem solving, deliveries, and the 3D view.**
@@ -125,7 +138,9 @@ They also asked for an emphasis on code through problem solving, "เช่น �
   program starts".
 - **Progress stays in this browser** (`progress.ts`, `localStorage`). It holds the best stars and
   each level's last program. There is no account, nothing is sent anywhere, and nothing is locked:
-  the map marks the next level to do.
+  the map marks the next level to do. ➡️ Since 2026-12-14 it is kept per learner, several on one
+  computer, with the level last played, and Start begins at 1-1
+  ([ADR 0031](0031-learners-and-keeping-work.md) D1, D4).
 - **The map shows each level as a picture** (operator, 2026-12-03: "อยากให้มี รูป thumbnail เล็กๆ
   ในกรอบสี่เหลี่ยม … รูปควรสื่อให้รู้ถึงเนื้อหาในบทเรียน … เอาเป็นรูปหุ่นจริงเลย render ออกมาจาก 3d
   เลย"; "small thumbnails in a square frame … the picture should say what the level is about …
@@ -147,25 +162,30 @@ They also asked for an emphasis on code through problem solving, "เช่น �
 
 ## The units
 
-| #   | Unit                   | What it teaches                                                                                                                                         |
-| --- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0   | Build your robot       | Build the claw robot from its steps; ports                                                                                                              |
-| 1   | First moves            | Millimetres and degrees, pushing a parcel, a fix, a prediction                                                                                          |
-| 2   | Loops                  | Repeat: squares, zigzags, rounds                                                                                                                        |
-| 3   | Sensors and decisions  | Colours and walls; if and else; wait until                                                                                                              |
-| 4   | Lines                  | Follow a road; find your place on a line                                                                                                                |
-| 5   | Your own blocks        | Functions and tabs                                                                                                                                      |
-| 6   | Variables              | Count, remember, choose from what was seen (WRO's random colours)                                                                                       |
-| 7   | The claw               | Grab, carry, put down                                                                                                                                   |
-| 8   | The controller         | Drive with the Xbox controller (fun and testing; RoboMission is not driven by hand)                                                                     |
-| 9   | Make it sure           | Starting areas, time, resets, nine runs in ten                                                                                                          |
-| 10  | The mission            | A WRO RoboMission Elementary style mission                                                                                                              |
-| 11  | Blocks with inputs     | A block of your own that takes a number: one block for a job of any size (added 2026-12-04)                                                             |
-| 12  | The parking sensor     | A distance sensor at the back, as cars have: back up until the wall is close (added 2026-12-05)                                                         |
-| 13  | Competition tables     | WRO-style tables with a score sheet and a time limit (described below; added 2026-12-05)                                                                |
-| 14  | Two things at once     | Built 2026-12-07, 7 levels: one robot doing two things at once ([ADR 0025](0025-tasks.md), step 15d); 132 levels in 15 units                            |
-| 15  | Two robots, one team   | Built 2026-12-07, 7 levels: two robots, each with its own program, and messages between them ([ADR 0026](0026-two-robots.md)); 139 levels in 16 units   |
-| 16  | When something happens | Built 2026-12-07, 4 levels: the "when" block, which reacts while the program does its job ([ADR 0025](0025-tasks.md), step 15c); 143 levels in 17 units |
+| #   | Unit                   | What it teaches                                                                                                                                                        |
+| --- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0   | Build your robot       | Build the claw robot from its steps; ports. ➡️ Optional since 2026-12-14 ([ADR 0031](0031-learners-and-keeping-work.md) D1)                                            |
+| 1   | First moves            | Millimetres and degrees, pushing a parcel, a fix, a prediction                                                                                                         |
+| 2   | Loops                  | Repeat: squares, zigzags, rounds                                                                                                                                       |
+| 3   | Sensors and decisions  | Colours and walls; if and else; wait until                                                                                                                             |
+| 4   | Lines                  | Follow a road; find your place on a line                                                                                                                               |
+| 5   | Your own blocks        | Functions and tabs                                                                                                                                                     |
+| 6   | Variables              | Count, remember, choose from what was seen (WRO's random colours)                                                                                                      |
+| 7   | The claw               | Grab, carry, put down                                                                                                                                                  |
+| 8   | The controller         | Drive with the Xbox controller (fun and testing; RoboMission is not driven by hand)                                                                                    |
+| 9   | Make it sure           | Starting areas, time, resets, nine runs in ten                                                                                                                         |
+| 10  | The mission            | A WRO RoboMission Elementary style mission                                                                                                                             |
+| 11  | Blocks with inputs     | A block of your own that takes a number: one block for a job of any size (added 2026-12-04)                                                                            |
+| 12  | The parking sensor     | A distance sensor at the back, as cars have: back up until the wall is close (added 2026-12-05)                                                                        |
+| 13  | Competition tables     | WRO-style tables with a score sheet and a time limit (described below; added 2026-12-05)                                                                               |
+| 14  | Two things at once     | Built 2026-12-07, 7 levels: one robot doing two things at once ([ADR 0025](0025-tasks.md), step 15d); 132 levels in 15 units                                           |
+| 15  | Two robots, one team   | Built 2026-12-07, 7 levels: two robots, each with its own program, and messages between them ([ADR 0026](0026-two-robots.md)); 139 levels in 16 units                  |
+| 16  | When something happens | Built 2026-12-07, 4 levels: the "when" block, which reacts while the program does its job ([ADR 0025](0025-tasks.md), step 15c); 143 levels in 17 units                |
+| 17  | Know where you are     | Built 2026-12-09, 5 levels: places by their x and y, keeping count, a black line that puts it right ([ADR 0027](0027-navigation.md), step 17d); 148 levels in 18 units |
+
+➡️ 180 levels in 18 units since 2026-12-12 (see "Bonus levels in every unit" below);
+`src/lib/learn/course.ts` holds the units, and `readme-numbers.test.ts` keeps the README's counts
+equal to it. The projects' levels are counted apart ([ADR 0033](0033-projects-in-learn.md)).
 
 Unit 1 was built first (7 levels), then unit 2 the same day (5 levels: round the block, up the
 stairs, a loop to fix, a loop to predict, and a loop inside a loop), then unit 3 (5 levels: drive
@@ -317,7 +337,9 @@ think makes it better"), for review:
 
 - **🐍 Python** shows the Python the blocks make, beside the blocks (under them on a phone), as
   they change: the step from blocks to text, as code.org's "show code" does. It is the same
-  Python the Blocks page makes, read-only here.
+  Python the Blocks page makes, read-only here. ➡️ Editable since 2026-12-08, within the
+  level's blocks: see
+  [below](#the-level-page-robot-to-start-an-exact-turn-and-editing-its-python-2026-12-08).
 - **🤖 On the real robot** hands the program to the Blocks page, which connects to the hub (D1 says
   a level's program is an ordinary MatPilot program; until now there was no way to take it
   there). The hand-over is an ordinary program file with the course robot
@@ -372,7 +394,8 @@ came before it, so the guide stays its unit's last.)
 **🏅 Certificates** (2026-12-04, night): when every level of a unit is passed, the map offers its
 certificate: the child's name (typed on it, kept in this browser only, `matpilot.learn.name.v1`),
 the unit, its stars, the date and the unit's levels, with Print. Printing prints only the
-certificate.
+certificate. ➡️ Since 2026-12-14 the name is the learner's, and typing it renames the learner
+([ADR 0031](0031-learners-and-keeping-work.md) D4).
 
 **Two more levels and the claw's words** (2026-12-04, night; 67 levels):
 
@@ -446,7 +469,10 @@ twice the time.
 **Unit 12, The parking sensor** (2026-12-05; 103 levels in 13 units). The operator asked for
 levels with the distance or the touch sensor (they have one of each). The claw robot has no free
 place for a sensor in front, so this unit's robot has a distance sensor at its back, looking
-back, like a car's parking sensor, on port F (the one free port):
+back, like a car's parking sensor, on port F (the one free port). ➡️ Superseded for the claw
+robot as it is now (its claw rebuilt on 2026-12-17): it has a place in front, on the claw motor's
+left side, which project 2's robot uses ([ADR 0033](0033-projects-in-learn.md), "As built:
+project 2's robot", 2026-12-19). Unit 12 keeps its parking robot:
 
 - **Its own robot, not the course's** (`Level.robot: 'parking'`; `course-robot.ts` has both).
   The sensor sticks out 31.6 mm behind the claw robot. On the course robot that would move every
@@ -463,7 +489,8 @@ back, like a car's parking sensor, on port F (the one free port):
   Little steps back (repeat until closer than 200 mm), 12-3 The wrong way (a fix: it drives
   forward, away from where the sensor looks), 12-4 Where will it park? (a prediction: the middle
   stops about 120 mm in front of the sensor), 12-5 Park, then turn in, and 12-6 A parking sensor
-  for real (the guide: build the step, then check 33 in compatibility.md). Levels 12-1, 12-2 and
+  for real (the guide: build the step, then check 33 in compatibility.md; ➡️ 12-8 since the
+  afternoon of 2026-12-05, two levels having gone before it). Levels 12-1, 12-2 and
   12-5 put the robot down in three places, so a fixed drive cannot pass.
 - Like unit 11's, these levels offer no "Make your own version": a made level's robot is the
   claw robot.
@@ -637,6 +664,7 @@ What was built:
 
 The fourth idea in the same message, a debugger to go through a run step by step, is a design of
 its own, proposed as [ADR 0028](0028-step-through-a-run.md) (step through a run).
+➡️ Accepted the same day; Step by step on a level is built (18a to 18d, PRs #210 and #211).
 
 ## Bonus levels in every unit (2026-12-12)
 
@@ -707,16 +735,18 @@ found 13 that a straight drive passes in fewer blocks than their `best`:
 | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | 1-3 Turn the corner, 1-6 Wrong turn | Opened: `best` 3 → 2, the straight drive is the solution, a hint says it                                                                 |
 | 5-8, 11-1, 11-5, 11-6, 11-7, 11-8   | Made to need the unit's skill: a goal to use the level's own block ("step", "drive", "square"), as the units' other levels already had   |
-| 12-8 Steps too big                  | Made to need the sensor: put down in two more places (further on, nearer), so one fixed "move backward" parks from one place only        |
+| 12-7 Steps too big                  | Made to need the sensor: put down in two more places (further on, nearer), so one fixed "move backward" parks from one place only        |
 | 17-4 Three robots                   | Made to need the navigator: a pond between the depot and the park, so the way goes round it, as the robots' own moves do                 |
 | 12-3, 12-9, 16-5                    | Not shortcuts: the straight drive needs a plain move or turn block these levels neither offer nor start with, so a child cannot build it |
 
-(5-8 is functions-8; 11-x inputs-x; 12-x parking-x; 16-5 events-5; 17-4 where-4.) The check is a
+(5-8 is functions-8; 11-x inputs-x; 12-3 parking-3, 12-7 parking-8, 12-9 parking-9; 16-5
+events-5; 17-4 where-4.) The check is a
 test in `levels.test.ts` ("cannot be passed by driving straight in fewer blocks than its best"),
 for every level: it uses only the blocks the level offers or starts with (blocks inside a level's
 own ready-made block can be copied out, as in 11-6 and 11-7), and drives backward where that
-turns less (12-8's shortcut is one "move backward"). It covers levels whose goals are places to reach,
-visit or avoid; the 76 levels with parcels, the claw or lights to check are not covered by it.
+turns less (12-7's shortcut is one "move backward"). It covers levels whose goals are places to reach,
+visit or avoid; the 76 levels (on 2026-12-13) with parcels, the claw or lights to check are not
+covered by it. ➡️ It checks the projects' levels too since they came (ADR 0033).
 
 ## The level page's run controls: Start over with Undo, and Stop (2026-12-15)
 
@@ -782,6 +812,9 @@ What was built (`src/components/learn/LevelPlayer.tsx`, `src/hooks/useLevelEdito
   level the best stars (with the fewer blocks at the same stars), passed if either passed, and
   this browser's program, or the file's where this browser has none.
 - **"Make it sure" levels**: passing nine runs in ten with the robot's drift (`src/lib/sim/spread.ts`).
+  ➡️ Not built so: unit 9 uses versions of the mat instead (above), and since 2026-12-09 a
+  version can be a slightly different robot (`Trial.drift`, [ADR 0027](0027-navigation.md),
+  unit 17).
 - **The real robot**: a step at the end of each unit, with a checklist, comparing the hub's run
   with the simulation's. ➡️ Started 2026-12-04 (night): 1-9 Your first real run, for unit 1, then
   guides for the units where the real world differs most from the screen: 3-9 Colours for real
@@ -800,7 +833,9 @@ What was built (`src/components/learn/LevelPlayer.tsx`, `src/hooks/useLevelEdito
   the same page (`LevelPlayer`), saved and loaded as a file or on GitHub.
 - **Projects beside the course**: a short set of levels for each video of MatPilot's "tech clips"
   series, counted apart from the course. ➡️ Accepted 2026-12-16 in
-  [ADR 0033](0033-projects-in-learn.md), being built (roadmap milestone 20).
+  [ADR 0033](0033-projects-in-learn.md), being built (roadmap milestone 20). ➡️ Three are built:
+  project 1 on 2026-12-16 (PRs #258 to #260), project 2 on 2026-12-19 and 20 (PRs #301 to #303,
+  on the cruise robot, `claw-bot-cruise.ldr`) and project 3 on 2026-12-20 (PR #304).
 
 ## Consequences
 

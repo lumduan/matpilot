@@ -13,6 +13,7 @@
     เมื่อต่อ internet และแจ้งเตือนผู้ใช้ว่ามีอัพเดทใหม่ด้วย หรือให้ผู้ใช้ตั้ง auto update ได้" (check for
     updates when the internet is there, tell the user a new version is ready, or let them set
     automatic updates). Asked how automatic it should be, they chose "when MatPilot opens".
+  - ➡️ Built in PR #168, and D10 in #171, both 2026-12-06.
 - Date: 2026-12-06
 - Builds on:
   - [ADR 0002](0002-static-export-no-server-features.md), item 5: "No service worker yet.
@@ -46,6 +47,10 @@
     the compiler and the simulation each load files of their own.
   - Alternative: keep only what was visited. Smaller, but it fails in ways nobody can predict
     beforehand.
+  - ➡️ Left out since: `_headers`, which only the host reads ([ADR 0032](0032-cloudflare-pages.md),
+    2026-12-15), and the lesson clips in `/lessons/` ([ADR 0030](0030-lesson-videos.md),
+    2026-12-18; a clip is kept on the device only on request, its D8). `keepsOffline` in
+    `src/lib/offline/files.ts` holds the rule.
 - **D2. Only on this device, and only when asked.**
   - Nothing extra is downloaded until someone presses **Keep on this device**, or opens
     MatPilot as an installed app, which asks for the copy by itself.
@@ -90,10 +95,13 @@
     spirit; on a phone it shows the picture only, except while saving.
   - Its dialog, **MatPilot on this device**, has the new version first (when there is one), then
     installing, then the copy (its size before saving, progress while saving, and Remove).
+    ➡️ Since 2026-12-18 it also has **Lesson clips** (save all, remove all; ADR 0030 D8).
   - Alternative: a separate page. It would be harder to find, and the update has to be seen
     where people are working.
 - **D7. What still needs the internet.**
-  - Saving or loading on GitHub, and the AI helper. The dialog and the Docs say so.
+  - Saving or loading on GitHub, and the AI helper. The dialog and the Docs say so. ➡️ Since
+    2026-12-18 also a lesson clip not saved on the device (ADR 0030 D8); the Docs say so since
+    2026-12-21 (PR #308), the dialog the same day (PR #309).
   - The service worker never answers or keeps a request to another origin: those go to the
     network untouched, so a key never reaches the copy.
   - Programs, robots, mats and Learn progress stay where they were (the browser's storage), and
@@ -103,7 +111,9 @@
     dependency, through Vitest) into `out/sw.js` with the build's version, so every build whose
     files differ is a new worker.
   - It keeps only this site's own files and answers only this site's own `GET` requests. There
-    is no push, no background sync and no analytics.
+    is no push, no background sync and no analytics. ➡️ Since 2026-12-18 it never answers or
+    keeps a lesson clip's request (`/lessons/`, ADR 0030), and check 10 keeps the clips off the
+    list.
   - `scripts/verify-export.mjs` check 7: the list holds every file of `out/` with its size and
     hash; the version is the hash of the list; `sw.js` is built for that version and names no
     other origin; the manifest opens `/` in its own window, with icons that exist at their sizes.

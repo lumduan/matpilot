@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/grown-ups/page.tsx 265132fcce14
+// from: src/app/(site)/docs/grown-ups/page.tsx 1e1de3ae2923
 
 import Link from 'next/link';
 import { PROJECT_NAME } from '@/lib/project';
@@ -132,7 +132,8 @@ export default function GrownUpsDocsTh() {
         </ol>
         <ul className="doc-notes">
           <li>
-            เมื่อไม่มีอินเทอร์เน็ต ทุกอย่างใช้ได้ ยกเว้นการบันทึกหรือเปิดไฟล์บน GitHub และผู้ช่วย AI ส่วน Bluetooth
+            เมื่อไม่มีอินเทอร์เน็ต ทุกอย่างใช้ได้ ยกเว้นการบันทึกหรือเปิดไฟล์บน GitHub ผู้ช่วย AI
+            และคลิปบทเรียนในหน้าเรียนที่ยังไม่ได้เก็บไว้ด้วยปุ่ม <strong>เก็บคลิปไว้ในเครื่อง</strong> ส่วน Bluetooth
             และสาย USB ไม่ต้องใช้อินเทอร์เน็ต
           </li>
           <li>

@@ -48,7 +48,11 @@ function loadRobot(kind: CourseRobotKind) {
   const geometry = movingGeometry(read.model, read.found.frame, table, COURSE_MOVING);
   return { robot: read.robot, parts: { moving: geometry.parts, body: geometry.body } };
 }
-const ROBOTS = { claw: loadRobot('claw'), parking: loadRobot('parking') };
+const ROBOTS = {
+  claw: loadRobot('claw'),
+  parking: loadRobot('parking'),
+  cruise: loadRobot('cruise'),
+};
 const robot = ROBOTS.claw.robot;
 const robotOf = (level: Level) => ROBOTS[level.robot ?? 'claw'];
 
@@ -165,6 +169,27 @@ describe('the course robot', () => {
     expect(footprint(parking).minX).toBeLessThan(footprint(robot).minX - 20);
     expect(footprint(parking).maxX).toBeCloseTo(footprint(robot).maxX, 0);
   });
+
+  it('has, for project 2, the same robot with the distance sensor on F, looking forward', () => {
+    const cruise = ROBOTS.cruise.robot;
+    expect(cruise.drive).toEqual(robot.drive);
+    expect(cruise.motors).toEqual(robot.motors);
+    expect(cruise.model?.moving).toEqual(COURSE_MOVING);
+    expect(
+      cruise.sensors.map((sensor) => [sensor.port, sensor.facing, Math.sign(sensor.yMm)]),
+    ).toEqual(
+      expect.arrayContaining([
+        ['C', 'down', 1],
+        ['D', 'down', -1],
+        ['F', 'forward', 1],
+      ]),
+    );
+    // The same outline: the sensor sits above the claw, no further forward than the robot's front,
+    // so what it reads is the gap from the robot's front.
+    expect(footprint(cruise)).toEqual(footprint(robot));
+    const distance = cruise.sensors.find((sensor) => sensor.type === 'distance')!;
+    expect(distance.xMm).toBeCloseTo(footprint(cruise).maxX, 0);
+  });
 });
 
 describe('the course and the projects', () => {
@@ -212,6 +237,32 @@ describe.each(
     expect(level.steps?.length).toBeGreaterThanOrEqual(3);
     expect(level.blocks).toEqual([]);
     expect(level.goals).toEqual([]);
+  });
+});
+
+describe('“at the same time” in the solutions (ADR 0025, D3)', () => {
+  it('marks a solution’s block only where one motor really is in two places', () => {
+    // A mark on a correct answer tells a child it is wrong: P2-4's place that only sets the speed
+    // was counted as moving the robot until 2026-12-21. Unit 14's 14-6 and 14-8 do use the claw's
+    // motor in both places, one after the other, so D3's note is right there.
+    const marked: Record<string, string[]> = {};
+    for (const level of ALL_LEVELS) {
+      const programs: [WorkspaceState, TeamRobot | undefined][] = level.partner
+        ? [
+            [solutionWorkspace(level), 'A'],
+            [partnerWorkspace(level), 'B'],
+          ]
+        : [[solutionWorkspace(level), undefined]];
+      for (const [state, who] of programs) {
+        const said = python(state, level, who)
+          .warnings.map((warning) => warning.message)
+          .filter((message) => message.includes(' places at the same time: '));
+        if (said.length > 0) marked[who ? `${level.id} ${who}` : level.id] = said;
+      }
+    }
+    const claw =
+      'Motor E is in two places at the same time: the later command takes over, and the other place goes on with its next block.';
+    expect(marked).toEqual({ 'together-6': [claw], 'together-8': [claw] });
   });
 });
 

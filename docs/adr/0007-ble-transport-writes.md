@@ -2,6 +2,8 @@
 
 - Status: Accepted. Amended 2026-12-18: upload only, a program sent without START (see
   [the amendment](#amendment-2026-12-18-upload-only))
+- ➡️ Built 2026-11-04 (PR #10, `src/lib/ble/hub-connection.ts`); the 2026-12-04 additions to
+  decision 5 in PR #135; upload only in PR #283
 - Date: 2026-11-04
 
 ## Context
@@ -27,7 +29,8 @@ Two firmware facts shape the safety rules. Both are cited at Pybricks v4.0.1, co
 
 1. **One writer.** Only `src/lib/ble/hub-connection.ts` (`HubConnection`) writes to the hub or
    starts notifications. The hub probe stays read-only, and its types still make writes
-   impossible.
+   impossible. ➡️ Over a USB cable too, since 2026-11-08 ([ADR 0018](0018-usb-connection.md)):
+   `HubConnection` sends the same commands through `src/lib/usb/`, under these rules.
 2. **Writes run one at a time, in order, each with response.** A promise queue serialises every
    GATT write. This matches pybricksdev, and Web Bluetooth implementations may reject operations
    issued in parallel.
@@ -54,6 +57,9 @@ Two firmware facts shape the safety rules. Both are cited at Pybricks v4.0.1, co
    notifications, and lines are split on the page.
 8. **Not yet used:** WRITE_APP_DATA (both directions), the REPL, and REBOOT_TO_UPDATE_MODE.
    Using any of them needs the protocol page extended first.
+   ➡️ **The REPL is used since 2026-11-05** for live device values
+   ([ADR 0009](0009-live-device-values.md), `HubConnection.runInRepl()`), after the protocol
+   page gained its section 8. WRITE_APP_DATA and REBOOT_TO_UPDATE_MODE are still not used.
 
 ## Amendment (2026-12-18): upload only
 
@@ -72,6 +78,10 @@ don't run, in case I want to upload and press run myself".
   (decision 5), so the size is not set and the slot gets no part of a program. Once a program the
   hub started from its button runs, the page sees it in the status reports and Stop, disconnect
   and leaving the page stop it as decision 5 says.
+  ➡️ Later the same day [ADR 0036](0036-debug-on-the-real-hub.md) (Debug on the real hub,
+  PR #286) made `upload.ts` refuse the hub's debug copy (`_mp_dbg`) too, for Run and Upload; only
+  Debug sends it. Debug's commands to the paused program go as stdin
+  (`HubConnection.writeStdin`), under decisions 1, 2 and 5.
 - **The slot.** The status report's selected slot (protocol 1.5+) is now kept with the flags
   (`HubFlags.selectedSlot`), and the page says where the program went: "Sent to slot 1 of 5 on the
   hub. Press the hub's centre button to run it." A hub that does not report its slot is told

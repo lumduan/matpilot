@@ -195,11 +195,19 @@ export const startMoving = (direction: 'FORWARD' | 'BACKWARD' = 'FORWARD'): Bloc
   fields: { DIRECTION: direction },
 });
 
-/** "set movement speed to … %": a share of the robot's top speed (40 % until it runs). */
-export const setSpeed = (percent: number): BlockState => ({
+/**
+ * "set movement speed to … %": a share of the robot's top speed (40 % until it runs). The share is
+ * a number, or a block that works it out (project 2: the speed by the gap, ADR 0033).
+ */
+export const setSpeed = (percent: number | BlockState): BlockState => ({
   type: 'mp_move_speed',
   // The percentage lever, as the Blocks page's toolbox gives it: it reads "100 %".
-  inputs: { SPEED: { shadow: { type: SHADOW.percent, fields: { PERCENT: percent } } } },
+  inputs: {
+    SPEED:
+      typeof percent === 'number'
+        ? { shadow: { type: SHADOW.percent, fields: { PERCENT: percent } } }
+        : { shadow: { type: SHADOW.percent, fields: { PERCENT: 50 } }, block: percent },
+  },
 });
 
 /** "stop moving". */
@@ -216,6 +224,12 @@ export const closerThan = (mm: number, port = 'F'): BlockState => ({
   type: 'mp_sensor_closer',
   fields: { PORT: port },
   inputs: { DISTANCE: num(mm) },
+});
+
+/** "distance sensor … distance (mm)": how far the nearest thing ahead of it is (project 2). */
+export const distance = (port = 'F'): BlockState => ({
+  type: 'mp_sensor_distance',
+  fields: { PORT: port },
 });
 
 /**

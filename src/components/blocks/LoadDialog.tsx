@@ -11,7 +11,7 @@ import type { RemoteProgram } from '@/lib/github/programs';
 import { FOLDER_LIST_LIMIT } from '@/lib/github/client';
 import { folderUrl, repositoryLabel } from '@/lib/github/repository';
 import type { Said } from '@/lib/learn/said';
-import { describeGitHubError, describeSaved, describeSize, sayIn, sayRefusal } from './describe';
+import { describeGitHubError, describeSize, openedSaid, sayIn, sayRefusal } from './describe';
 
 /** Program files are a few kilobytes; anything this large is not one. */
 const MAX_FILE_BYTES = 2_000_000;
@@ -75,18 +75,8 @@ export function LoadDialog({
           ? sayRefusal(locale, error)
           : sayIn(locale, error);
 
-  const opened = (name: string, savedBy: string, savedAt: string, fromGitHub: boolean) => {
-    const saved = describeSaved(savedBy, savedAt);
-    onOpened(
-      fromGitHub
-        ? saved
-          ? { key: 'files.openedGitHubBy', values: { name, saved } }
-          : { key: 'files.openedGitHub', values: { name } }
-        : saved
-          ? { key: 'files.openedBy', values: { name, saved } }
-          : { key: 'files.opened', values: { name } },
-    );
-  };
+  const opened = (file: { name: string; savedBy: string; savedAt: string }, fromGitHub: boolean) =>
+    onOpened(openedSaid(file, fromGitHub, locale));
 
   const openFromComputer = async (file: File) => {
     setError(null);
@@ -103,7 +93,7 @@ export function LoadDialog({
     }
     const result = editor.openFile(text, file.name, null);
     if (!result.ok) setError(result);
-    else opened(result.file.name, result.file.savedBy, result.file.savedAt, false);
+    else opened(result.file, false);
   };
 
   const openFromGitHub = async (program: RemoteProgram) => {
@@ -122,7 +112,7 @@ export function LoadDialog({
         sha: file.sha,
       });
       if (!result.ok) setError(result);
-      else opened(result.file.name, result.file.savedBy, result.file.savedAt, true);
+      else opened(result.file, true);
     } catch (failure) {
       setError({ failure });
     } finally {

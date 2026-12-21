@@ -322,9 +322,13 @@ export const EN = {
   'files.opened': 'Opened “{name}”. Press Undo to go back to the blocks you had.',
   'files.openedBy':
     'Opened “{name}” (saved by {saved}). Press Undo to go back to the blocks you had.',
+  'files.openedOn':
+    'Opened “{name}” (saved on {when}). Press Undo to go back to the blocks you had.',
   'files.openedGitHub': 'Opened “{name}” from GitHub. Press Undo to go back to the blocks you had.',
   'files.openedGitHubBy':
     'Opened “{name}” from GitHub (saved by {saved}). Press Undo to go back to the blocks you had.',
+  'files.openedGitHubOn':
+    'Opened “{name}” from GitHub (saved on {when}). Press Undo to go back to the blocks you had.',
   'files.openedKind': 'Opened the {noun} “{name}”.',
   'files.openedKindGitHub': 'Opened the {noun} “{name}” from GitHub.',
   'files.noun.robot': 'robot',
@@ -821,7 +825,7 @@ export const EN = {
   'offline.readyBuilt':
     '✓ Ready: MatPilot works on this device without the internet (the version of {date}).',
   'offline.works':
-    'Everything works without the internet except saving or loading on GitHub and the AI helper. Connecting to the hub, with Bluetooth or the USB cable, needs no internet.',
+    'Everything works without the internet except saving or loading on GitHub, the AI helper, and the Learn page’s lesson clips not saved on this device. Connecting to the hub, with Bluetooth or the USB cable, needs no internet.',
   'offline.mayRemove':
     'The browser may remove the copy when the device runs short of space. Installing MatPilot as an app helps it keep the copy.',
   'offline.remove': 'Remove the copy',
@@ -2057,6 +2061,11 @@ export const EN = {
   'matrun.3d.modelFailed': 'The robot’s LEGO model could not be drawn, so it is a box here.',
   'matrun.3d.noModel':
     'The robot has no LEGO model, so it is a box here: make it from a model on the Robots page.',
+  // A 3D view that could not be drawn (src/lib/ldraw/view-error.ts): the run's, and the model's.
+  'view3d.noWebGl': 'This browser cannot draw in 3D (WebGL is off or not supported).',
+  'matrun.3d.failed': 'The run could not be drawn in 3D.',
+  'matrun.3d.failedWhy': 'The run could not be drawn in 3D: {message}',
+  'model.3d.failed': 'The model could not be drawn in 3D.',
   'model.part.hub': 'SPIKE Prime hub',
   'model.part.inventorHub': 'Robot Inventor hub',
   'model.part.large': 'Large motor',
@@ -2352,6 +2361,8 @@ export const EN = {
   'own.goal.noBump': 'Never bump into a block or the wall',
   'own.goal.ends': 'The program ends by itself, before the time is up',
   'own.goal.neverTouch': 'The robots never touch',
+  'own.goal.stopGently': 'The robot slows to under {mmS} mm/s before it stops',
+  'own.goal.keepGap': 'Robot A follows robot B: never touching it, never more than {limit} behind',
   'own.goal.light': 'The light changes at least {times} times',
   'own.goal.facing': 'End facing {way}',
   'own.goal.uses': 'Use the “{name}” block',
@@ -2688,6 +2699,8 @@ export const EN = {
   'thumb.challenge': 'challenge',
   'thumb.mats': '{n} mats',
   'thumb.matsTitle': 'The mat changes from run to run',
+  'idea:speed by the gap': 'speed by the gap',
+  'idea:distance sensor': 'distance sensor',
   'idea:how far off': 'how far off',
   'idea:reflection': 'reflection',
   'idea:messages': 'messages',
@@ -2695,6 +2708,8 @@ export const EN = {
   'idea:at the same time': 'at the same time',
   'idea:controller': 'controller',
   'idea:claw': 'claw',
+  'idea:landmark': 'landmark',
+  'idea:where am I': 'where am I',
   'idea:variable': 'variable',
   'idea:parking sensor': 'parking sensor',
   'idea:block input': 'block input',
@@ -2785,6 +2800,13 @@ export const EN = {
   'check.looseMany': '{n} blocks are not joined to the program, so they do not run.',
   'check.neverTouched': 'The robots never touched.',
   'check.touched': 'The robots touched at {at}. Take turns: one waits for the other’s message.',
+  'check.stoppedGently': 'The robot slowed down before it stopped.',
+  'check.stoppedHard':
+    'The robot stopped hard at {at}, from {n} mm/s: slow down to under {limit} mm/s before it stops.',
+  'check.keptGap':
+    'Robot A kept its gap: it never touched robot B, nor fell more than {limit} behind.',
+  'check.ranInto': 'Robot A ran into robot B at {at}: slow down sooner as the gap closes.',
+  'check.fellBehind': 'Robot A fell {far} behind robot B at {at}: speed up while the gap is big.',
   'check.robotSays': 'Robot {who}: {said}',
   'check.waitedAll': 'Robot {who} waited for a message the whole run.',
   'check.waitedFrom': 'Robot {who} waited for a message from {at} to the end.',
