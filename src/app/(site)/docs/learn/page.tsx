@@ -436,7 +436,9 @@ export default function LearnDocs() {
           </li>
           <li>
             <strong>The real robot:</strong> the last level of a project is a guide for the real
-            robot. The real robot’s best gain is not the screen’s: try a few.
+            robot. In projects 1 and 2, the real robot’s best gain is not the screen’s: try a few.
+            In project 3, measure how far off your own robot is after 2 metres, then put it right
+            with a line of tape.
           </li>
         </ul>
       </section>
