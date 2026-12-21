@@ -882,7 +882,8 @@ and 3 followed on 2026-12-19 and 2026-12-20.
   first, within 8 seconds; and settle a tie, when both robots say it at the same moment, because a
   message takes 30 ms to arrive. Robot B, the bus, is only on the screen; for real, a person plays
   it with a red and a green paper card under the robot's colour sensor. No new goal or block, and
-  the simulation is unchanged. `scripts/e2e/learn_projects.py` checks project 5 too.
+  the simulation is unchanged. `scripts/e2e/learn_projects.py` checks project 5 too, P5-1, P5-3
+  and P5-4 passing in the page (143 of 143 pass, 2026-12-22).
   Left open: the video's id once episode 5 is public, and the real robot (`docs/compatibility.md`
   checks 77 to 80).
 
