@@ -43,6 +43,21 @@ export const LESSONS_FOLDER = '/lessons/';
 /** Whether a path (a URL's pathname, or a file's path from the site's root) is a lesson clip's. */
 export const isLessonFile = (path: string): boolean => path.startsWith(LESSONS_FOLDER);
 
+/** The offline copy's caches in Cache Storage: one per build, named by the build's version. */
+export const COPY_CACHE_PREFIX = 'matpilot-files-';
+
+/** The service worker's one setting, whether this device wants the copy, shared by every build. */
+export const COPY_SETTINGS_CACHE = 'matpilot-offline';
+
+/**
+ * Whether a cache holds a build's offline copy: what the service worker deletes when the copy is
+ * removed or a newer build has taken over, and what ADR 0024 D9's way back deletes (with
+ * {@link COPY_SETTINGS_CACHE}). Never another of the site's caches: the lesson clips a person
+ * chose to keep (`matpilot-lessons`, ADR 0030 D8) are the page's, which the worker neither fills
+ * nor reads, and only their own Remove and Remove all delete them.
+ */
+export const isCopyCache = (name: string): boolean => name.startsWith(COPY_CACHE_PREFIX);
+
 /**
  * Whether a file of the export belongs in the offline copy: all of them, except the list, the
  * service worker, the host's headers file, the lesson clips, source maps and hidden files.

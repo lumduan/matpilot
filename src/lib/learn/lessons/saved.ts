@@ -29,7 +29,10 @@ import {
   type FetchEnv,
 } from './source';
 
-/** The saved clips' cache. Not `matpilot-files-…`, the offline copy's (src/lib/offline/sw.ts). */
+/**
+ * The saved clips' cache. Never one of the offline copy's (`isCopyCache` in
+ * ../../offline/files.ts), so removing the copy, or ADR 0024 D9's way back, keeps the clips.
+ */
 export const LESSONS_CACHE = 'matpilot-lessons';
 
 /** The header a saved file keeps its SHA-256 in. */

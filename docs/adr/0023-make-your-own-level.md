@@ -14,6 +14,8 @@
     and guides in made levels ("อยาก", yes; all three, when asked which).
   - ➡️ **Built:** D1–D10 in PR #127, D11–D13 in #128, D14–D16 in #132 (2026-12-04); D17 in #158;
     D18 and D19 with Learn units 14 and 16 (#184, #190, 2026-12-07).
+  - ➡️ **Decided 2026-12-21 (delegated by the maintainer):** a level offering the "Where am I"
+    blocks is file version 7 (the decision after D19 below).
 - Date: 2026-12-04
 - Builds on:
   - [ADR 0022](0022-learn-course.md), the Learn course: a made level is a level like the course's,
@@ -80,7 +82,8 @@ and mats: a file on this computer, and the team's GitHub folder (ADR 0011).
 
     ➡️ Groups added later: The controller and Blocks of your own (D14, D15), Two things at once
     (D18), When something happens (D19), and "Where am I" (2026-12-09, with Learn unit 17, PR
-    #217, [ADR 0027](0027-navigation.md)). `own-blocks.ts` holds the list.
+    #217, [ADR 0027](0027-navigation.md)). `own-blocks.ts` holds the list. ➡️ "Where am I" had
+    no file version until 2026-12-21 (the decision after D19 below).
 
   - A level file names them by id. It never carries a toolbox of its own, so a file from someone
     else cannot put an unknown block in the editor.
@@ -390,6 +393,16 @@ for the "when" block ("อยากได้ ทำต่อได้เลย")
   stacks beside its program.
   - **The file (D6)** is version 6 when the level offers one of these blocks; a page from before
     refuses it as from a newer MatPilot.
+
+**Decided 2026-12-21 (delegated by the maintainer):** a level that offers a "Where am I" block
+(`nav-start`, `nav-line`, `nav-drive-to`, `nav-face`, `nav-where`) is written as file version 7,
+not a new version 8 — the blocks came to made levels on 2026-12-09 without a version, so such a
+file said 1 to 6 and a page of 2026-12-07 to 2026-12-09 (which reads version 6 without them)
+refused it as offering an unknown block; every page that reads version 7 (since 2026-12-16)
+knows them, so 7 is the lowest version whose pages all open it, files already saved still open
+everywhere they did, and version 8 stays ADR 0035 D6 B's. The cost: a page of 2026-12-09 to
+2026-12-16 now says such a file is from a newer MatPilot, where it opened it before. To revert:
+remove `VERSION_7_BLOCKS` from `src/lib/learn/own-file.ts` and its two tests in `own-file.test.ts`.
 
 ## How it fits together
 

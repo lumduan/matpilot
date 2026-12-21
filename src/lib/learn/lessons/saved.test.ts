@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 import type { Locale } from '../../i18n/locales';
+import { COPY_CACHE_PREFIX, COPY_SETTINGS_CACHE, isCopyCache } from '../../offline/files';
 import type { ClipFile, Lesson } from './lessons';
 import { LESSONS_CACHE, SavedLessons, type ClipCache, type ClipCaches } from './saved';
 
@@ -209,6 +210,26 @@ describe('lesson clips saved on this device (ADR 0030 D8)', () => {
     expect(store.view.units.size).toBe(0);
     expect(store.view.bytes).toBe(0);
     expect(caches.stores.has(LESSONS_CACHE)).toBe(false);
+  });
+
+  it('keeps them when the offline copy is removed, or taken back for everyone (ADR 0024 D9)', async () => {
+    const { store, caches } = setUp();
+    await store.save(moves, 'en');
+    // The offline copy's caches beside them: two builds' files and the worker's setting.
+    await caches.open(`${COPY_CACHE_PREFIX}0123456789abcdef`);
+    await caches.open(`${COPY_CACHE_PREFIX}fedcba9876543210`);
+    await caches.open(COPY_SETTINGS_CACHE);
+    // What "Remove the copy" deletes (src/lib/offline/sw.ts), then D9's way back: the setting too.
+    for (const name of [...caches.stores.keys()]) {
+      if (isCopyCache(name) || name === COPY_SETTINGS_CACHE) await caches.delete(name);
+    }
+    expect([...caches.stores.keys()]).toEqual([LESSONS_CACHE]);
+    await store.refresh();
+    expect([...store.view.units]).toEqual(['moves']);
+    expect(store.view.bytes).toBe(bytesOf(entriesOf(moves, 'en')));
+    // It still plays from its copy, each file checked against the list as it is read.
+    const files = await store.files(moves, 'en');
+    expect([...(files?.keys() ?? [])]).toEqual(entriesOf(moves, 'en').map((file) => file.name));
   });
 
   it('saves all the clips not saved yet in a language, one after another, saying which', async () => {

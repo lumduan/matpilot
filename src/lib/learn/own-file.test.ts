@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { closeClaw, define, move, repeat, turn } from './blocks';
+import { OWN_BLOCKS } from './own-blocks';
 import {
+  LEVEL_FILE_VERSION,
   MAX_LEVEL_FILE_BYTES,
   cleanLevelName,
   levelFileName,
   levelFileText,
+  levelFileVersion,
   parseLevelFile,
 } from './own-file';
 import {
@@ -604,6 +607,65 @@ describe('a level file with a competition table’s goals and points (ADR 0023 D
       const level: OwnLevel = { ...changed, provedFor: fingerprint(changed) };
       expect(JSON.parse(levelFileText(level, NOW)).version, id).toBe(6);
       expect(parseLevelFile(levelFileText(level, NOW)), id).toEqual({ ok: true, level });
+    }
+  });
+
+  it('is version 7 with the “Where am I” blocks, which no version 6 page is sure to know', () => {
+    // They came to made levels on 2026-12-09 (Learn unit 17, ADR 0027) while files stayed version
+    // 6, so a page of 2026-12-07 to 12-09, which reads version 6 without them, refused such a file
+    // as offering a block it does not know. Every page that reads version 7 knows them.
+    const base = full();
+    for (const id of ['nav-start', 'nav-line', 'nav-drive-to', 'nav-face', 'nav-where']) {
+      const changed: OwnLevel = { ...base, blocks: [...base.blocks, id] };
+      const level: OwnLevel = { ...changed, provedFor: fingerprint(changed) };
+      expect(JSON.parse(levelFileText(level, NOW)).version, id).toBe(7);
+      expect(parseLevelFile(levelFileText(level, NOW)), id).toEqual({ ok: true, level });
+    }
+    expect(LEVEL_FILE_VERSION).toBe(7);
+  });
+
+  it('gives every block a level may offer the first file version whose pages all know it', () => {
+    // A block added to own-blocks.ts fails here until levelFileVersion gives it a version.
+    const FIRST_VERSION: Readonly<Record<string, number>> = {
+      ...Object.fromEntries(
+        [
+          'move',
+          'turn',
+          'wait',
+          'repeat',
+          'repeat-until',
+          'move-until',
+          'colour-is',
+          'if-else',
+          'colour-seen',
+          'follow-until',
+          'follow-for',
+          'line-up',
+          'square-wall',
+          'claw-close',
+          'claw-open',
+          'claw-to',
+          'claw-zero',
+          'variables',
+          'compare',
+        ].map((id) => [id, 1]),
+      ),
+      ...Object.fromEntries(
+        ['functions', 'forever', 'controller-drive', 'controller-motor'].map((id) => [id, 3]),
+      ),
+      ...Object.fromEntries(['at-once', 'light'].map((id) => [id, 5])),
+      ...Object.fromEntries(
+        ['start-stop', 'wait-until', 'when', 'stop-program'].map((id) => [id, 6]),
+      ),
+      ...Object.fromEntries(
+        ['nav-start', 'nav-line', 'nav-drive-to', 'nav-face', 'nav-where'].map((id) => [id, 7]),
+      ),
+    };
+    expect(OWN_BLOCKS.map((block) => block.id).sort()).toEqual(Object.keys(FIRST_VERSION).sort());
+    const plain: OwnLevel = { ...full(), blocks: ['move'] };
+    expect(levelFileVersion(plain)).toBe(1);
+    for (const [id, version] of Object.entries(FIRST_VERSION)) {
+      expect(levelFileVersion({ ...plain, blocks: ['move', id] }), id).toBe(version);
     }
   });
 

@@ -40,8 +40,9 @@ export const LEVEL_FILE_FORMAT = 'matpilot-level';
  * version 4, the competition tables' goals and points (D17); version 5, unit 14's: "at the same
  * time", the hub's light, and the goals "ends by itself" and "the light changes" (D18); version 6,
  * unit 16's blocks: "when …", "stop the program", start and stop moving, "wait until" (D19);
- * version 7, a guide's step that links to one of MatPilot's own videos (ADR 0034 D5). A level is
- * written in the lowest version that holds it, so a page loaded before opens it.
+ * version 7, a guide's step that links to one of MatPilot's own videos (ADR 0034 D5), and the
+ * "Where am I" blocks (ADR 0023, decided 2026-12-21). A level is written in the lowest version
+ * that holds it, so a page loaded before opens it. Version 8 is reserved by ADR 0035 D6 B.
  */
 export const LEVEL_FILE_VERSION = 7;
 export const LEVEL_FILE_EXTENSION = LEVEL_FILES.extension;
@@ -75,15 +76,28 @@ const VERSION_5_GOALS: readonly Goal['kind'][] = ['ends', 'light-blinks'];
 const VERSION_6_BLOCKS: readonly string[] = ['start-stop', 'wait-until', 'when', 'stop-program'];
 
 /**
- * The version a level's file needs: 7 with a step linking to a video; 6 with unit 16's blocks; 5 with unit 14's blocks or goals; 4
- * with a competition
- * table's goals or points; 3 with a
- * recording, blocks of your own, their blocks or the controller's, or a guide's steps; 2 with
- * versions of the mat or a question; else 1.
+ * The "Where am I" blocks (ADR 0027, Learn unit 17), offered by made levels since 2026-12-09 while
+ * files stayed version 6: a page that reads version 6 may predate them, and every page that reads
+ * version 7 (since 2026-12-16) knows them (ADR 0023, decided 2026-12-21).
+ */
+const VERSION_7_BLOCKS: readonly string[] = [
+  'nav-start',
+  'nav-line',
+  'nav-drive-to',
+  'nav-face',
+  'nav-where',
+];
+
+/**
+ * The version a level's file needs: 7 with a step linking to a video or the "Where am I" blocks;
+ * 6 with unit 16's blocks; 5 with unit 14's blocks or goals; 4 with a competition table's goals or
+ * points; 3 with a recording, blocks of your own, their blocks or the controller's, or a guide's
+ * steps; 2 with versions of the mat or a question; else 1.
  */
 export function levelFileVersion(level: OwnLevel): 1 | 2 | 3 | 4 | 5 | 6 | 7 {
   const goals = [...level.goals, ...level.trials.flatMap((trial) => trial.goals)];
   if (level.steps.some((step) => step.link !== null && videoAt(step.link) !== null)) return 7;
+  if (level.blocks.some((id) => VERSION_7_BLOCKS.includes(id))) return 7;
   if (level.blocks.some((id) => VERSION_6_BLOCKS.includes(id))) return 6;
   if (
     goals.some((goal) => VERSION_5_GOALS.includes(goal.kind)) ||

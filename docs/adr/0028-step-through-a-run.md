@@ -75,7 +75,8 @@ What is already written about this:
 - **Values:** frames carry the moving parts' angles (the claw), not the drive motors'. No sensor
   reading is kept: the event kind `'sensor'` is declared (`runner.ts:106`) but nothing emits it,
   although ADR 0016 §6 said the timeline would hold "each sensor reading". Variables are not kept
-  at all.
+  at all. ➡️ Readings (`SimResult.readings`) and variables are kept since 18b; the `'sensor'`
+  kind was removed on 2026-12-21 (Consequences).
 
 ## Proposal
 
@@ -328,6 +329,11 @@ which parts run; and, with D6 B, the ordinary run, the goals and `levels.test.ts
   declared but unused `'sensor'` event kind (`runner.ts:106`) gets a use in 18b, or is removed.
   ➡️ As built, 18b keeps the readings in `SimResult.readings`; the `'sensor'` kind is still
   declared and unused (`runner.ts:117`, 2026-12-21).
+  **Decided 2026-12-21 (delegated by the maintainer):** the `'sensor'` event kind is removed from
+  `SimEvent` — nothing emitted it (the simulated `pybricks` sends only light, display and sound
+  through `hub_event`, and prints as `'print'`) and nothing read it, while the readings it was
+  meant for are `SimResult.readings`; to revert, add `'sensor'` back to `SimEvent['kind']` in
+  `src/lib/sim/runner.ts`.
 - The real hub is untouched: stepping a real robot would need its Python changed, and is not
   proposed. ➡️ Superseded 2026-12-18 by [ADR 0036](0036-debug-on-the-real-hub.md): Debug on the
   Blocks page sends the hub a debug copy of its own; Run is untouched.
