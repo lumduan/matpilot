@@ -130,9 +130,10 @@ the build adds a real one).
       "at the same time" will warn about motor E and why that is fine there.
       `src/lib/learn/levels.test.ts` checks that a level whose own solution is marked says so in
       its story.
-    - The mark's bubble wraps the note at 60 characters a line (`src/lib/blocks/editor.ts`):
+    - The mark's bubble wraps the note at 40 characters a line (`src/lib/blocks/editor.ts`):
       Blockly's warning bubble draws each line as it is, so the longer note would have run past
-      the edge of a Learn level's blocks.
+      the edge of a Learn level's blocks. (First 60, which still cut the English off on a phone,
+      390 px wide; 40 since the same day.)
     - The check is unchanged: places that take turns are still marked, since the generator cannot
       tell taking turns from a clash.
 - **D4. "Until the first one finishes": what happens to the others.** _Recommended: their motors
