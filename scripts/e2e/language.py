@@ -163,8 +163,11 @@ def main():
         sys.exit("Chromium or Chrome is needed: set CHROME.")
     port = int(os.environ.get("E2E_PORT", "9370"))
     profile = tempfile.mkdtemp(prefix="matpilot-language-profile-")
+    # SwiftShader, as the other scripts: without it this Chromium has no WebGL, and the Learn level's
+    # 3D view never gets ready.
     browser = subprocess.Popen([chrome, "--headless=new", f"--remote-debugging-port={port}", f"--user-data-dir={profile}",
-                                "--no-first-run", "--no-sandbox", "--hide-scrollbars", "--lang=en-US", "about:blank"],
+                                "--no-first-run", "--no-sandbox", "--hide-scrollbars", "--use-angle=swiftshader",
+                                "--enable-unsafe-swiftshader", "--lang=en-US", "about:blank"],
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         for _ in range(100):

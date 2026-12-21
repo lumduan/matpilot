@@ -749,7 +749,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'offline.readyText': '✓ พร้อมแล้ว: MatPilot ใช้ในเครื่องนี้ได้โดยไม่ต้องมีอินเทอร์เน็ต',
   'offline.readyBuilt': '✓ พร้อมแล้ว: MatPilot ใช้ในเครื่องนี้ได้โดยไม่ต้องมีอินเทอร์เน็ต (รุ่นวันที่ {date})',
   'offline.works':
-    'ทุกอย่างใช้ได้โดยไม่ต้องมีอินเทอร์เน็ต ยกเว้นการบันทึกหรือเปิดไฟล์บน GitHub และผู้ช่วย AI ส่วนการเชื่อมต่อฮับ ทั้งทาง Bluetooth และสาย USB ไม่ต้องใช้อินเทอร์เน็ต',
+    'ทุกอย่างใช้ได้โดยไม่ต้องมีอินเทอร์เน็ต ยกเว้นการบันทึกหรือเปิดไฟล์บน GitHub ผู้ช่วย AI และคลิปบทเรียนในหน้าเรียนที่ยังไม่ได้เก็บไว้ในเครื่องนี้ ส่วนการเชื่อมต่อฮับ ทั้งทาง Bluetooth และสาย USB ไม่ต้องใช้อินเทอร์เน็ต',
   'offline.mayRemove':
     'เบราว์เซอร์อาจลบสำเนาทิ้งเมื่อเครื่องเหลือที่ว่างน้อย การติดตั้ง MatPilot เป็นแอปช่วยให้เก็บสำเนาไว้ได้',
   'offline.remove': 'ลบสำเนา',
@@ -1906,6 +1906,10 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'matrun.3d.drawing': 'กำลังวาดการรันแบบ 3D…',
   'matrun.3d.modelFailed': 'วาดโมเดล LEGO ของหุ่นไม่ได้ จึงแสดงเป็นกล่องแทน',
   'matrun.3d.noModel': 'หุ่นไม่มีโมเดล LEGO จึงแสดงเป็นกล่องแทน: สร้างจากโมเดลได้ในหน้าหุ่นยนต์',
+  'view3d.noWebGl': 'เบราว์เซอร์นี้วาดภาพ 3D ไม่ได้ (WebGL ปิดอยู่ หรือไม่รองรับ)',
+  'matrun.3d.failed': 'วาดการรันแบบ 3D ไม่ได้',
+  'matrun.3d.failedWhy': 'วาดการรันแบบ 3D ไม่ได้: {message}',
+  'model.3d.failed': 'วาดโมเดลแบบ 3D ไม่ได้',
   'model.part.hub': 'ฮับ SPIKE Prime',
   'model.part.inventorHub': 'ฮับ Robot Inventor',
   'model.part.large': 'มอเตอร์ใหญ่',

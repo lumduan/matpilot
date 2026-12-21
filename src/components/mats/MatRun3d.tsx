@@ -8,6 +8,7 @@ import type { Mat } from '@/lib/mats/mat';
 import type { RobotProfile } from '@/lib/robots/profile';
 import type { SimResult } from '@/lib/sim/runner';
 import { useWords } from '@/hooks/useLocale';
+import { sayPhrase } from '@/lib/i18n/phrase';
 
 /**
  * A run on the mat in 3D (ADR 0020, step 13b), in place of the view from above while it is
@@ -89,8 +90,8 @@ export function MatRun3d({
         <p className="mat-3d-note">{words('matrun.3d.drawing')}</p>
       )}
       {state.status === 'error' && (
-        <p className="mat-3d-note notice notice-error" role="alert">
-          {state.message}
+        <p className="mat-3d-note notice notice-error" role="alert" data-why={state.why}>
+          {sayPhrase(words, state.said)}
         </p>
       )}
       {state.status === 'ready' && !state.model && (
