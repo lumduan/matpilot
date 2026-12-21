@@ -21,6 +21,7 @@ import {
   matBounds,
   type CameraView,
 } from './run-camera';
+import { NoWebGlError } from './view-error';
 
 export type { CameraView } from './run-camera';
 
@@ -205,7 +206,8 @@ const toThree = (p: Vec3): [number, number, number] => [p[0], p[2], -p[1]];
 
 /**
  * Draws `packed` (an LDraw text from ./pack.ts) on `canvas`, with the tags in `labels` (an
- * element over the canvas). Throws when the browser cannot draw 3D.
+ * element over the canvas). Throws `NoWebGlError` (./view-error.ts) when the browser cannot draw
+ * 3D.
  */
 export async function createModelView(
   canvas: HTMLCanvasElement,
@@ -229,7 +231,7 @@ export async function createModelView(
       powerPreference: 'high-performance',
     });
   } catch {
-    throw new Error('This browser cannot draw in 3D (WebGL is off or not supported).');
+    throw new NoWebGlError();
   }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
@@ -664,7 +666,8 @@ export interface RunView {
  * A run on the mat in 3D (ADR 0020, step 13b): the mat's picture as the floor, its walls, its
  * solid objects (the pushed ones where the run moved them), and the robot, as its LEGO model or a
  * box. No new physics: it draws the run's frames. MAT frame (x right, y up the mat, z up) goes to
- * three.js as (x, z, −y), a rotation. Throws when the browser cannot draw 3D.
+ * three.js as (x, z, −y), a rotation. Throws `NoWebGlError` (./view-error.ts) when the browser
+ * cannot draw 3D.
  */
 /**
  * The robot models a run view has read in this page, finished (their still parts merged), by
@@ -728,7 +731,7 @@ export async function createRunView(
       powerPreference: 'high-performance',
     });
   } catch {
-    throw new Error('This browser cannot draw in 3D (WebGL is off or not supported).');
+    throw new NoWebGlError();
   }
   renderer.setPixelRatio(setup.pixelRatio ?? Math.min(window.devicePixelRatio, 2));
   const scene = new THREE.Scene();

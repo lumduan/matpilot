@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { Icon } from '@/components/Icon';
 import { useWords } from '@/hooks/useLocale';
+import { sayPhrase } from '@/lib/i18n/phrase';
 import { useModelView3d } from '@/hooks/useModelView3d';
 import type { BoxTable } from '@/lib/ldraw/parts';
 import type { TurnedPart } from '@/lib/ldraw/view3d';
@@ -59,8 +60,8 @@ export function ModelView3d({
       </div>
       <figcaption data-testid="model-3d-caption">
         {state.status === 'error' ? (
-          <span className="notice notice-warn">
-            {words('model.3d.error', { message: state.message })}
+          <span className="notice notice-warn" data-why={state.why}>
+            {sayPhrase(words, state.said)}
           </span>
         ) : state.status === 'ready' ? (
           <>

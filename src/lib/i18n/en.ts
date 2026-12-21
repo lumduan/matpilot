@@ -2061,6 +2061,11 @@ export const EN = {
   'matrun.3d.modelFailed': 'The robot’s LEGO model could not be drawn, so it is a box here.',
   'matrun.3d.noModel':
     'The robot has no LEGO model, so it is a box here: make it from a model on the Robots page.',
+  // A 3D view that could not be drawn (src/lib/ldraw/view-error.ts): the run's, and the model's.
+  'view3d.noWebGl': 'This browser cannot draw in 3D (WebGL is off or not supported).',
+  'matrun.3d.failed': 'The run could not be drawn in 3D.',
+  'matrun.3d.failedWhy': 'The run could not be drawn in 3D: {message}',
+  'model.3d.failed': 'The model could not be drawn in 3D.',
   'model.part.hub': 'SPIKE Prime hub',
   'model.part.inventorHub': 'Robot Inventor hub',
   'model.part.large': 'Large motor',

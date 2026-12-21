@@ -14,6 +14,7 @@ import type {
   RunView,
   RunViewSetup,
 } from '@/lib/ldraw/view3d';
+import { view3dFailure, type View3dFailure } from '@/lib/ldraw/view-error';
 import type { Scene, Zone } from '@/lib/learn/scene';
 import { visitedPicture } from '@/lib/learn/scene-picture';
 import { solidsOfMat, type Mat } from '@/lib/mats/mat';
@@ -66,7 +67,8 @@ export type RunView3dState =
   | { readonly status: 'off' }
   | { readonly status: 'loading' }
   | { readonly status: 'ready'; readonly model: boolean }
-  | { readonly status: 'error'; readonly message: string };
+  // Why it failed; the page says it in the site's language (src/components/mats/MatRun3d.tsx).
+  | View3dFailure;
 
 /** The moving parts' angles in the last frame at or before `t`, ms. */
 function partsAt(frames: readonly Frame[], t: number) {
@@ -200,12 +202,7 @@ export function useRunView3d(
       // The effect below draws the playhead once the view is ready.
       setState({ status: 'ready', model: model !== null });
     })().catch((error: unknown) => {
-      if (live) {
-        setState({
-          status: 'error',
-          message: error instanceof Error ? error.message : 'The run could not be drawn in 3D.',
-        });
-      }
+      if (live) setState(view3dFailure(error, 'run'));
     });
     return () => {
       live = false;

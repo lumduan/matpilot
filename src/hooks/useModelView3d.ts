@@ -13,6 +13,7 @@ import {
 import type { BoxTable } from '@/lib/ldraw/parts';
 import { partTag, type ModelRobot } from '@/lib/ldraw/robot-from-model';
 import type { ModelView, Outline, TurnedPart } from '@/lib/ldraw/view3d';
+import { view3dFailure, type View3dFailure } from '@/lib/ldraw/view-error';
 
 /**
  * The 3D view of a LEGO model in the model dialog (ADR 0017, step 10a-2): packs the model with
@@ -58,7 +59,8 @@ export function fetchShape(path: string): Promise<string> {
 export type ModelView3dState =
   | { readonly status: 'loading' }
   | { readonly status: 'ready'; readonly packed: PackedModel }
-  | { readonly status: 'error'; readonly message: string };
+  // Why it failed; the page says it in the site's language (src/components/robots/ModelView3d.tsx).
+  | View3dFailure;
 
 export function useModelView3d(
   file: { readonly fileName: string; readonly text: string } | null,
@@ -95,12 +97,7 @@ export function useModelView3d(
       viewRef.current = view;
       setState({ status: 'ready', packed });
     })().catch((error: unknown) => {
-      if (live) {
-        setState({
-          status: 'error',
-          message: error instanceof Error ? error.message : 'The model could not be drawn in 3D.',
-        });
-      }
+      if (live) setState(view3dFailure(error, 'model'));
     });
     return () => {
       live = false;
