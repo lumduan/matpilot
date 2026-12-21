@@ -5,6 +5,7 @@
   decisions below were made by the agent that built them on
   2026-12-15, inside that ask. **The maintainer reviews the look** (the Learn map's "Who is
   learning?", Back up everything and the notice); the decisions stand unless they say otherwise.
+  ➡️ Built with this ADR in PR #244 (merged 2026-12-15, 02:17 ICT).
 - Date: 2026-12-15
 - Builds on:
   - [ADR 0022](0022-learn-course.md): the Learn course, its progress kept in the browser and its
@@ -72,6 +73,8 @@ What the review found in the code:
   a child is not told again at every change. A later save that is kept takes its kind away.
 - Made levels keep the maker's own message ("This browser would not keep the level"), which was
   already there.
+- ➡️ Since 2026-12-18 the lesson clips saved for offline use the same watch, notice and asking
+  (`clips` in `keep.ts`; [ADR 0030](0030-lesson-videos.md) D8).
 
 ### D3. Ask the browser to keep the storage for good, at the first real save
 

@@ -5,6 +5,9 @@
   they asked for (the visitor's location) needs a server or another site, which this site cannot
   have, so it is done in the browser instead, as described. **D4 amended 2026-12-15**: a Thai
   visitor no longer sees the English first (U7 of the review of 2026-12-14; see D4).
+  - ➡️ **Built:** D5's steps 1 to 4 on 2026-12-12 and 2026-12-13 (PRs #226 to #229, #232 to
+    #234, #236, #237, #239, #240); the blocks start in English since 2026-12-14 (#241, "The
+    blocks start in English" below); D4 as amended in #245.
 - Date: 2026-12-12
 - Builds on:
   - the hard constraints in `CLAUDE.md`: browser-only, static export, no request to another
@@ -216,6 +219,9 @@ show the English site.
 
 ### The blocks' words (step 3)
 
+➡️ Since 2026-12-14 the blocks show these words only after "แปลเป็นไทย" is pressed; until then
+they are English in every language. See "The blocks start in English (2026-12-14)" below.
+
 The blocks are defined once, in English, in their definitions, as before; the English is the
 source and English mode is exactly what it was. Another language is a table from each English
 text to its words (`src/lib/blocks/texts/th.json`, by the English it translates, as gettext
@@ -268,7 +274,8 @@ until the button beside them translates them.
   - the site's words (`translate` in `src/lib/i18n/words.ts`, so every `Said` and every
     `useWords` text too) and the Learn levels' words (`useLevelTexts`): each quoted Thai block
     (“…”) is shown as the English block reads, from `src/lib/blocks/texts/th-quotes.json` (306
-    quotes, made from the quotes step 3 changed, with the English they had before it), by
+    quotes on 2026-12-14, ➡️ more since: `quotes.test.ts` holds it to the texts; made from the
+    quotes step 3 changed, with the English they had before it), by
     `src/lib/i18n/block-quotes.ts`; the four Thai sentences that name a category of blocks outside
     a quote have their English-blocks wording in `src/lib/i18n/th-english-blocks.ts`;
   - the Docs' Thai pages and Every block (their quotes, bold block names and the blocks' chips);

@@ -45,6 +45,12 @@ the program, and displaying telemetry the program prints.
   documentation must cite upstream or hardware tests for any such claim.
 - What happens to a running program when the browser disconnects is Pybricks behaviour that has not
   yet been documented for this project; it must be cited or verified on hardware before the UI
-  relies on it.
+  relies on it. ➡️ Cited the same day in [ADR 0007](0007-ble-transport-writes.md) (context): a
+  Bluetooth disconnect does not stop a running program, and the page says so (its decision 6).
 - The planned Xbox test panel shows telemetry received from the hub; it does not send control
-  input.
+  input. ➡️ **Built instead as the Controller blocks and their live view** (2026-11-06,
+  [ADR 0012](0012-controller-blocks.md)): the page only displays what the hub reads.
+- ➡️ **Since 2026-12-04 the page also reads a controller plugged into the computer** (the Gamepad
+  API, `src/lib/controller/recorder.ts`), only to record a drive that the simulation plays back
+  in a Learn level ([ADR 0022](0022-learn-course.md), unit 8). It never sends control input to a
+  hub.

@@ -149,6 +149,9 @@ rules it out.
 
 ### Recommended (built so, for the maintainer to accept or change)
 
+➡️ **Accepted as built 2026-12-18 (~21:00)**, every recommendation below as it stands (the
+Status; open point 1).
+
 - **D3. The clip on the map: a tile first in the unit's row.** _Recommended: A._
   - **A. A tile the size of a level's, before the first level.** The clip's still, a play sign on
     it, the clip's length, and "Watch the lesson" (ดูคลิปบทเรียน). Its frame is orange, not a
@@ -292,7 +295,8 @@ rules it out.
     worker is in control, and video from a worker's answers is less sure on iPhones.
   - C. A custom domain for the dev site (`dev.matpilot.org`, ADR 0032 D6), whose zone answers
     ranges: fixes the dev site, not the previews; it is the maintainer's step in the dashboard,
-    and still worth doing.
+    and still worth doing. ➡️ **Done 2026-12-18** by the maintainer: https://dev.matpilot.org
+    serves `dev` and answers ranges (ADR 0032; its `noindex` rule, PR #282).
 - **D11. Never a voice without its picture, and a failure that says why.** _Recommended: A._
   - ➡️ **Since 2026-12-18 ~19:00 (D5) trivially true:** the voice is in the picture's file and one
     element plays both. What follows about voices is history; the failure's words and its line
@@ -328,6 +332,8 @@ That is what Apple documents (video needs range requests on iOS) and what D10 an
 without ranges the clip is fetched whole and played from `blob:` addresses. D11 answers the voice
 without its picture and the message. **Not yet tried on an iPhone** after the change: the e2e checks
 run in Chrome; Playwright's WebKit build was tried too (below, "As built"), which is not iOS Safari.
+➡️ Tried again at 17:52 and 18:58 (the next two sections), and, after D5 as the maintainer's, at
+~20:50: smooth ("Verified on hardware").
 
 ## Found on an iPhone, the second time (2026-12-18 17:52)
 
@@ -386,7 +392,8 @@ The maintainer's decision (translated): "use one long clip, one file, rather tha
 Cloudflare cannot do it, find storage elsewhere." Pages can (above), so the clips stay on Pages
 from a release. Built the same evening as D5, the maintainer's (`feat/lesson-clips-one-file`):
 one file per language, made without re-encoding, the release `lessons-2026-12-18b`, one element,
-the follower removed. **Not yet tried on an iPhone** after the change.
+the follower removed. **Not yet tried on an iPhone** after the change. ➡️ Tried at ~20:50: smooth
+("Verified on hardware").
 
 ## What does not change
 
@@ -446,11 +453,13 @@ the follower removed. **Not yet tried on an iPhone** after the change.
    If it does not play there, it can be tried on matpilot.org once `dev` is merged, or the dev site
    can be given an address of the domain, `dev.matpilot.org`, which ADR 0032 D6 leaves as a later
    step in Cloudflare's dashboard and which goes through the zone that answers ranges.
+   ➡️ `dev.matpilot.org` was set up the same day (D10 C, ADR 0032).
    ➡️ Tried again at 17:52 (no picture; the diagnostics line added) and at 18:58: **the picture
    plays since #277**, the voice stuttered, which D5 as the maintainer's (~19:00) answers. To be
    tried once more on the iPhone. ➡️ **Tried at ~20:50 on the dev site: smooth, no stutter**
    ("Verified on hardware"). Left open: the stream path (matpilot.org, which answers ranges) on
-   an iPhone, to try once the clips are live there.
+   an iPhone, to try once the clips are live there. ➡️ Live there since 2026-12-18 (PR #280); the
+   try is not recorded yet.
 
 ## Steps
 
@@ -460,7 +469,7 @@ the follower removed. **Not yet tried on an iPhone** after the change.
    repository's only full release, even when told not to (`make_latest: false`), and a pre-release
    is never "Latest". Its files download as any release's do.
 3. The maintainer tries the pull request's preview and the dev site, then accepts or changes D3 to
-   D9.
+   D9. ➡️ **Done 2026-12-18 (~21:00):** accepted as built (the Status; PR #279).
 4. VM 103's preview image: in its checkout, before `docker compose up --build preview`,
    `docker compose run --rm dev node scripts/lesson-clips.mjs` puts the clips in
    `public/lessons/`, which the build copies into the image (nginx's `location /lessons/` gives
@@ -476,7 +485,8 @@ the follower removed. **Not yet tried on an iPhone** after the change.
 ### As built (2026-12-18)
 
 - `src/lib/learn/lessons/`: `lessons.ts` (the clips, their files' addresses, `clock`),
-  `follow.ts` (the sound beside the picture), `clips.json` (the release's list), and their tests.
+  `follow.ts` (the sound beside the picture; ➡️ removed with D5, "As built, the fourth part"),
+  `clips.json` (the release's list), and their tests.
 - `src/components/learn/LessonClip.tsx` (the tile and the player), `src/hooks/useLessonPlayer.ts`,
   the tile first in each unit's row in `LearnMap.tsx`; the words in `en.ts` and `th.ts`
   (`lesson.*`); two pictures in `Icon.tsx` (captions, full screen); `Dialog.tsx` puts the focus on
@@ -586,7 +596,7 @@ the follower removed. **Not yet tried on an iPhone** after the change.
   (https://feat-lesson-clips-one-file.matpilot.pages.dev, no ranges: each language fetched whole),
   87 of 87 on a local build with ranges (streamed, the other language put in inside the press), 86
   of 86 without; every change of language went on within 0.003 s of the moment of the press;
-  `offline.py` 34 of 34. **Not yet tried on an iPhone.**
+  `offline.py` 34 of 34. **Not yet tried on an iPhone.** ➡️ Tried at ~20:50 (next section).
 
 ### Verified on hardware (2026-12-18)
 
@@ -599,7 +609,8 @@ the follower removed. **Not yet tried on an iPhone** after the change.
   on 0.000 to 0.001 s from the moment of the press.
 - **Not yet tried on a device:** the stream path, on matpilot.org (which answers ranges), on an
   iPhone. To try once `dev` is merged into `main`; if it fails there, the player falls back to the
-  whole-file path, the one verified here.
+  whole-file path, the one verified here. ➡️ `dev` reached `main` on 2026-12-18 (PR #280); no try
+  on matpilot.org is recorded here yet.
 
 ### The Thai names (2026-12-18, night)
 

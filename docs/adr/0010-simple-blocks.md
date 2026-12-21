@@ -1,6 +1,7 @@
 # ADR 0010: Simple blocks with pictures, beside the detailed blocks
 
-- Status: Accepted
+- Status: Accepted. ➡️ Built 2026-11-05 (PR #15: `simple-definitions.ts`, `simple-generator.ts`,
+  `simple-toolbox.ts`, `fields/`); the amendments in PRs #44, #50, #62 and #108
 - Date: 2026-11-05
 
 ## Context
@@ -28,7 +29,9 @@ detailed blocks must stay:** experienced users prefer them because they are more
 1. **Two block sets in one toolbox.** The simple categories come first: Movement, Motors, Light,
    Sound, Control, Sensors, Operators and Variables. Then **Advanced**, which folds open like
    MakeCode's, holds the detailed categories unchanged: Setup, Output, Input, Flow, Data and Other.
-   Both sets can be used in one program.
+   Both sets can be used in one program. ➡️ Later decisions added simple categories (Conditions,
+   below; Controller, Functions, Messages and Where am I in later ADRs);
+   `src/lib/blocks/simple-toolbox.ts` holds the list.
 2. **Simple blocks choose a device by port**, not by name.
    - The generator creates one device for each port the program uses, for example
      `motor_a = Motor(MOTOR_A_PORT)`, with the port in Config. Hub code rules 3 and 4 still hold.
@@ -40,6 +43,10 @@ detailed blocks must stay:** experienced users prefer them because they are more
    - **ports:** a drawing of the hub with A to F where they are printed. With a hub connected,
      each port says what is plugged into it ([ADR 0009](0009-live-device-values.md)), and new
      blocks from the toolbox take a port where a matching device is plugged in;
+     ➡️ since 2026-12-19, with a robot chosen for the program, new sensor and motor blocks take
+     the robot's ports first, and the drawing names each of the robot's ports ("left colour
+     sensor"); without a robot, as here ([ADR 0016](0016-robots-and-mats.md), the amendments of
+     2026-12-19);
    - **movement motors:** tap the left wheel's port, then the right wheel's;
    - **turn:** a dial with the robot seen from above, turned to where it will face, in 5° steps,
      with presets;
@@ -55,6 +62,9 @@ detailed blocks must stay:** experienced users prefer them because they are more
    - "set movement motors" (default A + B) and "set wheel size" (default 56 mm wheels, 112 mm
      apart) apply to the whole program and become Config, in millimetres
      ([ADR 0004](0004-millimetre-units.md)). A second one with different values is a problem.
+     ➡️ Since 2026-11-07 a program's robot gives these values when the blocks are not there, and
+     the blocks still win ([ADR 0016](0016-robots-and-mats.md), D4); since 2026-12-19 a new "set
+     movement motors" block starts on the robot's wheels.
    - The left motor counts counterclockwise as forward. That fits a robot whose two motors face away
      from each other, the usual build; a robot built the other way swaps the ports.
    - Rotations become millimetres through the wheel size.
@@ -87,9 +97,13 @@ detailed blocks must stay:** experienced users prefer them because they are more
   [compatibility.md](../compatibility.md#simple-blocks-checks-milestone-4).
 - **Not in this first set:**
   - event blocks such as "when the colour sensor sees red", which need tasks
-    (ADR 0008 decision 9);
-  - a motor "go to position" block with a dial;
-  - turns with the gyro, for a later step with a built robot.
+    (ADR 0008 decision 9); ➡️ built 2026-12-07 as "when ⟨question⟩" ([ADR 0025](0025-tasks.md),
+    step 15c, PR #189);
+  - a motor "go to position" block with a dial; ➡️ built 2026-12-03 with a number, not a dial
+    (the amendment of 2026-12-03 below);
+  - turns with the gyro, for a later step with a built robot. ➡️ No gyro-turn block yet; a
+    program with the "Where am I" blocks steers by the gyro (`use_gyro(True)`,
+    [ADR 0027](0027-navigation.md) D2).
 
 ## Amendment (2026-11-08): Conditions and "switch on"
 
@@ -158,7 +172,9 @@ to tie this to the controller. Decided:
    waits until every one is done. An added motor takes a motor the hub sees, else a free port,
    the ones after the block's last motor first (C, then D); never a wheel of the program's robot
    or a port the block already has, while another port is left. A port chosen twice in one block
-   is a problem to fix.
+   is a problem to fix. ➡️ Since 2026-12-19, with a robot chosen for the program, ⊕ first adds
+   the robot's motor that is not a wheel ([ADR 0016](0016-robots-and-mats.md), the amendment
+   "new motor blocks take the robot's ports", decision 3).
 
 2. **Saved programs:** the first motor keeps the fields `PORT` and `DIRECTION`, so programs saved
    before open unchanged, and a block with one motor saves exactly as before. The added motors are

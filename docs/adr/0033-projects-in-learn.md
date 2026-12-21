@@ -3,12 +3,14 @@
 - Status: **Accepted** 2026-12-16, with every recommended option (D1 A, D2 A, D3 A, D4 A, D5 A,
   D6 A for episode 1 and C as the rule, D7 A, D8 A, D9 A). The maintainer, after the mockup:
   "รับตามที่แนะนำ" (accepted as recommended). Being built as roadmap milestone 20, steps 20a to
-  20d: ➡️ 20a and 20b built 2026-12-16, together ("As built (20a and 20b)", under Steps); 20c the
-  same day (ADR 0034, "As built"; the video's id goes on the list once it is public), and 20d
-  (the Docs' Learn page, `scripts/e2e/learn_projects.py`). ➡️ Project 2, "Don't hit the car
-  ahead", built 2026-12-19: its robot (PR #301, "As built: project 2's robot") and its levels (PR #302,
-  "As built: project 2's levels"). ➡️ Project 3, "Where am I?", built 2026-12-20 on the claw
-  robot as it is ("As built: project 3's levels"). Proposed the same day, for the maintainer to decide D1 to D9. Written on the
+  20d: ➡️ 20a and 20b built 2026-12-16, together (PR #258, "As built (20a and 20b)", under
+  Steps); 20c the same day (PR #259, ADR 0034, "As built"; the video's id goes on the list once
+  it is public), and 20d (PR #260: the Docs' Learn page, `scripts/e2e/learn_projects.py`).
+  ➡️ Project 2, "Don't hit the car ahead", built 2026-12-19: its robot (PR #301, "As built:
+  project 2's robot") and its levels (PR #302, "As built: project 2's levels"); one robot is
+  enough since 2026-12-20 (PR #303, "One robot is enough", under its levels). ➡️ Project 3,
+  "Where am I?", built 2026-12-20 on the claw robot as it is (PR #304, "As built: project 3's
+  levels"). Proposed the same day, for the maintainer to decide D1 to D9. Written on the
   maintainer's accepted plan for a second YouTube series, the "tech clips" (2026-12-15: "อ่านแล้ว
   ok เลย", "read it, OK"), whose decision 3 says: "The levels: a Projects place in Learn. Its ADR
   comes next." A static mockup of the recommended options (the Learn map, a project's page and a
@@ -64,6 +66,10 @@ of 2026-12-13: "no obstacle = any route passes; to force a route add obstacles o
 | 4 Mind the gap    | a challenge: the line breaks for a short stretch, and the robot carries on across the gap | the gap moves between versions                          |
 
 ## What the code does today
+
+➡️ As of 2026-12-16, before step 20a. What 20a changed (`ALL_LEVELS`, `placeOf`, the level pages
+and the sitemap over every level) is under "As built (20a and 20b)"; the third course robot,
+`'cruise'`, under "As built: project 2's robot".
 
 - **The course is one list of units.** `UNITS` in `src/lib/learn/course.ts` holds the 18 units,
   0 to 17, and `LEVELS` is all their levels in order: 180. `levelById`, `unitOf` (which assumes
@@ -593,7 +599,7 @@ over 2 metres, without the line and with it, and `docs/compatibility.md` has the
 - A made level's guide may link to a project's page and levels once `GUIDE_PAGES` (made from
   `LEVELS` today) lists them too. D16's "one of MatPilot's own pages" covers them, so ADR 0023
   needs no change for that. As with any new page, a page loaded before refuses a file that links
-  to one.
+  to one. ➡️ Done in 20a: `GUIDE_PAGES` (`own-guide.ts`) reads `ALL_LEVELS` and `PROJECTS`.
 - Each project adds a page, about five levels' pages and their pictures (about 4 KB each today)
   to the site and its offline copy. The videos stay on YouTube (ADR 0032 D5, ADR 0034).
 - Every new project is ongoing work: levels, Thai words, pictures and tests. That is what keeps a

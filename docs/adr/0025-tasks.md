@@ -15,7 +15,8 @@
   - ➡️ **Step 15d built 2026-12-07**: Learn unit 14, "Two things at once", seven levels
     ([below](#unit-14-as-built-2026-12-07)).
   - ➡️ **Step 15b built 2026-12-07**: the "at the same time" block, programs that run with
-    `run_task`, the Python reader, Every block and the Docs ([below](#step-15b-as-built)).
+    `run_task`, the Python reader, Every block and the Docs
+    ([below](#step-15b-as-built-2026-12-07)).
   - The maintainer chose this from the agent's suggestions for work that needs no robot: "ให้หุ่น
     ทำ 2 อย่างพร้อมกัน (Tasks) เรื่องนี้ก็ดีมากเช่นกัน" ("making the robot do two things at once
     is very good too"), and approved starting it.
@@ -26,7 +27,8 @@
     changed, and no block uses it yet. It is needed whichever of D1's designs is chosen.
   - ➡️ **Lessons planned 2026-12-07**, at the maintainer's request: unit 14, "Two things at
     once" ([below](#lessons-unit-14-two-things-at-once-planned-2026-12-07)). Two robots working
-    together, asked for in the same message, is [ADR 0026](0026-two-robots.md) (proposed).
+    together, asked for in the same message, is [ADR 0026](0026-two-robots.md) (proposed;
+    ➡️ accepted the same day, as recommended).
 - Date: 2026-12-06
 - Builds on:
   - [ADR 0008](0008-block-editor.md), which listed Tasks (`multitask`) as needing an
@@ -107,7 +109,7 @@ the build adds a real one).
 | Step | What                                                                                                                                                                                                  | Size   |
 | ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
 | 15a  | The simulation's `run_task`, `multitask` and awaitable moves, with tests that copy the firmware's own (`motor_cancel.py`, `basic.py`). ➡️ Built 2026-12-06, see the status                            | large  |
-| 15b  | The generator's async mode (D2), the "at the same time" block (D1 A), its Python reader, Every block, the Docs. ➡️ Built 2026-12-07, [below](#step-15b-as-built)                                      | large  |
+| 15b  | The generator's async mode (D2), the "at the same time" block (D1 A), its Python reader, Every block, the Docs. ➡️ Built 2026-12-07, [below](#step-15b-as-built-2026-12-07)                           | large  |
 | 15c  | Event blocks (D1 C): sensor, hub button, controller button. ➡️ Built 2026-12-07, [below](#step-15c-as-built-2026-12-07)                                                                               | medium |
 | 15d  | Learn unit 14, "Two things at once": the seven levels [below](#lessons-unit-14-two-things-at-once-planned-2026-12-07), planned 2026-12-07. ➡️ Built 2026-12-07, [below](#unit-14-as-built-2026-12-07) | medium |
 
@@ -170,7 +172,9 @@ the levels in the simulation:
   one after another, or "wait for all" round a part that never ends), must fail.
 - ~~Not built: the run's review showing each place as a bar on a timeline.~~ ➡️ Built the same
   day: see "The run's timeline" below. The goals and the time
-  on the result say whether the parts overlapped; the bars are left for later.
+  on the result say whether the parts overlapped; ~~the bars are left for later~~.
+- ➡️ Since 2026-12-12 the unit also has two harder Bonus levels, 14-8 and 14-9
+  ([ADR 0022](0022-learn-course.md), PR #224).
 
 ## Step 15b, as built (2026-12-07)
 
@@ -208,7 +212,8 @@ the levels in the simulation:
   mat, driving 300 mm while motor C turns two rotations takes under 80 % of doing them one after
   the other, and "until the first one finishes" ends an endless place when the drive ends.
 - Not yet: ~~event blocks (15c)~~ ➡️ built the same day, [below](#step-15c-as-built-2026-12-07);
-  the hardware checks of D6 on the maintainer's hub.
+  the hardware checks of D6 on the maintainer's hub ([compatibility.md](../compatibility.md)
+  checks 34 to 37).
 
 ## The run's timeline, as built (2026-12-07)
 
@@ -225,6 +230,8 @@ maintainer chose it from the agent's suggestions for work without the robot ("�
 - Checked: on the mat, "wait for all" with 1 s and 2 s places gives bars of 1 s and 2 s;
   "until the first one finishes" stops the forever place when the other ends; a "when" block is
   stopped when the program ends.
+- ➡️ Since 2026-12-12, Step by step marks each step on its part's bar
+  ([ADR 0028](0028-step-through-a-run.md), 18e, PR #223).
 
 ## Step 15c, as built (2026-12-07)
 
@@ -291,6 +298,8 @@ block, and lessons followed units 14 and 15's way.
   hid it from the sensor (found while building 16-3).
 - Made levels can offer the blocks too ([ADR 0023](0023-make-your-own-level.md) D19, file version
   6), so "Make your own version" keeps 16-4's program.
+- ➡️ Since 2026-12-12 the unit also has two harder Bonus levels, 16-5 and 16-6
+  ([ADR 0022](0022-learn-course.md), PR #224).
 
 ## Consequences
 

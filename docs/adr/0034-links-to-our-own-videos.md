@@ -2,8 +2,9 @@
 
 - Status: **Accepted** 2026-12-16, with every recommended option (D1 A to D5 A). The maintainer,
   after the mockup: "รับตามที่แนะนำ" (accepted as recommended). Being built with roadmap
-  milestone 20 (step 20c): ➡️ steps 1 to 3 built 2026-12-16 ("As built", under Steps); step 4,
-  the first id, waits for episode 1 to be public. Proposed the same day, for the maintainer to decide D1 to D5. Written on the
+  milestone 20 (step 20c): ➡️ steps 1 to 3 built 2026-12-16 (PR #259, "As built", under Steps);
+  step 4, the first id, waits for episode 1 to be public (the list is still empty). Proposed the
+  same day, for the maintainer to decide D1 to D5. Written on the
   maintainer's accepted plan for the "tech clips" series (2026-12-15), whose decision 4 says:
   "Links to YouTube from MatPilot: yes, MatPilot's own channel only, through a change to ADR 0023
   D16." The code shows that only made levels need that change (below), so this ADR sets the rule
@@ -18,8 +19,8 @@
     loaded";
   - [ADR 0023](0023-make-your-own-level.md) D16: a made level's guide links only to MatPilot's
     own pages;
-  - [ADR 0033](0033-projects-in-learn.md), proposed the same day: Projects in Learn, whose pages
-    link to their episode;
+  - [ADR 0033](0033-projects-in-learn.md), proposed and accepted the same day: Projects in Learn,
+    whose pages link to their episode;
   - [ADR 0024](0024-offline-app.md): the offline copy and its one service worker;
   - [ADR 0029](0029-languages.md): every word in English and Thai.
 
@@ -37,7 +38,8 @@ course is for children of about 8 to 14.
 
 ### What the code does today
 
-- **No YouTube address is anywhere in `src/` today.**
+- **No YouTube address is anywhere in `src/` today.** ➡️ Since step 1 (2026-12-16), only
+  `src/lib/videos.ts` has one; `videos.test.ts` holds it so.
 - **Links to other sites are already allowed, as links.** `src/lib/links.ts` lists the pages on
   other sites that MatPilot links to (Pybricks, BrickLink Studio, LDraw, GitHub): "These are links
   a person follows; MatPilot itself never fetches them (CLAUDE.md, hard constraint 3), so they
@@ -84,9 +86,9 @@ What this ADR adds is "our own channel only", held in code, and how the link is 
   - **A. Only MatPilot's own, from one list in the source.**
     - `src/lib/videos.ts` holds `MATPILOT_VIDEOS`: each video's id, the key of its title in
       `en.ts` and `th.ts`, what it is for (a project, or ADR 0030's lesson clips if that ADR
-      wants them; ➡️ [ADR 0030](0030-lesson-videos.md), proposed 2026-12-18, plays the site's
-      own copy of each lesson clip and links to none on YouTube), and the date it went on the
-      list. Beside it is the channel's own page,
+      wants them; ➡️ [ADR 0030](0030-lesson-videos.md), proposed and accepted 2026-12-18,
+      plays the site's own copy of each lesson clip and links to none on YouTube), and the date
+      it went on the list. Beside it is the channel's own page,
       `https://www.youtube.com/@matpilot-edu`. ➡️ [ADR 0035](0035-supporting-matpilot.md),
       accepted 2026-12-16, links its Support page to this page only (its D10 A), so this ADR
       and check 9 are unchanged: no Join page address is added.
@@ -164,7 +166,9 @@ What this ADR adds is "our own channel only", held in code, and how the link is 
   it never touches YouTube, and the videos are not kept for offline. Our own small pictures (D3)
   are site files and come with the copy. "Keeping a video for offline" stays the open question
   that ADR 0032 left to ADR 0030. ➡️ ADR 0030 (proposed 2026-12-18) keeps it open, as its open
-  point 2.
+  point 2. ➡️ Built the same day for the lesson clips (ADR 0030 D8, the maintainer's, accepted
+  2026-12-18): a clip is kept on the device on request, saved by the page, not the service worker.
+  The videos on YouTube are still not kept.
 - **The privacy words** in the Docs ("sends your work nowhere except to GitHub … and to the AI
   company an adult chose"): a link sends nothing.
 

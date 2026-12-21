@@ -23,7 +23,8 @@ Every Pybricks fact is cited, with its commit, in
 1. **Pybricks v4.0.1, MatPilot's tested baseline, has no USB data link on SPIKE Prime**: USB only
    charges the hub. The first stable release with one is **v4.1.0** (2026-10-12), and **v4.1.1**
    fixed replies that could be lost over USB. The newest, v4.1.3, is what Pybricks' installer puts
-   on a hub today.
+   on a hub today. ➡️ MatPilot's tested baseline is v4.1.3 since 2026-11-08 (Consequences,
+   below).
 2. The hub is a **standard USB serial port** (CDC ACM), so the browser reaches it with **Web
    Serial**, not WebUSB. No driver is needed on Windows, macOS or Linux; on Linux the user must be
    allowed to use serial ports.
@@ -55,7 +56,8 @@ Every Pybricks fact is cited, with its commit, in
    the tests. UI code may not touch `navigator.serial` (ESLint), as with `navigator.bluetooth`.
 5. **No change to the firmware baseline yet.** v4.0.1 stays the tested baseline until the
    maintainer updates the hub; then the Bluetooth checks are run again on v4.1.x and the baseline
-   moves (a decision for that day, see below).
+   moves (a decision for that day, see below). ➡️ **Moved the same day** to v4.1.3, on the
+   maintainer's word (Consequences, below; PR #49).
 6. **No new origin.** Web Serial talks to a device, not a site; the CSP is unchanged.
 
 ## Consequences

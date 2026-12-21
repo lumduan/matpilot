@@ -5,7 +5,15 @@
   amended in [Decisions](#decisions-2026-11-08); D5 (asking LDraw.org) is still the maintainer's
   choice. Built: [step 10a-1](#built-step-10a-1-2026-11-08), reading a model and making the
   robot profile from it, and [step 10a-2](#built-step-10a-2-2026-11-08), the model in 3D;
-  [Studio's names for parts](#studios-names-for-parts-read-2026-12-01) read on 2026-12-01
+  [Studio's names for parts](#studios-names-for-parts-read-2026-12-01) read on 2026-12-01;
+  [amended 2026-12-18](#amendment-2026-12-18-matpilots-claw-robots-moving-parts-filled-in)
+- ➡️ Extended by:
+  - [ADR 0020](0020-physics-on-the-mat.md) (accepted 2026-11-30): the model's moving parts, the
+    axle check, its weight and balance, and a run drawn in 3D (`src/lib/ldraw/`: `moving.ts`,
+    `connections.ts`, `weights.ts`, `balance.ts`, `view3d.ts`);
+  - [ADR 0037](0037-ports-from-the-hub.md) (accepted and built 2026-12-19): the hub fills in the
+    ports, and moving parts follow their motor's port (`src/lib/robots/hub-ports.ts`,
+    `src/lib/ldraw/apply-model.ts`).
 - Date: 2026-11-08
 - Builds on: [ADR 0016](0016-robots-and-mats.md) section 7 (this is that "own ADR"), whose robot
   profile is the contract a part builder writes; [ADR 0002](0002-static-export-no-server-features.md)
@@ -127,7 +135,9 @@ How A would work:
    axle track between their middles, the wheel diameter from the wheel part, the sensors'
    positions and the way each faces from their placement.
 4. Ports are not in a model. The child taps each motor and sensor in the 3D view and picks its
-   port; MatPilot suggests the drive motors (the ones turning the wheels).
+   port; MatPilot suggests the drive motors (the ones turning the wheels). ➡️ As built, ports are
+   picked in the dialog's list, not in the 3D view ([step 10a-2](#built-step-10a-2-2026-11-08)),
+   and since 2026-12-19 the hub can fill them in ([ADR 0037](0037-ports-from-the-hub.md)).
 5. The result is an ordinary robot profile, shown with the checks the Robots page already makes,
    and saved like any robot.
 
@@ -170,7 +180,8 @@ How A would work:
     pins, connectors, bushes, gears and the like: about 500 parts, 8 MB in 1,565 files with their
     sub-parts and primitives, 1.3 MB compressed). Any other part is drawn as a box of its true
     size.
-- **D3: three.js**, loaded only by the model dialog (step 10a-2).
+- **D3: three.js**, loaded only by the model dialog (step 10a-2). ➡️ Since 2026-11-30 also by a
+  run's 3D view ([ADR 0020](0020-physics-on-the-mat.md), step 13b), on the Mats and Learn pages.
 - **D4: kept.** The robot keeps the `.ldr`/`.mpd` text (up to 1 MB) in this browser and in its
   `.matpilot-robot.json`; the copy of a robot a program keeps leaves it out.
 - **D5: not asked.** MatPilot has not contacted LDraw.org. The licence itself allows what MatPilot
@@ -257,7 +268,9 @@ The model dialog draws the model in 3D above the drawings from above and from th
   when a model is shown: about 730 kB, 185 kB compressed): three.js 0.186.1 (MIT) with its
   LDrawLoader, the conditional-line material it needs, and OrbitControls (drag to turn, scroll to
   zoom), without smoothing curved surfaces (it took 2.5 s of the 3 s the loader needed for the
-  driving base, on the page's main thread). The model stands on a floor grid in the ROBOT frame,
+  driving base, on the page's main thread). (➡️ three.js 0.187.0 since 2026-12-05, PR #142; the
+  pin is in `package.json`. Since 2026-11-30 it also loads for a run in 3D, ADR 0020 step 13b.)
+  The model stands on a floor grid in the ROBOT frame,
   with an arrow to the front; the
   motors and sensors are outlined and tagged as in the list. Turning the front round moves the
   model; it is not loaded again.
@@ -351,9 +364,10 @@ LDraw parts whose numbers BrickLink uses too.
 **Not confirmed:**
 
 - Studio itself: nothing here runs it. Opening the example in Studio is
-  [check 24](../compatibility.md#robots-checks-milestone-7). ➡️ 2026-12-01 evening, the
-  maintainer: the example, rebuilt with its claw working (ADR 0020), opens in Studio with no "?"
-  and no "!". A new Studio export opened on the Robots page is still to try.
+  [check 24](../compatibility.md#finding-the-robots-place-again-milestone-14).
+  ➡️ 2026-12-01 evening, the maintainer: the example, rebuilt with its claw working (ADR 0020),
+  opens in Studio with no "?" and no "!". A new Studio export opened on the Robots page is still
+  to try.
 - Studio's names for other parts: these two exports used no other names the library lacks.
   `49295pb01` comes from LDraw's keywords alone; no export with the 88 mm wheel was seen.
 - Studio's yellow "!" on the claw robot's frame and two large motors. The frame lies exactly on
@@ -369,6 +383,9 @@ The model dialog fills in the claw's **Moving parts** when the model is MatPilot
 (claw-bot.ldr): both fingers on the claw's motor ("Motor 1"), the left one with ratio −1. The
 moving parts are ADR 0020's, so the decision and how the model is recognised are recorded there:
 [ADR 0020, amendment of 2026-12-18](0020-physics-on-the-mat.md#amendment-2026-12-18-the-claw-robots-moving-parts-filled-in).
+➡️ Since 2026-12-19, in every model, a moving part follows its motor's port when that port changes
+in the dialog, from the hub or by hand ([ADR 0037](0037-ports-from-the-hub.md) D7,
+`movingFollowsPorts` in `src/lib/ldraw/apply-model.ts`).
 
 ## Consequences
 
@@ -380,7 +397,7 @@ moving parts are ADR 0020's, so the decision and how the model is recognised are
   [legal page](https://www.ldraw.org/legal-info) asks of anyone who distributes the library; the
   page names the library where the model is shown.
 - three.js joins the pinned dependencies (MIT), loaded only on that page; its size is measured
-  when built.
+  when built. ➡️ Since 2026-11-30 a run's 3D view loads it too (ADR 0020, step 13b).
 - The robot profile (ADR 0016) does not change; a model only fills it in. Everything that uses a
   robot keeps working.
 
@@ -392,5 +409,6 @@ moving parts are ADR 0020's, so the decision and how the model is recognised are
 - Whether Studio's current `.io` files are encrypted; whether parts that exist only in Studio
   appear in its LDraw export. ➡️ Partly answered on 2026-12-01: Studio's export names some parts
   as BrickLink does; see [Studio's names for parts](#studios-names-for-parts-read-2026-12-01).
-- The wheels' diameters as LDraw draws them (to be measured from the shapes).
+- The wheels' diameters as LDraw draws them (to be measured from the shapes). ➡️ Measured in
+  step 10a-1: 56 mm and 87.8 mm, both 14 mm wide (`src/lib/ldraw/parts.ts`, checked by a test).
 - A source for the SPIKE Prime sets' part lists, and its terms.

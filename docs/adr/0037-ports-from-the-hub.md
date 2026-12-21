@@ -4,7 +4,8 @@
   "as proposed"): D1 to D9 as recommended (A each), and the six open points answered as proposed
   ([below](#open-for-the-maintainer)). The ADR was proposed the same day with a clickable mockup,
   which the maintainer asked for before deciding. Steps 24a to 24c follow (the build); 24d, the
-  hardware checks, is the maintainer's.
+  hardware checks, is the maintainer's. ➡️ 24a to 24c built 2026-12-19 (PRs #294 and #297,
+  "Built" below) and on production the same day (PR #300); 24d, checks 56 to 66, is still open.
 - Date: 2026-12-19 (proposed and accepted)
 - Builds on:
   - [ADR 0009](0009-live-device-values.md): the read-only reader pasted into the hub's REPL, its
@@ -369,6 +370,7 @@ amendments of 2026-12-19). Left: 24d, checks 56 to 66 on a hub; 24e only if aske
 but no check is recorded one by one yet.
 
 Numbered after check 55, the last in [compatibility.md](../compatibility.md#finding-the-robots-place-again-milestone-14).
+(➡️ The last then; ADR 0033's projects have since added checks 67 to 72.)
 They need one SPIKE Prime hub on Pybricks v4.1.3 and the claw robot, with `claw-bot.ldr` (or the
 parking robot's `claw-bot-parking.ldr` for check 61) open in the LEGO model dialog. Run them over
 Bluetooth, then check 65 over USB. Note the browser and OS.
