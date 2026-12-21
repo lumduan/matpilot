@@ -355,11 +355,14 @@ def union(*boxes, pad=16):
     return [x0, y0, min(WIDTH, x1) - x0, y1 - y0]
 
 
-def open_blocks(page, base, saved=None, python=True, robots=None, robot=None):
+def open_blocks(page, base, saved=None, python=True, robots=None, robot=None, keep=None):
     """/blocks with only `saved` (a program), `robots` (robots_store()) and the program's `robot`
-    (a robot's profile, kept as the program's own copy) kept in the browser."""
+    (a robot's profile, kept as the program's own copy) kept in the browser, and `keep`'s other
+    keys and values."""
     page.go(f"{base}/blocks")
     page.eval("localStorage.clear()")
+    for key, value in (keep or {}).items():
+        page.eval(f"localStorage.setItem({json.dumps(key)}, {json.dumps(value)})")
     if robots:
         page.eval(f"localStorage.setItem('matpilot.robots.v1', {robots})")
     if saved:
