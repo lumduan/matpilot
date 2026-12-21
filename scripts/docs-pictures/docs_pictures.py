@@ -757,6 +757,13 @@ def learn_projects_picture(page, pictures, base):
     page.go(f"{base}/learn")
     page.until(f"!!{by_testid('learn-projects')} && !!{by_testid('learn-project-continue-lane-keeping')}")
     page.eval(f"{by_testid('learn-projects')}.scrollIntoView({{ block: 'start' }})")
+    # The levels' pictures load lazily, so the rows far below the window (project 5's, since
+    # 2026-12-22) would be blank: load every one of them before the picture is taken.
+    page.eval(f"""Promise.all([...{by_testid('learn-projects')}.querySelectorAll('img')].map((img) => {{
+      img.loading = 'eager';
+      return img.complete && img.naturalWidth > 0 ? null
+        : new Promise((done) => {{ img.addEventListener('load', done); img.addEventListener('error', done); }});
+    }}))""")
     page.wait(0.8)
     row = by_testid("learn-project-lane-keeping")
     pictures.save("learn-projects", page, clip=union(page.rect(by_testid("learn-projects")), pad=12), marks={
