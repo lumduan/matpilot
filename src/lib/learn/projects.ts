@@ -14,6 +14,7 @@ import { LEVELS, UNITS } from './course';
 import type { Level, Unit } from './level';
 import { ADAPTIVE_CRUISE } from './projects/adaptive-cruise';
 import { LANE_KEEPING } from './projects/lane-keeping';
+import { WAREHOUSE_ROBOTS } from './projects/warehouse-robots';
 import { WHERE_AM_I } from './projects/where-am-i';
 
 /**
@@ -49,7 +50,12 @@ export interface Project {
  * Every project, in the series' order. A project is listed once its levels are built and pass
  * their tests, before its video is public (D9): a project with no levels is not listed (a test).
  */
-export const PROJECTS: readonly Project[] = [LANE_KEEPING, ADAPTIVE_CRUISE, WHERE_AM_I];
+export const PROJECTS: readonly Project[] = [
+  LANE_KEEPING,
+  ADAPTIVE_CRUISE,
+  WHERE_AM_I,
+  WAREHOUSE_ROBOTS,
+];
 
 /** Every level: the course's, then each project's. */
 export const ALL_LEVELS: readonly Level[] = [

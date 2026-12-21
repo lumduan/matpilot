@@ -186,7 +186,12 @@ beside its levels'. A project's level keeps its number as it is: ด่าน P1
 | Staying in the lane (P1, `lane-keeping`)        | ขับให้อยู่ในเลน                            |
 | Don’t hit the car ahead (P2, `adaptive-cruise`) | อย่าชนรถคันหน้า                           |
 | Where am I? (P3, `where-am-i`)                  | ฉันอยู่ที่ไหน? (as the "Where am I" blocks) |
+| Warehouse robots (P4, `warehouse-robots`)       | หุ่นยนต์ในคลังสินค้า                         |
 | a traffic lane                                  | เลน                                    |
+| shelf (shelf B); rack (a row of shelves)        | ชั้นวาง (ชั้นวาง B); แถวชั้นวาง              |
+| aisle, end aisle, cross-aisle                   | ทางเดิน, ทางเดินด้านท้าย, ทางเดินขวาง       |
+| floor code; packer; packer's tray               | รหัสบนพื้น; พนักงานแพ็ก; ถาดของพนักงานแพ็ก    |
+| charger; people's area; parked robot; booked    | แท่นชาร์จ; พื้นที่สำหรับคน; หุ่นที่จอดอยู่; จองไว้   |
 
 ## Buttons in Thai
 
