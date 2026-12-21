@@ -1267,9 +1267,9 @@ SPIKE Prime hub. Checks with two real robots wait for a second Pybricks hub (ADR
     stop when the drive ends, and does the Monitor say “done”?
 36. One motor in two places. “at the same time, wait for all: do motor E run until it stalls,
     and wait 0.2 seconds, motor E run for 40 degrees” (the claw, with nothing between the
-    fingers). Does the page show the block's note under **Good to know** (“Motor E is in two
-    places at the same time …”)? On the hub, does the claw stop closing and open, as on the mat
-    (the later command takes over)?
+    fingers). Does the page show the block's note under **Good to know** (“Motor E is used in two
+    places at the same time …”; until 2026-12-21 “Motor E is in two places …”)? On the hub, does
+    the claw stop closing and open, as on the mat (the later command takes over)?
 37. Learn unit 14 on the real robot. Play 14-1 Drive and open on the page, press **🤖 On the real
     robot**, and run it on the real mat: does the claw open while the robot drives, and does it
     carry the parcel into the Blue house in about the time the page says (5.7 s)?
