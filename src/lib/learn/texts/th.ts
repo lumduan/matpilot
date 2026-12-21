@@ -28,11 +28,13 @@ import laneKeeping from './th/lane-keeping.json';
 import adaptiveCruise from './th/adaptive-cruise.json';
 import whereAmI from './th/where-am-i.json';
 import warehouseRobots from './th/warehouse-robots.json';
+import robotsThatTalk from './th/robots-that-talk.json';
 
 const { 'lane-keeping': laneKeepingProject, ...laneKeepingLevels } = laneKeeping;
 const { 'adaptive-cruise': adaptiveCruiseProject, ...adaptiveCruiseLevels } = adaptiveCruise;
 const { 'where-am-i': whereAmIProject, ...whereAmILevels } = whereAmI;
 const { 'warehouse-robots': warehouseRobotsProject, ...warehouseRobotsLevels } = warehouseRobots;
+const { 'robots-that-talk': robotsThatTalkProject, ...robotsThatTalkLevels } = robotsThatTalk;
 
 /** The things on the mats, by their English names (ADR 0029 step 2b). */
 export const TH_LABELS: LabelTexts = labels;
@@ -60,6 +62,7 @@ export const TH_LEVELS: LevelTexts = {
   ...adaptiveCruiseLevels,
   ...whereAmILevels,
   ...warehouseRobotsLevels,
+  ...robotsThatTalkLevels,
 };
 
 /** The projects' own words (ADR 0033 D8), by project id. */
@@ -68,4 +71,5 @@ export const TH_PROJECTS: ProjectTexts = {
   'adaptive-cruise': adaptiveCruiseProject,
   'where-am-i': whereAmIProject,
   'warehouse-robots': warehouseRobotsProject,
+  'robots-that-talk': robotsThatTalkProject,
 };

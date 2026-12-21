@@ -1512,6 +1512,32 @@ the floor.
     a green paper card at the end aisle, three times out of three each, and take the free aisle
     round to the shelf? The parked robot can be a box.
 
+### Checks 77 to 80: project 5 (milestone 20)
+
+Checks 77 to 80 are project 5, "Robots that talk" ([ADR 0033](adr/0033-projects-in-learn.md), "As
+built: project 5's levels", 2026-12-22). **They are open: nothing of project 5 has run on a real
+robot yet.** On the screen two robots talk by radio; for real there is one robot, and a person plays
+robot B with cards (the maintainer's rule of 2026-12-20, one SPIKE Prime set), so these checks are
+of the colour sensor, not of messages: two real hubs talking are still 16f, which waits for a
+second hub ([ADR 0026](adr/0026-two-robots.md)). They need one SPIKE Prime hub on Pybricks v4.1.3,
+the claw robot as it is, a red and a green paper card (about 10 × 15 cm) and a light floor. P5-5's
+program is P5-1's robot A program through **On the real robot** (so it keeps the claw robot),
+changed on the Blocks page: "move forward until C sees red"; "wait until" with "colour sensor C
+sees green"; "move forward 870 mm". The red card lies flat across the robot's road, the robot 30 cm
+before it. Note the browser, the OS, the floor and the paper.
+
+77. **The stop on the red card.** Three runs: does the robot stop with sensor C over the red card
+    each time? Note how far past the card's near edge sensor C stops (on the screen, a red stripe
+    stops it at once).
+78. **The wait.** With the red card alone under sensor C, does the robot stay still for at least 10
+    seconds, its wheels held, the program still running?
+79. **The go on green.** Slide the green card on top of the red one, under sensor C, from the side:
+    does the robot drive on, each of three times? Note how soon after the card is in place, and
+    whether a hand near the sensor ever starts it.
+80. **Green over red.** Does sensor C read the green card as green while the red card lies under
+    it, not red or none? Try the green card face up on its own too, and note the paper (on the
+    screen a colour is exact).
+
 ### Mats results
 
 | Date       | Browser    | OS         | Mat                                             | Result                                                       |
