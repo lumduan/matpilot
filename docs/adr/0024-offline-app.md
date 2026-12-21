@@ -14,6 +14,8 @@
     updates when the internet is there, tell the user a new version is ready, or let them set
     automatic updates). Asked how automatic it should be, they chose "when MatPilot opens".
   - ➡️ Built in PR #168, and D10 in #171, both 2026-12-06.
+  - ➡️ **D9 narrowed 2026-12-21** (delegated by the maintainer): the way back keeps the saved
+    lesson clips (D9).
 - Date: 2026-12-06
 - Builds on:
   - [ADR 0002](0002-static-export-no-server-features.md), item 5: "No service worker yet.
@@ -129,6 +131,21 @@
     with `matpilot-` and calls `registration.unregister()`. Browsers fetch `sw.js` past their
     cache (`updateViaCache: 'none'`) on each visit and every 30 minutes while a page is open, so
     it reaches every device the next time it is online.
+    ➡️ Narrowed on 2026-12-21 (below): not every `matpilot-` cache.
+  - **Decided 2026-12-21 (delegated by the maintainer):** the way back for everyone deletes the
+    offline copy's caches only, every cache for which `isCopyCache` holds (`matpilot-files-…`)
+    and the worker's setting (`COPY_SETTINGS_CACHE`, `matpilot-offline`), both in
+    `src/lib/offline/files.ts`, and keeps `matpilot-lessons`, the lesson clips a person chose to
+    save ([ADR 0030](0030-lesson-videos.md) D8) — the worker never fills, reads or answers for
+    that cache (it leaves `/lessons/` to the browser), each saved file is checked against the
+    list's SHA-256 and size as it is read (a file that does not match is not used), so a wrong
+    worker cannot leave it broken, while deleting it would throw away what the person fetched on
+    purpose (136.5 MB for every clip in English), which takes the internet to fetch again; the
+    clips' own **Remove** and
+    **Remove all** still delete them. "Remove the copy" and a new build's clean-up already
+    deleted only `matpilot-files-…`; they now use the same `isCopyCache`, which
+    `src/lib/offline/files.test.ts` and `src/lib/learn/lessons/saved.test.ts` hold to that. To
+    revert: in the way back, delete every `matpilot-` cache as first written.
 
 - **D10. A notice, a check, and updating by itself when MatPilot opens** (2026-12-06 evening).
   - MatPilot asks for a new version when it opens, when the internet comes back, when the page

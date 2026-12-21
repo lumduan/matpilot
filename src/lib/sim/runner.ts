@@ -114,7 +114,11 @@ export interface SimSensor {
 export interface SimEvent {
   /** Virtual time, ms. */
   readonly t: number;
-  readonly kind: 'print' | 'light' | 'display' | 'sound' | 'sensor';
+  /**
+   * What the program printed, or what the hub's light, display or speaker did. Sensor readings
+   * are `SimResult.readings` (ADR 0028), not events.
+   */
+  readonly kind: 'print' | 'light' | 'display' | 'sound';
   readonly text: string;
 }
 
