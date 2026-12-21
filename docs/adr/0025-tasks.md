@@ -87,6 +87,33 @@ the build adds a real one).
     its next block (the fourth fact above). The block shows a warning: "motor A is in both: the later one takes
     over".
   - Alternative: an error that stops the program from running.
+  - ➡️ **Note of 2026-12-21: a bug fix in what the check counts as moving the robot, not a change
+    of D3.** A place whose only drive base block is "set movement speed" no longer counts as
+    moving the robot, so "set the speed in one place, drive in the other" is not marked.
+    - Why: that block makes `DriveBase.settings()` with keywords, which only stores the default
+      speeds and accelerations
+      ([`pb_type_drivebase.c#L403-L447`](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/robotics/pb_type_drivebase.c#L403-L447),
+      [`drivebase.c#L997-L1035`](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/src/drivebase.c#L997-L1035)).
+      Unlike `drive()`, it cancels no `await`
+      ([`pb_type_drivebase.c#L306-L307`](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/robotics/pb_type_drivebase.c#L306-L307))
+      and starts no move. A move reads those values only as it starts: `drive(speed, turn_rate)`
+      runs at the speed it is given
+      ([`control.c#L716-L724`](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/src/control.c#L716-L724)),
+      and `straight()` and `turn()` take the default speed when they start
+      ([`drivebase.c#L622-L624`](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/src/drivebase.c#L622-L624),
+      [`control.c#L503-L508`](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/src/control.c#L503-L508)).
+      So nothing takes over, and the warning's "the later command takes over" was false there.
+    - Found on project 2's P2-4, "Lane and gap together" (`cruise-4`), whose own solution has
+      that shape: the Blocks page listed it under "Good to know", and the level page put a
+      warning mark on its "at the same time" block, telling a child that a right answer was
+      wrong.
+    - Still marked: two places that drive, turn or stop the robot, a place that sets the speed
+      and also drives, and the same motor in two places. Not marked: two places that only set
+      the speed (the last one set is in effect, as with a variable both places set).
+    - Unchanged: what a place cut short stops (D4), so the Python is the same.
+    - Code: `src/lib/blocks/tasks.ts` and `robotName` in `src/lib/blocks/generator-context.ts`;
+      tests in `src/lib/blocks/tasks.test.ts` and `src/lib/learn/levels.test.ts` (no solution is
+      marked but 14-6 and 14-8, whose claw motor really is in both places).
 - **D4. "Until the first one finishes": what happens to the others.** _Recommended: their motors
   stop._
   - The firmware coasts a motor whose move was cancelled, but leaves running a motor that was only
@@ -185,6 +212,8 @@ the levels in the simulation:
   it ends.
 - **D3 as built**: the same motor (or the drive base) in two places is a warning, not a problem:
   the block is marked, and the Blocks page lists it under "Good to know". The program runs.
+  ➡️ Since 2026-12-21 a place that only sets the movement speed does not count as moving the
+  robot ([D3's note](#decisions)).
 - **D2 as built** (`src/lib/blocks/async-python.ts`): a program runs with `run_task` when it uses
   the block, or when the page asks (`GenerateOptions.runTask`, for a robot in a team, ADR 0026
   D4). Then:

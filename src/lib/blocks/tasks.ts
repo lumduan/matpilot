@@ -17,7 +17,10 @@
  * used (D4): the firmware coasts a motor whose awaited move was cancelled but leaves running one
  * that was only started, so each such place catches GeneratorExit, stops its motors, and goes on
  * ending. The same motor in two places is allowed (D3): the block says so, and the later command
- * takes over, as on the hub.
+ * takes over, as on the hub. A place that only sets the movement speed does not count as moving
+ * the robot (ADR 0025, D3 as amended 2026-12-21): it gives the drive base no command, so nothing
+ * takes over, and the other place's next "start moving" drives at the new speed. Its place still
+ * stops the robot when cut short, as before.
  *
  * Pybricks facts, cited at v4.1.3 (FW = https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/):
  * - `multitask(*coroutines, race=False)` waits for all; with race=True for the first, and the
@@ -26,7 +29,15 @@
  * - a cancelled task's awaited move coasts its motor; a motor only started keeps going:
  *   FW pybricks/common/pb_type_motor.c#L307-L317;
  * - a newer command on a motor takes over, and the older await ends without stopping it:
- *   FW pybricks/common/pb_type_motor.c#L315-L316.
+ *   FW pybricks/common/pb_type_motor.c#L315-L316;
+ * - DriveBase.settings() with keywords ("set movement speed", ./simple-generator.ts) only stores
+ *   the default speeds and accelerations: FW pybricks/robotics/pb_type_drivebase.c#L403-L447,
+ *   FW lib/pbio/src/drivebase.c#L997-L1035. Unlike drive(), which cancels the drive base's
+ *   awaitable (FW pybricks/robotics/pb_type_drivebase.c#L306-L307), it cancels nothing and
+ *   starts no move. A move reads those values only as it starts: drive(speed, turn_rate) runs at
+ *   the speed it is given (FW lib/pbio/src/drivebase.c#L841-L843, FW lib/pbio/src/control.c
+ *   #L716-L724), and straight() and turn() take the default speed when they start
+ *   (FW lib/pbio/src/drivebase.c#L622-L624, FW lib/pbio/src/control.c#L503-L508).
  * ./from-python/reader.ts reads this shape back into the block.
  */
 import * as Blockly from 'blockly/core';
@@ -223,7 +234,7 @@ export function registerTasksGenerator(): void {
     const ROBOT_LABEL = blockText('The robot');
     const names: string[] = [];
     // What moves in each place: "robot", "motor C", or a set-up motor's name.
-    const moving: { label: string; stop: string }[][] = [];
+    const moving: string[][] = [];
     let code = '';
     for (let index = 0; index < partCount(block); index += 1) {
       const name = partName();
@@ -241,7 +252,13 @@ export function registerTasksGenerator(): void {
           stop: `${motor}.stop()`,
         })),
       ];
-      moving.push(motors);
+      // The robot moves in this place only if a block commands it, not if one only sets its
+      // speed (the facts above); what a place cut short stops is as before.
+      moving.push(
+        motors
+          .filter((motor) => motor.label !== ROBOT_LABEL || used.robotMoves)
+          .map((motor) => motor.label),
+      );
       const cutShort =
         race && motors.length > 0
           ? `${INDENT}try:\n${g.prefixLines(body, INDENT)}${INDENT}except GeneratorExit:\n${motors
@@ -253,8 +270,8 @@ export function registerTasksGenerator(): void {
     }
     // The same motor in two places: allowed, and said (D3).
     const counted = new Map<string, number>();
-    for (const motors of moving) {
-      for (const motor of motors) counted.set(motor.label, (counted.get(motor.label) ?? 0) + 1);
+    for (const labels of moving) {
+      for (const label of labels) counted.set(label, (counted.get(label) ?? 0) + 1);
     }
     for (const [label, count] of counted) {
       if (count < 2) continue;
