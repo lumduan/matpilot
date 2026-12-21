@@ -31,6 +31,10 @@ describe('levelIdea', () => {
     expect(levelIdea(byId('where-6'))).toBe('claw');
     expect(levelIdea(byId('tunnel-1'))).toBe('where am I');
     expect(levelIdea(byId('tunnel-3'))).toBe('landmark');
+    // Project 4: the claw carries the shelf; its floor code, put in as a line, puts the count right.
+    expect(levelIdea(byId('shelf-1'))).toBe('claw');
+    expect(levelIdea(byId('shelf-2'))).toBe('claw');
+    expect(levelIdea(byId('shelf-3'))).toBe('landmark');
   });
 });
 
