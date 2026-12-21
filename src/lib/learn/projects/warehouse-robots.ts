@@ -38,7 +38,8 @@
  *   closes on air until the 30 s are up; robots 1 and 3 pass. Stopping at the code passes all
  *   three at 11.1 to 11.2 s, the shelf landing at x 214, 249 and 162 (robots 1, 2, 3).
  * - P4-3, the small tray (x 170 to 240): stopping at the code alone, robot 2 drops the shelf at
- *   x 249, 9 mm past the tray, and robot 3 at x 162, 8 mm short of it. With "a line at x = 960"
+ *   x 249, 9 mm short of the tray, and robot 3 at x 162, 8 mm past it (the robot drives towards
+ *   −x into the tray: 2026-12-21, the two words had been swapped). With "a line at x = 960"
  *   the count is put right by 0, +20 and −28 mm as sensor C stops on the code, and the shelf lands
  *   at x 214, 229 and 185, at 11.0 to 11.3 s. The proposal's tray, x 175 to 245, is 5 mm further
  *   right; P4-4 needs the 5 mm (its red robot 3 lands at x 178), so both levels have this one.

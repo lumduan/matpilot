@@ -636,10 +636,11 @@ does; written also in `warehouse-robots.ts`; numbers the episode's script can qu
   it thinks it is**, the middle of its wheels 110 mm from the shelf at its closest, and the claw
   closes on air until the 30 s are up; robots 1 and 3 pass. Stopping at the code passes all three,
   at 11.1 to 11.2 s, the shelf landing at x 214, 249 and 162.
-- **P4-3**, the small tray: stopping at the code alone, robot 2 drops the shelf at x 249, 9 mm
-  past the tray, and robot 3 at x 162, 8 mm short of it. With "a line at x = 960" the count is put
-  right by **0, +20 and −28 mm** as sensor C stops on the code (the Monitor's `@nav fix x 960`
-  lines), and the shelf lands at x 214, 229 and 185, at 11.0 to 11.3 s.
+- **P4-3**, the small tray (x 170 to 240, which the robot drives into towards −x): stopping at the
+  code alone, robot 2 drops the shelf at x 249, 9 mm short of the tray, and robot 3 at x 162, 8 mm
+  past it (corrected 2026-12-21: "past" and "short" were the wrong way round). With "a line at
+  x = 960" the count is put right by **0, +20 and −28 mm** as sensor C stops on the code (the
+  Monitor's `@nav fix x 960` lines), and the shelf lands at x 214, 229 and 185, at 11.0 to 11.3 s.
 - **P4-4**, six versions (green and red, each exact, robot 2 and robot 3): the solution passes all
   six, in 15.2 to 15.5 s (green) and 24.8 to 25.1 s (red), the shelf landing at x 178 to 229 and the
   robot ending on charger 2 (x 232 to 263, y 145 to 157). The red corrections at x 840 are 0, +28
