@@ -42,7 +42,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import time
 import urllib.parse
 import urllib.request
 
@@ -51,7 +50,7 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import docs_pictures as dp  # noqa: E402
 from docs_pictures import (  # noqa: E402
-    HEIGHT, ROOT, WIDTH, Page, by_testid, by_text, drag, mat_click, mat_point, open_blocks, place, program,
+    HEIGHT, ROOT, WIDTH, by_testid, by_text, drag, mat_click, mat_point, open_blocks, place, program,
     statements, union,
 )
 
@@ -503,14 +502,7 @@ def main():
                                 "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--allow-file-access-from-files",
                                 "about:blank"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
-        for _ in range(100):
-            try:
-                urllib.request.urlopen(f"http://127.0.0.1:{args.port}/json/version", timeout=2)
-                break
-            except OSError:
-                time.sleep(0.1)
-        request = urllib.request.Request(f"http://127.0.0.1:{args.port}/json/new?about:blank", method="PUT")
-        page = Page(json.loads(urllib.request.urlopen(request, timeout=10).read())["webSocketDebuggerUrl"])
+        page = dp.open_page(args.port)
         if "mat" in only:
             print_mat(page)
         if "blocks" in only:
@@ -531,8 +523,7 @@ def main():
         if errors:
             print("Errors on the pages:", *errors, sep="\n  ", file=sys.stderr)
     finally:
-        browser.terminate()
-        browser.wait(timeout=10)
+        dp.stop_browser(browser)
         shutil.rmtree(profile, ignore_errors=True)
 
 

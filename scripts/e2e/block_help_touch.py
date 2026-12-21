@@ -22,7 +22,6 @@ import subprocess
 import sys
 import tempfile
 import time
-import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "docs-pictures"))
@@ -349,22 +348,14 @@ def main():
                                 "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "about:blank"],
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
-        for _ in range(100):
-            try:
-                urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version", timeout=2)
-                break
-            except OSError:
-                time.sleep(0.1)
-        request = urllib.request.Request(f"http://127.0.0.1:{port}/json/new?about:blank", method="PUT")
-        page = dp.Page(json.loads(urllib.request.urlopen(request, timeout=10).read())["webSocketDebuggerUrl"])
+        page = dp.open_page(port)
         seed(page)
         phone(page)
         thai(page)
         errors = page.errors()
         # A fresh tab for the rest: after the phone's long presses, headless Chromium sometimes
         # drops the next tap in the same tab (each part passes on its own, 2026-12-15).
-        request = urllib.request.Request(f"http://127.0.0.1:{port}/json/new?about:blank", method="PUT")
-        page = dp.Page(json.loads(urllib.request.urlopen(request, timeout=10).read())["webSocketDebuggerUrl"])
+        page = dp.new_page(port)
         seed(page)
         page.eval(f"localStorage.setItem('{HINT_KEY}', '1')")
         tablet(page)
@@ -373,8 +364,7 @@ def main():
         errors += page.errors()
         check("no console errors", not errors, "; ".join(errors[:5]))
     finally:
-        browser.terminate()
-        browser.wait(timeout=10)
+        dp.stop_browser(browser)
         shutil.rmtree(profile, ignore_errors=True)
     failed = [r for r in results if not r[1]]
     print(f"\n{len(results) - len(failed)} of {len(results)} passed; screenshots in {SHOTS}")

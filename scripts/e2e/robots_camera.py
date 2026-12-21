@@ -26,8 +26,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import time
-import urllib.request
 
 from PIL import ImageChops, ImageStat
 
@@ -235,14 +233,7 @@ def main():
                                 "--enable-unsafe-swiftshader", "about:blank"],
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
-        for _ in range(100):
-            try:
-                urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version", timeout=2)
-                break
-            except OSError:
-                time.sleep(0.1)
-        request = urllib.request.Request(f"http://127.0.0.1:{port}/json/new?about:blank", method="PUT")
-        page = dp.Page(json.loads(urllib.request.urlopen(request, timeout=10).read())["webSocketDebuggerUrl"])
+        page = dp.open_page(port)
         # A laptop, and phones held upright: the dialog's view is then taller than it is wide.
         for width, height in ((1280, 900), (390, 844), (360, 740)):
             one_size(page, width, height)
@@ -250,8 +241,7 @@ def main():
         errors = page.errors()
         check("no errors on the page", not errors, "; ".join(errors))
     finally:
-        browser.terminate()
-        browser.wait(timeout=10)
+        dp.stop_browser(browser)
         shutil.rmtree(profile, ignore_errors=True)
     failed = [name for name, ok, _ in results if not ok]
     print(f"{len(results) - len(failed)} of {len(results)} passed (pictures in {SHOTS})")

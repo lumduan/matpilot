@@ -94,7 +94,9 @@ python3 scripts/e2e/learn_watch.py http://127.0.0.1:3399
 python3 scripts/e2e/offline.py out   # serves its own copy, see above
 ```
 
-Each starts its own browser with a fresh profile, so it never touches anyone's programs. The
+Each starts its own browser with a fresh profile, so it never touches anyone's programs, through
+`docs_pictures.py`'s `open_page` and `stop_browser`, which give Chromium 30 s to start and to
+close (on a busy machine it took more than the 10 s each script once allowed). The
 DevTools port is `E2E_PORT` (9361, 9363, 9364, 9365, 9366, 9367, 9368, 9369, 9370, 9371, 9372, 9373, 9374, 9375, 9377, 9378, 9379 and 9380 by default); screenshots go to `E2E_SHOTS`, or a new
 temporary folder, never into the repository.
 
