@@ -161,6 +161,21 @@ for a page that is not there. The e2e checks run against the preview link before
    ➡️ until 2026-12-22.
    After that it is the test copy on the home network only (192.168.1.13:3301), or it stops.
    Review item H2's way A (a restart policy and a health check) then matters only for that copy.
+   ➡️ **Waiting for the maintainer's dashboard step** (written 2026-12-21; nothing was changed by
+   an agent). On or after 2026-12-22:
+   1. Cloudflare Zero Trust › Networks › Tunnels › the tunnel to VM 103 › Public hostnames:
+      delete the `matpilot.org` hostname. Keep the tunnel, and `cloudflared` on the Proxmox host,
+      if they carry any other hostname.
+   2. DNS needs no change: the apex is `CNAME matpilot.pages.dev` since 2026-12-15, and the Email
+      Routing rows (MX, SPF, DKIM) stay as they are.
+   3. The way back in the NAS note `cloudflare/ROLLBACK.md` stops working at step 1; mark it so.
+      From then on the way back from a bad deploy is Pages' own rollback (a deployment's
+      "Rollback to this deployment"), or a revert merged to `main`.
+   4. VM 103's `preview` (`matpilot-preview-1`, http://192.168.1.13:3301): keep it as the home
+      network's test copy, or stop it (`docker compose stop preview` in `~/docker/matpilot`).
+      It is also the copy the lesson clips are recorded from (D6), so stop it only if that is
+      done elsewhere.
+   5. Tell an agent which was done, to record it here and in step 6.
 
 ### D5. Videos (the maintainer's choices, 2026-12-15)
 
@@ -309,6 +324,10 @@ D16 for made levels ([ADR 0034](0034-links-to-our-own-videos.md)).
 6. A week later: the home server's copy becomes the test copy only. `CLAUDE.md`, the README,
    `docs/architecture.md` and the roadmap say where the site lives and how it deploys.
    ➡️ Not yet done as a step on 2026-12-21 (the week ends 2026-12-22).
+   ➡️ Checked 2026-12-21: the documents' half is done (the README's "Where the site lives",
+   `docs/architecture.md`'s opening, the roadmap's opening and `CLAUDE.md`'s `src/lib/hosting/`
+   all say Pages, `main` to matpilot.org and `dev` to the dev site). The home server's half is
+   **waiting for the maintainer's dashboard step**: D4 step 4's list.
 7. D6, the dev site (2026-12-17):
    - CI deploys a push to `dev` to https://dev.matpilot.pages.dev;
    - the branch `dev` is made from `main`;

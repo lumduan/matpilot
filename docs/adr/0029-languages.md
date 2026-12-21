@@ -5,6 +5,7 @@
   they asked for (the visitor's location) needs a server or another site, which this site cannot
   have, so it is done in the browser instead, as described. **D4 amended 2026-12-15**: a Thai
   visitor no longer sees the English first (U7 of the review of 2026-12-14; see D4).
+  ➡️ **D3 decided 2026-12-21 (delegated by the maintainer): as built** (see D3).
   - ➡️ **Built:** D5's steps 1 to 4 on 2026-12-12 and 2026-12-13 (PRs #226 to #229, #232 to
     #234, #236, #237, #239, #240); the blocks start in English since 2026-12-14 (#241, "The
     blocks start in English" below); D4 as amended in #245.
@@ -70,6 +71,13 @@ An alternative, for the maintainer to choose instead: Cloudflare, in front of ma
 each visitor's country and can pass it to the page (the `CF-IPCountry` request header, which the
 preview's web server would turn into a cookie). That is the real location, but it works only on
 this host: the static export would no longer behave the same on any other host.
+
+**Decided 2026-12-21 (delegated by the maintainer):** D3 stays as built: Thai when the device keeps
+`Asia/Bangkok` time or puts Thai first among its languages, else English, and the language button's
+choice always wins (`chooseLocale` in `src/lib/i18n/locales.ts`, tested in `locales.test.ts`) —
+it needs no server, no other origin and no prompt, and behaves the same on every static host,
+while the `CF-IPCountry` alternative would tie the site to Cloudflare and need a header-to-cookie
+step that Pages' static files do not have.
 
 ### D4 One address for both languages; the words change in the page
 
@@ -297,6 +305,7 @@ until the button beside them translates them.
   2026-12-15 (D4 as amended): a Thai visitor sees the page's frame without words until the Thai
   is drawn; English shows only if the page has not started after 3 s.
 - The location rule is an approximation (D3) until the maintainer chooses otherwise.
+  ➡️ Kept as the rule on 2026-12-21 (D3, decided as built).
 - Since 2026-12-14 every Thai text that quotes a block needs that quote's English in
   `src/lib/blocks/texts/th-quotes.json` (a test names any that lacks it), and a Thai sentence
   that names a block outside a quote needs its English-blocks wording in
