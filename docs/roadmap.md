@@ -450,7 +450,7 @@ hash), Offline ready, No internet, and Update when a new version has been saved 
 Reload now and never reloads by itself). Programs, robots and mats stay in the browser as before;
 GitHub and the AI helper still need the internet (➡️ since 2026-12-18 so does a lesson clip not
 saved on the device, [ADR 0030](adr/0030-lesson-videos.md) D8; the dialog says so since
-2026-12-21). `scripts/e2e/offline.py` switches the server off
+2026-12-21, #309). `scripts/e2e/offline.py` switches the server off
 and opens every page, runs a Learn level and takes a new build: 17 of 17 on the day. The
 maintainer installed it the same evening and confirmed D1 to D9 ("ok"), and asked for a clear
 notice of new versions and an automatic choice: D10, a notice with Reload now and Later, a check

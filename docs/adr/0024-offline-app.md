@@ -101,7 +101,7 @@
 - **D7. What still needs the internet.**
   - Saving or loading on GitHub, and the AI helper. The dialog and the Docs say so. ➡️ Since
     2026-12-18 also a lesson clip not saved on the device (ADR 0030 D8); the Docs say so since
-    2026-12-21 (PR #308), the dialog the same day.
+    2026-12-21 (PR #308), the dialog the same day (PR #309).
   - The service worker never answers or keeps a request to another origin: those go to the
     network untouched, so a key never reaches the copy.
   - Programs, robots, mats and Learn progress stay where they were (the browser's storage), and
