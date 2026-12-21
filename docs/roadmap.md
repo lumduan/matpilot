@@ -870,8 +870,9 @@ and 3 followed on 2026-12-19 and 2026-12-20.
   a parked robot has booked, and the robot goes on to its charger; and the real robot, with tape,
   boxes and a paper tray. Racks, the other shelves and the people's area force the one way; no new
   goal, and the simulation and the navigator are unchanged. `scripts/e2e/learn_projects.py`
-  checks project 4 too. Left open: the video's id once episode 4 is public, and the real robot
-  (`docs/compatibility.md` checks 73 to 76).
+  checks project 4 too, P4-1, P4-3 and P4-4 passing in the page (119 of 119 pass, 2026-12-21).
+  Left open: the video's id once episode 4 is public, and the real robot (`docs/compatibility.md`
+  checks 73 to 76).
 
 The maintainer accepted a plan on 2026-12-15 for a second YouTube series, "tech clips": about
 10 minutes on a real technology, then a small version programmed in MatPilot's 3D view, then built
