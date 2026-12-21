@@ -45,19 +45,40 @@ export function kindNoun(words: Words, kind: FileKind, several = false): string 
   return words(several ? keys[1] : keys[0]);
 }
 
-/** "Ploy, 6 Nov 10:42": who saved a program and when, from its file; empty when unknown. */
-export function describeSaved(savedBy: string, savedAt: string): string {
+/** "6 Nov 10:42": when a program was saved, from its file; empty when unknown. */
+export function describeSavedAt(savedAt: string): string {
   const time = savedAt ? new Date(savedAt) : null;
-  const when =
-    time && !Number.isNaN(time.getTime())
-      ? time.toLocaleString(undefined, {
-          day: 'numeric',
-          month: 'short',
-          hour: '2-digit',
-          minute: '2-digit',
-        })
-      : '';
-  return [savedBy, when].filter(Boolean).join(', ');
+  return time && !Number.isNaN(time.getTime())
+    ? time.toLocaleString(undefined, {
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    : '';
+}
+
+/**
+ * What the Load dialog says once a program file is open: who saved it and when ("saved by Ploy,
+ * 6 Nov 10:42"); only when ("saved on 6 Nov 10:42") for a file with no name in it, such as one
+ * saved before a name was set or Learn's hand-over (../../lib/learn/to-blocks.ts); and neither
+ * when the file says neither.
+ */
+export function openedSaid(
+  file: { readonly name: string; readonly savedBy: string; readonly savedAt: string },
+  fromGitHub: boolean,
+): Said {
+  const { name } = file;
+  const by = file.savedBy.trim();
+  const when = describeSavedAt(file.savedAt);
+  if (by) {
+    const saved = when ? `${by}, ${when}` : by;
+    return { key: fromGitHub ? 'files.openedGitHubBy' : 'files.openedBy', values: { name, saved } };
+  }
+  if (when) {
+    return { key: fromGitHub ? 'files.openedGitHubOn' : 'files.openedOn', values: { name, when } };
+  }
+  return { key: fromGitHub ? 'files.openedGitHub' : 'files.opened', values: { name } };
 }
 
 /** "2.3 KB", "12.6 MB". */

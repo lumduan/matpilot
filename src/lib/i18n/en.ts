@@ -322,9 +322,13 @@ export const EN = {
   'files.opened': 'Opened “{name}”. Press Undo to go back to the blocks you had.',
   'files.openedBy':
     'Opened “{name}” (saved by {saved}). Press Undo to go back to the blocks you had.',
+  'files.openedOn':
+    'Opened “{name}” (saved on {when}). Press Undo to go back to the blocks you had.',
   'files.openedGitHub': 'Opened “{name}” from GitHub. Press Undo to go back to the blocks you had.',
   'files.openedGitHubBy':
     'Opened “{name}” from GitHub (saved by {saved}). Press Undo to go back to the blocks you had.',
+  'files.openedGitHubOn':
+    'Opened “{name}” from GitHub (saved on {when}). Press Undo to go back to the blocks you had.',
   'files.openedKind': 'Opened the {noun} “{name}”.',
   'files.openedKindGitHub': 'Opened the {noun} “{name}” from GitHub.',
   'files.noun.robot': 'robot',
