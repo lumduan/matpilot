@@ -116,6 +116,25 @@ the build adds a real one).
     - Code: `src/lib/blocks/tasks.ts` and `robotName` in `src/lib/blocks/generator-context.ts`;
       tests in `src/lib/blocks/tasks.test.ts` and `src/lib/learn/levels.test.ts` (no solution is
       marked but 14-6 and 14-8, whose claw motor really is in both places).
+  - ➡️ **2026-12-21, later the same day: wording softened, and levels 14-6 and 14-8 explain the
+    mark** (the maintainer's choice, 2026-12-21: option (a), not an exemption for places that take
+    turns by a signal).
+    - The note no longer reads as an error. Now: "Motor E is used in two places at the same time.
+      If two places command it at once, the later command takes over. That is fine when the places
+      take turns, for example when one waits for a signal from the other." For the drive base it
+      starts "The robot is driven in two places at the same time." Before: "… is in two places at
+      the same time: the later command takes over, and the other place goes on with its next
+      block." It follows the blocks' language, with its Thai in `src/lib/blocks/texts/th.json`.
+    - 14-6 (the delivery waits for the "ready" signal) and 14-8 (no signal: the claw is open
+      before the robot closes it on the parcel) say in their story, in English and Thai, that
+      "at the same time" will warn about motor E and why that is fine there.
+      `src/lib/learn/levels.test.ts` checks that a level whose own solution is marked says so in
+      its story.
+    - The mark's bubble wraps the note at 60 characters a line (`src/lib/blocks/editor.ts`):
+      Blockly's warning bubble draws each line as it is, so the longer note would have run past
+      the edge of a Learn level's blocks.
+    - The check is unchanged: places that take turns are still marked, since the generator cannot
+      tell taking turns from a clash.
 - **D4. "Until the first one finishes": what happens to the others.** _Recommended: their motors
   stop._
   - The firmware coasts a motor whose move was cancelled, but leaves running a motor that was only
@@ -217,7 +236,7 @@ the levels in the simulation:
 - **D3 as built**: the same motor (or the drive base) in two places is a warning, not a problem:
   the block is marked, and the Blocks page lists it under "Good to know". The program runs.
   ➡️ Since 2026-12-21 a place that only sets the movement speed does not count as moving the
-  robot ([D3's note](#decisions)).
+  robot, and the warning says that places taking turns are fine ([D3's notes](#decisions)).
 - **D2 as built** (`src/lib/blocks/async-python.ts`): a program runs with `run_task` when it uses
   the block, or when the page asks (`GenerateOptions.runTask`, for a robot in a team, ADR 0026
   D4). Then:

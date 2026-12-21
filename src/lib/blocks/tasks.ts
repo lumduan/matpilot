@@ -16,8 +16,8 @@
  * "until the first one finishes" adds `race=True`. A place cut short stops the motors its blocks
  * used (D4): the firmware coasts a motor whose awaited move was cancelled but leaves running one
  * that was only started, so each such place catches GeneratorExit, stops its motors, and goes on
- * ending. The same motor in two places is allowed (D3): the block says so, and the later command
- * takes over, as on the hub. A place that only sets the movement speed does not count as moving
+ * ending. The same motor in two places is allowed (D3): the block says so, and if two places
+ * command it at once the later command takes over, as on the hub. A place that only sets the movement speed does not count as moving
  * the robot (ADR 0025, D3 as amended 2026-12-21): it gives the drive base no command, so nothing
  * takes over, and the other place's next "start moving" drives at the new speed. Its place still
  * stops the robot when cut short, as before.
@@ -268,7 +268,9 @@ export function registerTasksGenerator(): void {
       code += `async def ${name}():\n${moduleGlobalLine(body, enclosingInputs(block), true)}${cutShort}\n`;
       names.push(name);
     }
-    // The same motor in two places: allowed, and said (D3).
+    // The same motor in two places: allowed, and said (D3). Said as a note, not as an error: places
+    // that take turns are fine, such as one that waits for the other's signal (levels 14-6 and
+    // 14-8 say why their own answers are marked; ADR 0025, D3 as of 2026-12-21).
     const counted = new Map<string, number>();
     for (const labels of moving) {
       for (const label of labels) counted.set(label, (counted.get(label) ?? 0) + 1);
@@ -279,8 +281,8 @@ export function registerTasksGenerator(): void {
         block,
         blockText(
           label === ROBOT_LABEL
-            ? '{what} moves in {count} places at the same time: the later command takes over, and the other place goes on with its next block.'
-            : '{what} is in {count} places at the same time: the later command takes over, and the other place goes on with its next block.',
+            ? '{what} is driven in {count} places at the same time. If two places command it at once, the later command takes over. That is fine when the places take turns, for example when one waits for a signal from the other.'
+            : '{what} is used in {count} places at the same time. If two places command it at once, the later command takes over. That is fine when the places take turns, for example when one waits for a signal from the other.',
           { what: label, count: count === 2 ? blockText('two') : String(count) },
         ),
       );
