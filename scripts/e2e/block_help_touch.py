@@ -80,7 +80,31 @@ def size(page, width, height, touch):
                                                           {"name": "prefers-reduced-motion", "value": "reduce"}]})
 
 
+# Two animation frames: whatever changed before (a scroll, a block moved) has been drawn.
+FRAMES = "new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done(true))))"
+# How long the page takes to draw two frames, in ms.
+TWO_FRAMES_MS = ("(async () => { const start = performance.now();"
+                 f" await {FRAMES}; return performance.now() - start; }})()")
+
+
+def quiet(page, timeout=30):
+    """Waits until the page draws two frames in under 250 ms, three times running: it is no longer
+    busy starting (its 3D view, MicroPython, its words), so a tap's end reaches Blockly well within
+    the 750 ms after which Blockly 13 takes a touch for a long press (`Touch.longStart`)."""
+    end = time.time() + timeout
+    fast = 0
+    while time.time() < end:
+        fast = fast + 1 if page.eval(TWO_FRAMES_MS) < 250 else 0
+        if fast >= 3:
+            return
+    print("  (the page was still busy after 30 s; tapping anyway)")
+
+
 def tap(page, x, y, hold=0.06):
+    # Still busy starting, the page handled a 60 ms tap's end 0.9 to 1.7 s after its start (the
+    # CPU slowed 6x, 2026-12-22): a long press to Blockly, so no card showed. Under load that
+    # was "phone in Thai: the card shows" failing. Every tap waits until the page is quiet.
+    quiet(page)
     point = [{"x": x, "y": y, "radiusX": 3, "radiusY": 3, "force": 1}]
     page.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": point})
     held = 0.0
@@ -124,7 +148,7 @@ def inside(box, view):
     return box[0] >= -0.5 and box[1] >= -0.5 and box[0] + box[2] <= view[0] + 0.5 and box[1] + box[3] <= view[1] + 0.5
 
 
-def sheet_after(page, timeout=3.0):
+def sheet_after(page, timeout=15.0):
     end = time.time() + timeout
     while time.time() < end:
         if page.eval(SHEET):
@@ -153,9 +177,27 @@ def open_level(page, base):
 
 
 def show_editor(page):
-    """On a phone the blocks are below the 3D view and the buttons: scroll them into the window."""
+    """On a phone the blocks are below the 3D view and the buttons: scroll them into the window,
+    and wait until the toolbox's blocks stay put, so a tap is aimed at where they are."""
     page.eval("document.querySelector('.injectionDiv')?.scrollIntoView({ block: 'center' })")
     page.wait(0.5)
+    steady(page)
+
+
+def steady(page, timeout=30):
+    """Waits until the page shows its words in its language and the toolbox's blocks are where
+    they were two frames before."""
+    page.until("!document.documentElement.hasAttribute('data-words-wait')", timeout)
+    end = time.time() + timeout
+    before = None
+    while time.time() < end:
+        page.eval(FRAMES)
+        now = page.eval(f"JSON.stringify({SHAPES}('toolbox').map(b => b.map(Math.round)))")
+        if now == before and now != "[]":
+            return
+        before = now
+        page.wait(0.2)
+    raise TimeoutError("the toolbox's blocks did not stay put")
 
 
 def seed(page):
