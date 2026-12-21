@@ -3,6 +3,8 @@
 MatPilot is a static web app. Everything (block editing, Python generation, compilation to
 MicroPython bytecode, and Bluetooth communication) runs in the user's browser. There is no server
 ([ADR 0001](adr/0001-browser-only-web-bluetooth.md), [ADR 0002](adr/0002-static-export-no-server-features.md)).
+Its files are served by Cloudflare Pages: CI deploys `main` to https://matpilot.org and `dev` to
+https://dev.matpilot.org ([ADR 0032](adr/0032-cloudflare-pages.md); `src/lib/hosting/`).
 
 Every layer below is built. What is planned next is in the [roadmap](roadmap.md).
 

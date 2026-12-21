@@ -245,6 +245,14 @@ Without Docker, use the versions pinned in [`.nvmrc`](.nvmrc) and the `packageMa
 [`package.json`](package.json): `nvm install`, `npm install --global pnpm@12.16.1`, `pnpm install`,
 then `pnpm dev` (port 3000) or `pnpm build`. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Where the site lives
+
+MatPilot is at **https://matpilot.org**, served by Cloudflare Pages
+([ADR 0032](docs/adr/0032-cloudflare-pages.md)). CI builds `out/` and deploys it: `main` to
+https://matpilot.org, and `dev`, where work is merged first, to https://dev.matpilot.org. `dev`
+goes into `main` once the maintainer has tried it there. A pull request from this repository gets
+a preview link of its own. The lesson clips are added at deploy time from a GitHub Release.
+
 ## Documentation
 
 - The Docs for using MatPilot are in the app itself, at `/docs`.

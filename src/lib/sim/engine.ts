@@ -50,8 +50,9 @@
  *   heading as its own): a simplification, so the robot lies flat as the wall rule says.
  *
  * The mat's walls (ADR 0021, step 14a; a mat lies against a competition table's walls) stop the
- * robot when the run is given them and the robot's outline: a narrow 2D rule, not physics
- * (ADR 0020's step 13a would replace it). When the outline would cross a wall and the robot is
+ * robot when the run is given them and the robot's outline: a narrow 2D rule, not physics.
+ * ADR 0020's step 13a kept it, and stops the robot at fixed objects by the same rule (ADR 0021,
+ * section 5; ADR 0020, "Step 13a, built"). When the outline would cross a wall and the robot is
  * pushing into it with its back or front, it turns about the corner that touches until it lies
  * flat, the far corner closing in at the push speed; then it stays at the wall while its wheels
  * slip (they keep turning, so a motor never reports a stall here). A glancing touch slides along
