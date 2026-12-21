@@ -49,6 +49,7 @@ import {
   remakeBlocks,
   type BlockLanguage,
 } from './register';
+import { installBubbleText } from './bubble-text';
 import { installBlockHelp } from './help/card';
 import { installTouchHelp } from './help/sheet';
 import { registerSearchCategory } from './search';
@@ -409,7 +410,12 @@ function checkLoads(tabs: readonly ProgramTabState[]): void {
 export function createEditor(options: EditorOptions): EditorHandle {
   let language = options.language ?? ENGLISH_BLOCKS;
   applyBlockLanguage(language);
+  // The blocks' language on the blocks, for the page's styles (Thai's weight in a warning's
+  // bubble, src/app/globals.css) and for screen readers: English blocks on a Thai page are English.
+  options.host.lang = language.locale;
   registerBlocks();
+  // Room between the lines of a warning's bubble, for Thai (./bubble-text.ts, 2026-12-21).
+  installBubbleText();
   // A block's help card in place of Blockly's tooltip (./help/card.ts, 2026-12-14).
   installBlockHelp();
   // On a touch screen: a tap on a toolbox block, and the block menu (./help/sheet.ts, 2026-12-15).
@@ -783,6 +789,7 @@ export function createEditor(options: EditorOptions): EditorHandle {
       language = next;
       hidePopups();
       applyBlockLanguage(next);
+      options.host.lang = next.locale;
       for (const tab of tabs) {
         const wasReadOnly = tab.workspace.isReadOnly();
         tab.workspace.setIsReadOnly(false);
@@ -1111,6 +1118,7 @@ export function createEditor(options: EditorOptions): EditorHandle {
       cancelAnimationFrame(frame);
       observer.disconnect();
       disposeTabs();
+      options.host.removeAttribute('lang');
     },
   };
 }

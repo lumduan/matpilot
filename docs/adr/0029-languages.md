@@ -297,6 +297,44 @@ until the button beside them translates them.
   blocks by default: the blocks' English matches Pybricks, the Python and competition material,
   and a child can still see the Thai when it helps.
 
+### Thai in the blocks' small text (2026-12-21)
+
+The maintainer's report from a phone, level 14-6's warning in Thai: its lines ran into each
+other (the marks on "สั่ง" hidden by the line above), "ถูกใช้" read as "ถูภ" in Blockly's bold,
+and "ใน สอง ช่อง" had spaces round the number word.
+
+- **The cause, in Blockly 13's `TextBubble`** (the warning mark's bubble): each line of the note
+  is an SVG `<text>`, the first with its baseline 1em from the top and each next one 1em lower
+  (`createTextFragments`), and the bubble is sized to the box of the lines (`updateBubbleSize`).
+  One em is less than a line of type is tall. Thai type reaches about 1.06em above the baseline
+  (a tone mark on an upper vowel) and 0.45em below it (Noto Sans Thai), so 1em apart its lines
+  overlapped by half an em; Latin letters overlapped a little too. The bubble's text is
+  `.blocklyText`, which the Zelos renderer draws bold.
+- **The lines:** `src/lib/blocks/bubble-text.ts` wraps `createTextFragments`. Each line is
+  measured once Blockly makes it, and the lines are set the same distance apart: at least
+  1.5 times the type's size (WCAG 1.4.12), 1.7 times with Thai in the note (Safari measures a
+  line by the page's font, not the Thai font it falls back to), and never less than the tallest
+  line's type plus 0.2em. The first line's type starts at the top, so Blockly sizes the bubble
+  from the moved lines as before. It is the same rule in English, whose lines are about 1.6em
+  apart now (they touched before). `bubble-text.test.ts` fails when a Blockly upgrade renames
+  what it wraps.
+- **The weight:** a warning's bubble is in a normal weight when the blocks are Thai
+  (`src/app/globals.css`, `:lang(th)`). The editor puts the blocks' language on the element that
+  holds them (`lang`, `src/lib/blocks/editor.ts`), so English blocks on a Thai page, and their
+  bubble, keep Blockly's bold; screen readers also read the blocks in their own language.
+- **The number word:** "two places" is a sentence of its own in `src/lib/blocks/tasks.ts`, not
+  "two" in the `{count}` slot, so Thai writes ในสองช่อง, and ใน 3 ช่อง for a digit
+  ([docs/translation/thai.md](../translation/thai.md)).
+- **Checked and left as they are** (headless Chromium, Noto Sans Thai, phone 390 x 844 and
+  laptop 1366 x 768): the blocks' labels and the toolbox's blocks (bold, one line each, letters
+  apart at the editor's sizes; their weight is the renderer's, which also measures each block,
+  so changing it would change every block's size), the flyout's labels, a field and its editor
+  (one line, nothing cut off), the categories, the dropdowns and the block menu (HTML, normal
+  weight), the help card (HTML, normal weight, 1.45 line height) and the comment bubble (a
+  textarea, normal weight, the font's own line height).
+- **Check:** `scripts/e2e/block_bubble_lines.py` (level 14-6's bubble, Thai and English blocks,
+  phone and laptop: the lines clear of each other and inside the bubble, the weight, ในสองช่อง).
+
 ## Consequences
 
 - Every new string in a translated part goes in both tables. The type checker and a test say so.

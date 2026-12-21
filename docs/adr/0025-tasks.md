@@ -134,6 +134,10 @@ the build adds a real one).
       Blockly's warning bubble draws each line as it is, so the longer note would have run past
       the edge of a Learn level's blocks. (First 60, which still cut the English off on a phone,
       390 px wide; 40 since the same day.)
+    - ➡️ Later the same day, after the maintainer read the Thai on a phone: the bubble's lines
+      are spaced for Thai, its Thai is in a normal weight, and "in two places" is a sentence of
+      its own, so the Thai reads ในสองช่อง, not "ใน สอง ช่อง" (ADR 0029, "Thai in the blocks'
+      small text (2026-12-21)").
     - The check is unchanged: places that take turns are still marked, since the generator cannot
       tell taking turns from a clash.
 - **D4. "Until the first one finishes": what happens to the others.** _Recommended: their motors

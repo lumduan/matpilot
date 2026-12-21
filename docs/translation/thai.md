@@ -46,6 +46,11 @@ line), and `every-block.test.ts` names each Every block entry.
 - Keep as they are: emoji, port letters (A to F), °, WRO, RoboMission, SPIKE Prime, Pybricks,
   BrickLink Studio, LEGO, Xbox, and the controller's buttons (A, B, X, Y, LB, RB, LT, RT, Menu,
   D-pad).
+- **A number written in digits has a space before and after it** (ใน 3 ช่อง, ทำซ้ำ 4 ครั้ง); **a
+  number written as a word has none** (ในสองช่อง, สองครั้ง). So a slot such as `{count}` with
+  spaces round it takes only digits: where the English fills it with a word ("in two places"),
+  the code gives that case a sentence of its own (the maintainer, 2026-12-21: "ใน สอง ช่อง" read
+  oddly; `src/lib/blocks/tasks.ts`).
 - A level named in another level's text uses its Thai title: ด่าน “สวัสดี หุ่นยนต์” (1-1).
 - A city block is ตึก, never บล็อก, which is kept for code blocks.
 - The start area, when the English says "home", is ที่เริ่มต้น or จุดเริ่ม, never บ้าน, which is the
