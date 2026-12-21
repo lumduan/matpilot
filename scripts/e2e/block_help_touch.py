@@ -207,12 +207,29 @@ def seed(page):
     page.eval(f"localStorage.setItem('{KEY}', {json.dumps(json.dumps({'levels': levels}))})")
 
 
+# Notes on every page this tab opens whether the one-time tip has shown at all: it shows from
+# 1.5 s to 8.5 s after the editor starts (sheet.ts), and a look at one moment, after the waits
+# before a tap, could fall outside that (2026-12-22).
+HINT_WATCH = """(() => { window.__hintSeen = false;
+  new MutationObserver(() => { if (document.querySelector('[data-testid=block-help-hint]')) window.__hintSeen = true; })
+    .observe(document, { childList: true, subtree: true }); })()"""
+
+
+def hint_seen(page, timeout):
+    try:
+        page.until("window.__hintSeen === true", timeout)
+    except TimeoutError:
+        pass
+    return page.eval("window.__hintSeen === true")
+
+
 def phone(page):
+    page.send("Page.addScriptToEvaluateOnNewDocument", {"source": HINT_WATCH})
     size(page, 390, 844, True)
     open_level(page, BASE)
-    page.wait(1.2)
-    check("phone: the one-time tip shows on the first visit", page.eval("!!document.querySelector('[data-testid=block-help-hint]')"))
-    page.shot().save(os.path.join(SHOTS, "phone-hint.png"))
+    check("phone: the one-time tip shows on the first visit", hint_seen(page, 15))
+    if page.eval("!!document.querySelector('[data-testid=block-help-hint]')"):
+        page.shot().save(os.path.join(SHOTS, "phone-hint.png"))
     tools = page.eval(f"{SHAPES}('toolbox')")
     check("phone: the toolbox shows blocks", len(tools) >= 2, str(len(tools)))
     before = page.eval(PROGRAM_COUNT)
@@ -269,7 +286,8 @@ def phone(page):
         tap_elsewhere(page)
     open_level(page, BASE)
     page.wait(2.0)
-    check("phone: the tip shows only once", not page.eval("!!document.querySelector('[data-testid=block-help-hint]')"))
+    # More than the tip's 1.5 s after the editor started: it has not shown on this visit at all.
+    check("phone: the tip shows only once", not page.eval("window.__hintSeen === true"))
     check("phone: no page scrolls sideways", page.eval("document.documentElement.scrollWidth <= innerWidth + 1"))
 
 
