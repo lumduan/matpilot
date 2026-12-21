@@ -157,6 +157,11 @@ entry in [NOTICE](NOTICE).
     Add to the program (Blockly's `Gesture.doBlockClick` wrapped for a touch's tap only:
     `help/gesture.test.ts` names the Blockly internals it reads), the block menu has "What does
     this block do?" first, and a tip shows once; a mouse is unchanged.
+    A warning's bubble spaces its lines so Thai's marks never meet (`bubble-text.ts`, wrapping
+    Blockly's `TextBubble.createTextFragments`; `bubble-text.test.ts` names what it wraps), and
+    is in a normal weight in Thai blocks: the editor puts the blocks' language on their host
+    (`lang`), which `globals.css` reads (ADR 0029, "Thai in the blocks' small text";
+    `scripts/e2e/block_bubble_lines.py`).
     Blockly is browser-loaded lazily (`editor.ts`): no page may import it, or a module that
     does, statically (`src/app/page-imports.test.ts`), so a block-type name that code outside
     the editor needs goes in `names.ts`, which imports nothing. The generator also runs headless in tests,
