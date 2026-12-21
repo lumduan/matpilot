@@ -131,7 +131,7 @@ function upgradeBlock(state: State): State {
 }
 
 /**
- * A saved workspace (Blockly's JSON) with every block brought up to date. Throws `ProgramTooBig`
+ * A saved workspace (Blockly's JSON) with every block brought up to date. Throws `RefusedProgram`
  * when it is past {@link LOAD_LIMITS}.
  */
 export function upgradeWorkspace<T extends object>(workspace: T): T {
