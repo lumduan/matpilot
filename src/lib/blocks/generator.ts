@@ -471,6 +471,18 @@ export function registerGenerators(): void {
   forBlock['math_change'] = (block) =>
     `${name(block, 'VAR')} += ${g.valueToCode(block, 'DELTA', Order.NONE) || '0'}\n`;
 
+  // "make a list with": the same Python as Blockly's own (blockly 13.5.0,
+  // generators/python/lists.ts), made from the items the block has rather than from its saved
+  // item count, which a file sets (a security review, 2026-12-22; ./upgrade.ts checks the count
+  // as a program loads).
+  forBlock['lists_create_with'] = (block) => {
+    const items: string[] = [];
+    for (let i = 0; block.getInput(`ADD${i}`); i += 1) {
+      items.push(g.valueToCode(block, `ADD${i}`, Order.NONE) || 'None');
+    }
+    return [`[${items.join(', ')}]`, Order.ATOMIC];
+  };
+
   // "repeat forever" is a loop, so "break out of loop" may be used inside it.
   (loops as { loopTypes?: Set<string> }).loopTypes?.add('mp_forever');
 }
