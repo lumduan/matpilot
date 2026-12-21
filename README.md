@@ -13,32 +13,35 @@ MatPilot is a block-based programming and control web app for LEGO® SPIKE Prime
 (WRO and other open or school-run events), with or without a gamepad.
 
 MatPilot runs entirely in your browser. There is no backend, no account, and no telemetry: the app
-is a set of static files, and it talks to the hub directly over Web Bluetooth. There are two
+is a set of static files, and it talks to the hub directly over Web Bluetooth (or Web Serial, for
+a USB cable). There are two
 optional exceptions: if you save or load block programs on GitHub, the page talks to GitHub's API
 with a token you give it ([ADR 0011](docs/adr/0011-save-load-github.md)); and if an adult turns on
 the AI helper with their own key, the program and the child's question go to the AI company they
 chose (Anthropic, OpenAI or DeepSeek) when the child presses Ask
 ([ADR 0015](docs/adr/0015-ai-helper.md)).
 
-<p align="center">
-  <img src="docs/images/readme/infographic.webp" width="880"
-       alt="MatPilot's highlights, drawn as a blueprint. Make it: blocks and Python, your LEGO model in 3D, tap a path. Try it: on a mat in 3D, on the real robot, drive with a controller. Learn and share: the Learn course's levels, from the first move to two robots working as a team, with stars and a certificate for each unit; make your own levels; save on GitHub; an AI helper. Anywhere: works without the internet, no account and no tracking, docs with pictures. Free and open source.">
-</p>
-
 ## Watch the tour
 
 <p align="center">
   <a href="https://youtu.be/WALiigfqwvQ">
     <img src="docs/images/readme/demo-video.webp" width="880"
-         alt="The 3-minute tour of MatPilot on YouTube: code a robot in your browser, free, with blocks and Python, on the 3D example mat with a stack of blocks. Press to watch.">
+         alt="Watch MatPilot's tour on YouTube, 2 minutes 40 seconds. The picture is a moment of it: Learn level 1-5, Around the flower bed, with its goal, the claw robot driving round the flower bed in 3D, and the blocks of its program. Press to watch.">
   </a>
 </p>
 
-A 3-minute tour on YouTube: [youtu.be/WALiigfqwvQ](https://youtu.be/WALiigfqwvQ). It speaks English
-or Thai: choose the audio track in the player's settings (the gear), and captions in either
-language.
+The picture opens the tour on YouTube: [youtu.be/WALiigfqwvQ](https://youtu.be/WALiigfqwvQ), under
+three minutes. It speaks English or Thai: choose the audio track in the player's settings (the
+gear), and captions in either language. Each Learn unit also has a short lesson in the
+[Learn with MatPilot](https://www.youtube.com/playlist?list=PLAb6zdlT3J9E) playlist, on
+[MatPilot's YouTube channel](https://www.youtube.com/@matpilot-edu).
 
 ## A tour
+
+<p align="center">
+  <img src="docs/images/readme/infographic.webp" width="880"
+       alt="MatPilot's highlights, drawn as a blueprint. Make it: blocks and Python, your LEGO model in 3D, tap a path. Try it: on a mat in 3D, on the real robot, drive with a controller. Learn and share: the Learn course's levels, from the first move to two robots working as a team, with stars and a certificate for each unit; make your own levels; save on GitHub; an AI helper. Anywhere: works without the internet, no account and no tracking, docs with pictures. Free and open source.">
+</p>
 
 ### Blocks and Python, side by side
 
@@ -112,9 +115,9 @@ What works today:
   not if they cannot.
 - **Read-only hub probe:** connects to a SPIKE Prime hub running Pybricks firmware and reads its
   name, firmware revision, and protocol version. It writes nothing to the hub.
-- **USB cable** (built, not yet tried on a hub): besides Bluetooth, the Blocks, Program and
-  calibration pages connect with a USB cable to a hub on Pybricks v4.1.1 or newer, through Web
-  Serial ([ADR 0018](docs/adr/0018-usb-connection.md)).
+- **USB cable** (tried on a hub on Pybricks v4.1.3, 2026-11-08): besides Bluetooth, the Blocks,
+  Program and calibration pages connect with a USB cable to a hub on Pybricks v4.1.1 or newer,
+  through Web Serial ([ADR 0018](docs/adr/0018-usb-connection.md)).
 - **Blocks** (`/blocks`): snap blocks together to program the hub in a full-window editor. Simple
   blocks for beginners choose motors and sensors by port and set turns, steering, speeds and the
   hub's lights with pictures: a dial, a steering path, a lever, a 5×5 grid. The detailed blocks,
@@ -128,16 +131,20 @@ What works today:
   in a GitHub repository that a team shares, without replacing a teammate's newer version.
   **Controller** blocks drive the robot and run motors from a controller connected to the hub
   (the Xbox controller for now); buttons and sticks are picked on a picture of the controller, and
-  a Controller panel shows them live while the program runs. Built with
-  Blockly.
+  a Controller panel shows them live while the program runs. **Upload** puts the program on the
+  hub for its centre button to start, and **Debug** runs it on the real robot one block at a
+  time, every motor held still while it waits
+  ([ADR 0036](docs/adr/0036-debug-on-the-real-hub.md)). Built with Blockly.
 - **Robots** (`/robot`): describe your robot: its size, wheels, motors and sensors. MatPilot
   draws it to scale, works out how fast it drives (by the hub's own rules) and how much room it
   needs to turn, and checks it against the WRO 2026 RoboMission rules. **Measure on the floor**
   runs two short programs on the robot (drive 1 metre, turn ten times) and corrects the wheel size
   and the gap between the wheels from what a tape measure says. **Make from a LEGO® model** reads a
   robot built in BrickLink Studio and exported as LDraw, shows it in 3D, and works out its size,
-  wheels, motors and sensors, with only the ports to pick. A block program chooses its robot, and the drive base in its Python
-  follows it.
+  wheels, motors and sensors, with only the ports to pick; **Fill in from the hub…** picks them
+  from what is plugged into the hub ([ADR 0037](docs/adr/0037-ports-from-the-hub.md)). A block
+  program chooses its robot: the drive base in its Python follows it, and the Blocks page shows
+  the ports it will use.
 - **Mats** (`/mats`): add the mat's printing PDF and MatPilot reads its real size from the file
   (a photo works too, with its size typed in). Place your robot on it, drag and turn it, see
   whether it fits the start area, measure distances, and mark areas. **Run a program on the
@@ -152,8 +159,12 @@ What works today:
   competition tables with a score sheet, two robots working as a team, a robot that reacts
   when something happens, and one that keeps track of where it is, like a navigator. Each level is a small problem on a mat, with its goal,
   hints and stars; the program runs in the browser and is shown in 3D, and the same program runs
-  on the real robot. Progress stays in the browser and can be saved to a file. **Make your own
-  level** (`/learn/make`) and share it as a file or on GitHub
+  on the real robot. Each unit starts with a short lesson clip, in English or Thai
+  ([ADR 0030](docs/adr/0030-lesson-videos.md)). After the units, **Projects** (`/learn/projects`)
+  give a few levels for each of MatPilot's videos on a real technology: keeping a lane, keeping
+  a gap to the car ahead, and finding the way without GPS
+  ([ADR 0033](docs/adr/0033-projects-in-learn.md)). Progress stays in the browser and can be
+  saved to a file. **Make your own level** (`/learn/make`) and share it as a file or on GitHub
   ([ADR 0022](docs/adr/0022-learn-course.md), [ADR 0023](docs/adr/0023-make-your-own-level.md)).
 - **AI helper** (on `/blocks`, off until an adult sets it up): explains the open tab's program, or
   reviews it with hints rather than answers, using Anthropic, OpenAI or DeepSeek with the adult's
@@ -169,14 +180,19 @@ What works today:
 - **Without the internet, and as an app:** the button at the top of every page installs MatPilot
   (Chrome, Edge) and keeps a copy on the device, so it works at a competition with no internet
   ([ADR 0024](docs/adr/0024-offline-app.md)).
+- **English and Thai:** a language button at the top of every page, and Thai by itself on a
+  device that keeps Thailand's time or puts Thai first. The blocks start in English, and a button
+  beside them shows their Thai words ([ADR 0029](docs/adr/0029-languages.md)).
 
 Blocks that do things at the same time ([ADR 0025](docs/adr/0025-tasks.md)) and two robots on one
-mat ([ADR 0026](docs/adr/0026-two-robots.md)) are accepted and being built. See the
+mat ([ADR 0026](docs/adr/0026-two-robots.md)) are built, with their Learn units; two robots run in
+the simulation so far, and wait for a second hub to be tried for real. See the
 [roadmap](docs/roadmap.md).
 
 Tested firmware baseline: **Pybricks v4.1.3** on LEGO® SPIKE Prime (moved from v4.0.1 on
-2026-11-08; the hardware checks so far ran on v4.0.1). This is the version MatPilot is
-tested against, not a hard requirement.
+2026-11-08; the hardware checks recorded before that date ran on v4.0.1, see
+[compatibility.md](docs/compatibility.md)). This is the version MatPilot is tested against, not a
+hard requirement.
 
 ## Browser and OS support
 
@@ -238,8 +254,9 @@ then `pnpm dev` (port 3000) or `pnpm build`. See [CONTRIBUTING.md](CONTRIBUTING.
   uses, cited to upstream source; [pybricks-usb.md](docs/protocol/pybricks-usb.md): the same over
   a USB cable
 - [docs/roadmap.md](docs/roadmap.md): planned milestones
-- [docs/security-review-2026-12.md](docs/security-review-2026-12.md) and
-  [docs/accessibility-review-2026-12.md](docs/accessibility-review-2026-12.md): the December 2026
+- [docs/security-review-2026-12.md](docs/security-review-2026-12.md),
+  [docs/accessibility-review-2026-12.md](docs/accessibility-review-2026-12.md) and
+  [docs/performance-review-2026-12.md](docs/performance-review-2026-12.md): the December 2026
   reviews, what they fixed and what is left
 - [scripts/e2e/](scripts/e2e/README.md): end-to-end checks of the built site in a browser
 - [scripts/docs-pictures/](scripts/docs-pictures/): how the Docs' pictures and this README's are
