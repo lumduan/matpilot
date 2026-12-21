@@ -25,6 +25,12 @@ Chromium:
   with "P3", "0 of 5" and its five levels' pictures, its page with its four parts and Start, P3-1's
   solution passing in the page (it counts its way to the exit), and P3-3's on all three robots (a
   line whose place is known puts each one's count right);
+- project 4, "Warehouse robots" (ADR 0033, "As built: project 4's levels"): its row after project
+  3's with "P4", "0 of 5" and its five levels' pictures, its page with its four parts and Start,
+  What you need saying one SPIKE Prime set is enough, P4-1's solution passing in the page (it
+  brings shelf B to the packer's tray by "drive to"), P4-3's on all three robots (the shelf's floor
+  code puts each one's count right) and P4-4's on all six versions (the card says which aisle is
+  booked);
 - the same pages in Thai, and at a phone's width nothing scrolls sideways; no page errors.
 
 Usage: learn_projects.py http://127.0.0.1:3399   (CHROME names the browser; E2E_PORT, E2E_SHOTS)
@@ -50,6 +56,7 @@ LOCALE = "matpilot.locale.v1"
 LEVELS = [f"lane-{n}" for n in range(1, 6)]
 LEVELS_2 = [f"cruise-{n}" for n in range(1, 6)]
 LEVELS_3 = [f"tunnel-{n}" for n in range(1, 6)]
+LEVELS_4 = [f"shelf-{n}" for n in range(1, 6)]
 results = []
 
 
@@ -148,6 +155,69 @@ def count_to(x, lines=()):
         {"type": "mp_program", "x": 40, "y": 40, "next": {"block": start}}]}}
 
 
+def program_of(*blocks):
+    """A program: "when the program starts", then `blocks` one under another; an "if … else"
+    block is given as ("if", condition, then-blocks, else-blocks)."""
+    def chain(items):
+        first = None
+        for item in reversed(items):
+            if isinstance(item, tuple):
+                _, condition, then, otherwise = item
+                item = {"type": "controls_if", "extraState": {"hasElse": True},
+                        "inputs": {"IF0": {"block": condition}, "DO0": {"block": chain(then)},
+                                   "ELSE": {"block": chain(otherwise)}}}
+            first = {**item, **({"next": {"block": first}} if first else {})}
+        return first
+    return {"blocks": {"languageVersion": 0, "blocks": [
+        {"type": "mp_program", "x": 40, "y": 40, "next": {"block": chain(list(blocks))}}]}}
+
+
+def keep_track():
+    return {"type": "mp_nav_start", "inputs": {"X": num(1850), "Y": num(350), "FACING": num(90)}}
+
+
+def drive_to(x, y):
+    return {"type": "mp_nav_drive_to", "inputs": {"X": num(x), "Y": num(y)}}
+
+
+def face(degrees):
+    return {"type": "mp_nav_face", "inputs": {"FACING": num(degrees)}}
+
+
+def nav_line(x):
+    return {"type": "mp_nav_line", "fields": {"AXIS": "X"}, "inputs": {"AT": num(x)}}
+
+
+UNTIL_LINE = {"type": "mp_move_until", "fields": {"DIRECTION": "FORWARD", "PORT": "C", "TARGET": "LINE"}}
+CLOSE_CLAW = {"type": "mp_motor_run_until_stalled", "fields": {"PORT": "E", "DIRECTION": "COUNTERCLOCKWISE", "STRENGTH": 40}}
+OPEN_CLAW = {"type": "mp_motor_run_for", "fields": {"PORT": "E", "DIRECTION": "CLOCKWISE", "UNIT": "DEGREES"},
+             "inputs": {"AMOUNT": num(40)}}
+
+
+def solution_p4_1():
+    """P4-1's: keep track (x 1850, y 350, facing 90); drive to x 1850 y 550, x 988 y 550; close the
+    claw; drive to x 300 y 550; open the claw."""
+    return program_of(keep_track(), drive_to(1850, 550), drive_to(988, 550), CLOSE_CLAW, drive_to(300, 550), OPEN_CLAW)
+
+
+def solution_p4_3():
+    """P4-3's: a line at x = 960; drive to x 1850 y 550; turn to face 180°; move forward until C sees
+    the line; close the claw; drive to x 300 y 550; open the claw."""
+    return program_of(keep_track(), nav_line(960), drive_to(1850, 550), face(180), UNTIL_LINE, CLOSE_CLAW,
+                      drive_to(300, 550), OPEN_CLAW)
+
+
+def solution_p4_4():
+    """P4-4's: both codes; over the card; if C sees red, the long way round, else aisle B; the
+    pick-up, the tray, back away, and charger 2."""
+    red = {"type": "mp_sensor_color_is", "fields": {"PORT": "C", "COLOR": "RED"}}
+    back = {"type": "mp_move", "fields": {"DIRECTION": "BACKWARD", "UNIT": "MM"}, "inputs": {"AMOUNT": num(100)}}
+    return program_of(keep_track(), nav_line(960), nav_line(840), drive_to(1850, 450),
+                      ("if", red, [drive_to(1850, 950), drive_to(600, 950), drive_to(600, 550), face(0)],
+                       [drive_to(1850, 550), face(180)]),
+                      UNTIL_LINE, CLOSE_CLAW, drive_to(300, 550), OPEN_CLAW, back, drive_to(250, 150))
+
+
 def fresh(page, locale="en", progress=None):
     page.go(f"{BASE}/learn")
     page.eval("localStorage.clear()")
@@ -242,6 +312,25 @@ def map_part(page):
           and page.eval(f"{T('learn-project-continue-where-am-i')}.getAttribute('href')") == "/learn/tunnel-1")
     check("project 3's About this project opens its page",
           page.eval(f"{T('learn-project-about-where-am-i')}.getAttribute('href')") == "/learn/projects/where-am-i")
+    row4 = T("learn-project-warehouse-robots")
+    check("project 4's row comes after project 3's",
+          page.eval(f"!!({row3}.compareDocumentPosition({row4}) & Node.DOCUMENT_POSITION_FOLLOWING)"))
+    check("project 4's row: P4, its title, 0 of 5",
+          text(page, f"{row4}.querySelector('.learn-project-number')") == "P4"
+          and "Warehouse robots" in text(page, f"{row4}.querySelector('h3')")
+          and "0 of 5" in text(page, f"{row4}.querySelector('.learn-unit-progress')"))
+    bubbles4 = page.eval(f"[...{row4}.querySelectorAll('[data-testid^=learn-bubble-]')].map((a) => a.dataset.testid.slice(13))")
+    check("project 4's five levels, in order", bubbles4 == LEVELS_4, bubbles4)
+    numbers4 = page.eval(f"[...{row4}.querySelectorAll('.learn-bubble-number')].map((n) => n.textContent)")
+    check("numbered P4-1 to P4-5", numbers4 == [f"P4-{n}" for n in range(1, 6)], numbers4)
+    pictures4 = page.eval(f"""Promise.all([...{row4}.querySelectorAll('img.learn-thumb-picture')].map((img) =>
+      fetch(img.getAttribute('src')).then((r) => r.ok && (r.headers.get('content-type') || '').startsWith('image/'))))""")
+    check("each of project 4's levels has its picture", len(pictures4) == 5 and all(pictures4), pictures4)
+    check("project 4's own Start opens P4-1",
+          text(page, T("learn-project-continue-warehouse-robots")).strip() == "Start"
+          and page.eval(f"{T('learn-project-continue-warehouse-robots')}.getAttribute('href')") == "/learn/shelf-1")
+    check("project 4's About this project opens its page",
+          page.eval(f"{T('learn-project-about-warehouse-robots')}.getAttribute('href')") == "/learn/projects/warehouse-robots")
     page.eval(f"{T('learn-projects')}.scrollIntoView({{ block: 'start' }})")
     page.wait(0.5)
     shot(page, "map-projects")
@@ -294,6 +383,22 @@ def project_pages(page):
     check("project 3's levels are there", page.eval("document.querySelectorAll('[data-testid^=learn-bubble-tunnel-]').length") == 5)
     video_link_greyed(page, "project 3's page")
     shot(page, "project-3-page")
+    page.go(f"{BASE}/learn/projects")
+    page.until(f"!!{T('learn-projects-page')} && !!{T('learn-project-warehouse-robots')}", timeout=30)
+    check("/learn/projects lists project 4", "Warehouse robots" in text(page, T("learn-project-warehouse-robots")))
+    page.go(f"{BASE}/learn/projects/warehouse-robots")
+    page.until(f"!!{T('learn-project-page')} && !!{T('learn-project-continue')}", timeout=30)
+    page.wait(0.5)
+    headings = page.eval("[...document.querySelectorAll('.learn-project-part h2')].map((h) => h.textContent)")
+    check("project 4's page has its four parts, then the levels",
+          headings == ["The real thing", "What you will program", "What you need", "For parents and teachers", "The levels"],
+          headings)
+    need = text(page, "document.querySelectorAll('.learn-project-part')[2]") or ""
+    check("project 4's What you need says one SPIKE Prime set is enough", "one LEGO® SPIKE Prime set is enough" in need, need)
+    check("project 4's Start opens P4-1", page.eval(f"{T('learn-project-continue')}.getAttribute('href')") == "/learn/shelf-1")
+    check("project 4's levels are there", page.eval("document.querySelectorAll('[data-testid^=learn-bubble-shelf-]').length") == 5)
+    video_link_greyed(page, "project 4's page")
+    shot(page, "project-4-page")
 
 
 def video_link_greyed(page, where):
@@ -396,6 +501,22 @@ def project_3_levels(page):
     shot(page, "level-p3-3")
 
 
+def project_4_levels(page):
+    run_level(page, "shelf-1", solution_p4_1(), "P4-1 (shelf B to the packer's tray by drive to)")
+    line = text(page, "document.querySelector('.learn-unit')") or ""
+    check("P4-1's place line says Project 4 · Warehouse robots", line.startswith("Project 4 · Warehouse robots"), line)
+    check("its number is P4-1", text(page, "document.querySelector('.learn-number')") == "P4-1")
+    check("P4-1's top bar goes back to project 4's page",
+          page.eval(f"{T('learn-map-link')}.getAttribute('href')") == "/learn/projects/warehouse-robots")
+    shot(page, "level-p4-1")
+    # Three robots, each a little off: the shelf's floor code puts each one's count right.
+    run_level(page, "shelf-3", solution_p4_3(), "P4-3 (the floor code, on all three robots)")
+    shot(page, "level-p4-3")
+    # A red or a green card, exact and robots 2 and 3: six versions.
+    run_level(page, "shelf-4", solution_p4_4(), "P4-4 (the booked aisle, on all six versions)")
+    shot(page, "level-p4-4")
+
+
 def thai_and_phone(page):
     for width, height in ((1280, 800), (390, 844)):
         page.send("Emulation.setDeviceMetricsOverride", {"width": width, "height": height, "deviceScaleFactor": 1, "mobile": width < 600})
@@ -414,6 +535,8 @@ def thai_and_phone(page):
                 check("th: project 2's title is in Thai", "อย่าชนรถคันหน้า" in title2, title2)
                 title3 = text(page, f"{T('learn-project-where-am-i')}.querySelector('h3')") or ""
                 check("th: project 3's title is in Thai", "ฉันอยู่ที่ไหน?" in title3, title3)
+                title4 = text(page, f"{T('learn-project-warehouse-robots')}.querySelector('h3')") or ""
+                check("th: project 4's title is in Thai", "หุ่นยนต์ในคลังสินค้า" in title4, title4)
                 check("th: the Projects part's heading is in Thai", text(page, "document.querySelector('#learn-projects-title')") == "โปรเจกต์")
                 page.eval(f"{T('learn-projects')}.scrollIntoView({{ block: 'start' }})")
                 page.wait(0.4)
@@ -449,6 +572,7 @@ def main():
         a_level(page)
         project_2_levels(page)
         project_3_levels(page)
+        project_4_levels(page)
         thai_and_phone(page)
         errors = page.errors()
         check("no page errors", not errors, "; ".join(errors[:5]))

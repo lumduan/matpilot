@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  COPY_CACHE_PREFIX,
+  COPY_SETTINGS_CACHE,
   fileFor,
   HEADERS_PATH,
+  isCopyCache,
   isLessonFile,
   isOfflineList,
   keepsOffline,
@@ -45,6 +48,16 @@ describe('fileFor (the server: try_files $uri $uri.html $uri/)', () => {
     expect(fileFor('/nowhere', PATHS)).toBeNull();
     expect(fileFor('/%E0%A4%A', PATHS)).toBeNull();
     expect(fileFor('/docs/../blocks', PATHS)).toBeNull();
+  });
+});
+
+describe('the offline copy’s caches (ADR 0024 D9)', () => {
+  it('are every build’s files, never the setting nor any other of the site’s caches', () => {
+    expect(isCopyCache(`${COPY_CACHE_PREFIX}0123456789abcdef`)).toBe(true);
+    expect(isCopyCache(COPY_SETTINGS_CACHE)).toBe(false);
+    // The lesson clips a person chose to keep (ADR 0030 D8, src/lib/learn/lessons/saved.ts).
+    expect(isCopyCache('matpilot-lessons')).toBe(false);
+    expect(isCopyCache('matpilot-files')).toBe(false);
   });
 });
 

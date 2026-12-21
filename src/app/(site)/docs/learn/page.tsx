@@ -394,11 +394,16 @@ export default function LearnDocs() {
           <Link href="/learn/projects/where-am-i">Where am I?</Link>, finds the way without GPS, as
           a car does in a tunnel: the robot counts its way with unit 17’s navigator, robots that are
           each a little off show the error growing the further they go, and a black line whose place
-          is known puts the count right.
+          is known puts the count right. Project 4,{' '}
+          <Link href="/learn/projects/warehouse-robots">Warehouse robots</Link>, brings a shelf to
+          the packer as robots in a warehouse do: the shelf is made small, a box the claw holds; the
+          robot drives from place to place, stops at the shelf by a black line on the floor, its
+          floor code, which also puts its count right, and reads a card to take the aisle another
+          robot has not booked. The other robot is only on the screen.
         </p>
         <Shot
           name="learn-projects"
-          alt="The Projects part of the Learn page: project 1, Staying in the lane, project 2, Don’t hit the car ahead, and project 3, Where am I?, each with its five levels as pictures, how many are passed, its own Start, and About this project."
+          alt="The Projects part of the Learn page: project 1, Staying in the lane, project 2, Don’t hit the car ahead, project 3, Where am I?, and project 4, Warehouse robots, each with its five levels as pictures, how many are passed, its own Start, and About this project."
           marks={[
             {
               at: 'project',
@@ -438,7 +443,8 @@ export default function LearnDocs() {
             <strong>The real robot:</strong> the last level of a project is a guide for the real
             robot. In projects 1 and 2, the real robot’s best gain is not the screen’s: try a few.
             In project 3, measure how far off your own robot is after 2 metres, then put it right
-            with a line of tape.
+            with a line of tape. In project 4, set out an aisle with tape and boxes, and see where
+            your robot puts the shelf with its floor code and without it.
           </li>
         </ul>
       </section>

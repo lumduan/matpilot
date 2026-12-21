@@ -346,7 +346,7 @@ const levels: Level[] = [
     title: 'Ready, then go',
     kind: 'build',
     story:
-      'A traffic light tells the cars when to go. The rule here: the robot leaves the depot only when its slow claw is open. Then it sings its “ready” song for 2 seconds, but the delivery does not have to wait for the song. One place opens the claw, sets “ready” to 1, and sings; the other waits until “ready” is 1, then delivers. A variable is the signal between them.',
+      'A traffic light tells the cars when to go. The rule here: the robot leaves the depot only when its slow claw is open. Then it sings its “ready” song for 2 seconds, but the delivery does not have to wait for the song. One place opens the claw, sets “ready” to 1, and sings; the other waits until “ready” is 1, then delivers. A variable is the signal between them. Both places use motor E, so the block “at the same time” warns about it; that is fine here, because they take turns: one waits for the other’s signal.',
     goal: `Open the claw before the robot leaves, and get the parcel into the Blue house within ${READY_SECONDS} seconds.`,
     scene: scene([depot(200, 450), blueHouse()], { parcels: [parcel('blue', 'blue parcel')] }),
     start: { xMm: 200, yMm: 450, headingDeg: 0 },
@@ -474,7 +474,7 @@ const levels: Level[] = [
     unit: 'together',
     title: 'Bonus: Open, blink and go',
     kind: 'challenge',
-    story: `Three things at once. The robot leaves the depot with its slow claw shut, as in 14-1. Its light must blink all the way to the Blue house, like a van’s warning light, and the van leaves in ${BLINK_GO_SECONDS} seconds. The blinking never ends by itself, and the claw is open long before the parcel is home: which of the three jobs should end the run?`,
+    story: `Three things at once. The robot leaves the depot with its slow claw shut, as in 14-1. Its light must blink all the way to the Blue house, like a van’s warning light, and the van leaves in ${BLINK_GO_SECONDS} seconds. The blinking never ends by itself, and the claw is open long before the parcel is home: which of the three jobs should end the run? Opening the claw and the delivery both use motor E, so the block “at the same time” warns about it; that is fine here, because they take turns: the claw is open before the robot closes it on the parcel.`,
     goal: `Open the claw, blink the light and carry the parcel into the Blue house, all at once, and end the program within ${BLINK_GO_SECONDS} seconds.`,
     scene: scene([depot(200, 450), blueHouse()], { parcels: [parcel('blue', 'blue parcel')] }),
     start: { xMm: 200, yMm: 450, headingDeg: 0 },

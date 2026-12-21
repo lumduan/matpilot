@@ -277,6 +277,15 @@ const STEP_OTHER = 'mp-step-other';
 const STEP_COUNT = 'mp-step-count';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
+/**
+ * The longest line of a block's warning bubble, in characters. Blockly's bubble draws each line of
+ * the text as it is, never wrapping it, so a long note (such as "at the same time"'s, ADR 0025 D3)
+ * would run past the edge of a Learn level's blocks: it is wrapped as Blockly wraps a tooltip.
+ * 40 keeps an English note inside a phone's blocks (390 px wide, 2026-12-21); at 60 it was cut
+ * off on both sides there.
+ */
+const WARNING_LINE = 40;
+
 interface Tab {
   readonly id: string;
   name: string;
@@ -494,7 +503,9 @@ export function createEditor(options: EditorOptions): EditorHandle {
     }
     markedBlocks.clear();
     for (const [id, { tab, messages }] of byBlock) {
-      tab.workspace.getBlockById(id)?.setWarningText(messages.join('\n'));
+      tab.workspace
+        .getBlockById(id)
+        ?.setWarningText(Blockly.utils.string.wrap(messages.join('\n'), WARNING_LINE));
       markedBlocks.set(id, tab);
     }
     options.onChange(program, save(), usedPorts());

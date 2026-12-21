@@ -10,8 +10,9 @@
   project 2's robot") and its levels (PR #302, "As built: project 2's levels"); one robot is
   enough since 2026-12-20 (PR #303, "One robot is enough", under its levels). ➡️ Project 3,
   "Where am I?", built 2026-12-20 on the claw robot as it is (PR #304, "As built: project 3's
-  levels"). Proposed the same day, for the maintainer to decide D1 to D9. Written on the
-  maintainer's accepted plan for a second YouTube series, the "tech clips" (2026-12-15: "อ่านแล้ว
+  levels"). ➡️ Project 4, "Warehouse robots", built 2026-12-21 on the claw robot as it is, one
+  robot only (PR #311, "As built: project 4's levels"). Proposed on 2026-12-16, for the
+  maintainer to decide D1 to D9. Written on the maintainer's accepted plan for a second YouTube series, the "tech clips" (2026-12-15: "อ่านแล้ว
   ok เลย", "read it, OK"), whose decision 3 says: "The levels: a Projects place in Learn. Its ADR
   comes next." A static mockup of the recommended options (the Learn map, a project's page and a
   project's level page) was made for the maintainer beside this ADR; it is described under "The
@@ -573,10 +574,99 @@ over 2 metres, without the line and with it, and `docs/compatibility.md` has the
 72), which build on ADR 0027's checks 40 to 42 (the gyro's heading, a line crossed at speed,
 "drive to"). The video's link stays "The video is coming" until episode 3 is public (ADR 0034).
 
+### As built: project 4's levels (2026-12-21)
+
+Episode 4, **"Warehouse robots"**, from the season plan: robots fetch a shelf, carry it and bring
+it to a packer. The episode's proposal (on the NAS beside its trial,
+`tech-clips/ep4-proposal-2026-12-21/`) was approved by the maintainer on 2026-12-21 with every
+default ("ทำเลย"): Q1 the ids below; Q2 the carried piece is "shelf B", a shelf made small, said
+once; Q3 P4-4 is "The booked aisle"; Q4 no navigator change, the levels keep clear of R1 (below).
+Project 4 is `warehouse-robots` (`/learn/projects/warehouse-robots`,
+`src/lib/learn/projects/warehouse-robots.ts`), its levels `shelf-1` to `shelf-5`, P4-1 to P4-5, in
+English and Thai (`texts/th/warehouse-robots.json`), with their pictures, held to every rule a
+course level is (D5).
+
+- **One robot only** (the maintainer's rule of 2026-12-20): the course's claw robot as it is (D6
+  A), the claw holding the shelf and colour sensor C reading the floor codes and the card. The other
+  robot of P4-4 is an object on the mat, "a parked robot". For real: one SPIKE Prime set and
+  everyday props (tape, boxes, eight 2 × 4 bricks as the shelf, a paper tray and two paper cards);
+  What you need says so.
+- **No new goal, no change to the simulation, the navigator or the blocks**: `parcel-in`,
+  `carried`, `parcel-still`, `avoid`, `no-bump`, `robot-in` and P4-1's `uses` ("drive to").
+- **The mat** (2000 × 1200 mm, a faint line every 100 mm, no walls): three racks (solid objects,
+  x 800 to 1700) make aisles A, B and C, with a cross-aisle at x 400 to 800 and an end aisle at
+  x 1700 to 2000; shelves A, B and C at x 900; shelf B's floor code, a black line across aisle B
+  at x 960 (and at x 840 in P4-4); charger 1 under the robot at (1850, 350), facing up, where its
+  count is right; the packer's tray at aisle B's far left, in front of the people's area (x 0 to
+  100, y 400 to 700, `avoid`). The racks, shelves A and C (`parcel-still`) and the people's area
+  force the one way, in at the end aisle and out along aisle B (the maintainer's rule of
+  2026-12-13).
+- **The robots** are project 3's: robot 1 nearly exact (seed 26), robot 2 counting long (seed 183,
+  a −2.53 %), robot 3 counting short (seed 220, a +2.78 %).
+- **Changed from the proposal**, after the runs: the small tray is x 170 to 240 (the proposal's
+  175 to 245), and P4-4 has it too, so that P4-4 needs both codes' lines: with the proposal's big
+  tray, P4-4 passed all six versions without them, and its best would have been 16 blocks of a
+  solution that never used P4-3's idea. Its red robot 3 lands at x 178, which the shifted tray
+  holds by 8 mm. The card lies at y 400 to 500 (the proposal's trial, y 440 to 530): when the robot
+  has turned into aisle B, where "move until the line" would end at once on the card, sensor C is
+  29 to 40 mm off it; on the trial's card it was 4 mm off (exact robot) or 1 mm over its edge
+  (robot 2). P4-4's best is 18 (the shared blocks after the "if … else", not inside both
+  branches).
+- **The map's words**: `idea.ts` now looks for "a line at" ("landmark") before the claw, so P4-3
+  and P4-4 say "landmark" and P4-1 and P4-2 "claw"; no other level has both blocks, so no other
+  level's words change.
+
+| Level                              | Kind      | Versions of the mat                                                                                                                                                 | Time | Best | Goals                                                                                           | Solution                                                                                                                                                                                                                                                               |
+| ---------------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ---- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| P4-1 Bring me shelf B              | build     | the warehouse, the big tray (x 110 to 280, y 470 to 630); an exact robot                                                                                            | 30 s | 6    | shelf B in the tray, carried; shelves A and C still; off the people's area; no bump; "drive to" | keep track (given); drive to (1850, 550), (988, 550); close the claw; drive to (300, 550); open the claw                                                                                                                                                               |
+| P4-2 Every robot is a little off   | fix       | the same; robots 1 to 3                                                                                                                                             | 30 s | 7    | as P4-1, without "drive to"                                                                     | the given program is P4-1's; drive to (1850, 550); turn to face 180°; move forward until C sees the line; close; drive to (300, 550); open                                                                                                                             |
+| P4-3 The code puts the count right | build     | the small tray (x 170 to 240, y 520 to 580); robots 1 to 3                                                                                                          | 30 s | 8    | as P4-2                                                                                         | P4-2's with "a line at x = 960" under keep track                                                                                                                                                                                                                       |
+| P4-4 The booked aisle              | challenge | shelf B only, codes at x 960 and 840, the small tray; a green or red card at (1780 to 1920, 400 to 500) and a parked robot in aisle C or B; exact, robot 2, robot 3 | 60 s | 18   | shelf B in the tray, carried; off the people's area; no bump; on charger 2                      | keep track; lines at x = 960 and 840; drive to (1850, 450); if C sees red: drive to (1850, 950), (600, 950), (600, 550), face 0°, else: drive to (1850, 550), face 180°; move until the line; close; drive to (300, 550); open; move backward 100; drive to (250, 150) |
+| P4-5 A warehouse for real          | guide     | (P4-3's mat)                                                                                                                                                        |      |      |                                                                                                 | aisle B of boxes, the code's tape 89 cm left of the start, the shelf 6 cm past it, a paper tray 165 cm left; P4-3 on the hub, with and without its line                                                                                                                |
+
+**The runs in the simulation** (2026-12-21; each program run on every version of each level's
+mat, through the generator and MicroPython with the claw robot's LDraw model, as `levels.test.ts`
+does; written also in `warehouse-robots.ts`; numbers the episode's script can quote):
+
+- **P4-1**: by the count on an exact robot, the robot stops at x 988 and grips; the shelf lands at
+  x 213 in the big tray, at 11.3 s.
+- **P4-2**, the same program on the three robots: robot 2 stops at x 1010, **22 mm short of where
+  it thinks it is**, the middle of its wheels 110 mm from the shelf at its closest, and the claw
+  closes on air until the 30 s are up; robots 1 and 3 pass. Stopping at the code passes all three,
+  at 11.1 to 11.2 s, the shelf landing at x 214, 249 and 162.
+- **P4-3**, the small tray: stopping at the code alone, robot 2 drops the shelf at x 249, 9 mm
+  past the tray, and robot 3 at x 162, 8 mm short of it. With "a line at x = 960" the count is put
+  right by **0, +20 and −28 mm** as sensor C stops on the code (the Monitor's `@nav fix x 960`
+  lines), and the shelf lands at x 214, 229 and 185, at 11.0 to 11.3 s.
+- **P4-4**, six versions (green and red, each exact, robot 2 and robot 3): the solution passes all
+  six, in 15.2 to 15.5 s (green) and 24.8 to 25.1 s (red), the shelf landing at x 178 to 229 and the
+  robot ending on charger 2 (x 232 to 263, y 145 to 157). The red corrections at x 840 are 0, +28
+  and −27 mm. **A guess cannot pass**: always aisle B (`blind`) bumps into the parked robot on
+  every red card, at 4.3 to 4.5 s, and always the long way (`naive`) on every green card, at 6.4 to
+  6.5 s; each passes the other three. **Both lines are needed**: without them, green robots 2 and 3
+  land at x 249 and 162, and red robot 3 at x 150; with the line at x = 960 alone red robot 3
+  lands at x 150; with the line at x = 840 alone green robot 3 is put back 26 mm on its way to the
+  tray and turns back over the people's area (R1). **Moving backward is needed**: without it the
+  open fingers drag the shelf out of the tray as the robot turns to the charger, on five versions
+  of six.
+
+**Limits the levels keep clear of** (the proposal's section 5): R1, "drive to" turns back after a
+correction found in the middle of a leg (ADR 0027 17b), which swings a carried shelf, so the only
+codes are the shelf's own, where the robot stops to pick it up, before the leg to the tray is
+planned (in P4-4's green versions the robot crosses the code at x 840 with the shelf after its
+correction at x 960, put right by only −4 to +6 mm, too little to turn back); a changed "drive
+to" would be an ADR 0027 amendment, a separate decision. The claw grips with about ±10 mm sideways,
+so the leg up the end aisle before the pick-up is 200 mm. "move until the line" stops at the first
+black line, so no line lies on the way in to the shelf.
+
+**Not tested on a real robot.** `docs/compatibility.md` has the checks (73 to 76): the grab at the
+floor code, the code as a landmark, the racks and the people's area, and the card. The video's
+link stays "The video is coming" until episode 4 is public (ADR 0034).
+
 ## How it fits together
 
     src/lib/learn/projects.ts            Project, PROJECTS in order, ALL_LEVELS, a level's place
-    src/lib/learn/projects/<name>.ts     a project's words and levels (lane-keeping.ts, adaptive-cruise.ts, where-am-i.ts)
+    src/lib/learn/projects/<name>.ts     a project's words and levels (lane-keeping.ts, adaptive-cruise.ts, where-am-i.ts, warehouse-robots.ts)
     src/lib/learn/texts/th/<name>.json   its Thai: the project's words and its levels', by id
     src/lib/learn/check.ts               project 2's goals: stop-gently (stopsOf), keep-gap (widestGap)
     src/lib/ldraw/fixtures/claw-bot-cruise.ldr  project 2's robot, checked by cruise-build.test.ts

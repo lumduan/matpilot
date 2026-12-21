@@ -9,6 +9,11 @@
   twin since 2026-12-13, ADR 0029), and their checks in
   [compatibility.md](../compatibility.md#ev3-checks-milestone-12). The rest of 12a (the hub
   type, USB) and 12b to 12d are not built.
+- **Decided 2026-12-21 (delegated by the maintainer):** D4 to D6 are deferred, their
+  recommendations kept, until someone needs MatPilot on an EV3 (an EV3 user or team asks, or the
+  maintainer moves their EV3 to Pybricks v4 to try it) — nothing past the Docs' install steps is
+  built, so none of the three changes anything yet, and each is best answered with an EV3 in hand.
+  The title keeps "(a plan)" until then.
 - Date: 2026-11-08
 - Builds on: [ADR 0018](0018-usb-connection.md) (the USB serial link, which an EV3 speaks too),
   [ADR 0010](0010-simple-blocks.md) (the simple blocks), [ADR 0016](0016-robots-and-mats.md)
@@ -138,7 +143,8 @@ blocks of ADR 0010), 12c medium, 12d medium.
   robot keep their hub type, as recommended.
 - **D4 · Bluetooth for EV3 (12c).** Recommended: yes, but after USB works, since it needs pairing
   in the operating system, works only in Chrome and Edge, and its behaviour per operating system
-  is not documented.
+  is not documented. ➡️ D4 to D6 deferred on 2026-12-21 until an EV3 user needs them (the
+  Status).
 - **D5 · Pybricks' own status.** Pybricks' website still calls the old v2.0 the EV3 path, while
   its releases ship v4 for EV3. Recommended: support only Pybricks v4.1.1+ on EV3, say in the Docs
   that it is newer on EV3 than on SPIKE, and point to Pybricks' installer.

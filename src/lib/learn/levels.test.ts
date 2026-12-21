@@ -244,7 +244,9 @@ describe('“at the same time” in the solutions (ADR 0025, D3)', () => {
   it('marks a solution’s block only where one motor really is in two places', () => {
     // A mark on a correct answer tells a child it is wrong: P2-4's place that only sets the speed
     // was counted as moving the robot until 2026-12-21. Unit 14's 14-6 and 14-8 do use the claw's
-    // motor in both places, one after the other, so D3's note is right there.
+    // motor in both places, one after the other, so D3's note is right there; since 2026-12-21 it
+    // says that places taking turns are fine, and those two levels' stories say why they are marked
+    // (the maintainer's choice: option (a)).
     const marked: Record<string, string[]> = {};
     for (const level of ALL_LEVELS) {
       const programs: [WorkspaceState, TeamRobot | undefined][] = level.partner
@@ -256,13 +258,19 @@ describe('“at the same time” in the solutions (ADR 0025, D3)', () => {
       for (const [state, who] of programs) {
         const said = python(state, level, who)
           .warnings.map((warning) => warning.message)
-          .filter((message) => message.includes(' places at the same time: '));
+          .filter((message) => message.includes(' places at the same time. '));
         if (said.length > 0) marked[who ? `${level.id} ${who}` : level.id] = said;
       }
     }
     const claw =
-      'Motor E is in two places at the same time: the later command takes over, and the other place goes on with its next block.';
+      'Motor E is used in two places at the same time. If two places command it at once, the later command takes over. That is fine when the places take turns, for example when one waits for a signal from the other.';
     expect(marked).toEqual({ 'together-6': [claw], 'together-8': [claw] });
+    // A level whose own answer is marked says so before the child builds it.
+    for (const id of Object.keys(marked)) {
+      expect(ALL_LEVELS.find((level) => level.id === id)?.story, id).toContain(
+        'use motor E, so the block “at the same time” warns about it; that is fine here, because they take turns',
+      );
+    }
   });
 });
 

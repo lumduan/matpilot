@@ -3,7 +3,7 @@
 - Status: **Accepted** 2026-11-08: the maintainer asked to build it ("continue with item 5,
   because it is a very good feature"), so route A with the recommended D1, D3 and D4; D2 as
   amended in [Decisions](#decisions-2026-11-08); D5 (asking LDraw.org) is still the maintainer's
-  choice. Built: [step 10a-1](#built-step-10a-1-2026-11-08), reading a model and making the
+  choice (➡️ deferred on 2026-12-21 until they choose to ask: see D5). Built: [step 10a-1](#built-step-10a-1-2026-11-08), reading a model and making the
   robot profile from it, and [step 10a-2](#built-step-10a-2-2026-11-08), the model in 3D;
   [Studio's names for parts](#studios-names-for-parts-read-2026-12-01) read on 2026-12-01;
   [amended 2026-12-18](#amendment-2026-12-18-matpilots-claw-robots-moving-parts-filled-in)
@@ -190,6 +190,11 @@ How A would work:
   (`CAreadme.txt`, section 2, shipped in `third_party/ldraw/` and on the site), and MatPilot gives
   it (NOTICE, the licence texts beside the files, and a credit in the dialog). Asking LDraw.org is
   a courtesy, the maintainer's to send.
+  **Decided 2026-12-21 (delegated by the maintainer):** D5 is deferred, not asked by an agent:
+  revisit when the maintainer chooses to write to LDraw.org, or when a new LDraw release changes
+  its licence (`scripts/ldraw-library.mjs` pins the release) — writing to LDraw.org contacts an
+  outside party, which only the maintainer does, and the licence already allows what MatPilot
+  does.
 
 ## Built: step 10a-1 (2026-11-08)
 
@@ -403,7 +408,8 @@ in the dialog, from the hub or by hand ([ADR 0037](0037-ports-from-the-hub.md) D
 
 ## Not confirmed
 
-- Whether LDraw.org is content with a subset of its library inside an MIT app (D5).
+- Whether LDraw.org is content with a subset of its library inside an MIT app (D5). ➡️ Deferred
+  on 2026-12-21: the maintainer's to ask, when they choose (D5).
 - Whether the SPIKE electronics get connection points from the shapes they are made of (needed
   only for B).
 - Whether Studio's current `.io` files are encrypted; whether parts that exist only in Studio

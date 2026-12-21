@@ -1267,9 +1267,9 @@ SPIKE Prime hub. Checks with two real robots wait for a second Pybricks hub (ADR
     stop when the drive ends, and does the Monitor say “done”?
 36. One motor in two places. “at the same time, wait for all: do motor E run until it stalls,
     and wait 0.2 seconds, motor E run for 40 degrees” (the claw, with nothing between the
-    fingers). Does the page show the block's note under **Good to know** (“Motor E is in two
-    places at the same time …”)? On the hub, does the claw stop closing and open, as on the mat
-    (the later command takes over)?
+    fingers). Does the page show the block's note under **Good to know** (“Motor E is used in two
+    places at the same time …”; until 2026-12-21 “Motor E is in two places …”)? On the hub, does
+    the claw stop closing and open, as on the mat (the later command takes over)?
 37. Learn unit 14 on the real robot. Play 14-1 Drive and open on the page, press **🤖 On the real
     robot**, and run it on the real mat: does the claw open while the robot drives, and does it
     carry the parcel into the Blue house in about the time the page says (5.7 s)?
@@ -1482,6 +1482,35 @@ light floor or white card. Note the browser, the OS and the floor.
     start mark at x 150, y 200): does the robot turn at the corner and park within 30 mm of the
     square, with both lines' `@nav fix` lines in the Monitor? After a correction that puts the
     robot forward, does it drive past the corner and turn back to it, as on the screen?
+
+### Checks 73 to 76: project 4 (milestone 20)
+
+Checks 73 to 76 are project 4, "Warehouse robots" ([ADR 0033](adr/0033-projects-in-learn.md), "As
+built: project 4's levels", 2026-12-21). **They are open: nothing of project 4 has run on a real
+robot yet.** They build on checks 40 to 42 (the navigator) and 70 to 71 (a line that puts the count
+right). They need one SPIKE Prime hub on Pybricks v4.1.3, the claw robot as it is, black tape about
+20 mm wide, boxes at least 10 cm tall as racks (a book inside each, so they cannot slide), the shelf
+(two 2 × 4 LEGO bricks side by side, four layers high: unit 7's parcel), a 70 mm paper square as
+the tray, an A4 coloured sheet as the people's area, sticky notes as the chargers, and a red and a
+green paper card (14 × 9 cm), on a light floor or white card about 2 × 1.2 m. P4-5's steps lay it
+out, measured from the robot's middle on charger 1 (x 1850, y 350). Note the browser, the OS and
+the floor.
+
+73. **Grab at the floor code.** P4-2's solution through **On the real robot**, three runs, the claw
+    opened by hand first: does the robot stop at the tape with the shelf between the fingers, and
+    grip it each time? Note how far the wheels stop from the tape (on the screen sensor C stops on
+    it, the wheels about 30 mm before it, the shelf about 90 mm ahead of them) and the sideways
+    offset that still grips (on the screen about ±10 mm).
+74. **The code as a landmark.** P4-3's solution, three runs. With "a line at x = 960": does the
+    shelf land inside the 70 mm paper square, and is there an `@nav fix x 960 …` line in the
+    Monitor? Without the line: how far off does it land? That is this robot's own error over about
+    1.5 metres (on the screen, without the line, robots 2 and 3 land 35 mm and 52 mm from where
+    robot 1 puts it).
+75. **Racks and the people's area.** Does the robot pass between boxes 30 cm apart without touching
+    them, and stop with its front at least 5 cm short of the people's sheet?
+76. **The card (optional).** P4-4's solution on a floor laid out as its mat: does C read a red and
+    a green paper card at the end aisle, three times out of three each, and take the free aisle
+    round to the shelf? The parked robot can be a box.
 
 ### Mats results
 

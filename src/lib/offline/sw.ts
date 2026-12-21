@@ -16,7 +16,10 @@
  *   which are not part of the copy. No push, no background sync, nothing sent anywhere.
  */
 import {
+  COPY_CACHE_PREFIX,
+  COPY_SETTINGS_CACHE,
   fileFor,
+  isCopyCache,
   isLessonFile,
   isOfflineList,
   LIST_PATH,
@@ -68,10 +71,9 @@ const scope = self as unknown as WorkerScope;
 
 const VERSION = __MATPILOT_OFFLINE_VERSION__;
 /** One cache per build; the name ends with the build's version. */
-const PREFIX = 'matpilot-files-';
-const FILES = `${PREFIX}${VERSION}`;
+const FILES = `${COPY_CACHE_PREFIX}${VERSION}`;
 /** Whether this device wants the copy: one entry, shared by every build. */
-const SETTINGS = 'matpilot-offline';
+const SETTINGS = COPY_SETTINGS_CACHE;
 const WANTED = '/wanted';
 /** In a build's cache once every file is saved. Never a file's path: those never start "/.". */
 const DONE = '/.done';
@@ -183,7 +185,7 @@ function save(): Promise<'done' | 'paused'> {
       const shelf = await shelfOf(FILES);
       const older = await Promise.all(
         (await caches.keys())
-          .filter((name) => name.startsWith(PREFIX) && name !== FILES)
+          .filter((name) => isCopyCache(name) && name !== FILES)
           .map((name) => shelfOf(name)),
       );
       const result = await saveFiles({
@@ -264,7 +266,7 @@ async function remove(): Promise<void> {
   serving = false;
   savedPaths = null;
   await saving?.catch(() => undefined);
-  for (const name of await caches.keys()) if (name.startsWith(PREFIX)) await caches.delete(name);
+  for (const name of await caches.keys()) if (isCopyCache(name)) await caches.delete(name);
   status = { ...status, state: 'off', filesDone: 0, bytesDone: 0, error: null };
   await broadcast();
 }
@@ -304,7 +306,7 @@ scope.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
       for (const name of await caches.keys()) {
-        if (name.startsWith(PREFIX) && name !== FILES) await caches.delete(name);
+        if (isCopyCache(name) && name !== FILES) await caches.delete(name);
       }
       await scope.clients.claim();
     })(),
