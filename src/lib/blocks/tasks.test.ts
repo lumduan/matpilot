@@ -114,7 +114,7 @@ const repeatUntil = (condition: State, blocks: State[]): State => ({
 const warningsOf = (places: State[][], mode: 'ALL' | 'RACE' = 'ALL') =>
   generate(program([together(places, mode)])).warnings.map((warning) => warning.message);
 const robotIn = (count: string) =>
-  `The robot moves in ${count} places at the same time: the later command takes over, and the other place goes on with its next block.`;
+  `The robot is driven in ${count} places at the same time. If two places command it at once, the later command takes over. That is fine when the places take turns, for example when one waits for a signal from the other.`;
 
 beforeAll(() => registerBlocks());
 
@@ -211,7 +211,7 @@ finally:
     );
     expect(problems).toEqual([]);
     expect(warnings.map((warning) => warning.message)).toEqual([
-      'Motor C is in two places at the same time: the later command takes over, and the other place goes on with its next block.',
+      'Motor C is used in two places at the same time. If two places command it at once, the later command takes over. That is fine when the places take turns, for example when one waits for a signal from the other.',
     ]);
   });
 
