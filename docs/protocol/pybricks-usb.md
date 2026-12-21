@@ -1,8 +1,9 @@
 # Pybricks over a USB cable (what MatPilot uses)
 
 How MatPilot talks to a SPIKE Prime hub through a USB cable
-([ADR 0018](../adr/0018-usb-connection.md)). Everything here is cited at one release. The commands
-and events inside the messages are the Bluetooth ones, described (at v4.0.1) in
+([ADR 0018](../adr/0018-usb-connection.md)). Everything here is cited at one release, v4.1.3,
+except the v4.0.1 row of section 1, which cites v4.0.1 itself (FW401) as history. The commands
+and events inside the messages are the Bluetooth ones, described at the same commit in
 [pybricks-ble.md](pybricks-ble.md); this page shows they are the same bytes over USB.
 
 | Source                                                                   | Version             | Commit                                     |
@@ -17,7 +18,8 @@ Short links below:
 - **FW401** = `https://github.com/pybricks/pybricks-micropython/blob/4104553405decb0384bcfb030fbfcb4b5a9854cc/`
 - **SPEC** = `https://github.com/WICG/serial/blob/418b5afa699646664f1548161cf6deab43adb0db/index.bs`
 
-Nothing on this page has been checked on a hub yet; see
+On a hub so far: the maintainer tried the USB button on 2026-11-08 with a SPIKE Prime on v4.1.3,
+and it worked; the checks are not yet recorded one by one. See
 [the USB checks](../compatibility.md#usb-connection-checks-milestone-11).
 
 ## 1. Which Pybricks has it
@@ -31,7 +33,10 @@ Nothing on this page has been checked on a hub yet; see
 | v4.1.1   | "Fixed serial (USB/RFCOMM) race condition that could lead to lost replies to host commands" | FW `CHANGELOG.md#L29-L37`                                                      |
 | v4.1.3   | the newest; Pybricks protocol 1.7.0                                                         | FW `lib/pbio/include/pbio/protocol.h#L23-L30`                                  |
 
-MatPilot asks for protocol 1.6 or newer over USB and tells users to have v4.1.1 or newer.
+MatPilot asks for protocol 1.6 or newer over USB, the version that brought the USB messages
+(`@since Pybricks Profile v1.6.0` on both of them, section 4: FW
+`lib/pbio/include/pbio/protocol.h#L589-L616`, `#L618-L656`), and tells users to have v4.1.1 or
+newer.
 
 ## 2. The device
 
