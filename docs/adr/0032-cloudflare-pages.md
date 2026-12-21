@@ -173,6 +173,8 @@ for a page that is not there. The e2e checks run against the preview link before
       "Rollback to this deployment"), or a revert merged to `main`.
    4. VM 103's `preview` (`matpilot-preview-1`, http://192.168.1.13:3301): keep it as the home
       network's test copy, or stop it (`docker compose stop preview` in `~/docker/matpilot`).
+      It is also the copy the lesson clips are recorded from (D6), so stop it only if that is
+      done elsewhere.
    5. Tell an agent which was done, to record it here and in step 6.
 
 ### D5. Videos (the maintainer's choices, 2026-12-15)
