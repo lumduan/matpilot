@@ -8878,6 +8878,16 @@ div.injectionDiv .blocklyTrashLid {
   background-color: #ffd84d;
 }
 
+/* A warning's bubble in Thai blocks, in a normal weight (ADR 0029, "Thai in the blocks' small
+   text", 2026-12-21). Blockly's Zelos renderer draws every text of the blocks bold; at a bubble's
+   size the Thai letters ran together (ถูก read as ถูภ, the maintainer on a phone). The editor puts
+   the blocks' language on the blocks (`lang`), so English blocks on a Thai page keep Blockly's
+   weight. `:root div.injectionDiv` outweighs the renderer's rule, which names the renderer and
+   theme. The room between the bubble's lines is src/lib/blocks/bubble-text.ts. */
+:root div.injectionDiv:lang(th) .blocklyText.blocklyBubbleText {
+  font-weight: normal;
+}
+
 /* Blockly's keyboard focus ring: its yellow was 1.1:1 on the light workspace. */
 div.injectionDiv {
   --blockly-active-node-color: var(--text);

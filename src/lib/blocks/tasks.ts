@@ -275,16 +275,26 @@ export function registerTasksGenerator(): void {
     for (const labels of moving) {
       for (const label of labels) counted.set(label, (counted.get(label) ?? 0) + 1);
     }
+    // Two places is its own sentence, not "two" in the {count} slot: Thai writes a number word
+    // without spaces (ในสองช่อง) but a digit with them (ใน 3 ช่อง), docs/translation/thai.md.
     for (const [label, count] of counted) {
       if (count < 2) continue;
+      const robot = label === ROBOT_LABEL;
       blockWarning(
         block,
-        blockText(
-          label === ROBOT_LABEL
-            ? '{what} is driven in {count} places at the same time. If two places command it at once, the later command takes over. That is fine when the places take turns, for example when one waits for a signal from the other.'
-            : '{what} is used in {count} places at the same time. If two places command it at once, the later command takes over. That is fine when the places take turns, for example when one waits for a signal from the other.',
-          { what: label, count: count === 2 ? blockText('two') : String(count) },
-        ),
+        count === 2
+          ? blockText(
+              robot
+                ? '{what} is driven in two places at the same time. If two places command it at once, the later command takes over. That is fine when the places take turns, for example when one waits for a signal from the other.'
+                : '{what} is used in two places at the same time. If two places command it at once, the later command takes over. That is fine when the places take turns, for example when one waits for a signal from the other.',
+              { what: label },
+            )
+          : blockText(
+              robot
+                ? '{what} is driven in {count} places at the same time. If two places command it at once, the later command takes over. That is fine when the places take turns, for example when one waits for a signal from the other.'
+                : '{what} is used in {count} places at the same time. If two places command it at once, the later command takes over. That is fine when the places take turns, for example when one waits for a signal from the other.',
+              { what: label, count },
+            ),
       );
     }
     const calls = names.map((name) => `${name}()`).join(', ');
