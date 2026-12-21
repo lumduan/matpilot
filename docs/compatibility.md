@@ -482,7 +482,7 @@ the hub had just been updated to Pybricks v4.1.3):
 
 ## Xbox controller check (milestone 5)
 
-The first question of milestone 5 ([roadmap](roadmap.md#5--xbox-test-panel-with-live-telemetry)):
+The first question of milestone 5 ([roadmap](roadmap.md#5--xbox-controller-blocks-with-a-live-controller-view)):
 does the hub keep its Bluetooth link to the page while it talks to an Xbox controller? The
 maintainer's earlier `pybricksdev` run (2026-08-28) says the link dropped. This check uses
 MatPilot's own connection, and also answers which way "stick up" points and which way up the
@@ -984,7 +984,10 @@ page, looking down, at the port the program uses.
 
 ## Finding the robot's place again (milestone 14)
 
-These check ADR 0021 on the real mat ([ADR 0021](adr/0021-find-the-place-on-the-mat.md)). Steps
+Checks 1 to 17 check ADR 0021 on the real mat ([ADR 0021](adr/0021-find-the-place-on-the-mat.md)).
+➡️ The real-world checks added since keep this one numbering, from check 18 on: physics, the
+example robot, Learn, Tasks, the navigator, Debug, the ports from the hub and the projects, each
+group under its own heading below. Steps
 14b (lines on the mat and **To a line**), 14d (**Follow line**), 14a (the walls and **Wall**),
 14c (**Line up**) and 14e (**How sure**) are built. For checks 1 to 8, 13 and 14 the robot needs colour sensors
 looking down, set on the Robots page at their real places. Checks 3 to 5, 7, 8, 11, 12, 14 and 15
@@ -1078,6 +1081,8 @@ set them on the Robots page.
     two-sensor robot should wobble less and ride on the line's middle. Then try "until both see
     a crossing line" towards a junction: it should stop at the junction. Note the speeds that
     work.
+
+### Checks 18 to 27: physics, moving parts and the example robot (milestones 10 and 13)
 
 Checks 18 to 21 are physics on the mat and its blocks (ADR 0020, step 13a). Weigh the object on
 a kitchen scale first, and type its weight on the Mat tab.
@@ -1188,6 +1193,8 @@ Check 27 is the Robots page's balance note (ADR 0020, built 2026-12-03).
     7241 mm/s² would tip it over to the right, 11.9 times as much). Switch the site to Thai: is the
     whole note Thai, and does it read well?
 
+### Checks 28 to 33: Learn, and Stop while a program is sent (milestones 15 and 3)
+
 Check 28 is the Learn course (ADR 0022, unit 1 built 2026-12-03); check 31 is making your own
 level (ADR 0023).
 
@@ -1244,6 +1251,8 @@ level (ADR 0023).
     robot in front of a wall facing away from it, and run it from three places: how far from the
     wall does the sensor stop each time (the screen says about 100 mm)?
 
+### Checks 34 to 39: Tasks on the hub (milestone 4)
+
 Checks 34 to 37 are "at the same time" on the hub (ADR 0025 D6, built 2026-12-07); they need one
 SPIKE Prime hub. Checks with two real robots wait for a second Pybricks hub (ADR 0026, step 16f).
 
@@ -1279,6 +1288,8 @@ they need one SPIKE Prime hub.
     the sensor and away again, three times: one beep each time, even when it stays under the
     sensor for a while?
 
+### Checks 40 to 42: the navigator (milestone 17)
+
 Checks 40 to 42 are the navigator on the hub (ADR 0027 step 17e, its blocks built 2026-12-09);
 they need one SPIKE Prime hub and the claw robot, with its colour sensors looking down. Set the
 Blocks page's robot to the claw robot, so the navigator knows where its sensors are.
@@ -1301,6 +1312,8 @@ Blocks page's robot to the claw robot, so the navigator knows where its sensors 
     the robot stop? Then put the claw robot on WRO's table (or a mat with black lines 20 mm wide)
     and add a “a line at” for each line it crosses: are the stops closer?
 
+### Check 43: carrying a load (milestone 13)
+
 Check 43 is carrying a load (ADR 0020, "Tipping with a load", built 2026-12-18). It needs the
 claw robot built as `claw-bot.ldr`, a weight of about 120 g that can be taped to it (a phone's
 spare battery, a few coins in a bag: weigh it), and a straight program from the Blocks page
@@ -1314,6 +1327,8 @@ spare battery, a few coins in a bag: weigh it), and a straight program from the 
     the robot's middle line) and run the program five times each: does the back lift (the ball
     caster leaves the floor) when it stops? How far from the mark does it end? Note anything that
     touches the floor in front when it tips, and the weight's real place if it differs.
+
+### Checks 44 to 55: Debug on the real hub (milestone 23)
 
 Checks 44 to 55 are Debug on the real hub ([ADR 0036](adr/0036-debug-on-the-real-hub.md), built
 2026-12-18; the maintainer tried Debug with their robot on 2026-12-19 and confirmed its design,
@@ -1375,6 +1390,8 @@ OS, and anything the bar says that is not what happened.
     the page says the connection was lost and the program may still run. Does the robot stay held
     still, does the right button still step it, and the centre button stop it?
 
+### Checks 56 to 66: the ports from the hub (milestone 24)
+
 Checks 56 to 66 are the robot's ports from the hub ([ADR 0037](adr/0037-ports-from-the-hub.md),
 accepted and built 2026-12-19). **They are open: on 2026-12-19 the maintainer tried the dev site and gave the OK for production,
 but which of these checks were run was not reported, so none is recorded yet**, and 45°, 15
@@ -1414,6 +1431,8 @@ a LEGO® model…**). Run them over Bluetooth, then check 65 over USB. Note the 
     it, the ports beside the Robot choice are the hub's, Run is not held back, and "move forward"
     drives the robot forward (the case of 2026-12-18).
 
+### Checks 67 to 69: project 2 (milestone 20)
+
 Checks 67 to 69 are project 2's robot and levels ([ADR 0033](adr/0033-projects-in-learn.md), "As
 built: project 2's robot" and "As built: project 2's levels", 2026-12-19). **They are open: nothing
 of project 2 has run on a real robot yet.** They need one SPIKE Prime hub on Pybricks v4.1.3, the
@@ -1437,6 +1456,8 @@ claw robot and its distance sensor, and a light box at least 10 cm tall: one rob
     on top or from its far side, never between it and the robot (a string helps; or a second
     robot, when there is a second Pybricks hub: ADR 0026 step 16f): does it follow, stop gently
     when the box stops, and go on when it moves?
+
+### Checks 70 to 72: project 3 (milestone 20)
 
 Checks 70 to 72 are project 3, "Where am I?" ([ADR 0033](adr/0033-projects-in-learn.md), "As
 built: project 3's levels", 2026-12-20). **They are open: nothing of project 3 has run on a real
@@ -1504,7 +1525,8 @@ out"). The file is now the 80-part robot (ADR 0020, the example robot made sturd
 
 Connecting with a USB cable ([ADR 0018](adr/0018-usb-connection.md),
 [protocol](protocol/pybricks-usb.md)) needs **Pybricks v4.1.1 or newer** on the hub: v4.0.1 only
-charges over USB. Built 2026-11-08; **not yet run on a hub.** Web Serial is in Chrome and Edge on
+charges over USB. Built 2026-11-08; ~~not yet run on a hub~~ ➡️ tried on a hub on v4.1.3 the same
+day, "works", not itemised; checks 7 and 8 not run yet ([USB results](#usb-results)). Web Serial is in Chrome and Edge on
 Windows, macOS, ChromeOS and Linux, in Chrome for Android 148 and newer, and in Firefox 151 and
 newer; not in Safari.
 
@@ -1603,9 +1625,13 @@ until a stable 4.2.0 is out and the checks below pass on the hub.
   - The Bluetooth and USB protocol is still 1.7.0:
     [`protocol.h` at v4.2.0b2](https://github.com/pybricks/pybricks-micropython/blob/078e60baf82070ac0db3c90e260b85ad753f9041/lib/pbio/include/pbio/protocol.h#L23-L30).
     No file the two protocol pages cite changed.
-  - MicroPython is the same commit at both tags
-    ([v4.1.3](https://github.com/pybricks/pybricks-micropython/tree/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/micropython),
-    [v4.2.0b2](https://github.com/pybricks/pybricks-micropython/tree/078e60baf82070ac0db3c90e260b85ad753f9041/micropython)),
+  - MicroPython is the same commit at both tags: the `micropython` submodule of
+    [v4.1.3](https://github.com/pybricks/pybricks-micropython/tree/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a)
+    and of
+    [v4.2.0b2](https://github.com/pybricks/pybricks-micropython/tree/078e60baf82070ac0db3c90e260b85ad753f9041)
+    is
+    [`pybricks/micropython@740cbf265cda`](https://github.com/pybricks/micropython/tree/740cbf265cda4d404fef11848e3bdf32fcd24420)
+    (GitHub's own links into a submodule's folder, `…/tree/<commit>/micropython`, do not open),
     so the `.mpy` format MatPilot's compiler writes is unchanged.
   - The code behind every Pybricks name MatPilot generates or simulates is unchanged: motors, the
     drive base, sensors, the hub and the Xbox controller.
@@ -1617,7 +1643,8 @@ until a stable 4.2.0 is out and the checks below pass on the hub.
     ([`pb_module_tools.c#L209-L242`](https://github.com/pybricks/pybricks-micropython/blob/078e60baf82070ac0db3c90e260b85ad753f9041/pybricks/tools/pb_module_tools.c#L209-L242));
   - `run_task` now returns the coroutine's result
     ([`#L186-L189`](https://github.com/pybricks/pybricks-micropython/blob/078e60baf82070ac0db3c90e260b85ad753f9041/pybricks/tools/pb_module_tools.c#L186-L189)).
-  - [ADR 0025](adr/0025-tasks.md) (Tasks, proposed) does not need either.
+  - [ADR 0025](adr/0025-tasks.md) (Tasks, proposed then; ➡️ accepted 2026-12-07) does not need
+    either.
 - **One change runs on every SPIKE Prime port:**
   - I2C is enabled on all six ports, with a software I2C driver: commit
     [`e94594578b47`](https://github.com/pybricks/pybricks-micropython/commit/e94594578b47af41d8807870c55df32afcca7fee)

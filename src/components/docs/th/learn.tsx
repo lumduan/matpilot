@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/learn/page.tsx 3c738a08d73f
+// from: src/app/(site)/docs/learn/page.tsx 7a9d5373b924
 
 import Link from 'next/link';
 import { Icon } from '@/components/Icon';
@@ -389,8 +389,9 @@ export default function LearnDocsTh() {
             <strong>วิดีโอกำลังจะมา</strong> และถ้าไม่มีอินเทอร์เน็ต จะบอกว่า<strong>ต้องใช้อินเทอร์เน็ต</strong>
           </li>
           <li>
-            <strong>หุ่นจริง:</strong> ด่านสุดท้ายของโปรเจกต์เป็นด่านกับหุ่นจริง gain
-            ที่ดีที่สุดของหุ่นจริงไม่เท่ากับของบนจอ: ลองหลาย ๆ ค่า
+            <strong>หุ่นจริง:</strong> ด่านสุดท้ายของโปรเจกต์เป็นด่านกับหุ่นจริง ในโปรเจกต์ที่ 1 และ 2 gain
+            ที่ดีที่สุดของหุ่นจริงไม่เท่ากับของบนจอ: ลองหลาย ๆ ค่า ในโปรเจกต์ที่ 3 วัดดูว่าหุ่นของเราคลาดไปเท่าไรหลังจากไป
+            2 เมตร แล้วแก้ให้ถูกด้วยเส้นเทป
           </li>
         </ul>
       </section>

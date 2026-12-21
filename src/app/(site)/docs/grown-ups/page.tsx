@@ -147,8 +147,9 @@ export default function GrownUpsDocs() {
         </ol>
         <ul className="doc-notes">
           <li>
-            Without the internet everything works except saving or loading on GitHub and the AI
-            helper. Bluetooth and the USB cable need no internet.
+            Without the internet everything works except saving or loading on GitHub, the AI helper,
+            and the Learn page’s lesson clips that were not saved with{' '}
+            <strong>Save for offline</strong>. Bluetooth and the USB cable need no internet.
           </li>
           <li>
             When MatPilot changes, the copy saves the new version by itself the next time it is
