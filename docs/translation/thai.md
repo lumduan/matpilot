@@ -77,6 +77,7 @@ line), and `every-block.test.ts` names each Every block entry.
 | controller, stick, trigger, bumpers                | จอย (จอย Xbox), ก้านโยก, ไก, ปุ่มไหล่                  |
 | night guard                                        | หุ่นลาดตระเวน (not ยามกะดึก, 2026-12-16)              |
 | two-way rule (the lane-keeping project)            | กฎซ้ายขวา (not กฎสองทาง, 2026-12-16)                |
+| a one-lane passage (unit 15)                       | ช่องทาง                                             |
 | score sheet, judge, checkpoint                     | ใบให้คะแนน, กรรมการ, จุดตรวจ                         |
 | navigator (unit 17)                                | ต้นหน                                               |
 | "Bonus: X"                                         | "โบนัส: X"                                          |
@@ -128,7 +129,7 @@ The site's own pages and the Docs, as chosen for steps 2d and 4 and settled abov
 | Connection lost, Hub disconnected, No hub selected                         | การเชื่อมต่อหลุด, ฮับหลุดการเชื่อมต่อ, ยังไม่ได้เลือกฮับ                                |
 | device picker                                                              | หน้าต่างเลือกอุปกรณ์                                                           |
 | Monitor, Plotter, live values                                              | มอนิเตอร์, กราฟ, ค่าสด                                                       |
-| touch sensor, force, reflection                                            | เซนเซอร์สัมผัส, แรงกด, แสงสะท้อน                                              |
+| touch sensor (LEGO's Force Sensor), force, reflection                      | เซนเซอร์สัมผัส (never เซนเซอร์แรงกด, 2026-12-19), แรงกด, แสงสะท้อน             |
 | large / medium / small motor                                               | มอเตอร์ใหญ่ / กลาง / เล็ก                                                    |
 | tilt, pitch, roll                                                          | เอียง, ก้มเงย, ตะแคง                                                        |
 | the colours the sensor sees                                                | สีแดง, สีเหลือง, สีเขียว, สีน้ำเงิน, สีขาว, ไม่มีสี                                   |
@@ -173,6 +174,19 @@ together by `src/lib/ldraw/balance.ts`), so it is Thai in Thai; before, it staye
 
 A part's name follows a Thai word after a space (ทิ่มลงบน claw-right.ldr), so a submodel's file
 name stands apart.
+
+## Projects ([ADR 0033](../adr/0033-projects-in-learn.md))
+
+The projects' own words are in `src/lib/learn/texts/th/<project>.json`, under the project's id,
+beside its levels'. A project's level keeps its number as it is: ด่าน P1-4.
+
+| English                                         | Thai                                   |
+| ----------------------------------------------- | -------------------------------------- |
+| Projects, All projects, About this project      | โปรเจกต์, โปรเจกต์ทั้งหมด, เกี่ยวกับโปรเจกต์นี้  |
+| Staying in the lane (P1, `lane-keeping`)        | ขับให้อยู่ในเลน                            |
+| Don’t hit the car ahead (P2, `adaptive-cruise`) | อย่าชนรถคันหน้า                           |
+| Where am I? (P3, `where-am-i`)                  | ฉันอยู่ที่ไหน? (as the "Where am I" blocks) |
+| a traffic lane                                  | เลน                                    |
 
 ## Buttons in Thai
 
@@ -222,6 +236,12 @@ Every page's buttons, as `th.ts` has them. Name a button with exactly these word
 | Use these blocks as the starting program                          | ใช้บล็อกเหล่านี้เป็นโปรแกรมเริ่มต้น                       |
 | Use this recording for the level                                  | ใช้บันทึกการขับนี้กับด่าน                                |
 | Blocks page                                                       | หน้าบล็อก                                          |
+| Upload (send the program without running it, 2026-12-18)          | ส่งเข้าฮับ                                          |
+| Debug; Next, Continue, Pause (ADR 0036)                           | ดีบัก; ถัดไป, รันต่อ, หยุดชั่วคราว                       |
+| Move (the blocks to another robot's ports)                        | ย้าย                                              |
+| the blocks' words in Thai, and back (2026-12-14)                  | แปลเป็นไทย, กลับเป็นภาษาอังกฤษ                       |
+| What does this block do?, Add to the program (a block's help)     | บล็อกนี้ทำอะไร, ใส่ในโปรแกรม                         |
+| Watch how to pass; Play, Pause                                    | ดูวิธีผ่านด่าน; เล่น, หยุดชั่วคราว                        |
 
 ## Not yet the same everywhere
 

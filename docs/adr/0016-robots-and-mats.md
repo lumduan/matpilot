@@ -3,7 +3,8 @@
 - Status: Accepted 2026-11-07, every recommended option. Built 2026-11-07/08: steps 7a to 7d,
   the calibration helper, how sure is the robot, and a path drawn on the mat → blocks (see the
   "Built" sections). The part builder (section 7) is [ADR 0017](0017-lego-part-builder.md),
-  accepted 2026-11-08 (import a model exported from BrickLink Studio), its first step built.
+  accepted 2026-11-08 (import a model exported from BrickLink Studio), steps 10a-1 and 10a-2
+  built the same day.
   Amended 2026-12-18, after a real robot drove backward: the ports a program uses are always
   shown, a program with no robot is offered one and asked about before Run, and a new program
   starts with the robot last opened (see
@@ -17,7 +18,9 @@
   motor block takes the robot's claw, never a wheel (see
   [the amendment](#amendment-2026-12-19-new-motor-blocks-take-the-robots-ports)), and the port
   picker names the robot's devices (see
-  [the amendment](#amendment-2026-12-19-the-port-picker-names-the-robots-devices))
+  [the amendment](#amendment-2026-12-19-the-port-picker-names-the-robots-devices)).
+  ➡️ The five amendments of 2026-12-18 and 2026-12-19 are built (PRs #281, #289, #295, #296 and
+  #298), all on production by 2026-12-19 (releases #288, #291 and #300).
 - Date: 2026-11-07
 - Replaces: the one-line plan for milestone 7 ("Mat profiles with drag-and-drop objects") in
   [docs/roadmap.md](../roadmap.md)
@@ -25,6 +28,16 @@
   and time), [ADR 0008](0008-block-editor.md) and [ADR 0010](0010-simple-blocks.md) (the drive base
   the blocks make), [ADR 0011](0011-save-load-github.md) (program files and GitHub),
   [ADR 0014](0014-python-editing-on-blocks-page.md) (every program is blocks)
+- ➡️ Extended by:
+  - [ADR 0020](0020-physics-on-the-mat.md): physics on the mat (solid objects stop the robot or
+    are pushed, moving parts and a claw, a run in 3D);
+  - [ADR 0021](0021-find-the-place-on-the-mat.md): the Path tab's line and wall moves, and the
+    walls stopping the robot;
+  - [ADR 0026](0026-two-robots.md): two robots on one mat;
+  - [ADR 0027](0027-navigation.md): "drive like a real robot", one robot with the measured drift
+    inside a run;
+  - [ADR 0028](0028-step-through-a-run.md): stepping through a run, with its sensor readings;
+  - [ADR 0037](0037-ports-from-the-hub.md): the robot's ports filled in from the hub.
 
 ## Context
 
@@ -78,6 +91,8 @@ Rules_, version January 15th 2026 (sha256 `90a28d8b…`, re-checked there on 202
   pybricks-micropython v4.0.1 (`4104553405decb0384bcfb030fbfcb4b5a9854cc`): the drive base's
   sizes, `straight`/`turn`/`drive`, a positive turn being clockwise, `settings()`, and the default
   speeds (40 % of the top speed straight, 33 % turning).
+  ➡️ Re-cited at v4.1.3 since 2026-11-08 (PR #49), when the tested baseline moved
+  ([ADR 0018](0018-usb-connection.md), Consequences).
 - New for this ADR, at the same commit: SPIKE Prime's medium and large motors are treated as the
   Technic M and L angular motors
   ([servo_settings.c#L340-L346](https://github.com/pybricks/pybricks-micropython/blob/4104553405decb0384bcfb030fbfcb4b5a9854cc/lib/pbio/src/motor/servo_settings.c#L340-L346)),
@@ -201,6 +216,8 @@ The profile is the **contract** that the Mats page reads, and that a future part
   `x, y, θ`, and the start-area check turns red when the footprint leaves the area.
 - Mats are kept in this browser and saved and loaded as files. They are **not** saved to GitHub
   by default: a WRO mat is © WRO and a team repository may be public, and the files are large.
+  ➡️ **Changed the same day (D5):** mats can be saved to GitHub too, to a public repository only
+  after a tick ([the amendment](#amendment-2026-11-07-robots-and-mats-on-github-d5-changed)).
 
 ### 6. Run a program on a mat (simulation)
 
@@ -218,10 +235,14 @@ The profile is the **contract** that the Mats page reads, and that a future part
   reading. The page plays it back on the mat: play, pause, a time slider, the robot's footprint,
   its path, and warnings: left the mat, entered a "keep out" area, time ran out, ended outside
   the target.
+  ➡️ As built (7c) a run keeps no sensor reading; since 2026-12-08 a run stepped through on a
+  Learn level keeps each one as it changes ([ADR 0028](0028-step-through-a-run.md), `readings`).
 - **Honest about what it is:** a kinematic model. The robot moves exactly as told: no slipping,
   no bumping into objects, no battery. The page says so, and the calibration helper and the drift
   fields (later) narrow the gap. ➡️ Both built 2026-11-07: see "Built: the calibration helper" and
-  "Built: how sure is the robot" below.
+  "Built: how sure is the robot" below. ➡️ Since 2026-11-30 the walls stop the robot
+  ([ADR 0021](0021-find-the-place-on-the-mat.md), step 14a), and with physics, on by default,
+  solid objects stop it or are pushed ([ADR 0020](0020-physics-on-the-mat.md), step 13a).
 - **Sensors, in a second step:** the colour sensor reads the mat picture under its position
   (reflection and colour from the pixels, with Pybricks' colour rules cited when built). Distance
   sensors and objects on the mat come later. ➡️ Built as 7d on 2026-11-07, together with the
@@ -297,7 +318,8 @@ words: build the fields as recommended first; using them will show what to add o
   top speed from the motor's rating, 2000 °/s² motor acceleration, the drive base's ¾ of it, its
   40 % and ⅓ defaults, and the mm and degree scales. With SPIKE motors, 56 mm wheels and a 112 mm
   axle track: 195 mm/s and 733 mm/s² straight, 167 °/s and 750 °/s² turning, top 489 mm/s and
-  500 °/s. "Type it in" starts from those numbers.
+  500 °/s. "Type it in" starts from those numbers. ➡️ Re-cited at v4.1.3 since 2026-11-08
+  (PR #49); the numbers did not change.
 - **Shape and checks** (`src/lib/robots/shape.ts`, `rules.ts`): the footprint of body and wheels,
   the turning circle (152.6 mm for the default robot), and the WRO 2026 RoboMission Elementary
   checks (250 mm cube, the start area at a heading from 0° to 90°, 1.5 kg, 4 motors), each with
@@ -368,7 +390,7 @@ words: build the fields as recommended first; using them will show what to add o
   test); **Put it in the start area** centres its outline there.
 - **Files:** a `.matpilot-mat.json` holds the description and the source file (base64), so the
   mat can be drawn again elsewhere; a WRO mat's file is about 13 MB. Mats are not saved to GitHub
-  (D5).
+  (D5). ➡️ They can be since the amendment of the same day (D5 changed, below).
 - **Not built yet:** running a program on the mat (7c), the colour sensor (7d), objects on the
   mat, and turned areas (areas are square to the mat's edges). ➡️ 7c, 7d and solid objects were
   built the same day (sections below); turned areas are still not built.
@@ -462,6 +484,8 @@ words: build the fields as recommended first; using them will show what to add o
   - **The robot does not stop at walls or objects**: it drives through them, as before. The
     result says "Ran into “Box” at 4.3 s (on the mat it drives through)", in the same list as the
     keep-out areas. Stopping at an object needs contact physics; not planned.
+    ➡️ **Superseded 2026-11-30:** the walls stop the robot (ADR 0021, step 14a), and with
+    physics, on by default, solid objects stop it or are pushed (ADR 0020, step 13a).
   - **Where a sensor must look:** a colour sensor reads the mat only looking down; a distance or
     touch sensor only looking forward, back, left or right. A program that reads a sensor the
     robot does not have on that port, or that looks the wrong way, reads nothing (no colour,
@@ -649,7 +673,8 @@ down", and then "but keep what was made too, to change the details quickly".
   Each is the simple block a child would place: "move forward/backward … mm", "turn", "wait …
   seconds" and "set movement speed" (`src/lib/blocks/incoming.ts`). A point's moves are worked out
   from where the moves before it leave the robot, so a turn put in before a point changes how the
-  robot gets there, not where the point is.
+  robot gets there, not where the point is. ➡️ Since 2026-11-30 also **To a line**, **Follow
+  line**, **Wall** and **Line up** ([ADR 0021](0021-find-the-place-on-the-mat.md)).
 - **Pictures over the mat** (`src/components/mats/PathBar.tsx`): a bar with **Drive to** and
   **Back up to** (what a tap does), **Forward**, **Backward**, **Turn**, **Wait** and **Speed**
   (each adds a move after the highlighted one), **Undo** and **Clear**. Under it, the highlighted
@@ -720,7 +745,9 @@ maintainer, the same evening). The Robots page itself was right: left B and righ
    clashes, the page says so instead). No robot sends it as it is, and Run does not ask again
    while the program stays as it is (a change of its robot, its name or GitHub file, another
    program opened, or Start over asks again). The
-   Blocks page has no simulated run; the Mats page's run does not ask.
+   Blocks page has no simulated run; the Mats page's run does not ask. ➡️ Since 2026-12-18
+   **Upload** (PR #283) and **Debug** ([ADR 0036](0036-debug-on-the-real-hub.md), D9) ask the
+   same before they send the program.
 4. **A new program starts with the robot last opened.** The first visit with nothing kept, and
    Start over, start with the robot open on the Robots page (`useRobots`' `openId`), else the
    first robot there, else No robot; a robot with something to fix is passed over. A program

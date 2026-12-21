@@ -1,6 +1,9 @@
 # ADR 0009: Live device values through the hub's REPL
 
-- Status: Accepted
+- Status: Accepted. ➡️ Built 2026-11-05 (PR #14: `src/lib/devices/`, `HubConnection.runInRepl()`,
+  the device bar); its reader also serves Measure on the real mat
+  ([ADR 0021](0021-find-the-place-on-the-mat.md)) and Fill in from the hub
+  ([ADR 0037](0037-ports-from-the-hub.md)), unchanged
 - Date: 2026-11-05
 
 ## Context
@@ -33,7 +36,10 @@ blocks. Children read rough values there while they build.
    is cited in that file.
 2. **`HubConnection.runInRepl()`** starts the REPL with START and id 128, waits for the prompt,
    enters paste mode, sends the reader, and runs it. Sending is paced by the REPL's echo: never
-   more than 60 bytes ahead of it, under the 63 bytes the hub's stdin holds. The REPL's output
+   more than 60 bytes ahead of it, under the 63 bytes the hub's stdin holds (➡️ at v4.0.1; at
+   v4.1.3 it holds 511,
+   [protocol section 8](../protocol/pybricks-ble.md#8-repl-sessions-live-device-values); the
+   60-byte pace is unchanged). The REPL's output
    goes to its own listeners, never to the Monitor. `HubConnection` stays the only module that
    writes to the hub ([ADR 0007](0007-ble-transport-writes.md)).
 3. **The user's program always wins.** Run stops the REPL first and waits for the hub to report
@@ -62,6 +68,9 @@ are one tuple at the top (rules 3 and 4); it reads no controller (rule 2).
 - Values do not update while the user's program runs. Showing them then needs the user's program
   to report them itself, which needs the `await`-aware generator planned for the Tasks blocks
   ([ADR 0008](0008-block-editor.md) decision 9). It is recorded as a follow-up on the roadmap.
+  ➡️ That generator came with [ADR 0025](0025-tasks.md) (2026-12-07); live values during Run are
+  still the roadmap's "Later" (milestone 4). Debug ([ADR 0036](0036-debug-on-the-real-hub.md)
+  D7, 2026-12-18) shows the program's own sensor readings while its debug copy runs.
 - While the reader runs, the hub reports a running program. Pressing the hub's centre button then
   stops the reader; a second press starts the stored program, as usual.
 - The REPL's prompt and paste-mode text come from MicroPython, so a firmware update that changed

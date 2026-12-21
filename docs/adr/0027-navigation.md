@@ -7,12 +7,14 @@
   how each decision is built is under "Decided" below. Proposed 2026-12-07 with a clickable
   mockup: https://claude.ai/artifact/FQh9b8x7BiZnfYxrGziMw7 (a WRO table with the robot, where it
   thinks it is, and switches for the gyro and the line corrections; the experiment's model).
+  ➡️ **Built 2026-12-09:** 17a to 17d (PRs #216, #214, #215, #217; the "As built" sections
+  below); 17e's checks 40 to 42 written the same day (#217), waiting for the maintainer's hub.
 - Date: 2026-12-07
 - Builds on:
   - [ADR 0025](0025-tasks.md): "at the same time" and the "when" block, which let a robot keep
     track of itself while its program does its job;
-  - [ADR 0021](0021-path-resets.md): the lines on a mat, picked on its picture and measured on
-    the real mat (`src/lib/mats/lines.ts`);
+  - [ADR 0021](0021-find-the-place-on-the-mat.md): the lines on a mat, picked on its picture and
+    measured on the real mat (`src/lib/mats/lines.ts`);
   - [ADR 0016](0016-robots-and-mats.md): the robot's profile (where its colour sensors are), its
     measured drift, and "how sure" (`src/lib/sim/spread.ts`).
 
@@ -218,7 +220,8 @@ The Pybricks facts below are cited at v4.1.3 (FW = https://github.com/pybricks/p
   while the page is open. Turned on, a hint says each Run is another robot, with the robot's drift
   or the typical one ("typical, not measured"), and a new seed each Run; under the run, the page
   says how that Run's robot was off.
-- **Not built here:** a Learn level's seeds (17d), and drift in a team's run (a team member's input
+- **Not built here:** a Learn level's seeds (17d; ➡️ built there, `Trial.drift`), and drift in a
+  team's run (a team member's input
   can carry one, but nothing sets it yet). `state()`'s speeds stay 0, as before.
 
 ### 17b: the navigator (D1 B, D2 to D4)
@@ -328,6 +331,8 @@ time.
 - Tests: `levels.test.ts` runs every level's solution (and 17-4's and 17-5's blind programs,
   which pass the first version and fail another); `navigator.test.ts` has a test for each
   correction above.
+- ➡️ Since 2026-12-12 the unit also has two harder Bonus levels, 17-6 and 17-7
+  ([ADR 0022](0022-learn-course.md), PR #224).
 
 ### 17e: the checks on the real hub (written 2026-12-09)
 
@@ -335,3 +340,7 @@ Checks 40 to 42 in `docs/compatibility.md`, and in session 5 of the maintainer's
 the gyro's heading over a square driven both ways (and the `@nav` facing it prints), a line crossed
 at speed with the robot put down 30 mm off its mark, and "drive to" on a grid, then on a mat with
 black lines. They wait for the maintainer's hub; the results go into `docs/compatibility.md`.
+
+➡️ Project 3, "Where am I?" (2026-12-20, PR #304, [ADR 0033](0033-projects-in-learn.md)), puts
+these blocks in five more levels on the claw robot (`tunnel-1` to `tunnel-5`); its checks 70 to
+72 build on 40 to 42.

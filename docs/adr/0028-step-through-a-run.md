@@ -7,6 +7,8 @@
   https://claude.ai/artifact/4swZsZgeiCmJYHDqqz8XJK (private to the maintainer). It has two
   example runs written out by hand (a loop with a variable, and "at the same time"), and lets
   D2, D4, D5 and D7 be switched to see each option.
+  ➡️ **Built:** 18a to 18d on 2026-12-08 (PRs #210, #211), 18e in part (its timeline ticks
+  2026-12-12, PR #223); 18f (optional) and 18g (later) not built. See "As built" below.
 - ➡️ **Extended 2026-12-18 by [ADR 0036](0036-debug-on-the-real-hub.md), Debug on the real hub:**
   the maintainer decided that the Blocks page steps the real robot too. The hub gets a debug copy
   of its own, made from this ADR's marked copy (`_mp_dbg` in place of `_mp_step`); the marked copy
@@ -40,18 +42,18 @@ and stops at breakpoints. A MatPilot run is recorded before it is shown, so step
 
 What is already written about this:
 
-- [ADR 0016](0016-robots-and-mats.md) §6 (lines 197-199): "The result is a timeline: the pose over
+- [ADR 0016](0016-robots-and-mats.md) §6: "The result is a timeline: the pose over
   time, the motors, what was printed, each sensor reading. The page plays it back on the mat:
   play, pause, a time slider". The Mats page has play, pause and a slider
   (`src/components/mats/MatRunPanel.tsx:245-291`); the Learn page has no pause; and the run keeps
   neither the drive motors' angles nor any sensor reading (below).
-- [ADR 0015](0015-ai-helper.md), Proposal 4.2 (lines 90-91): a review answer is "structured
+- [ADR 0015](0015-ai-helper.md), Proposal 4.2: a review answer is "structured
   (line, what, hint) so the page can highlight the blocks". As built, "Line N" marks a line of the
   Python (`src/components/blocks/AiPanel.tsx:355-364`, `CodeView`'s `mark`), not a block: no table
   from a Python line to its block exists.
 - [ADR 0025](0025-tasks.md), "The run's timeline, as built": a bar for each part of "at the same
   time" and for each "when" block, with a line where the replay is.
-- [Roadmap](../roadmap.md) milestone 4 (lines 288-289): "Later: live values while the user's
+- [Roadmap](../roadmap.md) milestone 4: "Later: live values while the user's
   program runs ... the program would report them itself". That is about the real hub; this ADR is
   about the simulation only.
 - Nothing in the roadmap or the other ADRs mentions debugging, stepping, breakpoints or
@@ -324,6 +326,8 @@ which parts run; and, with D6 B, the ordinary run, the goals and `levels.test.ts
   AI helper's "Line N" light up blocks: a possible follow-up, not part of this proposal.
 - Runs record a little more: steps, sensor readings and, with D3 B, variables, each capped. The
   declared but unused `'sensor'` event kind (`runner.ts:106`) gets a use in 18b, or is removed.
+  ➡️ As built, 18b keeps the readings in `SimResult.readings`; the `'sensor'` kind is still
+  declared and unused (`runner.ts:117`, 2026-12-21).
 - The real hub is untouched: stepping a real robot would need its Python changed, and is not
   proposed. ➡️ Superseded 2026-12-18 by [ADR 0036](0036-debug-on-the-real-hub.md): Debug on the
   Blocks page sends the hub a debug copy of its own; Run is untouched.

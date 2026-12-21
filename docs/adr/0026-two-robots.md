@@ -26,7 +26,8 @@
     ("Robot A | Robot B" above the blocks, both robots in the 3D view, goals for each robot and
     "the robots never touch", and which robot waited for a message), and five levels
     ([the section on 16d](#step-16d-and-unit-15s-levels-1-to-5-built-2026-12-07)). ➡️ Levels 6 and
-    7 the same day, once 16b was in: unit 15 has all seven.
+    7 the same day, once 16b was in: unit 15 has all seven. ➡️ Two harder Bonus levels more
+    since 2026-12-12, 15-8 and 15-9 ([ADR 0022](0022-learn-course.md), PR #224).
   - The maintainer asked for this plan on 2026-12-07: "หุ่นทำงานสองอย่างพร้อมกัน เรื่องนี้เรา
     สามารถสร้างเป็นบทเรียนได้ด้วย เพราะมันเป็นแนวคิดเชิงพาราเรีบลโปรแกรมมิ่ง หรือแม้แต่ในสนาม
     มีหุ่นสองตัวช่วยทำงาน เรื่องนี้ถ้าทำได้ลองทำดู เพราะในโลกความจริงเค้าอาจต้องเจอสถานการณ์นี้ด้วย"
@@ -208,7 +209,7 @@ pass`) would never let the round end, because time moves only between rounds. Af
   the others run on. (On a real hub such a loop runs, but its other tasks never get a turn.)
   `observe()` now counts as a read, as every other read does (1 ms on the mat alone).
 - Not yet: parcels both robots can push (16b, ➡️ built below), the 3D view and the review with
-  two robots (16d), "how sure" for a team, and real hubs (16f).
+  two robots (16d, ➡️ built below), "how sure" for a team, and real hubs (16f).
 
 ## Step 16b: one physics world (built 2026-12-07)
 
@@ -406,14 +407,14 @@ flowchart TD
     class R blocked
 ```
 
-| Step | What                                                                                                                                                                                                                                                                                     | Needs                                                                  | Size   |
-| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------ |
-| 16a  | The team runner, from the research: faster, two robots' frames for the 3D view and the run's review, a team's goals checked. ➡️ Built 2026-12-07 (PR #180, [above](#step-16a-the-team-runner-built-2026-12-07))                                                                          | D4 (the research had it after 15b; the runner itself does not need it) | large  |
-| 16b  | One physics world for every robot (`MovableObjects` takes several robots), so they can hand a parcel over or push each other. ➡️ Built 2026-12-07, [above](#step-16b-one-physics-world-built-2026-12-07); robots still stop each other as walls do (D6)                                  | D7                                                                     | large  |
-| 16c  | The message blocks (D3), their Python readers, Every block, the Docs; `BLERadio` cited in `src/lib/blocks/pybricks.ts`. ➡️ Built 2026-12-07, [above](#step-16c-the-messages-blocks-built-2026-12-07)                                                                                     | 16a, ADR 0025 15b                                                      | medium |
-| 16d  | A Learn level with two robots: the switch (D2), both in the 3D view, goals for each robot, "the robots never touch", and the reason a run stopped ("both robots waited for a message the whole run") ➡️ Built 2026-12-07, [above](#step-16d-and-unit-15s-levels-1-to-5-built-2026-12-07) | 16a, ADR 0025 15b                                                      | medium |
-| 16e  | Unit 15's levels (below), with solutions and blind programs, tested as every level is ➡️ All seven built 2026-12-07 (1 to 5, then 6 and 7 after 16b)                                                                                                                                     | 16c, 16d (16b for levels 6-7)                                          | medium |
-| 16f  | Checks on two real hubs (D8), recorded in compatibility.md                                                                                                                                                                                                                               | a second hub, 16c                                                      | small  |
+| Step | What                                                                                                                                                                                                                                                                                               | Needs                                                                  | Size   |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------ |
+| 16a  | The team runner, from the research: faster, two robots' frames for the 3D view and the run's review, a team's goals checked. ➡️ Built 2026-12-07 (PR #180, [above](#step-16a-the-team-runner-built-2026-12-07))                                                                                    | D4 (the research had it after 15b; the runner itself does not need it) | large  |
+| 16b  | One physics world for every robot (`MovableObjects` takes several robots), so they can hand a parcel over or push each other. ➡️ Built 2026-12-07 (PR #185), [above](#step-16b-one-physics-world-built-2026-12-07); robots still stop each other as walls do (D6)                                  | D7                                                                     | large  |
+| 16c  | The message blocks (D3), their Python readers, Every block, the Docs; `BLERadio` cited in `src/lib/blocks/pybricks.ts`. ➡️ Built 2026-12-07 (PR #183), [above](#step-16c-the-messages-blocks-built-2026-12-07)                                                                                     | 16a, ADR 0025 15b                                                      | medium |
+| 16d  | A Learn level with two robots: the switch (D2), both in the 3D view, goals for each robot, "the robots never touch", and the reason a run stopped ("both robots waited for a message the whole run") ➡️ Built 2026-12-07 (PR #186), [above](#step-16d-and-unit-15s-levels-1-to-5-built-2026-12-07) | 16a, ADR 0025 15b                                                      | medium |
+| 16e  | Unit 15's levels (below), with solutions and blind programs, tested as every level is ➡️ All seven built 2026-12-07 (1 to 5 in PR #186, then 6 and 7 after 16b, #187)                                                                                                                              | 16c, 16d (16b for levels 6-7)                                          | medium |
+| 16f  | Checks on two real hubs (D8), recorded in compatibility.md                                                                                                                                                                                                                                         | a second hub, 16c                                                      | small  |
 
 ## The lessons: unit 15, "Two robots, one team"
 

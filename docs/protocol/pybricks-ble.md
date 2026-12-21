@@ -18,7 +18,8 @@ Short link prefixes used below:
 The tested baseline is a SPIKE Prime hub on Pybricks v4.1.3, which reports protocol version 1.7.0
 ([FW lib/pbio/include/pbio/protocol.h#L24-L30][proto-version]). It moved there from v4.0.1 on
 2026-11-08 ([ADR 0018](../adr/0018-usb-connection.md)), and every link on this page was re-cited at
-v4.1.3 then; the hardware checks so far ran on v4.0.1 (protocol 1.5.0) and are to be run again
+v4.1.3 then. The hardware checks recorded before that day ran on v4.0.1 (protocol 1.5.0) and are
+to be run again; later checks ran on v4.1.3
 ([compatibility.md](../compatibility.md#hardware-test-record)).
 
 ## 1. GATT layout
@@ -208,7 +209,9 @@ it" ([DEV connections/pybricks.py#L537-L579][dev-download-only]).
 - **Xbox controller.** `pybricks.iodevices.XboxController` exists in v4.1.3
   ([FW pybricks/iodevices/pb_module_iodevices.c#L95][fw-xbox]) and is enabled on SPIKE Prime
   ([FW bricks/primehub_f4/mpconfigport.h#L42][fw-xbox-prime]). The controller connects to the hub,
-  not to the browser ([ADR 0003](../adr/0003-hub-direct-gamepad.md)).
+  not to the browser ([ADR 0003](../adr/0003-hub-direct-gamepad.md)). ➡️ Used since milestone 5:
+  the Controller blocks generate it ([ADR 0012](../adr/0012-controller-blocks.md)); the names
+  they use are cited in `src/lib/blocks/pybricks.ts`.
 - **App data channel.** `pybricks.tools.AppData` exists in v4.1.3
   ([FW pybricks/tools/pb_module_tools.c#L422][fw-appdata]). It carries binary data both ways
   (command `0x07`, event `0x02`) without mixing it into the text output. The first plotter parses

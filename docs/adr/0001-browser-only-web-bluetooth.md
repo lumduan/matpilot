@@ -23,6 +23,8 @@ every browser on iOS and iPadOS is built on WebKit.
    (block code generation, MicroPython compilation via mpy-cross compiled to WebAssembly, and the
    BLE transport) runs in the user's browser.
 2. **Web Bluetooth is the transport** between the browser and the hub.
+   ➡️ **Since 2026-11-08 a USB cable is a second way** ([ADR 0018](0018-usb-connection.md)): Web
+   Serial, for hubs on Pybricks v4.1.1 or newer. Bluetooth stays.
 3. **Supported browsers are Chromium-based only:** Google Chrome and Microsoft Edge, on Windows,
    macOS, ChromeOS, and Android. Firefox, Safari, and every browser on iOS and iPadOS are
    unsupported.
@@ -33,6 +35,9 @@ every browser on iOS and iPadOS is built on WebKit.
 
 - No data leaves the user's device; there is nothing to breach server-side and no privacy policy for
   collected data is needed.
+  ➡️ **Narrowed later, only when the user asks:** a program goes to GitHub when it is saved or
+  loaded there ([ADR 0011](0011-save-load-github.md)), and the program and the question go to the
+  chosen AI provider once an adult has turned the helper on ([ADR 0015](0015-ai-helper.md)).
 - Hosting is a set of static files ([ADR 0002](0002-static-export-no-server-features.md)).
 - iPhone, iPad, Firefox, and Safari users cannot connect to a hub. The app must explain this
   clearly and name the supported browsers and platforms.

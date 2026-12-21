@@ -1,6 +1,8 @@
 # ADR 0012: Controller blocks for the Xbox controller, with a live view
 
-- Status: Accepted
+- Status: Accepted. ➡️ Built 2026-11-06 (PRs #18 and #19: `controller-definitions.ts`,
+  `controller-generator.ts`, `src/lib/controller/`); the amendment of 2026-11-08 in PRs #52, #55
+  and #56
 - Date: 2026-11-06
 - Builds on: [ADR 0003](0003-hub-direct-gamepad.md) (the hub reads the controller),
   [ADR 0010](0010-simple-blocks.md) (simple blocks)
@@ -56,6 +58,9 @@ The firmware facts this design relies on are cited in `src/lib/blocks/pybricks.t
    - The category opens with a ready-made "repeat forever" that drives with one stick and runs
      motor C with A and B, then each block, then ideas: wait until A is pressed, rumble when X
      is pressed, plot the left stick.
+   - ➡️ Changed by the amendments below: "use the controller" comes first (decision 10), the
+     motor block became "[control] runs motors [motors]" (decision 11), and since 2026-11-08 the
+     ready-made group only drives (decision 18).
 2. **The hub reads the controller** (ADR 0003). The browser is never in the control loop.
 3. **The program connects in Setup**, after the motors and the drive base, so nothing moves if it
    fails.

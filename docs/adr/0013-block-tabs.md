@@ -1,6 +1,7 @@
 # ADR 0013: Tabs and functions in the block editor
 
-- Status: Accepted
+- Status: Accepted. ➡️ Built 2026-11-06 (PR #20: `tabs.ts`, `functions.ts`; decisions 10 and 11
+  in PRs #21 and #22: `clipboard.ts`, `shared.ts`)
 - Date: 2026-11-06 (decisions 10 and 11 added the same day, after the maintainer's first try;
   decision 11 extended after the second)
 - Builds on: [ADR 0008](0008-block-editor.md) (block editor), [ADR 0010](0010-simple-blocks.md)
@@ -114,7 +115,9 @@ After trying checks 11 to 13, the maintainer asked for two more:
    GitHub file. This replaces ADR 0011's undo step for opening a program (decision 2): the custom
    `mp_program_meta` event is gone.
 8. **The program file** is version 2: `tabs` (each `name` and `workspace`, main first) and
-   `python` (each file's name and lines). A version 1 file opens as a program with only main. In
+   `python` (each file's name and lines). A version 1 file opens as a program with only main.
+   ➡️ Version 3 since 2026-11-07 adds the program's robot ([ADR 0016](0016-robots-and-mats.md),
+   D4); a program with no robot is still written as version 2. In
    the browser the program is kept as `matpilot.blocks.tabs.v2`; the old
    `matpilot.blocks.workspace.v1` is read once, when there is no program in tabs yet.
 9. **The page.** The Python panel has a button per file and shows the open tab's file; a tab

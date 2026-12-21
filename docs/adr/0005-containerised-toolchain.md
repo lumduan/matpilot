@@ -1,6 +1,6 @@
 # ADR 0005: The development toolchain runs in Docker
 
-- Status: Accepted
+- Status: Accepted. ➡️ Built 2026-11-04 (PR #2; the pinned subnet, PR #4)
 - Date: 2026-11-04
 
 ## Context
@@ -49,4 +49,6 @@ installed Node.js.
   compose network without exactly one pinned `/24` outside Docker's default pools.
 - Docker is a development and verification tool only. The app itself is still static files with no
   server ([ADR 0002](0002-static-export-no-server-features.md)); production hosting configuration is
-  out of scope for this repository.
+  out of scope for this repository. ➡️ **Changed 2026-12-15 by
+  [ADR 0032](0032-cloudflare-pages.md):** CI's `deploy` job puts `out/` on Cloudflare Pages, with
+  the `_headers` file the build makes; the site is still static files.

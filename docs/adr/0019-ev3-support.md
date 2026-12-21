@@ -5,7 +5,10 @@
   maintainer, and their recommendations stand. Proposed the same day, when the maintainer asked
   for a plan ("plan for LEGO EV3: what we would need to add for it to work with our project").
 - Built so far: the Docs' steps to put Pybricks v4 on an EV3 (Get started, "LEGO MINDSTORMS EV3
-  (coming soon)", 2026-11-08).
+  (coming soon)", 2026-11-08; PR #54, `src/components/docs/PybricksInstallEv3.tsx`, and its Thai
+  twin since 2026-12-13, ADR 0029), and their checks in
+  [compatibility.md](../compatibility.md#ev3-checks-milestone-12). The rest of 12a (the hub
+  type, USB) and 12b to 12d are not built.
 - Date: 2026-11-08
 - Builds on: [ADR 0018](0018-usb-connection.md) (the USB serial link, which an EV3 speaks too),
   [ADR 0010](0010-simple-blocks.md) (the simple blocks), [ADR 0016](0016-robots-and-mats.md)
