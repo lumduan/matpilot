@@ -285,9 +285,12 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'files.gone': '“{name}” ไม่อยู่บน GitHub แล้ว โหลดรายการใหม่',
   'files.opened': 'เปิด “{name}” แล้ว กดเลิกทำเพื่อกลับไปใช้บล็อกที่มีก่อนหน้านี้',
   'files.openedBy': 'เปิด “{name}” แล้ว (บันทึกโดย {saved}) กดเลิกทำเพื่อกลับไปใช้บล็อกที่มีก่อนหน้านี้',
+  'files.openedOn': 'เปิด “{name}” แล้ว (บันทึกเมื่อ {when}) กดเลิกทำเพื่อกลับไปใช้บล็อกที่มีก่อนหน้านี้',
   'files.openedGitHub': 'เปิด “{name}” จาก GitHub แล้ว กดเลิกทำเพื่อกลับไปใช้บล็อกที่มีก่อนหน้านี้',
   'files.openedGitHubBy':
     'เปิด “{name}” จาก GitHub แล้ว (บันทึกโดย {saved}) กดเลิกทำเพื่อกลับไปใช้บล็อกที่มีก่อนหน้านี้',
+  'files.openedGitHubOn':
+    'เปิด “{name}” จาก GitHub แล้ว (บันทึกเมื่อ {when}) กดเลิกทำเพื่อกลับไปใช้บล็อกที่มีก่อนหน้านี้',
   'files.openedKind': 'เปิด{noun} “{name}” แล้ว',
   'files.openedKindGitHub': 'เปิด{noun} “{name}” จาก GitHub แล้ว',
   'files.noun.robot': 'หุ่นยนต์',
