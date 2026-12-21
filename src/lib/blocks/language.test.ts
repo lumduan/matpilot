@@ -238,6 +238,14 @@ describe('the blocks’ words in Thai (ADR 0029, step 3)', () => {
     }
   });
 
+  it('writes a number word without spaces round it, as Thai does (docs/translation/thai.md)', () => {
+    // The maintainer, 2026-12-21: "ใน สอง ช่อง" read oddly. A digit has spaces (ใน 3 ช่อง); a
+    // word has none (ในสองช่อง).
+    const spaced = /(^| )(หนึ่ง|สอง|สาม|สี่|ห้า|หก|เจ็ด|แปด|เก้า|สิบ)( |$)/;
+    const words: Record<string, string> = TH.words;
+    expect(Object.values(words).filter((thai) => spaced.test(thai))).toEqual([]);
+  });
+
   it('translates only texts the code uses, and every text blockText is asked for', () => {
     // Every key must be a text of a block definition or be written in the blocks' code; every
     // literal the code passes to blockText must have its Thai.

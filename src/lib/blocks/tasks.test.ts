@@ -8,7 +8,14 @@ import * as Blockly from 'blockly/core';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { compilePython } from '@/lib/pybricks/compiler';
 import { generateProgram, type GenerateOptions } from './generator';
-import { loadWorkspace, registerBlocks } from './register';
+import {
+  ENGLISH_BLOCKS,
+  applyBlockLanguage,
+  loadBlockLanguage,
+  loadWorkspace,
+  registerBlocks,
+  type BlockLanguage,
+} from './register';
 import { MAX_PARTS, TASKS_BLOCK, addPart, removePart } from './tasks';
 import { runResultOnTestMat } from '../sim/expect-runs';
 
@@ -287,6 +294,24 @@ finally:
     expect(warningsOf([[move(300)], [setSpeed(30), startMoving], [startSteering(5)]])).toEqual([
       robotIn('3'),
     ]);
+  });
+
+  it('says it in Thai blocks with “two” as a word and more as a digit (thai.md)', async () => {
+    // The maintainer, 2026-12-21: "ใน สอง ช่อง" read oddly. Thai writes a number word without
+    // spaces (ในสองช่อง), a digit with them (ใน 3 ช่อง).
+    const thai: BlockLanguage = await loadBlockLanguage('th');
+    applyBlockLanguage(thai);
+    try {
+      const [motor] = warningsOf([[motorFor('C', 90)], [motorFor('C', -90)]]);
+      expect(motor).toMatch(/^มอเตอร์ C ถูกใช้ในสองช่องพร้อมกัน ถ้าสองช่อง/);
+      const [three] = warningsOf([[motorFor('C', 90)], [motorFor('C', -90)], [motorFor('C', 45)]]);
+      expect(three).toMatch(/^มอเตอร์ C ถูกใช้ใน 3 ช่องพร้อมกัน ถ้าสองช่อง/);
+      const [robot] = warningsOf([[move(300)], [startMoving]]);
+      expect(robot).toMatch(/^หุ่นยนต์ถูกสั่งให้เคลื่อนที่ในสองช่องพร้อมกัน ถ้าสองช่อง/);
+      for (const message of [motor, three, robot]) expect(message).not.toMatch(/ สอง /);
+    } finally {
+      applyBlockLanguage(ENGLISH_BLOCKS);
+    }
   });
 
   it('gives the other places a turn in a loop that would not give one', async () => {
