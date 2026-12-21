@@ -376,11 +376,13 @@ const levels: Level[] = [
         text: 'Cut a red card and a green card from paper, each about 10 × 15 cm. On a light floor, choose a crossing: two strips of tape or two rows of books for the roads help, but are not needed.',
       },
       {
-        text: 'Lay the red card flat across the robot’s road, just before the crossing: it is the stop line, and it means “robot B is crossing”. Stand the robot 30 cm before it, facing it.',
+        text: 'Lay the red card flat across the robot’s road, just before the crossing: it is the stop line, and it means “robot B is crossing”. Stand the robot 30 cm before it, facing it, with a metre of floor past the card.',
       },
       {
-        text: 'On the Blocks page, make this program: “move forward until C sees red”; “wait until colour sensor C sees green”; “move forward 600 mm”. Connect the hub and press Run. Does the robot stop with sensor C over the red card, and wait?',
-        link: { href: '/blocks', label: 'Blocks' },
+        // The handover keeps the claw robot as the program's robot, so its wheels drive the right
+        // way (a program with no robot drives on A and B the other way round).
+        text: 'On P5-1’s page, pick robot A and press On the real robot. On the Blocks page, press Open it. Put “move forward until C sees red” at the top, and in place of “wait until message clear” put “wait until” with “colour sensor C sees green” in it. Connect the hub and press Run. Does the robot stop with sensor C over the red card, and wait?',
+        link: { href: '/learn/crossing-1', label: 'P5-1' },
       },
       {
         text: 'Count to three, then slide the green card on top of the red one, under sensor C, from the side: robot B has said “clear”. Does the robot go? Keep your fingers away from its wheels.',

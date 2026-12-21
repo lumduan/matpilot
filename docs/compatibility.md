@@ -1521,8 +1521,9 @@ robot B with cards (the maintainer's rule of 2026-12-20, one SPIKE Prime set), s
 of the colour sensor, not of messages: two real hubs talking are still 16f, which waits for a
 second hub ([ADR 0026](adr/0026-two-robots.md)). They need one SPIKE Prime hub on Pybricks v4.1.3,
 the claw robot as it is, a red and a green paper card (about 10 × 15 cm) and a light floor. P5-5's
-program, made on the Blocks page: "move forward until C sees red"; "wait until colour sensor C
-sees green"; "move forward 600 mm". The red card lies flat across the robot's road, the robot 30 cm
+program is P5-1's robot A program through **On the real robot** (so it keeps the claw robot),
+changed on the Blocks page: "move forward until C sees red"; "wait until" with "colour sensor C
+sees green"; "move forward 870 mm". The red card lies flat across the robot's road, the robot 30 cm
 before it. Note the browser, the OS, the floor and the paper.
 
 77. **The stop on the red card.** Three runs: does the robot stop with sensor C over the red card
