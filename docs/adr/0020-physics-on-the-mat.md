@@ -1,4 +1,4 @@
-# ADR 0020: Physics on the mat: solid objects, moving parts, grabbing and letting go (a plan)
+# ADR 0020: Physics on the mat: solid objects, moving parts, grabbing and letting go
 
 - Status: **Accepted** 2026-11-30. Proposed 2026-11-29: the maintainer asked for this plan to be
   written then and kept up to date as the work comes nearer, because it will be built
@@ -11,17 +11,36 @@
     the pages" below.
   - **A clickable mockup comes first,** as it did for ADR 0021 ("เห็นด้วย"). It is built, with
     two example LEGO models ("The mockup and the example models", below). Its findings are
-    recorded here once the maintainer has tried it.
+    recorded here once the maintainer has tried it. ➡️ Superseded by the built feature
+    (decided 2026-12-21, below): no findings will be recorded from it.
   - **Amended 2026-12-18:** after a research report on carrying an object, the maintainer decided
     to add the tipping check with a load ("ทำ", "do it"). See "Tipping with a load: the support
     triangle" below.
 - Date: 2026-11-29; accepted 2026-11-30
 - Built: 13a and 13b on 2026-11-30 (PRs #72 to #75, with the stall blocks and the Docs), 13c and
   13d the next night (PRs #76, #77), each in its "built" section below. 13e was only researched
-  and 13f only proposed (both 2026-12-06); neither is decided. Amendments, each built: D6's
+  and 13f only proposed (both 2026-12-06); neither is decided (➡️ both deferred on 2026-12-21,
+  below). Amendments, each built: D6's
   weights (2026-12-01, PR #79), the balance note (2026-12-03, PR #89), contacts kept 2 mm ahead
   (PR #160, accepted 2026-12-06), the claw robot's moving parts filled in (2026-12-18, PR #281)
   and tipping with a load (2026-12-18, PR #284).
+- **Decided 2026-12-21 (delegated by the maintainer)**, the open points of the review of that day:
+  - **The title** drops "(a plan)" — 13a to 13d and every amendment are built, so it is no longer
+    a plan; nothing links to the title's words.
+  - **13e** (a grip held by friction, and how sure a run is with objects) **and 13f** ("strong
+    enough?") **are deferred: revisit when the real claw has given its numbers** (hardware checks
+    21 to 23: the grip at each strength, a block of known weight held while the robot drives, the
+    robot and its heavy parts weighed; and the claw checklist's M3 and M4, named under "What 13e
+    would take"), or when a level
+    or a child's robot needs a weak grip to drop a parcel or a weak motor to fail a lift — both
+    change runs that pass today, and without those numbers they would be tuned blind (motor
+    figures of ±15 %, a guessed friction of 0.3 to 0.5).
+  - **The mockup of 2026-11-30** (below) **is superseded by the built feature**: no findings will
+    be recorded from it — it showed this ADR's rules before they were built, and 13a to 13d,
+    built on 2026-11-30 and 2026-12-01, are what the Mats, Robots, Blocks and Learn pages run.
+  - **The parts' own weights** (D6, check 23) **and the claw fingers' real geometry** (checks 25
+    and 27: the short arm on its axle, the fingers' height above the floor) **stay open as hardware
+    checks**; nothing else changes until they are done.
 - Builds on: [ADR 0016](0016-robots-and-mats.md) (running a program on a mat: the engine, the
   sensors, how sure a run is) and [ADR 0017](0017-lego-part-builder.md) (a robot from its LEGO®
   model: the reader, the size table, the 3D view).
@@ -169,6 +188,8 @@ before gzip (ADR 0016).
    with objects (each pretend run runs the physics again).
    ➡️ Neither is built. The friction grip was researched on 2026-12-06: see
    [A grip held by friction, researched](#a-grip-held-by-friction-researched-13e-2026-12-06).
+   ➡️ Deferred on 2026-12-21 until the real claw's numbers are in (the Status, "Decided
+   2026-12-21").
 
 ```
 13a Solid objects (engine, stalls) ──┐
@@ -272,7 +293,9 @@ robot.
 ## The mockup and the example models (2026-11-30)
 
 **The mockup** is a private claude.ai artifact the maintainer can open:
-https://claude.ai/artifact/JB6BQW2ZorbWmZd2jiZ6Gy.
+https://claude.ai/artifact/JB6BQW2ZorbWmZd2jiZ6Gy. ➡️ Superseded by the built feature on
+2026-12-21 (the Status, "Decided 2026-12-21"): it stays as history, and no findings will be
+recorded from it.
 
 - **It runs no physics engine.** Two runs are scripted by this ADR's rules:
   - **grab and carry:** drive, close the claw until it stalls, glue, turn, drive, open, back up;
@@ -1289,6 +1312,8 @@ Use the figures above where the simulation now takes every motor to be strong en
 This changes runs where an arm lifts something heavy, and the figures are ±15 % at 7.2 V, so it is
 the maintainer's to decide. Weighing the parts (D6) and the hardware checks would tell how close
 the figures are to the maintainer's own motors.
+➡️ Deferred on 2026-12-21, with 13e, until those numbers are in (the Status, "Decided
+2026-12-21").
 
 ## A grip held by friction, researched (13e, 2026-12-06)
 
@@ -1373,6 +1398,7 @@ parcel gripped by a corner, a ball, or a robot that bumps into things were not t
 - **Worth it?** It would make a weak grip drop a heavy parcel, as on the real robot. It is the
   biggest change to the physics since 13c, and it changes runs that pass today. It is the
   maintainer's decision, best after M3 and M4 on the real robot.
+  ➡️ Deferred on 2026-12-21 until then (the Status, "Decided 2026-12-21").
 
 ## The example robot from the SPIKE Prime set (2026-12-17)
 

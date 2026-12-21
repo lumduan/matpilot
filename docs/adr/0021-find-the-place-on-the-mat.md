@@ -1,4 +1,4 @@
-# ADR 0021: Knowing where the robot is: following a line, and squaring up on a line or a wall (a plan)
+# ADR 0021: Knowing where the robot is: following a line, and squaring up on a line or a wall
 
 - Status: **Accepted** 2026-11-30, every recommended option. The maintainer asked for this
   design and said to propose before building ("ถ้ามีอะไร เสนอก็ เสนอมาก่อนได้เลย", "if you have
@@ -11,6 +11,22 @@
   "Follow line", the walls and "Wall", "Line up", how sure with resets). The checks on the real
   mat are the maintainer's (`docs/compatibility.md`). PRs #65 to #69 (14b, 14d, 14a, 14c, 14e),
   #70 (the two-sensor follower, amendment below) and #80 (the sensors' spacing, 2026-12-01).
+- **Decided 2026-12-21 (delegated by the maintainer)**, the open points of the review of that day:
+  - **The title** drops "(a plan)" — every step (14a to 14e) and both amendments are built, so it
+    is no longer a plan; nothing links to the title's words.
+  - **14c's time limit is not tuned now: revisit when hardware check 14** (Line up on the hub from
+    five slanted starts) **has given real numbers** — on the page's simulation the course robot
+    never settles and gives up after about 18 s, not 6, but tuning `line_up` changes the real
+    robot too, and the simulation alone cannot say whether the rocking is the helper's or the
+    simulation's.
+  - **14c's swapped-ports problem on the block is deferred, not dropped: revisit if a swapped
+    "line up" is seen in use** (a hardware check, a made level or the maintainer) — ADR 0037 does
+    not cover it (it fills the robot's ports in from the hub's wiring; it does not compare a
+    block's two fields with the robot); since ADR 0016's amendments of 2026-12-19 a new "line up" block
+    takes the robot's left and right colour sensors and its pickers name them, so a swap now
+    needs a deliberate change, and the Path tab already reports it. Whoever builds it: Learn's
+    fix level 4-4 "Crossed sensors" (`lines-4`) teaches finding the same swap in a follower
+    block, so a problem shown on blocks must not give that level away.
 - Date: 2026-11-30
 - Builds on: [ADR 0016](0016-robots-and-mats.md) (the Mats page and its Path tab, the colour sensor
   reading the mat, how sure a run is) and [ADR 0010](0010-simple-blocks.md) (the simple blocks a
@@ -542,6 +558,7 @@ come from the made-up drift and show the idea, not the real robot.
     settles, and its limit (`LINE_UP_MAX_STEPS`) is about 18 s there, not 6. Left as it is until
     the real-mat checks: see "Bonus levels in every unit" in
     [ADR 0022](0022-learn-course.md#bonus-levels-in-every-unit-2026-12-12).
+    ➡️ Decided so on 2026-12-21: not tuned until check 14 (the Status).
 - **The block:** "line up on the line going [forward] with [C] on the left and [D] on the right".
 - **"Line up" on the Path tab** runs the same rule over the mat's picture every 5 ms, with the
   robot's wheels.
@@ -554,6 +571,8 @@ come from the made-up drift and show the idea, not the real robot.
 - **Not done yet:** the block itself cannot tell when its left and right ports are swapped on the
   program's robot. Then the robot turns round and drives away from the line until
   `LINE_SEARCH_MM`. The Path tab says so ("swap them"); a problem on the block is a follow-up.
+  ➡️ Deferred on 2026-12-21 until a swapped block is seen in use; new blocks take the robot's
+  sensors and their pickers name them since 2026-12-19 (the Status).
 
 ## Built (2026-11-30): step 14e, how sure with resets
 

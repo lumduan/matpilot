@@ -18,6 +18,8 @@
   - [ADR 0031](0031-learners-and-keeping-work.md), Start at 1-1 and learners (2026-12-14);
   - [ADR 0033](0033-projects-in-learn.md), Projects, counted apart from the course (2026-12-16);
   - Watch how to pass (2026-12-17, PRs #270 and #272; `src/lib/learn/watch.ts`), in no ADR;
+    ➡️ recorded here since 2026-12-21:
+    [Watch how to pass, as built](#watch-how-to-pass-as-built-2026-12-17);
   - [ADR 0030](0030-lesson-videos.md), a lesson clip on each unit's row of the map (2026-12-18).
 
 ## Context
@@ -60,6 +62,12 @@ They also asked for an emphasis on code through problem solving, "เช่น �
 - **D3. WRO RoboMission Elementary** is the category the course leads to ("Elementary"). The
   last unit's mission will be in its style. The 2026 Elementary rules check (`src/lib/robots/rules.ts`)
   will be used there, and 2027's when they are published.
+  **Decided 2026-12-21 (delegated by the maintainer):** the plan to use the rules check
+  (`rules.ts`) in Learn is dropped; it stays where it is used, the Robots page's rules checks and
+  a mat's rules profile on the Mats page (its run time) — it checks a robot's size, weight and
+  motors, and in Learn the robot is the fixed course robot, so a level would always get the same
+  answer, while the WRO style is already in the levels' own goals and time limits and in unit 13's
+  score sheets. A 2027 profile is added to `rules.ts` when the 2027 rules are published.
 - **D4. A clickable mockup** ("ทำมาก็ดี", "good to have"), built beside the real pages for the
   maintainer to review on a phone. It is not a gate: the build goes ahead at the same time.
 - **D5. The course robot is the example claw robot** (`src/lib/ldraw/fixtures/claw-bot.ldr`): "ทำ
@@ -707,7 +715,9 @@ Found while building them, and left as they are:
   as each step takes about 15 ms of simulated time), then it prints "Could not settle on the line
   edge: stopped." and beeps, and skips `reset()`. 9-1 and 9-8 pass but take 26 to 27 s of their
   30, and 12-10 has 40 s for it. Tuning the helper changes the real robot too, whose line checks
-  are not yet done: a question for those checks.
+  are not yet done: a question for those checks. ➡️ Decided so on 2026-12-21 (delegated by the
+  maintainer): not tuned until hardware check 14 ([ADR 0021](0021-find-the-place-on-the-mat.md),
+  the Status).
 - Some bonus levels leave little room (10 to 15 mm round flower beds and barriers, a garage or
   lane little wider than the robot): the simulation is exact, and the hints give the numbers.
 - 10-11's 25-second limit (which needs "set movement speed", 9-9) is a choice; WRO's 120 s
@@ -795,6 +805,53 @@ What was built (`src/components/learn/LevelPlayer.tsx`, `src/hooks/useLevelEdito
   instead of "The simulation was busy. Press Run again."
 - Checked in a browser: `scripts/e2e/learn_run_controls.py`, at 1366×768, 1366×657, 1280×800,
   1536×864, 1920×1080 and 390×844, in English and Thai.
+
+## Watch how to pass, as built (2026-12-17)
+
+**Decided 2026-12-21 (delegated by the maintainer):** Watch how to pass is recorded here, as built
+in PRs #270 and #272, rather than in an ADR of its own — it is part of a level's page and follows
+this ADR's rules (a level's own solution, the course robot, the simulation), and every choice in it
+was already the maintainer's.
+
+**The ask** (2026-12-17, after a mockup that drew a level's goals as abstract shapes): make it the
+real robot on the level's own mat, like the run's view but small, driving to show how to pass,
+"but never tell the code".
+
+**What it shows.** Under a level's goal, a small fixed 3D view of the level's first version of the
+mat, where the course robot (and robot B in a level with two robots) drives the level's own
+`solution` in a loop: 0.7 s still at the start, the run, 1.8 s still at the end. The flags it
+passes fade as in the big view. It cannot be turned or zoomed, and it is silent.
+
+**When it shows** (the maintainer's decisions of 2026-12-17 and 2026-12-18, `watchUnderGoal` in
+`src/lib/learn/watch.ts`):
+
+- an ordinary level opens with a **Watch how to pass** button; pressed, the panel opens and plays;
+- a run that does not pass (the page's Try again, on any version of the mat; never a run ended
+  with Stop) opens the panel, which then stays open on that level until put away with ×; the
+  choice is kept per level in the learner's progress (`LevelProgress.watch`, `'open'` or
+  `'closed'`, through `keepText`), and survives a progress file, a backup and a merge;
+- a competition table (unit 13, `watchAfterFailOnly`) has no button before such a run, because
+  watching would give away the order of the jobs; a challenge had none either until 2026-12-18,
+  when the maintainer asked for its button (PR #272);
+- never on a guide or a predict level, nor on a level made on the page (`showsHowToPass`).
+
+**It never shows the program.** The solution is made into Python and run once in the
+simulation's worker inside `src/hooks/useWatchToPass.ts`, checked to pass, then reduced to
+`playbackOnly`: poses, pushed objects and the claw's angles, frame by frame. Nothing the program
+printed, nor its steps, tasks, readings or errors, reaches `src/components/learn/WatchToPass.tsx`,
+whose words and accessible names are its own. A solution that does not pass shows no panel.
+
+**What it costs.** One simulation run per level, only after the page's editor has loaded, the
+panel is on screen and the browser is idle, kept for the page (the last 8 levels); one small WebGL
+view while the panel is open (pixel ratio at most 1.5 on a phone and 2 elsewhere, at most 30
+frames a second), still while the child's own run plays in the big view, off screen, or in a
+hidden tab. With `prefers-reduced-motion`, a panel opened by a failed run waits at its first frame
+with Play, and one pressed open plays once.
+
+**Checked by:** `watch.test.ts` (the rule of when it shows; real runs leak no block type and no
+Python word), `WatchToPass.test.ts` (drawn for every level that shows it, in English and Thai,
+with no block or Python in its markup), `progress.test.ts` (the `watch` field) and
+`scripts/e2e/learn_watch.py`.
 
 ## Not yet decided, or not built
 

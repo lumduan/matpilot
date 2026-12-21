@@ -1031,6 +1031,11 @@ remember the robot's wiring, or look it up on the Robots page.
 6. **No robot, and Learn: as before.** Without a robot the pickers are as they were. A Learn level's
    editor gives no robot (`programRobot` is empty there, as for ⊕), so its pickers are unchanged;
    naming the course robot's ports there would be a separate decision.
+   **Decided 2026-12-21 (delegated by the maintainer):** as built, Learn's pickers do not name the
+   course robot's ports — the course robot's ports are fixed and a level's own words and hints
+   name them where they matter (C left, D right, claw E), and fix levels such as 4-4 "Crossed
+   sensors" (`lines-4`) ask the child to find a swapped sensor, which names in the picker would
+   give away.
 
 **Tests:** `src/lib/blocks/port-names.test.ts` (the claw robot's names, the course robot's "claw
 motor" and one distance sensor, the kind a block wants, the names in Thai, a port's label, a
