@@ -825,7 +825,7 @@ export const EN = {
   'offline.readyBuilt':
     '✓ Ready: MatPilot works on this device without the internet (the version of {date}).',
   'offline.works':
-    'Everything works without the internet except saving or loading on GitHub and the AI helper. Connecting to the hub, with Bluetooth or the USB cable, needs no internet.',
+    'Everything works without the internet except saving or loading on GitHub, the AI helper, and the Learn page’s lesson clips not saved on this device. Connecting to the hub, with Bluetooth or the USB cable, needs no internet.',
   'offline.mayRemove':
     'The browser may remove the copy when the device runs short of space. Installing MatPilot as an app helps it keep the copy.',
   'offline.remove': 'Remove the copy',
