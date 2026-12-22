@@ -48,6 +48,18 @@ def prepare(page, path):
     page.eval(f"Object.assign(window.__fakeHub, {{ startAnswerMs: {ANSWER_MS}, mark: 'the same page' }})")
 
 
+def press(page, selector_js):
+    """Clicks an element once it is under the pointer. One scroll may not bring it there: the Robots
+    page's right-hand column is sticky and moves along with the first part of the scroll."""
+    under = f"""(() => {{ const el = {selector_js}; el.scrollIntoView({{ block: 'center' }});
+      const r = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }})()"""
+    page.until(under, timeout=10)
+    page.wait(0.3)
+    page.until(under, timeout=10)
+    page.click(selector_js)
+
+
 def connect(page, inside="document"):
     page.click(f"{inside}.querySelector('.button-connect')")
     page.until(f"{inside}.querySelector('[data-testid=link-status]')?.dataset.status === 'ready'", timeout=30)
@@ -80,14 +92,12 @@ def closed_dialog(page):
     prepare(page, "/robot")
     button = dp.by_testid("robot-calibrate")
     page.until(f"!!{button} && !{button}.disabled", timeout=60)
-    page.eval(f"{button}.scrollIntoView({{ block: 'center' }})")
-    page.click(button)
+    press(page, button)
     dialog = "document.querySelector('dialog[open]')"
     page.until(f"!!{dialog}", timeout=10)
     connect(page, dialog)
     run = dp.by_testid("calibrate-run-turn")
-    page.eval(f"{run}.scrollIntoView({{ block: 'center' }})")
-    page.click(run)
+    press(page, run)
     page.until(f"{STARTS} === 1 && window.__fakeHub.running", timeout=30)
     for kind in ("keyDown", "keyUp"):
         page.send("Input.dispatchKeyEvent", {"type": kind, "key": "Escape", "code": "Escape", "windowsVirtualKeyCode": 27})
