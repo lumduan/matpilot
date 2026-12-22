@@ -1,12 +1,13 @@
 import { loadMicroPython } from '@micropython/micropython-webassembly-pyscript';
 import { describe, expect, it } from 'vitest';
 import type { SimRobot } from './engine';
+import { MAX_PRINTED, MAX_TEXT } from './output';
 import {
-  MAX_PRINTED,
   readTraceback,
   runProgram,
   type LoadMicroPython,
   type SimInput,
+  type SimResult,
 } from './runner';
 
 const ROBOT: SimRobot = {
@@ -250,14 +251,70 @@ finally:
 });
 
 describe('a program that prints a great deal', () => {
-  it('keeps the first lines a run allows, and one line saying the rest were left out', async () => {
+  const printed = (result: SimResult) => result.events.filter((event) => event.kind === 'print');
+
+  it('keeps the first lines a run allows, and says that there were more', async () => {
     const result = await runProgram(
       load,
       input(`for i in range(${MAX_PRINTED + 50}):\n    print(i)\n`),
     );
-    const printed = result.events.filter((event) => event.kind === 'print');
-    expect(printed).toHaveLength(MAX_PRINTED + 1);
-    expect(printed[MAX_PRINTED - 1]?.text).toBe(String(MAX_PRINTED - 1));
-    expect(printed.at(-1)?.text).toMatch(/more printed lines are left out/);
+    expect(printed(result)).toHaveLength(MAX_PRINTED);
+    expect(printed(result).at(-1)?.text).toBe(String(MAX_PRINTED - 1));
+    expect(result.outputCut).toBe(true);
+    expect(result.end).toEqual({ reason: 'finished' });
   }, 60_000);
+
+  it('keeps the start of a very long line, however it is printed', async () => {
+    const result = await runProgram(
+      load,
+      input(`print('a' * 1000000)
+for i in range(100000):
+    print('b', end='')
+print()
+print('the end')
+`),
+    );
+    const [first, second, last] = printed(result).map((event) => event.text);
+    expect(first).toBe(`${'a'.repeat(MAX_TEXT - 1)}…`);
+    expect(second).toBe(`${'b'.repeat(MAX_TEXT - 1)}…`);
+    expect(last).toBe('the end');
+    expect(result.outputCut).toBe(true);
+  }, 60_000);
+
+  it('keeps no more of the hub’s light, display and sound either', async () => {
+    const result = await runProgram(
+      load,
+      input(`import _sim
+from pybricks.hubs import PrimeHub
+hub = PrimeHub()
+_sim.hub_event('display', 'x' * 100000)
+for i in range(${MAX_PRINTED + 50}):
+    hub.display.number(i % 100)
+`),
+    );
+    expect(result.events).toHaveLength(MAX_PRINTED);
+    expect(result.events[0]?.text).toHaveLength(MAX_TEXT);
+    expect(result.outputCut).toBe(true);
+  }, 60_000);
+
+  it('keeps short what else a program can say in a run', async () => {
+    const long = `'x' * 100000`;
+    const result = await runProgram(
+      load,
+      input(`import _sim
+for i in range(300):
+    _sim.sensor_value(str(i) + ${long}, 'reflection')
+_sim.task_event('start', 1, ','.join(['y' * 1000] * 1000), True)
+raise ValueError(${long})
+`),
+    );
+    expect(result.end.reason).toBe('error');
+    expect(JSON.stringify(result).length).toBeLessThan(100_000);
+  }, 60_000);
+
+  it('says nothing about it for a program that does not', async () => {
+    const result = await runProgram(load, input(`print('สวัสดี')\nprint('no newline', end='')\n`));
+    expect(printed(result).map((event) => event.text)).toEqual(['สวัสดี']);
+    expect(result).not.toHaveProperty('outputCut');
+  });
 });
