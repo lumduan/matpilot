@@ -9,13 +9,19 @@
  * - With the copy asked for, it saves every file of the build (offline-files.json) in Cache
  *   Storage, each checked against its hash, and once all are saved it answers this site's own
  *   GET requests from them, as the server would (files.ts, fileFor).
+ * - It trusts nothing it reads back from Cache Storage, which any script of this site can write
+ *   to (ADR 0024 D11): the saved list must hash to this worker's own version, a file's bytes to
+ *   the list's hash, each time it is answered with, and its headers are the build's own, never
+ *   the saved ones. A file that fails is fetched from the network, as if it were not saved, and
+ *   saved again; with a list that fails, every request goes to the network.
  * - A new build saves its own copy while the old one keeps working (copying the files that did
- *   not change), then waits: the page offers "Reload" and never reloads by itself.
+ *   not change, checked again), then waits: the page offers "Reload" and never reloads by itself.
  * - It never answers or keeps a request to another origin (GitHub, the AI helper's providers):
  *   those go to the network untouched, and neither are the Learn units' lesson clips (ADR 0030),
  *   which are not part of the copy. No push, no background sync, nothing sent anywhere.
  */
 import {
+  contentTypeOf,
   COPY_CACHE_PREFIX,
   COPY_SETTINGS_CACHE,
   fileFor,
@@ -23,12 +29,17 @@ import {
   isLessonFile,
   isOfflineList,
   LIST_PATH,
+  listText,
   NOT_FOUND_PAGE,
+  VERSION_DIGITS,
   WORKER_PATH,
+  type OfflineHeader,
   type OfflineList,
 } from './files';
 import { isToWorker, type WorkerStatus } from './protocol';
 import {
+  downloadChecked,
+  readIntact,
   saveFiles,
   SaveStopped,
   sha256Hex,
@@ -94,9 +105,18 @@ let status: WorkerStatus = {
   built: null,
   error: null,
 };
+/** This build's finished copy: its list, and each file's hash by its path. */
+interface Copy {
+  readonly list: OfflineList;
+  readonly hashes: ReadonlyMap<string, string>;
+}
+
 /** Whether requests are answered from the copy; null until read since the worker started. */
 let serving: boolean | null = null;
-let savedPaths: Promise<ReadonlySet<string>> | null = null;
+/** The copy requests are answered from, read and checked once since the worker started. */
+let copy: Promise<Copy | null> | null = null;
+/** The files this worker has already tried to save again (once each, until it is restarted). */
+const mended = new Set<string>();
 let saving: Promise<'done' | 'paused'> | null = null;
 let wantedNow = false;
 let lastProgress = 0;
@@ -108,15 +128,29 @@ function keyOf(path: string): string {
   return url.href;
 }
 
-async function shelfOf(name: string): Promise<Shelf> {
+/** The headers a file is saved and answered with: its type, and the build's security headers. */
+function headersFor(path: string, headers: readonly OfflineHeader[]): Headers {
+  const all = new Headers();
+  for (const [name, value] of headers) all.set(name, value);
+  all.set('content-type', contentTypeOf(path));
+  return all;
+}
+
+/**
+ * A build's cache as a shelf. The headers are saved with each file only for a worker of before
+ * D11, should the site ever go back to one: it answers with what was saved. This one does not.
+ */
+async function shelfOf(name: string, headers: readonly OfflineHeader[] = []): Promise<Shelf> {
   const cache = await caches.open(name);
   return {
-    hashOf: async (path) => (await cache.match(keyOf(path)))?.headers.get(HASH_HEADER) ?? undefined,
-    get: async (path) => (await cache.match(keyOf(path))) ?? undefined,
-    put: async (path, hash, response) => {
-      const headers = new Headers(response.headers);
-      headers.set(HASH_HEADER, hash);
-      await cache.put(keyOf(path), new Response(response.body, { status: 200, headers }));
+    find: async (path) => {
+      const saved = await cache.match(keyOf(path));
+      return saved && { hash: saved.headers.get(HASH_HEADER), bytes: () => saved.arrayBuffer() };
+    },
+    put: async (path, hash, bytes) => {
+      const kept = headersFor(path, headers);
+      kept.set(HASH_HEADER, hash);
+      await cache.put(keyOf(path), new Response(bytes, { status: 200, headers: kept }));
     },
   };
 }
@@ -136,19 +170,38 @@ async function isDone(): Promise<boolean> {
   return (await (await caches.open(FILES)).match(keyOf(DONE))) !== undefined;
 }
 
-async function isServing(): Promise<boolean> {
-  serving ??= (await readWanted()) && (await isDone());
-  return serving;
+/** Whether a list is this worker's own build's: it hashes to the version put into this file. */
+async function isOwnList(list: unknown): Promise<OfflineList | null> {
+  if (!isOfflineList(list) || list.version !== VERSION) return null;
+  const digest = await sha256Hex(new TextEncoder().encode(listText(list)).buffer);
+  return digest.slice(0, VERSION_DIGITS) === VERSION ? list : null;
 }
 
-/** The paths of the saved build, read once from its saved list. */
-function paths(): Promise<ReadonlySet<string>> {
-  savedPaths ??= (async () => {
-    const saved = await (await caches.open(FILES)).match(keyOf(LIST_PATH));
-    const list: unknown = saved ? await saved.json() : null;
-    return new Set(isOfflineList(list) ? list.files.map(([path]) => path) : []);
+/** This build's saved list, or null when there is none or it was changed. */
+async function savedList(): Promise<OfflineList | null> {
+  const saved = await (await caches.open(FILES)).match(keyOf(LIST_PATH));
+  return isOwnList(saved ? await saved.json().catch(() => null) : null);
+}
+
+/** The finished copy to answer from, or null: not wanted, not finished, or its list not intact. */
+function readCopy(): Promise<Copy | null> {
+  if (copy !== null) return copy;
+  const reading = (async () => {
+    const list = (await readWanted()) && (await isDone()) ? await savedList() : null;
+    return list && { list, hashes: new Map(list.files.map(([path, hash]) => [path, hash])) };
   })();
-  return savedPaths;
+  copy = reading;
+  // Unless the copy was finished or removed meanwhile, which says itself whether it is served.
+  reading.then(
+    (found) => {
+      if (copy === reading) serving = found !== null;
+    },
+    () => {
+      // Storage that could not be read is tried again with the next request.
+      if (copy === reading) copy = null;
+    },
+  );
+  return reading;
 }
 
 async function broadcast(): Promise<void> {
@@ -170,9 +223,25 @@ async function fetchList(): Promise<OfflineList> {
   const response = await fetch(keyOf(LIST_PATH), { cache: 'no-store', redirect: 'error' });
   const list: unknown = response.ok ? await response.json() : null;
   if (!isOfflineList(list)) throw new SaveStopped('network', LIST_PATH);
-  if (list.version !== VERSION) throw new SaveStopped('changed', LIST_PATH);
-  return list;
+  const own = await isOwnList(list);
+  if (own === null) throw new SaveStopped('changed', LIST_PATH);
+  return own;
 }
+
+/**
+ * Downloads a file of the site, asking the server again. A host may send a page's own file to its
+ * address without .html: Cloudflare Pages answers /learn.html with a 308 to /learn (ADR 0032,
+ * seen 2026-12-15). Such a redirect is followed, but only within this site: mode 'same-origin'
+ * fails the fetch on any other. The bytes are checked against the list's hash and kept as a fresh
+ * response, so a page served from the copy is never a redirected one.
+ */
+const download = (path: string): Promise<Response> =>
+  fetch(keyOf(path), {
+    cache: 'no-cache',
+    credentials: 'same-origin',
+    mode: 'same-origin',
+    redirect: 'follow',
+  });
 
 /** Saves this build's files, from where an earlier call stopped, for at most BUDGET_MS. */
 function save(): Promise<'done' | 'paused'> {
@@ -182,7 +251,7 @@ function save(): Promise<'done' | 'paused'> {
       const list = await fetchList();
       status = { ...status, state: 'saving', built: list.built, error: null };
       void broadcast();
-      const shelf = await shelfOf(FILES);
+      const shelf = await shelfOf(FILES, list.headers);
       const older = await Promise.all(
         (await caches.keys())
           .filter((name) => isCopyCache(name) && name !== FILES)
@@ -192,18 +261,7 @@ function save(): Promise<'done' | 'paused'> {
         list,
         shelf,
         older,
-        // A host may send a page's own file to its address without .html: Cloudflare Pages
-        // answers /learn.html with a 308 to /learn (ADR 0032, seen 2026-12-15). Such a redirect is
-        // followed, but only within this site: mode 'same-origin' fails the fetch on any other.
-        // The bytes are checked against the list's hash and kept as a fresh response, so a page
-        // served from the copy is never a redirected one.
-        download: (path) =>
-          fetch(keyOf(path), {
-            cache: 'no-cache',
-            credentials: 'same-origin',
-            mode: 'same-origin',
-            redirect: 'follow',
-          }),
+        download,
         digest: sha256Hex,
         onProgress: progress,
         keepGoing: () => wantedNow && Date.now() < deadline,
@@ -216,7 +274,8 @@ function save(): Promise<'done' | 'paused'> {
           new Response(JSON.stringify(list), { headers: { 'content-type': 'application/json' } }),
         );
         await cache.put(keyOf(DONE), new Response(VERSION));
-        savedPaths = null;
+        copy = null;
+        mended.clear();
         serving = true;
         status = { ...status, state: 'ready', error: null };
       } else {
@@ -239,19 +298,20 @@ async function refreshStatus(): Promise<WorkerStatus> {
   if (saving !== null || status.state === 'stopped') return status;
   if (!(await readWanted())) {
     status = { ...status, state: 'off', filesDone: 0, bytesDone: 0, error: null };
-  } else if (await isDone()) {
-    const saved = await (await caches.open(FILES)).match(keyOf(LIST_PATH));
-    const list: unknown = saved ? await saved.json() : null;
-    status = {
-      ...status,
-      state: 'ready',
-      built: isOfflineList(list) ? list.built : status.built,
-      filesDone: status.filesTotal,
-      bytesDone: status.bytesTotal,
-      error: null,
-    };
   } else {
-    status = { ...status, state: 'paused', error: null };
+    const list = (await isDone()) ? await savedList() : null;
+    // A finished copy whose list is not intact is one still to be saved: the page then asks for
+    // the rest ('keep'), which keeps every file that is intact and downloads the others.
+    status = list
+      ? {
+          ...status,
+          state: 'ready',
+          built: list.built,
+          filesDone: status.filesTotal,
+          bytesDone: status.bytesTotal,
+          error: null,
+        }
+      : { ...status, state: 'paused', error: null };
   }
   return status;
 }
@@ -264,30 +324,57 @@ async function keep(): Promise<void> {
 async function remove(): Promise<void> {
   await writeWanted(false);
   serving = false;
-  savedPaths = null;
+  copy = null;
   await saving?.catch(() => undefined);
   for (const name of await caches.keys()) if (isCopyCache(name)) await caches.delete(name);
   status = { ...status, state: 'off', filesDone: 0, bytesDone: 0, error: null };
   await broadcast();
 }
 
+/**
+ * A file's answer from the copy, or null when it is not there with its own bytes: then the network
+ * answers, as for a file that was never saved, and the file is saved again beside it.
+ */
+async function savedAnswer(
+  event: ExtendableEvent,
+  { list, hashes }: Copy,
+  path: string,
+  init: ResponseInit = { status: 200 },
+): Promise<Response | null> {
+  const hash = hashes.get(path);
+  if (hash === undefined) return null;
+  const shelf = await shelfOf(FILES, list.headers);
+  const bytes = await readIntact(shelf, path, hash, sha256Hex);
+  if (bytes) return new Response(bytes, { ...init, headers: headersFor(path, list.headers) });
+  if (!mended.has(path)) {
+    mended.add(path);
+    const mend = downloadChecked(path, hash, download, sha256Hex).then((fresh) =>
+      shelf.put(path, hash, fresh),
+    );
+    // No internet, or the site has a newer build, whose copy will replace this one.
+    event.waitUntil(mend.catch(() => undefined));
+  }
+  return null;
+}
+
 /** A request answered from the copy, or from the network when the copy does not have it. */
-async function answer(request: Request, url: URL): Promise<Response> {
-  if (!(await isServing())) return fetch(request);
-  const cache = await caches.open(FILES);
-  const path = fileFor(url.pathname, await paths());
+async function answer(event: FetchEvent, url: URL): Promise<Response> {
+  const { request } = event;
+  // Whatever goes wrong with the copy, the request still goes to the network, as with no copy.
+  const saved = await readCopy().catch(() => null);
+  if (saved === null) return fetch(request);
+  const path = fileFor(url.pathname, saved.hashes);
   if (path !== null) {
-    const saved = await cache.match(keyOf(path));
-    if (saved) return saved;
-    return fetch(request);
+    return (await savedAnswer(event, saved, path).catch(() => null)) ?? fetch(request);
   }
   if (request.mode !== 'navigate') return fetch(request);
   try {
     return await fetch(request);
   } catch (error) {
-    const page = await cache.match(keyOf(NOT_FOUND_PAGE));
+    const init = { status: 404, statusText: 'Not Found' };
+    const page = await savedAnswer(event, saved, NOT_FOUND_PAGE, init).catch(() => null);
     if (!page) throw error;
-    return new Response(page.body, { status: 404, statusText: 'Not Found', headers: page.headers });
+    return page;
   }
 }
 
@@ -322,7 +409,7 @@ scope.addEventListener('fetch', (event) => {
   // The lesson clips (ADR 0030) are not in the copy: the browser fetches them itself, as it would
   // with no worker, so a video's range requests and its seeking work as the host answers them.
   if (isLessonFile(url.pathname)) return;
-  event.respondWith(answer(request, url));
+  event.respondWith(answer(event, url));
 });
 
 scope.addEventListener('message', (event) => {
@@ -344,4 +431,4 @@ scope.addEventListener('message', (event) => {
   }
 });
 
-void isServing();
+void readCopy().catch(() => null);

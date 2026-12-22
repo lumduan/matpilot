@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  contentTypeOf,
   COPY_CACHE_PREFIX,
   COPY_SETTINGS_CACHE,
   fileFor,
@@ -14,6 +15,7 @@ import {
   sizeText,
   WORKER_PATH,
   type OfflineFile,
+  type OfflineHeader,
 } from './files';
 
 const PATHS = new Set([
@@ -83,22 +85,45 @@ describe('the list', () => {
   it('hashes the same text whatever order the files come in', () => {
     const a: OfflineFile = ['/b.html', 'bb', 2];
     const b: OfflineFile = ['/a.html', 'aa', 1];
-    expect(listText([a, b])).toBe('/a.html aa 1\n/b.html bb 2\n');
-    expect(listText([b, a])).toBe(listText([a, b]));
+    const c: OfflineHeader = ['X-Frame-Options', 'DENY'];
+    const d: OfflineHeader = ['Referrer-Policy', 'no-referrer'];
+    const text = listText({ files: [a, b], headers: [c, d] });
+    expect(text).toBe(
+      '/a.html aa 1\n/b.html bb 2\nReferrer-Policy: no-referrer\nX-Frame-Options: DENY\n',
+    );
+    expect(listText({ files: [b, a], headers: [d, c] })).toBe(text);
   });
 
   it('reads a list and refuses anything else', () => {
+    const hash = '0123456789abcdef0123456789abcdef';
     const list = {
       version: 'v1',
       built: '2026-12-06T12:00:00Z',
       bytes: 1,
-      files: [['/a', 'h', 1]],
+      headers: [['X-Frame-Options', 'DENY']],
+      files: [['/a', hash, 1]],
     };
     expect(isOfflineList(list)).toBe(true);
-    expect(isOfflineList({ ...list, files: [['a', 'h', 1]] })).toBe(false);
-    expect(isOfflineList({ ...list, files: [['/a', 'h']] })).toBe(false);
+    expect(isOfflineList({ ...list, files: [['a', hash, 1]] })).toBe(false);
+    expect(isOfflineList({ ...list, files: [['/a', hash]] })).toBe(false);
+    expect(isOfflineList({ ...list, files: [['/a', 'not a hash', 1]] })).toBe(false);
+    expect(isOfflineList({ ...list, files: [[`/a ${hash} 1\n/b`, hash, 1]] })).toBe(false);
+    expect(isOfflineList({ ...list, headers: undefined })).toBe(false);
+    expect(isOfflineList({ ...list, headers: [['X-A', 'one\ntwo']] })).toBe(false);
+    expect(isOfflineList({ ...list, headers: [['/a', 'one']] })).toBe(false);
     expect(isOfflineList({ ...list, version: 1 })).toBe(false);
     expect(isOfflineList(null)).toBe(false);
+  });
+
+  it('answers each file with the type its name says', () => {
+    expect(contentTypeOf('/learn/moves-1.html')).toBe('text/html; charset=utf-8');
+    expect(contentTypeOf('/_next/static/chunks/a.b.js')).toBe('text/javascript; charset=utf-8');
+    expect(contentTypeOf('/vendor/pdfjs/pdf.worker.min.mjs')).toMatch(/^text\/javascript/);
+    expect(contentTypeOf('/vendor/micropython/micropython.wasm')).toBe('application/wasm');
+    expect(contentTypeOf('/manifest.webmanifest')).toBe('application/manifest+json');
+    expect(contentTypeOf('/vendor/rapier/LICENSE')).toBe('text/plain; charset=utf-8');
+    expect(contentTypeOf('/a.folder/file.dat')).toBe('application/octet-stream');
+    expect(contentTypeOf('/a.constructor')).toBe('application/octet-stream');
   });
 
   it('says a size as a person reads it', () => {

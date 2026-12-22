@@ -25,8 +25,9 @@
 //      form-action do not fall back to default-src), or a page has a <meta http-equiv="refresh">
 //      (a security review, 2026-12-04), or
 //   7. the offline copy is wrong (docs/adr/0024-offline-app.md): out/offline-files.json must list
-//      every file of out/ but itself and the service worker, each with its size and hash, under
-//      the version that is the hash of that list; out/sw.js must be built for that version and
+//      every file of out/ but itself and the service worker, each with its size and hash, and
+//      every security header of docker/security-headers.conf, under the version that is the hash
+//      of both; out/sw.js must be built for that version and
 //      name no other origin; the web app manifest must open the site's root, standalone, with
 //      icons that exist at the sizes it gives, or
 //   8. out/_headers, the headers Cloudflare Pages sends (docs/adr/0032-cloudflare-pages.md D3), is
@@ -59,9 +60,15 @@ import {
   keepsOffline,
   LIST_PATH,
   listText,
+  VERSION_DIGITS,
   WORKER_PATH,
 } from '../src/lib/offline/files.ts';
-import { HEADERS_FILE, headersProblems, pagesHeaders } from '../src/lib/hosting/headers.ts';
+import {
+  HEADERS_FILE,
+  headersProblems,
+  nginxHeaders,
+  pagesHeaders,
+} from '../src/lib/hosting/headers.ts';
 import { youTubeLinkProblems } from '../src/lib/videos.ts';
 
 const OUT_DIR = 'out';
@@ -360,9 +367,18 @@ function offlineProblems() {
     return [`${listFile} or ${workerFile} is missing. Did scripts/offline-files.mjs run?`];
   }
   const list = JSON.parse(readFileSync(listFile, 'utf8'));
-  if (!isOfflineList(list)) return [`${listFile} is not a list of files`];
-  const version = createHash('sha256').update(listText(list.files)).digest('hex').slice(0, 16);
-  if (list.version !== version) found.push(`${listFile}'s version is not the hash of its files`);
+  if (!isOfflineList(list)) return [`${listFile} is not a list of files and headers`];
+  const version = createHash('sha256')
+    .update(listText(list))
+    .digest('hex')
+    .slice(0, VERSION_DIGITS);
+  if (list.version !== version) {
+    found.push(`${listFile}'s version is not the hash of its files and headers`);
+  }
+  const conf = readFileSync(join('docker', 'security-headers.conf'), 'utf8');
+  if (JSON.stringify(list.headers) !== JSON.stringify(nginxHeaders(conf))) {
+    found.push(`${listFile} does not hold the headers of docker/security-headers.conf`);
+  }
   const listed = new Map(list.files.map(([path, hash, size]) => [path, { hash, size }]));
   const bytes = list.files.reduce((sum, [, , size]) => sum + size, 0);
   if (list.bytes !== bytes)
@@ -422,5 +438,5 @@ if (problems.length > 0) {
 }
 
 console.log(
-  `Static export verified: ${INDEX} exists, no exported HTML/CSS loads a third-party origin, every page's CSP allows only its own origin (plus, in connect-src, GitHub's API and the AI helper's providers), the offline copy lists every file with its hash, out/_headers carries the security headers for Cloudflare Pages, every link to YouTube is to MatPilot's own videos, in a new tab, no file is over Pages' 25 MiB, and the lesson clips present are those on their list, outside the offline copy.`,
+  `Static export verified: ${INDEX} exists, no exported HTML/CSS loads a third-party origin, every page's CSP allows only its own origin (plus, in connect-src, GitHub's API and the AI helper's providers), the offline copy lists every file with its hash, and the security headers, out/_headers carries the security headers for Cloudflare Pages, every link to YouTube is to MatPilot's own videos, in a new tab, no file is over Pages' 25 MiB, and the lesson clips present are those on their list, outside the offline copy.`,
 );
