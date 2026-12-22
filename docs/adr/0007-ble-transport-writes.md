@@ -1,7 +1,8 @@
 # ADR 0007: How MatPilot writes to the hub
 
 - Status: Accepted. Amended 2026-12-18: upload only, a program sent without START (see
-  [the amendment](#amendment-2026-12-18-upload-only))
+  [the amendment](#amendment-2026-12-18-upload-only)), and 2026-12-22: nothing starts for a second
+  after Stop or a program's end ([the amendment](#amendment-2026-12-22-a-second-press-of-stop))
 - ➡️ Built 2026-11-04 (PR #10, `src/lib/ble/hub-connection.ts`); the 2026-12-04 additions to
   decision 5 in PR #135; upload only in PR #283
 - Date: 2026-11-04
@@ -43,7 +44,8 @@ Two firmware facts shape the safety rules. Both are cited at Pybricks v4.0.1, co
    program was just written to. ➡️ Since 2026-12-18 a program can also be sent without the START
    (upload only; the amendment below).
 5. **Stopping is part of every exit path:**
-   - the Stop button sends STOP;
+   - the Stop button sends STOP, and a second press of it never starts the program again
+     (since 2026-12-22; the amendment below);
    - `disconnect()` sends STOP first, waits at most 1.5 s, then disconnects;
    - leaving the page (`pagehide`, unmount) sends STOP without waiting, then disconnects; it
      sends STOP too while a program is starting, before the hub has said it runs (added
@@ -92,6 +94,33 @@ don't run, in case I want to upload and press run myself".
   `scripts/e2e/blocks_upload.py` presses Upload against a pretend USB hub in the browser.
 - **Not tested:** a real hub. Simple blocks check 14 in [compatibility.md](../compatibility.md)
   is for the maintainer.
+
+## Amendment (2026-12-22): a second press of Stop
+
+A review on 2026-12-14 found that a double click on Stop ran the robot again: Run and Stop share one
+place on the Blocks and Program pages, the hub answers STOP within a fraction of a second, and the
+second press then lands on Run. Learn's simulation got a wait the same week
+([ADR 0022](0022-learn-course.md)); the real hub did not, until the review was repeated.
+
+- **The rule.** For one second (`HUB_RUN_AGAIN_AFTER_MS`) after Stop is pressed, and for one second
+  after a program on the hub ends for any reason, the page starts nothing on the hub. It counts
+  from the end as well as from the press because a slow hub would use up the whole second before
+  Run came back, and because a press meant for Stop can come just after the program ended by
+  itself. **A press during the wait begins it again**, so Run comes back only after a second with
+  no press: a frightened child presses on and on, and with a fixed second the fifth press, a
+  quarter of a second apart, was a Run (found in the review of the first version).
+- **Where.** `RunGuard` (`src/lib/ble/run-guard.ts`) follows the connection and answers whether a
+  program may start; `useHubRunner` asks it before Run and before Debug
+  ([ADR 0036](0036-debug-on-the-real-hub.md)), so every page with a hub has the rule. The pages turn
+  Run and Debug off meanwhile (`settling`), so no press is refused without a sign, with
+  `aria-disabled` rather than `disabled`: a disabled button gets no press, so none could begin the
+  wait again, and it would lose the keyboard's focus. Upload is not held back: it starts nothing.
+- **Not changed.** STOP is still sent at once, on every press of Stop. The hub's own centre button
+  is the hub's: it starts and stops programs as before.
+- **Tests:** unit tests with hubs that answer after 5 ms to 3 s and presses 50 ms to 1 s apart, and
+  `scripts/e2e/hub_stop_twice.py`, which presses the same place twice, on and on, and with a held
+  Enter key, against a pretend USB hub.
+- **Not tested:** a real hub. Check 32 in [compatibility.md](../compatibility.md) has the step.
 
 ## Consequences
 

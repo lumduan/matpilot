@@ -14,6 +14,7 @@ import { useBlocksEditor } from '@/hooks/useBlocksEditor';
 import { useGitHub } from '@/hooks/useGitHub';
 import { useHubRunner } from '@/hooks/useHubRunner';
 import { useFromLearn, useIncomingBlocks } from '@/hooks/useIncomingBlocks';
+import { programActive } from '@/lib/ble/run-guard';
 import { describeSteps, stepsToBlocks } from '@/lib/blocks/incoming';
 import { fromLearnFileName } from '@/lib/learn/from-learn';
 import { useMounted } from '@/hooks/useMounted';
@@ -266,7 +267,7 @@ export function BlocksApp() {
   const newPlot = latestPlotTime > seenPlotTime;
 
   const ready = connection.link.status === 'ready';
-  const running = connection.flags.userProgramRunning || connection.program.phase !== 'idle';
+  const running = programActive(connection);
   const { debug, debugClose } = runner;
   const debugLive =
     debug.phase === 'starting' ||
@@ -720,8 +721,9 @@ export function BlocksApp() {
             <button
               type="button"
               className="button button-primary button-run"
-              onClick={() => send('run')}
+              onClick={() => runner.mayStart() && send('run')}
               disabled={runBlocked}
+              aria-disabled={runner.settling || undefined}
               data-testid="run"
             >
               <PlayIcon />
@@ -744,8 +746,9 @@ export function BlocksApp() {
           <button
             type="button"
             className="button button-run button-debug"
-            onClick={() => send('debug')}
+            onClick={() => runner.mayStart() && send('debug')}
             disabled={running || runBlocked}
+            aria-disabled={runner.settling || undefined}
             title={words('debug.buttonTitle')}
             data-testid="debug"
           >

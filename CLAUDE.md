@@ -106,7 +106,10 @@ entry in [NOTICE](NOTICE).
 - `src/lib/` is **framework-agnostic TypeScript**: no React, no Next.js (ESLint enforces this). All
   Web Bluetooth and Pybricks protocol code lives here:
   - `src/lib/ble/`: Bluetooth transport and the hub probe; `hub-connection.ts` also connects over
-    a USB cable through `src/lib/usb/`
+    a USB cable through `src/lib/usb/`; `run-guard.ts` keeps anything from starting on the hub for a
+    second after Stop or a program's end (ADR 0007, amendment of 2026-12-22): code that starts a
+    program asks it first (`mayStart`, as `useHubRunner` does), and the page shows its button off with
+    `aria-disabled`, never `disabled`, since a press during the wait begins it again
   - `src/lib/usb/`: the USB link for hubs on Pybricks v4.1.1 or newer
     ([ADR 0018](docs/adr/0018-usb-connection.md)): Web Serial, SPIKE-variant COBS frames
     (`cobs.ts`, ported from the firmware), the messages and one request at a time

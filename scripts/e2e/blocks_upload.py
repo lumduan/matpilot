@@ -117,7 +117,7 @@ def uploads(page):
     check("and the sent notice goes", not page.eval(f"!!{NOTICE}"))
     check("Upload is off while it runs", page.eval(f"{UPLOAD}.disabled"))
     page.click(STOP_BUTTON)
-    page.until(f"!!{RUN} && !{RUN}.disabled", timeout=20)
+    page.until(f"!!{RUN} && !{RUN}.disabled && {RUN}.ariaDisabled !== 'true'", timeout=20)
     check("Stop stops it (STOP sent)", page.eval(COMMANDS)[-1] == 0)
 
 
