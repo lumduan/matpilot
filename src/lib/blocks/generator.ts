@@ -58,7 +58,7 @@ import { DEVICES, PORTS, isDeviceType, type DeviceType, type PortName } from './
 import type { HardwareUse } from './hardware';
 import type { RobotProfile } from '../robots/profile';
 import { registerSharedGenerators, sharedProblems, usedSharedVariables } from './shared';
-import { SETUP_MODULE, programTabsOf, type ProgramTab } from './tabs';
+import { MAIN_TAB_ID, SETUP_MODULE, programTabsOf, type ProgramTab } from './tabs';
 import { DEFAULT_CONTROLLER, controllerProfile, type ControllerId } from '../controller/layout';
 import {
   controllerConfig,
@@ -322,6 +322,30 @@ export function cleanComment(text: string): string {
     .replace(/[\u0000-\u0008\u000b-\u001f\u007f\u0085\u2028\u2029]/g, ' ');
 }
 
+const QUOTE = pythonGenerator.quote_;
+
+/**
+ * A text as a Python string, on one line: Blockly's own quote_ (PythonGenerator.quote_, blockly
+ * 13.5) with every control character as an escape. Blockly leaves a carriage return as it is, which
+ * ends the line for MicroPython too (`next_char` turns it into a new line), so the string was left
+ * open and the program did not compile; and it writes a line break as a backslash and a line
+ * break, which Python drops. ./from-python/syntax.ts reads the same escapes back.
+ * https://github.com/pybricks/micropython/blob/740cbf265cda4d404fef11848e3bdf32fcd24420/py/lexer.c#L186-L193
+ */
+export function quoteText(text: string): string {
+  return (
+    QUOTE.call(pythonGenerator, text)
+      // The backslash before each line break is there already.
+      .replace(/\n/g, 'n')
+      .replace(/\r/g, '\\r')
+      .replace(/\t/g, '\\t')
+      .replace(
+        /[\u0000-\u001f\u007f]/g,
+        (char) => `\\x${char.charCodeAt(0).toString(16).padStart(2, '0')}`,
+      )
+  );
+}
+
 /**
  * Blockly's own scrub_ (PythonGenerator.scrub_, the same in blockly 13.4 and 13.5), with every comment through
  * cleanComment first: a block's comment, and those of the blocks in its inputs.
@@ -356,6 +380,7 @@ export function registerGenerators(): void {
   const g = pythonGenerator;
   g.INDENT = INDENT;
   g.scrub_ = scrub;
+  g.quote_ = quoteText;
   g.addReservedWords(RESERVED.join(','));
   const forBlock = g.forBlock;
   registerSimpleGenerators();
@@ -1111,14 +1136,58 @@ export function generateProgram(
   return generateTabs(programTabsOf(workspace), options);
 }
 
+/** Said for a program that cannot be made into Python at all: which block it is, is not known. */
+const NO_PYTHON =
+  'MatPilot cannot make Python from these blocks, so they cannot run. Undo the last change, or open another program.';
+
 /**
- * Generates a program in tabs, main first. Problems never throw: the code is still returned so
- * the user can see it, and the page refuses to run it until the problems are fixed.
+ * What stands for a program when making its Python failed (`error`): no code but a comment, and one
+ * problem, which stops it running everywhere a problem does.
+ */
+export function failedProgram(
+  error: unknown,
+  tabs: readonly ProgramTab[],
+  robot?: RobotProfile | null,
+): GeneratedProgram {
+  console.error('The Python could not be made from the blocks.', error);
+  const code = '# MatPilot could not make Python from these blocks.\n';
+  const { left, right, portsFrom, wheelsFrom } = robotMovement(robot);
+  return {
+    code,
+    files: [{ name: 'main.py', module: '__main__', tabId: tabs[0]?.id ?? MAIN_TAB_ID, code }],
+    problems: placeProblems([{ blockId: null, message: NO_PYTHON }], tabs),
+    warnings: [],
+    runsTasks: false,
+    usesMessages: false,
+    usesNavigator: false,
+    loose: [],
+    hardware: [],
+    usesController: false,
+    controller: null,
+    controls: [],
+    drive: { left, right, portsFrom, wheelsFrom },
+    devices: { file: 'main.py', hub: false, motors: [], sensors: [] },
+  };
+}
+
+/**
+ * Generates a program in tabs, main first. It never throws. A program with problems still has its
+ * code, so the user can see it, and the page refuses to run it until they are fixed; one the
+ * generator cannot turn into Python at all is a `failedProgram`, so that no page goes on with the
+ * program it had before (found by a security review, 2026-12-22).
  */
 export function generateTabs(
   tabs: readonly ProgramTab[],
   options: GenerateOptions = {},
 ): GeneratedProgram {
+  try {
+    return generateWhole(tabs, options);
+  } catch (error) {
+    return failedProgram(error, tabs, options.robot);
+  }
+}
+
+function generateWhole(tabs: readonly ProgramTab[], options: GenerateOptions): GeneratedProgram {
   const plain = generateOnce(tabs, options);
   if (!options.steps) return plain.program;
   const stepped = steppedCopy(tabs, options, plain.program);

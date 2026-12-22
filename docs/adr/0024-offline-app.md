@@ -16,6 +16,8 @@
   - ➡️ Built in PR #168, and D10 in #171, both 2026-12-06.
   - ➡️ **D9 narrowed 2026-12-21** (delegated by the maintainer): the way back keeps the saved
     lesson clips (D9).
+  - ➡️ **Amended 2026-12-22 with D11** (approved by the maintainer, after a security review): the
+    service worker trusts nothing it reads back from the saved copy.
 - Date: 2026-12-06
 - Builds on:
   - [ADR 0002](0002-static-export-no-server-features.md), item 5: "No service worker yet.
@@ -73,6 +75,8 @@
     others.
   - Saving goes on where it stopped: after lost internet, a closed tab, or the browser ending a
     long task (each run saves for at most 4 minutes; the page asks it to go on).
+  - ➡️ Since 2026-12-22 a file is also checked each time it is read back, not only as it is
+    downloaded (D11).
 - **D4. A new version waits until someone chooses.**
   - When MatPilot changes, a device with the copy saves the new build beside the old one. The
     top bar's button then says **Update**, and the dialog offers **Reload now**.
@@ -117,7 +121,7 @@
     keeps a lesson clip's request (`/lessons/`, ADR 0030), and check 10 keeps the clips off the
     list.
   - `scripts/verify-export.mjs` check 7: the list holds every file of `out/` with its size and
-    hash; the version is the hash of the list; `sw.js` is built for that version and names no
+    hash, and (since D11) the build's security headers; the version is the hash of the list; `sw.js` is built for that version and names no
     other origin; the manifest opens `/` in its own window, with icons that exist at their sizes.
   - Unit tests: `src/lib/offline/*.test.ts` (the server's way of finding a page, saving with its
     checks, pausing and copying between builds, the page's client with fake workers, the
@@ -173,6 +177,44 @@
   - A device without the copy gets new versions at once, as before, so neither the notice nor
     the choice applies to it.
 
+- **D11. Nothing in the saved copy is taken on trust** (2026-12-22, a security review).
+  - Why: Cache Storage belongs to the site, not to the service worker. Any script that ever runs on
+    this site can write to it, and what it wrote would be shown for as long as the copy is kept,
+    after the page that did it is gone. D3 checked a file only once, as it was downloaded.
+  - **The list must be the worker's own.** The version put into `sw.js` is the hash of the list, so
+    the worker hashes the saved list, and one that gives another version is not used. The list and
+    the version now also hold the build's security headers (`docker/security-headers.conf`,
+    [ADR 0032](0032-cloudflare-pages.md)).
+  - **A file's bytes are hashed each time the worker answers with it**, and must give the list's
+    hash.
+  - **The headers are the build's own, never the saved ones**: the type by the file's name, and the
+    security headers from the list. So a page from the copy is under the same policy as one from
+    the host, and its Web Workers too, which a policy in the page does not reach.
+  - **A deploy that changes only a header is a new version**, because the headers are in what the
+    version hashes. Before, it did not reach a device with the copy.
+  - **Files carried over are hashed again**, both from an older build's copy and when saving goes on
+    where it stopped.
+  - **What fails goes to the network, never to a white page.** A file that fails is answered as if
+    it had never been saved, and saved again beside it (once, until the worker is restarted). With a
+    list that fails, every request goes to the network, and the page asks for the copy to be
+    finished again. Without the internet, a file that fails is missing, alone; with a list that
+    fails there is nothing to answer from until the internet is back.
+  - A device that never asked for the copy is answered nothing from it: the worker reads whether the
+    copy is wanted, whether it is finished, and its list. Someone who can write all of those still
+    cannot give the list this build's version.
+  - **The update from an older build, and the way back.** The first worker with D11 finds the old
+    build's copy, checks each file it carries over and downloads the rest. The headers are saved
+    with each file as well, only so that an older build's worker, should the site ever go back to
+    one, answers with them. `scripts/e2e/offline.py` with `E2E_FROM` checks both.
+  - What it does not do: a script running on the site can still remove the copy, or ask the worker
+    to. That takes MatPilot off a device without the internet; it does not change what a page shows.
+  - Cost: 40 to 170 ms more for all the files of a page together ([measured below](#measured-2026-12-22-d11)).
+  - Alternative: hash each file once per start of the worker, and trust it after that. A page asks
+    for each of its files about once, so it would save little, and a file changed in between would
+    be shown.
+  - Alternative: sign the list. The key would be in the page or the build, and the version in
+    `sw.js`, which the browser fetches past every cache, already says which list is right.
+
 ## Measured, 2026-12-06
 
 `scripts/e2e/offline.py` on the build of this change, headless Chromium, the site served on this
@@ -204,6 +246,30 @@ the same, and `docker/nginx.conf` now gives it `application/manifest+json`.
 
 Not measured here: installing on a real device, and a hub connected from the installed app. Those
 are the maintainer's checks in [compatibility.md](../compatibility.md#offline-checks-milestone-6).
+
+## Measured, 2026-12-22 (D11)
+
+Headless Chromium on the maintainer's server (2.1 GHz, busy with other work, at low
+priority), both workers answering from their copy with the server off, 15 rounds in turn. The time is
+for asking for every file a page uses, all at once:
+
+| Page                | Files | Size   | Worker before | Worker with D11 | Hashing alone |
+| ------------------- | ----- | ------ | ------------- | --------------- | ------------- |
+| `/learn/claw-2`     | 251   | 5.1 MB | 339 ms        | 507 ms          | 31 ms         |
+| `/blocks`           | 40    | 3.2 MB | 93 ms         | 158 ms          | 18 ms         |
+| `/robot`            | 32    | 1.9 MB | 67 ms         | 114 ms          | 13 ms         |
+| `/docs/every-block` | 34    | 2.6 MB | 82 ms         | 124 ms          | 22 ms         |
+
+- Opening those pages, the load event came between 71 ms earlier and 53 ms later (the middle of 7
+  tries each), which is within what this busy machine does by itself.
+- Most of the difference is reading a file whole before it is answered, not the hashing.
+- Checking the list takes 13 ms, once each time the browser starts the worker.
+- Hashing the whole copy (3,199 files, 52 MB), as a new build does once, takes 0.7 s in all.
+- The update from the production build of 2026-12-21, which has the worker before D11: found and
+  saved in 14 s, then all 13 pages opened with the server off; the same going back to it.
+- On this change's preview on Cloudflare Pages, 8 files asked for from the copy had the host's bytes
+  and security headers.
+- Not measured: a phone.
 
 ## Consequences
 

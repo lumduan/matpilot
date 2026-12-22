@@ -48,6 +48,7 @@ import { fromLearnData } from '@/lib/learn/to-blocks';
 import { Stars } from './Stars';
 import { RecordPanel } from './RecordPanel';
 import { NavReport } from '@/components/NavReport';
+import { OutputCut } from '@/components/OutputCut';
 import { navTrace } from '@/lib/sim/nav-trace';
 import { playEffect } from '@/lib/sound/player';
 import { StepBar, StepValues, type StepValueRow } from './StepBar';
@@ -1044,6 +1045,7 @@ export function LevelPlayer({
           {run.shown && navGhost && run.finished && !stepping && (
             <NavReport trace={navGhost} frames={run.shown.frames} testId="learn-nav" />
           )}
+          {run.finished && <OutputCut results={[run.shown, ...run.partners]} />}
           {stepping && (
             <StepValues
               values={stepRows(

@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Runs after `next build` (ADR 0024, MatPilot without the internet). It writes:
 //   out/offline-files.json  every file of the export with its SHA-256 (first 32 hex digits) and
-//                           size, and the build's version: the hash of that list;
+//                           size, the security headers (docker/security-headers.conf), and the
+//                           build's version: the hash of both, so a deploy that changes only a
+//                           header is a new version too (ADR 0024 D11);
 //   out/sw.js               the service worker, bundled from src/lib/offline/sw.ts with the
 //                           version, the bytes and the number of files put in, so every build
 //                           whose files differ is a new worker.
@@ -16,8 +18,10 @@ import {
   keepsOffline,
   LIST_PATH,
   listText,
+  VERSION_DIGITS,
   WORKER_PATH,
 } from '../src/lib/offline/files.ts';
+import { nginxHeaders } from '../src/lib/hosting/headers.ts';
 
 const OUT_DIR = 'out';
 
@@ -39,9 +43,13 @@ for (const file of walk(OUT_DIR)) {
 }
 files.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
 
-const version = createHash('sha256').update(listText(files)).digest('hex').slice(0, 16);
+const headers = nginxHeaders(readFileSync(join('docker', 'security-headers.conf'), 'utf8'));
+const version = createHash('sha256')
+  .update(listText({ files, headers }))
+  .digest('hex')
+  .slice(0, VERSION_DIGITS);
 const bytes = files.reduce((sum, [, , size]) => sum + size, 0);
-const list = { version, built: new Date().toISOString(), bytes, files };
+const list = { version, built: new Date().toISOString(), bytes, headers, files };
 writeFileSync(join(OUT_DIR, LIST_PATH), JSON.stringify(list));
 
 const result = await build({

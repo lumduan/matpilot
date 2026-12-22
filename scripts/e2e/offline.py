@@ -17,7 +17,16 @@ the built site that this script serves itself, so it can switch the server off:
    the new one, and the old copy is gone; Check for a new version says it is the newest; set to
    update by itself, the next build waits while MatPilot is open and is switched to the next time
    it opens;
-6. Remove the copy takes it all away.
+6. Remove the copy takes it all away;
+7. nothing in Cache Storage is taken on trust (ADR 0024, D11), checked between 2 and 3 and after 6:
+   answers from the copy carry the build's own security headers; a saved page that was changed is
+   never shown (the network's is, and with the server off that page alone fails), and is saved
+   again; a changed list stops the copy answering until it is finished again; a deploy that changes
+   only a security header is a new version; and pages planted on a device that never asked for the
+   copy are not shown.
+
+With E2E_FROM=<an older build's folder> it checks an update instead, from that build's worker and
+copy to `out`'s, and back again (a rollback): the pages open with the server off each time.
 
 With E2E_LIKE_PAGES=1 the server answers as Cloudflare Pages does (ADR 0032): a page's .html file
 is redirected to its address without it, which the service worker must follow to save the page.
@@ -100,7 +109,20 @@ class Site:
                 entry[1] = hashlib.sha256(content).hexdigest()[:32]
                 entry[2] = len(content)
         listing["bytes"] = sum(entry[2] for entry in listing["files"])
+        return self.new_version(listing, old_version)
+
+    def change_header(self, name, value):
+        """A new build with only a security header changed."""
+        listing = self.list()
+        for header in listing["headers"]:
+            if header[0] == name:
+                header[1] = value
+        return self.new_version(listing, listing["version"])
+
+    def new_version(self, listing, old_version):
+        """Writes the list with the version it hashes to, and that version into the worker."""
         text = "".join(f"{p} {h} {s}\n" for p, h, s in sorted(listing["files"], key=lambda e: e[0]))
+        text += "".join(f"{name}: {value}\n" for name, value in sorted(listing["headers"]))
         listing["version"] = hashlib.sha256(text.encode()).hexdigest()[:16]
         with open(os.path.join(self.root, "offline-files.json"), "w") as file:
             json.dump(listing, file)
@@ -110,6 +132,12 @@ class Site:
         with open(worker, "w", encoding="utf-8") as file:
             file.write(code.replace(f'"{old_version}"', f'"{listing["version"]}"'))
         return old_version, listing["version"]
+
+    def replace(self, source):
+        """Another build in place of this one, at the same address. Its files are dated now: the test
+        server compares dates (If-Modified-Since), and would call an older build's worker unchanged."""
+        shutil.rmtree(self.root)
+        shutil.copytree(source, self.root, copy_function=shutil.copyfile)
 
     def remove(self):
         shutil.rmtree(self.root, ignore_errors=True)
@@ -242,6 +270,143 @@ def lessons_offline(page, site):
     page.eval(f"{T('lesson-clip')}?.close()")
 
 
+CSP = "content-security-policy"
+
+
+def answer(page, path):
+    """What a page of the site gets for a path: its text, its type, and its CSP header, which only
+    the copy sends here (serve.py sends no security headers). Never the browser's own HTTP cache."""
+    return page.eval(f"""fetch({json.dumps(path)}, {{ cache: 'no-store' }}).then(async (r) => ({{ text: await r.text(), status: r.status,
+      csp: r.headers.get('{CSP}'), type: r.headers.get('content-type'), planted: r.headers.get('x-planted') }}),
+      (e) => ({{ failed: String(e) }}))""")
+
+
+def plant(page, cache, path, body, headers):
+    """Puts an answer into Cache Storage, as any script of the site could."""
+    page.eval(f"""caches.open({json.dumps(cache)}).then((c) =>
+      c.put(new URL({json.dumps(path)}, location.origin).href, new Response({json.dumps(body)}, {{ headers: {json.dumps(headers)} }})))""")
+
+
+def restart_worker(page):
+    """Ends the service worker, as a browser does after a while: the next request starts it again."""
+    page.send("ServiceWorker.enable")
+    page.send("ServiceWorker.stopAllWorkers")
+    page.wait(0.5)
+
+
+def not_on_trust(page, site, listing):
+    """The copy is on this device, and the server is on: change what is saved, and ask again."""
+    cache = f"matpilot-files-{listing['version']}"
+    policy = dict(listing["headers"])["Content-Security-Policy"]
+    page.go(BASE + "/docs")
+    real = answer(page, "/program")
+    check("an answer from the copy carries this build's own CSP, and its type by its name",
+          real.get("csp") == policy and real["type"] == "text/html; charset=utf-8", json.dumps(real)[:300])
+    note = next(entry[1] for entry in listing["files"] if entry[0] == "/program.html")
+
+    def alter():
+        plant(page, cache, "/program.html", "<title>altered</title>", {
+            "x-matpilot-hash": note, "content-type": "text/html", "x-planted": "yes", CSP: "default-src *"})
+
+    alter()
+    got = answer(page, "/program")
+    check("a saved page that was changed is not shown: the network answers",
+          got.get("text") == real["text"] and got["csp"] is None and got["planted"] is None, json.dumps(got)[:300])
+    deadline = time.time() + 20
+    while time.time() < deadline and answer(page, "/program").get("csp") is None:
+        page.wait(0.3)
+    got = answer(page, "/program")
+    check("…and it is saved again, and then comes from the copy", got.get("csp") == policy and got["text"] == real["text"])
+
+    alter()
+    site.stop()
+    got = answer(page, "/program")
+    check("with the server off, that page alone fails, and is still not shown", "failed" in got, json.dumps(got)[:300])
+    check("…and another page opens from the copy", answer(page, "/robot").get("csp") == policy and opened(page, "/robot"))
+    site.start()
+
+    page.go(BASE + "/docs")
+    wrong = {**listing, "files": listing["files"] + [["/planted.html", hashlib.sha256(b"planted").hexdigest()[:32], 7]]}
+    plant(page, cache, "/planted.html", "planted", {"x-matpilot-hash": wrong["files"][-1][1], "content-type": "text/html"})
+    plant(page, cache, "/offline-files.json", json.dumps(wrong), {"content-type": "application/json"})
+    restart_worker(page)
+    got = answer(page, "/planted")
+    check("a changed list is not used: a page it names is not shown", got.get("text") != "planted", json.dumps(got)[:200])
+    page.go(BASE + "/docs")
+    page.until(f"{T('offline-button')}?.dataset.kind === 'ready'", timeout=120)
+    got = answer(page, "/program")
+    check("…and as MatPilot opens, the copy is finished again and answers", got.get("csp") == policy and got["text"] == real["text"])
+    check("…without the page that was put there", answer(page, "/planted").get("text") != "planted")
+
+
+def never_asked(page, site):
+    """The copy removed, so this device does not want one: pages planted for it are not shown."""
+    listing = site.list()
+    page.go(BASE + "/docs")
+    body = "<!doctype html><title>planted</title><main>planted</main>"
+    digest = hashlib.sha256(body.encode()).hexdigest()[:32]
+    cache = f"matpilot-files-{listing['version']}"
+    fake = {**listing, "files": [["/program.html", digest, len(body)]]}
+    plant(page, cache, "/program.html", body, {"x-matpilot-hash": digest, "content-type": "text/html"})
+    plant(page, cache, "/offline-files.json", json.dumps(fake), {"content-type": "application/json"})
+    plant(page, cache, "/.done", listing["version"], {})
+    plant(page, "matpilot-offline", "/wanted", "yes", {})
+    restart_worker(page)
+    page.send("Page.navigate", {"url": BASE + "/program"})
+    page.wait(2)
+    check("pages planted on a device that never asked for the copy are not shown",
+          "planted" not in page.eval("document.documentElement.outerHTML"), page.eval("document.title"))
+    page.eval("Promise.all(['matpilot-offline', '" + cache + "'].map((name) => caches.delete(name)))")
+
+
+def run_update(page, site, new):
+    """From an older build's worker and copy to this one's, and back to the older build."""
+    def keep_ready():
+        page.until(f"{T('offline-button')}?.dataset.kind === 'ready'", timeout=300)
+
+    def offline_pages(name, policy):
+        site.stop()
+        failed = [path for path in PAGES if not opened(page, path)]
+        check(f"{name}: with the server off, all {len(PAGES)} pages open", not failed, ", ".join(failed))
+        got = answer(page, "/program")
+        check(f"{name}: its answers are web pages and carry a CSP", (got.get("type") or "").startswith("text/html")
+              and (policy is None or got.get("csp") == policy), json.dumps(got)[:300])
+        script = page.eval("""(async () => { const src = document.querySelector('script[src]').src;
+          return (await fetch(src)).headers.get('content-type'); })()""")
+        check(f"{name}: a script is answered as one", "javascript" in (script or ""), str(script))
+
+    def switch(source, name):
+        old = site.list()["version"]
+        site.replace(source)
+        listing = site.list()
+        site.start()
+        started = time.time()
+        page.go(BASE + "/")
+        page.until(f"{T('offline-button')}?.dataset.kind === 'update'", timeout=300)
+        check(f"{name}: the build is found and saved beside the old copy ({time.time() - started:.0f} s)", True)
+        page.until(f"!!{T('update-notice-reload')}", timeout=10)
+        page.click(T("update-notice-reload"))
+        page.wait(1.5)
+        keep_ready()
+        names = caches(page)
+        check(f"{name}: its copy is kept, and the other's is gone",
+              f"matpilot-files-{listing['version']}" in names and f"matpilot-files-{old}" not in names, json.dumps(names))
+        return listing
+
+    page.go(BASE + "/")
+    page.until(f"!!{T('offline-button')}", timeout=30)
+    open_dialog(page)
+    page.until(f"!!{T('offline-keep')}", timeout=30)
+    press(page, T("offline-keep"))
+    keep_ready()
+    close_dialog(page)
+    offline_pages(f"the older build ({site.list()['version']})", None)
+    listing = switch(new, "the update")
+    offline_pages("the update", dict(listing["headers"])["Content-Security-Policy"])
+    switch(os.environ["E2E_FROM"], "the rollback")
+    offline_pages("the rollback", None)
+
+
 def run(page, site):
     page.go(BASE + "/")
     page.until(f"!!{T('offline-button')}", timeout=30)
@@ -268,6 +433,7 @@ def run(page, site):
     # Every file, the saved list, and the mark that it is finished.
     check("every file of the list is saved", count == len(listing["files"]) + 2, f"{count} entries")
     lessons_online(page, site, listing)
+    not_on_trust(page, site, listing)
 
     # 3. The server switched off: the pages come from the copy.
     site.stop()
@@ -365,6 +531,18 @@ def run(page, site):
     check("then only the newest copy is kept",
           [n for n in names if n.startswith("matpilot-files-")] == [f"matpilot-files-{third_version}"], json.dumps(names))
 
+    # 5c. A deploy that changes only a security header: it reaches the copy as a new version.
+    changed = "default-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: data:; img-src *"
+    _, fourth_version = site.change_header("Content-Security-Policy", changed)
+    page.eval("navigator.serviceWorker.getRegistration().then(r => r.update())")
+    page.until(f"{T('offline-button')}?.dataset.kind === 'update'", timeout=120)
+    page.go(BASE + "/")
+    page.wait(1.5)
+    page.until(f"{T('offline-button')}?.dataset.kind === 'ready'", timeout=60)
+    got = answer(page, "/program")
+    check("a deploy that changes only a security header is a new version, and the copy answers with it",
+          got.get("csp") == changed and f"matpilot-files-{fourth_version}" in caches(page), json.dumps(got.get("csp")))
+
     # 6. Remove the copy.
     page.until(f"{T('offline-button')}?.dataset.kind === 'ready'", timeout=30)
     open_dialog(page)
@@ -373,13 +551,15 @@ def run(page, site):
     names = caches(page)
     check("Remove the copy takes every saved file away", not any(n.startswith("matpilot-files-") for n in names),
           json.dumps(names))
+    never_asked(page, site)
 
 
 def main():
     chrome = os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome")
     port = int(os.environ.get("E2E_PORT", "9365"))
     profile = tempfile.mkdtemp(prefix="offline-e2e-")
-    site = Site(OUT)
+    older = os.environ.get("E2E_FROM")
+    site = Site(older or OUT)
     site.start()
     browser = subprocess.Popen([chrome, "--headless=new", f"--remote-debugging-port={port}", f"--user-data-dir={profile}",
                                 "--no-first-run", "--no-sandbox", "--hide-scrollbars", "--use-angle=swiftshader",
@@ -387,7 +567,7 @@ def main():
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         page = dp.open_page(port)
-        run(page, site)
+        run_update(page, site, OUT) if older else run(page, site)
     finally:
         dp.stop_browser(browser)
         site.stop()

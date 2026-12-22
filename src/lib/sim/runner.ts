@@ -22,6 +22,7 @@ import {
 } from './engine';
 import { place } from '../geometry/rect';
 import { drawDrift, type DriftInput, type DriftModel } from './drift';
+import { RunOutput, shorten } from './output';
 import { PYBRICKS_FILES, STEPS_MODULE, simModule } from './pybricks';
 import { isStepMarkerLine } from '../blocks/steps';
 import {
@@ -196,12 +197,20 @@ export interface SensorReading {
 
 /** The most steps a run keeps (`stepsCut` says when it had more), as printed lines are capped. */
 export const MAX_STEPS = 20_000;
+/** The most characters of the variables' names and values its steps keep, all together. */
+const MAX_STEPS_TEXT = 4_000_000;
 /** The most sensor readings a run keeps. */
 export const MAX_READINGS = 20_000;
+/** The most characters of a name or value in a step, a reading, a part or a missing sensor. */
+const MAX_NAME = 200;
+/** The most parts of one `multitask`, and the most missing sensors, a run keeps. */
+const MAX_NAMES = 100;
 
 export interface SimResult {
   readonly frames: readonly Frame[];
   readonly events: readonly SimEvent[];
+  /** Only when it is true: `events` leaves out some of what the run printed or did (./output.ts). */
+  readonly outputCut?: boolean;
   readonly end: SimEnd;
   /** Virtual time when it ended, ms. */
   readonly timeMs: number;
@@ -230,7 +239,7 @@ export interface SimResult {
   } | null;
   /** Only when the run's files carry markers (ADR 0028): its steps, the first MAX_STEPS. */
   readonly steps?: readonly RunStep[];
-  /** With `steps`: true when the run had more than MAX_STEPS. */
+  /** With `steps`: true when the run had more than MAX_STEPS (or MAX_STEPS_TEXT). */
   readonly stepsCut?: boolean;
   /** With `steps`: each sensor's reading when it changed, the first MAX_READINGS. */
   readonly readings?: readonly SensorReading[];
@@ -238,14 +247,22 @@ export interface SimResult {
   readonly drift?: DriftModel;
 }
 
-/** MicroPython's loader (@micropython/micropython-webassembly-pyscript). */
-export type LoadMicroPython = (options: {
-  url?: string;
-  heapsize?: number;
-  stdout?: (line: string) => void;
-  stderr?: (line: string) => void;
-  linebuffer?: boolean;
-}) => Promise<{
+type Printed<Lines extends boolean, Text> = {
+  linebuffer: Lines;
+  stdout?: (printed: Text) => void;
+  stderr?: (printed: Text) => void;
+};
+
+/**
+ * MicroPython's loader (@micropython/micropython-webassembly-pyscript). With `linebuffer: false`
+ * it hands over each byte as it is printed; with `true` it keeps a line however long it gets
+ * (micropython.mjs 1.29.0-6, `loadMicroPython`).
+ */
+export type LoadMicroPython = (
+  options: { url?: string; heapsize?: number } & (
+    Printed<false, Uint8Array> | Printed<true, string>
+  ),
+) => Promise<{
   FS: {
     mkdir(path: string): void;
     writeFile(path: string, data: string): void;
@@ -275,9 +292,6 @@ export function readTraceback(text: string): {
   }
   return { message, file, line };
 }
-
-/** The most printed lines a run keeps (the page shows the last few hundred of them). */
-export const MAX_PRINTED = 20_000;
 
 /**
  * A robot that shares the mat with other robots, each running its own program on its own hub
@@ -365,13 +379,20 @@ export interface ProgramRun {
   result(): SimResult;
 }
 
-const asPort = (value: unknown) => String(value) as PortName;
+/** A name from Python, short: a port, a sensor's kind, a variable, a part. */
+const asName = (value: unknown) => shorten(String(value), MAX_NAME);
+const asPort = (value: unknown) => asName(value) as PortName;
 const asBool = (value: unknown) => value === true || value === 1;
 
 export interface RunOptions {
   readonly wasmUrl?: string;
   /** The physics engine, loaded and initialised, for objects the robot can push (ADR 0020). */
   readonly loadRapier?: () => Promise<Rapier>;
+  /**
+   * Called once, when everything the run needs is loaded and nothing of the program has run yet:
+   * where the worker closes itself off (./lockdown.ts).
+   */
+  readonly beforeStart?: () => void;
 }
 
 export async function runProgram(
@@ -380,6 +401,7 @@ export async function runProgram(
   options: RunOptions = {},
 ): Promise<SimResult> {
   const run = await startProgram(load, input, options);
+  options.beforeStart?.();
   run.start();
   return run.result();
 }
@@ -452,10 +474,14 @@ export async function startProgram(
     physics,
     drift,
   );
-  const events: SimEvent[] = [];
-  const errors: string[] = [];
+  const output = new RunOutput(() => sim.time);
   const sensors = new Map<string, string>();
-  const sensorsMissing = new Set<string>();
+  const missing = new Set<string>();
+  const sensorsMissing = {
+    add: (what: string) => {
+      if (missing.size < MAX_NAMES) missing.add(shorten(what, MAX_NAME));
+    },
+  };
   const KIND_NAME: Record<string, string> = {
     color: 'colour',
     distance: 'distance',
@@ -497,7 +523,6 @@ export async function startProgram(
   const controllerNow = () =>
     stateAt(input.controller ?? [], connectedAt === null ? 0 : sim.time - connectedAt);
   let programDrive: SimResult['programDrive'] = null;
-  let printed = 0;
   const ports = new Set<PortName>();
   // In a team: the reads in this round so far (TEAM_READS_PER_ROUND).
   let roundReads = 0;
@@ -510,6 +535,7 @@ export async function startProgram(
   // Its marker lines are only a marker call; no line of a plain program is.
   const stepping = input.files.some((file) => file.code.split('\n').some(isStepMarkerLine));
   const steps: RunStep[] = [];
+  let stepsText = 0;
   let stepsCut = false;
   const readings: SensorReading[] = [];
   const lastReadings = new Map<string, SensorReading['value']>();
@@ -519,39 +545,26 @@ export async function startProgram(
     if (lastReadings.has(key) && lastReadings.get(key) === value) return;
     lastReadings.set(key, value);
     if (readings.length < MAX_READINGS) {
-      readings.push({ timeMs: sim.time, port: String(port), kind, value });
+      readings.push({ timeMs: sim.time, port: asName(port), kind: asName(kind), value });
     }
   };
   /** A value from Python: None comes as undefined or null. */
   const stepValue = (value: unknown): SensorReading['value'] =>
-    typeof value === 'number' || typeof value === 'string' || typeof value === 'boolean'
+    typeof value === 'number' || typeof value === 'boolean'
       ? value
       : value === null || value === undefined
         ? null
-        : String(value);
+        : asName(value);
 
   const mp = await load({
     ...(options.wasmUrl ? { url: options.wasmUrl } : {}),
     heapsize: 8 * 1024 * 1024,
-    linebuffer: true,
-    stdout: (line) => {
-      // A run keeps at most MAX_PRINTED lines: a loop that prints fast would otherwise fill
-      // memory (and the message to the page) before the watchdog stops it.
-      printed += 1;
-      if (printed <= MAX_PRINTED) events.push({ t: sim.time, kind: 'print', text: line });
-      else if (printed === MAX_PRINTED + 1) {
-        events.push({
-          t: sim.time,
-          kind: 'print',
-          text: `… more printed lines are left out (a run keeps ${MAX_PRINTED}).`,
-        });
-      }
-    },
-    stderr: (line) => errors.push(line),
+    linebuffer: false,
+    stdout: output.print,
+    // An error of the program's is raised by runPython, with its traceback.
+    stderr: () => undefined,
   });
 
-  const hubEvent = (kind: SimEvent['kind'], text: string) =>
-    events.push({ t: sim.time, kind, text });
   /** The run's `multitask`s, by the number the simulated pybricks gives each. */
   const taskGroups = new Map<number, { race: boolean; start: number; tasks: TaskSpan[] }>();
   /** Whether the mat can stall this motor; if not, the run stops and says why. */
@@ -619,10 +632,15 @@ export async function startProgram(
       );
     },
     radio_broadcast: (channel: unknown, data: unknown) =>
-      team?.radio.broadcast(Number(channel), data ? String(data) : null, sim.time),
+      team?.radio.broadcast(
+        Number(channel),
+        // A message is 26 bytes at most (./pybricks.ts, MESSAGING), written as hex digits.
+        data ? String(data).slice(0, MAX_NAME) : null,
+        sim.time,
+      ),
     radio_observe: (channel: unknown) => team?.radio.observe(Number(channel), sim.time) ?? '',
     unsupported: (what: unknown) => {
-      unsupported = String(what);
+      unsupported = shorten(String(what));
     },
     motor_new: (port: unknown, counterclockwise: unknown) => {
       ports.add(asPort(port));
@@ -718,15 +736,14 @@ export async function startProgram(
       noteReading(port, what === 'travel' ? 'distance' : String(what), value);
       return value;
     },
-    hub_event: (kind: unknown, text: unknown) =>
-      hubEvent(String(kind) as SimEvent['kind'], String(text)),
+    hub_event: (kind: unknown, text: unknown) => output.hubEvent(String(kind), String(text)),
     // A part of a `multitask` began ('start', the group, its parts' names, race) or ended
     // ('end', the group, the part's place, 'done' or 'cut').
     task_event: (what: unknown, group: unknown, a: unknown, b: unknown) => {
       const id = Number(group);
       if (what === 'start') {
         if (taskGroups.size >= MAX_TASK_GROUPS) return;
-        const names = String(a).split(',').filter(Boolean);
+        const names = String(a).split(',', MAX_NAMES).filter(Boolean).map(asName);
         taskGroups.set(id, {
           race: b === true || b === 'True' || b === 1,
           start: sim.time,
@@ -748,18 +765,21 @@ export async function startProgram(
     // A step of the marked copy (ADR 0028): its number, its part, then each variable that
     // changed and its value. False once the run keeps no more, so the program stops noting.
     step: (n: unknown, part: unknown, ...changed: unknown[]) => {
-      if (steps.length >= MAX_STEPS) {
+      if (steps.length >= MAX_STEPS || stepsText > MAX_STEPS_TEXT) {
         stepsCut = true;
         return false;
       }
       const variables: Record<string, SensorReading['value']> = {};
       for (let i = 0; i + 1 < changed.length; i += 2) {
-        variables[String(changed[i])] = stepValue(changed[i + 1]);
+        const name = asName(changed[i]);
+        const value = stepValue(changed[i + 1]);
+        variables[name] = value;
+        stepsText += name.length + String(value).length;
       }
       steps.push({
         n: Number(n),
         timeMs: sim.time,
-        part: part === null || part === undefined ? null : String(part),
+        part: part === null || part === undefined ? null : asName(part),
         ...(changed.length > 0 ? { variables } : {}),
       });
       return true;
@@ -789,9 +809,10 @@ export async function startProgram(
   let end: SimEnd = { reason: 'finished' };
   const failed = (error: unknown) => {
     const text = error instanceof Error ? error.message : String(error);
+    const { message, file, line } = readTraceback(text);
     end = /SystemExit/.test(text)
       ? { reason: 'finished' }
-      : { reason: 'error', ...readTraceback(text) };
+      : { reason: 'error', message: shorten(message), file: file && asName(file), line };
   };
   let step: (() => boolean) | null = null;
   return {
@@ -861,11 +882,12 @@ export async function startProgram(
       pushable?.free();
       return {
         frames: sim.frames,
-        events,
+        events: output.events,
+        ...(output.cut ? { outputCut: true } : {}),
         ...(taskGroups.size > 0 ? { tasks: [...taskGroups.values()] } : {}),
         end,
         timeMs: sim.time,
-        sensorsMissing: [...sensorsMissing],
+        sensorsMissing: [...missing],
         wallContacts: [...sim.wallContacts],
         physics: physics
           ? {
