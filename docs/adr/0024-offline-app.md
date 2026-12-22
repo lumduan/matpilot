@@ -146,7 +146,9 @@
     worker cannot leave it broken, while deleting it would throw away what the person fetched on
     purpose (136.5 MB for every clip in English), which takes the internet to fetch again; the
     clips' own **Remove** and
-    **Remove all** still delete them. "Remove the copy" and a new build's clean-up already
+    **Remove all** still delete them. (➡️ The check of each saved file's bytes as it is read was
+    built on 2026-12-22, ADR 0030 D8: until then only its noted hash and its size were compared.)
+    "Remove the copy" and a new build's clean-up already
     deleted only `matpilot-files-…`; they now use the same `isCopyCache`, which
     `src/lib/offline/files.test.ts` and `src/lib/learn/lessons/saved.test.ts` hold to that. To
     revert: in the way back, delete every `matpilot-` cache as first written.

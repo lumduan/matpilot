@@ -137,6 +137,11 @@ rules it out.
     watch of [ADR 0031](0031-learners-and-keeping-work.md)); a save the browser would not keep (its
     storage full or turned off) is said by the one notice of work not kept (`keep.ts`, "a lesson
     clip"), and nothing half saved is left.
+  - ➡️ **Since 2026-12-22 a saved clip's bytes are hashed each time it is opened** and must be the
+    list's. Before, only the hash noted beside each file and its length were compared as it was
+    read, so a file changed on the device after it was saved would have played. A changed file is
+    not played: it is removed, the clip is no longer called saved in that language, it plays from
+    the site when there is internet, and it can be saved again.
   - A saved clip plays from its copy, read from the cache and played from `blob:` addresses (D10),
     with or without the internet. Without the internet a clip not saved says "This clip needs the
     internet: it is not saved on this device." ➡️ Since ~19:00, a clip saved in the other language
