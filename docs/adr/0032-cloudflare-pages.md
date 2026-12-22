@@ -8,7 +8,8 @@
   ➡️ Its open point 2 was then built the same day for the lesson clips: a clip is kept on the
   device on request, by the page, not the service worker (ADR 0030 D8, the maintainer's). For the
   long videos on YouTube the question stays open.
-  ➡️ **Switched 2026-12-15, 21:30 ICT:** matpilot.org is served by Pages (D4 step 2).
+  ➡️ **Switched 2026-12-15, 21:30 ICT:** matpilot.org is served by Pages (D4 step 2). The move was
+  finished on 2026-12-22, when the tunnel's hostname was deleted (D4 step 4).
   ➡️ **Amended 2026-12-17, D6:** a dev site, https://dev.matpilot.pages.dev, comes before
   production; the maintainer chose it ("เอาแบบนี้", "this way"), and no dev site by IP.
 - Date: 2026-12-15
@@ -161,7 +162,16 @@ for a page that is not there. The e2e checks run against the preview link before
    ➡️ until 2026-12-22.
    After that it is the test copy on the home network only (192.168.1.13:3301), or it stops.
    Review item H2's way A (a restart policy and a health check) then matters only for that copy.
-   ➡️ **Waiting for the maintainer's dashboard step** (written 2026-12-21; nothing was changed by
+   ➡️ **Done 2026-12-22, 14:36 ICT, by the maintainer in the dashboard:** the tunnel no longer has
+   the `matpilot.org` hostname, nor a second one that also led to VM 103's copy, whose DNS record
+   went with it. Checked from the home server afterwards: the tunnel's other hostnames are
+   unchanged, the second name no longer resolves, and matpilot.org answers with the build Pages
+   deployed, not VM 103's. VM 103's `preview` stays, as the maintainer chose the same day, on the
+   home network only (http://192.168.1.13:3301): the test copy, and the one the lesson clips are
+   recorded from. **The way back to VM 103 is over**; a bad deploy is taken back by Pages' own
+   rollback, or a revert merged to `main`. The list as it was written, kept as history:
+
+   ~~Waiting for the maintainer's dashboard step~~ (written 2026-12-21; nothing was changed by
    an agent). On or after 2026-12-22:
    1. Cloudflare Zero Trust › Networks › Tunnels › the tunnel to VM 103 › Public hostnames:
       delete the `matpilot.org` hostname. Keep the tunnel, and `cloudflared` on the Proxmox host,
@@ -326,8 +336,9 @@ D16 for made levels ([ADR 0034](0034-links-to-our-own-videos.md)).
    ➡️ Not yet done as a step on 2026-12-21 (the week ends 2026-12-22).
    ➡️ Checked 2026-12-21: the documents' half is done (the README's "Where the site lives",
    `docs/architecture.md`'s opening, the roadmap's opening and `CLAUDE.md`'s `src/lib/hosting/`
-   all say Pages, `main` to matpilot.org and `dev` to the dev site). The home server's half is
-   **waiting for the maintainer's dashboard step**: D4 step 4's list.
+   all say Pages, `main` to matpilot.org and `dev` to the dev site). ~~The home server's half is
+   waiting for the maintainer's dashboard step.~~
+   ➡️ **Done 2026-12-22:** the home server's half too (D4 step 4).
 7. D6, the dev site (2026-12-17):
    - CI deploys a push to `dev` to https://dev.matpilot.pages.dev;
    - the branch `dev` is made from `main`;
