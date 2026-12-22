@@ -28,6 +28,10 @@
     next: 0,
     pausing: true,
     timer: null,
+    /** How long the hub takes to answer START, ms; the program runs meanwhile. */
+    startAnswerMs: 0,
+    /** Writes the browser refused: one at a time, and none once disconnected. */
+    refused: 0,
     /** What the program prints first, as its own output. */
     hello: 'Hello from the program',
   };
@@ -37,6 +41,7 @@
     constructor() {
       super();
       this.value = null;
+      this.busy = false;
     }
     async readValue() {
       throw new Error('not readable');
@@ -50,9 +55,22 @@
           ? data
           : data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength),
       );
+      if (this.busy || !device.gatt.connected) {
+        hub.refused += 1;
+        const why = this.busy
+          ? 'GATT operation already in progress.'
+          : 'GATT Server is disconnected.';
+        throw Object.assign(new Error(why), { name: 'NetworkError' });
+      }
+      this.busy = true;
       hub.writes.push([...bytes]);
       await new Promise((resolve) => setTimeout(resolve, 2));
       handle(bytes);
+      const starts = bytes[0] === 0x01 && bytes[1] !== 128;
+      if (starts && hub.startAnswerMs > 0) {
+        await new Promise((resolve) => setTimeout(resolve, hub.startAnswerMs));
+      }
+      this.busy = false;
     }
     notify(bytes) {
       this.value = new DataView(bytes.buffer);
@@ -211,6 +229,7 @@
       };
     },
   };
+  hub.linked = () => device.gatt.connected;
   Object.defineProperty(navigator, 'bluetooth', {
     configurable: true,
     get: () => ({ requestDevice: async () => device, getAvailability: async () => true }),

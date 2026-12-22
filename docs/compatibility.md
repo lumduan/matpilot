@@ -1542,6 +1542,19 @@ before it. Note the browser, the OS, the floor and the paper.
     it, not red or none? Try the green card face up on its own too, and note the paper (on the
     screen a colour is exact).
 
+### Checks 81 and 82: leaving a page while a program runs (milestone 3)
+
+[ADR 0007](adr/0007-ble-transport-writes.md), amendment "leaving a page" (2026-12-22). The robot
+stands with its wheels off the table, connected over Bluetooth.
+
+81. **Closing the calibration dialog.** On the Robots page, open the calibration helper, connect, and
+    run the turns. In the middle of them close the dialog: does the robot stop at once? Again, and
+    close it in the moment after pressing Run, before the wheels move: do they stay still, or stop
+    at once? Then open the dialog and connect again: does the link hold?
+82. **Going to another page.** On the Blocks page, run a program that drives for a long time, and
+    press **Mats** in the top bar while it drives: does the robot stop at once? Again, just after
+    pressing Run. Then go back to Blocks and connect again: does the link hold, and does Run work?
+
 ### Mats results
 
 | Date       | Browser    | OS         | Mat                                             | Result                                                       |

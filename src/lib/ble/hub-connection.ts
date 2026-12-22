@@ -7,7 +7,7 @@
  *
  * Safety rules (ADR 0007):
  * - GATT operations run one at a time, in order.
- * - disconnect() and dispose() send STOP before disconnecting when a program runs.
+ * - disconnect(), leave() and dispose() send STOP before disconnecting when a program runs.
  * - A lost connection cannot stop the program: the firmware stops programs only on the stop
  *   command, the stop button, or shutdown, never on a disconnect. The UI says so.
  *
@@ -64,6 +64,7 @@ import {
 } from './errors';
 import { phrase } from '../i18n/phrase';
 import { createHubRequestOptions } from './hub-probe';
+import { hubsLetGo, lettingGo } from './letting-go';
 import { classifyRequestPortError, describeUsbError, usbUnavailableError } from '../usb/errors';
 import {
   READ,
@@ -268,6 +269,11 @@ const USB_PROTOCOL_MINOR = 6;
 
 /** How long disconnect() waits for STOP to be acknowledged before disconnecting anyway. */
 export const STOP_BEFORE_DISCONNECT_TIMEOUT_MS = 1500;
+/**
+ * How long leave() waits for it. Nobody watches it wait, and on a poor link the hub may answer the
+ * write before STOP late: a link cut before STOP is out leaves the robot driving.
+ */
+export const STOP_BEFORE_LEAVING_TIMEOUT_MS = 8000;
 
 type Listener<T> = (value: T) => void;
 
@@ -311,6 +317,8 @@ export class HubConnection {
   #attempt = 0;
   /** Stop was pressed while run() was sending a program: run() sends nothing more. */
   #stopRequested = false;
+  /** leave() is letting the hub go: nothing may start on it any more. */
+  #leaving = false;
   /** Serialises writes to the hub. */
   #queue: Promise<unknown> = Promise.resolve();
   /** Re-checked after every notification and on disconnect (see #waitFor). */
@@ -393,6 +401,8 @@ export class HubConnection {
       );
       return;
     }
+    // A page that is gone may still be letting this hub go; its end would cut this link too.
+    await hubsLetGo();
     if (attempt !== this.#attempt) return;
 
     const deviceName = normalizeName(device.name);
@@ -508,6 +518,7 @@ export class HubConnection {
       );
       return;
     }
+    await hubsLetGo();
     if (attempt !== this.#attempt) return;
     this.#setLink({ status: 'connecting', deviceName: null });
 
@@ -603,7 +614,7 @@ export class HubConnection {
   /** run() (`start`) or upload(): one write at a time, and nothing more once Stop is pressed. */
   async #send(program: Uint8Array, start: boolean): Promise<UploadResult> {
     const link = this.#snapshot.link;
-    if (link.status !== 'ready' || !this.#connected())
+    if (link.status !== 'ready' || !this.#connected() || this.#leaving)
       return { ok: false, error: { kind: 'not-connected' } };
     if (this.#snapshot.program.phase !== 'idle' || this.#snapshot.flags.userProgramRunning) {
       return { ok: false, error: { kind: 'busy' } };
@@ -611,7 +622,11 @@ export class HubConnection {
     // A REPL session (live device values) gives way to the user's program.
     if (this.#snapshot.repl.phase !== 'off' || this.#snapshot.flags.programRunning) {
       if (!(await this.#endRepl())) return { ok: false, error: { kind: 'busy' } };
-      if (this.#snapshot.link.status !== 'ready' || this.#snapshot.program.phase !== 'idle') {
+      if (
+        this.#snapshot.link.status !== 'ready' ||
+        this.#snapshot.program.phase !== 'idle' ||
+        this.#leaving
+      ) {
         return { ok: false, error: { kind: 'busy' } };
       }
     }
@@ -704,7 +719,7 @@ export class HubConnection {
    */
   async runInRepl(source: string): Promise<ReplResult> {
     const link = this.#snapshot.link;
-    if (link.status !== 'ready' || !this.#connected())
+    if (link.status !== 'ready' || !this.#connected() || this.#leaving)
       return { ok: false, error: { kind: 'not-connected' } };
     if (!link.hub.supportsRepl) return { ok: false, error: { kind: 'unsupported' } };
     if (
@@ -809,12 +824,12 @@ export class HubConnection {
     return this.#endRepl();
   }
 
-  /** Stops a running program (best effort, bounded wait), then disconnects. */
-  async disconnect(): Promise<void> {
+  /** Stops a running program (best effort, waits `stopWithinMs` at most), then disconnects. */
+  async disconnect(stopWithinMs = STOP_BEFORE_DISCONNECT_TIMEOUT_MS): Promise<void> {
     const device = this.#device;
     const usb = this.#usb;
     if (!device && !usb) return;
-    await this.#stopIfRunning();
+    await this.#stopIfRunning(stopWithinMs);
     if (this.#device !== device || this.#usb !== usb) return;
     const programWasRunning = this.#snapshot.flags.userProgramRunning;
     this.#attempt++;
@@ -836,12 +851,34 @@ export class HubConnection {
     await closing;
   }
 
-  /** For page unload or unmount: stop (best effort, not awaited for long) and release. */
+  /**
+   * The page or dialog that owns this connection goes away while the site stays open. A connection
+   * still being made is given up, and a hub picked afterwards is not taken. Otherwise it is
+   * disconnect(): STOP waits its turn behind the write in flight, since a browser may refuse a
+   * second one, and only then is the link cut (8 s at most); meanwhile nothing more starts, and the next page's
+   * connection waits (./letting-go.ts). Never rejects.
+   */
+  async leave(): Promise<void> {
+    if (!this.#connected()) {
+      this.dispose();
+      return;
+    }
+    this.#leaving = true;
+    const gone = this.disconnect(STOP_BEFORE_LEAVING_TIMEOUT_MS).finally(() => {
+      this.#leaving = false;
+    });
+    lettingGo(gone);
+    await gone;
+  }
+
+  /**
+   * For a tab that closes (`pagehide`), where nothing can be waited for: STOP is sent at once, best
+   * effort, and the hub let go. A page the rest of the site outlives calls leave() instead.
+   */
   dispose(): void {
     const device = this.#device;
     const usb = this.#usb;
-    // A program the hub has started but not yet reported running counts too.
-    const running = this.#snapshot.flags.programRunning || this.#snapshot.program.phase !== 'idle';
+    const running = this.#mayBeRunning();
     this.#stopRequested = true;
     if (this.#control && running) {
       void this.#control
@@ -957,13 +994,19 @@ export class HubConnection {
     this.#replTail = text.slice(-REPL_TAIL_CHARS);
   }
 
-  async #stopIfRunning(): Promise<void> {
-    const running = this.#snapshot.flags.programRunning || this.#snapshot.program.phase !== 'idle';
-    if (!running || !this.#connected()) return;
-    await Promise.race([
-      this.stop(),
-      new Promise((resolve) => setTimeout(resolve, STOP_BEFORE_DISCONNECT_TIMEOUT_MS)),
-    ]);
+  /** A program or the REPL runs, or was started and the hub has not reported it running yet. */
+  #mayBeRunning(): boolean {
+    const { flags, program, repl } = this.#snapshot;
+    return (
+      flags.programRunning ||
+      program.phase !== 'idle' ||
+      (repl.phase !== 'off' && this.#replStartSent)
+    );
+  }
+
+  async #stopIfRunning(withinMs: number): Promise<void> {
+    if (!this.#mayBeRunning() || !this.#connected()) return;
+    await Promise.race([this.stop(), new Promise((resolve) => setTimeout(resolve, withinMs))]);
   }
 
   #connected(): boolean {
