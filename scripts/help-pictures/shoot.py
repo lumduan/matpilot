@@ -8,14 +8,11 @@ Usage: shoot.py http://127.0.0.1:3399 /path/to/out [only]   (CHROME names the br
 a group's name or a block type, as the gallery's ?only=)
 """
 import base64
-import json
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
-import time
-import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "docs-pictures"))
@@ -34,14 +31,7 @@ def main():
                                 "--no-first-run", "--no-sandbox", "--hide-scrollbars", "about:blank"],
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
-        for _ in range(100):
-            try:
-                urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version", timeout=2)
-                break
-            except OSError:
-                time.sleep(0.1)
-        request = urllib.request.Request(f"http://127.0.0.1:{port}/json/new?about:blank", method="PUT")
-        page = dp.Page(json.loads(urllib.request.urlopen(request, timeout=10).read())["webSocketDebuggerUrl"])
+        page = dp.open_page(port)
         page.send("Emulation.setDeviceMetricsOverride", {"width": 1200, "height": 900, "deviceScaleFactor": 1, "mobile": False})
         # docs_pictures.Page asks for less motion, which draws every picture still: ask for motion
         # (REDUCED=1 keeps it, to see the still pictures).
@@ -65,8 +55,7 @@ def main():
         if errors:
             print("errors:", "; ".join(errors[:3]))
     finally:
-        browser.terminate()
-        browser.wait(timeout=10)
+        dp.stop_browser(browser)
         shutil.rmtree(profile, ignore_errors=True)
 
 

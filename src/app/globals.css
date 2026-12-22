@@ -1834,12 +1834,17 @@ code {
   gap: 0.35rem;
 }
 
-/* Undo and redo float over the top right of the blocks, large enough for small fingers. */
+/*
+ * Undo and redo float over the top right of the blocks, large enough for small fingers. Above
+ * Blockly's scrollbars (z-index 20 in Blockly 13): the workspace's runs down its right edge, 15 px
+ * wide and 25 px on a touch screen, and covered Redo's right side there (2026-12-21). Below
+ * Blockly's flyout (25), so the blocks a category opens lie over them, as before.
+ */
 .history-buttons {
   position: absolute;
   top: 0.6rem;
   right: 0.75rem;
-  z-index: 5;
+  z-index: 21;
   display: flex;
   gap: 0.4rem;
 }
@@ -8417,12 +8422,15 @@ g.mp-step-count text {
    above the Python when it opens under the blocks. When it opens beside them, the blocks are so
    narrow that side by side the buttons reached over the level's own blocks (where-5's "drive to"):
    there they stand one above the other, in the strip beside the zoom buttons. Above Blockly's
-   flyout (its z-index is 20), so a long block of the level's never hides them. */
+   flyout (its z-index is 25 in Blockly 13), so a long block of the level's never hides them, and
+   above the flyout's scrollbar (30): a level's long blocks make the flyout reach under them (at
+   768 px with the Python open, where-5's ran to 636 px), and its scrollbar covered Redo
+   (2026-12-21). Below Blockly's toolbox (70) and its menus. */
 .learn-blocks .learn-history {
   top: auto;
   right: 6.5rem;
   bottom: 1.75rem;
-  z-index: 25;
+  z-index: 31;
 }
 
 @media (max-width: 899px) {

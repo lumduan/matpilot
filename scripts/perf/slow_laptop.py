@@ -8,14 +8,12 @@ WebAssembly it downloaded. A maintainer's measurement, not a pass/fail test.
 Usage: slow_laptop.py http://127.0.0.1:3399 [rate ...]   (rates default to 1 4 6; CHROME names
 the browser)
 """
-import json
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
 import time
-import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "docs-pictures"))
@@ -48,14 +46,7 @@ def browser(port, profile):
                                 "--no-first-run", "--no-sandbox", "--hide-scrollbars", "--use-angle=swiftshader",
                                 "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "about:blank"],
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    for _ in range(100):
-        try:
-            urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version", timeout=2)
-            break
-        except OSError:
-            time.sleep(0.1)
-    request = urllib.request.Request(f"http://127.0.0.1:{port}/json/new?about:blank", method="PUT")
-    page = dp.Page(json.loads(urllib.request.urlopen(request, timeout=10).read())["webSocketDebuggerUrl"])
+    page = dp.open_page(port)
     # A slowed page can keep the main thread busy past the helper's 60 s socket wait.
     waited = page.wait
 
@@ -95,8 +86,7 @@ def measure(rate, path, ready, extra=None):
             result.update(extra(page))
         return result
     finally:
-        process.terminate()
-        process.wait(timeout=10)
+        dp.stop_browser(process)
         shutil.rmtree(profile, ignore_errors=True)
 
 
@@ -129,8 +119,7 @@ def next_level(rate):
         page.until(ready, timeout=300)
         return time.time() - started
     finally:
-        process.terminate()
-        process.wait(timeout=10)
+        dp.stop_browser(process)
         shutil.rmtree(profile, ignore_errors=True)
 
 

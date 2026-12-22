@@ -22,7 +22,6 @@ import subprocess
 import sys
 import tempfile
 import time
-import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "docs-pictures"))
@@ -81,7 +80,31 @@ def size(page, width, height, touch):
                                                           {"name": "prefers-reduced-motion", "value": "reduce"}]})
 
 
+# Two animation frames: whatever changed before (a scroll, a block moved) has been drawn.
+FRAMES = "new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done(true))))"
+# How long the page takes to draw two frames, in ms.
+TWO_FRAMES_MS = ("(async () => { const start = performance.now();"
+                 f" await {FRAMES}; return performance.now() - start; }})()")
+
+
+def quiet(page, timeout=30):
+    """Waits until the page draws two frames in under 250 ms, three times running: it is no longer
+    busy starting (its 3D view, MicroPython, its words), so a tap's end reaches Blockly well within
+    the 750 ms after which Blockly 13 takes a touch for a long press (`Touch.longStart`)."""
+    end = time.time() + timeout
+    fast = 0
+    while time.time() < end:
+        fast = fast + 1 if page.eval(TWO_FRAMES_MS) < 250 else 0
+        if fast >= 3:
+            return
+    print("  (the page was still busy after 30 s; tapping anyway)")
+
+
 def tap(page, x, y, hold=0.06):
+    # Still busy starting, the page handled a 60 ms tap's end 0.9 to 1.7 s after its start (the
+    # CPU slowed 6x, 2026-12-22): a long press to Blockly, so no card showed. Under load that
+    # was "phone in Thai: the card shows" failing. Every tap waits until the page is quiet.
+    quiet(page)
     point = [{"x": x, "y": y, "radiusX": 3, "radiusY": 3, "force": 1}]
     page.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": point})
     held = 0.0
@@ -125,7 +148,7 @@ def inside(box, view):
     return box[0] >= -0.5 and box[1] >= -0.5 and box[0] + box[2] <= view[0] + 0.5 and box[1] + box[3] <= view[1] + 0.5
 
 
-def sheet_after(page, timeout=3.0):
+def sheet_after(page, timeout=15.0):
     end = time.time() + timeout
     while time.time() < end:
         if page.eval(SHEET):
@@ -154,9 +177,27 @@ def open_level(page, base):
 
 
 def show_editor(page):
-    """On a phone the blocks are below the 3D view and the buttons: scroll them into the window."""
+    """On a phone the blocks are below the 3D view and the buttons: scroll them into the window,
+    and wait until the toolbox's blocks stay put, so a tap is aimed at where they are."""
     page.eval("document.querySelector('.injectionDiv')?.scrollIntoView({ block: 'center' })")
     page.wait(0.5)
+    steady(page)
+
+
+def steady(page, timeout=30):
+    """Waits until the page shows its words in its language and the toolbox's blocks are where
+    they were two frames before."""
+    page.until("!document.documentElement.hasAttribute('data-words-wait')", timeout)
+    end = time.time() + timeout
+    before = None
+    while time.time() < end:
+        page.eval(FRAMES)
+        now = page.eval(f"JSON.stringify({SHAPES}('toolbox').map(b => b.map(Math.round)))")
+        if now == before and now != "[]":
+            return
+        before = now
+        page.wait(0.2)
+    raise TimeoutError("the toolbox's blocks did not stay put")
 
 
 def seed(page):
@@ -166,12 +207,29 @@ def seed(page):
     page.eval(f"localStorage.setItem('{KEY}', {json.dumps(json.dumps({'levels': levels}))})")
 
 
+# Notes on every page this tab opens whether the one-time tip has shown at all: it shows from
+# 1.5 s to 8.5 s after the editor starts (sheet.ts), and a look at one moment, after the waits
+# before a tap, could fall outside that (2026-12-22).
+HINT_WATCH = """(() => { window.__hintSeen = false;
+  new MutationObserver(() => { if (document.querySelector('[data-testid=block-help-hint]')) window.__hintSeen = true; })
+    .observe(document, { childList: true, subtree: true }); })()"""
+
+
+def hint_seen(page, timeout):
+    try:
+        page.until("window.__hintSeen === true", timeout)
+    except TimeoutError:
+        pass
+    return page.eval("window.__hintSeen === true")
+
+
 def phone(page):
+    page.send("Page.addScriptToEvaluateOnNewDocument", {"source": HINT_WATCH})
     size(page, 390, 844, True)
     open_level(page, BASE)
-    page.wait(1.2)
-    check("phone: the one-time tip shows on the first visit", page.eval("!!document.querySelector('[data-testid=block-help-hint]')"))
-    page.shot().save(os.path.join(SHOTS, "phone-hint.png"))
+    check("phone: the one-time tip shows on the first visit", hint_seen(page, 15))
+    if page.eval("!!document.querySelector('[data-testid=block-help-hint]')"):
+        page.shot().save(os.path.join(SHOTS, "phone-hint.png"))
     tools = page.eval(f"{SHAPES}('toolbox')")
     check("phone: the toolbox shows blocks", len(tools) >= 2, str(len(tools)))
     before = page.eval(PROGRAM_COUNT)
@@ -228,7 +286,8 @@ def phone(page):
         tap_elsewhere(page)
     open_level(page, BASE)
     page.wait(2.0)
-    check("phone: the tip shows only once", not page.eval("!!document.querySelector('[data-testid=block-help-hint]')"))
+    # More than the tip's 1.5 s after the editor started: it has not shown on this visit at all.
+    check("phone: the tip shows only once", not page.eval("window.__hintSeen === true"))
     check("phone: no page scrolls sideways", page.eval("document.documentElement.scrollWidth <= innerWidth + 1"))
 
 
@@ -349,22 +408,14 @@ def main():
                                 "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "about:blank"],
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
-        for _ in range(100):
-            try:
-                urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version", timeout=2)
-                break
-            except OSError:
-                time.sleep(0.1)
-        request = urllib.request.Request(f"http://127.0.0.1:{port}/json/new?about:blank", method="PUT")
-        page = dp.Page(json.loads(urllib.request.urlopen(request, timeout=10).read())["webSocketDebuggerUrl"])
+        page = dp.open_page(port)
         seed(page)
         phone(page)
         thai(page)
         errors = page.errors()
         # A fresh tab for the rest: after the phone's long presses, headless Chromium sometimes
         # drops the next tap in the same tab (each part passes on its own, 2026-12-15).
-        request = urllib.request.Request(f"http://127.0.0.1:{port}/json/new?about:blank", method="PUT")
-        page = dp.Page(json.loads(urllib.request.urlopen(request, timeout=10).read())["webSocketDebuggerUrl"])
+        page = dp.new_page(port)
         seed(page)
         page.eval(f"localStorage.setItem('{HINT_KEY}', '1')")
         tablet(page)
@@ -373,8 +424,7 @@ def main():
         errors += page.errors()
         check("no console errors", not errors, "; ".join(errors[:5]))
     finally:
-        browser.terminate()
-        browser.wait(timeout=10)
+        dp.stop_browser(browser)
         shutil.rmtree(profile, ignore_errors=True)
     failed = [r for r in results if not r[1]]
     print(f"\n{len(results) - len(failed)} of {len(results)} passed; screenshots in {SHOTS}")

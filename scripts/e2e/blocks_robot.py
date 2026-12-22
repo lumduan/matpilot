@@ -43,7 +43,6 @@ import subprocess
 import sys
 import tempfile
 import time
-import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -357,6 +356,21 @@ def category(page, name):
     page.wait(0.6)
 
 
+def eventually(page, read, done, timeout=15):
+    """`read()` once `done` holds for it, or its last value after `timeout` s. The page keeps the
+    program in this browser on the animation frame after a change (editor.ts `schedule`, then
+    `update` and `saveProgram`), and the Python a moment later (useBlocksEditor's hand-over), so a
+    fixed wait after a click races them. On a stalled machine 0.8 s once read the ports from
+    before Move (["D", "F", "F", "E"], production, 2026-12-21), and the program from before a
+    block was added (2026-12-22)."""
+    end = time.time() + timeout
+    value = read()
+    while not done(value) and time.time() < end:
+        page.wait(0.2)
+        value = read()
+    return value
+
+
 def add_from_flyout(page, pattern, reopen=None):
     """Clicks the first block the open flyout shows whose words match `pattern` (a JS regex): a
     click on a toolbox block adds it to the program, and the flyout closes. `reopen` opens it again
@@ -373,8 +387,8 @@ def add_from_flyout(page, pattern, reopen=None):
     x, y = found["box"][0] + 10, found["box"][1] + found["box"][3] / 2
     for kind in ("mouseMoved", "mousePressed", "mouseReleased"):
         page.send("Input.dispatchMouseEvent", {"type": kind, "x": x, "y": y, "button": "left", "buttons": 1 if kind == "mousePressed" else 0, "clickCount": 1})
-    page.wait(0.8)
-    new = [b for b in page.eval(SAVED_BLOCKS) if b["id"] not in before and not b["type"].startswith(("math_", "mp_turn", "mp_percent"))]
+    new = eventually(page, lambda: [b for b in page.eval(SAVED_BLOCKS) if b["id"] not in before
+                                    and not b["type"].startswith(("math_", "mp_turn", "mp_percent"))], bool)
     return new[0] if new else None
 
 
@@ -457,6 +471,11 @@ def python(page):
     return page.eval("JSON.parse(localStorage.getItem('matpilot.blocks.python.v1')).files.map(f => f.code).join('\\n')")
 
 
+def ports_become(page, expected, timeout=15):
+    """The blocks' ports as the browser keeps them, once they are `expected` or after `timeout`."""
+    return eventually(page, lambda: block_ports(page), lambda ports: ports == expected, timeout)
+
+
 def move_ports(page):
     """Another robot chosen: Move these blocks to its ports? (ADR 0016, amendment "move the blocks
     to another robot's ports", the first of PR #289's follow-ups)."""
@@ -476,18 +495,18 @@ def move_ports(page):
           == [line for line in code.splitlines() if "_PORT = Port." in line and "WHEEL" not in line])
     shot(page, "a-en-desktop-move-offer")
     page.click(dp.by_testid("robot-move-yes"))
-    page.wait(0.8)
+    moved = ports_become(page, ["E", "C", "C", "D"])
     check("move: Move puts the claw on E, the colour block on C and “line up” on C and D",
-          block_ports(page) == ["E", "C", "C", "D"], json.dumps(block_ports(page)))
+          moved == ["E", "C", "C", "D"], json.dumps(moved))
     notice = page.eval(f"{dp.by_testid('opened-notice')}?.textContent ?? ''")
     check("move: the offer goes, and a notice says 3 blocks moved, with Undo",
           not page.eval(f"!!{MOVE}") and "Moved 3 blocks to the ports of the robot “Claw robot”" in notice, notice)
-    check("move: the Python names the new ports", "Port.C" in python(page) and "= Port.F" not in python(page))
+    named = eventually(page, lambda: python(page), lambda code: "Port.C" in code and "= Port.F" not in code)
+    check("move: the Python names the new ports", "Port.C" in named and "= Port.F" not in named)
     shot(page, "a-en-desktop-moved")
     page.click(dp.by_testid("undo"))
-    page.wait(0.8)
-    check("move: one Undo puts every port back (D, F, F and E)", block_ports(page) == ["D", "F", "F", "E"],
-          json.dumps(block_ports(page)))
+    back = ports_become(page, ["D", "F", "F", "E"])
+    check("move: one Undo puts every port back (D, F, F and E)", back == ["D", "F", "F", "E"], json.dumps(back))
     # Its blocks are on Robot 1's ports again: choosing Robot 1 back offers to move nothing.
     choose(page, "r-claw")
     check("move: back to Robot 1 after Undo, nothing is offered (its blocks are on its ports)",
@@ -523,9 +542,8 @@ def move_ports(page):
                 page.wait(0.3)
             shot(page, f"a-{locale}-{where}-move-offer")
             page.click(dp.by_testid("robot-move-yes"))
-            page.wait(0.8)
-            check(f"move, {locale}, {where}: Move moves them", block_ports(page) == ["E", "C", "C", "D"],
-                  json.dumps(block_ports(page)))
+            moved = ports_become(page, ["E", "C", "C", "D"])
+            check(f"move, {locale}, {where}: Move moves them", moved == ["E", "C", "C", "D"], json.dumps(moved))
             shot(page, f"a-{locale}-{where}-moved")
     size(page, dp.WIDTH, dp.HEIGHT)
 
@@ -548,8 +566,8 @@ def motor_ports(page):
           fields(run_for, "PORT") == ["D"], json.dumps(run_for))
     # ⊕ adds a free port, never a wheel.
     page.click(PLUS.replace("{id}", run_for["id"]))
-    page.wait(0.6)
-    added = next((b for b in page.eval(SAVED_BLOCKS) if b["id"] == run_for["id"]), None)
+    added = eventually(page, lambda: next((b for b in page.eval(SAVED_BLOCKS) if b["id"] == run_for["id"]), None),
+                       lambda block: bool(block) and "PORT1" in block["fields"])
     check("motors: ⊕ on it adds C, the port Robot 1 leaves free", fields(added, "PORT", "PORT1") == ["D", "C"],
           json.dumps(added))
     shot(page, "b-en-desktop-motor-plus")
@@ -773,14 +791,7 @@ def main():
                                 "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "about:blank"],
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
-        for _ in range(100):
-            try:
-                urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version", timeout=2)
-                break
-            except OSError:
-                time.sleep(0.1)
-        request = urllib.request.Request(f"http://127.0.0.1:{port}/json/new?about:blank", method="PUT")
-        page = dp.Page(json.loads(urllib.request.urlopen(request, timeout=10).read())["webSocketDebuggerUrl"])
+        page = dp.open_page(port)
         with open(os.path.join(HERE, "fake_usb_hub.js"), encoding="utf-8") as handle:
             page.send("Page.addScriptToEvaluateOnNewDocument", {"source": handle.read()})
         steps = (new_program, no_robot, run_question, start_over_and_load, model_dialog, sensor_ports, move_ports,
@@ -796,8 +807,7 @@ def main():
         errors = page.errors()
         check("no console errors", not errors, "; ".join(errors[:5]))
     finally:
-        browser.terminate()
-        browser.wait(timeout=10)
+        dp.stop_browser(browser)
         shutil.rmtree(profile, ignore_errors=True)
     failed = [r for r in results if not r[1]]
     print(f"\n{len(results) - len(failed)} of {len(results)} passed")
