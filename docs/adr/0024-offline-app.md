@@ -208,7 +208,7 @@
     one, answers with them. `scripts/e2e/offline.py` with `E2E_FROM` checks both.
   - What it does not do: a script running on the site can still remove the copy, or ask the worker
     to. That takes MatPilot off a device without the internet; it does not change what a page shows.
-  - Cost, measured below: hashing as a page is answered.
+  - Cost: 40 to 170 ms more for all the files of a page together ([measured below](#measured-2026-12-22-d11)).
   - Alternative: hash each file once per start of the worker, and trust it after that. A page asks
     for each of its files about once, so it would save little, and a file changed in between would
     be shown.
@@ -246,6 +246,30 @@ the same, and `docker/nginx.conf` now gives it `application/manifest+json`.
 
 Not measured here: installing on a real device, and a hub connected from the installed app. Those
 are the maintainer's checks in [compatibility.md](../compatibility.md#offline-checks-milestone-6).
+
+## Measured, 2026-12-22 (D11)
+
+Headless Chromium on the maintainer's server (2.1 GHz, busy with other work, at low
+priority), both workers answering from their copy with the server off, 15 rounds in turn. The time is
+for asking for every file a page uses, all at once:
+
+| Page                | Files | Size   | Worker before | Worker with D11 | Hashing alone |
+| ------------------- | ----- | ------ | ------------- | --------------- | ------------- |
+| `/learn/claw-2`     | 251   | 5.1 MB | 339 ms        | 507 ms          | 31 ms         |
+| `/blocks`           | 40    | 3.2 MB | 93 ms         | 158 ms          | 18 ms         |
+| `/robot`            | 32    | 1.9 MB | 67 ms         | 114 ms          | 13 ms         |
+| `/docs/every-block` | 34    | 2.6 MB | 82 ms         | 124 ms          | 22 ms         |
+
+- Opening those pages, the load event came between 71 ms earlier and 53 ms later (the middle of 7
+  tries each), which is within what this busy machine does by itself.
+- Most of the difference is reading a file whole before it is answered, not the hashing.
+- Checking the list takes 13 ms, once each time the browser starts the worker.
+- Hashing the whole copy (3,199 files, 52 MB), as a new build does once, takes 0.7 s in all.
+- The update from the production build of 2026-12-21, which has the worker before D11: found and
+  saved in 14 s, then all 13 pages opened with the server off; the same going back to it.
+- On this change's preview on Cloudflare Pages, 8 files asked for from the copy had the host's bytes
+  and security headers.
+- Not measured: a phone.
 
 ## Consequences
 
