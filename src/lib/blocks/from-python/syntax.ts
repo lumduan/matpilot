@@ -127,7 +127,27 @@ export function parseNumber(text: string): number | null {
   return Number.isFinite(value) ? value : null;
 }
 
-/** The value of a Python string literal; `null` for prefixes other than r and u. */
+/** Escapes of one letter. */
+const ESCAPES: Readonly<Record<string, string>> = {
+  '\n': '',
+  '\\': '\\',
+  "'": "'",
+  '"': '"',
+  a: '\u0007',
+  b: '\b',
+  t: '\t',
+  n: '\n',
+  v: '\v',
+  f: '\f',
+  r: '\r',
+};
+const HEX_DIGITS: Readonly<Record<string, number>> = { x: 2, u: 4, U: 8 };
+
+/**
+ * The value of a Python string literal, its escapes read as MicroPython reads them; `null` for
+ * prefixes other than r and u, and for what is no text (half an emoji, a character by its name).
+ * https://github.com/pybricks/micropython/blob/740cbf265cda4d404fef11848e3bdf32fcd24420/py/lexer.c#L535-L611
+ */
 export function decodeString(literal: string): string | null {
   const match = /^([rRuU]?)('''|"""|'|")([\s\S]*)\2$/.exec(literal);
   if (!match) return null;
@@ -142,43 +162,23 @@ export function decodeString(literal: string): string | null {
       continue;
     }
     const next = body[i + 1];
+    if (next === undefined || next === 'N') return null;
     i += 1;
-    switch (next) {
-      case undefined:
-        return null;
-      case '\n':
-        break;
-      case '\\':
-      case "'":
-      case '"':
-        out += next;
-        break;
-      case 'n':
-        out += '\n';
-        break;
-      case 't':
-        out += '\t';
-        break;
-      case 'r':
-        out += '\r';
-        break;
-      case '0':
-        out += '\0';
-        break;
-      case 'x':
-      case 'u': {
-        const size = next === 'x' ? 2 : 4;
-        const hex = body.slice(i + 1, i + 1 + size);
-        if (!new RegExp(`^[0-9a-fA-F]{${size}}$`).test(hex)) return null;
-        out += String.fromCharCode(Number.parseInt(hex, 16));
-        i += size;
-        break;
-      }
-      default:
-        out += `\\${next}`;
-    }
+    const size = HEX_DIGITS[next];
+    const octal = /^[0-7]{1,3}/.exec(body.slice(i, i + 3))?.[0];
+    if (ESCAPES[next] !== undefined) out += ESCAPES[next];
+    else if (size !== undefined) {
+      const hex = body.slice(i + 1, i + 1 + size);
+      const code = Number.parseInt(hex, 16);
+      if (hex.length !== size || /[^0-9a-fA-F]/.test(hex) || code > 0x10ffff) return null;
+      out += String.fromCodePoint(code);
+      i += size;
+    } else if (octal !== undefined) {
+      out += String.fromCodePoint(Number.parseInt(octal, 8));
+      i += octal.length - 1;
+    } else out += `\\${next}`;
   }
-  return out;
+  return /\p{Surrogate}/u.test(out) ? null : out;
 }
 
 /** The arguments of a call: positional ones in order, and keyword ones by name. */

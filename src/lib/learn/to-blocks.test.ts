@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { parseProgramFile, programPythonFiles } from '../blocks/program-file';
+import { parseProgramFile } from '../blocks/program-file';
 import { realBoxTable } from '../ldraw/test-models';
 import { levelById } from './course';
 import { COURSE_ROBOT_FILE, courseRobot } from './course-robot';
@@ -36,7 +36,8 @@ describe('a level’s program for the Blocks page', () => {
     expect(file.ok && file.tabs).toEqual([{ name: 'main', workspace: state }]);
     expect(file.ok && file.robot?.id).toBe(robot.id);
     expect(file.ok && file.robot?.drive).toEqual(robot.drive);
-    expect(programPythonFiles(handed!.text)).toEqual(PYTHON);
+    const { python } = JSON.parse(handed!.text) as { python: unknown };
+    expect(python).toEqual([{ file: 'main.py', lines: ['print("hello")'] }]);
   });
 
   it('names a made level’s program without a number (ADR 0023)', () => {

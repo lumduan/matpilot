@@ -163,38 +163,6 @@ export function parseProgramFile(text: string, fallbackName: string): ParsedProg
   };
 }
 
-/**
- * The Python files a saved program carries (version 2 and 3; version 1 has one, main.py). Empty
- * when the file is not a program or has none. Nothing runs these: since 2026-12-04 the Mats page
- * makes a file's Python again from its blocks (./headless.ts), because a file can carry any
- * Python beside its blocks. Kept to read what a file says, in tests.
- */
-export function programPythonFiles(text: string): ProgramPythonFile[] {
-  let data: unknown;
-  try {
-    data = JSON.parse(text);
-  } catch {
-    return [];
-  }
-  if (!isObject(data) || data.format !== PROGRAM_FILE_FORMAT || !Array.isArray(data.python))
-    return [];
-  const asLines = (value: unknown) =>
-    Array.isArray(value) && value.every((line) => typeof line === 'string')
-      ? `${(value as string[]).join('\n')}\n`
-      : null;
-  if (data.python.every((line) => typeof line === 'string')) {
-    const code = asLines(data.python);
-    return code ? [{ name: 'main.py', code }] : [];
-  }
-  const files: ProgramPythonFile[] = [];
-  for (const item of data.python as unknown[]) {
-    if (!isObject(item) || typeof item.file !== 'string') continue;
-    const code = asLines(item.lines);
-    if (code !== null) files.push({ name: item.file, code });
-  }
-  return files;
-}
-
 /** The tabs of a parsed file, main first, or what is wrong with them. */
 function readTabs(data: Record<string, unknown>): ProgramTabState[] | Said {
   const empty: Said = { key: 'files.empty' };

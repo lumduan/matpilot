@@ -593,6 +593,7 @@
     "“when the program starts” belongs in the main tab. Delete this one.": "“เมื่อโปรแกรมเริ่ม” ต้องอยู่ในแท็บหลัก ลบอันนี้ออก",
     "“when …” blocks belong in the main tab, beside “when the program starts”.": "บล็อก “เมื่อ …” ต้องอยู่ในแท็บหลัก ข้าง ๆ “เมื่อโปรแกรมเริ่ม”",
     "The “set up” block belongs in the main tab. Every tab can use the devices set up there.": "บล็อก “ตั้งค่าอุปกรณ์” ต้องอยู่ในแท็บหลัก ทุกแท็บใช้อุปกรณ์ที่ตั้งค่าไว้ที่นั่นได้",
+    "MatPilot cannot make Python from these blocks, so they cannot run. Undo the last change, or open another program.": "MatPilot แปลงบล็อกเหล่านี้เป็น Python ไม่ได้ จึงรันไม่ได้ กดเลิกทำเพื่อย้อนการแก้ไขล่าสุด หรือเปิดโปรแกรมอื่น",
     "Add a “when the program starts” block.": "เพิ่มบล็อก “เมื่อโปรแกรมเริ่ม”",
     "Use only one “when the program starts” block.": "ใช้บล็อก “เมื่อโปรแกรมเริ่ม” แค่อันเดียว",
     "Use only one “set up” block.": "ใช้บล็อก “ตั้งค่าอุปกรณ์” แค่อันเดียว",

@@ -1,5 +1,6 @@
 import * as Blockly from 'blockly/core';
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { compilePython } from '@/lib/pybricks/compiler';
 import { NO_HINTS } from '../fields/hints';
 import { FUNCTION_BLOCKS } from '../functions';
 import { generateTabs } from '../generator';
@@ -234,6 +235,28 @@ const whenHat = (condition: State | null, blocks: State[], y = 600): State => {
 const HUB_LEFT: State = { type: 'mp_hub_button', fields: { BUTTON: 'LEFT' } };
 
 describe('Python back to blocks', () => {
+  it('reads every character of a text back, control characters too', async () => {
+    // The compiler's loader reads the .wasm from disk only when fetch is absent.
+    vi.stubGlobal('fetch', undefined);
+    // Every control character, a character of each length, both quotes and a backslash.
+    const controls = [...Array(32).keys(), 127].map((code) => String.fromCharCode(code)).join('|');
+    const texts = [controls, '\r', '\n', 'a\r\nb', '\\r \\n \\', `it's "all" \\'\r`, 'é ไทย 🚀'];
+    for (const text of texts) {
+      const print = {
+        type: 'mp_print',
+        inputs: { VALUE: { shadow: { type: 'text', fields: { TEXT: text } } } },
+      };
+      const program = openProgram([{ name: 'main', program: [print] }]);
+      const [file] = generateTabs(program).files;
+      expect(file!.code).not.toMatch(/[^\P{Cc}\n]/u);
+      expect((await compilePython(file!.code, { sourceName: 'main.py' })).ok, text).toBe(true);
+      const read = readTabPython(program, MAIN_TAB_ID, pythonForEditing(program, MAIN_TAB_ID).text);
+      expect(read.problems).toEqual([]);
+      expect(JSON.stringify(read.state)).toContain(`"TEXT":${JSON.stringify(text)}`);
+      expectRoundTrip(program);
+    }
+  });
+
   it('reads every toolbox block back to the same Python', () => {
     const NO_HUB = { hints: NO_HINTS, movement: null };
     const groups: FlyoutItem[][] = [
