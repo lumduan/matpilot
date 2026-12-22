@@ -213,7 +213,7 @@ export function useHubRunner(options: { liveDevices?: boolean } = {}): HubRunner
       previous = next;
     });
     const offGuard = guard.watch();
-    // Leaving the page stops a running program (best effort) and releases the hub.
+    // Closing the tab stops a running program (best effort) and releases the hub.
     const onPageHide = () => hub.dispose();
     window.addEventListener('pagehide', onPageHide);
     return () => {
@@ -222,7 +222,8 @@ export function useHubRunner(options: { liveDevices?: boolean } = {}): HubRunner
       offState();
       offDebug();
       offOutput();
-      hub.dispose();
+      // Another page, or a closed dialog: the site is still here to see STOP answered.
+      void hub.leave();
     };
   }, [hub, guard, store, debugSession]);
 

@@ -2,7 +2,8 @@
 
 - Status: Accepted. Amended 2026-12-18: upload only, a program sent without START (see
   [the amendment](#amendment-2026-12-18-upload-only)), and 2026-12-22: nothing starts for a second
-  after Stop or a program's end ([the amendment](#amendment-2026-12-22-a-second-press-of-stop))
+  after Stop or a program's end ([the amendment](#amendment-2026-12-22-a-second-press-of-stop)), and
+  leaving a page waits for STOP ([the amendment](#amendment-2026-12-22-leaving-a-page))
 - ➡️ Built 2026-11-04 (PR #10, `src/lib/ble/hub-connection.ts`); the 2026-12-04 additions to
   decision 5 in PR #135; upload only in PR #283
 - Date: 2026-11-04
@@ -47,8 +48,10 @@ Two firmware facts shape the safety rules. Both are cited at Pybricks v4.0.1, co
    - the Stop button sends STOP, and a second press of it never starts the program again
      (since 2026-12-22; the amendment below);
    - `disconnect()` sends STOP first, waits at most 1.5 s, then disconnects;
-   - leaving the page (`pagehide`, unmount) sends STOP without waiting, then disconnects; it
-     sends STOP too while a program is starting, before the hub has said it runs (added
+   - closing the tab (`pagehide`) sends STOP without waiting, then disconnects. ➡️ So did going to
+     another page of the site and closing a dialog until 2026-12-22; since then they wait for STOP
+     as `disconnect()` does (the amendment "leaving a page" below);
+   - all of these send STOP too while a program is starting, before the hub has said it runs (added
      2026-12-04, after a safety review found it was skipped then);
    - Stop pressed while the program is still being sent sends STOP, and tells the upload to
      send nothing more and never send START, so the program does not start (added 2026-12-04,
@@ -121,6 +124,31 @@ second press then lands on Run. Learn's simulation got a wait the same week
   `scripts/e2e/hub_stop_twice.py`, which presses the same place twice, on and on, and with a held
   Enter key, against a pretend USB hub.
 - **Not tested:** a real hub. Check 32 in [compatibility.md](../compatibility.md) has the step.
+
+## Amendment (2026-12-22): leaving a page
+
+Going to another page of the site, or closing a dialog that has a hub (calibration, measuring a
+line, the ports from the hub), used `dispose()`, made for a tab that closes: it sent STOP at once and
+cut the link. The review of 2026-12-14 found that this could leave the robot driving: while START was
+unanswered, the browser refused STOP ("GATT operation already in progress", decision 2's reason),
+and the hub, already let go, ran the program.
+
+- **`HubConnection.leave()`** is what `useHubRunner` calls when a page or a dialog goes away. STOP
+  waits its turn behind the write in flight, the hub answers it (1.5 s at most), and only then is
+  the link cut, as `disconnect()` does.
+- **A connection still being made is given up** as `dispose()` does: a hub or a port picked after
+  the page was left is not taken. `disconnect()` alone would have kept it, connected to a page that
+  is gone.
+- **Nothing starts meanwhile.** The page is gone while its hub is still connected for a moment; a
+  program whose compiling ends then is not sent.
+- **The next page waits** (`src/lib/ble/letting-go.ts`). The browser has one link to a hub, whichever
+  page asked for it, so the old page's end would have cut the new page's link. A connection, and the
+  read-only hub probe, wait after the browser's picker until no hub is being let go, 3 s at most.
+- **Closing the tab is still best effort:** nothing can be waited for there, so `pagehide` keeps
+  `dispose()`.
+- **Tests:** `src/lib/ble/hub-leave.test.ts`, against a fake hub that refuses a second write, and
+  `scripts/e2e/hub_leave_page.py` in a browser.
+- **Not tested:** a real hub. Checks 81 and 82 in [compatibility.md](../compatibility.md).
 
 ## Consequences
 

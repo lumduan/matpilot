@@ -30,6 +30,7 @@ import {
   type GattStage,
   type ProbeError,
 } from './errors';
+import { hubsLetGo } from './letting-go';
 
 // ---------------------------------------------------------------------------------------------
 // Minimal, read-only views of the Web Bluetooth objects the probe uses
@@ -206,6 +207,8 @@ export class HubProbe {
       );
       return;
     }
+    // A page that is gone may still be letting this hub go; its end would cut this link too.
+    await hubsLetGo();
     if (attempt !== this.#attempt) return;
 
     const deviceName = normalizeName(device.name);

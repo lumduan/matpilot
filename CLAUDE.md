@@ -109,7 +109,9 @@ entry in [NOTICE](NOTICE).
     a USB cable through `src/lib/usb/`; `run-guard.ts` keeps anything from starting on the hub for a
     second after Stop or a program's end (ADR 0007, amendment of 2026-12-22): code that starts a
     program asks it first (`mayStart`, as `useHubRunner` does), and the page shows its button off with
-    `aria-disabled`, never `disabled`, since a press during the wait begins it again
+    `aria-disabled`, never `disabled`, since a press during the wait begins it again. A page or
+    dialog that goes away calls `leave()` (STOP waits its turn, then the link is cut; the next
+    connection waits in `letting-go.ts`), never `dispose()`, which is for a closing tab
   - `src/lib/usb/`: the USB link for hubs on Pybricks v4.1.1 or newer
     ([ADR 0018](docs/adr/0018-usb-connection.md)): Web Serial, SPIKE-variant COBS frames
     (`cobs.ts`, ported from the firmware), the messages and one request at a time
