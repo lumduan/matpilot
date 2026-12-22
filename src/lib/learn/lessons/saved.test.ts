@@ -74,12 +74,13 @@ function setUp({ online = true }: { online?: boolean } = {}) {
     const bytes = BYTES[url.replace('/lessons/', '')];
     return bytes ? new Response(bytes) : new Response('no', { status: 404 });
   });
+  const digest = vi.fn(sha256);
   const watch = { kept: vi.fn(), notKept: vi.fn() };
   const store = new SavedLessons(
-    { caches: () => caches, fetch, digest: sha256, online: () => online, watch, entriesOf },
+    { caches: () => caches, fetch, digest, online: () => online, watch, entriesOf },
     LESSONS,
   );
-  return { caches, fetch, watch, store };
+  return { caches, fetch, digest, watch, store };
 }
 
 describe('lesson clips saved on this device (ADR 0030 D8)', () => {
@@ -157,10 +158,96 @@ describe('lesson clips saved on this device (ADR 0030 D8)', () => {
       new Response(await kept.blob(), { headers: { 'x-matpilot-sha256': 'f'.repeat(64) } }),
     );
     expect(await store.files(moves, 'en')).toBeNull();
+    // Another release's file is only not used: a tab with that release's list may still want it.
+    expect(cache.has(path)).toBe(true);
     cache.delete(path);
     await store.refresh();
     expect(store.view.units.has('moves')).toBe(false);
   });
+
+  /** Puts other bytes in a saved file's place, the hash kept beside it still the list's. */
+  function alter(caches: FakeCaches, name: string, bytes: BodyInit) {
+    caches.stores.get(LESSONS_CACHE)!.set(
+      `/lessons/${name}`,
+      new Response(bytes, {
+        headers: { 'content-type': 'video/mp4', 'x-matpilot-sha256': FILES[name]!.sha256 },
+      }),
+    );
+  }
+
+  it.each([
+    ['of the same length', 'X'.repeat(FILES['u01-moves.en.mp4']!.bytes)],
+    ['of another length', 'short'],
+  ])('hashes the bytes it reads: a file with others %s is not used, and goes', async (_, bytes) => {
+    const { store, caches } = setUp();
+    await store.save(moves, 'en');
+    await store.save(moves, 'th');
+    await store.save(loops, 'en');
+    alter(caches, 'u01-moves.en.mp4', bytes);
+    expect(await store.files(moves, 'en')).toBeNull();
+    // No longer called saved; the other language, and the other clip, are untouched.
+    expect(store.has(moves, 'en')).toBe(false);
+    expect(caches.stores.get(LESSONS_CACHE)!.has('/lessons/u01-moves.en.mp4')).toBe(false);
+    expect(await store.files(moves, 'th')).not.toBeNull();
+    expect(await store.files(loops, 'en')).not.toBeNull();
+    // So it can be saved again, and then plays from its copy.
+    expect(await store.save(moves, 'en')).toBe(true);
+    expect(await store.files(moves, 'en')).not.toBeNull();
+  });
+
+  it('checks the captions the same way, and saving again puts both languages right', async () => {
+    const { store, caches } = setUp();
+    await store.save(moves, 'en');
+    await store.save(moves, 'th');
+    alter(caches, 'u01-moves.th.vtt', 'X'.repeat(FILES['u01-moves.th.vtt']!.bytes));
+    expect(await store.files(moves, 'en')).toBeNull();
+    expect(store.view.units.has('moves')).toBe(false);
+    expect(await store.save(moves, 'en')).toBe(true);
+    expect(store.view.languages.get('moves')).toEqual(['en', 'th']);
+  });
+
+  /** A promise the test opens when it likes. */
+  function gate() {
+    let open = () => {};
+    const opened = new Promise<void>((resolve) => (open = resolve));
+    return { opened, open: () => open() };
+  }
+
+  it.each(['before the save', 'during the save'])(
+    'removes no file when a save ran beside the read, begun %s: the right one is there by then',
+    async (when) => {
+      const { store, caches, digest, fetch } = setUp();
+      await store.save(moves, 'en');
+      const wrong = 'X'.repeat(FILES['u01-moves.en.mp4']!.bytes);
+      alter(caches, 'u01-moves.en.mp4', wrong);
+      // The save fetches only once the read has the damaged bytes in hand, and the read goes on
+      // only once the save is done.
+      const [inHand, saved] = [gate(), gate()];
+      digest.mockImplementation(async (bytes) => {
+        if (new TextDecoder().decode(bytes) === wrong) {
+          inHand.open();
+          await saved.opened;
+        }
+        return sha256(bytes);
+      });
+      const answer = fetch.getMockImplementation()!;
+      fetch.mockImplementation(async (url) => {
+        await inHand.opened;
+        return answer(url);
+      });
+      let read: Promise<unknown> | null = null;
+      const begin = () => (read ??= store.files(moves, 'en'));
+      if (when === 'before the save') begin();
+      store.subscribe(() => {
+        if (store.view.saving) begin();
+      });
+      expect(await store.save(moves, 'en')).toBe(true);
+      saved.open();
+      expect(await read).toBeNull();
+      expect(store.has(moves, 'en')).toBe(true);
+      expect(await store.files(moves, 'en')).not.toBeNull();
+    },
+  );
 
   it('says saving needs the internet when it is offline, and keeps nothing', async () => {
     const { store, caches, watch } = setUp({ online: false });

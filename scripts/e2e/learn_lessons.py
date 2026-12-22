@@ -27,7 +27,8 @@ maintainer's ask of 2026-12-18), on the built site with its clips, in headless C
   the clip;
 - saved on this device one language at a time (D8): Save for offline, Also save the other
   language, the tile's mark, the dialog's count; with the network off a saved language plays and
-  the other says it is not saved; Remove; Save all in the site's language and Stop; Remove all;
+  the other says it is not saved; a saved file with one byte changed is not played, is no longer
+  called saved, and can be saved again; Remove; Save all in the site's language and Stop; Remove all;
 - no page errors.
 
 Usage: learn_lessons.py https://<branch>.matpilot.pages.dev   (CHROME names the browser; E2E_PORT,
@@ -668,6 +669,29 @@ def saved_languages(page):
     return page.eval(f"{T('lesson-clip-saved')}?.dataset.languages ?? ''")
 
 
+def alter_saved(page, name):
+    """Changes one byte in the middle of a saved clip's file, keeping its size and its headers (the
+    hash kept beside it too), and says what differs."""
+    return page.eval(f"""(async () => {{
+      const hex = async (bytes) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))]
+        .map((byte) => byte.toString(16).padStart(2, '0')).join('');
+      const cache = await caches.open('matpilot-lessons');
+      const before = await cache.match('/lessons/{name}');
+      const headers = new Headers(before.headers);
+      const bytes = await before.arrayBuffer();
+      const [size, hash] = [bytes.byteLength, await hex(bytes)];
+      new Uint8Array(bytes)[Math.floor(size / 2)] ^= 1;
+      await cache.put('/lessons/{name}', new Response(bytes, {{ headers }}));
+      const after = await cache.match('/lessons/{name}');
+      const read = await after.arrayBuffer();
+      return {{
+        changed: (await hex(read)) !== hash,
+        sameSize: read.byteLength === size,
+        sameHash: after.headers.get('x-matpilot-sha256') === hash,
+      }};
+    }})()""")
+
+
 def save_from_player(page, unit):
     open_clip(page, unit)
     wait_source(page, unit)
@@ -777,8 +801,30 @@ def saved_on_device(page, thai=False):
               json.dumps([pressed, went_on, now]))
         page.click(T("lesson-clip-lang-en"))
         close_clip(page)
+        # A saved file whose bytes are no longer the list's is not played, and not called saved.
+        altered = alter_saved(page, "u01-moves.th.mp4")
+        check("one byte of the saved Thai clip is changed, its size and the hash kept beside it are not",
+              altered["changed"] and altered["sameSize"] and altered["sameHash"], json.dumps(altered))
+        open_clip(page, "moves")
+        check("offline, the English beside it still plays from its copy", wait_source(page, "moves") == "saved")
+        page.click(T("lesson-clip-lang-th"))
+        page.until(f"!!{T('lesson-clip-failed')}", timeout=30)
+        failed = page.eval(f"[{T('lesson-clip-failed')}.dataset.failure, {T('lesson-clip-failed')}.innerText]")
+        check("offline, the changed Thai is not played: it says it is saved in English only",
+              failed[0] == "notSaved" and "เฉพาะเสียง English" in failed[1], json.dumps(failed, ensure_ascii=False))
+        page.click(T("lesson-clip-lang-en"))
+        close_clip(page)
     finally:
         offline(page, False)
+    open_clip(page, "moves")
+    wait_source(page, "moves")
+    page.until(f"!!{T('lesson-clip-save-other')}", timeout=20)
+    check("the changed file is gone: only English is called saved, and Thai is offered again",
+          saved_languages(page) == "en", saved_languages(page))
+    press(page, T("lesson-clip-save-other"))
+    page.until(f"{T('lesson-clip-saved')}?.dataset.languages === 'en th' && !{T('lesson-clip-saving')}", timeout=180)
+    check("…and saved again", saved_languages(page) == "en th", saved_languages(page))
+    close_clip(page)
     # Remove, from the player: every language goes.
     open_clip(page, "moves")
     wait_source(page, "moves")
