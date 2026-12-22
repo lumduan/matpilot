@@ -11,7 +11,9 @@
   enough since 2026-12-20 (PR #303, "One robot is enough", under its levels). ➡️ Project 3,
   "Where am I?", built 2026-12-20 on the claw robot as it is (PR #304, "As built: project 3's
   levels"). ➡️ Project 4, "Warehouse robots", built 2026-12-21 on the claw robot as it is, one
-  robot only (PR #311, "As built: project 4's levels"). Proposed on 2026-12-16, for the
+  robot only (PR #311, "As built: project 4's levels"). ➡️ Project 5, "Robots that talk", built
+  2026-12-21/22 on the claw robot as it is, one robot only, robot B on the screen ("As built:
+  project 5's levels"). Proposed on 2026-12-16, for the
   maintainer to decide D1 to D9. Written on the maintainer's accepted plan for a second YouTube series, the "tech clips" (2026-12-15: "อ่านแล้ว
   ok เลย", "read it, OK"), whose decision 3 says: "The levels: a Projects place in Learn. Its ADR
   comes next." A static mockup of the recommended options (the Learn map, a project's page and a
@@ -634,10 +636,11 @@ does; written also in `warehouse-robots.ts`; numbers the episode's script can qu
   it thinks it is**, the middle of its wheels 110 mm from the shelf at its closest, and the claw
   closes on air until the 30 s are up; robots 1 and 3 pass. Stopping at the code passes all three,
   at 11.1 to 11.2 s, the shelf landing at x 214, 249 and 162.
-- **P4-3**, the small tray: stopping at the code alone, robot 2 drops the shelf at x 249, 9 mm
-  past the tray, and robot 3 at x 162, 8 mm short of it. With "a line at x = 960" the count is put
-  right by **0, +20 and −28 mm** as sensor C stops on the code (the Monitor's `@nav fix x 960`
-  lines), and the shelf lands at x 214, 229 and 185, at 11.0 to 11.3 s.
+- **P4-3**, the small tray (x 170 to 240, which the robot drives into towards −x): stopping at the
+  code alone, robot 2 drops the shelf at x 249, 9 mm short of the tray, and robot 3 at x 162, 8 mm
+  past it (corrected 2026-12-21: "past" and "short" were the wrong way round). With "a line at
+  x = 960" the count is put right by **0, +20 and −28 mm** as sensor C stops on the code (the
+  Monitor's `@nav fix x 960` lines), and the shelf lands at x 214, 229 and 185, at 11.0 to 11.3 s.
 - **P4-4**, six versions (green and red, each exact, robot 2 and robot 3): the solution passes all
   six, in 15.2 to 15.5 s (green) and 24.8 to 25.1 s (red), the shelf landing at x 178 to 229 and the
   robot ending on charger 2 (x 232 to 263, y 145 to 157). The red corrections at x 840 are 0, +28
@@ -662,6 +665,92 @@ black line, so no line lies on the way in to the shelf.
 **Not tested on a real robot.** `docs/compatibility.md` has the checks (73 to 76): the grab at the
 floor code, the code as a landmark, the racks and the people's area, and the card. The video's
 link stays "The video is coming" until episode 4 is public (ADR 0034).
+
+### As built: project 5's levels (2026-12-22)
+
+Episode 5, **"Robots that talk"**, from the season plan: cars and robots share where they are and
+agree who goes first; two robots send each other messages at a crossing. The episode 4 proposal's
+Q7 (its section 7, "Episode 5 with one robot") was accepted by the maintainer on 2026-12-21 with
+its default ("ทำเลย"): **option (a)**, robot B only on the screen, and for real one robot that obeys
+a red or a green paper card a person slides under its colour sensor, standing in for the other
+robot's message. The design, its trial and its numbers are on the NAS
+(`tech-clips/ep5-design-2026-12-22/`). Project 5 is `robots-that-talk`
+(`/learn/projects/robots-that-talk`, `src/lib/learn/projects/robots-that-talk.ts`), its levels
+`crossing-1` to `crossing-5`, P5-1 to P5-5, in English and Thai
+(`texts/th/robots-that-talk.json`), with their pictures, held to every rule a course level is (D5).
+
+- **One robot only** (the maintainer's rule of 2026-12-20): the course's claw robot as it is (D6
+  A); the claw is not used. Robot B is a `partner` with its program done (ADR 0026, as project 2's
+  car ahead), "the bus". For real: one SPIKE Prime set and two paper cards; What you need says so.
+  A scene cannot change during a run, so "wait until C sees green" is a step of the guide, not a
+  level.
+- **No new goal, block, or change to the simulation**: `robot-in` for both robots, `never-touch`,
+  `uses` ("wait until message" in P5-1, "send message" in P5-2), and P5-3's and P5-4's time limit.
+  Unit 15 taught the Messages blocks with one order of events per level; here the order changes
+  from one version of the mat to another, so a robot must listen to know it.
+- **The mat** (1600 × 1200 mm, a faint line every 100 mm, no walls): robot A's road across it at
+  y 600, robot B's up it at x 800, crossing at x 700 to 900, y 500 to 700; a solid building,
+  150 mm tall, on each corner, so neither robot could see the other; robot A's stop line, a red
+  stripe at x 620 ("move forward until C sees red" stops robot A 47 mm from robot B's path). Robot B
+  starts at its own stop line, (800, 380), facing up; robot A further back at x 350, or at its stop
+  line. The Green house (robot A's) is 450 mm past robot A's "clear", the Blue house (robot B's)
+  150 mm past robot B's: a robot A that waits when it need not is home late. No turn block is
+  offered, so neither robot can leave its road.
+- **Robot B's program**, the same in every level (13 blocks, counted in each level's best, as
+  project 2's car ahead is): if C sees yellow (the bus stop, on "Bus at its stop"), send "bus stop"
+  and wait 2.5 s; if last message = "crossing", wait until message clear; send "crossing"; move
+  420 mm; send "clear"; move 150 mm. Its "bus stop" message is where it is while it waits; it also
+  makes "if last message (anything)" fail, which would otherwise pass P5-3 and P5-4 in two blocks
+  fewer than the rule.
+- **The tie** comes from the radio's delay: a message reaches the other robot 30 ms after it is
+  sent (`RADIO_DELAY_MS`, ADR 0026 D5), so two robots that both look at 0 s both hear nothing. The
+  robots' rule for a tie, "the bus goes first", is their own agreement: no country's traffic law
+  is claimed.
+
+| Level                      | Kind      | Versions of the mat                                                                       | Time | Best | Goals                                          | Solution (robot A)                                                                                                                                     |
+| -------------------------- | --------- | ----------------------------------------------------------------------------------------- | ---- | ---- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| P5-1 Wait for “clear”      | build     | Bus goes now; Bus at its stop (robot A at its stop line in both)                          | 30 s | 15   | both houses; never touch; "wait until message" | wait until message clear; move 870 mm                                                                                                                  |
+| P5-2 Say where you are     | build     | Bus at its stop (robot A at x 350)                                                        | 30 s | 16   | both houses; never touch; "send message"       | send message crossing; move 1116 mm; send message clear                                                                                                |
+| P5-3 Whoever says it first | build     | Bus goes now; Bus at its stop (robot A at x 350)                                          | 8 s  | 23   | both houses; never touch                       | move forward until C sees red; if last message = "crossing": wait until message clear; send crossing; move 420 mm; send clear; move 450 mm             |
+| P5-4 Both at once          | challenge | Both at once (robot A at its stop line); Bus goes now; Bus at its stop (robot A at x 350) | 8 s  | 24   | both houses; never touch                       | move forward until C sees red; send crossing; wait 0.2 s; if last message = "crossing": wait until message clear; move 420 mm; send clear; move 450 mm |
+| P5-5 A crossing for real   | guide     | (P5-1's mat)                                                                              |      |      |                                                | P5-1's robot A program through On the real robot, changed: move forward until C sees red; wait until colour sensor C sees green; move forward 870 mm   |
+
+**The runs in the simulation** (2026-12-21; each program run on every version of each level's
+mat, through the generator and MicroPython with the claw robot's LDraw model, as `levels.test.ts`
+does; written also in `robots-that-talk.ts`; numbers the episode's script can quote). Both robots
+drive at the drive base's own speed, about 195 mm/s:
+
+- **The bus** with no stop says "crossing" at 0 s; its front reaches robot A's road at 0.48 s, its
+  back leaves it at 2.08 s, and it says "clear" at 2.42 s; at its stop, all 2.5 s later. Robot A
+  from x 350 reaches its stop line at 1.39 s.
+- **P5-1**: waiting for "clear" passes both versions, robot A home at 7.2 s and 9.7 s. A guess of
+  2.5 s passes the first version and touches the bus at 3.0 s on the second; 3.2 s touches it at
+  3.6 s, 4 s at 4.4 s. A long enough guess would pass both, so the level asks for the block (as
+  project 2's levels ask for ×).
+- **P5-2**: silent, robot A is still in the crossing when the bus pulls out, and they touch at
+  3.0 s. Saying "crossing" first and "clear" at the house passes, the bus home at 9.5 s; without
+  "clear", the bus waits for ever. No wait block is offered, so robot A cannot simply let the bus
+  go first.
+- **P5-3**, within 8 s: the rule passes in 7.5 s (the bus first: robot A waits at its line from
+  1.39 s to 2.46 s) and 7.3 s (robot A first: it says "crossing" at 1.39 s, the bus hears it at
+  2.50 s and waits for robot A's "clear" at 3.81 s). **A guess cannot pass**: P5-2's program
+  (`naive`) touches the bus, already going, at 1.6 s; always waiting for "clear" (P5-1's program,
+  `blind`) passes the first version and is 21 cm from home at 8 s on the second. Listening without
+  saying "crossing" touches at 3.0 s; "clear" only at the house leaves the bus 14 cm from home at
+  8 s; "if last message (anything)" waits for the bus at its stop, 26 cm from home.
+- **P5-4**, within 8 s: on "Both at once" P5-3's rule (`naive`) has both robots say "crossing" at
+  0 s and touch at 0.5 s; it passes the other two. Saying "crossing", waiting 0.2 s and listening
+  again passes all three (7.5, 7.5 and 7.5 s; in the tie robot A hears the bus at 0.20 s), and so
+  does waiting 0.2 s before listening (11 blocks too). Saying "crossing" and listening at once
+  touches at 0.5 s; always waiting for "clear" (`blind`) is 21 cm from home on the bus stop; a
+  fixed 2.5 s is late on "Bus goes now" and touches the bus at 4.3 s; "if last message (anything)"
+  after saying "crossing" leaves both robots waiting for each other on the bus stop.
+
+**Not tested on a real robot.** `docs/compatibility.md` has the checks (77 to 80): the stop on the
+red card, the wait while it is red, the go on the green card slid on top, and the green card's
+reading over the red one. Unit 15's messages between two real hubs are still check 16f, waiting
+for a second hub (ADR 0026). The video's link stays "The video is coming" until episode 5 is
+public (ADR 0034).
 
 ## How it fits together
 

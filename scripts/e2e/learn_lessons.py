@@ -42,7 +42,6 @@ import subprocess
 import sys
 import tempfile
 import time
-import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -830,14 +829,7 @@ def main():
                                 "--enable-unsafe-swiftshader", "about:blank"],
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
-        for _ in range(100):
-            try:
-                urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version", timeout=2)
-                break
-            except OSError:
-                time.sleep(0.1)
-        request = urllib.request.Request(f"http://127.0.0.1:{port}/json/new?about:blank", method="PUT")
-        page = dp.Page(json.loads(urllib.request.urlopen(request, timeout=10).read())["webSocketDebuggerUrl"])
+        page = dp.open_page(port)
         check(f"the clips' list and lessons.ts agree ({len(LESSONS)} clips)", len(LESSONS) == 18)
         the_map(page)
         files_served(page)
@@ -854,8 +846,7 @@ def main():
         check("no errors on the page (but the diagnostics provoked on purpose, and the network off)",
               not errors, "; ".join(errors))
     finally:
-        browser.terminate()
-        browser.wait(timeout=10)
+        dp.stop_browser(browser)
         shutil.rmtree(profile, ignore_errors=True)
     failed = [name for name, ok, _ in results if not ok]
     print(f"{len(results) - len(failed)} of {len(results)} passed (pictures in {SHOTS})")

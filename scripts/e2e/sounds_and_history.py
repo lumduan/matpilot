@@ -19,8 +19,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import time
-import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "docs-pictures"))
@@ -140,11 +138,14 @@ MEASURE = """(() => {
   if (!group || !ws) return null;
   group.scrollIntoView({block: 'center'});
   const g = box(group), w = box(ws);
+  // Each round button's middle and eight points around it, 0.7 of the way out: the topmost
+  // element at every one is the button itself (the middle alone missed a scrollbar at its side).
   const covered = [...group.querySelectorAll('button')].flatMap(button => {
-    const b = box(button);
-    return [[(b.l + b.r) / 2, (b.t + b.b) / 2]]
-      .filter(([x, y]) => !document.elementFromPoint(x, y)?.closest('.history-button'))
-      .map(([x, y]) => `${button.dataset.testid} at ${Math.round(x)},${Math.round(y)}`);
+    const b = box(button), cx = (b.l + b.r) / 2, cy = (b.t + b.b) / 2, r = (b.r - b.l) / 2 * 0.7;
+    return [[cx, cy], ...[0, 1, 2, 3, 4, 5, 6, 7].map(k => [cx + r * Math.cos(k * Math.PI / 4), cy + r * Math.sin(k * Math.PI / 4)])]
+      .map(([x, y]) => [x, y, document.elementFromPoint(x, y)])
+      .filter(([x, y, top]) => !top?.closest('.history-button'))
+      .map(([x, y, top]) => `${button.dataset.testid} at ${Math.round(x)},${Math.round(y)} (${top?.getAttribute('class') || top?.tagName})`);
   });
   // Blockly's zoom buttons and bin, as much of each as shows: each is drawn from a sprite sheet
   // cut by a clip path, so the picture's own box is far bigger than the button.
@@ -172,6 +173,39 @@ MEASURE = """(() => {
 })()"""
 
 
+# Blockly has fitted itself to the blocks' box: it does so a frame or more after the box changes
+# (the Python opening under or beside the blocks). Measured before, the level's blocks were still
+# as tall as before and had no scrollbar, so a Redo it would cover passed (2026-12-21).
+FITTED = """(() => { const ws = document.querySelector('[data-testid=learn-workspace]');
+  const svg = ws?.querySelector('.injectionDiv > svg.blocklySvg');
+  if (!svg) return false;
+  const a = svg.getBoundingClientRect(), b = ws.getBoundingClientRect();
+  return Math.abs(a.width - b.width) < 2 && Math.abs(a.height - b.height) < 2; })()"""
+FRAMES = "new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done(true))))"
+# The scrollbar of the level's own blocks (Blockly's flyout), when they are more than it shows.
+FLYOUT_BAR = """(() => {
+  const bar = [...document.querySelectorAll('[data-testid=learn-workspace] svg.blocklyFlyoutScrollbar.blocklyScrollbarVertical')]
+    .find(s => getComputedStyle(s).display !== 'none' && s.getBoundingClientRect().height > 0);
+  const handle = bar?.querySelector('.blocklyScrollbarHandle');
+  if (!handle) return null;
+  const b = bar.getBoundingClientRect(), h = handle.getBoundingClientRect();
+  if (!(h.height > 0 && h.height < b.height - 2)) return null;
+  const redo = document.querySelector('.learn-history [data-testid=redo]').getBoundingClientRect();
+  return {handle: [h.left, h.top, h.right, h.bottom].map(Math.round),
+          underRedo: h.left < redo.right && h.right > redo.left && h.top < redo.bottom && h.bottom > redo.top}; })()"""
+FLYOUT_MIDDLE = """(() => { const f = [...document.querySelectorAll('[data-testid=learn-workspace] svg.blocklyFlyout')]
+  .map(e => e.getBoundingClientRect()).find(r => r.width > 0 && r.height > 0);
+  return f && [f.left + Math.min(40, f.width / 2), f.top + f.height / 2]; })()"""
+
+
+def scroll_flyout(page, delta):
+    """Scrolls the level's own blocks to an end with the mouse wheel over them."""
+    x, y = page.eval(FLYOUT_MIDDLE)
+    page.send("Input.dispatchMouseEvent", {"type": "mouseWheel", "x": x, "y": y, "deltaX": 0, "deltaY": delta})
+    page.eval(FRAMES)
+    page.wait(0.2)
+
+
 def learn_history(page):
     global LEVEL
     # A level with short blocks to offer, and one with long ones (unit 17's navigator).
@@ -183,7 +217,8 @@ def learn_history(page):
         if python:
             tap(page, dp.by_testid("learn-python"))
             page.until("!!document.querySelector('[data-testid=learn-python-view]')")
-            page.wait(0.5)
+        page.until(FITTED)
+        page.eval(FRAMES)
         where = f"{level}, {width} px{' with the Python open' if python else ''}"
         m = page.eval(MEASURE)
         check(f"{where}: Undo and Redo are on the page", m is not None)
@@ -194,6 +229,23 @@ def learn_history(page):
         check(f"{where}: they cover none of Blockly's buttons", m["controls"] > 0 and m["hit"] == 0, json.dumps(m))
         check(f"{where}: they are not over the Python", not m["overPython"], json.dumps(m))
         check(f"{where}: they leave the level's own blocks free", m["offered"] == 0, json.dumps(m))
+        # Where the level's blocks scroll, their scrollbar's handle moves: at either end of the
+        # scroll, nothing covers the buttons either. At 768 px with the Python open, where-5's long
+        # blocks reach under the buttons, and their scrollbar covered Redo until 2026-12-21: the
+        # check first makes sure it still runs under Redo, so this case keeps being measured.
+        once_covered = (level, width, python) == ("where-5", 768, True)
+        under = f"{where}: the level's blocks' scrollbar runs under Redo (as when it covered it)"
+        if not page.eval(FLYOUT_BAR):
+            if once_covered:
+                check(under, False, "the level's blocks do not scroll there now")
+            continue
+        for end, delta in (("top", -5000), ("bottom", 5000)):
+            scroll_flyout(page, delta)
+            if once_covered and end == "top":
+                bar = page.eval(FLYOUT_BAR)
+                check(under, bool(bar) and bar["underRedo"], json.dumps(bar))
+            m = page.eval(MEASURE)
+            check(f"{where}, its blocks scrolled to the {end}: nothing covers Undo and Redo", not m["covered"], "; ".join(m["covered"]))
 
     LEVEL = "moves-2"
 
@@ -280,14 +332,7 @@ def main():
                                 "--enable-unsafe-swiftshader", "--autoplay-policy=no-user-gesture-required", "about:blank"],
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
-        for _ in range(100):
-            try:
-                urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version", timeout=2)
-                break
-            except OSError:
-                time.sleep(0.1)
-        request = urllib.request.Request(f"http://127.0.0.1:{port}/json/new?about:blank", method="PUT")
-        page = dp.Page(json.loads(urllib.request.urlopen(request, timeout=10).read())["webSocketDebuggerUrl"])
+        page = dp.open_page(port)
         page.send("Page.addScriptToEvaluateOnNewDocument", {"source": COUNT_AUDIO})
         blocks_page(page)
         # Reduced motion: headless Chromium draws the 3D view at 1 to 3 frames a second, so the
@@ -299,8 +344,7 @@ def main():
         errors = page.errors()
         check("no errors on the pages", not errors, "; ".join(errors))
     finally:
-        browser.terminate()
-        browser.wait(timeout=10)
+        dp.stop_browser(browser)
         shutil.rmtree(profile, ignore_errors=True)
     failed = [name for name, ok, _ in results if not ok]
     print(f"{len(results) - len(failed)} of {len(results)} passed")

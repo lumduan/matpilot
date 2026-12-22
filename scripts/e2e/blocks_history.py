@@ -2,7 +2,9 @@
 """End-to-end check of the Blocks page's Undo and Redo buttons at several widths, in headless
 Chromium: nothing covers them, they cover none of Blockly's own buttons (re-centre, zoom, the bin),
 they sit inside the workspace, and Undo takes back a change. Under 600 px the categories go along
-the top, and once hid them (accessibility review 2026-12, fixed 2026-12-06).
+the top, and once hid them (accessibility review 2026-12, fixed 2026-12-06). From 900 px up the
+workspace's scrollbar runs down its right edge beside them, 25 px wide on a touch screen, and
+covered Redo's right side (fixed 2026-12-21): a tablet's widths are checked by touch.
 
 Usage: blocks_history.py http://127.0.0.1:3399   (CHROME names the browser)
 """
@@ -12,15 +14,19 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import time
-import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "docs-pictures"))
 import docs_pictures as dp  # noqa: E402
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3399"
-WIDTHS = [(360, 740), (390, 844), (600, 900), (768, 1024), (899, 900), (1280, 800)]
+# Width, height, and whether by touch: Blockly draws its scrollbars 25 px wide on a touch screen
+# and 15 px otherwise, as it decides when it loads.
+WIDTHS = [(360, 740, True), (390, 844, True), (600, 900, True), (768, 1024, True), (899, 900, True),
+          (1024, 768, True), (1180, 820, True), (1280, 800, False), (1366, 768, False)]
+# The block help's one-time tip on a touch screen (src/lib/blocks/help/sheet.ts): seen, so it does
+# not lie over the buttons 1.5 s after the page opens, for as long as it shows.
+SEEN_TIP = {"matpilot.blockHelp.touchHint.v1": "1"}
 results = []
 
 
@@ -35,12 +41,14 @@ MEASURE = """(() => {
   const ws = document.querySelector('[data-testid=blocks-workspace]');
   if (!group || !ws) return null;
   const g = box(group), w = box(ws);
-  // Every button's middle and corners (4 px in): the topmost element there is the button itself.
+  // Each round button's middle and eight points around it, 0.7 of the way out: the topmost
+  // element at every one is the button itself.
   const covered = [...group.querySelectorAll('button')].flatMap(button => {
-    const b = box(button);
-    return [[(b.l + b.r) / 2, (b.t + b.b) / 2], [b.l + 8, b.t + 22], [b.r - 8, b.t + 22]]
-      .filter(([x, y]) => !document.elementFromPoint(x, y)?.closest('.history-button'))
-      .map(([x, y]) => `${button.dataset.testid} at ${Math.round(x)},${Math.round(y)}`);
+    const b = box(button), cx = (b.l + b.r) / 2, cy = (b.t + b.b) / 2, r = (b.r - b.l) / 2 * 0.7;
+    return [[cx, cy], ...[0, 1, 2, 3, 4, 5, 6, 7].map(k => [cx + r * Math.cos(k * Math.PI / 4), cy + r * Math.sin(k * Math.PI / 4)])]
+      .map(([x, y]) => [x, y, document.elementFromPoint(x, y)])
+      .filter(([x, y, top]) => !top?.closest('.history-button'))
+      .map(([x, y, top]) => `${button.dataset.testid} at ${Math.round(x)},${Math.round(y)} (${top?.getAttribute('class') || top?.tagName})`);
   });
   // Blockly's own buttons, by the pictures they are drawn with.
   const controls = [...document.querySelectorAll('.blocklyZoom image, .blocklyZoom > g, .blocklyTrash image')]
@@ -55,13 +63,13 @@ MEASURE = """(() => {
 
 
 def run(page):
-    for width, height in WIDTHS:
+    for width, height, touch in WIDTHS:
         page.send("Emulation.setDeviceMetricsOverride", {"width": width, "height": height, "deviceScaleFactor": 1, "mobile": width < 700})
-        page.send("Emulation.setTouchEmulationEnabled", {"enabled": width < 1000})
-        dp.open_blocks(page, BASE, python=False)
+        page.send("Emulation.setTouchEmulationEnabled", {"enabled": touch})
+        dp.open_blocks(page, BASE, python=False, keep=SEEN_TIP)
         page.until("!!document.querySelector('.history-buttons')")
         m = page.eval(MEASURE)
-        where = f"{width} px"
+        where = f"{width} px{' by touch' if touch and width >= 900 else ''}"
         check(f"{where}: undo and redo are on the page", m is not None)
         if m is None:
             continue
@@ -95,20 +103,12 @@ def main():
                                 "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "about:blank"],
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
-        for _ in range(100):
-            try:
-                urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version", timeout=2)
-                break
-            except OSError:
-                time.sleep(0.1)
-        request = urllib.request.Request(f"http://127.0.0.1:{port}/json/new?about:blank", method="PUT")
-        page = dp.Page(json.loads(urllib.request.urlopen(request, timeout=10).read())["webSocketDebuggerUrl"])
+        page = dp.open_page(port)
         run(page)
         errors = page.errors()
         check("no console errors", not errors, "; ".join(errors[:5]))
     finally:
-        browser.terminate()
-        browser.wait(timeout=10)
+        dp.stop_browser(browser)
         shutil.rmtree(profile, ignore_errors=True)
     failed = [r for r in results if not r[1]]
     print(f"\n{len(results) - len(failed)} of {len(results)} passed")

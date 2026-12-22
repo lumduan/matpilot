@@ -356,8 +356,11 @@ entry in [NOTICE](NOTICE).
     versions are robots that drift (`Trial.drift`, the seeds chosen in its header); project 4
     (`warehouse-robots.ts`, levels `shelf-1` to `shelf-5`, the claw robot as it is, one robot
     only: the other is an object on the mat) uses the same navigator and robots, a shelf's floor
-    code stopped at by "move until the line" and put in as "a line at", and a card. `LEVELS`
-    stays the course's (the
+    code stopped at by "move until the line" and put in as "a line at", and a card; project 5
+    (`robots-that-talk.ts`, levels `crossing-1` to `crossing-5`, the claw robot as it is, one
+    robot only) has robot B, the bus, as a `partner` whose program is done, the same in every
+    level and counted in each best, and unit 15's messages at a crossing; its real part is a red
+    and a green paper card. `LEVELS` stays the course's (the
     README's counts, the map's Start and Carry on, the units' certificates); a project has its own
     Start, "x of 5" and certificate. A project is listed only with its levels; a project's address
     and its levels' ids never change once a video's description carries them, and no level is

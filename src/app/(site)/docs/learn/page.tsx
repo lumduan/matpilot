@@ -399,11 +399,16 @@ export default function LearnDocs() {
           the packer as robots in a warehouse do: the shelf is made small, a box the claw holds; the
           robot drives from place to place, stops at the shelf by a black line on the floor, its
           floor code, which also puts its count right, and reads a card to take the aisle another
-          robot has not booked. The other robot is only on the screen.
+          robot has not booked. The other robot is only on the screen. Project 5,{' '}
+          <Link href="/learn/projects/robots-that-talk">Robots that talk</Link>, takes turns at a
+          crossing with a building on every corner, where neither robot can see the other: robot B,
+          a bus on the screen, and your robot say “crossing” and “clear” to each other with unit
+          15’s messages, obey one rule about who goes first, and settle a tie, when both say it at
+          the same moment.
         </p>
         <Shot
           name="learn-projects"
-          alt="The Projects part of the Learn page: project 1, Staying in the lane, project 2, Don’t hit the car ahead, project 3, Where am I?, and project 4, Warehouse robots, each with its five levels as pictures, how many are passed, its own Start, and About this project."
+          alt="The Projects part of the Learn page: project 1, Staying in the lane, project 2, Don’t hit the car ahead, project 3, Where am I?, project 4, Warehouse robots, and project 5, Robots that talk, each with its five levels as pictures, how many are passed, its own Start, and About this project."
           marks={[
             {
               at: 'project',
@@ -444,7 +449,9 @@ export default function LearnDocs() {
             robot. In projects 1 and 2, the real robot’s best gain is not the screen’s: try a few.
             In project 3, measure how far off your own robot is after 2 metres, then put it right
             with a line of tape. In project 4, set out an aisle with tape and boxes, and see where
-            your robot puts the shelf with its floor code and without it.
+            your robot puts the shelf with its floor code and without it. In project 5 you play
+            robot B: a red paper card under your robot’s colour sensor means “robot B is crossing”,
+            and a green one slid on top means “clear”.
           </li>
         </ul>
       </section>

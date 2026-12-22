@@ -66,7 +66,7 @@ class Site:
     def start(self):
         self.server = subprocess.Popen([sys.executable, SERVE, self.root, str(PORT)] + (["--pages"] if LIKE_PAGES else []),
                                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        for _ in range(100):
+        for _ in range(dp.BROWSER_WAIT_S * 10):  # as long as Chromium may take: a busy machine
             try:
                 urllib.request.urlopen(f"{BASE}/offline-files.json", timeout=2)
                 return
@@ -386,18 +386,10 @@ def main():
                                 "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "about:blank"],
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
-        for _ in range(100):
-            try:
-                urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version", timeout=2)
-                break
-            except OSError:
-                time.sleep(0.1)
-        request = urllib.request.Request(f"http://127.0.0.1:{port}/json/new?about:blank", method="PUT")
-        page = dp.Page(json.loads(urllib.request.urlopen(request, timeout=10).read())["webSocketDebuggerUrl"])
+        page = dp.open_page(port)
         run(page, site)
     finally:
-        browser.terminate()
-        browser.wait(timeout=10)
+        dp.stop_browser(browser)
         site.stop()
         site.remove()
         shutil.rmtree(profile, ignore_errors=True)

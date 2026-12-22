@@ -31,6 +31,11 @@ Chromium:
   brings shelf B to the packer's tray by "drive to"), P4-3's on all three robots (the shelf's floor
   code puts each one's count right) and P4-4's on all six versions (the card says which aisle is
   booked);
+- project 5, "Robots that talk" (ADR 0033, "As built: project 5's levels"): its row after project
+  4's with "P5", "0 of 5" and its five levels' pictures, its page with its four parts and Start,
+  What you need saying one SPIKE Prime set is enough, and three of its two-robot levels passing in
+  the page with robot B's own program: P5-1 on both versions (waiting for the bus's "clear"), P5-3
+  on both (the rule at the stop line, within 8 s) and P5-4 on all three (a tie settled);
 - the same pages in Thai, and at a phone's width nothing scrolls sideways; no page errors.
 
 Usage: learn_projects.py http://127.0.0.1:3399   (CHROME names the browser; E2E_PORT, E2E_SHOTS)
@@ -41,8 +46,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import time
-import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "docs-pictures"))
@@ -57,6 +60,7 @@ LEVELS = [f"lane-{n}" for n in range(1, 6)]
 LEVELS_2 = [f"cruise-{n}" for n in range(1, 6)]
 LEVELS_3 = [f"tunnel-{n}" for n in range(1, 6)]
 LEVELS_4 = [f"shelf-{n}" for n in range(1, 6)]
+LEVELS_5 = [f"crossing-{n}" for n in range(1, 6)]
 results = []
 
 
@@ -218,6 +222,51 @@ def solution_p4_4():
                       UNTIL_LINE, CLOSE_CLAW, drive_to(300, 550), OPEN_CLAW, back, drive_to(250, 150))
 
 
+def text_value(word):
+    return {"shadow": {"type": "text", "fields": {"TEXT": word}}}
+
+
+def send(word):
+    return {"type": "mp_message_send", "inputs": {"MESSAGE": text_value(word)}}
+
+
+def wait_message(word):
+    return {"type": "mp_message_wait", "inputs": {"MESSAGE": text_value(word)}}
+
+
+def forward(mm):
+    return {"type": "mp_move", "fields": {"DIRECTION": "FORWARD", "UNIT": "MM"}, "inputs": {"AMOUNT": num(mm)}}
+
+
+UNTIL_RED = {"type": "mp_move_until", "fields": {"DIRECTION": "FORWARD", "PORT": "C", "TARGET": "RED"}}
+
+
+def if_crossing_wait():
+    """"if last message = “crossing”: wait until message clear" (its else empty)."""
+    crossing = {"type": "logic_compare", "fields": {"OP": "EQ"},
+                "inputs": {"A": {"block": {"type": "mp_message_last"}},
+                           "B": {"block": {"type": "text", "fields": {"TEXT": "crossing"}}}}}
+    return {"type": "controls_if", "extraState": {"hasElse": True},
+            "inputs": {"IF0": {"block": crossing}, "DO0": {"block": wait_message("clear")}}}
+
+
+def solution_p5_1():
+    """P5-1's robot A: wait until message clear; move forward 870 mm."""
+    return program_of(wait_message("clear"), forward(870))
+
+
+def solution_p5_3():
+    """P5-3's robot A: to the stop line; if robot B is saying "crossing", wait until "clear"; say
+    "crossing", across, "clear", on to the Green house."""
+    return program_of(UNTIL_RED, if_crossing_wait(), send("crossing"), forward(420), send("clear"), forward(450))
+
+
+def solution_p5_4():
+    """P5-4's robot A: P5-3's, saying "crossing" first, then waiting 0.2 s and listening again."""
+    pause = {"type": "mp_wait_seconds", "inputs": {"SECONDS": num(0.2)}}
+    return program_of(UNTIL_RED, send("crossing"), pause, if_crossing_wait(), forward(420), send("clear"), forward(450))
+
+
 def fresh(page, locale="en", progress=None):
     page.go(f"{BASE}/learn")
     page.eval("localStorage.clear()")
@@ -331,6 +380,25 @@ def map_part(page):
           and page.eval(f"{T('learn-project-continue-warehouse-robots')}.getAttribute('href')") == "/learn/shelf-1")
     check("project 4's About this project opens its page",
           page.eval(f"{T('learn-project-about-warehouse-robots')}.getAttribute('href')") == "/learn/projects/warehouse-robots")
+    row5 = T("learn-project-robots-that-talk")
+    check("project 5's row comes after project 4's",
+          page.eval(f"!!({row4}.compareDocumentPosition({row5}) & Node.DOCUMENT_POSITION_FOLLOWING)"))
+    check("project 5's row: P5, its title, 0 of 5",
+          text(page, f"{row5}.querySelector('.learn-project-number')") == "P5"
+          and "Robots that talk" in text(page, f"{row5}.querySelector('h3')")
+          and "0 of 5" in text(page, f"{row5}.querySelector('.learn-unit-progress')"))
+    bubbles5 = page.eval(f"[...{row5}.querySelectorAll('[data-testid^=learn-bubble-]')].map((a) => a.dataset.testid.slice(13))")
+    check("project 5's five levels, in order", bubbles5 == LEVELS_5, bubbles5)
+    numbers5 = page.eval(f"[...{row5}.querySelectorAll('.learn-bubble-number')].map((n) => n.textContent)")
+    check("numbered P5-1 to P5-5", numbers5 == [f"P5-{n}" for n in range(1, 6)], numbers5)
+    pictures5 = page.eval(f"""Promise.all([...{row5}.querySelectorAll('img.learn-thumb-picture')].map((img) =>
+      fetch(img.getAttribute('src')).then((r) => r.ok && (r.headers.get('content-type') || '').startsWith('image/'))))""")
+    check("each of project 5's levels has its picture", len(pictures5) == 5 and all(pictures5), pictures5)
+    check("project 5's own Start opens P5-1",
+          text(page, T("learn-project-continue-robots-that-talk")).strip() == "Start"
+          and page.eval(f"{T('learn-project-continue-robots-that-talk')}.getAttribute('href')") == "/learn/crossing-1")
+    check("project 5's About this project opens its page",
+          page.eval(f"{T('learn-project-about-robots-that-talk')}.getAttribute('href')") == "/learn/projects/robots-that-talk")
     page.eval(f"{T('learn-projects')}.scrollIntoView({{ block: 'start' }})")
     page.wait(0.5)
     shot(page, "map-projects")
@@ -399,6 +467,22 @@ def project_pages(page):
     check("project 4's levels are there", page.eval("document.querySelectorAll('[data-testid^=learn-bubble-shelf-]').length") == 5)
     video_link_greyed(page, "project 4's page")
     shot(page, "project-4-page")
+    page.go(f"{BASE}/learn/projects")
+    page.until(f"!!{T('learn-projects-page')} && !!{T('learn-project-robots-that-talk')}", timeout=30)
+    check("/learn/projects lists project 5", "Robots that talk" in text(page, T("learn-project-robots-that-talk")))
+    page.go(f"{BASE}/learn/projects/robots-that-talk")
+    page.until(f"!!{T('learn-project-page')} && !!{T('learn-project-continue')}", timeout=30)
+    page.wait(0.5)
+    headings = page.eval("[...document.querySelectorAll('.learn-project-part h2')].map((h) => h.textContent)")
+    check("project 5's page has its four parts, then the levels",
+          headings == ["The real thing", "What you will program", "What you need", "For parents and teachers", "The levels"],
+          headings)
+    need = text(page, "document.querySelectorAll('.learn-project-part')[2]") or ""
+    check("project 5's What you need says one SPIKE Prime set is enough", "one LEGO® SPIKE Prime set is enough" in need, need)
+    check("project 5's Start opens P5-1", page.eval(f"{T('learn-project-continue')}.getAttribute('href')") == "/learn/crossing-1")
+    check("project 5's levels are there", page.eval("document.querySelectorAll('[data-testid^=learn-bubble-crossing-]').length") == 5)
+    video_link_greyed(page, "project 5's page")
+    shot(page, "project-5-page")
 
 
 def video_link_greyed(page, where):
@@ -517,6 +601,21 @@ def project_4_levels(page):
     shot(page, "level-p4-4")
 
 
+def project_5_levels(page):
+    # Two robots: robot B, the bus, runs the level's own program; robot A's is the solution kept.
+    run_level(page, "crossing-1", solution_p5_1(), "P5-1 (waiting for the bus's clear, on both versions)")
+    line = text(page, "document.querySelector('.learn-unit')") or ""
+    check("P5-1's place line says Project 5 · Robots that talk", line.startswith("Project 5 · Robots that talk"), line)
+    check("its number is P5-1", text(page, "document.querySelector('.learn-number')") == "P5-1")
+    check("P5-1's top bar goes back to project 5's page",
+          page.eval(f"{T('learn-map-link')}.getAttribute('href')") == "/learn/projects/robots-that-talk")
+    shot(page, "level-p5-1")
+    run_level(page, "crossing-3", solution_p5_3(), "P5-3 (the rule at the stop line, within 8 s)")
+    shot(page, "level-p5-3")
+    run_level(page, "crossing-4", solution_p5_4(), "P5-4 (a tie settled, on all three versions)")
+    shot(page, "level-p5-4")
+
+
 def thai_and_phone(page):
     for width, height in ((1280, 800), (390, 844)):
         page.send("Emulation.setDeviceMetricsOverride", {"width": width, "height": height, "deviceScaleFactor": 1, "mobile": width < 600})
@@ -537,6 +636,8 @@ def thai_and_phone(page):
                 check("th: project 3's title is in Thai", "ฉันอยู่ที่ไหน?" in title3, title3)
                 title4 = text(page, f"{T('learn-project-warehouse-robots')}.querySelector('h3')") or ""
                 check("th: project 4's title is in Thai", "หุ่นยนต์ในคลังสินค้า" in title4, title4)
+                title5 = text(page, f"{T('learn-project-robots-that-talk')}.querySelector('h3')") or ""
+                check("th: project 5's title is in Thai", "หุ่นยนต์คุยกัน" in title5, title5)
                 check("th: the Projects part's heading is in Thai", text(page, "document.querySelector('#learn-projects-title')") == "โปรเจกต์")
                 page.eval(f"{T('learn-projects')}.scrollIntoView({{ block: 'start' }})")
                 page.wait(0.4)
@@ -558,14 +659,7 @@ def main():
                                 "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "about:blank"],
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
-        for _ in range(100):
-            try:
-                urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version", timeout=2)
-                break
-            except OSError:
-                time.sleep(0.1)
-        request = urllib.request.Request(f"http://127.0.0.1:{port}/json/new?about:blank", method="PUT")
-        page = dp.Page(json.loads(urllib.request.urlopen(request, timeout=10).read())["webSocketDebuggerUrl"])
+        page = dp.open_page(port)
         page.send("Emulation.setDeviceMetricsOverride", {"width": dp.WIDTH, "height": dp.HEIGHT, "deviceScaleFactor": 1, "mobile": False})
         map_part(page)
         project_pages(page)
@@ -573,12 +667,12 @@ def main():
         project_2_levels(page)
         project_3_levels(page)
         project_4_levels(page)
+        project_5_levels(page)
         thai_and_phone(page)
         errors = page.errors()
         check("no page errors", not errors, "; ".join(errors[:5]))
     finally:
-        browser.terminate()
-        browser.wait(timeout=10)
+        dp.stop_browser(browser)
         shutil.rmtree(profile, ignore_errors=True)
     failed = [r for r in results if not r[1]]
     print(f"\nScreenshots in {SHOTS}")

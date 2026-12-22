@@ -258,6 +258,42 @@ class Page:
         return out
 
 
+# How long headless Chromium may take to start, open a tab and stop. Ten seconds was too short on
+# a busy machine (a load average of 15 to 27, 2026-12-21): the scripts stopped with "Command …
+# timed out after 10 seconds", Chromium still closing after every check had run.
+BROWSER_WAIT_S = 30
+
+
+def open_page(port):
+    """A new tab in the headless Chromium whose DevTools are on `port`, once it answers."""
+    deadline = time.time() + BROWSER_WAIT_S
+    while True:
+        try:
+            urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version", timeout=2)
+            break
+        except OSError:
+            if time.time() > deadline:
+                raise RuntimeError(f"Chromium did not answer on port {port} in {BROWSER_WAIT_S} s")
+            time.sleep(0.1)
+    return new_page(port)
+
+
+def new_page(port):
+    """Another tab in the headless Chromium whose DevTools are on `port`."""
+    request = urllib.request.Request(f"http://127.0.0.1:{port}/json/new?about:blank", method="PUT")
+    return Page(json.loads(urllib.request.urlopen(request, timeout=BROWSER_WAIT_S).read())["webSocketDebuggerUrl"])
+
+
+def stop_browser(browser):
+    """Stops headless Chromium (its Popen): asked to close, then killed if it has not."""
+    browser.terminate()
+    try:
+        browser.wait(timeout=BROWSER_WAIT_S)
+    except subprocess.TimeoutExpired:
+        browser.kill()
+        browser.wait()
+
+
 def by_testid(testid):
     return f"document.querySelector('[data-testid={testid}]')"
 
@@ -319,11 +355,14 @@ def union(*boxes, pad=16):
     return [x0, y0, min(WIDTH, x1) - x0, y1 - y0]
 
 
-def open_blocks(page, base, saved=None, python=True, robots=None, robot=None):
+def open_blocks(page, base, saved=None, python=True, robots=None, robot=None, keep=None):
     """/blocks with only `saved` (a program), `robots` (robots_store()) and the program's `robot`
-    (a robot's profile, kept as the program's own copy) kept in the browser."""
+    (a robot's profile, kept as the program's own copy) kept in the browser, and `keep`'s other
+    keys and values."""
     page.go(f"{base}/blocks")
     page.eval("localStorage.clear()")
+    for key, value in (keep or {}).items():
+        page.eval(f"localStorage.setItem({json.dumps(key)}, {json.dumps(value)})")
     if robots:
         page.eval(f"localStorage.setItem('matpilot.robots.v1', {robots})")
     if saved:
@@ -750,13 +789,20 @@ def learn_map_picture(page, pictures, base):
 
 
 def learn_projects_picture(page, pictures, base):
-    """The Learn map's Projects part (ADR 0033 D1): projects 1 to 4, each with its five levels,
+    """The Learn map's Projects part (ADR 0033 D1): projects 1 to 5, each with its five levels,
     nothing played yet, its own Start and About this project; the marks are on project 1's."""
     page.go(f"{base}/learn")
     page.eval("localStorage.clear()")
     page.go(f"{base}/learn")
     page.until(f"!!{by_testid('learn-projects')} && !!{by_testid('learn-project-continue-lane-keeping')}")
     page.eval(f"{by_testid('learn-projects')}.scrollIntoView({{ block: 'start' }})")
+    # The levels' pictures load lazily, so the rows far below the window (project 5's, since
+    # 2026-12-22) would be blank: load every one of them before the picture is taken.
+    page.eval(f"""Promise.all([...{by_testid('learn-projects')}.querySelectorAll('img')].map((img) => {{
+      img.loading = 'eager';
+      return img.complete && img.naturalWidth > 0 ? null
+        : new Promise((done) => {{ img.addEventListener('load', done); img.addEventListener('error', done); }});
+    }}))""")
     page.wait(0.8)
     row = by_testid("learn-project-lane-keeping")
     pictures.save("learn-projects", page, clip=union(page.rect(by_testid("learn-projects")), pad=12), marks={
@@ -1513,14 +1559,7 @@ def main():
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     pictures = Pictures(args.base)
     try:
-        for _ in range(100):
-            try:
-                urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version", timeout=2)
-                break
-            except OSError:
-                time.sleep(0.1)
-        request = urllib.request.Request(f"http://127.0.0.1:{port}/json/new?about:blank", method="PUT")
-        page = Page(json.loads(urllib.request.urlopen(request, timeout=10).read())["webSocketDebuggerUrl"])
+        page = open_page(port)
         if args.thumbs_only is not None:
             learn_thumbs(page, args.base, args.thumbs_only)
         elif only:
@@ -1537,8 +1576,7 @@ def main():
         if errors:
             print("Errors on the pages:", *errors, sep="\n  ", file=sys.stderr)
     finally:
-        browser.terminate()
-        browser.wait(timeout=10)
+        stop_browser(browser)
         shutil.rmtree(profile, ignore_errors=True)
     if args.thumbs_only is None:
         index = {**read_index(), **pictures.index} if only else pictures.index

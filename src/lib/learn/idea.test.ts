@@ -35,6 +35,10 @@ describe('levelIdea', () => {
     expect(levelIdea(byId('shelf-1'))).toBe('claw');
     expect(levelIdea(byId('shelf-2'))).toBe('claw');
     expect(levelIdea(byId('shelf-3'))).toBe('landmark');
+    // Project 5: robot A waits for, and sends, messages; its rule's "if" is about one.
+    expect(levelIdea(byId('crossing-1'))).toBe('messages');
+    expect(levelIdea(byId('crossing-2'))).toBe('messages');
+    expect(levelIdea(byId('crossing-4'))).toBe('messages');
   });
 });
 
