@@ -14,6 +14,7 @@ import { useBlocksEditor } from '@/hooks/useBlocksEditor';
 import { useGitHub } from '@/hooks/useGitHub';
 import { useHubRunner } from '@/hooks/useHubRunner';
 import { useFromLearn, useIncomingBlocks } from '@/hooks/useIncomingBlocks';
+import { programActive } from '@/lib/ble/run-guard';
 import { describeSteps, stepsToBlocks } from '@/lib/blocks/incoming';
 import { fromLearnFileName } from '@/lib/learn/from-learn';
 import { useMounted } from '@/hooks/useMounted';
@@ -266,7 +267,7 @@ export function BlocksApp() {
   const newPlot = latestPlotTime > seenPlotTime;
 
   const ready = connection.link.status === 'ready';
-  const running = connection.flags.userProgramRunning || connection.program.phase !== 'idle';
+  const running = programActive(connection);
   const { debug, debugClose } = runner;
   const debugLive =
     debug.phase === 'starting' ||
@@ -721,7 +722,7 @@ export function BlocksApp() {
               type="button"
               className="button button-primary button-run"
               onClick={() => send('run')}
-              disabled={runBlocked}
+              disabled={runBlocked || runner.settling}
               data-testid="run"
             >
               <PlayIcon />
@@ -745,7 +746,7 @@ export function BlocksApp() {
             type="button"
             className="button button-run button-debug"
             onClick={() => send('debug')}
-            disabled={running || runBlocked}
+            disabled={running || runBlocked || runner.settling}
             title={words('debug.buttonTitle')}
             data-testid="debug"
           >

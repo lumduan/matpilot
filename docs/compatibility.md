@@ -1242,7 +1242,10 @@ level (ADR 0023).
     with many blocks takes longer to send), press **Run**, and press **Stop** while it says
     "Sending to the hub…". The program must not start: nothing moves, and the log says "Stopped
     before the program started." Then press Run again: does it run as usual? Which hub firmware,
-    browser and OS?
+    browser and OS? Then a second press of Stop (added 2026-12-22): with a program that drives the
+    robot, wheels off the table, press **Stop** twice quickly, as if in a hurry. The robot must stay
+    stopped, with Run off for about a second. Try it on the Blocks page and on Program and Monitor,
+    and with Debug too.
 33. The parking sensor (Learn unit 12, ADR 0022, added 2026-12-05). Build the last step of
     `claw-bot-parking.ldr` onto the claw robot (12-6 lists it: a 9-hole beam on two pins in the
     ball caster's outer holes, the distance sensor on two pins in the beam's second holes,

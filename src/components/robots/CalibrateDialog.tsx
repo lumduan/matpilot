@@ -9,6 +9,7 @@ import { Say } from '@/components/Say';
 import { useHubRunner } from '@/hooks/useHubRunner';
 import { useWords } from '@/hooks/useLocale';
 import { useSaid } from '@/hooks/useSaid';
+import { programActive } from '@/lib/ble/run-guard';
 import {
   CALIBRATION_DISTANCE_MM,
   CALIBRATION_TURNS,
@@ -56,7 +57,7 @@ export function CalibrateDialog({
     : null;
   const result = calibrate(basis, { drivenMm: driven, sidewaysMm: sideways, turnedDeg: turned });
   const ready = connection.link.status === 'ready';
-  const running = connection.flags.userProgramRunning || connection.program.phase !== 'idle';
+  const running = programActive(connection);
   const status =
     programSummary(connection, runner.compiling, words) ?? linkSummary(connection, words);
 
@@ -65,7 +66,7 @@ export function CalibrateDialog({
       <button
         type="button"
         className="button button-primary"
-        disabled={!ready || running || runner.compiling}
+        disabled={!ready || running || runner.compiling || runner.settling}
         onClick={() => {
           setSaved(false);
           runner.runSource(calibrationProgram(robot, kind));

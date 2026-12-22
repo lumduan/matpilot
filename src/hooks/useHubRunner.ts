@@ -8,6 +8,7 @@ import {
   type RunError,
   type UploadResult,
 } from '@/lib/ble/hub-connection';
+import { RunGuard } from '@/lib/ble/run-guard';
 import type { HubDebugCopy } from '@/lib/debug/copy';
 import { DEBUG_OFF, DebugSession, type DebugSnapshot } from '@/lib/debug/session';
 import { formatLog } from '@/lib/monitor/log';
@@ -50,6 +51,7 @@ function describeRunError(error: RunError, words: Words): string {
 const getServerConnection = () => INITIAL_CONNECTION_SNAPSHOT;
 const getServerMonitor = () => EMPTY_MONITOR_SNAPSHOT;
 const getServerDebug = () => DEBUG_OFF;
+const getServerWaiting = () => false;
 
 /** A Python file of a program in several files (ADR 0013); `module` is how the hub imports it. */
 export interface SourceFile {
@@ -77,6 +79,12 @@ export interface HubRunner {
   readonly monitor: MonitorSnapshot;
   readonly compiling: boolean;
   readonly compileError: RunnerCompileError | null;
+  /**
+   * Stop was pressed, or a program on the hub ended, a moment ago (src/lib/ble/run-guard.ts): Run
+   * and Debug start nothing yet, so a second press of Stop never starts the robot again. Turn
+   * their buttons off meanwhile.
+   */
+  readonly settling: boolean;
   /** Call from a click handler: the browser only opens its device picker on a user gesture. */
   readonly connect: () => void;
   /** Connects with a USB cable (Pybricks v4.1.1 or newer). Call from a click handler. */
@@ -131,12 +139,14 @@ export interface HubRunner {
  */
 export function useHubRunner(options: { liveDevices?: boolean } = {}): HubRunner {
   const [hub] = useState(() => new HubConnection());
+  const [guard] = useState(() => new RunGuard(hub));
   const [store] = useState(() => new MonitorStore());
   // The debug copy's commands go to the hub as stdin, through HubConnection (ADR 0036, ADR 0007).
   const [debugSession] = useState(
     () => new DebugSession((command) => void hub.writeStdin(command)),
   );
   const connection = useSyncExternalStore(hub.subscribe, hub.getSnapshot, getServerConnection);
+  const settling = useSyncExternalStore(guard.subscribe, guard.waiting, getServerWaiting);
   const monitor = useSyncExternalStore(store.subscribe, store.getSnapshot, getServerMonitor);
   const debug = useSyncExternalStore(
     debugSession.subscribe,
@@ -196,17 +206,19 @@ export function useHubRunner(options: { liveDevices?: boolean } = {}): HubRunner
       }
       previous = next;
     });
+    const offGuard = guard.watch();
     // Leaving the page stops a running program (best effort) and releases the hub.
     const onPageHide = () => hub.dispose();
     window.addEventListener('pagehide', onPageHide);
     return () => {
       window.removeEventListener('pagehide', onPageHide);
+      offGuard();
       offState();
       offDebug();
       offOutput();
       hub.dispose();
     };
-  }, [hub, store, debugSession]);
+  }, [hub, guard, store, debugSession]);
 
   /**
    * Compiles every file, then runs them (`start`) or only sends them; resolves whether they went.
@@ -260,19 +272,21 @@ export function useHubRunner(options: { liveDevices?: boolean } = {}): HubRunner
 
   const debugRun = useCallback(
     (copy: HubDebugCopy) => {
+      if (guard.waiting()) return;
       debugStopped.current = false;
       debugSession.start(copy.blocks.length);
       void sendFiles(copy.files, true, true).then((started) => {
         if (!started) debugSession.end(debugStopped.current ? 'stopped' : 'failed');
       });
     },
-    [sendFiles, debugSession],
+    [guard, sendFiles, debugSession],
   );
   const runFiles = useCallback(
     (files: readonly SourceFile[]) => {
+      if (guard.waiting()) return;
       void sendFiles(files, true);
     },
-    [sendFiles],
+    [guard, sendFiles],
   );
   const uploadFiles = useCallback(
     (files: readonly SourceFile[]) => {
@@ -299,8 +313,9 @@ export function useHubRunner(options: { liveDevices?: boolean } = {}): HubRunner
   }, [hub]);
   const stop = useCallback(() => {
     if (debugSession.live) debugStopped.current = true;
+    guard.stopPressed();
     void hub.stop();
-  }, [hub, debugSession]);
+  }, [hub, guard, debugSession]);
   const debugNext = useCallback(() => debugSession.next(), [debugSession]);
   const debugContinue = useCallback(() => debugSession.continue(), [debugSession]);
   const debugClose = useCallback(() => debugSession.close(), [debugSession]);
@@ -328,6 +343,7 @@ export function useHubRunner(options: { liveDevices?: boolean } = {}): HubRunner
     monitor,
     compiling,
     compileError,
+    settling,
     connect,
     connectUsb,
     usbAvailable,

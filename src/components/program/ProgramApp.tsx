@@ -7,6 +7,7 @@ import { programSummary } from '@/components/hub/status';
 import { useWords } from '@/hooks/useLocale';
 import { useMounted } from '@/hooks/useMounted';
 import { useProgramRunner } from '@/hooks/useProgramRunner';
+import { programActive } from '@/lib/ble/run-guard';
 import { isWordKey } from '@/lib/i18n/phrase';
 import type { Words } from '@/lib/i18n/words';
 import {
@@ -32,7 +33,7 @@ export function ProgramApp() {
   const runner = useProgramRunner();
   const { connection, monitor } = runner;
   const ready = connection.link.status === 'ready';
-  const running = connection.flags.userProgramRunning || connection.program.phase !== 'idle';
+  const running = programActive(connection);
   const status = programSummary(connection, runner.compiling, words);
 
   return (
@@ -63,7 +64,7 @@ export function ProgramApp() {
                 type="button"
                 className="button button-primary"
                 onClick={runner.run}
-                disabled={!ready || runner.compiling}
+                disabled={!ready || runner.compiling || runner.settling}
                 data-testid="run"
               >
                 {words('level.run')}
