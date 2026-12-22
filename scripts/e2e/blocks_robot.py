@@ -356,6 +356,21 @@ def category(page, name):
     page.wait(0.6)
 
 
+def eventually(page, read, done, timeout=15):
+    """`read()` once `done` holds for it, or its last value after `timeout` s. The page keeps the
+    program in this browser on the animation frame after a change (editor.ts `schedule`, then
+    `update` and `saveProgram`), and the Python a moment later (useBlocksEditor's hand-over), so a
+    fixed wait after a click races them. On a stalled machine 0.8 s once read the ports from
+    before Move (["D", "F", "F", "E"], production, 2026-12-21), and the program from before a
+    block was added (2026-12-22)."""
+    end = time.time() + timeout
+    value = read()
+    while not done(value) and time.time() < end:
+        page.wait(0.2)
+        value = read()
+    return value
+
+
 def add_from_flyout(page, pattern, reopen=None):
     """Clicks the first block the open flyout shows whose words match `pattern` (a JS regex): a
     click on a toolbox block adds it to the program, and the flyout closes. `reopen` opens it again
@@ -372,8 +387,8 @@ def add_from_flyout(page, pattern, reopen=None):
     x, y = found["box"][0] + 10, found["box"][1] + found["box"][3] / 2
     for kind in ("mouseMoved", "mousePressed", "mouseReleased"):
         page.send("Input.dispatchMouseEvent", {"type": kind, "x": x, "y": y, "button": "left", "buttons": 1 if kind == "mousePressed" else 0, "clickCount": 1})
-    page.wait(0.8)
-    new = [b for b in page.eval(SAVED_BLOCKS) if b["id"] not in before and not b["type"].startswith(("math_", "mp_turn", "mp_percent"))]
+    new = eventually(page, lambda: [b for b in page.eval(SAVED_BLOCKS) if b["id"] not in before
+                                    and not b["type"].startswith(("math_", "mp_turn", "mp_percent"))], bool)
     return new[0] if new else None
 
 
@@ -457,14 +472,8 @@ def python(page):
 
 
 def ports_become(page, expected, timeout=15):
-    """The blocks' ports as the browser keeps them, once they are `expected` or after `timeout`.
-    The page keeps the program on the animation frame after a change (editor.ts `schedule`, then
-    `update` and `saveProgram`), so a fixed wait after the click races it: on a stalled machine
-    0.8 s once read the ports from before Move (["D", "F", "F", "E"], production, 2026-12-21)."""
-    end = time.time() + timeout
-    while block_ports(page) != expected and time.time() < end:
-        page.wait(0.2)
-    return block_ports(page)
+    """The blocks' ports as the browser keeps them, once they are `expected` or after `timeout`."""
+    return eventually(page, lambda: block_ports(page), lambda ports: ports == expected, timeout)
 
 
 def move_ports(page):
@@ -492,7 +501,8 @@ def move_ports(page):
     notice = page.eval(f"{dp.by_testid('opened-notice')}?.textContent ?? ''")
     check("move: the offer goes, and a notice says 3 blocks moved, with Undo",
           not page.eval(f"!!{MOVE}") and "Moved 3 blocks to the ports of the robot “Claw robot”" in notice, notice)
-    check("move: the Python names the new ports", "Port.C" in python(page) and "= Port.F" not in python(page))
+    named = eventually(page, lambda: python(page), lambda code: "Port.C" in code and "= Port.F" not in code)
+    check("move: the Python names the new ports", "Port.C" in named and "= Port.F" not in named)
     shot(page, "a-en-desktop-moved")
     page.click(dp.by_testid("undo"))
     back = ports_become(page, ["D", "F", "F", "E"])
@@ -556,8 +566,8 @@ def motor_ports(page):
           fields(run_for, "PORT") == ["D"], json.dumps(run_for))
     # ⊕ adds a free port, never a wheel.
     page.click(PLUS.replace("{id}", run_for["id"]))
-    page.wait(0.6)
-    added = next((b for b in page.eval(SAVED_BLOCKS) if b["id"] == run_for["id"]), None)
+    added = eventually(page, lambda: next((b for b in page.eval(SAVED_BLOCKS) if b["id"] == run_for["id"]), None),
+                       lambda block: bool(block) and "PORT1" in block["fields"])
     check("motors: ⊕ on it adds C, the port Robot 1 leaves free", fields(added, "PORT", "PORT1") == ["D", "C"],
           json.dumps(added))
     shot(page, "b-en-desktop-motor-plus")
