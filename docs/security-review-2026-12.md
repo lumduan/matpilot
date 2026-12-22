@@ -85,7 +85,10 @@ Each reviewer also listed what held. In short:
   B1), and on the preview image the worker is held to the CSP by the header. A static host that
   sends no header leaves the worker without a policy. ➡️ Since 2026-12-15 matpilot.org is served
   by Cloudflare Pages, which sends the same header from `out/_headers`
-  ([ADR 0032](adr/0032-cloudflare-pages.md); `verify-export.mjs` check 8).
+  ([ADR 0032](adr/0032-cloudflare-pages.md); `verify-export.mjs` check 8). ➡️ Since 2026-12-22 the
+  worker is also closed off before a program runs: the JavaScript its Python can reach has neither
+  this site's storage nor the network (`src/lib/sim/lockdown.ts`,
+  `scripts/e2e/sim_worker.py`).
 - **The dev container can still change any file in the repository.** `.git` and `.claude` are
   read-only because the host runs what is in them without a diff to look at. Any other change shows
   in `git status` and in review.
