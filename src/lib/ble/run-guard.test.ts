@@ -36,7 +36,7 @@ function setup() {
       guard.stopPressed();
       set('stopping', true);
       setTimeout(() => set('idle', false), answerMs.stop);
-    } else if (guard.waiting()) {
+    } else if (!guard.mayStart()) {
       pressed.push('nothing');
     } else {
       pressed.push('run');
@@ -67,7 +67,23 @@ describe('RunGuard', () => {
       vi.advanceTimersByTime(HUB_RUN_AGAIN_AFTER_MS - 1);
       press();
       expect(pressed).toEqual(['run', 'stop', 'nothing']);
-      vi.advanceTimersByTime(1);
+      vi.advanceTimersByTime(HUB_RUN_AGAIN_AFTER_MS);
+      press();
+      expect(pressed.at(-1)).toBe('run');
+    }
+  });
+
+  it('pressing on and on starts nothing, until the presses have stopped for the whole wait', () => {
+    for (const every of [50, 150, 250, 400, HUB_RUN_AGAIN_AFTER_MS - 1]) {
+      const { press, pressed } = setup();
+      press();
+      for (let ms = 0; ms < 10_000; ms += every) {
+        press();
+        vi.advanceTimersByTime(every);
+      }
+      expect(pressed.filter((what) => what === 'run')).toHaveLength(1);
+      expect(pressed.at(-1)).toBe('nothing');
+      vi.advanceTimersByTime(HUB_RUN_AGAIN_AFTER_MS);
       press();
       expect(pressed.at(-1)).toBe('run');
     }

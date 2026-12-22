@@ -721,8 +721,9 @@ export function BlocksApp() {
             <button
               type="button"
               className="button button-primary button-run"
-              onClick={() => send('run')}
-              disabled={runBlocked || runner.settling}
+              onClick={() => runner.mayStart() && send('run')}
+              disabled={runBlocked}
+              aria-disabled={runner.settling || undefined}
               data-testid="run"
             >
               <PlayIcon />
@@ -745,8 +746,9 @@ export function BlocksApp() {
           <button
             type="button"
             className="button button-run button-debug"
-            onClick={() => send('debug')}
-            disabled={running || runBlocked || runner.settling}
+            onClick={() => runner.mayStart() && send('debug')}
+            disabled={running || runBlocked}
+            aria-disabled={runner.settling || undefined}
             title={words('debug.buttonTitle')}
             data-testid="debug"
           >

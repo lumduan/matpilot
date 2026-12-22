@@ -64,7 +64,8 @@ export function ProgramApp() {
                 type="button"
                 className="button button-primary"
                 onClick={runner.run}
-                disabled={!ready || runner.compiling || runner.settling}
+                disabled={!ready || runner.compiling}
+                aria-disabled={runner.settling || undefined}
                 data-testid="run"
               >
                 {words('level.run')}

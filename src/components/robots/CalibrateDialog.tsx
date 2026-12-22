@@ -66,8 +66,10 @@ export function CalibrateDialog({
       <button
         type="button"
         className="button button-primary"
-        disabled={!ready || running || runner.compiling || runner.settling}
+        disabled={!ready || running || runner.compiling}
+        aria-disabled={runner.settling || undefined}
         onClick={() => {
+          if (!runner.mayStart()) return;
           setSaved(false);
           runner.runSource(calibrationProgram(robot, kind));
         }}

@@ -148,7 +148,7 @@ def run(page):
     # Run is Stop while the program runs.
     page.click("document.querySelector('.studio-actions .button-stop')")
     wait_for("!window.__fakeHub.running")
-    wait_for(f"!{T('debug')}.disabled")
+    wait_for(f"!{T('debug')}.disabled && {T('debug')}.ariaDisabled !== 'true'")
 
     # --- Debug: paused before the first block ----------------------------------------------------------
     paused = start_debug()

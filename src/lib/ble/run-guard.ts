@@ -3,7 +3,9 @@ import type { ConnectionSnapshot } from './hub-connection';
 /**
  * How long nothing starts on the hub after Stop is pressed, or after a program there ends. Run and
  * Stop share one place on the page, so without a wait the second press of a double click on Stop,
- * or a press meant for Stop that comes just after the program ended, starts the robot again.
+ * or a press meant for Stop that comes just after the program ended, starts the robot again. A
+ * press during the wait begins it again (`mayStart()`): a frightened child presses on and on, and
+ * the first press after a fixed wait would be a Run.
  *
  * Counted from the end of the program as well as from the press: a hub answers Stop after a
  * moment, and Run comes back only then. Learn's simulation waits in the same way
@@ -24,9 +26,11 @@ export function programActive(snapshot: ConnectionSnapshot): boolean {
 }
 
 /**
- * Says when a program may be started on the hub: not within `HUB_RUN_AGAIN_AFTER_MS` of Stop or of
- * the last program's end. It only answers; whoever starts programs asks it first
- * (src/hooks/useHubRunner.ts), and the page turns Run off while `waiting()`.
+ * Says when a program may be started on the hub: not within `HUB_RUN_AGAIN_AFTER_MS` of Stop, of
+ * the last program's end, or of a press that was refused. It only answers; whoever starts programs
+ * asks it first (src/hooks/useHubRunner.ts). The page shows Run as off while `waiting()` with
+ * `aria-disabled`, not `disabled`: a disabled button gets no press, so none could begin the wait
+ * again.
  */
 export class RunGuard {
   readonly #hub: RunGuardHub;
@@ -39,6 +43,13 @@ export class RunGuard {
 
   /** Nothing may be started just now. */
   readonly waiting = (): boolean => this.#timer !== null;
+
+  /** Run (or Debug) was pressed: whether it may start. When it may not, the wait begins again. */
+  readonly mayStart = (): boolean => {
+    if (!this.waiting()) return true;
+    this.#wait();
+    return false;
+  };
 
   readonly subscribe = (listener: () => void): (() => void) => {
     this.#listeners.add(listener);

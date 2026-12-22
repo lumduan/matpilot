@@ -81,10 +81,16 @@ export interface HubRunner {
   readonly compileError: RunnerCompileError | null;
   /**
    * Stop was pressed, or a program on the hub ended, a moment ago (src/lib/ble/run-guard.ts): Run
-   * and Debug start nothing yet, so a second press of Stop never starts the robot again. Turn
-   * their buttons off meanwhile.
+   * and Debug start nothing yet, so a second press of Stop never starts the robot again. Show
+   * their buttons as off meanwhile with `aria-disabled`, and keep their press going to
+   * `mayStart()`: each press begins the wait again.
    */
   readonly settling: boolean;
+  /**
+   * Run or Debug was pressed: whether it may start now. `runSource`, `runFiles` and `debugRun` ask
+   * it themselves; a page asks first when the press does something else before them.
+   */
+  readonly mayStart: () => boolean;
   /** Call from a click handler: the browser only opens its device picker on a user gesture. */
   readonly connect: () => void;
   /** Connects with a USB cable (Pybricks v4.1.1 or newer). Call from a click handler. */
@@ -272,7 +278,7 @@ export function useHubRunner(options: { liveDevices?: boolean } = {}): HubRunner
 
   const debugRun = useCallback(
     (copy: HubDebugCopy) => {
-      if (guard.waiting()) return;
+      if (!guard.mayStart()) return;
       debugStopped.current = false;
       debugSession.start(copy.blocks.length);
       void sendFiles(copy.files, true, true).then((started) => {
@@ -283,7 +289,7 @@ export function useHubRunner(options: { liveDevices?: boolean } = {}): HubRunner
   );
   const runFiles = useCallback(
     (files: readonly SourceFile[]) => {
-      if (guard.waiting()) return;
+      if (!guard.mayStart()) return;
       void sendFiles(files, true);
     },
     [guard, sendFiles],
@@ -344,6 +350,7 @@ export function useHubRunner(options: { liveDevices?: boolean } = {}): HubRunner
     compiling,
     compileError,
     settling,
+    mayStart: guard.mayStart,
     connect,
     connectUsb,
     usbAvailable,

@@ -241,7 +241,7 @@ def run_question(page):
     check("its Python drives on B and A", "LEFT_WHEEL_PORT = Port.B" in py)
     page.until(f"!!{dp.by_text('button', 'Stop')}", timeout=20)
     page.click(dp.by_text("button", "Stop"))
-    page.until(f"!!{dp.by_testid('run')} && !{dp.by_testid('run')}.disabled", timeout=20)
+    page.until(f"!!{dp.by_testid('run')} && !{dp.by_testid('run')}.disabled && {dp.by_testid('run')}.ariaDisabled !== 'true'", timeout=20)
     # No robot, chosen in the question: sent as it is, and not asked again for this program.
     choose(page, "")
     before = page.eval(SENT)
@@ -252,7 +252,7 @@ def run_question(page):
     check("No robot sends the program as it is", page.eval(f"{PICKER}.value") == "")
     page.until(f"!!{dp.by_text('button', 'Stop')}", timeout=20)
     page.click(dp.by_text("button", "Stop"))
-    page.until(f"!!{dp.by_testid('run')} && !{dp.by_testid('run')}.disabled", timeout=20)
+    page.until(f"!!{dp.by_testid('run')} && !{dp.by_testid('run')}.disabled && {dp.by_testid('run')}.ariaDisabled !== 'true'", timeout=20)
     before = page.eval(SENT)
     page.click(dp.by_testid("run"))
     page.wait(1.5)

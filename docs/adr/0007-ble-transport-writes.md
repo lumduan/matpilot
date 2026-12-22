@@ -106,16 +106,20 @@ second press then lands on Run. Learn's simulation got a wait the same week
   after a program on the hub ends for any reason, the page starts nothing on the hub. It counts
   from the end as well as from the press because a slow hub would use up the whole second before
   Run came back, and because a press meant for Stop can come just after the program ended by
-  itself.
+  itself. **A press during the wait begins it again**, so Run comes back only after a second with
+  no press: a frightened child presses on and on, and with a fixed second the fifth press, a
+  quarter of a second apart, was a Run (found in the review of the first version).
 - **Where.** `RunGuard` (`src/lib/ble/run-guard.ts`) follows the connection and answers whether a
   program may start; `useHubRunner` asks it before Run and before Debug
   ([ADR 0036](0036-debug-on-the-real-hub.md)), so every page with a hub has the rule. The pages turn
-  Run and Debug off meanwhile (`settling`), so no press is refused without a sign. Upload is not
-  held back: it starts nothing.
+  Run and Debug off meanwhile (`settling`), so no press is refused without a sign, with
+  `aria-disabled` rather than `disabled`: a disabled button gets no press, so none could begin the
+  wait again, and it would lose the keyboard's focus. Upload is not held back: it starts nothing.
 - **Not changed.** STOP is still sent at once, on every press of Stop. The hub's own centre button
   is the hub's: it starts and stops programs as before.
-- **Tests:** unit tests with hubs that answer after 5 ms to 3 s, and `scripts/e2e/hub_stop_twice.py`,
-  which presses the same place twice against a pretend USB hub.
+- **Tests:** unit tests with hubs that answer after 5 ms to 3 s and presses 50 ms to 1 s apart, and
+  `scripts/e2e/hub_stop_twice.py`, which presses the same place twice, on and on, and with a held
+  Enter key, against a pretend USB hub.
 - **Not tested:** a real hub. Check 32 in [compatibility.md](../compatibility.md) has the step.
 
 ## Consequences

@@ -6,9 +6,11 @@ press here goes to the place where Stop was, whatever is there by then:
 
 - Stop pressed twice, 250 ms and 600 ms apart, with a hub that answers Stop after 5, 200 or 900 ms:
   one start in all, and nothing runs at the end;
+- Stop pressed on and on, every 250 ms for 3 s, or with Enter held down on it: nothing starts, and
+  the keyboard's focus stays there;
 - a press just after the program ended by itself starts nothing;
 - Debug beside it is off as long as Run is (the Blocks page);
-- Run is back about a second later, and a press then starts the program.
+- Run is back about a second after the last press, and a press then starts the program.
 
 Usage: hub_stop_twice.py http://127.0.0.1:3399   (CHROME names the browser)
 """
@@ -26,6 +28,13 @@ BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3399").rstrip("/
 RUN = dp.by_testid("run")
 DEBUG = dp.by_testid("debug")
 STOP = dp.by_text("button", "Stop")
+
+
+def on(button):
+    """A button that a press can use: neither disabled nor off for a moment after Stop."""
+    return f"(!!{button} && !{button}.disabled && {button}.ariaDisabled !== 'true')"
+
+
 # Starting a program: START_USER_PROGRAM without a program id (with id 128 it is the REPL).
 STARTS = "window.__fakeHub.commands.filter(c => c[0] === 1 && c.length === 1).length"
 LAST = "window.__fakeHub.commands.at(-1)[0]"
@@ -50,7 +59,7 @@ def middle(page, selector):
 
 
 def start(page):
-    page.until(f"!!{RUN} && !{RUN}.disabled", timeout=60)
+    page.until(on(RUN), timeout=60)
     before = page.eval(STARTS)
     press(page, middle(page, RUN))
     page.until(f"!!{STOP} && {STARTS} === {before + 1}", timeout=60)
@@ -69,7 +78,7 @@ def one_page(page, path):
     page.until(f"!!{dp.by_testid('connect-usb')} && !{dp.by_testid('connect-usb')}.disabled", timeout=60)
     page.wait(0.8)
     page.click(dp.by_testid("connect-usb"))
-    page.until(f"!!{RUN} && !{RUN}.disabled", timeout=60)
+    page.until(on(RUN), timeout=60)
     for answer_ms, apart_ms in ((5, 250), (200, 250), (200, 600), (900, 250), (900, 1100)):
         page.eval(f"window.__fakeHub.stopMs = {answer_ms}")
         start(page)
@@ -84,6 +93,31 @@ def one_page(page, path):
               again == 0 and page.eval(f"!{STOP}") and page.eval(LAST) == 0, f"{again} more starts")
         if page.eval(f"!!{STOP}"):
             page.click(STOP)
+    page.eval("window.__fakeHub.stopMs = 200")
+    # Pressed on and on, as a frightened child does.
+    start(page)
+    before = page.eval(STARTS)
+    at = middle(page, STOP)
+    for _ in range(12):
+        press(page, at)
+        page.wait(0.25)
+    again = page.eval(STARTS) - before
+    check(f"{name}: Stop pressed on and on for 3 s: it stays stopped", again == 0 and page.eval(f"!{STOP}"), f"{again} more starts")
+    if page.eval(f"!!{STOP}"):
+        page.click(STOP)
+    # Enter held down on Stop: the key repeats, and each repeat presses the button.
+    start(page)
+    before = page.eval(STARTS)
+    page.eval(f"{STOP}.focus()")
+    for i in range(50):
+        page.send("Input.dispatchKeyEvent", {"type": "keyDown", "key": "Enter", "code": "Enter", "windowsVirtualKeyCode": 13, "text": "\r", "autoRepeat": i > 0})
+        page.wait(0.05)
+    page.send("Input.dispatchKeyEvent", {"type": "keyUp", "key": "Enter", "code": "Enter", "windowsVirtualKeyCode": 13})
+    again = page.eval(STARTS) - before
+    check(f"{name}: Enter held down on Stop for 2.5 s: it stays stopped", again == 0 and page.eval(f"!{STOP}"), f"{again} more starts")
+    check(f"{name}: and the keyboard's focus stays on the button", page.eval(f"document.activeElement === {RUN}"))
+    if page.eval(f"!!{STOP}"):
+        page.click(STOP)
     page.eval("window.__fakeHub.stopMs = 5")
     # The program ends by itself; the press was meant for Stop.
     start(page)
@@ -91,16 +125,16 @@ def one_page(page, path):
     at = middle(page, STOP)
     page.eval("window.__fakeHub.finish()")
     page.until(f"!!{RUN}", timeout=10)
-    off = page.eval(f"{RUN}.disabled" + (f" && {DEBUG}.disabled" if path == "/blocks" else ""))
+    off = not page.eval(f"{on(RUN)} || {on(DEBUG)}" if path == "/blocks" else on(RUN))
     press(page, at)
     page.wait(0.4)
     check(f"{name}: a press just after the program ended starts nothing", page.eval(STARTS) == before and page.eval(f"!{STOP}"))
     check(f"{name}: Run is off meanwhile" + (", and Debug" if path == "/blocks" else ""), off)
     if page.eval(f"!!{STOP}"):
         page.click(STOP)
-    page.until(f"!!{RUN} && !{RUN}.disabled", timeout=5)
+    page.until(on(RUN), timeout=5)
     if path == "/blocks":
-        check("blocks: Debug is back with Run", page.eval(f"!{DEBUG}.disabled"))
+        check("blocks: Debug is back with Run", page.eval(on(DEBUG)))
     before = page.eval(STARTS)
     press(page, middle(page, RUN))
     page.until(f"!!{STOP} && {STARTS} === {before + 1}", timeout=30)
