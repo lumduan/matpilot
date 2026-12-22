@@ -6,8 +6,11 @@
  * after the browser's picker, which must be the first thing awaited in the press.
  */
 
-/** The longest a hub being let go keeps the next connection waiting. */
-export const LET_GO_TIMEOUT_MS = 3000;
+/**
+ * The longest a hub being let go keeps the next connection waiting: longer than leave() waits for
+ * STOP (STOP_BEFORE_LEAVING_TIMEOUT_MS), so the next page never goes ahead of it.
+ */
+export const LET_GO_TIMEOUT_MS = 10_000;
 
 let pending: Promise<void> = Promise.resolve();
 

@@ -14,7 +14,11 @@ import {
 } from '../pybricks/uuids';
 import { FakeSerialHub } from '../usb/fake-serial-hub';
 import type { SerialLike } from '../usb/serial-link';
-import { HubConnection, type ControlBluetoothLike } from './hub-connection';
+import {
+  HubConnection,
+  STOP_BEFORE_LEAVING_TIMEOUT_MS,
+  type ControlBluetoothLike,
+} from './hub-connection';
 import { HubProbe, type BluetoothLike } from './hub-probe';
 import { LET_GO_TIMEOUT_MS, hubsLetGo, lettingGo } from './letting-go';
 
@@ -47,6 +51,9 @@ class StrictControl extends EventTarget {
   /** The answer to this command's `skip`+1-th write waits for release(). */
   hold: { command: number; skip: number } | null = null;
   answerMs = 1;
+  /** How long after START or STOP the hub reports what runs. */
+  reportMs = 1;
+  #program = 0;
   #release: (() => void) | null = null;
   readonly startNotifications = () => Promise.resolve(this);
   readonly readValue = () => Promise.reject(new Error('not readable'));
@@ -59,11 +66,12 @@ class StrictControl extends EventTarget {
       });
     }
     this.busy = true;
-    const command = new Uint8Array(value as ArrayBuffer)[0]!;
+    const [command = 0, program = 0] = new Uint8Array(value as ArrayBuffer);
     this.received.push(command);
     if (command === START || command === STOP) {
       this.running = command === START;
-      setTimeout(() => this.#report(), 1);
+      this.#program = program;
+      setTimeout(() => this.#report(), this.reportMs);
     }
     if (this.hold?.command === command && this.hold.skip-- === 0) {
       this.hold = null;
@@ -86,7 +94,8 @@ class StrictControl extends EventTarget {
 
   #report(): void {
     if (!this.connected) return;
-    this.value = new DataView(Uint8Array.of(0, this.running ? 1 << 6 : 0, 0, 0, 0, 0, 0).buffer);
+    const status = Uint8Array.of(0, this.running ? 1 << 6 : 0, 0, 0, 0, this.#program, 0);
+    this.value = new DataView(status.buffer);
     this.dispatchEvent(new Event('characteristicvaluechanged'));
   }
 }
@@ -154,6 +163,52 @@ describe('HubConnection.leave()', () => {
     expect(control.running).toBe(false);
     expect(control.refused).toBe(0);
     expect(control.connected).toBe(false);
+  });
+
+  it('waits for a hub that answers START seconds later, and not for ever', async () => {
+    vi.useFakeTimers();
+    try {
+      for (const answers of [true, false]) {
+        const hub = new Hub();
+        const page = hub.page();
+        const connecting = page.connect();
+        await vi.advanceTimersByTimeAsync(50);
+        await connecting;
+        hub.control.hold = { command: START, skip: 0 };
+        const run = page.run(PROGRAM);
+        await vi.advanceTimersByTimeAsync(50);
+        expect(hub.control.holding).toBe(true);
+        const left = page.leave();
+        await vi.advanceTimersByTimeAsync(STOP_BEFORE_LEAVING_TIMEOUT_MS - 100);
+        expect(hub.control.connected).toBe(true);
+        if (answers) hub.control.release();
+        await vi.advanceTimersByTimeAsync(100);
+        await left;
+        expect(hub.control.connected).toBe(false);
+        expect(hub.control.running).toBe(!answers);
+        hub.control.release();
+        await vi.advanceTimersByTimeAsync(50);
+        await run;
+      }
+      // The next page's connection never goes ahead of STOP.
+      expect(LET_GO_TIMEOUT_MS).toBeGreaterThan(STOP_BEFORE_LEAVING_TIMEOUT_MS);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('ends the live values reader the hub has not reported running yet', async () => {
+    const hub = new Hub();
+    const page = hub.page();
+    await page.connect();
+    hub.control.reportMs = 60;
+    hub.control.answerMs = 20;
+    const reader = page.runInRepl('1\n');
+    while (hub.control.received.at(-1) !== START) await sleep(1);
+    await page.leave();
+    await reader;
+    expect(hub.control.received).toEqual([START, STOP]);
+    expect(hub.control.running).toBe(false);
   });
 
   it('starts nothing when left while the program is sent', async () => {

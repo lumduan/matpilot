@@ -134,8 +134,13 @@ unanswered, the browser refused STOP ("GATT operation already in progress", deci
 and the hub, already let go, ran the program.
 
 - **`HubConnection.leave()`** is what `useHubRunner` calls when a page or a dialog goes away. STOP
-  waits its turn behind the write in flight, the hub answers it (1.5 s at most), and only then is
+  waits its turn behind the write in flight, the hub answers it, and only then is
   the link cut, as `disconnect()` does.
+- **It waits 8 s at most, not 1.5 s.** The short wait is for the Disconnect button, where a person
+  watches. On a poor link the hub can answer START later than that, and a link cut before STOP is
+  out leaves the robot driving. Past 8 s it still does: the centre button is the way to stop then.
+- **The live values reader counts from its START**, before the hub reports it running, so leaving
+  just then ends it too (here, in `disconnect()` and in `dispose()`).
 - **A connection still being made is given up** as `dispose()` does: a hub or a port picked after
   the page was left is not taken. `disconnect()` alone would have kept it, connected to a page that
   is gone.
@@ -143,7 +148,7 @@ and the hub, already let go, ran the program.
   program whose compiling ends then is not sent.
 - **The next page waits** (`src/lib/ble/letting-go.ts`). The browser has one link to a hub, whichever
   page asked for it, so the old page's end would have cut the new page's link. A connection, and the
-  read-only hub probe, wait after the browser's picker until no hub is being let go, 3 s at most.
+  read-only hub probe, wait after the browser's picker until no hub is being let go, 10 s at most.
 - **Closing the tab is still best effort:** nothing can be waited for there, so `pagehide` keeps
   `dispose()`.
 - **Tests:** `src/lib/ble/hub-leave.test.ts`, against a fake hub that refuses a second write, and

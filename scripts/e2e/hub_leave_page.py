@@ -27,7 +27,8 @@ BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3399").rstrip("/
 # START_USER_PROGRAM without a program id (with id 128 it is the REPL), and the last command.
 STARTS = "window.__fakeHub.writes.filter(b => b[0] === 1 && b.length === 1).length"
 LAST = "window.__fakeHub.writes.at(-1)?.[0]"
-ANSWER_MS = 1200
+# Later than the 1.5 s that Disconnect waits for STOP: leaving a page waits longer.
+ANSWER_MS = 2200
 results = []
 
 
