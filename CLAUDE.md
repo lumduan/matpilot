@@ -165,7 +165,14 @@ entry in [NOTICE](NOTICE).
     Blockly is browser-loaded lazily (`editor.ts`): no page may import it, or a module that
     does, statically (`src/app/page-imports.test.ts`), so a block-type name that code outside
     the editor needs goes in `names.ts`, which imports nothing. The generator also runs headless in tests,
-    where every test program must compile with the real compiler. Keep the detailed blocks: the
+    where every test program must compile with the real compiler. **What a saved program holds is
+    never code** (a security review of 2026-12-22): a text goes into the Python through
+    `quoteText` (`generator.ts`: control characters as escapes), a name or a comment through the
+    generator's own cleaning, a block's saved state is checked as it loads (`upgrade.ts` refuses
+    the blocks of Blockly's gear bubbles, `HELPER_BLOCKS`), and blocks whose Python cannot be made
+    give `failedProgram`, one problem that stops Run, never an exception. `fuzz.test.ts` puts a
+    mark in every field and every part of the saved state of every block there is, found by
+    asking the blocks, so a new block is covered with nothing to add. Keep the detailed blocks: the
     simple blocks sit beside them, not instead of them.
   - `src/lib/blocks/from-python/`: the Python of a tab turned back into its blocks
     ([ADR 0014](docs/adr/0014-python-editing-on-blocks-page.md)), and `python-editor.ts`, the
@@ -393,7 +400,13 @@ entry in [NOTICE](NOTICE).
     variable (`SimResult.steps`); `stepping.ts` turns them into what the Learn page goes through
     (`src/components/learn/StepBar.tsx`). A new block must keep "the marked Python less its
     markers is the plain Python" (`src/lib/blocks/steps.test.ts`). MicroPython is served from
-    `/vendor/micropython/`, never bundled.
+    `/vendor/micropython/`, never bundled. **The worker is closed off once the engines are loaded
+    and before any program runs** (`lockdown.ts`, a security review of 2026-12-22): everything on
+    its global scope goes but the names it lists, so nothing in a run may fetch, import or store;
+    load what a run needs before `beforeStart`. What a run keeps of what a program prints is
+    limited (`output.ts`: `RunOutput`, `shorten`), and the page says when it was cut
+    (`src/components/OutputCut.tsx`); a new thing a program can add to its result needs a limit
+    too. `scripts/e2e/sim_worker.py` looks from Python inside the real worker.
   - `src/lib/physics/`: solid objects on the mat ([ADR 0020](docs/adr/0020-physics-on-the-mat.md),
     13a): what an object covers seen from above and how the robot's outline meets it
     (`footprint.ts`, used by the simulation for walls-like stops and by the sensors), and the
@@ -467,7 +480,10 @@ entry in [NOTICE](NOTICE).
   - `src/lib/offline/`: MatPilot without the internet and installed as an app
     ([ADR 0024](docs/adr/0024-offline-app.md)): the list of the build's files and how the server
     finds a page (`files.ts`), saving a build's files checked against their hashes (`save.ts`),
-    the service worker (`sw.ts`, bundled into `out/sw.js` after `next build`), what the page and
+    the service worker (`sw.ts`, bundled into `out/sw.js` after `next build`; it trusts nothing it
+    reads back from Cache Storage, ADR 0024 D11: the list must hash to the worker's own version, a
+    file's bytes to the list's hash each time, the headers are the build's own, and whatever fails
+    goes to the network: `sw.test.ts`), what the page and
     the worker say to each other (`protocol.ts`), the page's side (`client.ts`) and the top bar
     button's words (`words.ts`). `files.ts` and `protocol.ts` import nothing: the build script
     and the worker's bundle use them too.

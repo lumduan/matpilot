@@ -28,6 +28,7 @@ import {
   syncFunctionBlocks,
 } from './functions';
 import {
+  failedProgram,
   generateTabs,
   listSetUpDevices,
   type GenerateOptions,
@@ -490,11 +491,19 @@ export function createEditor(options: EditorOptions): EditorHandle {
 
   let generateOptions: Omit<GenerateOptions, 'robot'> = options.generate ?? {};
   const readOptions = options.offered ? { offered: options.offered } : {};
+  /** The program of the blocks as they are now; one that cannot be made says so (it cannot run). */
+  const generate = (): GeneratedProgram => {
+    try {
+      syncDeviceVariables(tabs);
+      syncSharedVariables(programTabs);
+      syncFunctionBlocks(programTabs);
+    } catch (error) {
+      return failedProgram(error, programTabs, meta.robot);
+    }
+    return generateTabs(programTabs, { ...generateOptions, robot: meta.robot });
+  };
   const update = () => {
-    syncDeviceVariables(tabs);
-    syncSharedVariables(programTabs);
-    syncFunctionBlocks(programTabs);
-    const program = generateTabs(programTabs, { ...generateOptions, robot: meta.robot });
+    const program = generate();
     const byBlock = new Map<string, { tab: Tab; messages: string[] }>();
     // Problems stop the program running; warnings only say something (ADR 0025, D3).
     for (const problem of [...program.problems, ...program.warnings]) {

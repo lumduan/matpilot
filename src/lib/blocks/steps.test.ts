@@ -236,7 +236,7 @@ describe('the marked copy of every toolbox block (ADR 0028, 18a)', () => {
 });
 
 describe('the shared generator, after making the marked copy', () => {
-  it('has its STATEMENT_PREFIX and methods back, even when the call throws', () => {
+  it('has its STATEMENT_PREFIX and methods back, even when a block fails', () => {
     const program = openProgram([
       { name: 'main', program: [{ type: 'mp_print', inputs: { VALUE: num(1) } }] },
     ]);
@@ -248,8 +248,12 @@ describe('the shared generator, after making the marked copy', () => {
       if (pythonGenerator.STATEMENT_PREFIX) throw new Error('a block that fails');
       return print.apply(this, args);
     };
+    const said = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     try {
-      expect(() => generateTabs(program, { steps: true })).toThrow('a block that fails');
+      const failed = generateTabs(program, { steps: true });
+      expect(failed.problems[0]?.message).toMatch(/cannot make Python/);
+      expect(failed.stepped).toBeUndefined();
+      expect(String(said.mock.calls[0]?.[1])).toContain('a block that fails');
     } finally {
       pythonGenerator.forBlock['mp_print'] = print;
     }

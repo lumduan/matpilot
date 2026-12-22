@@ -1999,6 +1999,9 @@ export const EN = {
     'The program reads a {list}, which the robot does not have. It read nothing there (no colour, nothing in range, no press). Add it on the Robots page, or change the port in the program.',
   'matrun.missingJoin': ', a ',
   'matrun.printed': 'What the program printed and showed ({n})',
+  'matrun.firstOnly': 'Only the first {n} are listed here.',
+  'matrun.outputCut':
+    'This program printed or showed so much that only the first part of it is kept.',
   'lines.title': 'Lines on this mat',
   'lines.intro':
     'The colour sensor looks for the line chosen here when the robot drives “to a line” on the Path tab. Its two readings go into the block “set the line”.',

@@ -8,7 +8,9 @@
  *   motors keep their ports, order and directions.
  *
  * Before that, a saved program is checked against {@link LOAD_LIMITS}, and refused
- * (`RefusedProgram`) as a program Blockly cannot load is.
+ * (`RefusedProgram`) as a program Blockly cannot load is; so is one with a block of
+ * {@link HELPER_BLOCKS}. What the generator cannot take, and no page writes, is made safe: a
+ * comment that is no text, and half a character (a lone surrogate) in any text or name.
  */
 import type * as Blockly from 'blockly/core';
 import { parseMotorSet } from './fields/port';
@@ -40,6 +42,23 @@ export const LOAD_LIMITS = {
 /** The extra state of Blockly's own blocks that makes one input per part. */
 const PART_COUNTS = ['elseIfCount', 'itemCount'] as const;
 
+/**
+ * The blocks Blockly puts in the little workspace of a block's gear bubble, to choose its parts
+ * (blockly 13.5.0, `blocks/logic.ts`, `blocks/lists.ts`, `blocks/text.ts`, `blocks/procedures.ts`).
+ * They are never part of a program, and no Python is made from them.
+ */
+export const HELPER_BLOCKS: ReadonlySet<string> = new Set([
+  'controls_if_if',
+  'controls_if_elseif',
+  'controls_if_else',
+  'lists_create_with_container',
+  'lists_create_with_item',
+  'text_create_join_container',
+  'text_create_join_item',
+  'procedures_mutatorcontainer',
+  'procedures_mutatorarg',
+]);
+
 /** A saved program that {@link LOAD_LIMITS} refuses, before Blockly makes any of it. */
 export class RefusedProgram extends Error {
   constructor(why: string) {
@@ -51,8 +70,11 @@ export class RefusedProgram extends Error {
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-/** Throws `RefusedProgram` when a tab's saved blocks are past {@link LOAD_LIMITS}. */
-function checkLimits(tops: readonly unknown[]): void {
+/**
+ * Throws `RefusedProgram` when a tab's saved blocks are past {@link LOAD_LIMITS}, or one of them is
+ * no block of a program.
+ */
+function checkBlocks(tops: readonly unknown[]): void {
   // A list, not recursion: a saved program can be deeper than the call stack.
   const todo: [state: unknown, depth: number][] = tops.map((top) => [top, 0]);
   let blocks = 0;
@@ -61,6 +83,9 @@ function checkLimits(tops: readonly unknown[]): void {
     if (!isObject(state)) continue;
     if (depth > LOAD_LIMITS.depth) {
       throw new RefusedProgram(`blocks more than ${LOAD_LIMITS.depth} deep`);
+    }
+    if (typeof state.type === 'string' && HELPER_BLOCKS.has(state.type)) {
+      throw new RefusedProgram(`“${state.type}” is not a block of a program`);
     }
     blocks += 1;
     const extra = state.extraState;
@@ -101,8 +126,28 @@ const MOTORS_BLOCKS: Readonly<Record<string, { readonly type: string; readonly t
     mp_motors_stop: { type: 'mp_motor_stop_simple', turns: false },
   };
 
+/** The same value with half a character (a lone surrogate) in any of its texts as U+FFFD. */
+function wellFormed<T>(value: T): T {
+  if (typeof value === 'string') return value.replace(/\p{Surrogate}/gu, '\ufffd') as T;
+  if (Array.isArray(value)) return value.map(wellFormed) as T;
+  if (!isObject(value)) return value;
+  return Object.fromEntries(
+    Object.entries(value).map(([key, each]) => [key, wellFormed(each)]),
+  ) as T;
+}
+
+/** A block's icons with its comment a text: a number as its digits, anything else as none. */
+function textComment(icons: unknown): unknown {
+  if (!isObject(icons) || !isObject(icons.comment)) return icons;
+  const { text } = icons.comment;
+  if (typeof text === 'string' || text === undefined) return icons;
+  const safe = typeof text === 'number' ? String(text) : '';
+  return { ...icons, comment: { ...icons.comment, text: safe } };
+}
+
 function upgradeBlock(state: State): State {
   let out: State = state;
+  if (state.icons) out = { ...out, icons: textComment(state.icons) as State['icons'] };
   const motors = MOTORS_BLOCKS[state.type];
   if (motors) {
     const { MOTORS, ...rest } = state.fields ?? {};
@@ -112,7 +157,7 @@ function upgradeBlock(state: State): State {
       chosen.length > 0 ? chosen : [{ port: 'C', reverse: false }],
       motors.turns,
     );
-    out = { ...state, ...made, fields: { ...rest, ...made.fields } };
+    out = { ...out, ...made, fields: { ...rest, ...made.fields } };
     if (!made.extraState) delete out.extraState;
   }
   if (out.next?.block) out = { ...out, next: { ...out.next, block: upgradeBlock(out.next.block) } };
@@ -132,12 +177,14 @@ function upgradeBlock(state: State): State {
 
 /**
  * A saved workspace (Blockly's JSON) with every block brought up to date. Throws `RefusedProgram`
- * when it is past {@link LOAD_LIMITS}.
+ * when it is past {@link LOAD_LIMITS} or has a block of {@link HELPER_BLOCKS}.
  */
-export function upgradeWorkspace<T extends object>(workspace: T): T {
+export function upgradeWorkspace<T extends object>(saved: T): T {
+  const tops = (saved as { blocks?: { blocks?: unknown } }).blocks?.blocks;
+  if (Array.isArray(tops)) checkBlocks(tops);
+  const workspace = wellFormed(saved);
   const blocks = (workspace as { blocks?: { blocks?: unknown } }).blocks;
   if (!blocks || !Array.isArray(blocks.blocks)) return workspace;
-  checkLimits(blocks.blocks as unknown[]);
   return {
     ...workspace,
     blocks: { ...blocks, blocks: (blocks.blocks as State[]).map(upgradeBlock) },

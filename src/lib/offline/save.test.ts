@@ -30,25 +30,33 @@ async function listOf(site: Record<string, string>): Promise<OfflineList> {
   }
   const bytes = files.reduce((sum, [, , size]) => sum + size, 0);
   return {
-    version: (await sha256Hex(encoder.encode(listText(files)).buffer)).slice(0, 16),
+    version: (await sha256Hex(encoder.encode(listText({ files, headers: [] })).buffer)).slice(
+      0,
+      16,
+    ),
     built: '2026-12-06T12:00:00.000Z',
     bytes,
+    headers: [],
     files,
   };
 }
 
 /** A shelf in a Map, as the service worker's cache keeps them. */
-function mapShelf(): Shelf & { entries: Map<string, { hash: string; response: Response }> } {
-  const entries = new Map<string, { hash: string; response: Response }>();
+function mapShelf(): Shelf & { entries: Map<string, { hash: string; bytes: ArrayBuffer }> } {
+  const entries = new Map<string, { hash: string; bytes: ArrayBuffer }>();
   return {
     entries,
-    hashOf: async (path) => entries.get(path)?.hash,
-    get: async (path) => entries.get(path)?.response.clone(),
-    put: async (path, hash, response) => {
-      entries.set(path, { hash, response });
+    find: async (path) => {
+      const saved = entries.get(path);
+      return saved && { hash: saved.hash, bytes: async () => saved.bytes };
+    },
+    put: async (path, hash, bytes) => {
+      entries.set(path, { hash, bytes });
     },
   };
 }
+const textOf = (saved: { bytes: ArrayBuffer } | undefined) =>
+  saved && new TextDecoder().decode(saved.bytes);
 
 /** A server for the site that counts its downloads. */
 function server(site: Record<string, string>) {
@@ -57,21 +65,13 @@ function server(site: Record<string, string>) {
     asked.push(path);
     const text = site[path];
     if (text === undefined) return new Response('not found', { status: 404 });
-    return new Response(text, {
-      headers: {
-        'content-type': path.endsWith('.html') ? 'text/html' : 'application/octet-stream',
-        'content-security-policy': "default-src 'self'",
-        'x-frame-options': 'DENY',
-        'content-encoding': 'gzip',
-        'cf-ray': '12345-BKK',
-      },
-    });
+    return new Response(text);
   };
   return { asked, download };
 }
 
 describe('saveFiles', () => {
-  it('saves every file checked against its hash, with its type and security headers', async () => {
+  it('saves every file checked against its hash', async () => {
     const list = await listOf(SITE);
     const shelf = mapShelf();
     const { asked, download } = server(SITE);
@@ -89,15 +89,8 @@ describe('saveFiles', () => {
     for (const [path, hash] of list.files) {
       const saved = shelf.entries.get(path);
       expect(saved?.hash).toBe(hash);
-      expect(await saved?.response.clone().text()).toBe(SITE[path]);
+      expect(textOf(saved)).toBe(SITE[path]);
     }
-    const page = shelf.entries.get('/index.html')?.response;
-    expect(page?.headers.get('content-type')).toBe('text/html');
-    expect(page?.headers.get('content-security-policy')).toBe("default-src 'self'");
-    expect(page?.headers.get('x-frame-options')).toBe('DENY');
-    // The body is kept decoded, and a proxy's own headers are not kept.
-    expect(page?.headers.get('content-encoding')).toBeNull();
-    expect(page?.headers.get('cf-ray')).toBeNull();
     expect(progress.at(-1)).toEqual({
       filesDone: list.files.length,
       filesTotal: list.files.length,
@@ -128,9 +121,41 @@ describe('saveFiles', () => {
       }),
     ).toBe('done');
     expect(asked).toEqual(['/blocks.html']);
-    expect(await shelf.entries.get('/index.html')?.response.clone().text()).toBe(
-      SITE['/index.html'],
-    );
+    expect(textOf(shelf.entries.get('/index.html'))).toBe(SITE['/index.html']);
+  });
+
+  it('downloads a file again when the bytes saved for it are not its own any more', async () => {
+    const list = await listOf(SITE);
+    const altered = encoder.encode('altered where it was saved').buffer;
+    for (const where of ['older', 'here'] as const) {
+      const shelf = mapShelf();
+      const older = mapShelf();
+      const start = { list, digest: sha256Hex, download: server(SITE).download };
+      await saveFiles({ ...start, shelf: older, older: [] });
+      if (where === 'here') await saveFiles({ ...start, shelf, older: [] });
+      const at = (where === 'here' ? shelf : older).entries;
+      at.set('/blocks.html', { hash: at.get('/blocks.html')!.hash, bytes: altered });
+      const { asked, download } = server(SITE);
+      const from = where === 'here' ? [] : [older];
+      expect(await saveFiles({ ...start, shelf, older: from, download })).toBe('done');
+      expect(asked).toEqual(['/blocks.html']);
+      expect(textOf(shelf.entries.get('/blocks.html'))).toBe(SITE['/blocks.html']);
+    }
+  });
+
+  it('downloads a file an older copy cannot give, such as one the browser cannot read', async () => {
+    const list = await listOf(SITE);
+    const unreadable: Shelf = {
+      find: async (path) => ({
+        hash: list.files.find(([each]) => each === path)![1],
+        bytes: () => Promise.reject(new Error('cannot be read')),
+      }),
+      put: async () => undefined,
+    };
+    const { asked, download } = server(SITE);
+    const shelf = mapShelf();
+    await saveFiles({ list, shelf, older: [unreadable], download, digest: sha256Hex });
+    expect(asked.sort()).toEqual(Object.keys(SITE).sort());
   });
 
   it('pauses when told, and the next call goes on where it stopped', async () => {
@@ -212,8 +237,7 @@ describe('saveFiles', () => {
   it('says when the device has no space left', async () => {
     const list = await listOf(SITE);
     const full: Shelf = {
-      hashOf: async () => undefined,
-      get: async () => undefined,
+      find: async () => undefined,
       put: async () => {
         throw new DOMException('Quota exceeded', 'QuotaExceededError');
       },

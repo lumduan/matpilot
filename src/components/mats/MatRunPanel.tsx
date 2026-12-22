@@ -12,6 +12,7 @@ import type { Spread } from '@/lib/sim/spread';
 import type { SimEnd } from '@/lib/sim/runner';
 import { isNavLine, navTrace } from '@/lib/sim/nav-trace';
 import { NavReport } from '@/components/NavReport';
+import { OutputCut } from '@/components/OutputCut';
 import { TYPICAL_DRIFT, describeDrift, type DriftModel } from '@/lib/sim/drift';
 
 /** The run of a path from the Path tab, by the name the Run tab shows. */
@@ -493,6 +494,9 @@ function SpreadReport({
   );
 }
 
+/** The most of what a run printed and showed that the panel lists: a page of many thousands is slow. */
+const LISTED = 300;
+
 /** How the run ended and what it showed: the same for the whole playback, so it is drawn once. */
 const RunResult = memo(function RunResult({
   state,
@@ -553,17 +557,21 @@ const RunResult = memo(function RunResult({
           })}
         </p>
       )}
+      <OutputCut results={[state.result]} />
       {shown.length > 0 && (
         <details className="run-output" open>
           <summary>{words('matrun.printed', { n: shown.length })}</summary>
           <ol data-testid="run-output">
-            {shown.slice(0, 300).map((event, index) => (
+            {shown.slice(0, LISTED).map((event, index) => (
               <li key={index} data-kind={event.kind}>
                 <span className="run-time">{secondsIn(words, event.t)}</span>{' '}
                 {event.kind === 'print' ? event.text : `${event.kind}: ${event.text}`}
               </li>
             ))}
           </ol>
+          {shown.length > LISTED && (
+            <p className="field-hint">{words('matrun.firstOnly', { n: LISTED })}</p>
+          )}
         </details>
       )}
     </div>

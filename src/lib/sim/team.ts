@@ -439,6 +439,7 @@ async function runWith(
     active = i;
   }
   updateOutlines();
+  options.beforeStart?.();
   const endedAt: (number | null)[] = members.map(() => null);
   const running = runs.map((run, i) => inRobot(i, () => run.start()) === 'handed-over');
   runs.forEach((run, i) => {
