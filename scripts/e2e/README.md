@@ -48,7 +48,8 @@ address, which jumps, and the other language fetched on a switch; a clip whose f
 line, and Try again; captions that cannot be had leaving the clip playing with their own line;
 Save for offline in the language in use and Also save the other, the tile's mark, the count in
 the dialog for MatPilot on this device, with the network off a saved language playing, the other
-saying it is not saved and an unsaved clip needing the internet, Remove, Save all in the site's
+saying it is not saved and an unsaved clip needing the internet, a saved file with one byte changed
+not played and offered again, Remove, Save all in the site's
 language and Stop, Remove all, in Thai too; no page errors. With
 `E2E_NO_RANGES=1` it expects a host without ranges, as `serve.py --no-ranges` is. The site it is
 given must have the clips: a pull request's preview has them, and for a local build

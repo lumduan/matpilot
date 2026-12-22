@@ -35,7 +35,7 @@ import {
  */
 export const LESSONS_CACHE = 'matpilot-lessons';
 
-/** The header a saved file keeps its SHA-256 in. */
+/** The header a saved file keeps its SHA-256 in: which file it was saved as, no proof of its bytes. */
 const HASH_HEADER = 'x-matpilot-sha256';
 
 /** The parts of Cache Storage the store uses (a fake in the tests). */
@@ -106,7 +106,10 @@ const nameOf = (url: string) =>
 export class SavedLessons {
   #view: SavedView;
   readonly #listeners = new Set<() => void>();
+  /** Stops the save going on; null when none is. */
   #stop: AbortController | null = null;
+  /** How many clips' saves have begun. */
+  #saves = 0;
 
   constructor(
     private readonly env: SavedEnv,
@@ -168,10 +171,16 @@ export class SavedLessons {
   }
 
   /**
-   * A saved clip's files in a language, checked against the list and read into the page's memory
-   * (WebKit is known to refuse media from blobs backed by a file), or null when not (wholly) saved.
+   * A saved clip's files in a language, read into the page's memory (WebKit is known to refuse
+   * media from blobs backed by a file), or null when not (wholly) saved. The bytes read are hashed
+   * and must be the list's: the hash kept beside a file says only what was saved, not what is
+   * there now. A file saved as the list's whose bytes are not it is damaged: it goes, so the clip
+   * is no longer called saved and can be saved again.
    */
   async files(lesson: Lesson, locale: Locale): Promise<ClipBlobs | null> {
+    // A save beside this read may put the right file where a damaged one was read.
+    const alone = this.#stop === null;
+    const saves = this.#saves;
     const cache = await this.#cache();
     if (!cache) return null;
     const blobs = new Map<string, Blob>();
@@ -179,7 +188,13 @@ export class SavedLessons {
       const saved = await cache.match(keyOf(file.name));
       if (!saved || saved.headers.get(HASH_HEADER) !== file.sha256) return null;
       const bytes = await saved.arrayBuffer();
-      if (bytes.byteLength !== file.bytes) return null;
+      if (bytes.byteLength !== file.bytes || (await this.env.digest(bytes)) !== file.sha256) {
+        if (alone && this.#saves === saves) {
+          await cache.delete(keyOf(file.name)).catch(() => false);
+          await this.refresh();
+        }
+        return null;
+      }
       blobs.set(
         file.name,
         new Blob([bytes], {
@@ -262,6 +277,7 @@ export class SavedLessons {
     clips: number,
     signal: AbortSignal,
   ): Promise<boolean> {
+    this.#saves += 1;
     const cache = await this.#cache(true);
     if (!cache) return false;
     const entries = this.#entries(lesson, locale);
