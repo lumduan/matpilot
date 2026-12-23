@@ -445,7 +445,7 @@ const levels: Level[] = [
         text: 'On a light floor, or white card about 2 × 1.2 metres, set out aisle B: two rows of boxes, the racks, 30 cm apart and about 90 cm long, with a book in each so it cannot slide. Put a sticky note, charger 1, 15 cm to the right of the rows’ right end and 20 cm below the aisle’s middle. Stand the robot on it, straight, facing up.',
       },
       {
-        text: 'Lay a strip of black tape about 20 mm wide across the aisle, 89 cm to the left of the robot’s middle: the floor code at x 960. Make shelf B, two 2 × 4 LEGO bricks side by side, four layers high, and stand it in the middle of the aisle, 6 cm past the tape.',
+        text: 'Lay a strip of black tape about 20 mm wide across the aisle, 89 cm to the left of the robot’s middle: the floor code at x 960. Make shelf B, two 2 × 4 LEGO bricks side by side, four layers high, each layer turned a quarter turn from the one below, and stand it in the middle of the aisle, 6 cm past the tape.',
       },
       {
         text: 'Put a 7 cm square of paper, the packer’s tray, in the middle of the aisle, 165 cm to the left of the robot’s middle, and a coloured sheet, the people’s area, just past it.',
