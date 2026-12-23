@@ -576,7 +576,7 @@ def along():
       /how far in mm/,
     );
     expect(problems('follow_between_until(colour_sensor_c, colour_sensor_d, 300)')[0]).toMatch(
-      /follow_between_until\(colour_sensor_c, colour_sensor_d\)/,
+      /follow_between_until\(colour_sensor_d, colour_sensor_c\)/,
     );
     expect(problems('follow_between_until(colour_sensor_c, motor_d)')[0]).toMatch(
       /the one on its right/,

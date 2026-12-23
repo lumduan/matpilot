@@ -82,9 +82,9 @@ def num(value):
 
 
 def solution_p1_2():
-    """P1-2's solution: set gain to 0.5; repeat until C sees green: steer ((C reflection − 50) × gain)."""
+    """P1-2's solution: set gain to 0.5; repeat until D sees green: steer ((D reflection − 50) × gain)."""
     gain = {"id": "var-gain", "name": "gain"}
-    reflection = {"type": "mp_sensor_reflection", "fields": {"PORT": "C"}}
+    reflection = {"type": "mp_sensor_reflection", "fields": {"PORT": "D"}}
     minus = {"type": "math_arithmetic", "fields": {"OP": "MINUS"},
              "inputs": {"A": {**num(0), "block": reflection}, "B": num(50)}}
     times = {"type": "math_arithmetic", "fields": {"OP": "MULTIPLY"},
@@ -93,7 +93,7 @@ def solution_p1_2():
     steer = {"type": "mp_move_start_steering",
              "inputs": {"STEERING": {"shadow": {"type": "mp_steering", "fields": {"STEERING": 0}}, "block": times}}}
     loop = {"type": "controls_whileUntil", "fields": {"MODE": "UNTIL"},
-            "inputs": {"BOOL": {"block": {"type": "mp_sensor_color_is", "fields": {"PORT": "C", "COLOR": "GREEN"}}},
+            "inputs": {"BOOL": {"block": {"type": "mp_sensor_color_is", "fields": {"PORT": "D", "COLOR": "GREEN"}}},
                        "DO": {"block": steer}}}
     set_gain = {"type": "variables_set", "fields": {"VAR": gain}, "inputs": {"VALUE": num(0.5)}, "next": {"block": loop}}
     return {"blocks": {"languageVersion": 0, "blocks": [
@@ -192,7 +192,7 @@ def nav_line(x):
     return {"type": "mp_nav_line", "fields": {"AXIS": "X"}, "inputs": {"AT": num(x)}}
 
 
-UNTIL_LINE = {"type": "mp_move_until", "fields": {"DIRECTION": "FORWARD", "PORT": "C", "TARGET": "LINE"}}
+UNTIL_LINE = {"type": "mp_move_until", "fields": {"DIRECTION": "FORWARD", "PORT": "D", "TARGET": "LINE"}}
 CLOSE_CLAW = {"type": "mp_motor_run_until_stalled", "fields": {"PORT": "E", "DIRECTION": "COUNTERCLOCKWISE", "STRENGTH": 40}}
 OPEN_CLAW = {"type": "mp_motor_run_for", "fields": {"PORT": "E", "DIRECTION": "CLOCKWISE", "UNIT": "DEGREES"},
              "inputs": {"AMOUNT": num(40)}}
@@ -205,16 +205,16 @@ def solution_p4_1():
 
 
 def solution_p4_3():
-    """P4-3's: a line at x = 960; drive to x 1850 y 550; turn to face 180°; move forward until C sees
+    """P4-3's: a line at x = 960; drive to x 1850 y 550; turn to face 180°; move forward until D sees
     the line; close the claw; drive to x 300 y 550; open the claw."""
     return program_of(keep_track(), nav_line(960), drive_to(1850, 550), face(180), UNTIL_LINE, CLOSE_CLAW,
                       drive_to(300, 550), OPEN_CLAW)
 
 
 def solution_p4_4():
-    """P4-4's: both codes; over the card; if C sees red, the long way round, else aisle B; the
+    """P4-4's: both codes; over the card; if D sees red, the long way round, else aisle B; the
     pick-up, the tray, back away, and charger 2."""
-    red = {"type": "mp_sensor_color_is", "fields": {"PORT": "C", "COLOR": "RED"}}
+    red = {"type": "mp_sensor_color_is", "fields": {"PORT": "D", "COLOR": "RED"}}
     back = {"type": "mp_move", "fields": {"DIRECTION": "BACKWARD", "UNIT": "MM"}, "inputs": {"AMOUNT": num(100)}}
     return program_of(keep_track(), nav_line(960), nav_line(840), drive_to(1850, 450),
                       ("if", red, [drive_to(1850, 950), drive_to(600, 950), drive_to(600, 550), face(0)],
@@ -238,7 +238,7 @@ def forward(mm):
     return {"type": "mp_move", "fields": {"DIRECTION": "FORWARD", "UNIT": "MM"}, "inputs": {"AMOUNT": num(mm)}}
 
 
-UNTIL_RED = {"type": "mp_move_until", "fields": {"DIRECTION": "FORWARD", "PORT": "C", "TARGET": "RED"}}
+UNTIL_RED = {"type": "mp_move_until", "fields": {"DIRECTION": "FORWARD", "PORT": "D", "TARGET": "RED"}}
 
 
 def if_crossing_wait():

@@ -61,7 +61,7 @@ OPEN = {"type": "mp_motor_run_for", "fields": {"PORT": "E", "DIRECTION": "CLOCKW
 
 def until_red(body):
     return {"type": "controls_whileUntil", "fields": {"MODE": "UNTIL"},
-            "inputs": {"BOOL": {"block": {"type": "mp_sensor_color_is", "fields": {"PORT": "C", "COLOR": "RED"}}},
+            "inputs": {"BOOL": {"block": {"type": "mp_sensor_color_is", "fields": {"PORT": "D", "COLOR": "RED"}}},
                        "DO": {"block": chain(body)}}}
 
 

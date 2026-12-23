@@ -69,20 +69,20 @@ ROBOT = {
     "motors": [], "sensors": [{"type": "color", "port": "D", "xMm": 110, "yMm": 0, "facing": "down"}],
     "speed": {"mode": "auto"}, "massG": None, "drift": {"perMetreMm": None, "per90Deg": None},
 }
-# The same robot with two colour sensors looking down, C on its left and D on its right, 32 mm
+# The same robot with two colour sensors looking down, D on its left and C on its right, 32 mm
 # apart: about 1.5 times the practice mat's 20 mm line, as the Docs advise for following between
 # two sensors (src/lib/robots/line-program.ts, spacingAdvice).
 LINE_ROBOT = {
     **ROBOT, "id": "r-line", "name": "Line Rover",
-    "sensors": [{"type": "color", "port": "C", "xMm": 110, "yMm": 16, "facing": "down"},
-                {"type": "color", "port": "D", "xMm": 110, "yMm": -16, "facing": "down"}],
+    "sensors": [{"type": "color", "port": "D", "xMm": 110, "yMm": 16, "facing": "down"},
+                {"type": "color", "port": "C", "xMm": 110, "yMm": -16, "facing": "down"}],
 }
 # Two colour sensors 80 mm apart, for Line up: the further apart they are, the squarer it ends
 # (the same stopping error at each sensor turns the robot less).
 WIDE_ROBOT = {
     **ROBOT, "id": "r-wide", "name": "Wide Rover",
-    "sensors": [{"type": "color", "port": "C", "xMm": 110, "yMm": 40, "facing": "down"},
-                {"type": "color", "port": "D", "xMm": 110, "yMm": -40, "facing": "down"}],
+    "sensors": [{"type": "color", "port": "D", "xMm": 110, "yMm": 40, "facing": "down"},
+                {"type": "color", "port": "C", "xMm": 110, "yMm": -40, "facing": "down"}],
 }
 # An example drift for How sure (a made-up robot, as ADR 0021's mockup used): 20 mm per metre and
 # 2° per quarter turn.

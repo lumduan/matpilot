@@ -485,7 +485,7 @@ def square_to_line():
     );
     expect(problems('line_up(colour_sensor_c, motor_d, 1)')[0]).toMatch(/the one on the right/);
     expect(problems('line_up(colour_sensor_c, colour_sensor_d)')[0]).toMatch(
-      /line_up\(colour_sensor_c, colour_sensor_d, 1\)/,
+      /line_up\(colour_sensor_d, colour_sensor_c, 1\)/,
     );
     expect(problems('line_up(colour_sensor_c, colour_sensor_d, direction=1)')).not.toEqual([]);
   });

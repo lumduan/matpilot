@@ -60,8 +60,8 @@ const PROJECT = 'lane-keeping';
 /** The line's width, as the course's roads (ADR 0021's 20 mm). */
 const LINE_MM = 20;
 /** Where D sits on the robot: ahead of the wheels, and left of the middle. */
-const C_AHEAD_MM = 24;
-const C_LEFT_MM = 16;
+const SENSOR_AHEAD_MM = 24;
+const SENSOR_LEFT_MM = 16;
 
 type Point = readonly [number, number];
 
@@ -83,12 +83,12 @@ const line = (points: readonly Point[]): Road => ({ points, widthMm: LINE_MM });
 
 /**
  * Where the robot starts: D on the line's left edge, `headingDeg` along it (MAT frame), the line's
- * middle at `x`, `y`. D is `C_LEFT_MM` left of the robot's middle and the edge 10 mm left of the
+ * middle at `x`, `y`. D is `SENSOR_LEFT_MM` left of the robot's middle and the edge 10 mm left of the
  * line's middle, so the robot's middle is 6 mm right of the line's.
  */
 function onTheEdge(x: number, y: number, headingDeg: number) {
   const a = (headingDeg * Math.PI) / 180;
-  const right = C_LEFT_MM - LINE_MM / 2;
+  const right = SENSOR_LEFT_MM - LINE_MM / 2;
   return {
     xMm: Math.round((x + right * Math.sin(a)) * 10) / 10,
     yMm: Math.round((y - right * Math.cos(a)) * 10) / 10,
@@ -98,7 +98,7 @@ function onTheEdge(x: number, y: number, headingDeg: number) {
 
 /**
  * The green finish just past the line's end, square to the mat, and where the robot's middle
- * stops: D sees green a few millimetres into it, and the middle is `C_AHEAD_MM` behind D. The
+ * stops: D sees green a few millimetres into it, and the middle is `SENSOR_AHEAD_MM` behind D. The
  * place to stop in reaches `early` mm back from there along the line, and 60 mm to each side.
  */
 function finish(end: Point, before: Point, early: number): Zone[] {
@@ -107,7 +107,7 @@ function finish(end: Point, before: Point, early: number): Zone[] {
   const at = (along: number, across = 0) =>
     [end[0] + dx * along - dy * across, end[1] + dy * along + dx * across] as const;
   const [fx, fy] = at(40);
-  const stop = -C_AHEAD_MM - 6;
+  const stop = -SENSOR_AHEAD_MM - 6;
   const corners = [
     at(stop - early, -60),
     at(stop - early, 60),
