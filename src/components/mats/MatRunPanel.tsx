@@ -173,7 +173,7 @@ function Stopped({ run }: { run: MatRun }) {
   const words = useWords();
   const path = run.source.kind === 'file' && run.source.name === PATH_RUN_NAME;
   return (
-    <p className="notice notice-warn" role="status" data-testid="run-stopped">
+    <p className="notice notice-warn run-stopped" role="status" data-testid="run-stopped">
       {path ? words('matrun.stoppedPath') : words('learn2d.stopped')}
     </p>
   );

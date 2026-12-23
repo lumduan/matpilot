@@ -4117,6 +4117,11 @@ code {
   margin: 0;
 }
 
+/* Under the row with Run and Stop. */
+.mats-side .run-stopped {
+  margin-top: 0.75rem;
+}
+
 .mats-section {
   padding-bottom: 0.75rem;
   border-bottom: 1px solid var(--border);

@@ -30,7 +30,9 @@ SHOTS = os.environ.get("E2E_SHOTS") or tempfile.mkdtemp(prefix="mats-stop-shots-
 T = dp.by_testid
 results = []
 
-# The simulation's Web Workers, made and ended: one per run (pdf.js has a worker of its own).
+# The simulation's Web Workers, made and ended: one per run (pdf.js has a worker of its own). Each is
+# counted as ended once: one stopped while its script was loading also gives an error event, on
+# which the page ends it again.
 WORKERS = """(() => {
   const Original = window.Worker;
   window.__mpRuns = { made: 0, ended: 0 };
@@ -40,7 +42,11 @@ WORKERS = """(() => {
       this.isRun = !String(url).includes('/vendor/');
       if (this.isRun) window.__mpRuns.made += 1;
     }
-    terminate() { if (this.isRun) window.__mpRuns.ended += 1; super.terminate(); }
+    terminate() {
+      if (this.isRun && !this.isOver) window.__mpRuns.ended += 1;
+      this.isOver = true;
+      super.terminate();
+    }
   };
 })();"""
 
