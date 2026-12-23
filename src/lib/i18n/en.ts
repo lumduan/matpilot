@@ -625,6 +625,8 @@ export const EN = {
   'hub.plotter': 'Plotter',
   'hub.plot.empty':
     'Nothing to plot yet. Print numbers from your program, one sample per line, for example {one} or {two}.',
+  'hub.plot.emptyBlocks':
+    'Nothing to plot yet. Put a “plot” block (in Sensors) in your program, then press Run.',
   'hub.plot.legend': 'Series and latest values',
   'hub.plot.label':
     'Live plot of {series} over the last {seconds} seconds. The text monitor lists every value.',

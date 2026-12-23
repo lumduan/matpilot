@@ -179,14 +179,17 @@ function draw(
 
 /**
  * The live plot. With `fill`, the canvas takes the height its container leaves (the Blocks page's
- * output drawer); otherwise it is HEIGHT pixels tall.
+ * output drawer); otherwise it is HEIGHT pixels tall. With `blocks`, an empty plot says which
+ * block to use; otherwise, how to print numbers in Python.
  */
 export function PlotterView({
   series,
   fill = false,
+  blocks = false,
 }: {
   series: readonly SeriesData[];
   fill?: boolean;
+  blocks?: boolean;
 }) {
   const words = useWords();
   const windowLabel = words('hub.plot.window', { seconds: WINDOW_MS / 1000 });
@@ -253,13 +256,17 @@ export function PlotterView({
     <div className={fill ? 'plotter plotter-fill' : 'plotter'} ref={wrapRef}>
       {series.length === 0 || !domain ? (
         <p className="muted plot-empty">
-          <Say
-            k="hub.plot.empty"
-            slots={{
-              one: <code>print(&quot;angle:&quot;, motor.angle())</code>,
-              two: <code>print(x, y, z)</code>,
-            }}
-          />
+          {blocks ? (
+            <Say k="hub.plot.emptyBlocks" />
+          ) : (
+            <Say
+              k="hub.plot.empty"
+              slots={{
+                one: <code>print(&quot;angle:&quot;, motor.angle())</code>,
+                two: <code>print(x, y, z)</code>,
+              }}
+            />
+          )}
         </p>
       ) : (
         <>

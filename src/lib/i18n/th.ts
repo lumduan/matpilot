@@ -566,6 +566,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'hub.plotter': 'กราฟ',
   'hub.plot.empty':
     'ยังไม่มีอะไรให้วาดกราฟ ให้โปรแกรม print ตัวเลขออกมา บรรทัดละ 1 ชุด เช่น {one} หรือ {two}',
+  'hub.plot.emptyBlocks': 'ยังไม่มีอะไรให้วาดกราฟ ใส่บล็อก “วาดกราฟ” (หมวดเซนเซอร์) ในโปรแกรม แล้วกด Run',
   'hub.plot.legend': 'ชุดข้อมูลและค่าล่าสุด',
   'hub.plot.label': 'กราฟสดของ {series} ในช่วง {seconds} วินาทีล่าสุด มอนิเตอร์แสดงทุกค่าเป็นข้อความ',
   'hub.plot.window': '{seconds} วินาทีล่าสุด',
