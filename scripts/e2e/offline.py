@@ -192,9 +192,11 @@ def lessons_online(page, site, listing):
     """The lesson clips (ADR 0030) with the copy kept: not in it, and their requests left to the
     browser, so the host answers a video's range requests and the clip plays."""
     listed = [path for path, _, _ in listing["files"]]
+    thumbs = [path for path in listed if path.startswith("/lesson-thumbs/")]
+    install = "/lesson-thumbs/install-pybricks.webp"  # the home page's clip, which is no unit's
     check("the offline copy lists no lesson clip, and every unit's picture for the map",
           not any(path.startswith("/lessons/") for path in listed)
-          and sum(path.startswith("/lesson-thumbs/") for path in listed) == 18)
+          and install in thumbs and len(thumbs) == 18 + 1)
     if not has_clips(site):
         print("SKIP the lesson clips' requests: out/lessons/ is empty (node scripts/lesson-clips.mjs fills public/lessons/)")
         return

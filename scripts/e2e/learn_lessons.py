@@ -293,10 +293,14 @@ def files_served(page):
     }})()"""
     answers = page.eval(script)
     sizes = {f["name"]: f["bytes"] for f in CLIPS["files"]}
+    # The clip about installing Pybricks is on the list too, from a release of its own; the map does not show it.
+    units = [f["name"] for f in CLIPS["files"] if f["name"].endswith(".mp4") and "release" not in f]
+    others = sorted(f["name"] for f in CLIPS["files"] if f["name"].endswith(".mp4") and "release" in f)
     check(f"the list is the one-file-per-language release ({CLIPS['release']}): a clip per language, no voice file",
           # Any release since lessons-2026-12-18b (D5); the first, lessons-2026-12-18, had a voice file.
           CLIPS["release"] != "lessons-2026-12-18" and not any(n.endswith(".m4a") for n in sizes)
-          and sum(n.endswith(".mp4") for n in sizes) == 2 * len(LESSONS), CLIPS["release"])
+          and len(units) == 2 * len(LESSONS)
+          and others == ["install-pybricks.en.mp4", "install-pybricks.th.mp4"], f"{CLIPS['release']}, {others}")
     bad = [a for a in answers if a[1] != 200]
     check(f"all {len(answers)} files of the release are on the site", not bad, json.dumps(bad[:5]))
 
