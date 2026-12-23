@@ -1,6 +1,6 @@
 'use client';
 
-// from: src/components/docs/PybricksInstall.tsx c68d8c0eac6c
+// from: src/components/docs/PybricksInstall.tsx 13e5fee0f41f
 
 import { TESTED_FIRMWARE_VERSION } from '@/lib/pybricks/baseline';
 import { PYBRICKS } from '@/lib/links';
@@ -35,26 +35,53 @@ export function PybricksInstallTh({ headingLevel = 2 }: { headingLevel?: 2 | 3 }
             <a href={PYBRICKS.app} target="_blank" rel="noopener">
               code.pybricks.com
             </a>{' '}
-            เปิดเมนูเครื่องมือ (tools) แล้วเลือก <strong>Install Pybricks Firmware</strong>{' '}
-            ตัวติดตั้งจะถามก่อนสองสามข้อ: ฮับ (SPIKE Prime) สัญญาอนุญาต และชื่อที่จะตั้งให้ฮับ
+            แล้วปิดกล่องแนะนำหน้าเว็บ ในเมนูทางซ้าย ใต้คำว่า Firmware เลือก{' '}
+            <strong>Install Pybricks firmware</strong> ถ้าไม่เห็นเมนู ให้กดรูปฟันเฟือง
           </div>
         </li>
         <li>
-          <PowerOffIcon />
+          <ListIcon />
           <div>
-            <strong>เตรียมฮับ</strong> ปิดฮับ แล้วถอดสาย USB ออก
-          </div>
-        </li>
-        <li>
-          <HoldButtonIcon />
-          <div>
-            <strong>กดปุ่ม Bluetooth</strong> บนฮับค้างไว้ อย่าเพิ่งปล่อย
+            <strong>ตอบคำถามของตัวติดตั้ง</strong> เลือกรูปฮับของคุณ (SPIKE Prime คือตัวใหญ่สีเหลือง ฝาสีขาว)
+            ยอมรับสัญญาอนุญาต แล้วตั้งชื่อให้ฮับ
           </div>
         </li>
         <li>
           <CableIcon />
           <div>
-            <strong>เสียบสาย USB</strong> (micro-USB) ระหว่างฮับกับคอมพิวเตอร์
+            <strong>เสียบสายฮับ</strong> เปิดฮับ แล้วเสียบสาย USB (micro-USB) เข้าคอมพิวเตอร์และฮับ
+          </div>
+        </li>
+        <li>
+          <ListIcon />
+          <div>
+            <strong>ลง Pybricks</strong> ใต้ Quick update กด <strong>Check for hubs</strong>{' '}
+            เลือกฮับในรายการของเบราว์เซอร์แล้วกด Connect จากนั้นกด Install
+            ห้ามดึงสายออกจนกว่าตัวติดตั้งจะบอกว่าเสร็จแล้ว
+          </div>
+        </li>
+      </ol>
+      <p>
+        <strong>ตัวติดตั้งหาฮับไม่เจอ?</strong> กด <strong>Update manually</strong> ในหน้าเดียวกัน
+        แล้วทำแบบนี้แทน:
+      </p>
+      <ol className="doc-steps">
+        <li>
+          <PowerOffIcon />
+          <div>
+            <strong>เตรียมฮับ</strong> ถอดสาย USB ออก แล้วปิดฮับ โดยกดปุ่มกลมใหญ่ค้างไว้จนไฟดับ
+          </div>
+        </li>
+        <li>
+          <HoldButtonIcon />
+          <div>
+            <strong>กดปุ่ม Bluetooth</strong> ปุ่มเล็กตรงมุมค้างไว้ อย่าเพิ่งปล่อย
+          </div>
+        </li>
+        <li>
+          <CableIcon />
+          <div>
+            <strong>เสียบสาย USB</strong> ด้วยมืออีกข้าง
           </div>
         </li>
         <li>
@@ -66,8 +93,8 @@ export function PybricksInstallTh({ headingLevel = 2 }: { headingLevel?: 2 | 3 }
         <li>
           <ListIcon />
           <div>
-            <strong>เลือกฮับ</strong> ในหน้าต่างที่เบราว์เซอร์เปิดขึ้นมา เลือก “LEGO Technic Large Hub in DFU
-            Mode” แล้วกด Connect รอจนตัวติดตั้งบอกว่าเสร็จแล้ว
+            <strong>เลือกฮับ</strong> กด Install ในรายการของเบราว์เซอร์ เลือก “LEGO Technic Large Hub in
+            DFU Mode” แล้วกด Connect รอจนตัวติดตั้งบอกว่าเสร็จแล้ว
           </div>
         </li>
       </ol>
@@ -80,16 +107,22 @@ export function PybricksInstallTh({ headingLevel = 2 }: { headingLevel?: 2 | 3 }
         </a>
       </p>
       <ul className="doc-notes">
+        <li>เสียบสายแล้วไม่มีอะไรเกิดขึ้น? สายชาร์จมือถือบางเส้นชาร์จได้อย่างเดียว ลองเปลี่ยนสาย</li>
         <li>
-          บน Linux ต้องตั้งค่าก่อน (
+          บน Windows ครั้งแรกรายการของเบราว์เซอร์อาจว่างเปล่า แปลว่าคอมพิวเตอร์ต้องลงไดรเวอร์ USB ก่อน{' '}
+          <strong>Show instructions</strong> ในตัวติดตั้งบอกวิธีทีละขั้น ให้ทำกับผู้ใหญ่ ส่วนบน Linux ต้องตั้งค่าก่อน (
           <a href={PYBRICKS.linux} target="_blank" rel="noopener">
             Pybricks บน Linux
           </a>
-          ) ส่วนบน Windows ตัวติดตั้งอาจขอให้ติดตั้งไดรเวอร์ USB
+          )
         </li>
         <li>
-          อยากกลับไปใช้แอปของ LEGO® ใช่ไหม? ในเมนูเครื่องมือเดียวกันมี{' '}
-          <strong>Restore official LEGO firmware</strong> ซึ่งทำแบบเดียวกันเลย
+          เมื่อฮับมี Pybricks แล้ว ไฟ Bluetooth ดวงเล็กจะกะพริบสีน้ำเงินสองทีแล้วหยุดพัก ระหว่างรอคอมพิวเตอร์
+          ถ้าไม่มีสีน้ำเงินเลย แปลว่า Bluetooth ปิดอยู่ ให้กดปุ่ม Bluetooth หนึ่งครั้ง
+        </li>
+        <li>
+          อยากกลับไปใช้แอปของ LEGO® ใช่ไหม? ในเมนูของตัวติดตั้งมี <strong>Restore LEGO® firmware</strong>{' '}
+          อยู่ถัดลงมาหนึ่งบรรทัด
         </li>
         <li>
           MatPilot ทดสอบกับ Pybricks v{TESTED_FIRMWARE_VERSION} ตอนเชื่อมต่อ จะแสดงรุ่นที่ฮับของคุณใช้อยู่
