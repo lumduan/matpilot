@@ -391,11 +391,13 @@ describe('every toolbox block, called from a place cut short (D4)', () => {
     let moving = 0;
     for (const group of toolboxGroups()) {
       for (const block of asStatements(group)) {
-        const itself = generate([{ name: 'main', program: [cutAfterASecond([block])] }]);
+        // Alone in its place: some are a small stack, whose own next block must stay.
+        const cut = (only: State) => [together([[waitSeconds(1)], [only]])];
+        const itself = generate([{ name: 'main', program: cut(block) }]);
         const called = generate([
           {
             name: 'main',
-            program: [cutAfterASecond([call('mine')])],
+            program: cut(call('mine')),
             blocks: [define('mine', [block])],
           },
         ]);
