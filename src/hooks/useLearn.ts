@@ -48,10 +48,10 @@ import type { SimFile, SimResult } from '@/lib/sim/runner';
 import type { TeamResult } from '@/lib/sim/team';
 import { playEffect } from '@/lib/sound/player';
 import { keepText } from '@/lib/storage/keep';
+import { useRunWait } from './useRunWait';
 import { downloadBlob, downloadTextFile } from './downloadFile';
 import { useLearners } from './useLearners';
 import { loadBoxTable } from './useLdrawBoxes';
-import { useRunWait } from './useRunWait';
 
 /**
  * The Learn course on the page (ADR 0022): the child's progress in this browser, the course robot
