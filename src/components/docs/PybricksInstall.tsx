@@ -9,6 +9,7 @@ import {
   PowerOffIcon,
 } from './icons';
 import { ByLocale } from './ByLocale';
+import { InstallClip } from './InstallClip';
 import { PybricksInstallTh } from './th/PybricksInstallTh';
 
 /** Putting Pybricks on a hub, in the language shown (ADR 0029): Thai in ./th/. */
@@ -58,6 +59,7 @@ function PybricksInstallEn({ headingLevel }: { headingLevel: 2 | 3 }) {
         Pybricks team. You put it on the hub once, with a USB cable; after that MatPilot connects
         over Bluetooth. Pybricks’ own installer does the work:
       </p>
+      <InstallClip />
       <ol className="doc-steps">
         <li>
           <ComputerIcon />
