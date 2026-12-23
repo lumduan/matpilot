@@ -2720,6 +2720,8 @@ export const EN = {
   'idea:parking sensor': 'parking sensor',
   'idea:block input': 'block input',
   'idea:my block': 'my block',
+  'idea:order of jobs': 'order of jobs',
+  'idea:timer': 'timer',
   'idea:follow the line': 'follow the line',
   'idea:line up': 'line up',
   'idea:speed': 'speed',

@@ -381,7 +381,11 @@ entry in [NOTICE](NOTICE).
     and a green paper card; project 6
     (`robot-vacuum.ts`, levels `vacuum-1` to `vacuum-5`, on the bumper robot) has a floor of tiles
     (`Scene.tiles`, `tiles.ts`), the goal `clean` that counts them, and dust that goes as the run
-    plays (`dust-picture.ts`, an overlay of the 3D view). `LEVELS` stays the course's (the
+    plays (`dust-picture.ts`, an overlay of the 3D view); project 7 (`two-minutes.ts`, levels
+    `minutes-1` to `minutes-5`, the claw robot as it is) has several jobs, each a block of its own,
+    and one clock (a level's `seconds`): its limits come from every order of the jobs run in the
+    simulation, listed in its header, so time them again when a job or the room changes. `LEVELS`
+    stays the course's (the
     README's counts, the map's Start and Carry on, the units' certificates); a project has its own
     Start, "x of 5" and certificate. A project is listed only with its levels; a project's address
     and its levels' ids never change once a video's description carries them, and no level is

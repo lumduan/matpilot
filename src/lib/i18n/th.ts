@@ -2526,6 +2526,8 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'idea:parking sensor': 'เซนเซอร์ถอยจอด',
   'idea:block input': 'บล็อกรับค่า',
   'idea:my block': 'บล็อกของฉัน',
+  'idea:order of jobs': 'ลำดับงาน',
+  'idea:timer': 'ตัวจับเวลา',
   'idea:follow the line': 'เดินตามเส้น',
   'idea:line up': 'จัดตรงเส้น',
   'idea:speed': 'ความเร็ว',

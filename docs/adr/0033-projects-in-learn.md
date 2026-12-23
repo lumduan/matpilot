@@ -14,7 +14,9 @@
   robot only (PR #311, "As built: project 4's levels"). ➡️ Project 5, "Robots that talk", built
   2026-12-21/22 on the claw robot as it is, one robot only, robot B on the screen ("As built:
   project 5's levels"). ➡️ Project 6, "The robot vacuum", built 2026-12-23 on the claw robot with a
-  touch sensor at its front ("As built: project 6's robot" and "project 6's levels"). Proposed on
+  touch sensor at its front ("As built: project 6's robot" and "project 6's levels"). ➡️ Project 7,
+  "Two minutes", built 2026-12-24 on the claw robot as it is, for episode 6 of the videos' second
+  season ("As built: project 7's levels"). Proposed on
   2026-12-16, for the
   maintainer to decide D1 to D9. Written on the maintainer's accepted plan for a second YouTube series, the "tech clips" (2026-12-15: "อ่านแล้ว
   ok เลย", "read it, OK"), whose decision 3 says: "The levels: a Projects place in Learn. Its ADR
@@ -849,6 +851,53 @@ both, as real robots differ in how much of each they use.
 
 **Not tested on a real robot** (checks 84 to 87). The video's link stays "The video is coming"
 until episode 6 is public (ADR 0034).
+
+### As built: project 7's levels (2026-12-24)
+
+The videos have a second season, "gears and mechanisms", and the maintainer accepted its plan on
+2026-12-23 ("ทำเลย"): Learn levels for its episode 6 only, "Two minutes"; episodes 1 to 5 are real
+builds, which the course's robot does not have. A project's number is its place on the page, not
+its video's.
+
+**"Two minutes"** (`/learn/projects/two-minutes`, `src/lib/learn/projects/two-minutes.ts`), levels
+`minutes-1` to `minutes-5`, P7-1 to P7-5, in English and Thai (`texts/th/two-minutes.json`), held to
+every rule a course level is (D5). The story is several jobs and one clock, as in a robot contest:
+the nearest job first is not always the quickest.
+
+- **Nothing new in the simulation, the check or the blocks.** The clock is a level's `seconds`,
+  where a run stops; what is not done by then is not done, as a judge sees it. Two helpers joined
+  `src/lib/learn/blocks.ts`, `ifDo` ("if … do", no "otherwise") and `timer` ("timer (ms)").
+- **A job is a block of your own** (unit 5) that starts by driving to its own place (unit 17's
+  "drive to"), so the main program is a list and the jobs may come in any order.
+- **The room** (2000 × 1100 mm, no walls, a line every 100 mm) is the episode's table: three plants
+  in a row, a lamp in the far corner, a box and a cup to carry to their places. The box and the cup
+  are fetched from below: a robot that came from the side drove through them.
+- **One obstacle, found by running every order:** the cup's way home passes right beside the box,
+  so in the 12 orders with the cup before the box the robot knocks the box away and its claw closes
+  on air. The levels rule (any route that works passes) is kept: nothing says so but the run.
+
+| Level                          | Kind      | The room                                                             | Time | Best | Goal                                 | Solution                                               |
+| ------------------------------ | --------- | -------------------------------------------------------------------- | ---- | ---- | ------------------------------------ | ------------------------------------------------------ |
+| P7-1 One job, one block        | build     | Plants and lamp; `lamp` is empty                                     |      | 9    | pass the plants and the lamp         | `lamp`: drive to x 1800 y 800; plants, lamp            |
+| P7-2 The nearest job first?    | fix       | Plants, lamp, cup; starts with the nearest first                     | 26 s | 17   | all three                            | plants, lamp, cup                                      |
+| P7-3 Is there time left?       | build     | A red card near, in the middle or far away, one version each; a lamp | 18 s | 14   | the lamp only if there is time; home | find; if timer (ms) < 6000 do lamp; home               |
+| P7-4 Four jobs, one clock      | challenge | Plants, lamp, box, cup                                               | 38 s | 25   | all four, 100 points                 | plants, box, lamp, cup                                 |
+| P7-5 Two minutes on your floor | guide     | (P7-4's room)                                                        |      |      |                                      | Three orders timed on the real robot, the best 5 times |
+
+**The runs in the simulation** (2026-12-24, every order of the jobs):
+
+- **P7-2, six orders, 26 s:** plants, lamp, cup takes 24.9 s, the only one in time; plants, cup, lamp
+  (the nearest first) 27.3 s; the others 28.8 to 38.8 s.
+- **P7-4, 24 orders, 38 s:** three are in time: box, cup, plants, lamp 36.5 s; plants, box, lamp, cup
+  37.0 s; box, lamp, cup, plants 37.2 s. The nearest first (plants, box, cup, lamp) takes 39.7 s,
+  the eight others with the box before the cup 40.4 to 48.3 s, and the 12 with the cup before the
+  box lose the box.
+- **P7-3, 18 s:** the card is found after 1.6, 3.6 and 7.5 s. Always the lamp takes 19.4 s with the
+  card far away, too late, and never the lamp fails with it near; the solution takes 13.1, 14.2 and
+  16.4 s. "move until" gives up after 1.5 metres, so the far card is 1450 mm away.
+
+**Not tested on a real robot** (`docs/compatibility.md`, checks 88 and 89). The video's link stays
+"The video is coming" until the episode is public (ADR 0034).
 
 ## How it fits together
 

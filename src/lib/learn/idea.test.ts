@@ -44,6 +44,11 @@ describe('levelIdea', () => {
     expect(levelIdea(byId('vacuum-2'))).toBe('chance');
     expect(levelIdea(byId('vacuum-3'))).toBe('my block');
     expect(levelIdea(byId('vacuum-4'))).toBe('chance');
+    // Project 7: each job a block of its own, their order, and the clock.
+    expect(levelIdea(byId('minutes-1'))).toBe('my block');
+    expect(levelIdea(byId('minutes-2'))).toBe('order of jobs');
+    expect(levelIdea(byId('minutes-3'))).toBe('timer');
+    expect(levelIdea(byId('minutes-4'))).toBe('order of jobs');
   });
 });
 

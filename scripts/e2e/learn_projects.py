@@ -41,6 +41,11 @@ Chromium:
   What you need saying one SPIKE Prime robot is enough, P6-1's solution passing on all three mats
   (the touch sensor finds the cupboard), and P6-2's (by chance, its random numbers the same in
   every run): the floor's count starts at 0 of 81 and ends with the check's own number;
+- project 7, "Two minutes" (ADR 0033, "As built: project 7's levels"): its row after project 6's
+  with "P7", "0 of 5" and its five levels' pictures, its page with its four parts and Start, What
+  you need saying one SPIKE Prime robot is enough, and its solutions passing in the page's
+  simulation: P7-2 (three jobs in 26 s) after the program it starts with ran out of time, P7-3 on
+  all three mats (the timer) and P7-4 (four jobs in 38 s, 100 points);
 - the same pages in Thai, and at a phone's width nothing scrolls sideways; no page errors.
 
 Usage: learn_projects.py http://127.0.0.1:3399   (CHROME names the browser; E2E_PORT, E2E_SHOTS)
@@ -67,6 +72,7 @@ LEVELS_3 = [f"tunnel-{n}" for n in range(1, 6)]
 LEVELS_4 = [f"shelf-{n}" for n in range(1, 6)]
 LEVELS_5 = [f"crossing-{n}" for n in range(1, 6)]
 LEVELS_6 = [f"vacuum-{n}" for n in range(1, 6)]
+LEVELS_7 = [f"minutes-{n}" for n in range(1, 6)]
 results = []
 
 
@@ -314,6 +320,54 @@ def always_90_p6_2():
     return program_of({"type": "mp_forever", "inputs": {"DO": {"block": chained([*bump_and_back(either), corner])}}})
 
 
+def track_from(facing):
+    """Project 7's robot starts at (200, 200)."""
+    return {"type": "mp_nav_start", "inputs": {"X": num(200), "Y": num(200), "FACING": num(facing)}}
+
+
+def call(name):
+    return {"type": "mp_func_call", "fields": {"FUNC": f"define-{name}"}, "extraState": {"name": name, "inputs": []}}
+
+
+def with_jobs(program, **jobs):
+    """`program` with each job's block of its own beside it, as src/lib/learn/blocks.ts makes them."""
+    y = 400
+    for name, blocks in jobs.items():
+        program["blocks"]["blocks"].append({"type": "mp_func_define", "id": f"define-{name}", "x": 40, "y": y,
+                                            "fields": {"NAME": name}, "inputs": {"DO": {"block": chained(blocks)}}})
+        y += 80 + 48 * len(blocks)
+    return program
+
+
+def fetch(x, y, to_x, to_y):
+    """Pick up from below at (x, y), carry, put down at (to_x, to_y), back off 100 mm."""
+    back = {"type": "mp_move", "fields": {"DIRECTION": "BACKWARD", "UNIT": "MM"}, "inputs": {"AMOUNT": num(100)}}
+    return [drive_to(x, y - 112), drive_to(x, y), CLOSE_CLAW, drive_to(to_x, to_y), OPEN_CLAW, back]
+
+
+JOBS_7 = {
+    "plants": [drive_to(400, 500), drive_to(700, 500), drive_to(1000, 500)],
+    "lamp": [drive_to(1800, 800)],
+    "box": fetch(600, 762, 1234, 253),
+    "cup": fetch(1400, 812, 385, 801),
+}
+
+
+def solution_p7(*order):
+    """Keep track, then the jobs in this order, each a block of its own."""
+    return with_jobs(program_of(track_from(90), *[call(name) for name in order]), **{name: JOBS_7[name] for name in sorted(order)})
+
+
+def solution_p7_3():
+    """P7-3's: find; if timer (ms) < 6000 do lamp; home."""
+    early = {"type": "logic_compare", "fields": {"OP": "LT"},
+             "inputs": {"A": {**num(0), "block": {"type": "mp_timer"}}, "B": num(6000)}}
+    find = [face(0), {"type": "mp_move_until", "fields": {"DIRECTION": "FORWARD", "PORT": "D", "TARGET": "RED"}}]
+    if_early = {"type": "controls_if", "inputs": {"IF0": {"block": early}, "DO0": {"block": call("lamp")}}}
+    return with_jobs(program_of(track_from(0), call("find"), if_early, call("home")),
+                     find=find, lamp=[drive_to(1000, 800)], home=[drive_to(200, 200)])
+
+
 def fresh(page, locale="en", progress=None):
     # As the site keeps a program now: without this mark it is from before the colour sensors
     # changed ports, and the page changes its C and D (src/lib/learn/old-ports.ts).
@@ -470,6 +524,25 @@ def map_part(page):
           and page.eval(f"{T('learn-project-continue-robot-vacuum')}.getAttribute('href')") == "/learn/vacuum-1")
     check("project 6's About this project opens its page",
           page.eval(f"{T('learn-project-about-robot-vacuum')}.getAttribute('href')") == "/learn/projects/robot-vacuum")
+    row7 = T("learn-project-two-minutes")
+    check("project 7's row comes after project 6's",
+          page.eval(f"!!({row6}.compareDocumentPosition({row7}) & Node.DOCUMENT_POSITION_FOLLOWING)"))
+    check("project 7's row: P7, its title, 0 of 5",
+          text(page, f"{row7}.querySelector('.learn-project-number')") == "P7"
+          and "Two minutes" in text(page, f"{row7}.querySelector('h3')")
+          and "0 of 5" in text(page, f"{row7}.querySelector('.learn-unit-progress')"))
+    bubbles7 = page.eval(f"[...{row7}.querySelectorAll('[data-testid^=learn-bubble-]')].map((a) => a.dataset.testid.slice(13))")
+    check("project 7's five levels, in order", bubbles7 == LEVELS_7, bubbles7)
+    numbers7 = page.eval(f"[...{row7}.querySelectorAll('.learn-bubble-number')].map((n) => n.textContent)")
+    check("numbered P7-1 to P7-5", numbers7 == [f"P7-{n}" for n in range(1, 6)], numbers7)
+    pictures7 = page.eval(f"""Promise.all([...{row7}.querySelectorAll('img.learn-thumb-picture')].map((img) =>
+      fetch(img.getAttribute('src')).then((r) => r.ok && (r.headers.get('content-type') || '').startsWith('image/'))))""")
+    check("each of project 7's levels has its picture", len(pictures7) == 5 and all(pictures7), pictures7)
+    check("project 7's own Start opens P7-1",
+          text(page, T("learn-project-continue-two-minutes")).strip() == "Start"
+          and page.eval(f"{T('learn-project-continue-two-minutes')}.getAttribute('href')") == "/learn/minutes-1")
+    check("project 7's About this project opens its page",
+          page.eval(f"{T('learn-project-about-two-minutes')}.getAttribute('href')") == "/learn/projects/two-minutes")
     page.eval(f"{T('learn-projects')}.scrollIntoView({{ block: 'start' }})")
     page.wait(0.5)
     shot(page, "map-projects")
@@ -570,6 +643,22 @@ def project_pages(page):
     check("project 6's levels are there", page.eval("document.querySelectorAll('[data-testid^=learn-bubble-vacuum-]').length") == 5)
     video_link_greyed(page, "project 6's page")
     shot(page, "project-6-page")
+    page.go(f"{BASE}/learn/projects")
+    page.until(f"!!{T('learn-projects-page')} && !!{T('learn-project-two-minutes')}", timeout=30)
+    check("/learn/projects lists project 7", "Two minutes" in text(page, T("learn-project-two-minutes")))
+    page.go(f"{BASE}/learn/projects/two-minutes")
+    page.until(f"!!{T('learn-project-page')} && !!{T('learn-project-continue')}", timeout=30)
+    page.wait(0.5)
+    headings = page.eval("[...document.querySelectorAll('.learn-project-part h2')].map((h) => h.textContent)")
+    check("project 7's page has its four parts, then the levels",
+          headings == ["The real thing", "What you will program", "What you need", "For parents and teachers", "The levels"],
+          headings)
+    need = text(page, "document.querySelectorAll('.learn-project-part')[2]") or ""
+    check("project 7's What you need says one SPIKE Prime robot is enough", "one LEGO® SPIKE Prime robot is enough" in need, need)
+    check("project 7's Start opens P7-1", page.eval(f"{T('learn-project-continue')}.getAttribute('href')") == "/learn/minutes-1")
+    check("project 7's levels are there", page.eval("document.querySelectorAll('[data-testid^=learn-bubble-minutes-]').length") == 5)
+    video_link_greyed(page, "project 7's page")
+    shot(page, "project-7-page")
 
 
 def video_link_greyed(page, where):
@@ -734,6 +823,29 @@ def project_6_levels(page):
     check("P6-2's count ends at the check's own number", len(done) == 2 and f"cleaned {done[0]} of the {done[1]} tiles" in short, (after, short))
 
 
+def project_7_levels(page):
+    # The program P7-2 starts with, the nearest job first, runs out of time.
+    fresh(page)
+    page.go(f"{BASE}/learn/minutes-2")
+    page.until(f"{T('mat-3d')}?.dataset.status === 'ready' && !{T('learn-run')}.disabled", timeout=120)
+    page.wait(1.0)
+    page.click(T("learn-run"))
+    page.until(f"!!{T('learn-result')}", timeout=240)
+    check("P7-2: the nearest job first runs out of time", page.eval(f"{T('learn-result')}.dataset.result") != "pass",
+          text(page, T("learn-result")))
+    run_level(page, "minutes-2", solution_p7("plants", "lamp", "cup"), "P7-2 (three jobs in 26 s)")
+    line = text(page, "document.querySelector('.learn-unit')") or ""
+    check("P7-2's place line says Project 7 · Two minutes", line.startswith("Project 7 · Two minutes"), line)
+    check("its number is P7-2", text(page, "document.querySelector('.learn-number')") == "P7-2")
+    check("P7-2's top bar goes back to project 7's page",
+          page.eval(f"{T('learn-map-link')}.getAttribute('href')") == "/learn/projects/two-minutes")
+    shot(page, "level-p7-2")
+    run_level(page, "minutes-3", solution_p7_3(), "P7-3 (the lamp only if there is time, on all three mats)")
+    shot(page, "level-p7-3")
+    run_level(page, "minutes-4", solution_p7("plants", "box", "lamp", "cup"), "P7-4 (four jobs in 38 s)")
+    shot(page, "level-p7-4")
+
+
 def thai_and_phone(page):
     for width, height in ((1280, 800), (390, 844)):
         page.send("Emulation.setDeviceMetricsOverride", {"width": width, "height": height, "deviceScaleFactor": 1, "mobile": width < 600})
@@ -758,6 +870,8 @@ def thai_and_phone(page):
                 check("th: project 5's title is in Thai", "หุ่นยนต์คุยกัน" in title5, title5)
                 title6 = text(page, f"{T('learn-project-robot-vacuum')}.querySelector('h3')") or ""
                 check("th: project 6's title is in Thai", "หุ่นยนต์ดูดฝุ่น" in title6, title6)
+                title7 = text(page, f"{T('learn-project-two-minutes')}.querySelector('h3')") or ""
+                check("th: project 7's title is in Thai", "สองนาที" in title7, title7)
                 check("th: the Projects part's heading is in Thai", text(page, "document.querySelector('#learn-projects-title')") == "โปรเจกต์")
                 page.eval(f"{T('learn-projects')}.scrollIntoView({{ block: 'start' }})")
                 page.wait(0.4)
@@ -789,6 +903,7 @@ def main():
         project_4_levels(page)
         project_5_levels(page)
         project_6_levels(page)
+        project_7_levels(page)
         thai_and_phone(page)
         errors = page.errors()
         check("no page errors", not errors, "; ".join(errors[:5]))

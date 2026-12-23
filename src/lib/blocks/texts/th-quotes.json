@@ -332,5 +332,7 @@
   "… จนกว่า … จะเห็น เส้น": "… until … sees the line",
   "… จนกว่าทั้งคู่จะเห็นเส้นขวาง": "… until both see a crossing line",
   "หุ่นยนต์ติดอยู่": "the robot is stuck",
-  "… หรือ …": "… or …"
+  "… หรือ …": "… or …",
+  "ตัวจับเวลา (ms)": "timer (ms)",
+  "ถ้า ตัวจับเวลา (ms) < 6000": "if timer (ms) < 6000"
 }

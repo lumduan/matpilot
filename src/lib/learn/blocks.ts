@@ -81,6 +81,25 @@ export const ifElse = (
   };
 };
 
+/** "if … do …", with nothing to do otherwise. */
+export const ifDo = (condition?: BlockState, then: readonly BlockState[] = []): BlockState => {
+  const yes = chain(then);
+  return {
+    type: 'controls_if',
+    ...(condition || yes
+      ? {
+          inputs: {
+            ...(condition ? { IF0: { block: condition } } : {}),
+            ...(yes ? { DO0: { block: yes } } : {}),
+          },
+        }
+      : {}),
+  };
+};
+
+/** "timer (ms)": how long the program has run, in thousandths of a second. */
+export const timer = (): BlockState => ({ type: 'mp_timer' });
+
 /** "repeat until …", with blocks inside. */
 export const repeatUntil = (
   condition?: BlockState,

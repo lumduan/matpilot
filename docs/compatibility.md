@@ -1577,6 +1577,19 @@ and the floor.
 87. **The rows.** P6-3's program in the same room: do the nine rows stay beside each other, or do
     they lean, and by how much at the last row? (On the screen the turns are exact.)
 
+### Checks 88 and 89: project 7 (milestone 20)
+
+Checks 88 and 89 are project 7, "Two minutes" ([ADR 0033](adr/0033-projects-in-learn.md), "As built:
+project 7's levels", 2026-12-24). **They are open: nothing of project 7 has run on a real robot
+yet.** They need one SPIKE Prime hub on Pybricks v4.1.3, the claw robot as it is, a floor of about
+2 × 1.1 metres, sixteen 2 × 4 LEGO bricks, paper and a stopwatch.
+
+88. **P7-4's room, timed.** Set it out as P7-5 says and run plants, box, lamp, cup: are the box and
+    the cup picked up and put on their squares, and how long does it take (37 s on the screen)? Then
+    box, cup, plants, lamp and plants, box, cup, lamp: is the order of the three times the screen's?
+89. **How often it works.** The best order five times: which job fails, and why? With the cup before
+    the box, does the robot really knock the box away?
+
 ### Mats results
 
 | Date       | Browser    | OS         | Mat                                             | Result                                                       |

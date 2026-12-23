@@ -409,11 +409,15 @@ export default function LearnDocs() {
           with a touch sensor on the robot’s front for a bumper (one more build step): by chance,
           turning somewhere new at every bump, then row by row, and then with both, because there is
           a sofa in the way. The dust goes as the robot drives over it, and a count under the view
-          says how many tiles are clean.
+          says how many tiles are clean. Project 7,{' '}
+          <Link href="/learn/projects/two-minutes">Two minutes</Link>, gives the robot several jobs
+          and one clock, as in a robot contest: each job is a block of its own, the nearest job
+          first turns out too slow, the robot looks at the timer before its last job, and three of
+          24 orders fit in 38 seconds.
         </p>
         <Shot
           name="learn-projects"
-          alt="The Projects part of the Learn page: project 1, Staying in the lane, project 2, Don’t hit the car ahead, project 3, Where am I?, project 4, Warehouse robots, project 5, Robots that talk, and project 6, The robot vacuum, each with its five levels as pictures, how many are passed, its own Start, and About this project."
+          alt="The Projects part of the Learn page: project 1, Staying in the lane, project 2, Don’t hit the car ahead, project 3, Where am I?, project 4, Warehouse robots, project 5, Robots that talk, project 6, The robot vacuum, and project 7, Two minutes, each with its five levels as pictures, how many are passed, its own Start, and About this project."
           marks={[
             {
               at: 'project',
@@ -457,7 +461,9 @@ export default function LearnDocs() {
             your robot puts the shelf with its floor code and without it. In project 5 you play
             robot B: a red paper card under your robot’s colour sensor means “robot B is crossing”,
             and a green one slid on top means “clear”. In project 6, tape a pen to the robot’s back
-            and let it draw where it has been, once by chance and once row by row.
+            and let it draw where it has been, once by chance and once row by row. In project 7, set
+            out the room with paper, time three orders with a stopwatch, and see which one works
+            most often.
           </li>
         </ul>
       </section>
