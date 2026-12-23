@@ -27,13 +27,13 @@ Chromium:
   line whose place is known puts each one's count right);
 - project 4, "Warehouse robots" (ADR 0033, "As built: project 4's levels"): its row after project
   3's with "P4", "0 of 5" and its five levels' pictures, its page with its four parts and Start,
-  What you need saying one SPIKE Prime set is enough, P4-1's solution passing in the page (it
+  What you need saying one SPIKE Prime robot is enough, P4-1's solution passing in the page (it
   brings shelf B to the packer's tray by "drive to"), P4-3's on all three robots (the shelf's floor
   code puts each one's count right) and P4-4's on all six versions (the card says which aisle is
   booked);
 - project 5, "Robots that talk" (ADR 0033, "As built: project 5's levels"): its row after project
   4's with "P5", "0 of 5" and its five levels' pictures, its page with its four parts and Start,
-  What you need saying one SPIKE Prime set is enough, and three of its two-robot levels passing in
+  What you need saying one SPIKE Prime robot is enough, and three of its two-robot levels passing in
   the page with robot B's own program: P5-1 on both versions (waiting for the bus's "clear"), P5-3
   on both (the rule at the stop line, within 8 s) and P5-4 on all three (a tie settled);
 - the same pages in Thai, and at a phone's width nothing scrolls sideways; no page errors.
@@ -451,7 +451,7 @@ def project_pages(page):
           headings == ["The real thing", "What you will program", "What you need", "For parents and teachers", "The levels"],
           headings)
     need = text(page, "document.querySelectorAll('.learn-project-part')[2]") or ""
-    check("project 3's What you need says one SPIKE Prime set is enough", "one LEGO® SPIKE Prime set is enough" in need, need)
+    check("project 3's What you need says one SPIKE Prime robot is enough", "one LEGO® SPIKE Prime robot is enough" in need, need)
     check("project 3's Start opens P3-1", page.eval(f"{T('learn-project-continue')}.getAttribute('href')") == "/learn/tunnel-1")
     check("project 3's levels are there", page.eval("document.querySelectorAll('[data-testid^=learn-bubble-tunnel-]').length") == 5)
     video_link_greyed(page, "project 3's page")
@@ -467,7 +467,7 @@ def project_pages(page):
           headings == ["The real thing", "What you will program", "What you need", "For parents and teachers", "The levels"],
           headings)
     need = text(page, "document.querySelectorAll('.learn-project-part')[2]") or ""
-    check("project 4's What you need says one SPIKE Prime set is enough", "one LEGO® SPIKE Prime set is enough" in need, need)
+    check("project 4's What you need says one SPIKE Prime robot is enough", "one LEGO® SPIKE Prime robot is enough" in need, need)
     check("project 4's Start opens P4-1", page.eval(f"{T('learn-project-continue')}.getAttribute('href')") == "/learn/shelf-1")
     check("project 4's levels are there", page.eval("document.querySelectorAll('[data-testid^=learn-bubble-shelf-]').length") == 5)
     video_link_greyed(page, "project 4's page")
@@ -483,7 +483,7 @@ def project_pages(page):
           headings == ["The real thing", "What you will program", "What you need", "For parents and teachers", "The levels"],
           headings)
     need = text(page, "document.querySelectorAll('.learn-project-part')[2]") or ""
-    check("project 5's What you need says one SPIKE Prime set is enough", "one LEGO® SPIKE Prime set is enough" in need, need)
+    check("project 5's What you need says one SPIKE Prime robot is enough", "one LEGO® SPIKE Prime robot is enough" in need, need)
     check("project 5's Start opens P5-1", page.eval(f"{T('learn-project-continue')}.getAttribute('href')") == "/learn/crossing-1")
     check("project 5's levels are there", page.eval("document.querySelectorAll('[data-testid^=learn-bubble-crossing-]').length") == 5)
     video_link_greyed(page, "project 5's page")
