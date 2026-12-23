@@ -102,7 +102,7 @@ const USES_AT_ONCE: Goal = { kind: 'uses', block: TASKS_BLOCK, name: 'at the sam
 const speedByGap = (): BlockState =>
   setSpeed(arithmetic('MULTIPLY', arithmetic('MINUS', distance(), KEEP_MM), variable('gain')));
 
-/** "start moving, steering ((C reflection − 50) × 1.2)": project 1's lane keeping, P1-3's gain. */
+/** "start moving, steering ((D reflection − 50) × 1.2)": project 1's lane keeping, P1-3's gain. */
 const keepTheLane = (): BlockState =>
   startSteering(arithmetic('MULTIPLY', arithmetic('MINUS', reflection(), 50), 1.2));
 
@@ -228,7 +228,7 @@ const FOLLOW_GOALS: readonly Goal[] = [KEEP_GAP, GENTLE, USES_TIMES, USES_GAIN];
 /** The line's width, as the course's roads, and where it starts, y. */
 const LINE_MM = 20;
 const LINE_Y = 550;
-/** Colour sensor C is 16 mm left of the robot's middle: on the line's left edge, the middle is 6 mm right. */
+/** Colour sensor D is 16 mm left of the robot's middle: on the line's left edge, the middle is 6 mm right. */
 const onTheEdge = (x: number) => ({ xMm: x, yMm: LINE_Y - 6, headingDeg: 0 });
 
 type Point = readonly [number, number];
@@ -282,7 +282,7 @@ function bendingLane(way: 'left' | 'right'): Scene {
 }
 
 /** Robot B's program on P2-4: project 1's follower, until it parks on the blue. */
-const CAR_ON_THE_LINE: BlockState[] = [repeatUntil(colourIs('BLUE', 'C'), [keepTheLane()])];
+const CAR_ON_THE_LINE: BlockState[] = [repeatUntil(colourIs('BLUE', 'D'), [keepTheLane()])];
 const LANE_GOALS: readonly Goal[] = [KEEP_GAP, GENTLE, USES_AT_ONCE, USES_TIMES, USES_GAIN];
 
 const partner = (start: Level['start'], program: BlockState[]): Partner => ({
@@ -440,8 +440,8 @@ const levels: Level[] = [
     best: 20,
     hints: [
       'Use “at the same time, until the first one finishes”: when the car is close, the place that keeps the gap finishes, and the other one stops too.',
-      'One place: repeat until distance sensor F is closer than 60 mm: set the movement speed by the gap, as in P2-2. The other: repeat forever: start moving, steering ((C reflection − 50) × 1.2), as in P1-3.',
-      'set gain to 0.5; at the same time, until the first one finishes: repeat until distance sensor F is closer than 60 mm: set movement speed to ((distance sensor F distance (mm) − 60) × gain) %; and repeat forever: start moving, steering ((C reflection − 50) × 1.2).',
+      'One place: repeat until distance sensor F is closer than 60 mm: set the movement speed by the gap, as in P2-2. The other: repeat forever: start moving, steering ((D reflection − 50) × 1.2), as in P1-3.',
+      'set gain to 0.5; at the same time, until the first one finishes: repeat until distance sensor F is closer than 60 mm: set movement speed to ((distance sensor F distance (mm) − 60) × gain) %; and repeat forever: start moving, steering ((D reflection − 50) × 1.2).',
     ],
     solution: [
       setNumber('gain', 0.5),
@@ -533,7 +533,7 @@ export const ADAPTIVE_CRUISE: Project = {
     'Some cars measure the gap to the car ahead with a radar behind the front bumper. Adaptive cruise control slows the car down when the gap shrinks and speeds it up when the gap grows, and emergency braking stops the car if the car ahead stops suddenly. The faster a car goes, the further it needs to stop, so it must start slowing down sooner.',
   program:
     'Your robot measures the gap ahead with its distance sensor and sets its speed by it: the gap, less the gap it should keep, times a number you choose, the gain. Too big a gain and it comes up fast and stops hard; too small and it is slow, and falls behind a car that drives on.',
-  need: 'No robot to start: every level runs in 3D on the screen. For real, one LEGO® SPIKE Prime set is enough: the course’s claw robot with the distance sensor on its front (one more step, in P2-5). The car ahead is a light box at least 10 cm tall that you pull by hand, so no second robot is needed.',
+  need: 'No robot to start: every level runs in 3D on the screen. For real, one LEGO® SPIKE Prime robot is enough: the course’s claw robot with the distance sensor on its front (one more step, in P2-5). The second large motor and the second colour sensor are in the SPIKE Prime Expansion Set; one colour sensor, the left one, works too. The car ahead is a light box at least 10 cm tall that you pull by hand, so no second robot is needed.',
   grownUps:
     'The project teaches a loop that sets a speed by a measurement, and the gain, which sets how strongly it reacts: the idea behind adaptive cruise control. It also shows why the faster a robot goes, the sooner it must start slowing down. It takes about 45 minutes. Units 6 (Variables), 12 (The parking sensor) and 14 (Two things at once) are best done first, and project 1 before P2-4.',
   levels,

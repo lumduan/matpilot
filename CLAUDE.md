@@ -287,7 +287,11 @@ entry in [NOTICE](NOTICE).
   - `src/lib/learn/`: the Learn course ([ADR 0022](docs/adr/0022-learn-course.md)): levels as
     data (`level.ts`, the units in `units/`, their order in `course.ts`), each level's mat drawn
     from shapes for both the colour sensor and the 3D view (`scene.ts`, `scene-picture.ts`), the
-    course robot, the example claw robot with fixed ports (`course-robot.ts`; the site serves
+    course robot, the example claw robot with fixed ports, each device on its own side of the hub
+    (left: wheel B, colour D, distance F; right: wheel A, colour C, claw E; until 2026-12-23 the left
+    colour sensor was C and the right one D, and `old-ports.ts` changes a child's program from then
+    over, once, as it is read: a new block that names a colour sensor's port goes in its list,
+    which `old-ports.test.ts` checks) (`course-robot.ts`; the site serves
     `fixtures/claw-bot.ldr` at `/vendor/learn/`; unit 12's levels say `robot: 'parking'`, the
     same robot with a distance sensor at its back on F, `fixtures/claw-bot-parking.ldr`, which
     `parking-build.test.ts` keeps equal to claw-bot.ldr plus its last step; project 2's say

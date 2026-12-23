@@ -106,6 +106,9 @@ and the sitemap over every level) is under "As built (20a and 20b)"; the third c
   has two colour sensors 32 mm apart, on ports C (left) and D (right). `readCourseRobot` gives a
   colour sensor port C when it sits left of the middle (`sensor.yMm > 0`) and D otherwise, so a
   sensor on the middle line would be D.
+  ➡️ **Since 2026-12-23 the left one is D and the right one C** ([ADR 0022](0022-learn-course.md)
+  D5, amended), in every project's levels too. Below, "sensor C" and "C reflection" are the left
+  sensor as the levels were first built: now read D.
 - **The blocks the pilot needs exist**, on the Blocks page, with their readers, help cards and
   Thai words. These are "reflection" (`mp_sensor_reflection`), "start moving, steering …"
   (`mp_move_start_steering`, whose steering is an input, so it takes a sum), arithmetic and
@@ -498,7 +501,10 @@ The video's link stays "The video is coming" until episode 2 is public (ADR 0034
 **One robot is enough (2026-12-20, the maintainer's ask: few people own two SPIKE Prime hubs).**
 The levels and the simulation were already so; only the words changed. On the screen robot B is
 the car ahead; for real, the car ahead is a light box at least 10 cm tall, pulled slowly by hand.
-The project's What you need says one SPIKE Prime set is enough and no second robot is needed;
+The project's What you need says one SPIKE Prime set is enough and no second robot is needed
+(➡️ corrected 2026-12-23 in projects 2 to 5: one **robot** is enough. The claw robot's second large
+motor and second colour sensor are in the SPIKE Prime Expansion Set, not in the set; What you need
+says so, and that one colour sensor, the left one, works too);
 P2-5's story says the same and asks for a box with a flat, hard side facing the sensor; and P2-5
 gained a step after P2-2's box: on P2-3's page, robot A picked, On the real robot hands robot A's
 program over to the Blocks page with the cruise robot (the level page's `toRealRobot`: the
@@ -590,7 +596,7 @@ course level is (D5).
 
 - **One robot only** (the maintainer's rule of 2026-12-20): the course's claw robot as it is (D6
   A), the claw holding the shelf and colour sensor C reading the floor codes and the card. The other
-  robot of P4-4 is an object on the mat, "a parked robot". For real: one SPIKE Prime set and
+  robot of P4-4 is an object on the mat, "a parked robot". For real: one SPIKE Prime robot and
   everyday props (tape, boxes, eight 2 × 4 bricks as the shelf, a paper tray and two paper cards);
   What you need says so.
 - **No new goal, no change to the simulation, the navigator or the blocks**: `parcel-in`,
@@ -681,7 +687,7 @@ robot's message. The design, its trial and its numbers are on the NAS
 
 - **One robot only** (the maintainer's rule of 2026-12-20): the course's claw robot as it is (D6
   A); the claw is not used. Robot B is a `partner` with its program done (ADR 0026, as project 2's
-  car ahead), "the bus". For real: one SPIKE Prime set and two paper cards; What you need says so.
+  car ahead), "the bus". For real: one SPIKE Prime robot and two paper cards; What you need says so.
   A scene cannot change during a run, so "wait until C sees green" is a step of the guide, not a
   level.
 - **No new goal, block, or change to the simulation**: `robot-in` for both robots, `never-touch`,

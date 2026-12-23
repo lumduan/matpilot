@@ -195,8 +195,8 @@ const levels: Level[] = [
     best: 11,
     hints: [
       'At the end of the street the sensor sees only the white mat. Look at the card at the start, before the robot moves.',
-      '“set card to (colour sensor C colour)” first. At the end, ask: is card = blue?',
-      'set card to C’s colour, move 500 mm, then if card = blue: turn left 90°, move 300 mm; else: turn right 90°, move 300 mm.',
+      '“set card to (colour sensor D colour)” first. At the end, ask: is card = blue?',
+      'set card to D’s colour, move 500 mm, then if card = blue: turn left 90°, move 300 mm; else: turn right 90°, move 300 mm.',
     ],
     solution: [
       setVariable('card', colourSeen()),
@@ -295,9 +295,9 @@ const levels: Level[] = [
     ],
     best: 14,
     hints: [
-      'Start with count = 0. Three times: drive 150 mm to the next place, and if C sees blue, add 1 to count.',
+      'Start with count = 0. Three times: drive 150 mm to the next place, and if D sees blue, add 1 to count.',
       'After the loop, ask “count > 1”: that is two or more.',
-      'set count to 0; repeat 3 times: move 150 mm, if C sees blue: change count by 1. Then if count > 1: turn left 90°, move 300 mm; else: turn right 90°, move 300 mm.',
+      'set count to 0; repeat 3 times: move 150 mm, if D sees blue: change count by 1. Then if count > 1: turn left 90°, move 300 mm; else: turn right 90°, move 300 mm.',
     ],
     solution: [
       setNumber('count', 0),
@@ -384,7 +384,7 @@ const levels: Level[] = [
     hints: [
       'Each time round: drive until the sensor sees a line, count it, and drive a little on, off the line, so the next look does not see the same line again.',
       'Start with lines = 0. The loop stops when lines = 3.',
-      'set lines to 0, then repeat until lines = 3: move forward until C sees the line, change lines by 1, move forward 40 mm.',
+      'set lines to 0, then repeat until lines = 3: move forward until D sees the line, change lines by 1, move forward 40 mm.',
     ],
     solution: [
       setNumber('lines', 0),
@@ -484,9 +484,9 @@ const levels: Level[] = [
     ],
     best: 12,
     hints: [
-      'Drive 150 mm: colour sensor C is over the first card. Remember its colour there, before driving on.',
+      'Drive 150 mm: colour sensor D is over the first card. Remember its colour there, before driving on.',
       'The robot drives over the second card too, but “first” does not change unless a block sets it again.',
-      'move 150 mm, set first to C’s colour, move 600 mm, then if first = blue: turn left 90°, move 300 mm; else: turn right 90°, move 300 mm.',
+      'move 150 mm, set first to D’s colour, move 600 mm, then if first = blue: turn left 90°, move 300 mm; else: turn right 90°, move 300 mm.',
     ],
     solution: [
       move(150),
@@ -596,9 +596,9 @@ const levels: Level[] = [
     ],
     best: 8,
     hints: [
-      'On the way: repeat until C sees red, take one 20 mm step and add 1 to “steps”.',
+      'On the way: repeat until D sees red, take one 20 mm step and add 1 to “steps”.',
       'On the way back, a repeat block can take “steps” in its number’s place: it then goes round that many times.',
-      'set steps to 0; repeat until C sees red: move forward 20 mm, change steps by 1; then repeat (steps) times: move backward 20 mm.',
+      'set steps to 0; repeat until D sees red: move forward 20 mm, change steps by 1; then repeat (steps) times: move backward 20 mm.',
     ],
     solution: [
       setNumber('steps', 0),
@@ -651,9 +651,9 @@ const levels: Level[] = [
     ],
     best: 10,
     hints: [
-      'Counting is “Count the blue cards” again: start with count = 0, and three times: drive 150 mm, and if C sees blue, add 1 to count.',
+      'Counting is “Count the blue cards” again: start with count = 0, and three times: drive 150 mm, and if D sees blue, add 1 to count.',
       'Then turn up the hill. Going up one house is “move 150 mm”, and a repeat block can take “count” in its number’s place, as in “Back where you started”: it then goes round count times.',
-      'set count to 0; repeat 3 times: move 150 mm, if C sees blue: change count by 1. Then turn left 90°, and repeat (count) times: move 150 mm.',
+      'set count to 0; repeat 3 times: move 150 mm, if D sees blue: change count by 1. Then turn left 90°, and repeat (count) times: move 150 mm.',
     ],
     solution: [
       setNumber('count', 0),
@@ -700,9 +700,9 @@ const levels: Level[] = [
     })),
     best: 14,
     hints: [
-      'At the first card (150 mm from the start), remember its colour in “first”. At the second card (300 mm further), C sees the second colour.',
-      'Over the second card, compare: is first = (colour sensor C colour)? The “=” block can take a variable on one side and what the sensor sees now on the other.',
-      'move 150 mm, set first to C’s colour, move 300 mm, then if first = C’s colour: move 300 mm, turn left 90°, move 300 mm; else: move 300 mm, turn right 90°, move 300 mm.',
+      'At the first card (150 mm from the start), remember its colour in “first”. At the second card (300 mm further), D sees the second colour.',
+      'Over the second card, compare: is first = (colour sensor D colour)? The “=” block can take a variable on one side and what the sensor sees now on the other.',
+      'move 150 mm, set first to D’s colour, move 300 mm, then if first = D’s colour: move 300 mm, turn left 90°, move 300 mm; else: move 300 mm, turn right 90°, move 300 mm.',
     ],
     solution: [
       move(150),

@@ -14,6 +14,7 @@ import type { Goal } from './level';
 import { OWN_BLOCKS, allowedTypes, cleanProgram, notOffered, ownBlock } from './own-blocks';
 import { guidePage, type OwnStep } from './own-guide';
 import { FUNCTION_NAME } from './own-names';
+import { fromBefore, keptProgram, namesColourPorts, swapColourPorts } from './old-ports';
 import { say, type Said } from './said';
 import {
   OWN_ID,
@@ -41,10 +42,11 @@ export const LEVEL_FILE_FORMAT = 'matpilot-level';
  * time", the hub's light, and the goals "ends by itself" and "the light changes" (D18); version 6,
  * unit 16's blocks: "when …", "stop the program", start and stop moving, "wait until" (D19);
  * version 7, a guide's step that links to one of MatPilot's own videos (ADR 0034 D5), and the
- * "Where am I" blocks (ADR 0023, decided 2026-12-21). A level is written in the lowest version
- * that holds it, so a page loaded before opens it. Version 8 is reserved by ADR 0035 D6 B.
+ * "Where am I" blocks (ADR 0023, decided 2026-12-21); version 8, a program that names a colour
+ * sensor, since the course robot's left one moved to port D (ADR 0022 D5, amended 2026-12-23). A
+ * level is written in the lowest version that holds it, so a page loaded before opens it.
  */
-export const LEVEL_FILE_VERSION = 7;
+export const LEVEL_FILE_VERSION = 8;
 export const LEVEL_FILE_EXTENSION = LEVEL_FILES.extension;
 /** Larger than any made level (two programs of the most blocks, and the words). */
 export const MAX_LEVEL_FILE_BYTES = 1_000_000;
@@ -89,12 +91,14 @@ const VERSION_7_BLOCKS: readonly string[] = [
 ];
 
 /**
- * The version a level's file needs: 7 with a step linking to a video or the "Where am I" blocks;
+ * The version a level's file needs: 8 with a program that names a colour sensor on C or D, which a
+ * page from before would run on the other sensor; 7 with a step linking to a video or the "Where am I" blocks;
  * 6 with unit 16's blocks; 5 with unit 14's blocks or goals; 4 with a competition table's goals or
  * points; 3 with a recording, blocks of your own, their blocks or the controller's, or a guide's
  * steps; 2 with versions of the mat or a question; else 1.
  */
-export function levelFileVersion(level: OwnLevel): 1 | 2 | 3 | 4 | 5 | 6 | 7 {
+export function levelFileVersion(level: OwnLevel): 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 {
+  if ([level.program, level.solution].some(namesColourPorts)) return 8;
   const goals = [...level.goals, ...level.trials.flatMap((trial) => trial.goals)];
   if (level.steps.some((step) => step.link !== null && videoAt(step.link) !== null)) return 7;
   if (level.blocks.some((id) => VERSION_7_BLOCKS.includes(id))) return 7;
@@ -120,10 +124,22 @@ export function levelFileVersion(level: OwnLevel): 1 | 2 | 3 | 4 | 5 | 6 | 7 {
   return level.trials.length > 0 || level.kind === 'predict' || level.prediction !== null ? 2 : 1;
 }
 
+/** The level as it is kept: its programs say which of the course robot's ports they are for. */
+export const keptLevel = (level: OwnLevel): OwnLevel => ({
+  ...level,
+  program: level.program && keptProgram(level.program),
+  solution: level.solution && keptProgram(level.solution),
+});
+
 /** The file's text: the format, its version, when it was saved, and the level. */
 export function levelFileText(level: OwnLevel, savedAt: string): string {
   return `${JSON.stringify(
-    { format: LEVEL_FILE_FORMAT, version: levelFileVersion(level), savedAt, level },
+    {
+      format: LEVEL_FILE_FORMAT,
+      version: levelFileVersion(level),
+      savedAt,
+      level: keptLevel(level),
+    },
     null,
     2,
   )}\n`;
@@ -407,7 +423,8 @@ function readGoalKind(value: unknown, index: number): Goal {
 export type ReadFrom = 'file' | 'browser';
 
 /**
- * A program, rebuilt by `cleanProgram`. From a file, a program MatPilot cannot read is refused;
+ * A program, rebuilt by `cleanProgram`, and changed over to the course robot's ports of now when it
+ * is from before 2026-12-23 (./old-ports.ts). From a file, a program MatPilot cannot read is refused;
  * in this browser it is left out, so the level stays.
  */
 function readProgram(value: unknown, from: ReadFrom, what: string): WorkspaceState | null {
@@ -422,7 +439,7 @@ function readProgram(value: unknown, from: ReadFrom, what: string): WorkspaceSta
     }
     throw new Bad(`${what} has a block MatPilot does not know (${cleaned.unknown[0]}).`);
   }
-  return cleaned.state;
+  return fromBefore(value as WorkspaceState) ? swapColourPorts(cleaned.state) : cleaned.state;
 }
 
 const KINDS: readonly OwnKind[] = ['build', 'fix', 'challenge', 'predict', 'guide'];
@@ -652,7 +669,14 @@ export function readOwnLevel(value: unknown, from: ReadFrom = 'file'): ReadLevel
       controller: readTapeFrom(value.controller, from),
       steps: readSteps(value.steps, from),
     };
-    const fitted = fitScene(level);
+    const read = fitScene(level);
+    // A predict level's proof covers its program: one from before 2026-12-23, changed over to the
+    // ports of now, does what it did, so a proof of it still holds.
+    const changed = read.program && fromBefore(value.program as WorkspaceState);
+    const fitted =
+      changed && read.provedFor === fingerprint({ ...read, program: swapColourPorts(read.program) })
+        ? { ...read, provedFor: fingerprint(read) }
+        : read;
     // A file's proof is for the level in it, or none: a proof for another state of the level
     // would come back, never run (D11), if the level were changed to that state.
     if (from === 'file' && fitted.provedFor !== null && fitted.provedFor !== fingerprint(fitted)) {

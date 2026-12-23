@@ -1,6 +1,6 @@
 # Roadmap
 
-Last reviewed: 2026-12-21
+Last reviewed: 2026-12-23
 
 The site is https://matpilot.org, on Cloudflare Pages ([ADR 0032](adr/0032-cloudflare-pages.md)).
 CI deploys `main` there and `dev` to https://dev.matpilot.org. Work is merged into `dev` first,
@@ -818,7 +818,8 @@ and 3 followed on 2026-12-19 and 2026-12-20.
   20b)": a project is listed only with its levels, so the place came in with them). The map's
   Projects part after unit 17, `/learn/projects` and `/learn/projects/lane-keeping`; project 1's
   five levels at `/learn/lane-1` to `/learn/lane-5`, numbered P1-1 to P1-5, on the claw robot
-  following the line's left edge with sensor C: the two-way rule, steering by
+  following the line's left edge with its left colour sensor (C then, D since 2026-12-23,
+  ADR 0022 D5): the two-way rule, steering by
   (reflection − 50) × gain, a sharp bend at 50 % within 5 s, a gap in the line, and the real
   robot. Each passes its tests on every version of its mat; the course's 180 levels, its Start
   and the README's counts are unchanged. The gains and speeds that work, from a trial in the
@@ -888,6 +889,12 @@ and 3 followed on 2026-12-19 and 2026-12-20.
   and P5-4 passing in the page (143 of 143 pass, 2026-12-22).
   Left open: the video's id once episode 5 is public, and the real robot (`docs/compatibility.md`
   checks 77 to 80).
+- ➡️ **The course robot's colour sensors changed ports, 2026-12-23** (the maintainer's decision,
+  after building the robot): the left one is D and the right one C, so every device is on its own
+  side of the hub ([ADR 0022](adr/0022-learn-course.md) D5, amended). The levels, the projects and
+  the Docs follow in both languages, and a child's programs kept from before are changed over as
+  they are read. The same change corrects projects 2 to 5's What you need: one robot is enough, not
+  one set.
 
 The maintainer accepted a plan on 2026-12-15 for a second YouTube series, "tech clips": about
 10 minutes on a real technology, then a small version programmed in MatPilot's 3D view, then built

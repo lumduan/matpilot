@@ -8,7 +8,7 @@
  * a card at a junction for a traffic rule.
  *
  * One robot only (the maintainer's rule of 2026-12-20): the course's claw robot as it is (D6 A),
- * the claw (E) holding the shelf and colour sensor C, 24 mm ahead of the wheels and 16 mm to the
+ * the claw (E) holding the shelf and colour sensor D, 24 mm ahead of the wheels and 16 mm to the
  * left, reading the codes and the card. Our robot cannot slide under a shelf, so the shelf is made
  * small: unit 7's parcel, a box the claw holds, called "shelf B" (the maintainer's Q2, 2026-12-21).
  * The other robot of P4-4 is only an object on the mat, "a parked robot".
@@ -40,7 +40,7 @@
  * - P4-3, the small tray (x 170 to 240): stopping at the code alone, robot 2 drops the shelf at
  *   x 249, 9 mm short of the tray, and robot 3 at x 162, 8 mm past it (the robot drives towards
  *   −x into the tray: 2026-12-21, the two words had been swapped). With "a line at x = 960"
- *   the count is put right by 0, +20 and −28 mm as sensor C stops on the code, and the shelf lands
+ *   the count is put right by 0, +20 and −28 mm as sensor D stops on the code, and the shelf lands
  *   at x 214, 229 and 185, at 11.0 to 11.3 s. The proposal's tray, x 175 to 245, is 5 mm further
  *   right; P4-4 needs the 5 mm (its red robot 3 lands at x 178), so both levels have this one.
  * - P4-4, the small tray on six versions: the solution passes all six, at 15.2 to 15.5 s (green)
@@ -160,8 +160,8 @@ const BIG_TRAY = zone('tray', 'packer’s tray', 'goal', 'green', 110, 470, 170,
 const SMALL_TRAY = zone('tray', 'packer’s tray', 'goal', 'green', 170, 520, 70, 60);
 
 /**
- * The card, y: under sensor C when the robot is at (1850, 450) facing up (C at y 474, robots 2 and
- * 3 at 472 and 477), off it at the start (C at y 374) and once the robot faces aisle B at y 550 (C
+ * The card, y: under sensor D when the robot is at (1850, 450) facing up (D at y 474, robots 2 and
+ * 3 at 472 and 477), off it at the start (D at y 374) and once the robot faces aisle B at y 550 (D
  * at y 529 to 540).
  */
 const CARD_Y = 400;
@@ -169,7 +169,7 @@ const CARD_H = 100;
 
 interface Warehouse {
   readonly tray: Zone;
-  /** P4-4's card at the end aisle, under sensor C at (1850, 450), and the parked robot. */
+  /** P4-4's card at the end aisle, under sensor D at (1850, 450), and the parked robot. */
   readonly booked?: 'B' | 'C';
 }
 
@@ -248,7 +248,7 @@ const BY_THE_CODE: BlockState[] = [
   KEEP_TRACK,
   INTO_AISLE_B,
   faceTo(180),
-  moveUntil('LINE', 'C'),
+  moveUntil('LINE', 'D'),
   closeClaw(),
   driveTo(DROP_X, AISLE_Y.B),
   openClaw(),
@@ -258,7 +258,7 @@ const bigScene = () => warehouse({ tray: BIG_TRAY });
 const smallScene = () => warehouse({ tray: SMALL_TRAY });
 
 const FETCH_BLOCKS = [offer(driveTo(1000, 550)), offer(closeClaw()), offer(openClaw())];
-const CODE_BLOCKS = [offer(faceTo(180)), offer(moveUntil('LINE', 'C')), ...FETCH_BLOCKS];
+const CODE_BLOCKS = [offer(faceTo(180)), offer(moveUntil('LINE', 'D')), ...FETCH_BLOCKS];
 
 // --- P4-4: the booked aisle -------------------------------------------------------------------
 
@@ -271,13 +271,13 @@ const LONG_WAY: BlockState[] = [
   driveTo(600, AISLE_Y.B),
   faceTo(0),
 ];
-/** Where sensor C is over the card. */
+/** Where sensor D is over the card. */
 const OVER_THE_CARD = driveTo(START.xMm, 450);
 /** Both of shelf B's codes, so the count is put right whichever side the robot comes from. */
 const BOTH_CODES = [navLine('X', CODE_RIGHT_X), navLine('X', CODE_LEFT_X)];
 /** The pick-up, the tray, then let go, back away so the fingers clear the shelf, and charge. */
 const PICK_AND_CHARGE: BlockState[] = [
-  moveUntil('LINE', 'C'),
+  moveUntil('LINE', 'D'),
   closeClaw(),
   driveTo(DROP_X, AISLE_Y.B),
   openClaw(),
@@ -344,8 +344,8 @@ const levels: Level[] = [
     best: 7,
     hints: [
       'Run it and watch robot 2: it thinks it has reached x 988, but it is about 2 cm short, and the claw closes on air.',
-      'In aisle B, turn to face the shelf (180°), then “move forward until C sees the line”: the robot stops at the code, with the shelf between its fingers, whatever its count says.',
-      '“drive to” x 1850 y 550; “turn to face” 180°; “move forward until C sees the line”; close the claw; “drive to” x 300 y 550; open the claw.',
+      'In aisle B, turn to face the shelf (180°), then “move forward until D sees the line”: the robot stops at the code, with the shelf between its fingers, whatever its count says.',
+      '“drive to” x 1850 y 550; “turn to face” 180°; “move forward until D sees the line”; close the claw; “drive to” x 300 y 550; open the claw.',
     ],
     solution: BY_THE_CODE,
     // By the count, as given: right for robots 1 and 3 only.
@@ -357,7 +357,7 @@ const levels: Level[] = [
     title: 'The code puts the count right',
     kind: 'build',
     story:
-      'The packer’s tray is small now, 7 cm, right in front of the people’s area. Stopping at the code gets every robot to the shelf, but their counts are still off, and robots 2 and 3 drop the shelf beside the tray. The shelf’s floor code is at a place the program knows, x 960. Say so with “a line at x = 960”, and as sensor C stops on it, each robot’s count is put right before it carries the shelf to the tray.',
+      'The packer’s tray is small now, 7 cm, right in front of the people’s area. Stopping at the code gets every robot to the shelf, but their counts are still off, and robots 2 and 3 drop the shelf beside the tray. The shelf’s floor code is at a place the program knows, x 960. Say so with “a line at x = 960”, and as sensor D stops on it, each robot’s count is put right before it carries the shelf to the tray.',
     goal: 'Bring shelf B into the small tray with all three robots.',
     label: 'Robot 1',
     drift: ROBOT_1,
@@ -370,8 +370,8 @@ const levels: Level[] = [
     best: 8,
     hints: [
       'Put “a line at x = 960 mm” under “keep track of where I am”. Then fetch the shelf as in P4-2.',
-      'Watch the see-through robot jump as sensor C stops on the code: that is the count put right, before the robot carries the shelf to the tray.',
-      '“keep track of where I am”; “a line at x = 960 mm”; “drive to” x 1850 y 550; “turn to face” 180°; “move forward until C sees the line”; close the claw; “drive to” x 300 y 550; open the claw.',
+      'Watch the see-through robot jump as sensor D stops on the code: that is the count put right, before the robot carries the shelf to the tray.',
+      '“keep track of where I am”; “a line at x = 960 mm”; “drive to” x 1850 y 550; “turn to face” 180°; “move forward until D sees the line”; close the claw; “drive to” x 300 y 550; open the claw.',
     ],
     solution: [KEEP_TRACK, navLine('X', CODE_RIGHT_X), ...BY_THE_CODE.slice(1)],
     // P4-2's answer: the code says where to stop, but nothing puts the count right.
@@ -383,7 +383,7 @@ const levels: Level[] = [
     title: 'The booked aisle',
     kind: 'challenge',
     story:
-      'In a real warehouse a computer books stretches of the floor for each robot, so two never meet. Another robot has booked part of an aisle, and is parked there. The planner’s card at the end aisle, under sensor C when the robot is at x 1850, y 450, says which: red means aisle B is booked, so go round by aisle C and the cross-aisle, and come at shelf B from the other side; green means aisle C is booked, and aisle B is free. Shelf B has a floor code on each side: x 960 from the right, x 840 from the left, and the tray is as small as in P4-3. Deliver the shelf, back away from it, and go and charge on charger 2, by the packer.',
+      'In a real warehouse a computer books stretches of the floor for each robot, so two never meet. Another robot has booked part of an aisle, and is parked there. The planner’s card at the end aisle, under sensor D when the robot is at x 1850, y 450, says which: red means aisle B is booked, so go round by aisle C and the cross-aisle, and come at shelf B from the other side; green means aisle C is booked, and aisle B is free. Shelf B has a floor code on each side: x 960 from the right, x 840 from the left, and the tray is as small as in P4-3. Deliver the shelf, back away from it, and go and charge on charger 2, by the packer.',
     goal: 'Read the card, take the free way, bring shelf B to the tray, then park on charger 2.',
     label: 'Green card',
     scene: green(),
@@ -397,7 +397,7 @@ const levels: Level[] = [
     start: START,
     blocks: [
       offer(ifElse()),
-      offer(colourIs('RED', 'C')),
+      offer(colourIs('RED', 'D')),
       offer(navLine('X', 1000)),
       ...CODE_BLOCKS,
       offer(move(100, 'BACKWARD')),
@@ -407,11 +407,11 @@ const levels: Level[] = [
     best: 18,
     seconds: 60,
     hints: [
-      '“drive to” x 1850 y 450 puts sensor C over the card. Then “if C sees red …, else …”.',
+      '“drive to” x 1850 y 450 puts sensor D over the card. Then “if D sees red …, else …”.',
       'Red: up to aisle C (y 950), along it to the cross-aisle at x 600, down to aisle B, and turn to face 0°: the code at x 840 is then ahead. Green: as in P4-3. Tell the robot where both codes are, x 960 and x 840.',
       'After the tray: open the claw, move backward 100 mm so the fingers let go of the shelf, then “drive to” x 250 y 150, charger 2.',
     ],
-    solution: bookedProgram([ifElse(colourIs('RED', 'C'), LONG_WAY, FREE_WAY)]),
+    solution: bookedProgram([ifElse(colourIs('RED', 'D'), LONG_WAY, FREE_WAY)]),
     // A guess: always aisle B, which runs into the parked robot when the card is red.
     blind: bookedProgram(FREE_WAY),
     // The other guess: always the long way, which runs into it when the card is green.
@@ -475,7 +475,7 @@ export const WAREHOUSE_ROBOTS: Project = {
     'In some big warehouses nobody walks to fetch an order. A small robot drives under a whole shelf, lifts it a few centimetres and brings it to a packer who stays in one place. The robot knows where it is by counting its way, as a car does in a tunnel, and a camera underneath it reads codes on the floor, about a metre apart, that put the count right. A computer hands out stretches of the floor to each robot, so two never meet, and when a robot’s battery runs low it drives to a charger by itself.',
   program:
     'Your robot cannot slide under a shelf, so the shelf is made small: a box it holds in its claw. It drives from place to place with unit 17’s navigator. It stops at shelf B by the black line in front of it, the shelf’s floor code, rather than by its count, and lets the code put its count right, so robots that are each a little off all bring the shelf to the packer’s tray. Then a card at the end of the aisles says which aisle another robot has booked.',
-  need: 'No robot to start: every level runs in 3D on the screen. For real, one LEGO® SPIKE Prime set is enough: the course’s claw robot as it is, its colour sensors looking down. The rest are everyday things: black tape, a few boxes as racks, eight 2 × 4 LEGO bricks as the shelf, a paper square as the tray, and a red and a green paper card. The other robot in P4-4 is only on the screen.',
+  need: 'No robot to start: every level runs in 3D on the screen. For real, one LEGO® SPIKE Prime robot is enough: the course’s claw robot as it is, its colour sensors looking down. The second large motor and the second colour sensor are in the SPIKE Prime Expansion Set; one colour sensor, the left one, works too. The rest are everyday things: black tape, a few boxes as racks, eight 2 × 4 LEGO bricks as the shelf, a paper square as the tray, and a red and a green paper card. The other robot in P4-4 is only on the screen.',
   grownUps:
     'The project teaches places as coordinates and planning a route on a grid, a sensor that puts a count right (the floor codes warehouse robots read), an if for a traffic rule, and keeping out of the people’s area. It takes about 45 to 60 minutes. Units 7 (The claw) and 17 (Know where you are) are best done first, and project 3 helps.',
   levels,

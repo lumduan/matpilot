@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { closeClaw, define, move, repeat, turn } from './blocks';
+import {
+  closeClaw,
+  colourIs,
+  define,
+  ifElse,
+  lineUp,
+  move,
+  moveUntil,
+  repeat,
+  turn,
+} from './blocks';
 import { OWN_BLOCKS } from './own-blocks';
 import {
   LEVEL_FILE_VERSION,
@@ -28,8 +38,9 @@ import {
   unscored,
   type OwnLevel,
 } from './own-level';
+import { swapColourPorts } from './old-ports';
+import { ownLevelsText, readOwnLevels } from './own-store';
 import { programWorkspace } from './program';
-import { readOwnLevels } from './own-store';
 
 const NOW = '2026-12-04T10:00:00.000Z';
 
@@ -67,6 +78,26 @@ function full(): OwnLevel {
   return { ...level, provedFor: fingerprint(level) };
 }
 
+/** The same level with programs that use the colour sensors, asking a question too if `kind` is. */
+function onColour(kind: OwnLevel['kind']): OwnLevel {
+  const base = full();
+  const zones = [...base.scene.zones, newZone(base.scene)];
+  const level: OwnLevel = {
+    ...base,
+    kind,
+    scene: { ...base.scene, zones },
+    blocks: [...base.blocks, 'move-until', 'colour-is', 'if-else', 'line-up'],
+    program: programWorkspace([moveUntil('RED'), lineUp()]),
+    solution: programWorkspace([moveUntil('RED', 'C'), ifElse(colourIs('BLUE'), [lineUp()])]),
+    prediction: {
+      question: 'Where does it stop?',
+      choices: zones.map((zone) => zone.id),
+      answer: zones[0]!.id,
+    },
+  };
+  return { ...level, provedFor: fingerprint(level) };
+}
+
 /** The file's text with the level changed by `change`. */
 function fileWith(change: (level: Record<string, unknown>) => void): string {
   const data = JSON.parse(levelFileText(full(), NOW)) as { level: Record<string, unknown> };
@@ -90,7 +121,7 @@ describe('a made level’s file', () => {
   it('refuses what is not a level, or is from a newer MatPilot, or is too large', () => {
     expect(refused('{')).toBe('This file is not a MatPilot level (it is not JSON).');
     expect(refused('{"format":"matpilot-mat"}')).toBe('This file is not a MatPilot level.');
-    expect(refused('{"format":"matpilot-level","version":8}')).toMatch(/newer MatPilot/);
+    expect(refused('{"format":"matpilot-level","version":9}')).toMatch(/newer MatPilot/);
     expect(refused(' '.repeat(MAX_LEVEL_FILE_BYTES + 1))).toMatch(/too large/);
   });
 
@@ -199,7 +230,7 @@ describe('a made level’s file', () => {
         block: {
           type: 'controls_if',
           extraState: { elseIfCount: 20, hasElse: true },
-          inputs: { IF0: { block: { type: 'mp_sensor_color_is', fields: { PORT: 'C' } } } },
+          inputs: { IF0: { block: { type: 'mp_sensor_color_is', fields: { PORT: 'D' } } } },
         },
       },
     });
@@ -621,7 +652,41 @@ describe('a level file with a competition table’s goals and points (ADR 0023 D
       expect(JSON.parse(levelFileText(level, NOW)).version, id).toBe(7);
       expect(parseLevelFile(levelFileText(level, NOW)), id).toEqual({ ok: true, level });
     }
-    expect(LEVEL_FILE_VERSION).toBe(7);
+  });
+
+  it('is version 8 with a program that names a colour sensor, which changed sides', () => {
+    // Since 2026-12-23 the course robot's left colour sensor is on D, not C (./old-ports.ts): a
+    // page from before would run the program on the other sensor.
+    expect(levelFileVersion(onColour('build'))).toBe(8);
+    expect(levelFileVersion(full())).toBe(1);
+    expect(LEVEL_FILE_VERSION).toBe(8);
+  });
+
+  it('changes the programs of a file from before over to the ports of now, and keeps its proof', () => {
+    for (const kind of ['build', 'predict'] as const) {
+      const level = onColour(kind);
+      const old = {
+        ...level,
+        program: level.program && swapColourPorts(level.program),
+        solution: level.solution && swapColourPorts(level.solution),
+      } satisfies OwnLevel;
+      // A predict level's proof covers the program its players predict; no other's does.
+      expect(fingerprint(old) === level.provedFor, kind).toBe(kind === 'build');
+      const text = JSON.stringify({
+        format: 'matpilot-level',
+        version: 7,
+        savedAt: NOW,
+        level: { ...old, provedFor: fingerprint(old) },
+      });
+      expect(parseLevelFile(text), kind).toEqual({ ok: true, level });
+      // Saved again and read again, it stays as it is; so it does in this browser.
+      expect(parseLevelFile(levelFileText(level, NOW)), kind).toEqual({ ok: true, level });
+      expect(readOwnLevels(ownLevelsText([level])), kind).toEqual([level]);
+      expect(
+        readOwnLevels(JSON.stringify({ levels: [{ ...old, provedFor: fingerprint(old) }] })),
+        kind,
+      ).toEqual([level]);
+    }
   });
 
   it('gives every block a level may offer the first file version whose pages all know it', () => {

@@ -234,8 +234,8 @@ const levels: Level[] = [
     best: 9,
     hints: [
       'After a 250 mm drive the colour sensor is over the card, and the parcel between the fingers.',
-      'Close the claw first, then decide with “if C sees blue”, then open the claw after either way.',
-      'move 250 mm, close the claw, if C sees blue: turn left 90°, move 300 mm; else: turn right 90°, move 300 mm; then open the claw.',
+      'Close the claw first, then decide with “if D sees blue”, then open the claw after either way.',
+      'move 250 mm, close the claw, if D sees blue: turn left 90°, move 300 mm; else: turn right 90°, move 300 mm; then open the claw.',
     ],
     solution: [
       move(250),
@@ -500,8 +500,8 @@ const levels: Level[] = [
     best: 19,
     hints: [
       'From the start, 250 mm brings the first parcel between the fingers, with the colour sensor over its card; the second parcel is 200 mm further on.',
-      '“deliver” closes the claw, then asks “if C sees blue”: up, let go, back down and face along the street again; else the same, down. Let go with “motor E go to position 0”, after “set motor E position to 0” at the very start, so the claw opens just as wide each time.',
-      'Program: set motor E position to 0, move 250 mm, deliver, move 200 mm, deliver. deliver: close the claw, then if C sees blue: turn left 90°, move 250 mm, motor E go to position 0, move backward 250 mm, turn right 90°; else: the same with right and left swapped.',
+      '“deliver” closes the claw, then asks “if D sees blue”: up, let go, back down and face along the street again; else the same, down. Let go with “motor E go to position 0”, after “set motor E position to 0” at the very start, so the claw opens just as wide each time.',
+      'Program: set motor E position to 0, move 250 mm, deliver, move 200 mm, deliver. deliver: close the claw, then if D sees blue: turn left 90°, move 250 mm, motor E go to position 0, move backward 250 mm, turn right 90°; else: the same with right and left swapped.',
     ],
     solution: [clawZero(), move(250), call('deliver'), move(200), call('deliver')],
     solutionDefines: [define('deliver', SORT_DELIVER)],

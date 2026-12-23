@@ -458,12 +458,12 @@ def square_to_line():
       ...state,
       id: block.id,
     });
-    // The block's own defaults: forward, C on the left and D on the right.
+    // The block's own defaults: forward, D on the left and C on the right.
     const fresh = workspace.newBlock('mp_line_up');
     expect(fresh.getFieldValue('DIRECTION')).toBe('FORWARD');
     expect([fresh.getFieldValue('LEFT_PORT'), fresh.getFieldValue('RIGHT_PORT')]).toEqual([
-      'C',
       'D',
+      'C',
     ]);
   });
 

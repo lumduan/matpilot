@@ -140,8 +140,8 @@ const findTheLine = {
   best: 3,
   hints: [
     'A fixed drive along the street ends in a different place each time the start moves.',
-    '“move forward until C sees the line” always stops at the line. Turn and drive from there.',
-    'move forward until C sees the line, turn left 90°, move forward 360 mm.',
+    '“move forward until D sees the line” always stops at the line. Turn and drive from there.',
+    'move forward until D sees the line, turn left 90°, move forward 360 mm.',
   ],
   solution: [moveUntil('LINE'), turn(-90), move(360)],
   blind: [move(266), turn(-90), move(360)],
@@ -181,7 +181,7 @@ const competitionDay = {
   hints: [
     'First stand straight against the wall, then find how far the line is.',
     'At the line, turn right: the garage is along the line.',
-    'square up on the wall going backward, move forward until C sees the line, turn right 90°, move forward 400 mm.',
+    'square up on the wall going backward, move forward until D sees the line, turn right 90°, move forward 400 mm.',
   ],
   solution: [squareWall(1), moveUntil('LINE'), turn(90), move(400)],
   blind: [move(266), turn(90), move(400)],
@@ -224,7 +224,7 @@ const roadGarage = {
   hints: [
     'Run it and look at all three versions: a fixed drive only fits the straight one.',
     'The follower keeps the road between the two sensors, so it turns back onto the road by itself.',
-    'follow the line between C and D until both see a crossing line.',
+    'follow the line between D and C until both see a crossing line.',
   ],
   solution: [followBetweenUntil()],
   blind: [move(486)],
@@ -263,8 +263,8 @@ const twoReferences = {
   best: 6,
   hints: [
     'Square up on the wall first: then the robot is straight, and a known distance up the mat.',
-    'Drive up a little, turn right, and drive until C sees the line: now it knows how far along it is too.',
-    'square up on the wall going backward, move forward 100 mm, turn right 90°, move forward until C sees the line, turn left 90°, move forward 400 mm.',
+    'Drive up a little, turn right, and drive until D sees the line: now it knows how far along it is too.',
+    'square up on the wall going backward, move forward 100 mm, turn right 90°, move forward until D sees the line, turn left 90°, move forward 400 mm.',
   ],
   solution: [squareWall(1), move(100), turn(90), moveUntil('LINE'), turn(-90), move(400)],
   blind: [squareWall(1), move(100), turn(90), move(326), turn(-90), move(400)],
@@ -397,7 +397,7 @@ const cornerRoad = {
   hints: [
     'Start as in Into the corner (9-7): square up on the wall behind, drive out a little, turn right, and square up on the wall to the left. Then the robot’s middle is about 90 mm from the left wall and 220 mm up, facing right.',
     'The road starts 400 mm from the left wall. Drive to it, turn so the robot faces up the road, and let the follow block take it round the bend to the line.',
-    'square up on the wall going backward for 2 seconds, move forward 130 mm, turn right 90°, square up on the wall going backward for 2 seconds, move forward 310 mm, turn left 90°, follow the line between C and D until both see a crossing line, move forward 200 mm.',
+    'square up on the wall going backward for 2 seconds, move forward 130 mm, turn right 90°, square up on the wall going backward for 2 seconds, move forward 310 mm, turn left 90°, follow the line between D and C until both see a crossing line, move forward 200 mm.',
   ],
   solution: [
     squareWall(2),

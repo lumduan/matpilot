@@ -1467,8 +1467,8 @@ Checks 70 to 72 are project 3, "Where am I?" ([ADR 0033](adr/0033-projects-in-le
 built: project 3's levels", 2026-12-20). **They are open: nothing of project 3 has run on a real
 robot yet.** They build on checks 40 to 42 (the gyro's heading, a line crossed at speed, "drive
 to"), which test the navigator itself; these test the project's levels as P3-5 has a child run
-them. They need one SPIKE Prime hub on Pybricks v4.1.3, the claw robot as it is (colour sensors C
-and D looking down), black tape about 20 mm wide, and a straight way about 2.5 metres long on a
+them. They need one SPIKE Prime hub on Pybricks v4.1.3, the claw robot as it is (colour sensors D,
+left, and C, right, looking down: ADR 0022 D5 as amended on 2026-12-23), black tape about 20 mm wide, and a straight way about 2.5 metres long on a
 light floor or white card. Note the browser, the OS and the floor.
 
 70. **The error over 2 metres.** P3-5's set-up: the robot's wheels at a start mark, a strip of tape
@@ -1502,7 +1502,7 @@ the floor.
 
 73. **Grab at the floor code.** P4-2's solution through **On the real robot**, three runs, the claw
     opened by hand first: does the robot stop at the tape with the shelf between the fingers, and
-    grip it each time? Note how far the wheels stop from the tape (on the screen sensor C stops on
+    grip it each time? Note how far the wheels stop from the tape (on the screen sensor D stops on
     it, the wheels about 30 mm before it, the shelf about 90 mm ahead of them) and the sideways
     offset that still grips (on the screen about ±10 mm).
 74. **The code as a landmark.** P4-3's solution, three runs. With "a line at x = 960": does the
@@ -1512,7 +1512,7 @@ the floor.
     robot 1 puts it).
 75. **Racks and the people's area.** Does the robot pass between boxes 30 cm apart without touching
     them, and stop with its front at least 5 cm short of the people's sheet?
-76. **The card (optional).** P4-4's solution on a floor laid out as its mat: does C read a red and
+76. **The card (optional).** P4-4's solution on a floor laid out as its mat: does D read a red and
     a green paper card at the end aisle, three times out of three each, and take the free aisle
     round to the shelf? The parked robot can be a box.
 
@@ -1521,24 +1521,24 @@ the floor.
 Checks 77 to 80 are project 5, "Robots that talk" ([ADR 0033](adr/0033-projects-in-learn.md), "As
 built: project 5's levels", 2026-12-22). **They are open: nothing of project 5 has run on a real
 robot yet.** On the screen two robots talk by radio; for real there is one robot, and a person plays
-robot B with cards (the maintainer's rule of 2026-12-20, one SPIKE Prime set), so these checks are
+robot B with cards (the maintainer's rule of 2026-12-20, one SPIKE Prime robot), so these checks are
 of the colour sensor, not of messages: two real hubs talking are still 16f, which waits for a
 second hub ([ADR 0026](adr/0026-two-robots.md)). They need one SPIKE Prime hub on Pybricks v4.1.3,
 the claw robot as it is, a red and a green paper card (about 10 × 15 cm) and a light floor. P5-5's
 program is P5-1's robot A program through **On the real robot** (so it keeps the claw robot),
-changed on the Blocks page: "move forward until C sees red"; "wait until" with "colour sensor C
+changed on the Blocks page: "move forward until D sees red"; "wait until" with "colour sensor D
 sees green"; "move forward 870 mm". The red card lies flat across the robot's road, the robot 30 cm
 before it. Note the browser, the OS, the floor and the paper.
 
-77. **The stop on the red card.** Three runs: does the robot stop with sensor C over the red card
-    each time? Note how far past the card's near edge sensor C stops (on the screen, a red stripe
+77. **The stop on the red card.** Three runs: does the robot stop with sensor D over the red card
+    each time? Note how far past the card's near edge sensor D stops (on the screen, a red stripe
     stops it at once).
-78. **The wait.** With the red card alone under sensor C, does the robot stay still for at least 10
+78. **The wait.** With the red card alone under sensor D, does the robot stay still for at least 10
     seconds, its wheels held, the program still running?
-79. **The go on green.** Slide the green card on top of the red one, under sensor C, from the side:
+79. **The go on green.** Slide the green card on top of the red one, under sensor D, from the side:
     does the robot drive on, each of three times? Note how soon after the card is in place, and
     whether a hand near the sensor ever starts it.
-80. **Green over red.** Does sensor C read the green card as green while the red card lies under
+80. **Green over red.** Does sensor D read the green card as green while the red card lies under
     it, not red or none? Try the green card face up on its own too, and note the paper (on the
     screen a colour is exact).
 

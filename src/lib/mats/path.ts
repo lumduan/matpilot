@@ -221,13 +221,13 @@ export const NEW_ITEMS = {
   wait: { kind: 'wait', seconds: 1 },
   speed: { kind: 'speed', percent: 40 },
   // The port is the robot's first colour sensor that looks down (toLineItem).
-  toLine: { kind: 'toLine', port: 'C', target: 'LINE' },
+  toLine: { kind: 'toLine', port: 'D', target: 'LINE' },
   // The ports are the robot's colour sensors that look down (followItem).
-  follow: { kind: 'follow', port: 'C', edge: 'LEFT', until: 'mm', mm: 300, stopPort: 'D' },
+  follow: { kind: 'follow', port: 'D', edge: 'LEFT', until: 'mm', mm: 300, stopPort: 'C' },
   wall: { kind: 'wall', seconds: WALL_SECONDS_DEFAULT },
   // The ports are the robot's two colour sensors that look down (lineUpItem).
-  lineUp: { kind: 'lineUp', leftPort: 'C', rightPort: 'D' },
-  followBetween: { kind: 'followBetween', leftPort: 'C', rightPort: 'D', until: 'mm', mm: 300 },
+  lineUp: { kind: 'lineUp', leftPort: 'D', rightPort: 'C' },
+  followBetween: { kind: 'followBetween', leftPort: 'D', rightPort: 'C', until: 'mm', mm: 300 },
 } as const satisfies Record<string, PathItem>;
 
 export type NewItemKind = keyof typeof NEW_ITEMS;
@@ -266,23 +266,23 @@ export function cleanItem(item: PathItem): PathItem {
     case 'toLine':
       return {
         kind: 'toLine',
-        port: PORTS.includes(item.port) ? item.port : 'C',
+        port: PORTS.includes(item.port) ? item.port : 'D',
         target: LINE_TARGETS.includes(item.target) ? item.target : 'LINE',
         ...(item.backward ? { backward: true } : {}),
       };
     case 'followBetween':
       return {
         kind: 'followBetween',
-        leftPort: PORTS.includes(item.leftPort) ? item.leftPort : 'C',
-        rightPort: PORTS.includes(item.rightPort) ? item.rightPort : 'D',
+        leftPort: PORTS.includes(item.leftPort) ? item.leftPort : 'D',
+        rightPort: PORTS.includes(item.rightPort) ? item.rightPort : 'C',
         until: item.until === 'cross' ? 'cross' : 'mm',
         mm: signedWhole(Math.abs(item.mm), PATH_LIMITS.followMm),
       };
     case 'lineUp':
       return {
         kind: 'lineUp',
-        leftPort: PORTS.includes(item.leftPort) ? item.leftPort : 'C',
-        rightPort: PORTS.includes(item.rightPort) ? item.rightPort : 'D',
+        leftPort: PORTS.includes(item.leftPort) ? item.leftPort : 'D',
+        rightPort: PORTS.includes(item.rightPort) ? item.rightPort : 'C',
         ...(item.backward ? { backward: true } : {}),
       };
     case 'wall': {
@@ -297,11 +297,11 @@ export function cleanItem(item: PathItem): PathItem {
     case 'follow':
       return {
         kind: 'follow',
-        port: PORTS.includes(item.port) ? item.port : 'C',
+        port: PORTS.includes(item.port) ? item.port : 'D',
         edge: LINE_EDGES.includes(item.edge) ? item.edge : 'LEFT',
         until: item.until === 'cross' ? 'cross' : 'mm',
         mm: signedWhole(Math.abs(item.mm), PATH_LIMITS.followMm),
-        stopPort: PORTS.includes(item.stopPort) ? item.stopPort : 'D',
+        stopPort: PORTS.includes(item.stopPort) ? item.stopPort : 'C',
       };
   }
 }

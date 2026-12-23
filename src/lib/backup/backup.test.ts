@@ -98,7 +98,7 @@ describe('the backup of everything (ADR 0031, D5)', () => {
       ok: false,
       said: { key: 'backup.notBackup' },
     });
-    expect(parseBackupFile(JSON.stringify({ format: BACKUP_FILE_FORMAT, version: 2 }))).toEqual({
+    expect(parseBackupFile(JSON.stringify({ format: BACKUP_FILE_FORMAT, version: 3 }))).toEqual({
       ok: false,
       said: { key: 'backup.newer' },
     });

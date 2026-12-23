@@ -3,13 +3,13 @@
  * keeping made into a colour sensor following a line's edge, steering by how far off it is, with
  * the gain in a variable.
  *
- * The robot is the course's claw robot as it is (D6 A): colour sensor C, 16 mm left of the middle
+ * The robot is the course's claw robot as it is (D6 A): colour sensor D, 16 mm left of the middle
  * and 24 mm ahead of the wheels, follows the black line's LEFT edge, which keeps the robot's
- * middle over the 20 mm line. Sensor D and the claw are not used. C reads about 98 on the white
+ * middle over the 20 mm line. Sensor C and the claw are not used. D reads about 98 on the white
  * mat and about 10 on the line (../../sim/sensors.ts, averaged over a spot of 4 mm), so 50 is the
  * edge, and "reflection − 50" says how far off it is, but only within about 4 mm of the edge.
  *
- * Every level ends when C sees the green finish past the line's end. With no obstacle, any route
+ * Every level ends when D sees the green finish past the line's end. With no obstacle, any route
  * passes (the maintainer's rule of 2026-12-13): each level's versions of the mat put the line
  * somewhere else, so only a program that follows the line passes them all.
  *
@@ -30,7 +30,7 @@
  *   1.2, and at 70 % with no gain;
  * - P1-4, the 80 mm gap with a bend of 130 mm radius: no gain alone passes (0.3 runs off at the
  *   bend; 0.5 to 2 lose the line in the gap, or zig-zag), nor the two-way rule. Driving straight
- *   while C reads more than 90 crosses it with gains of 1 to 2 (1.2 used; 0.8 loses the line after
+ *   while D reads more than 90 crosses it with gains of 1 to 2 (1.2 used; 0.8 loses the line after
  *   the right bend); with 85 or 95 in place of 90, 1.2 to 1.5 pass.
  */
 import {
@@ -59,7 +59,7 @@ import { zone } from '../units/town';
 const PROJECT = 'lane-keeping';
 /** The line's width, as the course's roads (ADR 0021's 20 mm). */
 const LINE_MM = 20;
-/** Where C sits on the robot: ahead of the wheels, and left of the middle. */
+/** Where D sits on the robot: ahead of the wheels, and left of the middle. */
 const C_AHEAD_MM = 24;
 const C_LEFT_MM = 16;
 
@@ -82,8 +82,8 @@ function arc(centre: Point, radius: number, fromDeg: number, toDeg: number): Poi
 const line = (points: readonly Point[]): Road => ({ points, widthMm: LINE_MM });
 
 /**
- * Where the robot starts: C on the line's left edge, `headingDeg` along it (MAT frame), the line's
- * middle at `x`, `y`. C is `C_LEFT_MM` left of the robot's middle and the edge 10 mm left of the
+ * Where the robot starts: D on the line's left edge, `headingDeg` along it (MAT frame), the line's
+ * middle at `x`, `y`. D is `C_LEFT_MM` left of the robot's middle and the edge 10 mm left of the
  * line's middle, so the robot's middle is 6 mm right of the line's.
  */
 function onTheEdge(x: number, y: number, headingDeg: number) {
@@ -98,7 +98,7 @@ function onTheEdge(x: number, y: number, headingDeg: number) {
 
 /**
  * The green finish just past the line's end, square to the mat, and where the robot's middle
- * stops: C sees green a few millimetres into it, and the middle is `C_AHEAD_MM` behind C. The
+ * stops: D sees green a few millimetres into it, and the middle is `C_AHEAD_MM` behind D. The
  * place to stop in reaches `early` mm back from there along the line, and 60 mm to each side.
  */
 function finish(end: Point, before: Point, early: number): Zone[] {
@@ -164,18 +164,18 @@ const USES_TIMES: Goal = {
 const USES_GAIN: Goal = { kind: 'uses', block: 'variables_get', name: 'gain' };
 const GAIN_GOALS: readonly Goal[] = [AT_FINISH, USES_TIMES, USES_GAIN];
 
-/** "start moving, steering ((C reflection − 50) × gain)": the robot's steering, worked out. */
+/** "start moving, steering ((D reflection − 50) × gain)": the robot's steering, worked out. */
 const steerByHowFarOff = (): BlockState =>
   startSteering(arithmetic('MULTIPLY', arithmetic('MINUS', reflection(), 50), variable('gain')));
 
-/** Until C sees the green finish, do `body` again and again. */
-const toTheFinish = (body: readonly BlockState[]) => repeatUntil(colourIs('GREEN', 'C'), body);
+/** Until D sees the green finish, do `body` again and again. */
+const toTheFinish = (body: readonly BlockState[]) => repeatUntil(colourIs('GREEN', 'D'), body);
 
 /** The blocks of steering by how far off, for a toolbox. */
 const GAIN_BLOCKS = [
   offer(setNumber('gain', 0.5)),
   offer(repeatUntil()),
-  offer(colourIs('GREEN', 'C')),
+  offer(colourIs('GREEN', 'D')),
   offer(startSteering(0)),
   offer(arithmetic('MINUS', 0, 50)),
   offer(arithmetic('MULTIPLY', 1, 1)),
@@ -232,7 +232,7 @@ const GAP_AFTER: Point[][] = [
     [580, 180],
   ],
 ];
-/** Over the gap C sees only white, and a follower turns right, off the line: there. */
+/** Over the gap D sees only white, and a follower turns right, off the line: there. */
 const AWAY_BEFORE = [away('away', 180, 0, 260, 120)];
 const AWAY_AFTER = [away('away', 300, 260, 150, 220)];
 const KEEP_ON: Goal = { kind: 'avoid', zone: 'away' };
@@ -244,14 +244,14 @@ const levels: Level[] = [
     title: 'Wobble along',
     kind: 'build',
     story:
-      'A car that keeps its lane watches the lines on the road. Your robot watches the left edge of a black line with colour sensor C, on its left: dark on the line, bright beside it. The two-way rule: if C sees dark, the robot is too far right, so it steers left; else it steers right. The line is a little crooked, and in another place on each version of the mat.',
-    goal: 'Follow the line’s left edge with sensor C, by the two-way rule, to the green finish.',
+      'A car that keeps its lane watches the lines on the road. Your robot watches the left edge of a black line with colour sensor D, on its left: dark on the line, bright beside it. The two-way rule: if D sees dark, the robot is too far right, so it steers left; else it steers right. The line is a little crooked, and in another place on each version of the mat.',
+    goal: 'Follow the line’s left edge with sensor D, by the two-way rule, to the green finish.',
     label: 'Ends high',
     scene: lineMat([CROOKED_HIGH]),
     start: onTheEdge(150, 450, 0),
     blocks: [
       offer(repeatUntil()),
-      offer(colourIs('GREEN', 'C')),
+      offer(colourIs('GREEN', 'D')),
       offer(ifElse()),
       offer(compareTo(undefined, 'LT', 50)),
       offer(reflection()),
@@ -264,9 +264,9 @@ const levels: Level[] = [
     trials: [{ label: 'Ends low', scene: lineMat([CROOKED_LOW]), goals: [AT_FINISH] }],
     best: 7,
     hints: [
-      '“colour sensor C reflection” says how much light comes back: about 10 on the black line, about 98 on the white mat. Half-way, 50, is the edge.',
-      'Again and again until C sees green: if C’s reflection is less than 50, steer left; else, steer right.',
-      'repeat until colour sensor C sees green: if C reflection < 50: start moving, steering left 20; else: start moving, steering right 20.',
+      '“colour sensor D reflection” says how much light comes back: about 10 on the black line, about 98 on the white mat. Half-way, 50, is the edge.',
+      'Again and again until D sees green: if D’s reflection is less than 50, steer left; else, steer right.',
+      'repeat until colour sensor D sees green: if D reflection < 50: start moving, steering left 20; else: start moving, steering right 20.',
     ],
     solution: [
       toTheFinish([
@@ -283,7 +283,7 @@ const levels: Level[] = [
     kind: 'build',
     story:
       'The two-way rule always steers hard, so the robot wobbles. A car steers a little when it is a little off, and more when it is more off. “reflection − 50” says how far off the robot is: 0 on the edge, below 0 over the line, above 0 beside it. Steer by that, times a number kept in a variable called gain. The line curves left on one version of the mat and right on the other.',
-    goal: 'Steer by (C reflection − 50) × gain, and follow the line to the green finish.',
+    goal: 'Steer by (D reflection − 50) × gain, and follow the line to the green finish.',
     label: 'Curves left',
     scene: lineMat([CURVE_LEFT]),
     start: onTheEdge(150, 450, 0),
@@ -295,9 +295,9 @@ const levels: Level[] = [
     trials: [{ label: 'Curves right', scene: lineMat([CURVE_RIGHT]), goals: GAIN_GOALS }],
     best: 8,
     hints: [
-      'First “set gain to 0.5”. Then, again and again until C sees green: start moving, steering by how far off, times the gain.',
-      'Put “colour sensor C reflection” into the “−” block, before the 50. Put that into the “×” block, and gain after it. Then put the “×” block into the steering block.',
-      'set gain to 0.5; repeat until colour sensor C sees green: start moving, steering ((C reflection − 50) × gain).',
+      'First “set gain to 0.5”. Then, again and again until D sees green: start moving, steering by how far off, times the gain.',
+      'Put “colour sensor D reflection” into the “−” block, before the 50. Put that into the “×” block, and gain after it. Then put the “×” block into the steering block.',
+      'set gain to 0.5; repeat until colour sensor D sees green: start moving, steering ((D reflection − 50) × gain).',
     ],
     solution: [setNumber('gain', 0.5), toTheFinish([steerByHowFarOff()])],
     // The first version's route from memory: east, then turn and drive to the finish.
@@ -355,7 +355,7 @@ const levels: Level[] = [
     title: 'Mind the gap',
     kind: 'challenge',
     story:
-      'Lines on a road have gaps. This line stops for a short stretch, then carries on, and the gap is in another place on each version of the mat. Over the gap C sees only white, so your follower steers hard right and loses the line. When C reads more than 90 there is no line under it: drive straight on until the line comes back.',
+      'Lines on a road have gaps. This line stops for a short stretch, then carries on, and the gap is in another place on each version of the mat. Over the gap D sees only white, so your follower steers hard right and loses the line. When D reads more than 90 there is no line under it: drive straight on until the line comes back.',
     goal: 'Cross the gap, keep your gain, and follow the line to the green finish.',
     label: 'Gap before the bend',
     scene: lineMat(GAP_BEFORE, AWAY_BEFORE),
@@ -375,9 +375,9 @@ const levels: Level[] = [
     ],
     best: 12,
     hints: [
-      'On the edge of the line, C reads about 50. Only over the gap does it read more than 90.',
-      'Inside the repeat: if C’s reflection is more than 90, start moving, steering straight; else, steer by how far off times the gain, as in P1-2.',
-      'set gain to 1.2; repeat until colour sensor C sees green: if C reflection > 90: start moving, steering straight; else: start moving, steering ((C reflection − 50) × gain).',
+      'On the edge of the line, D reads about 50. Only over the gap does it read more than 90.',
+      'Inside the repeat: if D’s reflection is more than 90, start moving, steering straight; else, steer by how far off times the gain, as in P1-2.',
+      'set gain to 1.2; repeat until colour sensor D sees green: if D reflection > 90: start moving, steering straight; else: start moving, steering ((D reflection − 50) × gain).',
     ],
     solution: [
       setNumber('gain', 1.2),
@@ -427,7 +427,7 @@ const levels: Level[] = [
         link: { href: '/learn/lane-4', label: 'P1-4' },
       },
       {
-        text: 'Real tape and a real floor may not read 10 and 98. If the robot does not keep to the edge, put half-way between what C reads on the tape and beside it in place of 50.',
+        text: 'Real tape and a real floor may not read 10 and 98. If the robot does not keep to the edge, put half-way between what D reads on the tape and beside it in place of 50.',
       },
       {
         text: 'Try other gains: the real robot’s best gain is not the screen’s. Too small and it runs off at the bend; too big and it zig-zags.',

@@ -24,7 +24,12 @@ import { pathsFor, readPaths } from '../mats/path-edit';
 import { parseRobotFile, serializeRobotFile, type RobotProfile } from '../robots/profile';
 
 export const BACKUP_FILE_FORMAT = 'matpilot-backup';
-export const BACKUP_FILE_VERSION = 1;
+/**
+ * Version 2 (2026-12-23): the programs in it are for the course robot's left colour sensor on port D
+ * (../learn/old-ports.ts), which a page from before would run on the other sensor. Version 1 is
+ * still read.
+ */
+export const BACKUP_FILE_VERSION = 2;
 /** A mat's file can be 150 MB (the Mats page's limit); a backup holds a few. */
 export const MAX_BACKUP_FILE_BYTES = 300_000_000;
 

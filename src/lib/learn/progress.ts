@@ -2,6 +2,7 @@
  * How far a child has got in the Learn course (ADR 0022): each level's best stars and its latest
  * program, kept in this browser only. Nothing is sent anywhere; no account is needed.
  */
+import { keptProgram, readKeptProgram } from './old-ports';
 import type { WorkspaceState } from './program';
 
 export const PROGRESS_KEY = 'matpilot.learn.progress.v1';
@@ -48,7 +49,10 @@ const NEW_LEVEL: LevelProgress = { passed: false, stars: 0, blocks: null, progra
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
-/** Progress from what was stored, keeping what makes sense and dropping the rest. */
+/**
+ * Progress from what was stored, keeping what makes sense and dropping the rest. A program from
+ * before 2026-12-23 is changed over to the course robot's ports of now (./old-ports.ts).
+ */
 export function readProgress(value: unknown): Progress {
   if (!isObject(value) || !isObject(value.levels)) return NO_PROGRESS;
   const levels: Record<string, LevelProgress> = {};
@@ -62,7 +66,7 @@ export function readProgress(value: unknown): Progress {
       passed: each.passed === true,
       stars,
       blocks: typeof each.blocks === 'number' && Number.isFinite(each.blocks) ? each.blocks : null,
-      program: isObject(each.program) ? (each.program as WorkspaceState) : null,
+      program: isObject(each.program) ? readKeptProgram(each.program as WorkspaceState) : null,
       ...(each.watch === 'open' || each.watch === 'closed' ? { watch: each.watch } : {}),
     };
   }
@@ -81,7 +85,10 @@ export const levelProgress = (progress: Progress, id: string): LevelProgress =>
 export function withProgram(progress: Progress, id: string, program: WorkspaceState): Progress {
   return {
     ...progress,
-    levels: { ...progress.levels, [id]: { ...levelProgress(progress, id), program } },
+    levels: {
+      ...progress.levels,
+      [id]: { ...levelProgress(progress, id), program: keptProgram(program) },
+    },
   };
 }
 
@@ -158,6 +165,11 @@ export function projectNextToDo(
 
 /** A progress file, to keep it safe or carry it to another computer (ADR 0022). */
 export const PROGRESS_FILE_FORMAT = 'matpilot-learn-progress';
+/**
+ * Version 2 (2026-12-23): its programs are for the course robot's left colour sensor on port D
+ * (./old-ports.ts), which a page from before would run on the other sensor. Version 1 is still read.
+ */
+export const PROGRESS_FILE_VERSION = 2;
 export const PROGRESS_FILE_NAME = 'matpilot-learn-progress.json';
 /** Larger than any real progress file (a program per level). */
 export const MAX_PROGRESS_FILE_BYTES = 5_000_000;
@@ -192,7 +204,7 @@ export function progressFileText(progress: Progress, savedAt: string, learner = 
   return `${JSON.stringify(
     {
       format: PROGRESS_FILE_FORMAT,
-      version: 1,
+      version: PROGRESS_FILE_VERSION,
       savedAt,
       ...(name ? { learner: name } : {}),
       ...(progress.last !== undefined ? { last: progress.last } : {}),
@@ -222,7 +234,7 @@ export function parseProgressFile(text: string): ParsedProgressFile {
   if (!isObject(data) || data.format !== PROGRESS_FILE_FORMAT) {
     return { ok: false, message: 'This file is not a Learn progress file.' };
   }
-  if (typeof data.version !== 'number' || data.version > 1) {
+  if (typeof data.version !== 'number' || data.version > PROGRESS_FILE_VERSION) {
     return {
       ok: false,
       message:

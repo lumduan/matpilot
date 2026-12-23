@@ -228,34 +228,34 @@ export function BetweenDiagram({ text }: { text?: DiagramText }) {
   const view = [-110, -215, 220, 235] as const;
   const t: DiagramText = text ?? {
     caption:
-      'The robot steers so both sensors read the same, which keeps the line in the middle, between them. Here C is on the left and D on the right, about one and a half times the line’s width apart.',
+      'The robot steers so both sensors read the same, which keeps the line in the middle, between them. Here D is on the left and C on the right, about one and a half times the line’s width apart.',
     steps: [
       {
         label:
-          'The robot has drifted left: sensor D, on its right, is over the line and reads darker than C. An arrow shows the robot steering right.',
+          'The robot has drifted left: sensor C, on its right, is over the line and reads darker than D. An arrow shows the robot steering right.',
         words: (
           <>
-            <strong>Too far left</strong>: D sees the line and reads darker than C, so the robot
-            steers right, towards D.
+            <strong>Too far left</strong>: C sees the line and reads darker than D, so the robot
+            steers right, towards C.
           </>
         ),
       },
       {
         label:
-          'The robot is in the middle: sensors C and D both see the mat beside the line and read the same. An arrow points straight on.',
+          'The robot is in the middle: sensors D and C both see the mat beside the line and read the same. An arrow points straight on.',
         words: (
           <>
-            <strong>In the middle</strong>: C and D both see the mat beside the line and read the
+            <strong>In the middle</strong>: D and C both see the mat beside the line and read the
             same, so it drives straight on.
           </>
         ),
       },
       {
         label:
-          'The robot has drifted right: sensor C, on its left, is over the line. An arrow shows the robot steering left.',
+          'The robot has drifted right: sensor D, on its left, is over the line. An arrow shows the robot steering left.',
         words: (
           <>
-            <strong>Too far right</strong>: C sees the line, so the robot steers left, towards C.
+            <strong>Too far right</strong>: D sees the line, so the robot steers left, towards D.
           </>
         ),
       },
@@ -266,8 +266,8 @@ export function BetweenDiagram({ text }: { text?: DiagramText }) {
       x={offset}
       y={0}
       sensors={[
-        { x: -16, sees: left, label: 'C' },
-        { x: 16, sees: right, label: 'D' },
+        { x: -16, sees: left, label: 'D' },
+        { x: 16, sees: right, label: 'C' },
       ]}
     />
   );
@@ -305,10 +305,10 @@ export function JunctionDiagram({ text }: { text?: DiagramText }) {
     steps: [
       {
         label:
-          'Close up at a junction: a branch leaves the line to the right. Sensor D is over the branch and reads darker than C, so the robot steers right, towards the branch.',
+          'Close up at a junction: a branch leaves the line to the right. Sensor C is over the branch and reads darker than D, so the robot steers right, towards the branch.',
         words: (
           <>
-            Where a branch leaves the line, D sees the branch, so the robot steers towards it, just
+            Where a branch leaves the line, C sees the branch, so the robot steers towards it, just
             as it would on a curve.
           </>
         ),
@@ -339,8 +339,8 @@ export function JunctionDiagram({ text }: { text?: DiagramText }) {
           x={0}
           y={0}
           sensors={[
-            { x: -16, sees: 'mat', label: 'C' },
-            { x: 16, sees: 'line', label: 'D' },
+            { x: -16, sees: 'mat', label: 'D' },
+            { x: 16, sees: 'line', label: 'C' },
           ]}
         />
         <Arrow from={[0, -150]} via={[0, -195]} to={[52, -205]} />
@@ -370,8 +370,8 @@ export function LineUpDiagram({ text }: { text?: DiagramText }) {
   // The line across the top: its lower edge, where the sensors stop, is at y = -160.
   const line = <rect className="dg-line" x={-150} y={-180} width={300} height={20} />;
   const sensors = (left: Sees, right: Sees): readonly SensorSpot[] => [
-    { x: -40, sees: left, label: 'C' },
-    { x: 40, sees: right, label: 'D' },
+    { x: -40, sees: left, label: 'D' },
+    { x: 40, sees: right, label: 'C' },
   ];
   const t: DiagramText = text ?? {
     caption:
@@ -379,15 +379,15 @@ export function LineUpDiagram({ text }: { text?: DiagramText }) {
     steps: [
       {
         label:
-          'The robot is close to the line, turned a little to the right, so its left sensor C is nearer the line. Both wheels creep forward.',
+          'The robot is close to the line, turned a little to the right, so its left sensor D is nearer the line. Both wheels creep forward.',
         words: <>Close to the line and roughly facing it, both wheels creep forward.</>,
       },
       {
         label:
-          'Sensor C is on the line’s edge, so the left wheel waits. The right wheel creeps on, turning the robot towards square.',
+          'Sensor D is on the line’s edge, so the left wheel waits. The right wheel creeps on, turning the robot towards square.',
         words: (
           <>
-            C is on the line’s edge, so its wheel waits there. The other wheel creeps on. (A wheel
+            D is on the line’s edge, so its wheel waits there. The other wheel creeps on. (A wheel
             backs up a little if its sensor goes over the edge.)
           </>
         ),

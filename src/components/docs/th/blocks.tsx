@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/blocks/page.tsx 632034bfdde2
+// from: src/app/(site)/docs/blocks/page.tsx b9a4d7db4d9d
 
 import Link from 'next/link';
 import { DocsNext } from '../DocsNav';
@@ -333,23 +333,23 @@ export default function BlocksDocsTh() {
             ถ้าตัวที่สองไม่เจออะไรภายใน {LINE_SEARCH_DEFAULT_MM} มม. หุ่นจะหยุด ส่งเสียงบี๊บ และบอกไว้ในมอนิเตอร์
           </li>
           <li>
-            <Bk en="follow the line between C and D for 300 mm">
-              เดินตามเส้นระหว่าง C กับ D ไป 300 mm
+            <Bk en="follow the line between D and C for 300 mm">
+              เดินตามเส้นระหว่าง D กับ C ไป 300 mm
             </Bk>{' '}
             ต้องมีเซนเซอร์สีสองตัวที่มองลงพื้น อยู่ข้างละตัวของเส้น โดยพอร์ตซ้ายอยู่ทางซ้ายของหุ่น
             หุ่นจะบังคับเลี้ยวให้ทั้งสองตัวอ่านค่าได้เท่ากัน ซึ่งทำให้เส้นอยู่ตรงกลางระหว่างเซนเซอร์
             หุ่นจึงขับได้ตรงกว่าการเดินตามขอบเดียว เริ่มโดยให้เส้นอยู่ระหว่างเซนเซอร์
           </li>
           <li>
-            <Bk en="follow the line between C and D until both see a crossing line">
-              เดินตามเส้นระหว่าง C กับ D จนกว่าทั้งคู่จะเห็นเส้นขวาง
+            <Bk en="follow the line between D and C until both see a crossing line">
+              เดินตามเส้นระหว่าง D กับ C จนกว่าทั้งคู่จะเห็นเส้นขวาง
             </Bk>{' '}
             เดินตามเส้นแบบเดียวกัน จนเซนเซอร์ทั้งสองตัวเห็นเส้นพร้อมกัน เช่น เส้นขวางหรือทางแยก แล้วหยุด
             ถ้าไม่เจออะไรภายใน {LINE_SEARCH_DEFAULT_MM} มม. หุ่นจะหยุด ส่งเสียงบี๊บ และบอกไว้ในมอนิเตอร์
           </li>
           <li>
-            <Bk en="line up on the line going forward with C on the left and D on the right">
-              จัดตัวตรงเส้น โดย เดินหน้า ใช้ C ทางซ้าย และ D ทางขวา
+            <Bk en="line up on the line going forward with D on the left and C on the right">
+              จัดตัวตรงเส้น โดย เดินหน้า ใช้ D ทางซ้าย และ C ทางขวา
             </Bk>{' '}
             ต้องมีเซนเซอร์สีสองตัวที่มองลงพื้น อยู่ข้างละตัวของหุ่น ล้อแต่ละข้างจะค่อย ๆ คืบไปหาเส้นตามเซนเซอร์ฝั่งเดียวกัน
             และถอยกลับนิดหน่อยถ้าเลยไป หุ่นจึงจบโดยตั้งฉากกับเส้น เซนเซอร์ทั้งสองตัวอยู่บนขอบเส้น
