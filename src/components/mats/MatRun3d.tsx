@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { useLdrawBoxes } from '@/hooks/useLdrawBoxes';
+import { drawnModels } from '@/hooks/useModelView3d';
 import { useRunView3d, type LearnView } from '@/hooks/useRunView3d';
 import type { CameraView, Measured } from '@/lib/ldraw/view3d';
 import type { Mat } from '@/lib/mats/mat';
@@ -49,9 +50,11 @@ export function MatRun3d({
   overlay?: ReactNode;
 }) {
   const words = useWords();
-  // The parts' sizes are loaded only here, and only for a robot made from a LEGO model.
-  const boxes = useLdrawBoxes();
-  const table = !robot.model
+  // The parts' sizes are loaded only here, and only for a robot made from a LEGO model that did not
+  // come packed (the Learn course's did).
+  const sized = robot.model !== null && !drawnModels.has(robot.model);
+  const boxes = useLdrawBoxes(sized);
+  const table = !sized
     ? null
     : boxes.status === 'ready'
       ? boxes.table

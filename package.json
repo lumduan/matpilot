@@ -10,8 +10,8 @@
     "node": "26.13.0"
   },
   "scripts": {
-    "dev": "node scripts/vendor-assets.mjs && next dev",
-    "build": "node scripts/vendor-assets.mjs && next build && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/pages-headers.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/offline-files.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verify-export.mjs",
+    "dev": "node scripts/vendor-assets.mjs && node scripts/robot-packs.mjs && next dev",
+    "build": "node scripts/vendor-assets.mjs && node scripts/robot-packs.mjs && next build && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/pages-headers.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/offline-files.mjs && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/verify-export.mjs",
     "lint": "eslint . --max-warnings 0 && prettier --check .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",

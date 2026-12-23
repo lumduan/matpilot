@@ -26,6 +26,7 @@ import { useCourseRobot, useLearnProgress, useLevelRun, useMatDownload } from '@
 import { useLevelEditor } from '@/hooks/useLevelEditor';
 import { useMotorSound } from '@/hooks/useMotorSound';
 import { usePythonEditing } from '@/hooks/usePythonEditing';
+import { useRunViewSoon } from '@/hooks/useRunView3d';
 import {
   levelTrials,
   partnerProgressId,
@@ -385,6 +386,7 @@ export function LevelPlayer({
     return missed ? sayIt(missed) : null;
   };
   const course = useCourseRobot(level.robot ?? 'claw');
+  useRunViewSoon();
   const robot = course.status === 'ready' ? course.robot : null;
   const { progress, loaded, update } = useLearnProgress();
   const mine = levelProgress(progress, level.id);

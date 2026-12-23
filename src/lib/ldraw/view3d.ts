@@ -715,6 +715,21 @@ function readRunModel(
   return reading;
 }
 
+/**
+ * What a run's view uses of three.js, all asked for at once. `createRunView` imports it piece by
+ * piece as it goes, each piece a round trip after the last while the browser has none of them: a
+ * Learn level's page calls this as it opens, while its robot is still on the way.
+ */
+export async function loadRunParts(): Promise<void> {
+  await Promise.all([
+    import('three'),
+    import('three/addons/controls/OrbitControls.js'),
+    import('three/addons/loaders/LDrawLoader.js'),
+    import('three/addons/materials/LDrawConditionalLineMaterial.js'),
+    import('three/addons/utils/BufferGeometryUtils.js'),
+  ]);
+}
+
 export async function createRunView(
   canvas: HTMLCanvasElement,
   setup: RunViewSetup,
