@@ -872,17 +872,23 @@ the nearest job first is not always the quickest.
 - **The room** (2000 × 1100 mm, no walls, a line every 100 mm) is the episode's table: three plants
   in a row, a lamp in the far corner, a box and a cup to carry to their places. The box and the cup
   are fetched from below: a robot that came from the side drove through them.
+- **Two goals so that the idea cannot be skipped** (a second reader's find, 2026-12-24): P7-1 asks
+  for the block `lamp` itself, because a drive to the lamp in the program would do, with the block
+  left empty; P7-3 asks that the robot reached the card (a hidden place round it), because "lamp,
+  home" without looking for it passed all three rooms in 12.6 s.
+- **`best` counts the ready-made jobs as they are given** (ADR 0022): `plants` without its middle
+  drive also passes the second plant, one block shorter, and earns the three stars too.
 - **One obstacle, found by running every order:** the cup's way home passes right beside the box,
   so in the 12 orders with the cup before the box the robot knocks the box away and its claw closes
   on air. The levels rule (any route that works passes) is kept: nothing says so but the run.
 
-| Level                          | Kind      | The room                                                             | Time | Best | Goal                                 | Solution                                               |
-| ------------------------------ | --------- | -------------------------------------------------------------------- | ---- | ---- | ------------------------------------ | ------------------------------------------------------ |
-| P7-1 One job, one block        | build     | Plants and lamp; `lamp` is empty                                     |      | 9    | pass the plants and the lamp         | `lamp`: drive to x 1800 y 800; plants, lamp            |
-| P7-2 The nearest job first?    | fix       | Plants, lamp, cup; starts with the nearest first                     | 26 s | 17   | all three                            | plants, lamp, cup                                      |
-| P7-3 Is there time left?       | build     | A red card near, in the middle or far away, one version each; a lamp | 18 s | 14   | the lamp only if there is time; home | find; if timer (ms) < 6000 do lamp; home               |
-| P7-4 Four jobs, one clock      | challenge | Plants, lamp, box, cup                                               | 38 s | 25   | all four, 100 points                 | plants, box, lamp, cup                                 |
-| P7-5 Two minutes on your floor | guide     | (P7-4's room)                                                        |      |      |                                      | Three orders timed on the real robot, the best 5 times |
+| Level                          | Kind      | The room                                                             | Time | Best | Goal                                                 | Solution                                               |
+| ------------------------------ | --------- | -------------------------------------------------------------------- | ---- | ---- | ---------------------------------------------------- | ------------------------------------------------------ |
+| P7-1 One job, one block        | build     | Plants and lamp; `lamp` is empty                                     |      | 9    | pass the plants and the lamp, with `lamp`            | `lamp`: drive to x 1800 y 800; plants, lamp            |
+| P7-2 The nearest job first?    | fix       | Plants, lamp, cup; starts with the nearest first                     | 26 s | 17   | all three                                            | plants, lamp, cup                                      |
+| P7-3 Is there time left?       | build     | A red card near, in the middle or far away, one version each; a lamp | 18 s | 14   | the card found; the lamp only if there is time; home | find; if timer (ms) < 6000 do lamp; home               |
+| P7-4 Four jobs, one clock      | challenge | Plants, lamp, box, cup                                               | 38 s | 25   | all four, 100 points                                 | plants, box, lamp, cup                                 |
+| P7-5 Two minutes on your floor | guide     | (P7-4's room)                                                        |      |      |                                                      | Three orders timed on the real robot, the best 5 times |
 
 **The runs in the simulation** (2026-12-24, every order of the jobs):
 

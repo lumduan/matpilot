@@ -142,7 +142,16 @@ const LOOKING = { ...START, headingDeg: 0 } as const;
 const LAMP_NEAR = place('lamp', 'lamp', 'yellow', 1000, 800);
 /** The room with the lost card at `x`, under sensor D as the robot drives along the street. */
 const lostCard = (x: number): Scene =>
-  room([LAMP_NEAR, zone('card', 'red card', 'plain', 'red', x, STREET_Y - 60, 100, 160)]);
+  room([
+    LAMP_NEAR,
+    zone('card', 'red card', 'plain', 'red', x, STREET_Y - 60, 100, 160),
+    // Where the robot is when it has found the card: "move until" stops it a little before the edge.
+    {
+      ...zone('found', 'red card', 'plain', 'red', x - 60, STREET_Y - 60, 160, 160),
+      hidden: true,
+    },
+  ]);
+const CARD_FOUND: Goal = { kind: 'visit', zone: 'found' };
 const find = define('find', [faceTo(0), moveUntil('RED', 'D')]);
 const goHome = define('home', [driveTo(START.xMm, START.yMm)]);
 const lampNear = define('lamp', [driveTo(1000, 800)]);
@@ -165,7 +174,12 @@ const levels: readonly Level[] = [
     program: [KEEP_TRACK, call('plants')],
     defines: [plants, define('lamp')],
     solutionDefines: [plants, lamp],
-    goals: [...PLANTS_DONE, LAMP_DONE],
+    // The lamp's job in its own block: a drive to the lamp in the program itself would do otherwise.
+    goals: [
+      ...PLANTS_DONE,
+      LAMP_DONE,
+      { kind: 'uses', block: 'mp_func_call', fields: { FUNC: 'define-lamp' }, name: 'lamp' },
+    ],
     best: 9,
     hints: [
       'A block of your own does nothing until the program uses it: “define lamp” says what the job is, and “lamp” in the program does it.',
@@ -190,8 +204,8 @@ const levels: readonly Level[] = [
     goals: [...PLANTS_DONE, LAMP_DONE, CUP_DONE],
     best: 17,
     hints: [
-      'Three jobs have six orders. Drag the blocks into another order, run it, and write down how long it takes.',
-      'Look at where each job ends, not only where it starts. The cup’s place is far on the left. Which job do you want to do from there? None: so carry the cup last.',
+      'Three jobs have six orders. Drag the blocks into another order, run it, and write down which jobs were not done when the 26 seconds were over.',
+      'Look at where each job ends, not only where it starts. The plants lead to the right, the lamp is furthest right, and the cup’s place is back on the left. So cross the room once to the right, and come back once, with the cup.',
       'plants, lamp, cup.',
     ],
     solution: [KEEP_TRACK, call('plants'), call('lamp'), call('cup')],
@@ -210,9 +224,9 @@ const levels: readonly Level[] = [
       {
         label: 'Card in the middle',
         scene: lostCard(900),
-        goals: [LAMP_DONE, HOME_DONE],
+        goals: [CARD_FOUND, LAMP_DONE, HOME_DONE],
       },
-      { label: 'Card far away', scene: lostCard(1650), goals: [HOME_DONE] },
+      { label: 'Card far away', scene: lostCard(1650), goals: [CARD_FOUND, HOME_DONE] },
     ],
     start: LOOKING,
     seconds: 18,
@@ -226,7 +240,7 @@ const levels: readonly Level[] = [
     ],
     program: [navStart(LOOKING.xMm, LOOKING.yMm, LOOKING.headingDeg), call('find')],
     defines: [find, lampNear, goHome],
-    goals: [LAMP_DONE, HOME_DONE],
+    goals: [CARD_FOUND, LAMP_DONE, HOME_DONE],
     best: 14,
     hints: [
       '“timer (ms)” says how long the program has run, in thousandths of a second: 1000 is 1 second.',
@@ -255,7 +269,7 @@ const levels: readonly Level[] = [
     title: 'Four jobs, one clock',
     kind: 'challenge',
     story:
-      'The plants, the lamp, the cup, and a box to carry to its place: four jobs have 24 orders, and only three of them fit in 38 seconds. As in a robot contest, each job has points, and the judge looks at the room when the clock stops: a box you placed and then knocked away counts for nothing. Before you run an order, guess which job the robot will still be doing at the end.',
+      'The plants, the lamp, the cup, and a box to carry to its place: four jobs have 24 orders, and only three of them fit in 38 seconds. As in a robot contest, each job has points: 10 for each plant, 10 for the lamp, 20 for the box and 40 for the cup. The judge looks at the room when the clock stops: a box you placed and then knocked away counts for nothing. Before you run an order, guess which job the robot will still be doing at the end.',
     goal: 'Do all four jobs in 38 seconds, for 100 points.',
     scene: room([...PLANTS, LAMP, BOX_HOME, CUP_HOME], [BOX, CUP]),
     start: START,
@@ -273,7 +287,7 @@ const levels: readonly Level[] = [
     hints: [
       'Watch the robot carry the cup home: its way runs right past the box. So the box must be gone before the cup comes.',
       'The nearest job first is less than 2 seconds too slow: plants, box, cup, lamp. Change one thing in it.',
-      'The cup takes the robot far to the left, so nothing on the right should be left to do after it. Try plants, box, lamp, cup.',
+      'The cup takes the robot far to the left. If only the lamp is left after it, the robot crosses the whole room once more with nothing in its claw. Try plants, box, lamp, cup.',
     ],
     solution: [KEEP_TRACK, call('plants'), call('box'), call('lamp'), call('cup')],
     // The nearest job first.
@@ -304,23 +318,23 @@ const levels: readonly Level[] = [
         link: { href: '/learn/build-1', label: '0-1' },
       },
       {
-        text: 'Clear a floor of about 2 × 1.1 metres. Put a sticky note in its bottom left part, 20 cm from the left edge and 20 cm from the bottom: the robot’s middle starts here, facing up. Measure every other place from the floor’s bottom left corner.',
+        text: 'Clear a floor of about 2 × 1.1 metres and stand at one of its long sides: that is the bottom edge. Put a sticky note 20 cm from the left edge and 20 cm from the bottom edge: the middle between the robot’s wheels starts here, and the robot faces the top edge. Measure every other place from the left edge and the bottom edge too.',
       },
       {
-        text: 'Put down a note for each plant, 40, 70 and 100 cm to the right and 50 cm up, and one for the lamp, 180 cm to the right and 80 cm up.',
+        text: 'Put down a note for each plant, 40, 70 and 100 cm from the left edge and 50 cm from the bottom edge, and one for the lamp, 180 cm from the left edge and 80 cm from the bottom edge.',
       },
       {
-        text: 'Cut two paper squares, 16 cm each side. The box’s place goes 130 cm to the right and 20 cm up, the cup’s place 30 cm to the right and 80 cm up.',
+        text: 'Cut two paper squares, 16 cm each side, and tape them down. The middle of the box’s square is 130 cm from the left edge and 20 cm from the bottom edge, the middle of the cup’s square 30 cm from the left edge and 80 cm from the bottom edge.',
       },
       {
-        text: 'Make the box and the cup, each of two 2 × 4 LEGO bricks side by side, four layers high. The box stands 60 cm to the right and 85 cm up, the cup 140 cm to the right and 90 cm up.',
+        text: 'Make the box and the cup, each of two 2 × 4 LEGO bricks side by side, four layers high. Turn each layer a quarter turn from the one below, so that they hold together. The middle of the box stands 60 cm from the left edge and 85 cm from the bottom edge, the middle of the cup 140 cm from the left edge and 90 cm from the bottom edge.',
       },
       {
         text: 'Open the claw wide by hand. Pass P7-4 on the screen; on its page, press On the real robot. On the Blocks page, press Open it, connect the hub, and press Run. Start a stopwatch at the same moment, and write down when the last job is done.',
         link: { href: '/learn/minutes-4', label: 'P7-4' },
       },
       {
-        text: 'Put everything back, drag the job blocks into another order, and time that too. Do it for three orders. Is the fastest one on the screen the fastest on your floor?',
+        text: 'Put everything back, drag the job blocks into another order, and time that too. Do it for three orders. Which one is the fastest on your floor? Does that order pass P7-4 on the screen?',
       },
       {
         text: 'Run your best order five times. After each run, tick the jobs that are really done, as a judge would. If one job fails more often than the others, mend that job first: a job that works every time is worth more than two seconds.',
@@ -340,8 +354,8 @@ export const TWO_MINUTES: Project = {
     'A delivery driver can have more than a hundred stops in one day. With ten stops there are already more than three and a half million orders to choose from, so nobody tries them all: a computer searches for a good one. The nearest stop next sounds clever, but it often leaves a far corner for the end, and a long way back. A robot in a contest has the same trouble with only four or five jobs, and a clock that does not wait.',
   program:
     'Your robot has a few jobs in one room: water the plants, switch on the lamp, carry a box and a cup to their places. Each job is a block of your own that starts by driving to its own place, so the program is a list and you can change the order by dragging. You find out why the nearest job first is not always the quickest, let the robot look at the timer before its last job, and then choose from 24 orders.',
-  need: 'No robot to start: every level runs in 3D on the screen. For real, one LEGO® SPIKE Prime robot is enough: the course’s claw robot as it is; its colour sensors are not used in P7-5. The second large motor and the second colour sensor are in the SPIKE Prime Expansion Set. The rest are everyday things: a floor of about 2 × 1.1 metres, sticky notes, two paper squares, sixteen 2 × 4 LEGO bricks, and a stopwatch.',
+  need: 'No robot to start: every level runs in 3D on the screen. For real, one LEGO® SPIKE Prime robot is enough: the course’s claw robot as it is; its colour sensors are not used in P7-5. The second large motor and the second colour sensor are in the SPIKE Prime Expansion Set. The rest are everyday things: a floor of about 2 × 1.1 metres, sticky notes, two paper squares, tape, sixteen 2 × 4 LEGO bricks, and a stopwatch.',
   grownUps:
-    'The project teaches planning: splitting a big task into jobs that do not depend on each other, comparing orders by a number instead of by feeling, and deciding from the time that is left. The children meet the travelling salesman problem without its name. It takes about 45 minutes. Units 5 (Your own blocks), 7 (The claw) and 17 (Know where you are) are best done first.',
+    'The project teaches planning: splitting a big task into jobs, seeing which job must come before another, comparing orders by a number instead of by feeling, and deciding from the time that is left. The children meet the travelling salesman problem without its name. The levels on the screen take about 45 minutes. Units 5 (Your own blocks), 7 (The claw) and 17 (Know where you are) are best done first.',
   levels,
 };

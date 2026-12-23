@@ -163,6 +163,7 @@
   "สร้างบล็อก drive": "define drive",
   "สร้างบล็อก drive รับค่า distance angle": "define drive with distance angle",
   "สร้างบล็อก go_round": "define go_round",
+  "สร้างบล็อก lamp": "define lamp",
   "สร้างบล็อก square": "define square",
   "สร้างบล็อก step": "define step",
   "สร้างบล็อก step รับค่า height": "define step with height",
