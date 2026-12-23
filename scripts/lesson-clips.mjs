@@ -44,9 +44,9 @@ const MAX_BYTES = 25 * 1024 * 1024;
  * 0030 D5 since 2026-12-18 ~19:00), its captions in each language, and its still.
  */
 const KINDS = ['.en.mp4', '.th.mp4', '.en.vtt', '.th.vtt', '.jpg'];
-const NAME = /^u\d\d-[a-z]+(\.(en|th)\.(mp4|vtt)|\.jpg)$/;
+const NAME = /^(u\d\d-[a-z]+(\.(en|th)\.(mp4|vtt)|\.jpg)|install-pybricks(\.(en|th)\.mp4|\.jpg))$/;
 /** Any lesson clip's file, of this list or an earlier one (and a fetch's leftover `.part`). */
-const ANY_CLIP = /^u\d\d-[a-z]+\./;
+const ANY_CLIP = /^(u\d\d-[a-z]+|install-pybricks)\./;
 const AT_ONCE = 4;
 const TRIES = 3;
 
@@ -79,6 +79,8 @@ async function readList() {
   if (!/^[\w.-]+$/.test(list.release ?? '')) problems.push('no release tag');
   for (const file of list.files ?? []) {
     if (!NAME.test(file.name)) problems.push(`${file.name}: not a lesson clip's name`);
+    if (file.release !== undefined && !/^[\w.-]+$/.test(file.release))
+      problems.push(`${file.name}: not a release tag`);
     if (!/^[0-9a-f]{64}$/.test(file.sha256)) problems.push(`${file.name}: no SHA-256`);
     if (!(file.bytes > 0 && file.bytes <= MAX_BYTES))
       problems.push(`${file.name}: ${file.bytes} bytes, not 1 byte to 25 MiB`);
@@ -97,7 +99,7 @@ async function fetchOne(list, file, into, from) {
       if (from) {
         await copyFile(join(from, file.name), part);
       } else {
-        const url = `https://github.com/${list.repository}/releases/download/${encodeURIComponent(list.release)}/${encodeURIComponent(file.name)}`;
+        const url = `https://github.com/${list.repository}/releases/download/${encodeURIComponent(file.release ?? list.release)}/${encodeURIComponent(file.name)}`;
         const response = await fetch(url, { redirect: 'follow' });
         if (!response.ok) throw new Error(`${url}: ${response.status} ${response.statusText}`);
         await writeFile(part, Buffer.from(await response.arrayBuffer()));
@@ -169,8 +171,11 @@ async function check(into) {
 
 async function makeList(folder, release) {
   if (!release || !/^[\w.-]+$/.test(release)) throw new Error('--release <tag> is needed');
+  const previous = JSON.parse(await readFile(LIST, 'utf8').catch(() => '{}'));
+  // A clip with a release of its own keeps it: only the units' clips are listed anew.
+  const kept = (previous.files ?? []).filter((file) => file.release !== undefined);
   const names = readdirSync(folder)
-    .filter((name) => NAME.test(name))
+    .filter((name) => NAME.test(name) && !kept.some((file) => file.name === name))
     .sort();
   const units = new Set(names.map((name) => name.slice(0, name.indexOf('.'))));
   for (const unit of units) {
@@ -185,7 +190,7 @@ async function makeList(folder, release) {
     if (bytes > MAX_BYTES) throw new Error(`${name} is ${bytes} bytes, more than Pages' 25 MiB`);
     files.push({ name, bytes, sha256: await sha256(join(folder, name)) });
   }
-  const previous = JSON.parse(await readFile(LIST, 'utf8').catch(() => '{}'));
+  files.push(...kept);
   const list = {
     repository: previous.repository ?? 'lumduan/matpilot',
     release,

@@ -25,6 +25,8 @@ export interface ClipFile {
   readonly name: string;
   readonly bytes: number;
   readonly sha256: string;
+  /** The tag of the release that holds it, when it is not the list's own (one clip added later). */
+  readonly release?: string;
 }
 
 /** The release that holds the clips, and its files. */
@@ -45,6 +47,8 @@ export interface Lesson {
   readonly key: string;
   /** Its length in seconds, shown on the map and before the clip has loaded. */
   readonly seconds: number;
+  /** Its captions are drawn in the picture, so it has no captions files and no captions button. */
+  readonly captionsInPicture?: true;
 }
 
 /** The clips, in the course's order; their lengths as ffprobe gave them on 2026-12-18. */
@@ -68,6 +72,25 @@ export const LESSONS: readonly Lesson[] = [
   { unit: 'events', key: 'u16-events', seconds: 103.5 },
   { unit: 'where', key: 'u17-where', seconds: 104.2 },
 ];
+
+/**
+ * The clip that shows how to put Pybricks on a hub, step by step (the maintainer's ask of
+ * 2026-12-23): on the home page and in Docs › Get started, in the part that says the same in words
+ * (src/components/docs/PybricksInstall.tsx). It is no unit's, so it is not one of {@link LESSONS}:
+ * the map does not show it, and Save all does not count it. It cannot be saved for offline either:
+ * the installer it shows needs the internet. Each language's file has its captions and its labels
+ * in the picture. Its screens are the installer's as it was on 2026-12-23, drawn again for the
+ * clip: when Pybricks changes the installer, the clip and the words change together.
+ */
+export const INSTALL_CLIP: Lesson = {
+  unit: 'install-pybricks',
+  key: 'install-pybricks',
+  seconds: 430.5,
+  captionsInPicture: true,
+};
+
+/** Every clip on the list: the units', then the one about installing. */
+export const ALL_CLIPS: readonly Lesson[] = [...LESSONS, INSTALL_CLIP];
 
 /** A unit's clip, if it has one. */
 export function lessonFor(unit: string): Lesson | undefined {
@@ -107,7 +130,8 @@ export function lessonFiles(lesson: Lesson): LessonFiles {
 /** The names, on the release, of the files the site serves for a clip. */
 export function lessonFileNames(lesson: Lesson): string[] {
   const files = lessonFiles(lesson);
-  return [files.poster, ...Object.values(files.video), ...Object.values(files.captions)]
+  const captions = lesson.captionsInPicture ? [] : Object.values(files.captions);
+  return [files.poster, ...Object.values(files.video), ...captions]
     .map((path) => path.slice(LESSONS_FOLDER.length))
     .sort();
 }

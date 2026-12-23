@@ -654,6 +654,23 @@ the follower removed. **Not yet tried on an iPhone** after the change. ➡️ Tr
     DevTools port, 9378. With `E2E_PORT` set to a free port, the run went through.
 - **Not yet heard by the maintainer.**
 
+### The clip about installing Pybricks (2026-12-23)
+
+- **The maintainer's ask** (22:20, translated): the clip that shows how to put Pybricks on a hub
+  passes; "put it on the home page right away".
+- **Where it is:** in "Put Pybricks on your hub" (`PybricksInstall.tsx`), so on the home page and in
+  Docs › Get started, above the same steps in words. A wide button with its still and its length
+  opens the player of D4 (`ClipDialog` in `src/components/learn/LessonClip.tsx`).
+- **It is no unit's clip** (`INSTALL_CLIP` in `lessons.ts`): the map does not show it, and D8's
+  saving does not offer it, because the installer it shows needs the internet anyway.
+- **Its captions and labels are in the picture**, in each language's own file, so it has no captions
+  files and no captions button (`captionsInPicture`).
+- **Its files** are in a release of their own, `install-pybricks-2026-12-23`: an entry of
+  `clips.json` may name its release, so one clip can be added or replaced without the others.
+  The reviewed files were about 43 MB each; the site's are encoded again under Pages' 25 MiB.
+- **To keep right:** its screens show Pybricks' installer as it was on 2026-12-23. When the
+  installer changes, the steps in words and the clip change together.
+
 ## Consequences
 
 - A child sees what a unit teaches before its first level, in their language, in about two

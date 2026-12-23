@@ -1,6 +1,6 @@
 'use client';
 
-// from: src/components/docs/PybricksInstall.tsx 13e5fee0f41f
+// from: src/components/docs/PybricksInstall.tsx ffae33de0ae6
 
 import { TESTED_FIRMWARE_VERSION } from '@/lib/pybricks/baseline';
 import { PYBRICKS } from '@/lib/links';
@@ -12,6 +12,7 @@ import {
   ListIcon,
   PowerOffIcon,
 } from '../icons';
+import { InstallClip } from '../InstallClip';
 
 /**
  * ../PybricksInstall.tsx in Thai (ADR 0029). The steps and their sources are cited there; the
@@ -27,6 +28,7 @@ export function PybricksInstallTh({ headingLevel = 2 }: { headingLevel?: 2 | 3 }
         ลงให้ฮับแค่ครั้งเดียวด้วยสาย USB หลังจากนั้น MatPilot จะเชื่อมต่อผ่าน Bluetooth ตัวติดตั้งของ Pybricks
         เองจะทำให้ทั้งหมด:
       </p>
+      <InstallClip />
       <ol className="doc-steps">
         <li>
           <ComputerIcon />

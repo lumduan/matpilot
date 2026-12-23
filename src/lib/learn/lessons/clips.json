@@ -451,6 +451,24 @@
       "name": "u17-where.th.vtt",
       "bytes": 2493,
       "sha256": "fb94d370f29686227b637d39245cf5d7240b8d9505c673847417b9513559ebd3"
+    },
+    {
+      "name": "install-pybricks.en.mp4",
+      "bytes": 25301259,
+      "sha256": "b5023ebc13d1be8ac602f203076873b54957da01ea82b2c1878a8b27d049dabf",
+      "release": "install-pybricks-2026-12-23"
+    },
+    {
+      "name": "install-pybricks.jpg",
+      "bytes": 67107,
+      "sha256": "45ce2c064e21a831949b6ccb3a00bc989c151252ffeee906a87e82aa150293e8",
+      "release": "install-pybricks-2026-12-23"
+    },
+    {
+      "name": "install-pybricks.th.mp4",
+      "bytes": 25294875,
+      "sha256": "e420e05f1fd6b32b3ef0c5ca761ad2ccea2fb755fb952b9d77668191fddc9194",
+      "release": "install-pybricks-2026-12-23"
     }
   ]
 }
