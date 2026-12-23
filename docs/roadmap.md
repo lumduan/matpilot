@@ -513,6 +513,9 @@ the course's ports (`src/lib/robots/example.ts`); the Mats page adds MatPilot's 
 Town, from its PDF on the site, with its start garage, targets, keep-out pond and black line
 marked (`src/lib/mats/example.ts`). Both are named "Example – …".
 
+On 2026-12-23 (ADR 0016 amendment): a run on the mat that is still being worked out can be stopped,
+as on a Learn level: **Stop** is beside Run on the Run and Path tabs.
+
 ### 10 · Build a robot from LEGO parts (ADR 0017 accepted; steps 10a-1 and 10a-2 built 2026-11-08)
 
 Asked for on 2026-11-07 as a future step: build the robot from parts, like BrickLink's tools, and

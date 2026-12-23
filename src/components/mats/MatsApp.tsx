@@ -930,6 +930,8 @@ export function MatsApp() {
                   canUndo={path.canUndo}
                   sent={pathSent}
                   running={run.state.kind === 'running'}
+                  settling={run.settling}
+                  onStop={run.stop}
                   onClickBackward={setClickBackward}
                   onSelect={path.select}
                   onAdd={(kind) => editPath((draft) => insertItem(draft, newItem(kind)))}

@@ -8037,7 +8037,7 @@ code {
 
 /*
  * A button's words that change (Run, Running…, Stop; Watch again, Skip to the end): all in one
- * place, the button as wide as the widest, so it never changes size (LevelPlayer's SwapLabel).
+ * place, the button as wide as the widest, so it never changes size (src/components/SwapLabel.tsx).
  */
 .swap-label {
   display: inline-grid;

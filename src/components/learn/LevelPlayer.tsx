@@ -21,6 +21,7 @@ import { Icon, type IconName } from '@/components/Icon';
 import { StudioBrand } from '@/components/StudioNav';
 import { HistoryButtons } from '@/components/HistoryButtons';
 import { MotorSoundToggle } from '@/components/SoundMenu';
+import { SwapLabel } from '@/components/SwapLabel';
 import { useSendFromLearn } from '@/hooks/useIncomingBlocks';
 import { useCourseRobot, useLearnProgress, useLevelRun, useMatDownload } from '@/hooks/useLearn';
 import { useLevelEditor } from '@/hooks/useLevelEditor';
@@ -259,23 +260,6 @@ interface Stepping {
   readonly result: SimResult;
   readonly cut: boolean;
   readonly index: number;
-}
-
-/**
- * A button's words that change with what it does (Run, Running…, Stop), each in the same place,
- * the button as wide as the widest: it never changes size, so nothing beside it moves under the
- * pointer (review item U1, 2026-12-14). Only the words shown are read out.
- */
-function SwapLabel({ shown, labels }: { shown: number; labels: readonly ReactNode[] }) {
-  return (
-    <span className="swap-label">
-      {labels.map((label, index) => (
-        <span key={index} className={index === shown ? undefined : 'swap-label-off'}>
-          {label}
-        </span>
-      ))}
-    </span>
-  );
 }
 
 /** Replay speeds: slow to see a turn or a grab closely, fast to get to the end. */

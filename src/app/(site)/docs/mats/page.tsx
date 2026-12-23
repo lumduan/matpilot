@@ -172,7 +172,8 @@ export default function MatsDocs() {
         <p>
           On the <strong>Run</strong> tab, choose the program from the Blocks page and press Run.
           MatPilot runs it on the screen, without a hub: the robot drives, its colour sensor reads
-          the mat, and you can play it back, faster or slower.
+          the mat, and you can play it back, faster or slower. A long run takes a moment to work
+          out: <strong>Stop</strong>, beside Run, ends it at once.
         </p>
         <Shot
           name="mats-run"
