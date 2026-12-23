@@ -2828,10 +2828,12 @@ export const EN = {
   'result.unproved':
     '{blocks}. Its maker has not solved this level yet, so every pass earns three stars.',
   'result.fewest': '{blocks}: as few as it can take.',
+  'result.par': '{blocks}: a short program for this level.',
   'result.canFewer': '{blocks}. It can be done in {best}: can you find how?',
   'result.blocksOne': 'One block',
   'result.blocksMany': '{n} blocks',
   'result.bannerFewest': 'As few blocks as it can take.',
+  'result.bannerPar': 'A short program for this level.',
   'result.bannerFewer': 'It can be done in {best} blocks.',
   'result.changeAndRun': 'Change the blocks and press Run again.',
   'result.point': '({n} point)',

@@ -182,13 +182,14 @@ const levels: readonly Level[] = [
     ],
     program: [],
     goals: OFF_THE_CUPBOARD,
-    best: 5,
+    best: 4,
     hints: [
       '“move forward for …” needs the distance, and you do not know it. “start moving forward” drives on until you stop it.',
       'Put “touch sensor F is pressed” into “wait until”.',
       'start moving forward, wait until touch sensor F is pressed, stop moving, move backward for 40 mm.',
+      'One block can go: “move backward” takes over from “start moving forward”, so the robot stops by itself before it backs off.',
     ],
-    solution: [startMoving(), waitUntil(pressed()), stopMoving(), move(BACK_MM, 'BACKWARD')],
+    solution: [startMoving(), waitUntil(pressed()), move(BACK_MM, 'BACKWARD')],
     // The distance to the first cupboard, counted: it does not look, so the others catch it.
     blind: [move(900 - AT_BUMP_MM - BACK_MM - START.xMm)],
   },
@@ -218,10 +219,12 @@ const levels: readonly Level[] = [
     ],
     program: [],
     goals: [{ kind: 'clean', tiles: 60 }],
+    // Open: the turn first and the button alone passes too (71 tiles), and a fixed 135 degrees (69).
     best: 10,
+    par: true,
     hints: [
       'Put P6-1’s program inside “repeat forever”, and add a turn at the end: a random one, from 90 to 270 degrees.',
-      'Does it wait in the corner for ever? The button is not pressed there, but “the robot is stuck” is true. Use “… or …” to wait for either.',
+      'Does it wait in the corner for ever? The button is not pressed there, but “the robot is stuck” is true. Use “… or …” to wait for either. A real robot’s wheels may spin in place of stopping, and then only the button knows: so keep both.',
       'repeat forever: start moving forward, wait until (touch sensor F is pressed or the robot is stuck), stop moving, move backward for 40 mm, turn (random integer from 90 to 270).',
     ],
     solution: [forever([...BUMP, turnSomewhere()])],
@@ -252,13 +255,14 @@ const levels: readonly Level[] = [
     program: [bump()],
     defines: DEFINES,
     goals: [{ kind: 'clean', tiles: 75 }],
-    best: 18,
+    best: 17,
     hints: [
       'The next row is one tile to the right: turn 90 degrees, move forward for 100 mm, and turn 90 degrees again. Now the robot looks back down.',
       'At the bottom, step to the right again. The robot looks down now, so the room’s right is on the robot’s left: turn −90 degrees, move forward for 100 mm, turn −90 degrees.',
       'repeat 4 times: bump, turn 90, move forward for 100 mm, turn 90, bump, turn −90, move forward for 100 mm, turn −90. Then one more bump, for the ninth row.',
+      'One block can go: repeat 5 times needs no last bump, because the fifth time starts with the ninth row. The floor is clean before the robot meets the wall on the right.',
     ],
-    solution: [rows(4), bump()],
+    solution: [rows(5)],
     // P6-2's program, with the bump block: luck is not quick enough.
     naive: [forever([bump(), turnSomewhere()])],
   },
@@ -278,13 +282,15 @@ const levels: readonly Level[] = [
     program: [rows(4), bump()],
     defines: DEFINES,
     goals: [{ kind: 'clean', tiles: 66 }],
-    best: 22,
+    // Open: luck alone passes too with other numbers (60 to 300 cleans 74), and a fixed turn after the rows.
+    best: 21,
+    par: true,
     hints: [
-      'Run the rows and look at the clock: they are done after about 50 seconds. What could the robot do with the rest of the time?',
+      'The rows are done after about 50 of the 120 seconds, and then the robot stands still. What could it do with the rest of the time?',
       'After the rows, add “repeat forever” with P6-2’s idea in it: bump, then turn somewhere new.',
-      'The rows as they are, then repeat forever: bump, turn (random integer from 90 to 270).',
+      'The rows, but in place of the last bump: repeat forever: bump, turn (random integer from 90 to 270).',
     ],
-    solution: [rows(4), bump(), forever([turnSomewhere(), bump()])],
+    solution: [rows(4), forever([bump(), turnSomewhere()])],
     // Luck alone.
     naive: [forever([bump(), turnSomewhere()])],
   },
@@ -325,21 +331,21 @@ const levels: readonly Level[] = [
       },
       { text: `Plug its cable into port ${COURSE_PORTS.touch}.` },
       {
-        text: 'Make a room about 110 × 100 cm from books or boxes at least 10 cm tall, too heavy for the robot to push. Cover its floor with paper, taped down so that no edge catches a wheel.',
+        text: 'On the floor, not on a table, make a room about 110 × 100 cm from books or boxes at least 10 cm tall, too heavy for the robot to push. Cover its floor with paper, taped down so that no edge catches a wheel.',
       },
       {
         text: 'Tape a washable felt pen to the back of the robot, its tip just touching the paper.',
       },
       {
-        text: 'On P6-2’s page, press On the real robot. On the Blocks page, press Open it, connect the hub, and press Run. Let it drive for two minutes, then press Stop.',
+        text: 'Stand the robot in the middle of the room, facing a wall. On P6-2’s page, press On the real robot. On the Blocks page, press Open it, connect the hub, and press Run. Let it drive for two minutes, then press Stop.',
         link: { href: '/learn/vacuum-2', label: 'P6-2' },
       },
       {
-        text: 'Put new paper down, stand the robot in a corner looking along the wall, and do the same with P6-3’s program. Which one leaves the bigger gaps?',
+        text: 'Put new paper down. Stand the robot in a corner, looking along the shorter side of the room, with a wall on its left, about 9 cm away: P6-3’s program steps to the right, so the room must be on that side. Then do the same with P6-3’s program. Which one leaves the bigger gaps?',
         link: { href: '/learn/vacuum-3', label: 'P6-3' },
       },
       {
-        text: 'Do the rows lean after a while? Real wheels slip a little on every turn, so the rows go off bit by bit. And if the robot sits in a corner with its wheels spinning, it does not know it is stuck: lift it out, and stop the program.',
+        text: 'Do the rows lean after a while? Real wheels slip a little on every turn, so the rows go off bit by bit. And if the robot sits in a corner with its wheels spinning, it does not know it is stuck: press Stop, then lift it out.',
       },
     ],
   },
@@ -355,9 +361,9 @@ export const ROBOT_VACUUM: Project = {
   realThing:
     'A robot vacuum cannot see your room as you do. One way to clean it is by chance: drive until the bumper touches something, turn to a new direction, and go on. Another is to plan: some robots measure the room with a laser or a camera, make a map of it, and drive in rows. Even those keep their bumper, because a laser looks at one height only and can miss a low thing on the floor.',
   program:
-    'Your robot has a touch sensor on its front for a bumper, and a floor of tiles to clean. First it finds a cupboard by touch, then it cleans a room by chance, then row by row. At last there is a sofa in the way, where neither way is enough by itself.',
-  need: 'No robot to start: every level runs in 3D on the screen. For real, one LEGO® SPIKE Prime robot is enough: the course’s claw robot with the touch sensor on its front (one more step, in P6-5). The second large motor and the second colour sensor are in the SPIKE Prime Expansion Set; this project uses no colour sensor. For the room: books or boxes, paper for the floor, and a washable felt pen.',
+    'Your robot has a touch sensor on its front for a bumper, and a floor of tiles to clean. First it finds a cupboard by touch, then it cleans a room by chance, then row by row. At last there is a sofa in the way: one round of rows leaves dust behind it, luck alone misses tiles elsewhere, and together they do it.',
+  need: 'No robot to start: every level runs in 3D on the screen. For real, one LEGO® SPIKE Prime robot is enough: the course’s claw robot with the touch sensor on its front (one more step, in P6-5). The second large motor and the second colour sensor are in the SPIKE Prime Expansion Set; this project uses no colour sensor. For the room: books or boxes, paper for the floor, tape, and a washable felt pen.',
   grownUps:
-    'The project teaches touch as a way to find things, random numbers, waiting for one of two things (“or”), and planning a way that covers a whole floor. It compares the two by a number, the tiles cleaned in a set time, and ends with a program that uses both. It takes about 45 minutes. Units 2 (Loops), 3 (Sensors) and 5 (Your own blocks) are best done first.',
+    'The project teaches touch as a way to find things, random numbers, waiting for one of two things (“or”), and planning a way that covers a whole floor. It compares the two by a number, the tiles cleaned in a set time, and ends with a program that uses both. The levels on the screen take about 45 minutes. Units 2 (Loops), 3 (Sensors) and 5 (Your own blocks) are best done first.',
   levels,
 };

@@ -983,7 +983,9 @@ export function LevelPlayer({
                       place.unproved
                         ? 'result.unproved'
                         : verdict.stars === 3
-                          ? 'result.fewest'
+                          ? level.par
+                            ? 'result.par'
+                            : 'result.fewest'
                           : 'result.canFewer',
                       {
                         blocks:
@@ -1123,7 +1125,7 @@ export function LevelPlayer({
                     hint={
                       passed
                         ? place.unproved || verdict.stars === 3
-                          ? words('result.bannerFewest')
+                          ? words(level.par ? 'result.bannerPar' : 'result.bannerFewest')
                           : words('result.bannerFewer', { best: level.best })
                         : (failReason ?? words('result.changeAndRun'))
                     }

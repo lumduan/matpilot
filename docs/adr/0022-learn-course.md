@@ -779,6 +779,15 @@ turns less (12-7's shortcut is one "move backward"). It covers levels whose goal
 visit or avoid; the 76 levels (on 2026-12-13) with parcels, the claw or lights to check are not
 covered by it. ➡️ It checks the projects' levels too since they came (ADR 0033).
 
+**Two limits of "the fewest", written down on 2026-12-24** (a second reader of projects 6 and 7
+found shorter programs than their `best`):
+
+- **A level's ready-made blocks count as they are given.** A child may shorten the inside of one
+  and use fewer blocks than `best`: that earns the three stars too.
+- **An open level has a par** (`Level.par`). Where chance decides, as in P6-2 and P6-4, many
+  programs pass and nobody can say which is the shortest: `best` is then a good number for three
+  stars, and the page says "a short program for this level", never "as few as it can take".
+
 ## The level page's run controls: Start over with Undo, and Stop (2026-12-15)
 
 The maintainer asked for two items of the review of 2026-12-14 to be fixed that night (their

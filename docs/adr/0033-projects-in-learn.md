@@ -815,13 +815,13 @@ both, as real robots differ in how much of each they use.
   corner: a program that waits for the button only stays there, so "the robot is stuck" is wanted
   beside it with "or".
 
-| Level               | Kind      | The mat                                                      | Time  | Best | Goal           | Solution                                                                                                                  |
-| ------------------- | --------- | ------------------------------------------------------------ | ----- | ---- | -------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| P6-1 Bump, back off | build     | A cupboard 900, 600 or 1200 mm along, one version each       |       | 5    | stop 40 mm off | start moving forward; wait until touch sensor F is pressed; stop moving; move backward for 40 mm                          |
-| P6-2 By chance      | build     | The room, the robot facing the corner                        | 120 s | 10   | 60 of 81 tiles | forever: start moving; wait until (pressed or stuck); stop; move backward for 40 mm; turn (random integer from 90 to 270) |
-| P6-3 Row by row     | build     | The room, the robot in the corner; `bump` a block of its own | 75 s  | 18   | 75 of 81 tiles | repeat 4: bump, turn 90, move 100 mm, turn 90, bump, turn −90, move 100 mm, turn −90; bump                                |
-| P6-4 The sofa       | challenge | The room with a sofa; starts with P6-3's program             | 120 s | 22   | 66 of 75 tiles | P6-3's; then forever: turn (random integer from 90 to 270), bump                                                          |
-| P6-5 A real room    | guide     | (the room)                                                   |       |      |                | P6-2's and P6-3's programs on the real robot, a pen drawing where it has been                                             |
+| Level               | Kind      | The mat                                                      | Time  | Best     | Goal           | Solution                                                                                                                  |
+| ------------------- | --------- | ------------------------------------------------------------ | ----- | -------- | -------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| P6-1 Bump, back off | build     | A cupboard 900, 600 or 1200 mm along, one version each       |       | 4        | stop 40 mm off | start moving forward; wait until touch sensor F is pressed; move backward for 40 mm (it takes over: no "stop moving")     |
+| P6-2 By chance      | build     | The room, the robot facing the corner                        | 120 s | 10 (par) | 60 of 81 tiles | forever: start moving; wait until (pressed or stuck); stop; move backward for 40 mm; turn (random integer from 90 to 270) |
+| P6-3 Row by row     | build     | The room, the robot in the corner; `bump` a block of its own | 75 s  | 17       | 75 of 81 tiles | repeat 5: bump, turn 90, move 100 mm, turn 90, bump, turn −90, move 100 mm, turn −90 (or 4 times and one more bump, 18)   |
+| P6-4 The sofa       | challenge | The room with a sofa; starts with P6-3's program             | 120 s | 21 (par) | 66 of 75 tiles | P6-3's 4 rounds; then forever: bump, turn (random integer from 90 to 270)                                                 |
+| P6-5 A real room    | guide     | (the room)                                                   |       |          |                | P6-2's and P6-3's programs on the real robot, a pen drawing where it has been                                             |
 
 **The runs in the simulation** (2026-12-23, seed 6; numbers the episode's script can quote):
 
@@ -836,6 +836,13 @@ both, as real robots differ in how much of each they use.
   and the rows and then chance 60 to 72 (69 on average, under it at one): the plan with luck after
   it is the better way, and the fixed dice make the level the same for everyone. The rows twice clean 70 and pass too, and so do
   the rows and then always 135, 72: any program that works passes.
+- **Shorter ways through, found by a second reader and run on 2026-12-24.** P6-2 with the turn
+  first in the loop and the button alone cleans 71 in 6 or 7 blocks, and "the robot is stuck" alone
+  69: in the simulation every wall stops the wheels. P6-4 by chance alone passes with other
+  numbers: 60 to 300 cleans 74, 90 to 180 69, 45 to 315 68, 100 to 260 67 (0 to 360 53, 120 to 240
+  57), in 12 blocks. By the levels rule they all pass, so both levels are open, with a par (ADR
+  0022), and P6-2's hint says why to keep the button and "stuck" together: a real robot's wheels
+  may spin in place of stopping.
 - **Backing off 60 mm** in place of 40 leaves the robot's middle 71 mm from the end tiles' middles,
   outside the 63 mm, and the rows clean only 73.
 - A 120 s run takes about 4 to 10 s to work out on the server the tests ran on.
