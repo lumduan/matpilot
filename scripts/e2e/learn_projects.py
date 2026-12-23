@@ -268,6 +268,11 @@ def solution_p5_4():
 
 
 def fresh(page, locale="en", progress=None):
+    # As the site keeps a program now: without this mark it is from before the colour sensors
+    # changed ports, and the page changes its C and D (src/lib/learn/old-ports.ts).
+    for kept in (progress or {}).get("levels", {}).values():
+        if kept.get("program"):
+            kept["program"] = {**kept["program"], "robotPorts": 2}
     page.go(f"{BASE}/learn")
     page.eval("localStorage.clear()")
     page.eval(f"localStorage.setItem({json.dumps(LOCALE)}, {json.dumps(locale)})")

@@ -67,7 +67,9 @@ def until_red(body):
 
 def set_program(page, ident, program):
     """Leaves a program in a level, as the page keeps it (progress in this browser)."""
-    progress = {"levels": {ident: {"passed": False, "stars": 0, "blocks": None, "program": program}}}
+    # Marked as made for today's ports; without it the page changes C and D (src/lib/learn/old-ports.ts).
+    kept = {**program, "robotPorts": 2}
+    progress = {"levels": {ident: {"passed": False, "stars": 0, "blocks": None, "program": kept}}}
     page.eval(f"localStorage.setItem('matpilot.learn.progress.v1', {json.dumps(json.dumps(progress))})")
 
 
