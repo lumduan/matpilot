@@ -62,7 +62,7 @@ export function PybricksInstallEv3() {
             <a href={PYBRICKS.app} target="_blank" rel="noopener">
               code.pybricks.com
             </a>
-            , open its tools menu, choose <strong>Install Pybricks Firmware</strong>, and pick{' '}
+            , choose <strong>Install Pybricks firmware</strong> in its menu, and pick{' '}
             <strong>MINDSTORMS EV3</strong>.
           </div>
         </li>
@@ -108,10 +108,9 @@ export function PybricksInstallEv3() {
           ever freezes, hold the back and centre buttons for a few seconds to restart it.
         </li>
         <li>
-          Want LEGO’s firmware back? The tools menu’s{' '}
-          <strong>Restore official LEGO firmware</strong> works the same way and asks which version
-          (1.09H, 1.09E or MakeCode). To use ev3dev again, restore LEGO’s firmware first, then put
-          the card back in.
+          Want LEGO’s firmware back? The menu’s <strong>Restore LEGO® firmware</strong> works the
+          same way and asks which version (1.09H, 1.09E or MakeCode). To use ev3dev again, restore
+          LEGO’s firmware first, then put the card back in.
         </li>
         <li>
           Until MatPilot can program the EV3, Pybricks Code (
