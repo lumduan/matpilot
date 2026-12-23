@@ -782,8 +782,8 @@ sensor at its front**.
   on two pins, one above the other, and touching nothing else; the button ahead of the claw's
   fingers in the claw motor's whole turn; and the robot still stands on its wheels and ball caster,
   and stops at the drive base's own rate without tipping.
-- **What it cannot feel:** something lower than about 80 mm, or a wall met by a shoulder, as in a
-  corner. The levels say so, and use "the robot is stuck" beside it.
+- **What it cannot feel:** something lower than about 80 mm, or a wall met by a front corner of its
+  outline, as in a corner. The levels say so, and use "the robot is stuck" beside it.
 - **Not checked on a real robot** (`docs/compatibility.md`, checks 84 to 87).
 
 ### As built: project 6's levels (2026-12-23)
@@ -808,9 +808,12 @@ both, as real robots differ in how much of each they use.
   the Mats page and on the real robot the numbers are new each time.
 - **The room** (1100 × 1000 mm, walls all round): 9 × 9 tiles of 100 mm, 81 in all. P6-4's sofa
   (260 × 180 mm, in the middle) covers the middles of six, so 75 count.
-- **"Pressed or stuck".** In a corner the robot's two shoulders touch the walls and the button
-  touches nothing. P6-2 starts the robot facing one: a program that waits for the button only stays
-  there, so "the robot is stuck" is wanted beside it with "or".
+- **"Pressed or stuck".** The simulation stops the robot by its outline seen from above, the box
+  round the model (126 mm wide, 108 mm ahead of the axle). In a corner that box's two front corners
+  touch the walls and the button touches nothing. The real robot is narrower at its front, so there
+  its button may meet a wall first, at a slant (checks 84 to 87). P6-2 starts the robot facing a
+  corner: a program that waits for the button only stays there, so "the robot is stuck" is wanted
+  beside it with "or".
 
 | Level               | Kind      | The mat                                                      | Time  | Best | Goal           | Solution                                                                                                                  |
 | ------------------- | --------- | ------------------------------------------------------------ | ----- | ---- | -------------- | ------------------------------------------------------------------------------------------------------------------------- |

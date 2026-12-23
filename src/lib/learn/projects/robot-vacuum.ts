@@ -114,7 +114,7 @@ const SOFA: Obstacle = {
   heightMm: 120,
 };
 
-/** Facing the corner at 45 degrees: both shoulders touch the walls, and the button nothing. */
+/** Facing the corner at 45 degrees: the outline's front corners touch the walls, and the button nothing. */
 const FACING_THE_CORNER = { xMm: 400, yMm: 400, headingDeg: 225 };
 /** In the bottom-left corner, on the first column of tiles, looking up it. */
 const IN_THE_CORNER = { xMm: 150, yMm: 130, headingDeg: 90 };
@@ -199,7 +199,7 @@ const levels: readonly Level[] = [
     kind: 'build',
     robot: 'bumper',
     story:
-      'A room with 81 dusty tiles. The robot cleans the tiles it drives over, but it does not know the room. So trust to luck: bump, back off, turn somewhere new, and go on. Watch out for the corner: driven straight into it, the robot’s two shoulders touch the walls and the button touches nothing. Your dice are thrown the same way in every run here, so the same program always cleans the same tiles.',
+      'A room with 81 dusty tiles. The robot cleans the tiles it drives over, but it does not know the room. So trust to luck: bump, back off, turn somewhere new, and go on. Watch out for the corner: driven straight into it, the two front corners of the robot’s outline touch the walls and the button touches nothing. Your dice are thrown the same way in every run here, so the same program always cleans the same tiles.',
     goal: 'Clean at least 60 of the 81 tiles in 2 minutes.',
     scene: room(),
     start: FACING_THE_CORNER,
