@@ -789,15 +789,15 @@ def learn_map_picture(page, pictures, base):
 
 
 def learn_projects_picture(page, pictures, base):
-    """The Learn map's Projects part (ADR 0033 D1): projects 1 to 5, each with its five levels,
+    """The Learn map's Projects part (ADR 0033 D1): every project with its levels,
     nothing played yet, its own Start and About this project; the marks are on project 1's."""
     page.go(f"{base}/learn")
     page.eval("localStorage.clear()")
     page.go(f"{base}/learn")
     page.until(f"!!{by_testid('learn-projects')} && !!{by_testid('learn-project-continue-lane-keeping')}")
     page.eval(f"{by_testid('learn-projects')}.scrollIntoView({{ block: 'start' }})")
-    # The levels' pictures load lazily, so the rows far below the window (project 5's, since
-    # 2026-12-22) would be blank: load every one of them before the picture is taken.
+    # The levels' pictures load lazily, so the rows far below the window (the last projects'
+    # rows) would be blank: load every one of them before the picture is taken.
     page.eval(f"""Promise.all([...{by_testid('learn-projects')}.querySelectorAll('img')].map((img) => {{
       img.loading = 'eager';
       return img.complete && img.naturalWidth > 0 ? null
