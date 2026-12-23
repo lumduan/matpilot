@@ -133,7 +133,10 @@ entry in [NOTICE](NOTICE).
     time" in `tasks.ts` (ADR 0025: a program that uses it, or a robot's
     in a team, runs with `run_task`, its Python made async by `async-python.ts`, whose list of the
     calls that give something to await is cited there: a new block that calls another Pybricks
-    method that waits must be checked against it), the Messages blocks in `messages.ts` (ADR 0026
+    method that waits must be checked against it; a place cut short stops the motors its blocks
+    use and those the blocks of your own it calls command, `movesOfCalls` in
+    `generator-context.ts`, so a new block that only sets a motor's or the robot's speed passes
+    `'settings'` to `portDevice` or `robotName`), the Messages blocks in `messages.ts` (ADR 0026
     D3: Pybricks' `BLERadio`, robot A's or B's channels from `GenerateOptions.radio`), the "Where am I" blocks in
     `navigator.ts` (ADR 0027 step 17b: `navigator()`, a task beside `main()` as a "when" block is,
     adds the wheels' distance along the gyro's heading and puts x or y right at the "a line at"

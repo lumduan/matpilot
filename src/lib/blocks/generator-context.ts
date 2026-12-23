@@ -146,6 +146,23 @@ export interface PortUse {
   readonly blockId: string;
 }
 
+/**
+ * What blocks command to move, turn or stop: the drive base, motors by port, and motors of the
+ * "set up" block. Not what they only read (a motor's position) or only set a speed for.
+ */
+export interface Moves {
+  readonly robot: boolean;
+  readonly motorPorts: readonly PortName[];
+  /** Their Python names, as the file of those blocks writes them. */
+  readonly setUpMotors: readonly string[];
+}
+
+/**
+ * What the blocks inside each "define" block move themselves, and the blocks of your own they
+ * call (define blocks' ids), by the define block's id (./functions.ts).
+ */
+export type FunctionMoves = ReadonlyMap<string, Moves & { readonly calls: readonly string[] }>;
+
 export interface Needs {
   /** `from <module> import <names>` lines. */
   readonly from: Map<string, Set<string>>;
@@ -164,6 +181,22 @@ export interface Needs {
    * its settings (see `robotName`), which ./tasks.ts does not count as moving the robot.
    */
   readonly robotMoves: string[];
+  /**
+   * The motors (by port) and the drive base each block commands, in generation order: see `Moves`.
+   * `robotMoves` also has "the robot is stuck", which only asks (./tasks.ts, D3).
+   */
+  readonly commands: (PortName | typeof ROBOT.robot)[];
+  /** Every block of your own that is called, by its define block's id, in generation order. */
+  readonly calls: string[];
+  /** What each function's own blocks move, noted as each is made (./generator.ts). */
+  readonly functionMoves: Map<string, Moves & { readonly calls: readonly string[] }>;
+  /**
+   * The same, whole, from the generation before this one; `null` in the first. A place of "at the
+   * same time" is often made before the functions it calls, and in another tab.
+   */
+  readonly knownMoves: FunctionMoves | null;
+  /** A place that may be cut short asked for `knownMoves` and there were none yet. */
+  movesWanted: boolean;
   /** Helper functions by name, in the order first needed. */
   readonly helpers: Map<string, string>;
   /** Blocks that use the controller. */
@@ -232,7 +265,7 @@ export interface Needs {
 
 let needs: Needs | null = null;
 
-export function beginNeeds(): Needs {
+export function beginNeeds(knownMoves: FunctionMoves | null = null): Needs {
   needs = {
     from: new Map(),
     imports: new Set(),
@@ -242,6 +275,11 @@ export function beginNeeds(): Needs {
     speeds: new Set(),
     robotUses: [],
     robotMoves: [],
+    commands: [],
+    calls: [],
+    functionMoves: new Map(),
+    knownMoves,
+    movesWanted: false,
     helpers: new Map(),
     controllerUses: [],
     controllerChoices: [],
@@ -295,6 +333,8 @@ export interface UsageMark {
   readonly ports: number;
   readonly robot: number;
   readonly robotMoves: number;
+  readonly commands: number;
+  readonly calls: number;
 }
 
 /** Where the lists of what blocks use stand now, to see what the blocks made after it use. */
@@ -303,19 +343,23 @@ export function usageMark(): UsageMark {
     ports: needs?.portUses.length ?? 0,
     robot: needs?.robotUses.length ?? 0,
     robotMoves: needs?.robotMoves.length ?? 0,
+    commands: needs?.commands.length ?? 0,
+    calls: needs?.calls.length ?? 0,
   };
 }
 
 /**
- * The motors (by port), whether the drive base was used, and whether it was commanded (started,
- * driven, turned or stopped, not only its settings changed), by the blocks made since `mark`.
+ * The motors (by port), whether the drive base was used, whether it was commanded (started,
+ * driven, turned or stopped, not only its settings changed), and the blocks of your own called,
+ * by the blocks made since `mark`.
  */
 export function usedSince(mark: UsageMark): {
   readonly motorPorts: readonly PortName[];
   readonly robot: boolean;
   readonly robotMoves: boolean;
+  readonly calls: readonly string[];
 } {
-  if (!needs) return { motorPorts: [], robot: false, robotMoves: false };
+  if (!needs) return { motorPorts: [], robot: false, robotMoves: false, calls: [] };
   const motorPorts = [
     ...new Set(
       needs.portUses
@@ -328,7 +372,52 @@ export function usedSince(mark: UsageMark): {
     motorPorts,
     robot: needs.robotUses.length > mark.robot,
     robotMoves: needs.robotMoves.length > mark.robotMoves,
+    calls: [...new Set(needs.calls.slice(mark.calls))],
   };
+}
+
+/** A block of your own is called: `id` is its define block's. */
+export function noteCall(id: string): void {
+  needs?.calls.push(id);
+}
+
+/** Notes what the blocks inside a define block move themselves: the blocks made since `mark`. */
+export function noteFunctionMoves(
+  id: string,
+  mark: UsageMark,
+  setUpMotors: readonly string[],
+): void {
+  if (!needs) return;
+  const commands = new Set(needs.commands.slice(mark.commands));
+  needs.functionMoves.set(id, {
+    robot: commands.delete(ROBOT.robot),
+    motorPorts: [...commands] as PortName[],
+    setUpMotors,
+    calls: usedSince(mark).calls,
+  });
+}
+
+/**
+ * What the blocks of your own in `calls` move, each with every block of your own it calls in its
+ * turn, in any tab (one that calls itself is looked at once). In a program's first generation
+ * this is not known yet: it says nothing moves and asks for a second (./generator.ts).
+ */
+export function movesOfCalls(calls: readonly string[]): Moves {
+  const reached = new Set(calls);
+  if (needs && !needs.knownMoves && reached.size > 0) needs.movesWanted = true;
+  let robot = false;
+  const motorPorts = new Set<PortName>();
+  const setUpMotors = new Set<string>();
+  // A Set gives what is added while it is gone through, so this reaches every call's calls.
+  for (const id of reached) {
+    const moves = needs?.knownMoves?.get(id);
+    if (!moves) continue;
+    robot ||= moves.robot;
+    for (const port of moves.motorPorts) motorPorts.add(port);
+    for (const motor of moves.setUpMotors) setUpMotors.add(motor);
+    for (const call of moves.calls) reached.add(call);
+  }
+  return { robot, motorPorts: [...motorPorts], setUpMotors: [...setUpMotors] };
 }
 
 export function endNeeds(): void {
@@ -378,20 +467,40 @@ export function timerName(): string {
   return 'timer';
 }
 
-/** A device the block uses on `port`; returns its Python name. */
-export function portDeviceAt(block: Blockly.Block, port: PortName, kind: PortDeviceKind): string {
+/**
+ * How a block uses a motor or the drive base: `'settings'` when it only changes a speed or other
+ * setting, `'moves'` when it commands it or might, the default. A value block only reads it.
+ */
+export type MotionUse = 'moves' | 'settings';
+
+const commands = (block: Blockly.Block, use: MotionUse) =>
+  use === 'moves' && !block.outputConnection;
+
+/** A device the block uses on `port`; returns its Python name. `use` is for a motor. */
+export function portDeviceAt(
+  block: Blockly.Block,
+  port: PortName,
+  kind: PortDeviceKind,
+  use: MotionUse = 'moves',
+): string {
   needs?.portUses.push({ port, kind, blockId: block.id });
+  if (kind === 'Motor' && commands(block, use)) needs?.commands.push(port);
   return portDeviceName(kind, port);
 }
 
 /** A device the block uses by the port in its field; returns its Python name. */
-export function portDevice(block: Blockly.Block, field: string, kind: PortDeviceKind): string {
-  return portDeviceAt(block, block.getFieldValue(field) as PortName, kind);
+export function portDevice(
+  block: Blockly.Block,
+  field: string,
+  kind: PortDeviceKind,
+  use: MotionUse = 'moves',
+): string {
+  return portDeviceAt(block, block.getFieldValue(field) as PortName, kind, use);
 }
 
 /** The speed variable of the motor on `port`; registers the motor too. */
 export function motorSpeedAt(block: Blockly.Block, port: PortName): string {
-  portDeviceAt(block, port, 'Motor');
+  portDeviceAt(block, port, 'Motor', 'settings');
   needs?.speeds.add(port);
   return needs?.qualifySetup ? `${SETUP_MODULE}.${motorSpeedName(port)}` : motorSpeedName(port);
 }
@@ -413,9 +522,10 @@ export function motorSpeed(block: Blockly.Block, field: string): string {
  * and stops no move; the facts are cited in ./tasks.ts), and `'moves'` for every block that
  * commands it or might, the default.
  */
-export function robotName(block: Blockly.Block, use: 'moves' | 'settings' = 'moves'): string {
+export function robotName(block: Blockly.Block, use: MotionUse = 'moves'): string {
   needs?.robotUses.push(block.id);
   if (use === 'moves') needs?.robotMoves.push(block.id);
+  if (commands(block, use)) needs?.commands.push(ROBOT.robot);
   return ROBOT.robot;
 }
 
