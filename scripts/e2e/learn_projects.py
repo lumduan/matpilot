@@ -36,6 +36,11 @@ Chromium:
   What you need saying one SPIKE Prime robot is enough, and three of its two-robot levels passing in
   the page with robot B's own program: P5-1 on both versions (waiting for the bus's "clear"), P5-3
   on both (the rule at the stop line, within 8 s) and P5-4 on all three (a tie settled);
+- project 6, "The robot vacuum" (ADR 0033, "As built: project 6's levels"): its row after project
+  5's with "P6", "0 of 5" and its five levels' pictures, its page with its four parts and Start,
+  What you need saying one SPIKE Prime robot is enough, P6-1's solution passing on all three mats
+  (the touch sensor finds the cupboard), and P6-2's (by chance, its random numbers the same in
+  every run): the floor's count starts at 0 of 81 and ends with the check's own number;
 - the same pages in Thai, and at a phone's width nothing scrolls sideways; no page errors.
 
 Usage: learn_projects.py http://127.0.0.1:3399   (CHROME names the browser; E2E_PORT, E2E_SHOTS)
@@ -61,6 +66,7 @@ LEVELS_2 = [f"cruise-{n}" for n in range(1, 6)]
 LEVELS_3 = [f"tunnel-{n}" for n in range(1, 6)]
 LEVELS_4 = [f"shelf-{n}" for n in range(1, 6)]
 LEVELS_5 = [f"crossing-{n}" for n in range(1, 6)]
+LEVELS_6 = [f"vacuum-{n}" for n in range(1, 6)]
 results = []
 
 
@@ -267,6 +273,39 @@ def solution_p5_4():
     return program_of(UNTIL_RED, send("crossing"), pause, if_crossing_wait(), forward(420), send("clear"), forward(450))
 
 
+def chained(blocks):
+    """`blocks` one under another, as the first one's state."""
+    first = None
+    for block in reversed(blocks):
+        first = {**block, **({"next": {"block": first}} if first else {})}
+    return first
+
+
+PRESSED = {"type": "mp_sensor_pressed", "fields": {"PORT": "F"}}
+
+
+def bump_and_back(until):
+    """start moving forward; wait until `until`; stop moving; move backward for 40 mm."""
+    return [{"type": "mp_move_start", "fields": {"DIRECTION": "FORWARD"}},
+            {"type": "mp_wait_until", "inputs": {"CONDITION": {"block": until}}},
+            {"type": "mp_move_stop"},
+            {"type": "mp_move", "fields": {"DIRECTION": "BACKWARD", "UNIT": "MM"}, "inputs": {"AMOUNT": num(40)}}]
+
+
+def solution_p6_1():
+    """P6-1's: drive until the touch sensor is pressed, stop, and back off 40 mm."""
+    return program_of(*bump_and_back(PRESSED))
+
+
+def solution_p6_2():
+    """P6-2's: forever, drive until pressed or stuck, back off, and turn a random 90 to 270 degrees."""
+    either = {"type": "logic_operation", "fields": {"OP": "OR"},
+              "inputs": {"A": {"block": PRESSED}, "B": {"block": {"type": "mp_move_stalled"}}}}
+    somewhere = {"type": "mp_move_turn",
+                 "inputs": {"ANGLE": {**num(90), "block": {"type": "math_random_int", "inputs": {"FROM": num(90), "TO": num(270)}}}}}
+    return program_of({"type": "mp_forever", "inputs": {"DO": {"block": chained([*bump_and_back(either), somewhere])}}})
+
+
 def fresh(page, locale="en", progress=None):
     # As the site keeps a program now: without this mark it is from before the colour sensors
     # changed ports, and the page changes its C and D (src/lib/learn/old-ports.ts).
@@ -404,6 +443,25 @@ def map_part(page):
           and page.eval(f"{T('learn-project-continue-robots-that-talk')}.getAttribute('href')") == "/learn/crossing-1")
     check("project 5's About this project opens its page",
           page.eval(f"{T('learn-project-about-robots-that-talk')}.getAttribute('href')") == "/learn/projects/robots-that-talk")
+    row6 = T("learn-project-robot-vacuum")
+    check("project 6's row comes after project 5's",
+          page.eval(f"!!({row5}.compareDocumentPosition({row6}) & Node.DOCUMENT_POSITION_FOLLOWING)"))
+    check("project 6's row: P6, its title, 0 of 5",
+          text(page, f"{row6}.querySelector('.learn-project-number')") == "P6"
+          and "The robot vacuum" in text(page, f"{row6}.querySelector('h3')")
+          and "0 of 5" in text(page, f"{row6}.querySelector('.learn-unit-progress')"))
+    bubbles6 = page.eval(f"[...{row6}.querySelectorAll('[data-testid^=learn-bubble-]')].map((a) => a.dataset.testid.slice(13))")
+    check("project 6's five levels, in order", bubbles6 == LEVELS_6, bubbles6)
+    numbers6 = page.eval(f"[...{row6}.querySelectorAll('.learn-bubble-number')].map((n) => n.textContent)")
+    check("numbered P6-1 to P6-5", numbers6 == [f"P6-{n}" for n in range(1, 6)], numbers6)
+    pictures6 = page.eval(f"""Promise.all([...{row6}.querySelectorAll('img.learn-thumb-picture')].map((img) =>
+      fetch(img.getAttribute('src')).then((r) => r.ok && (r.headers.get('content-type') || '').startsWith('image/'))))""")
+    check("each of project 6's levels has its picture", len(pictures6) == 5 and all(pictures6), pictures6)
+    check("project 6's own Start opens P6-1",
+          text(page, T("learn-project-continue-robot-vacuum")).strip() == "Start"
+          and page.eval(f"{T('learn-project-continue-robot-vacuum')}.getAttribute('href')") == "/learn/vacuum-1")
+    check("project 6's About this project opens its page",
+          page.eval(f"{T('learn-project-about-robot-vacuum')}.getAttribute('href')") == "/learn/projects/robot-vacuum")
     page.eval(f"{T('learn-projects')}.scrollIntoView({{ block: 'start' }})")
     page.wait(0.5)
     shot(page, "map-projects")
@@ -488,6 +546,22 @@ def project_pages(page):
     check("project 5's levels are there", page.eval("document.querySelectorAll('[data-testid^=learn-bubble-crossing-]').length") == 5)
     video_link_greyed(page, "project 5's page")
     shot(page, "project-5-page")
+    page.go(f"{BASE}/learn/projects")
+    page.until(f"!!{T('learn-projects-page')} && !!{T('learn-project-robot-vacuum')}", timeout=30)
+    check("/learn/projects lists project 6", "The robot vacuum" in text(page, T("learn-project-robot-vacuum")))
+    page.go(f"{BASE}/learn/projects/robot-vacuum")
+    page.until(f"!!{T('learn-project-page')} && !!{T('learn-project-continue')}", timeout=30)
+    page.wait(0.5)
+    headings = page.eval("[...document.querySelectorAll('.learn-project-part h2')].map((h) => h.textContent)")
+    check("project 6's page has its four parts, then the levels",
+          headings == ["The real thing", "What you will program", "What you need", "For parents and teachers", "The levels"],
+          headings)
+    need = text(page, "document.querySelectorAll('.learn-project-part')[2]") or ""
+    check("project 6's What you need says one SPIKE Prime robot is enough", "one LEGO® SPIKE Prime robot is enough" in need, need)
+    check("project 6's Start opens P6-1", page.eval(f"{T('learn-project-continue')}.getAttribute('href')") == "/learn/vacuum-1")
+    check("project 6's levels are there", page.eval("document.querySelectorAll('[data-testid^=learn-bubble-vacuum-]').length") == 5)
+    video_link_greyed(page, "project 6's page")
+    shot(page, "project-6-page")
 
 
 def video_link_greyed(page, where):
@@ -621,6 +695,31 @@ def project_5_levels(page):
     shot(page, "level-p5-4")
 
 
+def project_6_levels(page):
+    # The touch sensor finds the cupboard, wherever it stands: three mats.
+    run_level(page, "vacuum-1", solution_p6_1(), "P6-1 (the cupboard found by touch, on all three mats)")
+    line = text(page, "document.querySelector('.learn-unit')") or ""
+    check("P6-1's place line says Project 6 · The robot vacuum", line.startswith("Project 6 · The robot vacuum"), line)
+    check("its number is P6-1", text(page, "document.querySelector('.learn-number')") == "P6-1")
+    check("P6-1's top bar goes back to project 6's page",
+          page.eval(f"{T('learn-map-link')}.getAttribute('href')") == "/learn/projects/robot-vacuum")
+    check("no floor to clean, no count of tiles", page.eval(f"!{T('learn-clean')}"))
+    shot(page, "level-p6-1")
+    # The dust: none cleaned before the run but the tile the robot stands on, or none at all.
+    fresh(page)
+    page.go(f"{BASE}/learn/vacuum-2")
+    page.until(f"{T('mat-3d')}?.dataset.status === 'ready'", timeout=120)
+    page.wait(1.0)
+    before = text(page, T("learn-clean")) or ""
+    check("P6-2 counts its floor's tiles before a run", before.startswith("Clean: ") and before.endswith(" of 81 tiles"), before)
+    shot(page, "level-p6-2-dusty")
+    result = run_level(page, "vacuum-2", solution_p6_2(), "P6-2 (by chance, the same dice in every run)")
+    after = text(page, T("learn-clean")) or ""
+    done = [int(word) for word in after.split() if word.isdigit()]
+    check("P6-2's count ends at the check's own number", len(done) == 2 and done[0] >= 60 and str(done[0]) in result, (after, result))
+    shot(page, "level-p6-2")
+
+
 def thai_and_phone(page):
     for width, height in ((1280, 800), (390, 844)):
         page.send("Emulation.setDeviceMetricsOverride", {"width": width, "height": height, "deviceScaleFactor": 1, "mobile": width < 600})
@@ -643,6 +742,8 @@ def thai_and_phone(page):
                 check("th: project 4's title is in Thai", "หุ่นยนต์ในคลังสินค้า" in title4, title4)
                 title5 = text(page, f"{T('learn-project-robots-that-talk')}.querySelector('h3')") or ""
                 check("th: project 5's title is in Thai", "หุ่นยนต์คุยกัน" in title5, title5)
+                title6 = text(page, f"{T('learn-project-robot-vacuum')}.querySelector('h3')") or ""
+                check("th: project 6's title is in Thai", "หุ่นยนต์ดูดฝุ่น" in title6, title6)
                 check("th: the Projects part's heading is in Thai", text(page, "document.querySelector('#learn-projects-title')") == "โปรเจกต์")
                 page.eval(f"{T('learn-projects')}.scrollIntoView({{ block: 'start' }})")
                 page.wait(0.4)
@@ -673,6 +774,7 @@ def main():
         project_3_levels(page)
         project_4_levels(page)
         project_5_levels(page)
+        project_6_levels(page)
         thai_and_phone(page)
         errors = page.errors()
         check("no page errors", not errors, "; ".join(errors[:5]))

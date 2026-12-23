@@ -404,11 +404,16 @@ export default function LearnDocs() {
           crossing with a building on every corner, where neither robot can see the other: robot B,
           a bus on the screen, and your robot say “crossing” and “clear” to each other with unit
           15’s messages, obey one rule about who goes first, and settle a tie, when both say it at
-          the same moment.
+          the same moment. Project 6,{' '}
+          <Link href="/learn/projects/robot-vacuum">The robot vacuum</Link>, cleans a floor of tiles
+          with a touch sensor on the robot’s front for a bumper (one more build step): by chance,
+          turning somewhere new at every bump, then row by row, and then with both, because there is
+          a sofa in the way. The dust goes as the robot drives over it, and a count under the view
+          says how many tiles are clean.
         </p>
         <Shot
           name="learn-projects"
-          alt="The Projects part of the Learn page: project 1, Staying in the lane, project 2, Don’t hit the car ahead, project 3, Where am I?, project 4, Warehouse robots, and project 5, Robots that talk, each with its five levels as pictures, how many are passed, its own Start, and About this project."
+          alt="The Projects part of the Learn page: project 1, Staying in the lane, project 2, Don’t hit the car ahead, project 3, Where am I?, project 4, Warehouse robots, project 5, Robots that talk, and project 6, The robot vacuum, each with its five levels as pictures, how many are passed, its own Start, and About this project."
           marks={[
             {
               at: 'project',
@@ -451,7 +456,8 @@ export default function LearnDocs() {
             with a line of tape. In project 4, set out an aisle with tape and boxes, and see where
             your robot puts the shelf with its floor code and without it. In project 5 you play
             robot B: a red paper card under your robot’s colour sensor means “robot B is crossing”,
-            and a green one slid on top means “clear”.
+            and a green one slid on top means “clear”. In project 6, tape a pen to the robot’s back
+            and let it draw where it has been, once by chance and once row by row.
           </li>
         </ul>
       </section>

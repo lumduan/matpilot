@@ -297,7 +297,9 @@ entry in [NOTICE](NOTICE).
     `parking-build.test.ts` keeps equal to claw-bot.ldr plus its last step; project 2's say
     `robot: 'cruise'`, the same robot with the distance sensor at its front on F, looking forward
     from the claw motor's left side, `fixtures/claw-bot-cruise.ldr`, which `cruise-build.test.ts`
-    keeps equal to claw-bot.ldr plus its last step, the claw out of its view), the run's input (`run-input.ts`), a level with two robots (`partner`, ADR 0026: `team.ts` makes each robot's Python, with run_task and its radio channels, `check.ts`'s checkTeamRun checks the team's run, the page runs both in one worker, `runTeamOnMat` in `src/lib/sim/run.ts`, and the 3D view draws both, `partners` in `view3d.ts`), the goals
+    keeps equal to claw-bot.ldr plus its last step, the claw out of its view; project 6's say
+    `robot: 'bumper'`, the same robot with a touch sensor there on F, its button the robot's front,
+    `fixtures/claw-bot-bumper.ldr`, checked by `bumper-build.test.ts`), the run's input (`run-input.ts`: its `LEVEL_SEED` makes "random integer" the same in every run of a level), a level with two robots (`partner`, ADR 0026: `team.ts` makes each robot's Python, with run_task and its radio channels, `check.ts`'s checkTeamRun checks the team's run, the page runs both in one worker, `runTeamOnMat` in `src/lib/sim/run.ts`, and the 3D view draws both, `partners` in `view3d.ts`), the goals
     checked from the run and the program's blocks (`check.ts`, `program.ts`), and progress in
     this browser (`progress.ts`), a level's program handed to the Blocks page to run on the
     real robot (`to-blocks.ts`), and the blocks a level gives, which its Python may become when
@@ -376,7 +378,10 @@ entry in [NOTICE](NOTICE).
     (`robots-that-talk.ts`, levels `crossing-1` to `crossing-5`, the claw robot as it is, one
     robot only) has robot B, the bus, as a `partner` whose program is done, the same in every
     level and counted in each best, and unit 15's messages at a crossing; its real part is a red
-    and a green paper card. `LEVELS` stays the course's (the
+    and a green paper card; project 6
+    (`robot-vacuum.ts`, levels `vacuum-1` to `vacuum-5`, on the bumper robot) has a floor of tiles
+    (`Scene.tiles`, `tiles.ts`), the goal `clean` that counts them, and dust that goes as the run
+    plays (`dust-picture.ts`, an overlay of the 3D view). `LEVELS` stays the course's (the
     README's counts, the map's Start and Carry on, the units' certificates); a project has its own
     Start, "x of 5" and certificate. A project is listed only with its levels; a project's address
     and its levels' ids never change once a video's description carries them, and no level is
