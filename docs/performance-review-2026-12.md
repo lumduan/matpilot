@@ -93,3 +93,46 @@ Checked afterwards:
   browser parsing the page's 2.5 MB of JavaScript and laying the page out. The next step would be
   loading less JavaScript before the blocks appear, which needs its own look at what the page
   loads first.
+
+## 2026-12-23: the robot in one file
+
+A later review (2026-12-14, items P1 and P8) found that a level's page asked the site for its robot
+in 266 files, and asked about each again on every visit; the 262 LDraw part files among them went
+out uncompressed. Since this change:
+
+- each course robot is one file with its 3D drawing already packed
+  (`src/lib/learn/robot-pack.ts`, [ADR 0022](adr/0022-learn-course.md) D5);
+- the LDraw part files are sent as text, so Cloudflare compresses them: 8.1 MB for the whole
+  library, about 1.8 MB compressed ([ADR 0032](adr/0032-cloudflare-pages.md) D3);
+- three.js is asked for as a level opens, not only once its robot is there.
+
+Measured with `scripts/perf/level_opens.py` on `/learn/claw-1`, before on the dev site and after on
+the pull request's preview, in turns, from the same machine as above (no GPU, and busy with other
+work). Seconds from opening the page, the median and (lowest to highest); 5 runs each, 3 with the
+slow computer:
+
+| Connection and computer         | Visit  | Robot's files here: before | after               | Robot drawn: before | after               |
+| ------------------------------- | ------ | -------------------------- | ------------------- | ------------------- | ------------------- |
+| Fast                            | first  | 5.4 (4.5 to 6.2)           | 3.6 (3.5 to 5.2)    | 11.1 (10.3 to 12.0) | 9.9 (9.7 to 11.2)   |
+| Fast                            | second | 2.8 (2.6 to 3.0)           | 1.1 (1.0 to 1.2)    | 7.9 (7.7 to 8.3)    | 7.0 (6.2 to 7.5)    |
+| 1.6 Mbit/s, 150 ms a round trip | first  | 18.6 (18.5 to 18.8)        | 9.3 (9.2 to 9.4)    | 24.5 (21.9 to 24.9) | 14.8 (14.7 to 15.2) |
+| 1.6 Mbit/s, 150 ms a round trip | second | 5.1 (5.1 to 5.6)           | 1.3 (1.3 to 1.5)    | 10.2 (10.0 to 10.8) | 7.1 (6.7 to 8.1)    |
+| The same, CPU 4× slower         | first  | 21.5 (20.9 to 21.7)        | 11.2 (11.1 to 11.7) | 32.4 (31.6 to 32.8) | 21.8 (20.1 to 24.4) |
+| The same, CPU 4× slower         | second | 9.3 (9.0 to 9.9)           | 3.4 (2.9 to 3.5)    | 19.6 (16.8 to 20.1) | 15.4 (14.1 to 16.2) |
+
+| Until the robot is drawn   | Before        | After        |
+| -------------------------- | ------------- | ------------ |
+| First visit, all requests  | 352, 2,765 kB | 89, 1,680 kB |
+| First visit, the robot's   | 266, 1,228 kB | 2, 145 kB    |
+| Second visit, all requests | 351, 256 kB   | 88, 20 kB    |
+| Second visit, the robot's  | 266, 230 kB   | 2, 2 kB      |
+
+On a fast connection the first visit's gain (1.2 s) is within the runs' spread; there most of the
+time is drawing, which this machine does in software. The offline copy grows from 51.7 to 54.2 MB
+on the device, for the three robots' files.
+
+Looked at and left as it is (P4): each Run still makes the 3D view again, twice, once as the last
+run is put away and once for the new one. The robot's model is kept, so neither "Drawing…" nor the
+files come back, but the page is held each time: 0.3 to 0.6 s, and once 2.4 and once 3.6 s, in two
+Runs before this change and two after, most of it waiting for the software renderer. One view kept for the page would need `createRunView`
+taken apart into what stays (the mat, the robot) and what a run changes.

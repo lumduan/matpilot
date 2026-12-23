@@ -132,7 +132,8 @@ today. ➡️ As built (step 2): from `docker/security-headers.conf` itself, whi
   colours (`/vendor/ldraw/library/*`, `/vendor/ldraw/LDConfig.ldr`; `LDRAW_TEXT_PATHS` in
   `headers.ts`). Pages does not know `.dat` and `.ldr` and sent them as
   `application/octet-stream`, which Cloudflare does not compress. Its documentation now says that
-  "headers defined in the `_headers` file override what Cloudflare ordinarily sends". Every other
+  "headers defined in the `_headers` file override what Cloudflare ordinarily sends", and on the
+  pull request's preview `45601.dat` came as text, 534 bytes for its 1,506. Every other
   header is as before, `nosniff` among them; nginx sends the same type.
 
 The file is left out of the offline copy, since Pages never serves it. A unit test keeps `_headers` equal to the policy, and `scripts/verify-export.mjs` refuses a build
