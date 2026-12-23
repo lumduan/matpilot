@@ -29,6 +29,7 @@ const ROBOTS = {
   claw: loadRobot('claw'),
   parking: loadRobot('parking'),
   cruise: loadRobot('cruise'),
+  bumper: loadRobot('bumper'),
 };
 
 const opened: Blockly.Workspace[] = [];

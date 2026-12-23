@@ -39,6 +39,11 @@ describe('levelIdea', () => {
     expect(levelIdea(byId('crossing-1'))).toBe('messages');
     expect(levelIdea(byId('crossing-2'))).toBe('messages');
     expect(levelIdea(byId('crossing-4'))).toBe('messages');
+    // Project 6: the bumper, luck, rows with a block of your own, and luck again.
+    expect(levelIdea(byId('vacuum-1'))).toBe('touch sensor');
+    expect(levelIdea(byId('vacuum-2'))).toBe('chance');
+    expect(levelIdea(byId('vacuum-3'))).toBe('my block');
+    expect(levelIdea(byId('vacuum-4'))).toBe('chance');
   });
 });
 

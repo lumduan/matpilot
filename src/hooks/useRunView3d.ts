@@ -16,7 +16,9 @@ import type {
 } from '@/lib/ldraw/view3d';
 import { view3dFailure, type View3dFailure } from '@/lib/ldraw/view-error';
 import type { Scene, Zone } from '@/lib/learn/scene';
+import { dustPicture } from '@/lib/learn/dust-picture';
 import { visitedPicture } from '@/lib/learn/scene-picture';
+import { cleaningOf } from '@/lib/learn/tiles';
 import { solidsOfMat, type Mat } from '@/lib/mats/mat';
 import type { RobotProfile } from '@/lib/robots/profile';
 import { footprint } from '@/lib/robots/shape';
@@ -45,6 +47,8 @@ export interface LearnView {
    * faded and ticked as the run visits it (`visited`).
    */
   readonly flags?: { readonly scene: Scene; readonly zones: readonly Zone[] };
+  /** A mat with a floor of tiles to clean (project 6): dusty until the robot has been there. */
+  readonly floor?: Scene;
 }
 
 /** Each flag's faded picture, laid over it; none where the browser cannot draw them. */
@@ -58,6 +62,32 @@ function flagOverlays(flags: LearnView['flags']): MatOverlay[] {
       heightMm: zone.heightMm,
       picture: visitedPicture(flags.scene, zone),
     }));
+  } catch {
+    return [];
+  }
+}
+
+/** The dust on the floor as the run cleans it, painted for the time `now` gives; none likewise. */
+function dustOverlay(
+  scene: Scene | undefined,
+  frames: readonly Frame[],
+  now: () => number,
+): MatOverlay[] {
+  const cleaning = scene ? cleaningOf(scene, frames) : null;
+  if (!cleaning) return [];
+  try {
+    const { floor } = cleaning;
+    const dust = dustPicture(cleaning);
+    return [
+      {
+        xMm: floor.xMm,
+        yMm: floor.yMm,
+        widthMm: floor.columns * floor.sizeMm,
+        heightMm: floor.rows * floor.sizeMm,
+        picture: dust.canvas,
+        repaint: () => dust.paint(now()),
+      },
+    ];
   } catch {
     return [];
   }
@@ -130,6 +160,10 @@ export function useRunView3d(
 ) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const viewRef = useRef<RunView | null>(null);
+  /** The time the view shows, for the dust; and how many overlays of each kind it has. */
+  const drawnTime = useRef(time);
+  const flagsDrawn = useRef(0);
+  const dustDrawn = useRef(0);
   const [state, setState] = useState<RunView3dState>({ status: 'off' });
   const waitsForBoxes = Boolean(robot?.model) && boxes === undefined;
   // Where the robot thought it was, when its program keeps track (ADR 0027, D5).
@@ -170,6 +204,10 @@ export function useRunView3d(
         })().catch(() => null),
       ]);
       if (!live) return;
+      const flags = flagOverlays(learn?.flags);
+      const dust = dustOverlay(learn?.floor, result.frames, () => drawnTime.current);
+      flagsDrawn.current = flags.length;
+      dustDrawn.current = dust.length;
       view = await createRunView(canvas, {
         mat: { widthMm: mat.widthMm, heightMm: mat.heightMm, walls: mat.walls, picture },
         robot: {
@@ -191,7 +229,7 @@ export function useRunView3d(
           : {}),
         ...(partners.length > 0 ? { partners: partners.length } : {}),
         ...(trace ? { ghost: { marks: trace.fixes.map(({ xMm, yMm }) => ({ xMm, yMm })) } } : {}),
-        ...(learn?.flags ? { overlays: flagOverlays(learn.flags) } : {}),
+        ...(flags.length + dust.length > 0 ? { overlays: [...flags, ...dust] } : {}),
         ...drawing,
       });
       if (!live) {
@@ -244,14 +282,13 @@ export function useRunView3d(
         }
       : null;
     if (pose) {
-      view.show(
-        pose,
-        objectsAt(result.frames, time),
-        partsAt(result.frames, time),
-        others,
-        ghost,
-        visited,
-      );
+      drawnTime.current = time;
+      // The flags by how far each is visited, then the dust, whose picture itself changes.
+      const flags = Array.from({ length: flagsDrawn.current }, (_, i) => visited?.[i] ?? 0);
+      view.show(pose, objectsAt(result.frames, time), partsAt(result.frames, time), others, ghost, [
+        ...flags,
+        ...Array.from({ length: dustDrawn.current }, () => 1),
+      ]);
     }
   }, [time, result, state, partners, trace, visited]);
 

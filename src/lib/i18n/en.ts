@@ -2366,6 +2366,7 @@ export const EN = {
   'own.goal.neverTouch': 'The robots never touch',
   'own.goal.stopGently': 'The robot slows to under {mmS} mm/s before it stops',
   'own.goal.keepGap': 'Robot A follows robot B: never touching it, never more than {limit} behind',
+  'own.goal.clean': 'At least {n} tiles are clean',
   'own.goal.light': 'The light changes at least {times} times',
   'own.goal.facing': 'End facing {way}',
   'own.goal.uses': 'Use the “{name}” block',
@@ -2712,6 +2713,8 @@ export const EN = {
   'idea:controller': 'controller',
   'idea:claw': 'claw',
   'idea:landmark': 'landmark',
+  'idea:chance': 'chance',
+  'idea:touch sensor': 'touch sensor',
   'idea:where am I': 'where am I',
   'idea:variable': 'variable',
   'idea:parking sensor': 'parking sensor',
@@ -2806,6 +2809,8 @@ export const EN = {
   'check.stoppedGently': 'The robot slowed down before it stopped.',
   'check.stoppedHard':
     'The robot stopped hard at {at}, from {n} mm/s: slow down to under {limit} mm/s before it stops.',
+  'check.cleaned': 'The robot cleaned {n} of the {total} tiles.',
+  'check.cleanedOnly': 'The robot cleaned {n} of the {total} tiles: it needs {least}.',
   'check.keptGap':
     'Robot A kept its gap: it never touched robot B, nor fell more than {limit} behind.',
   'check.ranInto': 'Robot A ran into robot B at {at}: slow down sooner as the gap closes.',
@@ -2877,6 +2882,7 @@ export const EN = {
   'level.python': 'Python',
   'level.realRobot': 'On the real robot',
   'level.measure': 'Measure',
+  'level.cleanTiles': 'Clean: {n} of {total} tiles',
   'level.camera.whole': 'Whole mat',
   'level.camera.above': 'From above',
   'level.camera.follow': 'Follow the robot',

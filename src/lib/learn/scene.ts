@@ -87,6 +87,19 @@ export interface Obstacle {
   readonly heightMm: number;
 }
 
+/**
+ * A floor of square tiles for the robot to clean (project 6, ADR 0033), `columns` across and
+ * `rows` up from its bottom-left corner. A `clean` goal counts the tiles cleaned (./tiles.ts); the
+ * page shows them dusty until the robot has been there.
+ */
+export interface TileFloor {
+  readonly xMm: number;
+  readonly yMm: number;
+  readonly columns: number;
+  readonly rows: number;
+  readonly sizeMm: number;
+}
+
 export interface Scene {
   readonly widthMm: number;
   readonly heightMm: number;
@@ -94,6 +107,8 @@ export interface Scene {
   readonly walls: boolean;
   /** Faint lines every 100 mm, to count distances by (for the first units). */
   readonly grid?: boolean;
+  /** Tiles to clean, their edges drawn as faint lines, as the grid's. */
+  readonly tiles?: TileFloor;
   readonly zones: readonly Zone[];
   readonly roads: readonly Road[];
   readonly parcels: readonly Parcel[];
@@ -240,6 +255,21 @@ export function scenePixels(scene: Scene, perMm = 1, faded: ReadonlySet<string> 
       for (let row = along.r0; row <= along.r1; row += 1) {
         for (let col = along.c0; col <= along.c1; col += 1) paint(col, row, GRID_RGB);
       }
+    }
+  }
+  if (scene.tiles) {
+    const { xMm, yMm, columns, rows, sizeMm } = scene.tiles;
+    const line = (x0: number, x1: number, y0: number, y1: number) => {
+      const { c0, c1, r0, r1 } = span(x0, x1, y0, y1);
+      for (let row = r0; row <= r1; row += 1) {
+        for (let col = c0; col <= c1; col += 1) paint(col, row, GRID_RGB);
+      }
+    };
+    for (let k = 0; k <= columns; k += 1) {
+      line(xMm + k * sizeMm - 0.5, xMm + k * sizeMm + 0.5, yMm, yMm + rows * sizeMm);
+    }
+    for (let k = 0; k <= rows; k += 1) {
+      line(xMm, xMm + columns * sizeMm, yMm + k * sizeMm - 0.5, yMm + k * sizeMm + 0.5);
     }
   }
   for (const zone of scene.zones.filter((each) => !each.hidden)) {

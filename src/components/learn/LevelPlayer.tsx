@@ -44,6 +44,7 @@ import { scoreSaid, timeSaid, visitFades, visitReached } from '@/lib/learn/check
 import { plainNamer, say, type Said } from '@/lib/learn/said';
 import { matSheet } from '@/lib/learn/mat-sheet';
 import { zoneAt } from '@/lib/learn/scene';
+import { cleanCount, cleaningOf } from '@/lib/learn/tiles';
 import { fromLearnData } from '@/lib/learn/to-blocks';
 import { Stars } from './Stars';
 import { RecordPanel } from './RecordPanel';
@@ -754,6 +755,12 @@ export function LevelPlayer({
     () => (visits ? visitFades(visits, runTime, runPlaying && !lessMotion) : null),
     [visits, runTime, runPlaying, lessMotion],
   );
+  // A floor of tiles (project 6): how many the run has cleaned so far, by the check's own rule.
+  const { floor } = run.view3d;
+  const cleaning = useMemo(
+    () => (floor && run.shown ? cleaningOf(floor, run.shown.frames) : null),
+    [floor, run.shown],
+  );
   const chimedTo = useRef(runTime);
   useEffect(() => {
     const from = chimedTo.current;
@@ -1127,6 +1134,14 @@ export function LevelPlayer({
             />
           ) : (
             <p className="learn-loading">{words('learn2d.loadingRobot')}</p>
+          )}
+          {cleaning && (
+            <p className="learn-clean" data-testid="learn-clean">
+              {words('level.cleanTiles', {
+                n: cleanCount(cleaning, runTime),
+                total: cleaning.tiles.length,
+              })}
+            </p>
           )}
           {/* Each part of "at the same time", and the program with its "when" blocks (ADR 0025);
               step by step, the run marked for it and its steps (ADR 0028, 18e). */}

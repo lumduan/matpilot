@@ -128,7 +128,7 @@ export function passRun(robot: SimResult, partners: readonly SimResult[] = []): 
 /**
  * The 3D view's look of a version of the mat, as the level page's (src/hooks/useLearn.ts
  * `useLevelRun`): each parcel in its own colour, each block in grey, the town, and the flags to
- * pass, which fade as the robot visits them. No ruler.
+ * pass, which fade as the robot visits them, or the dust it cleans up. No ruler.
  */
 export function passLook(
   level: Level,
@@ -138,6 +138,7 @@ export function passLook(
   readonly props: readonly Prop[];
   readonly snaps: readonly [];
   readonly flags?: { readonly scene: Scene; readonly zones: readonly Zone[] };
+  readonly floor?: Scene;
 } {
   const colours: Record<string, number> = {};
   for (const parcel of trial.scene.parcels) {
@@ -150,6 +151,7 @@ export function passLook(
     props: townProps(trial.scene, trial.start ?? level.start),
     snaps: [],
     ...(zones.length > 0 ? { flags: { scene: trial.scene, zones } } : {}),
+    ...(trial.scene.tiles ? { floor: trial.scene } : {}),
   };
 }
 

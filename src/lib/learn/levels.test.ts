@@ -52,6 +52,7 @@ const ROBOTS = {
   claw: loadRobot('claw'),
   parking: loadRobot('parking'),
   cruise: loadRobot('cruise'),
+  bumper: loadRobot('bumper'),
 };
 const robot = ROBOTS.claw.robot;
 const robotOf = (level: Level) => ROBOTS[level.robot ?? 'claw'];

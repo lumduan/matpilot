@@ -105,7 +105,12 @@ type GoalKind =
    * robot B, and the gap between their outlines is never more than `maxMm` (./check.ts,
    * `widestGap`).
    */
-  | { readonly kind: 'keep-gap'; readonly maxMm: number };
+  | { readonly kind: 'keep-gap'; readonly maxMm: number }
+  /**
+   * At least `tiles` of the floor's tiles are clean at the end (ADR 0033, project 6): the robot
+   * drove over them (./tiles.ts). For a scene with `tiles`.
+   */
+  | { readonly kind: 'clean'; readonly tiles: number };
 
 /** A "predict" level's question: where the robot will end, from the zones named. */
 export interface Prediction {

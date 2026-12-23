@@ -226,6 +226,30 @@ export const closerThan = (mm: number, port = 'F'): BlockState => ({
   inputs: { DISTANCE: num(mm) },
 });
 
+/** "touch sensor … is pressed" (project 6's bumper is on port F). */
+export const pressed = (port = 'F'): BlockState => ({
+  type: 'mp_sensor_pressed',
+  fields: { PORT: port },
+});
+
+/** "the robot is stuck": told to drive, but something stops it. */
+export const stuck = (): BlockState => ({ type: 'mp_move_stalled' });
+
+/** "… or …": either question is true. */
+export const either = (a?: BlockState, b?: BlockState): BlockState => ({
+  type: 'logic_operation',
+  fields: { OP: 'OR' },
+  ...(a || b
+    ? { inputs: { ...(a ? { A: { block: a } } : {}), ...(b ? { B: { block: b } } : {}) } }
+    : {}),
+});
+
+/** "random integer from … to …": a dice, new each time it is asked. */
+export const randomFrom = (from: number, to: number): BlockState => ({
+  type: 'math_random_int',
+  inputs: { FROM: num(from), TO: num(to) },
+});
+
 /** "distance sensor … distance (mm)": how far the nearest thing ahead of it is (project 2). */
 export const distance = (port = 'F'): BlockState => ({
   type: 'mp_sensor_distance',

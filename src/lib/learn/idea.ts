@@ -10,6 +10,8 @@ import type { BlockState } from './program';
  * look for in the picture.
  */
 const IDEAS: readonly (readonly [readonly string[], string])[] = [
+  // Project 6 (ADR 0033): a random turn after each bump.
+  [['math_random_int'], 'chance'],
   // Project 2 (ADR 0033): the speed worked out from the distance sensor's reading.
   [['mp_sensor_distance'], 'speed by the gap'],
   // Projects (ADR 0033): steering by how far off, worked out from the reflection.
@@ -29,6 +31,7 @@ const IDEAS: readonly (readonly [readonly string[], string])[] = [
   [['mp_sensor_closer', 'mp_sensor_distance'], 'parking sensor'],
   [['mp_func_input'], 'block input'],
   [['mp_func_define', 'mp_func_call'], 'my block'],
+  [['mp_sensor_pressed'], 'touch sensor'],
   [['mp_follow_between_until', 'mp_follow_line'], 'follow the line'],
   [['mp_line_up'], 'line up'],
   [['mp_move_speed'], 'speed'],

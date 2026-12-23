@@ -101,6 +101,13 @@ export interface SimInput {
    * robot's drift. Absent or `null`: the run is exact, as before.
    */
   readonly drift?: DriftInput | null;
+  /**
+   * What `random` starts from (a whole number), so that the same program with random numbers in it
+   * does the same each time: a Learn level's run must not pass once and fail the next time with
+   * nothing changed (ADR 0033, project 6). Absent: MicroPython's own start, different each run, as
+   * on the hub.
+   */
+  readonly randomSeed?: number;
 }
 
 export interface SimSensor {
@@ -819,6 +826,10 @@ export async function startProgram(
     sim,
     start: () => {
       try {
+        // One `random` for every file of the program, so it goes on from here (./runner.test.ts).
+        if (input.randomSeed !== undefined) {
+          mp.runPython(`__import__('random').seed(${Math.trunc(input.randomSeed)})`);
+        }
         // The marked copy's `_mp_step` builtin, imported without binding a name in main.py.
         if (stepping) mp.runPython(`__import__('${STEPS_MODULE}')`);
         mp.runPython(main?.code ?? '');

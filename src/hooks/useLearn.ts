@@ -373,6 +373,8 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
       snaps: rulerSnaps(trial.scene),
       // The flags to pass, faded as the run visits them (`visits`).
       ...(zones.length > 0 ? { flags: { scene: trial.scene, zones } } : {}),
+      // The dust the robot cleans up as the run plays (project 6).
+      ...(trial.scene.tiles ? { floor: trial.scene } : {}),
     };
   }, [trial, level]);
   // The 3D view's pictures, one for each version of the mat (the page is made anew per level):

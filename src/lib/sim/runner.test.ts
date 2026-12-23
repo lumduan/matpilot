@@ -250,6 +250,37 @@ finally:
   });
 });
 
+describe('random numbers', () => {
+  const dice = async (randomSeed?: number) => {
+    // A file of the program's own draws from the same dice as main.py.
+    const program = input(
+      `import random
+import more
+print(random.randint(1, 1000000), more.draw(), random.randint(1, 1000000))
+`,
+      [
+        {
+          name: 'more.py',
+          code: 'from random import randint\ndef draw():\n    return randint(1, 1000000)\n',
+        },
+      ],
+    );
+    const result = await runProgram(
+      load,
+      randomSeed === undefined ? program : { ...program, randomSeed },
+    );
+    expect(result.end).toEqual({ reason: 'finished' });
+    return result.events.find((event) => event.kind === 'print')!.text;
+  };
+
+  it('are the same in every run with the same seed (a Learn level’s), in every file', async () => {
+    const first = await dice(6);
+    expect(new Set(first.split(' ')).size).toBe(3);
+    expect(await dice(6)).toBe(first);
+    expect(await dice(7)).not.toBe(first);
+  });
+});
+
 describe('a program that prints a great deal', () => {
   const printed = (result: SimResult) => result.events.filter((event) => event.kind === 'print');
 
