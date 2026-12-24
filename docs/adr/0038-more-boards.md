@@ -1,7 +1,9 @@
 # ADR 0038: More boards than LEGO® SPIKE™ Prime, the ESP32 first (a plan)
 
-- Status: **Proposed** 2026-12-24. Nothing here is built. D1 to D7
-  ([below](#decisions-for-the-maintainer)) wait for the maintainer.
+- Status: **Proposed** 2026-12-24. D1 to D7 ([below](#decisions-for-the-maintainer)) wait for the
+  maintainer. Of the steps only the bench (25a) is built, as a trial on branch `feat/esp32-bench`
+  (PR #351); what it measured the same day is in
+  [First answers from the bench](#first-answers-from-the-bench-2026-12-24).
 - Date: 2026-12-24
 - Builds on:
   - [ADR 0008](0008-block-editor.md) and [ADR 0010](0010-simple-blocks.md): the blocks and the
@@ -308,15 +310,19 @@ design it. **It says what that code must guarantee:**
    `main.py` (a `boot.py` still runs, MP `ports/esp32/main.c#L155`). But **opening the port may
    restart the board** ([esptool][esptool-boot]), and then a `main.py` that somebody left there does
    run. So the first connection says "wheels off the table".
-5. **Stop always works, in three steps:** Ctrl-C, with time for `finally`; Ctrl-C again until the
-   board says that the program ended; then a restart over the RTS line. If that fails too, the page
-   says "switch the battery off", never "stopped".
+5. **Stop always works, in three steps:** Ctrl-C, with time for `finally`; another Ctrl-C **at once
+   only when the page has seen the last one printed inside a callback**, otherwise after a second;
+   then a restart over the RTS line. If that fails too, the page says "switch the battery off",
+   never "stopped". (Changed 2026-12-24. This said "Ctrl-C again until the board says that the
+   program ended"; the bench showed that sending it faster cuts a slow `finally` short.)
 6. **After every end, all motors off.** Finished, error or Stop: the page asks for "all motors off"
    itself and does not trust the program's `finally` alone.
 7. **A pulled cable stops the car within about a second.** The page sends a sign of life while a
    program runs; without it the library stops the motors and the program. The sign must not be a
    control character, must share the input with Debug's commands, and must survive a hidden tab,
-   whose timers a browser may slow down.
+   whose timers a browser may slow down. The watching must be done by **a timer on the board that
+   lets the pins go itself**: a program that never waits does not look for the sign, and an exception
+   raised in a callback goes no further (measured, below).
 8. **A hung program stops too.** The library feeds the watchdog only while its motor loop runs and
    the sign of life comes. A watchdog cannot be switched off, so the board will restart some time
    after the program: expected, not an error. If the bench shows that this cannot be made calm, only
@@ -419,6 +425,30 @@ On a real ESP32, with the board, browser, system and date written down, before 2
 7. How near are "move 1000 mm" and "turn 90°", ten times each, on fresh batteries and on weak ones?
 8. Do the motors stay still while the board starts?
 
+### First answers from the bench (2026-12-24)
+
+One board: ESP32-D0WD, 38 pins, CP2102, MicroPython v1.29.0. The bench's own code ran in Node on
+Linux, over TCP to pyserial: **not Chrome, and not Web Serial**. The full tables come with PR #351, in
+`docs/compatibility.md`, "ESP32 boards".
+
+- **Question 1, in part.** RTS off before DTR, or both in one call: no restart (3 of 3 each). DTR off
+  before RTS: a restart (3 of 3). RTS restarts the board from the page's code. No browser and no
+  other system was tried.
+- **Question 2: yes, it is swallowed, and repeating it blindly is the wrong cure.** With a callback
+  that is busy 18 of every 20 ms, one Ctrl-C a second ended 1 program of 9 in three tries. One each 50
+  or 100 ms ended all of those, but cut short every `finally` that takes 300 ms (18 of 18) and never
+  ended a program whose callback does not rest (0 of 12). MicroPython prints the swallowed one, so
+  the page can answer exactly that: 18 of 18 ended, in 25 to 159 ms, and no `finally` was cut.
+  `micropython.kbd_intr(-1)` first in `finally` also keeps the clean-up whole. A program with a bare
+  `except:` round its loop needs the restart, so the generator must not make one.
+- **Question 4, for the pulled cable (D4): about a second can be held.** From the last sign of life to
+  the pin being let go: 5.03 s with the bench's present guard, which allows 5 s, and **never** in
+  `while True: pass`; 0.76 s in both kinds of program with a timer on the board that allows 0.7 s of
+  silence. It needs a sign about every 200 ms. The page went quiet; no cable was pulled, and no motor
+  was connected.
+- **A light on the board cannot be taken for granted.** This one has none that a program can switch.
+  So the first thing a person runs shows its result on the screen.
+
 ## Decisions for the maintainer
 
 Each can be answered with "yes" or a letter.
@@ -430,7 +460,7 @@ Each can be answered with "yes" or a letter.
 - **D3 · A car without encoders.** _Recommended: allowed, with the time blocks only_; mm and degrees
   are greyed, with the reason. (Alternatives: not supported; or "about … mm" by measured time.)
 - **D4 · A pulled USB cable stops the car within about a second**, unlike SPIKE, and a saved program
-  waits for a button. _Recommended: yes._
+  waits for a button. _Recommended: yes._ The bench shows that it can be done (0.76 s, above).
 - **D5 · Putting MicroPython on the board.** _Recommended: our steps with links to the makers' own
   pages first_, a button in MatPilot later (25h).
 - **D6 · Port letters A to F stay on every board**, and the Robots page says which pins a letter is.
