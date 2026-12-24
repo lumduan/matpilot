@@ -72,6 +72,7 @@ describe('Projects in Learn (ADR 0033)', () => {
     const trials = PROJECTS.map((project) => project.trial === true);
     expect(trials.indexOf(true)).toBe(PROJECTS.length - 1);
     expect(placeNumber(findLevel('ai-answer-2')!)).toBe('P8-2');
+    expect(placeNumber(findLevel('ai-answer-8')!)).toBe('P8-8');
   });
 
   it('goes on to the next level in the same place, never from the course into a project', () => {

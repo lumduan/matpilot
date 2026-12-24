@@ -16,10 +16,16 @@ src/components/learn/JudgeAnswer.tsx), on the built site, in headless Chromium:
 - P8-1 after Yes: the AI was wrong, in orange, and the program can be mended;
 - P8-2, where the AI is right: Yes passes it at once, with the reason; No does not pass it: the
   question is asked again, and Yes then passes it;
+- P8-3 to P8-8 (one for each episode of season 3), each at 390 and 1280 px in English and in Thai:
+  the same before an answer; judged No and judged Yes; a wrong program mended in its Python to a pass
+  with three stars and the reason, a right one doubted, asked again and passed; P8-6's robot B can
+  be read, and is locked too, before the answer;
 - at 390 and 1280 px, in English and in Thai: nothing scrolls sideways, and each run's result shows;
 - no page errors, and no request to another origin.
 
-Usage: learn_ai_answer.py http://127.0.0.1:3399   (CHROME names the browser; E2E_PORT, E2E_SHOTS)
+Usage: learn_ai_answer.py http://127.0.0.1:3399 [LEVEL ...]
+With levels named, only theirs (ai-answer-1 and -2 are checked together). CHROME names the browser;
+E2E_PORT, E2E_SHOTS.
 """
 import json
 import os
@@ -40,6 +46,20 @@ SHOTS = os.environ.get("E2E_SHOTS") or tempfile.mkdtemp(prefix="matpilot-ai-answ
 PROGRESS = "matpilot.learn.progress.v1"
 LOCALE = "matpilot.locale.v1"
 ONE, TWO = "ai-answer-1", "ai-answer-2"
+PROJECT_PAGE = "/learn/projects/ai-wrote-this"
+# Levels 3 to 8: the AI's blocks (each block, a question in a block included), and how a wrong program
+# is mended in its Python: from the first line that says this, so many lines, what they say instead.
+MORE = {
+    "ai-answer-3": {"blocks": 5},
+    "ai-answer-4": {"blocks": 4, "mend": ("wait(2000)", 1, ("while not colour_sensor_d.color() == Color.RED:", "wait(10)"))},
+    "ai-answer-5": {"blocks": 5, "mend": ("robot.straight(700)", 5, (
+        "robot.turn(-90)", "robot.straight(500)", "robot.turn(90)", "robot.straight(700)", "robot.turn(90)", "robot.straight(500)"))},
+    "ai-answer-6": {"blocks": 3},
+    "ai-answer-7": {"blocks": 5, "mend": ("robot.turn(90)", 1, ("robot.straight(-100)", "robot.turn(90)"))},
+    "ai-answer-8": {"blocks": 2, "mend": ("set_movement_speed(100)", 2, (
+        "robot.turn(-90)", "robot.straight(200)", "robot.turn(90)", "robot.straight(750)"))},
+}
+BLOCKS = {ONE: 5, TWO: 5, **{level: each["blocks"] for level, each in MORE.items()}}
 results = []
 
 # What the page says, in each language (src/lib/i18n/en.ts, th.ts, "judge.*").
@@ -159,7 +179,7 @@ def the_map(page):
     check("it is called a trial, and from no video", "A trial" in said and "From the video" not in said, said)
     pictures = page.eval(f"""Promise.all([...{row}.querySelectorAll('img.learn-thumb-picture')].map((img) =>
       fetch(img.getAttribute('src')).then((r) => r.ok && (r.headers.get('content-type') || '').startsWith('image/'))))""")
-    check("its two levels have their pictures", len(pictures) == 2 and all(pictures), pictures)
+    check("its eight levels have their pictures", len(pictures) == 8 and all(pictures), pictures)
     check("the course still counts 180", text(page, T("learn-count")).startswith("0 of 180 levels passed"), text(page, T("learn-count")))
     page.eval(f"{row}.scrollIntoView({{ block: 'center' }})")
     page.wait(1)
@@ -173,7 +193,7 @@ def the_map(page):
 
 
 def before_an_answer(page, level, locale, width):
-    """What a level shows before it is judged: the same on both levels."""
+    """What a level shows before it is judged: the same on every one of them."""
     name, says = f"{level} {locale} {width}", SAYS[locale]
     ai = text(page, T("learn-ai"))
     check(f"{name}: says MatPilot wrote the answer and no AI is running", says["beforehand"] in ai and says["none"] in ai, ai)
@@ -189,13 +209,13 @@ def before_an_answer(page, level, locale, width):
     check(f"{name}: one hint is offered, about reading", re.findall(r"\d+", hint) == ["1", "1"], hint)
     check(f"{name}: Measure, which the hint names, can be pressed", off(page, "learn-ruler") is False)
     if width > 600:
-        # "When the program starts" and its five blocks, each with its number (a block of its own to
-        # Blockly), can be read without scrolling.
+        # "When the program starts" and the AI's blocks, with their numbers (each a block of its own
+        # to Blockly), can be read without scrolling.
         seen = page.eval("""(() => { const panel = document.querySelector('.learn-workspace').getBoundingClientRect();
           return [...document.querySelectorAll('.learn-workspace .blocklyBlockCanvas .blocklyDraggable')]
             .filter((el) => !el.closest('.blocklyFlyout')).map((el) => el.querySelector('.blocklyPath').getBoundingClientRect())
             .map((box) => box.top >= panel.top && box.bottom <= panel.bottom); })()""")
-        check(f"{name}: the whole program is in view", len(seen) == 6 + 5 and all(seen), seen)
+        check(f"{name}: the whole program is in view", len(seen) > BLOCKS[level] and all(seen), seen)
     check(f"{name}: no Watch how to pass, which would tell", not page.eval(f"!!{T('learn-watch-open')} || !!{T('learn-watch')}"))
     check(f"{name}: nothing scrolls sideways", fits(page), page.eval("document.documentElement.scrollWidth"))
 
@@ -299,7 +319,7 @@ def right_answer(page, locale, width):
     check(f"{name}: Yes passes it, three stars, celebrated, with the reason",
           out["judged"] == "trusted" and out["result"] == "pass" and out["colour"] == "pass" and says["right"] in out["text"]
           and says["why"] in out["text"] and progress.get("passed") and progress.get("stars") == 3 and progress.get("judged") == "yes", (out, progress.get("passed")))
-    check(f"{name}: Next goes to the project's page", attr(page, "learn-next", "href") == "/learn/projects/ai-wrote-this")
+    check(f"{name}: Next goes to the next level", attr(page, "learn-next", "href") == "/learn/ai-answer-3")
     fresh(page, TWO, locale)
     say(page, "no")
     out = run(page)
@@ -316,6 +336,107 @@ def right_answer(page, locale, width):
     check(f"{name}: Yes then passes it", out["judged"] == "trusted" and kept(page, TWO).get("passed") is True, out)
 
 
+def press(page, name, vk, times=1, shift=False):
+    for _ in range(times):
+        typed = {"text": "\r"} if name == "Enter" else {}
+        for kind in ("keyDown" if typed else "rawKeyDown", "keyUp"):
+            page.send("Input.dispatchKeyEvent", {"type": kind, "key": name, "code": name, "windowsVirtualKeyCode": vk,
+                                                 "modifiers": 8 if shift else 0, **(typed if kind == "keyDown" else {})})
+        page.wait(0.1)
+
+
+def mend_python(page, change):
+    """Mends the program in its Python: Edit, the lines selected and typed over, Update blocks."""
+    first, lines, new = change
+    page.eval(f"{T('learn-python')}.click()")
+    page.until(f"!!{T('python-edit')}", timeout=20)
+    page.eval(f"{T('python-edit')}.click()")
+    page.until(f"!!{T('python-editor')}?.querySelector('.cm-content')", timeout=20)
+    page.wait(0.5)
+    line = f"[...document.querySelectorAll('[data-testid=python-editor] .cm-line')].find((l) => l.textContent.trim() === {json.dumps(first)})"
+    if not page.eval(f"!!{line}"):
+        return f"no line says {first}"
+    page.eval(f"{line}.scrollIntoView({{ block: 'center' }})")
+    page.wait(0.3)
+    page.click(line)
+    press(page, "Home", 36)
+    press(page, "ArrowDown", 40, times=lines - 1, shift=True)
+    press(page, "End", 35, shift=True)
+    for index, words in enumerate(new):
+        if index:
+            press(page, "Enter", 13)  # the editor indents the next line itself
+        page.send("Input.insertText", {"text": words})
+        page.wait(0.3)
+        press(page, "Escape", 27)  # puts away the words it suggests, which Enter would take
+    page.wait(1.5)  # it is checked a moment after the last change
+    page.until(f"!!{T('python-ok')} || !!{T('python-problems')}", timeout=20)
+    if page.eval(f"!!{T('python-problems')} || !!{T('python-locked')}"):
+        shot(page, "mend-problem")
+        return text(page, T("python-edit-status"))
+    page.eval(f"{T('python-update')}.click()")
+    page.until(f"!{T('python-editor')}", timeout=20)
+    page.wait(0.5)
+    python = page.eval(f"{T('python-code')}.querySelector('.code-text').textContent")
+    page.eval(f"{T('learn-python')}.click()")
+    page.wait(0.5)
+    said = [each.strip() for each in python.split("\n")]
+    at = said.index("try:") + 1
+    return "" if any(said[i:i + len(new)] == list(new) for i in range(at, len(said))) else f"the blocks' Python is still {python[-500:]!r}"
+
+
+def robot_b(page, name):
+    """P8-6: robot B's finished program can be read before the answer, and is locked too."""
+    page.eval(f"{T('learn-robot-B')}.click()")
+    page.wait(1)
+    words = page.eval("""[...document.querySelectorAll('.learn-workspace .blocklyBlockCanvas')]
+      .find((canvas) => !canvas.closest('.blocklyFlyout')).textContent""")
+    check(f"{name}: robot B's program can be read before the answer", "free" in words and "600" in words, words)
+    check(f"{name}: and is locked too", not open_number(page, 600))
+    page.eval(f"{T('learn-robot-A')}.click()")
+    page.wait(1)
+
+
+def one_more(page, level, locale, width, answer):
+    """One of P8-3 to P8-8, judged `answer`, and gone on with to a pass."""
+    name, says, changes = f"{level} {locale} {width}, {answer}", SAYS[locale], MORE[level].get("mend")
+    right = changes is None
+    size(page, width)
+    fresh(page, level, locale)
+    shot(page, f"{level}-{locale}-{width}-open")
+    before_an_answer(page, level, locale, width)
+    if page.eval(f"!!{T('learn-robot-B')}"):
+        robot_b(page, name)
+    page.eval(f"{T('learn-judge')}.scrollIntoView({{ block: 'end' }})")
+    shot(page, f"{level}-{locale}-{width}-question")
+    say(page, answer)
+    out = run(page)
+    shot(page, f"{level}-{locale}-{width}-judged-{answer}")
+    expected = {(True, "yes"): "trusted", (True, "no"): "doubted", (False, "no"): "caught", (False, "yes"): "fooled"}[(right, answer)]
+    check(f"{name}: the page says who was right", out["judged"] == expected
+          and says[{"trusted": "right", "caught": "right", "doubted": "was", "fooled": "wrong"}[expected]] in out["text"]
+          and out["colour"] == ("pass" if expected in ("trusted", "caught") else "fail"), out)
+    if not right:
+        check(f"{name}: with a goal the robot missed, no pass, and no reason yet", "✗" in out["text"] and out["result"] == "fail"
+              and says["why"] not in out["text"] and kept(page, level).get("passed") is False, out["text"])
+        problem = mend_python(page, changes)
+        check(f"{name}: the program is mended in its Python", problem == "", problem)
+        out = run(page)
+    elif answer == "no":
+        check(f"{name}: a right answer doubted is no pass, and the question is asked again",
+              out["result"] == "fail" and attr(page, "learn-judge", "data-asking") == "true" and kept(page, level).get("passed") is False, out)
+        say(page, "yes")
+        out = run(page)
+    page.eval(f"{T('learn-result')}.scrollIntoView({{ block: 'center' }})")
+    shot(page, f"{level}-{locale}-{width}-passed-{answer}")
+    progress = kept(page, level)
+    check(f"{name}: it passes, three stars, with the reason", out["result"] == "pass" and progress.get("passed")
+          and progress.get("stars") == 3 and says["why"] in out["text"], (out, progress.get("stars")))
+    number_ = int(level.rsplit("-", 1)[1])
+    after = PROJECT_PAGE if number_ == 8 else f"/learn/ai-answer-{number_ + 1}"
+    check(f"{name}: Next goes on to {after}", attr(page, "learn-next", "href") == after, attr(page, "learn-next", "href"))
+    check(f"{name}: nothing scrolls sideways at the end", fits(page))
+
+
 def main():
     os.makedirs(SHOTS, exist_ok=True)
     chrome = os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome")
@@ -329,16 +450,22 @@ def main():
     try:
         page = dp.open_page(port)
         size(page, 1280)
-        the_map(page)
-        for locale, width in (("en", 1280), ("th", 390)):
-            wrong_answer(page, locale, width)
-            right_answer(page, locale, width)
-        for locale, width in (("th", 1280), ("en", 390)):
-            fooled(page, locale, width)
-            size(page, width)
-            fresh(page, TWO, locale)
-            before_an_answer(page, TWO, locale, width)
-            shot(page, f"{TWO}-{locale}-{width}-open")
+        only = sys.argv[2:]
+        if not only:
+            the_map(page)
+        if not only or {ONE, TWO} & set(only):
+            for locale, width in (("en", 1280), ("th", 390)):
+                wrong_answer(page, locale, width)
+                right_answer(page, locale, width)
+            for locale, width in (("th", 1280), ("en", 390)):
+                fooled(page, locale, width)
+                size(page, width)
+                fresh(page, TWO, locale)
+                before_an_answer(page, TWO, locale, width)
+                shot(page, f"{TWO}-{locale}-{width}-open")
+        for level in [each for each in MORE if not only or each in only]:
+            for locale, width, answer in (("en", 1280, "no"), ("th", 390, "no"), ("th", 1280, "yes"), ("en", 390, "yes")):
+                one_more(page, level, locale, width, answer)
         errors = page.errors()
         check("no page errors", not errors, "; ".join(errors[:5]))
         asked = {event["params"]["request"]["url"] for event in page.events if event.get("method") == "Network.requestWillBeSent"}

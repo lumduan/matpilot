@@ -943,18 +943,42 @@ goes frees the number. Until then no video's description may carry its address (
 
 - the question is under the blocks, so it is met after them, and the blocks are locked until the
   robot has run the AI's own program;
-- both levels have the same kind, goal and first hint, and no Watch how to pass, so nothing but the
+- every one of its levels has the same kind, goal and first hint, and no Watch how to pass, so nothing but the
   blocks and the mat tells which answer is right; the hints about mending come after the run;
 - the reason ("Why") shows only after a pass, and what was said is kept with the learner's progress
   (`LevelProgress.judged`), so a level asks once; Start over asks again.
 
-| Level                 | The AI's answer                                                               | Right? | Best |
-| --------------------- | ----------------------------------------------------------------------------- | ------ | ---- |
-| P8-1 To the Red house | drives 800 mm along, the house's place on the mat; the robot starts at 300 mm | no     | 5    |
-| P8-2 The green parcel | drives away from the house first, to get behind the parcel, round the pond    | yes    | 5    |
+| Level                         | The AI's answer                                                                   | Right? | Best |
+| ----------------------------- | --------------------------------------------------------------------------------- | ------ | ---- |
+| P8-1 To the Red house         | drives 800 mm along, the house's place on the mat; the robot starts at 300 mm     | no     | 5    |
+| P8-2 The green parcel         | drives away from the house first, to get behind the parcel, round the pond        | yes    | 5    |
+| P8-3 Once round the pond      | "repeat 2 times" round four sides, with only two drives in it                     | yes    | 5    |
+| P8-4 At the red line          | waits 2 seconds instead of looking: right only where the line is near             | no     | 5    |
+| P8-5 Soup for three houses    | serves all three houses, in the order it meets them, not the order they called in | no     | 6    |
+| P8-6 One crossing, two robots | backs out of the crossing and says "free", which nobody asked for in the request  | yes    | 5    |
+| P8-7 Then into the garage     | opens the claw before it turns, as the rule says; the parcel is still in the claw | no     | 6    |
+| P8-8 The flower pot           | drives at full speed into what is in the way, and pushes it along                 | no     | 4    |
 
-A search over drives of up to four blocks (steps of 20 mm and 3°, 2026-12-24) found none that passes
-either level.
+**Levels 3 to 8** (added 2026-12-24, on the maintainer's word: one for each episode) have the ideas of the
+videos' season 3, "Code you can touch", each in a small problem of its own on the mat: steps played in
+order, looking again until it is true, first come first served, one at a time and give it back,
+states that are never both true, and the part that gives way. They use only blocks and goals that
+were there. Three of the eight answers are right, in no pattern. A wrong one runs to its end and
+fails by where things are then, never by an error, so the mat shows why. In P8-5 and P8-8 the program even does
+what the request says, and in P8-7 it keeps the rule it was given: what was missing is the rule nobody
+said, or a better question, and the reason says so.
+
+**The fewest blocks.** Drives (moves and turns) were searched with the robot's outline, 184 × 126 mm,
+2026-12-24: none passes P8-1 or P8-2 with four blocks, P8-3 with four, a repeat of two included
+(steps of 20 mm and 3°), P8-5 with five (25 mm and 5°; P8-5 and P8-8 have walls, as a long slant off
+the mat would pass), or P8-8 with three (10 mm and 1°). P8-4, P8-6 and P8-7 were run in the
+simulation, each way with one block fewer than the best: 74 slants straight to P8-4's house, 132 of
+robot A's programs of one or two blocks, and 920 ways to carry, let go and turn in five. None passes.
+The reasons are at the top of `src/lib/learn/projects/ai-wrote-this.ts`.
+
+**Not claimed:** P8-5 checks that each house got its soup and that the robot ends at Blue, the last to be
+served, not the order of the visits. A far longer program that serves Blue first and comes back to it
+at the end would pass too; no goal for an order was made for this one level.
 
 ## How it fits together
 
