@@ -150,16 +150,37 @@ and the hub, already let go, ran the program.
   page asked for it, so the old page's end would have cut the new page's link. A connection, and the
   read-only hub probe, wait after the browser's picker until no hub is being let go, 10 s at most.
 - **Closing the tab is still best effort:** nothing can be waited for there, so `pagehide` keeps
-  `dispose()`.
+  `dispose()`. ➡️ Since 2026-12-24 the browser asks first while a program runs, and STOP goes out
+  meanwhile (the amendment "closing the tab" below).
 - **Tests:** `src/lib/ble/hub-leave.test.ts`, against a fake hub that refuses a second write, and
   `scripts/e2e/hub_leave_page.py` in a browser.
 - **Not tested:** a real hub. Checks 81 and 82 in [compatibility.md](../compatibility.md).
+
+## Amendment (2026-12-24): closing the tab
+
+The maintainer closed the browser while a program drove a real robot (2026-12-24): the robot drove
+on. `pagehide` sends STOP and the link is cut at once, so STOP may never leave the computer. Apple
+says so of the call that cuts a link: commands still pending to the device
+["may not complete"](<https://developer.apple.com/documentation/corebluetooth/cbcentralmanager/cancelperipheralconnection(_:)>).
+
+- **The browser asks first.** While the user's program is being sent, started or run, closing the
+  tab, loading it again or going to another site makes the browser ask whether to leave
+  (`beforeunload`, in `useHubRunner`). The words are the browser's own.
+- **STOP is sent as the question opens** (`HubConnection.stopBeforeClosing()`), while the link still
+  lives, so the robot stops whichever answer is given. After "stay" the page is still connected, the
+  log says why the program stopped, and Run works.
+- **No question when nothing runs,** nor for the live values reader, which moves nothing.
+- **What is left:** a browser that crashes, a computer that sleeps or loses Bluetooth, and a phone
+  that ends the page without asking. The hub's centre button is the way to stop then.
+- **Tests:** `src/lib/ble/hub-leave.test.ts` and `scripts/e2e/hub_leave_page.py`. **Not tested:** a
+  real hub; check 82 in [compatibility.md](../compatibility.md).
 
 ## Consequences
 
 - Hub-writing code lives in one place with unit tests against fake GATT objects. Those tests
   check write order, chunk sizes, one write in flight, and stop-before-disconnect.
-- `pagehide` cannot wait for the hub's reply, so a STOP sent while the page closes is best effort.
+- `pagehide` cannot wait for the hub's reply, so a STOP sent while the page closes is best effort;
+  since 2026-12-24 the browser's question comes before it while a program runs.
   The centre button remains the hub-side way to stop.
 - Hardware verification of this milestone is a checklist in
   [compatibility.md](../compatibility.md#program-and-monitor-checks-milestone-3).

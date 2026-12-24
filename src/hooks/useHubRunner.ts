@@ -213,10 +213,20 @@ export function useHubRunner(options: { liveDevices?: boolean } = {}): HubRunner
       previous = next;
     });
     const offGuard = guard.watch();
-    // Closing the tab stops a running program (best effort) and releases the hub.
+    // Closing the tab, or loading it again, cannot wait for the hub. While a program runs the browser
+    // asks first, and STOP reaches the robot meanwhile, whatever is answered (ADR 0007).
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (!hub.stopBeforeClosing()) return;
+      if (debugSession.live) debugStopped.current = true;
+      store.note('info', wordsRef.current('hub.note.closing'));
+      event.preventDefault();
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    // Then it stops whatever still runs (best effort) and releases the hub.
     const onPageHide = () => hub.dispose();
     window.addEventListener('pagehide', onPageHide);
     return () => {
+      window.removeEventListener('beforeunload', onBeforeUnload);
       window.removeEventListener('pagehide', onPageHide);
       offGuard();
       offState();

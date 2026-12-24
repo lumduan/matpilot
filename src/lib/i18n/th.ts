@@ -538,6 +538,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'hub.program.stopping': 'กำลังหยุด…',
   'hub.note.started': 'โปรแกรมเริ่มแล้ว',
   'hub.note.stopped': 'โปรแกรมหยุดแล้ว',
+  'hub.note.closing': 'หน้านี้กำลังจะปิด จึงสั่งให้หุ่นหยุดแล้ว',
   'hub.note.uploaded': 'ส่งโปรแกรมไปที่ช่องที่ {slot} แล้ว ยังไม่ได้เริ่ม',
   'hub.note.uploadedNoSlot': 'ส่งโปรแกรมแล้ว ยังไม่ได้เริ่ม',
   'hub.note.lostRunning':
