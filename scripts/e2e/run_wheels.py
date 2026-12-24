@@ -209,6 +209,12 @@ def robots_in(picture, first=None):
     return robots
 
 
+def place_of(picture):
+    """Where a picture's first robot is, mm."""
+    robot = robots_in(picture)[0]
+    return robot["x"], robot["y"]
+
+
 def rolled(a, b, track=TRACK_MM):
     """How far the robot carried its left and right wheels between two pictures, mm."""
     turn = math.radians(wrap(b["heading"] - a["heading"]))
@@ -413,8 +419,12 @@ def level_with(page, level, program, most):
     page.click(T("learn-run"))
     # To the run's end, or `most` pictures of it: a computer drawing in software is slow.
     page.until(f"(!!{T('learn-result')} && !{T('learn-skip')}) || window.__mpPictures.length >= {most}", timeout=150)
-    # A new view draws itself once before the page puts the run in it: that picture is not the run's.
-    pictures = page.eval("window.__mpTake(true)")[1:]
+    # A new view draws itself before the page puts the run in it, its robots still at the mat's
+    # corner: those first pictures are not the run's.
+    pictures = page.eval("window.__mpTake(true)")
+    corner = robots_in(pictures[0])
+    while pictures and corner and math.dist(place_of(pictures[0]), (corner[0]["x"], corner[0]["y"])) < 1:
+        pictures = pictures[1:]
     page.shot().save(os.path.join(SHOTS, f"{level}.png"))
     page.send("Page.removeScriptToEvaluateOnNewDocument", {"identifier": clock})
     return pictures
