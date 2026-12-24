@@ -926,7 +926,7 @@ const levels: Level[] = [
         text: 'On 10-4’s page, open Set it up for real and press Download the mat picture. Have it printed at its real size (1200 × 900 mm), or lay the houses out with paper as the list says. Make three cards from paper, 120 × 80 mm each: one blue, one yellow, one green.',
       },
       {
-        text: 'Make two parcels about 32 mm wide and 40 mm tall (two 2 × 4 LEGO bricks side by side, four layers high), and put them on the cards where the list says.',
+        text: 'Make two parcels about 32 mm wide and 40 mm tall (two 2 × 4 LEGO bricks side by side, four layers high, each layer turned a quarter turn from the one below), and put them on the cards where the list says.',
       },
       {
         text: 'Open the claw wide by hand: the program counts that as open (it sets the claw’s position to 0 at the start). Then, on 10-4’s page, press On the real robot. On the Blocks page, press Open it, connect the hub, and press Run. Time it: is it done within two minutes?',

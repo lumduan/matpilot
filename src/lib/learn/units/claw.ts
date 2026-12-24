@@ -448,7 +448,7 @@ const levels: Level[] = [
         link: { href: '/learn/claw-1', label: '7-1' },
       },
       {
-        text: 'Make a parcel about 32 mm wide and 40 mm tall: two 2 × 4 LEGO bricks side by side, four layers high, work.',
+        text: 'Make a parcel about 32 mm wide and 40 mm tall: two 2 × 4 LEGO bricks side by side, four layers high, work. Turn each layer a quarter turn from the one below, so that they hold together.',
       },
       {
         text: 'On 7-1’s page, open Set it up for real: put the parcel and the Blue house where it says, and the robot down where it says.',
