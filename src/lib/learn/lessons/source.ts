@@ -67,13 +67,13 @@ export function failureOf(error: unknown, online: boolean): ClipFailure {
 
 /**
  * The files a clip plays in a language: that language's clip, its voice in it, and both
- * languages' captions (not its still), so the captions can change language too.
+ * languages' captions (not its still), so the captions can change language too. A clip with its
+ * captions in the picture has none.
  */
 export function clipFileNames(lesson: Lesson, locale: Locale): string[] {
   const files = lessonFiles(lesson);
-  return [files.video[locale], ...LOCALES.map((l) => files.captions[l])]
-    .map((path) => path.slice(LESSONS_FOLDER.length))
-    .sort();
+  const captions = lesson.captionsInPicture ? [] : LOCALES.map((l) => files.captions[l]);
+  return [files.video[locale], ...captions].map((path) => path.slice(LESSONS_FOLDER.length)).sort();
 }
 
 /** The list's entries for a clip's files in a language. */

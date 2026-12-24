@@ -5,8 +5,10 @@ import { LOCALES } from '../../i18n/locales';
 import { keepsOffline, LESSONS_FOLDER } from '../../offline/files';
 import { UNITS } from '../course';
 import {
+  ALL_CLIPS,
   CLIP_LIST,
   clock,
+  INSTALL_CLIP,
   LESSONS,
   lessonFileNames,
   lessonFiles,
@@ -42,7 +44,7 @@ describe('the lesson clips (ADR 0030)', () => {
 
   it('have every file on the release’s list, and the list nothing else', () => {
     const listed = CLIP_LIST.files.map((file) => file.name).sort();
-    const needed = LESSONS.flatMap((lesson) => lessonFileNames(lesson)).sort();
+    const needed = ALL_CLIPS.flatMap((lesson) => lessonFileNames(lesson)).sort();
     expect(listed).toEqual(needed);
     expect(new Set(listed).size).toBe(listed.length);
   });
@@ -54,7 +56,23 @@ describe('the lesson clips (ADR 0030)', () => {
       expect(file.bytes, file.name).toBeGreaterThan(0);
       expect(file.bytes, file.name).toBeLessThanOrEqual(MAX_BYTES);
       expect(file.sha256, file.name).toMatch(/^[0-9a-f]{64}$/);
+      // Only the clip about installing has a release of its own: the units' come together.
+      if (file.name.startsWith(`${INSTALL_CLIP.key}.`))
+        expect(file.release, file.name).toMatch(/^install-pybricks-\d{4}-\d{2}-\d{2}[a-z]?$/);
+      else expect(file.release, file.name).toBeUndefined();
     }
+  });
+
+  it('has the clip about installing beside the units’, its captions in the picture', () => {
+    expect(LESSONS).not.toContain(INSTALL_CLIP);
+    expect(lessonFor(INSTALL_CLIP.unit)).toBeUndefined();
+    expect(UNITS.map((unit) => unit.id)).not.toContain(INSTALL_CLIP.unit);
+    expect(lessonFileNames(INSTALL_CLIP)).toEqual([
+      'install-pybricks.en.mp4',
+      'install-pybricks.jpg',
+      'install-pybricks.th.mp4',
+    ]);
+    expect(INSTALL_CLIP.seconds).toBeLessThan(10 * 60);
   });
 
   it('give the addresses the player loads, all in the lessons folder but the map’s picture', () => {
@@ -79,7 +97,7 @@ describe('the lesson clips (ADR 0030)', () => {
   });
 
   it('have their small picture for the map in git, 400 × 250 like the levels’', () => {
-    for (const lesson of LESSONS) {
+    for (const lesson of ALL_CLIPS) {
       const path = join(PUBLIC, lessonFiles(lesson).thumb);
       expect(existsSync(path), path).toBe(true);
       const bytes = readFileSync(path);
