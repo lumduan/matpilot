@@ -213,6 +213,21 @@ const PICTURES = {
       <circle cx="8" cy="8" r="2.25" />
     </>
   ),
+  /** A speech bubble with a question mark: a question to take to an AI app of one's own. */
+  ask: (
+    <>
+      <path d="M3.5 2.25h9a1.75 1.75 0 0 1 1.75 1.75v5.5a1.75 1.75 0 0 1-1.75 1.75H7.75L4.5 14v-2.75h-1A1.75 1.75 0 0 1 1.75 9.5V4A1.75 1.75 0 0 1 3.5 2.25z" />
+      <path d="M6.4 5.35a1.6 1.6 0 1 1 2.35 1.4c-.5.27-.75.55-.75 1.05" strokeWidth="1.25" />
+      <circle cx="8" cy="9.5" r="0.7" {...FILLED} />
+    </>
+  ),
+  /** Two sheets, one behind the other: copy. */
+  copy: (
+    <>
+      <rect x="5.5" y="5.5" width="8.75" height="8.75" rx="1.5" />
+      <path d="M10.5 5.5V3.25a1.5 1.5 0 0 0-1.5-1.5H3.25a1.5 1.5 0 0 0-1.5 1.5V9a1.5 1.5 0 0 0 1.5 1.5H5.5" />
+    </>
+  ),
   /** A tray with an arrow going up: send the program to the hub without running it. */
   upload: (
     <>

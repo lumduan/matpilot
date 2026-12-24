@@ -7875,6 +7875,175 @@ code {
   background: var(--surface);
 }
 
+/*
+ * Ask your own AI (src/components/learn/AskYourOwnAi.tsx): its button in a row of its own under
+ * the hints, on a unit's row and on a project's page, and its dialog. Everything to press is
+ * 44 px high, and what is typed in is 16 px (iOS zooms into smaller fields).
+ */
+.ask-ai-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.ask-ai-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+}
+
+.learn-unit-row .ask-ai-row {
+  margin: 0 0 0.6rem;
+}
+
+.dialog:has(.ask-ai) {
+  width: min(44rem, calc(100vw - 1.5rem));
+}
+
+.dialog:has(.ask-ai) .dialog-header .icon-button {
+  width: 44px;
+  height: 44px;
+}
+
+.ask-ai {
+  display: grid;
+  /* So the text box never makes the dialog wider than a phone. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+  margin-top: 0.5rem;
+}
+
+.ask-ai .field {
+  margin-top: 0;
+}
+
+.ask-ai-intro {
+  margin: 0;
+}
+
+.ask-ai-intro:focus {
+  outline: none;
+}
+
+.ask-ai-kinds {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ask-ai-kinds legend {
+  padding: 0;
+  margin-bottom: 0.3rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.ask-ai-kind {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.ask-ai-kind:has(:checked) {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.ask-ai-kind:has(:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.ask-ai-kind[data-off='true'] {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.ask-ai-kind input {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.ask-ai-kind input:focus-visible {
+  outline: none;
+}
+
+.ask-ai-kind .field-hint {
+  display: block;
+}
+
+.ask-ai-think,
+.ask-ai-text {
+  font-size: 16px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.ask-ai-think {
+  min-height: 4rem;
+}
+
+.ask-ai-text {
+  height: min(22rem, 45vh);
+  min-height: 10rem;
+}
+
+.ask-ai-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ask-ai-copy .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+}
+
+.ask-ai-copied {
+  flex: 1 1 14rem;
+  margin: 0;
+  font-weight: 600;
+  color: var(--ok-text);
+}
+
+.ask-ai-copied.ask-ai-refused {
+  color: var(--warn-text);
+}
+
+.ask-ai-safe {
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--bg);
+}
+
+.ask-ai-safe h3 {
+  margin: 0 0 0.3rem;
+  font-size: 0.95rem;
+}
+
+.ask-ai-safe ul {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
 .learn-result {
   padding: 0.8rem 1rem;
   border-left: 4px solid;

@@ -11,6 +11,7 @@ import { useWords } from '@/hooks/useLocale';
 import { PROJECTS, projectById, projectNumber, type Project } from '@/lib/learn/projects';
 import { projectNextToDo, unitResult } from '@/lib/learn/progress';
 import { shownProject } from '@/lib/learn/texts';
+import { AskAboutPlace } from './AskYourOwnAi';
 import { Certificate } from './Certificate';
 import { LevelBubble, UnitProgress } from './MapParts';
 import { ProjectRow, projectCertificate } from './ProjectRow';
@@ -86,6 +87,7 @@ export function ProjectPage({ id }: { id: string }) {
         <section className="learn-project-part" aria-labelledby="project-real-thing">
           <h2 id="project-real-thing">{words('project.realThing')}</h2>
           <p>{shown.realThing}</p>
+          <AskAboutPlace place={{ kind: 'project', project }} />
         </section>
         <section className="learn-project-part" aria-labelledby="project-program">
           <h2 id="project-program">{words('project.program')}</h2>

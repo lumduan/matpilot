@@ -48,6 +48,7 @@ import { matSheet } from '@/lib/learn/mat-sheet';
 import { zoneAt } from '@/lib/learn/scene';
 import { cleanCount, cleaningOf } from '@/lib/learn/tiles';
 import { fromLearnData } from '@/lib/learn/to-blocks';
+import { AskYourOwnAi } from './AskYourOwnAi';
 import { Stars } from './Stars';
 import { RecordPanel } from './RecordPanel';
 import { NavReport } from '@/components/NavReport';
@@ -940,6 +941,17 @@ export function LevelPlayer({
                 })}
               </button>
             )}
+            {/* A question to copy to an AI app of the learner's own (2026-12-24). */}
+            <AskYourOwnAi
+              key={level.id}
+              level={level}
+              number={place.number}
+              goal={goal ?? shown.goal}
+              run={run}
+              passed={passed}
+              predicted={predicted ? null : failReason}
+              programOf={(who) => (who === which && editor.state ? editor.state : programOf(who))}
+            />
           </div>
 
           {problem && (
