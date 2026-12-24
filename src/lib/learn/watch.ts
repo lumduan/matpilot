@@ -76,8 +76,8 @@ export function passPrograms(level: Level): {
 export const passTrial = (level: Level): Trial => levelTrials(level)[0]!;
 
 /**
- * A run for playback only: the robot's pose, the pushed objects and the moving parts, frame by
- * frame, and the objects the run moves. Everything else a run carries (what the program printed,
+ * A run for playback only: the robot's pose, the pushed objects, the moving parts and the wheels,
+ * frame by frame, and the objects the run moves. Everything else a run carries (what the program printed,
  * its steps, its tasks, its readings, its errors) is left out, so nothing of the program can
  * reach the panel.
  */
@@ -87,6 +87,7 @@ export function playbackOnly(result: SimResult): SimResult {
     pose: { xMm: frame.pose.xMm, yMm: frame.pose.yMm, headingDeg: frame.pose.headingDeg },
     ...(frame.objects ? { objects: frame.objects } : {}),
     ...(frame.parts ? { parts: frame.parts } : {}),
+    ...(frame.wheels ? { wheels: frame.wheels } : {}),
   }));
   return {
     frames,

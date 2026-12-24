@@ -98,6 +98,7 @@ const PLAYBACK_KEYS = new Set([
   'turnDeg',
   'q',
   'parts',
+  'wheels',
   // a solid object of the mat (../physics/world.ts), and a moving part
   'id',
   'name',

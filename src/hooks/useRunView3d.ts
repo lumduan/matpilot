@@ -23,6 +23,7 @@ import { footprint } from '@/lib/robots/shape';
 import type { Frame } from '@/lib/sim/engine';
 import { ghostAt, navTrace } from '@/lib/sim/nav-trace';
 import type { SimResult } from '@/lib/sim/runner';
+import { wheelsAt } from '@/lib/sim/wheels';
 import { fetchShape, loadShapes } from './useModelView3d';
 import { poseAt } from './useMatRun';
 
@@ -166,7 +167,8 @@ export function useRunView3d(
                 (each) => each.submodel.trim().toLowerCase() === part.name.trim().toLowerCase(),
               )?.axis ?? ('y' as const),
           }));
-          return { packed: packed.text, frame: found.robot.frame, moving };
+          const { frame, turning } = found.robot;
+          return { packed: packed.text, frame, turning, moving };
         })().catch(() => null),
       ]);
       if (!live) return;
@@ -235,7 +237,9 @@ export function useRunView3d(
     const pose = poseAt(result.frames, time);
     const others = partners.flatMap((partner) => {
       const at = poseAt(partner.frames, time);
-      return at ? [{ pose: at, parts: partsAt(partner.frames, time) }] : [];
+      if (!at) return [];
+      const parts = partsAt(partner.frames, time);
+      return [{ pose: at, parts, wheels: wheelsAt(partner.frames, time) }];
     });
     const ghost = trace
       ? {
@@ -251,6 +255,7 @@ export function useRunView3d(
         others,
         ghost,
         visited,
+        wheelsAt(result.frames, time),
       );
     }
   }, [time, result, state, partners, trace, visited]);

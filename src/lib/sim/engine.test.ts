@@ -113,7 +113,11 @@ describe('the simulated robot', () => {
     const sim = withDrive();
     sim.straight(100, true);
     sim.finish();
-    expect(sim.frames[0]).toEqual({ t: 0, pose: { xMm: 100, yMm: 100, headingDeg: 0 } });
+    expect(sim.frames[0]).toEqual({
+      t: 0,
+      pose: { xMm: 100, yMm: 100, headingDeg: 0 },
+      wheels: [0, 0],
+    });
     expect(sim.frames.at(-1)!.t).toBe(sim.time);
     expect(sim.frames.length).toBeGreaterThan(30);
   });

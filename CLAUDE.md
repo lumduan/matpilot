@@ -272,7 +272,13 @@ entry in [NOTICE](NOTICE).
     again puts it back; `scripts/e2e/learn_camera.py`) and the Robots dialog's (`model-camera.ts`,
     asked for the same day: the middle of the view stays inside the model's box, neither too near
     nor too far, all the way round, the underside too; "Put the view back";
-    `scripts/e2e/robots_camera.py`). The size table, the shapes subset
+    `scripts/e2e/robots_camera.py`). In a run's 3D view the drive wheels turn as their motors did
+    (the maintainer's ask of 2026-12-24, ADR 0020, "The wheels turn as the robot drives"): the
+    engine keeps each wheel's own turn in every frame (`Frame.wheels`, read at a moment by
+    `wheelsAt` in `src/lib/sim/wheels.ts`: never add an angle up while a run plays),
+    `robot-from-model.ts` says which parts turn with a wheel (`turning`), and `gatherWheels` puts
+    them in a group of their own before `mergeStill` joins the rest; `scripts/e2e/run_wheels.py`.
+    The size table, the shapes subset
     (`library/`, `shapes.json`), the colours and the library's licence files are in
     `third_party/ldraw/`, made by
     `scripts/ldraw-library.mjs` from a pinned LDraw release and served from `/vendor/ldraw/`: never
@@ -298,7 +304,7 @@ entry in [NOTICE](NOTICE).
     (`src/hooks/useWatchToPass.ts`, after the page's editor has loaded, kept per level for the
     page) and played in a small run view, looping (`src/components/learn/WatchToPass.tsx`, through
     `useRunView3d`): **never the program**, only the run's playback (`playbackOnly`: poses, pushed
-    objects, the claw), and its words and names are its own (`WatchToPass.test.ts` draws it for
+    objects, the claw, the wheels), and its words and names are its own (`WatchToPass.test.ts` draws it for
     every level). A level opens with its button; a run that does not pass shows it, and it stays
     shown on that level (`LevelProgress.watch`, in the learner's progress) until put away; a
     competition table (`watchAfterFailOnly`) has no button before such a run (a challenge has one,

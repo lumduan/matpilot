@@ -660,6 +660,10 @@ The choices made while building it are in ADR 0020, "Step 13a, built"; checks 18
 mat's own picture, with the walls, the objects (the pushed ones moving), and the robot as its
 LEGO model (or a box), the camera following it.
 
+**2026-12-24, asked for by the maintainer: the wheels turn.** In every 3D view of a run each drive
+wheel turns as its motor did in the simulation, one turn for π × its diameter, forward, back and
+opposite ways on the spot (ADR 0020, "The wheels turn as the robot drives").
+
 ### 14 · Knowing where the robot is (ADR 0021 accepted 2026-11-30; built 2026-11-30)
 
 Asked for on 2026-11-30: the Path tab should have what competition robots use to find their place
