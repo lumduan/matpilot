@@ -53,8 +53,8 @@ export function LevelPage({ id }: { id: string }) {
       }}
       footer={
         place.kind === 'project' ? (
-          // The project's video, for grown-ups (ADR 0034 D4).
-          <ProjectVideoBox project={place.project} />
+          // The project's video, for grown-ups (ADR 0034 D4); a trial has none.
+          place.project.video && <ProjectVideoBox project={place.project} />
         ) : canRemix(level) ? (
           <MakeYourOwn level={level} />
         ) : null

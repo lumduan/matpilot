@@ -14,6 +14,7 @@ const KINDS: Partial<Record<Level['kind'], WordKey>> = {
   fix: 'thumb.fix',
   predict: 'thumb.predict',
   challenge: 'thumb.challenge',
+  judge: 'judge.thumb',
 };
 
 /**

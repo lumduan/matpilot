@@ -31,6 +31,7 @@ import warehouseRobots from './th/warehouse-robots.json';
 import robotsThatTalk from './th/robots-that-talk.json';
 import robotVacuum from './th/robot-vacuum.json';
 import twoMinutes from './th/two-minutes.json';
+import aiWroteThis from './th/ai-wrote-this.json';
 
 const { 'lane-keeping': laneKeepingProject, ...laneKeepingLevels } = laneKeeping;
 const { 'adaptive-cruise': adaptiveCruiseProject, ...adaptiveCruiseLevels } = adaptiveCruise;
@@ -39,6 +40,7 @@ const { 'warehouse-robots': warehouseRobotsProject, ...warehouseRobotsLevels } =
 const { 'robots-that-talk': robotsThatTalkProject, ...robotsThatTalkLevels } = robotsThatTalk;
 const { 'robot-vacuum': robotVacuumProject, ...robotVacuumLevels } = robotVacuum;
 const { 'two-minutes': twoMinutesProject, ...twoMinutesLevels } = twoMinutes;
+const { 'ai-wrote-this': aiWroteThisProject, ...aiWroteThisLevels } = aiWroteThis;
 
 /** The things on the mats, by their English names (ADR 0029 step 2b). */
 export const TH_LABELS: LabelTexts = labels;
@@ -69,6 +71,7 @@ export const TH_LEVELS: LevelTexts = {
   ...robotsThatTalkLevels,
   ...robotVacuumLevels,
   ...twoMinutesLevels,
+  ...aiWroteThisLevels,
 };
 
 /** The projects' own words (ADR 0033 D8), by project id. */
@@ -80,4 +83,5 @@ export const TH_PROJECTS: ProjectTexts = {
   'robots-that-talk': robotsThatTalkProject,
   'robot-vacuum': robotVacuumProject,
   'two-minutes': twoMinutesProject,
+  'ai-wrote-this': aiWroteThisProject,
 };

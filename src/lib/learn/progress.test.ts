@@ -16,6 +16,7 @@ import {
   projectNextToDo,
   readProgress,
   unitResult,
+  withJudged,
   withPass,
   withPlayed,
   withProgram,
@@ -263,6 +264,30 @@ describe('a learner’s progress file (ADR 0031, D4)', () => {
     // No name: the name the file always had, and nothing in it.
     expect(progressFileName('  ')).toBe(PROGRESS_FILE_NAME);
     expect(JSON.parse(progressFileText(NO_PROGRESS, 'x'))).not.toHaveProperty('learner');
+  });
+});
+
+describe('what the learner said of an AI’s answer (./ai-answer.ts)', () => {
+  const judged = withJudged(NO_PROGRESS, 'ai-answer-1', 'no');
+
+  it('is kept with the level, and read back; anything else is dropped', () => {
+    expect(levelProgress(judged, 'ai-answer-1')).toMatchObject({ judged: 'no', passed: false });
+    expect(levelProgress(judged, 'ai-answer-2').judged).toBeUndefined();
+    expect(withJudged(judged, 'ai-answer-1', 'no')).toBe(judged);
+    expect(readProgress(JSON.parse(JSON.stringify(judged)))).toEqual(judged);
+    const odd = readProgress({ levels: { 'ai-answer-1': { passed: false, judged: 'maybe' } } });
+    expect(levelProgress(odd, 'ai-answer-1').judged).toBeUndefined();
+  });
+
+  it('stays through a pass and in a progress file, and this browser’s wins over a file’s', () => {
+    const passed = withPass(judged, 'ai-answer-1', 3, 5);
+    expect(levelProgress(passed, 'ai-answer-1').judged).toBe('no');
+    const file = parseProgressFile(progressFileText(passed, '2026-12-24T00:00:00Z'));
+    expect(file.ok && levelProgress(file.progress, 'ai-answer-1').judged).toBe('no');
+    const other = withJudged(withJudged(NO_PROGRESS, 'ai-answer-1', 'yes'), 'ai-answer-2', 'yes');
+    const merged = mergeProgress(judged, other);
+    expect(levelProgress(merged, 'ai-answer-1').judged).toBe('no');
+    expect(levelProgress(merged, 'ai-answer-2').judged).toBe('yes');
   });
 });
 

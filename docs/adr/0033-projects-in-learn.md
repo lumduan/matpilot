@@ -905,6 +905,55 @@ the nearest job first is not always the quickest.
 **Not tested on a real robot** (`docs/compatibility.md`, checks 88 and 89). The video's link stays
 "The video is coming" until the episode is public (ADR 0034).
 
+## A trial without a video: "AI wrote this. Is it right?" (proposed 2026-12-24)
+
+- Status: **Proposed**, built as a trial for the maintainer to try. Nothing here is accepted yet.
+
+**What it tries.** A new kind of level (`judge`, `src/lib/learn/ai-answer.ts`): somebody asked an AI
+for a program, and its answer is in the blocks. The child reads the blocks and answers "Is the AI's
+program right?" before Run can be pressed. The robot then shows who was right, and a wrong program
+is the child's to mend. The rule behind it is the maintainer's: an AI is a helper whose work a
+person checks. **No AI is asked and nothing is sent anywhere**: MatPilot wrote the answers
+beforehand (`Level.aiAnswer`), and every such level says so.
+
+**Why it is here.** A project keeps the course's counts, certificates and the README's numbers as
+they are (D4), and has its own row and address, so it can be taken away again. Two of the projects'
+rules do not fit a trial of a kind of level, and `Project.trial` sets them aside for it alone
+(`projects.test.ts` holds every other project to them):
+
+- it has no video (D1): its row and page say "A trial of a new kind of level, without a video", and
+  no "The video is coming", which would not be true;
+- it does not end with a guide for the real robot (D7).
+
+It stands after the video series, as project 8. A trial that stays gets a place of its own; one that
+goes frees the number. Until then no video's description may carry its address (D2).
+
+**How a judgement counts:**
+
+| The AI's program | The child says | The page says                             | Then                                     |
+| ---------------- | -------------- | ----------------------------------------- | ---------------------------------------- |
+| wrong            | No             | "You judged right!", green, success sound | mend it; the mended run passes the level |
+| wrong            | Yes            | "The AI was wrong", orange                | mend it; the mended run passes the level |
+| right            | Yes            | "You judged right!", green, three stars   | the level is passed                      |
+| right            | No             | "The AI was right", orange                | the question is asked again; not a pass  |
+
+**Choices made so that the child reads the program**, each open to change:
+
+- the question is under the blocks, so it is met after them, and the blocks are locked until the
+  robot has run the AI's own program;
+- both levels have the same kind, goal and first hint, and no Watch how to pass, so nothing but the
+  blocks and the mat tells which answer is right; the hints about mending come after the run;
+- the reason ("Why") shows only after a pass, and what was said is kept with the learner's progress
+  (`LevelProgress.judged`), so a level asks once; Start over asks again.
+
+| Level                 | The AI's answer                                                               | Right? | Best |
+| --------------------- | ----------------------------------------------------------------------------- | ------ | ---- |
+| P8-1 To the Red house | drives 800 mm along, the house's place on the mat; the robot starts at 300 mm | no     | 5    |
+| P8-2 The green parcel | drives away from the house first, to get behind the parcel, round the pond    | yes    | 5    |
+
+A search over drives of up to four blocks (steps of 20 mm and 3°, 2026-12-24) found none that passes
+either level.
+
 ## How it fits together
 
     src/lib/learn/projects.ts            Project, PROJECTS in order, ALL_LEVELS, a level's place

@@ -49,6 +49,9 @@ describe('levelIdea', () => {
     expect(levelIdea(byId('minutes-2'))).toBe('order of jobs');
     expect(levelIdea(byId('minutes-3'))).toBe('timer');
     expect(levelIdea(byId('minutes-4'))).toBe('order of jobs');
+    // Project 8, a trial: an AI's program to read, right or wrong.
+    expect(levelIdea(byId('ai-answer-1'))).toBe('read the blocks');
+    expect(levelIdea(byId('ai-answer-2'))).toBe('read the blocks');
   });
 });
 

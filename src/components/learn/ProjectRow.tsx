@@ -24,6 +24,16 @@ export function projectCertificate(
   };
 }
 
+/** Where a project comes from: "From the video …", or a trial, which has no video. */
+export function ProjectFrom({ video }: { video: string | undefined }) {
+  const words = useWords();
+  return (
+    <p className="learn-project-video">
+      {video ? words('learn.projects.fromVideo', { title: video }) : words('judge.trial')}
+    </p>
+  );
+}
+
 /**
  * A project on the Learn map and on /learn/projects (ADR 0033 D1): its number and title, the video
  * it comes from, what it is, its own "2 of 5", its levels as bubbles, its own Start or Carry on, a
@@ -72,9 +82,7 @@ export function ProjectRow({
           </button>
         )}
       </h3>
-      <p className="learn-project-video">
-        {words('learn.projects.fromVideo', { title: shown.video })}
-      </p>
+      <ProjectFrom video={shown.video} />
       <p className="learn-unit-about">{shown.about}</p>
       <ol className="learn-bubbles">
         {project.levels.map((level) => (

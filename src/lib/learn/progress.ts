@@ -3,6 +3,7 @@
  * program, kept in this browser only. Nothing is sent anywhere; no account is needed.
  */
 import { keptProgram, readKeptProgram } from './old-ports';
+import type { Judgement } from './ai-answer';
 import type { WorkspaceState } from './program';
 
 export const PROGRESS_KEY = 'matpilot.learn.progress.v1';
@@ -28,6 +29,11 @@ export interface LevelProgress {
    * shown on this level until the child puts it away.
    */
   readonly watch?: WatchShown;
+  /**
+   * What the learner said of a judge level's AI answer, once the robot has shown who was right
+   * (./ai-answer.ts). Absent until then: the level asks before it runs.
+   */
+  readonly judged?: Judgement;
 }
 
 /** Watch how to pass on a level: shown, or put away (`LevelProgress.watch`). */
@@ -68,6 +74,7 @@ export function readProgress(value: unknown): Progress {
       blocks: typeof each.blocks === 'number' && Number.isFinite(each.blocks) ? each.blocks : null,
       program: isObject(each.program) ? readKeptProgram(each.program as WorkspaceState) : null,
       ...(each.watch === 'open' || each.watch === 'closed' ? { watch: each.watch } : {}),
+      ...(each.judged === 'yes' || each.judged === 'no' ? { judged: each.judged } : {}),
     };
   }
   return typeof value.last === 'string' &&
@@ -97,6 +104,13 @@ export function withWatch(progress: Progress, id: string, watch: WatchShown): Pr
   const was = levelProgress(progress, id);
   if (was.watch === watch) return progress;
   return { ...progress, levels: { ...progress.levels, [id]: { ...was, watch } } };
+}
+
+/** What the learner said of a judge level's AI answer (`LevelProgress.judged`). */
+export function withJudged(progress: Progress, id: string, judged: Judgement): Progress {
+  const was = levelProgress(progress, id);
+  if (was.judged === judged) return progress;
+  return { ...progress, levels: { ...progress.levels, [id]: { ...was, judged } } };
 }
 
 /** The level just played (Run was pressed in it): Carry on starts from it (ADR 0031, D1). */
@@ -251,8 +265,8 @@ export function parseProgressFile(text: string): ParsedProgressFile {
 /**
  * This browser's progress and a file's together, losing nothing: for each level the best stars
  * (with the fewer blocks when the stars are the same), passed if either passed, and the program
- * left in this browser, or the file's when this browser has none (and Watch how to pass as it is
- * here, or as the file has it).
+ * left in this browser, or the file's when this browser has none (and Watch how to pass, and what
+ * was said of an AI's answer, as they are here, or as the file has them).
  */
 export function mergeProgress(mine: Progress, theirs: Progress): Progress {
   const levels: Record<string, LevelProgress> = { ...mine.levels };
@@ -268,12 +282,14 @@ export function mergeProgress(mine: Progress, theirs: Progress): Progress {
       ? Math.min(...candidates.map((each) => each.blocks!))
       : (own.blocks ?? other.blocks);
     const watch = own.watch ?? other.watch;
+    const judged = own.judged ?? other.judged;
     levels[id] = {
       passed: own.passed || other.passed,
       stars,
       blocks,
       program: own.program ?? other.program,
       ...(watch ? { watch } : {}),
+      ...(judged ? { judged } : {}),
     };
   }
   const last = mine.last ?? theirs.last;

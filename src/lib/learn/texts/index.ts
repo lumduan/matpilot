@@ -5,7 +5,7 @@
  * only when that language is shown. A level a table lacks (a made level, ADR 0023) keeps its
  * English.
  */
-import type { Level } from '../level';
+import type { AiAnswer, Level } from '../level';
 import { withEnglishBlocks } from '../../i18n/block-quotes';
 import type { Locale } from '../../i18n/locales';
 
@@ -29,7 +29,12 @@ export interface LevelText {
   readonly question?: string;
   /** A guide's steps, in order. */
   readonly steps?: readonly string[];
+  /** A judge level's request, the AI's answer, and why it is right or wrong. */
+  readonly ai?: AiWords;
 }
+
+/** The words of a judge level's AI answer (`Level.aiAnswer`): whether it is right is no word. */
+export type AiWords = Omit<AiAnswer, 'right'>;
 
 export type LevelTexts = Readonly<Record<string, LevelText>>;
 
@@ -40,6 +45,7 @@ export interface ShownLevel {
   readonly goal: string;
   readonly hints: readonly string[];
   readonly question: string | null;
+  readonly ai: AiWords | null;
   /** The name of the mat's version `index` (0 the first), or its English name. */
   readonly version: (index: number, english: string) => string;
   /** A guide's step `index`, or its English words. */
@@ -54,6 +60,7 @@ export function shownLevel(level: Level, table: LevelTexts | null): ShownLevel {
     goal: text?.goal ?? level.goal,
     hints: text && text.hints.length === level.hints.length ? text.hints : level.hints,
     question: level.prediction ? (text?.question ?? level.prediction.question) : null,
+    ai: level.aiAnswer ? (text?.ai ?? level.aiAnswer) : null,
     version: (index, english) => (index === 0 ? text?.label : text?.trials?.[index - 1]) ?? english,
     step: (index, english) => text?.steps?.[index] ?? english,
   };
@@ -64,6 +71,7 @@ export function shownLevel(level: Level, table: LevelTexts | null): ShownLevel {
  * a translation records the one it was made from, so a change to the English is noticed.
  */
 export function englishFingerprint(level: Level): string {
+  const { aiAnswer } = level;
   const words = [
     level.title,
     level.story,
@@ -73,6 +81,8 @@ export function englishFingerprint(level: Level): string {
     (level.trials ?? []).map((trial) => trial.label),
     level.prediction?.question ?? null,
     (level.steps ?? []).map((step) => step.text),
+    // Only where there are some, so that every other level keeps its fingerprint.
+    ...(aiAnswer ? [[aiAnswer.request, aiAnswer.answer, aiAnswer.why]] : []),
   ];
   return fingerprint(words);
 }
@@ -129,6 +139,15 @@ export function levelTextsAsBlocksShown(
         ...(text.trials === undefined ? {} : { trials: sayAll(text.trials) }),
         ...(text.question === undefined ? {} : { question: say(text.question) }),
         ...(text.steps === undefined ? {} : { steps: sayAll(text.steps) }),
+        ...(text.ai === undefined
+          ? {}
+          : {
+              ai: {
+                request: say(text.ai.request),
+                answer: say(text.ai.answer),
+                why: say(text.ai.why),
+              },
+            }),
       },
     ]),
   );
@@ -150,7 +169,8 @@ export interface ProjectText {
   readonly from: string;
   readonly title: string;
   readonly about: string;
-  readonly video: string;
+  /** Its video's name; a trial has none (`Project.trial`), and no key for it here. */
+  readonly video?: string;
   readonly realThing: string;
   readonly program: string;
   readonly need: string;
@@ -166,7 +186,7 @@ export type ShownProject = Omit<ProjectText, 'from'>;
 const projectWords = (project: ShownProject): ShownProject => ({
   title: project.title,
   about: project.about,
-  video: project.video,
+  ...(project.video === undefined ? {} : { video: project.video }),
   realThing: project.realThing,
   program: project.program,
   need: project.need,
@@ -204,7 +224,7 @@ export function projectTextsAsBlocksShown(
         from: text.from,
         title: say(text.title),
         about: say(text.about),
-        video: text.video,
+        ...(text.video === undefined ? {} : { video: text.video }),
         realThing: say(text.realThing),
         program: say(text.program),
         need: say(text.need),

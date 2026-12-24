@@ -26,11 +26,12 @@ import { hexColour, townProps } from './town-props';
 
 /**
  * Whether a level shows the panel. Not a guide (unit 0: no run), not a predict level (the run is
- * the answer the child must predict), and not a level made on the page (ADR 0023: not in this
- * prototype). Every other level of the course and the projects carries a solution.
+ * the answer the child must predict) or a judge level (it would tell whether the AI was right),
+ * and not a level made on the page (ADR 0023: not in this prototype). Every other level of the course and the projects carries a solution.
  */
 export function showsHowToPass(level: Level): boolean {
   if (level.kind === 'guide' || level.kind === 'predict' || level.prediction) return false;
+  if (level.kind === 'judge') return false;
   if (level.unit === 'own') return false;
   return level.solution.length > 0;
 }

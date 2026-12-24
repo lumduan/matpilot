@@ -114,7 +114,10 @@ export function GuideVideoLink({ video }: { video: MatPilotVideo }) {
 export function ProjectVideoLink({ project }: { project: Project }) {
   const projectTexts = useProjectTexts();
   return (
-    <VideoLink video={projectVideo(project.id)} title={shownProject(project, projectTexts).video} />
+    <VideoLink
+      video={projectVideo(project.id)}
+      title={shownProject(project, projectTexts).video ?? ''}
+    />
   );
 }
 
