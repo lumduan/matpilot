@@ -69,6 +69,8 @@ interface Case {
   readonly ms: number;
 }
 const cases: Case[] = [];
+/** For a child's first tries: whether it pointed somewhere, or did not know. */
+const firsts: boolean[] = [];
 
 /** What it would point at for a child who is not sure. */
 function scoreOf(mistake: Planted, { found }: Watched, order: readonly string[]): Score {
@@ -129,7 +131,7 @@ describe.each(COACHED_LEVELS)('the thinking helper on %s', (id) => {
   const planted: Planted[] = [
     // The moves-6 program is the course's own mistake: its turn goes the wrong way.
     ...(level.kind === 'fix' ? [brokenProgram(level, 1)] : []),
-    ...firstTries(level),
+    ...firstTries(level, CASES > 0),
     ...mistakesFor(level, Math.max(1, CASES)),
   ];
 
@@ -140,7 +142,7 @@ describe.each(COACHED_LEVELS)('the thinking helper on %s', (id) => {
       const kinds = new Map<string, number>();
       for (const mistake of planted) {
         // For the tests, one mistake of a kind is enough; to measure, all of them.
-        if (CASES === 0 && kinds.has(mistake.kind) && mistake.kind !== 'as given') continue;
+        if (CASES === 0 && mistake.right.length > 0 && kinds.has(mistake.kind)) continue;
         const began = performance.now();
         const watched = await watchSearch(guarded(level), mistake.state);
         // Any way that reaches the goal is right: this mistake was none.
@@ -156,7 +158,7 @@ describe.each(COACHED_LEVELS)('the thinking helper on %s', (id) => {
             changes: watched.found.changes,
             ms: performance.now() - began,
           });
-        }
+        } else firsts.push(watched.found.places.length > 0);
         expect(watched.found.changes).toBeLessThanOrEqual(40);
         expectOnlyPlaces(mistake, watched);
         await expectNoLeak(level, mistake, watched);
@@ -207,8 +209,13 @@ describe('how often it points at the right place (ADR 0039, "Measured")', () => 
         `Changes: ${at(tries, 0.5)} (median), ${at(tries, 0.9)} (nine in ten). ` +
           `Time in Node: ${at(times, 0.5)} ms (median), ${at(times, 0.9)} ms (nine in ten).`,
       );
+      console.log(
+        `First tries: ${firsts.length}. It pointed somewhere in ${firsts.filter(Boolean).length}, ` +
+          `and did not know in ${firsts.filter((knew) => !knew).length}.`,
+      );
     }
     expect(cases.length).toBeGreaterThan(30);
+    expect(firsts.length).toBeGreaterThan(20);
     expect(count('right') / cases.length).toBeGreaterThan(0.65);
     expect(count('wrong') / cases.length).toBeLessThan(0.1);
   });

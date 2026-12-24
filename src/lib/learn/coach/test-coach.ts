@@ -117,7 +117,7 @@ export type MistakeKind = (typeof MISTAKES)[number];
 
 /** A program with one mistake, and where it is: the places the helper may rightly point at. */
 export interface Planted {
-  readonly kind: MistakeKind | 'as given';
+  readonly kind: MistakeKind | 'first try' | 'the course’s';
   readonly what: string;
   readonly state: WorkspaceState;
   /** The blocks with the mistake, or beside the gap, by id. */
@@ -253,18 +253,30 @@ export function mistakesFor(level: Level, each: number): Planted[] {
   return out;
 }
 
-/** The program as it is given to start from: each of the level's own blocks, not changed yet. */
-export function firstTries(level: Level): Planted[] {
-  const [mm, angle] = [move(100), turn(90)];
-  const tries = level.blocks.some((item) => item.type === angle.type)
-    ? [[mm], [angle], [angle, mm], [mm, angle, mm]]
-    : [[mm], [mm, mm]];
-  return tries.map((blocks) => planted('as given', `${blocks.length} as given`, blocks, []));
+/**
+ * What a child may run first: the level's blocks as they come out of the toolbox, and with `more` a
+ * few with numbers of their own. Often more than one thing is wrong in them, so no one block is the
+ * right one to point at.
+ */
+export function firstTries(level: Level, more = false): Planted[] {
+  const turns = level.blocks.some((item) => item.type === turn(90).type);
+  const given = turns
+    ? [[move(100)], [turn(90)], [turn(90), move(100)], [move(100), turn(90), move(100)]]
+    : [[move(100)], [move(100), move(100)]];
+  const own = turns
+    ? [
+        [turn(90), move(200)],
+        [turn(-90), move(200)],
+        [move(300), turn(-90)],
+      ]
+    : [[move(300), move(100)]];
+  const tries = more ? [...given, [move(200)], [move(500)], ...own] : given;
+  return tries.map((blocks) => planted('first try', `${blocks.length} blocks`, blocks, []));
 }
 
 /** The program a "find the mistake" level starts from: the course's own mistake. */
 export const brokenProgram = (level: Level, mistake: number): Planted =>
-  planted('as given', 'the level’s own', level.program, [mistake]);
+  planted('the course’s', 'the level’s own', level.program, [mistake]);
 
 /** The program's blocks as a sentence names them, in the language the blocks are in now. */
 export function namedBlocks(state: WorkspaceState): NamedBlock[] {

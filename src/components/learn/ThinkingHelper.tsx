@@ -77,7 +77,13 @@ export default function ThinkingHelper({
     const behavior = window.matchMedia?.(LESS_MOTION).matches ? 'auto' : 'smooth';
     if (looking && window.matchMedia?.(NARROW).matches) {
       newest.current?.scrollIntoView({ block: 'start', behavior });
-    } else panel.current?.scrollIntoView({ block: 'nearest', behavior });
+      return;
+    }
+    // A conversation longer than there is room for shows its end: what is new, and the answers.
+    const box = panel.current;
+    const room = Math.min(window.innerHeight, box?.closest('.learn-brief')?.clientHeight ?? 0);
+    const block = box && box.offsetHeight > room ? 'end' : 'nearest';
+    box?.scrollIntoView({ block, behavior });
   }, [said, looking]);
 
   const close = () => {
@@ -104,7 +110,7 @@ export default function ThinkingHelper({
   const fresh = talk ? talk.lines.findLastIndex((line) => line.by === 'child') + 1 : 0;
 
   return (
-    <div className="coach" data-testid="coach">
+    <div className="coach" data-testid="coach" data-time={Math.round(run.time)}>
       <div className="coach-row">
         <button
           ref={button}
