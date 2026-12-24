@@ -8,9 +8,11 @@
  * left, z up) goes to three.js as (x, z, −y), a rotation, so nothing is mirrored.
  */
 import type { ObjectPose, Solid } from '../physics/world';
+import type { WheelAngles } from '../sim/wheels';
 import { keepInBox, modelDistances, modelStart, type ModelBox } from './model-camera';
-import type { Vec3 } from './model';
-import type { ModelRobot } from './robot-from-model';
+import { partKey, type Vec3 } from './model';
+import { TURNING_HUB } from './parts';
+import type { ModelRobot, TurningWheel } from './robot-from-model';
 import { rulerMarks } from './ruler-marks';
 import {
   CLOSEST_MM,
@@ -21,6 +23,7 @@ import {
   matBounds,
   type CameraView,
 } from './run-camera';
+import { isStudioExport, libraryName } from './studio';
 import { NoWebGlError } from './view-error';
 
 export type { CameraView } from './run-camera';
@@ -79,33 +82,158 @@ function turnSubmodels(
   });
 }
 
+type Three = typeof import('three');
+type Object3D = InstanceType<Three['Object3D']>;
+
+/**
+ * Which groups of a model stay groups of their own when its parts are merged (`mergeStill`): the
+ * model, its submodels, the groups named in `keep`, and the drive wheels (`gatherWheels`).
+ */
+function scopeTest(root: Object3D, keep: readonly string[]): (object: Object3D) => boolean {
+  const keys = keep.map((name) => name.trim().toLowerCase());
+  return (object) => {
+    if (object === root || object.userData.wheel) return true;
+    const name = object.name.trim().toLowerCase();
+    if (name && keys.some((key) => name === key || name.endsWith(`/${key}`))) return true;
+    return /model/i.test(String(object.userData.type ?? ''));
+  };
+}
+
+/** What a drive wheel's group says of itself (its `userData.wheel`): plain data, so a copy keeps it. */
+interface WheelMark {
+  readonly side: 0 | 1;
+  /** Its axle in the frame of the group it is in: a right-handed turn about it rolls forward. */
+  readonly axis: Vec3;
+}
+
+/** The first group inside a part, from the top, whose LDraw name is one of these. */
+function firstNamed(part: Object3D, names: RegExp): Object3D | null {
+  for (let level = part.children; level.length > 0; level = level.flatMap((o) => o.children)) {
+    const found = level.find((object) => names.test(partKey(object.name)));
+    if (found) return found;
+  }
+  return null;
+}
+
+/** A placed part is where the model says when its turn and its place agree this well (LDU). */
+const SAME_TURN = 0.01;
+const SAME_PLACE = 0.5;
+
+/**
+ * Gives each drive wheel of a model, as LDrawLoader read it, a group of its own with its origin on
+ * its axle (ADR 0020, amendment of 2026-12-24), so that it can turn (`turnWheels`). `turning` is
+ * what the robot was worked out with (./robot-from-model.ts): the parts are found by their name and
+ * the place the model gives them, not by what their names mean; and the hub of the wheel's motor,
+ * which turns with it. A wheel whose parts are not found stays part of the model, still. Before `mergeStill`, which then merges each wheel on its own.
+ *
+ * The group goes where the wheel was: in the model, or in the submodel that holds it.
+ */
+export function gatherWheels(
+  THREE: Three,
+  root: Object3D,
+  turning: ModelRobot['turning'],
+  options: {
+    /** The model came from BrickLink Studio, whose names for parts may be others (./studio.ts). */
+    readonly fromStudio?: boolean;
+    /** The groups that stay groups of their own, as `mergeStill` takes them. */
+    readonly keep?: readonly string[];
+  } = {},
+): void {
+  const isScope = scopeTest(root, options.keep ?? []);
+  root.updateMatrixWorld(true);
+  const isPart = (object: Object3D, part: TurningWheel['parts'][number]) => {
+    const key = partKey(object.name);
+    if (key !== part.name && libraryName(key, options.fromStudio === true) !== part.name) {
+      return false;
+    }
+    // three.js keeps a matrix column by column; ./model.ts row by row.
+    const e = object.matrixWorld.elements;
+    return (
+      part.m.every(
+        (value, i) => Math.abs(value - e[(i % 3) * 4 + Math.floor(i / 3)]!) < SAME_TURN,
+      ) && part.t.every((value, i) => Math.abs(value - e[12 + i]!) < SAME_PLACE)
+    );
+  };
+  (['left', 'right'] as const).forEach((side, index) => {
+    const wheel = turning[side];
+    const found: Object3D[] = [];
+    const motors: Object3D[] = [];
+    const look = (object: Object3D) => {
+      if (object !== root && wheel.parts.some((part) => isPart(object, part))) found.push(object);
+      else {
+        if (object !== root && wheel.motor && isPart(object, wheel.motor)) motors.push(object);
+        object.children.forEach(look);
+      }
+    };
+    look(root);
+    if (found.length === 0) return;
+    // The motor's own hub, which the wheel is pinned to and which is seen through its spokes.
+    for (const motor of motors) {
+      const hub = firstNamed(motor, TURNING_HUB);
+      if (hub) found.push(hub);
+    }
+    let home = found[0]!.parent!;
+    while (!isScope(home)) home = home.parent!;
+    const group = new THREE.Group();
+    group.position.copy(home.worldToLocal(new THREE.Vector3(...wheel.centre)));
+    const axis = new THREE.Vector3(...wheel.axis).transformDirection(
+      home.matrixWorld.clone().invert(),
+    );
+    // In a mirrored submodel, a right-handed turn is a left-handed one of the model.
+    if (home.matrixWorld.determinant() < 0) axis.negate();
+    group.userData.wheel = {
+      side: index as 0 | 1,
+      axis: [axis.x, axis.y, axis.z],
+    } satisfies WheelMark;
+    home.add(group);
+    for (const object of found) group.attach(object);
+  });
+}
+
+/** A drive wheel ready to turn: its group, whose side it is, and its axle in the group around it. */
+interface WheelGroup {
+  readonly object: Object3D;
+  readonly side: 0 | 1;
+  readonly axis: InstanceType<Three['Vector3']>;
+}
+
+/** The drive wheels `gatherWheels` made in a model, or in a copy of it. */
+export function wheelsIn(THREE: Three, model: Object3D): WheelGroup[] {
+  const wheels: WheelGroup[] = [];
+  model.traverse((object) => {
+    const mark = object.userData.wheel as WheelMark | undefined;
+    if (mark) wheels.push({ object, side: mark.side, axis: new THREE.Vector3(...mark.axis) });
+  });
+  return wheels;
+}
+
+/** Turns the drive wheels to `angles` from where the model has them (`null`: exactly there). */
+export function turnWheels(wheels: readonly WheelGroup[], angles: WheelAngles | null): void {
+  for (const { object, side, axis } of wheels) {
+    object.quaternion.setFromAxisAngle(axis, ((angles?.[side] ?? 0) * Math.PI) / 180);
+  }
+}
+
 /**
  * A model's parts merged into one mesh, one line set and one set of conditional lines per
  * material: a few dozen draw calls instead of over a thousand a frame (measured 2026-12-05,
  * level 1-1: 1174 draw calls and 0.95 million triangles a frame, the shadows' pass included).
  *
- * Each submodel, and each group named in `keep`, merges its own parts in its own frame and stays
- * a group of its own, so it can still turn (ADR 0020, D4: a moving part is a submodel); the
- * model's own parts merge into the model. A group that cannot be merged (a colour the loader has
- * not made a material yet, an indexed shape) is left as the loader made it.
+ * Each submodel, each group named in `keep` and each drive wheel (`gatherWheels`) merges its own
+ * parts in its own frame and stays a group of its own, so it can still turn (ADR 0020, D4: a moving
+ * part is a submodel); the model's own parts merge into the model. A group that cannot be merged
+ * (a colour the loader has not made a material yet, an indexed shape) is left as the loader made it.
  */
 export function mergeStill(
-  THREE: typeof import('three'),
+  THREE: Three,
   mergeGeometries: typeof import('three/addons/utils/BufferGeometryUtils.js').mergeGeometries,
-  root: InstanceType<typeof THREE.Object3D>,
+  root: Object3D,
   keep: readonly string[] = [],
 ): void {
-  type Object3D = InstanceType<typeof THREE.Object3D>;
   type Kind = 'mesh' | 'lines' | 'conditional';
   type Material = InstanceType<typeof THREE.Material>;
   type Geometry = InstanceType<typeof THREE.BufferGeometry>;
-  const keys = keep.map((name) => name.trim().toLowerCase());
-  const isScope = (object: Object3D) => {
-    if (object === root) return true;
-    const name = object.name.trim().toLowerCase();
-    if (name && keys.some((key) => name === key || name.endsWith(`/${key}`))) return true;
-    return /model/i.test(String(object.userData.type ?? ''));
-  };
+  const isScope = scopeTest(root, keep);
   /** The scope a drawn object merges into, or `null` when a hidden group holds it. */
   const scopeOf = (object: Object3D): Object3D | null => {
     for (let at = object.parent; at; at = at.parent) {
@@ -506,12 +634,13 @@ export interface RunViewSetup {
   };
   readonly robot: {
     /**
-     * Its LEGO model, packed (./pack.ts), the ROBOT frame it was worked out in, and its moving
-     * parts in the order of each frame's `parts` angles; or `null`.
+     * Its LEGO model, packed (./pack.ts), the ROBOT frame it was worked out in, its drive wheels,
+     * and its moving parts in the order of each frame's `parts` angles; or `null`.
      */
     readonly model: {
       readonly packed: string;
       readonly frame: ModelRobot['frame'];
+      readonly turning: ModelRobot['turning'];
       readonly moving?: readonly { readonly name: string; readonly axis: 'x' | 'y' | 'z' }[];
     } | null;
     /** Its outline in the ROBOT frame and its height, mm: drawn as a box when it has no model. */
@@ -600,10 +729,11 @@ export interface GhostPose {
 /** The rings under the robots of a team, in order: robot A, robot B (ADR 0026). */
 export const TEAM_COLOURS: readonly number[] = [0x1f6feb, 0xe8590c, 0x2f9e44, 0x9c36b5];
 
-/** A robot of a team as `show` places it: where it is, and its moving parts' angles. */
+/** A robot of a team as `show` places it: where it is, its moving parts' angles and its wheels'. */
 export interface PartnerPose {
   readonly pose: { readonly xMm: number; readonly yMm: number; readonly headingDeg: number };
   readonly parts?: readonly number[] | null;
+  readonly wheels?: WheelAngles | null;
 }
 
 /** A place a ruler's end snaps to, with its name ("the Green house"). */
@@ -654,6 +784,8 @@ export interface RunView {
     ghost?: GhostPose | null,
     /** How much of each overlay (`RunViewSetup.overlays`) shows, 0 (none) to 1; none if absent. */
     overlays?: readonly number[] | null,
+    /** How far the drive wheels have turned (../sim/wheels.ts); as the model has them if absent. */
+    wheels?: WheelAngles | null,
   ) => void;
   /**
    * Turns the ruler on (taps on the mat place its two ends, and `onMeasure` hears what they
@@ -674,10 +806,11 @@ export interface RunView {
  */
 /**
  * The robot models a run view has read in this page, finished (their still parts merged), by
- * their packed file, their moving parts and the colours' file. Reading one takes about a second
- * on a fast computer and several on a slow one, and every Learn level shows the same robot: each
- * view gets a copy, which shares the parts' geometry and materials but turns its own moving
- * parts. A view's dispose frees only what the GPU holds; the copy stays usable. A few at most.
+ * their packed file, their moving parts, their drive wheels and the colours' file. Reading one
+ * takes about a second on a fast computer and several on a slow one, and every Learn level shows
+ * the same robot: each view gets a copy, which shares the parts' geometry and materials but turns
+ * its own moving parts and wheels. A view's dispose frees only what the GPU holds; the copy stays
+ * usable. A few at most.
  */
 const runModels = new Map<string, Promise<InstanceType<typeof import('three').Group>>>();
 const RUN_MODELS_KEPT = 4;
@@ -688,7 +821,7 @@ function readRunModel(
 ): Promise<InstanceType<typeof import('three').Group>> {
   const model = setup.robot.model!;
   const moving = (model.moving ?? []).map((part) => part.name);
-  const key = JSON.stringify([setup.ldconfigUrl, moving, model.packed]);
+  const key = JSON.stringify([setup.ldconfigUrl, moving, model.turning, model.packed]);
   const kept = runModels.get(key);
   if (kept) {
     // The most recently used last, so the oldest is the one let go.
@@ -708,6 +841,10 @@ function readRunModel(
       loader.parse(model.packed, resolve, reject),
     );
     const { mergeGeometries } = await import('three/addons/utils/BufferGeometryUtils.js');
+    gatherWheels(THREE, read, model.turning, {
+      fromStudio: isStudioExport(model.packed),
+      keep: moving,
+    });
     mergeStill(THREE, mergeGeometries, read, moving);
     return read;
   })();
@@ -971,6 +1108,7 @@ export async function createRunView(
     const group = new THREE.Group();
     scene.add(group);
     let model: InstanceType<typeof THREE.Group> | null = null;
+    let wheels: WheelGroup[] = [];
     if (setup.robot.model) {
       try {
         const copy = (await readRunModel(THREE, setup)).clone(true);
@@ -999,6 +1137,7 @@ export async function createRunView(
         holder.add(copy);
         group.add(holder);
         model = copy;
+        wheels = wheelsIn(THREE, copy);
       } catch {
         // Drawn as a box below.
       }
@@ -1016,17 +1155,33 @@ export async function createRunView(
         -(o.minY + o.maxY) / 2,
       );
       group.add(body);
-      for (const side of [1, -1]) {
-        const wheel = new THREE.Mesh(
-          new THREE.CylinderGeometry(r, r, setup.robot.wheels.widthMm, 32),
+      const { widthMm, trackMm } = setup.robot.wheels;
+      for (const side of [0, 1] as const) {
+        const wheel = new THREE.Group();
+        const tyre = new THREE.Mesh(
+          new THREE.CylinderGeometry(r, r, widthMm, 32),
           new THREE.MeshStandardMaterial({ color: 0x2a6f97, roughness: 0.8 }),
         );
-        wheel.rotation.x = Math.PI / 2;
-        wheel.position.set(0, r, (-side * setup.robot.wheels.trackMm) / 2);
+        tyre.rotation.x = Math.PI / 2;
+        wheel.add(tyre);
+        // Two light bars across it, a hair wider and longer than the tyre: four spokes on both its
+        // faces, and four marks on its tread, so it can be seen turning from the side and above.
+        const light = new THREE.MeshStandardMaterial({ color: 0xe8eef4, roughness: 0.7 });
+        for (const turn of [0, Math.PI / 2]) {
+          const bar = new THREE.Mesh(
+            new THREE.BoxGeometry(2 * r + 0.6, r * 0.18, widthMm + 1),
+            light,
+          );
+          bar.rotation.z = turn;
+          wheel.add(bar);
+        }
+        // The robot's left is −z here.
+        wheel.position.set(0, r, ((side === 0 ? -1 : 1) * trackMm) / 2);
         group.add(wheel);
+        wheels.push({ object: wheel, side, axis: new THREE.Vector3(0, 0, -1) });
       }
     }
-    return { group, model };
+    return { group, model, wheels };
   };
   const main = await makeRobot();
   const robot = main.group;
@@ -1348,7 +1503,7 @@ export async function createRunView(
   canvas.addEventListener('pointerup', onUp);
 
   return {
-    show: (pose, objects, parts, partners, ghostPose, shown) => {
+    show: (pose, objects, parts, partners, ghostPose, shown, wheels) => {
       overlays.forEach((mesh, i) => {
         const share = Math.max(0, Math.min(1, shown?.[i] ?? 0));
         mesh.visible = share > 0;
@@ -1375,9 +1530,11 @@ export async function createRunView(
           moving.map((part, i) => ({ ...part, angle: parts[i] ?? 0 })),
         );
       }
+      turnWheels(main.wheels, wheels ?? null);
       partners?.forEach((partner, i) => {
         const other = team[i + 1];
         if (!other) return;
+        turnWheels(other.wheels, partner.wheels ?? null);
         if (other.model && partner.parts && moving.length > 0) {
           turnSubmodels(
             THREE,

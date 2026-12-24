@@ -57,10 +57,11 @@ export function fetchShape(path: string): Promise<string> {
   return text;
 }
 
-/** A robot's LEGO model ready to draw: packed, and the ROBOT frame it stands in. */
+/** A robot's LEGO model ready to draw: packed, the ROBOT frame it stands in, and its drive wheels. */
 export interface DrawnModel {
   readonly packed: string;
   readonly frame: ModelRobot['frame'];
+  readonly turning: ModelRobot['turning'];
 }
 
 /**
