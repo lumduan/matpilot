@@ -188,12 +188,13 @@ def before_an_answer(page, level, locale, width):
     hint = text(page, T("learn-hint-button"))
     check(f"{name}: one hint is offered, about reading", re.findall(r"\d+", hint) == ["1", "1"], hint)
     if width > 600:
-        # All five blocks under "when the program starts" can be read without scrolling.
+        # "When the program starts" and its five blocks, each with its number (a block of its own to
+        # Blockly), can be read without scrolling.
         seen = page.eval("""(() => { const panel = document.querySelector('.learn-workspace').getBoundingClientRect();
           return [...document.querySelectorAll('.learn-workspace .blocklyBlockCanvas .blocklyDraggable')]
             .filter((el) => !el.closest('.blocklyFlyout')).map((el) => el.querySelector('.blocklyPath').getBoundingClientRect())
             .map((box) => box.top >= panel.top && box.bottom <= panel.bottom); })()""")
-        check(f"{name}: the whole program is in view", len(seen) == 6 and all(seen), seen)
+        check(f"{name}: the whole program is in view", len(seen) == 6 + 5 and all(seen), seen)
     check(f"{name}: no Watch how to pass, which would tell", not page.eval(f"!!{T('learn-watch-open')} || !!{T('learn-watch')}"))
     check(f"{name}: nothing scrolls sideways", fits(page), page.eval("document.documentElement.scrollWidth"))
 
