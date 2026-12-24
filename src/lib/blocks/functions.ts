@@ -17,7 +17,7 @@
 import * as Blockly from 'blockly/core';
 import { Order, pythonGenerator } from 'blockly/python';
 import { ICONS } from './fields/images';
-import { INDENT } from './generator-context';
+import { INDENT, noteCall } from './generator-context';
 import { blockText } from './language';
 import { hatMark } from './step-marks';
 import {
@@ -618,6 +618,7 @@ export function registerFunctionGenerators(): void {
     const args = info.inputs.map(
       (input) => g.valueToCode(call, `ARG_${input.id}`, Order.NONE) || '0',
     );
+    noteCall(info.id);
     const own = info.tab.id === generation?.tab.id;
     if (!own) generation?.imports.add(info.tab.name);
     return `${own ? '' : `${info.tab.name}.`}${info.name}(${args.join(', ')})\n`;

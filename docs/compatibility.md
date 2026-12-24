@@ -1555,6 +1555,20 @@ stands with its wheels off the table, connected over Bluetooth.
     press **Mats** in the top bar while it drives: does the robot stop at once? Again, just after
     pressing Run. Then go back to Blocks and connect again: does the link hold, and does Run work?
 
+### Check 83: a block of your own in a place cut short (milestone 4)
+
+[ADR 0025](adr/0025-tasks.md) D4, note of 2026-12-23. The robot stands with its wheels off the
+table. On the Blocks page, in Functions, make “define go” with “start moving forward” in it. The
+program: “at the same time, until the first one finishes: do wait 2 seconds, and go, repeat
+forever: wait 0.1 seconds”; under it “print cut” and “wait 5 seconds”.
+
+83. **The wheels stop at the cut.** Do the wheels turn for 2 seconds and stop as the Monitor says
+    “cut”, and stay still for the 5 seconds after it (before 2026-12-23 they turned until the
+    program ended)? Then move “define go” to another tab (right-click it) and run it again: the
+    same? Then, with a motor on E: “start moving forward” above “at the same time”, and in “go”
+    “motor E start clockwise” in place of “start moving”: does motor E stop at the cut while the
+    wheels go on until the program ends?
+
 ### Mats results
 
 | Date       | Browser    | OS         | Mat                                             | Result                                                       |
