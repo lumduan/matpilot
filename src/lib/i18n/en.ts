@@ -3143,14 +3143,14 @@ export const EN = {
   'bench.title': 'ESP32 bench',
   'bench.trial': 'A trial page: it is not in MatPilot’s menus.',
   'bench.intro':
-    'Connect an ESP32 board with a USB cable. This page finds out what is on it. If that is MicroPython, it can switch a light, read a pin and run a short program. Programs run from the board’s memory: this page saves nothing on the board, installs nothing and erases nothing. Nothing is sent to the internet.',
+    'Connect an ESP32 board with a USB cable. This page finds out what is on it. If that is MicroPython, it can run a short program, switch a pin and read one. Programs run from the board’s memory: this page saves nothing on the board, installs nothing and erases nothing. Nothing is sent to the internet.',
   'bench.before': 'Before you connect',
   'bench.before.restart':
     'Connecting may restart the board, and it stops the program that is running on it. That program is not deleted: it starts again when you press the board’s EN (or RST) button, or pull the cable and plug it in again.',
   'bench.before.spare':
     'Use a spare board. Do not use one that has a job at home, such as opening a gate, running a pump or reading a meter.',
   'bench.before.pins':
-    'Take everything off the board’s pins, except a small light or a button. The pins work with 3.3 V: 5 V on one can break the board.',
+    'Take everything off the board’s pins, except an LED with its resistor, or a button. The pins work with 3.3 V: 5 V on one can break the board.',
   'bench.before.cable':
     'Use a USB cable that carries data. Some cables only charge, and with one of those the board does not appear at all.',
   'bench.before.browser':
@@ -3245,10 +3245,14 @@ export const EN = {
   'bench.install.tutorial': 'MicroPython also has a guide for the first steps: {link}.',
   'bench.install.tutorialLink': 'Getting started with MicroPython on the ESP32',
   'bench.pin': 'Pin',
-  'bench.pin.light': '{pin} (the usual place of the board’s light)',
+  'bench.pin.light': '{pin} (some boards have a light here)',
   'bench.pin.boot': '{pin} (the BOOT button)',
   'bench.pin.inputOnly': '{pin} (can only be read)',
-  'bench.light.title': '3. Blink the little light',
+  'bench.count.title': '3. First run: a count on this page',
+  'bench.count.text':
+    'The board says its name and counts, once a second, until you press Stop. It uses no pins, and nothing on the board lights up. When the numbers come and Stop ends them, sending, running, printing and stopping all work.',
+  'bench.count': 'Start counting',
+  'bench.light.title': '4. A light on a pin',
   'bench.light.kind': 'Kind of light',
   'bench.light.plain': 'A plain light',
   'bench.light.colour': 'A colour light (WS2812)',
@@ -3256,13 +3260,21 @@ export const EN = {
   'bench.light.off': 'Off',
   'bench.light.blink': 'Blink',
   'bench.light.where':
-    'Many ESP32 boards have a small light on pin {pin}, but not every one: on some it is on another pin, and some have none.',
-  'bench.light.honest':
-    'This page knows that the program ran. Whether the light really blinked, only you can see.',
+    'Some boards have a small light on pin {pin}, yours may not. To see it, connect an LED and a resistor to the pin you choose.',
+  'bench.light.whereColour':
+    'Some boards have a colour light on pin {pin}, yours may not. For an LED of your own, choose A plain light.',
   'bench.light.own':
-    'For a light you connect: its long leg goes to the pin through a resistor of 220 to 330 ohms, its short leg to GND.',
+    'Wiring: pin {pin}, then a resistor of 220 to 330 ohms, then the LED’s long leg. Its short leg goes to GND.',
+  'bench.light.honest':
+    'With or without an LED, the board reads the pin back after each switch, and this page shows it. Whether a light went on, only you can see.',
   'bench.light.end': 'The pin always goes off at the end, also after Stop and after an error.',
-  'bench.read.title': '4. Read a pin',
+  'bench.back.on': 'Pin {pin} is on, and reads back {value}.',
+  'bench.back.off': 'Pin {pin} is off, and reads back {value}.',
+  'bench.back.colour': 'The colour was sent. A colour light cannot be read back.',
+  'bench.back.wrong':
+    'It should read back {value}. Something may be holding the pin: take off what is connected to it, and try again.',
+  'bench.back.count': 'Pin {pin} read back right {right} of {all} times.',
+  'bench.read.title': '5. Read a pin',
   'bench.read.kind': 'What to read',
   'bench.read.digital': 'On or off (1 or 0)',
   'bench.read.pullUp': 'A button between the pin and GND',
@@ -3271,10 +3283,10 @@ export const EN = {
     'Nothing to connect: read pin {pin} as a button and press the board’s BOOT button. It reads 1, and 0 while you press.',
   'bench.read': 'Read',
   'bench.read.value': 'Pin {pin} reads',
-  'bench.program.title': '5. Run a short program',
+  'bench.program.title': '6. Run a short program',
   'bench.program.example': 'Start from an example',
-  'bench.program.blink': 'Blink the little light',
-  'bench.program.count': 'Count to 10',
+  'bench.program.blink': 'Blink a light on a pin',
+  'bench.program.count': 'Say which board it is, and count to 10',
   'bench.program.fade': 'A light gets brighter and darker',
   'bench.program.button': 'The BOOT button switches a light',
   'bench.program.label': 'Program in MicroPython',
@@ -3285,6 +3297,7 @@ export const EN = {
   'bench.output.none': 'Nothing yet.',
   'bench.output.cut': 'Only the last part is shown.',
   'bench.bar.none': 'Nothing is running.',
+  'bench.bar.count': 'The board is counting',
   'bench.bar.on': 'Pin {pin} is switched on',
   'bench.bar.off': 'Switching pin {pin} off',
   'bench.bar.blink': 'Blinking pin {pin}',
@@ -3309,7 +3322,7 @@ export const EN = {
     'So the board was restarted, which switches every pin off. After that, a program of the board’s own may have started.',
   'bench.pins.unknown':
     'This page cannot know whether the pins it used are off. To be sure, take the power off the board: the cable, and a battery if it has one.',
-  'bench.report.title': '6. Report',
+  'bench.report.title': '7. Report',
   'bench.report.hint':
     'Plain text in English, to copy and send. It has no serial number, and nothing that a program printed, except the last line of an error.',
   'bench.report.label': 'ESP32 bench report',

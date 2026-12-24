@@ -24,7 +24,7 @@
  * 3. **Nothing is stored.** `open` is refused, and only the modules in `ALLOWED` can be imported:
  *    not `os`, `vfs`, `esp`, `esp32` (files and flash), nor `network` and `bluetooth` (which also
  *    keep settings in flash, and whose radio can be too much for a weak USB port). `machine` is a
- *    small copy of itself: pins, PWM, amounts, and timing a pulse; no `reset`, no sleep modes, no
+ *    small copy of itself (as `sys` is, with only the board's name and version): pins, PWM, amounts, and timing a pulse; no `reset`, no sleep modes, no
  *    timers that would run on after the end. `import` can be replaced like this because the ESP32 port has
  *    MICROPY_CAN_OVERRIDE_BUILTINS (MP/py/runtime.c#L1526-L1548); a board that has not is found out
  *    at the start, and the program does not run.
@@ -40,11 +40,12 @@
  */
 import { marker } from './markers';
 
-/** What a program may import. `machine`, `time` and `neopixel` are this file's own versions. */
+/** What a program may import. The first four are this file's own versions. */
 export const ALLOWED_MODULES = [
   'machine',
   'time',
   'neopixel',
+  'sys',
   'math',
   'random',
   'gc',
@@ -168,6 +169,7 @@ def _mpb(source, code, refused, silence):
     }
     own = {
         'machine': Part('machine', parts),
+        'sys': Part('sys', {'implementation': sys.implementation, 'platform': sys.platform, 'version': sys.version}),
         'time': Part('time', clock),
         'neopixel': Part('neopixel', {'NeoPixel': NeoPixel}),
     }

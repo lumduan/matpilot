@@ -3,7 +3,8 @@
 // what its pins read, the cable. It answers as MicroPython's shared/runtime/pyexec.c does and its two
 // control lines do what a board's reset circuit does; src/lib/boards/fake-board.ts is the same for the
 // unit tests, and src/lib/boards/raw-repl.ts and board-port.ts cite the sources. It runs no Python: it
-// knows the page's own programs by their words. No real board, and nothing leaves the page.
+// knows the page's own programs by their words. Like the real board tried on 2026-12-24 it has no
+// light to switch: a pin changes, and nothing lights. No real board, and nothing leaves the page.
 (() => {
   const BOOT =
     'ets Jun  8 2016 00:22:57\r\n\r\nrst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)\r\n';
@@ -19,6 +20,8 @@
     deaf: false,
     /** What pins read. */
     level: 1,
+    /** Something outside holds the pin at 0, whatever it is switched to. */
+    held: false,
     /** Which pins are on now, and what happened, for the check. */
     on: new Set(),
     log: [],
@@ -101,40 +104,47 @@
     } else {
       const pin = Number(/Pin\((\d+)/.exec(source.slice(source.lastIndexOf('_mpb(')))?.[1] ?? 2);
       const own = source.slice(source.lastIndexOf('_mpb('));
-      board.log.push(`program on pin ${pin}`);
+      let used = pin;
       if (own.includes('1 / 0')) {
         board.on.add(pin);
         say('before\n');
         error =
           'Traceback (most recent call last):\n  File "<stdin>", line 180, in <module>\n  File "<stdin>", line 166, in _mpb\n  File "<string>", line 3, in <module>\nZeroDivisionError: divide by zero\n';
-      } else if (own.includes('.value()') && own.includes('value')) {
+      } else if (own.includes('def light(on)')) {
+        // On, Off and Blink: the pin changes and is read back, and nothing lights, as on many boards.
+        const set = (on) => {
+          if (on) board.on.add(pin);
+          else board.on.delete(pin);
+          mark(`back ${on} ${board.held ? 0 : on}`);
+        };
+        if (own.includes('time.sleep(0.5)')) {
+          for (let on = 1; !stopped; on = 1 - on) {
+            set(on);
+            await sleep(200);
+          }
+        } else if (own.includes('light(1)')) {
+          set(1);
+          while (!stopped) await sleep(500);
+        } else {
+          set(0);
+        }
+      } else if (own.includes(' value')) {
         while (!stopped) {
           mark(`value ${board.level}`);
           await sleep(100);
         }
-      } else if (own.includes('range(1, 11)')) {
-        for (let count = 1; count <= 10 && !stopped; count += 1) {
-          say(`${own.includes('light.value') ? 'on ' : ''}${count}\n`);
+      } else if (own.includes('Hello from')) {
+        used = '-';
+        say('Hello from Generic ESP32 module with ESP32\n');
+        const last = own.includes('range(1, 11)') ? 10 : Infinity;
+        for (let count = 1; count <= last && !stopped; count += 1) {
+          say(`${count}\n`);
           await sleep(60);
         }
-      } else if (own.includes('count = 0')) {
-        for (let count = 1; !stopped; count += 1) {
-          board.on.add(pin);
-          say(`on ${count}\n`);
-          await sleep(300);
-          board.on.delete(pin);
-          await sleep(300);
-        }
-      } else if (own.includes('light(1)')) {
-        board.on.add(pin);
-        say('on\n');
-        while (!stopped) await sleep(500);
-      } else {
-        say('off\n');
       }
       if (run !== mine || mode !== 'running') return;
       board.on.clear();
-      mark(`off ${stopped ? 'stop' : 'end'} ${pin} 0`);
+      mark(`off ${stopped ? 'stop' : 'end'} ${used} 0`);
     }
     if (run !== mine || mode !== 'running') return;
     stop = null;

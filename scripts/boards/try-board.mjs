@@ -8,7 +8,8 @@
 //
 //   BOARD_LINES_PORT  a second socket on the same host that takes lines of text, "RTS 0", "RTS 1",
 //                     "DTR 0", "DTR 1". Without it the board is never restarted from here.
-//   BOARD_LIGHT       the pin of the light (2). BOARD_READ: the pin that is read (0, the BOOT button).
+//   BOARD_LIGHT       the pin to switch and read back (2); an LED on it is welcome and not needed.
+//                     BOARD_READ: the pin that is read (0, the BOOT button).
 //   --restart         also a program that ignores Ctrl-C, which needs the restart over RTS. Without
 //                     BOARD_LINES_PORT the board stays busy after it until its EN button is pressed.
 //   --callbacks       also Ctrl-C against a program that is nearly always inside a timer's callback
@@ -70,10 +71,11 @@ from machine import Pin
 light = Pin(${LIGHT}, Pin.OUT)
 for count in range(5):
     light.on()
+    on = light.value()
     time.sleep_ms(200)
     light.off()
+    print("blink", count + 1, "read back", on, light.value())
     time.sleep_ms(200)
-    print("blink", count + 1)
 `,
   tight: 'while True:\n    pass\n',
   error: `from machine import Pin
@@ -202,13 +204,26 @@ async function fakePort() {
       why = 'gone';
     };
     try {
-      if (call.includes('except:')) {
+      if (call.includes('def light(on)')) {
+        // The pin changes and nothing lights, as on the real board this was tried with.
+        if (call.includes('light(1)')) {
+          let on = 0;
+          await forever(() => {
+            on = 1 - on;
+            mark(`back ${on} ${on}`);
+          });
+        } else mark('back 0 0');
+      } else if (call.includes('Hello from')) {
+        io.print('Hello from Generic ESP32 module with ESP32\n');
+        let count = 0;
+        await forever(() => io.print(`${(count += 1)}\n`));
+      } else if (call.includes('except:')) {
         for (;;) await sleep(1000);
       } else if (call.includes('hello')) io.print('hello\nสวัสดี\n');
       else if (call.includes('range(5)')) {
         for (let n = 1; n <= 5; n += 1) {
           await io.sleep(20);
-          io.print(`blink ${n}\n`);
+          io.print(`blink ${n} read back 1 0\n`);
         }
       } else if (call.includes('range(400)')) {
         for (let n = 0; n < 400; n += 1) io.print(`a line of about forty characters ${n}\n`);
@@ -305,18 +320,31 @@ console.log(`     restarted as the port opened: ${restartedOnOpen ? 'yes' : 'not
 console.log(`     a program of its own was stopped: ${interrupted ? 'yes' : 'no'}`);
 
 if (state().status === 'ready') {
+  let took = await stopAfter(() => bench.count(), 2500);
+  check(
+    'says which board it is and counts, until Stop',
+    /^Hello from .+\n1\n2\n/.test(state().output) && ended('stopped', 'none'),
+    `${took} ms; ${JSON.stringify(state().output)}`,
+  );
+
   await bench.runProgram(PROGRAMS.hello);
   check('says hello, in Thai too', state().output === 'hello\nสวัสดี\n', ending());
 
   await bench.runProgram(PROGRAMS.blink);
   check(
-    `blinks pin ${LIGHT} five times, and lets it go`,
-    state().output.endsWith('blink 5\n') && ended('finished', 'off'),
+    `switches pin ${LIGHT} on and off five times, reads it back right, and lets it go`,
+    state().output.split(' read back 1 0\n').length === 6 && ended('finished', 'off'),
     ending(),
   );
 
-  let took = await stopAfter(() => bench.light('blink', LIGHT, false), 1500);
-  check('Stop ends a blinking light', ended('stopped', 'off'), `${took} ms; ${ending()}`);
+  took = await stopAfter(() => bench.light('blink', LIGHT, false), 1500);
+  const { back } = state();
+  check('Stop ends a blinking pin', ended('stopped', 'off'), `${took} ms; ${ending()}`);
+  check(
+    'and each switch read back right',
+    back?.right === back?.all,
+    `${back?.right} of ${back?.all}`,
+  );
 
   await bench.runProgram(PROGRAMS.hello);
   check('a second program runs after it', state().output.startsWith('hello\n'), ending());

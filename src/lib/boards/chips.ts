@@ -1,6 +1,6 @@
 /**
  * The ESP32 chips this page knows: which pins a program may not touch, which can only be read, and
- * where a board's own light usually is. A chip that is not here gets no pins at all: guessing one
+ * where some boards have a light. A chip that is not here gets no pins at all: guessing one
  * wrong can hang the board (its program is read from flash through some of them).
  *
  * `IDF` stands for https://github.com/espressif/esp-idf/blob/90072eb93770b5edeea9fe97456a240fc71645fd
@@ -23,7 +23,10 @@ export interface Chip {
   readonly inputOnly: readonly number[];
   /** The pin of the BOOT button: switching it on and pressing the button would short it. */
   readonly boot: number;
-  /** Where the maker's own development board has its light, and whether it is a colour light. */
+  /**
+   * A pin to try a light on: some boards have one there, many do not. `colour` when it is a colour
+   * light.
+   */
   readonly light: { readonly pin: number; readonly colour: boolean };
 }
 
@@ -33,8 +36,9 @@ const range = (from: number, to: number): number[] =>
 export const CHIPS: readonly Chip[] = [
   {
     // Flash 6-11, input only 34-39: IDF/docs/en/api-reference/peripherals/gpio/esp32.inc#L198;
-    // the cable's chip is on 1 and 3: IDF/components/soc/esp32/include/soc/uart_pins.h. The light:
-    // VAR/doitESP32devkitV1/pins_arduino.h#L6 (many small boards do the same; not all have one).
+    // the cable's chip is on 1 and 3: IDF/components/soc/esp32/include/soc/uart_pins.h. A light:
+    // VAR/doitESP32devkitV1/pins_arduino.h#L6 for one board; the board tried on 2026-12-24 has none
+    // that a program can switch (./programs.ts).
     id: 'esp32',
     name: 'ESP32',
     last: 39,
@@ -45,7 +49,7 @@ export const CHIPS: readonly Chip[] = [
     light: { pin: 2, colour: false },
   },
   {
-    // Flash 26-32, USB 19 and 20, input only 46: IDF/…/gpio/esp32s2.inc#L243-L245. The light:
+    // Flash 26-32, USB 19 and 20, input only 46: IDF/…/gpio/esp32s2.inc#L243-L245. A light:
     // VAR/esp32s2/pins_arduino.h#L8.
     id: 'esp32s2',
     name: 'ESP32-S2',
@@ -58,7 +62,7 @@ export const CHIPS: readonly Chip[] = [
   },
   {
     // Flash 26-32, and 33-37 on modules with eight-line flash or RAM, USB 19 and 20:
-    // IDF/…/gpio/esp32s3.inc#L253-L254. The light: VAR/esp32s3/pins_arduino.h#L13.
+    // IDF/…/gpio/esp32s3.inc#L253-L254. A light: VAR/esp32s3/pins_arduino.h#L13.
     id: 'esp32s3',
     name: 'ESP32-S3',
     last: 48,
@@ -69,7 +73,7 @@ export const CHIPS: readonly Chip[] = [
     light: { pin: 48, colour: true },
   },
   {
-    // Flash 12-17, USB 18 and 19: IDF/…/gpio/esp32c3.inc#L115-L116. The light:
+    // Flash 12-17, USB 18 and 19: IDF/…/gpio/esp32c3.inc#L115-L116. A light:
     // VAR/esp32c3/pins_arduino.h#L7.
     id: 'esp32c3',
     name: 'ESP32-C3',
@@ -81,7 +85,7 @@ export const CHIPS: readonly Chip[] = [
     light: { pin: 8, colour: true },
   },
   {
-    // Flash 24-30, USB 12 and 13: IDF/…/gpio/esp32c6.inc#L183-L184. The light:
+    // Flash 24-30, USB 12 and 13: IDF/…/gpio/esp32c6.inc#L183-L184. A light:
     // VAR/esp32c6/pins_arduino.h#L7.
     id: 'esp32c6',
     name: 'ESP32-C6',

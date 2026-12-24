@@ -9,7 +9,7 @@ import {
   lightPins,
   PROGRAM_LIMIT,
   readablePins,
-  usualLight,
+  pinToTry,
   type BenchState,
   type BenchStatus,
   type Chip,
@@ -49,6 +49,7 @@ const GUESS_WORDS: Record<Guess, WordKey> = {
 };
 
 const RUN_WORDS: Record<RunKind, WordKey> = {
+  count: 'bench.bar.count',
   on: 'bench.bar.on',
   off: 'bench.bar.off',
   blink: 'bench.bar.blink',
@@ -87,7 +88,7 @@ const LIGHT_WORDS: Record<LightAction, WordKey> = {
 };
 
 /** The pins the forms start with before a board is there: a classic ESP32's. */
-const USUAL = { light: 2, boot: 0 };
+const FIRST = { light: 2, boot: 0 };
 
 /** A link to MicroPython's own pages, in a new tab. */
 function PageLink({ href, children }: { href: string; children: ReactNode }) {
@@ -118,7 +119,7 @@ export function Esp32BenchApp() {
   const words = useWords();
   const { state } = bench;
   const chip = state.facts?.chip ?? null;
-  // A new board, or another chip: the forms start again from its usual pins.
+  // A new board, or another chip: the forms start again from its pins.
   const board = state.facts ? (chip?.id ?? 'unknown') : 'none';
 
   return (
@@ -135,6 +136,7 @@ export function Esp32BenchApp() {
         )}
         <Installing open={state.other !== null} />
       </Card>
+      <CountCard bench={bench} />
       <LightCard key={`light-${board}`} bench={bench} chip={chip} />
       <ReadCard key={`read-${board}`} bench={bench} chip={chip} />
       <ProgramCard key={`program-${board}`} bench={bench} chip={chip} />
@@ -414,8 +416,8 @@ function PinPicker({
 }) {
   const words = useWords();
   const name = (pin: number) => {
-    if (pin === (chip?.light.pin ?? USUAL.light)) return words('bench.pin.light', { pin });
-    if (pin === (chip?.boot ?? USUAL.boot)) return words('bench.pin.boot', { pin });
+    if (pin === (chip?.light.pin ?? FIRST.light)) return words('bench.pin.light', { pin });
+    if (pin === (chip?.boot ?? FIRST.boot)) return words('bench.pin.boot', { pin });
     if (chip?.inputOnly.includes(pin)) return words('bench.pin.inputOnly', { pin });
     return String(pin);
   };
@@ -473,10 +475,73 @@ function Choice<T extends string>({
 
 const canStart = ({ status, facts }: BenchState) => status === 'ready' && facts !== null;
 
+/** What a run of this kind printed; the output of another card's run is not shown here. */
+function Output({ state, kind }: { state: BenchState; kind: RunKind }) {
+  const words = useWords();
+  const mine = (state.run ?? state.last)?.kind === kind;
+  return (
+    <>
+      <h3 className="subheading">{words('bench.output')}</h3>
+      {mine && state.cut && <p className="field-hint">{words('bench.output.cut')}</p>}
+      <pre className="monitor-output bench-seen" tabIndex={0} data-testid={`bench-output-${kind}`}>
+        {mine && state.output !== '' ? state.output : words('bench.output.none')}
+      </pre>
+    </>
+  );
+}
+
+/** The first thing to run shows itself on the screen: many boards have no light to switch. */
+function CountCard({ bench }: { bench: Esp32BenchControls }) {
+  const words = useWords();
+  const { state } = bench;
+  return (
+    <Card id="count" title="bench.count.title">
+      <p>{words('bench.count.text')}</p>
+      <div className="button-row">
+        <button
+          type="button"
+          className="button button-primary"
+          onClick={bench.count}
+          disabled={!canStart(state)}
+          data-testid="bench-count"
+        >
+          <Icon name="play" /> {words('bench.count')}
+        </button>
+      </div>
+      <Output state={state} kind="count" />
+      <LastRun state={state} kinds={['count']} />
+    </Card>
+  );
+}
+
+/** What the pin of a light read back: now while it runs, and how often it was right after it. */
+function ReadBackLine({ state }: { state: BenchState }) {
+  const words = useWords();
+  const { run, last, back } = state;
+  const now = run ?? last;
+  if (!back || !now || !['on', 'off', 'blink'].includes(now.kind)) return null;
+  const pin = now.pin ?? '';
+  const want = back.on ? 1 : 0;
+  return (
+    <div role="status" data-testid="bench-back">
+      <p>
+        {back.value === null
+          ? words('bench.back.colour')
+          : run || now.kind === 'off'
+            ? words(back.on ? 'bench.back.on' : 'bench.back.off', { pin, value: back.value })
+            : words('bench.back.count', { pin, right: back.right, all: back.all })}
+      </p>
+      {back.value !== null && back.value !== want && (
+        <p className="notice notice-warn">{words('bench.back.wrong', { value: want })}</p>
+      )}
+    </div>
+  );
+}
+
 function LightCard({ bench, chip }: { bench: Esp32BenchControls; chip: Chip | null }) {
   const words = useWords();
   const { state } = bench;
-  const [pin, setPin] = useState(usualLight(state.facts) ?? USUAL.light);
+  const [pin, setPin] = useState(pinToTry(state.facts) ?? FIRST.light);
   const [kind, setKind] = useState<'plain' | 'colour'>(chip?.light.colour ? 'colour' : 'plain');
   const lit = state.run !== null && ['on', 'blink'].includes(state.run.kind);
   const ready = chip !== null && (canStart(state) || (state.status === 'running' && lit));
@@ -485,7 +550,7 @@ function LightCard({ bench, chip }: { bench: Esp32BenchControls; chip: Chip | nu
       <div className="bench-fields">
         <PinPicker
           chip={chip}
-          pins={chip ? lightPins(chip) : [USUAL.light]}
+          pins={chip ? lightPins(chip) : [FIRST.light]}
           value={pin}
           onChange={setPin}
           testid="bench-light-pin"
@@ -502,8 +567,11 @@ function LightCard({ bench, chip }: { bench: Esp32BenchControls; chip: Chip | nu
         />
       </div>
       <p className="field-hint">
-        {words('bench.light.where', { pin: chip?.light.pin ?? USUAL.light })}
+        {words(chip?.light.colour ? 'bench.light.whereColour' : 'bench.light.where', {
+          pin: chip?.light.pin ?? FIRST.light,
+        })}
       </p>
+      <p className="field-hint">{words('bench.light.own', { pin })}</p>
       <div className="button-row">
         {(['on', 'off', 'blink'] as const).map((action) => (
           <button
@@ -518,11 +586,10 @@ function LightCard({ bench, chip }: { bench: Esp32BenchControls; chip: Chip | nu
           </button>
         ))}
       </div>
+      <ReadBackLine state={state} />
       <LastRun state={state} kinds={['on', 'off', 'blink']} />
       <p>{words('bench.light.honest')}</p>
-      <p className="field-hint">
-        {words('bench.light.end')} {words('bench.light.own')}
-      </p>
+      <p className="field-hint">{words('bench.light.end')}</p>
     </Card>
   );
 }
@@ -530,7 +597,7 @@ function LightCard({ bench, chip }: { bench: Esp32BenchControls; chip: Chip | nu
 function ReadCard({ bench, chip }: { bench: Esp32BenchControls; chip: Chip | null }) {
   const words = useWords();
   const { state } = bench;
-  const boot = chip?.boot ?? USUAL.boot;
+  const boot = chip?.boot ?? FIRST.boot;
   const [pin, setPin] = useState(boot);
   const [kind, setKind] = useState<ReadKind>('pull-up');
   const now =
@@ -540,7 +607,7 @@ function ReadCard({ bench, chip }: { bench: Esp32BenchControls; chip: Chip | nul
       <div className="bench-fields">
         <PinPicker
           chip={chip}
-          pins={chip ? readablePins(chip) : [USUAL.boot]}
+          pins={chip ? readablePins(chip) : [FIRST.boot]}
           value={pin}
           onChange={setPin}
           testid="bench-read-pin"
@@ -583,12 +650,12 @@ function ReadCard({ bench, chip }: { bench: Esp32BenchControls; chip: Chip | nul
 function ProgramCard({ bench, chip }: { bench: Esp32BenchControls; chip: Chip | null }) {
   const words = useWords();
   const { state } = bench;
-  // The examples switch a plain light: on a board whose own light is a colour light, pin 4.
-  const light = chip && !chip.light.colour ? chip.light.pin : chip ? 4 : USUAL.light;
+  // The examples switch a plain light: pin 4 where the pin to try is a colour light's.
+  const light = chip && !chip.light.colour ? chip.light.pin : chip ? 4 : FIRST.light;
   const sourceOf = (id: ExampleId) =>
-    EXAMPLES.find((example) => example.id === id)!.source(light, chip?.boot ?? USUAL.boot);
-  const [example, setExample] = useState<ExampleId>('blink');
-  const [source, setSource] = useState(() => sourceOf('blink'));
+    EXAMPLES.find((example) => example.id === id)!.source(light, chip?.boot ?? FIRST.boot);
+  const [example, setExample] = useState<ExampleId>('count');
+  const [source, setSource] = useState(() => sourceOf('count'));
   return (
     <Card id="program" title="bench.program.title">
       <Choice
@@ -627,12 +694,8 @@ function ProgramCard({ bench, chip }: { bench: Esp32BenchControls; chip: Chip | 
           <Icon name="play" /> {words('bench.program.run')}
         </button>
       </div>
+      <Output state={state} kind="program" />
       <LastRun state={state} kinds={['program']} />
-      <h3 className="subheading">{words('bench.output')}</h3>
-      {state.cut && <p className="field-hint">{words('bench.output.cut')}</p>}
-      <pre className="monitor-output bench-seen" tabIndex={0} data-testid="bench-output">
-        {state.output === '' ? words('bench.output.none') : state.output}
-      </pre>
     </Card>
   );
 }

@@ -24,6 +24,8 @@ export interface Esp32BenchControls {
   readonly connect: (every: boolean) => void;
   readonly disconnect: () => void;
   readonly restart: () => void;
+  /** The first thing to run: the board counts, on the screen. */
+  readonly count: () => void;
   readonly light: (action: LightAction, pin: number, colour: boolean) => void;
   readonly read: (pin: number, kind: ReadKind) => void;
   readonly runProgram: (source: string) => void;
@@ -79,6 +81,7 @@ export function useEsp32Bench(): Esp32BenchControls {
     connect,
     disconnect: useCallback(() => void bench.disconnect(), [bench]),
     restart: useCallback(() => void bench.restart(), [bench]),
+    count: useCallback(() => void bench.count(), [bench]),
     light: useCallback(
       (action: LightAction, pin: number, colour: boolean) => void bench.light(action, pin, colour),
       [bench],

@@ -4,8 +4,8 @@ pretend board behind Web Serial (fake_esp32.js; no real port is ever opened, and
 machine):
 
 - the page: in no menu, not in the sitemap, noindex; what it says before Connect; Stop always there;
-- Connect to MicroPython: version, chip, memory; the light's On, Off and Blink, a pin read live, a
-  program with an error, an example that ends, Stop, Disconnect: the pins off after each;
+- Connect to MicroPython: version, chip, memory; the first run, a count on the screen; a pin's On,
+  Off and Blink, read back each time (the pretend board has no light); a pin read live, a program with an error, an example that ends, Stop, Disconnect: the pins off after each;
 - a program that Ctrl-C does not stop: the board is restarted, and the page says so;
 - not MicroPython: another program that says a few words and then nothing, an empty board, a board
   that says nothing; an empty list; a board that restarts as the port opens;
@@ -130,21 +130,37 @@ def run(page):
     check("version, chip and memory", all(w in facts for w in ("MicroPython 1.29.0", "ESP32", "163 KB", "Silicon Labs CP210x")), facts)
     check("only the likely ports are listed", board("return b.filters[0]") == 5)
     check("no restart was seen as the port opened", "did not seem to restart" in (text("bench-opened") or ""))
+    check("no light is promised: some boards have one, yours may not",
+          "yours may not" in (text("bench-card-light") or "") and "220 to 330 ohms" in (text("bench-card-light") or ""))
+    press("bench-count")
+    check("the first run shows on the screen: which board it is, and a count",
+          wait_for(f"/Hello from Generic ESP32 module with ESP32\\n1\\n2\\n3/.test({T('bench-output-count')}.textContent)"), text("bench-output-count"))
+    shoot("count-en-1280")
+    press("bench-stop")
+    check("and Stop ends it: it used no pins", last("stopped", "none"), ended())
     check("the light starts on pin 2", page.eval(f"{T('bench-light-pin')}.value") == "2")
     check("the flash's and the cable's pins are not offered",
           page.eval(f"[...{T('bench-light-pin')}.options].every((o) => ![0, 1, 3, 6, 7, 8, 9, 10, 11, 34].includes(Number(o.value)))"))
 
     press("bench-light-on")
     check("On: the pin is on, and stays on", wait_for("window.__board.on.has(2)") and "Pin 2 is switched on" in (text("bench-bar") or ""), text("bench-bar"))
+    check("and is read back", wait_for(f"{T('bench-back')}?.textContent.includes('Pin 2 is on, and reads back 1.')"), text("bench-back"))
     press("bench-light-blink")
     check("Blink takes over from On", wait_for(f"{T('bench-bar')}.textContent.includes('Blinking pin 2')")
-          and wait_for(f"{T('bench-output')}.textContent.includes('on 2')"), text("bench-bar"))
+          and wait_for(f"{T('bench-back')}?.textContent.includes('Pin 2 is off, and reads back 0.')"), text("bench-bar"))
     shoot("blink-en-1280")
     press("bench-light-off")
-    check("Off: the pin is off, and the board said so", last("stopped", "off") and board("return b.on.size") == 0, ended())
-    check("the page's own pins-off came after it", board("return b.log.filter((l) => l === 'pins off').length") == 2, board("return b.log"))
+    check("Off: the pin is off, read back, and the board said so", last("finished", "off") and board("return b.on.size") == 0
+          and "Pin 2 is off, and reads back 0." in (text("bench-back") or ""), (ended(), text("bench-back")))
+    check("the page's own pins-off came after each", board("return b.log.filter((l) => l === 'pins off').length") == 3, board("return b.log"))
     press("bench-light-off")
     check("Off with nothing running is a program that ends", last("finished", "off"), ended())
+    board("b.held = true")
+    press("bench-light-on")
+    check("a pin that something holds: the page says that it reads wrong", wait_for(f"{T('bench-back')}?.textContent.includes('It should read back 1.')"), text("bench-back"))
+    press("bench-stop")
+    last("stopped", "off")
+    board("b.held = false")
 
     press("bench-read-start")
     check("a pin is read live", wait_for(f"{T('bench-value')}?.textContent.includes('Pin 0 reads 1')"), text("bench-value"))
@@ -159,13 +175,16 @@ def run(page):
     check("an error in the program: said, with its line, and the pins off", last("error", "off"), ended())
     error = text("bench-last") or ""
     check("without the page's own lines", "line 3" in error and "ZeroDivisionError" in error and "stdin" not in error, error)
-    check("what it printed before is there", "before" in (text("bench-output") or ""))
+    check("what it printed before is there", "before" in (text("bench-output-program") or ""))
     shoot("error-en-1280")
 
+    check("and no other card shows it", (text("bench-output-count") or "") == "Nothing yet.", text("bench-output-count"))
+
+    choose("bench-example", "blink")
     choose("bench-example", "count")
-    check("an example fills the box", "Counts to 10" in page.eval(f"{T('bench-source')}.value"))
+    check("an example fills the box", "counts to 10" in page.eval(f"{T('bench-source')}.value"))
     press("bench-run")
-    check("and runs to its end", last("finished", "off", 15) and "10" in (text("bench-output") or ""), ended())
+    check("and runs to its end", last("finished", "none", 15) and "10" in (text("bench-output-program") or ""), ended())
 
     board("b.deaf = true")
     press("bench-light-blink")
@@ -248,7 +267,7 @@ def run(page):
         open_page(locale, width)
         connect()
         press("bench-light-blink")
-        wait_for(f"{T('bench-output')}.textContent.includes('on 1')")
+        wait_for(f"!!{T('bench-back')}")
         shoot(f"running-{locale}-{width}{'-dark' if dark else ''}")
         check(f"{where}: Stop is on the screen from the page's end", page.eval(
             "(() => { scrollTo(0, 1e6); const r = document.querySelector('[data-testid=bench-stop]').getBoundingClientRect();"

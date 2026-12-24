@@ -15,7 +15,7 @@ import { FakeBoard } from './fake-board';
 import { ALLOWED_MODULES, guarded, letGoProgram } from './guard';
 import { MarkerFilter } from './markers';
 import { probeProgram, readFacts } from './probe';
-import { EXAMPLES, lightProgram, readProgram } from './programs';
+import { COUNT_PROGRAM, EXAMPLES, lightProgram, readProgram } from './programs';
 import { RawRepl } from './raw-repl';
 
 const STAND_INS = `
@@ -319,22 +319,23 @@ f = machine.Pin(35, machine.Pin.IN)
   it('switches everything off when it is stopped, even twice', () => {
     for (const twice of [false, true]) {
       setUp({ stopAt: 1200, twice });
-      const { text, marked, error } = run(lightProgram('blink', 2, false));
-      expect(text).toContain('on 1');
+      const { marked, error } = run(lightProgram('blink', 2, false, 'abc123'));
       expect(error).toBe('');
-      expect(marked).toEqual(['off stop 2 0']);
+      expect(marked).toEqual(['back 1 1', 'back 0 0', 'back 1 1', 'off stop 2 0']);
       expect(state().pins).toEqual([[2, ...LET_GO]]);
     }
   });
 
-  it('switches a light on, off and blinks it, and always ends with it off', () => {
+  it('switches a pin on, off and blinks it, reads it back, and always ends with it off', () => {
     for (const colour of [false, true]) {
       for (const action of ['on', 'off', 'blink'] as const) {
         setUp({ stopAt: action === 'off' ? null : 2600 });
-        const { text, error, marked } = run(lightProgram(action, 2, colour));
+        const { text, error, marked } = run(lightProgram(action, 2, colour, 'abc123'));
         expect(error, action).toBe('');
-        expect(text, action).toContain(action === 'off' ? 'off' : 'on');
-        expect(marked, action).toEqual([`off ${action === 'off' ? 'end' : 'stop'} 2 0`]);
+        expect(text, action).toBe('');
+        const on = action === 'off' ? 0 : 1;
+        expect(marked[0], action).toBe(`back ${on} ${colour ? '-' : on}`);
+        expect(marked.at(-1), action).toBe(`off ${action === 'off' ? 'end' : 'stop'} 2 0`);
         expect(state().pins, action).toEqual([[2, ...LET_GO]]);
         if (colour) expect(state().lights, action).toEqual([[[0, 0, 0]]]);
       }
@@ -343,14 +344,14 @@ f = machine.Pin(35, machine.Pin.IN)
 
   it('stops by itself when the page is gone, and not while it is there', () => {
     setUp({ goneAt: 8000 });
-    const { marked } = run(lightProgram('blink', 2, false));
-    expect(marked).toEqual(['off gone 2 0']);
+    const { marked } = run(lightProgram('blink', 2, false, 'abc123'));
+    expect(marked.at(-1)).toBe('off gone 2 0');
     expect(state().ms).toBeGreaterThan(12_000);
     expect(state().ms).toBeLessThan(14_000);
     expect(state().pins).toEqual([[2, ...LET_GO]]);
 
     setUp({ stopAt: 60_000 });
-    expect(run(lightProgram('blink', 2, true)).marked).toEqual(['off stop 2 0']);
+    expect(run(lightProgram('blink', 2, true, 'abc123')).marked.at(-1)).toBe('off stop 2 0');
     expect(state().lights).toEqual([[[0, 0, 0]]]);
   });
 
@@ -364,7 +365,7 @@ f = machine.Pin(35, machine.Pin.IN)
 
   it('never lets a program near the storage, the radio or a restart', () => {
     for (const name of [
-      ...['os', 'uos', 'vfs', 'io', 'uio', 'sys', 'builtins', 'esp', 'esp32', 'flashbdev'],
+      ...['os', 'uos', 'vfs', 'io', 'uio', 'builtins', 'esp', 'esp32', 'flashbdev'],
       ...['network', 'bluetooth', 'socket', 'asyncio', '_thread', 'micropython', 'main', 'js'],
     ]) {
       expect(run(`import ${name}`).error, name).toContain('ImportError');
@@ -378,7 +379,18 @@ f = machine.Pin(35, machine.Pin.IN)
       expect(run(`import machine\nmachine.${name}`).error, name).toContain('AttributeError');
       expect(run(`from machine import ${name}`).error, name).not.toBe('');
     }
+    for (const name of ['modules', 'path', 'stdin', 'stdout', 'exit']) {
+      expect(run(`import sys\nsys.${name}`).error, name).toContain('AttributeError');
+    }
     expect(state().log).toEqual([]);
+  });
+
+  it('says which board it is and counts, on the screen, with no pins', () => {
+    setUp({ stopAt: 2500 });
+    const { text, error, marked } = run(COUNT_PROGRAM);
+    expect(error).toBe('');
+    expect(text).toMatch(/^Hello from .+\n1\n2\n3\n$/);
+    expect(marked).toEqual(['off stop - 0']);
   });
 
   it('imports what it offers, by the old names too', () => {

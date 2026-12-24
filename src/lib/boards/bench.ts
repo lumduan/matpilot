@@ -31,7 +31,13 @@ import {
   type BoardFacts,
   type Guess,
 } from './probe';
-import { lightProgram, readProgram, type LightAction, type ReadKind } from './programs';
+import {
+  COUNT_PROGRAM,
+  lightProgram,
+  readProgram,
+  type LightAction,
+  type ReadKind,
+} from './programs';
 import { RawRepl, type ReplTimings } from './raw-repl';
 
 export type BenchStatus =
@@ -63,7 +69,7 @@ export type PinsNow =
   /** Nobody can know from here. */
   | 'unknown';
 
-export type RunKind = LightAction | 'read' | 'program';
+export type RunKind = 'count' | LightAction | 'read' | 'program';
 
 export type RunEnd =
   | 'finished'
@@ -80,7 +86,7 @@ export type RunEnd =
 
 export interface RunRecord {
   readonly kind: RunKind;
-  /** The pin of a light or a reading; null for a program. */
+  /** The pin of a light or a reading; null for the count and a program. */
   readonly pin: number | null;
   readonly end: RunEnd;
   readonly pins: PinsNow;
@@ -103,6 +109,16 @@ export interface OtherBoard {
   readonly restarted: boolean;
 }
 
+/** A pin read back after it was switched. */
+export interface ReadBack {
+  readonly on: boolean;
+  /** What the pin read, or null for a colour light, which cannot be read back. */
+  readonly value: number | null;
+  /** How many switches of this run read back right, and how many there were. */
+  readonly right: number;
+  readonly all: number;
+}
+
 export interface BenchState {
   readonly status: BenchStatus;
   readonly port: PortInfo | null;
@@ -119,6 +135,8 @@ export interface BenchState {
   readonly cut: boolean;
   /** The last reading of a pin. */
   readonly value: number | null;
+  /** The last switch of a light's pin, read back. */
+  readonly back: ReadBack | null;
   readonly last: RunRecord | null;
   readonly problem: Phrase | null;
   /** The cable went away while connected. */
@@ -136,6 +154,7 @@ export const INITIAL_BENCH_STATE: BenchState = {
   output: '',
   cut: false,
   value: null,
+  back: null,
   last: null,
   problem: null,
   lost: false,
@@ -318,18 +337,22 @@ export class Bench {
     }
   }
 
+  /** The first thing to run: the board says its name and counts, on the screen. */
+  count(): Promise<void> {
+    return this.#run('count', null, () => COUNT_PROGRAM);
+  }
+
   /**
    * On, Off and Blink. One takes over from another: what runs is stopped first, which switches its
-   * pin off, so Off needs a program of its own only when none is running.
+   * pin off. Off is a program of its own all the same, so that the pin is read back.
    */
   async light(action: LightAction, pin: number, colour: boolean): Promise<void> {
     const { run } = this.#state;
-    if (run && run.kind !== 'read' && run.kind !== 'program') {
+    if (run && ['on', 'off', 'blink'].includes(run.kind)) {
       await this.stop();
       await this.#going;
-      if (action === 'off' && run.pin === pin) return;
     }
-    await this.#run(action, pin, () => lightProgram(action, pin, colour));
+    await this.#run(action, pin, (code) => lightProgram(action, pin, colour, code));
   }
 
   read(pin: number, kind: ReadKind): Promise<void> {
@@ -513,10 +536,11 @@ export class Bench {
       output: '',
       cut: false,
       value: null,
+      back: null,
       last: null,
       problem: null,
     });
-    const what = kind === 'program' ? 'program' : `${kind}, pin ${pin}`;
+    const what = pin === null ? kind : `${kind}, pin ${pin}`;
     this.#log(`run: ${what}`);
     this.#began = this.#now();
     const hear = (piece: string) => {
@@ -524,13 +548,19 @@ export class Bench {
       for (const words of marked) {
         if (words.startsWith('off ')) off = words;
         else if (words.startsWith('value ')) this.#set({ value: Number(words.slice(6)) });
+        else if (words.startsWith('back ')) this.#set({ back: this.#readBack(words) });
       }
       this.#print(text);
     };
     let alive: ReturnType<typeof setInterval> | null = null;
     const done = (end: RunEnd, error: string, pins: PinsNow) => {
       const last: RunRecord = { kind, pin, end, pins, error, ms: this.#now() - this.#began };
-      this.#log(`ended: ${what}, ${end}, pins ${last.pins}${error && `, ${lastLine(error)}`}`);
+      const { back } = this.#state;
+      const read =
+        back && back.value !== null ? `, read back right ${back.right} of ${back.all}` : '';
+      this.#log(
+        `ended: ${what}, ${end}, pins ${last.pins}${read}${error && `, ${lastLine(error)}`}`,
+      );
       return last;
     };
     try {
@@ -589,6 +619,18 @@ export class Bench {
     const [answer] = await this.#own(this.#repl, (code) => letGoProgram(code, pins));
     const guardFailed = off !== null && !off.endsWith(' 0');
     return answer === `off ${pins.length} 0` && !guardFailed ? 'off' : 'unknown';
+  }
+
+  /** The line `back <switched to> <read>` of a light's program. */
+  #readBack(words: string): ReadBack {
+    const [, to, read] = words.split(' ');
+    const { right, all } = this.#state.back ?? { right: 0, all: 0 };
+    return {
+      on: to === '1',
+      value: read === '-' ? null : Number(read),
+      right: right + (read === to ? 1 : 0),
+      all: all + 1,
+    };
   }
 
   /** The cable was pulled, or the board went away by itself. */
@@ -693,6 +735,6 @@ export function describePort({ vendorId, productId, maker }: PortInfo): string {
   return `${maker ?? 'an unknown USB chip'} (${hex(vendorId)}:${hex(productId ?? 0)})`;
 }
 
-/** The pin the page starts with: the usual light's, when the chip is known. */
-export const usualLight = (facts: BoardFacts | null): number | null =>
+/** The pin the page starts with for a light, when the chip is known. */
+export const pinToTry = (facts: BoardFacts | null): number | null =>
   facts?.chip && lightPins(facts.chip).includes(facts.chip.light.pin) ? facts.chip.light.pin : null;

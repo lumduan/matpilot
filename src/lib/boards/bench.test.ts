@@ -4,7 +4,7 @@ import {
   OUTPUT_LIMIT,
   pinsNamed,
   tidyError,
-  usualLight,
+  pinToTry,
   type BenchState,
   type BenchTimings,
 } from './bench';
@@ -102,7 +102,7 @@ describe('connecting', () => {
       restartedOnOpen: false,
       facts: { name: 'micropython', version: '1.29.0', machine: ESP32, free: 120000 },
     });
-    expect(usualLight(bench.getState().facts)).toBe(2);
+    expect(pinToTry(bench.getState().facts)).toBe(2);
     expect([board.resets, board.softResets]).toEqual([0, 0]);
   });
 
@@ -414,8 +414,66 @@ describe('running a program', () => {
   });
 });
 
-describe('the little light', () => {
+describe('the first run', () => {
+  it('counts on the screen until it is stopped, and uses no pins', async () => {
+    const { board, bench } = await connected({
+      engine: engine(async (io) => {
+        io.print('Hello from a board\n1\n');
+        return forever(io);
+      }),
+    });
+    void bench.count();
+    await until(bench, ({ output }) => output.includes('board\n1'));
+    expect(bench.getState()).toMatchObject({
+      status: 'running',
+      run: { kind: 'count', pin: null },
+    });
+    expect(ran(board).at(-1)).toContain('Hello from');
+    await bench.stop();
+    await until(bench, ({ status }) => status === 'ready');
+    expect(bench.getState()).toMatchObject({
+      output: 'Hello from a board\n1\n',
+      last: { kind: 'count', end: 'stopped' },
+    });
+    expect(report(bench)).toContain('run: count\n');
+  });
+});
+
+describe('a light on a pin', () => {
   const held = { engine: engine(forever) };
+
+  it('is read back after each switch: a board with nothing to light says something true', async () => {
+    let reads = 1;
+    const { bench } = await connected({
+      engine: engine(async (io, source) => {
+        const back = (on: number, read: number | string) =>
+          io.print(`\n@mpb ${codeOf(source)} back ${on} ${read}\n`);
+        if (source.includes('NeoPixel(Pin(')) back(1, '-');
+        else {
+          back(1, reads);
+          back(0, 0);
+          back(1, reads);
+        }
+        return forever(io);
+      }),
+    });
+    const back = async (colour: boolean) => {
+      void bench.light('blink', 2, colour);
+      await until(bench, ({ back }) => back !== null && (colour || back.all === 3));
+      const said = bench.getState().back;
+      await bench.stop();
+      await until(bench, ({ status }) => status === 'ready');
+      return said;
+    };
+    expect(await back(false)).toEqual({ on: true, value: 1, right: 3, all: 3 });
+    expect(report(bench)).toContain(
+      'ended: blink, pin 2, stopped, pins off, read back right 3 of 3',
+    );
+    reads = 0;
+    expect(await back(false)).toEqual({ on: true, value: 0, right: 1, all: 3 });
+    expect(await back(true)).toEqual({ on: true, value: null, right: 0, all: 1 });
+    expect(bench.getState().output).toBe('');
+  });
 
   it('goes on, blinks and goes off, one press each', async () => {
     const { board, bench } = await connected(held);
@@ -427,13 +485,10 @@ describe('the little light', () => {
     await until(bench, () => ran(board).length === 2);
     expect(bench.getState()).toMatchObject({ status: 'running', run: { kind: 'blink', pin: 2 } });
 
-    // Off stops what runs: the board lets the pin go, and says so.
-    await bench.light('off', 2, false);
-    expect(ran(board)).toHaveLength(2);
-    expect(bench.getState()).toMatchObject({
-      status: 'ready',
-      last: { kind: 'blink', pin: 2, end: 'stopped', pins: 'off' },
-    });
+    // Off stops what runs, and is a program of its own, so that the pin is read back.
+    void bench.light('off', 2, false);
+    await until(bench, () => ran(board).length === 3);
+    expect(ran(board).at(-1)).toContain('light(0)');
   });
 
   it('is switched off by a program of its own when none is running', async () => {
