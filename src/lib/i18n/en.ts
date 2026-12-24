@@ -3139,6 +3139,160 @@ export const EN = {
   'learn2d.stopTitle': 'The run is still being worked out. Stop ends it.',
   'learn2d.stopped':
     'You stopped the run. If it was taking long, look at the loops: a loop needs a block that takes time, such as wait or move.',
+
+  // --- Ask your own AI (2026-12-24): a ready-made text to copy to an AI app of one's own ---------
+  // The site connects to nothing: `askAi.p.*` is the text (src/lib/learn/ask-ai/prompt.ts), the
+  // rest its dialog. `askAi.idea.*`: one sentence naming the idea of each unit and project, with an
+  // everyday example; a new one needs its own (ask-ai/prompt.test.ts names any that lacks it).
+  'askAi.open': 'Ask your own AI',
+  'askAi.openFor': 'Ask your own AI: {title}',
+  'askAi.intro':
+    'MatPilot has written a question for you. Read it, change it, then copy it into the AI app you use.',
+  'askAi.kindTitle': 'What do you want to ask?',
+  'askAi.kind.idea': 'Help me understand the idea',
+  'askAi.kind.wrong': 'Help me find what went wrong',
+  'askAi.kind.life': 'Show me where this is used in real life',
+  'askAi.off.noRun': 'Press Run first. This is for a run that did not pass.',
+  'askAi.off.playing': 'The run is not over yet. Let it finish first.',
+  'askAi.off.passed': 'Your last run passed, so there is nothing to find.',
+  'askAi.off.guide': 'This level is done with the real robot, so there is no run here.',
+  'askAi.think.idea': 'You first: what do you understand so far, and what not yet?',
+  'askAi.think.wrong': 'You first: what do you think happened?',
+  'askAi.think.life': 'You first: have you seen something that works like this?',
+  'askAi.think.place': 'You first: what do you know about this already?',
+  'askAi.thinkSample.idea': 'For example: I understand the start, but not why …',
+  'askAi.thinkSample.wrong': 'For example: it turned too early, because …',
+  'askAi.thinkSample.life': 'For example: the doors at the shop …',
+  'askAi.thinkSample.place': 'For example: I think it is like …',
+  'askAi.thinkHint': 'In your own words. You can leave it empty: then the AI asks you first.',
+  'askAi.text': 'The text to copy',
+  'askAi.textHint':
+    'This is everything you will paste. The names you gave your variables and blocks are in it: take out any that say who you are.',
+  'askAi.loading': 'Getting your program ready…',
+  'askAi.copy': 'Copy',
+  'askAi.copied': 'Copied. Now paste it into the AI app you chose.',
+  'askAi.copyFailed':
+    'This browser did not let us copy. All of the text is selected: press Ctrl+C, or hold your finger on it and choose Copy.',
+  'askAi.again': 'Put the text back',
+  'askAi.safe': 'Before you paste it',
+  'askAi.safe.sends': 'MatPilot sends nothing. You choose where to paste the text.',
+  'askAi.safe.adult': 'Ask a grown-up first: many AI apps have an age limit.',
+  'askAi.safe.private': 'Do not add your name, your school or photos.',
+  'askAi.safe.wrong': 'An AI can be wrong. Try its idea with the robot.',
+
+  'askAi.p.me':
+    'I am learning to program a robot with MatPilot, a website where you join blocks into a program and watch a SPIKE Prime robot run it on a mat in 3D.',
+  'askAi.p.ask.idea': 'Please help me understand the idea of this level.',
+  'askAi.p.ask.wrong': 'My run did not pass this level. Please help me find out why.',
+  'askAi.p.ask.life': 'Please show me where the idea of this level is used in real life.',
+  'askAi.p.ask.place': 'Please help me understand the idea below, then quiz me on it.',
+  'askAi.p.level': 'The level: {n} {title}',
+  'askAi.p.ownLevel': 'The level: {title}',
+  'askAi.p.goal': 'What I have to do: {goal}',
+  'askAi.p.question': 'The question: {question}',
+  'askAi.p.part': 'What I am learning: {title}',
+  'askAi.p.idea': 'The idea: {idea}',
+  'askAi.p.realThing': 'How the real thing works: {how}',
+  'askAi.p.steps': 'The steps, done with the real robot:',
+  'askAi.p.robot':
+    'The robot has two wheels (left motor {left}, right motor {right}), a claw at the front (motor {claw}) and two colour sensors that look down at the mat (left {leftColour}, right {rightColour}).',
+  'askAi.p.robot.parking': 'It also has a distance sensor at its back ({port}).',
+  'askAi.p.robot.cruise': 'It also has a distance sensor at its front ({port}).',
+  'askAi.p.robot.bumper': 'It also has a touch sensor at its front ({port}).',
+  'askAi.p.program':
+    'My program now, in the words on its blocks. A line further in is inside the block above it:',
+  'askAi.p.programRan':
+    'The program I ran, in the words on its blocks. A line further in is inside the block above it:',
+  'askAi.p.robotWho': 'Robot {who}:',
+  'askAi.p.noBlocks': '(no blocks yet)',
+  'askAi.p.loose': '(not joined to the program, so it does not run:)',
+  'askAi.p.off': '(turned off)',
+  'askAi.p.more': '(… and {n} more lines)',
+  'askAi.p.ran': 'What happened when I ran it:',
+  'askAi.p.version':
+    'The mat has {of} versions, and {failed} did not pass. This is about the version “{name}”.',
+  'askAi.p.at': 'x {x}, y {y}, facing {deg}°',
+  'askAi.p.went': 'The robot started at {from}. It stopped at {to}.',
+  'askAi.p.wentWho': 'Robot {who} started at {from}. It stopped at {to}.',
+  'askAi.p.degrees': 'Seen from above, 0° is to the right, 90° is up, 180° is to the left.',
+  'askAi.p.mat':
+    'The mat is {width} mm wide and {height} mm high. x is measured from its left edge, y from its bottom edge. On it:',
+  'askAi.p.thing': '{name}: x {left} to {right}, y {bottom} to {top}',
+  'askAi.p.moreThings': 'and {n} more',
+  'askAi.p.lines': 'black lines the robot can follow',
+  'askAi.p.how': 'How to help me:',
+  'askAi.p.how.tutor': 'Be a kind tutor. I may be a child, so use short, easy words.',
+  'askAi.p.how.one': 'Ask me one question at a time, and wait for my answer.',
+  'askAi.p.how.noAnswer':
+    'Do not write or show me the finished program, or the numbers that go in it. Give me one small hint, and let me try first.',
+  'askAi.p.how.predict': 'Do not tell me where the robot will stop. Help me work it out.',
+  'askAi.p.how.idea':
+    'Start from what I think, at the end of this message. Then explain the idea with a small example that is not this level.',
+  'askAi.p.how.wrong':
+    'Start by asking what I saw the robot do. Then go through my program with me, block by block, until I find the place myself.',
+  'askAi.p.how.life':
+    'Tell me about one real thing that works this way, and how it is like my robot. Then help me think of another one, at home or in the street.',
+  'askAi.p.how.example':
+    'Start from what I think, at the end of this message. Then explain the idea with an example from everyday life, not only with robots.',
+  'askAi.p.how.quiz':
+    'Then quiz me: five questions, one at a time, easy ones first. Wait for my answer. If it is wrong, give me a hint and let me try again.',
+  'askAi.p.how.noProgram': 'Do not write programs for me. I want to build them myself.',
+  'askAi.p.how.language': 'Answer in English.',
+  'askAi.p.how.unsure': 'If you are not sure, say so. You cannot see my robot or my screen.',
+  'askAi.p.how.private': 'Do not ask for my name, my school or a photo.',
+  'askAi.p.think': 'What I think:',
+  'askAi.p.noThought': '(I have not written this yet. Ask me what I think first.)',
+
+  'askAi.idea.build':
+    'A robot has motors that move and sensors that notice, all joined to one small computer, as your arms, legs, eyes and ears are joined to your brain.',
+  'askAi.idea.moves':
+    'A robot does exactly what it is told, one step after another, so you say how far and how much to turn, as when you tell a friend the way: ten steps, then left.',
+  'askAi.idea.loops':
+    'When the same steps come again and again, you write them once and say how many times, as a song has its chorus written once and sung three times.',
+  'askAi.idea.sensors':
+    'With a sensor the robot looks first and then chooses what to do, as you look at the traffic light before you cross the road.',
+  'askAi.idea.lines':
+    'A line on the ground tells the robot again and again where it is, so a small mistake never grows into a big one, as you keep an eye on the edge of the path when you ride a bike.',
+  'askAi.idea.functions':
+    'You give a job a name, build it once, and use the name whenever you need it, as at home everyone knows all the things to do when someone says it is time to set the table.',
+  'askAi.idea.variables':
+    'A variable is a name for a value the robot remembers and can change, as the score on a scoreboard changes during a match.',
+  'askAi.idea.claw':
+    'To carry something, the robot does small jobs in the right order: get close, close the claw, go, let go, as you do when you move a glass of water to another table.',
+  'askAi.idea.controller':
+    'The program asks the controller again and again, many times a second, what the driver is doing, and moves at once, as a video game does.',
+  'askAi.idea.sure':
+    'Working once is not enough: walls, lines and sensors help the robot get it right every time, as you pull the door once more after you lock it.',
+  'askAi.idea.mission':
+    'A big job gets easier when you cut it into small ones, try each one, and then join them, as you pack for a trip one thing at a time.',
+  'askAi.idea.inputs':
+    'A block with an input does the same job with a different number each time, as one recipe can feed two people or ten.',
+  'askAi.idea.parking':
+    'A distance sensor says how far away something is, so the robot stops before it hits it, as a car beeps faster when it backs up to a wall.',
+  'askAi.idea.tables':
+    'With many jobs and little time, you choose what to do first and what to leave, as in a test you start with the questions you are sure of that give the most points.',
+  'askAi.idea.together':
+    'Two parts of a program can run at the same time, and you choose whether to wait for both of them or only for the first, as you can walk and talk at once.',
+  'askAi.idea.team':
+    'Two robots work as a team when they send each other messages and wait for the answer, as two people who carry a table say they are ready before they lift it.',
+  'askAi.idea.events':
+    'A program can watch for something to happen and do its part just then, while the rest goes on, as you play until the doorbell rings and then go to the door.',
+  'askAi.idea.where':
+    'The robot counts how far it went and which way it faced to know where it is, and puts that right at a place it knows, as you count the bus stops and then see your school.',
+  'askAi.idea.lane-keeping':
+    'A car stays in its lane by looking at how far it is from the line and steering a little to put that right, many times a second, as you do all the time on a bike.',
+  'askAi.idea.adaptive-cruise':
+    'A car measures how far away the car ahead is and chooses its speed from that, as you walk more slowly when the person in front of you does.',
+  'askAi.idea.where-am-i':
+    'Counting your own steps tells you where you are, but small mistakes add up, so you put it right whenever you pass something you know, as when your hand finds the door in a dark room.',
+  'askAi.idea.warehouse-robots':
+    'Robots in a warehouse bring the shelf to a person, read codes on the floor to know where they are, and book the way so that they never crash, as cars take turns on a bridge with one lane.',
+  'askAi.idea.robots-that-talk':
+    'Cars or robots that cannot see each other can still be safe when they send messages and agree who goes first, as two people at a door say: after you.',
+  'askAi.idea.robot-vacuum':
+    'A robot that cannot see the room can still clean it, by chance or row by row, and you can measure which is better, as you could compare sweeping a floor in rows with sweeping anywhere.',
+  'askAi.idea.two-minutes':
+    'When time is short, you plan the order of the jobs and look at the clock before you start the last one, as you do in the morning before school.',
 } as const;
 
 /** A key of the words' tables. */

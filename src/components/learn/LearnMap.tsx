@@ -18,6 +18,7 @@ import {
   passedCount,
   unitResult,
 } from '@/lib/learn/progress';
+import { AskAboutPlace } from './AskYourOwnAi';
 import { BackupPanel } from './BackupPanel';
 import { Certificate, type CertificateOf } from './Certificate';
 import { LearnersPicker } from './LearnersPicker';
@@ -215,6 +216,7 @@ export function LearnMap() {
               )}
             </h3>
             <p className="learn-unit-about">{words(`unit.${unit.id}.about` as WordKey)}</p>
+            <AskAboutPlace place={{ kind: 'unit', unit }} />
             {unit.optional && (
               <p className="learn-optional-note" data-testid={`learn-optional-note-${unit.id}`}>
                 <Icon name="robot" /> {words('learn.optionalNote')}
