@@ -1780,6 +1780,54 @@ until a stable 4.2.0 is out and the checks below pass on the hub.
     `pb_module_tools.c#L422` (AppData) is `#L469`.
   - The permalinks pinned to v4.1.3 stay valid. They are re-cited only when the baseline moves.
 
+## ESP32 boards (a trial)
+
+The trial page `/lab/esp32` (in no menu) talks to an ESP32 board running MicroPython over a USB
+cable, with Web Serial. **It has not been tried in a browser with a real board yet.** What is below
+was measured with the page's own code (`src/lib/boards/`) running in Node.
+
+| Date       | Board                                        | Software           | How it was connected                                                                      | Result                 |
+| ---------- | -------------------------------------------- | ------------------ | ----------------------------------------------------------------------------------------- | ---------------------- |
+| 2026-12-24 | ESP32-D0WD, a board with 38 pins, CP2102 USB | MicroPython 1.29.0 | Linux: Node, over TCP to pyserial, 115200 baud. **Not Chrome, and not Web Serial at all** | 15 of 15 checks passed |
+
+The checks are `scripts/boards/try-board.mjs --restart --callbacks`. Nothing was saved on the board
+or flashed: programs ran from memory, with GPIO 2 switched and GPIO 0 read.
+
+- **Times:** connected in 0.84 s. A two-line program takes 0.65 s from Run to its end; sending the
+  wrapper round it (about 6 kB) is most of that, by calculation. 400 short lines come in 1.95 s.
+- **Stop:** a blinking pin in 0.09 s, `while True: pass` in 0.01 s. A program that catches every
+  Ctrl-C ends with a restart over RTS, and the board answers again 6.4 s after Stop.
+- **Opening the port** never restarted it, with DTR turned on before RTS and RTS off before DTR.
+- **No light:** the board has one, always on, and no program can switch it. GPIO 2 itself read back
+  right each time.
+- **GPIO 0 (the BOOT button)** reads 0, as if pressed, while DTR is on and RTS is off. It reads 1
+  when both are on or both are off; the page keeps both on.
+- **`ADC.read_uv()`** raised `OSError -258` on GPIO 4, and `read_u16()` worked (that pin only).
+
+**How often to send Ctrl-C** (`--pace`). One that lands inside a callback is printed there, and the
+program goes on. The timer's callback kept the board busy for the time given:
+
+| Program                                            | One a second, 3 times | One each 100 ms, 2 s | One each 50 ms, 2 s | The page's Stop          |
+| -------------------------------------------------- | --------------------- | -------------------- | ------------------- | ------------------------ |
+| Callback, 18 of every 20 ms: ended                 | 1 of 9                | 9 of 9               | 9 of 9              | 6 of 6, in 25 to 58 ms   |
+| The same, `kbd_intr(-1)` first in `finally`: ended | 4 of 9                | 9 of 9               | 9 of 9              | 6 of 6, in 25 to 34 ms   |
+| Callback that never rests: ended                   | 0 of 6                | 0 of 6               | 0 of 6              | 6 of 6, in 133 to 159 ms |
+| No callback, a `finally` of 300 ms: got through it | 9 of 9                | **0 of 9**           | **0 of 9**          | 6 of 6                   |
+
+So Stop does not send Ctrl-C faster. It sends the next one at once only when it has seen the last one
+printed inside a callback, and otherwise waits a second.
+
+**When the board no longer hears the page** (`--quiet`; the page stopped sending its sign of life, the
+cable was not pulled), the time until GPIO 2 was let go, three rounds each:
+
+| Program            | The page's guard (5 s of silence) | A timer on the board that watches (0.7 s of silence) |
+| ------------------ | --------------------------------- | ---------------------------------------------------- |
+| One that waits     | 5.03 s                            | 0.76 s                                               |
+| `while True: pass` | Still on after 8 s, 3 of 3        | 0.76 s                                               |
+
+**Not checked:** the page in Chrome or Edge with a real board, on any system; a cable really pulled;
+boards with USB in the chip (S2, S3, C3, C6); the CH340 bridge; a colour light.
+
 ## Keeping this file current
 
 The supported and unsupported lists also live in `README.md` (copied matrix) and
