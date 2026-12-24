@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { READING_HINTS, hintsNow, judgedRight, outcomeOf, settles } from './ai-answer';
 import type { Level } from './level';
+import { programShape, programWorkspace } from './program';
 import { ALL_LEVELS } from './projects';
 
 const judges: readonly Level[] = ALL_LEVELS.filter((level) => level.kind === 'judge');
@@ -27,7 +28,9 @@ describe('judging an AI’s answer', () => {
 
 describe('the judge levels', () => {
   it('has both kinds of answer, so that No is not always the one to press', () => {
-    expect(new Set(judges.map((level) => level.aiAnswer?.right))).toEqual(new Set([true, false]));
+    const right = judges.filter((level) => level.aiAnswer?.right).length;
+    expect(right, 'right answers').toBeGreaterThan(1);
+    expect(judges.length - right, 'wrong answers').toBeGreaterThan(1);
   });
 
   it('has an AI answer on every judge level, and on no other', () => {
@@ -36,7 +39,7 @@ describe('the judge levels', () => {
     }
   });
 
-  it('says the same goal and the same reading hint on each, so neither gives the answer away', () => {
+  it('says the same goal and the same reading hint on each, so none gives the answer away', () => {
     for (const level of judges) {
       expect(level.goal, level.id).toBe(judges[0]!.goal);
       expect(hintsNow(level.hints, true), level.id).toEqual(hintsNow(judges[0]!.hints, true));
@@ -52,7 +55,8 @@ describe('the judge levels', () => {
 
   it('starts with the whole answer in the blocks: a right one is its own solution', () => {
     for (const level of judges) {
-      expect(level.program.length, level.id).toBeGreaterThan(1);
+      const { blocks } = programShape(programWorkspace(level.program));
+      expect(blocks.length, level.id).toBeGreaterThan(1);
       if (level.aiAnswer!.right) expect(level.solution).toEqual(level.program);
       else expect(level.solution).not.toEqual(level.program);
     }

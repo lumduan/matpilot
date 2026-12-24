@@ -146,6 +146,7 @@
   "รอจนกว่า หุ่นยนต์ติดอยู่": "wait until the robot is stuck",
   "รอจนกว่า เซนเซอร์วัดระยะ F ใกล้กว่า 100 mm": "wait until distance sensor F is closer than 100 mm",
   "รอจนกว่า เซนเซอร์วัดระยะ F ใกล้กว่า … mm": "wait until distance sensor F is closer than …",
+  "รอจนกว่า เซนเซอร์สี D เห็น สีแดง": "wait until D sees red",
   "รอจนกว่า …": "wait until …",
   "รอจนกว่าจะได้ข้อความ": "wait until message",
   "รอจนกว่าจะได้ข้อความ clear": "wait until message clear",

@@ -574,14 +574,15 @@ export function LevelPlayer({
     return () => showSteps(null);
   }, [stepList, showSteps]);
   // While stepping, the blocks are locked, and while an AI's program is being judged: the run is of
-  // the program the child read. Start over and its Undo put new blocks in (`change`): locked again.
+  // the program the child read. Start over and its Undo put new blocks in (`change`), and so does
+  // going over to the other robot's program (`which`): locked again.
   const locked = (stepList !== null || asking) && editor.status === 'ready';
   const { change } = editor;
   useEffect(() => {
     if (!locked) return;
     setLocked(true);
     return () => setLocked(false);
-  }, [locked, change, setLocked]);
+  }, [locked, change, which, setLocked]);
   useEffect(() => {
     if (!stepList || !stepResult) return;
     if (stepIndex >= stepList.length) {
