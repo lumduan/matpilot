@@ -306,6 +306,14 @@ def solution_p6_2():
     return program_of({"type": "mp_forever", "inputs": {"DO": {"block": chained([*bump_and_back(either), somewhere])}}})
 
 
+def always_90_p6_2():
+    """P6-2 without chance: the same, but always 90 degrees, so the robot keeps to a few paths and falls short."""
+    either = {"type": "logic_operation", "fields": {"OP": "OR"},
+              "inputs": {"A": {"block": PRESSED}, "B": {"block": {"type": "mp_move_stalled"}}}}
+    corner = {"type": "mp_move_turn", "inputs": {"ANGLE": num(90)}}
+    return program_of({"type": "mp_forever", "inputs": {"DO": {"block": chained([*bump_and_back(either), corner])}}})
+
+
 def fresh(page, locale="en", progress=None):
     # As the site keeps a program now: without this mark it is from before the colour sensors
     # changed ports, and the page changes its C and D (src/lib/learn/old-ports.ts).
@@ -622,7 +630,7 @@ def a_level(page):
           page.eval(f"{T('learn-next')}.getAttribute('href')") == "/learn/projects/lane-keeping")
 
 
-def run_level(page, level, program, label):
+def run_level(page, level, program, label, want="pass"):
     """Opens `level` with `program` kept as its program, presses Run and waits for the result."""
     fresh(page, progress={"levels": {level: {"passed": False, "stars": 0, "blocks": None, "program": program}}})
     page.go(f"{BASE}/learn/{level}")
@@ -632,8 +640,9 @@ def run_level(page, level, program, label):
     page.until(f"!!{T('learn-result')}", timeout=240)
     page.wait(0.8)
     result = text(page, T("learn-result")) or ""
-    check(f"{label}: its solution passes in the page's simulation",
-          page.eval(f"{T('learn-result')}.dataset.result") == "pass", result)
+    said = page.eval(f"{T('learn-result')}.dataset.result")
+    check(f"{label}: " + ("its solution passes" if want == "pass" else "it does not pass") + " in the page's simulation",
+          (said == "pass") == (want == "pass"), (said, result))
     return result
 
 
@@ -716,8 +725,13 @@ def project_6_levels(page):
     result = run_level(page, "vacuum-2", solution_p6_2(), "P6-2 (by chance, the same dice in every run)")
     after = text(page, T("learn-clean")) or ""
     done = [int(word) for word in after.split() if word.isdigit()]
-    check("P6-2's count ends at the check's own number", len(done) == 2 and done[0] >= 60 and str(done[0]) in result, (after, result))
+    check("P6-2's count ends at 60 tiles or more, as the level asks", len(done) == 2 and done[0] >= 60, (after, result))
     shot(page, "level-p6-2")
+    # Only a run that falls short says its number in words: the count beside the mat must be that number.
+    short = run_level(page, "vacuum-2", always_90_p6_2(), "P6-2 (always 90 degrees: round and round)", want="fail")
+    after = text(page, T("learn-clean")) or ""
+    done = [int(word) for word in after.split() if word.isdigit()]
+    check("P6-2's count ends at the check's own number", len(done) == 2 and f"cleaned {done[0]} of the {done[1]} tiles" in short, (after, short))
 
 
 def thai_and_phone(page):
