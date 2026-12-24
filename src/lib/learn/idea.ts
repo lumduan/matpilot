@@ -10,6 +10,10 @@ import type { BlockState } from './program';
  * look for in the picture.
  */
 const IDEAS: readonly (readonly [readonly string[], string])[] = [
+  // Project 7 (ADR 0033): a look at the clock before the last job.
+  [['mp_timer'], 'timer'],
+  // Project 6 (ADR 0033): a random turn after each bump.
+  [['math_random_int'], 'chance'],
   // Project 2 (ADR 0033): the speed worked out from the distance sensor's reading.
   [['mp_sensor_distance'], 'speed by the gap'],
   // Projects (ADR 0033): steering by how far off, worked out from the reflection.
@@ -29,6 +33,7 @@ const IDEAS: readonly (readonly [readonly string[], string])[] = [
   [['mp_sensor_closer', 'mp_sensor_distance'], 'parking sensor'],
   [['mp_func_input'], 'block input'],
   [['mp_func_define', 'mp_func_call'], 'my block'],
+  [['mp_sensor_pressed'], 'touch sensor'],
   [['mp_follow_between_until', 'mp_follow_line'], 'follow the line'],
   [['mp_line_up'], 'line up'],
   [['mp_move_speed'], 'speed'],
@@ -51,8 +56,27 @@ function blockTypes(blocks: readonly BlockState[]): Set<string> {
   return types;
 }
 
+/**
+ * The jobs of a program that only keeps track of where it is and then calls blocks of its own, one
+ * after another (project 7's levels): how many calls, or 0 for any other program.
+ */
+function jobList(blocks: readonly BlockState[]): number {
+  let jobs = 0;
+  for (const block of blocks) {
+    for (let at: BlockState | undefined = block; at; at = at.next?.block) {
+      if (at.type === 'mp_func_call') jobs += 1;
+      else if (at.type !== 'mp_nav_start') return 0;
+    }
+  }
+  return jobs;
+}
+
 /** The idea a level teaches, in two or three words, for its picture on the map. */
 export function levelIdea(level: Level): string {
+  // A list of jobs, each a block of your own that starts at its own place: what is in the blocks
+  // is not the idea; two jobs show the blocks, three or more their order.
+  const jobs = level.unit === 'two-minutes' ? jobList(level.solution) : 0;
+  if (jobs > 0) return jobs > 2 ? 'order of jobs' : 'my block';
   const types = blockTypes([...level.solution, ...(level.solutionDefines ?? level.defines ?? [])]);
   const idea =
     IDEAS.find(([names]) => names.some((name) => types.has(name)))?.[1] ?? 'move and turn';

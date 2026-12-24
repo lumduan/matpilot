@@ -625,6 +625,8 @@ export const EN = {
   'hub.plotter': 'Plotter',
   'hub.plot.empty':
     'Nothing to plot yet. Print numbers from your program, one sample per line, for example {one} or {two}.',
+  'hub.plot.emptyBlocks':
+    'Nothing to plot yet. Put a “plot” block (in Sensors) in your program, then press Run.',
   'hub.plot.legend': 'Series and latest values',
   'hub.plot.label':
     'Live plot of {series} over the last {seconds} seconds. The text monitor lists every value.',
@@ -1943,6 +1945,8 @@ export const EN = {
   'matrun.hint.sensors':
     'Its sensors read the mat: the colour sensor sees the picture under it (a guess at what the real one would see, so set numbers on the real mat), the distance sensor sees the mat’s edges and the solid objects you mark, and a touch sensor presses against them.',
   'matrun.run': 'Run on the mat',
+  'matrun.stopIdle': 'Nothing is running. Stop ends a run that is still being worked out.',
+  'matrun.stoppedPath': 'You stopped the run.',
   'matrun.reset': 'Back to the start',
   'matrun.end.finished': 'The program ended after {time}.',
   'matrun.end.time': 'Stopped at the time limit, {s} s.',
@@ -2366,6 +2370,7 @@ export const EN = {
   'own.goal.neverTouch': 'The robots never touch',
   'own.goal.stopGently': 'The robot slows to under {mmS} mm/s before it stops',
   'own.goal.keepGap': 'Robot A follows robot B: never touching it, never more than {limit} behind',
+  'own.goal.clean': 'At least {n} tiles are clean',
   'own.goal.light': 'The light changes at least {times} times',
   'own.goal.facing': 'End facing {way}',
   'own.goal.uses': 'Use the “{name}” block',
@@ -2712,11 +2717,15 @@ export const EN = {
   'idea:controller': 'controller',
   'idea:claw': 'claw',
   'idea:landmark': 'landmark',
+  'idea:chance': 'chance',
+  'idea:touch sensor': 'touch sensor',
   'idea:where am I': 'where am I',
   'idea:variable': 'variable',
   'idea:parking sensor': 'parking sensor',
   'idea:block input': 'block input',
   'idea:my block': 'my block',
+  'idea:order of jobs': 'order of jobs',
+  'idea:timer': 'timer',
   'idea:follow the line': 'follow the line',
   'idea:line up': 'line up',
   'idea:speed': 'speed',
@@ -2806,6 +2815,8 @@ export const EN = {
   'check.stoppedGently': 'The robot slowed down before it stopped.',
   'check.stoppedHard':
     'The robot stopped hard at {at}, from {n} mm/s: slow down to under {limit} mm/s before it stops.',
+  'check.cleaned': 'The robot cleaned {n} of the {total} tiles.',
+  'check.cleanedOnly': 'The robot cleaned {n} of the {total} tiles: it needs {least}.',
   'check.keptGap':
     'Robot A kept its gap: it never touched robot B, nor fell more than {limit} behind.',
   'check.ranInto': 'Robot A ran into robot B at {at}: slow down sooner as the gap closes.',
@@ -2823,10 +2834,12 @@ export const EN = {
   'result.unproved':
     '{blocks}. Its maker has not solved this level yet, so every pass earns three stars.',
   'result.fewest': '{blocks}: as few as it can take.',
+  'result.par': '{blocks}: a short program for this level.',
   'result.canFewer': '{blocks}. It can be done in {best}: can you find how?',
   'result.blocksOne': 'One block',
   'result.blocksMany': '{n} blocks',
   'result.bannerFewest': 'As few blocks as it can take.',
+  'result.bannerPar': 'A short program for this level.',
   'result.bannerFewer': 'It can be done in {best} blocks.',
   'result.changeAndRun': 'Change the blocks and press Run again.',
   'result.point': '({n} point)',
@@ -2877,6 +2890,7 @@ export const EN = {
   'level.python': 'Python',
   'level.realRobot': 'On the real robot',
   'level.measure': 'Measure',
+  'level.cleanTiles': 'Clean: {n} of {total} tiles',
   'level.camera.whole': 'Whole mat',
   'level.camera.above': 'From above',
   'level.camera.follow': 'Follow the robot',
@@ -2893,6 +2907,9 @@ export const EN = {
   'watch.version': 'Shown on version 1 of {n} of the mat: {name}',
   // A unit's lesson clip, first in its row on the Learn map (ADR 0030, the maintainer's ask of
   // 2026-12-18): its tile and its player.
+  'installClip.watch': 'Watch and do it together',
+  'installClip.about': 'The whole installation, one step at a time ({time})',
+  'installClip.title': 'Put Pybricks on your hub',
   'lesson.tile': 'Watch the lesson',
   'lesson.tileLabel': 'Watch the lesson clip of unit {n}, {title} ({time})',
   'lesson.title': 'Lesson clip: unit {n}, {title}',

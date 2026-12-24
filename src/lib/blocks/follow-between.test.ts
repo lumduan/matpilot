@@ -545,12 +545,12 @@ def along():
       ...until,
       id: b.id,
     });
-    // The blocks' own defaults: C on the left and D on the right.
+    // The blocks' own defaults: D on the left and C on the right.
     for (const type of ['mp_follow_between', 'mp_follow_between_until']) {
       const fresh = workspace.newBlock(type);
       expect([fresh.getFieldValue('LEFT_PORT'), fresh.getFieldValue('RIGHT_PORT')], type).toEqual([
-        'C',
         'D',
+        'C',
       ]);
     }
   });
@@ -576,7 +576,7 @@ def along():
       /how far in mm/,
     );
     expect(problems('follow_between_until(colour_sensor_c, colour_sensor_d, 300)')[0]).toMatch(
-      /follow_between_until\(colour_sensor_c, colour_sensor_d\)/,
+      /follow_between_until\(colour_sensor_d, colour_sensor_c\)/,
     );
     expect(problems('follow_between_until(colour_sensor_c, motor_d)')[0]).toMatch(
       /the one on its right/,

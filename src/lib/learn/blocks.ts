@@ -49,7 +49,7 @@ export const note = (text: string): FlyoutItem => ({ kind: 'label', text });
 /** "move forward until the colour sensor on … sees …" (ADR 0021): a colour, or the line. */
 export const moveUntil = (
   target: 'LINE' | 'RED' | 'YELLOW' | 'GREEN' | 'BLUE' | 'WHITE',
-  port = 'C',
+  port = 'D',
   direction: 'FORWARD' | 'BACKWARD' = 'FORWARD',
 ): BlockState => ({
   type: 'mp_move_until',
@@ -57,7 +57,7 @@ export const moveUntil = (
 });
 
 /** "colour sensor … sees …?": true or false. */
-export const colourIs = (colour: string, port = 'C'): BlockState => ({
+export const colourIs = (colour: string, port = 'D'): BlockState => ({
   type: 'mp_sensor_color_is',
   fields: { PORT: port, COLOR: colour },
 });
@@ -81,6 +81,25 @@ export const ifElse = (
   };
 };
 
+/** "if … do …", with nothing to do otherwise. */
+export const ifDo = (condition?: BlockState, then: readonly BlockState[] = []): BlockState => {
+  const yes = chain(then);
+  return {
+    type: 'controls_if',
+    ...(condition || yes
+      ? {
+          inputs: {
+            ...(condition ? { IF0: { block: condition } } : {}),
+            ...(yes ? { DO0: { block: yes } } : {}),
+          },
+        }
+      : {}),
+  };
+};
+
+/** "timer (ms)": how long the program has run, in thousandths of a second. */
+export const timer = (): BlockState => ({ type: 'mp_timer' });
+
 /** "repeat until …", with blocks inside. */
 export const repeatUntil = (
   condition?: BlockState,
@@ -98,7 +117,7 @@ export const repeatUntil = (
 };
 
 /** "follow the line between … and … until both see a crossing line" (ADR 0021). */
-export const followBetweenUntil = (left = 'C', right = 'D'): BlockState => ({
+export const followBetweenUntil = (left = 'D', right = 'C'): BlockState => ({
   type: 'mp_follow_between_until',
   fields: { LEFT_PORT: left, RIGHT_PORT: right },
 });
@@ -106,7 +125,7 @@ export const followBetweenUntil = (left = 'C', right = 'D'): BlockState => ({
 /** "follow the line with … on its … edge for … mm" (ADR 0021). */
 export const followLine = (
   mm: number,
-  port = 'D',
+  port = 'C',
   edge: 'LEFT' | 'RIGHT' = 'LEFT',
 ): BlockState => ({
   type: 'mp_follow_line',
@@ -117,7 +136,7 @@ export const followLine = (
 /** "line up on the line going … with … on the left and … on the right" (ADR 0021). */
 export const lineUp = (direction: 'FORWARD' | 'BACKWARD' = 'FORWARD'): BlockState => ({
   type: 'mp_line_up',
-  fields: { DIRECTION: direction, LEFT_PORT: 'C', RIGHT_PORT: 'D' },
+  fields: { DIRECTION: direction, LEFT_PORT: 'D', RIGHT_PORT: 'C' },
 });
 
 /** A block of your own, "define … ", with blocks inside: its id lets calls find it. */
@@ -226,6 +245,30 @@ export const closerThan = (mm: number, port = 'F'): BlockState => ({
   inputs: { DISTANCE: num(mm) },
 });
 
+/** "touch sensor … is pressed" (project 6's bumper is on port F). */
+export const pressed = (port = 'F'): BlockState => ({
+  type: 'mp_sensor_pressed',
+  fields: { PORT: port },
+});
+
+/** "the robot is stuck": told to drive, but something stops it. */
+export const stuck = (): BlockState => ({ type: 'mp_move_stalled' });
+
+/** "… or …": either question is true. */
+export const either = (a?: BlockState, b?: BlockState): BlockState => ({
+  type: 'logic_operation',
+  fields: { OP: 'OR' },
+  ...(a || b
+    ? { inputs: { ...(a ? { A: { block: a } } : {}), ...(b ? { B: { block: b } } : {}) } }
+    : {}),
+});
+
+/** "random integer from … to …": a dice, new each time it is asked. */
+export const randomFrom = (from: number, to: number): BlockState => ({
+  type: 'math_random_int',
+  inputs: { FROM: num(from), TO: num(to) },
+});
+
 /** "distance sensor … distance (mm)": how far the nearest thing ahead of it is (project 2). */
 export const distance = (port = 'F'): BlockState => ({
   type: 'mp_sensor_distance',
@@ -261,7 +304,7 @@ export const changeVariable = (name: string, by: number): BlockState => ({
 });
 
 /** "colour sensor … colour": the colour it sees now. */
-export const colourSeen = (port = 'C'): BlockState => ({
+export const colourSeen = (port = 'D'): BlockState => ({
   type: 'mp_sensor_color',
   fields: { PORT: port },
 });
@@ -481,7 +524,7 @@ export const whereAmI = (what: 'X' | 'Y' | 'FACING' = 'X'): BlockState => ({
 // --- Projects (ADR 0033): steering by how far off ---------------------------------------------
 
 /** "colour sensor … reflection (%)": how much light comes back, 0 (black) to 100 (white). */
-export const reflection = (port = 'C'): BlockState => ({
+export const reflection = (port = 'D'): BlockState => ({
   type: 'mp_sensor_reflection',
   fields: { PORT: port },
 });

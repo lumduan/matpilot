@@ -135,7 +135,7 @@ def robots_pictures(page, base):
     # Its ports, as the Learn course's robot has them (src/lib/learn/course-robot.ts), and the
     # claw's fingers on motor E; then the robot is saved for the Mats pictures.
     for testid, port in [("model-port-left", "B"), ("model-port-right", "A"), ("model-motor-port-0", "E"),
-                         ("model-sensor-port-0", "C"), ("model-sensor-port-1", "D"),
+                         ("model-sensor-port-0", "D"), ("model-sensor-port-1", "C"),
                          ("model-moving-port-0", "E"), ("model-moving-port-1", "E")]:
         if page.eval(f"!!{by_testid(testid)}"):
             page.set_value(testid, port, kind="HTMLSelectElement", event="change")

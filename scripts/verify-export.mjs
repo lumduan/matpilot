@@ -11,7 +11,8 @@
 //      (out/vendor/rapier/, ADR 0020) or the LDraw parts' sizes and shapes with their licence
 //      (out/vendor/ldraw/, ADR 0017) is missing, or one of the examples that the Robots and Mats
 //      pages' "Try an example" adds (out/vendor/learn/claw-bot.ldr, out/vendor/examples/
-//      harbour-town.pdf) is missing,
+//      harbour-town.pdf) is missing, or a Learn robot's model in out/vendor/learn/ has no pack of
+//      its own beside it (scripts/robot-packs.mjs, src/lib/learn/robot-pack.ts),
 //      or
 //   4. an exported page lacks the Content-Security-Policy meta tag, or its policy allows any
 //      origin but the page's own. The exceptions are in connect-src: https://api.github.com, for
@@ -270,6 +271,19 @@ for (const file of EXAMPLES.filter((each) => !existsSync(each))) {
   problems.push(
     `${file} is missing. The Robots and Mats pages' "Try an example" fetches it; did scripts/vendor-assets.mjs run?`,
   );
+}
+// Each of the course's robots in one file, made from the very model the site serves.
+const LEARN_FILES = join(OUT_DIR, 'vendor', 'learn');
+for (const name of existsSync(LEARN_FILES) ? readdirSync(LEARN_FILES) : []) {
+  if (!name.endsWith('.ldr')) continue;
+  const model = join(LEARN_FILES, name);
+  const file = model.replace(/\.ldr$/, '.pack.json');
+  const pack = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
+  if (pack?.file !== name || pack.text !== readFileSync(model, 'utf8')) {
+    problems.push(
+      `${file} is missing or is not made from ${name}. A Learn level reads its robot from it; did scripts/robot-packs.mjs run?`,
+    );
+  }
 }
 /** The claw robot's building guide, which Learn level 0-2 and the Docs link to (COURSE_GUIDE_URL). */
 const BUILD_GUIDE = join(OUT_DIR, 'vendor', 'learn', 'claw-bot-build-guide.pdf');

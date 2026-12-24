@@ -384,7 +384,7 @@ export default function LearnDocs() {
           MatPilot’s videos: a real technology explained, a few levels to program a small version of
           it in 3D, and then the real robot. Project 1,{' '}
           <Link href="/learn/projects/lane-keeping">Staying in the lane</Link>, keeps the claw robot
-          on a line the way a car keeps its lane: colour sensor C watches the line’s edge, and the
+          on a line the way a car keeps its lane: colour sensor D watches the line’s edge, and the
           robot steers by how far off it is, times a number you choose, the gain. Project 2,{' '}
           <Link href="/learn/projects/adaptive-cruise">Don’t hit the car ahead</Link>, keeps a gap
           to the car ahead the way a car’s adaptive cruise control does: with the distance sensor on
@@ -404,11 +404,20 @@ export default function LearnDocs() {
           crossing with a building on every corner, where neither robot can see the other: robot B,
           a bus on the screen, and your robot say “crossing” and “clear” to each other with unit
           15’s messages, obey one rule about who goes first, and settle a tie, when both say it at
-          the same moment.
+          the same moment. Project 6,{' '}
+          <Link href="/learn/projects/robot-vacuum">The robot vacuum</Link>, cleans a floor of tiles
+          with a touch sensor on the robot’s front for a bumper (one more build step): by chance,
+          turning somewhere new at every bump, then row by row, and then with both, because there is
+          a sofa in the way. The dust goes as the robot drives over it, and a count under the view
+          says how many tiles are clean. Project 7,{' '}
+          <Link href="/learn/projects/two-minutes">Two minutes</Link>, gives the robot several jobs
+          and one clock, as in a robot contest: each job is a block of its own, the nearest job
+          first turns out too slow, the robot looks at the timer before its last job, and three of
+          24 orders fit in 38 seconds.
         </p>
         <Shot
           name="learn-projects"
-          alt="The Projects part of the Learn page: project 1, Staying in the lane, project 2, Don’t hit the car ahead, project 3, Where am I?, project 4, Warehouse robots, and project 5, Robots that talk, each with its five levels as pictures, how many are passed, its own Start, and About this project."
+          alt="The Projects part of the Learn page: project 1, Staying in the lane, project 2, Don’t hit the car ahead, project 3, Where am I?, project 4, Warehouse robots, project 5, Robots that talk, project 6, The robot vacuum, and project 7, Two minutes, each with its five levels as pictures, how many are passed, its own Start, and About this project."
           marks={[
             {
               at: 'project',
@@ -451,7 +460,10 @@ export default function LearnDocs() {
             with a line of tape. In project 4, set out an aisle with tape and boxes, and see where
             your robot puts the shelf with its floor code and without it. In project 5 you play
             robot B: a red paper card under your robot’s colour sensor means “robot B is crossing”,
-            and a green one slid on top means “clear”.
+            and a green one slid on top means “clear”. In project 6, tape a pen to the robot’s back
+            and let it draw where it has been, once by chance and once row by row. In project 7, set
+            out the room with paper, time three orders with a stopwatch, and see which one works
+            most often.
           </li>
         </ul>
       </section>
@@ -586,7 +598,7 @@ export default function LearnDocs() {
         <p>
           The levels use MatPilot’s example claw robot: two large motors on 56 mm wheels (left wheel
           on port B, right wheel on A), a medium motor for the claw on E, and two colour sensors
-          looking down on C (left) and D (right). You can build it from its building guide: print{' '}
+          looking down on D (left) and C (right). You can build it from its building guide: print{' '}
           <a href="/vendor/learn/claw-bot-build-guide.pdf" target="_blank" rel="noopener">
             claw-bot-build-guide.pdf
           </a>{' '}

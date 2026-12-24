@@ -73,13 +73,41 @@ They also asked for an emphasis on code through problem solving, "เช่น �
 - **D5. The course robot is the example claw robot** (`src/lib/ldraw/fixtures/claw-bot.ldr`): "ทำ
   เป็นตัวอย่าง" ("make it the example").
   - It has the ports the levels' blocks name: left wheel B, right wheel A, claw E, colour sensors
-    C (left) and D (right).
+    D (left) and C (right).
+    ➡️ **Amended 2026-12-23 (the maintainer's decision, after building the robot): the left colour
+    sensor is D and the right one C**, which were the other way round. The hub sits on this robot
+    with its B, D and F ports on the robot's left and A, C and E on its right, so now every device
+    is plugged in on its own side: the left wheel B, the left colour sensor D and the distance
+    sensor F on the left; the right wheel A, the right colour sensor C and the claw E on the
+    right. A child looking down at the robot can tell each port from where the device is, and no
+    cable crosses the hub. The letters had been given in order (C, D) with no other reason.
+    - The levels, their words in both languages, the projects' and the Docs follow. A level's
+      robot, mat, solution and best number of blocks are the same.
+    - **A child's programs carry over.** One kept from before (this browser's progress and made
+      levels, a progress, level or backup file) is changed over once as it is read: its colour
+      sensors' C and D change places, so each block keeps its sensor. A program kept since says so
+      in itself (`robotPorts: 2`, `src/lib/learn/old-ports.ts`). Progress and backup files are now
+      version 2, and a level file with a colour sensor in its program version 8, because a page
+      from before would run them on the other sensor; older files still open.
+    - **What cannot be changed over:** words a maker typed in a made level ("until C sees red"),
+      and a robot already wired the old way: swap its two colour sensors' plugs at the hub.
+    - Programs on the Blocks page keep their ports: each has its own robot's copy, with that
+      robot's ports (ADR 0016).
+    - Without a robot, the two-sensor blocks start with D on the left and C on the right
+      (`leftFirst` in `src/lib/blocks/simple-toolbox.ts`).
   - It is balanced, pinned, and has build steps, so a child who builds it from Studio has the
     levels' robot. ➡️ Rebuilt from the SPIKE Prime set's parts on 2026-12-17, with a printable
     building guide; its ports are unchanged (ADR 0020, "The example robot from the SPIKE Prime
     set").
   - The site serves the same file at `/vendor/learn/claw-bot.ldr` (copied by
-    `scripts/vendor-assets.mjs`). The course and the tests read one file.
+    `scripts/vendor-assets.mjs`). The course and the tests read one file. ➡️ Since 2026-12-23
+    (a review of 2026-12-14, P1) a level's page reads each course robot from one file made of it
+    when the site is built, `/vendor/learn/claw-bot.pack.json`: the model, its own parts' sizes
+    and its 3D drawing already packed (`src/lib/learn/robot-pack.ts`, `scripts/robot-packs.mjs`).
+    Before, the page asked for the model, every part's size, and 262 LDraw part files one by one.
+    It is the same robot and the same drawing, which `robot-pack.test.ts` checks; when the one
+    file does not load, the page goes file by file as before. The `.ldr` files stay where they
+    were, to download, and so does the parts library, for every other model.
 - **D6. Problem solving, deliveries, and the 3D view.**
   - Levels are small problems in Parcel Town: reach a house, back into the garage, push a parcel
     home, go round a flower bed, fix a wrong turn, say where a program will stop.
@@ -758,6 +786,16 @@ turns less (12-7's shortcut is one "move backward"). It covers levels whose goal
 visit or avoid; the 76 levels (on 2026-12-13) with parcels, the claw or lights to check are not
 covered by it. ➡️ It checks the projects' levels too since they came (ADR 0033).
 
+**Two limits of "the fewest", written down on 2026-12-24** (a second reader of projects 6 and 7
+found shorter programs than their `best`):
+
+- **A level's ready-made blocks count as they are given.** A child may shorten the inside of one
+  and use fewer blocks than `best`: that earns the three stars too.
+- **An open level has a par** (`Level.par`). Where chance decides, as in P6-2 and P6-4, many
+  programs pass and nobody can say which is the shortest: `best` is then a good number for three
+  stars, and the page says "a short program for this level", never "as few as it can take". The
+  maintainer approved this on 2026-12-24.
+
 ## The level page's run controls: Start over with Undo, and Stop (2026-12-15)
 
 The maintainer asked for two items of the review of 2026-12-14 to be fixed that night (their
@@ -803,6 +841,8 @@ What was built (`src/components/learn/LevelPlayer.tsx`, `src/hooks/useLevelEdito
   computer busy without waiting or moving (a loop with nothing in it?), so it was stopped. A loop
   needs a block that takes time, such as wait or move.", the Mats page's words and what to do,
   instead of "The simulation was busy. Press Run again."
+- ➡️ Since 2026-12-23 the Mats page has a Stop for its runs too
+  ([ADR 0016](0016-robots-and-mats.md), amendment of that day).
 - Checked in a browser: `scripts/e2e/learn_run_controls.py`, at 1366×768, 1366×657, 1280×800,
   1536×864, 1920×1080 and 390×844, in English and Thai.
 

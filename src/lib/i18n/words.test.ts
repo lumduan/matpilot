@@ -32,7 +32,7 @@ describe('the words’ tables (ADR 0029)', () => {
       expect(slotsOf(text).sort(), key).toEqual(slotsOf(thai).sort());
       // Each names a category of blocks outside a quote: the English toolbox's name, not the Thai.
       expect(text, key).not.toBe(thai);
-      expect(text, key).toMatch(/Controller|Functions/);
+      expect(text, key).toMatch(/Controller|Functions|Sensors/);
     }
   });
 

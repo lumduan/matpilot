@@ -11,6 +11,7 @@ import { levelTrials, type Goal, type Level, type Trial } from './level';
 import type { ProgramShape } from './program';
 import { say, sayAll, type Said } from './said';
 import type { Zone } from './scene';
+import { cleanCount, cleaningOf } from './tiles';
 import { blockText } from '../blocks/language';
 
 /** The robot's outline in the ROBOT frame (../robots/shape.ts footprint), mm. */
@@ -542,6 +543,15 @@ export function checkRun(
               values: { at: { ms: hard.at }, n: Math.round(hard.fromMmS), limit: goal.mmS },
             })
           : goalResult(goal, true, { key: 'check.stoppedGently' });
+      }
+      case 'clean': {
+        const cleaning = cleaningOf(scene, result.frames);
+        const n = cleaning ? cleanCount(cleaning) : 0;
+        const values = { n, total: cleaning?.tiles.length ?? 0, least: goal.tiles };
+        return goalResult(goal, n >= goal.tiles, {
+          key: n >= goal.tiles ? 'check.cleaned' : 'check.cleanedOnly',
+          values,
+        });
       }
       case 'facing': {
         const off = last ? turnBetween(last.pose.headingDeg, goal.headingDeg) : 180;

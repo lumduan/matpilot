@@ -347,7 +347,7 @@ export function registerSimpleGenerators(): void {
       .map((motor) => `${motor.name}.brake()\n`)
       .join('');
   forBlock['mp_motor_set_speed'] = (block) => {
-    const motor = portDevice(block, 'PORT', 'Motor');
+    const motor = portDevice(block, 'PORT', 'Motor', 'settings');
     const speed = motorSpeed(block, 'PORT');
     return `${speed} = ${motor}.control.limits()[0] * ${percent(block, 'SPEED')} // 100\n`;
   };

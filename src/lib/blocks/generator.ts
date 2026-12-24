@@ -41,6 +41,7 @@ import {
   variableName as name,
   arg,
   type ControllerControl,
+  type FunctionMoves,
   type Needs,
   type PortUse,
 } from './generator-context';
@@ -67,7 +68,7 @@ import {
 } from './controller-generator';
 import { registerSimpleGenerators } from './simple-generator';
 import { registerSwitchGenerator } from './switch';
-import { beginPartNames, registerTasksGenerator } from './tasks';
+import { beginPartNames, defineCode, registerTasksGenerator } from './tasks';
 import { WHEN_BLOCK, generateWhens, runLine, whenFunction, type WhenCode } from './events';
 import {
   ROBOT_A_CHANNELS,
@@ -968,7 +969,7 @@ function generateTab(
   try {
     generateMore();
     const definitions = enabledDefinitions(tab);
-    const code = definitions.map((block) => (g.blockToCode(block) as string).trimEnd());
+    const code = definitions.map((block) => defineCode(block).trimEnd());
     const blocklyImports = Object.values(
       (g as unknown as { definitions_: Record<string, string> }).definitions_,
     ).filter((line) => line.startsWith('import '));
@@ -1188,9 +1189,14 @@ export function generateTabs(
 }
 
 function generateWhole(tabs: readonly ProgramTab[], options: GenerateOptions): GeneratedProgram {
-  const plain = generateOnce(tabs, options);
+  let plain = generateOnce(tabs, options, null);
+  // A place of "at the same time" that may be cut short stops the motors of the blocks of your
+  // own it calls (./tasks.ts). What those move is known once every tab is made, so such a program
+  // is made again, knowing it.
+  const moves = plain.movesWanted ? plain.functionMoves : null;
+  if (moves) plain = generateOnce(tabs, options, moves);
   if (!options.steps) return plain.program;
-  const stepped = steppedCopy(tabs, options, plain.program);
+  const stepped = steppedCopy(tabs, options, plain.program, moves);
   return stepped ? { ...plain.program, stepped } : plain.program;
 }
 
@@ -1202,8 +1208,9 @@ function steppedCopy(
   tabs: readonly ProgramTab[],
   options: GenerateOptions,
   plain: GeneratedProgram,
+  moves: FunctionMoves | null,
 ): SteppedProgram | undefined {
-  const { made, marks } = withStepMarks(tabs, () => generateOnce(tabs, options));
+  const { made, marks } = withStepMarks(tabs, () => generateOnce(tabs, options, moves));
   const files: MarkedFile[] = made.program.files.map((file) => ({
     name: file.name,
     code: file.code,
@@ -1220,15 +1227,26 @@ function steppedCopy(
   return same ? finished : undefined;
 }
 
-/** One generation; `variables` are, by file, the variables its code sees (for the markers). */
+/** What one generation made. */
+interface Generation {
+  readonly program: GeneratedProgram;
+  /** By file, the variables its code sees (for the markers). */
+  readonly variables: ReadonlyMap<string, string[]>;
+  /** What each "define" block moves, and whether a block asked for it before it was known. */
+  readonly functionMoves: FunctionMoves;
+  readonly movesWanted: boolean;
+}
+
+/** One generation; `knownMoves` is the `functionMoves` of the one before, if there was one. */
 function generateOnce(
   tabs: readonly ProgramTab[],
   options: GenerateOptions,
-): { readonly program: GeneratedProgram; readonly variables: ReadonlyMap<string, string[]> } {
+  knownMoves: FunctionMoves | null,
+): Generation {
   registerGenerators();
   const g = pythonGenerator;
   const problems: DraftProblem[] = [];
-  const needs = beginNeeds();
+  const needs = beginNeeds(knownMoves);
   const main = tabs[0];
   if (!main) throw new Error('A program has at least the main tab.');
   const others = tabs.slice(1);
@@ -1716,7 +1734,12 @@ function generateOnce(
         sensors,
       },
     };
-    return { program: generated, variables };
+    return {
+      program: generated,
+      variables,
+      functionMoves: needs.functionMoves,
+      movesWanted: needs.movesWanted,
+    };
   } finally {
     endNeeds();
   }

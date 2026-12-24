@@ -270,6 +270,21 @@ export function defaultSecondColourPort(state: SimpleToolboxState, first: PortNa
   return others.find(free) ?? others[0]!;
 }
 
+/** The hub's ports on the left of a robot that carries it as the course's claw robot does. */
+const LEFT_SIDE: readonly PortName[] = ['B', 'D', 'F'];
+
+/**
+ * Two colour sensors' ports, the left one's first, when no robot says which is which: the one on
+ * the hub's B, D and F side, as on the course's claw robot (ADR 0022 D5: left D, right C); two on
+ * the same side, in port order.
+ */
+export function leftFirst(a: PortName, b: PortName): readonly [PortName, PortName] {
+  const [first, second] = a < b ? [a, b] : [b, a];
+  return LEFT_SIDE.includes(second) && !LEFT_SIDE.includes(first)
+    ? [second, first]
+    : [first, second];
+}
+
 export function movementFlyout(state: SimpleToolboxState): FlyoutItem[] {
   // With a robot, a new "set movement motors" starts on its wheels (left B, right A on the claw
   // robot; ADR 0016, amendment "new motor blocks take the robot's ports").
@@ -279,14 +294,10 @@ export function movementFlyout(state: SimpleToolboxState): FlyoutItem[] {
   const stopColour = defaultSecondColourPort(state, colour);
   // "follow the line between …" and "line up on the line" take the same two colour sensors: the
   // robot's leftmost and rightmost when it has two or more (ADR 0016, amendment of 2026-12-19),
-  // else in port order: C left and D right without a hub.
+  // else by the hub's sides: D left and C right without a hub (`leftFirst`).
   const own = state.robot ? robotSensorPorts(state.robot, 'color') : [];
   const [leftColour, rightColour] =
-    own.length >= 2
-      ? [own[0]!, own[own.length - 1]!]
-      : colour < stopColour
-        ? [colour, stopColour]
-        : [stopColour, colour];
+    own.length >= 2 ? [own[0]!, own[own.length - 1]!] : leftFirst(colour, stopColour);
   return [
     label('Drive a robot with two wheel motors.'),
     block('mp_move_motors', { fields: { PORTS: ports } }),

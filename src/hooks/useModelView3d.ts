@@ -14,6 +14,7 @@ import type { BoxTable } from '@/lib/ldraw/parts';
 import { partTag, type ModelRobot } from '@/lib/ldraw/robot-from-model';
 import type { ModelView, Outline, TurnedPart } from '@/lib/ldraw/view3d';
 import { view3dFailure, type View3dFailure } from '@/lib/ldraw/view-error';
+import type { RobotModel } from '@/lib/robots/profile';
 
 /**
  * The 3D view of a LEGO model in the model dialog (ADR 0017, step 10a-2): packs the model with
@@ -55,6 +56,19 @@ export function fetchShape(path: string): Promise<string> {
   }
   return text;
 }
+
+/** A robot's LEGO model ready to draw: packed, and the ROBOT frame it stands in. */
+export interface DrawnModel {
+  readonly packed: string;
+  readonly frame: ModelRobot['frame'];
+}
+
+/**
+ * The models that came already packed, with their robot: the Learn course's
+ * (src/lib/learn/robot-pack.ts), put here by useLearn.ts as it loads one. A run's 3D view draws
+ * such a robot as it is, and any other after packing its model here, file by file.
+ */
+export const drawnModels = new WeakMap<RobotModel, DrawnModel>();
 
 export type ModelView3dState =
   | { readonly status: 'loading' }

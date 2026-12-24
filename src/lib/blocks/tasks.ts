@@ -16,11 +16,16 @@
  * "until the first one finishes" adds `race=True`. A place cut short stops the motors its blocks
  * used (D4): the firmware coasts a motor whose awaited move was cancelled but leaves running one
  * that was only started, so each such place catches GeneratorExit, stops its motors, and goes on
- * ending. The same motor in two places is allowed (D3): the block says so, and if two places
- * command it at once the later command takes over, as on the hub. A place that only sets the movement speed does not count as moving
- * the robot (ADR 0025, D3 as amended 2026-12-21): it gives the drive base no command, so nothing
- * takes over, and the other place's next "start moving" drives at the new speed. Its place still
- * stops the robot when cut short, as before.
+ * ending. Its motors are those its own blocks use, and those that the blocks of your own it calls
+ * command, however deep and in any tab (D4's note of 2026-12-23). It stops no other motor: another
+ * place, a "when" block or the program may be using it, so a called block that only reads a motor
+ * or only sets a speed stops nothing.
+ *
+ * The same motor in two places is allowed (D3): the block says so, and if two places command it at
+ * once the later command takes over, as on the hub. A place that only sets the movement speed does
+ * not count as moving the robot (ADR 0025, D3 as amended 2026-12-21): it gives the drive base no
+ * command, so nothing takes over, and the other place's next "start moving" drives at the new
+ * speed. Its place still stops the robot when cut short, as before.
  *
  * Pybricks facts, cited at v4.1.3 (FW = https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/):
  * - `multitask(*coroutines, race=False)` waits for all; with race=True for the first, and the
@@ -48,11 +53,14 @@ import {
   INDENT,
   ROBOT,
   blockWarning,
+  movesOfCalls,
   need,
   needTasks,
+  noteFunctionMoves,
   portDeviceName,
   usageMark,
   usedSince,
+  type Moves,
 } from './generator-context';
 import { TASKS_BLOCK } from './names';
 
@@ -207,11 +215,14 @@ function partName(): string {
   );
 }
 
-/** The motors of the "set up" block that the blocks in a place use, by Python name. */
-function setUpMotors(block: Blockly.Block | null): string[] {
+/**
+ * The motors of the "set up" block that the blocks in a place use, by Python name; with
+ * `commanded`, only those they command (a value block, such as a motor's angle, only reads).
+ */
+function setUpMotors(block: Blockly.Block | null, commanded = false): string[] {
   const names = new Set<string>();
   for (const each of block?.getDescendants(false) ?? []) {
-    if (!each.isEnabled()) continue;
+    if (!each.isEnabled() || (commanded && each.outputConnection)) continue;
     for (const input of each.inputList) {
       for (const field of input.fieldRow) {
         if (!(field instanceof Blockly.FieldVariable)) continue;
@@ -224,6 +235,24 @@ function setUpMotors(block: Blockly.Block | null): string[] {
   }
   return [...names];
 }
+
+/**
+ * The Python of the "define" block, noting what the blocks inside it move (./generator-context.ts
+ * `movesOfCalls`), for the places that call it.
+ */
+export function defineCode(block: Blockly.Block): string {
+  const mark = usageMark();
+  const code = pythonGenerator.blockToCode(block) as string;
+  noteFunctionMoves(block.id, mark, setUpMotors(block.getInputTargetBlock('DO'), true));
+  return code;
+}
+
+/** The lines that stop these motors: the drive base, motors by port, then set-up motors. */
+const stopLines = (moves: Moves): string[] => [
+  ...(moves.robot ? [`${ROBOT.robot}.stop()`] : []),
+  ...moves.motorPorts.map((port) => `${portDeviceName('Motor', port)}.stop()`),
+  ...moves.setUpMotors.map((motor) => `${motor}.stop()`),
+];
 
 export function registerTasksGenerator(): void {
   pythonGenerator.forBlock[TASKS_BLOCK] = (block) => {
@@ -241,31 +270,37 @@ export function registerTasksGenerator(): void {
       const mark = usageMark();
       const body = g.statementToCode(block, `DO${index}`) || g.PASS;
       const used = usedSince(mark);
-      const motors = [
-        ...(used.robot ? [{ label: ROBOT_LABEL, stop: `${ROBOT.robot}.stop()` }] : []),
-        ...used.motorPorts.map((port) => ({
-          label: blockText('Motor {port}', { port }),
-          stop: `${portDeviceName('Motor', port)}.stop()`,
-        })),
-        ...setUpMotors(block.getInputTargetBlock(`DO${index}`)).map((motor) => ({
-          label: `“${motor}”`,
-          stop: `${motor}.stop()`,
-        })),
-      ];
+      const own: Moves = {
+        robot: used.robot,
+        motorPorts: used.motorPorts,
+        setUpMotors: setUpMotors(block.getInputTargetBlock(`DO${index}`)),
+      };
       // The robot moves in this place only if a block commands it, not if one only sets its
       // speed (the facts above); what a place cut short stops is as before.
-      moving.push(
-        motors
-          .filter((motor) => motor.label !== ROBOT_LABEL || used.robotMoves)
-          .map((motor) => motor.label),
-      );
-      const cutShort =
-        race && motors.length > 0
-          ? `${INDENT}try:\n${g.prefixLines(body, INDENT)}${INDENT}except GeneratorExit:\n${motors
-              .map((motor) => `${INDENT}${INDENT}${motor.stop}\n`)
-              .join('')}${INDENT}${INDENT}raise\n`
-          : body;
-      code += `async def ${name}():\n${moduleGlobalLine(body, enclosingInputs(block), true)}${cutShort}\n`;
+      moving.push([
+        ...(used.robotMoves ? [ROBOT_LABEL] : []),
+        ...own.motorPorts.map((port) => blockText('Motor {port}', { port })),
+        ...own.setUpMotors.map((motor) => `“${motor}”`),
+      ]);
+      const inputs = enclosingInputs(block);
+      let cutShort = body;
+      if (race) {
+        // What it stops: the motors its own blocks use, and those the blocks of your own it calls
+        // move. An input of the block of your own this is in hides a set-up motor of its name.
+        const called = movesOfCalls(used.calls);
+        const stops = new Set([
+          ...stopLines(own),
+          ...stopLines({
+            ...called,
+            setUpMotors: called.setUpMotors.filter((motor) => !inputs.includes(motor)),
+          }),
+        ]);
+        if (stops.size > 0) {
+          const handler = [...stops, 'raise'].map((line) => `${INDENT}${INDENT}${line}\n`).join('');
+          cutShort = `${INDENT}try:\n${g.prefixLines(body, INDENT)}${INDENT}except GeneratorExit:\n${handler}`;
+        }
+      }
+      code += `async def ${name}():\n${moduleGlobalLine(body, inputs, true)}${cutShort}\n`;
       names.push(name);
     }
     // The same motor in two places: allowed, and said (D3). Said as a note, not as an error: places

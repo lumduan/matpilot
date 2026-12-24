@@ -451,9 +451,9 @@ const levels: Level[] = [
     ],
     best: 9,
     hints: [
-      'In “knock”, first find the line: “move until C sees red”. The door is straight up from there.',
+      'In “knock”, first find the line: “move until D sees red”. The door is straight up from there.',
       'After knocking, the sensor still sees the same red line, so the next “until red” would stop at once. Drive a little on, off the line, at the end of “knock”.',
-      'knock: move until C sees red, turn left 90°, move 200 mm, move backward 200 mm, turn right 90°, move 40 mm. Program: repeat 3 times: knock.',
+      'knock: move until D sees red, turn left 90°, move 200 mm, move backward 200 mm, turn right 90°, move 40 mm. Program: repeat 3 times: knock.',
     ],
     solution: [repeat(3, [call('knock')])],
     solutionDefines: [define('knock', KNOCK_AT_LINE)],

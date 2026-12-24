@@ -133,7 +133,10 @@ entry in [NOTICE](NOTICE).
     time" in `tasks.ts` (ADR 0025: a program that uses it, or a robot's
     in a team, runs with `run_task`, its Python made async by `async-python.ts`, whose list of the
     calls that give something to await is cited there: a new block that calls another Pybricks
-    method that waits must be checked against it), the Messages blocks in `messages.ts` (ADR 0026
+    method that waits must be checked against it; a place cut short stops the motors its blocks
+    use and those the blocks of your own it calls command, `movesOfCalls` in
+    `generator-context.ts`, so a new block that only sets a motor's or the robot's speed passes
+    `'settings'` to `portDevice` or `robotName`), the Messages blocks in `messages.ts` (ADR 0026
     D3: Pybricks' `BLERadio`, robot A's or B's channels from `GenerateOptions.radio`), the "Where am I" blocks in
     `navigator.ts` (ADR 0027 step 17b: `navigator()`, a task beside `main()` as a "when" block is,
     adds the wheels' distance along the gyro's heading and puts x or y right at the "a line at"
@@ -287,13 +290,22 @@ entry in [NOTICE](NOTICE).
   - `src/lib/learn/`: the Learn course ([ADR 0022](docs/adr/0022-learn-course.md)): levels as
     data (`level.ts`, the units in `units/`, their order in `course.ts`), each level's mat drawn
     from shapes for both the colour sensor and the 3D view (`scene.ts`, `scene-picture.ts`), the
-    course robot, the example claw robot with fixed ports (`course-robot.ts`; the site serves
+    course robot, the example claw robot with fixed ports, each device on its own side of the hub
+    (left: wheel B, colour D, distance F; right: wheel A, colour C, claw E; until 2026-12-23 the left
+    colour sensor was C and the right one D, and `old-ports.ts` changes a child's program from then
+    over, once, as it is read: a new block that names a colour sensor's port goes in its list,
+    which `old-ports.test.ts` checks) (`course-robot.ts`; a level's page reads
+    each robot from one file with its 3D drawing packed, `robot-pack.ts`, made by
+    `scripts/robot-packs.mjs` before `next dev` and `next build`: a new course robot in
+    `COURSE_ROBOTS` gets one by itself; the site serves
     `fixtures/claw-bot.ldr` at `/vendor/learn/`; unit 12's levels say `robot: 'parking'`, the
     same robot with a distance sensor at its back on F, `fixtures/claw-bot-parking.ldr`, which
     `parking-build.test.ts` keeps equal to claw-bot.ldr plus its last step; project 2's say
     `robot: 'cruise'`, the same robot with the distance sensor at its front on F, looking forward
     from the claw motor's left side, `fixtures/claw-bot-cruise.ldr`, which `cruise-build.test.ts`
-    keeps equal to claw-bot.ldr plus its last step, the claw out of its view), the run's input (`run-input.ts`), a level with two robots (`partner`, ADR 0026: `team.ts` makes each robot's Python, with run_task and its radio channels, `check.ts`'s checkTeamRun checks the team's run, the page runs both in one worker, `runTeamOnMat` in `src/lib/sim/run.ts`, and the 3D view draws both, `partners` in `view3d.ts`), the goals
+    keeps equal to claw-bot.ldr plus its last step, the claw out of its view; project 6's say
+    `robot: 'bumper'`, the same robot with a touch sensor there on F, its button the robot's front,
+    `fixtures/claw-bot-bumper.ldr`, checked by `bumper-build.test.ts`), the run's input (`run-input.ts`: its `LEVEL_SEED` makes "random integer" the same in every run of a level), a level with two robots (`partner`, ADR 0026: `team.ts` makes each robot's Python, with run_task and its radio channels, `check.ts`'s checkTeamRun checks the team's run, the page runs both in one worker, `runTeamOnMat` in `src/lib/sim/run.ts`, and the 3D view draws both, `partners` in `view3d.ts`), the goals
     checked from the run and the program's blocks (`check.ts`, `program.ts`), and progress in
     this browser (`progress.ts`), a level's program handed to the Blocks page to run on the
     real robot (`to-blocks.ts`), and the blocks a level gives, which its Python may become when
@@ -327,7 +339,7 @@ entry in [NOTICE](NOTICE).
     device on request, one language at a time (`lessons/saved.ts`, D8, the maintainer's ask of
     2026-12-18): Save for offline and Also save the other language in the player, a mark on the
     tile, Remove, and Save all / Remove all in the top bar's
-    dialog for MatPilot on this device, in a cache of their own (`matpilot-lessons`). A new unit needs its clip on the list (`lessons.test.ts`) and its 400 × 250
+    dialog for MatPilot on this device, in a cache of their own (`matpilot-lessons`). The clip about putting Pybricks on a hub (`INSTALL_CLIP`, no unit's, in a release of its own; `src/components/docs/InstallClip.tsx`) is on the home page and in Docs › Get started: when the installer changes, change the clip and `PybricksInstall.tsx`'s words together. A new unit needs its clip on the list (`lessons.test.ts`) and its 400 × 250
     picture in `public/lesson-thumbs/`; a new set of clips is a new release. `scripts/e2e/learn_lessons.py`.
     Levels made on the page ([ADR 0023](docs/adr/0023-make-your-own-level.md)):
     the level, its goals' words and its proof (`own-level.ts`: a level is proved when its maker passed it,
@@ -372,7 +384,14 @@ entry in [NOTICE](NOTICE).
     (`robots-that-talk.ts`, levels `crossing-1` to `crossing-5`, the claw robot as it is, one
     robot only) has robot B, the bus, as a `partner` whose program is done, the same in every
     level and counted in each best, and unit 15's messages at a crossing; its real part is a red
-    and a green paper card. `LEVELS` stays the course's (the
+    and a green paper card; project 6
+    (`robot-vacuum.ts`, levels `vacuum-1` to `vacuum-5`, on the bumper robot) has a floor of tiles
+    (`Scene.tiles`, `tiles.ts`), the goal `clean` that counts them, and dust that goes as the run
+    plays (`dust-picture.ts`, an overlay of the 3D view); project 7 (`two-minutes.ts`, levels
+    `minutes-1` to `minutes-5`, the claw robot as it is) has several jobs, each a block of its own,
+    and one clock (a level's `seconds`): its limits come from every order of the jobs run in the
+    simulation, listed in its header, so time them again when a job or the room changes. `LEVELS`
+    stays the course's (the
     README's counts, the map's Start and Carry on, the units' certificates); a project has its own
     Start, "x of 5" and certificate. A project is listed only with its levels; a project's address
     and its levels' ids never change once a video's description carries them, and no level is

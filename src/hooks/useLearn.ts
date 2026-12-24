@@ -22,6 +22,7 @@ import {
 import { levelTrials, type Level, type Trial } from '@/lib/learn/level';
 import { isProved, withoutProof, type OwnLevel } from '@/lib/learn/own-level';
 import { programShape, type WorkspaceState } from '@/lib/learn/program';
+import { readRobotPack, robotPackUrl } from '@/lib/learn/robot-pack';
 import type { Said } from '@/lib/learn/said';
 import { progressKey } from '@/lib/learn/learners';
 import {
@@ -48,9 +49,11 @@ import type { SimFile, SimResult } from '@/lib/sim/runner';
 import type { TeamResult } from '@/lib/sim/team';
 import { playEffect } from '@/lib/sound/player';
 import { keepText } from '@/lib/storage/keep';
+import { useRunWait } from './useRunWait';
 import { downloadBlob, downloadTextFile } from './downloadFile';
 import { useLearners } from './useLearners';
 import { loadBoxTable } from './useLdrawBoxes';
+import { drawnModels } from './useModelView3d';
 
 /**
  * The Learn course on the page (ADR 0022): the child's progress in this browser, the course robot
@@ -135,31 +138,52 @@ type ReadyRobot = Extract<CourseRobotState, { status: 'ready' }>;
 /** The course robots, loading or loaded; one forgotten when it failed, so a later page tries again. */
 const robotLoads = new Map<CourseRobotKind, Promise<ReadyRobot>>();
 
+/** A course robot read from its model's text, with the sizes of (at least) its parts. */
+function readyRobot(text: string, table: BoxTable, kind: CourseRobotKind, packed?: string) {
+  const read = readCourseRobot(text, table, kind);
+  if (!read) throw new Error('The robot’s model could not be read.');
+  const geometry = movingGeometry(read.model, read.found.frame, table, COURSE_MOVING);
+  if (packed && read.robot.model) {
+    drawnModels.set(read.robot.model, { packed, frame: read.found.frame });
+  }
+  const ready: ReadyRobot = {
+    status: 'ready',
+    robot: read.robot,
+    table,
+    parts: { moving: geometry.parts, body: geometry.body },
+  };
+  return ready;
+}
+
+/** A course robot from its one file (src/lib/learn/robot-pack.ts), its 3D drawing with it. */
+async function robotFromPack(kind: CourseRobotKind): Promise<ReadyRobot> {
+  const response = await fetch(robotPackUrl(kind));
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const pack = readRobotPack(await response.json(), kind);
+  if (!pack) throw new Error('not this robot’s pack');
+  return readyRobot(pack.text, pack.table, kind, pack.packed);
+}
+
+/** A course robot from its model's own file and every part's size; its 3D view then packs it. */
+async function robotFromModelFile(kind: CourseRobotKind): Promise<ReadyRobot> {
+  const [table, text] = await Promise.all([
+    loadBoxTable(),
+    fetch(COURSE_ROBOTS[kind].url).then((response) => {
+      if (!response.ok) throw new Error(`The robot's model did not load (${response.status}).`);
+      return response.text();
+    }),
+  ]);
+  return readyRobot(text, table, kind);
+}
+
 /**
- * A course robot (the claw robot, or unit 12's with the parking sensor), from its model and the
- * LEGO parts' sizes, loaded once for every page.
+ * A course robot (the claw robot, unit 12's with the parking sensor, or project 2's), loaded once
+ * for every page: from its one file, or file by file when that one does not load.
  */
 export function loadCourseRobot(kind: CourseRobotKind = 'claw'): Promise<ReadyRobot> {
   const known = robotLoads.get(kind);
   if (known) return known;
-  const load = (async (): Promise<ReadyRobot> => {
-    const [table, text] = await Promise.all([
-      loadBoxTable(),
-      fetch(COURSE_ROBOTS[kind].url).then((response) => {
-        if (!response.ok) throw new Error(`The robot's model did not load (${response.status}).`);
-        return response.text();
-      }),
-    ]);
-    const read = readCourseRobot(text, table, kind);
-    if (!read) throw new Error('The robot’s model could not be read.');
-    const geometry = movingGeometry(read.model, read.found.frame, table, COURSE_MOVING);
-    return {
-      status: 'ready',
-      robot: read.robot,
-      table,
-      parts: { moving: geometry.parts, body: geometry.body },
-    };
-  })();
+  const load = robotFromPack(kind).catch(() => robotFromModelFile(kind));
   robotLoads.set(kind, load);
   load.catch(() => {
     robotLoads.delete(kind);
@@ -284,13 +308,6 @@ export type LevelRunState =
  */
 export const STOP_AFTER_MS = 1000;
 
-/**
- * How long Run stays off after Stop, or after a run has been worked out: the second press of a
- * double click on Run or on Stop, or a press meant for Stop that comes just too late, runs
- * nothing.
- */
-export const RUN_AGAIN_AFTER_MS = 800;
-
 /** What the 3D view shows before a run: the robot at its start, the parcels where they lie. */
 function standingStill(
   level: Level,
@@ -373,6 +390,8 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
       snaps: rulerSnaps(trial.scene),
       // The flags to pass, faded as the run visits them (`visits`).
       ...(zones.length > 0 ? { flags: { scene: trial.scene, zones } } : {}),
+      // The dust the robot cleans up as the run plays (project 6).
+      ...(trial.scene.tiles ? { floor: trial.scene } : {}),
     };
   }, [trial, level]);
   // The 3D view's pictures, one for each version of the mat (the page is made anew per level):
@@ -399,14 +418,8 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
   const working = useRef<AbortController | null>(null);
   /** The run has been worked out for STOP_AFTER_MS: Run is now Stop. */
   const [stoppable, setStoppable] = useState(false);
-  /** Stop was pressed, or a run worked out, less than RUN_AGAIN_AFTER_MS ago: Run waits. */
-  const [settling, setSettling] = useState(false);
-  const settleTimer = useRef(0);
-  const settle = useCallback(() => {
-    setSettling(true);
-    window.clearTimeout(settleTimer.current);
-    settleTimer.current = window.setTimeout(() => setSettling(false), RUN_AGAIN_AFTER_MS);
-  }, []);
+  /** Stop was pressed, or a run worked out, a moment ago: Run waits. */
+  const { settling, settle } = useRunWait();
   // Leaving the level ends a run still being worked out, rather than its worker's 30 s.
   useEffect(() => {
     const live = working;

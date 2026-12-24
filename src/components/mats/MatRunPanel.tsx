@@ -1,9 +1,10 @@
 'use client';
 
-import { memo, useMemo, useRef, useState } from 'react';
+import { memo, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '@/components/Icon';
 import { Say } from '@/components/Say';
 import { MotorSoundToggle } from '@/components/SoundMenu';
+import { SwapLabel } from '@/components/SwapLabel';
 import { useWords } from '@/hooks/useLocale';
 import type { MatRun, RunState } from '@/hooks/useMatRun';
 import type { WordKey, Words } from '@/lib/i18n/words';
@@ -114,6 +115,71 @@ function Checks({ review }: { review: RunReview }) {
 }
 
 /**
+ * Run, and Stop beside it, for a run on the mat (ADR 0016, amendment of 2026-12-23): on the Run tab
+ * and, for the drawn path, on the Path tab. Stop is always there, off while nothing is being worked
+ * out, and works from the press of Run on: in a place of its own, the second press of a double
+ * click on either never reaches the other. Neither changes size, so nothing moves under a pointer.
+ */
+export function RunButtons({
+  running,
+  disabled,
+  className,
+  label,
+  onRun,
+  onStop,
+  runTestId,
+  stopTestId,
+}: {
+  running: boolean;
+  /** Run is off for another reason: nothing to run, or a run was stopped or ended just now. */
+  disabled: boolean;
+  /** Run's look, and Stop's size with it. */
+  className: string;
+  label: ReactNode;
+  onRun: () => void;
+  onStop: () => void;
+  runTestId: string;
+  stopTestId: string;
+}) {
+  const words = useWords();
+  const small = className.includes('button-small');
+  return (
+    <>
+      <button
+        type="button"
+        className={className}
+        disabled={disabled || running}
+        onClick={onRun}
+        data-testid={runTestId}
+      >
+        <SwapLabel shown={running ? 1 : 0} labels={[label, words('level.running')]} />
+      </button>
+      <button
+        type="button"
+        className={`button ${small ? 'button-small ' : ''}${running ? 'button-stop' : ''}`.trim()}
+        disabled={!running}
+        onClick={onStop}
+        title={running ? words('learn2d.stopTitle') : words('matrun.stopIdle')}
+        data-testid={stopTestId}
+      >
+        <Icon name="stop" /> {words('blocks.stop')}
+      </button>
+    </>
+  );
+}
+
+/** Stop was pressed. A drawn path has no loops of its own to look at, so it is not told of them. */
+function Stopped({ run }: { run: MatRun }) {
+  const words = useWords();
+  const path = run.source.kind === 'file' && run.source.name === PATH_RUN_NAME;
+  return (
+    <p className="notice notice-warn run-stopped" role="status" data-testid="run-stopped">
+      {path ? words('matrun.stoppedPath') : words('learn2d.stopped')}
+    </p>
+  );
+}
+
+/**
  * Run a program on the mat (ADR 0016, step 7c): which program, Run, how it ended, what the run
  * shows, and what it printed. Playback is on the mat itself.
  */
@@ -204,21 +270,20 @@ export function MatRunPanel({ run }: { run: MatRun }) {
         ].join(' ')}
       </p>
       <div className="button-row">
-        <button
-          type="button"
+        <RunButtons
+          running={state.kind === 'running'}
+          disabled={Boolean(run.blocked) || run.settling}
           className="button button-primary"
-          disabled={Boolean(run.blocked) || state.kind === 'running'}
-          onClick={() => void run.run()}
-          data-testid="run-start"
-        >
-          {state.kind === 'running' ? (
-            words('level.running')
-          ) : (
+          label={
             <>
               <Icon name="play" /> {words('matrun.run')}
             </>
-          )}
-        </button>
+          }
+          onRun={() => void run.run()}
+          onStop={run.stop}
+          runTestId="run-start"
+          stopTestId="run-stop"
+        />
         {state.kind === 'done' && (
           <button type="button" className="button" onClick={run.reset} data-testid="run-reset">
             {words('matrun.reset')}
@@ -230,6 +295,7 @@ export function MatRunPanel({ run }: { run: MatRun }) {
           {run.blocked}
         </p>
       )}
+      {state.kind === 'stopped' && <Stopped run={run} />}
       {state.kind === 'error' && (
         <p className="notice notice-error" role="alert" data-testid="run-error">
           {state.message}
@@ -250,7 +316,7 @@ export function MatRunPanel({ run }: { run: MatRun }) {
 
 /**
  * How a run went, where it was started from outside this panel (the Path tab runs the drawn
- * path): the error, or the result and the way back to the start.
+ * path): the error, that it was stopped, or the result and the way back to the start.
  */
 export function RunSummary({ run }: { run: MatRun }) {
   const words = useWords();
@@ -262,6 +328,7 @@ export function RunSummary({ run }: { run: MatRun }) {
       </p>
     );
   }
+  if (state.kind === 'stopped') return <Stopped run={run} />;
   if (state.kind !== 'done') return null;
   return (
     <>

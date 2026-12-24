@@ -516,6 +516,14 @@ From the library ("The LDraw Parts Library", https://www.ldraw.org/legal-info):
     those primitives that has one, and the colour definitions. Each part
     file's header names its authors and its licence.
 
+  /vendor/learn/claw-bot.pack.json, claw-bot-parking.pack.json and
+  claw-bot-cruise.pack.json (made by scripts/robot-packs.mjs when the site is
+  built; src/lib/ldraw/pack.ts)
+    Changed: the library files that each of the Learn course's robots uses, in
+    one text with the robot's own model, each with its header (its authors and
+    its licence). Blank lines are left out, and a primitive that has a
+    low-detail (p/8) version is placed as that version. With them, the sizes
+    of the robot's parts from boxes.json, below.
 
   third_party/ldraw/boxes.json (served at /vendor/ldraw/boxes.json)
     Changed: for every part and primitive of the release, only the smallest

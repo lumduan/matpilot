@@ -69,20 +69,20 @@ ROBOT = {
     "motors": [], "sensors": [{"type": "color", "port": "D", "xMm": 110, "yMm": 0, "facing": "down"}],
     "speed": {"mode": "auto"}, "massG": None, "drift": {"perMetreMm": None, "per90Deg": None},
 }
-# The same robot with two colour sensors looking down, C on its left and D on its right, 32 mm
+# The same robot with two colour sensors looking down, D on its left and C on its right, 32 mm
 # apart: about 1.5 times the practice mat's 20 mm line, as the Docs advise for following between
 # two sensors (src/lib/robots/line-program.ts, spacingAdvice).
 LINE_ROBOT = {
     **ROBOT, "id": "r-line", "name": "Line Rover",
-    "sensors": [{"type": "color", "port": "C", "xMm": 110, "yMm": 16, "facing": "down"},
-                {"type": "color", "port": "D", "xMm": 110, "yMm": -16, "facing": "down"}],
+    "sensors": [{"type": "color", "port": "D", "xMm": 110, "yMm": 16, "facing": "down"},
+                {"type": "color", "port": "C", "xMm": 110, "yMm": -16, "facing": "down"}],
 }
 # Two colour sensors 80 mm apart, for Line up: the further apart they are, the squarer it ends
 # (the same stopping error at each sensor turns the robot less).
 WIDE_ROBOT = {
     **ROBOT, "id": "r-wide", "name": "Wide Rover",
-    "sensors": [{"type": "color", "port": "C", "xMm": 110, "yMm": 40, "facing": "down"},
-                {"type": "color", "port": "D", "xMm": 110, "yMm": -40, "facing": "down"}],
+    "sensors": [{"type": "color", "port": "D", "xMm": 110, "yMm": 40, "facing": "down"},
+                {"type": "color", "port": "C", "xMm": 110, "yMm": -40, "facing": "down"}],
 }
 # An example drift for How sure (a made-up robot, as ADR 0021's mockup used): 20 mm per metre and
 # 2° per quarter turn.
@@ -789,15 +789,15 @@ def learn_map_picture(page, pictures, base):
 
 
 def learn_projects_picture(page, pictures, base):
-    """The Learn map's Projects part (ADR 0033 D1): projects 1 to 5, each with its five levels,
+    """The Learn map's Projects part (ADR 0033 D1): every project with its levels,
     nothing played yet, its own Start and About this project; the marks are on project 1's."""
     page.go(f"{base}/learn")
     page.eval("localStorage.clear()")
     page.go(f"{base}/learn")
     page.until(f"!!{by_testid('learn-projects')} && !!{by_testid('learn-project-continue-lane-keeping')}")
     page.eval(f"{by_testid('learn-projects')}.scrollIntoView({{ block: 'start' }})")
-    # The levels' pictures load lazily, so the rows far below the window (project 5's, since
-    # 2026-12-22) would be blank: load every one of them before the picture is taken.
+    # The levels' pictures load lazily, so the rows far below the window (the last projects'
+    # rows) would be blank: load every one of them before the picture is taken.
     page.eval(f"""Promise.all([...{by_testid('learn-projects')}.querySelectorAll('img')].map((img) => {{
       img.loading = 'eager';
       return img.complete && img.naturalWidth > 0 ? null

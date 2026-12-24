@@ -105,7 +105,12 @@ type GoalKind =
    * robot B, and the gap between their outlines is never more than `maxMm` (./check.ts,
    * `widestGap`).
    */
-  | { readonly kind: 'keep-gap'; readonly maxMm: number };
+  | { readonly kind: 'keep-gap'; readonly maxMm: number }
+  /**
+   * At least `tiles` of the floor's tiles are clean at the end (ADR 0033, project 6): the robot
+   * drove over them (./tiles.ts). For a scene with `tiles`.
+   */
+  | { readonly kind: 'clean'; readonly tiles: number };
 
 /** A "predict" level's question: where the robot will end, from the zones named. */
 export interface Prediction {
@@ -165,6 +170,12 @@ export interface Level {
   readonly goals: readonly Goal[];
   /** The fewest blocks it takes: that many or fewer earns three stars. */
   readonly best: number;
+  /**
+   * An open level: so many programs pass that nobody can say which has the fewest blocks. `best`
+   * is then a par, a good number that earns three stars, and the page never calls it the fewest
+   * (ADR 0022, "A level's fewest blocks is the true fewest").
+   */
+  readonly par?: true;
   /** Shown one at a time; the last one nearly gives the answer. */
   readonly hints: readonly string[];
   /** A program that passes, for the tests (never shown). */

@@ -7,6 +7,7 @@ import { robotFromModel } from '../ldraw/robot-from-model';
 import { DRIVING_BASE_MPD, realBoxTable } from '../ldraw/test-models';
 import { newRobot } from '../robots/profile';
 import {
+  BUMPER_ROBOT_FILE,
   COURSE_MOVING,
   COURSE_ROBOT_FILE,
   CRUISE_ROBOT_FILE,
@@ -56,8 +57,8 @@ describe('the claw’s moving parts, filled in for MatPilot’s claw robot (2026
     expect(robot.model?.moving).toEqual(moving);
   });
 
-  it('are filled in for the parking and cruise robots, the claw robot with one more sensor', () => {
-    for (const file of [PARKING_ROBOT_FILE, CRUISE_ROBOT_FILE]) {
+  it('are filled in for the parking, cruise and bumper robots, the claw robot with one more sensor', () => {
+    for (const file of [PARKING_ROBOT_FILE, CRUISE_ROBOT_FILE, BUMPER_ROBOT_FILE]) {
       const { model, found } = opened(fixture(file), file);
       expect(courseClawMoving(model, found, 'E')).toEqual(
         COURSE_MOVING.map((part) => ({ ...part, port: 'E' })),

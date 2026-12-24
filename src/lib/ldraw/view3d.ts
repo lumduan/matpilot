@@ -563,7 +563,8 @@ export interface RunViewSetup {
   readonly ghost?: { readonly marks: readonly { readonly xMm: number; readonly yMm: number }[] };
   /**
    * Pictures laid flat on the mat over these rectangles (MAT frame, mm), each shown as much as
-   * `show` says: a Learn level's flags, faded and ticked once the robot has visited them.
+   * `show` says: a Learn level's flags, faded and ticked once the robot has visited them, and the
+   * dust on a floor of tiles (project 6, ADR 0033).
    */
   readonly overlays?: readonly MatOverlay[];
   /**
@@ -582,6 +583,8 @@ export interface MatOverlay {
   readonly widthMm: number;
   readonly heightMm: number;
   readonly picture: HTMLCanvasElement;
+  /** Asked as the view draws: paints the picture again when it must change, and says if it did. */
+  readonly repaint?: () => boolean;
 }
 
 /** The ghost's colour (where the robot thought it was), and its marks' (a line put it right). */
@@ -713,6 +716,21 @@ function readRunModel(
   reading.catch(() => runModels.delete(key));
   while (runModels.size > RUN_MODELS_KEPT) runModels.delete(runModels.keys().next().value!);
   return reading;
+}
+
+/**
+ * What a run's view uses of three.js, all asked for at once. `createRunView` imports it piece by
+ * piece as it goes, each piece a round trip after the last while the browser has none of them: a
+ * Learn level's page calls this as it opens, while its robot is still on the way.
+ */
+export async function loadRunParts(): Promise<void> {
+  await Promise.all([
+    import('three'),
+    import('three/addons/controls/OrbitControls.js'),
+    import('three/addons/loaders/LDrawLoader.js'),
+    import('three/addons/materials/LDrawConditionalLineMaterial.js'),
+    import('three/addons/utils/BufferGeometryUtils.js'),
+  ]);
 }
 
 export async function createRunView(
@@ -1335,6 +1353,8 @@ export async function createRunView(
         const share = Math.max(0, Math.min(1, shown?.[i] ?? 0));
         mesh.visible = share > 0;
         mesh.material.opacity = share;
+        const map = mesh.material.map;
+        if (map && share > 0 && setup.overlays?.[i]?.repaint?.()) map.needsUpdate = true;
       });
       if (ghost) {
         const at = ghostPose?.pose ?? null;

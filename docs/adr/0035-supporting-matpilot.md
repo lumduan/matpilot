@@ -250,7 +250,8 @@ D13 keeps the name to the least use.
     a project, in the level's own words. No code.
   - B. **A small, neutral note under the title**: "Early level: free for everyone in the Projects
     place from [free date]", and after that date, "This level is now in the Projects place".
-    Never the word "supporter", and no link. The file gains an optional date (file version 8,
+    Never the word "supporter", and no link. The file gains an optional date (file version 8;
+    ➡️ taken on 2026-12-23 by ADR 0022 D5's amendment, so the next free one when this is built,
     ADR 0023 D6), and the note its words in English and Thai.
   - C. **"Supporter level"**: "A level for MatPilot's supporters. Free for everyone from …".
     It talks about paying, inside a page a child plays, which D13 rules out.
