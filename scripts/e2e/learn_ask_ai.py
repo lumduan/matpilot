@@ -94,6 +94,8 @@ def open_level(page, level, locale="en", blocks=None, guide=False):
 
 
 def run_and_wait(page):
+    page.eval(f"{T('learn-run')}.scrollIntoView({{ block: 'center' }})")
+    page.wait(0.3)
     page.click(T("learn-run"))
     page.until(f"!!{T('learn-result')}", timeout=240)
     page.wait(1)

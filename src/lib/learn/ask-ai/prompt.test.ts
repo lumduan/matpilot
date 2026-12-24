@@ -278,7 +278,7 @@ describe('a made level with as much to say as one may have (own-level.ts, OWN_LI
     shown: {
       title: long(OWN_LIMITS.title),
       story: long(OWN_LIMITS.story),
-      question: undefined,
+      question: null,
       step: (_: number, text: string) => text,
     },
     goal: long(OWN_LIMITS.goal),
