@@ -275,6 +275,29 @@ describe('“at the same time” in the solutions (ADR 0025, D3)', () => {
   });
 });
 
+/**
+ * In 3D, the robot never drives through a house: the middle of the robot stays clear of each house
+ * model by more than half the robot's width.
+ */
+function expectNoHouseDrivenThrough(
+  level: Level,
+  runs: Awaited<ReturnType<typeof runAll>>['runs'],
+) {
+  for (const { trial, result } of runs) {
+    const houses = townProps(trial.scene, trial.start ?? level.start).filter(
+      (prop) => prop.kind === 'house',
+    );
+    for (const house of houses) {
+      const through = result.frames.find(
+        (frame) =>
+          Math.abs(frame.pose.xMm - house.xMm) < HOUSE_CLEAR_MM &&
+          Math.abs(frame.pose.yMm - house.yMm) < HOUSE_CLEAR_MM,
+      );
+      expect(through && `${trial.label}: a house at ${house.xMm}, ${house.yMm}`).toBeFalsy();
+    }
+  }
+}
+
 describe.each(
   ALL_LEVELS.filter((level) => level.kind !== 'guide').map((level) => [level.id, level] as const),
 )('level %s', (_, level) => {
@@ -305,24 +328,24 @@ describe.each(
         const end = runs[0]!.result.frames.at(-1)!.pose;
         expect(zoneAt(level.scene, end.xMm, end.yMm)?.id).toBe(level.prediction.answer);
       }
-      // In 3D, the robot never drives through a house: the middle of the robot stays clear of
-      // each house model by more than half the robot's width.
-      for (const { trial, result } of runs) {
-        const houses = townProps(trial.scene, trial.start ?? level.start).filter(
-          (prop) => prop.kind === 'house',
-        );
-        for (const house of houses) {
-          const through = result.frames.find(
-            (frame) =>
-              Math.abs(frame.pose.xMm - house.xMm) < HOUSE_CLEAR_MM &&
-              Math.abs(frame.pose.yMm - house.yMm) < HOUSE_CLEAR_MM,
-          );
-          expect(through && `${trial.label}: a house at ${house.xMm}, ${house.yMm}`).toBeFalsy();
-        }
-      }
+      expectNoHouseDrivenThrough(level, runs);
     },
     RUNS_MS,
   );
+
+  if (level.aiAnswer) {
+    it(
+      `starts with an AI’s program that is ${level.aiAnswer.right ? 'right' : 'wrong'}, as it says`,
+      async () => {
+        const { runs, verdict } = await runAll(level, startWorkspace(level));
+        expect(verdict.passed).toBe(level.aiAnswer!.right);
+        expectNoHouseDrivenThrough(level, runs);
+        // A wrong one fails by where the robot goes, not by an error: the child sees it.
+        expect(verdict.endedSaid).toEqual([]);
+      },
+      RUNS_MS,
+    );
+  }
 
   if (level.kind === 'fix') {
     it(

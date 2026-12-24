@@ -79,6 +79,17 @@ import { shownLevel } from '@/lib/learn/texts';
 import { videoAt } from '@/lib/videos';
 import { GuideVideoLink } from './VideoLink';
 import { WatchToPass } from './WatchToPass';
+import {
+  AiRequest,
+  AiWhy,
+  AnswerFirst,
+  JUDGED,
+  JudgeQuestion,
+  JudgeResult,
+  RUN_ID,
+} from './JudgeAnswer';
+import { useJudgement } from '@/hooks/useJudgement';
+import { hintsNow, judgedRight } from '@/lib/learn/ai-answer';
 import { showsHowToPass, watchUnderGoal } from '@/lib/learn/watch';
 
 const LESS_MOTION = '(prefers-reduced-motion: reduce)';
@@ -102,6 +113,7 @@ const KIND_WORDS: Record<Level['kind'], WordKey> = {
   predict: 'level.kind.predict',
   challenge: 'level.kind.challenge',
   guide: 'level.kind.guide',
+  judge: 'judge.kind',
 };
 
 /**
@@ -399,7 +411,8 @@ export function LevelPlayer({
     host,
     level,
     loaded && level.kind !== 'guide' ? robot : null,
-    mine.program,
+    // A judge level not judged yet shows the AI's program, whatever was kept.
+    level.aiAnswer && !mine.judged ? null : mine.program,
     (program) =>
       update((was) =>
         withProgram(
@@ -422,6 +435,9 @@ export function LevelPlayer({
     editor.show(programOf(who));
   };
   const run = useLevelRun(level, course);
+  // "AI wrote this. Is it right?": the question before the first run (src/lib/learn/ai-answer.ts).
+  const judging = useJudgement(level, run, mine.judged, update);
+  const { asking } = judging;
   // Where the robot thought it was, when its program keeps track (ADR 0027, D5).
   const navGhost = useMemo(() => (run.shown ? navTrace(run.shown.events) : null), [run.shown]);
   const [hints, setHints] = useState(0);
@@ -553,15 +569,19 @@ export function LevelPlayer({
   const stepList = stepping?.steps ?? null;
   const stepResult = stepping?.result ?? null;
   const { showSteps, blockType, onBlockTap, setLocked } = editor;
-  // While stepping, the blocks are locked; when it ends, they glow no more and can change again.
   useEffect(() => {
     if (!stepList) return;
+    return () => showSteps(null);
+  }, [stepList, showSteps]);
+  // While stepping, the blocks are locked, and while an AI's program is being judged: the run is of
+  // the program the child read. Start over and its Undo put new blocks in (`change`): locked again.
+  const locked = (stepList !== null || asking) && editor.status === 'ready';
+  const { change } = editor;
+  useEffect(() => {
+    if (!locked) return;
     setLocked(true);
-    return () => {
-      showSteps(null);
-      setLocked(false);
-    };
-  }, [stepList, showSteps, setLocked]);
+    return () => setLocked(false);
+  }, [locked, change, setLocked]);
   useEffect(() => {
     if (!stepList || !stepResult) return;
     if (stepIndex >= stepList.length) {
@@ -632,6 +652,8 @@ export function LevelPlayer({
       setProblem(words('learn2d.chooseFirst'));
       return;
     }
+    if (asking && !judging.said) return;
+    judging.goOn();
     if (program.problems.length > 0) {
       setProblem(program.problems.map((each) => each.message).join(' '));
       return;
@@ -681,7 +703,7 @@ export function LevelPlayer({
   const done = run.state.kind === 'done' ? run.state : null;
   const verdict = done?.verdict ?? null;
   const predicted = level.prediction ? choice === level.prediction.answer : true;
-  const passed = Boolean(verdict?.passed && predicted);
+  const passed = Boolean(verdict?.passed && predicted && !asking);
   // A guide passes when every step is ticked.
   useEffect(() => {
     if (guideDone) update((was) => withPass(was, level.id, 3, 0));
@@ -705,8 +727,10 @@ export function LevelPlayer({
   useEffect(() => {
     if (!done || !run.finished || !verdict || soundedFor.current === done) return;
     soundedFor.current = done;
-    playEffect(passed ? 'success' : 'fail');
-  }, [done, run.finished, verdict, passed]);
+    // Judging an AI's answer right is a success too, whatever the robot did.
+    const celebrate = judging.outcome ? judgedRight(judging.outcome) : passed;
+    playEffect(celebrate ? 'success' : 'fail');
+  }, [done, run.finished, verdict, passed, judging.outcome]);
   useEffect(() => {
     if (guideDone) playEffect('success');
   }, [guideDone]);
@@ -776,6 +800,11 @@ export function LevelPlayer({
           : (failedSaid(verdict) ?? null)
         : null;
 
+  /** A judge level: Run waits for the answer. Its other hints wait for the run. */
+  const waiting = asking && (judging.said === null || judging.outcome !== null);
+  const offeredHints = hintsNow(shown.hints, asking && !run.finished);
+  const answerFirst = asking ? words('judge.locked') : undefined;
+
   return (
     <main className="learn-level" data-testid="learn-level" data-level={level.id}>
       <header className="studio-bar">
@@ -788,7 +817,9 @@ export function LevelPlayer({
         <LanguageMenu />
       </header>
 
-      <div className={`learn-body${guide ? ' learn-body-guide' : ''}`}>
+      <div
+        className={`learn-body${guide ? ' learn-body-guide' : ''}${shown.ai ? ' learn-body-judge' : ''}`}
+      >
         <section className="learn-brief" aria-labelledby="learn-title">
           <p className="learn-unit">
             {place.line} · <span className="learn-kind">{words(KIND_WORDS[level.kind])}</span>
@@ -802,6 +833,7 @@ export function LevelPlayer({
           <p className="learn-goal" data-testid="learn-goal">
             <strong>{words('level.goal')}</strong> {goal ?? shown.goal}
           </p>
+          {shown.ai && <AiRequest ai={shown.ai} />}
           {/* Watch how to pass: the robot passing, never the program (2026-12-17). */}
           {watch !== 'none' && (
             <WatchToPass
@@ -922,12 +954,12 @@ export function LevelPlayer({
           )}
 
           <div className="learn-hints">
-            {shown.hints.slice(0, hints).map((hint, index) => (
+            {offeredHints.slice(0, hints).map((hint, index) => (
               <p key={hint} className="learn-hint" data-testid="learn-hint">
                 <strong>{words('level.hintN', { n: index + 1 })}</strong> {hint}
               </p>
             ))}
-            {hints < level.hints.length && (
+            {hints < offeredHints.length && (
               <button
                 type="button"
                 className="button button-small"
@@ -937,7 +969,7 @@ export function LevelPlayer({
                 {words('level.hintCount', {
                   which: hints === 0 ? words('level.hint') : words('level.anotherHint'),
                   n: hints + 1,
-                  of: level.hints.length,
+                  of: offeredHints.length,
                 })}
               </button>
             )}
@@ -964,7 +996,16 @@ export function LevelPlayer({
               {run.state.message}
             </p>
           )}
-          {verdict && run.finished && !stepping && !stepLoading && (
+          {shown.ai && judging.outcome && verdict && !stepping && !stepLoading && (
+            <JudgeResult
+              outcome={judging.outcome}
+              goals={verdict.goals.map((each) => ({ ok: each.ok, words: sayIt(each.said) }))}
+              stars={verdict.stars}
+              ai={shown.ai}
+              next={{ href: place.next.href, label: <PlaceLabel link={place.next} /> }}
+            />
+          )}
+          {verdict && run.finished && !stepping && !stepLoading && !asking && !judging.outcome && (
             <div
               className={`learn-result ${passed ? 'learn-result-pass' : 'learn-result-fail'}`}
               data-testid="learn-result"
@@ -1002,6 +1043,7 @@ export function LevelPlayer({
                   {timeSaid(level, verdict) && (
                     <p data-testid="learn-time">{sayIt(timeSaid(level, verdict)!)}</p>
                   )}
+                  {shown.ai && <AiWhy ai={shown.ai} />}
                   <Link
                     href={place.next.href}
                     className="button button-primary"
@@ -1116,16 +1158,20 @@ export function LevelPlayer({
                 run.finished &&
                 !stepping &&
                 !stepLoading &&
+                (!asking || judging.outcome) &&
                 bannerClosed !== done && (
                   <ResultBanner
-                    passed={passed}
-                    stars={verdict.stars}
+                    passed={judging.outcome ? judgedRight(judging.outcome) : passed}
+                    stars={passed ? verdict.stars : null}
+                    title={judging.outcome ? words(JUDGED[judging.outcome].title) : undefined}
                     hint={
-                      passed
-                        ? place.unproved || verdict.stars === 3
-                          ? words(level.par ? 'result.bannerPar' : 'result.bannerFewest')
-                          : words('result.bannerFewer', { best: level.best })
-                        : (failReason ?? words('result.changeAndRun'))
+                      judging.outcome
+                        ? words(JUDGED[judging.outcome].short)
+                        : passed
+                          ? place.unproved || verdict.stars === 3
+                            ? words(level.par ? 'result.bannerPar' : 'result.bannerFewest')
+                            : words('result.bannerFewer', { best: level.best })
+                          : (failReason ?? words('result.changeAndRun'))
                     }
                     onClose={() => setBannerClosed(done)}
                   />
@@ -1333,6 +1379,7 @@ export function LevelPlayer({
                 keeps its size: Running… at first, so a double click on Run never stops the run,
                 and after Stop Run waits a moment, so a double click on Stop never runs it again. */}
             <button
+              id={RUN_ID}
               type="button"
               className={`button learn-run ${run.stoppable ? 'button-stop' : 'button-primary'}`}
               disabled={
@@ -1343,14 +1390,17 @@ export function LevelPlayer({
                     run.state.kind === 'running' ||
                     preparing ||
                     run.settling ||
-                    editing
+                    editing ||
+                    waiting
               }
               title={
                 run.stoppable
                   ? words('learn2d.stopTitle')
                   : editing
                     ? words('learn2d.editingFirst')
-                    : undefined
+                    : waiting
+                      ? words('judge.answerFirst')
+                      : undefined
               }
               onClick={run.stoppable ? run.stop : () => void start()}
               data-testid="learn-run"
@@ -1376,7 +1426,10 @@ export function LevelPlayer({
               type="button"
               className="button"
               disabled={run.state.kind !== 'done'}
-              onClick={run.reset}
+              onClick={() => {
+                judging.goOn();
+                run.reset();
+              }}
               title={
                 run.state.kind === 'done'
                   ? words('learn2d.toStartDone')
@@ -1398,9 +1451,9 @@ export function LevelPlayer({
             <button
               type="button"
               className="button"
-              disabled={!robot || !editor.program || editing}
+              disabled={!robot || !editor.program || editing || asking}
               onClick={toRealRobot}
-              title={words('learn2d.realRobotTitle')}
+              title={answerFirst ?? words('learn2d.realRobotTitle')}
               data-testid="learn-real-robot"
             >
               <Icon name="robot" /> {words('level.realRobot')}
@@ -1412,17 +1465,19 @@ export function LevelPlayer({
             <button
               type="button"
               className="button learn-start-over"
-              disabled={editing}
+              disabled={editing || asking}
               onClick={() => {
                 editor.startOver(partner && which === 'B' ? partnerStart! : undefined);
+                judging.askAgain();
                 run.reset();
               }}
-              title={words('learn2d.startOverTitle')}
+              title={answerFirst ?? words('learn2d.startOverTitle')}
               data-testid="learn-start-over"
             >
               {words('level.startOver')}
             </button>
           </div>
+          {waiting && <AnswerFirst />}
           {run.state.kind === 'stopped' && (
             <p
               className="notice notice-warn learn-stopped"
@@ -1450,7 +1505,14 @@ export function LevelPlayer({
               <button
                 type="button"
                 className="button button-small"
-                onClick={editor.undoChange}
+                onClick={() => {
+                  // Start over undone before the AI's program was judged again.
+                  if (asking) {
+                    run.reset();
+                    judging.stopAsking();
+                  }
+                  editor.undoChange();
+                }}
                 data-testid="learn-change-undo"
               >
                 {words('learn2d.undo')}
@@ -1508,7 +1570,7 @@ export function LevelPlayer({
               canRedo={editor.history.canRedo}
               onUndo={editor.undo}
               onRedo={editor.redo}
-              disabled={editing || run.state.kind === 'running' || stepping !== null}
+              disabled={editing || run.state.kind === 'running' || stepping !== null || asking}
             />
           )}
           {showPython && (
@@ -1551,9 +1613,12 @@ export function LevelPlayer({
                       pythonEditing.start();
                     }}
                     disabled={
-                      editor.status !== 'ready' || run.state.kind === 'running' || stepping !== null
+                      editor.status !== 'ready' ||
+                      run.state.kind === 'running' ||
+                      stepping !== null ||
+                      asking
                     }
-                    title={words('learn2d.editTitle')}
+                    title={answerFirst ?? words('learn2d.editTitle')}
                     data-testid="python-edit"
                   >
                     <Icon name="pencil" /> {words('learn2d.edit')}
@@ -1598,6 +1663,13 @@ export function LevelPlayer({
             </p>
           )}
         </section>
+        {level.aiAnswer && (
+          <JudgeQuestion
+            answer={level.aiAnswer}
+            judging={judging}
+            disabled={editor.status !== 'ready' || run.state.kind === 'running' || run.playing}
+          />
+        )}
       </div>
     </main>
   );
@@ -1692,15 +1764,20 @@ const trialSlug = (trial: Trial) =>
 function ResultBanner({
   passed,
   stars,
+  title,
   hint,
   onClose,
 }: {
   passed: boolean;
-  stars: number;
+  /** The stars earned, or `null` for none to show. */
+  stars: number | null;
+  /** In place of Success or Try again: who was right about an AI's answer. */
+  title?: string;
   hint: string;
   onClose: () => void;
 }) {
   const words = useWords();
+  const sign = title ?? words(passed ? 'level.success' : 'level.tryAgain');
   return (
     <div
       className={`learn-banner ${passed ? 'learn-banner-pass' : 'learn-banner-fail'}`}
@@ -1708,13 +1785,7 @@ function ResultBanner({
       data-result={passed ? 'pass' : 'fail'}
     >
       <p className="learn-banner-title" aria-hidden="true">
-        {passed ? (
-          <>
-            {words('level.success')} <Stars count={stars} label="run" />
-          </>
-        ) : (
-          words('level.tryAgain')
-        )}
+        {sign} {stars !== null && <Stars count={stars} label="run" />}
       </p>
       <p className="learn-banner-hint" aria-hidden="true">
         {hint}
@@ -1727,11 +1798,7 @@ function ResultBanner({
         data-testid="learn-banner-close"
       >
         <span aria-hidden="true">×</span>
-        <span className="visually-hidden">
-          {words('level.closeSign', {
-            sign: passed ? words('level.success') : words('level.tryAgain'),
-          })}
-        </span>
+        <span className="visually-hidden">{words('level.closeSign', { sign })}</span>
       </button>
     </div>
   );

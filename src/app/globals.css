@@ -7861,6 +7861,77 @@ code {
   color: var(--surface);
 }
 
+/*
+ * "AI wrote this. Is it right?" (a trial, ADR 0033): what was asked and what the AI answered, in
+ * the brief, and the question under the blocks, so that it is met after them.
+ */
+.learn-ai {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--surface);
+}
+
+.learn-ai p {
+  margin: 0;
+}
+
+.learn-ai-who {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.learn-ai-said {
+  margin: 0 0 0.35rem;
+  padding: 0.4rem 0.7rem;
+  border-left: 4px solid var(--neutral-border);
+  border-radius: 0.4rem;
+  background: var(--neutral-bg);
+  color: var(--neutral-text);
+}
+
+.learn-ai-answer {
+  border-left-color: var(--accent);
+}
+
+.learn-judge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.8rem;
+  margin: 0;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--surface);
+}
+
+.learn-judge[data-asking='true'] {
+  border: 2px solid var(--accent);
+}
+
+.learn-judge-words {
+  margin: 0;
+}
+
+.learn-answer-first {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.8rem;
+  margin: 0;
+}
+
+.learn-result ul.learn-judge-goals {
+  padding: 0;
+  list-style: none;
+}
+
 .learn-hints {
   display: flex;
   flex-direction: column;
@@ -8748,6 +8819,30 @@ g.mp-step-count text {
     grid-area: blocks;
     height: auto;
     min-height: 0;
+  }
+
+  /* An AI's program to judge: the question under its blocks. */
+  .learn-body-judge {
+    grid-template-rows: minmax(16rem, 52%) 1fr auto;
+    grid-template-areas:
+      'brief stage'
+      'brief blocks'
+      'brief judge';
+  }
+
+  /* Who was right comes right under the goal, in view beside the robot, before what was asked. */
+  .learn-body-judge .learn-brief > :is(.learn-ai, .learn-real-mat, .learn-hints) {
+    order: 1;
+  }
+
+  /* Why Run waits, on one low line: the 3D view keeps its room. */
+  .learn-answer-first {
+    padding-block: 0.15rem;
+    font-size: 0.9rem;
+  }
+
+  .learn-judge {
+    grid-area: judge;
   }
 
   /* A guide level has no blocks: the robot takes the whole right side. */
