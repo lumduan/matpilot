@@ -116,7 +116,7 @@ export const PICTURES = {
       watch: [14.6, 39.0],
       view: [82.3, 17.4],
       blocks: [68.8, 70.9],
-      result: [30.6, 58.9],
+      result: [30.6, 65.2],
     },
   },
   'learn-maker': {
@@ -135,22 +135,22 @@ export const PICTURES = {
   'learn-map': {
     file: 'learn-map.webp',
     width: 952,
-    height: 1402,
+    height: 1509,
     marks: {
-      learners: [23.6, 13.6],
-      continue: [9.5, 25.2],
-      lesson: [14.3, 62.9],
-      bubble: [38.1, 62.9],
+      learners: [23.6, 12.7],
+      continue: [9.5, 23.4],
+      lesson: [14.3, 65.5],
+      bubble: [38.1, 65.5],
     },
   },
   'learn-projects': {
     file: 'learn-projects.webp',
     width: 952,
-    height: 3783,
+    height: 4130,
     marks: {
-      project: [31.3, 3.5],
-      start: [6.9, 16.0],
-      about: [28.4, 15.1],
+      project: [31.3, 3.2],
+      start: [6.9, 14.6],
+      about: [28.4, 13.8],
     },
   },
   'learn-steps': {
@@ -161,7 +161,7 @@ export const PICTURES = {
       bar: [39.5, 37.9],
       glow: [66.0, 79.6],
       line: [88.9, 83.1],
-      values: [10.3, 89.5],
+      values: [10.3, 95.8],
     },
   },
   'learn-tables': {
@@ -169,7 +169,7 @@ export const PICTURES = {
     width: 1280,
     height: 1000,
     marks: {
-      score: [29.4, 83.3],
+      score: [29.4, 88.4],
       table: [65.5, 17.2],
     },
   },

@@ -33,6 +33,10 @@ fresh profile, so it never touches anyone's programs; the browser's DevTools por
 `--port` when that one is in use. The 3D view needs WebGL; the software renderer (SwiftShader)
 flags below give it one without a graphics card.
 
+On another computer or in a container: the site's words use the computer's own fonts (the pictures
+in git have Noto Sans), so give it the same ones, and a network, or the top bar says "No internet".
+Unchanged pages then come out the same to the pixel: keep only the pictures that changed.
+
 The two files beside this script are MatPilot's own: driving-base.mpd, an LDraw driving base
 written by hand (ADR 0017's test model), and practice-mat.pdf, a plain practice mat with a black
 line, a second line crossing it, a start area and a red square (see lines_pictures).
