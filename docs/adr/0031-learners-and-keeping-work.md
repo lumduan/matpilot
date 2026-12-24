@@ -114,7 +114,9 @@ What the review found in the code:
   backup**. With more than one learner, Back up asks whose stars go in it: **Only <name>** or
   **Every learner**. The rest of what the computer keeps always goes in.
 - **One file** (`matpilot-backup-<date>.json`, or `matpilot-backup-<name>-<date>.json` for one
-  learner; format `matpilot-backup`, version 1) holds: each learner's name and progress, the made
+  learner; format `matpilot-backup`, version 1; ➡️ version 2 since 2026-12-23, as the course robot's
+  left colour sensor is on D since then, [ADR 0022](0022-learn-course.md) D5; version 1 still
+  opens) holds: each learner's name and progress, the made
   levels, the robots, the mats (with the PDF or picture each was drawn from) and each mat's path.
   Each part keeps **its own file's format** inside it (a made level's, a robot's, a mat's).
 - **Restoring checks the file as the other loaders do**: each part is read by its own file's

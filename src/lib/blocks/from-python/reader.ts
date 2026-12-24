@@ -1417,8 +1417,8 @@ export class Reader {
   }
 
   /**
-   * "move … until … sees …" (ADR 0021): `drive_until_line(colour_sensor_c, 1)`, or
-   * `drive_until_color(colour_sensor_c, -1, Color.RED)` for a colour; 1 is forward, -1 backward.
+   * "move … until … sees …" (ADR 0021): `drive_until_line(colour_sensor_d, 1)`, or
+   * `drive_until_color(colour_sensor_d, -1, Color.RED)` for a colour; 1 is forward, -1 backward.
    */
   private moveUntil(
     expression: SyntaxNode,
@@ -1427,8 +1427,8 @@ export class Reader {
   ): BlockState | null {
     const colors = LINE_TARGETS.filter((target) => target !== 'LINE');
     const usage = color
-      ? `“move … until … sees” a colour writes ${LINE_NAMES.untilColor}(colour_sensor_c, 1, Color.RED): a colour sensor by its port, 1 forward or -1 backward, then the colour.`
-      : `“move … until … sees the line” writes ${LINE_NAMES.untilLine}(colour_sensor_c, 1): a colour sensor by its port, then 1 forward or -1 backward.`;
+      ? `“move … until … sees” a colour writes ${LINE_NAMES.untilColor}(colour_sensor_d, 1, Color.RED): a colour sensor by its port, 1 forward or -1 backward, then the colour.`
+      : `“move … until … sees the line” writes ${LINE_NAMES.untilLine}(colour_sensor_d, 1): a colour sensor by its port, then 1 forward or -1 backward.`;
     if (args.length !== (color ? 3 : 2)) return this.fail(expression, usage);
     const device = this.simpleDevice(this.src.of(args[0]!));
     if (device?.kind !== 'ColorSensor') return this.fail(args[0]!, usage);
@@ -1454,8 +1454,8 @@ export class Reader {
   }
 
   /**
-   * "follow the line" (ADR 0021, D8): `follow_line(colour_sensor_c, 1, 300)`, or
-   * `follow_line_until(colour_sensor_c, 1, colour_sensor_d)`; 1 is the line's left edge, -1 its
+   * "follow the line" (ADR 0021, D8): `follow_line(colour_sensor_d, 1, 300)`, or
+   * `follow_line_until(colour_sensor_d, 1, colour_sensor_c)`; 1 is the line's left edge, -1 its
    * right.
    */
   private followLine(
@@ -1464,8 +1464,8 @@ export class Reader {
     args: readonly SyntaxNode[],
   ): BlockState | null {
     const usage = until
-      ? `“follow the line … until … sees the line” writes ${LINE_NAMES.followUntil}(colour_sensor_c, 1, colour_sensor_d): the colour sensor that follows, 1 its left edge or -1 its right, then the colour sensor that looks for the crossing line.`
-      : `“follow the line” writes ${LINE_NAMES.follow}(colour_sensor_c, 1, 300): a colour sensor by its port, 1 the line’s left edge or -1 its right, then how far in mm.`;
+      ? `“follow the line … until … sees the line” writes ${LINE_NAMES.followUntil}(colour_sensor_d, 1, colour_sensor_c): the colour sensor that follows, 1 its left edge or -1 its right, then the colour sensor that looks for the crossing line.`
+      : `“follow the line” writes ${LINE_NAMES.follow}(colour_sensor_d, 1, 300): a colour sensor by its port, 1 the line’s left edge or -1 its right, then how far in mm.`;
     if (args.length !== 3) return this.fail(expression, usage);
     const device = this.simpleDevice(this.src.of(args[0]!));
     if (device?.kind !== 'ColorSensor') return this.fail(args[0]!, usage);
@@ -1490,8 +1490,8 @@ export class Reader {
 
   /**
    * "follow the line between …" (ADR 0021, amendment of 2026-11-30):
-   * `follow_between(colour_sensor_c, colour_sensor_d, 300)`, or
-   * `follow_between_until(colour_sensor_c, colour_sensor_d)`; the colour sensor on the left, the
+   * `follow_between(colour_sensor_d, colour_sensor_c, 300)`, or
+   * `follow_between_until(colour_sensor_d, colour_sensor_c)`; the colour sensor on the left, the
    * one on the right, then (not for "until") how far in mm.
    */
   private followBetween(
@@ -1500,8 +1500,8 @@ export class Reader {
     args: readonly SyntaxNode[],
   ): BlockState | null {
     const usage = until
-      ? `“follow the line between … until both see a crossing line” writes ${LINE_NAMES.betweenUntil}(colour_sensor_c, colour_sensor_d): the colour sensor on the left of the line, then the one on its right.`
-      : `“follow the line between …” writes ${LINE_NAMES.between}(colour_sensor_c, colour_sensor_d, 300): the colour sensor on the left of the line, the one on its right, then how far in mm.`;
+      ? `“follow the line between … until both see a crossing line” writes ${LINE_NAMES.betweenUntil}(colour_sensor_d, colour_sensor_c): the colour sensor on the left of the line, then the one on its right.`
+      : `“follow the line between …” writes ${LINE_NAMES.between}(colour_sensor_d, colour_sensor_c, 300): the colour sensor on the left of the line, the one on its right, then how far in mm.`;
     if (args.length !== (until ? 2 : 3)) return this.fail(expression, usage);
     const left = this.simpleDevice(this.src.of(args[0]!));
     if (left?.kind !== 'ColorSensor') return this.fail(args[0]!, usage);
@@ -1514,11 +1514,11 @@ export class Reader {
   }
 
   /**
-   * "line up on the line" (ADR 0021, 14c): `line_up(colour_sensor_c, colour_sensor_d, 1)`; the
+   * "line up on the line" (ADR 0021, 14c): `line_up(colour_sensor_d, colour_sensor_c, 1)`; the
    * colour sensor on the left, the one on the right, then 1 forward or -1 backward.
    */
   private lineUp(expression: SyntaxNode, args: readonly SyntaxNode[]): BlockState | null {
-    const usage = `“line up on the line” writes ${LINE_NAMES.lineUp}(colour_sensor_c, colour_sensor_d, 1): the colour sensor on the left, the one on the right, then 1 forward or -1 backward.`;
+    const usage = `“line up on the line” writes ${LINE_NAMES.lineUp}(colour_sensor_d, colour_sensor_c, 1): the colour sensor on the left, the one on the right, then 1 forward or -1 backward.`;
     if (args.length !== 3) return this.fail(expression, usage);
     const left = this.simpleDevice(this.src.of(args[0]!));
     if (left?.kind !== 'ColorSensor') return this.fail(args[0]!, usage);

@@ -6,8 +6,8 @@
  * am I" blocks (ADR 0027): the navigator counts the robot's way; its robots drift, as real ones
  * do; and a black line whose place the program knows puts the count right.
  *
- * The robot is the course's claw robot as it is (D6 A): the navigator watches colour sensors C and
- * D, 24 mm ahead of the wheels and 16 mm to each side, for the lines. The claw is not used.
+ * The robot is the course's claw robot as it is (D6 A): the navigator watches colour sensors D and
+ * C, 24 mm ahead of the wheels and 16 mm to each side, for the lines. The claw is not used.
  *
  * The robots that drift (ADR 0027 D6, `Trial.drift`) are drawn from the course robot's drift,
  * never measured, so the typical 10 mm per metre and 2° per 90° (../../sim/drift.ts). With the
@@ -390,7 +390,7 @@ export const WHERE_AM_I: Project = {
     'In a tunnel or an underground car park, a phone or a car cannot hear the GPS satellites. A car’s navigation can keep counting instead: how far its wheels have turned, and which way a gyroscope says it has turned, so the map still moves. But every count is a little off, and the error grows the further the car goes. A landmark whose place is known, such as a beacon on a tunnel’s wall or a marker on a warehouse’s floor, puts the count right again.',
   program:
     'Your robot counts its way as a car does, with unit 17’s navigator: its wheels say how far, its gyro which way, and its x and y are where it thinks it is. On a long way the count is off more and more, so you leave room for the error, or put it right at a black line whose place you know.',
-  need: 'No robot to start: every level runs in 3D on the screen. For real, one LEGO® SPIKE Prime set is enough: the course’s claw robot as it is, its two colour sensors looking down. You also need black tape, and a straight way about 2.5 metres long on a light floor or white card.',
+  need: 'No robot to start: every level runs in 3D on the screen. For real, one LEGO® SPIKE Prime robot is enough: the course’s claw robot as it is, its two colour sensors looking down. The second large motor and the second colour sensor are in the SPIKE Prime Expansion Set; one colour sensor, the left one, works too. You also need black tape, and a straight way about 2.5 metres long on a light floor or white card.',
   grownUps:
     'The project teaches dead reckoning, working out a position from distance and direction, and why its error grows with the distance; then putting it right at landmarks, as cars, ships and robots do. It takes about 45 minutes. Unit 17 (Know where you are) is best done first.',
   levels,

@@ -11,8 +11,11 @@
  * copies them), so a child who builds one from Studio's steps has the robot of the levels.
  *
  * Their ports are fixed, as the levels' blocks name them: the left wheel B, the right wheel A, the
- * claw E, the left colour sensor C, the right one D, and the distance sensor F, at the back or at
- * the front: a robot has one distance sensor, so the blocks that name F work on either.
+ * claw E, the left colour sensor D, the right one C, and the distance sensor F, at the back or at
+ * the front: a robot has one distance sensor, so the blocks that name F work on either. Each device
+ * is on its own side of the hub, whose B, D and F are on this robot's left and A, C and E on its
+ * right. (Until 2026-12-23 the left colour sensor was C and the right one D, crossed over: programs
+ * from then are changed as they are read, ./old-ports.ts.)
  */
 import { applyModel } from '../ldraw/apply-model';
 import { readLdraw, type LdrawModel } from '../ldraw/model';
@@ -79,8 +82,8 @@ export const COURSE_PORTS = {
   left: 'B',
   right: 'A',
   claw: 'E',
-  leftColour: 'C',
-  rightColour: 'D',
+  leftColour: 'D',
+  rightColour: 'C',
   distance: 'F',
 } as const satisfies Record<string, PortName>;
 

@@ -134,8 +134,8 @@ const levels: Level[] = [
     seconds: 10,
     hints: [
       'The program drives the usual way. Something else must watch for the tape while it drives.',
-      'A “when” block goes beside “when the program starts”, not under it. Put “colour sensor C sees red” in it.',
-      'Under “when colour sensor C sees red”, put “stop the program”.',
+      'A “when” block goes beside “when the program starts”, not under it. Put “colour sensor D sees red” in it.',
+      'Under “when colour sensor D sees red”, put “stop the program”.',
     ],
     solution: ROUTE,
     solutionDefines: [WATCH_TAPE],
@@ -224,7 +224,7 @@ const levels: Level[] = [
     best: 9,
     seconds: 15,
     hints: [
-      'One stack counts, the other drives. Counting: “when colour sensor C sees red”, and under it “change crossings by 1”.',
+      'One stack counts, the other drives. Counting: “when colour sensor D sees red”, and under it “change crossings by 1”.',
       'Driving: start moving, then wait until crossings = 3, then stop moving.',
       'Put “crossings = 3” in “wait until”: the compare block, with the variable on its left and 3 on its right.',
     ],
@@ -332,7 +332,7 @@ const levels: Level[] = [
     seconds: 15,
     hints: [
       'Three stacks: the program drives until crossings = 3; one “when” counts the blue crossings; the other watches for the tape.',
-      'Counting: when colour sensor C sees blue, change crossings by 1. The tape: when colour sensor C sees red, stop the program.',
+      'Counting: when colour sensor D sees blue, change crossings by 1. The tape: when colour sensor D sees red, stop the program.',
       'The program: start moving, wait until crossings = 3, stop moving. The two “when” blocks sit beside it.',
     ],
     solution: DRIVE_UNTIL(3),
@@ -379,9 +379,9 @@ const levels: Level[] = [
     best: 12,
     seconds: 20,
     hints: [
-      'Count as in 16-3: when colour sensor C sees red, change crossings by 1. One street: start moving, wait until crossings = 2, stop moving, turn left.',
+      'Count as in 16-3: when colour sensor D sees red, change crossings by 1. One street: start moving, wait until crossings = 2, stop moving, turn left.',
       'The second street needs crossings to start from 0 again: “set crossings to 0” at the top of the job.',
-      'repeat 2 times: set crossings to 0, start moving, wait until crossings = 2, stop moving, turn left 90°. Beside it: when colour sensor C sees red, change crossings by 1.',
+      'repeat 2 times: set crossings to 0, start moving, wait until crossings = 2, stop moving, turn left 90°. Beside it: when colour sensor D sees red, change crossings by 1.',
     ],
     solution: [repeat(2, NEXT_STREET)],
     solutionDefines: [COUNT_UP],

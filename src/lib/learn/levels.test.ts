@@ -145,8 +145,8 @@ describe('the course robot', () => {
       robot.sensors.map((sensor) => [sensor.port, sensor.facing, Math.sign(sensor.yMm)]),
     ).toEqual(
       expect.arrayContaining([
-        ['C', 'down', 1],
-        ['D', 'down', -1],
+        ['D', 'down', 1],
+        ['C', 'down', -1],
       ]),
     );
     expect(robot.model?.moving).toEqual(COURSE_MOVING);
@@ -160,8 +160,8 @@ describe('the course robot', () => {
       parking.sensors.map((sensor) => [sensor.port, sensor.facing, Math.sign(sensor.yMm)]),
     ).toEqual(
       expect.arrayContaining([
-        ['C', 'down', 1],
-        ['D', 'down', -1],
+        ['D', 'down', 1],
+        ['C', 'down', -1],
         ['F', 'backward', 0],
       ]),
     );
@@ -179,8 +179,8 @@ describe('the course robot', () => {
       cruise.sensors.map((sensor) => [sensor.port, sensor.facing, Math.sign(sensor.yMm)]),
     ).toEqual(
       expect.arrayContaining([
-        ['C', 'down', 1],
-        ['D', 'down', -1],
+        ['D', 'down', 1],
+        ['C', 'down', -1],
         ['F', 'forward', 1],
       ]),
     );

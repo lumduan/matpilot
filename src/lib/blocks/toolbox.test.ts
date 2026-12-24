@@ -209,16 +209,16 @@ describe('simple flyouts', () => {
     const types = items.map((item) => item.type);
     expect(types.indexOf('mp_follow_between')).toBe(types.indexOf('mp_follow_line_until') + 1);
     expect(types.indexOf('mp_follow_between_until')).toBe(types.indexOf('mp_follow_between') + 1);
-    // Without a hub: the same two colour sensors as "line up on the line", C left and D right.
+    // Without a hub: the same two colour sensors as "line up on the line", D left and C right.
     expect(items.find((item) => item.type === 'mp_follow_between')).toMatchObject({
-      fields: { LEFT_PORT: 'C', RIGHT_PORT: 'D' },
+      fields: { LEFT_PORT: 'D', RIGHT_PORT: 'C' },
       inputs: { MM: { shadow: { type: 'math_number', fields: { NUM: 300 } } } },
     });
     expect(items.find((item) => item.type === 'mp_follow_between_until')?.fields).toEqual({
-      LEFT_PORT: 'C',
-      RIGHT_PORT: 'D',
+      LEFT_PORT: 'D',
+      RIGHT_PORT: 'C',
     });
-    // Two colour sensors the hub sees, in port order.
+    // Two colour sensors the hub sees on the same side of it: in port order.
     const two = hintsFromKey('A=motor:49 B=motor:49 C=- D=color:61 E=- F=color:61');
     for (const type of ['mp_follow_between', 'mp_follow_between_until']) {
       expect(
@@ -237,8 +237,8 @@ describe('simple flyouts', () => {
       >;
     const types = blocksIn(movementFlyout(NO_HUB)).map((item) => item.type);
     expect(types.indexOf('mp_line_up')).toBe(types.indexOf('mp_follow_between_until') + 1);
-    // Without a hub: the follow block's two colour sensors, D and C, in port order.
-    expect(fields(NO_HUB)).toEqual({ DIRECTION: 'FORWARD', LEFT_PORT: 'C', RIGHT_PORT: 'D' });
+    // Without a hub: the follow block's two colour sensors, D on the hub's left side and C on its right.
+    expect(fields(NO_HUB)).toEqual({ DIRECTION: 'FORWARD', LEFT_PORT: 'D', RIGHT_PORT: 'C' });
     // Two colour sensors the hub sees.
     const two = hintsFromKey('A=motor:49 B=motor:49 C=- D=color:61 E=- F=color:61');
     expect(fields({ hints: two, movement: null })).toEqual({
@@ -246,11 +246,18 @@ describe('simple flyouts', () => {
       LEFT_PORT: 'D',
       RIGHT_PORT: 'F',
     });
+    // One on each side of the hub: the one on its B, D and F side is the left one.
+    const sides = hintsFromKey('A=motor:49 B=motor:49 C=color:61 D=- E=- F=color:61');
+    expect(fields({ hints: sides, movement: null })).toEqual({
+      DIRECTION: 'FORWARD',
+      LEFT_PORT: 'F',
+      RIGHT_PORT: 'C',
+    });
     // One colour sensor on the bench: it and another port off the wheels, never the same twice.
     expect(fields({ hints: BENCH, movement: null })).toEqual({
       DIRECTION: 'FORWARD',
-      LEFT_PORT: 'C',
-      RIGHT_PORT: 'D',
+      LEFT_PORT: 'D',
+      RIGHT_PORT: 'C',
     });
   });
 

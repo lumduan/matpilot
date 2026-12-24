@@ -303,7 +303,7 @@ const levels: Level[] = [
     hints: [
       'Two things race: the colour sensor seeing red, and the clock. The first one to finish wins.',
       '“until the first one finishes” is already chosen at the top of “at the same time”: keep it. When one place is done, the other stops.',
-      'at the same time, until the first one finishes: do move forward until C sees red, and wait 2 seconds.',
+      'at the same time, until the first one finishes: do move forward until D sees red, and wait 2 seconds.',
     ],
     solution: [atOnce([[moveUntil('RED')], [wait(2)]], 'RACE')],
     // Drives the near line's distance, whatever the mat says.
@@ -538,9 +538,9 @@ const levels: Level[] = [
     goals: [{ kind: 'robot-in', zone: 'stop' }, USES],
     best: 5,
     hints: [
-      'One stop is 14-4’s race: at the same time, until the first one finishes, move until C sees red, and wait 2 seconds. Then move 80 mm, so the sensor is off the line before it looks for the next.',
+      'One stop is 14-4’s race: at the same time, until the first one finishes, move until D sees red, and wait 2 seconds. Then move 80 mm, so the sensor is off the line before it looks for the next.',
       'Put the stop inside “repeat 3 times”.',
-      'repeat 3 times: at the same time, until the first one finishes: do move forward until C sees red, and wait 2 seconds; then move 80 mm.',
+      'repeat 3 times: at the same time, until the first one finishes: do move forward until D sees red, and wait 2 seconds; then move 80 mm.',
     ],
     solution: [repeat(3, NEXT_STOP)],
     // Drives to the first mat's third line, without looking.

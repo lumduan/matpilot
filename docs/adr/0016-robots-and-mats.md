@@ -832,12 +832,16 @@ in `src/lib/blocks/simple-toolbox.ts`, `src/lib/blocks/toolbox.ts` and
    hub sees nothing else on; else the bench layout's. The claw robot has no distance or touch
    sensor and uses A, B, D, E and F, so both take C, never one of its colour sensors. (MatPilot's
    example claw robot, the Learn course's, has its colour sensors on C, left, and D, right, and
-   the claw on E: colour blocks take C, a pair C and D, and distance and touch blocks F.) The summary
+   the claw on E: colour blocks take C, a pair C and D, and distance and touch blocks F. ➡️ Since
+   2026-12-23 its left one is D and its right one C ([ADR 0022](0022-learn-course.md) D5, amended):
+   colour blocks take D, a pair D and C.) The summary
    beside the Robot choice still marks such a port as one the robot does not have. With the hub
    connected, the robot's own sensor of a kind wins over the hub's report; the hub's is used for a
    kind the robot lacks.
 4. **No robot: as before.** Without a robot the ports are chosen exactly as before (the hub's,
-   else the bench layout: colour D, distance E, touch F; "line up" C and D).
+   else the bench layout: colour D, distance E, touch F; "line up" C and D). ➡️ Since 2026-12-23
+   the two-sensor blocks start with the sensor on the hub's B, D and F side on the left, as on the
+   course's claw robot: D and C.
 5. **Nothing else changes a port.** Only the toolbox's flyouts read the robot. A program that is
    opened (a file, GitHub, the copy this browser kept) or brought up to date as it opens, a paste,
    Undo and Redo, a tab's Python read back into blocks (ADR 0014), the Mats page's Path tab handed
@@ -849,8 +853,8 @@ in `src/lib/blocks/simple-toolbox.ts`, `src/lib/blocks/toolbox.ts` and
    offers to move them, and moves them only when the child presses Move (the amendment
    "move the blocks to another robot's ports", below).
 6. **Learn is left as it is.** A Learn level's editor has no categories, only the level's own
-   blocks, which already name the course robot's fixed ports (`COURSE_PORTS`: colour C on the
-   left, D on the right, the parking sensor F); a level's blocks and solutions, and so
+   blocks, which already name the course robot's fixed ports (`COURSE_PORTS`: colour D on the
+   left, C on the right, since 2026-12-23, and the parking sensor F); a level's blocks and solutions, and so
    `levels.test.ts` and `offered.test.ts`, do not change.
 7. **Motors are not part of it.** A new motor block still takes a motor the hub sees that is not a
    wheel, else a free port; the same rule could give it the robot's moving part's motor (the claw
@@ -1035,7 +1039,7 @@ remember the robot's wiring, or look it up on the Robots page.
    naming the course robot's ports there would be a separate decision.
    **Decided 2026-12-21 (delegated by the maintainer):** as built, Learn's pickers do not name the
    course robot's ports — the course robot's ports are fixed and a level's own words and hints
-   name them where they matter (C left, D right, claw E), and fix levels such as 4-4 "Crossed
+   name them where they matter (D left, C right since 2026-12-23, claw E), and fix levels such as 4-4 "Crossed
    sensors" (`lines-4`) ask the child to find a swapped sensor, which names in the picker would
    give away.
 

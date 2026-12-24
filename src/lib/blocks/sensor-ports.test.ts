@@ -132,7 +132,7 @@ describe('a new sensor block takes the robot’s port', () => {
     });
   });
 
-  it('gives the Robots page’s example claw robot its colour sensors C (left) and D (right)', () => {
+  it('gives the Robots page’s example claw robot its colour sensors D (left) and C (right)', () => {
     const text = readFileSync(
       join(process.cwd(), 'src/lib/ldraw/fixtures', COURSE_ROBOT_FILE),
       'utf8',
@@ -140,10 +140,10 @@ describe('a new sensor block takes the robot’s port', () => {
     const example = exampleRobot(text, realBoxTable());
     expect(example).not.toBeNull();
     const state = withRobot(example);
-    expect(newSensorPort(state, 'color')).toBe('C');
+    expect(newSensorPort(state, 'color')).toBe('D');
     expect(fieldsOf(movementFlyout(state), 'mp_line_up')).toMatchObject({
-      LEFT_PORT: 'C',
-      RIGHT_PORT: 'D',
+      LEFT_PORT: 'D',
+      RIGHT_PORT: 'C',
     });
     // No distance or touch sensor; it uses A, B (wheels), C, D (colour) and E (the claw): F.
     expect(newSensorPort(state, 'distance')).toBe('F');
@@ -184,8 +184,8 @@ describe('a new sensor block takes the robot’s port', () => {
       STOP_PORT: 'C',
     });
     expect(fieldsOf(movementFlyout(NO_HUB), 'mp_line_up')).toMatchObject({
-      LEFT_PORT: 'C',
-      RIGHT_PORT: 'D',
+      LEFT_PORT: 'D',
+      RIGHT_PORT: 'C',
     });
     // And the hub's ports, as before.
     const moved = hintsFromKey('A=- B=color:61 C=motor:48 D=- E=motor:49 F=distance:62');
@@ -209,12 +209,12 @@ describe('a new sensor block takes the robot’s port', () => {
     expect(
       newSensorPort(withRobot(ROVER, { hints: NO_HINTS, movement: ['D', 'E'] }), 'color'),
     ).toBe('C');
-    // One colour sensor: the second of a block with two is a free port, the pair in port order.
+    // One colour sensor: the second of a block with two is a free port, the pair by the hub's sides.
     const one = withRobot(ONE_EACH);
     expect(defaultSecondColourPort(one, 'C')).toBe('D');
     expect(fieldsOf(movementFlyout(one), 'mp_line_up')).toMatchObject({
-      LEFT_PORT: 'C',
-      RIGHT_PORT: 'D',
+      LEFT_PORT: 'D',
+      RIGHT_PORT: 'C',
     });
     // Every port used: the bench layout's, as without a robot.
     const full: RobotProfile = {

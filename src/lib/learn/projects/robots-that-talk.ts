@@ -8,19 +8,19 @@
  * One robot only (the maintainer's rule of 2026-12-20; the episode 4 proposal's Q7, option (a),
  * accepted 2026-12-21): robot B exists only on the screen, a partner with its program done (ADR
  * 0026, as project 2's car ahead). For real, a person plays robot B with a red and a green paper
- * card slid under the one robot's colour sensor C (P5-5): a scene cannot change during a run, so
- * "wait until C sees green" is a step of the guide, not a level. The robot is the course's claw
+ * card slid under the one robot's colour sensor D (P5-5): a scene cannot change during a run, so
+ * "wait until D sees green" is a step of the guide, not a level. The robot is the course's claw
  * robot as it is (D6 A); its claw is not used.
  *
  * The mat, 1600 × 1200 mm with a faint line every 100 mm and no walls: robot A's road across it at
  * y 600, robot B's up it at x 800, crossing at x 700 to 900, y 500 to 700. A building stands on
  * each corner, so neither robot could see the other. Robot A's stop line is a red stripe at x 620:
- * "move forward until C sees red" stops it with its middle at x 596, its front 47 mm from robot B's
+ * "move forward until D sees red" stops it with its middle at x 596, its front 47 mm from robot B's
  * path. Robot B, the bus, starts at its own stop line, its middle at (800, 380), facing up. Robot
  * A starts there too ("Both at once"), or further back at x 350. Neither robot can turn (no turn
  * block is offered), so each keeps to its road; the buildings are solid all the same.
  *
- * Robot B's program is the same in every level: at a bus stop (a yellow card under its sensor C) it
+ * Robot B's program is the same in every level: at a bus stop (a yellow card under its sensor D) it
  * waits 2.5 s; then it obeys the rule (if robot A is saying "crossing", it waits until robot A says
  * "clear"); then it says "crossing", drives 420 mm, which takes it out of robot A's way, says
  * "clear" and drives 150 mm on to the Blue house. Robot A's house is further on, 450 mm past its own
@@ -77,9 +77,9 @@ const MAT_H = 1200;
 const ROAD_A_Y = 600;
 const ROAD_B_X = 800;
 
-/** Robot A's stop line: a red stripe across its road, from x 620 (sensor C is 24 mm ahead). */
+/** Robot A's stop line: a red stripe across its road, from x 620 (sensor D is 24 mm ahead). */
 const A_LINE_X = 620;
-/** Where robot A starts: further back, or at its stop line with sensor C on the stripe. */
+/** Where robot A starts: further back, or at its stop line with sensor D on the stripe. */
 const A_BACK = { xMm: 350, yMm: ROAD_A_Y, headingDeg: 0 };
 const A_AT_LINE = { xMm: A_LINE_X - 24, yMm: ROAD_A_Y, headingDeg: 0 };
 /** Robot B, the bus, starts at its stop line, facing up the mat. */
@@ -111,7 +111,7 @@ const BUILDINGS = [
   building('building-4', 930, 1180, 730, 900),
 ];
 
-/** The crossing; with the bus stop, a yellow card under robot B's sensor C at its start. */
+/** The crossing; with the bus stop, a yellow card under robot B's sensor D at its start. */
 function crossing(busStop: boolean, aStart: Level['start']): Scene {
   const zones: Zone[] = [
     zone('start-a', 'Robot A', 'start', 'grey', aStart.xMm - 120, ROAD_A_Y - 80, 240, 160),
@@ -304,9 +304,9 @@ const levels: Level[] = [
     seconds: RULE_SECONDS,
     best: 23,
     hints: [
-      'Drive to your stop line first, “move forward until C sees red”: that is where robot A decides.',
+      'Drive to your stop line first, “move forward until D sees red”: that is where robot A decides.',
       'If last message = “crossing”, wait until message clear. Then send “crossing”, move 420 mm, which takes robot A out of the bus’s way, send “clear”, and drive on 450 mm to the Green house.',
-      'move forward until C sees red; if last message = “crossing”: wait until message clear; send message crossing; move 420 mm; send message clear; move 450 mm.',
+      'move forward until D sees red; if last message = “crossing”: wait until message clear; send message crossing; move 420 mm; send message clear; move 450 mm.',
     ],
     solution: theRule(),
     // P5-2's way: it says "crossing" at the start and goes, into the bus that is already going.
@@ -339,7 +339,7 @@ const levels: Level[] = [
     hints: [
       'Run P5-3’s program on “Both at once”: each robot listened at 0 s, heard nothing, said “crossing” and went. Each heard the other a moment later, when it was already going.',
       'Say “crossing” at your stop line, then wait 0.2 seconds, longer than a message takes to arrive, and listen again: if robot B is saying “crossing” too, wait until it says “clear”.',
-      'move forward until C sees red; send message crossing; wait 0.2 seconds; if last message = “crossing”: wait until message clear; move 420 mm; send message clear; move 450 mm.',
+      'move forward until D sees red; send message crossing; wait 0.2 seconds; if last message = “crossing”: wait until message clear; move 420 mm; send message clear; move 450 mm.',
     ],
     solution: tieSettled(),
     // P5-3's rule: in a tie both robots say "crossing" at 0 s, and both go.
@@ -354,7 +354,7 @@ const levels: Level[] = [
     title: 'A crossing for real',
     kind: 'guide',
     story:
-      'On the screen, robot B talks by radio. With one robot, you play robot B: a red card under the robot’s colour sensor C says “robot B is crossing”, and a green card slid on top of it says “clear”. Your robot watches for the cards, as P5-1’s robot listened for “clear”.',
+      'On the screen, robot B talks by radio. With one robot, you play robot B: a red card under the robot’s colour sensor D says “robot B is crossing”, and a green card slid on top of it says “clear”. Your robot watches for the cards, as P5-1’s robot listened for “clear”.',
     goal: 'Make a crossing on the floor, and run a program that stops at the red card and waits until you slide the green one under its sensor.',
     scene: busGoesNow(A_AT_LINE),
     start: A_AT_LINE,
@@ -381,11 +381,11 @@ const levels: Level[] = [
       {
         // The handover keeps the claw robot as the program's robot, so its wheels drive the right
         // way (a program with no robot drives on A and B the other way round).
-        text: 'On P5-1’s page, pick robot A and press On the real robot. On the Blocks page, press Open it. Put “move forward until C sees red” at the top, and in place of “wait until message clear” put “wait until” with “colour sensor C sees green” in it. Connect the hub and press Run. Does the robot stop with sensor C over the red card, and wait?',
+        text: 'On P5-1’s page, pick robot A and press On the real robot. On the Blocks page, press Open it. Put “move forward until D sees red” at the top, and in place of “wait until message clear” put “wait until” with “colour sensor D sees green” in it. Connect the hub and press Run. Does the robot stop with sensor D over the red card, and wait?',
         link: { href: '/learn/crossing-1', label: 'P5-1' },
       },
       {
-        text: 'Count to three, then slide the green card on top of the red one, under sensor C, from the side: robot B has said “clear”. Does the robot go? Keep your fingers away from its wheels.',
+        text: 'Count to three, then slide the green card on top of the red one, under sensor D, from the side: robot B has said “clear”. Does the robot go? Keep your fingers away from its wheels.',
       },
       {
         text: 'Run it again, and slide the green card in sooner or later. However long you wait, the robot waits too: that is listening, not guessing a time.',
@@ -405,7 +405,7 @@ export const ROBOTS_THAT_TALK: Project = {
     'Cars and robots are beginning to talk to each other by radio. A car can send where it is, how fast it goes and which way, many times a second, so another car can hear it coming round a corner before anyone can see it. Robots that share a floor can take turns at a crossing in the same way: one says it is going through, the others wait until it says it has left, and all of them obey the same rule about who goes first.',
   program:
     'Two robots meet at a crossing with a building on every corner, so neither can see the other. Robot B, on the screen, is a bus with its program done; robot A is yours. Your robot waits for the bus’s “clear”, says “crossing” and “clear” itself, obeys the rule that whoever says “crossing” first goes first, and settles a tie, when both say it at the same moment.',
-  need: 'No robot to start: every level runs in 3D on the screen. For real, one LEGO® SPIKE Prime set is enough: the course’s claw robot as it is, its colour sensors looking down. Robot B is only on the screen; for real, you play it with two paper cards, a red one and a green one, slid under the robot’s colour sensor. Tape or books for the roads help, but are not needed.',
+  need: 'No robot to start: every level runs in 3D on the screen. For real, one LEGO® SPIKE Prime robot is enough: the course’s claw robot as it is, its colour sensors looking down. The second large motor and the second colour sensor are in the SPIKE Prime Expansion Set; one colour sensor, the left one, works too. Robot B is only on the screen; for real, you play it with two paper cards, a red one and a green one, slid under the robot’s colour sensor. Tape or books for the roads help, but are not needed.',
   grownUps:
     'The project teaches messages between two programs that run at the same time: waiting for a message instead of guessing a time, saying where you are so that the other robot can wait, one rule that both robots obey to decide who goes first, and what happens when both decide at the same moment, because a message takes time to arrive. It takes about 45 minutes. Unit 15 (Two robots, one team) is best done first.',
   levels,

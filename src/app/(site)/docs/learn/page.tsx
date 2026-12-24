@@ -384,7 +384,7 @@ export default function LearnDocs() {
           MatPilot’s videos: a real technology explained, a few levels to program a small version of
           it in 3D, and then the real robot. Project 1,{' '}
           <Link href="/learn/projects/lane-keeping">Staying in the lane</Link>, keeps the claw robot
-          on a line the way a car keeps its lane: colour sensor C watches the line’s edge, and the
+          on a line the way a car keeps its lane: colour sensor D watches the line’s edge, and the
           robot steers by how far off it is, times a number you choose, the gain. Project 2,{' '}
           <Link href="/learn/projects/adaptive-cruise">Don’t hit the car ahead</Link>, keeps a gap
           to the car ahead the way a car’s adaptive cruise control does: with the distance sensor on
@@ -586,7 +586,7 @@ export default function LearnDocs() {
         <p>
           The levels use MatPilot’s example claw robot: two large motors on 56 mm wheels (left wheel
           on port B, right wheel on A), a medium motor for the claw on E, and two colour sensors
-          looking down on C (left) and D (right). You can build it from its building guide: print{' '}
+          looking down on D (left) and C (right). You can build it from its building guide: print{' '}
           <a href="/vendor/learn/claw-bot-build-guide.pdf" target="_blank" rel="noopener">
             claw-bot-build-guide.pdf
           </a>{' '}

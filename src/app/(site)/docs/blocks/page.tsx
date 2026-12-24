@@ -327,19 +327,19 @@ export default function BlocksDocs() {
             {LINE_SEARCH_DEFAULT_MM} mm, the robot stops, beeps and says so in the Monitor.
           </li>
           <li>
-            <strong>follow the line between C and D for 300 mm</strong> needs two colour sensors
+            <strong>follow the line between D and C for 300 mm</strong> needs two colour sensors
             looking down, one on each side of the line, the left port on the robot’s left. The robot
             steers so both read the same, which keeps the line in the middle, between them, so it
             drives straighter than following one edge. Start with the line between the sensors.
           </li>
           <li>
-            <strong>follow the line between C and D until both see a crossing line</strong> follows
+            <strong>follow the line between D and C until both see a crossing line</strong> follows
             the line the same way until both sensors see a line together, such as a line across the
             way or a junction, then stops. If they find nothing within {LINE_SEARCH_DEFAULT_MM} mm,
             the robot stops, beeps and says so in the Monitor.
           </li>
           <li>
-            <strong>line up on the line going forward with C on the left and D on the right</strong>{' '}
+            <strong>line up on the line going forward with D on the left and C on the right</strong>{' '}
             needs two colour sensors looking down, one on each side of the robot. Each wheel creeps
             to the line under the sensor on its own side, and back a little if it goes over, so the
             robot ends square to the line, with both sensors on its edge. From then on the robot

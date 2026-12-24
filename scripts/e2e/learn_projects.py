@@ -27,13 +27,13 @@ Chromium:
   line whose place is known puts each one's count right);
 - project 4, "Warehouse robots" (ADR 0033, "As built: project 4's levels"): its row after project
   3's with "P4", "0 of 5" and its five levels' pictures, its page with its four parts and Start,
-  What you need saying one SPIKE Prime set is enough, P4-1's solution passing in the page (it
+  What you need saying one SPIKE Prime robot is enough, P4-1's solution passing in the page (it
   brings shelf B to the packer's tray by "drive to"), P4-3's on all three robots (the shelf's floor
   code puts each one's count right) and P4-4's on all six versions (the card says which aisle is
   booked);
 - project 5, "Robots that talk" (ADR 0033, "As built: project 5's levels"): its row after project
   4's with "P5", "0 of 5" and its five levels' pictures, its page with its four parts and Start,
-  What you need saying one SPIKE Prime set is enough, and three of its two-robot levels passing in
+  What you need saying one SPIKE Prime robot is enough, and three of its two-robot levels passing in
   the page with robot B's own program: P5-1 on both versions (waiting for the bus's "clear"), P5-3
   on both (the rule at the stop line, within 8 s) and P5-4 on all three (a tie settled);
 - the same pages in Thai, and at a phone's width nothing scrolls sideways; no page errors.
@@ -82,9 +82,9 @@ def num(value):
 
 
 def solution_p1_2():
-    """P1-2's solution: set gain to 0.5; repeat until C sees green: steer ((C reflection − 50) × gain)."""
+    """P1-2's solution: set gain to 0.5; repeat until D sees green: steer ((D reflection − 50) × gain)."""
     gain = {"id": "var-gain", "name": "gain"}
-    reflection = {"type": "mp_sensor_reflection", "fields": {"PORT": "C"}}
+    reflection = {"type": "mp_sensor_reflection", "fields": {"PORT": "D"}}
     minus = {"type": "math_arithmetic", "fields": {"OP": "MINUS"},
              "inputs": {"A": {**num(0), "block": reflection}, "B": num(50)}}
     times = {"type": "math_arithmetic", "fields": {"OP": "MULTIPLY"},
@@ -93,7 +93,7 @@ def solution_p1_2():
     steer = {"type": "mp_move_start_steering",
              "inputs": {"STEERING": {"shadow": {"type": "mp_steering", "fields": {"STEERING": 0}}, "block": times}}}
     loop = {"type": "controls_whileUntil", "fields": {"MODE": "UNTIL"},
-            "inputs": {"BOOL": {"block": {"type": "mp_sensor_color_is", "fields": {"PORT": "C", "COLOR": "GREEN"}}},
+            "inputs": {"BOOL": {"block": {"type": "mp_sensor_color_is", "fields": {"PORT": "D", "COLOR": "GREEN"}}},
                        "DO": {"block": steer}}}
     set_gain = {"type": "variables_set", "fields": {"VAR": gain}, "inputs": {"VALUE": num(0.5)}, "next": {"block": loop}}
     return {"blocks": {"languageVersion": 0, "blocks": [
@@ -192,7 +192,7 @@ def nav_line(x):
     return {"type": "mp_nav_line", "fields": {"AXIS": "X"}, "inputs": {"AT": num(x)}}
 
 
-UNTIL_LINE = {"type": "mp_move_until", "fields": {"DIRECTION": "FORWARD", "PORT": "C", "TARGET": "LINE"}}
+UNTIL_LINE = {"type": "mp_move_until", "fields": {"DIRECTION": "FORWARD", "PORT": "D", "TARGET": "LINE"}}
 CLOSE_CLAW = {"type": "mp_motor_run_until_stalled", "fields": {"PORT": "E", "DIRECTION": "COUNTERCLOCKWISE", "STRENGTH": 40}}
 OPEN_CLAW = {"type": "mp_motor_run_for", "fields": {"PORT": "E", "DIRECTION": "CLOCKWISE", "UNIT": "DEGREES"},
              "inputs": {"AMOUNT": num(40)}}
@@ -205,16 +205,16 @@ def solution_p4_1():
 
 
 def solution_p4_3():
-    """P4-3's: a line at x = 960; drive to x 1850 y 550; turn to face 180°; move forward until C sees
+    """P4-3's: a line at x = 960; drive to x 1850 y 550; turn to face 180°; move forward until D sees
     the line; close the claw; drive to x 300 y 550; open the claw."""
     return program_of(keep_track(), nav_line(960), drive_to(1850, 550), face(180), UNTIL_LINE, CLOSE_CLAW,
                       drive_to(300, 550), OPEN_CLAW)
 
 
 def solution_p4_4():
-    """P4-4's: both codes; over the card; if C sees red, the long way round, else aisle B; the
+    """P4-4's: both codes; over the card; if D sees red, the long way round, else aisle B; the
     pick-up, the tray, back away, and charger 2."""
-    red = {"type": "mp_sensor_color_is", "fields": {"PORT": "C", "COLOR": "RED"}}
+    red = {"type": "mp_sensor_color_is", "fields": {"PORT": "D", "COLOR": "RED"}}
     back = {"type": "mp_move", "fields": {"DIRECTION": "BACKWARD", "UNIT": "MM"}, "inputs": {"AMOUNT": num(100)}}
     return program_of(keep_track(), nav_line(960), nav_line(840), drive_to(1850, 450),
                       ("if", red, [drive_to(1850, 950), drive_to(600, 950), drive_to(600, 550), face(0)],
@@ -238,7 +238,7 @@ def forward(mm):
     return {"type": "mp_move", "fields": {"DIRECTION": "FORWARD", "UNIT": "MM"}, "inputs": {"AMOUNT": num(mm)}}
 
 
-UNTIL_RED = {"type": "mp_move_until", "fields": {"DIRECTION": "FORWARD", "PORT": "C", "TARGET": "RED"}}
+UNTIL_RED = {"type": "mp_move_until", "fields": {"DIRECTION": "FORWARD", "PORT": "D", "TARGET": "RED"}}
 
 
 def if_crossing_wait():
@@ -268,6 +268,11 @@ def solution_p5_4():
 
 
 def fresh(page, locale="en", progress=None):
+    # As the site keeps a program now: without this mark it is from before the colour sensors
+    # changed ports, and the page changes its C and D (src/lib/learn/old-ports.ts).
+    for kept in (progress or {}).get("levels", {}).values():
+        if kept.get("program"):
+            kept["program"] = {**kept["program"], "robotPorts": 2}
     page.go(f"{BASE}/learn")
     page.eval("localStorage.clear()")
     page.eval(f"localStorage.setItem({json.dumps(LOCALE)}, {json.dumps(locale)})")
@@ -446,7 +451,7 @@ def project_pages(page):
           headings == ["The real thing", "What you will program", "What you need", "For parents and teachers", "The levels"],
           headings)
     need = text(page, "document.querySelectorAll('.learn-project-part')[2]") or ""
-    check("project 3's What you need says one SPIKE Prime set is enough", "one LEGO® SPIKE Prime set is enough" in need, need)
+    check("project 3's What you need says one SPIKE Prime robot is enough", "one LEGO® SPIKE Prime robot is enough" in need, need)
     check("project 3's Start opens P3-1", page.eval(f"{T('learn-project-continue')}.getAttribute('href')") == "/learn/tunnel-1")
     check("project 3's levels are there", page.eval("document.querySelectorAll('[data-testid^=learn-bubble-tunnel-]').length") == 5)
     video_link_greyed(page, "project 3's page")
@@ -462,7 +467,7 @@ def project_pages(page):
           headings == ["The real thing", "What you will program", "What you need", "For parents and teachers", "The levels"],
           headings)
     need = text(page, "document.querySelectorAll('.learn-project-part')[2]") or ""
-    check("project 4's What you need says one SPIKE Prime set is enough", "one LEGO® SPIKE Prime set is enough" in need, need)
+    check("project 4's What you need says one SPIKE Prime robot is enough", "one LEGO® SPIKE Prime robot is enough" in need, need)
     check("project 4's Start opens P4-1", page.eval(f"{T('learn-project-continue')}.getAttribute('href')") == "/learn/shelf-1")
     check("project 4's levels are there", page.eval("document.querySelectorAll('[data-testid^=learn-bubble-shelf-]').length") == 5)
     video_link_greyed(page, "project 4's page")
@@ -478,7 +483,7 @@ def project_pages(page):
           headings == ["The real thing", "What you will program", "What you need", "For parents and teachers", "The levels"],
           headings)
     need = text(page, "document.querySelectorAll('.learn-project-part')[2]") or ""
-    check("project 5's What you need says one SPIKE Prime set is enough", "one LEGO® SPIKE Prime set is enough" in need, need)
+    check("project 5's What you need says one SPIKE Prime robot is enough", "one LEGO® SPIKE Prime robot is enough" in need, need)
     check("project 5's Start opens P5-1", page.eval(f"{T('learn-project-continue')}.getAttribute('href')") == "/learn/crossing-1")
     check("project 5's levels are there", page.eval("document.querySelectorAll('[data-testid^=learn-bubble-crossing-]').length") == 5)
     video_link_greyed(page, "project 5's page")

@@ -5,7 +5,7 @@
  * a program that cannot be read is left out, and only a level that is not a level at all is
  * dropped, instead of breaking the page.
  */
-import { readOwnLevel } from './own-file';
+import { keptLevel, readOwnLevel } from './own-file';
 import { OWN_ID, fingerprint, provedBest, type OwnLevel } from './own-level';
 import { say, type Said } from './said';
 
@@ -35,7 +35,8 @@ export function readOwnLevels(raw: string | null): OwnLevel[] {
   return levels;
 }
 
-export const ownLevelsText = (levels: readonly OwnLevel[]): string => JSON.stringify({ levels });
+export const ownLevelsText = (levels: readonly OwnLevel[]): string =>
+  JSON.stringify({ levels: levels.map(keptLevel) });
 
 /** The list with `level` in it: in its place if it is there, else first. */
 export function withOwnLevel(levels: readonly OwnLevel[], level: OwnLevel): OwnLevel[] {

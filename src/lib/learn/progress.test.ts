@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { LEVELS, OPTIONAL_LEVELS, UNITS, levelById, levelNumber } from './course';
+import { colourIs, followBetweenUntil, moveUntil } from './blocks';
+import { keptProgram, swapColourPorts } from './old-ports';
+import { programWorkspace } from './program';
 import {
   NO_PROGRESS,
   PROGRESS_FILE_NAME,
@@ -15,14 +18,16 @@ import {
   unitResult,
   withPass,
   withPlayed,
+  withProgram,
   withWatch,
   type Progress,
 } from './progress';
 
 const PASSED = { passed: true, stars: 3, blocks: 1, program: null };
 
-/** A program, told apart by its one block's type. */
-const prog = (name: string) => ({ blocks: { languageVersion: 0, blocks: [{ type: name }] } });
+/** A kept program, told apart by its one block's type. */
+const prog = (name: string) =>
+  keptProgram({ blocks: { languageVersion: 0, blocks: [{ type: name }] } });
 
 describe('a progress file', () => {
   const mine: Progress = {
@@ -46,11 +51,29 @@ describe('a progress file', () => {
     expect(parseProgressFile(text)).toEqual({ ok: true, progress: mine, learner: '' });
   });
 
+  it('changes the programs of a version 1 file over to the course robot’s ports of now', () => {
+    // From before 2026-12-23: the left colour sensor on C, the right one on D (./old-ports.ts).
+    const now = programWorkspace([moveUntil('RED'), followBetweenUntil(), colourIs('BLUE', 'C')]);
+    const file = (version: number, program: unknown) =>
+      JSON.stringify({
+        format: 'matpilot-learn-progress',
+        version,
+        levels: { 'sensors-1': { passed: true, stars: 3, blocks: 1, program } },
+      });
+    const before = parseProgressFile(file(1, swapColourPorts(now)));
+    expect(before.ok && before.progress.levels['sensors-1']!.program).toEqual(keptProgram(now));
+    // One kept since stays as it is, however often it is saved and read.
+    const kept = withProgram(NO_PROGRESS, 'sensors-1', now);
+    expect(readProgress(JSON.parse(JSON.stringify(kept)))).toEqual(kept);
+    const again = parseProgressFile(progressFileText(kept, '2026-12-23T00:00:00Z'));
+    expect(again.ok && again.progress).toEqual(kept);
+  });
+
   it('refuses other files', () => {
     expect(parseProgressFile('nope').ok).toBe(false);
     expect(parseProgressFile('{"format":"matpilot-blocks","version":3}').ok).toBe(false);
     expect(
-      parseProgressFile('{"format":"matpilot-learn-progress","version":2,"levels":{}}'),
+      parseProgressFile('{"format":"matpilot-learn-progress","version":3,"levels":{}}'),
     ).toEqual({
       ok: false,
       message:
@@ -233,7 +256,7 @@ describe('the level last played', () => {
 describe('a learner’s progress file (ADR 0031, D4)', () => {
   it('names the learner, in the file and its name', () => {
     const text = progressFileText(NO_PROGRESS, '2026-12-15T00:00:00Z', '  น้องมะลิ ');
-    expect(JSON.parse(text)).toMatchObject({ learner: 'น้องมะลิ', version: 1 });
+    expect(JSON.parse(text)).toMatchObject({ learner: 'น้องมะลิ', version: 2 });
     expect(parseProgressFile(text)).toMatchObject({ ok: true, learner: 'น้องมะลิ' });
     expect(progressFileName('น้องมะลิ')).toBe('matpilot-learn-progress-น้องมะลิ.json');
     expect(progressFileName('Ann/Ben: "1"')).toBe('matpilot-learn-progress-Ann Ben 1.json');
