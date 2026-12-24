@@ -11,9 +11,10 @@ import { useWords } from '@/hooks/useLocale';
 import { PROJECTS, projectById, projectNumber, type Project } from '@/lib/learn/projects';
 import { projectNextToDo, unitResult } from '@/lib/learn/progress';
 import { shownProject } from '@/lib/learn/texts';
+import { AskAboutPlace } from './AskYourOwnAi';
 import { Certificate } from './Certificate';
 import { LevelBubble, UnitProgress } from './MapParts';
-import { ProjectRow, projectCertificate } from './ProjectRow';
+import { ProjectFrom, ProjectRow, projectCertificate } from './ProjectRow';
 import { ProjectVideoLink } from './VideoLink';
 
 /** The first level of unit 0, Build your robot: how to build the course's robot (D8). */
@@ -56,9 +57,7 @@ export function ProjectPage({ id }: { id: string }) {
             <span className="learn-unit-number learn-project-number">{projectNumber(project)}</span>{' '}
             {shown.title}
           </h1>
-          <p className="learn-project-video">
-            {words('learn.projects.fromVideo', { title: shown.video })}
-          </p>
+          <ProjectFrom video={shown.video} />
           <p>{shown.about}</p>
           <p className="learn-project-progress">
             <UnitProgress done={result.passed} of={result.levels} />
@@ -86,6 +85,7 @@ export function ProjectPage({ id }: { id: string }) {
         <section className="learn-project-part" aria-labelledby="project-real-thing">
           <h2 id="project-real-thing">{words('project.realThing')}</h2>
           <p>{shown.realThing}</p>
+          <AskAboutPlace place={{ kind: 'project', project }} />
         </section>
         <section className="learn-project-part" aria-labelledby="project-program">
           <h2 id="project-program">{words('project.program')}</h2>
@@ -107,7 +107,7 @@ export function ProjectPage({ id }: { id: string }) {
         >
           <h2 id="project-grown-ups">{words('project.grownUps')}</h2>
           <p>{shown.grownUps}</p>
-          <ProjectVideoLink project={project} />
+          {project.video && <ProjectVideoLink project={project} />}
         </section>
         <section className="learn-project-part" aria-labelledby="project-levels">
           <h2 id="project-levels">{words('project.levels')}</h2>

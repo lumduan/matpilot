@@ -16,8 +16,10 @@ import type { CourseRobotKind } from './course-robot';
  * - predict: say where the robot will end before running the program.
  * - challenge: a harder problem, with several ways to solve it.
  * - guide: steps to do with the real robot (unit 0), ticked off one by one; no blocks.
+ * - judge: an AI's answer is in the blocks (`Level.aiAnswer`): say whether it is right before
+ *   running it, then mend it if it is wrong. The kind is the same whether it is right or wrong.
  */
-export type LevelKind = 'build' | 'fix' | 'predict' | 'challenge' | 'guide';
+export type LevelKind = 'build' | 'fix' | 'predict' | 'challenge' | 'guide' | 'judge';
 
 /** A step of a guide level: something to do with the real robot, ticked off when done. */
 export interface GuideStep {
@@ -116,6 +118,21 @@ export interface Prediction {
 }
 
 /**
+ * A judge level's AI answer (./ai-answer.ts), written beforehand by MatPilot: no AI is asked, and
+ * the page says so. The answer's program is the level's `program`.
+ */
+export interface AiAnswer {
+  /** What somebody asked the AI for, in their words. */
+  readonly request: string;
+  /** What the AI said with its program: one sentence, as sure of itself when it is wrong. */
+  readonly answer: string;
+  /** Whether its program does what was asked (levels.test.ts runs it). */
+  readonly right: boolean;
+  /** Why it is right or wrong, shown once the level is passed. */
+  readonly why: string;
+}
+
+/**
  * Another version of a level's mat, which the same program must pass too: a card of another
  * colour, a line somewhere else. As a WRO mat changes from run to run, a program must look, not
  * guess.
@@ -160,7 +177,7 @@ export interface Level {
   readonly start: { readonly xMm: number; readonly yMm: number; readonly headingDeg: number };
   /** The blocks the child may use, as the toolbox shows them. */
   readonly blocks: readonly FlyoutItem[];
-  /** Blocks already under "when the program starts" (a fix or predict level's program). */
+  /** Blocks already under "when the program starts" (a fix, predict or judge level's program). */
   readonly program: readonly BlockState[];
   readonly goals: readonly Goal[];
   /** The fewest blocks it takes: that many or fewer earns three stars. */
@@ -170,6 +187,8 @@ export interface Level {
   /** A program that passes, for the tests (never shown). */
   readonly solution: readonly BlockState[];
   readonly prediction?: Prediction;
+  /** A judge level's request and the AI's answer to it. */
+  readonly aiAnswer?: AiAnswer;
   /** A run stops after this long; 30 s when not given. */
   readonly seconds?: number;
   /**

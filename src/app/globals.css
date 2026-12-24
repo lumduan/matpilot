@@ -7855,6 +7855,77 @@ code {
   color: var(--surface);
 }
 
+/*
+ * "AI wrote this. Is it right?" (a trial, ADR 0033): what was asked and what the AI answered, in
+ * the brief, and the question under the blocks, so that it is met after them.
+ */
+.learn-ai {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--surface);
+}
+
+.learn-ai p {
+  margin: 0;
+}
+
+.learn-ai-who {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.learn-ai-said {
+  margin: 0 0 0.35rem;
+  padding: 0.4rem 0.7rem;
+  border-left: 4px solid var(--neutral-border);
+  border-radius: 0.4rem;
+  background: var(--neutral-bg);
+  color: var(--neutral-text);
+}
+
+.learn-ai-answer {
+  border-left-color: var(--accent);
+}
+
+.learn-judge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.8rem;
+  margin: 0;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--surface);
+}
+
+.learn-judge[data-asking='true'] {
+  border: 2px solid var(--accent);
+}
+
+.learn-judge-words {
+  margin: 0;
+}
+
+.learn-answer-first {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.8rem;
+  margin: 0;
+}
+
+.learn-result ul.learn-judge-goals {
+  padding: 0;
+  list-style: none;
+}
+
 .learn-hints {
   display: flex;
   flex-direction: column;
@@ -7867,6 +7938,175 @@ code {
   padding: 0.4rem 0.6rem;
   border-radius: 0.4rem;
   background: var(--surface);
+}
+
+/*
+ * Ask your own AI (src/components/learn/AskYourOwnAi.tsx): its button in a row of its own under
+ * the hints, on a unit's row and on a project's page, and its dialog. Everything to press is
+ * 44 px high, and what is typed in is 16 px (iOS zooms into smaller fields).
+ */
+.ask-ai-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.ask-ai-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+}
+
+.learn-unit-row .ask-ai-row {
+  margin: 0 0 0.6rem;
+}
+
+.dialog:has(.ask-ai) {
+  width: min(44rem, calc(100vw - 1.5rem));
+}
+
+.dialog:has(.ask-ai) .dialog-header .icon-button {
+  width: 44px;
+  height: 44px;
+}
+
+.ask-ai {
+  display: grid;
+  /* So the text box never makes the dialog wider than a phone. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+  margin-top: 0.5rem;
+}
+
+.ask-ai .field {
+  margin-top: 0;
+}
+
+.ask-ai-intro {
+  margin: 0;
+}
+
+.ask-ai-intro:focus {
+  outline: none;
+}
+
+.ask-ai-kinds {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ask-ai-kinds legend {
+  padding: 0;
+  margin-bottom: 0.3rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.ask-ai-kind {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.ask-ai-kind:has(:checked) {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.ask-ai-kind:has(:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.ask-ai-kind[data-off='true'] {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.ask-ai-kind input {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.ask-ai-kind input:focus-visible {
+  outline: none;
+}
+
+.ask-ai-kind .field-hint {
+  display: block;
+}
+
+.ask-ai-think,
+.ask-ai-text {
+  font-size: 16px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.ask-ai-think {
+  min-height: 4rem;
+}
+
+.ask-ai-text {
+  height: min(22rem, 45vh);
+  min-height: 10rem;
+}
+
+.ask-ai-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ask-ai-copy .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+}
+
+.ask-ai-copied {
+  flex: 1 1 14rem;
+  margin: 0;
+  font-weight: 600;
+  color: var(--ok-text);
+}
+
+.ask-ai-copied.ask-ai-refused {
+  color: var(--warn-text);
+}
+
+.ask-ai-safe {
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--bg);
+}
+
+.ask-ai-safe h3 {
+  margin: 0 0 0.3rem;
+  font-size: 0.95rem;
+}
+
+.ask-ai-safe ul {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+  padding-left: 1.2rem;
 }
 
 .learn-result {
@@ -8566,6 +8806,30 @@ g.mp-step-count text {
     grid-area: blocks;
     height: auto;
     min-height: 0;
+  }
+
+  /* An AI's program to judge: the question under its blocks. */
+  .learn-body-judge {
+    grid-template-rows: minmax(16rem, 52%) 1fr auto;
+    grid-template-areas:
+      'brief stage'
+      'brief blocks'
+      'brief judge';
+  }
+
+  /* Who was right comes right under the goal, in view beside the robot, before what was asked. */
+  .learn-body-judge .learn-brief > :is(.learn-ai, .learn-real-mat, .learn-hints) {
+    order: 1;
+  }
+
+  /* Why Run waits, on one low line: the 3D view keeps its room. */
+  .learn-answer-first {
+    padding-block: 0.15rem;
+    font-size: 0.9rem;
+  }
+
+  .learn-judge {
+    grid-area: judge;
   }
 
   /* A guide level has no blocks: the robot takes the whole right side. */

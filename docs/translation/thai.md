@@ -203,6 +203,18 @@ beside its levels'. A project's level keeps its number as it is: ด่าน P1
 | both at once (a tie at the crossing)            | มาพร้อมกัน                                                |
 | the messages crossing, clear, bus stop          | stay English in quotes: “crossing”, “clear”, “bus stop” |
 
+### "AI wrote this. Is it right?" (a trial, 2026-12-24)
+
+| English                                   | Thai                                         |
+| ----------------------------------------- | -------------------------------------------- |
+| AI wrote this. Is it right? (the project) | AI เขียนมาให้ ถูกไหม?                           |
+| Check the AI's work (the kind of level)   | ตรวจงาน AI                                   |
+| Is the AI's program right?                | โปรแกรมของ AI ถูกไหม?                         |
+| Yes, it is right; No, it is wrong         | ถูก; ไม่ถูก                                     |
+| You judged right!                         | คุณตัดสินถูก!                                    |
+| to mend (a program)                       | แก้ (ให้ถูก)                                    |
+| the AI (it)                               | AI, มัน; never เขา or a name: it is no person |
+
 ## Buttons in Thai
 
 Every page's buttons, as `th.ts` has them. Name a button with exactly these words.

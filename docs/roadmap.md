@@ -911,6 +911,16 @@ with SPIKE Prime. Season 1 has six episodes; the pilot is "Staying in the lane".
   to ADR 0023 (only made levels are held to MatPilot's own pages), and the plan's robot, one
   colour sensor at the front middle, is not one of the course's robots (ADR 0033 D6).
 
+**2026-12-24, two things about AI, both tried by the maintainer and put on the live site** (“ใช้ได้
+… เอาขึ้น production ได้เลย”). Nothing here connects to an AI:
+
+- **Ask your own AI:** under a level's hints, on a unit's row and on a project's page, a text the
+  learner copies into an AI app of their own choice. It asks the AI for questions and small hints,
+  never the answer (`src/lib/learn/ask-ai/`).
+- **“AI wrote this. Is it right?”**, a trial of a new kind of level (`judge`, ADR 0033, “A trial
+  without a video”): two levels, on the map after the video series' projects. Still open: whether
+  the kind stays.
+
 ### 21 · Supporting MatPilot (ADR 0035 accepted 2026-12-16)
 
 ➡️ Proposed and accepted on 2026-12-16, with every recommended option ("ตามที่แนะนำเลย"), after

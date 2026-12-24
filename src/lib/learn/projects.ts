@@ -13,6 +13,7 @@
 import { LEVELS, UNITS } from './course';
 import type { Level, Unit } from './level';
 import { ADAPTIVE_CRUISE } from './projects/adaptive-cruise';
+import { AI_WROTE_THIS } from './projects/ai-wrote-this';
 import { LANE_KEEPING } from './projects/lane-keeping';
 import { ROBOTS_THAT_TALK } from './projects/robots-that-talk';
 import { WAREHOUSE_ROBOTS } from './projects/warehouse-robots';
@@ -33,8 +34,14 @@ export interface Project {
   readonly title: string;
   /** What it is, in a line, on the map. */
   readonly about: string;
-  /** The video it goes with, by its name: "from the video …" (D1). */
-  readonly video: string;
+  /** The video it goes with, by its name: "from the video …" (D1). Only a trial has none. */
+  readonly video?: string;
+  /**
+   * A new kind of level being tried out, apart from the video series: it has no video, and need
+   * not end with the real robot (ADR 0033, "A trial without a video"). The map and its page say
+   * it is a trial.
+   */
+  readonly trial?: true;
   /** Its page's four parts (D8): how the real thing works, in two or three sentences. */
   readonly realThing: string;
   /** What the child will program: the rule, in words. */
@@ -57,6 +64,7 @@ export const PROJECTS: readonly Project[] = [
   WHERE_AM_I,
   WAREHOUSE_ROBOTS,
   ROBOTS_THAT_TALK,
+  AI_WROTE_THIS,
 ];
 
 /** Every level: the course's, then each project's. */
