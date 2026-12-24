@@ -786,7 +786,8 @@ found shorter programs than their `best`):
   and use fewer blocks than `best`: that earns the three stars too.
 - **An open level has a par** (`Level.par`). Where chance decides, as in P6-2 and P6-4, many
   programs pass and nobody can say which is the shortest: `best` is then a good number for three
-  stars, and the page says "a short program for this level", never "as few as it can take".
+  stars, and the page says "a short program for this level", never "as few as it can take". The
+  maintainer approved this on 2026-12-24.
 
 ## The level page's run controls: Start over with Undo, and Stop (2026-12-15)
 
