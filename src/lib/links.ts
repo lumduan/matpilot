@@ -37,6 +37,17 @@ export const LDRAW = {
   ccBy2: 'https://creativecommons.org/licenses/by/2.0/',
 } as const;
 
+/**
+ * MicroPython on ESP32 boards, for the ESP32 bench (/lab/esp32): the site only explains installing it
+ * and links to MicroPython's own pages. Checked on 2026-12-24.
+ */
+export const MICROPYTHON = {
+  boards: 'https://micropython.org/download/?port=esp32',
+  /** The classic ESP32's page, by the name that page has. */
+  classic: { name: 'ESP32 / WROOM', url: 'https://micropython.org/download/ESP32_GENERIC/' },
+  tutorial: 'https://docs.micropython.org/en/latest/esp32/tutorial/intro.html',
+} as const;
+
 /** Every third-party licence the site redistributes, served with it (scripts/vendor-assets.mjs). */
 export const NOTICE_FILE = '/NOTICE.txt';
 

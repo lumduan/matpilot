@@ -3139,6 +3139,180 @@ export const EN = {
   'learn2d.stopTitle': 'The run is still being worked out. Stop ends it.',
   'learn2d.stopped':
     'You stopped the run. If it was taking long, look at the loops: a loop needs a block that takes time, such as wait or move.',
+  // The ESP32 bench (/lab/esp32), a trial page that no menu lists.
+  'bench.title': 'ESP32 bench',
+  'bench.trial': 'A trial page: it is not in MatPilot’s menus.',
+  'bench.intro':
+    'Connect an ESP32 board with a USB cable. This page finds out what is on it. If that is MicroPython, it can switch a light, read a pin and run a short program. Programs run from the board’s memory: this page saves nothing on the board, installs nothing and erases nothing. Nothing is sent to the internet.',
+  'bench.before': 'Before you connect',
+  'bench.before.restart':
+    'Connecting may restart the board, and it stops the program that is running on it. That program is not deleted: it starts again when you press the board’s EN (or RST) button, or pull the cable and plug it in again.',
+  'bench.before.spare':
+    'Use a spare board. Do not use one that has a job at home, such as opening a gate, running a pump or reading a meter.',
+  'bench.before.pins':
+    'Take everything off the board’s pins, except a small light or a button. The pins work with 3.3 V: 5 V on one can break the board.',
+  'bench.before.cable':
+    'Use a USB cable that carries data. Some cables only charge, and with one of those the board does not appear at all.',
+  'bench.before.browser':
+    'Use Chrome or Edge on a computer. Close other programs that use the board, such as the Arduino IDE or Thonny.',
+  'bench.lines': 'What this page does with the cable',
+  'bench.lines.text':
+    'Two lines of the cable (DTR and RTS) can restart most ESP32 boards. This page keeps both on while it is connected, and on Disconnect it switches RTS off first and DTR after it, so the board is neither held still nor left waiting for a new program. It restarts a board by itself in one case only: when not one letter came from it.',
+  'bench.unsupported':
+    'This browser cannot use a USB cable from a web page. Open this page in Chrome or Edge on a computer.',
+  'bench.connect.title': '1. Connect',
+  'bench.connect': 'Connect a board',
+  'bench.connect.every': 'Show every port',
+  'bench.status.idle': 'Not connected.',
+  'bench.status.choosing': 'Choose the board in the browser’s list.',
+  'bench.status.connecting':
+    'The port is open. Listening to the board and asking what is on it. This takes up to 15 seconds.',
+  'bench.status.ready': 'Connected: MicroPython answered.',
+  'bench.status.running': 'Connected: a program is running.',
+  'bench.status.stopping': 'Stopping the program…',
+  'bench.status.other': 'The port is open, but MicroPython did not answer.',
+  'bench.status.stuck': 'Connected, but the program did not stop.',
+  'bench.status.restarting': 'Restarting the board and listening to its first words…',
+  'bench.opened.restarted': 'The board restarted when the port opened.',
+  'bench.opened.not': 'The board did not seem to restart when the port opened.',
+  'bench.list': 'The board is not in the list?',
+  'bench.list.cable': 'Try another USB cable. A cable that only charges shows nothing at all.',
+  'bench.list.every': 'Press Show every port: the list then has more than the usual ESP32 boards.',
+  'bench.list.driver':
+    'The computer may need the driver of the board’s USB chip (often CP210x or CH340). The board’s seller says which one.',
+  'bench.list.linux':
+    'On Linux, your user must be in the dialout group. A service for braille displays (brltty) can also take the port of a CH340 board.',
+  'bench.problem.cancelled':
+    'No port was chosen. If the list was empty, the computer does not see the board: most often the cable only charges. Try another cable.',
+  'bench.problem.blocked':
+    'The browser did not let this page use the port. Look in its settings for this site: serial ports must be allowed.',
+  'bench.problem.cannotOpen':
+    'The port did not open. Another program may be using it (the Arduino IDE, Thonny or another browser tab): close it and try again. On Linux, your user must be in the dialout group.',
+  'bench.problem.lost': 'The cable was pulled out, or the board went away.',
+  'bench.problem.garbled':
+    'This page could not follow the board’s answer. Pull the cable, plug it in again and connect once more.',
+  'bench.problem.tooLong': 'The program is too long for this page. Make it shorter.',
+  'bench.board.title': '2. What is on the board',
+  'bench.board.none': 'Connect a board to find out.',
+  'bench.board.software': 'Software',
+  'bench.board.name': 'It calls itself',
+  'bench.board.chip': 'Chip',
+  'bench.board.free': 'Free memory',
+  'bench.board.freeValue': '{kb} KB',
+  'bench.board.usb': 'USB chip',
+  'bench.board.unknown': 'not known',
+  'bench.board.unknownChip':
+    'This page does not know the pins of this chip, so here programs cannot use any.',
+  'bench.board.interrupted':
+    'The board’s own program was running, and was stopped. It is not deleted: press the EN (or RST) button after you disconnect, and it starts again. What it had switched on may still be on.',
+  'bench.other.title': 'This board is not running MicroPython, or it did not answer.',
+  'bench.other.silent':
+    'The port opened, so the cable and the USB chip work. The board itself sent nothing, even after a restart. Press its EN (or RST) button, then press Restart and listen again.',
+  'bench.other.empty':
+    'Its chip started and found no program: the board is new, or somebody erased it. The board and the cable work.',
+  'bench.other.bootLoader':
+    'Its chip is waiting for somebody to install a program. Press the EN (or RST) button, without the BOOT button, to start it normally.',
+  'bench.other.busy':
+    'MicroPython started, but a program of its own keeps it busy. Disconnect, press the EN (or RST) button, and connect again right away.',
+  'bench.other.program':
+    'Another program is on it, such as the one it was sold with or an Arduino sketch. The board and the cable work.',
+  'bench.other.unreadable':
+    'It sends something that is not text at this page’s speed. Another program is on it, which talks at another speed.',
+  'bench.other.relative':
+    'It runs {name}, a relative of MicroPython. This page works with MicroPython only.',
+  'bench.other.chip': 'Its first words name the chip: {chip}.',
+  'bench.other.restarted': 'It was restarted once, to hear its first words.',
+  'bench.other.asked':
+    'To ask who is there, this page sent only the keys Enter, Ctrl-C and Ctrl-A. It wrote nothing to the board’s storage.',
+  'bench.other.seen': 'What the board sent',
+  'bench.other.private':
+    'This text stays on this page. The report has only the chip’s own first words, and says how many other lines there were.',
+  'bench.other.again': 'Restart and listen again',
+  'bench.next': 'What to do next',
+  'bench.next.keep':
+    'If you want to keep the program that is on this board, press Disconnect and use another board.',
+  'bench.next.install':
+    'If you do not need it, put MicroPython on the board. That erases everything on it, and is done with another program, not here: see “Putting MicroPython on a board”.',
+  'bench.next.back': 'Then come back to this page and connect again.',
+  'bench.install': 'Putting MicroPython on a board',
+  'bench.install.erase':
+    'This erases everything that is on the board now. The old program comes back only if you have a copy of it.',
+  'bench.install.where':
+    'This page does not install anything. MicroPython’s own page has the files and the steps: {link}. For a classic ESP32 board, choose {classic}. For another chip, choose the page of that chip.',
+  'bench.install.link': 'MicroPython for ESP32 boards',
+  'bench.install.boot':
+    'If the installing program cannot reach the board: hold its BOOT button, press EN (or RST) once, then let go of BOOT.',
+  'bench.install.tutorial': 'MicroPython also has a guide for the first steps: {link}.',
+  'bench.install.tutorialLink': 'Getting started with MicroPython on the ESP32',
+  'bench.pin': 'Pin',
+  'bench.pin.light': '{pin} (the usual place of the board’s light)',
+  'bench.pin.boot': '{pin} (the BOOT button)',
+  'bench.pin.inputOnly': '{pin} (can only be read)',
+  'bench.light.title': '3. Blink the little light',
+  'bench.light.kind': 'Kind of light',
+  'bench.light.plain': 'A plain light',
+  'bench.light.colour': 'A colour light (WS2812)',
+  'bench.light.on': 'On',
+  'bench.light.off': 'Off',
+  'bench.light.blink': 'Blink',
+  'bench.light.where':
+    'Many ESP32 boards have a small light on pin {pin}, but not every one: on some it is on another pin, and some have none.',
+  'bench.light.honest':
+    'This page knows that the program ran. Whether the light really blinked, only you can see.',
+  'bench.light.own':
+    'For a light you connect: its long leg goes to the pin through a resistor of 220 to 330 ohms, its short leg to GND.',
+  'bench.light.end': 'The pin always goes off at the end, also after Stop and after an error.',
+  'bench.read.title': '4. Read a pin',
+  'bench.read.kind': 'What to read',
+  'bench.read.digital': 'On or off (1 or 0)',
+  'bench.read.pullUp': 'A button between the pin and GND',
+  'bench.read.amount': 'An amount (0 to 65535)',
+  'bench.read.hint':
+    'Nothing to connect: read pin {pin} as a button and press the board’s BOOT button. It reads 1, and 0 while you press.',
+  'bench.read': 'Read',
+  'bench.read.value': 'Pin {pin} reads',
+  'bench.program.title': '5. Run a short program',
+  'bench.program.example': 'Start from an example',
+  'bench.program.blink': 'Blink the little light',
+  'bench.program.count': 'Count to 10',
+  'bench.program.fade': 'A light gets brighter and darker',
+  'bench.program.button': 'The BOOT button switches a light',
+  'bench.program.label': 'Program in MicroPython',
+  'bench.program.hint':
+    'A program here can use pins and time. It cannot open files, use Wi-Fi or Bluetooth, or restart the board. When it ends, the pins it used go off.',
+  'bench.program.run': 'Run on the board',
+  'bench.output': 'What it printed',
+  'bench.output.none': 'Nothing yet.',
+  'bench.output.cut': 'Only the last part is shown.',
+  'bench.bar.none': 'Nothing is running.',
+  'bench.bar.on': 'Pin {pin} is switched on',
+  'bench.bar.off': 'Switching pin {pin} off',
+  'bench.bar.blink': 'Blinking pin {pin}',
+  'bench.bar.read': 'Reading pin {pin}',
+  'bench.bar.program': 'Running your program',
+  'bench.stop': 'Stop',
+  'bench.restart': 'Restart the board',
+  'bench.stuck':
+    'The program did not stop, and the page could not restart the board. Press the board’s EN (or RST) button, or take its power off: the cable, and a battery if it has one.',
+  'bench.end.finished': 'The program came to its end.',
+  'bench.end.stopped': 'Stopped.',
+  'bench.end.error': 'The program ended with an error:',
+  'bench.end.notHeard':
+    'The board stopped the program by itself, because it had not heard from this page for 5 seconds. The tab may have been asleep.',
+  'bench.end.lost':
+    'The cable was pulled out, or the board went away, while a program was running.',
+  'bench.end.garbled': 'This page could not follow what the program printed, so it stopped it.',
+  'bench.end.stuck': 'The program did not stop when it was asked to.',
+  'bench.pins.none': 'It used no pins.',
+  'bench.pins.off': 'The board says that the pins it used are off.',
+  'bench.pins.restarted':
+    'So the board was restarted, which switches every pin off. After that, a program of the board’s own may have started.',
+  'bench.pins.unknown':
+    'This page cannot know whether the pins it used are off. To be sure, take the power off the board: the cable, and a battery if it has one.',
+  'bench.report.title': '6. Report',
+  'bench.report.hint':
+    'Plain text in English, to copy and send. It has no serial number, and nothing that a program printed, except the last line of an error.',
+  'bench.report.label': 'ESP32 bench report',
 } as const;
 
 /** A key of the words' tables. */
