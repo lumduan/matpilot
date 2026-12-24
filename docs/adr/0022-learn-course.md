@@ -877,7 +877,8 @@ passes fade as in the big view. It cannot be turned or zoomed, and it is silent.
 
 **It never shows the program.** The solution is made into Python and run once in the
 simulation's worker inside `src/hooks/useWatchToPass.ts`, checked to pass, then reduced to
-`playbackOnly`: poses, pushed objects and the claw's angles, frame by frame. Nothing the program
+`playbackOnly`: poses, pushed objects, the claw's angles and (since 2026-12-24) how far the drive
+wheels have turned, frame by frame. Nothing the program
 printed, nor its steps, tasks, readings or errors, reaches `src/components/learn/WatchToPass.tsx`,
 whose words and accessible names are its own. A solution that does not pass shows no panel.
 

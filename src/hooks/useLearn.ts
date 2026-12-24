@@ -144,7 +144,8 @@ function readyRobot(text: string, table: BoxTable, kind: CourseRobotKind, packed
   if (!read) throw new Error('The robot’s model could not be read.');
   const geometry = movingGeometry(read.model, read.found.frame, table, COURSE_MOVING);
   if (packed && read.robot.model) {
-    drawnModels.set(read.robot.model, { packed, frame: read.found.frame });
+    const { frame, turning } = read.found;
+    drawnModels.set(read.robot.model, { packed, frame, turning });
   }
   const ready: ReadyRobot = {
     status: 'ready',
