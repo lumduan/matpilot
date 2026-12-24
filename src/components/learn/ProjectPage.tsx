@@ -87,11 +87,11 @@ export function ProjectPage({ id }: { id: string }) {
         <section className="learn-project-part" aria-labelledby="project-real-thing">
           <h2 id="project-real-thing">{words('project.realThing')}</h2>
           <p>{shown.realThing}</p>
+          <AskAboutPlace place={{ kind: 'project', project }} />
         </section>
         <section className="learn-project-part" aria-labelledby="project-program">
           <h2 id="project-program">{words('project.program')}</h2>
           <p>{shown.program}</p>
-          <AskAboutPlace place={{ kind: 'project', project }} />
         </section>
         <section className="learn-project-part" aria-labelledby="project-need">
           <h2 id="project-need">{words('project.need')}</h2>

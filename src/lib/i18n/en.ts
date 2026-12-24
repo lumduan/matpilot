@@ -2660,8 +2660,9 @@ export const EN = {
   'askAi.thinkSample.place': 'For example: I think it is like …',
   'askAi.thinkHint': 'In your own words. You can leave it empty: then the AI asks you first.',
   'askAi.text': 'The text to copy',
-  'askAi.textHint':
-    'This is everything you will paste. The names you gave your variables and blocks are in it: take out any that say who you are.',
+  'askAi.textHint': 'This is everything you will paste.',
+  'askAi.textNames':
+    'The names you gave your variables and blocks are in it: take out any that say who you are.',
   'askAi.loading': 'Getting your program ready…',
   'askAi.copy': 'Copy',
   'askAi.copied': 'Copied. Now paste it into the AI app you chose.',

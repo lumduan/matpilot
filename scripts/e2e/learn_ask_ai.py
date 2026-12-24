@@ -133,6 +133,11 @@ def pasted(page):
     return page.eval("navigator.clipboard.readText()")
 
 
+def said_in_view(page):
+    """What became of the copy, wholly inside the dialog's window."""
+    return page.eval(f"(() => {{ const a = {T('ask-ai-copied')}.getBoundingClientRect(), b = {DIALOG}.getBoundingClientRect(); return a.height > 0 && a.top >= b.top && a.bottom <= b.bottom; }})()")
+
+
 def shot(page, name):
     page.shot().save(os.path.join(SHOTS, f"{name}.png"))
 
@@ -189,6 +194,7 @@ def before_a_run(page):
                  "Ask me one question at a time", "Do not write or show me the finished program", "Answer in English."):
         check(f"the text has: {part.splitlines()[-1]}", part in text, text)
     check("without a thought the text asks the AI to ask for it", text.endswith("(I have not written this yet. Ask me what I think first.)"))
+    check("the page says the learner's own names are in the text", "The names you gave your variables" in page.eval(f"{DIALOG}.innerText"))
     no_names(page, "1-2")
     fits(page, "1280 px")
     dialog_shots(page, "level-en-1280")
@@ -318,6 +324,8 @@ def places(page):
     open_dialog(page, button)
     text = page.eval(TEXT)
     check("a unit: its idea with an everyday example, and a quiz", "chorus" in text and "Then quiz me" in text, text)
+    check("a unit: nothing said of the learner's own names, none being in it",
+          "names you gave" not in page.eval(f"{DIALOG}.innerText"))
     check("a unit: one thing to ask, so no choice", page.eval(f"{DIALOG}.querySelector('input[type=radio]') === null"))
     no_names(page, "a unit")
     dialog_shots(page, "unit-en-1280")
@@ -361,6 +369,7 @@ def thai(page):
         dialog_shots(page, f"wrong-th-{width}{'-dark' if dark else ''}")
         page.set_value("ask-ai-think", "น่าจะไปไม่ถึงบ้าน เพราะ 100 มม. สั้นไป", "HTMLTextAreaElement")
         copy(page)
+        check(f"{name}: what is said of the copy is in view", said_in_view(page))
         check(f"{name}: copied", pasted(page) == page.eval(TEXT) and page.eval(COPIED).startswith("คัดลอกแล้ว"))
         shot(page, f"copied-th-{width}{'-dark' if dark else ''}")
         close_dialog(page)

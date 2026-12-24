@@ -45,6 +45,7 @@ function AskDialog<Id extends AskKind | 'place'>({
   thoughts,
   onThought,
   make,
+  hasProgram,
   words,
   onClose,
 }: {
@@ -57,6 +58,8 @@ function AskDialog<Id extends AskKind | 'place'>({
   readonly onThought: (id: Id, thought: string) => void;
   /** The text, or `null` while the program's words load. */
   readonly make: (id: Id, thought: string) => string | null;
+  /** The text has the learner's program in it, and so the names they gave. */
+  readonly hasProgram: boolean;
   readonly words: Words;
   readonly onClose: () => void;
 }) {
@@ -65,6 +68,11 @@ function AskDialog<Id extends AskKind | 'place'>({
   const [edited, setEdited] = useState<Readonly<Partial<Record<string, string>>>>({});
   const box = useRef<HTMLTextAreaElement>(null);
   const { result, copy, forget } = useCopyBox(box);
+  // What became of a copy is said under the buttons: brought into view on a small screen.
+  const said = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (result) said.current?.scrollIntoView({ block: 'nearest' });
+  }, [result]);
   const name = useId();
   const thought = thoughts[id] ?? '';
   const text = edited[id] ?? make(id, thought);
@@ -135,7 +143,7 @@ function AskDialog<Id extends AskKind | 'place'>({
             {words('askAi.text')}
           </label>
           <span className="field-hint" id={`${name}-hint`}>
-            {words('askAi.textHint')}
+            {words('askAi.textHint')} {hasProgram && words('askAi.textNames')}
           </span>
           <textarea
             ref={box}
@@ -183,6 +191,7 @@ function AskDialog<Id extends AskKind | 'place'>({
             {words('askAi.again')}
           </button>
           <p
+            ref={said}
             className={`ask-ai-copied${result === 'refused' ? ' ask-ai-refused' : ''}`}
             role="status"
             data-testid="ask-ai-copied"
@@ -366,6 +375,7 @@ function LevelAskDialog({
           })
         );
       }}
+      hasProgram={asked.now.length > 0}
       words={words}
       onClose={onClose}
     />
@@ -413,6 +423,7 @@ export function AskAboutPlace({ place }: { readonly place: Place }) {
               thought: mine,
             })
           }
+          hasProgram={false}
           words={words}
           onClose={() => setOpen(false)}
         />
