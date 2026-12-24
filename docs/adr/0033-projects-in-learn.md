@@ -907,7 +907,9 @@ the nearest job first is not always the quickest.
 
 ## A trial without a video: "AI wrote this. Is it right?" (proposed 2026-12-24)
 
-- Status: **Proposed**, built as a trial for the maintainer to try. Nothing here is accepted yet.
+- Status: **Proposed**, built as a trial. The maintainer tried it on 2026-12-24 and had it put on the
+  live site as a trial (“ใช้ได้ … เอาขึ้น production ได้เลย”). Whether the kind of level stays, and what
+  comes of it, is still open.
 
 **What it tries.** A new kind of level (`judge`, `src/lib/learn/ai-answer.ts`): somebody asked an AI
 for a program, and its answer is in the blocks. The child reads the blocks and answers "Is the AI's

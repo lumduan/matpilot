@@ -1,7 +1,7 @@
 # ADR 0039: AI on the device: a helper that asks, and never gives the answer
 
-- Status: **Proposed** 2026-12-24. Nothing here is built. The maintainer **agreed with the
-  direction** the same day (below); D1 to D7 ([below](#decisions-for-the-maintainer)) wait for them.
+- Status: **Accepted** 2026-12-24, D1 to D7 as recommended ([below](#decisions-for-the-maintainer)).
+  Nothing here is built yet; it starts with 26a, unit 1 only, on the dev site.
 - Date: 2026-12-24
 - Builds on:
   - [ADR 0022](0022-learn-course.md): a level's goals, checked from the run; its solution, never
@@ -13,7 +13,7 @@
   - [ADR 0029](0029-languages.md): English and Thai.
 - Meant to take the place of [ADR 0015](0015-ai-helper.md)'s helper (a provider's AI with an
   adult's key), step by step ([D](#d-the-old-ai-helper)). ADR 0015 stays in force until the
-  maintainer decides that.
+  maintainer has tried 26a and 26b and says so (D6).
 
 ## Context
 
@@ -437,7 +437,8 @@ lists what the helper tried, which a child never sees.
 
 ## Decisions for the maintainer
 
-Each can be answered with its number and a word.
+➡️ **Decided 2026-12-24: every one as recommended** (“ตามที่คุณแนะนำ”). D5 and D6 are looked at again
+once the maintainer has tried the helper. The questions stay as they were put.
 
 - **D1. The helper is made of rules and trying, on the device, as in B.** Recommended: yes. The
   direction is already agreed; this accepts the details.
