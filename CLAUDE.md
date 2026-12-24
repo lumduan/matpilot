@@ -290,7 +290,10 @@ entry in [NOTICE](NOTICE).
   - `src/lib/learn/`: the Learn course ([ADR 0022](docs/adr/0022-learn-course.md)): levels as
     data (`level.ts`, the units in `units/`, their order in `course.ts`), each level's mat drawn
     from shapes for both the colour sensor and the 3D view (`scene.ts`, `scene-picture.ts`), the
-    course robot, the example claw robot with fixed ports (`course-robot.ts`; the site serves
+    course robot, the example claw robot with fixed ports (`course-robot.ts`; a level's page reads
+    each robot from one file with its 3D drawing packed, `robot-pack.ts`, made by
+    `scripts/robot-packs.mjs` before `next dev` and `next build`: a new course robot in
+    `COURSE_ROBOTS` gets one by itself; the site serves
     `fixtures/claw-bot.ldr` at `/vendor/learn/`; unit 12's levels say `robot: 'parking'`, the
     same robot with a distance sensor at its back on F, `fixtures/claw-bot-parking.ldr`, which
     `parking-build.test.ts` keeps equal to claw-bot.ldr plus its last step; project 2's say

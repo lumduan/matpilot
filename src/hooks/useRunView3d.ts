@@ -18,12 +18,12 @@ import { view3dFailure, type View3dFailure } from '@/lib/ldraw/view-error';
 import type { Scene, Zone } from '@/lib/learn/scene';
 import { visitedPicture } from '@/lib/learn/scene-picture';
 import { solidsOfMat, type Mat } from '@/lib/mats/mat';
-import type { RobotProfile } from '@/lib/robots/profile';
+import type { RobotModel, RobotProfile } from '@/lib/robots/profile';
 import { footprint } from '@/lib/robots/shape';
 import type { Frame } from '@/lib/sim/engine';
 import { ghostAt, navTrace } from '@/lib/sim/nav-trace';
 import type { SimResult } from '@/lib/sim/runner';
-import { fetchShape, loadShapes } from './useModelView3d';
+import { drawnModels, fetchShape, loadShapes, type DrawnModel } from './useModelView3d';
 import { poseAt } from './useMatRun';
 
 /**
@@ -98,13 +98,44 @@ function objectsAt(frames: readonly Frame[], t: number) {
   return frames[low]!.objects ?? null;
 }
 
+/** Loads what draws a run as the page opens, not only once its robot has loaded. */
+export function useRunViewSoon() {
+  useEffect(() => {
+    import('@/lib/ldraw/view3d')
+      .then(({ loadRunParts }) => loadRunParts())
+      .catch(() => {
+        // The view asks for them again, and says so when they do not come.
+      });
+  }, []);
+}
+
+/** The robot's model ready to draw: as it came, or packed here; `null` when it cannot be. */
+async function drawnModel(
+  model: RobotModel,
+  boxes: BoxTable | null | undefined,
+): Promise<DrawnModel | null> {
+  const ready = drawnModels.get(model);
+  if (ready) return ready;
+  if (!boxes) return null;
+  const read = readLdraw(model.text, model.fileName);
+  if (!read.ok) return null;
+  const found = robotFromModel(read.model, boxes, { turned: model.turned });
+  if (!found.ok) return null;
+  const shapes = await loadShapes();
+  const { text } = await packModel(model.text, model.fileName, shapes, boxes, fetchShape);
+  return { packed: text, frame: found.robot.frame };
+}
+
 export function useRunView3d(
   on: boolean,
   result: SimResult | null,
   mat: Mat | null,
   robot: RobotProfile | null,
   picture: ImageBitmap | null,
-  /** The parts' sizes for its LEGO model; `undefined` while they load, `null`: none. */
+  /**
+   * The parts' sizes for its LEGO model; `undefined` while they load, `null`: none. A model that
+   * came packed (`drawnModels`) needs none.
+   */
   boxes: BoxTable | null | undefined,
   time: number,
   /** A Learn level's view (ADR 0022): the whole mat, its parcels' colours and its town. */
@@ -131,7 +162,8 @@ export function useRunView3d(
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const viewRef = useRef<RunView | null>(null);
   const [state, setState] = useState<RunView3dState>({ status: 'off' });
-  const waitsForBoxes = Boolean(robot?.model) && boxes === undefined;
+  const waitsForBoxes =
+    boxes === undefined && Boolean(robot?.model && !drawnModels.has(robot.model));
   // Where the robot thought it was, when its program keeps track (ADR 0027, D5).
   const trace = useMemo(() => (result ? navTrace(result.events) : null), [result]);
 
@@ -145,19 +177,8 @@ export function useRunView3d(
       const [{ createRunView }, model] = await Promise.all([
         import('@/lib/ldraw/view3d'),
         (async () => {
-          if (!robot.model || !boxes) return null;
-          const read = readLdraw(robot.model.text, robot.model.fileName);
-          if (!read.ok) return null;
-          const found = robotFromModel(read.model, boxes, { turned: robot.model.turned });
-          if (!found.ok) return null;
-          const shapes = await loadShapes();
-          const packed = await packModel(
-            robot.model.text,
-            robot.model.fileName,
-            shapes,
-            boxes,
-            fetchShape,
-          );
+          const drawn = robot.model ? await drawnModel(robot.model, boxes) : null;
+          if (!drawn) return null;
           // The moving parts, in the order of the run's angles, each with its axis.
           const moving = (result.physics?.moving ?? []).map((part) => ({
             name: part.name,
@@ -166,7 +187,7 @@ export function useRunView3d(
                 (each) => each.submodel.trim().toLowerCase() === part.name.trim().toLowerCase(),
               )?.axis ?? ('y' as const),
           }));
-          return { packed: packed.text, frame: found.robot.frame, moving };
+          return { ...drawn, moving };
         })().catch(() => null),
       ]);
       if (!live) return;

@@ -34,9 +34,11 @@ export function loadBoxTable(): Promise<BoxTable> {
   return loaded;
 }
 
-export function useLdrawBoxes(): BoxTableState {
+/** The parts' sizes on the page, loading or loaded; never asked for while `wanted` is false. */
+export function useLdrawBoxes(wanted = true): BoxTableState {
   const [state, setState] = useState<BoxTableState>({ status: 'loading' });
   useEffect(() => {
+    if (!wanted) return;
     let live = true;
     loadBoxTable().then(
       (table) => live && setState({ status: 'ready', table }),
@@ -50,6 +52,6 @@ export function useLdrawBoxes(): BoxTableState {
     return () => {
       live = false;
     };
-  }, []);
+  }, [wanted]);
   return state;
 }

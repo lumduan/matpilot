@@ -22,6 +22,7 @@ import {
 import { levelTrials, type Level, type Trial } from '@/lib/learn/level';
 import { isProved, withoutProof, type OwnLevel } from '@/lib/learn/own-level';
 import { programShape, type WorkspaceState } from '@/lib/learn/program';
+import { readRobotPack, robotPackUrl } from '@/lib/learn/robot-pack';
 import type { Said } from '@/lib/learn/said';
 import { progressKey } from '@/lib/learn/learners';
 import {
@@ -51,6 +52,7 @@ import { keepText } from '@/lib/storage/keep';
 import { downloadBlob, downloadTextFile } from './downloadFile';
 import { useLearners } from './useLearners';
 import { loadBoxTable } from './useLdrawBoxes';
+import { drawnModels } from './useModelView3d';
 
 /**
  * The Learn course on the page (ADR 0022): the child's progress in this browser, the course robot
@@ -135,31 +137,52 @@ type ReadyRobot = Extract<CourseRobotState, { status: 'ready' }>;
 /** The course robots, loading or loaded; one forgotten when it failed, so a later page tries again. */
 const robotLoads = new Map<CourseRobotKind, Promise<ReadyRobot>>();
 
+/** A course robot read from its model's text, with the sizes of (at least) its parts. */
+function readyRobot(text: string, table: BoxTable, kind: CourseRobotKind, packed?: string) {
+  const read = readCourseRobot(text, table, kind);
+  if (!read) throw new Error('The robot’s model could not be read.');
+  const geometry = movingGeometry(read.model, read.found.frame, table, COURSE_MOVING);
+  if (packed && read.robot.model) {
+    drawnModels.set(read.robot.model, { packed, frame: read.found.frame });
+  }
+  const ready: ReadyRobot = {
+    status: 'ready',
+    robot: read.robot,
+    table,
+    parts: { moving: geometry.parts, body: geometry.body },
+  };
+  return ready;
+}
+
+/** A course robot from its one file (src/lib/learn/robot-pack.ts), its 3D drawing with it. */
+async function robotFromPack(kind: CourseRobotKind): Promise<ReadyRobot> {
+  const response = await fetch(robotPackUrl(kind));
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const pack = readRobotPack(await response.json(), kind);
+  if (!pack) throw new Error('not this robot’s pack');
+  return readyRobot(pack.text, pack.table, kind, pack.packed);
+}
+
+/** A course robot from its model's own file and every part's size; its 3D view then packs it. */
+async function robotFromModelFile(kind: CourseRobotKind): Promise<ReadyRobot> {
+  const [table, text] = await Promise.all([
+    loadBoxTable(),
+    fetch(COURSE_ROBOTS[kind].url).then((response) => {
+      if (!response.ok) throw new Error(`The robot's model did not load (${response.status}).`);
+      return response.text();
+    }),
+  ]);
+  return readyRobot(text, table, kind);
+}
+
 /**
- * A course robot (the claw robot, or unit 12's with the parking sensor), from its model and the
- * LEGO parts' sizes, loaded once for every page.
+ * A course robot (the claw robot, unit 12's with the parking sensor, or project 2's), loaded once
+ * for every page: from its one file, or file by file when that one does not load.
  */
 export function loadCourseRobot(kind: CourseRobotKind = 'claw'): Promise<ReadyRobot> {
   const known = robotLoads.get(kind);
   if (known) return known;
-  const load = (async (): Promise<ReadyRobot> => {
-    const [table, text] = await Promise.all([
-      loadBoxTable(),
-      fetch(COURSE_ROBOTS[kind].url).then((response) => {
-        if (!response.ok) throw new Error(`The robot's model did not load (${response.status}).`);
-        return response.text();
-      }),
-    ]);
-    const read = readCourseRobot(text, table, kind);
-    if (!read) throw new Error('The robot’s model could not be read.');
-    const geometry = movingGeometry(read.model, read.found.frame, table, COURSE_MOVING);
-    return {
-      status: 'ready',
-      robot: read.robot,
-      table,
-      parts: { moving: geometry.parts, body: geometry.body },
-    };
-  })();
+  const load = robotFromPack(kind).catch(() => robotFromModelFile(kind));
   robotLoads.set(kind, load);
   load.catch(() => {
     robotLoads.delete(kind);

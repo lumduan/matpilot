@@ -79,7 +79,14 @@ They also asked for an emphasis on code through problem solving, "เช่น �
     building guide; its ports are unchanged (ADR 0020, "The example robot from the SPIKE Prime
     set").
   - The site serves the same file at `/vendor/learn/claw-bot.ldr` (copied by
-    `scripts/vendor-assets.mjs`). The course and the tests read one file.
+    `scripts/vendor-assets.mjs`). The course and the tests read one file. ➡️ Since 2026-12-23
+    (a review of 2026-12-14, P1) a level's page reads each course robot from one file made of it
+    when the site is built, `/vendor/learn/claw-bot.pack.json`: the model, its own parts' sizes
+    and its 3D drawing already packed (`src/lib/learn/robot-pack.ts`, `scripts/robot-packs.mjs`).
+    Before, the page asked for the model, every part's size, and 262 LDraw part files one by one.
+    It is the same robot and the same drawing, which `robot-pack.test.ts` checks; when the one
+    file does not load, the page goes file by file as before. The `.ldr` files stay where they
+    were, to download, and so does the parts library, for every other model.
 - **D6. Problem solving, deliveries, and the 3D view.**
   - Levels are small problems in Parcel Town: reach a house, back into the garage, push a parcel
     home, go round a flower bed, fix a wrong turn, say where a program will stop.
