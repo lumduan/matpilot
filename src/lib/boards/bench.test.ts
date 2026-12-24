@@ -211,7 +211,7 @@ describe('a board that is not MicroPython', () => {
   it('leaves its own words out of the report, and counts them', async () => {
     const { bench } = await connected({
       kind: 'other',
-      bootText: `${BOOT}wifi: connected to My Home, 192.168.0.7, mac 24:6f:28:aa:bb:cc\r\n`,
+      bootText: `${BOOT}wifi: connected to My Home, 192.0.2.7, mac 00:00:5e:00:53:01\r\n`,
     });
     expect(bench.getState().other!.seen).toContain('My Home');
     const text = report(bench);
@@ -219,7 +219,7 @@ describe('a board that is not MicroPython', () => {
     expect(text).toContain('rst:0x1 (POWERON_RESET)');
     expect(text).toContain('Silicon Labs CP210x (10c4:ea60)');
     expect(text).toContain('(and 1 other lines, left out of this report)');
-    expect(text).not.toMatch(/My Home|192\.168|24:6f/);
+    expect(text).not.toMatch(/My Home|192\.0\.2|00:00:5e/);
   });
 });
 
