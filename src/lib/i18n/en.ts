@@ -3333,6 +3333,109 @@ export const EN = {
   'judge.settled.caught': 'You said No, and you judged right. The blocks are yours now.',
   'judge.settled.fooled': 'You said Yes, but the AI was wrong. The blocks are yours now.',
   'judge.settled.trusted': 'You said Yes, and you judged right. The blocks are yours now.',
+
+  // --- The thinking helper (ADR 0039, src/lib/learn/coach/) ------------------------------------
+  'coach.name': 'Thinking helper',
+  'coach.ask': 'Help me think',
+  'coach.what': 'What is the thinking helper?',
+  'coach.what.1':
+    'I am a program on this device. I do not use the internet, and I send nothing anywhere.',
+  'coach.what.2':
+    'I try small changes to your program on the pretend mat, and I choose my questions by rules that people wrote. I do not chat, and I have not learned from data.',
+  'coach.what.3':
+    'I can be wrong. If you see it differently, try it: the robot shows who is right.',
+  'coach.off.noRun':
+    'Press Run first. If the robot does not do what you had in mind, you can ask me.',
+  'coach.off.playing': 'The robot is still driving. Wait until it stops.',
+  'coach.off.passed': 'Your last run passed, so there is nothing to look for.',
+  'coach.off.changed': 'You changed the program. Press Run first, to see what it does now.',
+  'coach.off.empty': 'Your program has no blocks yet. Put one in, then press Run.',
+  'coach.you': 'You:',
+  'coach.show': 'Show me on the mat',
+  'coach.close': 'Close',
+  // Its sentences. A slot is a block's number ({n}) or the block's own words ({block}), nothing else.
+  'coach.say.first': 'First: from which block did the robot stop doing what you had in mind?',
+  'coach.say.trying': 'Thank you. I am still trying things out. Wait a moment.',
+  'coach.say.same': 'That is where I would look too.',
+  'coach.say.other':
+    'All right. From what I tried, I would look at block {n} first. Then you decide which of us is right.',
+  'coach.say.together': 'That is fine. Let us look together.',
+  'coach.say.sideBefore':
+    'Look at the robot on the mat. It is about to do block {n}. For the robot, where is the next place it has to reach?',
+  'coach.say.sideAfter':
+    'Look at the robot on the mat. It has just done block {n}. For the robot, where is the next place it has to reach?',
+  'coach.say.reach':
+    'Look at the robot on the mat. It has just done block {n}. How far did it get, compared with the next place it has to reach?',
+  'coach.say.yes': 'Yes, that is how it is on the mat. Now read block {n} again.',
+  'coach.say.lookSide': 'Look at the robot again. You can tilt your head the way it faces.',
+  'coach.say.lookReach':
+    'Look at the robot again. Which way did it drive, and is the place still ahead of it?',
+  'coach.say.idea.turn':
+    'Something to think about: left and right belong to the robot, not to you looking at the mat. When the robot turns, its left and right turn with it.',
+  'coach.say.idea.angle':
+    'Something to think about: the number in a turn block says how much the robot turns, not how far it goes.',
+  'coach.say.idea.direction':
+    'Something to think about: forward and backward count from the robot’s nose, not from you looking at the mat.',
+  'coach.say.idea.distance':
+    'Something to think about: a distance is counted from where the robot is when the block starts.',
+  'coach.say.idea.order':
+    'Something to think about: the robot does one block at a time, from top to bottom. The same blocks in another order end in another place.',
+  'coach.say.idea.choice':
+    'Something to think about: the small menu on a block says what its number means. The same number can be a little or a lot.',
+  'coach.say.idea.extra':
+    'Something to think about: every block has a job. Ask each one: what do you help with?',
+  'coach.say.idea.missing':
+    'Something to think about: the robot does only what a block tells it. It never adds a step by itself.',
+  'coach.say.like.turn':
+    'It is like this: a friend walks towards you. On which side of you is their right hand? Stand up and try it.',
+  'coach.say.like.angle':
+    'It is like this: in a quarter of an hour, the long hand of a clock goes a quarter of the way round. The hand turns, but the clock does not go anywhere.',
+  'coach.say.like.direction':
+    'It is like this: a shopping trolley stands with its nose against a shelf. To get it out, you first have to see which way it points.',
+  'coach.say.like.distance':
+    'It is like this: you measure a pencil with a ruler. If the pencil does not start at zero, the number at its other end is not its length.',
+  'coach.say.like.order':
+    'It is like this: socks and shoes. The same two things in the other order do not end the same way.',
+  'coach.say.like.choice':
+    'It is like this: a friend says “wait two”. Two minutes, or two hours? You have to ask.',
+  'coach.say.like.extra':
+    'It is like this: there is salt in the soup already. Put it in again, and the soup is not the same.',
+  'coach.say.like.missing':
+    'It is like this: you tell a friend how to make a sandwich and leave out one step. What happens if they do exactly what you said?',
+  'coach.say.end':
+    'That is all I can help with. The rest is yours: change one thing, say what you expect, then press Run.',
+  'coach.say.lost':
+    'I tried one small change at a time, and I do not know where to look. There may be more than one thing. Make it smaller: what does the robot have to do first?',
+  'coach.say.lostTwo':
+    'I tried one small change at a time, and I do not know where to look. There may be more than one thing. Make it smaller: do the first two blocks end where you had in mind?',
+  'coach.say.lostOne':
+    'I tried one small change at a time, and I do not know where to look. There may be more than one thing. Make it smaller: does the first block end where you had in mind?',
+  'coach.say.free': 'Good. You decide. Try your own idea, and let the robot show whether it works.',
+  'coach.say.yours': 'Good. Change one thing, say what you expect, then press Run.',
+  'coach.say.changed': 'You changed the program. Say what you expect, then press Run.',
+  // What the child can answer.
+  'coach.answer.block': 'Block {n}: {block}',
+  'coach.answer.unsure': 'Not sure yet',
+  'coach.answer.ahead': 'In front of it',
+  'coach.answer.left': 'On its left',
+  'coach.answer.right': 'On its right',
+  'coach.answer.behind': 'Behind it',
+  'coach.answer.here': 'It is there already',
+  'coach.answer.short': 'Not far enough',
+  'coach.answer.level': 'Just right',
+  'coach.answer.past': 'Too far',
+  'coach.answer.more': 'Help me think a bit more',
+  'coach.answer.differ': 'I see it differently',
+  'coach.answer.got': 'I know. Let me change it',
+  // Before the next run, and after a pass.
+  'coach.expect.ask': 'Before you press Run, what do you expect: will it pass this time?',
+  'coach.expect.yes': 'Yes, it will',
+  'coach.expect.no': 'Not yet',
+  'coach.expect.right': 'That is what you expected.',
+  'coach.expect.wrong': 'That is not what you expected. Where was it different?',
+  'coach.why.ask': 'It works, and you found it yourself. What did you change, and why did it work?',
+  'coach.why.hint': 'Write it in your own words. It stays on this device, with your progress.',
+  'coach.why.kept': 'What you wrote when you passed this level',
 } as const;
 
 /** A key of the words' tables. */

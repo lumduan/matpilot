@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FIRST_LEARNER, MAX_LEARNERS, onlyLearner, type Learners } from '../learn/learners';
 import { newOwnLevel } from '../learn/own-level';
-import { NO_PROGRESS, readProgress, type Progress } from '../learn/progress';
+import { NO_PROGRESS, readProgress, withReason, type Progress } from '../learn/progress';
 import type { Mat } from '../mats/mat';
 import type { PathItem } from '../mats/path';
 import { newRobot } from '../robots/profile';
@@ -83,6 +83,13 @@ describe('the backup of everything (ADR 0031, D5)', () => {
     const saved = { ...everything(), robots: [claw] };
     const parsed = parseBackupFile(backupFileText(saved));
     expect(parsed.ok && parsed.backup.robots).toEqual([claw]);
+  });
+
+  it('keeps what a learner wrote about why a program works (ADR 0039)', () => {
+    const ann = learner(FIRST_LEARNER, 'Ann', 'moves-3');
+    const told = { ...ann, progress: withReason(ann.progress, 'moves-3', 'It turns first.') };
+    const parsed = parseBackupFile(backupFileText({ ...everything(), learners: [told] }));
+    expect(parsed.ok && parsed.backup.learners).toEqual([told]);
   });
 
   it('is named for the day, and for the learner when it holds one', () => {

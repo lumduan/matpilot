@@ -4,6 +4,7 @@ import { colourIs, followBetweenUntil, moveUntil } from './blocks';
 import { keptProgram, swapColourPorts } from './old-ports';
 import { programWorkspace } from './program';
 import {
+  MAX_REASON_LENGTH,
   NO_PROGRESS,
   PROGRESS_FILE_NAME,
   levelProgress,
@@ -20,6 +21,7 @@ import {
   withPass,
   withPlayed,
   withProgram,
+  withReason,
   withWatch,
   type Progress,
 } from './progress';
@@ -321,5 +323,46 @@ describe('Watch how to pass on a level (./watch.ts)', () => {
     expect(levelProgress(merged, 'claw-3').watch).toBe('open');
     const read = parseProgressFile(progressFileText(merged, '2026-12-17T00:00:00Z'));
     expect(read.ok && levelProgress(read.progress, 'moves-10').watch).toBe('closed');
+  });
+});
+
+describe('why the program works, in the learner’s own words (ADR 0039)', () => {
+  const told = withReason(
+    withPass(NO_PROGRESS, 'moves-3', 3, 2),
+    'moves-3',
+    'It turns left first.',
+  );
+
+  it('is kept with the level beside its stars, read back, and taken away when emptied', () => {
+    expect(levelProgress(told, 'moves-3')).toMatchObject({
+      passed: true,
+      stars: 3,
+      reason: 'It turns left first.',
+    });
+    expect(withReason(told, 'moves-3', 'It turns left first.')).toBe(told);
+    expect(readProgress(JSON.parse(JSON.stringify(told)))).toEqual(told);
+    expect(levelProgress(withReason(told, 'moves-3', ''), 'moves-3')).not.toHaveProperty('reason');
+    expect(withReason(NO_PROGRESS, 'moves-3', '')).toBe(NO_PROGRESS);
+    const odd = readProgress({ levels: { 'moves-3': { passed: true, reason: { a: 1 } } } });
+    expect(levelProgress(odd, 'moves-3')).not.toHaveProperty('reason');
+  });
+
+  it('has a longest length, typed or from a file', () => {
+    const long = 'because '.repeat(100);
+    expect(levelProgress(withReason(told, 'moves-3', long), 'moves-3').reason).toHaveLength(
+      MAX_REASON_LENGTH,
+    );
+    const file = readProgress({ levels: { 'moves-3': { passed: true, reason: long } } });
+    expect(levelProgress(file, 'moves-3').reason).toHaveLength(MAX_REASON_LENGTH);
+  });
+
+  it('survives a pass, a merge and the progress file: this browser’s first, else the file’s', () => {
+    expect(levelProgress(withPass(told, 'moves-3', 3, 2), 'moves-3').reason).toBeDefined();
+    const theirs = withReason(withReason(NO_PROGRESS, 'moves-3', 'x'), 'moves-5', 'y');
+    const merged = mergeProgress(told, theirs);
+    expect(levelProgress(merged, 'moves-3').reason).toBe('It turns left first.');
+    expect(levelProgress(merged, 'moves-5').reason).toBe('y');
+    const read = parseProgressFile(progressFileText(merged, '2026-12-24T00:00:00Z'));
+    expect(read.ok && levelProgress(read.progress, 'moves-3').reason).toBe('It turns left first.');
   });
 });
