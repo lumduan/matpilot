@@ -39,6 +39,9 @@ describe('levelIdea', () => {
     expect(levelIdea(byId('crossing-1'))).toBe('messages');
     expect(levelIdea(byId('crossing-2'))).toBe('messages');
     expect(levelIdea(byId('crossing-4'))).toBe('messages');
+    // Project 6, a trial: an AI's program to read, right or wrong.
+    expect(levelIdea(byId('ai-answer-1'))).toBe('read the blocks');
+    expect(levelIdea(byId('ai-answer-2'))).toBe('read the blocks');
   });
 });
 

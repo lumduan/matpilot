@@ -21,7 +21,7 @@
 import { fileLineName, ldrawLines, type LdrawModel, type Mat3, type Vec3 } from './model';
 import type { MovingPart } from './moving';
 import { loaderName } from './pack';
-import { knownPart } from './parts';
+import { knownPart, TURNING_HUB } from './parts';
 import { STUDIO_NAMES } from './studio';
 
 /** An LDraw file's lines, by the name a file places it with; null when it is not at hand. */
@@ -89,9 +89,6 @@ const ROUND_HOLE: Readonly<Record<string, number>> = {
 };
 /** Primitives that are surfaces, not holes: not followed. */
 const SURFACE = /^(npeghol|peghole\d|[1-9]+-[0-9]+|rect|box|edge|ring|disc|ndis|cyl|con\d)/;
-/** An angular motor's turning hub (./parts.ts). */
-const TURNING_HUB = /^u9363|^u9534/;
-
 /** Axles by their half length (LDU); pins too. */
 const AXLES: Readonly<Record<string, number>> = {
   '3704': 20,

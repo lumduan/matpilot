@@ -83,6 +83,9 @@ export type KnownPart =
       readonly axis: Vec3;
     };
 
+/** The names of the angular motors' turning hubs, the part of a motor that turns (above). */
+export const TURNING_HUB = /^u9363|^u9534/;
+
 const shaft = { point: [0, -50, 0], direction: [0, -1, 0] } as const;
 const ahead = (z: number) => ({ point: [0, 0, z], direction: [0, 0, -1] }) as const;
 

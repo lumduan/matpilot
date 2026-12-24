@@ -122,6 +122,33 @@ export default function GrownUpsDocs() {
         />
       </section>
 
+      <section className="doc-section" aria-labelledby="own-ai-title">
+        <h2 id="own-ai-title">Asking an AI of your own</h2>
+        <p>
+          In Learn, <strong>Ask your own AI</strong> writes a question for a child to copy into an
+          AI app: about a level, about a run that did not pass, or about a whole unit or project.{' '}
+          {PROJECT_NAME} sends nothing and connects to no AI. The child, or you, chooses the app and
+          pastes the text.
+        </p>
+        <ul className="doc-notes">
+          <li>
+            The box shows all of the text, and it can be changed before it is copied. It holds the
+            level, the robot, the child’s program and what the run did. A name typed into a variable
+            or a block of your own is in it too, so read it together.
+          </li>
+          <li>
+            It asks the AI to be a tutor: one question at a time, small hints, and never the
+            finished program. The level’s answer is not in the text. An AI may not keep to this.
+          </li>
+          <li>The child is asked to write first what they think. That is where the learning is.</li>
+          <li>
+            Many AI apps have an age limit: check the app’s rules, and sit beside a younger child.
+            No name, school or photo belongs in the text.
+          </li>
+          <li>An AI can be wrong. The robot has the last word: try the idea in the level.</li>
+        </ul>
+      </section>
+
       <section className="doc-section" aria-labelledby="offline-title">
         <h2 id="offline-title">Without the internet</h2>
         <p>

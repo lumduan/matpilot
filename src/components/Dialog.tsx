@@ -29,6 +29,8 @@ export function Dialog({
   const words = useWords();
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  /** Where the pointer went down: words selected in a text box may end outside the dialog. */
+  const pressed = useRef<EventTarget | null>(null);
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
@@ -51,9 +53,14 @@ export function Dialog({
       className="dialog"
       aria-labelledby={titleId}
       onClose={onClose}
+      onPointerDown={(event) => {
+        pressed.current = event.target;
+      }}
       onClick={(event) => {
         // A click on the backdrop lands on the <dialog> itself, outside its content.
-        if (event.target === event.currentTarget) event.currentTarget.close();
+        if (event.target === event.currentTarget && pressed.current === event.currentTarget) {
+          event.currentTarget.close();
+        }
       }}
       data-testid={testId}
     >

@@ -660,6 +660,10 @@ The choices made while building it are in ADR 0020, "Step 13a, built"; checks 18
 mat's own picture, with the walls, the objects (the pushed ones moving), and the robot as its
 LEGO model (or a box), the camera following it.
 
+**2026-12-24, asked for by the maintainer: the wheels turn.** In every 3D view of a run each drive
+wheel turns as its motor did in the simulation, one turn for π × its diameter, forward, back and
+opposite ways on the spot (ADR 0020, "The wheels turn as the robot drives").
+
 ### 14 · Knowing where the robot is (ADR 0021 accepted 2026-11-30; built 2026-11-30)
 
 Asked for on 2026-11-30: the Path tab should have what competition robots use to find their place
@@ -906,6 +910,16 @@ with SPIKE Prime. Season 1 has six episodes; the pilot is "Staying in the lane".
 - Found in the code while writing them: a link from a course-like page to a video needs no change
   to ADR 0023 (only made levels are held to MatPilot's own pages), and the plan's robot, one
   colour sensor at the front middle, is not one of the course's robots (ADR 0033 D6).
+
+**2026-12-24, two things about AI, both tried by the maintainer and put on the live site** (“ใช้ได้
+… เอาขึ้น production ได้เลย”). Nothing here connects to an AI:
+
+- **Ask your own AI:** under a level's hints, on a unit's row and on a project's page, a text the
+  learner copies into an AI app of their own choice. It asks the AI for questions and small hints,
+  never the answer (`src/lib/learn/ask-ai/`).
+- **“AI wrote this. Is it right?”**, a trial of a new kind of level (`judge`, ADR 0033, “A trial
+  without a video”): two levels, on the map after the video series' projects. Still open: whether
+  the kind stays.
 
 ### 21 · Supporting MatPilot (ADR 0035 accepted 2026-12-16)
 

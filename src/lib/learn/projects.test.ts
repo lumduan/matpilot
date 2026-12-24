@@ -42,8 +42,10 @@ describe('Projects in Learn (ADR 0033)', () => {
       expect(UNITS.map((unit) => unit.id)).not.toContain(project.id);
       expect(findLevel(project.id)).toBeNull();
       for (const level of project.levels) expect(level.unit, level.id).toBe(project.id);
-      // It ends with a guide for the real robot (D7), and uses one of the course's robots (D6).
-      expect(project.levels.at(-1)!.kind, project.id).toBe('guide');
+      // It goes with a video (D1) and ends with a guide for the real robot (D7), unless it is a
+      // trial of a new kind of level; it uses one of the course's robots (D6).
+      expect(project.video === undefined, project.id).toBe(project.trial === true);
+      if (!project.trial) expect(project.levels.at(-1)!.kind, project.id).toBe('guide');
       for (const level of project.levels) {
         expect(Object.keys(COURSE_ROBOTS), level.id).toContain(level.robot ?? 'claw');
       }
@@ -64,6 +66,12 @@ describe('Projects in Learn (ADR 0033)', () => {
     expect(placeNumber({ ...moves, id: 'own-abc123' })).toBeNull();
     expect(projectById('lane-keeping')?.title).toBe('Staying in the lane');
     expect(projectById('nothing')).toBeNull();
+  });
+
+  it('has its trial after the video series, so that no episode’s number moves', () => {
+    const trials = PROJECTS.map((project) => project.trial === true);
+    expect(trials.indexOf(true)).toBe(PROJECTS.length - 1);
+    expect(placeNumber(findLevel('ai-answer-2')!)).toBe('P6-2');
   });
 
   it('goes on to the next level in the same place, never from the course into a project', () => {

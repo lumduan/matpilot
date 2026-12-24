@@ -26,11 +26,13 @@ import { hexColour, townProps } from './town-props';
 
 /**
  * Whether a level shows the panel. Not a guide (unit 0: no run), not a predict level (the run is
- * the answer the child must predict), and not a level made on the page (ADR 0023: not in this
- * prototype). Every other level of the course and the projects carries a solution.
+ * the answer the child must predict) or a judge level (it would tell whether the AI was right),
+ * and not a level made on the page (ADR 0023: not in this prototype). Every other level of the
+ * course and the projects carries a solution.
  */
 export function showsHowToPass(level: Level): boolean {
   if (level.kind === 'guide' || level.kind === 'predict' || level.prediction) return false;
+  if (level.kind === 'judge') return false;
   if (level.unit === 'own') return false;
   return level.solution.length > 0;
 }
@@ -76,8 +78,8 @@ export function passPrograms(level: Level): {
 export const passTrial = (level: Level): Trial => levelTrials(level)[0]!;
 
 /**
- * A run for playback only: the robot's pose, the pushed objects and the moving parts, frame by
- * frame, and the objects the run moves. Everything else a run carries (what the program printed,
+ * A run for playback only: the robot's pose, the pushed objects, the moving parts and the wheels,
+ * frame by frame, and the objects the run moves. Everything else a run carries (what the program printed,
  * its steps, its tasks, its readings, its errors) is left out, so nothing of the program can
  * reach the panel.
  */
@@ -87,6 +89,7 @@ export function playbackOnly(result: SimResult): SimResult {
     pose: { xMm: frame.pose.xMm, yMm: frame.pose.yMm, headingDeg: frame.pose.headingDeg },
     ...(frame.objects ? { objects: frame.objects } : {}),
     ...(frame.parts ? { parts: frame.parts } : {}),
+    ...(frame.wheels ? { wheels: frame.wheels } : {}),
   }));
   return {
     frames,

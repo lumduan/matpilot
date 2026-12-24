@@ -272,7 +272,13 @@ entry in [NOTICE](NOTICE).
     again puts it back; `scripts/e2e/learn_camera.py`) and the Robots dialog's (`model-camera.ts`,
     asked for the same day: the middle of the view stays inside the model's box, neither too near
     nor too far, all the way round, the underside too; "Put the view back";
-    `scripts/e2e/robots_camera.py`). The size table, the shapes subset
+    `scripts/e2e/robots_camera.py`). In a run's 3D view the drive wheels turn as their motors did
+    (the maintainer's ask of 2026-12-24, ADR 0020, "The wheels turn as the robot drives"): the
+    engine keeps each wheel's own turn in every frame (`Frame.wheels`, read at a moment by
+    `wheelsAt` in `src/lib/sim/wheels.ts`: never add an angle up while a run plays),
+    `robot-from-model.ts` says which parts turn with a wheel (`turning`), and `gatherWheels` puts
+    them in a group of their own before `mergeStill` joins the rest; `scripts/e2e/run_wheels.py`.
+    The size table, the shapes subset
     (`library/`, `shapes.json`), the colours and the library's licence files are in
     `third_party/ldraw/`, made by
     `scripts/ldraw-library.mjs` from a pinned LDraw release and served from `/vendor/ldraw/`: never
@@ -298,7 +304,7 @@ entry in [NOTICE](NOTICE).
     (`src/hooks/useWatchToPass.ts`, after the page's editor has loaded, kept per level for the
     page) and played in a small run view, looping (`src/components/learn/WatchToPass.tsx`, through
     `useRunView3d`): **never the program**, only the run's playback (`playbackOnly`: poses, pushed
-    objects, the claw), and its words and names are its own (`WatchToPass.test.ts` draws it for
+    objects, the claw, the wheels), and its words and names are its own (`WatchToPass.test.ts` draws it for
     every level). A level opens with its button; a run that does not pass shows it, and it stays
     shown on that level (`LevelProgress.watch`, in the learner's progress) until put away; a
     competition table (`watchAfterFailOnly`) has no button before such a run (a challenge has one,
@@ -342,6 +348,20 @@ entry in [NOTICE](NOTICE).
     level also means retaking the README's infographic (`readme_pictures.py --only infographic`,
     which counts the levels on the built site) and changing the README's counts:
     `readme-numbers.test.ts` fails, naming which number moved, until both agree with the course.
+    **Ask your own AI** (the maintainer's ask of 2026-12-24; `ask-ai/`): under a level's hints, on a
+    unit's row and on a project's page, a text to copy to an AI app of the learner's own choice; the
+    site connects to nothing. `prompt.ts` makes it from the level's data, the program in the words on
+    its blocks (`outline.ts`, which imports Blockly: loaded only then) and a run that did not pass
+    (`run.ts`), at most 4,000 characters; its words are `askAi.*` in `en.ts` and `th.ts`, the
+    instructions to the AI `askAi.p.how.*`. **Never the answer:** `prompt.test.ts` makes every
+    level's texts with the solution and hints made to throw when read. **A new unit or project needs
+    its sentence, `askAi.idea.<id>`, in both tables.** `src/components/learn/AskYourOwnAi.tsx`,
+    `src/hooks/useAskAi.ts`, `scripts/e2e/learn_ask_ai.py`.
+    **A judge level** (`kind: 'judge'`, `Level.aiAnswer`; a trial, ADR 0033) asks whether an AI's
+    program is right before Run (`ai-answer.ts`, `useJudgement`, `JudgeAnswer.tsx`): its answer is
+    written beforehand, never fetched; every judge level has the same goal and first hint, and
+    `ai-answer.test.ts` wants both right and wrong answers among them. `Project.trial` frees a
+    project from the video and the guide only.
     **Every level needs a solution:** `levels.test.ts` runs it
     through the generator and the simulation and fails if it does not pass in the level's best
     number of blocks, or uses a block the level does not offer. A level with other versions of its

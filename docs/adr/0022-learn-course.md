@@ -116,6 +116,8 @@ They also asked for an emphasis on code through problem solving, "เช่น �
   - its goals, its best number of blocks, hints shown one at a time, and a solution.
 - **Its kinds.** build, fix (the program has a mistake), predict (choose where the robot will
   stop, then run it), and challenge.
+- **A trial, 2026-12-24: judge** (ADR 0033, “A trial without a video”): an AI's answer to read and
+  judge before Run.
 - **Versions of the mat (added with unit 3).** A level may have more than one version of its
   mat, each with its own goals: the red line nearer or further, the card blue or green. The
   program runs on every version and passes only when it passes them all, as a WRO mat changes
@@ -837,7 +839,8 @@ passes fade as in the big view. It cannot be turned or zoomed, and it is silent.
 
 **It never shows the program.** The solution is made into Python and run once in the
 simulation's worker inside `src/hooks/useWatchToPass.ts`, checked to pass, then reduced to
-`playbackOnly`: poses, pushed objects and the claw's angles, frame by frame. Nothing the program
+`playbackOnly`: poses, pushed objects, the claw's angles and (since 2026-12-24) how far the drive
+wheels have turned, frame by frame. Nothing the program
 printed, nor its steps, tasks, readings or errors, reaches `src/components/learn/WatchToPass.tsx`,
 whose words and accessible names are its own. A solution that does not pass shows no panel.
 

@@ -29,6 +29,11 @@ describe('the Learn levels in Thai (ADR 0029, step 2)', () => {
       expect(Boolean(th.label)).toBe(Boolean(level.label));
       expect(Boolean(th.question)).toBe(Boolean(level.prediction));
       expect(th.steps ?? []).toHaveLength((level.steps ?? []).length);
+      // A judge level's AI answer: what was asked, the answer, and why it is right or wrong.
+      expect(Object.keys(th.ai ?? {}).sort()).toEqual(
+        level.aiAnswer ? ['answer', 'request', 'why'] : [],
+      );
+      for (const words of Object.values(th.ai ?? {})) expect(words).toMatch(THAI);
       // The page puts them in place: the versions' names by their place, the steps by theirs.
       const shown = shownLevel(level, TH_LEVELS);
       expect(shown.title).toBe(th.title);

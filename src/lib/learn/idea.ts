@@ -53,6 +53,8 @@ function blockTypes(blocks: readonly BlockState[]): Set<string> {
 
 /** The idea a level teaches, in two or three words, for its picture on the map. */
 export function levelIdea(level: Level): string {
+  // An AI's answer to judge (a trial, ADR 0033): the reading is the idea, whatever is in it.
+  if (level.kind === 'judge') return 'read the blocks';
   const types = blockTypes([...level.solution, ...(level.solutionDefines ?? level.defines ?? [])]);
   const idea =
     IDEAS.find(([names]) => names.some((name) => types.has(name)))?.[1] ?? 'move and turn';
