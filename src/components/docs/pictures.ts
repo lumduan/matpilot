@@ -277,8 +277,8 @@ export const PICTURES = {
     width: 1280,
     height: 900,
     marks: {
-      button: [26.6, 94.7],
-      robot: [26.6, 58.1],
+      button: [25.8, 94.7],
+      robot: [39.2, 55.8],
     },
   },
   'mats-lines': {
@@ -336,9 +336,9 @@ export const PICTURES = {
     width: 1280,
     height: 900,
     marks: {
-      pushed: [45.7, 88.9],
-      start: [22.2, 88.9],
-      happened: [73.6, 75.2],
+      pushed: [45.7, 82.2],
+      start: [22.2, 82.2],
+      happened: [73.6, 80.2],
     },
   },
   'mats-run': {

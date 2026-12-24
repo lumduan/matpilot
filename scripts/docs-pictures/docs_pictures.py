@@ -1474,8 +1474,8 @@ def physics_pictures(page, pictures, base):
     view = page.rect(by_testid("mat-3d"))
     pictures.save("mats-3d", page, clip=[0, 0, WIDTH, 900], marks={
         "button": centre(page, by_testid("playback-3d"), 0.5, 0.0),
-        # The camera starts in front of the robot and follows it: it is a little above the middle.
-        "robot": [view[0] + view[2] * 0.36, view[1] + view[3] * 0.42],
+        # The camera follows the robot: half way through, its body is just right of the middle.
+        "robot": [view[0] + view[2] * 0.53, view[1] + view[3] * 0.44],
     })
 
     # Tidy up: back to the view from above, the box and the path removed.
