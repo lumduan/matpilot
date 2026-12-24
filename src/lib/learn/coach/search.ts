@@ -5,8 +5,8 @@
  *
  * **What leaves this file is a `Place`: a block, a kind of idea and a moment of the child's own
  * run.** The change that passed, with its number, stays in here: the helper cannot say what it was
- * never given. And this file never reads the level's solution, its hints or its best number of
- * blocks (search.test.ts makes them throw), so it follows whatever way the child chose.
+ * never given. And it never reads the level's solution or its hints (places.test.ts makes them
+ * throw), so it follows whatever way the child chose.
  *
  * The order of the changes and the sums for a number are the ones the ADR measured.
  */

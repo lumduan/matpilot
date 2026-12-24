@@ -465,11 +465,19 @@ did not pass):
 | One missing     | 38    | **47 %** | 5 %         | 5 %   | 42 %          | 51 %           |
 | **All**         | 259   | **82 %** | 11 %        | 1 %   | 6 %           | 40 %           |
 
-"All" has one more: the course's own mistake in 1-6, right. These
-are easy levels: the programs are 1 to 8 blocks, and the mistakes are of the kinds the search tries.
-A missing block is still no better than a guess.
+"All" has one more: the course's own mistake in 1-6, right. These are easy levels: the programs are
+1 to 8 blocks, and the mistakes are of the kinds the search tries. A missing block is still no better
+than a guess.
 
-**How long:** TIMES
+**A child's first program is harder than a planted mistake.** Of 53 that did not pass (the level's
+blocks as they come out of the toolbox, and a few with other numbers), it pointed somewhere in 10 and
+said that it does not know in 43: usually more than one thing is wrong in them, and it tries one
+change at a time. "Two mistakes at once" above said as much. What it says then, a smaller piece to
+look at, is what a child will often meet.
+
+**How long:** a whole search took 0.4 to 4.8 s in headless Chrome on a server, one program on each
+level, about 0.1 s for a change; 1.4 s in Node (the median; nine in ten under 2.8 s). Physics was
+left out wherever the child's own run ended the same without it.
 
 **Where it differs from B, or B left it open:**
 

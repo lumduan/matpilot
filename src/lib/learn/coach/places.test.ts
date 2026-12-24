@@ -4,7 +4,7 @@
  * - **it never gives the answer:** every line it can say about each of them, whatever the child
  *   answers, in both languages and with the blocks in either, holds no number and no block that a
  *   passing change put in;
- * - it never reads the level's solution, hints or best;
+ * - it never reads the level's solution, its hints or its answer;
  * - how often it points at the right place: the ADR's measurement, for these levels. The numbers of
  *   a larger draw are printed with
  *
