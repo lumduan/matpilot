@@ -74,11 +74,17 @@ function value(value: SaidValue, namer: Namer): string | number {
   return say(value.said, namer);
 }
 
+/** A name that ends in a digit or a Latin letter ("ธง 1") straight before a Thai one. */
+const TIGHT = /([0-9A-Za-z])(?=[\u0e01-\u0e30\u0e32\u0e33\u0e40-\u0e46])/g;
+
 /** A sentence in the namer's language (English by default). */
 export function say(said: Said, namer: Namer = ENGLISH): string {
   const values: Record<string, string | number> = {};
   for (const [name, each] of Object.entries(said.values ?? {})) values[name] = value(each, namer);
   let text = translate(namer.locale, said.key, values);
+  // Thai writes a name straight before the next word, but a space after digits
+  // (docs/translation/thai.md): "หุ่นผ่านธง 1 แล้ว".
+  if (namer.locale === 'th') text = text.replace(TIGHT, '$1 ');
   if (said.who) {
     const subject = SUBJECT[namer.locale];
     text = text.replace(subject.the, subject.named(said.who));
