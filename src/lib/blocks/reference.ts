@@ -400,8 +400,14 @@ export const REFERENCE: readonly ReferenceCategory[] = [
         type: 'mp_motor_position',
         words: 'motor A position (°)',
         shape: 'value',
-        what: 'How far the motor has turned, in degrees, since the program started or the last “set position”.',
-        when: 'To know where an arm is, or how far a wheel has rolled.',
+        // A SPIKE motor's position starts at its absolute position, its own 0 mark: `Motor()` has
+        // `reset_angle=True` by default
+        // (https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/common/pb_type_motor.c#L84),
+        // which resets the angle to the absolute position
+        // (https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/src/servo.c#L326).
+        // The simulation starts every motor at 0 (ADR 0010, "motor go to position", 4).
+        what: 'Where the motor is, in degrees from its 0: the place of the last “set position”. Until you set one, a SPIKE motor counts from the 0 mark on the motor itself, not from where it was when the program started.',
+        when: 'To know where an arm is, or how far a wheel has rolled. Set the position to 0 first, where you want 0 to be.',
         python: 'motor_a.angle()',
         alike: 'Advanced › Input “motor angle” reads the same.',
       },
