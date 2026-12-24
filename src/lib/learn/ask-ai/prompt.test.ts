@@ -47,6 +47,7 @@ const SECRET = [
   'naive',
   'naiveDefines',
   'answer',
+  'aiAnswer',
 ];
 
 /** The level with those parts, its partner's and its prediction's, made to throw when read. */
@@ -182,7 +183,9 @@ describe.each(LOCALES)('a level’s text in “%s”', (locale) => {
       const solutions = outlines(solutionsOf(level)).filter(
         (solution, k) => orderOf(solution) !== orderOf(starts[k]!),
       );
-      if (!['guide', 'predict'].includes(level.kind)) expect(solutions).not.toHaveLength(0);
+      if (['build', 'fix', 'challenge'].includes(level.kind)) {
+        expect(solutions).not.toHaveLength(0);
+      }
       const answers = linesOf(solutions).filter((line) => !given.has(line));
       const shown = shownLevel(level, locale === 'th' ? TH_LEVELS : null);
       for (const kind of kindsOf(level)) {

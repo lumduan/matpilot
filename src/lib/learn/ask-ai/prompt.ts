@@ -257,10 +257,21 @@ const HOW: Readonly<Record<AskKind, WordKey>> = {
   life: 'askAi.p.how.life',
 };
 
+/**
+ * What the AI must not give away on a kind of level whose question a sentence would answer: where
+ * the robot stops, and whether the program there is right (the `judge` levels of
+ * feat/ai-wrote-this, 2026-12-24). After a run the learner has seen it.
+ */
+const NOT_SAID: Readonly<Record<string, WordKey>> = {
+  predict: 'askAi.p.how.predict',
+  judge: 'askAi.p.how.judge',
+};
+
 /** A level's text to copy. */
 export function levelAskText(ask: LevelAsk): string {
   const { kind, words, level, shown } = ask;
   const run = kind === 'wrong' ? ask.run : null;
+  const notSaid = run ? undefined : NOT_SAID[level.kind];
   const text = (program: string | null) =>
     parts([
       `${words('askAi.p.me')} ${words(ASK[kind])}`,
@@ -291,7 +302,7 @@ export function levelAskText(ask: LevelAsk): string {
           words('askAi.p.how.tutor'),
           words('askAi.p.how.one'),
           words('askAi.p.how.noAnswer'),
-          ...(level.kind === 'predict' && !run ? [words('askAi.p.how.predict')] : []),
+          ...(notSaid ? [words(notSaid)] : []),
           words(HOW[kind]),
           words('askAi.p.how.language'),
           words('askAi.p.how.unsure'),

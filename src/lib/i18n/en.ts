@@ -3226,6 +3226,8 @@ export const EN = {
   'askAi.p.how.noAnswer':
     'Do not write or show me the finished program, or the numbers that go in it. Give me one small hint, and let me try first.',
   'askAi.p.how.predict': 'Do not tell me where the robot will stop. Help me work it out.',
+  'askAi.p.how.judge':
+    'Do not tell me whether the program is right. Help me check it myself, one block at a time.',
   'askAi.p.how.idea':
     'Start from what I think, at the end of this message. Then explain the idea with a small example that is not this level.',
   'askAi.p.how.wrong':
@@ -3293,6 +3295,8 @@ export const EN = {
     'A robot that cannot see the room can still clean it, by chance or row by row, and you can measure which is better, as you could compare sweeping a floor in rows with sweeping anywhere.',
   'askAi.idea.two-minutes':
     'When time is short, you plan the order of the jobs and look at the clock before you start the last one, as you do in the morning before school.',
+  'askAi.idea.ai-wrote-this':
+    'An answer from an AI can sound sure and still be wrong, so you read it, check it, and only then use it, as you look both ways even when a friend says the road is clear.',
 } as const;
 
 /** A key of the words' tables. */
