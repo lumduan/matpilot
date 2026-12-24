@@ -9,7 +9,7 @@
 /** Pybricks: the firmware on the hub, its protocol, its compiler and its Python API. */
 export const PYBRICKS = {
   site: 'https://pybricks.com',
-  /** Pybricks Code; its tools menu has "Install Pybricks Firmware" and "Restore official LEGO firmware". */
+  /** Pybricks Code; its menu has "Install Pybricks firmware" and "Restore LEGO® firmware" (seen 2026-12-23). */
   app: 'https://code.pybricks.com',
   installGuide: 'https://pybricks.com/learn/getting-started/install-pybricks/',
   whatYouNeed: 'https://pybricks.com/learn/getting-started/what-do-you-need/',

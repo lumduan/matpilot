@@ -1,6 +1,6 @@
 'use client';
 
-// from: src/components/docs/PybricksInstallEv3.tsx 5a10d66f94d3
+// from: src/components/docs/PybricksInstallEv3.tsx 63ff2777253e
 
 import { PYBRICKS } from '@/lib/links';
 import {
@@ -43,7 +43,7 @@ export function PybricksInstallEv3Th() {
             <a href={PYBRICKS.app} target="_blank" rel="noopener">
               code.pybricks.com
             </a>{' '}
-            เปิดเมนูเครื่องมือ (tools) เลือก <strong>Install Pybricks Firmware</strong> แล้วเลือก{' '}
+            เลือก <strong>Install Pybricks firmware</strong> ในเมนูทางซ้าย แล้วเลือก{' '}
             <strong>MINDSTORMS EV3</strong>
           </div>
         </li>
@@ -87,9 +87,9 @@ export function PybricksInstallEv3Th() {
           ให้กดปุ่มย้อนกลับกับปุ่มตรงกลางค้างไว้สองสามวินาทีเพื่อเริ่มใหม่
         </li>
         <li>
-          อยากกลับไปใช้เฟิร์มแวร์ของ LEGO ใช่ไหม? ในเมนูเครื่องมือมี{' '}
-          <strong>Restore official LEGO firmware</strong> ซึ่งทำแบบเดียวกัน และจะถามว่าเอารุ่นไหน (1.09H,
-          1.09E หรือ MakeCode) ถ้าจะกลับไปใช้ ev3dev ให้ลงเฟิร์มแวร์ของ LEGO คืนก่อน แล้วค่อยเสียบการ์ดกลับเข้าไป
+          อยากกลับไปใช้เฟิร์มแวร์ของ LEGO ใช่ไหม? ในเมนูของตัวติดตั้งมี <strong>Restore LEGO® firmware</strong>{' '}
+          ซึ่งทำแบบเดียวกัน และจะถามว่าเอารุ่นไหน (1.09H, 1.09E หรือ MakeCode) ถ้าจะกลับไปใช้ ev3dev
+          ให้ลงเฟิร์มแวร์ของ LEGO คืนก่อน แล้วค่อยเสียบการ์ดกลับเข้าไป
         </li>
         <li>
           ระหว่างที่ MatPilot ยังเขียนโปรแกรมให้ EV3 ไม่ได้ ใช้ Pybricks Code (
