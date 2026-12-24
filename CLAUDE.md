@@ -377,7 +377,9 @@ entry in [NOTICE](NOTICE).
     **A judge level** (`kind: 'judge'`, `Level.aiAnswer`; a trial, ADR 0033) asks whether an AI's
     program is right before Run (`ai-answer.ts`, `useJudgement`, `JudgeAnswer.tsx`): its answer is
     written beforehand, never fetched; every judge level has the same goal and first hint, and
-    `ai-answer.test.ts` wants both right and wrong answers among them. `Project.trial` frees a
+    `ai-answer.test.ts` wants at least two right and two wrong answers among them; the trial's
+    eight levels are `projects/ai-wrote-this.ts` (`ai-answer-3` to `-8`: one for each episode of
+    the videos' season 3). `Project.trial` frees a
     project from the video and the guide only.
     **Every level needs a solution:** `levels.test.ts` runs it
     through the generator and the simulation and fails if it does not pass in the level's best

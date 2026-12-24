@@ -961,8 +961,9 @@ with SPIKE Prime. Season 1 has six episodes; the pilot is "Staying in the lane".
   learner copies into an AI app of their own choice. It asks the AI for questions and small hints,
   never the answer (`src/lib/learn/ask-ai/`).
 - **“AI wrote this. Is it right?”**, a trial of a new kind of level (`judge`, ADR 0033, “A trial
-  without a video”): two levels, on the map after the video series' projects. Still open: whether
-  the kind stays.
+  without a video”): two levels, on the map after the video series' projects. ➡️ 2026-12-24: eight
+  levels. Six more, one for each episode of season 3 (“Code you can touch”), P8-3 to P8-8; three of
+  the eight answers are right. Still open: whether the kind stays.
 
 ### 21 · Supporting MatPilot (ADR 0035 accepted 2026-12-16)
 
