@@ -16,6 +16,8 @@
   - **Amended 2026-12-18:** after a research report on carrying an object, the maintainer decided
     to add the tipping check with a load ("ทำ", "do it"). See "Tipping with a load: the support
     triangle" below.
+  - **Amended 2026-12-24:** the maintainer asked for the wheels to turn in 3D by the distance the
+    robot really drives. See "The wheels turn as the robot drives" below.
 - Date: 2026-11-29; accepted 2026-11-30
 - Built: 13a and 13b on 2026-11-30 (PRs #72 to #75, with the stall blocks and the Docs), 13c and
   13d the next night (PRs #76, #77), each in its "built" section below. 13e was only researched
@@ -1795,6 +1797,77 @@ file (still version 2) and a backup.
   (report, 3.5), and which D7 left kinematic.
 - **A block that sets the straight acceleration:** none today; "Stop more gently" names the Python.
 - **Check 43** on the real robot is the maintainer's.
+
+## The wheels turn as the robot drives (2026-12-24)
+
+The maintainer asked: on the lesson pages and the mats the wheel's size is known, and so is how far
+the robot goes in one turn, so can the wheels in 3D really turn, by the real speed and the real
+distance? Until then a robot in 3D slid over the mat on still wheels.
+
+### How far a wheel is turned
+
+- **The wheel motors' own angles, not the robot's path.** The simulation already turns the two
+  wheel motors, 5 ms at a time. Each frame now keeps how far each wheel has turned since the run
+  began (`Frame.wheels`, degrees, left then right, forward positive), added up in the engine
+  (`src/lib/sim/engine.ts`) after a wheel that a wall holds has been put back.
+- One turn is π × the diameter of the robot's own wheel: 176 mm for the 56 mm wheel, and 405 mm is
+  2.3 turns. Backing up turns the wheels back; a turn on the spot turns them opposite ways.
+- **Worked out from the time alone** (`wheelsAt` in `src/lib/sim/wheels.ts`): the two frames round
+  a moment, and a straight line between them. Nothing is added up while a run plays, so going back,
+  stepping, looping and every speed show the same wheels at the same moment.
+- What this shows that the path could not:
+  - a wheel **held** by a wall or a solid object stands still, as its motor does (physics on);
+    with physics off, a run lets the wheels slip at a wall, and they are seen slipping;
+  - with "drive like a real robot" ([ADR 0027](0027-navigation.md)) the wheels turn as the
+    motors did, though the robot goes a little astray;
+  - a program with the wrong wheel size turns the wheels as far as it asks, and the robot's real
+    wheels carry it as far as they do;
+  - `reset_angle` sets a number and turns no wheel.
+
+### What turns
+
+- **In a LEGO model:** the two drive wheels the Robots page found (`robot-from-model.ts`): the rim
+  and tyre, and what is fixed in them: an axle along the wheel's own line, and pins inside the rim;
+  and the turning hub of the motor right behind it, which is seen through the wheel's spokes
+  (`ModelRobot.turning`). They are found again in the drawing by part and place
+  (`gatherWheels` in `src/lib/ldraw/view3d.ts`), put together in a group whose middle is on the
+  axle, and merged as every still part is.
+- It is worked out as the model is drawn, never kept with the robot, so a robot saved before this
+  turns its wheels too.
+- **A robot with no model** has its two plain wheels, now with two light bars across each, so
+  that they are seen to turn. The box round it hid them (it goes round the robot's whole outline,
+  wheels included), so it now has a wheel well on each side (`src/lib/ldraw/box-robot.ts`).
+- **Every robot of a level with two** turns its own.
+- When a wheel's parts are not found again in the drawing, that robot's wheels stay still, as
+  before, and nothing else changes.
+
+### What stays still
+
+- A ball caster's ball, and the turning hub of the claw's motor.
+- The robot's see-through ghost ([ADR 0027](0027-navigation.md)).
+- Wheels that are not drive wheels.
+- At the start of a run every wheel is as the model has it, so the levels' pictures are the same.
+
+### What it costs
+
+A robot's parts of one colour are drawn together, and each wheel is now drawn apart: 24 draw calls
+more a picture for the course's robot, shadows included (96 before in level 1-4, 120 after; over a
+thousand before its parts were first drawn together, ADR 0022). Turning a wheel sets four numbers. The kept drawing of a model is shared between views, and each view turns its
+own copy.
+
+### How it is checked
+
+- `src/lib/sim/wheels.test.ts`: one turn is π × the diameter (56 and 88 mm), a straight drive, back,
+  a turn on the spot, one wheel, a curve, the wheels against the path at every frame, walls,
+  drift, a motor turned round, and the same moment asked for in any order.
+- `src/lib/ldraw/view3d-wheels.test.ts`: the course's robot and small models (a wheel in a
+  submodel, one submodel twice and mirrored, a Studio export): the drawing at the start is as it
+  was, a turned wheel keeps its middle and its axle, and rolls forward.
+- `src/lib/ldraw/box-robot.test.ts`: the box leaves both wheels open to the side, whatever the
+  robot's sizes, and is as long, as wide and as tall as before.
+- `scripts/e2e/run_wheels.py`, on the built site: it reads from what the page sends the graphics
+  card where the robot is and how each wheel is turned, and compares the two between every two
+  pictures: the Path tab, a Learn level, a level with two robots, and a robot with no model.
 
 ## Consequences (as accepted)
 

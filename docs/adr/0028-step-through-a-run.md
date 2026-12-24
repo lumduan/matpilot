@@ -72,7 +72,8 @@ What is already written about this:
 
 - **Nothing links a moment of the run to a block or a Python line.** The timeline names a part only
   by its Python function, `part_1`, `main` or `when_1` (`src/lib/sim/timeline.ts:155-185`).
-- **Values:** frames carry the moving parts' angles (the claw), not the drive motors'. No sensor
+- **Values:** frames carry the moving parts' angles (the claw), not the drive motors' (➡️ since
+  2026-12-24 they carry the drive wheels' turns too, ADR 0020). No sensor
   reading is kept: the event kind `'sensor'` is declared (`runner.ts:106`) but nothing emits it,
   although ADR 0016 §6 said the timeline would hold "each sensor reading". Variables are not kept
   at all. ➡️ Readings (`SimResult.readings`) and variables are kept since 18b; the `'sensor'`
