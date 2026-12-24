@@ -193,6 +193,11 @@ beside its levels'. A project's level keeps its number as it is: ด่าน P1
 | Where am I? (P3, `where-am-i`)                  | ฉันอยู่ที่ไหน? (as the "Where am I" blocks)                  |
 | Warehouse robots (P4, `warehouse-robots`)       | หุ่นยนต์ในคลังสินค้า                                          |
 | Robots that talk (P5, `robots-that-talk`)       | หุ่นยนต์คุยกัน                                               |
+| The robot vacuum (P6, `robot-vacuum`)           | หุ่นยนต์ดูดฝุ่น                                               |
+| Two minutes (P7, `two-minutes`)                 | สองนาที                                                  |
+| job; order (of jobs); the clock runs out        | งาน; ลำดับ; หมดเวลา                                      |
+| tile (of a floor), clean, dusty                 | ช่อง, สะอาด, มีฝุ่น                                         |
+| touch sensor; by chance; row by row             | เซนเซอร์สัมผัส; เสี่ยงดวง; ทีละแถว                            |
 | a traffic lane                                  | เลน                                                     |
 | shelf (shelf B); rack (a row of shelves)        | ชั้นวาง (ชั้นวาง B); แถวชั้นวาง                               |
 | aisle, end aisle, cross-aisle                   | ทางเดิน, ทางเดินด้านท้าย, ทางเดินขวาง                        |

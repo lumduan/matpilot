@@ -350,7 +350,8 @@ describe('each Thai quote of a block has its English (./th-quotes.json)', () => 
         (quote) =>
           hasThai(quote) &&
           !THAI_NOT_BLOCKS.has(quote) &&
-          isBlockQuote(quote) &&
+          // A block of the level's own, "define lamp", is not among the blocks this test loads.
+          (isBlockQuote(quote) || quote.startsWith('สร้างบล็อก ')) &&
           table[quote] === undefined,
       );
       expect(missing).toEqual([]);

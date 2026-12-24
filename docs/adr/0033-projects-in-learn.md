@@ -13,7 +13,11 @@
   levels"). ➡️ Project 4, "Warehouse robots", built 2026-12-21 on the claw robot as it is, one
   robot only (PR #311, "As built: project 4's levels"). ➡️ Project 5, "Robots that talk", built
   2026-12-21/22 on the claw robot as it is, one robot only, robot B on the screen ("As built:
-  project 5's levels"). Proposed on 2026-12-16, for the
+  project 5's levels"). ➡️ Project 6, "The robot vacuum", built 2026-12-23 on the claw robot with a
+  touch sensor at its front ("As built: project 6's robot" and "project 6's levels"). ➡️ Project 7,
+  "Two minutes", built 2026-12-24 on the claw robot as it is, for episode 6 of the videos' second
+  season ("As built: project 7's levels"). Proposed on
+  2026-12-16, for the
   maintainer to decide D1 to D9. Written on the maintainer's accepted plan for a second YouTube series, the "tech clips" (2026-12-15: "อ่านแล้ว
   ok เลย", "read it, OK"), whose decision 3 says: "The levels: a Projects place in Learn. Its ADR
   comes next." A static mockup of the recommended options (the Learn map, a project's page and a
@@ -758,13 +762,158 @@ reading over the red one. Unit 15's messages between two real hubs are still che
 for a second hub (ADR 0026). The video's link stays "The video is coming" until episode 5 is
 public (ADR 0034).
 
+### As built: project 6's robot (2026-12-23)
+
+Episode 6, "The robot vacuum", needs a bumper (D6 C). The maintainer accepted the episode's design
+on 2026-12-23, as recommended ("ทำเลย"): **a fourth course robot, the claw robot with a touch
+sensor at its front**.
+
+- **The model:** `src/lib/ldraw/fixtures/claw-bot-bumper.ldr`, claw-bot.ldr line for line, then one
+  build step of three parts: two pins in the claw motor's left side at its front end, one above the
+  other, where project 2's distance sensor goes, and the touch sensor on them by the two holes at
+  its back, its button forward, its cable in port F. The site serves it at
+  `/vendor/learn/claw-bot-bumper.ldr` (`scripts/vendor-assets.mjs`).
+- **In code:** `CourseRobotKind` gains `'bumper'`, `robot: 'bumper'` in a level
+  (`course-robot.ts`, `BUMPER_ROBOT_URL`), and `COURSE_PORTS.touch` is F, as the distance sensor's
+  is: a course robot has one of them at most.
+- **Where the button is:** 108 mm ahead of the wheels' axle, 16 mm left of the middle, 84 mm up;
+  the robot's outline is the claw robot's, longer by the button. The button is still the robot's
+  front when it is pressed all the way in, the claw open or closed. Its travel in that check, 8 mm,
+  is an estimate on the wide side: MatPilot has no source for the real one.
+- **Checked** (`src/lib/ldraw/bumper-build.test.ts`): claw-bot.ldr plus that step; the sensor held
+  on two pins, one above the other, and touching nothing else; the button ahead of the claw's
+  fingers in the claw motor's whole turn; and the robot still stands on its wheels and ball caster,
+  and stops at the drive base's own rate without tipping.
+- **What it cannot feel:** something lower than about 80 mm, or a wall met by a front corner of its
+  outline, as in a corner. The levels say so, and use "the robot is stuck" beside it.
+- **Not checked on a real robot** (`docs/compatibility.md`, checks 84 to 87).
+
+### As built: project 6's levels (2026-12-23)
+
+**"The robot vacuum"** (`/learn/projects/robot-vacuum`, `src/lib/learn/projects/robot-vacuum.ts`),
+levels `vacuum-1` to `vacuum-5`, P6-1 to P6-5, in English and Thai (`texts/th/robot-vacuum.json`),
+held to every rule a course level is (D5). The story is chance against a plan, and the answer is
+both, as real robots differ in how much of each they use.
+
+- **A new goal, `clean`** ("clean at least 60 of the 81 tiles"), and **a floor of tiles**
+  (`Scene.tiles`, `src/lib/learn/tiles.ts`). A tile is clean once the robot's middle has passed
+  within 63 mm of the tile's middle, half the robot's width: one simple rule a child can see on the
+  screen, not a brush's real reach. A tile whose middle is under an obstacle does not count. Made
+  levels cannot have the goal: a level file with it is refused.
+- **The dust** (`src/lib/learn/dust-picture.ts`): each tile is grey and fluffy in the 3D view until
+  the run's playback has cleaned it, and dusty again when the time goes back, by the check's own
+  rule; "Clean: 12 of 81 tiles" under the view counts them. Watch how to pass shows the dust too.
+- **Fixed dice.** "random integer" would make a level's run a matter of luck: the same program
+  could pass once and fail the next time, and no test could hold its solution. So every Learn
+  level's run seeds MicroPython's `random` with the same number (`LEVEL_SEED` in `run-input.ts`,
+  `SimInput.randomSeed`): the same program does the same every time, and P6-2's story says so. On
+  the Mats page and on the real robot the numbers are new each time.
+- **The room** (1100 × 1000 mm, walls all round): 9 × 9 tiles of 100 mm, 81 in all. P6-4's sofa
+  (260 × 180 mm, in the middle) covers the middles of six, so 75 count.
+- **"Pressed or stuck".** The simulation stops the robot by its outline seen from above, the box
+  round the model (126 mm wide, 108 mm ahead of the axle). In a corner that box's two front corners
+  touch the walls and the button touches nothing. The real robot is narrower at its front, so there
+  its button may meet a wall first, at a slant (checks 84 to 87). P6-2 starts the robot facing a
+  corner: a program that waits for the button only stays there, so "the robot is stuck" is wanted
+  beside it with "or".
+
+| Level               | Kind      | The mat                                                      | Time  | Best     | Goal           | Solution                                                                                                                  |
+| ------------------- | --------- | ------------------------------------------------------------ | ----- | -------- | -------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| P6-1 Bump, back off | build     | A cupboard 900, 600 or 1200 mm along, one version each       |       | 4        | stop 40 mm off | start moving forward; wait until touch sensor F is pressed; move backward for 40 mm (it takes over: no "stop moving")     |
+| P6-2 By chance      | build     | The room, the robot facing the corner                        | 120 s | 10 (par) | 60 of 81 tiles | forever: start moving; wait until (pressed or stuck); stop; move backward for 40 mm; turn (random integer from 90 to 270) |
+| P6-3 Row by row     | build     | The room, the robot in the corner; `bump` a block of its own | 75 s  | 17       | 75 of 81 tiles | repeat 5: bump, turn 90, move 100 mm, turn 90, bump, turn −90, move 100 mm, turn −90 (or 4 times and one more bump, 18)   |
+| P6-4 The sofa       | challenge | The room with a sofa; starts with P6-3's program             | 120 s | 21 (par) | 66 of 75 tiles | P6-3's 4 rounds; then forever: bump, turn (random integer from 90 to 270)                                                 |
+| P6-5 A real room    | guide     | (the room)                                                   |       |          |                | P6-2's and P6-3's programs on the real robot, a pen drawing where it has been                                             |
+
+**The runs in the simulation** (2026-12-23, seed 6; numbers the episode's script can quote):
+
+- **P6-2, 120 s:** the solution cleans 68 of 81; waiting for the button only, 7. Other turns: 0 to
+  360 cleans 70, 90 to 180 75, 100 to 260 69, 45 to 315 71, 1 to 180 68, always 135 69; always 90
+  goes round the same few rows, 46, and fails. Eight different seeds give 66 to 76, so the goal,
+  60, does not hang on this one.
+- **P6-3, 75 s:** the rows clean all 81 in 58 s. A step of 110 or 120 mm cleans 80, of 90 mm 72;
+  without the last `bump`, 74, one short. By chance, 50 to 67.
+- **P6-4, 120 s:** the rows alone clean 59, done at 47 s; chance alone 65, one short; the rows and
+  then chance 70. Over eight seeds chance alone gives 56 to 68 (64 on average, over the goal at two)
+  and the rows and then chance 60 to 72 (69 on average, under it at one): the plan with luck after
+  it is the better way, and the fixed dice make the level the same for everyone. The rows twice clean 70 and pass too, and so do
+  the rows and then always 135, 72: any program that works passes.
+- **Shorter ways through, found by a second reader and run on 2026-12-24.** P6-2 with the turn
+  first in the loop and the button alone cleans 71 in 6 or 7 blocks, and "the robot is stuck" alone
+  69: in the simulation every wall stops the wheels. P6-4 by chance alone passes with other
+  numbers: 60 to 300 cleans 74, 90 to 180 69, 45 to 315 68, 100 to 260 67 (0 to 360 53, 120 to 240
+  57), in 12 blocks. By the levels rule they all pass, so both levels are open, with a par (ADR
+  0022), and P6-2's hint says why to keep the button and "stuck" together: a real robot's wheels
+  may spin in place of stopping.
+- **Backing off 60 mm** in place of 40 leaves the robot's middle 71 mm from the end tiles' middles,
+  outside the 63 mm, and the rows clean only 73.
+- A 120 s run takes about 4 to 10 s to work out on the server the tests ran on.
+
+**Not tested on a real robot** (checks 84 to 87). The video's link stays "The video is coming"
+until episode 6 is public (ADR 0034).
+
+### As built: project 7's levels (2026-12-24)
+
+The videos have a second season, "gears and mechanisms", and the maintainer accepted its plan on
+2026-12-23 ("ทำเลย"): Learn levels for its episode 6 only, "Two minutes"; episodes 1 to 5 are real
+builds, which the course's robot does not have. A project's number is its place on the page, not
+its video's.
+
+**"Two minutes"** (`/learn/projects/two-minutes`, `src/lib/learn/projects/two-minutes.ts`), levels
+`minutes-1` to `minutes-5`, P7-1 to P7-5, in English and Thai (`texts/th/two-minutes.json`), held to
+every rule a course level is (D5). The story is several jobs and one clock, as in a robot contest:
+the nearest job first is not always the quickest.
+
+- **Nothing new in the simulation, the check or the blocks.** The clock is a level's `seconds`,
+  where a run stops; what is not done by then is not done, as a judge sees it. Two helpers joined
+  `src/lib/learn/blocks.ts`, `ifDo` ("if … do", no "otherwise") and `timer` ("timer (ms)").
+- **A job is a block of your own** (unit 5) that starts by driving to its own place (unit 17's
+  "drive to"), so the main program is a list and the jobs may come in any order.
+- **The room** (2000 × 1100 mm, no walls, a line every 100 mm) is the episode's table: three plants
+  in a row, a lamp in the far corner, a box and a cup to carry to their places. The box and the cup
+  are fetched from below: a robot that came from the side drove through them.
+- **Two goals so that the idea cannot be skipped** (a second reader's find, 2026-12-24): P7-1 asks
+  for the block `lamp` itself, because a drive to the lamp in the program would do, with the block
+  left empty; P7-3 asks that the robot reached the card (a hidden place round it), because "lamp,
+  home" without looking for it passed all three rooms in 12.6 s.
+- **`best` counts the ready-made jobs as they are given** (ADR 0022): `plants` without its middle
+  drive also passes the second plant, one block shorter, and earns the three stars too.
+- **One obstacle, found by running every order:** the cup's way home passes right beside the box,
+  so in the 12 orders with the cup before the box the robot knocks the box away and its claw closes
+  on air. The levels rule (any route that works passes) is kept: nothing says so but the run.
+
+| Level                          | Kind      | The room                                                             | Time | Best | Goal                                                 | Solution                                               |
+| ------------------------------ | --------- | -------------------------------------------------------------------- | ---- | ---- | ---------------------------------------------------- | ------------------------------------------------------ |
+| P7-1 One job, one block        | build     | Plants and lamp; `lamp` is empty                                     |      | 9    | pass the plants and the lamp, with `lamp`            | `lamp`: drive to x 1800 y 800; plants, lamp            |
+| P7-2 The nearest job first?    | fix       | Plants, lamp, cup; starts with the nearest first                     | 26 s | 17   | all three                                            | plants, lamp, cup                                      |
+| P7-3 Is there time left?       | build     | A red card near, in the middle or far away, one version each; a lamp | 18 s | 14   | the card found; the lamp only if there is time; home | find; if timer (ms) < 6000 do lamp; home               |
+| P7-4 Four jobs, one clock      | challenge | Plants, lamp, box, cup                                               | 38 s | 25   | all four, 100 points                                 | plants, box, lamp, cup                                 |
+| P7-5 Two minutes on your floor | guide     | (P7-4's room)                                                        |      |      |                                                      | Three orders timed on the real robot, the best 5 times |
+
+**The runs in the simulation** (2026-12-24, every order of the jobs):
+
+- **P7-2, six orders, 26 s:** plants, lamp, cup takes 24.9 s, the only one in time; plants, cup, lamp
+  (the nearest first) 27.3 s; the others 28.8 to 38.8 s.
+- **P7-4, 24 orders, 38 s:** three are in time: box, cup, plants, lamp 36.5 s; plants, box, lamp, cup
+  37.0 s; box, lamp, cup, plants 37.2 s. The nearest first (plants, box, cup, lamp) takes 39.7 s,
+  the eight others with the box before the cup 40.4 to 48.3 s, and the 12 with the cup before the
+  box lose the box.
+- **P7-3, 18 s:** the card is found after 1.6, 3.6 and 7.5 s. Always the lamp takes 19.4 s with the
+  card far away, too late, and never the lamp fails with it near; the solution takes 13.1, 14.2 and
+  16.4 s. "move until" gives up after 1.5 metres, so the far card is 1450 mm away.
+
+**Not tested on a real robot** (`docs/compatibility.md`, checks 88 and 89). The video's link stays
+"The video is coming" until the episode is public (ADR 0034).
+
 ## How it fits together
 
     src/lib/learn/projects.ts            Project, PROJECTS in order, ALL_LEVELS, a level's place
     src/lib/learn/projects/<name>.ts     a project's words and levels (lane-keeping.ts, adaptive-cruise.ts, where-am-i.ts, warehouse-robots.ts)
     src/lib/learn/texts/th/<name>.json   its Thai: the project's words and its levels', by id
     src/lib/learn/check.ts               project 2's goals: stop-gently (stopsOf), keep-gap (widestGap)
+    src/lib/learn/tiles.ts, dust-picture.ts     project 6's floor of tiles and its dust; the clean goal
     src/lib/ldraw/fixtures/claw-bot-cruise.ldr  project 2's robot, checked by cruise-build.test.ts
+    src/lib/ldraw/fixtures/claw-bot-bumper.ldr  project 6's robot, checked by bumper-build.test.ts
     src/app/(studio)/learn/projects/     /learn/projects and /learn/projects/[project]
     src/components/learn/ProjectRow.tsx  a project on the map
     src/components/learn/ProjectPage.tsx a project's page

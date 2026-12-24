@@ -8114,6 +8114,13 @@ code {
   visibility: hidden;
 }
 
+/* A floor of tiles (project 6): how many are clean at the playhead. */
+.learn-clean {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
 .learn-cameras {
   display: flex;
   flex-wrap: wrap;

@@ -33,7 +33,7 @@ import { programShape, programWorkspace, type BlockState, type WorkspaceState } 
 import { levelSimInput, teamSimInputs } from './run-input';
 import { runTeam } from '../sim/team';
 import { teamGenerate, type TeamRobot } from './team';
-import { closeClaw, move, openClaw, turn } from './blocks';
+import { call, closeClaw, driveTo, move, openClaw, turn } from './blocks';
 import { scenePixels, zoneAt } from './scene';
 import { townProps } from './town-props';
 
@@ -52,6 +52,7 @@ const ROBOTS = {
   claw: loadRobot('claw'),
   parking: loadRobot('parking'),
   cruise: loadRobot('cruise'),
+  bumper: loadRobot('bumper'),
 };
 const robot = ROBOTS.claw.robot;
 const robotOf = (level: Level) => ROBOTS[level.robot ?? 'claw'];
@@ -533,6 +534,28 @@ describe.each(
       expect(verdict.passed, `${level.id}: a straight drive of ${program.length} blocks`).toBe(
         false,
       );
+    },
+    RUNS_MS,
+  );
+});
+
+describe('project 7 asks for the idea of its level (a second reader found these ways round, 2026-12-24)', () => {
+  const level = (id: string) => ALL_LEVELS.find((each) => each.id === id)!;
+
+  it('P7-1 does not pass with the block "lamp" left empty', async () => {
+    const one = level('minutes-1');
+    const program = [...one.program, driveTo(1800, 800)];
+    const { verdict } = await runAll(one, programWorkspace(program, one.defines));
+    expect(verdict.passed).toBe(false);
+  });
+
+  it(
+    'P7-3 does not pass without looking for the card',
+    async () => {
+      const three = level('minutes-3');
+      const program = [three.program[0]!, call('lamp'), call('home')];
+      const { verdict } = await runAll(three, programWorkspace(program, three.defines));
+      expect(verdict.passed).toBe(false);
     },
     RUNS_MS,
   );

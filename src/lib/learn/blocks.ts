@@ -81,6 +81,25 @@ export const ifElse = (
   };
 };
 
+/** "if … do …", with nothing to do otherwise. */
+export const ifDo = (condition?: BlockState, then: readonly BlockState[] = []): BlockState => {
+  const yes = chain(then);
+  return {
+    type: 'controls_if',
+    ...(condition || yes
+      ? {
+          inputs: {
+            ...(condition ? { IF0: { block: condition } } : {}),
+            ...(yes ? { DO0: { block: yes } } : {}),
+          },
+        }
+      : {}),
+  };
+};
+
+/** "timer (ms)": how long the program has run, in thousandths of a second. */
+export const timer = (): BlockState => ({ type: 'mp_timer' });
+
 /** "repeat until …", with blocks inside. */
 export const repeatUntil = (
   condition?: BlockState,
@@ -224,6 +243,30 @@ export const closerThan = (mm: number, port = 'F'): BlockState => ({
   type: 'mp_sensor_closer',
   fields: { PORT: port },
   inputs: { DISTANCE: num(mm) },
+});
+
+/** "touch sensor … is pressed" (project 6's bumper is on port F). */
+export const pressed = (port = 'F'): BlockState => ({
+  type: 'mp_sensor_pressed',
+  fields: { PORT: port },
+});
+
+/** "the robot is stuck": told to drive, but something stops it. */
+export const stuck = (): BlockState => ({ type: 'mp_move_stalled' });
+
+/** "… or …": either question is true. */
+export const either = (a?: BlockState, b?: BlockState): BlockState => ({
+  type: 'logic_operation',
+  fields: { OP: 'OR' },
+  ...(a || b
+    ? { inputs: { ...(a ? { A: { block: a } } : {}), ...(b ? { B: { block: b } } : {}) } }
+    : {}),
+});
+
+/** "random integer from … to …": a dice, new each time it is asked. */
+export const randomFrom = (from: number, to: number): BlockState => ({
+  type: 'math_random_int',
+  inputs: { FROM: num(from), TO: num(to) },
 });
 
 /** "distance sensor … distance (mm)": how far the nearest thing ahead of it is (project 2). */

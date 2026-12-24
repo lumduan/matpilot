@@ -1569,6 +1569,41 @@ forever: wait 0.1 seconds”; under it “print cut” and “wait 5 seconds”.
     “motor E start clockwise” in place of “start moving”: does motor E stop at the cut while the
     wheels go on until the program ends?
 
+### Checks 84 to 87: project 6 (milestone 20)
+
+Checks 84 to 87 are project 6, "The robot vacuum" ([ADR 0033](adr/0033-projects-in-learn.md), "As
+built: project 6's robot" and "project 6's levels", 2026-12-23). **They are open: nothing of
+project 6 has run on a real robot yet.** They need one SPIKE Prime hub on Pybricks v4.1.3, the claw
+robot with the touch sensor on its front (`claw-bot-bumper.ldr`, port F), books or boxes at least
+10 cm tall and too heavy for the robot to push, and paper for the floor. Note the browser, the OS
+and the floor.
+
+84. **The bumper.** Build the last step of `claw-bot-bumper.ldr` onto the claw robot. Do the two
+    pins hold the sensor so that it does not turn when the robot bumps into a wall? Is the button
+    the first part to touch, the claw open and closed? With P6-1's program, does the robot stop at
+    the wall and back off 40 mm, each of five times? Note how far the button goes in.
+85. **Stuck in the corner.** P6-2's program, the robot facing a corner at 45°: does "the robot is
+    stuck" become true there on a real floor, or do the wheels slip and spin on? If they spin, on
+    paper and on the bare floor, note it: the level's guide says to lift the robot out.
+86. **By chance for two minutes.** P6-2's program in a room of 110 × 100 cm, a pen on the robot's
+    back: about how much of the paper is left without a line nearby? Does the robot get stuck, and
+    where?
+87. **The rows.** P6-3's program in the same room: do the nine rows stay beside each other, or do
+    they lean, and by how much at the last row? (On the screen the turns are exact.)
+
+### Checks 88 and 89: project 7 (milestone 20)
+
+Checks 88 and 89 are project 7, "Two minutes" ([ADR 0033](adr/0033-projects-in-learn.md), "As built:
+project 7's levels", 2026-12-24). **They are open: nothing of project 7 has run on a real robot
+yet.** They need one SPIKE Prime hub on Pybricks v4.1.3, the claw robot as it is, a floor of about
+2 × 1.1 metres, sixteen 2 × 4 LEGO bricks, paper and a stopwatch.
+
+88. **P7-4's room, timed.** Set it out as P7-5 says and run plants, box, lamp, cup: are the box and
+    the cup picked up and put on their squares, and how long does it take (37 s on the screen)? Then
+    box, cup, plants, lamp and plants, box, cup, lamp: is the order of the three times the screen's?
+89. **How often it works.** The best order five times: which job fails, and why? With the cup before
+    the box, does the robot really knock the box away?
+
 ### Mats results
 
 | Date       | Browser    | OS         | Mat                                             | Result                                                       |

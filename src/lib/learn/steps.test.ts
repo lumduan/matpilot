@@ -50,6 +50,7 @@ const ROBOTS = {
   claw: loadRobot('claw'),
   parking: loadRobot('parking'),
   cruise: loadRobot('cruise'),
+  bumper: loadRobot('bumper'),
 };
 const robotOf = (level: Level) => ROBOTS[level.robot ?? 'claw'];
 const load = loadMicroPython as unknown as LoadMicroPython;
