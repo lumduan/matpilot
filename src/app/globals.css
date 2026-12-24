@@ -7901,6 +7901,11 @@ code {
   width: min(44rem, calc(100vw - 1.5rem));
 }
 
+.dialog:has(.ask-ai) .dialog-header .icon-button {
+  width: 44px;
+  height: 44px;
+}
+
 .ask-ai {
   display: grid;
   /* So the text box never makes the dialog wider than a phone. */

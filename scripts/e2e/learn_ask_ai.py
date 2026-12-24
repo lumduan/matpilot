@@ -254,10 +254,9 @@ def after_a_failed_run(page):
     dialog_shots(page, "wrong-en-1280")
     close_dialog(page)
     # The block deleted after the run: what went wrong keeps the program that ran.
-    page.eval("""(() => { const blocks = [...document.querySelectorAll('.blocklyDraggable')].filter((el) => /forward/.test(el.textContent) && !/starts/.test(el.querySelector(':scope > .blocklyText, :scope > g > .blocklyText')?.textContent ?? ''));
-      window.__block = blocks.at(-1); })()""")
-    into_view(page, "window.__block")
-    box = page.rect("window.__block.querySelector('.blocklyText')")
+    block = "[...document.querySelectorAll('.blocklyMainBackground ~ .blocklyBlockCanvas g.blocklyDraggable:not(.blocklyShadow)')].at(-1).querySelector('.blocklyText')"
+    into_view(page, block)
+    box = page.rect(block)
     x, y = box[0] + 4, box[1] + box[3] / 2
     for kind in ("mousePressed", "mouseReleased"):
         page.send("Input.dispatchMouseEvent", {"type": kind, "x": x, "y": y, "button": "left", "clickCount": 1})

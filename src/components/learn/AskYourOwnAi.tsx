@@ -151,6 +151,15 @@ function AskDialog<Id extends AskKind | 'place'>({
             data-testid="ask-ai-text"
           />
         </div>
+        <section className="ask-ai-safe" aria-labelledby={`${name}-safe`}>
+          <h3 id={`${name}-safe`}>{words('askAi.safe')}</h3>
+          <ul data-testid="ask-ai-safe">
+            <li>{words('askAi.safe.sends')}</li>
+            <li>{words('askAi.safe.adult')}</li>
+            <li>{words('askAi.safe.private')}</li>
+            <li>{words('askAi.safe.wrong')}</li>
+          </ul>
+        </section>
         <div className="ask-ai-copy">
           <button
             type="button"
@@ -181,15 +190,6 @@ function AskDialog<Id extends AskKind | 'place'>({
             {result && words(result === 'copied' ? 'askAi.copied' : 'askAi.copyFailed')}
           </p>
         </div>
-        <section className="ask-ai-safe" aria-labelledby={`${name}-safe`}>
-          <h3 id={`${name}-safe`}>{words('askAi.safe')}</h3>
-          <ul data-testid="ask-ai-safe">
-            <li>{words('askAi.safe.sends')}</li>
-            <li>{words('askAi.safe.adult')}</li>
-            <li>{words('askAi.safe.private')}</li>
-            <li>{words('askAi.safe.wrong')}</li>
-          </ul>
-        </section>
       </div>
     </Dialog>
   );
