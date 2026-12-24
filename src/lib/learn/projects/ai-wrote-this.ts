@@ -29,7 +29,7 @@ const BLOCK_SCALE = 0.72;
 /** The same on every level: which way it goes must come from reading the blocks. */
 const GOAL = 'Say whether the AI’s program is right, then run it and see. If it is wrong, mend it.';
 const READING_HINT =
-  'Be the robot: put a finger on the robot in the picture and move it block by block. One square on the mat is 100 mm.';
+  'Be the robot: put a finger on the robot in the picture and move it block by block. The faint lines on the mat are 100 mm apart, and Measure tells any distance.';
 
 /** The Red house's middle, from the mat's left edge: what the first answer takes for a distance. */
 const HOUSE_X = 800;
@@ -69,7 +69,7 @@ const levels: readonly Level[] = [
     best: 5,
     hints: [
       READING_HINT,
-      'The long move is the one to mend. Count the squares from the robot’s middle to the middle of the Red house.',
+      'The long move is the one to mend. Measure from the robot to the middle of the Red house: how far along is it?',
       'The house is 800 mm from the left edge, and the robot starts 300 mm from it: 800 − 300 = 500.',
     ],
     solution: [move(350), turn(90), move(HOUSE_X - START_X), turn(90), move(350)],
