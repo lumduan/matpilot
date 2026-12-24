@@ -25,6 +25,7 @@ import { footprint } from '@/lib/robots/shape';
 import type { Frame } from '@/lib/sim/engine';
 import { ghostAt, navTrace } from '@/lib/sim/nav-trace';
 import type { SimResult } from '@/lib/sim/runner';
+import { wheelsAt } from '@/lib/sim/wheels';
 import { drawnModels, fetchShape, loadShapes, type DrawnModel } from './useModelView3d';
 import { poseAt } from './useMatRun';
 
@@ -153,7 +154,7 @@ async function drawnModel(
   if (!found.ok) return null;
   const shapes = await loadShapes();
   const { text } = await packModel(model.text, model.fileName, shapes, boxes, fetchShape);
-  return { packed: text, frame: found.robot.frame };
+  return { packed: text, frame: found.robot.frame, turning: found.robot.turning };
 }
 
 export function useRunView3d(
@@ -294,7 +295,9 @@ export function useRunView3d(
     const pose = poseAt(result.frames, time);
     const others = partners.flatMap((partner) => {
       const at = poseAt(partner.frames, time);
-      return at ? [{ pose: at, parts: partsAt(partner.frames, time) }] : [];
+      if (!at) return [];
+      const parts = partsAt(partner.frames, time);
+      return [{ pose: at, parts, wheels: wheelsAt(partner.frames, time) }];
     });
     const ghost = trace
       ? {
@@ -306,10 +309,15 @@ export function useRunView3d(
       drawnTime.current = time;
       // The flags by how far each is visited, then the dust, whose picture itself changes.
       const flags = Array.from({ length: flagsDrawn.current }, (_, i) => visited?.[i] ?? 0);
-      view.show(pose, objectsAt(result.frames, time), partsAt(result.frames, time), others, ghost, [
-        ...flags,
-        ...Array.from({ length: dustDrawn.current }, () => 1),
-      ]);
+      view.show(
+        pose,
+        objectsAt(result.frames, time),
+        partsAt(result.frames, time),
+        others,
+        ghost,
+        [...flags, ...Array.from({ length: dustDrawn.current }, () => 1)],
+        wheelsAt(result.frames, time),
+      );
     }
   }, [time, result, state, partners, trace, visited]);
 

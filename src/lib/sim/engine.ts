@@ -99,6 +99,7 @@ import { contactWith, type Footprint } from '../physics/footprint';
 import { driftMove, wheelsMove, type DriftModel } from './drift';
 import type { ObjectPose } from '../physics/world';
 import type { MovingGeometry, RobotRect } from '../ldraw/moving';
+import type { WheelAngles } from './wheels';
 
 /** The robot as it is on the mat: what turns motor degrees into movement. */
 export interface SimRobot {
@@ -332,6 +333,8 @@ export interface Frame {
   readonly objects?: readonly ObjectPose[];
   /** The moving parts' angles, degrees, in the order of `SimPhysics.moving`. */
   readonly parts?: readonly number[];
+  /** How far the drive wheels have turned since the start (./wheels.ts). */
+  readonly wheels?: WheelAngles;
 }
 
 /** One step of the clock, ms: small enough for smooth turns. */
@@ -368,6 +371,11 @@ export class Simulation {
   private readonly startHeading: number;
   /** What the gyro takes off its count, degrees clockwise: set by reset_heading(). */
   private gyroOffset = 0;
+  /**
+   * How far each drive wheel has turned, degrees, forward positive: added up step by step from what
+   * its motor really turned, so a program that sets its motor's angle turns no wheel.
+   */
+  private readonly rolled = { left: 0, right: 0 };
 
   constructor(
     private readonly robot: SimRobot,
@@ -396,10 +404,11 @@ export class Simulation {
   private record() {
     const pushable = this.physics?.pushable;
     const parts = this.physics?.moving?.length ? { parts: this.partAngles() } : {};
+    const wheels: WheelAngles = [this.rolled.left, this.rolled.right];
     this.frames.push(
       pushable
-        ? { t: this.time, pose: this.currentPose, objects: pushable.poses(), ...parts }
-        : { t: this.time, pose: this.currentPose, ...parts },
+        ? { t: this.time, pose: this.currentPose, objects: pushable.poses(), ...parts, wheels }
+        : { t: this.time, pose: this.currentPose, ...parts, wheels },
     );
     this.nextFrame = this.time + FRAME_MS;
   }
@@ -931,6 +940,11 @@ export class Simulation {
     };
     let pose = this.againstWalls(next, forward, t1);
     const finish = () => {
+      // By now a wheel that something held has only turned as far as it really did.
+      for (const side of ['left', 'right'] as const) {
+        const port = this.robot[side];
+        this.rolled[side] += this.wheelTurn(port, before, this.motors.get(port)?.angle);
+      }
       this.pose = pose;
       this.time = t1;
       if (this.time >= this.nextFrame) this.record();
@@ -947,6 +961,24 @@ export class Simulation {
   }
 
   /**
+   * How far the drive wheel on `port` turns, degrees, forward positive, when its motor goes from
+   * its angle in `before` to `now`; 0 when the program made no motor there.
+   */
+  private wheelTurn(
+    port: PortName,
+    before: ReadonlyMap<PortName, number>,
+    now: number | undefined,
+  ): number {
+    const motor = this.motors.get(port);
+    if (!motor || now === undefined) return 0;
+    const turned = now - (before.get(port) ?? now);
+    // The program's degrees to the shaft's, then to the wheel's forward.
+    const shaft = motor.counterclockwise ? -turned : turned;
+    const mirrored = (port === this.robot.left ? 'left' : 'right') === this.robot.mirrored;
+    return mirrored ? -shaft : shaft;
+  }
+
+  /**
    * How far the robot really moves, mm along its heading, and turns, radians counter-clockwise,
    * when its motors turn from `before` to `angle(port)`: what its wheels did, as a slightly wrong
    * robot when it drives like a real one (./drift.ts).
@@ -955,17 +987,8 @@ export class Simulation {
     before: ReadonlyMap<PortName, number>,
     angle: (port: PortName) => number | undefined,
   ): { forward: number; turn: number } {
-    const travel = (port: PortName) => {
-      const motor = this.motors.get(port);
-      const now = angle(port);
-      if (!motor || now === undefined) return 0;
-      const turned = now - (before.get(port) ?? now);
-      // The program's degrees to the shaft's, then to the wheel's forward.
-      const shaft = motor.counterclockwise ? -turned : turned;
-      const mirrored = (port === this.robot.left ? 'left' : 'right') === this.robot.mirrored;
-      const forward = mirrored ? -shaft : shaft;
-      return (forward * Math.PI * this.robot.wheelDiameterMm) / 360;
-    };
+    const travel = (port: PortName) =>
+      (this.wheelTurn(port, before, angle(port)) * Math.PI * this.robot.wheelDiameterMm) / 360;
     const sLeft = travel(this.robot.left);
     const sRight = travel(this.robot.right);
     // Radians, counter-clockwise.

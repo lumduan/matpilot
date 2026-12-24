@@ -22,7 +22,7 @@
  *   counterclockwise to make the robot go forward"
  *   (https://github.com/pybricks/pybricks-api/blob/e610a0a9a3ca4dcdd79342bfe11becbdfefe0c8f/examples/pup/robotics/drivebase_basics.py#L5-L8).
  */
-import { LDU_MM, mulVec, place, type LdrawModel, type Vec3 } from './model';
+import { LDU_MM, mulVec, place, type LdrawModel, type PlacedPart, type Vec3 } from './model';
 import { modelBalance, type BalanceInput, type ModelBalance, type PartName } from './balance';
 import { centreOfMass, modelWeight, type ModelWeight } from './weights';
 import {
@@ -69,6 +69,21 @@ export interface FoundSensor {
   readonly facing: Facing;
   /** How far it looks away from `facing`, degrees. */
   readonly tiltDeg: number;
+}
+
+/** A drive wheel as it turns, in the model's own (LDraw) frame, LDU: for the run's 3D view. */
+export interface TurningWheel {
+  /** A point on its axle: the wheel's middle. */
+  readonly centre: Vec3;
+  /**
+   * Its axle's direction, a unit vector towards the robot's left: a right-handed turn about it
+   * rolls the wheel forward.
+   */
+  readonly axis: Vec3;
+  /** The parts that turn with it: its rim and tyre, and the pins or the axle in it. */
+  readonly parts: readonly Pick<PlacedPart, 'name' | 'm' | 't'>[];
+  /** The motor right behind it on the same line, whose own hub turns with it; `null` for none. */
+  readonly motor: Pick<PlacedPart, 'name' | 'm' | 't'> | null;
 }
 
 export interface ModelRobot {
@@ -123,6 +138,8 @@ export interface ModelRobot {
     /** From the wheels' middle down to the floor. */
     readonly floor: number;
   };
+  /** The drive wheels as they turn when it drives. */
+  readonly turning: { readonly left: TurningWheel; readonly right: TurningWheel };
   readonly partCount: number;
   /** Parts MatPilot has no size for, by name. */
   readonly unknown: readonly { readonly name: string; readonly count: number }[];
@@ -191,6 +208,30 @@ const lineDistance = (point: Vec3, on: Vec3, along: Vec3) => {
   const d = sub(point, on);
   return length(sub(d, scale(along, dot(d, along))));
 };
+
+/** An axle is 12 LDU across: its corners are within this of its middle line, LDU. */
+const AXLE_RADIUS = 10;
+/** A pin, or a short axle, is at most this long, LDU (3 studs). */
+const PIN_LENGTH = 60;
+/** A motor's hub turns on the wheel's own line when it is this near to it, LDU (0.4 mm). */
+const SAME_LINE = 1;
+
+/**
+ * Whether a part (its box's `corners`, in the wheel's frame) turns with a wheel because it is in it:
+ * the axle through its middle, or a pin that holds it to its motor. Only what is certain: a part no
+ * further from the wheel's axis than an axle's own corners, which looks the same wherever it is
+ * turned; or a short one with its middle inside the wheel and no further out than its tyre, where
+ * a part of the body would be in the wheel's way.
+ */
+function turnsIn(wheel: Wheel, corners: readonly Vec3[]): boolean {
+  const along = corners.map((c) => dot(sub(c, wheel.centre), wheel.axis));
+  const away = Math.max(...corners.map((c) => lineDistance(c, wheel.centre, wheel.axis)));
+  const from = Math.min(...along);
+  const to = Math.max(...along);
+  const half = wheel.width / 2;
+  if (away <= AXLE_RADIUS) return from < half && to > -half;
+  return away <= wheel.diameter / 2 && Math.abs((from + to) / 2) < half && to - from <= PIN_LENGTH;
+}
 
 const FACING_AXES: readonly { readonly facing: Facing; readonly v: Vec3 }[] = [
   { facing: 'forward', v: [1, 0, 0] },
@@ -423,6 +464,35 @@ export function robotFromModel(
   const [leftWheel, rightWheel] = aSide > 0 ? [pair.a, pair.b] : [pair.b, pair.a];
   const trackMm = length(sub(pair.a.centre, pair.b.centre)) * LDU_MM;
 
+  // What turns with each: the wheel's own parts, what is in it, and its motor's hub.
+  const axleLeft = cross(UP, forward);
+  const placed = ({ name, m, t }: PlacedPart) => ({ name, m, t });
+  const hubMotor = (wheel: Wheel) => {
+    const motor = motorOn(wheel, new Set());
+    return motor && lineDistance(motor.point, wheel.centre, wheel.axis) < SAME_LINE
+      ? placed(model.parts[motor.index]!)
+      : null;
+  };
+  const turningWheel = (wheel: Wheel): TurningWheel => ({
+    centre: wheel.centre,
+    axis: dot(wheel.axis, axleLeft) < 0 ? scale(wheel.axis, -1) : wheel.axis,
+    parts: model.parts.flatMap((part, index) => {
+      const own = wheel.indices.includes(index);
+      if (!own && (driveIndices.has(index) || known[index] || !boxes[index])) return [];
+      if (
+        !own &&
+        !turnsIn(
+          wheel,
+          boxCorners(boxes[index]!).map((c) => place(part.m, part.t, c)),
+        )
+      ) {
+        return [];
+      }
+      return [placed(part)];
+    }),
+    motor: hubMotor(wheel),
+  });
+
   // The drive motors.
   const taken = new Set<number>();
   const driveMotor = (wheel: Wheel, side: 'left' | 'right'): Motor | null => {
@@ -622,7 +692,8 @@ export function robotFromModel(
       weight: modelWeight(model, table),
       balance,
       balanceInput,
-      frame: { origin, forward, left: cross(UP, forward), up: UP, floor: radius },
+      frame: { origin, forward, left: axleLeft, up: UP, floor: radius },
+      turning: { left: turningWheel(leftWheel), right: turningWheel(rightWheel) },
       partCount: model.parts.length,
       unknown,
       notes,
