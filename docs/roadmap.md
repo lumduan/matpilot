@@ -1035,6 +1035,8 @@ stays as history. Left as above, and the next try on an iPhone.
 ➡️ **The same night, after the maintainer's report of ~22:40** (ADR 0030, "The Thai names"): the
 Thai voice says MatPilot and Pybricks right (20 lines voiced again; the captions and the picture
 unchanged), and the release `lessons-2026-12-18c` replaces `lessons-2026-12-18b` on the list.
+➡️ Since 2026-12-24 the list is `lessons-2026-12-24`: the colour sensors on their own sides, left D
+and right C (ADR 0030, step 7).
 
 ### 23 · Debug on the real hub (ADR 0036 accepted 2026-12-18, D1 to D11 confirmed 2026-12-19)
 
