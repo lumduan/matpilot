@@ -29,7 +29,7 @@ export const ASK_KINDS: readonly AskKind[] = ['idea', 'wrong', 'life'];
  * A text is never longer than this. A learner reads it all before copying it, on a phone too:
  * their eyes are what keeps a name out of it. And it fits in one message: the smallest limit of
  * a chat app we found written down is 4,096 characters (a common messenger's, 2026-12-24).
- * A long program gives way (`programText`); what the AI is told to do never does.
+ * A long program gives way (`fitted`); what the AI is told to do never does.
  */
 export const MAX_ASK_LENGTH = 4000;
 
@@ -137,12 +137,15 @@ function programLines(program: AskProgram, words: Words): string[] {
   ]);
 }
 
-/** The programs in at most `room` characters: the end of a long one is left out, and said so. */
-function programText(programs: readonly AskProgram[], words: Words, room: number): string {
-  const lines = programs.flatMap((program) => [
+/** The programs' lines, both robots' in a level with two. */
+const allLines = (programs: readonly AskProgram[], words: Words): string[] =>
+  programs.flatMap((program) => [
     ...(program.who ? [words('askAi.p.robotWho', { who: program.who })] : []),
     ...(hasBlocks(program) ? programLines(program, words) : [words('askAi.p.noBlocks')]),
   ]);
+
+/** Lines in at most `room` characters: the end of a long list is left out, and said so. */
+function fitted(lines: readonly string[], words: Words, room: number): string {
   const whole = lines.join('\n');
   if (whole.length <= room) return whole;
   const kept: string[] = [];
@@ -160,11 +163,16 @@ const mm = Math.round;
 /** A heading from 0 to 359 degrees. */
 const degrees = (heading: number) => ((Math.round(heading) % 360) + 360) % 360;
 
-/** At most this many things of a mat are named: the competition tables have many more. */
-const MOST_THINGS = 10;
+/**
+ * At most this many things on the mat are named, and this many of the check's sentences: a
+ * competition table has many more. Fewer when the program would not get PROGRAM_ROOM otherwise.
+ */
+const MOST_LISTED = [10, 6, 3] as const;
+/** Characters a program gets before the lists give way: more than any level's solution takes. */
+const PROGRAM_ROOM = 1000;
 
 /** The mat the run was on: its size, and what is on it and where. Hidden places are not said. */
-function matLines(trial: Trial, label: LevelAsk['label'], words: Words): string[] {
+function matLines(trial: Trial, label: LevelAsk['label'], words: Words, most: number): string[] {
   const { scene } = trial;
   const box = (name: string, x: number, y: number, width: number, height: number) =>
     words('askAi.p.thing', {
@@ -199,27 +207,24 @@ function matLines(trial: Trial, label: LevelAsk['label'], words: Words): string[
   ];
   return [
     words('askAi.p.mat', { width: mm(scene.widthMm), height: mm(scene.heightMm) }),
-    ...things.slice(0, MOST_THINGS).map((thing) => `- ${thing}`),
-    ...(things.length > MOST_THINGS
-      ? [`- ${words('askAi.p.moreThings', { n: things.length - MOST_THINGS })}`]
+    ...things.slice(0, most).map((thing) => `- ${thing}`),
+    ...(things.length > most
+      ? [`- ${words('askAi.p.moreThings', { n: things.length - most })}`]
       : []),
     ...(scene.roads.length > 0 ? [`- ${words('askAi.p.lines')}`] : []),
   ];
 }
 
-/** At most this many of the check's sentences: a competition table's score sheet has many. */
-const MOST_SAID = 8;
-
 /** What happened in the run: the check's sentences, then where each robot started and stopped. */
-function runLines(run: AskRun, words: Words): string[] {
+function runLines(run: AskRun, words: Words, most: number): string[] {
   const at = (pose: Level['start']) =>
     words('askAi.p.at', { x: mm(pose.xMm), y: mm(pose.yMm), deg: degrees(pose.headingDeg) });
   return [
     words('askAi.p.ran'),
     ...(run.version ? [`- ${words('askAi.p.version', { ...run.version })}`] : []),
-    ...run.said.slice(0, MOST_SAID).map((each) => `- ${each}`),
-    ...(run.said.length > MOST_SAID
-      ? [`- ${words('askAi.p.moreThings', { n: run.said.length - MOST_SAID })}`]
+    ...run.said.slice(0, most).map((each) => `- ${each}`),
+    ...(run.said.length > most
+      ? [`- ${words('askAi.p.moreThings', { n: run.said.length - most })}`]
       : []),
     ...run.robots.map(({ who, start, end }) => {
       const values = { from: at(start), to: at(end) };
@@ -272,7 +277,13 @@ export function levelAskText(ask: LevelAsk): string {
   const { kind, words, level, shown } = ask;
   const run = kind === 'wrong' ? ask.run : null;
   const notSaid = run ? undefined : NOT_SAID[level.kind];
-  const text = (program: string | null) =>
+  // What a guide level has of steps, and any other of blocks: the part that may be long.
+  const steps = numbered(
+    (level.steps ?? []).map((step, index) => cut(shown.step(index, step.text), 160)),
+  );
+  const guide = ask.programs.length === 0;
+  const lines = guide ? steps : allLines(ask.programs, words);
+  const text = (long: string, most: number) =>
     parts([
       `${words('askAi.p.me')} ${words(ASK[kind])}`,
       [
@@ -284,18 +295,11 @@ export function levelAskText(ask: LevelAsk): string {
         ...(shown.question ? [words('askAi.p.question', { question: shown.question })] : []),
       ],
       ask.idea && words('askAi.p.idea', { idea: ask.idea }),
-      level.steps && level.steps.length > 0
-        ? [
-            words('askAi.p.steps'),
-            ...numbered(level.steps.map((step, index) => cut(shown.step(index, step.text), 160))),
-          ]
-        : null,
+      guide && steps.length > 0 ? [words('askAi.p.steps'), long] : null,
       robotWords(level.robot ?? 'claw', words),
-      program === null
-        ? null
-        : [words(run ? 'askAi.p.programRan' : 'askAi.p.program'), program || '…'],
-      run && runLines(run, words),
-      run && matLines(run.trial, ask.label, words),
+      guide ? null : [words(run ? 'askAi.p.programRan' : 'askAi.p.program'), long],
+      run && runLines(run, words, most),
+      run && matLines(run.trial, ask.label, words, most),
       [
         words('askAi.p.how'),
         ...numbered([
@@ -311,8 +315,10 @@ export function levelAskText(ask: LevelAsk): string {
       ],
       thoughtText(ask.thought, words),
     ]);
-  if (ask.programs.length === 0) return text(null);
-  return text(programText(ask.programs, words, MAX_ASK_LENGTH - text('…').length));
+  const needed = Math.min(lines.join('\n').length, PROGRAM_ROOM);
+  const room = (most: number) => MAX_ASK_LENGTH - text('', most).length;
+  const most = MOST_LISTED.find((each) => room(each) >= needed) ?? MOST_LISTED[2];
+  return text(fitted(lines, words, room(most)), most);
 }
 
 /** A unit of the course or a project, for its own text. */

@@ -12,6 +12,7 @@ import { checkRun, checkTeamRun, type Outline, type TrialRun } from '../check';
 import { UNITS } from '../course';
 import { levelTrials, solutionWorkspace, startWorkspace, type Level } from '../level';
 import { programShape, programWorkspace, type WorkspaceState } from '../program';
+import { OWN_LIMITS } from '../own-level';
 import { ALL_LEVELS, PROJECTS, placeNumber, placeOf } from '../projects';
 import { plainNamer, say } from '../said';
 import { levelTextsAsBlocksShown, shownLevel, shownProject } from '../texts';
@@ -266,6 +267,60 @@ describe.each(LOCALES)('a level’s text in “%s”', (locale) => {
     const mine = textOf(level, 'idea', locale, undefined, '  three is one too few ');
     expect(mine.endsWith(`${words('askAi.p.think')}\nthree is one too few`)).toBe(true);
     expect(mine).not.toContain(words('askAi.p.noThought'));
+  });
+});
+
+describe('a made level with as much to say as one may have (own-level.ts, OWN_LIMITS)', () => {
+  const words = wordsFor('en');
+  const long = (length: number) => 'word '.repeat(length / 5).trim();
+  const ask = {
+    words,
+    shown: {
+      title: long(OWN_LIMITS.title),
+      story: long(OWN_LIMITS.story),
+      question: undefined,
+      step: (_: number, text: string) => text,
+    },
+    goal: long(OWN_LIMITS.goal),
+    number: null,
+    idea: null,
+    label: (english: string) => english,
+    thought: 'x'.repeat(MAX_THOUGHT_LENGTH),
+  };
+
+  it('keeps under the limit as a guide, the last steps left out', () => {
+    const level = {
+      ...ALL_LEVELS.find((each) => each.kind === 'guide')!,
+      steps: Array.from({ length: OWN_LIMITS.steps }, () => ({ text: long(OWN_LIMITS.step) })),
+    } as unknown as Level;
+    const text = levelAskText({ ...ask, kind: 'idea', level, programs: [], run: null });
+    expect(text.length).toBeLessThanOrEqual(MAX_ASK_LENGTH);
+    expect(text).toContain('1. word');
+    expect(text).toContain('more lines)');
+    expect(text).toContain(words('askAi.p.how.private'));
+  });
+
+  it('keeps under the limit after a run: the mat gives way before the program does', () => {
+    const base = ALL_LEVELS.find((each) => each.id === 'mission-1')!;
+    const zones = Array.from({ length: OWN_LIMITS.zones }, (_, k) => ({
+      ...base.scene.zones[0]!,
+      id: `z${k}`,
+      label: long(OWN_LIMITS.label),
+    }));
+    const level = { ...base, scene: { ...base.scene, zones } } as Level;
+    const trial = levelTrials(level)[0]!;
+    const run = {
+      said: Array.from({ length: 12 }, () => long(120)),
+      trial,
+      version: { name: long(OWN_LIMITS.label), failed: 2, of: 3 },
+      robots: [{ who: null, start: level.start, end: level.start }],
+    };
+    const programs = outlines(solutionsOf(ALL_LEVELS.find((each) => each.id === 'minutes-4')!));
+    const text = levelAskText({ ...ask, kind: 'wrong', level, programs, run });
+    expect(text.length).toBeLessThanOrEqual(MAX_ASK_LENGTH);
+    for (const line of linesOf(programs)) expect(text).toContain(line);
+    expect(text).toMatch(/^- and \d+ more$/m);
+    expect(text).toContain(words('askAi.p.how.private'));
   });
 });
 
