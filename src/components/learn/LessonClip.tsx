@@ -116,6 +116,33 @@ export function LessonClip({
   unit: Unit;
   onClose: () => void;
 }) {
+  const { words } = useLocale();
+  return (
+    <ClipDialog
+      lesson={lesson}
+      title={words('lesson.title', {
+        n: unit.number,
+        title: words(`unit.${unit.id}.title` as WordKey),
+      })}
+      canSave
+      onClose={onClose}
+    />
+  );
+}
+
+/** A clip of the site's own in its dialog, under this title: a unit's, or the one about installing. */
+export function ClipDialog({
+  lesson,
+  title,
+  canSave = false,
+  onClose,
+}: {
+  lesson: Lesson;
+  title: string;
+  /** Offers to save it on this device (D8). */
+  canSave?: boolean;
+  onClose: () => void;
+}) {
   const { locale, choose, words } = useLocale();
   const lessMotion = useLessMotion();
   const [attempt, setAttempt] = useState(0);
@@ -164,17 +191,10 @@ export function LessonClip({
     return words('lesson.cannotPlay');
   };
   return (
-    <Dialog
-      title={words('lesson.title', {
-        n: unit.number,
-        title: words(`unit.${unit.id}.title` as WordKey),
-      })}
-      onClose={onClose}
-      testId="lesson-clip"
-    >
+    <Dialog title={title} onClose={onClose} testId="lesson-clip">
       <div
         className="lesson-clip"
-        data-testid={`lesson-clip-${unit.id}`}
+        data-testid={`lesson-clip-${lesson.unit}`}
         data-stage={failure ? 'failed' : now.stage}
         data-source={now.stage === 'ready' ? now.clip.source : undefined}
         data-locale={locale}
@@ -247,11 +267,13 @@ export function LessonClip({
             </div>
           </div>
         )}
-        <ClipSave
-          lesson={lesson}
-          locale={locale}
-          blobs={now.stage === 'ready' ? now.clip.blobs : null}
-        />
+        {canSave && (
+          <ClipSave
+            lesson={lesson}
+            locale={locale}
+            blobs={now.stage === 'ready' ? now.clip.blobs : null}
+          />
+        )}
         <div
           className="lesson-clip-language"
           role="group"
@@ -353,9 +375,10 @@ function ClipPlayer({
   const reportCaptions = useEffectEvent((language: Locale, error: unknown) =>
     player.report(`captions ${language}` as ClipPart, thrownFacts(error)),
   );
+  const { captionsInPicture } = lesson;
   useEffect(() => {
     const picture = video.current;
-    if (!picture) return;
+    if (!picture || captionsInPicture) return;
     let alive = true;
     for (const language of LOCALES) {
       void readCaptions(language)
@@ -372,7 +395,7 @@ function ClipPlayer({
     return () => {
       alive = false;
     };
-  }, []);
+  }, [captionsInPicture]);
 
   // A player that appears after a wait (a clip fetched whole) takes the focus to Play, as one that
   // opens at once does (Dialog.tsx), unless the person has moved it since.
@@ -473,17 +496,19 @@ function ClipPlayer({
           >
             <Icon name={player.muted ? 'muted' : 'sound'} />
           </button>
-          <button
-            type="button"
-            className="lesson-clip-button"
-            onClick={() => setCaptions(!captions)}
-            aria-pressed={captions}
-            aria-label={words('lesson.captions')}
-            title={words('lesson.captions')}
-            data-testid="lesson-clip-captions"
-          >
-            <Icon name="captions" />
-          </button>
+          {!captionsInPicture && (
+            <button
+              type="button"
+              className="lesson-clip-button"
+              onClick={() => setCaptions(!captions)}
+              aria-pressed={captions}
+              aria-label={words('lesson.captions')}
+              title={words('lesson.captions')}
+              data-testid="lesson-clip-captions"
+            >
+              <Icon name="captions" />
+            </button>
+          )}
           <button
             type="button"
             className="lesson-clip-button"

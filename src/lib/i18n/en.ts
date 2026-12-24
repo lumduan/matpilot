@@ -2897,6 +2897,9 @@ export const EN = {
   'watch.version': 'Shown on version 1 of {n} of the mat: {name}',
   // A unit's lesson clip, first in its row on the Learn map (ADR 0030, the maintainer's ask of
   // 2026-12-18): its tile and its player.
+  'installClip.watch': 'Watch and do it together',
+  'installClip.about': 'The whole installation, one step at a time ({time})',
+  'installClip.title': 'Put Pybricks on your hub',
   'lesson.tile': 'Watch the lesson',
   'lesson.tileLabel': 'Watch the lesson clip of unit {n}, {title} ({time})',
   'lesson.title': 'Lesson clip: unit {n}, {title}',
