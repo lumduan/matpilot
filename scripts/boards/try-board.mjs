@@ -14,6 +14,12 @@
 //                     BOARD_LINES_PORT the board stays busy after it until its EN button is pressed.
 //   --callbacks       also Ctrl-C against a program that is nearly always inside a timer's callback
 //                     (sent without the bench's guard, which offers no timers).
+//   --pace[=ROUNDS]   only this: how often to send Ctrl-C. Counts how many programs ended, and how
+//                     many got through their own `finally`, for each way of repeating it (8 rounds).
+//                     Uses GPIO 2, and the restart over RTS when a program goes on.
+//   --quiet[=ROUNDS]  only this: how soon a board that no longer hears the page lets GPIO 2 go, in a
+//                     program that waits and in one that never rests: with the bench's guard, and
+//                     with a timer on the board that watches instead (5 rounds).
 //
 // Nothing is saved on the board, flashed or erased, and it is never soft-reset: every program runs
 // from memory. In the toolchain container (no packages are needed):
@@ -49,10 +55,13 @@ registerHooks({
 const { Bench, benchReport } = await import('../../src/lib/boards/index.ts');
 const { BoardPort } = await import('../../src/lib/boards/board-port.ts');
 const { RawRepl } = await import('../../src/lib/boards/raw-repl.ts');
+const { guarded } = await import('../../src/lib/boards/guard.ts');
 
 const FAKE = process.argv.includes('--fake');
 const RESTART = process.argv.includes('--restart');
 const CALLBACKS = process.argv.includes('--callbacks');
+const PACE = process.argv.find((word) => word.startsWith('--pace'));
+const QUIET = process.argv.find((word) => word.startsWith('--quiet'));
 const LIGHT = Number(process.env.BOARD_LIGHT ?? 2);
 const READ = Number(process.env.BOARD_READ ?? 0);
 
@@ -272,6 +281,195 @@ async function fakePort() {
   return { host: '127.0.0.1', port, linesPort };
 }
 
+// --- How often to send Ctrl-C ---------------------------------------------------------------------------
+
+/** A program that switches a pin on, runs a timer's callback `busy` ms of every 20, and tidies up. */
+const paceProgram = ({ busy, first = '', slow = 0 }) => `import time, micropython
+from machine import Pin, Timer
+
+def work(timer):
+    end = time.ticks_add(time.ticks_ms(), ${busy})
+    while time.ticks_diff(end, time.ticks_ms()) > 0:
+        pass
+
+pin = Pin(2, Pin.OUT, value=1)
+timer = Timer(0)
+${busy ? 'timer.init(period=20, callback=work)' : ''}
+try:
+    while True:
+        time.sleep_ms(1)
+finally:
+    ${first || 'pass'}
+    ${busy ? 'timer.deinit()' : 'pass'}
+    time.sleep_ms(${slow})
+    pin.init(Pin.IN, Pin.PULL_DOWN)
+    print('tidied up')
+`;
+
+const PACE_PROGRAMS = {
+  'callback 18 of every 20 ms': paceProgram({ busy: 18 }),
+  'the same, kbd_intr(-1) first in finally': paceProgram({
+    busy: 18,
+    first: 'micropython.kbd_intr(-1)',
+  }),
+  'callback 30 ms, asked for every 20': paceProgram({ busy: 30 }),
+  'no callback, a finally of 300 ms': paceProgram({ busy: 0, slow: 300 }),
+};
+/** The gap between two Ctrl-C and for how long, ms; null is the page's own Stop, RawRepl.stop. */
+const PACES = {
+  'every 1000 ms, 3 times': { gap: 1000, all: 3000 },
+  'every 100 ms, 2 s': { gap: 100, all: 2000 },
+  'every 50 ms, 2 s': { gap: 50, all: 2000 },
+  'the page’s Stop': null,
+};
+
+async function measurePace(port, wire, rounds) {
+  const link = new BoardPort(port);
+  await link.open();
+  let repl = new RawRepl(link);
+  await repl.enter();
+  for (const [name, program] of Object.entries(PACE_PROGRAMS)) {
+    console.log(`\n${name}`);
+    for (const [pace, blind] of Object.entries(PACES)) {
+      const ends = [];
+      const sents = [];
+      let tidied = 0;
+      for (let round = 0; round < rounds; round += 1) {
+        let printed = '';
+        let over = false;
+        const going = repl
+          .run(program, { onOutput: (text) => (printed += text) })
+          .then(() => (over = true))
+          .catch(() => undefined);
+        await sleep(400 + Math.random() * 40);
+        const start = performance.now();
+        const before = wire.ctrlC;
+        if (blind) {
+          while (!over && performance.now() - start < blind.all) {
+            await link.write(Uint8Array.of(3));
+            const next = performance.now() + blind.gap;
+            while (!over && performance.now() < next) await sleep(2);
+          }
+        } else {
+          await repl.stop();
+          await sleep(0);
+        }
+        const sent = wire.ctrlC - before;
+        if (over) {
+          ends.push(Math.round(performance.now() - start));
+          sents.push(sent);
+          if (printed.includes('tidied up')) tidied += 1;
+          await repl.run(
+            'from machine import Pin, Timer\nTimer(0).deinit()\nPin(2).init(Pin.IN, Pin.PULL_DOWN)\n',
+          );
+        } else {
+          repl.dispose();
+          await link.restart();
+          await sleep(1500);
+          repl = new RawRepl(link);
+          await repl.enter();
+        }
+        await going;
+      }
+      console.log(
+        `  ${pace}: ended ${ends.length} of ${rounds}, tidied up ${tidied} of those` +
+          (ends.length ? `; ms ${ends.join(' ')}; Ctrl-C sent ${sents.join(' ')}` : ''),
+      );
+    }
+  }
+  await repl.leave();
+  repl.dispose();
+  await link.close();
+}
+
+// --- When the page is no longer heard --------------------------------------------------------------------
+
+/** What the program does for ever, with the pin on: it waits now and then, or never. */
+const QUIET_BODIES = {
+  'a program that waits': 'while True:\n    time.sleep(0.02)\n',
+  'a program that never rests': 'while True:\n    pass\n',
+};
+/** A timer on the board looks for the page's sign of life each 50 ms, and lets the pin go itself. */
+const watched = (body, silence) => `import select, sys, time
+from machine import Pin, Timer
+
+pin = Pin(2, Pin.OUT, value=1)
+poll = select.poll()
+poll.register(sys.stdin.buffer, select.POLLIN)
+heard = time.ticks_ms()
+
+def watch(timer):
+    global heard
+    while poll.poll(0):
+        sys.stdin.buffer.read(1)
+        heard = time.ticks_ms()
+    if time.ticks_diff(time.ticks_ms(), heard) > ${silence}:
+        timer.deinit()
+        pin.init(Pin.IN, Pin.PULL_DOWN)
+        print('let go')
+
+timer = Timer(0, period=50, callback=watch)
+try:
+${body.replaceAll(/^(?=.)/gm, '    ')}finally:
+    timer.deinit()
+    pin.init(Pin.IN, Pin.PULL_DOWN)
+`;
+
+async function measureQuiet(port, rounds) {
+  const link = new BoardPort(port);
+  await link.open();
+  const repl = new RawRepl(link);
+  await repl.enter();
+  const guards = {
+    'the bench’s guard, 5000 ms of silence': [
+      (body) =>
+        guarded(`import time\nfrom machine import Pin\nPin(2, Pin.OUT, value=1)\n${body}`, {
+          code: 'abcd1234',
+          refused: [],
+        }),
+      1000,
+    ],
+    'a timer that watches, 700 ms of silence': [(body) => watched(body, 700), 200],
+  };
+  for (const [name, body] of Object.entries(QUIET_BODIES)) {
+    console.log(`\n${name}`);
+    for (const [guard, [program, every]] of Object.entries(guards)) {
+      const took = [];
+      let never = 0;
+      for (let round = 0; round < rounds; round += 1) {
+        let printed = '';
+        let started;
+        const onBoard = new Promise((resolve) => (started = resolve));
+        const going = repl.run(program(body), {
+          onStart: started,
+          onOutput: (text) => (printed += text),
+        });
+        await onBoard;
+        let last = 0;
+        for (const until = performance.now() + 2000; performance.now() < until;) {
+          await link.write(Uint8Array.of(0x2e));
+          last = performance.now();
+          await sleep(every);
+        }
+        const early = /let go|@mpb/.test(printed);
+        while (!/let go|@mpb/.test(printed) && performance.now() - last < 8000) await sleep(2);
+        if (early) took.push('too early');
+        else if (/let go|@mpb/.test(printed)) took.push(Math.round(performance.now() - last));
+        else never += 1;
+        await repl.stop();
+        await going;
+      }
+      console.log(
+        `  ${guard}: ${took.length ? `the pin was let go after ms ${took.join(' ')}` : ''}` +
+          (never ? `still on after 8000 ms, ${never} of ${rounds}` : ''),
+      );
+    }
+  }
+  await repl.leave();
+  repl.dispose();
+  await link.close();
+}
+
 // --- The checks ---------------------------------------------------------------------------------------
 
 const { BOARD_HOST, BOARD_PORT, BOARD_LINES_PORT } = process.env;
@@ -288,6 +486,14 @@ const { board, wire } = await openPort(
         linesPort: BOARD_LINES_PORT ? Number(BOARD_LINES_PORT) : null,
       },
 );
+if (PACE) {
+  await measurePace(board, wire, Number(PACE.split('=')[1] ?? 8));
+  process.exit(0);
+}
+if (QUIET) {
+  await measureQuiet(board, Number(QUIET.split('=')[1] ?? 5));
+  process.exit(0);
+}
 const bench = new Bench();
 const state = () => bench.getState();
 const ending = () => {

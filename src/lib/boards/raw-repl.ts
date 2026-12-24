@@ -39,6 +39,11 @@ const CTRL_D = '\x04';
 const GREETING = 'raw REPL; CTRL-B to exit\r\n>';
 /** What KeyboardInterrupt prints when a program that ran in the friendly REPL is stopped. */
 const INTERRUPTED = 'KeyboardInterrupt';
+/**
+ * What a Ctrl-C that landed inside a callback prints: a traceback whose last place is a function.
+ * It comes as the program's own output; the program's own end comes after it.
+ */
+const SWALLOWED = /, in (?!<module>)\S+\nKeyboardInterrupt/;
 
 export interface ReplTimings {
   /** How long to wait for the greeting after each try, ms. */
@@ -51,7 +56,7 @@ export interface ReplTimings {
   readonly answerMs: number;
   /** The pause between two pieces when the board has no raw-paste mode, ms. */
   readonly pieceMs: number;
-  /** How long to wait for a program to end after each Ctrl-C, ms, and how many are sent. */
+  /** How long to wait for a program to end after a Ctrl-C, ms, and how many such waits there are. */
   readonly stopMs: number;
   readonly stopTries: number;
 }
@@ -99,6 +104,8 @@ export class RawRepl {
   #turn = 0;
   /** The program is still on its way to the board: a Ctrl-C now would cut it in two. */
   #sending = false;
+  /** How many Ctrl-C this run printed inside a callback. */
+  #swallowed = 0;
   readonly #detach: (() => void)[];
 
   constructor(link: ByteLink, timings: Partial<ReplTimings> = {}) {
@@ -183,8 +190,15 @@ export class RawRepl {
       hooks.onStart?.();
 
       const decoder = new TextDecoder();
+      this.#swallowed = 0;
+      let lately = '';
       const hear = (raw: string) => {
         const text = decoder.decode(bytesOf(raw), { stream: true }).replaceAll('\r\n', '\n');
+        lately = (lately + text).slice(-Math.max(text.length, 200));
+        if (SWALLOWED.test(lately)) {
+          this.#swallowed += 1;
+          lately = '';
+        }
         if (text !== '') hooks.onOutput?.(text);
       };
       // A `\r` is kept until its `\n` is here, so a line's end is never cut in two.
@@ -210,20 +224,29 @@ export class RawRepl {
   }
 
   /**
-   * Stops the running program with Ctrl-C, more than once if it must: a program can catch one, and
-   * one that lands inside a callback (a timer's, a pin's) is printed there and goes no further
-   * (MP/py/scheduler.c#L110-L115, MP/py/runtime_utils.c#L30-L40). Resolves whether it ended; `run`'s own promise then has its result. A program still
-   * being sent is sent to its end first (a second or two at most): what is left of one cut in the
-   * middle would reach the raw REPL as another program.
+   * Stops the running program with Ctrl-C. Resolves whether it ended; `run`'s own promise then has
+   * its result. A program still being sent is sent to its end first (a second or two at most): what
+   * is left of one cut in the middle would reach the raw REPL as another program.
+   *
+   * WHEN TO SEND ANOTHER. One that lands inside a callback (a timer's, a pin's) is printed there and
+   * goes no further (MP/py/scheduler.c#L110-L115, MP/py/runtime_utils.c#L30-L40), so the program
+   * goes on. That is seen in what it prints, and the next is sent at once. Without it the next waits
+   * a whole second, because one that comes while the program tidies up in its `finally` cuts that
+   * short. Measured on an ESP32 on 2026-12-24 (`--pace` in scripts/boards/try-board.mjs says how;
+   * docs/compatibility.md, "ESP32 boards"): one each 50 or 100 ms ends such a program too, but cut
+   * every `finally` that takes 300 ms.
    */
   async stop(): Promise<boolean> {
     const turn = this.#turn;
+    const { stopMs, stopTries } = this.#timings;
     const goesOn = () => this.#running && this.#turn === turn && !this.#lost;
-    while (this.#sending && goesOn()) await this.#pause();
-    for (let attempt = 0; attempt < this.#timings.stopTries && goesOn(); attempt += 1) {
+    while (this.#sending && goesOn()) await this.#pause(10);
+    const giveUp = Date.now() + stopMs * stopTries;
+    while (goesOn() && Date.now() < giveUp) {
+      const before = this.#swallowed;
       await this.#send(CTRL_C);
-      const until = Date.now() + this.#timings.stopMs;
-      while (goesOn() && Date.now() < until) await this.#pause();
+      const next = Date.now() + stopMs;
+      while (goesOn() && Date.now() < next && this.#swallowed === before) await this.#pause(2);
     }
     return !goesOn();
   }
@@ -233,8 +256,8 @@ export class RawRepl {
     await this.#send(`\r${CTRL_B}`);
   }
 
-  #pause(): Promise<void> {
-    return new Promise((resolve) => setTimeout(resolve, 10));
+  #pause(ms: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, ms));
   }
 
   async #askForRawPaste(): Promise<boolean> {

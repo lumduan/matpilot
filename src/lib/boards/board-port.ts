@@ -24,7 +24,9 @@
  * Seen on a real board: ESP32 DevKit (classic ESP32 behind a CP210x), MicroPython v1.29.0, from Linux
  * with pyserial and not from Chrome, 2026-12-24, three opens each. After opening, RTS off and then
  * DTR off: no restart in 3 of 3. Both off in one call: none in 3 of 3. DTR off and then RTS off: a
- * restart in 3 of 3.
+ * restart in 3 of 3. On the same board GPIO 0, the BOOT button's pin, reads 0 as if it were pressed
+ * while DTR is on and RTS is off, and 1 when both are on or both are off: one more reason to keep
+ * them the same.
  */
 import { BoardError, type ByteLink } from './link';
 

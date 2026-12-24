@@ -24,15 +24,19 @@
  * 3. **Nothing is stored.** `open` is refused, and only the modules in `ALLOWED` can be imported:
  *    not `os`, `vfs`, `esp`, `esp32` (files and flash), nor `network` and `bluetooth` (which also
  *    keep settings in flash, and whose radio can be too much for a weak USB port). `machine` is a
- *    small copy of itself (as `sys` is, with only the board's name and version): pins, PWM, amounts, and timing a pulse; no `reset`, no sleep modes, no
- *    timers that would run on after the end. `import` can be replaced like this because the ESP32 port has
- *    MICROPY_CAN_OVERRIDE_BUILTINS (MP/py/runtime.c#L1526-L1548); a board that has not is found out
- *    at the start, and the program does not run.
+ *    small copy of itself: pins, PWM, amounts, and timing a pulse; no `reset`, no sleep modes, no
+ *    timers that would run on after the end. `sys` has only the board's name and version. `import`
+ *    can be replaced like this because the ESP32 port has MICROPY_CAN_OVERRIDE_BUILTINS
+ *    (MP/py/runtime.c#L1526-L1548); a board that has not is found out at the start, and the program
+ *    does not run.
  * 4. **The flash's and the cable's pins are refused** (./chips.ts).
  * 5. **It stops when the page is gone.** While a program runs the page sends one byte each second
  *    (`KEEP_ALIVE`). The program's own waits (`time.sleep`, `sleep_ms`) read them, and when none came
  *    for `SILENCE_MS` they end the program: a closed page or a pulled cable then stops a board that
- *    has a battery too. A program that never waits is not caught by this.
+ *    has a battery too. A program that never waits is not caught by this: on a real board
+ *    `while True: pass` still had its pin on 8 s later. A timer on the board that looks for the byte
+ *    itself let the pin go in 0.76 s there (docs/compatibility.md, "ESP32 boards"); this page does
+ *    without one, because a browser slows a hidden page's own timers.
  * 6. **It never restarts the board.** `SystemExit` ends the program quietly; left to the raw REPL it
  *    would soft-reset the board and run its own boot.py.
  *

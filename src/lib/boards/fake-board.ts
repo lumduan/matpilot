@@ -37,7 +37,7 @@ export interface FakeOptions {
   readonly unplugAfter?: number;
   /** Ctrl-C never stops anything. */
   readonly deaf?: boolean;
-  /** So many Ctrl-C land where nothing hears them, as inside a timer's callback. */
+  /** So many Ctrl-C land inside a callback, which prints them and goes on. */
   readonly swallowed?: number;
   /** USB in the chip: no reset circuit, and nothing is sent while DTR is off. */
   readonly nativeUsb?: boolean;
@@ -75,6 +75,8 @@ export class FakeBoard implements BoardPortLike {
   /** Every change of the lines, such as 'DTR on'. */
   readonly signals: string[] = [];
   resets = 0;
+  /** Every Ctrl-C that came while a program ran. */
+  interrupts = 0;
   #swallowed = 0;
   bootLoaders = 0;
   /** MicroPython restarted by Ctrl-D on an empty line: the client must never cause one. */
@@ -237,9 +239,13 @@ export class FakeBoard implements BoardPortLike {
       this.#typed.push(char);
       return;
     }
+    this.interrupts += 1;
     if (this.#options.deaf) return;
     if (this.#swallowed < this.#options.swallowed) {
       this.#swallowed += 1;
+      this.send(
+        'Traceback (most recent call last):\r\n  File "<stdin>", line 7, in work\r\nKeyboardInterrupt: \r\n',
+      );
       return;
     }
     if (this.#interrupt) {

@@ -197,7 +197,10 @@ def run(page):
     shoot("restarted-en-1280")
     board("b.deaf = false")
 
-    page.click("[...document.querySelectorAll('[data-testid=bench-card-connect] button')].find((b) => b.textContent.includes('Disconnect'))")
+    leave = "[...document.querySelectorAll('[data-testid=bench-card-connect] button')].find((b) => b.textContent.includes('Disconnect'))"
+    page.eval(f"{leave}.scrollIntoView({{ block: 'center' }})")
+    page.wait(0.15)
+    page.click(leave)
     check("Disconnect", status("idle"))
     check("RTS goes off before DTR", board("return b.log.slice(-3)") == ["DTR on, RTS off", "DTR off, RTS off", "close"], board("return b.log.slice(-3)"))
     check("MicroPython was never soft-reset", board("return b.softResets") == 0)

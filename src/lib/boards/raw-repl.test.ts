@@ -106,6 +106,41 @@ describe('MicroPython’s raw REPL', () => {
     expect(board.programs).toEqual(['a'.repeat(500)]);
   });
 
+  it('sends another Ctrl-C at once when one was printed inside a callback', async () => {
+    const { board, repl } = await connected({
+      swallowed: 12,
+      engine: (_source, io) => io.sleep(100_000).then(() => ''),
+    });
+    await repl.enter();
+    const run = repl.run('callbacks');
+    // Twelve waits would be four times the time there is.
+    expect(await repl.stop()).toBe(true);
+    expect(await run).toContain('KeyboardInterrupt');
+    expect(board.interrupts).toBe(13);
+  });
+
+  it('never sends another while a program may be tidying up', async () => {
+    const { board, port } = await connected({
+      engine: async (_source, io) => {
+        try {
+          for (;;) await io.sleep(1000);
+        } finally {
+          io.print('KeyboardInterrupt\n');
+          await new Promise((resolve) => setTimeout(resolve, 150));
+          io.print('tidied up\n');
+        }
+      },
+    });
+    const repl = new RawRepl(port, { ...FAST, stopMs: 1000 });
+    await repl.enter();
+    let printed = '';
+    const run = repl.run('slow finally', { onOutput: (text) => (printed += text) });
+    expect(await repl.stop()).toBe(true);
+    await run;
+    expect(printed).toContain('tidied up');
+    expect(board.interrupts).toBe(1);
+  });
+
   it('says when a program does not stop', async () => {
     const { repl } = await connected({
       deaf: true,
