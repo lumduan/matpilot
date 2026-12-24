@@ -34,7 +34,15 @@ export interface LevelProgress {
    * (./ai-answer.ts). Absent until then: the level asks before it runs.
    */
   readonly judged?: Judgement;
+  /**
+   * Why the program works, in the learner's own words: asked after a pass that came after the
+   * thinking helper's questions (ADR 0039). Absent when nothing is written.
+   */
+  readonly reason?: string;
 }
+
+/** The longest `LevelProgress.reason`: a few sentences. */
+export const MAX_REASON_LENGTH = 400;
 
 /** Watch how to pass on a level: shown, or put away (`LevelProgress.watch`). */
 export type WatchShown = 'open' | 'closed';
@@ -75,6 +83,9 @@ export function readProgress(value: unknown): Progress {
       program: isObject(each.program) ? readKeptProgram(each.program as WorkspaceState) : null,
       ...(each.watch === 'open' || each.watch === 'closed' ? { watch: each.watch } : {}),
       ...(each.judged === 'yes' || each.judged === 'no' ? { judged: each.judged } : {}),
+      ...(typeof each.reason === 'string' && each.reason !== ''
+        ? { reason: each.reason.slice(0, MAX_REASON_LENGTH) }
+        : {}),
     };
   }
   return typeof value.last === 'string' &&
@@ -111,6 +122,17 @@ export function withJudged(progress: Progress, id: string, judged: Judgement): P
   const was = levelProgress(progress, id);
   if (was.judged === judged) return progress;
   return { ...progress, levels: { ...progress.levels, [id]: { ...was, judged } } };
+}
+
+/** Why the program works, in the learner's own words (`LevelProgress.reason`); '' takes it away. */
+export function withReason(progress: Progress, id: string, reason: string): Progress {
+  const { reason: before = '', ...was } = levelProgress(progress, id);
+  const next = reason.slice(0, MAX_REASON_LENGTH);
+  if (before === next) return progress;
+  return {
+    ...progress,
+    levels: { ...progress.levels, [id]: next === '' ? was : { ...was, reason: next } },
+  };
 }
 
 /** The level just played (Run was pressed in it): Carry on starts from it (ADR 0031, D1). */
@@ -283,6 +305,7 @@ export function mergeProgress(mine: Progress, theirs: Progress): Progress {
       : (own.blocks ?? other.blocks);
     const watch = own.watch ?? other.watch;
     const judged = own.judged ?? other.judged;
+    const reason = own.reason ?? other.reason;
     levels[id] = {
       passed: own.passed || other.passed,
       stars,
@@ -290,6 +313,7 @@ export function mergeProgress(mine: Progress, theirs: Progress): Progress {
       program: own.program ?? other.program,
       ...(watch ? { watch } : {}),
       ...(judged ? { judged } : {}),
+      ...(reason ? { reason } : {}),
     };
   }
   const last = mine.last ?? theirs.last;

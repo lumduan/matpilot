@@ -1,7 +1,8 @@
 # ADR 0039: AI on the device: a helper that asks, and never gives the answer
 
 - Status: **Accepted** 2026-12-24, D1 to D7 as recommended ([below](#decisions-for-the-maintainer)).
-  Nothing here is built yet; it starts with 26a, unit 1 only, on the dev site.
+  26a, unit 1's seven levels with nothing to push, is built
+  ([as built](#as-built-26a-2026-12-24)); the maintainer tries it on the dev site.
 - Date: 2026-12-24
 - Builds on:
   - [ADR 0022](0022-learn-course.md): a level's goals, checked from the run; its solution, never
@@ -421,10 +422,78 @@ helper about 2,170 without tests.
 | **26i** | The other habits (C) as levels, season by season                                                                                                                                | with each season               |
 
 26a brings the measurement above into the repository as a script over every level, so that a change
-to the search shows whether it got better or worse, and times it on a real, slow laptop.
+to the search shows whether it got better or worse, and times it on a real, slow laptop. ➡️ Built for
+26a's seven levels, as a test (`places.test.ts`); the other levels come with their steps, and a real
+laptop is still to be timed.
 
 Not planned: a language model in the page; free chat; two-robot levels, which have two programs to
 change and were not measured.
+
+## As built: 26a (2026-12-24)
+
+The helper is on `moves-1`, `-2`, `-3`, `-5`, `-6`, `-8` and `-10` (`COACHED_LEVELS` in
+`src/lib/learn/coach/scope.ts`), and on no other level: there nothing is drawn and none of its code is
+loaded. Step 1's button stands under the hints, before **Ask your own AI**, always visible; greyed,
+it says why.
+
+**The parts** (`src/lib/learn/coach/`):
+
+- `search.ts` tries the changes and hands over a `Place`: the block's id, the kind of idea, the moment.
+  `try.ts` makes each changed program's Python and runs it as the level's page does, in the
+  simulation's worker; it is loaded only when the helper is asked. `look.ts` reads from the child's
+  own run where the next flag or house is for the robot, to know whether what the child saw is so.
+- `talk.ts` is the conversation: a state machine over a fixed list of lines. A line can hold a block of
+  the program and nothing else.
+- `src/hooks/useCoach.ts` and `src/components/learn/ThinkingHelper.tsx` put it on the page.
+
+**Never gives the answer, tested** (`places.test.ts`, `talk.test.ts`): on each level, with a mistake
+of every kind planted in the solution and in other ways to pass, every line that any answer leads to
+is written out in English and in Thai (with the blocks in either language). A line fails when it has a
+part of another kind, a number that is no block's, or a changed block's words. The search is given a
+level that throws when its solution, hints or answers are read.
+
+**Measured again for these levels** (`places.test.ts` with `COACH_CASES=5`: 259 planted mistakes that
+did not pass):
+
+| Mistake         | Cases | Right    | In the list | Wrong | Does not know | A random block |
+| --------------- | ----- | -------- | ----------- | ----- | ------------- | -------------- |
+| A number        | 58    | 88 %     | 12 %        | 0 %   | 0 %           | 43 %           |
+| A direction     | 41    | 61 %     | 39 %        | 0 %   | 0 %           | 30 %           |
+| A choice (unit) | 48    | 100 %    | 0 %         | 0 %   | 0 %           | 34 %           |
+| Two swapped     | 31    | 97 %     | 3 %         | 0 %   | 0 %           | 44 %           |
+| One too many    | 42    | 93 %     | 7 %         | 0 %   | 0 %           | 43 %           |
+| One missing     | 38    | **47 %** | 5 %         | 5 %   | 42 %          | 51 %           |
+| **All**         | 259   | **82 %** | 11 %        | 1 %   | 6 %           | 40 %           |
+
+"All" has one more: the course's own mistake in 1-6, right. These are easy levels: the programs are
+1 to 8 blocks, and the mistakes are of the kinds the search tries. A missing block is still no better
+than a guess.
+
+**A child's first program is harder than a planted mistake.** Of 53 that did not pass (the level's
+blocks as they come out of the toolbox, and a few with other numbers), it pointed somewhere in 10 and
+said that it does not know in 43: usually more than one thing is wrong in them, and it tries one
+change at a time. "Two mistakes at once" above said as much. What it says then, a smaller piece to
+look at, is what a child will often meet.
+
+**How long:** a whole search took 0.4 to 4.8 s in headless Chrome on a server, one program on each
+level, about 0.1 s for a change; 1.4 s in Node (the median; nine in ten under 2.8 s). Physics was
+left out wherever the child's own run ended the same without it.
+
+**Where it differs from B, or B left it open:**
+
+- **"turn" is two ideas,** which way (`turn`) and how much (`angle`), as in the mockup's sentences.
+- **The stored solution is not used at all.** B's fallback (7) is left out: the search never opens it.
+- **The last block of a loop taken out** is not tried yet: unit 1 has no loops. It comes with 26b.
+- **Where it looks:** a sentence may name a block only, so step 2 asks about "the next place it has to
+  reach", and has the extra answer "It is there already".
+- **A wrong look is not a wall:** it says to look at the robot again, and the child may also go on.
+- **A change after the run** greys the button until the next run: the helper talks about the program
+  that ran.
+- **What do you expect?** stands beside Run, only after the helper was used, and Run never waits for
+  it. **The reason** is kept as `LevelProgress.reason` (at most 400 letters), so it is each learner's
+  own, and in the progress file and the backup.
+
+**Not known:** no child has used it, and no slow laptop was timed.
 
 ## Mockup
 

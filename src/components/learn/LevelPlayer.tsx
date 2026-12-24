@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
+  Suspense,
+  lazy,
   useCallback,
   useEffect,
   useMemo,
@@ -35,7 +37,15 @@ import {
   type Level,
   type Trial,
 } from '@/lib/learn/level';
-import { levelProgress, withPass, withPlayed, withProgram, withWatch } from '@/lib/learn/progress';
+import {
+  levelProgress,
+  withPass,
+  withPlayed,
+  withProgram,
+  withReason,
+  withWatch,
+} from '@/lib/learn/progress';
+import { coachHelps } from '@/lib/learn/coach/scope';
 import { programWorkspace, type WorkspaceState } from '@/lib/learn/program';
 import { teamGenerate, type TeamRobot } from '@/lib/learn/team';
 import { MAIN_TAB_NAME } from '@/lib/blocks/program-file';
@@ -91,6 +101,9 @@ import {
 import { useJudgement } from '@/hooks/useJudgement';
 import { hintsNow, judgedRight } from '@/lib/learn/ai-answer';
 import { showsHowToPass, watchUnderGoal } from '@/lib/learn/watch';
+
+/** The thinking helper (ADR 0039), loaded only on the levels that have it. */
+const ThinkingHelper = lazy(() => import('./ThinkingHelper'));
 
 const LESS_MOTION = '(prefers-reduced-motion: reduce)';
 
@@ -564,6 +577,19 @@ export function LevelPlayer({
     setStepping(null);
     run.seek(run.end);
   };
+  // The thinking helper (ADR 0039): it shows a moment of the run, out of Step by step and with the
+  // sign over the robot put away, and asks what the child expects in a place of its own by Run.
+  const helped = coachHelps(level);
+  const [besideRun, setBesideRun] = useState<HTMLElement | null>(null);
+  const showMoment = (timeMs: number) => {
+    setStepping(null);
+    setBannerClosed(run.state);
+    run.seek(timeMs);
+  };
+  const setReason = useCallback(
+    (reason: string) => update((was) => withReason(was, level.id, reason)),
+    [update, level.id],
+  );
   // The blocks running at the step glow, with how many times each has run (D4 B, D5 B).
   const stepIndex = stepping?.index ?? -1;
   const stepList = stepping?.steps ?? null;
@@ -972,6 +998,30 @@ export function LevelPlayer({
                   of: offeredHints.length,
                 })}
               </button>
+            )}
+            {/* Asks the child, and never gives the answer (ADR 0039). */}
+            {helped && (
+              <Suspense
+                fallback={
+                  <button type="button" className="button button-small coach-ask" disabled>
+                    <Icon name="think" /> {words('coach.ask')}
+                  </button>
+                }
+              >
+                <ThinkingHelper
+                  key={level.id}
+                  level={level}
+                  course={course}
+                  run={run}
+                  editor={editor}
+                  passed={passed}
+                  stepping={stepping !== null}
+                  onMoment={showMoment}
+                  beside={besideRun}
+                  reason={mine.reason ?? ''}
+                  onReason={setReason}
+                />
+              </Suspense>
             )}
             {/* A question to copy to an AI app of the learner's own (2026-12-24). */}
             <AskYourOwnAi
@@ -1478,6 +1528,7 @@ export function LevelPlayer({
             </button>
           </div>
           {waiting && <AnswerFirst />}
+          {helped && <div ref={setBesideRun} className="coach-beside" />}
           {run.state.kind === 'stopped' && (
             <p
               className="notice notice-warn learn-stopped"
