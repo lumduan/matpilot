@@ -49,6 +49,7 @@ import type { SimFile, SimResult } from '@/lib/sim/runner';
 import type { TeamResult } from '@/lib/sim/team';
 import { playEffect } from '@/lib/sound/player';
 import { keepText } from '@/lib/storage/keep';
+import { useRunWait } from './useRunWait';
 import { downloadBlob, downloadTextFile } from './downloadFile';
 import { useLearners } from './useLearners';
 import { loadBoxTable } from './useLdrawBoxes';
@@ -307,13 +308,6 @@ export type LevelRunState =
  */
 export const STOP_AFTER_MS = 1000;
 
-/**
- * How long Run stays off after Stop, or after a run has been worked out: the second press of a
- * double click on Run or on Stop, or a press meant for Stop that comes just too late, runs
- * nothing.
- */
-export const RUN_AGAIN_AFTER_MS = 800;
-
 /** What the 3D view shows before a run: the robot at its start, the parcels where they lie. */
 function standingStill(
   level: Level,
@@ -422,14 +416,8 @@ export function useLevelRun(level: Level, course: CourseRobotState) {
   const working = useRef<AbortController | null>(null);
   /** The run has been worked out for STOP_AFTER_MS: Run is now Stop. */
   const [stoppable, setStoppable] = useState(false);
-  /** Stop was pressed, or a run worked out, less than RUN_AGAIN_AFTER_MS ago: Run waits. */
-  const [settling, setSettling] = useState(false);
-  const settleTimer = useRef(0);
-  const settle = useCallback(() => {
-    setSettling(true);
-    window.clearTimeout(settleTimer.current);
-    settleTimer.current = window.setTimeout(() => setSettling(false), RUN_AGAIN_AFTER_MS);
-  }, []);
+  /** Stop was pressed, or a run worked out, a moment ago: Run waits. */
+  const { settling, settle } = useRunWait();
   // Leaving the level ends a run still being worked out, rather than its worker's 30 s.
   useEffect(() => {
     const live = working;

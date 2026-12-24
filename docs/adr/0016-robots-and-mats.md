@@ -21,6 +21,8 @@
   [the amendment](#amendment-2026-12-19-the-port-picker-names-the-robots-devices)).
   ➡️ The five amendments of 2026-12-18 and 2026-12-19 are built (PRs #281, #289, #295, #296 and
   #298), all on production by 2026-12-19 (releases #288, #291 and #300).
+  Amended 2026-12-23: a run on the mat that is still being worked out can be stopped (see
+  [the amendment](#amendment-2026-12-23-a-stop-button-for-a-run-on-the-mat)).
 - Date: 2026-11-07
 - Replaces: the one-line plan for milestone 7 ("Mat profiles with drag-and-drop objects") in
   [docs/roadmap.md](../roadmap.md)
@@ -433,7 +435,7 @@ words: build the fields as recommended first; using them will show what to add o
     stops its motors. A JavaScript exception could not: MicroPython's WebAssembly port ends the
     whole run on one, without running `finally` (found in testing).
   - **A program that never waits** (a loop with nothing in it) is stopped after 30 s of real
-    time, and the page says so.
+    time, and the page says so. ➡️ Since 2026-12-23 Stop ends it sooner (the amendment below).
   - **Sensors read nothing yet** (7d): no colour, nothing in range, no press; the page lists the
     sensors a program read. ➡️ SUPERSEDED THE SAME DAY by 7d: sensors read the mat (see "Built:
     step 7d" below); the page now lists only sensors the robot does not have.
@@ -1043,6 +1045,29 @@ detailed "set up" block's list with and without a robot, the letter on the block
 saved program and Python). `scripts/e2e/blocks_robot.py` (its `port_names` step) opens the port
 picker of a colour block, of "set movement motors" and of a "set up" block with Robot 1 and with No
 robot, in English, with the blocks in Thai, and at a phone's width.
+
+## Amendment (2026-12-23): a Stop button for a run on the mat
+
+A program that never waits (an empty "repeat forever") kept Run off for 30 s, with nothing to press.
+Item U8 of the review of 2026-12-14 found this on Learn's levels, which got Stop on 2026-12-15
+([ADR 0022](0022-learn-course.md), "Start over with Undo, and Stop"); the Mats page did not.
+
+- **Stop is beside Run**, on the Run tab ("Run on the mat") and on the Path tab ("Run it on the
+  mat"). It is always there, greyed with a tooltip while nothing is being worked out (the
+  maintainer's rule that a control is shown, not hidden).
+- **It works from the press of Run on**, and ends the simulation's worker at once (`runOnMat`'s
+  `AbortSignal`). On a level Run itself becomes Stop, so it first says Running… for a second, or a
+  double click on Run would stop the run. Here Stop has a place of its own and needs no such wait:
+  the second press of a double click on one never reaches the other. Neither button changes size.
+- **Run waits 0.8 s** after Stop, and after a run has been worked out, as on a level (one
+  `RUN_AGAIN_AFTER_MS` for both, `src/hooks/useRunWait.ts`): the second press of a double click on
+  Run runs nothing.
+- After Stop the page says what Learn says: "You stopped the run. If it was taking long, look at the
+  loops: …"; a drawn path has no loops, so there it says "You stopped the run." only.
+- Leaving the page, or loading another program file, ends a run still being worked out.
+
+It is the simulation only: nothing on the hub changes. **Tests:** `src/hooks/useMatRun.test.ts`,
+`src/components/mats/MatRunPanel.test.ts`, and `scripts/e2e/mats_stop.py` in a browser.
 
 ## Consequences (as accepted)
 

@@ -1943,6 +1943,8 @@ export const EN = {
   'matrun.hint.sensors':
     'Its sensors read the mat: the colour sensor sees the picture under it (a guess at what the real one would see, so set numbers on the real mat), the distance sensor sees the mat’s edges and the solid objects you mark, and a touch sensor presses against them.',
   'matrun.run': 'Run on the mat',
+  'matrun.stopIdle': 'Nothing is running. Stop ends a run that is still being worked out.',
+  'matrun.stoppedPath': 'You stopped the run.',
   'matrun.reset': 'Back to the start',
   'matrun.end.finished': 'The program ended after {time}.',
   'matrun.end.time': 'Stopped at the time limit, {s} s.',

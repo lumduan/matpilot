@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
 import { Say } from '@/components/Say';
 import { useWords } from '@/hooks/useLocale';
+import { RunButtons } from './MatRunPanel';
 import type { PortName } from '@/lib/blocks/pybricks';
 import type { WordKey } from '@/lib/i18n/words';
 import type { PathSpread } from '@/lib/mats/path-spread';
@@ -549,6 +550,7 @@ export function PathPanel({
   canUndo,
   sent,
   running,
+  settling,
   onClickBackward,
   onSelect,
   onAdd,
@@ -558,6 +560,7 @@ export function PathPanel({
   onUndo,
   onClear,
   onRun,
+  onStop,
   onSend,
   onShowMat,
   sensorPorts,
@@ -589,8 +592,10 @@ export function PathPanel({
   canUndo: boolean;
   /** The path was sent to the Blocks page. */
   sent: 'ok' | 'failed' | null;
-  /** A run is going. */
+  /** A run is being worked out: Stop ends it. */
   running: boolean;
+  /** A run was stopped, or worked out, a moment ago: Run waits. */
+  settling: boolean;
   onClickBackward: (backward: boolean) => void;
   onSelect: (id: string | null) => void;
   onAdd: (kind: NewItemKind) => void;
@@ -600,6 +605,7 @@ export function PathPanel({
   onUndo: () => void;
   onClear: () => void;
   onRun: () => void;
+  onStop: () => void;
   onSend: () => void;
   /** Opens the Mat tab, to choose and place the robot. */
   onShowMat: () => void;
@@ -873,15 +879,16 @@ export function PathPanel({
         >
           {words('path.clear')}
         </button>
-        <button
-          type="button"
+        <RunButtons
+          running={running}
+          disabled={steps.length === 0 || settling}
           className="button button-small"
-          disabled={steps.length === 0 || running}
-          onClick={onRun}
-          data-testid="path-run"
-        >
-          {running ? words('level.running') : words('path.runOnMat')}
-        </button>
+          label={words('path.runOnMat')}
+          onRun={onRun}
+          onStop={onStop}
+          runTestId="path-run"
+          stopTestId="path-stop"
+        />
         <button
           type="button"
           className="button button-small button-primary"

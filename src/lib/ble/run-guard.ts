@@ -9,7 +9,7 @@ import type { ConnectionSnapshot } from './hub-connection';
  *
  * Counted from the end of the program as well as from the press: a hub answers Stop after a
  * moment, and Run comes back only then. Learn's simulation waits in the same way
- * (`RUN_AGAIN_AFTER_MS` in src/hooks/useLearn.ts); a real robot, which can drive off a table,
+ * (`RUN_AGAIN_AFTER_MS` in src/hooks/useRunWait.ts); a real robot, which can drive off a table,
  * waits a little longer.
  */
 export const HUB_RUN_AGAIN_AFTER_MS = 1000;

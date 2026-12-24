@@ -810,6 +810,8 @@ What was built (`src/components/learn/LevelPlayer.tsx`, `src/hooks/useLevelEdito
   computer busy without waiting or moving (a loop with nothing in it?), so it was stopped. A loop
   needs a block that takes time, such as wait or move.", the Mats page's words and what to do,
   instead of "The simulation was busy. Press Run again."
+- ➡️ Since 2026-12-23 the Mats page has a Stop for its runs too
+  ([ADR 0016](0016-robots-and-mats.md), amendment of that day).
 - Checked in a browser: `scripts/e2e/learn_run_controls.py`, at 1366×768, 1366×657, 1280×800,
   1536×864, 1920×1080 and 390×844, in English and Thai.
 
