@@ -178,15 +178,15 @@ def run(page):
     shoot("restarted-en-1280")
     board("b.deaf = false")
 
-    page.click("[...document.querySelectorAll('[data-testid=bench-connect] button')].find((b) => b.textContent.includes('Disconnect'))")
+    page.click("[...document.querySelectorAll('[data-testid=bench-card-connect] button')].find((b) => b.textContent.includes('Disconnect'))")
     check("Disconnect", status("idle"))
     check("RTS goes off before DTR", board("return b.log.slice(-3)") == ["DTR on, RTS off", "DTR off, RTS off", "close"], board("return b.log.slice(-3)"))
     check("MicroPython was never soft-reset", board("return b.softResets") == 0)
     report = page.eval(f"{T('bench-report-text')}.value")
-    check("the report says what happened", all(w in report for w in ("run: blink on pin 2", "ZeroDivisionError", "it did not stop", "disconnected")), report)
+    check("the report says what happened", all(w in report for w in ("run: blink, pin 2", "ZeroDivisionError", "it did not stop", "disconnected")), report)
     page.send("Browser.grantPermissions", {"permissions": ["clipboardReadWrite", "clipboardSanitizedWrite"], "origin": BASE})
     press("bench-copy")
-    check("and is copied", wait_for(f"{T('bench-report')}?.textContent.includes('Report copied')"))
+    check("and is copied", wait_for(f"{T('bench-card-report')}?.textContent.includes('Report copied')"))
 
     # --- The cable, the page left -----------------------------------------------------------------
     connect()
@@ -261,7 +261,7 @@ def run(page):
     # --- No Web Serial ----------------------------------------------------------------------------
     page.send("Page.addScriptToEvaluateOnNewDocument", {"source": "delete Navigator.prototype.serial;"})
     page.go(f"{BASE}/lab/esp32")
-    check("a browser without Web Serial is told so", wait_for(f"!!{T('bench-unsupported')}") and page.eval(f"{T('bench-connect')}.querySelector('button').disabled"))
+    check("a browser without Web Serial is told so", wait_for(f"!!{T('bench-unsupported')}") and page.eval(f"{T('bench-connect')}.disabled"))
     print(f"screenshots in {SHOTS}")
 
 

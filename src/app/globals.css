@@ -9932,6 +9932,18 @@ a.video-link:focus-visible {
   margin-top: 0;
 }
 
+.bench-card > h2 {
+  margin-bottom: 0.6rem;
+}
+
+.bench-card > details {
+  margin-top: 0.6rem;
+}
+
+.bench-card .field-hint + .button-row {
+  margin-top: 0.6rem;
+}
+
 .bench-bar {
   position: sticky;
   top: 0.5rem;

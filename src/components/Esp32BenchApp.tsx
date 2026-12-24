@@ -101,7 +101,11 @@ function PageLink({ href, children }: { href: string; children: ReactNode }) {
 function Card({ id, title, children }: { id: string; title: WordKey; children: ReactNode }) {
   const words = useWords();
   return (
-    <section className="card" aria-labelledby={`bench-${id}`} data-testid={`bench-${id}`}>
+    <section
+      className="card bench-card"
+      aria-labelledby={`bench-${id}`}
+      data-testid={`bench-card-${id}`}
+    >
       <h2 id={`bench-${id}`}>{words(title)}</h2>
       {children}
     </section>
@@ -168,7 +172,7 @@ function RunBar({ bench: { state, stop } }: { bench: Esp32BenchControls }) {
 function ConnectCard({ bench }: { bench: Esp32BenchControls }) {
   const words = useWords();
   const { state, supported } = bench;
-  const { status, problem, lost, last, restartedOnOpen } = state;
+  const { status, problem, lost, restartedOnOpen } = state;
   const connected = status !== 'idle' && status !== 'choosing';
   const free = status === 'idle' && supported === true;
   return (
@@ -223,7 +227,7 @@ function ConnectCard({ bench }: { bench: Esp32BenchControls }) {
           </button>
         </div>
       )}
-      {lost && last?.end !== 'lost' && (
+      {lost && (
         <p className="notice notice-warn" role="alert" data-testid="bench-lost">
           {words('bench.problem.lost')}
         </p>
@@ -233,7 +237,6 @@ function ConnectCard({ bench }: { bench: Esp32BenchControls }) {
           {sayPhrase(words, problem)}
         </p>
       )}
-      <LastRun state={state} />
       <details>
         <summary>{words('bench.list')}</summary>
         <ul className="plain-list">
@@ -251,10 +254,10 @@ function ConnectCard({ bench }: { bench: Esp32BenchControls }) {
   );
 }
 
-/** How the last run ended, and what is known about its pins. */
-function LastRun({ state: { last, status } }: { state: BenchState }) {
+/** How the last run ended, and what is known about its pins, in the card it was started from. */
+function LastRun({ state: { last }, kinds }: { state: BenchState; kinds: readonly RunKind[] }) {
   const words = useWords();
-  if (!last || status === 'running') return null;
+  if (!last || !kinds.includes(last.kind)) return null;
   const good = (last.end === 'finished' || last.end === 'stopped') && last.pins !== 'unknown';
   return (
     <div
@@ -515,6 +518,7 @@ function LightCard({ bench, chip }: { bench: Esp32BenchControls; chip: Chip | nu
           </button>
         ))}
       </div>
+      <LastRun state={state} kinds={['on', 'off', 'blink']} />
       <p>{words('bench.light.honest')}</p>
       <p className="field-hint">
         {words('bench.light.end')} {words('bench.light.own')}
@@ -571,6 +575,7 @@ function ReadCard({ bench, chip }: { bench: Esp32BenchControls; chip: Chip | nul
           </span>
         )}
       </div>
+      <LastRun state={state} kinds={['read']} />
     </Card>
   );
 }
@@ -622,6 +627,7 @@ function ProgramCard({ bench, chip }: { bench: Esp32BenchControls; chip: Chip | 
           <Icon name="play" /> {words('bench.program.run')}
         </button>
       </div>
+      <LastRun state={state} kinds={['program']} />
       <h3 className="subheading">{words('bench.output')}</h3>
       {state.cut && <p className="field-hint">{words('bench.output.cut')}</p>}
       <pre className="monitor-output bench-seen" tabIndex={0} data-testid="bench-output">

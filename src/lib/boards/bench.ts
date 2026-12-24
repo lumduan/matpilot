@@ -516,7 +516,7 @@ export class Bench {
       last: null,
       problem: null,
     });
-    const what = kind === 'program' ? 'program' : `${kind} on pin ${pin}`;
+    const what = kind === 'program' ? 'program' : `${kind}, pin ${pin}`;
     this.#log(`run: ${what}`);
     this.#began = this.#now();
     const hear = (piece: string) => {
