@@ -722,6 +722,12 @@ except OSError:
 print("x = 1")`;
     expect(topLevelNames(code)).toEqual(['A', 'helper', 'B', 'controller']);
   });
+
+  it('counts a task’s own names as its own, and the task as the file’s', () => {
+    const code =
+      'async def navigator():\n    moved = 1\n    while True:\n        near = moved\n\nA = 2';
+    expect(topLevelNames(code)).toEqual(['navigator', 'A']);
+  });
 });
 
 describe('shared variables', () => {

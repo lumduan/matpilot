@@ -5,7 +5,7 @@
 import * as Blockly from 'blockly/core';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { compilePython } from '@/lib/pybricks/compiler';
-import { generateProgram, type GenerateOptions } from './generator';
+import { generateProgram, generateTabs, type GenerateOptions } from './generator';
 import { NAV_BLOCKS, NAV_LINE_PREFIX, NAV_LINE_WIDTH_MM } from './navigator';
 import { loadWorkspace, registerBlocks } from './register';
 import { newRobot, type RobotProfile } from '../robots/profile';
@@ -206,6 +206,48 @@ function matWithLines(
 /** The `@nav` lines a run printed, split into words. */
 const navLines = (printed: readonly string[]) =>
   printed.filter((text) => text.startsWith(NAV_LINE_PREFIX)).map((text) => text.split(' '));
+
+describe('the navigator in a program with two tabs', () => {
+  it('runs from setup.py, whatever the child calls their variables', async () => {
+    // "moved" and "near" are also names inside the navigator's own Python.
+    const variables = ['moved', 'near'].map((name) => ({ name, id: name }));
+    const set = (name: string): State => ({
+      type: 'variables_set',
+      fields: { VAR: { id: name } },
+      inputs: { VALUE: { block: { type: NAV_BLOCKS.where, fields: { WHAT: 'X' } } } },
+    });
+    const main = program([
+      start(500, 100, 0),
+      move(200),
+      set('moved'),
+      set('near'),
+      printWhere('X'),
+    ]);
+    const go = {
+      type: 'mp_func_define',
+      fields: { NAME: 'go' },
+      inputs: { DO: { block: move(50) } },
+    };
+    const tabs = [
+      { id: 't0', name: 'main', state: { ...main, variables } },
+      { id: 't1', name: 'moves', state: { blocks: { languageVersion: 0, blocks: [go] } } },
+    ].map(({ state, ...tab }) => {
+      const workspace = new Blockly.Workspace();
+      // Not loadWorkspace(): it would add "when the program starts" to the second tab too.
+      Blockly.serialization.workspaces.load(state, workspace);
+      return { ...tab, workspace };
+    });
+    const { files, problems } = generateTabs(tabs, { robot: robotWithSensor() });
+    for (const { workspace } of tabs) workspace.dispose();
+    expect(problems).toEqual([]);
+    const [mainFile] = files;
+    expect(mainFile!.code).toMatch(/^from setup import .*\bnavigator\b/m);
+    expect(mainFile!.code).not.toMatch(/^from setup import .*\b(moved|near)\b/m);
+    for (const file of files) await expectCompiles(file.code);
+    const run = await runFilesOnTestMat(files, { sensors: SENSORS });
+    expect(run.end).toEqual({ reason: 'finished' });
+  });
+});
 
 describe('the navigator on the mat', () => {
   it('keeps track as the robot drives, and puts itself right at a known line', async () => {

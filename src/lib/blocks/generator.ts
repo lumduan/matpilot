@@ -865,7 +865,7 @@ export function topLevelNames(code: string): string[] {
     if (depth === 0 && trimmed !== '') {
       const indented = /^\s/.test(line);
       if (!indented) {
-        const def = /^def\s+([A-Za-z_]\w*)/.exec(trimmed);
+        const def = /^(?:async\s+)?def\s+([A-Za-z_]\w*)/.exec(trimmed);
         inDef = def !== null;
         if (def) names.push(def[1]!);
       }
