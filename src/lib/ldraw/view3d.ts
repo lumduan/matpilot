@@ -9,6 +9,7 @@
  */
 import type { ObjectPose, Solid } from '../physics/world';
 import type { WheelAngles } from '../sim/wheels';
+import { bodyBoxes } from './box-robot';
 import { keepInBox, modelDistances, modelStart, type ModelBox } from './model-camera';
 import { partKey, type Vec3 } from './model';
 import { TURNING_HUB } from './parts';
@@ -1143,18 +1144,20 @@ export async function createRunView(
       }
     }
     if (!model) {
-      const o = setup.robot.outline;
-      const body = new THREE.Mesh(
-        new THREE.BoxGeometry(o.maxX - o.minX, setup.robot.heightMm * 0.8, o.maxY - o.minY),
-        new THREE.MeshStandardMaterial({ color: 0xb3c7ea, roughness: 0.7 }),
+      const { mergeGeometries } = await import('three/addons/utils/BufferGeometryUtils.js');
+      const boxes = bodyBoxes(setup.robot).map(({ min, max }) =>
+        new THREE.BoxGeometry(max[0] - min[0], max[2] - min[2], max[1] - min[1]).translate(
+          (min[0] + max[0]) / 2,
+          (min[2] + max[2]) / 2,
+          -(min[1] + max[1]) / 2,
+        ),
       );
+      if (boxes.length > 0) {
+        const colour = new THREE.MeshStandardMaterial({ color: 0xb3c7ea, roughness: 0.7 });
+        group.add(new THREE.Mesh(mergeGeometries(boxes), colour));
+        boxes.forEach((box) => box.dispose());
+      }
       const r = setup.robot.wheels.diameterMm / 2;
-      body.position.set(
-        (o.minX + o.maxX) / 2,
-        r + setup.robot.heightMm * 0.4 - r / 2,
-        -(o.minY + o.maxY) / 2,
-      );
-      group.add(body);
       const { widthMm, trackMm } = setup.robot.wheels;
       for (const side of [0, 1] as const) {
         const wheel = new THREE.Group();
