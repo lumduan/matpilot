@@ -872,6 +872,20 @@ export class HubConnection {
   }
 
   /**
+   * For a tab about to close, load again or go to another site (`beforeunload`): whether the user's
+   * program is being sent, started or run. If so STOP is sent, and the caller has the browser ask
+   * before it goes: the link lives while the question is open, so STOP reaches the hub, which
+   * dispose() alone cannot promise. The live values reader moves nothing, so it asks nothing.
+   */
+  stopBeforeClosing(): boolean {
+    const { flags, link, program } = this.#snapshot;
+    if (link.status !== 'ready') return false;
+    if (!flags.userProgramRunning && program.phase === 'idle') return false;
+    void this.stop();
+    return true;
+  }
+
+  /**
    * For a tab that closes (`pagehide`), where nothing can be waited for: STOP is sent at once, best
    * effort, and the hub let go. A page the rest of the site outlives calls leave() instead.
    */

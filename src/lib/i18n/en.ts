@@ -596,6 +596,7 @@ export const EN = {
   'hub.program.stopping': 'Stopping…',
   'hub.note.started': 'Program started.',
   'hub.note.stopped': 'Program stopped.',
+  'hub.note.closing': 'The page was about to close, so the robot was told to stop.',
   'hub.note.uploaded': 'Program sent to slot {slot}, not started.',
   'hub.note.uploadedNoSlot': 'Program sent, not started.',
   // The firmware keeps a program running when Bluetooth drops: cited in src/hooks/useHubRunner.ts.

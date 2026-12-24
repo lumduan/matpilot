@@ -1554,6 +1554,17 @@ stands with its wheels off the table, connected over Bluetooth.
 82. **Going to another page.** On the Blocks page, run a program that drives for a long time, and
     press **Mats** in the top bar while it drives: does the robot stop at once? Again, just after
     pressing Run. Then go back to Blocks and connect again: does the link hold, and does Run work?
+    Added 2026-12-24 (the amendment "closing the tab"): run it again and close the tab while it
+    drives. Does the browser ask whether to leave, and has the robot stopped before you answer?
+    Again on a phone or tablet: does the browser ask there?
+
+Notes (2026-12-24; the maintainer, in conversation; the browser, the OS and whether the page was
+matpilot.org or the dev site not stated): **check 32: works** ("ใช้ได้"). Checks 81 and 82: the
+files made for them could not be used, so they made a program of their own: after changing page the
+wheels still turned, and after closing the browser the robot still drove. In headless Chromium with
+a fake hub, on the same day: matpilot.org, which did not have the amendment of 2026-12-22 yet, drove
+on in both cases; the dev site stopped at the change of page and drove on when the tab closed, which
+the amendment of 2026-12-24 mends. **Both checks stay open** until tried again on the dev site.
 
 ### Check 83: a block of your own in a place cut short (milestone 4)
 
@@ -1568,6 +1579,11 @@ forever: wait 0.1 seconds”; under it “print cut” and “wait 5 seconds”.
     same? Then, with a motor on E: “start moving forward” above “at the same time”, and in “go”
     “motor E start clockwise” in place of “start moving”: does motor E stop at the cut while the
     wheels go on until the program ends?
+
+**One file for 82 and 83** (the maintainer's ask of 2026-12-24): the program `robot-stop-test.json`,
+sent to them, runs check 83's three cases by itself, measures whether the wheels (then motor E)
+still turn after the cut and says so in the Monitor, then turns the wheels and beeps once a second
+for a minute, for check 82.
 
 ### Checks 84 to 87: project 6 (milestone 20)
 
