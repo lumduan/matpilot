@@ -1,8 +1,8 @@
 # ADR 0038: More boards than LEGO® SPIKE™ Prime, the ESP32 first (a plan)
 
-- Status: **Proposed** 2026-12-24. D1 to D7 ([below](#decisions-for-the-maintainer)) wait for the
-  maintainer. Of the steps only the bench (25a) is built, as a trial on branch `feat/esp32-bench`
-  (PR #351); what it measured the same day is in
+- Status: **Accepted** 2026-12-24, D1 to D7 as recommended ([below](#decisions-for-the-maintainer)).
+  Of the steps only the bench (25a) is built, as a trial on branch `feat/esp32-bench` (PR #351),
+  which waits for the maintainer's try in Chrome; what it measured the same day is in
   [First answers from the bench](#first-answers-from-the-bench-2026-12-24).
 - Date: 2026-12-24
 - Builds on:
@@ -451,7 +451,8 @@ Linux, over TCP to pyserial: **not Chrome, and not Web Serial**. The full tables
 
 ## Decisions for the maintainer
 
-Each can be answered with "yes" or a letter.
+➡️ **Decided 2026-12-24: every one as recommended** (“ตามที่คุณแนะนำ”). The questions stay as they
+were put.
 
 - **D1 · The Python on the board.** _Recommended: A_, our own small library named `matpilot`, with
   Pybricks' words. (B: plain MicroPython. C: name it `pybricks`. D: bring Pybricks' firmware over.)
@@ -469,7 +470,7 @@ Each can be answered with "yes" or a letter.
   when someone needs it (ADR 0019); the ESP8266 last. (micro:bit first, if that is what the schools
   you know have.)
 
-## Consequences (if accepted)
+## Consequences
 
 - Milestone 25 in the roadmap, after 4 (the blocks), 7 (robots) and 11 (USB). Milestone 12 (EV3)
   shares its board field.

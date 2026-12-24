@@ -182,6 +182,10 @@ export default function LearnDocs() {
             <strong>Hints</strong> come one at a time. The last one nearly gives the answer.
           </li>
           <li>
+            <strong>Ask your own AI</strong> writes a question about the level for you to copy into
+            an AI app you choose. MatPilot sends nothing itself.
+          </li>
+          <li>
             <strong>Undo and Redo</strong>, the round arrows at the bottom of your blocks, take back
             a change to the blocks and put it back again, as on the Blocks page (Ctrl+Z works too).
           </li>
