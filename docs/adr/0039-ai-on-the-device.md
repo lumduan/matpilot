@@ -244,7 +244,7 @@ There is no goal there, so there is nothing to try towards. Honestly:
 
 The second way is being built on branch `feat/ask-your-own-ai`; this ADR only says how the two fit.
 
-|             | Thinking helper                                      | Ask my own AI                                                                                     |
+|             | Thinking helper                                      | Ask your own AI                                                                                   |
 | ----------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | What it is  | built in; knows this level and this run              | a ready-made text the learner copies to an AI app they choose                                     |
 | Use it      | **first**, when the robot does not do what you meant | then, to widen an idea or clear up a doubt                                                        |
@@ -431,7 +431,7 @@ change and were not measured.
 One clickable page, kept outside the repository; the maintainer is sent its link. A level where the
 child goes up and then right, while the stored solution goes right and then up. The helper on that
 page **really** searches, in a simple simulation of its own, so another change or another answer
-leads to another conversation. It starts in Thai, with an English switch; light and dark. **Ask my
+leads to another conversation. It starts in Thai, with an English switch; light and dark. **Ask your
 own AI** opens a box with an example text and Copy. The part "For the maintainer" at the bottom
 lists what the helper tried, which a child never sees.
 
