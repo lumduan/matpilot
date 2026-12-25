@@ -54,7 +54,7 @@ describe('levelIdea', () => {
     expect(levelIdea(byId('ai-answer-2'))).toBe('read the blocks');
     // Project 9, on trial: a race's idea is its plan's.
     expect(levelIdea(byId('race-1'))).toBe('at the same time');
-    expect(levelIdea(byId('race-2'))).toBe('when …');
+    expect(levelIdea(byId('race-2'))).toBe('look or listen');
   });
 });
 
