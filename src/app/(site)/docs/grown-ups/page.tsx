@@ -53,6 +53,21 @@ export default function GrownUpsDocs() {
         </p>
       </section>
 
+      <section className="doc-section" aria-labelledby="adverts-title">
+        <h2 id="adverts-title">Free, with no adverts</h2>
+        <p>
+          All of {PROJECT_NAME} is free: every page, every level and every tool, with no account.
+          There are no adverts on this site.
+        </p>
+        <ul className="doc-notes">
+          <li>
+            Our videos are on YouTube, and YouTube may show adverts with them. YouTube chooses those
+            adverts; {PROJECT_NAME} does not.
+          </li>
+          <li>If the videos earn money one day, it goes into making more of them.</li>
+        </ul>
+      </section>
+
       <section className="doc-section" aria-labelledby="github-title">
         <h2 id="github-title">Saving a team’s work on GitHub</h2>
         <p>
