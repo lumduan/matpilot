@@ -1012,9 +1012,21 @@ def frame_the_mat(view):
     return view.crop((round(x), round(y), round(x + width), round(y + height)))
 
 
+def race_thumb(page):
+    """A race's scene, drawn over the page at twice a thumb's size: all of it, with more of the wall
+    above and of the floor below, which its drawing goes on into."""
+    page.eval(f"""(() => {{ const scene = document.querySelector('.race-scene');
+      scene.setAttribute('viewBox', '0 -35 360 225');
+      scene.style.cssText = 'position:fixed;left:0;top:0;width:{THUMB_SIZE[0] * 2}px;height:{THUMB_SIZE[1] * 2}px;z-index:99;border-radius:0';
+      scene.parentElement.style.cssText = 'position:static;z-index:auto'; }})()""")
+    page.wait(0.4)
+    return page.shot([0, 0, THUMB_SIZE[0] * 2, THUMB_SIZE[1] * 2]).convert("RGB").resize(THUMB_SIZE, Image.LANCZOS)
+
+
 def learn_thumbs(page, base, only=None):
     """Each Learn level's picture for the map (ADR 0022): its 3D view as the level opens, the
     claw robot on the level's own mat, saved at 400 x 250 to public/learn-thumbs/<level>.webp.
+    A race (ADR 0040) has no mat: its picture is the place over its plan, before a run.
     `only`: the level ids to retake (all when not given)."""
     os.makedirs(THUMBS_DIR, exist_ok=True)
     page.send("Emulation.setDeviceMetricsOverride", {"width": THUMB_WINDOW[0], "height": THUMB_WINDOW[1], "deviceScaleFactor": 1, "mobile": False})
@@ -1027,7 +1039,11 @@ def learn_thumbs(page, base, only=None):
         if only and level not in only:
             continue
         page.go(f"{base}/learn/{level}")
-        page.until(f"{by_testid('mat-3d')}?.dataset.status === 'ready'", timeout=120)
+        page.until(f"{by_testid('mat-3d')}?.dataset.status === 'ready' || !!document.querySelector('.race-scene')", timeout=120)
+        if page.eval("!!document.querySelector('.race-scene')"):
+            race_thumb(page).save(os.path.join(THUMBS_DIR, f"{level}.webp"), "WEBP", quality=80, method=6)
+            print(f"learn thumb {level}", flush=True)
+            continue
         page.eval("document.querySelectorAll('.mat-3d-hint, .mat-3d-note').forEach((el) => { el.style.display = 'none'; })")
         page.wait(1.2)
         box = page.rect(by_testid("mat-3d"))

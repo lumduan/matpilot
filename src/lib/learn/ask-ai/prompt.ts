@@ -88,7 +88,7 @@ export interface LevelAsk {
   readonly idea: string | null;
   /** A thing on the mat, from its English name. */
   readonly label: (english: string) => string;
-  /** The learner's program, or both robots'; none on a level with no blocks. */
+  /** The learner's program, or both robots'; none on a level with no blocks (a guide, a race). */
   readonly programs: readonly AskProgram[];
   readonly run: AskRun | null;
   readonly thought: string;
@@ -265,11 +265,13 @@ const HOW: Readonly<Record<AskKind, WordKey>> = {
 /**
  * What the AI must not give away on a kind of level whose question a sentence would answer: where
  * the robot stops, and whether the program there is right (the `judge` levels of
- * feat/ai-wrote-this, 2026-12-24). After a run the learner has seen it.
+ * feat/ai-wrote-this, 2026-12-24), and a race's best plan (ADR 0040). After a run the learner has
+ * seen it; a race is never asked about with a run.
  */
 const NOT_SAID: Readonly<Record<string, WordKey>> = {
   predict: 'askAi.p.how.predict',
   judge: 'askAi.p.how.judge',
+  race: 'askAi.p.how.race',
 };
 
 /** A level's text to copy. */
@@ -277,7 +279,8 @@ export function levelAskText(ask: LevelAsk): string {
   const { kind, words, level, shown } = ask;
   const run = kind === 'wrong' ? ask.run : null;
   const notSaid = run ? undefined : NOT_SAID[level.kind];
-  // What a guide level has of steps, and any other of blocks: the part that may be long.
+  // What a guide level has of steps, and any other of blocks (a race has neither): the part that
+  // may be long.
   const steps = numbered(
     (level.steps ?? []).map((step, index) => cut(shown.step(index, step.text), 160)),
   );
@@ -296,7 +299,7 @@ export function levelAskText(ask: LevelAsk): string {
       ],
       ask.idea && words('askAi.p.idea', { idea: ask.idea }),
       guide && steps.length > 0 ? [words('askAi.p.steps'), long] : null,
-      robotWords(level.robot ?? 'claw', words),
+      level.kind === 'race' ? words('askAi.p.race') : robotWords(level.robot ?? 'claw', words),
       guide ? null : [words(run ? 'askAi.p.programRan' : 'askAi.p.program'), long],
       run && runLines(run, words, most),
       run && matLines(run.trial, ask.label, words, most),

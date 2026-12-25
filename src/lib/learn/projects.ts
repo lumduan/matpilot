@@ -18,6 +18,7 @@ import { LANE_KEEPING } from './projects/lane-keeping';
 import { ROBOT_VACUUM } from './projects/robot-vacuum';
 import { ROBOTS_THAT_TALK } from './projects/robots-that-talk';
 import { TWO_MINUTES } from './projects/two-minutes';
+import { TWO_PLANS } from './projects/two-plans';
 import { WAREHOUSE_ROBOTS } from './projects/warehouse-robots';
 import { WHERE_AM_I } from './projects/where-am-i';
 
@@ -69,6 +70,7 @@ export const PROJECTS: readonly Project[] = [
   ROBOT_VACUUM,
   TWO_MINUTES,
   AI_WROTE_THIS,
+  TWO_PLANS,
 ];
 
 /** Every level: the course's, then each project's. */

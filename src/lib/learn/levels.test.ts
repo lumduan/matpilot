@@ -28,7 +28,15 @@ import {
 } from './course-robot';
 import { LEVELS, UNITS } from './course';
 import { ALL_LEVELS, PROJECTS } from './projects';
-import { levelTrials, solutionWorkspace, startWorkspace, type Level, type Trial } from './level';
+import { RACE_IDS } from './race/races';
+import {
+  hasProgram,
+  levelTrials,
+  solutionWorkspace,
+  startWorkspace,
+  type Level,
+  type Trial,
+} from './level';
 import { programShape, programWorkspace, type BlockState, type WorkspaceState } from './program';
 import { levelSimInput, teamSimInputs } from './run-input';
 import { runTeam } from '../sim/team';
@@ -241,6 +249,25 @@ describe.each(
   });
 });
 
+describe('the races (ADR 0040)', () => {
+  // A race has no robot, no mat and no blocks, so the checks of a program below cannot be made of
+  // it. What they are for holds for a race too, and is checked in race/races.test.ts by trying
+  // every plan there is: the best plan passes, none is better, and the first plan does not pass.
+  const races = ALL_LEVELS.filter((level) => level.kind === 'race');
+
+  it('has each race once, and no level with a race that is of another kind', () => {
+    expect(races.map((level) => level.race)).toEqual(RACE_IDS);
+    expect(ALL_LEVELS.filter((level) => level.race !== undefined)).toEqual(races);
+  });
+
+  it('has nothing of a robot’s program, which its page would never show', () => {
+    for (const level of races) {
+      expect(level, level.id).toMatchObject({ blocks: [], program: [], solution: [], goals: [] });
+      expect(level.partner ?? level.controller ?? level.trials ?? level.steps).toBeUndefined();
+    }
+  });
+});
+
 describe('“at the same time” in the solutions (ADR 0025, D3)', () => {
   it('marks a solution’s block only where one motor really is in two places', () => {
     // A mark on a correct answer tells a child it is wrong: P2-4's place that only sets the speed
@@ -299,7 +326,8 @@ function expectNoHouseDrivenThrough(
 }
 
 describe.each(
-  ALL_LEVELS.filter((level) => level.kind !== 'guide').map((level) => [level.id, level] as const),
+  // Every level with a program: a guide is done with the real robot, a race with a plan of boxes.
+  ALL_LEVELS.filter(hasProgram).map((level) => [level.id, level] as const),
 )('level %s', (_, level) => {
   it(
     'passes with its solution on every version of its mat, in its best number of blocks or fewer',
@@ -541,8 +569,7 @@ function straightProgram(level: Level): BlockState[] | null {
  */
 describe.each(
   ALL_LEVELS.filter(
-    (level) =>
-      !level.partner && !level.controller && level.kind !== 'predict' && level.kind !== 'guide',
+    (level) => !level.partner && !level.controller && level.kind !== 'predict' && hasProgram(level),
   ).map((level) => [level.id, level] as const),
 )('level %s, its fewest blocks', (_, level) => {
   it(

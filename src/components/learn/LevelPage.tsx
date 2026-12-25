@@ -17,6 +17,7 @@ import {
   type Place,
 } from '@/lib/learn/projects';
 import { LevelPlayer, type PlaceLink } from './LevelPlayer';
+import { RacePlayer } from './RacePlayer';
 import { ProjectVideoBox } from './VideoLink';
 import { useWords } from '@/hooks/useLocale';
 import type { WordKey } from '@/lib/i18n/words';
@@ -42,15 +43,18 @@ export function LevelPage({ id }: { id: string }) {
     }),
   };
   const where = lineOf(place, words, projectTexts);
+  const at = {
+    line: where.line,
+    number: placeNumber(level),
+    next: nextLink ?? where.last,
+    back: where.back,
+  };
+  // A race has a player of its own: no robot, no blocks (ADR 0040).
+  if (level.kind === 'race') return <RacePlayer level={level} place={at} />;
   return (
     <LevelPlayer
       level={level}
-      place={{
-        line: where.line,
-        number: placeNumber(level),
-        next: nextLink ?? where.last,
-        back: where.back,
-      }}
+      place={at}
       footer={
         place.kind === 'project' ? (
           // The project's video, for grown-ups (ADR 0034 D4); a trial has none.

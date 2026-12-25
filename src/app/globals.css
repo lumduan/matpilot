@@ -10189,3 +10189,987 @@ a.video-link:focus-visible {
     grid-row: 2;
   }
 }
+
+/*
+ * A race (docs/adr/0040-race-levels.md): a plan as a picture flow chart, against a plan written by
+ * AI. Down the page is time, so boxes on one level happen at the same time.
+ */
+.race {
+  --race-card: var(--surface);
+  --race-mute: var(--muted);
+  --race-wall: #eef3fa;
+  --race-wood: #e9d9c0;
+  --race-grid: #e7ebf1;
+  --race-wire: #69788a;
+  --race-thick: #c2410c;
+  --race-soft: #e8eef8;
+  --race-bad: #a01f1f;
+  --race-bad-text: #ffffff;
+}
+
+:root[data-theme='dark'] .race {
+  --race-wall: #202a38;
+  --race-wood: #4a3d2c;
+  --race-grid: #222a34;
+  --race-wire: #91a0b3;
+  --race-thick: #ff9a5c;
+  --race-soft: #22324d;
+  --race-bad: #ffb3a8;
+  --race-bad-text: #2a0d0a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .race {
+    --race-wall: #202a38;
+    --race-wood: #4a3d2c;
+    --race-grid: #222a34;
+    --race-wire: #91a0b3;
+    --race-thick: #ff9a5c;
+    --race-soft: #22324d;
+    --race-bad: #ffb3a8;
+    --race-bad-text: #2a0d0a;
+  }
+}
+
+.race-body {
+  width: 100%;
+  max-width: 67.5rem;
+  margin: 0 auto;
+  padding: 0.6rem 1rem 1.5rem;
+}
+
+.race-body *,
+.race-ghost {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.race-head h1 {
+  margin: 0.1rem 0 0.2rem;
+  font-size: clamp(1.3rem, 3.6vw, 1.7rem);
+  line-height: 1.4;
+}
+
+.race-head .learn-unit {
+  margin: 0;
+}
+
+.race-picture {
+  display: block;
+  flex: none;
+}
+
+.race-goal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1rem 0.9rem;
+  margin: 0.2rem 0 0.4rem;
+  font-weight: 700;
+}
+
+.race-pictures {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex: none;
+}
+
+.race-pictures b {
+  font-size: 1.15rem;
+}
+
+.race-goal-line {
+  width: 2px;
+  height: 1.9rem;
+  margin: 0 0.4rem;
+  background: var(--border);
+}
+
+.race-steps {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0.4rem 0 0.6rem;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.race-steps li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex: 1;
+  margin: 0;
+  padding-top: 0.2rem;
+  border-top: 4px solid var(--border);
+  line-height: 1.6;
+}
+
+.race-steps li[aria-current] {
+  border-color: var(--accent);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.race-steps li[data-done='true'] {
+  border-color: var(--run-bg);
+}
+
+.race-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: start;
+  gap: 0.6rem 1.75rem;
+}
+
+.race-plan-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.25rem 0.6rem;
+  height: 1.9rem;
+  overflow: hidden;
+}
+
+.race-plan-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.9rem;
+  white-space: nowrap;
+}
+
+.race-plan-head output {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.9rem;
+  white-space: nowrap;
+}
+
+/* The place stays in view while a long chart scrolls under it. */
+.race-place {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  padding: 0.25rem 0 0.4rem;
+  background: var(--bg);
+}
+
+.race-scene {
+  display: block;
+  width: 100%;
+  height: 7.75rem;
+  border-radius: 0.6rem;
+  background: var(--race-wall);
+}
+
+.race-waits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.9rem;
+  margin: 0 0 0.4rem;
+}
+
+.race-waits > span {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.1rem 0.3rem;
+  border-radius: 0.5rem;
+}
+
+.race-wait-words {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.35;
+}
+
+.race-wait-words b {
+  font-size: 1.25rem;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.race-wait-words small {
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.race-wait-never {
+  background: var(--error-bg);
+  color: var(--error-text);
+}
+
+.race-wait-never small {
+  color: inherit;
+}
+
+.race-lock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 1rem;
+  border: 2px dashed var(--border);
+  border-radius: 0.75rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* What the AI says with its plan, beside its name, so that both charts start at one height. */
+.race-says {
+  position: relative;
+  align-self: center;
+  margin-inline: 0.3rem auto;
+  padding: 0 0.6rem;
+  border-radius: 0.5rem;
+  background: var(--race-soft);
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.7rem;
+  white-space: nowrap;
+}
+
+.race-says::before {
+  content: '';
+  position: absolute;
+  inset-block: 0.5rem auto;
+  inset-inline-end: 100%;
+  border: 6px solid transparent;
+  border-inline-end-color: var(--race-soft);
+}
+
+.race-chart {
+  position: relative;
+}
+
+.race-flow {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background:
+    linear-gradient(var(--race-grid) 1px, transparent 1px) 0 0 / 100% 20px,
+    linear-gradient(90deg, var(--race-grid) 1px, transparent 1px) 0 0 / 20px 100%,
+    var(--surface);
+}
+
+.race-wires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.race-wire {
+  fill: none;
+  stroke: var(--race-wire);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.race-wire-head {
+  fill: var(--race-wire);
+  stroke: none;
+}
+
+.race-wire-thick {
+  stroke: var(--race-thick);
+  stroke-width: 5;
+}
+
+.race-wire-thick .race-wire-head {
+  fill: var(--race-thick);
+}
+
+.race-pill {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 1.75rem;
+  padding: 0.1rem 0.9rem;
+  transform: translateX(-50%);
+  transition: top 0.22s;
+  border-radius: 99px;
+  background: var(--text);
+  color: var(--surface);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.race-pill-good {
+  background: var(--run-bg);
+  color: var(--run-text);
+}
+
+.race-pill-bad {
+  background: var(--race-bad);
+  color: var(--race-bad-text);
+}
+
+.race-tick {
+  position: absolute;
+  left: 3px;
+  width: 26px;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-align: end;
+}
+
+.race-free {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 2px 5px;
+  transform: translate(-50%, -50%);
+  border-radius: 0.4rem;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+/* Somebody presses the counter's button: at its moment, as long as they press. */
+.race-guest {
+  position: absolute;
+  right: 3px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  width: 28px;
+  padding-top: 4px;
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.race-guest-seen {
+  border-color: var(--ok-border);
+}
+
+.race-guest-missed {
+  border-color: var(--error-border);
+}
+
+.race-now {
+  position: absolute;
+  inset-inline: 0;
+  height: 3px;
+  margin-top: -1px;
+  border-radius: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  pointer-events: none;
+}
+
+/* A job: as tall as it is long. Its colour fills it while the job is done. */
+.race-box {
+  --race-part: 0%;
+
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 9px;
+  background: linear-gradient(
+    var(--race-colour) var(--race-part),
+    color-mix(in srgb, var(--race-colour), #fff 58%) var(--race-part)
+  );
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--race-colour), #000 28%);
+  color: #1b1f24;
+  font: inherit;
+  line-height: 1.2;
+  text-align: center;
+  transition:
+    left 0.22s,
+    top 0.22s,
+    width 0.22s,
+    height 0.22s,
+    opacity 0.15s;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.race-box:disabled {
+  color: #1b1f24;
+  cursor: default;
+}
+
+.race-box:not(:disabled) {
+  cursor: pointer;
+}
+
+.race-box-moves:not(:disabled) {
+  cursor: grab;
+}
+
+.race-box:focus-visible,
+.race-slot:focus-visible,
+.race-guess:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.race-box-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.race-box b {
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.race-box-word {
+  font-size: 0.94rem;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.race-box-slim .race-box-top {
+  gap: 2px;
+}
+
+.race-box-slim .race-box-word {
+  font-size: 0.82rem;
+}
+
+.race-box-slim b {
+  font-size: 1rem;
+}
+
+.race-box-up {
+  opacity: 0.4;
+}
+
+.race-box-decides {
+  box-shadow: inset 0 0 0 4px var(--race-thick);
+}
+
+.race-box-wrong {
+  box-shadow: inset 0 0 0 4px #d12c2c;
+}
+
+.race-box-never {
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--race-colour), #fff 58%) 0 8px,
+    #e3e7ec 8px 16px
+  );
+}
+
+.race-sign {
+  position: absolute;
+  top: -8px;
+  inset-inline-end: -6px;
+  filter: drop-shadow(0 1px 1px #0004);
+}
+
+.race-bolt {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+
+.race-bolt-on {
+  opacity: 1;
+  filter: none;
+  transform: scale(1.25);
+}
+
+/* No box is chosen yet: the bolts ask. */
+.race-bolt-calls {
+  opacity: 0.8;
+  filter: none;
+  animation: race-call 2.4s ease-in-out infinite;
+}
+
+/* Where a box can go: a line between two boxes, or an area beside or after one. */
+.race-slot {
+  position: absolute;
+  z-index: 2;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.race-slot i {
+  position: absolute;
+  inset-inline: 3px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--accent);
+  opacity: 0.55;
+}
+
+.race-slot i::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--accent-text), var(--accent-text)) center / 10px 2px no-repeat,
+    linear-gradient(var(--accent-text), var(--accent-text)) center / 2px 10px no-repeat,
+    var(--accent);
+}
+
+.race-slot-in i {
+  inset-inline: 0;
+  opacity: 0.8;
+}
+
+.race-slot-in i::after {
+  display: none;
+}
+
+.race-slot-area {
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--accent);
+  background: color-mix(in srgb, var(--accent), transparent 90%);
+}
+
+.race-slot:hover i,
+.race-slot:focus-visible i,
+.race-slot-near i {
+  opacity: 1;
+}
+
+.race-slot-near i {
+  height: 9px;
+  margin-top: -2px;
+}
+
+.race-slot-area:hover,
+.race-slot-area:focus-visible,
+.race-slot-near.race-slot-area {
+  background: color-mix(in srgb, var(--accent), transparent 68%);
+}
+
+.race-ghost {
+  position: fixed;
+  z-index: 20;
+  transform: translate(-50%, -70%);
+  box-shadow: 0 8px 22px #0006;
+  pointer-events: none;
+  transition: none;
+}
+
+/* A hand shows how a box is moved, until one has been. */
+.race-demo {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  animation: race-beside 3.6s ease-in-out infinite;
+}
+
+.race-demo-lift {
+  animation-name: race-lift;
+}
+
+.race-demo i {
+  position: absolute;
+  left: -38px;
+  top: -34px;
+  width: 92px;
+  height: 44px;
+  border: 3px dashed var(--accent);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--accent), transparent 78%);
+}
+
+.race-demo .race-picture {
+  position: relative;
+}
+
+@keyframes race-beside {
+  0%,
+  12% {
+    transform: none;
+    opacity: 0;
+  }
+
+  22% {
+    transform: none;
+    opacity: 1;
+  }
+
+  70% {
+    transform: translate(74px, -96px);
+    opacity: 1;
+  }
+
+  84%,
+  100% {
+    transform: translate(74px, -96px);
+    opacity: 0;
+  }
+}
+
+/* Up and down on its place: which box to move, and where, is the question. */
+@keyframes race-lift {
+  0%,
+  12% {
+    transform: none;
+    opacity: 0;
+  }
+
+  22%,
+  78% {
+    transform: none;
+    opacity: 1;
+  }
+
+  42%,
+  62% {
+    transform: translate(10px, -20px);
+    opacity: 1;
+  }
+
+  90%,
+  100% {
+    transform: none;
+    opacity: 0;
+  }
+}
+
+/* Who wins? The whole chart is a button; its flag stays in view on a long one. */
+.race-guess {
+  position: absolute;
+  inset: -2px;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin: 0;
+  padding: 0.4rem;
+  border: 3px solid var(--accent);
+  border-radius: 0.7rem;
+  background: color-mix(in srgb, var(--accent), transparent 94%);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.race-guess:hover {
+  background: color-mix(in srgb, var(--accent), transparent 82%);
+}
+
+.race-guess span {
+  position: sticky;
+  bottom: 8.75rem;
+  display: flex;
+  align-items: center;
+  padding: 0.3rem 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.race-spare {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 4.9rem;
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.6rem;
+  border: 2px dashed var(--border);
+  border-radius: 0.6rem;
+}
+
+.race-spare .race-box {
+  position: relative;
+  flex: none;
+  width: 5.4rem;
+  height: 3.9rem;
+}
+
+.race-spare input {
+  flex: 1;
+  min-height: 44px;
+  accent-color: var(--accent);
+}
+
+.race-spare > b {
+  min-width: 2.6rem;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.race-spare-still .race-box {
+  filter: grayscale(0.7);
+  opacity: 0.75;
+}
+
+.race-slot-out {
+  inset: 0;
+  background: var(--surface);
+  font-weight: 700;
+}
+
+/* The box that lies beside the plan asks for its place. */
+.race-box-calls {
+  animation: race-call 2.4s ease-in-out infinite;
+}
+
+@keyframes race-call {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+
+  75% {
+    transform: translateY(-5px);
+  }
+}
+
+/* The bar at the bottom says one thing, and has one main button. */
+.race-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 0.9rem;
+  margin: 0.75rem -1rem 0;
+  padding: 0.6rem 1rem;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: 0 -6px 18px #0001;
+}
+
+.race-message {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1rem 0.6rem;
+  min-height: 2.25rem;
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.race-message-good {
+  color: var(--ok-text);
+}
+
+.race-message-bad {
+  color: var(--race-bad);
+}
+
+.race-buttons {
+  display: flex;
+  flex: none;
+  gap: 0.5rem;
+}
+
+.race .race-undo {
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0.3rem 0.6rem;
+}
+
+.race .race-go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: 7rem;
+  min-height: 48px;
+  border-color: var(--run-bg);
+  background: var(--run-bg);
+  color: var(--run-text);
+  font-size: 1.12rem;
+  font-weight: 700;
+  line-height: 1.6;
+  text-decoration: none;
+}
+
+.race .race-go:disabled {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.race-words {
+  margin-top: 1.25rem;
+  padding: 0 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  background: var(--surface);
+}
+
+.race-words summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.race-words-ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.6rem 0;
+}
+
+.race-words .button {
+  min-height: 44px;
+}
+
+.race-beforehand {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 700px) {
+  .race-body {
+    padding-inline: 0.75rem;
+  }
+
+  .race-stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+
+  .race-stage-two {
+    grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+  }
+
+  .race-stage-two.race-stage-even {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .race-stage-two .race-box {
+    padding: 0;
+  }
+
+  /* Clear of the number in a narrow box. */
+  .race-stage-two .race-bolt {
+    top: -15px;
+    width: 23px;
+    height: 19px;
+  }
+
+  .race-scene {
+    height: 6rem;
+  }
+
+  .race-stage-two .race-scene {
+    height: 5.25rem;
+  }
+
+  .race-stage-two .race-plan-head {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 0;
+    height: 3.1rem;
+  }
+
+  .race-stage-two .race-plan-head h2,
+  .race-stage-two .race-plan-head output {
+    line-height: 1.55rem;
+    font-size: 0.95rem;
+  }
+
+  .race-stage-two .race-waits {
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .race-says {
+    align-self: flex-start;
+    margin: 0;
+    padding: 0 0.4rem;
+    font-size: 0.84rem;
+    line-height: 1.5rem;
+  }
+
+  .race-says::before {
+    display: none;
+  }
+
+  /* Its line is the result's, once there is one. */
+  .race-says[data-over='true'] {
+    display: none;
+  }
+
+  .race-bar {
+    flex-direction: column;
+    align-items: stretch;
+    margin-inline: -0.75rem;
+    padding-inline: 0.75rem;
+  }
+
+  .race-go {
+    flex: 1;
+  }
+
+  .race-spare {
+    flex-wrap: wrap;
+  }
+
+  /* As wide as there is room for: nine seconds under a finger. */
+  .race-spare input {
+    flex: 1 0 100%;
+    order: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .race-box,
+  .race-pill {
+    transition: none;
+  }
+
+  .race-demo {
+    animation: none;
+  }
+
+  .race-box-calls,
+  .race-bolt-calls {
+    animation: none;
+  }
+}

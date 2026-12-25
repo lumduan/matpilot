@@ -197,8 +197,9 @@ describe('when it shows under the goal (the maintainer, 2026-12-17)', () => {
 describe('which levels show it', () => {
   it('shows it on every course and project level with a run, except predict and judge levels', () => {
     for (const each of ALL_LEVELS) {
+      // A race (ADR 0040) has no robot to watch, and its best plan is what the child looks for.
       const expected =
-        !['guide', 'predict', 'judge'].includes(each.kind) && each.prediction === undefined;
+        !['guide', 'predict', 'judge', 'race'].includes(each.kind) && each.prediction === undefined;
       expect(showsHowToPass(each), each.id).toBe(expected);
       // Each level that shows it has a solution to show.
       if (expected) expect(each.solution.length, each.id).toBeGreaterThan(0);

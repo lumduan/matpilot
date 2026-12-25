@@ -10,7 +10,7 @@ import type { SimResult } from '../../sim/runner';
 import type { TeamResult } from '../../sim/team';
 import { checkRun, checkTeamRun, type Outline, type TrialRun } from '../check';
 import { UNITS } from '../course';
-import { levelTrials, solutionWorkspace, startWorkspace, type Level } from '../level';
+import { hasProgram, levelTrials, solutionWorkspace, startWorkspace, type Level } from '../level';
 import { programShape, programWorkspace, type WorkspaceState } from '../program';
 import { OWN_LIMITS } from '../own-level';
 import { ALL_LEVELS, PROJECTS, placeNumber, placeOf } from '../projects';
@@ -140,7 +140,7 @@ function textOf(
   programs: readonly AskProgram[] = outlines(startsOf(level)),
   thought = '',
 ): string {
-  const guide = level.kind === 'guide';
+  const run = hasProgram(level);
   const texts = locale === 'th' ? levelTextsAsBlocksShown(TH_LEVELS, 'th', true) : null;
   const shown = shownLevel(level, texts);
   const words = wordsFor(locale, true);
@@ -155,9 +155,9 @@ function textOf(
     number: placeNumber(level),
     idea: ideaOf(place.kind === 'unit' ? place.unit.id : place.project.id, words),
     label,
-    programs: guide ? [] : programs,
+    programs: run ? programs : [],
     run:
-      kind === 'wrong' && !guide
+      kind === 'wrong' && run
         ? askRun(guarded(level), stoodStill(level), {
             say: (said) => say(said, { ...plainNamer(locale), locale, label }),
             version: shown.version,
@@ -168,8 +168,8 @@ function textOf(
   });
 }
 
-const kindsOf = (level: Level) =>
-  ASK_KINDS.filter((kind) => kind !== 'wrong' || level.kind !== 'guide');
+/** What the page can ask about a level: "what went wrong" needs a run of a program. */
+const kindsOf = (level: Level) => ASK_KINDS.filter((kind) => kind !== 'wrong' || hasProgram(level));
 
 afterAll(() => applyBlockLanguage(ENGLISH_BLOCKS));
 
@@ -213,7 +213,7 @@ describe.each(LOCALES)('a level’s text in “%s”', (locale) => {
     const thought = 'x'.repeat(MAX_THOUGHT_LENGTH);
     const words = wordsFor(locale, true);
     let cut = 0;
-    for (const level of ALL_LEVELS.filter((each) => each.kind !== 'guide')) {
+    for (const level of ALL_LEVELS.filter(hasProgram)) {
       // The solution, and sixty loose blocks beside it: more than any level needs.
       const longer = outlines(solutionsOf(level)).map((program) => ({
         ...program,
@@ -234,6 +234,16 @@ describe.each(LOCALES)('a level’s text in “%s”', (locale) => {
       }
     }
     expect(cut).toBeGreaterThan(0);
+  });
+
+  it('tells the AI what a race is, and that no plan may be given (ADR 0040)', () => {
+    const words = wordsFor(locale, true);
+    for (const level of ALL_LEVELS) {
+      const text = textOf(level, 'idea', locale);
+      for (const key of ['askAi.p.race', 'askAi.p.how.race'] as const) {
+        expect(text.includes(words(key)), `${level.id} ${key}`).toBe(level.kind === 'race');
+      }
+    }
   });
 
   it('says what the check said and where the robot stopped, only for what went wrong', () => {

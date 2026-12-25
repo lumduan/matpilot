@@ -4,6 +4,7 @@
  */
 import type { Level } from './level';
 import type { BlockState } from './program';
+import type { RaceId } from './race/races';
 
 /**
  * The idea a level teaches, from the most telling block in its solution: what a child would
@@ -44,6 +45,16 @@ const IDEAS: readonly (readonly [readonly string[], string])[] = [
   [['controls_repeat_ext'], 'repeat'],
 ];
 
+/** A race's idea (ADR 0040): it has no blocks to work it out from. */
+const RACE_IDEAS: Readonly<Record<RaceId, string>> = {
+  eggs: 'at the same time',
+  bell: 'when …',
+  tray: 'the slowest one',
+  bridge: 'whose turn',
+  lift: 'long waits',
+  dinner: 'just in time',
+};
+
 function blockTypes(blocks: readonly BlockState[]): Set<string> {
   const types = new Set<string>();
   const walk = (block: BlockState | undefined) => {
@@ -73,6 +84,7 @@ function jobList(blocks: readonly BlockState[]): number {
 
 /** The idea a level teaches, in two or three words, for its picture on the map. */
 export function levelIdea(level: Level): string {
+  if (level.race) return RACE_IDEAS[level.race];
   // An AI's answer to judge (a trial, ADR 0033): the reading is the idea, whatever is in it.
   if (level.kind === 'judge') return 'read the blocks';
   // A list of jobs, each a block of your own that starts at its own place: what is in the blocks
