@@ -42,7 +42,7 @@ export const slider = (x: number, y: number, colour: string, way: 1 | -1, size =
 const halves = (taken: 'left' | 'right' | 'both' | null, colour: string) =>
   `<rect x="2" y="28" width="21" height="7" rx="1.5" fill="${taken === 'left' || taken === 'both' ? colour : '#fff'}" stroke="#4a5562" stroke-width="1.8"/><rect x="25" y="28" width="21" height="7" rx="1.5" fill="${taken === 'right' || taken === 'both' ? colour : '#fff'}" stroke="#4a5562" stroke-width="1.8"/><path d="M5 35v4M43 35v4" stroke="#4a5562" stroke-width="2.6" stroke-linecap="round"/>`;
 const arrow = (d: string) =>
-  `<path d="${d}" fill="none" stroke="#1b1f24" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+  `<path d="${d}" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`;
 const floorSign = (n: number) =>
   `<rect x="8" y="2" width="32" height="36" rx="4" fill="#5b6876"/><path d="M11 6h12v29H11zM25 6h12v29H25z" fill="#eef2f6"/><circle cx="24" cy="20" r="12.5" fill="#1b2736"/><text x="24" y="26.5" text-anchor="middle" font-size="19" font-weight="700" fill="#ffd84d" font-family="inherit">${n}</text>`;
 const person = (x: number, colour: string, size = 1) =>
@@ -111,6 +111,8 @@ export const PICTURES = {
   star: '<path d="m24 2 6 12.5 13.5 1.8-9.9 9.5 2.5 13.5L24 32.7 11.9 39.3l2.5-13.5-9.9-9.5L18 14.5z" fill="#f7c531" stroke="#8a6200" stroke-width="1.8" stroke-linejoin="round"/>',
   free: '<g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20h13L8 35h13M27 6h11L27 18h11"/></g>',
   no: '<path d="M10 6l28 28M38 6 10 34" stroke="#d12c2c" stroke-width="7" stroke-linecap="round"/>',
+  leave:
+    '<path d="M10 6l28 28M38 6 10 34" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>',
   yes: '<path d="m7 21 11 12L41 7" fill="none" stroke="#1d7a43" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>',
   side: '<g fill="currentColor"><rect x="4" y="6" width="17" height="28" rx="4"/><rect x="27" y="6" width="17" height="28" rx="4"/></g>',
   below:

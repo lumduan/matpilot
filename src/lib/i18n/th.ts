@@ -1964,6 +1964,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'level.backToProject': 'กลับไปที่โปรเจกต์',
   'project.realThing': 'ของจริงทำงานอย่างไร',
   'project.program': 'สิ่งที่จะเขียนโปรแกรม',
+  'project.do': 'สิ่งที่จะได้ทำ',
   'project.need': 'สิ่งที่ต้องมี',
   'project.buildSteps': 'สร้างหุ่น: ขั้นตอนในบทที่ 0',
   'project.grownUps': 'สำหรับพ่อแม่และครู',

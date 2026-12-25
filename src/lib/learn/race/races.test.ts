@@ -135,6 +135,18 @@ describe('the six races (ADR 0040)', () => {
   });
 });
 
+describe('race 4, the sliders in the scene', () => {
+  it('leaves both on the other bank, in the picture, until the slower one is across', () => {
+    const outcome = run('bridge', BEST.bridge);
+    const svg = sceneOf(outcome, outcome.end);
+    const [blue, red] = [...svg.matchAll(/translate\(([-\d.]+) [-\d.]+\) scale\(-?1\.7/g)].map(
+      (m) => Number(m[1]),
+    );
+    expect(blue).toBe(360 - 322);
+    expect(red).toBe(322);
+  });
+});
+
 describe('race 1, while the eggs boil', () => {
   it('takes 30 with one job after another, 30 the AI’s way, and 21 at best', () => {
     expect(run('eggs', start('eggs')).end).toBe(30);

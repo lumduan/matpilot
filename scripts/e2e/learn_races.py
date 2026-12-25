@@ -399,6 +399,7 @@ def places(page):
     levels = page.eval("[...new Set([...document.querySelectorAll('a[href^=\"/learn/race-\"]')].map((a) => a.getAttribute('href')))]")
     check("the project's page has the six races", levels == [f"/learn/race-{n}" for n in range(1, 7)], levels)
     check("and no link to a video", not page.eval("!!document.querySelector('a[href*=\"youtu\"]')"))
+    check("nor to the robot's building steps: a race has no robot", not page.eval(f"!!{T('learn-project-build')}"))
     page.shot([0, 0, 1280, 1400], beyond=True).save(os.path.join(SHOTS, "project.png"))
 
 

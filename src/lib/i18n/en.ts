@@ -2122,6 +2122,7 @@ export const EN = {
   'level.backToProject': 'Back to the project',
   'project.realThing': 'The real thing',
   'project.program': 'What you will program',
+  'project.do': 'What you will do',
   'project.need': 'What you need',
   'project.buildSteps': 'Build the robot: unit 0’s steps',
   'project.grownUps': 'For parents and teachers',

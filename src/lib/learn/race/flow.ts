@@ -373,7 +373,7 @@ export function messageOf(state: RaceState): RaceMessage {
     return plain([pictureOf(state.picked)], 'race.say.where', {
       act: 'leave',
       words: 'race.leave',
-      picture: 'no',
+      picture: 'leave',
     });
   }
   const outcome = outcomeOf(state);

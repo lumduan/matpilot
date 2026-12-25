@@ -20,7 +20,7 @@ const stepOf = (outcome: Outcome, job: JobId): Step =>
   outcome.steps.find((step) => step.job === job)!;
 
 const TABLE =
-  '<rect x="-200" y="118" width="760" height="142" fill="var(--race-wood)"/><rect x="-200" y="118" width="760" height="4" fill="#0002"/>';
+  '<rect x="-400" y="118" width="1160" height="142" fill="var(--race-wood)"/><rect x="-400" y="118" width="1160" height="4" fill="#0002"/>';
 
 function dial(x: number, y: number, part: number, colour: string): string {
   const angle = 2 * Math.PI * Math.min(part, 0.999);
@@ -152,7 +152,8 @@ function bridge(outcome: Outcome, time: number): string {
   const sideOf = (c: 0 | 1) => steps.filter((step) => step.branch === c);
   const mirror = (at: Slider, c: 0 | 1): Slider => (c === 0 ? at : { ...at, x: 360 - at.x });
   const crossing = (part: number): Slider => ({
-    x: mix(BANK, ACROSS, part),
+    // It stays on the other bank, where it can be seen: both are across.
+    x: mix(BANK, ACROSS, clamp(part)),
     // Off the bridge, it makes room for the one who comes the other way.
     y: mix(LANE, 38, clamp((part - 0.84) / 0.16)),
     ...(part >= 1 ? { mark: 'done' as const } : {}),
@@ -205,8 +206,8 @@ function bridge(outcome: Outcome, time: number): string {
   };
   const half = (x: number, holder: string | null) =>
     `<rect x="${x}" y="68" width="100" height="36" fill="#c9a36a" stroke="#6d4f27" stroke-width="2"/>${[20, 40, 60, 80].map((dx) => `<path d="M${x + dx} 69v34" stroke="#a37f49" stroke-width="1.5"/>`).join('')}<path d="M${x + 50} 68V44" stroke="#4a5562" stroke-width="3"/><rect x="${x + 36}" y="28" width="28" height="18" rx="4" fill="${holder ?? '#fff'}" stroke="#1b1f24" stroke-width="2"/>`;
-  return `<rect x="-200" y="-100" width="760" height="360" fill="#8cc3ea"/>${[20, 56, 118, 144].map((y, i) => `<path d="M${96 + i * 12} ${y}q9-6 18 0t18 0M${196 + i * 9} ${y + 5}q9-6 18 0t18 0" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/>`).join('')}
-    <path d="M-200 -100H76V0q8 40-2 80t4 80V260H-200zM560 -100H284V0q-8 40 2 80t-4 80V260H560z" fill="#8fc98a" stroke="#4f8a55" stroke-width="2"/>
+  return `<rect x="-400" y="-100" width="1160" height="360" fill="#8cc3ea"/>${[20, 56, 118, 144].map((y, i) => `<path d="M${96 + i * 12} ${y}q9-6 18 0t18 0M${196 + i * 9} ${y + 5}q9-6 18 0t18 0" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/>`).join('')}
+    <path d="M-400 -100H76V0q8 40-2 80t4 80V260H-400zM760 -100H284V0q-8 40 2 80t-4 80V260H760z" fill="#8fc98a" stroke="#4f8a55" stroke-width="2"/>
     ${half(80, signs.left)}${half(180, signs.right)}
     ${slider(where[1]!.x, where[1]!.y, BLUE, -1, 1.7)}${slider(where[0]!.x, where[0]!.y, RED, 1, 1.7)}${where.map(mark).join('')}`;
 }
@@ -247,7 +248,7 @@ function lift(outcome: Outcome, time: number): string {
     <rect x="146" y="5" width="44" height="148" fill="#aab4c0"/><path d="M168 5V${y - 27}" stroke="#1b1f24" stroke-width="2"/>
     <rect x="149" y="${y - 28}" width="38" height="28" rx="2" fill="#ffe9a8" stroke="#1b1f24" stroke-width="2.5"/>${Array.from({ length: riders }, (_, i) => `<circle cx="${155.5 + i * 8.5}" cy="${y - 13}" r="3.8" fill="#f0c27b" stroke="#8a5f22" stroke-width=".8"/><path d="M${152 + i * 8.5} ${y - 1.5}v-4q0-4 3.5-4t3.5 4v4z" fill="${colours[floorOf(visits[i]!.job)!]}"/>`).join('')}
     ${people.join('')}${forgotten ? cross(244, base(5) - 14) : ''}
-    <rect x="-200" y="154" width="760" height="106" fill="var(--race-wood)"/>`;
+    <rect x="-400" y="154" width="1160" height="106" fill="var(--race-wood)"/>`;
 }
 
 function dinner(outcome: Outcome, time: number): string {
