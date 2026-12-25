@@ -980,6 +980,15 @@ The reasons are at the top of `src/lib/learn/projects/ai-wrote-this.ts`.
 served, not the order of the visits. A far longer program that serves Blue first and comes back to it
 at the end would pass too; no goal for an order was made for this one level.
 
+## A second trial: "Race two plans" (2026-12-25)
+
+- Status: **on trial**, as project 9, after project 8, whose number and levels' numbers stay.
+
+Six levels of a new kind (`race`), one for each video of the fourth season: a plan as a picture flow
+chart, against a plan written beforehand and shown as the AI's. They have no robot, no mat and no
+blocks. The kind has its own record, [ADR 0040](0040-race-levels.md). The project is on trial for the
+same two reasons as project 8: no video yet (D1), and no guide for the real robot (D7).
+
 ## How it fits together
 
     src/lib/learn/projects.ts            Project, PROJECTS in order, ALL_LEVELS, a level's place
