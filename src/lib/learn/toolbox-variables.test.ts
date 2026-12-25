@@ -7,13 +7,13 @@
 import * as Blockly from 'blockly/core';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { registerBlocks } from '../blocks/register';
+import { hasProgram } from './level';
 import { ALL_LEVELS } from './projects';
 
 beforeAll(() => registerBlocks());
 
-const offered = ALL_LEVELS.filter((level) => level.kind !== 'guide').map(
-  (level) => [level.id, level] as const,
-);
+// A guide and a race (ADR 0040) have no toolbox: levels.test.ts checks that they offer no block.
+const offered = ALL_LEVELS.filter(hasProgram).map((level) => [level.id, level] as const);
 
 describe.each(offered)('level %s’s toolbox', (_, level) => {
   it('draws on an empty workspace, its variables with the level’s own names', () => {

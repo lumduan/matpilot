@@ -15,12 +15,14 @@ const KINDS: Partial<Record<Level['kind'], WordKey>> = {
   predict: 'thumb.predict',
   challenge: 'thumb.challenge',
   judge: 'judge.thumb',
+  race: 'thumb.race',
 };
 
 /**
  * A level's picture for the map (ADR 0022): the level as it opens in 3D, the claw robot on the
  * level's own mat, from public/learn-thumbs/ (taken by scripts/docs-pictures/docs_pictures.py).
- * On it, the idea the level teaches, the kind of level, and how many versions its mat has.
+ * A race (ADR 0040) shows its own place at work instead. On it, the idea the level teaches, the
+ * kind of level, and how many versions its mat has.
  */
 export function LevelThumb({ level }: { level: Level }) {
   const words = useWords();

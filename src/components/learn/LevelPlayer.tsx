@@ -107,13 +107,14 @@ function useLessMotion(): boolean {
   );
 }
 
-const KIND_WORDS: Record<Level['kind'], WordKey> = {
+export const KIND_WORDS: Record<Level['kind'], WordKey> = {
   build: 'level.kind.build',
   fix: 'level.kind.fix',
   predict: 'level.kind.predict',
   challenge: 'level.kind.challenge',
   guide: 'level.kind.guide',
   judge: 'judge.kind',
+  race: 'level.kind.race',
 };
 
 /**
@@ -298,7 +299,7 @@ export interface PlaceLink {
 }
 
 /** A place link's words, after its picture. */
-function PlaceLabel({ link }: { link: PlaceLink }) {
+export function PlaceLabel({ link }: { link: PlaceLink }) {
   return link.icon ? (
     <>
       <Icon name={link.icon} /> {link.label}

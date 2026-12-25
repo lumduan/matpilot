@@ -8,6 +8,7 @@ import { StudioBrand } from '@/components/StudioNav';
 import { useLearnProgress } from '@/hooks/useLearn';
 import { useLevelTexts, useProjectTexts } from '@/hooks/useLevelTexts';
 import { useWords } from '@/hooks/useLocale';
+import { hasProgram } from '@/lib/learn/level';
 import { PROJECTS, projectById, projectNumber, type Project } from '@/lib/learn/projects';
 import { projectNextToDo, unitResult } from '@/lib/learn/progress';
 import { shownProject } from '@/lib/learn/texts';
@@ -36,6 +37,8 @@ export function ProjectPage({ id }: { id: string }) {
   const ids = project.levels.map((level) => level.id);
   const result = unitResult(progress, ids);
   const { next, begun } = projectNextToDo(progress, ids);
+  // Races have neither a robot nor blocks (ADR 0040).
+  const robot = project.levels.some(hasProgram);
   return (
     <main className="learn-map learn-project-page" data-testid="learn-project-page">
       <header className="studio-bar">
@@ -88,17 +91,19 @@ export function ProjectPage({ id }: { id: string }) {
           <AskAboutPlace place={{ kind: 'project', project }} />
         </section>
         <section className="learn-project-part" aria-labelledby="project-program">
-          <h2 id="project-program">{words('project.program')}</h2>
+          <h2 id="project-program">{words(robot ? 'project.program' : 'project.do')}</h2>
           <p>{shown.program}</p>
         </section>
         <section className="learn-project-part" aria-labelledby="project-need">
           <h2 id="project-need">{words('project.need')}</h2>
           <p>{shown.need}</p>
-          <p>
-            <Link href={BUILD_STEPS} data-testid="learn-project-build">
-              <Icon name="robot" /> {words('project.buildSteps')}
-            </Link>
-          </p>
+          {robot && (
+            <p>
+              <Link href={BUILD_STEPS} data-testid="learn-project-build">
+                <Icon name="robot" /> {words('project.buildSteps')}
+              </Link>
+            </p>
+          )}
         </section>
         <section
           className="learn-project-part learn-project-grown-ups"

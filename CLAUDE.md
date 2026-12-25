@@ -381,6 +381,15 @@ entry in [NOTICE](NOTICE).
     eight levels are `projects/ai-wrote-this.ts` (`ai-answer-3` to `-8`: one for each episode of
     the videos' season 3). `Project.trial` frees a
     project from the video and the guide only.
+    **A race** (`kind: 'race'`, `Level.race`; project 9, `projects/two-plans.ts`, on trial;
+    [ADR 0040](docs/adr/0040-race-levels.md)) has no robot, mat or blocks: a plan is a picture flow
+    chart, raced against one MatPilot wrote and shows as the AI's. Its rules are `race/` (pure: the
+    jobs, a plan and its moves, `run.ts`'s simulation, the way through a race in `flow.ts`, where
+    all is drawn in `layout.ts`), its page `RacePlayer.tsx` with `useRace`, never `LevelPlayer`.
+    **`races.test.ts` tries every plan the boxes can make:** the best one passes, none is better, the
+    first one does not pass. One main button, Undo and boxes to drag, and a few words at most: the
+    maintainer's rule. Code that asks whether a level has a program asks `hasProgram(level)`.
+    `scripts/e2e/learn_races.py`.
     **Every level needs a solution:** `levels.test.ts` runs it
     through the generator and the simulation and fails if it does not pass in the level's best
     number of blocks, or uses a block the level does not offer. A level with other versions of its

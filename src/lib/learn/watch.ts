@@ -18,7 +18,7 @@ import type { Prop } from '../ldraw/view3d';
 import type { Frame } from '../sim/engine';
 import type { SimResult } from '../sim/runner';
 import { visitZones } from './check';
-import { levelTrials, solutionWorkspace, type Level, type Trial } from './level';
+import { hasProgram, levelTrials, solutionWorkspace, type Level, type Trial } from './level';
 import { programWorkspace, type WorkspaceState } from './program';
 import type { WatchShown } from './progress';
 import { SCENE_RGB, type Scene, type Zone } from './scene';
@@ -27,11 +27,12 @@ import { hexColour, townProps } from './town-props';
 /**
  * Whether a level shows the panel. Not a guide (unit 0: no run), not a predict level (the run is
  * the answer the child must predict) or a judge level (it would tell whether the AI was right),
- * and not a level made on the page (ADR 0023: not in this prototype). Every other level of the
- * course and the projects carries a solution.
+ * not a race (ADR 0040: it would show the plan the child is to find), and not a level made on the
+ * page (ADR 0023: not in this prototype). Every other level of the course and the projects carries
+ * a solution.
  */
 export function showsHowToPass(level: Level): boolean {
-  if (level.kind === 'guide' || level.kind === 'predict' || level.prediction) return false;
+  if (!hasProgram(level) || level.kind === 'predict' || level.prediction) return false;
   if (level.kind === 'judge') return false;
   if (level.unit === 'own') return false;
   return level.solution.length > 0;

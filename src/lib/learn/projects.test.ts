@@ -68,11 +68,15 @@ describe('Projects in Learn (ADR 0033)', () => {
     expect(projectById('nothing')).toBeNull();
   });
 
-  it('has its trial after the video series, so that no episode’s number moves', () => {
-    const trials = PROJECTS.map((project) => project.trial === true);
-    expect(trials.indexOf(true)).toBe(PROJECTS.length - 1);
+  it('has its trials after the video series, so that no episode’s number moves', () => {
+    const trials = PROJECTS.filter((project) => project.trial === true);
+    expect(PROJECTS.slice(-trials.length)).toEqual(trials);
+    expect(trials.map((project) => project.id)).toEqual(['ai-wrote-this', 'two-plans']);
     expect(placeNumber(findLevel('ai-answer-2')!)).toBe('P8-2');
     expect(placeNumber(findLevel('ai-answer-8')!)).toBe('P8-8');
+    // The races (ADR 0040) after the judge levels, whose numbers stay too.
+    expect(placeNumber(findLevel('race-1')!)).toBe('P9-1');
+    expect(placeNumber(findLevel('race-6')!)).toBe('P9-6');
   });
 
   it('goes on to the next level in the same place, never from the course into a project', () => {
