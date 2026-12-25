@@ -33,6 +33,11 @@
   ➡️ Superseded for YouTube by D9 A, as above: the files are given out with the clips' projects,
   through GitHub Sponsors.
 
+- **Adverts on the videos (the maintainer, 2026-12-25).** matpilot.org stays free with no adverts
+  (D1 A). The clips are on YouTube, which may show adverts with them. A clip's description says
+  so in one short line that links to the full words, on For grown-ups
+  (`/docs/grown-ups#adverts-title`), so that nobody takes YouTube's adverts for MatPilot's.
+
 - Date: 2026-12-16
 - Builds on:
   - `CLAUDE.md`, hard constraints 1 to 3: no backend, a static export, no requests to other

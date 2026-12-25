@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/grown-ups/page.tsx 79ca1559bebd
+// from: src/app/(site)/docs/grown-ups/page.tsx 9e7fa0bcfe72
 
 import Link from 'next/link';
 import { PROJECT_NAME } from '@/lib/project';
@@ -45,6 +45,18 @@ export default function GrownUpsDocsTh() {
           ที่ matpilot.org ไฟล์ของเว็บส่งผ่าน Cloudflare ซึ่งเหมือนผู้ให้บริการเว็บทุกเจ้า คือจะเห็นที่อยู่ IP
           ของอุปกรณ์ตอนดาวน์โหลดหน้าเว็บ {PROJECT_NAME} ไม่ได้ใส่ระบบวิเคราะห์หรือติดตามผู้ใช้ใด ๆ
         </p>
+      </section>
+
+      <section className="doc-section" aria-labelledby="adverts-title">
+        <h2 id="adverts-title">ใช้ฟรี และไม่มีโฆษณา</h2>
+        <p>{PROJECT_NAME} ใช้ฟรีทั้งหมด ทุกหน้า ทุกด่าน และทุกเครื่องมือ ไม่ต้องมีบัญชีผู้ใช้ และเว็บนี้ไม่มีโฆษณา</p>
+        <ul className="doc-notes">
+          <li>
+            วิดีโอของเราอยู่บน YouTube และ YouTube อาจแสดงโฆษณากับวิดีโอเหล่านั้น YouTube เป็นผู้เลือกโฆษณา ไม่ใช่{' '}
+            {PROJECT_NAME}
+          </li>
+          <li>ถ้าวันหนึ่งวิดีโอมีรายได้ เราจะนำไปทำวิดีโอต่อ</li>
+        </ul>
       </section>
 
       <section className="doc-section" aria-labelledby="github-title">
