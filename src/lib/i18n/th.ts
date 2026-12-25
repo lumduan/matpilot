@@ -3111,6 +3111,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'thumb.race': 'แข่งกับ AI',
   'idea:the slowest one': 'ตัวที่ช้าที่สุด',
   'idea:long waits': 'รอนาน',
+  'idea:look or listen': 'ดู หรือฟัง?',
   'idea:whose turn': 'ใครก่อน?',
   'idea:just in time': 'เสร็จพอดีเวลา',
   'race.word.pot': 'ตั้งหม้อ',

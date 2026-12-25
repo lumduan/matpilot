@@ -13,9 +13,11 @@ In every state of the page: nothing scrolls sideways; no text is cut or overflow
 is in its chart; every button is 44 px high; Undo and the main button are there (greyed when they
 cannot be used), and there is never a second main button. And: the AI's plan is locked until the
 child's has run; the first plan does not pass; the star is kept with three stars and Next goes on to
-the next race; no page errors, and no request to another origin.
+the next race; the project's page, its row and its certificate; no page errors, and no request to
+another origin.
 
-Usage: learn_races.py http://127.0.0.1:3399 [RACE ...]     (races: eggs bell tray bridge lift dinner)
+Usage: learn_races.py http://127.0.0.1:3399 [RACE ...]
+(races: eggs bell tray bridge lift dinner; and `places`: the project's page, row and certificate)
 CHROME names the browser; E2E_PORT, E2E_SHOTS.
 """
 import json
@@ -397,10 +399,29 @@ def places(page):
     page.go(f"{BASE}{PROJECT_PAGE}")
     page.wait(0.5)
     levels = page.eval("[...new Set([...document.querySelectorAll('a[href^=\"/learn/race-\"]')].map((a) => a.getAttribute('href')))]")
-    check("the project's page has the six races", levels == [f"/learn/race-{n}" for n in range(1, 7)], levels)
+    # Its Start or Carry on, above them, leads to one of them too.
+    check("the project's page has the six races", sorted(levels) == [f"/learn/race-{n}" for n in range(1, 7)], levels)
     check("and no link to a video", not page.eval("!!document.querySelector('a[href*=\"youtu\"]')"))
     check("nor to the robot's building steps: a race has no robot", not page.eval(f"!!{T('learn-project-build')}"))
     page.shot([0, 0, 1280, 1400], beyond=True).save(os.path.join(SHOTS, "project.png"))
+    won = {f"race-{n}": {"passed": True, "stars": 3, "blocks": None, "program": None} for n in range(1, 7)}
+    page.eval(f"localStorage.setItem({json.dumps(PROGRESS)}, {json.dumps(json.dumps({'levels': won}))})")
+    page.eval("localStorage.setItem('matpilot.locale.v1', 'th')")
+    page.send("Emulation.setDeviceMetricsOverride", {"width": 360, "height": 800, "deviceScaleFactor": 1, "mobile": False})
+    page.go(f"{BASE}/learn/projects")
+    button = T("learn-certificate-two-plans")
+    page.until(f"!!{button}", timeout=30)
+    row = T("learn-project-two-plans")
+    page.eval(f"{row}.scrollIntoView()")
+    page.wait(0.3)
+    page.shot().save(os.path.join(SHOTS, "row-360-th.png"))
+    said = page.eval(f"{row}.innerText")
+    check("all six won: 6 of 6 and 18 stars on the project's row, in Thai", "6 จาก 6" in said and said.count("★") == 18, said)
+    page.eval(f"{button}.click()")
+    page.wait(0.3)
+    said = page.eval(f"{T('learn-certificate')}?.innerText ?? ''")
+    check("and its certificate, in Thai", "แข่งสองแผน" in said, said)
+    page.shot().save(os.path.join(SHOTS, "certificate.png"))
 
 
 def main():
@@ -433,6 +454,7 @@ def main():
             page.send("Emulation.setTouchEmulationEnabled", {"enabled": False})
             clock(page)
             in_words(page)
+        if len(only) == len(RACES) or "places" in only:
             places(page)
         errors = page.errors()
         check("no page errors", not errors, "; ".join(errors[:5]))

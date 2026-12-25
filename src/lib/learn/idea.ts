@@ -48,7 +48,7 @@ const IDEAS: readonly (readonly [readonly string[], string])[] = [
 /** A race's idea (ADR 0040): it has no blocks to work it out from. */
 const RACE_IDEAS: Readonly<Record<RaceId, string>> = {
   eggs: 'at the same time',
-  bell: 'when …',
+  bell: 'look or listen',
   tray: 'the slowest one',
   bridge: 'whose turn',
   lift: 'long waits',

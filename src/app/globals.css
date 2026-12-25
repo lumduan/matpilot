@@ -10661,12 +10661,21 @@ a.video-link:focus-visible {
   font-size: 1rem;
 }
 
+/* Three beside each other on a phone: the word clear of a thick edge. */
+.race-box-narrow .race-box-word {
+  font-size: 0.72rem;
+}
+
 .race-box-up {
   opacity: 0.4;
 }
 
 .race-box-decides {
   box-shadow: inset 0 0 0 4px var(--race-thick);
+}
+
+.race-box-decides.race-box-narrow {
+  box-shadow: inset 0 0 0 3px var(--race-thick);
 }
 
 .race-box-wrong {

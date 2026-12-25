@@ -33,6 +33,9 @@ export interface ChartHands {
 /** A job of a plan as its box shows it: the look beside other jobs is a bell. */
 export const shownJob = (plan: Plan, job: JobId): Job => (isBell(plan, job) ? BELL : jobOf(job));
 
+/** Below this width, px, a box's picture and word are smaller. */
+const NARROW = 54;
+
 const px = (n: number) => `${Math.round(n * 10) / 10}px`;
 
 /** What a box says to a screen reader: the job, and how long it takes. */
@@ -174,7 +177,7 @@ export function RaceChart({
         aria-label={over ? ends : words('race.finish')}
         data-testid={`race-end-${who}`}
       >
-        <RacePicture name={bad ? 'no' : 'flag'} height={18} />
+        <RacePicture name={bad ? 'leave' : 'flag'} height={18} />
         {over && !bad && says}
       </span>
       {layout.ticks.map((tick) => (
@@ -297,6 +300,7 @@ function ChartBox({
   const classes = [
     'race-box',
     slim && 'race-box-slim',
+    box.width < NARROW && 'race-box-narrow',
     hands?.edits && !fixed && !choose && 'race-box-moves',
     picked && 'race-box-up',
     decides && 'race-box-decides',
@@ -335,7 +339,7 @@ function ChartBox({
           className={`race-sign race-bolt${quick ? ' race-bolt-on' : plan.fast === null ? ' race-bolt-calls' : ''}`}
         />
       )}
-      <BoxFace job={job} time={bell ? null : time} slim={slim} narrow={box.width < 54} />
+      <BoxFace job={job} time={bell ? null : time} slim={slim} narrow={box.width < NARROW} />
     </button>
   );
 }

@@ -3347,6 +3347,7 @@ export const EN = {
   'thumb.race': 'race the AI',
   'idea:the slowest one': 'the slowest one',
   'idea:long waits': 'long waits',
+  'idea:look or listen': 'look or listen?',
   'idea:whose turn': 'whose turn?',
   'idea:just in time': 'just in time',
   'race.word.pot': 'Pot on',
