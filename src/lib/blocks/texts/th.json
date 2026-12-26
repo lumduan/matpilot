@@ -486,7 +486,7 @@
     "“{name}” is the name of a device.": "“{name}” เป็นชื่อของอุปกรณ์",
     "The tab “{tab}” has a variable called “{name}”. Choose another name.": "แท็บ “{tab}” มีตัวแปรชื่อ “{name}” อยู่แล้ว เลือกชื่ออื่น",
     "The tab “{tab}” has a list called “{name}”. Choose another name.": "แท็บ “{tab}” มีรายการชื่อ “{name}” อยู่แล้ว เลือกชื่ออื่น",
-    "A list keeps many things in order: item 1, item 2, item 3…": "รายการเก็บของหลายอันไว้ตามลำดับ: อันที่ 1 อันที่ 2 อันที่ 3 …",
+    "Many things, in order": "ของหลายอัน ตามลำดับ",
     "Create list...": "สร้างรายการ...",
     "Name of the new list:": "ชื่อรายการใหม่:",
     "There is already a list called “{name}”.": "มีรายการชื่อ “{name}” อยู่แล้ว",

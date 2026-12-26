@@ -336,10 +336,8 @@ export function listsFlyout(workspace: Blockly.WorkspaceSvg): FlyoutItem[] {
   const lists = workspace.getVariableMap().getVariablesOfType(LIST_VARIABLE_TYPE);
   const newest = lists[lists.length - 1];
   return [
-    {
-      kind: 'label',
-      text: blockText('A list keeps many things in order: item 1, item 2, item 3…'),
-    },
+    // Short: on a phone the category lies on its side, and the blocks come after these words.
+    { kind: 'label', text: blockText('Many things, in order') },
     { kind: 'button', text: blockText('Create list...'), callbackkey: CREATE_LIST },
     ...listBlocks(newest?.getName() ?? DEFAULT_LIST_NAME),
   ];

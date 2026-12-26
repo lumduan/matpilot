@@ -39,7 +39,7 @@ import {
   listMistakeIn,
   listStoppedWords,
 } from './list-mistakes';
-import { DEFAULT_LIST_NAME, LIST_CONTENTS, listNameTaken, listsFlyout } from './lists';
+import { DEFAULT_LIST_NAME, LIST_CONTENTS, createList, listNameTaken, listsFlyout } from './lists';
 import { LIST_BLOCKS, LIST_VARIABLE_TYPE } from './names';
 import { registerBlocks } from './register';
 import { SHARED_VARIABLE_TYPE, sharedNameTaken } from './shared';
@@ -572,6 +572,45 @@ describe('the Lists category', () => {
     const get = tab!.workspace.newBlock('variables_get');
     const offered = (get.getField('VAR') as Blockly.FieldVariable).getOptions(false);
     expect(offered.map(([name]) => name)).not.toContain(DEFAULT_LIST_NAME);
+  });
+});
+
+describe('“Create list…”', () => {
+  afterEach(() => {
+    Blockly.dialog.setPrompt();
+    Blockly.dialog.setAlert();
+  });
+
+  /** Presses the button and answers each question with the next name, `null` for Cancel. */
+  function create(tab: ProgramTab, answers: (string | null)[]) {
+    const said: string[] = [];
+    Blockly.dialog.setPrompt((text, _given, answer) => {
+      said.push(text);
+      answer(answers.shift() ?? null);
+    });
+    Blockly.dialog.setAlert((text, closed) => {
+      said.push(text);
+      closed?.();
+    });
+    createList(tab.workspace as Blockly.WorkspaceSvg);
+    const lists = tab.workspace.getVariableMap().getVariablesOfType(LIST_VARIABLE_TYPE);
+    return { said, lists: lists.map((list) => list.getName()) };
+  }
+
+  it('makes an empty list with the name typed, and nothing on Cancel', () => {
+    expect(create(program([move(10)])[0]!, ['stops']).lists).toEqual(['stops']);
+    expect(create(program([move(10)])[0]!, [null]).lists).toEqual([]);
+  });
+
+  it('refuses a name there is, says why, and asks again', () => {
+    expect(create(program(route(1))[0]!, ['route', 'stops'])).toEqual({
+      said: [
+        'Name of the new list:',
+        'There is already a list called “route”.',
+        'Name of the new list:',
+      ],
+      lists: ['route', 'stops'],
+    });
   });
 });
 
