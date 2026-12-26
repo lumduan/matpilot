@@ -149,6 +149,11 @@ export default function LearnDocs() {
         />
         <ul className="doc-notes">
           <li>
+            <strong>On a phone</strong>, or a tablet held upright, the goal, the robot, Run and the
+            blocks come first, one under the other. The rest is below the blocks: Python, the views,
+            Watch again, the hints, Watch how to pass and Set it up for real.
+          </li>
+          <li>
             <strong>
               <Icon name="eye" /> Watch how to pass
             </strong>

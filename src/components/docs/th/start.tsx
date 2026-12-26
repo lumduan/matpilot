@@ -1,10 +1,10 @@
-// from: src/app/(site)/docs/page.tsx 8a44b946cf1f
+// from: src/app/(site)/docs/page.tsx 82497615b385
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { useWords } from '@/hooks/useLocale';
 import { DocsNext } from '../DocsNav';
-import { DOC_PAGES, pageAboutKey, pageTitleKey } from '../pages';
+import { DOC_PAGES, pageAboutKey, pageTitleKey, type DocHref } from '../pages';
 import { Shot } from '../Shot';
 import {
   BlocksIcon,
@@ -14,12 +14,15 @@ import {
   LineUpIcon,
   ListIcon,
   MatIcon,
+  PlayIcon,
   RobotIcon,
 } from '../icons';
 
 /** Each page's picture on the cards, by its address. */
-const ICONS: Readonly<Record<string, ReactNode>> = {
+const ICONS: Readonly<Record<DocHref, ReactNode>> = {
+  '/docs': null, // This page itself: no card.
   '/docs/get-started': <HubIcon />,
+  '/docs/learn': <PlayIcon />,
   '/docs/blocks': <BlocksIcon />,
   '/docs/every-block': <ListIcon />,
   '/docs/robots': <RobotIcon />,

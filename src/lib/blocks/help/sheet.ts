@@ -3,11 +3,13 @@
  * rest over a block as a pointer does, so the card comes another way:
  *
  * - a tap on a block of the toolbox shows its card, with "Add to the program" (Blockly's own tap
- *   on a toolbox that closes put the block in the program: the button keeps that one tap away);
- *   dragging a block out still adds it as before;
+ *   on a toolbox that closes put the block in the program: the button keeps that one tap away),
+ *   which joins it to the end of the program (./join.ts); dragging a block out still adds it as
+ *   before;
  * - the block menu (a long press, or a right click) has "What does this block do?" first, for a
  *   block in the program;
  * - the first time a touch screen shows the blocks, a tip says to tap a block (once a browser).
+ *   In a Learn level on a phone the blocks are down the page: it waits until they are in view.
  *
  * The card is a sheet across the bottom of a narrow window, or across the top when the bottom
  * would cover the block, and beside the block in a wide one (./place.ts). Its button, a tap
@@ -18,6 +20,7 @@
  */
 import * as Blockly from 'blockly/core';
 import { blockOf, hasHelp, helpCard, lastPointer, shapeOf } from './card';
+import { joinToProgram } from './join';
 import { placeSheet, sheetMaxHeight, SHEET_WIDE, type Box, type Point } from './place';
 import { blockHelpTexts } from './texts';
 
@@ -165,8 +168,9 @@ export function showHelpSheet(block: Blockly.Block, options: SheetOptions = {}):
   close.focus({ preventScroll: true });
 }
 
-/** Puts a copy of a toolbox block in the program, under the blocks already there (at the top
- * left of what the program shows when it is empty), scrolled into view, as one step to undo. */
+/** Puts a copy of a toolbox block in the program: joined to its end where it fits (./join.ts),
+ * else loose under the blocks already there (at the top left of what the program shows when it is
+ * empty). Scrolled into view, as one step to undo. */
 function addFromToolbox(flyout: Blockly.IFlyout, block: Blockly.BlockSvg): void {
   const workspace = flyout.targetWorkspace;
   if (!workspace || block.isDisposed()) return;
@@ -181,7 +185,12 @@ function addFromToolbox(flyout: Blockly.IFlyout, block: Blockly.BlockSvg): void 
   try {
     const added = Blockly.serialization.blocks.append(state, workspace, { recordUndo: true });
     if (added instanceof Blockly.BlockSvg) {
-      added.scheduleSnapAndBump();
+      if (joinToProgram(added)) {
+        // Its place in the program is drawn now, so that the page scrolls to where it is.
+        Blockly.renderManagement.triggerQueuedRenders(workspace);
+      } else {
+        added.scheduleSnapAndBump();
+      }
       workspace.scrollBoundsIntoView(added.getBoundingRectangle());
     }
   } finally {
@@ -242,6 +251,30 @@ function registerMenuItem(): void {
   });
 }
 
+/** How much of the blocks is in the window before the tip: the toolbox at their top is, too. */
+const BLOCKS_SEEN = 0.25;
+
+/**
+ * Runs `then` when the blocks are in the window: at once on the Blocks page, and in a Learn level
+ * on a phone once the page has scrolled down to them. The tip came 1.5 s after the page opened,
+ * over the 3D view, with no block to tap in sight, and was gone for good (2026-12-26).
+ */
+export function whenSeen(blocks: Element, then: () => void): void {
+  if (typeof IntersectionObserver === 'undefined') {
+    then();
+    return;
+  }
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      then();
+    },
+    { threshold: BLOCKS_SEEN },
+  );
+  observer.observe(blocks);
+}
+
 /** The tip, once a browser, when the device has no pointer that hovers. */
 function hintOnce(): void {
   if (!window.matchMedia?.('(hover: none)').matches) return;
@@ -250,7 +283,7 @@ function hintOnce(): void {
   } catch {
     return; // No storage here: no tip, rather than one every visit.
   }
-  window.setTimeout(() => {
+  const show = () => {
     if (!document.querySelector('.blocklyFlyout')) return;
     const hint = element('div', 'block-help-hint');
     hint.setAttribute('role', 'status');
@@ -266,6 +299,10 @@ function hintOnce(): void {
     const remove = () => hint.remove();
     hint.addEventListener('pointerdown', remove);
     window.setTimeout(remove, HINT_FOR_MS);
+  };
+  window.setTimeout(() => {
+    const blocks = document.querySelector('.injectionDiv');
+    if (blocks) whenSeen(blocks, show);
   }, HINT_AFTER_MS);
 }
 

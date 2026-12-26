@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { DocsNext } from '@/components/docs/DocsNav';
-import { DOC_PAGES } from '@/components/docs/pages';
+import { DOC_PAGES, type DocHref } from '@/components/docs/pages';
 import { Shot } from '@/components/docs/Shot';
 import {
   BlocksIcon,
@@ -12,6 +12,7 @@ import {
   LineUpIcon,
   ListIcon,
   MatIcon,
+  PlayIcon,
   RobotIcon,
 } from '@/components/docs/icons';
 import { PROJECT_NAME } from '@/lib/project';
@@ -22,8 +23,10 @@ export const metadata: Metadata = {
 };
 
 /** Each page's picture on the cards, by its address. */
-const ICONS: Readonly<Record<string, ReactNode>> = {
+const ICONS: Readonly<Record<DocHref, ReactNode>> = {
+  '/docs': null, // This page itself: no card.
   '/docs/get-started': <HubIcon />,
+  '/docs/learn': <PlayIcon />,
   '/docs/blocks': <BlocksIcon />,
   '/docs/every-block': <ListIcon />,
   '/docs/robots': <RobotIcon />,

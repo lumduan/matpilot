@@ -27,6 +27,9 @@ export function useBlockHelp(): void {
       close: words('blockHelp.close'),
       add: words('blockHelp.add'),
       hint: words('blockHelp.hint'),
+      change: words('blockHelp.change'),
+      ok: words('blockHelp.ok'),
+      cancel: words('blockHelp.cancel'),
     };
     if (locale === 'en') {
       setBlockHelpTexts({ ...ENGLISH_HELP, labels });

@@ -341,10 +341,12 @@ code {
 /* A link that looks like a button keeps one box when its words wrap, as a <button> does: an <a>
    is inline, so its background broke in two across the lines ("Next: 14-2 Wait for the slower
    one" in a narrow result box). :where() keeps this as weak as .button, so the rules below that
-   set a button's display still win. */
+   set a button's display still win. No underline either, as on the home page's: in Thai it ran
+   through the vowels under the letters of Learn's own Start. */
 :where(a).button {
   display: inline-block;
   max-width: 100%;
+  text-decoration: none;
 }
 
 .button:hover:not(:disabled, [aria-disabled='true']) {
@@ -3507,6 +3509,58 @@ button.why-block:disabled {
   font-size: 0.9rem;
 }
 
+/*
+ * The window that asks for a block's number or word on a phone or a tablet
+ * (src/lib/blocks/value-dialog.ts), and Blockly's other small windows: a finger's sizes, the
+ * site's colours, type of 16 px or more (an iPhone zooms the page in for less), and near the top,
+ * for the phone's keyboard covers the lower half of the window.
+ */
+dialog.blocklyDialog {
+  width: min(22rem, calc(100vw - 2rem));
+  margin-top: 10dvh;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.blocklyDialog .blocklyDialogInput {
+  min-width: 0;
+  min-height: 3rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.blocklyDialog .blocklyDialogButtonRow {
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.blocklyDialog .blocklyDialogButtonRow button {
+  min-width: 5.5rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.blocklyDialog .blocklyDialogButtonRow .blocklyDialogConfirmButton {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
 /* The scenes' parts (src/lib/blocks/help/draw.ts), in the theme's colours. */
 .bh-stage {
   fill: var(--bg);
@@ -6062,6 +6116,13 @@ button.why-block:disabled {
   max-width: 42rem;
 }
 
+/* The line for the grown-up beside the child: there to be read, never pressing. */
+.home-parents {
+  max-width: 42rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
 .doc-actions {
   display: flex;
   flex-wrap: wrap;
@@ -7075,6 +7136,26 @@ button.why-block:disabled {
   margin: 0 0 0.6rem;
 }
 
+/*
+ * On a phone, Start (or Carry on) right under the title (LearnMap). Its room is there before the
+ * learner's progress is read, and before the page wakes up as one column, so nothing moves.
+ */
+@media (max-width: 899px) {
+  .learn-go {
+    min-height: 3rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .learn-go .button {
+    padding: 0.65rem 1.6rem;
+    font-size: 1.1rem;
+  }
+
+  .learn-intro:not([data-columns='1']) h2 {
+    margin-bottom: 4rem;
+  }
+}
+
 .learn-unit-row {
   padding: 0.8rem 1rem;
   background: var(--surface);
@@ -7806,6 +7887,35 @@ button.why-block:disabled {
   color: var(--accent);
 }
 
+/* A level's number and title, and who is learning at the row's end (two or more learners). */
+.learn-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.learn-title-row h1 {
+  flex: 1;
+  min-width: 0;
+}
+
+.learn-who {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.3rem;
+  max-width: 40%;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.learn-who-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .learn-story,
 .learn-real-mat {
   padding: 0 0.7rem;
@@ -8445,6 +8555,11 @@ button.why-block:disabled {
   gap: 0.5rem;
 }
 
+/* On a level's own sky, which is as light in the dark theme: the light theme's muted colour. */
+.learn-stage .mat-3d-hint {
+  color: #59636e;
+}
+
 /*
  * One under the other (a phone, a narrow window), the stage grows with its buttons, which wrap
  * into several rows there, and the 3D view keeps a height of its own: in a stage of fixed height
@@ -8954,6 +9069,79 @@ g.mp-step-count text {
   inset: 0;
   display: grid;
   place-items: center;
+}
+
+/*
+ * One under the other (a phone, a tablet held upright), the page scrolls, and the 3D view is where
+ * a thumb swipes: a swipe up or down on it scrolls the page to Run and the blocks, and one that
+ * starts sideways turns the view, as before; two fingers zoom it. The view's frame says
+ * `touch-action: none`, and three.js's OrbitControls writes it on the canvas (so !important): both
+ * kept a child who swiped there at the top of the page (2026-12-26).
+ */
+@media (max-width: 899px) {
+  .learn-stage .mat-view-3d,
+  .learn-stage .mat-3d-canvas {
+    touch-action: pan-y !important;
+  }
+
+  /* Where the page stops when it goes to the robot (LevelPlayer). */
+  .learn-stage {
+    scroll-margin-top: 0.5rem;
+  }
+
+  /* The robot's place is kept while it loads: Run is right under it, and would jump down. */
+  .learn-stage > .learn-loading {
+    display: grid;
+    place-items: center;
+    height: clamp(13rem, 62vw, 22rem);
+    margin: 0;
+    border: 1px solid var(--border);
+    border-radius: 0.6rem;
+  }
+
+  /*
+   * A level as a child needs it on a phone: the goal, the robot, Run and the blocks, then all the
+   * rest (LevelPlayer puts it there on the page itself, once the browser has said how wide it is).
+   * The built page is the wide one: until then the parts that have their place below the blocks
+   * wait, so that nothing at the top moves when the page wakes up.
+   */
+  .learn-body:not([data-columns='1'])
+    :is(
+      .learn-brief
+        > :is(.learn-real-mat, .learn-record, .learn-tape, .learn-hints, .learn-hints ~ *),
+      .learn-stage > .learn-cameras,
+      .learn-stage > .learn-controls > :nth-child(n + 3)
+    ) {
+    display: none;
+  }
+
+  /* Run and the robot back to its start, side by side on the narrowest phone. */
+  .learn-stage > .learn-controls {
+    flex-wrap: nowrap;
+  }
+
+  .learn-stage > .learn-controls > .button {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: 0.6rem;
+  }
+
+  /* "Robot A" on one line: the words beside the two buttons give way. */
+  .learn-team-switch .button {
+    flex: none;
+  }
+}
+
+/* Below the blocks in one column: a row for the program, a row for the view, then the help. */
+.learn-under {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.learn-under > .learn-controls .button {
+  padding: 0.35rem 0.6rem;
+  font-size: 0.9rem;
 }
 
 /* Side by side when there is room: the brief on the left, the stage over the blocks. */

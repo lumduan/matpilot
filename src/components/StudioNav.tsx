@@ -84,10 +84,16 @@ export function StudioNav({
     document.addEventListener('pointerdown', close);
     return () => document.removeEventListener('pointerdown', close);
   }, []);
+  // And when a page is chosen in it: the top bar stays as the page under it changes (home to the
+  // Docs), so the menu stayed open over the new page's search box (2026-12-26).
+  const chosen = () => {
+    if (menu.current) menu.current.open = false;
+  };
   const links = PAGES.map((page) => (
     <Link
       key={page.id}
       href={page.href}
+      onClick={chosen}
       className="studio-nav-link"
       aria-current={page.id === current ? 'page' : undefined}
       data-testid={`nav-${page.id}`}

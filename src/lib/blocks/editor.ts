@@ -54,6 +54,7 @@ import {
 import { installBubbleText } from './bubble-text';
 import { installBlockHelp } from './help/card';
 import { installTouchHelp } from './help/sheet';
+import { installValueDialog } from './value-dialog';
 import { registerSearchCategory } from './search';
 import { watchBlockSounds } from './sound-events';
 import type { BlockCue } from '../sound/block-cues';
@@ -423,6 +424,8 @@ export function createEditor(options: EditorOptions): EditorHandle {
   installBlockHelp();
   // On a touch screen: a tap on a toolbox block, and the block menu (./help/sheet.ts, 2026-12-15).
   installTouchHelp();
+  // The window that asks for a value on a phone or a tablet (./value-dialog.ts, 2026-12-26).
+  installValueDialog();
   registerSearchCategory();
   registerClipboard();
   const themes = getThemes();

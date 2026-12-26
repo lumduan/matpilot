@@ -3,8 +3,8 @@
 maintainer's ask of 2026-12-15), on the built site, in headless Chromium with touch:
 
 - on a phone (390x844), Learn level 1-5: a tap on a toolbox block shows its card as a sheet,
-  wholly inside the window and off the block, with its picture and words; "Add to the program" puts
-  the block in the program; the close button, and a tap elsewhere, close it; a long press on a
+  wholly inside the window and off the block, with its picture and words; "Add to the program" joins
+  the block to the end of the program, with one snap, and one Undo takes it off; the close button, and a tap elsewhere, close it; a long press on a
   program block shows the block menu with "What does this block do?" first, which shows the card;
   the one-time tip shows on the first visit only; in Thai the sheet and the menu speak Thai;
 - on a tablet (820x1180) the card floats beside the block;
@@ -60,6 +60,15 @@ SHAPES = """((where) => {
     return [r.left, r.top, r.width, r.height]; }).filter(b => b[2] > 20 && b[3] > 10);
 })"""
 PROGRAM_COUNT = "document.querySelectorAll('.blocklyMainBackground ~ .blocklyBlockCanvas g.blocklyDraggable:not(.blocklyShadow)').length"
+# How many blocks lie on their own: 1 when every block is joined under "when the program starts".
+LOOSE = "document.querySelectorAll('.blocklyMainBackground ~ .blocklyBlockCanvas > g.blocklyDraggable').length"
+# Counts the parts of the sounds the page starts, as sounds_and_history.py does.
+COUNT_AUDIO = """(() => { const log = window.__audio = { oscillators: 0, noises: 0 }; if (!window.BaseAudioContext) return;
+  const proto = BaseAudioContext.prototype, oscillator = proto.createOscillator, buffer = proto.createBufferSource;
+  proto.createOscillator = function () { log.oscillators++; return oscillator.call(this); };
+  proto.createBufferSource = function () { log.noises++; return buffer.call(this); }; })()"""
+AUDIO = "[window.__audio.oscillators, window.__audio.noises]"
+SNAP = [2, 1]  # src/lib/sound/synth.ts: a click, a knock and a thump
 SHEET = """(() => { const s = document.querySelector('[data-testid=block-help-sheet]'); if (!s) return null;
   const r = s.getBoundingClientRect();
   return { box: [r.left, r.top, r.width, r.height], side: s.dataset.side, lang: s.getAttribute('lang'),
@@ -225,6 +234,7 @@ def hint_seen(page, timeout):
 
 def phone(page):
     page.send("Page.addScriptToEvaluateOnNewDocument", {"source": HINT_WATCH})
+    page.send("Page.addScriptToEvaluateOnNewDocument", {"source": COUNT_AUDIO})
     size(page, 390, 844, True)
     open_level(page, BASE)
     check("phone: the one-time tip shows on the first visit", hint_seen(page, 15))
@@ -242,18 +252,26 @@ def phone(page):
     check("phone: the tap added no block by itself", page.eval(PROGRAM_COUNT) == before, f"{before} -> {page.eval(PROGRAM_COUNT)}")
     add = page.eval("(() => { const b = document.querySelector('[data-testid=block-help-add]'); if (!b) return null; const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()")
     if add:
+        silent = page.eval(AUDIO)
         tap(page, *add)
         page.wait(0.8)
         check("phone: Add to the program adds the block and closes the card",
               page.eval(PROGRAM_COUNT) == before + 1 and not page.eval(SHEET), f"{before} -> {page.eval(PROGRAM_COUNT)}")
-        # The new block is the program's lowest, clear of the others and in view.
+        # Joined under the last block, in view: every block hangs from "when the program starts".
         shapes = sorted(page.eval(f"{SHAPES}('program')"), key=lambda b: b[1])
-        added, others = shapes[-1], shapes[:-1]
+        added, last = shapes[-1], shapes[-2]
         area = page.eval("(() => { const r = document.querySelector('.injectionDiv').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()")
-        check("phone: the added block sits clear of the others, in view",
-              not any(overlaps(added, o) for o in others) and inside(added, [area[0] + area[2], area[1] + area[3]]) and added[1] >= area[1],
-              f"added {[round(v) for v in added]} others {[[round(v) for v in o] for o in others]} area {[round(v) for v in area]}")
+        check("phone: the added block is joined to the end of the program, in view",
+              page.eval(LOOSE) == 1 and abs(added[0] - last[0]) <= 1 and abs(added[1] - (last[1] + last[3])) <= 10
+              and inside(added, [area[0] + area[2], area[1] + area[3]]) and added[1] >= area[1],
+              f"loose {page.eval(LOOSE)} added {[round(v) for v in added]} last {[round(v) for v in last]} area {[round(v) for v in area]}")
+        heard = [now - was for was, now in zip(silent, page.eval(AUDIO))]
+        check("phone: it snaps on, once", heard == SNAP, f"{heard} for {SNAP}")
         page.shot().save(os.path.join(SHOTS, "phone-added.png"))
+        undo = page.eval("(() => { const r = document.querySelector('.learn-history button').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()")
+        tap(page, *undo)
+        page.wait(0.6)
+        check("phone: one Undo takes it off again", page.eval(PROGRAM_COUNT) == before and page.eval(LOOSE) == 1, f"{before} -> {page.eval(PROGRAM_COUNT)}")
     tools = page.eval(f"{SHAPES}('toolbox')")
     tap(page, tools[1][0] + 14, tools[1][1] + tools[1][3] / 2)
     sheet = sheet_after(page)
@@ -365,7 +383,9 @@ def blocks_page(page):
     if add:
         tap(page, *add)
         page.wait(0.8)
-        check("Blocks page by touch: Add to the program adds it", page.eval(PROGRAM_COUNT) == before + 1, f"{before} -> {page.eval(PROGRAM_COUNT)}")
+        check("Blocks page by touch: Add to the program adds it, joined", page.eval(PROGRAM_COUNT) == before + 1 and page.eval(LOOSE) == 1,
+              f"{before} -> {page.eval(PROGRAM_COUNT)}, loose {page.eval(LOOSE)}")
+        page.shot().save(os.path.join(SHOTS, "blocks-phone-added.png"))
     else:
         check("Blocks page by touch: the card has Add to the program", False)
 
