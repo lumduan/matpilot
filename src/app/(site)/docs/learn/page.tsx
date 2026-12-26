@@ -460,7 +460,7 @@ export default function LearnDocs() {
           <li>
             <strong>The real robot:</strong> the last level of a project is a guide for the real
             robot. In projects 1 and 2, the real robot’s best gain is not the screen’s: try a few.
-            In project 3, measure how far off your own robot is after 2 metres, then put it right
+            In project 3, measure how far off your own robot is after 1 metre, then put it right
             with a line of tape. In project 4, set out an aisle with tape and boxes, and see where
             your robot puts the shelf with its floor code and without it. In project 5 you play
             robot B: a red paper card under your robot’s colour sensor means “robot B is crossing”,
