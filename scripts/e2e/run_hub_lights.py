@@ -226,6 +226,8 @@ def mats(page):
     listed = page.eval(f"{T('run-output')}.innerText")
     pictures = page.eval(f"{T('run-output')}.querySelectorAll('[data-testid=hub-face]').length")
     check("mats: each change of the lights is listed with its picture", pictures == 4, f"{pictures}: {listed}")
+    page.eval(f"{T('run-output')}.scrollIntoView({{ block: 'center' }})")
+    page.shot(page.rect(T("run-output"))).convert("RGB").save(os.path.join(SHOTS, "mats-list.png"))
 
     for three_d in (False, True):
         where = "3D" if three_d else "from above"
@@ -340,9 +342,10 @@ def shown_step(page):
 
 def press(page, testid):
     """Presses a button of the page, wherever it is: on a phone, Run is below the screen."""
-    page.eval(f"{T(testid)}.scrollIntoView({{ block: 'center' }})")
+    button_js = f"document.querySelector('[data-testid=\"{testid}\"]')"
+    page.eval(f"{button_js}.scrollIntoView({{ block: 'center' }})")
     page.wait(0.2)
-    page.click(T(testid))
+    page.click(button_js)
 
 
 # The values of a step that are on the screen: in the bar on a phone, else beside the story.
