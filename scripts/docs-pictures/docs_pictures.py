@@ -54,6 +54,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.parse
 import urllib.request
 
 import websocket
@@ -268,8 +269,18 @@ class Page:
 BROWSER_WAIT_S = 30
 
 
-def open_page(port):
-    """A new tab in the headless Chromium whose DevTools are on `port`, once it answers."""
+def stay_here(base=""):
+    """A flag for Chromium that keeps every request of its on this computer, but those to the site
+    being checked (`base`): any other name, and any other address, is "not found", so what a check's
+    stand-in for another site misses fails and is not sent."""
+    hosts = dict.fromkeys(["127.0.0.1", "localhost", urllib.parse.urlsplit(base).hostname or "localhost"])
+    return "--host-resolver-rules=" + " , ".join(["MAP * ~NOTFOUND", *(f"EXCLUDE {host}" for host in hosts)])
+
+
+def open_page(port, kind=None):
+    """A new tab in the headless Chromium whose DevTools are on `port`, once it answers. A script
+    with a Page of its own (a subclass that does more) names it as `kind`: it gets a plain Page
+    otherwise."""
     deadline = time.time() + BROWSER_WAIT_S
     while True:
         try:
@@ -279,13 +290,13 @@ def open_page(port):
             if time.time() > deadline:
                 raise RuntimeError(f"Chromium did not answer on port {port} in {BROWSER_WAIT_S} s")
             time.sleep(0.1)
-    return new_page(port)
+    return new_page(port, kind)
 
 
-def new_page(port):
-    """Another tab in the headless Chromium whose DevTools are on `port`."""
+def new_page(port, kind=None):
+    """Another tab in the headless Chromium whose DevTools are on `port`, as a `kind` (open_page)."""
     request = urllib.request.Request(f"http://127.0.0.1:{port}/json/new?about:blank", method="PUT")
-    return Page(json.loads(urllib.request.urlopen(request, timeout=BROWSER_WAIT_S).read())["webSocketDebuggerUrl"])
+    return (kind or Page)(json.loads(urllib.request.urlopen(request, timeout=BROWSER_WAIT_S).read())["webSocketDebuggerUrl"])
 
 
 def stop_browser(browser):
