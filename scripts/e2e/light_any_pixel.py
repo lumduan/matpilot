@@ -9,7 +9,9 @@
   apart, and runs off the edge without a stop;
 - at 390 px by touch, light and dark, with English and Thai blocks: the block with its numbers and
   with a variable, in the toolbox and in the program, inside the page's width; a tap on a number
-  shows the list of 1 to 5, no keyboard dialog, and choosing 5 changes the program; the help card.
+  shows the list of 1 to 5, no keyboard dialog, and choosing 5 changes the program; the help card;
+- with a mouse, the help card of the block with a variable in it: its lights come on one after
+  another along the row, and stay on.
 
 The screenshots are for looking at. Usage: light_any_pixel.py http://127.0.0.1:3399
 (CHROME names the browser; E2E_SHOTS a folder)
@@ -78,13 +80,15 @@ OLD = tabs([old_light("2", "4"), WAIT, old_light("5", "1", 40)])
 DOTS = tabs([SET_DOT, repeat(6, light(place(3, GET_DOT), place(3)), WAIT, CHANGE_DOT)], [DOT])
 PHONE = tabs([{**light(place(3), place(3)), "id": "plain"}, SET_DOT, repeat(5, {**light(place(3, GET_DOT), place(3)), "id": "with-dot"}, WAIT, CHANGE_DOT)], [DOT])
 
-# The words of a program's blocks of this type, in order, as they are drawn.
-WORDS = """((type) => [...document.querySelectorAll('.blocklyMainBackground ~ .blocklyBlockCanvas g.blocklyDraggable.' + type)]
-  .map(g => [...g.querySelectorAll('text')].map(t => t.textContent.replace(/\\u00a0/g, ' ').trim()).filter(Boolean).join(' ')))"""
-
-
-def python(page):
-    return page.eval(f"{T('python-code')}?.innerText ?? ''").replace("\u00a0", " ")
+# A block's words from left to right, as it is drawn: the texts on its own shape, those of the values
+# in it too, and not those of the blocks under it.
+WORDS_OF = """((g) => { const own = g.querySelector(':scope > path.blocklyPath').getBoundingClientRect();
+  return [...g.querySelectorAll('text')].map(t => [t.getBoundingClientRect(), t.textContent.replace(/[\\u00a0\\s]+/g, ' ').replace('▾', '').trim()])
+    .filter(([r, words]) => words && r.top + r.height / 2 > own.top && r.top + r.height / 2 < own.bottom)
+    .sort((a, b) => a[0].left - b[0].left).map(([, words]) => words).join(' '); })"""
+# The words of the program's blocks of this type, from the top down.
+WORDS = f"""((type) => [...document.querySelectorAll('.blocklyMainBackground ~ .blocklyBlockCanvas g.blocklyDraggable.' + type)]
+  .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).map({WORDS_OF}))"""
 
 
 def example(page):
@@ -101,11 +105,11 @@ def example(page):
     page.until("!!localStorage.getItem('matpilot.mats.open.v1')", timeout=120)
 
 
-def open_program(page, program):
+def open_program(page, program, panel="open"):
     """The program as an earlier visit left it, open on the Blocks page. Returns its Python."""
     page.go(f"{BASE}/robot")
     page.eval(f"localStorage.setItem('matpilot.blocks.tabs.v2', {json.dumps(json.dumps(program))})")
-    page.eval("localStorage.setItem('matpilot.blocks.python-panel.v1', 'open')")
+    page.eval(f"localStorage.setItem('matpilot.blocks.python-panel.v1', '{panel}')")
     page.eval("localStorage.removeItem('matpilot.blocks.python.v1')")
     page.go(f"{BASE}/blocks")
     page.until(f"{dp.WS}?.dataset.status === 'ready'", timeout=120)
@@ -176,6 +180,33 @@ def old_file(page):
     check("an old program file opens with the same numbers", words == ["light column 2 row 4 at 100 %", "light column 5 row 1 at 40 %"], json.dumps(words))
 
 
+LIT = """(() => { const card = document.querySelector('.blocklyTooltipDiv.block-help-tip');
+  if (!card || getComputedStyle(card).display === 'none') return null;
+  return [...card.querySelectorAll('svg *')].filter(e => getComputedStyle(e).fill === 'rgb(255, 179, 0)' && +getComputedStyle(e).opacity > 0.8).length; })()"""
+
+
+def moving_card(page):
+    """The card of the block with a variable, its picture moving."""
+    open_program(page, PHONE, panel="closed")
+    page.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-color-scheme", "value": "light"},
+                                                          {"name": "prefers-reduced-motion", "value": "no-preference"}]})
+    box = page.rect(f"{block_at('with-dot')}.querySelector(':scope > path.blocklyPath')")
+    for x, y in ((4, 4), (box[0] + 14, box[1] + 18), (box[0] + 15, box[1] + 18)):
+        page.send("Input.dispatchMouseEvent", {"type": "mouseMoved", "x": x, "y": y, "button": "none", "buttons": 0})
+        page.wait(0.2)
+    page.until("!!document.querySelector('.blocklyTooltipDiv.block-help-tip svg')", timeout=10)
+    seen = []
+    for index in range(24):
+        seen.append(page.eval(LIT))
+        if index % 6 == 0:
+            page.shot().save(os.path.join(SHOTS, f"card-moving-{index}.png"))
+        page.wait(0.2)
+    print("  lights on in the card's picture:", seen)
+    check("the card's picture lights the row one light after another", len({n for n in seen if n}) >= 4 and max(n or 0 for n in seen) == 5, json.dumps(seen))
+    page.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-color-scheme", "value": "light"},
+                                                          {"name": "prefers-reduced-motion", "value": "reduce"}]})
+
+
 def size(page, width, height, touch):
     page.send("Emulation.setDeviceMetricsOverride", {"width": width, "height": height, "deviceScaleFactor": 2 if touch else 1, "mobile": touch})
     page.send("Emulation.setTouchEmulationEnabled", {"enabled": touch, "maxTouchPoints": 5 if touch else 1})
@@ -211,7 +242,7 @@ def phone(page, theme, thai):
     if thai:
         page.eval("localStorage.setItem('matpilot.locale.v1', 'th')")
         page.eval("localStorage.setItem('matpilot.blockWords.v1', 'translated')")
-    open_program(page, PHONE)
+    open_program(page, PHONE, panel="closed")
     page.eval("document.querySelector('.injectionDiv').scrollIntoView({ block: 'center' })")
     page.wait(1.0)
     page.shot().save(os.path.join(SHOTS, f"{shots}-program.png"))
@@ -240,12 +271,21 @@ def phone(page, theme, thai):
         return
     page.eval(f"{category}.scrollIntoView({{ block: 'nearest' }})")
     tap(page, page.rect(category))
-    page.shot().save(os.path.join(SHOTS, f"{shots}-toolbox.png"))
     made = "[...document.querySelectorAll('.blocklyFlyout .blocklyBlockCanvas > g.mp_light_pixel')][0]"
-    path = page.rect(f"{made}?.querySelector(':scope > path.blocklyPath')")
+    shape = f"{made}?.querySelector(':scope > path.blocklyPath')"
+    # On a phone the toolbox's blocks are one row, to be moved along sideways.
+    first = page.rect("document.querySelector('.blocklyFlyout .blocklyBlockCanvas > g.blocklyDraggable > path.blocklyPath')")
+    for _ in range(30):
+        path = page.rect(shape)
+        if not path or path[0] + path[2] <= 388:
+            break
+        page.send("Input.dispatchMouseEvent", {"type": "mouseWheel", "x": 195, "y": first[1] + 20, "deltaX": 60, "deltaY": 0})
+        page.wait(0.15)
+    page.wait(0.5)
+    path = page.rect(shape)
+    page.shot().save(os.path.join(SHOTS, f"{shots}-toolbox.png"))
     check(f"{label}: the toolbox shows the block, 3, 3 and 100 %, inside the page", bool(path) and path[0] >= 0 and path[0] + path[2] <= 390.5
-          and page.eval(f"[...{made}.querySelectorAll('text')].map(t => t.textContent.replace(/\\u00a0/g, ' ').trim()).filter(Boolean).join(' ')") == want[0],
-          json.dumps(path))
+          and page.eval(f"{WORDS_OF}({made})") == want[0], json.dumps([path, page.eval(f"{WORDS_OF}({made})") if path else None], ensure_ascii=False))
     if path:
         tap(page, [path[0], path[1], 18, path[3]])
         page.wait(0.6)
@@ -267,6 +307,7 @@ def main():
         example(page)
         programs(page)
         old_file(page)
+        moving_card(page)
         errors = page.errors()
         for theme in ("light", "dark"):
             for thai in (False, True):
