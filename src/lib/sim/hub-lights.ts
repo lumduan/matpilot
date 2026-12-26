@@ -1,7 +1,7 @@
 /**
  * What the hub's 5 × 5 lights and its round button show during a run: kept while the program runs
- * (`HubLightsRecorder`), and read for any moment of it (`lightsAt`, `buttonAt`), never added up
- * while it plays, so stepping, looping and going back all show the lights of that moment, as
+ * (`HubLightsRecorder`), and read for any moment of it (`hubAt`), never added up while it plays, so
+ * stepping, looping and going back all show the lights of that moment, as
  * ./wheels.ts does for the wheels.
  *
  * Which lights a picture, a number or a letter lights is in ../hub/lights.ts. Here is what a

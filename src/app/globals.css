@@ -4529,10 +4529,16 @@ code {
   right: 0.6rem;
   bottom: 0.6rem;
   z-index: 2;
+  display: grid;
+  justify-items: end;
+  gap: 0.3rem;
+  pointer-events: none;
+}
+
+.hub-faces-row {
   display: flex;
   gap: 0.4rem;
   align-items: flex-end;
-  pointer-events: none;
 }
 
 .hub-faces-one {

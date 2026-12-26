@@ -8,14 +8,15 @@ lights them (src/lib/sim/hub-lights.ts), on the built site, in headless Chromium
   lights of then; once the program has ended, both show the hub's own picture;
 - none: a program that lights nothing gets no face, and the 3D view draws nothing on the hub;
 - learn: a Learn level's run as it plays, and step by step, on a phone in Thai and in the dark;
+- watch: Watch how to pass, of a level whose solution lights the button, has the small hub too;
 - team: two robots, one of which lights its hub: one face, with that robot's letter.
 
 The page has no hook for the 3D lights: a script put into the page before it loads keeps the
 matrices the 25 lights are drawn with (the only shape of 150 corners), and this works out from them
 where each light is on the screen.
 
-Usage: run_hub_lights.py http://127.0.0.1:3399 [mats none learn team]   (CHROME names the browser;
-E2E_PORT, E2E_SHOTS a folder; all four when none is named)
+Usage: run_hub_lights.py http://127.0.0.1:3399 [mats none learn watch team]   (CHROME names the browser;
+E2E_PORT, E2E_SHOTS a folder; all of them when none is named)
 """
 import json
 import os
@@ -29,7 +30,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "docs-pictures"))
 import docs_pictures as dp  # noqa: E402
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3399"
-STAGES = sys.argv[2:] or ["mats", "none", "learn", "team"]
+STAGES = sys.argv[2:] or ["mats", "none", "learn", "watch", "team"]
 SHOTS = os.environ.get("E2E_SHOTS") or tempfile.mkdtemp(prefix="run-hub-lights-shots-")
 os.makedirs(SHOTS, exist_ok=True)
 T = dp.by_testid
@@ -77,6 +78,8 @@ FORTY_TWO = ["10011", "11001", "11011", "01010", "01011"]
 ONE_LIGHT = ["00001", "00000", "00000", "00000", "00000"]
 IDLE = ["01110", "01110", "01110", "00000", "10000"]
 DARK = ["00000"] * 5
+# "H", then "i".
+LETTERS = [["10010", "10010", "11110", "10010", "10010"], ["01000", "00000", "01000", "01000", "01000"]]
 
 LIGHTS = """from pybricks.hubs import PrimeHub
 from pybricks.parameters import Color, Icon
@@ -244,7 +247,10 @@ def mats(page):
                 got = read_rows(picture, on_hub, 2) if on_hub else None
                 check(f"mats, 3D: at {ms} ms the robot's own hub shows {name}", got == rows, got)
             picture.save(os.path.join(SHOTS, f"mats-{'3d' if three_d else '2d'}-{ms}.png"))
+        was = page.rect(f"{T('hub-faces')}.querySelector('[data-testid=hub-face]')")
         seek(page, end)
+        now = page.rect(f"{T('hub-faces')}.querySelector('[data-testid=hub-face]')")
+        check(f"mats, {where}: the small hub stays where it is when the program ends", was == now, f"{was} {now}")
         picture = page.shot().convert("RGB")
         check(f"mats, {where}: once the program has ended, the small hub shows the hub's own picture",
               read_rows(picture, face_points(page)[:25], 2) == IDLE)
@@ -322,52 +328,69 @@ def lights_of(page, inside="hub-faces", index=0):
 
 
 def shown_step(page):
-    """The values of the step that are on the screen: in the bar on a phone, else beside the story."""
-    return page.eval("""(() => {
-      const box = [...document.querySelectorAll('.learn-step-values-box')].find((each) => each.offsetParent);
+    """The hub's picture in the values of a step, and its words."""
+    return page.eval(f"""(() => {{
+      const box = {VALUES};
       const face = box?.querySelector('[data-testid=hub-face]');
       const words = box?.querySelector('.hub-face-row')?.parentElement;
-      return { lights: face?.dataset.lights ?? null, words: words?.textContent ?? null,
-        hidden: !!words?.querySelector('.visually-hidden') };
-    })()""")
+      return {{ lights: face?.dataset.lights ?? null, words: words?.textContent ?? null,
+        hidden: !!words?.querySelector('.visually-hidden') }};
+    }})()""")
+
+
+def press(page, testid):
+    """Presses a button of the page, wherever it is: on a phone, Run is below the screen."""
+    page.eval(f"{T(testid)}.scrollIntoView({{ block: 'center' }})")
+    page.wait(0.2)
+    page.click(T(testid))
+
+
+# The values of a step that are on the screen: in the bar on a phone, else beside the story.
+VALUES = "[...document.querySelectorAll('.learn-step-values-box')].find((each) => each.offsetParent)"
 
 
 def level_run(page, name, locale, theme):
     blocks = program(button("GREEN"), show(HEART), move(150), write("Hi"), move(150))
     open_level(page, "moves-4", blocks, locale, theme)
-    page.click(T("learn-camera-follow"))
-    clock = f"{T('learn-run')}"
-    page.click(clock)
+    press(page, "learn-camera-follow")
+    press(page, "learn-run")
     page.until(f"!!{T('hub-faces')}", timeout=60)
+    page.eval(f"{T('mat-3d')}.scrollIntoView({{ block: 'center' }})")
+    page.until(f"{T('hub-faces')}.querySelector('[data-testid=hub-face]').dataset.lights.includes('100')", timeout=60)
+    page.shot().convert("RGB").save(os.path.join(SHOTS, f"learn-{name}-play.png"))
+    page.until(f"!!{T('learn-again')} && !{T('learn-again')}.disabled", timeout=120)
+    # Watched again at half speed, so that a slow computer sees each letter.
+    press(page, "learn-speed-0.5")
+    press(page, "learn-again")
     seen = []
-    for _ in range(400):
+    for _ in range(600):
+        over = page.eval(f"!!{T('learn-again')}")
         rows = lights_of(page)
         if rows and (not seen or seen[-1] != rows):
             seen.append(rows)
-            if rows == HEART:
-                page.wait(0.4)
-                page.shot().convert("RGB").save(os.path.join(SHOTS, f"learn-{name}-play.png"))
-        if page.eval(f"!!{T('learn-result')}"):
+        if over:
             break
         page.wait(0.05)
-    check(f"{name}: while it plays, the picture, then letters, then the hub's own picture at the end",
-          HEART in seen and DARK in seen and seen[-1] == IDLE and len(seen) >= 4, seen)
+    check(f"{name}: while it plays, the picture, then the letters, then the hub's own picture at the end",
+          [rows for rows in seen if rows != DARK] == [HEART, *LETTERS, IDLE], seen)
     page.wait(1.0)
     page.shot().convert("RGB").save(os.path.join(SHOTS, f"learn-{name}-end.png"))
     said = page.eval(f"{T('hub-faces')}.querySelector('[role=img]').getAttribute('aria-label')")
     check(f"{name}: a screen reader hears it", len(said) > 10, said)
     print(f"     it says: {said}")
 
-    page.click(T("learn-step-by-step"))
+    press(page, "learn-step-by-step")
     page.until(f"!!{T('learn-stepbar')}", timeout=120)
     page.wait(0.5)
     steps = []
     for _ in range(12):
         steps.append((shown_step(page), lights_of(page)))
         page.shot().convert("RGB").save(os.path.join(SHOTS, f"learn-{name}-step-{len(steps)}.png"))
+        page.eval(f"{VALUES}.scrollIntoView({{ block: 'center' }})")
+        page.shot(page.rect(VALUES)).convert("RGB").save(os.path.join(SHOTS, f"learn-{name}-values-{len(steps)}.png"))
         if page.eval(f"{T('learn-step-next')}.disabled"):
             break
-        page.click(T("learn-step-next"))
+        press(page, "learn-step-next")
         page.wait(2.4)
     hearts = [step for step, _ in steps if step["lights"] and step["lights"].count("100") == 16]
     check(f"{name}: step by step, the values show the picture, its words for a screen reader only",
@@ -376,7 +399,7 @@ def level_run(page, name, locale, theme):
           all(step["lights"] is None or [
               "".join("1" if float(v) > 0 else "0" for v in step["lights"].split(" "))[row * 5:row * 5 + 5]
               for row in range(5)] == rows for step, rows in steps), steps)
-    page.click(T("learn-step-done"))
+    press(page, "learn-step-done")
 
 
 def learn(page):
@@ -386,13 +409,24 @@ def learn(page):
     level_run(page, "phone-th-dark", "th", "dark")
 
 
+def watch(page):
+    """Watch how to pass, of a level whose own solution lights the button."""
+    size(page, 1280, 800, 2)
+    open_level(page, "together-3", program())
+    press(page, "learn-watch-open")
+    page.until(f"!!{T('learn-watch')}?.querySelector('[data-testid=hub-faces]')", timeout=120)
+    page.until(f"!!{T('learn-watch')}.querySelector('[data-button]:not([data-button=\"\"])')", timeout=60)
+    check("watch: the small picture of a pass has the robot's hub, its button lit", True)
+    page.shot(page.rect(T("learn-watch"))).convert("RGB").save(os.path.join(SHOTS, "watch.png"))
+
+
 def team(page):
     size(page, 1280, 800, 1)
     open_level(page, "crossing-1", program(button("BLUE"), show(HEART), wait(2), move(100)))
-    page.click(T("learn-run"))
+    press(page, "learn-run")
     page.until(f"!!{T('hub-faces')}", timeout=60)
     page.wait(1.0)
-    names = page.eval(f"[...{T('hub-faces')}.children].map((each) => each.dataset.robot)")
+    names = page.eval(f"[...{T('hub-faces')}.querySelectorAll('[role=img]')].map((each) => each.dataset.robot)")
     check("team: the robot that lights its hub has a face, with its letter", names == ["A"], names)
     check("team: with its lights", lights_of(page) == HEART, lights_of(page))
     check("team: and only that robot's hub is lit in 3D", page.eval("window.__mpHubs.length") == 1, page.eval("window.__mpHubs.length"))
@@ -413,7 +447,7 @@ def stage(name):
         page = dp.open_page(port)
         page.send("Page.addScriptToEvaluateOnNewDocument", {"source": WATCH})
         try:
-            {"mats": mats, "none": none, "learn": learn, "team": team}[name](page)
+            {"mats": mats, "none": none, "learn": learn, "watch": watch, "team": team}[name](page)
         except (TimeoutError, RuntimeError) as problem:
             page.shot().save(os.path.join(SHOTS, f"{name}-failed.png"))
             check(f"{name}: goes to its end", False, f"{type(problem).__name__}: {problem}")

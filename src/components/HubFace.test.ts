@@ -82,6 +82,13 @@ describe('the hub’s face', () => {
     expect(labels(html)[0]).toContain('Robot B’s hub');
   });
 
+  it('says that the program has ended once, when every hub shown has', () => {
+    const later = run({ ...LIT.hub!, endedAt: 2000 });
+    expect(faces([LIT, later], 1500)).not.toContain('hub-faces-ended');
+    expect(labels(faces([LIT, later], 1500))[0]).toContain('The program ended.');
+    expect(faces([LIT, later], 2000).match(/hub-faces-ended/g)).toHaveLength(1);
+  });
+
   it('knows the words that only say there is a picture', () => {
     expect(['a picture', 'Icon.ARROW_UP'].every(isPictureWords)).toBe(true);
     expect(['Hello', '42', 'off', 'a light at row 0, column 4'].some(isPictureWords)).toBe(false);

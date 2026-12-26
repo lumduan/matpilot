@@ -86,30 +86,40 @@ export function HubFaces({
 }) {
   const words = useWords();
   if (!runs.some((run) => run.hub)) return null;
+  const endedBy = (run: SimResult) =>
+    !running && run.hub != null && run.hub.endedAt !== null && time >= run.hub.endedAt;
+  const team = runs.length > 1;
   return (
     <div className="hub-faces" data-testid="hub-faces">
-      {runs.map((run, i) => {
-        if (!run.hub) return null;
-        const name = TEAM[i] ?? String(i + 1);
-        const team = runs.length > 1;
-        const ended = !running && run.hub.endedAt !== null && time >= run.hub.endedAt;
-        const { display, light } = momentAt([], run.events, time);
-        const shown = ended ? words('steps.ended') : [display, light].filter(Boolean).join(', ');
-        const label = team ? words('hubface.labelOf', { name }) : words('hubface.label');
-        return (
-          <div
-            key={name}
-            className="hub-faces-one"
-            role="img"
-            aria-label={shown ? `${label}: ${shown}` : label}
-            data-robot={team ? name : undefined}
-          >
-            {team && <span className="hub-faces-name">{name}</span>}
-            <HubFace at={hubAt(run.hub, time, running)} />
-            {ended && <span className="hub-faces-ended">{words('steps.ended')}</span>}
-          </div>
-        );
-      })}
+      {/* One line above them all, so that no hub moves when it comes. */}
+      {runs.every((run) => !run.hub || endedBy(run)) && (
+        <span className="hub-faces-ended" aria-hidden="true">
+          {words('steps.ended')}
+        </span>
+      )}
+      <div className="hub-faces-row">
+        {runs.map((run, i) => {
+          if (!run.hub) return null;
+          const name = TEAM[i] ?? String(i + 1);
+          const { display, light } = momentAt([], run.events, time);
+          const shown = endedBy(run)
+            ? words('steps.ended')
+            : [display, light].filter(Boolean).join(', ');
+          const label = team ? words('hubface.labelOf', { name }) : words('hubface.label');
+          return (
+            <div
+              key={name}
+              className="hub-faces-one"
+              role="img"
+              aria-label={shown ? `${label}: ${shown}` : label}
+              data-robot={team ? name : undefined}
+            >
+              {team && <span className="hub-faces-name">{name}</span>}
+              <HubFace at={hubAt(run.hub, time, running)} />
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }

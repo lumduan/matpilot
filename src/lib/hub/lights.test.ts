@@ -5,6 +5,7 @@ import {
   iconLights,
   IDLE_LIGHTS,
   lightIndex,
+  lightShare,
   LIGHTS_COUNT,
   numberLights,
   turnedLights,
@@ -121,5 +122,13 @@ describe('one light, and the hub turned', () => {
 describe('a program that has ended', () => {
   it('leaves the hub’s square and the first slot’s light', () => {
     expect(rows(IDLE_LIGHTS)).toEqual(['.###.', '.###.', '.###.', '.....', '#....']);
+  });
+
+  it('draws a light brighter the larger its number, the dimmest still seen', () => {
+    expect(lightShare(0)).toBe(0);
+    expect(lightShare(1)).toBeGreaterThan(0.3);
+    expect(lightShare(50)).toBeGreaterThan(lightShare(10));
+    expect(lightShare(100)).toBeCloseTo(1);
+    expect(lightShare(250)).toBeCloseTo(1);
   });
 });

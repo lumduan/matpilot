@@ -217,7 +217,10 @@ const MAX_NAMES = 100;
 export interface SimResult {
   readonly frames: readonly Frame[];
   readonly events: readonly SimEvent[];
-  /** Only when it is true: `events` or `hub` leaves out some of what the run printed or did (./output.ts). */
+  /**
+   * Only when it is true: `events` or `hub` leaves out some of what the run printed or did
+   * (./output.ts).
+   */
   readonly outputCut?: boolean;
   /** Only when the program used them: the hub's 5 × 5 lights and its button (./hub-lights.ts). */
   readonly hub?: HubLights;
