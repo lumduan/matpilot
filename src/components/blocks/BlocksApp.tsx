@@ -902,23 +902,25 @@ export function BlocksApp() {
           {sharedOffer && askShared === sharedOffer && (
             <p className="notice notice-ok notice-actions" role="status" data-testid="share-offer">
               <span>{words('share.offer', { name: sharedOffer.name })}</span>
-              <button
-                type="button"
-                className="button button-small"
-                onClick={() => openShared(sharedOffer)}
-                disabled={running || editing}
-                data-testid="share-open"
-              >
-                {words('blocks.openIt')}
-              </button>
-              <button
-                type="button"
-                className="button button-small"
-                onClick={sharedDone}
-                data-testid="share-dismiss"
-              >
-                {words('blocks.dismiss')}
-              </button>
+              <span className="share-answer">
+                <button
+                  type="button"
+                  className="button button-small"
+                  onClick={() => openShared(sharedOffer)}
+                  disabled={running || editing}
+                  data-testid="share-open"
+                >
+                  {words('blocks.openIt')}
+                </button>
+                <button
+                  type="button"
+                  className="button button-small"
+                  onClick={sharedDone}
+                  data-testid="share-dismiss"
+                >
+                  {words('blocks.dismiss')}
+                </button>
+              </span>
             </p>
           )}
           {shared.refused && (

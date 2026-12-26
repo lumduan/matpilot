@@ -120,6 +120,8 @@ _Recommended and built: a._ How it was checked:
 - another project's reader, jsQR 1.4.0 (Apache-2.0; used once, not in this repository), read the
   same 160. It first missed one, version 23 at level L, because its own table has a wrong number
   there (74 for the standard's 78); with that number put right, it read all of them;
+- jsQR also read the code out of pictures of the dialog itself: in English and Thai, light and dark,
+  at 1280 px and 390 px wide, and at 1280 px shrunk to a third (3 pixels a square) and blurred;
 - a unit test keeps a fingerprint of those 160 codes, so a change shows.
 
 **D8. Where the button is.** _Recommended and built:_ **Share** beside Save on the Blocks page, always

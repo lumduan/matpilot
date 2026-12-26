@@ -49,15 +49,19 @@ export function ShareDialog({
         </div>
       ) : (
         <div className="share">
-          <div className="share-code" data-testid="share-code">
-            {share.kind === 'making' && <p>{words('share.making')}</p>}
-            {share.kind === 'ready' &&
-              (share.code ? (
+          {share.kind === 'ready' && !share.code ? (
+            <p className="share-no-code" data-testid="share-no-code">
+              {words('share.tooBigQr')}
+            </p>
+          ) : (
+            <div className="share-code">
+              {share.kind === 'ready' && share.code ? (
                 <QrPicture code={share.code} label={words('share.qr', { name })} />
               ) : (
-                <p data-testid="share-no-code">{words('share.tooBigQr')}</p>
-              ))}
-          </div>
+                <p>{words('share.making')}</p>
+              )}
+            </div>
+          )}
           <div className="share-words">
             <button
               type="button"

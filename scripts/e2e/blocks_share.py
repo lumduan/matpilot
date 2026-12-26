@@ -17,6 +17,7 @@ a profile of its own opens it.
   a block that is no block of a program are refused in words, and the child's program stays;
 - a program too big for a code still has its link; one too big for a link offers Save;
 - with the keyboard: Enter opens it, Escape closes it, and the focus goes back to Share;
+- the Docs' part on sharing, in both languages;
 - in Thai and English, at 390 px and 1280 px, light and dark: nothing scrolls sideways, and what
   there is to press is 44 px high;
 - with the internet gone it still makes the link and the code;
@@ -378,6 +379,23 @@ def looks(page, link):
                     page.until(f"!!{T('share-offer')}", timeout=20)
                     shot(page, f"question-{name}")
                     check(f"{name}: the question does not scroll sideways", page.eval("document.documentElement.scrollWidth <= window.innerWidth"))
+                    open_it, dismiss = page.rect(T("share-open")), page.rect(T("share-dismiss"))
+                    check(f"{name}: its two answers are side by side, 44 px high",
+                          abs(open_it[1] - dismiss[1]) < 1 and min(open_it[3], dismiss[3]) >= 44, repr([open_it, dismiss]))
+
+
+def docs(page):
+    """The part of the Docs on sharing, in both languages; the pictures are for a person."""
+    size(page, 1280, 900)
+    for locale, title in (("en", "Share a program"), ("th", "แชร์โปรแกรม")):
+        page.go(f"{BASE}/docs")
+        page.eval(f"localStorage.setItem({json.dumps(LOCALE)}, {json.dumps(locale)})")
+        page.go(f"{BASE}/docs/blocks")
+        page.wait(1)
+        page.eval("document.getElementById('share-title').scrollIntoView()")
+        page.wait(0.5)
+        check(f"the Docs say how to share, in {locale}", page.eval("document.getElementById('share-title').textContent") == title)
+        shot(page, f"docs-{locale}")
 
 
 def start(chrome, port, profile):
@@ -394,17 +412,17 @@ def main():
     port = int(os.environ.get("E2E_PORT", "9362"))
     pages = []
     link = None
-    for who, steps in (("the teacher's", [teacher_shares, big_programs]), ("the friend's", [friend_opens, friend_with_work, bad_links, looks])):
+    for who, steps in (("the teacher's", [teacher_shares, big_programs]), ("the friend's", [friend_opens, friend_with_work, bad_links, looks, docs])):
         profile = tempfile.mkdtemp(prefix="matpilot-share-profile-")
         browser = start(chrome, port, profile)
         try:
             page = dp.open_page(port)
             page.send("Browser.grantPermissions", {"origin": BASE, "permissions": ["clipboardReadWrite", "clipboardSanitizedWrite"]})
             for step in steps:
-                if step in (friend_opens, friend_with_work, bad_links, looks):
-                    step(page, link)
-                else:
+                if step in (teacher_shares, big_programs, docs):
                     link = step(page) or link
+                else:
+                    step(page, link)
             errors = page.errors()
             check(f"{who} page has no errors", not errors, "; ".join(errors))
             pages.append(page)

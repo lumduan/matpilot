@@ -7951,7 +7951,7 @@ code {
  * allows, since a class points its tablets at it; beside it, or under it in a narrow window, one
  * button and two sentences. The code is dark on white in both themes, as readers expect.
  */
-.dialog:has(.share) {
+.dialog:has(.share-code) {
   width: min(64rem, calc(100vw - 1.5rem));
 }
 
@@ -7991,16 +7991,27 @@ code {
   height: 100%;
 }
 
-.share-code p {
+.share-code p,
+.share-no-code {
   margin: 0;
-  padding: 1.5rem;
-  text-align: center;
   color: var(--muted);
 }
 
-/* No code to scan: no big empty square. */
-.share-code:has([data-testid='share-no-code']) {
-  aspect-ratio: auto;
+.share-refused {
+  display: grid;
+  justify-items: start;
+  gap: 0.9rem;
+}
+
+/* The two answers to "Open it here?", side by side: a finger presses them on a class's tablets. */
+.share-answer {
+  display: inline-flex;
+  gap: 0.5rem;
+}
+
+.share-answer .button {
+  min-height: 44px;
+  padding-inline: 0.9rem;
 }
 
 .share-words {
@@ -8042,7 +8053,7 @@ code {
 }
 
 @media (min-width: 48rem) {
-  .share {
+  .share:has(.share-code) {
     grid-template-columns: minmax(0, auto) minmax(15rem, 1fr);
     align-items: center;
     gap: 1.4rem;
