@@ -24,6 +24,7 @@ import * as Blockly from 'blockly/core';
 import { loops } from 'blockly/blocks';
 import { Order, pythonGenerator } from 'blockly/python';
 import { cleanPlotLabel } from './definitions';
+import { warnOfLetters } from './display-letters';
 import { blockText } from './language';
 import {
   INDENT,
@@ -430,6 +431,7 @@ export function registerGenerators(): void {
   forBlock['mp_hub_display_number'] = (block) =>
     `${hubName()}.display.number(${arg(block, 'NUMBER')})\n`;
   forBlock['mp_hub_display_text'] = (block) => {
+    warnOfLetters(block);
     const text = arg(block, 'TEXT', "''");
     // display.text() takes a string; a number or sensor value is converted first.
     const asText = /^['"]/.test(text) ? text : `str(${text})`;
