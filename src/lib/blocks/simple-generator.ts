@@ -55,6 +55,7 @@ import {
   type LineEdge,
 } from '../robots/line-program';
 import { WALL_NAMES, WALL_SECONDS_DEFAULT, squareOnWallHelper } from '../robots/wall-program';
+import { warnOfLetters } from './display-letters';
 import { blockText } from './language';
 
 /** "set movement speed": shared with a path drawn on the mat (../robots/drive-program.ts). */
@@ -399,6 +400,7 @@ export function registerSimpleGenerators(): void {
     return `${icon(block)}wait(${milliseconds(block, 'SECONDS')})\n${hubName()}.display.off()\n`;
   };
   forBlock['mp_light_write'] = (block) => {
+    warnOfLetters(block);
     const text = arg(block, 'TEXT', "''");
     const asText = /^['"]/.test(text) ? text : `str(${text})`;
     return `${hubName()}.display.text(${asText})\n`;
