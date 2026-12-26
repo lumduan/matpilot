@@ -60,7 +60,7 @@ export function ProjectPage({ id }: { id: string }) {
             <span className="learn-unit-number learn-project-number">{projectNumber(project)}</span>{' '}
             {shown.title}
           </h1>
-          <ProjectFrom video={shown.video} />
+          <ProjectFrom project={project} video={shown.video} />
           <p>{shown.about}</p>
           <p className="learn-project-progress">
             <UnitProgress done={result.passed} of={result.levels} />

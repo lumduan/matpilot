@@ -193,6 +193,31 @@ export function visitZones(trial: Trial): Zone[] {
   });
 }
 
+/** A robot this near to where it ends, mm, has settled there (a "stays" goal). */
+const SETTLED_MM = 5;
+
+/**
+ * How a run came to rest in a zone: a "stays" goal's rule. `came`: when the robot's middle first
+ * came into it (`firstVisit`), or `null`; `settled`: from when it stood still in it until the run's
+ * end, or `null` when it did not end in it. Standing still: within `SETTLED_MM` of where it ends.
+ */
+export function settledIn(
+  zone: Zone,
+  frames: SimResult['frames'],
+): { readonly came: number | null; readonly settled: number | null } {
+  const came = firstVisit(zone, frames);
+  const end = frames.at(-1)?.pose;
+  let settled: number | null = null;
+  for (const { t, pose } of frames) {
+    const there =
+      end !== undefined &&
+      Math.hypot(pose.xMm - end.xMm, pose.yMm - end.yMm) <= SETTLED_MM &&
+      distanceToZone(zone, pose.xMm, pose.yMm) === 0;
+    settled = there ? (settled ?? t) : null;
+  }
+  return { came, settled };
+}
+
 /** A zone a "visit" goal names, and when the run did it. */
 export interface Visit {
   readonly zone: Zone;
@@ -553,6 +578,24 @@ export function checkRun(
           values,
         });
       }
+      case 'stays': {
+        const target = zone(goal.zone)!;
+        const { came, settled } = settledIn(target, result.frames);
+        const values = { zone: { label: target.label }, n: goal.seconds };
+        if (came === null) return goalResult(goal, false, { key: 'check.neverCame', values });
+        if (settled === null) {
+          return goalResult(goal, false, {
+            key: 'check.cameAndLeft',
+            values: { ...values, at: { ms: came } },
+          });
+        }
+        // The last frame is the run's end: a robot that stands still is in it.
+        const ok = last!.t - settled >= goal.seconds * 1000;
+        return goalResult(goal, ok, {
+          key: ok ? 'check.stayed' : 'check.settledTooLate',
+          values: { ...values, at: { ms: settled } },
+        });
+      }
       case 'facing': {
         const off = last ? turnBetween(last.pose.headingDeg, goal.headingDeg) : 180;
         return off <= goal.withinDeg
@@ -565,7 +608,10 @@ export function checkRun(
     }
   });
 
-  const ended = endSaid(result, level.seconds ?? 30);
+  // A robot that must come to a place and stay there runs till the time is up, passed or not: that
+  // the time was up is no news then, and would hide what it missed.
+  const staysOn = level.goals.some((goal) => goal.kind === 'stays') && result.end.reason === 'time';
+  const ended = staysOn ? null : endSaid(result, level.seconds ?? 30);
   const notes: Said[] = [];
   if (!shape.hasStart) notes.push({ key: 'check.noStart' });
   if (shape.loose > 0) {

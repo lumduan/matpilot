@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { Icon } from '@/components/Icon';
 import { useWords } from '@/hooks/useLocale';
+import type { LevelKind } from '@/lib/learn/level';
 import { type Project, projectHref, projectNumber } from '@/lib/learn/projects';
 import { projectNextToDo, unitResult, type Progress } from '@/lib/learn/progress';
 import { shownProject, type LevelTexts, type ProjectTexts } from '@/lib/learn/texts';
@@ -24,12 +25,18 @@ export function projectCertificate(
   };
 }
 
+/** The kinds of level that only the trials have: a project of these is a trial of a new kind. */
+const NEW_KINDS: readonly LevelKind[] = ['judge', 'race'];
+
 /** Where a project comes from: "From the video …", or a trial, which has no video. */
-export function ProjectFrom({ video }: { video: string | undefined }) {
+export function ProjectFrom({ project, video }: { project: Project; video: string | undefined }) {
   const words = useWords();
+  const newKind = project.levels.every((level) => NEW_KINDS.includes(level.kind));
   return (
     <p className="learn-project-video">
-      {video ? words('learn.projects.fromVideo', { title: video }) : words('judge.trial')}
+      {video
+        ? words('learn.projects.fromVideo', { title: video })
+        : words(newKind ? 'judge.trial' : 'learn.projects.trial')}
     </p>
   );
 }
@@ -82,7 +89,7 @@ export function ProjectRow({
           </button>
         )}
       </h3>
-      <ProjectFrom video={shown.video} />
+      <ProjectFrom project={project} video={shown.video} />
       <p className="learn-unit-about">{shown.about}</p>
       <ol className="learn-bubbles">
         {project.levels.map((level) => (

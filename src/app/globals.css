@@ -8669,6 +8669,14 @@ code {
   }
 }
 
+/* A stack a level gives that cannot be changed (`locked`, src/lib/learn/program.ts; project 10's
+   pipe): a dashed edge, so it does not look like the child's own blocks. */
+.learn-workspace g.blocklyNotEditable:not(.blocklyShadow) > .blocklyPath {
+  stroke: #ffffff;
+  stroke-width: 2px;
+  stroke-dasharray: 6 4;
+}
+
 /* The blocks running at the step (ADR 0028): the step's own in amber, other parts' in sky blue,
    the same in light and dark, as the blocks' own colours are; and how many times a block ran. */
 g.mp-step-now > .blocklyPath {

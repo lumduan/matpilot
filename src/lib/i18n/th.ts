@@ -3252,4 +3252,15 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'race.inWords': 'อ่านเป็นคำ',
   'race.beforehand': 'MatPilot เขียนแผนของ AI ไว้ล่วงหน้า ไม่มี AI ทำงานอยู่ตรงนี้',
   // --- end of the race ---
+  // --- "Too hot! Too cold!" (project 10): the answer comes late ---------------------------------
+  'askAi.idea.too-hot-too-cold':
+    'เมื่อผลมาช้า ให้ปรับทีละนิด รอจนเห็นผล แล้วค่อยปรับอีก เหมือนหมุนก๊อกฝักบัวนิดเดียวแล้วรอให้น้ำมา',
+  'idea:wait, then look': 'รอ แล้วค่อยดู',
+  'learn.projects.trial': 'โปรเจกต์ทดลอง ยังไม่มีวิดีโอ',
+  'own.goal.stays': 'หยุดนิ่งอยู่ใน{zone}ตลอด {n} วินาทีสุดท้าย',
+  'check.stayed': 'หุ่นมาถึง{zone}แล้วอยู่ตรงนั้นจนจบ',
+  'check.neverCame': 'หุ่นไปไม่ถึง{zone}เลย',
+  'check.cameAndLeft': 'หุ่นมาถึง{zone}ตอน {at} แต่ไม่ได้อยู่ต่อ: ต้องหยุดนิ่งอยู่ตรงนั้นตลอด {n} วินาทีสุดท้าย',
+  'check.settledTooLate': 'หุ่นมาหยุดนิ่งใน{zone}ช้าไป ตอน {at}: ต้องหยุดนิ่งอยู่ตรงนั้นตลอด {n} วินาทีสุดท้าย',
+  // --- end of "Too hot! Too cold!" ---
 };
