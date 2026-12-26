@@ -98,6 +98,11 @@ wait(1000)
 """
 
 
+# How much taller the page is than its window, px: words for a screen reader only are laid out with no
+# place of their own, and could make it so.
+TALLER = "document.documentElement.scrollHeight - window.innerHeight"
+
+
 def check(name, ok, detail=""):
     results.append((name, bool(ok), detail))
     print(("PASS " if ok else "FAIL ") + name + (f" — {detail}" if detail and not ok else ""), flush=True)
@@ -227,6 +232,7 @@ def mats(page):
     pictures = page.eval(f"{T('run-output')}.querySelectorAll('[data-testid=hub-face]').length")
     # "off" and the one light come at the same moment: the picture is the light's.
     check("mats: a heart, 42 and one light are listed with their pictures", pictures == 3, f"{pictures}: {listed}")
+    check("mats: the page is no taller than the window", page.eval(TALLER) <= 0, page.eval(TALLER))
     page.eval(f"{T('run-output')}.scrollIntoView({{ block: 'center' }})")
     page.shot(page.rect(T("run-output"))).convert("RGB").save(os.path.join(SHOTS, "mats-list.png"))
 
@@ -386,9 +392,10 @@ def level_run(page, name, locale, theme):
     press(page, "learn-step-by-step")
     page.until(f"!!{T('learn-stepbar')}", timeout=120)
     page.wait(0.5)
-    steps = []
+    steps, taller = [], []
     for _ in range(12):
         steps.append((shown_step(page), lights_of(page)))
+        taller.append(page.eval(TALLER))
         page.shot().convert("RGB").save(os.path.join(SHOTS, f"learn-{name}-step-{len(steps)}.png"))
         page.eval(f"{VALUES}.scrollIntoView({{ block: 'center' }})")
         page.shot(page.rect(VALUES)).convert("RGB").save(os.path.join(SHOTS, f"learn-{name}-values-{len(steps)}.png"))
@@ -403,6 +410,8 @@ def level_run(page, name, locale, theme):
           all(step["lights"] is None or [
               "".join("1" if float(v) > 0 else "0" for v in step["lights"].split(" "))[row * 5:row * 5 + 5]
               for row in range(5)] == rows for step, rows in steps), steps)
+    if name.startswith("laptop"):
+        check(f"{name}: the page is no taller than the window at any step", max(taller) <= 0, taller)
     press(page, "learn-step-done")
 
 

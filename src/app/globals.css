@@ -4726,6 +4726,8 @@ code {
 }
 
 .run-output ol {
+  /* Its words for a screen reader only (.visually-hidden) scroll with it, not with the page. */
+  position: relative;
   max-height: 14rem;
   overflow-y: auto;
   margin: 0.4rem 0 0;
@@ -8715,6 +8717,8 @@ code {
 }
 
 .learn-step-values dd {
+  /* As .run-output ol: a picture's words for a screen reader only stay in it. */
+  position: relative;
   margin: 0;
   overflow-wrap: anywhere;
 }
