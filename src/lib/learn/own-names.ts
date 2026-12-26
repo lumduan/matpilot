@@ -177,6 +177,7 @@ export const RESERVED_NAMES: ReadonlySet<string> = new Set([
   'drive_with_steering',
   'wait_for_motors',
   'motors_amount',
+  'light_at',
   'controller',
   'controller_memory',
   'controller_report',

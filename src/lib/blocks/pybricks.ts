@@ -88,6 +88,16 @@
  * - hub.display.icon() takes 5 rows of 5 brightness values, 0 to 100:
  *   FW pybricks/common/pb_type_lightmatrix.c#L95-L149; pixel(row, column, brightness=100):
  *   #L270-L282; the method table: #L347 #L352
+ * - pixel() with a place that is no light (ADR 0010, amendment of 2026-12-26): out of range,
+ *   "nothing will happen", and it is no error: FW lib/pbio/src/light/light_matrix.c
+ *   #L62-L66 #L185-L210. But a fraction is cut towards 0 first (pb_type_lightmatrix.c#L279, FW
+ *   pybricks/util_mp/pb_obj_helper.c#L19-L24), and the number is then handed over as a uint8_t (FW
+ *   lib/pbio/include/pbio/light_matrix.h#L48), which keeps its last 8 bits: 256 is 0 again, so
+ *   pixel(256, 0) lights the top left light, and so does pixel(-0.5, 0). The brightness is cut to 0
+ *   to 100: pb_obj_helper.c#L53-L77. So the block checks the place itself (light_at() in
+ *   ./simple-generator.ts)
+ * - round(x) gives a whole number, a half to the even one (nearbyint; 2.5 is 2, 3.5 is 4), as the
+ *   "round" block does: MP py/modbuiltins.c#L461-L511, in the module at #L734
  * - hub.speaker.volume(volume), 0 to 100: FW pybricks/common/pb_type_speaker.c#L46-L60 #L332
  * - Speeds, angles, distances and times may be floats; they are cut to whole numbers:
  *   FW pybricks/util_mp/pb_obj_helper.c#L18-L24, floats being on for SPIKE Prime:

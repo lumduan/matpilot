@@ -101,6 +101,12 @@ export const MOTORS = {
   amount: 'motors_amount',
 } as const;
 
+/**
+ * The name "light column … row … at …" defines when a column or a row is not a plain number
+ * (./simple-generator.ts, ADR 0010 amendment of 2026-12-26).
+ */
+export const LIGHTS = { at: 'light_at' } as const;
+
 /** Every Python name the simple blocks may define, so user variables never take one. */
 export const SIMPLE_RESERVED: readonly string[] = [
   ...Object.values(ROBOT),
@@ -112,6 +118,7 @@ export const SIMPLE_RESERVED: readonly string[] = [
   'set_movement_speed',
   'drive_with_steering',
   ...Object.values(MOTORS),
+  ...Object.values(LIGHTS),
   ...Object.values(CONTROLLER),
   ...Object.values(RADIO),
   'BLERadio',

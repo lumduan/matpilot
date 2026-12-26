@@ -35,6 +35,9 @@ import { wordFor, wordsAfter } from './vocabulary';
 type State = Record<string, unknown>;
 
 const num = (value: number) => ({ shadow: { type: 'math_number', fields: { NUM: value } } });
+const lightPlace = (value: number) => ({
+  shadow: { type: 'mp_light_place', fields: { PLACE: String(value) } },
+});
 
 function chain(blocks: State[]): State | undefined {
   return blocks.reduceRight<State | undefined>(
@@ -587,8 +590,15 @@ describe('Python back to blocks: shapes the generator varies', () => {
       { type: 'mp_hub_beep', inputs: { FREQUENCY: num(1000), DURATION: num(50) } },
       {
         type: 'mp_light_pixel',
-        fields: { ROW: '5', COLUMN: '2' },
-        inputs: { BRIGHTNESS: num(40) },
+        inputs: { COLUMN: lightPlace(2), ROW: lightPlace(5), BRIGHTNESS: num(40) },
+      },
+      {
+        type: 'mp_light_pixel',
+        inputs: {
+          COLUMN: { ...lightPlace(3), block: sum },
+          ROW: { ...lightPlace(3), block: { type: 'math_number', fields: { NUM: 7 } } },
+          BRIGHTNESS: num(40),
+        },
       },
       {
         type: 'mp_move_start_steering',

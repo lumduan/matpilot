@@ -94,13 +94,22 @@ describe('the hub group’s pictures (2026-12-14)', () => {
   });
 
   it('reads the blocks’ own values', () => {
-    expect(
-      scene({
-        type: 'mp_light_pixel',
-        fields: { COLUMN: '2', ROW: '4' },
-        inputs: { BRIGHTNESS: percent(30) },
-      }),
-    ).toEqual({ group: 'hub', kind: 'pixel', column: 2, row: 4, brightness: 30 });
+    const light = (COLUMN: object, ROW: object) =>
+      scene({ type: 'mp_light_pixel', inputs: { COLUMN, ROW, BRIGHTNESS: percent(30) } });
+    const place = (value: number) => ({
+      shadow: { type: 'mp_light_place', fields: { PLACE: String(value) } },
+    });
+    const pixel = { group: 'hub', kind: 'pixel', brightness: 30 };
+    expect(light(place(2), place(4))).toEqual({ ...pixel, column: 2, row: 4 });
+    // Numbers as the block rounds them, and 0 or 6 for any place that is no light.
+    expect(light(num(2.5), num(3.5))).toEqual({ ...pixel, column: 2, row: 4 });
+    expect(light(num(-40), num(257))).toEqual({ ...pixel, column: 0, row: 6 });
+    // A sum is no number to read: its place changes.
+    const sum = {
+      ...place(3),
+      block: { type: 'math_arithmetic', inputs: { A: num(1), B: num(2) } },
+    };
+    expect(light(sum, place(4))).toEqual({ ...pixel, column: null, row: 4 });
     expect(scene({ type: 'mp_hub_display_text', inputs: { TEXT: text('Hi') } })).toEqual({
       group: 'hub',
       kind: 'text',
@@ -208,6 +217,8 @@ describe('the hub group’s pictures (2026-12-14)', () => {
       { group: 'hub', kind: 'text', text: 'สวัสดี, a long text' },
       { group: 'hub', kind: 'icon', icon: 'NOT_AN_ICON' },
       { group: 'hub', kind: 'pixel', column: 5, row: 1, brightness: 0 },
+      { group: 'hub', kind: 'pixel', column: null, row: null, brightness: 50 },
+      { group: 'hub', kind: 'pixel', column: null, row: 6, brightness: 100 },
       { group: 'hub', kind: 'plot', name: 'a very long name indeed', value: null },
     ];
     for (const one of scenes) {
@@ -229,6 +240,15 @@ describe('the hub group’s pictures (2026-12-14)', () => {
     expect(litLights(first)).toEqual(glyph('H').flatMap((lit, index) => (lit ? [index] : [])));
     const heart = still({ group: 'hub', kind: 'icon', icon: 'HEART' });
     expect(litLights(heart)).toHaveLength(iconLights('HEART').filter(Boolean).length);
+    // One light where the marks meet; with a variable, those it went through; none outside.
+    const light = (column: number | null, row: number | null) =>
+      litLights(still({ group: 'hub', kind: 'pixel', column, row, brightness: 100 }));
+    expect(light(2, 4)).toEqual([16]);
+    expect(light(null, 4)).toEqual([15, 16, 17, 18, 19]);
+    expect(light(5, null)).toEqual([4, 9, 14, 19, 24]);
+    expect(light(null, null)).toEqual([0, 6, 12, 18, 24]);
+    expect(light(6, 1)).toEqual([]);
+    expect(light(null, 0)).toEqual([]);
     const off = still({ group: 'hub', kind: 'lightsOff' });
     expect(litLights(off)).toEqual([]);
     expect([...SMILE_MATRIX].some((level) => level !== '0')).toBe(true);

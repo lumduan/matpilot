@@ -11,11 +11,15 @@
  * it.
  */
 
-/** Shadow blocks that hold one picture number field (./simple-definitions.ts). */
+/**
+ * Shadow blocks that hold one number: with a picture (a dial, a wheel, a lever), or, for one of the
+ * hub's 5 × 5 lights, from a list of 1 to 5 (./simple-definitions.ts).
+ */
 export const SHADOW = {
   turn: 'mp_turn_angle',
   steering: 'mp_steering',
   percent: 'mp_percent',
+  place: 'mp_light_place',
 } as const;
 
 /** The Messages blocks (./messages.ts, ADR 0026 D3). */

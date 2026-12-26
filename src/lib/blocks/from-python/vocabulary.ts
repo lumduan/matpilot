@@ -9,6 +9,7 @@ import { XBOX_BUTTONS } from '../../controller/xbox';
 import { DEFAULT_LINE, LINE_NAMES as LINE } from '../../robots/line-program';
 import { WALL_NAMES as WALL } from '../../robots/wall-program';
 import { LISTS, LIST_BLOCKS } from '../names';
+import { LIGHTS } from '../generator-context';
 import {
   BUTTON_OPTIONS,
   ICON_OPTIONS,
@@ -382,6 +383,16 @@ const TOP: readonly Word[] = [
     'square up on the wall going … for … seconds',
     'mp_square_wall',
     `${WALL.square}(\${-1}, \${1000})`,
+  ),
+  word(
+    LIGHTS.at,
+    'function',
+    '(column, row, brightness)',
+    'Lights one of the 5×5 lights: column 1 (left) to 5, row 1 (top) to 5, brightness 0 to 100. Each can be a variable or a sum; outside 1 to 5, nothing lights.',
+    `${LIGHTS.at}(3, 1, 100)`,
+    'light column … row … at …',
+    'mp_light_pixel',
+    `${LIGHTS.at}(\${3}, \${1}, \${100})`,
   ),
   word(
     'wait_for_motors',
@@ -800,7 +811,7 @@ const HUB_DISPLAY: readonly Word[] = [
     'pixel',
     'method',
     '(row, column, brightness)',
-    'Turns on one light: row 0 (top) to 4, column 0 (left) to 4, brightness 0 to 100.',
+    'Turns on one light: row 0 (top) to 4, column 0 (left) to 4, brightness 0 to 100. With a variable, use light_at(…).',
     'hub.display.pixel(0, 0, 100)',
     'light column … row … at …',
     'mp_light_pixel',

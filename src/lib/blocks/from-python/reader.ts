@@ -17,7 +17,15 @@ import { formatMotorSet, type MotorChoice } from '../fields/port';
 import { moreMotorsMark, motorsState as motorsBlock } from '../more-motors';
 import { MATRIX_LEVELS, MATRIX_SIZE, matrixFromLevels } from '../fields/matrix-value';
 import { FUNCTION_BLOCKS } from '../functions';
-import { MOTORS, NAV, RADIO, ROBOT, formatNumber, portDeviceName } from '../generator-context';
+import {
+  LIGHTS,
+  MOTORS,
+  NAV,
+  RADIO,
+  ROBOT,
+  formatNumber,
+  portDeviceName,
+} from '../generator-context';
 import { MESSAGE_BLOCKS } from '../messages';
 import { NAV_BLOCKS } from '../navigator';
 import { LISTS, LIST_BLOCKS } from '../names';
@@ -25,7 +33,7 @@ import { DEVICES, STALL_STRENGTH_DEFAULT, type DeviceType, type PortName } from 
 import { LINE_NAMES, LINE_TARGETS } from '../../robots/line-program';
 import { WALL_NAMES } from '../../robots/wall-program';
 import { SHARED_BLOCKS } from '../shared';
-import { NOTE_OPTIONS } from '../simple-definitions';
+import { NOTE_OPTIONS, SHADOW } from '../simple-definitions';
 import { COLOR_VALUE_BLOCK, MAX_CASES, MIN_CASES, SWITCH_BLOCK, SWITCH_VALUE } from '../switch';
 import { shadowFor, type BlockState } from './shadows';
 import {
@@ -194,6 +202,8 @@ export function fieldOptions(type: string, field: string): readonly string[] {
 
 /** Whether a shadow's field keeps `value` as it is (fields with a range clamp what they get). */
 function keepsValue(type: string, field: string, value: number): boolean {
+  const listed = fieldOptions(type, field);
+  if (listed.length > 0) return listed.includes(String(value));
   scratch ??= new Blockly.Workspace();
   const block = scratch.newBlock(type);
   try {
@@ -212,6 +222,7 @@ const NUMBER_SHADOWS: Record<string, string> = {
   mp_turn_angle: 'ANGLE',
   mp_percent: 'PERCENT',
   mp_steering: 'STEERING',
+  [SHADOW.place]: 'PLACE',
 };
 
 /** The signature of a block state, to compare with the replaced blocks'. */
@@ -266,6 +277,7 @@ const KNOWN_CALLS = [
   'hub.display.text',
   'hub.display.off',
   'hub.display.pixel',
+  LIGHTS.at,
   'hub.speaker.beep',
   'hub.speaker.volume',
   'timer.reset',
@@ -470,7 +482,9 @@ export class Reader {
     if (shadow && literal !== null) {
       const field = NUMBER_SHADOWS[shadow.type];
       if (field && keepsValue(shadow.type, field, literal)) {
-        return { shadow: { ...shadow, fields: { ...shadow.fields, [field]: literal } } };
+        // A list's value is a text ("3"), a number field's a number.
+        const kept = typeof shadow.fields?.[field] === 'string' ? String(literal) : literal;
+        return { shadow: { ...shadow, fields: { ...shadow.fields, [field]: kept } } };
       }
     }
     const text = this.src.string(node);
@@ -1917,17 +1931,44 @@ export class Reader {
         if (!count(3)) return this.fail(expression);
         const row = src.number(args[0]!);
         const column = src.number(args[1]!);
-        const inRange = (value: number | null) =>
-          value !== null && Number.isInteger(value) && value >= 0 && value < MATRIX_SIZE;
+        // The block writes pixel() only for two plain numbers, and light_at() for the rest, which
+        // rounds and checks them: pixel(i, 0, 100) would not be the same program as blocks.
+        if (row === null || column === null) {
+          return this.fail(
+            args[row === null ? 0 : 1]!,
+            `With a variable or a sum, write ${LIGHTS.at}(column, row, brightness): the column comes first, and both count from 1.`,
+          );
+        }
+        const inRange = (value: number) =>
+          Number.isInteger(value) && value >= 0 && value < MATRIX_SIZE;
         if (!inRange(row)) return this.fail(args[0]!, 'The row is a number from 0 (top) to 4.');
         if (!inRange(column))
           return this.fail(args[1]!, 'The column is a number from 0 (left) to 4.');
         const brightness = input(2, 'mp_light_pixel', 'BRIGHTNESS');
+        const place = (value: number): InputState => ({
+          shadow: { type: SHADOW.place, fields: { PLACE: String(value + 1) } },
+        });
         return brightness
           ? {
               type: 'mp_light_pixel',
-              fields: { ROW: String(row! + 1), COLUMN: String(column! + 1) },
-              inputs: { BRIGHTNESS: brightness },
+              inputs: { COLUMN: place(column), ROW: place(row), BRIGHTNESS: brightness },
+            }
+          : null;
+      }
+      case LIGHTS.at: {
+        if (!count(3)) {
+          return this.fail(
+            expression,
+            `“light column … row … at …” writes ${LIGHTS.at}(column, row, brightness): for example ${LIGHTS.at}(3, 1, 100).`,
+          );
+        }
+        const column = input(0, 'mp_light_pixel', 'COLUMN');
+        const row = input(1, 'mp_light_pixel', 'ROW');
+        const brightness = input(2, 'mp_light_pixel', 'BRIGHTNESS');
+        return column && row && brightness
+          ? {
+              type: 'mp_light_pixel',
+              inputs: { COLUMN: column, ROW: row, BRIGHTNESS: brightness },
             }
           : null;
       }
