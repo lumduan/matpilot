@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import * as Blockly from 'blockly/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { charLights, iconLights } from '../../../hub/lights';
 import { NO_HINTS } from '../../fields/hints';
 import { SMILE_MATRIX } from '../../fields/matrix-value';
 import { registerBlocks } from '../../register';
@@ -22,7 +23,7 @@ import {
 import { sceneSourceOf } from '../card';
 import { drawScene } from '../draw';
 import { sceneOf } from '../scene';
-import { HUB, compareRows, glyph, iconLights, numberLights, type HubScene } from './hub';
+import { HUB, compareRows, letterLights, type HubScene } from './hub';
 
 const num = (value: number) => ({ shadow: { type: 'math_number', fields: { NUM: value } } });
 const percent = (value: number) => ({
@@ -158,24 +159,11 @@ describe('the hub group’s pictures (2026-12-14)', () => {
     expect(asToolboxMakesIt('logic_compare')).toMatchObject({ op: 'EQ', a: 0 });
   });
 
-  it('shows a number as the hub does: two slim digits, the fraction dropped', () => {
-    // 42: the slim 4 in the first two columns, the slim 2 in the last two, the middle dark.
-    expect(
-      numberLights(42)
-        .map((light) => (light > 0 ? 1 : 0))
-        .join(''),
-    ).toBe(['10011', '11001', '11011', '01010', '01011'].join(''));
-    expect(numberLights(4.7)).toEqual(numberLights(4));
-    // Negative: the faint middle light.
-    expect(numberLights(-7)[12]).toBe(50);
-    expect(numberLights(150)).toEqual(glyph('>').map((lit) => (lit ? 100 : 0)));
-  });
-
-  it('draws text in its font, a small letter as its capital, any other as a block', () => {
-    expect(glyph('h')).toEqual(glyph('H'));
-    expect(glyph('ก')).toEqual(glyph('€'));
-    expect(glyph('ก').filter(Boolean)).toHaveLength(9);
-    expect(iconLights('HAPPY').filter((light) => light > 0)).toHaveLength(13);
+  it('draws text in the hub’s own letters, and a character it lacks as a block', () => {
+    expect(letterLights('h')).toEqual(charLights('h'));
+    expect(letterLights('h')).not.toEqual(letterLights('H'));
+    expect(charLights('ก')).toBeNull();
+    expect(letterLights('ก').filter(Boolean)).toHaveLength(9);
   });
 
   it('compares the block’s numbers beside examples that show the operator', () => {
@@ -226,9 +214,11 @@ describe('the hub group’s pictures (2026-12-14)', () => {
     // Drawn still, the text shows its first letter, the picture its icon, and "off" a dark hub.
     const still = (one: HubScene) => drawScene(one);
     const first = still({ group: 'hub', kind: 'text', text: 'Hi' });
-    expect(litLights(first)).toEqual(glyph('H').flatMap((lit, index) => (lit ? [index] : [])));
+    expect(litLights(first)).toEqual(
+      letterLights('H').flatMap((light, index) => (light > 0 ? [index] : [])),
+    );
     const heart = still({ group: 'hub', kind: 'icon', icon: 'HEART' });
-    expect(litLights(heart)).toHaveLength(iconLights('HEART').filter(Boolean).length);
+    expect(litLights(heart)).toHaveLength(iconLights('HEART')!.filter(Boolean).length);
     const off = still({ group: 'hub', kind: 'lightsOff' });
     expect(litLights(off)).toEqual([]);
     expect([...SMILE_MATRIX].some((level) => level !== '0')).toBe(true);

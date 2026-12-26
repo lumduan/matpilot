@@ -109,6 +109,14 @@ const PLAYBACK_KEYS = new Set([
   'massG',
   'fixed',
   'port',
+  // the hub's lights and button (../sim/hub-lights.ts): numbers, and the button's colours
+  'hub',
+  'lights',
+  'button',
+  'turns',
+  'colour',
+  'ms',
+  'endedAt',
 ]);
 
 /** Every key of an object, however deep, that a playback may not have. */
@@ -271,6 +279,11 @@ describe('what reaches the panel', () => {
     programDrive: { wheelDiameterMm: 56, trackMm: 112, left: 'A', right: 'B' },
     steps: [{ n: 1, t: 0 }] as unknown as SimResult['steps'],
     stepsCut: true,
+    hub: {
+      lights: [{ t: 5, lights: [100, 0] }],
+      button: [{ t: 5, turns: [{ colour: 'GREEN', ms: 0 }] }],
+      endedAt: 20,
+    },
     readings: [{ port: 'C', value: SECRET }] as unknown as SimResult['readings'],
   };
 
@@ -286,6 +299,8 @@ describe('what reaches the panel', () => {
       { t: 20, pose: { xMm: 4, yMm: 5, headingDeg: 6 } },
     ]);
     expect(only.physics?.moving).toEqual([{ name: 'claw', port: 'D' }]);
+    expect(only.hub).toEqual(made.hub);
+    expect('hub' in playbackOnly({ ...made, hub: undefined })).toBe(false);
     expectPlaybackOnly(passRun(made, [made]), [SECRET, 'pybricks', 'main.py']);
   });
 

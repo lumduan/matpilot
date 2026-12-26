@@ -3489,6 +3489,10 @@ export const EN = {
   'race.inWords': 'In words',
   'race.beforehand': 'MatPilot wrote the AI’s plan beforehand. No AI is running here.',
   // --- end of the race ---
+  // --- the hub's face beside a run (src/components/HubFace.tsx) ---
+  'hubface.label': 'The hub’s lights and button now',
+  'hubface.labelOf': 'Robot {name}’s hub: its lights and button now',
+  // --- end of the hub's face ---
 } as const;
 
 /** A key of the words' tables. */

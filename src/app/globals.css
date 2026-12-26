@@ -4502,6 +4502,109 @@ code {
   font-size: 0.78rem;
 }
 
+/*
+ * The robot's hub as a run shows it (src/components/HubFace.tsx): in a corner of the run's view, in
+ * the values of a step and in the list of what a program showed. It only shows, so a tap or a drag
+ * goes to the view under it.
+ */
+.hub-face-body {
+  fill: var(--surface);
+  stroke: var(--border);
+  stroke-width: 2;
+}
+
+.hub-face-light {
+  fill: var(--muted);
+  opacity: 0.18;
+}
+
+.hub-face-button {
+  fill: var(--muted);
+  stroke: var(--border);
+  stroke-width: 1.5;
+}
+
+.hub-faces {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  z-index: 2;
+  display: flex;
+  gap: 0.4rem;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+.hub-faces-one {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+}
+
+.hub-faces .hub-face {
+  display: block;
+  width: 3.5rem;
+  height: 5.25rem;
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 30%));
+}
+
+.hub-faces-name,
+.hub-faces-ended {
+  padding: 0.05rem 0.45rem;
+  border-radius: 0.4rem;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+/* A team's robots: the blue ring on the mat is A's, the orange one B's. */
+.hub-faces-name {
+  color: #fff;
+  font-weight: 700;
+}
+
+.hub-faces-one[data-robot='A'] .hub-faces-name {
+  background: #1f6feb;
+}
+
+.hub-faces-one[data-robot='B'] .hub-faces-name {
+  background: #c2410c;
+}
+
+/* The Mats page's playback bar lies over the bottom of the view. */
+.mats-stage:has(.mat-playback) .hub-faces {
+  bottom: 3.6rem;
+}
+
+/* A small picture of a run (Watch how to pass) has a small hub. */
+.learn-watch-view .hub-faces {
+  right: 0.35rem;
+  bottom: 0.35rem;
+}
+
+.learn-watch-view .hub-faces .hub-face {
+  width: 2.4rem;
+  height: 3.6rem;
+}
+
+.learn-watch-view .hub-faces-ended {
+  display: none;
+}
+
+.hub-face-row {
+  width: 3rem;
+  height: 4.5rem;
+  margin-right: 0.5rem;
+  vertical-align: middle;
+}
+
+.hub-face-line {
+  width: 2.1rem;
+  height: 2.1rem;
+  vertical-align: middle;
+}
+
 .mat-pushed rect,
 .mat-pushed circle {
   fill: rgb(37 99 235 / 45%);

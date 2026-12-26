@@ -6,19 +6,12 @@
  *
  * The hub's 5 × 5 lights show what the hub itself shows, by pybricks-micropython v4.1.3
  * (commit c860b6a00301fb7c6ecd429da11dcb5a6c557c7a):
- * - an icon: the pictures in `ICONS`, ported from
- *   https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/parameters/pb_type_icon.c#L19-L238
- * - a number: two slim digits side by side, a faint middle light when it is negative, ">" above
- *   99 and "<" below -99:
- *   https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/common/pb_type_lightmatrix.c#L181-L223
- *   with the digits in `SLIM_DIGITS`, ported from
- *   https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/common/pb_type_lightmatrix_fonts.c#L9-L81
- *   A number with a fraction loses it (a C cast, toward 0):
- *   https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/util_mp/pb_obj_helper.c#L19-L24
+ * - an icon, a number, a letter: ../../../hub/lights.ts, which cites the firmware. A character the
+ *   hub has no picture of (a Thai letter) is drawn as a block (`UNKNOWN`): on the hub it is an error
+ *   (cited there);
  * - text: one character at a time, 500 ms each with the lights off for 50 ms between, and off
  *   at the end:
  *   https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/common/pb_type_lightmatrix.c#L285-L342
- *   The letters are drawn in a simple font of this file's own (`FONT`), not the hub's.
  * - one light: its brightness is held to 0 to 100 %:
  *   https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/common/pb_type_lightmatrix.c#L270-L282
  *   and https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/util_mp/pb_obj_helper.c#L61-L77
@@ -34,6 +27,7 @@
  * mp_at_once, mp_stop_program, controls_flow_statements, logic_compare, logic_operation,
  * logic_negate, logic_boolean, mp_color, mp_print, mp_plot.
  */
+import { charLights, iconLights, lightShare, numberLights, type Lights } from '../../../hub/lights';
 import { SMILE_MATRIX } from '../../fields/matrix-value';
 import { LIT, WIDTH, clamp, colourOf, cross, el, hub, label, play, round, tick } from '../kit';
 import {
@@ -195,121 +189,11 @@ function pickKind(source: SceneSource): HubKind | null {
 // The lights' pictures
 // ---------------------------------------------------------------------------------------------
 
-/** Pybricks' icons the blocks offer, row by row from the top, 1 lit (cited in the header). */
-const ICONS: Readonly<Record<string, string>> = {
-  ARROW_UP: '00100 01110 10101 00100 00100',
-  ARROW_DOWN: '00100 00100 10101 01110 00100',
-  ARROW_LEFT: '00100 01000 11111 01000 00100',
-  ARROW_RIGHT: '00100 00010 11111 00010 00100',
-  HAPPY: '11011 11011 00000 10001 01110',
-  SAD: '11011 11011 00000 01110 10001',
-  HEART: '01010 11111 11111 01110 00100',
-  FULL: '11111 11111 11111 11111 11111',
-  SQUARE: '00000 01110 01110 01110 00000',
-  CIRCLE: '01110 11111 11111 11111 01110',
-  TRUE: '00001 00010 10100 01000 00000',
-  FALSE: '10001 01010 00100 01010 10001',
-};
+/** A character the hub has no picture of: a block. */
+const UNKNOWN: Lights = iconLights('SQUARE')!;
 
-/** The slim digits 0 to 9 of `display.number()`, two lights wide (cited in the header). */
-const SLIM_DIGITS: readonly string[] = [
-  '11 11 11 11 11',
-  '01 01 01 01 01',
-  '11 01 11 10 11',
-  '11 01 11 01 11',
-  '10 11 11 01 01',
-  '11 10 11 01 11',
-  '11 10 11 11 11',
-  '11 01 01 01 01',
-  '11 11 00 11 11',
-  '11 11 11 01 11',
-];
-
-/**
- * A simple 5 × 5 font for the pictures, of this file's own (not the hub's): capital letters,
- * digits and a few signs. A small letter is drawn as its capital.
- */
-const FONT: Readonly<Record<string, string>> = {
-  A: '.###. #...# ##### #...# #...#',
-  B: '####. #...# ####. #...# ####.',
-  C: '.#### #.... #.... #.... .####',
-  D: '####. #...# #...# #...# ####.',
-  E: '##### #.... ####. #.... #####',
-  F: '##### #.... ####. #.... #....',
-  G: '.#### #.... #..## #...# .###.',
-  H: '#...# #...# ##### #...# #...#',
-  I: '##### ..#.. ..#.. ..#.. #####',
-  J: '##### ...#. ...#. #..#. .##..',
-  K: '#...# #..#. ###.. #..#. #...#',
-  L: '#.... #.... #.... #.... #####',
-  M: '#...# ##.## #.#.# #...# #...#',
-  N: '#...# ##..# #.#.# #..## #...#',
-  O: '.###. #...# #...# #...# .###.',
-  P: '####. #...# ####. #.... #....',
-  Q: '.###. #...# #.#.# #..#. .##.#',
-  R: '####. #...# ####. #..#. #...#',
-  S: '.#### #.... .###. ....# ####.',
-  T: '##### ..#.. ..#.. ..#.. ..#..',
-  U: '#...# #...# #...# #...# .###.',
-  V: '#...# #...# #...# .#.#. ..#..',
-  W: '#...# #...# #.#.# ##.## #...#',
-  X: '#...# .#.#. ..#.. .#.#. #...#',
-  Y: '#...# .#.#. ..#.. ..#.. ..#..',
-  Z: '##### ...#. ..#.. .#... #####',
-  '0': '.###. #..## #.#.# ##..# .###.',
-  '1': '..#.. .##.. ..#.. ..#.. .###.',
-  '2': '.###. #...# ..##. .#... #####',
-  '3': '####. ....# ..##. ....# ####.',
-  '4': '...#. ..##. .#.#. ##### ...#.',
-  '5': '##### #.... ####. ....# ####.',
-  '6': '.###. #.... ####. #...# .###.',
-  '7': '##### ....# ...#. ..#.. .#...',
-  '8': '.###. #...# .###. #...# .###.',
-  '9': '.###. #...# .#### ....# .###.',
-  ' ': '..... ..... ..... ..... .....',
-  '!': '..#.. ..#.. ..#.. ..... ..#..',
-  '?': '.###. #...# ..##. ..... ..#..',
-  '.': '..... ..... ..... ..... ..#..',
-  ',': '..... ..... ..... ..#.. .#...',
-  '-': '..... ..... .###. ..... .....',
-  '+': '..... ..#.. .###. ..#.. .....',
-  ':': '..... ..#.. ..... ..#.. .....',
-  '<': '...#. ..#.. .#... ..#.. ...#.',
-  '>': '.#... ..#.. ...#. ..#.. .#...',
-};
-
-/** A character the font lacks: a block. */
-const UNKNOWN = '..... .###. .###. .###. .....';
-
-/** A character's 25 lights, row by row: lit or not. */
-export function glyph(char: string): boolean[] {
-  const rows = FONT[char] ?? FONT[char.toUpperCase()] ?? UNKNOWN;
-  return [...rows.replace(/ /g, '')].map((cell) => cell === '#');
-}
-
-/** A number's 25 lights, in %, as `display.number()` shows it (cited in the header). */
-export function numberLights(value: number): number[] {
-  const whole = Math.trunc(value);
-  if (whole > 99 || whole < -99) return glyph(whole > 99 ? '>' : '<').map((lit) => (lit ? 100 : 0));
-  const size = Math.abs(whole);
-  const tens = (SLIM_DIGITS[Math.floor(size / 10)] ?? '').split(' ');
-  const units = (SLIM_DIGITS[size % 10] ?? '').split(' ');
-  const lights: number[] = [];
-  for (let row = 0; row < 5; row += 1) {
-    for (let column = 0; column < 5; column += 1) {
-      const digit = column < 2 ? tens[row]?.[column] : column > 2 ? units[row]?.[column - 3] : '0';
-      lights.push(digit === '1' ? 100 : 0);
-    }
-  }
-  if (whole < 0) lights[12] = 50;
-  return lights;
-}
-
-/** An icon's 25 lights, in %. */
-export function iconLights(name: string): number[] {
-  const rows = ICONS[name] ?? ICONS.HAPPY!;
-  return [...rows.replace(/ /g, '')].map((cell) => (cell === '1' ? 100 : 0));
-}
+/** A character's 25 lights, in %, row by row. */
+export const letterLights = (char: string): Lights => charLights(char) ?? UNKNOWN;
 
 // ---------------------------------------------------------------------------------------------
 // Drawing helpers
@@ -319,7 +203,7 @@ const DARK: Keyframe = { opacity: 0.18, fill: 'var(--muted)' };
 /** A light that was on, left faintly, as a robot's start is. */
 const FADED: Keyframe = { opacity: 0.34, fill: 'var(--muted)' };
 const lit = (percent: number): Keyframe =>
-  percent > 0 ? { opacity: 0.35 + (clamp(percent, 0, 100) / 100) * 0.65, fill: LIT } : DARK;
+  percent > 0 ? { opacity: lightShare(percent), fill: LIT } : DARK;
 
 const SHOWN: Keyframe = { opacity: 1 };
 const HIDDEN: Keyframe = { opacity: 0 };
@@ -799,10 +683,10 @@ function text(svg: SVGSVGElement, value: string): void {
   const slot = 620;
   const on = 560;
   const total = shown.length * slot + 900;
-  const glyphs = shown.map(glyph);
+  const letters = shown.map(letterLights);
   for (let index = 0; index < 25; index += 1) {
-    if (!glyphs.some((one) => one[index])) continue;
-    const state = (letter: number) => (glyphs[letter]?.[index] ? lit(100) : DARK);
+    if (!letters.some((one) => one[index])) continue;
+    const state = (letter: number) => lit(letters[letter]?.[index] ?? 0);
     const states: Step[] = [[0, state(0)]];
     shown.forEach((_, letter) => {
       states.push([(letter * slot) / total, state(letter), 0.005]);
@@ -861,7 +745,12 @@ function number(svg: SVGSVGElement, value: number): void {
 }
 
 function icon(svg: SVGSVGElement, name: string): void {
-  showLights(svg, iconLights(name), 3400, (index) => 0.12 + (index / 25) * 0.35);
+  showLights(
+    svg,
+    iconLights(name) ?? iconLights('HAPPY')!,
+    3400,
+    (index) => 0.12 + (index / 25) * 0.35,
+  );
 }
 
 function lightsOff(svg: SVGSVGElement): void {

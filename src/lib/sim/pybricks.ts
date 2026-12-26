@@ -690,48 +690,93 @@ from pybricks import _tasks
 from pybricks.parameters import Side
 
 
+def _name(value):
+    return str(getattr(value, 'name', ''))
+
+
+def _whole(value):
+    # A number as the hub takes it (a fraction cut), as text; '' when it is none.
+    try:
+        return str(int(value))
+    except Exception:
+        return ''
+
+
+def _wholes(values):
+    try:
+        return ','.join([_whole(each) for each in values])
+    except Exception:
+        return ''
+
+
+def _rows(icon):
+    try:
+        return ','.join([_wholes(row) for row in icon])
+    except Exception:
+        return ''
+
+
+# hub_event says in words what the hub did; hub_show is the same command for the picture of the hub
+# (./hub-lights.ts). It takes no time and never changes how the program goes.
 class _Light:
     def on(self, color):
         _sim.hub_event('light', repr(color))
+        _sim.hub_show('button', _name(color))
 
     def off(self):
         _sim.hub_event('light', 'off')
+        _sim.hub_show('button', 'NONE')
 
     def blink(self, color, durations):
         _sim.hub_event('light', repr(color) + ' (blinking)')
+        _sim.hub_show('button-blink', _name(color), _wholes(durations))
 
     def animate(self, colors, interval):
         _sim.hub_event('light', 'colours in turn')
+        _sim.hub_show('button-animate', ','.join([_name(each) for each in colors]) if isinstance(colors, (list, tuple)) else '', _whole(interval))
 
 
 class _Display:
     def __init__(self):
         self._owner = _tasks.Owner()
 
+    def _cut(self):
+        # A task's text cut short: the lights stay as they are, and no more letters come.
+        _sim.hub_show('text-cut')
+
     def icon(self, icon):
         _sim.hub_event('display', repr(icon) if hasattr(icon, '_kind') else 'a picture')
+        if hasattr(icon, '_kind'):
+            _sim.hub_show('icon', _name(icon))
+        else:
+            _sim.hub_show('picture', _rows(icon))
 
     def text(self, text, on=500, off=50):
         _sim.hub_event('display', str(text))
+        _sim.hub_show('text', str(text), _whole(on), _whole(off))
         if _tasks.active():
             end = _sim.now() + len(str(text)) * (on + off)
-            return _tasks.until(lambda: _sim.now() >= end, None, self._owner, None, 'time', end)
+            return _tasks.until(lambda: _sim.now() >= end, self._cut, self._owner, None, 'time', end)
         _sim.wait(len(str(text)) * (on + off))
 
     def number(self, number):
         _sim.hub_event('display', str(number))
+        _sim.hub_show('number', _whole(number))
 
     def char(self, char):
         _sim.hub_event('display', str(char))
+        _sim.hub_show('char', str(char))
 
     def pixel(self, row, column, brightness=100):
         _sim.hub_event('display', 'a light at row ' + str(row) + ', column ' + str(column))
+        _sim.hub_show('pixel', _whole(row), _whole(column), _whole(brightness))
 
     def off(self):
         _sim.hub_event('display', 'off')
+        _sim.hub_show('off')
 
     def orientation(self, up):
-        pass
+        _sim.hub_show('up', _name(up))
 
 
 class _Speaker:
@@ -1090,6 +1135,7 @@ const SAFE_AFTER_HALT = new Set([
   'motor_stop',
   'drive_stop',
   'hub_event',
+  'hub_show',
   // A part's end is noted as the run stops it.
   'task_event',
   // A step of the marked copy (ADR 0028): only noted, as the run stops wherever it stops.
