@@ -6,6 +6,7 @@
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { VIDEOS_OUT } from '@/lib/video-programs/out';
 import { PAGES, StudioNav } from './StudioNav';
 
 vi.mock('@/hooks/useLocale', async () => {
@@ -56,11 +57,14 @@ afterEach(async () => {
 describe('the pages’ menu on a phone', () => {
   it('closes when a page is chosen in it', async () => {
     const menu = host.querySelector('details')!;
-    for (const page of PAGES) {
+    const links = [...menu.querySelectorAll<HTMLElement>('a')];
+    // Every page but Videos, which is linked once an episode is out (ADR 0044 D6).
+    const shown = PAGES.filter((page) => page.id !== 'videos' || VIDEOS_OUT);
+    expect(links.map((link) => link.dataset.testid)).toEqual(shown.map((page) => `nav-${page.id}`));
+    for (const link of links) {
       menu.open = true;
-      const link = menu.querySelector<HTMLElement>(`[data-testid="nav-${page.id}"]`)!;
       await act(async () => link.click());
-      expect(menu.open, page.href).toBe(false);
+      expect(menu.open, link.dataset.testid).toBe(false);
     }
   });
 });
