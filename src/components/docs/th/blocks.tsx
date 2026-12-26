@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/blocks/page.tsx 8f129f339250
+// from: src/app/(site)/docs/blocks/page.tsx d91640c2f1a9
 
 import Link from 'next/link';
 import { DocsNext } from '../DocsNav';
@@ -527,6 +527,22 @@ export default function BlocksDocsTh() {
           <li>รายการเริ่มว่างทุกครั้งที่โปรแกรมเริ่ม และเป็นของแท็บนั้นเท่านั้น เก็บได้มากที่สุด {LIST_MAX} อัน</li>
           <li>ถ้าขออันที่ 7 จากรายการที่มี 3 อัน โปรแกรมจะหยุด มอเตอร์ทุกตัวหยุด และหน้านี้จะบอกว่าเพราะอะไร</li>
         </ul>
+        <Shot
+          name="blocks-lists"
+          alt={byBlocks(
+            'add ใส่ 90, -90 และ 90 ใน route แล้ว for each item in route ที่มี move forward 100 mm กับ turn item อยู่ข้างใน และ Python ของมัน: list_add สามบรรทัด กับ for item in list(route)',
+            'เพิ่ม 90, -90 และ 90 ใน route แล้ว ทำกับ item ทุกอันใน route ที่มี เคลื่อนที่ เดินหน้า 100 mm กับ เลี้ยว item อยู่ข้างใน และ Python ของมัน: list_add สามบรรทัด กับ for item in list(route)',
+          )}
+          caption="เส้นทางคือรายการของการเลี้ยว: หุ่นเดินหน้า 100 mm แล้วเลี้ยว หนึ่งครั้งต่อหนึ่งอัน"
+          marks={[
+            {
+              at: 'add',
+              label: byBlocks('add แต่ละบล็อกใส่การเลี้ยวต่อท้าย', 'เพิ่ม แต่ละบล็อกใส่การเลี้ยวต่อท้าย'),
+            },
+            { at: 'each', label: 'บล็อกข้างในทำงานสามรอบ รอบละหนึ่งการเลี้ยว' },
+            { at: 'python', label: 'ลูปเดียวกันใน Python' },
+          ]}
+        />
       </section>
 
       <section className="doc-section" aria-labelledby="python-title">

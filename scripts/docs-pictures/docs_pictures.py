@@ -598,6 +598,8 @@ def when_picture(page, pictures, base):
 
 def lists_picture(page, pictures, base):
     """A list (ADR 0041): "add … to route" three times, "for each", and the Python that does it."""
+    # A lower window, so the Python scrolls until the program's own lines are beside its blocks.
+    page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": 620, "deviceScaleFactor": 1, "mobile": False})
     open_blocks(page, base, LISTS_PROGRAM)
     scrolled = page.eval(
         f"(() => {{ const line = {python_line('list_add(route, 90)')}; let box = line.startContainer.parentElement;"
@@ -613,9 +615,10 @@ def lists_picture(page, pictures, base):
     clip = union(program, [python[0], program[1], python[2], program[3]], pad=12)
     pictures.save("blocks-lists", page, clip=clip, marks={
         "add": beside(page, "document.querySelector('g[data-id=\"docs-add\"] .blocklyPath')", "right"),
-        "each": beside(page, "document.querySelector('g[data-id=\"docs-each\"] .blocklyText')", "right", gap=150),
-        "python": centre(page, python_line("for item in list(route)"), 0.9, 0.5),
+        "each": beside(page, "document.querySelector('g[data-id=\"docs-each\"] .blocklyPath')", "right", gap=45),
+        "python": centre(page, python_line("for item in list(route)"), 1.12, 0.5),
     })
+    page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": HEIGHT, "deviceScaleFactor": 1, "mobile": False})
 
 
 def robots_pictures(page, pictures, base):

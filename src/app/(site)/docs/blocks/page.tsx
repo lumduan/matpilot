@@ -509,6 +509,16 @@ export default function BlocksDocs() {
             why.
           </li>
         </ul>
+        <Shot
+          name="blocks-lists"
+          alt="“add 90 to route”, “add -90 to route” and “add 90 to route”, then “for each item in route” with “move forward 100 mm” and “turn item” inside, and its Python: three list_add lines and for item in list(route)."
+          caption="A route is a list of turns: the robot drives 100 mm and turns, once for each."
+          marks={[
+            { at: 'add', label: 'Each “add” puts a turn at the end.' },
+            { at: 'each', label: 'The blocks inside run three times, with one turn each time.' },
+            { at: 'python', label: 'The same loop in Python.' },
+          ]}
+        />
       </section>
 
       <section className="doc-section" aria-labelledby="python-title">
