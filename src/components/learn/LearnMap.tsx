@@ -20,6 +20,7 @@ import {
 } from '@/lib/learn/progress';
 import { AskAboutPlace } from './AskYourOwnAi';
 import { BackupPanel } from './BackupPanel';
+import { BuildingGuide } from './BuildingGuide';
 import { Certificate, type CertificateOf } from './Certificate';
 import { LearnersPicker } from './LearnersPicker';
 import { LessonClip, LessonTile } from './LessonClip';
@@ -218,9 +219,12 @@ export function LearnMap() {
             <p className="learn-unit-about">{words(`unit.${unit.id}.about` as WordKey)}</p>
             <AskAboutPlace place={{ kind: 'unit', unit }} />
             {unit.optional && (
-              <p className="learn-optional-note" data-testid={`learn-optional-note-${unit.id}`}>
-                <Icon name="robot" /> {words('learn.optionalNote')}
-              </p>
+              <div className="learn-optional-start">
+                <p className="learn-optional-note" data-testid={`learn-optional-note-${unit.id}`}>
+                  <Icon name="robot" /> {words('learn.optionalNote')}
+                </p>
+                <BuildingGuide />
+              </div>
             )}
             {unit.levels.length === 0 && !lessonFor(unit.id) ? (
               <p className="learn-coming">{words('learn.coming')}</p>

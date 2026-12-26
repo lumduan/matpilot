@@ -3168,6 +3168,9 @@ export const EN = {
   'learn.optional': 'Optional',
   'learn.optionalNote':
     'Got the robot? Build it first. No robot? Skip this unit: Start takes you to unit 1, all in 3D.',
+  // The claw robot's building guide, a PDF: in unit 0's row, and in a level's "Set it up for real".
+  'learn.guide.title': 'Building guide',
+  'learn.guide.size': 'PDF, {n} pages',
   'learn.loadedInto':
     'Loaded “{file}” into {name}’s progress: {count} passed in it. For each level, the better of the two is kept.',
   // Who is learning (D4).

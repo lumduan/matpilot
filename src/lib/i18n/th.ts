@@ -2938,6 +2938,9 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'learn.optional': 'ไม่บังคับ',
   'learn.optionalNote':
     'มีหุ่นยนต์แล้วใช่ไหม? ต่อหุ่นตามบทนี้ก่อนเลย ยังไม่มีหุ่น? ข้ามบทนี้ไปได้ ปุ่ม เริ่ม จะพาไปบทที่ 1 ซึ่งเล่นแบบ 3D ได้ทั้งหมด',
+  // The claw robot's building guide, a PDF: in unit 0's row, and in a level's "Set it up for real".
+  'learn.guide.title': 'คู่มือการต่อหุ่น',
+  'learn.guide.size': 'PDF {n} หน้า',
   'learn.loadedInto':
     'เปิด “{file}” ใส่ความคืบหน้าของ {name} แล้ว: ในไฟล์ผ่านแล้ว {count} แต่ละด่านจะเก็บผลที่ดีกว่าไว้',
   // Who is learning (D4).
