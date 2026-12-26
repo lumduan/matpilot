@@ -28,6 +28,7 @@ import {
 import { SWITCH_BLOCK } from './switch';
 import { TASKS_BLOCK } from './tasks';
 import { WHEN_BLOCK } from './events';
+import { LIST_CONTENTS } from './lists';
 
 export type FlyoutItem = Record<string, unknown> & {
   readonly kind: 'block' | 'label' | 'sep' | 'button';
@@ -302,6 +303,12 @@ export const TOOLBOX = {
     },
     {
       kind: 'category',
+      name: 'Lists',
+      categorystyle: 'mp_list_category',
+      custom: 'MP_LISTS',
+    },
+    {
+      kind: 'category',
       name: 'Functions',
       categorystyle: 'mp_function_category',
       custom: 'MP_FUNCTIONS',
@@ -382,7 +389,10 @@ export const TOOLBOX = {
   ],
 } as const;
 
-/** Every block a toolbox category lists (not counting the categories filled when opened). */
+/**
+ * Every block a toolbox category lists, not counting the categories filled when opened, but with
+ * the Lists blocks as they are before a program has a list (./lists.ts).
+ */
 export function staticToolboxBlocks(): FlyoutItem[] {
   const walk = (items: readonly unknown[]): FlyoutItem[] =>
     items.flatMap((item) => {
@@ -390,5 +400,5 @@ export function staticToolboxBlocks(): FlyoutItem[] {
       if (entry.kind === 'block') return [entry as FlyoutItem];
       return entry.contents ? walk(entry.contents) : [];
     });
-  return walk(TOOLBOX.contents);
+  return [...walk(TOOLBOX.contents), ...LIST_CONTENTS];
 }

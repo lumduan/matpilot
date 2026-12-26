@@ -1009,9 +1009,9 @@ class BLERadio:
  * notes the step through `_sim.step`: its number, the part running it, and each of the program's
  * variables (`names`, read from the module's `globals()`, or from the module a dotted name says)
  * and each input of the block of your own it is in, when its value changed since the last step.
- * A value other than None, a bool, a number or a text is noted as a short text. It never raises:
- * a step changes nothing in the run. Once the run has noted as many steps as it keeps, it stops
- * noting.
+ * A value other than None, a bool, a number or a text is noted as a short text: a list (ADR 0041)
+ * as its things, or the last ones and how many it has. It never raises: a step changes nothing in
+ * the run. Once the run has noted as many steps as it keeps, it stops noting.
  */
 const STEPS = `import _sim
 import builtins
@@ -1032,6 +1032,19 @@ def _short(text, size):
     return text if len(text) <= size else text[:size - 3] + '...'
 
 
+def _list(items):
+    # A list, or the end of a long one, where things are added, and how many it has.
+    size = len(items)
+    text = repr(items[-8:])
+    if size <= 8 and len(text) <= 40:
+        return text
+    for shown in (5, 3, 2, 1):
+        text = repr(items[-shown:])
+        if len(text) <= 26:
+            return '[... ' + text[1:] + ' (' + str(size) + ')'
+    return '[...] (' + str(size) + ')'
+
+
 def _value(value):
     if value is None or isinstance(value, (bool, float)):
         return value
@@ -1041,6 +1054,8 @@ def _value(value):
         return float(value) if -_SAFE <= value <= _SAFE else str(value)
     if isinstance(value, str):
         return _short(value, 60)
+    if isinstance(value, list):
+        return _list(value)
     return _short(repr(value), 40)
 
 

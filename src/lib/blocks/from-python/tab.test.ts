@@ -1125,7 +1125,9 @@ describe('Python back to blocks: changes', () => {
     ]);
     const check = (body: string) => problemsOf(program, MAIN_TAB_ID, withMain(program, body));
     expect(check('robot.straight(300')[0]).toMatch(/syntax error/);
-    expect(check('x = [1, 2]')).toEqual(['[1, 2] | There is no block for this yet.']);
+    expect(check('x = [1, 2]')).toEqual([
+      'x = [1, 2] | A list starts empty, and list_add(x, 90) puts a thing in it. x.clear() empties it again.',
+    ]);
     expect(check('print(speed)')).toEqual([
       'speed | There is no variable called “speed”. Set it first, for example speed = 0.',
     ]);
@@ -1282,6 +1284,7 @@ describe('the editor’s suggestions and help', () => {
     ]);
     expect(programNames(program, program[0]!)).toEqual({
       variables: ['count'],
+      lists: [],
       shared: ['laps'],
       devices: [
         { name: 'arm', type: 'Motor' },
@@ -1325,6 +1328,7 @@ describe('the editor’s suggestions and help', () => {
   it('explain the name under the pointer', () => {
     const names = {
       variables: [],
+      lists: [],
       shared: [],
       devices: [{ name: 'arm', type: 'Motor' as const }],
       functions: [],

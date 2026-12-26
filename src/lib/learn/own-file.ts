@@ -8,6 +8,7 @@
 import { tapeProblems, type ControllerMoment, type ControllerTape } from '../controller/tape';
 import { MAX_RECORDING_MS } from '../controller/recorder';
 import { XBOX_BUTTONS, type XboxButtonName } from '../controller/xbox';
+import { LIST_BLOCKS } from '../blocks/names';
 import { LEVEL_FILES } from '../github/files';
 import { videoAt } from '../videos';
 import type { Goal } from './level';
@@ -31,7 +32,7 @@ import {
   type OwnStart,
   type OwnVersion,
 } from './own-level';
-import type { WorkspaceState } from './program';
+import { blocksIn, type WorkspaceState } from './program';
 import type { Obstacle, Parcel, Road, Scene, SceneColour, Zone, ZoneKind } from './scene';
 
 export const LEVEL_FILE_FORMAT = 'matpilot-level';
@@ -43,10 +44,11 @@ export const LEVEL_FILE_FORMAT = 'matpilot-level';
  * unit 16's blocks: "when …", "stop the program", start and stop moving, "wait until" (D19);
  * version 7, a guide's step that links to one of MatPilot's own videos (ADR 0034 D5), and the
  * "Where am I" blocks (ADR 0023, decided 2026-12-21); version 8, a program that names a colour
- * sensor, since the course robot's left one moved to port D (ADR 0022 D5, amended 2026-12-23). A
- * level is written in the lowest version that holds it, so a page loaded before opens it.
+ * sensor, since the course robot's left one moved to port D (ADR 0022 D5, amended 2026-12-23);
+ * version 9, the list blocks (ADR 0041 D8). A level is written in the lowest version that holds it,
+ * so a page loaded before opens it.
  */
-export const LEVEL_FILE_VERSION = 8;
+export const LEVEL_FILE_VERSION = 9;
 export const LEVEL_FILE_EXTENSION = LEVEL_FILES.extension;
 /** Larger than any made level (two programs of the most blocks, and the words). */
 export const MAX_LEVEL_FILE_BYTES = 1_000_000;
@@ -90,14 +92,29 @@ const VERSION_7_BLOCKS: readonly string[] = [
   'nav-where',
 ];
 
+/** The blocks a version 9 file brings (ADR 0041 D8): a page from before does not know them. */
+const VERSION_9_BLOCKS: readonly string[] = ['lists'];
+const LIST_TYPES: ReadonlySet<string> = new Set(Object.values(LIST_BLOCKS));
+
+/** Whether a program has a list block, also one its level does not offer. */
+const usesLists = (state: WorkspaceState | null): boolean =>
+  (state?.blocks?.blocks ?? []).flatMap(blocksIn).some((block) => LIST_TYPES.has(block.type));
+
 /**
- * The version a level's file needs: 8 with a program that names a colour sensor on C or D, which a
- * page from before would run on the other sensor; 7 with a step linking to a video or the "Where am I" blocks;
- * 6 with unit 16's blocks; 5 with unit 14's blocks or goals; 4 with a competition table's goals or
- * points; 3 with a recording, blocks of your own, their blocks or the controller's, or a guide's
- * steps; 2 with versions of the mat or a question; else 1.
+ * The version a level's file needs: 9 with the list blocks, offered or in a program; 8 with a
+ * program that names a colour sensor on C or D, which a page from before would run on the other
+ * sensor; 7 with a step linking to a video or the "Where am I" blocks; 6 with unit 16's blocks; 5
+ * with unit 14's blocks or goals; 4 with a competition table's goals or points; 3 with a recording,
+ * blocks of your own, their blocks or the controller's, or a guide's steps; 2 with versions of the
+ * mat or a question; else 1.
  */
-export function levelFileVersion(level: OwnLevel): 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 {
+export function levelFileVersion(level: OwnLevel): 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 {
+  if (
+    level.blocks.some((id) => VERSION_9_BLOCKS.includes(id)) ||
+    [level.program, level.solution].some(usesLists)
+  ) {
+    return 9;
+  }
   if ([level.program, level.solution].some(namesColourPorts)) return 8;
   const goals = [...level.goals, ...level.trials.flatMap((trial) => trial.goals)];
   if (level.steps.some((step) => step.link !== null && videoAt(step.link) !== null)) return 7;

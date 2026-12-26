@@ -23,6 +23,7 @@ import { saveProgramForEditor } from '@/hooks/useProgramRunner';
 import { useStoredState } from '@/hooks/useStoredState';
 import { hintsFromKey, hintsKey } from '@/lib/blocks/fields/hints';
 import { hardwareWarnings, missingDevice } from '@/lib/blocks/hardware';
+import { listMistakeIn, listMistakeWords, listStoppedWords } from '@/lib/blocks/list-mistakes';
 import type { ProgramMeta } from '@/lib/blocks/program-meta';
 import {
   asksBeforeRun,
@@ -302,6 +303,16 @@ export function BlocksApp() {
     const output = monitorLines.slice(start + 1).map((line) => line.text);
     return missingDevice(output, editor.program?.files ?? []);
   }, [monitorLines, editor.program]);
+  // Or because a list block could not do what it was told, such as item 7 of 3 (ADR 0041, D4).
+  const listMistakeLine = useMemo(() => {
+    let start = -1;
+    monitorLines.forEach((line, index) => {
+      if (line.kind === 'info' && STARTED_NOTES.has(line.text)) start = index;
+    });
+    if (start < 0) return null;
+    const printed = monitorLines.slice(start + 1).filter((line) => line.kind === 'out');
+    return listMistakeIn(printed.map((line) => line.text));
+  }, [monitorLines]);
   // The error a debug run ended with, said at its last block (ADR 0036).
   const debugError = useMemo(() => {
     if (debug.phase !== 'ended') return null;
@@ -309,8 +320,14 @@ export function BlocksApp() {
     monitorLines.forEach((line, index) => {
       if (line.kind === 'info' && STARTED_NOTES.has(line.text)) start = index;
     });
-    return start < 0 ? null : errorAfter(monitorLines, start);
-  }, [debug.phase, monitorLines]);
+    if (start < 0) return null;
+    return (
+      errorAfter(monitorLines, start) ??
+      (listMistakeLine && listMistakeWords(listMistakeLine, words))
+    );
+  }, [debug.phase, monitorLines, listMistakeLine, words]);
+  const listMistake =
+    listMistakeLine && !debugError ? listStoppedWords(listMistakeLine, words) : null;
   const tabName = (id: string) => editor.tabs.find((tab) => tab.id === id)?.name ?? '';
   const showRobotOffer =
     editor.status === 'ready' &&
@@ -1149,6 +1166,7 @@ export function BlocksApp() {
         loose.length > 0 ||
         warnings.length > 0 ||
         portWarnings.length > 0 ||
+        listMistake ||
         stoppedOnPort) && (
         <div className="studio-problems">
           {problems.length > 0 && (
@@ -1208,6 +1226,11 @@ export function BlocksApp() {
           {stoppedOnPort && portWarnings.length === 0 && (
             <p className="notice notice-error" role="alert" data-testid="stopped-on-port">
               {stoppedOnPort.message}
+            </p>
+          )}
+          {listMistake && (
+            <p className="notice notice-error" role="alert" data-testid="list-mistake">
+              {listMistake}
             </p>
           )}
           {warnings.length > 0 && (

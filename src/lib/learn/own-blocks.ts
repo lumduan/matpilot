@@ -46,7 +46,15 @@ import {
   driveTo,
   faceTo,
   whereAmI,
+  addToList,
+  clearList,
+  forEachIn,
+  howManyIn,
+  itemOf,
+  setItemOf,
+  takeOut,
 } from './blocks';
+import { DEFAULT_LIST_NAME, LIST_VARIABLE_TYPE } from '../blocks/names';
 import { FUNCTION_NAME } from './own-names';
 import { DEFINE_BLOCK, PROGRAM_BLOCK, type BlockState, type WorkspaceState } from './program';
 
@@ -236,6 +244,24 @@ export const OWN_BLOCKS: readonly OwnBlock[] = [
     uses: { type: 'logic_compare', name: 'compare' },
   },
   {
+    // One list, my_list: a level needs no list of names of its own (ADR 0041, D8).
+    id: 'lists',
+    group: 'data',
+    label: 'a list: add, for each, item, how many, take out, set and clear',
+    items: () => [
+      offer(addToList(DEFAULT_LIST_NAME, 90)),
+      offer(forEachIn(DEFAULT_LIST_NAME, 'item')),
+      offer(variable('item')),
+      offer(itemOf(DEFAULT_LIST_NAME, 1)),
+      offer(howManyIn(DEFAULT_LIST_NAME)),
+      offer(takeOut(DEFAULT_LIST_NAME, 'FIRST')),
+      offer(takeOut(DEFAULT_LIST_NAME, 'LAST')),
+      offer(setItemOf(DEFAULT_LIST_NAME, 1, 0)),
+      offer(clearList(DEFAULT_LIST_NAME)),
+    ],
+    uses: { type: 'mp_list_add', name: 'add to a list' },
+  },
+  {
     id: 'functions',
     group: 'functions',
     label: 'use the level’s blocks of your own (each is filled in its “define” block)',
@@ -418,6 +444,14 @@ export const BLOCK_INPUTS: Readonly<Record<string, readonly string[]>> = {
   mp_wait_until: ['CONDITION'],
   mp_when: ['CONDITION'],
   mp_stop_program: [],
+  // The list blocks (ADR 0041).
+  mp_list_add: ['VALUE'],
+  mp_list_each: ['DO'],
+  mp_list_item: ['PLACE'],
+  mp_list_count: [],
+  mp_list_take: [],
+  mp_list_set: ['PLACE', 'VALUE'],
+  mp_list_clear: [],
   // The "Where am I" blocks (ADR 0027).
   mp_nav_start: ['X', 'Y', 'FACING'],
   mp_nav_line: ['AT'],
@@ -446,15 +480,16 @@ const inputAllowed = (type: string, name: string) =>
 /**
  * A field's value as a saved block may hold it: a short text, a number, or a variable's id and
  * name (the name lets a toolbox drawn before the program's variables name it right: ./blocks.ts,
- * `varField`).
+ * `varField`), and that it is a list (ADR 0041) if it is one.
  */
 function cleanField(value: unknown): unknown {
   if (typeof value === 'string') return value.slice(0, 200);
   if (typeof value === 'number') return Number.isFinite(value) ? value : undefined;
   if (typeof value === 'boolean') return value;
   if (isObject(value) && typeof value.id === 'string' && ID.test(value.id)) {
+    const list = value.type === LIST_VARIABLE_TYPE ? { type: LIST_VARIABLE_TYPE } : {};
     return typeof value.name === 'string' && value.name.length > 0
-      ? { id: value.id, name: value.name.slice(0, 64) }
+      ? { id: value.id, name: value.name.slice(0, 64), ...list }
       : { id: value.id };
   }
   return undefined;
@@ -595,6 +630,8 @@ export function cleanProgram(value: unknown): CleanProgram {
         .map((each) => ({
           name: String(each.name).slice(0, 40),
           id: String(each.id).slice(0, 64),
+          // A list's variable is of its own type (ADR 0041); every other is a plain one.
+          ...(each.type === LIST_VARIABLE_TYPE ? { type: LIST_VARIABLE_TYPE } : {}),
         }))
     : [];
   return {

@@ -6,8 +6,9 @@
 import type { SceneGroup } from '../types';
 import { DATA } from './data';
 import { HUB } from './hub';
+import { LISTS } from './lists';
 import { MOTORS } from './motors';
 import { MOVEMENT } from './movement';
 import { SENSORS } from './sensors';
 
-export const SCENE_GROUPS: readonly SceneGroup[] = [MOVEMENT, MOTORS, SENSORS, HUB, DATA];
+export const SCENE_GROUPS: readonly SceneGroup[] = [MOVEMENT, MOTORS, SENSORS, HUB, DATA, LISTS];

@@ -7,6 +7,7 @@ import { MotorSoundToggle } from '@/components/SoundMenu';
 import { SwapLabel } from '@/components/SwapLabel';
 import { useWords } from '@/hooks/useLocale';
 import type { MatRun, RunState } from '@/hooks/useMatRun';
+import { listStoppedWords } from '@/lib/blocks/list-mistakes';
 import type { WordKey, Words } from '@/lib/i18n/words';
 import type { RunReview } from '@/lib/sim/review';
 import type { Spread } from '@/lib/sim/spread';
@@ -42,14 +43,17 @@ function endMessage(words: Words, end: SimEnd, timeMs: number, limitS: number): 
     case 'unsupported':
       return words('matrun.end.unsupported', { what: end.what, time: seconds(timeMs) });
     case 'error':
-      return words('matrun.end.error', {
-        where: end.file
-          ? end.line
-            ? words('matrun.inFileLine', { file: end.file, line: end.line })
-            : words('matrun.inFile', { file: end.file })
-          : '',
-        message: end.message,
-      });
+      return (
+        listStoppedWords(end.message, words) ??
+        words('matrun.end.error', {
+          where: end.file
+            ? end.line
+              ? words('matrun.inFileLine', { file: end.file, line: end.line })
+              : words('matrun.inFile', { file: end.file })
+            : '',
+          message: end.message,
+        })
+      );
     case 'busy':
       return words('matrun.end.busy');
   }

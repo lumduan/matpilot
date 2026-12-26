@@ -3252,4 +3252,11 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'race.inWords': 'อ่านเป็นคำ',
   'race.beforehand': 'MatPilot เขียนแผนของ AI ไว้ล่วงหน้า ไม่มี AI ทำงานอยู่ตรงนี้',
   // --- end of the race ---
+  // --- Lists (ADR 0041): why a list block stopped the program ---
+  'lists.noItem': 'ไม่มีอันที่ {place}: รายการนี้มี {n} อัน',
+  'lists.noItemEmpty': 'ไม่มีอันที่ {place}: รายการนี้ยังว่างอยู่',
+  'lists.nothingToTake': 'ไม่มีอะไรให้หยิบออก: รายการนี้ว่างอยู่',
+  'lists.full': 'รายการเต็มแล้ว: ใส่ได้ไม่เกิน {n} อัน',
+  'lists.stopped': 'โปรแกรมหยุดแล้ว {why}',
+  // --- end of the lists ---
 };
