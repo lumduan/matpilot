@@ -787,10 +787,10 @@ export function BlocksApp() {
         editor.restoredStarter ||
         notice ||
         showRobotOffer ||
+        fromVideo.asking ||
         runner.uploaded ||
         (incoming.incoming && editor.status === 'ready') ||
         (fromLearn.handed && editor.status === 'ready') ||
-        fromVideo.asking ||
         copied === 'failed') && (
         <div className="studio-notices">
           {runner.uploaded && (
