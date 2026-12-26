@@ -1192,8 +1192,9 @@ export function LevelPlayer({
             </p>
           )}
           {/* Each part of "at the same time", and the program with its "when" blocks (ADR 0025);
-              step by step, the run marked for it and its steps (ADR 0028, 18e). */}
-          {run.shown && (
+              step by step, the run marked for it and its steps (ADR 0028, 18e). Not while Run waits
+              for an answer: with those words too, hardly any of the 3D view was left. */}
+          {run.shown && !waiting && (
             <RunTimeline
               result={stepping?.result ?? run.shown}
               time={run.time}

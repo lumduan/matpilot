@@ -9,8 +9,10 @@ site, in headless Chromium, each level at 1280 px in English and at 390 px in Th
   not pass, and the page says the robot came to the green and did not stay, not that the run was
   stopped; the pipe's stack is there and locked: its numbers do not open and it cannot be deleted;
 - the program is put right and passes with three stars: P10-1 with a "wait" dragged from the toolbox
-  (at 390 px typed in the Python), P10-2 and P10-4 with a number changed on its block; P10-3, which
-  starts empty, opens with its program kept in the browser, as a child's own is after a reload;
+  and made longer, as its 0.1 s is too short (at 390 px typed in the Python), P10-2 with its numbers
+  changed on their blocks; P10-3, which starts empty, and P10-4 open with their program kept in the
+  browser, as a child's own is after a reload;
+- the pipe's blocks count the same edited as Python: the stars say the level's fewest, no fewer;
 - a natural wrong idea on P10-4 (the big step on white too) does not pass;
 - Watch how to pass opens and plays on P10-1 to P10-4;
 - P10-5, where the AI is right: No is asked again, Yes passes it with the reason;
@@ -23,6 +25,7 @@ CHROME names the browser; E2E_PORT, E2E_SHOTS.
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -36,6 +39,7 @@ import learn_ai_answer as steps  # noqa: E402
 dp, T, BASE = steps.dp, steps.T, steps.BASE
 check, text, attr, shot, run, kept = steps.check, steps.text, steps.attr, steps.shot, steps.run, steps.kept
 PROJECT = "too-hot-too-cold"
+BEST = {"shower-1": 14, "shower-2": 17, "shower-3": 18, "shower-4": 18}
 SAYS = {
     "en": {"stay": "but it did not stay", "stopped": "was stopped after", "passed": "stayed there", "why": "Why:",
            "right": "You judged right!", "was": "The AI was right"},
@@ -175,6 +179,7 @@ def passes(page, name, locale, level, width):
     progress = kept(page, level)
     check(f"{name}: put right, it passes with three stars", out["result"] == "pass" and progress.get("passed")
           and progress.get("stars") == 3, (out, progress.get("stars")))
+    check(f"{name}: in the level's best number of blocks, {BEST[level]}", str(BEST[level]) in re.findall(r"\d+", out["text"]), out["text"])
     after = f"/learn/shower-{int(level[-1]) + 1}"
     check(f"{name}: Next goes on to {after}", attr(page, "learn-next", "href") == after, attr(page, "learn-next", "href"))
     check(f"{name}: nothing scrolls sideways at the end", steps.fits(page))
@@ -202,6 +207,9 @@ def play(page, level, locale, width):
         fails(page, name, locale, level, width, "as-given")
         if width > 600:
             problem = drag_wait(page)
+            # The toolbox's wait is 0.1 s: far too short, so the number is the child's to find.
+            fails(page, name, locale, level, width, "short-wait")
+            check(f"{name}: the wait is made longer on its block", mend(page, 0.1, 1))
         else:
             problem = steps.mend_python(page, ("pipe += 100", 1, ("pipe += 100", "await wait(1000)")))
         check(f"{name}: a wait is put into the loop", problem == "", problem)
@@ -240,6 +248,9 @@ def judged(page, locale, width):
     steps.say(page, "no")
     out = run(page)
     shot(page, f"{level}-{locale}-{width}-doubted")
+    if width > 600:
+        seen = page.rect(T("mat-3d"))[3]
+        check(f"{name}: after No, the 3D view keeps its room", seen >= 110, seen)
     check(f"{name}: after No, the AI was right, and it is asked again", out["judged"] == "doubted" and said["was"] in out["text"]
           and attr(page, "learn-judge", "data-asking") == "true", out)
     steps.say(page, "yes")

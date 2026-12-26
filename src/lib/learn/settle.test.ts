@@ -121,19 +121,24 @@ describe('the pipe, a stack that cannot be changed', () => {
   const start = startWorkspace(level);
 
   it('stands under the program, with room for the whole solution', () => {
-    // A block about 44 high, an "if" or a loop with a foot of 30, by the page's own pictures.
+    // About 46 for a block, 64 for an "if" with its question, and 30 for the foot of what holds
+    // others: measured on the page (2026-12-26).
     const height = (block: BlockState | undefined): number => {
       if (!block) return 0;
       const inside = Object.entries(block.inputs ?? {})
         .filter(([name]) => name.startsWith('DO'))
         .map(([, input]) => height(input.block) + 30);
-      return 46 + inside.reduce((sum, each) => sum + each, 0) + height(block.next?.block);
+      return (
+        (block.type === 'controls_if' ? 64 : 46) +
+        inside.reduce((sum, each) => sum + each, 0) +
+        height(block.next?.block)
+      );
     };
     for (const each of TOO_HOT_TOO_COLD.levels) {
       const tops = solutionWorkspace(each).blocks!.blocks!;
       const [program, pipe] = [tops[0]!, tops[1]!];
       expect(pipe.type, each.id).toBe('mp_when');
-      expect(pipe.y! - 20, each.id).toBeGreaterThan(program.y! + height(program));
+      expect(pipe.y! - 40, each.id).toBeGreaterThan(program.y! + height(program));
     }
   });
 

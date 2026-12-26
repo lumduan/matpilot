@@ -28,7 +28,7 @@
  * **The robot must stand still in the green for the last 3 s** (the `stays` goal), so a robot that
  * crosses it, or creeps through it as the time runs out, has not settled.
  *
- * **Each `best` counts the pipe's own blocks** (10; 11 where it sets the speed). The child's part is
+ * **Each `best` counts the pipe's own blocks** (9; 10 where it sets the speed). The child's part is
  * a loop, a "wait" (the goal asks for one) and three blocks for each colour it answers: 5 in level 1
  * and 8 in the others. Shorter programs were searched for levels 2 to 4 (2026-12-26, about 6 million
  * a level, in a model of the pipe that drives and piles up as the simulation does, not in the
@@ -47,11 +47,10 @@
 import {
   changeVariable,
   colourIs,
-  compare,
+  compareTo,
   forever,
   ifDo,
   moveBy,
-  number,
   offer,
   repeat,
   setNumber,
@@ -135,7 +134,7 @@ function thermometer(greenX: number, redTo: number, blueTo = greenX, cold = 'col
  */
 const pipe = (y: number, speed: number | null = null): BlockState => ({
   ...locked(
-    when(compare(variable('pipe'), number(0), 'NEQ'), [
+    when(compareTo(variable('pipe'), 'NEQ', 0), [
       ...(speed === null ? [] : [setSpeed(speed)]),
       forever([
         setVariable('water', variable('pipe')),
@@ -149,8 +148,8 @@ const pipe = (y: number, speed: number | null = null): BlockState => ({
 });
 
 /** Under a program with one "if" and a "wait" in its loop, and under one with two. */
-const UNDER_ONE = 370;
-const UNDER_TWO = 490;
+const UNDER_ONE = 410;
+const UNDER_TWO = 545;
 
 /** "if sensor D sees …: turn the tap by …". */
 const tap = (colour: 'BLUE' | 'WHITE' | 'RED', by: number) =>
@@ -201,7 +200,7 @@ const levels: readonly Level[] = [
     variables: VARIABLES,
     goals: GOALS,
     trials: [{ label: 'Green is far', scene: thermometer(700, 1150), goals: GOALS }],
-    best: 15,
+    best: 14,
     hints: [
       'Press Run and watch the robot on the green. The program sees the green and stops turning. Why does the robot drive on?',
       'It looked and turned many times before the first water came. All those turns are still in the pipe, on their way.',
@@ -226,7 +225,7 @@ const levels: readonly Level[] = [
     defines: [pipe(UNDER_TWO)],
     variables: VARIABLES,
     goals: GOALS,
-    best: 18,
+    best: 17,
     hints: [
       'Count the squares of the grid. How many does the robot drive in one go? And how many squares is the green?',
       'A step that is bigger than the green jumps over it, from one side and then from the other.',
@@ -257,7 +256,7 @@ const levels: readonly Level[] = [
       { label: 'Too hot', scene: thermometer(500, 1050), start: at(850), goals: GOALS },
       { label: 'A little cold', scene: thermometer(500, 1050), start: at(370), goals: GOALS },
     ],
-    best: 19,
+    best: 18,
     hints: [
       'What does the program do when it is cold, and what when it is too hot? Build it as in the level before, and run it. Is the wait still long enough?',
       'Watch the robot drive one square, and count the seconds: that is how late the answer comes here.',
@@ -298,7 +297,7 @@ const levels: readonly Level[] = [
         goals: GOALS,
       },
     ],
-    best: 19,
+    best: 18,
     par: true,
     hints: [
       'When you are far away from the green, is a small step enough? And when you are close, is a big step safe?',
@@ -332,7 +331,7 @@ const levels: readonly Level[] = [
     defines: [pipe(UNDER_TWO)],
     variables: VARIABLES,
     goals: GOALS,
-    best: 18,
+    best: 17,
     par: true,
     hints: [
       JUDGE_READING_HINT,

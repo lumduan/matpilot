@@ -1008,11 +1008,11 @@ robot, no lag setting and no trick for this, and nothing in the engine changed.
 
 | Level                            | Kind  | The new thought                                               | Best |
 | -------------------------------- | ----- | ------------------------------------------------------------- | ---- |
-| P10-1 Wait for it                | fix   | turning without waiting fills the pipe: wait, then look       | 15   |
-| P10-2 Too hot! Too cold!         | fix   | a step bigger than the green jumps over it, to and fro        | 18   |
-| P10-3 The long pipe              | build | the wait belongs to the pipe: this one answers after 3.5 s    | 19   |
-| P10-4 Big mistake, big turn      | fix   | far away a big step, close by a small one, in 10 s            | 19   |
-| P10-5 Tell the AI about the pipe | judge | the AI's program is right, because somebody told it the delay | 18   |
+| P10-1 Wait for it                | fix   | turning without waiting fills the pipe: wait, then look       | 14   |
+| P10-2 Too hot! Too cold!         | fix   | a step bigger than the green jumps over it, to and fro        | 17   |
+| P10-3 The long pipe              | build | the wait belongs to the pipe: this one answers after 3.5 s    | 18   |
+| P10-4 Big mistake, big turn      | fix   | far away a big step, close by a small one, in 10 s            | 18   |
+| P10-5 Tell the AI about the pipe | judge | the AI's program is right, because somebody told it the delay | 17   |
 
 **What was added for it:**
 
@@ -1027,11 +1027,14 @@ robot, no lag setting and no trick for this, and nothing in the engine changed.
   stands lower than the whole solution, so that the child's program has room to grow;
 - a run that misses `stays` says so, and not "The run was stopped after 14 seconds": these programs
   run for ever on purpose. The same goes for the text for the learner's own AI;
+- while Run waits for an answer on a judge level, the run's timeline is not shown: P10-5 is the first
+  judge level with a "when" stack, and on a low window the words, the timeline and the buttons left the
+  3D view 55 pixels;
 - a zone's name can be in its top-right corner (`Zone.labelRight`), here so that the robot does not
   stand on "cold".
 
 **The numbers.** Each level has two or three versions, by its mat or by where the robot starts, and
-`best` counts the pipe's own blocks (10, or 11). The measured steps and waits that pass and fail, and
+`best` counts the pipe's own blocks (9, or 10). The measured steps and waits that pass and fail, and
 the search for shorter programs, are at the top of `src/lib/learn/projects/too-hot-too-cold.ts`. The
 search used a model of the pipe, not the simulation, with turns in steps of 10. It found shorter programs while the
 levels had two versions; with the versions there now it finds none. P10-4 and P10-5 are pars

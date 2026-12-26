@@ -564,7 +564,7 @@ export const arithmetic = (
 /** "… < 50" (or >): the number typed in, as the toolbox's comparison has it. */
 export const compareTo = (
   a: BlockState | undefined,
-  op: 'LT' | 'GT',
+  op: 'LT' | 'GT' | 'NEQ',
   value: number,
 ): BlockState => ({
   type: 'logic_compare',
