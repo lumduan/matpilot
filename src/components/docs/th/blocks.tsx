@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/blocks/page.tsx b6e04c6daf82
+// from: src/app/(site)/docs/blocks/page.tsx b3daa56ebbc6
 
 import Link from 'next/link';
 import { DocsNext } from '../DocsNav';
@@ -548,7 +548,8 @@ export default function BlocksDocsTh() {
       <section className="doc-section" aria-labelledby="python-title">
         <h2 id="python-title">Python</h2>
         <p>
-          กด <strong>Python</strong> เพื่อดูโค้ดที่บล็อกของคุณสร้างขึ้น โค้ดจะเปลี่ยนตามเมื่อคุณขยับบล็อก กด{' '}
+          กด <strong>Python</strong> เพื่อดูโค้ดที่บล็อกของคุณสร้างขึ้น โค้ดจะเปลี่ยนตามเมื่อคุณขยับบล็อก
+          แตะบล็อกเพื่อดูว่าบรรทัดไหนเป็นของบล็อกนั้น หรือแตะบรรทัดเพื่อหาบล็อกที่สร้างบรรทัดนั้น กด{' '}
           <strong>แก้ไข</strong> เพื่อแก้ Python เอง: เมื่อกด <strong>อัปเดตบล็อก</strong> MatPilot
           จะแปลงกลับเป็นบล็อก และทำเครื่องหมายบรรทัดที่แปลงเป็นบล็อกไม่ได้
         </p>

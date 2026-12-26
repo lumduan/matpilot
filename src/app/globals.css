@@ -48,6 +48,8 @@
   --code-locked: rgba(128, 128, 128, 0.12);
   /* A line the AI helper points at (ADR 0015). */
   --code-mark: rgba(255, 196, 0, 0.3);
+  --band-bar-share: 100%;
+  --band-fill-share: 10%;
 
   /* Plot series, fixed order (dataviz reference palette, validated on #ffffff: CVD ΔE 9.1). */
   --series-1: #2a78d6;
@@ -112,6 +114,8 @@
   --code-selection: rgba(91, 155, 240, 0.3);
   --code-locked: rgba(255, 255, 255, 0.05);
   --code-mark: rgba(255, 213, 0, 0.2);
+  --band-bar-share: 60%;
+  --band-fill-share: 14%;
 
   /* Dark steps of the same hues, validated on #1a1f25 (CVD ΔE 8.4, all ≥ 3:1). */
   --series-1: #3987e5;
@@ -167,6 +171,8 @@
     --code-selection: rgba(91, 155, 240, 0.3);
     --code-locked: rgba(255, 255, 255, 0.05);
     --code-mark: rgba(255, 213, 0, 0.2);
+    --band-bar-share: 60%;
+    --band-fill-share: 14%;
 
     /* Dark steps of the same hues, validated on #1a1f25 (CVD ΔE 8.4, all ≥ 3:1). */
     --series-1: #3987e5;
@@ -614,13 +620,50 @@ code {
   font-size: 0.8rem;
   position: sticky;
   left: 0;
+  z-index: 1;
   background: var(--bg);
+}
+
+/* The lines the selected block made (ADR 0045), in the block's own colour (--band, set by
+   CodeView): a soft band behind the text, a bar at the left edge that stays there when the
+   Python is scrolled sideways, and their numbers in bold, so it is not said by colour alone.
+   src/lib/blocks/block-band.test.ts works out the contrast of every block colour. */
+.code-view {
+  --band: var(--accent);
+  --band-bar: color-mix(in srgb, var(--band) var(--band-bar-share), white);
+  --band-fill: color-mix(in srgb, var(--band-bar) var(--band-fill-share), var(--bg));
+}
+
+.code-view .code-gutter .code-gutter-band {
+  margin: 0 -0.5rem;
+  padding: 0 0.5rem 0 calc(0.5rem - 5px);
+  border-left: 5px solid var(--band-bar);
+  background: var(--band-fill);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.code-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: -1;
+  background: var(--band-fill);
+  pointer-events: none;
+}
+
+/* The line the keyboard is on: ↑ and ↓ move it, Enter goes to its block. */
+.code-view .code-gutter .code-gutter-at {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
 }
 
 .code-text {
   position: relative;
+  /* As wide as its longest line, so a mark behind a line is too; and a band behind the text. */
+  z-index: 0;
   flex: 1;
-  min-width: 0;
+  min-width: max-content;
   margin: 0;
   padding: 0.6rem 0.5rem;
   font-family: var(--font-mono);
@@ -9177,6 +9220,13 @@ g.mp-step-other > .blocklyPath {
   stroke: #7dd3fc !important;
   stroke-width: 4px !important;
   filter: drop-shadow(0 0 5px #7dd3fc);
+}
+
+/* The block whose lines are marked in the Python, when the focus is not on it (ADR 0045): the
+   selected block has Blockly's own outline. */
+g.mp-python-block > .blocklyPath:not(.blocklyActiveFocus) {
+  stroke: var(--text);
+  stroke-width: 2.5px;
 }
 
 g.mp-step-count rect {

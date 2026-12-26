@@ -525,7 +525,8 @@ export default function BlocksDocs() {
         <h2 id="python-title">Python</h2>
         <p>
           Press <strong>Python</strong> to see the code your blocks make. It changes as you move
-          blocks. Press <strong>Edit</strong> to change the Python itself: when you press{' '}
+          blocks. Press a block to see its own lines marked, or press a line to find the block that
+          made it. Press <strong>Edit</strong> to change the Python itself: when you press{' '}
           <strong>Update blocks</strong>, MatPilot turns it back into blocks, and marks any line it
           cannot turn into a block.
         </p>

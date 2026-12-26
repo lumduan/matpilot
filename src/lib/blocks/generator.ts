@@ -92,6 +92,8 @@ import {
 import { wallConfig } from '../robots/wall-program';
 import { emptyBut, finishStepMarks, hatMark, withStepMarks, type MarkedFile } from './step-marks';
 import { STEP_CALL, withoutStepMarkers } from './steps';
+import { madeBy, withBlockEdges } from './block-edges';
+import { readBlockLines, type BlockLines } from './block-lines';
 
 export interface Problem {
   /** The block to mark, or `null` for a problem with the program as a whole. */
@@ -616,6 +618,8 @@ interface Movement {
   readonly mirrored: 'left' | 'right';
   /** The "set movement motors" block, if there is one. */
   readonly blockId: string | null;
+  /** The "set wheel size" block, if there is one. */
+  readonly wheelsBlockId?: string;
   readonly portsFrom: DriveSource;
   readonly wheelsFrom: DriveSource;
   /** The robot's name, when the robot sets something. */
@@ -692,6 +696,7 @@ function movementSettings(
           ...movement,
           wheelDiameterMm: wheel,
           axleTrackMm: track,
+          wheelsBlockId: block.id,
           wheelsFrom: 'blocks',
         };
       } else if (
@@ -1250,6 +1255,37 @@ function steppedCopy(
   return same ? finished : undefined;
 }
 
+/**
+ * Which lines of a program's Python each of its blocks made (ADR 0045), from one more generation
+ * of the same blocks (./block-edges.ts). `program` is the one shown: null when the blocks are no
+ * longer its blocks, or when it could not be made. Without a program to compare with (a help
+ * card's example, ./help/example.ts) the lines are the copy's own.
+ */
+export function blockLinesOf(
+  tabs: readonly ProgramTab[],
+  options: GenerateOptions,
+  program: GeneratedProgram | null,
+): BlockLines | null {
+  // Before this copy's own `scrub_` stands in for the generator's.
+  registerGenerators();
+  try {
+    const copy = (moves: FunctionMoves | null) =>
+      withBlockEdges(tabs, () => generateOnce(tabs, options, moves));
+    let edged = copy(null);
+    // As `generateWhole`: made again once what the blocks of your own move is known.
+    if (edged.made.movesWanted) edged = copy(edged.made.functionMoves);
+    return readBlockLines(
+      edged.made.program.files,
+      edged.places,
+      edged.values,
+      program?.files ?? null,
+    );
+  } catch (error) {
+    console.warn('The lines of the blocks could not be worked out.', error);
+    return null;
+  }
+}
+
 /** What one generation made. */
 interface Generation {
   readonly program: GeneratedProgram;
@@ -1421,6 +1457,9 @@ function generateOnce(
 
     const config: string[] = [];
     const setup: string[] = [];
+    // The lines a block puts in Config and Setup are its own (./block-edges.ts, ADR 0045).
+    const blockOf = (id: string | null | undefined) =>
+      id ? tabs.map((tab) => tab.workspace.getBlockById(id)).find((block) => block) : null;
     const motors: string[] = [];
     const sensors: ProgramSensor[] = [];
     if (needs.hub) setup.push('hub = PrimeHub()');
@@ -1428,19 +1467,23 @@ function generateOnce(
       const python = deviceNames.get(device.variableId) ?? g.getVariableName(device.variableId);
       const constant = `${python.toUpperCase()}_PORT`;
       const { pythonClass } = DEVICES[device.type];
+      const block = blockOf(device.blockId);
+      const makers = [block?.getSurroundParent(), block];
       if (device.type !== 'Motor') {
         sensors.push({ name: python, kind: device.type, port: device.port });
       }
       need('pybricks.parameters', 'Port');
       need('pybricks.pupdevices', pythonClass);
-      config.push(`${constant} = Port.${device.port}`);
+      config.push(...madeBy(makers, [`${constant} = Port.${device.port}`]));
       if (device.type === 'Motor' && device.counterclockwise) {
         need('pybricks.parameters', 'Direction');
         setup.push(
-          `${python} = ${pythonClass}(${constant}, positive_direction=Direction.COUNTERCLOCKWISE)`,
+          ...madeBy(makers, [
+            `${python} = ${pythonClass}(${constant}, positive_direction=Direction.COUNTERCLOCKWISE)`,
+          ]),
         );
       } else {
-        setup.push(`${python} = ${pythonClass}(${constant})`);
+        setup.push(...madeBy(makers, [`${python} = ${pythonClass}(${constant})`]));
       }
       if (device.type === 'Motor') motors.push(python);
     }
@@ -1475,10 +1518,20 @@ function generateOnce(
         config.push(`# The robot “${movement.robotName}” (the Robots page).`);
       }
       config.push(
-        `${ROBOT.leftPort} = Port.${movement.left}`,
-        `${ROBOT.rightPort} = Port.${movement.right}`,
-        `${ROBOT.wheelDiameter} = ${movement.wheelDiameterMm}`,
-        `${ROBOT.axleTrack} = ${movement.axleTrackMm}`,
+        ...madeBy(
+          [blockOf(movement.blockId)],
+          [
+            `${ROBOT.leftPort} = Port.${movement.left}`,
+            `${ROBOT.rightPort} = Port.${movement.right}`,
+          ],
+        ),
+        ...madeBy(
+          [blockOf(movement.wheelsBlockId)],
+          [
+            `${ROBOT.wheelDiameter} = ${movement.wheelDiameterMm}`,
+            `${ROBOT.axleTrack} = ${movement.axleTrackMm}`,
+          ],
+        ),
       );
       setup.push(
         movement.mirrored === 'left'
@@ -1531,8 +1584,10 @@ function generateOnce(
       }
     }
     if (usesController) {
-      config.push(...controllerConfig());
-      setup.push(...controllerSetup());
+      // “use the controller” makes them, where there is one; else every controller block does.
+      const maker = [blockOf(needs.controllerChoices[0]?.blockId)];
+      config.push(...madeBy(maker, controllerConfig()));
+      setup.push(...madeBy(maker, controllerSetup()));
     }
 
     // A function may not share a name with a set-up device either.
@@ -1602,18 +1657,28 @@ function generateOnce(
     );
     // Each "when" block is a function of its own, after main(), with `global` the same way.
     const whenLines = whens.flatMap((when) => [
-      whenFunction(
-        when,
-        [...mainTab.variableNames, ...globals].filter((each) => assignsName(when.body, each)),
+      ...madeBy(
+        [blockOf(when.blockId)],
+        [
+          whenFunction(
+            when,
+            [...mainTab.variableNames, ...globals].filter((each) => assignsName(when.body, each)),
+          ),
+        ],
       ),
       '',
       '',
     ]);
     const program_ = runsTasks
       ? [
-          'async def main():',
-          ...(mainGlobals.length > 0 ? [`${INDENT}global ${mainGlobals.join(', ')}`] : []),
-          g.prefixLines(main_, INDENT),
+          ...madeBy(
+            [program],
+            [
+              'async def main():',
+              ...(mainGlobals.length > 0 ? [`${INDENT}global ${mainGlobals.join(', ')}`] : []),
+              g.prefixLines(main_, INDENT),
+            ],
+          ),
           '',
           '',
           ...whenLines,
@@ -1625,7 +1690,10 @@ function generateOnce(
       : main_;
     const mainLines = [
       ...program_,
-      ...(motors.length > 0 ? ['try:', g.prefixLines(run, INDENT), 'finally:', ...stops] : [run]),
+      ...madeBy(
+        [program],
+        motors.length > 0 ? ['try:', g.prefixLines(run, INDENT), 'finally:', ...stops] : [run],
+      ),
     ];
     const configSection = config.length > 0 ? [rule('Config'), ...config] : [];
     const helperSection = helpers.length > 0 ? [rule('Helpers'), helpers.join('\n\n\n')] : [];
