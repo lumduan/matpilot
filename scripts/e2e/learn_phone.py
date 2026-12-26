@@ -3,6 +3,7 @@
 headless Chromium that says it is Chrome on Android, 390x844, touch, in Thai:
 
 - the pages' menu closes when a page is chosen in it, and nothing covers the new page;
+- the home page has one line for parents, with its link to For grown-ups;
 - on the Learn map Start, and once a level was run Carry on, is right under the title;
 - in Learn level 1-1 a swipe up that starts on the 3D view scrolls the page, one that starts
   sideways turns the view, and two fingers zoom it;
@@ -154,6 +155,25 @@ def menu(page):
     shot(page, "menu-chosen")
     check("choosing the Docs closes the menu", not page.eval("document.querySelector('.studio-nav-menu').open"))
     check("nothing covers the Docs' search box", in_window(page, T("docs-search")))
+
+
+def parents(page):
+    phone(page, 360, 740)
+    page.go(BASE + "/")
+    page.eval("localStorage.clear()")
+    page.go(BASE + "/")
+    page.until("!document.documentElement.hasAttribute('data-words-wait')", 30)
+    page.wait(0.5)
+    line = page.eval(f"{T('home-parents')}.textContent.trim()")
+    check("the home page's line for parents speaks to them, in Thai", line.startswith("สำหรับผู้ปกครอง: ใช้ฟรี") and "ไม่มีโฆษณา" in line, line)
+    check("nothing on the home page is wider than the phone", page.eval("document.documentElement.scrollWidth <= innerWidth"))
+    shot(page, "home")
+    link = f"{T('home-parents')}.querySelector('a')"
+    page.eval(f"{link}.scrollIntoView({{ block: 'center', behavior: 'instant' }})")
+    page.wait(0.3)
+    tap(page, link)
+    page.until("location.pathname === '/docs/grown-ups'", 30)
+    check("its link opens For grown-ups", True)
 
 
 def learn_map(page):
@@ -444,7 +464,7 @@ def main():
     try:
         page = dp.open_page(port)
         errors = []
-        for part in (menu, learn_map, level, failed, column, recording, wide):
+        for part in (menu, parents, learn_map, level, failed, column, recording, wide):
             # A fresh tab for each: after long touches headless Chromium sometimes drops the next.
             phone(page)
             try:

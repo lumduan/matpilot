@@ -5934,6 +5934,13 @@ dialog.blocklyDialog {
   max-width: 42rem;
 }
 
+/* The line for the grown-up beside the child: there to be read, never pressing. */
+.home-parents {
+  max-width: 42rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
 .doc-actions {
   display: flex;
   flex-wrap: wrap;

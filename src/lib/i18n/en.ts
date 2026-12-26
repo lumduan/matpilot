@@ -1038,6 +1038,9 @@ export const EN = {
   'home.try': 'Try it in 3D, no robot needed',
   'home.blocks': 'Start with blocks',
   'home.docs': 'Read the Docs',
+  // For the grown-up beside the child (ADR 0035, D13: never to the child, and nothing that presses).
+  'home.parents':
+    'For parents: it is free, with no account and no adverts on this site, and there is nothing to buy to try it in 3D. More in {link}.',
   'home.steps': 'Get started in four steps',
   'home.step1.title': 'A computer',
   'home.step1.text':
