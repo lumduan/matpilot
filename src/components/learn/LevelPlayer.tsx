@@ -53,7 +53,7 @@ import { scoreSaid, timeSaid, visitFades, visitReached } from '@/lib/learn/check
 import { plainNamer, say, type Said } from '@/lib/learn/said';
 import { matSheet } from '@/lib/learn/mat-sheet';
 import { showUnderGoal } from '@/lib/learn/result-place';
-import { errorStops, otherEnds, signReason } from '@/lib/learn/stopped';
+import { errorStops, missedGoals, otherEnds, signReason } from '@/lib/learn/stopped';
 import { zoneAt } from '@/lib/learn/scene';
 import { cleanCount, cleaningOf } from '@/lib/learn/tiles';
 import { fromLearnData } from '@/lib/learn/to-blocks';
@@ -965,13 +965,17 @@ export function LevelPlayer({
     for (const line of otherEnds(verdict.endedSaid, stops, run.trials.length).map(sayIt)) {
       missed.push({ key: line, line, testId: 'learn-ended' });
     }
-    for (const goal of verdict.goals.filter((each) => !each.ok)) {
+    for (const goal of missedGoals(verdict.goals, run.trials.length)) {
       const { points } = goal.goal;
       const worth =
         points === undefined
           ? ''
           : ` ${words(points === 1 ? 'result.point' : 'result.points', { n: points })}`;
-      missed.push({ key: goal.message, line: `${sayIt(goal.said)}${worth}` });
+      missed.push({
+        key: goal.message,
+        line: `${sayIt(goal.said)}${worth}`,
+        testId: 'learn-missed',
+      });
     }
     verdict.notesSaid.forEach((note, index) =>
       missed.push({ key: verdict.notes[index]!, line: sayIt(note) }),

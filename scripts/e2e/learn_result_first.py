@@ -189,6 +189,8 @@ def long_words(page, locale):
     check(f"{where}: the goal, the block and what to try are in the window", not any(seen.values()), seen)
     said, listed = text(page, "learn-result") or "", page.eval(f"{T('learn-result')}.querySelectorAll('[data-testid=learn-ended]').length")
     check(f"{where}: the reason all six versions of its mat share is said once", said.count(why.SAYS[locale]) == 1 and listed == 0, (said.count(why.SAYS[locale]), listed))
+    lines = page.eval(f"[...{T('learn-result')}.querySelectorAll('li')].map((each) => each.textContent)")
+    check(f"{where}: and so is each goal it missed the same way on all six", 0 < len(lines) <= 4 and len(set(lines)) == len(lines), lines)
     check(f"{where}: the robot, Run, the blocks and the window did not move", page.eval(RIGHT) == right, page.eval(RIGHT))
 
 

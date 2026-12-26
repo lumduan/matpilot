@@ -5,7 +5,7 @@
  */
 import { whyStopped, type WhyStopped } from '../blocks/why-stopped';
 import type { TraceLine } from '../sim/runner';
-import type { TrialRun } from './check';
+import type { GoalResult, TrialRun } from './check';
 import { levelTrials, type Level } from './level';
 import type { Said } from './said';
 
@@ -64,11 +64,33 @@ const sentence = (said: Said): string =>
   JSON.stringify({ ...said, version: undefined, also: undefined });
 
 /**
- * The sentences about how the runs ended that `stops` (of the version shown) do not say, each once.
- * On a level with several versions of its mat (`versions`) they often all end for one reason: what
- * the panel says is not said again for the others, whose buttons have a ✗ and show their own block,
- * and any other reason is one sentence with the versions it happened on, or with none when it is
- * all of them.
+ * Each of these once, in the order they first come. On a level with several versions of its mat
+ * (`versions`) the same is often true on all of them: then one line says it, with the names of the
+ * versions it happened on, or with none when it is every one.
+ */
+function once<T extends { readonly said: Said }>(
+  all: readonly T[],
+  same: (each: T) => string,
+  versions: number,
+): readonly T[] {
+  if (versions < 2) return all;
+  const together = new Map<string, T[]>();
+  for (const each of all) together.set(same(each), [...(together.get(same(each)) ?? []), each]);
+  return [...together.values()].map((group) => {
+    const named = new Map(
+      group.flatMap(({ said: { version } }) =>
+        version ? [[version.index, version] as const] : [],
+      ),
+    );
+    const [version, ...also] = named.size === versions ? [] : named.values();
+    return { ...group[0]!, said: { ...group[0]!.said, version, also } };
+  });
+}
+
+/**
+ * The sentences about how the runs ended that `stops` (of the version shown) do not say. What the
+ * panel says is not said again for the other versions, whose buttons have a ✗ and show their own
+ * block.
  */
 export function otherEnds(
   endedSaid: readonly Said[],
@@ -81,18 +103,20 @@ export function otherEnds(
       ? []
       : endedSaid.filter((said) => saysError(said) && said.version?.index === shown).map(sentence),
   );
-  const together = new Map<string, Said[]>();
-  for (const said of endedSaid) {
-    const same = sentence(said);
-    if (!inPanel.has(same)) together.set(same, [...(together.get(same) ?? []), said]);
-  }
-  return [...together.values()].map(([first, ...more]) => {
-    if (more.length === 0) return first!;
-    const { version, ...said } = first!;
-    if (more.length + 1 === versions) return said;
-    return { ...said, version, also: more.flatMap((each) => each.version ?? []) };
-  });
+  const rest = endedSaid.filter((said) => !inPanel.has(sentence(said))).map((said) => ({ said }));
+  return once(rest, ({ said }) => sentence(said), versions).map(({ said }) => said);
 }
+
+/** The goals the runs missed, one that was missed the same way on several versions once. */
+export const missedGoals = (
+  goals: readonly GoalResult[],
+  versions: number,
+): readonly GoalResult[] =>
+  once(
+    goals.filter((goal) => !goal.ok),
+    ({ said, goal }) => `${sentence(said)} ${goal.points ?? ''}`,
+    versions,
+  );
 
 /**
  * What the sign over the robot says under Try again: nothing when the panel under the goal says
