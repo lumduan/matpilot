@@ -341,10 +341,12 @@ code {
 /* A link that looks like a button keeps one box when its words wrap, as a <button> does: an <a>
    is inline, so its background broke in two across the lines ("Next: 14-2 Wait for the slower
    one" in a narrow result box). :where() keeps this as weak as .button, so the rules below that
-   set a button's display still win. */
+   set a button's display still win. No underline either, as on the home page's: in Thai it ran
+   through the vowels under the letters of Learn's own Start. */
 :where(a).button {
   display: inline-block;
   max-width: 100%;
+  text-decoration: none;
 }
 
 .button:hover:not(:disabled, [aria-disabled='true']) {
