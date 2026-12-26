@@ -864,17 +864,16 @@ export function LevelPlayer({
   const sideBySide = useMedia(SIDE_BY_SIDE);
   const briefRef = useRef<HTMLElement>(null);
   const goalRef = useRef<HTMLParagraphElement>(null);
-  const afterRunRef = useRef<HTMLDivElement>(null);
   const resultShown =
     verdict && run.finished && !stepping && !stepLoading && (!asking || judging.outcome)
       ? done
       : null;
   const news = problem ?? (run.state.kind === 'error' ? run.state : resultShown);
   useLayoutEffect(() => {
-    const said = news && afterRunRef.current?.firstElementChild;
-    if (said && briefRef.current && goalRef.current) {
-      showUnderGoal(briefRef.current, goalRef.current, said);
-    }
+    const goalShown = goalRef.current;
+    const said = goalShown?.nextElementSibling;
+    if (!news || !sideBySide || !said || !briefRef.current) return;
+    showUnderGoal(briefRef.current, goalShown, said);
   }, [sideBySide, news, stoppedBlock]);
 
   /** A judge level: Run waits for the answer. Its other hints wait for the run. */
@@ -1062,11 +1061,11 @@ export function LevelPlayer({
           </p>
           {/* What a run was, first: what comes after it can wait until it is read. */}
           {sideBySide && (
-            <div className="learn-after-run" ref={afterRunRef}>
+            <>
               {alertsPart}
               {resultPart}
               {reportPart}
-            </div>
+            </>
           )}
           {shown.ai && <AiRequest ai={shown.ai} />}
           {/* Watch how to pass: the robot passing, never the program (2026-12-17). */}

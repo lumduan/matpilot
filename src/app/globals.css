@@ -8190,17 +8190,6 @@ button.why-block:disabled {
   padding-left: 1.2rem;
 }
 
-/* What a run was, right under the goal beside the robot: nothing at all before one. */
-.learn-after-run {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-}
-
-.learn-after-run:empty {
-  display: none;
-}
-
 .learn-result {
   padding: 0.8rem 1rem;
   border-left: 4px solid;

@@ -41,10 +41,10 @@ PASSES = program(turn(-45), move(570, "b-move"))
 
 # Every part of the level's column, by name, with where it is: in the page's own order.
 COLUMN = """(() => {
-  const named = { 'learn-story': 'story', 'learn-goal': 'goal', 'learn-after-run': 'after',
+  const named = { 'learn-story': 'story', 'learn-goal': 'goal', 'learn-result': 'result',
     'learn-real-mat': 'mat', 'learn-hints': 'hints', 'learn-ai': 'asked' };
   const of = (el) => Object.keys(named).filter((name) => el.classList.contains(name)).map((name) => named[name])[0]
-    ?? (/^learn-watch/.test(el.dataset.testid ?? '') ? 'watch' : el.dataset.testid === 'learn-result' ? 'result' : null);
+    ?? (/^learn-watch/.test(el.dataset.testid ?? '') ? 'watch' : el.getAttribute('role') === 'alert' ? 'alert' : null);
   return [...document.querySelector('.learn-brief').children].map((el) => {
     const box = el.getBoundingClientRect();
     return { part: of(el), top: box.top, bottom: box.bottom, height: box.height };
@@ -95,7 +95,7 @@ def first_under_goal(page, where, after=("watch", "mat", "hints")):
     """The result is the next thing under the goal, on the page and for the eye."""
     parts = page.eval(COLUMN)
     names = [each["part"] for each in parts]
-    place = names.index("after") if "after" in names else -1
+    place = names.index("result") if "result" in names else -1
     check(f"{where}: the result is the next thing under the goal", place > 0 and names[place - 1] == "goal", names)
     if place > 0:
         gap = parts[place]["top"] - parts[place - 1]["bottom"]
@@ -175,12 +175,26 @@ def missed_and_passed(page, locale):
     check(f"{where}, a pass: the robot, Run, the blocks and the window did not move", page.eval(RIGHT) == right, page.eval(RIGHT))
 
 
+def long_words(page, locale):
+    """The level with the most to read before its goal: what to try is still in the first window."""
+    where = f"1280 {locale}, the longest story"
+    open_level(page, 1280, 800, locale, "shelf-4", {"shelf-4": STOPS})
+    right = page.eval(RIGHT)
+    run(page)
+    check(f"{where}: the block is found", wait_for(page, f"!!{T('learn-stopped-block')}", timeout=60))
+    page.wait(0.8)
+    shot(page, f"1280-{locale}-long")
+    seen = {each: inside(page, each) for each in ("learn-goal", "learn-stopped-block", "learn-stopped-try")}
+    check(f"{where}: the goal, the block and what to try are in the window", not any(seen.values()), seen)
+    check(f"{where}: the robot, Run, the blocks and the window did not move", page.eval(RIGHT) == right, page.eval(RIGHT))
+
+
 def rest(page):
     # A run that did not start.
     open_level(page, 1280, 800, "en", LEVEL, {LEVEL: program()})
     page.click(T("learn-run"))
-    if wait_for(page, "!!document.querySelector('.learn-after-run [role=alert]')", timeout=20):
-        check("No blocks: why it did not start is under the goal", order(page)[:3] == ["story", "goal", "after"], order(page))
+    if wait_for(page, "!!document.querySelector('.learn-brief > [role=alert]')", timeout=20):
+        check("No blocks: why it did not start is under the goal", order(page)[:3] == ["story", "goal", "alert"], order(page))
     else:
         # A program with nothing in it may run and miss its goal: then its result is there.
         page.until(f"!!{T('learn-result')}", timeout=120)
@@ -193,13 +207,13 @@ def rest(page):
     # Run waits there for the answer.
     page.until(f"{T('mat-3d')}?.dataset.status === 'ready' && !!{T('learn-judge-no')}", timeout=180)
     page.wait(1.0)
-    check("Judged, before: what the AI was asked is in its place", "after" not in order(page), order(page))
+    check("Judged, before: what the AI was asked is in its place", "result" not in order(page), order(page))
     page.click(T("learn-judge-no"))
     page.wait(0.3)
     run(page)
     parts = sorted(page.eval(COLUMN), key=lambda each: each["top"])
     names = [each["part"] for each in parts]
-    check("Judged: who was right is right under the goal", names.index("after") == names.index("goal") + 1, names)
+    check("Judged: who was right is right under the goal", names.index("result") == names.index("goal") + 1, names)
     check("Judged: all of it is in view", inside(page, "learn-result") == "", inside(page, "learn-result"))
     shot(page, "1280-en-judged")
 
@@ -214,7 +228,7 @@ def phone(page, locale):
     page.wait(0.8)
     now = order(page)
     check(f"{where}: the parts keep their places, and the result comes by the robot",
-          "after" not in now and [each for each in now if each != "result"] == before and now[-1:] == ["result"], (before, now))
+          [each for each in now if each != "result"] == before and now[-1:] == ["result"], (before, now))
     check(f"{where}: the sign says only Try again", sign(page) == AGAIN[locale], sign(page))
     shot(page, f"390-{locale}-stopped-at-run")
     page.eval(f"{T('learn-result')}.scrollIntoView({{ block: 'start' }})")
@@ -234,6 +248,7 @@ def main():
     parts = [(f"An error at 1280, {locale}, {theme}", lambda page, a=(locale, theme): laptop(page, *a))
              for locale, theme in (("en", "light"), ("th", "light"), ("en", "dark"), ("th", "dark"))]
     parts += [(f"A miss and a pass, {locale}", lambda page, a=locale: missed_and_passed(page, a)) for locale in ("en", "th")]
+    parts += [(f"The longest story, {locale}", lambda page, a=locale: long_words(page, a)) for locale in ("en", "th")]
     parts += [("The rest", rest)] + [(f"A phone, {locale}", lambda page, a=locale: phone(page, a)) for locale in ("en", "th")]
     try:
         page = dp.open_page(port)

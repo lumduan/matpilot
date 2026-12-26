@@ -210,8 +210,9 @@ def challenge(page):
     run_and_wait(page)
     check("1-10: the run did not pass", "Try again" in (page.eval(f"{T('learn-result')}.innerText") or ""))
     page.until(f"!!{PANEL}", timeout=30)
-    check("1-10: the run that did not pass opened the panel, right after the goal",
-          page.eval(f"{T('learn-goal')}.nextElementSibling === {PANEL}"))
+    check("1-10: the run that did not pass opened the panel, right after what it was",
+          page.eval(f"{T('learn-goal')}.nextElementSibling === {T('learn-result')}")
+          and page.eval(f"{T('learn-result')}.nextElementSibling === {PANEL}"))
     wait_playing(page)
     check("1-10: it plays", moves_on(page))
     page.shot().save(os.path.join(SHOTS, "moves-10-after-fail.png"))
@@ -262,6 +263,8 @@ def table(page):
     run_and_wait(page)
     page.until(f"!!{PANEL}", timeout=30)
     check("13-1: a run that did not pass opened the panel", page.eval(f"!!{PANEL}"))
+    # Below what the run was, points and all: it plays once it is in view.
+    page.eval(f"{PANEL}.scrollIntoView({{ block: 'center' }})")
     wait_playing(page)
     check("13-1: it plays", moves_on(page))
     page.shot().save(os.path.join(SHOTS, "tables-1-after-fail.png"))
