@@ -39,6 +39,9 @@ export const EN = {
   'blockHelp.close': 'Close',
   'blockHelp.add': 'Add to the program',
   'blockHelp.hint': 'Tap a block in the toolbox to see what it does.',
+  'blockHelp.change': 'Change value:',
+  'blockHelp.ok': 'OK',
+  'blockHelp.cancel': 'Cancel',
   'blocks.dismiss': 'Dismiss',
   'blocks.and': 'and',
   'blocks.count.one': '1 block',
@@ -1035,6 +1038,9 @@ export const EN = {
   'home.try': 'Try it in 3D, no robot needed',
   'home.blocks': 'Start with blocks',
   'home.docs': 'Read the Docs',
+  // For the grown-up beside the child (ADR 0035, D13: never to the child, and nothing that presses).
+  'home.parents':
+    'For parents: it is free, with no account and no adverts on this site, and there is nothing to buy to try it in 3D. More in {link}.',
   'home.steps': 'Get started in four steps',
   'home.step1.title': 'A computer',
   'home.step1.text':
@@ -2140,6 +2146,30 @@ export const EN = {
   'video.newTab': 'opens a new tab',
   'video.guidePage': 'Video: {title}',
 
+  // --- The videos' programs (ADR 0044) ---
+  'nav.videos': 'Videos',
+  'home.videos': 'The programs from our videos',
+  'videos.intro': 'Seen the video? Open its program here, build it, and change it.',
+  'videos.all': 'Every episode, also the ones that are not out yet.',
+  'videos.none': 'The first video is coming soon.',
+  'videos.toProjects': 'Play a project now',
+  'videos.season': 'Season {n}',
+  'videos.notOut': 'not out yet',
+  'videos.watch': 'Watch the video',
+  'videos.project': 'Play it in Learn',
+  'videos.programs': 'Programs',
+  'videos.open': 'Open in Blocks',
+  'videos.openOne': 'Open in Blocks: {name}',
+  'videos.opening': 'Opening…',
+  'videos.didNotCome': 'The program did not come. Is the internet on? Then try again.',
+  'videos.build': 'Build it as in the video',
+  'videos.leftWheel': 'left wheel',
+  'videos.rightWheel': 'right wheel',
+  'blocks.fromVideo':
+    'From the video: “{name}”. Open it here? Undo brings back the program open now.',
+  'blocks.openedFromVideo':
+    'Opened “{name}”. Build it as in the video, connect the hub, then press Run.',
+  // --- end of the videos' programs ---
   // --- Step 2d: the rest of the Learn pages (ADR 0029) ---------------------------------------
   'learn2d.stars': '{count} of 3 stars, {label}',
   'learn2d.starsBest': 'your best',
@@ -3174,6 +3204,8 @@ export const EN = {
   'learners.title': 'Who is learning?',
   'learners.about': 'Each learner has their own stars and programs on this computer.',
   'learners.unnamed': 'Learner {n}',
+  // Beside a level's number, when two or more learn on this computer.
+  'learners.now': 'Learning now: {name}',
   'learners.this': 'this learner',
   'learners.add': 'Add a learner',
   'learners.newName': 'The new learner’s name',
@@ -3489,6 +3521,121 @@ export const EN = {
   'race.inWords': 'In words',
   'race.beforehand': 'MatPilot wrote the AI’s plan beforehand. No AI is running here.',
   // --- end of the race ---
+  // --- "Too hot! Too cold!" (project 10): the answer comes late ---------------------------------
+  'askAi.idea.too-hot-too-cold':
+    'When the answer comes late, you change a little, wait until you see what it did, and only then change again, as you turn the shower tap a bit and wait for the water.',
+  'idea:wait, then look': 'wait, then look',
+  'learn.projects.trial': 'On trial, without a video yet',
+  // Its goal: the robot comes to a place and settles there.
+  'own.goal.stays': 'Stand still in the {zone} for the last {n} s',
+  'check.stayed': 'The robot came to the {zone} and stayed there.',
+  'check.neverCame': 'The robot never came to the {zone}.',
+  'check.cameAndLeft':
+    'The robot came to the {zone} after {at}, but it did not stay: it must stand still there for the last {n} s.',
+  'check.settledTooLate':
+    'The robot settled in the {zone} too late, after {at}: it must stand still there for the last {n} s.',
+  // --- end of "Too hot! Too cold!" ---
+  // --- Lists (ADR 0041): why a list block stopped the program ---
+  'lists.noItem': 'There is no item {place}: the list has {n}.',
+  'lists.noItemEmpty': 'There is no item {place}: the list is empty.',
+  'lists.nothingToTake': 'There is nothing to take out: the list is empty.',
+  'lists.full': 'The list is full: it holds {n} at most.',
+  'lists.stopped': 'The robot stopped. {why}',
+  // One thing to try, in the panel of every other reason (`why.…` below).
+  'why.list.place.try': 'The first is item 1, the last is item {n}. Ask for one of these.',
+  'why.list.empty.try': 'Put something into the list first.',
+  'why.list.full.try': 'Take something out, or clear the list, before you put more in.',
+  // --- end of the lists ---
+  // --- Why it stopped (src/lib/blocks/why-stopped.ts): the reason, and one thing to try ---
+  'why.both': '{reason} {try}',
+  'why.here': 'It stopped here:',
+  'why.hereTab': 'It stopped here, in {tab}:',
+  'why.hereRobot': 'Robot {who} stopped here:',
+  'why.needs': 'This block needs it:',
+  'why.gone': 'This block is not there any more',
+  'why.onBlocksPage': 'Find this block on the Blocks page.',
+  'why.technical': '{file}, line {line}: {message}',
+  'why.a.Motor': 'a motor',
+  'why.a.ColorSensor': 'a colour sensor',
+  'why.a.UltrasonicSensor': 'a distance sensor',
+  'why.a.ForceSensor': 'a touch sensor',
+  'why.empty': 'The robot stopped because port {port} needs {device}, and there is none.',
+  'why.empty.try': 'Plug {device} into port {port}, then run again.',
+  'why.lost': 'The robot stopped because {device} on port {port} is not plugged in any more.',
+  'why.lostOne':
+    'The robot stopped because something is not plugged in any more. Look at ports {ports}.',
+  'why.lostSome': 'The robot stopped because a motor or a sensor is not plugged in.',
+  'why.lost.try': 'Push the plug in until it clicks, then run again.',
+  'why.zero': 'The robot stopped because a block divides by 0.',
+  'why.zero.try': '10 apples cannot be shared between 0 friends. Divide by another number.',
+  'why.number':
+    'The robot stopped because a block needs a number and got something else, like a word or a colour.',
+  'why.number.try': 'Look at what is inside this block. Put a number there.',
+  'why.nothing': 'The robot stopped because a block uses the last message, and none has come yet.',
+  'why.nothing.try': 'Let the robot wait for a message first.',
+  'why.whole': 'The robot stopped because a block needs a whole number, like 2, not 2.5.',
+  'why.whole.try': 'Take away the dot and what comes after it.',
+  'why.order': 'The robot stopped because a random number was asked for from big to small.',
+  'why.order.try': 'Put the small number first, then the big one: from 1 to 10.',
+  'why.far': 'The robot stopped because this move is too long, or too slow to ever end.',
+  'why.far.try': 'Use a smaller number for how far, or a higher speed.',
+  'why.letters': 'The robot stopped because the hub’s lights cannot show one of these letters.',
+  'why.letters.try': 'Use the letters A to Z, numbers, and signs like ! and ?.',
+  'why.long': 'The robot stopped because the message is too long to send.',
+  'why.long.try': 'Send one short word.',
+  'why.carry': 'The robot stopped because a message can only be a word or a number.',
+  'why.carry.try': 'Send a word or a number.',
+  'why.memory': 'The robot stopped because its memory is full.',
+  'why.memory.try': 'Does a word get longer and longer in a loop? Keep it short.',
+  'why.itself': 'The robot stopped because a block of your own runs itself, again and again.',
+  'why.itself.try': 'Take it out of its own blocks. To do something again, use a loop.',
+  'why.big': 'The robot stopped because a number got too big for the hub.',
+  'why.big.try': 'Does a number grow and grow in a loop? Set it back to 0 sometimes.',
+  // --- end of why it stopped ---
+  // --- the hub's face beside a run (src/components/HubFace.tsx) ---
+  'hubface.label': 'The hub’s lights and button now',
+  'hubface.labelOf': 'Robot {name}’s hub: its lights and button now',
+  // --- end of the hub's face ---
+
+  // --- Read to me (ADR 0043): the loudspeaker beside a level's goal, hints and result ---
+  'read.goal': 'Read the goal to me',
+  'read.hint': 'Read hint {n} to me',
+  'read.result': 'Read to me how it went',
+  'read.failed': 'The voice did not speak. Press again.',
+  'read.why.noSpeech': 'This browser cannot read aloud.',
+  'read.why.noVoice':
+    'This device has no voice for this language yet. A grown-up can add one in the device’s settings.',
+  'read.why.onlyRemote':
+    'The voices here for this language are made on the internet. MatPilot reads only with a voice on this device.',
+  'read.why.notSaid':
+    'This browser does not say if its voices stay on this device. So MatPilot does not use them.',
+  // --- end of Read to me ---
+  // --- Share: a program as a link and a QR code (ADR 0042; src/lib/share/, ShareDialog.tsx) ---
+  'share.button': 'Share',
+  'share.title': 'Share “{name}”',
+  'share.buttonTitle': 'Share this program: a link and a QR code',
+  'share.nothing': 'Nothing to share yet: add a block first',
+  'share.making': 'Making the link…',
+  'share.copy': 'Copy link',
+  'share.copied': 'Copied. Paste it into a message.',
+  'share.copyFailed': 'Copying did not work here. The link is selected: copy it yourself.',
+  'share.theLink': 'The link',
+  'share.qr': 'QR code of the link to “{name}”',
+  'share.holds':
+    'The link itself holds the program: its name, blocks and robot. Nothing is uploaded.',
+  'share.anybody': 'Anybody with the link can see the program.',
+  'share.tooBigQr': 'This program is too big for a QR code: use the link.',
+  'share.tooBigLink': 'This program is too big for a link: save it as a file.',
+  'share.saveFile': 'Save it as a file',
+  'share.oldBrowserMake': 'This browser is too old to make a link: save the program as a file.',
+  'share.offer': 'From a link: “{name}”. Open it here? Undo brings back the program open now.',
+  'share.broken': 'This link is damaged, or part of it is missing. Ask for it again.',
+  'share.tooBigOpen': 'This link holds more than a MatPilot program can, so it was not opened.',
+  'share.notOpened':
+    'The blocks in this link could not be opened. They may be damaged, or made by a newer MatPilot: reload the page, then open the link again.',
+  'share.oldBrowserOpen':
+    'This browser is too old to open a program from a link. Update it, or ask for the program as a file.',
+  // --- end of Share ---
 } as const;
 
 /** A key of the words' tables. */

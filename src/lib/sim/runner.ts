@@ -22,9 +22,11 @@ import {
 } from './engine';
 import { place } from '../geometry/rect';
 import { drawDrift, type DriftInput, type DriftModel } from './drift';
+import { HubLightsRecorder, type HubLights } from './hub-lights';
 import { RunOutput, shorten } from './output';
 import { PYBRICKS_FILES, STEPS_MODULE, simModule } from './pybricks';
 import { isStepMarkerLine } from '../blocks/steps';
+import { listMistake } from '../blocks/list-mistakes';
 import {
   MovableObjects,
   movable,
@@ -216,9 +218,19 @@ const MAX_NAMES = 100;
 export interface SimResult {
   readonly frames: readonly Frame[];
   readonly events: readonly SimEvent[];
-  /** Only when it is true: `events` leaves out some of what the run printed or did (./output.ts). */
+  /**
+   * Only when it is true: `events` or `hub` leaves out some of what the run printed or did
+   * (./output.ts).
+   */
   readonly outputCut?: boolean;
+  /** Only when the program used them: the hub's 5 × 5 lights and its button (./hub-lights.ts). */
+  readonly hub?: HubLights;
   readonly end: SimEnd;
+  /**
+   * When it ended with an error: the program's lines the error came through, the outermost first
+   * (at most MAX_TRACE), from which the page finds the block that stopped it.
+   */
+  readonly trace?: readonly TraceLine[];
   /** Virtual time when it ended, ms. */
   readonly timeMs: number;
   /** Each `multitask` the program ran, its first MAX_TASK_GROUPS (ADR 0025): the timeline. */
@@ -280,7 +292,13 @@ export type LoadMicroPython = (
   pyimport(name: string): unknown;
 }>;
 
-/** The Python error's last file and line, and its message, from a traceback. */
+/** The simulation's own Python (./pybricks.ts), which stands for the hub's firmware. */
+const NOT_THE_PROGRAM = /^\/?(?:pybricks\/|_)/;
+
+/**
+ * The last file and line of the program in a Python error's traceback, and its message: the line of
+ * the block that failed, not of the simulated `pybricks` it called.
+ */
 export function readTraceback(text: string): {
   message: string;
   file: string | null;
@@ -292,12 +310,46 @@ export function readTraceback(text: string): {
   let line: number | null = null;
   for (const each of lines) {
     const match = /File "([^"]+)", line (\d+)/.exec(each);
-    if (match) {
+    if (match && !NOT_THE_PROGRAM.test(match[1]!)) {
       file = match[1] === '<stdin>' ? 'main.py' : match[1]!.replace(/^\//, '');
       line = Number(match[2]);
     }
   }
   return { message, file, line };
+}
+
+/** A line of the program that a Python error came through. */
+export interface TraceLine {
+  /** The file, by its name in the program, and the 1-based line. */
+  readonly file: string;
+  readonly line: number;
+  /** The line's Python, without its indent; empty when the file is not known. */
+  readonly code: string;
+}
+
+/** The most lines kept of a traceback: a block of your own that calls itself makes hundreds. */
+export const MAX_TRACE = 20;
+
+/**
+ * Every line of the program a Python error came through, the outermost first, from its traceback
+ * (the last MAX_TRACE, nearest the error): the lines of `files`, never those of the simulated
+ * `pybricks`. ../blocks/why-stopped.ts finds the block that stopped the program from them.
+ */
+export function traceLines(
+  text: string,
+  files: readonly { readonly name: string; readonly code: string }[],
+): TraceLine[] {
+  const lines: TraceLine[] = [];
+  for (const each of text.split('\n')) {
+    // A frame's own line, never a text of the program's quoted in the error's message.
+    const match = /^\s+File "([^"]+)", line (\d+)/.exec(each);
+    if (!match || NOT_THE_PROGRAM.test(match[1]!)) continue;
+    const name = match[1] === '<stdin>' ? 'main.py' : match[1]!.replace(/^\//, '');
+    const file = files.find((one) => one.name === name);
+    const line = Number(match[2]);
+    if (file) lines.push({ file: name, line, code: file.code.split('\n')[line - 1]?.trim() ?? '' });
+  }
+  return lines.slice(-MAX_TRACE);
 }
 
 /**
@@ -326,6 +378,8 @@ const READ_ONLY_CALLS = new Set([
   'task_event',
   // Only notes a step of the marked copy (ADR 0028); it is no read either (TEAM_READS_PER_ROUND).
   'step',
+  // The hub's lights again, for their picture: `hub_event` beside it is the command.
+  'hub_show',
   'halted',
   'tick',
   'team',
@@ -482,6 +536,7 @@ export async function startProgram(
     drift,
   );
   const output = new RunOutput(() => sim.time);
+  const hubLights = new HubLightsRecorder(() => sim.time);
   const sensors = new Map<string, string>();
   const missing = new Set<string>();
   const sensorsMissing = {
@@ -744,6 +799,7 @@ export async function startProgram(
       return value;
     },
     hub_event: (kind: unknown, text: unknown) => output.hubEvent(String(kind), String(text)),
+    hub_show: (kind: unknown, a: unknown, b: unknown, c: unknown) => hubLights.show(kind, a, b, c),
     // A part of a `multitask` began ('start', the group, its parts' names, race) or ended
     // ('end', the group, the part's place, 'done' or 'cut').
     task_event: (what: unknown, group: unknown, a: unknown, b: unknown) => {
@@ -814,12 +870,29 @@ export async function startProgram(
   }
 
   let end: SimEnd = { reason: 'finished' };
+  let trace: TraceLine[] = [];
+  /** When the program ended by itself, ms; `null` while it runs, and when the simulation stopped it. */
+  let endedAt: number | null = null;
+  const ended = () => {
+    if (!sim.over && unsupported === null) endedAt = sim.time;
+  };
   const failed = (error: unknown) => {
     const text = error instanceof Error ? error.message : String(error);
     const { message, file, line } = readTraceback(text);
-    end = /SystemExit/.test(text)
-      ? { reason: 'finished' }
-      : { reason: 'error', message: shorten(message), file: file && asName(file), line };
+    if (/SystemExit/.test(text)) {
+      // "stop the program" just ends it. A list block that could not do what it was told raises
+      // SystemExit with a sentence that says why (ADR 0041, D4). The line it names is its helper's,
+      // so none is given; the block is found from the lines that called the helper.
+      const why = message.replace(/^SystemExit:\s*/, '');
+      if (!listMistake(why)) {
+        end = { reason: 'finished' };
+        return;
+      }
+      end = { reason: 'error', message: shorten(why), file: null, line: null };
+    } else {
+      end = { reason: 'error', message: shorten(message), file: file && asName(file), line };
+    }
+    trace = traceLines(text, input.files);
   };
   let step: (() => boolean) | null = null;
   return {
@@ -845,6 +918,7 @@ export async function startProgram(
         }
         failed(error);
       }
+      ended();
       return 'ended';
     },
     step: () => {
@@ -853,9 +927,12 @@ export async function startProgram(
       wakes = [];
       commanded = false;
       try {
-        return step() === true;
+        const done = step() === true;
+        if (done) ended();
+        return done;
       } catch (error) {
         failed(error);
+        ended();
         return true;
       } finally {
         waitingFor = commanded || wakes.length === 0 ? null : wakes;
@@ -891,12 +968,15 @@ export async function startProgram(
       else if (sim.over && end.reason !== 'error') end = { reason: 'time' };
       sim.finish();
       pushable?.free();
+      const hub = hubLights.result(endedAt);
       return {
         frames: sim.frames,
         events: output.events,
-        ...(output.cut ? { outputCut: true } : {}),
+        ...(output.cut || hubLights.cut ? { outputCut: true } : {}),
+        ...(hub ? { hub } : {}),
         ...(taskGroups.size > 0 ? { tasks: [...taskGroups.values()] } : {}),
         end,
+        ...(end.reason === 'error' && trace.length > 0 ? { trace } : {}),
         timeMs: sim.time,
         sensorsMissing: [...missing],
         wallContacts: [...sim.wallContacts],

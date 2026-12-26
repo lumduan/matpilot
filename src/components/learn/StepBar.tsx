@@ -12,6 +12,10 @@ import { useWords } from '@/hooks/useLocale';
 export interface StepValueRow {
   readonly label: string;
   readonly value: string;
+  /** The hub's face at that moment, before the words (src/components/HubFace.tsx). */
+  readonly picture?: ReactNode;
+  /** The picture says it all: the words are for a screen reader. */
+  readonly wordsHidden?: boolean;
   /** It changed since the step before: shown in bold. */
   readonly changed?: boolean;
 }
@@ -147,7 +151,10 @@ export function StepValues({
         {values.map((row) => (
           <div key={row.label} className={row.changed ? 'learn-step-changed' : undefined}>
             <dt>{row.label}</dt>
-            <dd>{row.value}</dd>
+            <dd>
+              {row.picture}
+              {row.wordsHidden ? <span className="visually-hidden">{row.value}</span> : row.value}
+            </dd>
           </div>
         ))}
       </dl>

@@ -7,9 +7,13 @@
  * Frames: the model is drawn in millimetres with three.js's +Y up; the ROBOT frame (x forward, y
  * left, z up) goes to three.js as (x, z, −y), a rotation, so nothing is mirrored.
  */
+import { buttonColour } from '../hub/button';
+import { lightShare, LIT_COLOUR, type Lights } from '../hub/lights';
 import type { ObjectPose, Solid } from '../physics/world';
+import type { HubMoment } from '../sim/hub-lights';
 import type { WheelAngles } from '../sim/wheels';
 import { bodyBoxes } from './box-robot';
+import { buttonRing, HUB_BUTTON, isPrimeHub, lightsShape, type FaceShape } from './hub-face';
 import { keepInBox, modelDistances, modelStart, type ModelBox } from './model-camera';
 import { partKey, type Vec3 } from './model';
 import { TURNING_HUB } from './parts';
@@ -213,6 +217,108 @@ export function turnWheels(wheels: readonly WheelGroup[], angles: WheelAngles | 
   for (const { object, side, axis } of wheels) {
     object.quaternion.setFromAxisAngle(axis, ((angles?.[side] ?? 0) * Math.PI) / 180);
   }
+}
+
+/**
+ * Marks the model's SPIKE Prime hub (its `userData.hub`, so a copy keeps it), for its lights: the
+ * first one, when a model has more. The part's group stays where it is when `mergeStill` takes its
+ * shapes out of it, so `hubFace` finds the hub's place by it.
+ */
+export function markHub(root: Object3D, fromStudio: boolean): void {
+  const look = (object: Object3D): boolean => {
+    if (object !== root && isPrimeHub(object.name, fromStudio)) {
+      object.userData.hub = true;
+      return true;
+    }
+    return object.children.some(look);
+  };
+  look(root);
+}
+
+/** The lights of a robot's hub in the 3D view. */
+interface HubFace {
+  readonly show: (at: HubMoment) => void;
+}
+
+/** A light that is off: a little darker than the white of the hub, as seen through its plastic. */
+const OFF_LIGHT = { colour: 0x1c2733, opacity: 0.1 } as const;
+
+/**
+ * The 25 lights and the button's ring on a model's hub (`markHub`), laid just over the hub's own
+ * plastic; `null` when the model has no hub, or stands it on its head, where nobody sees them.
+ * They are a part of the hub's group, so they go where the hub goes, and what covers the hub covers
+ * them. A lit light keeps its colour in the shade, as a lamp does.
+ */
+export function hubFace(THREE: Three, model: Object3D): HubFace | null {
+  let hub: Object3D | null = null;
+  model.traverse((object) => {
+    if (object.userData.hub) hub ??= object;
+  });
+  const place = hub as Object3D | null;
+  if (!place) return null;
+  place.updateWorldMatrix(true, false);
+  // LDraw's up is −Y; three.js's is +Y.
+  const up = new THREE.Vector3(0, -1, 0).transformDirection(place.matrixWorld).y;
+  if (up < -0.5) return null;
+
+  const geometryOf = ({ positions, triangles }: FaceShape) => {
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute([...positions], 3));
+    geometry.setIndex([...triangles]);
+    return geometry;
+  };
+  const material = (options: ConstructorParameters<Three['MeshBasicMaterial']>[0]) =>
+    new THREE.MeshBasicMaterial({
+      ...options,
+      transparent: true,
+      depthWrite: false,
+      // Always in front of the plastic it lies on, however far away the camera is.
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+    });
+  const lights = geometryOf(lightsShape());
+  const colours = new THREE.Float32BufferAttribute(25 * 4 * 4, 4);
+  lights.setAttribute('color', colours);
+  const lit = new THREE.Color(LIT_COLOUR);
+  const off = new THREE.Color(OFF_LIGHT.colour);
+  place.add(new THREE.Mesh(lights, material({ vertexColors: true })));
+  // The ring itself, and its glow on the plastic round it: the ring alone is 0.8 mm wide.
+  const ringMaterial = material({});
+  const glowMaterial = material({ opacity: 0.45 });
+  const ring = new THREE.Mesh(
+    geometryOf(buttonRing(HUB_BUTTON.inner, HUB_BUTTON.outer)),
+    ringMaterial,
+  );
+  const glow = new THREE.Mesh(
+    geometryOf(buttonRing(HUB_BUTTON.inner - 4, HUB_BUTTON.outer + 6)),
+    glowMaterial,
+  );
+  place.add(glow, ring);
+
+  let shown: Lights | null = null;
+  return {
+    show: ({ lights: now, button }) => {
+      if (now !== shown) {
+        shown = now;
+        now.forEach((percent, index) => {
+          const share = lightShare(percent);
+          const colour = percent > 0 ? lit : off;
+          const opacity = percent > 0 ? share : OFF_LIGHT.opacity;
+          for (let corner = index * 4; corner < index * 4 + 4; corner += 1) {
+            colours.setXYZW(corner, colour.r, colour.g, colour.b, opacity);
+          }
+        });
+        colours.needsUpdate = true;
+      }
+      const colour = buttonColour(button);
+      ring.visible = glow.visible = colour !== null;
+      if (colour) {
+        ringMaterial.color.set(colour);
+        glowMaterial.color.set(colour);
+      }
+    },
+  };
 }
 
 /**
@@ -735,6 +841,8 @@ export interface PartnerPose {
   readonly pose: { readonly xMm: number; readonly yMm: number; readonly headingDeg: number };
   readonly parts?: readonly number[] | null;
   readonly wheels?: WheelAngles | null;
+  /** Its hub's lights, when its program used them. */
+  readonly hub?: HubMoment | null;
 }
 
 /** A place a ruler's end snaps to, with its name ("the Green house"). */
@@ -787,6 +895,8 @@ export interface RunView {
     overlays?: readonly number[] | null,
     /** How far the drive wheels have turned (../sim/wheels.ts); as the model has them if absent. */
     wheels?: WheelAngles | null,
+    /** The hub's lights and button (../sim/hub-lights.ts), when the program used them. */
+    hub?: HubMoment | null,
   ) => void;
   /**
    * Turns the ruler on (taps on the mat place its two ends, and `onMeasure` hears what they
@@ -842,10 +952,9 @@ function readRunModel(
       loader.parse(model.packed, resolve, reject),
     );
     const { mergeGeometries } = await import('three/addons/utils/BufferGeometryUtils.js');
-    gatherWheels(THREE, read, model.turning, {
-      fromStudio: isStudioExport(model.packed),
-      keep: moving,
-    });
+    const fromStudio = isStudioExport(model.packed);
+    gatherWheels(THREE, read, model.turning, { fromStudio, keep: moving });
+    markHub(read, fromStudio);
     mergeStill(THREE, mergeGeometries, read, moving);
     return read;
   })();
@@ -1474,8 +1583,31 @@ export async function createRunView(
     return { xMm: five(xMm), yMm: five(yMm), label: null };
   };
   let pressed: { x: number; y: number } | null = null;
+  /** The view as the first finger came down on it, for a touch the page takes to scroll. */
+  let held: { position: Vec3; target: Vec3; moved: boolean } | null = null;
   const onDown = (event: PointerEvent) => {
     pressed = { x: event.clientX, y: event.clientY };
+    if (!event.isPrimary) return;
+    const { position } = camera;
+    const { target } = controls;
+    held = {
+      position: [position.x, position.y, position.z],
+      target: [target.x, target.y, target.z],
+      moved,
+    };
+  };
+  // On a phone a swipe up or down on a level's view scrolls the page (`touch-action: pan-y`,
+  // globals.css). The browser tells that by a cancel, after the controls had the swipe's first
+  // move, which tilted the view by up to 40 degrees: the view goes back to where it was.
+  const onCancel = () => {
+    pressed = null;
+    if (!held) return;
+    camera.position.set(...held.position);
+    controls.target.set(...held.target);
+    controls.update();
+    moved = held.moved;
+    held = null;
+    render();
   };
   const onUp = (event: PointerEvent) => {
     const from = pressed;
@@ -1504,9 +1636,18 @@ export async function createRunView(
   };
   canvas.addEventListener('pointerdown', onDown);
   canvas.addEventListener('pointerup', onUp);
+  canvas.addEventListener('pointercancel', onCancel);
+
+  /** Each robot's hub, given its lights the first time a program lights them. */
+  const faces = new Map<(typeof team)[number], HubFace | null>();
+  const lightHub = (member: (typeof team)[number], at: HubMoment | null | undefined) => {
+    if (!at || !member.model) return;
+    if (!faces.has(member)) faces.set(member, hubFace(THREE, member.model));
+    faces.get(member)?.show(at);
+  };
 
   return {
-    show: (pose, objects, parts, partners, ghostPose, shown, wheels) => {
+    show: (pose, objects, parts, partners, ghostPose, shown, wheels, hub) => {
       overlays.forEach((mesh, i) => {
         const share = Math.max(0, Math.min(1, shown?.[i] ?? 0));
         mesh.visible = share > 0;
@@ -1534,10 +1675,12 @@ export async function createRunView(
         );
       }
       turnWheels(main.wheels, wheels ?? null);
+      lightHub(main, hub);
       partners?.forEach((partner, i) => {
         const other = team[i + 1];
         if (!other) return;
         turnWheels(other.wheels, partner.wheels ?? null);
+        lightHub(other, partner.hub);
         if (other.model && partner.parts && moving.length > 0) {
           turnSubmodels(
             THREE,
@@ -1585,6 +1728,7 @@ export async function createRunView(
     dispose: () => {
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointerup', onUp);
+      canvas.removeEventListener('pointercancel', onCancel);
       layer.remove();
       observer.disconnect();
       controls.dispose();

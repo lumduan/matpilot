@@ -8,6 +8,7 @@ import * as Blockly from 'blockly/core';
 import { Order, pythonGenerator } from 'blockly/python';
 import { LINE_NAMES } from '../robots/line-program';
 import { WALL_NAMES } from '../robots/wall-program';
+import { LISTS } from './names';
 import { PORTS, type PortName } from './pybricks';
 import { SETUP_MODULE } from './tabs';
 
@@ -100,6 +101,12 @@ export const MOTORS = {
   amount: 'motors_amount',
 } as const;
 
+/**
+ * The name "light column … row … at …" defines when a column or a row is not a plain number
+ * (./simple-generator.ts, ADR 0010 amendment of 2026-12-26).
+ */
+export const LIGHTS = { at: 'light_at' } as const;
+
 /** Every Python name the simple blocks may define, so user variables never take one. */
 export const SIMPLE_RESERVED: readonly string[] = [
   ...Object.values(ROBOT),
@@ -111,10 +118,12 @@ export const SIMPLE_RESERVED: readonly string[] = [
   'set_movement_speed',
   'drive_with_steering',
   ...Object.values(MOTORS),
+  ...Object.values(LIGHTS),
   ...Object.values(CONTROLLER),
   ...Object.values(RADIO),
   'BLERadio',
   ...Object.values(NAV),
+  ...Object.values(LISTS),
   'XboxController',
   'drive_with_controller',
   'run_motor_with_controller',
@@ -244,6 +253,8 @@ export interface Needs {
   wall: boolean;
   /** The message blocks use the hub's radio (./messages.ts): Config and Setup make it. */
   radio: boolean;
+  /** Something is added to a list, so Config says how much one holds (./lists.ts). */
+  lists: boolean;
   /**
    * The "Where am I" blocks (./navigator.ts, ADR 0027), by block id: the start blocks, and every
    * navigator block. With any, the navigator runs beside the program (Config, Setup, run_task).
@@ -294,6 +305,7 @@ export function beginNeeds(knownMoves: FunctionMoves | null = null): Needs {
     lineUp: false,
     wall: false,
     radio: false,
+    lists: false,
     navigator: { starts: [], blocks: [] },
     blockProblems: [],
     blockWarnings: [],
@@ -349,17 +361,19 @@ export function usageMark(): UsageMark {
 }
 
 /**
- * The motors (by port), whether the drive base was used, whether it was commanded (started,
- * driven, turned or stopped, not only its settings changed), and the blocks of your own called,
- * by the blocks made since `mark`.
+ * The motors (by port), those of them that were commanded (`motorMoves`: not only read, nor only
+ * given a speed), whether the drive base was used, whether it was commanded (started, driven,
+ * turned or stopped, not only its settings changed), and the blocks of your own called, by the
+ * blocks made since `mark`.
  */
 export function usedSince(mark: UsageMark): {
   readonly motorPorts: readonly PortName[];
+  readonly motorMoves: readonly PortName[];
   readonly robot: boolean;
   readonly robotMoves: boolean;
   readonly calls: readonly string[];
 } {
-  if (!needs) return { motorPorts: [], robot: false, robotMoves: false, calls: [] };
+  if (!needs) return { motorPorts: [], motorMoves: [], robot: false, robotMoves: false, calls: [] };
   const motorPorts = [
     ...new Set(
       needs.portUses
@@ -368,8 +382,11 @@ export function usedSince(mark: UsageMark): {
         .map((use) => use.port),
     ),
   ];
+  const commanded = new Set(needs.commands.slice(mark.commands));
+  commanded.delete(ROBOT.robot);
   return {
     motorPorts,
+    motorMoves: [...commanded] as PortName[],
     robot: needs.robotUses.length > mark.robot,
     robotMoves: needs.robotMoves.length > mark.robotMoves,
     calls: [...new Set(needs.calls.slice(mark.calls))],
@@ -459,6 +476,11 @@ export function radioName(): string {
   need('pybricks.messaging', 'BLERadio');
   if (needs) needs.radio = true;
   return RADIO.radio;
+}
+
+/** Something is added to a list: Config says the most a list holds (./lists.ts). */
+export function needListMax(): void {
+  if (needs) needs.lists = true;
 }
 
 export function timerName(): string {

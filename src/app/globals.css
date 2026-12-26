@@ -48,6 +48,8 @@
   --code-locked: rgba(128, 128, 128, 0.12);
   /* A line the AI helper points at (ADR 0015). */
   --code-mark: rgba(255, 196, 0, 0.3);
+  --band-bar-share: 100%;
+  --band-fill-share: 10%;
 
   /* Plot series, fixed order (dataviz reference palette, validated on #ffffff: CVD ΔE 9.1). */
   --series-1: #2a78d6;
@@ -112,6 +114,8 @@
   --code-selection: rgba(91, 155, 240, 0.3);
   --code-locked: rgba(255, 255, 255, 0.05);
   --code-mark: rgba(255, 213, 0, 0.2);
+  --band-bar-share: 60%;
+  --band-fill-share: 14%;
 
   /* Dark steps of the same hues, validated on #1a1f25 (CVD ΔE 8.4, all ≥ 3:1). */
   --series-1: #3987e5;
@@ -167,6 +171,8 @@
     --code-selection: rgba(91, 155, 240, 0.3);
     --code-locked: rgba(255, 255, 255, 0.05);
     --code-mark: rgba(255, 213, 0, 0.2);
+    --band-bar-share: 60%;
+    --band-fill-share: 14%;
 
     /* Dark steps of the same hues, validated on #1a1f25 (CVD ΔE 8.4, all ≥ 3:1). */
     --series-1: #3987e5;
@@ -341,10 +347,12 @@ code {
 /* A link that looks like a button keeps one box when its words wrap, as a <button> does: an <a>
    is inline, so its background broke in two across the lines ("Next: 14-2 Wait for the slower
    one" in a narrow result box). :where() keeps this as weak as .button, so the rules below that
-   set a button's display still win. */
+   set a button's display still win. No underline either, as on the home page's: in Thai it ran
+   through the vowels under the letters of Learn's own Start. */
 :where(a).button {
   display: inline-block;
   max-width: 100%;
+  text-decoration: none;
 }
 
 .button:hover:not(:disabled, [aria-disabled='true']) {
@@ -612,13 +620,50 @@ code {
   font-size: 0.8rem;
   position: sticky;
   left: 0;
+  z-index: 1;
   background: var(--bg);
+}
+
+/* The lines the selected block made (ADR 0045), in the block's own colour (--band, set by
+   CodeView): a soft band behind the text, a bar at the left edge that stays there when the
+   Python is scrolled sideways, and their numbers in bold, so it is not said by colour alone.
+   src/lib/blocks/block-band.test.ts works out the contrast of every block colour. */
+.code-view {
+  --band: var(--accent);
+  --band-bar: color-mix(in srgb, var(--band) var(--band-bar-share), white);
+  --band-fill: color-mix(in srgb, var(--band-bar) var(--band-fill-share), var(--bg));
+}
+
+.code-view .code-gutter .code-gutter-band {
+  margin: 0 -0.5rem;
+  padding: 0 0.5rem 0 calc(0.5rem - 5px);
+  border-left: 5px solid var(--band-bar);
+  background: var(--band-fill);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.code-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: -1;
+  background: var(--band-fill);
+  pointer-events: none;
+}
+
+/* The line the keyboard is on: ↑ and ↓ move it, Enter goes to its block. */
+.code-view .code-gutter .code-gutter-at {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
 }
 
 .code-text {
   position: relative;
+  /* As wide as its longest line, so a mark behind a line is too; and a band behind the text. */
+  z-index: 0;
   flex: 1;
-  min-width: 0;
+  min-width: max-content;
   margin: 0;
   padding: 0.6rem 0.5rem;
   font-family: var(--font-mono);
@@ -1723,6 +1768,11 @@ code {
   border-top: 1px solid var(--border);
 }
 
+/* Why it stopped is read whole: the picture, the reason, the block and what to try. */
+.studio-problems:has(.why-stopped) {
+  max-height: min(17rem, 45vh);
+}
+
 .studio-problems .notice {
   margin-top: 0.4rem;
   padding: 0.4rem 0.75rem;
@@ -2817,6 +2867,76 @@ code {
   word-break: break-word;
 }
 
+/* Why a program stopped: a picture, the reason, the block, one thing to try, and small below it
+   Python's own words (src/components/WhyStopped.tsx). */
+.why-stopped {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.25rem 0.8rem;
+  align-items: start;
+}
+
+.learn-result .why-stopped + ul {
+  margin-top: 0.6rem;
+}
+
+.why-picture {
+  width: 3.5rem;
+  height: 2.5rem;
+  margin-top: 0.1rem;
+}
+
+.why-stopped .why-words > p {
+  margin: 0 0 0.3rem;
+}
+
+.why-stopped .why-words > p:last-child {
+  margin-bottom: 0;
+}
+
+.why-reason {
+  font-weight: 700;
+}
+
+/* The block it stopped at, as a thing to press. */
+.why-block {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.15rem 0.55rem;
+  border: 1.5px solid currentColor;
+  border-radius: 0.45rem;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+button.why-block {
+  min-height: 2.25rem;
+  cursor: pointer;
+}
+
+button.why-block:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+button.why-block:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.why-hint {
+  font-size: 0.9rem;
+}
+
+.why-stopped .why-technical {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
 /* Hub details */
 
 .hub-info {
@@ -3430,6 +3550,58 @@ code {
   color: var(--surface);
   box-shadow: 0 6px 24px rgb(0 0 0 / 0.25);
   font-size: 0.9rem;
+}
+
+/*
+ * The window that asks for a block's number or word on a phone or a tablet
+ * (src/lib/blocks/value-dialog.ts), and Blockly's other small windows: a finger's sizes, the
+ * site's colours, type of 16 px or more (an iPhone zooms the page in for less), and near the top,
+ * for the phone's keyboard covers the lower half of the window.
+ */
+dialog.blocklyDialog {
+  width: min(22rem, calc(100vw - 2rem));
+  margin-top: 10dvh;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.blocklyDialog .blocklyDialogInput {
+  min-width: 0;
+  min-height: 3rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.blocklyDialog .blocklyDialogButtonRow {
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.blocklyDialog .blocklyDialogButtonRow button {
+  min-width: 5.5rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.blocklyDialog .blocklyDialogButtonRow .blocklyDialogConfirmButton {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
 }
 
 /* The scenes' parts (src/lib/blocks/help/draw.ts), in the theme's colours. */
@@ -4502,6 +4674,111 @@ code {
   font-size: 0.78rem;
 }
 
+/*
+ * The robot's hub as a run shows it (src/components/HubFace.tsx): in a corner of the run's view, in
+ * the values of a step and in the list of what a program showed. It only shows, so a tap or a drag
+ * goes to the view under it.
+ */
+.hub-face-body {
+  fill: var(--surface);
+  stroke: var(--border);
+  stroke-width: 2;
+}
+
+.hub-face-light {
+  fill: var(--muted);
+  opacity: 0.18;
+}
+
+.hub-face-button {
+  fill: var(--muted);
+  stroke: var(--border);
+  stroke-width: 1.5;
+}
+
+.hub-faces {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  z-index: 2;
+  display: grid;
+  justify-items: end;
+  gap: 0.3rem;
+  pointer-events: none;
+}
+
+.hub-faces-row {
+  display: flex;
+  gap: 0.4rem;
+  align-items: flex-end;
+}
+
+.hub-faces-one {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+}
+
+.hub-faces .hub-face {
+  display: block;
+  width: 3.5rem;
+  height: 5.25rem;
+  filter: drop-shadow(0 1px 3px rgb(0 0 0 / 30%));
+}
+
+.hub-faces-name,
+.hub-faces-ended {
+  padding: 0.05rem 0.45rem;
+  border-radius: 0.4rem;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+/* A team's robots: the blue ring on the mat is A's, the orange one B's. */
+.hub-faces-name {
+  color: #fff;
+  font-weight: 700;
+}
+
+.hub-faces-one[data-robot='A'] .hub-faces-name {
+  background: #1f6feb;
+}
+
+.hub-faces-one[data-robot='B'] .hub-faces-name {
+  background: #c2410c;
+}
+
+/* The Mats page's playback bar lies over the bottom of the view. */
+.mats-stage:has(.mat-playback) .hub-faces {
+  bottom: 3.6rem;
+}
+
+/* A small picture of a run (Watch how to pass) has a small hub. */
+.learn-watch-view .hub-faces {
+  right: 0.35rem;
+  bottom: 0.35rem;
+}
+
+.learn-watch-view .hub-faces .hub-face {
+  width: 2.4rem;
+  height: 3.6rem;
+}
+
+.hub-face-row {
+  width: 3rem;
+  height: 4.5rem;
+  margin-right: 0.5rem;
+  vertical-align: middle;
+}
+
+.hub-face-line {
+  width: 2.1rem;
+  height: 2.1rem;
+  vertical-align: middle;
+}
+
 .mat-pushed rect,
 .mat-pushed circle {
   fill: rgb(37 99 235 / 45%);
@@ -4621,6 +4898,8 @@ code {
 }
 
 .run-output ol {
+  /* Its words for a screen reader only (.visually-hidden) scroll with it, not with the page. */
+  position: relative;
   max-height: 14rem;
   overflow-y: auto;
   margin: 0.4rem 0 0;
@@ -5880,6 +6159,13 @@ code {
   max-width: 42rem;
 }
 
+/* The line for the grown-up beside the child: there to be read, never pressing. */
+.home-parents {
+  max-width: 42rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
 .doc-actions {
   display: flex;
   flex-wrap: wrap;
@@ -6893,6 +7179,26 @@ code {
   margin: 0 0 0.6rem;
 }
 
+/*
+ * On a phone, Start (or Carry on) right under the title (LearnMap). Its room is there before the
+ * learner's progress is read, and before the page wakes up as one column, so nothing moves.
+ */
+@media (max-width: 899px) {
+  .learn-go {
+    min-height: 3rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .learn-go .button {
+    padding: 0.65rem 1.6rem;
+    font-size: 1.1rem;
+  }
+
+  .learn-intro:not([data-columns='1']) h2 {
+    margin-bottom: 4rem;
+  }
+}
+
 .learn-unit-row {
   padding: 0.8rem 1rem;
   background: var(--surface);
@@ -7624,6 +7930,35 @@ code {
   color: var(--accent);
 }
 
+/* A level's number and title, and who is learning at the row's end (two or more learners). */
+.learn-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.learn-title-row h1 {
+  flex: 1;
+  min-width: 0;
+}
+
+.learn-who {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.3rem;
+  max-width: 40%;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.learn-who-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .learn-story,
 .learn-real-mat {
   padding: 0 0.7rem;
@@ -7766,6 +8101,75 @@ code {
   border-radius: 0.4rem;
   background: var(--surface);
   font-size: 1.05rem;
+}
+
+/*
+ * Read to me (src/components/ReadAloud.tsx, ADR 0043): the loudspeaker at the end of a text's
+ * first line. 44 px to press, partly over the box's own padding so that a text of one line stays
+ * a low box, and one size in every state, so the text beside it never moves. Why it is off, when
+ * asked, hangs under it, over what follows and no wider than the box.
+ */
+.read-aloud-beside {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.read-aloud-beside > p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+.read-aloud {
+  flex: none;
+  margin: -0.5rem -0.45rem -0.5rem 0;
+}
+
+/* A hint's box has less padding to lend. */
+.learn-hint .read-aloud {
+  margin: -0.25rem -0.4rem -0.25rem 0;
+}
+
+.read-aloud-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 1.2rem;
+}
+
+.read-aloud-button[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.read-aloud-note {
+  position: absolute;
+  top: calc(100% + 0.2rem);
+  right: 0;
+  z-index: 6;
+  width: max-content;
+  max-width: min(20rem, 100%);
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 18%);
+}
+
+.learn-result-head {
+  margin-bottom: 0.5rem;
+}
+
+.learn-result .learn-result-head > p {
+  margin: 0;
 }
 
 /*
@@ -7944,6 +8348,126 @@ code {
   padding: 0.4rem 0.6rem;
   border-radius: 0.4rem;
   background: var(--surface);
+}
+
+/*
+ * Share (src/components/blocks/ShareDialog.tsx, ADR 0042): the QR code as big as the window
+ * allows, since a class points its tablets at it; beside it, or under it in a narrow window, one
+ * button and two sentences. The code is dark on white in both themes, as readers expect.
+ */
+.dialog:has(.share-code) {
+  width: min(64rem, calc(100vw - 1.5rem));
+}
+
+.dialog:has(.share) .dialog-header .icon-button,
+.dialog:has(.share-refused) .dialog-header .icon-button {
+  width: 44px;
+  height: 44px;
+}
+
+.dialog:has(.share) .dialog-header h2 {
+  overflow-wrap: anywhere;
+}
+
+.share {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin-top: 0.6rem;
+}
+
+.share-code {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  /* The dialog's header, padding and margin above and below. */
+  width: min(100%, calc(100dvh - 8.5rem));
+  aspect-ratio: 1;
+  margin-inline: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  overflow: hidden;
+}
+
+.share-code svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.share-code p,
+.share-no-code {
+  margin: 0;
+  color: var(--muted);
+}
+
+.share-refused {
+  display: grid;
+  justify-items: start;
+  gap: 0.9rem;
+}
+
+/* The two answers to "Open it here?", side by side: a finger presses them on a class's tablets. */
+.notice-actions > .share-answer {
+  display: inline-flex;
+  flex: none;
+  gap: 0.5rem;
+}
+
+.share-answer .button {
+  min-height: 44px;
+  padding-inline: 0.9rem;
+}
+
+.share-words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.share-words p {
+  margin: 0;
+}
+
+.share-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+}
+
+.share-said {
+  min-height: 1.5em;
+  font-weight: 600;
+  color: var(--ok-text);
+}
+
+.share-said-refused {
+  color: var(--warn-text);
+}
+
+/* One line of the link, for a browser that will not copy it by itself. */
+.share-link {
+  height: 44px;
+  overflow: hidden;
+  resize: none;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+@media (min-width: 48rem) {
+  .share:has(.share-code) {
+    grid-template-columns: minmax(0, auto) minmax(15rem, 1fr);
+    align-items: center;
+    gap: 1.4rem;
+  }
+
+  .share-code {
+    width: min(calc(100dvh - 8.5rem), 40rem, calc(100vw - 22rem));
+    margin-inline: 0;
+  }
 }
 
 /*
@@ -8163,6 +8687,11 @@ code {
   animation: learn-banner-in 0.28s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
 
+/* Its words alone: they are said under the goal, and × stays clear of the few there are. */
+.learn-banner:not(:has(.learn-banner-hint)) {
+  padding-inline: 1.4rem 3rem;
+}
+
 .learn-banner-pass {
   background: #15803d;
 }
@@ -8261,6 +8790,11 @@ code {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+}
+
+/* On a level's own sky, which is as light in the dark theme: the light theme's muted colour. */
+.learn-stage .mat-3d-hint {
+  color: #59636e;
 }
 
 /*
@@ -8610,6 +9144,8 @@ code {
 }
 
 .learn-step-values dd {
+  /* As .run-output ol: a picture's words for a screen reader only stay in it. */
+  position: relative;
   margin: 0;
   overflow-wrap: anywhere;
 }
@@ -8669,6 +9205,14 @@ code {
   }
 }
 
+/* A stack a level gives that cannot be changed (`locked`, src/lib/learn/program.ts; project 10's
+   pipe): a dashed edge, so it does not look like the child's own blocks. */
+.learn-workspace g.blocklyNotEditable:not(.blocklyShadow) > .blocklyPath {
+  stroke: #ffffff;
+  stroke-width: 2px;
+  stroke-dasharray: 6 4;
+}
+
 /* The blocks running at the step (ADR 0028): the step's own in amber, other parts' in sky blue,
    the same in light and dark, as the blocks' own colours are; and how many times a block ran. */
 g.mp-step-now > .blocklyPath {
@@ -8681,6 +9225,13 @@ g.mp-step-other > .blocklyPath {
   stroke: #7dd3fc !important;
   stroke-width: 4px !important;
   filter: drop-shadow(0 0 5px #7dd3fc);
+}
+
+/* The block whose lines are marked in the Python, when the focus is not on it (ADR 0045): the
+   selected block has Blockly's own outline. */
+g.mp-python-block > .blocklyPath:not(.blocklyActiveFocus) {
+  stroke: var(--text);
+  stroke-width: 2.5px;
 }
 
 g.mp-step-count rect {
@@ -8764,6 +9315,79 @@ g.mp-step-count text {
   place-items: center;
 }
 
+/*
+ * One under the other (a phone, a tablet held upright), the page scrolls, and the 3D view is where
+ * a thumb swipes: a swipe up or down on it scrolls the page to Run and the blocks, and one that
+ * starts sideways turns the view, as before; two fingers zoom it. The view's frame says
+ * `touch-action: none`, and three.js's OrbitControls writes it on the canvas (so !important): both
+ * kept a child who swiped there at the top of the page (2026-12-26).
+ */
+@media (max-width: 899px) {
+  .learn-stage .mat-view-3d,
+  .learn-stage .mat-3d-canvas {
+    touch-action: pan-y !important;
+  }
+
+  /* Where the page stops when it goes to the robot (LevelPlayer). */
+  .learn-stage {
+    scroll-margin-top: 0.5rem;
+  }
+
+  /* The robot's place is kept while it loads: Run is right under it, and would jump down. */
+  .learn-stage > .learn-loading {
+    display: grid;
+    place-items: center;
+    height: clamp(13rem, 62vw, 22rem);
+    margin: 0;
+    border: 1px solid var(--border);
+    border-radius: 0.6rem;
+  }
+
+  /*
+   * A level as a child needs it on a phone: the goal, the robot, Run and the blocks, then all the
+   * rest (LevelPlayer puts it there on the page itself, once the browser has said how wide it is).
+   * The built page is the wide one: until then the parts that have their place below the blocks
+   * wait, so that nothing at the top moves when the page wakes up.
+   */
+  .learn-body:not([data-columns='1'])
+    :is(
+      .learn-brief
+        > :is(.learn-real-mat, .learn-record, .learn-tape, .learn-hints, .learn-hints ~ *),
+      .learn-stage > .learn-cameras,
+      .learn-stage > .learn-controls > :nth-child(n + 3)
+    ) {
+    display: none;
+  }
+
+  /* Run and the robot back to its start, side by side on the narrowest phone. */
+  .learn-stage > .learn-controls {
+    flex-wrap: nowrap;
+  }
+
+  .learn-stage > .learn-controls > .button {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: 0.6rem;
+  }
+
+  /* "Robot A" on one line: the words beside the two buttons give way. */
+  .learn-team-switch .button {
+    flex: none;
+  }
+}
+
+/* Below the blocks in one column: a row for the program, a row for the view, then the help. */
+.learn-under {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.learn-under > .learn-controls .button {
+  padding: 0.35rem 0.6rem;
+  font-size: 0.9rem;
+}
+
 /* Side by side when there is room: the brief on the left, the stage over the blocks. */
 @media (min-width: 900px) {
   /*
@@ -8789,6 +9413,9 @@ g.mp-step-count text {
   }
 
   .learn-brief {
+    /* What is hidden from the eye in it (Watch how to pass's "Close") scrolls with it too: below
+       the window it made the page itself scroll. */
+    position: relative;
     grid-area: brief;
     overflow-y: auto;
     padding-right: 0.25rem;
@@ -9658,6 +10285,169 @@ a.video-link:focus-visible {
   margin: 0;
   font-size: 0.8rem;
   color: var(--muted);
+}
+
+/*
+ * The Videos page (ADR 0044): seasons, their episodes as cards (one under the other on a phone),
+ * each with its picture, its one idea, its programs to open, and what the bench has on each port.
+ */
+.videos-note {
+  font-size: 0.85rem;
+}
+
+.videos-none {
+  padding: 1.2rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  background: var(--surface);
+}
+
+.videos-none p {
+  margin: 0 0 0.8rem;
+  font-size: 1.1rem;
+}
+
+.videos-season h2 {
+  margin: 0.6rem 0 0.7rem;
+  font-size: 1.25rem;
+}
+
+.videos-season-number {
+  margin-right: 0.3rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.videos-episodes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.videos-episode {
+  overflow: hidden;
+  scroll-margin-top: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  background: var(--surface);
+}
+
+.videos-episode:target {
+  outline: 3px solid var(--accent);
+}
+
+.videos-picture {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.videos-episode-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0.8rem 1rem 1rem;
+}
+
+.videos-episode-body h3,
+.videos-idea,
+.videos-build p {
+  margin: 0;
+}
+
+.videos-number {
+  display: inline-grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  margin-right: 0.25rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 0.95rem;
+}
+
+.videos-not-out {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.videos-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+}
+
+.videos-watch-off {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.videos-programs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: program;
+}
+
+.videos-programs li {
+  display: grid;
+  grid-template-columns: 1.4rem 1fr auto;
+  align-items: center;
+  gap: 0.3rem 0.4rem;
+  padding: 0.4rem 0;
+  border-top: 1px solid var(--border);
+  counter-increment: program;
+}
+
+.videos-programs li::before {
+  content: counter(program);
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.videos-programs .notice {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.videos-build {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  font-size: 0.85rem;
+}
+
+.videos-ports {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.videos-ports li {
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--neutral-border);
+  border-radius: 0.5rem;
+  background: var(--neutral-bg);
+  color: var(--neutral-text);
 }
 
 .learn-optional-note {

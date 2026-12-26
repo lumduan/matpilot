@@ -44,7 +44,9 @@ export default function GrownUpsDocs() {
           Names can travel with files. The name you give for GitHub saves goes with each save (see
           below). A robot made from a LEGO® model keeps the model file, and a model saved by
           BrickLink Studio may name its builder in its “Author” line: the robot’s file and GitHub
-          saves carry it.
+          saves carry it. A <strong>Share</strong> link on the Blocks page holds the program itself,
+          with its name and its robot’s name (not the LEGO model): {PROJECT_NAME} sends it nowhere,
+          and whoever you give it to can see the program.
         </p>
         <p>
           On matpilot.org the site’s files come through Cloudflare, which, like any web host, sees a

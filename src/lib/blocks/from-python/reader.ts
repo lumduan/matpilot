@@ -17,14 +17,23 @@ import { formatMotorSet, type MotorChoice } from '../fields/port';
 import { moreMotorsMark, motorsState as motorsBlock } from '../more-motors';
 import { MATRIX_LEVELS, MATRIX_SIZE, matrixFromLevels } from '../fields/matrix-value';
 import { FUNCTION_BLOCKS } from '../functions';
-import { MOTORS, NAV, RADIO, ROBOT, formatNumber, portDeviceName } from '../generator-context';
+import {
+  LIGHTS,
+  MOTORS,
+  NAV,
+  RADIO,
+  ROBOT,
+  formatNumber,
+  portDeviceName,
+} from '../generator-context';
 import { MESSAGE_BLOCKS } from '../messages';
 import { NAV_BLOCKS } from '../navigator';
+import { LISTS, LIST_BLOCKS } from '../names';
 import { DEVICES, STALL_STRENGTH_DEFAULT, type DeviceType, type PortName } from '../pybricks';
 import { LINE_NAMES, LINE_TARGETS } from '../../robots/line-program';
 import { WALL_NAMES } from '../../robots/wall-program';
 import { SHARED_BLOCKS } from '../shared';
-import { NOTE_OPTIONS } from '../simple-definitions';
+import { NOTE_OPTIONS, SHADOW } from '../simple-definitions';
 import { COLOR_VALUE_BLOCK, MAX_CASES, MIN_CASES, SWITCH_BLOCK, SWITCH_VALUE } from '../switch';
 import { shadowFor, type BlockState } from './shadows';
 import {
@@ -60,6 +69,9 @@ export function blockTypes(block: BlockState | undefined, into = new Set<string>
 }
 /** How a place of "at the same time" is named in a message. */
 const PLACE = `${PART_PREFIX}1`;
+/** What the list blocks write, for a list used in another way. */
+const listNames = (name: string) =>
+  `“${name}” is a list. ${LISTS.add}(${name}, 90) adds to it, ${LISTS.item}(${name}, 1) is its first thing, len(${name}) is how many it has, and ${name}.clear() empties it.`;
 const COLOR_NAMES = 'The colour sensor blocks know Color.RED, YELLOW, GREEN, BLUE, WHITE and NONE.';
 
 /** What one value input holds: a shadow (the toolbox's default), a block over it, or both. */
@@ -81,6 +93,8 @@ export interface ReaderContext {
   readonly devices: ReadonlyMap<string, { readonly id: string; readonly type: DeviceType }>;
   /** The tab's own variables, by Python name. */
   readonly variables: ReadonlyMap<string, string>;
+  /** The tab's lists (../lists.ts), by Python name. */
+  readonly lists: ReadonlyMap<string, string>;
   /** Shared variables, by Python name (also read as `setup.name`). */
   readonly shared: ReadonlyMap<string, string>;
   /** Functions this tab's text defines, by name. */
@@ -91,8 +105,10 @@ export interface ReaderContext {
   readonly mainFunctions: ReadonlySet<string>;
   /** Whether a variable may not take this name: Python's, the program's own, tabs, functions. */
   readonly isReserved: (name: string) => boolean;
-  /** Names the text sets somewhere (`x = ...`), so reading them is fine. */
+  /** Names the text sets somewhere (`x = ...`, `for x in ...`), so reading them is fine. */
   readonly assigned: ReadonlySet<string>;
+  /** Names the text adds something to (`list_add(x, ...)`): lists, new ones too. */
+  readonly added: ReadonlySet<string>;
   /** `type` and `type|FIELD=value,...` of the blocks being replaced. */
   readonly signatures: ReadonlySet<string>;
   /** The `#` comments of the editable parts, in order: each goes to a block's comment. */
@@ -186,6 +202,8 @@ export function fieldOptions(type: string, field: string): readonly string[] {
 
 /** Whether a shadow's field keeps `value` as it is (fields with a range clamp what they get). */
 function keepsValue(type: string, field: string, value: number): boolean {
+  const listed = fieldOptions(type, field);
+  if (listed.length > 0) return listed.includes(String(value));
   scratch ??= new Blockly.Workspace();
   const block = scratch.newBlock(type);
   try {
@@ -204,6 +222,7 @@ const NUMBER_SHADOWS: Record<string, string> = {
   mp_turn_angle: 'ANGLE',
   mp_percent: 'PERCENT',
   mp_steering: 'STEERING',
+  [SHADOW.place]: 'PLACE',
 };
 
 /** The signature of a block state, to compare with the replaced blocks'. */
@@ -258,6 +277,7 @@ const KNOWN_CALLS = [
   'hub.display.text',
   'hub.display.off',
   'hub.display.pixel',
+  LIGHTS.at,
   'hub.speaker.beep',
   'hub.speaker.volume',
   'timer.reset',
@@ -267,6 +287,8 @@ const KNOWN_CALLS = [
   NAV.line,
   NAV.driveTo,
   NAV.face,
+  LISTS.add,
+  LISTS.set,
 ];
 const MOTOR_METHODS = [
   'run',
@@ -318,6 +340,8 @@ export class Reader {
   readonly problems: PythonProblem[] = [];
   /** Variables the text sets that the tab did not have: Python name to new id. */
   readonly newVariables = new Map<string, string>();
+  /** Lists the text adds to that the tab did not have: Python name to new id. */
+  readonly newLists = new Map<string, string>();
   /** The inputs of the function being read, by name. */
   private inputs: ReadonlyMap<string, string> | null = null;
   private loops = 0;
@@ -458,7 +482,9 @@ export class Reader {
     if (shadow && literal !== null) {
       const field = NUMBER_SHADOWS[shadow.type];
       if (field && keepsValue(shadow.type, field, literal)) {
-        return { shadow: { ...shadow, fields: { ...shadow.fields, [field]: literal } } };
+        // A list's value is a text ("3"), a number field's a number.
+        const kept = typeof shadow.fields?.[field] === 'string' ? String(literal) : literal;
+        return { shadow: { ...shadow, fields: { ...shadow.fields, [field]: kept } } };
       }
     }
     const text = this.src.string(node);
@@ -518,6 +544,9 @@ export class Reader {
     const name = this.src.of(node);
     const known = this.ctx.variables.get(name) ?? this.newVariables.get(name);
     if (known) return known;
+    if (this.ctx.lists.has(name) || this.ctx.added.has(name)) {
+      return this.fail(node, listNames(name));
+    }
     if (this.ctx.devices.has(name)) {
       return this.fail(node, `“${name}” is a device. Blocks use it, but cannot change it.`);
     }
@@ -541,6 +570,51 @@ export class Reader {
     const id = newId();
     this.newVariables.set(name, id);
     return id;
+  }
+
+  /**
+   * The id of the tab's list with this Python name; a new one if the text adds to it (`adding`,
+   * or anywhere: the first thing added is what makes a list in Python, as `x = 0` makes a
+   * variable).
+   */
+  private list(node: SyntaxNode, adding = false): string | null {
+    const name = this.src.of(node);
+    const example = `for example ${LISTS.add}(route, 90)`;
+    if (node.name !== 'VariableName')
+      return this.fail(node, `Say which list by its name, ${example}.`);
+    const known = this.ctx.lists.get(name) ?? this.newLists.get(name);
+    if (known && !this.inputs?.has(name)) return known;
+    if (
+      this.inputs?.has(name) ||
+      this.ctx.variables.has(name) ||
+      this.newVariables.has(name) ||
+      this.ctx.shared.has(name)
+    ) {
+      return this.fail(
+        node,
+        `“${name}” holds one thing: it is not a list. Use a list’s name here.`,
+      );
+    }
+    if (this.ctx.devices.has(name) || this.ctx.isReserved(name) || SIMPLE_DEVICE.test(name)) {
+      return this.fail(node, `“${name}” is a name the program uses itself. Choose another name.`);
+    }
+    if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(name)) {
+      return this.fail(node, 'A list’s name starts with a letter, then letters, numbers or _.');
+    }
+    if (!adding && !this.ctx.added.has(name)) {
+      return this.fail(
+        node,
+        `There is no list called “${name}”. Add something to it first: ${LISTS.add}(${name}, 90).`,
+      );
+    }
+    const id = newId();
+    this.newLists.set(name, id);
+    return id;
+  }
+
+  /** Whether a name is one of the tab's lists, or one the text adds to. */
+  private isList(name: string): boolean {
+    return this.ctx.lists.has(name) || this.ctx.added.has(name);
   }
 
   /** A shared variable written `name` or `setup.name`. */
@@ -585,6 +659,9 @@ export class Reader {
       ) {
         return { type: 'mp_hub_tilt', fields: { AXIS: String(axis) } };
       }
+      // route[0], in Python's own way, which counts from 0.
+      const name = this.src.of(object);
+      if (this.isList(name)) return this.fail(node, listNames(name));
     }
     return this.fail(node);
   }
@@ -672,6 +749,39 @@ export class Reader {
               node,
               `The message blocks hear the other robot: radio.observe(${RADIO.hear}).`,
             );
+      case LISTS.item: {
+        // "item … of [list]" (../lists.ts): the first is 1.
+        if (args.length !== 2) {
+          return this.fail(
+            node,
+            `“item … of” writes ${LISTS.item}(route, 1): the list, then the place. The first is 1.`,
+          );
+        }
+        const list = this.list(args[0]!);
+        const place = this.input(args[1]!, LIST_BLOCKS.item, 'PLACE');
+        return list && place
+          ? { type: LIST_BLOCKS.item, fields: { LIST: { id: list } }, inputs: { PLACE: place } }
+          : null;
+      }
+      case 'len': {
+        if (args.length !== 1) {
+          return this.fail(node, '“how many in” writes len(route), with the list in the brackets.');
+        }
+        const list = this.list(args[0]!);
+        return list ? { type: LIST_BLOCKS.count, fields: { LIST: { id: list } } } : null;
+      }
+      case LISTS.takeFirst:
+      case LISTS.takeLast: {
+        if (args.length !== 1) {
+          return this.fail(
+            node,
+            `“take out the …” writes ${dotted}(route), with the list in the brackets.`,
+          );
+        }
+        const list = this.list(args[0]!);
+        const end = dotted === LISTS.takeFirst ? 'FIRST' : 'LAST';
+        return list ? { type: LIST_BLOCKS.take, fields: { END: end, LIST: { id: list } } } : null;
+      }
       case 'timer.time':
         return args.length === 0 ? { type: 'mp_timer' } : this.fail(node);
       case `${ROBOT.robot}.stalled`:
@@ -697,6 +807,7 @@ export class Reader {
       default:
         break;
     }
+    if (path.length === 2 && this.isList(path[0]!)) return this.fail(node, listNames(path[0]!));
     if (path.length === 2 && args.length === 0) {
       const [device, method] = path as [string, string];
       const simple = this.simpleDevice(device);
@@ -1638,6 +1749,13 @@ export class Reader {
     const input = (index: number, type: string, name: string) =>
       this.input(args[index]!, type, name);
 
+    // [list].clear() (../lists.ts), and what the list blocks write for any other method of a list.
+    if (path.length === 2 && this.isList(path[0]!)) {
+      if (path[1] !== 'clear' || !count(0)) return this.fail(expression, listNames(path[0]!));
+      const list = this.list(unwrap(parts(unwrap(call.callee))[0]!));
+      return list ? { type: LIST_BLOCKS.clear, fields: { LIST: { id: list } } } : null;
+    }
+
     switch (dotted) {
       case MOTORS.wait:
         return this.fail(
@@ -1813,17 +1931,44 @@ export class Reader {
         if (!count(3)) return this.fail(expression);
         const row = src.number(args[0]!);
         const column = src.number(args[1]!);
-        const inRange = (value: number | null) =>
-          value !== null && Number.isInteger(value) && value >= 0 && value < MATRIX_SIZE;
+        // The block writes pixel() only for two plain numbers, and light_at() for the rest, which
+        // rounds and checks them: pixel(i, 0, 100) would not be the same program as blocks.
+        if (row === null || column === null) {
+          return this.fail(
+            args[row === null ? 0 : 1]!,
+            `With a variable or a sum, write ${LIGHTS.at}(column, row, brightness): the column comes first, and both count from 1.`,
+          );
+        }
+        const inRange = (value: number) =>
+          Number.isInteger(value) && value >= 0 && value < MATRIX_SIZE;
         if (!inRange(row)) return this.fail(args[0]!, 'The row is a number from 0 (top) to 4.');
         if (!inRange(column))
           return this.fail(args[1]!, 'The column is a number from 0 (left) to 4.');
         const brightness = input(2, 'mp_light_pixel', 'BRIGHTNESS');
+        const place = (value: number): InputState => ({
+          shadow: { type: SHADOW.place, fields: { PLACE: String(value + 1) } },
+        });
         return brightness
           ? {
               type: 'mp_light_pixel',
-              fields: { ROW: String(row! + 1), COLUMN: String(column! + 1) },
-              inputs: { BRIGHTNESS: brightness },
+              inputs: { COLUMN: place(column), ROW: place(row), BRIGHTNESS: brightness },
+            }
+          : null;
+      }
+      case LIGHTS.at: {
+        if (!count(3)) {
+          return this.fail(
+            expression,
+            `“light column … row … at …” writes ${LIGHTS.at}(column, row, brightness): for example ${LIGHTS.at}(3, 1, 100).`,
+          );
+        }
+        const column = input(0, 'mp_light_pixel', 'COLUMN');
+        const row = input(1, 'mp_light_pixel', 'ROW');
+        const brightness = input(2, 'mp_light_pixel', 'BRIGHTNESS');
+        return column && row && brightness
+          ? {
+              type: 'mp_light_pixel',
+              inputs: { COLUMN: column, ROW: row, BRIGHTNESS: brightness },
             }
           : null;
       }
@@ -1906,6 +2051,45 @@ export class Reader {
         const facing = input(0, NAV_BLOCKS.face, 'FACING');
         return facing ? { type: NAV_BLOCKS.face, inputs: { FACING: facing } } : null;
       }
+      case LISTS.add: {
+        // "add … to [list]" (../lists.ts); it makes the list if there is none by that name.
+        if (!count(2)) {
+          return this.fail(
+            expression,
+            `“add … to” writes ${LISTS.add}(route, 90): the list, then the thing to add.`,
+          );
+        }
+        const list = this.list(args[0]!, true);
+        const value = input(1, LIST_BLOCKS.add, 'VALUE');
+        return list && value
+          ? { type: LIST_BLOCKS.add, fields: { LIST: { id: list } }, inputs: { VALUE: value } }
+          : null;
+      }
+      case LISTS.set: {
+        if (!count(3)) {
+          return this.fail(
+            expression,
+            `“set item … of … to …” writes ${LISTS.set}(route, 1, 90): the list, the place, then the thing. The first place is 1.`,
+          );
+        }
+        const list = this.list(args[0]!);
+        const place = input(1, LIST_BLOCKS.set, 'PLACE');
+        const value = input(2, LIST_BLOCKS.set, 'VALUE');
+        return list && place && value
+          ? {
+              type: LIST_BLOCKS.set,
+              fields: { LIST: { id: list } },
+              inputs: { PLACE: place, VALUE: value },
+            }
+          : null;
+      }
+      case LISTS.takeFirst:
+      case LISTS.takeLast:
+      case LISTS.item:
+        return this.fail(
+          expression,
+          `${dotted}(…) gives a thing: keep it in a variable, for example place = ${src.of(expression)}.`,
+        );
       case `${RADIO.radio}.broadcast`: {
         // "send message" (ADR 0026, D3).
         if (!count(1)) return this.fail(expression, 'radio.broadcast(…) sends one word or number.');
@@ -2284,6 +2468,14 @@ export class Reader {
     }
     if (target.name !== 'VariableName')
       return this.fail(target, 'Blocks set a variable by its name: x = 1.');
+    if (unwrap(value).name === 'ArrayExpression') {
+      // route = [] or [90, -90]: a list is made empty by its first block.
+      const name = src.of(target);
+      return this.fail(
+        node,
+        `A list starts empty, and ${LISTS.add}(${name}, 90) puts a thing in it. ${name}.clear() empties it again.`,
+      );
+    }
     const variable = this.variable(target, true);
     const set = this.input(value, 'variables_set', 'VALUE');
     return variable && set
@@ -2485,6 +2677,8 @@ export class Reader {
       return this.fail(node, 'There is no block for for … else.');
     const [, target, , iterable, body] = children;
     const call = iterable ? asCall(this.src, iterable) : null;
+    const each = this.forEach(node, target, iterable, body);
+    if (each !== undefined) return each;
     if (
       !target ||
       target.name !== 'VariableName' ||
@@ -2493,7 +2687,10 @@ export class Reader {
       call.args.positional.length !== 1 ||
       body?.name !== 'Body'
     ) {
-      return this.fail(node, 'Blocks repeat with for count in range(4):.');
+      return this.fail(
+        node,
+        'Blocks repeat with for count in range(4):, or once for each thing in a list with for item in list(route):.',
+      );
     }
     // range(int(x)) when the number of times is not a number in the code.
     let times = call.args.positional[0]!;
@@ -2514,6 +2711,47 @@ export class Reader {
     const block: BlockState = {
       type: 'controls_repeat_ext',
       inputs: { TIMES: count, ...(statement ? { DO: statement } : {}) },
+    };
+    addComment(block, orphans);
+    return block;
+  }
+
+  /**
+   * "for each [item] in [list]" (../lists.ts): `for item in list(route):`, or without `list( )`,
+   * which the block writes so the blocks inside may change the list. `undefined`: another loop.
+   */
+  private forEach(
+    node: SyntaxNode,
+    target: SyntaxNode | undefined,
+    iterable: SyntaxNode | undefined,
+    body: SyntaxNode | undefined,
+  ): BlockState | null | undefined {
+    if (!iterable) return undefined;
+    const call = asCall(this.src, iterable);
+    const copied = call !== null && this.src.dotted(call.callee)?.join('.') === 'list';
+    if (!copied && iterable.name !== 'VariableName') return undefined;
+    if (copied && (call.args.positional.length !== 1 || call.args.keywords.size > 0)) {
+      return this.fail(node, 'Blocks go through a list with for item in list(route):.');
+    }
+    if (target?.name !== 'VariableName' || body?.name !== 'Body') {
+      return this.fail(node, 'Blocks go through a list with for item in list(route):.');
+    }
+    const list = this.list(copied ? unwrap(call.args.positional[0]!) : iterable);
+    const input = this.inputs?.get(this.src.of(target));
+    const item = input
+      ? this.fail(target, `“${this.src.of(target)}” is an input. Use another name for the thing.`)
+      : this.ctx.shared.has(this.src.of(target))
+        ? this.fail(target, `“${this.src.of(target)}” is shared. Use a variable of this tab here.`)
+        : this.variable(target, true);
+    this.loops += 1;
+    const { blocks, orphans } = this.bodyAndOrphans(body);
+    this.loops -= 1;
+    if (!list || !item) return null;
+    const statement = statementInput(blocks);
+    const block: BlockState = {
+      type: LIST_BLOCKS.each,
+      fields: { ITEM: { id: item }, LIST: { id: list } },
+      ...(statement ? { inputs: { DO: statement } } : {}),
     };
     addComment(block, orphans);
     return block;

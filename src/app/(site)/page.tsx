@@ -3,9 +3,11 @@ import { MatPilotApp } from '@/components/MatPilotApp';
 import { BlocksBasics } from '@/components/docs/BlocksBasics';
 import { PybricksCredit } from '@/components/docs/PybricksCredit';
 import { PybricksInstall } from '@/components/docs/PybricksInstall';
+import { Icon } from '@/components/Icon';
 import { LanguageNote } from '@/components/LanguageNote';
 import { Say } from '@/components/Say';
 import { Shot } from '@/components/docs/Shot';
+import { VIDEOS_OUT } from '@/lib/video-programs/out';
 import {
   BlocksIcon,
   BluetoothIcon,
@@ -39,6 +41,27 @@ export default function HomePage() {
             <Say k="home.docs" />
           </Link>
         </p>
+        <p className="home-parents" data-testid="home-parents">
+          <Icon name="person" />{' '}
+          <Say
+            k="home.parents"
+            slots={{
+              link: (
+                <Link href="/docs/grown-ups">
+                  <Say k="docs.page.grownUps.title" />
+                </Link>
+              ),
+            }}
+          />
+        </p>
+        {/* Once an episode of the series is out (ADR 0044 D6). */}
+        {VIDEOS_OUT && (
+          <p>
+            <Link href="/videos" data-testid="home-videos">
+              <Say k="home.videos" />
+            </Link>
+          </p>
+        )}
         <Shot
           name="blocks-page"
           alt="The Blocks page: blocks on the left, their Python on the right."

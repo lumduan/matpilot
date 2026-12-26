@@ -6,6 +6,7 @@
 import { EN } from '../i18n/en';
 import { movedTo } from '../moved';
 import { MATPILOT_VIDEOS, videoHref } from '../videos';
+import { VIDEOS_OUT } from '../video-programs/out';
 import { ALL_LEVELS, PROJECTS, placeNumber, projectHref } from './projects';
 
 /** A step of a made guide; `link` is one of `GUIDE_PAGES`' addresses, or `null`. */
@@ -30,6 +31,8 @@ export const GUIDE_PAGES: readonly GuidePage[] = [
   { href: '/robot', label: 'Robots' },
   { href: '/mats', label: 'Mats' },
   { href: '/learn', label: 'Learn' },
+  // Once an episode is out, as in the top bar (ADR 0044 D6).
+  ...(VIDEOS_OUT ? [{ href: '/videos', label: 'Videos' }] : []),
   { href: '/docs', label: 'Docs: Start here' },
   { href: '/docs/get-started', label: 'Docs: Get started' },
   { href: '/docs/learn', label: 'Docs: Learn' },

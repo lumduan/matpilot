@@ -1468,16 +1468,17 @@ built: project 3's levels", 2026-12-20). **They are open: nothing of project 3 h
 robot yet.** They build on checks 40 to 42 (the gyro's heading, a line crossed at speed, "drive
 to"), which test the navigator itself; these test the project's levels as P3-5 has a child run
 them. They need one SPIKE Prime hub on Pybricks v4.1.3, the claw robot as it is (colour sensors D,
-left, and C, right, looking down: ADR 0022 D5 as amended on 2026-12-23), black tape about 20 mm wide, and a straight way about 2.5 metres long on a
+left, and C, right, looking down: ADR 0022 D5 as amended on 2026-12-23), black tape about 20 mm wide, and a straight way about 1.5 metres long on a
 light floor or white card. Note the browser, the OS and the floor.
 
-70. **The error over 2 metres.** P3-5's set-up: the robot's wheels at a start mark, a strip of tape
-    across the way 1650 mm ahead (x 1800), a paper square 2000 mm ahead (x 2150). P3-3's program
-    through **On the real robot**, with "a line at x = 1800 mm" dragged out: how far from the
+70. **The error over 1 metre.** P3-5's set-up: the robot's wheels at a start mark, a strip of tape
+    across the way 650 mm ahead (x 800), a paper square 1000 mm ahead (x 1150). P3-3's program
+    through **On the real robot**, its 1800 and 2150 changed to 800 and 1150, with "a line at
+    x = 800 mm" dragged out: how far from the
     paper square does the middle of the robot stop, in mm, and which way? Three runs: is the error
     about the same each time (a robot's own a), and is it within the 2 to 3 cm per metre the
     screen's robots 2 and 3 have, or less, as the typical 1 cm per metre would be?
-71. **The landmark.** The same with the line block in: is there an `@nav fix x 1800 …` line in the
+71. **The landmark.** The same with the line block in: is there an `@nav fix x 800 …` line in the
     Monitor for each colour sensor, by about the error check 70 found? Does the robot now stop
     within 30 mm of the paper square (the screen's charging spot), three runs out of three? Put the
     robot down 30 mm behind its mark too: does the line still put it right?

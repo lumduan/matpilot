@@ -56,6 +56,10 @@ const steering = (value: number) => ({
 const percent = (value: number) => ({
   shadow: { type: SHADOW.percent, fields: { PERCENT: value } },
 });
+/** A column or a row of the hub's 5 × 5 lights, 1 to 5. */
+const place = (value: number) => ({
+  shadow: { type: SHADOW.place, fields: { PLACE: String(value) } },
+});
 /**
  * A label, in the blocks' language when its flyout is made (./language.ts); the fixed contents
  * below are put in the language with the toolbox (`localizeToolbox`).
@@ -561,8 +565,7 @@ export const LIGHT_CONTENTS: readonly FlyoutItem[] = [
   block('mp_light_write', { inputs: { TEXT: text('Hello') } }),
   block('mp_light_off'),
   block('mp_light_pixel', {
-    fields: { COLUMN: '3', ROW: '3' },
-    inputs: { BRIGHTNESS: percent(100) },
+    inputs: { COLUMN: place(3), ROW: place(3), BRIGHTNESS: percent(100) },
   }),
   block('mp_light_button', { fields: { COLOR: 'GREEN' } }),
   block('mp_light_button_off'),

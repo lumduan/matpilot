@@ -54,6 +54,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.parse
 import urllib.request
 
 import websocket
@@ -148,6 +149,21 @@ WHEN_PROGRAM = {"tabs": [{"id": "main", "name": "main", "workspace": {"blocks": 
      "inputs": {"CONDITION": {"block": {"type": "mp_sensor_color_is", "fields": {"PORT": "D", "COLOR": "RED"}}}},
      "next": statements({"type": "mp_sound_beep"})},
 ]}}}], "active": "main"}
+# Lists (ADR 0041): a route is a list of turns, driven with "for each".
+def add_to_route(degrees, **more):
+    return {"type": "mp_list_add", **more, "fields": {"LIST": {"id": "v-route"}},
+            "inputs": {"VALUE": {"shadow": {"type": "math_number", "fields": {"NUM": degrees}}}}}
+
+
+LISTS_PROGRAM = {"tabs": [{"id": "main", "name": "main", "workspace": {
+    "blocks": {"languageVersion": 0, "blocks": [{"type": "mp_program", "x": 40, "y": 40, "next": statements(
+        add_to_route(90), add_to_route(-90, id="docs-add"), add_to_route(90),
+        {"type": "mp_list_each", "id": "docs-each", "fields": {"ITEM": {"id": "v-item"}, "LIST": {"id": "v-route"}},
+         "inputs": {"DO": statements(
+             {"type": "mp_move", "fields": {"DIRECTION": "FORWARD", "UNIT": "MM"},
+              "inputs": {"AMOUNT": {"shadow": {"type": "math_number", "fields": {"NUM": 100}}}}},
+             {"type": "mp_move_turn", "inputs": {"ANGLE": {"block": {"type": "variables_get", "fields": {"VAR": {"id": "v-item"}}}}}})}})}]},
+    "variables": [{"name": "route", "id": "v-route", "type": "list"}, {"name": "item", "id": "v-item"}]}}], "active": "main"}
 PATH_PROGRAM = program(
     {"type": "mp_move", "fields": {"DIRECTION": "FORWARD", "UNIT": "MM"}, "inputs": {"AMOUNT": {"shadow": {"type": "math_number", "fields": {"NUM": 400}}}}},
     {"type": "mp_move_turn", "inputs": {"ANGLE": {"shadow": {"type": "mp_turn_angle", "fields": {"ANGLE": -90}}}}},
@@ -268,8 +284,18 @@ class Page:
 BROWSER_WAIT_S = 30
 
 
-def open_page(port):
-    """A new tab in the headless Chromium whose DevTools are on `port`, once it answers."""
+def stay_here(base=""):
+    """A flag for Chromium that keeps every request of its on this computer, but those to the site
+    being checked (`base`): any other name, and any other address, is "not found", so what a check's
+    stand-in for another site misses fails and is not sent."""
+    hosts = dict.fromkeys(["127.0.0.1", "localhost", urllib.parse.urlsplit(base).hostname or "localhost"])
+    return "--host-resolver-rules=" + " , ".join(["MAP * ~NOTFOUND", *(f"EXCLUDE {host}" for host in hosts)])
+
+
+def open_page(port, kind=None):
+    """A new tab in the headless Chromium whose DevTools are on `port`, once it answers. A script
+    with a Page of its own (a subclass that does more) names it as `kind`: it gets a plain Page
+    otherwise."""
     deadline = time.time() + BROWSER_WAIT_S
     while True:
         try:
@@ -279,13 +305,13 @@ def open_page(port):
             if time.time() > deadline:
                 raise RuntimeError(f"Chromium did not answer on port {port} in {BROWSER_WAIT_S} s")
             time.sleep(0.1)
-    return new_page(port)
+    return new_page(port, kind)
 
 
-def new_page(port):
-    """Another tab in the headless Chromium whose DevTools are on `port`."""
+def new_page(port, kind=None):
+    """Another tab in the headless Chromium whose DevTools are on `port`, as a `kind` (open_page)."""
     request = urllib.request.Request(f"http://127.0.0.1:{port}/json/new?about:blank", method="PUT")
-    return Page(json.loads(urllib.request.urlopen(request, timeout=BROWSER_WAIT_S).read())["webSocketDebuggerUrl"])
+    return (kind or Page)(json.loads(urllib.request.urlopen(request, timeout=BROWSER_WAIT_S).read())["webSocketDebuggerUrl"])
 
 
 def stop_browser(browser):
@@ -363,7 +389,9 @@ def open_blocks(page, base, saved=None, python=True, robots=None, robot=None, ke
     """/blocks with only `saved` (a program), `robots` (robots_store()) and the program's `robot`
     (a robot's profile, kept as the program's own copy) kept in the browser, and `keep`'s other
     keys and values."""
-    page.go(f"{base}/blocks")
+    # From a file of the site, not a page: an open Blocks page in Thai would see its language go,
+    # make its blocks again and keep them over the program put there below.
+    page.go(f"{base}/robots.txt")
     page.eval("localStorage.clear()")
     for key, value in (keep or {}).items():
         page.eval(f"localStorage.setItem({json.dumps(key)}, {json.dumps(value)})")
@@ -406,16 +434,19 @@ def blocks_page_picture(page, pictures, base):
     })
 
 
-def blocks_pictures(page, pictures, base):
-    blocks_page_picture(page, pictures, base)
-
-    # The Conditions category open.
+def conditions_picture(page, pictures, base):
+    """The Conditions category open."""
     open_blocks(page, base)
     page.click(by_text(".blocklyToolboxCategoryLabel", "Conditions"))
     page.wait(0.8)
     flyout = page.rect("[...document.querySelectorAll('svg.blocklyFlyout')].find(f => f.getBoundingClientRect().width > 0 && getComputedStyle(f).display !== 'none')")
     toolbox = page.rect("document.querySelector('.blocklyToolbox')")
     pictures.save("blocks-conditions", page, clip=[toolbox[0], toolbox[1], flyout[0] + flyout[2] - toolbox[0], min(HEIGHT - toolbox[1], 640)])
+
+
+def blocks_pictures(page, pictures, base):
+    blocks_page_picture(page, pictures, base)
+    conditions_picture(page, pictures, base)
 
     # A switch on the colour sensor, its ⊕, and its Python: the whole program, and its Python from
     # the line that reads the colour.
@@ -441,6 +472,7 @@ def blocks_pictures(page, pictures, base):
     blocks_port_picture(page, pictures, base)
     tasks_picture(page, pictures, base)
     when_picture(page, pictures, base)
+    lists_picture(page, pictures, base)
     debug_picture(page, pictures, base)
 
 
@@ -573,6 +605,31 @@ def when_picture(page, pictures, base):
         "python": centre(page, python_line("async def when_1"), 0.6, 0.5),
         "run": centre(page, python_line("run_task(multitask"), 0.6, 0.5),
     })
+
+
+def lists_picture(page, pictures, base):
+    """A list (ADR 0041): "add … to route" three times, "for each", and the Python that does it."""
+    # A lower window, so the Python scrolls until the program's own lines are beside its blocks.
+    page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": 620, "deviceScaleFactor": 1, "mobile": False})
+    open_blocks(page, base, LISTS_PROGRAM)
+    scrolled = page.eval(
+        f"(() => {{ const line = {python_line('list_add(route, 90)')}; let box = line.startContainer.parentElement;"
+        " while (box && !(box.scrollHeight > box.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(box).overflowY)))"
+        " box = box.parentElement;"
+        " if (!box) return false;"
+        " box.scrollTop += line.getBoundingClientRect().top - box.getBoundingClientRect().top - 60; return true; })()")
+    if not scrolled:
+        raise RuntimeError("blocks-lists: the Python panel did not scroll")
+    page.wait(0.4)
+    program = page.rect(by_text("svg.blocklySvg .blocklyBlockCanvas text", "when the program starts") + ".closest('g.blocklyDraggable')")
+    python = page.rect(by_testid("python-code"))
+    clip = union(program, [python[0], program[1], python[2], program[3]], pad=12)
+    pictures.save("blocks-lists", page, clip=clip, marks={
+        "add": beside(page, "document.querySelector('g[data-id=\"docs-add\"] .blocklyPath')", "right"),
+        "each": beside(page, "document.querySelector('g[data-id=\"docs-each\"] .blocklyPath')", "right", gap=45),
+        "python": centre(page, python_line("for item in list(route)"), 1.12, 0.5),
+    })
+    page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": HEIGHT, "deviceScaleFactor": 1, "mobile": False})
 
 
 def robots_pictures(page, pictures, base):

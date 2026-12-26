@@ -30,6 +30,10 @@ export interface BlockHelpLabels {
   readonly add: string;
   /** The one-time tip on a touch screen. */
   readonly hint: string;
+  /** The window that asks for a value on a phone or a tablet (../value-dialog.ts). */
+  readonly change: string;
+  readonly ok: string;
+  readonly cancel: string;
 }
 
 /** A language's words for the cards. */
@@ -38,18 +42,23 @@ export interface BlockHelpTexts {
   readonly lang: string;
   /** The card's headings, and the words around it on a touch screen (./sheet.ts). */
   readonly labels: BlockHelpLabels;
-  /** A block type's words, or null when Every block has no entry for it. */
-  readonly of: (type: string) => BlockHelpWords | null;
+  /**
+   * A block type's words, or null when Every block has no entry for it. A type with several
+   * entries ("if", "if … else", "if … else if") has them by place: `entry` 0 is the first.
+   */
+  readonly of: (type: string, entry?: number) => BlockHelpWords | null;
 }
 
-/** Each block type's first entry in Every block (a block in two categories has two). */
-const FIRST = new Map<string, BlockReference>();
-for (const { block } of referenceEntries())
-  if (!FIRST.has(block.type)) FIRST.set(block.type, block);
+/** Each block type's entries in Every block, in the page's order: one, but for "if". */
+const ENTRIES = new Map<string, BlockReference[]>();
+for (const { block } of referenceEntries()) {
+  ENTRIES.set(block.type, [...(ENTRIES.get(block.type) ?? []), block]);
+}
 
-/** A block type's Every block entry, and its id on the page, or null. */
-export function referenceOf(type: string): { block: BlockReference; id: string } | null {
-  const block = FIRST.get(type);
+/** A block type's Every block entry (its first, or the one asked for), and its id on the page. */
+export function referenceOf(type: string, entry = 0): { block: BlockReference; id: string } | null {
+  const entries = ENTRIES.get(type);
+  const block = entries?.[entry] ?? entries?.[0];
   return block ? { block, id: entryId(block) } : null;
 }
 
@@ -64,9 +73,12 @@ export const ENGLISH_HELP: BlockHelpTexts = {
     close: 'Close',
     add: 'Add to the program',
     hint: 'Tap a block in the toolbox to see what it does.',
+    change: 'Change value:',
+    ok: 'OK',
+    cancel: 'Cancel',
   },
-  of: (type) => {
-    const block = FIRST.get(type);
+  of: (type, entry) => {
+    const block = referenceOf(type, entry)?.block;
     return block ? { what: block.what, when: block.when, python: block.python } : null;
   },
 };

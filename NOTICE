@@ -50,10 +50,11 @@ What MatPilot ports, and from where:
       lib/pbio/sys/program_stop.c
         (SPDX-License-Identifier: MIT; Copyright (c) 2018-2023 The Pybricks Authors)
 
-  src/lib/blocks/help/scenes/hub.ts
-    The pictures of the hub's built-in icons, the slim digits that
-    LightMatrix.number() shows, and how LightMatrix.text() and number() show
-    them, for the blocks' help pictures, from:
+  src/lib/hub/lights.ts, src/lib/sim/hub-lights.ts
+    The pictures of the hub's built-in icons, the hub's 5 x 5 font and the slim
+    digits that LightMatrix.number() shows; how LightMatrix.char(), text(),
+    number(), pixel() and orientation() light the lights; what the hub shows
+    after a program ends; and how the button's light blinks and animates, from:
       pybricks/parameters/pb_type_icon.c
         (SPDX-License-Identifier: MIT; Copyright (c) 2021-2023 The Pybricks Authors)
       pybricks/common/pb_type_lightmatrix_fonts.c
@@ -61,6 +62,13 @@ What MatPilot ports, and from where:
         Corporation; Copyright (c) 2018-2020 The Pybricks Authors)
       pybricks/common/pb_type_lightmatrix.c
         (SPDX-License-Identifier: MIT; Copyright (c) 2020-2023 The Pybricks Authors)
+      lib/pbio/src/light/light_matrix.c
+        (SPDX-License-Identifier: MIT; Copyright (c) 2018-2020 The Pybricks Authors)
+      lib/pbio/src/light/color_light.c
+        (SPDX-License-Identifier: MIT; Copyright (c) 2020 The Pybricks Authors)
+      lib/pbio/sys/hmi_pup.c
+        (SPDX-License-Identifier: MIT; Copyright (c) 2018-2025 The Pybricks Authors)
+    (src/lib/blocks/help/scenes/hub.ts draws them in the blocks' help pictures.)
 
   src/lib/devices/hub-source.ts, src/lib/devices/live.ts
     Device type ids of LEGO Powered Up devices, and the order of the colours

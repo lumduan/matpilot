@@ -6,7 +6,15 @@
 // The block types come from ../blocks/names.ts, not from the modules that define the blocks:
 // those import Blockly, and the Learn map and the Mats page read this module (the 2026-12-14
 // review, P2; src/app/page-imports.test.ts).
-import { MESSAGE_BLOCKS, NAV_BLOCKS, SHADOW, TASKS_BLOCK, WHEN_BLOCK } from '../blocks/names';
+import {
+  LIST_BLOCKS,
+  LIST_VARIABLE_TYPE,
+  MESSAGE_BLOCKS,
+  NAV_BLOCKS,
+  SHADOW,
+  TASKS_BLOCK,
+  WHEN_BLOCK,
+} from '../blocks/names';
 import type { FlyoutItem } from '../blocks/toolbox';
 import { chain, variableId, type BlockState } from './program';
 
@@ -488,6 +496,74 @@ export const when = (
 /** "stop the program": everything ends, and every motor stops. */
 export const stopProgram = (): BlockState => ({ type: 'mp_stop_program' });
 
+// --- Lists (ADR 0041) --------------------------------------------------------------------------
+
+/**
+ * A list block's field, as `varField`: the list's id, name and type, so the block makes the list
+ * where there is none yet. Its id is not a variable's, which may have the same name.
+ */
+const listField = (name: string) => ({ id: `list-${name}`, name, type: LIST_VARIABLE_TYPE });
+
+const VALUE = (value: number | BlockState) =>
+  typeof value === 'number' ? num(value) : { block: value };
+
+/** "add … to [list]". */
+export const addToList = (list: string, value: number | BlockState): BlockState => ({
+  type: LIST_BLOCKS.add,
+  fields: { LIST: listField(list) },
+  inputs: { VALUE: VALUE(value) },
+});
+
+/** "for each [item] in [list]". */
+export const forEachIn = (
+  list: string,
+  item: string,
+  body: readonly BlockState[] = [],
+): BlockState => {
+  const first = chain(body);
+  return {
+    type: LIST_BLOCKS.each,
+    fields: { ITEM: varField(item), LIST: listField(list) },
+    ...(first ? { inputs: { DO: { block: first } } } : {}),
+  };
+};
+
+/** "item … of [list]": the first is 1. */
+export const itemOf = (list: string, place: number | BlockState): BlockState => ({
+  type: LIST_BLOCKS.item,
+  fields: { LIST: listField(list) },
+  inputs: { PLACE: VALUE(place) },
+});
+
+/** "how many in [list]". */
+export const howManyIn = (list: string): BlockState => ({
+  type: LIST_BLOCKS.count,
+  fields: { LIST: listField(list) },
+});
+
+/** "take out the first (or last) of [list]". */
+export const takeOut = (list: string, end: 'FIRST' | 'LAST'): BlockState => ({
+  type: LIST_BLOCKS.take,
+  fields: { END: end, LIST: listField(list) },
+});
+
+/** "set item … of [list] to …". */
+export const setItemOf = (
+  list: string,
+  place: number | BlockState,
+  value: number | BlockState,
+): BlockState => ({
+  type: LIST_BLOCKS.set,
+  fields: { LIST: listField(list) },
+  inputs: { PLACE: VALUE(place), VALUE: VALUE(value) },
+});
+
+/** "clear [list]". */
+export const clearList = (list: string): BlockState => ({
+  type: LIST_BLOCKS.clear,
+  fields: { LIST: listField(list) },
+});
+
 // --- Where am I (ADR 0027, unit 17) -----------------------------------------------------------
 
 /** "keep track of where I am: start at x … y … facing …". */
@@ -564,7 +640,7 @@ export const arithmetic = (
 /** "… < 50" (or >): the number typed in, as the toolbox's comparison has it. */
 export const compareTo = (
   a: BlockState | undefined,
-  op: 'LT' | 'GT',
+  op: 'LT' | 'GT' | 'NEQ',
   value: number,
 ): BlockState => ({
   type: 'logic_compare',

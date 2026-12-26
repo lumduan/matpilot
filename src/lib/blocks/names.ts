@@ -11,11 +11,15 @@
  * it.
  */
 
-/** Shadow blocks that hold one picture number field (./simple-definitions.ts). */
+/**
+ * Shadow blocks that hold one number: with a picture (a dial, a wheel, a lever), or, for one of the
+ * hub's 5 × 5 lights, from a list of 1 to 5 (./simple-definitions.ts).
+ */
 export const SHADOW = {
   turn: 'mp_turn_angle',
   steering: 'mp_steering',
   percent: 'mp_percent',
+  place: 'mp_light_place',
 } as const;
 
 /** The Messages blocks (./messages.ts, ADR 0026 D3). */
@@ -39,6 +43,38 @@ export const NAV_BLOCKS = {
   driveTo: 'mp_nav_drive_to',
   face: 'mp_nav_face',
 } as const;
+
+/** The list blocks (./lists.ts, ADR 0041). */
+export const LIST_BLOCKS = {
+  add: 'mp_list_add',
+  each: 'mp_list_each',
+  item: 'mp_list_item',
+  count: 'mp_list_count',
+  take: 'mp_list_take',
+  set: 'mp_list_set',
+  clear: 'mp_list_clear',
+} as const;
+
+/**
+ * Names the list blocks define in Python (./lists.ts, ADR 0041): the helpers, which count from 1 and say what
+ * went wrong in a sentence, and the most one list holds, in Config (hub code rule 3).
+ */
+export const LISTS = {
+  max: 'LIST_MAX',
+  stop: 'list_stop',
+  place: 'list_place',
+  add: 'list_add',
+  item: 'list_item',
+  set: 'list_set',
+  takeFirst: 'list_take_first',
+  takeLast: 'list_take_last',
+} as const;
+
+/** A list is a Blockly variable of this type, as a shared variable is one of the type "shared". */
+export const LIST_VARIABLE_TYPE = 'list';
+
+/** The list the blocks name until a child makes one (as a new function is `my_function`). */
+export const DEFAULT_LIST_NAME = 'my_list';
 
 /** The main tab's id (./tabs.ts; other tabs get a random id when they are made). */
 export const MAIN_TAB_ID = 'main';

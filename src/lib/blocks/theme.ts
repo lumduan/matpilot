@@ -31,6 +31,7 @@ const blockStyles = {
   mp_function_define_blocks: { colourPrimary: CATEGORY_COLOURS.functions, hat: 'cap' },
   mp_message_blocks: { colourPrimary: CATEGORY_COLOURS.messages },
   mp_nav_blocks: { colourPrimary: CATEGORY_COLOURS.navigator },
+  mp_list_blocks: { colourPrimary: CATEGORY_COLOURS.lists },
   loop_blocks: { colourPrimary: CATEGORY_COLOURS.flow },
   logic_blocks: { colourPrimary: CATEGORY_COLOURS.flow },
   math_blocks: { colourPrimary: CATEGORY_COLOURS.data },
@@ -56,6 +57,7 @@ const categoryStyles = {
   mp_function_category: { colour: CATEGORY_COLOURS.functions },
   mp_message_category: { colour: CATEGORY_COLOURS.messages },
   mp_nav_category: { colour: CATEGORY_COLOURS.navigator },
+  mp_list_category: { colour: CATEGORY_COLOURS.lists },
 };
 
 const fontStyle = { family: 'system-ui, -apple-system, "Segoe UI", sans-serif', size: 12 };

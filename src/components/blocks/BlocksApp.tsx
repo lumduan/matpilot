@@ -19,10 +19,14 @@ import { describeSteps, stepsToBlocks } from '@/lib/blocks/incoming';
 import { fromLearnFileName } from '@/lib/learn/from-learn';
 import { useMounted } from '@/hooks/useMounted';
 import { usePythonEditing } from '@/hooks/usePythonEditing';
+import { useSharedProgram } from '@/hooks/useShare';
 import { saveProgramForEditor } from '@/hooks/useProgramRunner';
 import { useStoredState } from '@/hooks/useStoredState';
+import { useFromVideo } from '@/hooks/useVideoPrograms';
 import { hintsFromKey, hintsKey } from '@/lib/blocks/fields/hints';
-import { hardwareWarnings, missingDevice } from '@/lib/blocks/hardware';
+import { hardwareWarnings } from '@/lib/blocks/hardware';
+import { listMistakeIn } from '@/lib/blocks/list-mistakes';
+import { blockOfTrace, hubError, whyStopped } from '@/lib/blocks/why-stopped';
 import type { ProgramMeta } from '@/lib/blocks/program-meta';
 import {
   asksBeforeRun,
@@ -34,9 +38,10 @@ import {
 import { sameRobot, type RobotProfile } from '@/lib/robots/profile';
 import { useRobots } from '@/hooks/useRobots';
 import { Icon } from '@/components/Icon';
+import { WhyStopped } from '@/components/WhyStopped';
 import type { GeneratedProgram } from '@/lib/blocks/generator';
-import { hubDebugCopy, type HubDebugCopy } from '@/lib/debug/copy';
-import { CodeView } from './CodeView';
+import { hubDebugCopy, plainLineOfDebug, type HubDebugCopy } from '@/lib/debug/copy';
+import { BlockCode } from './BlockCode';
 import { ControllerPanel } from './ControllerPanel';
 import { DebugBar } from './DebugBar';
 import { GitHubSettingsDialog } from './GitHubSettingsDialog';
@@ -46,10 +51,13 @@ import { BlockWordsButton } from '@/components/BlockWordsButton';
 import { RobotOffer, RobotQuestion } from './RobotAsk';
 import { RobotPicker } from './RobotPicker';
 import { SaveDialog } from './SaveDialog';
+import { ShareDialog } from './ShareDialog';
 import { TabBar } from './TabBar';
 import { HistoryButtons } from '../HistoryButtons';
 import { LanguageMenu } from '@/components/LanguageMenu';
 import { useLocale, useWords } from '@/hooks/useLocale';
+import { useSaid } from '@/hooks/useSaid';
+import { useShowStopped } from '@/hooks/useShowStopped';
 import type { Said } from '@/lib/learn/said';
 import { sayIn } from './describe';
 import { LOCALES } from '@/lib/i18n/locales';
@@ -93,24 +101,10 @@ const sameFiles = (
   a.length === b.length &&
   a.every((file, i) => file.name === b[i]!.name && file.code === b[i]!.code);
 
-/** The error a program stopped with, from the Monitor's lines after its start: the traceback's last line. */
-function errorAfter(
-  lines: readonly { kind: string; text: string }[],
-  start: number,
-): string | null {
-  const after = lines.slice(start + 1);
-  const traceback = after.findIndex((line) => line.text.startsWith('Traceback'));
-  if (traceback < 0) return null;
-  const last = after
-    .slice(traceback)
-    .filter((line) => line.kind === 'out' && line.text.trim() !== '');
-  return last.at(-1)?.text.trim() ?? null;
-}
-
 const VIEWS = ['blocks', 'python'] as const;
 const OPEN_CLOSED = ['open', 'closed'] as const;
 
-type DialogName = 'save' | 'load' | 'github';
+type DialogName = 'save' | 'load' | 'github' | 'share';
 
 /**
  * Run sends the program and starts it; Upload only sends it (the hub's centre button starts it);
@@ -133,6 +127,7 @@ export function BlocksApp() {
   const portKey = hintsKey(runner.live.snapshot.reading);
   const portHints = useMemo(() => hintsFromKey(portKey), [portKey]);
   const { locale, words } = useLocale();
+  const sayIt = useSaid();
   // A change to the program as a whole, with Undo: opened, started over, tab closed, moved. It is
   // kept as words, so it is said in the language shown (ADR 0029).
   const [notice, setNotice] = useState<Said | null>(null);
@@ -140,6 +135,8 @@ export function BlocksApp() {
   const editor = useBlocksEditor(host, portHints, onProgramChange);
   const incoming = useIncomingBlocks();
   const fromLearn = useFromLearn();
+  // A program that came with the page's address (ADR 0042).
+  const shared = useSharedProgram();
   // Editing a tab's Python and turning it back into blocks (ADR 0014).
   const pythonEditing = usePythonEditing(editor);
   const editing = pythonEditing.active;
@@ -268,6 +265,16 @@ export function BlocksApp() {
 
   const ready = connection.link.status === 'ready';
   const running = programActive(connection);
+  // A program of a video (ADR 0044): opened as it comes, or offered over the child's own blocks.
+  const videoOpened = useCallback((said: Said, noRobot: ProgramMeta | null) => {
+    setNotice(said);
+    // Built as in the video, not on a robot: none is offered, and Run does not ask (ADR 0044 D7).
+    if (noRobot) {
+      setOfferHiddenFor(noRobot);
+      setNoRobotFor(noRobot);
+    }
+  }, []);
+  const fromVideo = useFromVideo(editor, running || editing, videoOpened);
   const { debug, debugClose } = runner;
   const debugLive =
     debug.phase === 'starting' ||
@@ -291,27 +298,79 @@ export function BlocksApp() {
     () => hardwareWarnings(editor.program?.hardware ?? [], portHints),
     [editor.program, portHints],
   );
-  // The last run stopped because a port had nothing (or something else) in it: say which.
+  // Why the last run stopped with an error, and at which block (src/lib/blocks/why-stopped.ts):
+  // from what the hub printed since the program started, and the program as it was sent. It is
+  // said until the next run, or until the blocks change: the child is putting it right.
+  const [sent, setSent] = useState<{
+    readonly program: GeneratedProgram;
+    /** Debug's copy (ADR 0036), when that was sent: the hub's lines are the copy's. */
+    readonly copy: HubDebugCopy | null;
+    /** The Monitor's last line as it was sent: an error from before then is another program's. */
+    readonly after: number;
+  } | null>(null);
   const monitorLines = runner.monitor.lines;
-  const stoppedOnPort = useMemo(() => {
-    let start = -1;
-    monitorLines.forEach((line, index) => {
-      if (line.kind === 'info' && STARTED_NOTES.has(line.text)) start = index;
-    });
-    if (start < 0) return null;
-    const output = monitorLines.slice(start + 1).map((line) => line.text);
-    return missingDevice(output, editor.program?.files ?? []);
-  }, [monitorLines, editor.program]);
+  const stopped = useMemo(() => {
+    const start = monitorLines.findLastIndex(
+      (line) => line.kind === 'info' && STARTED_NOTES.has(line.text),
+    );
+    if (start < 0 || (sent && monitorLines[start]!.id <= sent.after)) return null;
+    const copy = sent?.copy;
+    const files = sent?.program.files ?? [];
+    const since = monitorLines.slice(start + 1);
+    // A list block that cannot do what it is told prints its own sentence and stops the program,
+    // with no traceback (ADR 0041, D4): on the hub, no block can be named for it.
+    const list = listMistakeIn(
+      since.filter((line) => line.kind === 'out').map((line) => line.text),
+    );
+    const error =
+      hubError(
+        since.map((line) => line.text),
+        files,
+        copy ? (file, line) => plainLineOfDebug(copy, file, line) : undefined,
+      ) ?? (list === null ? null : { message: list, trace: [] });
+    if (!error) return null;
+    const why = whyStopped(error.message, error.trace, files);
+    const at = why?.port
+      ? sent?.program.hardware.find((use) => use.port === why.port && use.blockId !== null)
+      : sent && blockOfTrace(sent.program, error.trace);
+    return {
+      ...error,
+      why,
+      block: at?.blockId ? { tabId: at.tabId, blockId: at.blockId } : null,
+      /** Which run it was, by the note of its start. */
+      run: monitorLines[start]!.id,
+    };
+  }, [monitorLines, sent]);
+  const lastLine = monitorLines.at(-1)?.id ?? -1;
+  const stoppedShown = stopped !== null && (!sent || sameFiles(sent.program.files, files));
   // The error a debug run ended with, said at its last block (ADR 0036).
-  const debugError = useMemo(() => {
-    if (debug.phase !== 'ended') return null;
-    let start = -1;
-    monitorLines.forEach((line, index) => {
-      if (line.kind === 'info' && STARTED_NOTES.has(line.text)) start = index;
-    });
-    return start < 0 ? null : errorAfter(monitorLines, start);
-  }, [debug.phase, monitorLines]);
+  const debugError =
+    debug.phase !== 'ended' || !stopped
+      ? null
+      : stopped.why
+        ? sayIt(stopped.why.reason)
+        : words('debug.ended.error', { message: stopped.message });
+  const showStopped = () => {
+    if (stopped?.block) editor.showBlock(stopped.block.tabId, stopped.block.blockId);
+  };
+  useShowStopped(stoppedShown && stopped.block ? stopped.run : null, showStopped);
   const tabName = (id: string) => editor.tabs.find((tab) => tab.id === id)?.name ?? '';
+  /** The block the last run stopped at, to show again with a press. */
+  const stoppedAt = (() => {
+    const block = stopped?.block;
+    const text = block ? editor.blockWords(block.blockId) : null;
+    if (!block || text === null) return null;
+    return {
+      label:
+        stopped.why?.kind === 'empty'
+          ? words('why.needs')
+          : editor.tabs.length > 1
+            ? words('why.hereTab', { tab: tabName(block.tabId) })
+            : words('why.here'),
+      words: text,
+      onShow: showStopped,
+    };
+  })();
   const showRobotOffer =
     editor.status === 'ready' &&
     editor.meta.robot === null &&
@@ -323,6 +382,14 @@ export function BlocksApp() {
     chosenFile && chosenFile.tab === editor.activeTab ? chosenFile.name : (activeFile ?? 'main.py');
   const shownFile = files.find((file) => file.name === shownName) ?? files[0];
   const code = shownFile?.code ?? '';
+  // The Python beside its blocks (ADR 0045); a debug run marks lines of its own. A line of a file
+  // of another tab opens that tab, and the file stays the one shown.
+  const blockCode = {
+    link: debugShown ? null : editor.link,
+    program: editor.program,
+    file: shownFile?.name ?? '',
+    onBlock: (tab: string) => setChosenFile({ name: shownFile?.name ?? '', tab }),
+  };
   const severalFiles = files.length > 1;
   const errorLine =
     runner.compileError && (runner.compileError.file ?? 'main.py') === shownFile?.name
@@ -406,6 +473,7 @@ export function BlocksApp() {
     }
     if (editor.program?.usesController) setControllerPane('open');
     setDebugCopy({ copy, of: editor.program?.files ?? [] });
+    if (made) setSent({ program: made, copy, after: lastLine });
     runner.debugRun(copy);
   };
   const closeDebug = useCallback(() => {
@@ -461,6 +529,34 @@ export function BlocksApp() {
     return () => clearTimeout(timer);
   }, [shownCopy, debug.step, debug.phase, debug.counts, showSteps]);
 
+  // A shared program opens by itself only where it takes nobody's work away: over the starter
+  // program or none. Over a child's own it is offered, as Learn's is, and waits for the answer.
+  // Which of the two is settled once, as it arrives: pressing Start over later opens nothing.
+  const { offered: sharedOffer, done: sharedDone, refuse: refuseShared } = shared;
+  const [askShared, setAskShared] = useState<typeof sharedOffer>(null);
+  const settledShared = useRef<typeof sharedOffer>(null);
+  const { openFile, contents } = editor;
+  const openShared = useCallback(
+    (offer: NonNullable<typeof sharedOffer>) => {
+      const result = openFile(offer.text, '', null);
+      if (result.ok) {
+        sharedDone();
+        setNotice({ key: 'files.opened', values: { name: result.file.name } });
+      } else {
+        refuseShared(
+          result.said.key === 'files.damaged' ? { key: 'share.notOpened' } : result.said,
+        );
+      }
+    },
+    [openFile, sharedDone, refuseShared],
+  );
+  useEffect(() => {
+    if (!sharedOffer || !editorReady || settledShared.current === sharedOffer) return;
+    settledShared.current = sharedOffer;
+    const asks = contents === 'own' || running || editing;
+    queueMicrotask(() => (asks ? setAskShared(sharedOffer) : openShared(sharedOffer)));
+  }, [sharedOffer, editorReady, contents, running, editing, openShared]);
+
   const toggleMonitor = () => {
     if (monitorOpen) setSeenLineId(latestLineId);
     setMonitorPane(monitorOpen ? 'closed' : 'open');
@@ -510,6 +606,10 @@ export function BlocksApp() {
       startDebug();
       return;
     }
+    // With its marked copy, which finds the block should the program stop with an error.
+    const made = editor.programWithSteps();
+    const stepped = made && sameFiles(made.files, program.files) ? made : program;
+    setSent({ program: stepped, copy: null, after: lastLine });
     if (mode === 'upload') {
       // Sent without starting it: the hub's centre button starts it (2026-12-18).
       runner.uploadFiles(program.files);
@@ -696,6 +796,22 @@ export function BlocksApp() {
             <SaveIcon />
             <span className="button-text">{words('files.save')}</span>
           </button>
+          {/* A link and a QR code that hold the program (ADR 0042). */}
+          <button
+            type="button"
+            className="button button-small button-file"
+            onClick={() => openDialog('share')}
+            disabled={!editorReady || contents === 'empty'}
+            title={
+              editorReady && contents === 'empty'
+                ? words('share.nothing')
+                : words('share.buttonTitle')
+            }
+            data-testid="share"
+          >
+            <Icon name="share" />
+            <span className="button-text">{words('share.button')}</span>
+          </button>
           <button
             type="button"
             className="button button-small button-file"
@@ -776,9 +892,12 @@ export function BlocksApp() {
         editor.restoredStarter ||
         notice ||
         showRobotOffer ||
+        fromVideo.asking ||
         runner.uploaded ||
         (incoming.incoming && editor.status === 'ready') ||
         (fromLearn.handed && editor.status === 'ready') ||
+        (sharedOffer && askShared === sharedOffer) ||
+        shared.refused ||
         copied === 'failed') && (
         <div className="studio-notices">
           {runner.uploaded && (
@@ -818,6 +937,28 @@ export function BlocksApp() {
               onDismiss={() => setOfferHiddenFor(editor.meta)}
             />
           )}
+          {fromVideo.asking && (
+            <p className="notice notice-ok notice-actions" role="status" data-testid="from-video">
+              <span>{words('blocks.fromVideo', { name: fromVideo.asking.name })}</span>
+              <button
+                type="button"
+                className="button button-small"
+                onClick={fromVideo.open}
+                disabled={running || editing}
+                data-testid="from-video-open"
+              >
+                {words('blocks.openIt')}
+              </button>
+              <button
+                type="button"
+                className="button button-small"
+                onClick={fromVideo.dismiss}
+                data-testid="from-video-dismiss"
+              >
+                {words('blocks.dismiss')}
+              </button>
+            </p>
+          )}
           {fromLearn.handed && editor.status === 'ready' && (
             <p className="notice notice-ok notice-actions" role="status" data-testid="from-learn">
               <span>{words('blocks.fromLearn', { name: fromLearn.handed.name })}</span>
@@ -846,6 +987,48 @@ export function BlocksApp() {
                 data-testid="from-learn-dismiss"
               >
                 {words('blocks.dismiss')}
+              </button>
+            </p>
+          )}
+          {sharedOffer && askShared === sharedOffer && (
+            <p className="notice notice-ok notice-actions" role="status" data-testid="share-offer">
+              <span>{words('share.offer', { name: sharedOffer.name })}</span>
+              <span className="share-answer">
+                <button
+                  type="button"
+                  className="button button-small"
+                  onClick={() => openShared(sharedOffer)}
+                  disabled={running || editing}
+                  data-testid="share-open"
+                >
+                  {words('blocks.openIt')}
+                </button>
+                <button
+                  type="button"
+                  className="button button-small"
+                  onClick={sharedDone}
+                  data-testid="share-dismiss"
+                >
+                  {words('blocks.dismiss')}
+                </button>
+              </span>
+            </p>
+          )}
+          {shared.refused && (
+            <p
+              className="notice notice-warn notice-actions"
+              role="alert"
+              data-testid="share-problem"
+            >
+              <span>{sayIn(locale, shared.refused)}</span>
+              <button
+                type="button"
+                className="icon-button"
+                onClick={shared.dismiss}
+                title={words('blocks.hide')}
+              >
+                <CloseIcon />
+                <span className="visually-hidden">{words('blocks.hide')}</span>
               </button>
             </p>
           )}
@@ -1052,7 +1235,8 @@ export function BlocksApp() {
               ) : (
                 <>
                   {pythonFiles}
-                  <CodeView
+                  <BlockCode
+                    {...blockCode}
                     code={code}
                     errorLine={errorLine}
                     mark={mark}
@@ -1090,7 +1274,8 @@ export function BlocksApp() {
             ) : (
               <>
                 {pythonFiles}
-                <CodeView
+                <BlockCode
+                  {...blockCode}
                   code={code}
                   errorLine={errorLine}
                   mark={mark}
@@ -1149,7 +1334,7 @@ export function BlocksApp() {
         loose.length > 0 ||
         warnings.length > 0 ||
         portWarnings.length > 0 ||
-        stoppedOnPort) && (
+        stoppedShown) && (
         <div className="studio-problems">
           {problems.length > 0 && (
             <div className="notice notice-warn" data-testid="block-problems">
@@ -1205,10 +1390,22 @@ export function BlocksApp() {
               </ul>
             </div>
           )}
-          {stoppedOnPort && portWarnings.length === 0 && (
-            <p className="notice notice-error" role="alert" data-testid="stopped-on-port">
-              {stoppedOnPort.message}
-            </p>
+          {/* A port that is empty now is said above, with its block, before the next run. */}
+          {stoppedShown && !(stopped.why?.kind === 'empty' && portWarnings.length > 0) && (
+            <WhyStopped
+              kind={stopped.why?.kind ?? null}
+              reason={
+                stopped.why
+                  ? sayIt(stopped.why.reason)
+                  : words('check.error', { message: stopped.message })
+              }
+              tryThis={stopped.why?.tryThis ?? null}
+              at={stoppedAt}
+              message={stopped.message}
+              file={stopped.trace.at(-1)?.file ?? null}
+              line={stopped.trace.at(-1)?.line ?? null}
+              testId="why-stopped"
+            />
           )}
           {warnings.length > 0 && (
             <div className="notice" data-testid="block-warnings">
@@ -1268,6 +1465,9 @@ export function BlocksApp() {
           onClose={closeDialog}
           onSetUpGitHub={openGitHubSettings}
         />
+      )}
+      {dialog?.name === 'share' && (
+        <ShareDialog editor={editor} onClose={closeDialog} onSave={() => openDialog('save')} />
       )}
       {dialog?.name === 'load' && (
         <LoadDialog

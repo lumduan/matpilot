@@ -2,7 +2,7 @@ import * as Blockly from 'blockly/core';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { NO_HINTS, type PortHints } from './fields/hints';
 import { generateTabs } from './generator';
-import { hardwareWarnings, missingDevice, type HardwareUse } from './hardware';
+import { devicesOf, hardwareWarnings, madeOn, type HardwareUse } from './hardware';
 import { loadWorkspace, registerBlocks } from './register';
 import { controllerFlyout } from './simple-toolbox';
 import { MAIN_TAB_ID, linkTab, type ProgramTab } from './tabs';
@@ -111,42 +111,41 @@ describe('the ready-made controller group', () => {
   });
 });
 
-describe('a run that stopped on a missing device', () => {
-  const program = () => programOf(group(NO_HINTS));
-  it('names the port from the traceback’s line', () => {
-    // The ready-made group of before 2026-11-08 (with the motor block), as it ran on the car.
-    const files = [
-      {
-        name: 'main.py',
-        code: 'MOTOR_C_PORT = Port.C\nhub = PrimeHub()\nmotor_c = Motor(MOTOR_C_PORT)\n',
-      },
-    ];
-    const output = [
-      'Traceback (most recent call last):',
-      '  File "main.py", line 3, in <module>',
-      'OSError: [Errno 19] ENODEV:',
-      '',
-      'A sensor or motor is not connected to the specified port:',
-    ];
-    expect(missingDevice(output, files)).toEqual({
-      port: 'C',
+describe('the devices a line of Python uses', () => {
+  const files = [
+    {
+      name: 'main.py',
+      code: 'from setup import motor_c\n\nmotor_c.run_angle(500, 90)\n',
+    },
+    {
+      name: 'setup.py',
+      code: 'LEFT_PORT = Port.A\nRIGHT_PORT = Port.B\nMOTOR_C_PORT = Port.C\nEYE_PORT = Port.D\nleft = Motor(LEFT_PORT, Direction.COUNTERCLOCKWISE)\nright = Motor(RIGHT_PORT)\nrobot = DriveBase(left, right, 56, 112)\nmotor_c = Motor(MOTOR_C_PORT)\neye = ColorSensor(EYE_PORT)\n',
+    },
+  ];
+  const c = { port: 'C', device: 'Motor' };
+
+  it('names what a Setup line makes, and its port from Config', () => {
+    expect(madeOn('motor_c = Motor(MOTOR_C_PORT)', files)).toEqual({ ...c, name: 'motor_c' });
+    expect(madeOn('left = Motor(LEFT_PORT, Direction.COUNTERCLOCKWISE)', files)).toEqual({
+      port: 'A',
       device: 'Motor',
-      name: 'motor_c',
-      file: 'main.py',
-      line: 3,
-      message:
-        'The program stopped at its start: port C has no motor (line 3 of main.py: motor_c = Motor(MOTOR_C_PORT)). Plug a motor into C, or change the port in the blocks.',
+      name: 'left',
     });
+    expect(madeOn('motor_c.stop()', files)).toBeNull();
+    expect(madeOn('robot = DriveBase(left, right, 56, 112)', files)).toBeNull();
   });
 
-  it('says nothing for other errors, or a line that makes no device', () => {
-    const files = program().files.map(({ name, code }) => ({ name, code }));
-    expect(missingDevice(['Program started.', 'hello'], files)).toBeNull();
-    expect(
-      missingDevice(
-        ['  File "main.py", line 1, in <module>', 'OSError: [Errno 19] ENODEV:'],
-        files,
-      ),
-    ).toBeNull();
+  it('names the ports of the devices a line uses, the drive base’s two', () => {
+    expect(devicesOf('motor_c.run_angle(500, 90)', files)).toEqual([c]);
+    expect(devicesOf('setup.motor_c.stop()', files)).toEqual([c]);
+    expect(devicesOf('robot.straight(100)', files).map((each) => each.port)).toEqual(['A', 'B']);
+    expect(devicesOf('robot.drive(eye.reflection(), 0)', files).map((each) => each.port)).toEqual([
+      'A',
+      'B',
+      'D',
+    ]);
+    // Not a word in a text, nor a method of the same name.
+    expect(devicesOf('print("motor_c")', files)).toEqual([]);
+    expect(devicesOf('thing.eye(1)', files)).toEqual([]);
   });
 });

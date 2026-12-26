@@ -7,8 +7,10 @@ import { solidsOfMat } from '@/lib/mats/mat';
 import { readLdraw } from '@/lib/ldraw/model';
 import { movingGeometry, type MovingGeometry, type RobotBox } from '@/lib/ldraw/moving';
 import { robotFromModel } from '@/lib/ldraw/robot-from-model';
+import { readSavedMeta, readSavedProgram } from './useBlocksEditor';
 import { loadBoxTable } from './useLdrawBoxes';
 import { useRunWait } from './useRunWait';
+import type { StoppedProgram } from './useStoppedBlock';
 import { matPixels } from '@/lib/mats/picture';
 import { MOTOR_TOP_SPEED_DEG_S } from '@/lib/robots/motion';
 import type { RobotProfile } from '@/lib/robots/profile';
@@ -40,15 +42,44 @@ export const DEFAULT_RUN_SECONDS = 120;
 
 export type ProgramSource =
   | { readonly kind: 'blocks' }
-  | { readonly kind: 'file'; readonly name: string; readonly files: readonly SimFile[] };
+  | {
+      readonly kind: 'file';
+      readonly name: string;
+      readonly files: readonly SimFile[];
+      /** The file's blocks, which its Python was made from; none for a drawn path. */
+      readonly saved?: Pick<StoppedProgram, 'tabs' | 'robot'>;
+    };
 
 export type RunState =
   | { readonly kind: 'idle' }
   | { readonly kind: 'running' }
-  | { readonly kind: 'done'; readonly result: SimResult; readonly review: RunReview }
+  | {
+      readonly kind: 'done';
+      readonly result: SimResult;
+      readonly review: RunReview;
+      /** For a run that stopped with an error: the blocks that ran, to find the one it stopped at. */
+      readonly stopped: StoppedProgram | null;
+    }
   /** Stop was pressed while the run was being worked out. */
   | { readonly kind: 'stopped' }
   | { readonly kind: 'error'; readonly message: string };
+
+/**
+ * The program a run stopped in with an error: the loaded file's blocks, or those the Blocks page
+ * keeps in this browser. They may have changed there since the run began, so the files that ran go
+ * with them (src/lib/blocks/headless.ts `stoppedBlock`).
+ */
+function stoppedProgram(
+  source: ProgramSource,
+  files: readonly SimFile[],
+  result: SimResult,
+): StoppedProgram | null {
+  const { end, trace } = result;
+  if (end.reason !== 'error' || !trace) return null;
+  if (source.kind === 'file') return source.saved ? { ...source.saved, files, trace } : null;
+  const program = readSavedProgram();
+  return program && { tabs: program.tabs, robot: readSavedMeta().robot, files, trace };
+}
 
 function subscribe(listener: () => void): () => void {
   window.addEventListener('storage', listener);
@@ -250,7 +281,12 @@ export function useMatRun(
             : {}),
         };
         const result = await runOnMat(input, undefined, stopper.signal);
-        setState({ kind: 'done', result, review: reviewRun(result, robot, mat) });
+        setState({
+          kind: 'done',
+          result,
+          review: reviewRun(result, robot, mat),
+          stopped: stoppedProgram(override ?? source, runFiles, result),
+        });
         setPlaying(true);
       } catch (error) {
         // Stopped: Stop has said so already, or something else took the run's place.
@@ -272,6 +308,7 @@ export function useMatRun(
       mat,
       robot,
       placement,
+      source,
       files,
       seconds,
       setTime,
@@ -330,7 +367,8 @@ export function useMatRun(
       const files = generated.files.map((file) => ({ name: file.name, code: file.code }));
       // The last program's run, if it is still being worked out, is not wanted any more.
       giveUp();
-      setSource({ kind: 'file', name: cleanProgramName(parsed.name), files });
+      const saved = { tabs: parsed.tabs, robot: parsed.robot };
+      setSource({ kind: 'file', name: cleanProgramName(parsed.name), files, saved });
       setState({ kind: 'idle' });
       return null;
     },

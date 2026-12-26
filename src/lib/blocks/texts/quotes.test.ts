@@ -94,9 +94,8 @@ function levelNames(): Set<string> {
   };
   walk(ALL_LEVELS);
   // The Docs' own examples.
-  for (const name of ['laps', 'square', 'side', 'distance', 'count', 'angle', 'main', 'motor']) {
-    names.add(name);
-  }
+  const docs = ['laps', 'square', 'side', 'distance', 'count', 'angle', 'main', 'motor', 'dot'];
+  for (const name of docs) names.add(name);
   return names;
 }
 

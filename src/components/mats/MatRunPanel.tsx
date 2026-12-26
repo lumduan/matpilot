@@ -1,15 +1,21 @@
 'use client';
 
 import { memo, useMemo, useRef, useState, type ReactNode } from 'react';
+import { HubFace, isPictureWords } from '@/components/HubFace';
 import { Icon } from '@/components/Icon';
 import { Say } from '@/components/Say';
 import { MotorSoundToggle } from '@/components/SoundMenu';
 import { SwapLabel } from '@/components/SwapLabel';
+import { WhyStopped } from '@/components/WhyStopped';
 import { useWords } from '@/hooks/useLocale';
 import type { MatRun, RunState } from '@/hooks/useMatRun';
+import { useSaid } from '@/hooks/useSaid';
+import { useStoppedBlock } from '@/hooks/useStoppedBlock';
+import { whyStopped } from '@/lib/blocks/why-stopped';
 import type { WordKey, Words } from '@/lib/i18n/words';
 import type { RunReview } from '@/lib/sim/review';
 import type { Spread } from '@/lib/sim/spread';
+import { hubAt, isLastDisplay } from '@/lib/sim/hub-lights';
 import type { SimEnd } from '@/lib/sim/runner';
 import { isNavLine, navTrace } from '@/lib/sim/nav-trace';
 import { NavReport } from '@/components/NavReport';
@@ -304,6 +310,7 @@ export function MatRunPanel({ run }: { run: MatRun }) {
       {state.kind === 'done' && (
         <RunResult
           state={state}
+          fromBlocks={run.source.kind === 'blocks'}
           limitS={run.seconds}
           spread={run.spread}
           showSpread={run.showSpread}
@@ -344,6 +351,7 @@ export function RunSummary({ run }: { run: MatRun }) {
       </div>
       <RunResult
         state={state}
+        fromBlocks={run.source.kind === 'blocks'}
         limitS={run.seconds}
         spread={run.spread}
         showSpread={run.showSpread}
@@ -567,18 +575,31 @@ const LISTED = 300;
 /** How the run ended and what it showed: the same for the whole playback, so it is drawn once. */
 const RunResult = memo(function RunResult({
   state,
+  fromBlocks,
   limitS,
   spread,
   showSpread,
   onShowSpread,
 }: {
   state: Extract<RunState, { kind: 'done' }>;
+  /** The program is the Blocks page's, where its blocks can be found. */
+  fromBlocks: boolean;
   limitS: number;
   spread: Spread | null;
   showSpread: boolean;
   onShowSpread: (show: boolean) => void;
 }) {
   const words = useWords();
+  const sayIt = useSaid();
+  const { end, trace: errorLines } = state.result;
+  // Why it stopped with an error, and at which block (src/lib/blocks/why-stopped.ts). The blocks
+  // are not on this page: it is named as they read.
+  const why = end.reason === 'error' ? whyStopped(end.message, errorLines ?? []) : null;
+  const block = useStoppedBlock(state.stopped);
+  const at = block && {
+    label: block.tab ? words('why.hereTab', { tab: block.tab }) : words('why.here'),
+    words: block.words,
+  };
   // The navigator's lines (ADR 0027) are shown as its report, not among what the program printed.
   const trace = useMemo(() => navTrace(state.result.events), [state.result]);
   const shown = useMemo(
@@ -587,16 +608,30 @@ const RunResult = memo(function RunResult({
   );
   return (
     <div className="run-result" data-testid="run-result">
-      <p
-        className={
-          state.result.end.reason === 'error' || state.result.end.reason === 'busy'
-            ? 'notice notice-error'
-            : 'notice notice-ok'
-        }
-        data-testid="run-end"
-      >
-        {endMessage(words, state.result.end, state.result.timeMs, limitS)}
-      </p>
+      {end.reason === 'error' && (why || at) ? (
+        <WhyStopped
+          kind={why?.kind ?? null}
+          reason={why ? sayIt(why.reason) : endMessage(words, end, state.result.timeMs, limitS)}
+          tryThis={why?.tryThis ?? null}
+          at={at}
+          hint={fromBlocks ? words('why.onBlocksPage') : undefined}
+          message={end.message}
+          file={end.file}
+          line={end.line}
+          testId="run-end"
+        />
+      ) : (
+        <p
+          className={
+            end.reason === 'error' || end.reason === 'busy'
+              ? 'notice notice-error'
+              : 'notice notice-ok'
+          }
+          data-testid="run-end"
+        >
+          {endMessage(words, end, state.result.timeMs, limitS)}
+        </p>
+      )}
       <Checks review={state.review} />
       <p className="mats-size" data-testid="run-final">
         {words('matrun.final', {
@@ -632,7 +667,23 @@ const RunResult = memo(function RunResult({
             {shown.slice(0, LISTED).map((event, index) => (
               <li key={index} data-kind={event.kind}>
                 <span className="run-time">{secondsIn(words, event.t)}</span>{' '}
-                {event.kind === 'print' ? event.text : `${event.kind}: ${event.text}`}
+                {event.kind === 'print' ? event.text : `${event.kind}: `}
+                {state.result.hub && isLastDisplay(shown, index) ? (
+                  <>
+                    <HubFace
+                      at={hubAt(state.result.hub, event.t, true)}
+                      className="hub-face-line"
+                      lightsOnly
+                    />
+                    {isPictureWords(event.text) ? (
+                      <span className="visually-hidden">{event.text}</span>
+                    ) : (
+                      ` ${event.text}`
+                    )}
+                  </>
+                ) : (
+                  event.kind !== 'print' && event.text
+                )}
               </li>
             ))}
           </ol>

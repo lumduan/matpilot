@@ -2,7 +2,11 @@
 """End-to-end check of ADR 0023 (make your own level) on the built site, in headless Chromium.
 
 A fake GitHub answers inside the browser (DevTools Fetch interception), so nothing leaves the
-machine. Usage: learn_own_level.py http://127.0.0.1:3399 (scripts/e2e/README.md)
+machine: Chromium finds no other site than the one being checked (docs_pictures.stay_here), which
+the check proves before anything else, and it stops at the first request to another site that the
+fake does not answer.
+
+Usage: learn_own_level.py http://127.0.0.1:3399 (scripts/e2e/README.md)
 """
 import base64
 import json
@@ -11,7 +15,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import urllib.request
+import time
+import urllib.parse
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "docs-pictures"))
 import docs_pictures as dp  # noqa: E402
@@ -28,16 +33,34 @@ CALLS = []
 
 
 class Page(dp.Page):
-    """A page whose GitHub requests the fake answers."""
+    """A page whose GitHub requests the fake answers. A request to another site that it does not
+    answer stops the check: RuntimeError, as soon as it ends."""
 
     def __init__(self, ws_url):
+        self.outside = {}  # requests to another site, not answered (yet): id -> what was asked
+        self.answered = set()  # the ids of those the fake answered
         super().__init__(ws_url)
         self.send("Fetch.enable", {"patterns": [{"urlPattern": "https://api.github.com/*"}]})
 
+    def watch(self, method, params):
+        """Follows the requests to other sites, from being sent to their end."""
+        ident = params.get("requestId")
+        if method == "Network.requestWillBeSent":
+            url = params["request"]["url"]
+            here = url.startswith(("data:", "blob:", "about:")) or url.startswith(f"{BASE}/")
+            if not here and ident not in self.answered:
+                self.outside[ident] = f"{params['request']['method']} {url}"
+        elif method in ("Network.responseReceived", "Network.loadingFailed") and ident in self.outside:
+            how = params.get("errorText") or f"answered with {params['response']['status']}"
+            raise RuntimeError(f"the fake GitHub did not answer {self.outside[ident]} ({how})")
+
     def handle(self, message):
-        if message.get("method") != "Fetch.requestPaused":
+        method, params = message.get("method"), message.get("params", {})
+        if method != "Fetch.requestPaused":
+            self.watch(method, params)
             return False
-        params = message["params"]
+        self.answered.add(params.get("networkId"))
+        self.outside.pop(params.get("networkId"), None)
         request = params["request"]
         method, url = request["method"], request["url"]
         CALLS.append((method, url))
@@ -48,7 +71,7 @@ class Page(dp.Page):
         elif url.split("?")[0] == prefix:
             status, body = 200, {"full_name": "test-owner/levels", "private": True, "permissions": {"push": True}}
         elif url.startswith(prefix + "/contents/"):
-            path = urllib.request.unquote(url[len(prefix + "/contents/"):].split("?")[0])
+            path = urllib.parse.unquote(url[len(prefix + "/contents/"):].split("?")[0])
             if method == "GET":
                 files = [p for p in REPO if p.startswith(path + "/")]
                 if path in REPO:
@@ -79,8 +102,19 @@ class Page(dp.Page):
         return True
 
     def click(self, selector_js):
-        self.eval(f"(() => {{ const el = {selector_js}; el?.scrollIntoView({{block: 'center'}}); }})()")
-        self.wait(0.2)
+        """Brings the element to the middle of the window, and presses it once it stands still."""
+        place = f"""((centre) => {{ const el = {selector_js}; if (!el) return null;
+          const middle = () => {{ const r = el.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }};
+          const inside = ([x, y]) => x > 0 && x < innerWidth && y > 0 && y < innerHeight;
+          if (centre || !inside(middle())) el.scrollIntoView({{ block: 'center', behavior: 'instant' }});
+          return inside(middle()) ? middle() : null; }})"""
+        before, deadline = self.eval(f"{place}(true)"), time.time() + 10
+        self.wait(0.1)
+        while (now := self.eval(f"{place}(false)")) is None or now != before:
+            if time.time() > deadline:
+                raise TimeoutError(f"not standing still inside the window: {selector_js} (at {self.rect(selector_js)})")
+            before = now
+            self.wait(0.1)
         super().click(selector_js)
 
     def send(self, method, params=None):
@@ -139,20 +173,40 @@ def drag_svg(page, selector_js, to_mm, height):
     page.wait(0.4)
 
 
+def closed(port):
+    """That Chromium really finds no other site, tried in a tab without the fake: first an address
+    of this computer that the flag does not name, so that nothing is sent even if the flag did not
+    work, and then GitHub's own. The check goes no further if either is found."""
+    tab = dp.open_page(port)
+    for url in (f"http://127.0.0.2:{port}/", "https://api.github.com/"):
+        seen = len(tab.events)
+        tab.eval(f"fetch({json.dumps(url)}, {{ mode: 'no-cors', credentials: 'omit' }}).then(() => true, () => false)")
+        tab.wait(0.3)
+        ends = [event["params"].get("errorText", "answered") for event in tab.events[seen:]
+                if event.get("method") in ("Network.responseReceived", "Network.loadingFailed")]
+        ok = ends == ["net::ERR_NAME_NOT_RESOLVED"]
+        check(f"without the fake GitHub, {urllib.parse.urlsplit(url).hostname} is not found", ok, str(ends))
+        if not ok:
+            sys.exit("Chromium can reach another site: the check stops before it sends anything.")
+    tab.ws.close()
+
+
 def main():
     chrome = os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome")
     port = int(os.environ.get("E2E_PORT", "9361"))
     profile = tempfile.mkdtemp(prefix="own-e2e-")
     browser = subprocess.Popen([chrome, "--headless=new", f"--remote-debugging-port={port}", f"--user-data-dir={profile}",
                                 "--no-first-run", "--no-sandbox", "--hide-scrollbars", "--use-angle=swiftshader",
-                                "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "about:blank"],
+                                "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", dp.stay_here(BASE), "about:blank"],
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
-        page = dp.open_page(port)
+        closed(port)  # first: a tab opened later would put the check's page behind it, where it stands still
+        page = dp.open_page(port, Page)
         page.send("Browser.setDownloadBehavior", {"behavior": "allow", "downloadPath": DOWNLOADS})
         run(page)
         errors = page.errors()
         check("no console errors", not errors, "; ".join(errors[:5]))
+        check("every request to another site was answered by the fake GitHub", not page.outside, str(page.outside))
     finally:
         dp.stop_browser(browser)
         shutil.rmtree(profile, ignore_errors=True)

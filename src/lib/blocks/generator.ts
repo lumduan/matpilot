@@ -23,7 +23,9 @@ import * as Blockly from 'blockly/core';
 // Importing the built-in blocks also registers them.
 import { loops } from 'blockly/blocks';
 import { Order, pythonGenerator } from 'blockly/python';
+import { blockWords } from './block-words';
 import { cleanPlotLabel } from './definitions';
+import { warnOfLetters } from './display-letters';
 import { blockText } from './language';
 import {
   INDENT,
@@ -78,6 +80,7 @@ import {
   type RadioChannels,
 } from './messages';
 import { navConfig, navSensors, navSetup, registerNavigatorGenerators } from './navigator';
+import { isList, listConfig, registerListGenerators } from './lists';
 import { awaitCalls, loopTurns, planAsync, yieldingFunctions } from './async-python';
 import {
   betweenConfig,
@@ -89,6 +92,8 @@ import {
 import { wallConfig } from '../robots/wall-program';
 import { emptyBut, finishStepMarks, hatMark, withStepMarks, type MarkedFile } from './step-marks';
 import { STEP_CALL, withoutStepMarkers } from './steps';
+import { madeBy, withBlockEdges } from './block-edges';
+import { readBlockLines, type BlockLines } from './block-lines';
 
 export interface Problem {
   /** The block to mark, or `null` for a problem with the program as a whole. */
@@ -392,6 +397,7 @@ export function registerGenerators(): void {
   registerTasksGenerator();
   registerMessageGenerators();
   registerNavigatorGenerators();
+  registerListGenerators();
 
   // Set-up blocks become the Config and Setup sections (generateProgram), not statements.
   for (const type of ['mp_setup', ...Object.values(DEVICES).map((device) => device.setupBlock)]) {
@@ -430,6 +436,7 @@ export function registerGenerators(): void {
   forBlock['mp_hub_display_number'] = (block) =>
     `${hubName()}.display.number(${arg(block, 'NUMBER')})\n`;
   forBlock['mp_hub_display_text'] = (block) => {
+    warnOfLetters(block);
     const text = arg(block, 'TEXT', "''");
     // display.text() takes a string; a number or sensor value is converted first.
     const asText = /^['"]/.test(text) ? text : `str(${text})`;
@@ -611,6 +618,8 @@ interface Movement {
   readonly mirrored: 'left' | 'right';
   /** The "set movement motors" block, if there is one. */
   readonly blockId: string | null;
+  /** The "set wheel size" block, if there is one. */
+  readonly wheelsBlockId?: string;
   readonly portsFrom: DriveSource;
   readonly wheelsFrom: DriveSource;
   /** The robot's name, when the robot sets something. */
@@ -687,6 +696,7 @@ function movementSettings(
           ...movement,
           wheelDiameterMm: wheel,
           axleTrackMm: track,
+          wheelsBlockId: block.id,
           wheelsFrom: 'blocks',
         };
       } else if (
@@ -928,9 +938,12 @@ interface TabCode {
   readonly tab: ProgramTab;
   readonly functions: readonly string[];
   readonly functionNames: readonly string[];
-  /** `x = 0` for each variable the tab uses. */
+  /** `x = 0` for each variable the tab uses, and `route = []` for each list. */
   readonly variables: readonly string[];
+  /** The tab's variables, its lists among them. */
   readonly variableNames: readonly string[];
+  /** The lists among them (./lists.ts). */
+  readonly listNames: readonly string[];
   /** `import ...` lines Blockly's own blocks asked for. */
   readonly blocklyImports: readonly string[];
   /** Tabs whose functions it calls. */
@@ -942,7 +955,7 @@ const enabledDefinitions = (tab: ProgramTab) =>
 
 /**
  * Generates one tab: `g.init`, then `generateMore` (the main tab's program), then its functions.
- * The tab's variables start at 0. `globals` are the file's other module names a function may
+ * The tab's variables start at 0, and its lists empty. `globals` are the file's other module names a function may
  * change, so it says `global` for them: when the program is one file, the motor speeds and the
  * shared variables.
  */
@@ -955,15 +968,18 @@ function generateTab(
   const g = pythonGenerator;
   g.init(tab.workspace);
   beginPartNames();
-  const variableIds = Blockly.Variables.allUsedVarModels(tab.workspace)
-    .filter((variable) => variable.getType() === '')
-    .map((variable) => variable.getId());
-  const variableNames = variableIds.map((id) => g.getVariableName(id));
+  const used = Blockly.Variables.allUsedVarModels(tab.workspace);
+  const namesOf = (variables: readonly (typeof used)[number][]) =>
+    variables.map((variable) => g.getVariableName(variable.getId()));
+  const listNames = namesOf(used.filter(isList));
+  const numberNames = namesOf(used.filter((variable) => variable.getType() === ''));
+  const variableNames = [...numberNames, ...listNames];
   const imports = new Set<string>();
   beginFunctionGeneration({
     functions,
     tab,
-    moduleNames: [...variableNames, ...globals],
+    // A list is changed, never replaced, so no function needs `global` for one (./lists.ts).
+    moduleNames: [...numberNames, ...globals],
     imports,
   });
   try {
@@ -978,8 +994,9 @@ function generateTab(
       tab,
       functions: code,
       functionNames: definitions.map((block) => block.getFieldValue('NAME') as string),
-      variables: variableNames.map((name) => `${name} = 0`),
+      variables: variableNames.map((name) => `${name} = ${listNames.includes(name) ? '[]' : '0'}`),
       variableNames,
+      listNames,
       blocklyImports,
       tabImports: imports,
     };
@@ -988,28 +1005,39 @@ function generateTab(
   }
 }
 
-/** A variable with the name of a function or a tab the same file uses. */
+/** A variable or a list with the name of a function or a tab the same file uses. */
 function nameClashes(code: TabCode, modules: readonly string[]): DraftProblem[] {
   const problems: DraftProblem[] = [];
   for (const name of code.variableNames) {
+    const isListName = code.listNames.includes(name);
     if (code.functionNames.includes(name)) {
       problems.push({
         tabId: code.tab.id,
         blockId: null,
-        message: blockText(
-          'The variable “{name}” has the same name as the function “{name}”. Rename one of them.',
-          { name },
-        ),
+        message: isListName
+          ? blockText(
+              'The list “{name}” has the same name as the function “{name}”. Rename one of them.',
+              { name },
+            )
+          : blockText(
+              'The variable “{name}” has the same name as the function “{name}”. Rename one of them.',
+              { name },
+            ),
       });
     }
     if (modules.includes(name)) {
       problems.push({
         tabId: code.tab.id,
         blockId: null,
-        message: blockText(
-          'The variable “{name}” has the same name as the tab “{name}”. Rename one of them.',
-          { name },
-        ),
+        message: isListName
+          ? blockText(
+              'The list “{name}” has the same name as the tab “{name}”. Rename one of them.',
+              { name },
+            )
+          : blockText(
+              'The variable “{name}” has the same name as the tab “{name}”. Rename one of them.',
+              { name },
+            ),
       });
     }
   }
@@ -1022,7 +1050,7 @@ const STACK_STARTS = new Set(['mp_program', 'mp_setup', WHEN_BLOCK, FUNCTION_BLO
 
 /** The words a block shows, shortened, to name it in a message. */
 function blockLabel(block: Blockly.Block): string {
-  const text = block.toString().replace(/\s+/g, ' ').trim();
+  const text = blockWords(block, '?');
   return text.length > 40 ? `${text.slice(0, 39).trimEnd()}…` : text;
 }
 
@@ -1227,6 +1255,37 @@ function steppedCopy(
   return same ? finished : undefined;
 }
 
+/**
+ * Which lines of a program's Python each of its blocks made (ADR 0045), from one more generation
+ * of the same blocks (./block-edges.ts). `program` is the one shown: null when the blocks are no
+ * longer its blocks, or when it could not be made. Without a program to compare with (a help
+ * card's example, ./help/example.ts) the lines are the copy's own.
+ */
+export function blockLinesOf(
+  tabs: readonly ProgramTab[],
+  options: GenerateOptions,
+  program: GeneratedProgram | null,
+): BlockLines | null {
+  // Before this copy's own `scrub_` stands in for the generator's.
+  registerGenerators();
+  try {
+    const copy = (moves: FunctionMoves | null) =>
+      withBlockEdges(tabs, () => generateOnce(tabs, options, moves));
+    let edged = copy(null);
+    // As `generateWhole`: made again once what the blocks of your own move is known.
+    if (edged.made.movesWanted) edged = copy(edged.made.functionMoves);
+    return readBlockLines(
+      edged.made.program.files,
+      edged.places,
+      edged.values,
+      program?.files ?? null,
+    );
+  } catch (error) {
+    console.warn('The lines of the blocks could not be worked out.', error);
+    return null;
+  }
+}
+
 /** What one generation made. */
 interface Generation {
   readonly program: GeneratedProgram;
@@ -1398,6 +1457,9 @@ function generateOnce(
 
     const config: string[] = [];
     const setup: string[] = [];
+    // The lines a block puts in Config and Setup are its own (./block-edges.ts, ADR 0045).
+    const blockOf = (id: string | null | undefined) =>
+      id ? tabs.map((tab) => tab.workspace.getBlockById(id)).find((block) => block) : null;
     const motors: string[] = [];
     const sensors: ProgramSensor[] = [];
     if (needs.hub) setup.push('hub = PrimeHub()');
@@ -1405,19 +1467,23 @@ function generateOnce(
       const python = deviceNames.get(device.variableId) ?? g.getVariableName(device.variableId);
       const constant = `${python.toUpperCase()}_PORT`;
       const { pythonClass } = DEVICES[device.type];
+      const block = blockOf(device.blockId);
+      const makers = [block?.getSurroundParent(), block];
       if (device.type !== 'Motor') {
         sensors.push({ name: python, kind: device.type, port: device.port });
       }
       need('pybricks.parameters', 'Port');
       need('pybricks.pupdevices', pythonClass);
-      config.push(`${constant} = Port.${device.port}`);
+      config.push(...madeBy(makers, [`${constant} = Port.${device.port}`]));
       if (device.type === 'Motor' && device.counterclockwise) {
         need('pybricks.parameters', 'Direction');
         setup.push(
-          `${python} = ${pythonClass}(${constant}, positive_direction=Direction.COUNTERCLOCKWISE)`,
+          ...madeBy(makers, [
+            `${python} = ${pythonClass}(${constant}, positive_direction=Direction.COUNTERCLOCKWISE)`,
+          ]),
         );
       } else {
-        setup.push(`${python} = ${pythonClass}(${constant})`);
+        setup.push(...madeBy(makers, [`${python} = ${pythonClass}(${constant})`]));
       }
       if (device.type === 'Motor') motors.push(python);
     }
@@ -1452,10 +1518,20 @@ function generateOnce(
         config.push(`# The robot “${movement.robotName}” (the Robots page).`);
       }
       config.push(
-        `${ROBOT.leftPort} = Port.${movement.left}`,
-        `${ROBOT.rightPort} = Port.${movement.right}`,
-        `${ROBOT.wheelDiameter} = ${movement.wheelDiameterMm}`,
-        `${ROBOT.axleTrack} = ${movement.axleTrackMm}`,
+        ...madeBy(
+          [blockOf(movement.blockId)],
+          [
+            `${ROBOT.leftPort} = Port.${movement.left}`,
+            `${ROBOT.rightPort} = Port.${movement.right}`,
+          ],
+        ),
+        ...madeBy(
+          [blockOf(movement.wheelsBlockId)],
+          [
+            `${ROBOT.wheelDiameter} = ${movement.wheelDiameterMm}`,
+            `${ROBOT.axleTrack} = ${movement.axleTrackMm}`,
+          ],
+        ),
       );
       setup.push(
         movement.mirrored === 'left'
@@ -1486,6 +1562,8 @@ function generateOnce(
       config.push(...radioConfig(options.radio ?? ROBOT_A_CHANNELS));
       setup.push(radioSetup());
     }
+    // Lists (the Lists blocks): the most one holds.
+    if (needs.lists) config.push(...listConfig());
     // The navigator: its constants in Config; in Setup, after the devices, what it watches.
     if (navigating) {
       config.push(...navConfig());
@@ -1506,8 +1584,10 @@ function generateOnce(
       }
     }
     if (usesController) {
-      config.push(...controllerConfig());
-      setup.push(...controllerSetup());
+      // “use the controller” makes them, where there is one; else every controller block does.
+      const maker = [blockOf(needs.controllerChoices[0]?.blockId)];
+      config.push(...madeBy(maker, controllerConfig()));
+      setup.push(...madeBy(maker, controllerSetup()));
     }
 
     // A function may not share a name with a set-up device either.
@@ -1577,18 +1657,28 @@ function generateOnce(
     );
     // Each "when" block is a function of its own, after main(), with `global` the same way.
     const whenLines = whens.flatMap((when) => [
-      whenFunction(
-        when,
-        [...mainTab.variableNames, ...globals].filter((each) => assignsName(when.body, each)),
+      ...madeBy(
+        [blockOf(when.blockId)],
+        [
+          whenFunction(
+            when,
+            [...mainTab.variableNames, ...globals].filter((each) => assignsName(when.body, each)),
+          ),
+        ],
       ),
       '',
       '',
     ]);
     const program_ = runsTasks
       ? [
-          'async def main():',
-          ...(mainGlobals.length > 0 ? [`${INDENT}global ${mainGlobals.join(', ')}`] : []),
-          g.prefixLines(main_, INDENT),
+          ...madeBy(
+            [program],
+            [
+              'async def main():',
+              ...(mainGlobals.length > 0 ? [`${INDENT}global ${mainGlobals.join(', ')}`] : []),
+              g.prefixLines(main_, INDENT),
+            ],
+          ),
           '',
           '',
           ...whenLines,
@@ -1600,7 +1690,10 @@ function generateOnce(
       : main_;
     const mainLines = [
       ...program_,
-      ...(motors.length > 0 ? ['try:', g.prefixLines(run, INDENT), 'finally:', ...stops] : [run]),
+      ...madeBy(
+        [program],
+        motors.length > 0 ? ['try:', g.prefixLines(run, INDENT), 'finally:', ...stops] : [run],
+      ),
     ];
     const configSection = config.length > 0 ? [rule('Config'), ...config] : [];
     const helperSection = helpers.length > 0 ? [rule('Helpers'), helpers.join('\n\n\n')] : [];
