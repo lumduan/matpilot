@@ -8317,6 +8317,11 @@ dialog.blocklyDialog {
   gap: 0.5rem;
 }
 
+/* On a level's own sky, which is as light in the dark theme: the light theme's muted colour. */
+.learn-stage .mat-3d-hint {
+  color: #59636e;
+}
+
 /*
  * One under the other (a phone, a narrow window), the stage grows with its buttons, which wrap
  * into several rows there, and the 3D view keeps a height of its own: in a stage of fixed height
