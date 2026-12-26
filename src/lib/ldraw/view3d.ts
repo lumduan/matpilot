@@ -1474,8 +1474,31 @@ export async function createRunView(
     return { xMm: five(xMm), yMm: five(yMm), label: null };
   };
   let pressed: { x: number; y: number } | null = null;
+  /** The view as the first finger came down on it, for a touch the page takes to scroll. */
+  let held: { position: Vec3; target: Vec3; moved: boolean } | null = null;
   const onDown = (event: PointerEvent) => {
     pressed = { x: event.clientX, y: event.clientY };
+    if (!event.isPrimary) return;
+    const { position } = camera;
+    const { target } = controls;
+    held = {
+      position: [position.x, position.y, position.z],
+      target: [target.x, target.y, target.z],
+      moved,
+    };
+  };
+  // On a phone a swipe up or down on a level's view scrolls the page (`touch-action: pan-y`,
+  // globals.css). The browser tells that by a cancel, after the controls had the swipe's first
+  // move, which tilted the view by up to 40 degrees: the view goes back to where it was.
+  const onCancel = () => {
+    pressed = null;
+    if (!held) return;
+    camera.position.set(...held.position);
+    controls.target.set(...held.target);
+    controls.update();
+    moved = held.moved;
+    held = null;
+    render();
   };
   const onUp = (event: PointerEvent) => {
     const from = pressed;
@@ -1504,6 +1527,7 @@ export async function createRunView(
   };
   canvas.addEventListener('pointerdown', onDown);
   canvas.addEventListener('pointerup', onUp);
+  canvas.addEventListener('pointercancel', onCancel);
 
   return {
     show: (pose, objects, parts, partners, ghostPose, shown, wheels) => {
@@ -1585,6 +1609,7 @@ export async function createRunView(
     dispose: () => {
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointerup', onUp);
+      canvas.removeEventListener('pointercancel', onCancel);
       layer.remove();
       observer.disconnect();
       controls.dispose();
