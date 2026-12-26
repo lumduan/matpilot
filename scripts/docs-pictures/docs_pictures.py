@@ -378,7 +378,9 @@ def open_blocks(page, base, saved=None, python=True, robots=None, robot=None, ke
     """/blocks with only `saved` (a program), `robots` (robots_store()) and the program's `robot`
     (a robot's profile, kept as the program's own copy) kept in the browser, and `keep`'s other
     keys and values."""
-    page.go(f"{base}/blocks")
+    # From a file of the site, not a page: an open Blocks page in Thai would see its language go,
+    # make its blocks again and keep them over the program put there below.
+    page.go(f"{base}/robots.txt")
     page.eval("localStorage.clear()")
     for key, value in (keep or {}).items():
         page.eval(f"localStorage.setItem({json.dumps(key)}, {json.dumps(value)})")

@@ -10,8 +10,9 @@
 - a list block that cannot do what it is told, on the hub: the program's sentence (a pretend hub
   prints it, scripts/e2e/fake_debug_hub.js) is shown on the page, in English and in Thai, and goes
   with the next Run;
-- on a Learn level: a route kept in a list drives the robot, Step by step shows the list growing,
-  and "item 7" of a list of 3 stops the run with a sentence, in English and in Thai.
+- on a Learn level: a route kept in a list drives the robot past every flag to the goal (Zigzag:
+  one length, four turns), Step by step shows the list growing, and "item 7" of a list of 3 stops
+  the run with a sentence, in English and in Thai.
 
 Usage: blocks_lists.py http://127.0.0.1:3399   (CHROME names the browser; E2E_SHOTS a folder for
 its pictures, light and dark, 1280 and 390 px wide)
@@ -62,6 +63,12 @@ def move(mm, ident=None):
 DRIVE_ROUTE = {"type": "mp_list_each", "id": "l-each", "fields": {"ITEM": ITEM, "LIST": ROUTE}, "inputs": {"DO": dp.statements(
     move(60, "l-move"),
     {"type": "mp_move_turn", "id": "l-turn", "inputs": {"ANGLE": {"block": {"type": "variables_get", "fields": {"VAR": ITEM}}}}})}}
+# Zigzag (moves-10): every slant is as long, and the turns are the list.
+ZIGZAG = "moves-10"
+ZIGZAG_TURNS = (-45, 90, -90, 90)
+DRIVE_ZIGZAG = {"type": "mp_list_each", "id": "l-each", "fields": {"ITEM": ITEM, "LIST": ROUTE}, "inputs": {"DO": dp.statements(
+    {"type": "mp_move_turn", "id": "l-turn", "inputs": {"ANGLE": {"block": {"type": "variables_get", "fields": {"VAR": ITEM}}}}},
+    move(283, "l-move"))}}
 ITEM_7 = {"type": "mp_print", "id": "l-item", "inputs": {"VALUE": {"block": {
     "type": "mp_list_item", "fields": {"LIST": ROUTE}, "inputs": {"PLACE": num(7)}}}}}
 
@@ -131,6 +138,31 @@ def open_lists(page, name="Lists"):
     return ok
 
 
+# Blockly asks in a <dialog> of its own on the page: its words, a box to type in, OK and Cancel.
+DIALOG = "document.querySelector('dialog.blocklyDialog[open]')"
+
+
+def answer(page, text=None):
+    """What the open dialog says; then `text` typed into it, if it asks, and OK pressed."""
+    if not wait_for(page, f"!!{DIALOG}", 5):
+        return None
+    said = page.eval(f"{DIALOG}.querySelector('.blocklyDialogPrompt').textContent")
+    if text is not None:
+        page.click(f"{DIALOG}.querySelector('input')")
+        page.eval(f"{DIALOG}.querySelector('input').select()")
+        page.send("Input.insertText", {"text": text})
+    page.click(f"{DIALOG}.querySelector('.blocklyDialogConfirmButton')")
+    page.wait(0.3)
+    return said
+
+
+def press_create_list(page):
+    if not page.eval(f"!!{FLYOUT}"):
+        open_lists(page, "Lists" if page.eval(f"!!{dp.by_text('.blocklyToolboxCategoryLabel', 'Lists')}") else "รายการ")
+    page.click(f"{FLYOUT}.querySelector('.blocklyFlyoutButton')")
+    page.wait(0.4)
+
+
 def drag_out(page, index, to):
     """Drags the open category's block `index` to a place on the page, by its left edge."""
     block = page.rect(f"[...{FLYOUT}.querySelectorAll('.blocklyBlockCanvas > .blocklyDraggable')][{index}]")
@@ -167,16 +199,13 @@ def category(page):
     check("“add” dragged out is on the page, for my_list", any("add" in text and "my_list" in text for text in on_page), on_page)
 
     # Create list…: a name already used is refused, then a new one is made.
-    page.eval("""(() => { window.__asked = []; const names = ['my_list', 'route'];
-      window.prompt = (text, given) => { window.__asked.push(text); return names.shift() ?? null; };
-      window.alert = (text) => { window.__asked.push(text); }; })()""")
-    if not page.eval(f"!!{FLYOUT}"):
-        open_lists(page)
-    page.click(f"[...{FLYOUT}.querySelectorAll('.blocklyFlyoutButton')].find(b => b.textContent.includes('Create'))")
-    page.wait(0.8)
-    asked = page.eval("window.__asked")
+    press_create_list(page)
+    asked = [answer(page, "my_list")]
+    shoot(page, "lists-name-taken-en-1280-light")
+    asked += [answer(page), answer(page, "route")]
     check("Create list… refuses a name there is, and asks again", asked == [
         "Name of the new list:", "There is already a list called “my_list”.", "Name of the new list:"], asked)
+    check("and then the dialog is gone", page.eval(f"!{DIALOG}"))
     if not page.eval(f"!!{FLYOUT}"):
         open_lists(page)
     held = words(page, FLYOUT)
@@ -187,6 +216,9 @@ def category(page):
     dp.open_blocks(page, BASE, python=True)
     open_lists(page)
     shoot(page, "lists-category-en-1280-dark")
+    press_create_list(page)
+    check("dark: Create list… asks for the name", wait_for(page, f"!!{DIALOG}", 5))
+    shoot(page, "lists-create-en-1280-dark")
     look(page)
     dp.open_blocks(page, BASE, python=True, keep=language("th", blocks=True))
     thai = page.eval("[...document.querySelectorAll('.blocklyToolboxCategoryLabel')].map(e => e.textContent.trim())")
@@ -203,7 +235,13 @@ def category(page):
         page.wait(0.3)
         check(f"390 px, {scheme}: the category opens", open_lists(page, name))
         check(f"390 px, {scheme}: nothing scrolls sideways", page.eval("document.documentElement.scrollWidth <= window.innerWidth + 1"))
+        first = page.rect(f"{FLYOUT}.querySelector('.blocklyBlockCanvas > .blocklyDraggable')")
+        check(f"390 px, {scheme}: the first block shows without a swipe", first and first[0] < 330, first)
         shoot(page, f"lists-category-{'th' if keep else 'en'}-390-{scheme}")
+        press_create_list(page)
+        box = page.rect(DIALOG)
+        check(f"390 px, {scheme}: the dialog fits the phone", box and box[0] >= 0 and box[0] + box[2] <= 390, box)
+        shoot(page, f"lists-create-{'th' if keep else 'en'}-390-{scheme}")
 
 
 def on_the_page(page):
@@ -212,6 +250,7 @@ def on_the_page(page):
         look(page, scheme=scheme)
         dp.open_blocks(page, BASE, program(add(90), add(-90), add(90), DRIVE_ROUTE), python=True, keep=keep)
         shoot(page, f"lists-program-{'th' if keep else 'en'}-1280-{scheme}")
+        check(f"the saved program opens, {'Thai' if keep else 'English'}, {scheme}", "route" in words(page, CANVAS), words(page, CANVAS)[:200])
     look(page)
     dp.open_blocks(page, BASE, program(add(90), add(-90), DRIVE_ROUTE), python=True)
     code = python(page)
@@ -315,22 +354,23 @@ def run_level(page):
 
 def on_a_level(page):
     look(page)
-    open_level(page, "loops-2", [add(90, "l-add"), add(-90), DRIVE_ROUTE])
+    open_level(page, ZIGZAG, [*(add(turn) for turn in ZIGZAG_TURNS), DRIVE_ZIGZAG])
     run_level(page)
-    check("a route in a list drives on a level's mat", not page.eval(f"!!{T('learn-result')} && /stopped/.test({T('learn-result')}.textContent)"), words(page, T("learn-result")))
+    check("a route in a list drives past every flag to the goal", page.eval(f"{T('learn-result')}.classList.contains('learn-result-pass')"), words(page, T("learn-result")))
+    shoot(page, "lists-level-passed-en-1280")
     page.click(T("learn-step-by-step"))
     page.until(f"!!{T('learn-stepbar')}", timeout=120)
     page.wait(0.5)
     seen = []
-    for _ in range(9):
+    for _ in range(11):
         seen.append(words(page, T("learn-step-values")))
-        if len(seen) == 4:
+        if len(seen) == 7:
             shoot(page, "lists-steps-en-1280")
         page.click(T("learn-step-next"))
         page.wait(0.7)
     every = " ".join(seen)
-    check("Step by step shows the list growing", all(part in every for part in ("[]", "[90]", "[90, -90]")), seen)
-    check("and the thing “for each” is at", "item90" in every.replace(" ", "") and "item-90" in every.replace(" ", ""), seen[-1])
+    check("Step by step shows the list growing", all(part in every for part in ("[]", "[-45]", "[-45, 90, -90, 90]")), seen)
+    check("and the thing “for each” is at", "item-45" in every.replace(" ", "") and "item90" in every.replace(" ", ""), seen[-1])
 
     for keep, sentence in ((None, MISTAKE), (language("th"), MISTAKE_TH)):
         open_level(page, "loops-2", [add(1), add(2), add(3), move(40), ITEM_7, move(200)], keep)
