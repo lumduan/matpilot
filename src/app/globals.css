@@ -2831,6 +2831,10 @@ code {
   align-items: start;
 }
 
+.why-stopped + ul {
+  margin-top: 0.6rem;
+}
+
 .why-picture {
   width: 3.5rem;
   height: 2.5rem;
