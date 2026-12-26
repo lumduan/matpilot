@@ -33,7 +33,16 @@
  *   FW pybricks/common/pb_type_lightmatrix.c#L321-L342 #L226-L235 #L95-L149 #L172-L179
  * - hub.display.text() shows one character at a time (on for `on` ms, then off for `off` ms) and
  *   the program waits until the last one: FW pybricks/common/pb_type_lightmatrix.c#L285-L340; a
- *   character outside 32 to 126 (English letters, digits and signs) is an error: #L295-L298
+ *   character outside 32 to 126 (English letters, digits and signs) is an error: #L295-L298. The
+ *   text is looked at byte by byte (its UTF-8, #L333), so every other letter's first byte is over
+ *   126. The check is made in the loop, as each character's turn comes, not beforehand: the ones
+ *   before it are shown, each for its on and off time (#L293-L315), and then the error ends the
+ *   wait, or the `await` (FW pybricks/tools/pb_type_async.c#L72-L81 #L144-L149), as "ValueError:
+ *   Invalid argument" (FW pybricks/util_pb/pb_error.c#L101-L103, FW lib/pbio/src/error.c#L19-L20,
+ *   with the messages in full on SPIKE Prime: FW bricks/primehub_f4/mpconfigport.h#L71). The font
+ *   has a picture for exactly those 95: FW pybricks/common/pb_type_lightmatrix_fonts.c#L83-L85.
+ *   hub.display.char() takes exactly one of them, and is the same error at once: #L67-L81.
+ *   ./display-letters.ts says it on the block; ../sim/pybricks.ts does it on the mat
  * - hub.speaker.beep(frequency=500, duration=100): FW pybricks/common/pb_type_speaker.c#L93-L119
  * - hub.buttons.pressed() returns a set of Button: FW pybricks/common/pb_type_keypad.c#L25-L34,
  *   FW pybricks/hubs/pb_type_primehub.c#L45-L62

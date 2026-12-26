@@ -704,6 +704,18 @@ class _Light:
         _sim.hub_event('light', 'colours in turn')
 
 
+def _shown(text):
+    # How many letters come before the first the hub's lights cannot show (../blocks/pybricks.ts).
+    for i, letter in enumerate(text):
+        if not 32 <= ord(letter) <= 126:
+            return i
+    return len(text)
+
+
+def _refuse():
+    raise ValueError('Invalid argument')
+
+
 class _Display:
     def __init__(self):
         self._owner = _tasks.Owner()
@@ -712,16 +724,25 @@ class _Display:
         _sim.hub_event('display', repr(icon) if hasattr(icon, '_kind') else 'a picture')
 
     def text(self, text, on=500, off=50):
-        _sim.hub_event('display', str(text))
+        # Letter by letter, as the hub: it stops with an error at the first letter it cannot show.
+        text = str(text)
+        good = _shown(text)
+        refuse = _refuse if good < len(text) else None
+        if good or not text:
+            _sim.hub_event('display', text[:good])
         if _tasks.active():
-            end = _sim.now() + len(str(text)) * (on + off)
-            return _tasks.until(lambda: _sim.now() >= end, None, self._owner, None, 'time', end)
-        _sim.wait(len(str(text)) * (on + off))
+            end = _sim.now() + good * (on + off)
+            return _tasks.until(lambda: _sim.now() >= end, None, self._owner, refuse, 'time', end)
+        _sim.wait(good * (on + off))
+        if refuse:
+            refuse()
 
     def number(self, number):
         _sim.hub_event('display', str(number))
 
     def char(self, char):
+        if len(char) != 1 or not _shown(char):
+            _refuse()
         _sim.hub_event('display', str(char))
 
     def pixel(self, row, column, brightness=100):

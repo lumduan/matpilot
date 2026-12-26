@@ -602,6 +602,8 @@
     "Port {port} is empty, but {what} needs {needed} there. The program would stop as soon as it starts. Plug {needed} into {port}, or choose another port.": "พอร์ต {port} ว่างอยู่ แต่ {what} ต้องมี{needed}ที่นั่น โปรแกรมจะหยุดทันทีที่เริ่ม เสียบ{needed}ที่พอร์ต {port} หรือเลือกพอร์ตอื่น",
     "Port {port} has a {device}, but {what} needs {needed} there. Plug {needed} into {port}, or choose another port.": "พอร์ต {port} มี {device} เสียบอยู่ แต่ {what} ต้องมี{needed}ที่นั่น เสียบ{needed}ที่พอร์ต {port} หรือเลือกพอร์ตอื่น",
     "A message is at most {n} letters: the radio carries only a little. Use a shorter word.": "ข้อความยาวได้ไม่เกิน {n} ตัวอักษร: วิทยุส่งได้แค่นิดเดียว ใช้คำที่สั้นกว่านี้",
+    "The hub’s lights can’t show {letters}, so the program would stop here. Use A to Z, 0 to 9 or signs such as ! and ?, or show a picture.": "ไฟของฮับแสดง {letters} ไม่ได้ โปรแกรมจะหยุดตรงนี้ ใช้ A ถึง Z, 0 ถึง 9 หรือเครื่องหมายอย่าง ! กับ ? หรือแสดงเป็นรูปแทน",
+    "a hidden letter": "ตัวอักษรที่มองไม่เห็น",
     "Motor {port} is in this block twice. Choose another port for one of them.": "มอเตอร์ {port} อยู่ในบล็อกนี้สองครั้ง เลือกพอร์ตอื่นให้ตัวใดตัวหนึ่ง",
     "This block needs two colour sensors: choose another port for the one that looks for the crossing line.": "บล็อกนี้ต้องใช้เซนเซอร์สี 2 ตัว: เลือกพอร์ตอื่นให้ตัวที่มองหาเส้นขวาง",
     "This block needs two colour sensors, one on each side of the line: choose another port for one of them.": "บล็อกนี้ต้องใช้เซนเซอร์สี 2 ตัว ข้างละตัวของเส้น: เลือกพอร์ตอื่นให้ตัวใดตัวหนึ่ง",
