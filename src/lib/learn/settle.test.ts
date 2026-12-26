@@ -9,7 +9,7 @@ import { loadWorkspace, registerBlocks } from '../blocks/register';
 import type { Frame } from '../sim/engine';
 import type { SimResult } from '../sim/runner';
 import { checkRun, settledIn, type Outline } from './check';
-import { startWorkspace, type Goal } from './level';
+import { solutionWorkspace, startWorkspace, type Goal } from './level';
 import { TOO_HOT_TOO_COLD } from './projects/too-hot-too-cold';
 import { unlocked, type BlockState, type WorkspaceState } from './program';
 
@@ -95,6 +95,15 @@ describe('the stays goal', () => {
       ],
     ]);
   });
+
+  it('says nothing of the time being up: these programs run for ever on purpose', () => {
+    const shape = { blocks: [], loose: 0, hasStart: true };
+    const checked = (result: SimResult) => checkRun(level, result, shape, OUTLINE);
+    expect(checked(run([BEFORE, 9])).endedSaid).toEqual([]);
+    // How else a run ends is still said.
+    const broken = { ...run([BEFORE, 1]), end: { reason: 'error', message: 'no' } } as SimResult;
+    expect(checked(broken).endedSaid.map((said) => said.key)).toEqual(['check.error']);
+  });
 });
 
 /** Every block of a stack, its shadows too. */
@@ -110,6 +119,23 @@ function all(block: BlockState | undefined): BlockState[] {
 describe('the pipe, a stack that cannot be changed', () => {
   beforeAll(() => registerBlocks());
   const start = startWorkspace(level);
+
+  it('stands under the program, with room for the whole solution', () => {
+    // A block about 44 high, an "if" or a loop with a foot of 30, by the page's own pictures.
+    const height = (block: BlockState | undefined): number => {
+      if (!block) return 0;
+      const inside = Object.entries(block.inputs ?? {})
+        .filter(([name]) => name.startsWith('DO'))
+        .map(([, input]) => height(input.block) + 30);
+      return 46 + inside.reduce((sum, each) => sum + each, 0) + height(block.next?.block);
+    };
+    for (const each of TOO_HOT_TOO_COLD.levels) {
+      const tops = solutionWorkspace(each).blocks!.blocks!;
+      const [program, pipe] = [tops[0]!, tops[1]!];
+      expect(pipe.type, each.id).toBe('mp_when');
+      expect(pipe.y! - 20, each.id).toBeGreaterThan(program.y! + height(program));
+    }
+  });
 
   it('stays locked through the editor: each block fixed, the stack free to be dragged aside', () => {
     const workspace = new Blockly.Workspace();

@@ -608,7 +608,10 @@ export function checkRun(
     }
   });
 
-  const ended = endSaid(result, level.seconds ?? 30);
+  // A robot that must come to a place and stay there runs till the time is up, passed or not: that
+  // the time was up is no news then, and would hide what it missed.
+  const staysOn = level.goals.some((goal) => goal.kind === 'stays') && result.end.reason === 'time';
+  const ended = staysOn ? null : endSaid(result, level.seconds ?? 30);
   const notes: Said[] = [];
   if (!shape.hasStart) notes.push({ key: 'check.noStart' });
   if (shape.loose > 0) {

@@ -103,7 +103,8 @@ function thermometer(greenX: number, redTo: number, blueTo = greenX, cold = 'col
     parcels: [],
     obstacles: [],
     zones: [
-      strip('cold', cold, 'blue', 50, blueTo),
+      // Its name beside the green: at the other end the robot stands on it.
+      { ...strip('cold', cold, 'blue', 50, blueTo), labelRight: true },
       strip('right', 'just right', 'green', greenX, greenX + SQUARE_MM),
       strip('hot', 'too hot', 'red', greenX + SQUARE_MM, redTo),
       // Where the robot's middle is while its sensor D is over the green: what the goal checks.
@@ -129,10 +130,11 @@ function thermometer(greenX: number, redTo: number, blueTo = greenX, cold = 'col
 /**
  * The pipe in the wall, beside the child's program: it takes all the water there is in the pipe,
  * and drives it. While the robot drives, what the child's program turns the tap by stays in the
- * pipe, for the next time round. `speed`: how fast the water comes (`null`: the robot's own speed).
+ * pipe, for the next time round. `y`: where it stands, under the whole solution, so that the child's
+ * program has room to grow. `speed`: how fast the water comes (`null`: the robot's own speed).
  */
-const pipe = (speed: number | null = null): BlockState =>
-  locked(
+const pipe = (y: number, speed: number | null = null): BlockState => ({
+  ...locked(
     when(compare(variable('pipe'), number(0), 'NEQ'), [
       ...(speed === null ? [] : [setSpeed(speed)]),
       forever([
@@ -141,7 +143,14 @@ const pipe = (speed: number | null = null): BlockState =>
         moveBy(variable('water')),
       ]),
     ]),
-  );
+  ),
+  x: 40,
+  y,
+});
+
+/** Under a program with one "if" and a "wait" in its loop, and under one with two. */
+const UNDER_ONE = 370;
+const UNDER_TWO = 490;
 
 /** "if sensor D sees …: turn the tap by …". */
 const tap = (colour: 'BLUE' | 'WHITE' | 'RED', by: number) =>
@@ -188,7 +197,7 @@ const levels: readonly Level[] = [
     seconds: 14,
     blocks: [offer(wait(0.1)), ...TOOLS.slice(0, 4)],
     program: [forever([tap('BLUE', 100)])],
-    defines: [pipe()],
+    defines: [pipe(UNDER_ONE)],
     variables: VARIABLES,
     goals: GOALS,
     trials: [{ label: 'Green is far', scene: thermometer(700, 1150), goals: GOALS }],
@@ -214,7 +223,7 @@ const levels: readonly Level[] = [
     seconds: 12,
     blocks: TOOLS,
     program: [forever([tap('BLUE', 300), tap('RED', -300), wait(2)])],
-    defines: [pipe()],
+    defines: [pipe(UNDER_TWO)],
     variables: VARIABLES,
     goals: GOALS,
     best: 18,
@@ -241,7 +250,7 @@ const levels: readonly Level[] = [
     seconds: 17,
     blocks: TOOLS,
     program: [],
-    defines: [pipe(6)],
+    defines: [pipe(UNDER_TWO, 6)],
     variables: VARIABLES,
     goals: GOALS,
     trials: [
@@ -272,7 +281,7 @@ const levels: readonly Level[] = [
     seconds: 10,
     blocks: [...TOOLS.slice(0, 2), offer(colourIs('WHITE')), ...TOOLS.slice(2)],
     program: [forever([tap('BLUE', 100), tap('WHITE', 100), wait(1.5)])],
-    defines: [pipe(100)],
+    defines: [pipe(UNDER_TWO, 100)],
     variables: VARIABLES,
     goals: GOALS,
     trials: [
@@ -320,7 +329,7 @@ const levels: readonly Level[] = [
     },
     blocks: [offer(repeat(10)), ...TOOLS.slice(1)],
     program: [repeat(10, [tap('BLUE', 100), tap('RED', -100), wait(1)])],
-    defines: [pipe()],
+    defines: [pipe(UNDER_TWO)],
     variables: VARIABLES,
     goals: GOALS,
     best: 18,

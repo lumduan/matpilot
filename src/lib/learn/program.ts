@@ -104,7 +104,8 @@ export function programWorkspace(
   // Under the program, where a narrow screen still shows them: about 48 px a block.
   let y = 40 + 60 + 48 * blocksIn(body).length;
   const placed = defines.map((block) => {
-    const at = { ...block, x: 40, y };
+    // A stack that says where it stands keeps its place: under what the child will build.
+    const at = { ...block, x: block.x ?? 40, y: block.y ?? y };
     y += 80 + 48 * blocksIn(block).length;
     return at;
   });

@@ -126,9 +126,10 @@ def say(page, answer):
 def run(page):
     """Presses Run and goes to the end of the playback; returns the result's outcome."""
     page.eval(f"{T('learn-run')}.click()")
-    page.until(f"!!{T('learn-skip')}", timeout=120)
+    # A program that stops at once has no playback to skip: its result is there already.
+    page.until(f"!!{T('learn-skip')} || !!{T('learn-result')}", timeout=120)
     during = page.eval(f"[{T('learn-judge-yes')}?.disabled ?? null, {T('learn-judge-no')}?.disabled ?? null]")
-    page.eval(f"{T('learn-skip')}.click()")
+    page.eval(f"{T('learn-skip')}?.click()")
     page.until(f"!!{T('learn-result')}", timeout=60)
     page.wait(0.5)
     return {"during": during, "judged": attr(page, "learn-result", "data-judged"),

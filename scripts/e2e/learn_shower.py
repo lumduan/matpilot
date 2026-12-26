@@ -86,22 +86,48 @@ def the_pipe(page, name):
     drawn = page.eval("""[...document.querySelectorAll('.learn-workspace .blocklyBlockCanvas')]
       .find((canvas) => !canvas.closest('.blocklyFlyout')).textContent.replace(/\\u00a0/g, ' ')""")
     check(f"{name}: the pipe is beside the program", "water" in drawn and "≠" in drawn, drawn)
+    bring(page, steps.number(page, 0))
+    shot(page, f"{name.replace(' ', '-')}-pipe")
     check(f"{name}: and is locked: its 0 does not open", not steps.open_number(page, 0))
+
+
+PROGRAM = "document.querySelector('.learn-workspace svg.blocklySvg .blocklyBlockCanvas')"
+
+
+def bring(page, element):
+    """Scrolls the blocks with the mouse wheel until `element`, in the program, is in their middle."""
+    for _ in range(4):
+        page.eval(f"{T('learn-workspace')}.scrollIntoView({{ block: 'center' }})")
+        page.wait(0.2)
+        space, box = page.rect(T("learn-workspace")), page.rect(element)
+        away = box[1] + box[3] / 2 - space[1] - space[3] / 2
+        if abs(away) < 0.2 * space[3]:
+            return
+        # Over the blocks, not over the toolbox at their side (or, on a phone, above them).
+        page.send("Input.dispatchMouseEvent", {"type": "mouseWheel", "x": space[0] + space[2] - 90, "y": space[1] + space[3] / 2,
+                                               "deltaX": 0, "deltaY": away})
+        page.wait(0.4)
 
 
 def drag_wait(page):
     """P10-1: drags "wait" from the toolbox into the loop, under the "if"."""
-    box = """(() => { const canvas = [...document.querySelectorAll('.learn-workspace .blocklyBlockCanvas')]
-      .find((c) => !!c.closest('.blocklyFlyout') === %s);
-      return [...canvas.querySelectorAll('.blocklyDraggable')].find((g) => %s)?.querySelector('.blocklyPath') ?? null; })()"""
-    word = "g.textContent.replace(/\\u00a0/g, ' ').trim()"
-    wait = page.rect(box % ("true", f"/^wait/.test({word})"))
-    under = page.rect(box % ("false", f"/^if/.test({word})"))
+    under = f"{PROGRAM}.querySelector('.controls_if > .blocklyPath')"
+    bring(page, under)
+    # By the word "wait": the number in it would open.
+    wait = page.rect("[...document.querySelectorAll('.learn-workspace svg.blocklyFlyout .mp_wait_seconds .blocklyText')]"
+                     ".find((t) => t.textContent.trim() === 'wait')")
+    under = page.rect(under)
     if not wait or not under:
         return f"wait {wait}, if {under}"
-    dp.drag(page, (wait[0] + 10, wait[1] + 10), (under[0] + 12, under[1] + under[3] + 12), steps=14)
+    dp.drag(page, (wait[0] + wait[2] / 2, wait[1] + wait[3] / 2), (under[0] + wait[2] / 2 + 8, under[1] + under[3] + 14), steps=14)
     page.wait(0.8)
     return ""
+
+
+def mend(page, old, new):
+    """Changes a number on its block, brought into sight first."""
+    bring(page, steps.number(page, old))
+    return steps.mend(page, old, new)
 
 
 def number(value):
@@ -181,14 +207,14 @@ def play(page, level, locale, width):
         check(f"{name}: a wait is put into the loop", problem == "", problem)
     elif level == "shower-2":
         fails(page, name, locale, level, width, "as-given")
-        check(f"{name}: both numbers are changed on their blocks", steps.mend(page, 300, 100) and steps.mend(page, -300, -100))
+        check(f"{name}: both numbers are changed on their blocks", mend(page, 300, 100) and mend(page, -300, -100))
     elif level == "shower-3":
         out = run(page)
         check(f"{name}: with nothing built, no pass", out["result"] == "fail", out)
         with_program(page, level, tap("BLUE", 100), tap("RED", -100), {"type": "mp_wait_seconds", "inputs": {"SECONDS": number(2)}})
         the_pipe(page, name)
         fails(page, name, locale, level, width, "short-wait")
-        check(f"{name}: the wait is made longer on its block", steps.mend(page, 2, 4))
+        check(f"{name}: the wait is made longer on its block", mend(page, 2, 4))
     elif level == "shower-4":
         out = run(page)
         page.eval(f"{T('learn-result')}.scrollIntoView({{ block: 'center' }})")

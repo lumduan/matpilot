@@ -1023,9 +1023,12 @@ robot, no lag setting and no trick for this, and nothing in the engine changed.
 - a stack a level gives can be **locked** (`locked`, `src/lib/learn/program.ts`), with Blockly's own
   `deletable`, `movable` and `editable`. Otherwise the shortest way to pass is to change the pipe. On the
   way to the Blocks page the locks come off (`unlocked`). Editing the program as Python makes
-  the blocks anew, without the locks;
-- a run that misses `stays` says so in its banner, and not "The run was stopped after 14 seconds":
-  these programs run for ever on purpose.
+  the blocks anew, without the locks. Locked blocks have a dashed edge (`globals.css`), and the pipe
+  stands lower than the whole solution, so that the child's program has room to grow;
+- a run that misses `stays` says so, and not "The run was stopped after 14 seconds": these programs
+  run for ever on purpose. The same goes for the text for the learner's own AI;
+- a zone's name can be in its top-right corner (`Zone.labelRight`), here so that the robot does not
+  stand on "cold".
 
 **The numbers.** Each level has two or three versions, by its mat or by where the robot starts, and
 `best` counts the pipe's own blocks (10, or 11). The measured steps and waits that pass and fail, and
