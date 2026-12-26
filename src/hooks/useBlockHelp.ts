@@ -39,8 +39,8 @@ export function useBlockHelp(): void {
         const thai: BlockHelpTexts = {
           lang: locale,
           labels,
-          of: (type) => {
-            const found = referenceOf(type);
+          of: (type, which) => {
+            const found = referenceOf(type, which);
             if (!found) return null;
             const entry = EVERY_BLOCK_TH.blocks[found.id];
             return {

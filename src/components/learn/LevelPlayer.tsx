@@ -11,7 +11,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
-import { CodeView } from '@/components/blocks/CodeView';
+import { BlockCode } from '@/components/blocks/BlockCode';
 import { PythonEditPane } from '@/components/blocks/PythonEditPane';
 import { MatRun3d } from '@/components/mats/MatRun3d';
 import { RunTimeline } from './RunTimeline';
@@ -1642,7 +1642,10 @@ export function LevelPlayer({
                   }
                 />
               ) : (
-                <CodeView
+                <BlockCode
+                  link={stepping ? null : editor.link}
+                  program={editor.program}
+                  file="main.py"
                   code={editor.program?.code ?? ''}
                   errorLine={null}
                   mark={

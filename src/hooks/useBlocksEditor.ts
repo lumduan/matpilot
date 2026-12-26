@@ -8,6 +8,7 @@ import type {
   EditorTab,
   SavedProgram,
 } from '@/lib/blocks/editor';
+import type { BlockLink } from '@/lib/blocks/block-link';
 import type { PortHints } from '@/lib/blocks/fields/hints';
 import type { PythonEdit, PythonProblem } from '@/lib/blocks/from-python/tab';
 import type { GeneratedProgram } from '@/lib/blocks/generator';
@@ -161,6 +162,8 @@ export interface BlocksEditor {
   readonly showSteps: EditorHandle['showSteps'];
   /** A block's words as it shows them, or null. */
   readonly blockWords: (blockId: string) => string | null;
+  /** The selected block and its lines of Python (ADR 0045); null while loading. */
+  readonly link: BlockLink | null;
 }
 
 /**
@@ -186,6 +189,7 @@ export function useBlocksEditor(
     active: 'main',
   });
   const editor = useRef<EditorHandle | null>(null);
+  const [link, setLink] = useState<BlockLink | null>(null);
   const latestHints = useRef(hints);
   const latestOnProgramChange = useRef(onProgramChange);
   // The blocks speak English, or the language shown once translated (ADR 0029, step 3, as
@@ -256,6 +260,7 @@ export function useBlocksEditor(
           editor.current = handle;
           handle.setPortHints(latestHints.current);
           setRestoredStarter(handle.restoredStarter);
+          setLink(handle.link);
           setStatus('ready');
           stopTheme = subscribeTheme(onTheme);
         },
@@ -270,6 +275,7 @@ export function useBlocksEditor(
       stopTheme?.();
       editor.current?.dispose();
       editor.current = null;
+      setLink(null);
     };
   }, [host]);
 
@@ -457,5 +463,6 @@ export function useBlocksEditor(
     programWithSteps,
     showSteps,
     blockWords,
+    link,
   };
 }
