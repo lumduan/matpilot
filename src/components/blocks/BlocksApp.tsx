@@ -19,6 +19,7 @@ import { describeSteps, stepsToBlocks } from '@/lib/blocks/incoming';
 import { fromLearnFileName } from '@/lib/learn/from-learn';
 import { useMounted } from '@/hooks/useMounted';
 import { usePythonEditing } from '@/hooks/usePythonEditing';
+import { useSharedProgram } from '@/hooks/useShare';
 import { saveProgramForEditor } from '@/hooks/useProgramRunner';
 import { useStoredState } from '@/hooks/useStoredState';
 import { hintsFromKey, hintsKey } from '@/lib/blocks/fields/hints';
@@ -46,6 +47,7 @@ import { BlockWordsButton } from '@/components/BlockWordsButton';
 import { RobotOffer, RobotQuestion } from './RobotAsk';
 import { RobotPicker } from './RobotPicker';
 import { SaveDialog } from './SaveDialog';
+import { ShareDialog } from './ShareDialog';
 import { TabBar } from './TabBar';
 import { HistoryButtons } from '../HistoryButtons';
 import { LanguageMenu } from '@/components/LanguageMenu';
@@ -110,7 +112,7 @@ function errorAfter(
 const VIEWS = ['blocks', 'python'] as const;
 const OPEN_CLOSED = ['open', 'closed'] as const;
 
-type DialogName = 'save' | 'load' | 'github';
+type DialogName = 'save' | 'load' | 'github' | 'share';
 
 /**
  * Run sends the program and starts it; Upload only sends it (the hub's centre button starts it);
@@ -140,6 +142,8 @@ export function BlocksApp() {
   const editor = useBlocksEditor(host, portHints, onProgramChange);
   const incoming = useIncomingBlocks();
   const fromLearn = useFromLearn();
+  // A program that came with the page's address (ADR 0042).
+  const shared = useSharedProgram();
   // Editing a tab's Python and turning it back into blocks (ADR 0014).
   const pythonEditing = usePythonEditing(editor);
   const editing = pythonEditing.active;
@@ -461,6 +465,34 @@ export function BlocksApp() {
     return () => clearTimeout(timer);
   }, [shownCopy, debug.step, debug.phase, debug.counts, showSteps]);
 
+  // A shared program opens by itself only where it takes nobody's work away: over the starter
+  // program or none. Over a child's own it is offered, as Learn's is, and waits for the answer.
+  // Which of the two is settled once, as it arrives: pressing Start over later opens nothing.
+  const { offered: sharedOffer, done: sharedDone, refuse: refuseShared } = shared;
+  const [askShared, setAskShared] = useState<typeof sharedOffer>(null);
+  const settledShared = useRef<typeof sharedOffer>(null);
+  const { openFile, contents } = editor;
+  const openShared = useCallback(
+    (offer: NonNullable<typeof sharedOffer>) => {
+      const result = openFile(offer.text, '', null);
+      if (result.ok) {
+        sharedDone();
+        setNotice({ key: 'files.opened', values: { name: result.file.name } });
+      } else {
+        refuseShared(
+          result.said.key === 'files.damaged' ? { key: 'share.notOpened' } : result.said,
+        );
+      }
+    },
+    [openFile, sharedDone, refuseShared],
+  );
+  useEffect(() => {
+    if (!sharedOffer || !editorReady || settledShared.current === sharedOffer) return;
+    settledShared.current = sharedOffer;
+    const asks = contents === 'own' || running || editing;
+    queueMicrotask(() => (asks ? setAskShared(sharedOffer) : openShared(sharedOffer)));
+  }, [sharedOffer, editorReady, contents, running, editing, openShared]);
+
   const toggleMonitor = () => {
     if (monitorOpen) setSeenLineId(latestLineId);
     setMonitorPane(monitorOpen ? 'closed' : 'open');
@@ -696,6 +728,22 @@ export function BlocksApp() {
             <SaveIcon />
             <span className="button-text">{words('files.save')}</span>
           </button>
+          {/* A link and a QR code that hold the program (ADR 0042). */}
+          <button
+            type="button"
+            className="button button-small button-file"
+            onClick={() => openDialog('share')}
+            disabled={!editorReady || contents === 'empty'}
+            title={
+              editorReady && contents === 'empty'
+                ? words('share.nothing')
+                : words('share.buttonTitle')
+            }
+            data-testid="share"
+          >
+            <Icon name="share" />
+            <span className="button-text">{words('share.button')}</span>
+          </button>
           <button
             type="button"
             className="button button-small button-file"
@@ -779,6 +827,8 @@ export function BlocksApp() {
         runner.uploaded ||
         (incoming.incoming && editor.status === 'ready') ||
         (fromLearn.handed && editor.status === 'ready') ||
+        (sharedOffer && askShared === sharedOffer) ||
+        shared.refused ||
         copied === 'failed') && (
         <div className="studio-notices">
           {runner.uploaded && (
@@ -846,6 +896,48 @@ export function BlocksApp() {
                 data-testid="from-learn-dismiss"
               >
                 {words('blocks.dismiss')}
+              </button>
+            </p>
+          )}
+          {sharedOffer && askShared === sharedOffer && (
+            <p className="notice notice-ok notice-actions" role="status" data-testid="share-offer">
+              <span>{words('share.offer', { name: sharedOffer.name })}</span>
+              <span className="share-answer">
+                <button
+                  type="button"
+                  className="button button-small"
+                  onClick={() => openShared(sharedOffer)}
+                  disabled={running || editing}
+                  data-testid="share-open"
+                >
+                  {words('blocks.openIt')}
+                </button>
+                <button
+                  type="button"
+                  className="button button-small"
+                  onClick={sharedDone}
+                  data-testid="share-dismiss"
+                >
+                  {words('blocks.dismiss')}
+                </button>
+              </span>
+            </p>
+          )}
+          {shared.refused && (
+            <p
+              className="notice notice-warn notice-actions"
+              role="alert"
+              data-testid="share-problem"
+            >
+              <span>{sayIn(locale, shared.refused)}</span>
+              <button
+                type="button"
+                className="icon-button"
+                onClick={shared.dismiss}
+                title={words('blocks.hide')}
+              >
+                <CloseIcon />
+                <span className="visually-hidden">{words('blocks.hide')}</span>
               </button>
             </p>
           )}
@@ -1268,6 +1360,9 @@ export function BlocksApp() {
           onClose={closeDialog}
           onSetUpGitHub={openGitHubSettings}
         />
+      )}
+      {dialog?.name === 'share' && (
+        <ShareDialog editor={editor} onClose={closeDialog} onSave={() => openDialog('save')} />
       )}
       {dialog?.name === 'load' && (
         <LoadDialog
