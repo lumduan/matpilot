@@ -7769,6 +7769,75 @@ code {
 }
 
 /*
+ * Read to me (src/components/ReadAloud.tsx, ADR 0043): the loudspeaker at the end of a text's
+ * first line. 44 px to press, partly over the box's own padding so that a text of one line stays
+ * a low box, and one size in every state, so the text beside it never moves. Why it is off, when
+ * asked, hangs under it, over what follows and no wider than the box.
+ */
+.read-aloud-beside {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.read-aloud-beside > p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+.read-aloud {
+  flex: none;
+  margin: -0.5rem -0.45rem -0.5rem 0;
+}
+
+/* A hint's box has less padding to lend. */
+.learn-hint .read-aloud {
+  margin: -0.25rem -0.4rem -0.25rem 0;
+}
+
+.read-aloud-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 1.2rem;
+}
+
+.read-aloud-button[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.read-aloud-note {
+  position: absolute;
+  top: calc(100% + 0.2rem);
+  right: 0;
+  z-index: 6;
+  width: max-content;
+  max-width: min(20rem, 100%);
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 18%);
+}
+
+.learn-result-head {
+  margin-bottom: 0.5rem;
+}
+
+.learn-result .learn-result-head > p {
+  margin: 0;
+}
+
+/*
  * Watch how to pass, under a level's goal (2026-12-17): the level's robot passing it, small. A
  * picture, not a place to work: the view takes no taps, drags or pinches, so a finger on it
  * scrolls the page. Put away, it is one small button in its place.
