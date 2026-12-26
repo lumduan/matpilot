@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/page.tsx 8a44b946cf1f
+// from: src/app/(site)/docs/page.tsx 3d2a61d9e36f
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -13,6 +13,7 @@ import {
   HubIcon,
   LineUpIcon,
   ListIcon,
+  LockIcon,
   MatIcon,
   RobotIcon,
 } from '../icons';
@@ -26,6 +27,7 @@ const ICONS: Readonly<Record<string, ReactNode>> = {
   '/docs/mats': <MatIcon />,
   '/docs/lines-and-walls': <LineUpIcon />,
   '/docs/grown-ups': <GrownUpIcon />,
+  '/docs/privacy': <LockIcon />,
   '/docs/credits': <HeartIcon />,
 };
 

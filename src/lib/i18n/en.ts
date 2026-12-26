@@ -2635,6 +2635,7 @@ export const EN = {
   'footer.trademarks': TRADEMARK_DISCLAIMER,
   'footer.about':
     '{name} is open-source software released under the MIT License. It runs in your browser, with no accounts, no cookies of its own and no analytics, and sends your work nowhere except to GitHub when you save or load there, and to the AI company an adult chose when you ask the AI helper. The licences of the software it uses are in {notice}.',
+  'footer.privacy': 'Privacy: what stays on this device, and what leaves it',
 
   // --- Ask your own AI (2026-12-24): a ready-made text to copy to an AI app of one's own ---------
   // The site connects to nothing: `askAi.p.*` is the text (src/lib/learn/ask-ai/prompt.ts), the
@@ -3159,6 +3160,9 @@ export const EN = {
   'docs.page.grownUps.title': 'For grown-ups',
   'docs.page.grownUps.about':
     'Saving on GitHub, the AI helper, using it without the internet, and checking a computer.',
+  'docs.page.privacy.title': 'Privacy',
+  'docs.page.privacy.about':
+    'What stays in this browser, what leaves the device and when, and how to delete it.',
   'docs.page.credits.title': 'Credits',
   'docs.page.credits.about':
     'Pybricks, LDraw, BrickLink Studio and the other work MatPilot is built on.',

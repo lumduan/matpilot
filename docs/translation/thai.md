@@ -123,6 +123,7 @@ The site's own pages and the Docs, as chosen for steps 2d and 4 and settled abov
 | English                                                                    | Thai                                                                      |
 | -------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | Docs; Start here; Get started; Every block; Lines and walls; For grown-ups | คู่มือ; เริ่มที่นี่; เริ่มต้นใช้งาน; บล็อกทุกตัว; เส้นและกำแพง; สำหรับผู้ใหญ่                  |
+| Privacy                                                                    | ความเป็นส่วนตัว                                                              |
 | Credits                                                                    | เครดิต                                                                     |
 | the Blocks / Robots / Mats / Learn page                                    | หน้าบล็อก / หน้าหุ่นยนต์ / หน้าสนาม / หน้าเรียน                                    |
 | Program & Monitor (the page)                                               | Program & Monitor (its name, unchanged)                                   |

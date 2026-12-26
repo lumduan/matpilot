@@ -11,6 +11,7 @@ import {
   HubIcon,
   LineUpIcon,
   ListIcon,
+  LockIcon,
   MatIcon,
   RobotIcon,
 } from '@/components/docs/icons';
@@ -30,6 +31,7 @@ const ICONS: Readonly<Record<string, ReactNode>> = {
   '/docs/mats': <MatIcon />,
   '/docs/lines-and-walls': <LineUpIcon />,
   '/docs/grown-ups': <GrownUpIcon />,
+  '/docs/privacy': <LockIcon />,
   '/docs/credits': <HeartIcon />,
 };
 

@@ -51,6 +51,10 @@ export default function GrownUpsDocs() {
           device’s internet address when pages are downloaded. {PROJECT_NAME} adds no analytics or
           tracking.
         </p>
+        <p>
+          To show a parent or a school: <Link href="/docs/privacy">Privacy</Link> has all of this on
+          one page, and how to delete it.
+        </p>
       </section>
 
       <section className="doc-section" aria-labelledby="adverts-title">

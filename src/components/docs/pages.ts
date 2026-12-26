@@ -60,6 +60,12 @@ export const DOC_PAGES = [
       'Saving on GitHub, the AI helper, using it without the internet, and checking a computer.',
   },
   {
+    href: '/docs/privacy',
+    key: 'privacy',
+    title: 'Privacy',
+    about: 'What stays in this browser, what leaves the device and when, and how to delete it.',
+  },
+  {
     href: '/docs/credits',
     key: 'credits',
     title: 'Credits',
