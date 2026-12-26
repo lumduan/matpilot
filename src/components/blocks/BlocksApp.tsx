@@ -22,7 +22,8 @@ import { usePythonEditing } from '@/hooks/usePythonEditing';
 import { saveProgramForEditor } from '@/hooks/useProgramRunner';
 import { useStoredState } from '@/hooks/useStoredState';
 import { hintsFromKey, hintsKey } from '@/lib/blocks/fields/hints';
-import { hardwareWarnings, missingDevice } from '@/lib/blocks/hardware';
+import { hardwareWarnings } from '@/lib/blocks/hardware';
+import { blockOfTrace, hubError, whyStopped } from '@/lib/blocks/why-stopped';
 import type { ProgramMeta } from '@/lib/blocks/program-meta';
 import {
   asksBeforeRun,
@@ -34,8 +35,9 @@ import {
 import { sameRobot, type RobotProfile } from '@/lib/robots/profile';
 import { useRobots } from '@/hooks/useRobots';
 import { Icon } from '@/components/Icon';
+import { WhyStopped } from '@/components/WhyStopped';
 import type { GeneratedProgram } from '@/lib/blocks/generator';
-import { hubDebugCopy, type HubDebugCopy } from '@/lib/debug/copy';
+import { hubDebugCopy, plainLineOfDebug, type HubDebugCopy } from '@/lib/debug/copy';
 import { CodeView } from './CodeView';
 import { ControllerPanel } from './ControllerPanel';
 import { DebugBar } from './DebugBar';
@@ -50,6 +52,7 @@ import { TabBar } from './TabBar';
 import { HistoryButtons } from '../HistoryButtons';
 import { LanguageMenu } from '@/components/LanguageMenu';
 import { useLocale, useWords } from '@/hooks/useLocale';
+import { useSaid } from '@/hooks/useSaid';
 import type { Said } from '@/lib/learn/said';
 import { sayIn } from './describe';
 import { LOCALES } from '@/lib/i18n/locales';
@@ -93,20 +96,6 @@ const sameFiles = (
   a.length === b.length &&
   a.every((file, i) => file.name === b[i]!.name && file.code === b[i]!.code);
 
-/** The error a program stopped with, from the Monitor's lines after its start: the traceback's last line. */
-function errorAfter(
-  lines: readonly { kind: string; text: string }[],
-  start: number,
-): string | null {
-  const after = lines.slice(start + 1);
-  const traceback = after.findIndex((line) => line.text.startsWith('Traceback'));
-  if (traceback < 0) return null;
-  const last = after
-    .slice(traceback)
-    .filter((line) => line.kind === 'out' && line.text.trim() !== '');
-  return last.at(-1)?.text.trim() ?? null;
-}
-
 const VIEWS = ['blocks', 'python'] as const;
 const OPEN_CLOSED = ['open', 'closed'] as const;
 
@@ -133,6 +122,7 @@ export function BlocksApp() {
   const portKey = hintsKey(runner.live.snapshot.reading);
   const portHints = useMemo(() => hintsFromKey(portKey), [portKey]);
   const { locale, words } = useLocale();
+  const sayIt = useSaid();
   // A change to the program as a whole, with Undo: opened, started over, tab closed, moved. It is
   // kept as words, so it is said in the language shown (ADR 0029).
   const [notice, setNotice] = useState<Said | null>(null);
@@ -291,27 +281,76 @@ export function BlocksApp() {
     () => hardwareWarnings(editor.program?.hardware ?? [], portHints),
     [editor.program, portHints],
   );
-  // The last run stopped because a port had nothing (or something else) in it: say which.
+  // Why the last run stopped with an error, and at which block (src/lib/blocks/why-stopped.ts):
+  // from what the hub printed since the program started, and the program as it was sent. It is
+  // said until the next run, or until the blocks change: the child is putting it right.
+  const [sent, setSent] = useState<{
+    readonly program: GeneratedProgram;
+    /** Debug's copy (ADR 0036), when that was sent: the hub's lines are the copy's. */
+    readonly copy: HubDebugCopy | null;
+    /** The Monitor's last line as it was sent: an error from before then is another program's. */
+    readonly after: number;
+  } | null>(null);
   const monitorLines = runner.monitor.lines;
-  const stoppedOnPort = useMemo(() => {
-    let start = -1;
-    monitorLines.forEach((line, index) => {
-      if (line.kind === 'info' && STARTED_NOTES.has(line.text)) start = index;
-    });
-    if (start < 0) return null;
-    const output = monitorLines.slice(start + 1).map((line) => line.text);
-    return missingDevice(output, editor.program?.files ?? []);
-  }, [monitorLines, editor.program]);
+  const stopped = useMemo(() => {
+    const start = monitorLines.findLastIndex(
+      (line) => line.kind === 'info' && STARTED_NOTES.has(line.text),
+    );
+    if (start < 0 || (sent && monitorLines[start]!.id <= sent.after)) return null;
+    const copy = sent?.copy;
+    const files = sent?.program.files ?? [];
+    const error = hubError(
+      monitorLines.slice(start + 1).map((line) => line.text),
+      files,
+      copy ? (file, line) => plainLineOfDebug(copy, file, line) : undefined,
+    );
+    if (!error) return null;
+    const why = whyStopped(error.message, error.trace, files);
+    const at = why?.port
+      ? sent?.program.hardware.find((use) => use.port === why.port && use.blockId !== null)
+      : sent && blockOfTrace(sent.program, error.trace);
+    return {
+      ...error,
+      why,
+      block: at?.blockId ? { tabId: at.tabId, blockId: at.blockId } : null,
+      /** Which run it was, by the note of its start. */
+      run: monitorLines[start]!.id,
+    };
+  }, [monitorLines, sent]);
+  const lastLine = monitorLines.at(-1)?.id ?? -1;
+  const stoppedShown = stopped !== null && (!sent || sameFiles(sent.program.files, files));
   // The error a debug run ended with, said at its last block (ADR 0036).
-  const debugError = useMemo(() => {
-    if (debug.phase !== 'ended') return null;
-    let start = -1;
-    monitorLines.forEach((line, index) => {
-      if (line.kind === 'info' && STARTED_NOTES.has(line.text)) start = index;
-    });
-    return start < 0 ? null : errorAfter(monitorLines, start);
-  }, [debug.phase, monitorLines]);
+  const debugError =
+    debug.phase !== 'ended' || !stopped
+      ? null
+      : stopped.why
+        ? sayIt(stopped.why.reason)
+        : words('debug.ended.error', { message: stopped.message });
+  // The block comes into view, marked, as the robot stops: once for each run.
+  const { showBlock } = editor;
+  const shownRun = useRef<number | null>(null);
+  useEffect(() => {
+    if (!stoppedShown || !stopped?.block || shownRun.current === stopped.run) return;
+    shownRun.current = stopped.run;
+    showBlock(stopped.block.tabId, stopped.block.blockId);
+  }, [stopped, stoppedShown, showBlock]);
   const tabName = (id: string) => editor.tabs.find((tab) => tab.id === id)?.name ?? '';
+  /** The block the last run stopped at, to show again with a press. */
+  const stoppedAt = (() => {
+    const block = stopped?.block;
+    const text = block ? editor.blockWords(block.blockId) : null;
+    if (!block || text === null) return null;
+    return {
+      label:
+        stopped.why?.kind === 'empty'
+          ? words('why.needs')
+          : editor.tabs.length > 1
+            ? words('why.hereTab', { tab: tabName(block.tabId) })
+            : words('why.here'),
+      words: text,
+      onShow: () => showBlock(block.tabId, block.blockId),
+    };
+  })();
   const showRobotOffer =
     editor.status === 'ready' &&
     editor.meta.robot === null &&
@@ -406,6 +445,7 @@ export function BlocksApp() {
     }
     if (editor.program?.usesController) setControllerPane('open');
     setDebugCopy({ copy, of: editor.program?.files ?? [] });
+    if (made) setSent({ program: made, copy, after: lastLine });
     runner.debugRun(copy);
   };
   const closeDebug = useCallback(() => {
@@ -510,6 +550,10 @@ export function BlocksApp() {
       startDebug();
       return;
     }
+    // With its marked copy, which finds the block should the program stop with an error.
+    const made = editor.programWithSteps();
+    const stepped = made && sameFiles(made.files, program.files) ? made : program;
+    setSent({ program: stepped, copy: null, after: lastLine });
     if (mode === 'upload') {
       // Sent without starting it: the hub's centre button starts it (2026-12-18).
       runner.uploadFiles(program.files);
@@ -1149,7 +1193,7 @@ export function BlocksApp() {
         loose.length > 0 ||
         warnings.length > 0 ||
         portWarnings.length > 0 ||
-        stoppedOnPort) && (
+        stoppedShown) && (
         <div className="studio-problems">
           {problems.length > 0 && (
             <div className="notice notice-warn" data-testid="block-problems">
@@ -1205,10 +1249,22 @@ export function BlocksApp() {
               </ul>
             </div>
           )}
-          {stoppedOnPort && portWarnings.length === 0 && (
-            <p className="notice notice-error" role="alert" data-testid="stopped-on-port">
-              {stoppedOnPort.message}
-            </p>
+          {/* A port that is empty now is said above, with its block, before the next run. */}
+          {stoppedShown && !(stopped.why?.kind === 'empty' && portWarnings.length > 0) && (
+            <WhyStopped
+              kind={stopped.why?.kind ?? null}
+              reason={
+                stopped.why
+                  ? sayIt(stopped.why.reason)
+                  : words('check.error', { message: stopped.message })
+              }
+              tryThis={stopped.why?.tryThis ?? null}
+              at={stoppedAt}
+              message={stopped.message}
+              file={stopped.trace.at(-1)?.file ?? null}
+              line={stopped.trace.at(-1)?.line ?? null}
+              testId="why-stopped"
+            />
           )}
           {warnings.length > 0 && (
             <div className="notice" data-testid="block-warnings">

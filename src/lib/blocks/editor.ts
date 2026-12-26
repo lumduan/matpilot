@@ -45,6 +45,7 @@ import { blockText, localizeToolbox } from './language';
 import {
   ENGLISH_BLOCKS,
   applyBlockLanguage,
+  blockWords,
   ensureRequiredBlocks,
   registerBlocks,
   remakeBlocks,
@@ -1118,7 +1119,7 @@ export function createEditor(options: EditorOptions): EditorHandle {
     blockWords(blockId) {
       for (const tab of tabs) {
         const block = tab.workspace.getBlockById(blockId);
-        if (block) return block.toString(undefined, '…').replace(/\s+/g, ' ').trim();
+        if (block) return blockWords(block);
       }
       return null;
     },
