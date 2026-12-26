@@ -29,7 +29,14 @@ export interface Said {
    */
   readonly who?: 'A' | 'B';
   /** On a level with versions of its mat: the version it happened on, by its place and name. */
-  readonly version?: { readonly index: number; readonly label: string };
+  readonly version?: SaidVersion;
+  /** The other versions it happened on too, when it is said once for them all. */
+  readonly also?: readonly SaidVersion[];
+}
+
+export interface SaidVersion {
+  readonly index: number;
+  readonly label: string;
 }
 
 /** How a language names what the sentences talk about. */
@@ -90,7 +97,11 @@ export function say(said: Said, namer: Namer = ENGLISH): string {
     text = text.replace(subject.the, subject.named(said.who));
   }
   if (said.version) {
-    text = `${namer.version(said.version.index, said.version.label)}: ${text}`;
+    // Between two names a dot: a name can have a comma in it ("Green card, robot 2").
+    const names = [said.version, ...(said.also ?? [])]
+      .map(({ index, label }) => namer.version(index, label))
+      .join(' · ');
+    text = `${names}: ${text}`;
   }
   return text;
 }

@@ -960,9 +960,11 @@ export function LevelPlayer({
         testId: 'learn-predict-wrong',
       });
     }
-    // An error has its own panel, with its block ("why it stopped").
-    const ended = otherEnds(verdict.endedSaid, stops);
-    if (ended.length > 0) missed.push({ key: 'ended', line: ended.map(sayIt).join(' ') });
+    // An error has its own panel, with its block ("why it stopped"); any other reason stands here,
+    // and is read, once for all the versions of the mat it happened on.
+    for (const line of otherEnds(verdict.endedSaid, stops, run.trials.length).map(sayIt)) {
+      missed.push({ key: line, line, testId: 'learn-ended' });
+    }
     for (const goal of verdict.goals.filter((each) => !each.ok)) {
       const { points } = goal.goal;
       const worth =
