@@ -3572,6 +3572,20 @@ export const EN = {
   'hubface.label': 'The hub’s lights and button now',
   'hubface.labelOf': 'Robot {name}’s hub: its lights and button now',
   // --- end of the hub's face ---
+
+  // --- Read to me (ADR 0043): the loudspeaker beside a level's goal, hints and result ---
+  'read.goal': 'Read the goal to me',
+  'read.hint': 'Read hint {n} to me',
+  'read.result': 'Read to me how it went',
+  'read.failed': 'The voice did not speak. Press again.',
+  'read.why.noSpeech': 'This browser cannot read aloud.',
+  'read.why.noVoice':
+    'This device has no voice for this language yet. A grown-up can add one in the device’s settings.',
+  'read.why.onlyRemote':
+    'The voices here for this language are made on the internet. MatPilot reads only with a voice on this device.',
+  'read.why.notSaid':
+    'This browser does not say if its voices stay on this device. So MatPilot does not use them.',
+  // --- end of Read to me ---
 } as const;
 
 /** A key of the words' tables. */

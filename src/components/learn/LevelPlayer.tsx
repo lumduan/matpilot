@@ -21,6 +21,7 @@ import { HubFace, isPictureWords } from '@/components/HubFace';
 import { Icon, type IconName } from '@/components/Icon';
 import { StudioBrand } from '@/components/StudioNav';
 import { HistoryButtons } from '@/components/HistoryButtons';
+import { ReadAloud } from '@/components/ReadAloud';
 import { MotorSoundToggle } from '@/components/SoundMenu';
 import { SwapLabel } from '@/components/SwapLabel';
 import { WhyStopped } from '@/components/WhyStopped';
@@ -28,6 +29,7 @@ import { useSendFromLearn } from '@/hooks/useIncomingBlocks';
 import { useCourseRobot, useLearnProgress, useLevelRun, useMatDownload } from '@/hooks/useLearn';
 import { useLevelEditor } from '@/hooks/useLevelEditor';
 import { useMotorSound } from '@/hooks/useMotorSound';
+import { stopReading } from '@/hooks/useReadAloud';
 import { usePythonEditing } from '@/hooks/usePythonEditing';
 import { useRunViewSoon } from '@/hooks/useRunView3d';
 import { useShowStopped } from '@/hooks/useShowStopped';
@@ -680,6 +682,7 @@ export function LevelPlayer({
   }, [onPassed]);
 
   const start = async () => {
+    stopReading();
     setProblem(null);
     const program = editor.program;
     if (!program || !editor.state) return;
@@ -914,6 +917,76 @@ export function LevelPlayer({
           : (failedSaid(verdict) ?? null)
         : null;
 
+  // What the check says of the run, as the page shows it and as Read to me reads it.
+  const scoreLine = verdict?.score
+    ? scoreSaid(verdict.score, run.trials.length).map(sayIt).join(' ')
+    : null;
+  const timed = verdict ? timeSaid(level, verdict) : null;
+  const timeLine = timed ? sayIt(timed) : null;
+  const blocksLine = verdict
+    ? words(
+        place.unproved
+          ? 'result.unproved'
+          : verdict.stars === 3
+            ? level.par
+              ? 'result.par'
+              : 'result.fewest'
+            : 'result.canFewer',
+        {
+          blocks:
+            verdict.blocks === 1
+              ? words('result.blocksOne')
+              : words('result.blocksMany', { n: verdict.blocks }),
+          best: level.best,
+        },
+      )
+    : '';
+  const missed: { key: string; line: string; testId?: string }[] = [];
+  if (verdict && !passed) {
+    if (level.prediction && choice && choice !== level.prediction.answer) {
+      const stopped = stoppedIn
+        ? words('level.stoppedIn', { zone: zoneLabel(stoppedIn.id) })
+        : words('level.stoppedNone');
+      missed.push({
+        key: 'predicted',
+        line: `${words('level.chose', { choice: zoneLabel(choice) })} ${stopped}`,
+        testId: 'learn-predict-wrong',
+      });
+    }
+    // An error has its own panel, with its block ("why it stopped").
+    const ended = otherEnds(verdict.endedSaid, stops);
+    if (ended.length > 0) missed.push({ key: 'ended', line: ended.map(sayIt).join(' ') });
+    for (const goal of verdict.goals.filter((each) => !each.ok)) {
+      const { points } = goal.goal;
+      const worth =
+        points === undefined
+          ? ''
+          : ` ${words(points === 1 ? 'result.point' : 'result.points', { n: points })}`;
+      missed.push({ key: goal.message, line: `${sayIt(goal.said)}${worth}` });
+    }
+    verdict.notesSaid.forEach((note, index) =>
+      missed.push({ key: verdict.notes[index]!, line: sayIt(note) }),
+    );
+  }
+  const resultTexts = (
+    passed
+      ? [
+          words('level.success'),
+          blocksLine,
+          scoreLine,
+          timeLine,
+          shown.ai && `${words('judge.why')} ${shown.ai.why}`,
+        ]
+      : [
+          words('result.tryAgain'),
+          scoreLine,
+          // Why it stopped and what to try; the block is marked among the blocks, not read.
+          ...stops.flatMap(({ reason, why }) => [sayIt(reason), why ? sayIt(why.tryThis) : null]),
+          ...missed.map((each) => each.line),
+          words('result.changeAndRun'),
+        ]
+  ).filter((line): line is string => Boolean(line));
+
   /** A judge level: Run waits for the answer. Its other hints wait for the run. */
   const waiting = asking && (judging.said === null || judging.outcome !== null);
   const offeredHints = hintsNow(shown.hints, asking && !run.finished);
@@ -968,9 +1041,16 @@ export function LevelPlayer({
   const hintsPart = (
     <>
       {offeredHints.slice(0, hints).map((hint, index) => (
-        <p key={hint} className="learn-hint" data-testid="learn-hint">
-          <strong>{words('level.hintN', { n: index + 1 })}</strong> {hint}
-        </p>
+        <div key={hint} className="learn-hint read-aloud-beside" data-testid="learn-hint">
+          <p>
+            <strong>{words('level.hintN', { n: index + 1 })}</strong> {hint}
+          </p>
+          <ReadAloud
+            id={`hint-${index + 1}`}
+            texts={[`${words('level.hintN', { n: index + 1 })} ${hint}`]}
+            label={words('read.hint', { n: index + 1 })}
+          />
+        </div>
       ))}
       {hints < offeredHints.length && (
         <button
@@ -1162,37 +1242,23 @@ export function LevelPlayer({
           data-result={passed ? 'pass' : 'fail'}
           role="status"
         >
+          <div className="learn-result-head read-aloud-beside">
+            <p className="learn-result-title">
+              {passed ? (
+                <>
+                  {words('level.success')} <Stars count={verdict.stars} label="run" />
+                </>
+              ) : (
+                words('result.tryAgain')
+              )}
+            </p>
+            <ReadAloud id="result" texts={resultTexts} label={words('read.result')} />
+          </div>
           {passed ? (
             <>
-              <p className="learn-result-title">
-                {words('level.success')} <Stars count={verdict.stars} label="run" />
-              </p>
-              <p>
-                {words(
-                  place.unproved
-                    ? 'result.unproved'
-                    : verdict.stars === 3
-                      ? level.par
-                        ? 'result.par'
-                        : 'result.fewest'
-                      : 'result.canFewer',
-                  {
-                    blocks:
-                      verdict.blocks === 1
-                        ? words('result.blocksOne')
-                        : words('result.blocksMany', { n: verdict.blocks }),
-                    best: level.best,
-                  },
-                )}
-              </p>
-              {verdict.score && (
-                <p data-testid="learn-score">
-                  {scoreSaid(verdict.score, run.trials.length).map(sayIt).join(' ')}
-                </p>
-              )}
-              {timeSaid(level, verdict) && (
-                <p data-testid="learn-time">{sayIt(timeSaid(level, verdict)!)}</p>
-              )}
+              <p>{blocksLine}</p>
+              {scoreLine && <p data-testid="learn-score">{scoreLine}</p>}
+              {timeLine && <p data-testid="learn-time">{timeLine}</p>}
               {shown.ai && <AiWhy ai={shown.ai} />}
               <Link
                 href={place.next.href}
@@ -1204,12 +1270,7 @@ export function LevelPlayer({
             </>
           ) : (
             <>
-              <p className="learn-result-title">{words('result.tryAgain')}</p>
-              {verdict.score && (
-                <p data-testid="learn-score">
-                  {scoreSaid(verdict.score, run.trials.length).map(sayIt).join(' ')}
-                </p>
-              )}
+              {scoreLine && <p data-testid="learn-score">{scoreLine}</p>}
               {stops.map((each) => (
                 <WhyStopped
                   key={each.who ?? 'robot'}
@@ -1237,28 +1298,10 @@ export function LevelPlayer({
                 />
               ))}
               <ul>
-                {level.prediction && choice && choice !== level.prediction.answer && (
-                  <li data-testid="learn-predict-wrong">
-                    {words('level.chose', { choice: zoneLabel(choice) })}{' '}
-                    {stoppedIn
-                      ? words('level.stoppedIn', { zone: zoneLabel(stoppedIn.id) })
-                      : words('level.stoppedNone')}
+                {missed.map((each) => (
+                  <li key={each.key} data-testid={each.testId}>
+                    {each.line}
                   </li>
-                )}
-                {otherEnds(verdict.endedSaid, stops).length > 0 && (
-                  <li>{otherEnds(verdict.endedSaid, stops).map(sayIt).join(' ')}</li>
-                )}
-                {verdict.goals
-                  .filter((goal) => !goal.ok)
-                  .map((goal) => (
-                    <li key={goal.message}>
-                      {sayIt(goal.said)}
-                      {goal.goal.points !== undefined &&
-                        ` ${words(goal.goal.points === 1 ? 'result.point' : 'result.points', { n: goal.goal.points })}`}
-                    </li>
-                  ))}
-                {verdict.notesSaid.map((note, index) => (
-                  <li key={verdict.notes[index]}>{sayIt(note)}</li>
                 ))}
               </ul>
               <p className="field-hint">{words('result.changeAndRun')}</p>
@@ -1389,9 +1432,16 @@ export function LevelPlayer({
           </div>
           {note}
           {shown.story.trim() && <p className="learn-story">{shown.story}</p>}
-          <p className="learn-goal" data-testid="learn-goal">
-            <strong>{words('level.goal')}</strong> {goal ?? shown.goal}
-          </p>
+          <div className="learn-goal read-aloud-beside" data-testid="learn-goal">
+            <p>
+              <strong>{words('level.goal')}</strong> {goal ?? shown.goal}
+            </p>
+            <ReadAloud
+              id="goal"
+              texts={[`${words('level.goal')} ${goal ?? shown.goal}`]}
+              label={words('read.goal')}
+            />
+          </div>
           {shown.ai && <AiRequest ai={shown.ai} />}
           {!oneColumn && watchPart}
           {!oneColumn && realMatPart}
