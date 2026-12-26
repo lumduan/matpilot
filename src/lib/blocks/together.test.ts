@@ -1,8 +1,8 @@
 /**
  * Blocks and pages that were made apart, used together in one program: the list blocks (ADR 0041),
  * "light column … row …" with numbers (ADR 0010, amendment of 2026-12-26), the letters the hub's
- * lights cannot show, the hub's lights as a run keeps them, why a program stopped, and a program
- * sent as a link (ADR 0042).
+ * lights cannot show, the hub's lights as a run keeps them, why a program stopped, a program sent
+ * as a link (ADR 0042), and which lines of the Python each block made (ADR 0045).
  */
 import * as Blockly from 'blockly/core';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -12,7 +12,8 @@ import { runFilesOnTestMat } from '../sim/expect-runs';
 import { packProgram, unpackProgram } from '../share/link';
 import { hubAt } from '../sim/hub-lights';
 import { pythonForEditing, readTabPython } from './from-python/tab';
-import { generateTabs } from './generator';
+import { blockOfLine } from './block-lines';
+import { blockLinesOf, generateTabs } from './generator';
 import { parseProgramFile, serializeProgramFile } from './program-file';
 import { registerBlocks } from './register';
 import { MAIN_TAB_ID } from './tabs';
@@ -86,6 +87,26 @@ describe('the blocks of several ideas in one program', () => {
     expect(read.problems).toEqual([]);
     Blockly.serialization.workspaces.load(read.state!, tabs[0]!.workspace);
     expect(generateTabs(tabs).files[0]!.code).toBe(before);
+  });
+
+  it('knows whose each line of Python is; the helpers behind the lists are nobody’s', () => {
+    const tabs = open(...places, each, light(itemOf('places', 2)));
+    const program = generateTabs(tabs);
+    const lines = blockLinesOf(tabs, {}, program)!;
+    const code = program.files[0]!.code.split('\n');
+    /** The types of the blocks the lines with this in them belong to. */
+    const whose = (text: string) =>
+      code.flatMap((line, i) => {
+        if (!line.includes(text)) return [];
+        const found = blockOfLine(lines, 'main.py', i + 1);
+        return [found && tabs[0]!.workspace.getBlockById(found.blockId)!.type];
+      });
+    expect(whose('list_add(places, ')).toEqual(places.map(() => 'mp_list_add'));
+    expect(whose('for item in ')).toEqual(['mp_list_each']);
+    expect(whose('light_at(item, 3, 100)')).toEqual(['mp_light_pixel']);
+    expect(whose('light_at(list_item(places, 2), 3, 100)')).toEqual(['mp_light_pixel']);
+    expect(whose('def ').every((type) => type === null)).toBe(true);
+    expect(whose('def ').length).toBeGreaterThan(1);
   });
 
   it('goes through a link, Thai letters too, and comes out as the same program', async () => {
