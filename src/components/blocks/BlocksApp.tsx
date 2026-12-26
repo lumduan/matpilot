@@ -53,6 +53,7 @@ import { HistoryButtons } from '../HistoryButtons';
 import { LanguageMenu } from '@/components/LanguageMenu';
 import { useLocale, useWords } from '@/hooks/useLocale';
 import { useSaid } from '@/hooks/useSaid';
+import { useShowStopped } from '@/hooks/useShowStopped';
 import type { Said } from '@/lib/learn/said';
 import { sayIn } from './describe';
 import { LOCALES } from '@/lib/i18n/locales';
@@ -326,14 +327,10 @@ export function BlocksApp() {
       : stopped.why
         ? sayIt(stopped.why.reason)
         : words('debug.ended.error', { message: stopped.message });
-  // The block comes into view, marked, as the robot stops: once for each run.
-  const { showBlock } = editor;
-  const shownRun = useRef<number | null>(null);
-  useEffect(() => {
-    if (!stoppedShown || !stopped?.block || shownRun.current === stopped.run) return;
-    shownRun.current = stopped.run;
-    showBlock(stopped.block.tabId, stopped.block.blockId);
-  }, [stopped, stoppedShown, showBlock]);
+  const showStopped = () => {
+    if (stopped?.block) editor.showBlock(stopped.block.tabId, stopped.block.blockId);
+  };
+  useShowStopped(stoppedShown && stopped.block ? stopped.run : null, showStopped);
   const tabName = (id: string) => editor.tabs.find((tab) => tab.id === id)?.name ?? '';
   /** The block the last run stopped at, to show again with a press. */
   const stoppedAt = (() => {
@@ -348,7 +345,7 @@ export function BlocksApp() {
             ? words('why.hereTab', { tab: tabName(block.tabId) })
             : words('why.here'),
       words: text,
-      onShow: () => showBlock(block.tabId, block.blockId),
+      onShow: showStopped,
     };
   })();
   const showRobotOffer =

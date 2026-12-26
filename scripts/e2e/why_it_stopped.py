@@ -78,7 +78,7 @@ def program(*blocks):
 # Long enough that the block that divides is out of view when the page opens.
 BEFORE = [show(num(i), f"b-print-{i}") for i in range(1, 19)]
 LONG = program(*BEFORE, divide(0), show(num(99), "b-after"))
-CABLE = program(*BEFORE, {"type": "mp_motor_run_angle", "id": "b-motor", "fields": {"PORT": "C"}}, show(num(99), "b-after"))
+CABLE = program(*BEFORE, {"type": "mp_motor_run_for", "id": "b-motor", "fields": {"PORT": "C", "UNIT": "ROTATIONS"}, "inputs": {"AMOUNT": num(1)}}, show(num(99), "b-after"))
 
 
 def wait_for(page, expression, timeout=10):
@@ -87,6 +87,13 @@ def wait_for(page, expression, timeout=10):
         return True
     except TimeoutError:
         return False
+
+
+def press(page, testid):
+    """A click, the control brought into the window first: a phone's page is longer than its window."""
+    page.eval(f"{T(testid)}.scrollIntoView({{ block: 'center' }})")
+    page.wait(0.4)
+    page.click(T(testid))
 
 
 def size(page, width, height):
@@ -182,7 +189,7 @@ def run_on_hub(page):
     before = page.eval("window.__fakeHub.writes.filter(b => b[0] === 1 && b[1] !== 128).length")
     page.click(T("run"))
     started = wait_for(page, f"window.__fakeHub.writes.filter(b => b[0] === 1 && b[1] !== 128).length > {before}", timeout=20)
-    return started and wait_for(page, f"!window.__fakeHub.running && {T('run')} && !{T('run')}.disabled", timeout=10)
+    return started and wait_for(page, f"!window.__fakeHub.running && {T('run')} && !{T('run')}.disabled && {T('run')}.ariaDisabled !== 'true'", timeout=10)
 
 
 def blocks_page(page, width, height, locale):
@@ -229,7 +236,7 @@ def blocks_rest(page):
     page.wait(0.6)
     check("Blocks: the old error is never said of the new program", page.eval("window.__seen") == 0, page.eval("window.__seen"))
     page.click("document.querySelector('.studio-actions .button-stop')")
-    wait_for(page, f"!window.__fakeHub.running && !{T('run')}?.disabled")
+    wait_for(page, f"!window.__fakeHub.running && {T('run')} && !{T('run')}.disabled && {T('run')}.ariaDisabled !== 'true'")
     page.wait(0.5)
     check("Blocks: a program stopped with Stop has nothing to explain", not page.eval(f"!!{T('why-stopped')}"))
 
@@ -282,6 +289,9 @@ def example_mat(page):
     page.until("!!localStorage.getItem('matpilot.mats.open.v1')", timeout=120)
     saved = {"tabs": [{"id": "main", "name": "main", "workspace": program(move(100, "b-move"), divide(0))}], "active": "main"}
     page.eval(f"localStorage.setItem('matpilot.blocks.tabs.v2', {json.dumps(json.dumps(saved))})")
+    # For its robot: a program for none would drive the example robot's motors the wrong way round.
+    page.eval("""localStorage.setItem('matpilot.blocks.program.v1', JSON.stringify({ name: 'My program', github: null,
+      robot: JSON.parse(localStorage.getItem('matpilot.robots.v1')).robots[0] }))""")
     page.go(f"{BASE}/blocks")
     page.until(f"{dp.WS}?.dataset.status === 'ready'")
     return wait_for(page, "(localStorage.getItem('matpilot.blocks.python.v1') ?? '').includes('10 / 0')", timeout=15)
@@ -293,9 +303,9 @@ def mats_page(page, width, height, locale):
     page.eval(f"localStorage.setItem('matpilot.locale.v1', {json.dumps(locale)})")
     page.go(f"{BASE}/mats")
     page.until(f"!!{T('mats-tab-run')}", timeout=60)
-    page.click(T("mats-tab-run"))
+    press(page, "mats-tab-run")
     page.until(f"!!{T('run-start')} && !{T('run-start')}.disabled", timeout=60)
-    page.click(T("run-start"))
+    press(page, "run-start")
     check(f"{where}: the run is worked out", wait_for(page, f"!!{T('run-result')}", timeout=120))
     check(f"{where}: the block is found", wait_for(page, f"!!{T('run-end-block')}", timeout=30))
     says(page, "run-end", where, "zero")
@@ -323,7 +333,7 @@ def open_level(page, width, height, locale, level, programs):
 
 
 def run_level(page):
-    page.click(T("learn-run"))
+    press(page, "learn-run")
     page.until(f"!!{T('learn-result')}", timeout=240)
     return wait_for(page, f"!!{T('learn-stopped-block')}", timeout=60)
 
@@ -333,6 +343,8 @@ def learn_page(page, width, height, locale):
     open_level(page, width, height, locale, "moves-3", {"moves-3": program(move(100, "b-move"), divide(0))})
     check(f"{where}: the level stops and names the block", run_level(page))
     page.wait(1.0)
+    if width > 700:  # a phone's page is longer than its window: the press scrolls to the blocks
+        check(f"{where}: the block came into view by itself", in_view(page, "b-divide", "learn-workspace"))
     says(page, "learn-stopped", where, "zero")
     result = text(page, "learn-result") or ""
     check(f"{where}: the reason is said once", result.count(SAYS[locale]) == 1, result)
@@ -340,7 +352,7 @@ def learn_page(page, width, height, locale):
     page.eval(f"{T('learn-stopped')}.scrollIntoView({{ block: 'center' }})")
     page.wait(0.4)
     page.shot().save(os.path.join(SHOTS, f"learn-{width}-{locale}.png"))
-    page.click(T("learn-stopped-block"))
+    press(page, "learn-stopped-block")
     page.wait(0.8)
     check(f"{where}: a press brings the block into view, marked",
           in_view(page, "b-divide", "learn-workspace") and marked(page, "learn-workspace") == ["b-divide"], marked(page, "learn-workspace"))
@@ -356,7 +368,7 @@ def learn_team(page):
     shown = text(page, "learn-stopped") or ""
     check("Learn, two robots: robot B is named", "Robot B stopped because a block divides by 0." in shown and "Robot B stopped here:" in shown, shown)
     check("Learn, two robots: robot A's blocks stay in view", page.eval("!!document.querySelector('[data-testid=learn-workspace] g[data-id=\"a-move\"]')"))
-    page.click(T("learn-stopped-block"))
+    press(page, "learn-stopped-block")
     page.wait(1.0)
     check("Learn, two robots: a press goes to robot B's program, at the block",
           in_view(page, "b-divide", "learn-workspace") and marked(page, "learn-workspace") == ["b-divide"], marked(page, "learn-workspace"))

@@ -29,6 +29,7 @@ import { useLevelEditor } from '@/hooks/useLevelEditor';
 import { useMotorSound } from '@/hooks/useMotorSound';
 import { usePythonEditing } from '@/hooks/usePythonEditing';
 import { useRunViewSoon } from '@/hooks/useRunView3d';
+import { useShowStopped } from '@/hooks/useShowStopped';
 import { useStoppedBlock, type StoppedProgram } from '@/hooks/useStoppedBlock';
 import {
   levelTrials,
@@ -833,13 +834,10 @@ export function LevelPlayer({
   };
   // As the run's playback ends, the block comes into view among the blocks: once for each run, and
   // never by going over to the other robot's program or by moving the page.
-  const { showBlock } = editor;
-  const shownFor = useRef<object | null>(null);
-  useEffect(() => {
-    if (!done || !run.finished || !stop || !stoppedBlock || shownFor.current === done) return;
-    shownFor.current = done;
-    if (stop.who === null || stop.who === which) showBlock(stoppedBlock.blockId);
-  }, [done, run.finished, stop, stoppedBlock, which, showBlock]);
+  useShowStopped(done && run.finished && stop && stoppedBlock ? done : null, () => {
+    if (!stop || !stoppedBlock) return;
+    if (stop.who === null || stop.who === which) editor.showBlock(stoppedBlock.blockId);
+  });
 
   /** The first thing a failed run missed: the hint under Try again. */
   const failReason =
