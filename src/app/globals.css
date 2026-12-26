@@ -8764,6 +8764,26 @@ g.mp-step-count text {
   place-items: center;
 }
 
+/*
+ * One under the other (a phone, a tablet held upright), the page scrolls, and the 3D view is where
+ * a thumb swipes: a swipe up or down on it scrolls the page to Run and the blocks, and one that
+ * starts sideways turns the view, as before; two fingers zoom it. The view's frame says
+ * `touch-action: none`, and three.js's OrbitControls writes it on the canvas (so !important): both
+ * kept a child who swiped there at the top of the page (2026-12-26).
+ */
+@media (max-width: 899px) {
+  .learn-stage .mat-view-3d,
+  .learn-stage .mat-3d-canvas {
+    touch-action: pan-y !important;
+  }
+
+  /* Where the page stops when it goes to the robot or to the result (LevelPlayer). */
+  .learn-stage,
+  .learn-brief .learn-result {
+    scroll-margin-top: 0.5rem;
+  }
+}
+
 /* Side by side when there is room: the brief on the left, the stage over the blocks. */
 @media (min-width: 900px) {
   /*
