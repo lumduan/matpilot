@@ -191,9 +191,12 @@ def play(page, level, locale, width):
     fresh(page, level, locale)
     shot(page, f"{level}-{locale}-{width}-open")
     the_pipe(page, name)
-    page.eval("window.scrollTo(0, 0)")
+    # On a phone its button is below the blocks, and the panel draws only where it can be seen.
+    page.eval(f"{T('learn-watch-open')}.scrollIntoView({{ block: 'center' }})")
     page.eval(f"{T('learn-watch-open')}.click()")
     panel = T("learn-watch")
+    page.until(f"!!{panel}", timeout=20)
+    page.eval(f"{panel}.scrollIntoView({{ block: 'center' }})")
     page.until(f"{panel}?.dataset.status === 'ready' && {panel}.querySelector('canvas')?.dataset.view === 'ready'", timeout=180)
     now, end = f"Number({panel}?.dataset.time ?? -1)", time.time() + 20
     first = page.eval(now)
