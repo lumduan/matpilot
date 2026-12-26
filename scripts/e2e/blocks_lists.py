@@ -89,6 +89,13 @@ def mouse(page, kind, x, y, down=False):
                                            "buttons": 1 if down else 0, "clickCount": 0 if kind == "mouseMoved" else 1})
 
 
+def key(page, name, code, text=None):
+    for kind in ("keyDown", "keyUp"):
+        page.send("Input.dispatchKeyEvent", {"type": kind, "key": name, "code": name, "windowsVirtualKeyCode": code,
+                                             **({"text": text} if text and kind == "keyDown" else {})})
+    page.wait(0.1)
+
+
 def shoot(page, name):
     page.shot().save(os.path.join(SHOTS, f"{name}.png"))
 
@@ -149,9 +156,11 @@ def category(page):
     check("and a button that makes a list", "Create list..." in held, held)
     shoot(page, "lists-category-en-1280-light")
 
-    before = python(page)
-    check("a program without a list says nothing of one", "my_list" not in before)
-    # Beside the program, in the middle of the workspace: a block of its own.
+    code = python(page)
+    check("a program without a list says nothing of one", code != "" and "my_list" not in code, code[:200])
+    # With the Python closed there is room to drop a block beside the category's own.
+    dp.open_blocks(page, BASE, python=False)
+    open_lists(page)
     ws = page.rect(dp.WS)
     drag_out(page, 0, (ws[0] + ws[2] - 330, ws[1] + ws[3] - 170))
     on_page = page.eval(f"[...document.querySelectorAll('[data-testid=blocks-workspace] svg.blocklySvg .blocklyBlockCanvas .blocklyDraggable')].filter(b => !b.closest('.blocklyFlyout')).map(b => b.textContent.replace(/\\u00a0/g, ' '))")
@@ -210,26 +219,28 @@ def on_the_page(page):
           all(line in code for line in ("route = []", "list_add(route, 90)", "for item in list(route):")), code[-900:])
     check("the program has no problems", page.eval(f"!{T('block-problems')}"))
     page.click(T("python-edit"))
-    if not wait_for(page, "!!document.querySelector('.cm-content')", 20):
-        check("the Python can be edited", False)
-        return
+    page.until(f"!!{T('python-editor')}?.querySelector('.cm-content')", timeout=20)
     page.wait(0.5)
-    # Type a line after the first list_add, as a child would: End, Enter, the line.
-    spot = page.eval("""(() => { const line = [...document.querySelectorAll('.cm-line')].find(l => l.textContent.includes('list_add(route, -90)'));
-      if (!line) return null; line.scrollIntoView({ block: 'center' }); const r = line.getBoundingClientRect(); return [r.left + 60, r.top + r.height / 2]; })()""")
-    if spot:
-        mouse(page, "mousePressed", *spot, True)
-        mouse(page, "mouseReleased", *spot)
-        for key, code_, vk in (("End", "End", 35),):
-            for kind in ("keyDown", "keyUp"):
-                page.send("Input.dispatchKeyEvent", {"type": kind, "key": key, "code": code_, "windowsVirtualKeyCode": vk})
-        page.send("Input.insertText", {"text": "\n"})
+    # A line typed after "list_add(route, -90)", as a child would: its end, Enter, the words. The
+    # editor draws only the lines in sight, so scroll until that one is.
+    line = "[...document.querySelectorAll('[data-testid=python-editor] .cm-line')].find(l => l.textContent.includes('list_add(route, -90)'))"
+    for _ in range(12):
+        if page.eval(f"!!{line}"):
+            break
+        page.eval("document.querySelector('[data-testid=python-editor] .cm-scroller').scrollBy(0, 200)")
         page.wait(0.2)
-        indent = page.eval("(() => { const l = [...document.querySelectorAll('.cm-line')]; const i = l.findIndex(x => x.textContent.includes('list_add(route, -90)')); const at = l[i].textContent.match(/^ */)[0].length; return at - l[i + 1].textContent.length; })()")
-        page.send("Input.insertText", {"text": " " * max(0, indent) + "list_set(route, 1, 45)"})
-        page.wait(0.4)
+    page.eval(f"{line}.scrollIntoView({{ block: 'center' }})")
+    page.wait(0.3)
+    page.click(line)
+    key(page, "End", 35)
+    key(page, "Enter", 13, "\r")
+    page.send("Input.insertText", {"text": "list_set(route, 1, 45)"})
+    page.wait(0.3)
+    key(page, "Escape", 27)
+    check("the editor says the line can become a block", wait_for(page, f"!!{T('python-ok')}"), words(page, T("python-edit-status")))
     page.click(T("python-update"))
-    page.wait(1.2)
+    wait_for(page, f"!{T('python-editor')}", 20)
+    page.wait(0.8)
     held = page.eval("[...document.querySelectorAll('[data-testid=blocks-workspace] svg.blocklySvg .blocklyBlockCanvas .blocklyDraggable')].filter(b => !b.closest('.blocklyFlyout')).map(b => b.textContent.replace(/\\u00a0/g, ' ')).join(' | ')")
     check("a list line typed in the Python becomes its block", "set item" in held and "45" in held, held[:400])
 
