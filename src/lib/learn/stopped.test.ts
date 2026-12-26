@@ -8,7 +8,7 @@ import { levelTrials, type Level } from './level';
 import { programShape, programWorkspace, type BlockState } from './program';
 import { ALL_LEVELS } from './projects';
 import { ENGLISH, plainNamer, say } from './said';
-import { errorStops, otherEnds } from './stopped';
+import { errorStops, otherEnds, signReason } from './stopped';
 import { teamGenerate } from './team';
 
 const OUTLINE = { minX: -70, maxX: 130, minY: -60, maxY: 60 };
@@ -158,6 +158,18 @@ describe('a level’s run that stopped with an error', () => {
     const { tabs, options } = b;
     expect(stoppedBlock({ tabs, robot: null, options, trace: stops[0]!.trace })?.blockId).toBe(
       'divide',
+    );
+  });
+
+  it('is said once: the sign over the robot leaves it to the panel under the goal', async () => {
+    const run = await ran([DIVIDE]);
+    const trial = levelTrials(one)[0]!;
+    const stops = errorStops(one, [], { trial, result: run.result, verdict: verdictOf(one, run) });
+    expect(stops).toHaveLength(1);
+    expect(signReason(stops, 'The robot stopped because …')).toBeNull();
+    // No panel (a run that finished, or one stopped by the clock): the sign says what was missed.
+    expect(signReason([], 'The robot did not reach the zone.')).toBe(
+      'The robot did not reach the zone.',
     );
   });
 });

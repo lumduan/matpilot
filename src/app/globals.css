@@ -8687,6 +8687,11 @@ dialog.blocklyDialog {
   animation: learn-banner-in 0.28s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
 
+/* Its words alone: they are said under the goal, and × stays clear of the few there are. */
+.learn-banner:not(:has(.learn-banner-hint)) {
+  padding-inline: 1.4rem 3rem;
+}
+
 .learn-banner-pass {
   background: #15803d;
 }

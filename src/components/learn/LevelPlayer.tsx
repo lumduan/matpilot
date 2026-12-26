@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -51,7 +52,8 @@ import type { ControllerTape } from '@/lib/controller/tape';
 import { scoreSaid, timeSaid, visitFades, visitReached } from '@/lib/learn/check';
 import { plainNamer, say, type Said } from '@/lib/learn/said';
 import { matSheet } from '@/lib/learn/mat-sheet';
-import { errorStops, otherEnds } from '@/lib/learn/stopped';
+import { showUnderGoal } from '@/lib/learn/result-place';
+import { errorStops, otherEnds, signReason } from '@/lib/learn/stopped';
 import { zoneAt } from '@/lib/learn/scene';
 import { cleanCount, cleaningOf } from '@/lib/learn/tiles';
 import { fromLearnData } from '@/lib/learn/to-blocks';
@@ -992,6 +994,23 @@ export function LevelPlayer({
         ]
   ).filter((line): line is string => Boolean(line));
 
+  // Beside the robot, what a run was stands right under the goal, and the left column shows it
+  // there from wherever it was scrolled to: as it comes, and as the block is found. The robot, Run
+  // and the blocks stay where they are.
+  const briefRef = useRef<HTMLElement>(null);
+  const goalRef = useRef<HTMLDivElement>(null);
+  const resultShown =
+    verdict && run.finished && !stepping && !stepLoading && (!asking || judging.outcome)
+      ? done
+      : null;
+  const news = problem ?? (run.state.kind === 'error' ? run.state : resultShown);
+  useLayoutEffect(() => {
+    const goalShown = goalRef.current;
+    const said = goalShown?.nextElementSibling;
+    if (!news || oneColumn || !said || !briefRef.current) return;
+    showUnderGoal(briefRef.current, goalShown, said);
+  }, [oneColumn, news, stoppedBlock]);
+
   /** A judge level: Run waits for the answer. Its other hints wait for the run. */
   const waiting = asking && (judging.said === null || judging.outcome !== null);
   const offeredHints = hintsNow(shown.hints, asking && !run.finished);
@@ -1424,7 +1443,7 @@ export function LevelPlayer({
         className={`learn-body${guide ? ' learn-body-guide' : ''}${shown.ai ? ' learn-body-judge' : ''}`}
         data-columns={oneColumn ? 1 : 2}
       >
-        <section className="learn-brief" aria-labelledby="learn-title">
+        <section className="learn-brief" aria-labelledby="learn-title" ref={briefRef}>
           <p className="learn-unit">
             {place.line} · <span className="learn-kind">{words(KIND_WORDS[level.kind])}</span>
           </p>
@@ -1437,7 +1456,7 @@ export function LevelPlayer({
           </div>
           {note}
           {shown.story.trim() && <p className="learn-story">{shown.story}</p>}
-          <div className="learn-goal read-aloud-beside" data-testid="learn-goal">
+          <div className="learn-goal read-aloud-beside" data-testid="learn-goal" ref={goalRef}>
             <p>
               <strong>{words('level.goal')}</strong> {goal ?? shown.goal}
             </p>
@@ -1447,6 +1466,14 @@ export function LevelPlayer({
               label={words('read.goal')}
             />
           </div>
+          {/* What a run was, first: what comes after it can wait until it is read. */}
+          {!oneColumn && (
+            <>
+              {alertsPart}
+              {resultPart}
+              {reportPart}
+            </>
+          )}
           {shown.ai && <AiRequest ai={shown.ai} />}
           {!oneColumn && watchPart}
           {!oneColumn && realMatPart}
@@ -1536,10 +1563,6 @@ export function LevelPlayer({
               {askPart}
             </div>
           )}
-
-          {!oneColumn && alertsPart}
-          {!oneColumn && resultPart}
-          {!oneColumn && reportPart}
           {stepping && (
             <StepValues
               values={stepRows(
@@ -1617,7 +1640,7 @@ export function LevelPlayer({
                           ? place.unproved || verdict.stars === 3
                             ? words(level.par ? 'result.bannerPar' : 'result.bannerFewest')
                             : words('result.bannerFewer', { best: level.best })
-                          : (failReason ?? words('result.changeAndRun'))
+                          : signReason(stops, failReason ?? words('result.changeAndRun'))
                     }
                     onClose={() => setBannerClosed(done)}
                   />
@@ -2058,7 +2081,8 @@ function ResultBanner({
   stars: number | null;
   /** In place of Success or Try again: who was right about an AI's answer. */
   title?: string;
-  hint: string;
+  /** `null` when it is all said under the goal. */
+  hint: string | null;
   onClose: () => void;
 }) {
   const words = useWords();
@@ -2072,9 +2096,11 @@ function ResultBanner({
       <p className="learn-banner-title" aria-hidden="true">
         {sign} {stars !== null && <Stars count={stars} label="run" />}
       </p>
-      <p className="learn-banner-hint" aria-hidden="true">
-        {hint}
-      </p>
+      {hint !== null && (
+        <p className="learn-banner-hint" aria-hidden="true">
+          {hint}
+        </p>
+      )}
       <button
         type="button"
         className="learn-banner-close"
