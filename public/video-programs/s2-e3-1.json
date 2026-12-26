@@ -37,14 +37,14 @@
           "blocks": [
             {
               "type": "mp_program",
-              "id": "MI[$/TJ%7-[Csn#LYXvV",
+              "id": "A`6}4/UkxaQO]?8BWE_G",
               "x": 40,
               "y": 40,
               "deletable": false,
               "next": {
                 "block": {
                   "type": "mp_motor_run_until_stalled",
-                  "id": "V/?M1R6W)-ic.Xd-k0pB",
+                  "id": "PP[*Y/!Ve}an}D?M/lEr",
                   "fields": {
                     "PORT": "E",
                     "DIRECTION": "CLOCKWISE",
@@ -53,7 +53,7 @@
                   "next": {
                     "block": {
                       "type": "mp_motor_reset_position",
-                      "id": "q@DV)YhAdK-kLwDazHM~",
+                      "id": "WA(.sUmlbg3,[e,cL52g",
                       "fields": {
                         "PORT": "E"
                       }

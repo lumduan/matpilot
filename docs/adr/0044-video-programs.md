@@ -92,20 +92,21 @@ films no project has. Each has one of the two, never both.
 _Recommended and built: a._ All of it follows from the list of D3, with nothing to remember on the
 day. If the top bar is felt to be full, c is the one to take.
 
-**D7. No robot for a bench.** 58 of the 70 programs only turn motors that are not wheels: a drum, a
+**D7. No robot for a bench.** 63 of the 70 programs only turn motors that are not wheels: a drum, a
 tray, an arm. Such a program has no robot. To a child who has one, the Blocks page would then say
 (ADR 0016): "This program has no robot, so its wheels are on MatPilot's default ports, left A and
 right B. Use “Rover”?", and Run would ask which robot the program is for. Either answer gives the
 same Python, so nothing goes wrong; but it is two questions about wheels that are not there.
 
-- a) for a program that comes from a video and is for a bench, the answer is known: offer no robot,
-  and do not ask before Run. A program that drives on the child's own robot is offered one as before;
+- a) for a video's program with no robot the answer is known: offer none, and do not ask before Run.
+  The seven programs that drive have the film's robot in the file, and the page uses that one;
 - b) leave it as it is;
 - c) offer and ask only when a program drives, for every program, not only the videos'.
 
-_Recommended and built: a_, because it changes nothing else. c is the better rule, and it is ADR
-0016's to change; the ports line above the blocks has the same trouble ("Wheels: left A, right B"
-for a program with no wheels).
+_Recommended and built: a_, because it changes nothing else. A test holds what it rests on: every
+program on the list that drives has its robot, and only a bench has none. c is the better rule, and
+it is ADR 0016's to change; the ports line above the blocks has the same trouble ("Wheels: left A,
+right B" for a program with no wheels).
 
 **D8. Programs only.** Never a model file or a building guide of any robot; what to build is in the
 video. A test holds it: no program carries its robot's model.
@@ -124,10 +125,10 @@ change, `vitest run -u src/lib/video-programs` writes the files again.
 strengths) come from calculations and the simulation. After an episode's bench day its programs may
 change: the file here must change with them, before the episode is out.
 
-Four programs of season 2 drive with no robot in the file (`s2-e3-3`, `s2-e4-2`, `s2-e5-2`,
-`s2-e5-3`). With no robot chosen, MatPilot takes the left wheel on A and the right one on B; the films'
-robot has them the other way round, and would drive backward. The page offers the child's robot and
-asks before Run, and the card says "your robot's wheels". Better: save them with the films' robot.
+**No stack may lie over another.** A program whose stacks cover each other looks broken when it
+opens. `scripts/e2e/videos.py` opens every program and measures the blocks' boxes as drawn, in English
+and in Thai blocks: two stacks are at least 5 units apart. Only a browser can measure this, so it is not
+a unit test: run it when a program is added or changed.
 
 ## Consequences
 

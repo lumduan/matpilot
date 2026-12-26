@@ -1,9 +1,61 @@
 {
   "format": "matpilot-blocks",
-  "version": 2,
+  "version": 3,
   "name": "Carry it and put it down",
   "savedBy": "",
   "savedAt": "2026-12-24T00:00:00.000Z",
+  "robot": {
+    "id": "season-2",
+    "name": "Season 2 robot",
+    "notes": "",
+    "body": {
+      "widthMm": 120,
+      "lengthMm": 183.6,
+      "heightMm": 104,
+      "axleFromBackMm": 92
+    },
+    "wheels": {
+      "diameterMm": 56,
+      "widthMm": 14,
+      "trackMm": 112
+    },
+    "drive": {
+      "left": "B",
+      "right": "A",
+      "mirrored": "left",
+      "motor": "spike-large"
+    },
+    "motors": [
+      {
+        "port": "E",
+        "name": "claw"
+      }
+    ],
+    "sensors": [
+      {
+        "type": "color",
+        "port": "D",
+        "xMm": 24,
+        "yMm": 16,
+        "facing": "down"
+      },
+      {
+        "type": "color",
+        "port": "C",
+        "xMm": 24,
+        "yMm": -16,
+        "facing": "down"
+      }
+    ],
+    "speed": {
+      "mode": "auto"
+    },
+    "massG": 472,
+    "drift": {
+      "perMetreMm": null,
+      "per90Deg": null
+    }
+  },
   "python": [
     {
       "file": "main.py",
@@ -15,8 +67,9 @@
         "",
         "# --- Config ---------------------------------------------------------------",
         "MOTOR_E_PORT = Port.E",
-        "LEFT_WHEEL_PORT = Port.A",
-        "RIGHT_WHEEL_PORT = Port.B",
+        "# The robot “Season 2 robot” (the Robots page).",
+        "LEFT_WHEEL_PORT = Port.B",
+        "RIGHT_WHEEL_PORT = Port.A",
         "WHEEL_DIAMETER_MM = 56",
         "AXLE_TRACK_MM = 112",
         "",
@@ -61,14 +114,14 @@
           "blocks": [
             {
               "type": "mp_program",
-              "id": ",rZfC5kP[@q2-P2oMUWw",
+              "id": "7ah|{:D87gDWH!A3_3(T",
               "x": 40,
               "y": 40,
               "deletable": false,
               "next": {
                 "block": {
                   "type": "mp_motor_run_until_stalled",
-                  "id": "dCY^f4Ob(u{dcOzn#6?U",
+                  "id": "u{yel6:~Z!dCJc.3`/sA",
                   "fields": {
                     "PORT": "E",
                     "DIRECTION": "COUNTERCLOCKWISE",
@@ -77,14 +130,14 @@
                   "next": {
                     "block": {
                       "type": "mp_motor_reset_position",
-                      "id": "7Kh_62]TUNvOMs;*Ne+=",
+                      "id": "p/E~Nao]M=]C}qkC9eO;",
                       "fields": {
                         "PORT": "E"
                       },
                       "next": {
                         "block": {
                           "type": "mp_func_call",
-                          "id": "]stdBy0nTK_HzT$d~Fq,",
+                          "id": "j~qJhp[fRU|FWN5Zsp_E",
                           "extraState": {
                             "name": "grab and lift",
                             "inputs": []
@@ -95,7 +148,7 @@
                           "next": {
                             "block": {
                               "type": "mp_move",
-                              "id": "e6]4*L9XVYjBo9$5`KZg",
+                              "id": "{P#oj%T{H_rKRKShsG^X",
                               "fields": {
                                 "DIRECTION": "FORWARD",
                                 "UNIT": "MM"
@@ -104,7 +157,7 @@
                                 "AMOUNT": {
                                   "shadow": {
                                     "type": "math_number",
-                                    "id": "Fq3;q_dN=+*!@/eVFhha",
+                                    "id": "]JXu_j5+mvOSVZG=tUBv",
                                     "fields": {
                                       "NUM": 200
                                     }
@@ -114,7 +167,7 @@
                               "next": {
                                 "block": {
                                   "type": "mp_func_call",
-                                  "id": "k-breaC94mc1g8y.(eih",
+                                  "id": "*/o/:E~j-ZQ@w4IQ}p@m",
                                   "extraState": {
                                     "name": "put down",
                                     "inputs": []
@@ -137,7 +190,7 @@
               "type": "mp_func_define",
               "id": "define-grab and lift",
               "x": 40,
-              "y": 340,
+              "y": 475,
               "fields": {
                 "NAME": "grab_and_lift"
               },
@@ -145,7 +198,7 @@
                 "DO": {
                   "block": {
                     "type": "mp_motor_run_until_stalled",
-                    "id": "(68Se9Tf#YpE3qQbX9ax",
+                    "id": "Sq5teCU^/o7_pfiJZfUa",
                     "fields": {
                       "PORT": "E",
                       "DIRECTION": "CLOCKWISE",
@@ -159,7 +212,7 @@
               "type": "mp_func_define",
               "id": "define-put down",
               "x": 40,
-              "y": 516,
+              "y": 730,
               "fields": {
                 "NAME": "put_down"
               },
@@ -167,7 +220,7 @@
                 "DO": {
                   "block": {
                     "type": "mp_motor_run_to",
-                    "id": "|[~!vUKwRE:-XRPx~[B[",
+                    "id": "%OiP|ip_v[WD7363|0/}",
                     "fields": {
                       "PORT": "E"
                     },
@@ -175,7 +228,7 @@
                       "ANGLE": {
                         "shadow": {
                           "type": "math_number",
-                          "id": "r.s?w1*6yV|Wrz#}m5*M",
+                          "id": "N_XHNf,vTyg-OER?#o0q",
                           "fields": {
                             "NUM": 0
                           }

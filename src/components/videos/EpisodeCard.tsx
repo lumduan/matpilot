@@ -9,7 +9,6 @@ import type { useOpenVideoProgram } from '@/hooks/useVideoPrograms';
 import type { WordKey } from '@/lib/i18n/words';
 import {
   episodeNumber,
-  isBench,
   listText,
   programId,
   type BenchPart,
@@ -80,7 +79,7 @@ export function EpisodeCard({
                     <button
                       type="button"
                       className="button button-small button-primary"
-                      onClick={() => open(id, isBench(episode))}
+                      onClick={() => open(id)}
                       disabled={opening !== null}
                       aria-label={words('videos.openOne', { name })}
                       data-testid={`open-${id}`}
@@ -104,7 +103,6 @@ export function EpisodeCard({
                     <b>{port}</b> {words(PART_WORDS[part])}
                   </li>
                 ))}
-                {episode.wheels && <li>{words('videos.yourWheels')}</li>}
               </ul>
             </div>
           </>

@@ -27,8 +27,8 @@ export interface FromVideo {
   /** The program file's text. */
   readonly text: string;
   /**
-   * It is for a bench built as in the video, whose motors are not a robot's wheels: no robot goes
-   * with it (ADR 0044 D7).
+   * It has no robot: it is for a bench built as in the video, whose motors are not a robot's
+   * wheels (ADR 0044 D7; `list.test.ts` holds that every program that drives has its robot).
    */
   readonly bench: boolean;
 }
@@ -45,8 +45,8 @@ const parse = (text: string): unknown => {
 };
 
 /** What the Videos page keeps for the Blocks page. */
-export const fromVideoData = (id: string, text: string, bench: boolean): string =>
-  JSON.stringify({ from: 'video', id, bench, text });
+export const fromVideoData = (id: string, text: string): string =>
+  JSON.stringify({ from: 'video', id, text });
 
 /** The hand-over read back strictly: anything that is not a program file is refused. */
 export function readFromVideo(raw: string | null): FromVideo | null {
@@ -57,8 +57,7 @@ export function readFromVideo(raw: string | null): FromVideo | null {
   if (typeof id !== 'string' || typeof text !== 'string' || text.length > MAX_TEXT) return null;
   const parsed = parseProgramFile(text, id);
   if (!parsed.ok) return null;
-  const bench = data.bench === true && parsed.robot === null;
-  return { from: 'video', id, name: parsed.name, text, bench };
+  return { from: 'video', id, name: parsed.name, text, bench: parsed.robot === null };
 }
 
 /**

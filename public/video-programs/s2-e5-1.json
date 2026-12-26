@@ -44,21 +44,21 @@
           "blocks": [
             {
               "type": "mp_program",
-              "id": "-aqW0-_^Q=x7fmTw646z",
+              "id": "dK%dMnkCUNHUolfpB^NK",
               "x": 40,
               "y": 40,
               "deletable": false,
               "next": {
                 "block": {
                   "type": "mp_motor_reset_position",
-                  "id": "5jrM;Y@W8.r][%g4d[Ps",
+                  "id": "Uo[~zz%POo=Y/i)%?l2[",
                   "fields": {
                     "PORT": "E"
                   },
                   "next": {
                     "block": {
                       "type": "mp_func_call",
-                      "id": "4.:Ia#s|e;3r+}k$@+co",
+                      "id": "4ll778@o=B(1e93Bcm:K",
                       "extraState": {
                         "name": "grab and lift",
                         "inputs": []
@@ -69,12 +69,12 @@
                       "next": {
                         "block": {
                           "type": "mp_wait_seconds",
-                          "id": "Qn{Mv5T_..ueJc0#QQ3d",
+                          "id": "J~46~t*.5VuwuNu|tjt)",
                           "inputs": {
                             "SECONDS": {
                               "shadow": {
                                 "type": "math_number",
-                                "id": ".}w@Cc`KD)MvP0drVC^~",
+                                "id": "Vx/VULVnGk6$c.T%FpT(",
                                 "fields": {
                                   "NUM": 3
                                 }
@@ -92,7 +92,7 @@
               "type": "mp_func_define",
               "id": "define-grab and lift",
               "x": 40,
-              "y": 244,
+              "y": 336,
               "fields": {
                 "NAME": "grab_and_lift"
               },
@@ -100,7 +100,7 @@
                 "DO": {
                   "block": {
                     "type": "mp_motor_run_until_stalled",
-                    "id": "6?+d:]f~:;2R*.3Sy4w_",
+                    "id": "jJ@Sw5q,[a2P!ev`Bd7x",
                     "fields": {
                       "PORT": "E",
                       "DIRECTION": "CLOCKWISE",

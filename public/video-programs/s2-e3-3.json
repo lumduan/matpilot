@@ -1,9 +1,61 @@
 {
   "format": "matpilot-blocks",
-  "version": 2,
+  "version": 3,
   "name": "Carry the tray slowly",
   "savedBy": "",
   "savedAt": "2026-12-24T00:00:00.000Z",
+  "robot": {
+    "id": "season-2",
+    "name": "Season 2 robot",
+    "notes": "",
+    "body": {
+      "widthMm": 120,
+      "lengthMm": 183.6,
+      "heightMm": 104,
+      "axleFromBackMm": 92
+    },
+    "wheels": {
+      "diameterMm": 56,
+      "widthMm": 14,
+      "trackMm": 112
+    },
+    "drive": {
+      "left": "B",
+      "right": "A",
+      "mirrored": "left",
+      "motor": "spike-large"
+    },
+    "motors": [
+      {
+        "port": "E",
+        "name": "claw"
+      }
+    ],
+    "sensors": [
+      {
+        "type": "color",
+        "port": "D",
+        "xMm": 24,
+        "yMm": 16,
+        "facing": "down"
+      },
+      {
+        "type": "color",
+        "port": "C",
+        "xMm": 24,
+        "yMm": -16,
+        "facing": "down"
+      }
+    ],
+    "speed": {
+      "mode": "auto"
+    },
+    "massG": 472,
+    "drift": {
+      "perMetreMm": null,
+      "per90Deg": null
+    }
+  },
   "python": [
     {
       "file": "main.py",
@@ -16,8 +68,9 @@
         "",
         "# --- Config ---------------------------------------------------------------",
         "MOTOR_E_PORT = Port.E",
-        "LEFT_WHEEL_PORT = Port.A",
-        "RIGHT_WHEEL_PORT = Port.B",
+        "# The robot “Season 2 robot” (the Robots page).",
+        "LEFT_WHEEL_PORT = Port.B",
+        "RIGHT_WHEEL_PORT = Port.A",
         "WHEEL_DIAMETER_MM = 56",
         "AXLE_TRACK_MM = 112",
         "",
@@ -70,14 +123,14 @@
           "blocks": [
             {
               "type": "mp_program",
-              "id": "9Qc6YOT=aGgOt@RJK-9I",
+              "id": "cFq2@E%)4zfH5hIsEG~}",
               "x": 40,
               "y": 40,
               "deletable": false,
               "next": {
                 "block": {
                   "type": "mp_motor_run_until_stalled",
-                  "id": "J,LZ^U6XX1yIA$Y=BRjt",
+                  "id": "Y/og,h6vU3Y7wTFPAE93",
                   "fields": {
                     "PORT": "E",
                     "DIRECTION": "CLOCKWISE",
@@ -86,14 +139,14 @@
                   "next": {
                     "block": {
                       "type": "mp_motor_reset_position",
-                      "id": "u=;NwrvNu`w33sZc/,k3",
+                      "id": "=qPg@^B?-1_hJ*BfQdOT",
                       "fields": {
                         "PORT": "E"
                       },
                       "next": {
                         "block": {
                           "type": "mp_motor_set_speed",
-                          "id": "3NJ=n@ClG4w%i5xp%@]8",
+                          "id": "1anAzel,%9pg;f7w_|xH",
                           "fields": {
                             "PORT": "E"
                           },
@@ -101,7 +154,7 @@
                             "SPEED": {
                               "shadow": {
                                 "type": "mp_percent",
-                                "id": "W$:tJdU-8tvGeeX%7(GP",
+                                "id": "J4_G_y2c!XV[)(@WUx:-",
                                 "fields": {
                                   "PERCENT": 20
                                 }
@@ -111,7 +164,7 @@
                           "next": {
                             "block": {
                               "type": "mp_func_call",
-                              "id": "ja(gXv;MgN!wz_Iy8=vx",
+                              "id": "$*{VhHH(j|3axxLqrfPk",
                               "extraState": {
                                 "name": "lift carry",
                                 "inputs": []
@@ -122,7 +175,7 @@
                               "next": {
                                 "block": {
                                   "type": "mp_move",
-                                  "id": "?I$iFU`kT2USAiS?dzB~",
+                                  "id": "]kskP8Bj`*pfBs.IOg4y",
                                   "fields": {
                                     "DIRECTION": "FORWARD",
                                     "UNIT": "MM"
@@ -131,7 +184,7 @@
                                     "AMOUNT": {
                                       "shadow": {
                                         "type": "math_number",
-                                        "id": "16WWLrhzq0Bm:mQ6L5#$",
+                                        "id": "{aEX[{tKV)Fj#L,mc|D0",
                                         "fields": {
                                           "NUM": 200
                                         }
@@ -141,7 +194,7 @@
                                   "next": {
                                     "block": {
                                       "type": "mp_func_call",
-                                      "id": "lQ9?({/!L{,h9P5sVkf#",
+                                      "id": "gEw5YJZ)QC4hLee1Qa-F",
                                       "extraState": {
                                         "name": "lift up",
                                         "inputs": []
@@ -152,12 +205,12 @@
                                       "next": {
                                         "block": {
                                           "type": "mp_wait_seconds",
-                                          "id": "[wo-;1^;`{fS6GMZbTLg",
+                                          "id": "9W8L!SXyu4/W#8zm;BQ)",
                                           "inputs": {
                                             "SECONDS": {
                                               "shadow": {
                                                 "type": "math_number",
-                                                "id": "%A~l@^;epg!w?qd}(qVk",
+                                                "id": "D2[*-Eq3VR~,K74JDezB",
                                                 "fields": {
                                                   "NUM": 1
                                                 }
@@ -167,7 +220,7 @@
                                           "next": {
                                             "block": {
                                               "type": "mp_func_call",
-                                              "id": "fH[~M%rk0@c_v=hIdp37",
+                                              "id": "U8e%E(_mo28VP5t|!Grg",
                                               "extraState": {
                                                 "name": "lift down",
                                                 "inputs": []
@@ -196,7 +249,7 @@
               "type": "mp_func_define",
               "id": "define-lift down",
               "x": 40,
-              "y": 484,
+              "y": 684,
               "fields": {
                 "NAME": "lift_down"
               },
@@ -204,7 +257,7 @@
                 "DO": {
                   "block": {
                     "type": "mp_motor_run_to",
-                    "id": "VaeaK-;b$-Q94==7cv+#",
+                    "id": "]gZb~,FR0bIB!g$o]PLP",
                     "fields": {
                       "PORT": "E"
                     },
@@ -212,7 +265,7 @@
                       "ANGLE": {
                         "shadow": {
                           "type": "math_number",
-                          "id": "eC$X!|y@Id[$FF7519%U",
+                          "id": "jQ_DdD]iauuG2?DBanes",
                           "fields": {
                             "NUM": 0
                           }
@@ -227,7 +280,7 @@
               "type": "mp_func_define",
               "id": "define-lift carry",
               "x": 40,
-              "y": 660,
+              "y": 939,
               "fields": {
                 "NAME": "lift_carry"
               },
@@ -235,7 +288,7 @@
                 "DO": {
                   "block": {
                     "type": "mp_motor_run_to",
-                    "id": "M|fzY85kYAmGf;o/ncMd",
+                    "id": "fgD6Z4-in?n!qtd`vpI)",
                     "fields": {
                       "PORT": "E"
                     },
@@ -243,14 +296,14 @@
                       "ANGLE": {
                         "shadow": {
                           "type": "math_number",
-                          "id": "U}s!7fwn!GN/7WAj+hP3",
+                          "id": "zob/Zga29fh%qt%A;qZk",
                           "fields": {
                             "NUM": 0
                           }
                         },
                         "block": {
                           "type": "math_arithmetic",
-                          "id": "KW3qhYCDUdb`dqTS|bux",
+                          "id": "r6/*E;i*zNL]o3s!mN!l",
                           "fields": {
                             "OP": "MULTIPLY"
                           },
@@ -258,7 +311,7 @@
                             "A": {
                               "shadow": {
                                 "type": "math_number",
-                                "id": "}mb%v#HhKuW!VrP*eTi=",
+                                "id": ".~dn#i)NR`4:}d,a),fx",
                                 "fields": {
                                   "NUM": -3
                                 }
@@ -267,7 +320,7 @@
                             "B": {
                               "shadow": {
                                 "type": "math_number",
-                                "id": "]hb0MESduM!+U]eA|)qP",
+                                "id": "7e;~a{fctOWxtq3%o~ux",
                                 "fields": {
                                   "NUM": 25
                                 }
@@ -285,7 +338,7 @@
               "type": "mp_func_define",
               "id": "define-lift up",
               "x": 40,
-              "y": 884,
+              "y": 1264,
               "fields": {
                 "NAME": "lift_up"
               },
@@ -293,7 +346,7 @@
                 "DO": {
                   "block": {
                     "type": "mp_motor_run_to",
-                    "id": "FG,y+jqMI,4GfR:/z2qF",
+                    "id": "72(v2S.9l.w58^~8!}rG",
                     "fields": {
                       "PORT": "E"
                     },
@@ -301,14 +354,14 @@
                       "ANGLE": {
                         "shadow": {
                           "type": "math_number",
-                          "id": "Oa8nlRH,1n+Hre!|6B4s",
+                          "id": "Tg6OYfK(]G++o7;No%|7",
                           "fields": {
                             "NUM": 0
                           }
                         },
                         "block": {
                           "type": "math_arithmetic",
-                          "id": "~)ha/$M:y$P}%qYe,Oim",
+                          "id": "iFb?%oSCYM4c(g1Q4fVQ",
                           "fields": {
                             "OP": "MULTIPLY"
                           },
@@ -316,7 +369,7 @@
                             "A": {
                               "shadow": {
                                 "type": "math_number",
-                                "id": "x]._nc1Oia072+sK59ft",
+                                "id": "c)B4(g{+kaM(T.]45QFR",
                                 "fields": {
                                   "NUM": -3
                                 }
@@ -325,7 +378,7 @@
                             "B": {
                               "shadow": {
                                 "type": "math_number",
-                                "id": "BIhW~j{ZtllC0}BH.#|{",
+                                "id": "}TAAQ~`bJ%{wQmY`$dcl",
                                 "fields": {
                                   "NUM": 90
                                 }

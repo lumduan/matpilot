@@ -1,9 +1,61 @@
 {
   "format": "matpilot-blocks",
-  "version": 2,
+  "version": 3,
   "name": "Five boxes, five places",
   "savedBy": "",
   "savedAt": "2026-12-24T00:00:00.000Z",
+  "robot": {
+    "id": "season-2",
+    "name": "Season 2 robot",
+    "notes": "",
+    "body": {
+      "widthMm": 120,
+      "lengthMm": 183.6,
+      "heightMm": 104,
+      "axleFromBackMm": 92
+    },
+    "wheels": {
+      "diameterMm": 56,
+      "widthMm": 14,
+      "trackMm": 112
+    },
+    "drive": {
+      "left": "B",
+      "right": "A",
+      "mirrored": "left",
+      "motor": "spike-large"
+    },
+    "motors": [
+      {
+        "port": "E",
+        "name": "claw"
+      }
+    ],
+    "sensors": [
+      {
+        "type": "color",
+        "port": "D",
+        "xMm": 24,
+        "yMm": 16,
+        "facing": "down"
+      },
+      {
+        "type": "color",
+        "port": "C",
+        "xMm": 24,
+        "yMm": -16,
+        "facing": "down"
+      }
+    ],
+    "speed": {
+      "mode": "auto"
+    },
+    "massG": 472,
+    "drift": {
+      "perMetreMm": null,
+      "per90Deg": null
+    }
+  },
   "python": [
     {
       "file": "main.py",
@@ -15,8 +67,9 @@
         "",
         "# --- Config ---------------------------------------------------------------",
         "MOTOR_E_PORT = Port.E",
-        "LEFT_WHEEL_PORT = Port.A",
-        "RIGHT_WHEEL_PORT = Port.B",
+        "# The robot “Season 2 robot” (the Robots page).",
+        "LEFT_WHEEL_PORT = Port.B",
+        "RIGHT_WHEEL_PORT = Port.A",
         "WHEEL_DIAMETER_MM = 56",
         "AXLE_TRACK_MM = 112",
         "",
@@ -59,21 +112,21 @@
           "blocks": [
             {
               "type": "mp_program",
-              "id": "w0}a4pUxaXui]?*^x+3f",
+              "id": "A-[7GkTC~6TjhqqDZ!Nj",
               "x": 40,
               "y": 40,
               "deletable": false,
               "next": {
                 "block": {
                   "type": "mp_motor_reset_position",
-                  "id": "?u2C]3$b!]Bf(^Q:Jwly",
+                  "id": ")9iy*^]Bu!CW8.OW7Hg7",
                   "fields": {
                     "PORT": "E"
                   },
                   "next": {
                     "block": {
                       "type": "variables_set",
-                      "id": "bKOs9*xPlDWwIVAiJ)-q",
+                      "id": "T^uBW5Ev/G5:)Pq/IH59",
                       "fields": {
                         "VAR": {
                           "id": "var-boxes"
@@ -83,7 +136,7 @@
                         "VALUE": {
                           "shadow": {
                             "type": "math_number",
-                            "id": "SxmmLQjb2^J#f_6bc.]p",
+                            "id": "y[)Z_[_-Z?B_*vX^-Bf8",
                             "fields": {
                               "NUM": 5
                             }
@@ -93,7 +146,7 @@
                       "next": {
                         "block": {
                           "type": "controls_whileUntil",
-                          "id": ")40R#mfyz8JoQ8Dl;KxT",
+                          "id": "97/v|)`!RCczbxI[$tE{",
                           "fields": {
                             "MODE": "WHILE"
                           },
@@ -101,7 +154,7 @@
                             "BOOL": {
                               "block": {
                                 "type": "logic_compare",
-                                "id": ";M%rz`5G@4T!.vIqM$C0",
+                                "id": ".WSpen6(s-h_JPee%}^L",
                                 "fields": {
                                   "OP": "GT"
                                 },
@@ -109,14 +162,14 @@
                                   "A": {
                                     "shadow": {
                                       "type": "math_number",
-                                      "id": "!#p?YPsfhJ{uxcX#Ef2n",
+                                      "id": "`r[v:Ou/w?GOs;*i!8[C",
                                       "fields": {
                                         "NUM": 0
                                       }
                                     },
                                     "block": {
                                       "type": "variables_get",
-                                      "id": "G81M*{~-/Jtfk(w-aI/(",
+                                      "id": "HMrXR|EVV=G-GLho]#OX",
                                       "fields": {
                                         "VAR": {
                                           "id": "var-boxes"
@@ -127,7 +180,7 @@
                                   "B": {
                                     "shadow": {
                                       "type": "math_number",
-                                      "id": "i6@ODiN]SK1,:zPB#TU5",
+                                      "id": ":g!=r8qJW-BzTKv}NqP=",
                                       "fields": {
                                         "NUM": 0
                                       }
@@ -139,7 +192,7 @@
                             "DO": {
                               "block": {
                                 "type": "mp_func_call",
-                                "id": ",CVAd$#D_hYDp}$cXbR|",
+                                "id": "Kz52ir2szV1x$s1%Fx!2",
                                 "extraState": {
                                   "name": "push one out",
                                   "inputs": []
@@ -150,7 +203,7 @@
                                 "next": {
                                   "block": {
                                     "type": "math_change",
-                                    "id": "S){EY#]1dU|DX8i0p]-x",
+                                    "id": "uI!z4A1i`g}02/8N~Q|5",
                                     "fields": {
                                       "VAR": {
                                         "id": "var-boxes"
@@ -160,7 +213,7 @@
                                       "DELTA": {
                                         "shadow": {
                                           "type": "math_number",
-                                          "id": "/JyB,tGVUzjI|s/o^*Y[",
+                                          "id": "Q0%CP+ifshpq{D:P::|*",
                                           "fields": {
                                             "NUM": -1
                                           }
@@ -170,7 +223,7 @@
                                     "next": {
                                       "block": {
                                         "type": "mp_move",
-                                        "id": "?U_$,ZYj/AVF04a]g?8w",
+                                        "id": "QD~s^*qBay,/`QawEkmY",
                                         "fields": {
                                           "DIRECTION": "FORWARD",
                                           "UNIT": "MM"
@@ -179,7 +232,7 @@
                                           "AMOUNT": {
                                             "shadow": {
                                               "type": "math_number",
-                                              "id": "RhFr9zH|*/L7YCJEQwt/",
+                                              "id": "E(3djKd@gIAV*%nZF{CY",
                                               "fields": {
                                                 "NUM": 200
                                               }
@@ -204,7 +257,7 @@
               "type": "mp_func_define",
               "id": "define-push one out",
               "x": 40,
-              "y": 484,
+              "y": 684,
               "fields": {
                 "NAME": "push_one_out"
               },
@@ -212,7 +265,7 @@
                 "DO": {
                   "block": {
                     "type": "mp_motor_run_to",
-                    "id": ")C+}#rKstusHH#0aW.}4",
+                    "id": "F=zIh7A4g!tJcGP1A`ZU",
                     "fields": {
                       "PORT": "E"
                     },
@@ -220,7 +273,7 @@
                       "ANGLE": {
                         "shadow": {
                           "type": "math_number",
-                          "id": "mZ~+W;0|/(nV]qaSk,-N",
+                          "id": "ZmnadRxG12bT(Jg~513]",
                           "fields": {
                             "NUM": 360
                           }
@@ -230,7 +283,7 @@
                     "next": {
                       "block": {
                         "type": "mp_motor_run_to",
-                        "id": "qE~+(R6CZH45K]z*T#Te",
+                        "id": "$$e#$-J|y$nuZ3Vp|z}o",
                         "fields": {
                           "PORT": "E"
                         },
@@ -238,7 +291,7 @@
                           "ANGLE": {
                             "shadow": {
                               "type": "math_number",
-                              "id": "r_d}j%Wjn6{{}(ShEH3Z",
+                              "id": "Hvi:Fc7e0HYtt}{]}baS",
                               "fields": {
                                 "NUM": 0
                               }

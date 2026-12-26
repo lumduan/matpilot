@@ -2159,7 +2159,6 @@ export const EN = {
   'videos.build': 'Build it as in the video',
   'videos.leftWheel': 'left wheel',
   'videos.rightWheel': 'right wheel',
-  'videos.yourWheels': 'your robot’s wheels',
   'blocks.fromVideo':
     'From the video: “{name}”. Open it here? Undo brings back the program open now.',
   'blocks.openedFromVideo':

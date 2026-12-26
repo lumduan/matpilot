@@ -38,14 +38,14 @@
           "blocks": [
             {
               "type": "mp_program",
-              "id": "](}/PX=6^ulktsVKlXgy",
+              "id": "Jn4-uB5Qd$z|#h1GALl6",
               "x": 40,
               "y": 40,
               "deletable": false,
               "next": {
                 "block": {
                   "type": "mp_motor_run_for",
-                  "id": "5bm4}qk|u,zF34fB*6Qo",
+                  "id": "D=offRytOJRXromwdGHS",
                   "fields": {
                     "PORT": "E",
                     "DIRECTION": "CLOCKWISE",
@@ -55,7 +55,7 @@
                     "AMOUNT": {
                       "shadow": {
                         "type": "math_number",
-                        "id": "Ve1/jduRaT-|n/I]?S2R",
+                        "id": "Stf58P!uDEv:!VO+=Mu;",
                         "fields": {
                           "NUM": 90
                         }
@@ -65,12 +65,12 @@
                   "next": {
                     "block": {
                       "type": "mp_wait_seconds",
-                      "id": "!:WFcOQa$%a5rVAh$ncM",
+                      "id": "Tl7dA,k]SIp[YxW~_,xR",
                       "inputs": {
                         "SECONDS": {
                           "shadow": {
                             "type": "math_number",
-                            "id": "f}sB,_7,vq7d0ydZgk93",
+                            "id": "EW.Kg`r3Bux)gjb8m@Ei",
                             "fields": {
                               "NUM": 3
                             }

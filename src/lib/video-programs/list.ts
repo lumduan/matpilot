@@ -38,8 +38,6 @@ export interface Episode {
   readonly programs: readonly string[];
   /** What its programs use on which port, all of them together. */
   readonly ports?: Readonly<Partial<Record<PortName, BenchPart>>>;
-  /** Its programs also drive, with no robot of their own: on the wheels of the child's robot. */
-  readonly wheels?: 'yours';
 }
 
 export interface Season {
@@ -129,24 +127,21 @@ export const SEASONS: readonly Season[] = [
         title: 'Why doesn’t it spill?',
         idea: 'Two bars of the same length keep the tray level all the way up.',
         programs: ['All the way down is zero', 'Up to the top', 'Carry the tray slowly'],
-        ports: { E: 'motor' },
-        wheels: 'yours',
+        ports: { A: 'right-wheel', B: 'left-wheel', E: 'motor' },
       },
       {
         id: 's2-e4',
         title: 'Five in, one out',
         idea: 'Holding five boxes is easy, and letting go of only one is the trick.',
         programs: ['Push one out', 'Five boxes, five places', 'Stuck, so go back and try again'],
-        ports: { E: 'motor' },
-        wheels: 'yours',
+        ports: { A: 'right-wheel', B: 'left-wheel', E: 'motor' },
       },
       {
         id: 's2-e5',
         title: 'Can one motor grab AND lift?',
         idea: 'One motor that turns one way grabs first and lifts second.',
         programs: ['Grab, then lift', 'Carry it and put it down', 'Did I get it'],
-        ports: { E: 'motor' },
-        wheels: 'yours',
+        ports: { A: 'right-wheel', B: 'left-wheel', E: 'motor' },
       },
       {
         id: 's2-e6',
@@ -389,10 +384,6 @@ export const episodeNumber = (episode: Episode): number =>
 export const programId = (episode: Episode, index: number): string => `${episode.id}-${index + 1}`;
 
 const THAI: Readonly<Record<string, string>> = TH;
-
-/** Whether its programs are for a bench built as in the video, with no robot (ADR 0044 D7). */
-export const isBench = (episode: Episode): boolean =>
-  episode.wheels === undefined && !Object.values(episode.ports ?? {}).includes('left-wheel');
 
 /** One of this list's texts in a language; the English where a word is missing. */
 export const listText = (locale: Locale, english: string): string =>

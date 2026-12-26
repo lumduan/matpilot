@@ -1,9 +1,61 @@
 {
   "format": "matpilot-blocks",
-  "version": 2,
+  "version": 3,
   "name": "Did I get it",
   "savedBy": "",
   "savedAt": "2026-12-24T00:00:00.000Z",
+  "robot": {
+    "id": "season-2",
+    "name": "Season 2 robot",
+    "notes": "",
+    "body": {
+      "widthMm": 120,
+      "lengthMm": 183.6,
+      "heightMm": 104,
+      "axleFromBackMm": 92
+    },
+    "wheels": {
+      "diameterMm": 56,
+      "widthMm": 14,
+      "trackMm": 112
+    },
+    "drive": {
+      "left": "B",
+      "right": "A",
+      "mirrored": "left",
+      "motor": "spike-large"
+    },
+    "motors": [
+      {
+        "port": "E",
+        "name": "claw"
+      }
+    ],
+    "sensors": [
+      {
+        "type": "color",
+        "port": "D",
+        "xMm": 24,
+        "yMm": 16,
+        "facing": "down"
+      },
+      {
+        "type": "color",
+        "port": "C",
+        "xMm": 24,
+        "yMm": -16,
+        "facing": "down"
+      }
+    ],
+    "speed": {
+      "mode": "auto"
+    },
+    "massG": 472,
+    "drift": {
+      "perMetreMm": null,
+      "per90Deg": null
+    }
+  },
   "python": [
     {
       "file": "main.py",
@@ -16,8 +68,9 @@
         "",
         "# --- Config ---------------------------------------------------------------",
         "MOTOR_E_PORT = Port.E",
-        "LEFT_WHEEL_PORT = Port.A",
-        "RIGHT_WHEEL_PORT = Port.B",
+        "# The robot “Season 2 robot” (the Robots page).",
+        "LEFT_WHEEL_PORT = Port.B",
+        "RIGHT_WHEEL_PORT = Port.A",
         "WHEEL_DIAMETER_MM = 56",
         "AXLE_TRACK_MM = 112",
         "",
@@ -65,14 +118,14 @@
           "blocks": [
             {
               "type": "mp_program",
-              "id": "19~t{:7Si!QVrksr,Mh3",
+              "id": "M+)#W6p,|p*[(CDcWz{d",
               "x": 40,
               "y": 40,
               "deletable": false,
               "next": {
                 "block": {
                   "type": "mp_motor_run_until_stalled",
-                  "id": "Wa3pvZkTt1bohayXW4!9",
+                  "id": "hyxRVWwf`ycsskv_~f2[",
                   "fields": {
                     "PORT": "E",
                     "DIRECTION": "COUNTERCLOCKWISE",
@@ -81,14 +134,14 @@
                   "next": {
                     "block": {
                       "type": "mp_motor_reset_position",
-                      "id": "-.Zr_~KBbU=JIsVYd}]v",
+                      "id": "Qg1SiU#5W^1YHllw8zTx",
                       "fields": {
                         "PORT": "E"
                       },
                       "next": {
                         "block": {
                           "type": "mp_func_call",
-                          "id": "u^W_5gfm~YeHgXeT~G|+",
+                          "id": "1%cG)!1CV0h#r##08,g3",
                           "extraState": {
                             "name": "grab and lift",
                             "inputs": []
@@ -99,12 +152,12 @@
                           "next": {
                             "block": {
                               "type": "controls_if",
-                              "id": "*w:o!|xkb(X@[cnGJ}sn",
+                              "id": "dPaXi=.Hcsy[u8_o1+/@",
                               "inputs": {
                                 "IF0": {
                                   "block": {
                                     "type": "logic_compare",
-                                    "id": "c~4$XvZrvFT!__(g~Fjz",
+                                    "id": "qarWVwzm]xBnlCx]Nbe+",
                                     "fields": {
                                       "OP": "GT"
                                     },
@@ -112,14 +165,14 @@
                                       "A": {
                                         "shadow": {
                                           "type": "math_number",
-                                          "id": "@O@)yIw6)d}kRt`Z:Z6-",
+                                          "id": "ds#[}pj}in~m9F7y5n;m",
                                           "fields": {
                                             "NUM": 0
                                           }
                                         },
                                         "block": {
                                           "type": "mp_motor_position",
-                                          "id": "-?eC6_!5c6EoqE/|(ws_",
+                                          "id": "9{~}Fu)?1C/!1z]:5C4y",
                                           "fields": {
                                             "PORT": "E"
                                           }
@@ -128,7 +181,7 @@
                                       "B": {
                                         "shadow": {
                                           "type": "math_number",
-                                          "id": "R0(.l4R+2Z6bAIU)LdMm",
+                                          "id": "r,+vc19KwNg8GfF[xqCj",
                                           "fields": {
                                             "NUM": 200
                                           }
@@ -140,7 +193,7 @@
                                 "DO0": {
                                   "block": {
                                     "type": "mp_func_call",
-                                    "id": "nf3mLsI]a`Ks+FPcoR~X",
+                                    "id": "N}Q,$$=BvxZfCO.K5yV9",
                                     "extraState": {
                                       "name": "put down",
                                       "inputs": []
@@ -151,7 +204,7 @@
                                     "next": {
                                       "block": {
                                         "type": "mp_move",
-                                        "id": "P}J0Hh=^m21h(j?|[`g6",
+                                        "id": "h.U3ib;1~?@5#6x[:@cC",
                                         "fields": {
                                           "DIRECTION": "FORWARD",
                                           "UNIT": "MM"
@@ -160,7 +213,7 @@
                                           "AMOUNT": {
                                             "shadow": {
                                               "type": "math_number",
-                                              "id": "Md:K4XF+V(99/o{,i5{;",
+                                              "id": ".7L|hK1H$dL1R;oVRei=",
                                               "fields": {
                                                 "NUM": 20
                                               }
@@ -170,7 +223,7 @@
                                         "next": {
                                           "block": {
                                             "type": "mp_func_call",
-                                            "id": "R$KJZr?A.(p1(:9mb%cG",
+                                            "id": "+f;K(.4Q[awsYxkC%sFx",
                                             "extraState": {
                                               "name": "grab and lift",
                                               "inputs": []
@@ -188,12 +241,12 @@
                               "next": {
                                 "block": {
                                   "type": "mp_wait_seconds",
-                                  "id": "wNHOFk}U;=w02AaOw?H)",
+                                  "id": "gWA_a)9LwrVtJQhf^QAe",
                                   "inputs": {
                                     "SECONDS": {
                                       "shadow": {
                                         "type": "math_number",
-                                        "id": ")YONRa7_d$CBo*d+VP/W",
+                                        "id": "Tx=MS(O,bhYw_k5@xfz)",
                                         "fields": {
                                           "NUM": 3
                                         }
@@ -215,7 +268,7 @@
               "type": "mp_func_define",
               "id": "define-grab and lift",
               "x": 40,
-              "y": 580,
+              "y": 823,
               "fields": {
                 "NAME": "grab_and_lift"
               },
@@ -223,7 +276,7 @@
                 "DO": {
                   "block": {
                     "type": "mp_motor_run_until_stalled",
-                    "id": "aj)]Juo4$s6]ixk`j~wh",
+                    "id": "MrWneWA,3U,M^JhaZehx",
                     "fields": {
                       "PORT": "E",
                       "DIRECTION": "CLOCKWISE",
@@ -237,7 +290,7 @@
               "type": "mp_func_define",
               "id": "define-put down",
               "x": 40,
-              "y": 756,
+              "y": 1078,
               "fields": {
                 "NAME": "put_down"
               },
@@ -245,7 +298,7 @@
                 "DO": {
                   "block": {
                     "type": "mp_motor_run_to",
-                    "id": "dy_R(s{NbdIA@mJt;!i(",
+                    "id": "bJi)Uy}Wvekfy}tuQx]q",
                     "fields": {
                       "PORT": "E"
                     },
@@ -253,7 +306,7 @@
                       "ANGLE": {
                         "shadow": {
                           "type": "math_number",
-                          "id": "9pBbYgWuuLNpO!|7-0t{",
+                          "id": "r(,^m6U;A|4[wuL-}B=K",
                           "fields": {
                             "NUM": 0
                           }

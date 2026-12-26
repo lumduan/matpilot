@@ -39,21 +39,21 @@
           "blocks": [
             {
               "type": "mp_program",
-              "id": ".D5@n4Y}B2{{]pj#o(m?",
+              "id": "87PJNk$MR+.dI4mw_YRu",
               "x": 40,
               "y": 40,
               "deletable": false,
               "next": {
                 "block": {
                   "type": "mp_motor_reset_position",
-                  "id": "bZk1xZ61ey;r5+8Jhh|7",
+                  "id": "uy^M0$K31RlAOcx0!.Bn",
                   "fields": {
                     "PORT": "E"
                   },
                   "next": {
                     "block": {
                       "type": "mp_motor_run_to",
-                      "id": "40u8Ef#NjU=7HRPc15CQ",
+                      "id": "cCg}^Om,mWNZ[B*t$r+p",
                       "fields": {
                         "PORT": "E"
                       },
@@ -61,7 +61,7 @@
                         "ANGLE": {
                           "shadow": {
                             "type": "math_number",
-                            "id": "m~*@?P}0t:Yh=m(I46{q",
+                            "id": "z6TMV5?!KZm6QhaKh%zh",
                             "fields": {
                               "NUM": -270
                             }
@@ -71,12 +71,12 @@
                       "next": {
                         "block": {
                           "type": "mp_wait_seconds",
-                          "id": ";,p|l2Nt[GSj847h~s$S",
+                          "id": "YX/%WD=w}O0sX@w=]1Y-",
                           "inputs": {
                             "SECONDS": {
                               "shadow": {
                                 "type": "math_number",
-                                "id": "q1;4omF6:MHJ$S^htMU*",
+                                "id": "~[i@5fJ!,7:V:7/FoWz8",
                                 "fields": {
                                   "NUM": 3
                                 }

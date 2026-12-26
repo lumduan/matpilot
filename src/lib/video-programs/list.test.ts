@@ -25,7 +25,6 @@ import {
   SEASONS,
   SERIES,
   episodeNumber,
-  isBench,
   isOut,
   listText,
   programId,
@@ -160,15 +159,9 @@ describe('the videos’ programs', () => {
     };
     for (const episode of EPISODES) {
       const ports: Record<string, BenchPart> = {};
-      let yours = false;
       for (const [index] of episode.programs.entries()) {
         const { made } = opened(programId(episode, index));
         for (const use of made.hardware) {
-          // No robot in the program: its wheels are on the ports of the child's own.
-          if (use.wheel && made.drive.portsFrom === 'default') {
-            yours = true;
-            continue;
-          }
           const part = use.wheel ? (`${use.wheel}-wheel` as const) : PART[use.device]!;
           // One bench for all the episode's programs.
           expect(ports[use.port] ?? part, `${episode.id} ${use.port}`).toBe(part);
@@ -176,9 +169,15 @@ describe('the videos’ programs', () => {
         }
       }
       expect(episode.ports ?? {}, episode.id).toEqual(ports);
-      expect(episode.wheels === 'yours', episode.id).toBe(yours);
-      const drives = yours || Object.values(ports).includes('left-wheel');
-      expect(isBench(episode), episode.id).toBe(!drives);
+    }
+  });
+
+  it('have their robot when they drive: only a bench has none (ADR 0044 D7)', () => {
+    for (const { id } of PROGRAMS) {
+      const { file, made } = opened(id);
+      const drives = made.hardware.some((use) => use.wheel);
+      expect(file.robot !== null, id).toBe(drives);
+      if (drives) expect(made.drive.portsFrom, id).toBe('robot');
     }
   });
 

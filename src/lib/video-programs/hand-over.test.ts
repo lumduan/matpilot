@@ -34,10 +34,9 @@ describe('a video’s program on its way to the Blocks page (ADR 0044 D4)', () =
   it('is read back whole, with its name', () => {
     const text = textOf('s4-e1-2');
     const handed = { from: 'video', id: 's4-e1-2', name: 'At the same time', text };
-    expect(readFromVideo(fromVideoData('s4-e1-2', text, true))).toEqual({ ...handed, bench: true });
-    expect(readFromVideo(fromVideoData('s4-e1-2', text, false))?.bench).toBe(false);
+    expect(readFromVideo(fromVideoData('s4-e1-2', text))).toEqual({ ...handed, bench: true });
     // A program with a robot of its own is for that robot.
-    expect(readFromVideo(fromVideoData('s3-e3-1', textOf('s3-e3-1'), true))?.bench).toBe(false);
+    expect(readFromVideo(fromVideoData('s3-e3-1', textOf('s3-e3-1')))?.bench).toBe(false);
   });
 
   it('is refused when it is anything else', () => {
@@ -48,9 +47,9 @@ describe('a video’s program on its way to the Blocks page (ADR 0044 D4)', () =
       '[]',
       JSON.stringify({ from: 'learn', id: 'x', text: textOf('s4-e1-2') }),
       JSON.stringify({ from: 'video', id: 's4-e1-2' }),
-      fromVideoData('s4-e1-2', '<!DOCTYPE html><title>Not found</title>', true),
-      fromVideoData('s4-e1-2', JSON.stringify({ format: 'matpilot-robot', version: 1 }), true),
-      fromVideoData('s4-e1-2', `${textOf('s4-e1-2')}${' '.repeat(500_001)}`, true),
+      fromVideoData('s4-e1-2', '<!DOCTYPE html><title>Not found</title>'),
+      fromVideoData('s4-e1-2', JSON.stringify({ format: 'matpilot-robot', version: 1 })),
+      fromVideoData('s4-e1-2', `${textOf('s4-e1-2')}${' '.repeat(500_001)}`),
     ]) {
       expect(readFromVideo(raw)).toBeNull();
     }

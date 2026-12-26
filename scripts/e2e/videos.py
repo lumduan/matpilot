@@ -13,15 +13,18 @@ headless Chromium:
   is cut off, and the whole page is photographed;
 - one press: the Blocks page opens the program over the starter program, with no question, and
   says so; its blocks, its name and its robot are there; the film's next program opens in its place
-  with no question either, while nobody has changed it (`--every`: all of the programs);
+  with no question either, while nobody has changed it. Every program is opened so;
+- in every program the stacks stand apart: no block of one comes within APART of another's, by the
+  blocks' boxes as drawn, in English blocks and in Thai ones (their words are wider);
 - a child's own blocks are never replaced without asking: the offer waits, Dismiss keeps the
   blocks, Open it opens the program and Undo brings the child's blocks back; so also for a video's
   program the child has changed;
-- a program for a bench offers no robot on the Blocks page; one that drives does;
+- a program for a bench offers no robot on the Blocks page; one that drives has its own, and all
+  its ports are that robot's;
 - a file that does not come is said beside its button, and the page stays;
 - the offline copy has every program and picture; no request to another origin, no page errors.
 
-Usage: videos.py http://127.0.0.1:3399 [--every]   (CHROME names the browser; E2E_PORT, E2E_SHOTS)
+Usage: videos.py http://127.0.0.1:3399   (CHROME names the browser; E2E_PORT, E2E_SHOTS)
 """
 import glob
 import json
@@ -35,9 +38,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "docs-pictures"))
 import docs_pictures as dp  # noqa: E402
 
-ARGS = [arg for arg in sys.argv[1:] if not arg.startswith("--")]
-BASE = ARGS[0] if ARGS else "http://127.0.0.1:3399"
-EVERY = "--every" in sys.argv
+BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3399"
 T = dp.by_testid
 SHOTS = os.environ.get("E2E_SHOTS") or tempfile.mkdtemp(prefix="videos-shots-")
 LOCALE = "matpilot.locale.v1"
@@ -45,7 +46,11 @@ TABS = "matpilot.blocks.tabs.v2"
 META = "matpilot.blocks.program.v1"
 HANDED = "matpilot.blocks.fromVideo.v1"
 ROBOTS_KEY = "matpilot.robots.v1"
-SOME = ["s4-e1-1", "s4-e1-2", "s2-e6-1", "s3-e3-1", "s5-e6-3", "s2-e1-3"]
+BLOCK_WORDS = "matpilot.blockWords.v1"
+# Photographed as opened: the ones with the most stacks, and one of each kind.
+PICTURED = ["s2-e1-3", "s2-e3-3", "s2-e5-2", "s2-e6-1", "s3-e3-1", "s4-e1-1", "s4-e1-2", "s4-e1-3", "s5-e4-3", "s5-e6-3"]
+# The least room between two stacks, in the blocks' own units (at zoom 1, pixels).
+APART = 5
 results = []
 
 
@@ -209,10 +214,43 @@ def kept(page):
     return json.loads(page.eval(f"localStorage.getItem('{TABS}')") or "{}")
 
 
-def one_press(page, every):
+# Each stack's blocks as boxes [left, top, right, bottom] in the blocks' own units, whatever the
+# zoom. The first canvas in the editor's own svg is the program's; the toolbox's is in another svg.
+STACKS = """(() => {
+  const canvas = document.querySelector('[data-testid=blocks-workspace] svg.blocklySvg .blocklyBlockCanvas');
+  const zoom = canvas.getScreenCTM().a;
+  return [...canvas.children].filter(el => el.classList.contains('blocklyDraggable')).map(stack =>
+    [...stack.querySelectorAll('.blocklyPath')].map(path => {
+      const box = path.getBoundingClientRect();
+      return [box.left, box.top, box.right, box.bottom].map(value => value / zoom); }));
+})()"""
+
+
+def room(one, other):
+    """How far two stacks are apart, block by block; less than 0 when one is over the other."""
+    return min(max(a[0] - b[2], b[0] - a[2], a[1] - b[3], b[1] - a[3]) for a in one for b in other)
+
+
+def stacks_apart(page, program):
+    """Whether the program's stacks stand apart, and what was measured. The number of stacks is held
+    to the file's, so that measuring something else is a failure, not a pass."""
+    stacks = page.eval(STACKS)
+    expected = len(file_of(program)["tabs"][0]["workspace"]["blocks"]["blocks"])
+    rooms = [round(room(a, b), 1) for i, a in enumerate(stacks) for b in stacks[i + 1:]]
+    seen = len(stacks) == expected and all(stacks)
+    detail = f"{len(stacks)} stacks of {expected}, room {rooms}"
+    if not seen or (rooms and min(rooms) < APART):
+        left, top = (min(box[k] for stack in stacks for box in stack) for k in (0, 1))
+        detail += ", drawn at " + repr([[round(min(b[0] for b in stack) - left), round(min(b[1] for b in stack) - top),
+                                         round(max(b[2] for b in stack) - left), round(max(b[3] for b in stack) - top)]
+                                        for stack in stacks])
+    return seen and (not rooms or min(rooms) >= APART), detail, min(rooms, default=None)
+
+
+def one_press(page, programs):
     fresh(page)
-    first = True
-    for program in every:
+    least = []
+    for at, program in enumerate(programs):
         videos(page)
         since = len(page.events)
         press(page, program)
@@ -225,11 +263,32 @@ def one_press(page, every):
               and (meta.get("robot") or {}).get("name") == (made.get("robot") or {}).get("name")
               and fetched(page, since) == [f"{program}.json"]
               and page.eval(f"localStorage.getItem('{HANDED}')") is None)
-        check(f"one press opens {program} “{made and made['name']}”" + (" over the starter program" if first else " over the last one"),
+        check(f"one press opens {program} “{made and made['name']}”" + (" over the last one" if at else " over the starter program"),
               ok, f"asked {asked}, notice {notice!r}, same blocks {same}, meta {str(meta)[:90]}, {fetched(page, since)}")
-        if program in SOME:
+        apart, detail, smallest = stacks_apart(page, program)
+        check(f"{program}: its stacks stand apart", apart, detail)
+        least += [] if smallest is None else [(smallest, program)]
+        if made.get("robot"):
+            ports = page.eval(f"(() => {{ const p = {T('robot-ports')}; return [p.dataset.from, p.dataset.warn, p.innerText]; }})()")
+            check(f"{program}: every port is its robot's", ports[:2] == ["robot", "false"], repr(ports))
+        if program in PICTURED:
             page.shot().save(os.path.join(SHOTS, f"opened-{program}.png"))
-        first = False
+    print(f"      least room between two stacks, English blocks: {min(least)}, of {len(least)} programs with more than one")
+
+
+def apart_in_thai(page, programs):
+    """The same with the blocks' words in Thai, for the programs with more than one stack."""
+    several = [p for p in programs if len(file_of(p)["tabs"][0]["workspace"]["blocks"]["blocks"]) > 1]
+    fresh(page, "th", keep={BLOCK_WORDS: "translated"})
+    least = []
+    for program in several:
+        videos(page)
+        press(page, program)
+        thai = page.eval("/[\\u0e00-\\u0e7f]/.test(document.querySelector('[data-testid=blocks-workspace] svg.blocklySvg .blocklyBlockCanvas').textContent)")
+        apart, detail, smallest = stacks_apart(page, program)
+        check(f"{program}: its stacks stand apart in Thai blocks", thai and apart, f"Thai blocks {thai}, {detail}")
+        least.append((smallest, program))
+    print(f"      least room between two stacks, Thai blocks: {min(least)}, of {len(several)}")
 
 
 OWN = dp.program(
@@ -298,7 +357,10 @@ def with_a_robot(page):
     size(page, 1280, 900)
     videos(page)
     press(page, "s2-e5-2")
-    check("a program that drives on the child's robot still offers it", page.eval(f"!!{T('robot-offer')}"))
+    ports = page.eval(f"{T('robot-ports')}.innerText")
+    check("a program that drives keeps its own robot, and the child's is not offered",
+          not page.eval(f"!!{T('robot-offer')}") and "left B, right A" in ports
+          and page.eval(f"{T('robot-ports')}.dataset.from") == "robot", ports)
 
 
 def did_not_come(page):
@@ -335,7 +397,8 @@ def main():
         size(page, 1280, 900)
         nothing_out(page)
         buttons = every_episode(page)
-        one_press(page, buttons if EVERY else SOME)
+        one_press(page, buttons)
+        apart_in_thai(page, buttons)
         own_work(page)
         changed_program(page)
         with_a_robot(page)

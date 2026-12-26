@@ -38,8 +38,7 @@ export type OpenProblem = 'fetch' | 'keep';
  * there (src/lib/video-programs/hand-over.ts).
  */
 export function useOpenVideoProgram(): {
-  /** `bench`: built as in the video, with no robot (./hand-over.ts). */
-  readonly open: (id: string, bench: boolean) => void;
+  readonly open: (id: string) => void;
   /** The program on its way. */
   readonly opening: string | null;
   readonly problem: { readonly id: string; readonly why: OpenProblem } | null;
@@ -48,7 +47,7 @@ export function useOpenVideoProgram(): {
   const [opening, setOpening] = useState<string | null>(null);
   const [problem, setProblem] = useState<{ id: string; why: OpenProblem } | null>(null);
   const open = useCallback(
-    (id: string, bench: boolean) => {
+    (id: string) => {
       setOpening(id);
       setProblem(null);
       const failed = (why: OpenProblem) => {
@@ -60,7 +59,7 @@ export function useOpenVideoProgram(): {
         try {
           const response = await fetch(videoProgramUrl(id));
           if (!response.ok) return failed('fetch');
-          data = fromVideoData(id, await response.text(), bench);
+          data = fromVideoData(id, await response.text());
           if (!readFromVideo(data)) return failed('fetch');
         } catch {
           return failed('fetch');

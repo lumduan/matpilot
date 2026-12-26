@@ -29,6 +29,10 @@
       {
         "port": "E",
         "name": "claw"
+      },
+      {
+        "port": "F",
+        "name": "magazine"
       }
     ],
     "sensors": [
@@ -285,19 +289,19 @@
           "blocks": [
             {
               "type": "mp_program",
-              "id": "=-[clb=|kiw,8az0|Pmu",
+              "id": "{57TE~T37i4Rnr1KMMBe",
               "x": 40,
               "y": 40,
               "deletable": false,
               "next": {
                 "block": {
                   "type": "mp_nav_start",
-                  "id": "w.Or[Eia`CAp`Y)X:{uC",
+                  "id": "jn)K*w]W+)7qL`]ctd=A",
                   "inputs": {
                     "X": {
                       "shadow": {
                         "type": "math_number",
-                        "id": "e!;8)DKH=u9/buI7qFuH",
+                        "id": "CZPy[fK@SO0vXW-]U}#C",
                         "fields": {
                           "NUM": 200
                         }
@@ -306,7 +310,7 @@
                     "Y": {
                       "shadow": {
                         "type": "math_number",
-                        "id": "+U7zLtZd]..x3)b)2MNt",
+                        "id": "+e9bIyi(a:.D#V1^(kJC",
                         "fields": {
                           "NUM": 200
                         }
@@ -315,7 +319,7 @@
                     "FACING": {
                       "shadow": {
                         "type": "math_number",
-                        "id": ",4Duw%=+Pu6o)]@n{;B=",
+                        "id": "M{0,zGFk/^o+^:1:MB{R",
                         "fields": {
                           "NUM": 90
                         }
@@ -325,11 +329,11 @@
                   "next": {
                     "block": {
                       "type": "mp_timer_reset",
-                      "id": "g@F!yOE~VAox=]nZYSGW",
+                      "id": "]OAZBJ5nh,*BC}fG{an4",
                       "next": {
                         "block": {
                           "type": "mp_func_call",
-                          "id": ")/PSPX4N6Mi4j-cv|9?v",
+                          "id": "uQ7v2(nBuf8a{!gF_T(e",
                           "extraState": {
                             "name": "three boxes",
                             "inputs": []
@@ -340,7 +344,7 @@
                           "next": {
                             "block": {
                               "type": "mp_func_call",
-                              "id": "BCfx_c*b9L/j%P*a~++^",
+                              "id": "bbNFFF@%m]UFsFfgxaXJ",
                               "extraState": {
                                 "name": "blue box",
                                 "inputs": []
@@ -351,7 +355,7 @@
                               "next": {
                                 "block": {
                                   "type": "mp_func_call",
-                                  "id": "zyqP}Y(IZiak*X+3n{*Y",
+                                  "id": ";umeF`nHRn8[b,d)2[6F",
                                   "extraState": {
                                     "name": "cup",
                                     "inputs": []
@@ -362,7 +366,7 @@
                                   "next": {
                                     "block": {
                                       "type": "mp_func_call",
-                                      "id": "}H`=W$+S!RTrg~yii3^/",
+                                      "id": "s?:!((|DUmOt/rKzm=af",
                                       "extraState": {
                                         "name": "lamp",
                                         "inputs": []
@@ -387,7 +391,7 @@
               "type": "mp_func_define",
               "id": "define-three boxes",
               "x": 40,
-              "y": 388,
+              "y": 545,
               "fields": {
                 "NAME": "three_boxes"
               },
@@ -395,12 +399,12 @@
                 "DO": {
                   "block": {
                     "type": "mp_nav_drive_to",
-                    "id": "[X%ec#bSQ4#qej]v4;#3",
+                    "id": "}R~;(}};}4io+~Wjrb.;",
                     "inputs": {
                       "X": {
                         "shadow": {
                           "type": "math_number",
-                          "id": "[wrDXaHcP`Og;Skladu`",
+                          "id": "px!{S2OXpB|5!hI${k0K",
                           "fields": {
                             "NUM": 400
                           }
@@ -409,7 +413,7 @@
                       "Y": {
                         "shadow": {
                           "type": "math_number",
-                          "id": "V5u/#7#s5GwKb7$1MbYq",
+                          "id": "BEBrMwTqb]b,n$z~Y8|;",
                           "fields": {
                             "NUM": 500
                           }
@@ -419,7 +423,7 @@
                     "next": {
                       "block": {
                         "type": "mp_func_call",
-                        "id": "ZgmerJeuI{8MC=u#qO3S",
+                        "id": "w@PC/Sum!gOX}=37.%OA",
                         "extraState": {
                           "name": "push one out",
                           "inputs": []
@@ -430,12 +434,12 @@
                         "next": {
                           "block": {
                             "type": "mp_nav_drive_to",
-                            "id": "nmv(phl9ZKUTr4|vwsIc",
+                            "id": "fQkUG7|@t-bF{t9.{iQ]",
                             "inputs": {
                               "X": {
                                 "shadow": {
                                   "type": "math_number",
-                                  "id": "E.d0KhLRK_|eGlFlnB@#",
+                                  "id": "=pL}/mVGV-~)4G;:J]xV",
                                   "fields": {
                                     "NUM": 700
                                   }
@@ -444,7 +448,7 @@
                               "Y": {
                                 "shadow": {
                                   "type": "math_number",
-                                  "id": "c(72YSaZO-k;Vw$T]LZ%",
+                                  "id": "5W[5=)ZqU_97;-64!7:0",
                                   "fields": {
                                     "NUM": 500
                                   }
@@ -454,7 +458,7 @@
                             "next": {
                               "block": {
                                 "type": "mp_func_call",
-                                "id": ".9~3MXoyg,h+BS~Rl;se",
+                                "id": "jBV]p6Kt,*}s{slC^v|g",
                                 "extraState": {
                                   "name": "push one out",
                                   "inputs": []
@@ -465,12 +469,12 @@
                                 "next": {
                                   "block": {
                                     "type": "mp_nav_drive_to",
-                                    "id": "33[`]Sna^4`sCfe}^G3{",
+                                    "id": "(l)7;E9@6?~=tyI+:_Tq",
                                     "inputs": {
                                       "X": {
                                         "shadow": {
                                           "type": "math_number",
-                                          "id": "VYnB_eVc$}s,x/DT`_pH",
+                                          "id": "2o.dStxoIGx=g$kSC^X|",
                                           "fields": {
                                             "NUM": 1000
                                           }
@@ -479,7 +483,7 @@
                                       "Y": {
                                         "shadow": {
                                           "type": "math_number",
-                                          "id": "Yc5Fa~HODvKky=6m?u`H",
+                                          "id": "E-.nMzg]-J`hoBrf14K{",
                                           "fields": {
                                             "NUM": 500
                                           }
@@ -489,7 +493,7 @@
                                     "next": {
                                       "block": {
                                         "type": "mp_func_call",
-                                        "id": "qz*KB)9gbZ5t2T)Cb26E",
+                                        "id": "sFvcDIgUhSPkH#J}HA@2",
                                         "extraState": {
                                           "name": "push one out",
                                           "inputs": []
@@ -515,7 +519,7 @@
               "type": "mp_func_define",
               "id": "define-blue box",
               "x": 40,
-              "y": 804,
+              "y": 1148,
               "fields": {
                 "NAME": "blue_box"
               },
@@ -523,12 +527,12 @@
                 "DO": {
                   "block": {
                     "type": "mp_nav_drive_to",
-                    "id": "b/!_l,TOKSK@A$G6g$GW",
+                    "id": "I5EY:1h8y8V7]3,f{4SN",
                     "inputs": {
                       "X": {
                         "shadow": {
                           "type": "math_number",
-                          "id": "2$~S^+)#=q]:Mo-yWwdm",
+                          "id": "j:{;e0m%[isC;Un.qD?=",
                           "fields": {
                             "NUM": 600
                           }
@@ -537,7 +541,7 @@
                       "Y": {
                         "shadow": {
                           "type": "math_number",
-                          "id": "cJD^g6ZP(I?CX?I?A^F?",
+                          "id": "v[#B_4U5}RTuvct+J.}m",
                           "fields": {
                             "NUM": 850
                           }
@@ -547,7 +551,7 @@
                     "next": {
                       "block": {
                         "type": "mp_motor_run_until_stalled",
-                        "id": "=,b}R5+iTy_@Ce)bN?52",
+                        "id": "]7lDC/T+xc,cNMQ4PMMH",
                         "fields": {
                           "PORT": "E",
                           "DIRECTION": "CLOCKWISE",
@@ -556,12 +560,12 @@
                         "next": {
                           "block": {
                             "type": "mp_nav_drive_to",
-                            "id": "sqz_0j,CR*zZYtCzHC~V",
+                            "id": "CIy_}+O[%E2f%nkH.gU?",
                             "inputs": {
                               "X": {
                                 "shadow": {
                                   "type": "math_number",
-                                  "id": "zuw*505~R|p+ITB^QF[T",
+                                  "id": ",_q)%E^Gcc;|S}]%Xw@i",
                                   "fields": {
                                     "NUM": 1300
                                   }
@@ -570,7 +574,7 @@
                               "Y": {
                                 "shadow": {
                                   "type": "math_number",
-                                  "id": ".J$_7!3+=l+5!Wkkq)J.",
+                                  "id": "Bi#=pNycU8O#$|;+N-ut",
                                   "fields": {
                                     "NUM": 200
                                   }
@@ -580,7 +584,7 @@
                             "next": {
                               "block": {
                                 "type": "mp_motor_run_to",
-                                "id": "hD;,r_%jD5?kWK`Qi^mE",
+                                "id": "?BTCB[xi~c/oTJ/#tJ}1",
                                 "fields": {
                                   "PORT": "E"
                                 },
@@ -588,7 +592,7 @@
                                   "ANGLE": {
                                     "shadow": {
                                       "type": "math_number",
-                                      "id": "Vl{6O1F]WlmY^E#%I?[5",
+                                      "id": "y85;;NMevz~T@FuV$E.B",
                                       "fields": {
                                         "NUM": 0
                                       }
@@ -609,7 +613,7 @@
               "type": "mp_func_define",
               "id": "define-lamp",
               "x": 40,
-              "y": 1124,
+              "y": 1612,
               "fields": {
                 "NAME": "lamp"
               },
@@ -617,12 +621,12 @@
                 "DO": {
                   "block": {
                     "type": "mp_nav_drive_to",
-                    "id": ")-tlM1Sr2$7qyUomLzy*",
+                    "id": "|#YJ?}kLl!?@F,+puZaJ",
                     "inputs": {
                       "X": {
                         "shadow": {
                           "type": "math_number",
-                          "id": "@+=pf6+I,/Ps})-sE2Dq",
+                          "id": "evn2+px/hm-/92iNY3[f",
                           "fields": {
                             "NUM": 1800
                           }
@@ -631,7 +635,7 @@
                       "Y": {
                         "shadow": {
                           "type": "math_number",
-                          "id": "$UW5#[n-,{UF7!2r/1^:",
+                          "id": "+dE_^CM2G*}i?i-U219~",
                           "fields": {
                             "NUM": 800
                           }
@@ -641,7 +645,7 @@
                     "next": {
                       "block": {
                         "type": "mp_move",
-                        "id": "1a38mb}!iS$(^lYgMmL^",
+                        "id": "Xhg!.J`(LVFZ/fCj/k=t",
                         "fields": {
                           "DIRECTION": "FORWARD",
                           "UNIT": "MM"
@@ -650,7 +654,7 @@
                           "AMOUNT": {
                             "shadow": {
                               "type": "math_number",
-                              "id": "$I=,dp4Ng%TFAq6-PHwR",
+                              "id": "`vWg:qQ6T|2(CR=NQtjX",
                               "fields": {
                                 "NUM": 60
                               }
@@ -660,7 +664,7 @@
                         "next": {
                           "block": {
                             "type": "mp_move",
-                            "id": "S8i)piWFj!SKMamo-ulW",
+                            "id": ":wqE#Bgg1cT|)T2au|hW",
                             "fields": {
                               "DIRECTION": "BACKWARD",
                               "UNIT": "MM"
@@ -669,7 +673,7 @@
                               "AMOUNT": {
                                 "shadow": {
                                   "type": "math_number",
-                                  "id": ",4eo6_%R;R:qn3:wP?b%",
+                                  "id": "s9VS+)#OaeM`1#JkTsYo",
                                   "fields": {
                                     "NUM": 60
                                   }
@@ -688,7 +692,7 @@
               "type": "mp_func_define",
               "id": "define-cup",
               "x": 40,
-              "y": 1396,
+              "y": 2006,
               "fields": {
                 "NAME": "cup"
               },
@@ -696,12 +700,12 @@
                 "DO": {
                   "block": {
                     "type": "mp_nav_drive_to",
-                    "id": "(A$[Pl-u.#iGpa$%*wXJ",
+                    "id": "qAZ#sGG=f;r_KD7vkU)1",
                     "inputs": {
                       "X": {
                         "shadow": {
                           "type": "math_number",
-                          "id": "9J$ZTT}e^/-w|!=nORr3",
+                          "id": "g`wPGv[.n,R?Q*vVkG/Z",
                           "fields": {
                             "NUM": 1400
                           }
@@ -710,7 +714,7 @@
                       "Y": {
                         "shadow": {
                           "type": "math_number",
-                          "id": "ALHkTt}.w-[UbXKq7.T[",
+                          "id": "FD`3isVu!LP@%XtzoA]}",
                           "fields": {
                             "NUM": 900
                           }
@@ -720,7 +724,7 @@
                     "next": {
                       "block": {
                         "type": "mp_motor_run_to",
-                        "id": "[b@C,|N9Ghh=zT$rz4o*",
+                        "id": "$$1N^==$df*?dFDW]i.N",
                         "fields": {
                           "PORT": "E"
                         },
@@ -728,7 +732,7 @@
                           "ANGLE": {
                             "shadow": {
                               "type": "math_number",
-                              "id": "SRa*5KH,q2-_-`#C0xgo",
+                              "id": "*,%o34+l*v-O8hh)y@[i",
                               "fields": {
                                 "NUM": 100
                               }
@@ -738,12 +742,12 @@
                         "next": {
                           "block": {
                             "type": "mp_nav_drive_to",
-                            "id": "o+=SW$YVPh;4T^:avfyB",
+                            "id": "rSD:@V2}+)_.?(|.^X;r",
                             "inputs": {
                               "X": {
                                 "shadow": {
                                   "type": "math_number",
-                                  "id": "WbVKU16%#0RrvjN8}8gt",
+                                  "id": "B!AA^S0mVJ7UXMf^sS3!",
                                   "fields": {
                                     "NUM": 300
                                   }
@@ -752,7 +756,7 @@
                               "Y": {
                                 "shadow": {
                                   "type": "math_number",
-                                  "id": "J9Ssrl7X[;Z[WO3VQ%Aj",
+                                  "id": "EEKM$fMF4P6%fJZH)B;p",
                                   "fields": {
                                     "NUM": 800
                                   }
@@ -762,7 +766,7 @@
                             "next": {
                               "block": {
                                 "type": "mp_motor_run_to",
-                                "id": "z$XXwV@z(}-qQJ9LnO5(",
+                                "id": "(wI^w2CAJkftA.U?|_D)",
                                 "fields": {
                                   "PORT": "E"
                                 },
@@ -770,7 +774,7 @@
                                   "ANGLE": {
                                     "shadow": {
                                       "type": "math_number",
-                                      "id": "}7k*L{L=feK-ev.+rFqw",
+                                      "id": "8WANFE,7JbDg/;~3pY0-",
                                       "fields": {
                                         "NUM": 0
                                       }
@@ -791,7 +795,7 @@
               "type": "mp_func_define",
               "id": "define-push one out",
               "x": 40,
-              "y": 1716,
+              "y": 2470,
               "fields": {
                 "NAME": "push_one_out"
               },
@@ -799,7 +803,7 @@
                 "DO": {
                   "block": {
                     "type": "mp_motor_run_to",
-                    "id": ":!ZE:S=d{{SzaOzw+?q2",
+                    "id": "8Da!!ZocvX,=hPgXB/02",
                     "fields": {
                       "PORT": "F"
                     },
@@ -807,7 +811,7 @@
                       "ANGLE": {
                         "shadow": {
                           "type": "math_number",
-                          "id": "uP,m=NmS15)g6r;.NR/G",
+                          "id": "GZt5YjY59+OMg:b=6/P4",
                           "fields": {
                             "NUM": 360
                           }
@@ -817,7 +821,7 @@
                     "next": {
                       "block": {
                         "type": "mp_motor_run_to",
-                        "id": "ZG?4Lj~pW/U!QKTB-OrC",
+                        "id": "4.vdb2S%cEMS*IV!UV|~",
                         "fields": {
                           "PORT": "F"
                         },
@@ -825,7 +829,7 @@
                           "ANGLE": {
                             "shadow": {
                               "type": "math_number",
-                              "id": "Ll$o)N)!,dDaPM/%T2Bf",
+                              "id": "|I}2iLN+Q5tr*p;J.d)N",
                               "fields": {
                                 "NUM": 0
                               }

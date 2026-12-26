@@ -284,7 +284,7 @@
               "type": "mp_func_define",
               "id": "define-start the pot",
               "x": 900,
-              "y": 60,
+              "y": 530,
               "fields": {
                 "NAME": "start_the_pot"
               },
@@ -312,7 +312,7 @@
               "type": "mp_func_define",
               "id": "define-wait for the eggs",
               "x": 900,
-              "y": 300,
+              "y": 730,
               "fields": {
                 "NAME": "wait_for_the_eggs"
               },
@@ -379,7 +379,7 @@
               "type": "mp_func_define",
               "id": "define-make the toast",
               "x": 1500,
-              "y": 310,
+              "y": 740,
               "fields": {
                 "NAME": "make_the_toast"
               },
