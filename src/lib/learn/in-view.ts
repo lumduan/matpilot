@@ -9,18 +9,28 @@
 /** A level is one column up to this width, as src/app/globals.css has it. */
 export const ONE_COLUMN = '(max-width: 899px)';
 
-/** Whether an element's top and bottom are both in a window this high (the browser's rounding). */
-export const wholeInWindow = (
+/** How much of a thing must be in the window for the page to stay where it is. */
+const ENOUGH = 0.9;
+
+/** Whether nearly all of an element's height is in a window this high. */
+export const wellInWindow = (
   box: { readonly top: number; readonly bottom: number },
   height: number,
-): boolean => box.top >= -1 && box.bottom <= height + 1;
+): boolean =>
+  Math.min(box.bottom, height) - Math.max(box.top, 0) >= ENOUGH * (box.bottom - box.top);
 
 /**
- * Scrolls the page so that `element` starts at the window's top, in a level of one column and only
- * when some of the element is outside the window. At once when the device asks for less motion.
+ * Scrolls the page so that `seen` is in the window, with `from` (or itself) at the window's top: in
+ * a level of one column, and only when more than an edge of it is outside. A page that need not
+ * move does not: a second press lands on Run, not on what came in its place
+ * (scripts/e2e/learn_run_controls.py). At once when the device asks for less motion.
  */
-export function bringIntoWindow(element: Element | null, lessMotion: boolean): void {
-  if (!element || !window.matchMedia?.(ONE_COLUMN).matches) return;
-  if (wholeInWindow(element.getBoundingClientRect(), window.innerHeight)) return;
-  element.scrollIntoView({ behavior: lessMotion ? 'auto' : 'smooth', block: 'start' });
+export function bringIntoWindow(
+  seen: Element | null | undefined,
+  lessMotion: boolean,
+  from: Element | null = null,
+): void {
+  if (!seen || !window.matchMedia?.(ONE_COLUMN).matches) return;
+  if (wellInWindow(seen.getBoundingClientRect(), window.innerHeight)) return;
+  (from ?? seen).scrollIntoView({ behavior: lessMotion ? 'auto' : 'smooth', block: 'start' });
 }

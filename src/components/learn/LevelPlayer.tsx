@@ -781,9 +781,13 @@ export function LevelPlayer({
   const stageRef = useRef<HTMLElement>(null);
   const briefRef = useRef<HTMLElement>(null);
   const broughtFor = useRef<object | null>(null);
+  const showRobot = useCallback(() => {
+    const stage = stageRef.current;
+    bringIntoWindow(stage?.querySelector('.mat-view-3d'), lessMotion, stage);
+  }, [lessMotion]);
   useEffect(() => {
-    if (running) bringIntoWindow(stageRef.current, lessMotion);
-  }, [running, lessMotion]);
+    if (running) showRobot();
+  }, [running, showRobot]);
   const said = Boolean(judging.outcome) || passed;
   useEffect(() => {
     if (!done || !run.finished || !verdict || broughtFor.current === done) return;
@@ -791,9 +795,10 @@ export function LevelPlayer({
     // After the result, and Watch how to pass above it, have their places on the page.
     requestAnimationFrame(() => {
       const result = said ? briefRef.current?.querySelector('.learn-result') : null;
-      bringIntoWindow(result ?? stageRef.current, lessMotion);
+      if (result) bringIntoWindow(result, lessMotion);
+      else showRobot();
     });
-  }, [done, run.finished, verdict, said, lessMotion]);
+  }, [done, run.finished, verdict, said, lessMotion, showRobot]);
   const chimedTo = useRef(runTime);
   useEffect(() => {
     const from = chimedTo.current;

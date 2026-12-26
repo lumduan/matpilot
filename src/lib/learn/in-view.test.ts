@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { bringIntoWindow, ONE_COLUMN, wholeInWindow } from './in-view';
+import { bringIntoWindow, ONE_COLUMN, wellInWindow } from './in-view';
 
 /** An element this far down a window 844 px high, on a page of one column or not. */
 function placed(top: number, height: number, oneColumn = true) {
@@ -46,9 +46,20 @@ describe('bringIntoWindow', () => {
     expect(view.scrollIntoView).toHaveBeenCalledWith({ behavior: 'auto', block: 'start' });
   });
 
-  it('counts a half pixel as in the window', () => {
-    expect(wholeInWindow({ top: -0.4, bottom: 844.5 }, 844)).toBe(true);
-    expect(wholeInWindow({ top: -9, bottom: 300 }, 844)).toBe(false);
+  it('leaves the page alone when only an edge is cut: Run stays under the finger', () => {
+    expect(wellInWindow({ top: -3, bottom: 239 }, 844)).toBe(true);
+    expect(wellInWindow({ top: 620, bottom: 862 }, 844)).toBe(true);
+    expect(wellInWindow({ top: -40, bottom: 202 }, 844)).toBe(false);
+    expect(wellInWindow({ top: 660, bottom: 902 }, 844)).toBe(false);
+    expect(wellInWindow({ top: -500, bottom: -258 }, 844)).toBe(false);
+  });
+
+  it('puts what belongs above it in the window too: the versions of a level’s mat', () => {
+    const view = placed(-300, 242);
+    const stage = placed(-340, 1200);
+    bringIntoWindow(view, false, stage);
+    expect(stage.scrollIntoView).toHaveBeenCalledOnce();
+    expect(view.scrollIntoView).not.toHaveBeenCalled();
   });
 
   it('is one column where the style sheet has it so', () => {
