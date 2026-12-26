@@ -277,6 +277,8 @@ def friend_with_work(page, link):
     check("over a child's own program it asks first",
           blocks_of(page) == plain(MINE["tabs"]) and "Square dance" in text(page, "share-offer"), text(page, "share-offer"))
     shot(page, "question-1280")
+    words, answer = page.rect(f"{T('share-offer')}.firstElementChild"), page.rect(T("share-open"))
+    check("on a wide screen the question is one line, its answers at the right", words[3] < 40 and answer[0] > 1000, repr([words, answer]))
     page.click(T("share-dismiss"))
     check("Dismiss keeps the child's program and cleans the address",
           blocks_of(page) == plain(MINE["tabs"]) and page.eval("location.hash") == "" and page.rect(T("share-offer")) is None)

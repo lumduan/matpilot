@@ -8004,8 +8004,9 @@ code {
 }
 
 /* The two answers to "Open it here?", side by side: a finger presses them on a class's tablets. */
-.share-answer {
+.notice-actions > .share-answer {
   display: inline-flex;
+  flex: none;
   gap: 0.5rem;
 }
 
