@@ -51,11 +51,11 @@ COLUMN = """(() => {
   }).filter((each) => each.part && each.height > 0);
 })()"""
 
-# The robot, Run and the blocks, in the window, and how far the window itself is scrolled.
+# The robot, Run and the blocks, in the window, and how far the window itself is scrolled and can be.
 RIGHT = """(() => ['mat-3d', 'learn-run', 'learn-workspace', 'learn-python'].map((id) => {
   const box = document.querySelector(`[data-testid=${id}]`).getBoundingClientRect();
   return [id, Math.round(box.x), Math.round(box.y), Math.round(box.width), Math.round(box.height)].join(' ');
-}).concat(`window ${Math.round(scrollX)} ${Math.round(scrollY)}`))()"""
+}).concat(`window ${Math.round(scrollX)} ${Math.round(scrollY)}`, `can scroll by ${document.documentElement.scrollHeight - innerHeight}`))()"""
 
 
 def order(page):
@@ -180,6 +180,7 @@ def long_words(page, locale):
     where = f"1280 {locale}, the longest story"
     open_level(page, 1280, 800, locale, "shelf-4", {"shelf-4": STOPS})
     right = page.eval(RIGHT)
+    check(f"{where}: the page is as high as the window", right[-1] == "can scroll by 0", right[-1])
     run(page)
     check(f"{where}: the block is found", wait_for(page, f"!!{T('learn-stopped-block')}", timeout=60))
     page.wait(0.8)
@@ -201,6 +202,17 @@ def rest(page):
         page.wait(0.5)
         first_under_goal(page, "No blocks")
     shot(page, "1280-en-no-blocks")
+
+    # A competition table: a long result, points and all, with Watch how to pass below the window.
+    open_level(page, 1280, 800, "en", "tables-1", {"tables-1": MISSES})
+    right = page.eval(RIGHT)
+    run(page)
+    page.until(f"!!{T('learn-watch')}", timeout=60)
+    page.wait(1.0)
+    check("A table: the goal and the points are in view", not inside(page, "learn-goal") and not inside(page, "learn-score"),
+          (inside(page, "learn-goal"), inside(page, "learn-score")))
+    check("A table: the robot, Run, the blocks and the window did not move, nor can the window", page.eval(RIGHT) == right, (right, page.eval(RIGHT)))
+    shot(page, "1280-en-table")
 
     # An AI's program: who was right, before what the AI was asked.
     page.go(f"{why.BASE}/learn/ai-answer-1")
