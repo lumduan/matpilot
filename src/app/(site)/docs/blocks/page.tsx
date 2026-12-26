@@ -11,7 +11,7 @@ import { WALL_PUSH_DEFAULT } from '@/lib/robots/wall-program';
 export const metadata: Metadata = {
   title: `Blocks – Docs – ${PROJECT_NAME}`,
   description:
-    'The Blocks page with pictures: the categories, Run, Upload and Stop, the picture fields, several motors at once, a motor that turns until something stops it, finding the robot’s place on a line, following a line with one colour sensor or two, lining up on a line, squaring up on a wall, if, else and switch, Python, tabs, Undo, Save and Load.',
+    'The Blocks page with pictures: the categories, Run, Upload and Stop, the picture fields, several motors at once, a motor that turns until something stops it, finding the robot’s place on a line, following a line with one colour sensor or two, lining up on a line, squaring up on a wall, if, else and switch, Python, tabs, Undo, Save and Load, sharing a program by a link or a QR code.',
 };
 
 export default function BlocksDocs() {
@@ -45,7 +45,7 @@ export default function BlocksDocs() {
             { at: 'view', label: 'Blocks, or Python on the whole page.' },
             { at: 'python', label: 'The Python your blocks make.' },
             { at: 'undo', label: 'Undo and redo.' },
-            { at: 'save', label: 'Load, Save and Start over.' },
+            { at: 'save', label: 'Load, Save, Share and Start over.' },
             { at: 'tabs', label: 'Tabs: + adds a tab for blocks of your own.' },
             { at: 'robot', label: 'The robot this program drives, and the ports it uses.' },
             { at: 'panes', label: 'Python, Monitor, Plotter and the AI helper.' },
@@ -610,6 +610,34 @@ export default function BlocksDocs() {
           little slower than a run, because the hub tells the page about every block: moves are not
           slowed, but a fast loop is. <strong>Stop</strong> ends it at once, as always.
         </p>
+      </section>
+
+      <section className="doc-section" aria-labelledby="share-title">
+        <h2 id="share-title">Share a program</h2>
+        <p>
+          <strong>Share</strong>, beside <strong>Save</strong>, shows the program as a QR code and
+          as a link. Show the code big, for a class to point its tablets at, or press{' '}
+          <strong>Copy link</strong> and paste the link into a message. Whoever opens it sees the
+          same blocks, on their own computer, and can change them there: yours stay as they are.
+        </p>
+        <ul className="doc-notes">
+          <li>
+            The link itself holds the program: its name, its blocks and its robot (without its LEGO
+            model). Nothing is uploaded, and there is no account. Anybody with the link can see the
+            program, so put nobody’s name in it.
+          </li>
+          <li>
+            A link never runs anything, and never replaces your own program without asking: when you
+            have one, press <strong>Open it</strong>, and Undo brings yours back.
+          </li>
+          <li>
+            The link holds the program as it was when you made it. Changed it since? Share it again.
+          </li>
+          <li>
+            A big program is too big for a QR code, and a very big one for a link: the page says so.
+            Save it as a file and send that.
+          </li>
+        </ul>
       </section>
 
       <section className="doc-section" aria-labelledby="safe-title">
