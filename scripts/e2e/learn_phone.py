@@ -10,6 +10,12 @@ headless Chromium that says it is Chrome on Android, 390x844, touch, in Thai:
   selected, the numbers' keyboard, Thai words and a finger's sizes, so 450 typed is 450;
 - Run pressed beside the blocks brings the robot into the window, and a pass its result, with the
   button to the next level (src/lib/learn/in-view.ts); a run that does not pass, the robot;
+- a level in one column is its goal, the robot, Run and the blocks, then everything else, in the
+  page itself as on the screen, at 360 px too, where nothing scrolls sideways and every button
+  shows its name; a view chosen below the blocks brings the robot back into the window;
+- what a run was comes under Run, so the robot and Run stay where they are, and after a run that
+  does not pass Watch how to pass opens there; by its button it opens where its button is;
+- turned to a wide window the level is laid out as before, with the same blocks and robot;
 - on a wide window nothing scrolls by itself and the view keeps every swipe.
 
 Usage: learn_phone.py http://127.0.0.1:3399   (CHROME names the browser; E2E_SHOTS a folder)
@@ -150,9 +156,18 @@ def menu(page):
 
 
 def level(page):
+    phone(page, 390, 600)  # A small phone: here the blocks are under the window's edge.
     open_level(page)
     page.wait(3.5)  # The tip came 1.5 s after the editor started.
     check("the tip waits while no block is in the window", not page.eval("!!document.querySelector('[data-testid=block-help-hint]')"))
+    page.eval("document.querySelector('.injectionDiv').scrollIntoView({ block: 'end', behavior: 'instant' })")
+    page.until("!!document.querySelector('[data-testid=block-help-hint]')", 10)
+    check("the tip comes once the blocks are in the window", True)
+    shot(page, "tip")
+    page.until("!document.querySelector('[data-testid=block-help-hint]')", 15)
+    phone(page)
+    page.eval("window.scrollTo({ top: 0, behavior: 'instant' })")
+    page.wait(0.8)
     shot(page, "level")
     box = page.rect("document.querySelector('.learn-stage .mat-3d-canvas')")
     x, y = box[0] + box[2] / 2, box[1] + box[3] / 2
@@ -175,9 +190,7 @@ def level(page):
     turned = differ(before, view(page))
     check("and leaves the view as it was", turned < 0.5, f"difference {turned:.2f}")
     page.eval("document.querySelector('.injectionDiv').scrollIntoView({ block: 'end', behavior: 'instant' })")
-    page.until("!!document.querySelector('[data-testid=block-help-hint]')", 10)
-    check("the tip comes once the blocks are in the window", True)
-    shot(page, "tip")
+    page.wait(0.4)
     number(page)
     run(page)
 
@@ -207,6 +220,7 @@ def number(page):
 
 
 def run(page):
+    phone(page, 390, 640)  # At 844 the robot, Run and all of the blocks are in the window at once.
     page.eval("document.querySelector('.injectionDiv').scrollIntoView({ block: 'end', behavior: 'instant' })")
     page.wait(0.4)
     check("beside the blocks the 3D view is not all in the window", not in_window(page, T("mat-3d")))
@@ -253,6 +267,131 @@ def failed(page):
     check("the next try, the robot in the window: Run stays under the finger, to the end", still, [at, started, ended])
 
 
+# A level's parts from the top of the page to its end, on a phone.
+COLUMN = ["learn-goal", "mat-3d", "learn-run", "learn-robot-to-start", "learn-workspace", "block-words",
+          "learn-python", "learn-real-robot", "learn-start-over", "learn-camera-whole", "learn-ruler",
+          "learn-again", "learn-step-by-step", "learn-speed-1", "learn-hint-button", "learn-watch-open",
+          "learn-real-mat", "ask-ai-open", "learn-remix"]
+WIDER = """(() => { const out = [];
+  if (document.documentElement.scrollWidth > innerWidth) out.push('the page');
+  for (const e of document.querySelectorAll('.learn-level button, .learn-level a, .learn-level summary, .learn-level p, .learn-level div')) {
+    if (e.closest('.injectionDiv, .mat-view-3d, .visually-hidden') || !e.checkVisibility()) continue;
+    const r = e.getBoundingClientRect(), s = getComputedStyle(e);
+    if (r.width && (r.left < -0.5 || r.right > innerWidth + 0.5)) out.push(e.dataset.testid || e.className || e.tagName);
+    if (e.scrollWidth > e.clientWidth + 1 && /auto|scroll/.test(s.overflowX)) out.push('scrolls sideways: ' + e.className);
+  } return out; })()"""
+
+
+def in_order(page, ids):
+    """Which of these are missing, or before the one listed above them: in the page (the Tab key's
+    and a screen reader's order) or on the screen (lower, or on the same line and further right)."""
+    return page.eval(f"""(() => {{ const out = []; let was = null;
+      for (const id of {json.dumps(ids)}) {{ const e = document.querySelector(`[data-testid="${{id}}"]`);
+        if (!e || !e.checkVisibility()) {{ out.push('missing ' + id); continue; }}
+        const r = e.getBoundingClientRect();
+        if (was) {{ const b = was.getBoundingClientRect();
+          if (!(was.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING)) out.push(id + ' in the page');
+          if (!(r.top >= b.bottom - 1 || (r.left >= b.right - 1 && r.bottom > b.top))) out.push(id + ' on the screen'); }}
+        was = e; }}
+      return out; }})()""")
+
+
+def column(page):
+    for width, height in ((360, 740), (390, 844)):
+        phone(page, width, height)
+        open_level(page, 200)
+        page.wait(0.5)
+        shot(page, f"column-{width}")
+        name = f"one column, {width} px"
+        check(f"{name}: the goal, the robot, Run, the blocks, then everything else", in_order(page, COLUMN) == [], in_order(page, COLUMN))
+        check(f"{name}: nothing is wider than the phone or scrolls sideways", page.eval(WIDER) == [], page.eval(WIDER))
+        first = [i for i in ("learn-goal", "mat-3d", "learn-run", "learn-robot-to-start") if not in_window(page, T(i))]
+        seen = page.eval(f"innerHeight - {T('learn-workspace')}.getBoundingClientRect().top")
+        check(f"{name}: the goal, the robot, Run and the first blocks need no scrolling", not first and seen >= 120, [first, seen])
+        cut = page.eval("[...document.querySelectorAll('.learn-under button, .learn-stage button')].filter(e => e.checkVisibility() && !e.closest('.mat-view-3d') && (!(e.textContent.trim() || e.getAttribute('aria-label')) || e.scrollWidth > e.clientWidth + 1)).map(e => e.dataset.testid)")
+        check(f"{name}: every button shows its whole name", cut == [], cut)
+    loading(page)
+    # The view's buttons are under the blocks now: a press on one brings the robot back.
+    page.eval(f"{T('learn-camera-above')}.scrollIntoView({{ block: 'end', behavior: 'instant' }})")
+    page.wait(0.4)
+    check("beside the view's buttons the robot is out of the window", not in_window(page, T("mat-3d")))
+    tap(page, T("learn-camera-above"))
+    page.wait(0.6)
+    check("a view chosen there brings the robot into the window",
+          in_window(page, T("mat-3d")) and page.eval(f"{T('learn-camera-above')}.getAttribute('aria-pressed')") == "true", places(page, "mat-3d"))
+    watch(page)
+    turned(page)
+
+
+def loading(page):
+    """Run is right under the robot: it stays where it is while the robot is still on its way."""
+    note = """(() => { window.__run = []; const look = () => {
+      const run = document.querySelector('[data-testid=learn-run]');
+      if (run && document.querySelector(".learn-body[data-columns='1']") && !document.documentElement.hasAttribute('data-words-wait'))
+        window.__run.push([!!document.querySelector('.learn-stage > .learn-loading'), Math.round(run.getBoundingClientRect().top)]);
+      requestAnimationFrame(look); }; look(); })()"""
+    kept = page.send("Page.addScriptToEvaluateOnNewDocument", {"source": note})
+    page.go(BASE + "/learn/moves-1")
+    page.until(f"{T('mat-3d')}?.dataset.status === 'ready' && !{T('learn-run')}.disabled", 120)
+    page.wait(0.5)
+    page.send("Page.removeScriptToEvaluateOnNewDocument", {"identifier": kept["identifier"]})
+    before, after = (page.eval(f"[...new Set(window.__run.filter(r => r[0] === {k}).map(r => r[1]))]") for k in ("true", "false"))
+    check("Run does not move when the robot has loaded", before and after and max(before + after) - min(before + after) <= 2, [before, after])
+
+
+def watch(page):
+    tap(page, T("learn-run"))
+    page.until(f"!!{T('learn-result')}", 120)
+    page.until(f"!!{T('learn-watch')}", 30)
+    page.wait(1.5)
+    shot(page, "watch-under-run")
+    now = places(page, "learn-run", "learn-result", "learn-watch", "learn-workspace")
+    under = ["mat-3d", "learn-run", "learn-result", "learn-watch", "learn-workspace"]
+    check("a run that does not pass says why under Run, then opens Watch how to pass, before the blocks", in_order(page, under) == [], now)
+    check("the picture there is in the window", in_window(page, "document.querySelector('.learn-watch-view')"), now)
+    tap(page, T("learn-watch-close"))
+    check("put away, its button is with the help below the blocks", in_order(page, COLUMN) == [], in_order(page, COLUMN))
+    page.eval(f"{T('learn-watch-open')}.scrollIntoView({{ block: 'center', behavior: 'instant' }})")
+    page.wait(0.4)
+    at = places(page, "learn-watch-open")["learn-watch-open"]
+    tap(page, T("learn-watch-open"))
+    page.until(f"!!{T('learn-watch')}", 10)
+    page.wait(0.5)
+    box = places(page, "learn-watch")["learn-watch"]
+    check("its button opens it where the button was", abs(box[1] - at[1]) <= 2, [at, box])
+    check("in its button's place, not beside it", page.eval(f"!{T('learn-watch-open')}"))
+    # Step by step, from below the blocks: the steps are under the robot.
+    page.until(f"!{T('learn-step-by-step')}.disabled", 30)
+    page.eval(f"{T('learn-step-by-step')}.scrollIntoView({{ block: 'center', behavior: 'instant' }})")
+    tap(page, T("learn-step-by-step"))
+    page.until("!!document.querySelector('.learn-stepbar')", 60)
+    page.wait(1.0)
+    shot(page, "steps")
+    check("Step by step brings the robot and the steps into the window",
+          in_window(page, T("mat-3d")) and in_window(page, "document.querySelector('.learn-stepbar .learn-step-now')"), places(page, "mat-3d"))
+
+
+def turned(page):
+    """A tablet turned on its side: the wide layout, with the same robot and blocks."""
+    page.eval(f"{T('learn-workspace')}.dataset.kept = 'yes'; document.querySelector('.learn-stage .mat-3d-canvas').dataset.kept = 'yes'")
+    phone(page, 1180, 820)
+    page.wait(1.0)
+    shot(page, "turned")
+    check("turned to a wide window: the wide level, with the same robot and blocks",
+          page.eval(f"!{T('learn-under')} && !!document.querySelector('.learn-brief .learn-hints') && !!document.querySelector('.learn-stage .learn-cameras')"
+                    f" && {T('learn-workspace')}.dataset.kept === 'yes' && document.querySelector('.learn-stage .mat-3d-canvas').dataset.kept === 'yes'"))
+
+
+def recording(page):
+    page.go(BASE + "/learn/controller-1")
+    page.until(f"{T('mat-3d')}?.dataset.status === 'ready'", 120)
+    page.wait(0.5)
+    ids = ["learn-goal", "mat-3d", "learn-run", "learn-tape", "learn-workspace", "learn-python"]
+    check("a controller level: the driver's recording is right under the robot it drives", in_order(page, ids) == [], in_order(page, ids))
+    check("and nothing there scrolls sideways", page.eval(WIDER) == [], page.eval(WIDER))
+    shot(page, "recording")
+
+
 def wide(page):
     phone(page, 1180, 820)
     open_level(page, 450)
@@ -279,7 +418,7 @@ def main():
     try:
         page = dp.open_page(port)
         errors = []
-        for part in (menu, level, failed, wide):
+        for part in (menu, level, failed, column, recording, wide):
             # A fresh tab for each: after long touches headless Chromium sometimes drops the next.
             phone(page)
             try:

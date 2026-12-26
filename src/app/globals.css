@@ -8836,11 +8836,64 @@ g.mp-step-count text {
     touch-action: pan-y !important;
   }
 
-  /* Where the page stops when it goes to the robot or to the result (LevelPlayer). */
-  .learn-stage,
-  .learn-brief .learn-result {
+  /* Where the page stops when it goes to the robot (LevelPlayer). */
+  .learn-stage {
     scroll-margin-top: 0.5rem;
   }
+
+  /* The robot's place is kept while it loads: Run is right under it, and would jump down. */
+  .learn-stage > .learn-loading {
+    display: grid;
+    place-items: center;
+    height: clamp(13rem, 62vw, 22rem);
+    margin: 0;
+    border: 1px solid var(--border);
+    border-radius: 0.6rem;
+  }
+
+  /*
+   * A level as a child needs it on a phone: the goal, the robot, Run and the blocks, then all the
+   * rest (LevelPlayer puts it there on the page itself, once the browser has said how wide it is).
+   * The built page is the wide one: until then the parts that have their place below the blocks
+   * wait, so that nothing at the top moves when the page wakes up.
+   */
+  .learn-body:not([data-columns='1'])
+    :is(
+      .learn-brief
+        > :is(.learn-real-mat, .learn-record, .learn-tape, .learn-hints, .learn-hints ~ *),
+      .learn-stage > .learn-cameras,
+      .learn-stage > .learn-controls > :nth-child(n + 3)
+    ) {
+    display: none;
+  }
+
+  /* Run and the robot back to its start, side by side on the narrowest phone. */
+  .learn-stage > .learn-controls {
+    flex-wrap: nowrap;
+  }
+
+  .learn-stage > .learn-controls > .button {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: 0.6rem;
+  }
+
+  /* "Robot A" on one line: the words beside the two buttons give way. */
+  .learn-team-switch .button {
+    flex: none;
+  }
+}
+
+/* Below the blocks in one column: a row for the program, a row for the view, then the help. */
+.learn-under {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.learn-under > .learn-controls .button {
+  padding: 0.35rem 0.6rem;
+  font-size: 0.9rem;
 }
 
 /* Side by side when there is room: the brief on the left, the stage over the blocks. */

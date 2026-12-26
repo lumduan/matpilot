@@ -273,6 +273,9 @@ def phone(page):
     size(page, 390, 844, mobile=True)
     open_level(page, "moves-5")
     check("390 px: the button fits", page.eval(f"{BUTTON}.getBoundingClientRect().right <= window.innerWidth"))
+    # In one column the button is with the help, below the blocks.
+    page.eval(f"{BUTTON}.scrollIntoView({{ block: 'center' }})")
+    page.wait(0.3)
     page.click(BUTTON)
     page.eval(f"{PANEL}.scrollIntoView({{ block: 'center' }})")
     wait_playing(page)
@@ -283,12 +286,12 @@ def phone(page):
     box = page.rect(PANEL)
     check("390 px: the panel is as wide as the column", box and box[2] >= 330, repr(box))
     page.shot(box).save(os.path.join(SHOTS, "moves-5-phone-panel.png"))
-    page.eval("window.scrollTo(0, document.documentElement.scrollHeight)")
+    page.eval("window.scrollTo(0, 0)")
     # A frame being drawn as it went off screen may still land.
     page.wait(4)
     still, off = stands_still(page)
     check("390 px: scrolled off screen, it pauses by itself",
-          page.eval(f"{PANEL}.getBoundingClientRect().bottom < 0") and still, repr(off))
+          page.eval(f"{PANEL}.getBoundingClientRect().top > window.innerHeight") and still, repr(off))
     page.eval(f"{PANEL}.scrollIntoView({{ block: 'center' }})")
     check("390 px: back on screen, it plays again", moves_on(page))
 
