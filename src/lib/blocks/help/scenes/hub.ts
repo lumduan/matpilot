@@ -60,11 +60,14 @@ type HubKind =
   | { readonly kind: 'icon'; readonly icon: string }
   /** The 5 × 5 lights go off. */
   | { readonly kind: 'lightsOff' }
-  /** One light, column and row from 1 at the top left, brightness in %. */
+  /**
+   * One light, column and row from 1 at the top left, brightness in %. 0 and 6 are outside the
+   * lights, where nothing lights; null is not a plain number (a variable, a sum), so it changes.
+   */
   | {
       readonly kind: 'pixel';
-      readonly column: number;
-      readonly row: number;
+      readonly column: number | null;
+      readonly row: number | null;
       readonly brightness: number;
     }
   /** The button's light goes off. */
@@ -117,10 +120,12 @@ function textIn(source: SceneSource, name: string, fallback: string): string {
   return number === null ? fallback : String(number);
 }
 
-/** A column or row field, 1 to 5. */
-const place = (value: string | null) => {
-  const number = Math.round(Number(value ?? 3));
-  return Number.isFinite(number) ? clamp(number, 1, 5) : 3;
+/** A column or a row: 1 to 5, or 0 or 6 for any place outside; null when it is not a number. */
+const place = (value: number | null) => {
+  if (value === null) return null;
+  // As the block's round(): a half goes to the even number (../../pybricks.ts).
+  const near = Math.round(value);
+  return clamp(Math.abs(value % 1) === 0.5 && near % 2 !== 0 ? near - 1 : near, 0, 6);
 };
 
 function pickKind(source: SceneSource): HubKind | null {
@@ -142,8 +147,8 @@ function pickKind(source: SceneSource): HubKind | null {
     case 'mp_light_pixel':
       return {
         kind: 'pixel',
-        column: place(source.field('COLUMN')),
-        row: place(source.field('ROW')),
+        column: place(source.number('COLUMN')),
+        row: place(source.number('ROW')),
         brightness: clamp(numberOr(source.number('BRIGHTNESS'), 100), 0, 100),
       };
     case 'mp_light_button_off':
@@ -922,22 +927,53 @@ function buttonOn(svg: SVGSVGElement, colour: SceneColour): void {
   );
 }
 
-function pixel(svg: SVGSVGElement, column: number, row: number, brightness: number): void {
+/** Between two of the hub's lights, middle to middle. */
+const PITCH = 8.4;
+
+function pixel(
+  svg: SVGSVGElement,
+  column: number | null,
+  row: number | null,
+  brightness: number,
+): void {
   const face = hub(svg);
-  const total = 3000;
-  const x = 63 + (column - 1) * 8.4;
-  const y = 17 + (row - 1) * 8.4;
   // Marks at the column's top and the row's start, then the light where they meet.
-  const marks = el(
-    'g',
-    {},
-    el('path', { d: `M${x - 3} 8.4 h6 l-3 4 Z`, class: 'bh-mark' }),
-    el('path', { d: `M54 ${y - 3} v6 l4 -3 Z`, class: 'bh-mark' }),
-  );
-  svg.append(marks);
-  turnsOn(marks, total, 0.16, { opacity: 0.15 }, SHOWN);
-  turnsOn(face.cell(row - 1, column - 1), total, 0.36, DARK, lit(brightness));
-  svg.append(label(`${round(brightness)} %`));
+  const columnMark = el('path', { d: 'M60 8.4 h6 l-3 4 Z', class: 'bh-mark' });
+  const rowMark = el('path', { d: 'M54 14 v6 l4 -3 Z', class: 'bh-mark' });
+  svg.append(columnMark, rowMark, label(`${round(brightness)} %`));
+  const across = (at: number) => translate((at - 1) * PITCH, 0);
+  const down = (at: number) => translate(0, (at - 1) * PITCH);
+  if (column !== null && row !== null) {
+    const total = 3000;
+    columnMark.style.transform = across(column);
+    rowMark.style.transform = down(row);
+    for (const mark of [columnMark, rowMark]) turnsOn(mark, total, 0.16, { opacity: 0.15 }, SHOWN);
+    // Outside the lights the marks point past them, and nothing lights.
+    if (column >= 1 && column <= 5 && row >= 1 && row <= 5) {
+      turnsOn(face.cell(row - 1, column - 1), total, 0.36, DARK, lit(brightness));
+    }
+    return;
+  }
+  // A variable or a sum: its mark goes along the lights, 1 to 5, and lights one after another. They
+  // stay on, as on the hub, so a still picture shows the whole line.
+  const total = 5000;
+  const places = [1, 2, 3, 4, 5];
+  const at = (index: number) => 0.06 + index * 0.16;
+  const goes = (mark: SVGElement, to: (place: number) => string) =>
+    steps(
+      mark,
+      total,
+      places.map((each, index): Step => [index === 0 ? 0 : at(index), { transform: to(each) }]),
+    );
+  if (column === null) goes(columnMark, across);
+  else columnMark.style.transform = across(column);
+  if (row === null) goes(rowMark, down);
+  else rowMark.style.transform = down(row);
+  places.forEach((each, index) => {
+    const [c, r] = [column ?? each, row ?? each];
+    if (c < 1 || c > 5 || r < 1 || r > 5) return;
+    turnsOn(face.cell(r - 1, c - 1), total, at(index), DARK, lit(brightness));
+  });
 }
 
 function volume(svg: SVGSVGElement, percent: number): void {

@@ -145,7 +145,7 @@ export const BLOCK_SYNONYMS: Readonly<Record<string, readonly string[]>> = {
   mp_light_show: ['display', 'screen', 'matrix', 'picture', 'image', 'icon'],
   mp_light_write: ['display', 'screen', 'text', 'scroll'],
   mp_light_off: ['display', 'screen', 'clear'],
-  mp_light_pixel: ['display', 'matrix', 'dot'],
+  mp_light_pixel: ['display', 'matrix', 'dot', 'led', 'bar', 'graph'],
   mp_light_button: ['led', 'colour', 'status light'],
   mp_sound_note: ['music', 'tone', 'speaker', 'play'],
   mp_sound_beep: ['sound', 'tone', 'speaker', 'buzz'],

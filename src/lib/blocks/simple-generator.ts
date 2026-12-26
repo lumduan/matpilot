@@ -5,9 +5,10 @@
  */
 import type * as Blockly from 'blockly/core';
 import { Order, pythonGenerator } from 'blockly/python';
-import { matrixRows } from './fields/matrix-value';
+import { MATRIX_SIZE, matrixRows } from './fields/matrix-value';
 import {
   INDENT,
+  LIGHTS,
   MOTORS,
   ROBOT,
   arg,
@@ -85,6 +86,20 @@ const WAIT_FOR_MOTORS = `def ${MOTORS.wait}(*motors):
         while not motor.done():
             wait(10)`;
 
+/**
+ * "light column … row … at …" with a variable, a sum or a number that is no light's (ADR 0010,
+ * amendment of 2026-12-26). hub.display.pixel() leaves a light outside the 5 × 5 dark, but it keeps
+ * only the last 8 bits of a row or a column and cuts a fraction (./pybricks.ts): a distance of
+ * 257 mm as the column would light column 1, and so would 0.5. So the place is rounded and checked
+ * here, once for every value.
+ */
+const lightAt = (hub: string) => `def ${LIGHTS.at}(column, row, brightness):
+    # Column 1 is on the left, row 1 at the top. Outside 1 to ${MATRIX_SIZE}, nothing lights.
+    column = round(column)
+    row = round(row)
+    if 1 <= column <= ${MATRIX_SIZE} and 1 <= row <= ${MATRIX_SIZE}:
+        ${hub}.display.pixel(row - 1, column - 1, brightness)`;
+
 const call = (code: string): [string, Order] => [code, Order.FUNCTION_CALL];
 
 /** A number for a percentage input, 0 if empty. */
@@ -109,6 +124,7 @@ export function registerSimpleGenerators(): void {
     [SHADOW.turn, 'ANGLE'],
     [SHADOW.steering, 'STEERING'],
     [SHADOW.percent, 'PERCENT'],
+    [SHADOW.place, 'PLACE'],
   ] as const) {
     forBlock[type] = (block) => {
       const value = Number(block.getFieldValue(field) ?? 0);
@@ -389,9 +405,18 @@ export function registerSimpleGenerators(): void {
   };
   forBlock['mp_light_off'] = () => `${hubName()}.display.off()\n`;
   forBlock['mp_light_pixel'] = (block) => {
-    const row = Number(block.getFieldValue('ROW')) - 1;
-    const column = Number(block.getFieldValue('COLUMN')) - 1;
-    return `${hubName()}.display.pixel(${row}, ${column}, ${arg(block, 'BRIGHTNESS', '100')})\n`;
+    const column = arg(block, 'COLUMN', '1');
+    const row = arg(block, 'ROW', '1');
+    const brightness = arg(block, 'BRIGHTNESS', '100');
+    const hub = hubName();
+    const isLight = (place: number | null): place is number =>
+      place !== null && Number.isInteger(place) && place >= 1 && place <= MATRIX_SIZE;
+    const [at, down] = [literal(column), literal(row)];
+    // Two plain numbers of a light: the one line this block always made. Python counts from 0.
+    if (isLight(at) && isLight(down)) {
+      return `${hub}.display.pixel(${down - 1}, ${at - 1}, ${brightness})\n`;
+    }
+    return `${helper(LIGHTS.at, lightAt(hub))}(${column}, ${row}, ${brightness})\n`;
   };
   forBlock['mp_light_button'] = (block) => {
     need('pybricks.parameters', 'Color');

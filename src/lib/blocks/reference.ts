@@ -492,8 +492,8 @@ export const REFERENCE: readonly ReferenceCategory[] = [
         type: 'mp_light_pixel',
         words: 'light column 3 row 3 at 100 %',
         shape: 'step',
-        what: 'Lights one of the 25 lights, as bright as you choose. Rows and columns count from 1 at the top left.',
-        when: 'To draw with single lights, for example a dot that moves.',
+        what: 'Lights one of the 25 lights, as bright as you choose. Columns count from 1 on the left, rows from 1 at the top. Choose each number from its list, or put a variable or a sum on it. Outside 1 to 5 nothing lights and the program goes on; 2.7 counts as 3.',
+        when: 'To draw with single lights. For a line that grows along row 3: “set dot to 1”, then in “repeat 5 times” put “light column dot row 3 at 100 %”, “wait 0.2 seconds” and “change dot by 1”.',
         python: 'hub.display.pixel(2, 2, 100)',
       },
       {
