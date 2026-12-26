@@ -7,6 +7,7 @@ import { StudioBrand } from '@/components/StudioNav';
 import { LanguageNote } from '@/components/LanguageNote';
 import { useLearnProgress } from '@/hooks/useLearn';
 import { useWords } from '@/hooks/useLocale';
+import { useOneColumn } from '@/hooks/useOneColumn';
 import type { WordKey } from '@/lib/i18n/words';
 import { LEVELS, OPTIONAL_LEVELS, UNITS } from '@/lib/learn/course';
 import { lessonFor } from '@/lib/learn/lessons/lessons';
@@ -41,6 +42,7 @@ import { useSavedLessons } from '@/hooks/useLessonSource';
 export function LearnMap() {
   const { progress, loaded, saveFile, loadFile, learner } = useLearnProgress();
   const words = useWords();
+  const oneColumn = useOneColumn();
   const levelTexts = useLevelTexts();
   const projectTexts = useProjectTexts();
   const [fileNote, setFileNote] = useState<{ ok: boolean; text: string } | null>(null);
@@ -110,6 +112,13 @@ export function LearnMap() {
   // A project's level played last says Carry on in its project, not here (D4).
   const last = progress.last === undefined ? null : findLevel(progress.last);
   const begun = passed > 0 || (progress.last !== undefined && !(last && inAProject(last)));
+  // On a phone right under the title, on the page itself too: it was 300 px down, under the
+  // learners and the count, though it is what a child comes for (proposed 2026-12-26).
+  const startLink = current && (
+    <Link href={`/learn/${current}`} className="button button-primary" data-testid="learn-continue">
+      {begun ? words('learn.carryOn') : words('learn.start')}
+    </Link>
+  );
   return (
     <main className="learn-map" data-testid="learn-map">
       <header className="studio-bar">
@@ -117,23 +126,16 @@ export function LearnMap() {
         <LanguageMenu />
       </header>
       <div className="learn-map-body">
-        <section className="learn-intro">
+        <section className="learn-intro" data-columns={oneColumn ? 1 : 2}>
           <h2>{words('learn.title')}</h2>
+          {oneColumn && <div className="learn-go">{startLink}</div>}
           <p>{words('learn.intro')}</p>
           <LanguageNote />
           <LearnersPicker />
           <p className="field-hint" data-testid="learn-count">
             {words('learn.count', { passed, total: LEVELS.length })}
           </p>
-          {current && (
-            <Link
-              href={`/learn/${current}`}
-              className="button button-primary"
-              data-testid="learn-continue"
-            >
-              {begun ? words('learn.carryOn') : words('learn.start')}
-            </Link>
-          )}
+          {!oneColumn && startLink}
           <div className="learn-progress-file">
             <button
               type="button"

@@ -3,6 +3,7 @@
 headless Chromium that says it is Chrome on Android, 390x844, touch, in Thai:
 
 - the pages' menu closes when a page is chosen in it, and nothing covers the new page;
+- on the Learn map Start, and once a level was run Carry on, is right under the title;
 - in Learn level 1-1 a swipe up that starts on the 3D view scrolls the page, one that starts
   sideways turns the view, and two fingers zoom it;
 - the one-time tip about the blocks waits until the blocks are in the window;
@@ -153,6 +154,31 @@ def menu(page):
     shot(page, "menu-chosen")
     check("choosing the Docs closes the menu", not page.eval("document.querySelector('.studio-nav-menu').open"))
     check("nothing covers the Docs' search box", in_window(page, T("docs-search")))
+
+
+def learn_map(page):
+    for width, height in ((360, 740), (390, 844)):
+        phone(page, width, height)
+        for button, stored in (("เริ่ม", None), ("เล่นต่อ", {"last": "moves-2", "levels": {"moves-1": {"passed": True, "stars": 3, "blocks": 1}}})):
+            page.go(BASE + "/learn")
+            page.eval("localStorage.clear()")
+            if stored:
+                page.eval(f"localStorage.setItem('{KEY}', {json.dumps(json.dumps(stored))})")
+            page.go(BASE + "/learn")
+            page.until(f"!!{T('learn-continue')} && !document.documentElement.hasAttribute('data-words-wait')", 30)
+            page.wait(0.5)
+            words = page.eval(f"{T('learn-continue')}.textContent.trim()")
+            gap = page.eval(f"{T('learn-continue')}.getBoundingClientRect().top - document.querySelector('.learn-intro h2').getBoundingClientRect().bottom")
+            box = page.rect(T("learn-continue"))
+            order = in_order(page, ["learn-continue", "learners", "learn-count", "learn-save-progress"])
+            check(f"the Learn map at {width} px: {words} is right under the title, before the rest",
+                  words.startswith(button) and 0 <= gap <= 20 and box[3] >= 44 and in_window(page, T("learn-continue")) and order == [], [words, gap, box, order])
+            check(f"and nothing there is wider than the phone ({words})", page.eval("document.documentElement.scrollWidth <= innerWidth"))
+            shot(page, f"map-{width}-{'carry-on' if stored else 'start'}")
+    phone(page, 1180, 820)
+    page.wait(0.5)
+    order = in_order(page, ["learners", "learn-count", "learn-continue", "learn-save-progress"])
+    check("the Learn map in a wide window: the button is where it was", order == [], order)
 
 
 def level(page):
@@ -418,7 +444,7 @@ def main():
     try:
         page = dp.open_page(port)
         errors = []
-        for part in (menu, level, failed, column, recording, wide):
+        for part in (menu, learn_map, level, failed, column, recording, wide):
             # A fresh tab for each: after long touches headless Chromium sometimes drops the next.
             phone(page)
             try:

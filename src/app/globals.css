@@ -6947,6 +6947,26 @@ dialog.blocklyDialog {
   margin: 0 0 0.6rem;
 }
 
+/*
+ * On a phone, Start (or Carry on) right under the title (LearnMap). Its room is there before the
+ * learner's progress is read, and before the page wakes up as one column, so nothing moves.
+ */
+@media (max-width: 899px) {
+  .learn-go {
+    min-height: 3rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .learn-go .button {
+    padding: 0.65rem 1.6rem;
+    font-size: 1.1rem;
+  }
+
+  .learn-intro:not([data-columns='1']) h2 {
+    margin-bottom: 4rem;
+  }
+}
+
 .learn-unit-row {
   padding: 0.8rem 1rem;
   background: var(--surface);
