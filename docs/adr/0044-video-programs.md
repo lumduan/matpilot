@@ -83,7 +83,8 @@ films no project has. Each has one of the two, never both.
 **D6. Where the other pages lead here.**
 
 - a) nowhere until an episode is out; then "Videos" beside Learn in the top bar, one line on the home
-  page, and the address in the sitemap; until then the page also asks not to be indexed;
+  page, the address in the sitemap, and Videos among the pages a made level's guide may link to;
+  until then the page also asks not to be indexed;
 - b) a link from the first day, to a page that says "coming";
 - c) no link in the top bar, only from the home page and the videos' descriptions: the bar keeps its
   five names.
