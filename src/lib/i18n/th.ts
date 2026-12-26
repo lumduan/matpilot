@@ -3263,4 +3263,11 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'check.cameAndLeft': 'หุ่นมาถึง{zone}ตอน {at} แต่ไม่ได้อยู่ต่อ: ต้องหยุดนิ่งอยู่ตรงนั้นตลอด {n} วินาทีสุดท้าย',
   'check.settledTooLate': 'หุ่นมาหยุดนิ่งใน{zone}ช้าไป ตอน {at}: ต้องหยุดนิ่งอยู่ตรงนั้นตลอด {n} วินาทีสุดท้าย',
   // --- end of "Too hot! Too cold!" ---
+  // --- Lists (ADR 0041): why a list block stopped the program ---
+  'lists.noItem': 'ไม่มีอันที่ {place}: รายการนี้มี {n} อัน',
+  'lists.noItemEmpty': 'ไม่มีอันที่ {place}: รายการนี้ยังว่างอยู่',
+  'lists.nothingToTake': 'ไม่มีอะไรให้หยิบออก: รายการนี้ว่างอยู่',
+  'lists.full': 'รายการเต็มแล้ว: ใส่ได้ไม่เกิน {n} อัน',
+  'lists.stopped': 'โปรแกรมหยุดแล้ว {why}',
+  // --- end of the lists ---
 };

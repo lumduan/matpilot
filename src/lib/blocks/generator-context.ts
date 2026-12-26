@@ -8,6 +8,7 @@ import * as Blockly from 'blockly/core';
 import { Order, pythonGenerator } from 'blockly/python';
 import { LINE_NAMES } from '../robots/line-program';
 import { WALL_NAMES } from '../robots/wall-program';
+import { LISTS } from './names';
 import { PORTS, type PortName } from './pybricks';
 import { SETUP_MODULE } from './tabs';
 
@@ -115,6 +116,7 @@ export const SIMPLE_RESERVED: readonly string[] = [
   ...Object.values(RADIO),
   'BLERadio',
   ...Object.values(NAV),
+  ...Object.values(LISTS),
   'XboxController',
   'drive_with_controller',
   'run_motor_with_controller',
@@ -244,6 +246,8 @@ export interface Needs {
   wall: boolean;
   /** The message blocks use the hub's radio (./messages.ts): Config and Setup make it. */
   radio: boolean;
+  /** Something is added to a list, so Config says how much one holds (./lists.ts). */
+  lists: boolean;
   /**
    * The "Where am I" blocks (./navigator.ts, ADR 0027), by block id: the start blocks, and every
    * navigator block. With any, the navigator runs beside the program (Config, Setup, run_task).
@@ -294,6 +298,7 @@ export function beginNeeds(knownMoves: FunctionMoves | null = null): Needs {
     lineUp: false,
     wall: false,
     radio: false,
+    lists: false,
     navigator: { starts: [], blocks: [] },
     blockProblems: [],
     blockWarnings: [],
@@ -464,6 +469,11 @@ export function radioName(): string {
   need('pybricks.messaging', 'BLERadio');
   if (needs) needs.radio = true;
   return RADIO.radio;
+}
+
+/** Something is added to a list: Config says the most a list holds (./lists.ts). */
+export function needListMax(): void {
+  if (needs) needs.lists = true;
 }
 
 export function timerName(): string {

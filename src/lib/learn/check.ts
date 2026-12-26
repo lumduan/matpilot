@@ -13,6 +13,7 @@ import { say, sayAll, type Said } from './said';
 import type { Zone } from './scene';
 import { cleanCount, cleaningOf } from './tiles';
 import { blockText } from '../blocks/language';
+import { listStopped } from '../blocks/list-mistakes';
 
 /** The robot's outline in the ROBOT frame (../robots/shape.ts footprint), mm. */
 export interface Outline {
@@ -330,7 +331,9 @@ function endSaid(result: SimResult, seconds: number): Said | null {
   if (end.reason === 'finished') return null;
   if (end.reason === 'time') return { key: 'check.timeUp', values: { seconds } };
   if (end.reason === 'unsupported') return { key: 'check.unsupported', values: { what: end.what } };
-  if (end.reason === 'error') return { key: 'check.error', values: { message: end.message } };
+  if (end.reason === 'error') {
+    return listStopped(end.message) ?? { key: 'check.error', values: { message: end.message } };
+  }
   return { key: 'check.busy' };
 }
 

@@ -73,6 +73,7 @@ import {
 import { LanguageMenu } from '@/components/LanguageMenu';
 import { Say } from '@/components/Say';
 import { useLocale, useWords } from '@/hooks/useLocale';
+import { listStoppedWords } from '@/lib/blocks/list-mistakes';
 import type { WordKey, Words } from '@/lib/i18n/words';
 import { useLabelTexts, useLevelTexts } from '@/hooks/useLevelTexts';
 import { shownLevel } from '@/lib/learn/texts';
@@ -167,7 +168,7 @@ function endWords(end: SimEnd, words: Words): string {
     case 'time':
       return words('steps.timeUp');
     case 'error':
-      return words('steps.error', { message: end.message });
+      return listStoppedWords(end.message, words) ?? words('steps.error', { message: end.message });
     case 'unsupported':
       return words('steps.unsupported', { what: end.what });
     case 'busy':

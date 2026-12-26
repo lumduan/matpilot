@@ -150,10 +150,10 @@ function shownName(source: SceneSource, field: string): string | null {
 }
 
 /** A variable's name (its field gives the name, ../card.ts), or null when there is none. */
-const nameOf = (name: string | null) => (name && name.trim() !== '' ? name : null);
+export const nameOf = (name: string | null) => (name && name.trim() !== '' ? name : null);
 
 /** An input's word or number, as typed into it; null when it holds something else. */
-function typed(source: SceneSource, input: string): string | null {
+export function typed(source: SceneSource, input: string): string | null {
   const text = source.text?.(input) ?? null;
   if (text !== null) return text;
   const number = source.number(input);
@@ -298,7 +298,7 @@ function pick(source: SceneSource): DataScene | null {
 // ---------------------------------------------------------------------------------------------
 
 /** Parts of the loop, as [from, to] fractions of it. */
-type Span = readonly [number, number];
+export type Span = readonly [number, number];
 
 const EDGE = 0.006;
 
@@ -307,7 +307,7 @@ const EDGE = 0.006;
  * reaches 1 leaves it `on` in the last frame, which is what a device that asks for less motion
  * shows.
  */
-function toggle(
+export function toggle(
   spans: readonly Span[],
   property: string,
   on: string | number,
@@ -333,19 +333,19 @@ function toggle(
 }
 
 /** Shown during the spans only. */
-const onOff = (spans: readonly Span[]) => toggle(spans, 'opacity', 1, 0);
+export const onOff = (spans: readonly Span[]) => toggle(spans, 'opacity', 1, 0);
 
 /** A CSS position in the picture's units. */
-const at = (x: number, y: number, scale = 1) =>
+export const at = (x: number, y: number, scale = 1) =>
   `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)` + (scale === 1 ? '' : ` scale(${scale})`);
 
 /** Sets CSS properties through the CSSOM (the page's CSP allows no style attributes). */
-function paint<T extends SVGElement>(node: T, style: Readonly<Record<string, string>>): T {
+export function paint<T extends SVGElement>(node: T, style: Readonly<Record<string, string>>): T {
   for (const [name, value] of Object.entries(style)) node.style.setProperty(name, value);
   return node;
 }
 
-const outline = (colour = 'var(--text)', width = 1.4) => ({
+export const outline = (colour = 'var(--text)', width = 1.4) => ({
   stroke: colour,
   'stroke-width': String(width),
   'stroke-linejoin': 'round',
@@ -357,7 +357,7 @@ const CHAR = 0.6;
 const widthOf = (text: string, size: number) => [...text].length * size * CHAR;
 
 /** Words fitted into `width`: smaller, then cut short with "…", never below `smallest`. */
-function fitted(text: string, width: number, size: number, smallest = 8) {
+export function fitted(text: string, width: number, size: number, smallest = 8) {
   let fit = size;
   while (fit > smallest && widthOf(text, fit) > width) fit -= 1;
   if (widthOf(text, fit) <= width) return { text, size: fit };
@@ -366,7 +366,7 @@ function fitted(text: string, width: number, size: number, smallest = 8) {
 }
 
 /** Words or a number, their middle at (x, y). */
-function write(
+export function write(
   text: string,
   x: number,
   y: number,
@@ -422,7 +422,7 @@ const placed = (node: SVGElement, x: number, y: number, scale = 1) =>
   el('g', { transform: `translate(${x} ${y})${scale === 1 ? '' : ` scale(${scale})`}` }, node);
 
 /** A node that moves: put at its first place now, moved by `play`. */
-function mover(node: SVGElement, x: number, y: number): SVGGElement {
+export function mover(node: SVGElement, x: number, y: number): SVGGElement {
   const holder = el('g', {}, node);
   holder.style.transform = at(x, y);
   return holder;

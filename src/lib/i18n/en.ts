@@ -3503,6 +3503,13 @@ export const EN = {
   'check.settledTooLate':
     'The robot settled in the {zone} too late, after {at}: it must stand still there for the last {n} s.',
   // --- end of "Too hot! Too cold!" ---
+  // --- Lists (ADR 0041): why a list block stopped the program ---
+  'lists.noItem': 'There is no item {place}: the list has {n}.',
+  'lists.noItemEmpty': 'There is no item {place}: the list is empty.',
+  'lists.nothingToTake': 'There is nothing to take out: the list is empty.',
+  'lists.full': 'The list is full: it holds {n} at most.',
+  'lists.stopped': 'The program stopped. {why}',
+  // --- end of the lists ---
 } as const;
 
 /** A key of the words' tables. */

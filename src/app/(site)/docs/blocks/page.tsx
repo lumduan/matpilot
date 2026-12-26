@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { BlocksBasics } from '@/components/docs/BlocksBasics';
 import { DocsNext } from '@/components/docs/DocsNav';
 import { Shot } from '@/components/docs/Shot';
+import { LIST_MAX } from '@/lib/blocks/list-mistakes';
 import { STALL_STRENGTH_DEFAULT } from '@/lib/blocks/pybricks';
 import { PROJECT_NAME } from '@/lib/project';
 import { DEFAULT_LINE, LINE_SEARCH_DEFAULT_MM } from '@/lib/robots/line-program';
@@ -11,7 +12,7 @@ import { WALL_PUSH_DEFAULT } from '@/lib/robots/wall-program';
 export const metadata: Metadata = {
   title: `Blocks – Docs – ${PROJECT_NAME}`,
   description:
-    'The Blocks page with pictures: the categories, Run, Upload and Stop, the picture fields, several motors at once, a motor that turns until something stops it, finding the robot’s place on a line, following a line with one colour sensor or two, lining up on a line, squaring up on a wall, if, else and switch, Python, tabs, Undo, Save and Load.',
+    'The Blocks page with pictures: the categories, Run, Upload and Stop, the picture fields, several motors at once, a motor that turns until something stops it, finding the robot’s place on a line, following a line with one colour sensor or two, lining up on a line, squaring up on a wall, if, else and switch, lists, Python, tabs, Undo, Save and Load.',
 };
 
 export default function BlocksDocs() {
@@ -479,6 +480,45 @@ export default function BlocksDocs() {
         <p className="doc-tip">
           Put a switch inside <strong>repeat forever</strong> so the robot keeps checking.
         </p>
+      </section>
+
+      <section className="doc-section" aria-labelledby="lists-title">
+        <h2 id="lists-title">Lists: many things in order</h2>
+        <p>
+          A variable keeps one thing. A <strong>list</strong> keeps many, in order: the turns of a
+          route, or the places you showed an arm by hand. Its blocks are in <strong>Lists</strong>.
+        </p>
+        <ul className="doc-notes">
+          <li>
+            <strong>add</strong> puts a thing at the end. The first one is item 1.
+          </li>
+          <li>
+            <strong>for each</strong> runs the blocks inside once for each thing, from the first to
+            the last. The variable on it, <code>item</code>, is that thing.
+          </li>
+          <li>
+            <strong>take out</strong> gives a thing, and the list is one shorter. Take out the first
+            for a queue, like people at a door. Take out the last to go back the way you came.
+          </li>
+          <li>
+            A list starts empty each time the program starts, and belongs to its tab. It holds{' '}
+            {LIST_MAX} things at most.
+          </li>
+          <li>
+            Asking for item 7 of a list of 3 stops the program, with every motor, and the page says
+            why.
+          </li>
+        </ul>
+        <Shot
+          name="blocks-lists"
+          alt="“add 90 to route”, “add -90 to route” and “add 90 to route”, then “for each item in route” with “move forward 100 mm” and “turn item” inside, and its Python: three list_add lines and for item in list(route)."
+          caption="A route is a list of turns: the robot drives 100 mm and turns, once for each."
+          marks={[
+            { at: 'add', label: 'Each “add” puts a turn at the end.' },
+            { at: 'each', label: 'The blocks inside run three times, with one turn each time.' },
+            { at: 'python', label: 'The same loop in Python.' },
+          ]}
+        />
       </section>
 
       <section className="doc-section" aria-labelledby="python-title">

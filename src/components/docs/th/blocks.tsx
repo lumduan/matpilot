@@ -1,8 +1,9 @@
-// from: src/app/(site)/docs/blocks/page.tsx b9a4d7db4d9d
+// from: src/app/(site)/docs/blocks/page.tsx d91640c2f1a9
 
 import Link from 'next/link';
 import { DocsNext } from '../DocsNav';
 import { Shot } from '../Shot';
+import { LIST_MAX } from '@/lib/blocks/list-mistakes';
 import { STALL_STRENGTH_DEFAULT } from '@/lib/blocks/pybricks';
 import { DEFAULT_LINE, LINE_SEARCH_DEFAULT_MM } from '@/lib/robots/line-program';
 import { WALL_PUSH_DEFAULT } from '@/lib/robots/wall-program';
@@ -503,6 +504,45 @@ export default function BlocksDocsTh() {
           </Bw>{' '}
           ไว้ใน <Bk en="repeat forever">ทำซ้ำตลอดไป</Bk> หุ่นจะได้ตรวจไปเรื่อย ๆ
         </p>
+      </section>
+
+      <section className="doc-section" aria-labelledby="lists-title">
+        <h2 id="lists-title">รายการ: ของหลายอันตามลำดับ</h2>
+        <p>
+          ตัวแปรเก็บของได้อันเดียว รายการเก็บได้หลายอันตามลำดับ เช่น การเลี้ยวทั้งหมดของเส้นทาง
+          หรือตำแหน่งที่คุณจับแขนหุ่นไปวางให้ดู บล็อกของมันอยู่ในหมวด <Bk en="Lists">รายการ</Bk>
+        </p>
+        <ul className="doc-notes">
+          <li>
+            <Bk en="add">เพิ่ม</Bk> ใส่ของต่อท้าย อันแรกคืออันที่ 1
+          </li>
+          <li>
+            <Bk en="for each">ทำกับ … ทุกอัน</Bk> ทำบล็อกข้างในหนึ่งครั้งต่อของหนึ่งอัน ตั้งแต่อันแรกถึงอันสุดท้าย
+            ตัวแปรบนบล็อก <code>item</code> คือของอันนั้น
+          </li>
+          <li>
+            <Bk en="take out">หยิบ</Bk> ให้ของหนึ่งอัน แล้วรายการก็สั้นลงหนึ่งอัน หยิบอันแรกเมื่อเป็นคิว
+            เหมือนคนต่อแถวหน้าประตู หยิบอันสุดท้ายเมื่อจะกลับทางเดิม
+          </li>
+          <li>รายการเริ่มว่างทุกครั้งที่โปรแกรมเริ่ม และเป็นของแท็บนั้นเท่านั้น เก็บได้มากที่สุด {LIST_MAX} อัน</li>
+          <li>ถ้าขออันที่ 7 จากรายการที่มี 3 อัน โปรแกรมจะหยุด มอเตอร์ทุกตัวหยุด และหน้านี้จะบอกว่าเพราะอะไร</li>
+        </ul>
+        <Shot
+          name="blocks-lists"
+          alt={byBlocks(
+            'add ใส่ 90, -90 และ 90 ใน route แล้ว for each item in route ที่มี move forward 100 mm กับ turn item อยู่ข้างใน และ Python ของมัน: list_add สามบรรทัด กับ for item in list(route)',
+            'เพิ่ม 90, -90 และ 90 ใน route แล้ว ทำกับ item ทุกอันใน route ที่มี เคลื่อนที่ เดินหน้า 100 mm กับ เลี้ยว item อยู่ข้างใน และ Python ของมัน: list_add สามบรรทัด กับ for item in list(route)',
+          )}
+          caption="เส้นทางคือรายการของการเลี้ยว: หุ่นเดินหน้า 100 mm แล้วเลี้ยว หนึ่งครั้งต่อหนึ่งอัน"
+          marks={[
+            {
+              at: 'add',
+              label: byBlocks('add แต่ละบล็อกใส่การเลี้ยวต่อท้าย', 'เพิ่ม แต่ละบล็อกใส่การเลี้ยวต่อท้าย'),
+            },
+            { at: 'each', label: 'บล็อกข้างในทำงานสามรอบ รอบละหนึ่งการเลี้ยว' },
+            { at: 'python', label: 'ลูปเดียวกันใน Python' },
+          ]}
+        />
       </section>
 
       <section className="doc-section" aria-labelledby="python-title">

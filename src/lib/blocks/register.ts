@@ -22,6 +22,7 @@ import { registerSwitchBlock } from './switch';
 import { registerTasksBlock } from './tasks';
 import { MESSAGE_BLOCK_DEFINITIONS } from './messages';
 import { NAV_BLOCK_DEFINITIONS } from './navigator';
+import { LIST_BLOCK_DEFINITIONS } from './lists';
 import { WHEN_BLOCK_DEFINITIONS } from './events';
 import { upgradeWorkspace } from './upgrade';
 
@@ -32,6 +33,7 @@ export const JSON_BLOCK_DEFINITIONS: readonly BlockJson[] = [
   ...CONTROLLER_BLOCK_DEFINITIONS,
   ...MESSAGE_BLOCK_DEFINITIONS,
   ...NAV_BLOCK_DEFINITIONS,
+  ...LIST_BLOCK_DEFINITIONS,
   ...WHEN_BLOCK_DEFINITIONS,
 ];
 

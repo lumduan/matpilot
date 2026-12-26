@@ -21,7 +21,9 @@ import {
 } from '../functions';
 import { WHEN_BLOCK } from '../events';
 import { generateTabs, rule, type GenerateOptions } from '../generator';
+import { isList } from '../lists';
 import { motorCount, moreMotorsMark } from '../more-motors';
+import { LISTS, LIST_VARIABLE_TYPE } from '../names';
 import { isDeviceType, type DeviceType } from '../pybricks';
 import { registerBlocks } from '../register';
 import { SHARED_VARIABLE_TYPE } from '../shared';
@@ -38,7 +40,15 @@ import {
   type ReaderContext,
 } from './reader';
 import type { BlockState } from './shadows';
-import { Source, isAsyncDef, parsePython, parts, statements, type PythonProblem } from './syntax';
+import {
+  Source,
+  asCall,
+  isAsyncDef,
+  parsePython,
+  parts,
+  statements,
+  type PythonProblem,
+} from './syntax';
 import type { ProgramNames } from './vocabulary';
 
 export type { PythonProblem } from './syntax';
@@ -144,7 +154,7 @@ export function pythonForEditing(
   };
 }
 
-/** The names the tab's Python may use: its variables, shared ones, devices, functions, tabs. */
+/** The names the tab's Python may use: its variables and lists, shared ones, devices, functions, tabs. */
 export function programNames(tabs: readonly ProgramTab[], tab: ProgramTab): ProgramNames {
   const main = tabs[0]!;
   const shared: string[] = [];
@@ -152,10 +162,12 @@ export function programNames(tabs: readonly ProgramTab[], tab: ProgramTab): Prog
     if (variable.getType() === SHARED_VARIABLE_TYPE) shared.push(name);
   }
   const variables: string[] = [];
+  const lists: string[] = [];
   const devices: { name: string; type: DeviceType }[] = [];
   for (const [name, variable] of pythonNames(tab.workspace)) {
     const type = variable.getType();
     if (isDeviceType(type)) devices.push({ name, type });
+    else if (isList(variable)) lists.push(name);
     else if (type === '') variables.push(name);
   }
   const functions: { name: string; inputs: string[]; tab: string | null }[] = [];
@@ -169,7 +181,7 @@ export function programNames(tabs: readonly ProgramTab[], tab: ProgramTab): Prog
       modules.add(info.tab.name);
     }
   }
-  return { variables, shared, devices, functions, tabs: [...modules] };
+  return { variables, lists, shared, devices, functions, tabs: [...modules] };
 }
 
 export interface PythonRead {
@@ -241,7 +253,7 @@ function editableComments(
   return out;
 }
 
-/** Names assigned anywhere in these statements (`x = ...`, `x += ...`). */
+/** Names assigned anywhere in these statements (`x = ...`, `x += ...`, `for x in ...`). */
 function assignedNames(source: Source, nodes: readonly SyntaxNode[]): Set<string> {
   const out = new Set<string>();
   for (const node of nodes) {
@@ -250,6 +262,26 @@ function assignedNames(source: Source, nodes: readonly SyntaxNode[]): Set<string
       if (cursor.name === 'AssignStatement' || cursor.name === 'UpdateStatement') {
         const target = cursor.node.firstChild;
         if (target?.name === 'VariableName') out.add(source.of(target));
+      } else if (cursor.name === 'ForStatement') {
+        const target = parts(cursor.node)[1];
+        if (target?.name === 'VariableName') out.add(source.of(target));
+      }
+    } while (cursor.next() && cursor.from < node.to);
+  }
+  return out;
+}
+
+/** Names something is added to anywhere in these statements (`list_add(x, ...)`): lists. */
+function addedNames(source: Source, nodes: readonly SyntaxNode[]): Set<string> {
+  const out = new Set<string>();
+  for (const node of nodes) {
+    const cursor = node.cursor();
+    do {
+      if (cursor.name !== 'CallExpression') continue;
+      const call = asCall(source, cursor.node);
+      const first = call?.args.positional[0];
+      if (first?.name === 'VariableName' && source.dotted(call!.callee)?.join('.') === LISTS.add) {
+        out.add(source.of(first));
       }
     } while (cursor.next() && cursor.from < node.to);
   }
@@ -369,9 +401,11 @@ export function readTabPython(
   const tabNames = pythonNames(tab.workspace);
   const devices = new Map<string, { id: string; type: DeviceType }>();
   const variables = new Map<string, string>();
+  const lists = new Map<string, string>();
   for (const [name, variable] of tabNames) {
     const type = variable.getType();
     if (isDeviceType(type)) devices.set(name, { id: variable.getId(), type });
+    else if (isList(variable)) lists.set(name, variable.getId());
     else if (type === '') variables.set(name, variable.getId());
   }
 
@@ -490,12 +524,14 @@ export function readTabPython(
     source,
     devices,
     variables,
+    lists,
     shared,
     ownFunctions,
     otherFunctions,
     mainFunctions: isMain ? new Set() : mainFunctions,
     isReserved: (name) => reserved.has(name) || isReservedName(name),
     assigned: assignedNames(source, [...definitions, ...program]),
+    added: addedNames(source, [...definitions, ...program, ...whenDefs]),
     signatures: signatures(tab.workspace),
     comments: editableComments(tree, source, [
       spans.get(FUNCTIONS),
@@ -636,6 +672,7 @@ export function readTabPython(
   const variablesState: VariableState[] = [
     ...(old.variables ?? []),
     ...[...reader.newVariables].map(([name, id]) => ({ name, id, type: '' })),
+    ...[...reader.newLists].map(([name, id]) => ({ name, id, type: LIST_VARIABLE_TYPE })),
   ];
   const state = {
     ...old,

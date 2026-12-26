@@ -22,6 +22,16 @@ export const PICTURES = {
       block: [27.1, 79.5],
     },
   },
+  'blocks-lists': {
+    file: 'blocks-lists.webp',
+    width: 1137,
+    height: 330,
+    marks: {
+      add: [19.2, 36.5],
+      each: [25.3, 74.6],
+      python: [91.5, 72.0],
+    },
+  },
   'blocks-page': {
     file: 'blocks-page.webp',
     width: 1280,
