@@ -6,9 +6,11 @@ site, in headless Chromium:
   and then asks a list for an item it does not have. The run's small hub shows its lights, clear of
   the Try again sign and of the view's words; the result says why and names the block, on a phone
   between Run and the blocks, with Watch how to pass open below them; its loudspeaker reads the reason and what to try, never the block's words or Python's,
-  and is silent at the next Run (a made speech engine, fake_speech.js);
+  and is silent at the next Run (a made speech engine, fake_speech.js); with the Python shown, the
+  lines of the block that stopped are marked in it;
 - the Blocks page: a list, "light column … row …" with a list's item and Thai letters go through a
-  link into a fresh browser and make the same Python;
+  link into a fresh browser and make the same Python; a list block and a light by number mark their
+  own lines, a pressed line selects its block, and a line of the lists' helpers is no block's;
 - a video's program nobody changed, then a shared link, then a video's program again: a child's
   work is asked about, and no question comes twice at once;
 - on a phone, Share is with Load and Save, and nothing scrolls sideways.
@@ -24,6 +26,7 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "docs-pictures"))
+import block_python as lines  # noqa: E402  (its helpers; its main() is not called)
 import docs_pictures as dp  # noqa: E402
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3399"
@@ -121,6 +124,15 @@ def level(page, width, height, locale):
         check(f"{where}: the robot, Run, why it stopped, the blocks, then Watch how to pass", order == sorted(order), order)
         far = order[3] - order[1]
         print(f"     from Run to the blocks: {round(far)} px (the window is {height})", flush=True)
+    page.eval(f"{T('learn-python')}.click()")
+    page.until(f"!!{T('python-code')}", 30)
+    page.wait(1)
+    marked = page.eval(lines.MARKED)
+    check(f"{where}: in the Python, the lines of the block that stopped are marked",
+          marked and [each.strip() for each in marked["text"]] == ["light_at(list_item(my_list, 7), 3, 100)"], marked)
+    shot(page, f"level-python-{width}-{locale}")
+    page.eval(f"{T('learn-python')}.click()")
+    page.wait(0.3)
     page.eval(f"{T('read-result')}.scrollIntoView({{ block: 'center', behavior: 'instant' }})")
     page.wait(0.3)
     shot(page, f"level-why-{width}-{locale}")
@@ -149,14 +161,31 @@ def blocks_ready(page):
     page.wait(1.2)
 
 
+def whose(page):
+    """Which lines are whose, for the blocks made apart from it: a list's and a light by number."""
+    if not page.eval(f"!!{T('python-code')}"):
+        page.click(T("toggle-python"))
+        page.until(f"!!{T('python-code')}", 30)
+        page.wait(0.8)
+    lines.press(page, *lines.on_block(page, "t-light"))
+    lines.expect_marked(page, "Blocks: a light by number", ["light_at(list_item(my_list, 2), 3, 100)"])
+    shot(page, "blocks-python")
+    lines.press(page, *lines.on_line(page, lines.line_of(page, "list_add(my_list, 3)")))
+    check("Blocks: the line of a list selects its block", page.eval(lines.SELECTED) == "t-add", page.eval(lines.SELECTED))
+    lines.press(page, *lines.on_line(page, lines.line_of(page, "def list_item")))
+    lines.expect_marked(page, "Blocks: a line of the lists' helpers is no block's, so the list's", ["list_add(my_list, 3)"])
+
+
 def share(page):
     size(page, 1280, 800)
-    saved = {"tabs": [{"id": "main", "name": "main", "workspace": workspace(add(1), add(3), light(item(2)), WRITE)}], "active": "main"}
+    saved = {"tabs": [{"id": "main", "name": "main", "workspace": workspace(
+        add(1), {**add(3), "id": "t-add"}, {**light(item(2)), "id": "t-light"}, WRITE)}], "active": "main"}
     clear(page, "en", **{"matpilot.blocks.tabs.v2": json.dumps(saved)})
     page.go(f"{BASE}/blocks")
     blocks_ready(page)
     before = python_of(page)
     check("Blocks: a list and a light by number make their Python", before and "light_at(list_item(my_list, 2), 3, 100)" in before[0], before)
+    whose(page)
     page.click(T("share"))
     page.until(f"!!{T('share-dialog')} && !{T('share-copy')}.disabled", 30)
     page.wait(0.3)
@@ -230,6 +259,7 @@ def main():
     finally:
         dp.stop_browser(browser)
         shutil.rmtree(profile, ignore_errors=True)
+    results.extend(lines.results)
     failed = [name for name, ok, _ in results if not ok]
     print(f"{len(results) - len(failed)} of {len(results)} passed (pictures in {SHOTS})")
     sys.exit(1 if failed else 0)
