@@ -1723,6 +1723,11 @@ code {
   border-top: 1px solid var(--border);
 }
 
+/* Why it stopped is read whole: the picture, the reason, the block and what to try. */
+.studio-problems:has(.why-stopped) {
+  max-height: min(17rem, 45vh);
+}
+
 .studio-problems .notice {
   margin-top: 0.4rem;
   padding: 0.4rem 0.75rem;
@@ -2815,6 +2820,76 @@ code {
 
 .notice code {
   word-break: break-word;
+}
+
+/* Why a program stopped: a picture, the reason, the block, one thing to try, and small below it
+   Python's own words (src/components/WhyStopped.tsx). */
+.why-stopped {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.25rem 0.8rem;
+  align-items: start;
+}
+
+.learn-result .why-stopped + ul {
+  margin-top: 0.6rem;
+}
+
+.why-picture {
+  width: 3.5rem;
+  height: 2.5rem;
+  margin-top: 0.1rem;
+}
+
+.why-stopped .why-words > p {
+  margin: 0 0 0.3rem;
+}
+
+.why-stopped .why-words > p:last-child {
+  margin-bottom: 0;
+}
+
+.why-reason {
+  font-weight: 700;
+}
+
+/* The block it stopped at, as a thing to press. */
+.why-block {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.15rem 0.55rem;
+  border: 1.5px solid currentColor;
+  border-radius: 0.45rem;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+button.why-block {
+  min-height: 2.25rem;
+  cursor: pointer;
+}
+
+button.why-block:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+button.why-block:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.why-hint {
+  font-size: 0.9rem;
+}
+
+.why-stopped .why-technical {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
 }
 
 /* Hub details */
