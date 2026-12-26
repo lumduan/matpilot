@@ -106,7 +106,8 @@ export type OpenResult =
   | {
       readonly ok: true;
       readonly file: ProgramFile;
-      /** As `meta` is now. */ readonly meta: ProgramMeta;
+      /** What the editor's `meta` is from now on. */
+      readonly meta: ProgramMeta;
     }
   | Refusal;
 
