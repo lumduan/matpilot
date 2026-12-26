@@ -4,8 +4,8 @@ site, in headless Chromium:
 
 - a Learn level, on a phone in Thai and in a wide window in English: a program that lights the hub
   and then asks a list for an item it does not have. The run's small hub shows its lights, clear of
-  the Try again sign and of the view's words; the result says why and names the block, under Run on
-  a phone; its loudspeaker reads the reason and what to try, never the block's words or Python's,
+  the Try again sign and of the view's words; the result says why and names the block, on a phone
+  between Run and the blocks, with Watch how to pass open below them; its loudspeaker reads the reason and what to try, never the block's words or Python's,
   and is silent at the next Run (a made speech engine, fake_speech.js);
 - the Blocks page: a list, "light column … row …" with a list's item and Thai letters go through a
   link into a fresh browser and make the same Python;
@@ -115,10 +115,10 @@ def level(page, width, height, locale):
     check(f"{where}: nothing scrolls sideways", not seen["sideways"])
     words = page.eval(f"{T('learn-stopped')}.innerText")
     check(f"{where}: the result says why, and what to try", all(each in words for each in SAYS[locale]), words)
-    order = page.eval(f"""(() => {{ const at = {json.dumps(['mat-3d', 'learn-run', 'learn-result', 'learn-workspace'])}
+    order = page.eval(f"""(() => {{ const at = {json.dumps(['mat-3d', 'learn-run', 'learn-result', 'learn-workspace', 'learn-watch'])}
       .map(id => document.querySelector(`[data-testid="${{id}}"]`).getBoundingClientRect().top); return at; }})()""")
     if width < 700:
-        check(f"{where}: the robot, Run, why it stopped, then the blocks", order == sorted(order), order)
+        check(f"{where}: the robot, Run, why it stopped, the blocks, then Watch how to pass", order == sorted(order), order)
         far = order[3] - order[1]
         print(f"     from Run to the blocks: {round(far)} px (the window is {height})", flush=True)
     page.eval(f"{T('read-result')}.scrollIntoView({{ block: 'center', behavior: 'instant' }})")

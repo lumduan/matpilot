@@ -784,13 +784,18 @@ export function LevelPlayer({
     if (showsHowToPass(level)) update((was) => withWatch(was, level.id, 'open'));
   }, [done, run.finished, verdict, passed, update, level]);
   // In one column a run opens it under Run and what the run was, where the child is looking; its
-  // button opens it where the button is, below the blocks.
+  // button opens it where the button is, below the blocks. After a run that an error stopped it
+  // opens there too: that run's panel names the block to mend, and the blocks come next to it.
   const failedRun = done && run.finished && verdict && !passed ? done : null;
   const [watchPlace, setWatchPlace] = useState<{ run: object | null; underRun: boolean }>({
     run: null,
     underRun: false,
   });
-  if (failedRun && watchPlace.run !== failedRun) setWatchPlace({ run: failedRun, underRun: true });
+  if (failedRun && watchPlace.run !== failedRun) {
+    const { runs } = failedRun;
+    const byError = runs.some((each) => errorStops(level, runs, each).length > 0);
+    setWatchPlace({ run: failedRun, underRun: !byError });
+  }
   const setWatch = useCallback(
     (open: boolean) => {
       setWatchPlace((was) => ({ ...was, underRun: false }));
