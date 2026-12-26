@@ -8,6 +8,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import type { PassRunState } from '@/hooks/useWatchToPass';
+import { IDLE_LIGHTS } from '@/lib/hub/lights';
 import { ALL_LEVELS } from '@/lib/learn/projects';
 import type { BlockState } from '@/lib/learn/program';
 import { passRun, showsHowToPass } from '@/lib/learn/watch';
@@ -36,6 +37,12 @@ const RESULT: SimResult = {
   wallContacts: [],
   physics: null,
   programDrive: null,
+  // Its hub is lit: a picture over the view, with nothing to say (../HubFace.tsx).
+  hub: {
+    lights: [{ t: 0, lights: IDLE_LIGHTS }],
+    button: [{ t: 0, turns: [{ colour: 'GREEN', ms: 0 }] }],
+    endedAt: 0,
+  },
 };
 
 /** Every block type of a program, however deep. */
@@ -94,6 +101,7 @@ describe('Watch how to pass, as drawn', () => {
         const html = draw({ status: 'ready', run: passRun(RESULT) }, level);
         expect(html, level.id).toContain('data-testid="learn-watch"');
         expect(html, level.id).toContain('<canvas');
+        expect(html, level.id).toContain('data-testid="hub-face"');
         // What it says and what a screen reader is told: its own words, nothing else.
         expect(said(html), level.id).toBe(SAYS[locale]);
         // Nor anywhere in the markup: no block, no Python.

@@ -1,6 +1,7 @@
 'use client';
 
 import { memo, useMemo, useRef, useState, type ReactNode } from 'react';
+import { HubFace, isPictureWords } from '@/components/HubFace';
 import { Icon } from '@/components/Icon';
 import { Say } from '@/components/Say';
 import { MotorSoundToggle } from '@/components/SoundMenu';
@@ -10,6 +11,7 @@ import type { MatRun, RunState } from '@/hooks/useMatRun';
 import type { WordKey, Words } from '@/lib/i18n/words';
 import type { RunReview } from '@/lib/sim/review';
 import type { Spread } from '@/lib/sim/spread';
+import { hubAt, isLastDisplay } from '@/lib/sim/hub-lights';
 import type { SimEnd } from '@/lib/sim/runner';
 import { isNavLine, navTrace } from '@/lib/sim/nav-trace';
 import { NavReport } from '@/components/NavReport';
@@ -632,7 +634,23 @@ const RunResult = memo(function RunResult({
             {shown.slice(0, LISTED).map((event, index) => (
               <li key={index} data-kind={event.kind}>
                 <span className="run-time">{secondsIn(words, event.t)}</span>{' '}
-                {event.kind === 'print' ? event.text : `${event.kind}: ${event.text}`}
+                {event.kind === 'print' ? event.text : `${event.kind}: `}
+                {state.result.hub && isLastDisplay(shown, index) ? (
+                  <>
+                    <HubFace
+                      at={hubAt(state.result.hub, event.t, true)}
+                      className="hub-face-line"
+                      lightsOnly
+                    />
+                    {isPictureWords(event.text) ? (
+                      <span className="visually-hidden">{event.text}</span>
+                    ) : (
+                      ` ${event.text}`
+                    )}
+                  </>
+                ) : (
+                  event.kind !== 'print' && event.text
+                )}
               </li>
             ))}
           </ol>

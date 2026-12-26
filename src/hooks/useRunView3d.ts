@@ -23,6 +23,7 @@ import { solidsOfMat, type Mat } from '@/lib/mats/mat';
 import type { RobotModel, RobotProfile } from '@/lib/robots/profile';
 import { footprint } from '@/lib/robots/shape';
 import type { Frame } from '@/lib/sim/engine';
+import { hubAt } from '@/lib/sim/hub-lights';
 import { ghostAt, navTrace } from '@/lib/sim/nav-trace';
 import type { SimResult } from '@/lib/sim/runner';
 import { wheelsAt } from '@/lib/sim/wheels';
@@ -189,6 +190,8 @@ export function useRunView3d(
   visited: readonly number[] | null = null,
   /** How finely it is drawn, when not as the page's own view is (a small view: Watch how to pass). */
   drawing?: Pick<RunViewSetup, 'pixelRatio' | 'shadowMapPx'>,
+  /** Going through the run step by step (ADR 0028): the program is still at work at every step. */
+  stepping = false,
 ) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const viewRef = useRef<RunView | null>(null);
@@ -293,11 +296,13 @@ export function useRunView3d(
     const view = viewRef.current;
     if (!view || !result) return;
     const pose = poseAt(result.frames, time);
+    const hubOf = (run: SimResult) => (run.hub ? hubAt(run.hub, time, stepping) : null);
     const others = partners.flatMap((partner) => {
       const at = poseAt(partner.frames, time);
       if (!at) return [];
       const parts = partsAt(partner.frames, time);
-      return [{ pose: at, parts, wheels: wheelsAt(partner.frames, time) }];
+      const wheels = wheelsAt(partner.frames, time);
+      return [{ pose: at, parts, wheels, hub: hubOf(partner) }];
     });
     const ghost = trace
       ? {
@@ -317,9 +322,10 @@ export function useRunView3d(
         ghost,
         [...flags, ...Array.from({ length: dustDrawn.current }, () => 1)],
         wheelsAt(result.frames, time),
+        hubOf(result),
       );
     }
-  }, [time, result, state, partners, trace, visited]);
+  }, [time, result, state, partners, trace, visited, stepping]);
 
   return { canvasRef, state };
 }

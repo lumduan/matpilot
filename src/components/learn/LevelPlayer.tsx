@@ -17,6 +17,7 @@ import { MatRun3d } from '@/components/mats/MatRun3d';
 import { RunTimeline } from './RunTimeline';
 import type { CameraView, Measured } from '@/lib/ldraw/view3d';
 import { BlockWordsButton } from '@/components/BlockWordsButton';
+import { HubFace, isPictureWords } from '@/components/HubFace';
 import { Icon, type IconName } from '@/components/Icon';
 import { StudioBrand } from '@/components/StudioNav';
 import { HistoryButtons } from '@/components/HistoryButtons';
@@ -58,6 +59,7 @@ import { playEffect } from '@/lib/sound/player';
 import { StepBar, StepValues, type StepValueRow } from './StepBar';
 import { TapeView } from './TapeView';
 import { TASKS_BLOCK } from '@/lib/blocks/names';
+import { hubAt } from '@/lib/sim/hub-lights';
 import type { SimEnd, SimResult } from '@/lib/sim/runner';
 import {
   momentAt,
@@ -218,8 +220,27 @@ function stepRows(
     });
     rows.push({ label: name, value: `${Math.round(angle)}°` });
   });
-  if (moment.light) rows.push({ label: words('learn2d.light'), value: hubWords(moment.light) });
-  if (moment.display) rows.push({ label: words('learn2d.display'), value: moment.display });
+  // Once the program has ended, the hub shows its own picture and the button is dark.
+  const ended = atEnd && result.hub?.endedAt != null;
+  const face = result.hub ? (
+    <HubFace at={hubAt(result.hub, timeMs, !atEnd)} className="hub-face-row" />
+  ) : null;
+  if (moment.light) {
+    rows.push({
+      label: words('learn2d.light'),
+      value: ended ? 'off' : hubWords(moment.light),
+      // One picture shows both; with nothing on the lights, it is here.
+      picture: moment.display ? null : face,
+    });
+  }
+  if (moment.display) {
+    rows.push({
+      label: words('learn2d.display'),
+      value: ended ? words('steps.ended') : moment.display,
+      picture: face,
+      wordsHidden: !ended && face !== null && isPictureWords(moment.display),
+    });
+  }
   if (moment.sound) rows.push({ label: words('learn2d.sound'), value: moment.sound });
   for (const reading of values.readings) {
     const key = `${reading.port}:${reading.kind}`;
@@ -1154,6 +1175,7 @@ export function LevelPlayer({
               picture={run.picture}
               time={run.time}
               visited={visited}
+              stepping={stepping !== null && stepping.index < stepping.steps.length}
               overlay={
                 verdict &&
                 done &&

@@ -80,9 +80,10 @@ export const passTrial = (level: Level): Trial => levelTrials(level)[0]!;
 
 /**
  * A run for playback only: the robot's pose, the pushed objects, the moving parts and the wheels,
- * frame by frame, and the objects the run moves. Everything else a run carries (what the program printed,
- * its steps, its tasks, its readings, its errors) is left out, so nothing of the program can
- * reach the panel.
+ * frame by frame, the objects the run moves, and which of the hub's lights are on (what the robot
+ * shows, never the block that lit them). Everything else a run carries (what the program printed, its
+ * steps, its tasks, its readings, its errors) is left out, so nothing of the program can reach the
+ * panel.
  */
 export function playbackOnly(result: SimResult): SimResult {
   const frames: Frame[] = result.frames.map((frame) => ({
@@ -107,6 +108,7 @@ export function playbackOnly(result: SimResult): SimResult {
         }
       : null,
     programDrive: null,
+    ...(result.hub ? { hub: result.hub } : {}),
   };
 }
 

@@ -3252,4 +3252,8 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'race.inWords': 'อ่านเป็นคำ',
   'race.beforehand': 'MatPilot เขียนแผนของ AI ไว้ล่วงหน้า ไม่มี AI ทำงานอยู่ตรงนี้',
   // --- end of the race ---
+  // --- the hub's face beside a run (src/components/HubFace.tsx) ---
+  'hubface.label': 'ไฟและปุ่มของฮับตอนนี้',
+  'hubface.labelOf': 'ฮับของหุ่น {name}: ไฟและปุ่มตอนนี้',
+  // --- end of the hub's face ---
 };
