@@ -158,13 +158,16 @@ describe('the blocks that write on the hub’s lights', () => {
 
 describe('a letter the lights cannot show, on the mat', () => {
   const REFUSED = { reason: 'error', message: 'ValueError: Invalid argument' };
+  /** The line of main.py that writes, from 1. */
+  const lineOf = (code: string) =>
+    code.split('\n').findIndex((line) => line.includes('hub.display.text(')) + 1;
   const shown = (events: readonly { kind: string; text: string }[]) =>
     events.filter((event) => event.kind === 'display').map((event) => event.text);
 
   it('stops the program when its turn comes, after the letters before it', async () => {
     const { code } = generate([print('start'), write(typed('Hi ก!')), print('never')]);
     const result = await runResultOnTestMat(code);
-    expect(result.end).toMatchObject(REFUSED);
+    expect(result.end).toEqual({ ...REFUSED, file: 'main.py', line: lineOf(code) });
     // "H", "i" and the space, each on for 500 ms and off for 50 ms.
     expect(result.timeMs).toBe(3 * 550);
     expect(shown(result.events)).toEqual(['Hi ']);
@@ -187,7 +190,7 @@ describe('a letter the lights cannot show, on the mat', () => {
     const outcome = await compilePython(code);
     expect(outcome.ok).toBe(true);
     const result = await runResultOnTestMat(code);
-    expect(result.end).toMatchObject(REFUSED);
+    expect(result.end).toEqual({ ...REFUSED, file: 'main.py', line: lineOf(code) });
     expect(result.timeMs).toBeGreaterThanOrEqual(3 * 550);
     expect(result.timeMs).toBeLessThan(3 * 550 + 20);
     expect(shown(result.events)).toEqual(['Hi ']);

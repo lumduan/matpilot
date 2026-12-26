@@ -247,6 +247,12 @@ finally:
         'Traceback (most recent call last):\n  File "<stdin>", line 5, in <module>\n  File "/shapes.py", line 3, in square\nNameError: name \'x\' isn\'t defined\n',
       ),
     ).toEqual({ message: "NameError: name 'x' isn't defined", file: 'shapes.py', line: 3 });
+    // An error that the simulated pybricks raises is the program's line that called it.
+    expect(
+      readTraceback(
+        'Traceback (most recent call last):\n  File "<stdin>", line 9, in <module>\n  File "/pybricks/hubs.py", line 42, in text\nValueError: Invalid argument\n',
+      ),
+    ).toEqual({ message: 'ValueError: Invalid argument', file: 'main.py', line: 9 });
   });
 });
 

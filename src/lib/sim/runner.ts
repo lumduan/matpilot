@@ -280,7 +280,13 @@ export type LoadMicroPython = (
   pyimport(name: string): unknown;
 }>;
 
-/** The Python error's last file and line, and its message, from a traceback. */
+/** The simulation's own Python (./pybricks.ts), which stands for the hub's firmware. */
+const NOT_THE_PROGRAM = /^\/?(?:pybricks\/|_)/;
+
+/**
+ * The last file and line of the program in a Python error's traceback, and its message: the line of
+ * the block that failed, not of the simulated `pybricks` it called.
+ */
 export function readTraceback(text: string): {
   message: string;
   file: string | null;
@@ -292,7 +298,7 @@ export function readTraceback(text: string): {
   let line: number | null = null;
   for (const each of lines) {
     const match = /File "([^"]+)", line (\d+)/.exec(each);
-    if (match) {
+    if (match && !NOT_THE_PROGRAM.test(match[1]!)) {
       file = match[1] === '<stdin>' ? 'main.py' : match[1]!.replace(/^\//, '');
       line = Number(match[2]);
     }

@@ -143,8 +143,8 @@ def on_the_blocks(page, view, language):
     check(f"{label}: with English letters the warning is gone", page.eval(f"!{MARK} && {NOTES} === ''"), page.eval(NOTES))
 
 
-def on_the_mat(page, view, language):
-    """The example robot on the example mat, and the Blocks page's own program run there."""
+def example(page):
+    """The example robot on the example mat, as "Try an example" makes them (kept in the browser)."""
     page.go(f"{BASE}/robot")
     page.until(f"!!{T('robot-example')}", timeout=60)
     page.click(T("robot-example"))
@@ -153,6 +153,10 @@ def on_the_mat(page, view, language):
     page.until(f"!!{T('mat-example')}", timeout=60)
     page.click(T("mat-example"))
     page.until("!!localStorage.getItem('matpilot.mats.open.v1')", timeout=120)
+
+
+def on_the_mat(page, view, language):
+    """The Blocks page's own program run on the example mat."""
     open_blocks(page, "Hi ก", language)
     page.go(f"{BASE}/mats")
     page.until(f"!!{T('mats-tab-run')}", timeout=60)
@@ -162,25 +166,31 @@ def on_the_mat(page, view, language):
     page.until(f"!!{T('run-end')}", timeout=120)
     page.wait(0.5)
     said = page.eval(f"{T('run-end')}.innerText")
-    check(f"{view}, {language}: a run on the mat ends with the hub's error", "ValueError: Invalid argument" in said, said)
+    check(f"{view}, {language}: a run on the mat ends with the hub's error, at the program's line",
+          "ValueError: Invalid argument" in said and "main.py" in said and "pybricks/" not in said, said)
     print("  said:", said.replace("\n", " "), flush=True)
     page.eval(f"{T('run-end')}.scrollIntoView({{ block: 'center' }})")
     page.wait(0.5)
     shoot(page, f"{view}-{language}-run")
 
 
+def size(page, view):
+    width, height, mobile = VIEWS[view]
+    page.send("Emulation.setDeviceMetricsOverride", {"width": width, "height": height, "deviceScaleFactor": 2 if mobile else 1, "mobile": mobile})
+
+
 def run(page):
-    for view, (width, height, mobile) in VIEWS.items():
-        page.send("Emulation.setDeviceMetricsOverride", {"width": width, "height": height, "deviceScaleFactor": 2 if mobile else 1, "mobile": mobile})
+    for view in VIEWS:
+        size(page, view)
         for language in ("en", "th"):
             page.go(f"{BASE}/blocks")
             page.eval("localStorage.clear()")
             on_the_blocks(page, view, language)
+    size(page, "laptop")
+    page.eval("localStorage.clear()")
+    example(page)
     for view, language in (("laptop", "en"), ("phone", "th")):
-        width, height, mobile = VIEWS[view]
-        page.send("Emulation.setDeviceMetricsOverride", {"width": width, "height": height, "deviceScaleFactor": 2 if mobile else 1, "mobile": mobile})
-        page.eval("localStorage.clear()")
-        page.eval(f"localStorage.setItem('matpilot.locale.v1', '{language}')")
+        size(page, view)
         on_the_mat(page, view, language)
 
 
