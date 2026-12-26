@@ -36,7 +36,7 @@ import { useRobots } from '@/hooks/useRobots';
 import { Icon } from '@/components/Icon';
 import type { GeneratedProgram } from '@/lib/blocks/generator';
 import { hubDebugCopy, type HubDebugCopy } from '@/lib/debug/copy';
-import { CodeView } from './CodeView';
+import { BlockCode } from './BlockCode';
 import { ControllerPanel } from './ControllerPanel';
 import { DebugBar } from './DebugBar';
 import { GitHubSettingsDialog } from './GitHubSettingsDialog';
@@ -323,6 +323,13 @@ export function BlocksApp() {
     chosenFile && chosenFile.tab === editor.activeTab ? chosenFile.name : (activeFile ?? 'main.py');
   const shownFile = files.find((file) => file.name === shownName) ?? files[0];
   const code = shownFile?.code ?? '';
+  // The Python beside its blocks (ADR 0045); a debug run marks lines of its own. A line of a file
+  // of another tab opens that tab, and the file stays the one shown.
+  const blockCode = {
+    link: debugShown ? null : editor.link,
+    file: shownFile?.name ?? '',
+    onBlock: (tab: string) => setChosenFile({ name: shownFile?.name ?? '', tab }),
+  };
   const severalFiles = files.length > 1;
   const errorLine =
     runner.compileError && (runner.compileError.file ?? 'main.py') === shownFile?.name
@@ -1052,7 +1059,8 @@ export function BlocksApp() {
               ) : (
                 <>
                   {pythonFiles}
-                  <CodeView
+                  <BlockCode
+                    {...blockCode}
                     code={code}
                     errorLine={errorLine}
                     mark={mark}
@@ -1090,7 +1098,8 @@ export function BlocksApp() {
             ) : (
               <>
                 {pythonFiles}
-                <CodeView
+                <BlockCode
+                  {...blockCode}
                   code={code}
                   errorLine={errorLine}
                   mark={mark}

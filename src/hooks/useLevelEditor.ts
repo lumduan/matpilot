@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import type { BlockLink } from '@/lib/blocks/block-link';
 import type { EditorHandle, EditorHistory } from '@/lib/blocks/editor';
 import type { PythonProblem } from '@/lib/blocks/from-python/tab';
 import type { GenerateOptions, GeneratedProgram } from '@/lib/blocks/generator';
@@ -55,6 +56,8 @@ export function useLevelEditor(
   generate?: Omit<GenerateOptions, 'robot'>,
 ) {
   const editor = useRef<EditorHandle | null>(null);
+  /** The selected block and its lines of Python (ADR 0045); null while loading. */
+  const [link, setLink] = useState<BlockLink | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [program, setProgram] = useState<GeneratedProgram | null>(null);
   const [state, setState] = useState<WorkspaceState | null>(null);
@@ -168,6 +171,7 @@ export function useLevelEditor(
               );
             }
           }
+          setLink(handle.link);
           setStatus('ready');
           stopTheme = subscribeTheme(onTheme);
         },
@@ -185,6 +189,7 @@ export function useLevelEditor(
       // A Start over not kept yet stays unsaved: the child's own program is the saved one.
       held.current = null;
       current.current = null;
+      setLink(null);
       setStatus('loading');
       setChange(null);
       setHistory({ canUndo: false, canRedo: false });
@@ -317,5 +322,6 @@ export function useLevelEditor(
     onBlockTap,
     blockWords,
     blockType,
+    link,
   };
 }

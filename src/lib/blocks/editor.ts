@@ -18,6 +18,8 @@
  * Browser-only: import it lazily (src/hooks/useBlocksEditor.ts).
  */
 import * as Blockly from 'blockly/core';
+import { blockKey, linesOfBlock, ownPython, type BlockLines } from './block-lines';
+import { createBlockLink, type BlockLink } from './block-link';
 import { registerClipboard } from './clipboard';
 import { getPortHints, setPortHints, type PortHints } from './fields/hints';
 import { addToTab, blockCount, type AddedBlocks } from './add-to-tab';
@@ -28,6 +30,7 @@ import {
   syncFunctionBlocks,
 } from './functions';
 import {
+  blockLinesOf,
   failedProgram,
   generateTabs,
   listSetUpDevices,
@@ -271,6 +274,8 @@ export interface EditorHandle {
   blockWords(blockId: string): string | null;
   /** A block's type, or null when it is not there. */
   blockType(blockId: string): string | null;
+  /** The selected block and its lines of Python, both ways (ADR 0045). */
+  readonly link: BlockLink;
   dispose(): void;
 }
 
@@ -502,8 +507,27 @@ export function createEditor(options: EditorOptions): EditorHandle {
     }
     return generateTabs(programTabs, { ...generateOptions, robot: meta.robot });
   };
+  /** The program the page has, and which lines of it each block made: worked out when first asked
+   * for, once for each program (ADR 0045). */
+  let current: GeneratedProgram | null = null;
+  let lines: BlockLines | null | undefined;
+  const blockLines = (): BlockLines | null => {
+    if (lines === undefined) {
+      const made = { ...generateOptions, robot: meta.robot };
+      lines = current && blockLinesOf(programTabs, made, current);
+    }
+    return lines;
+  };
+  const link = createBlockLink({
+    host: options.host,
+    tabs: () => tabs,
+    selectTab: (id) => selectTab(id),
+    lines: blockLines,
+  });
   const update = () => {
     const program = generate();
+    current = program;
+    lines = undefined;
     const byBlock = new Map<string, { tab: Tab; messages: string[] }>();
     // Problems stop the program running; warnings only say something (ADR 0025, D3).
     for (const problem of [...program.problems, ...program.warnings]) {
@@ -523,6 +547,7 @@ export function createEditor(options: EditorOptions): EditorHandle {
         ?.setWarningText(Blockly.utils.string.wrap(messages.join('\n'), WARNING_LINE));
       markedBlocks.set(id, tab);
     }
+    link.refresh();
     options.onChange(program, save(), usedPorts());
   };
 
@@ -567,6 +592,17 @@ export function createEditor(options: EditorOptions): EditorHandle {
      * are left as they are (amendment of 2026-12-19, decision 6).
      */
     programRobot: () => (options.toolbox ? null : meta.robot),
+    /** A block's own lines, for its help card; a value block's, as they are in its statement. */
+    blockPython: (block: Blockly.Block) => {
+      const tab = tabs.find((each) => each.workspace === block.workspace);
+      const made = tab && blockLines();
+      if (!made) return null;
+      if (block.outputConnection) {
+        return made.values.get(blockKey({ tabId: tab.id, blockId: block.id })) ?? null;
+      }
+      const own = linesOfBlock(made, tab.id, [block.id]);
+      return own && ownPython(made, own);
+    },
     moveToTab(block: Blockly.Block, tabId: string) {
       const from = tabs.find((tab) => tab.workspace === block.workspace);
       const to = tabs.find((tab) => tab.id === tabId);
@@ -699,6 +735,7 @@ export function createEditor(options: EditorOptions): EditorHandle {
     watchSharedVariables(workspace);
     workspace.addChangeListener(Blockly.Events.disableOrphans);
     if (options.onCue) watchBlockSounds(workspace, options.onCue);
+    link.watch(workspace);
     workspace.addChangeListener((event) => {
       if (!event.isUiEvent) schedule();
     });
@@ -1122,7 +1159,9 @@ export function createEditor(options: EditorOptions): EditorHandle {
       }
       return null;
     },
+    link,
     dispose() {
+      link.dispose();
       setPortHints({});
       cancelAnimationFrame(frame);
       observer.disconnect();

@@ -154,6 +154,11 @@ export interface TabActions {
    * robot, and in a Learn level, which is left as it is. Absent: none.
    */
   programRobot?(): RobotProfile | null;
+  /**
+   * The Python a block of the program made, for its help card (./help/card.ts, ADR 0045); null for
+   * one that made none, such as a loose block.
+   */
+  blockPython?(block: Blockly.Block): string | null;
 }
 
 interface LinkedProgram {

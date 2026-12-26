@@ -3,14 +3,18 @@
  * (the maintainer's ask of 2026-12-14: an explanation as VS Code shows one for code, in the
  * language the site shows, with a small moving picture). It takes the place of Blockly's own
  * tooltip for blocks (`Blockly.Tooltip.setCustomTooltip`): the block's words as it shows them, a
- * little scene with its own values (./scene.ts, ./draw.ts), what it does and when to use it, and
- * the Python it makes (./texts.ts). Anything else with a tooltip keeps Blockly's plain one. The card
+ * little scene with its own values (./scene.ts, ./draw.ts), what it does and when to use it
+ * (./texts.ts), and the Python it makes: a block of the program its own lines, any other what it
+ * would make (./example.ts; ADR 0045). Anything else with a tooltip keeps Blockly's plain one. The card
  * stays inside the window and off its block (./place.ts, the maintainer's ask of 2026-12-15).
  *
  * Browser-only: ./editor.ts installs it once.
  */
 import * as Blockly from 'blockly/core';
+import { firstLines } from '../block-lines';
+import { tabActionsOf } from '../tabs';
 import { drawScene } from './draw';
+import { examplePython } from './example';
 import { placeCard, type Point } from './place';
 import { sceneOf, type SceneSource } from './scene';
 import { blockHelpTexts } from './texts';
@@ -124,6 +128,28 @@ function placeOnScreen(div: HTMLElement, block: Blockly.Block): void {
   div.dataset.side = spot.side;
 }
 
+/** A card shows at most so many lines of Python, then "…". */
+const PYTHON_LINES = 8;
+
+/** Which of its type's entries in Every block a block is: "if" has one with "else" and one with
+ * "else if" (../reference.ts keeps this order; ./example.test.ts checks it). */
+export function entryOf(block: Blockly.Block): number {
+  if (block.type !== 'controls_if') return 0;
+  return block.getInput('IF1') ? 2 : block.getInput('ELSE') ? 1 : 0;
+}
+
+/**
+ * The Python on a block's card: the lines a block of the program made, a value block's own piece
+ * of them; for a block of the toolbox or a loose one, what it would make; and Every block's
+ * example (`otherwise`) when neither can be said.
+ */
+export function cardPython(block: Blockly.Block, otherwise: string): string {
+  const own = block.workspace.isFlyout
+    ? null
+    : (tabActionsOf(block.workspace)?.blockPython?.(block) ?? null);
+  return firstLines(own ?? examplePython(block) ?? otherwise, PYTHON_LINES);
+}
+
 /** Whether a block has a card: its words in Every block, or a picture. */
 export function hasHelp(block: Blockly.Block): boolean {
   return blockHelpTexts().of(block.type) !== null || sceneOf(sceneSourceOf(block)) !== null;
@@ -134,7 +160,7 @@ export function hasHelp(block: Blockly.Block): boolean {
  * show it. */
 export function helpCard(block: Blockly.Block): HTMLElement | null {
   const texts = blockHelpTexts();
-  const words = texts.of(block.type);
+  const words = texts.of(block.type, entryOf(block));
   const scene = sceneOf(sceneSourceOf(block));
   if (!words && !scene) return null;
   const card = node('div', 'block-help');
@@ -149,9 +175,11 @@ export function helpCard(block: Blockly.Block): HTMLElement | null {
   };
   paragraph(texts.labels.what, said.what);
   paragraph(texts.labels.when, said.when);
-  if (said.python) {
+  const python = cardPython(block, said.python);
+  if (python) {
     const code = node('pre', 'block-help-python');
-    code.append(node('code', '', said.python));
+    // As text, never as HTML: a program's names and texts are in it.
+    code.append(node('code', '', python));
     card.append(node('p', 'block-help-label', texts.labels.python), code);
   }
   return card;
