@@ -332,8 +332,7 @@ def lights_of(page, inside="hub-faces", index=0):
     values = page.eval(f"{T(inside)}?.querySelectorAll('[data-testid=hub-face]')[{index}]?.dataset.lights ?? null")
     if values is None:
         return None
-    cells = ["1" if float(value) > 0 else "0" for value in values.split(" ")]
-    return ["".join(cells[row * 5:row * 5 + 5]) for row in range(5)]
+    return as_rows(values)
 
 
 def shown_step(page):
@@ -359,8 +358,39 @@ def press(page, testid):
 VALUES = "[...document.querySelectorAll('.learn-step-values-box')].find((each) => each.offsetParent)"
 
 
+# Notes each change of the small hub's lights as the page makes it.
+RECORD = """(() => {
+  window.__mpShown = [];
+  new MutationObserver(() => {
+    const lights = document.querySelector('[data-testid=hub-faces] [data-testid=hub-face]')?.dataset.lights;
+    if (lights && window.__mpShown.at(-1) !== lights) window.__mpShown.push(lights);
+  }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-lights'] });
+})()"""
+
+
+def as_rows(lights):
+    cells = ["1" if float(value) > 0 else "0" for value in lights.split(" ")]
+    return ["".join(cells[row * 5:row * 5 + 5]) for row in range(5)]
+
+
+def playback(page, name, blocks, locale, theme):
+    """All the lights of a run as it plays, in order. Each picture moves the run on by the same little,
+    however slow the browser draws, so none can be jumped over."""
+    clock = page.send("Page.addScriptToEvaluateOnNewDocument", {"source": dp.STEPPED_CLOCK})["identifier"]
+    open_level(page, "moves-4", blocks, locale, theme)
+    page.eval(RECORD)
+    press(page, "learn-run")
+    page.until(f"!!{T('learn-result')} && !!{T('learn-again')} && !{T('learn-again')}.disabled", timeout=240)
+    page.wait(1.0)
+    seen = [as_rows(lights) for lights in page.eval("window.__mpShown")]
+    check(f"{name}: while it plays, the picture, each letter and the dark after it, then the hub's own picture",
+          seen[seen.index(HEART):] == [HEART, LETTERS[0], DARK, LETTERS[1], DARK, IDLE] if HEART in seen else False, seen)
+    page.send("Page.removeScriptToEvaluateOnNewDocument", {"identifier": clock})
+
+
 def level_run(page, name, locale, theme):
     blocks = program(button("GREEN"), show(HEART), move(150), write("Hi"), move(150))
+    playback(page, name, blocks, locale, theme)
     open_level(page, "moves-4", blocks, locale, theme)
     press(page, "learn-camera-follow")
     press(page, "learn-run")
@@ -369,20 +399,6 @@ def level_run(page, name, locale, theme):
     page.until(f"{T('hub-faces')}.querySelector('[data-testid=hub-face]').dataset.lights.includes('100')", timeout=60)
     page.shot().convert("RGB").save(os.path.join(SHOTS, f"learn-{name}-play.png"))
     page.until(f"!!{T('learn-again')} && !{T('learn-again')}.disabled", timeout=120)
-    # Watched again at half speed, so that a slow computer sees each letter.
-    press(page, "learn-speed-0.5")
-    press(page, "learn-again")
-    seen = []
-    for _ in range(600):
-        over = page.eval(f"!!{T('learn-again')}")
-        rows = lights_of(page)
-        if rows and (not seen or seen[-1] != rows):
-            seen.append(rows)
-        if over:
-            break
-        page.wait(0.05)
-    check(f"{name}: while it plays, the picture, then the letters, then the hub's own picture at the end",
-          [rows for rows in seen if rows != DARK] == [HEART, *LETTERS, IDLE], seen)
     page.wait(1.0)
     page.shot().convert("RGB").save(os.path.join(SHOTS, f"learn-{name}-end.png"))
     said = page.eval(f"{T('hub-faces')}.querySelector('[role=img]').getAttribute('aria-label')")
@@ -407,9 +423,7 @@ def level_run(page, name, locale, theme):
     check(f"{name}: step by step, the values show the picture, its words for a screen reader only",
           any(step["hidden"] and "a picture" in (step["words"] or "") for step in hearts), steps)
     check(f"{name}: and the hub over the view shows the same lights at every step",
-          all(step["lights"] is None or [
-              "".join("1" if float(v) > 0 else "0" for v in step["lights"].split(" "))[row * 5:row * 5 + 5]
-              for row in range(5)] == rows for step, rows in steps), steps)
+          all(step["lights"] is None or as_rows(step["lights"]) == rows for step, rows in steps), steps)
     if name.startswith("laptop"):
         check(f"{name}: the page is no taller than the window at any step", max(taller) <= 0, taller)
     press(page, "learn-step-done")
