@@ -349,17 +349,19 @@ export function usageMark(): UsageMark {
 }
 
 /**
- * The motors (by port), whether the drive base was used, whether it was commanded (started,
- * driven, turned or stopped, not only its settings changed), and the blocks of your own called,
- * by the blocks made since `mark`.
+ * The motors (by port), those of them that were commanded (`motorMoves`: not only read, nor only
+ * given a speed), whether the drive base was used, whether it was commanded (started, driven,
+ * turned or stopped, not only its settings changed), and the blocks of your own called, by the
+ * blocks made since `mark`.
  */
 export function usedSince(mark: UsageMark): {
   readonly motorPorts: readonly PortName[];
+  readonly motorMoves: readonly PortName[];
   readonly robot: boolean;
   readonly robotMoves: boolean;
   readonly calls: readonly string[];
 } {
-  if (!needs) return { motorPorts: [], robot: false, robotMoves: false, calls: [] };
+  if (!needs) return { motorPorts: [], motorMoves: [], robot: false, robotMoves: false, calls: [] };
   const motorPorts = [
     ...new Set(
       needs.portUses
@@ -368,8 +370,11 @@ export function usedSince(mark: UsageMark): {
         .map((use) => use.port),
     ),
   ];
+  const commanded = new Set(needs.commands.slice(mark.commands));
+  commanded.delete(ROBOT.robot);
   return {
     motorPorts,
+    motorMoves: [...commanded] as PortName[],
     robot: needs.robotUses.length > mark.robot,
     robotMoves: needs.robotMoves.length > mark.robotMoves,
     calls: [...new Set(needs.calls.slice(mark.calls))],
