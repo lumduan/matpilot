@@ -941,6 +941,8 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'home.try': 'ลองเล่นแบบ 3D ไม่ต้องมีหุ่นยนต์',
   'home.blocks': 'เริ่มต่อบล็อก',
   'home.docs': 'อ่านคู่มือ',
+  'home.parents':
+    'สำหรับผู้ปกครอง: ใช้ฟรี ไม่ต้องสมัครบัญชี เว็บนี้ไม่มีโฆษณา และลองเล่นแบบ 3D ได้เลยโดยไม่ต้องซื้ออะไร อ่านเพิ่มได้ที่หน้า{link}',
   'home.steps': 'เริ่มต้นใน 4 ขั้นตอน',
   'home.step1.title': 'คอมพิวเตอร์',
   'home.step1.text':
@@ -2947,6 +2949,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'learners.title': 'ใครกำลังเรียนอยู่?',
   'learners.about': 'ผู้เรียนแต่ละคนมีดาวและโปรแกรมของตัวเองในคอมพิวเตอร์เครื่องนี้',
   'learners.unnamed': 'ผู้เรียนคนที่ {n}',
+  'learners.now': 'กำลังเรียน: {name}',
   'learners.this': 'ผู้เรียนคนนี้',
   'learners.add': 'เพิ่มผู้เรียน',
   'learners.newName': 'ชื่อของผู้เรียนคนใหม่',

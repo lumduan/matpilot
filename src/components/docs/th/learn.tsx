@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/learn/page.tsx 9886729c536f
+// from: src/app/(site)/docs/learn/page.tsx 9fef4bcbe850
 
 import Link from 'next/link';
 import { Icon } from '@/components/Icon';
@@ -127,6 +127,10 @@ export default function LearnDocsTh() {
           ]}
         />
         <ul className="doc-notes">
+          <li>
+            <strong>บนโทรศัพท์</strong> หรือแท็บเล็ตที่ถือแนวตั้ง เป้าหมาย หุ่น ปุ่ม Run และบล็อกจะมาก่อน
+            เรียงต่อกันลงมา ส่วนที่เหลืออยู่ใต้บล็อก: Python มุมมอง ดูอีกครั้ง คำใบ้ ดูวิธีผ่านด่าน และจัดสนามจริง
+          </li>
           <li>
             <strong>
               <Icon name="eye" /> ดูวิธีผ่านด่าน

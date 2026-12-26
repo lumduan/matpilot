@@ -3,6 +3,7 @@ import { MatPilotApp } from '@/components/MatPilotApp';
 import { BlocksBasics } from '@/components/docs/BlocksBasics';
 import { PybricksCredit } from '@/components/docs/PybricksCredit';
 import { PybricksInstall } from '@/components/docs/PybricksInstall';
+import { Icon } from '@/components/Icon';
 import { LanguageNote } from '@/components/LanguageNote';
 import { Say } from '@/components/Say';
 import { Shot } from '@/components/docs/Shot';
@@ -38,6 +39,19 @@ export default function HomePage() {
           <Link className="button" href="/docs">
             <Say k="home.docs" />
           </Link>
+        </p>
+        <p className="home-parents" data-testid="home-parents">
+          <Icon name="person" />{' '}
+          <Say
+            k="home.parents"
+            slots={{
+              link: (
+                <Link href="/docs/grown-ups">
+                  <Say k="docs.page.grownUps.title" />
+                </Link>
+              ),
+            }}
+          />
         </p>
         <Shot
           name="blocks-page"

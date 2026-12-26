@@ -3,8 +3,9 @@
  * rest over a block as a pointer does, so the card comes another way:
  *
  * - a tap on a block of the toolbox shows its card, with "Add to the program" (Blockly's own tap
- *   on a toolbox that closes put the block in the program: the button keeps that one tap away);
- *   dragging a block out still adds it as before;
+ *   on a toolbox that closes put the block in the program: the button keeps that one tap away),
+ *   which joins it to the end of the program (./join.ts); dragging a block out still adds it as
+ *   before;
  * - the block menu (a long press, or a right click) has "What does this block do?" first, for a
  *   block in the program;
  * - the first time a touch screen shows the blocks, a tip says to tap a block (once a browser).
@@ -19,6 +20,7 @@
  */
 import * as Blockly from 'blockly/core';
 import { blockOf, hasHelp, helpCard, lastPointer, shapeOf } from './card';
+import { joinToProgram } from './join';
 import { placeSheet, sheetMaxHeight, SHEET_WIDE, type Box, type Point } from './place';
 import { blockHelpTexts } from './texts';
 
@@ -166,8 +168,9 @@ export function showHelpSheet(block: Blockly.Block, options: SheetOptions = {}):
   close.focus({ preventScroll: true });
 }
 
-/** Puts a copy of a toolbox block in the program, under the blocks already there (at the top
- * left of what the program shows when it is empty), scrolled into view, as one step to undo. */
+/** Puts a copy of a toolbox block in the program: joined to its end where it fits (./join.ts),
+ * else loose under the blocks already there (at the top left of what the program shows when it is
+ * empty). Scrolled into view, as one step to undo. */
 function addFromToolbox(flyout: Blockly.IFlyout, block: Blockly.BlockSvg): void {
   const workspace = flyout.targetWorkspace;
   if (!workspace || block.isDisposed()) return;
@@ -182,7 +185,12 @@ function addFromToolbox(flyout: Blockly.IFlyout, block: Blockly.BlockSvg): void 
   try {
     const added = Blockly.serialization.blocks.append(state, workspace, { recordUndo: true });
     if (added instanceof Blockly.BlockSvg) {
-      added.scheduleSnapAndBump();
+      if (joinToProgram(added)) {
+        // Its place in the program is drawn now, so that the page scrolls to where it is.
+        Blockly.renderManagement.triggerQueuedRenders(workspace);
+      } else {
+        added.scheduleSnapAndBump();
+      }
       workspace.scrollBoundsIntoView(added.getBoundingRectangle());
     }
   } finally {
