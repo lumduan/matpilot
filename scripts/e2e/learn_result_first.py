@@ -227,8 +227,11 @@ def phone(page, locale):
     check(f"{where}: the block is found", wait_for(page, f"!!{T('learn-stopped-block')}", timeout=60))
     page.wait(0.8)
     now = order(page)
-    check(f"{where}: the parts keep their places, and the result comes by the robot",
-          [each for each in now if each != "result"] == before and now[-1:] == ["result"], (before, now))
+    # Beside the robot it would be in the level's own column; here it is under Run, over the blocks.
+    follows = "Node.DOCUMENT_POSITION_FOLLOWING"
+    check(f"{where}: the parts keep their places, and the result comes between Run and the blocks",
+          now == before and page.eval(f"!!({T('learn-run')}.compareDocumentPosition({T('learn-result')}) & {follows})"
+                                      f" && !!({T('learn-result')}.compareDocumentPosition({T('learn-workspace')}) & {follows})"), (before, now))
     check(f"{where}: the sign says only Try again", sign(page) == AGAIN[locale], sign(page))
     shot(page, f"390-{locale}-stopped-at-run")
     page.eval(f"{T('learn-result')}.scrollIntoView({{ block: 'start' }})")
