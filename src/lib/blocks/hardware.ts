@@ -91,55 +91,56 @@ export function hardwareWarnings(
   return warnings;
 }
 
-/** The device line a program stopped on because its port had nothing, or something else, in it. */
-export interface MissingDevice {
+/** A device by its port: what the program made there. */
+export interface DeviceAt {
   readonly port: PortName;
   readonly device: PortDeviceKind;
-  /** The Python name, such as `motor_c`. */
-  readonly name: string;
-  readonly file: string;
-  readonly line: number;
-  readonly message: string;
 }
 
+type Files = readonly { readonly name: string; readonly code: string }[];
+
 const DEVICE_LINE = /^\s*(\w+) = (Motor|ColorSensor|UltrasonicSensor|ForceSensor)\((\w+)\b/;
+const DRIVE_LINE = /^\s*(\w+) = DriveBase\((\w+), (\w+)\b/;
 
 /**
- * Reads a run's output: when the hub stopped the program with ENODEV on a line that makes a
- * device, says which port. `output` is the run's lines; `files` the program's files. Pybricks
- * prints the traceback's file and line, then `OSError: [Errno 19] ENODEV` (FW
- * pybricks/util_pb/pb_error.c#L115-L117).
+ * The device a line of the program's Setup makes, and the port Config gives it; `null` for any
+ * other line. A run on the hub that stopped here with ENODEV found nothing, or something else, on
+ * that port (FW above; ./why-stopped.ts says so).
  */
-export function missingDevice(
-  output: readonly string[],
-  files: readonly { readonly name: string; readonly code: string }[],
-): MissingDevice | null {
-  const error = output.findIndex((text) => /\bENODEV\b/.test(text));
-  if (error < 0) return null;
-  let file: string | null = null;
-  let line = 0;
-  for (const text of output.slice(0, error)) {
-    const match = /File "([^"]+)", line (\d+)/.exec(text);
-    if (match) {
-      file = match[1]!.replace(/^.*\//, '');
-      line = Number(match[2]);
-    }
-  }
-  const source = files.find((each) => each.name === file);
-  const code = source?.code.split('\n')[line - 1];
-  const made = code === undefined ? null : DEVICE_LINE.exec(code);
-  if (!source || !made) return null;
+export function madeOn(line: string, files: Files): (DeviceAt & { readonly name: string }) | null {
+  const made = DEVICE_LINE.exec(line);
+  if (!made) return null;
   const [, name, device, constant] = made as unknown as [string, string, PortDeviceKind, string];
   const config = new RegExp(`^${constant} = Port\\.([A-F])$`, 'm');
   const port = files.map((each) => config.exec(each.code)?.[1]).find(Boolean) as
     PortName | undefined;
-  if (!port) return null;
-  return {
-    port,
-    device,
-    name,
-    file: source.name,
-    line,
-    message: `The program stopped at its start: port ${port} has no ${LABEL[device].slice(2)} (line ${line} of ${source.name}: ${code!.trim()}). Plug ${LABEL[device]} into ${port}, or change the port in the blocks.`,
-  };
+  return port ? { port, device, name } : null;
+}
+
+/**
+ * The devices a line of the program uses, by the names Setup gave them, in port order: the drive
+ * base (`robot`) is its two wheels' motors.
+ */
+export function devicesOf(line: string, files: Files): DeviceAt[] {
+  const named = new Map<string, readonly DeviceAt[]>();
+  const lines = files.flatMap((each) => each.code.split('\n'));
+  for (const each of lines) {
+    const made = madeOn(each, files);
+    if (made) named.set(made.name, [{ port: made.port, device: made.device }]);
+  }
+  for (const each of lines) {
+    const drive = DRIVE_LINE.exec(each);
+    if (!drive) continue;
+    named.set(
+      drive[1]!,
+      [drive[2]!, drive[3]!].flatMap((wheel) => named.get(wheel) ?? []),
+    );
+  }
+  const code = line.replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g, "''");
+  const found = new Map<PortName, DeviceAt>();
+  for (const [name, devices] of named) {
+    if (!new RegExp(`(?<![\\w.])(?:setup\\.)?${name}\\b`).test(code)) continue;
+    for (const device of devices) found.set(device.port, device);
+  }
+  return [...found.values()].sort((a, b) => a.port.localeCompare(b.port));
 }

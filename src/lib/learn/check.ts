@@ -13,7 +13,7 @@ import { say, sayAll, type Said } from './said';
 import type { Zone } from './scene';
 import { cleanCount, cleaningOf } from './tiles';
 import { blockText } from '../blocks/language';
-import { listStopped } from '../blocks/list-mistakes';
+import { whySaid, whyStopped } from '../blocks/why-stopped';
 
 /** The robot's outline in the ROBOT frame (../robots/shape.ts footprint), mm. */
 export interface Outline {
@@ -332,7 +332,9 @@ function endSaid(result: SimResult, seconds: number): Said | null {
   if (end.reason === 'time') return { key: 'check.timeUp', values: { seconds } };
   if (end.reason === 'unsupported') return { key: 'check.unsupported', values: { what: end.what } };
   if (end.reason === 'error') {
-    return listStopped(end.message) ?? { key: 'check.error', values: { message: end.message } };
+    // In words a child can act on, for the errors MatPilot knows (../blocks/why-stopped.ts).
+    const why = whyStopped(end.message, result.trace ?? []);
+    return why ? whySaid(why) : { key: 'check.error', values: { message: end.message } };
   }
   return { key: 'check.busy' };
 }
@@ -667,11 +669,11 @@ export function widestGap(
   return widest;
 }
 
-/** A robot's sentence, its name in front: "Robot A: …". */
-const robotSays = (who: 'A' | 'B', said: Said): Said => ({
-  key: 'check.robotSays',
-  values: { who, said: { said } },
-});
+/** A robot's sentence: "Robot A stopped because …", or its name in front: "Robot A: …". */
+const robotSays = (who: 'A' | 'B', said: Said): Said =>
+  said.key === 'why.both'
+    ? { ...said, who }
+    : { key: 'check.robotSays', values: { who, said: { said } } };
 
 /**
  * A run of a level with two robots (ADR 0026): each robot's goals on its own run (robot A's

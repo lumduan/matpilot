@@ -279,6 +279,11 @@ export function useLevelEditor(
   const undo = useCallback(() => editor.current?.undo(), []);
   const redo = useCallback(() => editor.current?.redo(), []);
   // Step through a run (ADR 0028).
+  /** Brings a block of the program into view, and marks it (why it stopped, src/lib/blocks/why-stopped.ts). */
+  const showBlock = useCallback(
+    (blockId: string) => editor.current?.showBlock(MAIN_TAB_ID, blockId),
+    [],
+  );
   const showSteps = useCallback<EditorHandle['showSteps']>(
     (running, counts) => editor.current?.showSteps(running, counts),
     [],
@@ -313,6 +318,7 @@ export function useLevelEditor(
     history,
     undo,
     redo,
+    showBlock,
     showSteps,
     onBlockTap,
     blockWords,

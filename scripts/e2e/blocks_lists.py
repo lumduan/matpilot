@@ -309,7 +309,7 @@ def on_the_hub(page):
     """The sentence a list block stops the program with, as the hub prints it."""
     script = page.send("Page.addScriptToEvaluateOnNewDocument", {"source": FAKE})["identifier"]
     try:
-        for keep, sentence, start in ((None, MISTAKE, "The program stopped."), (language("th"), MISTAKE_TH, "โปรแกรมหยุด")):
+        for keep, sentence, start in ((None, MISTAKE, "The robot stopped."), (language("th"), MISTAKE_TH, "หุ่นหยุด")):
             who = "Thai" if keep else "English"
             look(page, scheme="dark" if keep else "light")
             dp.open_blocks(page, BASE, program(add(1), add(2), add(3), ITEM_7), python=False, keep=keep)
@@ -317,8 +317,8 @@ def on_the_hub(page):
             page.click("document.querySelector('.button-connect')")
             check(f"{who}: the pretend hub connects", wait_for(page, f"{T('link-status')}?.dataset.status === 'ready'"))
             page.click(T("run"))
-            shown = wait_for(page, f"!!{T('list-mistake')}")
-            text = words(page, T("list-mistake"))
+            shown = wait_for(page, f"!!{T('why-stopped')}")
+            text = words(page, T("why-stopped"))
             check(f"{who}: the page says why the program stopped", shown and sentence in text and text.startswith(start), text)
             shoot(page, f"lists-hub-mistake-{'th' if keep else 'en'}")
             page.click("document.querySelector('.studio-actions .button-stop')")
@@ -327,7 +327,7 @@ def on_the_hub(page):
             page.eval("Object.assign(window.__fakeHub, { hello: 'fine' })")
             page.click(T("run"))
             wait_for(page, "window.__fakeHub.running")
-            check(f"{who}: the next Run takes it away", wait_for(page, f"!{T('list-mistake')}"))
+            check(f"{who}: the next Run takes it away", wait_for(page, f"!{T('why-stopped')}"))
             page.click("document.querySelector('.studio-actions .button-stop')")
             wait_for(page, "!window.__fakeHub.running")
             page.wait(0.5)
@@ -378,6 +378,9 @@ def on_a_level(page):
         text = words(page, T("learn-result"))
         who = "Thai" if keep else "English"
         check(f"a level says what a list block could not do, in {who}", sentence in text, text)
+        # With "why it stopped" (src/lib/blocks/why-stopped.ts): the block itself, found in the run.
+        named = wait_for(page, f"!!{T('learn-stopped-block')}")
+        check(f"and names the block, in {who}", named and "item 7 of my_list" in words(page, T("learn-stopped-block")), text)
         check(f"and never Python's own words, in {who}", "Traceback" not in text and "SystemExit" not in text and "IndexError" not in text, text)
         shoot(page, f"lists-level-mistake-{'th' if keep else 'en'}")
 

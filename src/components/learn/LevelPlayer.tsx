@@ -22,12 +22,15 @@ import { StudioBrand } from '@/components/StudioNav';
 import { HistoryButtons } from '@/components/HistoryButtons';
 import { MotorSoundToggle } from '@/components/SoundMenu';
 import { SwapLabel } from '@/components/SwapLabel';
+import { WhyStopped } from '@/components/WhyStopped';
 import { useSendFromLearn } from '@/hooks/useIncomingBlocks';
 import { useCourseRobot, useLearnProgress, useLevelRun, useMatDownload } from '@/hooks/useLearn';
 import { useLevelEditor } from '@/hooks/useLevelEditor';
 import { useMotorSound } from '@/hooks/useMotorSound';
 import { usePythonEditing } from '@/hooks/usePythonEditing';
 import { useRunViewSoon } from '@/hooks/useRunView3d';
+import { useShowStopped } from '@/hooks/useShowStopped';
+import { useStoppedBlock, type StoppedProgram } from '@/hooks/useStoppedBlock';
 import {
   levelTrials,
   partnerProgressId,
@@ -45,6 +48,7 @@ import type { ControllerTape } from '@/lib/controller/tape';
 import { scoreSaid, timeSaid, visitFades, visitReached } from '@/lib/learn/check';
 import { plainNamer, say, type Said } from '@/lib/learn/said';
 import { matSheet } from '@/lib/learn/mat-sheet';
+import { errorStops, otherEnds } from '@/lib/learn/stopped';
 import { zoneAt } from '@/lib/learn/scene';
 import { cleanCount, cleaningOf } from '@/lib/learn/tiles';
 import { fromLearnData } from '@/lib/learn/to-blocks';
@@ -58,7 +62,8 @@ import { playEffect } from '@/lib/sound/player';
 import { StepBar, StepValues, type StepValueRow } from './StepBar';
 import { TapeView } from './TapeView';
 import { TASKS_BLOCK } from '@/lib/blocks/names';
-import type { SimEnd, SimResult } from '@/lib/sim/runner';
+import { whyStopped } from '@/lib/blocks/why-stopped';
+import type { SimResult } from '@/lib/sim/runner';
 import {
   momentAt,
   nextOfBlock,
@@ -73,7 +78,6 @@ import {
 import { LanguageMenu } from '@/components/LanguageMenu';
 import { Say } from '@/components/Say';
 import { useLocale, useWords } from '@/hooks/useLocale';
-import { listStoppedWords } from '@/lib/blocks/list-mistakes';
 import type { WordKey, Words } from '@/lib/i18n/words';
 import { useLabelTexts, useLevelTexts } from '@/hooks/useLevelTexts';
 import { shownLevel } from '@/lib/learn/texts';
@@ -161,14 +165,16 @@ function partWords(part: string | null, words: Words): string {
 }
 
 /** How a run ended, said at its last step (ADR 0028). */
-function endWords(end: SimEnd, words: Words): string {
+function endWords({ end, trace }: SimResult, words: Words, sayIt: (said: Said) => string): string {
+  const why = end.reason === 'error' ? whyStopped(end.message, trace ?? []) : null;
+  if (why) return sayIt(why.reason);
   switch (end.reason) {
     case 'finished':
       return words('steps.ended');
     case 'time':
       return words('steps.timeUp');
     case 'error':
-      return listStoppedWords(end.message, words) ?? words('steps.error', { message: end.message });
+      return words('steps.error', { message: end.message });
     case 'unsupported':
       return words('steps.unsupported', { what: end.what });
     case 'busy':
@@ -640,6 +646,8 @@ export function LevelPlayer({
   const ranTape = useRef<ControllerTape | null>(null);
   /** The program the last run ran, for `onPassed`. */
   const ranWith = useRef<WorkspaceState | null>(null);
+  /** The programs the last run ran, both robots' in a team, to find the block one stopped at. */
+  const [ran, setRan] = useState<Readonly<Record<TeamRobot, WorkspaceState | null>> | null>(null);
   const passedWith = useRef(onPassed);
   /** Run was pressed and the programs are being made (two robots): Run waits. */
   const [preparing, setPreparing] = useState(false);
@@ -694,11 +702,13 @@ export function LevelPlayer({
         return;
       }
       ranWith.current = states.A;
+      setRan(states);
       ranTape.current = null;
       await run.run(a.files, states.A, null, { files: b.files, program: states.B });
       return;
     }
     ranWith.current = state;
+    setRan({ A: state, B: null });
     ranTape.current = ownTape ?? level.controller ?? null;
     await run.run(program.files, state, ownTape);
   };
@@ -793,13 +803,51 @@ export function LevelPlayer({
     return zoneAt({ ...level.scene, zones: choices }, end.xMm, end.yMm);
   })();
 
+  // Why a robot's program stopped with an error, and at which block (src/lib/learn/stopped.ts):
+  // on the version of the mat shown, or the first where one did.
+  const stops = useMemo(() => {
+    if (!done) return [];
+    const shown = errorStops(level, done.runs, done.runs[run.shownTrial]);
+    if (shown.length > 0) return shown;
+    return (
+      done.runs.map((each) => errorStops(level, done.runs, each)).find((each) => each.length) ?? []
+    );
+  }, [level, done, run.shownTrial]);
+  const stop = stops[0] ?? null;
+  const stoppedProgram = useMemo((): StoppedProgram | null => {
+    const workspace = stop && ran?.[stop.who ?? 'A'];
+    if (!stop || !workspace || !robot) return null;
+    return {
+      tabs: [{ name: MAIN_TAB_NAME, workspace: workspace as object }],
+      robot,
+      ...(stop.who ? { options: teamGenerate(stop.who) } : {}),
+      trace: stop.trace,
+    };
+  }, [stop, ran, robot]);
+  const stoppedBlock = useStoppedBlock(stoppedProgram);
+  /** Brings the block into view, marked, in its robot's program. */
+  const showStopped = () => {
+    if (!stop || !stoppedBlock) return;
+    if (stop.who) switchTo(stop.who);
+    editor.showBlock(stoppedBlock.blockId);
+    host.current?.scrollIntoView({ block: 'nearest' });
+  };
+  // As the run's playback ends, the block comes into view among the blocks: once for each run, and
+  // never by going over to the other robot's program or by moving the page.
+  useShowStopped(done && run.finished && stop && stoppedBlock ? done : null, () => {
+    if (!stop || !stoppedBlock) return;
+    if (stop.who === null || stop.who === which) editor.showBlock(stoppedBlock.blockId);
+  });
+
   /** The first thing a failed run missed: the hint under Try again. */
   const failReason =
     level.prediction && choice && choice !== level.prediction.answer
       ? `${words('level.chose', { choice: zoneLabel(choice) })} ${stoppedIn ? words('level.stoppedIn', { zone: zoneLabel(stoppedIn.id) }) : words('level.stoppedNone')}`
       : verdict
         ? verdict.endedSaid.length > 0
-          ? verdict.endedSaid.map(sayIt).join(' ')
+          ? stop
+            ? sayIt(stop.reason)
+            : verdict.endedSaid.map(sayIt).join(' ')
           : (failedSaid(verdict) ?? null)
         : null;
 
@@ -1063,6 +1111,32 @@ export function LevelPlayer({
                       {scoreSaid(verdict.score, run.trials.length).map(sayIt).join(' ')}
                     </p>
                   )}
+                  {stops.map((each) => (
+                    <WhyStopped
+                      key={each.who ?? 'robot'}
+                      kind={each.why?.kind ?? null}
+                      reason={sayIt(each.reason)}
+                      tryThis={each.why?.tryThis ?? null}
+                      at={
+                        each === stop && stoppedBlock
+                          ? {
+                              label: each.who
+                                ? words('why.hereRobot', { who: each.who })
+                                : words('why.here'),
+                              words: stoppedBlock.words,
+                              onShow: showStopped,
+                              gone:
+                                (each.who === null || each.who === which) &&
+                                editor.blockWords(stoppedBlock.blockId) === null,
+                            }
+                          : null
+                      }
+                      message={each.message}
+                      file={each.file}
+                      line={each.line}
+                      testId="learn-stopped"
+                    />
+                  ))}
                   <ul>
                     {level.prediction && choice && choice !== level.prediction.answer && (
                       <li data-testid="learn-predict-wrong">
@@ -1072,8 +1146,8 @@ export function LevelPlayer({
                           : words('level.stoppedNone')}
                       </li>
                     )}
-                    {verdict.endedSaid.length > 0 && (
-                      <li>{verdict.endedSaid.map(sayIt).join(' ')}</li>
+                    {otherEnds(verdict.endedSaid, stops).length > 0 && (
+                      <li>{otherEnds(verdict.endedSaid, stops).map(sayIt).join(' ')}</li>
                     )}
                     {verdict.goals
                       .filter((goal) => !goal.ok)
@@ -1352,7 +1426,7 @@ export function LevelPlayer({
               }
               ending={
                 stepping.index === stepping.steps.length
-                  ? endWords(stepping.result.end, words)
+                  ? endWords(stepping.result, words, sayIt)
                   : null
               }
               cut={stepping.cut}

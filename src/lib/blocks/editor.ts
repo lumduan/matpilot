@@ -21,6 +21,7 @@ import * as Blockly from 'blockly/core';
 import { registerClipboard } from './clipboard';
 import { getPortHints, setPortHints, type PortHints } from './fields/hints';
 import { addToTab, blockCount, type AddedBlocks } from './add-to-tab';
+import { blockWords } from './block-words';
 import {
   FUNCTION_BLOCKS,
   collectFunctions,
@@ -1123,7 +1124,7 @@ export function createEditor(options: EditorOptions): EditorHandle {
     blockWords(blockId) {
       for (const tab of tabs) {
         const block = tab.workspace.getBlockById(blockId);
-        if (block) return block.toString(undefined, '…').replace(/\s+/g, ' ').trim();
+        if (block) return blockWords(block);
       }
       return null;
     },

@@ -3,16 +3,15 @@
  * three (ADR 0041, D4): the sentences its Python prints before it stops (./lists.ts), and reading
  * one back so the page can say it in the language shown.
  *
- * The Python is the same in every language, so its sentences are English; a page that shows one
- * asks `listMistake` for the same sentence as a key of the word tables. This module imports no
- * Blockly, so the pages that only show a run can use it.
+ * The Python is the same in every language, so its sentences are English; `listMistake` gives the
+ * same sentence as a key of the word tables, and ./why-stopped.ts says it as the reason a program
+ * stopped, with one thing to try. This module imports no Blockly, so the pages that only show a run
+ * can use it.
  */
-import type { WordKey, Words } from '../i18n/words';
-import type { Said } from '../learn/said';
 
 /** One of the sentences, as a key of the word tables with its slots. */
 export interface ListMistake {
-  readonly key: Extract<WordKey, `lists.${string}`>;
+  readonly key: 'lists.noItem' | 'lists.noItemEmpty' | 'lists.nothingToTake' | 'lists.full';
   readonly values?: Readonly<Record<string, string | number>>;
 }
 
@@ -60,22 +59,4 @@ export function listMistake(line: string): ListMistake | null {
 /** The last such sentence among the lines a program printed, if a list block stopped it. */
 export function listMistakeIn(output: readonly string[]): string | null {
   return output.findLast((line) => listMistake(line) !== null)?.trim() ?? null;
-}
-
-/** "The program stopped." and why, from a run's error message; `null` for any other error. */
-export function listStopped(message: string): Said | null {
-  const why = listMistake(message);
-  return why && { key: 'lists.stopped', values: { why: { said: why } } };
-}
-
-/** Such a sentence in a page's words. */
-export function listMistakeWords(line: string, words: Words): string | null {
-  const why = listMistake(line);
-  return why && words(why.key, why.values);
-}
-
-/** "The program stopped." and why, in a page's words. */
-export function listStoppedWords(message: string, words: Words): string | null {
-  const why = listMistakeWords(message, words);
-  return why && words('lists.stopped', { why });
 }

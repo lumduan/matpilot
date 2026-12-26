@@ -45,7 +45,7 @@ const PROGRAM_STORAGE_KEY = 'matpilot.blocks.tabs.v2';
 const WORKSPACE_STORAGE_KEY = 'matpilot.blocks.workspace.v1';
 const META_STORAGE_KEY = 'matpilot.blocks.program.v1';
 
-function readSavedMeta(): ProgramMeta {
+export function readSavedMeta(): ProgramMeta {
   try {
     const saved = window.localStorage.getItem(META_STORAGE_KEY);
     return saved === null ? NEW_PROGRAM_META : parseProgramMeta(JSON.parse(saved));
@@ -63,7 +63,7 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /** The program saved in this browser: in tabs, or from before tabs as the main tab. */
-function readSavedProgram(): SavedProgram | null {
+export function readSavedProgram(): SavedProgram | null {
   try {
     const saved = window.localStorage.getItem(PROGRAM_STORAGE_KEY);
     if (saved !== null) {

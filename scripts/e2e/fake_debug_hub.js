@@ -34,6 +34,8 @@
     refused: 0,
     /** What the program prints first, as its own output. */
     hello: 'Hello from the program',
+    /** A program that stops with an error: what it prints (its traceback), after which it ends. */
+    crash: null,
   };
   window.__fakeHub = hub;
 
@@ -167,6 +169,11 @@
       later(20, () => {
         status(true);
         later(30, () => {
+          if (hub.crash) {
+            say(`${hub.crash}\n`);
+            later(20, () => status(false));
+            return;
+          }
           say(`${hub.hello}\n`);
           say(`@stp hi ${hub.steps}\n`);
         });

@@ -28,17 +28,12 @@ import {
   variable,
 } from '../learn/blocks';
 import type { BlockState } from '../learn/program';
+import { plainNamer, say } from '../learn/said';
 import { runFilesOnTestMat } from '../sim/expect-runs';
 import { pythonForEditing, readTabPython } from './from-python/tab';
 import { FUNCTION_BLOCKS } from './functions';
 import { generateTabs, type GeneratedProgram } from './generator';
-import {
-  LIST_MAX,
-  LIST_SENTENCES,
-  listMistake,
-  listMistakeIn,
-  listStoppedWords,
-} from './list-mistakes';
+import { LIST_MAX, LIST_SENTENCES, listMistake, listMistakeIn } from './list-mistakes';
 import { DEFAULT_LIST_NAME, LIST_CONTENTS, createList, listNameTaken, listsFlyout } from './lists';
 import { LIST_BLOCKS, LIST_VARIABLE_TYPE } from './names';
 import { registerBlocks } from './register';
@@ -46,6 +41,7 @@ import { SHARED_VARIABLE_TYPE, sharedNameTaken } from './shared';
 import { MAIN_TAB_ID, type ProgramTab } from './tabs';
 import { TASKS_BLOCK } from './tasks';
 import { chain, disposeOpened, num, openProgram, type State, type TabSpec } from './test-programs';
+import { whyStopped } from './why-stopped';
 
 const print = (value: BlockState): BlockState => ({
   type: 'mp_print',
@@ -473,10 +469,10 @@ describe('a list that cannot do what it is told', () => {
       expect(english(mistake.key, mistake.values)).toBe(sentence);
       expect(thai(mistake.key, mistake.values)).toMatch(/[฀-๿]/);
     }
-    expect(listStoppedWords('There is no item 7: the list has 3.', english)).toBe(
-      'The program stopped. There is no item 7: the list has 3.',
-    );
-    expect(listStoppedWords('OSError: 19', english)).toBeNull();
+    const why = whyStopped('There is no item 7: the list has 3.', [])!;
+    expect(say(why.reason)).toBe('The robot stopped. There is no item 7: the list has 3.');
+    expect(say({ ...why.reason, who: 'B' })).toMatch(/^Robot B stopped\. There is no item 7/);
+    expect(say(why.reason, plainNamer('th'))).toMatch(/^หุ่นหยุดแล้ว ไม่มีอันที่ 7/);
     expect(listMistake('There is a list')).toBeNull();
     expect(listMistakeIn(['hello', LIST_SENTENCES.nothingToTake, 'The program was stopped.'])).toBe(
       LIST_SENTENCES.nothingToTake,
