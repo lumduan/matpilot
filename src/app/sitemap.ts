@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { DOC_PAGES } from '@/components/docs/pages';
 import { ALL_LEVELS, PROJECTS, projectHref } from '@/lib/learn/projects';
 import { SITE_URL } from '@/lib/project';
+import { VIDEOS_OUT } from '@/lib/video-programs/out';
 
 // Written once, at build time, into the static export (out/sitemap.xml).
 export const dynamic = 'force-static';
@@ -18,6 +19,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/mats',
     '/learn',
     '/learn/projects',
+    // The Videos page, once an episode is out (ADR 0044 D6).
+    ...(VIDEOS_OUT ? ['/videos'] : []),
     '/program',
     '/hardware-test',
     ...DOC_PAGES.map((page) => page.href),

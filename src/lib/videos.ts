@@ -23,7 +23,12 @@ export interface MatPilotVideo {
   /** The key of its title in src/lib/i18n/en.ts and th.ts. */
   readonly title: WordKey;
   /** What it is for: a project's video (ADR 0033), by the project's id. */
-  readonly project: string;
+  readonly project?: string;
+  /**
+   * An episode of the series whose programs no project has, by its id in ./video-programs/list.ts
+   * (ADR 0044 D5). A video has a project or an episode, never both.
+   */
+  readonly episode?: string;
   /** When it went on the list, as YYYY-MM-DD. */
   readonly listed: string;
 }
@@ -62,6 +67,18 @@ export const projectVideo = (
   project: string,
   videos: readonly MatPilotVideo[] = MATPILOT_VIDEOS,
 ): MatPilotVideo | null => videos.find((video) => video.project === project) ?? null;
+
+/**
+ * An episode's video (ADR 0044 D5), or `null` while it is not on the list: its project's, where
+ * the episode is a project's film, else its own.
+ */
+export const episodeVideo = (
+  episode: { readonly id: string; readonly project?: string },
+  videos: readonly MatPilotVideo[] = MATPILOT_VIDEOS,
+): MatPilotVideo | null =>
+  episode.project
+    ? projectVideo(episode.project, videos)
+    : (videos.find((video) => video.episode === episode.id) ?? null);
 
 /** What a link to a video says to the browser (D2): a new tab, and nothing of the page. */
 export const VIDEO_LINK = { target: '_blank', rel: 'noopener noreferrer' } as const;

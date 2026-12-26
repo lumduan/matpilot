@@ -6,6 +6,7 @@ import { PybricksInstall } from '@/components/docs/PybricksInstall';
 import { LanguageNote } from '@/components/LanguageNote';
 import { Say } from '@/components/Say';
 import { Shot } from '@/components/docs/Shot';
+import { VIDEOS_OUT } from '@/lib/video-programs/out';
 import {
   BlocksIcon,
   BluetoothIcon,
@@ -39,6 +40,14 @@ export default function HomePage() {
             <Say k="home.docs" />
           </Link>
         </p>
+        {/* Once an episode of the series is out (ADR 0044 D6). */}
+        {VIDEOS_OUT && (
+          <p>
+            <Link href="/videos" data-testid="home-videos">
+              <Say k="home.videos" />
+            </Link>
+          </p>
+        )}
         <Shot
           name="blocks-page"
           alt="The Blocks page: blocks on the left, their Python on the right."
