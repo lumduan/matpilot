@@ -11182,3 +11182,166 @@ a.video-link:focus-visible {
     animation: none;
   }
 }
+
+/*
+ * The Videos page (ADR 0044): seasons, their episodes as cards (one under the other on a phone),
+ * each with its picture, its one idea, its programs to open, and what the bench has on each port.
+ */
+.videos-note {
+  font-size: 0.85rem;
+}
+
+.videos-none {
+  padding: 1.2rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  background: var(--surface);
+}
+
+.videos-none p {
+  margin: 0 0 0.8rem;
+  font-size: 1.1rem;
+}
+
+.videos-season h2 {
+  margin: 0.6rem 0 0.7rem;
+  font-size: 1.25rem;
+}
+
+.videos-season-number {
+  margin-right: 0.3rem;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.videos-episodes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.videos-episode {
+  overflow: hidden;
+  scroll-margin-top: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  background: var(--surface);
+}
+
+.videos-episode:target {
+  outline: 3px solid var(--accent);
+}
+
+.videos-picture {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.videos-episode-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0.8rem 1rem 1rem;
+}
+
+.videos-episode-body h3,
+.videos-idea,
+.videos-build p {
+  margin: 0;
+}
+
+.videos-number {
+  display: inline-grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  margin-right: 0.25rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 0.95rem;
+}
+
+.videos-not-out {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.videos-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+}
+
+.videos-watch-off {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.videos-programs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: program;
+}
+
+.videos-programs li {
+  display: grid;
+  grid-template-columns: 1.4rem 1fr auto;
+  align-items: center;
+  gap: 0.3rem 0.4rem;
+  padding: 0.4rem 0;
+  border-top: 1px solid var(--border);
+  counter-increment: program;
+}
+
+.videos-programs li::before {
+  content: counter(program);
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.videos-programs .notice {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.videos-build {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  font-size: 0.85rem;
+}
+
+.videos-ports {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.videos-ports li {
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--neutral-border);
+  border-radius: 0.5rem;
+  background: var(--neutral-bg);
+  color: var(--neutral-text);
+}

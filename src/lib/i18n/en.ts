@@ -3489,6 +3489,31 @@ export const EN = {
   'race.inWords': 'In words',
   'race.beforehand': 'MatPilot wrote the AI’s plan beforehand. No AI is running here.',
   // --- end of the race ---
+  // --- The videos' programs (ADR 0044) ---
+  'nav.videos': 'Videos',
+  'home.videos': 'The programs from our videos',
+  'videos.intro': 'Seen the video? Open its program here, build it, and change it.',
+  'videos.all': 'Every episode, also the ones that are not out yet.',
+  'videos.none': 'The first video is coming soon.',
+  'videos.toProjects': 'Play a project now',
+  'videos.season': 'Season {n}',
+  'videos.notOut': 'not out yet',
+  'videos.watch': 'Watch the video',
+  'videos.project': 'Play it in Learn',
+  'videos.programs': 'Programs',
+  'videos.open': 'Open in Blocks',
+  'videos.openOne': 'Open in Blocks: {name}',
+  'videos.opening': 'Opening…',
+  'videos.didNotCome': 'The program did not come. Is the internet on? Then try again.',
+  'videos.build': 'Build it as in the video',
+  'videos.leftWheel': 'left wheel',
+  'videos.rightWheel': 'right wheel',
+  'videos.yourWheels': 'your robot’s wheels',
+  'blocks.fromVideo':
+    'From the video: “{name}”. Open it here? Undo brings back the program open now.',
+  'blocks.openedFromVideo':
+    'Opened “{name}”. Build it as in the video, connect the hub, then press Run.',
+  // --- end of the videos' programs ---
 } as const;
 
 /** A key of the words' tables. */

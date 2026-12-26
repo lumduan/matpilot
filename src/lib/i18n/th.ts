@@ -3252,4 +3252,27 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'race.inWords': 'อ่านเป็นคำ',
   'race.beforehand': 'MatPilot เขียนแผนของ AI ไว้ล่วงหน้า ไม่มี AI ทำงานอยู่ตรงนี้',
   // --- end of the race ---
+  // --- The videos' programs (ADR 0044) ---
+  'nav.videos': 'วิดีโอ',
+  'home.videos': 'โปรแกรมจากวิดีโอของเรา',
+  'videos.intro': 'ดูวิดีโอแล้วใช่ไหม เปิดโปรแกรมของตอนนั้นที่นี่ สร้างตาม แล้วลองแก้ดู',
+  'videos.all': 'ทุกตอน รวมถึงตอนที่ยังไม่ออก',
+  'videos.none': 'วิดีโอตอนแรกกำลังจะมา',
+  'videos.toProjects': 'เล่นโปรเจกต์ได้เลย',
+  'videos.season': 'ซีซัน {n}',
+  'videos.notOut': 'ยังไม่ออก',
+  'videos.watch': 'ดูวิดีโอ',
+  'videos.project': 'เล่นในหน้าเรียน',
+  'videos.programs': 'โปรแกรม',
+  'videos.open': 'เปิดในหน้าบล็อก',
+  'videos.openOne': 'เปิดในหน้าบล็อก: {name}',
+  'videos.opening': 'กำลังเปิด…',
+  'videos.didNotCome': 'โปรแกรมไม่มา ต่ออินเทอร์เน็ตอยู่ไหม แล้วลองอีกครั้ง',
+  'videos.build': 'สร้างตามในวิดีโอ',
+  'videos.leftWheel': 'ล้อซ้าย',
+  'videos.rightWheel': 'ล้อขวา',
+  'videos.yourWheels': 'ล้อของหุ่นคุณ',
+  'blocks.fromVideo': 'จากวิดีโอ: “{name}” จะเปิดที่นี่ไหม ถ้ากดเลิกทำ จะได้โปรแกรมที่เปิดอยู่ตอนนี้คืนมา',
+  'blocks.openedFromVideo': 'เปิด “{name}” แล้ว สร้างตามในวิดีโอ เชื่อมต่อฮับ แล้วกด Run',
+  // --- end of the videos' programs ---
 };

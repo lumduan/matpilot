@@ -21,6 +21,7 @@ import { useMounted } from '@/hooks/useMounted';
 import { usePythonEditing } from '@/hooks/usePythonEditing';
 import { saveProgramForEditor } from '@/hooks/useProgramRunner';
 import { useStoredState } from '@/hooks/useStoredState';
+import { useFromVideo } from '@/hooks/useVideoPrograms';
 import { hintsFromKey, hintsKey } from '@/lib/blocks/fields/hints';
 import { hardwareWarnings, missingDevice } from '@/lib/blocks/hardware';
 import type { ProgramMeta } from '@/lib/blocks/program-meta';
@@ -268,6 +269,16 @@ export function BlocksApp() {
 
   const ready = connection.link.status === 'ready';
   const running = programActive(connection);
+  // A program of a video (ADR 0044): opened as it comes, or offered over the child's own blocks.
+  const videoOpened = useCallback((said: Said, noRobot: ProgramMeta | null) => {
+    setNotice(said);
+    // Built as in the video, not on a robot: none is offered, and Run does not ask (ADR 0044 D7).
+    if (noRobot) {
+      setOfferHiddenFor(noRobot);
+      setNoRobotFor(noRobot);
+    }
+  }, []);
+  const fromVideo = useFromVideo(editor, running || editing, videoOpened);
   const { debug, debugClose } = runner;
   const debugLive =
     debug.phase === 'starting' ||
@@ -779,6 +790,7 @@ export function BlocksApp() {
         runner.uploaded ||
         (incoming.incoming && editor.status === 'ready') ||
         (fromLearn.handed && editor.status === 'ready') ||
+        fromVideo.asking ||
         copied === 'failed') && (
         <div className="studio-notices">
           {runner.uploaded && (
@@ -817,6 +829,28 @@ export function BlocksApp() {
               onChoose={chooseRobot}
               onDismiss={() => setOfferHiddenFor(editor.meta)}
             />
+          )}
+          {fromVideo.asking && (
+            <p className="notice notice-ok notice-actions" role="status" data-testid="from-video">
+              <span>{words('blocks.fromVideo', { name: fromVideo.asking.name })}</span>
+              <button
+                type="button"
+                className="button button-small"
+                onClick={fromVideo.open}
+                disabled={running || editing}
+                data-testid="from-video-open"
+              >
+                {words('blocks.openIt')}
+              </button>
+              <button
+                type="button"
+                className="button button-small"
+                onClick={fromVideo.dismiss}
+                data-testid="from-video-dismiss"
+              >
+                {words('blocks.dismiss')}
+              </button>
+            </p>
           )}
           {fromLearn.handed && editor.status === 'ready' && (
             <p className="notice notice-ok notice-actions" role="status" data-testid="from-learn">

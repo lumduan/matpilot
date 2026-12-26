@@ -3,10 +3,12 @@ import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { EN } from './i18n/en';
 import { PROJECTS } from './learn/projects';
+import { EPISODES } from './video-programs/list';
 import {
   CHANNEL_URL,
   MATPILOT_VIDEOS,
   VIDEO_ID,
+  episodeVideo,
   projectVideo,
   videoAt,
   videoHref,
@@ -36,13 +38,20 @@ function files(dir: string): string[] {
 }
 
 describe('MatPilot’s own videos (ADR 0034)', () => {
-  it('lists each video once, by an id YouTube gives, for a project, with its title’s words', () => {
+  it('lists each video once, by an id YouTube gives, for a project or an episode, with its title’s words', () => {
     const ids = MATPILOT_VIDEOS.map((video) => video.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const video of MATPILOT_VIDEOS) {
       expect(video.id).toMatch(VIDEO_ID);
       expect(Object.keys(EN)).toContain(video.title);
-      expect(PROJECTS.map((project) => project.id)).toContain(video.project);
+      // For a project, or for an episode of the series that no project has (ADR 0044 D5).
+      expect([video.project, video.episode].filter(Boolean), video.id).toHaveLength(1);
+      if (video.project) expect(PROJECTS.map((project) => project.id)).toContain(video.project);
+      else {
+        const episode = EPISODES.find((each) => each.id === video.episode);
+        expect(episode, video.id).toBeDefined();
+        expect(episode!.project, video.id).toBeUndefined();
+      }
       expect(video.listed).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
     expect(CHANNEL_URL).toBe(['https://www', 'youtube', 'com/@matpilot-edu'].join('.'));
@@ -59,6 +68,18 @@ describe('MatPilot’s own videos (ADR 0034)', () => {
     expect(videoAt(`${videoHref('aB3_d-F7h9K', SAMPLE)!}&t=5`, SAMPLE)).toBeNull();
     expect(projectVideo('lane-keeping', SAMPLE)).toBe(SAMPLE[0]);
     expect(projectVideo('lane-keeping', [])).toBeNull();
+    // An episode's video: its project's, or its own (ADR 0044 D5).
+    const own: MatPilotVideo = {
+      id: 'zZ3_d-F7h9K',
+      title: 'video.watch',
+      episode: 's4-e1',
+      listed: '',
+    };
+    expect(episodeVideo({ id: 's1-e1', project: 'lane-keeping' }, [own, ...SAMPLE])).toBe(
+      SAMPLE[0],
+    );
+    expect(episodeVideo({ id: 's4-e1' }, [...SAMPLE, own])).toBe(own);
+    expect(episodeVideo({ id: 's4-e2' }, [...SAMPLE, own])).toBeNull();
   });
 
   it('greys the link while the video is coming, or the browser is offline (D4)', () => {
