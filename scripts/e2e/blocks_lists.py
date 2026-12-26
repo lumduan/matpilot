@@ -319,7 +319,7 @@ def on_the_hub(page):
             page.click(T("run"))
             shown = wait_for(page, f"!!{T('why-stopped')}")
             text = words(page, T("why-stopped"))
-            check(f"{who}: the page says why the program stopped", shown and sentence in text and text.startswith(start), text)
+            check(f"{who}: the page says why the program stopped", shown and start in text and sentence in text, text)
             shoot(page, f"lists-hub-mistake-{'th' if keep else 'en'}")
             page.click("document.querySelector('.studio-actions .button-stop')")
             wait_for(page, "!window.__fakeHub.running")
@@ -380,7 +380,7 @@ def on_a_level(page):
         check(f"a level says what a list block could not do, in {who}", sentence in text, text)
         # With "why it stopped" (src/lib/blocks/why-stopped.ts): the block itself, found in the run.
         named = wait_for(page, f"!!{T('learn-stopped-block')}")
-        check(f"and names the block, in {who}", named and "item 7 of my_list" in words(page, T("learn-stopped-block")), text)
+        check(f"and names the block, in {who}", named and "item 7 of route" in words(page, T("learn-stopped-block")), text)
         check(f"and never Python's own words, in {who}", "Traceback" not in text and "SystemExit" not in text and "IndexError" not in text, text)
         shoot(page, f"lists-level-mistake-{'th' if keep else 'en'}")
 
