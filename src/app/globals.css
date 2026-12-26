@@ -7705,6 +7705,35 @@ dialog.blocklyDialog {
   color: var(--accent);
 }
 
+/* A level's number and title, and who is learning at the row's end (two or more learners). */
+.learn-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.learn-title-row h1 {
+  flex: 1;
+  min-width: 0;
+}
+
+.learn-who {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.3rem;
+  max-width: 40%;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.learn-who-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .learn-story,
 .learn-real-mat {
   padding: 0 0.7rem;

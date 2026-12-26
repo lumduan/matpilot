@@ -78,6 +78,7 @@ import { useLabelTexts, useLevelTexts } from '@/hooks/useLevelTexts';
 import { shownLevel } from '@/lib/learn/texts';
 import { videoAt } from '@/lib/videos';
 import { GuideVideoLink } from './VideoLink';
+import { LearningNow } from './LearningNow';
 import { WatchToPass } from './WatchToPass';
 import {
   AiRequest,
@@ -1281,10 +1282,13 @@ export function LevelPlayer({
           <p className="learn-unit">
             {place.line} · <span className="learn-kind">{words(KIND_WORDS[level.kind])}</span>
           </p>
-          <h1 id="learn-title">
-            {place.number && <span className="learn-number">{place.number}</span>} {shown.title}
-            {mine.passed && <Stars count={mine.stars} label="best" />}
-          </h1>
+          <div className="learn-title-row">
+            <h1 id="learn-title">
+              {place.number && <span className="learn-number">{place.number}</span>} {shown.title}
+              {mine.passed && <Stars count={mine.stars} label="best" />}
+            </h1>
+            <LearningNow />
+          </div>
           {note}
           {shown.story.trim() && <p className="learn-story">{shown.story}</p>}
           <p className="learn-goal" data-testid="learn-goal">

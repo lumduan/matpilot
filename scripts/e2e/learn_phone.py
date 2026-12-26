@@ -17,6 +17,7 @@ headless Chromium that says it is Chrome on Android, 390x844, touch, in Thai:
   shows its name; a view chosen below the blocks brings the robot back into the window;
 - what a run was comes under Run, so the robot and Run stay where they are, and after a run that
   does not pass Watch how to pass opens there; by its button it opens where its button is;
+- with two learners on the computer, a level says who is learning beside its number; with one, not;
 - turned to a wide window the level is laid out as before, with the same blocks and robot;
 - on a wide window nothing scrolls by itself and the view keeps every swipe.
 
@@ -438,6 +439,26 @@ def recording(page):
     shot(page, "recording")
 
 
+def learning(page):
+    phone(page, 360, 740)
+    open_level(page)
+    check("one learner: no name beside the level's number", not page.eval(f"!!{T('learn-who')}"))
+    # The longest name there may be, on the narrowest phone, then a short one and one with none.
+    for name, shown in (("Maximiliana-Alexandra Montgomery-Fitzgerald"[:40], None), ("Ana", "Ana"), ("", "ผู้เรียนคนที่ 2")):
+        learners = {"list": [{"id": "first", "name": "Ben"}, {"id": "second1", "name": name}], "current": "second1"}
+        page.eval(f"localStorage.setItem('matpilot.learn.learners.v1', {json.dumps(json.dumps(learners))})")
+        page.go(BASE + "/learn/moves-1")
+        page.until(f"!!{T('learn-who')} && !document.documentElement.hasAttribute('data-words-wait')", 30)
+        page.wait(0.5)
+        who, title = page.rect(T("learn-who")), page.rect("document.querySelector('#learn-title .learn-number')")
+        said = page.eval(f"{T('learn-who')}.querySelector('.learn-who-name').textContent")
+        check(f"two learners: who is learning is beside the number ({said})",
+              said == (shown or name) and page.eval(f"{T('learn-who')}.title") == f"กำลังเรียน: {said}"
+              and who[0] > title[0] + title[2] and who[1] < title[1] + title[3] and title[1] < who[1] + who[3]
+              and page.eval(WIDER) == [], [said, who, title, page.eval(WIDER)])
+        shot(page, f"learning-{'none' if not name else name[:3]}")
+
+
 def wide(page):
     phone(page, 1180, 820)
     open_level(page, 450)
@@ -464,7 +485,7 @@ def main():
     try:
         page = dp.open_page(port)
         errors = []
-        for part in (menu, parents, learn_map, level, failed, column, recording, wide):
+        for part in (menu, parents, learn_map, level, failed, column, recording, learning, wide):
             # A fresh tab for each: after long touches headless Chromium sometimes drops the next.
             phone(page)
             try:

@@ -3180,6 +3180,8 @@ export const EN = {
   'learners.title': 'Who is learning?',
   'learners.about': 'Each learner has their own stars and programs on this computer.',
   'learners.unnamed': 'Learner {n}',
+  // Beside a level's number, when two or more learn on this computer.
+  'learners.now': 'Learning now: {name}',
   'learners.this': 'this learner',
   'learners.add': 'Add a learner',
   'learners.newName': 'The new learner’s name',

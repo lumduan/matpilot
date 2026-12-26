@@ -2949,6 +2949,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'learners.title': 'ใครกำลังเรียนอยู่?',
   'learners.about': 'ผู้เรียนแต่ละคนมีดาวและโปรแกรมของตัวเองในคอมพิวเตอร์เครื่องนี้',
   'learners.unnamed': 'ผู้เรียนคนที่ {n}',
+  'learners.now': 'กำลังเรียน: {name}',
   'learners.this': 'ผู้เรียนคนนี้',
   'learners.add': 'เพิ่มผู้เรียน',
   'learners.newName': 'ชื่อของผู้เรียนคนใหม่',
