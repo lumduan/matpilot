@@ -21,6 +21,7 @@ import {
   type ProgramTabState,
   type Refusal,
 } from '@/lib/blocks/program-file';
+import { programContents, type ProgramContents } from '@/lib/blocks/starter';
 import type { Said } from '@/lib/learn/said';
 import {
   NEW_PROGRAM_META,
@@ -107,6 +108,8 @@ export interface BlocksEditor {
   readonly status: BlocksEditorStatus;
   /** The Python made from the blocks, and anything to fix before it can run. */
   readonly program: GeneratedProgram | null;
+  /** Whether the blocks are somebody's work, the starter program untouched, or none (ADR 0042). */
+  readonly contents: ProgramContents;
   /** Every port the program's blocks name, in every tab, with the device each wants there. */
   readonly blockPorts: readonly PortUse[];
   /** `true` when the saved blocks could not be loaded and the starter program was used. */
@@ -177,6 +180,7 @@ export function useBlocksEditor(
 ): BlocksEditor {
   const [status, setStatus] = useState<BlocksEditorStatus>('loading');
   const [program, setProgram] = useState<GeneratedProgram | null>(null);
+  const [contents, setContents] = useState<ProgramContents>('empty');
   const [blockPorts, setBlockPorts] = useState<readonly PortUse[]>([]);
   const [restoredStarter, setRestoredStarter] = useState(false);
   const [meta, setMetaState] = useState<ProgramMeta>(NEW_PROGRAM_META);
@@ -240,6 +244,7 @@ export function useBlocksEditor(
             },
             onChange: (next, state, ports) => {
               setProgram(next);
+              setContents(programContents(state.tabs));
               setBlockPorts((old) => (JSON.stringify(old) === JSON.stringify(ports) ? old : ports));
               saveProgram(state);
             },
@@ -429,6 +434,7 @@ export function useBlocksEditor(
   return {
     status,
     program,
+    contents,
     blockPorts,
     restoredStarter,
     meta,
