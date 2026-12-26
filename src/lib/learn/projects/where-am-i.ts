@@ -341,8 +341,8 @@ const levels: Level[] = [
     title: 'Find your way for real',
     kind: 'guide',
     story:
-      'On the screen the floor is perfect, and only the levels’ robots are off. Every real robot is off in its own way. Measure how far off yours is after 2 metres, then put it right with a line of tape.',
-    goal: 'Run P3-3’s program on the real robot, without its landmark and with it, and see how far off each run stops.',
+      'On the screen the floor is perfect, and only the levels’ robots are off. Every real robot is off in its own way. Measure how far off yours is after 1 metre, then put it right with a line of tape. The screen’s tunnel is twice as long; 1 metre fits a room.',
+    goal: 'Run P3-3’s program on the real robot, made for 1 metre, with its landmark and without it, and see how far off each run stops.',
     scene: spotScene(),
     start: START,
     blocks: [],
@@ -360,17 +360,23 @@ const levels: Level[] = [
         link: { href: '/learn/build-1', label: '0-1' },
       },
       {
-        text: 'Find a straight way about 2.5 metres long on a smooth, light floor, or lay sheets of white card. Put a sticky note beside its start, and stand the robot with its wheels level with the note, facing along the way.',
+        text: 'Find a straight way about 1.5 metres long on a smooth, light floor or table, or lay sheets of white card. Put a sticky note beside its start, and stand the robot with its wheels level with the note, facing along the way.',
       },
       {
-        text: 'Lay a strip of black tape about 20 mm wide across the way, 1650 mm ahead of the wheels: the landmark at x 1800. Put a small square of paper 2000 mm ahead of the wheels: the charging spot at x 2150.',
+        text: 'Lay a strip of black tape about 20 mm wide across the way, 650 mm ahead of the wheels: the landmark at x 800. Put a small square of paper 1000 mm ahead of the wheels: the charging spot at x 1150.',
       },
       {
-        text: 'Pass P3-3 on the screen. On its page, press On the real robot. On the Blocks page, press Open it, connect the hub, and press Run. How far from the paper square does the middle of the robot, between its wheels, stop?',
+        text: 'Pass P3-3 on the screen. On its page, press On the real robot. On the Blocks page, press Open it.',
         link: { href: '/learn/tunnel-3', label: 'P3-3' },
       },
       {
-        text: 'Drag “a line at x = 1800 mm” out of the program, put the robot back on its start, and run it again. How far off does it stop now? That is your robot’s own error after 2 metres.',
+        text: 'Your way is shorter than the screen’s, so change two numbers: 1800 to 800, where the line is, and 2150 to 1150, where to stop.',
+      },
+      {
+        text: 'Connect the hub and press Run. How far from the paper square does the middle of the robot, between its wheels, stop?',
+      },
+      {
+        text: 'Drag “a line at x = 800 mm” out of the program, put the robot back on its start, and run it again. How far off does it stop now? That is your robot’s own error after 1 metre.',
       },
       {
         text: 'Put the line back and open the Monitor: each “@nav fix” line is the tape putting the count right, by so many millimetres.',
@@ -390,7 +396,7 @@ export const WHERE_AM_I: Project = {
     'In a tunnel or an underground car park, a phone or a car cannot hear the GPS satellites. A car’s navigation can keep counting instead: how far its wheels have turned, and which way a gyroscope says it has turned, so the map still moves. But every count is a little off, and the error grows the further the car goes. A landmark whose place is known, such as a beacon on a tunnel’s wall or a marker on a warehouse’s floor, puts the count right again.',
   program:
     'Your robot counts its way as a car does, with unit 17’s navigator: its wheels say how far, its gyro which way, and its x and y are where it thinks it is. On a long way the count is off more and more, so you leave room for the error, or put it right at a black line whose place you know.',
-  need: 'No robot to start: every level runs in 3D on the screen. For real, one LEGO® SPIKE Prime robot is enough: the course’s claw robot as it is, its two colour sensors looking down. The second large motor and the second colour sensor are in the SPIKE Prime Expansion Set; one colour sensor, the left one, works too. You also need black tape, and a straight way about 2.5 metres long on a light floor or white card.',
+  need: 'No robot to start: every level runs in 3D on the screen. For real, one LEGO® SPIKE Prime robot is enough: the course’s claw robot as it is, its two colour sensors looking down. The second large motor and the second colour sensor are in the SPIKE Prime Expansion Set; one colour sensor, the left one, works too. You also need black tape, and a straight way about 1.5 metres long on a light floor or white card.',
   grownUps:
     'The project teaches dead reckoning, working out a position from distance and direction, and why its error grows with the distance; then putting it right at landmarks, as cars, ships and robots do. It takes about 45 minutes. Unit 17 (Know where you are) is best done first.',
   levels,
