@@ -290,3 +290,19 @@ export function hubAt(hub: HubLights, t: number, running = false): HubMoment {
   }
   return { lights: lastBy(hub.lights, t)?.lights ?? DARK_LIGHTS, button: buttonAt(hub.button, t) };
 }
+
+/**
+ * Whether the event at this place is the last one of its moment to change the lights: only that one
+ * is what the lights then show ("off", then one light, at once: the picture is the light's).
+ */
+export function isLastDisplay(
+  events: readonly { readonly t: number; readonly kind: string }[],
+  index: number,
+): boolean {
+  const event = events[index];
+  if (event?.kind !== 'display') return false;
+  for (let i = index + 1; i < events.length && events[i]!.t === event.t; i += 1) {
+    if (events[i]!.kind === 'display') return false;
+  }
+  return true;
+}

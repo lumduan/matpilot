@@ -11,7 +11,7 @@ import type { MatRun, RunState } from '@/hooks/useMatRun';
 import type { WordKey, Words } from '@/lib/i18n/words';
 import type { RunReview } from '@/lib/sim/review';
 import type { Spread } from '@/lib/sim/spread';
-import { hubAt } from '@/lib/sim/hub-lights';
+import { hubAt, isLastDisplay } from '@/lib/sim/hub-lights';
 import type { SimEnd } from '@/lib/sim/runner';
 import { isNavLine, navTrace } from '@/lib/sim/nav-trace';
 import { NavReport } from '@/components/NavReport';
@@ -635,7 +635,7 @@ const RunResult = memo(function RunResult({
               <li key={index} data-kind={event.kind}>
                 <span className="run-time">{secondsIn(words, event.t)}</span>{' '}
                 {event.kind === 'print' ? event.text : `${event.kind}: `}
-                {event.kind === 'display' && state.result.hub ? (
+                {state.result.hub && isLastDisplay(shown, index) ? (
                   <>
                     <HubFace
                       at={hubAt(state.result.hub, event.t, true)}

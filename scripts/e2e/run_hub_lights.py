@@ -225,7 +225,8 @@ def mats(page):
     check("mats: the run lasts as long as its waits", end == 3000, end)
     listed = page.eval(f"{T('run-output')}.innerText")
     pictures = page.eval(f"{T('run-output')}.querySelectorAll('[data-testid=hub-face]').length")
-    check("mats: each change of the lights is listed with its picture", pictures == 4, f"{pictures}: {listed}")
+    # "off" and the one light come at the same moment: the picture is the light's.
+    check("mats: a heart, 42 and one light are listed with their pictures", pictures == 3, f"{pictures}: {listed}")
     page.eval(f"{T('run-output')}.scrollIntoView({{ block: 'center' }})")
     page.shot(page.rect(T("run-output"))).convert("RGB").save(os.path.join(SHOTS, "mats-list.png"))
 

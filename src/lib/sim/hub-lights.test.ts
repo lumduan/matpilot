@@ -2,7 +2,7 @@ import { loadMicroPython } from '@micropython/micropython-webassembly-pyscript';
 import { describe, expect, it } from 'vitest';
 import { charLights, DARK_LIGHTS, iconLights, IDLE_LIGHTS, numberLights } from '../hub/lights';
 import type { SimRobot } from './engine';
-import { hubAt, HubLightsRecorder, type HubLights } from './hub-lights';
+import { hubAt, HubLightsRecorder, isLastDisplay, type HubLights } from './hub-lights';
 import { MAX_PRINTED } from './output';
 import { runProgram, type LoadMicroPython, type SimInput } from './runner';
 import { runTeam } from './team';
@@ -371,5 +371,27 @@ run_task(main())
     expect(hubAt(a!, 100)).toEqual({ lights: iconLights('HEART'), button: null });
     expect(hubAt(a!, 1000)).toEqual({ lights: IDLE_LIGHTS, button: null });
     expect(hubAt(b!, 1000)).toEqual({ lights: DARK_LIGHTS, button: 'RED' });
+  });
+});
+
+describe('the event whose picture the lights show', () => {
+  it('is the last of its moment, whatever else happens then', () => {
+    const events = [
+      { t: 0, kind: 'display' },
+      { t: 5, kind: 'display' },
+      { t: 5, kind: 'light' },
+      { t: 5, kind: 'display' },
+      { t: 5, kind: 'print' },
+      { t: 6, kind: 'display' },
+    ];
+    expect(events.map((_, index) => isLastDisplay(events, index))).toEqual([
+      true,
+      false,
+      false,
+      true,
+      false,
+      true,
+    ]);
+    expect(isLastDisplay(events, 9)).toBe(false);
   });
 });
