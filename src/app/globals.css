@@ -8308,6 +8308,126 @@ dialog.blocklyDialog {
 }
 
 /*
+ * Share (src/components/blocks/ShareDialog.tsx, ADR 0042): the QR code as big as the window
+ * allows, since a class points its tablets at it; beside it, or under it in a narrow window, one
+ * button and two sentences. The code is dark on white in both themes, as readers expect.
+ */
+.dialog:has(.share-code) {
+  width: min(64rem, calc(100vw - 1.5rem));
+}
+
+.dialog:has(.share) .dialog-header .icon-button,
+.dialog:has(.share-refused) .dialog-header .icon-button {
+  width: 44px;
+  height: 44px;
+}
+
+.dialog:has(.share) .dialog-header h2 {
+  overflow-wrap: anywhere;
+}
+
+.share {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin-top: 0.6rem;
+}
+
+.share-code {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  /* The dialog's header, padding and margin above and below. */
+  width: min(100%, calc(100dvh - 8.5rem));
+  aspect-ratio: 1;
+  margin-inline: auto;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  overflow: hidden;
+}
+
+.share-code svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.share-code p,
+.share-no-code {
+  margin: 0;
+  color: var(--muted);
+}
+
+.share-refused {
+  display: grid;
+  justify-items: start;
+  gap: 0.9rem;
+}
+
+/* The two answers to "Open it here?", side by side: a finger presses them on a class's tablets. */
+.notice-actions > .share-answer {
+  display: inline-flex;
+  flex: none;
+  gap: 0.5rem;
+}
+
+.share-answer .button {
+  min-height: 44px;
+  padding-inline: 0.9rem;
+}
+
+.share-words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.share-words p {
+  margin: 0;
+}
+
+.share-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+}
+
+.share-said {
+  min-height: 1.5em;
+  font-weight: 600;
+  color: var(--ok-text);
+}
+
+.share-said-refused {
+  color: var(--warn-text);
+}
+
+/* One line of the link, for a browser that will not copy it by itself. */
+.share-link {
+  height: 44px;
+  overflow: hidden;
+  resize: none;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+@media (min-width: 48rem) {
+  .share:has(.share-code) {
+    grid-template-columns: minmax(0, auto) minmax(15rem, 1fr);
+    align-items: center;
+    gap: 1.4rem;
+  }
+
+  .share-code {
+    width: min(calc(100dvh - 8.5rem), 40rem, calc(100vw - 22rem));
+    margin-inline: 0;
+  }
+}
+
+/*
  * Ask your own AI (src/components/learn/AskYourOwnAi.tsx): its button in a row of its own under
  * the hints, on a unit's row and on a project's page, and its dialog. Everything to press is
  * 44 px high, and what is typed in is 16 px (iOS zooms into smaller fields).

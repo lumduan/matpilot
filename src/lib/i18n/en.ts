@@ -3586,6 +3586,32 @@ export const EN = {
   'read.why.notSaid':
     'This browser does not say if its voices stay on this device. So MatPilot does not use them.',
   // --- end of Read to me ---
+  // --- Share: a program as a link and a QR code (ADR 0042; src/lib/share/, ShareDialog.tsx) ---
+  'share.button': 'Share',
+  'share.title': 'Share “{name}”',
+  'share.buttonTitle': 'Share this program: a link and a QR code',
+  'share.nothing': 'Nothing to share yet: add a block first',
+  'share.making': 'Making the link…',
+  'share.copy': 'Copy link',
+  'share.copied': 'Copied. Paste it into a message.',
+  'share.copyFailed': 'Copying did not work here. The link is selected: copy it yourself.',
+  'share.theLink': 'The link',
+  'share.qr': 'QR code of the link to “{name}”',
+  'share.holds':
+    'The link itself holds the program: its name, blocks and robot. Nothing is uploaded.',
+  'share.anybody': 'Anybody with the link can see the program.',
+  'share.tooBigQr': 'This program is too big for a QR code: use the link.',
+  'share.tooBigLink': 'This program is too big for a link: save it as a file.',
+  'share.saveFile': 'Save it as a file',
+  'share.oldBrowserMake': 'This browser is too old to make a link: save the program as a file.',
+  'share.offer': 'From a link: “{name}”. Open it here? Undo brings back the program open now.',
+  'share.broken': 'This link is damaged, or part of it is missing. Ask for it again.',
+  'share.tooBigOpen': 'This link holds more than a MatPilot program can, so it was not opened.',
+  'share.notOpened':
+    'The blocks in this link could not be opened. They may be damaged, or made by a newer MatPilot: reload the page, then open the link again.',
+  'share.oldBrowserOpen':
+    'This browser is too old to open a program from a link. Update it, or ask for the program as a file.',
+  // --- end of Share ---
 } as const;
 
 /** A key of the words' tables. */
