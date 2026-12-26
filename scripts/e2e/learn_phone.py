@@ -167,8 +167,13 @@ def level(page):
     check("two fingers apart zoom the 3D view, not the page",
           zoomed > 1 and page.eval("scrollY") < 3 and page.eval("visualViewport.scale") == 1,
           f"difference {zoomed:.2f}, scrollY {page.eval('scrollY')}, scale {page.eval('visualViewport.scale')}")
+    before = view(page)
     swipe(page, ((x, y + 60), (x, y - 340)))
     check("a swipe up that starts on the 3D view scrolls the page", page.eval("scrollY") > 150, page.eval("scrollY"))
+    page.eval("window.scrollTo({ top: 0, behavior: 'instant' })")
+    page.wait(0.5)
+    turned = differ(before, view(page))
+    check("and leaves the view as it was", turned < 0.5, f"difference {turned:.2f}")
     page.eval("document.querySelector('.injectionDiv').scrollIntoView({ block: 'end', behavior: 'instant' })")
     page.until("!!document.querySelector('[data-testid=block-help-hint]')", 10)
     check("the tip comes once the blocks are in the window", True)
@@ -234,6 +239,18 @@ def failed(page):
     check("a run that does not pass: Try again, the robot and Run are in the window",
           in_window(page, T("learn-banner")) and in_window(page, T("mat-3d")) and in_window(page, T("learn-run")),
           places(page, "learn-banner", "mat-3d", "learn-run"))
+    # The next try, from where the page stands. Where Run is in the window, not scrollY: the last
+    # run's result, above the window, goes and comes back.
+    at = places(page, "learn-run", "mat-3d")
+    tap(page, T("learn-run"))
+    page.until(f"!{T('learn-result')}", 30)
+    page.wait(0.3)
+    started = places(page, "learn-run", "mat-3d")
+    page.until(f"!!{T('learn-result')}", 120)
+    page.wait(1.5)
+    ended = places(page, "learn-run", "mat-3d")
+    still = all(abs(now["learn-run"][1] - at["learn-run"][1]) <= 1 for now in (started, ended))
+    check("the next try, the robot in the window: Run stays under the finger, to the end", still, [at, started, ended])
 
 
 def wide(page):
