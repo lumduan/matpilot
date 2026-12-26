@@ -7,8 +7,9 @@
 - neither is a change: Undo stays off and the saved program is the same;
 - two tabs: a block of a tab whose Python is not shown marks nothing and changes nothing; a line of
   the other tab's file opens that tab;
+- a block dragged off the program has no lines, and has them again once back;
 - the keyboard: up and down go through the lines, Enter goes to the block;
-- nothing while the Python is edited, and in Debug's and the stepping's place nothing new;
+- nothing is marked while the Python is edited;
 - light and dark: the bar at the left edge has 3:1 with the page;
 - a phone in Thai, by touch: a tap on a block, a tap on a line (the block clear of the Python lying
   over the blocks), and the Python filling the window (the block is selected on going back);
@@ -17,7 +18,8 @@
 - a Learn level: the same in its Python;
 - with 300 blocks: how long a press takes to mark the lines (printed, and under 200 ms).
 
-Usage: block_python.py http://127.0.0.1:3399   (CHROME names the browser; E2E_SHOTS a folder)
+Usage: block_python.py http://127.0.0.1:3399 [part ...]   (CHROME names the browser; E2E_SHOTS a
+folder; a part is one of the functions below: laptop, keyboard, dragging, ...)
 """
 import json
 import os
@@ -141,10 +143,16 @@ def block_box(page, block_id):
     return page.rect(f"document.querySelector('.blocks-tab[data-active=true] .blocklyBlockCanvas g[data-id=\"{block_id}\"] > .blocklyPath')")
 
 
-def on_block(page, block_id, down=18):
+def on_block(page, block_id):
     """A point on a block's own left end, clear of its fields."""
     x, y, _, h = block_box(page, block_id)
-    return x + 9, y + min(h / 2, down)
+    return x + 9, y + min(h / 2, 18)
+
+
+def on_side(page, block_id):
+    """A point on the upright side of a block that holds others, beside "do"."""
+    x, y, _, _ = block_box(page, block_id)
+    return x + 8, y + 58
 
 
 def on_foot(page, block_id):
@@ -236,6 +244,15 @@ def laptop(page):
     press(page, *on_block(page, "p28"), wait=1.0)
     check("a line in view does not move the Python", page.eval(MARKED)["scroll"] == scrolled, str(page.eval(MARKED)["scroll"]))
 
+    # A block selected while the Python is closed: its lines are marked once it opens.
+    page.click(T("toggle-python"))
+    press(page, *on_block(page, "p27"))
+    check("with the Python closed there is nothing to mark", page.eval(MARKED) is None)
+    page.click(T("toggle-python"))
+    page.until(f"!!{T('python-code')}")
+    page.wait(0.8)
+    expect_marked(page, "the Python opened after a block was selected", ["    print(127)"])
+
     # None of it is a change to the program.
     check("Undo stays off", page.eval(f"{T('undo')}.disabled"))
     check("the saved program is the same", page.eval(SAVED) == before)
@@ -277,6 +294,23 @@ def keyboard(page):
     page.click(T("python-cancel"))
     page.wait(0.8)
     check("the marks come back after", page.eval(MARKED) is not None)
+
+
+def dragging(page):
+    """A block dragged off the program makes no Python, so nothing is marked; dragged back, its lines are."""
+    size(page, 1366, 768)
+    open_blocks(page, SHORT)
+    x, y = on_side(page, "choice")
+    dp.drag(page, (x, y), (x + 420, y + 60))
+    page.wait(0.8)
+    shot(page, "laptop-loose")
+    marked = page.eval(MARKED)
+    check("a block dragged off the program has no lines", marked["bands"] == [] and page.eval(SELECTED) == "choice", json.dumps(marked))
+    x, y = on_side(page, "choice")
+    dp.drag(page, (x, y), (x - 420, y - 60))
+    page.wait(0.8)
+    shot(page, "laptop-dragged-back")
+    expect_marked(page, "dragged back", ["    if True:\n        print(1)\n    else:\n        print(2)"])
 
 
 def file_tabs(page):
@@ -343,14 +377,17 @@ def phone(page):
     keep = {"matpilot.locale.v1": "th"}
     size(page, 390, 844, touch=True)
     open_blocks(page, SHORT, keep=keep)
-    # Near its top: the Python lies over the lower half of the blocks.
-    tap(page, *on_block(page, "first", down=8))
+    # The Python lies over the lower half of the blocks: the start block is above it.
+    x, y, w, h = block_box(page, "start")
+    tap(page, x + w / 2, y + 18)
     marked = page.eval(MARKED)
-    check("phone: a tap on a block marks its line", marked and marked["text"] == ["    robot.straight(100)"], json.dumps(marked))
+    check("phone: a tap on a block marks its lines", marked and marked["text"] and marked["text"][0].startswith("try:"), json.dumps(marked))
     shot(page, "phone-block")
-    tap(page, *on_line(page, line_of(page, "print(2)")), wait=1.0)
-    check("phone: a tap on a line selects its block", page.eval(SELECTED) == "other", str(page.eval(SELECTED)))
-    box, pane = block_box(page, "other"), page.rect("document.querySelector('.studio-side')")
+    # Not the last blocks: Blockly scrolls the end of a program no higher than the middle of its
+    # view, which on this phone the Python covers.
+    tap(page, *on_line(page, line_of(page, "robot.straight(200)")), wait=1.0)
+    check("phone: a tap on a line selects its block", page.eval(SELECTED) == "inside", str(page.eval(SELECTED)))
+    box, pane = block_box(page, "inside"), page.rect("document.querySelector('.studio-side')")
     host = page.rect(dp.WS)
     check("phone: the block is clear of the Python over the blocks",
           box and pane and box[1] >= host[1] and box[1] + box[3] <= pane[1] + 0.5, f"block {box} pane {pane}")
@@ -486,7 +523,9 @@ def main():
                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         page = dp.open_page(port)
-        for part in (laptop, keyboard, two_tabs, themes, phone, cards, learn, big):
+        for part in (laptop, keyboard, dragging, two_tabs, themes, phone, cards, learn, big):
+            if sys.argv[2:] and part.__name__ not in sys.argv[2:]:
+                continue
             try:
                 part(page)
             except Exception as error:  # one part's failure leaves the others to run

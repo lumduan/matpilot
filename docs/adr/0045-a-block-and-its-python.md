@@ -29,6 +29,11 @@ the window) and a Learn level.
   one block makes does nothing.
 - With the keyboard: ↑ and ↓ go through the lines, each marking its block's, and Enter goes to the
   block.
+- Where the Python fills the window, the blocks are hidden: a pressed line marks its block's lines,
+  and the block is selected on going back to the blocks.
+- On a narrow screen the Python at the side lies over the lower part of the blocks: the block of a
+  pressed line is brought up from under it, as far as Blockly scrolls. The last blocks of a program
+  can stay under it: Blockly brings the end of a program no higher than the middle of its view.
 - When the focus is elsewhere than on the block, the block keeps a thin outline, so the two are
   always seen together.
 - No new button and no new words. Neither is a change to the program: Undo, the block sounds and the

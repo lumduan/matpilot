@@ -10,6 +10,7 @@ import {
   type KeyboardEvent,
   type MouseEvent,
 } from 'react';
+import type { GeneratedProgram } from '@/lib/blocks/generator';
 import { blockOfLine, linesOfBlock, type BlockRanges } from '@/lib/blocks/block-lines';
 import type { BlockLink, SelectedBlock } from '@/lib/blocks/block-link';
 import { CodeView } from './CodeView';
@@ -49,11 +50,14 @@ function showLines(view: HTMLElement, from: number, to: number, smooth = true): 
  */
 export function BlockCode({
   link,
+  program,
   file,
   onBlock,
   ...code
 }: Omit<ComponentProps<typeof CodeView>, 'band' | 'at' | 'view' | 'viewRef'> & {
   link: BlockLink | null;
+  /** The program shown: a new one at each change of the blocks. */
+  program: GeneratedProgram | null;
   /** The file shown, as the program names it. */
   file: string;
   /** Called with the tab of a block chosen from its line, before that tab opens. */
@@ -72,7 +76,7 @@ export function BlockCode({
 
   // Worked out once for each program, and only for a block to mark.
   const shown = useMemo(() => {
-    if (!link || (at === null && !selected)) return null;
+    if (!link || !program || (at === null && !selected)) return null;
     const lines = link.lines();
     if (lines?.files.find((each) => each.name === file)?.code !== code.code) return null;
     const block =
@@ -80,7 +84,7 @@ export function BlockCode({
         ? selected && linesOfBlock(lines, selected.tabId, selected.blockIds)
         : blockOfLine(lines, file, at);
     return block && block.file === file ? { block, colour: link.colour(block) } : null;
-  }, [link, selected, at, file, code.code]);
+  }, [link, program, selected, at, file, code.code]);
 
   // The block whose lines are marked has a thin outline when it is not the focused one.
   useEffect(() => {
@@ -117,7 +121,7 @@ export function BlockCode({
       chosenHere.current = block.blockId;
       setAt(null);
       onBlock?.(block.tabId);
-      if (!link.select(block, viewRef.current?.getBoundingClientRect())) later.current = block;
+      if (!link.select(block)) later.current = block;
       setSelected({ tabId: block.tabId, blockIds: [block.blockId] });
     },
     [link, file, onBlock],

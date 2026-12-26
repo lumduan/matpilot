@@ -327,6 +327,7 @@ export function BlocksApp() {
   // of another tab opens that tab, and the file stays the one shown.
   const blockCode = {
     link: debugShown ? null : editor.link,
+    program: editor.program,
     file: shownFile?.name ?? '',
     onBlock: (tab: string) => setChosenFile({ name: shownFile?.name ?? '', tab }),
   };

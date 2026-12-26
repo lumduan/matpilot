@@ -1644,6 +1644,7 @@ export function LevelPlayer({
               ) : (
                 <BlockCode
                   link={stepping ? null : editor.link}
+                  program={editor.program}
                   file="main.py"
                   code={editor.program?.code ?? ''}
                   errorLine={null}
