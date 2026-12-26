@@ -90,6 +90,7 @@ import {
 } from './JudgeAnswer';
 import { useJudgement } from '@/hooks/useJudgement';
 import { hintsNow, judgedRight } from '@/lib/learn/ai-answer';
+import { bringIntoWindow } from '@/lib/learn/in-view';
 import { showsHowToPass, watchUnderGoal } from '@/lib/learn/watch';
 
 const LESS_MOTION = '(prefers-reduced-motion: reduce)';
@@ -774,6 +775,30 @@ export function LevelPlayer({
     () => (floor && run.shown ? cleaningOf(floor, run.shown.frames) : null),
     [floor, run.shown],
   );
+  // On a phone the robot is above Run and the blocks: the page goes to it as a run starts and, at
+  // its end, to the result with its Next, or to the robot with its Try again (in-view.ts). Once a
+  // run: watching it again moves nothing.
+  const stageRef = useRef<HTMLElement>(null);
+  const briefRef = useRef<HTMLElement>(null);
+  const broughtFor = useRef<object | null>(null);
+  const showRobot = useCallback(() => {
+    const stage = stageRef.current;
+    bringIntoWindow(stage?.querySelector('.mat-view-3d'), lessMotion, stage);
+  }, [lessMotion]);
+  useEffect(() => {
+    if (running) showRobot();
+  }, [running, showRobot]);
+  const said = Boolean(judging.outcome) || passed;
+  useEffect(() => {
+    if (!done || !run.finished || !verdict || broughtFor.current === done) return;
+    broughtFor.current = done;
+    // After the result, and Watch how to pass above it, have their places on the page.
+    requestAnimationFrame(() => {
+      const result = said ? briefRef.current?.querySelector('.learn-result') : null;
+      if (result) bringIntoWindow(result, lessMotion);
+      else showRobot();
+    });
+  }, [done, run.finished, verdict, said, lessMotion, showRobot]);
   const chimedTo = useRef(runTime);
   useEffect(() => {
     const from = chimedTo.current;
@@ -822,7 +847,7 @@ export function LevelPlayer({
       <div
         className={`learn-body${guide ? ' learn-body-guide' : ''}${shown.ai ? ' learn-body-judge' : ''}`}
       >
-        <section className="learn-brief" aria-labelledby="learn-title">
+        <section className="learn-brief" aria-labelledby="learn-title" ref={briefRef}>
           <p className="learn-unit">
             {place.line} · <span className="learn-kind">{words(KIND_WORDS[level.kind])}</span>
           </p>
@@ -1113,7 +1138,7 @@ export function LevelPlayer({
           {footer}
         </section>
 
-        <section className="learn-stage" aria-label={words('learn2d.stage')}>
+        <section className="learn-stage" aria-label={words('learn2d.stage')} ref={stageRef}>
           {run.trials.length > 1 && (
             <div className="learn-trials" role="group" aria-label={words('learn2d.versions')}>
               {run.trials.map((trial, index) => {

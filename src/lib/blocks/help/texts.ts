@@ -30,6 +30,10 @@ export interface BlockHelpLabels {
   readonly add: string;
   /** The one-time tip on a touch screen. */
   readonly hint: string;
+  /** The window that asks for a value on a phone or a tablet (../value-dialog.ts). */
+  readonly change: string;
+  readonly ok: string;
+  readonly cancel: string;
 }
 
 /** A language's words for the cards. */
@@ -64,6 +68,9 @@ export const ENGLISH_HELP: BlockHelpTexts = {
     close: 'Close',
     add: 'Add to the program',
     hint: 'Tap a block in the toolbox to see what it does.',
+    change: 'Change value:',
+    ok: 'OK',
+    cancel: 'Cancel',
   },
   of: (type) => {
     const block = FIRST.get(type);

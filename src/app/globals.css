@@ -341,10 +341,12 @@ code {
 /* A link that looks like a button keeps one box when its words wrap, as a <button> does: an <a>
    is inline, so its background broke in two across the lines ("Next: 14-2 Wait for the slower
    one" in a narrow result box). :where() keeps this as weak as .button, so the rules below that
-   set a button's display still win. */
+   set a button's display still win. No underline either, as on the home page's: in Thai it ran
+   through the vowels under the letters of Learn's own Start. */
 :where(a).button {
   display: inline-block;
   max-width: 100%;
+  text-decoration: none;
 }
 
 .button:hover:not(:disabled, [aria-disabled='true']) {
@@ -3430,6 +3432,58 @@ code {
   color: var(--surface);
   box-shadow: 0 6px 24px rgb(0 0 0 / 0.25);
   font-size: 0.9rem;
+}
+
+/*
+ * The window that asks for a block's number or word on a phone or a tablet
+ * (src/lib/blocks/value-dialog.ts), and Blockly's other small windows: a finger's sizes, the
+ * site's colours, type of 16 px or more (an iPhone zooms the page in for less), and near the top,
+ * for the phone's keyboard covers the lower half of the window.
+ */
+dialog.blocklyDialog {
+  width: min(22rem, calc(100vw - 2rem));
+  margin-top: 10dvh;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.blocklyDialog .blocklyDialogInput {
+  min-width: 0;
+  min-height: 3rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.blocklyDialog .blocklyDialogButtonRow {
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.blocklyDialog .blocklyDialogButtonRow button {
+  min-width: 5.5rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.blocklyDialog .blocklyDialogButtonRow .blocklyDialogConfirmButton {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
 }
 
 /* The scenes' parts (src/lib/blocks/help/draw.ts), in the theme's colours. */
@@ -8263,6 +8317,11 @@ code {
   gap: 0.5rem;
 }
 
+/* On a level's own sky, which is as light in the dark theme: the light theme's muted colour. */
+.learn-stage .mat-3d-hint {
+  color: #59636e;
+}
+
 /*
  * One under the other (a phone, a narrow window), the stage grows with its buttons, which wrap
  * into several rows there, and the 3D view keeps a height of its own: in a stage of fixed height
@@ -8762,6 +8821,26 @@ g.mp-step-count text {
   inset: 0;
   display: grid;
   place-items: center;
+}
+
+/*
+ * One under the other (a phone, a tablet held upright), the page scrolls, and the 3D view is where
+ * a thumb swipes: a swipe up or down on it scrolls the page to Run and the blocks, and one that
+ * starts sideways turns the view, as before; two fingers zoom it. The view's frame says
+ * `touch-action: none`, and three.js's OrbitControls writes it on the canvas (so !important): both
+ * kept a child who swiped there at the top of the page (2026-12-26).
+ */
+@media (max-width: 899px) {
+  .learn-stage .mat-view-3d,
+  .learn-stage .mat-3d-canvas {
+    touch-action: pan-y !important;
+  }
+
+  /* Where the page stops when it goes to the robot or to the result (LevelPlayer). */
+  .learn-stage,
+  .learn-brief .learn-result {
+    scroll-margin-top: 0.5rem;
+  }
 }
 
 /* Side by side when there is room: the brief on the left, the stage over the blocks. */
