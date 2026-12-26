@@ -7793,6 +7793,11 @@ code {
   margin: -0.5rem -0.45rem -0.5rem 0;
 }
 
+/* A hint's box has less padding to lend. */
+.learn-hint .read-aloud {
+  margin: -0.25rem -0.4rem -0.25rem 0;
+}
+
 .read-aloud-button {
   display: grid;
   place-items: center;
