@@ -725,7 +725,12 @@ class _Display:
         _sim.hub_event('display', str(char))
 
     def pixel(self, row, column, brightness=100):
-        _sim.hub_event('display', 'a light at row ' + str(row) + ', column ' + str(column))
+        # As the firmware takes them (../blocks/pybricks.ts): a fraction is cut, only the last 8 bits
+        # of a place are kept, and outside 0 to 4 nothing lights. Told in the block's words, from 1.
+        row, column = int(row) & 255, int(column) & 255
+        if row < 5 and column < 5:
+            level = min(100, max(0, int(brightness)))
+            _sim.hub_event('display', 'light column %d row %d at %d %%' % (column + 1, row + 1, level))
 
     def off(self):
         _sim.hub_event('display', 'off')
