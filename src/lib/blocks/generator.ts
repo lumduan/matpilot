@@ -78,6 +78,7 @@ import {
   type RadioChannels,
 } from './messages';
 import { navConfig, navSensors, navSetup, registerNavigatorGenerators } from './navigator';
+import { isList, listConfig, registerListGenerators } from './lists';
 import { awaitCalls, loopTurns, planAsync, yieldingFunctions } from './async-python';
 import {
   betweenConfig,
@@ -392,6 +393,7 @@ export function registerGenerators(): void {
   registerTasksGenerator();
   registerMessageGenerators();
   registerNavigatorGenerators();
+  registerListGenerators();
 
   // Set-up blocks become the Config and Setup sections (generateProgram), not statements.
   for (const type of ['mp_setup', ...Object.values(DEVICES).map((device) => device.setupBlock)]) {
@@ -928,9 +930,12 @@ interface TabCode {
   readonly tab: ProgramTab;
   readonly functions: readonly string[];
   readonly functionNames: readonly string[];
-  /** `x = 0` for each variable the tab uses. */
+  /** `x = 0` for each variable the tab uses, and `route = []` for each list. */
   readonly variables: readonly string[];
+  /** The tab's variables, its lists among them. */
   readonly variableNames: readonly string[];
+  /** The lists among them (./lists.ts). */
+  readonly listNames: readonly string[];
   /** `import ...` lines Blockly's own blocks asked for. */
   readonly blocklyImports: readonly string[];
   /** Tabs whose functions it calls. */
@@ -942,7 +947,7 @@ const enabledDefinitions = (tab: ProgramTab) =>
 
 /**
  * Generates one tab: `g.init`, then `generateMore` (the main tab's program), then its functions.
- * The tab's variables start at 0. `globals` are the file's other module names a function may
+ * The tab's variables start at 0, and its lists empty. `globals` are the file's other module names a function may
  * change, so it says `global` for them: when the program is one file, the motor speeds and the
  * shared variables.
  */
@@ -955,15 +960,18 @@ function generateTab(
   const g = pythonGenerator;
   g.init(tab.workspace);
   beginPartNames();
-  const variableIds = Blockly.Variables.allUsedVarModels(tab.workspace)
-    .filter((variable) => variable.getType() === '')
-    .map((variable) => variable.getId());
-  const variableNames = variableIds.map((id) => g.getVariableName(id));
+  const used = Blockly.Variables.allUsedVarModels(tab.workspace);
+  const namesOf = (variables: readonly (typeof used)[number][]) =>
+    variables.map((variable) => g.getVariableName(variable.getId()));
+  const listNames = namesOf(used.filter(isList));
+  const numberNames = namesOf(used.filter((variable) => variable.getType() === ''));
+  const variableNames = [...numberNames, ...listNames];
   const imports = new Set<string>();
   beginFunctionGeneration({
     functions,
     tab,
-    moduleNames: [...variableNames, ...globals],
+    // A list is changed, never replaced, so no function needs `global` for one (./lists.ts).
+    moduleNames: [...numberNames, ...globals],
     imports,
   });
   try {
@@ -978,8 +986,9 @@ function generateTab(
       tab,
       functions: code,
       functionNames: definitions.map((block) => block.getFieldValue('NAME') as string),
-      variables: variableNames.map((name) => `${name} = 0`),
+      variables: variableNames.map((name) => `${name} = ${listNames.includes(name) ? '[]' : '0'}`),
       variableNames,
+      listNames,
       blocklyImports,
       tabImports: imports,
     };
@@ -988,28 +997,39 @@ function generateTab(
   }
 }
 
-/** A variable with the name of a function or a tab the same file uses. */
+/** A variable or a list with the name of a function or a tab the same file uses. */
 function nameClashes(code: TabCode, modules: readonly string[]): DraftProblem[] {
   const problems: DraftProblem[] = [];
   for (const name of code.variableNames) {
+    const isListName = code.listNames.includes(name);
     if (code.functionNames.includes(name)) {
       problems.push({
         tabId: code.tab.id,
         blockId: null,
-        message: blockText(
-          'The variable “{name}” has the same name as the function “{name}”. Rename one of them.',
-          { name },
-        ),
+        message: isListName
+          ? blockText(
+              'The list “{name}” has the same name as the function “{name}”. Rename one of them.',
+              { name },
+            )
+          : blockText(
+              'The variable “{name}” has the same name as the function “{name}”. Rename one of them.',
+              { name },
+            ),
       });
     }
     if (modules.includes(name)) {
       problems.push({
         tabId: code.tab.id,
         blockId: null,
-        message: blockText(
-          'The variable “{name}” has the same name as the tab “{name}”. Rename one of them.',
-          { name },
-        ),
+        message: isListName
+          ? blockText(
+              'The list “{name}” has the same name as the tab “{name}”. Rename one of them.',
+              { name },
+            )
+          : blockText(
+              'The variable “{name}” has the same name as the tab “{name}”. Rename one of them.',
+              { name },
+            ),
       });
     }
   }
@@ -1486,6 +1506,8 @@ function generateOnce(
       config.push(...radioConfig(options.radio ?? ROBOT_A_CHANNELS));
       setup.push(radioSetup());
     }
+    // Lists (the Lists blocks): the most one holds.
+    if (needs.lists) config.push(...listConfig());
     // The navigator: its constants in Config; in Setup, after the devices, what it watches.
     if (navigating) {
       config.push(...navConfig());

@@ -60,6 +60,10 @@ export const ICONS = {
   compass: svg(
     '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5 13.4 13.4 8.5 15.5 10.6 10.6z"/>',
   ),
+  /** Three things under each other, each with its dot: a list (ADR 0041). */
+  list: svg(
+    '<path d="M9.5 6h10M9.5 12h10M9.5 18h10"/><path d="M4.8 6h.01M4.8 12h.01M4.8 18h.01" stroke-width="3.4"/>',
+  ),
   /** Radio waves from a mast: a message to or from the other robot (ADR 0026). */
   radio: svg(
     '<path d="M12 12.5v8"/><circle cx="12" cy="10.5" r="1.6"/><path d="M8.6 7.1a4.8 4.8 0 0 0 0 6.8M15.4 7.1a4.8 4.8 0 0 1 0 6.8M5.8 4.3a8.8 8.8 0 0 0 0 12.4M18.2 4.3a8.8 8.8 0 0 1 0 12.4"/>',

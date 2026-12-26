@@ -62,6 +62,7 @@ import {
   variablesFlyout,
   watchSharedVariables,
 } from './shared';
+import { listsFlyout } from './lists';
 import {
   conditionsFlyout,
   controllerFlyout,
@@ -690,6 +691,10 @@ export function createEditor(options: EditorOptions): EditorHandle {
     workspace.registerToolboxCategoryCallback(
       'MP_FUNCTIONS',
       (ws) => functionsFlyout(ws) as unknown as Blockly.utils.toolbox.FlyoutDefinition,
+    );
+    workspace.registerToolboxCategoryCallback(
+      'MP_LISTS',
+      (ws) => listsFlyout(ws) as unknown as Blockly.utils.toolbox.FlyoutDefinition,
     );
     workspace.registerToolboxCategoryCallback(
       'MP_VARIABLES',

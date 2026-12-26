@@ -78,13 +78,18 @@ function toolboxBlocks(): FlyoutItem[] {
 }
 
 /** A tab with these blocks (and the devices), ready to make Python. */
-function programWith(blocks: readonly object[]): ProgramTab[] {
+const COUNT = { name: 'count', id: 'v-count', type: '' };
+
+function programWith(
+  blocks: readonly object[],
+  variables: readonly object[] = [...VARIABLES, COUNT],
+): ProgramTab[] {
   const workspace = new Blockly.Workspace();
   const tabs: ProgramTab[] = [{ id: MAIN_TAB_ID, name: 'main', workspace }];
   linkTab(workspace, () => tabs, null);
   loadWorkspace(workspace, {
     blocks: { languageVersion: 0, blocks },
-    variables: [...VARIABLES, { name: 'count', id: 'v-count', type: '' }],
+    variables,
   });
   return tabs;
 }
@@ -324,7 +329,8 @@ describe('the blocks’ words in Thai (ADR 0029, step 3)', () => {
       const inThai = made(thai);
       // A program saved in Thai, opened in English.
       applyBlockLanguage(ENGLISH_BLOCKS);
-      const opened = programWith((inThai.state as { blocks: { blocks: object[] } }).blocks.blocks);
+      const saved = inThai.state as { blocks: { blocks: object[] }; variables: object[] };
+      const opened = programWith(saved.blocks.blocks, saved.variables);
       const reopened = Blockly.serialization.workspaces.save(opened[0]!.workspace);
       const inEnglish = made(ENGLISH_BLOCKS);
       expect(reopened).toEqual(inThai.state);

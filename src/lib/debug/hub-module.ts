@@ -158,9 +158,24 @@ def _command():
     return False
 
 
+def _list(items):
+    # A list, or the end of a long one, where things are added, and how many it has.
+    size = len(items)
+    text = repr(items[-8:])
+    if size <= 8 and len(text) <= 40:
+        return text
+    for shown in (5, 3, 2, 1):
+        text = repr(items[-shown:])
+        if len(text) <= 26:
+            return '[... ' + text[1:] + ' (' + str(size) + ')'
+    return '[...] (' + str(size) + ')'
+
+
 def _note(out, name, value):
     if isinstance(value, float):
         value = round(value, 2) if value == value and -1e9 < value < 1e9 else repr(value)
+    elif isinstance(value, list):
+        value = _list(value)
     elif not (value is None or isinstance(value, (bool, int, str))):
         value = repr(value)
     if isinstance(value, str) and len(value) > 40:

@@ -70,7 +70,7 @@ export function programWorkspace(
 }
 
 /** Every block in a stack and inside it (not shadows), depth first. */
-function blocksIn(block: BlockState | undefined): BlockState[] {
+export function blocksIn(block: BlockState | undefined): BlockState[] {
   const out: BlockState[] = [];
   let at = block;
   while (at) {

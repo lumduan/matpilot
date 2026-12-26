@@ -25,6 +25,7 @@ import { drawDrift, type DriftInput, type DriftModel } from './drift';
 import { RunOutput, shorten } from './output';
 import { PYBRICKS_FILES, STEPS_MODULE, simModule } from './pybricks';
 import { isStepMarkerLine } from '../blocks/steps';
+import { listMistake } from '../blocks/list-mistakes';
 import {
   MovableObjects,
   movable,
@@ -817,9 +818,16 @@ export async function startProgram(
   const failed = (error: unknown) => {
     const text = error instanceof Error ? error.message : String(error);
     const { message, file, line } = readTraceback(text);
-    end = /SystemExit/.test(text)
-      ? { reason: 'finished' }
-      : { reason: 'error', message: shorten(message), file: file && asName(file), line };
+    if (/SystemExit/.test(text)) {
+      // "stop the program" just ends it. A list block that could not do what it was told raises
+      // SystemExit with a sentence that says why (ADR 0041, D4); the line it names is its helper's.
+      const why = message.replace(/^SystemExit:\s*/, '');
+      end = listMistake(why)
+        ? { reason: 'error', message: shorten(why), file: null, line: null }
+        : { reason: 'finished' };
+      return;
+    }
+    end = { reason: 'error', message: shorten(message), file: file && asName(file), line };
   };
   let step: (() => boolean) | null = null;
   return {
