@@ -7,7 +7,7 @@ import { whyStopped, type WhyStopped } from '../blocks/why-stopped';
 import type { TraceLine } from '../sim/runner';
 import type { GoalResult, TrialRun } from './check';
 import { levelTrials, type Level } from './level';
-import type { Said } from './said';
+import { say, type Said } from './said';
 
 /** A robot that stopped with an error. */
 export interface RobotStop {
@@ -59,9 +59,11 @@ const saysError = (said: Said): boolean => {
   return typeof inner === 'object' && 'said' in inner && saysError(inner.said);
 };
 
-/** A sentence without the version of the mat it happened on, to find the same one on another. */
-const sentence = (said: Said): string =>
-  JSON.stringify({ ...said, version: undefined, also: undefined });
+/**
+ * A sentence without the version of the mat it happened on, to find the same one on another: its
+ * words, not its numbers, for 1521 mm and 1524 mm are both "152 cm" to the reader.
+ */
+const sentence = (said: Said): string => say({ ...said, version: undefined, also: undefined });
 
 /**
  * Each of these once, in the order they first come. On a level with several versions of its mat
