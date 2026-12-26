@@ -998,9 +998,13 @@ export function LevelPlayer({
                       : words('level.stoppedNone')}
                   </li>
                 )}
-                {otherEnds(verdict.endedSaid, stops).length > 0 && (
-                  <li>{otherEnds(verdict.endedSaid, stops).map(sayIt).join(' ')}</li>
-                )}
+                {otherEnds(verdict.endedSaid, stops, run.trials.length)
+                  .map(sayIt)
+                  .map((said) => (
+                    <li key={said} data-testid="learn-ended">
+                      {said}
+                    </li>
+                  ))}
                 {verdict.goals
                   .filter((goal) => !goal.ok)
                   .map((goal) => (

@@ -187,6 +187,8 @@ def long_words(page, locale):
     shot(page, f"1280-{locale}-long")
     seen = {each: inside(page, each) for each in ("learn-goal", "learn-stopped-block", "learn-stopped-try")}
     check(f"{where}: the goal, the block and what to try are in the window", not any(seen.values()), seen)
+    said, listed = text(page, "learn-result") or "", page.eval(f"{T('learn-result')}.querySelectorAll('[data-testid=learn-ended]').length")
+    check(f"{where}: the reason all six versions of its mat share is said once", said.count(why.SAYS[locale]) == 1 and listed == 0, (said.count(why.SAYS[locale]), listed))
     check(f"{where}: the robot, Run, the blocks and the window did not move", page.eval(RIGHT) == right, page.eval(RIGHT))
 
 
