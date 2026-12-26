@@ -9,9 +9,10 @@
 import * as Blockly from 'blockly/core';
 import type { RobotProfile } from '../robots/profile';
 import type { TraceLine } from '../sim/runner';
+import { blockWords } from './block-words';
 import { generateTabs, type GenerateOptions, type GeneratedProgram } from './generator';
 import type { ProgramTabState } from './program-file';
-import { blockWords, loadWorkspace, registerBlocks } from './register';
+import { loadWorkspace, registerBlocks } from './register';
 import { MAIN_TAB_ID, cleanTabNames, linkTab, type ProgramTab } from './tabs';
 import { blockOfTrace } from './why-stopped';
 

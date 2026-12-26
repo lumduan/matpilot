@@ -23,6 +23,7 @@ import * as Blockly from 'blockly/core';
 // Importing the built-in blocks also registers them.
 import { loops } from 'blockly/blocks';
 import { Order, pythonGenerator } from 'blockly/python';
+import { blockWords } from './block-words';
 import { cleanPlotLabel } from './definitions';
 import { blockText } from './language';
 import {
@@ -1022,7 +1023,7 @@ const STACK_STARTS = new Set(['mp_program', 'mp_setup', WHEN_BLOCK, FUNCTION_BLO
 
 /** The words a block shows, shortened, to name it in a message. */
 function blockLabel(block: Blockly.Block): string {
-  const text = block.toString().replace(/\s+/g, ' ').trim();
+  const text = blockWords(block, '?');
   return text.length > 40 ? `${text.slice(0, 39).trimEnd()}…` : text;
 }
 

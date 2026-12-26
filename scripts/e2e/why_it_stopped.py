@@ -78,7 +78,8 @@ def program(*blocks):
 # Long enough that the block that divides is out of view when the page opens.
 BEFORE = [show(num(i), f"b-print-{i}") for i in range(1, 19)]
 LONG = program(*BEFORE, divide(0), show(num(99), "b-after"))
-CABLE = program(*BEFORE, {"type": "mp_motor_run_for", "id": "b-motor", "fields": {"PORT": "C", "UNIT": "ROTATIONS"}, "inputs": {"AMOUNT": num(1)}}, show(num(99), "b-after"))
+# Port A, where the fake hub's live values have a motor: Run waits for a port that is wrong.
+CABLE = program(*BEFORE, {"type": "mp_motor_run_for", "id": "b-motor", "fields": {"PORT": "A", "UNIT": "ROTATIONS"}, "inputs": {"AMOUNT": num(1)}}, show(num(99), "b-after"))
 
 
 def wait_for(page, expression, timeout=10):
@@ -260,7 +261,7 @@ def blocks_cables(page):
     check("Blocks: the motor program has its lines", len(calls) == 1 and len(made) == 1, code)
     if not calls or not made:
         return
-    for name, line, kind, port in (("a cable that came out", calls[0], "lost", "port C"), ("an empty port", made[0], "empty", "port C")):
+    for name, line, kind, port in (("a cable that came out", calls[0], "lost", "port A"), ("an empty port", made[0], "empty", "port A")):
         crash(page, line, LOST)
         run_on_hub(page)
         wait_for(page, f"{T('why-stopped')}?.dataset.kind === '{kind}'")
@@ -268,6 +269,7 @@ def blocks_cables(page):
         shown = text(page, "why-stopped") or ""
         says(page, "why-stopped", f"Blocks, {name}", kind, here=False)
         check(f"Blocks, {name}: names a motor and the port", "a motor" in shown and port in shown, shown)
+        check(f"Blocks, {name}: the block reads as it shows, without its button's words", "motor A run clockwise for 1 rotations" in shown, shown)
         check(f"Blocks, {name}: its block is in view, marked", in_view(page, "b-motor") and marked(page) == ["b-motor"], marked(page))
         page.shot().save(os.path.join(SHOTS, f"blocks-{kind}.png"))
 

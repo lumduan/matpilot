@@ -123,10 +123,6 @@ export function remakeBlocks(workspace: Blockly.Workspace): void {
   }
 }
 
-/** A block's words as it shows them, in one line ("move ↑ for 100 mm"). */
-export const blockWords = (block: Blockly.Block): string =>
-  block.toString(undefined, '…').replace(/\s+/g, ' ').trim();
-
 /** Loads a saved workspace, adding the "when the program starts" block if it is missing. */
 export function loadWorkspace(workspace: Blockly.Workspace, state: object): void {
   Blockly.serialization.workspaces.load(upgradeWorkspace(state), workspace);

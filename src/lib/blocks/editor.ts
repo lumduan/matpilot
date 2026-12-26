@@ -21,6 +21,7 @@ import * as Blockly from 'blockly/core';
 import { registerClipboard } from './clipboard';
 import { getPortHints, setPortHints, type PortHints } from './fields/hints';
 import { addToTab, blockCount, type AddedBlocks } from './add-to-tab';
+import { blockWords } from './block-words';
 import {
   FUNCTION_BLOCKS,
   collectFunctions,
@@ -45,7 +46,6 @@ import { blockText, localizeToolbox } from './language';
 import {
   ENGLISH_BLOCKS,
   applyBlockLanguage,
-  blockWords,
   ensureRequiredBlocks,
   registerBlocks,
   remakeBlocks,

@@ -2831,7 +2831,7 @@ code {
   align-items: start;
 }
 
-.why-stopped + ul {
+.learn-result .why-stopped + ul {
   margin-top: 0.6rem;
 }
 
