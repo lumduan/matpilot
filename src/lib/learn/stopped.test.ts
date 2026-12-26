@@ -225,6 +225,22 @@ describe('a level’s run that stopped with an error', () => {
         'V1: The run was stopped after 1 seconds. 20',
         'V2: The run was stopped after 2 seconds. 10',
       ]);
+      // The same in words is the same, for the numbers behind them always differ a little.
+      const far = (index: number, mm: number): GoalResult => ({
+        ...missed(index, 10, 1),
+        said: {
+          key: 'check.robotFrom',
+          values: { far: { mm }, zone: 'tray' },
+          version: { index, label: `V${index}` },
+        },
+      });
+      expect(lines([far(0, 1521), far(1, 1524), far(2, 1516)], 3)).toEqual([
+        'The robot stopped 152 cm from the tray. 10',
+      ]);
+      expect(lines([far(0, 1521), far(1, 1524), far(2, 1534)], 3)).toEqual([
+        'V0 · V1: The robot stopped 152 cm from the tray. 10',
+        'V2: The robot stopped 153 cm from the tray. 10',
+      ]);
       // With one version there is nothing to join: every goal of a score sheet keeps its line.
       expect(lines([missed(0, 10, 1), missed(0, 10, 1)], 1)).toHaveLength(2);
     });
