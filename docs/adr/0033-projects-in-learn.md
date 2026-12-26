@@ -532,7 +532,9 @@ line whose place the program knows puts the count right. Project 3 is `where-am-
 
 - **One robot, as it is**: the course's claw robot (D6 A), its colour sensors C and D looking
   down, which the navigator watches for lines; the claw is not used. For real: one SPIKE Prime
-  set, black tape, and about 2.5 metres of light floor or white card.
+  set, black tape, and about 1.5 metres of light floor or white card. (Changed 2026-12-26: P3-5
+  asked for 2 metres, as long as the screen's tunnel, which few rooms have. It is 1 metre now, with
+  the tape at 650 mm, and the child changes two numbers in P3-3's program, 1800 to 800 and 2150 to 1150. The error to measure is half as large.)
 - **No new goal and no change to the simulation**: `robot-in`, `no-bump` and P3-1's `uses` (the
   "where I am" block). The tunnels are walls (solid objects, `no-bump`), so the way through them
   is the only way; after them, any way that reaches the place passes.
