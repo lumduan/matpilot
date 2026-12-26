@@ -79,10 +79,13 @@ export function HubFaces({
   runs,
   time,
   running = false,
+  quiet = false,
 }: {
   runs: readonly SimResult[];
   time: number;
   running?: boolean;
+  /** The hubs only, no words: for a view that says all it has to itself (Watch how to pass). */
+  quiet?: boolean;
 }) {
   const words = useWords();
   if (!runs.some((run) => run.hub)) return null;
@@ -90,9 +93,9 @@ export function HubFaces({
     !running && run.hub != null && run.hub.endedAt !== null && time >= run.hub.endedAt;
   const team = runs.length > 1;
   return (
-    <div className="hub-faces" data-testid="hub-faces">
+    <div className="hub-faces" data-testid="hub-faces" aria-hidden={quiet || undefined}>
       {/* One line above them all, so that no hub moves when it comes. */}
-      {runs.every((run) => !run.hub || endedBy(run)) && (
+      {!quiet && runs.every((run) => !run.hub || endedBy(run)) && (
         <span className="hub-faces-ended" aria-hidden="true">
           {words('steps.ended')}
         </span>
@@ -110,8 +113,9 @@ export function HubFaces({
             <div
               key={name}
               className="hub-faces-one"
-              role="img"
-              aria-label={shown ? `${label}: ${shown}` : label}
+              {...(quiet
+                ? {}
+                : { role: 'img', 'aria-label': shown ? `${label}: ${shown}` : label })}
               data-robot={team ? name : undefined}
             >
               {team && <span className="hub-faces-name">{name}</span>}

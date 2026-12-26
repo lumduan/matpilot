@@ -341,7 +341,7 @@ function PassView({
         aria-label={label}
         data-view={state.status}
       />
-      <HubFaces runs={[run.robot, ...run.partners]} time={time} />
+      <HubFaces runs={[run.robot, ...run.partners]} time={time} quiet />
       {state.status === 'error' && (
         <p className="learn-watch-wait" role="alert" data-why={state.why}>
           {sayPhrase(words, state.said)}
