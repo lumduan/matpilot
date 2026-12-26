@@ -380,7 +380,8 @@ def mend_python(page, change):
     page.eval(f"{T('learn-python')}.click()")
     page.wait(0.5)
     said = [each.strip() for each in python.split("\n")]
-    at = said.index("try:") + 1
+    # The program's first line is under "try:", or under "async def main():" where stacks run beside it.
+    at = min(said.index(line) for line in ("try:", "async def main():") if line in said) + 1
     return "" if any(said[i:i + len(new)] == list(new) for i in range(at, len(said))) else f"the blocks' Python is still {python[-500:]!r}"
 
 

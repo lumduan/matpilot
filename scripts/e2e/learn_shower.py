@@ -118,7 +118,9 @@ def tap(colour, by):
 def with_program(page, level, *blocks):
     """Puts a loop of these blocks in the level's program as the browser keeps it, beside the pipe
     the level gave, and opens the level again."""
-    progress = page.eval(f"JSON.parse(localStorage.getItem({json.dumps(steps.PROGRESS)}))")
+    stored = f"JSON.parse(localStorage.getItem({json.dumps(steps.PROGRESS)}))"
+    page.until(f"!!{stored}?.levels?.[{json.dumps(level)}]?.program", timeout=20)
+    progress = page.eval(stored)
     program = progress["levels"][level]["program"]
     pipe = next(each["id"] for each in program["variables"] if each["name"] == "pipe")
     chain = None
@@ -175,7 +177,7 @@ def play(page, level, locale, width):
         if width > 600:
             problem = drag_wait(page)
         else:
-            problem = steps.mend_python(page, ("pipe += 100", 1, ("pipe += 100", "wait(1000)")))
+            problem = steps.mend_python(page, ("pipe += 100", 1, ("pipe += 100", "await wait(1000)")))
         check(f"{name}: a wait is put into the loop", problem == "", problem)
     elif level == "shower-2":
         fails(page, name, locale, level, width, "as-given")
