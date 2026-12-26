@@ -1,19 +1,23 @@
 /**
  * Blocks and pages that were made apart, used together in one program: the list blocks (ADR 0041),
  * "light column … row …" with numbers (ADR 0010, amendment of 2026-12-26), the letters the hub's
- * lights cannot show, the hub's lights as a run keeps them, and why a program stopped.
+ * lights cannot show, the hub's lights as a run keeps them, why a program stopped, and a program
+ * sent as a link (ADR 0042).
  */
 import * as Blockly from 'blockly/core';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { charLights, DARK_LIGHTS, IDLE_LIGHTS } from '../hub/lights';
 import { addToList, forEachIn, itemOf, setVariable, variable } from '../learn/blocks';
 import { runFilesOnTestMat } from '../sim/expect-runs';
+import { packProgram, unpackProgram } from '../share/link';
 import { hubAt } from '../sim/hub-lights';
 import { pythonForEditing, readTabPython } from './from-python/tab';
 import { generateTabs } from './generator';
+import { parseProgramFile, serializeProgramFile } from './program-file';
 import { registerBlocks } from './register';
 import { MAIN_TAB_ID } from './tabs';
 import { disposeOpened, num, openProgram, type State } from './test-programs';
+import { upgradeWorkspace } from './upgrade';
 import { blockOfTrace, whyStopped } from './why-stopped';
 
 beforeAll(() => registerBlocks());
@@ -82,6 +86,38 @@ describe('the blocks of several ideas in one program', () => {
     expect(read.problems).toEqual([]);
     Blockly.serialization.workspaces.load(read.state!, tabs[0]!.workspace);
     expect(generateTabs(tabs).files[0]!.code).toBe(before);
+  });
+
+  it('goes through a link, Thai letters too, and comes out as the same program', async () => {
+    const tabs = open(...places, each, light(itemOf('places', 2)), write('สวัสดี'));
+    const file = serializeProgramFile({
+      name: 'ไฟ',
+      tabs: tabs.map((tab) => ({
+        name: tab.name,
+        workspace: Blockly.serialization.workspaces.save(tab.workspace),
+      })),
+      savedBy: '',
+      savedAt: '',
+      robot: null,
+      python: [],
+    });
+    const packed = await packProgram(file);
+    if (!packed.ok) throw new Error(packed.message);
+    const opened = await unpackProgram(packed.packed);
+    if (!opened.ok) throw new Error(opened.message);
+    const read = parseProgramFile(opened.text, '');
+    if (!read.ok) throw new Error(read.message);
+    const before = generateTabs(tabs);
+    expect(before.problems).toEqual([]);
+    const [main] = open();
+    main!.workspace.clear();
+    Blockly.serialization.workspaces.load(
+      upgradeWorkspace(read.tabs[0]!.workspace),
+      main!.workspace,
+    );
+    const after = generateTabs([main!]);
+    expect(after.problems).toEqual([]);
+    expect(after.files).toEqual(before.files);
   });
 
   it('says which light block got a word, and which one asked a list for too much', async () => {
