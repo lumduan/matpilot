@@ -7,9 +7,11 @@ import { checkRun, checkTeamRun, combineRuns, type TrialRun } from './check';
 import { levelTrials, type Level } from './level';
 import { programShape, programWorkspace, type BlockState } from './program';
 import { ALL_LEVELS } from './projects';
-import { ENGLISH, plainNamer, say } from './said';
-import { errorStops, otherEnds } from './stopped';
+import { ENGLISH, plainNamer, say, type Said } from './said';
+import { errorStops, otherEnds, signReason } from './stopped';
 import { teamGenerate } from './team';
+import { shownLevel } from './texts';
+import { TH_LEVELS } from './texts/th';
 
 const OUTLINE = { minX: -70, maxX: 130, minY: -60, maxY: 60 };
 const number = (value: number) => ({ type: 'math_number', fields: { NUM: value } });
@@ -33,7 +35,7 @@ const BEEP = {
 } as unknown as BlockState;
 
 const one = ALL_LEVELS.find((level) => !level.partner && !level.trials && level.kind === 'build')!;
-const versions = ALL_LEVELS.find((level) => !level.partner && (level.trials?.length ?? 0) > 1)!;
+const versions = ALL_LEVELS.find((level) => level.id === 'shelf-4')!;
 const two = ALL_LEVELS.find((level) => level.partner && !level.trials)!;
 
 /** The program as the level's page keeps it, and its run. */
@@ -73,8 +75,8 @@ describe('a level’s run that stopped with an error', () => {
     });
     expect(say(stop!.reason)).toBe('The robot stopped because a block divides by 0.');
     // The panel says it, so the list does not.
-    expect(otherEnds(verdict.endedSaid, [stop!])).toEqual([]);
-    expect(otherEnds(verdict.endedSaid, [])).toEqual(verdict.endedSaid);
+    expect(otherEnds(verdict.endedSaid, [stop!], 1)).toEqual([]);
+    expect(otherEnds(verdict.endedSaid, [], 1)).toEqual(verdict.endedSaid);
     const { tabs, options } = run;
     const found = stoppedBlock({ tabs, robot: null, options, trace: stop!.trace });
     expect(found).toMatchObject({ blockId: 'divide', tab: null });
@@ -117,22 +119,73 @@ describe('a level’s run that stopped with an error', () => {
     expect(errorStops(one, [], { trial, result: late, verdict })).toEqual([]);
   });
 
-  it('says the version of the mat it happened on, and lists the other versions’ ends', async () => {
-    const run = await ran([DIVIDE]);
+  describe('on a level with several versions of its mat (P4-4 has six)', () => {
     const trials = levelTrials(versions);
-    const runs = trials.map((trial) => ({
-      trial,
-      result: run.result,
-      verdict: verdictOf(versions, run, trial),
-    }));
-    const { endedSaid } = combineRuns(versions, runs);
-    const stops = errorStops(versions, runs, runs[1]);
-    expect(say(stops[0]!.reason)).toBe(
-      `${trials[1]!.label}: The robot stopped because a block divides by 0.`,
-    );
-    const rest = otherEnds(endedSaid, stops);
-    expect(rest).toHaveLength(trials.length - 1);
-    expect(rest.map((said) => said.version?.index)).not.toContain(1);
+    const shown = {
+      en: shownLevel(versions, null).version,
+      th: shownLevel(versions, TH_LEVELS).version,
+    };
+    const said = (locale: 'en' | 'th') => (each: Said) =>
+      say(each, { ...plainNamer(locale), version: shown[locale] });
+    /** The level's runs on its versions, each with one of these ends. */
+    const runsOf = (results: readonly SimResult[]): TrialRun[] =>
+      trials.map((trial, i) => {
+        const result = results[i]!;
+        const shape = programShape(programWorkspace([DIVIDE]));
+        return { trial, result, verdict: checkRun(versions, result, shape, OUTLINE, trial) };
+      });
+    const list = (results: readonly SimResult[], panel: number | null) => {
+      const runs = runsOf(results);
+      const stops = panel === null ? [] : errorStops(versions, runs, runs[panel]);
+      return {
+        stops,
+        rest: otherEnds(combineRuns(versions, runs).endedSaid, stops, runs.length),
+      };
+    };
+    let zero: SimResult, late: SimResult, unknown: SimResult, fine: SimResult;
+    beforeAll(async () => {
+      zero = (await ran([DIVIDE])).result;
+      fine = (await ran([BEEP])).result;
+      late = { ...zero, end: { reason: 'time' } } as SimResult;
+      const message = "NameError: name 'y' isn't defined";
+      unknown = { ...zero, end: { reason: 'error', message, file: 'main.py', line: 3 } };
+    });
+
+    it('says the version in the panel, and the same reason of the other five not again', () => {
+      expect(trials).toHaveLength(6);
+      const { stops, rest } = list([zero, zero, zero, zero, zero, zero], 1);
+      expect(said('en')(stops[0]!.reason)).toBe(
+        'Red card: The robot stopped because a block divides by 0.',
+      );
+      expect(said('th')(stops[0]!.reason)).toBe('การ์ดสีแดง: หุ่นหยุดเพราะมีบล็อกที่หารด้วย 0');
+      expect(rest).toEqual([]);
+    });
+
+    it('keeps every other reason, each once, with the versions it happened on', () => {
+      const { rest } = list([zero, late, zero, late, unknown, fine], 0);
+      expect(rest.map(said('en'))).toEqual([
+        'Red card · Red card, robot 2: The run was stopped after 60 seconds.',
+        "Green card, robot 3: The program stopped with an error: NameError: name 'y' isn't defined",
+      ]);
+      expect(rest.map(said('th'))).toEqual([
+        'การ์ดสีแดง · การ์ดสีแดง หุ่นตัวที่ 2: การรันถูกหยุดหลังจาก 60 วินาที',
+        "การ์ดสีเขียว หุ่นตัวที่ 3: โปรแกรมหยุดเพราะมีข้อผิดพลาด: NameError: name 'y' isn't defined",
+      ]);
+    });
+
+    it('says the commonest reason once in the list when the panel is about another', () => {
+      const { rest } = list([late, zero, zero, unknown, zero, zero], 3);
+      expect(rest.map(said('en'))).toEqual([
+        'Green card: The run was stopped after 60 seconds.',
+        'Red card · Green card, robot 2 · Green card, robot 3 · Red card, robot 3: The robot stopped because a block divides by 0. 10 apples cannot be shared between 0 friends. Divide by another number.',
+      ]);
+    });
+
+    it('names no version when one reason is every version’s, and there is no panel', () => {
+      const { rest } = list([late, late, late, late, late, late], null);
+      expect(rest.map(said('en'))).toEqual(['The run was stopped after 60 seconds.']);
+      expect(rest.map(said('th'))).toEqual(['การรันถูกหยุดหลังจาก 60 วินาที']);
+    });
   });
 
   it('names the robot, in a level with two', async () => {
@@ -158,6 +211,18 @@ describe('a level’s run that stopped with an error', () => {
     const { tabs, options } = b;
     expect(stoppedBlock({ tabs, robot: null, options, trace: stops[0]!.trace })?.blockId).toBe(
       'divide',
+    );
+  });
+
+  it('is said once: the sign over the robot leaves it to the panel under the goal', async () => {
+    const run = await ran([DIVIDE]);
+    const trial = levelTrials(one)[0]!;
+    const stops = errorStops(one, [], { trial, result: run.result, verdict: verdictOf(one, run) });
+    expect(stops).toHaveLength(1);
+    expect(signReason(stops, 'The robot stopped because …')).toBeNull();
+    // No panel (a run that finished, or one stopped by the clock): the sign says what was missed.
+    expect(signReason([], 'The robot did not reach the zone.')).toBe(
+      'The robot did not reach the zone.',
     );
   });
 });

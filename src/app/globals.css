@@ -8238,6 +8238,11 @@ button.why-block:disabled {
   animation: learn-banner-in 0.28s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
 
+/* Its words alone: they are said under the goal, and × stays clear of the few there are. */
+.learn-banner:not(:has(.learn-banner-hint)) {
+  padding-inline: 1.4rem 3rem;
+}
+
 .learn-banner-pass {
   background: #15803d;
 }
@@ -8864,6 +8869,9 @@ g.mp-step-count text {
   }
 
   .learn-brief {
+    /* What is hidden from the eye in it (Watch how to pass's "Close") scrolls with it too: below
+       the window it made the page itself scroll. */
+    position: relative;
     grid-area: brief;
     overflow-y: auto;
     padding-right: 0.25rem;

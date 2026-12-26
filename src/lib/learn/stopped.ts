@@ -59,12 +59,45 @@ const saysError = (said: Said): boolean => {
   return typeof inner === 'object' && 'said' in inner && saysError(inner.said);
 };
 
-/** The sentences about how the runs ended that `stops` (of the version shown) do not say. */
+/** A sentence without the version of the mat it happened on, to find the same one on another. */
+const sentence = (said: Said): string =>
+  JSON.stringify({ ...said, version: undefined, also: undefined });
+
+/**
+ * The sentences about how the runs ended that `stops` (of the version shown) do not say, each once.
+ * On a level with several versions of its mat (`versions`) they often all end for one reason: what
+ * the panel says is not said again for the others, whose buttons have a ✗ and show their own block,
+ * and any other reason is one sentence with the versions it happened on, or with none when it is
+ * all of them.
+ */
 export function otherEnds(
   endedSaid: readonly Said[],
   stops: readonly RobotStop[],
+  versions: number,
 ): readonly Said[] {
-  if (stops.length === 0) return endedSaid;
-  const shown = stops[0]!.reason.version?.index;
-  return endedSaid.filter((said) => !(saysError(said) && said.version?.index === shown));
+  const shown = stops[0]?.reason.version?.index;
+  const inPanel = new Set(
+    stops.length === 0
+      ? []
+      : endedSaid.filter((said) => saysError(said) && said.version?.index === shown).map(sentence),
+  );
+  const together = new Map<string, Said[]>();
+  for (const said of endedSaid) {
+    const same = sentence(said);
+    if (!inPanel.has(same)) together.set(same, [...(together.get(same) ?? []), said]);
+  }
+  return [...together.values()].map(([first, ...more]) => {
+    if (more.length === 0) return first!;
+    const { version, ...said } = first!;
+    if (more.length + 1 === versions) return said;
+    return { ...said, version, also: more.flatMap((each) => each.version ?? []) };
+  });
 }
+
+/**
+ * What the sign over the robot says under Try again: nothing when the panel under the goal says
+ * why the robot stopped, with the block and what to try. The same reason twice in one window is
+ * twice to read and no more to know.
+ */
+export const signReason = (stops: readonly RobotStop[], reason: string): string | null =>
+  stops.length > 0 ? null : reason;
