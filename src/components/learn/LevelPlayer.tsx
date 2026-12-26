@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -48,7 +49,8 @@ import type { ControllerTape } from '@/lib/controller/tape';
 import { scoreSaid, timeSaid, visitFades, visitReached } from '@/lib/learn/check';
 import { plainNamer, say, type Said } from '@/lib/learn/said';
 import { matSheet } from '@/lib/learn/mat-sheet';
-import { errorStops, otherEnds } from '@/lib/learn/stopped';
+import { showUnderGoal } from '@/lib/learn/result-place';
+import { errorStops, otherEnds, signReason } from '@/lib/learn/stopped';
 import { zoneAt } from '@/lib/learn/scene';
 import { cleanCount, cleaningOf } from '@/lib/learn/tiles';
 import { fromLearnData } from '@/lib/learn/to-blocks';
@@ -100,14 +102,19 @@ import { showsHowToPass, watchUnderGoal } from '@/lib/learn/watch';
 const LESS_MOTION = '(prefers-reduced-motion: reduce)';
 
 /** Whether the device asks for less motion: then a visited flag is faded at once, not over time. */
-function useLessMotion(): boolean {
+const useLessMotion = () => useMedia(LESS_MOTION);
+
+/** The level beside the robot and the blocks, as src/app/globals.css has it: a laptop. */
+const SIDE_BY_SIDE = '(min-width: 900px)';
+
+function useMedia(media: string): boolean {
   return useSyncExternalStore(
     (change) => {
-      const query = window.matchMedia?.(LESS_MOTION);
+      const query = window.matchMedia?.(media);
       query?.addEventListener('change', change);
       return () => query?.removeEventListener('change', change);
     },
-    () => window.matchMedia?.(LESS_MOTION).matches ?? false,
+    () => window.matchMedia?.(media).matches ?? false,
     () => false,
   );
 }
@@ -851,10 +858,179 @@ export function LevelPlayer({
           : (failedSaid(verdict) ?? null)
         : null;
 
+  // Beside the robot, what a run was stands right under the goal, and the left column shows it
+  // there from wherever it was scrolled to: as it comes, and as the block is found. The robot, Run
+  // and the blocks stay where they are.
+  const sideBySide = useMedia(SIDE_BY_SIDE);
+  const briefRef = useRef<HTMLElement>(null);
+  const goalRef = useRef<HTMLParagraphElement>(null);
+  const afterRunRef = useRef<HTMLDivElement>(null);
+  const resultShown =
+    verdict && run.finished && !stepping && !stepLoading && (!asking || judging.outcome)
+      ? done
+      : null;
+  const news = problem ?? (run.state.kind === 'error' ? run.state : resultShown);
+  useLayoutEffect(() => {
+    const said = news && afterRunRef.current?.firstElementChild;
+    if (said && briefRef.current && goalRef.current) {
+      showUnderGoal(briefRef.current, goalRef.current, said);
+    }
+  }, [sideBySide, news, stoppedBlock]);
+
   /** A judge level: Run waits for the answer. Its other hints wait for the run. */
   const waiting = asking && (judging.said === null || judging.outcome !== null);
   const offeredHints = hintsNow(shown.hints, asking && !run.finished);
   const answerFirst = asking ? words('judge.locked') : undefined;
+
+  /** Why a run did not start, or broke. */
+  const alertsPart = (
+    <>
+      {problem && (
+        <p className="notice notice-warn" role="alert">
+          {problem}
+        </p>
+      )}
+      {run.state.kind === 'error' && (
+        <p className="notice notice-error" role="alert">
+          {run.state.message}
+        </p>
+      )}
+    </>
+  );
+  /** What the run was, and on a pass the way to the next level. */
+  const resultPart = (
+    <>
+      {shown.ai && judging.outcome && verdict && !stepping && !stepLoading && (
+        <JudgeResult
+          outcome={judging.outcome}
+          goals={verdict.goals.map((each) => ({ ok: each.ok, words: sayIt(each.said) }))}
+          stars={verdict.stars}
+          ai={shown.ai}
+          next={{ href: place.next.href, label: <PlaceLabel link={place.next} /> }}
+        />
+      )}
+      {verdict && run.finished && !stepping && !stepLoading && !asking && !judging.outcome && (
+        <div
+          className={`learn-result ${passed ? 'learn-result-pass' : 'learn-result-fail'}`}
+          data-testid="learn-result"
+          data-result={passed ? 'pass' : 'fail'}
+          role="status"
+        >
+          {passed ? (
+            <>
+              <p className="learn-result-title">
+                {words('level.success')} <Stars count={verdict.stars} label="run" />
+              </p>
+              <p>
+                {words(
+                  place.unproved
+                    ? 'result.unproved'
+                    : verdict.stars === 3
+                      ? level.par
+                        ? 'result.par'
+                        : 'result.fewest'
+                      : 'result.canFewer',
+                  {
+                    blocks:
+                      verdict.blocks === 1
+                        ? words('result.blocksOne')
+                        : words('result.blocksMany', { n: verdict.blocks }),
+                    best: level.best,
+                  },
+                )}
+              </p>
+              {verdict.score && (
+                <p data-testid="learn-score">
+                  {scoreSaid(verdict.score, run.trials.length).map(sayIt).join(' ')}
+                </p>
+              )}
+              {timeSaid(level, verdict) && (
+                <p data-testid="learn-time">{sayIt(timeSaid(level, verdict)!)}</p>
+              )}
+              {shown.ai && <AiWhy ai={shown.ai} />}
+              <Link
+                href={place.next.href}
+                className="button button-primary"
+                data-testid="learn-next"
+              >
+                <PlaceLabel link={place.next} />
+              </Link>
+            </>
+          ) : (
+            <>
+              <p className="learn-result-title">{words('result.tryAgain')}</p>
+              {verdict.score && (
+                <p data-testid="learn-score">
+                  {scoreSaid(verdict.score, run.trials.length).map(sayIt).join(' ')}
+                </p>
+              )}
+              {stops.map((each) => (
+                <WhyStopped
+                  key={each.who ?? 'robot'}
+                  kind={each.why?.kind ?? null}
+                  reason={sayIt(each.reason)}
+                  tryThis={each.why?.tryThis ?? null}
+                  at={
+                    each === stop && stoppedBlock
+                      ? {
+                          label: each.who
+                            ? words('why.hereRobot', { who: each.who })
+                            : words('why.here'),
+                          words: stoppedBlock.words,
+                          onShow: showStopped,
+                          gone:
+                            (each.who === null || each.who === which) &&
+                            editor.blockWords(stoppedBlock.blockId) === null,
+                        }
+                      : null
+                  }
+                  message={each.message}
+                  file={each.file}
+                  line={each.line}
+                  testId="learn-stopped"
+                />
+              ))}
+              <ul>
+                {level.prediction && choice && choice !== level.prediction.answer && (
+                  <li data-testid="learn-predict-wrong">
+                    {words('level.chose', { choice: zoneLabel(choice) })}{' '}
+                    {stoppedIn
+                      ? words('level.stoppedIn', { zone: zoneLabel(stoppedIn.id) })
+                      : words('level.stoppedNone')}
+                  </li>
+                )}
+                {otherEnds(verdict.endedSaid, stops).length > 0 && (
+                  <li>{otherEnds(verdict.endedSaid, stops).map(sayIt).join(' ')}</li>
+                )}
+                {verdict.goals
+                  .filter((goal) => !goal.ok)
+                  .map((goal) => (
+                    <li key={goal.message}>
+                      {sayIt(goal.said)}
+                      {goal.goal.points !== undefined &&
+                        ` ${words(goal.goal.points === 1 ? 'result.point' : 'result.points', { n: goal.goal.points })}`}
+                    </li>
+                  ))}
+                {verdict.notesSaid.map((note, index) => (
+                  <li key={verdict.notes[index]}>{sayIt(note)}</li>
+                ))}
+              </ul>
+              <p className="field-hint">{words('result.changeAndRun')}</p>
+            </>
+          )}
+        </div>
+      )}
+    </>
+  );
+  /** Beside the level's story, so the 3D view keeps its room (as Step by step's values). */
+  const reportPart = (
+    <>
+      {run.shown && navGhost && run.finished && !stepping && (
+        <NavReport trace={navGhost} frames={run.shown.frames} testId="learn-nav" />
+      )}
+      {run.finished && <OutputCut results={[run.shown, ...run.partners]} />}
+    </>
+  );
 
   return (
     <main className="learn-level" data-testid="learn-level" data-level={level.id}>
@@ -871,7 +1047,7 @@ export function LevelPlayer({
       <div
         className={`learn-body${guide ? ' learn-body-guide' : ''}${shown.ai ? ' learn-body-judge' : ''}`}
       >
-        <section className="learn-brief" aria-labelledby="learn-title">
+        <section className="learn-brief" aria-labelledby="learn-title" ref={briefRef}>
           <p className="learn-unit">
             {place.line} · <span className="learn-kind">{words(KIND_WORDS[level.kind])}</span>
           </p>
@@ -881,9 +1057,17 @@ export function LevelPlayer({
           </h1>
           {note}
           {shown.story.trim() && <p className="learn-story">{shown.story}</p>}
-          <p className="learn-goal" data-testid="learn-goal">
+          <p className="learn-goal" data-testid="learn-goal" ref={goalRef}>
             <strong>{words('level.goal')}</strong> {goal ?? shown.goal}
           </p>
+          {/* What a run was, first: what comes after it can wait until it is read. */}
+          {sideBySide && (
+            <div className="learn-after-run" ref={afterRunRef}>
+              {alertsPart}
+              {resultPart}
+              {reportPart}
+            </div>
+          )}
           {shown.ai && <AiRequest ai={shown.ai} />}
           {/* Watch how to pass: the robot passing, never the program (2026-12-17). */}
           {watch !== 'none' && (
@@ -1037,141 +1221,9 @@ export function LevelPlayer({
             />
           </div>
 
-          {problem && (
-            <p className="notice notice-warn" role="alert">
-              {problem}
-            </p>
-          )}
-          {run.state.kind === 'error' && (
-            <p className="notice notice-error" role="alert">
-              {run.state.message}
-            </p>
-          )}
-          {shown.ai && judging.outcome && verdict && !stepping && !stepLoading && (
-            <JudgeResult
-              outcome={judging.outcome}
-              goals={verdict.goals.map((each) => ({ ok: each.ok, words: sayIt(each.said) }))}
-              stars={verdict.stars}
-              ai={shown.ai}
-              next={{ href: place.next.href, label: <PlaceLabel link={place.next} /> }}
-            />
-          )}
-          {verdict && run.finished && !stepping && !stepLoading && !asking && !judging.outcome && (
-            <div
-              className={`learn-result ${passed ? 'learn-result-pass' : 'learn-result-fail'}`}
-              data-testid="learn-result"
-              data-result={passed ? 'pass' : 'fail'}
-              role="status"
-            >
-              {passed ? (
-                <>
-                  <p className="learn-result-title">
-                    {words('level.success')} <Stars count={verdict.stars} label="run" />
-                  </p>
-                  <p>
-                    {words(
-                      place.unproved
-                        ? 'result.unproved'
-                        : verdict.stars === 3
-                          ? level.par
-                            ? 'result.par'
-                            : 'result.fewest'
-                          : 'result.canFewer',
-                      {
-                        blocks:
-                          verdict.blocks === 1
-                            ? words('result.blocksOne')
-                            : words('result.blocksMany', { n: verdict.blocks }),
-                        best: level.best,
-                      },
-                    )}
-                  </p>
-                  {verdict.score && (
-                    <p data-testid="learn-score">
-                      {scoreSaid(verdict.score, run.trials.length).map(sayIt).join(' ')}
-                    </p>
-                  )}
-                  {timeSaid(level, verdict) && (
-                    <p data-testid="learn-time">{sayIt(timeSaid(level, verdict)!)}</p>
-                  )}
-                  {shown.ai && <AiWhy ai={shown.ai} />}
-                  <Link
-                    href={place.next.href}
-                    className="button button-primary"
-                    data-testid="learn-next"
-                  >
-                    <PlaceLabel link={place.next} />
-                  </Link>
-                </>
-              ) : (
-                <>
-                  <p className="learn-result-title">{words('result.tryAgain')}</p>
-                  {verdict.score && (
-                    <p data-testid="learn-score">
-                      {scoreSaid(verdict.score, run.trials.length).map(sayIt).join(' ')}
-                    </p>
-                  )}
-                  {stops.map((each) => (
-                    <WhyStopped
-                      key={each.who ?? 'robot'}
-                      kind={each.why?.kind ?? null}
-                      reason={sayIt(each.reason)}
-                      tryThis={each.why?.tryThis ?? null}
-                      at={
-                        each === stop && stoppedBlock
-                          ? {
-                              label: each.who
-                                ? words('why.hereRobot', { who: each.who })
-                                : words('why.here'),
-                              words: stoppedBlock.words,
-                              onShow: showStopped,
-                              gone:
-                                (each.who === null || each.who === which) &&
-                                editor.blockWords(stoppedBlock.blockId) === null,
-                            }
-                          : null
-                      }
-                      message={each.message}
-                      file={each.file}
-                      line={each.line}
-                      testId="learn-stopped"
-                    />
-                  ))}
-                  <ul>
-                    {level.prediction && choice && choice !== level.prediction.answer && (
-                      <li data-testid="learn-predict-wrong">
-                        {words('level.chose', { choice: zoneLabel(choice) })}{' '}
-                        {stoppedIn
-                          ? words('level.stoppedIn', { zone: zoneLabel(stoppedIn.id) })
-                          : words('level.stoppedNone')}
-                      </li>
-                    )}
-                    {otherEnds(verdict.endedSaid, stops).length > 0 && (
-                      <li>{otherEnds(verdict.endedSaid, stops).map(sayIt).join(' ')}</li>
-                    )}
-                    {verdict.goals
-                      .filter((goal) => !goal.ok)
-                      .map((goal) => (
-                        <li key={goal.message}>
-                          {sayIt(goal.said)}
-                          {goal.goal.points !== undefined &&
-                            ` ${words(goal.goal.points === 1 ? 'result.point' : 'result.points', { n: goal.goal.points })}`}
-                        </li>
-                      ))}
-                    {verdict.notesSaid.map((note, index) => (
-                      <li key={verdict.notes[index]}>{sayIt(note)}</li>
-                    ))}
-                  </ul>
-                  <p className="field-hint">{words('result.changeAndRun')}</p>
-                </>
-              )}
-            </div>
-          )}
-          {/* Beside the level's story, so the 3D view keeps its room (as Step by step's values). */}
-          {run.shown && navGhost && run.finished && !stepping && (
-            <NavReport trace={navGhost} frames={run.shown.frames} testId="learn-nav" />
-          )}
-          {run.finished && <OutputCut results={[run.shown, ...run.partners]} />}
+          {!sideBySide && alertsPart}
+          {!sideBySide && resultPart}
+          {!sideBySide && reportPart}
           {stepping && (
             <StepValues
               values={stepRows(
@@ -1248,7 +1300,7 @@ export function LevelPlayer({
                           ? place.unproved || verdict.stars === 3
                             ? words(level.par ? 'result.bannerPar' : 'result.bannerFewest')
                             : words('result.bannerFewer', { best: level.best })
-                          : (failReason ?? words('result.changeAndRun'))
+                          : signReason(stops, failReason ?? words('result.changeAndRun'))
                     }
                     onClose={() => setBannerClosed(done)}
                   />
@@ -1850,7 +1902,8 @@ function ResultBanner({
   stars: number | null;
   /** In place of Success or Try again: who was right about an AI's answer. */
   title?: string;
-  hint: string;
+  /** `null` when it is all said under the goal. */
+  hint: string | null;
   onClose: () => void;
 }) {
   const words = useWords();
@@ -1864,9 +1917,11 @@ function ResultBanner({
       <p className="learn-banner-title" aria-hidden="true">
         {sign} {stars !== null && <Stars count={stars} label="run" />}
       </p>
-      <p className="learn-banner-hint" aria-hidden="true">
-        {hint}
-      </p>
+      {hint !== null && (
+        <p className="learn-banner-hint" aria-hidden="true">
+          {hint}
+        </p>
+      )}
       <button
         type="button"
         className="learn-banner-close"

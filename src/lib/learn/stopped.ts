@@ -68,3 +68,11 @@ export function otherEnds(
   const shown = stops[0]!.reason.version?.index;
   return endedSaid.filter((said) => !(saysError(said) && said.version?.index === shown));
 }
+
+/**
+ * What the sign over the robot says under Try again: nothing when the panel under the goal says
+ * why the robot stopped, with the block and what to try. The same reason twice in one window is
+ * twice to read and no more to know.
+ */
+export const signReason = (stops: readonly RobotStop[], reason: string): string | null =>
+  stops.length > 0 ? null : reason;

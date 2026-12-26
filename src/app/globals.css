@@ -8190,6 +8190,17 @@ button.why-block:disabled {
   padding-left: 1.2rem;
 }
 
+/* What a run was, right under the goal beside the robot: nothing at all before one. */
+.learn-after-run {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.learn-after-run:empty {
+  display: none;
+}
+
 .learn-result {
   padding: 0.8rem 1rem;
   border-left: 4px solid;
@@ -8236,6 +8247,11 @@ button.why-block:disabled {
   box-shadow: 0 6px 20px rgb(0 0 0 / 25%);
   transform: translateX(-50%);
   animation: learn-banner-in 0.28s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+/* Its words alone: they are said under the goal, and × stays clear of the few there are. */
+.learn-banner:not(:has(.learn-banner-hint)) {
+  padding-inline: 1.4rem 3rem;
 }
 
 .learn-banner-pass {
