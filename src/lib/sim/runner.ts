@@ -22,6 +22,7 @@ import {
 } from './engine';
 import { place } from '../geometry/rect';
 import { drawDrift, type DriftInput, type DriftModel } from './drift';
+import { HubLightsRecorder, type HubLights } from './hub-lights';
 import { RunOutput, shorten } from './output';
 import { PYBRICKS_FILES, STEPS_MODULE, simModule } from './pybricks';
 import { isStepMarkerLine } from '../blocks/steps';
@@ -217,8 +218,13 @@ const MAX_NAMES = 100;
 export interface SimResult {
   readonly frames: readonly Frame[];
   readonly events: readonly SimEvent[];
-  /** Only when it is true: `events` leaves out some of what the run printed or did (./output.ts). */
+  /**
+   * Only when it is true: `events` or `hub` leaves out some of what the run printed or did
+   * (./output.ts).
+   */
   readonly outputCut?: boolean;
+  /** Only when the program used them: the hub's 5 × 5 lights and its button (./hub-lights.ts). */
+  readonly hub?: HubLights;
   readonly end: SimEnd;
   /**
    * When it ended with an error: the program's lines the error came through, the outermost first
@@ -372,6 +378,8 @@ const READ_ONLY_CALLS = new Set([
   'task_event',
   // Only notes a step of the marked copy (ADR 0028); it is no read either (TEAM_READS_PER_ROUND).
   'step',
+  // The hub's lights again, for their picture: `hub_event` beside it is the command.
+  'hub_show',
   'halted',
   'tick',
   'team',
@@ -528,6 +536,7 @@ export async function startProgram(
     drift,
   );
   const output = new RunOutput(() => sim.time);
+  const hubLights = new HubLightsRecorder(() => sim.time);
   const sensors = new Map<string, string>();
   const missing = new Set<string>();
   const sensorsMissing = {
@@ -790,6 +799,7 @@ export async function startProgram(
       return value;
     },
     hub_event: (kind: unknown, text: unknown) => output.hubEvent(String(kind), String(text)),
+    hub_show: (kind: unknown, a: unknown, b: unknown, c: unknown) => hubLights.show(kind, a, b, c),
     // A part of a `multitask` began ('start', the group, its parts' names, race) or ended
     // ('end', the group, the part's place, 'done' or 'cut').
     task_event: (what: unknown, group: unknown, a: unknown, b: unknown) => {
@@ -861,6 +871,11 @@ export async function startProgram(
 
   let end: SimEnd = { reason: 'finished' };
   let trace: TraceLine[] = [];
+  /** When the program ended by itself, ms; `null` while it runs, and when the simulation stopped it. */
+  let endedAt: number | null = null;
+  const ended = () => {
+    if (!sim.over && unsupported === null) endedAt = sim.time;
+  };
   const failed = (error: unknown) => {
     const text = error instanceof Error ? error.message : String(error);
     const { message, file, line } = readTraceback(text);
@@ -903,6 +918,7 @@ export async function startProgram(
         }
         failed(error);
       }
+      ended();
       return 'ended';
     },
     step: () => {
@@ -911,9 +927,12 @@ export async function startProgram(
       wakes = [];
       commanded = false;
       try {
-        return step() === true;
+        const done = step() === true;
+        if (done) ended();
+        return done;
       } catch (error) {
         failed(error);
+        ended();
         return true;
       } finally {
         waitingFor = commanded || wakes.length === 0 ? null : wakes;
@@ -949,10 +968,12 @@ export async function startProgram(
       else if (sim.over && end.reason !== 'error') end = { reason: 'time' };
       sim.finish();
       pushable?.free();
+      const hub = hubLights.result(endedAt);
       return {
         frames: sim.frames,
         events: output.events,
-        ...(output.cut ? { outputCut: true } : {}),
+        ...(output.cut || hubLights.cut ? { outputCut: true } : {}),
+        ...(hub ? { hub } : {}),
         ...(taskGroups.size > 0 ? { tasks: [...taskGroups.values()] } : {}),
         end,
         ...(end.reason === 'error' && trace.length > 0 ? { trace } : {}),

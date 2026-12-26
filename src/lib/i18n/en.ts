@@ -3560,6 +3560,10 @@ export const EN = {
   'why.big': 'The robot stopped because a number got too big for the hub.',
   'why.big.try': 'Does a number grow and grow in a loop? Set it back to 0 sometimes.',
   // --- end of why it stopped ---
+  // --- the hub's face beside a run (src/components/HubFace.tsx) ---
+  'hubface.label': 'The hub’s lights and button now',
+  'hubface.labelOf': 'Robot {name}’s hub: its lights and button now',
+  // --- end of the hub's face ---
 } as const;
 
 /** A key of the words' tables. */

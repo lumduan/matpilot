@@ -3317,4 +3317,8 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'why.big': 'หุ่นหยุดเพราะตัวเลขใหญ่เกินไปสำหรับฮับ',
   'why.big.try': 'มีตัวเลขที่เพิ่มขึ้นเรื่อยๆ ในลูปไหม ตั้งกลับเป็น 0 บ้าง',
   // --- end of why it stopped ---
+  // --- the hub's face beside a run (src/components/HubFace.tsx) ---
+  'hubface.label': 'ไฟและปุ่มของฮับตอนนี้',
+  'hubface.labelOf': 'ฮับของหุ่น {name}: ไฟและปุ่มตอนนี้',
+  // --- end of the hub's face ---
 };
