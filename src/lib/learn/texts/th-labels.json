@@ -210,5 +210,10 @@
   "yellow line": "เส้นสีเหลือง",
   "yellow piece 1": "ชิ้นสีเหลือง 1",
   "yellow piece 2": "ชิ้นสีเหลือง 2",
-  "yellow piece 3": "ชิ้นสีเหลือง 3"
+  "yellow piece 3": "ชิ้นสีเหลือง 3",
+  "cold": "เย็น",
+  "very cold": "เย็นมาก",
+  "just right": "กำลังดี",
+  "too hot": "ร้อนไป",
+  "green area": "พื้นที่สีเขียว"
 }

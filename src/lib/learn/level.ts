@@ -123,7 +123,13 @@ type GoalKind =
    * At least `tiles` of the floor's tiles are clean at the end (ADR 0033, project 6): the robot
    * drove over them (./tiles.ts). For a scene with `tiles`.
    */
-  | { readonly kind: 'clean'; readonly tiles: number };
+  | { readonly kind: 'clean'; readonly tiles: number }
+  /**
+   * The robot's middle comes into the zone and stands still there for at least the last `seconds`
+   * of the run (project 10: "Too hot! Too cold!"): a robot that crosses the zone, or swings to and
+   * fro over it, has not settled (./check.ts, `settledIn`).
+   */
+  | { readonly kind: 'stays'; readonly zone: string; readonly seconds: number };
 
 /** A "predict" level's question: where the robot will end, from the zones named. */
 export interface Prediction {

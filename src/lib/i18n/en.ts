@@ -3489,6 +3489,20 @@ export const EN = {
   'race.inWords': 'In words',
   'race.beforehand': 'MatPilot wrote the AI’s plan beforehand. No AI is running here.',
   // --- end of the race ---
+  // --- "Too hot! Too cold!" (project 10): the answer comes late ---------------------------------
+  'askAi.idea.too-hot-too-cold':
+    'When the answer comes late, you change a little, wait until you see what it did, and only then change again, as you turn the shower tap a bit and wait for the water.',
+  'idea:wait, then look': 'wait, then look',
+  'learn.projects.trial': 'On trial, without a video yet',
+  // Its goal: the robot comes to a place and settles there.
+  'own.goal.stays': 'Stand still in the {zone} for the last {n} s',
+  'check.stayed': 'The robot came to the {zone} and stayed there.',
+  'check.neverCame': 'The robot never came to the {zone}.',
+  'check.cameAndLeft':
+    'The robot came to the {zone} after {at}, but it did not stay: it must stand still there for the last {n} s.',
+  'check.settledTooLate':
+    'The robot settled in the {zone} too late, after {at}: it must stand still there for the last {n} s.',
+  // --- end of "Too hot! Too cold!" ---
 } as const;
 
 /** A key of the words' tables. */

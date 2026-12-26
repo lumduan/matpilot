@@ -402,7 +402,8 @@ function readGoalKind(value: unknown, index: number): Goal {
       throw new Bad(`${what} is about two robots, which a made level does not have.`);
     case 'stop-gently':
     case 'clean':
-      // Not in GOAL_KINDS: projects 2's and 6's (ADR 0033), not offered to a level's maker.
+    case 'stays':
+      // Not in GOAL_KINDS: projects 2's, 6's and 10's (ADR 0033), not offered to a level's maker.
       throw new Bad(`${what} is not a goal a made level can have.`);
     case 'light-blinks':
       return { kind, times: Math.round(count(value.times, 1, 100, `${what}’s number of times`)) };

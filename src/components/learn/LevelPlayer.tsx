@@ -797,7 +797,9 @@ export function LevelPlayer({
     level.prediction && choice && choice !== level.prediction.answer
       ? `${words('level.chose', { choice: zoneLabel(choice) })} ${stoppedIn ? words('level.stoppedIn', { zone: zoneLabel(stoppedIn.id) }) : words('level.stoppedNone')}`
       : verdict
-        ? verdict.endedSaid.length > 0
+        ? // A robot that must come to a place and stay there (a "stays" goal) runs till the time is
+          // up, passed or not: say what it missed, not that the time was up.
+          verdict.endedSaid.length > 0 && !level.goals.some((goal) => goal.kind === 'stays')
           ? verdict.endedSaid.map(sayIt).join(' ')
           : (failedSaid(verdict) ?? null)
         : null;

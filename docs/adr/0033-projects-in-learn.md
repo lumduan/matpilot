@@ -989,6 +989,56 @@ chart, against a plan written beforehand and shown as the AI's. They have no rob
 blocks. The kind has its own record, [ADR 0040](0040-race-levels.md). The project is on trial for the
 same two reasons as project 8: no video yet (D1), and no guide for the real robot (D7).
 
+## A third trial: "Too hot! Too cold!" (proposed 2026-12-26)
+
+- Status: **Proposed**, built as project 10, after project 9, whose number and levels' numbers stay.
+
+Five levels about feedback when the answer comes **late**, the idea of a film about setting a shower:
+whoever turns the tap again before the water has come turns too far. The project is on trial for two
+of project 8's reasons: its film is not public (D1), and it has no guide for the real robot (D7). Its
+levels are of kinds that were there (`fix`, `build`, `judge`), so its row and page say "On trial, without
+a video yet" instead of "A trial of a new kind of level".
+
+**The delay is the robot's own.** The robot is the needle of a long thermometer on the floor: blue is
+cold, one green square is just right, red is too hot. The child's program looks at the colour and puts
+a turn into a variable, `pipe`. A "when" stack beside it, which the child can read, takes everything out
+of `pipe` and drives it. There is no "wait" in that stack. While the robot drives, the program looks again
+at a colour its last turn has not changed yet, so more turns pile up. The simulation has no leaning
+robot, no lag setting and no trick for this, and nothing in the engine changed.
+
+| Level                            | Kind  | The new thought                                               | Best |
+| -------------------------------- | ----- | ------------------------------------------------------------- | ---- |
+| P10-1 Wait for it                | fix   | turning without waiting fills the pipe: wait, then look       | 15   |
+| P10-2 Too hot! Too cold!         | fix   | a step bigger than the green jumps over it, to and fro        | 18   |
+| P10-3 The long pipe              | build | the wait belongs to the pipe: this one answers after 3.5 s    | 19   |
+| P10-4 Big mistake, big turn      | fix   | far away a big step, close by a small one, in 10 s            | 19   |
+| P10-5 Tell the AI about the pipe | judge | the AI's program is right, because somebody told it the delay | 18   |
+
+**What was added for it:**
+
+- a goal, `stays`: the robot stands still in a zone for the last 3 seconds (`settledIn`,
+  `src/lib/learn/check.ts`). The goals that were there ask where the robot ended or whether it came,
+  and a robot that swings over the green can do both. A level made on `/learn/make` cannot have it yet,
+  as it cannot have `clean` or `stop-gently`;
+- a stack a level gives can be **locked** (`locked`, `src/lib/learn/program.ts`), with Blockly's own
+  `deletable`, `movable` and `editable`. Otherwise the shortest way to pass is to change the pipe. On the
+  way to the Blocks page the locks come off (`unlocked`). Editing the program as Python makes
+  the blocks anew, without the locks;
+- a run that misses `stays` says so in its banner, and not "The run was stopped after 14 seconds":
+  these programs run for ever on purpose.
+
+**The numbers.** Each level has two or three versions, by its mat or by where the robot starts, and
+`best` counts the pipe's own blocks (10, or 11). The measured steps and waits that pass and fail, and
+the search for shorter programs, are at the top of `src/lib/learn/projects/too-hot-too-cold.ts`. The
+search used a model of the pipe, not the simulation, with turns in steps of 10. It found shorter programs while the
+levels had two versions; with the versions there now it finds none. P10-4 and P10-5 are pars
+(`Level.par`): in P10-4 one step for every colour, too big for the green, can still land in all three
+greens by luck (285 does), and P10-5's counted repeat allows a program one block shorter.
+
+**Not claimed.** "Use a wait" is a goal of its own because a very small step without a wait (1 mm at a
+time) also settles: that is true of real taps too, and a good answer to talk about. Nothing here was
+tried on a real robot.
+
 ## How it fits together
 
     src/lib/learn/projects.ts            Project, PROJECTS in order, ALL_LEVELS, a level's place

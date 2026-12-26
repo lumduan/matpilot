@@ -18,7 +18,7 @@ import {
 import type { RobotProfile } from '../robots/profile';
 import type { FromLearn } from './from-learn';
 import type { Level } from './level';
-import type { WorkspaceState } from './program';
+import { unlocked, type WorkspaceState } from './program';
 import { placeNumber } from './projects';
 
 export { FROM_LEARN_KEY, fromLearnFileName, readFromLearn, type FromLearn } from './from-learn';
@@ -43,7 +43,8 @@ export function fromLearnData(
   const name = learnProgramName(level);
   const text = serializeProgramFile({
     name,
-    tabs: [{ name: MAIN_TAB_NAME, workspace: state }],
+    // On the Blocks page every block is the child's own: a level's locked stack too.
+    tabs: [{ name: MAIN_TAB_NAME, workspace: unlocked(state) }],
     savedBy: '',
     savedAt,
     robot,

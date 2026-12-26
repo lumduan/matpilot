@@ -17,6 +17,10 @@ export interface BlockState {
   readonly next?: { readonly block?: BlockState };
   readonly extraState?: unknown;
   readonly enabled?: boolean;
+  /** `false`: it cannot be deleted, moved or changed (Blockly's own marks; `locked`). */
+  readonly deletable?: boolean;
+  readonly movable?: boolean;
+  readonly editable?: boolean;
 }
 
 /** A workspace as Blockly's JSON serialisation writes it. */
@@ -36,6 +40,55 @@ export function chain(blocks: readonly BlockState[]): BlockState | undefined {
     (next, block) => (next ? { ...block, next: { block: next } } : block),
     undefined,
   );
+}
+
+/** A block's shadows and the blocks in it and under it, each changed by `change`, and itself. */
+function everyBlock(block: BlockState, change: (block: BlockState) => BlockState): BlockState {
+  const inputs = Object.entries(block.inputs ?? {}).map(([name, input]) => [
+    name,
+    {
+      ...(input.shadow ? { shadow: everyBlock(input.shadow, change) } : {}),
+      ...(input.block ? { block: everyBlock(input.block, change) } : {}),
+    },
+  ]);
+  return change({
+    ...block,
+    ...(block.inputs ? { inputs: Object.fromEntries(inputs) } : {}),
+    ...(block.next?.block ? { next: { block: everyBlock(block.next.block, change) } } : {}),
+  });
+}
+
+/** The block without these marks. */
+function without(block: BlockState, marks: readonly (keyof BlockState)[]): BlockState {
+  const rest = Object.entries(block).filter(([key]) => !marks.includes(key as keyof BlockState));
+  return Object.fromEntries(rest) as unknown as BlockState;
+}
+
+/**
+ * A stack a level gives that is not the child's to change, such as the pipe of "Too hot! Too cold!"
+ * (project 10): no block in it can be taken out, changed or deleted. The stack as a whole can still
+ * be dragged aside. Blockly keeps these marks as it saves the blocks. On the Blocks page the blocks
+ * are the child's own (`unlocked`, ./to-blocks.ts). Python typed in its place makes ordinary blocks.
+ */
+export function locked(stack: BlockState): BlockState {
+  const fixed = everyBlock(stack, (block) => ({
+    ...block,
+    deletable: false,
+    movable: false,
+    editable: false,
+  }));
+  return without(fixed, ['movable']);
+}
+
+/** The same workspace with nothing in it locked. */
+export function unlocked(state: WorkspaceState): WorkspaceState {
+  const tops = state.blocks?.blocks;
+  if (!tops) return state;
+  const free = (block: BlockState) => without(block, ['deletable', 'movable', 'editable']);
+  return {
+    ...state,
+    blocks: { ...state.blocks, blocks: tops.map((top) => everyBlock(top, free)) },
+  };
 }
 
 /**
