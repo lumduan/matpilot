@@ -180,7 +180,8 @@ export function useBlocksEditor(
 ): BlocksEditor {
   const [status, setStatus] = useState<BlocksEditorStatus>('loading');
   const [program, setProgram] = useState<GeneratedProgram | null>(null);
-  const [contents, setContents] = useState<ProgramContents>('empty');
+  // Until the editor says, as if they were somebody's work: a shared program then asks first.
+  const [contents, setContents] = useState<ProgramContents>('own');
   const [blockPorts, setBlockPorts] = useState<readonly PortUse[]>([]);
   const [restoredStarter, setRestoredStarter] = useState(false);
   const [meta, setMetaState] = useState<ProgramMeta>(NEW_PROGRAM_META);
