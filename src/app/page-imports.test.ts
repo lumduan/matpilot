@@ -9,7 +9,8 @@
  *   through four block-type names (now src/lib/blocks/names.ts), and the English-first flash on
  *   a slow laptop (U7) lasted as long as Blockly took to load;
  * - the Blocks and Mats pages do not load the Learn course's 180 levels, with their solutions and
- *   hints (src/lib/learn/from-learn.ts).
+ *   hints (src/lib/learn/from-learn.ts), nor does the Videos page, which only names the projects;
+ * - the Videos page's programs are files, fetched when one is opened (ADR 0044 D4).
  *
  * The walk reads the source as the bundler does, by its value imports: `import type` and
  * `export type` leave nothing in a bundle.
@@ -120,12 +121,20 @@ describe('what a page loads before anything is pressed (the 2026-12-14 review, P
     },
   );
 
-  it.each(['(studio)/blocks/page.tsx', '(studio)/mats/page.tsx'])(
+  it.each(['(studio)/blocks/page.tsx', '(studio)/mats/page.tsx', '(studio)/videos/page.tsx'])(
     '%s does not load the Learn course, nor its projects (ADR 0033)',
     (path) => {
       const course = join(SRC, 'lib', 'learn', 'course.ts');
       const projects = join(SRC, 'lib', 'learn', 'projects.ts');
       expect(reached(page(path), (module) => module === course || module === projects)).toEqual([]);
+    },
+  );
+
+  it.each(['(studio)/blocks/page.tsx', '(site)/page.tsx', '(studio)/learn/page.tsx'])(
+    '%s does not load the videos’ list (ADR 0044): only which episodes are out',
+    (path) => {
+      const list = join(SRC, 'lib', 'video-programs', 'list.ts');
+      expect(reached(page(path), (module) => module === list)).toEqual([]);
     },
   );
 

@@ -102,7 +102,14 @@ const STILL_LOADING: readonly PythonProblem[] = [
   { from: 0, to: 0, message: 'The block editor is still loading.' },
 ];
 
-export type OpenResult = { readonly ok: true; readonly file: ProgramFile } | Refusal;
+export type OpenResult =
+  | {
+      readonly ok: true;
+      readonly file: ProgramFile;
+      /** What the editor's `meta` is from now on. */
+      readonly meta: ProgramMeta;
+    }
+  | Refusal;
 
 export interface BlocksEditor {
   readonly status: BlocksEditorStatus;
@@ -421,13 +428,14 @@ export function useBlocksEditor(
         savedAt: parsed.savedAt,
         robot: parsed.robot,
       };
+      const meta: ProgramMeta = { name: file.name, github, robot: file.robot };
       try {
-        handle.open(file.tabs, { name: file.name, github, robot: file.robot });
+        handle.open(file.tabs, meta);
       } catch (error) {
         console.warn('A program file could not be opened.', error);
         return refuse({ key: 'files.damaged' });
       }
-      return { ok: true, file };
+      return { ok: true, file, meta };
     },
     [],
   );
