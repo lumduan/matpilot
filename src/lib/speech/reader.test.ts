@@ -19,6 +19,7 @@ interface Said {
 const voice = (name: string, lang: string, localService = true): Voice => ({
   name,
   lang,
+  voiceURI: name,
   localService,
   default: false,
 });

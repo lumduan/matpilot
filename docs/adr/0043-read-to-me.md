@@ -36,12 +36,13 @@ reads or writes here may leave the device.
 - A voice is used only with `localService === true`, which "is true for voices supplied by a local
   speech synthesizer, and is false for voices supplied by a remote speech synthesizer service"
   ([specification](https://webaudio.github.io/web-speech-api/#dom-speechsynthesisvoice-localservice)).
-- **Chromium on Android does not say.** Its list never marks a voice remote
-  ([tts_android.cc](https://github.com/chromium/chromium/blob/a446665c4a7cb511d40795d67ce5ef85728bb7cc/content/browser/speech/tts_android.cc#L122-L141)),
-  so there `localService` is true for every voice, while Android's engine picks the voice itself and
-  can have network ones, in Thai too. So Chrome, Edge, Samsung Internet and the other Chromium
-  browsers on Android count as "not said", and their voices are not used. Firefox on Android does
-  ask the engine.
+- **On Android no browser can say.** Android's own speech engine speaks there and may use the
+  network, in Thai too. It must stay on the device only when an app asks for that
+  ([TextToSpeech.java](https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-15.0.0_r1/core/java/android/speech/tts/TextToSpeech.java#638)),
+  and neither Chromium nor Firefox does: they set the language, and the engine takes its default
+  voice. Chromium even calls every voice local
+  ([tts_android.cc](https://github.com/chromium/chromium/blob/a446665c4a7cb511d40795d67ce5ef85728bb7cc/content/browser/speech/tts_android.cc#L122-L141)).
+  So no voice is used on Android. The browsers' lines are cited in `src/lib/speech/voices.ts`.
 - Never a voice of another language, and never an utterance without a voice: the browser would then
   take its own default, which may be a remote one.
 - A voice on the device that shares its name with a remote one is not used, since Chromium asks for
@@ -54,8 +55,8 @@ mouse, a small note when it is pressed.
 | ------------------------------ | ---------------- | ----------------------------------------- |
 | Safari on Mac, iPhone and iPad | the device's own | the device's own (Kanya, Narisa)          |
 | Chrome and Edge on a computer  | the device's own | where the system has one (Pattara, Kanya) |
-| Firefox                        | the device's own | where the system has one                  |
-| Chrome and others on Android   | off, "not said"  | off, "not said"                           |
+| Firefox on a computer          | the device's own | where the system has one                  |
+| Every browser on Android       | off, "not said"  | off, "not said"                           |
 
 The table is read from the browsers' source and from
 [Readium's list of voices](https://github.com/readium/speech/tree/195b2e2547ac19e0269b0645810006bc30c80ebb/json).
@@ -90,7 +91,8 @@ The logic is `src/lib/speech/` (pure; the browser's object is handed in), one ho
 - A child who cannot read yet can hear what to do, and what went wrong, and try again alone.
 - How good it sounds is the device's. A Thai voice may read a word oddly, and MatPilot cannot mend
   that beyond how it writes the text.
-- On an Android tablet the loudspeaker is greyed in Chrome. That is the price of D2.
+- On an Android phone or tablet the loudspeaker is greyed, in every browser. That is the price of
+  D2.
 - A new sign in a level's words needs its word in both languages; the unit test names it.
 
 ## Left out

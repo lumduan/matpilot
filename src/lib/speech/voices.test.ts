@@ -4,6 +4,7 @@ import { chooseVoice, saysWhereVoicesAre, type Voice } from './voices';
 const voice = (name: string, lang: string, localService = true, byDefault = false): Voice => ({
   name,
   lang,
+  voiceURI: name,
   localService,
   default: byDefault,
 });
@@ -36,7 +37,7 @@ describe('the voice that reads (ADR 0043)', () => {
   });
 
   it('is none where the browser is silent on `localService`', () => {
-    const odd = { name: 'Odd', lang: 'en-US', default: true } as unknown as Voice;
+    const odd = { name: 'Odd', lang: 'en-US', voiceURI: 'Odd', default: true } as unknown as Voice;
     expect(chooseVoice([odd], 'en', MAC).voice).toBeNull();
   });
 
@@ -53,15 +54,22 @@ describe('the voice that reads (ADR 0043)', () => {
     expect(chooseVoice([GOOGLE, twin, SAMANTHA], 'en', MAC).voice).toBe(SAMANTHA);
   });
 
-  it('is none in Chromium on Android, whose list says "local" of every voice', () => {
-    // Its tags have an underscore: also seen where the user agent hides Android.
-    const list = [voice('Thai Thailand', 'th_TH'), voice('English', 'en')];
-    for (const agent of [ANDROID, MAC]) {
-      expect(chooseVoice(list, 'th', agent)).toEqual({ voice: null, why: 'notSaid' });
-      expect(chooseVoice(list, 'en', agent)).toEqual({ voice: null, why: 'notSaid' });
+  it('is none on Android, where a browser cannot say which voice the engine takes', () => {
+    // Chromium's list says "local" of every voice; its tags have an underscore, which is seen
+    // where the user agent hides Android too.
+    const chromium = [voice('Thai Thailand', 'th_TH'), voice('English', 'en')];
+    const firefox = [
+      { ...voice('Thai (Thailand)', 'th-TH'), voiceURI: 'moz-tts:android:th_TH' },
+      { ...voice('English', 'en'), voiceURI: 'moz-tts:android:en' },
+    ];
+    for (const list of [chromium, firefox]) {
+      for (const agent of [ANDROID, ANDROID_FIREFOX, MAC]) {
+        expect(chooseVoice(list, 'th', agent)).toEqual({ voice: null, why: 'notSaid' });
+        expect(chooseVoice(list, 'en', agent)).toEqual({ voice: null, why: 'notSaid' });
+      }
     }
     expect(chooseVoice([voice('English', 'en')], 'en', ANDROID).why).toBe('notSaid');
-    expect(saysWhereVoicesAre([voice('ไทย', 'th-TH')], ANDROID_FIREFOX)).toBe(true);
+    expect(saysWhereVoicesAre([SAMANTHA], MAC)).toBe(true);
   });
 
   it('is a plain one, not a novelty or a robot, on a Mac that marks every voice the default', () => {

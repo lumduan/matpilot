@@ -6,20 +6,25 @@
  * - `SpeechSynthesisVoice.localService` "is true for voices supplied by a local speech synthesizer,
  *   and is false for voices supplied by a remote speech synthesizer service"
  *   (https://webaudio.github.io/web-speech-api/#dom-speechsynthesisvoice-localservice;
- *   https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisVoice/localService).
- * - **Chromium on Android does not say.** Its list is made from the languages Android's own
- *   speech engine knows, and no voice in it is ever marked remote
+ *   https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisVoice/localService). Chrome's
+ *   "Google …" voices and Edge's "… Online (Natural)" ones on a computer are `false` (both lists as
+ *   printed by the browsers: https://gist.github.com/PingNote/a9c4d0cf95690fa9eb6e3d06318ae8f1).
+ * - **No browser on Android can say.** Android's own speech engine speaks there, and may use the
+ *   network, for Thai too (`th-th-x-mol-network` in
+ *   https://github.com/readium/speech/blob/195b2e2547ac19e0269b0645810006bc30c80ebb/json/th.json).
+ *   It must stay on the device only when an app asks for that with each text, or sets such a voice
+ *   (`KEY_FEATURE_EMBEDDED_SYNTHESIS`,
+ *   https://android.googlesource.com/platform/frameworks/base/+/refs/tags/android-15.0.0_r1/core/java/android/speech/tts/TextToSpeech.java#638).
+ *   The browsers set a language and no more, and the engine takes its default voice for it:
+ *   Chromium
+ *   (https://github.com/chromium/chromium/blob/a446665c4a7cb511d40795d67ce5ef85728bb7cc/content/public/android/java/src/org/chromium/content/browser/TtsPlatformImpl.java#L289-L313),
+ *   which also calls every voice local, since nothing in its list is ever marked remote
  *   (https://github.com/chromium/chromium/blob/a446665c4a7cb511d40795d67ce5ef85728bb7cc/content/browser/speech/tts_android.cc#L122-L141,
- *   where `remote` keeps its `false` from
- *   https://github.com/chromium/chromium/blob/a446665c4a7cb511d40795d67ce5ef85728bb7cc/content/browser/speech/tts_controller_impl.cc#L129;
- *   `is_local_service` is `!remote`,
- *   https://github.com/chromium/chromium/blob/a446665c4a7cb511d40795d67ce5ef85728bb7cc/content/browser/speech/speech_synthesis_impl.cc#L114).
- *   Android's engine can have network voices, Thai ones too (Android's
- *   `Voice.isNetworkConnectionRequired()`; `th-th-x-mol-network` in
- *   https://github.com/readium/speech/blob/195b2e2547ac19e0269b0645810006bc30c80ebb/json/th.json),
- *   and it picks the voice itself from the language alone. So there `localService` means nothing,
- *   and no voice of that list is used. Firefox on Android does ask the engine
- *   (https://github.com/mozilla-firefox/firefox/blob/5915073492e4988f04ba48c9ee94d985e729e56a/mobile/android/geckoview/src/main/java/org/mozilla/gecko/SpeechSynthesisService.java#L72-L86).
+ *   https://github.com/chromium/chromium/blob/a446665c4a7cb511d40795d67ce5ef85728bb7cc/content/browser/speech/speech_synthesis_impl.cc#L114);
+ *   and Firefox, whose `localService` says only that the engine could speak the language on the
+ *   device
+ *   (https://github.com/mozilla-firefox/firefox/blob/5915073492e4988f04ba48c9ee94d985e729e56a/mobile/android/geckoview/src/main/java/org/mozilla/gecko/SpeechSynthesisService.java#L72-L86
+ *   and L142-L148). So no voice is used on Android.
  *
  * Never a voice of another language, and never none: an utterance with no voice of its own is
  * spoken by "a user agent default voice" (the specification's `voice`), which may be a remote one.
@@ -31,8 +36,9 @@ import type { Locale } from '../i18n/locales';
 /** What is read of a browser's `SpeechSynthesisVoice`. */
 export interface Voice {
   readonly name: string;
-  /** A BCP 47 tag, "th-TH"; Chromium on Android writes "th_TH". */
+  /** A BCP 47 tag, "th-TH"; Chromium on Android has "th_TH". */
   readonly lang: string;
+  readonly voiceURI: string;
   readonly localService: boolean;
   /** The device's own choice; Safari marks every voice so. */
   readonly default: boolean;
@@ -52,14 +58,19 @@ export type NoVoice =
 const languageOfTag = (tag: string): string => tag.split(/[-_]/)[0]!.toLowerCase();
 
 /**
- * Whether this browser's voices say truthfully where they are made: not Chromium on Android. Its
- * list has Java's names of languages, "en_US" with an underscore
+ * Whether this browser's voices say truthfully where they are made: not on Android, see above. A
+ * page asked for "as on a computer" has a user agent that hides Android, but the list still shows
+ * it: Chromium's has Java's names of languages, "en_US" with an underscore
  * (https://github.com/chromium/chromium/blob/a446665c4a7cb511d40795d67ce5ef85728bb7cc/content/public/android/java/src/org/chromium/content/browser/TtsPlatformImpl.java#L242),
- * which tells it even where a page is asked for as on a computer and the user agent hides Android.
+ * and Firefox's voices are "moz-tts:android:…" (the file above, L22 and L80-L82).
  */
 export function saysWhereVoicesAre(voices: readonly Voice[], userAgent: string): boolean {
-  if (/Android/.test(userAgent) && !/Firefox\//.test(userAgent)) return false;
-  return !voices.some((voice) => voice.lang.includes('_'));
+  return !(
+    /Android/.test(userAgent) ||
+    voices.some(
+      (voice) => voice.lang.includes('_') || voice.voiceURI.startsWith('moz-tts:android:'),
+    )
+  );
 }
 
 /**
