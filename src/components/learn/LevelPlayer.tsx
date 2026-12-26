@@ -50,7 +50,7 @@ import { scoreSaid, timeSaid, visitFades, visitReached } from '@/lib/learn/check
 import { plainNamer, say, type Said } from '@/lib/learn/said';
 import { matSheet } from '@/lib/learn/mat-sheet';
 import { showUnderGoal } from '@/lib/learn/result-place';
-import { errorStops, otherEnds, signReason } from '@/lib/learn/stopped';
+import { errorStops, missedGoals, otherEnds, signReason } from '@/lib/learn/stopped';
 import { zoneAt } from '@/lib/learn/scene';
 import { cleanCount, cleaningOf } from '@/lib/learn/tiles';
 import { fromLearnData } from '@/lib/learn/to-blocks';
@@ -1005,15 +1005,13 @@ export function LevelPlayer({
                       {said}
                     </li>
                   ))}
-                {verdict.goals
-                  .filter((goal) => !goal.ok)
-                  .map((goal) => (
-                    <li key={goal.message}>
-                      {sayIt(goal.said)}
-                      {goal.goal.points !== undefined &&
-                        ` ${words(goal.goal.points === 1 ? 'result.point' : 'result.points', { n: goal.goal.points })}`}
-                    </li>
-                  ))}
+                {missedGoals(verdict.goals, run.trials.length).map((goal) => (
+                  <li key={goal.message} data-testid="learn-missed">
+                    {sayIt(goal.said)}
+                    {goal.goal.points !== undefined &&
+                      ` ${words(goal.goal.points === 1 ? 'result.point' : 'result.points', { n: goal.goal.points })}`}
+                  </li>
+                ))}
                 {verdict.notesSaid.map((note, index) => (
                   <li key={verdict.notes[index]}>{sayIt(note)}</li>
                 ))}

@@ -3,12 +3,12 @@ import { generateSaved, stoppedBlock } from '../blocks/headless';
 import { registerBlocks } from '../blocks/register';
 import { runFilesOnTestMat } from '../sim/expect-runs';
 import type { SimResult } from '../sim/runner';
-import { checkRun, checkTeamRun, combineRuns, type TrialRun } from './check';
+import { checkRun, checkTeamRun, combineRuns, type GoalResult, type TrialRun } from './check';
 import { levelTrials, type Level } from './level';
 import { programShape, programWorkspace, type BlockState } from './program';
 import { ALL_LEVELS } from './projects';
 import { ENGLISH, plainNamer, say, type Said } from './said';
-import { errorStops, otherEnds, signReason } from './stopped';
+import { errorStops, missedGoals, otherEnds, signReason } from './stopped';
 import { teamGenerate } from './team';
 import { shownLevel } from './texts';
 import { TH_LEVELS } from './texts/th';
@@ -179,6 +179,54 @@ describe('a level’s run that stopped with an error', () => {
         'Green card: The run was stopped after 60 seconds.',
         'Red card · Green card, robot 2 · Green card, robot 3 · Red card, robot 3: The robot stopped because a block divides by 0. 10 apples cannot be shared between 0 friends. Divide by another number.',
       ]);
+    });
+
+    it('says a goal missed the same way once too, with its versions unless it is all of them', () => {
+      const goals = runsOf([zero, zero, zero, zero, zero, zero]).map(
+        ({ verdict }) => verdict.goals,
+      );
+      const one = goals[0]!.filter((goal) => !goal.ok);
+      const all = combineRuns(versions, runsOf([zero, zero, zero, zero, zero, zero])).goals;
+      expect(one.length).toBeGreaterThan(1);
+      expect(all.filter((goal) => !goal.ok)).toHaveLength(6 * one.length);
+      expect(missedGoals(all, 6).map((goal) => said('en')(goal.said))).toEqual(
+        one.map((goal) => goal.message),
+      );
+      // The first version passed: the other five are named.
+      const some = all.map((goal) =>
+        goal.said.version!.index === 0 ? { ...goal, ok: true } : goal,
+      );
+      expect(missedGoals(some, 6).map((goal) => said('th')(goal.said))).toEqual(
+        one.map(
+          (goal) =>
+            `การ์ดสีแดง · การ์ดสีเขียว หุ่นตัวที่ 2 · การ์ดสีแดง หุ่นตัวที่ 2 · การ์ดสีเขียว หุ่นตัวที่ 3 · การ์ดสีแดง หุ่นตัวที่ 3: ${say(goal.said, plainNamer('th'))}`,
+        ),
+      );
+    });
+
+    it('keeps two goals that differ in how they were missed, or in their points', () => {
+      const [first] = combineRuns(versions, runsOf([zero, zero, zero, zero, zero, zero])).goals;
+      const missed = (index: number, points: number, n: number): GoalResult => ({
+        ...first!,
+        goal: { ...first!.goal, points },
+        ok: false,
+        said: {
+          key: 'check.timeUp',
+          values: { seconds: n },
+          version: { index, label: `V${index}` },
+        },
+      });
+      const lines = (goals: readonly GoalResult[], versions: number) =>
+        missedGoals(goals, versions).map(({ said: each, goal }) => `${say(each)} ${goal.points}`);
+      expect(
+        lines([missed(0, 10, 1), missed(1, 20, 1), missed(2, 10, 2), missed(1, 10, 1)], 3),
+      ).toEqual([
+        'V0 · V1: The run was stopped after 1 seconds. 10',
+        'V1: The run was stopped after 1 seconds. 20',
+        'V2: The run was stopped after 2 seconds. 10',
+      ]);
+      // With one version there is nothing to join: every goal of a score sheet keeps its line.
+      expect(lines([missed(0, 10, 1), missed(0, 10, 1)], 1)).toHaveLength(2);
     });
 
     it('names no version when one reason is every version’s, and there is no panel', () => {
