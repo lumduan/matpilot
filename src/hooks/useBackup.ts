@@ -2,6 +2,7 @@
 
 import { useCallback } from 'react';
 import type { Backup, ParsedBackup } from '@/lib/backup/backup';
+import type { ProgramFile } from '@/lib/blocks/program-file';
 import type { RestoreReport } from './backupWork';
 import { downloadTextFile } from './downloadFile';
 
@@ -40,7 +41,22 @@ export function useBackup() {
     [],
   );
 
-  return { save, inspect, restore };
+  /** Hands the backup's program to the Blocks page, which asks before it opens it. */
+  const handToBlocks = useCallback(
+    async (file: ProgramFile) => (await import('./backupWork')).handToBlocks(file),
+    [],
+  );
+  /** Saves the backup's program, or its Python, as a file of its own; gives the file's name. */
+  const saveProgram = useCallback(
+    async (file: ProgramFile) => (await import('./backupWork')).saveAsProgramFile(file),
+    [],
+  );
+  const savePython = useCallback(
+    async (source: string) => (await import('./backupWork')).saveAsPythonFile(source),
+    [],
+  );
+
+  return { save, inspect, restore, handToBlocks, saveProgram, savePython };
 }
 
 export type { RestoreReport };

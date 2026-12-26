@@ -820,7 +820,12 @@ export function BlocksApp() {
           )}
           {fromLearn.handed && editor.status === 'ready' && (
             <p className="notice notice-ok notice-actions" role="status" data-testid="from-learn">
-              <span>{words('blocks.fromLearn', { name: fromLearn.handed.name })}</span>
+              <span>
+                {words(
+                  fromLearn.handed.from === 'backup' ? 'blocks.fromBackup' : 'blocks.fromLearn',
+                  { name: fromLearn.handed.name },
+                )}
+              </span>
               <button
                 type="button"
                 className="button button-small"
@@ -831,7 +836,13 @@ export function BlocksApp() {
                   fromLearn.clear();
                   setNotice(
                     result.ok
-                      ? { key: 'blocks.openedFromLearn', values: { name: result.file.name } }
+                      ? {
+                          key:
+                            handed.from === 'backup'
+                              ? 'blocks.openedFromBackup'
+                              : 'blocks.openedFromLearn',
+                          values: { name: result.file.name },
+                        }
                       : result.said,
                   );
                 }}

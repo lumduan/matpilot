@@ -135,12 +135,12 @@ export const PICTURES = {
   'learn-map': {
     file: 'learn-map.webp',
     width: 952,
-    height: 1509,
+    height: 1529,
     marks: {
-      learners: [23.6, 12.7],
-      continue: [9.5, 23.4],
-      lesson: [14.3, 65.5],
-      bubble: [38.1, 65.5],
+      learners: [23.6, 12.5],
+      continue: [9.5, 23.1],
+      lesson: [14.3, 66.0],
+      bubble: [38.1, 66.0],
     },
   },
   'learn-projects': {
