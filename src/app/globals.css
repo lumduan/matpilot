@@ -3432,6 +3432,58 @@ code {
   font-size: 0.9rem;
 }
 
+/*
+ * The window that asks for a block's number or word on a phone or a tablet
+ * (src/lib/blocks/value-dialog.ts), and Blockly's other small windows: a finger's sizes, the
+ * site's colours, type of 16 px or more (an iPhone zooms the page in for less), and near the top,
+ * for the phone's keyboard covers the lower half of the window.
+ */
+dialog.blocklyDialog {
+  width: min(22rem, calc(100vw - 2rem));
+  margin-top: 10dvh;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.blocklyDialog .blocklyDialogInput {
+  min-width: 0;
+  min-height: 3rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.blocklyDialog .blocklyDialogButtonRow {
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.blocklyDialog .blocklyDialogButtonRow button {
+  min-width: 5.5rem;
+  min-height: 2.75rem;
+  padding: 0.35rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.4rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.blocklyDialog .blocklyDialogButtonRow .blocklyDialogConfirmButton {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
 /* The scenes' parts (src/lib/blocks/help/draw.ts), in the theme's colours. */
 .bh-stage {
   fill: var(--bg);
