@@ -8,6 +8,7 @@
  * - the block menu (a long press, or a right click) has "What does this block do?" first, for a
  *   block in the program;
  * - the first time a touch screen shows the blocks, a tip says to tap a block (once a browser).
+ *   In a Learn level on a phone the blocks are down the page: it waits until they are in view.
  *
  * The card is a sheet across the bottom of a narrow window, or across the top when the bottom
  * would cover the block, and beside the block in a wide one (./place.ts). Its button, a tap
@@ -242,6 +243,30 @@ function registerMenuItem(): void {
   });
 }
 
+/** How much of the blocks is in the window before the tip: the toolbox at their top is, too. */
+const BLOCKS_SEEN = 0.25;
+
+/**
+ * Runs `then` when the blocks are in the window: at once on the Blocks page, and in a Learn level
+ * on a phone once the page has scrolled down to them. The tip came 1.5 s after the page opened,
+ * over the 3D view, with no block to tap in sight, and was gone for good (2026-12-26).
+ */
+export function whenSeen(blocks: Element, then: () => void): void {
+  if (typeof IntersectionObserver === 'undefined') {
+    then();
+    return;
+  }
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      then();
+    },
+    { threshold: BLOCKS_SEEN },
+  );
+  observer.observe(blocks);
+}
+
 /** The tip, once a browser, when the device has no pointer that hovers. */
 function hintOnce(): void {
   if (!window.matchMedia?.('(hover: none)').matches) return;
@@ -250,7 +275,7 @@ function hintOnce(): void {
   } catch {
     return; // No storage here: no tip, rather than one every visit.
   }
-  window.setTimeout(() => {
+  const show = () => {
     if (!document.querySelector('.blocklyFlyout')) return;
     const hint = element('div', 'block-help-hint');
     hint.setAttribute('role', 'status');
@@ -266,6 +291,10 @@ function hintOnce(): void {
     const remove = () => hint.remove();
     hint.addEventListener('pointerdown', remove);
     window.setTimeout(remove, HINT_FOR_MS);
+  };
+  window.setTimeout(() => {
+    const blocks = document.querySelector('.injectionDiv');
+    if (blocks) whenSeen(blocks, show);
   }, HINT_AFTER_MS);
 }
 
