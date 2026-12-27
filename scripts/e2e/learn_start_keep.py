@@ -17,7 +17,7 @@ Chromium:
   has a program of its own, nothing is replaced: the choice is to open the backup's on the Blocks
   page, which asks, or to save it as a file; the choice in both languages, on a phone and wide;
 - a browser that will not keep anything: the notice names the work, says what to do, and goes
-  with OK; the browser is asked to keep the storage once, at the first save after a press;
+  with OK, on the Learn, Robots and Program & Monitor pages; the browser is asked to keep the storage once, at the first save after a press;
 - the map at 1366x768, 1280x800 and 390x844, light and dark, English and Thai, with no sideways
   scroll; screenshots in E2E_SHOTS.
 
@@ -537,6 +537,33 @@ def not_kept(page):
     check("on the Robots page the notice says Save, then Save to this computer",
           "your robots" in text and "Save to this computer" in text, text)
     shot(page, "keep-notice-robots")
+    # The Program & Monitor page, which has no Save: the notice says to copy the Python.
+    page.go(f"{BASE}/program")
+    page.until(f"!!{T('code')}", timeout=30)
+    page.click(T("code"))
+    page.send("Input.insertText", {"text": "# kept\n"})
+    page.wait(0.4)
+    check("no notice on the Program & Monitor page while the Python is kept",
+          page.eval(f"!{T('keep-notice')} && localStorage.getItem('{PYTHON}').includes('# kept')"))
+    page.eval("Storage.prototype.setItem = function () { throw new DOMException('full', 'QuotaExceededError'); }")
+    page.send("Input.insertText", {"text": "# lost\n"})
+    page.until(f"!!{T('keep-notice')}", timeout=20)
+    text = page.eval(f"{T('keep-notice')}.textContent")
+    check("on the Program & Monitor page the notice names the Python and says to copy it",
+          "did not keep your Python program" in text and "Copy the Python" in text and "Press Save" not in text, text)
+    check("the Python typed is still on the page", page.eval(f"{T('code')}.value.includes('# lost')"))
+    shot(page, "keep-notice-program")
+    page.send("Emulation.setDeviceMetricsOverride", {"width": 390, "height": 844, "deviceScaleFactor": 1, "mobile": True})
+    page.wait(0.5)
+    box = page.rect(T("keep-notice"))
+    check("on a phone the notice is wholly on the screen", page.eval(
+        f"(() => {{ const r = {T('keep-notice')}.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; }})()"), box)
+    shot(page, "keep-notice-program-390")
+    page.send("Emulation.setDeviceMetricsOverride", {"width": dp.WIDTH, "height": dp.HEIGHT, "deviceScaleFactor": 1, "mobile": False})
+    click(page, T("keep-notice-ok"))
+    page.wait(0.3)
+    check("OK puts it away there too", page.eval(f"!{T('keep-notice')}"))
+    page.eval("localStorage.clear()")
     page.send("Page.removeScriptToEvaluateOnNewDocument", {"identifier": counter["identifier"]})
 
 

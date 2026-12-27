@@ -3292,6 +3292,9 @@ export const EN = {
   'keep.what.mats': 'your mats',
   'keep.what.paths': 'your path on the mat',
   'keep.what.clips': 'a lesson clip',
+  'keep.what.python': 'your Python program',
+  'keep.doCopy':
+    'Copy the Python and paste it into a file of your own, so your work is not lost when you close the page.',
 
   // --- Debug on the real hub (ADR 0036): the Blocks page's Debug button and its bar ---------
   'debug.button': 'Debug',
