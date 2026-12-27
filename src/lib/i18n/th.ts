@@ -653,7 +653,8 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'hub.error.heading': '{title}',
   'hub.error.details': 'รายละเอียดทางเทคนิค',
   'hub.error.noApi.title': 'ใช้ Web Bluetooth ไม่ได้',
-  'hub.error.noApi': 'เบราว์เซอร์นี้ไม่มี Web Bluetooth ดูผลการตรวจความเข้ากันได้ด้านบน',
+  'hub.error.noApi':
+    'เบราว์เซอร์นี้เชื่อมต่อฮับด้วย Bluetooth ไม่ได้ ใช้ Chrome หรือ Edge บน Windows, macOS, ChromeOS หรือ Android ถ้าไม่มีฮับ ก็ยังเรียน ต่อบล็อก และรันโปรแกรมบนสนามที่นี่ได้',
   'hub.error.noBluetooth.title': 'ใช้ Bluetooth ไม่ได้',
   'hub.error.noBluetooth':
     'เบราว์เซอร์ใช้อะแดปเตอร์ Bluetooth ไม่ได้ ตรวจดูว่าเปิด Bluetooth อยู่ และเบราว์เซอร์ได้รับอนุญาตให้ใช้',

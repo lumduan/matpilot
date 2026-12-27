@@ -92,6 +92,7 @@ import {
   type TabNameCheck,
 } from './tabs';
 import { getThemes } from './theme';
+import { hideShutBinScrollbar } from './trash';
 import type { PythonEdit, PythonProblem } from './from-python/tab';
 
 /** The Python-to-blocks converter, loaded the first time someone edits Python (ADR 0014). */
@@ -698,6 +699,7 @@ export function createEditor(options: EditorOptions): EditorHandle {
       move: { scrollbars: true, drag: true, wheel: true },
       grid: { spacing: 24, length: 2, colour: 'rgba(128, 128, 128, 0.25)', snap: false },
     });
+    hideShutBinScrollbar(workspace);
     for (const [category, build] of [
       ['MP_OUTPUT', outputFlyout],
       ['MP_INPUT', inputFlyout],
