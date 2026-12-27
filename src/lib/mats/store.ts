@@ -2,6 +2,10 @@
  * Mats kept in this browser (ADR 0016, D5), in IndexedDB: a WRO mat's PDF is about 9 MB and its
  * picture a few more, too much for localStorage. Two stores: `mats` holds each mat's description
  * (./mat.ts), `mat-files` its source file and its drawn picture. Nothing leaves the browser.
+ *
+ * Safari keeps no Blob in a private window ("Blobs are not supported in private browsing yet",
+ * https://github.com/WebKit/WebKit/blob/50c57dd6cd0774563449fed4a0b8dd603a2c2109/Source/WebCore/bindings/js/SerializedScriptValue.cpp#L4733),
+ * so no mat could be added there, not even the example. The same files are then kept as bytes.
  */
 import { matData, readMat, type Mat } from './mat';
 
@@ -15,6 +19,14 @@ export interface MatFiles {
   readonly source: Blob;
   /** The mat drawn at real size (PNG). */
   readonly picture: Blob;
+}
+
+/** The files as bytes with their types, for a browser that keeps no Blob. */
+interface MatFileBytes {
+  readonly source: ArrayBuffer;
+  readonly sourceType: string;
+  readonly picture: ArrayBuffer;
+  readonly pictureType: string;
 }
 
 let opening: Promise<IDBDatabase> | null = null;
@@ -65,23 +77,47 @@ export async function listMats(): Promise<Mat[]> {
   return (all as unknown[]).map(readMat).filter((mat): mat is Mat => mat !== null);
 }
 
-/** Saves a mat's description, and its files when given. */
-export async function saveMat(mat: Mat, files?: MatFiles): Promise<void> {
+async function putMat(mat: Mat, files: MatFiles | MatFileBytes | null): Promise<void> {
   const db = await database();
   const transaction = db.transaction([MATS, FILES], 'readwrite');
   transaction.objectStore(MATS).put(matData(mat));
-  if (files)
-    transaction.objectStore(FILES).put({ source: files.source, picture: files.picture }, mat.id);
+  if (files) transaction.objectStore(FILES).put(files, mat.id);
   await finish(transaction);
 }
+
+/** Saves a mat's description, and its files when given. */
+export async function saveMat(mat: Mat, files?: MatFiles): Promise<void> {
+  if (!files) return putMat(mat, null);
+  const { source, picture } = files;
+  try {
+    await putMat(mat, { source, picture });
+  } catch (reason) {
+    // Read before the next transaction opens: one left waiting closes by itself.
+    const bytes: MatFileBytes = {
+      source: await source.arrayBuffer(),
+      sourceType: source.type,
+      picture: await picture.arrayBuffer(),
+      pictureType: picture.type,
+    };
+    await putMat(mat, bytes).catch(() => {
+      throw reason;
+    });
+  }
+}
+
+const blobOf = (value: unknown, type: unknown): Blob | null => {
+  if (value instanceof Blob) return value;
+  if (!(value instanceof ArrayBuffer)) return null;
+  return new Blob([value], { type: typeof type === 'string' ? type : '' });
+};
 
 export async function matFiles(id: string): Promise<MatFiles | null> {
   const db = await database();
   const value = (await result(db.transaction(FILES, 'readonly').objectStore(FILES).get(id))) as
-    { source?: unknown; picture?: unknown } | undefined;
-  return value && value.source instanceof Blob && value.picture instanceof Blob
-    ? { source: value.source, picture: value.picture }
-    : null;
+    Partial<Record<keyof MatFileBytes, unknown>> | undefined;
+  const source = blobOf(value?.source, value?.sourceType);
+  const picture = blobOf(value?.picture, value?.pictureType);
+  return source && picture ? { source, picture } : null;
 }
 
 export async function deleteMat(id: string): Promise<void> {
