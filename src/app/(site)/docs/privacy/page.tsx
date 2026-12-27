@@ -64,6 +64,10 @@ export default function PrivacyDocs() {
           <li>Each learner’s name, stars and level programs, and the levels you made.</li>
           <li>Choices, such as the language, and the results of the hardware test.</li>
           <li>
+            From the <strong>Videos</strong> page: only a mark of the last program opened, never
+            which videos you watched.
+          </li>
+          <li>
             Only if an adult sets them up: the GitHub settings and token, and the AI helper’s key
             and its earlier questions and answers.
           </li>
@@ -105,6 +109,15 @@ export default function PrivacyDocs() {
             into another app: read it first, as names typed into a program are in it.
           </li>
           <li>
+            <strong>Share</strong>, on the Blocks page, writes the program into the link itself: its
+            name, blocks and robot. The link goes to nobody until you give it to someone, and anyone
+            who has it can see the program.
+          </li>
+          <li>
+            <strong>The loudspeaker beside a goal, a hint or a result</strong> in Learn reads it
+            aloud only with a voice that the browser says is on this device.
+          </li>
+          <li>
             <strong>A file you save</strong> stays on this device until you give it to someone. It
             can hold names: a learner’s, or the builder’s of a LEGO® model.
           </li>
@@ -130,8 +143,9 @@ export default function PrivacyDocs() {
         <ul className="doc-notes">
           <li>
             <strong>A copy:</strong> <strong>Back up everything</strong>, on{' '}
-            <Link href="/learn">Learn</Link>, puts the learners, levels, robots and mats in one
-            file. The program on the Blocks page is not in it: press <strong>Save</strong> there.
+            <Link href="/learn">Learn</Link>, puts the learners, levels, robots, mats, and the
+            programs on the Blocks page and the Program &amp; Monitor page in one file. Settings are
+            not in it, nor your GitHub token or AI key.
           </li>
           <li>
             <strong>One learner:</strong> on Learn, press the name, then <strong>Remove</strong>. It
