@@ -136,12 +136,35 @@ What the review found in the code:
 - The format, its checks and the learners' merge are pure (`src/lib/backup/backup.ts`); reading
   and writing the stores is `src/hooks/backupWork.ts`. Both load only when a button is pressed.
 
+#### Amendment 2026-12-27 (**Proposed**): the programs of the Blocks page and the Program & Monitor page
+
+"Back up everything" did not hold the Blocks page's program: a family that moved to another
+computer with the file lost it.
+
+- **Two more parts:** the Blocks page's program (its name, tabs and robot, in the program file's own
+  format, read back by `parseProgramFile`), and the Python on the Program & Monitor page, as its
+  text. Each goes in only when it is somebody's work: not the untouched starter program, no blocks at
+  all, or an example as it comes.
+- **Version 3**, only when one of the two is in the file: a page from before would restore it without
+  them and say all went well, so it is told to update instead. A backup with neither stays version 2.
+  Versions 1 and 2 still open.
+- **A program that is there is never replaced unasked.** The backup's goes in where nobody's work is.
+  Otherwise the result names it and gives two buttons: **Open it on the Blocks page**, through the
+  hand-over a Learn level uses (that page asks, and its Undo brings the old program back), or **Save
+  it as a file**. The Python has only the second: its page has no way to open a file.
+- **Left out:** the GitHub token and the AI keys, always; the settings; which GitHub file a program,
+  robot or mat came from; the AI helper's last questions and answers; the hardware test's results; the
+  lesson clips. A drive recorded with a controller is kept only in a made level, which the backup
+  already holds. `src/hooks/backupWork.test.ts` lists every key the site keeps in the browser, and
+  fails on a new one until it is said whether the backup holds it.
+
 ## Not done, for later
 
 - One question on a first visit, "Do you have a robot?" (the review's F1), which could also put
   unit 0 or the hub buttons first.
 - A reminder to back up after some new passes.
 - The Blocks page's program in the backup (it has its own file and Undo after a replace).
+  ➡️ Proposed 2026-12-27: D5's amendment above.
 - The learner's name on a level's page, so a child sees whose stars they are earning.
 - Progress saved to the team's GitHub folder, as programs are (the review's F2).
 

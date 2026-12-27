@@ -7449,6 +7449,9 @@ dialog.blocklyDialog {
 }
 
 .learn-unit-progress {
+  /* One piece, on the next line when there is no room: Thai would break inside it. */
+  display: inline-block;
+  white-space: nowrap;
   margin-left: 0.5rem;
   padding: 0.05rem 0.5rem;
   border-radius: 0.7rem;

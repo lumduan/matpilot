@@ -34,7 +34,7 @@ import {
 import { newProgramRobot, type PortMove, type PortUse } from '@/lib/blocks/program-robot';
 import { HANDOFF_KEY, type ProgramHandoff } from '@/lib/sim/handoff';
 import { playCue, primeSound } from '@/lib/sound/player';
-import { keepText } from '@/lib/storage/keep';
+import { forgetText, keepText } from '@/lib/storage/keep';
 import { currentTheme, subscribeTheme } from '@/lib/theme/store';
 import { downloadTextFile } from './downloadFile';
 import { useBlockHelp } from './useBlockHelp';
@@ -95,6 +95,20 @@ export function readSavedProgram(): SavedProgram | null {
  */
 function saveProgram(state: SavedProgram): void {
   keepText(PROGRAM_STORAGE_KEY, JSON.stringify(state), 'blocks');
+}
+
+/**
+ * Keeps a program as the Blocks page's, which opens with it: a restored backup's, where nobody's
+ * work was (ADR 0031, D5). False when the browser would not keep it. The Python the Mats page
+ * runs was the old program's: it is made again when the Blocks page opens.
+ */
+export function keepBlocksProgram(file: Pick<ProgramFile, 'name' | 'tabs' | 'robot'>): boolean {
+  const meta: ProgramMeta = { name: file.name, github: null, robot: file.robot };
+  const kept =
+    keepText(PROGRAM_STORAGE_KEY, JSON.stringify({ tabs: file.tabs }), 'blocks') &&
+    keepText(META_STORAGE_KEY, JSON.stringify(programMetaData(meta)), 'blocks');
+  if (kept) forgetText(HANDOFF_KEY);
+  return kept;
 }
 
 export type BlocksEditorStatus = 'loading' | 'ready' | 'failed';

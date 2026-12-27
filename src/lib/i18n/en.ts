@@ -3230,7 +3230,7 @@ export const EN = {
   'backup.save': 'Back up everything',
   'backup.restore': 'Restore from a backup',
   'backup.about':
-    'A backup is one file with the stars and level programs, your own levels, robots, mats and their paths: everything MatPilot keeps in this browser.',
+    'A backup is one file with your work in this browser: the stars and level programs, your own levels, robots, mats and their paths, and the programs on the Blocks page and the Program & Monitor page. Settings are not in it, nor your GitHub token or AI key.',
   'backup.whose': 'Whose stars and programs go in the backup?',
   'backup.justOne': 'Only {name}',
   'backup.everyone': 'Every learner ({n})',
@@ -3260,6 +3260,23 @@ export const EN = {
     'This file is not a MatPilot backup. A progress file opens with Load progress from a file.',
   'backup.newer':
     'This backup was saved by a newer MatPilot. Reload the page to update, then try again.',
+  // The programs of the Blocks page and the Program & Monitor page in the backup (D5, 2026-12-27).
+  'backup.program': 'The program on the Blocks page: “{name}”',
+  'backup.python': 'The Python on the Program & Monitor page',
+  'backup.programPut': 'The program “{name}” is on the Blocks page.',
+  'backup.pythonPut': 'The Python is on the Program & Monitor page.',
+  'backup.programWaits':
+    'The backup also holds the Blocks page’s program “{name}”. The Blocks page here has another program, so nothing was changed there.',
+  'backup.pythonWaits':
+    'The backup also holds the Program & Monitor page’s Python. That page has another program here, so nothing was changed there.',
+  'backup.openOnBlocks': 'Open it on the Blocks page',
+  'backup.saveAsFile': 'Save it as a file',
+  'backup.savedPart': 'Saved “{file}”.',
+  'backup.notHanded':
+    'This browser could not pass the program to the Blocks page. Save it as a file, and open the file there.',
+  'blocks.fromBackup':
+    'From your backup: “{name}”. Open it here? Undo brings back the program open now.',
+  'blocks.openedFromBackup': 'Opened “{name}” from your backup.',
   // The notice when the browser would not keep the work (D2).
   'keep.notKept': 'This browser did not keep {what}.',
   'keep.why': 'Its storage may be full or turned off, or this is a private window.',

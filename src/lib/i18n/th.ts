@@ -2995,7 +2995,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'backup.save': 'สำรองข้อมูลทั้งหมด',
   'backup.restore': 'กู้คืนจากไฟล์สำรอง',
   'backup.about':
-    'ไฟล์สำรองคือไฟล์เดียวที่เก็บดาวและโปรแกรมในด่าน ด่านที่สร้างเอง หุ่นยนต์ สนาม และเส้นทางบนสนาม คือทุกอย่างที่ MatPilot เก็บไว้ในเบราว์เซอร์นี้',
+    'ไฟล์สำรองคือไฟล์เดียวที่เก็บงานของคุณในเบราว์เซอร์นี้: ดาวและโปรแกรมในด่าน ด่านที่สร้างเอง หุ่นยนต์ สนามและเส้นทางบนสนาม กับโปรแกรมในหน้าบล็อกและหน้า Program & Monitor ในไฟล์ไม่มีการตั้งค่า โทเค็นของ GitHub หรือคีย์ของ AI',
   'backup.whose': 'จะสำรองดาวและโปรแกรมของใคร?',
   'backup.justOne': 'เฉพาะ {name}',
   'backup.everyone': 'ผู้เรียนทุกคน ({n} คน)',
@@ -3023,6 +3023,21 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'backup.notJson': 'ไฟล์นี้ไม่ใช่ไฟล์สำรองของ MatPilot (ไม่ใช่ JSON)',
   'backup.notBackup': 'ไฟล์นี้ไม่ใช่ไฟล์สำรองของ MatPilot ถ้าเป็นไฟล์ความคืบหน้า ให้กด เปิดความคืบหน้าจากไฟล์',
   'backup.newer': 'ไฟล์สำรองนี้บันทึกจาก MatPilot รุ่นใหม่กว่า โหลดหน้านี้ใหม่เพื่ออัปเดต แล้วลองอีกครั้ง',
+  // The programs of the Blocks page and the Program & Monitor page in the backup (D5, 2026-12-27).
+  'backup.program': 'โปรแกรมในหน้าบล็อก: “{name}”',
+  'backup.python': 'Python ในหน้า Program & Monitor',
+  'backup.programPut': 'โปรแกรม “{name}” อยู่ในหน้าบล็อกแล้ว',
+  'backup.pythonPut': 'Python อยู่ในหน้า Program & Monitor แล้ว',
+  'backup.programWaits':
+    'ในไฟล์สำรองมีโปรแกรมของหน้าบล็อกชื่อ “{name}” ด้วย แต่หน้าบล็อกในเครื่องนี้มีโปรแกรมอื่นอยู่แล้ว จึงไม่ได้เปลี่ยนอะไรในหน้านั้น',
+  'backup.pythonWaits':
+    'ในไฟล์สำรองมี Python ของหน้า Program & Monitor ด้วย แต่หน้านั้นในเครื่องนี้มีโปรแกรมอื่นอยู่แล้ว จึงไม่ได้เปลี่ยนอะไรในหน้านั้น',
+  'backup.openOnBlocks': 'เปิดในหน้าบล็อก',
+  'backup.saveAsFile': 'บันทึกเป็นไฟล์',
+  'backup.savedPart': 'บันทึก “{file}” แล้ว',
+  'backup.notHanded': 'เบราว์เซอร์นี้ส่งโปรแกรมไปหน้าบล็อกไม่ได้ ให้บันทึกเป็นไฟล์ แล้วเปิดไฟล์นั้นในหน้าบล็อก',
+  'blocks.fromBackup': 'จากไฟล์สำรอง: “{name}” เปิดที่นี่ไหม? ถ้ากดเลิกทำ จะได้โปรแกรมที่เปิดอยู่ตอนนี้คืนมา',
+  'blocks.openedFromBackup': 'เปิด “{name}” จากไฟล์สำรองแล้ว',
   // The notice when the browser would not keep the work (D2).
   'keep.notKept': 'เบราว์เซอร์นี้ไม่ได้เก็บ{what}ไว้',
   'keep.why': 'ที่เก็บข้อมูลของเบราว์เซอร์อาจเต็มหรือถูกปิดไว้ หรือนี่เป็นหน้าต่างส่วนตัว',

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { DEFAULT_PROGRAM_SOURCE, type ExampleProgram } from '@/lib/program/examples';
+import { DEFAULT_PROGRAM_SOURCE, isOwnSource, type ExampleProgram } from '@/lib/program/examples';
 import { useHubRunner, type HubRunner } from './useHubRunner';
 
 const SOURCE_STORAGE_KEY = 'matpilot.program.source.v1';
@@ -24,6 +24,12 @@ function save(key: string, value: string | null): void {
   } catch {
     // Storage blocked or full: the value is simply not remembered.
   }
+}
+
+/** The Python kept for the page when it is somebody's own work, for the backup (ADR 0031, D5). */
+export function storedOwnSource(): string | null {
+  const source = readSaved(SOURCE_STORAGE_KEY);
+  return source !== null && isOwnSource(source) ? source : null;
 }
 
 /**

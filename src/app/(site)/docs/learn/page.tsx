@@ -98,11 +98,15 @@ export default function LearnDocs() {
           Everything stays in this browser, and a browser can lose it: a private window forgets it
           when it closes, and a computer that clears its browsing data clears it too.{' '}
           <strong>Back up everything</strong> saves one file with the learners’ stars and programs,
-          your own levels, and the robots, mats and paths made on the other pages. With more than
-          one learner, it asks whether the file is for the one pressed or for everyone.{' '}
-          <strong>Restore from a backup</strong> opens such a file, here or on another computer: it
-          says what the file holds first, then adds what is missing. A learner with the same name
-          keeps the better of each level, and nothing here is deleted.
+          your own levels, the robots, mats and paths made on the other pages, and the programs on
+          the Blocks page and the Program &amp; Monitor page. Settings are not in it, nor your
+          GitHub token or AI key. With more than one learner, it asks whether the file is for the
+          one pressed or for everyone. <strong>Restore from a backup</strong> opens such a file,
+          here or on another computer: it says what the file holds first, then adds what is missing.
+          A learner with the same name keeps the better of each level, and nothing here is deleted.
+          If the Blocks page already has a program of yours, the one in the backup does not replace
+          it: <strong>Open it on the Blocks page</strong> asks there first, and{' '}
+          <strong>Save it as a file</strong> keeps it for later.
         </p>
         <p>
           If the browser will not keep your work, a notice at the bottom of the page says so and
