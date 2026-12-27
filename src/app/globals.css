@@ -3304,6 +3304,128 @@ code {
   overflow-wrap: anywhere;
 }
 
+/*
+ * The note about a name typed on a block (src/lib/blocks/name-note.ts): beside the block, over
+ * everything, or under the box of the window that asks for a name on a phone. A name in it looks
+ * like the name on the block.
+ */
+.name-note {
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.name-note-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.55rem;
+}
+
+.name-note-card[hidden] {
+  display: none;
+}
+
+.name-note[data-where='block'] .name-note-card {
+  position: fixed;
+  z-index: 100001;
+  width: max-content;
+  max-width: min(22rem, calc(100vw - 16px));
+  padding: 0.5rem 0.7rem;
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  border-radius: 0.6rem;
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.25);
+}
+
+.name-note[data-where='block'] .name-note-card[data-tone='bad'] {
+  border-color: var(--warn-border);
+}
+
+/* In the window: as wide as the window already is, with room kept, so that OK stays put. */
+.name-note[data-where='window'] {
+  width: 0;
+  min-width: 100%;
+  min-height: 3.1rem;
+}
+
+.name-note-card[data-tone='hint'] {
+  color: var(--muted);
+}
+
+.name-note-picture {
+  flex: none;
+  width: 1.35rem;
+  height: 1.35rem;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.name-note-card[data-tone='bad'] .name-note-picture {
+  stroke: var(--warn-border);
+}
+
+.name-note-lines {
+  flex: 1 1 0;
+  min-width: 11rem;
+}
+
+.name-note-line {
+  margin: 0;
+}
+
+.name-note-name {
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--neutral-border);
+  border-radius: 999px;
+  background: #fff;
+  color: #111418;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.name-note-use {
+  min-height: 2.75rem;
+  padding: 0.35rem 0.9rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--accent);
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.name-note-use:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* Enter, or OK, on a text no name comes of: the note moves once, to be seen. */
+.name-note-nudge {
+  animation: name-note-nudge 240ms ease-out;
+}
+
+@keyframes name-note-nudge {
+  25% {
+    transform: translateX(-5px);
+  }
+
+  75% {
+    transform: translateX(5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .name-note-nudge {
+    animation: none;
+  }
+}
+
 /* A block's help card on a touch screen (src/lib/blocks/help/sheet.ts, 2026-12-15): a sheet across
    the bottom of a narrow window, or the top when the bottom would cover the block, or a card
    beside the block in a wide window. Its colours are the theme's, so light and dark need no rule
@@ -3430,128 +3552,6 @@ code {
   color: var(--surface);
   box-shadow: 0 6px 24px rgb(0 0 0 / 0.25);
   font-size: 0.9rem;
-}
-
-/*
- * The note about a name typed on a block (src/lib/blocks/name-note.ts): beside the block, over
- * everything, or under the box of the window that asks for a name on a phone. A name in it looks
- * like the name on the block.
- */
-.name-note {
-  color: var(--text);
-  font-size: 0.95rem;
-  font-weight: 400;
-  line-height: 1.5;
-}
-
-.name-note-card {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem 0.55rem;
-}
-
-.name-note-card[hidden] {
-  display: none;
-}
-
-.name-note[data-where='block'] .name-note-card {
-  position: fixed;
-  z-index: 100001;
-  width: max-content;
-  max-width: min(22rem, calc(100vw - 16px));
-  padding: 0.5rem 0.7rem;
-  background: var(--surface);
-  border: 2px solid var(--accent);
-  border-radius: 0.6rem;
-  box-shadow: 0 6px 24px rgb(0 0 0 / 0.25);
-}
-
-.name-note[data-where='block'] .name-note-card[data-tone='bad'] {
-  border-color: var(--warn-border);
-}
-
-/* In the window: as wide as the window already is, with room kept, so that OK stays put. */
-.name-note[data-where='window'] {
-  width: 0;
-  min-width: 100%;
-  min-height: 3.1rem;
-}
-
-.name-note-card[data-tone='hint'] {
-  color: var(--muted);
-}
-
-.name-note-picture {
-  flex: none;
-  width: 1.35rem;
-  height: 1.35rem;
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.name-note-card[data-tone='bad'] .name-note-picture {
-  stroke: var(--warn-border);
-}
-
-.name-note-lines {
-  flex: 1 1 0;
-  min-width: 11rem;
-}
-
-.name-note-line {
-  margin: 0;
-}
-
-.name-note-name {
-  padding: 0.05rem 0.45rem;
-  border: 1px solid var(--neutral-border);
-  border-radius: 999px;
-  background: #fff;
-  color: #111418;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.name-note-use {
-  min-height: 2.75rem;
-  padding: 0.35rem 0.9rem;
-  border: 0;
-  border-radius: 0.5rem;
-  background: var(--accent);
-  color: var(--accent-text);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.name-note-use:focus-visible {
-  outline: 3px solid var(--text);
-  outline-offset: 2px;
-}
-
-/* Enter, or OK, on a text no name comes of: the note moves once, to be seen. */
-.name-note-nudge {
-  animation: name-note-nudge 240ms ease-out;
-}
-
-@keyframes name-note-nudge {
-  25% {
-    transform: translateX(-5px);
-  }
-
-  75% {
-    transform: translateX(5px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .name-note-nudge {
-    animation: none;
-  }
 }
 
 /* The scenes' parts (src/lib/blocks/help/draw.ts), in the theme's colours. */
