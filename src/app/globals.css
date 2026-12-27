@@ -1905,6 +1905,9 @@ code {
 .dialog {
   width: min(34rem, calc(100vw - 2rem));
   max-height: calc(100vh - 2rem);
+  /* 100vh is a phone's window without its address bar: with the bar there, a tall dialog would
+     have its title and its × above the window. */
+  max-height: calc(100dvh - 2rem);
   padding: 0;
   border: 1px solid var(--border);
   border-radius: 0.6rem;
@@ -9272,11 +9275,14 @@ div.injectionDiv {
   }
 }
 
-/* On a phone, text fields at 16 px: iOS zooms into a field written smaller when it is tapped. */
+/* On a phone, text fields at 16 px: iOS zooms into a field written smaller when it is tapped. The
+   Python editor's own size is a rule of one class (src/lib/blocks/python-editor.ts). */
 @media (max-width: 599px) {
   .text-input,
   .select,
-  .mp-toolbox-search {
+  .robot-picker-select,
+  .mp-toolbox-search,
+  .python-editor .cm-editor {
     font-size: 16px;
   }
 }
