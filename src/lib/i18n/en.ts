@@ -211,6 +211,19 @@ export const EN = {
   'blocks.finger.rightThumb': 'right thumb',
   'blocks.finger.leftIndex': 'left index finger',
   'blocks.finger.rightIndex': 'right index finger',
+  // A name typed on a block (src/lib/blocks/name-note.ts): each name in a {slot} looks like a name
+  // on a block, so it has no quotes here. The words are true before the name is given and just after.
+  'names.letters': 'English letters, like {example}',
+  'names.start': 'Start with a letter, like {example}',
+  'names.reserved': 'Python or the hub already uses {name}.',
+  'names.taken': 'This block already has {name}.',
+  'names.use': 'Use {name}',
+  'names.will': 'The name becomes {name}.',
+  'names.willLetters': 'The name becomes {name}. English letters only.',
+  'names.willStart': 'The name becomes {name}. It starts with a letter.',
+  'names.willLong': 'The name becomes {name}. {n} letters at most.',
+  'names.willTaken': '{taken} is taken, so this one is {name}.',
+  'names.still': 'The name is still {name}.',
   // The program's tabs (TabBar.tsx, src/lib/blocks/tabs.ts and editor.ts).
   'tabs.label': 'Tabs of the program',
   'tabs.name': 'Tab name',
