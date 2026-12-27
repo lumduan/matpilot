@@ -821,6 +821,10 @@ tests' `test-connections.ts` reads the library's files from the repository throu
   (`u9363…`, `u9534…`) turns with the motor.
 - **What a motor turns:** an axle locked in a motor, and then any axle locked in a spur gear that
   meshes with a gear on such an axle.
+- **The axle pin (43093) has two different halves**, and the check reads each by itself. Corrected
+  2026-12-27: its file draws the round half on −X (`confric4`) and the axle half on +X
+  (`axleend20`), and until then the code had them the other way round. A part held by such a pin
+  was then taken for one that turns on it, and the note could be wrong.
 
 ### What it says
 

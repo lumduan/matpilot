@@ -11,7 +11,9 @@
  * - A hole inside an angular motor's turning hub (`u9363…`, `u9534…`, ./parts.ts) turns with the
  *   motor.
  * - Axles and pins are known by their numbers; LDraw draws them along their own X axis, centred
- *   on their origin. The axle pin 43093 is its axle on −X and its pin on +X (its file).
+ *   on their origin. The axle pin 43093 is its pin on −X and its axle on +X: its file places
+ *   `confric4`, the round half, along −X and `axleend20`, the cross half, along +X
+ *   (third_party/ldraw/library/parts/43093.dat; connections.test.ts reads it).
  * - Spur gears are known by their number of teeth, and mesh when their centres are 1.25 LDU apart
  *   for each tooth of the two (a 24-tooth gear's radius is 1.5 studs of 20 LDU).
  *
@@ -344,8 +346,8 @@ function shaftsOf(part: string): Shaft[] {
   if (pin) return [{ kind: 'pin', a: [-pin, 0, 0], b: [pin, 0, 0] }];
   if (part === '43093') {
     return [
-      { kind: 'axle', a: [-20, 0, 0], b: [0, 0, 0] },
-      { kind: 'pin', a: [0, 0, 0], b: [20, 0, 0] },
+      { kind: 'pin', a: [-20, 0, 0], b: [0, 0, 0] },
+      { kind: 'axle', a: [0, 0, 0], b: [20, 0, 0] },
     ];
   }
   return [];
