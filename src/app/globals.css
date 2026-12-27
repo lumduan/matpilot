@@ -10550,8 +10550,62 @@ a.video-link:focus-visible {
 }
 
 .learn-optional-note {
-  margin: 0 0 0.6rem;
+  margin: 0;
   font-weight: 600;
+}
+
+/* The note, and the building guide beside it, or under it where there is no room. */
+.learn-optional-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin: 0 0 0.8rem;
+}
+
+/* The claw robot's building guide (src/components/learn/BuildingGuide.tsx): the robot on paper. */
+.learn-guide {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.3rem 0.9rem 0.3rem 0.3rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--accent);
+  border-radius: 0.7rem;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+/* In a level's "Set it up for real": on a line of its own, clear of the mat's download button. */
+.learn-real-mat .learn-guide {
+  display: flex;
+  width: fit-content;
+  margin: 0.5rem 0 0.8rem;
+}
+
+.learn-guide:hover {
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+
+.learn-guide img {
+  width: 5.5rem;
+  height: auto;
+  background: #fff;
+  border-radius: 0.45rem;
+}
+
+.learn-guide strong,
+.learn-guide small {
+  display: block;
+}
+
+.learn-guide strong {
+  color: var(--accent);
+}
+
+.learn-guide small {
+  color: var(--muted);
 }
 
 /* "Who is learning?": one button per learner, the one learning pressed. */

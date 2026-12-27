@@ -58,6 +58,7 @@ import { zoneAt } from '@/lib/learn/scene';
 import { cleanCount, cleaningOf } from '@/lib/learn/tiles';
 import { fromLearnData } from '@/lib/learn/to-blocks';
 import { AskYourOwnAi } from './AskYourOwnAi';
+import { BuildingGuide } from './BuildingGuide';
 import { Stars } from './Stars';
 import { RecordPanel } from './RecordPanel';
 import { NavReport } from '@/components/NavReport';
@@ -2039,6 +2040,8 @@ function RealMat({
         <strong>{words('learn2d.sheet.theRobot')}</strong>{' '}
         {words('learn2d.sheet.end', { text: sheet.robot })}
       </p>
+      {/* The guide builds the claw robot; the robots with one sensor more have a step it lacks. */}
+      {(level.robot ?? 'claw') === 'claw' && <BuildingGuide />}
       <button
         type="button"
         className="button button-small"

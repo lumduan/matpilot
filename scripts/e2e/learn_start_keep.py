@@ -3,7 +3,8 @@
 and the notice for work the browser did not keep (ADR 0031), on the built site, in headless
 Chromium:
 
-- Start opens level 1-1 with nothing played, and unit 0 is marked optional, in English and Thai;
+- Start opens level 1-1 with nothing played, and unit 0 is marked optional, with the claw robot's
+  building guide one press away, in English and Thai;
   after a run on level 1-2, Carry on goes back to it; with unit 1 passed, Carry on goes to 2-1;
 - "Who is learning?": the progress kept before is the first learner's, with the certificate's
   name; Add a learner, switching, Rename, Remove (asked first, greyed with one learner left);
@@ -112,6 +113,9 @@ def start_and_carry_on(page):
     check("level 1-1 is the one marked next", page.eval(f"{T('learn-bubble-moves-1')}.dataset.state") == "current")
     check("unit 0 is marked optional, with its note",
           page.eval(f"!!{T('learn-optional-build')} && {T('learn-optional-note-build')}.textContent.includes('Got the robot?')"))
+    guide = json.loads(page.eval(f"JSON.stringify((() => {{ const a = {T('learn-building-guide')}; return [a.getAttribute('href'), a.target, a.innerText.replace(/\\s+/g, ' '), a.querySelector('img').naturalWidth]; }})())"))
+    check("unit 0 has the building guide, with its picture, in a tab of its own",
+          guide == ["/vendor/learn/claw-bot-build-guide.pdf", "_blank", "Building guide PDF, 49 pages", 288], guide)
     check("unit 0's levels can still be opened", page.eval(f"{T('learn-bubble-build-1')}.getAttribute('href')") == "/learn/build-1")
 
     # A run on level 1-2, not passed: Carry on goes back to it.
@@ -367,6 +371,8 @@ def looks(page):
             check("Thai: the picker and unit 0's note are in Thai",
                   "ใครกำลังเรียนอยู่" in page.eval(f"{T('learners')}.textContent")
                   and "มีหุ่นยนต์แล้วใช่ไหม" in page.eval(f"{T('learn-optional-note-build')}.textContent"))
+            check("Thai: the building guide is named in Thai",
+                  "คู่มือการต่อหุ่น" in page.eval(f"{T('learn-building-guide')}.textContent"))
             check("Thai: the button says เล่นต่อ", page.eval(f"{T('learn-continue')}.textContent.trim()") == "เล่นต่อ")
     page.send("Emulation.setDeviceMetricsOverride", {"width": dp.WIDTH, "height": dp.HEIGHT, "deviceScaleFactor": 1, "mobile": False})
     page.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-color-scheme", "value": "light"}]})
