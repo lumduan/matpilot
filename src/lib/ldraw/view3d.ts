@@ -686,6 +686,11 @@ export interface RunViewSetup {
    */
   readonly partners?: number;
   /**
+   * Where each robot stands at first (MAT frame): the robot, then its partners. The view draws once
+   * as it is made, before the first `show`, and a robot placed nowhere is seen at the mat's corner.
+   */
+  readonly start?: readonly (RobotPose | null)[];
+  /**
    * Where the robot thought it was (ADR 0027, D5): a see-through copy of its outline, which
    * `show` places, and a mark at each place where a line put it right, which `show` reveals as
    * the run reaches it.
@@ -715,6 +720,13 @@ export interface MatOverlay {
   readonly picture: HTMLCanvasElement;
   /** Asked as the view draws: paints the picture again when it must change, and says if it did. */
   readonly repaint?: () => boolean;
+}
+
+/** Where a robot stands, and the way it faces (MAT frame). */
+export interface RobotPose {
+  readonly xMm: number;
+  readonly yMm: number;
+  readonly headingDeg: number;
 }
 
 /** The ghost's colour (where the robot thought it was), and its marks' (a line put it right). */
@@ -1191,6 +1203,14 @@ export async function createRunView(
   const modelGroup = main.model;
   const team = [main];
   for (let i = 0; i < (setup.partners ?? 0); i += 1) team.push(await makeRobot());
+  const stand = (group: InstanceType<typeof THREE.Group>, pose: RobotPose) => {
+    group.position.set(pose.xMm, 0, -pose.yMm);
+    group.rotation.y = (pose.headingDeg * Math.PI) / 180;
+  };
+  team.forEach(({ group }, i) => {
+    const pose = setup.start?.[i];
+    if (pose) stand(group, pose);
+  });
   if (team.length > 1) {
     // A ring on the floor round each robot's middle, in its team colour.
     const o = setup.robot.outline;
@@ -1545,8 +1565,7 @@ export async function createRunView(
             moving.map((part, k) => ({ ...part, angle: partner.parts?.[k] ?? 0 })),
           );
         }
-        other.group.position.set(partner.pose.xMm, 0, -partner.pose.yMm);
-        other.group.rotation.y = (partner.pose.headingDeg * Math.PI) / 180;
+        stand(other.group, partner.pose);
       });
       last = pose;
       if (!setup.whole) {
@@ -1558,8 +1577,7 @@ export async function createRunView(
       } else if (view === 'follow') {
         placeCamera();
       }
-      robot.position.set(pose.xMm, 0, -pose.yMm);
-      robot.rotation.y = (pose.headingDeg * Math.PI) / 180;
+      stand(robot, pose);
       renderer.shadowMap.needsUpdate = true;
       objects?.forEach((at, i) => {
         const group = pushed[i];

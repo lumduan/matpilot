@@ -246,6 +246,7 @@ export function useRunView3d(
         pushable: result.physics?.pushable ?? [],
         ldconfigUrl: LDCONFIG_URL,
         focus: result.frames[0]?.pose ?? { xMm: mat.widthMm / 2, yMm: mat.heightMm / 2 },
+        start: [result, ...partners].map((run) => run.frames[0]?.pose ?? null),
         ...(learn
           ? { colours: learn.colours, props: learn.props, snaps: learn.snaps, whole: true }
           : {}),
