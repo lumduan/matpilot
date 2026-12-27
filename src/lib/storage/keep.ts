@@ -1,7 +1,7 @@
 /**
  * Keeping a child's work in this browser (ADR 0031, D2 and D3). The Blocks page's program, Learn
- * progress and the programs left in its levels, the learners, robots, mats and the Mats page's
- * paths are kept in this browser's storage. A browser may refuse to keep them: its storage is
+ * progress and the programs left in its levels, the learners, robots, mats, the Mats page's
+ * paths and the Program & Monitor page's Python are kept in this browser's storage. A browser may refuse to keep them: its storage is
  * full, it is turned off, or the window is private. Before this, nothing said so and the work was
  * lost when the page closed. Now each place that keeps work tells this watch whether it was kept,
  * and one notice on the page says what was not, and what to do: save it as a file, or open
@@ -14,7 +14,15 @@
 import { askToKeep, type StorageAsker } from './persist';
 
 /** The kinds of work kept in this browser, as the notice names them. */
-export const KEPT_WORK = ['blocks', 'progress', 'robots', 'mats', 'paths', 'clips'] as const;
+export const KEPT_WORK = [
+  'blocks',
+  'progress',
+  'robots',
+  'mats',
+  'paths',
+  'clips',
+  'python',
+] as const;
 export type KeptWork = (typeof KEPT_WORK)[number];
 
 export interface KeepEnv {

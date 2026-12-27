@@ -157,6 +157,9 @@ computer with the file lost it.
   lesson clips. A drive recorded with a controller is kept only in a made level, which the backup
   already holds. `src/hooks/backupWork.test.ts` lists every key the site keeps in the browser, and
   fails on a new one until it is said whether the backup holds it.
+- **D2's notice on the Program & Monitor page too:** that page still wrote its Python with an empty
+  `catch`. It now tells the same watch (`python` in `keep.ts`) and shows the same notice, which says
+  to copy the Python into a file, as that page has no Save.
 
 ## Not done, for later
 

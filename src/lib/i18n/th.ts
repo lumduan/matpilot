@@ -3018,6 +3018,8 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'keep.what.mats': 'สนามของคุณ',
   'keep.what.paths': 'เส้นทางบนสนาม',
   'keep.what.clips': 'คลิปบทเรียน',
+  'keep.what.python': 'โปรแกรม Python ของคุณ',
+  'keep.doCopy': 'คัดลอก Python ไปวางเก็บในไฟล์ของคุณเอง งานจะได้ไม่หายตอนปิดหน้านี้',
 
   // --- Debug on the real hub (ADR 0036): the Blocks page's Debug button and its bar ---------
   'debug.button': 'ดีบัก',
