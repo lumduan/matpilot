@@ -723,7 +723,7 @@ export const EN = {
   'hub.error.details': 'Technical details',
   'hub.error.noApi.title': 'Web Bluetooth is not available',
   'hub.error.noApi':
-    'This browser does not provide Web Bluetooth. See the compatibility checks above.',
+    'This browser cannot connect to a hub with Bluetooth. Use Chrome or Edge on Windows, macOS, ChromeOS or Android. Without a hub, you can still learn, build programs and run them on a mat here.',
   'hub.error.noBluetooth.title': 'Bluetooth is not available',
   'hub.error.noBluetooth':
     'The browser could not use a Bluetooth adapter. Check that Bluetooth is turned on and that the browser is allowed to use it.',
