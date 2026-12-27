@@ -6,6 +6,9 @@
  * Safari keeps no Blob in a private window ("Blobs are not supported in private browsing yet",
  * https://github.com/WebKit/WebKit/blob/50c57dd6cd0774563449fed4a0b8dd603a2c2109/Source/WebCore/bindings/js/SerializedScriptValue.cpp#L4733),
  * so no mat could be added there, not even the example. The same files are then kept as bytes.
+ * Which it is must be asked first (`keepsBlobs`): a Blob refused in a transaction that also writes
+ * something else leaves that transaction open for good, even when aborted, and every later one
+ * waits behind it (tried in WebKit 27.2 on Linux, Playwright's build, 2026-12-27).
  */
 import { matData, readMat, type Mat } from './mat';
 
@@ -77,32 +80,46 @@ export async function listMats(): Promise<Mat[]> {
   return (all as unknown[]).map(readMat).filter((mat): mat is Mat => mat !== null);
 }
 
-async function putMat(mat: Mat, files: MatFiles | MatFileBytes | null): Promise<void> {
-  const db = await database();
-  const transaction = db.transaction([MATS, FILES], 'readwrite');
-  transaction.objectStore(MATS).put(matData(mat));
-  if (files) transaction.objectStore(FILES).put(files, mat.id);
-  await finish(transaction);
+let blobsKept: Promise<boolean> | null = null;
+
+/** Whether this browser keeps a Blob: a tiny one, alone in a transaction that is always undone. */
+function keepsBlobs(db: IDBDatabase): Promise<boolean> {
+  blobsKept ??= new Promise((resolve) => {
+    let kept = false;
+    const transaction = db.transaction(FILES, 'readwrite');
+    transaction.onabort = () => resolve(kept);
+    const request = transaction.objectStore(FILES).put(new Blob(['?']), 'keeps-blobs');
+    request.onsuccess = () => {
+      kept = true;
+      transaction.abort();
+    };
+    request.onerror = () => transaction.abort();
+  });
+  return blobsKept;
+}
+
+async function asBytes({ source, picture }: MatFiles): Promise<MatFileBytes> {
+  return {
+    source: await source.arrayBuffer(),
+    sourceType: source.type,
+    picture: await picture.arrayBuffer(),
+    pictureType: picture.type,
+  };
 }
 
 /** Saves a mat's description, and its files when given. */
 export async function saveMat(mat: Mat, files?: MatFiles): Promise<void> {
-  if (!files) return putMat(mat, null);
-  const { source, picture } = files;
-  try {
-    await putMat(mat, { source, picture });
-  } catch (reason) {
-    // Read before the next transaction opens: one left waiting closes by itself.
-    const bytes: MatFileBytes = {
-      source: await source.arrayBuffer(),
-      sourceType: source.type,
-      picture: await picture.arrayBuffer(),
-      pictureType: picture.type,
-    };
-    await putMat(mat, bytes).catch(() => {
-      throw reason;
-    });
-  }
+  const db = await database();
+  // Made ready before the transaction opens: one left waiting closes by itself.
+  const kept =
+    files &&
+    ((await keepsBlobs(db))
+      ? { source: files.source, picture: files.picture }
+      : await asBytes(files));
+  const transaction = db.transaction([MATS, FILES], 'readwrite');
+  transaction.objectStore(MATS).put(matData(mat));
+  if (kept) transaction.objectStore(FILES).put(kept, mat.id);
+  await finish(transaction);
 }
 
 const blobOf = (value: unknown, type: unknown): Blob | null => {

@@ -17,45 +17,74 @@ const MAT: Mat = {
 
 type Refuses = (value: unknown) => boolean;
 
+interface FakeRequest {
+  result?: unknown;
+  onsuccess: (() => void) | null;
+  onerror: (() => void) | null;
+}
+
 /**
- * As much of IndexedDB as the store uses, in memory. A value it refuses aborts the whole
- * transaction, as Safari does with a Blob in a private window.
+ * As much of IndexedDB as the store uses, in memory. A value it refuses is met as WebKit 27.2 does
+ * with a Blob in a private window: alone in its transaction it gives an error, and the transaction
+ * ends when aborted; beside another write the transaction never ends, and nothing after it runs.
  */
 function fakeIndexedDb(refuses: Refuses) {
   const stores = new Map<string, Map<string, unknown>>();
   const later = (run: () => void) => void setTimeout(run, 0);
+  let stuck = false;
   const db = {
     objectStoreNames: { contains: (name: string) => stores.has(name) },
     createObjectStore: (name: string) => void stores.set(name, new Map()),
     transaction: () => {
       const writes: (() => void)[] = [];
-      let failed = false;
+      let ended = false;
+      let refused = false;
       const transaction = {
         error: null as Error | null,
         oncomplete: null as (() => void) | null,
         onerror: null as (() => void) | null,
         onabort: null as (() => void) | null,
+        abort: () => {
+          if (ended || stuck) return;
+          ended = true;
+          later(() => transaction.onabort?.());
+        },
         objectStore: (name: string) => ({
           put: (value: unknown, key?: string) => {
-            if (refuses(value)) failed = true;
+            const request: FakeRequest = { onsuccess: null, onerror: null };
+            const alone = writes.length === 0;
             writes.push(() => stores.get(name)?.set(key ?? (value as { id: string }).id, value));
+            const no = refuses(value);
+            refused ||= no;
+            later(() => {
+              if (stuck) return;
+              if (no && !alone) stuck = true;
+              if (!no) return request.onsuccess?.();
+              transaction.error = new Error('Error preparing Blob/File data');
+              request.onerror?.();
+              transaction.onerror?.();
+            });
+            return request;
           },
           get: (key: string) => {
-            const request = { result: stores.get(name)?.get(key), onsuccess: () => undefined };
-            later(() => request.onsuccess());
+            const request: FakeRequest = {
+              result: stores.get(name)?.get(key),
+              onsuccess: null,
+              onerror: null,
+            };
+            later(() => request.onsuccess?.());
             return request;
           },
         }),
       };
-      later(() => {
-        if (failed) {
-          transaction.error = new Error('Error preparing Blob/File data');
-          transaction.onabort?.();
-          return;
-        }
-        for (const write of writes) write();
-        transaction.oncomplete?.();
-      });
+      later(() =>
+        later(() => {
+          if (ended || stuck || refused) return;
+          ended = true;
+          for (const write of writes) write();
+          transaction.oncomplete?.();
+        }),
+      );
       return transaction;
     },
   };
@@ -77,6 +106,7 @@ function fakeIndexedDb(refuses: Refuses) {
 }
 
 const holdsBlob: Refuses = (value) =>
+  value instanceof Blob ||
   Object.values(value as Record<string, unknown>).some((each) => each instanceof Blob);
 
 async function storeWith(refuses: Refuses) {
@@ -103,6 +133,12 @@ describe('the mats kept in this browser', () => {
     expect(await matFiles('m-1')).toEqual(FILES);
   });
 
+  it('leaves nothing behind from asking whether the browser keeps files', async () => {
+    const { fake, saveMat } = await storeWith(() => false);
+    await saveMat(MAT, FILES);
+    expect([...fake.stores.get('mat-files')!.keys()]).toEqual(['m-1']);
+  });
+
   it('keeps them as bytes in a private Safari window, and gives the same files back', async () => {
     const { fake, saveMat, matFiles } = await storeWith(holdsBlob);
     await saveMat(MAT, FILES);
@@ -111,6 +147,8 @@ describe('the mats kept in this browser', () => {
     const files = await matFiles('m-1');
     expect([files?.source.type, await files?.source.text()]).toEqual(['application/pdf', 'a pdf']);
     expect([files?.picture.type, await files?.picture.text()]).toEqual(['image/png', 'a picture']);
+    await saveMat({ ...MAT, name: 'Town again' });
+    expect(fake.stores.get('mats')?.get('m-1')).toMatchObject({ name: 'Town again' });
   });
 
   it('still says why when the browser keeps nothing at all', async () => {
