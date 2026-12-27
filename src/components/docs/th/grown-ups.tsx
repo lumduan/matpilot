@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/grown-ups/page.tsx 35e6075586a2
+// from: src/app/(site)/docs/grown-ups/page.tsx 9643df9ba6b3
 
 import Link from 'next/link';
 import { PROJECT_NAME } from '@/lib/project';
@@ -46,6 +46,10 @@ export default function GrownUpsDocsTh() {
         <p>
           ที่ matpilot.org ไฟล์ของเว็บส่งผ่าน Cloudflare ซึ่งเหมือนผู้ให้บริการเว็บทุกเจ้า คือจะเห็นที่อยู่ IP
           ของอุปกรณ์ตอนดาวน์โหลดหน้าเว็บ {PROJECT_NAME} ไม่ได้ใส่ระบบวิเคราะห์หรือติดตามผู้ใช้ใด ๆ
+        </p>
+        <p>
+          ถ้าต้องการให้ผู้ปกครองหรือโรงเรียนดู หน้า<Link href="/docs/privacy">ความเป็นส่วนตัว</Link>{' '}
+          รวมทั้งหมดนี้ไว้ในหน้าเดียว พร้อมวิธีลบ
         </p>
       </section>
 

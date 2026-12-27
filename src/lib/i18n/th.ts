@@ -2475,6 +2475,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
     'LEGO® เป็นเครื่องหมายการค้าของกลุ่มบริษัท LEGO Group ซึ่งไม่ได้สนับสนุน อนุญาต หรือรับรองเว็บไซต์นี้ SPIKE, MINDSTORMS, Technic และ BrickLink เป็นเครื่องหมายการค้าของ LEGO Group ส่วน Xbox เป็นเครื่องหมายการค้าของ Microsoft Corporation และ WRO เป็นเครื่องหมายการค้าของ World Robot Olympiad Association ชื่ออื่น ๆ เช่น GitHub, Claude, OpenAI, DeepSeek, Chrome และ Edge เป็นของเจ้าของแต่ละราย และใช้เพียงเพื่อบอกว่า MatPilot ทำงานร่วมกับอะไรได้บ้าง MatPilot เป็นโครงการอิสระ ไม่มีส่วนเกี่ยวข้อง ไม่ได้รับการสนับสนุน และไม่ได้รับการรับรองจากองค์กรใดในบรรดาองค์กรเหล่านี้ หรือจากโครงการ Pybricks',
   'footer.about':
     '{name} เป็นซอฟต์แวร์โอเพนซอร์ส เผยแพร่ภายใต้สัญญาอนุญาต MIT License ทำงานในเบราว์เซอร์ของคุณ ไม่มีบัญชีผู้ใช้ ไม่มีคุกกี้ของตัวเอง และไม่มีระบบเก็บสถิติ งานของคุณไม่ถูกส่งไปที่ไหนเลย ยกเว้นไปที่ GitHub เมื่อคุณบันทึกหรือเปิดงานจากที่นั่น และไปที่บริษัท AI ที่ผู้ใหญ่เลือกไว้ เมื่อคุณถามผู้ช่วย AI สัญญาอนุญาตของซอฟต์แวร์ที่ MatPilot ใช้อยู่ใน {notice}',
+  'footer.privacy': 'ความเป็นส่วนตัว: อะไรอยู่ในเครื่องนี้ และอะไรออกไป',
 
   // --- Ask your own AI (2026-12-24): a ready-made text to copy to an AI app of one's own ---------
   // In the text (`askAi.p.*`) the learner speaks: เรา is the learner, คุณ the AI.
@@ -2956,6 +2957,8 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'docs.page.grownUps.title': 'สำหรับผู้ใหญ่',
   'docs.page.grownUps.about':
     'การบันทึกบน GitHub ผู้ช่วย AI การใช้งานโดยไม่มีอินเทอร์เน็ต และการตรวจคอมพิวเตอร์',
+  'docs.page.privacy.title': 'ความเป็นส่วนตัว',
+  'docs.page.privacy.about': 'อะไรอยู่ในเบราว์เซอร์นี้ อะไรออกจากเครื่องและเมื่อไร และลบอย่างไร',
   'docs.page.credits.title': 'เครดิต',
   'docs.page.credits.about':
     'Pybricks, LDraw, BrickLink Studio และผลงานอื่น ๆ ที่ MatPilot สร้างต่อยอดขึ้นมา',

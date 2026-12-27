@@ -6649,6 +6649,105 @@ dialog.blocklyDialog {
   text-decoration: none;
 }
 
+/*
+ * The Privacy page's drawing (src/components/docs/PrivacyPicture.tsx): a computer with what it keeps
+ * on its screen, and beside it, or under it on a phone, what a press sends out.
+ */
+.privacy-picture {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1.25rem;
+  margin: 1.5rem 0;
+}
+
+.privacy-picture ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.privacy-picture .doc-icon {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.privacy-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+  font-weight: 700;
+}
+
+/* The screen, and the keyboard's edge under it. */
+.privacy-stays {
+  margin: 0 0.75rem;
+  padding: 1rem;
+  background: var(--ok-bg);
+  color: var(--ok-text);
+  border: 2px solid var(--ok-border);
+  border-radius: 0.7rem 0.7rem 0 0;
+}
+
+.privacy-stays .doc-icon {
+  color: inherit;
+}
+
+.privacy-stays ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.6rem 1rem;
+}
+
+.privacy-stays li,
+.privacy-to,
+.privacy-hub {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  line-height: 1.4;
+}
+
+.privacy-hub {
+  margin: 0;
+  padding: 0.75rem 1.75rem 0;
+  border-top: 0.6rem solid var(--ok-border);
+  border-radius: 0.3rem;
+}
+
+.privacy-leaves {
+  padding: 1rem;
+  background: var(--surface);
+  border: 2px dashed var(--neutral-border);
+  border-radius: 0.7rem;
+}
+
+/* One set of columns for the three rows, so that their arrows and pictures line up. */
+.privacy-leaves ul {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  gap: 0.9rem 0.6rem;
+}
+
+.privacy-leaves li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+}
+
+.privacy-press {
+  justify-self: start;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--neutral-border);
+  border-radius: 0.4rem;
+  font-weight: 600;
+}
+
+.privacy-arrow {
+  color: var(--muted);
+}
+
 /* The Docs: their menu beside the page, above it on a phone. */
 .docs {
   display: grid;
