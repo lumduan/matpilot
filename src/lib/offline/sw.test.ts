@@ -105,12 +105,21 @@ async function start(list: OfflineList, caches: PretendCaches, server: Server) {
   const listeners = new Map<string, Listener>();
   const posted: { state: string }[] = [];
   let skipped = false;
+  let events = 0;
   vi.stubGlobal('self', {
     location: new URL(`${ORIGIN}/sw.js`),
     skipWaiting: async () => void (skipped = true),
     clients: {
       claim: async () => undefined,
-      matchAll: async () => [{ postMessage: (message: { state: string }) => posted.push(message) }],
+      // Found a moment later; and what is sent once every event is over is lost, as in Firefox.
+      matchAll: async () => {
+        await new Promise((found) => setTimeout(found, 0));
+        return [
+          {
+            postMessage: (message: { state: string }) => void (events > 0 && posted.push(message)),
+          },
+        ];
+      },
     },
     addEventListener: (type: string, listener: Listener) => listeners.set(type, listener),
   });
@@ -124,8 +133,11 @@ async function start(list: OfflineList, caches: PretendCaches, server: Server) {
   /** Sends an event and waits for all it waits for. */
   const send = async (type: string, event: object = {}) => {
     const waits: Promise<unknown>[] = [];
+    events += 1;
     listeners.get(type)!({ ...event, waitUntil: (p: Promise<unknown>) => waits.push(p) });
-    return Promise.allSettled(waits);
+    const results = await Promise.allSettled(waits);
+    events -= 1;
+    return results;
   };
   return {
     posted,
@@ -213,6 +225,22 @@ describe('the copy a device asked for', () => {
     for (const path of ['/lessons/u01-moves.en.mp4', LIST_PATH, '/sw.js']) {
       expect(await worker.ask(path, 'no-cors'), path).toBeNull();
     }
+  });
+
+  it('tells the page that it is ready before the event that saved it is over', async () => {
+    const list = await listOf(SITE);
+    const worker = await start(list, new PretendCaches(), new Server(SITE, list));
+    await worker.keep();
+    expect(worker.posted.at(-1)?.state).toBe('ready');
+  });
+
+  it('tells the page when saving it stopped', async () => {
+    const list = await listOf(SITE);
+    const server = new Server(SITE, list);
+    server.offline = true;
+    const worker = await start(list, new PretendCaches(), server);
+    await worker.keep();
+    expect(worker.posted.at(-1)?.state).toBe('stopped');
   });
 });
 

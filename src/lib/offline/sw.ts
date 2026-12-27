@@ -287,7 +287,9 @@ function save(): Promise<'done' | 'paused'> {
       throw error;
     } finally {
       saving = null;
-      void broadcast();
+      // Waited for: Firefox drops what is sent once the event is over, and the page then stayed at
+      // "3,520 of 3,520 files" and never said that the copy is ready (seen 2026-12-27, Firefox 159).
+      await broadcast().catch(() => undefined);
     }
   })();
   return saving;
