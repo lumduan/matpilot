@@ -445,6 +445,8 @@ def programs_in_the_backup(page):
             page.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-color-scheme", "value": scheme}]})
             page.send("Emulation.setDeviceMetricsOverride", {"width": width, "height": height, "deviceScaleFactor": 1, "mobile": width < 600})
             open_map(page)
+            if width < 600:  # On a phone the files' buttons and the backup's words are under one line.
+                click(page, T("learn-files-open"))
             page.set_file("backup-input", file)
             page.until(f"!!{T('backup-summary')}", timeout=60)
             page.eval(f"{T('learn-backup')}.scrollIntoView({{ block: 'start' }})")
