@@ -4,6 +4,7 @@ headless Chromium that says it is Chrome on Android, 390x844, touch, in Thai:
 
 - the pages' menu closes when a page is chosen in it, and nothing covers the new page;
 - the home page has one line for parents, with its link to For grown-ups;
+- a tap a little beside a small button still presses it, and never one meant for its neighbour;
 - on the Learn map Start, and once a level was run Carry on, is right under the title;
 - in Learn level 1-1 a swipe up that starts on the 3D view scrolls the page, one that starts
   sideways turns the view, and two fingers zoom it;
@@ -175,6 +176,40 @@ def parents(page):
     tap(page, link)
     page.until("location.pathname === '/docs/grown-ups'", 30)
     check("its link opens For grown-ups", True)
+
+
+# For each small button in view that a tap reaches: its name, over how many px up and down around its
+# middle a tap still presses it, and whether its own four sides are its own.
+TAPS = """(() => [...document.querySelectorAll('.studio-bar a, .studio-bar button, .studio-bar summary, '
+      + 'main .button-small, main .icon-button, main .link-button')]
+    .filter((e) => { const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && e.checkVisibility(); })
+    .flatMap((e) => {
+      e.scrollIntoView({ block: 'center' });
+      const r = e.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+      const mine = (a, b) => { const at = document.elementFromPoint(a, b); return !!at && (at === e || e.contains(at)); };
+      if (!mine(x, y)) return [];
+      let tall = 0;
+      for (let d = -22; d <= 22; d += 1) tall += mine(x, y + d);
+      return [[e.dataset.testid || e.textContent.trim().slice(0, 20), tall,
+               mine(r.x + 2, y) && mine(r.right - 2, y) && mine(x, r.y + 2) && mine(x, r.bottom - 2)]];
+    }))()"""
+
+
+def taps(page):
+    """A small button takes a tap a little beside it (`--finger` in globals.css), and never a tap
+    meant for its neighbour."""
+    for path in ("/", "/learn", "/learn/moves-1"):
+        page.go(f"{BASE}{path}")
+        page.until("!document.documentElement.hasAttribute('data-words-wait')", 30)
+        # The help card's one-time tip lies over the bottom of a phone page for a few seconds.
+        page.eval("localStorage.setItem('matpilot.blockHelp.touchHint.v1', '1')")
+        page.go(f"{BASE}{path}")
+        page.wait(4.0)
+        seen = page.eval(TAPS)
+        low = [t for t in seen if t[1] < 36 or not t[2]]
+        check(f"{path}: a tap counts over 36 px or more on each of {len(seen)} small buttons, and is its own",
+              len(seen) >= 5 and not low and page.eval(WIDER) == [], low[:6] or page.eval(WIDER))
+    page.eval("localStorage.clear()")
 
 
 def learn_map(page):
@@ -485,7 +520,7 @@ def main():
     try:
         page = dp.open_page(port)
         errors = []
-        for part in (menu, parents, learn_map, level, failed, column, recording, learning, wide):
+        for part in (menu, parents, taps, learn_map, level, failed, column, recording, learning, wide):
             # A fresh tab for each: after long touches headless Chromium sometimes drops the next.
             phone(page)
             try:
