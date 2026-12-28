@@ -224,6 +224,9 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'code.fromBlocks': 'Python ที่ได้จากบล็อก',
   'code.fromYourBlocks': 'Python ที่ได้จากบล็อกของคุณ',
   'code.file': 'Python: {name}',
+  // Above the Python, before a list like "block1 = ยกแขน", and an input's place in it.
+  'code.yourNames': 'ชื่อที่คุณตั้ง:',
+  'code.nameIn': '{name} ใน {block}',
   'code.files': 'ไฟล์ Python',
   'code.closePanel': 'ปิดแผง Python',
   'code.editHelp':

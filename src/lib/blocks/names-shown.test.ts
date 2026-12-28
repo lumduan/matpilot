@@ -11,7 +11,7 @@ import { readTabPython, pythonForEditing } from './from-python/tab';
 import { FUNCTION_BLOCKS } from './functions';
 import { generateTabs, type GeneratedProgram } from './generator';
 import { LIST_BLOCKS, LIST_VARIABLE_TYPE } from './names';
-import { differentNames, shownName } from './names-shown';
+import { differentNames, hiddenNames, shownName } from './names-shown';
 import { loadWorkspace, registerBlocks } from './register';
 import { SHARED_BLOCKS, SHARED_VARIABLE_TYPE } from './shared';
 import { disposeOpened, num, openProgram, type State, type TabSpec } from './test-programs';
@@ -306,5 +306,29 @@ describe('the Python, which stays as it was', () => {
       my_score = 8
       "
     `);
+  });
+});
+
+describe('the names above the Python', () => {
+  it('has the ones nobody could tell from it, and each input with its block', () => {
+    const names = new Map([
+      ['_E0_B8_A3', 'ร'],
+      ['my_speed', 'my speed'],
+      ['setup.score', 'score'],
+      ['setup.for2', 'for'],
+      ['go', 'go'],
+      ['_quiet', '_quiet'],
+      ['Dance', 'Dance!'],
+      ['block1', 'ยกแขน'],
+      ['x in block1', 'ความเร็ว'],
+      ['far_away in block1', 'far away'],
+    ]);
+    expect(hiddenNames(names)).toEqual([
+      { python: '_E0_B8_A3', block: null, own: 'ร' },
+      { python: 'for2', block: null, own: 'for' },
+      { python: 'block1', block: null, own: 'ยกแขน' },
+      { python: 'x', block: 'block1', own: 'ความเร็ว' },
+    ]);
+    expect(hiddenNames(undefined)).toEqual([]);
   });
 });

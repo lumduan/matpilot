@@ -255,6 +255,9 @@ export const EN = {
   'code.fromBlocks': 'Python made from the blocks',
   'code.fromYourBlocks': 'Python made from your blocks',
   'code.file': 'Python: {name}',
+  // Above the Python, before a list like "block1 = ยกแขน", and an input's place in it.
+  'code.yourNames': 'Your names here:',
+  'code.nameIn': '{name} in {block}',
   'code.files': 'Python files',
   'code.closePanel': 'Close the Python panel',
   'code.editHelp':
