@@ -3169,6 +3169,7 @@ export const EN = {
   'check.seconds': '{n} s',
   'check.robotIn': 'The robot stopped in the {zone}.',
   'check.robotFrom': 'The robot stopped {far} from the {zone}.',
+  'check.middleFrom': 'The robot’s middle, between its wheels, stopped {far} from the {zone}.',
   'check.robotInside': 'The whole robot is inside the {zone}.',
   'check.robotOutside': 'Part of the robot is outside the {zone}.',
   'check.droveOver': 'The robot drove over the {zone}.',

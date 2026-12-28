@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { readLdraw } from '@/lib/ldraw/model';
 import { LDCONFIG_URL, packModel } from '@/lib/ldraw/pack';
 import type { BoxTable } from '@/lib/ldraw/parts';
@@ -328,5 +328,11 @@ export function useRunView3d(
     }
   }, [time, result, state, partners, trace, visited, stepping]);
 
-  return { canvasRef, state };
+  /** Where the robot is in the view at `time` (../lib/ldraw/sign-side.ts); `null` before it is drawn. */
+  const robotBox = useCallback(() => {
+    const pose = result && poseAt(result.frames, time);
+    return (pose && viewRef.current?.robotBox(pose)) ?? null;
+  }, [result, time]);
+
+  return { canvasRef, state, robotBox };
 }

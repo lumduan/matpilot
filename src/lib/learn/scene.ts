@@ -33,6 +33,19 @@ export const ROAD_RGB: readonly [number, number, number] = [24, 24, 27];
 export const GRID_RGB: readonly [number, number, number] = [222, 225, 221];
 export const GRID_MM = 100;
 
+/** How the grid is drawn: its lines' width, mm, and colour. */
+export interface GridLine {
+  readonly widthMm: number;
+  readonly rgb: readonly [number, number, number];
+}
+/** On the mat, and so what the robot's sensors read: a hair line. */
+const GRID_LINE: GridLine = { widthMm: 1, rgb: GRID_RGB };
+/**
+ * In the 3D view, where a hair line on a mat over a metre wide is lost: a child counts its squares
+ * (level 1-1's first hint). Only for the eye, never for the robot's sensors.
+ */
+export const GRID_LINE_SEEN: GridLine = { widthMm: 3, rgb: [198, 205, 212] };
+
 /**
  * `goal`: a place to reach or to deliver to. `keep-out`: the robot must not drive over it.
  * `start`: where the robot starts. `plain`: only a colour on the mat.
@@ -226,7 +239,12 @@ const NONE: ReadonlySet<string> = new Set();
  * are not drawn: they stand on the mat. The zones whose ids are in `faded` are drawn faded
  * (`fadedRgb`): only for the eye, never for the robot's sensors.
  */
-export function scenePixels(scene: Scene, perMm = 1, faded: ReadonlySet<string> = NONE): MatPixels {
+export function scenePixels(
+  scene: Scene,
+  perMm = 1,
+  faded: ReadonlySet<string> = NONE,
+  grid: GridLine = GRID_LINE,
+): MatPixels {
   const width = Math.max(1, Math.round(scene.widthMm * perMm));
   const height = Math.max(1, Math.round(scene.heightMm * perMm));
   const data = new Uint8ClampedArray(width * height * 4);
@@ -248,14 +266,15 @@ export function scenePixels(scene: Scene, perMm = 1, faded: ReadonlySet<string> 
     r1: Math.min(height - 1, Math.floor((scene.heightMm - y0) * perMm - 0.5)),
   });
   if (scene.grid) {
+    const half = grid.widthMm / 2;
     for (let mm = GRID_MM; mm < Math.max(scene.widthMm, scene.heightMm); mm += GRID_MM) {
-      const across = span(mm - 0.5, mm + 0.5, 0, scene.heightMm);
+      const across = span(mm - half, mm + half, 0, scene.heightMm);
       for (let row = across.r0; row <= across.r1; row += 1) {
-        for (let col = across.c0; col <= across.c1; col += 1) paint(col, row, GRID_RGB);
+        for (let col = across.c0; col <= across.c1; col += 1) paint(col, row, grid.rgb);
       }
-      const along = span(0, scene.widthMm, mm - 0.5, mm + 0.5);
+      const along = span(0, scene.widthMm, mm - half, mm + half);
       for (let row = along.r0; row <= along.r1; row += 1) {
-        for (let col = along.c0; col <= along.c1; col += 1) paint(col, row, GRID_RGB);
+        for (let col = along.c0; col <= along.c1; col += 1) paint(col, row, grid.rgb);
       }
     }
   }

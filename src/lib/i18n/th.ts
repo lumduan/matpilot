@@ -2924,6 +2924,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'check.seconds': '{n} วินาที',
   'check.robotIn': 'หุ่นหยุดใน{zone}',
   'check.robotFrom': 'หุ่นหยุดห่างจาก{zone} {far}',
+  'check.middleFrom': 'กลางตัวหุ่น ตรงระหว่างล้อ หยุดห่างจาก{zone} {far}',
   'check.robotInside': 'หุ่นอยู่ใน{zone}ทั้งคัน',
   'check.robotOutside': 'หุ่นบางส่วนยังอยู่นอก{zone}',
   'check.droveOver': 'หุ่นขับทับ{zone}',

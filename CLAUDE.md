@@ -291,8 +291,9 @@ entry in [NOTICE](NOTICE).
     on a mat, ADR 0020 step 13b, through `useRunView3d`), and where a run's camera may go
     (`run-camera.ts`, the maintainer's ask of 2026-12-11: the middle of the view stays on the mat,
     the camera above it, neither too near nor too far; pressing a Learn level's chosen view
-    again puts it back; `scripts/e2e/learn_camera.py`) and the Robots dialog's (`model-camera.ts`,
-    asked for the same day: the middle of the view stays inside the model's box, neither too near
+    again puts it back; `scripts/e2e/learn_camera.py`), where a sign over that view goes so that it
+    does not cover the robot (`sign-side.ts`; `scripts/e2e/learn_near_miss.py`), and the Robots
+    dialog's camera (`model-camera.ts`, asked for the same day: the middle of the view stays inside the model's box, neither too near
     nor too far, all the way round, the underside too; "Put the view back";
     `scripts/e2e/robots_camera.py`). In a run's 3D view the drive wheels turn as their motors did
     (the maintainer's ask of 2026-12-24, ADR 0020, "The wheels turn as the robot drives"): the

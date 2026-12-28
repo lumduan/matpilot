@@ -20,6 +20,7 @@ import type { BoxTable } from '@/lib/ldraw/parts';
 import { visitFades, visitsOf } from '@/lib/learn/check';
 import type { Level } from '@/lib/learn/level';
 import { levelMat } from '@/lib/learn/run-input';
+import { GRID_LINE_SEEN } from '@/lib/learn/scene';
 import { sceneCanvas } from '@/lib/learn/scene-picture';
 import { passLook, passTrial, type PassRun } from '@/lib/learn/watch';
 import type { RobotProfile } from '@/lib/robots/profile';
@@ -295,7 +296,7 @@ function PassView({
   useEffect(() => {
     let live = true;
     let made: ImageBitmap | null = null;
-    createImageBitmap(sceneCanvas(trial.scene, 1)).then(
+    createImageBitmap(sceneCanvas(trial.scene, 1, undefined, GRID_LINE_SEEN)).then(
       (bitmap) => {
         if (!live) {
           bitmap.close();
