@@ -14,12 +14,15 @@ check. The exit status is 1 when a check failed twice.
 Every other `*.py` here is in CHECKS, or in LEFT_OUT with the reason: a new one that is in neither
 stops the run at once.
 
+The browser they get finds no site but the one served here, so no check can reach another one.
+
 It needs what the checks need (README.md): Python 3.10+, websocket-client, Pillow, and Chromium or
 Chrome (the CHROME environment variable, or on the PATH). It imports nothing but Python's own.
 """
 import argparse
 import os
 import re
+import shlex
 import shutil
 import socket
 import subprocess
@@ -116,12 +119,27 @@ def serve(out):
     raise SystemExit(f"The site in {out} was not served on port {port}.")
 
 
-def once(name, out, base, folder):
+def browser_that_stays_here(folder):
+    """A command that starts the browser with every name unknown to it, so that no check can reach
+    another site, whatever it presses (as docs_pictures.stay_here, for the checks that ask for it)."""
+    browser = os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome")
+    if not browser:
+        sys.exit("Chromium or Chrome is needed: set CHROME.")
+    path = os.path.join(folder, "browser")
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write("#!/bin/sh\n"
+                     f"exec {shlex.quote(browser)} \"$@\" --host-resolver-rules='MAP * ~NOTFOUND , EXCLUDE 127.0.0.1 , EXCLUDE localhost'\n")
+    os.chmod(path, 0o755)
+    return path
+
+
+def once(name, out, base, browser, folder):
     """One run of a check: (passed, seconds, its count of checks), its words in folder/output.txt."""
     os.makedirs(folder, exist_ok=True)
     limit = max(SHORTEST_LIMIT, 3 * CHECKS.get(name, 0))
     env = {
         **os.environ,
+        "CHROME": browser,
         "E2E_PORT": str(free_port()),
         "E2E_SITE_PORT": str(free_port()),
         "E2E_SHOTS": folder,
@@ -199,20 +217,20 @@ def main():
     out = os.path.abspath(options.out)
     if not os.path.isfile(os.path.join(out, "index.html")):
         sys.exit(f"{out} is not a built site: run `docker compose run --rm dev pnpm build` first.")
-    if not (os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome")):
-        sys.exit("Chromium or Chrome is needed: set CHROME.")
     results = os.path.abspath(options.results or tempfile.mkdtemp(prefix="matpilot-e2e-"))
+    os.makedirs(results, exist_ok=True)
+    browser = browser_that_stays_here(results)
     print(f"{len(names)} checks; what they say and their pictures: {results}", flush=True)
 
     server, base = serve(out)
     rows = []
     try:
         for name in names:
-            passed, seconds, checks = once(name, out, base, os.path.join(results, name))
+            passed, seconds, checks = once(name, out, base, browser, os.path.join(results, name))
             result = "passed"
             if not passed:
                 print(f"\n{name}: not passed, once more. It said:\n{tail(os.path.join(results, name))}\n", flush=True)
-                passed, seconds, checks = once(name, out, base, os.path.join(results, f"{name}-again"))
+                passed, seconds, checks = once(name, out, base, browser, os.path.join(results, f"{name}-again"))
                 result = "passed at the second try" if passed else "FAILED twice"
                 if not passed:
                     print(f"\n{name} failed again:\n{tail(os.path.join(results, name + '-again'))}\n", flush=True)
