@@ -3061,6 +3061,13 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'installClip.watch': 'ดูคลิปแล้วทำตามได้เลย',
   'installClip.about': 'สอนลง Pybricks ทีละขั้นจนเสร็จ ({time})',
   'installClip.title': 'ลง Pybricks ให้ฮับ',
+
+  'guide.bar': 'วิธีใช้',
+  'guide.line': 'ดูวิธีทำ',
+  'guide.about': 'ดูคลิปแล้วทำตามได้เลย ({time})',
+  'guide.robots.title': 'วัดหุ่นของตัวเอง',
+  'guide.robots-model.title': 'หุ่นจากโมเดล LEGO®',
+  'guide.mats.title': 'วิธีใช้หน้า Mats',
   'lesson.tile': 'ดูคลิปบทเรียน',
   'lesson.tileLabel': 'ดูคลิปบทเรียนของบทที่ {n} {title} ({time})',
   'lesson.title': 'คลิปบทเรียน: บทที่ {n} {title}',

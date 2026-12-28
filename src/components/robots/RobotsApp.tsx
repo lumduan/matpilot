@@ -4,6 +4,7 @@ import { useId, useState, type ReactNode } from 'react';
 import { GitHubSettingsDialog } from '@/components/blocks/GitHubSettingsDialog';
 import { FileLoadDialog } from '@/components/files/FileLoadDialog';
 import { FileSaveDialog } from '@/components/files/FileSaveDialog';
+import { PageGuide } from '@/components/PageGuide';
 import { Say } from '@/components/Say';
 import { StudioBrand } from '@/components/StudioNav';
 import { useGitHub } from '@/hooks/useGitHub';
@@ -100,6 +101,7 @@ export function RobotsApp() {
       <header className="studio-bar">
         <StudioBrand current="robots" />
         <div className="studio-actions">
+          <PageGuide id="robots" as="bar" />
           <button
             type="button"
             className="button button-small button-file"
@@ -250,6 +252,10 @@ export function RobotsApp() {
                   slots={{ button: <strong>{words('robots.tryExample')}</strong> }}
                 />
               </p>
+              <div className="page-guides">
+                <PageGuide id="robots" as="card" />
+                <PageGuide id="robots-model" as="card" />
+              </div>
             </div>
           )}
         </section>
@@ -904,7 +910,8 @@ function RobotFacts({
           data-testid="robot-model"
         >
           {robot.model ? words('robots.modelOpen') : words('robots.modelMake')}
-        </button>
+        </button>{' '}
+        <PageGuide id="robots-model" as="line" />
       </section>
       {modelOpen && (
         <ModelDialog robot={robot} onApply={onChange} onClose={() => setModelOpen(false)} />

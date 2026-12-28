@@ -89,8 +89,32 @@ export const INSTALL_CLIP: Lesson = {
   captionsInPicture: true,
 };
 
-/** Every clip on the list: the units', then the one about installing. */
-export const ALL_CLIPS: readonly Lesson[] = [...LESSONS, INSTALL_CLIP];
+/** The pages, and the part of a page, that have a clip about how to use them. */
+export type PageGuideId = 'robots' | 'robots-model' | 'mats';
+
+/**
+ * How to use a page, one clip each (the maintainer's ask of 2026-12-28: "a teaching clip in every
+ * menu, to make it easy for children"): on the page itself, in its top bar and where it is still
+ * empty (src/components/PageGuide.tsx). They show the site's own pages, so when a page changes, its
+ * clip is captured again. They are no unit's, as {@link INSTALL_CLIP} is not, and have their
+ * captions in the picture.
+ */
+export const PAGE_GUIDES: Readonly<Record<PageGuideId, Lesson>> = {
+  robots: guide('robots', 419.9),
+  'robots-model': guide('robots-model', 310.1),
+  mats: guide('mats', 359.6),
+};
+
+function guide(id: PageGuideId, seconds: number): Lesson {
+  return { unit: `guide-${id}`, key: `guide-${id}`, seconds, captionsInPicture: true };
+}
+
+/** Every clip on the list: the units', the one about installing, then the pages'. */
+export const ALL_CLIPS: readonly Lesson[] = [
+  ...LESSONS,
+  INSTALL_CLIP,
+  ...Object.values(PAGE_GUIDES),
+];
 
 /** A unit's clip, if it has one. */
 export function lessonFor(unit: string): Lesson | undefined {

@@ -5,6 +5,7 @@ import { useMemo, useRef, useState } from 'react';
 import { GitHubSettingsDialog } from '@/components/blocks/GitHubSettingsDialog';
 import { FileLoadDialog } from '@/components/files/FileLoadDialog';
 import { FileSaveDialog } from '@/components/files/FileSaveDialog';
+import { PageGuide } from '@/components/PageGuide';
 import { NumberField } from '@/components/robots/NumberField';
 import { Say } from '@/components/Say';
 import { StudioBrand } from '@/components/StudioNav';
@@ -357,6 +358,7 @@ export function MatsApp() {
       <header className="studio-bar">
         <StudioBrand current="mats" />
         <div className="studio-actions">
+          <PageGuide id="mats" as="bar" />
           <button
             type="button"
             className="button button-small button-primary"
@@ -441,6 +443,7 @@ export function MatsApp() {
                   slots={{ button: <strong>{words('robots.tryExample')}</strong> }}
                 />
               </p>
+              <PageGuide id="mats" as="card" />
             </div>
           )}
           {mats.busy && (
