@@ -62,6 +62,7 @@ const LEFT_OUT: Readonly<Record<string, string>> = {
   'matpilot.mats.side.v1': 'how the page is laid out',
   'matpilot.mats.open.v1': 'which mat is open',
   'matpilot.locale.v1': 'a setting',
+  'matpilot.learn.colourSensors.v1': 'a setting: how the robot beside this computer is built',
   'matpilot.blockWords.v1': 'a setting',
   'matpilot.theme.v1': 'a setting',
   'matpilot.sound.effects.v1': 'a setting',

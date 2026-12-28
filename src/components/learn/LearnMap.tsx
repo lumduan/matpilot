@@ -22,6 +22,7 @@ import {
 import { AskAboutPlace } from './AskYourOwnAi';
 import { BackupPanel } from './BackupPanel';
 import { BuildingGuide } from './BuildingGuide';
+import { ColourSensorsChoice } from './ColourSensorsChoice';
 import { Certificate, type CertificateOf } from './Certificate';
 import { LearnersPicker } from './LearnersPicker';
 import { LessonClip, LessonTile } from './LessonClip';
@@ -250,6 +251,7 @@ export function LearnMap() {
                   <Icon name="robot" /> {words('learn.optionalNote')}
                 </p>
                 <BuildingGuide />
+                <ColourSensorsChoice />
               </div>
             )}
             {unit.levels.length === 0 && !lessonFor(unit.id) ? (

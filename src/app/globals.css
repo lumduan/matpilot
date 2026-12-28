@@ -7783,6 +7783,7 @@ dialog.blocklyDialog {
 
 .learn-thumb-kind,
 .learn-thumb-idea,
+.learn-thumb-sensors,
 .learn-thumb-mats {
   position: absolute;
   padding: 0.05rem 0.4rem;
@@ -7803,6 +7804,13 @@ dialog.blocklyDialog {
 .learn-thumb-idea {
   bottom: 0.3rem;
   left: 0.3rem;
+}
+
+/* Only for a robot with one colour sensor: this level needs two on a real mat. */
+.learn-thumb-sensors {
+  top: 0.3rem;
+  left: 0.3rem;
+  background: rgb(31 41 55 / 92%);
 }
 
 .learn-thumb-mats {
@@ -11116,6 +11124,41 @@ a.video-link:focus-visible {
   align-items: center;
   gap: 0.6rem 1rem;
   margin: 0 0 0.8rem;
+}
+
+/* How many colour sensors the real robot has (src/components/learn/ColourSensorsChoice.tsx). */
+.learn-sensors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.2rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.1rem 0.8rem 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+}
+
+.learn-sensors legend {
+  padding: 0 0.3rem;
+  font-weight: 700;
+}
+
+.learn-sensors label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.learn-sensors p {
+  flex-basis: 100%;
+  margin: 0.2rem 0;
+}
+
+.learn-real-mat .learn-sensors {
+  margin: 0.5rem 0 0.8rem;
 }
 
 /* The claw robot's building guide (src/components/learn/BuildingGuide.tsx): the robot on paper. */

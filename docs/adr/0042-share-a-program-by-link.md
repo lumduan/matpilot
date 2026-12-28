@@ -2,7 +2,8 @@
 
 - Status: **Accepted** 2026-12-28, as recommended and built: proposed on 2026-12-26 on a branch of
   its own, and the maintainer said yes to it on the page where every idea of those days was shown.
-  On the dev site since that day (PR #370, in with #382).
+  Live since
+  that day (PR #370, in with #382; released with #400).
 - Date: 2026-12-26
 - Builds on:
   - [ADR 0011](0011-save-load-github.md): the program file, whose format and checks a link uses;

@@ -1603,6 +1603,12 @@ a fake hub, on the same day: matpilot.org, which did not have the amendment of 2
 on in both cases; the dev site stopped at the change of page and drove on when the tab closed, which
 the amendment of 2026-12-24 mends. **Both checks stay open** until tried again on the dev site.
 
+➡️ 2026-12-28: asked to run the one file below on the dev site's Blocks page with the real robot, and
+to answer “ขึ้น production ได้” (it may go live) if it passed, the maintainer answered those words, and
+the release (#400) went out. **Checks 82 and 83 are taken as passed on that answer**; the hub's
+firmware, the browser and what was seen were not said. Check 81, which the file does not cover,
+stays open.
+
 ### Check 83: a block of your own in a place cut short (milestone 4)
 
 [ADR 0025](adr/0025-tasks.md) D4, note of 2026-12-23. The robot stands with its wheels off the

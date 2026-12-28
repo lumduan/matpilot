@@ -326,7 +326,10 @@ entry in [NOTICE](NOTICE).
     `fixtures/claw-bot-bumper.ldr`, checked by `bumper-build.test.ts`), the run's input (`run-input.ts`: its `LEVEL_SEED` makes "random integer" the same in every run of a level), a level with two robots (`partner`, ADR 0026: `team.ts` makes each robot's Python, with run_task and its radio channels, `check.ts`'s checkTeamRun checks the team's run, the page runs both in one worker, `runTeamOnMat` in `src/lib/sim/run.ts`, and the 3D view draws both, `partners` in `view3d.ts`), the goals
     checked from the run and the program's blocks (`check.ts`, `program.ts`), and progress in
     this browser (`progress.ts`), a level's program handed to the Blocks page to run on the
-    real robot (`to-blocks.ts`), and the blocks a level gives, which its Python may become when
+    real robot (`to-blocks.ts`), how many colour sensors the
+    child's real robot has (`real-robot.ts`: one means the left one, D; the Blocks page is then
+    handed a robot without the right one; `LevelCard.colour`, worked out from each level's own
+    solution, says which levels need more: write `cards.json` again after changing a solution), and the blocks a level gives, which its Python may become when
     edited on the level's page (`offered.ts`; `offered.test.ts` types every level's solution as
     Python). **Watch how to pass** (the maintainer's ask of 2026-12-17; `watch.ts`): under a
     level's goal, the level's own solution (robot B's too) run once in the simulation's worker

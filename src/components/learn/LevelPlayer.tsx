@@ -52,6 +52,7 @@ import {
   withReason,
   withWatch,
 } from '@/lib/learn/progress';
+import { findCard } from '@/lib/learn/cards';
 import { coachHelps } from '@/lib/learn/coach/scope';
 import { programWorkspace, type WorkspaceState } from '@/lib/learn/program';
 import { teamGenerate, type TeamRobot } from '@/lib/learn/team';
@@ -66,9 +67,11 @@ import { showUnderGoal } from '@/lib/learn/result-place';
 import { errorStops, missedGoals, otherEnds, signReason } from '@/lib/learn/stopped';
 import { zoneAt } from '@/lib/learn/scene';
 import { cleanCount, cleaningOf } from '@/lib/learn/tiles';
+import { asBuilt, colourSensors } from '@/lib/learn/real-robot';
 import { fromLearnData } from '@/lib/learn/to-blocks';
 import { AskYourOwnAi } from './AskYourOwnAi';
 import { BuildingGuide } from './BuildingGuide';
+import { ColourSensorsChoice } from './ColourSensorsChoice';
 import { Stars } from './Stars';
 import { RecordPanel } from './RecordPanel';
 import { NavReport } from '@/components/NavReport';
@@ -527,7 +530,10 @@ export function LevelPlayer({
     const program = editor.program;
     if (!robot || !program || !editor.state) return;
     const python = program.files.map(({ name, code }) => ({ name, code }));
-    const data = fromLearnData(level, editor.state, robot, python, new Date().toISOString());
+    // The robot as the child built it: with one colour sensor, the Blocks page marks a block that
+    // wants the other (src/lib/learn/real-robot.ts).
+    const real = asBuilt(robot, colourSensors());
+    const data = fromLearnData(level, editor.state, real, python, new Date().toISOString());
     if (sendToBlocks(data)) router.push('/blocks');
     else setHandOver(words('learn2d.handOver'));
   };
@@ -2080,6 +2086,7 @@ function RealMat({
     label: (english) => labelTexts?.[english] ?? english,
   });
   const version = trial && levelTrials(level).length > 1 ? ` (${name(trial.label)})` : '';
+  const card = findCard(level.id);
   return (
     <details className="learn-real-mat" data-testid="learn-real-mat">
       <summary>
@@ -2105,6 +2112,7 @@ function RealMat({
       </p>
       {/* The guide builds the claw robot; the robots with one sensor more have a step it lacks. */}
       {(level.robot ?? 'claw') === 'claw' && <BuildingGuide />}
+      {(card?.colour || (level.robot ?? 'claw') === 'claw') && <ColourSensorsChoice card={card} />}
       <button
         type="button"
         className="button button-small"
