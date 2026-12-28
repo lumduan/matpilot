@@ -1146,7 +1146,10 @@
     "This level does not give you the block for this. Use the blocks it gives you.": "ด่านนี้ไม่ได้ให้บล็อกสำหรับสิ่งนี้มา ใช้บล็อกที่ด่านให้",
     "The colour sensor blocks know Color.RED, YELLOW, GREEN, BLUE, WHITE and NONE.": "บล็อกเซนเซอร์สีรู้จัก Color.RED, YELLOW, GREEN, BLUE, WHITE และ NONE",
     "Did you mean .{guess}()?": "หมายถึง .{guess}() หรือเปล่า",
-    "Python cannot read this (syntax error).": "Python อ่านตรงนี้ไม่ออก (เขียนผิดรูปแบบ)"
+    "Python cannot read this (syntax error).": "Python อ่านตรงนี้ไม่ออก (เขียนผิดรูปแบบ)",
+    "“{name}” takes 0 values.": "“{name}” ไม่รับค่าเข้าไป วงเล็บต้องว่าง",
+    "“{name}” takes 1 value ({names}).": "“{name}” รับ 1 ค่า ({names})",
+    "“{name}” takes {n} values ({names}).": "“{name}” รับ {n} ค่า ({names})"
   },
   "search": {
     "mp_wait_seconds": ["หยุดรอ", "พัก", "หน่วงเวลา", "เวลา"],

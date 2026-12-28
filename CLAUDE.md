@@ -503,7 +503,8 @@ entry in [NOTICE](NOTICE).
     words and rules the Thai keeps to are [docs/translation/thai.md](docs/translation/thai.md).
     **A sentence made in `src/lib/`** from numbers and names (why a file is no model, a path's
     problems, a run's review) is a `Phrase` (`phrase.ts`: a key and its values), said by the page:
-    never a finished English string; tests read it with `english()`. What names a block follows the
+    never a finished English string; tests read it with `english()`. What the simulation's worker
+    runs imports `phrase` from `phrase-key.ts`: the word tables stay out of it (`page-imports.test.ts`). What names a block follows the
     blocks' language: `useWordsAsBlocks()` for the page's words, `blockText()` for the Python
     editor's messages (`src/lib/blocks/from-python/`).
     What a run's check says is a `Said` (`src/lib/learn/said.ts`): a new message in `check.ts` is
