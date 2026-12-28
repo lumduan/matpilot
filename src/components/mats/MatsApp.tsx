@@ -1033,7 +1033,7 @@ export function MatsApp() {
                   {pathRun && <RunSummary run={run} />}
                 </PathPanel>
               )}
-              {sideTab === 'run' && <MatRunPanel run={run} />}
+              {sideTab === 'run' && <MatRunPanel run={run} tried={fromBlocks} />}
             </>
           )}
         </aside>
