@@ -116,7 +116,8 @@ export default function ThinkingHelper({
     const room = Math.min(window.innerHeight, box?.closest('.learn-brief')?.clientHeight ?? 0);
     const under = window.matchMedia?.(NARROW).matches;
     const block = under || (box && box.offsetHeight > room) ? 'end' : 'nearest';
-    box?.scrollIntoView({ block, behavior });
+    // On a phone the way to their own AI, the same in every step, waits just below: more robot.
+    (under ? controls.current : box)?.scrollIntoView({ block, behavior });
   }, [said]);
 
   // Kept for this run by the page, so that Ask your own AI has it after the helper is closed too.

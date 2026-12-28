@@ -135,7 +135,7 @@ function AskDialog<Id extends AskKind | 'place'>({
           <textarea
             className="field-input ask-ai-think"
             // Room to read what the helper wrote, without a second scroll bar on a phone.
-            rows={fromHelper ? 7 : 2}
+            rows={fromHelper ? 9 : 2}
             value={thought}
             maxLength={MAX_THOUGHT_LENGTH}
             placeholder={words(`askAi.thinkSample.${id}` as WordKey)}
