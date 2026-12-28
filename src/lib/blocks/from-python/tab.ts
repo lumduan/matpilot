@@ -23,7 +23,7 @@ import { WHEN_BLOCK } from '../events';
 import { functionNames } from '../function-names';
 import { generateTabs, rule, type GenerateOptions } from '../generator';
 import { isList } from '../lists';
-import { blockText } from '../language';
+import { sentenceText } from '../language';
 import { motorCount, moreMotorsMark } from '../more-motors';
 import { LISTS, LIST_VARIABLE_TYPE } from '../names';
 import type { NamesShown } from '../names-shown';
@@ -336,7 +336,8 @@ export function readTabPython(
   });
   const tab = tabs.find((each) => each.id === tabId);
   const main = tabs[0];
-  if (!tab || !main) return failed([{ from: 0, to: 0, message: blockText('This tab is gone.') }]);
+  if (!tab || !main)
+    return failed([{ from: 0, to: 0, message: sentenceText('This tab is gone.') }]);
   const isMain = tab === main;
   const source = new Source(text);
   const { tree, problems: syntax } = parsePython(text);
@@ -370,7 +371,7 @@ export function readTabPython(
         problems.push({
           from: node.from,
           to: node.to,
-          message: blockText(
+          message: sentenceText(
             'Only functions (def …) go in the “Functions” part. Put this under Main.',
           ),
         });
@@ -478,7 +479,7 @@ export function readTabPython(
       problems.push({
         from: node.from,
         to: node.to,
-        message: blockText('A function is def name(inputs):.'),
+        message: sentenceText('A function is def name(inputs):.'),
       });
       continue;
     }
@@ -487,7 +488,7 @@ export function readTabPython(
     if (!PYTHON_NAME.test(name) || name.length > FUNCTION_NAME_MAX_LENGTH) {
       problems.push({
         ...where,
-        message: blockText(
+        message: sentenceText(
           'A function name starts with a letter, then letters, numbers or _, at most {max} characters.',
           { max: FUNCTION_NAME_MAX_LENGTH },
         ),
@@ -497,7 +498,7 @@ export function readTabPython(
     if (isReservedName(name) || tabModuleNames.includes(name) || devices.has(name)) {
       problems.push({
         ...where,
-        message: blockText('“{name}” is already a name the program uses. Choose another name.', {
+        message: sentenceText('“{name}” is already a name the program uses. Choose another name.', {
           name,
         }),
       });
@@ -506,7 +507,7 @@ export function readTabPython(
     if (takenElsewhere.has(name)) {
       problems.push({
         ...where,
-        message: blockText('The tab “{tab}” already has a function “{name}”.', {
+        message: sentenceText('The tab “{tab}” already has a function “{name}”.', {
           tab: takenElsewhere.get(name)!,
           name,
         }),
@@ -516,7 +517,7 @@ export function readTabPython(
     if (ownFunctions.has(name)) {
       problems.push({
         ...where,
-        message: blockText('There are two functions called “{name}”.', { name }),
+        message: sentenceText('There are two functions called “{name}”.', { name }),
       });
       continue;
     }
@@ -527,7 +528,7 @@ export function readTabPython(
         problems.push({
           from: param.from,
           to: param.to,
-          message: blockText('Function inputs are names only, without default values.'),
+          message: sentenceText('Function inputs are names only, without default values.'),
         });
       } else if (
         !PYTHON_NAME.test(paramName) ||
@@ -537,7 +538,7 @@ export function readTabPython(
         problems.push({
           from: param.from,
           to: param.to,
-          message: blockText('“{name}” cannot be an input name. Choose another name.', {
+          message: sentenceText('“{name}” cannot be an input name. Choose another name.', {
             name: paramName,
           }),
         });
@@ -545,7 +546,7 @@ export function readTabPython(
         problems.push({
           from: param.from,
           to: param.to,
-          message: blockText('Two inputs are called “{name}”.', { name: paramName }),
+          message: sentenceText('Two inputs are called “{name}”.', { name: paramName }),
         });
       } else {
         inputNames.push(paramName);
@@ -555,7 +556,7 @@ export function readTabPython(
       problems.push({
         from: params.from,
         to: params.to,
-        message: blockText('A function has at most {max} inputs.', { max: MAX_FUNCTION_INPUTS }),
+        message: sentenceText('A function has at most {max} inputs.', { max: MAX_FUNCTION_INPUTS }),
       });
     }
     // The block Python calls so keeps the child's own name; a new one is called what was typed.
@@ -622,12 +623,12 @@ export function readTabPython(
     for (const [index, node] of readable.entries()) {
       if (offered.has(defines[index]!.type)) continue;
       const name = node.getChild('VariableName') ?? node;
-      problems.push({ from: name.from, to: name.to, message: blockText(NOT_OFFERED) });
+      problems.push({ from: name.from, to: name.to, message: sentenceText(NOT_OFFERED) });
     }
     for (const def of whenDefs) {
       if (offered.has(WHEN_BLOCK)) continue;
       const name = def.getChild('VariableName') ?? def;
-      problems.push({ from: name.from, to: name.to, message: blockText(NOT_OFFERED) });
+      problems.push({ from: name.from, to: name.to, message: sentenceText(NOT_OFFERED) });
     }
   }
   if (problems.length > 0) return failed(problems.sort((a, b) => a.from - b.from));
@@ -752,7 +753,7 @@ export function readTabPython(
         {
           from: at.from,
           to: Math.min(at.to, at.from + 1),
-          message: `${blockText(NOT_OFFERED)} (${missing.join(', ')})`,
+          message: `${sentenceText(NOT_OFFERED)} (${missing.join(', ')})`,
         },
       ]);
     }
@@ -768,7 +769,7 @@ export function readTabPython(
       {
         from: 0,
         to: Math.min(1, text.length),
-        message: blockText('MatPilot could not make blocks from this: {error}', {
+        message: sentenceText('MatPilot could not make blocks from this: {error}', {
           error: error instanceof Error ? error.message : String(error),
         }),
       },

@@ -37,7 +37,7 @@ import {
 import type { PythonProblem, TextRange } from './from-python/tab';
 import { wordFor, wordsAfter, type ProgramNames, type Word } from './from-python/vocabulary';
 import { pythonTokens, type TokenKind } from './python-colors';
-import { blockText } from './language';
+import { blockText, sentenceText } from './language';
 
 export interface PythonEditorOptions {
   readonly host: HTMLElement;
@@ -102,13 +102,13 @@ function help(word: Word, path: string): HTMLElement {
   head.className = 'cm-mp-help-head';
   head.textContent = `${path ? `${path}.` : ''}${word.label.split(' ')[0]}${word.detail ? ` ${word.detail}` : ''}`;
   const info = document.createElement('p');
-  // In the blocks' language (ADR 0029, step 3), as the blocks are.
-  info.textContent = blockText(word.info);
+  // In the page's language; the block's name as the blocks are (ADR 0029, step 3).
+  info.textContent = sentenceText(word.info);
   box.append(head, info);
   if (word.block) {
     const block = document.createElement('p');
     block.className = 'cm-mp-help-block';
-    block.textContent = `${blockText('Block:')} ${blockText(word.block)}`;
+    block.textContent = `${sentenceText('Block:')} ${blockText(word.block)}`;
     box.append(block);
   }
   if (word.example) {

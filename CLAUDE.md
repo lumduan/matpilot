@@ -179,9 +179,12 @@ entry in [NOTICE](NOTICE).
     this block do?" first, and a tip shows once; a mouse is unchanged.
     A warning's bubble spaces its lines so Thai's marks never meet (`bubble-text.ts`, wrapping
     Blockly's `TextBubble.createTextFragments`; `bubble-text.test.ts` names what it wraps), and
-    is in a normal weight in Thai blocks: the editor puts the blocks' language on their host
-    (`lang`), which `globals.css` reads (ADR 0029, "Thai in the blocks' small text";
-    `scripts/e2e/block_bubble_lines.py`).
+    is in a normal weight on the Thai site (`globals.css`; ADR 0029, "Thai in the blocks' small
+    text"; `scripts/e2e/block_bubble_lines.py`).
+    **What is said about a program goes through `sentenceText`, never `blockText`** (ADR 0029,
+    "What is wrong, in the page's language"): a problem, a warning, the Python editor's messages
+    are in the page's language with the blocks they quote as the blocks read; `blockText` is for
+    the words on a block, in the toolbox and in menus (`sentences.test.ts`).
     Blockly is browser-loaded lazily (`editor.ts`): no page may import it, or a module that
     does, statically (`src/app/page-imports.test.ts`), so a block-type name that code outside
     the editor needs goes in `names.ts`, which imports nothing. The generator also runs headless in tests,
@@ -550,8 +553,8 @@ entry in [NOTICE](NOTICE).
     problems, a run's review) is a `Phrase` (`phrase.ts`: a key and its values), said by the page:
     never a finished English string; tests read it with `english()`. What the simulation's worker
     runs imports `phrase` from `phrase-key.ts`: the word tables stay out of it (`page-imports.test.ts`). What names a block follows the
-    blocks' language: `useWordsAsBlocks()` for the page's words, `blockText()` for the Python
-    editor's messages (`src/lib/blocks/from-python/`).
+    blocks' language: `useWordsAsBlocks()` for the page's words, `sentenceText()` for a sentence of
+    the blocks' code that quotes one (`src/lib/blocks/language.ts`).
     What a run's check says is a `Said` (`src/lib/learn/said.ts`): a new message in `check.ts` is
     a `check.*` key in both tables, and a new thing on a mat needs its Thai name in
     `texts/th-labels.json` (`texts.test.ts` names any that lack one). **The blocks start in

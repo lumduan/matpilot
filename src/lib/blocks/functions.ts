@@ -27,7 +27,7 @@ import {
   pythonOfFunction,
 } from './function-names';
 import { INDENT, noteCall } from './generator-context';
-import { blockText } from './language';
+import { blockText, sentenceText } from './language';
 import { checkName, type NameRules } from './name-check';
 import { FieldName } from './name-field';
 import { cleanOwnName } from './own-name';
@@ -714,7 +714,7 @@ export function functionProblems(
       problems.push({
         tabId: info.tab.id,
         blockId: info.id,
-        message: blockText(
+        message: sentenceText(
           'Two functions are called “{name}” (tabs {first} and {second}). Rename one.',
           { name: info.name, first: twin.tab.name, second: info.tab.name },
         ),
@@ -726,9 +726,12 @@ export function functionProblems(
       problems.push({
         tabId: info.tab.id,
         blockId: info.id,
-        message: blockText('“{name}” is also the name of a tab. Rename the function or the tab.', {
-          name: info.name,
-        }),
+        message: sentenceText(
+          '“{name}” is also the name of a tab. Rename the function or the tab.',
+          {
+            name: info.name,
+          },
+        ),
       });
     }
   }
@@ -742,7 +745,7 @@ export function functionProblems(
         problems.push({
           tabId: tab.id,
           blockId: block.id,
-          message: blockText(
+          message: sentenceText(
             'There is no function “{name}” any more. Remove this block, or tap its name to choose another.',
             { name },
           ),
@@ -751,7 +754,7 @@ export function functionProblems(
         problems.push({
           tabId: tab.id,
           blockId: block.id,
-          message: blockText(
+          message: sentenceText(
             'The function “{name}” is turned off. Turn its “define” block back on.',
             { name },
           ),
@@ -760,7 +763,7 @@ export function functionProblems(
         problems.push({
           tabId: tab.id,
           blockId: block.id,
-          message: blockText(
+          message: sentenceText(
             '“{name}” is in the main tab, so other tabs cannot use it. Move it to a tab: right-click its “define” block.',
             { name },
           ),
@@ -775,7 +778,7 @@ export function functionProblems(
         problems.push({
           tabId: tab.id,
           blockId: block.id,
-          message: blockText(
+          message: sentenceText(
             '“{name}” is an input of a function. Use it inside that function’s “define” block.',
             { name: input.input_.name },
           ),
@@ -784,7 +787,7 @@ export function functionProblems(
         problems.push({
           tabId: tab.id,
           blockId: block.id,
-          message: blockText('“{name}” has no input “{input}”. Use one of its own inputs.', {
+          message: sentenceText('“{name}” has no input “{input}”. Use one of its own inputs.', {
             name: definition.getFieldValue('NAME') as string,
             input: input.input_.name,
           }),

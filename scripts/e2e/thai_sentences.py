@@ -9,7 +9,10 @@ numbers and names, so no list of the page's words holds them:
 - the Path tab: what is wrong with a step and what it resets; the steps themselves are in the
   blocks' language, English until "แปลเป็นไทย" is pressed beside the blocks;
 - a recorded controller in unit 8: what the driver does;
-- the Python editor: what is wrong is said in the blocks' language, and said again when it changes;
+- what is wrong with the blocks (a block that is not attached, two “when the program starts”): in
+  Thai while the blocks are English, each block named as it reads, and said again in Thai words
+  once the blocks are Thai (2026-12-29);
+- the Python editor: what is wrong is said in Thai too while the blocks are English;
 - no errors on the page, and nothing scrolls sideways at a phone's width.
 
 Usage: thai_sentences.py http://127.0.0.1:3399   (CHROME names the browser; E2E_SHOTS a folder)
@@ -218,8 +221,34 @@ def tape(page):
     shot(page, "tape")
 
 
+# A block beside the program, and a second start: one does not run, the other stops Run.
+WRONG = {"blocks": {"blocks": [{"type": "mp_program", "x": 24, "y": 24}, {"type": "mp_program", "x": 24, "y": 400},
+                               {"type": "mp_forever", "x": 400, "y": 200}]}}
+
+
+def blocks(page):
+    """What is wrong with the blocks, under them, and again when a language changes."""
+    kept = {"tabs": [{"name": "main", "workspace": WRONG}], "active": "main"}
+    page.eval(f"localStorage.setItem('matpilot.blocks.tabs.v2', {json.dumps(json.dumps(kept))})")
+    page.go(f"{BASE}/blocks")
+    said = f"(({T('loose-blocks')}?.innerText ?? '') + ' ' + ({T('block-problems')}?.innerText ?? ''))"
+    page.until(f"/“when the program starts”[^]*“repeat forever/.test({said}) || /“repeat forever[^]*“when the program starts”/.test({said})", timeout=60)
+    page.until(f"/ไม่ได้ต่อ/.test({said})", timeout=20)
+    thai("blocks: with English blocks, what is wrong is in Thai", texts(page, "loose-blocks") + texts(page, "block-problems"), least=2)
+    shot(page, "blocks-english")
+    page.click(T("block-words"))
+    page.until(f"/“เมื่อโปรแกรมเริ่ม”/.test({said})", timeout=20)
+    left = re.findall("[a-z]{3,}", page.eval(said))
+    check("blocks: with Thai blocks, the blocks it names are Thai too", not left, left)
+    shot(page, "blocks-thai")
+    page.click(T("block-words"))
+    page.until(f"/ไม่ได้ต่อ[^]*“when the program starts”/.test({said})", timeout=20)
+    thai("blocks: and Thai with the English names once the blocks are English again", texts(page, "loose-blocks"))
+    page.eval("localStorage.removeItem('matpilot.blocks.tabs.v2')")
+
+
 def python(page):
-    """A wrong line typed in a level's Python: said in the blocks' language."""
+    """A wrong line typed in a level's Python: said in Thai, whatever the blocks speak."""
     page.go(f"{BASE}/learn/moves-3")
     page.until(f"!!{T('learn-python')}", timeout=60)
     page.wait(1.5)
@@ -241,14 +270,12 @@ def python(page):
     page.send("Input.insertText", {"text": "; jump(3)"})
     page.wait(1.5)
     problems = page.eval(f"{T('python-problems')}?.innerText ?? ''")
-    check("Python: with English blocks, what is wrong is said in English", ENGLISH.search(problems), problems)
-    print("     " + problems.replace("\n", " | ")[:400])
+    thai("Python: with English blocks, what is wrong is said in Thai", problems)
     shot(page, "python-english")
     page.eval(f"{T('block-words')}.click()")
-    # "บรรทัดที่ 7:" is Thai at once; what is wrong follows when the blocks' words have come.
-    page.until(f"!/There is no block/.test({T('python-problems')}?.innerText ?? '')", timeout=10)
+    page.wait(1.5)
     problems = page.eval(f"[...{T('python-problems')}.querySelectorAll('li')].map((el) => el.innerText.trim())")
-    thai("Python: it is said again in Thai once the blocks are Thai", problems)
+    thai("Python: and in Thai once the blocks are Thai", problems)
     shot(page, "python-thai")
     page.eval("localStorage.removeItem('matpilot.blockWords.v1')")
 
@@ -264,7 +291,7 @@ def main():
     try:
         page = dp.open_page(port)
         size(page, 1366)
-        for step in (model, example, run, path, tape, python):
+        for step in (model, example, run, path, tape, blocks, python):
             try:
                 step(page)
             except Exception as error:  # the other parts still tell something
