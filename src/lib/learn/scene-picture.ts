@@ -3,15 +3,22 @@
  * with each zone's name written on it. For the 3D view at 2 pixels per mm, and for printing the
  * mat at its real size at 4 (`sceneCanvas`). In the browser only.
  */
-import { SCENE_RGB, scenePixels, sceneUnder, type Scene, type Zone } from './scene';
+import {
+  GRID_LINE_SEEN,
+  SCENE_RGB,
+  scenePixels,
+  sceneUnder,
+  type GridLine,
+  type Scene,
+  type Zone,
+} from './scene';
 
 const PER_MM = 2;
+const NONE: ReadonlySet<string> = new Set();
 
 export async function scenePicture(scene: Scene): Promise<ImageBitmap> {
-  return createImageBitmap(sceneCanvas(scene, PER_MM));
+  return createImageBitmap(sceneCanvas(scene, PER_MM, NONE, GRID_LINE_SEEN));
 }
-
-const NONE: ReadonlySet<string> = new Set();
 
 /**
  * The mat drawn on a canvas, `perMm` pixels to a millimetre; the zones whose ids are in `faded`
@@ -21,8 +28,9 @@ export function sceneCanvas(
   scene: Scene,
   perMm: number,
   faded: ReadonlySet<string> = NONE,
+  grid?: GridLine,
 ): HTMLCanvasElement {
-  const pixels = scenePixels(scene, perMm, faded);
+  const pixels = scenePixels(scene, perMm, faded, grid);
   const canvas = document.createElement('canvas');
   canvas.width = pixels.width;
   canvas.height = pixels.height;
@@ -64,7 +72,7 @@ const TICK_GREEN = `rgb(${SCENE_RGB.green.map((value) => Math.round(value * 0.8)
  * circle in its bottom-right corner. 2 pixels per mm, as `scenePicture`.
  */
 export function visitedPicture(scene: Scene, zone: Zone): HTMLCanvasElement {
-  const canvas = sceneCanvas(sceneUnder(scene, zone), PER_MM, new Set([zone.id]));
+  const canvas = sceneCanvas(sceneUnder(scene, zone), PER_MM, new Set([zone.id]), GRID_LINE_SEEN);
   const context = canvas.getContext('2d');
   if (!context) return canvas;
   const radius = Math.min(zone.widthMm, zone.heightMm) * PER_MM * 0.16;

@@ -61,6 +61,7 @@ CHECKS = {
     "learn_coach": 200,
     "learn_colour_sensors": 90,
     "learn_level_tools": 33,
+    "learn_near_miss": 60,
     "learn_own_level": 69,
     "learn_own_more": 76,
     "learn_own_versions": 107,

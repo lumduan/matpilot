@@ -9970,6 +9970,16 @@ dialog.blocklyDialog {
   animation: learn-banner-in 0.28s cubic-bezier(0.2, 1.4, 0.4, 1);
 }
 
+/* Where it would cover the robot at the top, it comes at the bottom (src/lib/ldraw/sign-side.ts). */
+.mat-3d-sign {
+  display: contents;
+}
+
+.mat-3d-sign[data-side='bottom'] .learn-banner {
+  top: auto;
+  bottom: 0.75rem;
+}
+
 /* Its words alone: they are said under the goal, and × stays clear of the few there are. */
 .learn-banner:not(:has(.learn-banner-hint)) {
   padding-inline: 1.4rem 3rem;

@@ -1,10 +1,11 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useCallback, type ReactNode } from 'react';
 import { HubFaces } from '@/components/HubFace';
 import { useLdrawBoxes } from '@/hooks/useLdrawBoxes';
 import { drawnModels } from '@/hooks/useModelView3d';
 import { useRunView3d, type LearnView } from '@/hooks/useRunView3d';
+import { signSide } from '@/lib/ldraw/sign-side';
 import type { CameraView, Measured } from '@/lib/ldraw/view3d';
 import type { Mat } from '@/lib/mats/mat';
 import type { RobotProfile } from '@/lib/robots/profile';
@@ -68,7 +69,7 @@ export function MatRun3d({
       : boxes.status === 'error'
         ? null
         : undefined;
-  const { canvasRef, state } = useRunView3d(
+  const { canvasRef, state, robotBox } = useRunView3d(
     !waiting,
     result,
     mat,
@@ -84,6 +85,27 @@ export function MatRun3d({
     visited ?? null,
     undefined,
     stepping,
+  );
+  // A sign goes where the robot is not, chosen once as it comes: it stays put while the view turns.
+  const placeSign = useCallback(
+    (holder: HTMLDivElement | null) => {
+      const sign = holder?.firstElementChild;
+      const view = holder?.parentElement;
+      if (!(sign instanceof HTMLElement) || !view) return;
+      const hub = view.querySelector<HTMLElement>('.hub-faces');
+      holder.dataset.side = signSide(
+        { width: view.clientWidth, height: view.clientHeight },
+        { width: sign.offsetWidth, height: sign.offsetHeight },
+        robotBox(),
+        hub && {
+          left: hub.offsetLeft,
+          right: hub.offsetLeft + hub.offsetWidth,
+          top: hub.offsetTop,
+          bottom: hub.offsetTop + hub.offsetHeight,
+        },
+      );
+    },
+    [robotBox],
   );
   // The flags shown visited, for the end-to-end checks (scripts/e2e/learn_visited_flags.py).
   const visitedIds = (learn?.flags?.zones ?? [])
@@ -113,7 +135,11 @@ export function MatRun3d({
       )}
       <span className="mat-3d-hint">{words('view.dragHint')}</span>
       <HubFaces runs={[result, ...(partners ?? [])]} time={time} running={stepping} />
-      {overlay}
+      {overlay && (
+        <div className="mat-3d-sign" ref={placeSign}>
+          {overlay}
+        </div>
+      )}
     </div>
   );
 }
