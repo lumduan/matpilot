@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { CONTENT_SECURITY_POLICY } from '@/lib/csp';
 import { PROJECT_NAME, SITE_URL } from '@/lib/project';
 import { PageLanguage } from '@/components/PageLanguage';
+import { TOO_OLD_SCRIPT } from '@/lib/compat/too-old';
 import { LOCALE_BOOT_SCRIPT } from '@/lib/i18n/first-paint';
 import { THEME_BOOT_SCRIPT, THEME_COLORS } from '@/lib/theme/theme';
 import './globals.css';
@@ -70,10 +71,11 @@ export const viewport: Viewport = {
  * where Next.js needs eval and a WebSocket for hot reloading.
  *
  * The scripts in `<head>` run before the page is first drawn. One puts the light or dark choice on
- * `<html>` (src/lib/theme/theme.ts); the other, for a visitor who will see Thai, sets `<html lang>`
+ * `<html>` (src/lib/theme/theme.ts); another, for a visitor who will see Thai, sets `<html lang>`
  * and hides the built page's English words until the Thai ones are drawn
  * (src/lib/i18n/first-paint.ts; `PageLanguage` shows them). So `<html>` may differ from the built
- * page by its `data-theme`, `lang` and `data-words-wait`.
+ * page by its `data-theme`, `lang` and `data-words-wait`. The third tells a visitor whose browser is
+ * too old for the page's code (src/lib/compat/too-old.ts); in any other it does nothing.
  */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
@@ -84,6 +86,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         )}
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: LOCALE_BOOT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: TOO_OLD_SCRIPT }} />
       </head>
       <body>
         {children}

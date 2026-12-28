@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { Icon } from '@/components/Icon';
 import { useWords } from '@/hooks/useLocale';
-import { type Project, projectHref, projectNumber } from '@/lib/learn/projects';
+import { type ProjectCard, projectHref, projectNumber } from '@/lib/learn/cards';
+import type { LevelKind } from '@/lib/learn/level';
 import { projectNextToDo, unitResult, type Progress } from '@/lib/learn/progress';
 import { shownProject, type LevelTexts, type ProjectTexts } from '@/lib/learn/texts';
 import type { CertificateOf } from './Certificate';
@@ -11,7 +12,7 @@ import { LevelBubble, UnitProgress } from './MapParts';
 
 /** A project's certificate (D4), "Project 1: Staying in the lane", in the words shown. */
 export function projectCertificate(
-  project: Project,
+  project: ProjectCard,
   projectTexts: ProjectTexts | null,
   words: ReturnType<typeof useWords>,
 ): CertificateOf {
@@ -24,12 +25,24 @@ export function projectCertificate(
   };
 }
 
+/** The kinds of level that only the trials have: a project of these is a trial of a new kind. */
+const NEW_KINDS: readonly LevelKind[] = ['judge', 'race'];
+
 /** Where a project comes from: "From the video …", or a trial, which has no video. */
-export function ProjectFrom({ video }: { video: string | undefined }) {
+export function ProjectFrom({
+  project,
+  video,
+}: {
+  project: ProjectCard;
+  video: string | undefined;
+}) {
   const words = useWords();
+  const newKind = project.levels.every((level) => NEW_KINDS.includes(level.kind));
   return (
     <p className="learn-project-video">
-      {video ? words('learn.projects.fromVideo', { title: video }) : words('judge.trial')}
+      {video
+        ? words('learn.projects.fromVideo', { title: video })
+        : words(newKind ? 'judge.trial' : 'learn.projects.trial')}
     </p>
   );
 }
@@ -47,14 +60,17 @@ export function ProjectRow({
   levelTexts,
   projectTexts,
   onCertificate,
+  heading: Heading = 'h3',
 }: {
-  project: Project;
+  project: ProjectCard;
   progress: Progress;
   /** Progress has been read: Start or Carry on can be shown. */
   loaded: boolean;
   levelTexts: LevelTexts | null;
   projectTexts: ProjectTexts | null;
   onCertificate: () => void;
+  /** Its title's level: under "Projects" on the map h3, right under the page's h1 on /learn/projects h2. */
+  heading?: 'h2' | 'h3';
 }) {
   const words = useWords();
   const shown = shownProject(project, projectTexts);
@@ -67,7 +83,7 @@ export function ProjectRow({
       aria-labelledby={`project-${project.id}`}
       data-testid={`learn-project-${project.id}`}
     >
-      <h3 id={`project-${project.id}`}>
+      <Heading id={`project-${project.id}`}>
         <span className="learn-unit-number learn-project-number">{projectNumber(project)}</span>{' '}
         {shown.title}
         <UnitProgress done={result.passed} of={result.levels} />
@@ -81,8 +97,8 @@ export function ProjectRow({
             <Icon name="medal" /> {words('learn.certificate')}
           </button>
         )}
-      </h3>
-      <ProjectFrom video={shown.video} />
+      </Heading>
+      <ProjectFrom project={project} video={shown.video} />
       <p className="learn-unit-about">{shown.about}</p>
       <ol className="learn-bubbles">
         {project.levels.map((level) => (

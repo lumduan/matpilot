@@ -39,7 +39,7 @@ line), and `every-block.test.ts` names each Every block entry.
 - **The toolbox's categories are named in Thai** once the blocks are translated (step 3; with
   English blocks, the default since 2026-12-14, they read in English: หมวด Controller) (หมวดการเคลื่อนที่,
   หมวดควบคุม, …; the list is in [thai-blocks.md](thai-blocks.md)), and so is its search box
-  (ค้นหา). The path list's “✓ resets” keeps its English name. Other programs' own words stay as
+  (ค้นหา). Other programs' own words stay as
   those programs show them: the browser's device picker (Pair, Connect), Pybricks Code's menu,
   BrickLink Studio's menus (File → Export As), GitHub's token page (Repository access,
   “Contents: Read and write”).
@@ -123,6 +123,7 @@ The site's own pages and the Docs, as chosen for steps 2d and 4 and settled abov
 | English                                                                    | Thai                                                                      |
 | -------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | Docs; Start here; Get started; Every block; Lines and walls; For grown-ups | คู่มือ; เริ่มที่นี่; เริ่มต้นใช้งาน; บล็อกทุกตัว; เส้นและกำแพง; สำหรับผู้ใหญ่                  |
+| Privacy                                                                    | ความเป็นส่วนตัว                                                              |
 | Credits                                                                    | เครดิต                                                                     |
 | the Blocks / Robots / Mats / Learn page                                    | หน้าบล็อก / หน้าหุ่นยนต์ / หน้าสนาม / หน้าเรียน                                    |
 | Program & Monitor (the page)                                               | Program & Monitor (its name, unchanged)                                   |
@@ -291,18 +292,35 @@ Redo is ทำอีกครั้ง since step 3 (2026-12-13): ทำซ้�
 Scratch that children may know, so Redo took another (the Blocks page's and a level's Undo and
 Redo, Blockly's menu, the Docs).
 
+Since 2026-12-28 these are Thai too, each a `Phrase` (`src/lib/i18n/phrase.ts`: a key and its
+values, said by the page in the language it shows; tests read its English with `english()`):
+
+- a run's review and its differences (`src/lib/sim/review.ts`), how a “real” robot drove
+  (`describeDrift`), and why a run cannot start (`useMatRun`): `matrun.*`;
+- the Path tab: its problems, its notes, what a step resets (“✓ รีเซ็ต: …”) and how sure it is
+  (`src/lib/mats/path.ts`, `path-spread.ts`): `path.*`. **The rows and the block each step becomes
+  are in the blocks' language**, not the page's (`useWordsAsBlocks()` in `src/hooks/useLocale.ts`, or
+  `<Say words={blockWords}>`): a child finds that block on the Blocks page;
+- the LEGO model's notes, why it cannot be read, and the axle check (`src/lib/ldraw/`):
+  `model.*`, with the parts' names in `part-names.ts`. A phrase used inside a sentence is said
+  with a small first letter (`small: true`);
+- a file that cannot be read, saving and reading mats, a Learn progress file.
+
+In unit 8, what the driver of a recording does is Thai too (`src/lib/learn/texts/th-driver.json`, by
+its English words; `texts.test.ts` names any that lacks one); a recording of the child's own keeps
+the words it was made with. A made guide's links name their page in the language shown
+(`useGuidePageWords`).
+
+What the Python editor says is wrong (`src/lib/blocks/from-python/`) goes through `blockText`, as
+what the generator says a program has to fix does: Thai once the blocks are translated, in
+`src/lib/blocks/texts/th.json`. A new message there is `blockText('… {slot} …', { slot })`, never a
+template; `language.test.ts` names any without its Thai.
+
 Still in English in Thai mode, and why:
 
-- **Built from the blocks' English outside the blocks:** the Mats path list's rows and
-  “✓ resets”, the path plan's notes. (The blocks' own words are Thai since step 3,
-  [thai-blocks.md](thai-blocks.md).)
-- **The ruler's label on the mat** (“570 mm · turn left 52°”): it has no Thai key yet; the sentence
-  under the mat is Thai.
-- **Sentences composed in `src/lib/` that need restructuring first:** the LEGO model's notes and
-  the axle check (`src/lib/ldraw/`), a run review's events (“Gripped”,
-  “Let go of”, `src/lib/sim/review.ts`), `describeDrift`, `useMatRun`'s messages, mat storage
-  errors, the detail of a damaged level file, a unit 8 recording's moment words, a guide step's
-  link label.
+- **A damaged or hand-edited level file's details** (“Zone 3’s width is not a number.”,
+  `src/lib/learn/own-file.ts`): the sentence that it cannot be opened is Thai; the detail is for
+  whoever edited the file.
 - **What another program says:** the browser, the hub, MicroPython, GitHub; and the hardware test's
   report, which is written for `docs/compatibility.md`.
 - **Built into the page:** each page's title and description, and the notes for a browser without

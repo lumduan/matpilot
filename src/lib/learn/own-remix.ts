@@ -17,7 +17,7 @@ import {
 } from './own-level';
 import { guidePage } from './own-guide';
 import { functionNameProblem } from './own-names';
-import { inAProject } from './projects';
+import { inAProject } from './cards';
 import { DEFINE_BLOCK, programShape, type BlockState } from './program';
 import type { Scene } from './scene';
 
@@ -108,6 +108,8 @@ function goalsOn(scene: Scene, goals: readonly Goal[]): Goal[] {
       if ('parcel' in goal && !parcelIds.has(goal.parcel)) return false;
       // A made level's mat has no tiles to clean (project 6's, ADR 0033).
       if (goal.kind === 'clean') return false;
+      // Nor a goal to settle in a zone (project 10's).
+      if (goal.kind === 'stays') return false;
       if (goal.kind === 'uses') return OWN_BLOCKS.some((block) => block.uses?.type === goal.block);
       return true;
     })

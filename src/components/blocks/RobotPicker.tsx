@@ -35,13 +35,13 @@ function RobotPorts({ summary }: { summary: PortsSummary }) {
     <p
       className="robot-ports"
       title={title}
-      aria-label={`${words('blocks.ports.label')}: ${title}`}
       data-testid="robot-ports"
       data-from={drive.from}
       data-warn={summary.warn}
       data-left={drive.left}
       data-right={drive.right}
     >
+      <span className="visually-hidden">{words('blocks.ports.label')}: </span>
       {summary.warn && <Icon name="warning" />}
       <span className="robot-ports-wheels" data-testid="robot-ports-wheels">
         {words('blocks.ports.wheels', { left: drive.left, right: drive.right })}

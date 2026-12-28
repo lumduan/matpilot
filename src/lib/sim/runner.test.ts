@@ -1,10 +1,13 @@
 import { loadMicroPython } from '@micropython/micropython-webassembly-pyscript';
 import { describe, expect, it } from 'vitest';
 import type { SimRobot } from './engine';
+import { english } from '../i18n/phrase';
 import { MAX_PRINTED, MAX_TEXT } from './output';
 import {
+  MAX_TRACE,
   readTraceback,
   runProgram,
+  traceLines,
   type LoadMicroPython,
   type SimInput,
   type SimResult,
@@ -148,7 +151,7 @@ print(timer.time() >= 500, eye.color(), eye.reflection(), sonar.distance(), bump
     // The robot at (500, 500) facing up: the colour sensor 60 mm ahead sees white; the
     // distance sensor 80 mm ahead sees the wall at y 1000; no touch sensor on E.
     expect(result.events.map((event) => event.text)).toEqual(['True Color.WHITE 100 420 False']);
-    expect(result.sensorsMissing).toEqual(['touch sensor on port E']);
+    expect(result.sensorsMissing.map(english)).toEqual(['touch sensor on port E']);
   });
 
   it('sees a solid object, drives up to it and feels it with a touch sensor', async () => {
@@ -199,7 +202,7 @@ print(side.distance())
       sensors: [...base.sensors, { type: 'distance', port: 'F', xMm: 0, yMm: 0, facing: 'down' }],
     });
     expect(result.events.map((event) => event.text)).toEqual(['True', 'Color.BLACK True', '2000']);
-    expect(result.sensorsMissing).toEqual([
+    expect(result.sensorsMissing.map(english)).toEqual([
       'distance sensor looking forward, back, left or right on port F',
     ]);
   });
@@ -247,6 +250,12 @@ finally:
         'Traceback (most recent call last):\n  File "<stdin>", line 5, in <module>\n  File "/shapes.py", line 3, in square\nNameError: name \'x\' isn\'t defined\n',
       ),
     ).toEqual({ message: "NameError: name 'x' isn't defined", file: 'shapes.py', line: 3 });
+    // An error that the simulated pybricks raises is the program's line that called it.
+    expect(
+      readTraceback(
+        'Traceback (most recent call last):\n  File "<stdin>", line 9, in <module>\n  File "/pybricks/hubs.py", line 42, in text\nValueError: Invalid argument\n',
+      ),
+    ).toEqual({ message: 'ValueError: Invalid argument', file: 'main.py', line: 9 });
   });
 });
 
@@ -347,5 +356,42 @@ raise ValueError(${long})
     const result = await runProgram(load, input(`print('สวัสดี')\nprint('no newline', end='')\n`));
     expect(printed(result).map((event) => event.text)).toEqual(['สวัสดี']);
     expect(result).not.toHaveProperty('outputCut');
+  });
+});
+
+describe('the lines an error came through', () => {
+  it('keeps the lines of the program an error came through, the outermost first', async () => {
+    const files = [
+      { name: 'main.py', code: 'import shapes\nshapes.square(4)\n' },
+      { name: 'shapes.py', code: 'def square(x):\n    print(x / 0)\n' },
+    ];
+    const result = await runProgram(load, input(files[0]!.code, [files[1]!]));
+    expect(result.end).toEqual({
+      reason: 'error',
+      message: 'ZeroDivisionError: divide by zero',
+      file: 'shapes.py',
+      line: 2,
+    });
+    expect(result.trace).toEqual([
+      { file: 'main.py', line: 2, code: 'shapes.square(4)' },
+      { file: 'shapes.py', line: 2, code: 'print(x / 0)' },
+    ]);
+    // Never a line of the simulated pybricks, nor a text of the program's quoted in the message.
+    expect(
+      traceLines(
+        'Traceback (most recent call last):\n  File "<stdin>", line 2, in <module>\n  File "/pybricks/hubs.py", line 42, in text\n  File "/_steps.py", line 1, in step\nValueError: invalid syntax: \'File "shapes.py", line 1\'\n',
+        files,
+      ),
+    ).toEqual([{ file: 'main.py', line: 2, code: 'shapes.square(4)' }]);
+  });
+
+  it('keeps the last lines of a long traceback, and none when the program ends or is stopped', async () => {
+    const deep = await runProgram(load, input('def again(n):\n    again(n + 1)\nagain(0)\n'));
+    expect(deep.end).toMatchObject({ reason: 'error' });
+    expect(deep.trace?.length).toBe(MAX_TRACE);
+    expect(deep.trace?.at(-1)).toMatchObject({ file: 'main.py', code: 'again(n + 1)' });
+    const stopped = await runProgram(load, input('raise SystemExit\n'));
+    expect(stopped.end).toEqual({ reason: 'finished' });
+    expect(stopped.trace).toBeUndefined();
   });
 });

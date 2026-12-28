@@ -6,19 +6,21 @@ import { EN } from './en';
 import { LOCALES } from './locales';
 import { TH } from './th';
 import { TH_WITH_ENGLISH_BLOCKS } from './th-english-blocks';
-import { slotsOf, TABLES_FOR_TESTS, translate } from './words';
+import { slotsOf, translate } from './words';
+
+const TABLES = { en: EN, th: TH };
 
 describe('the words’ tables (ADR 0029)', () => {
   it('has every English key in every language, and no other', () => {
     for (const locale of LOCALES) {
-      expect(Object.keys(TABLES_FOR_TESTS[locale]).sort(), locale).toEqual(Object.keys(EN).sort());
+      expect(Object.keys(TABLES[locale]).sort(), locale).toEqual(Object.keys(EN).sort());
     }
   });
 
   it('keeps each text’s slots, by name, in every language', () => {
     for (const locale of LOCALES) {
       for (const [key, text] of Object.entries(EN)) {
-        const words = TABLES_FOR_TESTS[locale][key as keyof typeof EN];
+        const words = TABLES[locale][key as keyof typeof EN];
         expect(slotsOf(words).sort(), `${locale} ${key}`).toEqual(slotsOf(text).sort());
         expect(words.trim(), `${locale} ${key}`).not.toBe('');
       }

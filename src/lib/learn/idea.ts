@@ -87,6 +87,8 @@ export function levelIdea(level: Level): string {
   if (level.race) return RACE_IDEAS[level.race];
   // An AI's answer to judge (a trial, ADR 0033): the reading is the idea, whatever is in it.
   if (level.kind === 'judge') return 'read the blocks';
+  // The answer comes late (project 10): the wait is the idea, not the pipe's "when" block.
+  if (level.unit === 'too-hot-too-cold') return 'wait, then look';
   // A list of jobs, each a block of your own that starts at its own place: what is in the blocks
   // is not the idea; two jobs show the blocks, three or more their order.
   const jobs = level.unit === 'two-minutes' ? jobList(level.solution) : 0;

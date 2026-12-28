@@ -9,14 +9,22 @@ import {
   useSyncExternalStore,
 } from 'react';
 import { blocksTranslated, subscribeBlockWords } from '@/lib/i18n/block-words';
-import { holdWords, showWords } from '@/lib/i18n/first-paint';
+import { holdWords, pageStarted, showWords } from '@/lib/i18n/first-paint';
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/locales';
-import { chooseLocaleHere, currentLocale, subscribeLocale } from '@/lib/i18n/store';
+import { chooseLocaleHere, currentLocale, shownLocale, subscribeLocale } from '@/lib/i18n/store';
 import { wordsFor, type Words } from '@/lib/i18n/words';
+
+// A Thai visitor's words start loading as soon as the page's scripts run, beside the page starting
+// (src/lib/i18n/tables.ts), and the page's first view waits for them (src/lib/i18n/first-paint.ts).
+if (typeof window !== 'undefined') {
+  pageStarted();
+  shownLocale();
+}
 
 /**
  * The language the site shows (ADR 0029), the same in every tab: English in the built page and
- * while it starts, then the chosen one. `<html lang>` follows it (`usePageLanguage`).
+ * while it starts, then the chosen one, once its words are in. `<html lang>` follows it
+ * (`usePageLanguage`).
  *
  * `translated` is whether the blocks speak it too (src/lib/i18n/block-words.ts): the words name
  * the blocks as they are shown, so they change when it does.
@@ -27,7 +35,7 @@ export function useLocale(): {
   readonly words: Words;
   readonly translated: boolean;
 } {
-  const locale = useSyncExternalStore(subscribeLocale, currentLocale, () => DEFAULT_LOCALE);
+  const locale = useSyncExternalStore(subscribeLocale, shownLocale, () => DEFAULT_LOCALE);
   const translated = useSyncExternalStore(subscribeBlockWords, blocksTranslated, () => false);
   const words = useMemo(() => wordsFor(locale, translated), [locale, translated]);
   return { locale, choose: chooseLocaleHere, words, translated };
@@ -35,6 +43,19 @@ export function useLocale(): {
 
 /** The words of the language shown: `words('nav.learn')`. */
 export const useWords = (): Words => useLocale().words;
+
+/**
+ * The words of the language the blocks are shown in: English until the "Translate into Thai"
+ * button is pressed (src/lib/i18n/block-words.ts). For what is made of a block's own words outside
+ * the editor, as the Mats page's list of moves. (`useBlockWords` gives a block's word for its English.)
+ */
+export function useWordsAsBlocks(): Words {
+  const { locale, translated } = useLocale();
+  return useMemo(
+    () => wordsFor(translated ? locale : DEFAULT_LOCALE, translated),
+    [locale, translated],
+  );
+}
 
 /**
  * The page's language, once for the whole page (the root layout's `PageLanguage`): sets

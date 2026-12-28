@@ -25,7 +25,9 @@
  * once the later command takes over, as on the hub. A place that only sets the movement speed does
  * not count as moving the robot (ADR 0025, D3 as amended 2026-12-21): it gives the drive base no
  * command, so nothing takes over, and the other place's next "start moving" drives at the new
- * speed. Its place still stops the robot when cut short, as before.
+ * speed. Its place still stops the robot when cut short, as before. Nor does a place that only
+ * reads a motor (its position) or only sets its speed count as moving that motor (D3's note of
+ * 2026-12-26): one place runs the leg until it stalls, the other watches how far it has gone.
  *
  * Pybricks facts, cited at v4.1.3 (FW = https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/):
  * - `multitask(*coroutines, race=False)` waits for all; with race=True for the first, and the
@@ -275,12 +277,13 @@ export function registerTasksGenerator(): void {
         motorPorts: used.motorPorts,
         setUpMotors: setUpMotors(block.getInputTargetBlock(`DO${index}`)),
       };
-      // The robot moves in this place only if a block commands it, not if one only sets its
-      // speed (the facts above); what a place cut short stops is as before.
+      // The robot or a motor moves in this place only if a block commands it, not if one only
+      // sets its speed or reads it, such as a motor's position (the facts above); what a place cut
+      // short stops is as before.
       moving.push([
         ...(used.robotMoves ? [ROBOT_LABEL] : []),
-        ...own.motorPorts.map((port) => blockText('Motor {port}', { port })),
-        ...own.setUpMotors.map((motor) => `“${motor}”`),
+        ...used.motorMoves.map((port) => blockText('Motor {port}', { port })),
+        ...setUpMotors(block.getInputTargetBlock(`DO${index}`), true).map((motor) => `“${motor}”`),
       ]);
       const inputs = enclosingInputs(block);
       let cutShort = body;

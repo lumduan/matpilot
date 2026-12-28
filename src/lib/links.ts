@@ -68,5 +68,11 @@ export const OTHER_CREDITS = [
   { name: 'Next.js and React', what: 'the pages', url: 'https://nextjs.org' },
 ] as const;
 
+/** Who serves matpilot.org (ADR 0032), and its privacy policy (opened 2026-12-27). */
+export const HOST = {
+  name: 'Cloudflare',
+  privacy: 'https://www.cloudflare.com/privacypolicy/',
+} as const;
+
 /** MatPilot's own source. */
 export const MATPILOT_SOURCE = 'https://github.com/lumduan/matpilot';

@@ -4,7 +4,7 @@ import { Icon } from '@/components/Icon';
 import { useProjectTexts } from '@/hooks/useLevelTexts';
 import { useOffline } from '@/hooks/useOffline';
 import { useWords } from '@/hooks/useLocale';
-import type { Project } from '@/lib/learn/projects';
+import type { ProjectCard } from '@/lib/learn/cards';
 import { shownProject } from '@/lib/learn/texts';
 import {
   VIDEO_LINK,
@@ -111,7 +111,7 @@ export function GuideVideoLink({ video }: { video: MatPilotVideo }) {
 }
 
 /** A project's video, as its page and its levels show it. */
-export function ProjectVideoLink({ project }: { project: Project }) {
+export function ProjectVideoLink({ project }: { project: ProjectCard }) {
   const projectTexts = useProjectTexts();
   return (
     <VideoLink
@@ -125,7 +125,7 @@ export function ProjectVideoLink({ project }: { project: Project }) {
  * The small box at the foot of a project level's words (ADR 0034 D4): headed "For parents and
  * teachers", as the link leaves MatPilot for a site made for older viewers.
  */
-export function ProjectVideoBox({ project }: { project: Project }) {
+export function ProjectVideoBox({ project }: { project: ProjectCard }) {
   const words = useWords();
   return (
     <section

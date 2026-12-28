@@ -45,7 +45,7 @@ export const SIMPLE_STYLE = {
   flow: 'loop_blocks',
 } as const;
 
-/** Shadow blocks that hold one picture number field (named in ./names.ts, which needs no Blockly). */
+/** Shadow blocks that hold one number field (named in ./names.ts, which needs no Blockly). */
 export { SHADOW };
 
 /** Notes for "play note", middle C up an octave; equal temperament, A = 440 Hz, rounded. */
@@ -132,7 +132,8 @@ const SENSOR_SWATCHES = pictures(
   SENSOR_COLOR_OPTIONS.map(([label, value]) => [swatch(value, label), value] as const),
 );
 
-const COLUMNS: readonly Option[] = ['1', '2', '3', '4', '5'].map((n) => [n, n] as const);
+/** Where one of the 5 × 5 lights can be: column 1 (left) to 5, row 1 (top) to 5. */
+const PLACES: readonly Option[] = ['1', '2', '3', '4', '5'].map((n) => [n, n] as const);
 
 const LINE_TARGET_LABELS: Readonly<Record<LineTarget, string>> = {
   LINE: 'the line',
@@ -207,6 +208,19 @@ export const SIMPLE_BLOCK_DEFINITIONS: readonly BlockJson[] = [
       args0: [{ type: FIELD_TYPES.throttle, name: 'PERCENT', value: 50 }],
       style: SIMPLE_STYLE.motor,
       tooltip: 'A percentage. Tap to set it with a lever.',
+    },
+    'Number',
+  ),
+  // A list, not a number to type: on a phone Blockly asks for a typed number in the browser's own
+  // dialog, and the list shows which lights there are (ADR 0010, amendment of 2026-12-26).
+  reporter(
+    {
+      type: SHADOW.place,
+      message0: '%1',
+      args0: [dropdown('PLACE', PLACES)],
+      style: SIMPLE_STYLE.light,
+      tooltip:
+        '1 to 5: columns from the left, rows from the top. A variable or a sum can go here too.',
     },
     'Number',
   ),
@@ -537,14 +551,10 @@ export const SIMPLE_BLOCK_DEFINITIONS: readonly BlockJson[] = [
   statement({
     type: 'mp_light_pixel',
     message0: '%1 light column %2 row %3 at %4',
-    args0: [
-      icon('light'),
-      dropdown('COLUMN', COLUMNS),
-      dropdown('ROW', COLUMNS),
-      number('BRIGHTNESS'),
-    ],
+    args0: [icon('light'), number('COLUMN'), number('ROW'), number('BRIGHTNESS')],
     style: SIMPLE_STYLE.light,
-    tooltip: 'Lights one light. Column 1 is on the left, row 1 at the top.',
+    tooltip:
+      'Lights one light. Column 1 is on the left, row 1 at the top. Outside 1 to 5, nothing lights.',
   }),
   statement({
     type: 'mp_light_button',

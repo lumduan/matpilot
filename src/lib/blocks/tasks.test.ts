@@ -296,6 +296,41 @@ finally:
     ]);
   });
 
+  it('does not count a place that only reads a motor, or only sets its speed (D3)', async () => {
+    // Season 6, episode 5: a leg runs until it stalls; beside it, "if it goes past 90, there is no
+    // floor". The second place gives the motor no command, so nothing can take over.
+    const position = { type: 'mp_motor_position', fields: { PORT: 'A' } };
+    const past90 = {
+      type: 'logic_compare',
+      fields: { OP: 'GT' },
+      inputs: { A: value(position), B: num(90) },
+    };
+    const untilItStalls: State = {
+      type: 'mp_motor_run_until_stalled',
+      fields: { PORT: 'A', DIRECTION: 'CLOCKWISE', STRENGTH: 20 },
+    };
+    const watch = repeatUntil(past90, [waitSeconds(0.1)]);
+    const slower: State = {
+      type: 'mp_motor_set_speed',
+      fields: { PORT: 'A' },
+      inputs: { SPEED: num(20) },
+    };
+    for (const mode of ['ALL', 'RACE'] as const) {
+      expect(warningsOf([[untilItStalls], [watch]], mode)).toEqual([]);
+      expect(warningsOf([[motorFor('A', 90)], [slower]], mode)).toEqual([]);
+      expect(warningsOf([[watch], [watch]], mode)).toEqual([]);
+      // A place that watches and then moves it is one of those that command it.
+      expect(warningsOf([[untilItStalls], [watch, motorFor('A', -90)]], mode)).toEqual([
+        'Motor A is used in two places at the same time. If two places command it at once, the later command takes over. That is fine when the places take turns, for example when one waits for a signal from the other.',
+      ]);
+    }
+    // What a place cut short stops is as before (D4).
+    const { code, problems } = generate(program([together([[untilItStalls], [watch]], 'RACE')]));
+    expect(problems).toEqual([]);
+    expect(code.match(/except GeneratorExit:\n +motor_a\.stop\(\)/g)).toHaveLength(2);
+    await expectCompiles(code);
+  });
+
   it('says it in Thai blocks with “two” as a word and more as a digit (thai.md)', async () => {
     // The maintainer, 2026-12-21: "ใน สอง ช่อง" read oddly. Thai writes a number word without
     // spaces (ในสองช่อง), a digit with them (ใน 3 ช่อง).

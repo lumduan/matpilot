@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { Icon } from '@/components/Icon';
 import { useBackup, type RestoreReport } from '@/hooks/useBackup';
@@ -24,8 +25,9 @@ type State =
 /**
  * Back up everything and Restore (ADR 0031, D5), beside the Learn progress file: one file with
  * the learners' progress (one learner's, or everyone's), the levels made here, the robots, the
- * mats and their paths. A file opened is read part by part and summed up before anything is
- * restored; restoring adds what is missing and deletes nothing.
+ * mats and their paths, and the programs of the Blocks page and the Program & Monitor page. A file
+ * opened is read part by part and summed up before anything is restored; restoring adds what is
+ * missing and deletes nothing.
  */
 export function BackupPanel() {
   const backup = useBackup();
@@ -190,6 +192,10 @@ export function BackupPanel() {
                 paths: state.backup.mats.filter((each) => each.path.length > 0).length,
               })}
             </li>
+            {state.backup.program && (
+              <li>{words('backup.program', { name: state.backup.program.name })}</li>
+            )}
+            {state.backup.python !== null && <li>{words('backup.python')}</li>}
             {state.backup.skipped > 0 && (
               <li>{words('backup.skipped', { n: state.backup.skipped })}</li>
             )}
@@ -215,23 +221,100 @@ export function BackupPanel() {
         </div>
       )}
       {state.kind === 'restored' && (
-        <p className="notice notice-ok" role="status" data-testid="backup-note">
-          {words('backup.restored', {
-            file: state.file,
-            merged: state.report.merged,
-            learners: state.report.learners,
-            added: state.report.added,
-            same: state.report.same,
-          })}
-          {state.report.paths > 0 && (
-            <> {words('backup.restoredPaths', { n: state.report.paths })}</>
+        <>
+          <p className="notice notice-ok" role="status" data-testid="backup-note">
+            {words('backup.restored', {
+              file: state.file,
+              merged: state.report.merged,
+              learners: state.report.learners,
+              added: state.report.added,
+              same: state.report.same,
+            })}
+            {state.report.paths > 0 && (
+              <> {words('backup.restoredPaths', { n: state.report.paths })}</>
+            )}
+            {state.report.programPut !== null && (
+              <> {words('backup.programPut', { name: state.report.programPut })}</>
+            )}
+            {state.report.pythonPut && <> {words('backup.pythonPut')}</>}
+            {state.report.learnersLeft > 0 && (
+              <> {words('backup.learnersLeft', { n: state.report.learnersLeft })}</>
+            )}
+            {state.report.failed > 0 && (
+              <> {words('backup.restoredFailed', { n: state.report.failed })}</>
+            )}
+          </p>
+          {state.report.programWaits && (
+            <WaitingProgram
+              id="backup-program"
+              text={words('backup.programWaits', { name: state.report.programWaits.name })}
+              onOpen={() => backup.handToBlocks(state.report.programWaits!)}
+              onSave={() => backup.saveProgram(state.report.programWaits!)}
+            />
           )}
-          {state.report.learnersLeft > 0 && (
-            <> {words('backup.learnersLeft', { n: state.report.learnersLeft })}</>
+          {state.report.pythonWaits !== null && (
+            <WaitingProgram
+              id="backup-python"
+              text={words('backup.pythonWaits')}
+              onSave={() => backup.savePython(state.report.pythonWaits!)}
+            />
           )}
-          {state.report.failed > 0 && (
-            <> {words('backup.restoredFailed', { n: state.report.failed })}</>
-          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+/**
+ * A program in the backup that was not put on its page, as that page has another: open it there
+ * (the Blocks page asks before it replaces anything, as it does for a Learn level's program), or
+ * save it as a file of its own.
+ */
+function WaitingProgram({
+  id,
+  text,
+  onOpen,
+  onSave,
+}: {
+  id: string;
+  text: string;
+  onOpen?: () => Promise<boolean>;
+  onSave: () => Promise<string>;
+}) {
+  const words = useWords();
+  const router = useRouter();
+  const [note, setNote] = useState<string | null>(null);
+  const open = async () => {
+    if (await onOpen?.()) router.push('/blocks');
+    else setNote(words('backup.notHanded'));
+  };
+  const save = async () => setNote(words('backup.savedPart', { file: await onSave() }));
+  return (
+    <div className="notice learn-backup-choice" data-testid={id}>
+      <p>{text}</p>
+      <div className="learn-progress-file">
+        {onOpen && (
+          <button
+            type="button"
+            className="button button-small"
+            onClick={() => void open()}
+            data-testid={`${id}-open`}
+          >
+            {words('backup.openOnBlocks')}
+          </button>
+        )}
+        <button
+          type="button"
+          className="button button-small"
+          onClick={() => void save()}
+          data-testid={`${id}-save`}
+        >
+          {words('backup.saveAsFile')}
+        </button>
+      </div>
+      {note && (
+        <p role="status" data-testid={`${id}-note`}>
+          {note}
         </p>
       )}
     </div>

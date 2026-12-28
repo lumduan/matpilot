@@ -65,6 +65,14 @@ describe('the Learn levels in Thai (ADR 0029, step 2)', () => {
     }
     expect([...missing]).toEqual([]);
   });
+
+  it('says in Thai what the driver of every recording does', () => {
+    const driver = new Set(
+      ALL_LEVELS.flatMap((level) => (level.controller ?? []).map((moment) => moment.words)),
+    );
+    expect(driver.size).toBeGreaterThan(20);
+    expect([...driver].filter((words) => !THAI.test(TH_LABELS[words] ?? ''))).toEqual([]);
+  });
 });
 
 describe('the projects in Thai (ADR 0033 D8)', () => {

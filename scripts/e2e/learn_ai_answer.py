@@ -126,9 +126,10 @@ def say(page, answer):
 def run(page):
     """Presses Run and goes to the end of the playback; returns the result's outcome."""
     page.eval(f"{T('learn-run')}.click()")
-    page.until(f"!!{T('learn-skip')}", timeout=120)
+    # A program that stops at once has no playback to skip: its result is there already.
+    page.until(f"!!{T('learn-skip')} || !!{T('learn-result')}", timeout=120)
     during = page.eval(f"[{T('learn-judge-yes')}?.disabled ?? null, {T('learn-judge-no')}?.disabled ?? null]")
-    page.eval(f"{T('learn-skip')}.click()")
+    page.eval(f"{T('learn-skip')}?.click()")
     page.until(f"!!{T('learn-result')}", timeout=60)
     page.wait(0.5)
     return {"during": during, "judged": attr(page, "learn-result", "data-judged"),
@@ -380,7 +381,8 @@ def mend_python(page, change):
     page.eval(f"{T('learn-python')}.click()")
     page.wait(0.5)
     said = [each.strip() for each in python.split("\n")]
-    at = said.index("try:") + 1
+    # The program's first line is under "try:", or under "async def main():" where stacks run beside it.
+    at = min(said.index(line) for line in ("try:", "async def main():") if line in said) + 1
     return "" if any(said[i:i + len(new)] == list(new) for i in range(at, len(said))) else f"the blocks' Python is still {python[-500:]!r}"
 
 

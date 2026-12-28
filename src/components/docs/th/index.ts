@@ -22,5 +22,6 @@ export const THAI_DOCS: Partial<Record<DocHref, ThaiPage>> = {
   '/docs/mats': () => import('./mats'),
   '/docs/lines-and-walls': () => import('./lines-and-walls'),
   '/docs/grown-ups': () => import('./grown-ups'),
+  '/docs/privacy': () => import('./privacy'),
   '/docs/credits': () => import('./credits'),
 };

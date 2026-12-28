@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/get-started/page.tsx 67111e17ec9c
+// from: src/app/(site)/docs/get-started/page.tsx af2274c36b28
 
 import Link from 'next/link';
 import { DocsNext } from '../DocsNav';
@@ -18,6 +18,10 @@ export default function GetStartedTh() {
 
       <section className="doc-section" aria-labelledby="need-title">
         <h2 id="need-title">ของที่ต้องใช้</h2>
+        <p>
+          ถ้าแค่ลองเล่น ไม่ต้องมีอะไรเลย: ที่หน้า<Link href="/learn">เรียน</Link> หุ่นยนต์บนสนามแบบ 3D
+          จะทำตามบล็อกของคุณ ส่วนถ้าใช้กับหุ่นจริง ต้องมี:
+        </p>
         <ul className="doc-steps doc-steps-plain">
           <li>
             <HubIcon />

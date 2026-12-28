@@ -19,6 +19,8 @@ import { Order, pythonGenerator } from 'blockly/python';
 import { ICONS } from './fields/images';
 import { INDENT, noteCall } from './generator-context';
 import { blockText } from './language';
+import { checkName, type NameRules } from './name-check';
+import { FieldName } from './name-field';
 import { hatMark } from './step-marks';
 import {
   MAIN_TAB_ID,
@@ -46,6 +48,9 @@ export const INPUT_NAME_MAX_LENGTH = 20;
 export const MAX_FUNCTION_INPUTS = 5;
 export const NEW_FUNCTION_NAME = 'my_function';
 const NEW_INPUT_NAMES = ['x', 'y', 'z'];
+/** Names that work, for the note beside a name that does not (./name-note.ts). */
+export const FUNCTION_NAME_EXAMPLE = 'go_forward';
+export const INPUT_NAME_EXAMPLE = 'speed';
 
 export interface FunctionInput {
   readonly id: string;
@@ -164,24 +169,72 @@ export function uniqueFunctionName(
   }
 }
 
+/** The rules of a function's name: among the program's other functions and its tabs. */
+function functionNameRules(block: Blockly.Block | null): NameRules {
+  return {
+    maxLength: FUNCTION_NAME_MAX_LENGTH,
+    free: (name) => (block ? uniqueFunctionName(name, block.workspace, block.id) : name),
+    taken: 'numbered',
+    example: FUNCTION_NAME_EXAMPLE,
+  };
+}
+
+/** The rules of an input's name: among its define block's other inputs. */
+function inputNameRules(block: DefineBlock | null, id: string): NameRules {
+  const others = new Set(
+    (block?.inputs_ ?? []).filter((input) => input.id !== id).map((input) => input.name),
+  );
+  return {
+    maxLength: INPUT_NAME_MAX_LENGTH,
+    free: (name) => {
+      if (!others.has(name)) return name;
+      for (let n = 2; ; n += 1) {
+        const next = `${name.slice(0, INPUT_NAME_MAX_LENGTH - String(n).length)}${n}`;
+        if (!others.has(next) && !isReservedName(next)) return next;
+      }
+    },
+    taken: 'refused',
+    example: INPUT_NAME_EXAMPLE,
+  };
+}
+
+const inputIdOf = (field: Blockly.Field) => (field.name ?? '').slice('INPUT_'.length);
+
+function renameInput(block: DefineBlock, id: string, name: string): void {
+  block.inputs_ = block.inputs_.map((input) => (input.id === id ? { ...input, name } : input));
+}
+
 /** Function names and the program's other names they may not take. */
 function functionNameValidator(this: Blockly.FieldTextInput, text: string): string | null {
-  const name = cleanPythonName(text, FUNCTION_NAME_MAX_LENGTH);
-  if (name === '' || isReservedName(name)) return null;
-  const block = this.getSourceBlock();
-  return block ? uniqueFunctionName(name, block.workspace, block.id) : name;
+  const check = checkName(text, functionNameRules(this.getSourceBlock()));
+  return check.ok ? check.name : null;
 }
 
 function inputNameValidator(this: Blockly.FieldTextInput, text: string): string | null {
-  const name = cleanPythonName(text, INPUT_NAME_MAX_LENGTH);
-  if (name === '' || isReservedName(name)) return null;
   const block = this.getSourceBlock() as DefineBlock | null;
-  const id = (this.name ?? '').slice('INPUT_'.length);
-  if (!block) return name;
-  if (block.inputs_.some((input) => input.id !== id && input.name === name)) return null;
-  block.inputs_ = block.inputs_.map((input) => (input.id === id ? { ...input, name } : input));
-  return name;
+  const id = inputIdOf(this);
+  const check = checkName(text, inputNameRules(block, id));
+  if (!check.ok) return null;
+  if (block) renameInput(block, id, check.name);
+  return check.name;
 }
+
+/** The box a function's name is typed into: it says why when the name is not what was typed. */
+const functionNameField = () =>
+  new FieldName(NEW_FUNCTION_NAME, functionNameValidator, {
+    rules: (field) => functionNameRules(field.getSourceBlock()),
+  });
+
+const inputNameField = (name: string) =>
+  new FieldName(name, inputNameValidator, {
+    rules: (field) =>
+      inputNameRules(field.getSourceBlock() as DefineBlock | null, inputIdOf(field)),
+    // “long” is refused, but “lon” before it was a name: the block goes back with its field.
+    kept: (field, kept) => {
+      const block = field.getSourceBlock() as DefineBlock | null;
+      if (block) renameInput(block, inputIdOf(field), kept);
+    },
+  });
 
 /** The define block around `block`, if any. */
 function enclosingDefinition(block: Blockly.Block): DefineBlock | null {
@@ -224,7 +277,7 @@ const DEFINE_BLOCK = {
     this.appendDummyInput('HEAD')
       .appendField(new Blockly.FieldImage(ICONS.function, 24, 24, ''), 'ICON')
       .appendField(blockText('define'), 'DEFINE')
-      .appendField(new Blockly.FieldTextInput(NEW_FUNCTION_NAME, functionNameValidator), 'NAME');
+      .appendField(functionNameField(), 'NAME');
     this.appendStatementInput('DO');
     this.setStyle(FUNCTION_DEFINE_STYLE);
     this.setTooltip(
@@ -253,10 +306,7 @@ const DEFINE_BLOCK = {
     }
     if (this.inputs_.length > 0) head.appendField(blockText('with'), 'WITH');
     for (const input of this.inputs_) {
-      head.appendField(
-        new Blockly.FieldTextInput(input.name, inputNameValidator),
-        `INPUT_${input.id}`,
-      );
+      head.appendField(inputNameField(input.name), `INPUT_${input.id}`);
     }
     if (this.inputs_.length < MAX_FUNCTION_INPUTS) {
       head.appendField(
@@ -556,7 +606,7 @@ export function endFunctionGeneration(): void {
 
 /** Whether `name` appears in `code` as a name of its own (not `x.name`, not inside a word). */
 export function usesName(code: string, name: string): boolean {
-  return new RegExp(`(?<![\\w.])${name}\\b`).test(code);
+  return new RegExp(`(?:^|[^\\w.])${name}\\b`).test(code);
 }
 
 /**

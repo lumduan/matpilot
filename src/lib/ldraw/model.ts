@@ -16,6 +16,7 @@
  * names it, by the library's name or, in a file BrickLink Studio exported, by Studio's
  * (./studio.ts). What a part is and how big it is comes from ./parts.ts.
  */
+import { english, phrase, type Phrase } from '../i18n/phrase';
 import { isStudioExport, libraryName } from './studio';
 
 export type Vec3 = readonly [number, number, number];
@@ -97,9 +98,23 @@ export interface LdrawModel {
   readonly placed?: readonly PlacedSubmodel[];
 }
 
-export type ReadModelResult =
-  | { readonly ok: true; readonly model: LdrawModel }
-  | { readonly ok: false; readonly message: string };
+/**
+ * What could not be read or found in a model: `said` for the page's language (ADR 0029), and
+ * `message`, the same in English.
+ */
+export interface ModelRefusal {
+  readonly ok: false;
+  readonly said: Phrase;
+  readonly message: string;
+}
+
+export const refuseModel = (said: Phrase): ModelRefusal => ({
+  ok: false,
+  said,
+  message: english(said),
+});
+
+export type ReadModelResult = { readonly ok: true; readonly model: LdrawModel } | ModelRefusal;
 
 /** A file name as line type 1 writes it, made into the form parts are known by. */
 export const partKey = (name: string) =>
@@ -261,7 +276,7 @@ function carriedPoints(
  */
 export function readLdraw(text: string, fileName: string): ReadModelResult {
   if (text.length > MAX_MODEL_BYTES) {
-    return { ok: false, message: 'This model file is too big (over 1 MB) for MatPilot.' };
+    return refuseModel(phrase('model.error.big'));
   }
   const files = splitFiles(text, fileName);
   const fromStudio = isStudioExport(text);
@@ -337,25 +352,13 @@ export function readLdraw(text: string, fileName: string): ReadModelResult {
   walk(main, IDENTITY, ZERO, 16, 0, new Set([main]));
 
   if (tooDetailed) {
-    return {
-      ok: false,
-      message:
-        'The parts this model carries place each other too many times over to be read. Is it the right file?',
-    };
+    return refuseModel(phrase('model.error.detailed'));
   }
   if (tooMany) {
-    return {
-      ok: false,
-      message: `This model has more than ${MAX_PLACED_PARTS} parts: more than a robot. Is it the right file?`,
-    };
+    return refuseModel(phrase('model.error.many', { n: MAX_PLACED_PARTS }));
   }
   if (parts.length === 0) {
-    return {
-      ok: false,
-      message: tooDeep
-        ? 'This model’s submodels place each other in a loop, so it cannot be read.'
-        : 'MatPilot found no LEGO® parts in this file. Is it an LDraw model (.ldr or .mpd)?',
-    };
+    return refuseModel(phrase(tooDeep ? 'model.error.loop' : 'model.error.none'));
   }
   return {
     ok: true,

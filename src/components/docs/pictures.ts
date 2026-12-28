@@ -14,12 +14,22 @@ export const PICTURES = {
     width: 1280,
     height: 613,
     marks: {
-      debug: [44.8, 17.7],
+      debug: [52.1, 17.7],
       state: [1.1, 27.8],
       next: [75.1, 34.5],
       continue: [84.3, 34.5],
       values: [7.2, 36.7],
       block: [27.1, 79.5],
+    },
+  },
+  'blocks-lists': {
+    file: 'blocks-lists.webp',
+    width: 1137,
+    height: 330,
+    marks: {
+      add: [19.2, 36.5],
+      each: [25.3, 74.6],
+      python: [91.5, 72.0],
     },
   },
   'blocks-page': {
@@ -30,9 +40,9 @@ export const PICTURES = {
       search: [10.5, 26.5],
       categories: [10.1, 31.4],
       start: [25.1, 29.4],
-      run: [27.7, 13.5],
-      upload: [35.7, 13.0],
-      connect: [55.8, 13.5],
+      run: [35.1, 13.5],
+      upload: [43.0, 13.0],
+      connect: [63.2, 13.5],
       devices: [37.1, 14.6],
       view: [92.9, 7.8],
       python: [88.0, 34.9],
@@ -56,7 +66,7 @@ export const PICTURES = {
     height: 505,
     marks: {
       plus: [9.2, 76.9],
-      python: [80.4, 72.2],
+      python: [89.8, 72.2],
     },
   },
   'blocks-tasks': {
@@ -113,10 +123,10 @@ export const PICTURES = {
     height: 800,
     marks: {
       goal: [30.6, 31.4],
-      watch: [14.6, 39.0],
+      watch: [14.6, 57.4],
       view: [82.3, 17.4],
       blocks: [68.8, 70.9],
-      result: [30.6, 65.2],
+      result: [30.6, 42.2],
     },
   },
   'learn-maker': {
@@ -135,22 +145,22 @@ export const PICTURES = {
   'learn-map': {
     file: 'learn-map.webp',
     width: 952,
-    height: 1509,
+    height: 1622,
     marks: {
-      learners: [23.6, 12.7],
-      continue: [9.5, 23.4],
-      lesson: [14.3, 65.5],
-      bubble: [38.1, 65.5],
+      learners: [23.6, 11.8],
+      continue: [9.5, 21.8],
+      lesson: [14.3, 67.9],
+      bubble: [38.1, 67.9],
     },
   },
   'learn-projects': {
     file: 'learn-projects.webp',
     width: 952,
-    height: 4833,
+    height: 5350,
     marks: {
-      project: [31.3, 2.8],
-      start: [6.9, 12.5],
-      about: [28.4, 11.8],
+      project: [31.3, 2.5],
+      start: [6.9, 11.3],
+      about: [28.4, 10.7],
     },
   },
   'learn-steps': {
@@ -160,8 +170,8 @@ export const PICTURES = {
     marks: {
       bar: [39.5, 37.9],
       glow: [66.0, 79.6],
-      line: [88.9, 83.1],
-      values: [10.3, 95.8],
+      line: [89.8, 83.1],
+      values: [10.3, 99.1],
     },
   },
   'learn-tables': {
@@ -169,7 +179,7 @@ export const PICTURES = {
     width: 1280,
     height: 1000,
     marks: {
-      score: [29.4, 88.4],
+      score: [29.4, 49.9],
       table: [65.5, 17.2],
     },
   },
@@ -277,7 +287,7 @@ export const PICTURES = {
     width: 1280,
     height: 900,
     marks: {
-      button: [25.8, 94.7],
+      button: [22.1, 94.7],
       robot: [39.2, 55.8],
     },
   },
@@ -300,9 +310,9 @@ export const PICTURES = {
     height: 900,
     marks: {
       object: [22.2, 66.3],
-      kind: [85.9, 25.4],
-      shape: [74.7, 42.1],
-      weight: [74.7, 50.5],
+      kind: [85.9, 27.7],
+      shape: [74.7, 44.2],
+      weight: [74.7, 52.8],
       fixed: [75.0, 61.5],
     },
   },
@@ -347,7 +357,7 @@ export const PICTURES = {
     height: 900,
     marks: {
       path: [19.5, 53.5],
-      playback: [19.0, 96.4],
+      playback: [16.0, 96.4],
     },
   },
   'robots-hub-result': {
@@ -402,12 +412,12 @@ export const PICTURES = {
     width: 1280,
     height: 1150,
     marks: {
-      choice: [2.0, 9.4],
-      name: [55.1, 20.3],
+      choice: [2.0, 9.5],
+      name: [55.1, 20.5],
       drawing: [80.0, 23.5],
-      model: [88.2, 81.1],
-      calibrate: [83.9, 98.7],
-      save: [90.8, 4.5],
+      model: [85.9, 77.2],
+      calibrate: [82.0, 94.9],
+      save: [91.2, 4.7],
     },
   },
 } as const;

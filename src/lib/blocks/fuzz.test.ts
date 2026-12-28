@@ -14,7 +14,7 @@ import { pythonGenerator } from 'blockly/python';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { hubDebugCopy } from '../debug/copy';
 import { newRobot } from '../robots/profile';
-import { generateTabs, type GeneratedProgram } from './generator';
+import { blockLinesOf, generateTabs, type GeneratedProgram } from './generator';
 import { loadWorkspace, registerBlocks } from './register';
 import { MAIN_TAB_ID, cleanTabNames, linkTab, type ProgramTab } from './tabs';
 import { HELPER_BLOCKS, RefusedProgram } from './upgrade';
@@ -28,6 +28,9 @@ const VALUES: readonly unknown[] = [...TEXTS, 12345, 2, -1, true, null, [MARK], 
 
 /** What a program says when its Python cannot be made (./generator.ts, failedProgram). */
 const NOT_MADE = /cannot make Python/;
+
+/** How many programs' lines were known to be their blocks', or not. */
+const LINES = { known: 0, unknown: 0 };
 
 type Workspace = { readonly blocks: object; readonly variables?: object[] };
 interface SavedTab {
@@ -91,7 +94,14 @@ function make(tabs: readonly SavedTab[], tasks = false): GeneratedProgram | 'ref
     }
     // What the page keeps after each change is made from the blocks too: it must not fail either.
     for (const tab of program) Blockly.serialization.workspaces.save(tab.workspace);
-    return generateTabs(program, { robot: newRobot(), steps: true, runTask: tasks });
+    const options = { robot: newRobot(), runTask: tasks };
+    const made = generateTabs(program, { ...options, steps: true });
+    // Whose lines are whose (ADR 0045): the copy it is read from is the same Python, whatever a
+    // file says, or nothing is marked.
+    if (!NOT_MADE.test(made.problems.map((problem) => problem.message).join(' '))) {
+      LINES[blockLinesOf(program, options, made) ? 'known' : 'unknown'] += 1;
+    }
+    return made;
   } finally {
     for (const tab of program) {
       try {
@@ -317,6 +327,11 @@ describe('a block from a file', () => {
 });
 
 describe('the check itself', () => {
+  it('knew whose lines were whose in every program made above (ADR 0045)', () => {
+    expect(LINES.unknown).toBe(0);
+    expect(LINES.known).toBeGreaterThan(1000);
+  });
+
   it('finds a text that is code, and a string left open', () => {
     const type = 'fuzz_test_block';
     Blockly.Blocks[type] = {

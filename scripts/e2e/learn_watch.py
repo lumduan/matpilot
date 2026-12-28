@@ -210,8 +210,9 @@ def challenge(page):
     run_and_wait(page)
     check("1-10: the run did not pass", "Try again" in (page.eval(f"{T('learn-result')}.innerText") or ""))
     page.until(f"!!{PANEL}", timeout=30)
-    check("1-10: the run that did not pass opened the panel, right after the goal",
-          page.eval(f"{T('learn-goal')}.nextElementSibling === {PANEL}"))
+    check("1-10: the run that did not pass opened the panel, right after what it was",
+          page.eval(f"{T('learn-goal')}.nextElementSibling === {T('learn-result')}")
+          and page.eval(f"{T('learn-result')}.nextElementSibling === {PANEL}"))
     wait_playing(page)
     check("1-10: it plays", moves_on(page))
     page.shot().save(os.path.join(SHOTS, "moves-10-after-fail.png"))
@@ -262,6 +263,8 @@ def table(page):
     run_and_wait(page)
     page.until(f"!!{PANEL}", timeout=30)
     check("13-1: a run that did not pass opened the panel", page.eval(f"!!{PANEL}"))
+    # Below what the run was, points and all: it plays once it is in view.
+    page.eval(f"{PANEL}.scrollIntoView({{ block: 'center' }})")
     wait_playing(page)
     check("13-1: it plays", moves_on(page))
     page.shot().save(os.path.join(SHOTS, "tables-1-after-fail.png"))
@@ -273,6 +276,9 @@ def phone(page):
     size(page, 390, 844, mobile=True)
     open_level(page, "moves-5")
     check("390 px: the button fits", page.eval(f"{BUTTON}.getBoundingClientRect().right <= window.innerWidth"))
+    # In one column the button is with the help, below the blocks.
+    page.eval(f"{BUTTON}.scrollIntoView({{ block: 'center' }})")
+    page.wait(0.3)
     page.click(BUTTON)
     page.eval(f"{PANEL}.scrollIntoView({{ block: 'center' }})")
     wait_playing(page)
@@ -283,12 +289,12 @@ def phone(page):
     box = page.rect(PANEL)
     check("390 px: the panel is as wide as the column", box and box[2] >= 330, repr(box))
     page.shot(box).save(os.path.join(SHOTS, "moves-5-phone-panel.png"))
-    page.eval("window.scrollTo(0, document.documentElement.scrollHeight)")
+    page.eval("window.scrollTo(0, 0)")
     # A frame being drawn as it went off screen may still land.
     page.wait(4)
     still, off = stands_still(page)
     check("390 px: scrolled off screen, it pauses by itself",
-          page.eval(f"{PANEL}.getBoundingClientRect().bottom < 0") and still, repr(off))
+          page.eval(f"{PANEL}.getBoundingClientRect().top > window.innerHeight") and still, repr(off))
     page.eval(f"{PANEL}.scrollIntoView({{ block: 'center' }})")
     check("390 px: back on screen, it plays again", moves_on(page))
 

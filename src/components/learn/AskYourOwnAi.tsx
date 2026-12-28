@@ -21,7 +21,7 @@ import {
 import { askRun } from '@/lib/learn/ask-ai/run';
 import type { Level } from '@/lib/learn/level';
 import type { WorkspaceState } from '@/lib/learn/program';
-import { placeOf, type Place } from '@/lib/learn/projects';
+import { placeOf, type Place } from '@/lib/learn/cards';
 import { say } from '@/lib/learn/said';
 import { shownLevel, shownProject } from '@/lib/learn/texts';
 

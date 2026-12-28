@@ -21,7 +21,10 @@ import {
 } from '../functions';
 import { WHEN_BLOCK } from '../events';
 import { generateTabs, rule, type GenerateOptions } from '../generator';
+import { isList } from '../lists';
+import { blockText } from '../language';
 import { motorCount, moreMotorsMark } from '../more-motors';
+import { LISTS, LIST_VARIABLE_TYPE } from '../names';
 import { isDeviceType, type DeviceType } from '../pybricks';
 import { registerBlocks } from '../register';
 import { SHARED_VARIABLE_TYPE } from '../shared';
@@ -38,7 +41,15 @@ import {
   type ReaderContext,
 } from './reader';
 import type { BlockState } from './shadows';
-import { Source, isAsyncDef, parsePython, parts, statements, type PythonProblem } from './syntax';
+import {
+  Source,
+  asCall,
+  isAsyncDef,
+  parsePython,
+  parts,
+  statements,
+  type PythonProblem,
+} from './syntax';
 import type { ProgramNames } from './vocabulary';
 
 export type { PythonProblem } from './syntax';
@@ -144,7 +155,7 @@ export function pythonForEditing(
   };
 }
 
-/** The names the tab's Python may use: its variables, shared ones, devices, functions, tabs. */
+/** The names the tab's Python may use: its variables and lists, shared ones, devices, functions, tabs. */
 export function programNames(tabs: readonly ProgramTab[], tab: ProgramTab): ProgramNames {
   const main = tabs[0]!;
   const shared: string[] = [];
@@ -152,10 +163,12 @@ export function programNames(tabs: readonly ProgramTab[], tab: ProgramTab): Prog
     if (variable.getType() === SHARED_VARIABLE_TYPE) shared.push(name);
   }
   const variables: string[] = [];
+  const lists: string[] = [];
   const devices: { name: string; type: DeviceType }[] = [];
   for (const [name, variable] of pythonNames(tab.workspace)) {
     const type = variable.getType();
     if (isDeviceType(type)) devices.push({ name, type });
+    else if (isList(variable)) lists.push(name);
     else if (type === '') variables.push(name);
   }
   const functions: { name: string; inputs: string[]; tab: string | null }[] = [];
@@ -169,7 +182,7 @@ export function programNames(tabs: readonly ProgramTab[], tab: ProgramTab): Prog
       modules.add(info.tab.name);
     }
   }
-  return { variables, shared, devices, functions, tabs: [...modules] };
+  return { variables, lists, shared, devices, functions, tabs: [...modules] };
 }
 
 export interface PythonRead {
@@ -241,7 +254,7 @@ function editableComments(
   return out;
 }
 
-/** Names assigned anywhere in these statements (`x = ...`, `x += ...`). */
+/** Names assigned anywhere in these statements (`x = ...`, `x += ...`, `for x in ...`). */
 function assignedNames(source: Source, nodes: readonly SyntaxNode[]): Set<string> {
   const out = new Set<string>();
   for (const node of nodes) {
@@ -250,6 +263,26 @@ function assignedNames(source: Source, nodes: readonly SyntaxNode[]): Set<string
       if (cursor.name === 'AssignStatement' || cursor.name === 'UpdateStatement') {
         const target = cursor.node.firstChild;
         if (target?.name === 'VariableName') out.add(source.of(target));
+      } else if (cursor.name === 'ForStatement') {
+        const target = parts(cursor.node)[1];
+        if (target?.name === 'VariableName') out.add(source.of(target));
+      }
+    } while (cursor.next() && cursor.from < node.to);
+  }
+  return out;
+}
+
+/** Names something is added to anywhere in these statements (`list_add(x, ...)`): lists. */
+function addedNames(source: Source, nodes: readonly SyntaxNode[]): Set<string> {
+  const out = new Set<string>();
+  for (const node of nodes) {
+    const cursor = node.cursor();
+    do {
+      if (cursor.name !== 'CallExpression') continue;
+      const call = asCall(source, cursor.node);
+      const first = call?.args.positional[0];
+      if (first?.name === 'VariableName' && source.dotted(call!.callee)?.join('.') === LISTS.add) {
+        out.add(source.of(first));
       }
     } while (cursor.next() && cursor.from < node.to);
   }
@@ -280,7 +313,7 @@ export function readTabPython(
   });
   const tab = tabs.find((each) => each.id === tabId);
   const main = tabs[0];
-  if (!tab || !main) return failed([{ from: 0, to: 0, message: 'This tab is gone.' }]);
+  if (!tab || !main) return failed([{ from: 0, to: 0, message: blockText('This tab is gone.') }]);
   const isMain = tab === main;
   const source = new Source(text);
   const { tree, problems: syntax } = parsePython(text);
@@ -314,7 +347,9 @@ export function readTabPython(
         problems.push({
           from: node.from,
           to: node.to,
-          message: 'Only functions (def …) go in the “Functions” part. Put this under Main.',
+          message: blockText(
+            'Only functions (def …) go in the “Functions” part. Put this under Main.',
+          ),
         });
     } else if (section === MAIN && isMain) {
       const finallyWord =
@@ -369,9 +404,11 @@ export function readTabPython(
   const tabNames = pythonNames(tab.workspace);
   const devices = new Map<string, { id: string; type: DeviceType }>();
   const variables = new Map<string, string>();
+  const lists = new Map<string, string>();
   for (const [name, variable] of tabNames) {
     const type = variable.getType();
     if (isDeviceType(type)) devices.set(name, { id: variable.getId(), type });
+    else if (isList(variable)) lists.set(name, variable.getId());
     else if (type === '') variables.set(name, variable.getId());
   }
 
@@ -401,7 +438,11 @@ export function readTabPython(
     const nameNode = node.getChild('VariableName');
     const params = node.getChild('ParamList');
     if (!nameNode || !params) {
-      problems.push({ from: node.from, to: node.to, message: 'A function is def name(inputs):.' });
+      problems.push({
+        from: node.from,
+        to: node.to,
+        message: blockText('A function is def name(inputs):.'),
+      });
       continue;
     }
     const name = source.of(nameNode);
@@ -409,26 +450,37 @@ export function readTabPython(
     if (!PYTHON_NAME.test(name) || name.length > FUNCTION_NAME_MAX_LENGTH) {
       problems.push({
         ...where,
-        message: `A function name starts with a letter, then letters, numbers or _, at most ${FUNCTION_NAME_MAX_LENGTH} characters.`,
+        message: blockText(
+          'A function name starts with a letter, then letters, numbers or _, at most {max} characters.',
+          { max: FUNCTION_NAME_MAX_LENGTH },
+        ),
       });
       continue;
     }
     if (isReservedName(name) || tabModuleNames.includes(name) || devices.has(name)) {
       problems.push({
         ...where,
-        message: `“${name}” is already a name the program uses. Choose another name.`,
+        message: blockText('“{name}” is already a name the program uses. Choose another name.', {
+          name,
+        }),
       });
       continue;
     }
     if (takenElsewhere.has(name)) {
       problems.push({
         ...where,
-        message: `The tab “${takenElsewhere.get(name)}” already has a function “${name}”.`,
+        message: blockText('The tab “{tab}” already has a function “{name}”.', {
+          tab: takenElsewhere.get(name)!,
+          name,
+        }),
       });
       continue;
     }
     if (ownFunctions.has(name)) {
-      problems.push({ ...where, message: `There are two functions called “${name}”.` });
+      problems.push({
+        ...where,
+        message: blockText('There are two functions called “{name}”.', { name }),
+      });
       continue;
     }
     const inputNames: string[] = [];
@@ -438,7 +490,7 @@ export function readTabPython(
         problems.push({
           from: param.from,
           to: param.to,
-          message: 'Function inputs are names only, without default values.',
+          message: blockText('Function inputs are names only, without default values.'),
         });
       } else if (
         !PYTHON_NAME.test(paramName) ||
@@ -448,13 +500,15 @@ export function readTabPython(
         problems.push({
           from: param.from,
           to: param.to,
-          message: `“${paramName}” cannot be an input name. Choose another name.`,
+          message: blockText('“{name}” cannot be an input name. Choose another name.', {
+            name: paramName,
+          }),
         });
       } else if (inputNames.includes(paramName)) {
         problems.push({
           from: param.from,
           to: param.to,
-          message: `Two inputs are called “${paramName}”.`,
+          message: blockText('Two inputs are called “{name}”.', { name: paramName }),
         });
       } else {
         inputNames.push(paramName);
@@ -464,7 +518,7 @@ export function readTabPython(
       problems.push({
         from: params.from,
         to: params.to,
-        message: `A function has at most ${MAX_FUNCTION_INPUTS} inputs.`,
+        message: blockText('A function has at most {max} inputs.', { max: MAX_FUNCTION_INPUTS }),
       });
     }
     const old = oldOwn.get(name);
@@ -490,12 +544,14 @@ export function readTabPython(
     source,
     devices,
     variables,
+    lists,
     shared,
     ownFunctions,
     otherFunctions,
     mainFunctions: isMain ? new Set() : mainFunctions,
     isReserved: (name) => reserved.has(name) || isReservedName(name),
     assigned: assignedNames(source, [...definitions, ...program]),
+    added: addedNames(source, [...definitions, ...program, ...whenDefs]),
     signatures: signatures(tab.workspace),
     comments: editableComments(tree, source, [
       spans.get(FUNCTIONS),
@@ -522,12 +578,12 @@ export function readTabPython(
     for (const [index, node] of readable.entries()) {
       if (offered.has(defines[index]!.type)) continue;
       const name = node.getChild('VariableName') ?? node;
-      problems.push({ from: name.from, to: name.to, message: NOT_OFFERED });
+      problems.push({ from: name.from, to: name.to, message: blockText(NOT_OFFERED) });
     }
     for (const def of whenDefs) {
       if (offered.has(WHEN_BLOCK)) continue;
       const name = def.getChild('VariableName') ?? def;
-      problems.push({ from: name.from, to: name.to, message: NOT_OFFERED });
+      problems.push({ from: name.from, to: name.to, message: blockText(NOT_OFFERED) });
     }
   }
   if (problems.length > 0) return failed(problems.sort((a, b) => a.from - b.from));
@@ -636,6 +692,7 @@ export function readTabPython(
   const variablesState: VariableState[] = [
     ...(old.variables ?? []),
     ...[...reader.newVariables].map(([name, id]) => ({ name, id, type: '' })),
+    ...[...reader.newLists].map(([name, id]) => ({ name, id, type: LIST_VARIABLE_TYPE })),
   ];
   const state = {
     ...old,
@@ -655,7 +712,7 @@ export function readTabPython(
         {
           from: at.from,
           to: Math.min(at.to, at.from + 1),
-          message: `${NOT_OFFERED} (${missing.join(', ')})`,
+          message: `${blockText(NOT_OFFERED)} (${missing.join(', ')})`,
         },
       ]);
     }
@@ -671,7 +728,9 @@ export function readTabPython(
       {
         from: 0,
         to: Math.min(1, text.length),
-        message: `MatPilot could not make blocks from this: ${error instanceof Error ? error.message : String(error)}`,
+        message: blockText('MatPilot could not make blocks from this: {error}', {
+          error: error instanceof Error ? error.message : String(error),
+        }),
       },
     ]);
   } finally {

@@ -8,6 +8,7 @@ import type {
   EditorTab,
   SavedProgram,
 } from '@/lib/blocks/editor';
+import type { BlockLink } from '@/lib/blocks/block-link';
 import type { PortHints } from '@/lib/blocks/fields/hints';
 import type { PythonEdit, PythonProblem } from '@/lib/blocks/from-python/tab';
 import type { GeneratedProgram } from '@/lib/blocks/generator';
@@ -21,6 +22,7 @@ import {
   type ProgramTabState,
   type Refusal,
 } from '@/lib/blocks/program-file';
+import { programContents, type ProgramContents } from '@/lib/blocks/starter';
 import type { Said } from '@/lib/learn/said';
 import {
   NEW_PROGRAM_META,
@@ -32,7 +34,7 @@ import {
 import { newProgramRobot, type PortMove, type PortUse } from '@/lib/blocks/program-robot';
 import { HANDOFF_KEY, type ProgramHandoff } from '@/lib/sim/handoff';
 import { playCue, primeSound } from '@/lib/sound/player';
-import { keepText } from '@/lib/storage/keep';
+import { forgetText, keepText } from '@/lib/storage/keep';
 import { currentTheme, subscribeTheme } from '@/lib/theme/store';
 import { downloadTextFile } from './downloadFile';
 import { useBlockHelp } from './useBlockHelp';
@@ -45,7 +47,7 @@ const PROGRAM_STORAGE_KEY = 'matpilot.blocks.tabs.v2';
 const WORKSPACE_STORAGE_KEY = 'matpilot.blocks.workspace.v1';
 const META_STORAGE_KEY = 'matpilot.blocks.program.v1';
 
-function readSavedMeta(): ProgramMeta {
+export function readSavedMeta(): ProgramMeta {
   try {
     const saved = window.localStorage.getItem(META_STORAGE_KEY);
     return saved === null ? NEW_PROGRAM_META : parseProgramMeta(JSON.parse(saved));
@@ -63,7 +65,7 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /** The program saved in this browser: in tabs, or from before tabs as the main tab. */
-function readSavedProgram(): SavedProgram | null {
+export function readSavedProgram(): SavedProgram | null {
   try {
     const saved = window.localStorage.getItem(PROGRAM_STORAGE_KEY);
     if (saved !== null) {
@@ -95,18 +97,41 @@ function saveProgram(state: SavedProgram): void {
   keepText(PROGRAM_STORAGE_KEY, JSON.stringify(state), 'blocks');
 }
 
+/**
+ * Keeps a program as the Blocks page's, which opens with it: a restored backup's, where nobody's
+ * work was (ADR 0031, D5). False when the browser would not keep it. The Python the Mats page
+ * runs was the old program's: it is made again when the Blocks page opens.
+ */
+export function keepBlocksProgram(file: Pick<ProgramFile, 'name' | 'tabs' | 'robot'>): boolean {
+  const meta: ProgramMeta = { name: file.name, github: null, robot: file.robot };
+  const kept =
+    keepText(PROGRAM_STORAGE_KEY, JSON.stringify({ tabs: file.tabs }), 'blocks') &&
+    keepText(META_STORAGE_KEY, JSON.stringify(programMetaData(meta)), 'blocks');
+  if (kept) forgetText(HANDOFF_KEY);
+  return kept;
+}
+
 export type BlocksEditorStatus = 'loading' | 'ready' | 'failed';
 
 const STILL_LOADING: readonly PythonProblem[] = [
   { from: 0, to: 0, message: 'The block editor is still loading.' },
 ];
 
-export type OpenResult = { readonly ok: true; readonly file: ProgramFile } | Refusal;
+export type OpenResult =
+  | {
+      readonly ok: true;
+      readonly file: ProgramFile;
+      /** What the editor's `meta` is from now on. */
+      readonly meta: ProgramMeta;
+    }
+  | Refusal;
 
 export interface BlocksEditor {
   readonly status: BlocksEditorStatus;
   /** The Python made from the blocks, and anything to fix before it can run. */
   readonly program: GeneratedProgram | null;
+  /** Whether the blocks are somebody's work, the starter program untouched, or none (ADR 0042). */
+  readonly contents: ProgramContents;
   /** Every port the program's blocks name, in every tab, with the device each wants there. */
   readonly blockPorts: readonly PortUse[];
   /** `true` when the saved blocks could not be loaded and the starter program was used. */
@@ -161,6 +186,8 @@ export interface BlocksEditor {
   readonly showSteps: EditorHandle['showSteps'];
   /** A block's words as it shows them, or null. */
   readonly blockWords: (blockId: string) => string | null;
+  /** The selected block and its lines of Python (ADR 0045); null while loading. */
+  readonly link: BlockLink | null;
 }
 
 /**
@@ -177,6 +204,8 @@ export function useBlocksEditor(
 ): BlocksEditor {
   const [status, setStatus] = useState<BlocksEditorStatus>('loading');
   const [program, setProgram] = useState<GeneratedProgram | null>(null);
+  // Until the editor says, as if they were somebody's work: a shared program then asks first.
+  const [contents, setContents] = useState<ProgramContents>('own');
   const [blockPorts, setBlockPorts] = useState<readonly PortUse[]>([]);
   const [restoredStarter, setRestoredStarter] = useState(false);
   const [meta, setMetaState] = useState<ProgramMeta>(NEW_PROGRAM_META);
@@ -186,6 +215,7 @@ export function useBlocksEditor(
     active: 'main',
   });
   const editor = useRef<EditorHandle | null>(null);
+  const [link, setLink] = useState<BlockLink | null>(null);
   const latestHints = useRef(hints);
   const latestOnProgramChange = useRef(onProgramChange);
   // The blocks speak English, or the language shown once translated (ADR 0029, step 3, as
@@ -240,6 +270,7 @@ export function useBlocksEditor(
             },
             onChange: (next, state, ports) => {
               setProgram(next);
+              setContents(programContents(state.tabs));
               setBlockPorts((old) => (JSON.stringify(old) === JSON.stringify(ports) ? old : ports));
               saveProgram(state);
             },
@@ -256,6 +287,7 @@ export function useBlocksEditor(
           editor.current = handle;
           handle.setPortHints(latestHints.current);
           setRestoredStarter(handle.restoredStarter);
+          setLink(handle.link);
           setStatus('ready');
           stopTheme = subscribeTheme(onTheme);
         },
@@ -270,6 +302,7 @@ export function useBlocksEditor(
       stopTheme?.();
       editor.current?.dispose();
       editor.current = null;
+      setLink(null);
     };
   }, [host]);
 
@@ -415,13 +448,14 @@ export function useBlocksEditor(
         savedAt: parsed.savedAt,
         robot: parsed.robot,
       };
+      const meta: ProgramMeta = { name: file.name, github, robot: file.robot };
       try {
-        handle.open(file.tabs, { name: file.name, github, robot: file.robot });
+        handle.open(file.tabs, meta);
       } catch (error) {
         console.warn('A program file could not be opened.', error);
         return refuse({ key: 'files.damaged' });
       }
-      return { ok: true, file };
+      return { ok: true, file, meta };
     },
     [],
   );
@@ -429,6 +463,7 @@ export function useBlocksEditor(
   return {
     status,
     program,
+    contents,
     blockPorts,
     restoredStarter,
     meta,
@@ -457,5 +492,6 @@ export function useBlocksEditor(
     programWithSteps,
     showSteps,
     blockWords,
+    link,
   };
 }

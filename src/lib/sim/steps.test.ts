@@ -444,6 +444,7 @@ for i in range(2):
     const mapped = {
       ...marked,
       end: { ...error(marked), line: plainLine(stepped, 'main.py', line) },
+      trace: marked.trace!.map((at) => ({ ...at, line: plainLine(stepped, at.file, at.line) })),
     };
     expect(withoutSteps(mapped)).toBe(withoutSteps(before));
   });

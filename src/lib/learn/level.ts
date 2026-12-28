@@ -123,7 +123,13 @@ type GoalKind =
    * At least `tiles` of the floor's tiles are clean at the end (ADR 0033, project 6): the robot
    * drove over them (./tiles.ts). For a scene with `tiles`.
    */
-  | { readonly kind: 'clean'; readonly tiles: number };
+  | { readonly kind: 'clean'; readonly tiles: number }
+  /**
+   * The robot's middle comes into the zone and stands still there for at least the last `seconds`
+   * of the run (project 10: "Too hot! Too cold!"): a robot that crosses the zone, or swings to and
+   * fro over it, has not settled (./check.ts, `settledIn`).
+   */
+  | { readonly kind: 'stays'; readonly zone: string; readonly seconds: number };
 
 /** A "predict" level's question: where the robot will end, from the zones named. */
 export interface Prediction {
@@ -276,6 +282,15 @@ export interface Partner {
 
 /** The progress id robot B's program is kept under (./progress.ts): the level's, then `:b`. */
 export const partnerProgressId = (id: string) => `${id}:b`;
+
+/** The programs of a level that only the tests run. */
+const FOR_TESTS: ReadonlySet<string> = new Set<keyof Level>(['blind', 'naive', 'naiveDefines']);
+
+/** A level as its page carries it: without the programs that only the tests run. */
+export const forItsPage = (level: Level): Level =>
+  JSON.parse(
+    JSON.stringify(level, (key, value: unknown) => (FOR_TESTS.has(key) ? undefined : value)),
+  ) as Level;
 
 /** Every version of a level's mat, its own first. */
 export const levelTrials = (level: Level): Trial[] => [

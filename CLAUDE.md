@@ -21,7 +21,8 @@ docker compose run --rm dev pnpm test        # Vitest
 docker compose run --rm dev pnpm build       # static export to out/, then scripts/verify-export.mjs
 docker compose run --rm dev pnpm format      # Prettier write
 docker compose up dev                        # dev server, http://localhost:3300
-docker build --target export --output type=local,dest=out .   # full CI pipeline, then out/
+docker build --target export --output type=local,dest=out .   # the checks above, then out/
+python3 scripts/e2e/run.py out               # the browser checks on out/ (on the host: needs Chrome)
 ```
 
 **Docker networks:** every network in `compose.yaml` pins exactly one `/24` subnet (the default
@@ -33,6 +34,9 @@ home network and cut those devices off from the host. CI enforces the rule.
 Run all of `lint`, `typecheck`, `test`, and `build` before calling a change done. Node.js 26.13.0
 (`Dockerfile`, `.nvmrc`) and pnpm 12.16.1 (`Dockerfile`, `packageManager`) must stay in agreement;
 CI checks this.
+
+CI also runs the browser checks (`scripts/e2e/`, job `browser`) on every pull request; look at them
+before merging. A new one goes on the list in `scripts/e2e/run.py`, which stops when it is missing.
 
 ## Hard constraints
 
@@ -119,7 +123,13 @@ entry in [NOTICE](NOTICE).
     [docs/protocol/pybricks-usb.md](docs/protocol/pybricks-usb.md), cited at v4.1.3; extend that
     page before code uses another USB message
   - `src/lib/pybricks/`: UUIDs (single source of truth: `uuids.ts`), version parsing, baselines
-  - `src/lib/compat/`: browser compatibility checks
+  - `src/lib/compat/`: browser compatibility checks, and the note a browser too old for the site
+    shows (`too-old.ts`, a script in every page's `<head>`, fetches `public/too-old.js`). **The oldest browsers the site is built
+    for are package.json's `browserslist`** (docs/compatibility.md, "How old a browser may be"):
+    `verify-export.mjs` check 11 fails on syntax they cannot read; a regular expression that looks
+    behind itself (`(?<!…)`) is one, and the build cannot rewrite it. What they read but do not
+    have is stood in for by `src/lib/mats/older-browsers.ts` (pdf.js) and
+    `src/lib/blocks/older-browsers.ts` (Blockly in Firefox 115: `editor.ts` imports it first)
   - `src/lib/monitor/`: stdout line splitting, the monitor log, and the plotter's parser and scale
   - `src/lib/program/`: example programs for the Program and Monitor page (each cited)
   - `src/lib/blocks/`: the block editor ([ADR 0008](docs/adr/0008-block-editor.md),
@@ -256,7 +266,9 @@ entry in [NOTICE](NOTICE).
   - `src/lib/mats/`: mats ([ADR 0016](docs/adr/0016-robots-and-mats.md)): the mat, its areas and
     the robot's pose (`mat.ts`, MAT frame), a PDF's real size from its TrimBox (`pdf-box.ts`),
     drawing it with pdf.js (`picture.ts`, loaded only on demand; its worker and decoders are
-    served from `/vendor/pdfjs/`, copied by `scripts/vendor-assets.mjs`), IndexedDB storage
+    served from `/vendor/pdfjs/`, the worker made from `pdf-worker.ts` by
+    `scripts/vendor-assets.mjs`: pdf.js's build for older browsers, on the page and in the worker,
+    after `older-browsers.ts`), IndexedDB storage
     (`store.ts`), the robot on a mat (`pose.ts`), and a path made on the mat's Path tab made into
     moves (`path.ts`: points tapped forward or backward, and drives, turns, waits and speeds of
     its own, each the simple block it becomes, and "To a line", planned from the mat's picture
@@ -390,6 +402,14 @@ entry in [NOTICE](NOTICE).
     first one does not pass. One main button, Undo and boxes to drag, and a few words at most: the
     maintainer's rule. Code that asks whether a level has a program asks `hasProgram(level)`.
     `scripts/e2e/learn_races.py`.
+    **No page brings all the levels to the browser** (a fifth of a Learn page's scripts until
+    2026-12-28): the pages read their cards (`cards.ts`: a level's title, number, place and
+    picture's words), and a level's page is built with its own level (`forItsPage` in
+    `level.ts`). Client code imports `cards.ts`, never `course.ts` or `projects.ts`
+    (`page-imports.test.ts`). **After adding or changing a level, unit or project, write the cards
+    again:** `docker compose run --rm dev pnpm test src/lib/learn/cards.test.ts -u`; the test
+    fails until then. The map fetches a level's page ahead only once it has stayed in the window
+    a moment (`useRestedInView`), never every level scrolled past.
     **Every level needs a solution:** `levels.test.ts` runs it
     through the generator and the simulation and fails if it does not pass in the level's best
     number of blocks, or uses a block the level does not offer. A level with other versions of its
@@ -400,9 +420,8 @@ entry in [NOTICE](NOTICE).
     Projects ([ADR 0033](docs/adr/0033-projects-in-learn.md)): a few levels for each of MatPilot's
     tech videos, after the units on the map and at `/learn/projects/<project>`
     (`ProjectRow.tsx`, `ProjectPage.tsx`): `projects.ts` (`PROJECTS`, and `ALL_LEVELS`, the
-    course's levels and the projects', which the level pages, the sitemap and every level test
-    read; a level's place, `placeOf`, and its number, "4-2" or "P1-2"), each project's words and
-    levels in `projects/<project>.ts`, its Thai in `texts/th/<project>.json` (the project's words
+    course's levels and the projects', which the level pages and every level test read), each
+    project's words and levels in `projects/<project>.ts`, its Thai in `texts/th/<project>.json` (the project's words
     under its id, with a fingerprint, beside its levels'). **A project's levels are held to every
     rule a course level is, and counted apart from the course:** project 2 (`adaptive-cruise.ts`,
     on the cruise robot) has two goals of its own, `stop-gently` and `keep-gap`, checked in
@@ -492,8 +511,12 @@ entry in [NOTICE](NOTICE).
     source; `th.ts` must have every key, `words.test.ts` checks the keys and `{slots}`), and the
     choice kept in this browser (`store.ts`, through `useLocale`), and a Thai visitor's first
     view (`first-paint.ts`: the root layout's head script hides the built English words until
-    the Thai ones are drawn, at most 3 s; a part that loads its Thai later holds them back with
-    `useHoldWords`, as `useLevelTexts` does, or `useHoldWordsUntil`, as `DocsMain` does). In a
+    the Thai ones are drawn, at most 3 s, or 6 once its scripts run; a part that loads its Thai later holds them back with
+    `useHoldWords`, as `useLevelTexts` does, or `useHoldWordsUntil`, as `DocsMain` does). **Only
+    English is in a page's own scripts**: the Thai words are a file loaded when Thai is shown
+    (`tables.ts`; `page-imports.test.ts` keeps them out), so say a word when it is needed, never
+    in a constant made while a module loads; `scripts/words-preload.mjs` names the file in the
+    head script after the build, so a Thai visitor asks for it at once. In a
     translated part (ADR 0029 D5), a new string goes in both tables and the page takes it from
     `useWords()` or `<Say k>`.
     The repo's browser tools keep UTC (`docs_pictures.Page`), so they see the English site.
@@ -501,6 +524,12 @@ entry in [NOTICE](NOTICE).
     `useLevelTexts`): **when you change a level's words, change its Thai too**; `texts.test.ts`
     fails, naming the level, until you do and set its `from` to the fingerprint it prints. The
     words and rules the Thai keeps to are [docs/translation/thai.md](docs/translation/thai.md).
+    **A sentence made in `src/lib/`** from numbers and names (why a file is no model, a path's
+    problems, a run's review) is a `Phrase` (`phrase.ts`: a key and its values), said by the page:
+    never a finished English string; tests read it with `english()`. What the simulation's worker
+    runs imports `phrase` from `phrase-key.ts`: the word tables stay out of it (`page-imports.test.ts`). What names a block follows the
+    blocks' language: `useWordsAsBlocks()` for the page's words, `blockText()` for the Python
+    editor's messages (`src/lib/blocks/from-python/`).
     What a run's check says is a `Said` (`src/lib/learn/said.ts`): a new message in `check.ts` is
     a `check.*` key in both tables, and a new thing on a mat needs its Thai name in
     `texts/th-labels.json` (`texts.test.ts` names any that lack one). **The blocks start in

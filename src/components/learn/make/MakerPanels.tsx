@@ -5,11 +5,8 @@ import { Icon } from '@/components/Icon';
 import { Say } from '@/components/Say';
 import { useLocale, useWords } from '@/hooks/useLocale';
 import { useBlockWords } from '@/hooks/useBlockWords';
-import { useLevelTexts, useProjectTexts } from '@/hooks/useLevelTexts';
+import { useGuidePageWords } from '@/hooks/useGuidePageWords';
 import type { WordKey } from '@/lib/i18n/words';
-import { findLevel, projectById } from '@/lib/learn/projects';
-import { shownLevel, shownProject } from '@/lib/learn/texts';
-import { videoAt } from '@/lib/videos';
 import { CONTROLLER_BLOCKS, OWN_BLOCKS, OWN_BLOCK_GROUPS } from '@/lib/learn/own-blocks';
 import { GUIDE_PAGES } from '@/lib/learn/own-guide';
 import { FUNCTION_NAME, functionNameProblemSaid } from '@/lib/learn/own-names';
@@ -79,15 +76,6 @@ const GROUP_WORDS: Record<(typeof OWN_BLOCK_GROUPS)[number][0], WordKey> = {
   events: 'unit.events.title',
   navigator: 'make.group.navigator',
   controller: 'make.group.controller',
-};
-
-/** A page a guide's step can link to, in the language shown: MatPilot's pages and the levels. */
-const PAGE_WORDS: Readonly<Record<string, WordKey>> = {
-  '/blocks': 'nav.blocks',
-  '/robot': 'nav.robots',
-  '/mats': 'nav.mats',
-  '/learn': 'nav.learn',
-  '/learn/projects': 'learn.projects.all',
 };
 
 /**
@@ -1326,27 +1314,7 @@ function FunctionNames({ level, onChange }: { level: OwnLevel; onChange: Change 
 /** A guide's steps (ADR 0023 D16): what to do, and a link to one of MatPilot's pages. */
 export function StepsPanel({ level, onChange }: { level: OwnLevel; onChange: Change }) {
   const words = useWords();
-  const levelTexts = useLevelTexts();
-  const projectTexts = useProjectTexts();
-  /** A page's name in the language shown: MatPilot's pages, the projects and the levels. */
-  const pageWords = (href: string, label: string) => {
-    const level = href.startsWith('/learn/') ? findLevel(href.slice('/learn/'.length)) : null;
-    if (level) {
-      const number = /^Level (\S+) /.exec(label)?.[1] ?? '';
-      return words('make.pageLevel', { n: number, title: shownLevel(level, levelTexts).title });
-    }
-    const project = href.startsWith('/learn/projects/')
-      ? projectById(href.slice('/learn/projects/'.length))
-      : null;
-    if (project) {
-      const title = shownProject(project, projectTexts).title;
-      return `${words('level.project', { n: project.number })} ${title}`;
-    }
-    // One of MatPilot's own videos (ADR 0034 D5).
-    const video = videoAt(href);
-    if (video) return words('video.guidePage', { title: words(video.title) });
-    return PAGE_WORDS[href] ? words(PAGE_WORDS[href]) : label;
-  };
+  const pageWords = useGuidePageWords();
   const steps = level.steps;
   const set = (next: OwnLevel['steps']) => onChange({ ...level, steps: next });
   return (
@@ -1382,7 +1350,7 @@ export function StepsPanel({ level, onChange }: { level: OwnLevel; onChange: Cha
                 <option value="">{words('make.noLink')}</option>
                 {GUIDE_PAGES.map((page) => (
                   <option key={page.href} value={page.href}>
-                    {pageWords(page.href, page.label)}
+                    {pageWords(page)}
                   </option>
                 ))}
               </select>

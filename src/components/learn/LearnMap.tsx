@@ -7,10 +7,11 @@ import { StudioBrand } from '@/components/StudioNav';
 import { LanguageNote } from '@/components/LanguageNote';
 import { useLearnProgress } from '@/hooks/useLearn';
 import { useWords } from '@/hooks/useLocale';
+import { useOneColumn } from '@/hooks/useOneColumn';
+import { useSaid } from '@/hooks/useSaid';
 import type { WordKey } from '@/lib/i18n/words';
-import { LEVELS, OPTIONAL_LEVELS, UNITS } from '@/lib/learn/course';
 import { lessonFor } from '@/lib/learn/lessons/lessons';
-import { PROJECTS, findLevel, inAProject } from '@/lib/learn/projects';
+import { LEVELS, OPTIONAL_LEVELS, PROJECTS, UNITS, findCard, inAProject } from '@/lib/learn/cards';
 import {
   MAX_PROGRESS_FILE_BYTES,
   levelProgress,
@@ -20,6 +21,7 @@ import {
 } from '@/lib/learn/progress';
 import { AskAboutPlace } from './AskYourOwnAi';
 import { BackupPanel } from './BackupPanel';
+import { BuildingGuide } from './BuildingGuide';
 import { Certificate, type CertificateOf } from './Certificate';
 import { LearnersPicker } from './LearnersPicker';
 import { LessonClip, LessonTile } from './LessonClip';
@@ -29,6 +31,10 @@ import { ProjectRow, projectCertificate } from './ProjectRow';
 import { LanguageMenu } from '@/components/LanguageMenu';
 import { useLevelTexts, useProjectTexts } from '@/hooks/useLevelTexts';
 import { useSavedLessons } from '@/hooks/useLessonSource';
+import { useSeenBefore } from '@/hooks/useSeenBefore';
+
+/** That a phone's map has said which words are in Thai: it says so on a first visit only. */
+const LANGUAGE_NOTE_KEY = 'matpilot.learn.languageNote.v1';
 
 /**
  * The Learn course's map (ADR 0022): its units in order, each level a bubble with its stars, and
@@ -41,8 +47,13 @@ import { useSavedLessons } from '@/hooks/useLessonSource';
 export function LearnMap() {
   const { progress, loaded, saveFile, loadFile, learner } = useLearnProgress();
   const words = useWords();
+  const oneColumn = useOneColumn();
+  const sayIt = useSaid();
   const levelTexts = useLevelTexts();
   const projectTexts = useProjectTexts();
+  // On a phone: whether the line for the work's files is open.
+  const [filesOpen, setFilesOpen] = useState(false);
+  const noteSeen = useSeenBefore(LANGUAGE_NOTE_KEY, oneColumn);
   const [fileNote, setFileNote] = useState<{ ok: boolean; text: string } | null>(null);
   // The unit's or project's id whose certificate is open.
   const [certificate, setCertificate] = useState<string | null>(null);
@@ -94,7 +105,7 @@ export function LearnMap() {
                   : words('learn.levels', { n: passedCount(result.progress) }),
             }),
           }
-        : { ok: false, text: result.message },
+        : { ok: false, text: sayIt(result.said) },
     );
   };
   // Start begins at level 1-1; Carry on goes on from the level last played (ADR 0031, D1). Only
@@ -108,8 +119,15 @@ export function LearnMap() {
     : null;
   const passed = LEVELS.filter((level) => levelProgress(progress, level.id).passed).length;
   // A project's level played last says Carry on in its project, not here (D4).
-  const last = progress.last === undefined ? null : findLevel(progress.last);
+  const last = progress.last === undefined ? null : findCard(progress.last);
   const begun = passed > 0 || (progress.last !== undefined && !(last && inAProject(last)));
+  // On a phone right under the title, on the page itself too: it was 300 px down, under the
+  // learners and the count, though it is what a child comes for (proposed 2026-12-26).
+  const startLink = current && (
+    <Link href={`/learn/${current}`} className="button button-primary" data-testid="learn-continue">
+      {begun ? words('learn.carryOn') : words('learn.start')}
+    </Link>
+  );
   return (
     <main className="learn-map" data-testid="learn-map">
       <header className="studio-bar">
@@ -117,64 +135,73 @@ export function LearnMap() {
         <LanguageMenu />
       </header>
       <div className="learn-map-body">
-        <section className="learn-intro">
+        <section className="learn-intro" data-columns={oneColumn ? 1 : 2}>
           <h2>{words('learn.title')}</h2>
+          {oneColumn && <div className="learn-go">{startLink}</div>}
           <p>{words('learn.intro')}</p>
-          <LanguageNote />
+          {!(oneColumn && noteSeen) && <LanguageNote />}
           <LearnersPicker />
-          <p className="field-hint" data-testid="learn-count">
-            {words('learn.count', { passed, total: LEVELS.length })}
-          </p>
-          {current && (
-            <Link
-              href={`/learn/${current}`}
-              className="button button-primary"
-              data-testid="learn-continue"
-            >
-              {begun ? words('learn.carryOn') : words('learn.start')}
-            </Link>
-          )}
-          <div className="learn-progress-file">
-            <button
-              type="button"
-              className="button button-small"
-              onClick={saveFile}
-              disabled={!loaded}
-              data-testid="learn-save-progress"
-            >
-              {words('learn.save')}
-            </button>
-            <button
-              type="button"
-              className="button button-small"
-              onClick={() => picker.current?.click()}
-              disabled={!loaded}
-              data-testid="learn-load-progress"
-            >
-              {words('learn.load')}
-            </button>
-            <input
-              ref={picker}
-              type="file"
-              accept=".json,application/json"
-              hidden
-              onChange={(event) => {
-                void openFile(event.target.files?.[0]);
-                event.target.value = '';
-              }}
-              data-testid="learn-progress-input"
-            />
-          </div>
-          {fileNote && (
-            <p
-              className={`notice ${fileNote.ok ? 'notice-ok' : 'notice-error'}`}
-              role="status"
-              data-testid="learn-progress-note"
-            >
-              {fileNote.text}
+          {/* On a phone the files are under one line, which a press opens: four buttons and their
+              words stood between a child and the first level (proposed 2026-12-27). A wide window
+              shows them as before; until the page wakes up a phone keeps the line's room. */}
+          <button
+            type="button"
+            className="learn-files-open"
+            aria-expanded={filesOpen}
+            aria-controls="learn-files"
+            onClick={() => setFilesOpen(!filesOpen)}
+            data-testid="learn-files-open"
+          >
+            <span aria-hidden="true" className="learn-files-mark" />
+            {words('learn.files')}
+          </button>
+          <div id="learn-files" className="learn-files" data-open={filesOpen}>
+            <p className="field-hint" data-testid="learn-count">
+              {words('learn.count', { passed, total: LEVELS.length })}
             </p>
-          )}
-          <BackupPanel />
+            {!oneColumn && startLink}
+            <div className="learn-progress-file">
+              <button
+                type="button"
+                className="button button-small"
+                onClick={saveFile}
+                disabled={!loaded}
+                data-testid="learn-save-progress"
+              >
+                {words('learn.save')}
+              </button>
+              <button
+                type="button"
+                className="button button-small"
+                onClick={() => picker.current?.click()}
+                disabled={!loaded}
+                data-testid="learn-load-progress"
+              >
+                {words('learn.load')}
+              </button>
+              <input
+                ref={picker}
+                type="file"
+                accept=".json,application/json"
+                hidden
+                onChange={(event) => {
+                  void openFile(event.target.files?.[0]);
+                  event.target.value = '';
+                }}
+                data-testid="learn-progress-input"
+              />
+            </div>
+            {fileNote && (
+              <p
+                className={`notice ${fileNote.ok ? 'notice-ok' : 'notice-error'}`}
+                role="status"
+                data-testid="learn-progress-note"
+              >
+                {fileNote.text}
+              </p>
+            )}
+            <BackupPanel />
+          </div>
         </section>
         {UNITS.map((unit) => (
           <section
@@ -218,9 +245,12 @@ export function LearnMap() {
             <p className="learn-unit-about">{words(`unit.${unit.id}.about` as WordKey)}</p>
             <AskAboutPlace place={{ kind: 'unit', unit }} />
             {unit.optional && (
-              <p className="learn-optional-note" data-testid={`learn-optional-note-${unit.id}`}>
-                <Icon name="robot" /> {words('learn.optionalNote')}
-              </p>
+              <div className="learn-optional-start">
+                <p className="learn-optional-note" data-testid={`learn-optional-note-${unit.id}`}>
+                  <Icon name="robot" /> {words('learn.optionalNote')}
+                </p>
+                <BuildingGuide />
+              </div>
             )}
             {unit.levels.length === 0 && !lessonFor(unit.id) ? (
               <p className="learn-coming">{words('learn.coming')}</p>

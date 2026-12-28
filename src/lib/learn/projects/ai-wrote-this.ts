@@ -73,9 +73,10 @@ const MOVE_TURN = [offer(move(100)), offer(turn(90))];
 /** A little smaller than other levels' blocks: the whole program is in view when it is judged. */
 const BLOCK_SCALE = 0.72;
 
-/** The same on every level: which way it goes must come from reading the blocks. */
-const GOAL = 'Say whether the AI’s program is right, then run it and see. If it is wrong, mend it.';
-const READING_HINT =
+/** The same on every judge level: which way it goes must come from reading the blocks. */
+export const GOAL =
+  'Say whether the AI’s program is right, then run it and see. If it is wrong, mend it.';
+export const READING_HINT =
   'Be the robot: put a finger on the robot in the picture and move it block by block. The faint lines on the mat are 100 mm apart, and Measure tells any distance.';
 
 /** The Red house's middle, from the mat's left edge: what the first answer takes for a distance. */

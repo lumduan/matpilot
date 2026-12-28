@@ -21,6 +21,9 @@ const steering = (value: number) => ({
 const percent = (value: number) => ({
   shadow: { type: 'mp_percent', fields: { PERCENT: value } },
 });
+const place = (value: number) => ({
+  shadow: { type: 'mp_light_place', fields: { PLACE: String(value) } },
+});
 const reporter = (block: State, fallback = num(0)) => ({ ...fallback, block });
 
 /** A motor block with more motors (⊕): `'C+D-'` is motor C ↻, then D ↺, in that order. */
@@ -187,8 +190,7 @@ finally:
       { type: 'mp_light_off' },
       {
         type: 'mp_light_pixel',
-        fields: { COLUMN: '2', ROW: '4' },
-        inputs: { BRIGHTNESS: percent(80) },
+        inputs: { COLUMN: place(2), ROW: place(4), BRIGHTNESS: percent(80) },
       },
       { type: 'mp_light_button', fields: { COLOR: 'BLUE' } },
       { type: 'mp_light_button_off' },

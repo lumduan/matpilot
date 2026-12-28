@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { BlocksBasics } from '@/components/docs/BlocksBasics';
 import { DocsNext } from '@/components/docs/DocsNav';
 import { Shot } from '@/components/docs/Shot';
+import { LIST_MAX } from '@/lib/blocks/list-mistakes';
 import { STALL_STRENGTH_DEFAULT } from '@/lib/blocks/pybricks';
 import { PROJECT_NAME } from '@/lib/project';
 import { DEFAULT_LINE, LINE_SEARCH_DEFAULT_MM } from '@/lib/robots/line-program';
@@ -11,7 +12,7 @@ import { WALL_PUSH_DEFAULT } from '@/lib/robots/wall-program';
 export const metadata: Metadata = {
   title: `Blocks – Docs – ${PROJECT_NAME}`,
   description:
-    'The Blocks page with pictures: the categories, Run, Upload and Stop, the picture fields, several motors at once, a motor that turns until something stops it, finding the robot’s place on a line, following a line with one colour sensor or two, lining up on a line, squaring up on a wall, if, else and switch, Python, tabs, Undo, Save and Load.',
+    'The Blocks page with pictures: the categories, Run, Upload and Stop, the picture fields, several motors at once, a motor that turns until something stops it, finding the robot’s place on a line, following a line with one colour sensor or two, lining up on a line, squaring up on a wall, if, else and switch, lists, Python, tabs, Undo, Save and Load, sharing a program by a link or a QR code.',
 };
 
 export default function BlocksDocs() {
@@ -45,7 +46,7 @@ export default function BlocksDocs() {
             { at: 'view', label: 'Blocks, or Python on the whole page.' },
             { at: 'python', label: 'The Python your blocks make.' },
             { at: 'undo', label: 'Undo and redo.' },
-            { at: 'save', label: 'Load, Save and Start over.' },
+            { at: 'save', label: 'Load, Save, Share and Start over.' },
             { at: 'tabs', label: 'Tabs: + adds a tab for blocks of your own.' },
             { at: 'robot', label: 'The robot this program drives, and the ports it uses.' },
             { at: 'panes', label: 'Python, Monitor, Plotter and the AI helper.' },
@@ -481,11 +482,51 @@ export default function BlocksDocs() {
         </p>
       </section>
 
+      <section className="doc-section" aria-labelledby="lists-title">
+        <h2 id="lists-title">Lists: many things in order</h2>
+        <p>
+          A variable keeps one thing. A <strong>list</strong> keeps many, in order: the turns of a
+          route, or the places you showed an arm by hand. Its blocks are in <strong>Lists</strong>.
+        </p>
+        <ul className="doc-notes">
+          <li>
+            <strong>add</strong> puts a thing at the end. The first one is item 1.
+          </li>
+          <li>
+            <strong>for each</strong> runs the blocks inside once for each thing, from the first to
+            the last. The variable on it, <code>item</code>, is that thing.
+          </li>
+          <li>
+            <strong>take out</strong> gives a thing, and the list is one shorter. Take out the first
+            for a queue, like people at a door. Take out the last to go back the way you came.
+          </li>
+          <li>
+            A list starts empty each time the program starts, and belongs to its tab. It holds{' '}
+            {LIST_MAX} things at most.
+          </li>
+          <li>
+            Asking for item 7 of a list of 3 stops the program, with every motor, and the page says
+            why.
+          </li>
+        </ul>
+        <Shot
+          name="blocks-lists"
+          alt="“add 90 to route”, “add -90 to route” and “add 90 to route”, then “for each item in route” with “move forward 100 mm” and “turn item” inside, and its Python: three list_add lines and for item in list(route)."
+          caption="A route is a list of turns: the robot drives 100 mm and turns, once for each."
+          marks={[
+            { at: 'add', label: 'Each “add” puts a turn at the end.' },
+            { at: 'each', label: 'The blocks inside run three times, with one turn each time.' },
+            { at: 'python', label: 'The same loop in Python.' },
+          ]}
+        />
+      </section>
+
       <section className="doc-section" aria-labelledby="python-title">
         <h2 id="python-title">Python</h2>
         <p>
           Press <strong>Python</strong> to see the code your blocks make. It changes as you move
-          blocks. Press <strong>Edit</strong> to change the Python itself: when you press{' '}
+          blocks. Press a block to see its own lines marked, or press a line to find the block that
+          made it. Press <strong>Edit</strong> to change the Python itself: when you press{' '}
           <strong>Update blocks</strong>, MatPilot turns it back into blocks, and marks any line it
           cannot turn into a block.
         </p>
@@ -610,6 +651,34 @@ export default function BlocksDocs() {
           little slower than a run, because the hub tells the page about every block: moves are not
           slowed, but a fast loop is. <strong>Stop</strong> ends it at once, as always.
         </p>
+      </section>
+
+      <section className="doc-section" aria-labelledby="share-title">
+        <h2 id="share-title">Share a program</h2>
+        <p>
+          <strong>Share</strong>, beside <strong>Save</strong>, shows the program as a QR code and
+          as a link. Show the code big, for a class to point its tablets at, or press{' '}
+          <strong>Copy link</strong> and paste the link into a message. Whoever opens it sees the
+          same blocks, on their own computer, and can change them there: yours stay as they are.
+        </p>
+        <ul className="doc-notes">
+          <li>
+            The link itself holds the program: its name, its blocks and its robot (without its LEGO
+            model). Nothing is uploaded, and there is no account. Anybody with the link can see the
+            program, so put nobody’s name in it.
+          </li>
+          <li>
+            A link never runs anything, and never replaces your own program without asking: when you
+            have one, press <strong>Open it</strong>, and Undo brings yours back.
+          </li>
+          <li>
+            The link holds the program as it was when you made it. Changed it since? Share it again.
+          </li>
+          <li>
+            A big program is too big for a QR code, and a very big one for a link: the page says so.
+            Save it as a file and send that.
+          </li>
+        </ul>
       </section>
 
       <section className="doc-section" aria-labelledby="safe-title">

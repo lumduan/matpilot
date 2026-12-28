@@ -1,5 +1,7 @@
 import { loadMicroPython } from '@micropython/micropython-webassembly-pyscript';
 import { describe, expect, it } from 'vitest';
+import { english, sayPhrase, type Phrase } from '../i18n/phrase';
+import { wordsFor } from '../i18n/words';
 import { newRobot } from '../robots/profile';
 import { runProgram, type LoadMicroPython } from '../sim/runner';
 import { colorNameOf, reflectionOfColor } from './lines';
@@ -11,11 +13,12 @@ import {
   lineUpItem,
   planPath,
   pathProgram,
-  stepText,
+  stepPhrase,
   toLineItem,
   type PathItem,
   type PathRoom,
   type PathSensing,
+  type PathStep,
 } from './path';
 import { normalHeading } from './pose';
 import { MOTOR_TOP_SPEED_DEG_S } from '../robots/motion';
@@ -24,6 +27,9 @@ import { spotColor } from '../sim/sensors';
 import { testPicture } from './test-picture';
 
 const load = loadMicroPython as unknown as LoadMicroPython;
+/** What the page says in English: a block, and a problem, a note or a reset. */
+const stepText = (step: PathStep) => english(stepPhrase(step));
+const said = (each: Phrase | null | undefined) => (each ? english(each) : '');
 const start = { xMm: 200, yMm: 200, headingDeg: 0 };
 const point = (xMm: number, yMm: number, backward = false): PathItem => ({
   kind: 'point',
@@ -94,6 +100,12 @@ describe('a path made on the mat', () => {
       { kind: 'straight', mm: -300 },
     ]);
     expect(up.steps.map(stepText)).toEqual(['turn right 90°', 'move backward 300 mm']);
+    // In the Thai blocks' own words (blocks/texts/th.json) once the blocks are translated.
+    const thai = wordsFor('th', true);
+    expect(up.steps.map((step) => sayPhrase(thai, stepPhrase(step)))).toEqual([
+      'เลี้ยว ขวา 90°',
+      'เคลื่อนที่ ถอยหลัง 300 mm',
+    ]);
     expect(up.end.xMm).toBeCloseTo(200, 6);
     expect(up.end.yMm).toBeCloseTo(500, 6);
     expect(up.lengthMm).toBe(300);
@@ -227,7 +239,7 @@ describe('“To a line” on a path (ADR 0021)', () => {
     expect(stop.pose.xMm).toBeGreaterThan(733);
     expect(stop.pose.xMm).toBeLessThan(742);
     expect(stop.problems).toEqual([]);
-    expect(stop.resets).toContain('C on the line’s edge');
+    expect(said(stop.resets)).toContain('C on the line’s edge');
     expect(plan.steps[0]).toEqual({ kind: 'line', onLine: 7.8, onMat: 100 });
     expect(stepText(plan.steps[1]!)).toBe('move forward until C sees the line');
     // The point is planned from where the robot stops, not from where it started.
@@ -238,23 +250,23 @@ describe('“To a line” on a path (ADR 0021)', () => {
 
   it('says what goes wrong: no sensor, no line, the mat’s edge, or something else that looks dark', () => {
     const noSensor = planPath(from, [toLine({ port: 'D' })], sensing()).items[0]!;
-    expect(noSensor.problems[0]).toContain('no colour sensor looking down on port D');
+    expect(said(noSensor.problems[0])).toContain('no colour sensor looking down on port D');
     const away = planPath({ ...from, headingDeg: 90 }, [toLine()], sensing()).items[0]!;
-    expect(away.problems[0]).toContain('reaches the mat’s edge');
+    expect(said(away.problems[0])).toContain('reaches the mat’s edge');
     // Backing away from the line: nothing within 1500 mm on a 2 m mat, from x = 1900 forward.
     const none = planPath(
       { xMm: 1000, yMm: 500, headingDeg: 0 },
       [toLine({ target: 'RED' })],
       sensing(),
     ).items[0]!;
-    expect(none.problems[0]).toMatch(/reaches the mat’s edge|finds no red/);
+    expect(said(none.problems[0])).toMatch(/reaches the mat’s edge|finds no red/);
     // From x = 1000, the green band at 1500 is darker than halfway: not the chosen black line.
     const border = planPath({ xMm: 1000, yMm: 500, headingDeg: 0 }, [toLine()], sensing())
       .items[0]!;
-    expect(border.problems[0]).toContain('not the chosen line');
+    expect(said(border.problems[0])).toContain('not the chosen line');
     expect(border.resets).toBeNull();
     // Without the mat's picture the page cannot plan it.
-    expect(planPath(from, [toLine()]).items[0]!.problems[0]).toContain('picture');
+    expect(said(planPath(from, [toLine()]).items[0]!.problems[0])).toContain('picture');
   });
 
   it('runs on the mat and stops where the plan says', async () => {
@@ -331,7 +343,7 @@ describe('“Follow line” on a path (ADR 0021, 14d)', () => {
     const plan = planPath(from, [follow()], sensing);
     const end = plan.items[0]!;
     expect(end.problems).toEqual([]);
-    expect(end.resets).toBe('on the line’s right edge, facing along it');
+    expect(said(end.resets)).toBe('on the line’s right edge, facing along it');
     // D, 60 mm ahead of the axle, reaches the crossing at x = 1200.
     expect(end.pose.xMm).toBeGreaterThan(1130);
     expect(end.pose.xMm).toBeLessThan(1145);
@@ -350,10 +362,10 @@ describe('“Follow line” on a path (ADR 0021, 14d)', () => {
     // Above the line, following its right edge: it steers away and loses it.
     const lost = planPath({ ...from, yMm: 540 }, [follow({ until: 'mm', mm: 600 })], sensing)
       .items[0]!;
-    expect(lost.problems[0]).toContain('loses the line');
+    expect(said(lost.problems[0])).toContain('loses the line');
     expect(lost.resets).toBeNull();
     const same = planPath(from, [follow({ stopPort: 'C' })], sensing).items[0]!;
-    expect(same.problems[0]).toContain('two colour sensors');
+    expect(said(same.problems[0])).toContain('two colour sensors');
   });
 
   it('runs on the mat and ends where the plan says', async () => {
@@ -408,7 +420,7 @@ describe('“Wall” on a path, and the walls (ADR 0021, 14a)', () => {
     const plan = planPath(from, [wall(), { kind: 'straight', mm: 120 }], null, room);
     const square = plan.items[0]!;
     expect(square.problems).toEqual([]);
-    expect(square.resets).toBe('facing up, its back flat against the bottom wall');
+    expect(said(square.resets)).toBe('facing up, its back flat against the bottom wall');
     // The back is -minX behind the axle.
     expect(square.pose.yMm).toBeCloseTo(-outline.minX, 5);
     expect(normalHeading(square.pose.headingDeg)).toBeCloseTo(90, 5);
@@ -422,17 +434,17 @@ describe('“Wall” on a path, and the walls (ADR 0021, 14a)', () => {
 
   it('says when the wall is met too slanted, missing, or the push is too short', () => {
     const slanted = planPath({ ...from, headingDeg: 140 }, [wall()], null, room).items[0]!;
-    expect(slanted.problems[0]).toContain('50° off square');
+    expect(said(slanted.problems[0])).toContain('50° off square');
     expect(slanted.resets).toBeNull();
     const none = planPath(from, [wall()], null, { ...room, walls: false }).items[0]!;
-    expect(none.problems[0]).toContain('no walls');
+    expect(said(none.problems[0])).toContain('no walls');
     const short = planPath(from, [wall({ seconds: 0.2 })], null, room).items[0]!;
-    expect(short.problems[0]).toContain('does not reach the wall');
+    expect(said(short.problems[0])).toContain('does not reach the wall');
   });
 
   it('says when a turn beside the wall sweeps the robot into it (the mockup’s finding 2)', () => {
     const turning = planPath(from, [wall(), { kind: 'turn', degrees: 90 }], null, room);
-    expect(turning.items[1]!.problems[0]).toContain('turns into the bottom wall');
+    expect(said(turning.items[1]!.problems[0])).toContain('turns into the bottom wall');
     const away = planPath(
       from,
       [wall(), { kind: 'straight', mm: 120 }, { kind: 'turn', degrees: 90 }],
@@ -441,7 +453,7 @@ describe('“Wall” on a path, and the walls (ADR 0021, 14a)', () => {
     );
     expect(away.items[2]!.problems).toEqual([]);
     const through = planPath(from, [{ kind: 'straight', mm: -500 }], null, room).items[0]!;
-    expect(through.problems[0]).toContain('drives into the bottom wall');
+    expect(said(through.problems[0])).toContain('drives into the bottom wall');
   });
 
   it('runs on the mat with its walls and ends flat where the plan says', async () => {
@@ -502,7 +514,7 @@ describe('“Line up” on a path (ADR 0021, 14c)', () => {
     const plan = planPath(from, [lineUpItem(robot)], sensing);
     const end = plan.items[0]!;
     expect(end.problems).toEqual([]);
-    expect(end.resets).toBe('square to the line, both sensors on its edge, facing up');
+    expect(said(end.resets)).toBe('square to the line, both sensors on its edge, facing up');
     expect(end.pose.headingDeg).toBeCloseTo(90, 0);
     // The sensors, 60 mm ahead of the axle, on the edge at y = 600.
     expect(end.pose.yMm).toBeGreaterThan(535);
@@ -514,12 +526,12 @@ describe('“Line up” on a path (ADR 0021, 14c)', () => {
 
   it('says when it needs two sensors, or has them the wrong way round', () => {
     const one = { ...sensing, sensors: new Map([...sensing.sensors].slice(0, 1)) };
-    expect(planPath(from, [lineUpItem(robot)], one).items[0]!.problems[0]).toContain(
+    expect(said(planPath(from, [lineUpItem(robot)], one).items[0]!.problems[0])).toContain(
       'two colour sensors',
     );
     const swapped = planPath(from, [{ kind: 'lineUp', leftPort: 'D', rightPort: 'C' }], sensing)
       .items[0]!;
-    expect(swapped.problems[0]).toContain('swap them');
+    expect(said(swapped.problems[0])).toContain('swap them');
   });
 
   it('runs on the mat and ends where the plan says', async () => {
@@ -583,7 +595,7 @@ describe('“Follow line” with two sensors, the line between them (ADR 0021, a
     const end = plan.items[0]!;
     expect(end.problems).toEqual([]);
     expect(end.notes).toEqual([]);
-    expect(end.resets).toBe('on the line’s middle, facing along it');
+    expect(said(end.resets)).toBe('on the line’s middle, facing along it');
     expect(end.pose.yMm).toBeCloseTo(510, 0);
     expect(end.pose.xMm).toBeGreaterThan(930);
     expect(end.pose.xMm).toBeLessThan(945);
@@ -595,10 +607,10 @@ describe('“Follow line” with two sensors, the line between them (ADR 0021, a
   it('says when the sensors are too far apart or too close for the line', () => {
     const wide = robotAt(32);
     const far = planPath(from, [followItem(wide)], sensingFor(wide)).items[0]!;
-    expect(far.notes[0]).toContain('64 mm apart, more than twice the line’s 20 mm');
-    expect(far.notes[0]).toContain('30 to 35 mm');
+    expect(said(far.notes[0])).toContain('64 mm apart, more than twice the line’s 20 mm');
+    expect(said(far.notes[0])).toContain('30 to 35 mm');
     const near = robotAt(6);
-    expect(planPath(from, [followItem(near)], sensingFor(near)).items[0]!.notes[0]).toContain(
+    expect(said(planPath(from, [followItem(near)], sensingFor(near)).items[0]!.notes[0])).toContain(
       'only 12 mm apart',
     );
     const swapped = planPath(
@@ -606,7 +618,7 @@ describe('“Follow line” with two sensors, the line between them (ADR 0021, a
       [{ kind: 'followBetween', leftPort: 'D', rightPort: 'C', until: 'mm', mm: 300 }],
       sensingFor(wide),
     ).items[0]!;
-    expect(swapped.problems[0]).toContain('swap them');
+    expect(said(swapped.problems[0])).toContain('swap them');
   });
 
   it('runs on the mat and ends where the plan says', async () => {

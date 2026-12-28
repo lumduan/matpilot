@@ -51,7 +51,7 @@ export function DebugBar({
   copy: HubDebugCopy;
   /** The copy is still being compiled or sent. */
   sending: boolean;
-  /** The error that ended the program, from the Monitor, if one did. */
+  /** The error that ended the program, in words, if one did (src/lib/blocks/why-stopped.ts). */
   error: string | null;
   /** A step's block in words, with its tab when the program has several. */
   blockText: (step: number) => string;
@@ -71,9 +71,7 @@ export function DebugBar({
     state = step === null ? words('debug.runningStart') : words('debug.running', { block });
   } else if (ended) {
     state =
-      debug.end === 'finished' && error
-        ? words('debug.ended.error', { message: error })
-        : words(`debug.ended.${debug.end ?? 'finished'}`);
+      debug.end === 'finished' && error ? error : words(`debug.ended.${debug.end ?? 'finished'}`);
   } else state = sending ? words('debug.sending') : words('debug.waiting');
   const rows = debugRows(debug, copy.sensors);
   const skipped = copy.skipped.map((sensor) =>

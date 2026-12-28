@@ -159,6 +159,7 @@ describe('the toolbox', () => {
       'Messages',
       'Operators',
       'Variables',
+      'Lists',
       'Functions',
       'sep',
       'Advanced',

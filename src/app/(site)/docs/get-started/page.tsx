@@ -20,6 +20,10 @@ export default function GetStarted() {
 
       <section className="doc-section" aria-labelledby="need-title">
         <h2 id="need-title">What you need</h2>
+        <p>
+          To try it, nothing: on the <Link href="/learn">Learn</Link> page a robot on a 3D mat runs
+          your blocks. For a real robot:
+        </p>
         <ul className="doc-steps doc-steps-plain">
           <li>
             <HubIcon />

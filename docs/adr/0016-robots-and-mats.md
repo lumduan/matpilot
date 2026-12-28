@@ -374,7 +374,15 @@ words: build the fields as recommended first; using them will show what to add o
     module worker;
   - pdf.js's standard fonts are not served (some are under a GPL-based licence); fonts a PDF names
     without carrying are drawn with the computer's own, which a mat's pictures do not need;
-  - pdf.js 6 has no `eval` path, and its script engine is not served.
+  - pdf.js 6 has no `eval` path, and its script engine is not served;
+  - (2026-12-28) the page and the worker use pdf.js's build for older browsers
+    (`pdfjs-dist/legacy/build/`). Its ordinary build calls functions that came to browsers in 2025
+    and 2026 (`Map.prototype.getOrInsertComputed`, `Math.sumPrecise`), so on a browser a year old
+    no PDF mat could be added, the example mat neither. The build for older browsers still wants
+    `Promise.withResolvers` (`src/lib/mats/older-browsers.ts`), and `scripts/vendor-assets.mjs`
+    writes the worker's newest syntax the older way. It is 20 KB more for the page and 10 KB more
+    for the worker (gzipped), only when a mat is added. What was tried where is in
+    [compatibility.md](../compatibility.md#how-old-a-browser-may-be).
     No CSP change was needed: the worker and the decoders come from this site.
 - **The picture** is drawn once at 2 pixels per mm (less when it would pass 16 million pixels),
   kept as a PNG in IndexedDB with the source file (`src/lib/mats/store.ts`), so reopening is

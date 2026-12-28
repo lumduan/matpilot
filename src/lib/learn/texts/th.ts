@@ -5,6 +5,7 @@
  * level to having them, with as many hints, versions and steps as the level, and every project.
  */
 import type { LabelTexts, LevelTexts, ProjectTexts } from './index';
+import driver from './th-driver.json';
 import labels from './th-labels.json';
 import build from './th/build.json';
 import moves from './th/moves.json';
@@ -33,6 +34,7 @@ import robotVacuum from './th/robot-vacuum.json';
 import twoMinutes from './th/two-minutes.json';
 import aiWroteThis from './th/ai-wrote-this.json';
 import twoPlans from './th/two-plans.json';
+import tooHotTooCold from './th/too-hot-too-cold.json';
 
 const { 'lane-keeping': laneKeepingProject, ...laneKeepingLevels } = laneKeeping;
 const { 'adaptive-cruise': adaptiveCruiseProject, ...adaptiveCruiseLevels } = adaptiveCruise;
@@ -43,9 +45,13 @@ const { 'robot-vacuum': robotVacuumProject, ...robotVacuumLevels } = robotVacuum
 const { 'two-minutes': twoMinutesProject, ...twoMinutesLevels } = twoMinutes;
 const { 'ai-wrote-this': aiWroteThisProject, ...aiWroteThisLevels } = aiWroteThis;
 const { 'two-plans': twoPlansProject, ...twoPlansLevels } = twoPlans;
+const { 'too-hot-too-cold': tooHotTooColdProject, ...tooHotTooColdLevels } = tooHotTooCold;
 
-/** The things on the mats, by their English names (ADR 0029 step 2b). */
-export const TH_LABELS: LabelTexts = labels;
+/**
+ * The things on the mats, by their English names (ADR 0029 step 2b), and what the driver of a unit
+ * 8 level's recording does, by its English words.
+ */
+export const TH_LABELS: LabelTexts = { ...labels, ...driver };
 
 export const TH_LEVELS: LevelTexts = {
   ...build,
@@ -75,6 +81,7 @@ export const TH_LEVELS: LevelTexts = {
   ...twoMinutesLevels,
   ...aiWroteThisLevels,
   ...twoPlansLevels,
+  ...tooHotTooColdLevels,
 };
 
 /** The projects' own words (ADR 0033 D8), by project id. */
@@ -88,4 +95,5 @@ export const TH_PROJECTS: ProjectTexts = {
   'two-minutes': twoMinutesProject,
   'ai-wrote-this': aiWroteThisProject,
   'two-plans': twoPlansProject,
+  'too-hot-too-cold': tooHotTooColdProject,
 };

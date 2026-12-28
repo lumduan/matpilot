@@ -9,15 +9,19 @@
  * A project counts apart from the course (D4): `LEVELS` (./course.ts) stays the course's, so the
  * map's "N of 180", Start and Carry on, the units' certificates and the README's numbers do not
  * change. A project's stars are kept in the learner's progress by its levels' ids, as any level's.
+ *
+ * Code a page loads reads ./cards.ts instead, which has what the map shows of each level and says
+ * where a level sits; this file brings every level with its solution.
  */
-import { LEVELS, UNITS } from './course';
-import type { Level, Unit } from './level';
+import { LEVELS } from './course';
+import type { Level } from './level';
 import { ADAPTIVE_CRUISE } from './projects/adaptive-cruise';
 import { AI_WROTE_THIS } from './projects/ai-wrote-this';
 import { LANE_KEEPING } from './projects/lane-keeping';
 import { ROBOT_VACUUM } from './projects/robot-vacuum';
 import { ROBOTS_THAT_TALK } from './projects/robots-that-talk';
 import { TWO_MINUTES } from './projects/two-minutes';
+import { TOO_HOT_TOO_COLD } from './projects/too-hot-too-cold';
 import { TWO_PLANS } from './projects/two-plans';
 import { WAREHOUSE_ROBOTS } from './projects/warehouse-robots';
 import { WHERE_AM_I } from './projects/where-am-i';
@@ -71,6 +75,7 @@ export const PROJECTS: readonly Project[] = [
   TWO_MINUTES,
   AI_WROTE_THIS,
   TWO_PLANS,
+  TOO_HOT_TOO_COLD,
 ];
 
 /** Every level: the course's, then each project's. */
@@ -85,60 +90,6 @@ export const ALL_LEVELS: readonly Level[] = [
  */
 export const RESERVED_LEVEL_IDS: readonly string[] = ['make', 'play', 'projects'];
 
-/** The address of a project's page. */
-export const projectHref = (project: Project): string => `/learn/projects/${project.id}`;
-
-export const projectById = (id: string): Project | null =>
-  PROJECTS.find((project) => project.id === id) ?? null;
-
 /** A level of the course or of a project, by its id. */
 export const findLevel = (id: string): Level | null =>
   ALL_LEVELS.find((level) => level.id === id) ?? null;
-
-/** Where a level sits: its unit of the course, or its project. */
-export type Place =
-  | { readonly kind: 'unit'; readonly unit: Unit }
-  | { readonly kind: 'project'; readonly project: Project };
-
-/**
- * A level's unit or project, by the level's id; `null` for a level in neither (a made level,
- * ADR 0023).
- */
-export function placeOf(level: Level): Place | null {
-  const has = (levels: readonly Level[]) => levels.some((each) => each.id === level.id);
-  const unit = UNITS.find((each) => has(each.levels));
-  if (unit) return { kind: 'unit', unit };
-  const project = PROJECTS.find((each) => has(each.levels));
-  return project ? { kind: 'project', project } : null;
-}
-
-/** Whether a level is one of a project's. */
-export const inAProject = (level: Level): boolean => placeOf(level)?.kind === 'project';
-
-/** "P1": a project's number as its page and the map show it (D3). */
-export const projectNumber = (project: Project): string => `P${project.number}`;
-
-/**
- * A level's number in its place: "4-2" in the course, "P1-2" in a project (D3); `null` for a
- * level in neither.
- */
-export function placeNumber(level: Level): string | null {
-  const place = placeOf(level);
-  if (!place) return null;
-  const list = place.kind === 'unit' ? place.unit.levels : place.project.levels;
-  const at = list.findIndex((each) => each.id === level.id) + 1;
-  return place.kind === 'unit'
-    ? `${place.unit.number}-${at}`
-    : `${projectNumber(place.project)}-${at}`;
-}
-
-/**
- * The level after this one in its place: the course's next (on into the next unit), or the
- * project's next. `null` after the course's last level and after a project's last.
- */
-export function nextInPlace(level: Level): Level | null {
-  const place = placeOf(level);
-  if (!place) return null;
-  const list = place.kind === 'unit' ? LEVELS : place.project.levels;
-  return list[list.findIndex((each) => each.id === level.id) + 1] ?? null;
-}

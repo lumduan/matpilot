@@ -39,6 +39,9 @@ export const EN = {
   'blockHelp.close': 'Close',
   'blockHelp.add': 'Add to the program',
   'blockHelp.hint': 'Tap a block in the toolbox to see what it does.',
+  'blockHelp.change': 'Change value:',
+  'blockHelp.ok': 'OK',
+  'blockHelp.cancel': 'Cancel',
   'blocks.dismiss': 'Dismiss',
   'blocks.and': 'and',
   'blocks.count.one': '1 block',
@@ -211,6 +214,19 @@ export const EN = {
   'blocks.finger.rightThumb': 'right thumb',
   'blocks.finger.leftIndex': 'left index finger',
   'blocks.finger.rightIndex': 'right index finger',
+  // A name typed on a block (src/lib/blocks/name-note.ts): each name in a {slot} looks like a name
+  // on a block, so it has no quotes here. The words are true before the name is given and just after.
+  'names.letters': 'English letters, like {example}',
+  'names.start': 'Start with a letter, like {example}',
+  'names.reserved': 'Python or the hub already uses {name}.',
+  'names.taken': 'This block already has {name}.',
+  'names.use': 'Use {name}',
+  'names.will': 'The name becomes {name}.',
+  'names.willLetters': 'The name becomes {name}. English letters only.',
+  'names.willStart': 'The name becomes {name}. It starts with a letter.',
+  'names.willLong': 'The name becomes {name}. {n} letters at most.',
+  'names.willTaken': '{taken} is taken, so this one is {name}.',
+  'names.still': 'The name is still {name}.',
   // The program's tabs (TabBar.tsx, src/lib/blocks/tabs.ts and editor.ts).
   'tabs.label': 'Tabs of the program',
   'tabs.name': 'Tab name',
@@ -249,6 +265,9 @@ export const EN = {
   'code.problemsMany': '{n} problems: the blocks stay as they are until it is fixed.',
   'code.showIt': 'Show it in the Python',
   'code.line': 'Line {line}: {message}',
+  'code.compilerSays': 'The hub’s compiler says: {message}',
+  'code.notChecked': 'The Python could not be checked: {error}',
+  'code.editorFailed': 'The Python editor could not be loaded. Reload the page to try again.',
   'code.ok': 'This Python can become blocks. Press Update blocks.',
   'code.updated': 'Updated the blocks of “{tab}” from its Python.',
   'code.updatedDroppedOne':
@@ -723,7 +742,7 @@ export const EN = {
   'hub.error.details': 'Technical details',
   'hub.error.noApi.title': 'Web Bluetooth is not available',
   'hub.error.noApi':
-    'This browser does not provide Web Bluetooth. See the compatibility checks above.',
+    'This browser cannot connect to a hub with Bluetooth. Use Chrome or Edge on Windows, macOS, ChromeOS or Android. Without a hub, you can still learn, build programs and run them on a mat here.',
   'hub.error.noBluetooth.title': 'Bluetooth is not available',
   'hub.error.noBluetooth':
     'The browser could not use a Bluetooth adapter. Check that Bluetooth is turned on and that the browser is allowed to use it.',
@@ -1035,6 +1054,9 @@ export const EN = {
   'home.try': 'Try it in 3D, no robot needed',
   'home.blocks': 'Start with blocks',
   'home.docs': 'Read the Docs',
+  // For the grown-up beside the child (ADR 0035, D13: never to the child, and nothing that presses).
+  'home.parents':
+    'For parents: it is free, with no account and no adverts on this site, and there is nothing to buy to try it in 3D. More in {link}.',
   'home.steps': 'Get started in four steps',
   'home.step1.title': 'A computer',
   'home.step1.text':
@@ -1753,6 +1775,11 @@ export const EN = {
   'mats.error.size': 'Type the mat’s real width and height in millimetres.',
   'mats.error.missing': 'The mat’s file is missing from this browser.',
   'mats.error.example': 'The example mat did not load (HTTP {status}).',
+  'mats.error.noStorage': 'This browser cannot keep mats (IndexedDB is not available).',
+  'mats.error.notSaved': 'The mat could not be saved.',
+  'mats.error.noSpace': 'The mat could not be saved (the browser may be out of space).',
+  'mats.error.notRead': 'The mats could not be read.',
+  'mats.error.picture': 'The picture could not be made.',
   'lines.oneColour': 'Only one colour is here. Tap on the line itself, where it meets the mat.',
   'path.tools': 'Path tools',
   'path.aTap': 'A tap on the mat',
@@ -1891,6 +1918,94 @@ export const EN = {
   'path.atEnd': 'at the end',
   'path.afterMove': 'after move {n}',
   'path.full': 'A path holds at most {n} moves.',
+  'path.problem.noPicture': 'The mat’s picture is not drawn yet, so the page cannot see the line.',
+  'path.problem.noSensor':
+    'The robot has no colour sensor looking down on port {port}. Choose another port, or add the sensor on the Robots page.',
+  'path.problem.noSensorHere':
+    'The robot has no colour sensor looking down on port {port}. Choose another port.',
+  'path.problem.edgeFirst': '{port} reaches the mat’s edge before it sees {what}.',
+  'path.problem.otherLine':
+    '{port} stops on something that is not the chosen line (it looks {colour} there), such as a start area’s border. Drive past it first.',
+  'path.problem.noLine': '{port} finds no line within {mm} mm: the robot stops there.',
+  'path.problem.noColour': '{port} finds no {colour} within {mm} mm: the robot stops there.',
+  'path.problem.crossSame':
+    'This move needs two colour sensors: choose another port for the one that looks for the crossing line.',
+  'path.problem.edgeFollowing': '{port} reaches the mat’s edge while following the line.',
+  'path.problem.loses':
+    'The robot loses the line {mm} mm on: {port} reads only the mat. Start with {port} on the line’s {edge} edge.',
+  'path.problem.noCrossing': '{port} sees no crossing line within {mm} mm: the robot stops there.',
+  'path.problem.turnsRound':
+    'It turns round instead of following: put {port} on the line’s {edge} edge before this move, or follow the other edge.',
+  'path.problem.lineUpTwo':
+    'Line up needs two colour sensors looking down, one on each side of the robot: add them on the Robots page.',
+  'path.problem.lineUpSame':
+    'Line up needs two colour sensors, one on each side: choose another port for one of them.',
+  'path.problem.swap': '{left} is not on the robot’s left of {right}: swap them.',
+  'path.problem.lineUpEdge': 'A sensor reaches the mat’s edge before both see the line.',
+  'path.problem.lineUpFar':
+    'Both sensors do not reach the line within {mm} mm: the robot stops there.',
+  'path.problem.lineUpRocks':
+    'The robot does not settle on the line’s edge within 6 s: the sensors rock across it. Meet the line less slanted, or lower LINE_UP_GAIN.',
+  'path.problem.betweenTwo':
+    'Following between two sensors needs two colour sensors looking down: add them on the Robots page.',
+  'path.problem.betweenSame':
+    'This move needs two colour sensors, one on each side of the line: choose another port for one of them.',
+  'path.problem.betweenEdge': 'A sensor reaches the mat’s edge while following the line.',
+  'path.problem.betweenLoses':
+    'The robot loses the line {mm} mm on: both sensors read only the mat. Start with the line between them.',
+  'path.problem.betweenNoCrossing':
+    'The sensors see no crossing line together within {mm} mm: the robot stops there.',
+  'path.problem.betweenTurns':
+    'It turns round instead of following: start with the line between the two sensors.',
+  'path.problem.noWalls': 'This mat has no walls round it (Mat tab › Walls round the mat).',
+  'path.problem.pushShort': 'A {s} s push does not reach the wall, {mm} mm away: push for longer.',
+  'path.problem.offSquare':
+    'It meets the {wall} wall {deg}° off square. It may slide along it: turn to face the wall first.',
+  'path.problem.turnsInto':
+    'The robot turns into the {wall} wall here: drive away from it before turning.',
+  'path.problem.drivesInto': 'The robot drives into the {wall} wall here: the wall stops it.',
+  'path.colour.black': 'black',
+  'path.note.wide':
+    'The two sensors are {mm} mm apart, more than twice the line’s {line} mm: the robot may weave. About {from} to {to} mm apart suits this line.',
+  'path.note.narrow':
+    'The two sensors are only {mm} mm apart, less than the line’s {line} mm: the robot may swing on curves. About {from} to {to} mm apart suits this line.',
+  'path.resets': '✓ resets {what}',
+  'path.resets.toLine': 'its place along the way it drives: {port} on the line’s edge',
+  'path.resets.toColour': 'its place along the way it drives: {port} on {colour}',
+  'path.resets.follow': 'on the line’s {edge} edge, facing along it',
+  'path.resets.between': 'on the line’s middle, facing along it',
+  'path.resets.lineUp': 'square to the line, both sensors on its edge, {facing}',
+  'path.resets.wallFront': '{facing}, its front flat against the {wall} wall',
+  'path.resets.wallBack': '{facing}, its back flat against the {wall} wall',
+  'path.unreliable':
+    'This does not reset reliably: robots that start a little off end up to {mm} mm and {deg}° apart.',
+  'path.facing.up': 'facing up',
+  'path.facing.down': 'facing down',
+  'path.facing.left': 'facing left',
+  'path.facing.right': 'facing right',
+  'path.facing.deg': 'facing {deg}°',
+  'path.step.straight': 'move {way} {mm} mm',
+  'path.step.turn': 'turn {side} {deg}°',
+  'path.step.wait': 'wait {s} seconds',
+  'path.step.speed': 'set movement speed to {n} %',
+  'path.step.setLine': 'set the line: on the line {onLine} %, on the mat {onMat} %',
+  'path.step.toLine': 'move {way} until {port} sees {what}',
+  'path.step.lineUp':
+    'line up on the line going {way} with {left} on the left and {right} on the right',
+  'path.step.wall': 'square up on the wall going {way} for {s} seconds',
+  'path.step.between': 'follow the line between {left} and {right} for {mm} mm',
+  'path.step.betweenUntil':
+    'follow the line between {left} and {right} until both see a crossing line',
+  'path.step.follow': 'follow the line with {port} on its {edge} edge for {mm} mm',
+  'path.step.followUntil':
+    'follow the line with {port} on its {edge} edge until {stop} sees the line',
+  'path.row.point': 'drive {way} to point {n}',
+  'path.row.wall': 'square up on the wall going {way} for {s} s',
+  'path.row.between': 'follow the line between {left} and {right} {until}',
+  'path.row.follow': 'follow the line with {port} on its {edge} edge {until}',
+  'path.row.for': 'for',
+  'path.row.untilBoth': 'until both see a crossing line',
+  'path.row.untilSees': 'until {port} sees the line',
   'path.howSure': 'How sure',
   'path.noDrift':
     'Give the robot its drift on the Robots page ({button} finds the drift per metre) to see how far off the real robot may be after each move.',
@@ -1958,6 +2073,40 @@ export const EN = {
   'matrun.inFileLine': ' in {file}, line {line}',
   'matrun.end.busy':
     'The program kept the computer busy without waiting or moving (a loop with nothing in it?), so it was stopped.',
+  'matrun.blocked.place': 'Choose the robot and place it on the mat first.',
+  'matrun.blocked.program':
+    'Open the Blocks page once, or load a program file, to have a program to run.',
+  'matrun.blocked.problem': 'The blocks have a problem to fix on the Blocks page first.',
+  'matrun.blocked.problems': 'The blocks have {n} problems to fix on the Blocks page first.',
+  'matrun.file.failed':
+    'This program file could not be opened. Open it on the Blocks page to see why.',
+  'matrun.file.problem':
+    'This program has something to fix first: {problem} Open it on the Blocks page to fix it.',
+  'matrun.happened.touch': 'Touched “{what}”',
+  'matrun.happened.push': 'Pushed “{what}”',
+  'matrun.happened.stuck': '“{what}” would not move further: something holds it',
+  'matrun.happened.grip': 'Gripped “{what}”',
+  'matrun.happened.release': 'Let go of “{what}”',
+  'matrun.happened.driveStall': 'The drive base stalled: something stopped the robot',
+  'matrun.happened.motorStall': 'Motor {port} stalled',
+  'matrun.differ.ports':
+    'The program drives ports {left} and {right}, but the robot’s wheels are on {robotLeft} and {robotRight}.',
+  'matrun.differ.wheelsFurther':
+    'The program counts {program} mm wheels; the robot’s are {robot} mm, so it goes further than the program asks.',
+  'matrun.differ.wheelsLess':
+    'The program counts {program} mm wheels; the robot’s are {robot} mm, so it goes less far than the program asks.',
+  'matrun.differ.trackMore':
+    'The program counts {program} mm between the wheels; the robot has {robot} mm, so it turns more than the program asks.',
+  'matrun.differ.trackLess':
+    'The program counts {program} mm between the wheels; the robot has {robot} mm, so it turns less than the program asks.',
+  'matrun.drift.further': 'Each metre, it drives {mm} mm further than its wheels say.',
+  'matrun.drift.lessFar': 'Each metre, it drives {mm} mm less far than its wheels say.',
+  'matrun.drift.turnsMore': 'Each 90° turn, it turns {deg}° more than its wheels say.',
+  'matrun.drift.turnsLess': 'Each 90° turn, it turns {deg}° less than its wheels say.',
+  'matrun.drift.toLeft': 'After 1 metre straight, it ends about {mm} mm to the left.',
+  'matrun.drift.toRight': 'After 1 metre straight, it ends about {mm} mm to the right.',
+  'matrun.drift.gyroMore': 'Each full turn, its gyro reads {deg}° more than it really turned.',
+  'matrun.drift.gyroLess': 'Each full turn, its gyro reads {deg}° less than it really turned.',
   'matrun.stayed': 'Stayed on the mat',
   'matrun.leftMat': 'Left the mat at {time}',
   'matrun.metWall': 'Met the {wall} wall at {time}: the wall stopped it',
@@ -2003,6 +2152,13 @@ export const EN = {
   'matrun.missing':
     'The program reads a {list}, which the robot does not have. It read nothing there (no colour, nothing in range, no press). Add it on the Robots page, or change the port in the program.',
   'matrun.missingJoin': ', a ',
+  'matrun.sensor.color': 'colour sensor on port {port}',
+  'matrun.sensor.distance': 'distance sensor on port {port}',
+  'matrun.sensor.force': 'touch sensor on port {port}',
+  'matrun.sensorDown.color': 'colour sensor looking down on port {port}',
+  'matrun.sensorOut.distance':
+    'distance sensor looking forward, back, left or right on port {port}',
+  'matrun.sensorOut.force': 'touch sensor looking forward, back, left or right on port {port}',
   'matrun.printed': 'What the program printed and showed ({n})',
   'matrun.firstOnly': 'Only the first {n} are listed here.',
   'matrun.outputCut':
@@ -2085,6 +2241,60 @@ export const EN = {
   'model.part.wheel': 'Wheel',
   'model.part.wheel56': 'Wheel 56 mm',
   'model.part.wheel88': 'Wheel 88 mm',
+  'model.error.big': 'This model file is too big (over 1 MB) for MatPilot.',
+  'model.error.detailed':
+    'The parts this model carries place each other too many times over to be read. Is it the right file?',
+  'model.error.many':
+    'This model has more than {n} parts: more than a robot. Is it the right file?',
+  'model.error.loop': 'This model’s submodels place each other in a loop, so it cannot be read.',
+  'model.error.none':
+    'MatPilot found no LEGO® parts in this file. Is it an LDraw model (.ldr or .mpd)?',
+  'model.error.wheels':
+    'MatPilot found no wheels in this model. A robot that drives needs a wheel on each side, turning on one line.',
+  'model.error.axle':
+    'MatPilot found no two wheels on one axle. A robot that drives needs a wheel on each side, turning on one line.',
+  'model.error.sizes':
+    'MatPilot could not load the LEGO® parts’ sizes ({why}). Reload the page and try again.',
+  'model.note.below':
+    'Some parts reach {mm} mm below the bottom of the wheels. Is the model upside down, or does it stand on something else?',
+  'model.note.uneven':
+    'The body reaches {left} mm to the left of the middle and {right} mm to the right. MatPilot draws it as wide on both sides, {width} mm.',
+  'model.note.leftWheel':
+    'The left wheel is not on a motor’s shaft (it may be geared, or on its own axle). MatPilot takes the motor nearest to it: check which way it turns.',
+  'model.note.rightWheel':
+    'The right wheel is not on a motor’s shaft (it may be geared, or on its own axle). MatPilot takes the motor nearest to it: check which way it turns.',
+  'model.note.noMotors':
+    'MatPilot found no motor for each drive wheel: choose the drive motors’ type on the Robots page.',
+  'model.note.twoKinds':
+    'The two drive motors are not the same ({left} and {right}): MatPilot uses the left one’s speeds.',
+  'model.note.sameWay':
+    'Both drive motors face the same way, so MatPilot cannot tell which one must turn the other way round. Check that the robot drives forward.',
+  'model.note.tilted':
+    'The {sensor} at {x} mm, {y} mm looks {deg}° away from {facing}: MatPilot treats it as looking {facing}.',
+  'model.note.guessedOne':
+    'MatPilot knows one part ({parts}) only by its number, not its exact version: check where it is.',
+  'model.note.guessedMany':
+    'MatPilot knows {n} parts ({parts}) only by their numbers, not their exact versions: check where they are.',
+  'model.note.noHub': 'MatPilot found no hub in this model.',
+  'model.note.unknownOne':
+    'MatPilot does not know one part in this model, so the size counts only where it is, not how big.',
+  'model.note.unknownMany':
+    'MatPilot does not know {n} parts in this model, so the size counts only where they are, not how big.',
+  'model.check.noAxle':
+    'It is not on an axle along the line it turns about, and it is not pinned to a motor’s turning hub, so nothing turns it.',
+  'model.check.roundHole':
+    '{part} sits on its axle by a round hole, so the axle turns inside it. Use an axle hole (+).',
+  'model.check.loose':
+    '{part} is not held to the parts that turn. Join it with two pins, or with an axle through axle holes.',
+  'model.check.more': 'And {n} more of its parts would not turn either.',
+  'model.check.lockedStill':
+    'Its axle is locked in {part}, which is held still, so the axle cannot turn.',
+  'model.check.notInside':
+    '{part} is locked on its axle but is not in {submodel}: put it in the submodel, so it turns too.',
+  'model.check.noGear':
+    'Nothing turns its axle: it is not in a motor’s turning hub, and it has no gear on it.',
+  'model.check.gearsShort':
+    'Nothing turns its axle: it is not in a motor’s turning hub, and its gears do not reach one that is.',
   'model.reason.unknown': 'MatPilot could not tell which way is the front.',
   'model.reason.distance': 'The distance sensor looks this way.',
   'model.reason.colour': 'The colour sensor is on this side.',
@@ -2100,6 +2310,7 @@ export const EN = {
     '{passed} of {total} levels passed. Your progress stays in this browser: save it to a file to keep it safe, or to carry on at another computer.',
   'learn.start': 'Start',
   'learn.carryOn': 'Carry on',
+  'learn.files': 'Keep my work as a file',
   'learn.save': 'Save progress to a file',
   'learn.load': 'Load progress from a file',
   'learn.tooLarge': 'This file is too large to be a Learn progress file.',
@@ -2140,6 +2351,30 @@ export const EN = {
   'video.newTab': 'opens a new tab',
   'video.guidePage': 'Video: {title}',
 
+  // --- The videos' programs (ADR 0044) ---
+  'nav.videos': 'Videos',
+  'home.videos': 'The programs from our videos',
+  'videos.intro': 'Seen the video? Open its program here, build it, and change it.',
+  'videos.all': 'Every episode, also the ones that are not out yet.',
+  'videos.none': 'The first video is coming soon.',
+  'videos.toProjects': 'Play a project now',
+  'videos.season': 'Season {n}',
+  'videos.notOut': 'not out yet',
+  'videos.watch': 'Watch the video',
+  'videos.project': 'Play it in Learn',
+  'videos.programs': 'Programs',
+  'videos.open': 'Open in Blocks',
+  'videos.openOne': 'Open in Blocks: {name}',
+  'videos.opening': 'Opening…',
+  'videos.didNotCome': 'The program did not come. Is the internet on? Then try again.',
+  'videos.build': 'Build it as in the video',
+  'videos.leftWheel': 'left wheel',
+  'videos.rightWheel': 'right wheel',
+  'blocks.fromVideo':
+    'From the video: “{name}”. Open it here? Undo brings back the program open now.',
+  'blocks.openedFromVideo':
+    'Opened “{name}”. Build it as in the video, connect the hub, then press Run.',
+  // --- end of the videos' programs ---
   // --- Step 2d: the rest of the Learn pages (ADR 0029) ---------------------------------------
   'learn2d.stars': '{count} of 3 stars, {label}',
   'learn2d.starsBest': 'your best',
@@ -2635,6 +2870,7 @@ export const EN = {
   'footer.trademarks': TRADEMARK_DISCLAIMER,
   'footer.about':
     '{name} is open-source software released under the MIT License. It runs in your browser, with no accounts, no cookies of its own and no analytics, and sends your work nowhere except to GitHub when you save or load there, and to the AI company an adult chose when you ask the AI helper. The licences of the software it uses are in {notice}.',
+  'footer.privacy': 'Privacy: what stays on this device, and what leaves it',
 
   // --- Ask your own AI (2026-12-24): a ready-made text to copy to an AI app of one's own ---------
   // The site connects to nothing: `askAi.p.*` is the text (src/lib/learn/ask-ai/prompt.ts), the
@@ -3159,6 +3395,9 @@ export const EN = {
   'docs.page.grownUps.title': 'For grown-ups',
   'docs.page.grownUps.about':
     'Saving on GitHub, the AI helper, using it without the internet, and checking a computer.',
+  'docs.page.privacy.title': 'Privacy',
+  'docs.page.privacy.about':
+    'What stays in this browser, what leaves the device and when, and how to delete it.',
   'docs.page.credits.title': 'Credits',
   'docs.page.credits.about':
     'Pybricks, LDraw, BrickLink Studio and the other work MatPilot is built on.',
@@ -3168,12 +3407,22 @@ export const EN = {
   'learn.optional': 'Optional',
   'learn.optionalNote':
     'Got the robot? Build it first. No robot? Skip this unit: Start takes you to unit 1, all in 3D.',
+  // The claw robot's building guide, a PDF: in unit 0's row, and in a level's "Set it up for real".
+  'learn.guide.title': 'Building guide',
+  'learn.guide.size': 'PDF, {n} pages',
   'learn.loadedInto':
     'Loaded “{file}” into {name}’s progress: {count} passed in it. For each level, the better of the two is kept.',
   // Who is learning (D4).
+  'learn.progressFile.notJson': 'This file is not a Learn progress file (it is not JSON).',
+  'learn.progressFile.notProgress': 'This file is not a Learn progress file.',
+  'learn.progressFile.newer':
+    'This file was saved by a newer MatPilot. Reload the page to update, then try again.',
+  'learn.robotFailed': 'The robot could not be loaded. Reload the page to try again. ({error})',
   'learners.title': 'Who is learning?',
   'learners.about': 'Each learner has their own stars and programs on this computer.',
   'learners.unnamed': 'Learner {n}',
+  // Beside a level's number, when two or more learn on this computer.
+  'learners.now': 'Learning now: {name}',
   'learners.this': 'this learner',
   'learners.add': 'Add a learner',
   'learners.newName': 'The new learner’s name',
@@ -3191,7 +3440,7 @@ export const EN = {
   'backup.save': 'Back up everything',
   'backup.restore': 'Restore from a backup',
   'backup.about':
-    'A backup is one file with the stars and level programs, your own levels, robots, mats and their paths: everything MatPilot keeps in this browser.',
+    'A backup is one file with your work in this browser: the stars and level programs, your own levels, robots, mats and their paths, and the programs on the Blocks page and the Program & Monitor page. Settings are not in it, nor your GitHub token or AI key.',
   'backup.whose': 'Whose stars and programs go in the backup?',
   'backup.justOne': 'Only {name}',
   'backup.everyone': 'Every learner ({n})',
@@ -3221,6 +3470,23 @@ export const EN = {
     'This file is not a MatPilot backup. A progress file opens with Load progress from a file.',
   'backup.newer':
     'This backup was saved by a newer MatPilot. Reload the page to update, then try again.',
+  // The programs of the Blocks page and the Program & Monitor page in the backup (D5, 2026-12-27).
+  'backup.program': 'The program on the Blocks page: “{name}”',
+  'backup.python': 'The Python on the Program & Monitor page',
+  'backup.programPut': 'The program “{name}” is on the Blocks page.',
+  'backup.pythonPut': 'The Python is on the Program & Monitor page.',
+  'backup.programWaits':
+    'The backup also holds the Blocks page’s program “{name}”. The Blocks page here has another program, so nothing was changed there.',
+  'backup.pythonWaits':
+    'The backup also holds the Program & Monitor page’s Python. That page has another program here, so nothing was changed there.',
+  'backup.openOnBlocks': 'Open it on the Blocks page',
+  'backup.saveAsFile': 'Save it as a file',
+  'backup.savedPart': 'Saved “{file}”.',
+  'backup.notHanded':
+    'This browser could not pass the program to the Blocks page. Save it as a file, and open the file there.',
+  'blocks.fromBackup':
+    'From your backup: “{name}”. Open it here? Undo brings back the program open now.',
+  'blocks.openedFromBackup': 'Opened “{name}” from your backup.',
   // The notice when the browser would not keep the work (D2).
   'keep.notKept': 'This browser did not keep {what}.',
   'keep.why': 'Its storage may be full or turned off, or this is a private window.',
@@ -3236,6 +3502,9 @@ export const EN = {
   'keep.what.mats': 'your mats',
   'keep.what.paths': 'your path on the mat',
   'keep.what.clips': 'a lesson clip',
+  'keep.what.python': 'your Python program',
+  'keep.doCopy':
+    'Copy the Python and paste it into a file of your own, so your work is not lost when you close the page.',
 
   // --- Debug on the real hub (ADR 0036): the Blocks page's Debug button and its bar ---------
   'debug.button': 'Debug',
@@ -3489,6 +3758,121 @@ export const EN = {
   'race.inWords': 'In words',
   'race.beforehand': 'MatPilot wrote the AI’s plan beforehand. No AI is running here.',
   // --- end of the race ---
+  // --- "Too hot! Too cold!" (project 10): the answer comes late ---------------------------------
+  'askAi.idea.too-hot-too-cold':
+    'When the answer comes late, you change a little, wait until you see what it did, and only then change again, as you turn the shower tap a bit and wait for the water.',
+  'idea:wait, then look': 'wait, then look',
+  'learn.projects.trial': 'On trial, without a video yet',
+  // Its goal: the robot comes to a place and settles there.
+  'own.goal.stays': 'Stand still in the {zone} for the last {n} s',
+  'check.stayed': 'The robot came to the {zone} and stayed there.',
+  'check.neverCame': 'The robot never came to the {zone}.',
+  'check.cameAndLeft':
+    'The robot came to the {zone} after {at}, but it did not stay: it must stand still there for the last {n} s.',
+  'check.settledTooLate':
+    'The robot settled in the {zone} too late, after {at}: it must stand still there for the last {n} s.',
+  // --- end of "Too hot! Too cold!" ---
+  // --- Lists (ADR 0041): why a list block stopped the program ---
+  'lists.noItem': 'There is no item {place}: the list has {n}.',
+  'lists.noItemEmpty': 'There is no item {place}: the list is empty.',
+  'lists.nothingToTake': 'There is nothing to take out: the list is empty.',
+  'lists.full': 'The list is full: it holds {n} at most.',
+  'lists.stopped': 'The robot stopped. {why}',
+  // One thing to try, in the panel of every other reason (`why.…` below).
+  'why.list.place.try': 'The first is item 1, the last is item {n}. Ask for one of these.',
+  'why.list.empty.try': 'Put something into the list first.',
+  'why.list.full.try': 'Take something out, or clear the list, before you put more in.',
+  // --- end of the lists ---
+  // --- Why it stopped (src/lib/blocks/why-stopped.ts): the reason, and one thing to try ---
+  'why.both': '{reason} {try}',
+  'why.here': 'It stopped here:',
+  'why.hereTab': 'It stopped here, in {tab}:',
+  'why.hereRobot': 'Robot {who} stopped here:',
+  'why.needs': 'This block needs it:',
+  'why.gone': 'This block is not there any more',
+  'why.onBlocksPage': 'Find this block on the Blocks page.',
+  'why.technical': '{file}, line {line}: {message}',
+  'why.a.Motor': 'a motor',
+  'why.a.ColorSensor': 'a colour sensor',
+  'why.a.UltrasonicSensor': 'a distance sensor',
+  'why.a.ForceSensor': 'a touch sensor',
+  'why.empty': 'The robot stopped because port {port} needs {device}, and there is none.',
+  'why.empty.try': 'Plug {device} into port {port}, then run again.',
+  'why.lost': 'The robot stopped because {device} on port {port} is not plugged in any more.',
+  'why.lostOne':
+    'The robot stopped because something is not plugged in any more. Look at ports {ports}.',
+  'why.lostSome': 'The robot stopped because a motor or a sensor is not plugged in.',
+  'why.lost.try': 'Push the plug in until it clicks, then run again.',
+  'why.zero': 'The robot stopped because a block divides by 0.',
+  'why.zero.try': '10 apples cannot be shared between 0 friends. Divide by another number.',
+  'why.number':
+    'The robot stopped because a block needs a number and got something else, like a word or a colour.',
+  'why.number.try': 'Look at what is inside this block. Put a number there.',
+  'why.nothing': 'The robot stopped because a block uses the last message, and none has come yet.',
+  'why.nothing.try': 'Let the robot wait for a message first.',
+  'why.whole': 'The robot stopped because a block needs a whole number, like 2, not 2.5.',
+  'why.whole.try': 'Take away the dot and what comes after it.',
+  'why.order': 'The robot stopped because a random number was asked for from big to small.',
+  'why.order.try': 'Put the small number first, then the big one: from 1 to 10.',
+  'why.far': 'The robot stopped because this move is too long, or too slow to ever end.',
+  'why.far.try': 'Use a smaller number for how far, or a higher speed.',
+  'why.letters': 'The robot stopped because the hub’s lights cannot show one of these letters.',
+  'why.letters.try': 'Use the letters A to Z, numbers, and signs like ! and ?.',
+  'why.long': 'The robot stopped because the message is too long to send.',
+  'why.long.try': 'Send one short word.',
+  'why.carry': 'The robot stopped because a message can only be a word or a number.',
+  'why.carry.try': 'Send a word or a number.',
+  'why.memory': 'The robot stopped because its memory is full.',
+  'why.memory.try': 'Does a word get longer and longer in a loop? Keep it short.',
+  'why.itself': 'The robot stopped because a block of your own runs itself, again and again.',
+  'why.itself.try': 'Take it out of its own blocks. To do something again, use a loop.',
+  'why.big': 'The robot stopped because a number got too big for the hub.',
+  'why.big.try': 'Does a number grow and grow in a loop? Set it back to 0 sometimes.',
+  // --- end of why it stopped ---
+  // --- the hub's face beside a run (src/components/HubFace.tsx) ---
+  'hubface.label': 'The hub’s lights and button now',
+  'hubface.labelOf': 'Robot {name}’s hub: its lights and button now',
+  // --- end of the hub's face ---
+
+  // --- Read to me (ADR 0043): the loudspeaker beside a level's goal, hints and result ---
+  'read.goal': 'Read the goal to me',
+  'read.hint': 'Read hint {n} to me',
+  'read.result': 'Read to me how it went',
+  'read.failed': 'The voice did not speak. Press again.',
+  'read.why.noSpeech': 'This browser cannot read aloud.',
+  'read.why.noVoice':
+    'This device has no voice for this language yet. A grown-up can add one in the device’s settings.',
+  'read.why.onlyRemote':
+    'The voices here for this language are made on the internet. MatPilot reads only with a voice on this device.',
+  'read.why.notSaid':
+    'This browser does not say if its voices stay on this device. So MatPilot does not use them.',
+  // --- end of Read to me ---
+  // --- Share: a program as a link and a QR code (ADR 0042; src/lib/share/, ShareDialog.tsx) ---
+  'share.button': 'Share',
+  'share.title': 'Share “{name}”',
+  'share.buttonTitle': 'Share this program: a link and a QR code',
+  'share.nothing': 'Nothing to share yet: add a block first',
+  'share.making': 'Making the link…',
+  'share.copy': 'Copy link',
+  'share.copied': 'Copied. Paste it into a message.',
+  'share.copyFailed': 'Copying did not work here. The link is selected: copy it yourself.',
+  'share.theLink': 'The link',
+  'share.qr': 'QR code of the link to “{name}”',
+  'share.holds':
+    'The link itself holds the program: its name, blocks and robot. Nothing is uploaded.',
+  'share.anybody': 'Anybody with the link can see the program.',
+  'share.tooBigQr': 'This program is too big for a QR code: use the link.',
+  'share.tooBigLink': 'This program is too big for a link: save it as a file.',
+  'share.saveFile': 'Save it as a file',
+  'share.oldBrowserMake': 'This browser is too old to make a link: save the program as a file.',
+  'share.offer': 'From a link: “{name}”. Open it here? Undo brings back the program open now.',
+  'share.broken': 'This link is damaged, or part of it is missing. Ask for it again.',
+  'share.tooBigOpen': 'This link holds more than a MatPilot program can, so it was not opened.',
+  'share.notOpened':
+    'The blocks in this link could not be opened. They may be damaged, or made by a newer MatPilot: reload the page, then open the link again.',
+  'share.oldBrowserOpen':
+    'This browser is too old to open a program from a link. Update it, or ask for the program as a file.',
+  // --- end of Share ---
 } as const;
 
 /** A key of the words' tables. */

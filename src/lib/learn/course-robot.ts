@@ -81,6 +81,8 @@ export const COURSE_ROBOT_URL = COURSE_ROBOTS.claw.url;
  * (scripts/build-guides/README.md; copied here by scripts/vendor-assets.mjs).
  */
 export const COURSE_GUIDE_URL = '/vendor/learn/claw-bot-build-guide.pdf';
+/** How many pages it prints; ./course-robot.test.ts counts them in the file. */
+export const COURSE_GUIDE_PAGES = 49;
 export const COURSE_ROBOT_FILE = COURSE_ROBOTS.claw.file;
 export const COURSE_ROBOT_ID = COURSE_ROBOTS.claw.id;
 export const PARKING_ROBOT_URL = COURSE_ROBOTS.parking.url;

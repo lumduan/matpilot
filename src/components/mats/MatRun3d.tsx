@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { HubFaces } from '@/components/HubFace';
 import { useLdrawBoxes } from '@/hooks/useLdrawBoxes';
 import { drawnModels } from '@/hooks/useModelView3d';
 import { useRunView3d, type LearnView } from '@/hooks/useRunView3d';
@@ -28,6 +29,8 @@ export function MatRun3d({
   partners,
   visited,
   overlay,
+  stepping = false,
+  waiting = false,
 }: {
   result: SimResult;
   mat: Mat;
@@ -48,6 +51,10 @@ export function MatRun3d({
   visited?: readonly number[] | null;
   /** Shown over the view: a Learn level's Success or Try again. */
   overlay?: ReactNode;
+  /** Going through the run step by step: the program is still at work at every step. */
+  stepping?: boolean;
+  /** Not drawn yet: something that matters more comes first (a Learn level's blocks). */
+  waiting?: boolean;
 }) {
   const words = useWords();
   // The parts' sizes are loaded only here, and only for a robot made from a LEGO model that did not
@@ -62,7 +69,7 @@ export function MatRun3d({
         ? null
         : undefined;
   const { canvasRef, state } = useRunView3d(
-    true,
+    !waiting,
     result,
     mat,
     robot,
@@ -75,6 +82,8 @@ export function MatRun3d({
     partners,
     cameraAsked,
     visited ?? null,
+    undefined,
+    stepping,
   );
   // The flags shown visited, for the end-to-end checks (scripts/e2e/learn_visited_flags.py).
   const visitedIds = (learn?.flags?.zones ?? [])
@@ -103,6 +112,7 @@ export function MatRun3d({
         </p>
       )}
       <span className="mat-3d-hint">{words('view.dragHint')}</span>
+      <HubFaces runs={[result, ...(partners ?? [])]} time={time} running={stepping} />
       {overlay}
     </div>
   );

@@ -8,22 +8,18 @@
  * page's name) stays as it is; src/lib/blocks/texts/quotes.test.ts fails when a Thai quote of a
  * block has no English there.
  *
- * Framework-agnostic and pure: the caller says whether the blocks are translated.
+ * The table comes with the language's words (./tables.ts), so a text of the language is asked for
+ * once they are in. Framework-agnostic: the caller says whether the blocks are translated.
  */
-import TH_QUOTES from '../blocks/texts/th-quotes.json';
 import type { Locale } from './locales';
-
-/** Each language's quotes of its blocks, by their words in it, to the English blocks' words. */
-export const BLOCK_QUOTES: Readonly<Partial<Record<Locale, Readonly<Record<string, string>>>>> = {
-  th: TH_QUOTES,
-};
+import { languageWords } from './tables';
 
 /** A quote's words with each run of spaces (a line break in the Docs' source too) as one. */
 export const quoteKey = (words: string): string => words.replace(/\s+/g, ' ').trim();
 
 /** A text of `locale` with each block it quotes as the English block reads. */
 export function withEnglishBlocks(locale: Locale, text: string): string {
-  const table = BLOCK_QUOTES[locale];
+  const table = languageWords(locale)?.quotes;
   if (!table || !text.includes('“')) return text;
   return text.replace(/“([^“”]*)”/g, (whole, words: string) => {
     const english = table[quoteKey(words)];

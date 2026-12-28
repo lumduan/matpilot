@@ -9,7 +9,7 @@ import { useLearnProgress } from '@/hooks/useLearn';
 import { useLevelTexts, useProjectTexts } from '@/hooks/useLevelTexts';
 import { useWords } from '@/hooks/useLocale';
 import { hasProgram } from '@/lib/learn/level';
-import { PROJECTS, projectById, projectNumber, type Project } from '@/lib/learn/projects';
+import { PROJECTS, projectById, projectNumber, type ProjectCard } from '@/lib/learn/cards';
 import { projectNextToDo, unitResult } from '@/lib/learn/progress';
 import { shownProject } from '@/lib/learn/texts';
 import { AskAboutPlace } from './AskYourOwnAi';
@@ -60,7 +60,7 @@ export function ProjectPage({ id }: { id: string }) {
             <span className="learn-unit-number learn-project-number">{projectNumber(project)}</span>{' '}
             {shown.title}
           </h1>
-          <ProjectFrom video={shown.video} />
+          <ProjectFrom project={project} video={shown.video} />
           <p>{shown.about}</p>
           <p className="learn-project-progress">
             <UnitProgress done={result.passed} of={result.levels} />
@@ -147,7 +147,7 @@ export function ProjectsPage() {
   const words = useWords();
   const levelTexts = useLevelTexts();
   const projectTexts = useProjectTexts();
-  const [certificate, setCertificate] = useState<Project | null>(null);
+  const [certificate, setCertificate] = useState<ProjectCard | null>(null);
   return (
     <main className="learn-map" data-testid="learn-projects-page">
       <header className="studio-bar">
@@ -173,6 +173,7 @@ export function ProjectsPage() {
             levelTexts={levelTexts}
             projectTexts={projectTexts}
             onCertificate={() => setCertificate(project)}
+            heading="h2"
           />
         ))}
         <p className="muted">{words('footer.trademarks')}</p>

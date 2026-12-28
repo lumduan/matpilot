@@ -109,7 +109,9 @@ export function TabBar({
       {/* The tabs, and after them the trailing things (the program's robot, the blocks' language
           button): on one line when they fit, else the trailing ones on a line above the tabs. */}
       <div className="block-tabs-row">
-        <div className="block-tabs" role="tablist" aria-label={words('tabs.label')}>
+        {/* A group, not a tablist: a tablist may hold only tabs, and this row also has the pencil,
+            the cross and the +, which a screen reader would then leave out or miscount. */}
+        <div className="block-tabs" role="group" aria-label={words('tabs.label')}>
           {tabs.map((tab) => {
             const isActive = tab.id === active;
             const isMain = tab.id === mainId;
@@ -146,9 +148,8 @@ export function TabBar({
               <div key={tab.id} className="block-tab" data-active={isActive}>
                 <button
                   type="button"
-                  role="tab"
                   className="block-tab-name"
-                  aria-selected={isActive}
+                  aria-current={isActive ? 'true' : undefined}
                   onClick={() => onSelect(tab.id)}
                   onDoubleClick={() => startRename(tab)}
                   title={

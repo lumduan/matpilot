@@ -98,16 +98,24 @@ export default function LearnDocs() {
           Everything stays in this browser, and a browser can lose it: a private window forgets it
           when it closes, and a computer that clears its browsing data clears it too.{' '}
           <strong>Back up everything</strong> saves one file with the learners’ stars and programs,
-          your own levels, and the robots, mats and paths made on the other pages. With more than
-          one learner, it asks whether the file is for the one pressed or for everyone.{' '}
-          <strong>Restore from a backup</strong> opens such a file, here or on another computer: it
-          says what the file holds first, then adds what is missing. A learner with the same name
-          keeps the better of each level, and nothing here is deleted.
+          your own levels, the robots, mats and paths made on the other pages, and the programs on
+          the Blocks page and the Program &amp; Monitor page. Settings are not in it, nor your
+          GitHub token or AI key. With more than one learner, it asks whether the file is for the
+          one pressed or for everyone. <strong>Restore from a backup</strong> opens such a file,
+          here or on another computer: it says what the file holds first, then adds what is missing.
+          A learner with the same name keeps the better of each level, and nothing here is deleted.
+          If the Blocks page already has a program of yours, the one in the backup does not replace
+          it: <strong>Open it on the Blocks page</strong> asks there first, and{' '}
+          <strong>Save it as a file</strong> keeps it for later.
         </p>
         <p>
           If the browser will not keep your work, a notice at the bottom of the page says so and
           what to do: save your work as a file, or open MatPilot in a normal window instead of a
           private one.
+        </p>
+        <p>
+          On a phone the buttons for these files are under one line,{' '}
+          <strong>Keep my work as a file</strong>: press it to open them.
         </p>
       </section>
 
@@ -148,6 +156,11 @@ export default function LearnDocs() {
           ]}
         />
         <ul className="doc-notes">
+          <li>
+            <strong>On a phone</strong>, or a tablet held upright, the goal, the robot, Run and the
+            blocks come first, one under the other. The rest is below the blocks: Python, the views,
+            Watch again, the hints, Watch how to pass and Set it up for real.
+          </li>
           <li>
             <strong>
               <Icon name="eye" /> Watch how to pass
@@ -460,7 +473,7 @@ export default function LearnDocs() {
           <li>
             <strong>The real robot:</strong> the last level of a project is a guide for the real
             robot. In projects 1 and 2, the real robot’s best gain is not the screen’s: try a few.
-            In project 3, measure how far off your own robot is after 2 metres, then put it right
+            In project 3, measure how far off your own robot is after 1 metre, then put it right
             with a line of tape. In project 4, set out an aisle with tape and boxes, and see where
             your robot puts the shelf with its floor code and without it. In project 5 you play
             robot B: a red paper card under your robot’s colour sensor means “robot B is crossing”,
