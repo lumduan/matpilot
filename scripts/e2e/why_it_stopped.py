@@ -22,6 +22,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "docs-pictures"))
@@ -108,6 +109,15 @@ def text(page, testid):
 def marked(page, where="blocks-workspace"):
     """The blocks marked (Blockly's selection), by id."""
     return page.eval(f"[...document.querySelectorAll('[data-testid={where}] g.blocklySelected')].map(g => g.getAttribute('data-id'))")
+
+
+def wait_for_mark(page, where="blocks-workspace"):
+    """Waits until a block is marked, 20 s at most. A run's end marks it two drawn frames after the
+    words, and without a graphics card the 3D views hold those frames up for a second or two."""
+    deadline = time.time() + 20
+    while not marked(page, where) and time.time() < deadline:
+        page.wait(0.1)
+    page.wait(0.5)
 
 
 def in_view(page, block_id, where="blocks-workspace"):
@@ -200,7 +210,7 @@ def blocks_page(page, width, height, locale):
     crash(page, "print(10 / 0)", ZERO)
     check(f"{where}: the program runs and ends", run_on_hub(page))
     check(f"{where}: why it stopped is said", wait_for(page, f"!!{T('why-stopped')}"))
-    page.wait(0.8)
+    wait_for_mark(page)
     says(page, "why-stopped", where, "zero")
     check(f"{where}: the block came into view by itself", in_view(page, "b-divide"))
     check(f"{where}: and is marked", marked(page) == ["b-divide"], marked(page))
@@ -344,7 +354,7 @@ def learn_page(page, width, height, locale):
     where = f"Learn {width} {locale}"
     open_level(page, width, height, locale, "moves-3", {"moves-3": program(move(100, "b-move"), divide(0))})
     check(f"{where}: the level stops and names the block", run_level(page))
-    page.wait(1.0)
+    wait_for_mark(page, "learn-workspace")
     if width > 700:  # a phone's page is longer than its window: the press scrolls to the blocks
         check(f"{where}: the block came into view by itself", in_view(page, "b-divide", "learn-workspace"))
     says(page, "learn-stopped", where, "zero")
