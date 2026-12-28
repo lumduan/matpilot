@@ -168,6 +168,12 @@ def run(page):
     page.wait(0.5)
     sideways(page, "run at 390")
     shot(page, "run-390")
+    # The mat is as narrow beside the panel of a tablet as it is on a big phone.
+    for width in (390, 600, 820, 1024, 1366):
+        size(page, width, 900)
+        page.wait(0.4)
+        seek = page.eval(f"Math.round({T('playback-time')}.getBoundingClientRect().width)")
+        check(f"run at {width}: the seek bar has room for a finger to move along", seek >= 120, seek)
     size(page, 1366)
 
 
