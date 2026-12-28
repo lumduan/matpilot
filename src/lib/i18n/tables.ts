@@ -11,6 +11,8 @@ import type { WordKey } from './en';
 import type { Locale } from './locales';
 
 export interface LanguageWords {
+  /** How scripts/words-preload.mjs finds the built file these are in. */
+  readonly file: `matpilot-words-file:${string}`;
   /** Every word of the site (./th.ts). */
   readonly words: Readonly<Record<WordKey, string>>;
   /** Those that name the blocks outside a quote, as they read with English blocks. */

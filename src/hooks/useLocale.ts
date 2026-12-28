@@ -9,14 +9,17 @@ import {
   useSyncExternalStore,
 } from 'react';
 import { blocksTranslated, subscribeBlockWords } from '@/lib/i18n/block-words';
-import { holdWords, showWords } from '@/lib/i18n/first-paint';
+import { holdWords, pageStarted, showWords } from '@/lib/i18n/first-paint';
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/locales';
 import { chooseLocaleHere, currentLocale, shownLocale, subscribeLocale } from '@/lib/i18n/store';
 import { wordsFor, type Words } from '@/lib/i18n/words';
 
 // A Thai visitor's words start loading as soon as the page's scripts run, beside the page starting
-// (src/lib/i18n/tables.ts).
-if (typeof window !== 'undefined') shownLocale();
+// (src/lib/i18n/tables.ts), and the page's first view waits for them (src/lib/i18n/first-paint.ts).
+if (typeof window !== 'undefined') {
+  pageStarted();
+  shownLocale();
+}
 
 /**
  * The language the site shows (ADR 0029), the same in every tab: English in the built page and
