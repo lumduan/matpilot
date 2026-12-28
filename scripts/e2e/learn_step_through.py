@@ -10,12 +10,16 @@ site, in headless Chromium:
 - in "at the same time", both places' blocks glow, and the timeline marks each place's blocks on
   its bar;
 - Pause during the playback opens Step by step where the robot is;
+- in a level with two robots Next goes through both robots' steps on their one clock: it says whose
+  block it is and what the other robot is doing, the blocks and values are the chosen robot's, and
+  going over to the other robot stays at the same moment, in English and in Thai;
 - the blocks are locked while stepping, and the result comes back after Done.
 
 Usage: learn_step_through.py http://127.0.0.1:3399   (CHROME names the browser)
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -76,10 +80,24 @@ def at_once(places, ident):
     return {"type": "mp_at_once", "id": ident, "fields": {"MODE": "ALL"}, "extraState": {"parts": len(places)}, "inputs": inputs}
 
 
-def open_level(page, level, program):
+def send(word, ident):
+    return {"type": "mp_message_send", "id": ident, "inputs": {"MESSAGE": {"shadow": {"type": "text", "fields": {"TEXT": word}}}}}
+
+
+def wait_for(word, ident):
+    return {**send(word, ident), "type": "mp_message_wait"}
+
+
+def open_level(page, level, program, partner=None, locale="en"):
+    """A level with `program` in it, and robot B's in a level with two robots."""
     page.go(f"{BASE}/learn")
     page.eval("localStorage.clear()")
-    store = {"levels": {level: {"passed": False, "stars": 0, "blocks": None, "program": program}}}
+    page.eval(f"localStorage.setItem('matpilot.locale.v1', {json.dumps(locale)})")
+    kept = {"passed": False, "stars": 0, "blocks": None}
+    levels = {level: {**kept, "program": program}}
+    if partner:
+        levels[f"{level}:b"] = {**kept, "program": partner}
+    store = {"levels": levels}
     page.eval(f"localStorage.setItem('matpilot.learn.progress.v1', {json.dumps(json.dumps(store))})")
     page.go(f"{BASE}/learn/{level}")
     page.until(f"{T('mat-3d')}?.dataset.status === 'ready' && !{T('learn-run')}.disabled", timeout=120)
@@ -208,7 +226,84 @@ def run(page):
     page.click(T("learn-step-done"))
 
 
+def two_robots(page, locale, shots):
+    """15-2: robot A drives and sends "go"; robot B waits for it, then drives."""
+    en = locale == "en"
+    name = f"two robots, {locale}"
+    a = lambda text: f"Robot A: {text}" if en else f"หุ่น A: {text}"
+    b = lambda text: f"Robot B: {text}" if en else f"หุ่น B: {text}"
+    # The same id in both programs: a tap or a glow must keep to the robot shown.
+    open_level(page, "team-2", workspace([move(320, "drive"), send("go", "tell")]),
+               workspace([wait_for("go", "hear"), move(300, "drive")]), locale)
+    run_to_end(page)
+    enter(page)
+    words = lambda: page.eval(f"{T('learn-step-words')}.textContent")
+    values = lambda: page.eval(f"{T('learn-step-values')}.textContent")
+    dot = lambda: page.eval("[...document.querySelectorAll('.learn-team-switch [data-now]')].map((e) => e.dataset.testid)")
+    total = int(page.eval(f"{T('learn-step-slider')}.max")) + 1
+    # Each robot's hat and two blocks, and the run's end.
+    check(f"{name}: the steps are both robots' and the end", total == 7, total)
+    said, dots, glows, at = [words()], [dot()], [glowing(page)], {}
+    for n in range(1, total):
+        page.click(T("learn-step-next"))
+        page.until(f"{T('learn-step-slider')}.value === '{n}'", timeout=10)
+        page.wait(0.4)
+        said.append(words())
+        dots.append(dot())
+        glows.append(glowing(page))
+        for key, start in (("a-drives", a("move forward for 320")), ("b-waits", b("wait until message")), ("b-drives", b("move forward for 300"))):
+            if said[-1].startswith(start):
+                at[key] = n
+                page.wait(1.2)
+                page.shot().save(os.path.join(shots, f"{locale}-{key}.png"))
+    check(f"{name}: every step was found", set(at) == {"a-drives", "b-waits", "b-drives"}, said)
+    check(f"{name}: each step says whose block it is", all(line.startswith((a(""), b(""))) for line in said[:-1]), said)
+    first = lambda start: next(i for i, line in enumerate(said) if line.startswith(start))
+    check(f"{name}: robot B drives only after robot A has sent", first(b("move")) > first(a("send")), said)
+    owners = [["learn-robot-A" if line.startswith(a("")) else "learn-robot-B"] for line in said[:-1]]
+    check(f"{name}: a dot is on the robot whose step it is", dots == [*owners, []], (said, dots))
+    check(f"{name}: a step says what the other robot is doing then",
+          a("move forward for 320") in said[at["b-waits"]] or b("wait until message") in said[at["a-drives"]], said)
+    check(f"{name}: robot A's blocks are shown: a step of robot B's glows none of them as its own",
+          glows[at["b-drives"]] == [] and glows[at["a-drives"]] == ["drive"], glows)
+    ending = page.eval(f"{T('learn-step-ending')}.textContent")
+    check(f"{name}: at the end it says how each program ended", ending.count(a("")) == 1 and ending.count(b("")) == 1, ending)
+
+    # Over to robot B, at the same moment: its blocks, its glow, its values.
+    slide = "Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set"
+    page.eval(f"(() => {{ const s = {T('learn-step-slider')}; {slide}.call(s, {at['b-drives']}); s.dispatchEvent(new Event('input', {{ bubbles: true }})); }})()")
+    page.wait(0.6)
+    before, count = values(), step_text(page)
+    page.click(T("learn-robot-B"))
+    page.wait(1.2)
+    check(f"{name}: going over to robot B stays at the same step", step_text(page) == count and words().startswith(b("move forward for 300")),
+          (step_text(page), count, words()))
+    check(f"{name}: its own block glows, and its values are shown", glowing(page) == ["drive"] and values() != before
+          and ("Robot B" if en else "หุ่น B") in values(), (glowing(page), values()))
+    page.shot().save(os.path.join(shots, f"{locale}-robot-b.png"))
+    # A tap on robot B's first block goes to robot B's step, not to robot A's of the same place.
+    box = page.rect("document.querySelector('[data-testid=learn-workspace] g[data-id=\"hear\"] > .blocklyPath')")
+    for kind in ("mouseMoved", "mousePressed", "mouseReleased"):
+        page.send("Input.dispatchMouseEvent", {"type": kind, "x": box[0] + 14, "y": box[1] + 14, "button": "left",
+                                               "buttons": 1 if kind == "mousePressed" else 0, "clickCount": 1})
+    page.wait(0.8)
+    check(f"{name}: tapping robot B's block goes to its step", words().startswith(b("wait until message")) and glowing(page) == ["hear"],
+          (words(), glowing(page)))
+    if not en:
+        page.click(T("block-words"))
+        page.wait(1.5)
+        thai = words()
+        check(f"{name}: with the blocks in Thai, both robots' are said in Thai", not re.search("wait|move|message", thai), thai)
+        check(f"{name}: and the step's block still glows", glowing(page) == ["hear"], glowing(page))
+        page.shot().save(os.path.join(shots, f"{locale}-thai-blocks.png"))
+    page.click(T("learn-step-done"))
+    page.wait(0.8)
+    check(f"{name}: Done goes back to the result", page.eval(f"!!{T('learn-result')}") and not glowing(page))
+
+
 def main():
+    shots = os.environ.get("E2E_SHOTS") or tempfile.mkdtemp(prefix="step-through-shots-")
+    os.makedirs(shots, exist_ok=True)
     chrome = os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome")
     port = int(os.environ.get("E2E_PORT", "9368"))
     profile = tempfile.mkdtemp(prefix="step-through-e2e-")
@@ -219,13 +314,16 @@ def main():
     try:
         page = dp.open_page(port)
         run(page)
+        for locale in ("en", "th"):
+            two_robots(page, locale, shots)
         errors = page.errors()
         check("no console errors", not errors, "; ".join(errors[:5]))
     finally:
         dp.stop_browser(browser)
         shutil.rmtree(profile, ignore_errors=True)
     failed = [r for r in results if not r[1]]
-    print(f"\n{len(results) - len(failed)} of {len(results)} passed")
+    print(f"\nScreenshots in {shots}")
+    print(f"{len(results) - len(failed)} of {len(results)} passed")
     for name, _, detail in failed:
         print("  FAILED:", name, detail)
     sys.exit(1 if failed else 0)

@@ -7,8 +7,8 @@
   https://claude.ai/artifact/4swZsZgeiCmJYHDqqz8XJK (private to the maintainer). It has two
   example runs written out by hand (a loop with a variable, and "at the same time"), and lets
   D2, D4, D5 and D7 be switched to see each option.
-  ➡️ **Built:** 18a to 18d on 2026-12-08 (PRs #210, #211), 18e in part (its timeline ticks
-  2026-12-12, PR #223); 18f (optional) and 18g (later) not built. See "As built" below.
+  ➡️ **Built:** 18a to 18d on 2026-12-08 (PRs #210, #211), 18e by 2026-12-28 (its timeline ticks
+  2026-12-12, PR #223; both robots' steps last); 18f (optional) and 18g (later) not built. See "As built" below.
 - ➡️ **Extended 2026-12-18 by [ADR 0036](0036-debug-on-the-real-hub.md), Debug on the real hub:**
   the maintainer decided that the Blocks page steps the real robot too. The hub gets a debug copy
   of its own, made from this ADR's marked copy (`_mp_dbg` in place of `_mp_step`); the marked copy
@@ -316,6 +316,20 @@ which parts run; and, with D6 B, the ordinary run, the goals and `levels.test.ts
   `src/lib/sim/timeline.ts`, drawn by `RunTimeline.tsx`); the replay's time line is at the step
   looked at. Still to come: in a level with two robots, Next going through both robots' steps on
   their one clock (today Step by step goes through the robot whose program is shown).
+- ➡️ **18e finished 2026-12-28: both robots' steps on their one clock** (D5 B). In a level with two
+  robots, Next, Back, the slider and ← → go through both robots' steps in the order the simulation
+  ran them: by time, and at one moment robot A's before robot B's (`inTurn` in
+  `src/lib/sim/stepping.ts`; each robot keeps its own list, which everything else is asked of). As
+  built:
+  - the step says whose it is, and what the other robot is doing then: "Robot B: wait until message
+    go · at the same time: Robot A: move forward for 320 mm", or that its program has ended;
+  - Robot A | Robot B stays there while stepping, at the same step: the blocks, the marked Python
+    line, the values and the timeline are the chosen robot's. A dot marks the robot whose step it
+    is. A step of the other robot's marks no Python line, and the chosen robot's block glows in the
+    colour of a block another part is running;
+  - tapping a block goes to the next time the chosen robot runs it;
+  - the other robot's blocks are said in the language the blocks are shown in, read from its saved
+    program (`src/lib/blocks/saved-words.ts`).
 
 ## Consequences
 

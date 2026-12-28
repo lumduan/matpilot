@@ -3254,6 +3254,10 @@ export const EN = {
   'steps.count': 'Step {n} of {of} · {s} s',
   'steps.of': 'Step {n} of {of}',
   'steps.also': 'also running: {list}',
+  // Two robots (ADR 0028, 18e): whose step it is, and what the other robot is doing then.
+  'steps.whose': 'Robot {who}: {what}',
+  'steps.meanwhile': 'at the same time: {list}',
+  'steps.itEnded': 'its program has ended',
   'steps.which': 'Which step',
   'steps.back': 'Back',
   'steps.next': 'Next',
