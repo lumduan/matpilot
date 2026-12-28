@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CourseRobotState, useLevelRun } from '@/hooks/useLearn';
 import type { useLevelEditor } from '@/hooks/useLevelEditor';
-import { programBlocks, programKey } from '@/lib/learn/coach/blocks';
+import { programKey, programRows, smallerPiece } from '@/lib/learn/coach/blocks';
 import { lookAt, type LookAnswer } from '@/lib/learn/coach/look';
 import { findPlaces, readOwnRun, type OwnRun } from '@/lib/learn/coach/search';
+import { spellAt } from '@/lib/learn/coach/spells';
 import {
   choicesOf,
   openTalk,
@@ -25,6 +26,8 @@ interface Held {
   readonly forRun: object;
   readonly talk: Talk;
   readonly own: OwnRun | null;
+  /** The version of the mat it is about: the first that the program did not pass. */
+  readonly trial: number;
   /** The blocks' words as the child asked: what was said stays, whatever is changed after. */
   readonly words: readonly NamedBlock[];
 }
@@ -100,6 +103,26 @@ export function useCoach({
   useEffect(() => {
     showMoment.current = onMoment;
   });
+  /** A moment to show as soon as its version of the mat is the one shown. */
+  const waiting = useRef<number | null>(null);
+  const { shownTrial, showTrial } = run;
+  const shown = useRef({ shownTrial, showTrial });
+  useEffect(() => {
+    shown.current = { shownTrial, showTrial };
+    if (waiting.current === null) return;
+    const timeMs = waiting.current;
+    waiting.current = null;
+    showMoment.current(timeMs);
+  }, [shownTrial, showTrial]);
+  /** Shows the robot at a moment of the run the conversation is about. */
+  const show = useCallback((trial: number, timeMs: number) => {
+    if (shown.current.shownTrial === trial) {
+      showMoment.current(timeMs);
+      return;
+    }
+    waiting.current = timeMs;
+    shown.current.showTrial(trial);
+  }, []);
   /** Something happened in the conversation: what is said next, and what is shown with it. */
   const tell = useCallback(
     (event: TalkEvent) => {
@@ -110,30 +133,39 @@ export function useCoach({
       keep({ ...was, talk: next });
       if (next.stage !== 'ask' && next.stage !== 'wait') stopSearch();
       const { place, piece } = next;
-      if (place && !was.talk.place) showMoment.current(place.moment.timeMs);
+      if (place && !was.talk.place) show(was.trial, place.moment.timeMs);
       else if (piece && !was.talk.piece) {
         const spell = was.own?.spells.find((each) => each.blockId === piece);
-        if (spell) showMoment.current(spell.endMs);
+        // Of a loop, its first round.
+        if (spell) show(was.trial, spell.rounds?.[0] ?? spell.endMs);
       }
     },
-    [keep, stopSearch],
+    [keep, show, stopSearch],
   );
   const open = held !== null && held.forRun === run.state;
   useEffect(() => {
     if (open && changed) tell({ do: 'changed' });
   }, [open, changed, tell]);
 
-  const named = (ids: readonly string[]): readonly NamedBlock[] =>
-    ids.map((id) => ({ id, words: editor.blockWords(id) ?? '' }));
+  const named = (rows: readonly { readonly id: string; readonly depth: number }[]) =>
+    rows.map(({ id, depth }): NamedBlock => ({ id, depth, words: editor.blockLine(id) ?? '' }));
   const ask = () => {
-    const first = done?.runs[0];
-    if (!done || !first || !ran || course.status !== 'ready') return;
+    const trial = done?.runs.findIndex((each) => !each.verdict.passed) ?? -1;
+    const child = done?.runs[trial];
+    if (!done || !child || !ran || course.status !== 'ready') return;
     const { robot, parts } = course;
     stopSearch();
     const search = new AbortController();
     searching.current = search;
-    const order = programBlocks(ran).map((block) => block.id ?? '');
-    keep({ forRun: done, talk: openTalk(order), own: null, words: named(order) });
+    const rows = programRows(ran);
+    const order = rows.map(({ id }) => id);
+    keep({
+      forRun: done,
+      talk: openTalk(order, smallerPiece(ran)),
+      own: null,
+      trial,
+      words: named(rows),
+    });
     setAsked(true);
     setGuess({ after: done, passes: null, run: null });
     const still = () => searching.current === search && !search.signal.aborted;
@@ -153,7 +185,7 @@ export function useCoach({
             if (still()) tell({ do: 'found', place });
           },
         };
-        const own = await readOwnRun(ran, first, tools);
+        const own = await readOwnRun(ran, child, tools);
         if (own && still()) {
           if (heldRef.current) keep({ ...heldRef.current, own });
           await findPlaces(level, ran, own, tools);
@@ -168,7 +200,7 @@ export function useCoach({
   const now = open ? held : null;
   const place = now?.talk.place ?? null;
   /** Named as the editor shows them, in the language it shows them in. */
-  const blocks = !now ? [] : changed ? now.words : named(now.talk.order);
+  const blocks = !now ? [] : changed ? now.words : named(now.words);
   /** The block being talked about, to mark; none once the program is another one. */
   const marked = changed ? null : (place?.blockId ?? now?.talk.piece ?? null);
 
@@ -182,7 +214,7 @@ export function useCoach({
           ? 'coach.off.passed'
           : changed
             ? 'coach.off.changed'
-            : programBlocks(ran).length === 0
+            : programRows(ran).length === 0
               ? 'coach.off.empty'
               : null;
   const over = now === null || now.talk.stage === 'over' || now.talk.stage === 'end';
@@ -196,15 +228,15 @@ export function useCoach({
     tell,
     /** The child says what is there: right or not is read from the run. */
     look: (answer: LookAnswer) => {
-      const spell = now?.own?.spells.find((each) => each.blockId === place?.blockId);
-      if (!place || !spell || !now?.own) return;
+      const spell = place && now?.own && spellAt(now.own.spells, place);
+      if (!spell || !now?.own) return;
       const { trial, result } = now.own.run;
       const seen = lookAt(place, trial, result, spell.startMs);
       tell({ do: 'look', answer, fair: seen?.fair ?? [] });
     },
     /** Goes to the moment being talked about again. */
     showAgain: () => {
-      if (place) onMoment(place.moment.timeMs);
+      if (place && now) show(now.trial, place.moment.timeMs);
     },
     close: () => {
       stopSearch();

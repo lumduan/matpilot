@@ -62,15 +62,14 @@ describe('what there is to see at a moment of the run', () => {
     expect(nextPlace(trial!, all as never, 3000)?.id).toBe('green');
   });
 
-  it('asks how far for a number of millimetres and a unit, and which way for the rest', () => {
-    const place = (idea: Place['idea']): Place => ({
-      blockId: 'a',
-      idea,
-      moment: { timeMs: 0, when: 'before' },
-    });
-    expect(IDEAS.filter((idea) => questionOf(place(idea)) === 'reach')).toEqual([
-      'distance',
-      'choice',
-    ]);
+  it('asks how far once a block that moves is done, and which way for the rest', () => {
+    const ask = (idea: Place['idea'], when: Place['moment']['when']) =>
+      questionOf({ blockId: 'a', idea, moment: { timeMs: 0, when } });
+    for (const idea of IDEAS) {
+      expect(ask(idea, 'before'), idea).toBe('side');
+      expect(ask(idea, 'during'), idea).toBe('reach');
+    }
+    expect(IDEAS.filter((idea) => ask(idea, 'after') === 'side')).toEqual(['missing', 'times']);
+    expect(ask('distance', 'after')).toBe('reach');
   });
 });
