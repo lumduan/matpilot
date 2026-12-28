@@ -1169,6 +1169,9 @@ the right one, whose page says to choose port D (`src/lib/learn/real-robot.ts`).
 Decided, for later: names of blocks of your own in Thai. Decided against: the Blocks page's file buttons behind one button on a
 phone (they stay in sight).
 
+After the release: **Docs › Teaching** (`/docs/teaching`), for teachers, parents and club leaders: a
+meeting in four steps, the course as a plan, and what to do when somebody is stuck.
+
 Not tried yet: a real phone or tablet, a real Safari, a screen reader, an old device. The stop test
 with a real robot (checks 82 and 83 in [compatibility.md](compatibility.md)) came before the release.
 

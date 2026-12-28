@@ -3127,6 +3127,9 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'docs.page.linesAndWalls.title': 'เส้นและกำแพง',
   'docs.page.linesAndWalls.about':
     'ให้หุ่นรู้ตำแหน่งตัวเองอีกครั้งบนสนาม: เส้น เซนเซอร์สองตัว กำแพง และแม่นแค่ไหน',
+  'docs.page.teaching.title': 'การสอน',
+  'docs.page.teaching.about':
+    'สำหรับห้องเรียน ชมรม หรือที่บ้าน: หนึ่งครั้งในสี่ขั้น แผนของทั้งหลักสูตร และทำอย่างไรเมื่อเด็กติด',
   'docs.page.grownUps.title': 'สำหรับผู้ใหญ่',
   'docs.page.grownUps.about':
     'การบันทึกบน GitHub ผู้ช่วย AI การใช้งานโดยไม่มีอินเทอร์เน็ต และการตรวจคอมพิวเตอร์',

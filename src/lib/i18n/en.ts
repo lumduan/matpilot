@@ -3392,6 +3392,9 @@ export const EN = {
   'docs.page.linesAndWalls.title': 'Lines and walls',
   'docs.page.linesAndWalls.about':
     'Find the robot’s place again on the mat: a line, two sensors, the wall, how sure.',
+  'docs.page.teaching.title': 'Teaching',
+  'docs.page.teaching.about':
+    'For a class, a club or a family: a meeting in four steps, the course as a plan, and what to do when somebody is stuck.',
   'docs.page.grownUps.title': 'For grown-ups',
   'docs.page.grownUps.about':
     'Saving on GitHub, the AI helper, using it without the internet, and checking a computer.',
