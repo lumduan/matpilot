@@ -412,8 +412,8 @@ def programs_in_the_backup(page):
     open_blocks(page)
     check("the program is on the Blocks page: the same tabs, name, robot and Python", blocks_program(page) == mine,
           blocks_program(page))
-    check("its tabs are shown", page.eval("[...document.querySelectorAll('[role=tab]')].map((t) => t.textContent.trim()).join()") == "main,arm,ideas",
-          page.eval("[...document.querySelectorAll('[role=tab]')].map((t) => t.textContent.trim()).join()"))
+    check("its tabs are shown", page.eval("[...document.querySelectorAll('.block-tab-name')].map((t) => t.textContent.trim()).join()") == "main,arm,ideas",
+          page.eval("[...document.querySelectorAll('.block-tab-name')].map((t) => t.textContent.trim()).join()"))
     shot(page, "restored-blocks-page")
     page.go(f"{BASE}/program")
     page.until(f"{T('code')}?.value === {json.dumps(OWN_PYTHON)}", timeout=30)
