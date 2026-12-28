@@ -262,7 +262,7 @@ export default function ThinkingHelper({
                 ))}
                 <button
                   type="button"
-                  className="button coach-choice"
+                  className="button coach-choice tinted"
                   data-tint="grey"
                   onClick={() => tell({ do: 'answer', block: null })}
                   data-testid="coach-unsure"
@@ -277,7 +277,7 @@ export default function ThinkingHelper({
                   <button
                     key={side}
                     type="button"
-                    className="button coach-choice"
+                    className="button coach-choice tinted"
                     data-tint={SEEN[side].tint}
                     onClick={() => coach.look(side)}
                     data-testid={`coach-look-${side}`}
@@ -293,7 +293,7 @@ export default function ThinkingHelper({
                   <button
                     key={way}
                     type="button"
-                    className="button button-small coach-choice"
+                    className="button button-small coach-choice tinted"
                     data-tint={WAYS[way].tint}
                     onClick={() => tell({ do: way })}
                     data-testid={`coach-${way}`}
@@ -304,7 +304,7 @@ export default function ThinkingHelper({
                 {talk.place && !over && (
                   <button
                     type="button"
-                    className="button button-small coach-choice"
+                    className="button button-small coach-choice tinted"
                     data-tint="teal"
                     onClick={() => {
                       coach.showAgain();
@@ -335,7 +335,7 @@ export default function ThinkingHelper({
           <div className="coach-to-ai">
             <button
               type="button"
-              className="button button-small coach-choice"
+              className="button button-small coach-choice tinted"
               data-tint="pink"
               aria-disabled={!canTell(talk)}
               aria-describedby={canTell(talk) ? undefined : `${id}-soon`}

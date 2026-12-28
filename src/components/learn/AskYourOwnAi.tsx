@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { Dialog } from '@/components/Dialog';
-import { Icon } from '@/components/Icon';
+import { Icon, type IconName } from '@/components/Icon';
 import { useCopyBox, useProgramWords, type SavedProgram } from '@/hooks/useAskAi';
 import type { useLevelRun } from '@/hooks/useLearn';
 import { useLabelTexts, useLevelTexts, useProjectTexts } from '@/hooks/useLevelTexts';
@@ -19,6 +19,7 @@ import {
   type AskKind,
   type AskRun,
 } from '@/lib/learn/ask-ai/prompt';
+import { SAW, sayIt, saysIt, type Saw } from '@/lib/learn/ask-ai/say-it';
 import { askRun } from '@/lib/learn/ask-ai/run';
 import type { Level } from '@/lib/learn/level';
 import type { WorkspaceState } from '@/lib/learn/program';
@@ -37,6 +38,15 @@ interface AskOption {
   readonly id: AskKind;
   readonly off: string | null;
 }
+
+/** What can be pressed for what went wrong: a picture and a colour each, none green or red. */
+const SAW_LOOK: Readonly<Record<Saw, { readonly tint: string; readonly icon: IconName }>> = {
+  short: { tint: 'blue', icon: 'reachShort' },
+  past: { tint: 'orange', icon: 'reachPast' },
+  wrongWay: { tint: 'purple', icon: 'wrongWay' },
+  nothing: { tint: 'teal', icon: 'nothing' },
+  lost: { tint: 'pink', icon: 'ask' },
+};
 
 /** The dialog: what to ask, the learner's own thinking first, and the whole text to copy. */
 function AskDialog<Id extends AskKind | 'place'>({
@@ -146,6 +156,28 @@ function AskDialog<Id extends AskKind | 'place'>({
             {words(fromHelper ? 'askAi.thinkTold' : 'askAi.thinkHint')}
           </span>
         </label>
+        {id === ('wrong' as string) && (
+          <div className="ask-ai-saw" role="group" aria-labelledby={`${name}-saw`}>
+            <p id={`${name}-saw`}>{words('askAi.saw')}</p>
+            {SAW.map((saw) => {
+              const sentence = words(`askAi.saw.${saw}.say`);
+              return (
+                <button
+                  key={saw}
+                  type="button"
+                  className="button button-small tinted"
+                  data-tint={SAW_LOOK[saw].tint}
+                  aria-pressed={saysIt(thought, sentence)}
+                  title={sentence}
+                  onClick={() => think(sayIt(thought, sentence))}
+                  data-testid={`ask-ai-saw-${saw}`}
+                >
+                  <Icon name={SAW_LOOK[saw].icon} /> {words(`askAi.saw.${saw}`)}
+                </button>
+              );
+            })}
+          </div>
+        )}
         <div className="field">
           <label className="field-label" htmlFor={`${name}-text`}>
             {words('askAi.text')}
