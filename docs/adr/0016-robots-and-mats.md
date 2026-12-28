@@ -661,6 +661,34 @@ Asked for by the maintainer after using the path and the Robots page:
   axle track as (A + B) ÷ 2, and how to read a vernier. The Docs' Robots page shows the same
   help (`src/components/robots/MeasureHelp.tsx`).
 
+## Amendment: see what you measure (2026-12-28)
+
+Writing the how-to clip "measure your own robot" (the maintainer's ask) showed where the page needed
+extra words. The words for some lengths ("wheel axle from the back", "axle track") are an engineer's,
+and nothing on the page showed them without opening the "i". So:
+
+- **Body, Wheels and Sensors show the robot itself**, small, from above and from the side, with a
+  numbered arrow for every box and the same number beside the box. The box gone into has its arrow lit
+  up. It is drawn from the robot's own numbers (`src/lib/robots/measures.ts`, drawn by
+  `src/components/robots/MeasurePicture.tsx`), so it is on a phone too, where the big drawing is far
+  below. A screen reader skips it: every box says in words what it asks for.
+- **The axle track is measured from the left side of one wheel to the left side of the other**, which
+  is as far as from middle to middle and can be done with a ruler. The number means what it did.
+- **The width counts the wheels**, as the "i" already showed.
+- The big drawing marks a sensor with its **port's letter**, not C, D or T for its kind: two colour
+  sensors on D and C both read "C".
+- A tap selects the number that is there, so typing replaces it. A number is not called wrong while its
+  first digits are typed. Choosing the other wheel's port swaps the two. A new motor has a name.
+- The empty page offers **Make from a LEGO model…** beside Make a robot, and that window keeps **Use
+  these numbers** in view all the way down.
+- **MatPilot's own claw robot comes with its ports** when the robot it is made for has none yet: the
+  ones its building guide and every level name (left wheel B, right wheel A, claw E, left colour
+  sensor D, right one C; `courseChoices` in `src/lib/learn/course-robot.ts`). It started at A, B, E,
+  C, D, crossed over, so the child had four ports to change or the robot drove backward. A robot
+  with ports of its own keeps them, and any other model starts as before.
+
+`scripts/e2e/robots_measure.py` checks it in English and Thai, on a computer and on a phone.
+
 ## Amendment: the Path tab, with more moves and pictures (2026-11-10)
 
 Asked for by the maintainer after their child learned a lot from the path: "move it out of the

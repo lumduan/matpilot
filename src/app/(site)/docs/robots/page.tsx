@@ -53,7 +53,9 @@ export default function RobotsDocs() {
             SPIKE Prime wheel (56 mm across).
           </li>
           <li>
-            <strong>Track</strong>: from the middle of one wheel to the middle of the other.
+            <strong>Track</strong>: from the middle of one wheel to the middle of the other. With a
+            ruler, measure from the left side of one wheel to the left side of the other: it is just
+            as far.
           </li>
           <li>
             <strong>Ports</strong>: which port each motor and sensor is plugged into. Say which
@@ -66,8 +68,10 @@ export default function RobotsDocs() {
           </li>
         </ul>
         <p>
-          On the Robots page, the <strong>i</strong> beside <strong>Body</strong> and{' '}
-          <strong>Wheels</strong> shows how to measure, with pictures. The same help is here.
+          On the Robots page, every box to measure has a number, and the small pictures beside the
+          boxes show what that number measures: press in a box and its arrow lights up. The{' '}
+          <strong>i</strong> beside <strong>Body</strong> and <strong>Wheels</strong> shows how to
+          measure, with pictures. The same help is here.
         </p>
         <h3 id="measure-body-title">How to measure the body</h3>
         <MeasureHelp topic="body" />

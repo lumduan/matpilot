@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/robots/page.tsx 06f9887ee9a5
+// from: src/app/(site)/docs/robots/page.tsx c97111523b53
 
 import Link from 'next/link';
 import { MeasureHelp } from '@/components/robots/MeasureHelp';
@@ -53,7 +53,8 @@ export default function RobotsDocsTh() {
             (เส้นผ่านศูนย์กลาง 56 มม.)
           </li>
           <li>
-            <strong>ระยะห่างล้อ</strong>: วัดจากกึ่งกลางล้อหนึ่งไปถึงกึ่งกลางอีกล้อหนึ่ง
+            <strong>ระยะห่างล้อ</strong>: วัดจากกึ่งกลางล้อหนึ่งไปถึงกึ่งกลางอีกล้อหนึ่ง ถ้าใช้ไม้บรรทัด
+            ให้วัดจากขอบซ้ายของล้อหนึ่งไปถึงขอบซ้ายของอีกล้อ จะได้ระยะเท่ากันพอดี
           </li>
           <li>
             <strong>พอร์ต</strong>: มอเตอร์และเซนเซอร์แต่ละตัวเสียบอยู่ที่พอร์ตไหน
@@ -65,8 +66,9 @@ export default function RobotsDocsTh() {
           </li>
         </ul>
         <p>
-          ในหน้าหุ่นยนต์ ปุ่ม <strong>i</strong> ข้าง <strong>ตัวหุ่น</strong> และ <strong>ล้อ</strong>{' '}
-          จะแสดงวิธีวัด พร้อมภาพ วิธีเดียวกันนี้อยู่ที่นี่ด้วย
+          ในหน้าหุ่นยนต์ ทุกช่องที่ต้องวัดมีเลขกำกับ ภาพเล็กข้างช่องบอกว่าเลขนั้นวัดตรงไหน
+          กดเข้าไปในช่องแล้วลูกศรของช่องนั้นจะสว่างขึ้น ส่วนปุ่ม <strong>i</strong> ข้าง <strong>ตัวหุ่น</strong> และ{' '}
+          <strong>ล้อ</strong> จะแสดงวิธีวัด พร้อมภาพ วิธีเดียวกันนี้อยู่ที่นี่ด้วย
         </p>
         <h3 id="measure-body-title">วิธีวัดตัวหุ่น</h3>
         <MeasureHelp topic="body" />

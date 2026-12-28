@@ -82,6 +82,7 @@ CHECKS = {
     "offline": 74,
     "robots_camera": 172,
     "robots_hub_ports": 193,
+    "robots_measure": 70,
     "run_hub_lights": 231,
     "run_wheels": 164,
     "sim_worker": 40,

@@ -728,7 +728,7 @@ def robots_hub_ports_picture(page, pictures, base):
     try:
         page.send("Emulation.setDeviceMetricsOverride", {"width": WIDTH, "height": 2400, "deviceScaleFactor": 1, "mobile": False})
         page.go(f"{base}/robot")
-        page.eval(f"localStorage.clear(); localStorage.setItem('matpilot.robots.v1', {robots_store({**ROBOT, 'sensors': []})})")
+        page.eval(f"localStorage.clear(); localStorage.setItem('matpilot.robots.v1', {robots_store({**ROBOT, 'motors': [dict(port='E', name='Motor 1')], 'sensors': []})})")
         page.go(f"{base}/robot")
         page.until(f"!!{by_testid('robot-model')}")
         page.click(by_testid("robot-model"))
@@ -1623,7 +1623,7 @@ def main():
                              "(learn_map_picture, learn_projects_picture, …), keeping the others' index")
     args = parser.parse_args()
     only = [globals().get(name) for name in args.only or []]
-    if not all(callable(function) and function.__name__.endswith("_picture") for function in only):
+    if not all(callable(function) and function.__name__.endswith(("_picture", "_pictures")) for function in only):
         sys.exit(f"--only takes picture functions, such as learn_map_picture: {args.only}")
     if not args.chrome:
         sys.exit("Chromium or Chrome is needed: pass --chrome or set CHROME.")

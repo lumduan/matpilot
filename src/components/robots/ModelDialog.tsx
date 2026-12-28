@@ -23,7 +23,7 @@ import { checkMoving, filesFromPacked, type MovingCheck } from '@/lib/ldraw/conn
 import { PART_NAMES } from '@/lib/ldraw/part-names';
 import { MAX_MODEL_BYTES, modelFileKind, readLdraw } from '@/lib/ldraw/model';
 import { submodelNames, type MovingPart, type PartAxis } from '@/lib/ldraw/moving';
-import { courseClawMoving } from '@/lib/learn/course-robot';
+import { courseChoices, courseClawMoving } from '@/lib/learn/course-robot';
 import { LDRAW, STUDIO } from '@/lib/links';
 import { TRADEMARK_DISCLAIMER } from '@/lib/project';
 import {
@@ -269,16 +269,24 @@ export function ModelDialog({
       : found;
   }, [file, boxes, turned]);
   const found: ModelRobot | null = result?.ok ? result.robot : null;
-  const picked = found ? (choices ?? defaultChoices(found, robot)) : null;
+  // MatPilot's own claw robot starts with the ports of its building guide and of every level.
+  const start = useMemo(
+    () =>
+      result?.ok
+        ? (courseChoices(result.model, result.robot, robot) ?? defaultChoices(result.robot, robot))
+        : null,
+    [result, robot],
+  );
+  const picked = choices ?? start;
   const names = useMemo(() => (result?.ok ? result.names : []), [result]);
   // MatPilot's own claw robot (claw-bot.ldr) starts with its claw's fingers filled in, turned by
   // the motor that is not a wheel, on the port the child gives it (the maintainer's decision of
   // 2026-12-18: they started at "Nothing", so the claw did not move in a run on the mat).
   const courseMoving = useMemo(() => {
     if (!result?.ok) return null;
-    const port = (choices ?? defaultChoices(result.robot, robot)).motors[0]?.port;
+    const port = (choices ?? start)?.motors[0]?.port;
     return courseClawMoving(result.model, result.robot, port);
-  }, [result, choices, robot]);
+  }, [result, choices, start]);
   const clawPort = courseMoving?.[0]?.port;
   const savedMoving = robot.model?.moving;
   const { kept, filled } = useMemo(() => {
@@ -859,24 +867,6 @@ export function ModelDialog({
                   ))}
                 </ul>
               )}
-              <div className="button-row">
-                <button
-                  type="button"
-                  className="button button-primary"
-                  disabled={problems.length > 0 || hubStart !== null}
-                  title={hubStart !== null ? words('hubPorts.finishFirst') : undefined}
-                  onClick={() => {
-                    onApply(next);
-                    onClose();
-                  }}
-                  data-testid="model-apply"
-                >
-                  {words('calibrate.use')}
-                </button>
-                <button type="button" className="button" onClick={onClose}>
-                  {words('model.cancel')}
-                </button>
-              </div>
             </section>
             <p className="field-hint model-credit" data-testid="model-credit">
               <Say
@@ -893,6 +883,25 @@ export function ModelDialog({
               />
             </p>
             <p className="field-hint model-credit">{TRADEMARK_DISCLAIMER}</p>
+            {/* In view all the way down the dialog: it is long, and this is what it is for. */}
+            <div className="button-row model-foot">
+              <button
+                type="button"
+                className="button button-primary"
+                disabled={problems.length > 0 || hubStart !== null}
+                title={hubStart !== null ? words('hubPorts.finishFirst') : undefined}
+                onClick={() => {
+                  onApply(next);
+                  onClose();
+                }}
+                data-testid="model-apply"
+              >
+                {words('calibrate.use')}
+              </button>
+              <button type="button" className="button" onClick={onClose}>
+                {words('model.cancel')}
+              </button>
+            </div>
           </>
         )}
       </div>

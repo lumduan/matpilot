@@ -4145,6 +4145,115 @@ dialog.blocklyDialog {
   align-items: start;
 }
 
+.robot-measured {
+  display: grid;
+  gap: 0.75rem 1.1rem;
+  align-items: start;
+}
+
+.measure-pictures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 11.5rem));
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.measure-one {
+  grid-template-columns: minmax(0, 16rem);
+}
+
+.measure-picture {
+  margin: 0;
+  text-align: center;
+}
+
+.measure-picture svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+
+.measure-picture figcaption {
+  margin-top: 0.2rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.measure-arrow line {
+  stroke: var(--text);
+  stroke-width: 1.4;
+}
+
+.measure-arrow .measure-arrow-guide,
+.measure-arrow-ground {
+  stroke: var(--muted);
+  stroke-width: 0.7;
+  stroke-dasharray: 3 3;
+}
+
+.measure-arrow-ground {
+  stroke-width: 1;
+  stroke-dasharray: none;
+}
+
+.measure-arrow circle,
+.measure-mark {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 1.2;
+}
+
+.measure-arrow text {
+  fill: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+/* The box being typed in: its arrow, and the number beside its words. */
+.measure-arrow[data-active] line {
+  stroke: var(--warn-border);
+  stroke-width: 2.6;
+}
+
+.measure-arrow[data-active] circle {
+  fill: var(--warn-border);
+  stroke: var(--warn-border);
+}
+
+.measure-arrow[data-active] text {
+  fill: var(--surface);
+}
+
+.measure-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-right: 0.3rem;
+  border: 1.5px solid var(--text);
+  border-radius: 50%;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.robot-number:focus-within .measure-mark {
+  color: var(--surface);
+  background: var(--warn-border);
+  border-color: var(--warn-border);
+}
+
+/* Room for the pictures beside the boxes: from here the section is wide enough for both. */
+@media (min-width: 70rem) {
+  .robot-measured {
+    grid-template-columns: minmax(0, 21rem) minmax(0, 1fr);
+  }
+}
+
 .robot-fields > .button {
   justify-self: start;
   margin-top: 0.75rem;
@@ -5935,6 +6044,17 @@ dialog.blocklyDialog {
 /* A robot from a LEGO model on the Robots page (ADR 0017). */
 .dialog:has(.model-dialog) {
   width: min(54rem, calc(100vw - 2rem));
+}
+
+/* Use these numbers and Cancel stay at the bottom of the window while its long middle scrolls. */
+.model-foot {
+  position: sticky;
+  bottom: -1px;
+  z-index: 2;
+  margin: 0 -1.1rem -1.1rem;
+  padding: 0.7rem 1.1rem;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
 }
 
 .model-file {
