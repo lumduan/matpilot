@@ -280,6 +280,26 @@ def python(page):
     page.eval("localStorage.removeItem('matpilot.blockWords.v1')")
 
 
+def saved(page):
+    """Another language makes a level's blocks say their words again: the program is the same, and
+    is not saved again over what another tab may just have kept."""
+    page.go(f"{BASE}/learn/moves-1")
+    page.until(f"!!document.querySelector('.injectionDiv .blocklyDraggable') && !{T('learn-run')}.disabled", timeout=60)
+    page.wait(1.5)
+    page.eval("""(() => { window.__saves = 0; const set = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) { if (key.startsWith('matpilot.learn.progress')) window.__saves += 1; return set.call(this, key, value); }; })()""")
+    words = "document.querySelector('.learn-workspace')?.textContent ?? ''"
+    page.eval(f"{T('block-words')}.click()")
+    page.until(f"/เมื่อโปรแกรมเริ่ม/.test({words})", timeout=20)
+    page.eval(f"{T('block-words')}.click()")
+    page.until(f"/when\\s+the\\s+program/.test({words})", timeout=20)
+    page.wait(1)
+    check("a level: its program is not saved again for a change of language", page.eval("window.__saves") == 0, page.eval("window.__saves"))
+    page.eval(f"document.querySelector('.injectionDiv .blocklyDraggable') && {T('learn-run')}.click()")
+    page.until("window.__saves > 0", timeout=60)
+    check("a level: what is played is still saved", True)
+
+
 def main():
     chrome = os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome")
     port = int(os.environ.get("E2E_PORT", "9382"))
@@ -291,7 +311,7 @@ def main():
     try:
         page = dp.open_page(port)
         size(page, 1366)
-        for step in (model, example, run, path, tape, blocks, python):
+        for step in (model, example, run, path, tape, blocks, python, saved):
             try:
                 step(page)
             except Exception as error:  # the other parts still tell something
