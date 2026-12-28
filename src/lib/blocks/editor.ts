@@ -78,7 +78,7 @@ import {
   wheelPortsOf,
   type SimpleToolboxState,
 } from './simple-toolbox';
-import { STARTER_WORKSPACE } from './starter';
+import { programContents, STARTER_WORKSPACE } from './starter';
 import { upgradeWorkspace } from './upgrade';
 import {
   MAIN_TAB_ID,
@@ -245,7 +245,8 @@ export interface EditorHandle {
   showBlock(tabId: string, blockId: string): void;
   /**
    * Adds a stack of blocks to a tab where it runs (./add-to-tab.ts): main's program, or the
-   * tab's last "define" block (a new one when it has none), as one change Undo takes back.
+   * tab's last "define" block (a new one when it has none), as one change Undo takes back. In main
+   * they take the place of the starter program while nobody has touched it (./starter.ts).
    */
   addToTab(tabId: string, state: Blockly.serialization.blocks.State): AddedBlocks;
   /** The tab's Python to edit, and the parts of it that can change (ADR 0014). */
@@ -992,6 +993,7 @@ export function createEditor(options: EditorOptions): EditorHandle {
         { name: tab.name, isMain: tab.id === MAIN_TAB_ID },
         state,
         bottom,
+        programContents(previous.program.tabs) === 'starter',
       );
       workspace.centerOnBlock(added.shownId);
       reportHistory();

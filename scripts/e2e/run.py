@@ -42,6 +42,7 @@ CHECKS = {
     "block_help_touch": 48,
     "block_python": 81,
     "blocks_debug": 54,
+    "blocks_from_mats": 30,
     "blocks_history": 32,
     "blocks_lists": 120,
     "blocks_robot": 162,

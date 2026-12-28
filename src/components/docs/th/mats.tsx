@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/mats/page.tsx 4bc6a754f5bb
+// from: src/app/(site)/docs/mats/page.tsx 6b0a5156cddc
 
 import Link from 'next/link';
 import { BlockQuotes } from '../BlockQuotes';
@@ -110,7 +110,8 @@ export default function MatsDocsTh() {
           </li>
           <li>
             กด <strong>รันบนสนาม</strong> เพื่อดูหุ่นวิ่ง <strong>ส่งไปหน้าบล็อก</strong> เปลี่ยนเส้นทางเป็นบล็อก:
-            ในหน้าบล็อก เปิดแท็บที่จะใส่ แล้วกด <strong>ต่อท้ายใน …</strong>
+            ในหน้าบล็อก เปิดแท็บที่จะใส่ แล้วกด <strong>ต่อท้ายใน …</strong> ถ้ามีแค่โปรแกรมตัวอย่างของเราอยู่
+            ปุ่มจะเขียนว่า <strong>ใช้เส้นทางนี้แทนโปรแกรมตัวอย่าง</strong>
           </li>
         </ol>
         <Shot

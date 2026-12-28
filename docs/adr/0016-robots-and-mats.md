@@ -656,6 +656,12 @@ Asked for by the maintainer after using the path and the Robots page:
   as before. Another tab's blocks run only inside a "define" block (ADR 0013), so the moves go
   at the end of that tab's last "define" block, or, in a tab without one, into a new block of
   your own named "path" that main can call (`src/lib/blocks/add-to-tab.ts`).
+  Since 2026-12-28, main's **untouched example** (the program a first visit starts with) gives
+  its place to the path: the button then says "Use this path in place of the example". Before,
+  the path ran after the example, whose motor moves the robot off its start, and a child had to
+  drag the example into the bin first. Nobody's work is lost by it: one changed block makes the
+  program somebody's own (`src/lib/blocks/starter.ts`), which keeps every block; and Undo brings
+  the example back (`scripts/e2e/blocks_from_mats.py`).
 - **An "i" beside Body and Wheels** on the Robots page opens how to measure, with pictures:
   the body from above and from the side, the wheel's diameter and width with a caliper, the
   axle track as (A + B) ÷ 2, and how to read a vernier. The Docs' Robots page shows the same

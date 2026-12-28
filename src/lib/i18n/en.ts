@@ -87,6 +87,8 @@ export const EN = {
   'blocks.openIt': 'Open it',
   'blocks.fromMats': 'From the Mats page: the path “{name}”, {blocks} ({steps}).',
   'blocks.addAtEnd': 'Add at the end of {tab}',
+  // While main still holds the example a first visit starts with.
+  'blocks.addInstead': 'Use this path in place of the example',
   'blocks.stillRunning':
     'The program keeps running on the hub: press the hub’s centre button to stop it.',
   'blocks.batteryLow': 'Battery low.',
@@ -112,6 +114,7 @@ export const EN = {
   'blocks.deletedShared':
     'Deleted the shared variable “{name}” and the {blocks} that used it, in every tab.',
   'blocks.addedMain': 'Added {blocks} at the end of main.',
+  'blocks.addedInstead': 'Put {blocks} in main, in place of the example.',
   'blocks.addedMainBelow':
     'Added {blocks} to main, below the other blocks: drag them where they should run.',
   'blocks.addedNewOwn':
