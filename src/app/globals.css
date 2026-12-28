@@ -9030,15 +9030,15 @@ dialog.blocklyDialog {
 }
 
 /*
- * What can be pressed has a colour of its own (ThinkingHelper.tsx says which), and a picture that
- * says it without the colour. The words stay in the page's own colour, so they read on every tint.
+ * What can be pressed has a colour of its own (ThinkingHelper.tsx and AskYourOwnAi.tsx say which),
+ * and a picture that says it without the colour. The words stay in the page's own colour, so they read on every tint.
  */
-.coach-choice[data-tint] {
+.tinted[data-tint] {
   border: 2px solid var(--tint);
   background: var(--tint-bg);
 }
 
-.coach-choice[data-tint] .icon {
+.tinted[data-tint] .icon {
   width: 1.5em;
   height: 1.5em;
   margin-right: 0.15em;
@@ -9046,41 +9046,41 @@ dialog.blocklyDialog {
   color: var(--tint);
 }
 
-.coach-choice[data-tint]:hover:not([aria-disabled='true']) {
+.tinted[data-tint]:hover:not([aria-disabled='true']) {
   border-color: var(--text);
 }
 
-.coach-choice[data-tint='blue'] {
+.tinted[data-tint='blue'] {
   --tint: var(--tint-blue);
   --tint-bg: var(--tint-blue-bg);
 }
 
-.coach-choice[data-tint='purple'] {
+.tinted[data-tint='purple'] {
   --tint: var(--tint-purple);
   --tint-bg: var(--tint-purple-bg);
 }
 
-.coach-choice[data-tint='orange'] {
+.tinted[data-tint='orange'] {
   --tint: var(--tint-orange);
   --tint-bg: var(--tint-orange-bg);
 }
 
-.coach-choice[data-tint='teal'] {
+.tinted[data-tint='teal'] {
   --tint: var(--tint-teal);
   --tint-bg: var(--tint-teal-bg);
 }
 
-.coach-choice[data-tint='grey'] {
+.tinted[data-tint='grey'] {
   --tint: var(--neutral-border);
   --tint-bg: var(--neutral-bg);
 }
 
-.coach-choice[data-tint='pink'] {
+.tinted[data-tint='pink'] {
   --tint: var(--tint-pink);
   --tint-bg: var(--tint-pink-bg);
 }
 
-.coach-choice[data-tint='green'] {
+.tinted[data-tint='green'] {
   --tint: var(--ok-border);
   --tint-bg: var(--ok-bg);
 }
@@ -9295,6 +9295,27 @@ dialog.blocklyDialog {
 .ask-ai-text {
   height: min(22rem, 45vh);
   min-height: 10rem;
+}
+
+.ask-ai-saw {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.ask-ai-saw p {
+  flex-basis: 100%;
+  margin: 0;
+  font-weight: 600;
+}
+
+.ask-ai-saw .button {
+  min-height: 44px;
+}
+
+/* Its sentence is in the box: a second ring says so without the colour. */
+.ask-ai-saw .button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--tint);
 }
 
 .ask-ai-copy {

@@ -2892,6 +2892,19 @@ export const EN = {
   'askAi.thinkSample.wrong': 'For example: it turned too early, because …',
   'askAi.thinkSample.life': 'For example: the doors at the shop …',
   'askAi.thinkSample.place': 'For example: I think it is like …',
+  // For a child who has no words for it: one press writes a sentence (ask-ai/say-it.ts).
+  'askAi.saw': 'What did you see? Press it, and it is written for you.',
+  'askAi.saw.short': 'Too early',
+  'askAi.saw.short.say': 'The robot stopped too early.',
+  'askAi.saw.past': 'Too far',
+  'askAi.saw.past.say': 'The robot went too far.',
+  'askAi.saw.wrongWay': 'Wrong way',
+  'askAi.saw.wrongWay.say': 'The robot turned or drove the wrong way.',
+  'askAi.saw.nothing': 'Nothing happened',
+  'askAi.saw.nothing.say': 'At one point nothing happened, and I thought something would.',
+  'askAi.saw.lost': 'I cannot say',
+  'askAi.saw.lost.say':
+    'I can see that it is not right, but I do not know how to say what is wrong. Please ask me easy questions.',
   'askAi.thinkHint': 'In your own words. You can leave it empty: then the AI asks you first.',
   'askAi.thinkTold':
     'The thinking helper wrote this from what you pressed. Is it what you mean? Change it until it is.',
