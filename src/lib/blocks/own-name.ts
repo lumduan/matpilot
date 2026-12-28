@@ -9,6 +9,8 @@
 
 /** Marks that show as nothing, or turn the text around them, but for the two that join letters. */
 const UNSEEN = /(?![\u200c\u200d])\p{Cf}|\p{Cs}/gu;
+/** Those two and the marks that choose how a letter looks: by themselves they are no name. */
+const NOTHING = /^[\s\u200c\u200d\ufe00-\ufe0f]*$/;
 
 /**
  * `text` as a name: one line, single spaces, nothing that cannot be seen, and at most `maxLength`
@@ -20,6 +22,7 @@ export function cleanOwnName(text: string, maxLength: number): string {
     .replace(UNSEEN, '')
     .replace(/[\s\p{Cc}]+/gu, ' ')
     .trim();
+  if (NOTHING.test(line)) return '';
   const letters = [...line];
   return letters.length > maxLength ? letters.slice(0, maxLength).join('').trim() : line;
 }

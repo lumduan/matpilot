@@ -636,7 +636,6 @@
     "This block needs two colour sensors, one on each side: choose another port for one of them.": "บล็อกนี้ต้องใช้เซนเซอร์สี 2 ตัว ข้างละตัว: เลือกพอร์ตอื่นให้ตัวใดตัวหนึ่ง",
     "Put a question in “when”, such as “colour sensor sees red”.": "ใส่คำถามใน “เมื่อ” เช่น “เซนเซอร์สี … เห็น สีแดง”",
     "Nothing is under this “when” block yet, so it does nothing.": "ยังไม่มีบล็อกใต้บล็อก “เมื่อ” นี้ จึงยังไม่ทำอะไร",
-    "“{name}” has an input whose name Python cannot use. Rename the input.": "“{name}” มีค่าที่ส่งเข้าไปที่ Python ใช้ชื่อนั้นไม่ได้ เปลี่ยนชื่อค่านั้น",
     "Two functions are called “{name}” (tabs {first} and {second}). Rename one.": "มีบล็อกของเราเองสองอันชื่อ “{name}” (แท็บ {first} และ {second}) เปลี่ยนชื่ออันหนึ่ง",
     "“{name}” is also the name of a tab. Rename the function or the tab.": "“{name}” เป็นชื่อของแท็บด้วย เปลี่ยนชื่อบล็อกของเราเองหรือแท็บ",
     "There is no function “{name}” any more. Remove this block, or tap its name to choose another.": "ไม่มีบล็อกของเราเองชื่อ “{name}” แล้ว ลบบล็อกนี้ออก หรือแตะที่ชื่อเพื่อเลือกอันอื่น",

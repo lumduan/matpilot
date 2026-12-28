@@ -13,8 +13,8 @@
  * Functions and inputs are named in any language (docs/adr/0046-names-in-any-language.md): the
  * name the child typed is the block's, and what Python calls it is worked out when the Python is
  * made (./function-names.ts). Every `name` in this file is the child's; a name that goes into
- * Python comes from `pythonOfFunction`. Variables belong to their tab, like a Python module's; a value goes into a
- * function through its inputs (or, when it must, a shared variable: ./shared.ts).
+ * Python comes from `pythonOfFunction`. Variables belong to their tab, like a Python module's; a
+ * value goes into a function through its inputs (or, when it must, a shared variable: ./shared.ts).
  */
 import * as Blockly from 'blockly/core';
 import { Order, pythonGenerator } from 'blockly/python';

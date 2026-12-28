@@ -32,7 +32,7 @@ describe('a name as it is typed', () => {
   });
 
   it('is none when there is nothing to read', () => {
-    for (const text of ['', '   ', '\n', '\u200b', '\u202e']) {
+    for (const text of ['', '   ', '\n', '\u200b', '\u202e', '\u200d', '\ufe0f \u200c']) {
       expect(checkName(text, FUNCTION), JSON.stringify(text)).toEqual({
         ok: false,
         why: 'empty',

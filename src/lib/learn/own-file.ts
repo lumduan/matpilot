@@ -101,9 +101,9 @@ const usesLists = (state: WorkspaceState | null): boolean =>
   (state?.blocks?.blocks ?? []).flatMap(blocksIn).some((block) => LIST_TYPES.has(block.type));
 
 /**
- * The version a level's file needs: 10 with a name a page from before does not take; 9 with the list blocks, offered or in a program; 8 with a
- * program that names a colour sensor on C or D, which a page from before would run on the other
- * sensor; 7 with a step linking to a video or the "Where am I" blocks; 6 with unit 16's blocks; 5
+ * The version a level's file needs: 10 with a name a page from before does not take; 9 with the
+ * list blocks, offered or in a program; 8 with a program that names a colour sensor on C or D,
+ * which a page from before would run on the other sensor; 7 with a step linking to a video or the "Where am I" blocks; 6 with unit 16's blocks; 5
  * with unit 14's blocks or goals; 4 with a competition table's goals or points; 3 with a recording,
  * blocks of your own, their blocks or the controller's, or a guide's steps; 2 with versions of the
  * mat or a question; else 1.
