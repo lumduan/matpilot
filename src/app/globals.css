@@ -1949,6 +1949,32 @@ code {
 }
 
 /*
+ * Try on screen: its icon alone where its words would give the bar one more line, and Upload's
+ * beside it where that is still not enough (1024 px in English).
+ */
+@media (max-width: 1199px) {
+  .button-screen .button-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 1099px) {
+  .button-upload .button-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+/*
  * Undo and redo float over the top right of the blocks, large enough for small fingers. Above
  * Blockly's scrollbars (z-index 20 in Blockly 13): the workspace's runs down its right edge, 15 px
  * wide and 25 px on a touch screen, and covered Redo's right side there (2026-12-21). Below
