@@ -39,27 +39,14 @@ export function shownLocale(): Locale {
 }
 
 let bringing: Promise<boolean> | null = null;
-/** What a page loads beside the words (`showWith`). */
-const beside: Promise<unknown>[] = [];
-
-/**
- * Words a page loads for itself, as the Learn levels' own: the language is shown once they are in
- * as well, so the page is drawn once for both. Drawn for each, the Learn map's Thai came 0.4 s
- * later on a slow phone. A part that cannot be loaded does not hold the language back.
- */
-export function showWith(loading: Promise<unknown>): void {
-  beside.push(loading);
-}
 
 /** Loads a language's words and tells the listeners, once for each load. */
 function bring(locale: Locale, again = false): void {
   const loading = fetchWords(locale, again);
   if (loading === bringing) return;
   bringing = loading;
-  void loading.then(async (came) => {
-    if (!came) return;
-    await Promise.allSettled(beside.splice(0));
-    for (const listener of [...listeners]) listener();
+  void loading.then((came) => {
+    if (came) for (const listener of [...listeners]) listener();
   });
 }
 
@@ -125,6 +112,5 @@ export function resetLocaleStore(): void {
   known = null;
   hearing = false;
   bringing = null;
-  beside.length = 0;
   listeners.clear();
 }

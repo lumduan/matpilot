@@ -192,10 +192,9 @@ problems were on this list; they are Thai since 2026-12-28 at the latest. How: t
   page: 72 KB of Thai, a fifth of the home page's scripts, for a reader of English.
   - A visitor who will see Thai asks for that file at once: the head script (D4) knows the
     language before anything else, and `scripts/words-preload.mjs` writes the file's name into it
-    after the build, with that of the levels' Thai on the Learn pages. Asked for only when the page's scripts ran, it came a second later on the
-    Blocks page of a slow phone.
-  - A page that loads words of its own as it opens, as the Learn levels', hands them to `showWith`
-    (`store.ts`): the language is shown once both are in, so the page is drawn once for them.
+    after the build. Asked for only when the page's scripts ran, it came a second later on the
+    Blocks page of a slow phone. The levels' own Thai is not asked for so early: it kept the Learn
+    page's scripts waiting.
   - So a word is said when it is needed, never while a module loads: a table made then would keep
     the English. `src/app/page-imports.test.ts` keeps the Thai out of every page's own scripts.
   - Words that cannot be loaded (no internet and no copy on this device) leave the page in
