@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { ProjectPage } from '@/components/learn/ProjectPage';
-import { PROJECTS, projectById } from '@/lib/learn/projects';
+import { PROJECTS, projectById } from '@/lib/learn/cards';
 import { PROJECT_NAME } from '@/lib/project';
 
 /**

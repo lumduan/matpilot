@@ -390,6 +390,13 @@ entry in [NOTICE](NOTICE).
     first one does not pass. One main button, Undo and boxes to drag, and a few words at most: the
     maintainer's rule. Code that asks whether a level has a program asks `hasProgram(level)`.
     `scripts/e2e/learn_races.py`.
+    **No page brings all the levels to the browser** (a fifth of a Learn page's scripts until
+    2026-12-28): the pages read their cards (`cards.ts`: a level's title, number, place and
+    picture's words), and a level's page is built with its own level (`forItsPage` in
+    `level.ts`). Client code imports `cards.ts`, never `course.ts` or `projects.ts`
+    (`page-imports.test.ts`). **After adding or changing a level, unit or project, write the cards
+    again:** `docker compose run --rm dev pnpm test src/lib/learn/cards.test.ts -u`; the test
+    fails until then.
     **Every level needs a solution:** `levels.test.ts` runs it
     through the generator and the simulation and fails if it does not pass in the level's best
     number of blocks, or uses a block the level does not offer. A level with other versions of its
@@ -400,9 +407,8 @@ entry in [NOTICE](NOTICE).
     Projects ([ADR 0033](docs/adr/0033-projects-in-learn.md)): a few levels for each of MatPilot's
     tech videos, after the units on the map and at `/learn/projects/<project>`
     (`ProjectRow.tsx`, `ProjectPage.tsx`): `projects.ts` (`PROJECTS`, and `ALL_LEVELS`, the
-    course's levels and the projects', which the level pages, the sitemap and every level test
-    read; a level's place, `placeOf`, and its number, "4-2" or "P1-2"), each project's words and
-    levels in `projects/<project>.ts`, its Thai in `texts/th/<project>.json` (the project's words
+    course's levels and the projects', which the level pages and every level test read), each
+    project's words and levels in `projects/<project>.ts`, its Thai in `texts/th/<project>.json` (the project's words
     under its id, with a fingerprint, beside its levels'). **A project's levels are held to every
     rule a course level is, and counted apart from the course:** project 2 (`adaptive-cruise.ts`,
     on the cruise robot) has two goals of its own, `stop-gently` and `keep-gap`, checked in

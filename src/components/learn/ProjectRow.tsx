@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { Icon } from '@/components/Icon';
 import { useWords } from '@/hooks/useLocale';
-import { type Project, projectHref, projectNumber } from '@/lib/learn/projects';
+import { type ProjectCard, projectHref, projectNumber } from '@/lib/learn/cards';
 import { projectNextToDo, unitResult, type Progress } from '@/lib/learn/progress';
 import { shownProject, type LevelTexts, type ProjectTexts } from '@/lib/learn/texts';
 import type { CertificateOf } from './Certificate';
@@ -11,7 +11,7 @@ import { LevelBubble, UnitProgress } from './MapParts';
 
 /** A project's certificate (D4), "Project 1: Staying in the lane", in the words shown. */
 export function projectCertificate(
-  project: Project,
+  project: ProjectCard,
   projectTexts: ProjectTexts | null,
   words: ReturnType<typeof useWords>,
 ): CertificateOf {
@@ -48,7 +48,7 @@ export function ProjectRow({
   projectTexts,
   onCertificate,
 }: {
-  project: Project;
+  project: ProjectCard;
   progress: Progress;
   /** Progress has been read: Start or Carry on can be shown. */
   loaded: boolean;

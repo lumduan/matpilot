@@ -9,7 +9,7 @@ import { useLearnProgress } from '@/hooks/useLearn';
 import { useLevelTexts, useProjectTexts } from '@/hooks/useLevelTexts';
 import { useWords } from '@/hooks/useLocale';
 import { hasProgram } from '@/lib/learn/level';
-import { PROJECTS, projectById, projectNumber, type Project } from '@/lib/learn/projects';
+import { PROJECTS, projectById, projectNumber, type ProjectCard } from '@/lib/learn/cards';
 import { projectNextToDo, unitResult } from '@/lib/learn/progress';
 import { shownProject } from '@/lib/learn/texts';
 import { AskAboutPlace } from './AskYourOwnAi';
@@ -147,7 +147,7 @@ export function ProjectsPage() {
   const words = useWords();
   const levelTexts = useLevelTexts();
   const projectTexts = useProjectTexts();
-  const [certificate, setCertificate] = useState<Project | null>(null);
+  const [certificate, setCertificate] = useState<ProjectCard | null>(null);
   return (
     <main className="learn-map" data-testid="learn-projects-page">
       <header className="studio-bar">

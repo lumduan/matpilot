@@ -8,9 +8,8 @@ import { LanguageNote } from '@/components/LanguageNote';
 import { useLearnProgress } from '@/hooks/useLearn';
 import { useWords } from '@/hooks/useLocale';
 import type { WordKey } from '@/lib/i18n/words';
-import { LEVELS, OPTIONAL_LEVELS, UNITS } from '@/lib/learn/course';
 import { lessonFor } from '@/lib/learn/lessons/lessons';
-import { PROJECTS, findLevel, inAProject } from '@/lib/learn/projects';
+import { LEVELS, OPTIONAL_LEVELS, PROJECTS, UNITS, findCard, inAProject } from '@/lib/learn/cards';
 import {
   MAX_PROGRESS_FILE_BYTES,
   levelProgress,
@@ -108,7 +107,7 @@ export function LearnMap() {
     : null;
   const passed = LEVELS.filter((level) => levelProgress(progress, level.id).passed).length;
   // A project's level played last says Carry on in its project, not here (D4).
-  const last = progress.last === undefined ? null : findLevel(progress.last);
+  const last = progress.last === undefined ? null : findCard(progress.last);
   const begun = passed > 0 || (progress.last !== undefined && !(last && inAProject(last)));
   return (
     <main className="learn-map" data-testid="learn-map">

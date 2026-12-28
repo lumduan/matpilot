@@ -1,0 +1,2100 @@
+{
+  "units": [
+    {
+      "id": "build",
+      "number": 0,
+      "title": "Build your robot",
+      "about": "Build the claw robot from its steps, and plug in its motors and sensors.",
+      "optional": true,
+      "levels": [
+        {
+          "id": "build-1",
+          "title": "Meet the claw robot",
+          "kind": "guide",
+          "number": "0-1",
+          "idea": "move and turn",
+          "mats": 1
+        },
+        {
+          "id": "build-2",
+          "title": "Build it",
+          "kind": "guide",
+          "number": "0-2",
+          "idea": "move and turn",
+          "mats": 1
+        },
+        {
+          "id": "build-3",
+          "title": "Plug it in",
+          "kind": "guide",
+          "number": "0-3",
+          "idea": "move and turn",
+          "mats": 1
+        }
+      ]
+    },
+    {
+      "id": "moves",
+      "number": 1,
+      "title": "First moves",
+      "about": "Drive in millimetres, turn in degrees, and push a parcel home.",
+      "levels": [
+        {
+          "id": "moves-1",
+          "title": "Hello, robot",
+          "kind": "build",
+          "number": "1-1",
+          "idea": "move and turn",
+          "mats": 1
+        },
+        {
+          "id": "moves-2",
+          "title": "Back into the garage",
+          "kind": "build",
+          "number": "1-2",
+          "idea": "move and turn",
+          "mats": 1
+        },
+        {
+          "id": "moves-3",
+          "title": "Turn the corner",
+          "kind": "build",
+          "number": "1-3",
+          "idea": "move and turn",
+          "mats": 1
+        },
+        {
+          "id": "moves-4",
+          "title": "Push the parcel",
+          "kind": "build",
+          "number": "1-4",
+          "idea": "move and turn",
+          "mats": 1
+        },
+        {
+          "id": "moves-5",
+          "title": "Around the flower bed",
+          "kind": "build",
+          "number": "1-5",
+          "idea": "move and turn",
+          "mats": 1
+        },
+        {
+          "id": "moves-6",
+          "title": "Wrong turn",
+          "kind": "fix",
+          "number": "1-6",
+          "idea": "move and turn",
+          "mats": 1
+        },
+        {
+          "id": "moves-7",
+          "title": "Where will it stop?",
+          "kind": "predict",
+          "number": "1-7",
+          "idea": "move and turn",
+          "mats": 1
+        },
+        {
+          "id": "moves-8",
+          "title": "Straight there",
+          "kind": "build",
+          "number": "1-8",
+          "idea": "move and turn",
+          "mats": 1
+        },
+        {
+          "id": "moves-9",
+          "title": "Your first real run",
+          "kind": "guide",
+          "number": "1-9",
+          "idea": "move and turn",
+          "mats": 1
+        },
+        {
+          "id": "moves-10",
+          "title": "Bonus: Zigzag",
+          "kind": "challenge",
+          "number": "1-10",
+          "idea": "move and turn",
+          "mats": 1
+        },
+        {
+          "id": "moves-11",
+          "title": "Bonus: A long day",
+          "kind": "challenge",
+          "number": "1-11",
+          "idea": "move and turn",
+          "mats": 1
+        }
+      ]
+    },
+    {
+      "id": "loops",
+      "number": 2,
+      "title": "Loops",
+      "about": "Repeat moves instead of building them again: rounds, steps, and a loop in a loop.",
+      "levels": [
+        {
+          "id": "loops-1",
+          "title": "Round the block",
+          "kind": "build",
+          "number": "2-1",
+          "idea": "repeat",
+          "mats": 1
+        },
+        {
+          "id": "loops-2",
+          "title": "Up the stairs",
+          "kind": "build",
+          "number": "2-2",
+          "idea": "repeat",
+          "mats": 1
+        },
+        {
+          "id": "loops-3",
+          "title": "Round the park",
+          "kind": "fix",
+          "number": "2-3",
+          "idea": "repeat",
+          "mats": 1
+        },
+        {
+          "id": "loops-4",
+          "title": "Where does the loop end?",
+          "kind": "predict",
+          "number": "2-4",
+          "idea": "repeat",
+          "mats": 1
+        },
+        {
+          "id": "loops-5",
+          "title": "Two blocks, one plan",
+          "kind": "challenge",
+          "number": "2-5",
+          "idea": "repeat",
+          "mats": 1
+        },
+        {
+          "id": "loops-6",
+          "title": "Round the hexagon",
+          "kind": "challenge",
+          "number": "2-6",
+          "idea": "repeat",
+          "mats": 1
+        },
+        {
+          "id": "loops-7",
+          "title": "Draw a star",
+          "kind": "challenge",
+          "number": "2-7",
+          "idea": "repeat",
+          "mats": 1
+        },
+        {
+          "id": "loops-8",
+          "title": "Fix the star",
+          "kind": "fix",
+          "number": "2-8",
+          "idea": "repeat",
+          "mats": 1
+        },
+        {
+          "id": "loops-9",
+          "title": "A square for real",
+          "kind": "guide",
+          "number": "2-9",
+          "idea": "move and turn",
+          "mats": 1
+        },
+        {
+          "id": "loops-10",
+          "title": "Bonus: Four flower beds",
+          "kind": "challenge",
+          "number": "2-10",
+          "idea": "repeat",
+          "mats": 1
+        },
+        {
+          "id": "loops-11",
+          "title": "Bonus: Slalom",
+          "kind": "challenge",
+          "number": "2-11",
+          "idea": "repeat",
+          "mats": 1
+        }
+      ]
+    },
+    {
+      "id": "sensors",
+      "number": 3,
+      "title": "Sensors and decisions",
+      "about": "Look at the mat with the colour sensor, and choose what to do with “if … else …”.",
+      "levels": [
+        {
+          "id": "sensors-1",
+          "title": "Stop at the red line",
+          "kind": "build",
+          "number": "3-1",
+          "idea": "colour sensor",
+          "mats": 2
+        },
+        {
+          "id": "sensors-2",
+          "title": "Blue or green?",
+          "kind": "build",
+          "number": "3-2",
+          "idea": "if / else",
+          "mats": 2
+        },
+        {
+          "id": "sensors-3",
+          "title": "Little steps",
+          "kind": "build",
+          "number": "3-3",
+          "idea": "repeat until",
+          "mats": 2
+        },
+        {
+          "id": "sensors-4",
+          "title": "The wrong question",
+          "kind": "fix",
+          "number": "3-4",
+          "idea": "if / else",
+          "mats": 2
+        },
+        {
+          "id": "sensors-5",
+          "title": "Which way at the card?",
+          "kind": "predict",
+          "number": "3-5",
+          "idea": "if / else",
+          "mats": 1
+        },
+        {
+          "id": "sensors-6",
+          "title": "The second red line",
+          "kind": "challenge",
+          "number": "3-6",
+          "idea": "colour sensor",
+          "mats": 2
+        },
+        {
+          "id": "sensors-7",
+          "title": "Follow the signs",
+          "kind": "challenge",
+          "number": "3-7",
+          "idea": "repeat until",
+          "mats": 2
+        },
+        {
+          "id": "sensors-9",
+          "title": "The right-hand sensor",
+          "kind": "build",
+          "number": "3-8",
+          "idea": "colour sensor",
+          "mats": 2
+        },
+        {
+          "id": "sensors-8",
+          "title": "Colours for real",
+          "kind": "guide",
+          "number": "3-9",
+          "idea": "move and turn",
+          "mats": 1
+        },
+        {
+          "id": "sensors-10",
+          "title": "Bonus: Three colours",
+          "kind": "challenge",
+          "number": "3-10",
+          "idea": "if / else",
+          "mats": 3
+        },
+        {
+          "id": "sensors-11",
+          "title": "Bonus: Left or right",
+          "kind": "challenge",
+          "number": "3-11",
+          "idea": "repeat until",
+          "mats": 3
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "number": 4,
+      "title": "Lines",
+      "about": "Follow a road with the colour sensors, and line up on a line to know where you are.",
+      "levels": [
+        {
+          "id": "lines-1",
+          "title": "Follow the road",
+          "kind": "build",
+          "number": "4-1",
+          "idea": "follow the line",
+          "mats": 2
+        },
+        {
+          "id": "lines-2",
+          "title": "One edge of the road",
+          "kind": "build",
+          "number": "4-2",
+          "idea": "follow the line",
+          "mats": 1
+        },
+        {
+          "id": "lines-3",
+          "title": "Straight into the garage",
+          "kind": "build",
+          "number": "4-3",
+          "idea": "line up",
+          "mats": 1
+        },
+        {
+          "id": "lines-4",
+          "title": "Crossed sensors",
+          "kind": "fix",
+          "number": "4-4",
+          "idea": "follow the line",
+          "mats": 2
+        },
+        {
+          "id": "lines-5",
+          "title": "Left at the crossing",
+          "kind": "challenge",
+          "number": "4-5",
+          "idea": "follow the line",
+          "mats": 2
+        },
+        {
+          "id": "lines-6",
+          "title": "The second side road",
+          "kind": "build",
+          "number": "4-6",
+          "idea": "follow the line",
+          "mats": 2
+        },
+        {
+          "id": "lines-7",
+          "title": "Where does the follower stop?",
+          "kind": "predict",
+          "number": "4-7",
+          "idea": "follow the line",
+          "mats": 1
+        },
+        {
+          "id": "lines-9",
+          "title": "Follow, then read",
+          "kind": "challenge",
+          "number": "4-8",
+          "idea": "follow the line",
+          "mats": 2
+        },
+        {
+          "id": "lines-8",
+          "title": "A road for real",
+          "kind": "guide",
+          "number": "4-9",
+          "idea": "move and turn",
+          "mats": 1
+        },
+        {
+          "id": "lines-10",
+          "title": "Bonus: Third on the left",
+          "kind": "challenge",
+          "number": "4-10",
+          "idea": "follow the line",
+          "mats": 3
+        },
+        {
+          "id": "lines-11",
+          "title": "Bonus: Round two blocks",
+          "kind": "challenge",
+          "number": "4-11",
+          "idea": "follow the line",
+          "mats": 2
+        }
+      ]
+    },
+    {
+      "id": "functions",
+      "number": 5,
+      "title": "Your own blocks",
+      "about": "Give a job a name, build it once, and use it wherever it is needed.",
+      "levels": [
+        {
+          "id": "functions-1",
+          "title": "Fill in your own block",
+          "kind": "build",
+          "number": "5-1",
+          "idea": "my block",
+          "mats": 1
+        },
+        {
+          "id": "functions-2",
+          "title": "One fix, every time",
+          "kind": "fix",
+          "number": "5-2",
+          "idea": "my block",
+          "mats": 1
+        },
+        {
+          "id": "functions-3",
+          "title": "Steps of your own",
+          "kind": "build",
+          "number": "5-3",
+          "idea": "my block",
+          "mats": 1
+        },
+        {
+          "id": "functions-4",
+          "title": "Where does it end?",
+          "kind": "predict",
+          "number": "5-4",
+          "idea": "my block",
+          "mats": 1
+        },
+        {
+          "id": "functions-5",
+          "title": "Knock on every door",
+          "kind": "challenge",
+          "number": "5-5",
+          "idea": "my block",
+          "mats": 1
+        },
+        {
+          "id": "functions-6",
+          "title": "A block that uses a block",
+          "kind": "challenge",
+          "number": "5-6",
+          "idea": "my block",
+          "mats": 1
+        },
+        {
+          "id": "functions-7",
+          "title": "Predict the corners",
+          "kind": "predict",
+          "number": "5-7",
+          "idea": "my block",
+          "mats": 1
+        },
+        {
+          "id": "functions-8",
+          "title": "One step too many",
+          "kind": "fix",
+          "number": "5-8",
+          "idea": "my block",
+          "mats": 1
+        },
+        {
+          "id": "functions-9",
+          "title": "Two squares, one block",
+          "kind": "build",
+          "number": "5-9",
+          "idea": "my block",
+          "mats": 1
+        },
+        {
+          "id": "functions-10",
+          "title": "Bonus: Doors on both sides",
+          "kind": "challenge",
+          "number": "5-10",
+          "idea": "my block",
+          "mats": 1
+        },
+        {
+          "id": "functions-11",
+          "title": "Bonus: Doors anywhere",
+          "kind": "challenge",
+          "number": "5-11",
+          "idea": "my block",
+          "mats": 3
+        }
+      ]
+    },
+    {
+      "id": "variables",
+      "number": 6,
+      "title": "Variables",
+      "about": "Give a value a name: remember what the robot saw, count, and let a number grow.",
+      "levels": [
+        {
+          "id": "variables-1",
+          "title": "Remember the card",
+          "kind": "build",
+          "number": "6-1",
+          "idea": "variable",
+          "mats": 2
+        },
+        {
+          "id": "variables-2",
+          "title": "The spiral",
+          "kind": "build",
+          "number": "6-2",
+          "idea": "variable",
+          "mats": 1
+        },
+        {
+          "id": "variables-3",
+          "title": "Count the blue cards",
+          "kind": "challenge",
+          "number": "6-3",
+          "idea": "variable",
+          "mats": 3
+        },
+        {
+          "id": "variables-4",
+          "title": "How far does it go?",
+          "kind": "predict",
+          "number": "6-4",
+          "idea": "variable",
+          "mats": 1
+        },
+        {
+          "id": "variables-5",
+          "title": "The third line",
+          "kind": "build",
+          "number": "6-5",
+          "idea": "variable",
+          "mats": 2
+        },
+        {
+          "id": "variables-6",
+          "title": "Counted wrong",
+          "kind": "fix",
+          "number": "6-6",
+          "idea": "variable",
+          "mats": 2
+        },
+        {
+          "id": "variables-7",
+          "title": "The first card",
+          "kind": "challenge",
+          "number": "6-7",
+          "idea": "variable",
+          "mats": 2
+        },
+        {
+          "id": "variables-8",
+          "title": "The spiral inward",
+          "kind": "build",
+          "number": "6-8",
+          "idea": "variable",
+          "mats": 1
+        },
+        {
+          "id": "variables-9",
+          "title": "Back where you started",
+          "kind": "build",
+          "number": "6-9",
+          "idea": "variable",
+          "mats": 3
+        },
+        {
+          "id": "variables-10",
+          "title": "Bonus: Count, then climb",
+          "kind": "challenge",
+          "number": "6-10",
+          "idea": "variable",
+          "mats": 3
+        },
+        {
+          "id": "variables-11",
+          "title": "Bonus: Same or different",
+          "kind": "challenge",
+          "number": "6-11",
+          "idea": "variable",
+          "mats": 4
+        }
+      ]
+    },
+    {
+      "id": "claw",
+      "number": 7,
+      "title": "The claw",
+      "about": "Grab a parcel, carry it, and put it down where it belongs.",
+      "levels": [
+        {
+          "id": "claw-1",
+          "title": "Grab it, take it home",
+          "kind": "build",
+          "number": "7-1",
+          "idea": "claw",
+          "mats": 1
+        },
+        {
+          "id": "claw-2",
+          "title": "Too soon",
+          "kind": "fix",
+          "number": "7-2",
+          "idea": "claw",
+          "mats": 1
+        },
+        {
+          "id": "claw-3",
+          "title": "Sort the parcel",
+          "kind": "challenge",
+          "number": "7-3",
+          "idea": "claw",
+          "mats": 2
+        },
+        {
+          "id": "claw-4",
+          "title": "Round the flowers, parcel in hand",
+          "kind": "build",
+          "number": "7-4",
+          "idea": "claw",
+          "mats": 1
+        },
+        {
+          "id": "claw-5",
+          "title": "Three parcels, one job",
+          "kind": "challenge",
+          "number": "7-5",
+          "idea": "claw",
+          "mats": 1
+        },
+        {
+          "id": "claw-7",
+          "title": "Forgot to let go",
+          "kind": "fix",
+          "number": "7-6",
+          "idea": "claw",
+          "mats": 1
+        },
+        {
+          "id": "claw-8",
+          "title": "Right on the spot",
+          "kind": "challenge",
+          "number": "7-7",
+          "idea": "claw",
+          "mats": 1
+        },
+        {
+          "id": "claw-9",
+          "title": "Where will it go?",
+          "kind": "predict",
+          "number": "7-8",
+          "idea": "claw",
+          "mats": 1
+        },
+        {
+          "id": "claw-10",
+          "title": "Fetch!",
+          "kind": "build",
+          "number": "7-9",
+          "idea": "claw",
+          "mats": 1
+        },
+        {
+          "id": "claw-6",
+          "title": "A real parcel",
+          "kind": "guide",
+          "number": "7-10",
+          "idea": "move and turn",
+          "mats": 1
+        },
+        {
+          "id": "claw-11",
+          "title": "Bonus: Two parcels, two houses",
+          "kind": "challenge",
+          "number": "7-11",
+          "idea": "claw",
+          "mats": 3
+        },
+        {
+          "id": "claw-12",
+          "title": "Bonus: Round the pond, onto the X",
+          "kind": "challenge",
+          "number": "7-12",
+          "idea": "claw",
+          "mats": 1
+        }
+      ]
+    },
+    {
+      "id": "controller",
+      "number": 8,
+      "title": "The controller",
+      "about": "Drive with the Xbox controller: a program that reads it again and again, as the driver drives.",
+      "levels": [
+        {
+          "id": "controller-1",
+          "title": "Drive it yourself",
+          "kind": "build",
+          "number": "8-1",
+          "idea": "controller",
+          "mats": 1
+        },
+        {
+          "id": "controller-2",
+          "title": "Two sticks",
+          "kind": "fix",
+          "number": "8-2",
+          "idea": "controller",
+          "mats": 1
+        },
+        {
+          "id": "controller-3",
+          "title": "Racing",
+          "kind": "predict",
+          "number": "8-3",
+          "idea": "controller",
+          "mats": 1
+        },
+        {
+          "id": "controller-4",
+          "title": "A and B work the claw",
+          "kind": "build",
+          "number": "8-4",
+          "idea": "controller",
+          "mats": 1
+        },
+        {
+          "id": "controller-5",
+          "title": "The driver’s own buttons",
+          "kind": "fix",
+          "number": "8-5",
+          "idea": "controller",
+          "mats": 1
+        },
+        {
+          "id": "controller-6",
+          "title": "The racing driver",
+          "kind": "challenge",
+          "number": "8-6",
+          "idea": "controller",
+          "mats": 1
+        },
+        {
+          "id": "controller-8",
+          "title": "Outside the loop",
+          "kind": "fix",
+          "number": "8-7",
+          "idea": "controller",
+          "mats": 1
+        },
+        {
+          "id": "controller-9",
+          "title": "The wrong style",
+          "kind": "predict",
+          "number": "8-8",
+          "idea": "controller",
+          "mats": 1
+        },
+        {
+          "id": "controller-7",
+          "title": "The real controller",
+          "kind": "guide",
+          "number": "8-9",
+          "idea": "move and turn",
+          "mats": 1
+        },
+        {
+          "id": "controller-10",
+          "title": "Bonus: Two parcels",
+          "kind": "challenge",
+          "number": "8-10",
+          "idea": "controller",
+          "mats": 1
+        },
+        {
+          "id": "controller-11",
+          "title": "Bonus: Three things wrong",
+          "kind": "fix",
+          "number": "8-11",
+          "idea": "controller",
+          "mats": 1
+        }
+      ]
+    },
+    {
+      "id": "sure",
+      "number": 9,
+      "title": "Make it sure",
+      "about": "Make a run work however the robot is put down, and in time, as on competition day.",
+      "levels": [
+        {
+          "id": "sure-1",
+          "title": "Put down crooked",
+          "kind": "build",
+          "number": "9-1",
+          "idea": "line up",
+          "mats": 3
+        },
+        {
+          "id": "sure-2",
+          "title": "Back to the wall",
+          "kind": "build",
+          "number": "9-2",
+          "idea": "wall",
+          "mats": 3
+        },
+        {
+          "id": "sure-3",
+          "title": "Find your place first",
+          "kind": "build",
+          "number": "9-3",
+          "idea": "colour sensor",
+          "mats": 3
+        },
+        {
+          "id": "sure-4",
+          "title": "Competition day",
+          "kind": "challenge",
+          "number": "9-4",
+          "idea": "wall",
+          "mats": 3
+        },
+        {
+          "id": "sure-5",
+          "title": "Let the road straighten you",
+          "kind": "build",
+          "number": "9-5",
+          "idea": "follow the line",
+          "mats": 3
+        },
+        {
+          "id": "sure-6",
+          "title": "The wall and the line",
+          "kind": "challenge",
+          "number": "9-6",
+          "idea": "wall",
+          "mats": 3
+        },
+        {
+          "id": "sure-8",
+          "title": "Into the corner",
+          "kind": "build",
+          "number": "9-7",
+          "idea": "wall",
+          "mats": 3
+        },
+        {
+          "id": "sure-9",
+          "title": "Line up, wherever you are",
+          "kind": "build",
+          "number": "9-8",
+          "idea": "line up",
+          "mats": 3
+        },
+        {
+          "id": "sure-10",
+          "title": "Against the clock",
+          "kind": "build",
+          "number": "9-9",
+          "idea": "speed",
+          "mats": 1
+        },
+        {
+          "id": "sure-11",
+          "title": "Too careful",
+          "kind": "fix",
+          "number": "9-10",
+          "idea": "speed",
+          "mats": 1
+        },
+        {
+          "id": "sure-7",
+          "title": "Sure for real",
+          "kind": "guide",
+          "number": "9-11",
+          "idea": "move and turn",
+          "mats": 1
+        },
+        {
+          "id": "sure-12",
+          "title": "Bonus: Two walls and a road",
+          "kind": "challenge",
+          "number": "9-12",
+          "idea": "follow the line",
+          "mats": 3
+        },
+        {
+          "id": "sure-13",
+          "title": "Bonus: Sure and quick",
+          "kind": "challenge",
+          "number": "9-13",
+          "idea": "speed",
+          "mats": 3
+        }
+      ]
+    },
+    {
+      "id": "mission",
+      "number": 10,
+      "title": "The mission",
+      "about": "A whole WRO-style mission: read the cards, deliver every parcel, and come home.",
+      "levels": [
+        {
+          "id": "mission-1",
+          "title": "Parcel day",
+          "kind": "challenge",
+          "number": "10-1",
+          "idea": "claw",
+          "mats": 2
+        },
+        {
+          "id": "mission-2",
+          "title": "Three ways",
+          "kind": "challenge",
+          "number": "10-2",
+          "idea": "claw",
+          "mats": 3
+        },
+        {
+          "id": "mission-3",
+          "title": "Fetch it from the farm",
+          "kind": "challenge",
+          "number": "10-3",
+          "idea": "claw",
+          "mats": 2
+        },
+        {
+          "id": "mission-4",
+          "title": "Busy day",
+          "kind": "challenge",
+          "number": "10-4",
+          "idea": "claw",
+          "mats": 3
+        },
+        {
+          "id": "mission-5",
+          "title": "The bug in the mission",
+          "kind": "fix",
+          "number": "10-5",
+          "idea": "claw",
+          "mats": 3
+        },
+        {
+          "id": "mission-6",
+          "title": "Road works",
+          "kind": "challenge",
+          "number": "10-6",
+          "idea": "claw",
+          "mats": 1
+        },
+        {
+          "id": "mission-8",
+          "title": "Three parcels",
+          "kind": "challenge",
+          "number": "10-7",
+          "idea": "claw",
+          "mats": 3
+        },
+        {
+          "id": "mission-9",
+          "title": "Put down by hand",
+          "kind": "challenge",
+          "number": "10-8",
+          "idea": "claw",
+          "mats": 3
+        },
+        {
+          "id": "mission-10",
+          "title": "Let it go",
+          "kind": "fix",
+          "number": "10-9",
+          "idea": "claw",
+          "mats": 2
+        },
+        {
+          "id": "mission-7",
+          "title": "The mission for real",
+          "kind": "guide",
+          "number": "10-10",
+          "idea": "move and turn",
+          "mats": 1
+        },
+        {
+          "id": "mission-11",
+          "title": "Bonus: The busiest street",
+          "kind": "challenge",
+          "number": "10-11",
+          "idea": "claw",
+          "mats": 3
+        },
+        {
+          "id": "mission-12",
+          "title": "Bonus: The card decides the way",
+          "kind": "challenge",
+          "number": "10-12",
+          "idea": "claw",
+          "mats": 3
+        }
+      ]
+    },
+    {
+      "id": "inputs",
+      "number": 11,
+      "title": "Blocks with inputs",
+      "about": "Give a block of your own a number: one block for a job of any size.",
+      "levels": [
+        {
+          "id": "inputs-1",
+          "title": "One block, many heights",
+          "kind": "build",
+          "number": "11-1",
+          "idea": "block input",
+          "mats": 1
+        },
+        {
+          "id": "inputs-2",
+          "title": "Give it the numbers",
+          "kind": "build",
+          "number": "11-2",
+          "idea": "block input",
+          "mats": 1
+        },
+        {
+          "id": "inputs-3",
+          "title": "The input nobody uses",
+          "kind": "fix",
+          "number": "11-3",
+          "idea": "block input",
+          "mats": 1
+        },
+        {
+          "id": "inputs-4",
+          "title": "Where does zig go?",
+          "kind": "predict",
+          "number": "11-4",
+          "idea": "block input",
+          "mats": 1
+        },
+        {
+          "id": "inputs-5",
+          "title": "Two inputs",
+          "kind": "challenge",
+          "number": "11-5",
+          "idea": "block input",
+          "mats": 1
+        },
+        {
+          "id": "inputs-6",
+          "title": "Squares that grow",
+          "kind": "build",
+          "number": "11-6",
+          "idea": "variable",
+          "mats": 1
+        },
+        {
+          "id": "inputs-7",
+          "title": "The numbers swapped",
+          "kind": "fix",
+          "number": "11-7",
+          "idea": "block input",
+          "mats": 1
+        },
+        {
+          "id": "inputs-8",
+          "title": "Stairs of any size",
+          "kind": "build",
+          "number": "11-8",
+          "idea": "block input",
+          "mats": 1
+        },
+        {
+          "id": "inputs-9",
+          "title": "Bonus: Round any bed",
+          "kind": "challenge",
+          "number": "11-9",
+          "idea": "block input",
+          "mats": 1
+        },
+        {
+          "id": "inputs-10",
+          "title": "Bonus: The steep hill",
+          "kind": "challenge",
+          "number": "11-10",
+          "idea": "variable",
+          "mats": 1
+        }
+      ]
+    },
+    {
+      "id": "parking",
+      "number": 12,
+      "title": "The parking sensor",
+      "about": "A distance sensor at the back, as cars have: back up until the wall is close.",
+      "levels": [
+        {
+          "id": "parking-1",
+          "title": "Back up to the wall",
+          "kind": "build",
+          "number": "12-1",
+          "idea": "parking sensor",
+          "mats": 3
+        },
+        {
+          "id": "parking-2",
+          "title": "Little steps back",
+          "kind": "build",
+          "number": "12-2",
+          "idea": "parking sensor",
+          "mats": 3
+        },
+        {
+          "id": "parking-3",
+          "title": "The wrong way",
+          "kind": "fix",
+          "number": "12-3",
+          "idea": "parking sensor",
+          "mats": 1
+        },
+        {
+          "id": "parking-4",
+          "title": "Where will it park?",
+          "kind": "predict",
+          "number": "12-4",
+          "idea": "parking sensor",
+          "mats": 1
+        },
+        {
+          "id": "parking-5",
+          "title": "Park, then turn in",
+          "kind": "challenge",
+          "number": "12-5",
+          "idea": "parking sensor",
+          "mats": 3
+        },
+        {
+          "id": "parking-7",
+          "title": "Near or far?",
+          "kind": "build",
+          "number": "12-6",
+          "idea": "parking sensor",
+          "mats": 2
+        },
+        {
+          "id": "parking-8",
+          "title": "Steps too big",
+          "kind": "fix",
+          "number": "12-7",
+          "idea": "parking sensor",
+          "mats": 3
+        },
+        {
+          "id": "parking-6",
+          "title": "A parking sensor for real",
+          "kind": "guide",
+          "number": "12-8",
+          "idea": "move and turn",
+          "mats": 1
+        },
+        {
+          "id": "parking-9",
+          "title": "Bonus: The card says how far",
+          "kind": "challenge",
+          "number": "12-9",
+          "idea": "parking sensor",
+          "mats": 3
+        },
+        {
+          "id": "parking-10",
+          "title": "Bonus: The narrow lane",
+          "kind": "challenge",
+          "number": "12-10",
+          "idea": "parking sensor",
+          "mats": 3
+        }
+      ]
+    },
+    {
+      "id": "tables",
+      "number": 13,
+      "title": "Competition tables",
+      "about": "Special: jobs like those of past WRO RoboMission seasons, on a full-size table with walls, a score sheet with points, random pieces drawn before each run, and two minutes for it all.",
+      "levels": [
+        {
+          "id": "tables-1",
+          "title": "The score sheet",
+          "kind": "build",
+          "number": "13-1",
+          "idea": "claw",
+          "mats": 1
+        },
+        {
+          "id": "tables-2",
+          "title": "Red ones out",
+          "kind": "challenge",
+          "number": "13-2",
+          "idea": "claw",
+          "mats": 3
+        },
+        {
+          "id": "tables-3",
+          "title": "Read the code first",
+          "kind": "challenge",
+          "number": "13-3",
+          "idea": "claw",
+          "mats": 3
+        },
+        {
+          "id": "tables-4",
+          "title": "Park in the other one",
+          "kind": "build",
+          "number": "13-4",
+          "idea": "if / else",
+          "mats": 2
+        },
+        {
+          "id": "tables-5",
+          "title": "Clear the road",
+          "kind": "build",
+          "number": "13-5",
+          "idea": "my block",
+          "mats": 1
+        },
+        {
+          "id": "tables-6",
+          "title": "Water where the fire is",
+          "kind": "challenge",
+          "number": "13-6",
+          "idea": "claw",
+          "mats": 3
+        },
+        {
+          "id": "tables-7",
+          "title": "The surprise rule",
+          "kind": "fix",
+          "number": "13-7",
+          "idea": "claw",
+          "mats": 2
+        },
+        {
+          "id": "tables-8",
+          "title": "Full marks",
+          "kind": "challenge",
+          "number": "13-8",
+          "idea": "claw",
+          "mats": 2
+        },
+        {
+          "id": "tables-10",
+          "title": "Bring the right tool",
+          "kind": "challenge",
+          "number": "13-9",
+          "idea": "claw",
+          "mats": 3
+        },
+        {
+          "id": "tables-9",
+          "title": "A table for real",
+          "kind": "guide",
+          "number": "13-10",
+          "idea": "move and turn",
+          "mats": 1
+        },
+        {
+          "id": "tables-11",
+          "title": "Bonus: Three stops",
+          "kind": "challenge",
+          "number": "13-11",
+          "idea": "claw",
+          "mats": 3
+        },
+        {
+          "id": "tables-12",
+          "title": "Bonus: Against the clock",
+          "kind": "fix",
+          "number": "13-12",
+          "idea": "claw",
+          "mats": 3
+        }
+      ]
+    },
+    {
+      "id": "together",
+      "number": 14,
+      "title": "Two things at once",
+      "about": "Special: one robot doing two things at the same time, the ideas of parallel programming: save time, wait for the slower part, end a part that runs for ever, give something a time limit, share a motor, and send a signal between the parts.",
+      "levels": [
+        {
+          "id": "together-1",
+          "title": "Drive and open",
+          "kind": "build",
+          "number": "14-1",
+          "idea": "at the same time",
+          "mats": 1
+        },
+        {
+          "id": "together-2",
+          "title": "Wait for the slower one",
+          "kind": "predict",
+          "number": "14-2",
+          "idea": "at the same time",
+          "mats": 1
+        },
+        {
+          "id": "together-3",
+          "title": "Blink while you drive",
+          "kind": "build",
+          "number": "14-3",
+          "idea": "at the same time",
+          "mats": 1
+        },
+        {
+          "id": "together-4",
+          "title": "Red, or two seconds",
+          "kind": "build",
+          "number": "14-4",
+          "idea": "at the same time",
+          "mats": 2
+        },
+        {
+          "id": "together-5",
+          "title": "Two hands on one motor",
+          "kind": "fix",
+          "number": "14-5",
+          "idea": "claw",
+          "mats": 1
+        },
+        {
+          "id": "together-6",
+          "title": "Ready, then go",
+          "kind": "build",
+          "number": "14-6",
+          "idea": "at the same time",
+          "mats": 1
+        },
+        {
+          "id": "together-7",
+          "title": "Bonus: Against the clock again",
+          "kind": "challenge",
+          "number": "14-7",
+          "idea": "at the same time",
+          "mats": 2
+        },
+        {
+          "id": "together-8",
+          "title": "Bonus: Open, blink and go",
+          "kind": "challenge",
+          "number": "14-8",
+          "idea": "at the same time",
+          "mats": 1
+        },
+        {
+          "id": "together-9",
+          "title": "Bonus: Bus stops",
+          "kind": "challenge",
+          "number": "14-9",
+          "idea": "at the same time",
+          "mats": 2
+        }
+      ]
+    },
+    {
+      "id": "team",
+      "number": 15,
+      "title": "Two robots, one team",
+      "about": "Special: two robots on one mat, each with its own program, that work together only by sending messages: two jobs at once, passing a message, both waiting for ever, taking turns in one lane, timing in parallel, splitting the work, and sending what a robot saw.",
+      "levels": [
+        {
+          "id": "team-1",
+          "title": "Two jobs",
+          "kind": "build",
+          "number": "15-1",
+          "idea": "move and turn",
+          "mats": 1
+        },
+        {
+          "id": "team-2",
+          "title": "Pass it on",
+          "kind": "build",
+          "number": "15-2",
+          "idea": "messages",
+          "mats": 1
+        },
+        {
+          "id": "team-3",
+          "title": "Both waiting",
+          "kind": "fix",
+          "number": "15-3",
+          "idea": "messages",
+          "mats": 1
+        },
+        {
+          "id": "team-4",
+          "title": "One lane",
+          "kind": "build",
+          "number": "15-4",
+          "idea": "messages",
+          "mats": 1
+        },
+        {
+          "id": "team-5",
+          "title": "Where will robot A be?",
+          "kind": "predict",
+          "number": "15-5",
+          "idea": "messages",
+          "mats": 1
+        },
+        {
+          "id": "team-6",
+          "title": "Split the work",
+          "kind": "challenge",
+          "number": "15-6",
+          "idea": "claw",
+          "mats": 1
+        },
+        {
+          "id": "team-7",
+          "title": "Bonus: Tell me the colour",
+          "kind": "challenge",
+          "number": "15-7",
+          "idea": "messages",
+          "mats": 2
+        },
+        {
+          "id": "team-8",
+          "title": "Bonus: There and back",
+          "kind": "fix",
+          "number": "15-8",
+          "idea": "messages",
+          "mats": 1
+        },
+        {
+          "id": "team-9",
+          "title": "Bonus: Hand it on",
+          "kind": "challenge",
+          "number": "15-9",
+          "idea": "messages",
+          "mats": 1
+        }
+      ]
+    },
+    {
+      "id": "events",
+      "number": 16,
+      "title": "When something happens",
+      "about": "Special: a “when” block keeps watching while the program does its job: stop as soon as the robot reaches the tape, and count the crossings as the robot passes them.",
+      "levels": [
+        {
+          "id": "events-1",
+          "title": "Stop at the tape",
+          "kind": "build",
+          "number": "16-1",
+          "idea": "when …",
+          "mats": 2
+        },
+        {
+          "id": "events-2",
+          "title": "It drove on!",
+          "kind": "fix",
+          "number": "16-2",
+          "idea": "when …",
+          "mats": 1
+        },
+        {
+          "id": "events-3",
+          "title": "Count the crossings",
+          "kind": "build",
+          "number": "16-3",
+          "idea": "when …",
+          "mats": 2
+        },
+        {
+          "id": "events-4",
+          "title": "Wide or thin?",
+          "kind": "predict",
+          "number": "16-4",
+          "idea": "when …",
+          "mats": 1
+        },
+        {
+          "id": "events-5",
+          "title": "Bonus: Count, but mind the tape",
+          "kind": "challenge",
+          "number": "16-5",
+          "idea": "when …",
+          "mats": 2
+        },
+        {
+          "id": "events-6",
+          "title": "Bonus: Round the corner",
+          "kind": "challenge",
+          "number": "16-6",
+          "idea": "when …",
+          "mats": 2
+        }
+      ]
+    },
+    {
+      "id": "where",
+      "number": 17,
+      "title": "Know where you are",
+      "about": "Special: the robot keeps track of where it is, like a ship’s navigator: places by their x and y, keeping count, and a black line that puts it right.",
+      "levels": [
+        {
+          "id": "where-1",
+          "title": "Where is the house?",
+          "kind": "build",
+          "number": "17-1",
+          "idea": "where am I",
+          "mats": 1
+        },
+        {
+          "id": "where-2",
+          "title": "Two stops",
+          "kind": "build",
+          "number": "17-2",
+          "idea": "where am I",
+          "mats": 1
+        },
+        {
+          "id": "where-3",
+          "title": "Keep count yourself",
+          "kind": "build",
+          "number": "17-3",
+          "idea": "variable",
+          "mats": 1
+        },
+        {
+          "id": "where-4",
+          "title": "Three robots",
+          "kind": "fix",
+          "number": "17-4",
+          "idea": "where am I",
+          "mats": 3
+        },
+        {
+          "id": "where-5",
+          "title": "Put down a little off",
+          "kind": "fix",
+          "number": "17-5",
+          "idea": "landmark",
+          "mats": 3
+        },
+        {
+          "id": "where-6",
+          "title": "Bonus: Fetch by numbers",
+          "kind": "challenge",
+          "number": "17-6",
+          "idea": "claw",
+          "mats": 1
+        },
+        {
+          "id": "where-7",
+          "title": "Bonus: Cross a line on the way",
+          "kind": "challenge",
+          "number": "17-7",
+          "idea": "landmark",
+          "mats": 3
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "lane-keeping",
+      "number": 1,
+      "title": "Staying in the lane",
+      "about": "Keep a robot on its line the way a car keeps its lane: steer by how far off it is.",
+      "video": "Staying in the lane",
+      "realThing": "Many new cars can keep in their lane by themselves. A camera behind the windscreen watches the lines painted on the road, and the car works out how far it is from the middle of its lane. The further off it is, the more it steers back: a little for a little, a lot for a lot.",
+      "program": "Your robot keeps to the left edge of a black line with one colour sensor. The sensor’s reading says how far off the edge the robot is, and the robot steers by that much, times a number you choose: the gain. Too small a gain and it runs off at a bend; too big and it zig-zags.",
+      "need": "No robot to start: every level runs in 3D on the screen. To build it for real, a LEGO® SPIKE Prime set and the course’s claw robot, and black tape for a line.",
+      "grownUps": "The project teaches a loop that corrects itself, and the gain, which sets how strongly it corrects: the idea behind a car’s lane keeping and most robots’ steering. It takes about 45 minutes. Units 4 (Lines) and 6 (Variables) are best done first.",
+      "levels": [
+        {
+          "id": "lane-1",
+          "title": "Wobble along",
+          "kind": "build",
+          "number": "P1-1",
+          "idea": "reflection",
+          "mats": 2
+        },
+        {
+          "id": "lane-2",
+          "title": "Smooth steering",
+          "kind": "build",
+          "number": "P1-2",
+          "idea": "how far off",
+          "mats": 2
+        },
+        {
+          "id": "lane-3",
+          "title": "The sharp bend",
+          "kind": "fix",
+          "number": "P1-3",
+          "idea": "how far off",
+          "mats": 2
+        },
+        {
+          "id": "lane-4",
+          "title": "Mind the gap",
+          "kind": "challenge",
+          "number": "P1-4",
+          "idea": "how far off",
+          "mats": 2
+        },
+        {
+          "id": "lane-5",
+          "title": "Keep the lane for real",
+          "kind": "guide",
+          "number": "P1-5",
+          "idea": "move and turn",
+          "mats": 1
+        }
+      ]
+    },
+    {
+      "id": "adaptive-cruise",
+      "number": 2,
+      "title": "Don’t hit the car ahead",
+      "about": "Keep a safe gap to the car ahead, as a car’s adaptive cruise control does: set the speed by the gap.",
+      "video": "Don’t hit the car ahead",
+      "realThing": "Some cars measure the gap to the car ahead with a radar behind the front bumper. Adaptive cruise control slows the car down when the gap shrinks and speeds it up when the gap grows, and emergency braking stops the car if the car ahead stops suddenly. The faster a car goes, the further it needs to stop, so it must start slowing down sooner.",
+      "program": "Your robot measures the gap ahead with its distance sensor and sets its speed by it: the gap, less the gap it should keep, times a number you choose, the gain. Too big a gain and it comes up fast and stops hard; too small and it is slow, and falls behind a car that drives on.",
+      "need": "No robot to start: every level runs in 3D on the screen. For real, one LEGO® SPIKE Prime robot is enough: the course’s claw robot with the distance sensor on its front (one more step, in P2-5). The second large motor and the second colour sensor are in the SPIKE Prime Expansion Set; one colour sensor, the left one, works too. The car ahead is a light box at least 10 cm tall that you pull by hand, so no second robot is needed.",
+      "grownUps": "The project teaches a loop that sets a speed by a measurement, and the gain, which sets how strongly it reacts: the idea behind adaptive cruise control. It also shows why the faster a robot goes, the sooner it must start slowing down. It takes about 45 minutes. Units 6 (Variables), 12 (The parking sensor) and 14 (Two things at once) are best done first, and project 1 before P2-4.",
+      "levels": [
+        {
+          "id": "cruise-1",
+          "title": "Stop before it",
+          "kind": "build",
+          "number": "P2-1",
+          "idea": "distance sensor",
+          "mats": 2
+        },
+        {
+          "id": "cruise-2",
+          "title": "Slow down smoothly",
+          "kind": "build",
+          "number": "P2-2",
+          "idea": "speed by the gap",
+          "mats": 2
+        },
+        {
+          "id": "cruise-3",
+          "title": "Follow the car ahead",
+          "kind": "build",
+          "number": "P2-3",
+          "idea": "speed by the gap",
+          "mats": 2
+        },
+        {
+          "id": "cruise-4",
+          "title": "Lane and gap together",
+          "kind": "challenge",
+          "number": "P2-4",
+          "idea": "speed by the gap",
+          "mats": 2
+        },
+        {
+          "id": "cruise-5",
+          "title": "Keep the gap for real",
+          "kind": "guide",
+          "number": "P2-5",
+          "idea": "move and turn",
+          "mats": 1
+        }
+      ]
+    },
+    {
+      "id": "where-am-i",
+      "number": 3,
+      "title": "Where am I?",
+      "about": "Know where you are without GPS, as a car does in a tunnel: count the way, and put the count right at a landmark.",
+      "video": "Where am I?",
+      "realThing": "In a tunnel or an underground car park, a phone or a car cannot hear the GPS satellites. A car’s navigation can keep counting instead: how far its wheels have turned, and which way a gyroscope says it has turned, so the map still moves. But every count is a little off, and the error grows the further the car goes. A landmark whose place is known, such as a beacon on a tunnel’s wall or a marker on a warehouse’s floor, puts the count right again.",
+      "program": "Your robot counts its way as a car does, with unit 17’s navigator: its wheels say how far, its gyro which way, and its x and y are where it thinks it is. On a long way the count is off more and more, so you leave room for the error, or put it right at a black line whose place you know.",
+      "need": "No robot to start: every level runs in 3D on the screen. For real, one LEGO® SPIKE Prime robot is enough: the course’s claw robot as it is, its two colour sensors looking down. The second large motor and the second colour sensor are in the SPIKE Prime Expansion Set; one colour sensor, the left one, works too. You also need black tape, and a straight way about 2.5 metres long on a light floor or white card.",
+      "grownUps": "The project teaches dead reckoning, working out a position from distance and direction, and why its error grows with the distance; then putting it right at landmarks, as cars, ships and robots do. It takes about 45 minutes. Unit 17 (Know where you are) is best done first.",
+      "levels": [
+        {
+          "id": "tunnel-1",
+          "title": "Count the way",
+          "kind": "build",
+          "number": "P3-1",
+          "idea": "where am I",
+          "mats": 1
+        },
+        {
+          "id": "tunnel-2",
+          "title": "The error grows",
+          "kind": "fix",
+          "number": "P3-2",
+          "idea": "where am I",
+          "mats": 3
+        },
+        {
+          "id": "tunnel-3",
+          "title": "A landmark puts it right",
+          "kind": "build",
+          "number": "P3-3",
+          "idea": "landmark",
+          "mats": 3
+        },
+        {
+          "id": "tunnel-4",
+          "title": "Into the car park",
+          "kind": "challenge",
+          "number": "P3-4",
+          "idea": "landmark",
+          "mats": 3
+        },
+        {
+          "id": "tunnel-5",
+          "title": "Find your way for real",
+          "kind": "guide",
+          "number": "P3-5",
+          "idea": "move and turn",
+          "mats": 1
+        }
+      ]
+    },
+    {
+      "id": "warehouse-robots",
+      "number": 4,
+      "title": "Warehouse robots",
+      "about": "Bring a shelf to the packer, as warehouse robots do: places on a grid, a code on the floor that puts the count right, and a traffic rule.",
+      "video": "Warehouse robots",
+      "realThing": "In some big warehouses nobody walks to fetch an order. A small robot drives under a whole shelf, lifts it a few centimetres and brings it to a packer who stays in one place. The robot knows where it is by counting its way, as a car does in a tunnel, and a camera underneath it reads codes on the floor, about a metre apart, that put the count right. A computer hands out stretches of the floor to each robot, so two never meet, and when a robot’s battery runs low it drives to a charger by itself.",
+      "program": "Your robot cannot slide under a shelf, so the shelf is made small: a box it holds in its claw. It drives from place to place with unit 17’s navigator. It stops at shelf B by the black line in front of it, the shelf’s floor code, rather than by its count, and lets the code put its count right, so robots that are each a little off all bring the shelf to the packer’s tray. Then a card at the end of the aisles says which aisle another robot has booked.",
+      "need": "No robot to start: every level runs in 3D on the screen. For real, one LEGO® SPIKE Prime robot is enough: the course’s claw robot as it is, its colour sensors looking down. The second large motor and the second colour sensor are in the SPIKE Prime Expansion Set; one colour sensor, the left one, works too. The rest are everyday things: black tape, a few boxes as racks, eight 2 × 4 LEGO bricks as the shelf, a paper square as the tray, and a red and a green paper card. The other robot in P4-4 is only on the screen.",
+      "grownUps": "The project teaches places as coordinates and planning a route on a grid, a sensor that puts a count right (the floor codes warehouse robots read), an if for a traffic rule, and keeping out of the people’s area. It takes about 45 to 60 minutes. Units 7 (The claw) and 17 (Know where you are) are best done first, and project 3 helps.",
+      "levels": [
+        {
+          "id": "shelf-1",
+          "title": "Bring me shelf B",
+          "kind": "build",
+          "number": "P4-1",
+          "idea": "claw",
+          "mats": 1
+        },
+        {
+          "id": "shelf-2",
+          "title": "Every robot is a little off",
+          "kind": "fix",
+          "number": "P4-2",
+          "idea": "claw",
+          "mats": 3
+        },
+        {
+          "id": "shelf-3",
+          "title": "The code puts the count right",
+          "kind": "build",
+          "number": "P4-3",
+          "idea": "landmark",
+          "mats": 3
+        },
+        {
+          "id": "shelf-4",
+          "title": "The booked aisle",
+          "kind": "challenge",
+          "number": "P4-4",
+          "idea": "landmark",
+          "mats": 6
+        },
+        {
+          "id": "shelf-5",
+          "title": "A warehouse for real",
+          "kind": "guide",
+          "number": "P4-5",
+          "idea": "move and turn",
+          "mats": 1
+        }
+      ]
+    },
+    {
+      "id": "robots-that-talk",
+      "number": 5,
+      "title": "Robots that talk",
+      "about": "Agree who goes first at a crossing, as cars and robots that share where they are do: wait for a message, say where you are, and obey one rule.",
+      "video": "Robots that talk",
+      "realThing": "Cars and robots are beginning to talk to each other by radio. A car can send where it is, how fast it goes and which way, many times a second, so another car can hear it coming round a corner before anyone can see it. Robots that share a floor can take turns at a crossing in the same way: one says it is going through, the others wait until it says it has left, and all of them obey the same rule about who goes first.",
+      "program": "Two robots meet at a crossing with a building on every corner, so neither can see the other. Robot B, on the screen, is a bus with its program done; robot A is yours. Your robot waits for the bus’s “clear”, says “crossing” and “clear” itself, obeys the rule that whoever says “crossing” first goes first, and settles a tie, when both say it at the same moment.",
+      "need": "No robot to start: every level runs in 3D on the screen. For real, one LEGO® SPIKE Prime robot is enough: the course’s claw robot as it is, its colour sensors looking down. The second large motor and the second colour sensor are in the SPIKE Prime Expansion Set; one colour sensor, the left one, works too. Robot B is only on the screen; for real, you play it with two paper cards, a red one and a green one, slid under the robot’s colour sensor. Tape or books for the roads help, but are not needed.",
+      "grownUps": "The project teaches messages between two programs that run at the same time: waiting for a message instead of guessing a time, saying where you are so that the other robot can wait, one rule that both robots obey to decide who goes first, and what happens when both decide at the same moment, because a message takes time to arrive. It takes about 45 minutes. Unit 15 (Two robots, one team) is best done first.",
+      "levels": [
+        {
+          "id": "crossing-1",
+          "title": "Wait for “clear”",
+          "kind": "build",
+          "number": "P5-1",
+          "idea": "messages",
+          "mats": 2
+        },
+        {
+          "id": "crossing-2",
+          "title": "Say where you are",
+          "kind": "build",
+          "number": "P5-2",
+          "idea": "messages",
+          "mats": 1
+        },
+        {
+          "id": "crossing-3",
+          "title": "Whoever says it first",
+          "kind": "build",
+          "number": "P5-3",
+          "idea": "messages",
+          "mats": 2
+        },
+        {
+          "id": "crossing-4",
+          "title": "Both at once",
+          "kind": "challenge",
+          "number": "P5-4",
+          "idea": "messages",
+          "mats": 3
+        },
+        {
+          "id": "crossing-5",
+          "title": "A crossing for real",
+          "kind": "guide",
+          "number": "P5-5",
+          "idea": "move and turn",
+          "mats": 1
+        }
+      ]
+    },
+    {
+      "id": "robot-vacuum",
+      "number": 6,
+      "title": "The robot vacuum",
+      "about": "Clean a room as a robot vacuum does: by chance, by a plan, and then with both: bump, turn, and go row by row.",
+      "video": "The robot vacuum",
+      "realThing": "A robot vacuum cannot see your room as you do. One way to clean it is by chance: drive until the bumper touches something, turn to a new direction, and go on. Another is to plan: some robots measure the room with a laser or a camera, make a map of it, and drive in rows. Even those keep their bumper, because a laser looks at one height only and can miss a low thing on the floor.",
+      "program": "Your robot has a touch sensor on its front for a bumper, and a floor of tiles to clean. First it finds a cupboard by touch, then it cleans a room by chance, then row by row. At last there is a sofa in the way: one round of rows leaves dust behind it, luck alone misses tiles elsewhere, and together they do it.",
+      "need": "No robot to start: every level runs in 3D on the screen. For real, one LEGO® SPIKE Prime robot is enough: the course’s claw robot with the touch sensor on its front (one more step, in P6-5). The second large motor and the second colour sensor are in the SPIKE Prime Expansion Set; this project uses no colour sensor. For the room: books or boxes, paper for the floor, tape, and a washable felt pen.",
+      "grownUps": "The project teaches touch as a way to find things, random numbers, waiting for one of two things (“or”), and planning a way that covers a whole floor. It compares the two by a number, the tiles cleaned in a set time, and ends with a program that uses both. The levels on the screen take about 45 minutes. Units 2 (Loops), 3 (Sensors) and 5 (Your own blocks) are best done first.",
+      "levels": [
+        {
+          "id": "vacuum-1",
+          "title": "Bump and back off",
+          "kind": "build",
+          "number": "P6-1",
+          "idea": "touch sensor",
+          "mats": 3
+        },
+        {
+          "id": "vacuum-2",
+          "title": "By chance",
+          "kind": "build",
+          "number": "P6-2",
+          "idea": "chance",
+          "mats": 1
+        },
+        {
+          "id": "vacuum-3",
+          "title": "Row by row",
+          "kind": "build",
+          "number": "P6-3",
+          "idea": "my block",
+          "mats": 1
+        },
+        {
+          "id": "vacuum-4",
+          "title": "The sofa",
+          "kind": "challenge",
+          "number": "P6-4",
+          "idea": "chance",
+          "mats": 1
+        },
+        {
+          "id": "vacuum-5",
+          "title": "Clean a real room",
+          "kind": "guide",
+          "number": "P6-5",
+          "idea": "move and turn",
+          "mats": 1
+        }
+      ]
+    },
+    {
+      "id": "two-minutes",
+      "number": 7,
+      "title": "Two minutes",
+      "about": "Several jobs and one clock, as in a robot contest: give each job a block of its own, then find the order that fits.",
+      "video": "Two minutes",
+      "realThing": "A delivery driver can have more than a hundred stops in one day. With ten stops there are already more than three and a half million orders to choose from, so nobody tries them all: a computer searches for a good one. The nearest stop next sounds clever, but it often leaves a far corner for the end, and a long way back. A robot in a contest has the same trouble with only four or five jobs, and a clock that does not wait.",
+      "program": "Your robot has a few jobs in one room: water the plants, switch on the lamp, carry a box and a cup to their places. Each job is a block of your own that starts by driving to its own place, so the program is a list and you can change the order by dragging. You find out why the nearest job first is not always the quickest, let the robot look at the timer before its last job, and then choose from 24 orders.",
+      "need": "No robot to start: every level runs in 3D on the screen. For real, one LEGO® SPIKE Prime robot is enough: the course’s claw robot as it is; its colour sensors are not used in P7-5. The second large motor and the second colour sensor are in the SPIKE Prime Expansion Set. The rest are everyday things: a floor of about 2 × 1.1 metres, sticky notes, two paper squares, tape, sixteen 2 × 4 LEGO bricks, and a stopwatch.",
+      "grownUps": "The project teaches planning: splitting a big task into jobs, seeing which job must come before another, comparing orders by a number instead of by feeling, and deciding from the time that is left. The children meet the travelling salesman problem without its name. The levels on the screen take about 45 minutes. Units 5 (Your own blocks), 7 (The claw) and 17 (Know where you are) are best done first.",
+      "levels": [
+        {
+          "id": "minutes-1",
+          "title": "One job, one block",
+          "kind": "build",
+          "number": "P7-1",
+          "idea": "my block",
+          "mats": 1
+        },
+        {
+          "id": "minutes-2",
+          "title": "The nearest job first?",
+          "kind": "fix",
+          "number": "P7-2",
+          "idea": "order of jobs",
+          "mats": 1
+        },
+        {
+          "id": "minutes-3",
+          "title": "Is there time left?",
+          "kind": "build",
+          "number": "P7-3",
+          "idea": "timer",
+          "mats": 3
+        },
+        {
+          "id": "minutes-4",
+          "title": "Four jobs, one clock",
+          "kind": "challenge",
+          "number": "P7-4",
+          "idea": "order of jobs",
+          "mats": 1
+        },
+        {
+          "id": "minutes-5",
+          "title": "Two minutes on your floor",
+          "kind": "guide",
+          "number": "P7-5",
+          "idea": "move and turn",
+          "mats": 1
+        }
+      ]
+    },
+    {
+      "id": "ai-wrote-this",
+      "number": 8,
+      "title": "AI wrote this. Is it right?",
+      "about": "Somebody asked an AI for a program. Read its answer in the blocks and say whether it is right, before the robot tries it.",
+      "trial": true,
+      "realThing": "An AI that writes has learned from a huge amount of text, and it puts together an answer that sounds right. Often it is right. Sometimes it is not, and a wrong answer can sound just as sure as a right one. So people who work with an AI read what it wrote and try it out before they use it.",
+      "program": "Each level has a request, an AI’s answer, and the answer’s program in the blocks. You read the blocks and say Yes or No, and then the robot shows who was right. If the program is wrong, you mend it.",
+      "need": "No robot: every level runs in 3D on the screen. No AI either: MatPilot wrote the answers beforehand, to practise on, and nothing is sent anywhere.",
+      "grownUps": "The project practises one habit: to check what an AI gives you before you use it. The child judges first, and finding out that the AI was wrong counts as a success. The eight levels take about 40 minutes. Unit 1 (First moves) is enough for the first two. The others also use loops, the colour sensor, the claw and messages between two robots, so units 2, 3, 7, 12 and 15 help. A question to ask afterwards: how did you find out?",
+      "levels": [
+        {
+          "id": "ai-answer-1",
+          "title": "To the Red house",
+          "kind": "judge",
+          "number": "P8-1",
+          "idea": "read the blocks",
+          "mats": 1
+        },
+        {
+          "id": "ai-answer-2",
+          "title": "The green parcel",
+          "kind": "judge",
+          "number": "P8-2",
+          "idea": "read the blocks",
+          "mats": 1
+        },
+        {
+          "id": "ai-answer-3",
+          "title": "Once round the pond",
+          "kind": "judge",
+          "number": "P8-3",
+          "idea": "read the blocks",
+          "mats": 1
+        },
+        {
+          "id": "ai-answer-4",
+          "title": "At the red line",
+          "kind": "judge",
+          "number": "P8-4",
+          "idea": "read the blocks",
+          "mats": 2
+        },
+        {
+          "id": "ai-answer-5",
+          "title": "Soup for three houses",
+          "kind": "judge",
+          "number": "P8-5",
+          "idea": "read the blocks",
+          "mats": 1
+        },
+        {
+          "id": "ai-answer-6",
+          "title": "One crossing, two robots",
+          "kind": "judge",
+          "number": "P8-6",
+          "idea": "read the blocks",
+          "mats": 1
+        },
+        {
+          "id": "ai-answer-7",
+          "title": "Then into the garage",
+          "kind": "judge",
+          "number": "P8-7",
+          "idea": "read the blocks",
+          "mats": 1
+        },
+        {
+          "id": "ai-answer-8",
+          "title": "The flower pot",
+          "kind": "judge",
+          "number": "P8-8",
+          "idea": "read the blocks",
+          "mats": 1
+        }
+      ]
+    },
+    {
+      "id": "two-plans",
+      "number": 9,
+      "title": "Race two plans",
+      "about": "Draw a plan with boxes, race it against a plan written by AI, and make one better than both.",
+      "trial": true,
+      "realThing": "People who build a bridge or a hospital draw their plan like this: a box for every job, jobs that can be done at the same time side by side. The boxes that must not be late are called the critical path. A dinner is planned in the same way. It only has fewer boxes.",
+      "program": "Every level is a race. You draw your plan, the AI’s plan is shown, you guess who wins, and both run. Then you take the good part of each and make a better one.",
+      "need": "No robot, and no AI either: MatPilot wrote the AI’s plans beforehand, and nothing is sent anywhere.",
+      "grownUps": "Six short races about planning: jobs side by side, a call instead of looking again and again, the slowest one, one order for everybody, nobody forgotten, and all of it together. The child plans first and only then sees the AI’s plan. Sometimes the AI is right, and seeing why counts as much as winning. About 30 minutes; no unit is needed first. A question to ask afterwards: what did you take from the other plan?",
+      "levels": [
+        {
+          "id": "race-1",
+          "title": "While the eggs boil",
+          "kind": "race",
+          "number": "P9-1",
+          "idea": "at the same time",
+          "mats": 1
+        },
+        {
+          "id": "race-2",
+          "title": "It will call you",
+          "kind": "race",
+          "number": "P9-2",
+          "idea": "look or listen",
+          "mats": 1
+        },
+        {
+          "id": "race-3",
+          "title": "The slowest one decides",
+          "kind": "race",
+          "number": "P9-3",
+          "idea": "the slowest one",
+          "mats": 1
+        },
+        {
+          "id": "race-4",
+          "title": "After you. No, after you.",
+          "kind": "race",
+          "number": "P9-4",
+          "idea": "whose turn",
+          "mats": 1
+        },
+        {
+          "id": "race-5",
+          "title": "Who does the lift fetch first?",
+          "kind": "race",
+          "number": "P9-5",
+          "idea": "long waits",
+          "mats": 1
+        },
+        {
+          "id": "race-6",
+          "title": "Dinner at six",
+          "kind": "race",
+          "number": "P9-6",
+          "idea": "just in time",
+          "mats": 1
+        }
+      ]
+    }
+  ]
+}

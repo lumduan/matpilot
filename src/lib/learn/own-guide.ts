@@ -6,7 +6,7 @@
 import { EN } from '../i18n/en';
 import { movedTo } from '../moved';
 import { MATPILOT_VIDEOS, videoHref } from '../videos';
-import { ALL_LEVELS, PROJECTS, placeNumber, projectHref } from './projects';
+import { ALL_LEVELS, PROJECTS, projectHref } from './cards';
 
 /** A step of a made guide; `link` is one of `GUIDE_PAGES`' addresses, or `null`. */
 export interface OwnStep {
@@ -47,7 +47,7 @@ export const GUIDE_PAGES: readonly GuidePage[] = [
   })),
   ...ALL_LEVELS.map((level) => ({
     href: `/learn/${level.id}`,
-    label: `Level ${placeNumber(level)} ${level.title}`,
+    label: `Level ${level.number} ${level.title}`,
   })),
   ...MATPILOT_VIDEOS.map((video) => ({
     href: videoHref(video.id)!,

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { DOC_PAGES } from '@/components/docs/pages';
-import { ALL_LEVELS, PROJECTS, projectHref } from '@/lib/learn/projects';
+import { ALL_LEVELS, PROJECTS, projectHref } from '@/lib/learn/cards';
 import { SITE_URL } from '@/lib/project';
 
 // Written once, at build time, into the static export (out/sitemap.xml).

@@ -1,18 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { inAProject, nextInPlace, placeNumber, placeOf, projectById, projectHref } from './cards';
 import { LEVELS, UNITS, levelById } from './course';
 import { COURSE_ROBOTS } from './course-robot';
-import {
-  ALL_LEVELS,
-  PROJECTS,
-  RESERVED_LEVEL_IDS,
-  findLevel,
-  inAProject,
-  nextInPlace,
-  placeNumber,
-  placeOf,
-  projectById,
-  projectHref,
-} from './projects';
+import { ALL_LEVELS, PROJECTS, RESERVED_LEVEL_IDS, findLevel } from './projects';
 
 describe('Projects in Learn (ADR 0033)', () => {
   it('names every level once, the course’s and the projects’, never as a page beside them (D2)', () => {

@@ -17,7 +17,7 @@ import {
 } from './own-level';
 import { guidePage } from './own-guide';
 import { functionNameProblem } from './own-names';
-import { inAProject } from './projects';
+import { inAProject } from './cards';
 import { DEFINE_BLOCK, programShape, type BlockState } from './program';
 import type { Scene } from './scene';
 

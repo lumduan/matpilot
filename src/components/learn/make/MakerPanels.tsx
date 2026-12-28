@@ -7,8 +7,8 @@ import { useLocale, useWords } from '@/hooks/useLocale';
 import { useBlockWords } from '@/hooks/useBlockWords';
 import { useLevelTexts, useProjectTexts } from '@/hooks/useLevelTexts';
 import type { WordKey } from '@/lib/i18n/words';
-import { findLevel, projectById } from '@/lib/learn/projects';
-import { shownLevel, shownProject } from '@/lib/learn/texts';
+import { findCard, projectById } from '@/lib/learn/cards';
+import { shownProject, shownTitle } from '@/lib/learn/texts';
 import { videoAt } from '@/lib/videos';
 import { CONTROLLER_BLOCKS, OWN_BLOCKS, OWN_BLOCK_GROUPS } from '@/lib/learn/own-blocks';
 import { GUIDE_PAGES } from '@/lib/learn/own-guide';
@@ -1330,10 +1330,10 @@ export function StepsPanel({ level, onChange }: { level: OwnLevel; onChange: Cha
   const projectTexts = useProjectTexts();
   /** A page's name in the language shown: MatPilot's pages, the projects and the levels. */
   const pageWords = (href: string, label: string) => {
-    const level = href.startsWith('/learn/') ? findLevel(href.slice('/learn/'.length)) : null;
+    const level = href.startsWith('/learn/') ? findCard(href.slice('/learn/'.length)) : null;
     if (level) {
       const number = /^Level (\S+) /.exec(label)?.[1] ?? '';
-      return words('make.pageLevel', { n: number, title: shownLevel(level, levelTexts).title });
+      return words('make.pageLevel', { n: number, title: shownTitle(level, levelTexts) });
     }
     const project = href.startsWith('/learn/projects/')
       ? projectById(href.slice('/learn/projects/'.length))

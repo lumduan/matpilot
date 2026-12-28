@@ -277,6 +277,15 @@ export interface Partner {
 /** The progress id robot B's program is kept under (./progress.ts): the level's, then `:b`. */
 export const partnerProgressId = (id: string) => `${id}:b`;
 
+/** The programs of a level that only the tests run. */
+const FOR_TESTS: ReadonlySet<string> = new Set<keyof Level>(['blind', 'naive', 'naiveDefines']);
+
+/** A level as its page carries it: without the programs that only the tests run. */
+export const forItsPage = (level: Level): Level =>
+  JSON.parse(
+    JSON.stringify(level, (key, value: unknown) => (FOR_TESTS.has(key) ? undefined : value)),
+  ) as Level;
+
 /** Every version of a level's mat, its own first. */
 export const levelTrials = (level: Level): Trial[] => [
   {

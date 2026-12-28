@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DOC_PAGES } from '../../components/docs/pages';
 import { PAGES } from '../../components/StudioNav';
 import { GUIDE_PAGES, guidePage } from './own-guide';
-import { ALL_LEVELS, PROJECTS, projectHref } from './projects';
+import { ALL_LEVELS, PROJECTS, projectHref } from './cards';
 import { videoAt } from '../videos';
 
 describe('the pages a made guide’s steps may link to', () => {

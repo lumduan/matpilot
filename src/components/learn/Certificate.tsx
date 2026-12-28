@@ -4,9 +4,8 @@ import { Icon } from '@/components/Icon';
 import { useLearnerName } from '@/hooks/useLearn';
 import { useLevelTexts } from '@/hooks/useLevelTexts';
 import { useLocale, useWords } from '@/hooks/useLocale';
-import { shownLevel } from '@/lib/learn/texts';
-import type { Level } from '@/lib/learn/level';
-import { placeNumber } from '@/lib/learn/projects';
+import { shownTitle } from '@/lib/learn/texts';
+import type { LevelCard } from '@/lib/learn/cards';
 import { MAX_NAME_LENGTH, type UnitResult } from '@/lib/learn/progress';
 import { PROJECT_NAME } from '@/lib/project';
 import { LevelThumb } from './LevelThumb';
@@ -17,7 +16,7 @@ export interface CertificateOf {
   readonly title: string;
   /** What it teaches, in a sentence. */
   readonly about: string;
-  readonly levels: readonly Level[];
+  readonly levels: readonly LevelCard[];
   /** The levels' list's name: "The unit's levels". */
   readonly levelsLabel: string;
 }
@@ -86,7 +85,7 @@ export function Certificate({
                 <LevelThumb level={level} />
               </span>
               <span>
-                {placeNumber(level)} {shownLevel(level, levelTexts).title}
+                {level.number} {shownTitle(level, levelTexts)}
               </span>
             </li>
           ))}
