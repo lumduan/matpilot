@@ -48,7 +48,12 @@ const NAME = /^(u\d\d-[a-z]+(\.(en|th)\.(mp4|vtt)|\.jpg)|install-pybricks(\.(en|
 /** Any lesson clip's file, of this list or an earlier one (and a fetch's leftover `.part`). */
 const ANY_CLIP = /^(u\d\d-[a-z]+|install-pybricks)\./;
 const AT_ONCE = 4;
-const TRIES = 3;
+/**
+ * How long to wait before each new try, in seconds. GitHub now and then refuses every download of
+ * a machine for a minute or two (on 2026-12-28 a preview was not deployed for it: 403 for all 93
+ * files, given up after 6 seconds), so the last waits are long.
+ */
+const WAITS = [2, 5, 20, 60, 90];
 
 function option(name) {
   const index = process.argv.indexOf(name);
@@ -94,7 +99,7 @@ async function fetchOne(list, file, into, from) {
   const path = join(into, file.name);
   if (await isRight(path, file)) return 'kept';
   const part = `${path}.part`;
-  for (let attempt = 1; ; attempt++) {
+  for (let attempt = 0; ; attempt++) {
     try {
       if (from) {
         await copyFile(join(from, file.name), part);
@@ -111,8 +116,8 @@ async function fetchOne(list, file, into, from) {
       return from ? 'copied' : 'fetched';
     } catch (error) {
       rmSync(part, { force: true });
-      if (from || attempt >= TRIES) throw error;
-      await new Promise((resolve) => setTimeout(resolve, 2000 * attempt));
+      if (from || attempt >= WAITS.length) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 1000 * WAITS[attempt]));
     }
   }
 }
@@ -130,6 +135,9 @@ async function fetchAll(into, from) {
           done[await fetchOne(list, file, into, from)]++;
         } catch (error) {
           failures.push(error instanceof Error ? error.message : String(error));
+          // One file short is enough to stop: waiting as long for each of the others would only
+          // use up the job's time.
+          if (!from) queue.length = 0;
         }
       }
     }),
