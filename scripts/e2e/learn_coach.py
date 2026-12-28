@@ -543,13 +543,27 @@ def other_ways(page):
     press(page, "coach-ask")
     page.until("window.__alive > 0", timeout=20)
     made = page.eval("window.__made")
-    page.eval(f"window.__slow = 0; {T('learn-run')}.click()")
-    page.until(f"!!{T('learn-skip')}", timeout=120)
+    # The page notes what it shows while the robot drives: on a slow machine the drive is over
+    # before this script has asked twice.
+    page.eval(f"""(() => {{
+        window.__driving = null;
+        const look = () => {{
+          if ({T('learn-skip')}) {{
+            const ask = {T('coach-ask')};
+            window.__driving = [ask.getAttribute('aria-disabled'), ask.title];
+          }}
+          requestAnimationFrame(look);
+        }};
+        look();
+        window.__slow = 0;
+        {T('learn-run')}.click();
+    }})()""")
+    page.until("window.__driving?.[0] === 'true'", timeout=120)
     check("Run ends the conversation and the search; the robot drives", stage(page) == "closed" and page.eval("window.__alive") == 0
           and page.eval("window.__made") <= made + 2, (stage(page), made, page.eval("[window.__made, window.__alive]")))
-    check("while the robot drives the button is greyed, with why", attr(page, "coach-ask", "aria-disabled") == "true"
-          and SAYS["en"]["playing"] in attr(page, "coach-ask", "title"), attr(page, "coach-ask", "title"))
-    press(page, "learn-skip")
+    driving = page.eval("window.__driving")
+    check("while the robot drives the button is greyed, with why", driving[0] == "true" and SAYS["en"]["playing"] in driving[1], driving)
+    page.eval(f"{T('learn-skip')}?.click()")
 
     # Nothing one change mends: it says so.
     open_level(page, "moves-10", [turn(90), move(100), turn(20)])
