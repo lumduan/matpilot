@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/learn/page.tsx dbab37d4ee22
+// from: src/app/(site)/docs/learn/page.tsx 9c0cee14e991
 
 import Link from 'next/link';
 import { Icon } from '@/components/Icon';
@@ -165,6 +165,11 @@ export default function LearnDocsTh() {
           </li>
           <li>
             <strong>คำใบ้</strong> มาทีละข้อ ข้อสุดท้ายแทบจะบอกคำตอบเลย
+          </li>
+          <li>
+            <strong>ช่วยคิดหน่อย</strong> มีในบทแรก กดแล้วเปิดผู้ช่วยคิด หลังรันแล้วไม่ผ่าน มันจะถามคุณ แล้วชี้ไปที่บล็อก
+            หรือช่วงหนึ่งของการรันของคุณเอง แต่จะไม่บอกคำตอบเลย มันเป็นโปรแกรมเล็กๆ ในเครื่องนี้
+            และไม่ส่งอะไรออกไปไหน
           </li>
           <li>
             <strong>คัดลอกไปถาม AI ที่คุณใช้</strong> เขียนคำถามเรื่องด่านนี้ให้คุณคัดลอกไปวางในแอป AI ที่คุณเลือก

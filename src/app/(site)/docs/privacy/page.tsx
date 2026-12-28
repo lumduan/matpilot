@@ -61,7 +61,10 @@ export default function PrivacyDocs() {
           <li>
             Programs, robots and mats, with the picture, PDF or LEGO® model they were made from.
           </li>
-          <li>Each learner’s name, stars and level programs, and the levels you made.</li>
+          <li>
+            Each learner’s name, stars and level programs, what they wrote to the thinking helper,
+            and the levels you made.
+          </li>
           <li>Choices, such as the language, and the results of the hardware test.</li>
           <li>
             From the <strong>Videos</strong> page: only a mark of the last program opened, never

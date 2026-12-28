@@ -2,7 +2,9 @@
 
 - Status: **Accepted** 2026-12-24, D1 to D7 as recommended ([below](#decisions-for-the-maintainer)).
   26a, unit 1's seven levels with nothing to push, is built
-  ([as built](#as-built-26a-2026-12-24)); the maintainer tries it on the dev site.
+  ([as built](#as-built-26a-2026-12-24)), and goes to the dev site on the maintainer's yes of
+  2026-12-28 (PR #359). On a phone it stands under the blocks, and its conversation right under the
+  robot it talks about, since the page's order there changed (PR #381).
 - Date: 2026-12-24
 - Builds on:
   - [ADR 0022](0022-learn-course.md): a level's goals, checked from the run; its solution, never

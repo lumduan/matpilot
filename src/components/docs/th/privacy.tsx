@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/privacy/page.tsx 940bb8b95a61
+// from: src/app/(site)/docs/privacy/page.tsx 8a15529be51b
 
 import Link from 'next/link';
 import { HOST, MATPILOT_SOURCE } from '@/lib/links';
@@ -50,7 +50,7 @@ export default function PrivacyDocsTh() {
         <h2 id="kept-title">อะไรอยู่ในเบราว์เซอร์นี้</h2>
         <ul className="doc-notes">
           <li>โปรแกรม หุ่นยนต์ และสนาม พร้อมรูป ไฟล์ PDF หรือโมเดล LEGO® ที่ใช้สร้าง</li>
-          <li>ชื่อ ดาว และโปรแกรมในด่านของผู้เรียนแต่ละคน และด่านที่คุณสร้างเอง</li>
+          <li>ชื่อ ดาว และโปรแกรมในด่านของผู้เรียนแต่ละคน สิ่งที่เขียนไว้ในผู้ช่วยคิด และด่านที่คุณสร้างเอง</li>
           <li>สิ่งที่เลือกไว้ เช่น ภาษา และผลการทดสอบฮาร์ดแวร์</li>
           <li>
             จากหน้า<strong>วิดีโอ</strong>: แค่เครื่องหมายว่าเปิดโปรแกรมไหนล่าสุด ไม่ได้จดว่าดูวิดีโอไหนไปบ้าง
