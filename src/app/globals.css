@@ -9000,6 +9000,8 @@ dialog.blocklyDialog {
 
 .coach-choices {
   gap: 0.7rem;
+  /* On a phone this is what comes into view after each step (ThinkingHelper.tsx). */
+  scroll-margin-bottom: 0.75rem;
 }
 
 .coach-sides {
@@ -9285,6 +9287,9 @@ dialog.blocklyDialog {
 
 .ask-ai-think {
   min-height: 4rem;
+  max-height: 60vh;
+  /* As high as what is in it, where the browser can; elsewhere its rows. */
+  field-sizing: content;
 }
 
 .ask-ai-text {

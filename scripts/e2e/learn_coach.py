@@ -33,6 +33,7 @@ built site, in headless Chromium:
 
 Usage: learn_coach.py http://127.0.0.1:3399   (CHROME names the browser; E2E_PORT, E2E_SHOTS)
 """
+import colorsys
 import json
 import os
 import re
@@ -278,7 +279,10 @@ def coloured(page, name, block=False):
     check(f"{name}: the words read at 4.5:1 on every colour", found and not pale, pale)
     looks = [each for each in found if each[0].startswith("coach-look-")]
     check(f"{name}: each answer about the mat has its own colour and picture", len({each[2] for each in looks}) == len(looks) and all(each[4] for each in looks), looks)
-    red_or_green = lambda c: rgb(c)[0] > 2 * max(rgb(c)[1:]) or rgb(c)[1] > 1.4 * max(rgb(c)[0], rgb(c)[2])
+    def red_or_green(colour):
+        hue, _, much = colorsys.rgb_to_hls(*(part / 255 for part in rgb(colour)))
+        return much > 0.25 and (hue * 360 < 18 or hue * 360 > 342 or 80 < hue * 360 < 165)
+
     check(f"{name}: none of them is green or red", not [each for each in looks if red_or_green(each[2])], looks)
     if block:
         mine = page.eval("document.querySelector('.blocklyDraggable[data-id=\"b1\"] > .blocklyPath')?.getAttribute('fill') ?? ''")
