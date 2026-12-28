@@ -1,7 +1,10 @@
 name: CI
 
+# A branch is checked by its pull request, as it would be once merged. Pushes are only watched on
+# the two branches that go online; with every branch's, each change ran the same jobs twice.
 on:
   push:
+    branches: [main, dev]
   pull_request:
 
 permissions:
