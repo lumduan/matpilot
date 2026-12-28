@@ -277,6 +277,8 @@ export interface EditorHandle {
   onBlockTap(onTap: (blockId: string) => void): () => void;
   /** A block's words as it shows them ("move ↑ for 100 mm"), or null when it is not there. */
   blockWords(blockId: string): string | null;
+  /** The colour of a block, `#rrggbb`, or null when it is not there. */
+  blockColour(blockId: string): string | null;
   /** A block's type, or null when it is not there. */
   blockType(blockId: string): string | null;
   /** The selected block and its lines of Python, both ways (ADR 0045). */
@@ -1168,6 +1170,13 @@ export function createEditor(options: EditorOptions): EditorHandle {
       for (const tab of tabs) {
         const block = tab.workspace.getBlockById(blockId);
         if (block) return blockWords(block);
+      }
+      return null;
+    },
+    blockColour(blockId) {
+      for (const tab of tabs) {
+        const block = tab.workspace.getBlockById(blockId);
+        if (block) return block.getColour();
       }
       return null;
     },
