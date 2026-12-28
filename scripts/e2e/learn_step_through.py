@@ -15,7 +15,7 @@ site, in headless Chromium:
   going over to the other robot stays at the same moment, in English and in Thai;
 - the blocks are locked while stepping, and the result comes back after Done.
 
-Usage: learn_step_through.py http://127.0.0.1:3399   (CHROME names the browser)
+Usage: learn_step_through.py http://127.0.0.1:3399   (CHROME names the browser; E2E_SHOTS a folder)
 """
 import json
 import os
@@ -30,6 +30,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "docs-pictures"))
 import docs_pictures as dp  # noqa: E402
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3399"
+SHOTS = os.environ.get("E2E_SHOTS") or tempfile.mkdtemp(prefix="step-through-shots-")
 T = dp.by_testid
 results = []
 
@@ -226,7 +227,7 @@ def run(page):
     page.click(T("learn-step-done"))
 
 
-def two_robots(page, locale, shots):
+def two_robots(page, locale):
     """15-2: robot A drives and sends "go"; robot B waits for it, then drives."""
     en = locale == "en"
     name = f"two robots, {locale}"
@@ -255,7 +256,7 @@ def two_robots(page, locale, shots):
             if said[-1].startswith(start):
                 at[key] = n
                 page.wait(1.2)
-                page.shot().save(os.path.join(shots, f"{locale}-{key}.png"))
+                page.shot().save(os.path.join(SHOTS, f"{locale}-{key}.png"))
     check(f"{name}: every step was found", set(at) == {"a-drives", "b-waits", "b-drives"}, said)
     check(f"{name}: each step says whose block it is", all(line.startswith((a(""), b(""))) for line in said[:-1]), said)
     first = lambda start: next(i for i, line in enumerate(said) if line.startswith(start))
@@ -280,7 +281,7 @@ def two_robots(page, locale, shots):
           (step_text(page), count, words()))
     check(f"{name}: its own block glows, and its values are shown", glowing(page) == ["drive"] and values() != before
           and ("Robot B" if en else "หุ่น B") in values(), (glowing(page), values()))
-    page.shot().save(os.path.join(shots, f"{locale}-robot-b.png"))
+    page.shot().save(os.path.join(SHOTS, f"{locale}-robot-b.png"))
     # A tap on robot B's first block goes to robot B's step, not to robot A's of the same place.
     box = page.rect("document.querySelector('[data-testid=learn-workspace] g[data-id=\"hear\"] > .blocklyPath')")
     for kind in ("mouseMoved", "mousePressed", "mouseReleased"):
@@ -289,21 +290,25 @@ def two_robots(page, locale, shots):
     page.wait(0.8)
     check(f"{name}: tapping robot B's block goes to its step", words().startswith(b("wait until message")) and glowing(page) == ["hear"],
           (words(), glowing(page)))
-    if not en:
-        page.click(T("block-words"))
-        page.wait(1.5)
-        thai = words()
-        check(f"{name}: with the blocks in Thai, both robots' are said in Thai", not re.search("wait|move|message", thai), thai)
-        check(f"{name}: and the step's block still glows", glowing(page) == ["hear"], glowing(page))
-        page.shot().save(os.path.join(shots, f"{locale}-thai-blocks.png"))
     page.click(T("learn-step-done"))
     page.wait(0.8)
     check(f"{name}: Done goes back to the result", page.eval(f"!!{T('learn-result')}") and not glowing(page))
+    if not en:
+        page.eval(f"{T('block-words')}.click()")
+        page.wait(1.5)
+        enter(page)
+        for _ in range(at["b-waits"]):
+            page.click(T("learn-step-next"))
+            page.wait(0.4)
+        thai = words()
+        check(f"{name}: with the blocks in Thai, both robots' are said in Thai",
+              a("") in thai and b("") in thai and "320" in thai and not re.search("wait|move|message", thai), thai)
+        check(f"{name}: and the step's block glows", glowing(page) == ["hear"], glowing(page))
+        page.shot().save(os.path.join(SHOTS, f"{locale}-thai-blocks.png"))
 
 
 def main():
-    shots = os.environ.get("E2E_SHOTS") or tempfile.mkdtemp(prefix="step-through-shots-")
-    os.makedirs(shots, exist_ok=True)
+    os.makedirs(SHOTS, exist_ok=True)
     chrome = os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome")
     port = int(os.environ.get("E2E_PORT", "9368"))
     profile = tempfile.mkdtemp(prefix="step-through-e2e-")
@@ -315,14 +320,14 @@ def main():
         page = dp.open_page(port)
         run(page)
         for locale in ("en", "th"):
-            two_robots(page, locale, shots)
+            two_robots(page, locale)
         errors = page.errors()
         check("no console errors", not errors, "; ".join(errors[:5]))
     finally:
         dp.stop_browser(browser)
         shutil.rmtree(profile, ignore_errors=True)
     failed = [r for r in results if not r[1]]
-    print(f"\nScreenshots in {shots}")
+    print(f"\nScreenshots in {SHOTS}")
     print(f"{len(results) - len(failed)} of {len(results)} passed")
     for name, _, detail in failed:
         print("  FAILED:", name, detail)

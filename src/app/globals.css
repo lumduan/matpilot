@@ -9724,6 +9724,8 @@ dialog.blocklyDialog {
 
 /* Step by step, the robot whose step is being looked at: a dot, as the step's block glows. */
 .learn-team-switch .button[data-now]::after {
+  display: inline-block;
+  margin-left: 0.4rem;
   width: 0.5rem;
   height: 0.5rem;
   border-radius: 50%;

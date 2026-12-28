@@ -13,5 +13,6 @@ export function blockWords(block: Blockly.Block, empty = '…'): string {
       if (field instanceof Blockly.FieldImage) text = text.replace(field.getText(), '');
     }
   }
-  return text.replace(/\s+/g, ' ').trim();
+  // Blockly puts a value block's words in brackets, with spaces inside them: "( go )".
+  return text.replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/ \)/g, ')').trim();
 }
