@@ -330,6 +330,15 @@ def thai(page):
     page.send("Input.dispatchKeyEvent", {"type": "keyDown", "key": "Escape", "code": "Escape", "windowsVirtualKeyCode": 27})
     page.send("Input.dispatchKeyEvent", {"type": "keyUp", "key": "Escape", "code": "Escape", "windowsVirtualKeyCode": 27})
     page.eval("localStorage.setItem('matpilot.locale.v1', 'en')")
+    # Back to the map while the tip is up: it goes with the blocks.
+    tip = "!!document.querySelector('[data-testid=block-help-hint]')"
+    page.eval(f"localStorage.removeItem('{HINT_KEY}')")
+    open_level(page, BASE)
+    page.until(tip, 15)
+    page.eval("document.querySelector('[data-testid=learn-map-link]').click()")
+    page.until("!!document.querySelector('[data-testid=learn-continue]')", 15)
+    page.wait(0.3)
+    check("phone: the tip goes when another page is opened", not page.eval(tip))
 
 
 def tablet(page):

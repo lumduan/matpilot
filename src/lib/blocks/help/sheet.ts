@@ -275,6 +275,21 @@ export function whenSeen(blocks: Element, then: () => void): void {
   observer.observe(blocks);
 }
 
+/**
+ * Runs `then` once the blocks are gone: another page was opened, or the blocks were made again. The
+ * tip lay over the Learn map for the rest of its time after a child went back to it (2026-12-28).
+ * Gives a function that stops watching.
+ */
+export function whenGone(blocks: Element, then: () => void): () => void {
+  const observer = new MutationObserver(() => {
+    if (blocks.isConnected) return;
+    observer.disconnect();
+    then();
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+  return () => observer.disconnect();
+}
+
 /** The tip, once a browser, when the device has no pointer that hovers. */
 function hintOnce(): void {
   if (!window.matchMedia?.('(hover: none)').matches) return;
@@ -283,7 +298,7 @@ function hintOnce(): void {
   } catch {
     return; // No storage here: no tip, rather than one every visit.
   }
-  const show = () => {
+  const show = (blocks: Element) => {
     if (!document.querySelector('.blocklyFlyout')) return;
     const hint = element('div', 'block-help-hint');
     hint.setAttribute('role', 'status');
@@ -296,13 +311,17 @@ function hintOnce(): void {
     } catch {
       // Kept only for this visit: the tip may show again next time.
     }
-    const remove = () => hint.remove();
+    const remove = () => {
+      hint.remove();
+      stopWatching();
+    };
+    const stopWatching = whenGone(blocks, remove);
     hint.addEventListener('pointerdown', remove);
     window.setTimeout(remove, HINT_FOR_MS);
   };
   window.setTimeout(() => {
     const blocks = document.querySelector('.injectionDiv');
-    if (blocks) whenSeen(blocks, show);
+    if (blocks) whenSeen(blocks, () => show(blocks));
   }, HINT_AFTER_MS);
 }
 
