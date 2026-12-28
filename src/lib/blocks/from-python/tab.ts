@@ -25,6 +25,7 @@ import { isList } from '../lists';
 import { blockText } from '../language';
 import { motorCount, moreMotorsMark } from '../more-motors';
 import { LISTS, LIST_VARIABLE_TYPE } from '../names';
+import type { NamesShown } from '../names-shown';
 import { isDeviceType, type DeviceType } from '../pybricks';
 import { registerBlocks } from '../register';
 import { SHARED_VARIABLE_TYPE } from '../shared';
@@ -159,13 +160,15 @@ export function pythonForEditing(
 export function programNames(tabs: readonly ProgramTab[], tab: ProgramTab): ProgramNames {
   const main = tabs[0]!;
   const shared: string[] = [];
-  for (const [name, variable] of pythonNames(main.workspace)) {
+  const inMain = pythonNames(main.workspace);
+  for (const [name, variable] of inMain) {
     if (variable.getType() === SHARED_VARIABLE_TYPE) shared.push(name);
   }
   const variables: string[] = [];
   const lists: string[] = [];
   const devices: { name: string; type: DeviceType }[] = [];
-  for (const [name, variable] of pythonNames(tab.workspace)) {
+  const inTab = pythonNames(tab.workspace);
+  for (const [name, variable] of inTab) {
     const type = variable.getType();
     if (isDeviceType(type)) devices.push({ name, type });
     else if (isList(variable)) lists.push(name);
@@ -182,7 +185,8 @@ export function programNames(tabs: readonly ProgramTab[], tab: ProgramTab): Prog
       modules.add(info.tab.name);
     }
   }
-  return { variables, lists, shared, devices, functions, tabs: [...modules] };
+  const own = namesShownIn(inMain, inTab);
+  return { variables, lists, shared, devices, functions, tabs: [...modules], own };
 }
 
 export interface PythonRead {
@@ -232,6 +236,18 @@ function pythonNames(
     out.set(pythonGenerator.getVariableName(variable.getId()), variable);
   }
   return out;
+}
+
+/** What the child calls what a tab's Python may name: the shared variables, named in main, and its own. */
+function namesShownIn(
+  main: ReturnType<typeof pythonNames>,
+  tab: ReturnType<typeof pythonNames>,
+): NamesShown {
+  const named = [
+    ...[...main].filter(([, variable]) => variable.getType() === SHARED_VARIABLE_TYPE),
+    ...[...tab].filter(([, variable]) => variable.getType() !== SHARED_VARIABLE_TYPE),
+  ];
+  return new Map(named.map(([python, variable]) => [python, variable.getName()]));
 }
 
 /** The `#` comments inside these spans, in order (section headings are not comments). */
@@ -402,6 +418,7 @@ export function readTabPython(
     if (variable.getType() === SHARED_VARIABLE_TYPE) shared.set(name, variable.getId());
   }
   const tabNames = pythonNames(tab.workspace);
+  const names = namesShownIn(mainNames, tabNames);
   const devices = new Map<string, { id: string; type: DeviceType }>();
   const variables = new Map<string, string>();
   const lists = new Map<string, string>();
@@ -546,6 +563,7 @@ export function readTabPython(
     variables,
     lists,
     shared,
+    names,
     ownFunctions,
     otherFunctions,
     mainFunctions: isMain ? new Set() : mainFunctions,

@@ -15,6 +15,8 @@ that answers as Pybricks v4.1.3 does and plays a debug copy's side; nothing leav
   again; Stop while paused sends STOP;
 - the Monitor shows the program's own print and never an `@stp` line, and takes no typed input
   during a debug run;
+- the values are named as the child named them: a variable in Thai, one with a space, and two tabs'
+  variables of one name by their tabs, never Python's own writing of them (`_E0_B8_…`);
 - the bar in Thai; at a phone's width nothing scrolls sideways and the buttons are in view.
 
 Screenshots of the bar (English and Thai, a laptop's and a phone's width) go to E2E_SHOTS, or a
@@ -74,6 +76,36 @@ SCRIPT = [
     {"n": 5, "values": ["#Cr", 12, "#Cc", "Color.BLACK"]},
 ]
 
+# Names of the child's own: "ระยะ", "my speed", and a "count" in each of two tabs. When the program
+# starts (0), set ระยะ to 5 (1), set my speed to 6 (2), change count by 1 (3), run "lift" (4); in the
+# tab "arm": define lift (5), set count to 7 (6).
+THAI = "ระยะ"
+IN_PYTHON = "".join(f"_{byte:02X}" for byte in THAI.encode())
+NAMED = {"tabs": [
+    {"id": "main", "name": "main", "workspace": {
+        "blocks": {"languageVersion": 0, "blocks": [{
+            "type": "mp_program", "id": "n-start", "x": 40, "y": 40, "next": dp.statements(
+                {"type": "variables_set", "id": "n-set", "fields": {"VAR": {"id": "v-thai"}}, "inputs": {"VALUE": num(5)}},
+                {"type": "variables_set", "id": "n-speed", "fields": {"VAR": {"id": "v-speed"}}, "inputs": {"VALUE": num(6)}},
+                {"type": "math_change", "id": "n-count", "fields": {"VAR": {"id": "v-count"}}, "inputs": {"DELTA": num(1)}},
+                {"type": "mp_func_call", "id": "n-call", "fields": {"FUNC": "n-lift"}, "extraState": {"name": "lift", "inputs": []}},
+            )}]},
+        "variables": [{"name": THAI, "id": "v-thai"}, {"name": "my speed", "id": "v-speed"}, {"name": "count", "id": "v-count"}]}},
+    {"id": "tab-arm", "name": "arm", "workspace": {
+        "blocks": {"languageVersion": 0, "blocks": [{
+            "type": "mp_func_define", "id": "n-lift", "x": 40, "y": 40, "fields": {"NAME": "lift"}, "extraState": {"inputs": []},
+            "inputs": {"DO": dp.statements(
+                {"type": "variables_set", "id": "n-arm", "fields": {"VAR": {"id": "a-count"}}, "inputs": {"VALUE": num(7)}})}}]},
+        "variables": [{"name": "count", "id": "a-count"}]}},
+], "active": "main"}
+NAMED_STEPS = 7
+NAMED_SCRIPT = [
+    {"n": 0, "values": [IN_PYTHON, 0, "my_speed", 0, "count", 0]},
+    {"n": 1},
+    {"n": 2, "values": [IN_PYTHON, 5]},
+    {"n": 6, "values": ["count", 7]},
+]
+
 FAKE = open(os.path.join(HERE, "fake_debug_hub.js"), encoding="utf-8").read()
 
 
@@ -106,15 +138,15 @@ def wait_for(expression, timeout=10):
         return False
 
 
-def open_page(width=1280, height=800, locale="en", robots=None):
+def open_page(width=1280, height=800, locale="en", robots=None, program=None, steps=STEPS, script=None):
     mobile = width < 700
     PAGE.send("Emulation.setDeviceMetricsOverride", {"width": width, "height": height, "deviceScaleFactor": 1, "mobile": mobile})
-    dp.open_blocks(PAGE, BASE, PROGRAM, python=not mobile, robots=robots)
+    dp.open_blocks(PAGE, BASE, program or PROGRAM, python=not mobile, robots=robots)
     PAGE.eval(f"localStorage.setItem('matpilot.locale.v1', {json.dumps(locale)})")
     PAGE.go(f"{BASE}/blocks")
     PAGE.until(f"{dp.WS}?.dataset.status === 'ready'")
     PAGE.wait(1.0)
-    PAGE.eval(f"Object.assign(window.__fakeHub, {{ steps: {STEPS}, script: {json.dumps(SCRIPT)}, gap: 400 }})")
+    PAGE.eval(f"Object.assign(window.__fakeHub, {{ steps: {steps}, script: {json.dumps(script or SCRIPT)}, gap: 400 }})")
 
 
 def connect():
@@ -229,6 +261,27 @@ def run(page):
           f"bar: {text('debug-state')!r}, problem: {text('debug-problem')!r}, status: {text('program-status')!r}, "
           f"robot: {page.eval(T('robot-picker') + '?.value ?? null')!r}, writes: {page.eval('window.__fakeHub.writes.length')}")
     if page.eval(f"{T('debug-stop')} !== null"):
+        page.click(T("debug-stop"))
+        wait_for(f"{T('debug-bar')}?.dataset.phase === 'ended'")
+
+    # --- Values by the child's own names --------------------------------------------------------------------
+    names = "[...document.querySelectorAll('.debug-values dt')].map(dt => dt.textContent)"
+    for locale, tab_word in (("en", "tab"), ("th", "แท็บ")):
+        open_page(locale=locale, program=NAMED, steps=NAMED_STEPS, script=NAMED_SCRIPT)
+        connect()
+        check(f"{locale}: a program with names in Thai is paused before its first block", start_debug())
+        shown = page.eval(names)
+        check(f"{locale}: the values are named as on the blocks, and main's count by its tab",
+              shown == [THAI, "my speed", f"count ({tab_word} main)"], shown)
+        page.click(T("debug-next"))
+        wait_for(f"{T('debug-state')}?.textContent.includes('{THAI}')")
+        page.click(T("debug-next"))
+        changed = wait_for(f"document.querySelector('.debug-changed dt')?.textContent === '{THAI}'")
+        check(f"{locale}: the one that changed is marked by it", changed, page.eval("document.querySelector('.debug-values')?.textContent"))
+        page.shot().save(os.path.join(SHOTS, f"debug-names-{locale}-1280.png"))
+        page.click(T("debug-next"))
+        check(f"{locale}: the other tab's count says whose it is", wait_for(f"({names}).includes('count ({tab_word} arm)')"), page.eval(names))
+        check(f"{locale}: Python's writing of a Thai name is not in the bar", "_E0_" not in (text("debug-bar") or "_E0_"), text("debug-bar"))
         page.click(T("debug-stop"))
         wait_for(f"{T('debug-bar')}?.dataset.phase === 'ended'")
 

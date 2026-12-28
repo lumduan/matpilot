@@ -1299,6 +1299,7 @@ export function BlocksApp() {
         {aiOpen && (
           <AiPanel
             files={files}
+            names={editor.program?.names}
             openFile={activeFile ?? 'main.py'}
             tab={tabName(editor.activeTab) || 'main'}
             onShowLine={showLine}

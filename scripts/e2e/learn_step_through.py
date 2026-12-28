@@ -10,9 +10,10 @@ site, in headless Chromium:
 - in "at the same time", both places' blocks glow, and the timeline marks each place's blocks on
   its bar;
 - Pause during the playback opens Step by step where the robot is;
+- a variable is shown by the name the child gave it, in Thai or with a space, not by Python's;
 - the blocks are locked while stepping, and the result comes back after Done.
 
-Usage: learn_step_through.py http://127.0.0.1:3399   (CHROME names the browser)
+Usage: learn_step_through.py http://127.0.0.1:3399   (CHROME names the browser; E2E_SHOTS a folder)
 """
 import json
 import os
@@ -26,6 +27,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "docs-pictures"))
 import docs_pictures as dp  # noqa: E402
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3399"
+SHOTS = os.environ.get("E2E_SHOTS") or tempfile.mkdtemp(prefix="step-through-shots-")
 T = dp.by_testid
 results = []
 
@@ -46,9 +48,14 @@ def chain(blocks):
     return chained
 
 
-def workspace(blocks):
+def workspace(blocks, variables=()):
     first = {"type": "mp_program", "x": 40, "y": 40, **({"next": {"block": chain(blocks)}} if blocks else {})}
-    return {"blocks": {"languageVersion": 0, "blocks": [first]}}
+    return {"blocks": {"languageVersion": 0, "blocks": [first]},
+            **({"variables": [{"name": name, "id": f"v-{name}"} for name in variables]} if variables else {})}
+
+
+def set_to(name, value, ident):
+    return {"type": "variables_set", "id": ident, "fields": {"VAR": {"id": f"v-{name}"}}, "inputs": {"VALUE": num(value)}}
 
 
 def move(mm, ident):
@@ -193,6 +200,21 @@ def run(page):
     page.click(T("learn-step-done"))
     page.wait(0.5)
     check("after Done, the timeline has no marks", page.eval(f"{T('run-timeline')}?.querySelectorAll('.run-timeline-tick').length") == 0)
+    page.wait(0.5)
+
+    # --- Values by the child's own names ---------------------------------------------------------
+    program = workspace([set_to("ระยะ", 12, "s1"), set_to("my speed", 34, "s2"), move(60, "m1")], ("ระยะ", "my speed"))
+    open_level(page, "loops-2", program)
+    run_to_end(page)
+    enter(page)
+    page.click(T("learn-step-end"))
+    page.wait(0.8)
+    values = page.eval(f"{T('learn-step-values')}.textContent")
+    check("the values are named as the child named them: ระยะ and my speed",
+          "ระยะ" in values and "12" in values and "my speed" in values and "34" in values, values)
+    check("and not as Python writes them", "_E0_" not in values and "my_speed" not in values, values)
+    page.shot().save(os.path.join(SHOTS, "step-names.png"))
+    page.click(T("learn-step-done"))
     page.wait(0.5)
 
     # --- Pause during the playback ---------------------------------------------------------------

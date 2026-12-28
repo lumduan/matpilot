@@ -27,6 +27,7 @@
  */
 import type * as Blockly from 'blockly/core';
 import { pythonGenerator } from 'blockly/python';
+import type { NamesShown } from './names-shown';
 import { PYTHON_NAME, type ProgramTab } from './tabs';
 import { STEP_CALL, isStepMarkerLine, withoutStepMarkers } from './steps';
 
@@ -145,6 +146,8 @@ export interface MarkedFile {
    * and the shared ones (`score`, or `setup.score` in a program of several files, ./shared.ts).
    */
   readonly variables: readonly string[];
+  /** The child's own names for them (./names-shown.ts). */
+  readonly names: NamesShown;
 }
 
 /** A marker's block once numbered: see `StepBlock` in ./generator.ts. */
@@ -154,6 +157,13 @@ export interface NumberedMark {
   readonly blockId: string;
   readonly file: string;
   readonly line: number;
+  readonly names: NamesShown;
+}
+
+/** A file's names inside a block of your own: an input hides a variable Python calls the same. */
+function withoutInputs(names: NamesShown, inputs: readonly string[]): NamesShown {
+  if (!inputs.some((input) => names.has(input))) return names;
+  return new Map([...names].filter(([python]) => !inputs.includes(python)));
 }
 
 const indentOf = (line: string) => line.length - line.trimStart().length;
@@ -192,6 +202,7 @@ export function finishStepMarks(
           blockId: mark.blockId,
           file: file.name,
           line: (mark.hat ? hatLine(lines, index) : null) ?? code[index]!,
+          names: withoutInputs(file.names, mark.inputs),
         });
       }
       // Inside a block of your own, an input hides a variable of the same name.

@@ -27,6 +27,7 @@ import {
   portDeviceName,
 } from '../generator-context';
 import { MESSAGE_BLOCKS } from '../messages';
+import { shownName, type NamesShown } from '../names-shown';
 import { NAV_BLOCKS } from '../navigator';
 import { LISTS, LIST_BLOCKS } from '../names';
 import { blockText } from '../language';
@@ -70,11 +71,11 @@ export function blockTypes(block: BlockState | undefined, into = new Set<string>
 }
 /** How a place of "at the same time" is named in a message. */
 const PLACE = `${PART_PREFIX}1`;
-/** What the list blocks write, for a list used in another way. */
-const listNames = (name: string) =>
+/** What the list blocks write, for a list used in another way: `list` is its name in Python. */
+const listNames = (name: string, list: string) =>
   blockText(
-    '“{name}” is a list. {add}({name}, 90) adds to it, {item}({name}, 1) is its first thing, len({name}) is how many it has, and {name}.clear() empties it.',
-    { name, add: LISTS.add, item: LISTS.item },
+    '“{name}” is a list. {add}({list}, 90) adds to it, {item}({list}, 1) is its first thing, len({list}) is how many it has, and {list}.clear() empties it.',
+    { name, list, add: LISTS.add, item: LISTS.item },
   );
 const COLOR_NAMES = 'The colour sensor blocks know Color.RED, YELLOW, GREEN, BLUE, WHITE and NONE.';
 
@@ -101,6 +102,8 @@ export interface ReaderContext {
   readonly lists: ReadonlyMap<string, string>;
   /** Shared variables, by Python name (also read as `setup.name`). */
   readonly shared: ReadonlyMap<string, string>;
+  /** What the child calls them all (../names-shown.ts): a message names a thing as the blocks do. */
+  readonly names: NamesShown;
   /** Functions this tab's text defines, by name. */
   readonly ownFunctions: ReadonlyMap<string, FunctionRef>;
   /** Other tabs' functions this tab may call as `tab.name()`, by tab name, then name. */
@@ -549,12 +552,14 @@ export class Reader {
     const known = this.ctx.variables.get(name) ?? this.newVariables.get(name);
     if (known) return known;
     if (this.ctx.lists.has(name) || this.ctx.added.has(name)) {
-      return this.fail(node, listNames(name));
+      return this.fail(node, this.listNames(name));
     }
     if (this.ctx.devices.has(name)) {
       return this.fail(
         node,
-        blockText('“{name}” is a device. Blocks use it, but cannot change it.', { name }),
+        blockText('“{name}” is a device. Blocks use it, but cannot change it.', {
+          name: shownName(name, this.ctx.names),
+        }),
       );
     }
     if (this.ctx.isReserved(name) || SIMPLE_DEVICE.test(name) || SPEED_NAME.test(name)) {
@@ -606,7 +611,9 @@ export class Reader {
     ) {
       return this.fail(
         node,
-        blockText('“{name}” holds one thing: it is not a list. Use a list’s name here.', { name }),
+        blockText('“{name}” holds one thing: it is not a list. Use a list’s name here.', {
+          name: this.inputs?.has(name) ? name : shownName(name, this.ctx.names),
+        }),
       );
     }
     if (this.ctx.devices.has(name) || this.ctx.isReserved(name) || SIMPLE_DEVICE.test(name)) {
@@ -633,6 +640,10 @@ export class Reader {
     const id = newId();
     this.newLists.set(name, id);
     return id;
+  }
+
+  private listNames(name: string): string {
+    return listNames(shownName(name, this.ctx.names), name);
   }
 
   /** Whether a name is one of the tab's lists, or one the text adds to. */
@@ -684,7 +695,7 @@ export class Reader {
       }
       // route[0], in Python's own way, which counts from 0.
       const name = this.src.of(object);
-      if (this.isList(name)) return this.fail(node, listNames(name));
+      if (this.isList(name)) return this.fail(node, this.listNames(name));
     }
     return this.fail(node);
   }
@@ -845,7 +856,8 @@ export class Reader {
       default:
         break;
     }
-    if (path.length === 2 && this.isList(path[0]!)) return this.fail(node, listNames(path[0]!));
+    if (path.length === 2 && this.isList(path[0]!))
+      return this.fail(node, this.listNames(path[0]!));
     if (path.length === 2 && args.length === 0) {
       const [device, method] = path as [string, string];
       const simple = this.simpleDevice(device);
@@ -1859,7 +1871,7 @@ export class Reader {
 
     // [list].clear() (../lists.ts), and what the list blocks write for any other method of a list.
     if (path.length === 2 && this.isList(path[0]!)) {
-      if (path[1] !== 'clear' || !count(0)) return this.fail(expression, listNames(path[0]!));
+      if (path[1] !== 'clear' || !count(0)) return this.fail(expression, this.listNames(path[0]!));
       const list = this.list(unwrap(parts(unwrap(call.callee))[0]!));
       return list ? { type: LIST_BLOCKS.clear, fields: { LIST: { id: list } } } : null;
     }
@@ -2419,7 +2431,7 @@ export class Reader {
       return this.fail(
         expression,
         blockText('“{name}” is a {device}, not a motor.', {
-          name: device,
+          name: shownName(device, this.ctx.names),
           device: blockText(DEVICES[known.type].label),
         }),
       );
@@ -2949,7 +2961,7 @@ export class Reader {
         ? this.fail(
             target,
             blockText('“{name}” is shared. Use a variable of this tab here.', {
-              name: this.src.of(target),
+              name: shownName(this.src.of(target), this.ctx.names),
             }),
           )
         : this.variable(target, true);

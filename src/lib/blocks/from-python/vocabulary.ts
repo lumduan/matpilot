@@ -9,6 +9,7 @@ import { XBOX_BUTTONS } from '../../controller/xbox';
 import { DEFAULT_LINE, LINE_NAMES as LINE } from '../../robots/line-program';
 import { WALL_NAMES as WALL } from '../../robots/wall-program';
 import { LISTS, LIST_BLOCKS } from '../names';
+import { shownName, type NamesShown } from '../names-shown';
 import { LIGHTS } from '../generator-context';
 import {
   BUTTON_OPTIONS,
@@ -62,6 +63,8 @@ export interface ProgramNames {
   }[];
   /** The other tabs with functions, which this tab may use as `tab.function()`. */
   readonly tabs: readonly string[];
+  /** What the child calls the variables, lists and devices (../names-shown.ts). */
+  readonly own: NamesShown;
 }
 
 export const NO_NAMES: ProgramNames = {
@@ -71,6 +74,7 @@ export const NO_NAMES: ProgramNames = {
   devices: [],
   functions: [],
   tabs: [],
+  own: new Map(),
 };
 
 const word = (
@@ -1386,17 +1390,24 @@ function listWords(name: string): Word[] {
   ];
 }
 
+/** The child's own name for a Python name, to stand beside it where the two read differently. */
+function beside(name: string, names: ProgramNames): string {
+  const own = shownName(name, names.own);
+  return own === name ? '' : `“${own}”`;
+}
+
 /** This program's own names, for the top level. */
 function programWords(names: ProgramNames): Word[] {
+  const own = (name: string) => shownName(name, names.own);
   return [
     ...names.variables.map((name) =>
       word(
         name,
         'variable',
-        '',
+        beside(name, names),
         'A variable of this tab.',
         `${name} = 0`,
-        `set ${name} to …`,
+        `set ${own(name)} to …`,
         'variables_set',
         name,
         1,
@@ -1406,10 +1417,10 @@ function programWords(names: ProgramNames): Word[] {
       word(
         name,
         'variable',
-        '',
+        beside(name, names),
         `A list of this tab: many things, kept in order. ${LISTS.add}(${name}, 90) adds to it, ${LISTS.item}(${name}, 1) is its first thing.`,
         `${LISTS.add}(${name}, 90)`,
-        `add … to ${name}`,
+        `add … to ${own(name)}`,
         LIST_BLOCKS.add,
         name,
         1,
@@ -1419,10 +1430,10 @@ function programWords(names: ProgramNames): Word[] {
       word(
         name,
         'variable',
-        '',
+        beside(name, names),
         'A shared variable: every tab sees the same value.',
         `${name} = 0`,
-        `set shared ${name} to …`,
+        `set shared ${own(name)} to …`,
         'mp_shared_set',
         name,
         1,
@@ -1431,7 +1442,7 @@ function programWords(names: ProgramNames): Word[] {
     ...names.devices.map((device) =>
       namespace(
         device.name,
-        `The ${DEVICE_LABEL[device.type]} set up as “${device.name}” in the “set up” block. Type ${device.name}. to use it.`,
+        `The ${DEVICE_LABEL[device.type]} set up as “${own(device.name)}” in the “set up” block. Type ${device.name}. to use it.`,
         1,
       ),
     ),
@@ -1497,7 +1508,7 @@ export function wordsAfter(path: string, names: ProgramNames = NO_NAMES): readon
           word(
             name,
             'variable',
-            '',
+            beside(name, names),
             'A shared variable: every tab sees the same value.',
             '',
             '',
