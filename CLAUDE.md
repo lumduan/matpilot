@@ -21,7 +21,8 @@ docker compose run --rm dev pnpm test        # Vitest
 docker compose run --rm dev pnpm build       # static export to out/, then scripts/verify-export.mjs
 docker compose run --rm dev pnpm format      # Prettier write
 docker compose up dev                        # dev server, http://localhost:3300
-docker build --target export --output type=local,dest=out .   # full CI pipeline, then out/
+docker build --target export --output type=local,dest=out .   # the checks above, then out/
+python3 scripts/e2e/run.py out               # the browser checks on out/ (on the host: needs Chrome)
 ```
 
 **Docker networks:** every network in `compose.yaml` pins exactly one `/24` subnet (the default
@@ -33,6 +34,9 @@ home network and cut those devices off from the host. CI enforces the rule.
 Run all of `lint`, `typecheck`, `test`, and `build` before calling a change done. Node.js 26.13.0
 (`Dockerfile`, `.nvmrc`) and pnpm 12.16.1 (`Dockerfile`, `packageManager`) must stay in agreement;
 CI checks this.
+
+CI also runs the browser checks (`scripts/e2e/`, job `browser`) on every pull request; look at them
+before merging. A new one goes on the list in `scripts/e2e/run.py`, which stops when it is missing.
 
 ## Hard constraints
 
