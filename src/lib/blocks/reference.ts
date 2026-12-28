@@ -104,7 +104,7 @@ export const ALIKE: readonly {
   {
     question: 'Follow the line with one colour sensor, or between two?',
     answer:
-      '“follow the line with D on its left edge” keeps one sensor on one edge of the line. “follow the line between C and D” needs two colour sensors, one on each side of the line, about one and a half times its width apart; it keeps the line in the middle and drives straighter. Each has an “until” block that stops at a line across the way.',
+      '“follow the line with D on its left edge” keeps one sensor on one edge of the line. “follow the line between D and C” needs two colour sensors, one on each side of the line, about one and a half times its width apart; it keeps the line in the middle and drives straighter. Each has an “until” block that stops at a line across the way.',
     types: ['mp_follow_line', 'mp_follow_between'],
   },
   {
@@ -255,31 +255,31 @@ export const REFERENCE: readonly ReferenceCategory[] = [
       },
       {
         type: 'mp_follow_between',
-        words: 'follow the line between C and D for 300 mm',
+        words: 'follow the line between D and C for 300 mm',
         shape: 'step',
         what: `Follows the line for so many millimetres with two colour sensors, one on each side of it, then stops. The robot steers so that both sensors read the same, which keeps the line in the middle, between them, at ${FOLLOW_SPEED_DEFAULT_MM_S} mm/s (${LINE_NAMES.followSpeed} in Config; how hard it steers is ${LINE_NAMES.betweenGain}). The sensors work best about one and a half times the line’s width apart, measured centre to centre: 30 to 35 mm for a 20 mm line. The left port is the sensor on the robot’s left. The next block waits until the robot has stopped.`,
         when: 'To drive along a line straighter than with one sensor, when the robot has two colour sensors. Start with the line between the sensors.',
-        python: 'follow_between(colour_sensor_c, colour_sensor_d, 300)',
+        python: 'follow_between(colour_sensor_d, colour_sensor_c, 300)',
         alike:
           '“follow the line with … on its … edge” follows one edge of the line with one sensor; this block keeps the line between two sensors and drives straighter.',
       },
       {
         type: 'mp_follow_between_until',
-        words: 'follow the line between C and D until both see a crossing line',
+        words: 'follow the line between D and C until both see a crossing line',
         shape: 'step',
         what: `Follows the line with two colour sensors, one on each side of it, keeping the line in the middle, until both see a line together, such as a line across the way or a junction, then stops. If they find no crossing within ${LINE_SEARCH_DEFAULT_MM} mm (${LINE_NAMES.searchMm} in Config), the robot stops, beeps and says so in the Monitor.`,
         when: 'To follow a line up to a crossing line or a junction, and stop there. Then drive through it with “move … mm” before you follow on: following on into a junction where the lines split ahead takes one of the branches.',
-        python: 'follow_between_until(colour_sensor_c, colour_sensor_d)',
+        python: 'follow_between_until(colour_sensor_d, colour_sensor_c)',
         alike:
           '“follow the line with … on its … edge until … sees the line” follows one edge and stops when its second sensor sees a line; this block keeps the line between both sensors and stops when both see one.',
       },
       {
         type: 'mp_line_up',
-        words: 'line up on the line going forward with C on the left and D on the right',
+        words: 'line up on the line going forward with D on the left and C on the right',
         shape: 'step',
         what: `Drives to the line, forward or backward, with two colour sensors, one on each side of the robot. Each wheel moves towards the line’s edge under the sensor on its own side, slower as it gets near and back if it goes over, until both sensors are on the edge: the robot ends square to the line. Afterwards the robot counts its distance and its turns from here. If the sensors find no line within ${LINE_SEARCH_DEFAULT_MM} mm (${LINE_NAMES.searchMm} in Config), the robot stops, beeps and says so in the Monitor. The next block waits until the robot has lined up.`,
         when: 'To start again square to a line across the way, when drives and turns have added up their small errors. Drive close to the line first, roughly facing it, with “move … mm” or the Mats page’s Path tab. With the sensors 32 mm apart it ends within about 2.5° of square; further apart, squarer.',
-        python: 'line_up(colour_sensor_c, colour_sensor_d, 1)',
+        python: 'line_up(colour_sensor_d, colour_sensor_c, 1)',
         alike:
           '“move … until … sees the line” stops with one sensor on the line, at whatever angle the robot came; this block turns the robot square to the line with two.',
       },
@@ -400,8 +400,14 @@ export const REFERENCE: readonly ReferenceCategory[] = [
         type: 'mp_motor_position',
         words: 'motor A position (°)',
         shape: 'value',
-        what: 'How far the motor has turned, in degrees, since the program started or the last “set position”.',
-        when: 'To know where an arm is, or how far a wheel has rolled.',
+        // A SPIKE motor's position starts at its absolute position, its own 0 mark: `Motor()` has
+        // `reset_angle=True` by default
+        // (https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/common/pb_type_motor.c#L84),
+        // which resets the angle to the absolute position
+        // (https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/src/servo.c#L326).
+        // The simulation starts every motor at 0 (ADR 0010, "motor go to position", 4).
+        what: 'Where the motor is, in degrees from its 0: the place of the last “set position”. Until you set one, a SPIKE motor counts from the 0 mark on the motor itself, not from where it was when the program started.',
+        when: 'To know where an arm is, or how far a wheel has rolled. Set the position to 0 first, where you want 0 to be.',
         python: 'motor_a.angle()',
         alike: 'Advanced › Input “motor angle” reads the same.',
       },
@@ -486,8 +492,8 @@ export const REFERENCE: readonly ReferenceCategory[] = [
         type: 'mp_light_pixel',
         words: 'light column 3 row 3 at 100 %',
         shape: 'step',
-        what: 'Lights one of the 25 lights, as bright as you choose. Rows and columns count from 1 at the top left.',
-        when: 'To draw with single lights, for example a dot that moves.',
+        what: 'Lights one of the 25 lights, as bright as you choose. Column 1 is on the left, row 1 at the top. A variable or a sum can go in for a number. Outside 1 to 5 nothing lights; 2.7 counts as 3.',
+        when: 'To draw with single lights, for example a line that grows: “set dot to 1”, then in “repeat 5 times” put “light column dot row 3 at 100 %”, “wait 0.2 seconds” and “change dot by 1”.',
         python: 'hub.display.pixel(2, 2, 100)',
       },
       {
@@ -1106,6 +1112,71 @@ export const REFERENCE: readonly ReferenceCategory[] = [
         when: 'Anywhere a number or a text goes.',
         python: 'laps',
         colour: C.sharedVariables,
+      },
+    ],
+  },
+  {
+    name: 'Lists',
+    id: 'lists',
+    colour: C.lists,
+    about:
+      'A list is one name for many things, kept in order: a shopping list, the turns of a route, the places an arm was taught. The first thing is item 1. A list starts empty each time the program starts, and belongs to its tab. Press “Create list…” to name one, or drag a block out: it makes “my_list”.',
+    blocks: [
+      {
+        type: 'mp_list_add',
+        words: 'add 90 to my_list',
+        shape: 'step',
+        what: 'Puts a number, a text or a colour at the end of the list.',
+        when: 'To remember one more: the next turn of a route, or where an arm is now.',
+        python: 'list_add(my_list, 90)',
+      },
+      {
+        type: 'mp_list_each',
+        words: 'for each item in my_list …',
+        shape: 'wrap',
+        what: 'Runs the blocks inside once for each thing in the list, from the first to the last. The variable is that thing: use it in the blocks inside.',
+        when: 'To do the whole list: drive every turn, or go to every place the arm was taught.',
+        python: 'for item in list(my_list):\n    …',
+      },
+      {
+        type: 'mp_list_item',
+        words: 'item 1 of my_list',
+        shape: 'value',
+        what: 'The thing at this place. The first is item 1, the next is item 2. If there is no such item, the program says so and stops, with every motor.',
+        when: 'To use one thing out of the list, such as the third stop.',
+        python: 'list_item(my_list, 1)',
+      },
+      {
+        type: 'mp_list_count',
+        words: 'how many in my_list',
+        shape: 'value',
+        what: 'How many things the list has now. An empty list has 0.',
+        when: 'To show how many places are remembered, or to repeat until nothing is left.',
+        python: 'len(my_list)',
+      },
+      {
+        type: 'mp_list_take',
+        words: 'take out the first of my_list',
+        shape: 'value',
+        what: 'Gives the first thing, or the last, and takes it out of the list: the list is one shorter. If the list is empty, the program says so and stops, with every motor.',
+        when: 'First: a queue, the one who came first goes first. Last: going back, the last turn is undone first.',
+        python: 'list_take_first(my_list)',
+      },
+      {
+        type: 'mp_list_set',
+        words: 'set item 1 of my_list to 0',
+        shape: 'step',
+        what: 'Puts another thing at this place. The list stays as long as it was.',
+        when: 'To correct one thing: teach the second place again without losing the others.',
+        python: 'list_set(my_list, 1, 0)',
+      },
+      {
+        type: 'mp_list_clear',
+        words: 'clear my_list',
+        shape: 'step',
+        what: 'Takes everything out of the list, so it is empty.',
+        when: 'To start again, for example before teaching the arm a new dance.',
+        python: 'my_list.clear()',
       },
     ],
   },

@@ -87,6 +87,13 @@ Before opening a pull request, run the same steps as CI:
 pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test && pnpm build
 ```
 
+On the pull request CI also uses the built site in a browser, as a child would
+([scripts/e2e/](scripts/e2e/README.md)); to do the same, with Chrome and two Python packages:
+
+```sh
+python3 scripts/e2e/run.py out
+```
+
 Open the pull request against the `dev` branch, not `main`. A merge into `dev` goes to the dev
 site, https://dev.matpilot.pages.dev; `dev` is merged into `main` (matpilot.org) once the
 maintainer has tried it there ([ADR 0032](docs/adr/0032-cloudflare-pages.md) D6).

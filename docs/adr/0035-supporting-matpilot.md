@@ -33,6 +33,11 @@
   ➡️ Superseded for YouTube by D9 A, as above: the files are given out with the clips' projects,
   through GitHub Sponsors.
 
+- **Adverts on the videos (the maintainer, 2026-12-25).** matpilot.org stays free with no adverts
+  (D1 A). The clips are on YouTube, which may show adverts with them. A clip's description says
+  so in one short line that links to the full words, on For grown-ups
+  (`/docs/grown-ups#adverts-title`), so that nobody takes YouTube's adverts for MatPilot's.
+
 - Date: 2026-12-16
 - Builds on:
   - `CLAUDE.md`, hard constraints 1 to 3: no backend, a static export, no requests to other
@@ -250,7 +255,8 @@ D13 keeps the name to the least use.
     a project, in the level's own words. No code.
   - B. **A small, neutral note under the title**: "Early level: free for everyone in the Projects
     place from [free date]", and after that date, "This level is now in the Projects place".
-    Never the word "supporter", and no link. The file gains an optional date (file version 8,
+    Never the word "supporter", and no link. The file gains an optional date (file version 8;
+    ➡️ taken on 2026-12-23 by ADR 0022 D5's amendment, so the next free one when this is built,
     ADR 0023 D6), and the note its words in English and Thai.
   - C. **"Supporter level"**: "A level for MatPilot's supporters. Free for everyone from …".
     It talks about paying, inside a page a child plays, which D13 rules out.

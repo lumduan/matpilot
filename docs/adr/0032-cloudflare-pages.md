@@ -128,6 +128,13 @@ today. ➡️ As built (step 2): from `docker/security-headers.conf` itself, whi
 - the manifest's type. ➡️ Not set: Cloudflare's documentation does not say a `_headers` rule may
   set `Content-Type`, and Pages is expected to send the right type itself. The e2e checks on the
   first preview look at it.
+- ➡️ Since 2026-12-23, `Content-Type: text/plain; charset=utf-8` on the LDraw part files and
+  colours (`/vendor/ldraw/library/*`, `/vendor/ldraw/LDConfig.ldr`; `LDRAW_TEXT_PATHS` in
+  `headers.ts`). Pages does not know `.dat` and `.ldr` and sent them as
+  `application/octet-stream`, which Cloudflare does not compress. Its documentation now says that
+  "headers defined in the `_headers` file override what Cloudflare ordinarily sends", and on the
+  pull request's preview `45601.dat` came as text, 534 bytes for its 1,506. Every other
+  header is as before, `nosniff` among them; nginx sends the same type.
 
 The file is left out of the offline copy, since Pages never serves it. A unit test keeps `_headers` equal to the policy, and `scripts/verify-export.mjs` refuses a build
 without it. Pages serves `/learn` from `learn.html` as nginx's `try_files` does, and `404.html`
@@ -289,7 +296,9 @@ D16 for made levels ([ADR 0034](0034-links-to-our-own-videos.md)).
 - matpilot.org no longer depends on VM 103, its Docker, the home internet or its power. The
   review's H2 is closed by the switch.
 - Pages load faster away from home: Cloudflare keeps every file near the visitor and compresses
-  it, which also eases review items P1/P8 (264 LDraw files per level).
+  it, which also eases review items P1/P8 (264 LDraw files per level). ➡️ Not so for those files:
+  until 2026-12-23 they still went out uncompressed, one by one. Since then they are sent as text
+  (D3), and a Learn level reads its robot from one file ([ADR 0022](0022-learn-course.md) D5).
 - A merge goes live a minute or two after CI. A mistake is taken back in seconds. Every pull
   request can be tried on a phone first. ➡️ Since D6 (2026-12-17) a merge to `dev` goes to the
   dev site, and `main` goes live only on the maintainer's OK.

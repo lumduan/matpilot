@@ -1,5 +1,5 @@
 /**
- * Unit 3, Sensors and decisions (ADR 0022): the course robot's colour sensors (C on the left, D
+ * Unit 3, Sensors and decisions (ADR 0022): the course robot's colour sensors (D on the left, C
  * on the right, 24 mm ahead of the wheels, looking down). Drive until a colour, choose with
  * "if … else …", repeat until something is seen, fix a question that asks the wrong colour, and
  * read a decision before it runs. The two bonus levels, harder, choose among three colours and
@@ -71,8 +71,8 @@ const signs = (two: boolean) =>
   ]);
 
 /**
- * A red card on the right of the robot's way at `x`, centred under sensor D (y 434): only D
- * passes over it, 16 mm inside each of its edges; C (y 466) passes 16 mm above it.
+ * A red card on the right of the robot's way at `x`, centred under sensor C (y 434): only C
+ * passes over it, 16 mm inside each of its edges; D (y 466) passes 16 mm above it.
  */
 const rightCard = (x: number): Zone[] => [
   zone('card', 'red card', 'plain', 'red', x, 418, 60, 32),
@@ -94,7 +94,7 @@ const threeWaysGoals = (card: 'blue' | 'green' | 'yellow'): Goal[] => [
 /**
  * The street of left and right signs: from the start, a blue sign means "turn left here", a green
  * one "turn right here", and a red line "stop". Each sign is 60 mm square, centred on the way
- * sensor C (24 mm ahead of the wheels, 16 mm left) goes, so turning always takes C off it.
+ * sensor D (24 mm ahead of the wheels, 16 mm left) goes, so turning always takes D off it.
  */
 type Turns = 'left-right' | 'right-left' | 'left-right-right';
 const turnSigns = (way: Turns) => {
@@ -166,7 +166,7 @@ const levels: Level[] = [
     hints: [
       'Press Run, then look at both versions of the mat: the line moves.',
       'The “move … until … sees …” block drives until a sensor sees a colour.',
-      'Use “move forward until C sees red”.',
+      'Use “move forward until D sees red”.',
     ],
     solution: [moveUntil('RED')],
     blind: [move(380)],
@@ -195,8 +195,8 @@ const levels: Level[] = [
     best: 7,
     hints: [
       'First drive 250 mm, so the colour sensor is over the card.',
-      'Put “C sees blue?” into the “if” block. Under “do”: the way to the Blue house. Under “else”: the way to the Green house.',
-      'move 250 mm, then if C sees blue: turn left 90°, move 300 mm; else: turn right 90°, move 300 mm.',
+      'Put “D sees blue?” into the “if” block. Under “do”: the way to the Blue house. Under “else”: the way to the Green house.',
+      'move 250 mm, then if D sees blue: turn left 90°, move 300 mm; else: turn right 90°, move 300 mm.',
     ],
     solution: [move(250), ifElse(colourIs('BLUE'), [turn(-90), move(300)], [turn(90), move(300)])],
     blind: [move(250), turn(-90), move(300)],
@@ -225,8 +225,8 @@ const levels: Level[] = [
     best: 3,
     hints: [
       'The loop asks its question first, then does the blocks inside, again and again.',
-      'Inside the loop: one small step. The question: does C see yellow?',
-      'repeat until C sees yellow: move forward 20 mm.',
+      'Inside the loop: one small step. The question: does D see yellow?',
+      'repeat until D sees yellow: move forward 20 mm.',
     ],
     solution: [repeatUntil(colourIs('YELLOW'), [move(20)])],
     // Drives the near line's distance, then a loop that only looks: on the far line it turns
@@ -258,7 +258,7 @@ const levels: Level[] = [
     hints: [
       'Run it on both versions: with the green card it is right, with the blue card it is wrong.',
       'Read the question in the “if” block. Which colour does it ask about?',
-      'Change “C sees red?” to “C sees blue?”.',
+      'Change “D sees red?” to “D sees blue?”.',
     ],
     solution: [move(250), ifElse(colourIs('BLUE'), [turn(-90), move(300)], [turn(90), move(300)])],
     blind: [move(250), turn(-90), move(300)],
@@ -315,9 +315,9 @@ const levels: Level[] = [
     ],
     best: 3,
     hints: [
-      'Find the first line with “move until C sees red”.',
+      'Find the first line with “move until D sees red”.',
       'Then drive a little on, off the line, before you look for the second one.',
-      'move until C sees red, move forward 40 mm, move until C sees red.',
+      'move until D sees red, move forward 40 mm, move until D sees red.',
     ],
     solution: [moveUntil('RED'), move(40), moveUntil('RED')],
     blind: [move(526)],
@@ -350,9 +350,9 @@ const levels: Level[] = [
     ],
     best: 7,
     hints: [
-      'One small step at a time, and look before each step: “repeat until C sees red”.',
-      'Inside the loop: if C sees blue, turn left and drive a little on, off the sign; else take a small step.',
-      'repeat until C sees red: if C sees blue: turn left 90°, move forward 60 mm; else: move forward 20 mm.',
+      'One small step at a time, and look before each step: “repeat until D sees red”.',
+      'Inside the loop: if D sees blue, turn left and drive a little on, off the sign; else take a small step.',
+      'repeat until D sees red: if D sees blue: turn left 90°, move forward 60 mm; else: move forward 20 mm.',
     ],
     solution: [
       repeatUntil(colourIs('RED'), [ifElse(colourIs('BLUE'), [turn(-90), move(60)], [move(20)])]),
@@ -365,7 +365,7 @@ const levels: Level[] = [
     title: 'The right-hand sensor',
     kind: 'build',
     story:
-      'The robot has two colour sensors: C on its left and D on its right. A small red card lies on the street, on the robot’s right, so only D drives over it. Stop at the card, wherever it is.',
+      'The robot has two colour sensors: D on its left and C on its right. A small red card lies on the street, on the robot’s right, so only C drives over it. Stop at the card, wherever it is.',
     goal: 'Stop at the red card, with the sensor that drives over it.',
     label: 'Card near',
     scene: scene([depot(200, 450), ...rightCard(550)]),
@@ -382,11 +382,11 @@ const levels: Level[] = [
     ],
     best: 1,
     hints: [
-      '“move forward until C sees red” never stops here: C is on the robot’s left, and the card is on its right, so C never passes over it.',
-      'The move-until block lets you choose the sensor: tap C and choose D.',
-      'Use “move forward until D sees red”.',
+      '“move forward until D sees red” never stops here: D is on the robot’s left, and the card is on its right, so D never passes over it.',
+      'The move-until block lets you choose the sensor: tap D and choose C.',
+      'Use “move forward until C sees red”.',
     ],
-    solution: [moveUntil('RED', 'D')],
+    solution: [moveUntil('RED', 'C')],
     blind: [move(326)],
   },
   {
@@ -448,8 +448,8 @@ const levels: Level[] = [
     best: 10,
     hints: [
       'Start as in 3-2: move 250 mm, so the colour sensor is over the card.',
-      'If C sees blue: up to the Blue house. Else: another “if”. If C sees green: down to the Green house, else straight on to the Yellow house.',
-      'move 250 mm, then if C sees blue: turn left 90°, move 300 mm; else: (if C sees green: turn right 90°, move 300 mm; else: move 400 mm).',
+      'If D sees blue: up to the Blue house. Else: another “if”. If D sees green: down to the Green house, else straight on to the Yellow house.',
+      'move 250 mm, then if D sees blue: turn left 90°, move 300 mm; else: (if D sees green: turn right 90°, move 300 mm; else: move 400 mm).',
     ],
     solution: [
       move(250),
@@ -501,9 +501,9 @@ const levels: Level[] = [
     ],
     best: 11,
     hints: [
-      'Start from 3-7’s plan: repeat until C sees red, one small step at a time, and look before each step.',
-      'Inside the loop: if C sees blue, turn left; else, another “if”: if C sees green, turn right, else take a small step. After a turn, drive a little on, off the sign.',
-      'repeat until C sees red: if C sees blue: turn left 90°, move forward 60 mm; else: (if C sees green: turn right 90°, move forward 60 mm; else: move forward 20 mm).',
+      'Start from 3-7’s plan: repeat until D sees red, one small step at a time, and look before each step.',
+      'Inside the loop: if D sees blue, turn left; else, another “if”: if D sees green, turn right, else take a small step. After a turn, drive a little on, off the sign.',
+      'repeat until D sees red: if D sees blue: turn left 90°, move forward 60 mm; else: (if D sees green: turn right 90°, move forward 60 mm; else: move forward 20 mm).',
     ],
     solution: [
       repeatUntil(colourIs('RED'), [

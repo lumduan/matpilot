@@ -140,11 +140,42 @@ the build adds a real one).
       small text (2026-12-21)").
     - The check is unchanged: places that take turns are still marked, since the generator cannot
       tell taking turns from a clash.
+  - ➡️ **Note of 2026-12-26 (on a branch, waits for the maintainer): a motor that a place only
+    reads no longer counts.** The same bug as 2026-12-21's, for motors by port and set-up motors.
+    - Why: "motor A position" only asks the motor (`Motor.angle()`,
+      [`pb_type_motor.c#L491`](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/common/pb_type_motor.c#L491)),
+      and "set motor A speed" only sets the variable its next move starts with, so nothing can take
+      over. Yet "one place runs the motor until it stalls, the other watches how far it has gone"
+      was marked, and that is the natural way to write a second ending.
+    - Still marked: two places that command the same motor. Unchanged: what a place cut short stops
+      (D4), so the Python is the same.
 - **D4. "Until the first one finishes": what happens to the others.** _Recommended: their motors
   stop._
   - The firmware coasts a motor whose move was cancelled, but leaves running a motor that was only
     started (the third fact above). MatPilot stops the motors each place used when it is cut short, so the
     child sees one rule: what stops, stops.
+  - ➡️ **Note of 2026-12-23: a bug fix in which motors a place used, not a change of D4.** A place
+    cut short now also stops the motors that the blocks of your own it calls command.
+    - Why: step 15b counted only the place's own blocks, and said so ([below](#step-15b-as-built-2026-12-07)).
+      A place that calls a block of your own holding "start moving" got no stop, so the robot drove
+      on after the cut (a review's finding of 2026-12-22). On the mat, in the 2 seconds after the
+      cut: 390 mm before, 0 mm now, the same as with "start moving" in the place itself.
+    - Which: every block of your own the place calls, those they call in their turn, in any tab,
+      each looked at once, so one that calls itself is fine; inside a "when" block and inside
+      another block of your own alike. The drive base, motors by port and "set up" motors.
+    - Not more than that, since another place, a "when" block or the program may be using a motor:
+      a place still stops no motor that nothing in it uses, the place that finished stops nothing,
+      and a block of your own that only reads a motor or the robot (a position, "the robot is
+      stuck") or only sets a speed stops nothing.
+    - Unchanged: what the place's own blocks stop (one that only sets the movement speed still
+      stops the robot, D3's note of 2026-12-21), and D3's "in two places" note, which still counts
+      only the places' own blocks.
+    - Only such programs' Python changes: the stops are in the place's `except GeneratorExit:`, as
+      before, which the reader leaves out when it turns the Python back into blocks.
+    - Code: `movesOfCalls` in `src/lib/blocks/generator-context.ts` and `src/lib/blocks/tasks.ts`;
+      a program whose places need it is generated twice, since what a block of your own moves is
+      known once every tab is made. Tests: `src/lib/blocks/tasks-functions.test.ts`. On the hub:
+      [compatibility.md](../compatibility.md) check 83, open.
 - **D5. Which firmware.** _Recommended: v4.1.3, the baseline._ The generator writes
   `async def` and `await` itself and does not use v4.2's `maybe_async`, which is in a beta.
 - **D6. How it is checked before anyone uses it.** _Recommended: all of these._
@@ -235,9 +266,10 @@ the levels in the simulation:
   Advanced › Flow. Each place is a function `part_1`, `part_2`, … defined just before
   `await multitask(part_1(), part_2())`, with `race=True` for "until the first one finishes".
 - **D4 as built**: a place cut short catches `GeneratorExit`, stops the motors its own blocks used
-  (the drive base, motors by port, set-up motors), and ends. Motors used inside a block of your
-  own that the place calls are not counted; the program's `finally` still stops every motor when
-  it ends.
+  (the drive base, motors by port, set-up motors), and ends. ~~Motors used inside a block of your
+  own that the place calls are not counted;~~ the program's `finally` still stops every motor when
+  it ends. ➡️ Since 2026-12-23 those a called block of your own commands are stopped too
+  ([D4's note](#decisions)).
 - **D3 as built**: the same motor (or the drive base) in two places is a warning, not a problem:
   the block is marked, and the Blocks page lists it under "Good to know". The program runs.
   ➡️ Since 2026-12-21 a place that only sets the movement speed does not count as moving the

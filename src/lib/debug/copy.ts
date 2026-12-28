@@ -40,7 +40,7 @@ export function withoutDebugLines(code: string): string {
 }
 
 /** Whether `code` is (part of) a debug copy: what Run must never send (../pybricks/upload.ts). */
-export const hasDebugCode = (code: string): boolean => /(?<![\w.])_mp_dbg\b/.test(code);
+export const hasDebugCode = (code: string): boolean => /(?:^|[^\w.])_mp_dbg\b/.test(code);
 
 /** The letter a sensor's kind goes by in the devices line (./hub-module.ts, `_readings`). */
 const SENSOR_KIND = { ColorSensor: 'c', UltrasonicSensor: 'd', ForceSensor: 'f' } as const;
@@ -83,9 +83,9 @@ function otherMode(sensor: ProgramSensor, files: readonly { readonly code: strin
   const name = sensor.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const uses = new RegExp(
     sensor.kind === 'ColorSensor'
-      ? `(?<![\\w.])${name}\\.(?:ambient\\(|lights\\.|(?:color|hsv)\\([^)]*surface\\s*=\\s*False)`
+      ? `(?:^|[^\\w.])${name}\\.(?:ambient\\(|lights\\.|(?:color|hsv)\\([^)]*surface\\s*=\\s*False)`
       : sensor.kind === 'UltrasonicSensor'
-        ? `(?<![\\w.])${name}\\.(?:presence\\(|lights\\.)`
+        ? `(?:^|[^\\w.])${name}\\.(?:presence\\(|lights\\.)`
         : '(?!)',
   );
   return files.some((file) => uses.test(file.code));

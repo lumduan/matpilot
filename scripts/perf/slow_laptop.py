@@ -19,8 +19,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "docs-pictures"))
 import docs_pictures as dp  # noqa: E402
 
-BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3399"
-RATES = [float(r) for r in sys.argv[2:]] or [1, 4, 6]
+BASE = "http://127.0.0.1:3399"
+RATES = [1, 4, 6]
 T = dp.by_testid
 
 # Each page, and what says it is usable.
@@ -139,4 +139,6 @@ def main():
 
 
 if __name__ == "__main__":
+    BASE = sys.argv[1] if len(sys.argv) > 1 else BASE
+    RATES = [float(r) for r in sys.argv[2:]] or RATES
     main()

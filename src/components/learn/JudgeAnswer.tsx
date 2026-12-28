@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { ReadAloud } from '@/components/ReadAloud';
 import { useWords } from '@/hooks/useLocale';
 import type { Judging } from '@/hooks/useJudgement';
 import type { WordKey } from '@/lib/i18n/words';
@@ -191,9 +192,22 @@ export function JudgeResult({
       data-judged={outcome}
       role="status"
     >
-      <p className="learn-result-title">
-        {words(title)} {passed && <Stars count={stars} label="run" />}
-      </p>
+      <div className="learn-result-head read-aloud-beside">
+        <p className="learn-result-title">
+          {words(title)} {passed && <Stars count={stars} label="run" />}
+        </p>
+        <ReadAloud
+          id="result"
+          texts={[
+            words(title),
+            words(text),
+            ...goals.map((goal) => `${goal.ok ? '✓' : '✗'} ${goal.words}`),
+            ...(todo ? [words(todo)] : []),
+            ...(passed ? [`${words('judge.why')} ${ai.why}`] : []),
+          ]}
+          label={words('read.result')}
+        />
+      </div>
       <p>{words(text)}</p>
       <ul className="learn-judge-goals">
         {goals.map((goal) => (

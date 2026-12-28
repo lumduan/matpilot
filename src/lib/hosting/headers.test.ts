@@ -6,6 +6,8 @@ import {
   DEV_SITE_HOST,
   HEADERS_FILE,
   headersProblems,
+  LDRAW_TEXT_PATHS,
+  LDRAW_TEXT_TYPE,
   nginxHeaders,
   PAGES_CACHE,
   pagesHeaders,
@@ -78,6 +80,25 @@ describe('the headers Cloudflare Pages sends (ADR 0032 D3)', () => {
     // The lesson clips (ADR 0030) keep their names when a clip is made again: asked about each time,
     // as nginx's location /lessons/ sends them.
     expect(headersFor('/lessons/u01-moves.mp4').get('Cache-Control')).toBe(PAGES_CACHE);
+  });
+
+  it('sends the LDraw part files as text, so they go out compressed, with every other header', () => {
+    for (const path of ['/vendor/ldraw/library/p/stud.dat', '/vendor/ldraw/LDConfig.ldr']) {
+      const got = headersFor(path);
+      expect(got.get('Content-Type')).toBe('text/plain; charset=utf-8');
+      expect(got.get('X-Content-Type-Options')).toBe('nosniff');
+      expect(got.get('Cache-Control')).toBe(PAGES_CACHE);
+      for (const [name, value] of nginxHeaders(security)) expect(got.get(name)).toBe(value);
+    }
+    // Every other file's type is the host's own: the robots' models stay downloads.
+    for (const path of ['/', '/vendor/learn/claw-bot.ldr', '/vendor/ldraw/shapes.json']) {
+      expect(headersFor(path).has('Content-Type')).toBe(false);
+    }
+    // nginx sends the same type for the same files.
+    const place = /location ~ (\S+) \{[^}]*types \{ \}\s*default_type "([^"]+)";/.exec(nginx);
+    expect(place?.[2]).toBe(LDRAW_TEXT_TYPE);
+    for (const path of LDRAW_TEXT_PATHS) expect(path).toMatch(new RegExp(place![1]!));
+    expect('/vendor/learn/claw-bot.ldr').not.toMatch(new RegExp(place![1]!));
   });
 
   it('keeps to Pages’ limits', () => {

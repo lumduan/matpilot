@@ -98,16 +98,24 @@ export default function LearnDocs() {
           Everything stays in this browser, and a browser can lose it: a private window forgets it
           when it closes, and a computer that clears its browsing data clears it too.{' '}
           <strong>Back up everything</strong> saves one file with the learners’ stars and programs,
-          your own levels, and the robots, mats and paths made on the other pages. With more than
-          one learner, it asks whether the file is for the one pressed or for everyone.{' '}
-          <strong>Restore from a backup</strong> opens such a file, here or on another computer: it
-          says what the file holds first, then adds what is missing. A learner with the same name
-          keeps the better of each level, and nothing here is deleted.
+          your own levels, the robots, mats and paths made on the other pages, and the programs on
+          the Blocks page and the Program &amp; Monitor page. Settings are not in it, nor your
+          GitHub token or AI key. With more than one learner, it asks whether the file is for the
+          one pressed or for everyone. <strong>Restore from a backup</strong> opens such a file,
+          here or on another computer: it says what the file holds first, then adds what is missing.
+          A learner with the same name keeps the better of each level, and nothing here is deleted.
+          If the Blocks page already has a program of yours, the one in the backup does not replace
+          it: <strong>Open it on the Blocks page</strong> asks there first, and{' '}
+          <strong>Save it as a file</strong> keeps it for later.
         </p>
         <p>
           If the browser will not keep your work, a notice at the bottom of the page says so and
           what to do: save your work as a file, or open MatPilot in a normal window instead of a
           private one.
+        </p>
+        <p>
+          On a phone the buttons for these files are under one line,{' '}
+          <strong>Keep my work as a file</strong>: press it to open them.
         </p>
       </section>
 
@@ -149,6 +157,11 @@ export default function LearnDocs() {
         />
         <ul className="doc-notes">
           <li>
+            <strong>On a phone</strong>, or a tablet held upright, the goal, the robot, Run and the
+            blocks come first, one under the other. The rest is below the blocks: Python, the views,
+            Watch again, the hints, Watch how to pass and Set it up for real.
+          </li>
+          <li>
             <strong>
               <Icon name="eye" /> Watch how to pass
             </strong>
@@ -180,6 +193,10 @@ export default function LearnDocs() {
           </li>
           <li>
             <strong>Hints</strong> come one at a time. The last one nearly gives the answer.
+          </li>
+          <li>
+            <strong>Ask your own AI</strong> writes a question about the level for you to copy into
+            an AI app you choose. MatPilot sends nothing itself.
           </li>
           <li>
             <strong>Undo and Redo</strong>, the round arrows at the bottom of your blocks, take back
@@ -384,7 +401,7 @@ export default function LearnDocs() {
           MatPilot’s videos: a real technology explained, a few levels to program a small version of
           it in 3D, and then the real robot. Project 1,{' '}
           <Link href="/learn/projects/lane-keeping">Staying in the lane</Link>, keeps the claw robot
-          on a line the way a car keeps its lane: colour sensor C watches the line’s edge, and the
+          on a line the way a car keeps its lane: colour sensor D watches the line’s edge, and the
           robot steers by how far off it is, times a number you choose, the gain. Project 2,{' '}
           <Link href="/learn/projects/adaptive-cruise">Don’t hit the car ahead</Link>, keeps a gap
           to the car ahead the way a car’s adaptive cruise control does: with the distance sensor on
@@ -404,11 +421,20 @@ export default function LearnDocs() {
           crossing with a building on every corner, where neither robot can see the other: robot B,
           a bus on the screen, and your robot say “crossing” and “clear” to each other with unit
           15’s messages, obey one rule about who goes first, and settle a tie, when both say it at
-          the same moment.
+          the same moment. Project 6,{' '}
+          <Link href="/learn/projects/robot-vacuum">The robot vacuum</Link>, cleans a floor of tiles
+          with a touch sensor on the robot’s front for a bumper (one more build step): by chance,
+          turning somewhere new at every bump, then row by row, and then with both, because there is
+          a sofa in the way. The dust goes as the robot drives over it, and a count under the view
+          says how many tiles are clean. Project 7,{' '}
+          <Link href="/learn/projects/two-minutes">Two minutes</Link>, gives the robot several jobs
+          and one clock, as in a robot contest: each job is a block of its own, the nearest job
+          first turns out too slow, the robot looks at the timer before its last job, and three of
+          24 orders fit in 38 seconds.
         </p>
         <Shot
           name="learn-projects"
-          alt="The Projects part of the Learn page: project 1, Staying in the lane, project 2, Don’t hit the car ahead, project 3, Where am I?, project 4, Warehouse robots, and project 5, Robots that talk, each with its five levels as pictures, how many are passed, its own Start, and About this project."
+          alt="The Projects part of the Learn page: project 1, Staying in the lane, project 2, Don’t hit the car ahead, project 3, Where am I?, project 4, Warehouse robots, project 5, Robots that talk, project 6, The robot vacuum, and project 7, Two minutes, each with its five levels as pictures, how many are passed, its own Start, and About this project."
           marks={[
             {
               at: 'project',
@@ -447,11 +473,14 @@ export default function LearnDocs() {
           <li>
             <strong>The real robot:</strong> the last level of a project is a guide for the real
             robot. In projects 1 and 2, the real robot’s best gain is not the screen’s: try a few.
-            In project 3, measure how far off your own robot is after 2 metres, then put it right
+            In project 3, measure how far off your own robot is after 1 metre, then put it right
             with a line of tape. In project 4, set out an aisle with tape and boxes, and see where
             your robot puts the shelf with its floor code and without it. In project 5 you play
             robot B: a red paper card under your robot’s colour sensor means “robot B is crossing”,
-            and a green one slid on top means “clear”.
+            and a green one slid on top means “clear”. In project 6, tape a pen to the robot’s back
+            and let it draw where it has been, once by chance and once row by row. In project 7, set
+            out the room with paper, time three orders with a stopwatch, and see which one works
+            most often.
           </li>
         </ul>
       </section>
@@ -586,7 +615,7 @@ export default function LearnDocs() {
         <p>
           The levels use MatPilot’s example claw robot: two large motors on 56 mm wheels (left wheel
           on port B, right wheel on A), a medium motor for the claw on E, and two colour sensors
-          looking down on C (left) and D (right). You can build it from its building guide: print{' '}
+          looking down on D (left) and C (right). You can build it from its building guide: print{' '}
           <a href="/vendor/learn/claw-bot-build-guide.pdf" target="_blank" rel="noopener">
             claw-bot-build-guide.pdf
           </a>{' '}

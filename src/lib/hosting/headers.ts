@@ -4,7 +4,8 @@
  * (docker/security-headers.conf, which src/lib/csp.test.ts keeps equal to ../csp.ts), and
  * docker/nginx.conf's Cache-Control rules. Pages adds the headers of every rule a path matches,
  * joining a repeated one with a comma, so the rule for Next's hashed files first takes off the
- * pages' `no-cache` (`! Cache-Control`). Pages never serves the file itself.
+ * pages' `no-cache` (`! Cache-Control`). The LDraw part files also get their type here
+ * (`LDRAW_TEXT_PATHS`). Pages never serves the file itself.
  *
  * Imports nothing: scripts/pages-headers.mjs and scripts/verify-export.mjs run it after
  * `next build`.
@@ -18,6 +19,19 @@ export const PAGES_CACHE = 'no-cache';
 
 /** Cache-Control for Next's hashed files, as nginx's `location /_next/static/` sends it. */
 export const STATIC_CACHE = 'public, max-age=31536000, immutable';
+
+/**
+ * The LDraw library's part files and colours (docs/adr/0017-lego-part-builder.md), which are plain
+ * text, with their type. By their names (.dat, .ldr) a host takes them for unknown bytes and sends
+ * them as application/octet-stream, which Cloudflare does not compress; text/plain it does, to about a
+ * quarter ("Headers defined in the _headers file override what Cloudflare ordinarily sends",
+ * developers.cloudflare.com/pages/configuration/headers; the types it compresses:
+ * developers.cloudflare.com/speed/optimization/content/compression; both read 2026-12-23). nginx's
+ * location for them sends the same type. The robots' own models (/vendor/learn/*.ldr) keep
+ * theirs: a link on level 0-2 downloads one, and as text it would open in the tab instead.
+ */
+export const LDRAW_TEXT_PATHS = ['/vendor/ldraw/library/*', '/vendor/ldraw/LDConfig.ldr'] as const;
+export const LDRAW_TEXT_TYPE = 'text/plain; charset=utf-8';
 
 /**
  * The dev site's own address (ADR 0032 D6): a custom domain on the `dev` branch's alias, which the
@@ -61,6 +75,7 @@ export function pagesHeaders(securityConf: string): string {
     '  ! Cache-Control',
     `  Cache-Control: ${STATIC_CACHE}`,
     '',
+    ...LDRAW_TEXT_PATHS.flatMap((path) => [path, `  Content-Type: ${LDRAW_TEXT_TYPE}`, '']),
     `https://${DEV_SITE_HOST}/*`,
     '  X-Robots-Tag: noindex',
     '',

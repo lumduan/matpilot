@@ -1,5 +1,6 @@
 'use client';
 
+import { phrase, type Phrase } from '@/lib/i18n/phrase';
 import { useEffect, useState } from 'react';
 import { BOX_TABLE_URL, readBoxTable, type BoxTable } from '@/lib/ldraw/parts';
 
@@ -11,7 +12,7 @@ import { BOX_TABLE_URL, readBoxTable, type BoxTable } from '@/lib/ldraw/parts';
 export type BoxTableState =
   | { readonly status: 'loading' }
   | { readonly status: 'ready'; readonly table: BoxTable }
-  | { readonly status: 'error'; readonly message: string };
+  | { readonly status: 'error'; readonly said: Phrase };
 
 let loaded: Promise<BoxTable> | null = null;
 
@@ -34,9 +35,11 @@ export function loadBoxTable(): Promise<BoxTable> {
   return loaded;
 }
 
-export function useLdrawBoxes(): BoxTableState {
+/** The parts' sizes on the page, loading or loaded; never asked for while `wanted` is false. */
+export function useLdrawBoxes(wanted = true): BoxTableState {
   const [state, setState] = useState<BoxTableState>({ status: 'loading' });
   useEffect(() => {
+    if (!wanted) return;
     let live = true;
     loadBoxTable().then(
       (table) => live && setState({ status: 'ready', table }),
@@ -44,12 +47,14 @@ export function useLdrawBoxes(): BoxTableState {
         live &&
         setState({
           status: 'error',
-          message: `MatPilot could not load the LEGO® parts’ sizes (${error instanceof Error ? error.message : 'unknown error'}). Reload the page and try again.`,
+          said: phrase('model.error.sizes', {
+            why: error instanceof Error ? error.message : 'unknown error',
+          }),
         }),
     );
     return () => {
       live = false;
     };
-  }, []);
+  }, [wanted]);
   return state;
 }

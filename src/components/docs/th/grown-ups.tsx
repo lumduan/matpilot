@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/grown-ups/page.tsx 79ca1559bebd
+// from: src/app/(site)/docs/grown-ups/page.tsx 9643df9ba6b3
 
 import Link from 'next/link';
 import { PROJECT_NAME } from '@/lib/project';
@@ -39,12 +39,30 @@ export default function GrownUpsDocsTh() {
         <p>
           ชื่ออาจติดไปกับไฟล์ได้ ชื่อที่คุณใส่สำหรับการบันทึกบน GitHub จะติดไปกับการบันทึกทุกครั้ง (ดูด้านล่าง)
           หุ่นยนต์ที่สร้างจากโมเดล LEGO® จะเก็บไฟล์โมเดลไว้ด้วย และโมเดลที่บันทึกจาก BrickLink Studio
-          อาจมีชื่อคนต่อในบรรทัด “Author”: ไฟล์ของหุ่นและการบันทึกบน GitHub จะมีชื่อนั้นติดไปด้วย
+          อาจมีชื่อคนต่อในบรรทัด “Author”: ไฟล์ของหุ่นและการบันทึกบน GitHub จะมีชื่อนั้นติดไปด้วย ลิงก์จากปุ่ม{' '}
+          <strong>แชร์</strong> ในหน้าบล็อกมีโปรแกรมอยู่ในตัว พร้อมชื่อโปรแกรมและชื่อหุ่น (ไม่รวมโมเดล LEGO){' '}
+          {PROJECT_NAME} ไม่ส่งลิงก์ไปที่ไหนเลย และใครที่คุณให้ลิงก์ไปก็ดูโปรแกรมได้
         </p>
         <p>
           ที่ matpilot.org ไฟล์ของเว็บส่งผ่าน Cloudflare ซึ่งเหมือนผู้ให้บริการเว็บทุกเจ้า คือจะเห็นที่อยู่ IP
           ของอุปกรณ์ตอนดาวน์โหลดหน้าเว็บ {PROJECT_NAME} ไม่ได้ใส่ระบบวิเคราะห์หรือติดตามผู้ใช้ใด ๆ
         </p>
+        <p>
+          ถ้าต้องการให้ผู้ปกครองหรือโรงเรียนดู หน้า<Link href="/docs/privacy">ความเป็นส่วนตัว</Link>{' '}
+          รวมทั้งหมดนี้ไว้ในหน้าเดียว พร้อมวิธีลบ
+        </p>
+      </section>
+
+      <section className="doc-section" aria-labelledby="adverts-title">
+        <h2 id="adverts-title">ใช้ฟรี และไม่มีโฆษณา</h2>
+        <p>{PROJECT_NAME} ใช้ฟรีทั้งหมด ทุกหน้า ทุกด่าน และทุกเครื่องมือ ไม่ต้องมีบัญชีผู้ใช้ และเว็บนี้ไม่มีโฆษณา</p>
+        <ul className="doc-notes">
+          <li>
+            วิดีโอของเราอยู่บน YouTube และ YouTube อาจแสดงโฆษณากับวิดีโอเหล่านั้น YouTube เป็นผู้เลือกโฆษณา ไม่ใช่{' '}
+            {PROJECT_NAME}
+          </li>
+          <li>ถ้าวันหนึ่งวิดีโอมีรายได้ เราจะนำไปทำวิดีโอต่อ</li>
+        </ul>
       </section>
 
       <section className="doc-section" aria-labelledby="github-title">

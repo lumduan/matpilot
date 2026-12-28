@@ -119,6 +119,12 @@ def ports(page):
 def fresh(page, robots=None, tabs=None, meta=None, locale="en", thai_blocks=False):
     """Opens /blocks with only what is given kept in this browser (`thai_blocks`: the blocks shown
     in Thai, the "แปลเป็นไทย" choice)."""
+    # The page asks before it is left while a program runs on the hub (useHubRunner's beforeunload),
+    # and nobody answers that question here: stop the program of the step before first.
+    stop = dp.by_text("button", "Stop")
+    if page.eval(f"!!{stop}"):
+        page.click(stop)
+        page.until(f"!{stop}", timeout=20)
     # A page of the site without the block editor: on /blocks the program left by the step before
     # could be saved again after the clear below, and open instead of `tabs`.
     page.go(f"{BASE}/docs")
@@ -241,7 +247,7 @@ def run_question(page):
     check("its Python drives on B and A", "LEFT_WHEEL_PORT = Port.B" in py)
     page.until(f"!!{dp.by_text('button', 'Stop')}", timeout=20)
     page.click(dp.by_text("button", "Stop"))
-    page.until(f"!!{dp.by_testid('run')} && !{dp.by_testid('run')}.disabled", timeout=20)
+    page.until(f"!!{dp.by_testid('run')} && !{dp.by_testid('run')}.disabled && {dp.by_testid('run')}.ariaDisabled !== 'true'", timeout=20)
     # No robot, chosen in the question: sent as it is, and not asked again for this program.
     choose(page, "")
     before = page.eval(SENT)
@@ -252,7 +258,7 @@ def run_question(page):
     check("No robot sends the program as it is", page.eval(f"{PICKER}.value") == "")
     page.until(f"!!{dp.by_text('button', 'Stop')}", timeout=20)
     page.click(dp.by_text("button", "Stop"))
-    page.until(f"!!{dp.by_testid('run')} && !{dp.by_testid('run')}.disabled", timeout=20)
+    page.until(f"!!{dp.by_testid('run')} && !{dp.by_testid('run')}.disabled && {dp.by_testid('run')}.ariaDisabled !== 'true'", timeout=20)
     before = page.eval(SENT)
     page.click(dp.by_testid("run"))
     page.wait(1.5)
@@ -443,12 +449,12 @@ def sensor_ports(page):
     shot(page, "en-desktop-sensors-no-robot")
     search(page, "line up")
     pair = fields(add_from_flyout(page, "^line up on the line"), "LEFT_PORT", "RIGHT_PORT")
-    check("No robot: “line up on the line” takes C left and D right, as before", pair == ["C", "D"], json.dumps(pair))
+    check("No robot: “line up on the line” takes D left and C right, each on its own side of the hub", pair == ["D", "C"], json.dumps(pair))
 
 
 # The Learn course's claw robot, as the Robots page's example: wheels B (left) and A, the claw E,
-# colour C (left) and D (right), the parking sensor F (a distance sensor at its back).
-COURSE = robot("r-course", "Claw robot", "B", "A", motors=[("E", "claw")], sensors=[("C", 16), ("D", -16)])
+# colour D (left) and C (right), the parking sensor F (a distance sensor at its back).
+COURSE = robot("r-course", "Claw robot", "B", "A", motors=[("E", "claw")], sensors=[("D", 16), ("C", -16)])
 COURSE["sensors"].append({"type": "distance", "port": "F", "xMm": -90, "yMm": 0, "facing": "backward"})
 # A program for Robot 1: the claw on D, a colour block on F (its left sensor), "line up" F and E.
 CLAW_TABS = [{"name": "main", "workspace": {"blocks": {"languageVersion": 0, "blocks": [
@@ -486,18 +492,18 @@ def move_ports(page):
     blocks, code = sorted(json.dumps(b) for b in page.eval(SAVED_BLOCKS)), python(page)
     choose(page, "r-course")
     offer = page.eval(f"(() => {{ const m = {MOVE}; return m && {{ moves: m.dataset.moves, text: m.textContent }}; }})()")
-    check("move: choosing the course's claw robot offers to move the claw D → E, colour F → C and E → D",
-          offer and offer["moves"] == "DE ED FC" and "Move these blocks to Claw robot’s ports?" in offer["text"]
-          and "F → C" in offer["text"], json.dumps(offer))
+    check("move: choosing the course's claw robot offers to move the claw D → E, colour F → D and E → C",
+          offer and offer["moves"] == "DE EC FD" and "Move these blocks to Claw robot’s ports?" in offer["text"]
+          and "F → D" in offer["text"], json.dumps(offer))
     check("move: choosing the robot changed no block, and the blocks' ports in the Python are the same",
           sorted(json.dumps(b) for b in page.eval(SAVED_BLOCKS)) == blocks
           and [line for line in python(page).splitlines() if "_PORT = Port." in line and "WHEEL" not in line]
           == [line for line in code.splitlines() if "_PORT = Port." in line and "WHEEL" not in line])
     shot(page, "a-en-desktop-move-offer")
     page.click(dp.by_testid("robot-move-yes"))
-    moved = ports_become(page, ["E", "C", "C", "D"])
-    check("move: Move puts the claw on E, the colour block on C and “line up” on C and D",
-          moved == ["E", "C", "C", "D"], json.dumps(moved))
+    moved = ports_become(page, ["E", "D", "D", "C"])
+    check("move: Move puts the claw on E, the colour block on D and “line up” on D and C",
+          moved == ["E", "D", "D", "C"], json.dumps(moved))
     notice = page.eval(f"{dp.by_testid('opened-notice')}?.textContent ?? ''")
     check("move: the offer goes, and a notice says 3 blocks moved, with Undo",
           not page.eval(f"!!{MOVE}") and "Moved 3 blocks to the ports of the robot “Claw robot”" in notice, notice)
@@ -542,8 +548,8 @@ def move_ports(page):
                 page.wait(0.3)
             shot(page, f"a-{locale}-{where}-move-offer")
             page.click(dp.by_testid("robot-move-yes"))
-            moved = ports_become(page, ["E", "C", "C", "D"])
-            check(f"move, {locale}, {where}: Move moves them", moved == ["E", "C", "C", "D"], json.dumps(moved))
+            moved = ports_become(page, ["E", "D", "D", "C"])
+            check(f"move, {locale}, {where}: Move moves them", moved == ["E", "D", "D", "C"], json.dumps(moved))
             shot(page, f"a-{locale}-{where}-moved")
     size(page, dp.WIDTH, dp.HEIGHT)
 

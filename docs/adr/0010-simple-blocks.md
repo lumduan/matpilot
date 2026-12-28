@@ -240,3 +240,63 @@ they knocked it away.
    ([servo.c#L326](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/src/servo.c#L326)).
    So "set motor … position to 0" first says where 0 is; the Learn level teaches it. The
    simulation starts every motor at 0, so there it makes no difference.
+
+## Amendment (Proposed, 2026-12-26): "light column … row …" takes numbers
+
+Until now the column and the row of "light column [3] row [3] at (100) %" were two lists, so a
+program could not work out which light to light: a dot that runs, a bar that grows with a sensor
+or a picture read from the floor square by square needed one "if" for each of the 25 lights.
+
+1. **Column and row are inputs**, as the brightness already was. The words stay, and so do the
+   numbers: 1 to 5, column 1 on the left, row 1 at the top. A variable, a sum or a sensor's value
+   goes in either.
+2. **What sits in them is still a list of 1 to 5** (the shadow block `mp_light_place`), not a number
+   to type. On a phone Blockly asks for a typed number in the browser's own dialog, with the
+   keyboard over the blocks; the list is two taps, shows which numbers there are, and is what the
+   block had. A value block dropped on it takes its place, and the list comes back when the value
+   is taken out.
+3. **Outside 1 to 5 nothing lights, and the program goes on.** That is what Pybricks says of
+   `pixel()` too ("nothing will happen",
+   [light_matrix.c#L185-L210](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/src/light/light_matrix.c#L185-L210)),
+   but it keeps only the last 8 bits of the number
+   ([light_matrix.h#L48](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/lib/pbio/include/pbio/light_matrix.h#L48)),
+   so column 257, a distance in millimetres say, would light column 1. The block checks the
+   number itself.
+4. **A fraction is rounded** as the "round" block rounds it: 2.7 is 3, and a half goes to the even
+   number (2.5 is 2, 3.5 is 4:
+   [modbuiltins.c#L461-L511](https://github.com/pybricks/micropython/blob/740cbf265cda4d404fef11848e3bdf32fcd24420/py/modbuiltins.c#L461-L511)).
+   `pixel()` alone cuts it towards 0
+   ([pb_obj_helper.c#L18-L24](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/util_mp/pb_obj_helper.c#L18-L24)),
+   so 2.7 would be 2, and 0.5 would light column 1.
+5. **The Python of two plain numbers does not change:** `hub.display.pixel(2, 2, 100)`. Anything
+   else calls a helper that the program defines, `light_at(column, row, brightness)`, a reserved
+   name, with the numbers as the block shows them:
+
+       def light_at(column, row, brightness):
+           # Column 1 is on the left, row 1 at the top. Outside 1 to 5, nothing lights.
+           column = round(column)
+           row = round(row)
+           if 1 <= column <= 5 and 1 <= row <= 5:
+               hub.display.pixel(row - 1, column - 1, brightness)
+
+6. **The Python editor reads both forms back** (ADR 0014). `hub.display.pixel(…)` with a variable in
+   its row or column is not turned into the block: it counts from 0, takes the row first and cuts
+   a fraction, so the block would do something else. The message says to write `light_at(…)`.
+7. **Saved programs** open with the same numbers in the same places and make the same Python
+   (`src/lib/blocks/upgrade.ts`). A program saved with the new block cannot be opened by a copy of
+   the site from before it, as with every new block.
+8. **The simulation does what the hub does** with a number `pixel()` is given, and names the light
+   in the block's own words in a run's list of what the hub did: "light column 3 row 1 at 100 %".
+
+Rejected:
+
+- **A number to type** in the block, as in most number blocks: the keyboard dialog on a phone, and
+  nothing on the block says which numbers there are.
+- **`hub.display.pixel(round(row) - 1, round(column) - 1, …)` without a helper:** shorter, but 257
+  lights column 1, and the line is hard to read for a child who opens the Python.
+- **The nearest light for a number outside** (6 counts as 5): a snake or a bar that has gone too
+  far would light a wrong light, and a program could not run a dot off the edge.
+- **An error for a number outside:** the program would stop with a motor's work half done, for a
+  light.
+- **A second block beside this one:** two blocks with the same words, and a child would have to
+  know which of them takes a variable.

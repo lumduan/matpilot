@@ -2,9 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   holdWords,
   LOCALE_BOOT_SCRIPT,
+  pageStarted,
   resetFirstPaint,
   showWords,
+  wordsFile,
   WORDS_WAIT_ATTRIBUTE,
+  WORDS_WAIT_MORE_MS,
   WORDS_WAIT_MS,
 } from './first-paint';
 import { chooseLocale, LOCALE_STORAGE_KEY } from './locales';
@@ -18,6 +21,7 @@ function fakeRoot(lang = 'en') {
     setAttribute: (name: string, value: string) => void attributes.set(name, value),
     removeAttribute: (name: string) => void attributes.delete(name),
     hasAttribute: (name: string) => attributes.has(name),
+    getAttribute: (name: string) => attributes.get(name) ?? null,
   };
 }
 
@@ -28,7 +32,11 @@ interface Device {
 }
 
 /** The head script run as the browser runs it, on a pretend device; what it did to `<html>`. */
-function boot({ saved = null, timeZone = 'UTC', languages = ['en-US'] }: Device) {
+function boot(
+  { saved = null, timeZone = 'UTC', languages = ['en-US'] }: Device,
+  script = LOCALE_BOOT_SCRIPT,
+) {
+  const links: Record<string, string>[] = [];
   const root = fakeRoot();
   const timers: { run: () => void; ms: number }[] = [];
   vi.stubGlobal('window', {
@@ -49,10 +57,14 @@ function boot({ saved = null, timeZone = 'UTC', languages = ['en-US'] }: Device)
     },
     setTimeout: (run: () => void, ms: number) => timers.push({ run, ms }),
   });
-  vi.stubGlobal('document', { documentElement: root });
+  vi.stubGlobal('document', {
+    documentElement: root,
+    createElement: () => ({}),
+    head: { appendChild: (link: Record<string, string>) => links.push(link) },
+  });
   // The script is the string the root layout puts in <head>: run it, as the browser does.
-  new Function(LOCALE_BOOT_SCRIPT)();
-  return { root, timers };
+  new Function(script)();
+  return { root, timers, links };
 }
 
 describe('the head script that decides the language before the page is drawn', () => {
@@ -91,12 +103,45 @@ describe('the head script that decides the language before the page is drawn', (
     },
   );
 
-  it('shows the words after 3 s whatever happens', () => {
+  it('shows the words after 3 s when the page has not started', () => {
     const { root, timers } = boot({ timeZone: 'Asia/Bangkok' });
     expect(WORDS_WAIT_MS).toBe(3000);
     expect(root.hasAttribute(WORDS_WAIT_ATTRIBUTE)).toBe(true);
     timers[0]!.run();
     expect(root.hasAttribute(WORDS_WAIT_ATTRIBUTE)).toBe(false);
+    expect(timers).toHaveLength(1);
+  });
+
+  it('gives a page that has started 3 s more for its words, and no longer', () => {
+    const { root, timers } = boot({ timeZone: 'Asia/Bangkok' });
+    pageStarted();
+    timers[0]!.run();
+    expect(root.hasAttribute(WORDS_WAIT_ATTRIBUTE)).toBe(true);
+    expect(timers.map((timer) => timer.ms)).toEqual([WORDS_WAIT_MS, WORDS_WAIT_MORE_MS]);
+    timers[1]!.run();
+    expect(root.hasAttribute(WORDS_WAIT_ATTRIBUTE)).toBe(false);
+  });
+
+  it('hides nothing for a page that starts after its words were shown, nor for English', () => {
+    const late = boot({ timeZone: 'Asia/Bangkok' });
+    late.timers[0]!.run();
+    pageStarted();
+    expect(late.root.hasAttribute(WORDS_WAIT_ATTRIBUTE)).toBe(false);
+    const english = boot({});
+    pageStarted();
+    expect(english.root.hasAttribute(WORDS_WAIT_ATTRIBUTE)).toBe(false);
+  });
+
+  it('asks at once for the words of the language, once the build has named their file', () => {
+    const file = '/_next/static/chunks/words.js';
+    expect(LOCALE_BOOT_SCRIPT).toContain(wordsFile('th'));
+    const built = LOCALE_BOOT_SCRIPT.replaceAll(wordsFile('th'), file);
+    expect(boot({ timeZone: 'Asia/Bangkok' }, built).links).toEqual([
+      { rel: 'preload', as: 'script', fetchPriority: 'low', href: file },
+    ]);
+    // Not for English, nor on the dev server, which names no file.
+    expect(boot({}, built).links).toEqual([]);
+    expect(boot({ timeZone: 'Asia/Bangkok' }).links).toEqual([]);
   });
 
   it('never stops the page, whatever the browser lacks', () => {

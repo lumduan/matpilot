@@ -39,9 +39,22 @@ describe('levelIdea', () => {
     expect(levelIdea(byId('crossing-1'))).toBe('messages');
     expect(levelIdea(byId('crossing-2'))).toBe('messages');
     expect(levelIdea(byId('crossing-4'))).toBe('messages');
-    // Project 6, a trial: an AI's program to read, right or wrong.
+    // Project 6: the bumper, luck, rows with a block of your own, and luck again.
+    expect(levelIdea(byId('vacuum-1'))).toBe('touch sensor');
+    expect(levelIdea(byId('vacuum-2'))).toBe('chance');
+    expect(levelIdea(byId('vacuum-3'))).toBe('my block');
+    expect(levelIdea(byId('vacuum-4'))).toBe('chance');
+    // Project 7: each job a block of its own, their order, and the clock.
+    expect(levelIdea(byId('minutes-1'))).toBe('my block');
+    expect(levelIdea(byId('minutes-2'))).toBe('order of jobs');
+    expect(levelIdea(byId('minutes-3'))).toBe('timer');
+    expect(levelIdea(byId('minutes-4'))).toBe('order of jobs');
+    // Project 8, a trial: an AI's program to read, right or wrong.
     expect(levelIdea(byId('ai-answer-1'))).toBe('read the blocks');
     expect(levelIdea(byId('ai-answer-2'))).toBe('read the blocks');
+    // Project 9, on trial: a race's idea is its plan's.
+    expect(levelIdea(byId('race-1'))).toBe('at the same time');
+    expect(levelIdea(byId('race-2'))).toBe('look or listen');
   });
 });
 

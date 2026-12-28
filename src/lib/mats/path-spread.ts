@@ -14,6 +14,7 @@
  * The moves are the plan's (./path.ts): a point's turn and drive keep the numbers the plan gave
  * them, as the blocks do.
  */
+import { phrase, type Phrase } from '../i18n/phrase';
 import type { RobotProfile } from '../robots/profile';
 import {
   findLine,
@@ -62,7 +63,7 @@ export interface PathSpread {
   readonly end: { readonly withResets: number; readonly withoutResets: number };
   readonly resets: number;
   /** The moves whose reset does not reset, by index, with why. */
-  readonly unreliable: ReadonlyMap<number, string>;
+  readonly unreliable: ReadonlyMap<number, Phrase>;
   readonly drift: { readonly perMetreMm: number | null; readonly per90Deg: number | null };
 }
 
@@ -278,7 +279,7 @@ export function pathSpread(
   });
   // A reset that does not reset: what it fixes (its heading, or for To a line its place along the
   // way) ends further apart than before it.
-  const unreliable = new Map<number, string>();
+  const unreliable = new Map<number, Phrase>();
   plan.items.forEach((item, index) => {
     if (!item.resets) return;
     const now = moves[index]!;
@@ -290,7 +291,10 @@ export function pathSpread(
     if (wider) {
       unreliable.set(
         index,
-        `This does not reset reliably: robots that start a little off end up to ${Math.round(now.radiusMm)} mm and ${Math.round(now.headingDeg)}° apart.`,
+        phrase('path.unreliable', {
+          mm: Math.round(now.radiusMm),
+          deg: Math.round(now.headingDeg),
+        }),
       );
     }
   });

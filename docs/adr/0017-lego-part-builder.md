@@ -268,7 +268,10 @@ The model dialog draws the model in 3D above the drawings from above and from th
   up (`\` → `/`; `s/` → `parts/s/`; `48/` → `p/48/`; lower case). A part the subset lacks
   becomes a box of its true size; one MatPilot has no size for, an empty part. LDrawLoader fails a
   whole model when one file is missing, so it is never left to look for one; a test runs the real
-  loader on a packed model with any network fetch failing it.
+  loader on a packed model with any network fetch failing it. ➡️ Since 2026-12-23 the Learn
+  course's robots come already packed, one file each, made by this code when the site is built
+  (`src/lib/learn/robot-pack.ts`, [ADR 0022](0022-learn-course.md) D5); any other model is still
+  packed on the page.
 - **Drawing** (`src/lib/ldraw/view3d.ts`, the only code that imports three.js, so it is loaded only
   when a model is shown: about 730 kB, 185 kB compressed): three.js 0.186.1 (MIT) with its
   LDrawLoader, the conditional-line material it needs, and OrbitControls (drag to turn, scroll to

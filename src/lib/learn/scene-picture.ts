@@ -34,7 +34,7 @@ export function sceneCanvas(
     0,
     0,
   );
-  // The zones' names, white on their colour, in the zone's top-left corner.
+  // The zones' names, white on their colour, in the zone's top-left corner (or its top-right).
   for (const zone of scene.zones.filter((each) => !each.hidden)) {
     const size = Math.max(9 * perMm, Math.min(zone.widthMm, zone.heightMm) * perMm * 0.16);
     context.font = `700 ${size}px system-ui, sans-serif`;
@@ -45,7 +45,10 @@ export function sceneCanvas(
         : faded.has(zone.id)
           ? 'rgba(24, 28, 34, 0.85)'
           : 'rgba(255, 255, 255, 0.95)';
-    const x = zone.xMm * perMm + size * 0.4;
+    context.textAlign = zone.labelRight ? 'right' : 'left';
+    const x = zone.labelRight
+      ? (zone.xMm + zone.widthMm) * perMm - size * 0.4
+      : zone.xMm * perMm + size * 0.4;
     const y = (scene.heightMm - zone.yMm - zone.heightMm) * perMm + size * 0.35;
     context.fillText(zone.label, x, y, zone.widthMm * perMm - size * 0.8);
   }

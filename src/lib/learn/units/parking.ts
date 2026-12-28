@@ -69,7 +69,7 @@ const CARD_NAME: Record<Card, string> = { blue: 'Blue', red: 'Red', green: 'Gree
 
 /**
  * Bonus: three parking spaces of three colours, nearer and further from the wall, and a card under
- * the robot's colour sensor C (24 mm ahead of its middle, 16 mm to the left) where it is put down.
+ * the robot's colour sensor D (24 mm ahead of its middle, 16 mm to the left) where it is put down.
  */
 const cardPark = (card: Card, startX: number) =>
   walled([
@@ -398,7 +398,7 @@ const levels: Level[] = [
     hints: [
       'Three answers: ask “blue?”, and if not, “green?”, as in Three ways (10-2). Each answer backs up until the wall is closer than a different distance.',
       'The robot’s middle stops about 120 mm further from the wall than the distance in the block. The blue space needs 100 mm, the red one 250 mm, the green one 400 mm.',
-      'if C sees blue: back up until distance sensor F is closer than 100 mm; else: if C sees green: back up until closer than 400 mm; else: back up until closer than 250 mm. Each “back up”: start moving backward, wait until distance sensor F is closer than …, stop moving.',
+      'if D sees blue: back up until distance sensor F is closer than 100 mm; else: if D sees green: back up until closer than 400 mm; else: back up until closer than 250 mm. Each “back up”: start moving backward, wait until distance sensor F is closer than …, stop moving.',
     ],
     solution: [
       ifElse(colourIs('BLUE'), backUpTo(100), [

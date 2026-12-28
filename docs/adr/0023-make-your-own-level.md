@@ -403,6 +403,11 @@ knows them, so 7 is the lowest version whose pages all open it, files already sa
 everywhere they did, and version 8 stays ADR 0035 D6 B's. The cost: a page of 2026-12-09 to
 2026-12-16 now says such a file is from a newer MatPilot, where it opened it before. To revert:
 remove `VERSION_7_BLOCKS` from `src/lib/learn/own-file.ts` and its two tests in `own-file.test.ts`.
+➡️ **Version 8 was taken on 2026-12-23** by a level whose starting program or solution names a
+colour sensor on C or D: the course robot's left one is on D since then, not C
+([ADR 0022](0022-learn-course.md) D5, amended), so a page from before would run it on the other
+sensor. A file from before opens, with its programs changed over and its proof kept. ADR 0035 D6 B
+takes the next free version when it is built.
 
 ## How it fits together
 

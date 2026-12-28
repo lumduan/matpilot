@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import type { BlockLink } from '@/lib/blocks/block-link';
 import type { EditorHandle, EditorHistory } from '@/lib/blocks/editor';
 import type { PythonProblem } from '@/lib/blocks/from-python/tab';
 import type { GenerateOptions, GeneratedProgram } from '@/lib/blocks/generator';
@@ -55,6 +56,8 @@ export function useLevelEditor(
   generate?: Omit<GenerateOptions, 'robot'>,
 ) {
   const editor = useRef<EditorHandle | null>(null);
+  /** The selected block and its lines of Python (ADR 0045); null while loading. */
+  const [link, setLink] = useState<BlockLink | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [program, setProgram] = useState<GeneratedProgram | null>(null);
   const [state, setState] = useState<WorkspaceState | null>(null);
@@ -88,6 +91,15 @@ export function useLevelEditor(
     generateWith.current = generate;
     editor.current?.setGenerate(generate ?? {});
   }, [generate]);
+
+  // The editor's code on its way as the page opens, not only once the level's robot has come: the
+  // two then arrive together. A guide level has no place for blocks, and asks for nothing.
+  useEffect(() => {
+    if (!host.current) return;
+    import('@/lib/blocks/editor').catch(() => {
+      // Asked for again below, which says so when it does not come.
+    });
+  }, [host]);
 
   useEffect(() => {
     const element = host.current;
@@ -168,6 +180,7 @@ export function useLevelEditor(
               );
             }
           }
+          setLink(handle.link);
           setStatus('ready');
           stopTheme = subscribeTheme(onTheme);
         },
@@ -185,6 +198,7 @@ export function useLevelEditor(
       // A Start over not kept yet stays unsaved: the child's own program is the saved one.
       held.current = null;
       current.current = null;
+      setLink(null);
       setStatus('loading');
       setChange(null);
       setHistory({ canUndo: false, canRedo: false });
@@ -279,6 +293,11 @@ export function useLevelEditor(
   const undo = useCallback(() => editor.current?.undo(), []);
   const redo = useCallback(() => editor.current?.redo(), []);
   // Step through a run (ADR 0028).
+  /** Brings a block of the program into view, and marks it (why it stopped, src/lib/blocks/why-stopped.ts). */
+  const showBlock = useCallback(
+    (blockId: string) => editor.current?.showBlock(MAIN_TAB_ID, blockId),
+    [],
+  );
   const showSteps = useCallback<EditorHandle['showSteps']>(
     (running, counts) => editor.current?.showSteps(running, counts),
     [],
@@ -313,9 +332,11 @@ export function useLevelEditor(
     history,
     undo,
     redo,
+    showBlock,
     showSteps,
     onBlockTap,
     blockWords,
     blockType,
+    link,
   };
 }

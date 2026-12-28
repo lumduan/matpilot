@@ -560,6 +560,8 @@ come from the made-up drift and show the idea, not the real robot.
     [ADR 0022](0022-learn-course.md#bonus-levels-in-every-unit-2026-12-12).
     ➡️ Decided so on 2026-12-21: not tuned until check 14 (the Status).
 - **The block:** "line up on the line going [forward] with [C] on the left and [D] on the right".
+  ➡️ Since 2026-12-23 the two-sensor blocks start with [D] on the left and [C] on the right
+  ([ADR 0022](0022-learn-course.md) D5, amended).
 - **"Line up" on the Path tab** runs the same rule over the mat's picture every 5 ms, with the
   robot's wheels.
   - It is greyed out for a robot with fewer than two colour sensors looking down.

@@ -7,6 +7,7 @@ import {
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
+  type ReactNode,
 } from 'react';
 import { useWords } from '@/hooks/useLocale';
 import { contains, type Point, type Polygon } from '@/lib/geometry/rect';
@@ -138,6 +139,7 @@ export function MatView({
   onPlanEdit,
   onPick,
   planSpread = null,
+  overlay,
 }: {
   mat: Mat;
   picture: ImageBitmap | null;
@@ -182,6 +184,8 @@ export function MatView({
     readonly radiusMm: number;
     readonly ends: readonly { readonly xMm: number; readonly yMm: number }[];
   } | null;
+  /** Shown over the view: a run's hub, its lights and button. */
+  overlay?: ReactNode;
 }) {
   const words = useWords();
   const host = useRef<HTMLDivElement>(null);
@@ -1021,6 +1025,7 @@ export function MatView({
           rulerLength > 0 &&
           ` · ${words('mats.rulerReadout', { mm: Math.round(rulerLength), deg: Math.round(rulerAngle) })}`}
       </p>
+      {overlay}
     </div>
   );
 }

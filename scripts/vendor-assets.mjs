@@ -29,10 +29,19 @@
 //   package's licence file beside it (MicroPython's from third_party/micropython/, since its npm
 //   package ships none). The bundled JavaScript loses its licence comments when it is minified;
 //   NOTICE carries them.
-import { copyFileSync, cpSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+import {
+  copyFileSync,
+  cpSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { build } from 'vite';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
@@ -69,9 +78,38 @@ const pdfjsDir = join(dirname(require.resolve('pdfjs-dist')), '..');
 const pdfjsOut = join(vendorDir, 'pdfjs');
 rmSync(pdfjsOut, { recursive: true, force: true });
 mkdirSync(join(pdfjsOut, 'wasm'), { recursive: true });
-// Copied as .js: every static host serves .js as JavaScript, while some serve .mjs as plain bytes,
-// which browsers refuse for a module worker.
-copyFileSync(join(pdfjsDir, 'build', 'pdf.worker.min.mjs'), join(pdfjsOut, 'pdf.worker.min.js'));
+// The worker: pdf.js's build for older browsers (`legacy`), as the page loads it
+// (src/lib/mats/picture.ts; the two must be the same build), with src/lib/mats/older-browsers.ts
+// before it and its newest syntax written the older way, for the browsers in package.json. Written
+// as .js: every static host serves .js as JavaScript, while some serve .mjs as plain bytes, which
+// browsers refuse for a module worker.
+const { browserslist } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+const pdfWorker = await build({
+  configFile: false,
+  logLevel: 'warn',
+  publicDir: false,
+  root,
+  build: {
+    write: false,
+    target: browserslist.map((browser) => browser.replace(' ', '')),
+    reportCompressedSize: false,
+    lib: { entry: 'src/lib/mats/pdf-worker.ts', formats: ['es'], fileName: 'pdf.worker.min' },
+    rolldownOptions: { output: { minify: true } },
+  },
+});
+const pdfWorkerCode = (Array.isArray(pdfWorker) ? pdfWorker : [pdfWorker])
+  .flatMap((one) => one.output)
+  .filter((output) => output.type === 'chunk');
+if (pdfWorkerCode.length !== 1) throw new Error("Bundling pdf.js's worker did not give one file.");
+// Apache-2.0, section 4: the file's own notice stays, and says that the file was changed.
+const pdfNotice = readFileSync(
+  join(pdfjsDir, 'legacy', 'build', 'pdf.worker.min.mjs'),
+  'utf8',
+).match(/^\/\*\*[\s\S]*?\*\//)[0];
+writeFileSync(
+  join(pdfjsOut, 'pdf.worker.min.js'),
+  `${pdfNotice}\n// Changed by MatPilot's build: its syntax for older browsers, with src/lib/mats/older-browsers.ts first.\n${pdfWorkerCode[0].code}`,
+);
 copyFileSync(join(pdfjsDir, 'LICENSE'), join(pdfjsOut, 'LICENSE'));
 const wasmFiles = readdirSync(join(pdfjsDir, 'wasm')).filter((name) => !/quickjs/i.test(name));
 for (const name of wasmFiles) {
@@ -132,12 +170,19 @@ console.log(
 const learnDir = join(vendorDir, 'learn');
 mkdirSync(learnDir, { recursive: true });
 // The course's robots (src/lib/learn/course-robot.ts): the claw robot, unit 12's with the
-// parking sensor, and project 2's with the distance sensor at its front (ADR 0033, D6 C).
-for (const name of ['claw-bot.ldr', 'claw-bot-parking.ldr', 'claw-bot-cruise.ldr']) {
+// parking sensor, project 2's with the distance sensor at its front and project 6's with the touch
+// sensor there (ADR 0033, D6 C).
+const courseRobots = [
+  'claw-bot.ldr',
+  'claw-bot-parking.ldr',
+  'claw-bot-cruise.ldr',
+  'claw-bot-bumper.ldr',
+];
+for (const name of courseRobots) {
   copyFileSync(join(root, 'src', 'lib', 'ldraw', 'fixtures', name), join(learnDir, name));
 }
 console.log(
-  'Copied public/vendor/learn/claw-bot.ldr, claw-bot-parking.ldr and claw-bot-cruise.ldr, the Learn course robots (ADR 0022).',
+  `Copied public/vendor/learn/${courseRobots.join(', ')}, the Learn course robots (ADR 0022).`,
 );
 // The claw robot's printable building guide (scripts/build-guides/README.md), which Learn level 0-2
 // and the Docs' Learn page link to (COURSE_GUIDE_URL).

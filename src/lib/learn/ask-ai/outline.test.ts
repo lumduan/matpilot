@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { turn } from '../blocks';
+import { addToList, forEachIn, howManyIn, move, takeOut, turn, variable } from '../blocks';
 import { solutionWorkspace } from '../level';
 import { programWorkspace, type BlockState, type WorkspaceState } from '../program';
 import { findLevel } from '../projects';
@@ -35,6 +35,26 @@ describe('a program in the words on its blocks', () => {
     const all = level('team-3').flatMap((part) => part.lines);
     expect(all.join('\n')).toMatch(/“\S[^”]*\S”/);
     expect(all.join('\n')).not.toMatch(/“\s|\s”/);
+  });
+
+  it('names a list on its blocks, the blocks of “for each” a step further in (ADR 0041)', () => {
+    const [start] = written(
+      programWorkspace([
+        addToList('route', 90),
+        forEachIn('route', 'item', [move(100), addToList('back', variable('item'))]),
+        { type: 'mp_print', inputs: { VALUE: { block: takeOut('back', 'LAST') } } },
+        { type: 'mp_print', inputs: { VALUE: { block: howManyIn('back') } } },
+      ]),
+    );
+    expect(start!.lines).toEqual([
+      'when the program starts',
+      'add 90 to route',
+      'for each item in route',
+      '  move forward for 100 mm',
+      '  add item to back',
+      'print take out the last of back',
+      'print how many in back',
+    ]);
   });
 
   it('says which blocks do not run: loose ones, and ones turned off', () => {

@@ -8,6 +8,8 @@
 import { XBOX_BUTTONS } from '../../controller/xbox';
 import { DEFAULT_LINE, LINE_NAMES as LINE } from '../../robots/line-program';
 import { WALL_NAMES as WALL } from '../../robots/wall-program';
+import { LISTS, LIST_BLOCKS } from '../names';
+import { LIGHTS } from '../generator-context';
 import {
   BUTTON_OPTIONS,
   ICON_OPTIONS,
@@ -46,6 +48,8 @@ export interface Word {
 export interface ProgramNames {
   /** The open tab's variables. */
   readonly variables: readonly string[];
+  /** The open tab's lists (../lists.ts). */
+  readonly lists: readonly string[];
   /** Shared variables (the blocks with a globe), by Python name. */
   readonly shared: readonly string[];
   /** Devices set up in main. */
@@ -62,6 +66,7 @@ export interface ProgramNames {
 
 export const NO_NAMES: ProgramNames = {
   variables: [],
+  lists: [],
   shared: [],
   devices: [],
   functions: [],
@@ -220,6 +225,66 @@ const TOP: readonly Word[] = [
     'nav_facing()',
   ),
   word(
+    LISTS.add,
+    'function',
+    '(route, thing)',
+    'Puts a thing at the end of the list. The first one makes the list.',
+    `${LISTS.add}(route, 90)`,
+    'add … to …',
+    LIST_BLOCKS.add,
+    `${LISTS.add}(\${route}, \${90})`,
+  ),
+  word(
+    LISTS.item,
+    'function',
+    '(route, place)',
+    'The thing at this place in the list. The first one is 1.',
+    `${LISTS.add}(route, 90)\nprint(${LISTS.item}(route, 1))`,
+    'item … of …',
+    LIST_BLOCKS.item,
+    `${LISTS.item}(\${route}, \${1})`,
+  ),
+  word(
+    'len',
+    'function',
+    '(route)',
+    'How many things the list has now.',
+    `${LISTS.add}(route, 90)\nprint(len(route))`,
+    'how many in …',
+    LIST_BLOCKS.count,
+    'len(${route})',
+  ),
+  word(
+    LISTS.takeFirst,
+    'function',
+    '(route)',
+    'Gives the first thing and takes it out of the list, as in a queue.',
+    `${LISTS.add}(route, 90)\nprint(${LISTS.takeFirst}(route))`,
+    'take out the first of …',
+    LIST_BLOCKS.take,
+    `${LISTS.takeFirst}(\${route})`,
+  ),
+  word(
+    LISTS.takeLast,
+    'function',
+    '(route)',
+    'Gives the last thing and takes it out of the list, for going back the way you came.',
+    `${LISTS.add}(route, 90)\nprint(${LISTS.takeLast}(route))`,
+    'take out the last of …',
+    LIST_BLOCKS.take,
+    `${LISTS.takeLast}(\${route})`,
+  ),
+  word(
+    LISTS.set,
+    'function',
+    '(route, place, thing)',
+    'Puts another thing at this place in the list. The first one is 1.',
+    `${LISTS.add}(route, 90)\n${LISTS.set}(route, 1, 45)`,
+    'set item … of … to …',
+    LIST_BLOCKS.set,
+    `${LISTS.set}(\${route}, \${1}, \${90})`,
+  ),
+  word(
     'set_movement_speed',
     'function',
     '(percent)',
@@ -232,22 +297,22 @@ const TOP: readonly Word[] = [
   word(
     LINE.untilLine,
     'function',
-    '(colour_sensor_c, 1)',
+    '(colour_sensor_d, 1)',
     `Drives straight until the colour sensor is over the line, then stops: 1 forward, -1 backward. If it finds no line within ${LINE.searchMm} mm (in Config), it stops and beeps.`,
-    `${LINE.untilLine}(colour_sensor_c, 1)`,
+    `${LINE.untilLine}(colour_sensor_d, 1)`,
     'move … until … sees the line',
     'mp_move_until',
-    `${LINE.untilLine}(\${colour_sensor_c}, \${1})`,
+    `${LINE.untilLine}(\${colour_sensor_d}, \${1})`,
   ),
   word(
     LINE.untilColor,
     'function',
-    '(colour_sensor_c, 1, Color.RED)',
+    '(colour_sensor_d, 1, Color.RED)',
     `Drives straight until the colour sensor sees the colour, then stops: 1 forward, -1 backward. If it finds nothing within ${LINE.searchMm} mm (in Config), it stops and beeps.`,
-    `${LINE.untilColor}(colour_sensor_c, 1, Color.RED)`,
+    `${LINE.untilColor}(colour_sensor_d, 1, Color.RED)`,
     'move … until … sees …',
     'mp_move_until',
-    `${LINE.untilColor}(\${colour_sensor_c}, \${1}, Color.\${RED})`,
+    `${LINE.untilColor}(\${colour_sensor_d}, \${1}, Color.\${RED})`,
   ),
   word(
     LINE.setLine,
@@ -262,52 +327,52 @@ const TOP: readonly Word[] = [
   word(
     LINE.follow,
     'function',
-    '(colour_sensor_c, edge, mm)',
+    '(colour_sensor_d, edge, mm)',
     'Follows one edge of the line with the colour sensor for so many millimetres, then stops: 1 the line’s left edge (the line on the sensor’s right), -1 its right edge. For straight and gently curving lines.',
-    `${LINE.follow}(colour_sensor_c, 1, 300)`,
+    `${LINE.follow}(colour_sensor_d, 1, 300)`,
     'follow the line with … on its … edge for … mm',
     'mp_follow_line',
-    `${LINE.follow}(\${colour_sensor_c}, \${1}, \${300})`,
+    `${LINE.follow}(\${colour_sensor_d}, \${1}, \${300})`,
   ),
   word(
     LINE.followUntil,
     'function',
-    '(colour_sensor_c, edge, colour_sensor_d)',
+    '(colour_sensor_d, edge, colour_sensor_c)',
     `Follows one edge of the line with the first colour sensor until the second sees a line, such as one across the way, then stops: 1 the line’s left edge, -1 its right. If the second finds no line within ${LINE.searchMm} mm (in Config), it stops and beeps.`,
-    `${LINE.followUntil}(colour_sensor_c, 1, colour_sensor_d)`,
+    `${LINE.followUntil}(colour_sensor_d, 1, colour_sensor_c)`,
     'follow the line with … on its … edge until … sees the line',
     'mp_follow_line_until',
-    `${LINE.followUntil}(\${colour_sensor_c}, \${1}, \${colour_sensor_d})`,
+    `${LINE.followUntil}(\${colour_sensor_d}, \${1}, \${colour_sensor_c})`,
   ),
   word(
     LINE.between,
     'function',
-    '(colour_sensor_c, colour_sensor_d, mm)',
+    '(colour_sensor_d, colour_sensor_c, mm)',
     `Follows the line for so many millimetres with two colour sensors, one on each side of it, the left one first, then stops. The robot steers so both read alike, which keeps the line in the middle: straighter than following one edge. How hard it steers is ${LINE.betweenGain} (in Config).`,
-    `${LINE.between}(colour_sensor_c, colour_sensor_d, 300)`,
+    `${LINE.between}(colour_sensor_d, colour_sensor_c, 300)`,
     'follow the line between … and … for … mm',
     'mp_follow_between',
-    `${LINE.between}(\${colour_sensor_c}, \${colour_sensor_d}, \${300})`,
+    `${LINE.between}(\${colour_sensor_d}, \${colour_sensor_c}, \${300})`,
   ),
   word(
     LINE.betweenUntil,
     'function',
-    '(colour_sensor_c, colour_sensor_d)',
+    '(colour_sensor_d, colour_sensor_c)',
     `Follows the line with two colour sensors, one on each side of it, the left one first, until both see a line together: a crossing or a junction. Then it stops; drive through before following on. If they find no crossing within ${LINE.searchMm} mm (in Config), it stops and beeps.`,
-    `${LINE.betweenUntil}(colour_sensor_c, colour_sensor_d)`,
+    `${LINE.betweenUntil}(colour_sensor_d, colour_sensor_c)`,
     'follow the line between … and … until both see a crossing line',
     'mp_follow_between_until',
-    `${LINE.betweenUntil}(\${colour_sensor_c}, \${colour_sensor_d})`,
+    `${LINE.betweenUntil}(\${colour_sensor_d}, \${colour_sensor_c})`,
   ),
   word(
     LINE.lineUp,
     'function',
-    '(colour_sensor_c, colour_sensor_d, direction)',
+    '(colour_sensor_d, colour_sensor_c, direction)',
     `Lines the robot up square to the line with two colour sensors, the left one first: each wheel moves to the line under the sensor on its own side, 1 forward or -1 backward, and back if it goes over; then the robot counts its distance and turns from here. Drive close to the line first. If they find no line within ${LINE.searchMm} mm (in Config), it stops and beeps.`,
-    `${LINE.lineUp}(colour_sensor_c, colour_sensor_d, 1)`,
+    `${LINE.lineUp}(colour_sensor_d, colour_sensor_c, 1)`,
     'line up on the line going … with … on the left and … on the right',
     'mp_line_up',
-    `${LINE.lineUp}(\${colour_sensor_c}, \${colour_sensor_d}, \${1})`,
+    `${LINE.lineUp}(\${colour_sensor_d}, \${colour_sensor_c}, \${1})`,
   ),
   word(
     WALL.square,
@@ -318,6 +383,16 @@ const TOP: readonly Word[] = [
     'square up on the wall going … for … seconds',
     'mp_square_wall',
     `${WALL.square}(\${-1}, \${1000})`,
+  ),
+  word(
+    LIGHTS.at,
+    'function',
+    '(column, row, brightness)',
+    'Lights one of the 5×5 lights: column 1 (left) to 5, row 1 (top) to 5, brightness 0 to 100. Each can be a variable or a sum; outside 1 to 5, nothing lights.',
+    `${LIGHTS.at}(3, 1, 100)`,
+    'light column … row … at …',
+    'mp_light_pixel',
+    `${LIGHTS.at}(\${3}, \${1}, \${100})`,
   ),
   word(
     'wait_for_motors',
@@ -415,6 +490,16 @@ const TOP: readonly Word[] = [
     'controls_repeat_ext',
     'for count in range(${4}):\n    ${pass}',
     2,
+  ),
+  word(
+    'for each',
+    'keyword',
+    'item in list(route):',
+    'Runs the lines under it once for each thing in the list, from the first to the last.',
+    `${LISTS.add}(route, 90)\nfor item in list(route):\n    print(item)`,
+    'for each … in …',
+    LIST_BLOCKS.each,
+    'for ${item} in list(${route}):\n    ${pass}',
   ),
   word(
     'while True',
@@ -726,7 +811,7 @@ const HUB_DISPLAY: readonly Word[] = [
     'pixel',
     'method',
     '(row, column, brightness)',
-    'Turns on one light: row 0 (top) to 4, column 0 (left) to 4, brightness 0 to 100.',
+    'Turns on one light: row 0 (top) to 4, column 0 (left) to 4, brightness 0 to 100. With a variable, use light_at(…).',
     'hub.display.pixel(0, 0, 100)',
     'light column … row … at …',
     'mp_light_pixel',
@@ -1285,6 +1370,22 @@ const DEVICE_LABEL: Record<DeviceType, string> = {
   ForceSensor: 'touch sensor',
 };
 
+/** What may follow a list's name. */
+function listWords(name: string): Word[] {
+  return [
+    word(
+      'clear',
+      'method',
+      '()',
+      'Takes everything out of the list, so it is empty.',
+      `${name}.clear()`,
+      `clear ${name}`,
+      LIST_BLOCKS.clear,
+      'clear()',
+    ),
+  ];
+}
+
 /** This program's own names, for the top level. */
 function programWords(names: ProgramNames): Word[] {
   return [
@@ -1297,6 +1398,19 @@ function programWords(names: ProgramNames): Word[] {
         `${name} = 0`,
         `set ${name} to …`,
         'variables_set',
+        name,
+        1,
+      ),
+    ),
+    ...names.lists.map((name) =>
+      word(
+        name,
+        'variable',
+        '',
+        `A list of this tab: many things, kept in order. ${LISTS.add}(${name}, 90) adds to it, ${LISTS.item}(${name}, 1) is its first thing.`,
+        `${LISTS.add}(${name}, 90)`,
+        `add … to ${name}`,
+        LIST_BLOCKS.add,
         name,
         1,
       ),
@@ -1408,6 +1522,7 @@ export function wordsAfter(path: string, names: ProgramNames = NO_NAMES): readon
   }
   const simple = SIMPLE_DEVICE.exec(path);
   if (simple) return simple[1] === 'motor' ? simpleMotor(path) : simpleSensor(simple[1]!, path);
+  if (names.lists.includes(path)) return listWords(path);
   const device = names.devices.find((each) => each.name === path);
   if (device) return setUpDevice(device.name, device.type);
   if (names.tabs.includes(path)) {

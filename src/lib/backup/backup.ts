@@ -1,17 +1,30 @@
 /**
  * One file for everything MatPilot keeps in this browser (ADR 0031, D5): the learners' stars and
  * the programs they left in the levels, the levels made on the Learn pages, the robots, the mats
- * and the paths on them. It sits beside the Learn progress file on the Learn page, for one learner
+ * and the paths on them, the program on the Blocks page and the Python on the Program & Monitor
+ * page. Settings are not in it, nor the GitHub token or the AI keys, nor which GitHub file a
+ * program came from (src/hooks/backupWork.test.ts names every kept thing and why). It sits beside the Learn progress file on the Learn page, for one learner
  * or for all of them, and Restore brings it back on this computer or another.
  *
  * Each part keeps its own file's format inside the backup (a made level's `.matpilot-level.json`,
- * a robot's, a mat's with its PDF or picture), and restoring reads each part with that file's own
+ * a robot's, a mat's with its PDF or picture, a program's `.matpilot.json`), and restoring reads each part with that file's own
  * reader, so a backup is checked exactly as those files are when they are loaded one by one. A
  * part that does not read is left out and counted, not the whole file.
  *
  * Restoring adds and never deletes: a learner with the same name gets the better of each level
- * (./../learn/progress.ts mergeProgress), and what is already here stays as it is.
+ * (./../learn/progress.ts mergeProgress), and what is already here stays as it is. The Blocks page
+ * and the Program & Monitor page hold one program each: the backup's goes in only where nobody's
+ * work is (`programPlace`, `pythonPlace`), and otherwise the person is asked.
  */
+import {
+  DEFAULT_PROGRAM_NAME,
+  parseProgramFile,
+  serializeProgramFile,
+  type ProgramFile,
+  type ProgramTabState,
+} from '../blocks/program-file';
+import type { ProgramMeta } from '../blocks/program-meta';
+import { programContents } from '../blocks/starter';
 import type { WordKey } from '../i18n/words';
 import { FIRST_LEARNER, MAX_LEARNERS, keptName, sameName, type Learners } from '../learn/learners';
 import { levelFileText, parseLevelFile } from '../learn/own-file';
@@ -21,12 +34,32 @@ import type { Said } from '../learn/said';
 import { parseMatFile, serializeMatFile, type Mat } from '../mats/mat';
 import type { PathItem } from '../mats/path';
 import { pathsFor, readPaths } from '../mats/path-edit';
-import { parseRobotFile, serializeRobotFile, type RobotProfile } from '../robots/profile';
+import {
+  parseRobotFile,
+  sameRobot,
+  serializeRobotFile,
+  type RobotProfile,
+} from '../robots/profile';
 
 export const BACKUP_FILE_FORMAT = 'matpilot-backup';
-export const BACKUP_FILE_VERSION = 1;
+/**
+ * Version 2 (2026-12-23): the programs in it are for the course robot's left colour sensor on port D
+ * (../learn/old-ports.ts), which a page from before would run on the other sensor. Version 1 is
+ * still read.
+ *
+ * Version 3 (2026-12-27): the program on the Blocks page and the Python on the Program & Monitor
+ * page. A page from before would restore such a file without them and say all went well, so it is
+ * told to update instead. A backup with neither is still written as version 2, so those pages can
+ * open it (a program file does the same with its robot).
+ */
+export const BACKUP_FILE_VERSION = 3;
+/** The version written when the backup holds no program of those two pages. */
+const VERSION_WITHOUT_PROGRAMS = 2;
 /** A mat's file can be 150 MB (the Mats page's limit); a backup holds a few. */
 export const MAX_BACKUP_FILE_BYTES = 300_000_000;
+
+/** Far more Python than a hub holds: longer than this, it is not a program. */
+const MAX_PYTHON_LENGTH = 500_000;
 
 const LEARNER_ID = /^[a-z0-9]{1,24}$/;
 
@@ -51,6 +84,10 @@ export interface Backup {
   readonly ownLevels: readonly OwnLevel[];
   readonly robots: readonly RobotProfile[];
   readonly mats: readonly BackupMat[];
+  /** The program on the Blocks page, when it is somebody's work: its name, tabs and robot. */
+  readonly program: ProgramFile | null;
+  /** The Python on the Program & Monitor page, when it is somebody's work. */
+  readonly python: string | null;
   /** Parts of the file that did not read, and were left out. */
   readonly skipped: number;
 }
@@ -65,9 +102,10 @@ export function backupFileName(savedAt: string, learner: string | null = null): 
 /** The file's text. A mat's path goes with its mat, whose id may change when it is restored. */
 export function backupFileText(backup: Omit<Backup, 'skipped'>): string {
   const part = (text: string): unknown => JSON.parse(text);
+  const { program, python } = backup;
   return `${JSON.stringify({
     format: BACKUP_FILE_FORMAT,
-    version: BACKUP_FILE_VERSION,
+    version: program || python !== null ? BACKUP_FILE_VERSION : VERSION_WITHOUT_PROGRAMS,
     savedAt: backup.savedAt,
     learners: backup.learners.map((learner) => ({
       id: learner.id,
@@ -83,6 +121,9 @@ export function backupFileText(backup: Omit<Backup, 'skipped'>): string {
       file: part(serializeMatFile(each.mat, each.base64, each.mediaType)),
       path: each.path,
     })),
+    // Its Python is made again from the blocks when it is opened, so none goes in the file.
+    ...(program ? { program: part(serializeProgramFile({ ...program, python: [] })) } : {}),
+    ...(python !== null ? { python } : {}),
   })}\n`;
 }
 
@@ -149,6 +190,20 @@ export function parseBackupFile(text: string): ParsedBackup {
     const path = pathsFor(readPaths(JSON.stringify({ moves: listOf(each.path) })), 'moves');
     mats.push({ mat: read.mat, mediaType: read.mediaType, base64: read.base64, path });
   }
+  let program: ProgramFile | null = null;
+  if (data.program !== undefined) {
+    const read = parseProgramFile(JSON.stringify(data.program), DEFAULT_PROGRAM_NAME);
+    if (read.ok) {
+      const { name, tabs, savedBy, savedAt, robot } = read;
+      program = { name, tabs, savedBy, savedAt, robot };
+    } else skipped += 1;
+  }
+  let python: string | null = null;
+  if (data.python !== undefined) {
+    if (typeof data.python === 'string' && data.python.length <= MAX_PYTHON_LENGTH) {
+      python = data.python;
+    } else skipped += 1;
+  }
   return {
     ok: true,
     backup: {
@@ -157,10 +212,61 @@ export function parseBackupFile(text: string): ParsedBackup {
       ownLevels,
       robots,
       mats,
+      program,
+      python,
       skipped,
     },
   };
 }
+
+/** The program the Blocks page keeps now: its tabs, and its name, GitHub file and robot. */
+export interface ProgramHere {
+  readonly tabs: readonly ProgramTabState[];
+  readonly meta: ProgramMeta;
+}
+
+/**
+ * Whether the Blocks page's program is somebody's work: not the starter program as it comes, nor
+ * no blocks at all, unless it was given a name or saved to GitHub.
+ */
+export const isOwnProgram = (here: ProgramHere): boolean =>
+  programContents(here.tabs) === 'own' ||
+  here.meta.name !== DEFAULT_PROGRAM_NAME ||
+  here.meta.github !== null;
+
+/** The tabs as text, whatever order their parts are kept in and wherever the blocks stand. */
+function tabsText(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(tabsText).join()}]`;
+  if (!isObject(value)) return JSON.stringify(value) ?? '';
+  return `{${Object.keys(value)
+    .filter((key) => key !== 'x' && key !== 'y')
+    .sort()
+    .map((key) => `${JSON.stringify(key)}:${tabsText(value[key])}`)
+    .join()}}`;
+}
+
+/**
+ * Where a part goes that a page holds only one of: `put` it there (nobody's work is there), leave
+ * it (the `same` is there already), or `ask`, because it would replace somebody's work.
+ */
+export type Place = 'put' | 'same' | 'ask';
+
+/** What to do with the backup's program, given the one the Blocks page has now (or none). */
+export function programPlace(here: ProgramHere | null, from: ProgramFile): Place {
+  if (here === null) return 'put';
+  if (
+    here.meta.name === from.name &&
+    sameRobot(here.meta.robot, from.robot) &&
+    tabsText(here.tabs) === tabsText(from.tabs)
+  ) {
+    return 'same';
+  }
+  return isOwnProgram(here) ? 'ask' : 'put';
+}
+
+/** The same for the Program & Monitor page: `here` is the Python there, or null for nobody's. */
+export const pythonPlace = (here: string | null, from: string): Place =>
+  here === null ? 'put' : here === from ? 'same' : 'ask';
 
 /** What restoring the learners does: who they are now, and each one's progress to keep. */
 export interface LearnersRestore {

@@ -6,6 +6,9 @@
  *   hours on 2026-11-29, PR #61) became ⊕ on "motor … run for", "motor … start" and "motor …
  *   stop" the same day, at the maintainer's request (ADR 0010, amendment of 2026-11-29). Their
  *   motors keep their ports, order and directions.
+ * - "light column … row … at …" (`mp_light_pixel`) had its column and row as two lists in the block
+ *   itself until 2026-12-26; they are inputs now, so a variable or a sum can go in, each holding a
+ *   list of its own (ADR 0010, amendment of 2026-12-26). The same light keeps its place.
  *
  * Before that, a saved program is checked against {@link LOAD_LIMITS}, and refused
  * (`RefusedProgram`) as a program Blockly cannot load is; so is one with a block of
@@ -15,6 +18,7 @@
 import type * as Blockly from 'blockly/core';
 import { parseMotorSet } from './fields/port';
 import { motorsState } from './more-motors';
+import { SHADOW } from './names';
 
 type State = Blockly.serialization.blocks.State;
 
@@ -145,6 +149,28 @@ function textComment(icons: unknown): unknown {
   return { ...icons, comment: { ...icons.comment, text: safe } };
 }
 
+/**
+ * "light column … row …" as saved before 2026-12-26, its column and row in fields, with each in a
+ * list in the block's input. What was no light's number loaded as the list's first, 1.
+ */
+function lightPlaces(state: State): State {
+  const { COLUMN, ROW, ...fields } = state.fields as Record<string, unknown>;
+  const place = (value: unknown) => ({
+    shadow: {
+      type: SHADOW.place,
+      fields: { PLACE: /^[1-5]$/.test(String(value)) ? String(value) : '1' },
+    },
+  });
+  const { fields: _old, ...rest } = state;
+  void _old;
+  return {
+    ...rest,
+    ...(Object.keys(fields).length > 0 ? { fields } : {}),
+    // An input the block already has, as this page saves it, is the newer one.
+    inputs: { COLUMN: place(COLUMN), ROW: place(ROW), ...state.inputs },
+  };
+}
+
 function upgradeBlock(state: State): State {
   let out: State = state;
   if (state.icons) out = { ...out, icons: textComment(state.icons) as State['icons'] };
@@ -159,6 +185,13 @@ function upgradeBlock(state: State): State {
     );
     out = { ...out, ...made, fields: { ...rest, ...made.fields } };
     if (!made.extraState) delete out.extraState;
+  }
+  if (
+    state.type === 'mp_light_pixel' &&
+    isObject(state.fields) &&
+    ('COLUMN' in state.fields || 'ROW' in state.fields)
+  ) {
+    out = lightPlaces(out);
   }
   if (out.next?.block) out = { ...out, next: { ...out.next, block: upgradeBlock(out.next.block) } };
   if (out.inputs) {

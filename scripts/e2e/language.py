@@ -54,7 +54,8 @@ def text(page, js):
 # The words a Thai visitor sees first (src/lib/i18n/first-paint.ts): the head script's attribute,
 # and on each page a heading, by the selector the checks below use.
 WAIT = "data-words-wait"
-LIMIT_MS = 3000  # after this long the words are shown, whatever happens (WORDS_WAIT_MS)
+# After this long a page that has not started shows its words (WORDS_WAIT_MS); one that has, later.
+LIMIT_MS = 3000
 FIRST_VIEW = [
     ("/", ".home-hero h1"),
     ("/learn", ".learn-intro h2"),

@@ -45,7 +45,7 @@ describe('a made guide’s link to one of MatPilot’s videos (ADR 0034 D5)', ()
   });
 
   it('is version 7, so a page from before says the file is from a newer MatPilot', () => {
-    expect(LEVEL_FILE_VERSION).toBe(7);
+    expect(LEVEL_FILE_VERSION).toBeGreaterThanOrEqual(7);
     expect(levelFileVersion(guide(WATCH))).toBe(7);
     // A guide without one stays version 3 (D16), for the pages from before.
     expect(levelFileVersion(guide('/learn/lane-1'))).toBe(3);
@@ -55,7 +55,7 @@ describe('a made guide’s link to one of MatPilot’s videos (ADR 0034 D5)', ()
       link: WATCH,
     });
     const newer = JSON.parse(levelFileText(guide(WATCH), NOW)) as { version: number };
-    newer.version = 8;
+    newer.version = LEVEL_FILE_VERSION + 1;
     expect(parseLevelFile(JSON.stringify(newer)).ok).toBe(false);
   });
 

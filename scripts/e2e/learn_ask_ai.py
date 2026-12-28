@@ -80,6 +80,8 @@ def open_page_at(page, path, locale="en", progress=None):
     page.go(f"{BASE}/docs")
     page.eval("localStorage.clear()")
     page.eval(f"localStorage.setItem({json.dumps(LOCALE)}, {json.dumps(locale)})")
+    # The tip a phone shows once, for seven seconds, over the bottom of the page.
+    page.eval("localStorage.setItem('matpilot.blockHelp.touchHint.v1', '1')")
     if progress is not None:
         page.eval(f"localStorage.setItem({json.dumps(PROGRESS)}, {json.dumps(json.dumps(progress))})")
     page.go(f"{BASE}{path}")

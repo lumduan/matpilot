@@ -458,12 +458,12 @@ def square_to_line():
       ...state,
       id: block.id,
     });
-    // The block's own defaults: forward, C on the left and D on the right.
+    // The block's own defaults: forward, D on the left and C on the right.
     const fresh = workspace.newBlock('mp_line_up');
     expect(fresh.getFieldValue('DIRECTION')).toBe('FORWARD');
     expect([fresh.getFieldValue('LEFT_PORT'), fresh.getFieldValue('RIGHT_PORT')]).toEqual([
-      'C',
       'D',
+      'C',
     ]);
   });
 
@@ -485,7 +485,7 @@ def square_to_line():
     );
     expect(problems('line_up(colour_sensor_c, motor_d, 1)')[0]).toMatch(/the one on the right/);
     expect(problems('line_up(colour_sensor_c, colour_sensor_d)')[0]).toMatch(
-      /line_up\(colour_sensor_c, colour_sensor_d, 1\)/,
+      /line_up\(colour_sensor_d, colour_sensor_c, 1\)/,
     );
     expect(problems('line_up(colour_sensor_c, colour_sensor_d, direction=1)')).not.toEqual([]);
   });

@@ -9,6 +9,7 @@ import type { ControllerTape } from '../controller/tape';
 import { programWorkspace, type BlockState, type WorkspaceState } from './program';
 import type { Scene } from './scene';
 import type { CourseRobotKind } from './course-robot';
+import type { RaceId } from './race/races';
 
 /**
  * - build: make a program from the blocks given.
@@ -18,8 +19,18 @@ import type { CourseRobotKind } from './course-robot';
  * - guide: steps to do with the real robot (unit 0), ticked off one by one; no blocks.
  * - judge: an AI's answer is in the blocks (`Level.aiAnswer`): say whether it is right before
  *   running it, then mend it if it is wrong. The kind is the same whether it is right or wrong.
+ * - race: a plan as a picture flow chart, against a plan written by AI (`Level.race`, ADR 0040).
+ *   No robot, no mat and no blocks.
  */
-export type LevelKind = 'build' | 'fix' | 'predict' | 'challenge' | 'guide' | 'judge';
+export type LevelKind = 'build' | 'fix' | 'predict' | 'challenge' | 'guide' | 'judge' | 'race';
+
+/**
+ * Whether a level is done with blocks and a run of the simulated robot. A guide is done with the
+ * real robot, and a race with a plan of boxes (ADR 0040): they have no program, no goals to check
+ * and no solution, and their scene is an empty mat that nobody sees.
+ */
+export const hasProgram = (level: Pick<Level, 'kind'>): boolean =>
+  level.kind !== 'guide' && level.kind !== 'race';
 
 /** A step of a guide level: something to do with the real robot, ticked off when done. */
 export interface GuideStep {
@@ -107,7 +118,18 @@ type GoalKind =
    * robot B, and the gap between their outlines is never more than `maxMm` (./check.ts,
    * `widestGap`).
    */
-  | { readonly kind: 'keep-gap'; readonly maxMm: number };
+  | { readonly kind: 'keep-gap'; readonly maxMm: number }
+  /**
+   * At least `tiles` of the floor's tiles are clean at the end (ADR 0033, project 6): the robot
+   * drove over them (./tiles.ts). For a scene with `tiles`.
+   */
+  | { readonly kind: 'clean'; readonly tiles: number }
+  /**
+   * The robot's middle comes into the zone and stands still there for at least the last `seconds`
+   * of the run (project 10: "Too hot! Too cold!"): a robot that crosses the zone, or swings to and
+   * fro over it, has not settled (./check.ts, `settledIn`).
+   */
+  | { readonly kind: 'stays'; readonly zone: string; readonly seconds: number };
 
 /** A "predict" level's question: where the robot will end, from the zones named. */
 export interface Prediction {
@@ -182,6 +204,12 @@ export interface Level {
   readonly goals: readonly Goal[];
   /** The fewest blocks it takes: that many or fewer earns three stars. */
   readonly best: number;
+  /**
+   * An open level: so many programs pass that nobody can say which has the fewest blocks. `best`
+   * is then a par, a good number that earns three stars, and the page never calls it the fewest
+   * (ADR 0022, "A level's fewest blocks is the true fewest").
+   */
+  readonly par?: true;
   /** Shown one at a time; the last one nearly gives the answer. */
   readonly hints: readonly string[];
   /** A program that passes, for the tests (never shown). */
@@ -208,6 +236,11 @@ export interface Level {
   readonly solutionDefines?: readonly BlockState[];
   /** A guide level's steps. */
   readonly steps?: readonly GuideStep[];
+  /**
+   * A race level's race (ADR 0040). Only its name: its plans, the best one too, are in ./race/, so
+   * nothing that reads a level's data can give the answer away.
+   */
+  readonly race?: RaceId;
   /** How big the blocks start on a computer, when its blocks are long: 0.9 when not given. */
   readonly blockScale?: number;
   /** The main mat's name, when there are other versions of it ("Blue card"). */
@@ -249,6 +282,15 @@ export interface Partner {
 
 /** The progress id robot B's program is kept under (./progress.ts): the level's, then `:b`. */
 export const partnerProgressId = (id: string) => `${id}:b`;
+
+/** The programs of a level that only the tests run. */
+const FOR_TESTS: ReadonlySet<string> = new Set<keyof Level>(['blind', 'naive', 'naiveDefines']);
+
+/** A level as its page carries it: without the programs that only the tests run. */
+export const forItsPage = (level: Level): Level =>
+  JSON.parse(
+    JSON.stringify(level, (key, value: unknown) => (FOR_TESTS.has(key) ? undefined : value)),
+  ) as Level;
 
 /** Every version of a level's mat, its own first. */
 export const levelTrials = (level: Level): Trial[] => [

@@ -10,6 +10,7 @@
  *
  * Browser-only when drawing: it makes DOM nodes.
  */
+import { LIT_COLOUR } from '../../hub/lights';
 import type { SceneColour } from './types';
 
 export const NS = 'http://www.w3.org/2000/svg';
@@ -32,7 +33,7 @@ export const COLOURS: Readonly<Record<string, string>> = {
 };
 
 /** A lit light of the hub's 5 x 5 lights (the pictures' amber). */
-export const LIT = '#ffb300';
+export const LIT = LIT_COLOUR;
 
 export const colourOf = (name: SceneColour) => COLOURS[name] ?? COLOURS.LINE!;
 

@@ -33,7 +33,16 @@
  *   FW pybricks/common/pb_type_lightmatrix.c#L321-L342 #L226-L235 #L95-L149 #L172-L179
  * - hub.display.text() shows one character at a time (on for `on` ms, then off for `off` ms) and
  *   the program waits until the last one: FW pybricks/common/pb_type_lightmatrix.c#L285-L340; a
- *   character outside 32 to 126 (English letters, digits and signs) is an error: #L295-L298
+ *   character outside 32 to 126 (English letters, digits and signs) is an error: #L295-L298. The
+ *   text is looked at byte by byte (its UTF-8, #L333), so every other letter's first byte is over
+ *   126. The check is made in the loop, as each character's turn comes, not beforehand: the ones
+ *   before it are shown, each for its on and off time (#L293-L315), and then the error ends the
+ *   wait, or the `await` (FW pybricks/tools/pb_type_async.c#L72-L81 #L144-L149), as "ValueError:
+ *   Invalid argument" (FW pybricks/util_pb/pb_error.c#L101-L103, FW lib/pbio/src/error.c#L19-L20,
+ *   with the messages in full on SPIKE Prime: FW bricks/primehub_f4/mpconfigport.h#L71). The font
+ *   has a picture for exactly those 95: FW pybricks/common/pb_type_lightmatrix_fonts.c#L83-L85.
+ *   hub.display.char() takes exactly one of them, and is the same error at once: #L67-L81.
+ *   ./display-letters.ts says it on the block; ../sim/pybricks.ts does it on the mat
  * - hub.speaker.beep(frequency=500, duration=100): FW pybricks/common/pb_type_speaker.c#L93-L119
  * - hub.buttons.pressed() returns a set of Button: FW pybricks/common/pb_type_keypad.c#L25-L34,
  *   FW pybricks/hubs/pb_type_primehub.c#L45-L62
@@ -88,6 +97,16 @@
  * - hub.display.icon() takes 5 rows of 5 brightness values, 0 to 100:
  *   FW pybricks/common/pb_type_lightmatrix.c#L95-L149; pixel(row, column, brightness=100):
  *   #L270-L282; the method table: #L347 #L352
+ * - pixel() with a place that is no light (ADR 0010, amendment of 2026-12-26): out of range,
+ *   "nothing will happen", and it is no error: FW lib/pbio/src/light/light_matrix.c
+ *   #L62-L66 #L185-L210. But a fraction is cut towards 0 first (pb_type_lightmatrix.c#L279, FW
+ *   pybricks/util_mp/pb_obj_helper.c#L19-L24), and the number is then handed over as a uint8_t (FW
+ *   lib/pbio/include/pbio/light_matrix.h#L48), which keeps its last 8 bits: 256 is 0 again, so
+ *   pixel(256, 0) lights the top left light, and so does pixel(-0.5, 0). The brightness is cut to 0
+ *   to 100: pb_obj_helper.c#L53-L77. So the block checks the place itself (light_at() in
+ *   ./simple-generator.ts)
+ * - round(x) gives a whole number, a half to the even one (nearbyint; 2.5 is 2, 3.5 is 4), as the
+ *   "round" block does: MP py/modbuiltins.c#L461-L511, in the module at #L734
  * - hub.speaker.volume(volume), 0 to 100: FW pybricks/common/pb_type_speaker.c#L46-L60 #L332
  * - Speeds, angles, distances and times may be floats; they are cut to whole numbers:
  *   FW pybricks/util_mp/pb_obj_helper.c#L18-L24, floats being on for SPIKE Prime:

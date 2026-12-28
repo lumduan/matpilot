@@ -16,15 +16,18 @@ import type {
 } from '@/lib/ldraw/view3d';
 import { view3dFailure, type View3dFailure } from '@/lib/ldraw/view-error';
 import type { Scene, Zone } from '@/lib/learn/scene';
+import { dustPicture } from '@/lib/learn/dust-picture';
 import { visitedPicture } from '@/lib/learn/scene-picture';
+import { cleaningOf } from '@/lib/learn/tiles';
 import { solidsOfMat, type Mat } from '@/lib/mats/mat';
-import type { RobotProfile } from '@/lib/robots/profile';
+import type { RobotModel, RobotProfile } from '@/lib/robots/profile';
 import { footprint } from '@/lib/robots/shape';
 import type { Frame } from '@/lib/sim/engine';
+import { hubAt } from '@/lib/sim/hub-lights';
 import { ghostAt, navTrace } from '@/lib/sim/nav-trace';
 import type { SimResult } from '@/lib/sim/runner';
 import { wheelsAt } from '@/lib/sim/wheels';
-import { fetchShape, loadShapes } from './useModelView3d';
+import { drawnModels, fetchShape, loadShapes, type DrawnModel } from './useModelView3d';
 import { poseAt } from './useMatRun';
 
 /**
@@ -46,6 +49,8 @@ export interface LearnView {
    * faded and ticked as the run visits it (`visited`).
    */
   readonly flags?: { readonly scene: Scene; readonly zones: readonly Zone[] };
+  /** A mat with a floor of tiles to clean (project 6): dusty until the robot has been there. */
+  readonly floor?: Scene;
 }
 
 /** Each flag's faded picture, laid over it; none where the browser cannot draw them. */
@@ -59,6 +64,32 @@ function flagOverlays(flags: LearnView['flags']): MatOverlay[] {
       heightMm: zone.heightMm,
       picture: visitedPicture(flags.scene, zone),
     }));
+  } catch {
+    return [];
+  }
+}
+
+/** The dust on the floor as the run cleans it, painted for the time `now` gives; none likewise. */
+function dustOverlay(
+  scene: Scene | undefined,
+  frames: readonly Frame[],
+  now: () => number,
+): MatOverlay[] {
+  const cleaning = scene ? cleaningOf(scene, frames) : null;
+  if (!cleaning) return [];
+  try {
+    const { floor } = cleaning;
+    const dust = dustPicture(cleaning);
+    return [
+      {
+        xMm: floor.xMm,
+        yMm: floor.yMm,
+        widthMm: floor.columns * floor.sizeMm,
+        heightMm: floor.rows * floor.sizeMm,
+        picture: dust.canvas,
+        repaint: () => dust.paint(now()),
+      },
+    ];
   } catch {
     return [];
   }
@@ -99,13 +130,44 @@ function objectsAt(frames: readonly Frame[], t: number) {
   return frames[low]!.objects ?? null;
 }
 
+/** Loads what draws a run as the page opens, not only once its robot has loaded. */
+export function useRunViewSoon() {
+  useEffect(() => {
+    import('@/lib/ldraw/view3d')
+      .then(({ loadRunParts }) => loadRunParts())
+      .catch(() => {
+        // The view asks for them again, and says so when they do not come.
+      });
+  }, []);
+}
+
+/** The robot's model ready to draw: as it came, or packed here; `null` when it cannot be. */
+async function drawnModel(
+  model: RobotModel,
+  boxes: BoxTable | null | undefined,
+): Promise<DrawnModel | null> {
+  const ready = drawnModels.get(model);
+  if (ready) return ready;
+  if (!boxes) return null;
+  const read = readLdraw(model.text, model.fileName);
+  if (!read.ok) return null;
+  const found = robotFromModel(read.model, boxes, { turned: model.turned });
+  if (!found.ok) return null;
+  const shapes = await loadShapes();
+  const { text } = await packModel(model.text, model.fileName, shapes, boxes, fetchShape);
+  return { packed: text, frame: found.robot.frame, turning: found.robot.turning };
+}
+
 export function useRunView3d(
   on: boolean,
   result: SimResult | null,
   mat: Mat | null,
   robot: RobotProfile | null,
   picture: ImageBitmap | null,
-  /** The parts' sizes for its LEGO model; `undefined` while they load, `null`: none. */
+  /**
+   * The parts' sizes for its LEGO model; `undefined` while they load, `null`: none. A model that
+   * came packed (`drawnModels`) needs none.
+   */
   boxes: BoxTable | null | undefined,
   time: number,
   /** A Learn level's view (ADR 0022): the whole mat, its parcels' colours and its town. */
@@ -128,11 +190,18 @@ export function useRunView3d(
   visited: readonly number[] | null = null,
   /** How finely it is drawn, when not as the page's own view is (a small view: Watch how to pass). */
   drawing?: Pick<RunViewSetup, 'pixelRatio' | 'shadowMapPx'>,
+  /** Going through the run step by step (ADR 0028): the program is still at work at every step. */
+  stepping = false,
 ) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const viewRef = useRef<RunView | null>(null);
+  /** The time the view shows, for the dust; and how many overlays of each kind it has. */
+  const drawnTime = useRef(time);
+  const flagsDrawn = useRef(0);
+  const dustDrawn = useRef(0);
   const [state, setState] = useState<RunView3dState>({ status: 'off' });
-  const waitsForBoxes = Boolean(robot?.model) && boxes === undefined;
+  const waitsForBoxes =
+    boxes === undefined && Boolean(robot?.model && !drawnModels.has(robot.model));
   // Where the robot thought it was, when its program keeps track (ADR 0027, D5).
   const trace = useMemo(() => (result ? navTrace(result.events) : null), [result]);
 
@@ -146,19 +215,8 @@ export function useRunView3d(
       const [{ createRunView }, model] = await Promise.all([
         import('@/lib/ldraw/view3d'),
         (async () => {
-          if (!robot.model || !boxes) return null;
-          const read = readLdraw(robot.model.text, robot.model.fileName);
-          if (!read.ok) return null;
-          const found = robotFromModel(read.model, boxes, { turned: robot.model.turned });
-          if (!found.ok) return null;
-          const shapes = await loadShapes();
-          const packed = await packModel(
-            robot.model.text,
-            robot.model.fileName,
-            shapes,
-            boxes,
-            fetchShape,
-          );
+          const drawn = robot.model ? await drawnModel(robot.model, boxes) : null;
+          if (!drawn) return null;
           // The moving parts, in the order of the run's angles, each with its axis.
           const moving = (result.physics?.moving ?? []).map((part) => ({
             name: part.name,
@@ -167,11 +225,14 @@ export function useRunView3d(
                 (each) => each.submodel.trim().toLowerCase() === part.name.trim().toLowerCase(),
               )?.axis ?? ('y' as const),
           }));
-          const { frame, turning } = found.robot;
-          return { packed: packed.text, frame, turning, moving };
+          return { ...drawn, moving };
         })().catch(() => null),
       ]);
       if (!live) return;
+      const flags = flagOverlays(learn?.flags);
+      const dust = dustOverlay(learn?.floor, result.frames, () => drawnTime.current);
+      flagsDrawn.current = flags.length;
+      dustDrawn.current = dust.length;
       view = await createRunView(canvas, {
         mat: { widthMm: mat.widthMm, heightMm: mat.heightMm, walls: mat.walls, picture },
         robot: {
@@ -188,12 +249,13 @@ export function useRunView3d(
         pushable: result.physics?.pushable ?? [],
         ldconfigUrl: LDCONFIG_URL,
         focus: result.frames[0]?.pose ?? { xMm: mat.widthMm / 2, yMm: mat.heightMm / 2 },
+        start: [result, ...partners].map((run) => run.frames[0]?.pose ?? null),
         ...(learn
           ? { colours: learn.colours, props: learn.props, snaps: learn.snaps, whole: true }
           : {}),
         ...(partners.length > 0 ? { partners: partners.length } : {}),
         ...(trace ? { ghost: { marks: trace.fixes.map(({ xMm, yMm }) => ({ xMm, yMm })) } } : {}),
-        ...(learn?.flags ? { overlays: flagOverlays(learn.flags) } : {}),
+        ...(flags.length + dust.length > 0 ? { overlays: [...flags, ...dust] } : {}),
         ...drawing,
       });
       if (!live) {
@@ -235,11 +297,13 @@ export function useRunView3d(
     const view = viewRef.current;
     if (!view || !result) return;
     const pose = poseAt(result.frames, time);
+    const hubOf = (run: SimResult) => (run.hub ? hubAt(run.hub, time, stepping) : null);
     const others = partners.flatMap((partner) => {
       const at = poseAt(partner.frames, time);
       if (!at) return [];
       const parts = partsAt(partner.frames, time);
-      return [{ pose: at, parts, wheels: wheelsAt(partner.frames, time) }];
+      const wheels = wheelsAt(partner.frames, time);
+      return [{ pose: at, parts, wheels, hub: hubOf(partner) }];
     });
     const ghost = trace
       ? {
@@ -248,17 +312,21 @@ export function useRunView3d(
         }
       : null;
     if (pose) {
+      drawnTime.current = time;
+      // The flags by how far each is visited, then the dust, whose picture itself changes.
+      const flags = Array.from({ length: flagsDrawn.current }, (_, i) => visited?.[i] ?? 0);
       view.show(
         pose,
         objectsAt(result.frames, time),
         partsAt(result.frames, time),
         others,
         ghost,
-        visited,
+        [...flags, ...Array.from({ length: dustDrawn.current }, () => 1)],
         wheelsAt(result.frames, time),
+        hubOf(result),
       );
     }
-  }, [time, result, state, partners, trace, visited]);
+  }, [time, result, state, partners, trace, visited, stepping]);
 
   return { canvasRef, state };
 }

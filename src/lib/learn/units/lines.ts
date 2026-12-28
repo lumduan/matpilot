@@ -268,8 +268,8 @@ const levels: Level[] = [
     best: 1,
     hints: [
       'One block can do it all: it follows the road and stops at the line across it.',
-      'Sensor C is on the robot’s left, D on its right: the road goes between them.',
-      'Use “follow the line between C and D until both see a crossing line”.',
+      'Sensor D is on the robot’s left, C on its right: the road goes between them.',
+      'Use “follow the line between D and C until both see a crossing line”.',
     ],
     solution: [followBetweenUntil()],
     blind: [move(500), turn(-90), move(380)],
@@ -302,19 +302,19 @@ const levels: Level[] = [
         ],
       },
     ),
-    // Sensor D (16 mm right of the middle) starts on the road's lower edge.
+    // Sensor C (16 mm right of the middle) starts on the road's lower edge.
     start: { xMm: 200, yMm: 306, headingDeg: 0 },
-    blocks: [offer(followLine(300, 'D', 'RIGHT'))],
+    blocks: [offer(followLine(300, 'C', 'RIGHT'))],
     blockScale: 0.7,
     program: [],
     goals: [{ kind: 'robot-in', zone: 'house' }],
     best: 1,
     hints: [
-      'Sensor D, on the robot’s right, starts on the road’s right edge: the road is on its left.',
+      'Sensor C, on the robot’s right, starts on the road’s right edge: the road is on its left.',
       'The road from the depot to the Blue house is about 900 mm long.',
-      'Use “follow the line with D on its right edge for 900 mm”.',
+      'Use “follow the line with C on its right edge for 900 mm”.',
     ],
-    solution: [followLine(900, 'D', 'RIGHT')],
+    solution: [followLine(900, 'C', 'RIGHT')],
   },
   {
     id: 'lines-3',
@@ -359,7 +359,7 @@ const levels: Level[] = [
     start: { xMm: 200, yMm: 300, headingDeg: 0 },
     blocks: FOLLOW,
     blockScale: 0.7,
-    program: [followBetweenUntil('D', 'C')],
+    program: [followBetweenUntil('C', 'D')],
     goals: [{ kind: 'robot-in', zone: 'house' }],
     trials: [
       {
@@ -370,9 +370,9 @@ const levels: Level[] = [
     ],
     best: 1,
     hints: [
-      'C is the sensor on the robot’s left, D the one on its right.',
+      'D is the sensor on the robot’s left, C the one on its right.',
       'The block must name the left sensor first, then the right one.',
-      'Make it “follow the line between C and D …”.',
+      'Make it “follow the line between D and C …”.',
     ],
     solution: [followBetweenUntil()],
     blind: [move(500), turn(-90), move(380)],
@@ -518,8 +518,8 @@ const levels: Level[] = [
     best: 8,
     hints: [
       'The follower stops at the line across the road’s end. The card is just past it: drive 60 mm on.',
-      'Then “if C sees blue”: up to the Blue house; else: down to the Green house.',
-      'follow the line between C and D until both see a crossing line, move forward 60 mm, then if C sees blue: turn left 90°, move forward 250 mm; else: turn right 90°, move forward 250 mm.',
+      'Then “if D sees blue”: up to the Blue house; else: down to the Green house.',
+      'follow the line between D and C until both see a crossing line, move forward 60 mm, then if D sees blue: turn left 90°, move forward 250 mm; else: turn right 90°, move forward 250 mm.',
     ],
     solution: [
       followBetweenUntil(),

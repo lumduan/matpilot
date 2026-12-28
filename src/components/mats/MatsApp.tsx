@@ -54,6 +54,7 @@ import { insertItem, moveItem, removeItem, updateItem } from '@/lib/mats/path-ed
 import { areaPolygon, matPolygon, normalHeading, poseInArea, robotInside } from '@/lib/mats/pose';
 import { robotProblems } from '@/lib/robots/profile';
 import { RULES_PROFILES } from '@/lib/robots/rules';
+import { HubFaces } from '@/components/HubFace';
 import { AddMatDialog } from './AddMatDialog';
 import { MatRunPanel, PATH_RUN_NAME, PlaybackBar, RunSummary } from './MatRunPanel';
 import { MatLines } from './MatLines';
@@ -495,6 +496,11 @@ export function MatsApp() {
               path={run.state.kind === 'done' ? run.state.result.frames : null}
               ghost={run.state.kind === 'done' ? navGhost : null}
               playhead={run.time}
+              overlay={
+                run.state.kind === 'done' ? (
+                  <HubFaces runs={[run.state.result]} time={run.time} />
+                ) : null
+              }
               pushable={
                 run.state.kind === 'done' ? (run.state.result.physics?.pushable ?? null) : null
               }
@@ -930,6 +936,8 @@ export function MatsApp() {
                   canUndo={path.canUndo}
                   sent={pathSent}
                   running={run.state.kind === 'running'}
+                  settling={run.settling}
+                  onStop={run.stop}
                   onClickBackward={setClickBackward}
                   onSelect={path.select}
                   onAdd={(kind) => editPath((draft) => insertItem(draft, newItem(kind)))}

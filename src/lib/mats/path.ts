@@ -24,6 +24,7 @@
  * ../robots/drive-program.ts), so a step's `degrees` is the MAT frame's turn negated.
  */
 import { PORTS, type PortName } from '../blocks/pybricks';
+import { isWordKey, phrase, type Phrase } from '../i18n/phrase';
 import {
   FOLLOW_SPEED_DEFAULT_MM_S,
   LINE_WIDTH_DEFAULT_MM,
@@ -221,13 +222,13 @@ export const NEW_ITEMS = {
   wait: { kind: 'wait', seconds: 1 },
   speed: { kind: 'speed', percent: 40 },
   // The port is the robot's first colour sensor that looks down (toLineItem).
-  toLine: { kind: 'toLine', port: 'C', target: 'LINE' },
+  toLine: { kind: 'toLine', port: 'D', target: 'LINE' },
   // The ports are the robot's colour sensors that look down (followItem).
-  follow: { kind: 'follow', port: 'C', edge: 'LEFT', until: 'mm', mm: 300, stopPort: 'D' },
+  follow: { kind: 'follow', port: 'D', edge: 'LEFT', until: 'mm', mm: 300, stopPort: 'C' },
   wall: { kind: 'wall', seconds: WALL_SECONDS_DEFAULT },
   // The ports are the robot's two colour sensors that look down (lineUpItem).
-  lineUp: { kind: 'lineUp', leftPort: 'C', rightPort: 'D' },
-  followBetween: { kind: 'followBetween', leftPort: 'C', rightPort: 'D', until: 'mm', mm: 300 },
+  lineUp: { kind: 'lineUp', leftPort: 'D', rightPort: 'C' },
+  followBetween: { kind: 'followBetween', leftPort: 'D', rightPort: 'C', until: 'mm', mm: 300 },
 } as const satisfies Record<string, PathItem>;
 
 export type NewItemKind = keyof typeof NEW_ITEMS;
@@ -266,23 +267,23 @@ export function cleanItem(item: PathItem): PathItem {
     case 'toLine':
       return {
         kind: 'toLine',
-        port: PORTS.includes(item.port) ? item.port : 'C',
+        port: PORTS.includes(item.port) ? item.port : 'D',
         target: LINE_TARGETS.includes(item.target) ? item.target : 'LINE',
         ...(item.backward ? { backward: true } : {}),
       };
     case 'followBetween':
       return {
         kind: 'followBetween',
-        leftPort: PORTS.includes(item.leftPort) ? item.leftPort : 'C',
-        rightPort: PORTS.includes(item.rightPort) ? item.rightPort : 'D',
+        leftPort: PORTS.includes(item.leftPort) ? item.leftPort : 'D',
+        rightPort: PORTS.includes(item.rightPort) ? item.rightPort : 'C',
         until: item.until === 'cross' ? 'cross' : 'mm',
         mm: signedWhole(Math.abs(item.mm), PATH_LIMITS.followMm),
       };
     case 'lineUp':
       return {
         kind: 'lineUp',
-        leftPort: PORTS.includes(item.leftPort) ? item.leftPort : 'C',
-        rightPort: PORTS.includes(item.rightPort) ? item.rightPort : 'D',
+        leftPort: PORTS.includes(item.leftPort) ? item.leftPort : 'D',
+        rightPort: PORTS.includes(item.rightPort) ? item.rightPort : 'C',
         ...(item.backward ? { backward: true } : {}),
       };
     case 'wall': {
@@ -297,11 +298,11 @@ export function cleanItem(item: PathItem): PathItem {
     case 'follow':
       return {
         kind: 'follow',
-        port: PORTS.includes(item.port) ? item.port : 'C',
+        port: PORTS.includes(item.port) ? item.port : 'D',
         edge: LINE_EDGES.includes(item.edge) ? item.edge : 'LEFT',
         until: item.until === 'cross' ? 'cross' : 'mm',
         mm: signedWhole(Math.abs(item.mm), PATH_LIMITS.followMm),
-        stopPort: PORTS.includes(item.stopPort) ? item.stopPort : 'D',
+        stopPort: PORTS.includes(item.stopPort) ? item.stopPort : 'C',
       };
   }
 }
@@ -383,9 +384,14 @@ export interface PathSensing {
   readonly wheels?: { readonly diameterMm: number; readonly trackMm: number };
 }
 
-/** Words for what "To a line" looks for. */
-export const targetText = (target: LineTarget) =>
-  target === 'LINE' ? 'the line' : target.toLowerCase();
+/** What "To a line" looks for. */
+const targetPhrase = (target: LineTarget): Phrase => phrase(`path.target.${target}`);
+
+/** A colour the picture gives (colorAt); no colour is dark, so it reads as black. */
+const colourPhrase = (name: string): Phrase => {
+  const key = `path.target.${name}`;
+  return phrase(name !== 'NONE' && isWordKey(key) ? key : 'path.colour.black');
+};
 
 /**
  * The room the robot drives in, for the walls (ADR 0021, 14a): the mat's size, whether walls are
@@ -468,19 +474,20 @@ function wallAhead(pose: Pose, direction: 1 | -1, room: PathRoom) {
   return best;
 }
 
-/** Which way the robot faces, in words for the mat as it is shown. */
-function facingWords(headingDeg: number): string {
+/** Which way the robot faces, on the mat as it is shown. */
+function facingPhrase(headingDeg: number): Phrase {
   const h = normalHeading(headingDeg);
   const near = (target: number) => Math.abs(normalHeading(h - target)) < 1;
-  if (near(90)) return 'facing up';
-  if (near(-90)) return 'facing down';
-  if (near(0)) return 'facing right';
-  if (near(180)) return 'facing left';
-  return `facing ${Math.round(h)}°`;
+  if (near(90)) return phrase('path.facing.up');
+  if (near(-90)) return phrase('path.facing.down');
+  if (near(0)) return phrase('path.facing.right');
+  if (near(180)) return phrase('path.facing.left');
+  return phrase('path.facing.deg', { deg: Math.round(h) });
 }
 
-/** Words for the edge a sensor follows. */
-export const edgeText = (edge: LineEdge) => (edge === 'LEFT' ? 'left' : 'right');
+/** The edge a sensor follows. */
+const edgePhrase = (edge: LineEdge): Phrase =>
+  phrase(edge === 'LEFT' ? 'path.edge.left' : 'path.edge.right');
 
 /** The follower's steps, s: the Python's wait(10) (../robots/line-program.ts). */
 const FOLLOW_STEP_S = 0.01;
@@ -499,12 +506,12 @@ export interface PlannedItem {
   readonly steps: readonly PathStep[];
   /** Where the robot is after it. */
   readonly pose: Pose;
-  /** What may go wrong with it, in words for the child. */
-  readonly problems: readonly string[];
+  /** What may go wrong with it, as phrases the page says in its language. */
+  readonly problems: readonly Phrase[];
   /** Advice that does not stop it working, such as the sensors' spacing. */
-  readonly notes: readonly string[];
-  /** For a move that finds the robot's place again: what it resets, in words. */
-  readonly resets: string | null;
+  readonly notes: readonly Phrase[];
+  /** For a move that finds the robot's place again: what it resets. */
+  readonly resets: Phrase | null;
 }
 
 export interface PathPlan {
@@ -530,21 +537,18 @@ export function findLine(
   pose: Pose,
   item: Extract<PathItem, { kind: 'toLine' }>,
   sensing: PathSensing | null,
-): { mm: number; problems: string[] } {
-  const what = targetText(item.target);
+): { mm: number; problems: Phrase[] } {
   if (!sensing) {
     return {
       mm: 0,
-      problems: ['The mat’s picture is not drawn yet, so the page cannot see the line.'],
+      problems: [phrase('path.problem.noPicture')],
     };
   }
   const sensor = sensing.sensors.get(item.port);
   if (!sensor) {
     return {
       mm: 0,
-      problems: [
-        `The robot has no colour sensor looking down on port ${item.port}. Choose another port, or add the sensor on the Robots page.`,
-      ],
+      problems: [phrase('path.problem.noSensor', { port: item.port })],
     };
   }
   const direction = item.backward ? -1 : 1;
@@ -569,17 +573,19 @@ export function findLine(
     if (p.x < 0 || p.y < 0 || p.x > sensing.widthMm || p.y > sensing.heightMm) {
       return {
         mm: Math.max(0, mm - 1),
-        problems: [`${item.port} reaches the mat’s edge before it sees ${what}.`],
+        problems: [
+          phrase('path.problem.edgeFirst', { port: item.port, what: targetPhrase(item.target) }),
+        ],
       };
     }
     if (!sees(p)) continue;
-    const problems: string[] = [];
+    const problems: Phrase[] = [];
     // What it stopped on, a little further in: the chosen line, or something else dark?
     const inside = at(mm + 6);
     const seen = sensing.colorAt(inside.x, inside.y);
     if (item.target === 'LINE' && sensing.line.color && seen !== sensing.line.color) {
       problems.push(
-        `${item.port} stops on something that is not the chosen line (it looks ${seen === 'NONE' ? 'black' : seen.toLowerCase()} there), such as a start area’s border. Drive past it first.`,
+        phrase('path.problem.otherLine', { port: item.port, colour: colourPhrase(seen) }),
       );
     }
     return { mm, problems };
@@ -587,7 +593,13 @@ export function findLine(
   return {
     mm: limit,
     problems: [
-      `${item.port} finds no ${what === 'the line' ? 'line' : what} within ${limit} mm: the robot stops there.`,
+      item.target === 'LINE'
+        ? phrase('path.problem.noLine', { port: item.port, mm: limit })
+        : phrase('path.problem.noColour', {
+            port: item.port,
+            colour: targetPhrase(item.target),
+            mm: limit,
+          }),
     ],
   };
 }
@@ -611,11 +623,11 @@ export function followLine(
   start: Pose,
   item: Extract<PathItem, { kind: 'follow' }>,
   sensing: PathSensing | null,
-): { poses: Pose[]; problems: string[] } {
+): { poses: Pose[]; problems: Phrase[] } {
   if (!sensing) {
     return {
       poses: [],
-      problems: ['The mat’s picture is not drawn yet, so the page cannot see the line.'],
+      problems: [phrase('path.problem.noPicture')],
     };
   }
   const sensor = sensing.sensors.get(item.port);
@@ -626,17 +638,13 @@ export function followLine(
   if (!sensor || (item.until === 'cross' && !stop)) {
     return {
       poses: [],
-      problems: [
-        `The robot has no colour sensor looking down on port ${missing[0]}. Choose another port, or add the sensor on the Robots page.`,
-      ],
+      problems: [phrase('path.problem.noSensor', { port: missing[0]! })],
     };
   }
   if (item.until === 'cross' && item.stopPort === item.port) {
     return {
       poses: [],
-      problems: [
-        'This move needs two colour sensors: choose another port for the one that looks for the crossing line.',
-      ],
+      problems: [phrase('path.problem.crossSame')],
     };
   }
   const { onLine, onMat } = sensing.line;
@@ -651,7 +659,7 @@ export function followLine(
   const edge = edgeNumber(item.edge);
   const limit = item.until === 'mm' ? item.mm : (sensing.searchMm ?? LINE_SEARCH_DEFAULT_MM);
   const poses: Pose[] = [start];
-  const problems: string[] = [];
+  const problems: Phrase[] = [];
   let pose = start;
   let gone = 0;
   let lost = 0;
@@ -670,7 +678,7 @@ export function followLine(
     }
     const at = sensorAt(pose, sensor);
     if (offMat(at)) {
-      problems.push(`${item.port} reaches the mat’s edge while following the line.`);
+      problems.push(phrase('path.problem.edgeFollowing', { port: item.port }));
       break;
     }
     const r = sensing.reflectionAt(at.x, at.y);
@@ -689,21 +697,25 @@ export function followLine(
     lost = Math.abs(r - onMat) < 3 ? lost + step : 0;
     if (lost > LOST_MM) {
       problems.push(
-        `The robot loses the line ${Math.round(gone - lost)} mm on: ${item.port} reads only the mat. Start with ${item.port} on the line’s ${edgeText(item.edge)} edge.`,
+        phrase('path.problem.loses', {
+          mm: Math.round(gone - lost),
+          port: item.port,
+          edge: edgePhrase(item.edge),
+        }),
       );
       break;
     }
   }
   if (problems.length === 0 && stop && !crossed) {
     problems.push(
-      `${item.stopPort} sees no crossing line within ${Math.round(limit)} mm: the robot stops there.`,
+      phrase('path.problem.noCrossing', { port: item.stopPort, mm: Math.round(limit) }),
     );
   }
   // A follower that turns round instead of following (it started on the wrong side of the edge).
   const straight = Math.hypot(pose.xMm - start.xMm, pose.yMm - start.yMm);
   if (problems.length === 0 && gone > 100 && straight < 0.8 * gone) {
     problems.push(
-      `It turns round instead of following: put ${item.port} on the line’s ${edgeText(item.edge)} edge before this move, or follow the other edge.`,
+      phrase('path.problem.turnsRound', { port: item.port, edge: edgePhrase(item.edge) }),
     );
   }
   return { poses, problems };
@@ -778,11 +790,11 @@ export function lineUp(
   start: Pose,
   item: Extract<PathItem, { kind: 'lineUp' }>,
   sensing: PathSensing | null,
-): { poses: Pose[]; problems: string[] } {
+): { poses: Pose[]; problems: Phrase[] } {
   if (!sensing) {
     return {
       poses: [],
-      problems: ['The mat’s picture is not drawn yet, so the page cannot see the line.'],
+      problems: [phrase('path.problem.noPicture')],
     };
   }
   const left = sensing.sensors.get(item.leftPort);
@@ -790,32 +802,26 @@ export function lineUp(
   if (sensing.sensors.size < 2) {
     return {
       poses: [],
-      problems: [
-        'Line up needs two colour sensors looking down, one on each side of the robot: add them on the Robots page.',
-      ],
+      problems: [phrase('path.problem.lineUpTwo')],
     };
   }
   if (!left || !right) {
     const missing = !left ? item.leftPort : item.rightPort;
     return {
       poses: [],
-      problems: [
-        `The robot has no colour sensor looking down on port ${missing}. Choose another port.`,
-      ],
+      problems: [phrase('path.problem.noSensorHere', { port: missing })],
     };
   }
   if (item.leftPort === item.rightPort) {
     return {
       poses: [],
-      problems: [
-        'Line up needs two colour sensors, one on each side: choose another port for one of them.',
-      ],
+      problems: [phrase('path.problem.lineUpSame')],
     };
   }
   if (left.yMm <= right.yMm) {
     return {
       poses: [],
-      problems: [`${item.leftPort} is not on the robot’s left of ${item.rightPort}: swap them.`],
+      problems: [phrase('path.problem.swap', { left: item.leftPort, right: item.rightPort })],
     };
   }
   const { onLine, onMat } = sensing.line;
@@ -840,7 +846,7 @@ export function lineUp(
     const r = sensorAt(pose, right);
     for (const p of [l, r]) {
       if (p.x < 0 || p.y < 0 || p.x > sensing.widthMm || p.y > sensing.heightMm) {
-        return { poses, problems: ['A sensor reaches the mat’s edge before both see the line.'] };
+        return { poses, problems: [phrase('path.problem.lineUpEdge')] };
       }
     }
     const el = error(l);
@@ -862,17 +868,13 @@ export function lineUp(
     if (Math.abs(travelled) > limit) {
       return {
         poses,
-        problems: [
-          `Both sensors do not reach the line within ${Math.round(limit)} mm: the robot stops there.`,
-        ],
+        problems: [phrase('path.problem.lineUpFar', { mm: Math.round(limit) })],
       };
     }
     if (steps > LINE_UP_MAX_STEPS) {
       return {
         poses,
-        problems: [
-          'The robot does not settle on the line’s edge within 6 s: the sensors rock across it. Meet the line less slanted, or lower LINE_UP_GAIN.',
-        ],
+        problems: [phrase('path.problem.lineUpRocks')],
       };
     }
   }
@@ -889,11 +891,11 @@ export function followBetween(
   start: Pose,
   item: Extract<PathItem, { kind: 'followBetween' }>,
   sensing: PathSensing | null,
-): { poses: Pose[]; problems: string[] } {
+): { poses: Pose[]; problems: Phrase[] } {
   if (!sensing) {
     return {
       poses: [],
-      problems: ['The mat’s picture is not drawn yet, so the page cannot see the line.'],
+      problems: [phrase('path.problem.noPicture')],
     };
   }
   const left = sensing.sensors.get(item.leftPort);
@@ -901,32 +903,26 @@ export function followBetween(
   if (sensing.sensors.size < 2) {
     return {
       poses: [],
-      problems: [
-        'Following between two sensors needs two colour sensors looking down: add them on the Robots page.',
-      ],
+      problems: [phrase('path.problem.betweenTwo')],
     };
   }
   if (!left || !right) {
     const missing = !left ? item.leftPort : item.rightPort;
     return {
       poses: [],
-      problems: [
-        `The robot has no colour sensor looking down on port ${missing}. Choose another port.`,
-      ],
+      problems: [phrase('path.problem.noSensorHere', { port: missing })],
     };
   }
   if (item.leftPort === item.rightPort) {
     return {
       poses: [],
-      problems: [
-        'This move needs two colour sensors, one on each side of the line: choose another port for one of them.',
-      ],
+      problems: [phrase('path.problem.betweenSame')],
     };
   }
   if (left.yMm <= right.yMm) {
     return {
       poses: [],
-      problems: [`${item.leftPort} is not on the robot’s left of ${item.rightPort}: swap them.`],
+      problems: [phrase('path.problem.swap', { left: item.leftPort, right: item.rightPort })],
     };
   }
   const { onLine, onMat } = sensing.line;
@@ -939,7 +935,7 @@ export function followBetween(
   const gain = speed / 200;
   const limit = item.until === 'mm' ? item.mm : (sensing.searchMm ?? LINE_SEARCH_DEFAULT_MM);
   const poses: Pose[] = [start];
-  const problems: string[] = [];
+  const problems: Phrase[] = [];
   let pose = start;
   let gone = 0;
   let lost = 0;
@@ -957,7 +953,7 @@ export function followBetween(
       if (!both) away = true;
     }
     if ([l, r].some((p) => p.x < 0 || p.y < 0 || p.x > sensing.widthMm || p.y > sensing.heightMm)) {
-      problems.push('A sensor reaches the mat’s edge while following the line.');
+      problems.push(phrase('path.problem.betweenEdge'));
       break;
     }
     const el = error(l);
@@ -981,22 +977,16 @@ export function followBetween(
     }));
     lost = between.some(sees) ? 0 : lost + step;
     if (lost > LOST_MM) {
-      problems.push(
-        `The robot loses the line ${Math.round(gone - lost)} mm on: both sensors read only the mat. Start with the line between them.`,
-      );
+      problems.push(phrase('path.problem.betweenLoses', { mm: Math.round(gone - lost) }));
       break;
     }
   }
   if (problems.length === 0 && item.until === 'cross' && !crossed) {
-    problems.push(
-      `The sensors see no crossing line together within ${Math.round(limit)} mm: the robot stops there.`,
-    );
+    problems.push(phrase('path.problem.betweenNoCrossing', { mm: Math.round(limit) }));
   }
   const straight = Math.hypot(pose.xMm - start.xMm, pose.yMm - start.yMm);
   if (problems.length === 0 && gone > 100 && straight < 0.8 * gone) {
-    problems.push(
-      'It turns round instead of following: start with the line between the two sensors.',
-    );
+    problems.push(phrase('path.problem.betweenTurns'));
   }
   return { poses, problems };
 }
@@ -1066,15 +1056,15 @@ export function planPath(
   let looksForLine = false;
   for (const item of list.slice(0, MAX_PATH_ITEMS)) {
     const made: PathStep[] = [];
-    const problems: string[] = [];
-    const notes: string[] = [];
-    let resets: string | null = null;
+    const problems: Phrase[] = [];
+    const notes: Phrase[] = [];
+    let resets: Phrase | null = null;
     const before = pose;
     if (item.kind === 'wall') {
       const direction = item.forward ? 1 : -1;
       const ahead = room?.walls ? wallAhead(pose, direction, room) : null;
       if (!room?.walls || !ahead) {
-        problems.push('This mat has no walls round it (Mat tab › Walls round the mat).');
+        problems.push(phrase('path.problem.noWalls'));
         made.push({ kind: 'wall', forward: Boolean(item.forward), seconds: item.seconds });
       } else {
         const approach = Math.round(ahead.mm - WALL_APPROACH_MM);
@@ -1084,7 +1074,7 @@ export function planPath(
         if (!pushed || 'short' in pushed) {
           const left = pushed && 'short' in pushed ? pushed.short : ahead.mm;
           problems.push(
-            `A ${item.seconds} s push does not reach the wall, ${Math.round(left)} mm away: push for longer.`,
+            phrase('path.problem.pushShort', { s: item.seconds, mm: Math.round(left) }),
           );
         } else {
           const end = pushed.pose;
@@ -1093,10 +1083,16 @@ export function planPath(
           pose = end;
           if (ahead.offDeg > WALL_SLIDE_DEG) {
             problems.push(
-              `It meets the ${ahead.wall} wall ${Math.round(ahead.offDeg)}° off square. It may slide along it: turn to face the wall first.`,
+              phrase('path.problem.offSquare', {
+                wall: phrase(`matrun.wall.${ahead.wall}`),
+                deg: Math.round(ahead.offDeg),
+              }),
             );
           } else {
-            resets = `${facingWords(pose.headingDeg)}, its ${item.forward ? 'front' : 'back'} flat against the ${ahead.wall} wall`;
+            resets = phrase(item.forward ? 'path.resets.wallFront' : 'path.resets.wallBack', {
+              facing: facingPhrase(pose.headingDeg),
+              wall: phrase(`matrun.wall.${ahead.wall}`),
+            });
           }
         }
       }
@@ -1112,7 +1108,13 @@ export function planPath(
       if (found.mm > 0) drive(item.backward ? -found.mm : found.mm);
       if (item.target === 'LINE') looksForLine = true;
       if (problems.length === 0) {
-        resets = `its place along the way it drives: ${item.port} on ${item.target === 'LINE' ? 'the line’s edge' : targetText(item.target)}`;
+        resets =
+          item.target === 'LINE'
+            ? phrase('path.resets.toLine', { port: item.port })
+            : phrase('path.resets.toColour', {
+                port: item.port,
+                colour: targetPhrase(item.target),
+              });
       }
     } else if (item.kind === 'followBetween') {
       looksForLine = true;
@@ -1148,7 +1150,7 @@ export function planPath(
         );
         if (advice) notes.push(advice);
       }
-      if (problems.length === 0) resets = 'on the line’s middle, facing along it';
+      if (problems.length === 0) resets = phrase('path.resets.between');
     } else if (item.kind === 'lineUp') {
       looksForLine = true;
       const lined = lineUp(pose, item, sensing);
@@ -1170,7 +1172,7 @@ export function planPath(
       }
       pose = lined.poses.at(-1) ?? pose;
       if (problems.length === 0) {
-        resets = `square to the line, both sensors on its edge, ${facingWords(pose.headingDeg)}`;
+        resets = phrase('path.resets.lineUp', { facing: facingPhrase(pose.headingDeg) });
       }
     } else if (item.kind === 'follow') {
       looksForLine = true;
@@ -1193,7 +1195,7 @@ export function planPath(
       }
       pose = followed.poses.at(-1) ?? pose;
       if (problems.length === 0) {
-        resets = `on the line’s ${edgeText(item.edge)} edge, facing along it`;
+        resets = phrase('path.resets.follow', { edge: edgePhrase(item.edge) });
       }
     } else if (item.kind === 'point') {
       const dx = item.xMm - pose.xMm;
@@ -1225,9 +1227,9 @@ export function planPath(
         (wallHit(pose, room) ? { wall: wallHit(pose, room)!, by: 'drive' as const } : null);
       if (hit) {
         problems.push(
-          hit.by === 'turn'
-            ? `The robot turns into the ${hit.wall} wall here: drive away from it before turning.`
-            : `The robot drives into the ${hit.wall} wall here: the wall stops it.`,
+          phrase(hit.by === 'turn' ? 'path.problem.turnsInto' : 'path.problem.drivesInto', {
+            wall: phrase(`matrun.wall.${hit.wall}`),
+          }),
         );
         resets = null;
       }
@@ -1246,33 +1248,60 @@ export function planPath(
   return { steps, items, segments, end: pose, lengthMm };
 }
 
-/** A step as the blocks say it. */
-export function stepText(step: PathStep): string {
+/**
+ * A block a move becomes, in the block's own words: said in the blocks' language (`useWordsAsBlocks`),
+ * which may differ from the page's (ADR 0029, D5 step 3 as amended).
+ */
+export function stepPhrase(step: PathStep): Phrase {
+  const way = (forward: boolean) => phrase(forward ? 'path.forward' : 'path.backward');
   switch (step.kind) {
     case 'straight':
-      return `move ${step.mm < 0 ? 'backward' : 'forward'} ${Math.abs(step.mm)} mm`;
+      return phrase('path.step.straight', { way: way(step.mm >= 0), mm: Math.abs(step.mm) });
     case 'turn':
-      return `turn ${step.degrees > 0 ? 'right' : 'left'} ${Math.abs(step.degrees)}°`;
+      return phrase('path.step.turn', {
+        side: phrase(step.degrees > 0 ? 'path.edge.right' : 'path.edge.left'),
+        deg: Math.abs(step.degrees),
+      });
     case 'wait':
-      return `wait ${step.seconds} seconds`;
+      return phrase('path.step.wait', { s: step.seconds });
     case 'speed':
-      return `set movement speed to ${step.percent} %`;
+      return phrase('path.step.speed', { n: step.percent });
     case 'line':
-      return `set the line: on the line ${step.onLine} %, on the mat ${step.onMat} %`;
+      return phrase('path.step.setLine', { onLine: step.onLine, onMat: step.onMat });
     case 'untilLine':
-      return `move ${step.backward ? 'backward' : 'forward'} until ${step.port} sees ${targetText(step.target)}`;
+      return phrase('path.step.toLine', {
+        way: way(!step.backward),
+        port: step.port,
+        what: targetPhrase(step.target),
+      });
     case 'lineUp':
-      return `line up on the line going ${step.backward ? 'backward' : 'forward'} with ${step.leftPort} on the left and ${step.rightPort} on the right`;
+      return phrase('path.step.lineUp', {
+        way: way(!step.backward),
+        left: step.leftPort,
+        right: step.rightPort,
+      });
     case 'wall':
-      return `square up on the wall going ${step.forward ? 'forward' : 'backward'} for ${step.seconds} seconds`;
+      return phrase('path.step.wall', { way: way(step.forward), s: step.seconds });
     case 'followBetween':
-      return `follow the line between ${step.leftPort} and ${step.rightPort} for ${step.mm} mm`;
+      return phrase('path.step.between', {
+        left: step.leftPort,
+        right: step.rightPort,
+        mm: step.mm,
+      });
     case 'followBetweenUntil':
-      return `follow the line between ${step.leftPort} and ${step.rightPort} until both see a crossing line`;
+      return phrase('path.step.betweenUntil', { left: step.leftPort, right: step.rightPort });
     case 'follow':
-      return `follow the line with ${step.port} on its ${edgeText(step.edge)} edge for ${step.mm} mm`;
+      return phrase('path.step.follow', {
+        port: step.port,
+        edge: edgePhrase(step.edge),
+        mm: step.mm,
+      });
     case 'followUntil':
-      return `follow the line with ${step.port} on its ${edgeText(step.edge)} edge until ${step.stopPort} sees the line`;
+      return phrase('path.step.followUntil', {
+        port: step.port,
+        edge: edgePhrase(step.edge),
+        stop: step.stopPort,
+      });
   }
 }
 

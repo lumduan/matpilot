@@ -21,7 +21,8 @@ docker compose run --rm dev pnpm test        # Vitest
 docker compose run --rm dev pnpm build       # static export to out/, then scripts/verify-export.mjs
 docker compose run --rm dev pnpm format      # Prettier write
 docker compose up dev                        # dev server, http://localhost:3300
-docker build --target export --output type=local,dest=out .   # full CI pipeline, then out/
+docker build --target export --output type=local,dest=out .   # the checks above, then out/
+python3 scripts/e2e/run.py out               # the browser checks on out/ (on the host: needs Chrome)
 ```
 
 **Docker networks:** every network in `compose.yaml` pins exactly one `/24` subnet (the default
@@ -33,6 +34,9 @@ home network and cut those devices off from the host. CI enforces the rule.
 Run all of `lint`, `typecheck`, `test`, and `build` before calling a change done. Node.js 26.13.0
 (`Dockerfile`, `.nvmrc`) and pnpm 12.16.1 (`Dockerfile`, `packageManager`) must stay in agreement;
 CI checks this.
+
+CI also runs the browser checks (`scripts/e2e/`, job `browser`) on every pull request; look at them
+before merging. A new one goes on the list in `scripts/e2e/run.py`, which stops when it is missing.
 
 ## Hard constraints
 
@@ -106,7 +110,12 @@ entry in [NOTICE](NOTICE).
 - `src/lib/` is **framework-agnostic TypeScript**: no React, no Next.js (ESLint enforces this). All
   Web Bluetooth and Pybricks protocol code lives here:
   - `src/lib/ble/`: Bluetooth transport and the hub probe; `hub-connection.ts` also connects over
-    a USB cable through `src/lib/usb/`
+    a USB cable through `src/lib/usb/`; `run-guard.ts` keeps anything from starting on the hub for a
+    second after Stop or a program's end (ADR 0007, amendment of 2026-12-22): code that starts a
+    program asks it first (`mayStart`, as `useHubRunner` does), and the page shows its button off with
+    `aria-disabled`, never `disabled`, since a press during the wait begins it again. A page or
+    dialog that goes away calls `leave()` (STOP waits its turn, then the link is cut; the next
+    connection waits in `letting-go.ts`), never `dispose()`, which is for a closing tab
   - `src/lib/usb/`: the USB link for hubs on Pybricks v4.1.1 or newer
     ([ADR 0018](docs/adr/0018-usb-connection.md)): Web Serial, SPIKE-variant COBS frames
     (`cobs.ts`, ported from the firmware), the messages and one request at a time
@@ -114,7 +123,13 @@ entry in [NOTICE](NOTICE).
     [docs/protocol/pybricks-usb.md](docs/protocol/pybricks-usb.md), cited at v4.1.3; extend that
     page before code uses another USB message
   - `src/lib/pybricks/`: UUIDs (single source of truth: `uuids.ts`), version parsing, baselines
-  - `src/lib/compat/`: browser compatibility checks
+  - `src/lib/compat/`: browser compatibility checks, and the note a browser too old for the site
+    shows (`too-old.ts`, a script in every page's `<head>`, fetches `public/too-old.js`). **The oldest browsers the site is built
+    for are package.json's `browserslist`** (docs/compatibility.md, "How old a browser may be"):
+    `verify-export.mjs` check 11 fails on syntax they cannot read; a regular expression that looks
+    behind itself (`(?<!…)`) is one, and the build cannot rewrite it. What they read but do not
+    have is stood in for by `src/lib/mats/older-browsers.ts` (pdf.js) and
+    `src/lib/blocks/older-browsers.ts` (Blockly in Firefox 115: `editor.ts` imports it first)
   - `src/lib/monitor/`: stdout line splitting, the monitor log, and the plotter's parser and scale
   - `src/lib/program/`: example programs for the Program and Monitor page (each cited)
   - `src/lib/blocks/`: the block editor ([ADR 0008](docs/adr/0008-block-editor.md),
@@ -128,7 +143,10 @@ entry in [NOTICE](NOTICE).
     time" in `tasks.ts` (ADR 0025: a program that uses it, or a robot's
     in a team, runs with `run_task`, its Python made async by `async-python.ts`, whose list of the
     calls that give something to await is cited there: a new block that calls another Pybricks
-    method that waits must be checked against it), the Messages blocks in `messages.ts` (ADR 0026
+    method that waits must be checked against it; a place cut short stops the motors its blocks
+    use and those the blocks of your own it calls command, `movesOfCalls` in
+    `generator-context.ts`, so a new block that only sets a motor's or the robot's speed passes
+    `'settings'` to `portDevice` or `robotName`), the Messages blocks in `messages.ts` (ADR 0026
     D3: Pybricks' `BLERadio`, robot A's or B's channels from `GenerateOptions.radio`), the "Where am I" blocks in
     `navigator.ts` (ADR 0027 step 17b: `navigator()`, a task beside `main()` as a "when" block is,
     adds the wheels' distance along the gyro's heading and puts x or y right at the "a line at"
@@ -248,7 +266,9 @@ entry in [NOTICE](NOTICE).
   - `src/lib/mats/`: mats ([ADR 0016](docs/adr/0016-robots-and-mats.md)): the mat, its areas and
     the robot's pose (`mat.ts`, MAT frame), a PDF's real size from its TrimBox (`pdf-box.ts`),
     drawing it with pdf.js (`picture.ts`, loaded only on demand; its worker and decoders are
-    served from `/vendor/pdfjs/`, copied by `scripts/vendor-assets.mjs`), IndexedDB storage
+    served from `/vendor/pdfjs/`, the worker made from `pdf-worker.ts` by
+    `scripts/vendor-assets.mjs`: pdf.js's build for older browsers, on the page and in the worker,
+    after `older-browsers.ts`), IndexedDB storage
     (`store.ts`), the robot on a mat (`pose.ts`), and a path made on the mat's Path tab made into
     moves (`path.ts`: points tapped forward or backward, and drives, turns, waits and speeds of
     its own, each the simple block it becomes, and "To a line", planned from the mat's picture
@@ -288,13 +308,22 @@ entry in [NOTICE](NOTICE).
   - `src/lib/learn/`: the Learn course ([ADR 0022](docs/adr/0022-learn-course.md)): levels as
     data (`level.ts`, the units in `units/`, their order in `course.ts`), each level's mat drawn
     from shapes for both the colour sensor and the 3D view (`scene.ts`, `scene-picture.ts`), the
-    course robot, the example claw robot with fixed ports (`course-robot.ts`; the site serves
+    course robot, the example claw robot with fixed ports, each device on its own side of the hub
+    (left: wheel B, colour D, distance F; right: wheel A, colour C, claw E; until 2026-12-23 the left
+    colour sensor was C and the right one D, and `old-ports.ts` changes a child's program from then
+    over, once, as it is read: a new block that names a colour sensor's port goes in its list,
+    which `old-ports.test.ts` checks) (`course-robot.ts`; a level's page reads
+    each robot from one file with its 3D drawing packed, `robot-pack.ts`, made by
+    `scripts/robot-packs.mjs` before `next dev` and `next build`: a new course robot in
+    `COURSE_ROBOTS` gets one by itself; the site serves
     `fixtures/claw-bot.ldr` at `/vendor/learn/`; unit 12's levels say `robot: 'parking'`, the
     same robot with a distance sensor at its back on F, `fixtures/claw-bot-parking.ldr`, which
     `parking-build.test.ts` keeps equal to claw-bot.ldr plus its last step; project 2's say
     `robot: 'cruise'`, the same robot with the distance sensor at its front on F, looking forward
     from the claw motor's left side, `fixtures/claw-bot-cruise.ldr`, which `cruise-build.test.ts`
-    keeps equal to claw-bot.ldr plus its last step, the claw out of its view), the run's input (`run-input.ts`), a level with two robots (`partner`, ADR 0026: `team.ts` makes each robot's Python, with run_task and its radio channels, `check.ts`'s checkTeamRun checks the team's run, the page runs both in one worker, `runTeamOnMat` in `src/lib/sim/run.ts`, and the 3D view draws both, `partners` in `view3d.ts`), the goals
+    keeps equal to claw-bot.ldr plus its last step, the claw out of its view; project 6's say
+    `robot: 'bumper'`, the same robot with a touch sensor there on F, its button the robot's front,
+    `fixtures/claw-bot-bumper.ldr`, checked by `bumper-build.test.ts`), the run's input (`run-input.ts`: its `LEVEL_SEED` makes "random integer" the same in every run of a level), a level with two robots (`partner`, ADR 0026: `team.ts` makes each robot's Python, with run_task and its radio channels, `check.ts`'s checkTeamRun checks the team's run, the page runs both in one worker, `runTeamOnMat` in `src/lib/sim/run.ts`, and the 3D view draws both, `partners` in `view3d.ts`), the goals
     checked from the run and the program's blocks (`check.ts`, `program.ts`), and progress in
     this browser (`progress.ts`), a level's program handed to the Blocks page to run on the
     real robot (`to-blocks.ts`), and the blocks a level gives, which its Python may become when
@@ -360,8 +389,27 @@ entry in [NOTICE](NOTICE).
     **A judge level** (`kind: 'judge'`, `Level.aiAnswer`; a trial, ADR 0033) asks whether an AI's
     program is right before Run (`ai-answer.ts`, `useJudgement`, `JudgeAnswer.tsx`): its answer is
     written beforehand, never fetched; every judge level has the same goal and first hint, and
-    `ai-answer.test.ts` wants both right and wrong answers among them. `Project.trial` frees a
+    `ai-answer.test.ts` wants at least two right and two wrong answers among them; the trial's
+    eight levels are `projects/ai-wrote-this.ts` (`ai-answer-3` to `-8`: one for each episode of
+    the videos' season 3). `Project.trial` frees a
     project from the video and the guide only.
+    **A race** (`kind: 'race'`, `Level.race`; project 9, `projects/two-plans.ts`, on trial;
+    [ADR 0040](docs/adr/0040-race-levels.md)) has no robot, mat or blocks: a plan is a picture flow
+    chart, raced against one MatPilot wrote and shows as the AI's. Its rules are `race/` (pure: the
+    jobs, a plan and its moves, `run.ts`'s simulation, the way through a race in `flow.ts`, where
+    all is drawn in `layout.ts`), its page `RacePlayer.tsx` with `useRace`, never `LevelPlayer`.
+    **`races.test.ts` tries every plan the boxes can make:** the best one passes, none is better, the
+    first one does not pass. One main button, Undo and boxes to drag, and a few words at most: the
+    maintainer's rule. Code that asks whether a level has a program asks `hasProgram(level)`.
+    `scripts/e2e/learn_races.py`.
+    **No page brings all the levels to the browser** (a fifth of a Learn page's scripts until
+    2026-12-28): the pages read their cards (`cards.ts`: a level's title, number, place and
+    picture's words), and a level's page is built with its own level (`forItsPage` in
+    `level.ts`). Client code imports `cards.ts`, never `course.ts` or `projects.ts`
+    (`page-imports.test.ts`). **After adding or changing a level, unit or project, write the cards
+    again:** `docker compose run --rm dev pnpm test src/lib/learn/cards.test.ts -u`; the test
+    fails until then. The map fetches a level's page ahead only once it has stayed in the window
+    a moment (`useRestedInView`), never every level scrolled past.
     **Every level needs a solution:** `levels.test.ts` runs it
     through the generator and the simulation and fails if it does not pass in the level's best
     number of blocks, or uses a block the level does not offer. A level with other versions of its
@@ -372,9 +420,8 @@ entry in [NOTICE](NOTICE).
     Projects ([ADR 0033](docs/adr/0033-projects-in-learn.md)): a few levels for each of MatPilot's
     tech videos, after the units on the map and at `/learn/projects/<project>`
     (`ProjectRow.tsx`, `ProjectPage.tsx`): `projects.ts` (`PROJECTS`, and `ALL_LEVELS`, the
-    course's levels and the projects', which the level pages, the sitemap and every level test
-    read; a level's place, `placeOf`, and its number, "4-2" or "P1-2"), each project's words and
-    levels in `projects/<project>.ts`, its Thai in `texts/th/<project>.json` (the project's words
+    course's levels and the projects', which the level pages and every level test read), each
+    project's words and levels in `projects/<project>.ts`, its Thai in `texts/th/<project>.json` (the project's words
     under its id, with a fingerprint, beside its levels'). **A project's levels are held to every
     rule a course level is, and counted apart from the course:** project 2 (`adaptive-cruise.ts`,
     on the cruise robot) has two goals of its own, `stop-gently` and `keep-gap`, checked in
@@ -387,7 +434,14 @@ entry in [NOTICE](NOTICE).
     (`robots-that-talk.ts`, levels `crossing-1` to `crossing-5`, the claw robot as it is, one
     robot only) has robot B, the bus, as a `partner` whose program is done, the same in every
     level and counted in each best, and unit 15's messages at a crossing; its real part is a red
-    and a green paper card. `LEVELS` stays the course's (the
+    and a green paper card; project 6
+    (`robot-vacuum.ts`, levels `vacuum-1` to `vacuum-5`, on the bumper robot) has a floor of tiles
+    (`Scene.tiles`, `tiles.ts`), the goal `clean` that counts them, and dust that goes as the run
+    plays (`dust-picture.ts`, an overlay of the 3D view); project 7 (`two-minutes.ts`, levels
+    `minutes-1` to `minutes-5`, the claw robot as it is) has several jobs, each a block of its own,
+    and one clock (a level's `seconds`): its limits come from every order of the jobs run in the
+    simulation, listed in its header, so time them again when a job or the room changes. `LEVELS`
+    stays the course's (the
     README's counts, the map's Start and Carry on, the units' certificates); a project has its own
     Start, "x of 5" and certificate. A project is listed only with its levels; a project's address
     and its levels' ids never change once a video's description carries them, and no level is
@@ -457,8 +511,12 @@ entry in [NOTICE](NOTICE).
     source; `th.ts` must have every key, `words.test.ts` checks the keys and `{slots}`), and the
     choice kept in this browser (`store.ts`, through `useLocale`), and a Thai visitor's first
     view (`first-paint.ts`: the root layout's head script hides the built English words until
-    the Thai ones are drawn, at most 3 s; a part that loads its Thai later holds them back with
-    `useHoldWords`, as `useLevelTexts` does, or `useHoldWordsUntil`, as `DocsMain` does). In a
+    the Thai ones are drawn, at most 3 s, or 6 once its scripts run; a part that loads its Thai later holds them back with
+    `useHoldWords`, as `useLevelTexts` does, or `useHoldWordsUntil`, as `DocsMain` does). **Only
+    English is in a page's own scripts**: the Thai words are a file loaded when Thai is shown
+    (`tables.ts`; `page-imports.test.ts` keeps them out), so say a word when it is needed, never
+    in a constant made while a module loads; `scripts/words-preload.mjs` names the file in the
+    head script after the build, so a Thai visitor asks for it at once. In a
     translated part (ADR 0029 D5), a new string goes in both tables and the page takes it from
     `useWords()` or `<Say k>`.
     The repo's browser tools keep UTC (`docs_pictures.Page`), so they see the English site.
@@ -466,6 +524,12 @@ entry in [NOTICE](NOTICE).
     `useLevelTexts`): **when you change a level's words, change its Thai too**; `texts.test.ts`
     fails, naming the level, until you do and set its `from` to the fingerprint it prints. The
     words and rules the Thai keeps to are [docs/translation/thai.md](docs/translation/thai.md).
+    **A sentence made in `src/lib/`** from numbers and names (why a file is no model, a path's
+    problems, a run's review) is a `Phrase` (`phrase.ts`: a key and its values), said by the page:
+    never a finished English string; tests read it with `english()`. What the simulation's worker
+    runs imports `phrase` from `phrase-key.ts`: the word tables stay out of it (`page-imports.test.ts`). What names a block follows the
+    blocks' language: `useWordsAsBlocks()` for the page's words, `blockText()` for the Python
+    editor's messages (`src/lib/blocks/from-python/`).
     What a run's check says is a `Said` (`src/lib/learn/said.ts`): a new message in `check.ts` is
     a `check.*` key in both tables, and a new thing on a mat needs its Thai name in
     `texts/th-labels.json` (`texts.test.ts` names any that lack one). **The blocks start in

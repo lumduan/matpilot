@@ -1,6 +1,8 @@
 # ADR 0015: An AI helper for coding, review and learning to prompt, with any provider
 
 - Status: Accepted. Explain and review built 2026-11-07 (see "Built"); the write mode is not built
+- To be replaced by [ADR 0039](0039-ai-on-the-device.md)'s helper on the device (accepted
+  2026-12-24), once the maintainer has tried that one and says so. Until then this ADR is in force
 - Date: 2026-11-07 (proposed; accepted the same day, with every recommended option)
 - Amends: the "no runtime requests to third-party origins" rule ([CLAUDE.md](../../CLAUDE.md)
   hard constraint 3), for a fixed list of AI provider origins, used only after an adult turns the

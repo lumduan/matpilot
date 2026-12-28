@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """End-to-end check of Learn unit 12 (the parking sensor, ADR 0022) on the built site, in headless
-Chromium: its levels load their own robot (claw-bot-parking.ldr), run in the simulation's worker,
+Chromium: its levels load their own robot (claw-bot-parking.pack.json), run in the simulation's worker,
 and pass with their solutions; the claw robot's levels still load theirs.
 
 Usage: learn_parking.py http://127.0.0.1:3399   (CHROME names the browser)
@@ -71,8 +71,8 @@ def run(page):
     # 12-1 with its solution: it backs up to the wall on all three versions of the mat.
     set_program(page, "parking-1", workspace(BACK_UP))
     open_level(page, "parking-1")
-    check("12-1 shows the parking robot (its model is claw-bot-parking.ldr)",
-          page.eval("performance.getEntriesByType('resource').some(e => e.name.endsWith('/vendor/learn/claw-bot-parking.ldr'))"))
+    check("12-1 shows the parking robot (its file is claw-bot-parking.pack.json)",
+          page.eval("performance.getEntriesByType('resource').some(e => e.name.endsWith('/vendor/learn/claw-bot-parking.pack.json'))"))
     result, words = run_level(page)
     check("12-1's solution passes on every version of the mat", result == "pass", words)
 
@@ -94,7 +94,7 @@ def run(page):
     open_level(page, "moves-1")
     names = page.eval("JSON.stringify(performance.getEntriesByType('resource').map(e => e.name).filter(n => n.includes('/vendor/learn/')))")
     check("1-1 uses the claw robot, without the parking sensor",
-          "claw-bot.ldr" in names and "parking" not in names, names)
+          "claw-bot.pack.json" in names and "parking" not in names, names)
 
 
 def main():

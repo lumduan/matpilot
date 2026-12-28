@@ -6,7 +6,8 @@
 import { EN } from '../i18n/en';
 import { movedTo } from '../moved';
 import { MATPILOT_VIDEOS, videoHref } from '../videos';
-import { ALL_LEVELS, PROJECTS, placeNumber, projectHref } from './projects';
+import { VIDEOS_OUT } from '../video-programs/out';
+import { ALL_LEVELS, PROJECTS, projectHref } from './cards';
 
 /** A step of a made guide; `link` is one of `GUIDE_PAGES`' addresses, or `null`. */
 export interface OwnStep {
@@ -30,6 +31,8 @@ export const GUIDE_PAGES: readonly GuidePage[] = [
   { href: '/robot', label: 'Robots' },
   { href: '/mats', label: 'Mats' },
   { href: '/learn', label: 'Learn' },
+  // Once an episode is out, as in the top bar (ADR 0044 D6).
+  ...(VIDEOS_OUT ? [{ href: '/videos', label: 'Videos' }] : []),
   { href: '/docs', label: 'Docs: Start here' },
   { href: '/docs/get-started', label: 'Docs: Get started' },
   { href: '/docs/learn', label: 'Docs: Learn' },
@@ -39,6 +42,7 @@ export const GUIDE_PAGES: readonly GuidePage[] = [
   { href: '/docs/mats', label: 'Docs: Mats' },
   { href: '/docs/lines-and-walls', label: 'Docs: Lines and walls' },
   { href: '/docs/grown-ups', label: 'Docs: For grown-ups' },
+  { href: '/docs/privacy', label: 'Docs: Privacy' },
   { href: '/docs/credits', label: 'Docs: Credits' },
   { href: '/learn/projects', label: 'Learn: Projects' },
   ...PROJECTS.map((project) => ({
@@ -47,7 +51,7 @@ export const GUIDE_PAGES: readonly GuidePage[] = [
   })),
   ...ALL_LEVELS.map((level) => ({
     href: `/learn/${level.id}`,
-    label: `Level ${placeNumber(level)} ${level.title}`,
+    label: `Level ${level.number} ${level.title}`,
   })),
   ...MATPILOT_VIDEOS.map((video) => ({
     href: videoHref(video.id)!,

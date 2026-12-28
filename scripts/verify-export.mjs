@@ -11,7 +11,8 @@
 //      (out/vendor/rapier/, ADR 0020) or the LDraw parts' sizes and shapes with their licence
 //      (out/vendor/ldraw/, ADR 0017) is missing, or one of the examples that the Robots and Mats
 //      pages' "Try an example" adds (out/vendor/learn/claw-bot.ldr, out/vendor/examples/
-//      harbour-town.pdf) is missing,
+//      harbour-town.pdf) is missing, or a Learn robot's model in out/vendor/learn/ has no pack of
+//      its own beside it (scripts/robot-packs.mjs, src/lib/learn/robot-pack.ts),
 //      or
 //   4. an exported page lacks the Content-Security-Policy meta tag, or its policy allows any
 //      origin but the page's own. The exceptions are in connect-src: https://api.github.com, for
@@ -41,7 +42,12 @@
 //      out/lesson-thumbs/, out/lessons/ holds a file that is not on
 //      src/lib/learn/lessons/clips.json or differs from its size and SHA-256 there, or the
 //      offline copy lists one. A build without the clips is fine: CI's deploy job adds them
-//      afterwards with scripts/lesson-clips.mjs, which checks the same.
+//      afterwards with scripts/lesson-clips.mjs, which checks the same, or
+//  11. a script of out/ holds something the older browsers of package.json's `browserslist` cannot
+//      read, so that nothing in it would run there (docs/compatibility.md, "How old a browser may
+//      be"): a class's static block, or a regular expression that looks behind itself, which the
+//      build cannot rewrite. pdf.js's worker must be the one made for them
+//      (scripts/vendor-assets.mjs).
 //
 // The CSP is also sent as an HTTP header by the preview image (docker/security-headers.conf;
 // src/lib/csp.test.ts keeps it equal to src/lib/csp.ts). This script cannot see the Web Workers'
@@ -271,6 +277,19 @@ for (const file of EXAMPLES.filter((each) => !existsSync(each))) {
     `${file} is missing. The Robots and Mats pages' "Try an example" fetches it; did scripts/vendor-assets.mjs run?`,
   );
 }
+// Each of the course's robots in one file, made from the very model the site serves.
+const LEARN_FILES = join(OUT_DIR, 'vendor', 'learn');
+for (const name of existsSync(LEARN_FILES) ? readdirSync(LEARN_FILES) : []) {
+  if (!name.endsWith('.ldr')) continue;
+  const model = join(LEARN_FILES, name);
+  const file = model.replace(/\.ldr$/, '.pack.json');
+  const pack = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
+  if (pack?.file !== name || pack.text !== readFileSync(model, 'utf8')) {
+    problems.push(
+      `${file} is missing or is not made from ${name}. A Learn level reads its robot from it; did scripts/robot-packs.mjs run?`,
+    );
+  }
+}
 /** The claw robot's building guide, which Learn level 0-2 and the Docs link to (COURSE_GUIDE_URL). */
 const BUILD_GUIDE = join(OUT_DIR, 'vendor', 'learn', 'claw-bot-build-guide.pdf');
 if (!existsSync(BUILD_GUIDE)) {
@@ -304,6 +323,7 @@ if (!existsSync(INDEX)) {
 problems.push(...offlineProblems());
 problems.push(...pagesHeadersProblems());
 problems.push(...lessonProblems());
+problems.push(...olderBrowserProblems());
 
 /** Check 10: Pages' size for one file, and the lesson clips (ADR 0030). */
 function lessonProblems() {
@@ -343,6 +363,28 @@ function lessonProblems() {
     for (const [path] of isOfflineList(list) ? list.files : []) {
       if (isLessonFile(path)) found.push(`${listFile} lists the lesson clip ${path}`);
     }
+  }
+  return found;
+}
+
+/**
+ * Check 11: what an older browser cannot read. The AI helper's SDKs hold one such expression of
+ * their own (a path of dots); they are loaded only when the helper is used, so it is let be.
+ */
+function olderBrowserProblems() {
+  const found = [];
+  if (!existsSync(OUT_DIR)) return found;
+  const SDK_EXPRESSION = '(?<=^|\\/)(?:\\.|%2e)';
+  for (const file of walk(OUT_DIR).filter((name) => /\.m?js$/.test(name))) {
+    const code = readFileSync(file, 'utf8').replaceAll(SDK_EXPRESSION, '');
+    const name = relative('.', file);
+    if (/\bstatic\s*\{/.test(code)) found.push(`${name} has a class with a static block`);
+    const behind = /\(\?<[=!].{0,30}/.exec(code);
+    if (behind) found.push(`${name} has an expression that looks behind itself: ${behind[0]}`);
+  }
+  const worker = join(OUT_DIR, 'vendor', 'pdfjs', 'pdf.worker.min.js');
+  if (existsSync(worker) && !readFileSync(worker, 'utf8').includes('.withResolvers??=')) {
+    found.push(`${worker} lacks src/lib/mats/older-browsers.ts`);
   }
   return found;
 }
@@ -438,5 +480,5 @@ if (problems.length > 0) {
 }
 
 console.log(
-  `Static export verified: ${INDEX} exists, no exported HTML/CSS loads a third-party origin, every page's CSP allows only its own origin (plus, in connect-src, GitHub's API and the AI helper's providers), the offline copy lists every file with its hash, and the security headers, out/_headers carries the security headers for Cloudflare Pages, every link to YouTube is to MatPilot's own videos, in a new tab, no file is over Pages' 25 MiB, and the lesson clips present are those on their list, outside the offline copy.`,
+  `Static export verified: ${INDEX} exists, no exported HTML/CSS loads a third-party origin, every page's CSP allows only its own origin (plus, in connect-src, GitHub's API and the AI helper's providers), the offline copy lists every file with its hash, and the security headers, out/_headers carries the security headers for Cloudflare Pages, every link to YouTube is to MatPilot's own videos, in a new tab, no file is over Pages' 25 MiB, the lesson clips present are those on their list, outside the offline copy, and no script holds what the older browsers it is built for cannot read.`,
 );

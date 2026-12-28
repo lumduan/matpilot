@@ -148,7 +148,7 @@ def run(page):
     # Run is Stop while the program runs.
     page.click("document.querySelector('.studio-actions .button-stop')")
     wait_for("!window.__fakeHub.running")
-    wait_for(f"!{T('debug')}.disabled")
+    wait_for(f"!{T('debug')}.disabled && {T('debug')}.ariaDisabled !== 'true'")
 
     # --- Debug: paused before the first block ----------------------------------------------------------
     paused = start_debug()
@@ -162,6 +162,8 @@ def run(page):
           "count" in values and "0" in values and "Colour sensor C: light" in values and "44 %" in values and "white" in values, values)
     check("Debug, Load and Start over are greyed while it runs", page.eval(f"{T('debug')}.disabled && {T('load')}.disabled && {T('start-over')}.disabled"))
     check("the Python view marks the first block's line", wait_for(f"{T('code-mark')} !== null", timeout=3))
+    page.wait(0.8)  # it slides there
+    check("and shows it from its beginning, not under the line numbers", page.eval(f"{T('python-code')}.scrollLeft") == 0, page.eval(f"{T('python-code')}.scrollLeft"))
     dp_shot = page.shot()
     dp_shot.save(os.path.join(SHOTS, "debug-paused-en-1280.png"))
 

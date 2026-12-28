@@ -10,7 +10,7 @@ import { realBoxTable } from '../ldraw/test-models';
 import { COURSE_ROBOTS, readCourseRobot, type CourseRobotKind } from './course-robot';
 import { LEVELS } from './course';
 import { ALL_LEVELS } from './projects';
-import { solutionWorkspace, startWorkspace, type Level } from './level';
+import { hasProgram, solutionWorkspace, startWorkspace, type Level } from './level';
 import { levelOffered } from './offered';
 import { programWorkspace, type WorkspaceState } from './program';
 import { typesIn } from './own-blocks';
@@ -29,6 +29,7 @@ const ROBOTS = {
   claw: loadRobot('claw'),
   parking: loadRobot('parking'),
   cruise: loadRobot('cruise'),
+  bumper: loadRobot('bumper'),
 };
 
 const opened: Blockly.Workspace[] = [];
@@ -72,7 +73,8 @@ function programs(level: Level) {
 }
 
 describe.each(
-  ALL_LEVELS.filter((level) => level.kind !== 'guide').map((level) => [level.id, level]),
+  // A guide and a race (ADR 0040) have no solution in blocks to offer the blocks of.
+  ALL_LEVELS.filter(hasProgram).map((level) => [level.id, level]),
 )('level %s', (_, level) => {
   it('offers every block its solution uses', () => {
     const offered = levelOffered(level);

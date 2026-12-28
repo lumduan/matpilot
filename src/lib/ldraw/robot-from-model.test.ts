@@ -1,3 +1,4 @@
+import { english } from '../i18n/phrase';
 import { describe, expect, it } from 'vitest';
 import { readLdraw } from './model';
 import { robotFromModel } from './robot-from-model';
@@ -146,7 +147,7 @@ describe('a robot from a LEGO model', () => {
       `1 16 0 -20 0 ${LOOK_DOWN} 37308p05.dat`,
     ].join('\n');
     const robot = robotOf(sameWay);
-    expect(robot.notes).toEqual([
+    expect(robot.notes.map(english)).toEqual([
       'The body reaches 120 mm to the left of the middle and 88 mm to the right. MatPilot draws it as wide on both sides, 240 mm.',
       'Both drive motors face the same way, so MatPilot cannot tell which one must turn the other way round. Check that the robot drives forward.',
       'MatPilot knows one part (colour sensor) only by its number, not its exact version: check where it is.',
@@ -174,7 +175,7 @@ describe('a robot from a LEGO model', () => {
     expect(robot.wheels.diameterMm).toBeCloseTo((tyre.max[1] - tyre.min[1]) * 0.4, 0);
     expect(robot.wheels.trackMm).toBe(120);
     expect(robot.parts.filter((part) => part.kind === 'drive-wheel')).toHaveLength(4);
-    expect(robot.notes).toContain(
+    expect(robot.notes.map(english)).toContain(
       'MatPilot found no motor for each drive wheel: choose the drive motors’ type on the Robots page.',
     );
   });
@@ -182,14 +183,14 @@ describe('a robot from a LEGO model', () => {
   it('refuses a model without a pair of wheels', () => {
     const model = readLdraw(HUB_LINE, 'hub.ldr');
     if (!model.ok) throw new Error(model.message);
-    expect(robotFromModel(model.model, table)).toEqual({
+    expect(robotFromModel(model.model, table)).toMatchObject({
       ok: false,
       message:
         'MatPilot found no wheels in this model. A robot that drives needs a wheel on each side, turning on one line.',
     });
     const one = readLdraw([HUB_LINE, DRIVE_LINES[0]!].join('\n'), 'one.ldr');
     if (!one.ok) throw new Error(one.message);
-    expect(robotFromModel(one.model, table)).toEqual({
+    expect(robotFromModel(one.model, table)).toMatchObject({
       ok: false,
       message:
         'MatPilot found no two wheels on one axle. A robot that drives needs a wheel on each side, turning on one line.',

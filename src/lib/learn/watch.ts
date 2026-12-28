@@ -18,7 +18,7 @@ import type { Prop } from '../ldraw/view3d';
 import type { Frame } from '../sim/engine';
 import type { SimResult } from '../sim/runner';
 import { visitZones } from './check';
-import { levelTrials, solutionWorkspace, type Level, type Trial } from './level';
+import { hasProgram, levelTrials, solutionWorkspace, type Level, type Trial } from './level';
 import { programWorkspace, type WorkspaceState } from './program';
 import type { WatchShown } from './progress';
 import { SCENE_RGB, type Scene, type Zone } from './scene';
@@ -27,11 +27,12 @@ import { hexColour, townProps } from './town-props';
 /**
  * Whether a level shows the panel. Not a guide (unit 0: no run), not a predict level (the run is
  * the answer the child must predict) or a judge level (it would tell whether the AI was right),
- * and not a level made on the page (ADR 0023: not in this prototype). Every other level of the
- * course and the projects carries a solution.
+ * not a race (ADR 0040: it would show the plan the child is to find), and not a level made on the
+ * page (ADR 0023: not in this prototype). Every other level of the course and the projects carries
+ * a solution.
  */
 export function showsHowToPass(level: Level): boolean {
-  if (level.kind === 'guide' || level.kind === 'predict' || level.prediction) return false;
+  if (!hasProgram(level) || level.kind === 'predict' || level.prediction) return false;
   if (level.kind === 'judge') return false;
   if (level.unit === 'own') return false;
   return level.solution.length > 0;
@@ -79,9 +80,10 @@ export const passTrial = (level: Level): Trial => levelTrials(level)[0]!;
 
 /**
  * A run for playback only: the robot's pose, the pushed objects, the moving parts and the wheels,
- * frame by frame, and the objects the run moves. Everything else a run carries (what the program printed,
- * its steps, its tasks, its readings, its errors) is left out, so nothing of the program can
- * reach the panel.
+ * frame by frame, the objects the run moves, and which of the hub's lights are on (what the robot
+ * shows, never the block that lit them). Everything else a run carries (what the program printed, its
+ * steps, its tasks, its readings, its errors) is left out, so nothing of the program can reach the
+ * panel.
  */
 export function playbackOnly(result: SimResult): SimResult {
   const frames: Frame[] = result.frames.map((frame) => ({
@@ -106,6 +108,7 @@ export function playbackOnly(result: SimResult): SimResult {
         }
       : null,
     programDrive: null,
+    ...(result.hub ? { hub: result.hub } : {}),
   };
 }
 
@@ -131,7 +134,7 @@ export function passRun(robot: SimResult, partners: readonly SimResult[] = []): 
 /**
  * The 3D view's look of a version of the mat, as the level page's (src/hooks/useLearn.ts
  * `useLevelRun`): each parcel in its own colour, each block in grey, the town, and the flags to
- * pass, which fade as the robot visits them. No ruler.
+ * pass, which fade as the robot visits them, or the dust it cleans up. No ruler.
  */
 export function passLook(
   level: Level,
@@ -141,6 +144,7 @@ export function passLook(
   readonly props: readonly Prop[];
   readonly snaps: readonly [];
   readonly flags?: { readonly scene: Scene; readonly zones: readonly Zone[] };
+  readonly floor?: Scene;
 } {
   const colours: Record<string, number> = {};
   for (const parcel of trial.scene.parcels) {
@@ -153,6 +157,7 @@ export function passLook(
     props: townProps(trial.scene, trial.start ?? level.start),
     snaps: [],
     ...(zones.length > 0 ? { flags: { scene: trial.scene, zones } } : {}),
+    ...(trial.scene.tiles ? { floor: trial.scene } : {}),
   };
 }
 

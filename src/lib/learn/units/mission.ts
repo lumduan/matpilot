@@ -415,7 +415,7 @@ const levels: Level[] = [
     hints: [
       'Each parcel is the same job: grab it, read its card, take it up or down, let it go, come back to the street facing along it. Build that job once, inside “define deliver”.',
       'From the start, 250 mm brings the first parcel between the fingers, and 400 mm more the second. At the end, turn round and drive home.',
-      'deliver: close the claw; if C sees blue: turn left 90°, move 300 mm, open the claw, move backward 300 mm, turn right 90°; else the same with the turns the other way. Program: move 250 mm, deliver, move 400 mm, deliver, turn 180°, move 650 mm.',
+      'deliver: close the claw; if D sees blue: turn left 90°, move 300 mm, open the claw, move backward 300 mm, turn right 90°; else the same with the turns the other way. Program: move 250 mm, deliver, move 400 mm, deliver, turn 180°, move 650 mm.',
     ],
     solution: [move(250), call('deliver'), move(400), call('deliver'), turn(180), move(650)],
     solutionDefines: [define('deliver', DELIVER)],
@@ -467,8 +467,8 @@ const levels: Level[] = [
     best: 14,
     hints: [
       'Grab the parcel first: 250 mm brings it between the fingers, with the colour sensor over the card.',
-      'Put a second “if … else …” inside the first one’s “else”: if it is not blue, ask whether it is green. Tap the colour in “C sees blue?” to change it.',
-      'move 250 mm, close the claw, then if C sees blue: turn left 90°, move 300 mm, open the claw; else: if C sees green: turn right 90°, move 300 mm, open the claw; else: move 300 mm, open the claw.',
+      'Put a second “if … else …” inside the first one’s “else”: if it is not blue, ask whether it is green. Tap the colour in “D sees blue?” to change it.',
+      'move 250 mm, close the claw, then if D sees blue: turn left 90°, move 300 mm, open the claw; else: if D sees green: turn right 90°, move 300 mm, open the claw; else: move 300 mm, open the claw.',
     ],
     solution: [
       move(250),
@@ -515,7 +515,7 @@ const levels: Level[] = [
     hints: [
       'The follow block stops at the line across the road: there the parcel is between the fingers. If a finger knocks it away, open the claw wide before you set off.',
       'After grabbing it, turn round on the spot and follow the road again: it stops at the line behind the start.',
-      'open the claw, follow the line between C and D until both see a crossing line, close the claw, turn 180°, follow the line between C and D until both see a crossing line, open the claw.',
+      'open the claw, follow the line between D and C until both see a crossing line, close the claw, turn 180°, follow the line between D and C until both see a crossing line, open the claw.',
     ],
     solution: [
       openClaw(),
@@ -577,7 +577,7 @@ const levels: Level[] = [
     hints: [
       'Plan it like Parcel day (10-1), with three answers instead of two: deliver asks “blue?”, and if not, “yellow?”. Open the claw with “motor E go to position 0”, so it is just as open for the second parcel.',
       'The Blue house is 330 mm up, the Yellow house 140 mm up, the Green house 300 mm down. After letting go, drive back the same way and turn to face along the street again.',
-      'Program: set motor E position to 0, move 250 mm, deliver, move 400 mm, deliver, turn 180°, move 650 mm. deliver: close the claw; if C sees blue: up 330 mm and back; else if C sees yellow: up 140 mm and back; else: down 300 mm and back. Each “up and back”: turn left 90°, move, motor E go to position 0, move backward, turn right 90° (down: right first, then left).',
+      'Program: set motor E position to 0, move 250 mm, deliver, move 400 mm, deliver, turn 180°, move 650 mm. deliver: close the claw; if D sees blue: up 330 mm and back; else if D sees yellow: up 140 mm and back; else: down 300 mm and back. Each “up and back”: turn left 90°, move, motor E go to position 0, move backward, turn right 90° (down: right first, then left).',
     ],
     solution: [
       clawZero(),
@@ -638,8 +638,8 @@ const levels: Level[] = [
     best: 14,
     hints: [
       'Run it, then look at the buttons above the robot in 3D: Blue card, Green card, Red card. Which one has ✗?',
-      'With the green card the parcel goes up, but the Green house is below the street. Find the blocks that run when C sees green.',
-      'In “if C sees green”, change “turn left 90°” to “turn right 90°”.',
+      'With the green card the parcel goes up, but the Green house is below the street. Find the blocks that run when D sees green.',
+      'In “if D sees green”, change “turn left 90°” to “turn right 90°”.',
     ],
     solution: [
       move(250),
@@ -754,7 +754,7 @@ const levels: Level[] = [
     hints: [
       'It is Parcel day (10-1) with one more parcel: the parcels are 400 mm apart, and the start area is 1050 mm back from where the robot takes the third.',
       'Set motor E’s position to 0 first. In deliver, let go with “motor E go to position 0” instead of opening by some degrees: then the claw is just as open for every parcel.',
-      'Program: set motor E position to 0, move 250 mm, deliver, move 400 mm, deliver, move 400 mm, deliver, turn 180°, move 1050 mm. deliver: close the claw; if C sees blue: turn left 90°, move 280 mm, motor E go to position 0, move backward 280 mm, turn right 90°; else: turn right 90°, move 300 mm, motor E go to position 0, move backward 300 mm, turn left 90°. Up is 280 mm here, not 300: with 300, the second parcel lands just past its house.',
+      'Program: set motor E position to 0, move 250 mm, deliver, move 400 mm, deliver, move 400 mm, deliver, turn 180°, move 1050 mm. deliver: close the claw; if D sees blue: turn left 90°, move 280 mm, motor E go to position 0, move backward 280 mm, turn right 90°; else: turn right 90°, move 300 mm, motor E go to position 0, move backward 300 mm, turn left 90°. Up is 280 mm here, not 300: with 300, the second parcel lands just past its house.',
     ],
     solution: [
       clawZero(),
@@ -827,7 +827,7 @@ const levels: Level[] = [
     hints: [
       'Parcel day’s program (10-1) is not enough here: put down turned, the robot drives past the parcels at a slant.',
       '“line up on the line” first. It stops square to the line, 100 mm before where it takes the first parcel.',
-      'Program: line up on the line going forward, move 100 mm, deliver, move 400 mm, deliver, turn 180°, move 650 mm. deliver, as in Parcel day: close the claw; if C sees blue: turn left 90°, move 300 mm, open the claw, move backward 300 mm, turn right 90°; else the same with the turns the other way.',
+      'Program: line up on the line going forward, move 100 mm, deliver, move 400 mm, deliver, turn 180°, move 650 mm. deliver, as in Parcel day: close the claw; if D sees blue: turn left 90°, move 300 mm, open the claw, move backward 300 mm, turn right 90°; else the same with the turns the other way.',
     ],
     solution: [
       lineUp(),
@@ -926,7 +926,7 @@ const levels: Level[] = [
         text: 'On 10-4’s page, open Set it up for real and press Download the mat picture. Have it printed at its real size (1200 × 900 mm), or lay the houses out with paper as the list says. Make three cards from paper, 120 × 80 mm each: one blue, one yellow, one green.',
       },
       {
-        text: 'Make two parcels about 32 mm wide and 40 mm tall (two 2 × 4 LEGO bricks side by side, four layers high), and put them on the cards where the list says.',
+        text: 'Make two parcels about 32 mm wide and 40 mm tall (two 2 × 4 LEGO bricks side by side, four layers high, each layer turned a quarter turn from the one below), and put them on the cards where the list says.',
       },
       {
         text: 'Open the claw wide by hand: the program counts that as open (it sets the claw’s position to 0 at the start). Then, on 10-4’s page, press On the real robot. On the Blocks page, press Open it, connect the hub, and press Run. Time it: is it done within two minutes?',
@@ -980,7 +980,7 @@ const levels: Level[] = [
     hints: [
       'Each parcel is Busy day’s job (10-4): grab it, ask “blue?”, and if not, “yellow?”. Build it once, inside “define deliver”. The parcels are 400 mm apart, as in Three parcels (10-7), so a loop can take the robot to the second and third.',
       'The Blue house is 330 mm up, the Yellow house 140 mm up, the Green house 300 mm down. Let go with “motor E go to position 0”. From the third parcel, the start area is 1050 mm back. At 40 % it all takes about 29 seconds: “set movement speed” makes it quicker, as in Against the clock (9-9).',
-      'Program: set movement speed to 100 %, set motor E position to 0, move 250 mm, deliver, repeat 2 times: move 400 mm, deliver; then turn 180°, move 1050 mm. deliver: close the claw; if C sees blue: up 330 mm and back; else if C sees yellow: up 140 mm and back; else: down 300 mm and back. Each “up and back”: turn left 90°, move, motor E go to position 0, move backward, turn right 90° (down: right first, then left).',
+      'Program: set movement speed to 100 %, set motor E position to 0, move 250 mm, deliver, repeat 2 times: move 400 mm, deliver; then turn 180°, move 1050 mm. deliver: close the claw; if D sees blue: up 330 mm and back; else if D sees yellow: up 140 mm and back; else: down 300 mm and back. Each “up and back”: turn left 90°, move, motor E go to position 0, move backward, turn right 90° (down: right first, then left).',
     ],
     solution: [
       setSpeed(100),
@@ -1049,7 +1049,7 @@ const levels: Level[] = [
     hints: [
       'Grab the parcel first: 250 mm brings it between the fingers, with the colour sensor over the card. Then ask “blue?”, and if not, “green?”, as in Three ways (10-2).',
       'Above the road works: up 250 mm, along 500 mm, down 250 mm, then face along the street again. Below them: the same with every turn the other way. With a red card: straight on 500 mm. Open the claw at the end, whichever way the robot came.',
-      'move 250 mm, close the claw, then if C sees blue: turn left 90°, move 250 mm, turn right 90°, move 500 mm, turn right 90°, move 250 mm, turn left 90°; else: if C sees green: the same with right and left swapped; else: move 500 mm. Then open the claw.',
+      'move 250 mm, close the claw, then if D sees blue: turn left 90°, move 250 mm, turn right 90°, move 500 mm, turn right 90°, move 250 mm, turn left 90°; else: if D sees green: the same with right and left swapped; else: move 500 mm. Then open the claw.',
     ],
     solution: [
       move(250),

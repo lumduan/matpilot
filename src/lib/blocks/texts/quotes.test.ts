@@ -94,9 +94,8 @@ function levelNames(): Set<string> {
   };
   walk(ALL_LEVELS);
   // The Docs' own examples.
-  for (const name of ['laps', 'square', 'side', 'distance', 'count', 'angle', 'main', 'motor']) {
-    names.add(name);
-  }
+  const docs = ['laps', 'square', 'side', 'distance', 'count', 'angle', 'main', 'motor', 'dot'];
+  for (const name of docs) names.add(name);
   return names;
 }
 
@@ -350,7 +349,8 @@ describe('each Thai quote of a block has its English (./th-quotes.json)', () => 
         (quote) =>
           hasThai(quote) &&
           !THAI_NOT_BLOCKS.has(quote) &&
-          isBlockQuote(quote) &&
+          // A block of the level's own, "define lamp", is not among the blocks this test loads.
+          (isBlockQuote(quote) || quote.startsWith('สร้างบล็อก ')) &&
           table[quote] === undefined,
       );
       expect(missing).toEqual([]);

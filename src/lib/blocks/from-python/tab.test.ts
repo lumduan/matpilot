@@ -35,6 +35,9 @@ import { wordFor, wordsAfter } from './vocabulary';
 type State = Record<string, unknown>;
 
 const num = (value: number) => ({ shadow: { type: 'math_number', fields: { NUM: value } } });
+const lightPlace = (value: number) => ({
+  shadow: { type: 'mp_light_place', fields: { PLACE: String(value) } },
+});
 
 function chain(blocks: State[]): State | undefined {
   return blocks.reduceRight<State | undefined>(
@@ -587,8 +590,15 @@ describe('Python back to blocks: shapes the generator varies', () => {
       { type: 'mp_hub_beep', inputs: { FREQUENCY: num(1000), DURATION: num(50) } },
       {
         type: 'mp_light_pixel',
-        fields: { ROW: '5', COLUMN: '2' },
-        inputs: { BRIGHTNESS: num(40) },
+        inputs: { COLUMN: lightPlace(2), ROW: lightPlace(5), BRIGHTNESS: num(40) },
+      },
+      {
+        type: 'mp_light_pixel',
+        inputs: {
+          COLUMN: { ...lightPlace(3), block: sum },
+          ROW: { ...lightPlace(3), block: { type: 'math_number', fields: { NUM: 7 } } },
+          BRIGHTNESS: num(40),
+        },
       },
       {
         type: 'mp_move_start_steering',
@@ -1125,7 +1135,9 @@ describe('Python back to blocks: changes', () => {
     ]);
     const check = (body: string) => problemsOf(program, MAIN_TAB_ID, withMain(program, body));
     expect(check('robot.straight(300')[0]).toMatch(/syntax error/);
-    expect(check('x = [1, 2]')).toEqual(['[1, 2] | There is no block for this yet.']);
+    expect(check('x = [1, 2]')).toEqual([
+      'x = [1, 2] | A list starts empty, and list_add(x, 90) puts a thing in it. x.clear() empties it again.',
+    ]);
     expect(check('print(speed)')).toEqual([
       'speed | There is no variable called “speed”. Set it first, for example speed = 0.',
     ]);
@@ -1282,6 +1294,7 @@ describe('the editor’s suggestions and help', () => {
     ]);
     expect(programNames(program, program[0]!)).toEqual({
       variables: ['count'],
+      lists: [],
       shared: ['laps'],
       devices: [
         { name: 'arm', type: 'Motor' },
@@ -1325,6 +1338,7 @@ describe('the editor’s suggestions and help', () => {
   it('explain the name under the pointer', () => {
     const names = {
       variables: [],
+      lists: [],
       shared: [],
       devices: [{ name: 'arm', type: 'Motor' as const }],
       functions: [],

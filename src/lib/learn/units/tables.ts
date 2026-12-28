@@ -535,7 +535,7 @@ const levels: Level[] = [
     seconds: 120,
     hints: [
       'The pieces are 400 mm apart, and the first card is 400 mm ahead. Fill in “check” to look at the card under the robot and take the piece up only if it is red.',
-      'In “check”: if C sees red, turn left, move 140 mm, close the claw, move 250 mm, open the claw, move back 390 mm and turn right again.',
+      'In “check”: if D sees red, turn left, move 140 mm, close the claw, move 250 mm, open the claw, move back 390 mm and turn right again.',
       'Program: repeat 3 times: move 400 mm, check. Then turn 180° and move 1200 mm back into the start area.',
     ],
     solution: [repeat(3, [move(400), call('check')]), turn(180), move(1200)],
@@ -577,9 +577,9 @@ const levels: Level[] = [
     best: 22,
     seconds: 120,
     hints: [
-      'The code card is 250 mm ahead, under the colour sensors. Stop on it and “set code to (colour sensor C colour)”.',
+      'The code card is 250 mm ahead, under the colour sensors. Stop on it and “set code to (colour sensor D colour)”.',
       'From the card, the parcel is 250 mm on; then 600 mm more brings it between the barriers to the crossing of the areas. Blue is up, red is down, green is straight on, each 300 mm.',
-      'move 250 mm, set code to C’s colour, move 250 mm, close the claw, move 600 mm; if code = blue: turn left 90°, move 300 mm, open; else if code = green: move 300 mm, open; else: turn right 90°, move 300 mm, open.',
+      'move 250 mm, set code to D’s colour, move 250 mm, close the claw, move 600 mm; if code = blue: turn left 90°, move 300 mm, open; else if code = green: move 300 mm, open; else: turn right 90°, move 300 mm, open.',
     ],
     solution: [
       move(250),
@@ -620,9 +620,9 @@ const levels: Level[] = [
     best: 12,
     seconds: 120,
     hints: [
-      'Look before moving: if C sees green, the robot is in the green area, down below; else it is in the blue one.',
+      'Look before moving: if D sees green, the robot is in the green area, down below; else it is in the blue one.',
       'The checkpoint is 700 mm on, halfway between the two areas; the areas’ middles are 643 mm apart.',
-      'if C sees green: move 700 mm, turn left 90°, move 643 mm, turn left 90°, move 700 mm; else: the same with right turns.',
+      'if D sees green: move 700 mm, turn left 90°, move 643 mm, turn left 90°, move 700 mm; else: the same with right turns.',
     ],
     solution: [
       ifElse(
@@ -686,8 +686,8 @@ const levels: Level[] = [
     seconds: 120,
     hints: [
       'Close the claw on the water first. The doors are 400 mm apart, and the first is 400 mm ahead.',
-      'Repeat until C sees red: move 400 mm. Then the robot is at the right door.',
-      'close the claw; repeat until C sees red: move 400 mm; turn left 90°, move 400 mm, open the claw.',
+      'Repeat until D sees red: move 400 mm. Then the robot is at the right door.',
+      'close the claw; repeat until D sees red: move 400 mm; turn left 90°, move 400 mm, open the claw.',
     ],
     solution: [
       closeClaw(),
@@ -734,7 +734,7 @@ const levels: Level[] = [
     hints: [
       'Only one thing has to change, inside “deliver”: which colour sends the parcel up.',
       'Up is the Blue area. Under today’s rule, which card’s parcel goes up?',
-      'In deliver, change “C sees blue” to “C sees green”.',
+      'In deliver, change “D sees blue” to “D sees green”.',
     ],
     solution: SURPRISE_MAIN,
     solutionDefines: [define('deliver', SURPRISE_DELIVER)],
@@ -782,7 +782,7 @@ const levels: Level[] = [
     hints: [
       'It is Read the code first (13-3) with a way home: deliver, come back to the crossing, and face the same way again before the next job.',
       'From the crossing, the branch is 390 mm ahead: push it 420 mm and it is off the side road. Then back up, turn round, and the start area is 1100 mm away.',
-      'move 250 mm, set code to C’s colour, move 250 mm, close the claw, move 600 mm; if code = blue: turn left 90°, move 300 mm, open, move back 300 mm, turn right 90°; else: the same, turning right then left; move 420 mm, move back 420 mm, turn 180°, move 1100 mm.',
+      'move 250 mm, set code to D’s colour, move 250 mm, close the claw, move 600 mm; if code = blue: turn left 90°, move 300 mm, open, move back 300 mm, turn right 90°; else: the same, turning right then left; move 420 mm, move back 420 mm, turn 180°, move 1100 mm.',
     ],
     solution: [
       move(250),
@@ -841,7 +841,7 @@ const levels: Level[] = [
     best: 19,
     seconds: 120,
     hints: [
-      'First turn the card into a number: if C sees blue, set n to 1; else if C sees green, set n to 2; else set n to 3.',
+      'First turn the card into a number: if D sees blue, set n to 1; else if D sees green, set n to 2; else set n to 3.',
       'The garages’ doors are 300 mm apart, the first 300 mm ahead: “repeat n times: move 300 mm” takes the robot to the right one, and the same again brings it back. Put the variable “n” into the repeat’s number.',
       'After the ifs: repeat n times: move 300 mm; turn left 90°, move 220 mm, close the claw, move back 220 mm, turn left 90°; repeat n times: move 300 mm; open the claw.',
     ],
@@ -939,7 +939,7 @@ const levels: Level[] = [
     seconds: 120,
     hints: [
       'The stops are where 13-7’s were, with one more: the first 250 mm from the start, then every 400 mm. Each card is under the robot when its parcel is in the claw.',
-      '“deliver” is 13-7’s, under the usual rule: close the claw, then if C sees blue: up and back, else: down and back. Up is turn left 90°, move 300 mm, open the claw, move back 300 mm, turn right 90°.',
+      '“deliver” is 13-7’s, under the usual rule: close the claw, then if D sees blue: up and back, else: down and back. Up is turn left 90°, move 300 mm, open the claw, move back 300 mm, turn right 90°.',
       'Program: move 250 mm, deliver, then repeat 2 times: move 400 mm, deliver. Then turn 180° and move 1050 mm to park.',
     ],
     solution: THREE_MAIN,

@@ -54,6 +54,42 @@ On Windows, Chrome's Web Bluetooth needs Windows 10 version 1703 (Creators Updat
 
 [impl-status]: https://github.com/WebBluetoothCG/web-bluetooth/blob/main/implementation-status.md
 
+## How old a browser may be
+
+Learning, the simulation, the Robots and Mats pages and the Docs need no Bluetooth, so they are for
+any browser: a school's tablet, an old iPad. The site is built for the browsers in `package.json`'s
+`browserslist`: **Safari 15.4, Chrome and Edge 98, Firefox 114, or newer** (the first two of 2022,
+Firefox of 2023: [before 114](https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Releases/114)
+it had no module workers, and a program runs in one). Firefox 115 is
+[the last one for Windows 7 and 8](https://support.mozilla.org/kb/firefox-users-windows-7-8-and-81-moving-extended-support).
+A browser in which the pages cannot start (Firefox before 94, the others before the versions
+above) says so at the bottom of the page (`src/lib/compat/too-old.ts`, `public/too-old.js`), and `scripts/verify-export.mjs` (check 11) fails the build when a script holds
+something the oldest of them cannot read. What a browser reads but does not have is not found by
+any check but trying it: `src/lib/mats/older-browsers.ts` and `src/lib/blocks/older-browsers.ts`
+stand in for two such things. In the styles, `dvh` has a `vh` before it (Chrome before 108), and
+`:has()` (Firefox before 121, Chrome before 105) only makes something nicer: nothing a page needs
+may rest on it.
+
+Tried on 2026-12-28 with the browsers' own engines, headless on Linux, on the built site: the home
+page, the Learn map, level 1-1 (its blocks, the robot in 3D, Run, its Python), the Blocks page, the
+example robot and the example mat (a PDF), a program run on it, the robot's LEGO model, the Docs'
+search and the Python editor.
+
+| Engine                | Before this date                                                 | Since                    |
+| --------------------- | ---------------------------------------------------------------- | ------------------------ |
+| Safari 15.4 (WebKit)  | the pages' words only; nothing started                           | everything but the 3D \* |
+| Safari 17.4 (WebKit)  | no PDF mat, the example mat neither                              | everything               |
+| Safari 18.4 (WebKit)  | no PDF mat, the example mat neither                              | everything               |
+| Chrome 102 (Chromium) | no PDF mat, the example mat neither                              | everything               |
+| Chrome 113            | no PDF mat, the example mat neither                              | everything               |
+| Chrome 138            | no PDF mat, the example mat neither                              | everything               |
+| Firefox 115           | no Learn level opened, blocks lay on one another, and no PDF mat | everything but the 3D \* |
+
+\* These two engines have no 3D graphics on a server (WebGL). The level says so and still runs; an
+iPad with iPadOS 15 and a computer with Firefox 115 have them.
+
+These are the engines on a server, not the devices: no old iPad or phone has been tried yet.
+
 ## What the compatibility check tests
 
 | Check                        | Required | Passes when                                                                          |
@@ -1242,7 +1278,11 @@ level (ADR 0023).
     with many blocks takes longer to send), press **Run**, and press **Stop** while it says
     "Sending to the hub…". The program must not start: nothing moves, and the log says "Stopped
     before the program started." Then press Run again: does it run as usual? Which hub firmware,
-    browser and OS?
+    browser and OS? Then a second press of Stop (added 2026-12-22): with a program that drives the
+    robot, wheels off the table, press **Stop** twice quickly, as if in a hurry. The robot must stay
+    stopped, with Run off for about a second. Then press it on and on for three seconds: still
+    stopped, and Run comes back about a second after the last press. Try it on the Blocks page and on Program and Monitor,
+    and with Debug too.
 33. The parking sensor (Learn unit 12, ADR 0022, added 2026-12-05). Build the last step of
     `claw-bot-parking.ldr` onto the claw robot (12-6 lists it: a 9-hole beam on two pins in the
     ball caster's outer holes, the distance sensor on two pins in the beam's second holes,
@@ -1463,17 +1503,18 @@ Checks 70 to 72 are project 3, "Where am I?" ([ADR 0033](adr/0033-projects-in-le
 built: project 3's levels", 2026-12-20). **They are open: nothing of project 3 has run on a real
 robot yet.** They build on checks 40 to 42 (the gyro's heading, a line crossed at speed, "drive
 to"), which test the navigator itself; these test the project's levels as P3-5 has a child run
-them. They need one SPIKE Prime hub on Pybricks v4.1.3, the claw robot as it is (colour sensors C
-and D looking down), black tape about 20 mm wide, and a straight way about 2.5 metres long on a
+them. They need one SPIKE Prime hub on Pybricks v4.1.3, the claw robot as it is (colour sensors D,
+left, and C, right, looking down: ADR 0022 D5 as amended on 2026-12-23), black tape about 20 mm wide, and a straight way about 1.5 metres long on a
 light floor or white card. Note the browser, the OS and the floor.
 
-70. **The error over 2 metres.** P3-5's set-up: the robot's wheels at a start mark, a strip of tape
-    across the way 1650 mm ahead (x 1800), a paper square 2000 mm ahead (x 2150). P3-3's program
-    through **On the real robot**, with "a line at x = 1800 mm" dragged out: how far from the
+70. **The error over 1 metre.** P3-5's set-up: the robot's wheels at a start mark, a strip of tape
+    across the way 650 mm ahead (x 800), a paper square 1000 mm ahead (x 1150). P3-3's program
+    through **On the real robot**, its 1800 and 2150 changed to 800 and 1150, with "a line at
+    x = 800 mm" dragged out: how far from the
     paper square does the middle of the robot stop, in mm, and which way? Three runs: is the error
     about the same each time (a robot's own a), and is it within the 2 to 3 cm per metre the
     screen's robots 2 and 3 have, or less, as the typical 1 cm per metre would be?
-71. **The landmark.** The same with the line block in: is there an `@nav fix x 1800 …` line in the
+71. **The landmark.** The same with the line block in: is there an `@nav fix x 800 …` line in the
     Monitor for each colour sensor, by about the error check 70 found? Does the robot now stop
     within 30 mm of the paper square (the screen's charging spot), three runs out of three? Put the
     robot down 30 mm behind its mark too: does the line still put it right?
@@ -1498,7 +1539,7 @@ the floor.
 
 73. **Grab at the floor code.** P4-2's solution through **On the real robot**, three runs, the claw
     opened by hand first: does the robot stop at the tape with the shelf between the fingers, and
-    grip it each time? Note how far the wheels stop from the tape (on the screen sensor C stops on
+    grip it each time? Note how far the wheels stop from the tape (on the screen sensor D stops on
     it, the wheels about 30 mm before it, the shelf about 90 mm ahead of them) and the sideways
     offset that still grips (on the screen about ±10 mm).
 74. **The code as a landmark.** P4-3's solution, three runs. With "a line at x = 960": does the
@@ -1508,7 +1549,7 @@ the floor.
     robot 1 puts it).
 75. **Racks and the people's area.** Does the robot pass between boxes 30 cm apart without touching
     them, and stop with its front at least 5 cm short of the people's sheet?
-76. **The card (optional).** P4-4's solution on a floor laid out as its mat: does C read a red and
+76. **The card (optional).** P4-4's solution on a floor laid out as its mat: does D read a red and
     a green paper card at the end aisle, three times out of three each, and take the free aisle
     round to the shelf? The parked robot can be a box.
 
@@ -1517,26 +1558,104 @@ the floor.
 Checks 77 to 80 are project 5, "Robots that talk" ([ADR 0033](adr/0033-projects-in-learn.md), "As
 built: project 5's levels", 2026-12-22). **They are open: nothing of project 5 has run on a real
 robot yet.** On the screen two robots talk by radio; for real there is one robot, and a person plays
-robot B with cards (the maintainer's rule of 2026-12-20, one SPIKE Prime set), so these checks are
+robot B with cards (the maintainer's rule of 2026-12-20, one SPIKE Prime robot), so these checks are
 of the colour sensor, not of messages: two real hubs talking are still 16f, which waits for a
 second hub ([ADR 0026](adr/0026-two-robots.md)). They need one SPIKE Prime hub on Pybricks v4.1.3,
 the claw robot as it is, a red and a green paper card (about 10 × 15 cm) and a light floor. P5-5's
 program is P5-1's robot A program through **On the real robot** (so it keeps the claw robot),
-changed on the Blocks page: "move forward until C sees red"; "wait until" with "colour sensor C
+changed on the Blocks page: "move forward until D sees red"; "wait until" with "colour sensor D
 sees green"; "move forward 870 mm". The red card lies flat across the robot's road, the robot 30 cm
 before it. Note the browser, the OS, the floor and the paper.
 
-77. **The stop on the red card.** Three runs: does the robot stop with sensor C over the red card
-    each time? Note how far past the card's near edge sensor C stops (on the screen, a red stripe
+77. **The stop on the red card.** Three runs: does the robot stop with sensor D over the red card
+    each time? Note how far past the card's near edge sensor D stops (on the screen, a red stripe
     stops it at once).
-78. **The wait.** With the red card alone under sensor C, does the robot stay still for at least 10
+78. **The wait.** With the red card alone under sensor D, does the robot stay still for at least 10
     seconds, its wheels held, the program still running?
-79. **The go on green.** Slide the green card on top of the red one, under sensor C, from the side:
+79. **The go on green.** Slide the green card on top of the red one, under sensor D, from the side:
     does the robot drive on, each of three times? Note how soon after the card is in place, and
     whether a hand near the sensor ever starts it.
-80. **Green over red.** Does sensor C read the green card as green while the red card lies under
+80. **Green over red.** Does sensor D read the green card as green while the red card lies under
     it, not red or none? Try the green card face up on its own too, and note the paper (on the
     screen a colour is exact).
+
+### Checks 81 and 82: leaving a page while a program runs (milestone 3)
+
+[ADR 0007](adr/0007-ble-transport-writes.md), amendment "leaving a page" (2026-12-22). The robot
+stands with its wheels off the table, connected over Bluetooth.
+
+81. **Closing the calibration dialog.** On the Robots page, open the calibration helper, connect, and
+    run the turns. In the middle of them close the dialog: does the robot stop at once? Again, and
+    close it in the moment after pressing Run, before the wheels move: do they stay still, or stop
+    at once? Then open the dialog and connect again: does the link hold?
+82. **Going to another page.** On the Blocks page, run a program that drives for a long time, and
+    press **Mats** in the top bar while it drives: does the robot stop at once? Again, just after
+    pressing Run. Then go back to Blocks and connect again: does the link hold, and does Run work?
+    Added 2026-12-24 (the amendment "closing the tab"): run it again and close the tab while it
+    drives. Does the browser ask whether to leave, and has the robot stopped before you answer?
+    Again on a phone or tablet: does the browser ask there?
+
+Notes (2026-12-24; the maintainer, in conversation; the browser, the OS and whether the page was
+matpilot.org or the dev site not stated): **check 32: works** ("ใช้ได้"). Checks 81 and 82: the
+files made for them could not be used, so they made a program of their own: after changing page the
+wheels still turned, and after closing the browser the robot still drove. In headless Chromium with
+a fake hub, on the same day: matpilot.org, which did not have the amendment of 2026-12-22 yet, drove
+on in both cases; the dev site stopped at the change of page and drove on when the tab closed, which
+the amendment of 2026-12-24 mends. **Both checks stay open** until tried again on the dev site.
+
+### Check 83: a block of your own in a place cut short (milestone 4)
+
+[ADR 0025](adr/0025-tasks.md) D4, note of 2026-12-23. The robot stands with its wheels off the
+table. On the Blocks page, in Functions, make “define go” with “start moving forward” in it. The
+program: “at the same time, until the first one finishes: do wait 2 seconds, and go, repeat
+forever: wait 0.1 seconds”; under it “print cut” and “wait 5 seconds”.
+
+83. **The wheels stop at the cut.** Do the wheels turn for 2 seconds and stop as the Monitor says
+    “cut”, and stay still for the 5 seconds after it (before 2026-12-23 they turned until the
+    program ended)? Then move “define go” to another tab (right-click it) and run it again: the
+    same? Then, with a motor on E: “start moving forward” above “at the same time”, and in “go”
+    “motor E start clockwise” in place of “start moving”: does motor E stop at the cut while the
+    wheels go on until the program ends?
+
+**One file for 82 and 83** (the maintainer's ask of 2026-12-24): the program `robot-stop-test.json`,
+sent to them, runs check 83's three cases by itself, measures whether the wheels (then motor E)
+still turn after the cut and says so in the Monitor, then turns the wheels and beeps once a second
+for a minute, for check 82.
+
+### Checks 84 to 87: project 6 (milestone 20)
+
+Checks 84 to 87 are project 6, "The robot vacuum" ([ADR 0033](adr/0033-projects-in-learn.md), "As
+built: project 6's robot" and "project 6's levels", 2026-12-23). **They are open: nothing of
+project 6 has run on a real robot yet.** They need one SPIKE Prime hub on Pybricks v4.1.3, the claw
+robot with the touch sensor on its front (`claw-bot-bumper.ldr`, port F), books or boxes at least
+10 cm tall and too heavy for the robot to push, and paper for the floor. Note the browser, the OS
+and the floor.
+
+84. **The bumper.** Build the last step of `claw-bot-bumper.ldr` onto the claw robot. Do the two
+    pins hold the sensor so that it does not turn when the robot bumps into a wall? Is the button
+    the first part to touch, the claw open and closed? With P6-1's program, does the robot stop at
+    the wall and back off 40 mm, each of five times? Note how far the button goes in.
+85. **Stuck in the corner.** P6-2's program, the robot facing a corner at 45°: does "the robot is
+    stuck" become true there on a real floor, or do the wheels slip and spin on? If they spin, on
+    paper and on the bare floor, note it: the level's guide says to lift the robot out.
+86. **By chance for two minutes.** P6-2's program in a room of 110 × 100 cm, a pen on the robot's
+    back: about how much of the paper is left without a line nearby? Does the robot get stuck, and
+    where?
+87. **The rows.** P6-3's program in the same room: do the nine rows stay beside each other, or do
+    they lean, and by how much at the last row? (On the screen the turns are exact.)
+
+### Checks 88 and 89: project 7 (milestone 20)
+
+Checks 88 and 89 are project 7, "Two minutes" ([ADR 0033](adr/0033-projects-in-learn.md), "As built:
+project 7's levels", 2026-12-24). **They are open: nothing of project 7 has run on a real robot
+yet.** They need one SPIKE Prime hub on Pybricks v4.1.3, the claw robot as it is, a floor of about
+2 × 1.1 metres, sixteen 2 × 4 LEGO bricks, paper and a stopwatch.
+
+88. **P7-4's room, timed.** Set it out as P7-5 says and run plants, box, lamp, cup: are the box and
+    the cup picked up and put on their squares, and how long does it take (37 s on the screen)? Then
+    box, cup, plants, lamp and plants, box, cup, lamp: is the order of the three times the screen's?
+89. **How often it works.** The best order five times: which job fails, and why? With the cup before
+    the box, does the robot really knock the box away?
 
 ### Mats results
 

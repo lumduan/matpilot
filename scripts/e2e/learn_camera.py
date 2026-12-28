@@ -17,6 +17,9 @@ show the whole mat: taps just inside the view's left and right sides, half-way u
 mat, and one in the middle on it; that the view is no taller than the window; that the camera is
 fitted again when the window changes shape; and that it is not when the view was zoomed first.
 
+And that the blocks are there before the view begins to read the robot's model (2026-12-28), which
+keeps a slow phone busy for seconds, on a first visit and with everything already in the browser.
+
 Usage: learn_camera.py http://127.0.0.1:3399   (CHROME names the browser)
 """
 import os
@@ -111,6 +114,24 @@ def camera_button(value):
     return T(f"learn-camera-{value}")
 
 
+def press(page, button):
+    """Presses one of the view's buttons. On a phone they are below the blocks, and the page goes
+    back to the robot by itself after a press: then the view is put at the window's top again."""
+    if page.eval(f"(() => {{ const r = {button}.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }})()"):
+        page.click(button)
+        return
+    page.eval(f"{button}.scrollIntoView({{ block: 'center', behavior: 'instant' }})")
+    page.wait(0.3)
+    page.click(button)
+    try:
+        page.until(f"{T('mat-3d')}.getBoundingClientRect().top >= 0", 5)
+    except TimeoutError:
+        check("the page goes back to the robot after a press below the blocks", False, button)
+    page.wait(0.5)
+    page.eval(f"{T('mat-3d')}.scrollIntoView({{ block: 'start', behavior: 'instant' }})")
+    page.wait(0.2)
+
+
 def window(page, width, height):
     page.send("Emulation.setDeviceMetricsOverride", {"width": width, "height": height, "deviceScaleFactor": 1, "mobile": width < 700})
 
@@ -120,7 +141,7 @@ def open_level(page, width, height, level=LEVEL):
     page.go(f"{BASE}/learn/{level}")
     page.until(f"{T('mat-3d')}?.dataset.status === 'ready'", 120)
     page.eval("document.querySelectorAll('.mat-3d-hint, .mat-3d-note').forEach((el) => { el.style.display = 'none'; })")
-    # On a phone the view is below the story: bring it up, with the view buttons under it.
+    # On a phone the view is below the story: bring it up.
     page.eval(f"{T('mat-3d')}.scrollIntoView({{block: 'start'}})")
     settle(page)
 
@@ -146,7 +167,7 @@ def one_size(page, width, height):
     lost = shot(page, f"{tag}-2-after-dragging")
     check(f"{tag}: the drags and the wheel moved the view", difference(start, lost) > 4,
           f"difference {difference(start, lost):.1f}")
-    page.click(camera_button("whole"))
+    press(page, camera_button("whole"))
     settle(page)
     back = shot(page, f"{tag}-3-whole-again")
     check(f"{tag}: pressing Whole mat again puts the view back", difference(start, back) < 2,
@@ -155,7 +176,7 @@ def one_size(page, width, height):
     check(f"{tag}: the chosen view's button says so", "again" in (title or ""), title)
 
     # The ruler measures only on the mat: a tap in the middle of the view must land on it.
-    page.click(T("learn-ruler"))
+    press(page, T("learn-ruler"))
     settle(page)
     as_the_child_did(page)
     shot(page, f"{tag}-4-ruler-after-dragging")
@@ -167,9 +188,9 @@ def one_size(page, width, height):
     # From above, zoomed out as far as it goes: taps a little left and right of the middle both
     # land on the mat. The ruler is put away and taken out again, which clears its end, and
     # pressing From above again (it is chosen) puts the view back first.
-    page.click(T("learn-ruler"))
-    page.click(T("learn-ruler"))
-    page.click(camera_button("above"))
+    press(page, T("learn-ruler"))
+    press(page, T("learn-ruler"))
+    press(page, camera_button("above"))
     settle(page)
     wheel(page, 40)
     settle(page)
@@ -180,16 +201,16 @@ def one_size(page, width, height):
     words = page.eval(MEASURE_WORDS)
     check(f"{tag}: zoomed out as far as it goes, the mat still fills the middle of the view",
           " mm" in words, words)
-    page.click(T("learn-ruler"))
+    press(page, T("learn-ruler"))
 
 
 def ruler_fresh(page, view):
     """The ruler on with no end placed, and the camera where `view` starts (turning the ruler on
     chooses From above; pressing a view's button, chosen or not, places its camera)."""
     if page.eval(f"{T('learn-ruler')}.getAttribute('aria-pressed') === 'true'"):
-        page.click(T("learn-ruler"))
-    page.click(T("learn-ruler"))
-    page.click(camera_button(view))
+        press(page, T("learn-ruler"))
+    press(page, T("learn-ruler"))
+    press(page, camera_button(view))
     settle(page)
 
 
@@ -243,6 +264,31 @@ def guide_level(page):
     whole_mat_in_view(page, f"{GUIDE} 1280x800", "Whole mat pressed again after zooming")
 
 
+# When the blocks were there and when the 3D view began, from the page's start, ms.
+ORDER = """(() => {
+  const seen = window.__mpOrder = { blocks: null, view: null };
+  new MutationObserver(() => {
+    const view = document.querySelector('[data-testid=mat-3d]')?.dataset.status;
+    if (seen.blocks === null && document.querySelector('[data-testid=learn-workspace] .blocklyBlockCanvas .blocklyDraggable')) seen.blocks = performance.now();
+    if (seen.view === null && view && view !== 'off') seen.view = performance.now();
+  }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-status'] });
+})();"""
+
+
+def blocks_first(page):
+    page.send("Emulation.setDeviceMetricsOverride", {"width": 390, "height": 844, "deviceScaleFactor": 1, "mobile": True})
+    script = page.send("Page.addScriptToEvaluateOnNewDocument", {"source": ORDER})["identifier"]
+    for visit in ("a first visit", "the next visit"):
+        page.send("Network.setCacheDisabled", {"cacheDisabled": visit == "a first visit"})
+        page.go(f"{BASE}/learn/{LEVEL}")
+        page.until(f"{T('mat-3d')}?.dataset.status === 'ready'", timeout=90)
+        seen = page.eval("window.__mpOrder")
+        check(f"{visit}: the blocks are there before the 3D view begins",
+              seen["blocks"] is not None and seen["view"] is not None and seen["blocks"] <= seen["view"], seen)
+    page.send("Network.setCacheDisabled", {"cacheDisabled": False})
+    page.send("Page.removeScriptToEvaluateOnNewDocument", {"identifier": script})
+
+
 def main():
     chrome = os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome")
     if not chrome:
@@ -258,6 +304,7 @@ def main():
         for width, height in ((1280, 800), (390, 844)):
             one_size(page, width, height)
         guide_level(page)
+        blocks_first(page)
         errors = page.errors()
         check("no errors on the page", not errors, "; ".join(errors))
     finally:

@@ -14,6 +14,7 @@ import {
   type Backup,
   type BackupLearner,
 } from './backup';
+import { MAIN_TAB_NAME } from '../blocks/program-file';
 
 const SAVED = '2026-12-15T01:30:00.000Z';
 
@@ -57,6 +58,17 @@ function everything(): Omit<Backup, 'skipped'> {
     ownLevels: [{ ...newOwnLevel('own-abcd1234', SAVED), title: 'Round the block' }],
     robots: [{ ...newRobot('Claw'), id: 'r-1' }],
     mats: [{ mat: MAT, mediaType: 'application/pdf', base64: 'JVBERi0=', path: PATH }],
+    program: {
+      name: 'Harbour run',
+      tabs: [
+        { name: MAIN_TAB_NAME, workspace: { blocks: { languageVersion: 0, blocks: [] } } },
+        { name: 'claw', workspace: {} },
+      ],
+      savedBy: '',
+      savedAt: SAVED,
+      robot: { ...newRobot('Claw'), id: 'r-1' },
+    },
+    python: 'print("hello")\n',
   };
 }
 
@@ -98,7 +110,7 @@ describe('the backup of everything (ADR 0031, D5)', () => {
       ok: false,
       said: { key: 'backup.notBackup' },
     });
-    expect(parseBackupFile(JSON.stringify({ format: BACKUP_FILE_FORMAT, version: 2 }))).toEqual({
+    expect(parseBackupFile(JSON.stringify({ format: BACKUP_FILE_FORMAT, version: 4 }))).toEqual({
       ok: false,
       said: { key: 'backup.newer' },
     });
@@ -124,11 +136,48 @@ describe('the backup of everything (ADR 0031, D5)', () => {
     expect(odd.ok && odd.backup.learners[0]!.id).toBe('');
   });
 
+  it('opens a backup of versions 1 and 2, and is version 2 itself with no program in it', () => {
+    const file = (saved: Omit<Backup, 'skipped'>) =>
+      JSON.parse(backupFileText(saved)) as Record<string, unknown>;
+    expect(file(everything()).version).toBe(3);
+    expect(file({ ...everything(), program: null }).version).toBe(3);
+    const none = { ...everything(), program: null, python: null };
+    const old = file(none);
+    expect(old.version).toBe(2);
+    expect(Object.keys(old)).not.toContain('program');
+    expect(Object.keys(old)).not.toContain('python');
+    for (const version of [1, 2]) {
+      const parsed = parseBackupFile(JSON.stringify({ ...old, version }));
+      expect(parsed.ok && parsed.backup).toEqual({ ...none, skipped: 0 });
+    }
+  });
+
+  it('leaves out, and counts, a program or Python that does not read', () => {
+    const data = JSON.parse(backupFileText(everything())) as Record<string, unknown>;
+    for (const program of [null, 7, {}, { format: 'matpilot-blocks', version: 3, tabs: [] }]) {
+      const parsed = parseBackupFile(JSON.stringify({ ...data, program }));
+      expect(parsed.ok && [parsed.backup.program, parsed.backup.skipped]).toEqual([null, 1]);
+    }
+    for (const python of [null, 7, ['print()'], 'x'.repeat(500_001)]) {
+      const parsed = parseBackupFile(JSON.stringify({ ...data, python }));
+      expect(parsed.ok && [parsed.backup.python, parsed.backup.skipped]).toEqual([null, 1]);
+    }
+  });
+
   it('starts empty parts as none, not as an error', () => {
     const parsed = parseBackupFile(JSON.stringify({ format: BACKUP_FILE_FORMAT, version: 1 }));
     expect(parsed).toEqual({
       ok: true,
-      backup: { savedAt: '', learners: [], ownLevels: [], robots: [], mats: [], skipped: 0 },
+      backup: {
+        savedAt: '',
+        learners: [],
+        ownLevels: [],
+        robots: [],
+        mats: [],
+        program: null,
+        python: null,
+        skipped: 0,
+      },
     });
   });
 });

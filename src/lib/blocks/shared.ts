@@ -29,6 +29,7 @@ import { ICONS } from './fields/images';
 import type { FunctionInfo } from './functions';
 import { sharedVariableName } from './generator-context';
 import { blockText } from './language';
+import { LIST_VARIABLE_TYPE } from './names';
 import { DEVICE_TYPES } from './pybricks';
 import { programTabsOf, tabActionsOf, type ProgramTab } from './tabs';
 import type { FlyoutItem } from './toolbox';
@@ -320,6 +321,12 @@ export function sharedNameTaken(name: string, tabs: readonly ProgramTab[]): stri
       return blockText('There is already a shared variable called “{name}”.', {
         name: existing.getName(),
       });
+    if (existing.getType() === LIST_VARIABLE_TYPE) {
+      return blockText('The tab “{tab}” has a list called “{name}”. Choose another name.', {
+        tab: tab.name,
+        name: existing.getName(),
+      });
+    }
     if (existing.getType() !== '') {
       return blockText('“{name}” is the name of a device.', { name: existing.getName() });
     }
@@ -425,7 +432,9 @@ export function sharedProblems(
   const problems: SharedProblem[] = [];
   const shared = [...sharedVariables(tabs).values()];
   for (const tab of tabs) {
-    for (const variable of tab.workspace.getVariableMap().getVariablesOfType('')) {
+    const map = tab.workspace.getVariableMap();
+    const lists = map.getVariablesOfType(LIST_VARIABLE_TYPE);
+    for (const variable of [...map.getVariablesOfType(''), ...lists]) {
       const twin = shared.find(
         (each) => each.name.toLowerCase() === variable.getName().toLowerCase(),
       );
@@ -433,10 +442,15 @@ export function sharedProblems(
       problems.push({
         tabId: tab.id,
         blockId: null,
-        message: blockText(
-          '“{name}” is a shared variable and a variable of the tab “{tab}”. Rename one of them.',
-          { name: twin.name, tab: tab.name },
-        ),
+        message: lists.includes(variable)
+          ? blockText(
+              '“{name}” is a shared variable and a list of the tab “{tab}”. Rename one of them.',
+              { name: twin.name, tab: tab.name },
+            )
+          : blockText(
+              '“{name}” is a shared variable and a variable of the tab “{tab}”. Rename one of them.',
+              { name: twin.name, tab: tab.name },
+            ),
       });
     }
   }

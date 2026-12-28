@@ -214,3 +214,46 @@ export const GrownUpIcon = () => (
     <path d="M15 20a4 4 0 0 1 6.5-3" />
   </Icon>
 );
+
+/** A closed padlock: privacy. */
+export const LockIcon = () => (
+  <Icon>
+    <rect x="4.5" y="10.5" width="15" height="10" rx="2" />
+    <path d="M8 10.5V7a4 4 0 0 1 8 0v3.5M12 14.5v2.5" />
+  </Icon>
+);
+
+export const StarIcon = () => (
+  <Icon>
+    <path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" />
+  </Icon>
+);
+
+/** A name badge: a face, and a line of writing. */
+export const NameIcon = () => (
+  <Icon>
+    <rect x="2.5" y="5" width="19" height="14" rx="2" />
+    <circle cx="8" cy="10.5" r="1.8" />
+    <path d="M5 16a3 3 0 0 1 6 0M14 10h4.5M14 14h4.5" />
+  </Icon>
+);
+
+export const CloudIcon = () => (
+  <Icon>
+    <path d="M7 18.5a4.2 4.2 0 0 1-.6-8.4 5.6 5.6 0 0 1 10.9-.9 4.7 4.7 0 0 1-.5 9.3z" />
+  </Icon>
+);
+
+export const ChatIcon = () => (
+  <Icon>
+    <path d="M5.5 4h13A2.5 2.5 0 0 1 21 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-5 4v-4h-.5A2.5 2.5 0 0 1 3 13.5v-7A2.5 2.5 0 0 1 5.5 4z" />
+    <path d="M8 10h.01M12 10h.01M16 10h.01" strokeWidth="2.2" />
+  </Icon>
+);
+
+export const GlobeIcon = () => (
+  <Icon>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18" />
+  </Icon>
+);

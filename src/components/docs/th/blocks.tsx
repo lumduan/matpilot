@@ -1,8 +1,9 @@
-// from: src/app/(site)/docs/blocks/page.tsx 632034bfdde2
+// from: src/app/(site)/docs/blocks/page.tsx b3daa56ebbc6
 
 import Link from 'next/link';
 import { DocsNext } from '../DocsNav';
 import { Shot } from '../Shot';
+import { LIST_MAX } from '@/lib/blocks/list-mistakes';
 import { STALL_STRENGTH_DEFAULT } from '@/lib/blocks/pybricks';
 import { DEFAULT_LINE, LINE_SEARCH_DEFAULT_MM } from '@/lib/robots/line-program';
 import { WALL_PUSH_DEFAULT } from '@/lib/robots/wall-program';
@@ -46,7 +47,7 @@ export default function BlocksDocsTh() {
             { at: 'view', label: 'ดูเป็นบล็อก หรือดู Python เต็มหน้า' },
             { at: 'python', label: 'Python ที่บล็อกของคุณสร้างขึ้น' },
             { at: 'undo', label: 'เลิกทำ และ ทำอีกครั้ง' },
-            { at: 'save', label: 'เปิด บันทึก และ เริ่มใหม่' },
+            { at: 'save', label: 'เปิด บันทึก แชร์ และ เริ่มใหม่' },
             { at: 'tabs', label: 'แท็บ: + เพิ่มแท็บสำหรับบล็อกของเราเอง' },
             { at: 'robot', label: 'หุ่นยนต์ที่โปรแกรมนี้ขับ และพอร์ตที่โปรแกรมใช้' },
             { at: 'panes', label: 'Python มอนิเตอร์ กราฟ และผู้ช่วย AI' },
@@ -333,23 +334,23 @@ export default function BlocksDocsTh() {
             ถ้าตัวที่สองไม่เจออะไรภายใน {LINE_SEARCH_DEFAULT_MM} มม. หุ่นจะหยุด ส่งเสียงบี๊บ และบอกไว้ในมอนิเตอร์
           </li>
           <li>
-            <Bk en="follow the line between C and D for 300 mm">
-              เดินตามเส้นระหว่าง C กับ D ไป 300 mm
+            <Bk en="follow the line between D and C for 300 mm">
+              เดินตามเส้นระหว่าง D กับ C ไป 300 mm
             </Bk>{' '}
             ต้องมีเซนเซอร์สีสองตัวที่มองลงพื้น อยู่ข้างละตัวของเส้น โดยพอร์ตซ้ายอยู่ทางซ้ายของหุ่น
             หุ่นจะบังคับเลี้ยวให้ทั้งสองตัวอ่านค่าได้เท่ากัน ซึ่งทำให้เส้นอยู่ตรงกลางระหว่างเซนเซอร์
             หุ่นจึงขับได้ตรงกว่าการเดินตามขอบเดียว เริ่มโดยให้เส้นอยู่ระหว่างเซนเซอร์
           </li>
           <li>
-            <Bk en="follow the line between C and D until both see a crossing line">
-              เดินตามเส้นระหว่าง C กับ D จนกว่าทั้งคู่จะเห็นเส้นขวาง
+            <Bk en="follow the line between D and C until both see a crossing line">
+              เดินตามเส้นระหว่าง D กับ C จนกว่าทั้งคู่จะเห็นเส้นขวาง
             </Bk>{' '}
             เดินตามเส้นแบบเดียวกัน จนเซนเซอร์ทั้งสองตัวเห็นเส้นพร้อมกัน เช่น เส้นขวางหรือทางแยก แล้วหยุด
             ถ้าไม่เจออะไรภายใน {LINE_SEARCH_DEFAULT_MM} มม. หุ่นจะหยุด ส่งเสียงบี๊บ และบอกไว้ในมอนิเตอร์
           </li>
           <li>
-            <Bk en="line up on the line going forward with C on the left and D on the right">
-              จัดตัวตรงเส้น โดย เดินหน้า ใช้ C ทางซ้าย และ D ทางขวา
+            <Bk en="line up on the line going forward with D on the left and C on the right">
+              จัดตัวตรงเส้น โดย เดินหน้า ใช้ D ทางซ้าย และ C ทางขวา
             </Bk>{' '}
             ต้องมีเซนเซอร์สีสองตัวที่มองลงพื้น อยู่ข้างละตัวของหุ่น ล้อแต่ละข้างจะค่อย ๆ คืบไปหาเส้นตามเซนเซอร์ฝั่งเดียวกัน
             และถอยกลับนิดหน่อยถ้าเลยไป หุ่นจึงจบโดยตั้งฉากกับเส้น เซนเซอร์ทั้งสองตัวอยู่บนขอบเส้น
@@ -505,10 +506,50 @@ export default function BlocksDocsTh() {
         </p>
       </section>
 
+      <section className="doc-section" aria-labelledby="lists-title">
+        <h2 id="lists-title">รายการ: ของหลายอันตามลำดับ</h2>
+        <p>
+          ตัวแปรเก็บของได้อันเดียว รายการเก็บได้หลายอันตามลำดับ เช่น การเลี้ยวทั้งหมดของเส้นทาง
+          หรือตำแหน่งที่คุณจับแขนหุ่นไปวางให้ดู บล็อกของมันอยู่ในหมวด <Bk en="Lists">รายการ</Bk>
+        </p>
+        <ul className="doc-notes">
+          <li>
+            <Bk en="add">เพิ่ม</Bk> ใส่ของต่อท้าย อันแรกคืออันที่ 1
+          </li>
+          <li>
+            <Bk en="for each">ทำกับ … ทุกอัน</Bk> ทำบล็อกข้างในหนึ่งครั้งต่อของหนึ่งอัน ตั้งแต่อันแรกถึงอันสุดท้าย
+            ตัวแปรบนบล็อก <code>item</code> คือของอันนั้น
+          </li>
+          <li>
+            <Bk en="take out">หยิบ</Bk> ให้ของหนึ่งอัน แล้วรายการก็สั้นลงหนึ่งอัน หยิบอันแรกเมื่อเป็นคิว
+            เหมือนคนต่อแถวหน้าประตู หยิบอันสุดท้ายเมื่อจะกลับทางเดิม
+          </li>
+          <li>รายการเริ่มว่างทุกครั้งที่โปรแกรมเริ่ม และเป็นของแท็บนั้นเท่านั้น เก็บได้มากที่สุด {LIST_MAX} อัน</li>
+          <li>ถ้าขออันที่ 7 จากรายการที่มี 3 อัน โปรแกรมจะหยุด มอเตอร์ทุกตัวหยุด และหน้านี้จะบอกว่าเพราะอะไร</li>
+        </ul>
+        <Shot
+          name="blocks-lists"
+          alt={byBlocks(
+            'add ใส่ 90, -90 และ 90 ใน route แล้ว for each item in route ที่มี move forward 100 mm กับ turn item อยู่ข้างใน และ Python ของมัน: list_add สามบรรทัด กับ for item in list(route)',
+            'เพิ่ม 90, -90 และ 90 ใน route แล้ว ทำกับ item ทุกอันใน route ที่มี เคลื่อนที่ เดินหน้า 100 mm กับ เลี้ยว item อยู่ข้างใน และ Python ของมัน: list_add สามบรรทัด กับ for item in list(route)',
+          )}
+          caption="เส้นทางคือรายการของการเลี้ยว: หุ่นเดินหน้า 100 mm แล้วเลี้ยว หนึ่งครั้งต่อหนึ่งอัน"
+          marks={[
+            {
+              at: 'add',
+              label: byBlocks('add แต่ละบล็อกใส่การเลี้ยวต่อท้าย', 'เพิ่ม แต่ละบล็อกใส่การเลี้ยวต่อท้าย'),
+            },
+            { at: 'each', label: 'บล็อกข้างในทำงานสามรอบ รอบละหนึ่งการเลี้ยว' },
+            { at: 'python', label: 'ลูปเดียวกันใน Python' },
+          ]}
+        />
+      </section>
+
       <section className="doc-section" aria-labelledby="python-title">
         <h2 id="python-title">Python</h2>
         <p>
-          กด <strong>Python</strong> เพื่อดูโค้ดที่บล็อกของคุณสร้างขึ้น โค้ดจะเปลี่ยนตามเมื่อคุณขยับบล็อก กด{' '}
+          กด <strong>Python</strong> เพื่อดูโค้ดที่บล็อกของคุณสร้างขึ้น โค้ดจะเปลี่ยนตามเมื่อคุณขยับบล็อก
+          แตะบล็อกเพื่อดูว่าบรรทัดไหนเป็นของบล็อกนั้น หรือแตะบรรทัดเพื่อหาบล็อกที่สร้างบรรทัดนั้น กด{' '}
           <strong>แก้ไข</strong> เพื่อแก้ Python เอง: เมื่อกด <strong>อัปเดตบล็อก</strong> MatPilot
           จะแปลงกลับเป็นบล็อก และทำเครื่องหมายบรรทัดที่แปลงเป็นบล็อกไม่ได้
         </p>
@@ -626,6 +667,30 @@ export default function BlocksDocsTh() {
           การดีบักจะช้ากว่าการรันปกตินิดหน่อย เพราะฮับต้องบอกหน้าเว็บทุกบล็อก: การเคลื่อนที่ไม่ช้าลง แต่ลูปที่วนเร็วจะช้าลง กด{' '}
           <strong>หยุด</strong> เพื่อหยุดทันทีเหมือนเดิม
         </p>
+      </section>
+
+      <section className="doc-section" aria-labelledby="share-title">
+        <h2 id="share-title">แชร์โปรแกรม</h2>
+        <p>
+          <strong>แชร์</strong> อยู่ข้าง <strong>บันทึก</strong> จะแสดงโปรแกรมเป็น QR code และเป็นลิงก์ เปิด QR
+          code ให้ใหญ่ แล้วให้ทั้งห้องใช้แท็บเล็ตส่อง หรือกด <strong>คัดลอกลิงก์</strong> แล้ววางลิงก์ในข้อความ
+          คนที่เปิดลิงก์จะเห็นบล็อกเหมือนกัน ในเครื่องของเขาเอง และแก้ได้ในเครื่องนั้น ส่วนของคุณยังเหมือนเดิม
+        </p>
+        <ul className="doc-notes">
+          <li>
+            โปรแกรมอยู่ในตัวลิงก์เลย ทั้งชื่อ บล็อก และหุ่นยนต์ (ไม่รวมโมเดล LEGO ของหุ่น) ไม่มีการอัปโหลดอะไร
+            และไม่ต้องมีบัญชีผู้ใช้ ใครที่มีลิงก์นี้ก็ดูโปรแกรมได้ จึงอย่าใส่ชื่อคนไว้ในโปรแกรม
+          </li>
+          <li>
+            ลิงก์ไม่สั่งให้อะไรทำงานเอง และไม่แทนที่โปรแกรมของคุณโดยไม่ถามก่อน ถ้าคุณมีโปรแกรมอยู่แล้ว ให้กด{' '}
+            <strong>เปิดเลย</strong> และถ้าอยากได้ของเดิมคืน ให้กดเลิกทำ
+          </li>
+          <li>ลิงก์เก็บโปรแกรมไว้แบบตอนที่ทำลิงก์ ถ้าแก้โปรแกรมหลังจากนั้น ให้แชร์ใหม่อีกครั้ง</li>
+          <li>
+            โปรแกรมที่ใหญ่จะใหญ่เกินไปสำหรับ QR code และที่ใหญ่มากจะใหญ่เกินไปสำหรับลิงก์ หน้านี้จะบอกให้รู้
+            ให้บันทึกเป็นไฟล์แล้วส่งไฟล์นั้นแทน
+          </li>
+        </ul>
       </section>
 
       <section className="doc-section" aria-labelledby="safe-title">

@@ -3,17 +3,17 @@
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
 import { Say } from '@/components/Say';
-import { useWords } from '@/hooks/useLocale';
+import { useWordsAsBlocks, useWords } from '@/hooks/useLocale';
+import { RunButtons } from './MatRunPanel';
 import type { PortName } from '@/lib/blocks/pybricks';
+import { phrase, sayPhrase } from '@/lib/i18n/phrase';
 import type { WordKey } from '@/lib/i18n/words';
 import type { PathSpread } from '@/lib/mats/path-spread';
 import type { PathDraft } from '@/lib/mats/path-edit';
 import {
   MAX_PATH_ITEMS,
   PATH_LIMITS,
-  edgeText,
-  stepText,
-  targetText,
+  stepPhrase,
   type NewItemKind,
   type PathItem,
   type PathPlan,
@@ -197,9 +197,11 @@ function MoveRow({
   sensorPorts: readonly PortName[];
   onChange: (item: PathItem) => void;
 }) {
-  // The moves' own words are the blocks' words, English until the blocks are translated
-  // (ADR 0029, D5 step 3); what is said about them is in the language shown.
+  // The moves' own words are the blocks' words, in the language the blocks are shown in (ADR
+  // 0029, D5 step 3 as amended); what is said about them is in the page's.
   const words = useWords();
+  const blockWords = useWordsAsBlocks();
+  const ways = [blockWords('path.forward'), blockWords('path.backward')] as const;
   const sensorOn = (side: 'left' | 'right') =>
     words(side === 'left' ? 'path.sensorOnLeft' : 'path.sensorOnRight', { n: number });
   switch (item.kind) {
@@ -226,31 +228,44 @@ function MoveRow({
       );
       return (
         <span className="path-item-words">
-          follow the line between {port(item.leftPort, 'left')} and {port(item.rightPort, 'right')}{' '}
-          <select
-            className="field-input path-choice"
-            aria-label={words('path.whenStops', { n: number })}
-            value={item.until}
-            onChange={(event) => onChange({ ...item, until: event.target.value as 'mm' | 'cross' })}
-            data-testid="path-between-row-until"
-          >
-            <option value="mm">for</option>
-            <option value="cross">until both see a crossing line</option>
-          </select>
-          {item.until === 'mm' && (
-            <>
-              {' '}
-              <MoveNumber
-                value={item.mm}
-                label={words('path.howFarFollow', { n: number })}
-                {...PATH_LIMITS.followMm}
-                step={10}
-                onCommit={(mm) => onChange({ ...item, mm })}
-                testId="path-between-mm"
-              />{' '}
-              mm
-            </>
-          )}
+          <Say
+            words={blockWords}
+            k="path.row.between"
+            slots={{
+              left: port(item.leftPort, 'left'),
+              right: port(item.rightPort, 'right'),
+              until: (
+                <>
+                  <select
+                    className="field-input path-choice"
+                    aria-label={words('path.whenStops', { n: number })}
+                    value={item.until}
+                    onChange={(event) =>
+                      onChange({ ...item, until: event.target.value as 'mm' | 'cross' })
+                    }
+                    data-testid="path-between-row-until"
+                  >
+                    <option value="mm">{blockWords('path.row.for')}</option>
+                    <option value="cross">{blockWords('path.row.untilBoth')}</option>
+                  </select>
+                  {item.until === 'mm' && (
+                    <>
+                      {' '}
+                      <MoveNumber
+                        value={item.mm}
+                        label={words('path.howFarFollow', { n: number })}
+                        {...PATH_LIMITS.followMm}
+                        step={10}
+                        onCommit={(mm) => onChange({ ...item, mm })}
+                        testId="path-between-mm"
+                      />{' '}
+                      mm
+                    </>
+                  )}
+                </>
+              ),
+            }}
+          />
         </span>
       );
     }
@@ -277,40 +292,54 @@ function MoveRow({
       );
       return (
         <span className="path-item-words">
-          line up on the line going{' '}
-          <Direction
-            backward={Boolean(item.backward)}
-            words={['forward', 'backward']}
-            label={words('path.forwardOrBackward', { n: number })}
-            onChange={(backward) => onChange({ ...item, backward })}
-            testId="path-lineup-direction"
-          />{' '}
-          with {port(item.leftPort, 'left')} on the left and {port(item.rightPort, 'right')} on the
-          right
+          <Say
+            words={blockWords}
+            k="path.step.lineUp"
+            slots={{
+              way: (
+                <Direction
+                  backward={Boolean(item.backward)}
+                  words={ways}
+                  label={words('path.forwardOrBackward', { n: number })}
+                  onChange={(backward) => onChange({ ...item, backward })}
+                  testId="path-lineup-direction"
+                />
+              ),
+              left: port(item.leftPort, 'left'),
+              right: port(item.rightPort, 'right'),
+            }}
+          />
         </span>
       );
     }
     case 'wall':
       return (
         <span className="path-item-words">
-          square up on the wall going{' '}
-          <Direction
-            backward={!item.forward}
-            words={['forward', 'backward']}
-            label={words('path.intoWall', { n: number })}
-            onChange={(backward) => onChange({ ...item, forward: !backward })}
-            testId="path-wall-direction"
-          />{' '}
-          for{' '}
-          <MoveNumber
-            value={item.seconds}
-            label={words('path.howLongPush', { n: number })}
-            {...PATH_LIMITS.wallSeconds}
-            step={0.5}
-            onCommit={(seconds) => onChange({ ...item, seconds })}
-            testId="path-wall-seconds"
-          />{' '}
-          s
+          <Say
+            words={blockWords}
+            k="path.row.wall"
+            slots={{
+              way: (
+                <Direction
+                  backward={!item.forward}
+                  words={ways}
+                  label={words('path.intoWall', { n: number })}
+                  onChange={(backward) => onChange({ ...item, forward: !backward })}
+                  testId="path-wall-direction"
+                />
+              ),
+              s: (
+                <MoveNumber
+                  value={item.seconds}
+                  label={words('path.howLongPush', { n: number })}
+                  {...PATH_LIMITS.wallSeconds}
+                  step={0.5}
+                  onCommit={(seconds) => onChange({ ...item, seconds })}
+                  testId="path-wall-seconds"
+                />
+              ),
+            }}
+          />
         </span>
       );
     case 'follow': {
@@ -318,70 +347,85 @@ function MoveRow({
       const stopPorts = ports.filter((port) => port !== item.port);
       return (
         <span className="path-item-words">
-          follow the line with{' '}
-          <select
-            className="field-input path-choice"
-            aria-label={words('path.whichFollows', { n: number })}
-            value={item.port}
-            onChange={(event) => onChange({ ...item, port: event.target.value as PortName })}
-            data-testid="path-follow-row-port"
-          >
-            {ports.map((port) => (
-              <option key={port} value={port}>
-                {port}
-              </option>
-            ))}
-          </select>{' '}
-          on its{' '}
-          <select
-            className="field-input path-choice"
-            aria-label={words('path.whichEdge', { n: number })}
-            value={item.edge}
-            onChange={(event) => onChange({ ...item, edge: event.target.value as LineEdge })}
-            data-testid="path-follow-row-edge"
-          >
-            {LINE_EDGES.map((edge) => (
-              <option key={edge} value={edge}>
-                {edgeText(edge)}
-              </option>
-            ))}
-          </select>{' '}
-          edge{' '}
-          <select
-            className="field-input path-choice"
-            aria-label={words('path.whenStops', { n: number })}
-            value={item.until === 'cross' && stopPorts.length > 0 ? `cross-${item.stopPort}` : 'mm'}
-            onChange={(event) => {
-              const value = event.target.value;
-              onChange(
-                value === 'mm'
-                  ? { ...item, until: 'mm' }
-                  : { ...item, until: 'cross', stopPort: value.slice(6) as PortName },
-              );
+          <Say
+            words={blockWords}
+            k="path.row.follow"
+            slots={{
+              port: (
+                <select
+                  className="field-input path-choice"
+                  aria-label={words('path.whichFollows', { n: number })}
+                  value={item.port}
+                  onChange={(event) => onChange({ ...item, port: event.target.value as PortName })}
+                  data-testid="path-follow-row-port"
+                >
+                  {ports.map((port) => (
+                    <option key={port} value={port}>
+                      {port}
+                    </option>
+                  ))}
+                </select>
+              ),
+              edge: (
+                <select
+                  className="field-input path-choice"
+                  aria-label={words('path.whichEdge', { n: number })}
+                  value={item.edge}
+                  onChange={(event) => onChange({ ...item, edge: event.target.value as LineEdge })}
+                  data-testid="path-follow-row-edge"
+                >
+                  {LINE_EDGES.map((edge) => (
+                    <option key={edge} value={edge}>
+                      {blockWords(edge === 'LEFT' ? 'path.edge.left' : 'path.edge.right')}
+                    </option>
+                  ))}
+                </select>
+              ),
+              until: (
+                <>
+                  <select
+                    className="field-input path-choice"
+                    aria-label={words('path.whenStops', { n: number })}
+                    value={
+                      item.until === 'cross' && stopPorts.length > 0
+                        ? `cross-${item.stopPort}`
+                        : 'mm'
+                    }
+                    onChange={(event) => {
+                      const value = event.target.value;
+                      onChange(
+                        value === 'mm'
+                          ? { ...item, until: 'mm' }
+                          : { ...item, until: 'cross', stopPort: value.slice(6) as PortName },
+                      );
+                    }}
+                    data-testid="path-follow-row-until"
+                  >
+                    <option value="mm">{blockWords('path.row.for')}</option>
+                    {stopPorts.map((port) => (
+                      <option key={port} value={`cross-${port}`}>
+                        {blockWords('path.row.untilSees', { port })}
+                      </option>
+                    ))}
+                  </select>
+                  {item.until === 'mm' && (
+                    <>
+                      {' '}
+                      <MoveNumber
+                        value={item.mm}
+                        label={words('path.howFarFollow', { n: number })}
+                        {...PATH_LIMITS.followMm}
+                        step={10}
+                        onCommit={(mm) => onChange({ ...item, mm })}
+                        testId="path-follow-mm"
+                      />{' '}
+                      mm
+                    </>
+                  )}
+                </>
+              ),
             }}
-            data-testid="path-follow-row-until"
-          >
-            <option value="mm">for</option>
-            {stopPorts.map((port) => (
-              <option key={port} value={`cross-${port}`}>
-                until {port} sees the line
-              </option>
-            ))}
-          </select>
-          {item.until === 'mm' && (
-            <>
-              {' '}
-              <MoveNumber
-                value={item.mm}
-                label={words('path.howFarFollow', { n: number })}
-                {...PATH_LIMITS.followMm}
-                step={10}
-                onCommit={(mm) => onChange({ ...item, mm })}
-                testId="path-follow-mm"
-              />{' '}
-              mm
-            </>
-          )}
+          />
         </span>
       );
     }
@@ -389,42 +433,53 @@ function MoveRow({
       const ports = sensorPorts.includes(item.port) ? sensorPorts : [item.port, ...sensorPorts];
       return (
         <span className="path-item-words">
-          move{' '}
-          <Direction
-            backward={Boolean(item.backward)}
-            words={['forward', 'backward']}
-            label={words('path.forwardOrBackward', { n: number })}
-            onChange={(backward) => onChange({ ...item, backward })}
-            testId="path-toline-direction"
-          />{' '}
-          until{' '}
-          <select
-            className="field-input path-choice"
-            aria-label={words('path.whichLooks', { n: number })}
-            value={item.port}
-            onChange={(event) => onChange({ ...item, port: event.target.value as PortName })}
-            data-testid="path-toline-row-port"
-          >
-            {ports.map((port) => (
-              <option key={port} value={port}>
-                {port}
-              </option>
-            ))}
-          </select>{' '}
-          sees{' '}
-          <select
-            className="field-input path-choice"
-            aria-label={words('path.looksFor', { n: number })}
-            value={item.target}
-            onChange={(event) => onChange({ ...item, target: event.target.value as LineTarget })}
-            data-testid="path-toline-row-target"
-          >
-            {LINE_TARGETS.map((target) => (
-              <option key={target} value={target}>
-                {targetText(target)}
-              </option>
-            ))}
-          </select>
+          <Say
+            words={blockWords}
+            k="path.step.toLine"
+            slots={{
+              way: (
+                <Direction
+                  backward={Boolean(item.backward)}
+                  words={ways}
+                  label={words('path.forwardOrBackward', { n: number })}
+                  onChange={(backward) => onChange({ ...item, backward })}
+                  testId="path-toline-direction"
+                />
+              ),
+              port: (
+                <select
+                  className="field-input path-choice"
+                  aria-label={words('path.whichLooks', { n: number })}
+                  value={item.port}
+                  onChange={(event) => onChange({ ...item, port: event.target.value as PortName })}
+                  data-testid="path-toline-row-port"
+                >
+                  {ports.map((port) => (
+                    <option key={port} value={port}>
+                      {port}
+                    </option>
+                  ))}
+                </select>
+              ),
+              what: (
+                <select
+                  className="field-input path-choice"
+                  aria-label={words('path.looksFor', { n: number })}
+                  value={item.target}
+                  onChange={(event) =>
+                    onChange({ ...item, target: event.target.value as LineTarget })
+                  }
+                  data-testid="path-toline-row-target"
+                >
+                  {LINE_TARGETS.map((target) => (
+                    <option key={target} value={target}>
+                      {blockWords(`path.target.${target}`)}
+                    </option>
+                  ))}
+                </select>
+              ),
+            }}
+          />
         </span>
       );
     }
@@ -432,15 +487,22 @@ function MoveRow({
       return (
         <>
           <span className="path-item-words">
-            drive{' '}
-            <Direction
-              backward={Boolean(item.backward)}
-              words={['forward', 'backward']}
-              label={words('path.toPointHow', { n: number })}
-              onChange={(backward) => onChange({ ...item, backward })}
-              testId="path-point-direction"
-            />{' '}
-            to point {number}
+            <Say
+              words={blockWords}
+              k="path.row.point"
+              slots={{
+                n: number,
+                way: (
+                  <Direction
+                    backward={Boolean(item.backward)}
+                    words={ways}
+                    label={words('path.toPointHow', { n: number })}
+                    onChange={(backward) => onChange({ ...item, backward })}
+                    testId="path-point-direction"
+                  />
+                ),
+              }}
+            />
           </span>
           <span className="path-item-blocks" data-testid="path-point-blocks">
             {blocks === null
@@ -454,81 +516,109 @@ function MoveRow({
     case 'straight':
       return (
         <span className="path-item-words">
-          move{' '}
-          <Direction
-            backward={item.mm < 0}
-            words={['forward', 'backward']}
-            label={words('path.forwardOrBackward', { n: number })}
-            onChange={(backward) =>
-              onChange({ kind: 'straight', mm: Math.abs(item.mm) * (backward ? -1 : 1) })
-            }
-            testId="path-straight-direction"
-          />{' '}
-          <MoveNumber
-            value={Math.abs(item.mm)}
-            label={words('path.howFar', { n: number })}
-            {...PATH_LIMITS.straightMm}
-            step={10}
-            onCommit={(mm) => onChange({ kind: 'straight', mm: item.mm < 0 ? -mm : mm })}
-            testId="path-straight-mm"
-          />{' '}
-          mm
+          <Say
+            words={blockWords}
+            k="path.step.straight"
+            slots={{
+              way: (
+                <Direction
+                  backward={item.mm < 0}
+                  words={ways}
+                  label={words('path.forwardOrBackward', { n: number })}
+                  onChange={(backward) =>
+                    onChange({ kind: 'straight', mm: Math.abs(item.mm) * (backward ? -1 : 1) })
+                  }
+                  testId="path-straight-direction"
+                />
+              ),
+              mm: (
+                <MoveNumber
+                  value={Math.abs(item.mm)}
+                  label={words('path.howFar', { n: number })}
+                  {...PATH_LIMITS.straightMm}
+                  step={10}
+                  onCommit={(mm) => onChange({ kind: 'straight', mm: item.mm < 0 ? -mm : mm })}
+                  testId="path-straight-mm"
+                />
+              ),
+            }}
+          />
         </span>
       );
     case 'turn':
       return (
         <span className="path-item-words">
-          turn{' '}
-          <Direction
-            backward={item.degrees < 0}
-            words={['right', 'left']}
-            label={words('path.rightOrLeft', { n: number })}
-            onChange={(left) =>
-              onChange({ kind: 'turn', degrees: Math.abs(item.degrees) * (left ? -1 : 1) })
-            }
-            testId="path-turn-direction"
-          />{' '}
-          <MoveNumber
-            value={Math.abs(item.degrees)}
-            label={words('path.howFarTurn', { n: number })}
-            {...PATH_LIMITS.turnDegrees}
-            step={5}
-            onCommit={(degrees) =>
-              onChange({ kind: 'turn', degrees: item.degrees < 0 ? -degrees : degrees })
-            }
-            testId="path-turn-degrees"
+          <Say
+            words={blockWords}
+            k="path.step.turn"
+            slots={{
+              side: (
+                <Direction
+                  backward={item.degrees < 0}
+                  words={[blockWords('path.edge.right'), blockWords('path.edge.left')]}
+                  label={words('path.rightOrLeft', { n: number })}
+                  onChange={(left) =>
+                    onChange({ kind: 'turn', degrees: Math.abs(item.degrees) * (left ? -1 : 1) })
+                  }
+                  testId="path-turn-direction"
+                />
+              ),
+              deg: (
+                <MoveNumber
+                  value={Math.abs(item.degrees)}
+                  label={words('path.howFarTurn', { n: number })}
+                  {...PATH_LIMITS.turnDegrees}
+                  step={5}
+                  onCommit={(degrees) =>
+                    onChange({ kind: 'turn', degrees: item.degrees < 0 ? -degrees : degrees })
+                  }
+                  testId="path-turn-degrees"
+                />
+              ),
+            }}
           />
-          °
         </span>
       );
     case 'wait':
       return (
         <span className="path-item-words">
-          wait{' '}
-          <MoveNumber
-            value={item.seconds}
-            label={words('path.howLongWait', { n: number })}
-            {...PATH_LIMITS.waitSeconds}
-            step={0.5}
-            onCommit={(seconds) => onChange({ kind: 'wait', seconds })}
-            testId="path-wait-seconds"
-          />{' '}
-          seconds
+          <Say
+            words={blockWords}
+            k="path.step.wait"
+            slots={{
+              s: (
+                <MoveNumber
+                  value={item.seconds}
+                  label={words('path.howLongWait', { n: number })}
+                  {...PATH_LIMITS.waitSeconds}
+                  step={0.5}
+                  onCommit={(seconds) => onChange({ kind: 'wait', seconds })}
+                  testId="path-wait-seconds"
+                />
+              ),
+            }}
+          />
         </span>
       );
     case 'speed':
       return (
         <span className="path-item-words">
-          set movement speed to{' '}
-          <MoveNumber
-            value={item.percent}
-            label={words('path.speedShare', { n: number })}
-            {...PATH_LIMITS.speedPercent}
-            step={5}
-            onCommit={(percent) => onChange({ kind: 'speed', percent })}
-            testId="path-speed-percent"
-          />{' '}
-          %
+          <Say
+            words={blockWords}
+            k="path.step.speed"
+            slots={{
+              n: (
+                <MoveNumber
+                  value={item.percent}
+                  label={words('path.speedShare', { n: number })}
+                  {...PATH_LIMITS.speedPercent}
+                  step={5}
+                  onCommit={(percent) => onChange({ kind: 'speed', percent })}
+                  testId="path-speed-percent"
+                />
+              ),
+            }}
+          />
         </span>
       );
   }
@@ -549,6 +639,7 @@ export function PathPanel({
   canUndo,
   sent,
   running,
+  settling,
   onClickBackward,
   onSelect,
   onAdd,
@@ -558,6 +649,7 @@ export function PathPanel({
   onUndo,
   onClear,
   onRun,
+  onStop,
   onSend,
   onShowMat,
   sensorPorts,
@@ -589,8 +681,10 @@ export function PathPanel({
   canUndo: boolean;
   /** The path was sent to the Blocks page. */
   sent: 'ok' | 'failed' | null;
-  /** A run is going. */
+  /** A run is being worked out: Stop ends it. */
   running: boolean;
+  /** A run was stopped, or worked out, a moment ago: Run waits. */
+  settling: boolean;
   onClickBackward: (backward: boolean) => void;
   onSelect: (id: string | null) => void;
   onAdd: (kind: NewItemKind) => void;
@@ -600,6 +694,7 @@ export function PathPanel({
   onUndo: () => void;
   onClear: () => void;
   onRun: () => void;
+  onStop: () => void;
   onSend: () => void;
   /** Opens the Mat tab, to choose and place the robot. */
   onShowMat: () => void;
@@ -607,6 +702,7 @@ export function PathPanel({
   children?: ReactNode;
 }) {
   const words = useWords();
+  const blockWords = useWordsAsBlocks();
   const steps = plan?.steps ?? [];
   const items = draft.items;
   const selectedIndex = items.findIndex((each) => each.id === draft.selected);
@@ -659,7 +755,9 @@ export function PathPanel({
           {items.map((each, index) => {
             const selected = each.id === draft.selected;
             const planned = plan?.items[index];
-            const blocks = plan ? (planned?.steps ?? []).map(stepText) : null;
+            const blocks = plan
+              ? (planned?.steps ?? []).map((step) => sayPhrase(blockWords, stepPhrase(step)))
+              : null;
             return (
               <li
                 key={each.id}
@@ -702,12 +800,12 @@ export function PathPanel({
                     blocks && <span className="path-item-blocks">{blocks.join(' · ')}</span>}
                   {planned?.resets && !spread?.unreliable.has(index) && (
                     <span className="path-item-resets" data-testid="path-item-resets">
-                      ✓ resets {planned.resets}
+                      {sayPhrase(words, phrase('path.resets', { what: planned.resets }))}
                     </span>
                   )}
                   {spread?.unreliable.has(index) && (
                     <span className="path-item-problem" data-testid="path-item-problem">
-                      {spread.unreliable.get(index)}
+                      {sayPhrase(words, spread.unreliable.get(index)!)}
                     </span>
                   )}
                   {spread?.moves[index] && (planned?.steps.length ?? 0) > 0 && (
@@ -719,17 +817,17 @@ export function PathPanel({
                     </span>
                   )}
                   {planned?.notes.map((note) => (
-                    <span key={note} className="path-item-note" data-testid="path-item-note">
-                      {note}
+                    <span key={note.key} className="path-item-note" data-testid="path-item-note">
+                      {sayPhrase(words, note)}
                     </span>
                   ))}
-                  {planned?.problems.map((problem) => (
+                  {planned?.problems.map((problem, n) => (
                     <span
-                      key={problem}
+                      key={`${n}-${problem.key}`}
                       className="path-item-problem"
                       data-testid="path-item-problem"
                     >
-                      {problem}
+                      {sayPhrase(words, problem)}
                     </span>
                   ))}
                 </span>
@@ -873,15 +971,16 @@ export function PathPanel({
         >
           {words('path.clear')}
         </button>
-        <button
-          type="button"
+        <RunButtons
+          running={running}
+          disabled={steps.length === 0 || settling}
           className="button button-small"
-          disabled={steps.length === 0 || running}
-          onClick={onRun}
-          data-testid="path-run"
-        >
-          {running ? words('level.running') : words('path.runOnMat')}
-        </button>
+          label={words('path.runOnMat')}
+          onRun={onRun}
+          onStop={onStop}
+          runTestId="path-run"
+          stopTestId="path-stop"
+        />
         <button
           type="button"
           className="button button-small button-primary"

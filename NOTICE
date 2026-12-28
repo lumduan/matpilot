@@ -50,10 +50,11 @@ What MatPilot ports, and from where:
       lib/pbio/sys/program_stop.c
         (SPDX-License-Identifier: MIT; Copyright (c) 2018-2023 The Pybricks Authors)
 
-  src/lib/blocks/help/scenes/hub.ts
-    The pictures of the hub's built-in icons, the slim digits that
-    LightMatrix.number() shows, and how LightMatrix.text() and number() show
-    them, for the blocks' help pictures, from:
+  src/lib/hub/lights.ts, src/lib/sim/hub-lights.ts
+    The pictures of the hub's built-in icons, the hub's 5 x 5 font and the slim
+    digits that LightMatrix.number() shows; how LightMatrix.char(), text(),
+    number(), pixel() and orientation() light the lights; what the hub shows
+    after a program ends; and how the button's light blinks and animates, from:
       pybricks/parameters/pb_type_icon.c
         (SPDX-License-Identifier: MIT; Copyright (c) 2021-2023 The Pybricks Authors)
       pybricks/common/pb_type_lightmatrix_fonts.c
@@ -61,6 +62,13 @@ What MatPilot ports, and from where:
         Corporation; Copyright (c) 2018-2020 The Pybricks Authors)
       pybricks/common/pb_type_lightmatrix.c
         (SPDX-License-Identifier: MIT; Copyright (c) 2020-2023 The Pybricks Authors)
+      lib/pbio/src/light/light_matrix.c
+        (SPDX-License-Identifier: MIT; Copyright (c) 2018-2020 The Pybricks Authors)
+      lib/pbio/src/light/color_light.c
+        (SPDX-License-Identifier: MIT; Copyright (c) 2020 The Pybricks Authors)
+      lib/pbio/sys/hmi_pup.c
+        (SPDX-License-Identifier: MIT; Copyright (c) 2018-2025 The Pybricks Authors)
+    (src/lib/blocks/help/scenes/hub.ts draws them in the blocks' help pictures.)
 
   src/lib/devices/hub-source.ts, src/lib/devices/live.ts
     Device type ids of LEGO Powered Up devices, and the order of the colours
@@ -388,7 +396,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==============================================================================
-PDF.js (npm package pdfjs-dist, redistributed unmodified)
+PDF.js (npm package pdfjs-dist, its build for older browsers)
 https://github.com/mozilla/pdf.js
 Copyright Mozilla Foundation and the PDF.js contributors
 Version used: 6.5.438
@@ -413,7 +421,39 @@ Not copied: its script engine (QuickJS) and its standard fonts.
 MatPilot's Mats page (docs/adr/0016-robots-and-mats.md) draws a mat's PDF with
 PDF.js. Its JavaScript is bundled into the site and loaded only when a mat is
 added or opened from a file; its worker and the files above are served from
-this site. No source is modified.
+this site. MatPilot uses PDF.js's own build for older browsers (legacy/build/)
+and puts a small stand-in before it (src/lib/mats/older-browsers.ts). The served
+worker, out/vendor/pdfjs/pdf.worker.min.js, is changed from the package's: its
+newest syntax is rewritten by the build for the browsers in package.json, and
+the file says so (scripts/vendor-assets.mjs).
+
+==============================================================================
+core-js 3.51.0 (inside PDF.js's build for older browsers, above)
+https://github.com/zloirock/core-js
+License: MIT
+  https://github.com/zloirock/core-js/blob/v3.51.0/LICENSE
+==============================================================================
+
+Copyright (c) 2013–2025 Denis Pushkarev (zloirock.ru)
+Copyright (c) 2025–2026 CoreJS Company (core-js.io)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
 
 ==============================================================================
 MicroPython, WebAssembly port (npm package
@@ -516,6 +556,14 @@ From the library ("The LDraw Parts Library", https://www.ldraw.org/legal-info):
     those primitives that has one, and the colour definitions. Each part
     file's header names its authors and its licence.
 
+  /vendor/learn/claw-bot.pack.json, claw-bot-parking.pack.json and
+  claw-bot-cruise.pack.json (made by scripts/robot-packs.mjs when the site is
+  built; src/lib/ldraw/pack.ts)
+    Changed: the library files that each of the Learn course's robots uses, in
+    one text with the robot's own model, each with its header (its authors and
+    its licence). Blank lines are left out, and a primitive that has a
+    low-detail (p/8) version is placed as that version. With them, the sizes
+    of the robot's parts from boxes.json, below.
 
   third_party/ldraw/boxes.json (served at /vendor/ldraw/boxes.json)
     Changed: for every part and primitive of the release, only the smallest

@@ -633,6 +633,13 @@ export function goalSaid(goal: Goal, scene: Scene): Said {
       return { key: 'own.goal.stopGently', values: { mmS: goal.mmS } };
     case 'keep-gap':
       return { key: 'own.goal.keepGap', values: { limit: { mm: goal.maxMm } } };
+    case 'clean':
+      return { key: 'own.goal.clean', values: { n: goal.tiles } };
+    case 'stays':
+      return {
+        key: 'own.goal.stays',
+        values: { zone: zone(goal.zone), n: goal.seconds },
+      };
     case 'light-blinks':
       return { key: 'own.goal.light', values: { times: goal.times } };
     case 'facing':
@@ -1165,7 +1172,12 @@ function goalOfKindOnly(kind: Goal['kind'], level: OwnLevel, was?: Goal): Goal {
     case 'ends':
     case 'never-touch':
       return { kind };
-    // Project 2's goals (ADR 0033): not in a made level's list, so never asked for here.
+    // Projects 2's, 6's and 10's goals (ADR 0033): not in a made level's list, so never asked for
+    // here.
+    case 'stays':
+      return { kind, zone, seconds: 3 };
+    case 'clean':
+      return { kind, tiles: 1 };
     case 'stop-gently':
       return { kind, mmS: 60 };
     case 'keep-gap':

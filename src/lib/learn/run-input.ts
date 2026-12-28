@@ -16,6 +16,12 @@ import type { TeamMember } from '../sim/team';
 import { DEFAULT_LEVEL_SECONDS, levelTrials, type Level, type Trial } from './level';
 import { sceneMat } from './scene';
 
+/**
+ * What `random` starts from in every level's run: the same program does the same each time, so a
+ * level is passed by changing the program, not by trying again (ADR 0033, project 6).
+ */
+export const LEVEL_SEED = 6;
+
 /** The level's mat, with the course robot standing at its start. */
 export const levelMat = (
   level: Level,
@@ -74,6 +80,7 @@ export function levelSimInput(
       ...(parts ? { moving: parts.moving, body: parts.body } : {}),
     },
     controller: controller ?? level.controller ?? null,
+    randomSeed: LEVEL_SEED,
     // A slightly different robot, as real robots are (ADR 0027, D6), from the course robot's drift.
     ...(trial.drift !== undefined
       ? {

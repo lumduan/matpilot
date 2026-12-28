@@ -5,6 +5,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { useWords } from '@/hooks/useLocale';
 import type { WordKey } from '@/lib/i18n/words';
 import { PROJECT_NAME, PROJECT_STATUS } from '@/lib/project';
+import { VIDEOS_OUT } from '@/lib/video-programs/out';
 import { OfflineButton } from './offline/OfflineButton';
 import { SoundMenu } from './SoundMenu';
 import { ThemeMenu } from './ThemeMenu';
@@ -15,6 +16,7 @@ export const PAGES = [
   { id: 'robots', href: '/robot', label: 'Robots' },
   { id: 'mats', href: '/mats', label: 'Mats' },
   { id: 'learn', href: '/learn', label: 'Learn' },
+  { id: 'videos', href: '/videos', label: 'Videos' },
   { id: 'docs', href: '/docs', label: 'Docs' },
 ] as const;
 
@@ -26,6 +28,7 @@ const PAGE_WORDS: Readonly<Record<StudioPage, WordKey>> = {
   robots: 'nav.robots',
   mats: 'nav.mats',
   learn: 'nav.learn',
+  videos: 'nav.videos',
   docs: 'nav.docs',
 };
 
@@ -84,10 +87,18 @@ export function StudioNav({
     document.addEventListener('pointerdown', close);
     return () => document.removeEventListener('pointerdown', close);
   }, []);
-  const links = PAGES.map((page) => (
+  // And when a page is chosen in it: the top bar stays as the page under it changes (home to the
+  // Docs), so the menu stayed open over the new page's search box (2026-12-26).
+  const chosen = () => {
+    if (menu.current) menu.current.open = false;
+  };
+  // Videos is linked once an episode is out (ADR 0044 D6); until then only its own page names it.
+  const shown = PAGES.filter((page) => page.id !== 'videos' || VIDEOS_OUT || current === 'videos');
+  const links = shown.map((page) => (
     <Link
       key={page.id}
       href={page.href}
+      onClick={chosen}
       className="studio-nav-link"
       aria-current={page.id === current ? 'page' : undefined}
       data-testid={`nav-${page.id}`}

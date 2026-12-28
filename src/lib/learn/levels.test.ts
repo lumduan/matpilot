@@ -28,12 +28,20 @@ import {
 } from './course-robot';
 import { LEVELS, UNITS } from './course';
 import { ALL_LEVELS, PROJECTS } from './projects';
-import { levelTrials, solutionWorkspace, startWorkspace, type Level, type Trial } from './level';
+import { RACE_IDS } from './race/races';
+import {
+  hasProgram,
+  levelTrials,
+  solutionWorkspace,
+  startWorkspace,
+  type Level,
+  type Trial,
+} from './level';
 import { programShape, programWorkspace, type BlockState, type WorkspaceState } from './program';
 import { levelSimInput, teamSimInputs } from './run-input';
 import { runTeam } from '../sim/team';
 import { teamGenerate, type TeamRobot } from './team';
-import { closeClaw, move, openClaw, turn } from './blocks';
+import { call, closeClaw, driveTo, move, openClaw, turn } from './blocks';
 import { scenePixels, zoneAt } from './scene';
 import { townProps } from './town-props';
 
@@ -52,6 +60,7 @@ const ROBOTS = {
   claw: loadRobot('claw'),
   parking: loadRobot('parking'),
   cruise: loadRobot('cruise'),
+  bumper: loadRobot('bumper'),
 };
 const robot = ROBOTS.claw.robot;
 const robotOf = (level: Level) => ROBOTS[level.robot ?? 'claw'];
@@ -145,8 +154,8 @@ describe('the course robot', () => {
       robot.sensors.map((sensor) => [sensor.port, sensor.facing, Math.sign(sensor.yMm)]),
     ).toEqual(
       expect.arrayContaining([
-        ['C', 'down', 1],
-        ['D', 'down', -1],
+        ['D', 'down', 1],
+        ['C', 'down', -1],
       ]),
     );
     expect(robot.model?.moving).toEqual(COURSE_MOVING);
@@ -160,8 +169,8 @@ describe('the course robot', () => {
       parking.sensors.map((sensor) => [sensor.port, sensor.facing, Math.sign(sensor.yMm)]),
     ).toEqual(
       expect.arrayContaining([
-        ['C', 'down', 1],
-        ['D', 'down', -1],
+        ['D', 'down', 1],
+        ['C', 'down', -1],
         ['F', 'backward', 0],
       ]),
     );
@@ -179,8 +188,8 @@ describe('the course robot', () => {
       cruise.sensors.map((sensor) => [sensor.port, sensor.facing, Math.sign(sensor.yMm)]),
     ).toEqual(
       expect.arrayContaining([
-        ['C', 'down', 1],
-        ['D', 'down', -1],
+        ['D', 'down', 1],
+        ['C', 'down', -1],
         ['F', 'forward', 1],
       ]),
     );
@@ -237,6 +246,25 @@ describe.each(
     expect(level.steps?.length).toBeGreaterThanOrEqual(3);
     expect(level.blocks).toEqual([]);
     expect(level.goals).toEqual([]);
+  });
+});
+
+describe('the races (ADR 0040)', () => {
+  // A race has no robot, no mat and no blocks, so the checks of a program below cannot be made of
+  // it. What they are for holds for a race too, and is checked in race/races.test.ts by trying
+  // every plan there is: the best plan passes, none is better, and the first plan does not pass.
+  const races = ALL_LEVELS.filter((level) => level.kind === 'race');
+
+  it('has each race once, and no level with a race that is of another kind', () => {
+    expect(races.map((level) => level.race)).toEqual(RACE_IDS);
+    expect(ALL_LEVELS.filter((level) => level.race !== undefined)).toEqual(races);
+  });
+
+  it('has nothing of a robot’s program, which its page would never show', () => {
+    for (const level of races) {
+      expect(level, level.id).toMatchObject({ blocks: [], program: [], solution: [], goals: [] });
+      expect(level.partner ?? level.controller ?? level.trials ?? level.steps).toBeUndefined();
+    }
   });
 });
 
@@ -298,7 +326,8 @@ function expectNoHouseDrivenThrough(
 }
 
 describe.each(
-  ALL_LEVELS.filter((level) => level.kind !== 'guide').map((level) => [level.id, level] as const),
+  // Every level with a program: a guide is done with the real robot, a race with a plan of boxes.
+  ALL_LEVELS.filter(hasProgram).map((level) => [level.id, level] as const),
 )('level %s', (_, level) => {
   it(
     'passes with its solution on every version of its mat, in its best number of blocks or fewer',
@@ -540,8 +569,7 @@ function straightProgram(level: Level): BlockState[] | null {
  */
 describe.each(
   ALL_LEVELS.filter(
-    (level) =>
-      !level.partner && !level.controller && level.kind !== 'predict' && level.kind !== 'guide',
+    (level) => !level.partner && !level.controller && level.kind !== 'predict' && hasProgram(level),
   ).map((level) => [level.id, level] as const),
 )('level %s, its fewest blocks', (_, level) => {
   it(
@@ -556,6 +584,28 @@ describe.each(
       expect(verdict.passed, `${level.id}: a straight drive of ${program.length} blocks`).toBe(
         false,
       );
+    },
+    RUNS_MS,
+  );
+});
+
+describe('project 7 asks for the idea of its level (a second reader found these ways round, 2026-12-24)', () => {
+  const level = (id: string) => ALL_LEVELS.find((each) => each.id === id)!;
+
+  it('P7-1 does not pass with the block "lamp" left empty', async () => {
+    const one = level('minutes-1');
+    const program = [...one.program, driveTo(1800, 800)];
+    const { verdict } = await runAll(one, programWorkspace(program, one.defines));
+    expect(verdict.passed).toBe(false);
+  });
+
+  it(
+    'P7-3 does not pass without looking for the card',
+    async () => {
+      const three = level('minutes-3');
+      const program = [three.program[0]!, call('lamp'), call('home')];
+      const { verdict } = await runAll(three, programWorkspace(program, three.defines));
+      expect(verdict.passed).toBe(false);
     },
     RUNS_MS,
   );

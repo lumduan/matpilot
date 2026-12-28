@@ -38,7 +38,7 @@ export function PlotterCard({
           </button>
         </div>
       </div>
-      <PlotterView series={series} fill={variant === 'pane'} />
+      <PlotterView series={series} fill={variant === 'pane'} blocks={variant === 'pane'} />
     </section>
   );
 }

@@ -88,6 +88,8 @@
     /** The slot the hub reports as selected in its status (protocol 1.5+). */
     slot: 0,
     connected: false,
+    /** How long the hub takes to end a program after STOP, ms (0: at once). */
+    stopMs: 0,
   };
   window.__fakeHub = hub;
 
@@ -134,8 +136,8 @@
       if (command[0] === 0x03) stored = command.slice(1, 5).some((byte) => byte !== 0);
       // STOP ends a program; START_USER_PROGRAM of a slot (no id) runs it, the REPL (id 128) too.
       if (command[0] === 0x00 && running) {
-        running = false;
-        status();
+        if (hub.stopMs > 0) setTimeout(hub.finish, hub.stopMs);
+        else hub.finish();
       } else if (command[0] === 0x01) {
         running = true;
         status();
@@ -143,6 +145,11 @@
     }
   }
 
+  /** The running program ends, by itself or after STOP. */
+  hub.finish = () => {
+    running = false;
+    status();
+  };
   /** The hub's centre button: starts the program in the selected slot, if it has one. */
   hub.pressCentre = () => {
     if (running || !stored) return false;

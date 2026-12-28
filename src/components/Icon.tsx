@@ -228,6 +228,15 @@ const PICTURES = {
       <path d="M10.5 5.5V3.25a1.5 1.5 0 0 0-1.5-1.5H3.25a1.5 1.5 0 0 0-1.5 1.5V9a1.5 1.5 0 0 0 1.5 1.5H5.5" />
     </>
   ),
+  /** Three dots joined up, one to two: share the program with others. */
+  share: (
+    <>
+      <path d="M5.7 7l4.6-2.65M5.7 9l4.6 2.65" />
+      <circle cx="4" cy="8" r="2" />
+      <circle cx="12" cy="3.4" r="2" />
+      <circle cx="12" cy="12.6" r="2" />
+    </>
+  ),
   /** A tray with an arrow going up: send the program to the hub without running it. */
   upload: (
     <>

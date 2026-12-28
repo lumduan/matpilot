@@ -11,6 +11,8 @@ export const CATEGORY_COLOURS = {
   data: '#15803d',
   variables: '#be185d',
   sharedVariables: '#e10089',
+  /** The list blocks (ADR 0041): a plum beside the variables' pink, 9.9:1 with white, OKLab 13.0. */
+  lists: '#702070',
   other: '#6d28d9',
   movement: '#a21caf',
   light: '#7e22ce',

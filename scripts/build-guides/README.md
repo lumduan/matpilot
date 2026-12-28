@@ -2,13 +2,15 @@
 
 Printable building guides for MatPilot's own robots, made with BrickLink Studio's Instruction
 Maker. The site serves them from `/vendor/learn/` (copied there by `scripts/vendor-assets.mjs`;
-`scripts/verify-export.mjs` checks they are there), and Learn level 0-2 and the Docs' Learn page
-link to them.
+`scripts/verify-export.mjs` checks they are there), and Learn (unit 0's row on the
+map, level 0-2, and "Set it up for real" on a level) and the Docs' Learn page link to them.
 
 ## The claw robot (`claw-bot/`)
 
 - `claw-bot-build-guide.pdf`: the guide, 49 A4 landscape pages, served as
-  `/vendor/learn/claw-bot-build-guide.pdf`.
+  `/vendor/learn/claw-bot-build-guide.pdf`. The Learn map's button to it says how many pages it has
+  (`COURSE_GUIDE_PAGES` in `src/lib/learn/course-robot.ts`; a test counts them in the file), beside
+  the robot cut out of the guide's last page (`public/learn-thumbs/building-guide.webp`).
 - `claw-bot-guide.io`: the Studio project it was exported from. It holds the model and every page
   setting (camera, size, pin arrows, 1:1 size guides), so the guide can be changed and exported
   again.
