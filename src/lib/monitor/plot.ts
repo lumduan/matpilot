@@ -4,7 +4,8 @@
  *
  * Accepted line formats:
  * - plain numbers separated by spaces, commas, or tabs: `12 -3.5 7` → series "1", "2", "3"
- * - labelled values: `angle:90 speed:-120.5` (or `angle=90, speed=-120.5`) → series "angle", "speed"
+ * - labelled values: `angle:90 speed:-120.5` (or `angle=90, speed=-120.5`) → series "angle", "speed";
+ *   a name may be in any language: `มุม: 90`
  * Lines without a number are ignored by the plotter (they still show in the text monitor).
  */
 
@@ -14,31 +15,37 @@ export interface Sample {
 }
 
 const NUMBER = /^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?$/;
-const LABEL = /^[A-Za-z_][\w.-]*$/;
+/** Something that makes a word a name: a letter of any language, a sign such as 🚀, or “_”. */
+const NAME = /[\p{L}\p{Extended_Pictographic}_]/u;
 
 /**
  * Parses one line. Tokens are separated by spaces, commas, semicolons, or tabs; each token is a
  * number or `label:number` (`=` also works, and spaces around it are allowed). An unlabelled
  * number is named after its position, "1", "2", .... A line with any other token, or without a
  * number, is not plottable.
+ *
+ * Whatever the plot block prints is read (`cleanPlotLabel` in src/lib/blocks/definitions.ts keeps
+ * what a child typed, in any language): it puts a space after the colon, and then any label is
+ * one. Without the space a label needs a letter or a sign in it: `12:30` is a time of day.
  */
 export function parsePlotLine(line: string): Sample[] {
   const tokens = line
     .trim()
-    .replace(/\s*[:=]\s*/g, ':')
+    .replace(/\s*[:=](\s*)/g, (_, gap: string) => (gap === '' ? ':' : '='))
     .split(/[\s,;]+/)
     .filter((token) => token !== '');
   const samples: Sample[] = [];
   for (const [index, token] of tokens.entries()) {
-    const colon = token.indexOf(':');
-    if (colon === -1) {
+    const end = token.search(/[:=]/);
+    if (end === -1) {
       if (!NUMBER.test(token)) return [];
       samples.push({ label: String(index + 1), value: Number(token) });
       continue;
     }
-    const label = token.slice(0, colon);
-    const value = token.slice(colon + 1);
-    if (!LABEL.test(label) || !NUMBER.test(value)) return [];
+    const label = token.slice(0, end);
+    const value = token.slice(end + 1);
+    if (label === '' || !NUMBER.test(value)) return [];
+    if (token[end] === ':' && !NAME.test(label)) return [];
     samples.push({ label, value: Number(value) });
   }
   return samples;

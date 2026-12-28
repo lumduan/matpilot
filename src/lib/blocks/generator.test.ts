@@ -2,6 +2,7 @@ import * as Blockly from 'blockly/core';
 import { pythonGenerator } from 'blockly/python';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { compilePython } from '@/lib/pybricks/compiler';
+import { parsePlotLine } from '../monitor/plot';
 import { MATPILOT_BLOCK_TYPES, cleanPlotLabel } from './definitions';
 import { SIMPLE_BLOCK_TYPES } from './simple-definitions';
 import { generateProgram, listSetUpDevices, type GenerateOptions } from './generator';
@@ -483,5 +484,26 @@ describe('cleanPlotLabel', () => {
     expect(cleanPlotLabel(' a:b=c,d;e ')).toBe('a_b_c_d_e');
     expect(cleanPlotLabel('say "hi"\\')).toBe('say_hi');
     expect(cleanPlotLabel('   ')).toBe('value');
+  });
+
+  it.each([
+    'ambient light',
+    'มุมล้อซ้าย',
+    'ความเร็ว (มม./วินาที)',
+    '速度',
+    'vitesse à gauche',
+    '🚀',
+    '1',
+    '2nd try',
+    'speed [mm/s]',
+    '%',
+    '',
+    `${'a'.repeat(23)}🚀 and on`,
+  ])('prints the name %j as the plotter reads it', (typed) => {
+    const label = cleanPlotLabel(typed);
+    expect(parsePlotLine(`${label}: -4.5`)).toEqual([{ label, value: -4.5 }]);
+    expect(cleanPlotLabel(label)).toBe(label);
+    // No half of a sign at the cut: it would not be what the hub sends back.
+    expect(new TextDecoder().decode(new TextEncoder().encode(label))).toBe(label);
   });
 });

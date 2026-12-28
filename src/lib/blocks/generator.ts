@@ -57,6 +57,7 @@ import {
   registerFunctionGenerators,
   type FunctionInfo,
 } from './functions';
+import { PythonNames } from './python-names';
 import { DEVICES, PORTS, isDeviceType, type DeviceType, type PortName } from './pybricks';
 import type { HardwareUse } from './hardware';
 import type { RobotProfile } from '../robots/profile';
@@ -388,6 +389,7 @@ export function registerGenerators(): void {
   g.scrub_ = scrub;
   g.quote_ = quoteText;
   g.addReservedWords(RESERVED.join(','));
+  g.nameDB_ = new PythonNames((g as unknown as { RESERVED_WORDS_: string }).RESERVED_WORDS_);
   const forBlock = g.forBlock;
   registerSimpleGenerators();
   registerControllerGenerators();

@@ -91,16 +91,32 @@ describe('parsePlotLine', () => {
         ['2', 12],
       ],
     ],
+    [
+      'มุม: 90 ความเร็ว:-20',
+      [
+        ['มุม', 90],
+        ['ความเร็ว', -20],
+      ],
+    ],
+    ['distância=4', [['distância', 4]]],
+    ['1: 90', [['1', 90]]],
   ])('plots %j', (line, expected) => {
     expect(parsePlotLine(line).map((sample) => [sample.label, sample.value])).toEqual(expected);
   });
 
-  it.each(['hello', 'angle: ninety', '12 apples', '', 'Traceback (most recent call last):'])(
-    'ignores %j',
-    (line) => {
-      expect(parsePlotLine(line)).toEqual([]);
-    },
-  );
+  it.each([
+    'hello',
+    'angle: ninety',
+    '12 apples',
+    '',
+    'Traceback (most recent call last):',
+    '12:30',
+    'at 12:30',
+    ': 5',
+    "{'a': 1, 'b': 2}",
+  ])('ignores %j', (line) => {
+    expect(parsePlotLine(line)).toEqual([]);
+  });
 });
 
 describe('PlotBuffer', () => {
