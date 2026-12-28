@@ -137,8 +137,8 @@ input, take the name that was typed.
 
 ## Limits
 
-- The Python view shows `block1` and not "ยกแขน". A short list beside it, "block1 = ยกแขน", is
-  proposed in #404 and matters more with this. It is not built.
+- The Python view shows `block1` and not "ยกแขน". A line above it says which is which, "block1 =
+  ยกแขน", for the names nobody could tell from the Python (`src/components/blocks/CodeNames.tsx`).
 - An error the hub or the simulation prints names a block by its Python name.
 - A program file has no new version. An older copy of the site, kept offline and not yet brought up to
   date, opens a program with such names and shows the blocks as `my_function`; it runs the same.
@@ -163,7 +163,7 @@ input, take the name that was typed.
 | Q1  | Option A, B, C or D                                 | C; A later, after a try on a hub, if the Python should show Thai |
 | Q2  | The same rule for English names ("turn left" stays) | yes: one rule, and nothing to explain                            |
 | Q3  | `block1` and `x` as the names where nothing is left | yes                                                              |
-| Q4  | A list "block1 = ยกแขน" beside the Python           | yes, as the next step                                            |
+| Q4  | A line "block1 = ยกแขน" above the Python            | yes (built)                                                      |
 | Q5  | Tabs in English letters                             | yes                                                              |
 
 ## Consequences

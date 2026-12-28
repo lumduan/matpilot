@@ -35,3 +35,27 @@ export const shownName = (python: string, names: NamesShown | undefined): string
 /** The names of a file that read differently in the blocks: what an explanation has to give. */
 export const differentNames = (names: NamesShown): readonly (readonly [string, string])[] =>
   [...names].filter(([python, own]) => python.replace(/^\w+\./, '') !== own);
+
+/** A Python name that does not tell which of the child's names it is. */
+export interface HiddenName {
+  readonly python: string;
+  /** For an input: the block of your own it belongs to, as Python calls that. */
+  readonly block: string | null;
+  readonly own: string;
+}
+
+/**
+ * The names a reader of the Python cannot recognise, for the line above it ("block1 = ยกแขน"): not
+ * `my_speed`, which reads as "my speed", nor `Dance` for "Dance!", nor a shared variable's
+ * `setup.score`.
+ */
+export function hiddenNames(names: NamesShown | undefined): readonly HiddenName[] {
+  if (!names) return [];
+  return differentNames(names).flatMap(([key, own]) => {
+    const [, python = key, block = null] = /^(\S+) in (\S+)$/.exec(key) ?? [];
+    const bare = python.replace(/^\w+\./, '');
+    // The name with its spaces and signs as Python writes them.
+    const plain = own.replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_+|_+$/g, '');
+    return bare === own || bare === plain ? [] : [{ python: bare, block, own }];
+  });
+}

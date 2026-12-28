@@ -13,7 +13,7 @@ name typed on a block is not what was typed (src/lib/blocks/name-note.ts, 2026-1
   block is, and a screen reader's status has its words;
 - an input of the block takes a name in Thai too; one the block already has is refused with one that
   is free, which a press takes; going on instead keeps the old name and says so; the Python has the
-  names the block shows, or its own for them;
+  names the block shows, or its own for them, and then a line above it says which is which;
 - in a Learn level (laptop) the note covers neither the goal nor Run;
 - on a phone (390x844, touch, Chrome on Android), on the Blocks page and in a Learn level: the
   window that asks for the name shows one from the start, OK on an empty name leaves it open, OK on a
@@ -201,6 +201,11 @@ def python(page):
     return page.eval("document.body.innerText.match(/def [^\\n]*:/g)") or []
 
 
+def above_python(page):
+    """The line above the Python that says which of its names is which of the child's, or None."""
+    return page.eval(f"{T('code-names')} ? [...{T('code-names')}.querySelectorAll('li')].map((li) => li.innerText.replace(/\\s+/g, ' ').trim()) : null")
+
+
 def calls_it(page, start):
     """Whether the Python has a `def` that starts so; it is made a moment after the blocks change."""
     for _ in range(20):
@@ -253,6 +258,7 @@ def laptop(page, language, blocks, theme):
         check(f"{look}: the Python calls it {start}", calls_it(page, f"def {start}"), python(page))
 
     names_it("my_function", THAI_NAME, "block1(x, y):")
+    check(f"{look}: above the Python, block1 is said to be “{THAI_NAME}”", above_python(page) == [f"block1 = {THAI_NAME}"], above_python(page))
     shot(page, f"laptop-{language}-{blocks}-{theme}-thai")
 
     page.click(field(THAI_NAME))
@@ -346,6 +352,9 @@ def laptop(page, language, blocks, theme):
     check(f"{look}: it is on the block, and the Python has one of its own",
           THAI_INPUT in names(page) and saved(page)["inputs"] == [THAI_INPUT, "y"] and calls_it(page, "def go_forward(x, y):"),
           [names(page), saved(page), python(page)])
+    told = f"x {'ใน' if language == 'th' else 'in'} go_forward = {THAI_INPUT}"
+    check(f"{look}: and the line above the Python says so", above_python(page) == [told], above_python(page))
+    shot(page, f"laptop-{language}-{blocks}-{theme}-input-thai")
 
 
 def corners(page):

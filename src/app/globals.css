@@ -652,6 +652,39 @@ code {
   background: var(--bg);
 }
 
+/* Which of the Python's names is which of the child's, above it (CodeNames). */
+.code-names {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.6rem;
+  max-height: 5.5rem;
+  overflow-y: auto;
+  padding: 0.4rem 0.7rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.code-names > span {
+  color: var(--muted);
+}
+
+.code-names ul {
+  display: contents;
+  list-style: none;
+}
+
+.code-names code {
+  display: inline-block;
+  max-width: 14ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
 /* The lines the selected block made (ADR 0045), in the block's own colour (--band, set by
    CodeView): a soft band behind the text, a bar at the left edge that stays there when the
    Python is scrolled sideways, and their numbers in bold, so it is not said by colour alone.
