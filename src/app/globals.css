@@ -67,6 +67,19 @@
   --series-6: #008300;
   --series-7: #6250d6;
   --series-8: #e34948;
+
+  /* The thinking helper's answers (ADR 0039): a border and a picture at 3:1 or more on its own
+     background, where the page's text reads at 4.5:1 (src/lib/theme/readable.test.ts). */
+  --tint-blue: #1d4ed8;
+  --tint-blue-bg: #e8f0fd;
+  --tint-purple: #7e22ce;
+  --tint-purple-bg: #f3e8fd;
+  --tint-orange: #b45309;
+  --tint-orange-bg: #fdf0e1;
+  --tint-teal: #0e7490;
+  --tint-teal-bg: #e2f4f7;
+  --tint-pink: #be185d;
+  --tint-pink-bg: #fce7f1;
 }
 
 :root[data-theme='light'] {
@@ -136,6 +149,17 @@
   --series-6: #008300;
   --series-7: #9085e9;
   --series-8: #e66767;
+
+  --tint-blue: #7fb0ff;
+  --tint-blue-bg: #16233f;
+  --tint-purple: #c79bff;
+  --tint-purple-bg: #2a1a3d;
+  --tint-orange: #f0ab5c;
+  --tint-orange-bg: #33230f;
+  --tint-teal: #5cc6da;
+  --tint-teal-bg: #0f2b31;
+  --tint-pink: #f58cb8;
+  --tint-pink-bg: #3a1628;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -196,6 +220,17 @@
     --series-6: #008300;
     --series-7: #9085e9;
     --series-8: #e66767;
+
+    --tint-blue: #7fb0ff;
+    --tint-blue-bg: #16233f;
+    --tint-purple: #c79bff;
+    --tint-purple-bg: #2a1a3d;
+    --tint-orange: #f0ab5c;
+    --tint-orange-bg: #33230f;
+    --tint-teal: #5cc6da;
+    --tint-teal-bg: #0f2b31;
+    --tint-pink: #f58cb8;
+    --tint-pink-bg: #3a1628;
   }
 }
 
@@ -8965,6 +9000,8 @@ dialog.blocklyDialog {
 
 .coach-choices {
   gap: 0.7rem;
+  /* On a phone this is what comes into view after each step (ThinkingHelper.tsx). */
+  scroll-margin-bottom: 0.75rem;
 }
 
 .coach-sides {
@@ -8990,6 +9027,78 @@ dialog.blocklyDialog {
 
 .coach-blocks .coach-choice {
   text-align: left;
+}
+
+/*
+ * What can be pressed has a colour of its own (ThinkingHelper.tsx says which), and a picture that
+ * says it without the colour. The words stay in the page's own colour, so they read on every tint.
+ */
+.coach-choice[data-tint] {
+  border: 2px solid var(--tint);
+  background: var(--tint-bg);
+}
+
+.coach-choice[data-tint] .icon {
+  width: 1.5em;
+  height: 1.5em;
+  margin-right: 0.15em;
+  vertical-align: -0.4em;
+  color: var(--tint);
+}
+
+.coach-choice[data-tint]:hover:not([aria-disabled='true']) {
+  border-color: var(--text);
+}
+
+.coach-choice[data-tint='blue'] {
+  --tint: var(--tint-blue);
+  --tint-bg: var(--tint-blue-bg);
+}
+
+.coach-choice[data-tint='purple'] {
+  --tint: var(--tint-purple);
+  --tint-bg: var(--tint-purple-bg);
+}
+
+.coach-choice[data-tint='orange'] {
+  --tint: var(--tint-orange);
+  --tint-bg: var(--tint-orange-bg);
+}
+
+.coach-choice[data-tint='teal'] {
+  --tint: var(--tint-teal);
+  --tint-bg: var(--tint-teal-bg);
+}
+
+.coach-choice[data-tint='grey'] {
+  --tint: var(--neutral-border);
+  --tint-bg: var(--neutral-bg);
+}
+
+.coach-choice[data-tint='pink'] {
+  --tint: var(--tint-pink);
+  --tint-bg: var(--tint-pink-bg);
+}
+
+.coach-choice[data-tint='green'] {
+  --tint: var(--ok-border);
+  --tint-bg: var(--ok-bg);
+}
+
+/* A block's answer looks like the block: white words on its own colour. */
+.coach-blocks .coach-block {
+  border-color: transparent;
+  background: var(--block, #4b5563);
+  color: #ffffff;
+}
+
+.coach-block:hover {
+  border-color: var(--text);
+}
+
+.coach-to-ai {
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border);
 }
 
 .coach-why {
@@ -9178,6 +9287,9 @@ dialog.blocklyDialog {
 
 .ask-ai-think {
   min-height: 4rem;
+  max-height: 60vh;
+  /* As high as what is in it, where the browser can; elsewhere its rows. */
+  field-sizing: content;
 }
 
 .ask-ai-text {
@@ -9608,6 +9720,17 @@ dialog.blocklyDialog {
   border-color: #c2410c;
   background: #c2410c;
   color: #fff;
+}
+
+/* Step by step, the robot whose step is being looked at: a dot, as the step's block glows. */
+.learn-team-switch .button[data-now]::after {
+  display: inline-block;
+  margin-left: 0.4rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #ffcf33;
+  content: '';
 }
 
 .learn-team-note {

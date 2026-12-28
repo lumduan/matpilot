@@ -72,7 +72,7 @@ CHECKS = {
     "learn_run_controls": 213,
     "learn_shower": 301,
     "learn_start_keep": 79,
-    "learn_step_through": 58,
+    "learn_step_through": 105,
     "learn_tables": 65,
     "learn_visited_flags": 547,
     "learn_watch": 187,
