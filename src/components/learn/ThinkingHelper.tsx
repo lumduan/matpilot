@@ -31,12 +31,15 @@ export default function ThinkingHelper({
   passed,
   stepping,
   onMoment,
+  folded,
   beside,
   reason,
   onReason,
 }: Parameters<typeof useCoach>[0] & {
   /** Step by step is open: its own block glows. */
   readonly stepping: boolean;
+  /** A phone's page: only the newest answer and what follows it, so the robot stays in view above. */
+  readonly folded: boolean;
   /** The place beside Run. */
   readonly beside: HTMLElement | null;
   /** Why the program works, in the child's own words, as it is kept. */
@@ -50,6 +53,8 @@ export default function ThinkingHelper({
   /** The greyed button was pressed: why it waits is said, for a finger that has no tooltip. */
   const [why, setWhy] = useState(false);
   const [what, setWhat] = useState(false);
+  /** Everything that was said, on a phone: the child asked to see it. */
+  const [whole, setWhole] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const controls = useRef<HTMLDivElement>(null);
@@ -82,6 +87,7 @@ export default function ThinkingHelper({
   }, [said]);
 
   const close = () => {
+    setWhole(false);
     coach.close();
     if (!stepping) run.seek(run.end);
     button.current?.focus();
@@ -100,6 +106,10 @@ export default function ThinkingHelper({
   const lineOf = (line: Line) => fill(line, words, blocks);
   const answer = (key: AnswerKey, block?: string) =>
     lineOf({ by: 'child', key, ...(block === undefined ? {} : { block }) });
+  const before =
+    folded && !whole
+      ? Math.max(0, talk?.lines.map((line) => line.by).lastIndexOf('child') ?? 0)
+      : 0;
   const over = talk?.stage === 'end' || talk?.stage === 'over';
 
   return (
@@ -164,6 +174,19 @@ export default function ThinkingHelper({
             </button>
           </div>
         )}
+        {before > 0 && (
+          <button
+            type="button"
+            className="link-button coach-before"
+            onClick={() => {
+              setWhole(true);
+              panel.current?.focus({ preventScroll: true });
+            }}
+            data-testid="coach-before"
+          >
+            {words('coach.before')}
+          </button>
+        )}
         {/* Always in the page, so that a screen reader reads each new line as it comes. */}
         <div role="log" aria-live="polite" className="coach-lines" data-testid="coach-lines">
           {talk?.lines.map((line, index) => (
@@ -172,6 +195,7 @@ export default function ThinkingHelper({
               className={`coach-line coach-line-${line.by}`}
               data-line={line.key}
               data-by={line.by}
+              hidden={index < before}
             >
               {line.by === 'child' && <span className="coach-you">{words('coach.you')} </span>}
               {lineOf(line)}

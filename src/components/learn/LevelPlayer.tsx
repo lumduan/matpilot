@@ -1150,6 +1150,7 @@ export function LevelPlayer({
         passed={passed}
         stepping={stepping !== null}
         onMoment={showMoment}
+        folded={oneColumn}
         beside={besideRun}
         reason={mine.reason ?? ''}
         onReason={setReason}

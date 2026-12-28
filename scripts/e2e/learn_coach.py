@@ -134,6 +134,7 @@ def open_level(page, level, blocks=None, locale="en"):
     page.go(f"{BASE}/docs")
     page.eval("localStorage.clear()")
     page.eval(f"localStorage.setItem({json.dumps(LOCALE)}, {json.dumps(locale)})")
+    page.eval("localStorage.setItem('matpilot.blockHelp.touchHint.v1', '1')")  # the one-time tip lies over a phone's page
     if blocks is not None:
         kept = {"levels": {level: {"passed": False, "stars": 0, "blocks": None, "program": program(*blocks)}}}
         page.eval(f"localStorage.setItem({json.dumps(PROGRESS)}, {json.dumps(json.dumps(kept))})")
@@ -227,8 +228,14 @@ def in_view(page, testid):
     return page.eval(f"""(() => {{ const all = [...{T('coach-lines')}.querySelectorAll('p')];
       const line = all[all.findLastIndex((p) => p.dataset.by === 'child') + 1].getBoundingClientRect();
       const button = {T(testid)}.getBoundingClientRect();
-      const top = {T('coach')}.closest('.learn-brief').getBoundingClientRect().top;
+      const top = {T('coach')}.closest('.learn-brief')?.getBoundingClientRect().top ?? 0; // on a phone it is under the robot
       return line.top >= Math.max(0, top) - 1 && button.bottom <= window.innerHeight + 1; }})()""")
+
+
+def robot_above(page):
+    """How much of the robot's mat is in view above the conversation, in px (a phone's page)."""
+    return page.eval(f"""(() => {{ const mat = {T('mat-3d')}.getBoundingClientRect(), talk = {T('coach-talk')}.getBoundingClientRect();
+      return talk.top >= mat.bottom - 1 ? Math.round(Math.min(mat.bottom, window.innerHeight) - Math.max(mat.top, 0)) : -1; }})()""")
 
 
 def the_time(page):
@@ -304,8 +311,8 @@ def conversation(page, locale, width, theme):
               mat[1] < 700 and panel[1] + panel[3] <= 801, (mat, panel))
     else:
         newest = page.rect("document.querySelector('.coach-line-helper:nth-last-of-type(1)')")
-        check(f"{name}: 2. the question is in view, and the mat comes right after the answers",
-              0 <= newest[1] < 844 and mat[1] - (panel[1] + panel[3]) < 250, (newest, panel, mat))
+        check(f"{name}: 2. the question is in view, and the robot above it",
+              0 <= newest[1] < 844 and robot_above(page) > 120, (newest, panel, mat))
     everywhere(page, f"{name}, step 2")
     shot(page, f"{pic}-2-points")
     press(page, "coach-look-right")
@@ -320,12 +327,25 @@ def conversation(page, locale, width, theme):
     idea = lines(page)[-1]
     check(f"{name}: 3. it names one idea", idea[1] == "idea.turn" and says["idea"] in idea[2] and there(page, "coach-differ"), idea)
     check(f"{name}: 3. what it says and the answers are in view", in_view(page, "coach-more"))
+    if width < 900:
+        check(f"{name}: 3. on a phone the robot is in view above it", robot_above(page) > 120, robot_above(page))
     everywhere(page, f"{name}, step 3")
     shot(page, f"{pic}-4-idea")
     press(page, "coach-more")
     check(f"{name}: 4. another example, and it stops: nothing asks for more",
           keys(page)[-2:] == ["like.turn", "end"] and not there(page, "coach-more") and there(page, "coach-differ") and there(page, "coach-done"), keys(page))
     check(f"{name}: 4. what it says and the answers are in view", in_view(page, "coach-done"))
+    if width < 900:
+        check(f"{name}: 4. on a phone the robot is in view above it", robot_above(page) > 120, robot_above(page))
+        # A phone folds what was said before the newest answer; one press shows it again.
+        shown = lambda: page.eval(f"[...{T('coach-lines')}.querySelectorAll('p')].filter((p) => p.offsetHeight > 0).length")
+        folded = shown()
+        check(f"{name}: only the newest answer and what follows it are shown", folded == 3 < len(lines(page)), (folded, len(lines(page))))
+        press(page, "coach-before")
+        check(f"{name}: Show what we said before shows all of it, and is put away",
+              shown() == len(lines(page)) and not there(page, "coach-before") and focused(page) == "coach-talk", (shown(), focused(page)))
+    else:
+        check(f"{name}: a wide window shows all that was said", not there(page, "coach-before"))
     everywhere(page, f"{name}, step 4")
     check(f"{name}: the child's answers are told apart by words, not by colour",
           all(re.match(r"\S+:? ", line[2]) and line[2].split()[0] == lines(page)[1][2].split()[0] for line in lines(page) if line[0] == "child"))

@@ -3351,6 +3351,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'coach.you': 'คุณ:',
   'coach.show': 'ดูบนสนาม',
   'coach.close': 'ปิด',
+  'coach.before': 'ดูที่คุยกันก่อนหน้านี้',
   // Its sentences. A slot is a block's number ({n}) or the block's own words ({block}), nothing else.
   'coach.say.first': 'ก่อนอื่น คุณคิดว่าหุ่นเริ่มทำไม่เหมือนที่คุณคิดไว้ ตั้งแต่บล็อกไหน',
   'coach.say.trying': 'ขอบคุณ ฉันยังลองอยู่ รอสักครู่',

@@ -8913,6 +8913,16 @@ dialog.blocklyDialog {
   gap: 0.4rem;
 }
 
+/* A phone keeps the newest answer and what follows it; this shows the rest. */
+.coach-before {
+  align-self: flex-start;
+  min-height: 44px;
+}
+
+.coach-line[hidden] {
+  display: none;
+}
+
 .coach-line {
   margin: 0;
   scroll-margin-top: 0.5rem;
