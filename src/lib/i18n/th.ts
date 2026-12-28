@@ -1869,7 +1869,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
     'เซนเซอร์อาจแยกเส้นนี้ออกจากพื้นสนามไม่ได้: ค่าที่อ่านได้ต่างกันแค่ {n} หน่วย ลองใช้เส้นที่เข้มกว่านี้ หรือวัดบนสนามจริง',
   'lines.placeFirst': 'วางหุ่นบนสนามก่อน',
   'lines.measure': 'วัดบนสนามจริง',
-  'lines.remove': 'เอา {name} ออก',
+  'lines.remove': 'เอาออก: {name}',
   'lines.cancelPick': 'เลิกเลือก',
   'lines.pick': '+ เลือกเส้น',
   'lines.tapHint': 'แตะเส้นบนสนาม ใกล้ ๆ ตรงที่เส้นติดกับพื้นสนามรอบ ๆ',

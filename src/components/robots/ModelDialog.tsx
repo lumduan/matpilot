@@ -830,7 +830,7 @@ export function ModelDialog({
                 <table className="model-changes" data-testid="model-changes">
                   <thead>
                     <tr>
-                      <th scope="col" />
+                      <td />
                       <th scope="col">{words('model.now')}</th>
                       <th scope="col">{words('model.fromModel')}</th>
                     </tr>

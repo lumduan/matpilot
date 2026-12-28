@@ -24,23 +24,29 @@
   --warn-text: #744d10;
   --error-bg: #fdecec;
   --error-border: #c53030;
+  /* Behind white words (Stop), and the ruler's pink as words: 4.5:1 in both schemes
+     (src/lib/theme/readable.test.ts). */
+  --stop-fill: #c53030;
+  --ruler-text: #e0245e;
   --error-text: #8a1f1f;
   --neutral-bg: #eef1f5;
   --neutral-border: #8a96a3;
   --neutral-text: #39424c;
-  /* Python colours, as VS Code's Light+ theme (src/lib/blocks/python-colors.ts). */
-  --py-control: #af00db;
+  /* Python colours, after VS Code's Light+ theme (src/lib/blocks/python-colors.ts); its paler ones
+     are darker here, so that each reads at 4.5:1 on a marked line too (WCAG 1.4.3,
+     src/lib/theme/readable.test.ts). */
+  --py-control: #ac00d8;
   --py-keyword: #0000ff;
   --py-string: #a31515;
-  --py-escape: #ee0000;
-  --py-number: #098658;
-  --py-comment: #008000;
+  --py-escape: #d30000;
+  --py-number: #00774b;
+  --py-comment: #007800;
   --py-function: #795e26;
-  --py-class: #267f99;
-  --py-constant: #0070c1;
+  --py-class: #157189;
+  --py-constant: #006aba;
   --py-variable: #001080;
   --py-bracket1: #0431fa;
-  --py-bracket2: #319331;
+  --py-bracket2: #157819;
   --py-bracket3: #7b3814;
   /* Python editor (ADR 0014): the current line, the selection and the locked parts. */
   --code-active-line: rgba(31, 95, 191, 0.06);
@@ -48,6 +54,7 @@
   --code-locked: rgba(128, 128, 128, 0.12);
   /* A line the AI helper points at (ADR 0015). */
   --code-mark: rgba(255, 196, 0, 0.3);
+  --code-mark-bar: #b58100;
 
   /* Plot series, fixed order (dataviz reference palette, validated on #ffffff: CVD ΔE 9.1). */
   --series-1: #2a78d6;
@@ -90,6 +97,8 @@
   --warn-text: #f3d593;
   --error-bg: #301616;
   --error-border: #e05252;
+  --stop-fill: #d23f3f;
+  --ruler-text: #ff5c8a;
   --error-text: #f5b5b5;
   --neutral-bg: #222932;
   --neutral-border: #6b7783;
@@ -111,7 +120,8 @@
   --code-active-line: rgba(91, 155, 240, 0.08);
   --code-selection: rgba(91, 155, 240, 0.3);
   --code-locked: rgba(255, 255, 255, 0.05);
-  --code-mark: rgba(255, 213, 0, 0.2);
+  --code-mark: rgba(255, 213, 0, 0.1);
+  --code-mark-bar: #ffd500;
 
   /* Dark steps of the same hues, validated on #1a1f25 (CVD ΔE 8.4, all ≥ 3:1). */
   --series-1: #3987e5;
@@ -145,6 +155,8 @@
     --warn-text: #f3d593;
     --error-bg: #301616;
     --error-border: #e05252;
+    --stop-fill: #d23f3f;
+    --ruler-text: #ff5c8a;
     --error-text: #f5b5b5;
     --neutral-bg: #222932;
     --neutral-border: #6b7783;
@@ -166,7 +178,8 @@
     --code-active-line: rgba(91, 155, 240, 0.08);
     --code-selection: rgba(91, 155, 240, 0.3);
     --code-locked: rgba(255, 255, 255, 0.05);
-    --code-mark: rgba(255, 213, 0, 0.2);
+    --code-mark: rgba(255, 213, 0, 0.1);
+    --code-mark-bar: #ffd500;
 
     /* Dark steps of the same hues, validated on #1a1f25 (CVD ΔE 8.4, all ≥ 3:1). */
     --series-1: #3987e5;
@@ -509,8 +522,8 @@ code {
 /* Program and Monitor */
 
 .button-stop {
-  background: var(--error-border);
-  border-color: var(--error-border);
+  background: var(--stop-fill);
+  border-color: var(--stop-fill);
   color: #ffffff;
 }
 
@@ -1817,7 +1830,7 @@ code {
 }
 
 .badge-count-error {
-  background: var(--error-border);
+  background: var(--stop-fill);
   color: #ffffff;
 }
 
@@ -2949,6 +2962,7 @@ code {
   right: 0;
   height: 1lh;
   background: var(--code-mark);
+  box-shadow: inset 3px 0 0 var(--code-mark-bar);
   pointer-events: none;
 }
 
@@ -6900,11 +6914,13 @@ code {
   border-radius: 0.8rem;
 }
 
-.learn-unit-row h3 {
+.learn-unit-row h3,
+.learn-project-row h2 {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   margin: 0;
+  font-size: 1rem;
 }
 
 .learn-certificate-open {
@@ -8374,7 +8390,7 @@ code {
 
 .learn-ruler-button[aria-pressed='true'] {
   border-color: #e0245e;
-  color: #e0245e;
+  color: var(--ruler-text);
 }
 
 /* The ruler's words on the 3D mat (src/lib/ldraw/ruler-marks.ts), as a map's measuring tool. */
