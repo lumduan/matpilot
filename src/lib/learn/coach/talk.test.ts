@@ -22,7 +22,8 @@ const place = (blockId: string, idea: Place['idea'] = 'turn'): Place => ({
   idea,
   moment: { timeMs: 100, when: 'before' },
 });
-const go = (events: readonly TalkEvent[], from: Talk = openTalk(['a', 'b', 'c'])) =>
+const two = { kind: 'two', block: 'b' } as const;
+const go = (events: readonly TalkEvent[], from: Talk = openTalk(['a', 'b', 'c'], two)) =>
   events.reduce(talk, from);
 const keys = (now: Talk) => now.lines.map((line) => line.key);
 const answer = (block: string | null): TalkEvent => ({ do: 'answer', block });
@@ -69,7 +70,7 @@ describe('what the thinking helper can say (ADR 0039)', () => {
   });
 
   it('would fail the leak test with a slot of another kind, a found value or a changed block', () => {
-    const blocks = [{ id: 'a', words: 'turn right 90°' }];
+    const blocks = [{ id: 'a', words: 'turn right 90°', depth: 0 }];
     const secret = { numbers: [-45], words: ['turn left 45°'] };
     const line: Line = { by: 'helper', key: 'other', block: 'a' };
     const leaks = (text: string, each: Line = line) => leaksIn(each, text, blocks, secret);
@@ -86,8 +87,8 @@ describe('what the thinking helper can say (ADR 0039)', () => {
 
   it('names a block by its place in the program and its words now', () => {
     const blocks = [
-      { id: 'a', words: 'turn right 90°' },
-      { id: 'b', words: 'move forward for 100 mm' },
+      { id: 'a', words: 'turn right 90°', depth: 0 },
+      { id: 'b', words: 'move forward for 100 mm', depth: 0 },
     ];
     const line: Line = { by: 'child', key: 'block', block: 'b' };
     expect(fill(line, wordsFor('en', true), blocks)).toBe('Block 2: move forward for 100 mm');
@@ -131,7 +132,8 @@ describe('the conversation', () => {
     expect(choicesOf(now)).toMatchObject({ on: ['more', 'differ'] });
     expect(choicesOf(now).look).toContain('left');
     expect(keys(go([{ do: 'more' }], now)).at(-1)).toBe('idea.turn');
-    const far = go([...found(place('b', 'distance')), searched, answer('b')]);
+    const done = { ...place('b', 'distance'), moment: { timeMs: 9, when: 'after' as const } };
+    const far = go([...found(done), searched, answer('b')]);
     expect(keys(far).at(-1)).toBe('reach');
     expect(keys(go([look('past', 'short')], far)).at(-1)).toBe('lookReach');
   });
@@ -170,15 +172,18 @@ describe('the conversation', () => {
       ]);
     });
     it('nothing, when it found nothing: it says so, with a smaller piece to look at', () => {
-      const none = go([answer('b'), searched]);
-      expect(keys(none).at(-1)).toBe('lostTwo');
-      expect(none).toMatchObject({ stage: 'over', place: null, piece: 'b' });
-      const two = go([searched, answer(null)], openTalk(['a', 'b']));
-      expect(keys(two).at(-1)).toBe('lostOne');
-      expect(two.piece).toBe('a');
-      const one = go([searched, answer(null)], openTalk(['a']));
-      expect(keys(one).at(-1)).toBe('lost');
-      expect(one.piece).toBeNull();
+      const some = go([answer('b'), searched]);
+      expect(keys(some).at(-1)).toBe('lostTwo');
+      expect(some).toMatchObject({ stage: 'over', place: null, piece: 'b' });
+      const one = go([searched, answer(null)], openTalk(['a', 'b'], { kind: 'one', block: 'a' }));
+      expect(keys(one).at(-1)).toBe('lostOne');
+      expect(one.piece).toBe('a');
+      const loop = go([searched, answer(null)], openTalk(['a'], { kind: 'round', block: 'a' }));
+      expect(loop.lines.at(-1)).toEqual({ by: 'helper', key: 'lostRound', block: 'a' });
+      expect(loop.piece).toBe('a');
+      const none = go([searched, answer(null)], openTalk(['a'], null));
+      expect(keys(none).at(-1)).toBe('lost');
+      expect(none.piece).toBeNull();
     });
   });
 
@@ -192,13 +197,22 @@ describe('the conversation', () => {
   it('asks from after the block when that is the moment to look at', () => {
     const after = { ...place('b', 'missing'), moment: { timeMs: 5, when: 'after' as const } };
     expect(keys(go([...found(after), searched, answer('b')])).at(-1)).toBe('sideAfter');
+    const loop = { ...after, idea: 'times' as const };
+    expect(keys(go([...found(loop), searched, answer('b')])).at(-1)).toBe('sideAfter');
+  });
+
+  it('says that the block was still going, when the run ended first', () => {
+    const still = { ...place('b', 'sees'), moment: { timeMs: 5, when: 'during' as const } };
+    const now = go([...found(still), searched, answer('b')]);
+    expect(keys(now).at(-1)).toBe('reachStill');
+    expect(choicesOf(now).look).toEqual(['short', 'level', 'past']);
   });
 
   it('stops when the child changes the program or knows what to do', () => {
     const now = go([...found(place('b')), searched, answer('b'), look('left', 'left')]);
     expect(keys(talk(now, { do: 'got' })).slice(-2)).toEqual(['got', 'yours']);
     expect(keys(talk(now, { do: 'changed' })).at(-1)).toBe('changed');
-    expect(talk(openTalk(['a']), { do: 'changed' }).stage).toBe('over');
+    expect(talk(openTalk(['a'], null), { do: 'changed' }).stage).toBe('over');
     // At the end it has said all of it already.
     const end = go([{ do: 'more' }, { do: 'more' }], now);
     expect(talk(end, { do: 'changed' })).toEqual({ ...end, stage: 'over' });

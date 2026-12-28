@@ -10,7 +10,7 @@ import { momentAt } from '../../sim/stepping';
 import { firstVisit } from '../check';
 import type { Goal, Trial } from '../level';
 import type { Zone } from '../scene';
-import type { Place } from './search';
+import type { Idea, Place } from './search';
 
 /** Where the next place is, for the robot. */
 export type Side = 'ahead' | 'left' | 'right' | 'behind' | 'here';
@@ -23,12 +23,15 @@ export const REACHES: readonly Reach[] = ['short', 'level', 'past'];
 
 /**
  * `side`: for the robot, where is the next place it has to reach? `reach`: how far did it get?
- * A number of millimetres is about how far; every other idea starts with which way.
+ * How far is asked once a block that brings the robot somewhere is done; as a block is about to
+ * start, and after a loop or beside a gap, the question is which way.
  */
 export type Question = 'side' | 'reach';
 
-export const questionOf = (place: Place): Question =>
-  place.idea === 'distance' || place.idea === 'choice' ? 'reach' : 'side';
+const WHICH_WAY: ReadonlySet<Idea> = new Set(['missing', 'times']);
+
+export const questionOf = ({ idea, moment }: Place): Question =>
+  moment.when === 'before' || (WHICH_WAY.has(idea) && moment.when === 'after') ? 'side' : 'reach';
 
 export const middleOf = (zone: Zone) => ({
   xMm: zone.xMm + zone.widthMm / 2,
@@ -44,7 +47,12 @@ export const distanceTo = (zone: Zone, xMm: number, yMm: number): number =>
 
 /** The zone a goal sends the robot's middle to, or `null` for a goal that sends it nowhere. */
 export function zoneToReach(goal: Goal, trial: Trial): Zone | null {
-  if (goal.kind !== 'robot-in' && goal.kind !== 'robot-inside' && goal.kind !== 'visit') {
+  if (
+    goal.kind !== 'robot-in' &&
+    goal.kind !== 'robot-inside' &&
+    goal.kind !== 'visit' &&
+    goal.kind !== 'stays'
+  ) {
     return null;
   }
   return trial.scene.zones.find((zone) => zone.id === goal.zone) ?? null;

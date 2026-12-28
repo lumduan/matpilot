@@ -67,7 +67,7 @@ export function toldOf(now: Talk, words: Words, blocks: readonly NamedBlock[]): 
     );
   }
   if (heard) out.push(words('coach.tell.heard', { idea: words(`coach.tell.idea.${place.idea}`) }));
-  if (has('lost') || has('lostTwo') || has('lostOne')) out.push(words('coach.tell.lost'));
+  if (['lost', 'lostTwo', 'lostOne', 'lostRound'].some(has)) out.push(words('coach.tell.lost'));
   if (has('differ')) out.push(words('coach.tell.differ'));
   // Not once they said they know: then the words are theirs already.
   if (!has('got')) out.push(words('coach.tell.still'));

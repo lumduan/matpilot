@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/learn/page.tsx 0563648fb58c
+// from: src/app/(site)/docs/learn/page.tsx e2103cd575fe
 
 import Link from 'next/link';
 import { Icon } from '@/components/Icon';
@@ -167,7 +167,7 @@ export default function LearnDocsTh() {
             <strong>คำใบ้</strong> มาทีละข้อ ข้อสุดท้ายแทบจะบอกคำตอบเลย
           </li>
           <li>
-            <strong>ช่วยคิดหน่อย</strong> มีในบทแรก กดแล้วเปิดผู้ช่วยคิด หลังรันแล้วไม่ผ่าน มันจะถามคุณ แล้วชี้ไปที่บล็อก
+            <strong>ช่วยคิดหน่อย</strong> มีในหลายด่าน กดแล้วเปิดผู้ช่วยคิด หลังรันแล้วไม่ผ่าน มันจะถามคุณ แล้วชี้ไปที่บล็อก
             หรือช่วงหนึ่งของการรันของคุณเอง แต่จะไม่บอกคำตอบเลย มันเป็นโปรแกรมเล็กๆ ในเครื่องนี้
             และไม่ส่งอะไรออกไปไหน
           </li>

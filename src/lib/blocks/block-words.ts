@@ -16,3 +16,33 @@ export function blockWords(block: Blockly.Block, empty = '…'): string {
   // Blockly puts a value block's words in brackets, with spaces inside them: "( go )".
   return text.replace(/\s+/g, ' ').replace(/\( /g, '(').replace(/ \)/g, ')').trim();
 }
+
+/**
+ * A block's own line: its words up to the blocks inside it ("repeat 4 times do"). A block that holds
+ * no blocks has only that one line, and says what `blockWords` says.
+ */
+export function blockLine(block: Blockly.Block, empty = '…'): string {
+  const mouth = block.inputList.findIndex(
+    (input) => input.type === Blockly.inputs.inputTypes.STATEMENT,
+  );
+  if (mouth < 0) return blockWords(block, empty);
+  return (
+    block.inputList
+      .slice(0, mouth + 1)
+      .flatMap((input) => {
+        const inside = input.type === Blockly.inputs.inputTypes.STATEMENT ? null : input.connection;
+        const value = inside?.targetBlock();
+        return [
+          ...input.fieldRow
+            .filter((field) => !(field instanceof Blockly.FieldImage && field.isClickable()))
+            .map((field) => field.getText()),
+          ...(inside ? [value ? blockWords(value, empty) : empty] : []),
+        ];
+      })
+      .join(' ')
+      // The marks of writing direction that a comparison's sign has around it.
+      .replace(/[\u200e\u200f]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+  );
+}
