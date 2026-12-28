@@ -15,7 +15,7 @@ import { useLocale } from '@/hooks/useLocale';
 import { useLessMotion } from '@/hooks/useWatchToPass';
 import { LOCALE_NAMES, LOCALES, type Locale } from '@/lib/i18n/locales';
 import type { WordKey } from '@/lib/i18n/words';
-import type { Unit } from '@/lib/learn/level';
+import type { UnitCard } from '@/lib/learn/cards';
 import { clock, lessonFiles, type Lesson } from '@/lib/learn/lessons/lessons';
 import { savedLessons } from '@/lib/learn/lessons/saved';
 import { thrownFacts, type ClipPart } from '@/lib/learn/lessons/diagnose';
@@ -48,7 +48,7 @@ export function LessonTile({
   onOpen,
 }: {
   lesson: Lesson;
-  unit: Unit;
+  unit: UnitCard;
   saved: boolean;
   onOpen: () => void;
 }) {
@@ -113,7 +113,7 @@ export function LessonClip({
   onClose,
 }: {
   lesson: Lesson;
-  unit: Unit;
+  unit: UnitCard;
   onClose: () => void;
 }) {
   const { words } = useLocale();

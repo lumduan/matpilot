@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { LevelPage } from '@/components/learn/LevelPage';
-import { ALL_LEVELS, findLevel, placeNumber } from '@/lib/learn/projects';
+import { placeNumber } from '@/lib/learn/cards';
+import { forItsPage } from '@/lib/learn/level';
+import { ALL_LEVELS, findLevel } from '@/lib/learn/projects';
 import { PROJECT_NAME } from '@/lib/project';
 
 /**
@@ -27,8 +29,8 @@ export async function generateMetadata({
 }
 
 export default async function LearnLevelPage({ params }: { params: Promise<{ level: string }> }) {
-  const { level } = await params;
-  if (!findLevel(level)) notFound();
+  const level = findLevel((await params).level);
+  if (!level) notFound();
   // A new page for each level, so nothing of the last one stays.
-  return <LevelPage key={level} id={level} />;
+  return <LevelPage key={level.id} level={forItsPage(level)} />;
 }

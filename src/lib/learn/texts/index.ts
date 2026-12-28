@@ -52,10 +52,14 @@ export interface ShownLevel {
   readonly step: (index: number, english: string) => string;
 }
 
+/** A level's title, for a page that has only its card (../cards.ts). */
+export const shownTitle = (level: Pick<Level, 'id' | 'title'>, table: LevelTexts | null): string =>
+  table?.[level.id]?.title ?? level.title;
+
 export function shownLevel(level: Level, table: LevelTexts | null): ShownLevel {
   const text = table?.[level.id];
   return {
-    title: text?.title ?? level.title,
+    title: shownTitle(level, table),
     story: text ? (text.story ?? '') : level.story,
     goal: text?.goal ?? level.goal,
     hints: text && text.hints.length === level.hints.length ? text.hints : level.hints,

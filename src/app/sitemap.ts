@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { DOC_PAGES } from '@/components/docs/pages';
-import { ALL_LEVELS, PROJECTS, projectHref } from '@/lib/learn/projects';
+import { ALL_LEVELS, PROJECTS, projectHref } from '@/lib/learn/cards';
 import { SITE_URL } from '@/lib/project';
 import { VIDEOS_OUT } from '@/lib/video-programs/out';
 

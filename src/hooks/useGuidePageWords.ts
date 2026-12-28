@@ -2,8 +2,8 @@
 
 import { useCallback } from 'react';
 import type { WordKey } from '@/lib/i18n/words';
-import { findLevel, projectById } from '@/lib/learn/projects';
-import { shownLevel, shownProject } from '@/lib/learn/texts';
+import { findCard, projectById } from '@/lib/learn/cards';
+import { shownTitle, shownProject } from '@/lib/learn/texts';
 import { videoAt } from '@/lib/videos';
 import { useLevelTexts, useProjectTexts } from './useLevelTexts';
 import { useWords } from './useLocale';
@@ -30,10 +30,10 @@ export function useGuidePageWords(): (link: {
   const projectTexts = useProjectTexts();
   return useCallback(
     ({ href, label }) => {
-      const level = href.startsWith('/learn/') ? findLevel(href.slice('/learn/'.length)) : null;
+      const level = href.startsWith('/learn/') ? findCard(href.slice('/learn/'.length)) : null;
       const number = /^Level (\S+) /.exec(label)?.[1];
       if (level && number) {
-        return words('make.pageLevel', { n: number, title: shownLevel(level, levelTexts).title });
+        return words('make.pageLevel', { n: number, title: shownTitle(level, levelTexts) });
       }
       const project = href.startsWith('/learn/projects/')
         ? projectById(href.slice('/learn/projects/'.length))

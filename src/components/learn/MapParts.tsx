@@ -2,10 +2,9 @@
 
 import Link from 'next/link';
 import { useWords } from '@/hooks/useLocale';
-import type { Level } from '@/lib/learn/level';
-import { placeNumber } from '@/lib/learn/projects';
+import type { LevelCard } from '@/lib/learn/cards';
 import { levelProgress, type Progress } from '@/lib/learn/progress';
-import { shownLevel, type LevelTexts } from '@/lib/learn/texts';
+import { shownTitle, type LevelTexts } from '@/lib/learn/texts';
 import { LevelThumb } from './LevelThumb';
 import { Stars } from './Stars';
 
@@ -20,7 +19,7 @@ export function LevelBubble({
   current,
   levelTexts,
 }: {
-  level: Level;
+  level: LevelCard;
   progress: Progress;
   /** The level Start or Carry on goes to. */
   current: boolean;
@@ -41,8 +40,8 @@ export function LevelBubble({
           <LevelThumb level={level} />
         </span>
         <span className="learn-bubble-title">
-          <span className="learn-bubble-number">{placeNumber(level)}</span>{' '}
-          {shownLevel(level, levelTexts).title}
+          <span className="learn-bubble-number">{level.number}</span>{' '}
+          {shownTitle(level, levelTexts)}
         </span>
         {mine.passed && <Stars count={mine.stars} label="best" />}
       </Link>

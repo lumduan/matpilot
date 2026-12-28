@@ -19,7 +19,7 @@ import type { RobotProfile } from '../robots/profile';
 import type { FromLearn } from './from-learn';
 import type { Level } from './level';
 import { unlocked, type WorkspaceState } from './program';
-import { placeNumber } from './projects';
+import { placeNumber } from './cards';
 
 export { FROM_LEARN_KEY, fromLearnFileName, readFromLearn, type FromLearn } from './from-learn';
 

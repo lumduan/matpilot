@@ -10,8 +10,9 @@
  *   a slow laptop (U7) lasted as long as Blockly took to load;
  * - no page loads the site's words in another language than English, 72 KB of Thai: they come
  *   when the language is shown (src/lib/i18n/tables.ts);
- * - the Blocks and Mats pages do not load the Learn course's 180 levels, with their solutions and
- *   hints (src/lib/learn/from-learn.ts), nor does the Videos page, which only names the projects;
+ * - no page loads the Learn course's 180 levels or the projects', with their solutions and hints:
+ *   the Blocks and Mats pages need none of them (src/lib/learn/from-learn.ts), the Learn pages read
+ *   their cards (src/lib/learn/cards.ts), and a level's page gets its own level when it is built;
  * - the Videos page's programs are files, fetched when one is opened (ADR 0044 D4);
  * - the simulation's Web Worker, a new one for every run, does not load the words of the site
  *   (570 KB in two languages): what it says, it says as a key (src/lib/i18n/phrase-key.ts).
@@ -139,15 +140,6 @@ describe('what a page loads before anything is pressed (the 2026-12-14 review, P
     },
   );
 
-  it.each(['(studio)/blocks/page.tsx', '(studio)/mats/page.tsx', '(studio)/videos/page.tsx'])(
-    '%s does not load the Learn course, nor its projects (ADR 0033)',
-    (path) => {
-      const course = join(SRC, 'lib', 'learn', 'course.ts');
-      const projects = join(SRC, 'lib', 'learn', 'projects.ts');
-      expect(reached(page(path), (module) => module === course || module === projects)).toEqual([]);
-    },
-  );
-
   it.each(['(studio)/blocks/page.tsx', '(site)/page.tsx', '(studio)/learn/page.tsx'])(
     '%s does not load the videos’ list (ADR 0044): only which episodes are out',
     (path) => {
@@ -162,8 +154,37 @@ describe('what a page loads before anything is pressed (the 2026-12-14 review, P
     expect(reached(worker, (module) => words.includes(module))).toEqual([]);
   });
 
-  it('sees a chain when there is one (the Learn level page loads the course)', () => {
-    const course = join(SRC, 'lib', 'learn', 'course.ts');
+  // A page or layout is made when the site is built: what it reads itself stays there. What a page
+  // brings to the browser starts at a component that says 'use client'.
+  const client = (file: string) =>
+    [...reach(file).keys()].filter(
+      (module) => /\.tsx?$/.test(module) && /^\s*'use client'/.test(readFileSync(module, 'utf8')),
+    );
+  const course = join(SRC, 'lib', 'learn', 'course.ts');
+  const projects = join(SRC, 'lib', 'learn', 'projects.ts');
+  const units = join(SRC, 'lib', 'learn', 'units');
+
+  it.each(all.map((file) => [relative(APP, file), file]))(
+    '%s brings no level but its own to the browser: not the course, nor its projects (ADR 0033)',
+    (_name, file) => {
+      const chains = client(file).flatMap((entry) =>
+        reached(
+          entry,
+          (module) =>
+            module === course ||
+            module === projects ||
+            module.startsWith(units) ||
+            module.startsWith(join(SRC, 'lib', 'learn', 'projects')),
+        ),
+      );
+      expect([...new Set(chains)]).toEqual([]);
+    },
+  );
+
+  it('sees a chain when there is one (a level’s page reads the course as it is built)', () => {
+    expect(client(page('(studio)/learn/[level]/page.tsx'))).toContain(
+      join(SRC, 'components', 'learn', 'LevelPage.tsx'),
+    );
     expect(reached(page('(studio)/learn/[level]/page.tsx'), (m) => m === course)).not.toEqual([]);
   });
 });
