@@ -9,6 +9,7 @@
  * It is a plain function of what happened (`talk`), so a test can walk every way through it.
  */
 import type { Words } from '../../i18n/words';
+import type { Smaller } from './blocks';
 import { REACHES, SIDES, questionOf, type LookAnswer } from './look';
 import type { Idea, Place } from './search';
 
@@ -24,6 +25,7 @@ export const LINES = [
   'sideBefore',
   'sideAfter',
   'reach',
+  'reachStill',
   'yes',
   'lookSide',
   'lookReach',
@@ -36,6 +38,15 @@ export const LINES = [
   'idea.choice',
   'idea.extra',
   'idea.missing',
+  'idea.times',
+  'idea.inside',
+  'idea.sees',
+  'idea.limit',
+  'idea.ways',
+  'idea.value',
+  'idea.time',
+  'idea.speed',
+  'idea.place',
   // 4. The same idea somewhere else in life, and the end.
   'like.turn',
   'like.angle',
@@ -45,11 +56,21 @@ export const LINES = [
   'like.choice',
   'like.extra',
   'like.missing',
+  'like.times',
+  'like.inside',
+  'like.sees',
+  'like.limit',
+  'like.ways',
+  'like.value',
+  'like.time',
+  'like.speed',
+  'like.place',
   'end',
   // It does not know: a smaller piece to look at.
   'lost',
   'lostTwo',
   'lostOne',
+  'lostRound',
   // The child goes on alone.
   'free',
   'yours',
@@ -100,7 +121,9 @@ export interface Talk {
   /** The place being looked at, and whether the child has said what is there. */
   readonly place: Place | null;
   readonly looked: boolean;
-  /** It found nothing: the block to look at as a smaller piece, once the robot has done it. */
+  /** The smaller piece to look at when it finds nothing (./blocks.ts), known from the start. */
+  readonly smaller: Smaller | null;
+  /** It found nothing: that piece's block, to look at once the robot has done it. */
   readonly piece: string | null;
 }
 
@@ -111,8 +134,8 @@ export type TalkEvent =
   | { readonly do: 'look'; readonly answer: LookAnswer; readonly fair: readonly LookAnswer[] }
   | { readonly do: 'more' | 'differ' | 'got' | 'changed' };
 
-/** Step 1: it asks first. `order` is the program's blocks, from the top. */
-export const openTalk = (order: readonly string[]): Talk => ({
+/** Step 1: it asks first. `order` is the program's blocks, from the top (./blocks.ts). */
+export const openTalk = (order: readonly string[], smaller: Smaller | null = null): Talk => ({
   stage: 'ask',
   lines: [{ by: 'helper', key: 'first' }],
   order,
@@ -120,6 +143,7 @@ export const openTalk = (order: readonly string[]): Talk => ({
   searched: false,
   place: null,
   looked: false,
+  smaller,
   piece: null,
 });
 
@@ -142,7 +166,9 @@ const add = (was: Talk, change: Partial<Talk>, ...lines: Line[]): Talk => ({
 /** The question about a place, as its sentence. */
 const questionLine = (place: Place): LineKey =>
   questionOf(place) === 'reach'
-    ? 'reach'
+    ? place.moment.when === 'during'
+      ? 'reachStill'
+      : 'reach'
     : place.moment.when === 'before'
       ? 'sideBefore'
       : 'sideAfter';
@@ -165,13 +191,13 @@ function pointed(was: Talk): Talk {
   const place = choosePlace(was);
   if (place === undefined) return was;
   if (place === null) {
-    // A smaller piece to check: the first two blocks, or the first of two.
-    const count = was.order.length;
-    const piece = count > 2 ? was.order[1]! : count === 2 ? was.order[0]! : null;
+    const { smaller } = was;
     return add(
       was,
-      { stage: 'over', piece },
-      helper(count > 2 ? 'lostTwo' : count === 2 ? 'lostOne' : 'lost'),
+      { stage: 'over', piece: smaller?.block ?? null },
+      smaller?.kind === 'round'
+        ? helper('lostRound', smaller.block)
+        : helper(smaller ? (smaller.kind === 'two' ? 'lostTwo' : 'lostOne') : 'lost'),
     );
   }
   const { blockId } = place;
@@ -273,8 +299,10 @@ export function choicesOf({ stage, place, looked }: Talk): Choices {
 /** A block of the program as a sentence can name it. */
 export interface NamedBlock {
   readonly id: string;
-  /** The words it shows now, in the language of the blocks. */
+  /** The words of its own line now, without the blocks inside it, in the language of the blocks. */
   readonly words: string;
+  /** How far in it stands: 1 inside a loop. For a list of the blocks to read like the program. */
+  readonly depth?: number;
 }
 
 /** A line in the language shown. Its only slots are the block's number and the block's words. */

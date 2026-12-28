@@ -24,7 +24,7 @@ import { createBlockLink, type BlockLink } from './block-link';
 import { registerClipboard } from './clipboard';
 import { getPortHints, setPortHints, type PortHints } from './fields/hints';
 import { addToTab, blockCount, type AddedBlocks } from './add-to-tab';
-import { blockWords } from './block-words';
+import { blockLine, blockWords } from './block-words';
 import {
   FUNCTION_BLOCKS,
   collectFunctions,
@@ -278,6 +278,8 @@ export interface EditorHandle {
   onBlockTap(onTap: (blockId: string) => void): () => void;
   /** A block's words as it shows them ("move ↑ for 100 mm"), or null when it is not there. */
   blockWords(blockId: string): string | null;
+  /** The same without the blocks inside it ("repeat 4 times do"), or null when it is not there. */
+  blockLine(blockId: string): string | null;
   /** The colour of a block, `#rrggbb`, or null when it is not there. */
   blockColour(blockId: string): string | null;
   /** A block's type, or null when it is not there. */
@@ -1172,6 +1174,13 @@ export function createEditor(options: EditorOptions): EditorHandle {
       for (const tab of tabs) {
         const block = tab.workspace.getBlockById(blockId);
         if (block) return blockWords(block);
+      }
+      return null;
+    },
+    blockLine(blockId) {
+      for (const tab of tabs) {
+        const block = tab.workspace.getBlockById(blockId);
+        if (block) return blockLine(block);
       }
       return null;
     },

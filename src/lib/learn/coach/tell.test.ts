@@ -61,6 +61,18 @@ describe('what the child takes to their own AI (ADR 0039, 2026-12-28)', () => {
     expect(text).toContain('did not find it');
   });
 
+  it('says so whatever smaller piece the helper named', () => {
+    for (const kind of ['two', 'one', 'round'] as const) {
+      const open = openTalk(
+        blocks.map((block) => block.id),
+        { kind, block: 'a' },
+      );
+      const lost = [answer(null), searched].reduce(talk, open);
+      expect(lost.lines.at(-1)?.key).toMatch(/^lost./);
+      expect(toldOf(lost, en, blocks)).toContain('did not find it');
+    }
+  });
+
   it('does not say the child has no words once they said they know', () => {
     const now = go(
       answer('b'),

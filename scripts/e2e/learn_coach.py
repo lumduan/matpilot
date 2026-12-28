@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""End-to-end check of the thinking helper on a Learn level (docs/adr/0039-ai-on-the-device.md, step
-26a; src/lib/learn/coach/, src/hooks/useCoach.ts, src/components/learn/ThinkingHelper.tsx), on the
-built site, in headless Chromium:
+"""End-to-end check of the thinking helper on a Learn level (docs/adr/0039-ai-on-the-device.md,
+steps 26a and 26b; src/lib/learn/coach/, src/hooks/useCoach.ts,
+src/components/learn/ThinkingHelper.tsx), on the built site, in headless Chromium:
 
-- it is on unit 1's seven levels with nothing to push, and on no other: there is no button, and
-  none of its code is loaded; on its own levels the search is loaded only once it is asked;
+- it is on the levels of src/lib/learn/coach/scope.ts, one of each unit looked at here, and on no
+  other: there is no button, and none of its code is loaded; the search is loaded only once it is
+  asked;
 - its button is always there: before a run, with an empty program, after a changed block and after
   a pass it is greyed, with the reason as its tooltip and in words when it is pressed; it never
   opens by itself; "What is it?" says what it is made of and that it sends nothing;
@@ -28,7 +29,9 @@ built site, in headless Chromium:
 - Run and a changed block end its search, with no worker left; a run is the same run after it as
   before it;
 - a program it finds nothing for: it says that it does not know, and gives a smaller piece;
-- how long a whole search takes in this browser, on each level;
+- in a loop (2-1): each block in its own words only, the block inside it that glows, the round of the
+  child's run it is about, and the loop's first round as the smaller piece when it does not know;
+- how long a whole search takes in this browser, on unit 1's levels and one with a loop;
 - no page errors, and no request to another origin.
 
 Usage: learn_coach.py http://127.0.0.1:3399   (CHROME names the browser; E2E_PORT, E2E_SHOTS)
@@ -51,7 +54,9 @@ BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:3399"
 T = dp.by_testid
 SHOTS = os.environ.get("E2E_SHOTS") or tempfile.mkdtemp(prefix="matpilot-coach-")
 PROGRESS, LOCALE, THEME = "matpilot.learn.progress.v1", "matpilot.locale.v1", "matpilot.theme.v1"
-COACHED = ("moves-1", "moves-2", "moves-3", "moves-5", "moves-6", "moves-8", "moves-10")
+# Levels with the helper and without it, one of each kind (src/lib/learn/coach/scope.ts).
+COACHED = ("moves-1", "moves-10", "loops-1", "sensors-2")
+WITHOUT = ("moves-4", "moves-7", "moves-11", "claw-1", "team-1", "vacuum-2", "ai-answer-1")
 results = []
 
 # Words of the page to look for, in each language (src/lib/i18n/en.ts, th.ts, "coach.*").
@@ -80,13 +85,22 @@ def check(name, ok, detail=""):
     print(("PASS " if ok else "FAIL ") + name + (f" — {detail}" if detail and not ok else ""), flush=True)
 
 
-def move(mm):
-    return {"type": "mp_move", "fields": {"DIRECTION": "FORWARD", "UNIT": "MM"},
-            "inputs": {"AMOUNT": {"shadow": {"type": "math_number", "fields": {"NUM": mm}}}}}
+def move(amount, unit="MM"):
+    return {"type": "mp_move", "fields": {"DIRECTION": "FORWARD", "UNIT": unit},
+            "inputs": {"AMOUNT": {"shadow": {"type": "math_number", "fields": {"NUM": amount}}}}}
 
 
 def turn(angle):
     return {"type": "mp_move_turn", "inputs": {"ANGLE": {"shadow": {"type": "mp_turn_angle", "fields": {"ANGLE": angle}}}}}
+
+
+def repeat(times, *blocks):
+    """"repeat ... times do", with the blocks inside it."""
+    inside = None
+    for index, block in reversed(list(enumerate(blocks))):
+        inside = {**block, "id": f"in{index + 1}", **({"next": {"block": inside}} if inside else {})}
+    return {"type": "controls_repeat_ext", "inputs": {
+        "TIMES": {"shadow": {"type": "math_number", "fields": {"NUM": times}}}, "DO": {"block": inside}}}
 
 
 def program(*blocks):
@@ -533,8 +547,9 @@ def other_ways(page):
           again["text"] == before["text"] and the_time(page) == before["end"], (again["text"], the_time(page), before))
     check("expected not to pass, and it did not: as expected", SAYS["en"]["right"] in text(page, "coach-expected") and "not what" not in text(page, "coach-expected"))
 
-    # A changed block, and Run, while it is still trying.
-    open_level(page, "moves-10", [turn(-45), move(290), turn(90), move(290)])
+    # A changed block, and Run, while it is still trying: many tries, because a move that is not in
+    # millimetres cannot be worked out on paper (src/lib/learn/coach/reckon.ts).
+    open_level(page, "moves-10", [turn(-45), move(290), turn(90), move(1, "ROTATIONS")])
     page.eval(WORKERS)
     run(page)
     page.eval("window.__slow = 700")
@@ -594,6 +609,51 @@ def other_ways(page):
     check("an empty program: greyed", attr(page, "coach-ask", "aria-disabled") == "true", attr(page, "coach-ask", "title"))
 
 
+def inside_a_loop(page):
+    """2-1 with the turn in the loop the wrong way: the blocks inside count, each in its own words."""
+    for locale, width in (("en", 1280), ("th", 390)):
+        name = f"in a loop, {locale} {width}"
+        size(page, width)
+        open_level(page, "loops-1", [repeat(4, move(350), turn(90))], locale)
+        out = run(page)
+        end = the_time(page)
+        press(page, "coach-ask")
+        answers = page.eval("[...document.querySelectorAll('[data-testid=coach-block]')].map((b) => b.innerText.replace(/\\s+/g, ' '))")
+        check(f"{name}: three blocks to press, the loop in its own words only", out["result"] == "fail" and len(answers) == 3
+              and "4" in answers[0] and "350" not in answers[0] and "350" in answers[1] and "90" in answers[2], answers)
+        shot(page, f"loop-{locale}-1-asks")
+        press(page, "coach-unsure")
+        page.until(f"['look', 'over'].includes({T('coach-talk')}.dataset.stage)", timeout=60)
+        page.wait(1)
+        last = lines(page)[-1]
+        check(f"{name}: it points at the turn inside the loop: block 3, which glows",
+              last[1] == "sideBefore" and "3" in last[2] and glows(page) == ["in2"], (last, glows(page)))
+        check(f"{name}: at the first round of the run", 0 < the_time(page) < end / 4, (the_time(page), end))
+        check(f"{name}: the flag it did not reach is on the robot's left: a true answer", there(page, "coach-look-left"))
+        press(page, "coach-look-left")
+        check(f"{name}: a right look", keys(page)[-1] == "yes", keys(page))
+        press(page, "coach-more")
+        press(page, "coach-more")
+        check(f"{name}: one idea, one example, and it stops", keys(page)[-4:] == ["idea.turn", "more", "like.turn", "end"], keys(page))
+        said = [line[2] for line in lines(page) if line[0] == "helper"]
+        check(f"{name}: no line has a number but the block's", not [each for each in said if re.search(r"\d", each.replace("3", ""))], said)
+        everywhere(page, name)
+        shot(page, f"loop-{locale}-2-end")
+
+    # Only a loop, and nothing one change mends: its first round is the piece to look at.
+    size(page, 1280)
+    open_level(page, "loops-2", [repeat(2, turn(120), move(60), turn(20))])
+    run(page)
+    end = the_time(page)
+    press(page, "coach-ask")
+    press(page, "coach-unsure")
+    page.until(f"['look', 'over'].includes({T('coach-talk')}.dataset.stage)", timeout=60)
+    page.wait(1)
+    check("it does not know: the loop's first round is the smaller piece", keys(page)[-1] == "lostRound" and glows(page) == ["b1"]
+          and 0 < the_time(page) < end * 0.75, (keys(page), glows(page), the_time(page), end))
+    shot(page, "loop-does-not-know")
+
+
 def the_blocks_language(page):
     """The Thai page with the blocks in English, then in Thai: the helper names them as they are."""
     open_level(page, "moves-3", [turn(45), move(570)], "th")
@@ -617,7 +677,7 @@ def scripts_with(page, needle):
 
 def where_it_is(page):
     size(page, 1280)
-    for level in ("moves-4", "moves-7", "moves-11", "loops-1", "ai-answer-1"):
+    for level in WITHOUT:
         page.go(f"{BASE}/docs")
         page.eval("localStorage.clear()")
         page.go(f"{BASE}/learn/{level}")
@@ -640,7 +700,7 @@ def where_it_is(page):
     check("the search is loaded only once it is asked", page.eval(count) > before)
 
 
-# A program that does not pass, for each level. In 1-2 and 1-5 more than one thing is wrong.
+# A program that does not pass, for some levels. In 1-2 and 1-5 more than one thing is wrong.
 MISTAKES = {
     "moves-1": [move(100)],
     "moves-2": [move(200)],
@@ -649,6 +709,7 @@ MISTAKES = {
     "moves-6": [move(400), turn(90), move(400)],
     "moves-8": [move(500), turn(90), move(100)],
     "moves-10": [turn(-45), move(290), turn(90), move(290), turn(90), move(290), turn(90), move(290)],
+    "loops-1": [repeat(3, move(350), turn(90))],
 }
 
 
@@ -691,6 +752,7 @@ def main():
             conversation(page, locale, width, theme)
         after_the_helper(page)
         other_ways(page)
+        inside_a_loop(page)
         the_blocks_language(page)
         how_long(page)
         errors = page.errors()
