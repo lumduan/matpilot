@@ -387,7 +387,8 @@ entry in [NOTICE](NOTICE).
     site connects to nothing. `prompt.ts` makes it from the level's data, the program in the words on
     its blocks (`outline.ts`, which imports Blockly: loaded only then) and a run that did not pass
     (`run.ts`), at most 4,000 characters; its words are `askAi.*` in `en.ts` and `th.ts`, the
-    instructions to the AI `askAi.p.how.*`. **Never the answer:** `prompt.test.ts` makes every
+    instructions to the AI `askAi.p.how.*`. For what went wrong, `say-it.ts` has sentences to press for
+    a child who has no words for it (`askAi.saw.*`): what can be seen on the mat, never why. **Never the answer:** `prompt.test.ts` makes every
     level's texts with the solution and hints made to throw when read. **A new unit or project needs
     its sentence, `askAi.idea.<id>`, in both tables.** `src/components/learn/AskYourOwnAi.tsx`,
     `src/hooks/useAskAi.ts`, `scripts/e2e/learn_ask_ai.py`.
