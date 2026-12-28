@@ -1,6 +1,7 @@
 'use client';
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type Ref } from 'react';
+import { HubFaces } from '@/components/HubFace';
 import { Icon } from '@/components/Icon';
 import type { CourseRobotState } from '@/hooks/useLearn';
 import { useWords } from '@/hooks/useLocale';
@@ -340,6 +341,7 @@ function PassView({
         aria-label={label}
         data-view={state.status}
       />
+      <HubFaces runs={[run.robot, ...run.partners]} time={time} quiet />
       {state.status === 'error' && (
         <p className="learn-watch-wait" role="alert" data-why={state.why}>
           {sayPhrase(words, state.said)}

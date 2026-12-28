@@ -10,6 +10,7 @@
  * another tab (a "storage" event) forget it.
  */
 import { chooseLocale, DEFAULT_LOCALE, LOCALE_STORAGE_KEY, type Locale } from './locales';
+import { fetchWords, wordsHere } from './tables';
 
 const listeners = new Set<() => void>();
 /** This page's own choice, so the button still works where storage is blocked. */
@@ -26,7 +27,30 @@ const forget = (event: StorageEvent) => {
   }
 };
 
-/** The language to show now. */
+/**
+ * The language the page speaks now: the one to show (`currentLocale`), or English while its words
+ * are not in (./tables.ts). Asking for it loads them, and every listener hears when they are in.
+ */
+export function shownLocale(): Locale {
+  const locale = currentLocale();
+  if (wordsHere(locale)) return locale;
+  bring(locale);
+  return DEFAULT_LOCALE;
+}
+
+let bringing: Promise<boolean> | null = null;
+
+/** Loads a language's words and tells the listeners, once for each load. */
+function bring(locale: Locale, again = false): void {
+  const loading = fetchWords(locale, again);
+  if (loading === bringing) return;
+  bringing = loading;
+  void loading.then((came) => {
+    if (came) for (const listener of [...listeners]) listener();
+  });
+}
+
+/** The language to show: the choice made here, or the automatic one. */
 export function currentLocale(): Locale {
   if (typeof window === 'undefined') return DEFAULT_LOCALE;
   if (chosen) return chosen;
@@ -61,6 +85,8 @@ export function chooseLocaleHere(locale: Locale): void {
   } catch {
     // Not remembered; it still holds on this page.
   }
+  // Pressed again after its words could not be loaded: tried again.
+  if (!wordsHere(locale)) bring(locale, true);
   for (const listener of [...listeners]) listener();
 }
 
@@ -85,5 +111,6 @@ export function resetLocaleStore(): void {
   chosen = null;
   known = null;
   hearing = false;
+  bringing = null;
   listeners.clear();
 }

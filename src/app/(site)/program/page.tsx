@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { KeepNotice } from '@/components/KeepNotice';
 import { ProgramApp } from '@/components/program/ProgramApp';
 import { Say } from '@/components/Say';
 import { PROJECT_NAME } from '@/lib/project';
@@ -36,6 +37,8 @@ export default function ProgramPage() {
       </noscript>
 
       <ProgramApp />
+      {/* Says when the browser would not keep the program (ADR 0031, D2). */}
+      <KeepNotice />
     </main>
   );
 }

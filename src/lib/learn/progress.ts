@@ -5,6 +5,7 @@
 import { keptProgram, readKeptProgram } from './old-ports';
 import type { Judgement } from './ai-answer';
 import type { WorkspaceState } from './program';
+import type { Said } from './said';
 
 export const PROGRESS_KEY = 'matpilot.learn.progress.v1';
 
@@ -258,24 +259,21 @@ export type ParsedProgressFile =
       /** Whose progress it is, when the file says (ADR 0031, D4); '' when it does not. */
       readonly learner: string;
     }
-  | { readonly ok: false; readonly message: string };
+  /** Why not, to say in the language shown (ADR 0029). */
+  | { readonly ok: false; readonly said: Said };
 
 export function parseProgressFile(text: string): ParsedProgressFile {
   let data: unknown;
   try {
     data = JSON.parse(text);
   } catch {
-    return { ok: false, message: 'This file is not a Learn progress file (it is not JSON).' };
+    return { ok: false, said: { key: 'learn.progressFile.notJson' } };
   }
   if (!isObject(data) || data.format !== PROGRESS_FILE_FORMAT) {
-    return { ok: false, message: 'This file is not a Learn progress file.' };
+    return { ok: false, said: { key: 'learn.progressFile.notProgress' } };
   }
   if (typeof data.version !== 'number' || data.version > PROGRESS_FILE_VERSION) {
-    return {
-      ok: false,
-      message:
-        'This file was saved by a newer MatPilot. Reload the page to update, then try again.',
-    };
+    return { ok: false, said: { key: 'learn.progressFile.newer' } };
   }
   return {
     ok: true,

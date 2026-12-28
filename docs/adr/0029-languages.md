@@ -102,6 +102,9 @@ can come later, if wanted, without changing the tables.
 >   (a Learn level's own words, `useLevelTexts`, which also starts loading them with the page's
 >   scripts; a Docs page's Thai twin, `DocsMain`; `useHoldWords`, `useHoldWordsUntil`).
 > - A page that has not started after 3 s shows its words anyway, in English, as before.
+>   ➡️ Amended 2026-12-28: one that has started by then gets 3 s more for its Thai. On a slow phone
+>   the Learn map's Thai came a second after its scripts, 0.8 s too late for the limit, and English
+>   showed in between (`pageStarted`).
 > - English visitors see no change: the script sets nothing for them. Without JavaScript nothing
 >   is hidden, because only the script hides.
 > - The pages start sooner too: the Learn map, the Mats and Blocks pages and the Learn levels no
@@ -166,12 +169,11 @@ their Thai words ([docs/translation/thai-blocks.md](../translation/thai-blocks.m
 > when the site is in Thai; none in English).
 
 Still English in Thai mode, and why (the full list is in thai.md, "Not yet the same everywhere"):
-the path list's rows; the ruler's label on the mat; sentences composed in
-`src/lib/` that need restructuring first (the LEGO model's notes, the balance text (➡️ Thai since
-2026-12-18: ADR 0020, "Tipping with a load"), the axle check, a run review's events, the path plan's notes, `useMatRun`'s messages); what the browser,
-the hub, MicroPython or GitHub say; the hardware test's report, written for
+the detail of a damaged level file; what the browser, the hub, MicroPython or GitHub say; the hardware test's report, written for
 `docs/compatibility.md`; page metadata and `<noscript>` (D4); and the Docs' screenshots, which
-show the English site.
+show the English site. (➡️ The path list, the path plan's notes, the ruler, the LEGO model's notes
+and axle check, the balance text, a run's review, `useMatRun`'s messages and the Python editor's
+problems were on this list; they are Thai since 2026-12-28 at the latest. How: thai.md.)
 
 ## How it is built
 
@@ -182,6 +184,22 @@ show the English site.
   `<html lang>` set to it (`usePageLanguage`, once, in the root layout). `currentLocale`
   (`src/lib/i18n/store.ts`) works the language out once and keeps it until the button or another
   tab changes it (the review of 2026-12-14, P3).
+- `src/lib/i18n/tables.ts` (2026-12-28): only English is in every page's scripts. Another
+  language's words are one file (`thai.ts`: `th.ts`, `th-english-blocks.ts` and the quotes of
+  blocks), loaded as soon as the page's scripts run for a visitor who will see that language, and
+  when the language button chooses it. `shownLocale` (`store.ts`) stays English until they are in,
+  and everything on the page follows it, through `useLocale`. Before, both tables were on every
+  page: 72 KB of Thai, a fifth of the home page's scripts, for a reader of English.
+  - A visitor who will see Thai asks for that file at once: the head script (D4) knows the
+    language before anything else, and `scripts/words-preload.mjs` writes the file's name into it
+    after the build. Asked for only when the page's scripts ran, it came a second later on the
+    Blocks page of a slow phone. The levels' own Thai is not asked for so early: it kept the Learn
+    page's scripts waiting.
+  - So a word is said when it is needed, never while a module loads: a table made then would keep
+    the English. `src/app/page-imports.test.ts` keeps the Thai out of every page's own scripts.
+  - Words that cannot be loaded (no internet and no copy on this device) leave the page in
+    English; pressing the language button again tries again.
+  - The unit tests have every language's words in from the start (`test-words.ts`).
 - `src/lib/i18n/first-paint.ts`: a Thai visitor's first view, with no English first (D4 as
   amended 2026-12-15).
 - `src/components/LanguageMenu.tsx`: the button and its list.
@@ -341,7 +359,8 @@ and "ใน สอง ช่อง" had spaces round the number word.
 - Thai text is product content, as candy-closet's is: the code, comments and docs stay English.
 - The page may show English for a moment before Thai on a slow start (D4). ➡️ Superseded
   2026-12-15 (D4 as amended): a Thai visitor sees the page's frame without words until the Thai
-  is drawn; English shows only if the page has not started after 3 s.
+  is drawn; English shows only if the page has not started after 3 s, or its Thai has not come
+  3 s after that.
 - The location rule is an approximation (D3) until the maintainer chooses otherwise.
   ➡️ Kept as the rule on 2026-12-21 (D3, decided as built).
 - Since 2026-12-14 every Thai text that quotes a block needs that quote's English in

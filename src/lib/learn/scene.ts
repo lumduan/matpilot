@@ -55,6 +55,8 @@ export interface Zone {
    * the mat.
    */
   readonly hidden?: boolean;
+  /** Its name is in its top-right corner, not its top-left: where the robot would stand on it. */
+  readonly labelRight?: true;
 }
 
 /** A black line, `widthMm` wide, through `points` (round at its ends and corners). */

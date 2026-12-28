@@ -353,3 +353,57 @@ describe('hubsLetGo()', () => {
     expect(free).toBe(true);
   });
 });
+
+describe('HubConnection.stopBeforeClosing()', () => {
+  it('sends STOP while a program runs, before the link is cut, and asks', async () => {
+    const hub = new Hub();
+    const page = hub.page();
+    await page.connect();
+    expect(page.stopBeforeClosing()).toBe(false);
+    await page.run(PROGRAM);
+    await sleep(10);
+    expect(hub.control.running).toBe(true);
+    expect(page.stopBeforeClosing()).toBe(true);
+    // Out before the browser's question holds the page up: nothing but promises comes before it.
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(hub.control.received.at(-1)).toBe(STOP);
+    await sleep(10);
+    expect(hub.control.running).toBe(false);
+    // "Stay": still connected, nothing asked again, and Run works.
+    expect(hub.control.connected).toBe(true);
+    expect(page.stopBeforeClosing()).toBe(false);
+    await page.run(PROGRAM);
+    await sleep(10);
+    expect(hub.control.running).toBe(true);
+    page.dispose();
+  });
+
+  it('starts nothing when the tab closes while the program is sent', async () => {
+    const hub = new Hub();
+    const page = hub.page();
+    await page.connect();
+    hub.control.hold = { command: RAM, skip: 0 };
+    const run = page.run(PROGRAM);
+    while (!hub.control.holding) await sleep(1);
+    expect(page.stopBeforeClosing()).toBe(true);
+    hub.control.release();
+    await run;
+    await sleep(10);
+    expect(hub.control.received).not.toContain(START);
+    expect(hub.control.running).toBe(false);
+  });
+
+  it('asks nothing for the live values reader, which moves nothing', async () => {
+    const hub = new Hub();
+    const page = hub.page();
+    await page.connect();
+    const reader = page.runInRepl('1\n');
+    while (hub.control.received.at(-1) !== START) await sleep(1);
+    await sleep(10);
+    expect(page.stopBeforeClosing()).toBe(false);
+    expect(hub.control.received).not.toContain(STOP);
+    await page.leave();
+    await reader;
+  });
+});

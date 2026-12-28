@@ -109,6 +109,14 @@ const PLAYBACK_KEYS = new Set([
   'massG',
   'fixed',
   'port',
+  // the hub's lights and button (../sim/hub-lights.ts): numbers, and the button's colours
+  'hub',
+  'lights',
+  'button',
+  'turns',
+  'colour',
+  'ms',
+  'endedAt',
 ]);
 
 /** Every key of an object, however deep, that a playback may not have. */
@@ -197,8 +205,9 @@ describe('when it shows under the goal (the maintainer, 2026-12-17)', () => {
 describe('which levels show it', () => {
   it('shows it on every course and project level with a run, except predict and judge levels', () => {
     for (const each of ALL_LEVELS) {
+      // A race (ADR 0040) has no robot to watch, and its best plan is what the child looks for.
       const expected =
-        !['guide', 'predict', 'judge'].includes(each.kind) && each.prediction === undefined;
+        !['guide', 'predict', 'judge', 'race'].includes(each.kind) && each.prediction === undefined;
       expect(showsHowToPass(each), each.id).toBe(expected);
       // Each level that shows it has a solution to show.
       if (expected) expect(each.solution.length, each.id).toBeGreaterThan(0);
@@ -258,7 +267,7 @@ describe('what reaches the panel', () => {
     end: { reason: 'error', message: SECRET, file: 'main.py', line: 3 } as SimResult['end'],
     timeMs: 20,
     tasks: [{ names: [SECRET] }] as unknown as SimResult['tasks'],
-    sensorsMissing: [SECRET],
+    sensorsMissing: [{ key: SECRET } as unknown as SimResult['sensorsMissing'][number]],
     wallContacts: [{ wall: 'left', at: 10 }],
     physics: {
       pushable: [],
@@ -270,6 +279,11 @@ describe('what reaches the panel', () => {
     programDrive: { wheelDiameterMm: 56, trackMm: 112, left: 'A', right: 'B' },
     steps: [{ n: 1, t: 0 }] as unknown as SimResult['steps'],
     stepsCut: true,
+    hub: {
+      lights: [{ t: 5, lights: [100, 0] }],
+      button: [{ t: 5, turns: [{ colour: 'GREEN', ms: 0 }] }],
+      endedAt: 20,
+    },
     readings: [{ port: 'C', value: SECRET }] as unknown as SimResult['readings'],
   };
 
@@ -285,6 +299,8 @@ describe('what reaches the panel', () => {
       { t: 20, pose: { xMm: 4, yMm: 5, headingDeg: 6 } },
     ]);
     expect(only.physics?.moving).toEqual([{ name: 'claw', port: 'D' }]);
+    expect(only.hub).toEqual(made.hub);
+    expect('hub' in playbackOnly({ ...made, hub: undefined })).toBe(false);
     expectPlaybackOnly(passRun(made, [made]), [SECRET, 'pybricks', 'main.py']);
   });
 

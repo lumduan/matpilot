@@ -21,7 +21,7 @@ import {
 import { askRun } from '@/lib/learn/ask-ai/run';
 import type { Level } from '@/lib/learn/level';
 import type { WorkspaceState } from '@/lib/learn/program';
-import { placeOf, type Place } from '@/lib/learn/projects';
+import { placeOf, type Place } from '@/lib/learn/cards';
 import { say } from '@/lib/learn/said';
 import { shownLevel, shownProject } from '@/lib/learn/texts';
 
@@ -313,6 +313,54 @@ export function AskYourOwnAi({
           thoughts={thoughts}
           onThought={(id, thought) => setThoughts({ ...thoughts, [id]: thought })}
           onClose={() => setAsked(null)}
+        />
+      )}
+    </div>
+  );
+}
+
+const NOTHING_RAN: Asked = {
+  first: 'idea',
+  now: [],
+  ran: [],
+  run: null,
+  noRun: 'askAi.off.race',
+};
+
+/** In a race (ADR 0040): the same button and dialog, about a level with no blocks and no run. */
+export function AskAboutRace({
+  level,
+  number,
+}: {
+  readonly level: Level;
+  readonly number: string | null;
+}) {
+  const words = useWords();
+  const shown = shownLevel(level, useLevelTexts());
+  const [open, setOpen] = useState(false);
+  const [thoughts, setThoughts] = useState<Readonly<Partial<Record<string, string>>>>({});
+  return (
+    <div className="ask-ai-row">
+      <button
+        type="button"
+        className="button button-small ask-ai-open"
+        onClick={() => setOpen(true)}
+        data-testid="ask-ai-open"
+      >
+        <Icon name="ask" /> {words('askAi.open')}
+      </button>
+      {open && (
+        <LevelAskDialog
+          asked={NOTHING_RAN}
+          level={level}
+          number={number}
+          goal={shown.goal}
+          shown={shown}
+          label={(english) => english}
+          words={words}
+          thoughts={thoughts}
+          onThought={(id, thought) => setThoughts({ ...thoughts, [id]: thought })}
+          onClose={() => setOpen(false)}
         />
       )}
     </div>

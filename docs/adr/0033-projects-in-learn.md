@@ -532,7 +532,9 @@ line whose place the program knows puts the count right. Project 3 is `where-am-
 
 - **One robot, as it is**: the course's claw robot (D6 A), its colour sensors C and D looking
   down, which the navigator watches for lines; the claw is not used. For real: one SPIKE Prime
-  set, black tape, and about 2.5 metres of light floor or white card.
+  set, black tape, and about 1.5 metres of light floor or white card. (Changed 2026-12-26: P3-5
+  asked for 2 metres, as long as the screen's tunnel, which few rooms have. It is 1 metre now, with
+  the tape at 650 mm, and the child changes two numbers in P3-3's program, 1800 to 800 and 2150 to 1150. The error to measure is half as large.)
 - **No new goal and no change to the simulation**: `robot-in`, `no-bump` and P3-1's `uses` (the
   "where I am" block). The tunnels are walls (solid objects, `no-bump`), so the way through them
   is the only way; after them, any way that reaches the place passes.
@@ -943,18 +945,107 @@ goes frees the number. Until then no video's description may carry its address (
 
 - the question is under the blocks, so it is met after them, and the blocks are locked until the
   robot has run the AI's own program;
-- both levels have the same kind, goal and first hint, and no Watch how to pass, so nothing but the
+- every one of its levels has the same kind, goal and first hint, and no Watch how to pass, so nothing but the
   blocks and the mat tells which answer is right; the hints about mending come after the run;
 - the reason ("Why") shows only after a pass, and what was said is kept with the learner's progress
   (`LevelProgress.judged`), so a level asks once; Start over asks again.
 
-| Level                 | The AI's answer                                                               | Right? | Best |
-| --------------------- | ----------------------------------------------------------------------------- | ------ | ---- |
-| P8-1 To the Red house | drives 800 mm along, the house's place on the mat; the robot starts at 300 mm | no     | 5    |
-| P8-2 The green parcel | drives away from the house first, to get behind the parcel, round the pond    | yes    | 5    |
+| Level                         | The AI's answer                                                                   | Right? | Best |
+| ----------------------------- | --------------------------------------------------------------------------------- | ------ | ---- |
+| P8-1 To the Red house         | drives 800 mm along, the house's place on the mat; the robot starts at 300 mm     | no     | 5    |
+| P8-2 The green parcel         | drives away from the house first, to get behind the parcel, round the pond        | yes    | 5    |
+| P8-3 Once round the pond      | "repeat 2 times" round four sides, with only two drives in it                     | yes    | 5    |
+| P8-4 At the red line          | waits 2 seconds instead of looking: right only where the line is near             | no     | 5    |
+| P8-5 Soup for three houses    | serves all three houses, in the order it meets them, not the order they called in | no     | 6    |
+| P8-6 One crossing, two robots | backs out of the crossing and says "free", which nobody asked for in the request  | yes    | 5    |
+| P8-7 Then into the garage     | opens the claw before it turns, as the rule says; the parcel is still in the claw | no     | 6    |
+| P8-8 The flower pot           | drives at full speed into what is in the way, and pushes it along                 | no     | 4    |
 
-A search over drives of up to four blocks (steps of 20 mm and 3°, 2026-12-24) found none that passes
-either level.
+**Levels 3 to 8** (added 2026-12-24, on the maintainer's word: one for each episode) have the ideas of the
+videos' season 3, "Code you can touch", each in a small problem of its own on the mat: steps played in
+order, looking again until it is true, first come first served, one at a time and give it back,
+states that are never both true, and the part that gives way. They use only blocks and goals that
+were there. Three of the eight answers are right, in no pattern. A wrong one runs to its end and
+fails by where things are then, never by an error, so the mat shows why. In P8-5 and P8-8 the program even does
+what the request says, and in P8-7 it keeps the rule it was given: what was missing is the rule nobody
+said, or a better question, and the reason says so.
+
+**The fewest blocks.** Drives (moves and turns) were searched with the robot's outline, 184 × 126 mm,
+2026-12-24: none passes P8-1 or P8-2 with four blocks, P8-3 with four, a repeat of two included
+(steps of 20 mm and 3°), P8-5 with five (25 mm and 5°; P8-5 and P8-8 have walls, as a long slant off
+the mat would pass), or P8-8 with three (10 mm and 1°). P8-4, P8-6 and P8-7 were run in the
+simulation, each way with one block fewer than the best: 74 slants straight to P8-4's house, 132 of
+robot A's programs of one or two blocks, and 920 ways to carry, let go and turn in five. None passes.
+The reasons are at the top of `src/lib/learn/projects/ai-wrote-this.ts`.
+
+**Not claimed:** P8-5 checks that each house got its soup and that the robot ends at Blue, the last to be
+served, not the order of the visits. A far longer program that serves Blue first and comes back to it
+at the end would pass too; no goal for an order was made for this one level.
+
+## A second trial: "Race two plans" (2026-12-25)
+
+- Status: **on trial**, as project 9, after project 8, whose number and levels' numbers stay.
+
+Six levels of a new kind (`race`), one for each video of the fourth season: a plan as a picture flow
+chart, against a plan written beforehand and shown as the AI's. They have no robot, no mat and no
+blocks. The kind has its own record, [ADR 0040](0040-race-levels.md). The project is on trial for the
+same two reasons as project 8: no video yet (D1), and no guide for the real robot (D7).
+
+## A third trial: "Too hot! Too cold!" (proposed 2026-12-26)
+
+- Status: **Proposed**, built as project 10, after project 9, whose number and levels' numbers stay.
+
+Five levels about feedback when the answer comes **late**, the idea of a film about setting a shower:
+whoever turns the tap again before the water has come turns too far. The project is on trial for two
+of project 8's reasons: its film is not public (D1), and it has no guide for the real robot (D7). Its
+levels are of kinds that were there (`fix`, `build`, `judge`), so its row and page say "On trial, without
+a video yet" instead of "A trial of a new kind of level".
+
+**The delay is the robot's own.** The robot is the needle of a long thermometer on the floor: blue is
+cold, one green square is just right, red is too hot. The child's program looks at the colour and puts
+a turn into a variable, `pipe`. A "when" stack beside it, which the child can read, takes everything out
+of `pipe` and drives it. There is no "wait" in that stack. While the robot drives, the program looks again
+at a colour its last turn has not changed yet, so more turns pile up. The simulation has no leaning
+robot, no lag setting and no trick for this, and nothing in the engine changed.
+
+| Level                            | Kind  | The new thought                                               | Best |
+| -------------------------------- | ----- | ------------------------------------------------------------- | ---- |
+| P10-1 Wait for it                | fix   | turning without waiting fills the pipe: wait, then look       | 14   |
+| P10-2 Too hot! Too cold!         | fix   | a step bigger than the green jumps over it, to and fro        | 17   |
+| P10-3 The long pipe              | build | the wait belongs to the pipe: this one answers after 3.5 s    | 18   |
+| P10-4 Big mistake, big turn      | fix   | far away a big step, close by a small one, in 10 s            | 18   |
+| P10-5 Tell the AI about the pipe | judge | the AI's program is right, because somebody told it the delay | 17   |
+
+**What was added for it:**
+
+- a goal, `stays`: the robot stands still in a zone for the last 3 seconds (`settledIn`,
+  `src/lib/learn/check.ts`). The goals that were there ask where the robot ended or whether it came,
+  and a robot that swings over the green can do both. A level made on `/learn/make` cannot have it yet,
+  as it cannot have `clean` or `stop-gently`;
+- a stack a level gives can be **locked** (`locked`, `src/lib/learn/program.ts`), with Blockly's own
+  `deletable`, `movable` and `editable`. Otherwise the shortest way to pass is to change the pipe. On the
+  way to the Blocks page the locks come off (`unlocked`). Editing the program as Python makes
+  the blocks anew, without the locks. Locked blocks have a dashed edge (`globals.css`), and the pipe
+  stands lower than the whole solution, so that the child's program has room to grow;
+- a run that misses `stays` says so, and not "The run was stopped after 14 seconds": these programs
+  run for ever on purpose. The same goes for the text for the learner's own AI;
+- while Run waits for an answer on a judge level, the run's timeline is not shown: P10-5 is the first
+  judge level with a "when" stack, and on a low window the words, the timeline and the buttons left the
+  3D view 55 pixels;
+- a zone's name can be in its top-right corner (`Zone.labelRight`), here so that the robot does not
+  stand on "cold".
+
+**The numbers.** Each level has two or three versions, by its mat or by where the robot starts, and
+`best` counts the pipe's own blocks (9, or 10). The measured steps and waits that pass and fail, and
+the search for shorter programs, are at the top of `src/lib/learn/projects/too-hot-too-cold.ts`. The
+search used a model of the pipe, not the simulation, with turns in steps of 10. It found shorter programs while the
+levels had two versions; with the versions there now it finds none. P10-4 and P10-5 are pars
+(`Level.par`): in P10-4 one step for every colour, too big for the green, can still land in all three
+greens by luck (285 does), and P10-5's counted repeat allows a program one block shorter.
+
+**Not claimed.** "Use a wait" is a goal of its own because a very small step without a wait (1 mm at a
+time) also settles: that is true of real taps too, and a good answer to talk about. Nothing here was
+tried on a real robot.
 
 ## How it fits together
 

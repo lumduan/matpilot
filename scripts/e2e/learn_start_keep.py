@@ -3,7 +3,8 @@
 and the notice for work the browser did not keep (ADR 0031), on the built site, in headless
 Chromium:
 
-- Start opens level 1-1 with nothing played, and unit 0 is marked optional, in English and Thai;
+- Start opens level 1-1 with nothing played, and unit 0 is marked optional, with the claw robot's
+  building guide one press away, in English and Thai;
   after a run on level 1-2, Carry on goes back to it; with unit 1 passed, Carry on goes to 2-1;
 - "Who is learning?": the progress kept before is the first learner's, with the certificate's
   name; Add a learner, switching, Rename, Remove (asked first, greyed with one learner left);
@@ -11,8 +12,12 @@ Chromium:
 - the progress file is named for the learner and names them;
 - Back up everything (Only one / Every learner), then Restore into a cleared browser: the summary,
   then the learners, their stars, a robot and the example mat with its path come back;
+- the Blocks page's program (three tabs and its robot) and the Python of the Program & Monitor page
+  go in the backup, no token or key does, and both come back in a cleared browser; where a page
+  has a program of its own, nothing is replaced: the choice is to open the backup's on the Blocks
+  page, which asks, or to save it as a file; the choice in both languages, on a phone and wide;
 - a browser that will not keep anything: the notice names the work, says what to do, and goes
-  with OK; the browser is asked to keep the storage once, at the first save after a press;
+  with OK, on the Learn, Robots and Program & Monitor pages; the browser is asked to keep the storage once, at the first save after a press;
 - the map at 1366x768, 1280x800 and 390x844, light and dark, English and Thai, with no sideways
   scroll; screenshots in E2E_SHOTS.
 
@@ -37,6 +42,11 @@ SHOTS = os.environ.get("E2E_SHOTS") or tempfile.mkdtemp(prefix="start-and-keep-s
 DOWNLOADS = tempfile.mkdtemp(prefix="start-and-keep-downloads-")
 PROGRESS = "matpilot.learn.progress.v1"
 LEARNERS = "matpilot.learn.learners.v1"
+TABS = "matpilot.blocks.tabs.v2"
+META = "matpilot.blocks.program.v1"
+MADE = "matpilot.blocks.python.v1"  # the Python the Blocks page last made
+PYTHON = "matpilot.program.source.v1"
+OWN_PYTHON = 'print("my own Python")\n'
 results = []
 
 UNIT_1 = [f"moves-{n}" for n in range(1, 12)]  # unit 1: 11 levels, its two bonus levels last
@@ -112,6 +122,9 @@ def start_and_carry_on(page):
     check("level 1-1 is the one marked next", page.eval(f"{T('learn-bubble-moves-1')}.dataset.state") == "current")
     check("unit 0 is marked optional, with its note",
           page.eval(f"!!{T('learn-optional-build')} && {T('learn-optional-note-build')}.textContent.includes('Got the robot?')"))
+    guide = json.loads(page.eval(f"JSON.stringify((() => {{ const a = {T('learn-building-guide')}; return [a.getAttribute('href'), a.target, a.innerText.replace(/\\s+/g, ' '), a.querySelector('img').naturalWidth]; }})())"))
+    check("unit 0 has the building guide, with its picture, in a tab of its own",
+          guide == ["/vendor/learn/claw-bot-build-guide.pdf", "_blank", "Building guide PDF, 49 pages", 288], guide)
     check("unit 0's levels can still be opened", page.eval(f"{T('learn-bubble-build-1')}.getAttribute('href')") == "/learn/build-1")
 
     # A run on level 1-2, not passed: Carry on goes back to it.
@@ -285,6 +298,190 @@ def backup_and_restore(page):
               f"Object.keys(localStorage).filter((k) => k.startsWith('{PROGRESS}.')).length") == 0)
 
 
+def number(value):
+    return {"shadow": {"type": "math_number", "fields": {"NUM": value}}}
+
+
+def program_file(name, forward_mm):
+    """A program with a function in a tab of its own, one tab empty, and its robot."""
+    def tab(tab_name, *blocks):
+        return {"name": tab_name, "workspace": {"blocks": {"languageVersion": 0, "blocks": list(blocks)}}}
+    drive = {"type": "mp_move", "fields": {"DIRECTION": "FORWARD", "UNIT": "MM"}, "inputs": {"AMOUNT": number(forward_mm)}}
+    call = {"type": "mp_func_call", "fields": {"FUNC": "e2e-wave"}, "extraState": {"name": "wave", "inputs": []}}
+    file = {"format": "matpilot-blocks", "version": 3, "name": name, "savedBy": "", "savedAt": "2026-12-27T00:00:00.000Z",
+            "robot": dp.ROBOT, "python": [], "tabs": [
+                tab("main", {"type": "mp_program", "x": 24, "y": 24, "next": dp.statements(drive, call)}),
+                tab("arm", {"type": "mp_func_define", "id": "e2e-wave", "x": 24, "y": 24, "fields": {"NAME": "wave"},
+                            "inputs": {"DO": dp.statements({"type": "mp_wait_seconds", "inputs": {"SECONDS": number(2)}})}}),
+                tab("ideas")]}
+    path = os.path.join(DOWNLOADS, f"e2e-{forward_mm}.matpilot.json")
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump(file, handle)
+    return path
+
+
+def open_blocks(page):
+    page.go(f"{BASE}/blocks")
+    page.until(f"!!{T('load')} && !{T('load')}.disabled && !!localStorage.getItem('{MADE}')", timeout=60)
+    page.wait(0.5)
+
+
+def load_program(page, path):
+    page.click(T("load"))
+    page.until("!!document.querySelector('dialog[open]')")
+    page.set_file("load-file-input", path)
+    page.until("!document.querySelector('dialog[open]')", timeout=20)
+    page.wait(0.8)
+
+
+def blocks_program(page):
+    """What the Blocks page has: its tabs, its name and robot, and the Python it makes."""
+    meta = stored(page, META) or {}
+    return {"tabs": (stored(page, TABS) or {}).get("tabs"), "name": meta.get("name"), "robot": meta.get("robot"),
+            "python": (stored(page, MADE) or {}).get("files")}
+
+
+def restore_file(page, file):
+    """Restores on the Learn map; gives the summary shown first, and the note after."""
+    open_map(page)
+    page.set_file("backup-input", file)
+    page.until(f"!!{T('backup-summary')}", timeout=60)
+    summary = page.eval(f"{T('backup-summary')}.textContent")
+    click(page, T("backup-restore-now"))
+    page.until(f"!!{T('backup-note')}", timeout=60)
+    return summary, page.eval(f"{T('backup-note')}.textContent")
+
+
+def programs_in_the_backup(page):
+    for old in glob.glob(os.path.join(DOWNLOADS, "matpilot-backup-*")):
+        os.remove(old)
+    page.go(f"{BASE}/docs")
+    page.eval("localStorage.clear()")
+    open_blocks(page)
+    load_program(page, program_file("Harbour run", 300))
+    mine = blocks_program(page)
+    check("a program with three tabs and a robot is on the Blocks page",
+          [tab["name"] for tab in mine["tabs"] or []] == ["main", "arm", "ideas"] and mine["name"] == "Harbour run"
+          and (mine["robot"] or {}).get("id") == "r-docs" and len(mine["python"] or []) >= 2, mine)
+    page.go(f"{BASE}/program")
+    page.until(f"!!{T('code')}", timeout=30)
+    page.click(T("code"))
+    page.eval(f"{T('code')}.select()")
+    page.send("Input.insertText", {"text": OWN_PYTHON})
+    page.until(f"localStorage.getItem('{PYTHON}') === {json.dumps(OWN_PYTHON)}", timeout=10)
+    # Made-up secrets where the real ones are kept: none may be in the file.
+    for area in ("localStorage", "sessionStorage"):
+        for key in ("matpilot.github.token.v1", "matpilot.ai.keys.v1", "matpilot.github.v1"):
+            page.eval(f"{area}.setItem('{key}', JSON.stringify({{ repository: 'SECRET/robots', anthropic: 'SECRET', openai: 'SECRET' }}))")
+    open_map(page)
+    click(page, T("backup-save"))
+    made = downloaded("matpilot-backup-", timeout=60)
+    file = os.path.join(DOWNLOADS, "with-programs.json")
+    os.rename(made, file)
+    with open(file, encoding="utf-8") as handle:
+        text = handle.read()
+    data = json.loads(text)
+    check("the backup holds the Blocks page's program, tab by tab, with its name and robot",
+          data["version"] == 3 and data["program"]["tabs"] == mine["tabs"] and data["program"]["name"] == "Harbour run"
+          and data["program"]["robot"]["id"] == "r-docs", data.get("program"))
+    check("and the Python of the Program & Monitor page", data.get("python") == OWN_PYTHON, data.get("python"))
+    check("no token, key or repository is in the backup", "SECRET" not in text)
+
+    # Another browser, whose Blocks page was opened: only the starter program is there.
+    page.go(f"{BASE}/docs")
+    page.eval("localStorage.clear(); sessionStorage.clear()")
+    open_blocks(page)
+    fresh = blocks_program(page)  # its name is kept only once it is changed
+    check("a cleared browser opens the Blocks page with the starter program",
+          len(fresh["tabs"] or []) == 1 and "mp_plot" in json.dumps(fresh["tabs"]) and fresh["name"] in (None, "My program"), fresh)
+    open_map(page)
+    click(page, T("backup-save"))
+    empty = downloaded("matpilot-backup-", timeout=60)
+    with open(empty, encoding="utf-8") as handle:
+        starter = json.load(handle)
+    check("the starter program, nobody's work, is not in a backup, which an older MatPilot can still open",
+          "program" not in starter and "python" not in starter and starter["version"] == 2, sorted(starter))
+    os.remove(empty)
+    summary, note = restore_file(page, file)
+    check("the summary names the program, and the Python",
+          "The program on the Blocks page: “Harbour run”" in summary and "Python on the Program & Monitor page" in summary, summary)
+    check("Restore puts both on their pages, and says so",
+          "“Harbour run” is on the Blocks page" in note and "The Python is on the Program & Monitor page" in note
+          and page.eval(f"!{T('backup-program')} && !{T('backup-python')}"), note)
+    shot(page, "restore-programs-put")
+    open_blocks(page)
+    check("the program is on the Blocks page: the same tabs, name, robot and Python", blocks_program(page) == mine,
+          blocks_program(page))
+    check("its tabs are shown", page.eval("[...document.querySelectorAll('.block-tab-name')].map((t) => t.textContent.trim()).join()") == "main,arm,ideas",
+          page.eval("[...document.querySelectorAll('.block-tab-name')].map((t) => t.textContent.trim()).join()"))
+    shot(page, "restored-blocks-page")
+    page.go(f"{BASE}/program")
+    page.until(f"{T('code')}?.value === {json.dumps(OWN_PYTHON)}", timeout=30)
+    check("the Python is on the Program & Monitor page", True)
+    _, note = restore_file(page, file)
+    check("restoring it again asks nothing", page.eval(f"!{T('backup-program')} && !{T('backup-python')}") and "0 other things added" in note, note)
+
+    # Programs of their own on both pages: nothing is replaced.
+    open_blocks(page)
+    load_program(page, program_file("Other", 111))
+    theirs = blocks_program(page)
+    page.eval(f"localStorage.setItem('{PYTHON}', 'print(\"theirs\")')")
+    restore_file(page, file)
+    page.until(f"!!{T('backup-program')} && !!{T('backup-python')}", timeout=10)
+    text = page.eval(f"{T('backup-program')}.textContent")
+    check("a program that is there is not replaced: the backup's is named, with a choice",
+          "“Harbour run”" in text and blocks_program(page)["tabs"] == theirs["tabs"] and blocks_program(page)["name"] == "Other"
+          and page.eval(f"localStorage.getItem('{PYTHON}')") == 'print("theirs")', text)
+    for name, test_id, wanted in (("program", "backup-program", "Harbour run.matpilot.json"), ("Python", "backup-python", "matpilot-program.py")):
+        click(page, T(f"{test_id}-save"))
+        page.until(f"!!{T(f'{test_id}-note')}", timeout=20)
+        saved = downloaded(wanted)
+        content = open(saved, encoding="utf-8").read() if saved else ""
+        good = content == OWN_PYTHON if test_id == "backup-python" else content and json.loads(content)["tabs"] == mine["tabs"]
+        check(f"Save it as a file saves the {name}", good and wanted in page.eval(f"{T(f'{test_id}-note')}.textContent"), saved)
+    for locale in ("en", "th"):
+        page.eval(f"localStorage.setItem('matpilot.locale.v1', '{locale}')")
+        for scheme, width, height in (("light", 1280, 800), ("dark", 1280, 800), ("light", 390, 844)):
+            page.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-color-scheme", "value": scheme}]})
+            page.send("Emulation.setDeviceMetricsOverride", {"width": width, "height": height, "deviceScaleFactor": 1, "mobile": width < 600})
+            open_map(page)
+            if width < 600:  # On a phone the files' buttons and the backup's words are under one line.
+                click(page, T("learn-files-open"))
+            page.set_file("backup-input", file)
+            page.until(f"!!{T('backup-summary')}", timeout=60)
+            page.eval(f"{T('learn-backup')}.scrollIntoView({{ block: 'start' }})")
+            shot(page, f"backup-holds-{locale}-{scheme}-{width}")
+            click(page, T("backup-restore-now"))
+            page.until(f"!!{T('backup-program')} && !!{T('backup-python')}", timeout=60)
+            wide = page.eval("document.documentElement.scrollWidth - window.innerWidth")
+            check(f"{locale} {scheme} {width}: the choice fits, nothing scrolls sideways", wide <= 0, wide)
+            page.eval(f"{T('backup-note')}.scrollIntoView({{ block: 'start' }})")
+            page.wait(0.3)
+            shot(page, f"backup-choice-{locale}-{scheme}-{width}")
+        if locale == "th":
+            check("Thai: the choice is in Thai", "เปิดในหน้าบล็อก" in page.eval(f"{T('backup-program')}.textContent"))
+    page.eval("localStorage.setItem('matpilot.locale.v1', 'en')")
+    page.send("Emulation.setDeviceMetricsOverride", {"width": dp.WIDTH, "height": dp.HEIGHT, "deviceScaleFactor": 1, "mobile": False})
+    page.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-color-scheme", "value": "light"}]})
+    restore_file(page, file)
+    page.until(f"!!{T('backup-program-open')}", timeout=10)
+    click(page, T("backup-program-open"))
+    page.until(f"!!{T('from-learn')}", timeout=60)
+    text = page.eval(f"{T('from-learn')}.textContent")
+    check("Open it on the Blocks page: that page asks, with the old program still open",
+          "From your backup" in text and "“Harbour run”" in text and blocks_program(page)["name"] == "Other", text)
+    shot(page, "from-backup-asks")
+    page.click(T("from-learn-open"))
+    page.until(f"!!{T('opened-notice')}", timeout=20)
+    page.wait(0.6)
+    check("Open it opens the backup's program", blocks_program(page) == mine and "from your backup" in page.eval(f"{T('opened-notice')}.textContent"),
+          blocks_program(page))
+    page.click(T("notice-undo"))
+    page.wait(0.8)
+    check("Undo brings the old program back", blocks_program(page) == theirs, blocks_program(page))
+    page.eval("localStorage.clear(); sessionStorage.clear()")
+
+
 def not_kept(page):
     # Count the browser's asking to keep the storage, before the page's own code runs.
     counter = page.send("Page.addScriptToEvaluateOnNewDocument", {"source": """
@@ -342,6 +539,33 @@ def not_kept(page):
     check("on the Robots page the notice says Save, then Save to this computer",
           "your robots" in text and "Save to this computer" in text, text)
     shot(page, "keep-notice-robots")
+    # The Program & Monitor page, which has no Save: the notice says to copy the Python.
+    page.go(f"{BASE}/program")
+    page.until(f"!!{T('code')}", timeout=30)
+    page.click(T("code"))
+    page.send("Input.insertText", {"text": "# kept\n"})
+    page.wait(0.4)
+    check("no notice on the Program & Monitor page while the Python is kept",
+          page.eval(f"!{T('keep-notice')} && localStorage.getItem('{PYTHON}').includes('# kept')"))
+    page.eval("Storage.prototype.setItem = function () { throw new DOMException('full', 'QuotaExceededError'); }")
+    page.send("Input.insertText", {"text": "# lost\n"})
+    page.until(f"!!{T('keep-notice')}", timeout=20)
+    text = page.eval(f"{T('keep-notice')}.textContent")
+    check("on the Program & Monitor page the notice names the Python and says to copy it",
+          "did not keep your Python program" in text and "Copy the Python" in text and "Press Save" not in text, text)
+    check("the Python typed is still on the page", page.eval(f"{T('code')}.value.includes('# lost')"))
+    shot(page, "keep-notice-program")
+    page.send("Emulation.setDeviceMetricsOverride", {"width": 390, "height": 844, "deviceScaleFactor": 1, "mobile": True})
+    page.wait(0.5)
+    box = page.rect(T("keep-notice"))
+    check("on a phone the notice is wholly on the screen", page.eval(
+        f"(() => {{ const r = {T('keep-notice')}.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; }})()"), box)
+    shot(page, "keep-notice-program-390")
+    page.send("Emulation.setDeviceMetricsOverride", {"width": dp.WIDTH, "height": dp.HEIGHT, "deviceScaleFactor": 1, "mobile": False})
+    click(page, T("keep-notice-ok"))
+    page.wait(0.3)
+    check("OK puts it away there too", page.eval(f"!{T('keep-notice')}"))
+    page.eval("localStorage.clear()")
     page.send("Page.removeScriptToEvaluateOnNewDocument", {"identifier": counter["identifier"]})
 
 
@@ -367,6 +591,8 @@ def looks(page):
             check("Thai: the picker and unit 0's note are in Thai",
                   "ใครกำลังเรียนอยู่" in page.eval(f"{T('learners')}.textContent")
                   and "มีหุ่นยนต์แล้วใช่ไหม" in page.eval(f"{T('learn-optional-note-build')}.textContent"))
+            check("Thai: the building guide is named in Thai",
+                  "คู่มือการต่อหุ่น" in page.eval(f"{T('learn-building-guide')}.textContent"))
             check("Thai: the button says เล่นต่อ", page.eval(f"{T('learn-continue')}.textContent.trim()") == "เล่นต่อ")
     page.send("Emulation.setDeviceMetricsOverride", {"width": dp.WIDTH, "height": dp.HEIGHT, "deviceScaleFactor": 1, "mobile": False})
     page.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-color-scheme", "value": "light"}]})
@@ -386,6 +612,7 @@ def main():
         start_and_carry_on(page)
         learners(page)
         backup_and_restore(page)
+        programs_in_the_backup(page)
         not_kept(page)
         looks(page)
         errors = [e for e in page.errors() if "QuotaExceededError" not in e]

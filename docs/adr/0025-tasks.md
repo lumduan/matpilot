@@ -140,6 +140,15 @@ the build adds a real one).
       small text (2026-12-21)").
     - The check is unchanged: places that take turns are still marked, since the generator cannot
       tell taking turns from a clash.
+  - ➡️ **Note of 2026-12-26 (on a branch, waits for the maintainer): a motor that a place only
+    reads no longer counts.** The same bug as 2026-12-21's, for motors by port and set-up motors.
+    - Why: "motor A position" only asks the motor (`Motor.angle()`,
+      [`pb_type_motor.c#L491`](https://github.com/pybricks/pybricks-micropython/blob/c860b6a00301fb7c6ecd429da11dcb5a6c557c7a/pybricks/common/pb_type_motor.c#L491)),
+      and "set motor A speed" only sets the variable its next move starts with, so nothing can take
+      over. Yet "one place runs the motor until it stalls, the other watches how far it has gone"
+      was marked, and that is the natural way to write a second ending.
+    - Still marked: two places that command the same motor. Unchanged: what a place cut short stops
+      (D4), so the Python is the same.
 - **D4. "Until the first one finishes": what happens to the others.** _Recommended: their motors
   stop._
   - The firmware coasts a motor whose move was cancelled, but leaves running a motor that was only

@@ -79,6 +79,32 @@ The Docs pictures were retaken where these changed what they show.
 - **Passed, though small**: links and buttons between 24 and 44 px pass WCAG 2.5.8 (24 px or
   spacing) but are small for children's fingers.
 
+## A second look, 2026-12-28
+
+The site had grown since (Thai, lesson clips, projects, own levels, backups), so it was looked at
+again on the built site with [axe-core](https://github.com/dequelabs/axe-core) 4.14.0 in headless
+Chromium: 31 pages, each four ways (English light at 1280 px and dark at 390 px, Thai light at
+390 px and dark at 1280 px); and, on eight pages, every button pressed once on a fresh page and what
+it opened checked too. No hub, GitHub or AI
+provider was called. Twenty more windows and panes that open from another one were then checked on
+the mended build. No real screen reader was used.
+
+| Finding                                                                                                                                                                                 | Fix                                                                                                                                                                                             |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| WCAG 1.4.3: in light, four of the Python view's colours on the page's background, 3.7 to 4.3:1 (names of modules, numbers, brackets, escapes); more of them on a marked line, both ways | Those colours darker in light; a paler mark with a solid bar at its left in dark. `src/lib/theme/readable.test.ts` holds every Python colour to 4.5:1 on the page, the edited and a marked line |
+| WCAG 1.4.3: in dark, white on the red Stop (3.8:1) and the pressed Measure's pink (3.6:1)                                                                                               | #d23f3f (4.6:1) and #ff5c8a (5.6:1), in the same test                                                                                                                                           |
+| A file field with no name in the Load windows and in a mat's run panel: hidden from the eye, not from a screen reader                                                                   | `hidden`; the button beside it opens it, as before                                                                                                                                              |
+| The Blocks page's tabs were a `tablist` that also held the pencil, the cross and +, which are not tabs                                                                                  | A named group; the open tab is the current one                                                                                                                                                  |
+| `/learn/projects` went from its `h1` to `h3`                                                                                                                                            | `h2` there, `h3` still on the map                                                                                                                                                               |
+| The ports note's name was on a paragraph, which cannot have one                                                                                                                         | Its words are in the note                                                                                                                                                                       |
+| The LEGO model window's table of changes had an empty heading                                                                                                                           | A plain empty cell                                                                                                                                                                              |
+| WCAG 2.5.3: the language button's name lacked the "EN" it shows, and a mat line's Remove, in Thai, the word it shows                                                                    | Both names hold the words shown                                                                                                                                                                 |
+
+Left as they are: the names of the lesson clips' tiles and the race's boxes, which hold the words
+shown, in another order; Blockly's own (its workspace is a `listbox` with blocks in it; an `aria-owns` that
+names a part drawn later), and long lines of Python on "Every block" that scroll sideways, which
+Chrome and Firefox let the keyboard reach by themselves.
+
 ## Checked and fine
 
 No other page scrolls sideways at any of the widths. Every page has `lang`, one `h1`, no skipped

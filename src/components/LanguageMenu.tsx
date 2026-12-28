@@ -22,16 +22,20 @@ export function LanguageMenu() {
     document.addEventListener('pointerdown', close);
     return () => document.removeEventListener('pointerdown', close);
   }, []);
+  // The name holds the letters on the button ("EN"), so that a person who speaks to the computer
+  // can press it by the words they see.
+  const name = LOCALE_NAMES[locale];
+  const short = LOCALE_SHORT[locale];
   return (
     <details className="language-menu" ref={menu} data-testid="language-menu">
       <summary
         className="language-button"
         title={words('lang.label')}
-        aria-label={words('lang.button', { name: LOCALE_NAMES[locale] })}
+        aria-label={words('lang.button', { name: name === short ? name : `${short}, ${name}` })}
         data-testid="language-button"
       >
         <Icon name="globe" />
-        <span lang={locale}>{LOCALE_SHORT[locale]}</span>
+        <span lang={locale}>{short}</span>
       </summary>
       <div className="language-menu-panel" role="group" aria-label={words('lang.label')}>
         {LOCALES.map((each) => (

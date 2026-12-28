@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  addToList,
   closeClaw,
   colourIs,
   define,
+  forEachIn,
   ifElse,
   lineUp,
   move,
@@ -121,7 +123,9 @@ describe('a made level’s file', () => {
   it('refuses what is not a level, or is from a newer MatPilot, or is too large', () => {
     expect(refused('{')).toBe('This file is not a MatPilot level (it is not JSON).');
     expect(refused('{"format":"matpilot-mat"}')).toBe('This file is not a MatPilot level.');
-    expect(refused('{"format":"matpilot-level","version":9}')).toMatch(/newer MatPilot/);
+    expect(refused(`{"format":"matpilot-level","version":${LEVEL_FILE_VERSION + 1}}`)).toMatch(
+      /newer MatPilot/,
+    );
     expect(refused(' '.repeat(MAX_LEVEL_FILE_BYTES + 1))).toMatch(/too large/);
   });
 
@@ -659,7 +663,26 @@ describe('a level file with a competition table’s goals and points (ADR 0023 D
     // page from before would run the program on the other sensor.
     expect(levelFileVersion(onColour('build'))).toBe(8);
     expect(levelFileVersion(full())).toBe(1);
-    expect(LEVEL_FILE_VERSION).toBe(8);
+  });
+
+  it('is version 9 with the list blocks (ADR 0041), and keeps a program’s list a list', () => {
+    const changed: OwnLevel = {
+      ...full(),
+      blocks: [...full().blocks, 'lists'],
+      program: {
+        ...programWorkspace([addToList('my_list', 300), forEachIn('my_list', 'item')]),
+        variables: [
+          { name: 'my_list', id: 'list-my_list', type: 'list' },
+          { name: 'item', id: 'var-item' },
+        ],
+      },
+    };
+    const level: OwnLevel = { ...changed, provedFor: fingerprint(changed) };
+    expect(levelFileVersion(level)).toBe(9);
+    expect(LEVEL_FILE_VERSION).toBe(9);
+    // A program with a list block the level does not offer, too.
+    expect(levelFileVersion({ ...level, blocks: full().blocks })).toBe(9);
+    expect(parseLevelFile(levelFileText(level, NOW))).toEqual({ ok: true, level });
   });
 
   it('changes the programs of a file from before over to the ports of now, and keeps its proof', () => {
@@ -725,6 +748,7 @@ describe('a level file with a competition table’s goals and points (ADR 0023 D
       ...Object.fromEntries(
         ['nav-start', 'nav-line', 'nav-drive-to', 'nav-face', 'nav-where'].map((id) => [id, 7]),
       ),
+      lists: 9,
     };
     expect(OWN_BLOCKS.map((block) => block.id).sort()).toEqual(Object.keys(FIRST_VERSION).sort());
     const plain: OwnLevel = { ...full(), blocks: ['move'] };

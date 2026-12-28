@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import { DEFAULT_PROGRAM_SOURCE, type ExampleProgram } from '@/lib/program/examples';
+import { DEFAULT_PROGRAM_SOURCE, isOwnSource, type ExampleProgram } from '@/lib/program/examples';
+import { forgetText, keepText } from '@/lib/storage/keep';
 import { useHubRunner, type HubRunner } from './useHubRunner';
 
 const SOURCE_STORAGE_KEY = 'matpilot.program.source.v1';
@@ -17,28 +18,34 @@ function readSaved(key: string): string | null {
   }
 }
 
-function save(key: string, value: string | null): void {
+/**
+ * Keeps the page's Python. When the browser will not, the page's notice says so and what to do
+ * (src/lib/storage/keep.ts, ADR 0031).
+ */
+export const keepSource = (source: string): boolean =>
+  keepText(SOURCE_STORAGE_KEY, source, 'python');
+
+/** Which example was loaded last: a label, nobody's work, so nothing is said when it is not kept. */
+function saveExampleId(id: string): void {
   try {
-    if (value === null) window.localStorage.removeItem(key);
-    else window.localStorage.setItem(key, value);
+    window.localStorage.setItem(EXAMPLE_STORAGE_KEY, id);
   } catch {
-    // Storage blocked or full: the value is simply not remembered.
+    // The picker then says "Your program".
   }
+}
+
+/** The Python kept for the page when it is somebody's own work, for the backup (ADR 0031, D5). */
+export function storedOwnSource(): string | null {
+  const source = readSaved(SOURCE_STORAGE_KEY);
+  return source !== null && isOwnSource(source) ? source : null;
 }
 
 /**
  * Replaces the Program and Monitor page's saved program, for example with the Python made from
  * blocks. Returns false when the browser would not store it.
  */
-export function saveProgramForEditor(source: string): boolean {
-  try {
-    window.localStorage.setItem(SOURCE_STORAGE_KEY, source);
-    window.localStorage.removeItem(EXAMPLE_STORAGE_KEY);
-    return true;
-  } catch {
-    return false;
-  }
-}
+export const saveProgramForEditor = (source: string): boolean =>
+  keepSource(source) && forgetText(EXAMPLE_STORAGE_KEY);
 
 export interface ProgramRunner extends HubRunner {
   readonly source: string;
@@ -60,13 +67,13 @@ export function useProgramRunner(): ProgramRunner {
 
   const setSource = useCallback((next: string) => {
     setSourceState(next);
-    save(SOURCE_STORAGE_KEY, next);
+    keepSource(next);
   }, []);
   const loadExample = useCallback(
     (example: ExampleProgram) => {
       setSource(example.source);
       setLastExampleId(example.id);
-      save(EXAMPLE_STORAGE_KEY, example.id);
+      saveExampleId(example.id);
     },
     [setSource],
   );

@@ -11,8 +11,8 @@ const SAVED_AS_FILE: ReadonlySet<KeptWork> = new Set(['blocks', 'robots', 'mats'
 
 /**
  * The one notice for work this browser would not keep (ADR 0031, D2), on the Blocks, Robots,
- * Mats and Learn pages: what was not kept, why it may be, and what to do (save it as a file, or
- * leave a private window). It stays until it is put away, and comes back on this page only for
+ * Mats, Learn and Program & Monitor pages: what was not kept, why it may be, and what to do (save
+ * it as a file, or copy it where the page saves none, or leave a private window). It stays until it is put away, and comes back on this page only for
  * another kind of work.
  */
 export function KeepNotice() {
@@ -28,6 +28,7 @@ export function KeepNotice() {
       </p>
       <ul className="keep-notice-todo">
         {shown.some((work) => SAVED_AS_FILE.has(work)) && <li>{words('keep.doSave')}</li>}
+        {shown.includes('python') && <li>{words('keep.doCopy')}</li>}
         <li>{words('keep.doWindow')}</li>
       </ul>
       <button

@@ -9,7 +9,7 @@ import type { WordKey } from '@/lib/i18n/words';
 import { fill, type AnswerKey, type Line } from '@/lib/learn/coach/talk';
 import { MAX_REASON_LENGTH } from '@/lib/learn/progress';
 
-/** Under this width the mat is below what the helper says, not beside it (globals.css). */
+/** Under this width the robot is above what the helper says, not beside it (globals.css). */
 const NARROW = '(max-width: 899px)';
 const LESS_MOTION = '(prefers-reduced-motion: reduce)';
 
@@ -52,7 +52,6 @@ export default function ThinkingHelper({
   const [what, setWhat] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
-  const newest = useRef<HTMLParagraphElement>(null);
   const controls = useRef<HTMLDivElement>(null);
 
   // The block being talked about glows, as Step by step's does; its number and words are said too.
@@ -64,9 +63,8 @@ export default function ThinkingHelper({
   }, [marked, stepping, showSteps]);
 
   // After each step the focus goes to the first thing to press, unless the child is elsewhere,
-  // and what is new comes into view: at the top where the mat is under it.
+  // and what is new comes into view: with as much of the robot over it as the window holds.
   const said = talk?.lines.length ?? 0;
-  const looking = talk?.stage === 'look';
   useEffect(() => {
     if (said === 0) return;
     const at = document.activeElement;
@@ -75,16 +73,13 @@ export default function ThinkingHelper({
       first?.focus({ preventScroll: true });
     }
     const behavior = window.matchMedia?.(LESS_MOTION).matches ? 'auto' : 'smooth';
-    if (looking && window.matchMedia?.(NARROW).matches) {
-      newest.current?.scrollIntoView({ block: 'start', behavior });
-      return;
-    }
     // A conversation longer than there is room for shows its end: what is new, and the answers.
     const box = panel.current;
     const room = Math.min(window.innerHeight, box?.closest('.learn-brief')?.clientHeight ?? 0);
-    const block = box && box.offsetHeight > room ? 'end' : 'nearest';
+    const under = window.matchMedia?.(NARROW).matches;
+    const block = under || (box && box.offsetHeight > room) ? 'end' : 'nearest';
     box?.scrollIntoView({ block, behavior });
-  }, [said, looking]);
+  }, [said]);
 
   const close = () => {
     coach.close();
@@ -106,8 +101,6 @@ export default function ThinkingHelper({
   const answer = (key: AnswerKey, block?: string) =>
     lineOf({ by: 'child', key, ...(block === undefined ? {} : { block }) });
   const over = talk?.stage === 'end' || talk?.stage === 'over';
-  /** The first of the helper's lines since the child last answered. */
-  const fresh = talk ? talk.lines.findLastIndex((line) => line.by === 'child') + 1 : 0;
 
   return (
     <div className="coach" data-testid="coach" data-time={Math.round(run.time)}>
@@ -176,7 +169,6 @@ export default function ThinkingHelper({
           {talk?.lines.map((line, index) => (
             <p
               key={index}
-              ref={index === fresh ? newest : undefined}
               className={`coach-line coach-line-${line.by}`}
               data-line={line.key}
               data-by={line.by}

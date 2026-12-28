@@ -939,6 +939,25 @@ with no block or Python in its markup), `progress.test.ts` (the `watch` field) a
   project 1 on 2026-12-16 (PRs #258 to #260), project 2 on 2026-12-19 and 20 (PRs #301 to #303,
   on the cruise robot, `claw-bot-cruise.ldr`) and project 3 on 2026-12-20 (PR #304).
 
+## A page brings one level, not all of them (proposed 2026-12-28)
+
+Every Learn page carried the whole course and the projects, with their mats, solutions and hints:
+102 KB compressed, the largest of its scripts, for a level page that shows one. Now:
+
+- the pages read each level's card, `src/lib/learn/cards.ts` (its title, number, place and its
+  picture's words), from `cards.json`, which `cards.test.ts` writes from the levels and keeps
+  equal to them;
+- a level's page is built with its own level (`forItsPage`), without the programs that only the
+  tests run;
+- `page-imports.test.ts` fails when a page brings the course again;
+- a level on the map fetches its page ahead once it has stayed in the window for a moment
+  (`useRestedInView`). A link by itself does so as it comes into view, and scrolling to the map's end
+  fetched the pages of all the levels: 478 files, 776 KB, more than its scripts. Waiting for a finger
+  or a pointer instead was tried: a tap then took 0.2 to 0.3 s longer on a slow phone.
+
+A Learn page's scripts are 80 KB lighter. The offline copy is a little larger, as each level is now
+in its own page's files. A new level needs its card written again (`cards.test.ts -u`).
+
 ## Consequences
 
 - New: `src/lib/learn/` (framework-agnostic), `src/hooks/useLearn.ts` and `useLevelEditor.ts`,

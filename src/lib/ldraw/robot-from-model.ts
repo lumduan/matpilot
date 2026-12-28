@@ -22,6 +22,9 @@
  *   counterclockwise to make the robot go forward"
  *   (https://github.com/pybricks/pybricks-api/blob/e610a0a9a3ca4dcdd79342bfe11becbdfefe0c8f/examples/pup/robotics/drivebase_basics.py#L5-L8).
  */
+import { phrase, type Phrase } from '../i18n/phrase';
+import { partInSentence } from './part-names';
+import { refuseModel, type ModelRefusal } from './model';
 import { LDU_MM, mulVec, place, type LdrawModel, type PlacedPart, type Vec3 } from './model';
 import { modelBalance, type BalanceInput, type ModelBalance, type PartName } from './balance';
 import { centreOfMass, modelWeight, type ModelWeight } from './weights';
@@ -144,12 +147,10 @@ export interface ModelRobot {
   /** Parts MatPilot has no size for, by name. */
   readonly unknown: readonly { readonly name: string; readonly count: number }[];
   /** Things to check, in plain words. */
-  readonly notes: readonly string[];
+  readonly notes: readonly Phrase[];
 }
 
-export type ModelRobotResult =
-  | { readonly ok: true; readonly robot: ModelRobot }
-  | { readonly ok: false; readonly message: string };
+export type ModelRobotResult = { readonly ok: true; readonly robot: ModelRobot } | ModelRefusal;
 
 const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const add = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -248,7 +249,7 @@ export function robotFromModel(
   table: BoxTable,
   options: { readonly turned?: boolean } = {},
 ): ModelRobotResult {
-  const notes: string[] = [];
+  const notes: Phrase[] = [];
   const unknownCounts = new Map<string, number>();
   const boxes: (PartBox | null)[] = [];
   const known: ({ part: KnownPart; guessed: boolean } | null)[] = [];
@@ -354,13 +355,7 @@ export function robotFromModel(
   }
   const pair = best;
   if (!pair) {
-    return {
-      ok: false,
-      message:
-        level.length === 0
-          ? 'MatPilot found no wheels in this model. A robot that drives needs a wheel on each side, turning on one line.'
-          : 'MatPilot found no two wheels on one axle. A robot that drives needs a wheel on each side, turning on one line.',
-    };
+    return refuseModel(phrase(level.length === 0 ? 'model.error.wheels' : 'model.error.axle'));
   }
 
   // --- The ROBOT frame. ------------------------------------------------------------------------
@@ -449,13 +444,15 @@ export function robotFromModel(
   const top = maxOf(allPoints, 2);
   const bottom = minOf(allPoints, 2);
   if (bottom < -3) {
-    notes.push(
-      `Some parts reach ${round1(-bottom)} mm below the bottom of the wheels. Is the model upside down, or does it stand on something else?`,
-    );
+    notes.push(phrase('model.note.below', { mm: round1(-bottom) }));
   }
   if (Math.abs(leftMm - rightMm) > 10) {
     notes.push(
-      `The body reaches ${round1(leftMm)} mm to the left of the middle and ${round1(rightMm)} mm to the right. MatPilot draws it as wide on both sides, ${round1(2 * Math.max(leftMm, rightMm))} mm.`,
+      phrase('model.note.uneven', {
+        left: round1(leftMm),
+        right: round1(rightMm),
+        width: round1(2 * Math.max(leftMm, rightMm)),
+      }),
     );
   }
 
@@ -506,9 +503,7 @@ export function robotFromModel(
       .sort((p, q) => length(sub(p.point, wheel.centre)) - length(sub(q.point, wheel.centre)))[0];
     if (near) {
       taken.add(near.index);
-      notes.push(
-        `The ${side} wheel is not on a motor’s shaft (it may be geared, or on its own axle). MatPilot takes the motor nearest to it: check which way it turns.`,
-      );
+      notes.push(phrase(side === 'left' ? 'model.note.leftWheel' : 'model.note.rightWheel'));
       return near;
     }
     return null;
@@ -516,13 +511,14 @@ export function robotFromModel(
   const leftMotor = driveMotor(leftWheel, 'left');
   const rightMotor = driveMotor(rightWheel, 'right');
   if (!leftMotor || !rightMotor) {
-    notes.push(
-      'MatPilot found no motor for each drive wheel: choose the drive motors’ type on the Robots page.',
-    );
+    notes.push(phrase('model.note.noMotors'));
   }
   if (leftMotor && rightMotor && leftMotor.part.motor !== rightMotor.part.motor) {
     notes.push(
-      `The two drive motors are not the same (${leftMotor.part.label.toLowerCase()} and ${rightMotor.part.label.toLowerCase()}): MatPilot uses the left one’s speeds.`,
+      phrase('model.note.twoKinds', {
+        left: partInSentence(leftMotor.part.label),
+        right: partInSentence(rightMotor.part.label),
+      }),
     );
   }
   let mirrored: 'left' | 'right' = 'left';
@@ -532,9 +528,7 @@ export function robotFromModel(
     if (l > 0.5 && r < -0.5) mirrored = 'left';
     else if (l < -0.5 && r > 0.5) mirrored = 'right';
     else {
-      notes.push(
-        'Both drive motors face the same way, so MatPilot cannot tell which one must turn the other way round. Check that the robot drives forward.',
-      );
+      notes.push(phrase('model.note.sameWay'));
     }
   }
 
@@ -585,24 +579,35 @@ export function robotFromModel(
   foundSensors.forEach((sensor) => {
     if (sensor.tiltDeg > 20) {
       notes.push(
-        `The ${sensor.label.toLowerCase()} at ${sensor.xMm} mm, ${sensor.yMm} mm looks ${sensor.tiltDeg}° away from ${sensor.facing}: MatPilot treats it as looking ${sensor.facing}.`,
+        phrase('model.note.tilted', {
+          sensor: partInSentence(sensor.label),
+          x: sensor.xMm,
+          y: sensor.yMm,
+          deg: sensor.tiltDeg,
+          facing: phrase(`robots.facing.${sensor.facing}`),
+        }),
       );
     }
   });
   const guessed = [...foundMotors, ...foundSensors].filter((each) => each.guessed);
   if (guessed.length > 0) {
     notes.push(
-      `MatPilot knows ${guessed.length === 1 ? 'one part' : `${guessed.length} parts`} (${guessed.map((each) => each.label.toLowerCase()).join(', ')}) only by its number, not its exact version: check where it is.`,
+      phrase(guessed.length === 1 ? 'model.note.guessedOne' : 'model.note.guessedMany', {
+        ...(guessed.length === 1 ? {} : { n: guessed.length }),
+        parts: guessed.map((each) => partInSentence(each.label)),
+      }),
     );
   }
   const hubIndex = known.findIndex((k) => k?.part.kind === 'hub');
   const hub = hubIndex >= 0 ? known[hubIndex]!.part.label : null;
-  if (!hub) notes.push('MatPilot found no hub in this model.');
+  if (!hub) notes.push(phrase('model.note.noHub'));
   const unknown = [...unknownCounts].map(([name, count]) => ({ name, count }));
   if (unknown.length > 0) {
     const count = sum(unknown.map((each) => each.count));
     notes.push(
-      `MatPilot does not know ${count === 1 ? 'one part' : `${count} parts`} in this model, so the size counts ${count === 1 ? 'only where it is' : 'only where they are'}, not how big.`,
+      count === 1
+        ? phrase('model.note.unknownOne')
+        : phrase('model.note.unknownMany', { n: count }),
     );
   }
 

@@ -86,14 +86,17 @@ export function useFromLearn(): { readonly handed: FromLearn | null; readonly cl
   return { handed, clear };
 }
 
+/** Hands a program to the Blocks page (src/lib/learn/from-learn.ts): it offers it when it opens. */
+export function sendFromLearn(data: string): boolean {
+  try {
+    window.localStorage.setItem(FROM_LEARN_KEY, data);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Hands a Learn level's program to the Blocks page: it offers it when it opens. */
 export function useSendFromLearn(): (data: string) => boolean {
-  return useCallback((data) => {
-    try {
-      window.localStorage.setItem(FROM_LEARN_KEY, data);
-      return true;
-    } catch {
-      return false;
-    }
-  }, []);
+  return sendFromLearn;
 }

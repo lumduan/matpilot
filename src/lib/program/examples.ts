@@ -215,6 +215,10 @@ finally:
 
 export const DEFAULT_PROGRAM_SOURCE: string = EXAMPLE_PROGRAMS[0]?.source ?? '';
 
+/** Whether the page's Python is somebody's work: not empty, nor an example as it comes. */
+export const isOwnSource = (source: string): boolean =>
+  source.trim() !== '' && !EXAMPLE_PROGRAMS.some((example) => example.source === source);
+
 /** What the example picker shows for the program in the editor. */
 export interface ExampleSelection {
   /** The example the editor holds unchanged, or `null`. */

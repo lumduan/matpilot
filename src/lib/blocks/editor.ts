@@ -17,10 +17,14 @@
  *
  * Browser-only: import it lazily (src/hooks/useBlocksEditor.ts).
  */
+import './older-browsers';
 import * as Blockly from 'blockly/core';
+import { blockKey, linesOfBlock, ownPython, type BlockLines } from './block-lines';
+import { createBlockLink, type BlockLink } from './block-link';
 import { registerClipboard } from './clipboard';
 import { getPortHints, setPortHints, type PortHints } from './fields/hints';
 import { addToTab, blockCount, type AddedBlocks } from './add-to-tab';
+import { blockWords } from './block-words';
 import {
   FUNCTION_BLOCKS,
   collectFunctions,
@@ -28,6 +32,7 @@ import {
   syncFunctionBlocks,
 } from './functions';
 import {
+  blockLinesOf,
   failedProgram,
   generateTabs,
   listSetUpDevices,
@@ -53,6 +58,7 @@ import {
 import { installBubbleText } from './bubble-text';
 import { installBlockHelp } from './help/card';
 import { installTouchHelp } from './help/sheet';
+import { installValueDialog } from './value-dialog';
 import { registerSearchCategory } from './search';
 import { watchBlockSounds } from './sound-events';
 import type { BlockCue } from '../sound/block-cues';
@@ -62,6 +68,7 @@ import {
   variablesFlyout,
   watchSharedVariables,
 } from './shared';
+import { listsFlyout } from './lists';
 import {
   conditionsFlyout,
   controllerFlyout,
@@ -86,6 +93,7 @@ import {
   type TabNameCheck,
 } from './tabs';
 import { getThemes } from './theme';
+import { hideShutBinScrollbar } from './trash';
 import type { PythonEdit, PythonProblem } from './from-python/tab';
 
 /** The Python-to-blocks converter, loaded the first time someone edits Python (ADR 0014). */
@@ -271,6 +279,8 @@ export interface EditorHandle {
   blockWords(blockId: string): string | null;
   /** A block's type, or null when it is not there. */
   blockType(blockId: string): string | null;
+  /** The selected block and its lines of Python, both ways (ADR 0045). */
+  readonly link: BlockLink;
   dispose(): void;
 }
 
@@ -421,6 +431,8 @@ export function createEditor(options: EditorOptions): EditorHandle {
   installBlockHelp();
   // On a touch screen: a tap on a toolbox block, and the block menu (./help/sheet.ts, 2026-12-15).
   installTouchHelp();
+  // The window that asks for a value on a phone or a tablet (./value-dialog.ts, 2026-12-26).
+  installValueDialog();
   registerSearchCategory();
   registerClipboard();
   const themes = getThemes();
@@ -502,8 +514,27 @@ export function createEditor(options: EditorOptions): EditorHandle {
     }
     return generateTabs(programTabs, { ...generateOptions, robot: meta.robot });
   };
+  /** The program the page has, and which lines of it each block made: worked out when first asked
+   * for, once for each program (ADR 0045). */
+  let current: GeneratedProgram | null = null;
+  let lines: BlockLines | null | undefined;
+  const blockLines = (): BlockLines | null => {
+    if (lines === undefined) {
+      const made = { ...generateOptions, robot: meta.robot };
+      lines = current && blockLinesOf(programTabs, made, current);
+    }
+    return lines;
+  };
+  const link = createBlockLink({
+    host: options.host,
+    tabs: () => tabs,
+    selectTab: (id) => selectTab(id),
+    lines: blockLines,
+  });
   const update = () => {
     const program = generate();
+    current = program;
+    lines = undefined;
     const byBlock = new Map<string, { tab: Tab; messages: string[] }>();
     // Problems stop the program running; warnings only say something (ADR 0025, D3).
     for (const problem of [...program.problems, ...program.warnings]) {
@@ -523,6 +554,7 @@ export function createEditor(options: EditorOptions): EditorHandle {
         ?.setWarningText(Blockly.utils.string.wrap(messages.join('\n'), WARNING_LINE));
       markedBlocks.set(id, tab);
     }
+    link.refresh();
     options.onChange(program, save(), usedPorts());
   };
 
@@ -567,6 +599,17 @@ export function createEditor(options: EditorOptions): EditorHandle {
      * are left as they are (amendment of 2026-12-19, decision 6).
      */
     programRobot: () => (options.toolbox ? null : meta.robot),
+    /** A block's own lines, for its help card; a value block's, as they are in its statement. */
+    blockPython: (block: Blockly.Block) => {
+      const tab = tabs.find((each) => each.workspace === block.workspace);
+      const made = tab && blockLines();
+      if (!made) return null;
+      if (block.outputConnection) {
+        return made.values.get(blockKey({ tabId: tab.id, blockId: block.id })) ?? null;
+      }
+      const own = linesOfBlock(made, tab.id, [block.id]);
+      return own && ownPython(made, own);
+    },
     moveToTab(block: Blockly.Block, tabId: string) {
       const from = tabs.find((tab) => tab.workspace === block.workspace);
       const to = tabs.find((tab) => tab.id === tabId);
@@ -657,6 +700,7 @@ export function createEditor(options: EditorOptions): EditorHandle {
       move: { scrollbars: true, drag: true, wheel: true },
       grid: { spacing: 24, length: 2, colour: 'rgba(128, 128, 128, 0.25)', snap: false },
     });
+    hideShutBinScrollbar(workspace);
     for (const [category, build] of [
       ['MP_OUTPUT', outputFlyout],
       ['MP_INPUT', inputFlyout],
@@ -692,6 +736,10 @@ export function createEditor(options: EditorOptions): EditorHandle {
       (ws) => functionsFlyout(ws) as unknown as Blockly.utils.toolbox.FlyoutDefinition,
     );
     workspace.registerToolboxCategoryCallback(
+      'MP_LISTS',
+      (ws) => listsFlyout(ws) as unknown as Blockly.utils.toolbox.FlyoutDefinition,
+    );
+    workspace.registerToolboxCategoryCallback(
       'MP_VARIABLES',
       (ws) => variablesFlyout(ws) as unknown as Blockly.utils.toolbox.FlyoutDefinition,
     );
@@ -699,6 +747,7 @@ export function createEditor(options: EditorOptions): EditorHandle {
     watchSharedVariables(workspace);
     workspace.addChangeListener(Blockly.Events.disableOrphans);
     if (options.onCue) watchBlockSounds(workspace, options.onCue);
+    link.watch(workspace);
     workspace.addChangeListener((event) => {
       if (!event.isUiEvent) schedule();
     });
@@ -969,7 +1018,7 @@ export function createEditor(options: EditorOptions): EditorHandle {
     async applyPython(tabId, text) {
       const { readTabPython } = await loadPythonTools();
       const tab = tabs.find((each) => each.id === tabId);
-      if (!tab) return [{ from: 0, to: 0, message: 'This tab is gone.' }];
+      if (!tab) return [{ from: 0, to: 0, message: blockText('This tab is gone.') }];
       const read = readTabPython(programTabs, tabId, text, readOptions);
       if (read.problems.length > 0 || !read.state) return read.problems;
       previous = { program: save(), meta };
@@ -1118,11 +1167,13 @@ export function createEditor(options: EditorOptions): EditorHandle {
     blockWords(blockId) {
       for (const tab of tabs) {
         const block = tab.workspace.getBlockById(blockId);
-        if (block) return block.toString(undefined, '…').replace(/\s+/g, ' ').trim();
+        if (block) return blockWords(block);
       }
       return null;
     },
+    link,
     dispose() {
+      link.dispose();
       setPortHints({});
       cancelAnimationFrame(frame);
       observer.disconnect();

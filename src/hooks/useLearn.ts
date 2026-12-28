@@ -131,6 +131,7 @@ export type CourseRobotState =
       readonly table: BoxTable;
       readonly parts: { readonly moving: MovingGeometry[]; readonly body: RobotBox[] };
     }
+  /** What went wrong, as the browser says it: the page puts it in a sentence of its own. */
   | { readonly status: 'error'; readonly message: string };
 
 type ReadyRobot = Extract<CourseRobotState, { status: 'ready' }>;
@@ -170,7 +171,7 @@ async function robotFromModelFile(kind: CourseRobotKind): Promise<ReadyRobot> {
   const [table, text] = await Promise.all([
     loadBoxTable(),
     fetch(COURSE_ROBOTS[kind].url).then((response) => {
-      if (!response.ok) throw new Error(`The robot's model did not load (${response.status}).`);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return response.text();
     }),
   ]);
@@ -213,7 +214,7 @@ export function useCourseRobot(kind: CourseRobotKind = 'claw'): CourseRobotState
             kind,
             state: {
               status: 'error',
-              message: error instanceof Error ? error.message : 'The robot could not be loaded.',
+              message: error instanceof Error ? error.message : String(error),
             },
           });
         }

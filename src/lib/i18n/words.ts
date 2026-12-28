@@ -5,22 +5,18 @@
  *
  * The blocks a text names read as the blocks are shown (./block-words.ts): until the blocks are
  * translated, a Thai text quotes them in English (./block-quotes.ts, ./th-english-blocks.ts).
+ *
+ * Only English is in here. Another language's words are loaded when it is first shown
+ * (./tables.ts); until they are in, its words are the English ones. So say a word when it is
+ * needed, never while a module loads (a table made then would keep the English).
  */
 import { asBlocksShown } from './block-quotes';
 import { blocksTranslated } from './block-words';
 import { EN, type WordKey } from './en';
 import type { Locale } from './locales';
-import { TH } from './th';
-import { TH_WITH_ENGLISH_BLOCKS } from './th-english-blocks';
+import { languageWords } from './tables';
 
 export type { WordKey } from './en';
-
-const TABLES: Readonly<Record<Locale, Readonly<Record<WordKey, string>>>> = { en: EN, th: TH };
-
-/** Each language's words that name the blocks outside a quote, as they read with English blocks. */
-const WITH_ENGLISH_BLOCKS: Readonly<Partial<Record<Locale, Partial<Record<WordKey, string>>>>> = {
-  th: TH_WITH_ENGLISH_BLOCKS,
-};
 
 /** The `{name}` slots of a text, in order. */
 export const slotsOf = (text: string): string[] =>
@@ -37,10 +33,11 @@ export function translate(
   values: Readonly<Record<string, string | number>> = {},
   translated: boolean = blocksTranslated(),
 ): string {
-  const own = TABLES[locale][key] ?? EN[key];
+  const language = languageWords(locale);
+  const own = language?.words[key] ?? EN[key];
   const text = translated
     ? own
-    : (WITH_ENGLISH_BLOCKS[locale]?.[key] ?? asBlocksShown(locale, false, own));
+    : (language?.withEnglishBlocks[key] ?? asBlocksShown(locale, false, own));
   return text.replace(/\{([a-zA-Z]+)\}/g, (whole, name: string) =>
     name in values ? String(values[name]) : whole,
   );
@@ -57,6 +54,3 @@ export const wordsFor =
   (locale: Locale, translated?: boolean): Words =>
   (key, values) =>
     translate(locale, key, values, translated);
-
-/** Every language's table, for the tests. */
-export const TABLES_FOR_TESTS = TABLES;

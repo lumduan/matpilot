@@ -65,6 +65,8 @@ the blocks are English, a Thai text's quoted blocks are shown in English from
 | define (your own block)  | สร้างบล็อก      |
 | with (its inputs)        | รับค่า          |
 | shared variable          | ตัวแปรร่วม      |
+| list                     | รายการ        |
+| item (in a list)         | อันที่ …         |
 | set … to …               | ตั้ง … เป็น …    |
 | change … by …            | เปลี่ยน … ทีละ … |
 | Where am I               | ฉันอยู่ที่ไหน      |
@@ -87,6 +89,7 @@ the blocks are English, a Thai text's quoted blocks are shown in English from
 | Messages   | ข้อความ        |
 | Operators  | ตัวดำเนินการ    |
 | Variables  | ตัวแปร         |
+| Lists      | รายการ        |
 | Functions  | บล็อกของเราเอง |
 | Advanced   | ขั้นสูง          |
 | Setup      | ตั้งค่าอุปกรณ์     |
@@ -252,6 +255,23 @@ the blocks are English, a Thai text's quoted blocks are shown in English from
 | Block     | English | Thai  |
 | --------- | ------- | ----- |
 | `mp_when` | when …  | เมื่อ … |
+
+## Lists
+
+A list is **รายการ**, never ลิสต์ (which only the search box knows). A thing in it is **อัน**: อันที่ 1,
+อันแรก, อันสุดท้าย. A new list is called `my_list` in every language, as `item` is.
+
+| Block           | English              | Thai                |
+| --------------- | -------------------- | ------------------- |
+| `mp_list_add`   | add … to …           | เพิ่ม … ใน …          |
+| `mp_list_each`  | for each … in …      | ทำกับ … ทุกอันใน …     |
+| `mp_list_item`  | item … of …          | อันที่ … ของ …         |
+| `mp_list_count` | how many in …        | มีกี่อันใน …            |
+| `mp_list_take`  | take out the … of …  | หยิบ … ออกจาก …      |
+|                 | first                | อันแรก               |
+|                 | last                 | อันสุดท้าย             |
+| `mp_list_set`   | set item … of … to … | ตั้งอันที่ … ของ … เป็น … |
+| `mp_list_clear` | clear …              | ล้าง …               |
 
 ## Advanced: the detailed blocks
 

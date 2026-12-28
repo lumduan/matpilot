@@ -119,6 +119,12 @@ def ports(page):
 def fresh(page, robots=None, tabs=None, meta=None, locale="en", thai_blocks=False):
     """Opens /blocks with only what is given kept in this browser (`thai_blocks`: the blocks shown
     in Thai, the "แปลเป็นไทย" choice)."""
+    # The page asks before it is left while a program runs on the hub (useHubRunner's beforeunload),
+    # and nobody answers that question here: stop the program of the step before first.
+    stop = dp.by_text("button", "Stop")
+    if page.eval(f"!!{stop}"):
+        page.click(stop)
+        page.until(f"!{stop}", timeout=20)
     # A page of the site without the block editor: on /blocks the program left by the step before
     # could be saved again after the clear below, and open instead of `tabs`.
     page.go(f"{BASE}/docs")

@@ -8,49 +8,46 @@ import type { Level } from '@/lib/learn/level';
 import { makerHref } from '@/lib/learn/own-level';
 import { canRemix, remixOf } from '@/lib/learn/own-remix';
 import { MAX_OWN_LEVELS } from '@/lib/learn/own-store';
-import {
-  findLevel,
-  nextInPlace,
-  placeNumber,
-  placeOf,
-  projectHref,
-  type Place,
-} from '@/lib/learn/projects';
+import { nextInPlace, placeNumber, placeOf, projectHref, type Place } from '@/lib/learn/cards';
 import { LevelPlayer, type PlaceLink } from './LevelPlayer';
+import { RacePlayer } from './RacePlayer';
 import { ProjectVideoBox } from './VideoLink';
 import { useWords } from '@/hooks/useLocale';
 import type { WordKey } from '@/lib/i18n/words';
 import { useLevelTexts, useProjectTexts } from '@/hooks/useLevelTexts';
-import { shownLevel, shownProject } from '@/lib/learn/texts';
+import { shownProject, shownTitle } from '@/lib/learn/texts';
 
 /**
  * A level of the course (ADR 0022) or of a project (ADR 0033): its unit or project, its number,
- * and the next level after a pass. A project's last level leads back to its page.
+ * and the next level after a pass. A project's last level leads back to its page. The level comes
+ * from the page that is built, so a page carries its own level and not all of them (../../lib/learn/cards.ts).
  */
-export function LevelPage({ id }: { id: string }) {
+export function LevelPage({ level }: { level: Level }) {
   const words = useWords();
   const levelTexts = useLevelTexts();
   const projectTexts = useProjectTexts();
-  const level = findLevel(id)!;
   const place = placeOf(level)!;
   const next = nextInPlace(level);
   const nextLink = next && {
     href: `/learn/${next.id}`,
     label: words('level.next', {
       n: placeNumber(next) ?? '',
-      title: shownLevel(next, levelTexts).title,
+      title: shownTitle(next, levelTexts),
     }),
   };
   const where = lineOf(place, words, projectTexts);
+  const at = {
+    line: where.line,
+    number: placeNumber(level),
+    next: nextLink ?? where.last,
+    back: where.back,
+  };
+  // A race has a player of its own: no robot, no blocks (ADR 0040).
+  if (level.kind === 'race') return <RacePlayer level={level} place={at} />;
   return (
     <LevelPlayer
       level={level}
-      place={{
-        line: where.line,
-        number: placeNumber(level),
-        next: nextLink ?? where.last,
-        back: where.back,
-      }}
+      place={at}
       footer={
         place.kind === 'project' ? (
           // The project's video, for grown-ups (ADR 0034 D4); a trial has none.

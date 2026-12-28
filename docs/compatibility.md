@@ -54,6 +54,42 @@ On Windows, Chrome's Web Bluetooth needs Windows 10 version 1703 (Creators Updat
 
 [impl-status]: https://github.com/WebBluetoothCG/web-bluetooth/blob/main/implementation-status.md
 
+## How old a browser may be
+
+Learning, the simulation, the Robots and Mats pages and the Docs need no Bluetooth, so they are for
+any browser: a school's tablet, an old iPad. The site is built for the browsers in `package.json`'s
+`browserslist`: **Safari 15.4, Chrome and Edge 98, Firefox 114, or newer** (the first two of 2022,
+Firefox of 2023: [before 114](https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Releases/114)
+it had no module workers, and a program runs in one). Firefox 115 is
+[the last one for Windows 7 and 8](https://support.mozilla.org/kb/firefox-users-windows-7-8-and-81-moving-extended-support).
+A browser in which the pages cannot start (Firefox before 94, the others before the versions
+above) says so at the bottom of the page (`src/lib/compat/too-old.ts`, `public/too-old.js`), and `scripts/verify-export.mjs` (check 11) fails the build when a script holds
+something the oldest of them cannot read. What a browser reads but does not have is not found by
+any check but trying it: `src/lib/mats/older-browsers.ts` and `src/lib/blocks/older-browsers.ts`
+stand in for two such things. In the styles, `dvh` has a `vh` before it (Chrome before 108), and
+`:has()` (Firefox before 121, Chrome before 105) only makes something nicer: nothing a page needs
+may rest on it.
+
+Tried on 2026-12-28 with the browsers' own engines, headless on Linux, on the built site: the home
+page, the Learn map, level 1-1 (its blocks, the robot in 3D, Run, its Python), the Blocks page, the
+example robot and the example mat (a PDF), a program run on it, the robot's LEGO model, the Docs'
+search and the Python editor.
+
+| Engine                | Before this date                                                 | Since                    |
+| --------------------- | ---------------------------------------------------------------- | ------------------------ |
+| Safari 15.4 (WebKit)  | the pages' words only; nothing started                           | everything but the 3D \* |
+| Safari 17.4 (WebKit)  | no PDF mat, the example mat neither                              | everything               |
+| Safari 18.4 (WebKit)  | no PDF mat, the example mat neither                              | everything               |
+| Chrome 102 (Chromium) | no PDF mat, the example mat neither                              | everything               |
+| Chrome 113            | no PDF mat, the example mat neither                              | everything               |
+| Chrome 138            | no PDF mat, the example mat neither                              | everything               |
+| Firefox 115           | no Learn level opened, blocks lay on one another, and no PDF mat | everything but the 3D \* |
+
+\* These two engines have no 3D graphics on a server (WebGL). The level says so and still runs; an
+iPad with iPadOS 15 and a computer with Firefox 115 have them.
+
+These are the engines on a server, not the devices: no old iPad or phone has been tried yet.
+
 ## What the compatibility check tests
 
 | Check                        | Required | Passes when                                                                          |
@@ -1468,16 +1504,17 @@ built: project 3's levels", 2026-12-20). **They are open: nothing of project 3 h
 robot yet.** They build on checks 40 to 42 (the gyro's heading, a line crossed at speed, "drive
 to"), which test the navigator itself; these test the project's levels as P3-5 has a child run
 them. They need one SPIKE Prime hub on Pybricks v4.1.3, the claw robot as it is (colour sensors D,
-left, and C, right, looking down: ADR 0022 D5 as amended on 2026-12-23), black tape about 20 mm wide, and a straight way about 2.5 metres long on a
+left, and C, right, looking down: ADR 0022 D5 as amended on 2026-12-23), black tape about 20 mm wide, and a straight way about 1.5 metres long on a
 light floor or white card. Note the browser, the OS and the floor.
 
-70. **The error over 2 metres.** P3-5's set-up: the robot's wheels at a start mark, a strip of tape
-    across the way 1650 mm ahead (x 1800), a paper square 2000 mm ahead (x 2150). P3-3's program
-    through **On the real robot**, with "a line at x = 1800 mm" dragged out: how far from the
+70. **The error over 1 metre.** P3-5's set-up: the robot's wheels at a start mark, a strip of tape
+    across the way 650 mm ahead (x 800), a paper square 1000 mm ahead (x 1150). P3-3's program
+    through **On the real robot**, its 1800 and 2150 changed to 800 and 1150, with "a line at
+    x = 800 mm" dragged out: how far from the
     paper square does the middle of the robot stop, in mm, and which way? Three runs: is the error
     about the same each time (a robot's own a), and is it within the 2 to 3 cm per metre the
     screen's robots 2 and 3 have, or less, as the typical 1 cm per metre would be?
-71. **The landmark.** The same with the line block in: is there an `@nav fix x 1800 …` line in the
+71. **The landmark.** The same with the line block in: is there an `@nav fix x 800 …` line in the
     Monitor for each colour sensor, by about the error check 70 found? Does the robot now stop
     within 30 mm of the paper square (the screen's charging spot), three runs out of three? Put the
     robot down 30 mm behind its mark too: does the line still put it right?
@@ -1554,6 +1591,17 @@ stands with its wheels off the table, connected over Bluetooth.
 82. **Going to another page.** On the Blocks page, run a program that drives for a long time, and
     press **Mats** in the top bar while it drives: does the robot stop at once? Again, just after
     pressing Run. Then go back to Blocks and connect again: does the link hold, and does Run work?
+    Added 2026-12-24 (the amendment "closing the tab"): run it again and close the tab while it
+    drives. Does the browser ask whether to leave, and has the robot stopped before you answer?
+    Again on a phone or tablet: does the browser ask there?
+
+Notes (2026-12-24; the maintainer, in conversation; the browser, the OS and whether the page was
+matpilot.org or the dev site not stated): **check 32: works** ("ใช้ได้"). Checks 81 and 82: the
+files made for them could not be used, so they made a program of their own: after changing page the
+wheels still turned, and after closing the browser the robot still drove. In headless Chromium with
+a fake hub, on the same day: matpilot.org, which did not have the amendment of 2026-12-22 yet, drove
+on in both cases; the dev site stopped at the change of page and drove on when the tab closed, which
+the amendment of 2026-12-24 mends. **Both checks stay open** until tried again on the dev site.
 
 ### Check 83: a block of your own in a place cut short (milestone 4)
 
@@ -1568,6 +1616,11 @@ forever: wait 0.1 seconds”; under it “print cut” and “wait 5 seconds”.
     same? Then, with a motor on E: “start moving forward” above “at the same time”, and in “go”
     “motor E start clockwise” in place of “start moving”: does motor E stop at the cut while the
     wheels go on until the program ends?
+
+**One file for 82 and 83** (the maintainer's ask of 2026-12-24): the program `robot-stop-test.json`,
+sent to them, runs check 83's three cases by itself, measures whether the wheels (then motor E)
+still turn after the cut and says so in the Monitor, then turns the wheels and beeps once a second
+for a minute, for check 82.
 
 ### Checks 84 to 87: project 6 (milestone 20)
 

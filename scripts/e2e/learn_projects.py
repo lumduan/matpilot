@@ -387,6 +387,37 @@ def open_map(page):
     page.wait(0.5)
 
 
+def fetched_ahead(page):
+    """The levels whose pages were fetched before anyone opened them: each has a file of its own."""
+    return page.eval("""[...new Set(performance.getEntriesByType('resource')
+      .map((e) => (/\\/learn\\/([a-z0-9-]+)\\/__next[.]!.*[.]txt/.exec(e.name) || [])[1]).filter(Boolean))]""")
+
+
+def fetch_part(page):
+    """Scrolling the map to its end fetches no level's page on the way; one that stays in view is fetched."""
+    fresh(page)
+    open_map(page)
+    page.eval("performance.setResourceTimingBufferSize(3000)")
+    page.eval("""(async () => {
+      for (let y = 0; y < document.documentElement.scrollHeight; y += 600) {
+        window.scrollTo(0, y);
+        await new Promise((done) => setTimeout(done, 60));
+      }
+    })()""")
+    page.wait(1.5)
+    ahead = fetched_ahead(page)
+    # What a Start button opens (the course's and each project's), and the window the scroll ends in.
+    check("scrolling the map to its end fetches ahead only the Start buttons' levels and where it stops",
+          0 < len(ahead) < 40 and "functions-3" not in ahead, f"{len(ahead)}: {ahead[:40]}")
+    page.eval(f"{T('learn-bubble-functions-3')}.scrollIntoView({{ block: 'center' }})")
+    try:
+        page.until("performance.getEntriesByType('resource').some((e) => e.name.includes('/learn/functions-3/'))", timeout=8)
+        rested = True
+    except Exception:
+        rested = False
+    check("a level that stays in view is fetched ahead", rested, fetched_ahead(page))
+
+
 def map_part(page):
     fresh(page)
     open_map(page)
@@ -895,6 +926,7 @@ def main():
     try:
         page = dp.open_page(port)
         page.send("Emulation.setDeviceMetricsOverride", {"width": dp.WIDTH, "height": dp.HEIGHT, "deviceScaleFactor": 1, "mobile": False})
+        fetch_part(page)
         map_part(page)
         project_pages(page)
         a_level(page)

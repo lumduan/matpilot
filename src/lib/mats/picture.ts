@@ -4,7 +4,13 @@
  * mat is added, with its worker and decoders served from this site (scripts/vendor-assets.mjs);
  * a PDF's scripts are never run (pdf.js runs none unless asked, and its script engine is not
  * served).
+ *
+ * Its build for older browsers, `legacy/`, here and in the worker: the other one calls what
+ * browsers learned in 2025 and 2026 (`Map.prototype.getOrInsertComputed`, `Math.sumPrecise`), so
+ * no PDF opened on an iPad or a Chrome a year behind (found 2026-12-28 in Chrome 113 and 138 and
+ * Safari 17.4 and 18.4). What that build lacks in turn is in ./older-browsers.ts.
  */
+import { MatError } from './mat';
 import {
   MM_PER_PT,
   pageSize,
@@ -27,7 +33,8 @@ export interface PdfMat {
 
 /** Opens a PDF. Throws when it is not one, or is damaged or locked. */
 export async function openPdf(bytes: ArrayBuffer): Promise<PdfMat> {
-  const pdfjs = await import('pdfjs-dist');
+  await import('./older-browsers');
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
   pdfjs.GlobalWorkerOptions.workerSrc = `${PDFJS}pdf.worker.min.js`;
   const data = new Uint8Array(bytes);
   // One page: its trim box, if the file writes it as plain text, belongs to it.
@@ -94,7 +101,7 @@ export async function openPdf(bytes: ArrayBuffer): Promise<PdfMat> {
 export function canvasToPng(canvas: HTMLCanvasElement): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error('The picture could not be made.'))),
+      (blob) => (blob ? resolve(blob) : reject(new MatError({ key: 'mats.error.picture' }))),
       'image/png',
     );
   });

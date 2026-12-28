@@ -27,6 +27,9 @@ export function useBlockHelp(): void {
       close: words('blockHelp.close'),
       add: words('blockHelp.add'),
       hint: words('blockHelp.hint'),
+      change: words('blockHelp.change'),
+      ok: words('blockHelp.ok'),
+      cancel: words('blockHelp.cancel'),
     };
     if (locale === 'en') {
       setBlockHelpTexts({ ...ENGLISH_HELP, labels });
@@ -39,8 +42,8 @@ export function useBlockHelp(): void {
         const thai: BlockHelpTexts = {
           lang: locale,
           labels,
-          of: (type) => {
-            const found = referenceOf(type);
+          of: (type, which) => {
+            const found = referenceOf(type, which);
             if (!found) return null;
             const entry = EVERY_BLOCK_TH.blocks[found.id];
             return {

@@ -79,8 +79,7 @@ describe('a progress file', () => {
       parseProgressFile('{"format":"matpilot-learn-progress","version":3,"levels":{}}'),
     ).toEqual({
       ok: false,
-      message:
-        'This file was saved by a newer MatPilot. Reload the page to update, then try again.',
+      said: { key: 'learn.progressFile.newer' },
     });
   });
 

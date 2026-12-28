@@ -484,8 +484,13 @@ the follower removed. **Not yet tried on an iPhone** after the change. ➡️ Tr
    stills. `clips.json` points at it; `lessons-2026-12-18` is left as it was.
 6. ➡️ The release `lessons-2026-12-18c` ("The Thai names", below), a pre-release, not "Latest":
    **published 2026-12-18 (night)** with the 90 files: the 18 new Thai clips, and the English
-   clips, captions and stills of `lessons-2026-12-18b` copied unchanged. `clips.json` points at it;
+   clips, captions and stills of `lessons-2026-12-18b` copied unchanged. `clips.json` pointed at it until 7.;
    `lessons-2026-12-18` and `lessons-2026-12-18b` are left as they were.
+7. ➡️ The release `lessons-2026-12-24`, a pre-release, not "Latest": **published 2026-12-24** with the
+   90 files, 23 of them new: units 0, 3, 4, 9, 10, 13, 14 and 16 show and say the left colour sensor
+   on D and the right one on C, as the course has them since #337, and units 1, 13 and 14 have a
+   Thai line said again more clearly. The maintainer watched them and approved them that day. The
+   stills and the map's pictures name no port and stay. `clips.json` points at it.
 
 ### As built (2026-12-18)
 

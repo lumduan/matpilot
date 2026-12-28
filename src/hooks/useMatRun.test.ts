@@ -150,7 +150,7 @@ describe('Stop, for a run on the mat', () => {
 
     await press();
     await act(async () => sim.runs[1]!.fail(new Error('No engine.')));
-    expect(run.state).toEqual({ kind: 'error', message: 'No engine.' });
+    expect(run.state).toEqual({ kind: 'error', said: 'No engine.' });
     expect(run.settling).toBe(true);
   });
 

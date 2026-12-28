@@ -66,7 +66,7 @@ const SPACING = `${Math.round(LINE_WIDTH_DEFAULT_MM * 1.5)} ถึง ${Math.rou
 /**
  * Lines and walls (/docs/lines-and-walls) in Thai (ADR 0029). The Mats page's tabs and buttons are
  * named as the page shows them in Thai; the blocks as the blocks read, in English or, once
- * translated, in Thai (../BlockQuotes.tsx); the path list's “✓ resets” keeps its English words.
+ * translated, in Thai (../BlockQuotes.tsx); the path list's “✓ resets” is “✓ รีเซ็ต”, as the Path tab says it.
  */
 export default function LinesAndWallsDocsTh() {
   return (
@@ -87,7 +87,7 @@ export default function LinesAndWallsDocsTh() {
         </p>
         <p>
           ในแท็บ <strong>เส้นทาง</strong> กลุ่มสุดท้ายบนแถบมีท่าสี่แบบที่ทำแบบนี้ แต่ละแบบจะบอกว่า
-          <strong>รีเซ็ต</strong> (resets) อะไร: คือสิ่งที่หุ่นรู้อีกครั้งหลังจากนั้น
+          <strong>รีเซ็ต</strong>อะไร: คือสิ่งที่หุ่นรู้อีกครั้งหลังจากนั้น
         </p>
         <ul className="doc-notes">
           <li>
@@ -240,7 +240,7 @@ export default function LinesAndWallsDocsTh() {
             ไม่ใช่จากที่ไหนก็ไม่รู้ที่หุ่นอาจเบี่ยงไป
           </li>
           <li>
-            <strong>✓ resets</strong> บอกว่าหาอะไรเจอ: ตำแหน่งของหุ่นตามแนวที่หุ่นวิ่ง
+            <strong>✓ รีเซ็ต</strong> บอกว่าหาอะไรเจอ: ตำแหน่งของหุ่นตามแนวที่หุ่นวิ่ง
           </li>
           <li>
             ข้อความสีส้มจะบอกว่าอาจเกิดปัญหาอะไร: ไม่เจอเส้นภายใน {LINE_SEARCH_DEFAULT_MM} มม. เจอขอบสนามก่อน
@@ -356,7 +356,7 @@ export default function LinesAndWallsDocsTh() {
             และเลือกว่าเซนเซอร์ตัวไหนอยู่ทางซ้ายของหุ่น ตัวไหนอยู่ทางขวา ถ้าสลับข้างกัน ข้อความสีส้มจะบอกให้สลับ
           </li>
           <li>
-            <strong>✓ resets</strong>: ตั้งฉากกับเส้น เซนเซอร์ทั้งสองอยู่บนขอบเส้น ทุกท่าหลังจากนั้นเริ่มจากตรงนั้น
+            <strong>✓ รีเซ็ต</strong>: ตั้งฉากกับเส้น เซนเซอร์ทั้งสองอยู่บนขอบเส้น ทุกท่าหลังจากนั้นเริ่มจากตรงนั้น
           </li>
           <li>
             หุ่นจะจบได้ตั้งฉากแค่ไหน ขึ้นอยู่กับว่าเซนเซอร์สองตัวห่างกันเท่าไร แต่ละตัวหาขอบเส้นได้คลาดไม่เกินประมาณ 1 มม.
@@ -416,7 +416,7 @@ export default function LinesAndWallsDocsTh() {
             <strong>− 0.5 วินาที</strong> และ <strong>+ 0.5 วินาที</strong> เปลี่ยนเวลาที่ดัน
           </li>
           <li>
-            <strong>✓ resets</strong>: ทิศที่หุ่นหัน และระยะห่างจากกำแพงนั้น แต่ไม่รวมตำแหน่งตามแนวกำแพง:
+            <strong>✓ รีเซ็ต</strong>: ทิศที่หุ่นหัน และระยะห่างจากกำแพงนั้น แต่ไม่รวมตำแหน่งตามแนวกำแพง:
             ตำแหน่งนั้นต้องหาด้วยเส้น หรือกำแพงที่สองที่ตั้งฉากกัน
           </li>
           <li>
@@ -477,7 +477,7 @@ export default function LinesAndWallsDocsTh() {
           </li>
           <li>
             ถ้าการรันสมมุติหลังจุดรีเซ็ตใดจบห่างกันมากกว่าก่อนถึงจุดนั้น แปลว่าท่านั้นหาตำแหน่งได้ไม่แน่นอน
-            และจะมีข้อความสีส้มบอกแทน ✓ resets
+            และจะมีข้อความสีส้มบอกแทน ✓ รีเซ็ต
           </li>
           <li>
             การรีเซ็ตเองก็ไม่สมบูรณ์แบบ จนกว่าจะวัดบนสนามจริง MatPilot จะนับว่าเจอเส้นได้คลาดไม่เกิน 2 มม.

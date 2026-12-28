@@ -29,6 +29,13 @@ describe('what a run’s check says, in each language (ADR 0029 step 2b)', () =>
     expect(say({ key: 'check.touched', values: { at: { ms: 2840 } } }, THAI)).toContain('2.8 วินาที');
   });
 
+  it('puts a space between a name that ends in a number and the Thai word after it', () => {
+    const passed = (label: string): Said => ({ key: 'check.passed', values: { zone: { label } } });
+    const thai: Namer = { ...THAI, label: (name) => (name === 'flag 1' ? 'ธง 1' : 'บ้านสีแดง') };
+    expect(say(passed('flag 1'), thai)).toBe('หุ่นผ่านธง 1 แล้ว');
+    expect(say(passed('Red house'), thai)).toBe('หุ่นผ่านบ้านสีแดงแล้ว');
+  });
+
   it('names the robot in a team, and the version of the mat', () => {
     const robotB: Said = { ...stopped, who: 'B' };
     expect(say(robotB)).toBe('Robot B stopped 12 cm from the Yellow house.');

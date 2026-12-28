@@ -7,7 +7,9 @@ moment at which STOP used to be refused and the robot drove on:
 
 - on the Blocks page, Mats is pressed in the top bar: another page of the site, without loading it
   again;
-- on the Robots page, the calibration dialog is closed with Escape while its program starts.
+- on the Robots page, the calibration dialog is closed with Escape while its program starts;
+- on the Blocks page, the tab is loaded again while the program runs (amendment of 2026-12-24): the
+  browser asks, and the robot is stopped whichever answer is given. With nothing running, no question.
 
 Usage: hub_leave_page.py http://127.0.0.1:3399   (CHROME names the browser)
 """
@@ -105,6 +107,62 @@ def closed_dialog(page):
     judge(page, "The calibration dialog closed")
 
 
+def try_to_leave(page, stay):
+    """Loads the page again, as closing it would end it; returns whether the browser asked. The page
+    stands still while it asks, so what the hub got is read after "stay"."""
+    page.send("Page.enable")
+    page.next_id += 1
+    page.ws.send(json.dumps({"id": page.next_id, "method": "Page.navigate", "params": {"url": BASE + "/docs"}}))
+    asked = False
+    page.ws.settimeout(4)
+    try:
+        while True:
+            message = json.loads(page.ws.recv())
+            if message.get("method") == "Page.javascriptDialogOpening":
+                asked = message["params"]["type"] == "beforeunload"
+                break
+            if message.get("method") == "Page.loadEventFired":
+                break
+    except Exception:  # noqa: BLE001 — nothing came: no question
+        pass
+    finally:
+        page.ws.settimeout(60)
+    if asked:
+        page.send("Page.handleJavaScriptDialog", {"accept": not stay})
+    return asked
+
+
+def closing_tab(page):
+    prepare(page, "/blocks")
+    page.until(f"{dp.by_testid('blocks-workspace')}?.dataset.status === 'ready'", timeout=60)
+    connect(page)
+    run = dp.by_testid("run")
+    # Off while a program just ended is `aria-disabled` (src/lib/ble/run-guard.ts).
+    ready = f"!!{run} && !{run}.disabled && {run}.getAttribute('aria-disabled') !== 'true'"
+    page.until(ready, timeout=60)
+    monitor = dp.by_testid("toggle-monitor")
+    if page.eval(f"{monitor}.getAttribute('aria-pressed') !== 'true'"):
+        page.click(monitor)
+    page.eval("window.__fakeHub.startAnswerMs = 0")
+    page.click(run)
+    page.until(f"{STARTS} === 1 && window.__fakeHub.running", timeout=30)
+    page.wait(0.5)
+    check("Closing while a program runs: the browser asks", try_to_leave(page, stay=True))
+    page.wait(1.0)
+    state = page.eval("(({ running, refused, mark }) => ({ running, refused, mark }))(window.__fakeHub ?? {})")
+    check("Stay: the robot is stopped", state.get("running") is False and page.eval(LAST) == 0, json.dumps(state))
+    check("Stay: the same page, still connected", state.get("mark") == "the same page" and page.eval("window.__fakeHub.linked()"), json.dumps(state))
+    check("Stay: the log says why", page.eval("document.body.textContent.includes('about to close')"))
+    page.until(ready, timeout=10)
+    page.click(run)
+    page.until(f"{STARTS} === 2 && window.__fakeHub.running", timeout=30)
+    check("Run works again", True)
+    page.click("document.querySelector('.button-stop')")
+    page.until("!window.__fakeHub.running", timeout=10)
+    page.wait(0.5)
+    check("Nothing runs: the browser does not ask", not try_to_leave(page, stay=False))
+
+
 def main():
     chrome = os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome")
     port = int(os.environ.get("E2E_PORT", "9392"))
@@ -117,7 +175,7 @@ def main():
         page = dp.open_page(port)
         with open(os.path.join(HERE, "fake_debug_hub.js"), encoding="utf-8") as handle:
             page.send("Page.addScriptToEvaluateOnNewDocument", {"source": handle.read()})
-        for step in (another_page, closed_dialog):
+        for step in (another_page, closed_dialog, closing_tab):
             try:
                 step(page)
             except Exception as error:  # noqa: BLE001 — a step that cannot go on fails, the other still runs
