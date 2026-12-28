@@ -171,13 +171,22 @@ def ready(page):
     page.wait(1)
 
 
-def run(page, wait=True):
-    """Presses Run and goes to the end of the playback; the result's words and outcome."""
-    press(page, "learn-run")
-    page.until(f"!!{T('learn-skip')}", timeout=120)
-    if not wait:
-        return None
-    press(page, "learn-skip")
+def run(page):
+    """Presses Run and goes to the end of the playback; the result's words and outcome. The page
+    itself presses the button to the end: on a slow machine a short drive is over between this
+    script's seeing the button and pressing it."""
+    page.eval(f"""(() => {{
+        window.__drove = false;
+        const look = () => {{
+          const skip = {T('learn-skip')};
+          if (!skip) return requestAnimationFrame(look);
+          window.__drove = true;
+          skip.click();
+        }};
+        {T('learn-run')}.click();
+        look();
+    }})()""")
+    page.until("window.__drove", timeout=120)
     page.until(f"!!{T('learn-result')}", timeout=60)
     page.wait(0.5)
     return {"result": attr(page, "learn-result", "data-result"), "text": text(page, "learn-result")}
@@ -527,6 +536,9 @@ def other_ways(page):
     check("not sure: let us look together", "together" in keys(page), keys(page))
     press(page, "coach-differ")
     check("I see it differently: the child decides, and it is over", keys(page)[-2:] == ["differ", "free"] and stage(page) == "over", keys(page))
+    # The last try's worker goes a moment after the words change.
+    page.eval("""(async () => { const began = performance.now();
+      while (window.__alive && performance.now() - began < 5000) await new Promise((go) => setTimeout(go, 50)); })()""")
     check("the search used one worker a try, and left none", page.eval("window.__alive") == 0 and page.eval("window.__made") > before["made"],
           page.eval("[window.__made, window.__alive]"))
     press(page, "coach-expects-no")
