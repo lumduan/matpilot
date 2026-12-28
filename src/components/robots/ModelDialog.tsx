@@ -42,6 +42,7 @@ import {
 } from '@/lib/robots/profile';
 import type { ResultRow } from '@/lib/robots/hub-ports';
 import { robotMotion } from '@/lib/robots/motion';
+import { widthWithWheels } from '@/lib/robots/shape';
 import { BalanceNote, draftOf, loadOf, type LoadDraft } from './BalanceNote';
 import { HubPortsPanel, rowNotes, type HubPortsUse } from './HubPortsPanel';
 import { ModelDrawing } from './ModelDrawing';
@@ -269,6 +270,7 @@ export function ModelDialog({
       : found;
   }, [file, boxes, turned]);
   const found: ModelRobot | null = result?.ok ? result.robot : null;
+  const overWheels = found ? widthWithWheels(found.body.widthMm, found.wheels) : 0;
   // MatPilot's own claw robot starts with the ports of its building guide and of every level.
   const start = useMemo(
     () =>
@@ -543,12 +545,16 @@ export function ModelDialog({
                 </li>
                 <li>
                   <strong>{words('model.body')}</strong>{' '}
-                  {words('model.bodyText', {
-                    w: found.body.widthMm,
-                    l: found.body.lengthMm,
-                    h: found.body.heightMm,
-                    a: found.body.axleFromBackMm,
-                  })}
+                  {words(
+                    overWheels > found.body.widthMm ? 'model.bodyWheelsText' : 'model.bodyText',
+                    {
+                      w: found.body.widthMm,
+                      over: overWheels,
+                      l: found.body.lengthMm,
+                      h: found.body.heightMm,
+                      a: found.body.axleFromBackMm,
+                    },
+                  )}
                 </li>
                 <li data-testid="model-weight">
                   <strong>{words('model.weight')}</strong>{' '}
