@@ -1119,6 +1119,8 @@ own run, names the idea and gives another example, and never gives the answer. T
 built, and on dev on their yes of 2026-12-28 (PR #359); 26b is next.
 
 - [x] 26a: the helper in unit 1, with the test that it never gives the answer
+- [x] What the child found goes along to "Ask your own AI" in their own voice, and the helper's
+      buttons have colours (the maintainer's ask of 2026-12-28, after trying 26a)
 - [ ] 26b: every other level with nothing to push
 - [ ] 26c: levels with objects, once a try is faster
 - [ ] 26d: levels children make

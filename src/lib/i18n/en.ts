@@ -2898,6 +2898,8 @@ export const EN = {
   'askAi.thinkSample.life': 'For example: the doors at the shop …',
   'askAi.thinkSample.place': 'For example: I think it is like …',
   'askAi.thinkHint': 'In your own words. You can leave it empty: then the AI asks you first.',
+  'askAi.thinkTold':
+    'The thinking helper wrote this from what you pressed. Is it what you mean? Change it until it is.',
   'askAi.text': 'The text to copy',
   'askAi.textHint': 'This is everything you will paste.',
   'askAi.textNames':
@@ -3719,6 +3721,38 @@ export const EN = {
   'coach.answer.more': 'Help me think a bit more',
   'coach.answer.differ': 'I see it differently',
   'coach.answer.got': 'I know. Let me change it',
+  // What the child found, in the child's own voice, for the text to take to their own AI
+  // (src/lib/learn/coach/tell.ts). It goes into the box for their own thinking, to change.
+  'coach.toAi': 'Take this to my own AI',
+  'coach.toAi.off': 'Answer the first question. Then there is something to tell.',
+  'coach.tell.mine': 'I think the robot stops doing what I had in mind from block {n} ({block}).',
+  'coach.tell.unsure':
+    'I am not sure from which block the robot does something else than I had in mind.',
+  'coach.tell.looked': 'Then I looked at the robot at block {n} ({block}).',
+  'coach.tell.before': 'Just before that block, the next place to reach was {where}.',
+  'coach.tell.after': 'Just after that block, the next place to reach was {where}.',
+  'coach.tell.where.ahead': 'in front of the robot',
+  'coach.tell.where.left': 'on the robot’s left',
+  'coach.tell.where.right': 'on the robot’s right',
+  'coach.tell.where.behind': 'behind the robot',
+  'coach.tell.where.here': 'right where the robot was',
+  'coach.tell.short': 'After that block, the robot had not reached the next place yet.',
+  'coach.tell.level': 'After that block, the robot was just at the next place.',
+  'coach.tell.past': 'After that block, the robot had gone past the next place.',
+  'coach.tell.heard': 'The page’s helper asked me to think about {idea}.',
+  'coach.tell.idea.turn': 'the robot’s own left and right',
+  'coach.tell.idea.angle': 'what the number in a turn block says',
+  'coach.tell.idea.direction': 'which way the robot’s nose points',
+  'coach.tell.idea.distance': 'where a distance is counted from',
+  'coach.tell.idea.order': 'the order of the blocks',
+  'coach.tell.idea.choice': 'the small menu on a block',
+  'coach.tell.idea.extra': 'what each block helps with',
+  'coach.tell.idea.missing': 'whether a step is left out',
+  'coach.tell.lost':
+    'The page’s helper tried one small change at a time and did not find it. There may be more than one thing.',
+  'coach.tell.differ': 'I see it differently from the page’s helper.',
+  'coach.tell.still':
+    'I can see that it is not right, but I cannot put it into words. Please help me to say it.',
   // Before the next run, and after a pass.
   'coach.expect.ask': 'Before you press Run, what do you expect: will it pass this time?',
   'coach.expect.yes': 'Yes, it will',

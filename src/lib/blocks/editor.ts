@@ -279,6 +279,8 @@ export interface EditorHandle {
   blockWords(blockId: string): string | null;
   /** The same without the blocks inside it ("repeat 4 times do"), or null when it is not there. */
   blockLine(blockId: string): string | null;
+  /** The colour of a block, `#rrggbb`, or null when it is not there. */
+  blockColour(blockId: string): string | null;
   /** A block's type, or null when it is not there. */
   blockType(blockId: string): string | null;
   /** The selected block and its lines of Python, both ways (ADR 0045). */
@@ -1177,6 +1179,13 @@ export function createEditor(options: EditorOptions): EditorHandle {
       for (const tab of tabs) {
         const block = tab.workspace.getBlockById(blockId);
         if (block) return blockLine(block);
+      }
+      return null;
+    },
+    blockColour(blockId) {
+      for (const tab of tabs) {
+        const block = tab.workspace.getBlockById(blockId);
+        if (block) return block.getColour();
       }
       return null;
     },

@@ -17,6 +17,12 @@ src/components/learn/ThinkingHelper.tsx), on the built site, in headless Chromiu
   when it is closed; what it says is in a live region; an answer is told apart by words;
 - no line has a number or a block that passes the level; nothing scrolls sideways; everything to
   press is 44 px high;
+- each block's answer has the block's own colour, and every other thing to press one of its own, with
+  a picture; no answer about the mat is green or red; the words read at 4.5:1 on all of them;
+- "Take this to my own AI" is in every step, greyed with its reason before the first answer; then it
+  opens Ask your own AI on what went wrong, with what the child found in the box for their own
+  thinking, to change; it is there from the Ask button too, after the helper is closed, and goes
+  with the run it was about; what the child typed stays;
 - before the next run it asks what the child expects, beside Run, never holding Run back, and says
   afterwards whether it was so; after the pass it asks why it works, keeps the words through a
   reload, and shows them again on another day;
@@ -30,6 +36,7 @@ src/components/learn/ThinkingHelper.tsx), on the built site, in headless Chromiu
 
 Usage: learn_coach.py http://127.0.0.1:3399   (CHROME names the browser; E2E_PORT, E2E_SHOTS)
 """
+import colorsys
 import json
 import os
 import re
@@ -54,10 +61,12 @@ results = []
 
 # Words of the page to look for, in each language (src/lib/i18n/en.ts, th.ts, "coach.*").
 SAYS = {
-    "en": {"ask": "Help me think", "honest": ["on this device", "send nothing", "rules that people wrote", "I can be wrong"],
+    "en": {"soon": "Answer the first question", "told": ["from block 2 (", "at block 1 (", "on the robot’s left", "think about the robot’s own left and right", "cannot put it into words"], "check": "from what you pressed",
+           "ask": "Help me think", "honest": ["on this device", "send nothing", "rules that people wrote", "I can be wrong"],
            "press": "Press Run first", "playing": "still driving", "first": "from which block",
            "idea": "left and right belong to the robot", "right": "That is what you expected", "why": "why did it work"},
-    "th": {"ask": "ช่วยคิดหน่อย", "honest": ["อยู่ในเครื่องนี้", "ไม่ส่งอะไรออกไปไหน", "กฎที่คนเขียนไว้", "ฉันผิดได้"],
+    "th": {"soon": "ตอบคำถามแรกก่อน", "told": ["บล็อกที่ 2 (", "บล็อกที่ 1 (", "ทางซ้ายของหุ่น", "ซ้ายกับขวาของหุ่น", "พูดออกมาเป็นคำไม่ถูก"], "check": "จากที่คุณกด",
+           "ask": "ช่วยคิดหน่อย", "honest": ["อยู่ในเครื่องนี้", "ไม่ส่งอะไรออกไปไหน", "กฎที่คนเขียนไว้", "ฉันผิดได้"],
            "press": "กด Run ก่อน", "playing": "หุ่นยังวิ่งไม่จบ", "first": "ตั้งแต่บล็อกไหน",
            "idea": "ซ้ายกับขวาเป็นของหุ่น", "right": "เป็นอย่างที่คุณคิดไว้", "why": "ทำไมถึงได้ผล"},
 }
@@ -262,6 +271,62 @@ def everywhere(page, name):
     check(f"{name}: everything to press is 44 px high", not small(page), small(page))
 
 
+# The colours of what can be pressed in the conversation: [data-testid, background, border, words].
+COLOURS = """[...document.querySelectorAll('.coach-talk .coach-choice')].map((e) => {
+  const s = getComputedStyle(e); return [e.dataset.testid, s.backgroundColor, s.borderTopColor, s.color, !!e.querySelector('svg')]; })"""
+
+
+def rgb(colour):
+    return [float(n) for n in re.findall(r"[\d.]+", colour)[:3]]
+
+
+def contrast(a, b):
+    light = lambda c: sum(k * (v / 3294.6 if v <= 10.31 else ((v / 255 + 0.055) / 1.055) ** 2.4) for k, v in zip((0.2126, 0.7152, 0.0722), rgb(c)))
+    low, high = sorted((light(a), light(b)))
+    return (high + 0.05) / (low + 0.05)
+
+
+def coloured(page, name, block=False):
+    """Everything to press here has a colour of its own, on which its words read."""
+    found = [each for each in page.eval(COLOURS) if each[0] != "coach-done"]
+    pale = [(each[0], round(contrast(each[1], each[3]), 2)) for each in found if contrast(each[1], each[3]) < 4.5]
+    check(f"{name}: the words read at 4.5:1 on every colour", found and not pale, pale)
+    looks = [each for each in found if each[0].startswith("coach-look-")]
+    check(f"{name}: each answer about the mat has its own colour and picture", len({each[2] for each in looks}) == len(looks) and all(each[4] for each in looks), looks)
+    def red_or_green(colour):
+        hue, _, much = colorsys.rgb_to_hls(*(part / 255 for part in rgb(colour)))
+        return much > 0.25 and (hue * 360 < 18 or hue * 360 > 342 or 80 < hue * 360 < 165)
+
+    check(f"{name}: none of them is green or red", not [each for each in looks if red_or_green(each[2])], looks)
+    if block:
+        mine = page.eval("document.querySelector('.blocklyDraggable[data-id=\"b1\"] > .blocklyPath')?.getAttribute('fill') ?? ''")
+        shown = [each[1] for each in found if each[0] == "coach-block"]
+        check(f"{name}: a block's answer has the block's own colour", mine and rgb(shown[0]) == [int(mine[n:n + 2], 16) for n in (1, 3, 5)], (mine, shown))
+
+
+def close_ask(page):
+    key(page, "Escape")
+    page.until(f"!{T('ask-ai')}", timeout=10)
+
+
+def take_to_ai(page, name, says):
+    """What the child found, in the box for their own thinking of Ask your own AI."""
+    page.eval(f"{T('coach-to-ai')}.focus()")
+    key(page, "Enter")
+    page.until(f"!!{T('ask-ai')} && !{T('ask-ai-copy')}.disabled", timeout=60)
+    page.wait(0.3)
+    box = page.eval(f"{T('ask-ai-think')}.value")
+    check(f"{name}: it opens Ask your own AI on what went wrong", page.eval(f"{T('ask-ai-kind-wrong')}.checked"))
+    check(f"{name}: what the child found is in the box for their own thinking", all(each in box for each in says["told"]), box)
+    check(f"{name}: and says that the helper wrote it, to change", says["check"] in text(page, "ask-ai-think-hint"), text(page, "ask-ai-think-hint"))
+    check(f"{name}: the whole text ends with it", page.eval(f"{T('ask-ai-text')}.value").rstrip().endswith(box), page.eval(f"{T('ask-ai-text')}.value")[-300:])
+    check(f"{name}: no found value in it", "45" not in re.sub(r"\([^)]*\)", "", box), box)
+    check(f"{name}: the box shows all of it", page.eval(f"{T('ask-ai-think')}.scrollHeight <= {T('ask-ai-think')}.clientHeight + 60"))
+    shot(page, f"{name.replace(' ', '-').replace(',', '')}-in-the-dialog")
+    close_ask(page)
+    check(f"{name}: closed, the focus is back on its button", focused(page) == "coach-to-ai", focused(page))
+
+
 def before_a_run(page, name, says):
     check(f"{name}: the button is there before a run, greyed, with why as its tooltip",
           says["ask"] in text(page, "coach-ask") and attr(page, "coach-ask", "aria-disabled") == "true"
@@ -304,6 +369,13 @@ def conversation(page, locale, width, theme):
           page.eval(f"document.querySelectorAll('[data-testid=coach-block]').length") == 2 and there(page, "coach-unsure"))
     check(f"{name}: 1. the focus is on the first answer, and the words are in a live region",
           focused(page) == "coach-block" and attr(page, "coach-lines", "aria-live") == "polite", focused(page))
+    coloured(page, f"{name}, step 1", block=True)
+    check(f"{name}: 1. taking it to their own AI is there, greyed, with why",
+          attr(page, "coach-to-ai", "aria-disabled") == "true" and says["soon"] in attr(page, "coach-to-ai", "title"))
+    page.eval(f"{T('coach-to-ai')}.click()")
+    page.wait(0.2)
+    check(f"{name}: 1. pressed, it says why in words, and opens nothing", says["soon"] in text(page, "coach-to-ai-off") and not there(page, "ask-ai"))
+    page.eval(f"{T('coach-block')}.focus()")
     everywhere(page, f"{name}, step 1")
     shot(page, f"{pic}-1-asks")
     key(page, "Tab")
@@ -327,6 +399,7 @@ def conversation(page, locale, width, theme):
         newest = page.rect("document.querySelector('.coach-line-helper:nth-last-of-type(1)')")
         check(f"{name}: 2. the question is in view, and the robot above it",
               0 <= newest[1] < 844 and robot_above(page) > 120, (newest, panel, mat))
+    coloured(page, f"{name}, step 2")
     everywhere(page, f"{name}, step 2")
     shot(page, f"{pic}-2-points")
     press(page, "coach-look-right")
@@ -366,6 +439,9 @@ def conversation(page, locale, width, theme):
     check(f"{name}: no line gives the answer away", not gives_away(page), gives_away(page))
     shot(page, f"{pic}-5-example")
 
+    coloured(page, f"{name}, step 4")
+    take_to_ai(page, f"{name}, to their own AI", says)
+
     # What the child expects, beside Run.
     check(f"{name}: what do you expect? is asked beside Run, and Run does not wait for it",
           there(page, "coach-expects-yes") and page.eval(f"!{T('learn-run')}.disabled && {T('learn-run')}.getAttribute('aria-disabled') !== 'true'"))
@@ -401,6 +477,40 @@ def conversation(page, locale, width, theme):
     ready(page)
     check(f"{name}: after a reload they are there to read, folded away, and nothing is asked",
           page.eval(f"{T('coach-why-kept')}?.open === false && {T('coach-why')}?.value === {json.dumps(words)}") and stage(page) == "closed")
+
+
+def after_the_helper(page):
+    """What the helper wrote stays for the run it was about, beside what the child typed."""
+    size(page, 1280)
+    open_level(page, "moves-3", [turn(45), move(570)])
+    run(page)
+    wait = lambda: page.until(f"!!{T('ask-ai')} && !{T('ask-ai-copy')}.disabled", timeout=60)
+    box = lambda: page.eval(f"{T('ask-ai-think')}.value")
+    press(page, "ask-ai-open")
+    wait()
+    page.eval(f"{T('ask-ai-think')}.focus()")
+    page.send("Input.insertText", {"text": "My own words."})
+    close_ask(page)
+    press(page, "coach-ask")
+    press(page, "coach-unsure")
+    page.until(f"{T('coach-talk')}.dataset.stage === 'look'", timeout=60)
+    press(page, "coach-close")
+    press(page, "ask-ai-open")
+    wait()
+    check("the helper closed, Ask your own AI still has what was found, under the child's own words",
+          box().startswith("My own words.\nI am not sure from which block") and "at block 1 (" in box(), box())
+    page.eval(f"{T('ask-ai-think')}.focus(); {T('ask-ai-think')}.setSelectionRange(0, 0)")
+    page.send("Input.insertText", {"text": "First: "})
+    close_ask(page)
+    press(page, "ask-ai-open")
+    wait()
+    check("it is written in once: opening it again changes nothing", box().startswith("First: My own words.\nI am not sure") and box().count("I am not sure") == 1, box())
+    close_ask(page)
+    run(page)
+    press(page, "ask-ai-open")
+    wait()
+    check("after another run it is gone, and the child's own words are not", box() == "First: My own words.", box())
+    close_ask(page)
 
 
 def other_ways(page):
@@ -448,13 +558,27 @@ def other_ways(page):
     press(page, "coach-ask")
     page.until("window.__alive > 0", timeout=20)
     made = page.eval("window.__made")
-    page.eval(f"window.__slow = 0; {T('learn-run')}.click()")
-    page.until(f"!!{T('learn-skip')}", timeout=120)
+    # The page notes what it shows while the robot drives: on a slow machine the drive is over
+    # before this script has asked twice.
+    page.eval(f"""(() => {{
+        window.__driving = null;
+        const look = () => {{
+          if ({T('learn-skip')}) {{
+            const ask = {T('coach-ask')};
+            window.__driving = [ask.getAttribute('aria-disabled'), ask.title];
+          }}
+          requestAnimationFrame(look);
+        }};
+        look();
+        window.__slow = 0;
+        {T('learn-run')}.click();
+    }})()""")
+    page.until("window.__driving?.[0] === 'true'", timeout=120)
     check("Run ends the conversation and the search; the robot drives", stage(page) == "closed" and page.eval("window.__alive") == 0
           and page.eval("window.__made") <= made + 2, (stage(page), made, page.eval("[window.__made, window.__alive]")))
-    check("while the robot drives the button is greyed, with why", attr(page, "coach-ask", "aria-disabled") == "true"
-          and SAYS["en"]["playing"] in attr(page, "coach-ask", "title"), attr(page, "coach-ask", "title"))
-    press(page, "learn-skip")
+    driving = page.eval("window.__driving")
+    check("while the robot drives the button is greyed, with why", driving[0] == "true" and SAYS["en"]["playing"] in driving[1], driving)
+    page.eval(f"{T('learn-skip')}?.click()")
 
     # Nothing one change mends: it says so.
     open_level(page, "moves-10", [turn(90), move(100), turn(20)])
@@ -614,6 +738,7 @@ def main():
         where_it_is(page)
         for locale, width, theme in (("en", 1280, "light"), ("th", 390, "light"), ("en", 390, "dark"), ("th", 1280, "dark")):
             conversation(page, locale, width, theme)
+        after_the_helper(page)
         other_ways(page)
         inside_a_loop(page)
         the_blocks_language(page)
