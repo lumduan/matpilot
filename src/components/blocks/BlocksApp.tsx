@@ -911,7 +911,7 @@ export function BlocksApp() {
             data-testid="debug"
           >
             <Icon name="bug" />
-            {words('debug.button')}
+            <span className="button-text">{words('debug.button')}</span>
           </button>
           <ConnectButton
             connection={connection}

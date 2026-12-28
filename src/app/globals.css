@@ -2007,6 +2007,19 @@ code {
   }
 }
 
+/* On a phone Debug is its icon too: with its word it went to a line of its own, and the blocks
+   lost that much of a small window (2026-12-29). */
+@media (max-width: 640px) {
+  .button-debug .button-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
 /*
  * Undo and redo float over the top right of the blocks, large enough for small fingers. Above
  * Blockly's scrollbars (z-index 20 in Blockly 13): the workspace's runs down its right edge, 15 px
