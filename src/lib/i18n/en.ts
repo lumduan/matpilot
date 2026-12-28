@@ -1128,6 +1128,7 @@ export const EN = {
     'Measure the whole robot, in millimetres. On a ruler, each small line is 1 mm: 12 cm and 6 small lines is 126. Tap i to see how.',
   'robots.width': 'Width (left to right)',
   'robots.widthHint': 'At the widest place, wheels too.',
+  'robots.widthModelHint': 'The body alone; {mm} mm with the wheels.',
   'robots.length': 'Length (back to front)',
   'robots.height': 'Height',
   'robots.axle': 'Wheel axle from the back',
@@ -1392,6 +1393,8 @@ export const EN = {
   'model.body': 'Body:',
   'model.bodyText':
     '{w} mm wide, {l} mm long, {h} mm high; the wheels’ axle is {a} mm from the back.',
+  'model.bodyWheelsText':
+    '{w} mm wide ({over} mm with the wheels), {l} mm long, {h} mm high; the wheels’ axle is {a} mm from the back.',
   'model.weight': 'Weight:',
   'model.weightText':
     'about {g} g, adding up the published weights of {listed} parts ({listedGrams} g){bySize}{unknown}.',
