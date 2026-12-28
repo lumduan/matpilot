@@ -1165,7 +1165,7 @@ export const EN = {
   'robots.sensor': 'Sensor',
   'robots.sensor.color': 'Colour sensor',
   'robots.sensor.distance': 'Distance sensor',
-  'robots.sensor.force': 'Touch (force) sensor',
+  'robots.sensor.force': 'Touch (force)',
   'robots.ahead': 'Ahead',
   'robots.left': 'Left',
   'robots.looks': 'Looks',

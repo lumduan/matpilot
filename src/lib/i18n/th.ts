@@ -1061,7 +1061,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'robots.sensor': 'เซนเซอร์',
   'robots.sensor.color': 'เซนเซอร์สี',
   'robots.sensor.distance': 'เซนเซอร์วัดระยะ',
-  'robots.sensor.force': 'เซนเซอร์สัมผัส (แรงกด)',
+  'robots.sensor.force': 'สัมผัส (แรงกด)',
   'robots.ahead': 'ข้างหน้า',
   'robots.left': 'ซ้าย',
   'robots.looks': 'หันไปทาง',

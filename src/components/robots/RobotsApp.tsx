@@ -584,7 +584,7 @@ function RobotForm({
           problem={problem('drive.right')}
           testId="robot-right-port"
         />
-        <label className="field">
+        <label className="field robot-motor-type">
           <span className="field-label">{words('robots.motorType')}</span>
           <select
             className="field-input"
