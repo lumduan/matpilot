@@ -339,6 +339,8 @@ def main():
         # sign's 0.28 s pop-in could still be growing when its × is pressed.
         page.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-color-scheme", "value": "light"},
                                                               {"name": "prefers-reduced-motion", "value": "reduce"}]})
+        # The tip a phone shows once lies over Undo for its seven seconds: it has been seen.
+        page.eval("localStorage.setItem('matpilot.blockHelp.touchHint.v1', '1')")
         learn_history(page)
         learn_run(page)
         errors = page.errors()
