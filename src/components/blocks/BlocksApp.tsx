@@ -1070,7 +1070,10 @@ export function BlocksApp() {
                 }}
                 data-testid="incoming-add"
               >
-                {words('blocks.addAtEnd', { tab: activeTabName })}
+                {/* The example is one tab, main: with it untouched, the path takes its place. */}
+                {editor.contents === 'starter'
+                  ? words('blocks.addInstead')
+                  : words('blocks.addAtEnd', { tab: activeTabName })}
               </button>
               <button
                 type="button"

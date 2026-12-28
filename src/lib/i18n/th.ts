@@ -77,6 +77,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'blocks.openIt': 'เปิดเลย',
   'blocks.fromMats': 'จากหน้าสนาม: เส้นทาง “{name}” {blocks} ({steps})',
   'blocks.addAtEnd': 'ต่อท้ายใน {tab}',
+  'blocks.addInstead': 'ใช้เส้นทางนี้แทนโปรแกรมตัวอย่าง',
   'blocks.stillRunning': 'โปรแกรมยังทำงานอยู่บนฮับ กดปุ่มกลางของฮับเพื่อหยุด',
   'blocks.batteryLow': 'แบตเตอรี่ใกล้หมด',
   'blocks.batteryLowText': 'ชาร์จฮับเร็ว ๆ นี้นะ มอเตอร์อาจทำงานไม่เหมือนเดิม',
@@ -98,6 +99,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'blocks.connected': 'เชื่อมต่อแล้ว',
   'blocks.deletedShared': 'ลบตัวแปรที่ใช้ร่วมกัน “{name}” และ {blocks} ที่ใช้ตัวแปรนี้แล้ว ในทุกแท็บ',
   'blocks.addedMain': 'เพิ่ม {blocks} ต่อท้ายใน main แล้ว',
+  'blocks.addedInstead': 'ใส่ {blocks} ใน main แทนโปรแกรมตัวอย่างแล้ว',
   'blocks.addedMainBelow': 'เพิ่ม {blocks} ใน main ไว้ใต้บล็อกอื่น ลากไปวางตรงที่ต้องการให้ทำงาน',
   'blocks.addedNewOwn':
     'เพิ่ม {blocks} ในบล็อกของเราเองอันใหม่ “{name}” ในแท็บ {tab} แล้ว ใช้ใน main ได้ที่ บล็อกของเราเอง › {name}',

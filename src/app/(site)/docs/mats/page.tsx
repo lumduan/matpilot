@@ -119,7 +119,8 @@ export default function MatsDocs() {
           <li>
             <strong>Run it on the mat</strong> to watch it. <strong>Send to Blocks</strong> makes it
             blocks: on the Blocks page, open the tab it goes in and press{' '}
-            <strong>Add at the end of …</strong>.
+            <strong>Add at the end of …</strong>. If only our example program is there, the button
+            says <strong>Use this path in place of the example</strong>.
           </li>
         </ol>
         <Shot
