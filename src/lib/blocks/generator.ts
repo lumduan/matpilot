@@ -859,7 +859,9 @@ function withoutStrings(code: string): string {
 
 /** The names `code` uses on their own (not `x.name`), outside strings and comments. */
 export function namesIn(code: string): Set<string> {
-  return new Set(withoutStrings(code).match(/(?<![\w.])[A-Za-z_]\w*/g) ?? []);
+  return new Set(
+    [...withoutStrings(code).matchAll(/(?:^|[^\w.])([A-Za-z_]\w*)/g)].map((match) => match[1]!),
+  );
 }
 
 /**
@@ -900,7 +902,7 @@ function fileImports(
 ): string[] {
   const names = namesIn(code);
   const usesModule = (module: string) =>
-    new RegExp(`(?<![\\w.])${module}\\.`).test(withoutStrings(code));
+    new RegExp(`(?:^|[^\\w.])${module}\\.`).test(withoutStrings(code));
   const plain = [
     ...new Set([
       ...blocklyImports.filter((line) => line.startsWith('import ')),
@@ -1641,7 +1643,7 @@ function generateOnce(
         condition: awaited(when.condition),
         body: turned(awaited(when.body)),
       }));
-      if (turns || /(?<![\w.])wait\(/.test(body)) need('pybricks.tools', 'wait');
+      if (turns || /(?:^|[^\w.])wait\(/.test(body)) need('pybricks.tools', 'wait');
       need('pybricks.tools', 'run_task');
     }
 

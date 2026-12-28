@@ -17,6 +17,7 @@
  *
  * Browser-only: import it lazily (src/hooks/useBlocksEditor.ts).
  */
+import './older-browsers';
 import * as Blockly from 'blockly/core';
 import { blockKey, linesOfBlock, ownPython, type BlockLines } from './block-lines';
 import { createBlockLink, type BlockLink } from './block-link';
