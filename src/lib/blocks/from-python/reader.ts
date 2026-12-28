@@ -2593,9 +2593,14 @@ export class Reader {
       );
     if (args.length !== ref.inputs.length) {
       const names = ref.inputs.map((input) => input.name).join(', ');
+      const n = ref.inputs.length;
       return this.fail(
         expression,
-        `“${ref.name}” takes ${ref.inputs.length} value${ref.inputs.length === 1 ? '' : 's'}${names ? ` (${names})` : ''}.`,
+        n === 0
+          ? blockText('“{name}” takes 0 values.', { name: ref.name })
+          : n === 1
+            ? blockText('“{name}” takes 1 value ({names}).', { name: ref.name, names })
+            : blockText('“{name}” takes {n} values ({names}).', { name: ref.name, n, names }),
       );
     }
     const inputs: Record<string, InputState> = {};

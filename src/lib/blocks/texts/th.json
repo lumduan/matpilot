@@ -1197,7 +1197,10 @@
     "Blocks repeat with for count in range(4):, or once for each thing in a list with for item in list(route):.": "บล็อกทำซ้ำด้วย for count in range(4): หรือทำหนึ่งครั้งต่อหนึ่งอันในรายการด้วย for item in list(route):",
     "Blocks go through a list with for item in list(route):.": "บล็อกทำกับของในรายการทีละอันด้วย for item in list(route):",
     "“{name}” is an input. Use another name for the thing.": "“{name}” เป็นค่าที่ส่งเข้าไป ใช้ชื่ออื่นสำหรับของอันนั้น",
-    "“{name}” is shared. Use a variable of this tab here.": "“{name}” เป็นตัวแปรร่วม ตรงนี้ให้ใช้ตัวแปรของแท็บนี้"
+    "“{name}” is shared. Use a variable of this tab here.": "“{name}” เป็นตัวแปรร่วม ตรงนี้ให้ใช้ตัวแปรของแท็บนี้",
+    "“{name}” takes 0 values.": "“{name}” ไม่รับค่าเข้าไป วงเล็บต้องว่าง",
+    "“{name}” takes 1 value ({names}).": "“{name}” รับ 1 ค่า ({names})",
+    "“{name}” takes {n} values ({names}).": "“{name}” รับ {n} ค่า ({names})"
   },
   "search": {
     "mp_wait_seconds": ["หยุดรอ", "พัก", "หน่วงเวลา", "เวลา"],
