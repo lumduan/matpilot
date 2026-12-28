@@ -5,7 +5,7 @@ import {
   pageStarted,
   resetFirstPaint,
   showWords,
-  wordsFiles,
+  wordsFile,
   WORDS_WAIT_ATTRIBUTE,
   WORDS_WAIT_MORE_MS,
   WORDS_WAIT_MS,
@@ -132,13 +132,13 @@ describe('the head script that decides the language before the page is drawn', (
     expect(english.root.hasAttribute(WORDS_WAIT_ATTRIBUTE)).toBe(false);
   });
 
-  it('asks at once for the words of the language, once the build has named their files', () => {
-    const files = ['/_next/static/chunks/words.js', '/_next/static/chunks/levels.js'];
-    expect(LOCALE_BOOT_SCRIPT).toContain(wordsFiles('th'));
-    const built = LOCALE_BOOT_SCRIPT.replaceAll(wordsFiles('th'), files.join(' '));
-    expect(boot({ timeZone: 'Asia/Bangkok' }, built).links).toEqual(
-      files.map((href) => ({ rel: 'preload', as: 'script', href })),
-    );
+  it('asks at once for the words of the language, once the build has named their file', () => {
+    const file = '/_next/static/chunks/words.js';
+    expect(LOCALE_BOOT_SCRIPT).toContain(wordsFile('th'));
+    const built = LOCALE_BOOT_SCRIPT.replaceAll(wordsFile('th'), file);
+    expect(boot({ timeZone: 'Asia/Bangkok' }, built).links).toEqual([
+      { rel: 'preload', as: 'script', fetchPriority: 'low', href: file },
+    ]);
     // Not for English, nor on the dev server, which names no file.
     expect(boot({}, built).links).toEqual([]);
     expect(boot({ timeZone: 'Asia/Bangkok' }).links).toEqual([]);

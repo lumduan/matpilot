@@ -13,7 +13,7 @@ import {
   type ProjectTexts,
 } from '@/lib/learn/texts';
 import { DEFAULT_LOCALE, type Locale } from '@/lib/i18n/locales';
-import { currentLocale, showWith } from '@/lib/i18n/store';
+import { currentLocale } from '@/lib/i18n/store';
 
 /** The levels' words of each language loaded so far; English needs none. */
 const tables = new Map<Locale, LevelTexts | null>([[DEFAULT_LOCALE, null]]);
@@ -31,11 +31,10 @@ const loadProjects = (locale: Locale): Promise<unknown> =>
 // loading as soon as the page's scripts run, beside the page starting, and the page draws them in
 // the same pass as its other Thai words when they are in by then. Before, they loaded after the
 // page had started, and drew the whole Learn map once more: 0.7 to 1 s more, with the CPU slowed
-// 4x. The site's own Thai words come as a file too (src/lib/i18n/tables.ts): the page is drawn once
-// for both (`showWith`).
+// 4x.
 if (typeof window !== 'undefined' && currentLocale() !== DEFAULT_LOCALE) {
-  showWith(loadTable(currentLocale()));
-  showWith(loadProjects(currentLocale()));
+  void loadTable(currentLocale());
+  void loadProjects(currentLocale());
 }
 
 /**

@@ -37,12 +37,11 @@ export const WORDS_WAIT_MORE_MS = 3000;
 const STARTED = 'started';
 
 /**
- * Where the head script has the addresses of a page's words in a language, the files the page
- * loads for it (src/lib/i18n/tables.ts, and on the Learn pages src/lib/learn/texts/): a place that
- * scripts/words-preload.mjs fills in after the build, which names the files, with a space between
- * them. The dev server leaves it as it is, and the page then asks for them when its scripts run.
+ * Where the head script has the address of a language's words, the file src/lib/i18n/tables.ts
+ * loads: a place that scripts/words-preload.mjs fills in after the build, which names the file. The
+ * dev server leaves it as it is, and the page then asks for the words when its scripts run.
  */
-export const wordsFiles = (locale: Locale): string => `%words:${locale}%`;
+export const wordsFile = (locale: Locale): string => `%words:${locale}%`;
 
 const q = (value: unknown) => JSON.stringify(value);
 
@@ -50,7 +49,7 @@ const q = (value: unknown) => JSON.stringify(value);
 const WORDS_FILES = Object.fromEntries(
   LOCALES.filter((locale) => locale !== DEFAULT_LOCALE).map((locale) => [
     locale,
-    wordsFiles(locale),
+    wordsFile(locale),
   ]),
 );
 
@@ -70,10 +69,10 @@ export const LOCALE_BOOT_SCRIPT = [
   `var g=function(){d.removeAttribute(${q(WORDS_WAIT_ATTRIBUTE)})};`,
   `w.setTimeout(function(){d.getAttribute(${q(WORDS_WAIT_ATTRIBUTE)})===${q(STARTED)}`,
   `?w.setTimeout(g,${WORDS_WAIT_MORE_MS}):g()},${WORDS_WAIT_MS});`,
-  // The words themselves, asked for at once, beside the page's scripts.
-  `var u=${q(WORDS_FILES)}[l].split(" ");u.forEach(function(u){if(u.charAt(0)!=="/")return;`,
-  'var k=document.createElement("link");k.rel="preload";k.as="script";k.href=u;',
-  'document.head.appendChild(k)})}',
+  // The words themselves, asked for at once, to come after the page's scripts: first, they made a
+  // slow phone wait for them before it could start the page.
+  `var u=${q(WORDS_FILES)}[l],k;if(u.charAt(0)==="/"){k=document.createElement("link");`,
+  'k.rel="preload";k.as="script";k.fetchPriority="low";k.href=u;document.head.appendChild(k)}}',
   '}catch(e){}',
 ].join('');
 
