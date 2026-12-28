@@ -103,7 +103,7 @@ export const PAGE_GUIDES: Readonly<Record<PageGuideId, Lesson>> = {
   robots: guide('robots', 424.1),
   'robots-model': guide('robots-model', 310.1),
   mats: guide('mats', 359.6),
-  learn: guide('learn', 300),
+  learn: guide('learn', 299.7),
   blocks: guide('blocks', 300),
 };
 
