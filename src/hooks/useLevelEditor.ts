@@ -68,6 +68,12 @@ export function useLevelEditor(
   const held = useRef<HeldSave | null>(null);
   /** The program in the editor now, to save when a held Start over is kept. */
   const current = useRef<WorkspaceState | null>(null);
+  /**
+   * The program as last saved from the editor. The editor also tells of a change when only its
+   * words did (another language): saving then would write this tab's copy of the learner's whole
+   * progress over what another tab has just kept.
+   */
+  const savedText = useRef<string | null>(null);
   /** Whether Undo and Redo have something to do (the buttons beside the blocks). */
   const [history, setHistory] = useState<EditorHistory>({ canUndo: false, canRedo: false });
   const offered = useMemo(() => levelOffered(level), [level]);
@@ -147,7 +153,11 @@ export function useLevelEditor(
                 }
                 held.current = null;
               }
-              if (main) latestSave.current(main);
+              if (!main) return;
+              const text = JSON.stringify(main);
+              if (text === savedText.current) return;
+              savedText.current = text;
+              latestSave.current(main);
             },
             onMeta: () => undefined,
             onHistory: setHistory,
@@ -199,6 +209,7 @@ export function useLevelEditor(
       // A Start over not kept yet stays unsaved: the child's own program is the saved one.
       held.current = null;
       current.current = null;
+      savedText.current = null;
       setLink(null);
       setStatus('loading');
       setChange(null);
@@ -230,6 +241,8 @@ export function useLevelEditor(
     (workspace: WorkspaceState) => {
       const handle = editor.current;
       if (!handle || !robot) return;
+      // Another program, or robot B's: saved in its place, even if it reads the same.
+      savedText.current = null;
       handle.open([{ name: MAIN_TAB_NAME, workspace: workspace as object }], {
         name: level.title,
         github: null,
@@ -243,7 +256,9 @@ export function useLevelEditor(
   const keepHeld = useCallback(() => {
     if (!held.current) return;
     held.current = null;
-    if (current.current) latestSave.current(current.current);
+    if (!current.current) return;
+    savedText.current = JSON.stringify(current.current);
+    latestSave.current(current.current);
   }, []);
 
   /**
