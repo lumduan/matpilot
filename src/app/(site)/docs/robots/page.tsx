@@ -91,6 +91,16 @@ export default function RobotsDocs() {
           the picture of what it really did. MatPilot says what is the other way round, and{' '}
           <strong>Put it right</strong> changes it.
         </p>
+        <Shot
+          name="robots-wrong-way"
+          alt="The window “It drives the wrong way?”: the robot went backward and then turned right, and MatPilot says that the two cables are the other way round."
+          marks={[
+            { at: 'run', label: 'The robot does two short moves. Seen it already? Go on to 2.' },
+            { at: 'went', label: 'Press the picture of what it did first.' },
+            { at: 'turned', label: 'And the way it turned.' },
+            { at: 'apply', label: 'What is the other way round, and the button that changes it.' },
+          ]}
+        />
       </section>
 
       <section className="doc-section" id="lego-model" aria-labelledby="model-title">

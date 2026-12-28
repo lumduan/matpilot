@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/robots/page.tsx 2bf69a27134a
+// from: src/app/(site)/docs/robots/page.tsx 4415c5c9b06a
 
 import Link from 'next/link';
 import { MeasureHelp } from '@/components/robots/MeasureHelp';
@@ -85,6 +85,16 @@ export default function RobotsDocsTh() {
           <strong>หุ่นวิ่งผิดทางใช่ไหม…</strong> ดูหุ่นทำสองท่าสั้น ๆ แล้วกดภาพที่ตรงกับที่หุ่นทำจริง MatPilot
           จะบอกว่าอะไรสลับกันอยู่ และ <strong>แก้ให้ถูก</strong> จะแก้ให้
         </p>
+        <Shot
+          name="robots-wrong-way"
+          alt="หน้าต่าง “หุ่นวิ่งผิดทางใช่ไหม”: หุ่นถอยหลังแล้วเลี้ยวขวา MatPilot บอกว่าสายสองเส้นสลับกันอยู่"
+          marks={[
+            { at: 'run', label: 'หุ่นจะทำสองท่าสั้น ๆ ถ้าเคยเห็นแล้ว ข้ามไปข้อ 2 ได้เลย' },
+            { at: 'went', label: 'กดภาพที่ตรงกับท่าแรกของหุ่น' },
+            { at: 'turned', label: 'แล้วกดทางที่หุ่นเลี้ยว' },
+            { at: 'apply', label: 'บอกว่าอะไรสลับกันอยู่ และปุ่มที่แก้ให้' },
+          ]}
+        />
       </section>
 
       <section className="doc-section" id="lego-model" aria-labelledby="model-title">

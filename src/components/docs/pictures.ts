@@ -420,6 +420,17 @@ export const PICTURES = {
       save: [91.2, 4.7],
     },
   },
+  'robots-wrong-way': {
+    file: 'robots-wrong-way.webp',
+    width: 672,
+    height: 949,
+    marks: {
+      run: [33.6, 28.9],
+      went: [72.2, 51.1],
+      turned: [49.3, 76.0],
+      apply: [20.8, 96.6],
+    },
+  },
 } as const;
 
 export type PictureName = keyof typeof PICTURES;
