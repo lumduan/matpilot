@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { whenSeen } from './sheet';
+import { whenGone, whenSeen } from './sheet';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -38,5 +38,29 @@ describe('the one-time tip on a touch screen', () => {
     const show = vi.fn();
     whenSeen(document.createElement('div'), show);
     expect(show).toHaveBeenCalledOnce();
+  });
+
+  it('goes with the blocks when another page is opened, and not before', async () => {
+    const blocks = document.createElement('div');
+    const beside = document.createElement('p');
+    document.body.append(blocks, beside);
+    const gone = vi.fn();
+    whenGone(blocks, gone);
+    beside.remove();
+    await Promise.resolve();
+    expect(gone).not.toHaveBeenCalled();
+    blocks.remove();
+    await Promise.resolve();
+    expect(gone).toHaveBeenCalledOnce();
+  });
+
+  it('is watched no longer once it has gone by itself', async () => {
+    const blocks = document.createElement('div');
+    document.body.append(blocks);
+    const gone = vi.fn();
+    whenGone(blocks, gone)();
+    blocks.remove();
+    await Promise.resolve();
+    expect(gone).not.toHaveBeenCalled();
   });
 });
