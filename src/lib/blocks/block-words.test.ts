@@ -1,12 +1,16 @@
 import * as Blockly from 'blockly/core';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { blockWords } from './block-words';
+import { blockLine, blockWords } from './block-words';
 import { registerBlocks } from './register';
 
-const words = (state: Blockly.serialization.blocks.State, empty?: string) => {
+const words = (
+  state: Blockly.serialization.blocks.State,
+  empty?: string,
+  say: typeof blockWords = blockWords,
+) => {
   const workspace = new Blockly.Workspace();
   try {
-    return blockWords(Blockly.serialization.blocks.append(state, workspace), empty);
+    return say(Blockly.serialization.blocks.append(state, workspace), empty);
   } finally {
     workspace.dispose();
   }
@@ -31,5 +35,26 @@ describe('a block’s words', () => {
   it('mark a place with nothing in it', () => {
     expect(words({ type: 'mp_print' })).toBe('print …');
     expect(words({ type: 'mp_print' }, '?')).toBe('print ?');
+  });
+
+  it('stop at the blocks inside it, for its own line', () => {
+    const two = { shadow: { type: 'math_number', fields: { NUM: 2 } } };
+    const run = { type: 'mp_motor_run_for', fields: { PORT: 'C' }, inputs: { AMOUNT: two } };
+    const repeat = { type: 'controls_repeat_ext', inputs: { TIMES: two, DO: { block: run } } };
+    expect(words(repeat, undefined, blockLine)).toBe('repeat 2 times do');
+    const compare = {
+      type: 'logic_compare',
+      fields: { OP: 'LT' },
+      inputs: { A: two, B: { block: { type: 'math_number', fields: { NUM: 5 } } } },
+    };
+    const both = {
+      type: 'controls_ifelse',
+      inputs: { IF0: { block: compare }, DO0: { block: run } },
+    };
+    expect(words(both, undefined, blockLine)).toBe('if 2 < 5 do');
+    expect(words({ type: 'mp_forever' }, undefined, blockLine)).toBe('repeat forever');
+    // A block with nothing inside it, and a place in it with nothing in it.
+    expect(words(run, undefined, blockLine)).toBe(words(run));
+    expect(words({ type: 'controls_if' }, undefined, blockLine)).toBe('if … do');
   });
 });
