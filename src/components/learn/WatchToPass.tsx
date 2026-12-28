@@ -4,6 +4,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState, type Ref } fro
 import { HubFaces } from '@/components/HubFace';
 import { Icon } from '@/components/Icon';
 import type { CourseRobotState } from '@/hooks/useLearn';
+import { useMatNames } from '@/hooks/useLevelTexts';
 import { useWords } from '@/hooks/useLocale';
 import { useRunView3d } from '@/hooks/useRunView3d';
 import { sayPhrase } from '@/lib/i18n/phrase';
@@ -276,7 +277,9 @@ function PassView({
   const words = useWords();
   const trial = useMemo(() => passTrial(level), [level]);
   const mat = useMemo(() => levelMat(level, robot.id, trial), [level, robot, trial]);
-  const look = useMemo(() => passLook(level, trial), [level, trial]);
+  /** The names written on the mat, in the language shown; `undefined` until they are known. */
+  const names = useMatNames();
+  const look = useMemo(() => passLook(level, trial, names ?? null), [level, trial, names]);
   // The flags to pass fade as the robot visits them, as on the level's own view (by the check's
   // rule, from where the robots were: src/lib/learn/check.ts), and come back as the loop starts
   // again. Silent: no chime here.
@@ -293,9 +296,10 @@ function PassView({
   // memory of the level page's. `undefined` while it is made, `null` if it could not be.
   const [picture, setPicture] = useState<ImageBitmap | null | undefined>(undefined);
   useEffect(() => {
+    if (names === undefined) return;
     let live = true;
     let made: ImageBitmap | null = null;
-    createImageBitmap(sceneCanvas(trial.scene, 1)).then(
+    createImageBitmap(sceneCanvas(trial.scene, 1, { names })).then(
       (bitmap) => {
         if (!live) {
           bitmap.close();
@@ -313,7 +317,7 @@ function PassView({
       // The view copied it into its own texture when it was made.
       made?.close();
     };
-  }, [trial]);
+  }, [trial, names]);
   // Fewer pixels on a phone, and a smaller shadow map: a small view, drawn many times a second.
   const [drawing] = useState(() => ({ pixelRatio: smallViewPixelRatio(), shadowMapPx: 1024 }));
   const { canvasRef, state } = useRunView3d(
