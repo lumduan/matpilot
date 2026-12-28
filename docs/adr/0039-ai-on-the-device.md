@@ -6,6 +6,7 @@
   2026-12-28 (PR #359). On a phone it stands under the blocks, and its conversation right under the
   robot it talks about, since the page's order there changed (PR #381). There it shows the child's
   newest answer and what follows it, and **Show earlier** the rest, so that the robot stays in view.
+  26b, the other levels with nothing to push, is built ([as built](#as-built-26b-2026-12-29)).
 - Date: 2026-12-24
 - Builds on:
   - [ADR 0022](0022-learn-course.md): a level's goals, checked from the run; its solution, never
@@ -427,7 +428,7 @@ helper about 2,170 without tests.
 26a brings the measurement above into the repository as a script over every level, so that a change
 to the search shows whether it got better or worse, and times it on a real, slow laptop. ➡️ Built for
 26a's seven levels, as a test (`places.test.ts`); the other levels come with their steps, and a real
-laptop is still to be timed.
+laptop is still to be timed. ➡️ With 26b, `measure.test.ts` measures every level that could have it.
 
 Not planned: a language model in the page; free chat; two-robot levels, which have two programs to
 change and were not measured.
@@ -437,7 +438,7 @@ change and were not measured.
 The helper is on `moves-1`, `-2`, `-3`, `-5`, `-6`, `-8` and `-10` (`COACHED_LEVELS` in
 `src/lib/learn/coach/scope.ts`), and on no other level: there nothing is drawn and none of its code is
 loaded. Step 1's button stands under the hints, before **Ask your own AI**, always visible; greyed,
-it says why.
+it says why. ➡️ Since 26b it is on many more ([below](#as-built-26b-2026-12-29)).
 
 **The parts** (`src/lib/learn/coach/`):
 
@@ -487,6 +488,7 @@ left out wherever the child's own run ended the same without it.
 - **"turn" is two ideas,** which way (`turn`) and how much (`angle`), as in the mockup's sentences.
 - **The stored solution is not used at all.** B's fallback (7) is left out: the search never opens it.
 - **The last block of a loop taken out** is not tried yet: unit 1 has no loops. It comes with 26b.
+  ➡️ [Built](#as-built-26b-2026-12-29).
 - **Where it looks:** a sentence may name a block only, so step 2 asks about "the next place it has to
   reach", and has the extra answer "It is there already".
 - **A wrong look is not a wall:** it says to look at the robot again, and the child may also go on.
@@ -497,6 +499,178 @@ left out wherever the child's own run ended the same without it.
   own, and in the progress file and the backup.
 
 **Not known:** no child has used it, and no slow laptop was timed.
+
+## As built: from the helper to an AI of the child's own (2026-12-28)
+
+The maintainer tried 26a on the dev site and said it works. They asked for two things:
+
+- **What the child found goes along to "Ask your own AI".** Their reason: a child often sees that
+  something is wrong, and where, and still cannot put it into words. The helper can.
+- **The helper's buttons have colours.**
+
+**Taking it along** (`src/lib/learn/coach/tell.ts`). The conversation is told again in the child's own
+voice, a sentence a line: the block they named, the block they looked at, where the next place was,
+what they were asked to think about, that the helper did not find it, and that they cannot say it yet.
+For example:
+
+> I think the robot stops doing what I had in mind from block 2 (move ↑ for 570 mm).
+> Then I looked at the robot at block 1 (turn right 45°).
+> Just before that block, the next place to reach was on the robot’s left.
+> I can see that it is not right, but I cannot put it into words. Please help me to say it.
+
+- **Nothing new is in it.** It is made from the conversation's own lines, so the rule of section B holds
+  here too: no found value and no changed block can be in it (`tell.test.ts` goes through every idea,
+  answer and way out, in both languages).
+- **The child has the last word.** The sentences go into the box "You first: what do you think
+  happened?", with the note that the helper wrote them from what was pressed: is it what you mean?
+  Change it until it is. What the child typed there before stays, above them. They are put in once;
+  after another run they go, unless the child made them their own.
+- **The way there:** the button "Take this to my own AI" is in every step of the conversation, greyed
+  with its reason until the first answer. "Ask your own AI" under the hints has the sentences too, also
+  after the helper is closed. The site still sends nothing: the child copies the text.
+
+**The colours.** A block's answer is in the block's own colour, as the block itself. The answers about
+the mat each have a colour and a small picture of the robot and the place. None of those is green or red,
+which would say which answer is right. The ways on have a colour each. Colour is never the only sign:
+the words and the picture say it too, and the words read at 4.5:1 on every colour, in light and in
+dark (`src/lib/theme/readable.test.ts`).
+
+## As built: 26b (2026-12-29)
+
+The helper is on 115 levels now: unit 1's seven, and 108 more. Counted again, 116 of the 234 levels of
+the course and its projects could have it: the child's own program runs, with one robot, nothing to
+push and a place to reach. The others are 51 with something to push (26c), 20 guides, 15 where the
+child predicts and 9 where they judge, 14 with two robots, 6 races, and 3 of the vacuum project whose
+goal is "clean so much", with no place to reach that a question could be about.
+
+**A level gets it by being measured.** `measure.test.ts` plants mistakes in a level and writes what
+became of them to `measured.json`; `scope.ts` holds the list; `scope.test.ts` fails for a level that
+could have the helper and has no row, and for a list that differs from the rule: **at most one planted
+mistake in ten answered with a wrong place, and never the course's own mistake on a "find the mistake"
+level**, since that is the one every child there meets.
+
+### Measured
+
+1,638 planted mistakes that did not pass (`COACH_CASES=2`, and 6 on the 34 levels that had fewer than
+eight or were not finished the first time): in the level's solution, in other ways to pass where the
+course has them, and in the solution written another way (a drive as two, a loop written out), because
+a child's program is seldom ours. "Right" is the block with the mistake (or one beside a missing
+block); "in the list", another place where a change passes too, while the right one was found as well.
+"A random block" is how often a guess would be right.
+
+| Unit         | With it                | Without | Cases | Right | In the list | Wrong | Does not know | A random block | A search |
+| ------------ | ---------------------- | ------- | ----- | ----- | ----------- | ----- | ------------- | -------------- | -------- |
+| `moves`      | 1 to 3, 5, 6, 8, 10    | –       | 183   | 86 %  | 14 %        | 1 %   | 0 %           | 49 %           | 1.5 s    |
+| `loops`      | 1 to 3, 5 to 8, 10, 11 | –       | 159   | 92 %  | 6 %         | 1 %   | 1 %           | 36 %           | 2.1 s    |
+| `sensors`    | 1 to 4, 6, 7, 9 to 11  | –       | 102   | 77 %  | 10 %        | 0 %   | 13 %          | 32 %           | 3.9 s    |
+| `lines`      | 1 to 6, 9 to 11        | –       | 97    | 79 %  | 13 %        | 0 %   | 7 %           | 41 %           | 6.0 s    |
+| `functions`  | 1 to 3, 5, 6, 8 to 11  | –       | 158   | 85 %  | 11 %        | 1 %   | 3 %           | 15 %           | 2.6 s    |
+| `variables`  | 1 to 3, 5 to 11        | –       | 158   | 73 %  | 14 %        | 0 %   | 13 %          | 21 %           | 5.1 s    |
+| `controller` | 1, 2                   | –       | 3     | 0 %   | 0 %         | 0 %   | 100 %         | 83 %           | 0.6 s    |
+| `sure`       | 1 to 6, 8 to 13        | –       | 169   | 83 %  | 11 %        | 1 %   | 6 %           | 37 %           | 5.4 s    |
+| `inputs`     | 1 to 3, 5 to 10        | –       | 135   | 79 %  | 9 %         | 1 %   | 10 %          | 17 %           | 2.3 s    |
+| `parking`    | 1 to 3, 5, 7 to 10     | –       | 87    | 75 %  | 16 %        | 0 %   | 9 %           | 37 %           | 4.7 s    |
+| `tables`     | 4                      | –       | 18    | 89 %  | 0 %         | 0 %   | 11 %          | 13 %           | 11.2 s   |
+| `together`   | 3, 4, 9                | –       | 36    | 78 %  | 6 %         | 3 %   | 14 %          | 28 %           | 3.6 s    |
+| `events`     | 1, 3, 5, 6             | 2       | 67    | 75 %  | 10 %        | 1 %   | 13 %          | 22 %           | 5.0 s    |
+| `where`      | 1 to 5, 7              | –       | 66    | 62 %  | 9 %         | 0 %   | 29 %          | 40 %           | 7.0 s    |
+| `lane`       | 1 to 4                 | –       | 40    | 48 %  | 10 %        | 2 %   | 40 %          | 39 %           | 9.1 s    |
+| `cruise`     | 1, 2                   | –       | 15    | 73 %  | 7 %         | 0 %   | 20 %          | 50 %           | 2.4 s    |
+| `tunnel`     | 1 to 4                 | –       | 54    | 61 %  | 7 %         | 0 %   | 31 %          | 33 %           | 8.0 s    |
+| `vacuum`     | 1                      | –       | 12    | 92 %  | 8 %         | 0 %   | 0 %           | 43 %           | 2.8 s    |
+| `minutes`    | 1, 3                   | –       | 23    | 43 %  | 17 %        | 0 %   | 39 %          | 13 %           | 9.6 s    |
+| `shower`     | 1 to 4                 | –       | 56    | 66 %  | 0 %         | 0 %   | 34 %          | 13 %           | 7.5 s    |
+| **All**      | **115**                | **1**   | 1638  | 78 %  | 10 %        | 1 %   | 11 %          | 31 %           | 4.0 s    |
+
+| Mistake                       | Cases | Right | In the list | Wrong | Does not know | A random block |
+| ----------------------------- | ----- | ----- | ----------- | ----- | ------------- | -------------- |
+| A number                      | 298   | 76 %  | 15 %        | 0 %   | 9 %           | 24 %           |
+| A direction                   | 243   | 82 %  | 18 %        | 0 %   | 0 %           | 22 %           |
+| A choice (unit, colour, port) | 277   | 96 %  | 4 %         | 0 %   | 0 %           | 23 %           |
+| Two swapped                   | 219   | 89 %  | 11 %        | 0 %   | 0 %           | 38 %           |
+| One too many                  | 201   | 89 %  | 11 %        | 0 %   | 0 %           | 32 %           |
+| One missing                   | 315   | 48 %  | 6 %         | 3 %   | 43 %          | 44 %           |
+| In or out of a loop           | 63    | 75 %  | 8 %         | 0 %   | 17 %          | 38 %           |
+| The course’s own mistake      | 22    | 55 %  | 9 %         | 5 %   | 32 %          | 47 %           |
+
+- **`events-2` stays out.** There the course's own mistake is "stop moving" where the program has to
+  stop; the search points at the turn before it, because another turn passes too. True, and not what the
+  level is about.
+- **On seven levels the row says little:** `sensors-1`, `sensors-9`, `lines-1`, `lines-4`, `sure-5` and the
+  two `controller` levels had one to three mistakes that fail. On the controller's the helper has only
+  "I do not know" and its first question, as the step says. `lane-4` had 1 wrong of 7 at first, and is in
+  with 1 of 17.
+- **A missing block** is still hardly better than a guess, and 8 of the 10 wrong places come from one:
+  there another change passes too.
+- **"Does not know" is the honest part.** It is most often the answer where the number is behind a
+  sensor, a variable or two loops. Allowed by D4.
+- **Two mistakes at once** (653 programs): it pointed at neither in 3 %, and said that it does not know in
+  59 %. A child's program often has two.
+- **These numbers flatter it.** The planted mistakes are of the kinds the search tries.
+
+### What changed in the search
+
+- **A tree of blocks** (`blocks.ts`): loops, "if" and "else", "when", blocks of your own and their calls,
+  and values inside values. New changes, each one thing a child could do: a loop's count, a block moved
+  into or out of a loop, the two ways of an "if" changed over, a sensor's port and colour, more or less,
+  a number to stop at, a number kept or handed on, a wait, a speed, a place on the mat.
+- **A robot on paper** (`reckon.ts`): where the child's run is foretold by plain geometry (no sensor, no
+  bump), every number a block could have is looked at there first, and only what comes near is run. On
+  `moves`, `loops`, `functions` and `inputs`, at least three searches in four need fewer than ten runs for
+  it. **It never decides:** a place is pointed at only when a
+  change passes in the simulation.
+- **What leaves the search is still a block, a kind of idea and a moment.**
+
+### Which moment, for a block in a loop
+
+**The round in which the change first makes a difference:** the last time the block began before the
+child's run and the run that passes part ways (6 mm or 4°). For a block that is wrong in every round
+that is the first round, where a child can still follow the robot; for "sees red", the round on the red
+card; for a loop's count, the end of the loop. The moment is always the start or the end of one time
+the block was done (`spells.ts`), never one in between, so "it is about to do block 3" is true of the
+picture. It asks **before** the block when the idea is about which way, and **after** it when it is about how
+far. One question was missing and is new: a run that ended while a block was still going ("The run
+ended here, before block 3 was done").
+
+When the levels have versions of the mat, it talks about the first one the program did not pass, and
+shows that one.
+
+### The number of a block inside a loop
+
+**Every block has one number, counted from the top as the program is read:** the loop, then the blocks inside
+it, then the one under it. It does not change with the round, it is the same in every sentence, and
+the block glows. Blocks of your own and "when" blocks come after the program, their first line counted
+too. In the list of step 1 a loop says its own line only ("repeat 4 times do"), not everything inside
+it. The list does not yet set the inside blocks in: `NamedBlock.depth` says how deep each one is, and
+the page has only to use it.
+
+### Ideas
+
+Nine more, each with one everyday example that is the same all over the world: how many rounds, inside or
+under a loop, what a sensor looks for, where a check changes its answer, the two ways of a question, the
+number that is kept, waiting, speed, a place as two numbers. All are general truths; none says what to
+change. The test that no line can hold a found value runs on every level with the helper, both languages
+(`places.test.ts`, `places-more-*.test.ts`). `changes.test.ts` names a block that a level offers and the
+helper has no change for.
+
+When it does not know and the program is a loop, the smaller piece is **the loop's first round**.
+
+### How long
+
+The last column is half of the searches in Node, each with the child's own run, five at a time on a busy
+server. The limits stayed as they were: 40 changes, 20 s, 4 s a run. Nine searches in ten took under 12 s there, and
+90 of 2,291 more than 20 s (most on `lines-11`, `sure-8`, `shower-3` and `lane-4`). The measurement let those
+go on; the page stops them at 20 s and uses what was found by then, so there it says "I do not know" a
+little more often than the table does.
+
+### Not done, not known
+
+- **Not covered:** a controller's sticks, "start moving" with steering, "turn to face", the start of "Where am
+  I", the hub's light. There the helper tries the block in another place, or left out, and else says that it
+  does not know.
+- **Levels with something to push** stay without it (26c), and so do levels children make (26d).
+- **A program with two mistakes** mostly gets "I do not know", and a smaller piece to look at.
+- **No child has used it on these levels, and no slow laptop was timed.**
 
 ## Mockup
 
@@ -535,7 +709,7 @@ once the maintainer has tried the helper. The questions stay as they were put.
 - The helper is as good as the simulation: it cannot help with a real robot's worn wheel or a dark
   room.
 - Every new block type needs its small changes and its idea in the list, or the helper is silent
-  about it. A test should name a block that has none.
+  about it. A test should name a block that has none. ➡️ `changes.test.ts` does.
 - New words in two languages for every idea, written by people.
 - Trying costs battery and heat on the child's device; it runs only on request and has a limit.
 

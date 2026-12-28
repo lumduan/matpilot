@@ -39,8 +39,8 @@ export function StepBar({
   timeMs: number;
   /** What the step's block is: "move ↑ for 100 mm". */
   words: string;
-  /** The other parts running at that moment, in words ("place 2: open the claw"). */
-  also: readonly string[];
+  /** What else runs at that moment ("also running: place 2: open the claw"), or null. */
+  also: string | null;
   /** How the run ended, at its last step. */
   ending: string | null;
   /** The run had more steps than are kept. */
@@ -63,12 +63,7 @@ export function StepBar({
         </p>
         <p className="learn-step-words" aria-live="polite" data-testid="learn-step-words">
           {words}
-          {also.length > 0 && (
-            <span className="learn-step-also">
-              {' '}
-              · {say('steps.also', { list: also.join('; ') })}
-            </span>
-          )}
+          {also && <span className="learn-step-also"> · {also}</span>}
         </p>
         {ending && (
           <p className="learn-step-ending" data-testid="learn-step-ending">

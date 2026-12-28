@@ -22,6 +22,10 @@ import { levelSimInput } from '../run-input';
 import { scenePixels } from '../scene';
 import type { SearchTools } from './search';
 
+/** `levelTrials` makes the first version anew each time. */
+const sameTrial = (a: Trial, b: Trial) =>
+  a.scene === b.scene && a.start === b.start && a.drift === b.drift;
+
 export function programRunner({
   level,
   robot,
@@ -43,27 +47,33 @@ export function programRunner({
     return known;
   };
   const trials = levelTrials(level);
-  return async (state, { physics, steps, limitMs }) => {
+  const outline = footprint(robot);
+  return async (state, { physics, steps, limitMs, first }) => {
     const made = generateSaved([{ name: MAIN_TAB_NAME, workspace: state as object }], robot, {
       ...(steps ? { steps } : {}),
     });
     const files = steps ? made.stepped?.files : made.files;
     if (made.problems.length > 0 || !files) return null;
     const shape = programShape(state);
-    let last: TrialRun | null = null;
-    for (const trial of trials) {
+    let shown: TrialRun | null = null;
+    // The version the child's run did not pass first: most changes do not pass it either.
+    const order = first ? [first, ...trials.filter((each) => !sameTrial(each, first))] : trials;
+    for (const trial of order) {
       const input = levelSimInput(level, robot, files, pixelsOf(trial), parts, trial);
       const { physics: _physics, ...plain } = input;
       void _physics;
       const result = await run(physics ? input : plain, limitMs);
-      last = { trial, result, verdict: checkRun(level, result, shape, footprint(robot), trial) };
-      if (!last.verdict.passed) break;
+      const verdict = checkRun(level, result, shape, outline, trial);
+      // Which one to show: the first it does not pass, or the first of all.
+      if (!shown || !verdict.passed) shown = { trial, result, verdict };
+      if (!verdict.passed) break;
     }
-    if (!last) return null;
+    if (!shown) return null;
     return {
-      passed: last.verdict.passed,
-      run: last,
-      starts: steps ? stepsOf(last.result.steps ?? [], made.stepped!.blocks) : [],
+      passed: shown.verdict.passed,
+      run: shown,
+      starts: steps ? stepsOf(shown.result.steps ?? [], made.stepped!.blocks) : [],
+      outline,
     };
   };
 }

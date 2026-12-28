@@ -2896,6 +2896,8 @@ export const EN = {
   'askAi.thinkSample.life': 'For example: the doors at the shop …',
   'askAi.thinkSample.place': 'For example: I think it is like …',
   'askAi.thinkHint': 'In your own words. You can leave it empty: then the AI asks you first.',
+  'askAi.thinkTold':
+    'The thinking helper wrote this from what you pressed. Is it what you mean? Change it until it is.',
   'askAi.text': 'The text to copy',
   'askAi.textHint': 'This is everything you will paste.',
   'askAi.textNames':
@@ -3250,6 +3252,10 @@ export const EN = {
   'steps.count': 'Step {n} of {of} · {s} s',
   'steps.of': 'Step {n} of {of}',
   'steps.also': 'also running: {list}',
+  // Two robots (ADR 0028, 18e): whose step it is, and what the other robot is doing then.
+  'steps.whose': 'Robot {who}: {what}',
+  'steps.meanwhile': 'at the same time: {list}',
+  'steps.itEnded': 'its program has ended',
   'steps.which': 'Which step',
   'steps.back': 'Back',
   'steps.next': 'Next',
@@ -3721,6 +3727,38 @@ export const EN = {
   'coach.answer.more': 'Help me think a bit more',
   'coach.answer.differ': 'I see it differently',
   'coach.answer.got': 'I know. Let me change it',
+  // What the child found, in the child's own voice, for the text to take to their own AI
+  // (src/lib/learn/coach/tell.ts). It goes into the box for their own thinking, to change.
+  'coach.toAi': 'Take this to my own AI',
+  'coach.toAi.off': 'Answer the first question. Then there is something to tell.',
+  'coach.tell.mine': 'I think the robot stops doing what I had in mind from block {n} ({block}).',
+  'coach.tell.unsure':
+    'I am not sure from which block the robot does something else than I had in mind.',
+  'coach.tell.looked': 'Then I looked at the robot at block {n} ({block}).',
+  'coach.tell.before': 'Just before that block, the next place to reach was {where}.',
+  'coach.tell.after': 'Just after that block, the next place to reach was {where}.',
+  'coach.tell.where.ahead': 'in front of the robot',
+  'coach.tell.where.left': 'on the robot’s left',
+  'coach.tell.where.right': 'on the robot’s right',
+  'coach.tell.where.behind': 'behind the robot',
+  'coach.tell.where.here': 'right where the robot was',
+  'coach.tell.short': 'After that block, the robot had not reached the next place yet.',
+  'coach.tell.level': 'After that block, the robot was just at the next place.',
+  'coach.tell.past': 'After that block, the robot had gone past the next place.',
+  'coach.tell.heard': 'The page’s helper asked me to think about {idea}.',
+  'coach.tell.idea.turn': 'the robot’s own left and right',
+  'coach.tell.idea.angle': 'what the number in a turn block says',
+  'coach.tell.idea.direction': 'which way the robot’s nose points',
+  'coach.tell.idea.distance': 'where a distance is counted from',
+  'coach.tell.idea.order': 'the order of the blocks',
+  'coach.tell.idea.choice': 'the small menu on a block',
+  'coach.tell.idea.extra': 'what each block helps with',
+  'coach.tell.idea.missing': 'whether a step is left out',
+  'coach.tell.lost':
+    'The page’s helper tried one small change at a time and did not find it. There may be more than one thing.',
+  'coach.tell.differ': 'I see it differently from the page’s helper.',
+  'coach.tell.still':
+    'I can see that it is not right, but I cannot put it into words. Please help me to say it.',
   // Before the next run, and after a pass.
   'coach.expect.ask': 'Before you press Run, what do you expect: will it pass this time?',
   'coach.expect.yes': 'Yes, it will',
@@ -3730,6 +3768,57 @@ export const EN = {
   'coach.why.ask': 'It works, and you found it yourself. What did you change, and why did it work?',
   'coach.why.hint': 'Write it in your own words. It stays on this device, with your progress.',
   'coach.why.kept': 'What you wrote when you passed this level',
+  // On the levels with loops, sensors and variables (step 26b).
+  'coach.say.idea.times':
+    'Something to think about: a loop does everything inside it again in every round. One round more or less ends in another place.',
+  'coach.say.idea.inside':
+    'Something to think about: what is inside a loop happens in every round. What is under the loop happens once, when all the rounds are done.',
+  'coach.say.idea.sees':
+    'Something to think about: a sensor answers only what its block asks: which sensor, and what to look for. It says nothing about anything else.',
+  'coach.say.idea.limit':
+    'Something to think about: a check with a number says yes on one side of that number and no on the other. When in this run does the answer change?',
+  'coach.say.idea.ways':
+    'Something to think about: a question has two ways, one for yes and one for no. The robot takes one of them, each time it gets there. Follow both with your finger.',
+  'coach.say.idea.value':
+    'Something to think about: the robot uses the number that is kept at that moment, not the one you have in mind. Follow the number from block to block.',
+  'coach.say.idea.time':
+    'Something to think about: while a block waits, only time goes by. What the robot was doing before, it goes on doing.',
+  'coach.say.idea.speed':
+    'Something to think about: a faster robot needs more room to stop, and its sensors have less time to look.',
+  'coach.say.idea.place':
+    'Something to think about: a place on the mat is two numbers, counted from the mat’s corner. They stay the same, wherever the robot stands.',
+  'coach.say.like.times':
+    'It is like this: you go up the stairs and take one step too few. You are not at the top yet.',
+  'coach.say.like.inside':
+    'It is like this: you brush tooth after tooth, and rinse once when all of them are done. You do not rinse after every tooth.',
+  'coach.say.like.sees':
+    'It is like this: you look for a friend in a red coat, but today the coat is blue. Your friend can walk right past you.',
+  'coach.say.like.limit':
+    'It is like this: you fill a glass with water. Stop too early, and it is half empty. Stop too late, and it runs over.',
+  'coach.say.like.ways':
+    'It is like this: if it rains you take an umbrella, and if the sun shines you take a hat. Mix them up, and you get wet.',
+  'coach.say.like.value':
+    'It is like this: the score in a game. If it does not start at zero, the number at the end is not what you won.',
+  'coach.say.like.time':
+    'It is like this: an egg in boiling water. Take it out early, and it is still soft. Leave it in for long, and it is hard.',
+  'coach.say.like.speed':
+    'It is like this: you run along a corridor and want to stop at a door. The faster you run, the harder it is to stop right there.',
+  'coach.say.like.place':
+    'It is like this: a seat in a cinema has a row and a number. Mix the two up, and you sit somewhere else.',
+  'coach.say.reachStill':
+    'Look at the robot on the mat. The run ended here, before block {n} was done. How far did it get, compared with the next place it has to reach?',
+  'coach.say.lostRound':
+    'I tried one small change at a time, and I do not know where to look. There may be more than one thing. Make it smaller: block {n} goes round and round. Does its first round end where you had in mind?',
+  // What it asked about, as the text for the child’s own AI says it (./tell.ts).
+  'coach.tell.idea.times': 'how many times a loop goes round',
+  'coach.tell.idea.inside': 'what is inside a loop and what is under it',
+  'coach.tell.idea.sees': 'what a sensor looks for',
+  'coach.tell.idea.limit': 'when a check says yes and when no',
+  'coach.tell.idea.ways': 'the two ways of a question',
+  'coach.tell.idea.value': 'the number that is kept',
+  'coach.tell.idea.time': 'how long to wait',
+  'coach.tell.idea.speed': 'how fast the robot goes',
+  'coach.tell.idea.place': 'a place on the mat as two numbers',
 
   // --- A race (ADR 0040): a plan as a picture flow chart, against a plan written by AI --------
   'level.kind.race': 'Race the AI',
