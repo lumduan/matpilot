@@ -7976,7 +7976,8 @@ code {
   display: grid;
   place-items: center;
   box-sizing: border-box;
-  /* The dialog's header, padding and margin above and below. */
+  /* The dialog's header, padding and margin above and below. Chrome before 108 has no dvh. */
+  width: min(100%, calc(100vh - 8.5rem));
   width: min(100%, calc(100dvh - 8.5rem));
   aspect-ratio: 1;
   margin-inline: auto;
@@ -8061,6 +8062,7 @@ code {
   }
 
   .share-code {
+    width: min(calc(100vh - 8.5rem), 40rem, calc(100vw - 22rem));
     width: min(calc(100dvh - 8.5rem), 40rem, calc(100vw - 22rem));
     margin-inline: 0;
   }
