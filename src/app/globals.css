@@ -10192,6 +10192,70 @@ div.injectionDiv {
   }
 }
 
+/*
+ * On a touch screen, a tap counts up to 44 px around the middle of a small button, as wide as a
+ * child's finger: the top bar's are 26 to 33 px. Nothing looks or lies differently: an empty box
+ * over the button takes the tap. In a page's own rows the buttons stand 5 px apart, so there it is
+ * 40 px, and 36 px for a line of words: two boxes may overlap in the gap between their buttons,
+ * never on a button.
+ *
+ * `:where()` weighs nothing, so a button with a place of its own keeps it. Not in rows that scroll
+ * sideways (the program's tabs), where the box would make the row scroll up and down as well.
+ */
+@media (pointer: coarse) {
+  :root {
+    --finger: 44px;
+  }
+
+  :where(.button-small, .icon-button) {
+    --finger: 40px;
+  }
+
+  :where(.link-button) {
+    --finger: 36px;
+  }
+
+  :where(
+    .button-small,
+    .icon-button,
+    .toggle-button,
+    .link-button,
+    .robot-picker-link,
+    .studio-home,
+    .studio-nav-link,
+    .studio-nav-menu > summary,
+    .offline-button,
+    .sound-button,
+    .theme-button,
+    .language-button
+  ) {
+    position: relative;
+  }
+
+  :where(
+    .button-small,
+    .icon-button,
+    .toggle-button,
+    .link-button,
+    .robot-picker-link,
+    .studio-home,
+    .studio-nav-link,
+    .studio-nav-menu > summary,
+    .offline-button,
+    .sound-button,
+    .theme-button,
+    .language-button
+  )::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, var(--finger));
+    height: max(100%, var(--finger));
+    transform: translate(-50%, -50%);
+  }
+}
+
 /* On a phone the Blocks page's categories go along the top (useBlocksEditor): one row that
    scrolls sideways, so the workspace keeps its height (wrapped, they took four rows). */
 @media (max-width: 599px) {
