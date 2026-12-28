@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { TaskGroup } from './runner';
 import {
+  inTurn,
   momentAt,
   nextOfBlock,
+  ownStep,
+  placeOf,
   runCounts,
   runningAt,
   stepAtTime,
@@ -212,5 +215,54 @@ describe('the run at a step’s time', () => {
       display: null,
       sound: null,
     });
+  });
+});
+
+describe('two robots’ steps on their one clock (18e)', () => {
+  // A drives, sends and turns; B waits from the start, hears at 900 ms and opens its claw.
+  const table = [block(0, 'one', 1), block(1, 'two', 2), block(2, 'three', 3)];
+  const at = (times: readonly number[]): StepMark[] =>
+    times.map((timeMs, n) => ({ n, timeMs, part: 'main' }));
+  const a = stepsOf(at([0, 800, 900]), table);
+  const b = stepsOf(at([0, 900]), table);
+  const order = inTurn([a, b]);
+
+  it('goes by time, and robot A first at one moment, as the simulation runs them', () => {
+    expect(order.map(({ robot, index }) => `${'AB'[robot]}${index}`)).toEqual([
+      'A0',
+      'B0',
+      'A1',
+      'A2',
+      'B1',
+    ]);
+    expect(stepAtTime(order, 850)).toBe(2);
+    expect(stepAtTime(order, 900)).toBe(4);
+  });
+
+  it('knows where each robot is at every step, and that both are past their last at the end', () => {
+    expect(order.map((_, place) => ownStep(order, place, 1))).toEqual([-1, 0, 0, 0, 1]);
+    expect(order.map((_, place) => ownStep(order, place, 0))).toEqual([0, 0, 1, 2, 2]);
+    expect([ownStep(order, 5, 0), ownStep(order, 5, 1)]).toEqual([3, 2]);
+  });
+
+  it('finds a robot’s own step again', () => {
+    expect(placeOf(order, 1, 1)).toBe(4);
+    expect(placeOf(order, 0, 9)).toBe(-1);
+  });
+
+  it('is the one robot’s own list when there is one', () => {
+    const alone = inTurn([a]);
+    expect(alone.map((turn) => turn.index)).toEqual([0, 1, 2]);
+    expect(ownStep(alone, 1, 0)).toBe(1);
+    expect(ownStep(alone, 3, 0)).toBe(3);
+  });
+
+  it('reads the sensors at the moment looked at, not only as the robot’s own block began', () => {
+    const readings: StepReading[] = [
+      { timeMs: 0, port: 'F', kind: 'distance', value: 400 },
+      { timeMs: 500, port: 'F', kind: 'distance', value: 200 },
+    ];
+    expect(valuesAt(b, readings, 0).readings[0]!.value).toBe(400);
+    expect(valuesAt(b, readings, 0, 800).readings[0]!.value).toBe(200);
   });
 });
