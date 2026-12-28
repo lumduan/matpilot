@@ -556,7 +556,7 @@ export function endFunctionGeneration(): void {
 
 /** Whether `name` appears in `code` as a name of its own (not `x.name`, not inside a word). */
 export function usesName(code: string, name: string): boolean {
-  return new RegExp(`(?<![\\w.])${name}\\b`).test(code);
+  return new RegExp(`(?:^|[^\\w.])${name}\\b`).test(code);
 }
 
 /**

@@ -223,6 +223,19 @@ html[data-words-wait] body ::placeholder {
   text-decoration-color: transparent !important;
 }
 
+/* The note in a browser too old for the site's code (public/too-old.js). */
+#browser-too-old {
+  position: fixed;
+  z-index: 9999;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 0.75rem 1rem;
+  border-top: 3px solid var(--warn-border);
+  background: var(--warn-bg);
+  color: var(--warn-text);
+}
+
 h1,
 h2,
 h3 {
@@ -9445,6 +9458,8 @@ div.injectionDiv {
 }
 
 .run-timeline-row[data-ending='stopped'] .run-timeline-bar {
+  /* A browser without color-mix (Safari before 16.2) keeps the plain colour. */
+  background: var(--accent);
   background: repeating-linear-gradient(
     135deg,
     var(--accent) 0 5px,
@@ -10589,6 +10604,8 @@ a.video-link:focus-visible {
   padding: 2px 4px;
   border: 0;
   border-radius: 9px;
+  /* A browser without color-mix (Safari before 16.2) keeps the plain colour. */
+  background: var(--race-colour);
   background: linear-gradient(
     var(--race-colour) var(--race-part),
     color-mix(in srgb, var(--race-colour), #fff 58%) var(--race-part)
@@ -10683,6 +10700,8 @@ a.video-link:focus-visible {
 }
 
 .race-box-never {
+  /* A browser without color-mix (Safari before 16.2) keeps the plain colour. */
+  background: #e3e7ec;
   background: repeating-linear-gradient(
     135deg,
     color-mix(in srgb, var(--race-colour), #fff 58%) 0 8px,

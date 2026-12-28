@@ -34,8 +34,9 @@ export interface UploadOptions extends Omit<CompileOptions, 'sourceName'> {
 
 /** The 1-based line of the debug copy's first `_mp_dbg`, or `null` when there is none. */
 function firstDebugLine(code: string): number | null {
-  const match = /(?<![\w.])_mp_dbg\b/.exec(code);
-  return match ? code.slice(0, match.index).split('\n').length : null;
+  const match = /(?:^|[^\w.])_mp_dbg\b/.exec(code);
+  // Counted to the name's end: the match may begin with the line break before it.
+  return match ? code.slice(0, match.index + match[0].length).split('\n').length : null;
 }
 
 /** Says why a file is refused before it is compiled, or `null`. */

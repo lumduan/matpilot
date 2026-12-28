@@ -121,10 +121,11 @@ function blank(code: string): string {
 function calls(code: string): Call[] {
   const text = blank(code);
   const out: Call[] = [];
-  const pattern = /(?<![\w.)\]])([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\(/g;
+  // The character before the name is part of the match: Safari before 16.4 cannot read a lookbehind.
+  const pattern = /(^|[^\w.)\]])([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\(/g;
   for (let match = pattern.exec(text); match; match = pattern.exec(text)) {
-    const start = match.index;
-    const open = start + match[1]!.length;
+    const start = match.index + match[1]!.length;
+    const open = start + match[2]!.length;
     let depth = 0;
     let close = text.length;
     for (let i = open; i < text.length; i += 1) {
@@ -140,15 +141,15 @@ function calls(code: string): Call[] {
     }
     const before = text.slice(Math.max(0, start - 10), start);
     out.push({
-      path: match[1]!.split('.'),
+      path: match[2]!.split('.'),
       start,
       end: Math.min(text.length, close + 1),
       noWait: /\bwait\s*=\s*False\b/.test(text.slice(open, close)),
       awaited: /\bawait\s+\(?$/.test(before),
       definition: /\bdef\s+$/.test(before),
     });
-    // Go on inside the arguments: they may hold calls too.
-    pattern.lastIndex = open + 1;
+    // Go on inside the arguments: they may hold calls too, the first right after the bracket.
+    pattern.lastIndex = open;
   }
   return out;
 }

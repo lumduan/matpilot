@@ -119,7 +119,13 @@ entry in [NOTICE](NOTICE).
     [docs/protocol/pybricks-usb.md](docs/protocol/pybricks-usb.md), cited at v4.1.3; extend that
     page before code uses another USB message
   - `src/lib/pybricks/`: UUIDs (single source of truth: `uuids.ts`), version parsing, baselines
-  - `src/lib/compat/`: browser compatibility checks
+  - `src/lib/compat/`: browser compatibility checks, and the note a browser too old for the site
+    shows (`too-old.ts`, a script in every page's `<head>`, fetches `public/too-old.js`). **The oldest browsers the site is built
+    for are package.json's `browserslist`** (docs/compatibility.md, "How old a browser may be"):
+    `verify-export.mjs` check 11 fails on syntax they cannot read; a regular expression that looks
+    behind itself (`(?<!…)`) is one, and the build cannot rewrite it. What they read but do not
+    have is stood in for by `src/lib/mats/older-browsers.ts` (pdf.js) and
+    `src/lib/blocks/older-browsers.ts` (Blockly in Firefox 115: `editor.ts` imports it first)
   - `src/lib/monitor/`: stdout line splitting, the monitor log, and the plotter's parser and scale
   - `src/lib/program/`: example programs for the Program and Monitor page (each cited)
   - `src/lib/blocks/`: the block editor ([ADR 0008](docs/adr/0008-block-editor.md),
@@ -256,7 +262,9 @@ entry in [NOTICE](NOTICE).
   - `src/lib/mats/`: mats ([ADR 0016](docs/adr/0016-robots-and-mats.md)): the mat, its areas and
     the robot's pose (`mat.ts`, MAT frame), a PDF's real size from its TrimBox (`pdf-box.ts`),
     drawing it with pdf.js (`picture.ts`, loaded only on demand; its worker and decoders are
-    served from `/vendor/pdfjs/`, copied by `scripts/vendor-assets.mjs`), IndexedDB storage
+    served from `/vendor/pdfjs/`, the worker made from `pdf-worker.ts` by
+    `scripts/vendor-assets.mjs`: pdf.js's build for older browsers, on the page and in the worker,
+    after `older-browsers.ts`), IndexedDB storage
     (`store.ts`), the robot on a mat (`pose.ts`), and a path made on the mat's Path tab made into
     moves (`path.ts`: points tapped forward or backward, and drives, turns, waits and speeds of
     its own, each the simple block it becomes, and "To a line", planned from the mat's picture

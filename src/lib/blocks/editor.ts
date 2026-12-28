@@ -17,6 +17,7 @@
  *
  * Browser-only: import it lazily (src/hooks/useBlocksEditor.ts).
  */
+import './older-browsers';
 import * as Blockly from 'blockly/core';
 import { registerClipboard } from './clipboard';
 import { getPortHints, setPortHints, type PortHints } from './fields/hints';
