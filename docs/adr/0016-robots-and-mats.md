@@ -1212,6 +1212,9 @@ part of the clip that took longest to explain.
   takes its ports.
 - **Back to the blocks** is at the top of the Mats page's panel after it, since trying is done
   again and again.
+- **Ending outside the mat's targets is told, not marked wrong**, after a try: a child who drove a
+  square was not aiming at the example mat's houses. Opened any other way, the page marks it as
+  before.
 - Nothing is written to the hub, and the program is the hand-over the page always read.
 
 `src/lib/sim/try-on-screen.test.ts`, and `scripts/e2e/try_on_screen.py` in a browser.

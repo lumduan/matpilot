@@ -32,6 +32,7 @@ T = dp.by_testid
 results = []
 ROBOTS = "(JSON.parse(localStorage.getItem('matpilot.robots.v1') ?? '{}').robots ?? [])"
 FINAL = f"{T('run-final')}?.innerText ?? null"
+MARKS = "[...document.querySelectorAll('[data-testid=run-checks] li')].map((each) => each.dataset.ok)"
 
 
 def check(name, ok, detail=""):
@@ -134,10 +135,18 @@ def own_robot(page):
         said = page.eval(f"{T('run-panel')}.innerText + ' ' + {T('run-final')}.innerText")
         ends.append(page.eval(FINAL))
         check(f"{mm} mm: the program's name is there", "Trip" in said, said[:200])
+        marks = page.eval(MARKS)
+        check(f"{mm} mm: ending outside the mat's targets is told, and is no mistake", "note" in marks and "false" not in marks, str(marks))
         page.click(T("mats-tab-mat"))
         check(f"{mm} mm: on the mat stands the program's robot",
               reached(page, "[...document.querySelectorAll('.mats-side select')].some((each) => each.selectedOptions[0]?.textContent.includes('Wide Rover'))", 10))
     check("a longer way ends in another place", ends[0] != ends[1], str(ends))
+    page.go(f"{BASE}/mats")
+    page.until(f"!!{T('mats-tab-run')}", timeout=60)
+    page.click(T("mats-tab-run"))
+    page.until(f"{T('run-start')} && !{T('run-start')}.disabled", timeout=60)
+    page.click(T("run-start"))
+    check("run on the Mats page itself, the same end is marked as before", reached(page, f"!!{T('run-final')}", 120) and "false" in page.eval(MARKS), str(page.eval(MARKS)))
 
 
 def with_a_problem(page):
