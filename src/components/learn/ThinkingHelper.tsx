@@ -162,6 +162,19 @@ export default function ThinkingHelper({
         {talk && (
           <div className="coach-head">
             <h2>{words('coach.name')}</h2>
+            {before > 0 && (
+              <button
+                type="button"
+                className="link-button coach-before"
+                onClick={() => {
+                  setWhole(true);
+                  panel.current?.focus({ preventScroll: true });
+                }}
+                data-testid="coach-before"
+              >
+                {words('coach.before')}
+              </button>
+            )}
             <button
               type="button"
               className="button button-small coach-close"
@@ -173,19 +186,6 @@ export default function ThinkingHelper({
               ✕
             </button>
           </div>
-        )}
-        {before > 0 && (
-          <button
-            type="button"
-            className="link-button coach-before"
-            onClick={() => {
-              setWhole(true);
-              panel.current?.focus({ preventScroll: true });
-            }}
-            data-testid="coach-before"
-          >
-            {words('coach.before')}
-          </button>
         )}
         {/* Always in the page, so that a screen reader reads each new line as it comes. */}
         <div role="log" aria-live="polite" className="coach-lines" data-testid="coach-lines">

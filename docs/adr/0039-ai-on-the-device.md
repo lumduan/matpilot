@@ -4,7 +4,8 @@
   26a, unit 1's seven levels with nothing to push, is built
   ([as built](#as-built-26a-2026-12-24)), and goes to the dev site on the maintainer's yes of
   2026-12-28 (PR #359). On a phone it stands under the blocks, and its conversation right under the
-  robot it talks about, since the page's order there changed (PR #381).
+  robot it talks about, since the page's order there changed (PR #381). There it shows the child's
+  newest answer and what follows it, and **Show earlier** the rest, so that the robot stays in view.
 - Date: 2026-12-24
 - Builds on:
   - [ADR 0022](0022-learn-course.md): a level's goals, checked from the run; its solution, never

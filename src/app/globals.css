@@ -8915,8 +8915,9 @@ dialog.blocklyDialog {
 
 /* A phone keeps the newest answer and what follows it; this shows the rest. */
 .coach-before {
-  align-self: flex-start;
+  flex: 1;
   min-height: 44px;
+  text-align: right;
 }
 
 .coach-line[hidden] {
@@ -8962,6 +8963,11 @@ dialog.blocklyDialog {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.4rem;
+}
+
+/* The fifth answer has a row of its own, so it stays on one line. */
+.coach-sides > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 
 .coach-on {

@@ -3631,7 +3631,7 @@ export const EN = {
   'coach.you': 'You:',
   'coach.show': 'Show me on the mat',
   'coach.close': 'Close',
-  'coach.before': 'Show what we said before',
+  'coach.before': 'Show earlier',
   // Its sentences. A slot is a block's number ({n}) or the block's own words ({block}), nothing else.
   'coach.say.first': 'First: from which block did the robot stop doing what you had in mind?',
   'coach.say.trying': 'Thank you. I am still trying things out. Wait a moment.',
