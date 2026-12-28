@@ -182,6 +182,15 @@ A maintainer's rule is that a control is always seen, never hidden until it work
 to its reason: the buttons are not hidden because they cannot work now, and the line that opens
 them says what they are for.
 
+## Kept when the page is left at once (2026-12-29)
+
+The Mats page and the level maker wait a moment before they write a change, so that a drag is one
+save and not a hundred. A page left inside that moment lost the change: a tick, a robot moved, a
+level's name. Now the first change is written at once, the ones after it at most every 300 ms, and
+what is still waiting is written as the page is put away (`pagehide`, `visibilitychange`), in the
+same turn, on the database already open: a browser lets nothing more run after that
+(`src/lib/storage/save-soon.ts`). `scripts/e2e/kept_on_leaving.py` checks it.
+
 ## Consequences
 
 - A child with no robot starts moving a robot on the first press, and Carry on follows them.

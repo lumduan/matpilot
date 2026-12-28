@@ -44,6 +44,9 @@ function fakeIndexedDb(refuses: Refuses) {
         oncomplete: null as (() => void) | null,
         onerror: null as (() => void) | null,
         onabort: null as (() => void) | null,
+        commit: () => {
+          for (const write of writes.splice(0)) write();
+        },
         abort: () => {
           if (ended || stuck) return;
           ended = true;
@@ -149,6 +152,13 @@ describe('the mats kept in this browser', () => {
     expect([files?.picture.type, await files?.picture.text()]).toEqual(['image/png', 'a picture']);
     await saveMat({ ...MAT, name: 'Town again' });
     expect(fake.stores.get('mats')?.get('m-1')).toMatchObject({ name: 'Town again' });
+  });
+
+  it('writes a change before the call returns: a page being left has no time after it', async () => {
+    const { fake, saveMat } = await storeWith(() => false);
+    await saveMat(MAT, FILES);
+    void saveMat({ ...MAT, walls: false });
+    expect(fake.stores.get('mats')?.get('m-1')).toMatchObject({ walls: false });
   });
 
   it('still says why when the browser keeps nothing at all', async () => {

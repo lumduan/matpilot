@@ -156,12 +156,20 @@ function MakerEditor({ initial, store }: { initial: OwnLevel; store: OwnLevelsSt
     }, KEEP_AFTER_MS);
     return () => clearTimeout(timer);
   }, [level, save]);
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    // By a link, or by reloading, closing or putting away the tab.
+    const leaving = () => {
       if (pending.current) save(pending.current);
-    },
-    [save],
-  );
+      pending.current = null;
+    };
+    window.addEventListener('pagehide', leaving);
+    document.addEventListener('visibilitychange', leaving);
+    return () => {
+      window.removeEventListener('pagehide', leaving);
+      document.removeEventListener('visibilitychange', leaving);
+      leaving();
+    };
+  }, [save]);
 
   const change = (next: OwnLevel) => {
     edited.current = true;

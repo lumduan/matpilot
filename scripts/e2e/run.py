@@ -51,6 +51,7 @@ CHECKS = {
     "docs_language": 45,
     "hub_leave_page": 24,
     "hub_stop_twice": 48,
+    "kept_on_leaving": 30,
     "keyboard": 7,
     "language": 71,
     "learn_ai_answer": 586,
