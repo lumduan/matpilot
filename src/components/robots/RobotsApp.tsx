@@ -31,7 +31,14 @@ import {
 } from '@/lib/robots/profile';
 import { MEASURES, type Measure, type MeasureSection } from '@/lib/robots/measures';
 import { RULES_PROFILES, robotChecks } from '@/lib/robots/rules';
-import { boxLength, boxWidth, footprint, overallHeight, turningRadius } from '@/lib/robots/shape';
+import {
+  boxLength,
+  boxWidth,
+  footprint,
+  overallHeight,
+  turningRadius,
+  widthWithWheels,
+} from '@/lib/robots/shape';
 import { CalibrateDialog } from './CalibrateDialog';
 import { MeasureHelp, type MeasureTopic } from './MeasureHelp';
 import { ModelDialog } from './ModelDialog';
@@ -436,6 +443,7 @@ function RobotForm({
   const auto = autoSpeed(robot);
   const req = (value: number | null) => value ?? 0;
   const mm = words('robots.unit.mm');
+  const overWheels = widthWithWheels(robot.body.widthMm, robot.wheels);
   /** The box being typed in, whose arrow the picture lights up; and which sensor's boxes. */
   const [active, setActive] = useState<Measure | null>(null);
   const [sensorAt, setSensorAt] = useState(0);
@@ -484,7 +492,11 @@ function RobotForm({
           value={robot.body.widthMm}
           onChange={(value) => set({ body: { ...robot.body, widthMm: req(value) } })}
           problem={problem('body.widthMm')}
-          hint={words('robots.widthHint')}
+          hint={
+            robot.model && overWheels > robot.body.widthMm
+              ? words('robots.widthModelHint', { mm: overWheels })
+              : words('robots.widthHint')
+          }
           testId="robot-width"
           mark={MEASURES.body.width}
           onActive={activeIn('width')}

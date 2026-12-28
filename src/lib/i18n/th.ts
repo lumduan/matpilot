@@ -1026,6 +1026,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
     'วัดหุ่นทั้งตัว หน่วยเป็น มม. บนไม้บรรทัด ขีดเล็กหนึ่งขีดคือ 1 มม.: 12 ซม. กับอีก 6 ขีดเล็ก คือ 126 แตะ i เพื่อดูวิธี',
   'robots.width': 'ความกว้าง (ซ้ายถึงขวา)',
   'robots.widthHint': 'วัดตรงที่กว้างที่สุด รวมล้อด้วย',
+  'robots.widthModelHint': 'เฉพาะตัวหุ่น รวมล้อเป็น {mm} มม.',
   'robots.length': 'ความยาว (หลังถึงหน้า)',
   'robots.height': 'ความสูง',
   'robots.axle': 'เพลาล้อ ห่างจากด้านหลัง',
@@ -1301,6 +1302,8 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'model.wheelsText': '{label} เส้นผ่านศูนย์กลาง {d} มม. กว้าง {w} มม. ห่างกัน {t} มม. (กลางถึงกลาง)',
   'model.body': 'ตัวหุ่น:',
   'model.bodyText': 'กว้าง {w} มม. ยาว {l} มม. สูง {h} มม. เพลาล้ออยู่ห่างจากด้านหลัง {a} มม.',
+  'model.bodyWheelsText':
+    'กว้าง {w} มม. (รวมล้อ {over} มม.) ยาว {l} มม. สูง {h} มม. เพลาล้ออยู่ห่างจากด้านหลัง {a} มม.',
   'model.weight': 'น้ำหนัก:',
   'model.weightText':
     'ประมาณ {g} กรัม จากการรวมน้ำหนักที่ประกาศไว้ของชิ้นส่วน {listed} ชิ้น ({listedGrams} กรัม){bySize}{unknown}',
