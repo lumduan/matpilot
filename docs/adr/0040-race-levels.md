@@ -3,7 +3,7 @@
 - Status: **Accepted** 2026-12-25 for the look and for the six races, on the maintainer's words
   below: they tried a clickable mockup of three of the races and passed it ("usable"). The smaller
   decisions, D1 to D12, are **chosen by the builder, open to change**. Built the same day, on the
-  dev site first (roadmap milestone 27).
+  dev site first, and live since 2026-12-28 (#400; roadmap milestone 27).
 - Date: 2026-12-25
 - Builds on:
   - [ADR 0022](0022-learn-course.md): a level as data, its page, stars, hints, the map;

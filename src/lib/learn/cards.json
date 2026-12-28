@@ -293,7 +293,8 @@
           "kind": "build",
           "number": "3-8",
           "idea": "colour sensor",
-          "mats": 2
+          "mats": 2,
+          "colour": "right"
         },
         {
           "id": "sensors-8",
@@ -333,7 +334,8 @@
           "kind": "build",
           "number": "4-1",
           "idea": "follow the line",
-          "mats": 2
+          "mats": 2,
+          "colour": "both"
         },
         {
           "id": "lines-2",
@@ -341,7 +343,8 @@
           "kind": "build",
           "number": "4-2",
           "idea": "follow the line",
-          "mats": 1
+          "mats": 1,
+          "colour": "right"
         },
         {
           "id": "lines-3",
@@ -349,7 +352,8 @@
           "kind": "build",
           "number": "4-3",
           "idea": "line up",
-          "mats": 1
+          "mats": 1,
+          "colour": "both"
         },
         {
           "id": "lines-4",
@@ -357,7 +361,8 @@
           "kind": "fix",
           "number": "4-4",
           "idea": "follow the line",
-          "mats": 2
+          "mats": 2,
+          "colour": "both"
         },
         {
           "id": "lines-5",
@@ -365,7 +370,8 @@
           "kind": "challenge",
           "number": "4-5",
           "idea": "follow the line",
-          "mats": 2
+          "mats": 2,
+          "colour": "both"
         },
         {
           "id": "lines-6",
@@ -373,7 +379,8 @@
           "kind": "build",
           "number": "4-6",
           "idea": "follow the line",
-          "mats": 2
+          "mats": 2,
+          "colour": "both"
         },
         {
           "id": "lines-7",
@@ -381,7 +388,8 @@
           "kind": "predict",
           "number": "4-7",
           "idea": "follow the line",
-          "mats": 1
+          "mats": 1,
+          "colour": "both"
         },
         {
           "id": "lines-9",
@@ -389,7 +397,8 @@
           "kind": "challenge",
           "number": "4-8",
           "idea": "follow the line",
-          "mats": 2
+          "mats": 2,
+          "colour": "both"
         },
         {
           "id": "lines-8",
@@ -405,7 +414,8 @@
           "kind": "challenge",
           "number": "4-10",
           "idea": "follow the line",
-          "mats": 3
+          "mats": 3,
+          "colour": "both"
         },
         {
           "id": "lines-11",
@@ -413,7 +423,8 @@
           "kind": "challenge",
           "number": "4-11",
           "idea": "follow the line",
-          "mats": 2
+          "mats": 2,
+          "colour": "both"
         }
       ]
     },
@@ -821,7 +832,8 @@
           "kind": "build",
           "number": "9-1",
           "idea": "line up",
-          "mats": 3
+          "mats": 3,
+          "colour": "both"
         },
         {
           "id": "sure-2",
@@ -853,7 +865,8 @@
           "kind": "build",
           "number": "9-5",
           "idea": "follow the line",
-          "mats": 3
+          "mats": 3,
+          "colour": "both"
         },
         {
           "id": "sure-6",
@@ -877,7 +890,8 @@
           "kind": "build",
           "number": "9-8",
           "idea": "line up",
-          "mats": 3
+          "mats": 3,
+          "colour": "both"
         },
         {
           "id": "sure-10",
@@ -909,7 +923,8 @@
           "kind": "challenge",
           "number": "9-12",
           "idea": "follow the line",
-          "mats": 3
+          "mats": 3,
+          "colour": "both"
         },
         {
           "id": "sure-13",
@@ -949,7 +964,8 @@
           "kind": "challenge",
           "number": "10-3",
           "idea": "claw",
-          "mats": 2
+          "mats": 2,
+          "colour": "both"
         },
         {
           "id": "mission-4",
@@ -989,7 +1005,8 @@
           "kind": "challenge",
           "number": "10-8",
           "idea": "claw",
-          "mats": 3
+          "mats": 3,
+          "colour": "both"
         },
         {
           "id": "mission-10",
@@ -1197,7 +1214,8 @@
           "kind": "challenge",
           "number": "12-10",
           "idea": "parking sensor",
-          "mats": 3
+          "mats": 3,
+          "colour": "both"
         }
       ]
     },

@@ -3409,6 +3409,19 @@ export const EN = {
     'Got the robot? Build it first. No robot? Skip this unit: Start takes you to unit 1, all in 3D.',
   // The claw robot's building guide, a PDF: in unit 0's row, and in a level's "Set it up for real".
   'learn.guide.title': 'Building guide',
+  // How many colour sensors the child's real robot has (src/components/learn/ColourSensorsChoice.tsx).
+  'learn.sensors.ask': 'My real robot has',
+  'learn.sensors.two': 'two colour sensors',
+  'learn.sensors.one': 'one colour sensor',
+  'learn.sensors.build':
+    'On page 24 of the building guide, put on only the sensor on the left of the picture. Its cable goes to port D.',
+  'learn.sensors.both':
+    'On a real mat this level needs two colour sensors. With one, do it here on the screen.',
+  'learn.sensors.right':
+    'This level’s answer looks with the right colour sensor, port C. Yours is the left one: choose port D in the blocks.',
+  'thumb.sensors': '2 sensors',
+  'thumb.sensorsTitle':
+    'On a real mat this level needs two colour sensors. On the screen it works as it is.',
   'learn.guide.size': 'PDF, {n} pages',
   'learn.loadedInto':
     'Loaded “{file}” into {name}’s progress: {count} passed in it. For each level, the better of the two is kept.',

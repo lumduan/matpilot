@@ -40,7 +40,7 @@ flowchart TD
     M24["24 · The robot's ports from the hub<br/>Connect, and the LEGO model dialog<br/>fills in each motor's and sensor's port<br/>ACTIVE — ADR 0037 accepted 2026-12-19<br/>as proposed; 24a to 24c built that day<br/>(on main the same day); checks 56 to 66, the hub's"]
     M25["25 · More boards, the ESP32 first<br/>the same blocks on cheap, common boards<br/>READY — ADR 0038 accepted 2026-12-24;<br/>the bench waits for a try in Chrome"]
     M26["26 · A helper on the device<br/>no key, no internet: it asks, points at a place,<br/>and never gives the answer<br/>ACTIVE — ADR 0039 accepted 2026-12-24;<br/>26a, unit 1, built 2026-12-28; 26b is next"]
-    M27["27 · Race levels<br/>a plan as a picture flow chart, against<br/>a plan written by AI beforehand<br/>ACTIVE — ADR 0040 accepted 2026-12-25;<br/>six races, project 9, on trial;<br/>into dev first"]
+    M27["27 · Race levels<br/>a plan as a picture flow chart, against<br/>a plan written by AI beforehand<br/>ACTIVE — ADR 0040 accepted 2026-12-25;<br/>six races, project 9, on trial;<br/>live since 2026-12-28"]
     GOAL["First usable release<br/>for classrooms and competitions<br/>GOAL"]
 
     M0 --> M1
@@ -925,7 +925,7 @@ and 3 followed on 2026-12-19 and 2026-12-20.
   same in every run of a level. Left open: the video's id once episode 6 is public, and the real
   robot (`docs/compatibility.md` checks 84 to 87).
 - The maintainer tried projects 6 and 7 on the dev site and passed both on 2026-12-24 (“ลองแล้วผ่าน”).
-  They go live with the rest of `dev`; their checks on a real robot stay open.
+  They are live since 2026-12-28 (#400); their checks on a real robot stay open.
 - ➡️ **Project 7, "Two minutes", built 2026-12-24** (episode 6 of the videos' second season, whose
   plan the maintainer accepted on 2026-12-23: Learn levels for that episode only; ADR 0033, "As
   built: project 7's levels"): `/learn/projects/two-minutes` and its levels `/learn/minutes-1` to
@@ -1138,11 +1138,12 @@ words, the six races and the builder's smaller decisions, D1 to D12, open to cha
 - [x] 27b: the maintainer's try on the dev site: passed on 2026-12-28 (“ใช้ได้”), nothing to change
 - [ ] 27c: the project's video when the season is out, and `trial` gone
 
-### 28 · The ideas of 26 to 28 December 2026 (all on dev)
+### 28 · The ideas of 26 to 28 December 2026 (live since 2026-12-28)
 
 The maintainer was away for three days and asked for ideas, each on a branch of its own, to choose
 from afterwards. On 2026-12-28 they went through them on one page and said yes to every one: #367 to
-#381 and #383 to #398, merged into dev together as #382.
+#381 and #383 to #398, merged into dev together as #382, and live the same evening with everything
+else on dev (#400), on the maintainer's “ขึ้น production ได้” (it may go live).
 
 - **New to a child:** lists ([ADR 0041](adr/0041-list-blocks.md)); any light by a number; the hub's
   lights in a run; Share by a link or a QR code ([ADR 0042](adr/0042-share-a-program-by-link.md));
@@ -1158,12 +1159,18 @@ from afterwards. On 2026-12-28 they went through them on one page and said yes t
 - **For the people who build it:** CI opens the site in a browser and runs every check in
   `scripts/e2e/` on each pull request.
 
-Decided on the same page, not built yet: a choice “I have one colour sensor”; one day, names of
-blocks of your own in Thai. Decided against: the Blocks page's file buttons behind one button on a
+Decided on the same page, built after the release, for dev first: **“My real robot has one colour
+sensor”**, beside the building guide on the Learn map and in a level's “Set it up for real”. The base
+set has one; the course robot has two. It says which sensor to put on (the left one, port D), marks
+the 16 levels that need both, and gives the Blocks page a robot without the other, so a block on port
+C is marked there. Of the 234 levels' own answers, 216 need the left sensor or none, and two use only
+the right one, whose page says to choose port D (`src/lib/learn/real-robot.ts`).
+
+Decided, for later: names of blocks of your own in Thai. Decided against: the Blocks page's file buttons behind one button on a
 phone (they stay in sight).
 
-Not tried yet: a real phone, tablet or hub, a real Safari, a screen reader, an old device. The stop
-test with a real robot comes before `dev` goes to `main`.
+Not tried yet: a real phone or tablet, a real Safari, a screen reader, an old device. The stop test
+with a real robot (checks 82 and 83 in [compatibility.md](compatibility.md)) came before the release.
 
 ## Keeping this roadmap current
 
