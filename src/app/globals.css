@@ -4528,6 +4528,19 @@ dialog.blocklyDialog {
   font-size: 0.95rem;
 }
 
+.path-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-bottom: 0.4rem;
+}
+
+.path-heading > .mats-heading {
+  margin: 0;
+}
+
 .mats-areas {
   margin: 0;
   padding: 0;
@@ -4714,6 +4727,82 @@ dialog.blocklyDialog {
   stroke-width: 2.5;
   vector-effect: non-scaling-stroke;
   cursor: grab;
+}
+
+.mat-robot-turn {
+  fill: none;
+  stroke: #1f5fbf;
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* Where the mat lies: two pictures, one pressed. */
+.add-mat-place {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.add-mat-place > legend {
+  margin-bottom: 0.3rem;
+  padding: 0;
+}
+
+.add-mat-place-choice {
+  position: relative;
+  display: grid;
+  gap: 0.3rem;
+  justify-items: center;
+  padding: 0.6rem 0.4rem;
+  text-align: center;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+
+.add-mat-place-choice[data-chosen='true'] {
+  border-color: var(--accent);
+}
+
+.add-mat-place-choice input {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+}
+
+.add-mat-place-choice svg {
+  width: 100%;
+  max-width: 7.5rem;
+}
+
+.add-mat-sheet {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+.add-mat-line {
+  stroke: var(--text);
+  stroke-width: 4;
+}
+
+.add-mat-wall,
+.add-mat-wall-back {
+  fill: var(--warn-border);
+  stroke: var(--text);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.add-mat-wall-back {
+  opacity: 0.65;
 }
 
 .mat-ruler line {
@@ -5965,6 +6054,43 @@ dialog.blocklyDialog {
 
 .path-panel .button-row {
   flex-wrap: wrap;
+}
+
+/* The panel scrolls and its list grows with every point: Run it on the mat and Send to Blocks stay
+   at its bottom, where a phone's page has them at the end of the panel. */
+@media (min-width: 48.01rem) {
+  .path-foot {
+    position: sticky;
+    bottom: -0.75rem;
+    z-index: 2;
+    margin: 0 -0.75rem;
+    padding: 0.6rem 0.75rem;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+}
+
+/* Room between the last tick and Run. */
+.mats-section > .field-check + .button-row {
+  margin-top: 0.6rem;
+}
+
+.run-how {
+  margin-top: 0.6rem;
+}
+
+.run-how summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.run-how ul {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
 }
 
 /* A robot from a LEGO model on the Robots page (ADR 0017). */

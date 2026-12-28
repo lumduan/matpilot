@@ -276,15 +276,6 @@ export function MatRunPanel({ run }: { run: MatRun }) {
         </span>
       </label>
       {run.realRobot && <DriftHint drift={run.robotDrift} />}
-      <p className="field-hint" data-testid="run-hint">
-        {[
-          words('matrun.hint.time', { s: run.seconds }),
-          run.realRobot ? words('matrun.hint.drifts') : words('matrun.hint.exact'),
-          words('matrun.hint.walls'),
-          run.physics ? words('matrun.hint.physics') : words('matrun.hint.noPhysics'),
-          words('matrun.hint.sensors'),
-        ].join(' ')}
-      </p>
       <div className="button-row">
         <RunButtons
           running={state.kind === 'running'}
@@ -327,6 +318,21 @@ export function MatRunPanel({ run }: { run: MatRun }) {
           onShowSpread={run.setShowSpread}
         />
       )}
+      {/* Twenty lines of small print stood between the program and Run until 2026-12-28. */}
+      <details className="run-how" data-testid="run-how">
+        <summary>{words('matrun.how')}</summary>
+        <ul className="field-hint" data-testid="run-hint">
+          {[
+            words('matrun.hint.time', { s: run.seconds }),
+            run.realRobot ? words('matrun.hint.drifts') : words('matrun.hint.exact'),
+            words('matrun.hint.walls'),
+            run.physics ? words('matrun.hint.physics') : words('matrun.hint.noPhysics'),
+            words('matrun.hint.sensors'),
+          ].map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      </details>
     </section>
   );
 }

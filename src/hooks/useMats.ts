@@ -12,6 +12,7 @@ import {
 } from '@/lib/mats/mat';
 import { EXAMPLE_MAT_URL, exampleMat } from '@/lib/mats/example';
 import type { PageSize } from '@/lib/mats/pdf-box';
+import { poseInMiddle } from '@/lib/mats/pose';
 import {
   canvasToPng,
   fromBase64,
@@ -56,6 +57,10 @@ export interface MatChoice {
   readonly widthMm?: number;
   readonly heightMm?: number;
   readonly rulesId: string | null;
+  /** On a table with walls round it, or flat on the floor (`Mat.walls`). */
+  readonly walls: boolean;
+  /** The robot that stands on it from the start, in the middle. */
+  readonly robot: RobotProfile | null;
 }
 
 export interface MatsStore {
@@ -234,10 +239,10 @@ export function useMats(): MatsStore {
             },
             rulesId: choice.rulesId,
             areas: [],
-            placement: null,
+            placement: choice.robot && poseInMiddle(choice.robot, size),
             lines: [],
             lineId: null,
-            walls: true,
+            walls: choice.walls,
           };
           const picture = await canvasToPng(await draft.pdf.draw(choice.page));
           draft.pdf.close();
@@ -263,10 +268,11 @@ export function useMats(): MatsStore {
           },
           rulesId: choice.rulesId,
           areas: [],
-          placement: null,
+          placement:
+            choice.robot && poseInMiddle(choice.robot, { widthMm: width, heightMm: height }),
           lines: [],
           lineId: null,
-          walls: true,
+          walls: choice.walls,
         };
         await store(mat, draft.file, draft.file);
         return mat;

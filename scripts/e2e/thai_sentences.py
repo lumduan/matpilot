@@ -144,6 +144,8 @@ drive.straight(2500)
 def run(page):
     open_mats(page, "run")
     page.wait(0.5)
+    # What is real in the run is folded under the button (ADR 0016, 2026-12-28).
+    page.eval(f"{T('run-how')}.open = true")
     thai("run: why it cannot start yet", texts(page, "run-blocked") + texts(page, "run-hint"))
     page.set_file("run-file-input", file_of("broken.json", "{}"))
     page.wait(1)

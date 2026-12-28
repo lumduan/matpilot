@@ -1623,7 +1623,7 @@ def main():
                              "(learn_map_picture, learn_projects_picture, …), keeping the others' index")
     args = parser.parse_args()
     only = [globals().get(name) for name in args.only or []]
-    if not all(callable(function) and function.__name__.endswith("_picture") for function in only):
+    if not all(callable(function) and function.__name__.endswith(("_picture", "_pictures")) for function in only):
         sys.exit(f"--only takes picture functions, such as learn_map_picture: {args.only}")
     if not args.chrome:
         sys.exit("Chromium or Chrome is needed: pass --chrome or set CHROME.")

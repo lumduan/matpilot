@@ -58,6 +58,19 @@ export function normalHeading(degrees: number): number {
   return Object.is(turned, -0) ? 0 : turned;
 }
 
+/** Where a robot stands on a mat it was just put on: in the middle, facing along x. */
+export function poseInMiddle(
+  robot: Pick<RobotProfile, 'id'>,
+  mat: { readonly widthMm: number; readonly heightMm: number },
+): MatPlacement {
+  return {
+    robotId: robot.id,
+    xMm: Math.round(mat.widthMm / 2),
+    yMm: Math.round(mat.heightMm / 2),
+    headingDeg: 0,
+  };
+}
+
 /**
  * The pose that puts the robot's outline in the middle of the area, facing `headingDeg`: its
  * turning point moves so that the outline, not the point, is centred.
