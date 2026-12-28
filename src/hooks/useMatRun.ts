@@ -7,7 +7,6 @@ import { solidsOfMat } from '@/lib/mats/mat';
 import { readLdraw } from '@/lib/ldraw/model';
 import { movingGeometry, type MovingGeometry, type RobotBox } from '@/lib/ldraw/moving';
 import { robotFromModel } from '@/lib/ldraw/robot-from-model';
-import { readSavedMeta, readSavedProgram } from './useBlocksEditor';
 import { loadBoxTable } from './useLdrawBoxes';
 import { useRunWait } from './useRunWait';
 import type { StoppedProgram } from './useStoppedBlock';
@@ -69,16 +68,20 @@ export type RunState =
  * keeps in this browser. They may have changed there since the run began, so the files that ran go
  * with them (src/lib/blocks/headless.ts `stoppedBlock`).
  */
-function stoppedProgram(
+async function stoppedProgram(
   source: ProgramSource,
   files: readonly SimFile[],
   result: SimResult,
-): StoppedProgram | null {
+): Promise<StoppedProgram | null> {
   const { end, trace } = result;
   if (end.reason !== 'error' || !trace) return null;
   if (source.kind === 'file') return source.saved ? { ...source.saved, files, trace } : null;
-  const program = readSavedProgram();
-  return program && { tabs: program.tabs, robot: readSavedMeta().robot, files, trace };
+  // Loaded only now: a page that runs programs well has no use for the Blocks page's own code.
+  const kept = await import('./useBlocksEditor').catch(() => null);
+  const program = kept?.readSavedProgram();
+  return kept && program
+    ? { tabs: program.tabs, robot: kept.readSavedMeta().robot, files, trace }
+    : null;
 }
 
 function subscribe(listener: () => void): () => void {
@@ -281,12 +284,9 @@ export function useMatRun(
             : {}),
         };
         const result = await runOnMat(input, undefined, stopper.signal);
-        setState({
-          kind: 'done',
-          result,
-          review: reviewRun(result, robot, mat),
-          stopped: stoppedProgram(override ?? source, runFiles, result),
-        });
+        const stopped = await stoppedProgram(override ?? source, runFiles, result);
+        if (stopper.signal.aborted) return;
+        setState({ kind: 'done', result, review: reviewRun(result, robot, mat), stopped });
         setPlaying(true);
       } catch (error) {
         // Stopped: Stop has said so already, or something else took the run's place.
