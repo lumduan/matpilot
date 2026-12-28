@@ -488,6 +488,14 @@ export function ModelDialog({
                   : '',
               })}
             </p>
+            {/* What MatPilot is not sure of, first: under the ports nobody saw it. */}
+            {found.notes.length > 0 && (
+              <ul className="notice notice-warn model-notes" data-testid="model-notes">
+                {found.notes.map((note, index) => (
+                  <li key={index}>{sayPhrase(words, note)}</li>
+                ))}
+              </ul>
+            )}
             {boxes.status === 'ready' && (
               <ModelView3d
                 file={file}
@@ -713,13 +721,6 @@ export function ModelDialog({
                     </p>
                   )}
                 </>
-              )}
-              {found.notes.length > 0 && (
-                <ul className="notice notice-warn model-notes" data-testid="model-notes">
-                  {found.notes.map((note, index) => (
-                    <li key={index}>{sayPhrase(words, note)}</li>
-                  ))}
-                </ul>
               )}
             </section>
 
