@@ -3067,7 +3067,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'guide.about': 'ดูคลิปแล้วทำตามได้เลย ({time})',
   'guide.robots.title': 'วัดหุ่นของตัวเอง',
   'guide.robots-model.title': 'หุ่นจากโมเดล LEGO®',
-  'guide.mats.title': 'วิธีใช้หน้า Mats',
+  'guide.mats.title': 'วิธีใช้หน้าสนาม',
   'lesson.tile': 'ดูคลิปบทเรียน',
   'lesson.tileLabel': 'ดูคลิปบทเรียนของบทที่ {n} {title} ({time})',
   'lesson.title': 'คลิปบทเรียน: บทที่ {n} {title}',
