@@ -3745,6 +3745,7 @@ code {
 .robots-page {
   display: flex;
   flex-direction: column;
+  min-height: 100vh;
   min-height: 100dvh;
   background: var(--bg);
 }
@@ -4074,6 +4075,7 @@ code {
   flex: none;
   display: flex;
   flex-direction: column;
+  height: 100vh;
   height: 100dvh;
   min-height: 30rem;
   background: var(--bg);
@@ -4412,6 +4414,7 @@ code {
 @media (max-width: 48rem) {
   .mats-page {
     height: auto;
+    min-height: 100vh;
     min-height: 100dvh;
   }
 
@@ -4420,6 +4423,7 @@ code {
   }
 
   .mats-stage {
+    height: 58vh;
     height: 58dvh;
     flex: none;
   }
@@ -5154,6 +5158,7 @@ code {
   }
 
   .mats-stage:has(.path-bar) {
+    height: 74vh;
     height: 74dvh;
   }
 }
@@ -6884,6 +6889,7 @@ code {
 .learn-level {
   display: flex;
   flex-direction: column;
+  min-height: 100vh;
   min-height: 100dvh;
   background: var(--bg);
 }
@@ -7017,34 +7023,35 @@ code {
 }
 
 /* Printing a certificate prints only the certificate, on one page: the rest of the map is taken
-   out of the page, not only hidden, or it would still fill pages after it. */
+   out of the page, not only hidden, or it would still fill pages after it. The class comes from
+   Certificate.tsx: Firefox 115 has no `:has()`. */
 @media print {
-  body:has(.learn-certificate-overlay) .learn-map > :not(.learn-certificate-overlay) {
+  body.certificate-shown .learn-map > :not(.learn-certificate-overlay) {
     display: none;
   }
 
-  body:has(.learn-certificate-overlay) * {
+  body.certificate-shown * {
     visibility: hidden;
   }
 
   /* As specific as the rule above, so it wins: (0,2,1) against (0,1,1). */
-  body:has(.learn-certificate-overlay) .learn-certificate-overlay,
-  body:has(.learn-certificate-overlay) .learn-certificate-overlay * {
+  body.certificate-shown .learn-certificate-overlay,
+  body.certificate-shown .learn-certificate-overlay * {
     visibility: visible;
   }
 
-  body:has(.learn-certificate-overlay) .learn-certificate-overlay {
+  body.certificate-shown .learn-certificate-overlay {
     position: static;
     display: block;
     padding: 0;
     background: none;
   }
 
-  body:has(.learn-certificate-overlay) .learn-certificate {
+  body.certificate-shown .learn-certificate {
     margin: 0 auto;
   }
 
-  body:has(.learn-certificate-overlay) .learn-certificate-actions {
+  body.certificate-shown .learn-certificate-actions {
     display: none;
   }
 }
@@ -8787,6 +8794,7 @@ g.mp-step-count text {
    */
   .learn-level {
     flex: none;
+    height: 100vh;
     height: 100dvh;
   }
 
@@ -8901,6 +8909,7 @@ g.mp-step-count text {
 .learn-maker {
   display: flex;
   flex-direction: column;
+  min-height: 100vh;
   min-height: 100dvh;
   background: var(--bg);
 }
@@ -9168,6 +9177,7 @@ g.mp-step-count text {
    */
   .learn-maker {
     flex: none;
+    height: 100vh;
     height: 100dvh;
   }
 
@@ -9806,6 +9816,7 @@ a.video-link:focus-visible {
   bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   width: min(36rem, calc(100% - 2rem));
+  max-height: calc(100vh - 2rem);
   max-height: calc(100dvh - 2rem);
   overflow-y: auto;
   padding: 0.75rem 1rem;

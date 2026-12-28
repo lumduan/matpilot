@@ -66,7 +66,9 @@ A browser in which the pages cannot start (Firefox before 94, the others before 
 above) says so at the bottom of the page (`src/lib/compat/too-old.ts`, `public/too-old.js`), and `scripts/verify-export.mjs` (check 11) fails the build when a script holds
 something the oldest of them cannot read. What a browser reads but does not have is not found by
 any check but trying it: `src/lib/mats/older-browsers.ts` and `src/lib/blocks/older-browsers.ts`
-stand in for two such things.
+stand in for two such things. In the styles, `dvh` has a `vh` before it (Chrome before 108), and
+`:has()` (Firefox before 121, Chrome before 105) only makes something nicer: nothing a page needs
+may rest on it.
 
 Tried on 2026-12-28 with the browsers' own engines, headless on Linux, on the built site: the home
 page, the Learn map, level 1-1 (its blocks, the robot in 3D, Run, its Python), the Blocks page, the
