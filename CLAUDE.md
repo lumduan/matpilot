@@ -396,7 +396,8 @@ entry in [NOTICE](NOTICE).
     `level.ts`). Client code imports `cards.ts`, never `course.ts` or `projects.ts`
     (`page-imports.test.ts`). **After adding or changing a level, unit or project, write the cards
     again:** `docker compose run --rm dev pnpm test src/lib/learn/cards.test.ts -u`; the test
-    fails until then.
+    fails until then. The map fetches a level's page ahead only once it has stayed in the window
+    a moment (`useRestedInView`), never every level scrolled past.
     **Every level needs a solution:** `levels.test.ts` runs it
     through the generator and the simulation and fails if it does not pass in the level's best
     number of blocks, or uses a block the level does not offer. A level with other versions of its
