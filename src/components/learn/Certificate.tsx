@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import { Icon } from '@/components/Icon';
 import { useLearnerName } from '@/hooks/useLearn';
 import { useLevelTexts } from '@/hooks/useLevelTexts';
@@ -40,6 +41,11 @@ export function Certificate({
   const words = useWords();
   const { locale } = useLocale();
   const levelTexts = useLevelTexts();
+  // While it is open, Print prints it alone (globals.css).
+  useEffect(() => {
+    document.body.classList.add('certificate-shown');
+    return () => document.body.classList.remove('certificate-shown');
+  }, []);
   // Thai dates read in the Thai way, with the Buddhist year (12 ธันวาคม 2569).
   const date = new Date().toLocaleDateString(locale === 'th' ? 'th-TH' : 'en-GB', {
     day: 'numeric',
