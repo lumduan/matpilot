@@ -1017,7 +1017,7 @@ export function createEditor(options: EditorOptions): EditorHandle {
     async applyPython(tabId, text) {
       const { readTabPython } = await loadPythonTools();
       const tab = tabs.find((each) => each.id === tabId);
-      if (!tab) return [{ from: 0, to: 0, message: 'This tab is gone.' }];
+      if (!tab) return [{ from: 0, to: 0, message: blockText('This tab is gone.') }];
       const read = readTabPython(programTabs, tabId, text, readOptions);
       if (read.problems.length > 0 || !read.state) return read.problems;
       previous = { program: save(), meta };

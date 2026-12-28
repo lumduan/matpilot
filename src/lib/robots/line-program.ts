@@ -23,6 +23,7 @@
  * height, so the two readings are the child's: measured on the real mat, or estimated from the
  * mat's picture on the Mats page (ADR 0021, section 2).
  */
+import { phrase, type Phrase } from '../i18n/phrase';
 
 /** The Python names the helpers define (reserved, so user variables never take one). */
 export const LINE_NAMES = {
@@ -316,15 +317,15 @@ export const followBetweenUntilHelper = (
     return True`;
 
 /** The sensors' spacing against the line's width: the best is about 1.5 times (see above). */
-export function spacingAdvice(spacingMm: number, lineWidthMm: number): string | null {
-  const best = `${Math.round(lineWidthMm * 1.5)} to ${Math.round(lineWidthMm * 1.75)} mm`;
-  if (spacingMm > lineWidthMm * 2) {
-    return `The two sensors are ${Math.round(spacingMm)} mm apart, more than twice the line’s ${Math.round(lineWidthMm)} mm: the robot may weave. About ${best} apart suits this line.`;
-  }
-  if (spacingMm < lineWidthMm) {
-    return `The two sensors are only ${Math.round(spacingMm)} mm apart, less than the line’s ${Math.round(lineWidthMm)} mm: the robot may swing on curves. About ${best} apart suits this line.`;
-  }
-  return null;
+export function spacingAdvice(spacingMm: number, lineWidthMm: number): Phrase | null {
+  const wide = spacingMm > lineWidthMm * 2;
+  if (!wide && spacingMm >= lineWidthMm) return null;
+  return phrase(wide ? 'path.note.wide' : 'path.note.narrow', {
+    mm: Math.round(spacingMm),
+    line: Math.round(lineWidthMm),
+    from: Math.round(lineWidthMm * 1.5),
+    to: Math.round(lineWidthMm * 1.75),
+  });
 }
 
 /** A line's width when it has not been measured from the mat's picture, mm. */

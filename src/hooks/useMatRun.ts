@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { cleanProgramName, parseProgramFile } from '@/lib/blocks/program-file';
+import { phrase, type Phrase } from '@/lib/i18n/phrase';
+import type { Said } from '@/lib/learn/said';
 import type { Mat, MatPlacement } from '@/lib/mats/mat';
 import { solidsOfMat } from '@/lib/mats/mat';
 import { readLdraw } from '@/lib/ldraw/model';
@@ -40,6 +42,9 @@ import { playEffect } from '@/lib/sound/player';
 /** Without rules, a run stops after this long. */
 export const DEFAULT_RUN_SECONDS = 120;
 
+/** A program file larger than this is not one (as on the Blocks page), bytes. */
+const MAX_FILE_BYTES = 2_000_000;
+
 export type ProgramSource =
   | { readonly kind: 'blocks' }
   | {
@@ -62,7 +67,8 @@ export type RunState =
     }
   /** Stop was pressed while the run was being worked out. */
   | { readonly kind: 'stopped' }
-  | { readonly kind: 'error'; readonly message: string };
+  /** `said`: what the page says, in its language; an engine's own words as they are. */
+  | { readonly kind: 'error'; readonly said: Phrase | string };
 
 /**
  * The program a run stopped in with an error: the loaded file's blocks, or those the Blocks page
@@ -159,14 +165,21 @@ export function useMatRun(
 
   const files = source.kind === 'blocks' ? (handoff?.files ?? null) : source.files;
   const programName = source.kind === 'blocks' ? (handoff?.name ?? null) : source.name;
-  const blocked =
-    !mat || !robot || !placement
-      ? 'Choose the robot and place it on the mat first.'
-      : !files
-        ? 'Open the Blocks page once, or load a program file, to have a program to run.'
-        : source.kind === 'blocks' && (handoff?.problems ?? 0) > 0
-          ? `The blocks have ${handoff!.problems === 1 ? 'a problem' : `${handoff!.problems} problems`} to fix on the Blocks page first.`
-          : null;
+  const problems = source.kind === 'blocks' ? (handoff?.problems ?? 0) : 0;
+  /** Why Run is off: the page says it in its language. */
+  const blocked = useMemo(
+    (): Phrase | null =>
+      !mat || !robot || !placement
+        ? phrase('matrun.blocked.place')
+        : !files
+          ? phrase('matrun.blocked.program')
+          : problems === 1
+            ? phrase('matrun.blocked.problem')
+            : problems > 1
+              ? phrase('matrun.blocked.problems', { n: problems })
+              : null,
+    [mat, robot, placement, files, problems],
+  );
   const seconds = rules?.runSeconds ?? DEFAULT_RUN_SECONDS;
   // The picture at 1 px/mm, made once per picture, and only for a robot with a colour sensor.
   const pixels = useRef<{ picture: ImageBitmap; size: string; pixels: MatPixels | null } | null>(
@@ -293,7 +306,7 @@ export function useMatRun(
         if (stopper.signal.aborted) return;
         setState({
           kind: 'error',
-          message: error instanceof Error ? error.message : String(error),
+          said: error instanceof Error ? error.message : String(error),
         });
       } finally {
         if (working.current === stopper) {
@@ -350,19 +363,26 @@ export function useMatRun(
    * not show.
    */
   const loadFile = useCallback(
-    async (text: string, fileName: string): Promise<string | null> => {
-      const parsed = parseProgramFile(text, fileName);
-      if (!parsed.ok) return parsed.message;
+    async (file: File): Promise<Said | null> => {
+      if (file.size > MAX_FILE_BYTES) return { key: 'files.tooLargeProgram' };
+      let text: string;
+      try {
+        text = await file.text();
+      } catch {
+        return { key: 'learn.unreadable' };
+      }
+      const parsed = parseProgramFile(text, file.name);
+      if (!parsed.ok) return parsed.said;
       let generated;
       try {
         const { generateSaved } = await import('@/lib/blocks/headless');
         generated = generateSaved(parsed.tabs, parsed.robot);
       } catch {
-        return 'This program file could not be opened. Open it on the Blocks page to see why.';
+        return { key: 'matrun.file.failed' };
       }
       const problem = generated.problems[0];
       if (problem) {
-        return `This program has something to fix first: ${problem.message} Open it on the Blocks page to fix it.`;
+        return { key: 'matrun.file.problem', values: { problem: problem.message } };
       }
       const files = generated.files.map((file) => ({ name: file.name, code: file.code }));
       // The last program's run, if it is still being worked out, is not wanted any more.

@@ -3,9 +3,15 @@
 import { useEffect, useRef } from 'react';
 import { ControllerDrawing } from '@/components/blocks/ControllerPanel';
 import { Icon } from '@/components/Icon';
+import { useLabelTexts } from '@/hooks/useLevelTexts';
 import { useWords } from '@/hooks/useLocale';
 import { controllerProfile } from '@/lib/controller/layout';
-import { momentAt, stateAt, type ControllerTape } from '@/lib/controller/tape';
+import {
+  momentAt,
+  stateAt,
+  type ControllerMoment,
+  type ControllerTape,
+} from '@/lib/controller/tape';
 import { CONTROLLER_LINE_PREFIX, type ControllerValues } from '@/lib/controller/xbox';
 import type { SimResult } from '@/lib/sim/runner';
 
@@ -44,6 +50,9 @@ export function TapeView({
   };
 
   const words = useWords();
+  const labelTexts = useLabelTexts();
+  // A recording of the child's own, and one in a made level, keep their words.
+  const does = (moment: ControllerMoment) => labelTexts?.[moment.words] ?? moment.words;
   const seconds = (ms: number) => words('check.seconds', { n: (ms / 1000).toFixed(1) });
   const list = useRef<HTMLOListElement>(null);
   const index = now ? tape.indexOf(now) : -1;
@@ -68,7 +77,7 @@ export function TapeView({
         <p role="status" data-testid="learn-tape-now">
           {now ? (
             <>
-              <span className="learn-tape-time">{seconds(now.atMs)}</span> {now.words}
+              <span className="learn-tape-time">{seconds(now.atMs)}</span> {does(now)}
             </>
           ) : (
             words('tape.press')
@@ -82,7 +91,7 @@ export function TapeView({
             className={moment === now ? 'learn-tape-current' : undefined}
             aria-current={moment === now ? 'step' : undefined}
           >
-            <span className="learn-tape-time">{seconds(moment.atMs)}</span> {moment.words}
+            <span className="learn-tape-time">{seconds(moment.atMs)}</span> {does(moment)}
           </li>
         ))}
       </ol>

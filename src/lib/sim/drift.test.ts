@@ -1,3 +1,4 @@
+import { english } from '../i18n/phrase';
 import { loadMicroPython } from '@micropython/micropython-webassembly-pyscript';
 import { describe, expect, it } from 'vitest';
 import {
@@ -125,7 +126,7 @@ describe('the robot a seed draws', () => {
   });
 
   it('is described in words for the page', () => {
-    const words = describeDrift(model({ a: 0.012, b: -0.0044, k: 2e-5, g: 0.003 }));
+    const words = describeDrift(model({ a: 0.012, b: -0.0044, k: 2e-5, g: 0.003 })).map(english);
     expect(words).toEqual([
       'Each metre, it drives 12 mm further than its wheels say.',
       'Each 90° turn, it turns 0.4° less than its wheels say.',

@@ -37,6 +37,19 @@ export function useLocale(): {
 export const useWords = (): Words => useLocale().words;
 
 /**
+ * The words of the language the blocks are shown in: English until the "Translate into Thai"
+ * button is pressed (src/lib/i18n/block-words.ts). For what is made of a block's own words outside
+ * the editor, as the Mats page's list of moves. (`useBlockWords` gives a block's word for its English.)
+ */
+export function useWordsAsBlocks(): Words {
+  const { locale, translated } = useLocale();
+  return useMemo(
+    () => wordsFor(translated ? locale : DEFAULT_LOCALE, translated),
+    [locale, translated],
+  );
+}
+
+/**
  * The page's language, once for the whole page (the root layout's `PageLanguage`): sets
  * `<html lang>` to the language shown and, when that is the language the head script chose
  * (src/lib/i18n/first-paint.ts), shows the words it hid. While the page starts it draws the built

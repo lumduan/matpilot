@@ -18,7 +18,9 @@ import {
   type ModelChoices,
 } from '@/lib/ldraw/apply-model';
 import { balanceNote, modelBalance, withLoad } from '@/lib/ldraw/balance';
+import { sayPhrase } from '@/lib/i18n/phrase';
 import { checkMoving, filesFromPacked, type MovingCheck } from '@/lib/ldraw/connections';
+import { PART_NAMES } from '@/lib/ldraw/part-names';
 import { MAX_MODEL_BYTES, modelFileKind, readLdraw } from '@/lib/ldraw/model';
 import { submodelNames, type MovingPart, type PartAxis } from '@/lib/ldraw/moving';
 import { courseClawMoving } from '@/lib/learn/course-robot';
@@ -67,20 +69,7 @@ function whereWords(words: Words, xMm: number, yMm: number): string {
   return words('model.where', { along, side });
 }
 
-/** The parts' names (src/lib/ldraw/parts.ts) and the front's reasons, by their English. */
-const PART_NAMES: Readonly<Record<string, WordKey>> = {
-  'SPIKE Prime hub': 'model.part.hub',
-  'Robot Inventor hub': 'model.part.inventorHub',
-  'Large motor': 'model.part.large',
-  'Medium motor': 'model.part.medium',
-  'Small motor': 'model.part.small',
-  'Colour sensor': 'model.part.colour',
-  'Distance sensor': 'model.part.distance',
-  'Force sensor': 'model.part.force',
-  Wheel: 'model.part.wheel',
-  'Wheel 56 mm': 'model.part.wheel56',
-  'Wheel 88 mm': 'model.part.wheel88',
-};
+/** The front's reasons, by their English (src/lib/ldraw/robot-from-model.ts). */
 const FRONT_REASONS: Readonly<Record<string, WordKey>> = {
   'MatPilot could not tell which way is the front.': 'model.reason.unknown',
   'The distance sensor looks this way.': 'model.reason.distance',
@@ -155,9 +144,9 @@ function MovingCheckNotes({ checks }: { checks: readonly MovingCheck[] }) {
     <div className="notice notice-warn" data-testid="model-moving-check" data-result="problems">
       <p>{words('model.checkProblems')}</p>
       <ul>
-        {problems.map(({ submodel, problem }) => (
-          <li key={`${submodel} ${problem}`}>
-            <code>{submodel}</code>: {problem}
+        {problems.map(({ submodel, problem }, index) => (
+          <li key={index}>
+            <code>{submodel}</code>: {sayPhrase(words, problem)}
           </li>
         ))}
       </ul>
@@ -348,7 +337,13 @@ export function ModelDialog({
   const choose = async (picked: File | undefined) => {
     setFileError(null);
     if (!picked) return;
-    const head = await picked.slice(0, 4).text();
+    let head: string;
+    try {
+      head = await picked.slice(0, 4).text();
+    } catch {
+      setFileError(words('learn.unreadable'));
+      return;
+    }
     const kind = modelFileKind(picked.name, head);
     if (kind === 'studio') {
       setFileError(words('model.studioFile'));
@@ -362,7 +357,14 @@ export function ModelDialog({
       setFileError(words('model.tooBig'));
       return;
     }
-    setFile({ fileName: picked.name, text: await picked.text() });
+    let text: string;
+    try {
+      text = await picked.text();
+    } catch {
+      setFileError(words('learn.unreadable'));
+      return;
+    }
+    setFile({ fileName: picked.name, text });
     setTurned(false);
     setChoices(null);
     setHubStart(null);
@@ -453,12 +455,13 @@ export function ModelDialog({
         )}
         {file && boxes.status === 'error' && (
           <p className="notice notice-error" role="alert">
-            {boxes.message}
+            {sayPhrase(words, boxes.said)}
           </p>
         )}
-        {result && !result.ok && (
+        {/* One file is spoken of at a time: the newest, when it could not be read. */}
+        {!fileError && result && !result.ok && (
           <p className="notice notice-error" role="alert" data-testid="model-error">
-            {result.message}
+            {sayPhrase(words, result.said)}
           </p>
         )}
 
@@ -705,8 +708,8 @@ export function ModelDialog({
               )}
               {found.notes.length > 0 && (
                 <ul className="notice notice-warn model-notes" data-testid="model-notes">
-                  {found.notes.map((note) => (
-                    <li key={note}>{note}</li>
+                  {found.notes.map((note, index) => (
+                    <li key={index}>{sayPhrase(words, note)}</li>
                   ))}
                 </ul>
               )}

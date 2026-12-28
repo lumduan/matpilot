@@ -1,6 +1,7 @@
 import { loadMicroPython } from '@micropython/micropython-webassembly-pyscript';
 import { describe, expect, it } from 'vitest';
 import type { SimRobot } from './engine';
+import { english } from '../i18n/phrase';
 import { MAX_PRINTED, MAX_TEXT } from './output';
 import {
   MAX_TRACE,
@@ -150,7 +151,7 @@ print(timer.time() >= 500, eye.color(), eye.reflection(), sonar.distance(), bump
     // The robot at (500, 500) facing up: the colour sensor 60 mm ahead sees white; the
     // distance sensor 80 mm ahead sees the wall at y 1000; no touch sensor on E.
     expect(result.events.map((event) => event.text)).toEqual(['True Color.WHITE 100 420 False']);
-    expect(result.sensorsMissing).toEqual(['touch sensor on port E']);
+    expect(result.sensorsMissing.map(english)).toEqual(['touch sensor on port E']);
   });
 
   it('sees a solid object, drives up to it and feels it with a touch sensor', async () => {
@@ -201,7 +202,7 @@ print(side.distance())
       sensors: [...base.sensors, { type: 'distance', port: 'F', xMm: 0, yMm: 0, facing: 'down' }],
     });
     expect(result.events.map((event) => event.text)).toEqual(['True', 'Color.BLACK True', '2000']);
-    expect(result.sensorsMissing).toEqual([
+    expect(result.sensorsMissing.map(english)).toEqual([
       'distance sensor looking forward, back, left or right on port F',
     ]);
   });

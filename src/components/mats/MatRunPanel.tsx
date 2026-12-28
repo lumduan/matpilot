@@ -12,6 +12,8 @@ import type { MatRun, RunState } from '@/hooks/useMatRun';
 import { useSaid } from '@/hooks/useSaid';
 import { useStoppedBlock } from '@/hooks/useStoppedBlock';
 import { whyStopped } from '@/lib/blocks/why-stopped';
+import { sayPhrase, type Phrase } from '@/lib/i18n/phrase';
+import type { Said } from '@/lib/learn/said';
 import type { WordKey, Words } from '@/lib/i18n/words';
 import type { RunReview } from '@/lib/sim/review';
 import type { Spread } from '@/lib/sim/spread';
@@ -29,6 +31,10 @@ export const PATH_RUN_NAME = 'Drawn path';
 const secondsIn = (words: Words, ms: number) =>
   words('check.seconds', { n: (ms / 1000).toFixed(1) });
 const round = (value: number) => Math.round(value);
+
+/** What stopped a run: the page's own words, or the engine's as they are. */
+const errorText = (words: Words, said: Phrase | string) =>
+  typeof said === 'string' ? said : sayPhrase(words, said);
 
 /** The mat's walls by name (src/lib/sim/engine.ts, WallName). */
 const WALL_WORDS: Readonly<Record<string, WordKey>> = {
@@ -79,7 +85,7 @@ function Checks({ review }: { review: RunReview }) {
     })),
     ...review.happened.map((each) => ({
       ok: 'note' as const,
-      text: words('matrun.happened', { what: each.text, time: seconds(each.at) }),
+      text: words('matrun.happened', { what: sayPhrase(words, each.said), time: seconds(each.at) }),
     })),
     ...review.objectsIn.map((each) => ({
       ok: true,
@@ -191,8 +197,9 @@ function Stopped({ run }: { run: MatRun }) {
  */
 export function MatRunPanel({ run }: { run: MatRun }) {
   const words = useWords();
+  const sayIt = useSaid();
   const fileInput = useRef<HTMLInputElement>(null);
-  const [fileError, setFileError] = useState<string | null>(null);
+  const [fileError, setFileError] = useState<Said | null>(null);
   const state = run.state;
   return (
     <section className="mats-section" aria-label={words('matrun.label')} data-testid="run-panel">
@@ -231,14 +238,18 @@ export function MatRunPanel({ run }: { run: MatRun }) {
           const file = event.target.files?.[0];
           event.target.value = '';
           if (!file) return;
-          setFileError(await run.loadFile(await file.text(), file.name));
+          setFileError(await run.loadFile(file));
         }}
         data-testid="run-file-input"
       />
       <button type="button" className="link-button" onClick={() => fileInput.current?.click()}>
         {words('matrun.loadFile')}
       </button>
-      {fileError && <p className="notice notice-error">{fileError}</p>}
+      {fileError && (
+        <p className="notice notice-error" role="alert" data-testid="run-file-error">
+          {sayIt(fileError)}
+        </p>
+      )}
       <label className="field-check" data-testid="run-physics-field">
         <input
           type="checkbox"
@@ -297,13 +308,13 @@ export function MatRunPanel({ run }: { run: MatRun }) {
       </div>
       {run.blocked && (
         <p className="field-hint" data-testid="run-blocked">
-          {run.blocked}
+          {sayPhrase(words, run.blocked)}
         </p>
       )}
       {state.kind === 'stopped' && <Stopped run={run} />}
       {state.kind === 'error' && (
         <p className="notice notice-error" role="alert" data-testid="run-error">
-          {state.message}
+          {errorText(words, state.said)}
         </p>
       )}
       {state.kind === 'done' && (
@@ -330,7 +341,7 @@ export function RunSummary({ run }: { run: MatRun }) {
   if (state.kind === 'error') {
     return (
       <p className="notice notice-error" role="alert" data-testid="run-error">
-        {state.message}
+        {errorText(words, state.said)}
       </p>
     );
   }
@@ -388,11 +399,11 @@ export function PlaybackBar({
       >
         {run.playing ? (
           <>
-            <Icon name="pause" /> {words('level.pause')}
+            <Icon name="pause" /> <span className="button-words">{words('level.pause')}</span>
           </>
         ) : (
           <>
-            <Icon name="play" /> {words('matrun.play')}
+            <Icon name="play" /> <span className="button-words">{words('matrun.play')}</span>
           </>
         )}
       </button>
@@ -488,8 +499,8 @@ function DriftRobot({ drift }: { drift: DriftModel }) {
     <div className="field-hint" data-testid="run-drift-robot">
       <p>{words('matrun.driftRobot', { seed: drift.seed, from })}</p>
       <ul>
-        {describeDrift(drift).map((text) => (
-          <li key={text}>{text}</li>
+        {describeDrift(drift).map((each) => (
+          <li key={each.key}>{sayPhrase(words, each)}</li>
         ))}
       </ul>
     </div>
@@ -643,8 +654,8 @@ const RunResult = memo(function RunResult({
       {state.review.differences.length > 0 && (
         <div className="notice notice-warn" data-testid="run-differences">
           <ul>
-            {state.review.differences.map((text) => (
-              <li key={text}>{text}</li>
+            {state.review.differences.map((each) => (
+              <li key={each.key}>{sayPhrase(words, each)}</li>
             ))}
           </ul>
         </div>
@@ -654,7 +665,9 @@ const RunResult = memo(function RunResult({
       {state.result.sensorsMissing.length > 0 && (
         <p className="notice notice-warn" data-testid="run-sensors">
           {words('matrun.missing', {
-            list: state.result.sensorsMissing.join(words('matrun.missingJoin')),
+            list: state.result.sensorsMissing
+              .map((each) => sayPhrase(words, each))
+              .join(words('matrun.missingJoin')),
           })}
         </p>
       )}

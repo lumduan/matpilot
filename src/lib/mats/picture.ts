@@ -5,6 +5,7 @@
  * a PDF's scripts are never run (pdf.js runs none unless asked, and its script engine is not
  * served).
  */
+import { MatError } from './mat';
 import {
   MM_PER_PT,
   pageSize,
@@ -94,7 +95,7 @@ export async function openPdf(bytes: ArrayBuffer): Promise<PdfMat> {
 export function canvasToPng(canvas: HTMLCanvasElement): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error('The picture could not be made.'))),
+      (blob) => (blob ? resolve(blob) : reject(new MatError({ key: 'mats.error.picture' }))),
       'image/png',
     );
   });

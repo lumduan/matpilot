@@ -501,6 +501,11 @@ entry in [NOTICE](NOTICE).
     `useLevelTexts`): **when you change a level's words, change its Thai too**; `texts.test.ts`
     fails, naming the level, until you do and set its `from` to the fingerprint it prints. The
     words and rules the Thai keeps to are [docs/translation/thai.md](docs/translation/thai.md).
+    **A sentence made in `src/lib/`** from numbers and names (why a file is no model, a path's
+    problems, a run's review) is a `Phrase` (`phrase.ts`: a key and its values), said by the page:
+    never a finished English string; tests read it with `english()`. What names a block follows the
+    blocks' language: `useWordsAsBlocks()` for the page's words, `blockText()` for the Python
+    editor's messages (`src/lib/blocks/from-python/`).
     What a run's check says is a `Said` (`src/lib/learn/said.ts`): a new message in `check.ts` is
     a `check.*` key in both tables, and a new thing on a mat needs its Thai name in
     `texts/th-labels.json` (`texts.test.ts` names any that lack one). **The blocks start in

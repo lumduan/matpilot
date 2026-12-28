@@ -20,6 +20,7 @@
  * Only holes are read: studs, and whether two parts merely touch, are not. A part whose file is
  * not at hand (MatPilot serves the SPIKE Prime and Technic parts' files) is not checked.
  */
+import { phrase, type Phrase } from '../i18n/phrase';
 import { fileLineName, ldrawLines, type LdrawModel, type Mat3, type Vec3 } from './model';
 import type { MovingPart } from './moving';
 import { loaderName } from './pack';
@@ -374,8 +375,8 @@ export function gearSpacing(
 /** What the check found for one moving part. */
 export interface MovingCheck {
   readonly submodel: string;
-  /** What would stop it turning as built, in words a child can act on. */
-  readonly problems: readonly string[];
+  /** What would stop it turning as built, in words a child can act on (the page's language). */
+  readonly problems: readonly Phrase[];
   /** Its parts whose holes MatPilot does not have, so they were not checked. */
   readonly unchecked: number;
 }
@@ -462,7 +463,7 @@ export function checkMoving(
       (i) =>
         shaftsOf(model.parts[i]!.name).length === 0 && reader.holes(model.parts[i]!.name) === null,
     );
-    const problems: string[] = [];
+    const problems: Phrase[] = [];
     const origin = placed.t;
     const column = AXES[setting.axis];
     const axis = unit([placed.m[column]!, placed.m[3 + column]!, placed.m[6 + column]!]);
@@ -516,9 +517,7 @@ export function checkMoving(
         ),
       );
       if (unchecked.length === 0 && !onMotor) {
-        problems.push(
-          'It is not on an axle along the line it turns about, and it is not pinned to a motor’s turning hub, so nothing turns it.',
-        );
+        problems.push(phrase('model.check.noAxle'));
       }
       return [{ submodel: placed.name, problems, unchecked: unchecked.length }];
     }
@@ -530,13 +529,13 @@ export function checkMoving(
     for (const i of still.slice(0, LISTED)) {
       const onAxle = main?.through.find((t) => t.part === i);
       problems.push(
-        onAxle && onAxle.how === 'turns'
-          ? `${label(i)} sits on its axle by a round hole, so the axle turns inside it. Use an axle hole (+).`
-          : `${label(i)} is not held to the parts that turn. Join it with two pins, or with an axle through axle holes.`,
+        phrase(onAxle?.how === 'turns' ? 'model.check.roundHole' : 'model.check.loose', {
+          part: label(i),
+        }),
       );
     }
     if (still.length > LISTED) {
-      problems.push(`And ${still.length - LISTED} more of its parts would not turn either.`);
+      problems.push(phrase('model.check.more', { n: still.length - LISTED }));
     }
 
     if (main) {
@@ -551,8 +550,8 @@ export function checkMoving(
         );
         problems.push(
           heldElsewhere
-            ? `Its axle is locked in ${label(t.part)}, which is held still, so the axle cannot turn.`
-            : `${label(t.part)} is locked on its axle but is not in ${placed.name}: put it in the submodel, so it turns too.`,
+            ? phrase('model.check.lockedStill', { part: label(t.part) })
+            : phrase('model.check.notInside', { part: label(t.part), submodel: placed.name }),
         );
       }
       // Nothing turning its axle.
@@ -573,11 +572,7 @@ export function checkMoving(
       const onIt = gearsOn(main);
       const canTell = !unknownNear && onIt.every((g) => !BEVEL.has(g.name));
       if (!driven.has(main.part) && canTell) {
-        problems.push(
-          onIt.length === 0
-            ? 'Nothing turns its axle: it is not in a motor’s turning hub, and it has no gear on it.'
-            : 'Nothing turns its axle: it is not in a motor’s turning hub, and its gears do not reach one that is.',
-        );
+        problems.push(phrase(onIt.length === 0 ? 'model.check.noGear' : 'model.check.gearsShort'));
       }
     }
     return [{ submodel: placed.name, problems, unchecked: unchecked.length }];

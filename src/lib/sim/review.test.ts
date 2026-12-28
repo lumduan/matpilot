@@ -1,3 +1,4 @@
+import { english } from '../i18n/phrase';
 import { describe, expect, it } from 'vitest';
 import type { Mat } from '../mats/mat';
 import { newRobot } from '../robots/profile';
@@ -84,7 +85,7 @@ describe('reviewing a run', () => {
       { ...robot, wheels: { ...robot.wheels, diameterMm: 62.4 } },
       MAT,
     );
-    expect(review.differences).toEqual([
+    expect(review.differences.map(english)).toEqual([
       'The program drives ports C and D, but the robot’s wheels are on A and B.',
       'The program counts 56 mm wheels; the robot’s are 62.4 mm, so it goes further than the program asks.',
       'The program counts 120 mm between the wheels; the robot has 112 mm, so it turns more than the program asks.',

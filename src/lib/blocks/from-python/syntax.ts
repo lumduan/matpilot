@@ -5,6 +5,7 @@
  */
 import type { SyntaxNode, Tree } from '@lezer/common';
 import { parser } from '@lezer/python';
+import { blockText } from '../language';
 
 /** A place in the text that the converter cannot turn into blocks, and why. */
 export interface PythonProblem {
@@ -27,7 +28,7 @@ export function parsePython(text: string): { tree: Tree; problems: PythonProblem
       const start = to > from ? from : Math.max(0, from - 1);
       const last = problems[problems.length - 1];
       if (last && start <= last.to) return;
-      problems.push({ from: start, to: Math.max(to, start + 1), message: SYNTAX_ERROR });
+      problems.push({ from: start, to: Math.max(to, start + 1), message: blockText(SYNTAX_ERROR) });
     },
   });
   return { tree, problems };

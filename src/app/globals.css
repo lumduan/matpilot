@@ -5008,9 +5008,44 @@ dialog.blocklyDialog {
   border-radius: 0.35rem;
 }
 
+/* On a phone the seek bar takes a line of its own above the rest, and Pause and Motor sound show
+   their pictures only (their words are still read out): in one line the bar was wider than the
+   screen, which made the whole page smaller. */
+@media (max-width: 599px) {
+  .mat-playback {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .mat-playback input[type='range'] {
+    flex-basis: 100%;
+    order: -1;
+  }
+
+  .mat-playback .button {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  .mat-playback .button-words {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
 /* The pointer readout moves up while the playback bar is shown. */
 .mats-stage:has(.mat-playback) .mat-readout {
   bottom: 3.6rem;
+}
+
+@media (max-width: 599px) {
+  .mats-stage:has(.mat-playback) .mat-readout {
+    bottom: 6.6rem;
+  }
 }
 
 .run-result {

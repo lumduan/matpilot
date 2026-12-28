@@ -1,3 +1,4 @@
+import { english } from '../i18n/phrase';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -50,7 +51,7 @@ describe('the moving parts’ axle check (ADR 0020, 2026-12-01)', () => {
         '1 322 -20 -5 0 0 0 -1 0 1 0 1 0 0 32523.dat',
       ),
     );
-    expect(right!.problems).toEqual([
+    expect(right!.problems.map(english)).toEqual([
       'Technic Beam 3 (32523) sits on its axle by a round hole, so the axle turns inside it. Use an axle hole (+).',
       'Technic Beam 3 x 5 Bent 90 (32526) sits on its axle by a round hole, so the axle turns inside it. Use an axle hole (+).',
     ]);
@@ -64,7 +65,7 @@ describe('the moving parts’ axle check (ADR 0020, 2026-12-01)', () => {
       '1 72 -20 -100 -220 0 0 1 0 1 0 -1 0 0 6632.dat\n1 16 -20 -45 -220 0.978148 0 0.207912 0 1 0 -0.207912 0 0.978148 claw-right.ldr',
     );
     for (const finger of check(jammed)) {
-      expect(finger.problems).toEqual([
+      expect(finger.problems.map(english)).toEqual([
         'Its axle is locked in Technic Beam 3 x 0.5 Liftarm (6632), which is held still, so the axle cannot turn.',
       ]);
     }
@@ -77,7 +78,7 @@ describe('the moving parts’ axle check (ADR 0020, 2026-12-01)', () => {
       '1 71 0 -45 0 0 1 0 1 0 0 0 0 -1 44294.dat',
     );
     for (const finger of check(short)) {
-      expect(finger.problems).toEqual([
+      expect(finger.problems.map(english)).toEqual([
         'Nothing turns its axle: it is not in a motor’s turning hub, and its gears do not reach one that is.',
       ]);
     }
