@@ -214,6 +214,7 @@ problems were on this list; they are Thai since 2026-12-28 at the latest. How: t
   `message` (`say` in English), which its tests read. A thing on the mat is named from the
   language's table of the mats' things (`texts/th-labels.json`, by English name; a made level's
   own names stay as written); the mats' pictures stay as drawn, as the colour sensor reads them.
+  ➡️ Proposed 2026-12-29: [the names on the mat too](#the-names-on-the-mat-proposed-2026-12-29).
 - `src/lib/i18n/phrase.ts` (step 4): a `Phrase` is a key of the word tables with its slots, and a
   slot may be another phrase or a list of them. Framework-agnostic code builds its words from the
   tables and returns both the English string it always returned (`message`, `title`, `detail`,
@@ -352,6 +353,23 @@ and "ใน สอง ช่อง" had spaces round the number word.
   textarea, normal weight, the font's own line height).
 - **Check:** `scripts/e2e/block_bubble_lines.py` (level 14-6's bubble, Thai and English blocks,
   phone and laptop: the lines clear of each other and inside the bubble, the weight, ในสองช่อง).
+
+### The names on the mat (proposed 2026-12-29)
+
+A Thai child's goal says “ขับเข้าไปในบ้านสีเขียว”, the page answers “หุ่นหยุดห่างจากบ้านสีเขียว 50 มม.”, and
+the mat said “Green house”. Found while the clip about the Learn page was made. The mat now says the
+name the sentences say, from the same table (`texts/th-labels.json`): in the 3D view, on a flag as it
+fades, in Watch how to pass, and on the picture to print for the real mat.
+
+- **The sensors see no difference.** Step 2b left the picture alone “as the colour sensor reads it”. It
+  does not: every run reads `scenePixels` (`src/lib/learn/scene.ts`), the shapes with no names, and the
+  names are written on the picture after (`scene-picture.ts`).
+- **The mat is drawn once.** It waits for the names (`useMatNames`), which come with the page's other
+  Thai words, so no English name is seen first.
+- **A longer name is written smaller**, down to 0.7 of its size, and only then narrower.
+- **As they were:** English; a name the table lacks (a made level's own), which stays as it was typed;
+  the level maker, which shows what the child types; the map's small pictures of the levels
+  (`public/learn-thumbs/`) and the lesson clips, which are of the English site.
 
 ## Consequences
 

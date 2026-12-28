@@ -18,6 +18,7 @@ import { view3dFailure, type View3dFailure } from '@/lib/ldraw/view-error';
 import type { Scene, Zone } from '@/lib/learn/scene';
 import { dustPicture } from '@/lib/learn/dust-picture';
 import { visitedPicture } from '@/lib/learn/scene-picture';
+import type { LabelTexts } from '@/lib/learn/texts';
 import { cleaningOf } from '@/lib/learn/tiles';
 import { solidsOfMat, type Mat } from '@/lib/mats/mat';
 import type { RobotModel, RobotProfile } from '@/lib/robots/profile';
@@ -48,7 +49,12 @@ export interface LearnView {
    * The zones its "visit" goals name (src/lib/learn/check.ts `visitZones`), on this mat: each is
    * faded and ticked as the run visits it (`visited`).
    */
-  readonly flags?: { readonly scene: Scene; readonly zones: readonly Zone[] };
+  readonly flags?: {
+    readonly scene: Scene;
+    readonly zones: readonly Zone[];
+    /** The names on the mat in the language shown, as its picture has them; `null` in English. */
+    readonly names: LabelTexts | null;
+  };
   /** A mat with a floor of tiles to clean (project 6): dusty until the robot has been there. */
   readonly floor?: Scene;
 }
@@ -62,7 +68,7 @@ function flagOverlays(flags: LearnView['flags']): MatOverlay[] {
       yMm: zone.yMm,
       widthMm: zone.widthMm,
       heightMm: zone.heightMm,
-      picture: visitedPicture(flags.scene, zone),
+      picture: visitedPicture(flags.scene, zone, flags.names),
     }));
   } catch {
     return [];
