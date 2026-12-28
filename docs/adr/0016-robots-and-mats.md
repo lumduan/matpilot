@@ -384,6 +384,11 @@ words: build the fields as recommended first; using them will show what to add o
     for the worker (gzipped), only when a mat is added. What was tried where is in
     [compatibility.md](../compatibility.md#how-old-a-browser-may-be).
     No CSP change was needed: the worker and the decoders come from this site.
+  - (2026-12-29) `isOffscreenCanvasSupported` is off: the worker hands over a PDF's pictures as plain
+    pixels, not as bitmaps on the graphics card. With them the example mat was kept as a black
+    sheet, every time, in Chrome 160 on Linux with an Intel Arc A380; as pixels the picture is the
+    one drawn without a graphics card, to the last pixel (this one
+    card tried, no other);
 - **The picture** is drawn once at 2 pixels per mm (less when it would pass 16 million pixels),
   kept as a PNG in IndexedDB with the source file (`src/lib/mats/store.ts`), so reopening is
   fast and a colour sensor can read exact colours later.

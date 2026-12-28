@@ -592,7 +592,8 @@ entry in [NOTICE](NOTICE).
     ([ADR 0031](docs/adr/0031-learners-and-keeping-work.md)): every save of work goes through
     `keepText` (or tells `keepWatch` itself, as IndexedDB's mats do), so one notice
     (`src/components/KeepNotice.tsx`) says when the browser would not keep it (`keep.ts`): a new
-    store of a child's work must too, never an empty `catch`; and asking the browser to keep the
+    store of a child's work must too, never an empty `catch`; what changes many times in a row
+    is saved through `SaveSoon` (`save-soon.ts`), which leaves nothing waiting when the page is left; and asking the browser to keep the
     storage for good, shared with the offline copy (`persist.ts`). Learners on one computer are
     `src/lib/learn/learners.ts` (through `useLearners`): Learn progress is per learner, under
     `progressKey`.
