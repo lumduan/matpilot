@@ -90,7 +90,7 @@ export const INSTALL_CLIP: Lesson = {
 };
 
 /** The pages, and the part of a page, that have a clip about how to use them. */
-export type PageGuideId = 'robots' | 'robots-model' | 'mats';
+export type PageGuideId = 'robots' | 'robots-model' | 'mats' | 'learn' | 'blocks';
 
 /**
  * How to use a page, one clip each (the maintainer's ask of 2026-12-28: "a teaching clip in every
@@ -100,9 +100,11 @@ export type PageGuideId = 'robots' | 'robots-model' | 'mats';
  * captions in the picture.
  */
 export const PAGE_GUIDES: Readonly<Record<PageGuideId, Lesson>> = {
-  robots: guide('robots', 419.9),
+  robots: guide('robots', 424.1),
   'robots-model': guide('robots-model', 310.1),
   mats: guide('mats', 359.6),
+  learn: guide('learn', 300),
+  blocks: guide('blocks', 300),
 };
 
 function guide(id: PageGuideId, seconds: number): Lesson {

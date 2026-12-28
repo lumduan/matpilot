@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { Icon } from '@/components/Icon';
+import { PageGuide } from '@/components/PageGuide';
 import { StudioBrand } from '@/components/StudioNav';
 import { LanguageNote } from '@/components/LanguageNote';
 import { useLearnProgress } from '@/hooks/useLearn';
@@ -133,6 +134,9 @@ export function LearnMap() {
     <main className="learn-map" data-testid="learn-map">
       <header className="studio-bar">
         <StudioBrand current="learn" />
+        <div className="studio-actions">
+          <PageGuide id="learn" as="bar" />
+        </div>
         <LanguageMenu />
       </header>
       <div className="learn-map-body">

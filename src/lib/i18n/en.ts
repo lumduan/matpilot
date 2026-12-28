@@ -3322,6 +3322,8 @@ export const EN = {
   'guide.robots.title': 'Measure your own robot',
   'guide.robots-model.title': 'Your robot from a LEGO® model',
   'guide.mats.title': 'How to use the Mats page',
+  'guide.learn.title': 'How to play a Learn level',
+  'guide.blocks.title': 'How to use the Blocks page',
   'lesson.tile': 'Watch the lesson',
   'lesson.tileLabel': 'Watch the lesson clip of unit {n}, {title} ({time})',
   'lesson.title': 'Lesson clip: unit {n}, {title}',

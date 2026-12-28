@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ConnectButton } from '@/components/hub/ConnectButton';
 import { DeviceBar } from '@/components/hub/DeviceBar';
+import { PageGuide } from '@/components/PageGuide';
 import { StudioBrand } from '@/components/StudioNav';
 import { MonitorPanel } from '@/components/hub/MonitorPanel';
 import { PlotterCard } from '@/components/hub/PlotterCard';
@@ -774,6 +775,7 @@ export function BlocksApp() {
         </div>
 
         <div className="studio-actions">
+          <PageGuide id="blocks" as="bar" />
           <button
             type="button"
             className="button button-small button-file"
