@@ -134,11 +134,11 @@ jobs:
           fi
 
   # The checks of scripts/e2e/: the site the first job built, used as a child would use it, in the
-  # runner's own Chrome, shared out over four machines. Nothing waits for them: the preview link of
+  # runner's own Chrome, shared out over six machines. Nothing waits for them: the preview link of
   # a pull request comes as soon as before, and a check that fails says so on the pull request. No
   # secret is in this job.
   browser:
-    name: Browser checks (${{ matrix.group }} of 4)
+    name: Browser checks (${{ matrix.group }} of 6)
     needs: ci
     if: >-
       github.event_name == 'pull_request' ||
@@ -148,7 +148,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [1, 2, 3, 4]
+        group: [1, 2, 3, 4, 5, 6]
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -167,13 +167,22 @@ jobs:
           "$RUNNER_TEMP/python/bin/pip" install --quiet --disable-pip-version-check \
             --require-hashes --only-binary :all: -r scripts/e2e/requirements.txt
 
+      # The runner has no Thai letters: a Thai page would be measured with a box for each. Noto Sans
+      # is also the font these checks are run with by hand, so both see the same layout.
+      - name: Install the letters (Noto Sans, with Thai), from Ubuntu's own archive
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends fonts-noto-core > /dev/null
+          fc-match sans-serif
+          fc-match sans-serif:lang=th
+
       - name: Run this share of the checks
         env:
           CHROME: /usr/bin/google-chrome
           GROUP: ${{ matrix.group }}
         run: |
           "$CHROME" --version
-          "$RUNNER_TEMP/python/bin/python" scripts/e2e/run.py out --group "$GROUP/4" \
+          "$RUNNER_TEMP/python/bin/python" scripts/e2e/run.py out --group "$GROUP/6" \
             --results "$RUNNER_TEMP/browser-checks"
 
       - name: Keep what they said and their pictures
