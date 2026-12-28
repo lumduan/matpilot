@@ -689,6 +689,35 @@ and nothing on the page showed them without opening the "i". So:
 
 `scripts/e2e/robots_measure.py` checks it in English and Thai, on a computer and on a phone.
 
+## Amendment: "It drives the wrong way?" (2026-12-28)
+
+A robot whose wheels are plugged in the other way round, or whose other motor is the one mounted
+turned round, backs up when it is told to go forward. It is the first thing that goes wrong with many
+real robots, and nothing on the site helped: the settings that explain it (left and right wheel, mounted turned round) are
+the words a child does not know, and "Measure on the floor" only drove a metre backward.
+
+- **Two questions with pictures** in a window opened from Drive motors: the robot goes 200 mm forward
+  and turns right 90° (or the child has seen it already), then "First it went… forward, backward, round and
+  round" and "Then it turned… left, right".
+- **The answers are enough.** There are four ways the two settings can be wrong or right, and each
+  looks different: `drivePutRight` in `src/lib/robots/wrong-way.ts`, checked by its test against the
+  wiring itself.
+
+  | It went  | It turned | What is the other way round    |
+  | -------- | --------- | ------------------------------ |
+  | forward  | right     | nothing                        |
+  | backward | right     | the two cables                 |
+  | backward | left      | the motor mounted turned round |
+  | forward  | left      | both                           |
+
+- **"Round and round"** has no setting: one wheel turned the other way or not at all. It names the
+  two ports to look at, then says that both motors are mounted the same way round.
+- MatPilot says what is the other way round before it changes anything, and **Put it right** changes
+  only the robot's two ports and the motor turned round. It runs on the hub only when Run is pressed,
+  through the same runner as "Measure on the floor".
+
+`scripts/e2e/robots_wrong_way.py` checks it in English and Thai, on a computer and on a phone.
+
 ## Amendment: the Path tab, with more moves and pictures (2026-11-10)
 
 Asked for by the maintainer after their child learned a lot from the path: "move it out of the

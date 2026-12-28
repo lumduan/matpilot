@@ -1153,6 +1153,7 @@ export const EN = {
   'robots.mirrored.right': 'The right motor',
   'robots.mirroredHint':
     'The two motors face opposite ways, so one turns backwards to drive forward. Usually the left one.',
+  'robots.wrongWay': 'It drives the wrong way?…',
   'robots.otherMotors': 'Other motors',
   'robots.otherMotorsHint': 'An arm, a claw: a port and a name for each.',
   'robots.port': 'Port',
@@ -1328,6 +1329,33 @@ export const EN = {
   'robots.help.step.floor':
     'A ruler and a caliper are close, not exact. {button}, below, lets the robot drive and turn, and corrects the wheel size and the track.',
   'robots.help.floor': 'Measure on the floor',
+  'way.title': 'It drives the wrong way?',
+  'way.intro':
+    'Watch two short moves, press the picture of what the robot really did, and MatPilot puts its motors right.',
+  'way.run': '1. Run two moves',
+  'way.runText':
+    'Put the robot on the floor, its front away from you. It is told to go forward {cm} cm, stop, and turn right {deg}°.',
+  'way.seen':
+    'Seen it already, with a “move forward” and a “turn right” block? Go straight to the questions.',
+  'way.went': '2. First it went…',
+  'way.went.forward': 'forward',
+  'way.went.backward': 'backward',
+  'way.went.round': 'round and round',
+  'way.turned': '3. Then it turned…',
+  'way.turned.left': 'left',
+  'way.turned.right': 'right',
+  'way.answer': 'Press what you saw, and the answer is here.',
+  'way.fine': 'Nothing to put right: the robot goes the way it is told.',
+  'way.cables':
+    'The two cables are the other way round: the left wheel is on port {left}, and the right wheel on port {right}.',
+  'way.mirrored': 'The motor mounted turned round is {side}.',
+  'way.mirrored.left': 'the left one',
+  'way.mirrored.right': 'the right one',
+  'way.putRight': 'Put it right',
+  'way.saved':
+    'Done. Run the two moves again to see. Programs on the Blocks page that use this robot offer {update}.',
+  'way.round':
+    'One wheel turned the other way, or did not turn. Look at the cables first: the left wheel goes in port {left}, and the right wheel in port {right}. If they do, both motors are mounted the same way round: turn one of them round on the robot.',
   'calibrate.title': 'Measure your robot on the floor',
   'calibrate.intro':
     'Two short programs drive the robot; you measure with a ruler or a tape measure, and MatPilot corrects the wheel size and the gap between the wheels. Both programs use the numbers on this page now: {basis}. Measure on the floor or the table the robot will run on.',

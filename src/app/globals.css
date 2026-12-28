@@ -5318,6 +5318,94 @@ dialog.blocklyDialog {
   flex-direction: column;
 }
 
+/* "It drives the wrong way?": a picture to press for what the robot did. */
+.way-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 9rem));
+  gap: 0.6rem;
+}
+
+.robot-fields > .way-open {
+  grid-column: 1 / -1;
+}
+
+.way-foot .calibrate-changes,
+.way-foot p {
+  margin: 0;
+}
+
+.way-foot .button {
+  margin-top: 0.5rem;
+}
+
+.way-choice {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: center;
+  padding: 0.5rem 0.4rem 0.6rem;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 0.6rem;
+  cursor: pointer;
+}
+
+@media (max-width: 30rem) {
+  .way-choices {
+    gap: 0.4rem;
+  }
+
+  .way-choice {
+    padding-inline: 0.15rem;
+    font-size: 0.875rem;
+  }
+}
+
+.way-choice[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.way-choice:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.way-picture {
+  width: 100%;
+  max-width: 7rem;
+  height: auto;
+}
+
+.way-body {
+  fill: var(--surface);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.way-wheel {
+  fill: var(--text);
+}
+
+.way-front {
+  fill: var(--accent);
+}
+
+.way-ghost {
+  opacity: 0.3;
+}
+
+.way-arrow {
+  fill: none;
+  stroke: var(--warn-border);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .calibrate-dial {
   flex: none;
   width: 7.5rem;

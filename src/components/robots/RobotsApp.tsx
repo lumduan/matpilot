@@ -38,6 +38,7 @@ import { ModelDialog } from './ModelDialog';
 import { MeasurePicture } from './MeasurePicture';
 import { NumberField } from './NumberField';
 import { RobotDrawing } from './RobotDrawing';
+import { WrongWayDialog } from './WrongWayDialog';
 import { LanguageMenu } from '@/components/LanguageMenu';
 
 const round = (value: number, places = 1) => {
@@ -438,6 +439,7 @@ function RobotForm({
   /** The box being typed in, whose arrow the picture lights up; and which sensor's boxes. */
   const [active, setActive] = useState<Measure | null>(null);
   const [sensorAt, setSensorAt] = useState(0);
+  const [wrongWay, setWrongWay] = useState(false);
   const activeIn = (measure: Measure) => (on: boolean) =>
     setActive((now) => (on ? measure : now === measure ? null : now));
   const picture = (section: MeasureSection) => (
@@ -616,6 +618,17 @@ function RobotForm({
           ))}
           <span className="field-hint">{words('robots.mirroredHint')}</span>
         </fieldset>
+        <button
+          type="button"
+          className="button way-open"
+          onClick={() => setWrongWay(true)}
+          data-testid="robot-wrong-way"
+        >
+          {words('robots.wrongWay')}
+        </button>
+        {wrongWay && (
+          <WrongWayDialog robot={robot} onApply={onChange} onClose={() => setWrongWay(false)} />
+        )}
       </Section>
 
       <Section title={words('robots.otherMotors')} hint={words('robots.otherMotorsHint')}>

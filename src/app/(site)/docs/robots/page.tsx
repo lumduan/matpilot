@@ -82,6 +82,15 @@ export default function RobotsDocs() {
           with your hub and corrects the wheel size and the track, so the robot drives as far and
           turns as much as the program says.
         </p>
+        <h3 id="wrong-way-title">It drives the wrong way?</h3>
+        <p>
+          The robot backs up when the program says forward, or turns left when it says right: a
+          cable is in the other motor’s port, or the other motor is mounted turned round. You do not
+          have to work out which. In <strong>Drive motors</strong>, press{' '}
+          <strong>It drives the wrong way?…</strong>, watch the robot do two short moves, and press
+          the picture of what it really did. MatPilot says what is the other way round, and{' '}
+          <strong>Put it right</strong> changes it.
+        </p>
       </section>
 
       <section className="doc-section" id="lego-model" aria-labelledby="model-title">
