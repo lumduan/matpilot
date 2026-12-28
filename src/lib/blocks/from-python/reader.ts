@@ -85,12 +85,24 @@ export interface InputState {
   shadow?: BlockState;
 }
 
-/** A function a call may name: its define block's id, and its inputs' ids. */
+/**
+ * A function a call may name: its define block's id, and its inputs' ids, each with what the child
+ * calls it (`own`) beside its Python name.
+ */
 export interface FunctionRef {
   readonly id: string;
   readonly name: string;
-  readonly inputs: readonly { readonly id: string; readonly name: string }[];
+  readonly own: string;
+  readonly inputs: readonly {
+    readonly id: string;
+    readonly name: string;
+    readonly own: string;
+  }[];
 }
+
+/** A function's inputs, as its blocks keep them. */
+const savedInputs = (ref: FunctionRef) =>
+  ref.inputs.map((input) => ({ id: input.id, name: input.own }));
 
 export interface ReaderContext {
   readonly source: Source;
@@ -350,7 +362,7 @@ export class Reader {
   /** Lists the text adds to that the tab did not have: Python name to new id. */
   readonly newLists = new Map<string, string>();
   /** The inputs of the function being read, by name. */
-  private inputs: ReadonlyMap<string, string> | null = null;
+  private inputs: ReadonlyMap<string, FunctionRef['inputs'][number]> | null = null;
   private loops = 0;
   private readonly src: Source;
   private readonly comments: { readonly node: SyntaxNode; readonly text: string; used: boolean }[];
@@ -539,7 +551,9 @@ export class Reader {
   private name(node: SyntaxNode): BlockState | null {
     const name = this.src.of(node);
     const input = this.inputs?.get(name);
-    if (input) return { type: FUNCTION_BLOCKS.input, extraState: { input, name } };
+    if (input) {
+      return { type: FUNCTION_BLOCKS.input, extraState: { input: input.id, name: input.own } };
+    }
     const shared = this.ctx.shared.get(name);
     if (shared) return { type: SHARED_BLOCKS.get, fields: { VAR: { id: shared } } };
     const variable = this.variable(node, false);
@@ -612,7 +626,7 @@ export class Reader {
       return this.fail(
         node,
         blockText('“{name}” holds one thing: it is not a list. Use a list’s name here.', {
-          name: this.inputs?.has(name) ? name : shownName(name, this.ctx.names),
+          name: this.inputs?.get(name)?.own ?? shownName(name, this.ctx.names),
         }),
       );
     }
@@ -2604,15 +2618,15 @@ export class Reader {
         blockText('Give a function its values in order, without names.'),
       );
     if (args.length !== ref.inputs.length) {
-      const names = ref.inputs.map((input) => input.name).join(', ');
+      const names = ref.inputs.map((input) => input.own).join(', ');
       const n = ref.inputs.length;
       return this.fail(
         expression,
         n === 0
-          ? blockText('“{name}” takes 0 values.', { name: ref.name })
+          ? blockText('“{name}” takes 0 values.', { name: ref.own })
           : n === 1
-            ? blockText('“{name}” takes 1 value ({names}).', { name: ref.name, names })
-            : blockText('“{name}” takes {n} values ({names}).', { name: ref.name, n, names }),
+            ? blockText('“{name}” takes 1 value ({names}).', { name: ref.own, names })
+            : blockText('“{name}” takes {n} values ({names}).', { name: ref.own, n, names }),
       );
     }
     const inputs: Record<string, InputState> = {};
@@ -2629,10 +2643,7 @@ export class Reader {
     return {
       type: FUNCTION_BLOCKS.call,
       fields: { FUNC: ref.id },
-      extraState: {
-        name: ref.name,
-        inputs: ref.inputs.map((input) => ({ id: input.id, name: input.name })),
-      },
+      extraState: { name: ref.own, inputs: savedInputs(ref) },
       inputs,
     };
   }
@@ -3263,7 +3274,7 @@ export class Reader {
     while (nodes[0]?.name === 'ScopeStatement' && this.src.of(nodes[0]).startsWith('global'))
       nodes = nodes.slice(1);
     nodes = nodes.filter((each) => each.name !== 'PassStatement');
-    this.inputs = new Map(ref.inputs.map((input) => [input.name, input.id]));
+    this.inputs = new Map(ref.inputs.map((input) => [input.name, input]));
     const saved = this.loops;
     this.loops = 0;
     const blocks = this.body(nodes, body ? { from: body.from, to: body.to } : null);
@@ -3276,14 +3287,10 @@ export class Reader {
       type: FUNCTION_BLOCKS.define,
       id: ref.id,
       fields: {
-        NAME: ref.name,
-        ...Object.fromEntries(ref.inputs.map((input) => [`INPUT_${input.id}`, input.name])),
+        NAME: ref.own,
+        ...Object.fromEntries(ref.inputs.map((input) => [`INPUT_${input.id}`, input.own])),
       },
-      ...(ref.inputs.length > 0
-        ? {
-            extraState: { inputs: ref.inputs.map((input) => ({ id: input.id, name: input.name })) },
-          }
-        : {}),
+      ...(ref.inputs.length > 0 ? { extraState: { inputs: savedInputs(ref) } } : {}),
       ...(statement ? { inputs: { DO: statement } } : {}),
     };
     addComment(block, orphans);

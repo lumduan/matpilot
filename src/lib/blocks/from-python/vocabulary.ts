@@ -58,7 +58,9 @@ export interface ProgramNames {
   /** Functions this tab may call: its own (tab null) and other tabs' (`tab.name`). */
   readonly functions: readonly {
     readonly name: string;
-    readonly inputs: readonly string[];
+    /** What the child calls it. */
+    readonly own: string;
+    readonly inputs: readonly { readonly name: string; readonly own: string }[];
     readonly tab: string | null;
   }[];
   /** The other tabs with functions, which this tab may use as `tab.function()`. */
@@ -1396,6 +1398,12 @@ function beside(name: string, names: ProgramNames): string {
   return own === name ? '' : `“${own}”`;
 }
 
+/** What stands beside a function: its inputs, by the child's names, and its own name when it has another. */
+function functionDetail(fn: ProgramNames['functions'][number]): string {
+  const inputs = `(${fn.inputs.map((input) => input.own).join(', ')})`;
+  return fn.own === fn.name ? inputs : `${inputs} “${fn.own}”`;
+}
+
 /** This program's own names, for the top level. */
 function programWords(names: ProgramNames): Word[] {
   const own = (name: string) => shownName(name, names.own);
@@ -1452,12 +1460,12 @@ function programWords(names: ProgramNames): Word[] {
         word(
           fn.name,
           'function',
-          `(${fn.inputs.join(', ')})`,
+          functionDetail(fn),
           'A function of this tab: your own block.',
           '',
-          fn.name,
+          fn.own,
           'mp_func_call',
-          `${fn.name}(${fn.inputs.map((input) => `\${${input}}`).join(', ')})`,
+          `${fn.name}(${fn.inputs.map((input) => `\${${input.name}}`).join(', ')})`,
           1,
         ),
       ),
@@ -1543,12 +1551,12 @@ export function wordsAfter(path: string, names: ProgramNames = NO_NAMES): readon
         word(
           fn.name,
           'function',
-          `(${fn.inputs.join(', ')})`,
+          functionDetail(fn),
           `A function in the tab “${path}”.`,
           '',
-          fn.name,
+          fn.own,
           'mp_func_call',
-          `${fn.name}(${fn.inputs.map((input) => `\${${input}}`).join(', ')})`,
+          `${fn.name}(${fn.inputs.map((input) => `\${${input.name}}`).join(', ')})`,
         ),
       );
   }

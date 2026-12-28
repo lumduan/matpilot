@@ -216,14 +216,11 @@ export const EN = {
   'blocks.finger.rightIndex': 'right index finger',
   // A name typed on a block (src/lib/blocks/name-note.ts): each name in a {slot} looks like a name
   // on a block, so it has no quotes here. The words are true before the name is given and just after.
-  'names.letters': 'English letters, like {example}',
-  'names.start': 'Start with a letter, like {example}',
-  'names.reserved': 'Python or the hub already uses {name}.',
+  'names.any': 'Any name you like, such as {example}',
+  'names.exampleBlock': 'go forward',
+  'names.exampleInput': 'speed',
   'names.taken': 'This block already has {name}.',
   'names.use': 'Use {name}',
-  'names.will': 'The name becomes {name}.',
-  'names.willLetters': 'The name becomes {name}. English letters only.',
-  'names.willStart': 'The name becomes {name}. It starts with a letter.',
   'names.willLong': 'The name becomes {name}. {n} letters at most.',
   'names.willTaken': '{taken} is taken, so this one is {name}.',
   'names.still': 'The name is still {name}.',
@@ -2676,9 +2673,7 @@ export const EN = {
   'own.problem.answer': 'Choose the question’s right answer in the Goals tab.',
   'own.problem.answerGoal':
     'Goal {n} asks the robot to stop in the {zone}, but the answer is the {answer}: remove the goal (the answer is a goal already).',
-  'own.name.form':
-    '“{name}”: start with a small letter, then small letters, digits or _ (up to 20).',
-  'own.name.reserved': '“{name}” is a name Python or the robot’s program already uses.',
+  'own.name.form': 'A name is one line of at most {n} letters, with something to read in it.',
   'own.name.taken': '“{name}” is the name of another of the level’s blocks or variables.',
   'make.missing':
     'This level is not in this browser. Levels you make are kept in the browser you made them in: load its file on the map to bring it here.',
@@ -2851,11 +2846,11 @@ export const EN = {
   'make.variables': 'Variables',
   'make.varNeeded': 'The variable blocks need a variable to set and read.',
   'make.newVariable': 'A new variable',
-  'make.nameRule': 'Small letters, digits and _, starting with a letter.',
+  'make.nameRule': 'Any name you like, in any language: at most {n} letters.',
   'make.addShort': 'Add',
   'make.controllerNote':
     'A level with the controller blocks is driven by a recording, as unit 8’s: in ▶ Try it, plug an Xbox controller into the computer, press “{icon} Record my own drive”, then “Use this recording for the level”.',
-  'make.ownName': 'Give each block of your own a name, such as go_round.',
+  'make.ownName': 'Give each block of your own a name, such as go round.',
   'make.ownFill':
     'Fill a block’s “define” in ▶ Try it, or leave it for the players to fill, and keep it with “Use these blocks as the starting program”.',
   'make.newOwn': 'A new block of your own',

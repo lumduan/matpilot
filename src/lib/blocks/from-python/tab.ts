@@ -20,6 +20,7 @@ import {
   collectFunctions,
 } from '../functions';
 import { WHEN_BLOCK } from '../events';
+import { functionNames } from '../function-names';
 import { generateTabs, rule, type GenerateOptions } from '../generator';
 import { isList } from '../lists';
 import { blockText } from '../language';
@@ -174,18 +175,24 @@ export function programNames(tabs: readonly ProgramTab[], tab: ProgramTab): Prog
     else if (isList(variable)) lists.push(name);
     else if (type === '') variables.push(name);
   }
-  const functions: { name: string; inputs: string[]; tab: string | null }[] = [];
+  const functions: ProgramNames['functions'][number][] = [];
   const modules = new Set<string>();
+  const own = namesShownIn(inMain, inTab);
+  const pythons = functionNames(tabs);
   for (const info of collectFunctions(tabs).values()) {
     if (!info.enabled) continue;
-    const inputs = info.inputs.map((input) => input.name);
-    if (info.tab === tab) functions.push({ name: info.name, inputs, tab: null });
+    const { name, inputs } = pythons.get(info.id)!;
+    const shown = {
+      name,
+      own: info.name,
+      inputs: info.inputs.map((input) => ({ name: inputs.get(input.id)!, own: input.name })),
+    };
+    if (info.tab === tab) functions.push({ ...shown, tab: null });
     else if (info.tab !== main) {
-      functions.push({ name: info.name, inputs, tab: info.tab.name });
+      functions.push({ ...shown, tab: info.tab.name });
       modules.add(info.tab.name);
     }
   }
-  const own = namesShownIn(inMain, inTab);
   return { variables, lists, shared, devices, functions, tabs: [...modules], own };
 }
 
@@ -430,14 +437,27 @@ export function readTabPython(
   }
 
   // --- Functions -----------------------------------------------------------------------------
-  const all = collectFunctions(tabs);
-  const oldOwn = new Map(
-    [...all.values()].filter((info) => info.tab === tab).map((info) => [info.name, info]),
-  );
+  const pythons = functionNames(tabs);
+  /** The blocks of your own there are, by what Python calls them. */
+  const all = [...collectFunctions(tabs).values()].map((info) => {
+    const { name, inputs } = pythons.get(info.id)!;
+    return {
+      tab: info.tab,
+      id: info.id,
+      name,
+      own: info.name,
+      inputs: info.inputs.map((input) => ({
+        id: input.id,
+        name: inputs.get(input.id)!,
+        own: input.name,
+      })),
+    };
+  });
+  const oldOwn = new Map(all.filter((info) => info.tab === tab).map((info) => [info.name, info]));
   const otherFunctions = new Map<string, Map<string, FunctionRef>>();
   const mainFunctions = new Set<string>();
   const takenElsewhere = new Map<string, string>();
-  for (const info of all.values()) {
+  for (const info of all) {
     if (info.tab === tab) continue;
     takenElsewhere.set(info.name, info.tab.name);
     if (info.tab === main) {
@@ -445,7 +465,7 @@ export function readTabPython(
       continue;
     }
     const byName = otherFunctions.get(info.tab.name) ?? new Map<string, FunctionRef>();
-    byName.set(info.name, { id: info.id, name: info.name, inputs: info.inputs });
+    byName.set(info.name, info);
     otherFunctions.set(info.tab.name, byName);
   }
   const tabModuleNames = tabs.map((each) => each.name);
@@ -538,14 +558,20 @@ export function readTabPython(
         message: blockText('A function has at most {max} inputs.', { max: MAX_FUNCTION_INPUTS }),
       });
     }
+    // The block Python calls so keeps the child's own name; a new one is called what was typed.
     const old = oldOwn.get(name);
     const ref: FunctionRef = {
       id: old?.id ?? newId(),
       name,
-      inputs: inputNames.map((input) => ({
-        id: old?.inputs.find((each) => each.name === input)?.id ?? newId(),
-        name: input,
-      })),
+      own: old?.own ?? name,
+      inputs: inputNames.map(
+        (input) =>
+          old?.inputs.find((each) => each.name === input) ?? {
+            id: newId(),
+            name: input,
+            own: input,
+          },
+      ),
     };
     ownFunctions.set(name, ref);
     refs.set(node, ref);
@@ -637,10 +663,7 @@ export function readTabPython(
   const oldDefines = new Map(
     (old.blocks?.blocks ?? [])
       .filter((state) => state.type === FUNCTION_BLOCKS.define)
-      .map((state) => [
-        String((state.fields as Record<string, unknown> | undefined)?.NAME ?? ''),
-        state,
-      ]),
+      .map((state) => [state.id, state]),
   );
   const programId = roots[0]?.type === 'mp_program' ? roots[0].id : null;
   const replacedWhens = new Set(oldWhens.map((block) => block.id));
@@ -683,8 +706,7 @@ export function readTabPython(
     }
   }
   for (const define of defines) {
-    const name = String((define.fields as Record<string, unknown>).NAME);
-    const before = oldDefines.get(name);
+    const before = oldDefines.get(define.id);
     let state = define;
     if (!silentPlaced) {
       // Outside main, settings blocks go first in the first function, where they still count.

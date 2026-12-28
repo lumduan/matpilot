@@ -12,6 +12,7 @@ import * as Blockly from 'blockly/core';
 import { pythonGenerator } from 'blockly/python';
 import { blockKey, linesOfBlock, ownPython } from '../block-lines';
 import { WHEN_BLOCK } from '../events';
+import { functionNames, withFunctionNames } from '../function-names';
 import { FUNCTION_BLOCKS, collectFunctions } from '../functions';
 import { blockLinesOf } from '../generator';
 import { MAIN_TAB_ID, linkTab, programTabsOf, tabOf, type ProgramTab } from '../tabs';
@@ -77,6 +78,7 @@ export function examplePython(block: Blockly.Block): string | null {
     if (!state) return null;
     // Loose blocks are off; in the small program the block is on.
     delete state.disabledReasons;
+    const names = functionNames(programTabsOf(block.workspace));
     // The tabs of the program, empty but for the block of your own this one calls.
     const tabs: ProgramTab[] = programTabsOf(block.workspace).map(({ id, name }) => {
       const workspace = new Blockly.Workspace();
@@ -109,7 +111,8 @@ export function examplePython(block: Blockly.Block): string | null {
     const isValue = block.outputConnection !== null;
     const main = tabs[0]!.workspace;
     load(mainBlocks(state, isValue), main);
-    const lines = withHoles(() => blockLinesOf(tabs, {}, null));
+    // A block of your own is called as the child's whole program calls it (`block2`).
+    const lines = withFunctionNames(names, () => withHoles(() => blockLinesOf(tabs, {}, null)));
     if (!lines) return null;
     if (isValue) {
       return lines.values.get(blockKey({ tabId: MAIN_TAB_ID, blockId: block.id })) ?? null;

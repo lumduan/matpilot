@@ -164,8 +164,14 @@ describe('the child’s own names for the Python’s', () => {
     const program = made(TABS);
     const [shared] = [...program.names.get('main.py')!].find(([, name]) => name === 'คะแนน')!;
     expect(shared).toMatch(/^setup\._E0_/);
-    expect(namesOf(program)).toEqual({ count: 'count', my_speed: 'my speed', [shared]: 'คะแนน' });
+    expect(namesOf(program)).toEqual({
+      count: 'count',
+      my_speed: 'my speed',
+      [shared]: 'คะแนน',
+      'arm.lift': 'lift',
+    });
     expect(namesOf(program, 'arm.py')).toEqual({
+      lift: 'lift',
       count: 'count',
       my_speed: 'my speed',
       [shared]: 'คะแนน',

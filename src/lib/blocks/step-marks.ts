@@ -27,8 +27,9 @@
  */
 import type * as Blockly from 'blockly/core';
 import { pythonGenerator } from 'blockly/python';
+import { inputsAround } from './function-names';
 import type { NamesShown } from './names-shown';
-import { PYTHON_NAME, type ProgramTab } from './tabs';
+import type { ProgramTab } from './tabs';
 import { STEP_CALL, isStepMarkerLine, withoutStepMarkers } from './steps';
 
 /**
@@ -38,9 +39,6 @@ import { STEP_CALL, isStepMarkerLine, withoutStepMarkers } from './steps';
  */
 const HAT_TYPES = new Set(['mp_program', 'mp_when', 'mp_func_define']);
 
-/** The define block, whose inputs a marker inside it notes (./functions.ts). */
-const DEFINE_TYPE = 'mp_func_define';
-
 /** One marked block, while the copy is made. */
 export interface StepMark {
   readonly tabId: string;
@@ -48,7 +46,7 @@ export interface StepMark {
   /** A hat: its line is its function's `def` line, when it has one. */
   readonly hat: boolean;
   /** The inputs of the block of your own it is in, which its marker passes by name. */
-  readonly inputs: readonly string[];
+  readonly inputs: readonly { readonly python: string; readonly own: string }[];
 }
 
 interface Marking {
@@ -58,16 +56,6 @@ interface Marking {
 }
 
 let marking: Marking | null = null;
-
-/** The block of your own a block is in (or is), and its inputs' names. */
-function inputsOf(block: Blockly.Block): string[] {
-  for (let each: Blockly.Block | null = block; each; each = each.getSurroundParent()) {
-    if (each.type !== DEFINE_TYPE) continue;
-    const inputs = (each as unknown as { inputs_?: readonly { name: string }[] }).inputs_ ?? [];
-    return inputs.map((input) => input.name).filter((name) => PYTHON_NAME.test(name));
-  }
-  return [];
-}
 
 /** The marker's number while the copy is made (renumbered by `finishStepMarks`). */
 function markKey(state: Marking, block: Blockly.Block): number {
@@ -81,7 +69,7 @@ function markKey(state: Marking, block: Blockly.Block): number {
       tabId,
       blockId: block.id,
       hat: HAT_TYPES.has(block.type),
-      inputs: inputsOf(block),
+      inputs: inputsAround(block),
     });
   }
   return n;
@@ -161,9 +149,9 @@ export interface NumberedMark {
 }
 
 /** A file's names inside a block of your own: an input hides a variable Python calls the same. */
-function withoutInputs(names: NamesShown, inputs: readonly string[]): NamesShown {
-  if (!inputs.some((input) => names.has(input))) return names;
-  return new Map([...names].filter(([python]) => !inputs.includes(python)));
+function withInputs(names: NamesShown, inputs: StepMark['inputs']): NamesShown {
+  if (inputs.length === 0) return names;
+  return new Map([...names, ...inputs.map(({ python, own }) => [python, own] as const)]);
 }
 
 const indentOf = (line: string) => line.length - line.trimStart().length;
@@ -202,15 +190,15 @@ export function finishStepMarks(
           blockId: mark.blockId,
           file: file.name,
           line: (mark.hat ? hatLine(lines, index) : null) ?? code[index]!,
-          names: withoutInputs(file.names, mark.inputs),
+          names: withInputs(file.names, mark.inputs),
         });
       }
       // Inside a block of your own, an input hides a variable of the same name.
       const names = file.variables
-        .filter((name) => !mark.inputs.includes(name))
+        .filter((name) => !mark.inputs.some((input) => input.python === name))
         .map((name) => `, '${name}'`)
         .join('');
-      const inputs = mark.inputs.map((name) => `, ${name}=${name}`).join('');
+      const inputs = mark.inputs.map(({ python }) => `, ${python}=${python}`).join('');
       const scope = names || inputs ? `, ${names ? 'globals()' : 'None'}${names}${inputs}` : '';
       return `${line.slice(0, indentOf(line))}${STEP_CALL}(${n}${scope})`;
     });

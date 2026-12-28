@@ -57,6 +57,7 @@ import {
   registerFunctionGenerators,
   type FunctionInfo,
 } from './functions';
+import { functionNames, pythonOfFunction, setFunctionNames } from './function-names';
 import { PythonNames } from './python-names';
 import { shownName, type NamesShown, type ProgramNamesShown } from './names-shown';
 import { DEVICES, PORTS, isDeviceType, type DeviceType, type PortName } from './pybricks';
@@ -956,7 +957,7 @@ interface TabCode {
   readonly variables: readonly string[];
   /** The tab's variables, its lists among them. */
   readonly variableNames: readonly string[];
-  /** The child's own names for them (./names-shown.ts). */
+  /** The child's own names for them, and for the blocks of your own (./names-shown.ts). */
   readonly names: NamesShown;
   /** The lists among them (./lists.ts). */
   readonly listNames: readonly string[];
@@ -990,11 +991,9 @@ function generateTab(
   const listNames = namesOf(used.filter(isList));
   const numberNames = namesOf(used.filter((variable) => variable.getType() === ''));
   const variableNames = [...numberNames, ...listNames];
-  const names = new Map(
-    used
-      .filter((variable) => isList(variable) || variable.getType() === '')
-      .map((variable) => [g.getVariableName(variable.getId()), variable.getName()]),
-  );
+  const variablesShown = used
+    .filter((variable) => isList(variable) || variable.getType() === '')
+    .map((variable) => [g.getVariableName(variable.getId()), variable.getName()] as const);
   const imports = new Set<string>();
   beginFunctionGeneration({
     functions,
@@ -1011,13 +1010,25 @@ function generateTab(
       (g as unknown as { definitions_: Record<string, string> }).definitions_,
     ).filter((line) => line.startsWith('import '));
     imports.delete(tab.name);
+    // The blocks of your own it has, and those of the tabs it uses, as it calls them.
+    const functionsShown = [...functions.values()]
+      .filter((info) => info.enabled && (info.tab.id === tab.id || imports.has(info.tab.name)))
+      .flatMap((info) => {
+        const python = pythonOfFunction(info.id)!;
+        const called = `${info.tab.id === tab.id ? '' : `${info.tab.name}.`}${python.name}`;
+        const inputs = info.inputs
+          .map((input) => [python.inputs.get(input.id)!, input.name] as const)
+          .filter(([name, own]) => name !== own)
+          .map(([name, own]) => [`${name} in ${called}`, own] as const);
+        return [[called, info.name] as const, ...inputs];
+      });
     return {
       tab,
       functions: code,
-      functionNames: definitions.map((block) => block.getFieldValue('NAME') as string),
+      functionNames: definitions.map((block) => pythonOfFunction(block.id)!.name),
       variables: variableNames.map((name) => `${name} = ${listNames.includes(name) ? '[]' : '0'}`),
       variableNames,
-      names,
+      names: new Map([...functionsShown, ...variablesShown]),
       listNames,
       blocklyImports,
       tabImports: imports,
@@ -1337,6 +1348,7 @@ function generateOnce(
   const others = tabs.slice(1);
   try {
     const functions = collectFunctions(tabs);
+    setFunctionNames(functionNames(tabs));
     // Tabs with functions become modules; with none, the program stays one file.
     const moduleTabs = others.filter((tab) => enabledDefinitions(tab).length > 0);
     const multi = moduleTabs.length > 0;
@@ -1618,7 +1630,7 @@ function generateOnce(
 
     // A function may not share a name with a set-up device either.
     for (const info of functions.values()) {
-      if (info.enabled && [...deviceNames.values()].includes(info.name)) {
+      if (info.enabled && [...deviceNames.values()].includes(pythonOfFunction(info.id)!.name)) {
         problems.push({
           tabId: info.tab.id,
           blockId: info.id,
@@ -1875,6 +1887,7 @@ function generateOnce(
       movesWanted: needs.movesWanted,
     };
   } finally {
+    setFunctionNames(null);
     endNeeds();
   }
 }

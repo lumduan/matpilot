@@ -1303,7 +1303,14 @@ describe('the editor’s suggestions and help', () => {
         { name: 'sonar', type: 'UltrasonicSensor' },
         { name: 'button', type: 'ForceSensor' },
       ],
-      functions: [{ name: 'square', inputs: ['side'], tab: 'shapes' }],
+      functions: [
+        {
+          name: 'square',
+          own: 'square',
+          inputs: [{ name: 'side', own: 'side' }],
+          tab: 'shapes',
+        },
+      ],
       tabs: ['shapes'],
       own: new Map(['laps', 'arm', 'eye', 'sonar', 'button', 'count'].map((name) => [name, name])),
     });
