@@ -8,6 +8,8 @@
  *   Until 2026-12-15 the Learn map, the Mats page and every Learn level page reached Blockly
  *   through four block-type names (now src/lib/blocks/names.ts), and the English-first flash on
  *   a slow laptop (U7) lasted as long as Blockly took to load;
+ * - no page loads the site's words in another language than English, 72 KB of Thai: they come
+ *   when the language is shown (src/lib/i18n/tables.ts);
  * - the Blocks and Mats pages do not load the Learn course's 180 levels, with their solutions and
  *   hints (src/lib/learn/from-learn.ts), nor does the Videos page, which only names the projects;
  * - the Videos page's programs are files, fetched when one is opened (ADR 0044 D4);
@@ -120,6 +122,20 @@ describe('what a page loads before anything is pressed (the 2026-12-14 review, P
     (_name, file) => {
       expect(reached(file, isPackage('blockly'))).toEqual([]);
       expect(reached(file, isPackage('three'))).toEqual([]);
+    },
+  );
+
+  it.each(all.map((file) => [relative(APP, file), file]))(
+    '%s loads the site’s words in English only (src/lib/i18n/tables.ts)',
+    (_name, file) => {
+      const i18n = join(SRC, 'lib', 'i18n');
+      const thai = new Set([
+        join(i18n, 'thai.ts'),
+        join(i18n, 'th.ts'),
+        join(i18n, 'th-english-blocks.ts'),
+        join(SRC, 'lib', 'blocks', 'texts', 'th-quotes.json'),
+      ]);
+      expect(reached(file, (module) => thai.has(module))).toEqual([]);
     },
   );
 

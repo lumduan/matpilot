@@ -64,12 +64,12 @@ import { LOCALES } from '@/lib/i18n/locales';
 import { wordsFor } from '@/lib/i18n/words';
 
 /**
- * The monitor's "Program started." note in every language: useHubRunner writes it in the language
- * shown when it happens, and the page may have changed language since.
+ * The monitor's "Program started." note, in any language: useHubRunner writes it in the language
+ * shown when it happens, and the page may have changed language since. Asked each time, not kept
+ * in a table: another language's words come after this module (src/lib/i18n/tables.ts).
  */
-const STARTED_NOTES: ReadonlySet<string> = new Set(
-  LOCALES.map((locale) => wordsFor(locale)('hub.note.started')),
-);
+const isStartedNote = (text: string): boolean =>
+  LOCALES.some((locale) => wordsFor(locale)('hub.note.started') === text);
 
 /** The AI helper's place while it loads. */
 function AiLoading() {
@@ -311,7 +311,7 @@ export function BlocksApp() {
   const monitorLines = runner.monitor.lines;
   const stopped = useMemo(() => {
     const start = monitorLines.findLastIndex(
-      (line) => line.kind === 'info' && STARTED_NOTES.has(line.text),
+      (line) => line.kind === 'info' && isStartedNote(line.text),
     );
     if (start < 0 || (sent && monitorLines[start]!.id <= sent.after)) return null;
     const copy = sent?.copy;

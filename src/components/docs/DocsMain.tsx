@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useHoldWordsUntil, useLocale } from '@/hooks/useLocale';
+import { currentLocale } from '@/lib/i18n/store';
 import { docsPath } from './pages';
 import { THAI_DOCS } from './th';
 
@@ -17,6 +18,13 @@ import { THAI_DOCS } from './th';
 const THAI: Readonly<Record<string, LazyExoticComponent<ComponentType>>> = Object.fromEntries(
   Object.entries(THAI_DOCS).map(([href, load]) => [href, lazy(load)]),
 );
+
+// A Thai visitor's page starts loading as soon as the page's scripts run, beside the site's Thai
+// words (src/lib/i18n/tables.ts) and not after them. One that fails is asked for again by `lazy`.
+if (typeof window !== 'undefined' && currentLocale() === 'th') {
+  const pages: Readonly<Record<string, (() => Promise<unknown>) | undefined>> = THAI_DOCS;
+  pages[docsPath(window.location.pathname)]?.().catch(() => {});
+}
 
 /** Back to the heading the address names (`#…`), once the page's words have changed under it. */
 function ToHeading() {

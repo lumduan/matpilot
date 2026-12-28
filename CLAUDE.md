@@ -505,7 +505,10 @@ entry in [NOTICE](NOTICE).
     choice kept in this browser (`store.ts`, through `useLocale`), and a Thai visitor's first
     view (`first-paint.ts`: the root layout's head script hides the built English words until
     the Thai ones are drawn, at most 3 s; a part that loads its Thai later holds them back with
-    `useHoldWords`, as `useLevelTexts` does, or `useHoldWordsUntil`, as `DocsMain` does). In a
+    `useHoldWords`, as `useLevelTexts` does, or `useHoldWordsUntil`, as `DocsMain` does). **Only
+    English is in a page's own scripts**: the Thai words are a file loaded when Thai is shown
+    (`tables.ts`; `page-imports.test.ts` keeps them out), so say a word when it is needed, never
+    in a constant made while a module loads. In a
     translated part (ADR 0029 D5), a new string goes in both tables and the page takes it from
     `useWords()` or `<Say k>`.
     The repo's browser tools keep UTC (`docs_pictures.Page`), so they see the English site.
