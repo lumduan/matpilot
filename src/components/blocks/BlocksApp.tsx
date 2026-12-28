@@ -56,12 +56,12 @@ import { LOCALES } from '@/lib/i18n/locales';
 import { wordsFor } from '@/lib/i18n/words';
 
 /**
- * The monitor's "Program started." note in every language: useHubRunner writes it in the language
- * shown when it happens, and the page may have changed language since.
+ * The monitor's "Program started." note, in any language: useHubRunner writes it in the language
+ * shown when it happens, and the page may have changed language since. Asked each time, not kept
+ * in a table: another language's words come after this module (src/lib/i18n/tables.ts).
  */
-const STARTED_NOTES: ReadonlySet<string> = new Set(
-  LOCALES.map((locale) => wordsFor(locale)('hub.note.started')),
-);
+const isStartedNote = (text: string): boolean =>
+  LOCALES.some((locale) => wordsFor(locale)('hub.note.started') === text);
 
 /** The AI helper's place while it loads. */
 function AiLoading() {
@@ -296,7 +296,7 @@ export function BlocksApp() {
   const stoppedOnPort = useMemo(() => {
     let start = -1;
     monitorLines.forEach((line, index) => {
-      if (line.kind === 'info' && STARTED_NOTES.has(line.text)) start = index;
+      if (line.kind === 'info' && isStartedNote(line.text)) start = index;
     });
     if (start < 0) return null;
     const output = monitorLines.slice(start + 1).map((line) => line.text);
@@ -307,7 +307,7 @@ export function BlocksApp() {
     if (debug.phase !== 'ended') return null;
     let start = -1;
     monitorLines.forEach((line, index) => {
-      if (line.kind === 'info' && STARTED_NOTES.has(line.text)) start = index;
+      if (line.kind === 'info' && isStartedNote(line.text)) start = index;
     });
     return start < 0 ? null : errorAfter(monitorLines, start);
   }, [debug.phase, monitorLines]);

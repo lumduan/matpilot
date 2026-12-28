@@ -182,6 +182,17 @@ show the English site.
   `<html lang>` set to it (`usePageLanguage`, once, in the root layout). `currentLocale`
   (`src/lib/i18n/store.ts`) works the language out once and keeps it until the button or another
   tab changes it (the review of 2026-12-14, P3).
+- `src/lib/i18n/tables.ts` (2026-12-28): only English is in every page's scripts. Another
+  language's words are one file (`thai.ts`: `th.ts`, `th-english-blocks.ts` and the quotes of
+  blocks), loaded as soon as the page's scripts run for a visitor who will see that language, and
+  when the language button chooses it. `shownLocale` (`store.ts`) stays English until they are in,
+  and everything on the page follows it, through `useLocale`. Before, both tables were on every
+  page: 72 KB of Thai, a fifth of the home page's scripts, for a reader of English.
+  - So a word is said when it is needed, never while a module loads: a table made then would keep
+    the English. `src/app/page-imports.test.ts` keeps the Thai out of every page's own scripts.
+  - Words that cannot be loaded (no internet and no copy on this device) leave the page in
+    English; pressing the language button again tries again.
+  - The unit tests have every language's words in from the start (`test-words.ts`).
 - `src/lib/i18n/first-paint.ts`: a Thai visitor's first view, with no English first (D4 as
   amended 2026-12-15).
 - `src/components/LanguageMenu.tsx`: the button and its list.

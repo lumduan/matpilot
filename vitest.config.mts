@@ -12,6 +12,8 @@ export default defineConfig({
     // `navigator` are mocked explicitly in each test.
     environment: 'node',
     include: ['src/**/*.test.ts'],
+    // Every language's words, which a page loads when it shows the language.
+    setupFiles: ['src/lib/i18n/test-words.ts'],
     restoreMocks: true,
     unstubGlobals: true,
     unstubEnvs: true,
