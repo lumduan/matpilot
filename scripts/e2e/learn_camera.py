@@ -17,6 +17,9 @@ show the whole mat: taps just inside the view's left and right sides, half-way u
 mat, and one in the middle on it; that the view is no taller than the window; that the camera is
 fitted again when the window changes shape; and that it is not when the view was zoomed first.
 
+And that the blocks are there before the view begins to read the robot's model (2026-12-28), which
+keeps a slow phone busy for seconds, on a first visit and with everything already in the browser.
+
 Usage: learn_camera.py http://127.0.0.1:3399   (CHROME names the browser)
 """
 import os
@@ -243,6 +246,31 @@ def guide_level(page):
     whole_mat_in_view(page, f"{GUIDE} 1280x800", "Whole mat pressed again after zooming")
 
 
+# When the blocks were there and when the 3D view began, from the page's start, ms.
+ORDER = """(() => {
+  const seen = window.__mpOrder = { blocks: null, view: null };
+  new MutationObserver(() => {
+    const view = document.querySelector('[data-testid=mat-3d]')?.dataset.status;
+    if (seen.blocks === null && document.querySelector('[data-testid=learn-workspace] .blocklyBlockCanvas .blocklyDraggable')) seen.blocks = performance.now();
+    if (seen.view === null && view && view !== 'off') seen.view = performance.now();
+  }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-status'] });
+})();"""
+
+
+def blocks_first(page):
+    page.send("Emulation.setDeviceMetricsOverride", {"width": 390, "height": 844, "deviceScaleFactor": 1, "mobile": True})
+    script = page.send("Page.addScriptToEvaluateOnNewDocument", {"source": ORDER})["identifier"]
+    for visit in ("a first visit", "the next visit"):
+        page.send("Network.setCacheDisabled", {"cacheDisabled": visit == "a first visit"})
+        page.go(f"{BASE}/learn/{LEVEL}")
+        page.until(f"{T('mat-3d')}?.dataset.status === 'ready'", timeout=90)
+        seen = page.eval("window.__mpOrder")
+        check(f"{visit}: the blocks are there before the 3D view begins",
+              seen["blocks"] is not None and seen["view"] is not None and seen["blocks"] <= seen["view"], seen)
+    page.send("Network.setCacheDisabled", {"cacheDisabled": False})
+    page.send("Page.removeScriptToEvaluateOnNewDocument", {"identifier": script})
+
+
 def main():
     chrome = os.environ.get("CHROME") or shutil.which("chromium") or shutil.which("google-chrome")
     if not chrome:
@@ -258,6 +286,7 @@ def main():
         for width, height in ((1280, 800), (390, 844)):
             one_size(page, width, height)
         guide_level(page)
+        blocks_first(page)
         errors = page.errors()
         check("no errors on the page", not errors, "; ".join(errors))
     finally:

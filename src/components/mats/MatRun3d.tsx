@@ -28,6 +28,7 @@ export function MatRun3d({
   partners,
   visited,
   overlay,
+  waiting = false,
 }: {
   result: SimResult;
   mat: Mat;
@@ -48,6 +49,8 @@ export function MatRun3d({
   visited?: readonly number[] | null;
   /** Shown over the view: a Learn level's Success or Try again. */
   overlay?: ReactNode;
+  /** Not drawn yet: something that matters more comes first (a Learn level's blocks). */
+  waiting?: boolean;
 }) {
   const words = useWords();
   // The parts' sizes are loaded only here, and only for a robot made from a LEGO model that did not
@@ -62,7 +65,7 @@ export function MatRun3d({
         ? null
         : undefined;
   const { canvasRef, state } = useRunView3d(
-    true,
+    !waiting,
     result,
     mat,
     robot,

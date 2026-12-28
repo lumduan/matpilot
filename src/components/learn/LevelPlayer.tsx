@@ -424,6 +424,11 @@ export function LevelPlayer({
       ),
     generate,
   );
+  // The blocks before the 3D view: reading the robot's model keeps a slow phone busy for seconds,
+  // and nothing else happens on the page meanwhile. Once they are there (or cannot come), the view
+  // is drawn, and stays.
+  const [blocksCame, setBlocksCame] = useState(level.kind === 'guide');
+  if (!blocksCame && editor.status !== 'loading') setBlocksCame(true);
   // The Python can be edited, into this level's blocks only (ADR 0022, 2026-12-08).
   const pythonEditing = usePythonEditing(editor);
   const editing = pythonEditing.active;
@@ -1154,6 +1159,7 @@ export function LevelPlayer({
               picture={run.picture}
               time={run.time}
               visited={visited}
+              waiting={!blocksCame}
               overlay={
                 verdict &&
                 done &&
