@@ -1883,6 +1883,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
   'matrun.physicsName': 'ฟิสิกส์',
   'matrun.real': '{name}: คลาดนิดหน่อย เหมือนหุ่นจริง',
   'matrun.realName': 'วิ่งเหมือนหุ่นจริง',
+  'matrun.how': 'การรันนี้เหมือนจริงแค่ไหน',
   'matrun.hint.time': 'การรันใช้ Python ของโปรแกรมเอง นานสุด {s} วินาที เริ่มจากตรงที่หุ่นอยู่',
   'matrun.hint.drifts': 'หุ่นจะคลาดเหมือนหุ่นจริง และไม่ลื่นไถล',
   'matrun.hint.exact': 'หุ่นขยับตรงตามคำสั่งเป๊ะ ไม่ลื่นไถล',

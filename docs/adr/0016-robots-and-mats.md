@@ -1081,6 +1081,20 @@ Item U8 of the review of 2026-12-14 found this on Learn's levels, which got Stop
 It is the simulation only: nothing on the hub changes. **Tests:** `src/hooks/useMatRun.test.ts`,
 `src/components/mats/MatRunPanel.test.ts`, and `scripts/e2e/mats_stop.py` in a browser.
 
+## Amendment (2026-12-28): Run in reach on the Mats page
+
+Two things kept a child from Run on the mat. On the Run tab, up to twenty lines of small print stood
+between the ticks and Run. On the Path tab, the list grows with every move, and **Run it on the mat**
+and **Send to Blocks** went below the panel's edge after five or six of them.
+
+- **The small print is folded** under "What is real in this run?", after Run and its result, as five
+  short points. Not one of its words is gone, and it still changes with the two ticks.
+- **The Path tab's buttons stay at the bottom of its panel** while the list scrolls. On a phone the
+  page scrolls instead of the panel, so there they stay at the end of the list, as before.
+
+**Tests:** `scripts/e2e/mats_stop.py` (`in_reach`): each button is in the window without scrolling,
+with eight moves, in English and Thai, and the fold opens to its five points.
+
 ## Consequences (as accepted)
 
 - Two new libraries, each loaded only on the page that needs it: pdf.js on Mats, MicroPython on a

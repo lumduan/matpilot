@@ -952,7 +952,7 @@ export function PathPanel({
           })}
         </p>
       )}
-      <div className="button-row">
+      <div className="button-row path-foot">
         <button
           type="button"
           className="button button-small"

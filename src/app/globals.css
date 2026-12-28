@@ -5932,6 +5932,43 @@ dialog.blocklyDialog {
   flex-wrap: wrap;
 }
 
+/* The panel scrolls and its list grows with every point: Run it on the mat and Send to Blocks stay
+   at its bottom, where a phone's page has them at the end of the panel. */
+@media (min-width: 48.01rem) {
+  .path-foot {
+    position: sticky;
+    bottom: -0.75rem;
+    z-index: 2;
+    margin: 0 -0.75rem;
+    padding: 0.6rem 0.75rem;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+}
+
+/* Room between the last tick and Run. */
+.mats-section > .field-check + .button-row {
+  margin-top: 0.6rem;
+}
+
+.run-how {
+  margin-top: 0.6rem;
+}
+
+.run-how summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.run-how ul {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+}
+
 /* A robot from a LEGO model on the Robots page (ADR 0017). */
 .dialog:has(.model-dialog) {
   width: min(54rem, calc(100vw - 2rem));

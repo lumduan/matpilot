@@ -77,7 +77,7 @@ CHECKS = {
     "learn_visited_flags": 547,
     "learn_watch": 187,
     "light_any_pixel": 96,
-    "mats_stop": 46,
+    "mats_stop": 60,
     "names_say_why": 116,
     "offline": 74,
     "robots_camera": 172,

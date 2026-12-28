@@ -1,4 +1,4 @@
-// from: src/app/(site)/docs/mats/page.tsx 4bc6a754f5bb
+// from: src/app/(site)/docs/mats/page.tsx e8f076299f1f
 
 import Link from 'next/link';
 import { BlockQuotes } from '../BlockQuotes';
@@ -158,7 +158,9 @@ export default function MatsDocsTh() {
         <p>
           ในแท็บ <strong>การรัน</strong> เลือกโปรแกรมจากหน้าบล็อก แล้วกด Run MatPilot
           จะรันโปรแกรมบนหน้าจอโดยไม่ต้องใช้ฮับ: หุ่นวิ่ง เซนเซอร์สีอ่านสนาม และคุณเล่นย้อนดูได้ ทั้งเร็วขึ้นหรือช้าลง
-          การรันที่ยาวต้องใช้เวลาคำนวณสักครู่: ปุ่ม <strong>หยุด</strong> ข้างปุ่มรัน เลิกการรันได้ทันที
+          การรันที่ยาวต้องใช้เวลาคำนวณสักครู่: ปุ่ม <strong>หยุด</strong> ข้างปุ่มรัน เลิกการรันได้ทันที ใต้ปุ่มนี้มี{' '}
+          <strong>การรันนี้เหมือนจริงแค่ไหน</strong> กดเปิดแล้วจะบอกว่าการรันเลียนแบบหุ่นจริงตรงไหน
+          และไม่ได้คิดเรื่องอะไรบ้าง
         </p>
         <Shot
           name="mats-run"

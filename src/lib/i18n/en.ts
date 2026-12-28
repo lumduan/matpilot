@@ -2049,6 +2049,7 @@ export const EN = {
   'matrun.physicsName': 'Physics',
   'matrun.real': '{name}: a little off, as real ones are',
   'matrun.realName': 'Drive like a real robot',
+  'matrun.how': 'What is real in this run?',
   'matrun.hint.time':
     'It runs the program’s own Python for at most {s} s, starting where the robot stands.',
   'matrun.hint.drifts': 'The robot drifts as a real one does, and never slips.',
