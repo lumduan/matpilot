@@ -861,13 +861,6 @@ export function ModelDialog({
                 </table>
               )}
               <p className="field-hint">{words('model.stays')}</p>
-              {problems.length > 0 && (
-                <ul className="notice notice-error" role="alert" data-testid="model-problems">
-                  {problems.map((problem) => (
-                    <li key={`${problem.field}-${problem.message}`}>{sayIt(problem.said)}</li>
-                  ))}
-                </ul>
-              )}
             </section>
             <p className="field-hint model-credit" data-testid="model-credit">
               <Say
@@ -884,8 +877,16 @@ export function ModelDialog({
               />
             </p>
             <p className="field-hint model-credit">{TRADEMARK_DISCLAIMER}</p>
-            {/* In view all the way down the dialog: it is long, and this is what it is for. */}
+            {/* In view all the way down the dialog: it is long, and this is what it is for. What
+                keeps the button grey is said here too: the port it is about may be far away. */}
             <div className="button-row model-foot">
+              {problems.length > 0 && (
+                <ul className="notice notice-error" role="alert" data-testid="model-problems">
+                  {problems.map((problem) => (
+                    <li key={`${problem.field}-${problem.message}`}>{sayIt(problem.said)}</li>
+                  ))}
+                </ul>
+              )}
               <button
                 type="button"
                 className="button button-primary"

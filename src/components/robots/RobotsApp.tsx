@@ -893,6 +893,7 @@ function RobotForm({
           optional
           onChange={(perMetreMm) => set({ drift: { ...robot.drift, perMetreMm } })}
           problem={problem('drift.perMetreMm')}
+          hint={words('robots.driftMetreHint', { button: words('robots.floorButton') })}
         />
         <NumberField
           label={words('robots.drift90')}

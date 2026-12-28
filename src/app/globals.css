@@ -6047,6 +6047,16 @@ dialog.blocklyDialog {
 }
 
 /* Use these numbers and Cancel stay at the bottom of the window while its long middle scrolls. */
+/* What keeps "Use these numbers" grey, right over it. */
+.model-foot > .notice {
+  flex-basis: 100%;
+  max-height: 30vh;
+  margin: 0;
+  padding-block: 0.4rem;
+  overflow-y: auto;
+  list-style: none;
+}
+
 .model-foot {
   position: sticky;
   bottom: -1px;
