@@ -1088,6 +1088,7 @@ export const TH: Readonly<Record<WordKey, string>> = {
     'ค่าไหนยังไม่ได้วัด ปล่อยว่างไว้ได้ หุ่นที่สร้างจากโมเดล LEGO จะเริ่มจากน้ำหนักชิ้นส่วนรวมกัน: ชั่งหุ่นจริงแล้วพิมพ์ค่าจริงลงไป',
   'robots.mass': 'น้ำหนัก',
   'robots.driftMetre': 'คลาดไปหลังวิ่ง 1 เมตร',
+  'robots.driftMetreHint': 'ปุ่ม “{button}” วัดค่านี้ให้ได้',
   'robots.drift90': 'คลาดไปหลังเลี้ยว 90°',
   'robots.notes': 'โน้ต',
   'robots.typeNumber': 'พิมพ์ตัวเลข',

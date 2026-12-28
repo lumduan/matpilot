@@ -1192,6 +1192,7 @@ export const EN = {
     'Leave empty what you have not measured. A robot made from a LEGO model starts with its parts’ weights added up: weigh it and type the real one.',
   'robots.mass': 'Mass',
   'robots.driftMetre': 'Off after driving 1 m',
+  'robots.driftMetreHint': '“{button}” finds it for you.',
   'robots.drift90': 'Off after a 90° turn',
   'robots.notes': 'Notes',
   'robots.typeNumber': 'Type a number.',

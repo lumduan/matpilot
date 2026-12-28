@@ -681,7 +681,9 @@ and nothing on the page showed them without opening the "i". So:
   first digits are typed. Choosing the other wheel's port swaps the two. A new motor has a name.
 - The empty page offers **Make from a LEGO model…** beside Make a robot, and that window keeps **Use
   these numbers** in view all the way down. What MatPilot is not sure of ("MatPilot found no hub in
-  this model") is at the window's top, by the file's name, not under the ports.
+  this model") is at the window's top, by the file's name, not under the ports. What keeps the button grey,
+  such as two things on one port, is said right above it. Off after driving 1 m names the button that
+  measures it.
 - **MatPilot's own claw robot comes with its ports** when the robot it is made for has none yet: the
   ones its building guide and every level name (left wheel B, right wheel A, claw E, left colour
   sensor D, right one C; `courseChoices` in `src/lib/learn/course-robot.ts`). It started at A, B, E,
