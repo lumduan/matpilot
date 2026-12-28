@@ -54,6 +54,7 @@ export function ProjectRow({
   levelTexts,
   projectTexts,
   onCertificate,
+  heading: Heading = 'h3',
 }: {
   project: Project;
   progress: Progress;
@@ -62,6 +63,8 @@ export function ProjectRow({
   levelTexts: LevelTexts | null;
   projectTexts: ProjectTexts | null;
   onCertificate: () => void;
+  /** Its title's level: under "Projects" on the map h3, right under the page's h1 on /learn/projects h2. */
+  heading?: 'h2' | 'h3';
 }) {
   const words = useWords();
   const shown = shownProject(project, projectTexts);
@@ -74,7 +77,7 @@ export function ProjectRow({
       aria-labelledby={`project-${project.id}`}
       data-testid={`learn-project-${project.id}`}
     >
-      <h3 id={`project-${project.id}`}>
+      <Heading id={`project-${project.id}`}>
         <span className="learn-unit-number learn-project-number">{projectNumber(project)}</span>{' '}
         {shown.title}
         <UnitProgress done={result.passed} of={result.levels} />
@@ -88,7 +91,7 @@ export function ProjectRow({
             <Icon name="medal" /> {words('learn.certificate')}
           </button>
         )}
-      </h3>
+      </Heading>
       <ProjectFrom project={project} video={shown.video} />
       <p className="learn-unit-about">{shown.about}</p>
       <ol className="learn-bubbles">

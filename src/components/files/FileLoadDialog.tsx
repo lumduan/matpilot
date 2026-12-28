@@ -146,8 +146,7 @@ export function FileLoadDialog({
           ref={fileInput}
           type="file"
           accept=".json,application/json"
-          className="visually-hidden"
-          tabIndex={-1}
+          hidden
           onChange={(event) => {
             const file = event.target.files?.[0];
             event.target.value = '';

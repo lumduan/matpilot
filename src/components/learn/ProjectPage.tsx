@@ -173,6 +173,7 @@ export function ProjectsPage() {
             levelTexts={levelTexts}
             projectTexts={projectTexts}
             onCertificate={() => setCertificate(project)}
+            heading="h2"
           />
         ))}
         <p className="muted">{words('footer.trademarks')}</p>
