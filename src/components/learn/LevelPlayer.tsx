@@ -69,7 +69,7 @@ import { zoneAt } from '@/lib/learn/scene';
 import { cleanCount, cleaningOf } from '@/lib/learn/tiles';
 import { asBuilt, colourSensors } from '@/lib/learn/real-robot';
 import { fromLearnData } from '@/lib/learn/to-blocks';
-import { AskYourOwnAi } from './AskYourOwnAi';
+import { AskYourOwnAi, type AskHandle } from './AskYourOwnAi';
 import { BuildingGuide } from './BuildingGuide';
 import { ColourSensorsChoice } from './ColourSensorsChoice';
 import { Stars } from './Stars';
@@ -861,6 +861,10 @@ export function LevelPlayer({
   // back, and once for flags reached together.
   const lessMotion = useLessMotion();
   const oneColumn = useOneColumn();
+  /** What the child found with the thinking helper, for the text to take to their own AI. */
+  const [told, setTold] = useState<{ readonly run: object; readonly text: string } | null>(null);
+  const tellRun = useCallback((text: string) => setTold({ run: run.state, text }), [run.state]);
+  const askAi = useRef<AskHandle>(null);
   const { visits, time: runTime, playing: runPlaying } = run;
   const visited = useMemo(
     () => (visits ? visitFades(visits, runTime, runPlaying && !lessMotion) : null),
@@ -1160,6 +1164,8 @@ export function LevelPlayer({
         beside={besideRun}
         reason={mine.reason ?? ''}
         onReason={setReason}
+        onTold={tellRun}
+        onAskAi={() => askAi.current?.open()}
       />
     </Suspense>
   );
@@ -1175,6 +1181,8 @@ export function LevelPlayer({
       passed={passed}
       predicted={predicted ? null : failReason}
       programOf={(who) => (who === which && editor.state ? editor.state : programOf(who))}
+      told={told?.run === run.state ? told.text : null}
+      ref={askAi}
     />
   );
   /** Why a run did not start, or broke. */

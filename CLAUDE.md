@@ -391,6 +391,12 @@ entry in [NOTICE](NOTICE).
     level's texts with the solution and hints made to throw when read. **A new unit or project needs
     its sentence, `askAi.idea.<id>`, in both tables.** `src/components/learn/AskYourOwnAi.tsx`,
     `src/hooks/useAskAi.ts`, `scripts/e2e/learn_ask_ai.py`.
+    **The thinking helper** (ADR 0039; `coach/`, `useCoach`, `ThinkingHelper.tsx`) asks, points at a
+    moment of the child's own run and never says what to change: what it can say is the fixed list in
+    `coach/talk.ts`. What the child found with it goes to Ask your own AI in the child's own voice
+    (`coach/tell.ts`, words `coach.tell.*`), made only from what the conversation said already: a
+    new idea needs its `coach.tell.idea.<idea>`, and a new answer about the mat its line there and
+    its colour and picture in `ThinkingHelper.tsx` (never green or red).
     **A judge level** (`kind: 'judge'`, `Level.aiAnswer`; a trial, ADR 0033) asks whether an AI's
     program is right before Run (`ai-answer.ts`, `useJudgement`, `JudgeAnswer.tsx`): its answer is
     written beforehand, never fetched; every judge level has the same goal and first hint, and

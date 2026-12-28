@@ -498,6 +498,41 @@ left out wherever the child's own run ended the same without it.
 
 **Not known:** no child has used it, and no slow laptop was timed.
 
+## As built: from the helper to an AI of the child's own (2026-12-28)
+
+The maintainer tried 26a on the dev site and said it works. They asked for two things:
+
+- **What the child found goes along to "Ask your own AI".** Their reason: a child often sees that
+  something is wrong, and where, and still cannot put it into words. The helper can.
+- **The helper's buttons have colours.**
+
+**Taking it along** (`src/lib/learn/coach/tell.ts`). The conversation is told again in the child's own
+voice, a sentence a line: the block they named, the block they looked at, where the next place was,
+what they were asked to think about, that the helper did not find it, and that they cannot say it yet.
+For example:
+
+> I think the robot stops doing what I had in mind from block 2 (move ↑ for 570 mm).
+> Then I looked at the robot at block 1 (turn right 45°).
+> Just before that block, the next place to reach was on the robot’s left.
+> I can see that it is not right, but I cannot put it into words. Please help me to say it.
+
+- **Nothing new is in it.** It is made from the conversation's own lines, so the rule of section B holds
+  here too: no found value and no changed block can be in it (`tell.test.ts` goes through every idea,
+  answer and way out, in both languages).
+- **The child has the last word.** The sentences go into the box "You first: what do you think
+  happened?", with the note that the helper wrote them from what was pressed: is it what you mean?
+  Change it until it is. What the child typed there before stays, above them. They are put in once;
+  after another run they go, unless the child made them their own.
+- **The way there:** the button "Take this to my own AI" is in every step of the conversation, greyed
+  with its reason until the first answer. "Ask your own AI" under the hints has the sentences too, also
+  after the helper is closed. The site still sends nothing: the child copies the text.
+
+**The colours.** A block's answer is in the block's own colour, as the block itself. The answers about
+the mat each have a colour and a small picture of the robot and the place. None of those is green or red,
+which would say which answer is right. The ways on have a colour each. Colour is never the only sign:
+the words and the picture say it too, and the words read at 4.5:1 on every colour, in light and in
+dark (`src/lib/theme/readable.test.ts`).
+
 ## Mockup
 
 One clickable page, kept outside the repository; the maintainer is sent its link. A level where the

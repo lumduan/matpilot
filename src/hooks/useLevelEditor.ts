@@ -310,6 +310,10 @@ export function useLevelEditor(
     (blockId: string) => editor.current?.blockWords(blockId) ?? null,
     [],
   );
+  const blockColour = useCallback(
+    (blockId: string) => editor.current?.blockColour(blockId) ?? null,
+    [],
+  );
   const blockType = useCallback(
     (blockId: string) => editor.current?.blockType(blockId) ?? null,
     [],
@@ -336,6 +340,7 @@ export function useLevelEditor(
     showSteps,
     onBlockTap,
     blockWords,
+    blockColour,
     blockType,
     link,
   };

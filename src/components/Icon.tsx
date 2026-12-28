@@ -220,6 +220,62 @@ const PICTURES = {
       <path d="M6.25 12.75h3.5M7 14.5h2" />
     </>
   ),
+  /*
+   * Where a place is for the robot, and how far it got (the thinking helper's answers, ADR 0039).
+   * The robot is seen from above and faces up; the ring with a dot is the place.
+   */
+  placeAhead: (
+    <>
+      <path d="M5 15.25v-4.5h2l1-1.5 1 1.5h2v4.5z" {...FILLED} />
+      <circle cx="8" cy="3.75" r="2.25" />
+      <circle cx="8" cy="3.75" r="0.5" />
+    </>
+  ),
+  placeLeft: (
+    <>
+      <path d="M9 11.25v-4.5h2l1-1.5 1 1.5h2v4.5z" {...FILLED} />
+      <circle cx="3.5" cy="8.75" r="2.25" />
+      <circle cx="3.5" cy="8.75" r="0.5" />
+    </>
+  ),
+  placeRight: (
+    <>
+      <path d="M1 11.25v-4.5h2l1-1.5 1 1.5h2v4.5z" {...FILLED} />
+      <circle cx="12.5" cy="8.75" r="2.25" />
+      <circle cx="12.5" cy="8.75" r="0.5" />
+    </>
+  ),
+  placeBehind: (
+    <>
+      <path d="M5 7v-4.5h2l1-1.5 1 1.5h2V7z" {...FILLED} />
+      <circle cx="8" cy="12.25" r="2.25" />
+      <circle cx="8" cy="12.25" r="0.5" />
+    </>
+  ),
+  placeHere: (
+    <>
+      <circle cx="8" cy="8" r="6.5" />
+      <path d="M5 11V6.5h2L8 5l1 1.5h2V11z" {...FILLED} />
+    </>
+  ),
+  reachShort: (
+    <>
+      <path d="M1 5.5h4.5v1.75L7 8 5.5 8.75v1.75H1z" {...FILLED} />
+      <path d="M12.5 2.5v11" />
+    </>
+  ),
+  reachLevel: (
+    <>
+      <path d="M2.5 5.5H7v1.75L8.5 8 7 8.75v1.75H2.5z" {...FILLED} />
+      <path d="M9.75 2.5v11" />
+    </>
+  ),
+  reachPast: (
+    <>
+      <path d="M8.5 5.5H13v1.75l1.5.75-1.5.75v1.75H8.5z" {...FILLED} />
+      <path d="M5 2.5v11" />
+    </>
+  ),
   /** A speech bubble with a question mark: a question to take to an AI app of one's own. */
   ask: (
     <>
